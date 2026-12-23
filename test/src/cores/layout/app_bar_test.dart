@@ -49,21 +49,19 @@ void main() {
     }
   });
 
-  testWidgets('合并局部栏高和暗色变体后再计算安全区，状态栏图标与实际背景对比', (tester) async {
+  testWidgets('按顶栏 style 的明暗变体计算栏高、安全区和状态栏图标明暗', (tester) async {
     const light = Color(0xffffffff);
     const dark = Color(0xff181818);
-    const pageStyle = Style(
-      vars: {
-        AppBar.$style: Style(
-          height: 40,
-          bgColor: light,
-          onDark: Style(height: 48, bgColor: dark),
-        ),
-      },
+    const bar = AppBar(
+      style: Style(
+        height: 44,
+        bgColor: light,
+        onDark: Style(height: 48, bgColor: dark),
+      ),
+      child: content,
     );
-    const bar = AppBar(style: Style(height: 44), child: content);
     for (final brightness in Brightness.values) {
-      await tester.pumpWidget(page(bar, style: pageStyle, brightness: brightness));
+      await tester.pumpWidget(page(bar, brightness: brightness));
       final isDark = brightness == Brightness.dark;
       expect(tester.getSize(find.byType(AppBar)).height, (isDark ? 48 : 44) + 24);
       expect(Div.of(tester.element(find.byWidget(content))).currentBgColor, isDark ? dark : light);

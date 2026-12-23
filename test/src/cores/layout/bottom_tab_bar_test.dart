@@ -25,7 +25,7 @@ void main() {
             selectedIndex: index,
             onChanged: changes.add,
             children: items,
-            style: const Style(height: 48, vars: {BottomTabBarItem.$labelStyle: Style(fontSize: 10)}),
+            style: const Style(height: 48),
           ),
         ),
       ),
@@ -35,8 +35,6 @@ void main() {
     expect(rect.height, 68);
     expect(tester.getSize(buttons.first), Size(rect.width / 3, 48));
     expect(tester.getBottomLeft(buttons.last).dy, rect.bottom - 20);
-    final label = find.byWidgetPredicate((w) => w is Div && w.child == '首页');
-    expect(tester.renderObject<RenderDiv>(label).committedResolvedStyle.inheritedText.fontSize, 10);
     expect(find.byWidget(selectedIcon), findsOneWidget);
     expect(find.byWidget(icon), findsNothing);
     expect(tester.getSemantics(buttons.first), isSemantics(label: '首页', isSelected: true, hasTapAction: true));
@@ -50,6 +48,31 @@ void main() {
     expect(find.byWidget(icon), findsOneWidget);
     expect(find.byWidget(selectedIcon), findsNothing);
     expect(tester.getSemantics(buttons.last), isSemantics(label: '我的', isSelected: true));
+  });
+
+  testWidgets('itemStyle 和 labelStyle 分别控制导航项和标签，响应选中和禁用状态', (tester) async {
+    const highlight = Color(0xff02468a);
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Scaffold(
+          footer: BottomTabBar(
+            selectedIndex: 0,
+            children: items,
+            onChanged: (_) {},
+            itemStyle: const Style(onSelected: Style(bgColor: highlight)),
+            labelStyle: const Style(fontSize: 12, onSelected: Style(fontSize: 14), onDisabled: Style(fontSize: 10)),
+          ),
+        ),
+      ),
+    );
+    ResolvedStyle resolved(Finder finder) => tester.renderObject<RenderDiv>(finder).committedResolvedStyle;
+    double? fontSize(String label) =>
+        resolved(find.byWidgetPredicate((w) => w is Div && w.child == label)).inheritedText.fontSize;
+    expect(resolved(buttons.first).box.bgColor, highlight);
+    expect(resolved(buttons.last).box.bgColor, isNull);
+    expect(fontSize('首页'), 14);
+    expect(fontSize('消息'), 10);
+    expect(fontSize('我的'), 12);
   });
 
   testWidgets('键盘跳过禁用项，Enter 和空格复用按钮的激活规则', (tester) async {
