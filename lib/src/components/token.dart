@@ -39,9 +39,10 @@ class Tokens {
   static const removeHitPadding = #removeHitPadding;
 }
 
-/// 根样式与未安装组件预设时的读取共用一份中性配色，不从包入口导出。
-abstract final class DefaultTokens {
-  static const light = <Object, Color>{
+/// 通过 `Div.of(context)` 读取最近的主题变量，仅订阅实际用到的键。
+extension TokenExt on StyleContext {
+  /// 根样式和未声明颜色变量时的回退逻辑共用的默认亮色表。
+  static const lightColors = <Object, Color>{
     Tokens.white: Color(0xffffffff),
     Tokens.black: Color(0xff000000),
     Tokens.bgColor: Color(0xffffffff),
@@ -58,23 +59,20 @@ abstract final class DefaultTokens {
   };
 
   /// 中性暗色变量，只覆盖需要变化的键。
-  static const dark = <Object, Color>{
+  static const darkColors = <Object, Color>{
     Tokens.bgColor: Color(0xff303438),
     Tokens.cardColor: Color(0xff3a3e42),
     Tokens.textColor: Color(0xfff1f2f3),
     Tokens.iconColor: Color(0xfff1f2f3),
     Tokens.dividerColor: Color(0x24ffffff),
   };
-}
 
-/// 通过 `Div.of(context)` 读取最近的主题变量，仅订阅实际用到的键。
-extension TokenExt on StyleContext {
   /// 祖先未声明该颜色时才查中性预设，且仅明暗值不同的键需要订阅主题模式。
   Color _color(Object key) {
     final color = getVar<Color>(key);
     if (color != null) return color;
-    final dark = DefaultTokens.dark[key];
-    return dark != null && isDark ? dark : DefaultTokens.light[key]!;
+    final dark = darkColors[key];
+    return dark != null && isDark ? dark : lightColors[key]!;
   }
 
   /// 白色基准。

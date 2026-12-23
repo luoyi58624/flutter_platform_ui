@@ -1,7 +1,7 @@
 import '../commons/platform.dart' show PlatformFamily;
 import '../cores/index.dart';
 import '../official_widgets.dart';
-import 'token.dart' show DefaultTokens, Tokens;
+import 'token.dart' show TokenExt, Tokens;
 
 /// 为子树安装组件预设，并将 [style] 合并到预设的根样式。
 /// 嵌套时只使用最近的组件实现。只改变局部变量或选区颜色时，用 [Div] 即可。
@@ -71,8 +71,8 @@ class Components {
   /// 品牌预设可用 `super.style.merge(...)` 保留中性配色，或返回完整的自定义样式。
   /// 文档和编辑器的选区配色统一通过 [Style.onSelection] 声明。
   Style get style => const Style(
-    vars: DefaultTokens.light,
-    onDark: Style(vars: DefaultTokens.dark),
+    vars: TokenExt.lightColors,
+    onDark: Style(vars: TokenExt.darkColors),
   );
 
   /// Windows、macOS 和 Linux 默认使用桌面预设。
