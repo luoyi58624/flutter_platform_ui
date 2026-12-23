@@ -15,8 +15,8 @@ abstract class _MenuInteraction {
   /// 取消尚未完成的交互，例如桌面悬停计时。不会销毁仍在退场的面板。
   void cancelPending() {}
 
-  /// 主动返回上级只归还焦点，不把它当成用户再次选择了该行。
-  void restoreFocus(_Branch branch) => branch.anchor.requestFocus();
+  /// 键盘接管导航时停止悬停，不撤销已失焦分支的收起计时。
+  void cancelHover() {}
 
   void dispose();
 

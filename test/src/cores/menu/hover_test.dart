@@ -169,6 +169,9 @@ void main() {
     await tester.move(mouse, '查看', 500);
     expect(_label('图标'), findsNothing);
     await mouse.down(tester.getCenter(_label('查看')));
+    await tester.pump();
+    await tester.waitMs(500);
+    expect(_label('图标'), findsNothing);
     await mouse.up();
     await tester.pump();
     expect(_label('图标'), findsOneWidget);
@@ -217,28 +220,41 @@ void main() {
   });
 
   for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.arrowRight]) {
-    testWidgets('等待时按 ${key.keyLabel} 立即进入，键盘返回后不会重新弹出', (tester) async {
+    testWidgets('等待时按 ${key.keyLabel} 只进入一级，键盘逐级返回后不会重新弹出', (tester) async {
       final mouse = await tester.mouse();
       await tester.move(mouse, '查看', 50);
       await tester.sendKeyEvent(key);
       await tester.pumpAndSettle();
       _expectFocus('图标');
+      await tester.waitMs(800);
+      expect(_label('大图标'), findsNothing);
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      _expectFocus('大图标');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      _expectFocus('图标');
+      await tester.waitMs(800);
+      expect(_label('大图标'), findsNothing);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pump();
+      _expectFocus('查看');
       expect(_label('图标'), findsNothing);
       await tester.waitMs(500);
       expect(_label('图标'), findsNothing);
     });
   }
 
-  testWidgets('等待时用上下键切换，旧计时取消，新行从得焦重新计时', (tester) async {
+  testWidgets('悬停中用方向键换行取消展开，鼠标可接管已有焦点且从头计时', (tester) async {
     final mouse = await tester.mouse();
     await tester.move(mouse, '查看', 399);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
-    await tester.waitMs(399);
+    await tester.waitMs(800);
     _expectFocus('排序');
     expect(_label('图标'), findsNothing);
+    expect(_label('日期'), findsNothing);
+    await tester.move(mouse, '排序', 399);
     expect(_label('日期'), findsNothing);
     await tester.waitMs(1);
     expect(_label('日期'), findsOneWidget);
@@ -324,14 +340,83 @@ void main() {
     expect(_label('日期'), findsOneWidget);
   });
 
-  testWidgets('全程只用键盘也按连续聚焦、失焦时间切换分支', (tester) async {
+  testWidgets('上下键和 Tab 正反向遍历只移动焦点，停留不展开', (tester) async {
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    for (final (key, shift, title) in [
+      (LogicalKeyboardKey.arrowDown, false, '查看'),
+      (LogicalKeyboardKey.arrowDown, false, '排序'),
+      (LogicalKeyboardKey.arrowUp, false, '查看'),
+      (LogicalKeyboardKey.tab, false, '排序'),
+      (LogicalKeyboardKey.tab, true, '查看'),
+    ]) {
+      if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(key);
+      if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+      await tester.waitMs(800);
+      _expectFocus(title);
+      expect(find.byType(Menu), findsOneWidget, reason: 'shift=$shift, key=$key');
+    }
+  });
+
+  testWidgets('即使悬停延迟为零，自动聚焦和程序换焦也不展开', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        intent: HoverIntent(openDelay: Duration.zero),
+        items: [
+          MenuItem(title: '查看', autofocus: true, children: _items.first.children),
+          _items[1],
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    _expectFocus('查看');
+    expect(find.byType(Menu), findsOneWidget);
+    FocusManager.instance.primaryFocus!.nextFocus();
+    await tester.pumpAndSettle();
+    _expectFocus('排序');
+    expect(find.byType(Menu), findsOneWidget);
+  });
+
+  testWidgets('只有一项时 Tab 循环回原行，没有失焦事件也要取消悬停等待', (tester) async {
+    await tester.pumpWidget(_host(items: [_items.first]));
+    await tester.pumpAndSettle();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await tester.move(mouse, '查看', 399);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     _expectFocus('查看');
+    await tester.waitMs(800);
+    expect(_label('图标'), findsNothing);
+    await mouse.moveBy(Offset(1, 0));
     await tester.waitMs(400);
     expect(_label('图标'), findsOneWidget);
+  });
+
+  testWidgets('键盘展开时静止指针不触发悬停，真实移动后才接管子面板', (tester) async {
+    final mouse = await tester.mouse();
+    final point = Offset(tester.getRect(find.byType(Menu)).right + 20, tester.getCenter(_label('查看')).dy);
+    await mouse.moveTo(point);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(Menu).last).contains(point), isTrue);
+    await tester.waitMs(800);
+    _expectFocus('图标');
+    expect(_label('大图标'), findsNothing);
+    await mouse.moveBy(Offset(2, 0));
+    await tester.waitMs(399);
+    expect(_label('大图标'), findsNothing);
+    await tester.waitMs(1);
+    expect(_label('大图标'), findsOneWidget);
+  });
+
+  testWidgets('鼠标已展开时键盘移焦仍延迟关闭旧分支，但不展开新分支', (tester) async {
+    final mouse = await tester.mouse();
+    await tester.move(mouse, '查看', 400);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
     _expectFocus('排序');
@@ -340,7 +425,8 @@ void main() {
     expect(_label('日期'), findsNothing);
     await tester.waitMs(1);
     expect(_label('图标'), findsNothing);
-    expect(_label('日期'), findsOneWidget);
+    await tester.waitMs(500);
+    expect(_label('日期'), findsNothing);
   });
 
   testWidgets('显式释放焦点也会延迟收起，不依赖鼠标移入另一行', (tester) async {

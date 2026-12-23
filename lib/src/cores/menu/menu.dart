@@ -77,7 +77,7 @@ class Menu extends StatefulWidget {
   static MenuStyleBuilder? defaultStyleBuilder = (context) =>
       ComponentProvider.of(context).isDesktop ? MenuStyle.defaultDesktopStyle : MenuStyle.defaultMobileStyle;
 
-  /// 默认连续聚焦 400 毫秒展开，连续失焦 400 毫秒收起。
+  /// 桌面默认连续悬停 400 毫秒展开，连续失焦 400 毫秒收起。
   static const defaultHoverIntent = HoverIntent(
     openDelay: Duration(milliseconds: 400),
     closeDelay: Duration(milliseconds: 400),
@@ -86,8 +86,9 @@ class Menu extends StatefulWidget {
   /// 桌面各层共用的焦点策略。新行的 [HoverIntent.openDelay] 和旧分支的
   /// [HoverIntent.closeDelay] 分别计时，返回原行或进入其子菜单会取消收起。
   ///
-  /// 指针和方向键都通过焦点切换菜单。行内移动不重置等待，穿过间隙进入子菜单会
-  /// 保留父行焦点，从其他方向离开则失焦。点击、Enter 和向右键显式展开时不等待。
+  /// 只有指针悬停才会延迟展开。行内移动不重置等待，穿过间隙进入子菜单会
+  /// 保留父行焦点，从其他方向离开则失焦。上下键、Tab 和程序聚焦只移焦；
+  /// 点击、Enter 和向右键显式展开时不等待。
   final HoverIntent hoverIntent;
 
   /// 选择叶子项时先调用 [MenuItem.onPressed]，再请求关闭根面板。
@@ -172,7 +173,7 @@ class _MenuState extends State<Menu> {
 
   void _close({bool restoreFocus = false}) {
     _interaction.cancelPending();
-    if (restoreFocus && _open != null) _interaction.restoreFocus(_open!);
+    if (restoreFocus) _open?.anchor.requestFocus();
     if (_open != null) _popup.currentState?.close();
   }
 

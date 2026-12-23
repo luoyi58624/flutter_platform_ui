@@ -24,11 +24,14 @@ extension _MenuKeyboard on _MenuState {
     if (event is KeyUpEvent) return .ignored;
     if (_handleShortcut(event)) return .handled;
     switch (event.logicalKey) {
+      case LogicalKeyboardKey.tab:
+        _interaction.cancelHover();
+        return .ignored; // Tab 和 Shift+Tab 仍由原有的焦点遍历策略处理。
       case LogicalKeyboardKey.arrowDown:
-        if (_open == null) _interaction.cancelPending();
+        _interaction.cancelHover();
         scope.nextFocus();
       case LogicalKeyboardKey.arrowUp:
-        if (_open == null) _interaction.cancelPending();
+        _interaction.cancelHover();
         scope.previousFocus();
       case LogicalKeyboardKey.arrowLeft:
       case LogicalKeyboardKey.escape:
