@@ -1,6 +1,5 @@
 import '../commons/platform.dart' show PlatformFamily;
-import '../commons/theme.dart' show ThemeType;
-import '../commons/token.dart' show Tokens;
+import '../commons/token.dart' show DefaultTokens, Tokens;
 import '../cores/index.dart';
 import '../official_widgets.dart';
 
@@ -11,18 +10,18 @@ typedef ContextMenuContentBuilder = Widget Function(
   required bool isAbove,
 });
 
-/// 解析文档和编辑器的缺省选区配色；组件上的 onSelection 优先。
-typedef SelectionStyleBuilder = Style Function(BuildContext context);
-
-/// 为品牌注入组件实现。可以局部嵌套，但不要用它做局部主题覆写：每个 [Components] 都代表一套整体实现，
-/// 不会与祖先属性合并。
+/// 为子树安装组件预设，并将 [style] 合并到预设的根样式。
+/// 嵌套时只使用最近的组件实现。只改变局部变量或选区颜色时，用 [Div] 即可。
 ///
 /// 预设成员都以 getter 返回构造，未用到的组件实现才能被树摇剔除。
 class ComponentProvider extends StatelessWidget {
-  const ComponentProvider({super.key, required this.components, required this.child});
+  const ComponentProvider({super.key, required this.components, this.style, required this.child});
 
   /// 本层安装的组件预设。
   final Components components;
+
+  /// 应用级样式覆盖。变量按键合并，暗色和选区样式分别合并，遵循 [Style.merge]。
+  final Style? style;
 
   /// 使用本层预设的子树。
   final Widget child;
@@ -31,21 +30,23 @@ class ComponentProvider extends StatelessWidget {
   static Components of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ComponentScope>()?.components ?? const Components();
 
-  /// 把主题变量展开为文字色、图标色和背景色三项默认样式。
-  static Style _styleOf(Map<Object, Object> vars, {Style? onDark}) => Style(
-    vars: vars,
-    color: vars[Tokens.textColor] as Color?,
-    iconColor: vars[Tokens.iconColor] as Color?,
-    bgColor: vars[Tokens.bgColor] as Color?,
-    onDark: onDark,
-  );
+  /// 合并后再用对应层的主题变量补齐根节点颜色。显式颜色只改变绘制，不反写变量。
+  static Style _rootStyle(Style source) {
+    final vars = source.vars;
+    final dark = source.onDark;
+    if (vars == null && dark == null) return source;
+    return source.copyWith(
+      color: source.color ?? vars?[Tokens.textColor],
+      iconColor: source.iconColor ?? vars?[Tokens.iconColor],
+      bgColor: source.bgColor ?? vars?[Tokens.bgColor],
+      onDark: dark == null ? null : _rootStyle(dark),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = components.theme;
-    final darkTheme = components.darkTheme;
     return Div(
-      style: _styleOf(theme, onDark: darkTheme.isEmpty ? null : _styleOf(darkTheme)),
+      style: _rootStyle(components.style.merge(style)),
       child: _ComponentScope(components: components, child: child),
     );
   }
@@ -70,39 +71,16 @@ class _ComponentScope extends InheritedTheme {
 /// 预设按引用比较变化，请用 `const` 构造并复用同一实例，避免在 `build` 中每次新建导致依赖它的子树反复重建。
 @immutable
 class Components {
-  const Components({this.theme = _neutralTheme, this.darkTheme = _neutralDarkTheme});
+  const Components();
 
-  /// 中性亮色变量，未安装预设时使用。
-  static const Map<Object, Object> _neutralTheme = {
-    Tokens.white: Color(0xffffffff),
-    Tokens.black: Color(0xff000000),
-    Tokens.bgColor: Color(0xffffffff),
-    Tokens.cardColor: Color(0xffeeeeee),
-    Tokens.textColor: Color(0xff242424),
-    Tokens.iconColor: Color(0xff242424),
-    Tokens.dividerColor: Color(0x18000000),
-    ThemeType.primary: Color(0xff409eff),
-    ThemeType.secondary: Color(0xff409eff),
-    ThemeType.success: Color(0xff67c23a),
-    ThemeType.info: Color(0xff909399),
-    ThemeType.warning: Color(0xffe6a23c),
-    ThemeType.error: Color(0xfff56c6c),
-  };
-
-  /// 中性暗色变量，只覆盖需要变化的键。
-  static const Map<Object, Object> _neutralDarkTheme = {
-    Tokens.bgColor: Color(0xff303438),
-    Tokens.cardColor: Color(0xff3a3e42),
-    Tokens.textColor: Color(0xfff1f2f3),
-    Tokens.iconColor: Color(0xfff1f2f3),
-    Tokens.dividerColor: Color(0x24ffffff),
-  };
-
-  /// 预设的基础变量。[ComponentProvider] 会把 [Tokens.textColor]、[Tokens.iconColor]、[Tokens.bgColor] 同步为文字色、图标色和背景色。
-  final Map<Object, Object> theme;
-
-  /// 暗色模式下覆盖的变量，未声明的键沿用 [theme]；为空时不启用暗色覆写。
-  final Map<Object, Object> darkTheme;
+  /// 预设的根样式。默认通过 [Style.vars] 声明基础颜色，在 [Style.onDark] 中仅覆盖变化的键。
+  ///
+  /// 品牌预设可用 `super.style.merge(...)` 保留中性配色，或返回完整的自定义样式。
+  /// 文档和编辑器的选区配色统一通过 [Style.onSelection] 声明。
+  Style get style => const Style(
+    vars: DefaultTokens.light,
+    onDark: Style(vars: DefaultTokens.dark),
+  );
 
   /// Windows、macOS 和 Linux 默认使用桌面预设。
   bool get isDesktop => PlatformFamily.current == .desktop;
@@ -126,9 +104,6 @@ class Components {
           Menu(items: items, style: menuStyleBuilder?.call(context) ?? const MenuStyle());
 
   // 选区
-
-  /// 文档和编辑器的缺省选区配色，见 [SelectionStyleBuilder]。
-  SelectionStyleBuilder? get selectionStyleBuilder => null;
 
   /// 选区和独立 [SelectionHandle] 共用的句柄样式。移动端默认启用，覆写为 null 可关闭。
   SelectionHandleStyle? get selectionHandleStyle => SelectionHandle.defaultStyle;

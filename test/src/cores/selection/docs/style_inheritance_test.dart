@@ -98,11 +98,12 @@ Widget _richText(String text) => Text(
 );
 
 class _Palette extends Components {
-  const _Palette() : super(theme: const {});
+  const _Palette();
 
   @override
-  Style Function(BuildContext) get selectionStyleBuilder =>
-      (_) => const Style(bgColor: _desktopBackground, color: _desktopForeground);
+  Style get style => const Style(
+    onSelection: Style(bgColor: _desktopBackground, color: _desktopForeground),
+  );
 }
 
 void main() {

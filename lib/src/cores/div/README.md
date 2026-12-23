@@ -338,6 +338,32 @@ expect(render.committedResolvedStyle.box.bgColor, color);
 
 ## 变量继承
 
+### 组件主题
+
+`Components.style` 声明预设，`ComponentProvider.style` 仅覆盖本次安装的根样式。两者按 `Style.merge` 合并后交给同一个根 `Div`。只想调整局部颜色时直接使用 `Div(style: ...)`，不必替换组件预设。
+
+```dart
+ComponentProvider(
+  components: const Components(),
+  style: const Style(
+    vars: {ThemeType.primary: Color(0xff1677ff), Tokens.textColor: Color(0xff242424)},
+    onDark: Style(vars: {Tokens.textColor: Color(0xffeeeeee)}),
+    onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
+  ),
+  child: Builder(builder: (context) {
+    final theme = Div.of(context);
+    return Div(style: Style(color: theme.primary, bgColor: theme.cardColor), child: '标题');
+  }),
+);
+```
+
+- 品牌预设可覆写 `Style get style => super.style.merge(...)`。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
+- 根节点用 `Tokens.textColor`、`Tokens.iconColor`、`Tokens.bgColor` 补齐对应层的 `color`、`iconColor`、`bgColor`。同层显式颜色优先，不反向改写主题变量。
+- 后代通过 `Div.of(context)` 读取当前作用域的值，而不是直接查预设的变量表。`primary`、`dividerColor`、`getThemeColor(type)` 等只订阅所需的键；有 `Div` 但没有组件预设时，缺省颜色使用中性配色。
+- 卡片等容器可用 `vars` 向内部提供 `Tokens.currentColor` 和 `Tokens.currentBgColor`。`currentColor`、`currentBgColor` 缺省时分别跟随 `textColor`、`bgColor`，不会把局部表面色当成全局颜色。
+
+### 自定义变量
+
 ```dart
 Div(
   style: Style(

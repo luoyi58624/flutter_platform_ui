@@ -1,14 +1,13 @@
 import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 // selection 伪类 per-participant 着色接线（Phase 2a）：
 //
-// - 文本宿主：声明节点用自己的色，未声明邻段回退 root 平台默认 → 混排双色
+// - 文本宿主：声明节点用自己的色，未声明邻段回退 root 默认 → 混排双色
 // - vars 通道：selection.bgColor 引用 '--key' 经宿主 vars 表折算
 // - 状态流入：hovered 嵌套 selection 随真实 hover 激活/退场
 // - 图片宿主：Image.style.onSelection.bgColor 生效
 
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,12 +25,12 @@ final Uint8List _transparentPng = Uint8List.fromList(<int>[
   0x42, 0x60, 0x82,
 ]);
 
-Widget _app(Widget child) {
+Widget _app(Widget child, {Style? selection}) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
       child: Div(
-        style: Style(alignment: Alignment.topLeft),
+        style: Style(alignment: Alignment.topLeft, onSelection: selection),
         child: child,
       ),
     ),
@@ -92,11 +91,11 @@ void main() {
     );
   });
 
-  testWidgets('selection 只声明 bgColor 时 color=null（整对脱离 root，不继承兜底字色）', (tester) async {
-    // Windows 平台默认 = 实底蓝 + 白字兜底，验证声明节点不吃兜底白字。
-    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-    try {
+  for (final foreground in const [null, Color(0xFFFFFFFF)]) {
+    final behavior = foreground == null ? '保留原字色' : '继承祖先的选区字色';
+    testWidgets('onSelection 只声明 bgColor 时$behavior', (tester) async {
       final controller = SelectionController();
+      addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
           DocsSelection(
@@ -107,23 +106,20 @@ void main() {
               style: Style(onSelection: Style(bgColor: Color(0xFF123456))),
             ),
           ),
+          selection: foreground == null ? null : Style(bgColor: const Color(0xFF3367D1), color: foreground),
         ),
       );
 
       final rect = tester.getRect(find.byKey(_styledKey));
       await _dragSelectAll(tester, rect, rect);
       final styled = tester.renderObject<RenderDiv>(find.byKey(_styledKey));
-      expect(selectionParticipantOf(styled)!.effectiveSelectionBgColor, const Color(0xFF123456));
-      expect(
-        selectionParticipantOf(styled)!.effectiveSelectionTextColor,
-        isNull,
-        reason: '声明 bgColor 即脱离 root 对，字色保留原色',
-      );
-      expect(selectionParticipantOf(styled)!.selectionTextColor, const Color(0xFFFFFFFF), reason: 'root 兜底字色仍是白');
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
-  });
+      final participant = selectionParticipantOf(styled)!;
+      expect(participant.selectionColor, foreground == null ? const Color(0x553B82F6) : const Color(0xFF3367D1));
+      expect(participant.selectionTextColor, foreground);
+      expect(participant.effectiveSelectionBgColor, const Color(0xFF123456));
+      expect(participant.effectiveSelectionTextColor, foreground);
+    }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+  }
 
   testWidgets('hovered 嵌套 selection：hover 激活换色，移出恢复', (tester) async {
     final controller = SelectionController();

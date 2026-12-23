@@ -25,7 +25,7 @@ DocsSelection(
 
 同一弹层里嵌套的 DocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
 
-在应用根部的 `Style.onSelection` 声明 `bgColor` 和 `color`，正文和编辑器逐项继承选区颜色。`platform_ui` 的桌面预设底色为 `#3367D1`，字色为白色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
+在 `Components.style` 或 `ComponentProvider.style` 中通过 `onSelection` 声明选区的 `bgColor` 和 `color`，正文和编辑器从祖先 `Div` 逐项继承，局部可只改其中一项。未配置时使用半透明蓝底，保留原文字颜色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
 
 文档选中的显式换行或段落边界与编辑器一样，在行末补一个当前字体空格宽的窄色块；空行同样可见。RTL 文本向左延伸，不铺满整行，也不改动文字布局或复制结果。
 

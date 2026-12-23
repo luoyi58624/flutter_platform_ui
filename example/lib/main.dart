@@ -31,8 +31,9 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return Div(
-      style: Style(
+    return ComponentProvider(
+      components: const MyComponents(),
+      style: const Style(
         fontFamilyFallback: [
           // '.AppleSystemUIFont',
           // 'PingFang SC',
@@ -43,46 +44,46 @@ class _MainAppState extends State<MainApp> {
           'Segoe UI Symbol',
         ],
       ),
-      child: ComponentProvider(
-        components: const MyComponents(),
-        child: WidgetsApp(
-          color: const Color(0xffffffff),
-          debugShowCheckedModeBanner: false,
-          supportedLocales: const [
-            Locale('en'),
-            Locale('zh'),
-            Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
-          ],
-          localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
-          navigatorObservers: [_shortcuts.history],
-          builder: _shortcuts.wrap,
-          home: HomePage(onOpenTestPage: _shortcuts.openTestPage),
-          routes: {
-            AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
-            '/button': (_) => const ButtonPage(),
-            '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
-            '/editor': (_) => const EditorPage(),
-            '/selection': (_) => const SelectionPage(),
-            '/virtual-selection': (_) => const SelectionPage(virtual: true),
-          },
-          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-            settings: settings,
-            pageBuilder: (context, _, _) => builder(context),
-            transitionDuration: const Duration(milliseconds: 160),
-            reverseTransitionDuration: const Duration(milliseconds: 120),
-            transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
-          ),
+      child: WidgetsApp(
+        color: const Color(0xffffffff),
+        debugShowCheckedModeBanner: false,
+        supportedLocales: const [
+          Locale('en'),
+          Locale('zh'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+        ],
+        localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
+        navigatorObservers: [_shortcuts.history],
+        builder: _shortcuts.wrap,
+        home: HomePage(onOpenTestPage: _shortcuts.openTestPage),
+        routes: {
+          AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
+          '/button': (_) => const ButtonPage(),
+          '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
+          '/editor': (_) => const EditorPage(),
+          '/selection': (_) => const SelectionPage(),
+          '/virtual-selection': (_) => const SelectionPage(virtual: true),
+        },
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+          transitionDuration: const Duration(milliseconds: 160),
+          reverseTransitionDuration: const Duration(milliseconds: 120),
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
         ),
       ),
     );
   }
 }
 
-/// 示例只覆盖选区配色，菜单和移动端工具条沿用组件库默认样式。
+/// 保留中性主题变量，只覆盖文档和编辑器的选区配色。
 class MyComponents extends Components {
   const MyComponents();
 
   @override
-  SelectionStyleBuilder get selectionStyleBuilder =>
-      (_) => const Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff));
+  Style get style => super.style.merge(
+    const Style(
+      onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
+    ),
+  );
 }

@@ -5,9 +5,9 @@ export 'src/official_widgets.dart';
 export 'src/commons/models/label.dart' show LabelModel;
 export 'src/commons/models/option.dart' show Option;
 export 'src/commons/theme.dart' show ThemeType, LevelType, ComponentVariant;
-export 'src/commons/token.dart' show Tokens;
+export 'src/commons/token.dart' show Tokens, TokenExt;
 
-export 'src/components/index.dart' show Components, ComponentProvider, ContextMenuContentBuilder, SelectionStyleBuilder;
+export 'src/components/index.dart' show Components, ComponentProvider, ContextMenuContentBuilder;
 
 export 'src/cores/index.dart';
 

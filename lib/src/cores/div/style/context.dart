@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show internal;
 import '../../../official_widgets.dart';
 import '../render/div.dart' show ViewStateRenderAccess;
 import 'dependency_scope.dart' show StyleDependencyScope;
+import 'environment/theme_mode.dart' show ThemeModeProvider;
 import 'state/state.dart' show ViewState;
 import 'style.dart' show Style;
 
@@ -11,6 +12,9 @@ final class StyleContext {
   StyleContext._(this._context);
 
   final BuildContext _context;
+
+  /// 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。
+  bool get isDark => ThemeModeProvider.isDark(_context);
 
   /// 读取级联后的正文样式，并订阅文字样式的变化。
   TextStyle get textStyle =>

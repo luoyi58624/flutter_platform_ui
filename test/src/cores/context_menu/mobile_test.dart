@@ -41,6 +41,7 @@ void main() {
     WidgetTester tester, {
     required List<MenuItem> items,
     Components components = const Components(),
+    Style? rootStyle,
     MenuStyle? style,
   }) async {
     await tester.pumpWidget(
@@ -49,6 +50,7 @@ void main() {
         color: Color(0xffffffff),
         builder: (_, _) => ComponentProvider(
           components: components,
+          style: rootStyle,
           child: Overlay.wrap(
             child: ContextMenu(
               style: style,
@@ -116,7 +118,7 @@ void main() {
     Future<Color?> divider([MenuStyle? style]) async {
       await openMenu(
         tester,
-        components: const Components(theme: {Tokens.dividerColor: global}),
+        rootStyle: const Style(vars: {Tokens.dividerColor: global}),
         items: [
           MenuItem(title: '复制'),
           MenuItem.divider(),

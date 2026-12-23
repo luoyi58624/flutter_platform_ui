@@ -5,8 +5,8 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../commons/token.dart' show Tokens;
-import '../../components/index.dart' show ComponentProvider, Components;
+import '../../commons/token.dart' show TokenExt;
+import '../../components/index.dart' show ComponentProvider;
 import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../../widgets/touch_action.dart' show TouchAction, TouchActionScope;
@@ -26,12 +26,7 @@ class const MenuDivider(final Style style, {super.key}) extends StatelessWidget 
   @override
   Widget build(BuildContext context) {
     if (style.bgColor != null) return Div(style: style);
-    final color = Div.of(context).getVar<Color>(Tokens.dividerColor);
-    if (color != null) return Div(style: style.copyWith(bgColor: color));
-    // 独立使用且没有注入主题时，仍沿用组件库的中性分割线。
-    const defaults = Components();
-    final theme = ThemeModeProvider.isDark(context) ? defaults.darkTheme : defaults.theme;
-    return Div(style: style.copyWith(bgColor: theme[Tokens.dividerColor]));
+    return Div(style: style.copyWith(bgColor: Div.of(context).dividerColor));
   }
 }
 

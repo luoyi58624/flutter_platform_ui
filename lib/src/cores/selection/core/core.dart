@@ -8,7 +8,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../../components/index.dart' show ComponentProvider;
 import '../../../official_widgets.dart';
 import '../../div/index.dart';
 import '../../div/render/div.dart';
@@ -25,13 +24,8 @@ part 'actions.dart';
 part 'gestures.dart';
 part 'island.dart';
 
-/// 文档和编辑器读取同一份祖先样式，缺省时使用预设配色。
+/// 文档和编辑器共享祖先的 [Style.onSelection]，未声明时使用半透明底色并保留原文字色。
 ({Color background, Color? foreground}) resolveSelectionColors(BuildContext context) {
   final inherited = Div.maybeOf(context)?.selectionStyle;
-  final defaults = ComponentProvider.of(context).selectionStyleBuilder?.call(context);
-  final background = inherited?.backgroundColor;
-  return (
-    background: background ?? defaults?.bgColor ?? const Color(0x553B82F6),
-    foreground: inherited?.color ?? (background == null ? defaults?.color : null),
-  );
+  return (background: inherited?.backgroundColor ?? const Color(0x553B82F6), foreground: inherited?.color);
 }

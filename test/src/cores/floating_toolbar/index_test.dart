@@ -21,7 +21,11 @@ void main() {
             child: child!,
           ),
           child: ComponentProvider(
-            components: const Components(theme: {Tokens.dividerColor: light}, darkTheme: {Tokens.dividerColor: dark}),
+            components: const Components(),
+            style: const Style(
+              vars: {Tokens.dividerColor: light},
+              onDark: Style(vars: {Tokens.dividerColor: dark}),
+            ),
             child: Center(
               child: FloatingToolbar(
                 items: [
