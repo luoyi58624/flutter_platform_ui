@@ -16,6 +16,68 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  ResolvedStyle shortcutStyle(WidgetTester tester, Shortcut shortcut) {
+    final label = find.byWidgetPredicate((w) => w is Div && w.child == shortcut.label);
+    return tester.renderObject<RenderDiv>(label).committedResolvedStyle;
+  }
+
+  testWidgets('快捷键只弱化深色行文字，焦点移动时跟随高亮标题色', (tester) async {
+    await tester.pumpWidget(
+      host(
+        Menu(
+          style: MenuStyle.defaultDesktopStyle,
+          items: [
+            MenuItem(title: '拷贝', shortcut: Shortcut.copy),
+            MenuItem(title: '粘贴', shortcut: Shortcut.paste),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final muted = MenuStyle.defaultDesktopStyle.style!.color!.withValues(alpha: .54);
+    expect(shortcutStyle(tester, Shortcut.copy).inheritedText.color, muted);
+    await tester.sendKeyEvent(.arrowDown);
+    await tester.pumpAndSettle();
+    final focused = shortcutStyle(tester, Shortcut.copy);
+    expect(focused.inheritedText.color, Color(0xffffffff));
+    expect(focused.box.opacity ?? 1, 1);
+    await tester.sendKeyEvent(.arrowDown);
+    await tester.pumpAndSettle();
+    expect(shortcutStyle(tester, Shortcut.copy).inheritedText.color, muted);
+    expect(shortcutStyle(tester, Shortcut.paste).inheritedText.color, Color(0xffffffff));
+  });
+
+  testWidgets('快捷键按实际文字明暗取色，保留原有透明度和自定义样式', (tester) async {
+    Future<ResolvedStyle> pump(Color color, {Style? shortcut}) async {
+      await tester.pumpWidget(
+        host(
+          Menu(
+            style: MenuStyle.defaultDesktopStyle.merge(
+              MenuStyle(
+                style: Style(color: color),
+                shortcutStyle: shortcut,
+              ),
+            ),
+            items: [MenuItem(title: '拷贝', shortcut: Shortcut.copy)],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return shortcutStyle(tester, Shortcut.copy);
+    }
+
+    final dark = Color(0x80ababab);
+    final light = Color(0x80acacac);
+    expect((await pump(dark)).inheritedText.color, dark.withValues(alpha: dark.a * .54));
+    expect((await pump(light)).inheritedText.color, light);
+    final custom = await pump(dark, shortcut: Style(color: Color(0xff334455)));
+    expect(custom.inheritedText.color, Color(0xff334455));
+    expect(custom.box.opacity ?? 1, 1);
+    final translucent = await pump(dark, shortcut: Style(opacity: .8));
+    expect(translucent.inheritedText.color, dark);
+    expect(translucent.box.opacity, .8);
+  });
+
   testWidgets('方向、空格和删除类键使用符号，修饰键沿用当前平台的写法', (tester) async {
     final apple = defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
     expect(Shortcut(.backspace, primary: true).label, apple ? '⌘⌫' : 'Ctrl+⌫');

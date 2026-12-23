@@ -80,6 +80,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.1"
+  el_dart:
+    dependency: transitive
+    description:
+      name: el_dart
+      sha256: "58dd9efd3723411694ead2ecf33cab546c0bf7037622448d89c63f0a5778568c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   el_storage:
     dependency: transitive
     description:

@@ -5,6 +5,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
+import '../../extensions/color.dart' show ElColorExt;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
 import '../popup/hover_intent.dart' show HoverIntent, HoverIntentMachine;
@@ -179,6 +180,23 @@ class _MenuState extends State<Menu> {
       textOverflow: .ellipsis,
     ).merge(style.shortcutStyle);
 
+    Widget shortcutText(String label) {
+      if (style.shortcutStyle == null || shortcutStyle.color != null || shortcutStyle.opacity != null) {
+        return Div(style: shortcutStyle, child: label);
+      }
+      // 在行内订阅级联文字色，让焦点、按压和子菜单选中态共用同一套判断。
+      return Builder(
+        builder: (context) {
+          final color = Div.of(context).textStyle.color;
+          final foreground = color != null && color.isDark ? color.elOpacity(color.a * .54) : color;
+          return Div(
+            style: shortcutStyle.copyWith(color: foreground),
+            child: label,
+          );
+        },
+      );
+    }
+
     Widget content(MenuItem item) {
       final icon = item.trailing ?? (item.children.isEmpty ? null : style.submenuIcon ?? '›');
       final hasLeading = leading || item.leading != null;
@@ -197,10 +215,7 @@ class _MenuState extends State<Menu> {
             ),
           ),
           if (shortcut || shortcutLabel != null)
-            _MenuCell(
-              shortcut: true,
-              child: shortcutLabel == null ? null : Div(style: shortcutStyle, child: shortcutLabel),
-            ),
+            _MenuCell(shortcut: true, child: shortcutLabel == null ? null : shortcutText(shortcutLabel)),
           if (hasTrailing) _slot(icon, style.trailingStyle, trailingWidth),
         ],
       );

@@ -64,7 +64,8 @@ class MenuStyle with _$MenuStyle {
   @ElFieldGenerator(useMerge: true)
   final Style? trailingStyle;
 
-  /// 快捷键文字样式。
+  /// 快捷键文字样式。留空时直接继承行文字色。设置样式但未指定颜色和透明度时，
+  /// 仅将深色文字的 alpha 调整为原值的 54%，浅色文字保持原色。
   @ElFieldGenerator(useMerge: true)
   final Style? shortcutStyle;
 
@@ -134,7 +135,7 @@ class MenuStyle with _$MenuStyle {
       margin: EdgeInsets.symmetric(vertical: 5, horizontal: 7),
       bgColor: Color(0x18000000),
     ),
-    shortcutStyle: Style(fontSize: 12, letterSpacing: .4, opacity: .54),
+    shortcutStyle: Style(fontSize: 12, letterSpacing: .4),
     trailingStyle: Style(width: 11),
     submenuOffset: Offset(4, 0),
     submenuIcon: Icon.svg(

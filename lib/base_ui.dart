@@ -22,6 +22,7 @@ export 'src/components/index.dart'
 
 export 'src/cores/index.dart';
 
+export 'src/extensions/color.dart' show ElColorExt;
 export 'src/extensions/style.dart' show StyleTapExt, StyleLoadingExt;
 
 export 'src/utils/haptics.dart' show TouchHaptics;
