@@ -2,12 +2,7 @@ import 'package:flutter/painting.dart';
 import 'package:el_dart/extensions.dart' show ElDartDoubleExt;
 
 /// 提供颜色编码、感知亮度、混色与明暗调整。
-extension ElColorExt on Color {
-  /// 代替被弃用的方法 withOpacity
-  Color elOpacity(double opacity) {
-    return withValues(alpha: opacity);
-  }
-
+extension ColorExt on Color {
   /// 判断一个颜色是否是暗色，171 表示常用 warning 色的感知亮度，这个值可以覆盖 Element UI 默认的主题系统
   bool get isDark => hsp <= 171;
 

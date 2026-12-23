@@ -5,7 +5,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../extensions/color.dart' show ElColorExt;
+import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
 import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState;
@@ -187,7 +187,7 @@ class _MenuState extends State<Menu> {
       return Builder(
         builder: (context) {
           final color = Div.of(context).textStyle.color;
-          final foreground = color != null && color.isDark ? color.elOpacity(color.a * .54) : color;
+          final foreground = color != null && color.isDark ? color.withValues(alpha: color.a * .54) : color;
           return Div(
             style: shortcutStyle.copyWith(color: foreground),
             child: label,
