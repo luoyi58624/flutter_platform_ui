@@ -6,6 +6,7 @@ export 'base/context_menu.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'base/divider.dart' show Divider;
 export 'base/dropdown.dart' show Dropdown, DropdownTransitionBuilder;
 export 'base/popup_menu.dart' show PopupMenu, PopupMenuTransitionBuilder;
+export 'base/switch.dart' show Switch, SwitchBuilder;
 export 'base/text.dart' show Text;
 export 'base/tooltip.dart' show Tooltip;
 export 'checkbox/index.dart';
@@ -32,4 +33,5 @@ export 'selection_handle/index.dart'
     show SelectionHandle, SelectionHandleStyle, SelectionHandleDirection, SelectionHandleSpec;
 export 'stack/index.dart' show ElStackView, ElPositioned, ElStackItem;
 export 'table/index.dart';
+export 'tag/index.dart';
 export 'tree/index.dart';

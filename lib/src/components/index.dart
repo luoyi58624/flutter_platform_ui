@@ -102,6 +102,12 @@ class Components {
   /// [Radio] 的默认标记，在交互区域内用 [Div.of] 读取状态。返回 null 时不提供外观。
   WidgetBuilder? get radioBuilder => null;
 
+  /// [Switch] 的轨道和滑块，异步切换期间可显示加载提示。
+  SwitchBuilder? get switchBuilder => null;
+
+  /// [Tag] 的预设样式，实例上的 [Tag.style] 优先。
+  TagStyleBuilder? get tagStyleBuilder => null;
+
   // 菜单与下拉面板
 
   /// 普通菜单和选区右键菜单共用的样式，返回 null 时仅使用局部样式。

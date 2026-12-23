@@ -19,11 +19,13 @@ abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with Mod
 
   /// 在交互节点内构建外观，保证 Div.of 订阅的是控件自身状态。
   Div buildToggle({
+    FocusNode? focusNode,
     required Style? style,
     required bool disabled,
     required Semantics semantics,
     required WidgetBuilder? builder,
   }) => Div(
+    focusNode: focusNode,
     style: style,
     selected: value,
     disabled: disabled,
