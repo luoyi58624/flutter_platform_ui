@@ -10,6 +10,7 @@ export 'floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilde
 export 'form/index.dart';
 export 'icon/index.dart' show Icon, PlatformIcons;
 export 'image/index.dart' show Image, ImageLoadInfo;
+export 'layout/index.dart' show AppBar, BottomTabBar, BottomTabBarItem, Scaffold, ScaffoldScope, ScaffoldState;
 export 'magnifier/index.dart' show Magnifier, MagnifierState, MagnifierStyle;
 export 'menu/index.dart';
 export 'page_view/index.dart' show PageView;
