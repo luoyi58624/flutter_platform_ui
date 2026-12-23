@@ -75,6 +75,27 @@ void main() {
     expect(fontSize('我的'), 12);
   });
 
+  testWidgets('装饰整项时保留选中、禁用和点击语义', (tester) async {
+    const selectedKey = ValueKey('selected');
+    final changes = <int>[];
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Scaffold(
+          footer: BottomTabBar(
+            selectedIndex: 0,
+            children: items,
+            onChanged: changes.add,
+            wrapItem: (item) => item.selected ? KeyedSubtree(key: selectedKey, child: item) : item,
+          ),
+        ),
+      ),
+    );
+    expect(find.descendant(of: find.byKey(selectedKey), matching: buttons), findsOneWidget);
+    expect(tester.widget<Div>(buttons.at(1)).disabled, isTrue);
+    await tester.tap(buttons.last);
+    expect(changes, [2]);
+  });
+
   testWidgets('键盘跳过禁用项，Enter 和空格复用按钮的激活规则', (tester) async {
     final changes = <int>[];
     await tester.pumpWidget(

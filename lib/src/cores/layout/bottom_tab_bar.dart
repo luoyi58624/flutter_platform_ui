@@ -28,6 +28,10 @@ class const BottomTabBar({
   /// 标签样式，与所在导航项共享选中和禁用状态。
   final Style? labelStyle,
 
+  /// 装饰已配置好点击、键盘和语义的整项，例如为 [Div] 添加波纹。
+  /// 不必重复绑定 [onChanged]，也不要在这里添加 [Expanded]。
+  final Widget Function(Div item)? wrapItem,
+
   /// 当前选中项的下标，由调用方维护。
   required final int selectedIndex,
 
@@ -75,7 +79,7 @@ class const BottomTabBar({
     final icon = selected ? item.selectedIcon ?? item.icon : item.icon;
     void activate() => onChanged(index);
 
-    return Div(
+    final button = Div(
       style: itemStyle,
       selected: selected,
       disabled: !item.enabled,
@@ -98,5 +102,6 @@ class const BottomTabBar({
         ],
       ),
     );
+    return wrapItem?.call(button) ?? button;
   }
 }
