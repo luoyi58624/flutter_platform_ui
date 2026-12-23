@@ -14,21 +14,14 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(winTestApp());
     var point = const Offset(70, 50);
-    final mouse = await tester.startGesture(
-      point,
-      kind: PointerDeviceKind.mouse,
-      buttons: kSecondaryMouseButton,
-    );
+    final mouse = await tester.startGesture(point, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     addTearDown(mouse.removePointer);
     await mouse.up();
     await tester.pumpAndSettle();
+    final focusColor = tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle!.onFocus!.bgColor!;
     Finder row(String title) => find.ancestor(
       of: find.byWidgetPredicate((w) => w is ElView && w.child == title),
-      matching: find.byWidgetPredicate(
-        (w) =>
-            w is ElView &&
-            w.semantics?.properties.role == SemanticsRole.menuItem,
-      ),
+      matching: find.byWidgetPredicate((w) => w is ElView && w.semantics?.properties.role == SemanticsRole.menuItem),
     );
     Future<void> move(String title, int steps) async {
       final target = tester.getCenter(row(title));
@@ -38,12 +31,8 @@ void main() {
       }
       point = target;
       expect(
-        tester
-            .renderObject<ElRenderView>(row(title))
-            .committedResolvedStyle
-            .box
-            .bgColor,
-        const Color(0xffffffff),
+        tester.renderObject<ElRenderView>(row(title)).committedResolvedStyle.box.bgColor,
+        focusColor,
         reason: title,
       );
     }
@@ -73,22 +62,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ElContextMenu), findsNothing);
 
-    await tester.tapAt(
-      const Offset(40, 40),
-      kind: PointerDeviceKind.mouse,
-      buttons: kSecondaryMouseButton,
-    );
+    await tester.tapAt(const Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    Finder title(String text) =>
-        find.byWidgetPredicate((w) => w is ElText && w.data == text);
-    expect(
-      find.byWidgetPredicate((w) => w is ElView && w.child == 'Ctrl+Z'),
-      findsOneWidget,
-    );
-    expect(
-      tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle?.minHeight,
-      20,
-    );
+    Finder title(String text) => find.byWidgetPredicate((w) => w is ElText && w.data == text);
+    expect(find.byWidgetPredicate((w) => w is ElView && w.child == 'Ctrl+Z'), findsOneWidget);
+    expect(tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle?.minHeight, 20);
     await tester.tapAt(tester.getCenter(title('粘贴')));
     await tester.pumpAndSettle();
     expect(title('排序方式'), findsOneWidget);
@@ -103,11 +81,7 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.byType(ElContextMenu), findsOneWidget);
-    await tester.tapAt(
-      const Offset(40, 40),
-      kind: PointerDeviceKind.mouse,
-      buttons: kSecondaryMouseButton,
-    );
+    await tester.tapAt(const Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('排序方式'));
     await tester.pumpAndSettle();
@@ -134,16 +108,9 @@ void main() {
         );
       }
     });
-    await tester.tapAt(
-      Offset(40, 40),
-      kind: PointerDeviceKind.mouse,
-      buttons: kSecondaryMouseButton,
-    );
+    await tester.tapAt(Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    final images = find.descendant(
-      of: find.byType(ElMenu),
-      matching: find.byType(ElImageView),
-    );
+    final images = find.descendant(of: find.byType(ElMenu), matching: find.byType(ElImageView));
     expect(images, findsNWidgets(10));
     for (final image in tester.renderObjectList<RenderImage>(images)) {
       expect(image.image, isNotNull);

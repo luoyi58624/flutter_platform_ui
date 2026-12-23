@@ -1,14 +1,33 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 
+import 'src/commons/shortcuts/index.dart';
+import 'src/pages/button.dart';
+import 'src/pages/context_menu.dart';
+import 'src/pages/editor.dart';
 import 'src/pages/home.dart';
+import 'src/pages/selection.dart';
+import 'src/pages/shortcut_test.dart';
 
 void main() {
   runApp(const MainApp());
 }
 
-class MainApp extends StatelessWidget {
+class MainApp extends StatefulWidget {
   const MainApp({super.key});
+
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> {
+  final _shortcuts = AppShortcuts();
+
+  @override
+  void dispose() {
+    _shortcuts.history.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,49 +40,49 @@ class MainApp extends StatelessWidget {
           // 'Noto Sans SC',
           '微软雅黑',
           'Microsoft YaHei',
+          'Segoe UI Symbol',
         ],
       ),
       child: ElComponentProvider(
         components: const MyComponents(),
         child: WidgetsApp(
           color: const Color(0xffffffff),
-          showPerformanceOverlay: true,
-          supportedLocales: const [Locale('en'), Locale('zh'), Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')],
+          debugShowCheckedModeBanner: false,
+          supportedLocales: const [
+            Locale('en'),
+            Locale('zh'),
+            Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+          ],
           localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
-          builder: (context, _) => Overlay.wrap(child: const HomePage()),
+          navigatorObservers: [_shortcuts.history],
+          builder: _shortcuts.wrap,
+          home: HomePage(onOpenTestPage: _shortcuts.openTestPage),
+          routes: {
+            AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
+            '/button': (_) => const ButtonPage(),
+            '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
+            '/editor': (_) => const EditorPage(),
+            '/selection': (_) => const SelectionPage(),
+            '/virtual-selection': (_) => const SelectionPage(virtual: true),
+          },
+          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+            transitionDuration: const Duration(milliseconds: 160),
+            reverseTransitionDuration: const Duration(milliseconds: 120),
+            transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+          ),
         ),
       ),
     );
   }
 }
 
-/// 自定义桌面右键菜单与选区配色，移动端沿用默认选区工具条。
+/// 示例只覆盖选区配色，菜单和移动端工具条沿用组件库默认样式。
 class MyComponents extends ElComponents {
   const MyComponents();
-
-  static const _menu = ElMenuStyle(
-    style: ElStyle(bgColor: Color(0xffeeeeee), color: Color(0xff242424)),
-    itemStyle: ElStyle(
-      minHeight: 28,
-      padding: EdgeInsets.symmetric(horizontal: 8),
-      onFocus: ElStyle(bgColor: Color(0xffffffff)),
-      onSelected: ElStyle(bgColor: Color(0xffffffff)),
-      onDisabled: ElStyle(color: Color(0xff888888)),
-    ),
-    dividerStyle: ElStyle(height: 1, bgColor: Color(0xffcccccc)),
-    leadingGap: 8,
-    shortcutGap: 24,
-    submenuIcon: '›',
-  );
-
-  @override
-  ElMenuStyleBuilder get menuStyleBuilder => (_) => _menu;
 
   @override
   ElSelectionStyleBuilder get selectionStyleBuilder =>
       (_) => const ElStyle(bgColor: Color(0xff3367d1), color: Color(0xffffffff));
-
-  @override
-  ElContextMenuContentBuilder get contextMenuContentBuilder =>
-      (_, items, {required isAbove}) => ElMenu(items: items, style: _menu, autofocus: false);
 }

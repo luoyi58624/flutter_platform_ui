@@ -1,52 +1,203 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:example/src/commons/menu.dart';
 
+import '../commons/shortcuts/index.dart';
+
+/// 示例目录。入口直接用 ElView，复用 Button 的键盘激活和无障碍语义。
 class HomePage extends StatelessWidget {
-  const new({super.key});
+  const HomePage({super.key, required this.onOpenTestPage});
+
+  /// 与右键菜单和全局快捷键共用的跳转命令。
+  final VoidCallback onOpenTestPage;
 
   @override
   Widget build(BuildContext context) {
-    return ElContextMenu(
-      menus: contextMenus,
-      child: ElDocsSelection(
-        child: ElScroll(
-          children: [
-            ElView(
-              style: .new(
-                width: 300,
-                height: 300,
-                bgColor: ElView.of(context).getVar(ElThemeType.primary),
+    return ElView(
+      style: const ElStyle(bgColor: Color(0xfff5f7fb), color: Color(0xff17253d)),
+      child: SafeArea(
+        child: Center(
+          child: SizedBox(
+            width: 640,
+            child: ElScroll.single(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 52),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  const Row(
+                    spacing: 12,
+                    children: [
+                      ElIcon.svg(
+                        '<svg viewBox="0 0 32 32"><path d="M16 13 30 21 16 29 2 21Z" fill="#94baff"/>'
+                        '<path d="M16 3 30 11 16 19 2 11Z" fill="#2861dd"/></svg>',
+                        size: 36,
+                      ),
+                      ElView(
+                        style: ElStyle(fontSize: 28, fontWeight: .w700),
+                        child: 'Base UI',
+                      ),
+                    ],
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      const ElView(
+                        style: ElStyle(fontSize: 14, color: Color(0xff63718a)),
+                        child: '组件示例',
+                      ),
+                      Button(
+                        onTap: (_) => onOpenTestPage(),
+                        style: const ElStyle(
+                          color: Color(0xff2861dd),
+                          fontSize: 14,
+                          cursor: SystemMouseCursors.click,
+                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          onHover: ElStyle(bgColor: Color(0xffe6eefe)),
+                          onFocusVisible: ElStyle(border: ElBorder.all(borderColor: Color(0xff2861dd))),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 8,
+                          children: [
+                            const ElView(child: '打开测试页面'),
+                            ElView(
+                              style: const ElStyle(
+                                fontSize: 12,
+                                color: Color(0xff506585),
+                                bgColor: Color(0xffffffff),
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                border: ElBorder.all(borderColor: Color(0xffd5deed)),
+                                borderRadius: BorderRadius.all(Radius.circular(5)),
+                              ),
+                              child: AppShortcuts.openTestKey.label,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const _Entry(
+                    title: '按钮',
+                    component: 'Button',
+                    route: '/button',
+                    color: Color(0xff2861dd),
+                    path:
+                        'M8 12H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1 M10 9l3 12 2-5 5-2Z',
+                  ),
+                  const _Entry(
+                    title: '右键菜单',
+                    component: 'ElContextMenu',
+                    route: '/context-menu',
+                    color: Color(0xff7952c6),
+                    path: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z M7 8h10 M7 12h10 M7 16h6',
+                  ),
+                  const _Entry(
+                    title: '长文本选中',
+                    component: 'ElDocsSelection',
+                    route: '/selection',
+                    color: Color(0xff087c74),
+                    path: 'M3 8V5h12v3 M9 5v14 M6 19h6 M17 4h4 M19 4v16 M17 20h4',
+                  ),
+                  const _Entry(
+                    title: '虚拟滚动 - 文本选中',
+                    component: 'ElSliverList.builder',
+                    route: '/virtual-selection',
+                    color: Color(0xffb35a15),
+                    path: 'M3 5h10 M3 10h7 M3 15h10 M3 20h7 M19 4v16 M16 7l3-3 3 3 M16 17l3 3 3-3',
+                  ),
+                  const _Entry(
+                    title: '编辑器',
+                    component: 'ElEditableView',
+                    route: '/editor',
+                    color: Color(0xff2756ae),
+                    path: 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8 M9 15l1-4 9-9 3 3-9 9-4 1z M17 4l3 3',
+                  ),
+                ],
               ),
             ),
-            ...List.generate(100, (index) => ElText(_str)),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-String get _str => '''
-class HomePage extends StatelessWidget {
-  const new({super.key});
+class _Entry extends StatelessWidget {
+  const _Entry({
+    required this.title,
+    required this.component,
+    required this.route,
+    required this.color,
+    required this.path,
+  });
+
+  final String title, component, route, path;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return ElContextMenu(
-      menus: contextMenus,
-      child: ElScroll(
+    void open(ElTapEventDetails _) => Navigator.of(context).pushNamed(route);
+
+    final highlight = ElStyle(
+      border: ElBorder.all(borderColor: color),
+      iconColor: color,
+    );
+    return ElView(
+      style: ElStyle(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        bgColor: const Color(0xffffffff),
+        border: const ElBorder.all(borderColor: Color(0xffe2e7ef)),
+        borderRadius: BorderRadius.circular(16),
+        cursor: SystemMouseCursors.click,
+        iconColor: const Color(0xff919eb3),
+        onHover: highlight,
+        onFocusVisible: highlight,
+        onTap: const ElStyle(bgColor: Color(0xffedf2fc)),
+      ),
+      event: Button.wrapEvent(onTap: open),
+      semantics: Button.wrapSemantics(label: title, onTap: open),
+      child: Row(
+        spacing: 12,
         children: [
           ElView(
-            style: .new(
-              width: 300,
-              height: 300,
-              bgColor: ElView.of(context).getVar(ElThemeType.primary),
+            style: ElStyle(
+              width: 46,
+              height: 46,
+              alignment: Alignment.center,
+              bgColor: color.withValues(alpha: .09),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: ElIcon.svg(
+              '<svg viewBox="0 0 24 24"><path d="$path" fill="none" stroke="currentColor" '
+              'stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>',
+              color: color,
+              size: 24,
             ),
           ),
-          ElDocsSelection(child: ElText()),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                ElView(
+                  style: const ElStyle(fontSize: 17, fontWeight: .w600),
+                  child: title,
+                ),
+                ElView(
+                  style: const ElStyle(fontSize: 13, color: Color(0xff65738b)),
+                  child: component,
+                ),
+              ],
+            ),
+          ),
+          const ElIcon.svg(
+            '<svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6" stroke="currentColor" fill="none" stroke-width="1.8"/></svg>',
+            size: 18,
+          ),
         ],
       ),
     );
   }
 }
-''';

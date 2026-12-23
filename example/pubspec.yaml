@@ -22,6 +22,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/slow_train.txt
     - assets/context_menu/
     - assets/desktop.jpg
     - assets/desktop/

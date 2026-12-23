@@ -1,5 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:example/main.dart';
+import 'package:example/src/pages/selection.dart';
 import 'package:flutter/services.dart' show MethodChannel, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +19,10 @@ void main() {
       messenger.setMockMethodCallHandler(SystemChannels.processText, null);
       messenger.setMockMethodCallHandler(icons, null);
     });
+    await tester.runAsync(SelectionPage.loadArticle);
     await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byWidgetPredicate((w) => w is ElView && w.child == '长文本选中'));
     await tester.pumpAndSettle();
     final body = find.descendant(of: find.byType(ElDocsSelection), matching: find.byType(ElText)).first;
     expect(Localizations.localeOf(tester.element(body)).languageCode, 'zh');

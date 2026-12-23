@@ -19,15 +19,8 @@ class _HomePageState extends State<HomePage> {
       triggers: const {.rightClick},
       builder: (context) => ElMenu(
         items: contextMenus,
-        style: ElComponentProvider.of(context)
-            .menuStyleBuilder!(context)
-            .merge(
-              const ElMenuStyle(
-                itemStyle: ElStyle(minHeight: 20),
-                shortcutPolicy: .auto,
-                minShortcutWidth: 0,
-              ),
-            ),
+        style: ElComponentProvider.of(context).menuStyleBuilder!(context)
+            .merge(const ElMenuStyle(itemStyle: ElStyle(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0)),
         onClose: ElPopup.of(context).close,
       ),
       child: desktop,
@@ -55,23 +48,16 @@ class _HomePageState extends State<HomePage> {
           spacing: 6,
           children: [
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: ElText(_compact ? '紧凑' : '标准'),
-              ),
+              child: FittedBox(fit: BoxFit.scaleDown, child: ElText(_compact ? '紧凑' : '标准')),
             ),
             ElView(
               style: ElStyle(
                 width: 24,
                 height: 12,
                 padding: const EdgeInsets.all(2),
-                alignment: _compact
-                    ? Alignment.centerRight
-                    : Alignment.centerLeft,
+                alignment: _compact ? Alignment.centerRight : Alignment.centerLeft,
                 borderRadius: BorderRadius.circular(6),
-                bgColor: _compact
-                    ? const Color(0xff0078d7)
-                    : const Color(0xff666666),
+                bgColor: _compact ? const Color(0xff0078d7) : const Color(0xff666666),
               ),
               child: const ElView(
                 style: ElStyle(
