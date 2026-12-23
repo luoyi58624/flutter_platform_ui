@@ -10,6 +10,13 @@ class _Components extends Components {
   final BackButtonBuilder backButtonBuilder;
 }
 
+class _NoIcons extends Components {
+  const _NoIcons();
+
+  @override
+  PlatformIcons? get icons => null;
+}
+
 void main() {
   const content = SizedBox(height: 36);
   const padding = EdgeInsets.only(top: 24, bottom: 12);
@@ -148,7 +155,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       final button = find.byType(Button);
-      expect(tester.widget<Button>(button).semanticLabel, close ? '关闭' : '返回');
+      final icons = ComponentProvider.of(tester.element(button)).icons!;
+      expect(tester.widget<Button>(button).child, close ? icons.close : icons.back);
+      expect(tester.widget<Button>(button).semanticLabel, isNull);
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(nav.currentState!.canPop(), isFalse);
@@ -162,6 +171,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byWidget(leading), findsNothing);
+    expect(find.byType(Button), findsNothing);
+    nav.currentState!.push(
+      PageRouteBuilder<void>(
+        pageBuilder: (context, _, _) => ComponentProvider(components: const _NoIcons(), child: buildPage(context)),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.byType(Button), findsNothing);
   });
 
