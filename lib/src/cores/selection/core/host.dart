@@ -14,7 +14,7 @@ import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 import '../../../commons/platform.dart' show PlatformFamily;
 import '../../../components/index.dart';
 import '../../../official_widgets.dart';
-import '../../context_menu/index.dart' show ContextMenu;
+import '../../base/context_menu.dart' show ContextMenu;
 import '../../div/index.dart' hide Animation;
 import '../../image/index.dart' show Image;
 import '../../magnifier/index.dart' show Magnifier, MagnifierStyle;
