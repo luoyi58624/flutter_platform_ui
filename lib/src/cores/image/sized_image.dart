@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+
 import '../../official_widgets.dart';
 
 /// 按布局框自适应解码尺寸的 provider 包装，等价于官方 [ResizeImage] 的 cacheWidth/cacheHeight，

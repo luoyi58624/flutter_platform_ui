@@ -54,7 +54,8 @@ extension _PopupTriggers on ElPopupState {
     return MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
   }
 
-  bool _acceptsHover(ElPointerEventDetails event) => widget.hoverIntent.devices?.contains(event.pointerEvent.kind) ?? true;
+  bool _acceptsHover(ElPointerEventDetails event) =>
+      widget.hoverIntent.devices?.contains(event.pointerEvent.kind) ?? true;
 
   void _hoverEnter(ElPointerEventDetails event) {
     if (event.defaultPrevented || !_acceptsHover(event) || event.buttons != 0) return;

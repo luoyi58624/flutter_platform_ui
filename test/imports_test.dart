@@ -29,7 +29,11 @@ void main() {
       final source = file.readAsStringSync();
       expect(source, isNot(contains('package:platform_ui/')), reason: file.path);
       if (file.path.replaceAll('\\', '/').startsWith('lib/src/components/')) {
-        expect(source, isNot(matches(RegExp(r'defaultTargetPlatform|TargetPlatform\.|Platform\.is'))), reason: file.path);
+        expect(
+          source,
+          isNot(matches(RegExp(r'defaultTargetPlatform|TargetPlatform\.|Platform\.is'))),
+          reason: file.path,
+        );
       }
     }
   });

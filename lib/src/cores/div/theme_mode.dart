@@ -1,4 +1,5 @@
 import 'package:flutter/scheduler.dart';
+
 import '../../official_widgets.dart';
 
 /// 向后代注入明暗与主题切换的统一过渡。
@@ -20,9 +21,7 @@ class ElThemeMode extends StatelessWidget {
 
   /// 当前主题是否为暗色
   static bool isDark(BuildContext context) =>
-      (ElThemeMode.maybeOf(context)?.brightness ??
-          MediaQuery.platformBrightnessOf(context)) ==
-      .dark;
+      (ElThemeMode.maybeOf(context)?.brightness ?? MediaQuery.platformBrightnessOf(context)) == .dark;
 
   /// 读取并订阅最近作用域补齐后的配置，没有作用域时返回 null。
   static ElThemeModeData? maybeOf(BuildContext context) =>
@@ -32,9 +31,7 @@ class ElThemeMode extends StatelessWidget {
   ///
   /// 供未订阅明暗、但在切换帧内重建的组件沿用同一组过渡参数。首次挂载与只修改过渡参数都不算切换。
   static ElThemeModeData? switchingOf(BuildContext context) {
-    final element =
-        context.getElementForInheritedWidgetOfExactType<_ThemeModeScope>()
-            as _ThemeModeElement?;
+    final element = context.getElementForInheritedWidgetOfExactType<_ThemeModeScope>() as _ThemeModeElement?;
     return element != null && element._switching ? element.data : null;
   }
 
@@ -80,10 +77,7 @@ class ElThemeModeData {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ElThemeModeData &&
-          brightness == other.brightness &&
-          duration == other.duration &&
-          curve == other.curve;
+      other is ElThemeModeData && brightness == other.brightness && duration == other.duration && curve == other.curve;
 
   @override
   int get hashCode => Object.hash(brightness, duration, curve);
@@ -95,8 +89,7 @@ class _ThemeModeScope extends InheritedTheme {
   final ElThemeModeData data;
 
   @override
-  Widget wrap(BuildContext context, Widget child) =>
-      _ThemeModeScope(data: data, child: child);
+  Widget wrap(BuildContext context, Widget child) => _ThemeModeScope(data: data, child: child);
 
   @override
   bool updateShouldNotify(_ThemeModeScope oldWidget) => data != oldWidget.data;

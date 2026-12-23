@@ -1,4 +1,4 @@
-import '../../official_widgets.dart';
+import '../official_widgets.dart';
 
 /// 支持双向绑定的组件类型
 enum ElModelValueType {

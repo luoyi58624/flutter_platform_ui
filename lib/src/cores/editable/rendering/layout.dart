@@ -36,7 +36,10 @@ class _EditableLayout extends MultiChildRenderObjectWidget {
            _EditableLayoutChild(
              key: const ValueKey(_EditableSlot.caretMotion),
              slot: _EditableSlot.caretMotion,
-             child: ElView(style: ElStyle(pointerEvents: .none), child: caretMotion),
+             child: ElView(
+               style: ElStyle(pointerEvents: .none),
+               child: caretMotion,
+             ),
            ),
          ],
        );

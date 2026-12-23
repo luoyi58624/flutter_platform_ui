@@ -30,8 +30,7 @@ enum ElThemeType implements ElSerialize<ElThemeType> {
   static const List<ElThemeType> types = [primary, secondary, ...statusTypes];
 
   @override
-  ElThemeType? deserialize(String? str) =>
-      str == null ? null : values.asNameMap()[str];
+  ElThemeType? deserialize(String? str) => str == null ? null : values.asNameMap()[str];
 
   @override
   String? serialize(ElThemeType? obj) => obj?.name;
@@ -47,8 +46,7 @@ enum ElLevelType implements ElSerialize<ElLevelType> {
   static const List<ElLevelType> types = [xs, sm, md, lg, xl];
 
   @override
-  ElLevelType? deserialize(String? str) =>
-      str == null ? null : values.asNameMap()[str];
+  ElLevelType? deserialize(String? str) => str == null ? null : values.asNameMap()[str];
 
   @override
   String? serialize(ElLevelType? obj) => obj?.name;

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart'
         PointerEnterEventListener,
         PointerExitEventListener,
         MouseTrackerAnnotation;
+
 import '../../../official_widgets.dart' show Element, TickerModeData;
 
 import '../foucs/util.dart' show ElFocusReason;
@@ -17,8 +18,7 @@ import '../style/internal/benchmark_probe.dart';
 import '../style/internal/bit_mask.dart';
 import 'layout_reference.dart';
 
-import '../../selection/core/core.dart'
-    show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
+import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
 
 import '../event/dispatcher.dart';
 import '../event/drag_pointer_lock.dart';
@@ -1447,8 +1447,7 @@ class ElRenderView extends RenderBox
     // 显式寻址到根视图，矩阵包含设备像素比和祖先的缩放、平移。
     final parentTransform = getTransformTo(root);
     final m = parentTransform.storage;
-    bool axisAligned() =>
-        m[1] == 0 && m[4] == 0 && m[3] == 0 && m[7] == 0 && m[15] == 1 && m[0] > 0 && m[5] > 0;
+    bool axisAligned() => m[1] == 0 && m[4] == 0 && m[3] == 0 && m[7] == 0 && m[15] == 1 && m[0] > 0 && m[5] > 0;
     if (!axisAligned()) return null;
     final scaleX = m[0], scaleY = m[5];
     final local = _boxTransform();

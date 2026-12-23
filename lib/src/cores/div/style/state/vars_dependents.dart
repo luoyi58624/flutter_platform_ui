@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil;
+
 import '../../../../official_widgets.dart' show Element;
 
 import '../dependency_scope.dart';

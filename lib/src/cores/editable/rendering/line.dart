@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show BoxHeightStyle, PlaceholderAlignment;
 
 import 'package:flutter/rendering.dart';
+
 import '../../../official_widgets.dart';
 
 import '../../div/text/painter.dart';

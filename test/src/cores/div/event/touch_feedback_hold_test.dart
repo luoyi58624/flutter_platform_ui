@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 import '../support/dispatcher_test_host.dart';
 import '../support/widget_test_host.dart';
 

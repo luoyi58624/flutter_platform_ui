@@ -1,4 +1,5 @@
 import 'package:flutter/animation.dart' show Curve;
+
 import '../../../../official_widgets.dart' show TickerModeData;
 
 import '../internal/bit_mask.dart';

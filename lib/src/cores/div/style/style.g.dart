@@ -24,17 +24,11 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
         $self.fontWeight == other.fontWeight &&
         $self.fontStyle == other.fontStyle &&
         $self.fontFamily == other.fontFamily &&
-        $ElGenUtil.valueEquals(
-          $self.fontFamilyFallback,
-          other.fontFamilyFallback,
-        ) &&
+        $ElGenUtil.valueEquals($self.fontFamilyFallback, other.fontFamilyFallback) &&
         $self.lineHeight == other.lineHeight &&
         $self.letterSpacing == other.letterSpacing &&
         $self.wordSpacing == other.wordSpacing &&
-        $ElGenUtil.valueEquals(
-          $self.fontFeatureSettings,
-          other.fontFeatureSettings,
-        ) &&
+        $ElGenUtil.valueEquals($self.fontFeatureSettings, other.fontFeatureSettings) &&
         $self.textAlign == other.textAlign &&
         $ElGenUtil.valueEquals($self.textShadow, other.textShadow) &&
         $self.textGradient == other.textGradient &&
@@ -43,10 +37,7 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
         $self.textDecorationStyle == other.textDecorationStyle &&
         $self.textDecorationThickness == other.textDecorationThickness &&
         $self.textBackgroundColor == other.textBackgroundColor &&
-        $ElGenUtil.valueEquals(
-          $self.fontVariationSettings,
-          other.fontVariationSettings,
-        ) &&
+        $ElGenUtil.valueEquals($self.fontVariationSettings, other.fontVariationSettings) &&
         $self.softWrap == other.softWrap &&
         $self.textOverflow == other.textOverflow &&
         $self.maxLines == other.maxLines &&
@@ -261,52 +252,26 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
   }) {
     final $self = this as ElStyle;
     return ElStyle(
-      vars: identical(vars, $absent)
-          ? $self.vars
-          : vars as Map<Object, Object>?,
-      options: identical(options, $absent)
-          ? $self.options
-          : options as ElStyleOptions?,
-      textOptions: identical(textOptions, $absent)
-          ? $self.textOptions
-          : textOptions as ElTextOptions?,
+      vars: identical(vars, $absent) ? $self.vars : vars as Map<Object, Object>?,
+      options: identical(options, $absent) ? $self.options : options as ElStyleOptions?,
+      textOptions: identical(textOptions, $absent) ? $self.textOptions : textOptions as ElTextOptions?,
       color: identical(color, $absent) ? $self.color : color as Color?,
-      fontSize: identical(fontSize, $absent)
-          ? $self.fontSize
-          : (fontSize as num?)?.toDouble(),
-      fontWeight: identical(fontWeight, $absent)
-          ? $self.fontWeight
-          : fontWeight as FontWeight?,
-      fontStyle: identical(fontStyle, $absent)
-          ? $self.fontStyle
-          : fontStyle as FontStyle?,
-      fontFamily: identical(fontFamily, $absent)
-          ? $self.fontFamily
-          : fontFamily as String?,
+      fontSize: identical(fontSize, $absent) ? $self.fontSize : (fontSize as num?)?.toDouble(),
+      fontWeight: identical(fontWeight, $absent) ? $self.fontWeight : fontWeight as FontWeight?,
+      fontStyle: identical(fontStyle, $absent) ? $self.fontStyle : fontStyle as FontStyle?,
+      fontFamily: identical(fontFamily, $absent) ? $self.fontFamily : fontFamily as String?,
       fontFamilyFallback: identical(fontFamilyFallback, $absent)
           ? $self.fontFamilyFallback
           : fontFamilyFallback as List<String>?,
-      lineHeight: identical(lineHeight, $absent)
-          ? $self.lineHeight
-          : (lineHeight as num?)?.toDouble(),
-      letterSpacing: identical(letterSpacing, $absent)
-          ? $self.letterSpacing
-          : (letterSpacing as num?)?.toDouble(),
-      wordSpacing: identical(wordSpacing, $absent)
-          ? $self.wordSpacing
-          : (wordSpacing as num?)?.toDouble(),
+      lineHeight: identical(lineHeight, $absent) ? $self.lineHeight : (lineHeight as num?)?.toDouble(),
+      letterSpacing: identical(letterSpacing, $absent) ? $self.letterSpacing : (letterSpacing as num?)?.toDouble(),
+      wordSpacing: identical(wordSpacing, $absent) ? $self.wordSpacing : (wordSpacing as num?)?.toDouble(),
       fontFeatureSettings: identical(fontFeatureSettings, $absent)
           ? $self.fontFeatureSettings
           : fontFeatureSettings as List<FontFeature>?,
-      textAlign: identical(textAlign, $absent)
-          ? $self.textAlign
-          : textAlign as TextAlign?,
-      textShadow: identical(textShadow, $absent)
-          ? $self.textShadow
-          : textShadow as List<Shadow>?,
-      textGradient: identical(textGradient, $absent)
-          ? $self.textGradient
-          : textGradient as Gradient?,
+      textAlign: identical(textAlign, $absent) ? $self.textAlign : textAlign as TextAlign?,
+      textShadow: identical(textShadow, $absent) ? $self.textShadow : textShadow as List<Shadow>?,
+      textGradient: identical(textGradient, $absent) ? $self.textGradient : textGradient as Gradient?,
       textDecorationLine: identical(textDecorationLine, $absent)
           ? $self.textDecorationLine
           : textDecorationLine as TextDecoration?,
@@ -325,130 +290,62 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
       fontVariationSettings: identical(fontVariationSettings, $absent)
           ? $self.fontVariationSettings
           : fontVariationSettings as List<FontVariation>?,
-      softWrap: identical(softWrap, $absent)
-          ? $self.softWrap
-          : softWrap as bool?,
-      textOverflow: identical(textOverflow, $absent)
-          ? $self.textOverflow
-          : textOverflow as TextOverflow?,
-      maxLines: identical(maxLines, $absent)
-          ? $self.maxLines
-          : maxLines as int?,
-      direction: identical(direction, $absent)
-          ? $self.direction
-          : direction as TextDirection?,
-      cursor: identical(cursor, $absent)
-          ? $self.cursor
-          : cursor as MouseCursor?,
-      pointerEvents: identical(pointerEvents, $absent)
-          ? $self.pointerEvents
-          : pointerEvents as ElPointerEvents?,
-      iconSize: identical(iconSize, $absent)
-          ? $self.iconSize
-          : (iconSize as num?)?.toDouble(),
-      iconColor: identical(iconColor, $absent)
-          ? $self.iconColor
-          : iconColor as Color?,
-      userSelect: identical(userSelect, $absent)
-          ? $self.userSelect
-          : userSelect as ElUserSelect?,
+      softWrap: identical(softWrap, $absent) ? $self.softWrap : softWrap as bool?,
+      textOverflow: identical(textOverflow, $absent) ? $self.textOverflow : textOverflow as TextOverflow?,
+      maxLines: identical(maxLines, $absent) ? $self.maxLines : maxLines as int?,
+      direction: identical(direction, $absent) ? $self.direction : direction as TextDirection?,
+      cursor: identical(cursor, $absent) ? $self.cursor : cursor as MouseCursor?,
+      pointerEvents: identical(pointerEvents, $absent) ? $self.pointerEvents : pointerEvents as ElPointerEvents?,
+      iconSize: identical(iconSize, $absent) ? $self.iconSize : (iconSize as num?)?.toDouble(),
+      iconColor: identical(iconColor, $absent) ? $self.iconColor : iconColor as Color?,
+      userSelect: identical(userSelect, $absent) ? $self.userSelect : userSelect as ElUserSelect?,
       width: identical(width, $absent) ? $self.width : width,
       height: identical(height, $absent) ? $self.height : height,
-      widthFactor: identical(widthFactor, $absent)
-          ? $self.widthFactor
-          : (widthFactor as num?)?.toDouble(),
-      heightFactor: identical(heightFactor, $absent)
-          ? $self.heightFactor
-          : (heightFactor as num?)?.toDouble(),
+      widthFactor: identical(widthFactor, $absent) ? $self.widthFactor : (widthFactor as num?)?.toDouble(),
+      heightFactor: identical(heightFactor, $absent) ? $self.heightFactor : (heightFactor as num?)?.toDouble(),
       bgColor: identical(bgColor, $absent) ? $self.bgColor : bgColor as Color?,
-      padding: identical(padding, $absent)
-          ? $self.padding
-          : padding as EdgeInsetsGeometry?,
-      margin: identical(margin, $absent)
-          ? $self.margin
-          : margin as EdgeInsetsGeometry?,
-      alignment: identical(alignment, $absent)
-          ? $self.alignment
-          : alignment as AlignmentGeometry?,
+      padding: identical(padding, $absent) ? $self.padding : padding as EdgeInsetsGeometry?,
+      margin: identical(margin, $absent) ? $self.margin : margin as EdgeInsetsGeometry?,
+      alignment: identical(alignment, $absent) ? $self.alignment : alignment as AlignmentGeometry?,
       border: identical(border, $absent) ? $self.border : border as ElBorder?,
-      borderRadius: identical(borderRadius, $absent)
-          ? $self.borderRadius
-          : borderRadius as BorderRadiusGeometry?,
-      clipPath: identical(clipPath, $absent)
-          ? $self.clipPath
-          : clipPath as CustomClipper<Path>?,
-      boxShadow: identical(boxShadow, $absent)
-          ? $self.boxShadow
-          : boxShadow as List<BoxShadow>?,
+      borderRadius: identical(borderRadius, $absent) ? $self.borderRadius : borderRadius as BorderRadiusGeometry?,
+      clipPath: identical(clipPath, $absent) ? $self.clipPath : clipPath as CustomClipper<Path>?,
+      boxShadow: identical(boxShadow, $absent) ? $self.boxShadow : boxShadow as List<BoxShadow>?,
       minWidth: identical(minWidth, $absent) ? $self.minWidth : minWidth,
       maxWidth: identical(maxWidth, $absent) ? $self.maxWidth : maxWidth,
       minHeight: identical(minHeight, $absent) ? $self.minHeight : minHeight,
       maxHeight: identical(maxHeight, $absent) ? $self.maxHeight : maxHeight,
-      opacity: identical(opacity, $absent)
-          ? $self.opacity
-          : (opacity as num?)?.toDouble(),
-      transform: identical(transform, $absent)
-          ? $self.transform
-          : transform as ElTransform?,
+      opacity: identical(opacity, $absent) ? $self.opacity : (opacity as num?)?.toDouble(),
+      transform: identical(transform, $absent) ? $self.transform : transform as ElTransform?,
       transformOrigin: identical(transformOrigin, $absent)
           ? $self.transformOrigin
           : transformOrigin as AlignmentGeometry?,
-      clipBehavior: identical(clipBehavior, $absent)
-          ? $self.clipBehavior
-          : clipBehavior as Clip?,
-      gradient: identical(gradient, $absent)
-          ? $self.gradient
-          : gradient as Gradient?,
+      clipBehavior: identical(clipBehavior, $absent) ? $self.clipBehavior : clipBehavior as Clip?,
+      gradient: identical(gradient, $absent) ? $self.gradient : gradient as Gradient?,
       backgroundImage: identical(backgroundImage, $absent)
           ? $self.backgroundImage
           : backgroundImage as DecorationImage?,
-      outline: identical(outline, $absent)
-          ? $self.outline
-          : outline as ElOutline?,
-      aspectRatio: identical(aspectRatio, $absent)
-          ? $self.aspectRatio
-          : (aspectRatio as num?)?.toDouble(),
+      outline: identical(outline, $absent) ? $self.outline : outline as ElOutline?,
+      aspectRatio: identical(aspectRatio, $absent) ? $self.aspectRatio : (aspectRatio as num?)?.toDouble(),
       filter: identical(filter, $absent) ? $self.filter : filter as ElFilter?,
-      backdropFilter: identical(backdropFilter, $absent)
-          ? $self.backdropFilter
-          : backdropFilter as ElFilter?,
+      backdropFilter: identical(backdropFilter, $absent) ? $self.backdropFilter : backdropFilter as ElFilter?,
       xs: identical(xs, $absent) ? $self.xs : xs as ElStyle?,
       sm: identical(sm, $absent) ? $self.sm : sm as ElStyle?,
       md: identical(md, $absent) ? $self.md : md as ElStyle?,
       lg: identical(lg, $absent) ? $self.lg : lg as ElStyle?,
       xl: identical(xl, $absent) ? $self.xl : xl as ElStyle?,
-      onHover: identical(onHover, $absent)
-          ? $self.onHover
-          : onHover as ElStyle?,
+      onHover: identical(onHover, $absent) ? $self.onHover : onHover as ElStyle?,
       onTap: identical(onTap, $absent) ? $self.onTap : onTap as ElStyle?,
-      onFocus: identical(onFocus, $absent)
-          ? $self.onFocus
-          : onFocus as ElStyle?,
-      onFocusVisible: identical(onFocusVisible, $absent)
-          ? $self.onFocusVisible
-          : onFocusVisible as ElStyle?,
-      onFocusWithin: identical(onFocusWithin, $absent)
-          ? $self.onFocusWithin
-          : onFocusWithin as ElStyle?,
-      onSelected: identical(onSelected, $absent)
-          ? $self.onSelected
-          : onSelected as ElStyle?,
-      onDisabled: identical(onDisabled, $absent)
-          ? $self.onDisabled
-          : onDisabled as ElStyle?,
-      onSelection: identical(onSelection, $absent)
-          ? $self.onSelection
-          : onSelection as ElStyle?,
+      onFocus: identical(onFocus, $absent) ? $self.onFocus : onFocus as ElStyle?,
+      onFocusVisible: identical(onFocusVisible, $absent) ? $self.onFocusVisible : onFocusVisible as ElStyle?,
+      onFocusWithin: identical(onFocusWithin, $absent) ? $self.onFocusWithin : onFocusWithin as ElStyle?,
+      onSelected: identical(onSelected, $absent) ? $self.onSelected : onSelected as ElStyle?,
+      onDisabled: identical(onDisabled, $absent) ? $self.onDisabled : onDisabled as ElStyle?,
+      onSelection: identical(onSelection, $absent) ? $self.onSelection : onSelection as ElStyle?,
       onDark: identical(onDark, $absent) ? $self.onDark : onDark as ElStyle?,
-      transition: identical(transition, $absent)
-          ? $self.transition
-          : transition as List<ElTransition>?,
-      animation: identical(animation, $absent)
-          ? $self.animation
-          : animation as List<ElAnimation>?,
-      starting: identical(starting, $absent)
-          ? $self.starting
-          : starting as ElStyle?,
+      transition: identical(transition, $absent) ? $self.transition : transition as List<ElTransition>?,
+      animation: identical(animation, $absent) ? $self.animation : animation as List<ElAnimation>?,
+      starting: identical(starting, $absent) ? $self.starting : starting as ElStyle?,
     );
   }
 
@@ -478,21 +375,11 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
     return ElStyle(
       vars: $self.vars == null
           ? $vars
-          : ($vars == null
-                ? $self.vars
-                : $ElGenUtil.mergeMapValues(
-                    $self.vars!,
-                    $vars,
-                    ElMergeModel.mergeValue,
-                  )),
-      options: $self.options == null
-          ? $options
-          : ($options == null ? $self.options : $self.options!.merge($options)),
+          : ($vars == null ? $self.vars : $ElGenUtil.mergeMapValues($self.vars!, $vars, ElMergeModel.mergeValue)),
+      options: $self.options == null ? $options : ($options == null ? $self.options : $self.options!.merge($options)),
       textOptions: $self.textOptions == null
           ? $textOptions
-          : ($textOptions == null
-                ? $self.textOptions
-                : $self.textOptions!.merge($textOptions)),
+          : ($textOptions == null ? $self.textOptions : $self.textOptions!.merge($textOptions)),
       color: other.color ?? $self.color,
       fontSize: other.fontSize ?? $self.fontSize,
       fontWeight: other.fontWeight ?? $self.fontWeight,
@@ -502,22 +389,16 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
       lineHeight: other.lineHeight ?? $self.lineHeight,
       letterSpacing: other.letterSpacing ?? $self.letterSpacing,
       wordSpacing: other.wordSpacing ?? $self.wordSpacing,
-      fontFeatureSettings:
-          other.fontFeatureSettings ?? $self.fontFeatureSettings,
+      fontFeatureSettings: other.fontFeatureSettings ?? $self.fontFeatureSettings,
       textAlign: other.textAlign ?? $self.textAlign,
       textShadow: other.textShadow ?? $self.textShadow,
       textGradient: other.textGradient ?? $self.textGradient,
       textDecorationLine: other.textDecorationLine ?? $self.textDecorationLine,
-      textDecorationColor:
-          other.textDecorationColor ?? $self.textDecorationColor,
-      textDecorationStyle:
-          other.textDecorationStyle ?? $self.textDecorationStyle,
-      textDecorationThickness:
-          other.textDecorationThickness ?? $self.textDecorationThickness,
-      textBackgroundColor:
-          other.textBackgroundColor ?? $self.textBackgroundColor,
-      fontVariationSettings:
-          other.fontVariationSettings ?? $self.fontVariationSettings,
+      textDecorationColor: other.textDecorationColor ?? $self.textDecorationColor,
+      textDecorationStyle: other.textDecorationStyle ?? $self.textDecorationStyle,
+      textDecorationThickness: other.textDecorationThickness ?? $self.textDecorationThickness,
+      textBackgroundColor: other.textBackgroundColor ?? $self.textBackgroundColor,
+      fontVariationSettings: other.fontVariationSettings ?? $self.fontVariationSettings,
       softWrap: other.softWrap ?? $self.softWrap,
       textOverflow: other.textOverflow ?? $self.textOverflow,
       maxLines: other.maxLines ?? $self.maxLines,
@@ -553,65 +434,35 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
       aspectRatio: other.aspectRatio ?? $self.aspectRatio,
       filter: other.filter ?? $self.filter,
       backdropFilter: other.backdropFilter ?? $self.backdropFilter,
-      xs: $self.xs == null
-          ? $xs
-          : ($xs == null ? $self.xs : $self.xs!.merge($xs)),
-      sm: $self.sm == null
-          ? $sm
-          : ($sm == null ? $self.sm : $self.sm!.merge($sm)),
-      md: $self.md == null
-          ? $md
-          : ($md == null ? $self.md : $self.md!.merge($md)),
-      lg: $self.lg == null
-          ? $lg
-          : ($lg == null ? $self.lg : $self.lg!.merge($lg)),
-      xl: $self.xl == null
-          ? $xl
-          : ($xl == null ? $self.xl : $self.xl!.merge($xl)),
-      onHover: $self.onHover == null
-          ? $onHover
-          : ($onHover == null ? $self.onHover : $self.onHover!.merge($onHover)),
-      onTap: $self.onTap == null
-          ? $onTap
-          : ($onTap == null ? $self.onTap : $self.onTap!.merge($onTap)),
-      onFocus: $self.onFocus == null
-          ? $onFocus
-          : ($onFocus == null ? $self.onFocus : $self.onFocus!.merge($onFocus)),
+      xs: $self.xs == null ? $xs : ($xs == null ? $self.xs : $self.xs!.merge($xs)),
+      sm: $self.sm == null ? $sm : ($sm == null ? $self.sm : $self.sm!.merge($sm)),
+      md: $self.md == null ? $md : ($md == null ? $self.md : $self.md!.merge($md)),
+      lg: $self.lg == null ? $lg : ($lg == null ? $self.lg : $self.lg!.merge($lg)),
+      xl: $self.xl == null ? $xl : ($xl == null ? $self.xl : $self.xl!.merge($xl)),
+      onHover: $self.onHover == null ? $onHover : ($onHover == null ? $self.onHover : $self.onHover!.merge($onHover)),
+      onTap: $self.onTap == null ? $onTap : ($onTap == null ? $self.onTap : $self.onTap!.merge($onTap)),
+      onFocus: $self.onFocus == null ? $onFocus : ($onFocus == null ? $self.onFocus : $self.onFocus!.merge($onFocus)),
       onFocusVisible: $self.onFocusVisible == null
           ? $onFocusVisible
-          : ($onFocusVisible == null
-                ? $self.onFocusVisible
-                : $self.onFocusVisible!.merge($onFocusVisible)),
+          : ($onFocusVisible == null ? $self.onFocusVisible : $self.onFocusVisible!.merge($onFocusVisible)),
       onFocusWithin: $self.onFocusWithin == null
           ? $onFocusWithin
-          : ($onFocusWithin == null
-                ? $self.onFocusWithin
-                : $self.onFocusWithin!.merge($onFocusWithin)),
+          : ($onFocusWithin == null ? $self.onFocusWithin : $self.onFocusWithin!.merge($onFocusWithin)),
       onSelected: $self.onSelected == null
           ? $onSelected
-          : ($onSelected == null
-                ? $self.onSelected
-                : $self.onSelected!.merge($onSelected)),
+          : ($onSelected == null ? $self.onSelected : $self.onSelected!.merge($onSelected)),
       onDisabled: $self.onDisabled == null
           ? $onDisabled
-          : ($onDisabled == null
-                ? $self.onDisabled
-                : $self.onDisabled!.merge($onDisabled)),
+          : ($onDisabled == null ? $self.onDisabled : $self.onDisabled!.merge($onDisabled)),
       onSelection: $self.onSelection == null
           ? $onSelection
-          : ($onSelection == null
-                ? $self.onSelection
-                : $self.onSelection!.merge($onSelection)),
-      onDark: $self.onDark == null
-          ? $onDark
-          : ($onDark == null ? $self.onDark : $self.onDark!.merge($onDark)),
+          : ($onSelection == null ? $self.onSelection : $self.onSelection!.merge($onSelection)),
+      onDark: $self.onDark == null ? $onDark : ($onDark == null ? $self.onDark : $self.onDark!.merge($onDark)),
       transition: other.transition ?? $self.transition,
       animation: other.animation ?? $self.animation,
       starting: $self.starting == null
           ? $starting
-          : ($starting == null
-                ? $self.starting
-                : $self.starting!.merge($starting)),
+          : ($starting == null ? $self.starting : $self.starting!.merge($starting)),
     );
   }
 }
@@ -661,27 +512,13 @@ mixin _$ElStyleOptions implements ElMergeModel<ElStyleOptions> {
   }) {
     final $self = this as ElStyleOptions;
     return ElStyleOptions(
-      pixelSnap: identical(pixelSnap, $absent)
-          ? $self.pixelSnap
-          : pixelSnap as bool?,
-      physicalPixels: identical(physicalPixels, $absent)
-          ? $self.physicalPixels
-          : physicalPixels as bool?,
-      repaintBoundary: identical(repaintBoundary, $absent)
-          ? $self.repaintBoundary
-          : repaintBoundary as bool?,
-      isAntiAlias: identical(isAntiAlias, $absent)
-          ? $self.isAntiAlias
-          : isAntiAlias as bool?,
-      filterQuality: identical(filterQuality, $absent)
-          ? $self.filterQuality
-          : filterQuality as FilterQuality?,
-      transformHitTests: identical(transformHitTests, $absent)
-          ? $self.transformHitTests
-          : transformHitTests as bool?,
-      ignoreSemantics: identical(ignoreSemantics, $absent)
-          ? $self.ignoreSemantics
-          : ignoreSemantics as bool?,
+      pixelSnap: identical(pixelSnap, $absent) ? $self.pixelSnap : pixelSnap as bool?,
+      physicalPixels: identical(physicalPixels, $absent) ? $self.physicalPixels : physicalPixels as bool?,
+      repaintBoundary: identical(repaintBoundary, $absent) ? $self.repaintBoundary : repaintBoundary as bool?,
+      isAntiAlias: identical(isAntiAlias, $absent) ? $self.isAntiAlias : isAntiAlias as bool?,
+      filterQuality: identical(filterQuality, $absent) ? $self.filterQuality : filterQuality as FilterQuality?,
+      transformHitTests: identical(transformHitTests, $absent) ? $self.transformHitTests : transformHitTests as bool?,
+      ignoreSemantics: identical(ignoreSemantics, $absent) ? $self.ignoreSemantics : ignoreSemantics as bool?,
     );
   }
 
@@ -748,24 +585,16 @@ mixin _$ElTextOptions {
     final $self = this as ElTextOptions;
     return ElTextOptions(
       locale: identical(locale, $absent) ? $self.locale : locale as Locale?,
-      textScaler: identical(textScaler, $absent)
-          ? $self.textScaler
-          : textScaler as TextScaler?,
-      strutStyle: identical(strutStyle, $absent)
-          ? $self.strutStyle
-          : strutStyle as StrutStyle?,
-      textWidthBasis: identical(textWidthBasis, $absent)
-          ? $self.textWidthBasis
-          : textWidthBasis as TextWidthBasis?,
+      textScaler: identical(textScaler, $absent) ? $self.textScaler : textScaler as TextScaler?,
+      strutStyle: identical(strutStyle, $absent) ? $self.strutStyle : strutStyle as StrutStyle?,
+      textWidthBasis: identical(textWidthBasis, $absent) ? $self.textWidthBasis : textWidthBasis as TextWidthBasis?,
       textHeightBehavior: identical(textHeightBehavior, $absent)
           ? $self.textHeightBehavior
           : textHeightBehavior as TextHeightBehavior?,
       leadingDistribution: identical(leadingDistribution, $absent)
           ? $self.leadingDistribution
           : leadingDistribution as TextLeadingDistribution?,
-      textBaseline: identical(textBaseline, $absent)
-          ? $self.textBaseline
-          : textBaseline as TextBaseline?,
+      textBaseline: identical(textBaseline, $absent) ? $self.textBaseline : textBaseline as TextBaseline?,
     );
   }
 }

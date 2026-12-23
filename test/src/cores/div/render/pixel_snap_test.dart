@@ -127,13 +127,7 @@ void main() {
         style: ElStyle(height: 16, bgColor: color, options: ElStyleOptions(pixelSnap: true)),
       ),
     );
-    await tester.pumpWidget(
-      host(
-        Row(children: List.filled(6, tile)),
-        width: 196,
-        origin: Offset.zero,
-      ),
-    );
+    await tester.pumpWidget(host(Row(children: List.filled(6, tile)), width: 196, origin: Offset.zero));
 
     // 196 / 2 × 1.25 = 122.5，左右两侧都应取整到 123。
     for (final i in [2, 3]) {
@@ -198,7 +192,10 @@ void main() {
   testWidgets('旋转时保留原始绘制位置', (tester) async {
     for (final ancestor in [true, false]) {
       Widget rotated(bool snap) => ancestor
-          ? RotationTransition(turns: AlwaysStoppedAnimation(.05), child: view(snap: snap))
+          ? RotationTransition(
+              turns: AlwaysStoppedAnimation(.05),
+              child: view(snap: snap),
+            )
           : view(snap: snap, transform: ElTransform.rotate(.3));
       await tester.pumpWidget(host(rotated(false)));
       final original = tester.getTopLeft(content);

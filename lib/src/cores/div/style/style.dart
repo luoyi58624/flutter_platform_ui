@@ -5,7 +5,9 @@ import 'dart:ui' as ui show Gradient, lerpDouble;
 import 'package:flutter/animation.dart' show Curve, Curves;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+
 import '../../../official_widgets.dart' show BuildContext;
+
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElMergeModel, ElModelGenerator, ElFieldGenerator, ElFieldEquality;
 
@@ -450,36 +452,37 @@ final class ElTransform {
 
   /// 创建 CSS `matrix(a, b, c, d, tx, ty)` 二维矩阵变换。
   const ElTransform.matrix(double a, double b, double c, double d, double tx, double ty, {AlignmentGeometry? origin})
-      : this._data((a, b, 0, 0, c, d, 0, 0, 0, 0, 1, 0, tx, ty, 0, 1), origin, .matrix, (0, 0, 0, 0));
+    : this._data((a, b, 0, 0, c, d, 0, 0, 0, 0, 1, 0, tx, ty, 0, 1), origin, .matrix, (0, 0, 0, 0));
 
   /// 创建 CSS `matrix3d(...)` 三维矩阵变换。
-  const ElTransform.matrix3d(double m00,
-      double m01,
-      double m02,
-      double m03,
-      double m10,
-      double m11,
-      double m12,
-      double m13,
-      double m20,
-      double m21,
-      double m22,
-      double m23,
-      double m30,
-      double m31,
-      double m32,
-      double m33, {
-        AlignmentGeometry? origin,
-      }) : this._data(
-    (m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33),
-    origin,
-        .matrix,
-    (0, 0, 0, 0),
-  );
+  const ElTransform.matrix3d(
+    double m00,
+    double m01,
+    double m02,
+    double m03,
+    double m10,
+    double m11,
+    double m12,
+    double m13,
+    double m20,
+    double m21,
+    double m22,
+    double m23,
+    double m30,
+    double m31,
+    double m32,
+    double m33, {
+    AlignmentGeometry? origin,
+  }) : this._data(
+         (m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33),
+         origin,
+         .matrix,
+         (0, 0, 0, 0),
+       );
 
   /// 创建 identity 变换。
   const ElTransform.identity()
-      : this._data((1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1), null, .identity, (0, 0, 0, 0));
+    : this._data((1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1), null, .identity, (0, 0, 0, 0));
 
   /// 创建 CSS `translate(x[, y[, z]])` 平移变换。
   const ElTransform.translate(double x, [double? y, double? z]) : this.translate3d(x, y ?? 0.0, z ?? 0.0);
@@ -495,7 +498,7 @@ final class ElTransform {
 
   /// 创建 CSS `translate3d(x, y, z)` 平移变换。
   const ElTransform.translate3d(double x, double y, double z)
-      : this._data((1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1), null, .translate, (x, y, z, 0));
+    : this._data((1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1), null, .translate, (x, y, z, 0));
 
   /// 创建 CSS `scale(x[, y[, z]])` 缩放变换。
   ///
@@ -515,7 +518,7 @@ final class ElTransform {
 
   /// 创建 CSS `scale3d(x, y, z)` 缩放变换。
   const ElTransform.scale3d(double x, double y, double z)
-      : this._data((x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1), null, .scale, (x, y, z, 0));
+    : this._data((x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1), null, .scale, (x, y, z, 0));
 
   /// 创建 CSS `rotate(angle)` / `rotateZ(angle)` 旋转变换，角度单位为弧度。
   factory ElTransform.rotate(double radians) {
@@ -544,25 +547,25 @@ final class ElTransform {
     final oneMinusC = 1.0 - c;
     return ElTransform._data(
       (
-      c + nx * nx * oneMinusC,
-      ny * nx * oneMinusC + nz * s,
-      nz * nx * oneMinusC - ny * s,
-      0,
-      nx * ny * oneMinusC - nz * s,
-      c + ny * ny * oneMinusC,
-      nz * ny * oneMinusC + nx * s,
-      0,
-      nx * nz * oneMinusC + ny * s,
-      ny * nz * oneMinusC - nx * s,
-      c + nz * nz * oneMinusC,
-      0,
-      0,
-      0,
-      0,
-      1,
+        c + nx * nx * oneMinusC,
+        ny * nx * oneMinusC + nz * s,
+        nz * nx * oneMinusC - ny * s,
+        0,
+        nx * ny * oneMinusC - nz * s,
+        c + ny * ny * oneMinusC,
+        nz * ny * oneMinusC + nx * s,
+        0,
+        nx * nz * oneMinusC + ny * s,
+        ny * nz * oneMinusC - nx * s,
+        c + nz * nz * oneMinusC,
+        0,
+        0,
+        0,
+        0,
+        1,
       ),
       null,
-          .rotate,
+      .rotate,
       (nx, ny, nz, radians),
     );
   }
@@ -572,7 +575,7 @@ final class ElTransform {
     return ElTransform._data(
       (1, math.tan(yRadians), 0, 0, math.tan(xRadians), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1),
       null,
-          .skew,
+      .skew,
       (xRadians, yRadians, 0, 0),
     );
   }
@@ -589,23 +592,7 @@ final class ElTransform {
 
   /// 创建 CSS `perspective(depth)` 透视变换。
   const ElTransform.perspective(double depth)
-      : this.matrix3d(
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      -1.0 / depth,
-      0,
-      0,
-      0,
-      1);
+    : this.matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -1.0 / depth, 0, 0, 0, 1);
 
   /// 从 [Matrix4] 的完整 4x4 分量创建变换。
   ///
@@ -637,22 +624,22 @@ final class ElTransform {
   final AlignmentGeometry? origin;
 
   final (
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
-  double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
+    double,
   )
   _matrix;
   final _TransformFn _fn;
@@ -730,21 +717,19 @@ final class ElTransform {
       final from = sFn == _TransformFn.identity ? _neutralParamsOf(fn, end) : start._parameters;
       final to = eFn == _TransformFn.identity ? _neutralParamsOf(fn, start) : end._parameters;
       result = switch (fn) {
-        _TransformFn.translate =>
-            ElTransform.translate3d(
-              lerpDouble(from.$1, to.$1, t)!,
-              lerpDouble(from.$2, to.$2, t)!,
-              lerpDouble(from.$3, to.$3, t)!,
-            ),
-        _TransformFn.scale =>
-            ElTransform.scale3d(
-              lerpDouble(from.$1, to.$1, t)!,
-              lerpDouble(from.$2, to.$2, t)!,
-              lerpDouble(from.$3, to.$3, t)!,
-            ),
+        _TransformFn.translate => ElTransform.translate3d(
+          lerpDouble(from.$1, to.$1, t)!,
+          lerpDouble(from.$2, to.$2, t)!,
+          lerpDouble(from.$3, to.$3, t)!,
+        ),
+        _TransformFn.scale => ElTransform.scale3d(
+          lerpDouble(from.$1, to.$1, t)!,
+          lerpDouble(from.$2, to.$2, t)!,
+          lerpDouble(from.$3, to.$3, t)!,
+        ),
         _TransformFn.skew => ElTransform.skew(lerpDouble(from.$1, to.$1, t)!, lerpDouble(from.$2, to.$2, t)!),
         _TransformFn.rotate => _lerpRotate(from, to, t),
-      // 不可达：identity 组合已在上方分支处理，matrix 已提前返回。
+        // 不可达：identity 组合已在上方分支处理，matrix 已提前返回。
         _TransformFn.identity || _TransformFn.matrix => null,
       };
     }
@@ -971,31 +956,30 @@ enum ElTransitionField {
 @immutable
 class ElTransition {
   /// 单字段过渡。
-  const ElTransition.field(ElTransitionField field, [
+  const ElTransition.field(
+    ElTransitionField field, [
     this.duration = const Duration(milliseconds: 250),
     this.curve = Curves.ease,
     this.delay = Duration.zero,
-  ])
-      : _fieldsSet = const <ElTransitionField>{},
-        _singleField = field;
+  ]) : _fieldsSet = const <ElTransitionField>{},
+       _singleField = field;
 
   /// 多字段过渡。入参须为 Set 以保证 O(1) 命中（const Set literal `{...}` 即可）。
-  const ElTransition.fields(Set<ElTransitionField> fields, [
+  const ElTransition.fields(
+    Set<ElTransitionField> fields, [
     this.duration = const Duration(milliseconds: 250),
     this.curve = Curves.ease,
     this.delay = Duration.zero,
-  ])
-      : _fieldsSet = fields,
-        _singleField = null;
+  ]) : _fieldsSet = fields,
+       _singleField = null;
 
   /// 所有字段过渡。
   const ElTransition.all([
     this.duration = const Duration(milliseconds: 250),
     this.curve = Curves.ease,
     this.delay = Duration.zero,
-  ])
-      : _fieldsSet = null,
-        _singleField = null;
+  ]) : _fieldsSet = null,
+       _singleField = null;
 
   /// 过渡时长。
   final Duration duration;
@@ -1032,14 +1016,13 @@ class ElTransition {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(
-        duration,
-        curve,
-        delay,
-        _singleField,
-        _fieldsSet == null ? null : Object.hashAllUnordered(_fieldsSet),
-      );
+  int get hashCode => Object.hash(
+    duration,
+    curve,
+    delay,
+    _singleField,
+    _fieldsSet == null ? null : Object.hashAllUnordered(_fieldsSet),
+  );
 }
 
 /// CSS `animation-direction`。
@@ -1134,17 +1117,16 @@ class ElAnimation {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(
-        animationDuration,
-        animationTimingFunction,
-        animationDelay,
-        animationIterationCount,
-        animationDirection,
-        animationFillMode,
-        animationPlayState,
-        Object.hashAllUnordered(keyframes.keys),
-      );
+  int get hashCode => Object.hash(
+    animationDuration,
+    animationTimingFunction,
+    animationDelay,
+    animationIterationCount,
+    animationDirection,
+    animationFillMode,
+    animationPlayState,
+    Object.hashAllUnordered(keyframes.keys),
+  );
 
   /// keyframes 表逐项相等（offset 集合 + 每帧 ElStyle ==）。
   ///
@@ -1311,7 +1293,7 @@ class ElBorder {
 
   /// 从单边构造四边统一边框。
   const ElBorder.fromSide(ElBorderSide side, {ElBorderAlign align = ElBorderAlign.inside})
-      : this._((side, side, side, side), null, align);
+    : this._((side, side, side, side), null, align);
 
   /// 对称声明：horizontal = borderTop+borderBottom，vertical = borderLeft+borderRight（对齐
   /// [Border.symmetric] 语义）。
@@ -1330,12 +1312,11 @@ class ElBorder {
   /// 摆位（inside / center / outside），整框统一，默认 inside。
   final ElBorderAlign align;
 
-  ElBorderSide get _uniformSide =>
-      _uniformSides[this] ??= ElBorderSide(
-        borderWidth: _uniform!.$1,
-        borderColor: _uniform.$2,
-        borderStyle: _uniform.$3,
-      );
+  ElBorderSide get _uniformSide => _uniformSides[this] ??= ElBorderSide(
+    borderWidth: _uniform!.$1,
+    borderColor: _uniform.$2,
+    borderStyle: _uniform.$3,
+  );
 
   /// 上边。
   ElBorderSide get borderTop => _sides?.$1 ?? _uniformSide;
@@ -1477,7 +1458,7 @@ class _ShapeClipper extends ElClipper {
   const _ShapeClipper.triangle({AxisDirection pointTo = AxisDirection.up}) : this._(.triangle, direction: pointTo);
 
   const _ShapeClipper.arrow({AxisDirection pointTo = AxisDirection.right, double headRatio = 0.3})
-      : this._(.arrow, direction: pointTo, parameter: headRatio);
+    : this._(.arrow, direction: pointTo, parameter: headRatio);
 
   const _ShapeClipper.diamond() : this._(.diamond);
 
@@ -1486,10 +1467,10 @@ class _ShapeClipper extends ElClipper {
   const _ShapeClipper.trapezoid({double topRatio = 0.6}) : this._(.trapezoid, parameter: topRatio);
 
   const _ShapeClipper.star({int points = 5, double innerRatio = 0.4})
-      : this._(.star, count: points, parameter: innerRatio);
+    : this._(.star, count: points, parameter: innerRatio);
 
   const _ShapeClipper.polygon({int sides = 6, double rotation = 0})
-      : this._(.polygon, count: sides, parameter: rotation);
+    : this._(.polygon, count: sides, parameter: rotation);
 
   final _ClipShape shape;
   final AxisDirection direction;
@@ -1502,8 +1483,7 @@ class _ShapeClipper extends ElClipper {
     final skew = parameter.clamp(-1.0, 1.0);
     final vertices = switch (shape) {
       _ClipShape.triangle => [const Offset(0, 0), const Offset(1, 0.5), const Offset(0, 1)],
-      _ClipShape.arrow =>
-      [
+      _ClipShape.arrow => [
         const Offset(0, 1 / 3),
         Offset(1 - p, 1 / 3),
         Offset(1 - p, 0),
@@ -1513,8 +1493,7 @@ class _ShapeClipper extends ElClipper {
         const Offset(0, 2 / 3),
       ],
       _ClipShape.diamond => [const Offset(0.5, 0), const Offset(1, 0.5), const Offset(0.5, 1), const Offset(0, 0.5)],
-      _ClipShape.parallelogram =>
-      [
+      _ClipShape.parallelogram => [
         Offset(math.max(0.0, skew), 0),
         Offset(math.min(1.0, 1 + skew), 0),
         Offset(math.min(1.0, 1 - skew), 1),
@@ -1523,19 +1502,18 @@ class _ShapeClipper extends ElClipper {
       _ClipShape.trapezoid => [Offset((1 - p) / 2, 0), Offset((1 + p) / 2, 0), const Offset(1, 1), const Offset(0, 1)],
       _ClipShape.star || _ClipShape.polygon => _radialVertices(p),
     };
-    return Path()
-      ..addPolygon([
-        for (final point in vertices)
-          if (shape == _ClipShape.triangle || shape == _ClipShape.arrow)
-            switch (direction) {
-              AxisDirection.right => point,
-              AxisDirection.left => Offset(1 - point.dx, point.dy),
-              AxisDirection.down => Offset(point.dy, point.dx),
-              AxisDirection.up => Offset(point.dy, 1 - point.dx),
-            }
-          else
-            point,
-      ], true);
+    return Path()..addPolygon([
+      for (final point in vertices)
+        if (shape == _ClipShape.triangle || shape == _ClipShape.arrow)
+          switch (direction) {
+            AxisDirection.right => point,
+            AxisDirection.left => Offset(1 - point.dx, point.dy),
+            AxisDirection.down => Offset(point.dy, point.dx),
+            AxisDirection.up => Offset(point.dy, 1 - point.dx),
+          }
+        else
+          point,
+    ], true);
   }
 
   List<Offset> _radialVertices(double innerRatio) {
@@ -1554,8 +1532,7 @@ class _ShapeClipper extends ElClipper {
     final radial = shape == _ClipShape.star || shape == _ClipShape.polygon;
     final w = radial ? size.shortestSide : size.width;
     final h = radial ? size.shortestSide : size.height;
-    final matrix = Matrix4.diagonal3Values(w, h, 1)
-      ..setTranslationRaw((size.width - w) / 2, (size.height - h) / 2, 0);
+    final matrix = Matrix4.diagonal3Values(w, h, 1)..setTranslationRaw((size.width - w) / 2, (size.height - h) / 2, 0);
     // 缓存单位路径，每次返回新路径，防止调用方修改缓存。
     return (_unitPaths[this] ??= _buildUnitPath()).transform(matrix.storage);
   }
@@ -1566,7 +1543,7 @@ class _ShapeClipper extends ElClipper {
   @override
   bool operator ==(Object other) =>
       other is _ShapeClipper &&
-          (shape, direction, count, parameter) == (other.shape, other.direction, other.count, other.parameter);
+      (shape, direction, count, parameter) == (other.shape, other.direction, other.count, other.parameter);
 
   @override
   int get hashCode => Object.hash(shape, direction, count, parameter);
@@ -1701,11 +1678,11 @@ class ElOutline {
   /// ring 中心相对 box 外缘的距离。
   double _extrusionDistance(double w, double o) =>
       o +
-          switch (align) {
-            ElBorderAlign.inside => -w / 2,
-            ElBorderAlign.center => 0,
-            ElBorderAlign.outside => w / 2,
-          };
+      switch (align) {
+        ElBorderAlign.inside => -w / 2,
+        ElBorderAlign.center => 0,
+        ElBorderAlign.outside => w / 2,
+      };
 
   static double _adaptiveExtrude(double r, double d) {
     if (r <= 0) return 0;
@@ -1733,7 +1710,7 @@ class ElOutline {
   @override
   String toString() =>
       'ElOutline(outlineWidth: $outlineWidth, outlineColor: $outlineColor, outlineStyle: $outlineStyle, '
-          'gradient: $gradient, outlineOffset: $outlineOffset, align: $align)';
+      'gradient: $gradient, outlineOffset: $outlineOffset, align: $align)';
 }
 
 /// 滤镜聚合值对象 —— CSS `filter` / `backdrop-filter` 的 ElView 对应。
@@ -1753,9 +1730,9 @@ class ElFilter {
     this.hueRotate,
     this.opacity,
   }) : assert(
-  blur == null || (blurX == null && blurY == null),
-  'blur 与 blurX/blurY 互斥：blur 是各向同性短手，声明 blur 时不能再声明 blurX/blurY。',
-  );
+         blur == null || (blurX == null && blurY == null),
+         'blur 与 blurX/blurY 互斥：blur 是各向同性短手，声明 blur 时不能再声明 blurX/blurY。',
+       );
 
   /// 恒等滤镜 —— 视觉上完全等价"未声明 filter"。
   ///
@@ -1803,16 +1780,16 @@ class ElFilter {
   /// 是否所有分量都未声明（恒等滤镜，消费点可跳过 layer）。
   bool get isIdentity =>
       blur == null &&
-          blurX == null &&
-          blurY == null &&
-          saturate == null &&
-          brightness == null &&
-          contrast == null &&
-          grayscale == null &&
-          sepia == null &&
-          invert == null &&
-          hueRotate == null &&
-          opacity == null;
+      blurX == null &&
+      blurY == null &&
+      saturate == null &&
+      brightness == null &&
+      contrast == null &&
+      grayscale == null &&
+      sepia == null &&
+      invert == null &&
+      hueRotate == null &&
+      opacity == null;
 
   /// 副本工厂（手写 copyWith，不依赖 generator）。
   ElFilter copyWith({
@@ -1905,13 +1882,12 @@ class ElFilter {
     List<double>? m;
     void mul(List<double> next) => m = m == null ? next : _multiplyColorMatrix(next, m!);
     // RGB 等比缩放/偏移和独立 alpha 缩放共用仿射矩阵，合成顺序保持不变。
-    void affine(double rgb, double offset, {double alpha = 1}) =>
-        mul(<double>[
-          rgb, 0, 0, 0, offset, //
-          0, rgb, 0, 0, offset,
-          0, 0, rgb, 0, offset,
-          0, 0, 0, alpha, 0,
-        ]);
+    void affine(double rgb, double offset, {double alpha = 1}) => mul(<double>[
+      rgb, 0, 0, 0, offset, //
+      0, rgb, 0, 0, offset,
+      0, 0, rgb, 0, offset,
+      0, 0, 0, alpha, 0,
+    ]);
 
     if (grayscale != 0) {
       final g = 1 - grayscale.clamp(0.0, 1.0);
@@ -1999,18 +1975,7 @@ class ElFilter {
 
   @override
   int get hashCode =>
-      Object.hash(
-          blur,
-          blurX,
-          blurY,
-          saturate,
-          brightness,
-          contrast,
-          grayscale,
-          sepia,
-          invert,
-          hueRotate,
-          opacity);
+      Object.hash(blur, blurX, blurY, saturate, brightness, contrast, grayscale, sepia, invert, hueRotate, opacity);
 
   @override
   String toString() {
@@ -2210,9 +2175,7 @@ class ElLinearGradient extends Gradient {
       colors,
       _resolvedStops,
       tileMode,
-      transform
-          ?.transform(rect, textDirection: textDirection)
-          ?.storage,
+      transform?.transform(rect, textDirection: textDirection)?.storage,
     );
   }
 
@@ -2220,36 +2183,32 @@ class ElLinearGradient extends Gradient {
   List<double> get _resolvedStops => stops ?? [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)];
 
   @override
-  ElLinearGradient scale(double factor) =>
-      ElLinearGradient(
-        angle: angle,
-        colors: [for (final c in colors) Color.lerp(null, c, factor)!],
-        stops: stops,
-        tileMode: tileMode,
-        transform: transform,
-      );
+  ElLinearGradient scale(double factor) => ElLinearGradient(
+    angle: angle,
+    colors: [for (final c in colors) Color.lerp(null, c, factor)!],
+    stops: stops,
+    tileMode: tileMode,
+    transform: transform,
+  );
 
   @override
-  ElLinearGradient withOpacity(double opacity) =>
-      ElLinearGradient(
-        angle: angle,
-        colors: [for (final c in colors) c.withValues(alpha: opacity)],
-        stops: stops,
-        tileMode: tileMode,
-        transform: transform,
-      );
+  ElLinearGradient withOpacity(double opacity) => ElLinearGradient(
+    angle: angle,
+    colors: [for (final c in colors) c.withValues(alpha: opacity)],
+    stops: stops,
+    tileMode: tileMode,
+    transform: transform,
+  );
 
   @override
-  Gradient? lerpFrom(Gradient? a, double t) =>
-      (a == null || a is ElLinearGradient)
-          ? ElLinearGradient.lerp(a as ElLinearGradient?, this, t)
-          : super.lerpFrom(a, t);
+  Gradient? lerpFrom(Gradient? a, double t) => (a == null || a is ElLinearGradient)
+      ? ElLinearGradient.lerp(a as ElLinearGradient?, this, t)
+      : super.lerpFrom(a, t);
 
   @override
-  Gradient? lerpTo(Gradient? b, double t) =>
-      (b == null || b is ElLinearGradient)
-          ? ElLinearGradient.lerp(this, b as ElLinearGradient?, t)
-          : super.lerpTo(b, t);
+  Gradient? lerpTo(Gradient? b, double t) => (b == null || b is ElLinearGradient)
+      ? ElLinearGradient.lerp(this, b as ElLinearGradient?, t)
+      : super.lerpTo(b, t);
 
   /// 两个 [ElLinearGradient] 间插值；null 端按 CSS 口径向透明版渐隐
   /// （[scale] 折算 alpha），色数不等时不逐段插值、中点切换。

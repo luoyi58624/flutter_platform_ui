@@ -21,21 +21,12 @@ mixin _$ElInheritedText {
         $self.fontWeight == other.fontWeight &&
         $self.fontStyle == other.fontStyle &&
         $self.fontFamily == other.fontFamily &&
-        $ElGenUtil.valueEquals(
-          $self.fontFamilyFallback,
-          other.fontFamilyFallback,
-        ) &&
+        $ElGenUtil.valueEquals($self.fontFamilyFallback, other.fontFamilyFallback) &&
         $self.lineHeight == other.lineHeight &&
         $self.letterSpacing == other.letterSpacing &&
         $self.wordSpacing == other.wordSpacing &&
-        $ElGenUtil.valueEquals(
-          $self.fontFeatureSettings,
-          other.fontFeatureSettings,
-        ) &&
-        $ElGenUtil.valueEquals(
-          $self.fontVariationSettings,
-          other.fontVariationSettings,
-        ) &&
+        $ElGenUtil.valueEquals($self.fontFeatureSettings, other.fontFeatureSettings) &&
+        $ElGenUtil.valueEquals($self.fontVariationSettings, other.fontVariationSettings) &&
         $self.textAlign == other.textAlign &&
         $ElGenUtil.valueEquals($self.textShadow, other.textShadow) &&
         $self.textGradient == other.textGradient &&

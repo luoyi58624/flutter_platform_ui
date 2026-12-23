@@ -53,7 +53,9 @@ class ElBreakpoint extends StatelessWidget {
     assert((mask & ~allBits) == 0, 'mask 只能包含 xsBit 到 xlBit。');
     if (mask == 0) return 0;
     final element = context.getElementForInheritedWidgetOfExactType<_BreakpointScope>();
-    if (element == null) return const ElBreakpointData().match(MediaQuery.sizeOf(context).width) & mask;
+    if (element == null) {
+      return const ElBreakpointData().match(MediaQuery.sizeOf(context).width) & mask;
+    }
     context.dependOnInheritedElement(element, aspect: mask);
     return (element.widget as _BreakpointScope).bits & mask;
   }
@@ -177,4 +179,5 @@ extension ElBreakpointContextExt on BuildContext {
 
   /// 是否处于移动端布局，与 [sm] 共用同一个订阅。
   bool get isMobile => sm;
+  bool get isDesktop => !isMobile;
 }

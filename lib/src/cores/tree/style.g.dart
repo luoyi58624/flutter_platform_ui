@@ -18,18 +18,10 @@ mixin _$ElTreeStyle {
   }) {
     final $self = this as ElTreeStyle;
     return ElTreeStyle(
-      height: identical(height, $absent)
-          ? $self.height
-          : (height as num?)?.toDouble(),
-      rowHeight: identical(rowHeight, $absent)
-          ? $self.rowHeight
-          : (rowHeight! as num).toDouble(),
-      indent: identical(indent, $absent)
-          ? $self.indent
-          : (indent! as num).toDouble(),
-      rowPadding: identical(rowPadding, $absent)
-          ? $self.rowPadding
-          : rowPadding! as EdgeInsetsGeometry,
+      height: identical(height, $absent) ? $self.height : (height as num?)?.toDouble(),
+      rowHeight: identical(rowHeight, $absent) ? $self.rowHeight : (rowHeight! as num).toDouble(),
+      indent: identical(indent, $absent) ? $self.indent : (indent! as num).toDouble(),
+      rowPadding: identical(rowPadding, $absent) ? $self.rowPadding : rowPadding! as EdgeInsetsGeometry,
       tree: identical(tree, $absent) ? $self.tree : tree! as ElStyle,
       row: identical(row, $absent) ? $self.row : row! as ElStyle,
       expand: identical(expand, $absent) ? $self.expand : expand! as ElStyle,

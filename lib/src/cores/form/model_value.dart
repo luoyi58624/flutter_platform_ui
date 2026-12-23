@@ -1,6 +1,6 @@
 import '../../official_widgets.dart';
-import '../model_value/index.dart';
 
+import '../../widgets/model_value.dart';
 import 'index.dart' show ElForm, ElFormState;
 import 'item.dart' show ElFormItem;
 

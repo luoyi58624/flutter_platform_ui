@@ -29,8 +29,8 @@ class Button extends ElView {
   /// 供读屏软件识别的操作名称，适用于没有文字的按钮。
   final String? semanticLabel;
 
-  static const _inlineLayout = ElStyle(alignment: .center, widthFactor: 1, heightFactor: 1, userSelect: .none);
-  static const _blockLayout = ElStyle(width: '100%', alignment: .center, heightFactor: 1, userSelect: .none);
+  static const _inlineLayout = ElStyle(alignment: .center, widthFactor: 1, heightFactor: 1);
+  static const _blockLayout = ElStyle(width: '100%', alignment: .center, heightFactor: 1);
 
   static const _buttonConfig = ElEventConfig(keyboardActivation: .button);
 

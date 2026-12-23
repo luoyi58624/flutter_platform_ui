@@ -3,8 +3,7 @@ import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget host(ElText child) =>
-      Directionality(textDirection: .ltr, child: child);
+  Widget host(ElText child) => Directionality(textDirection: .ltr, child: child);
 
   ElTextPainter painter(WidgetTester tester) {
     final view = tester.renderObject<ElRenderView>(find.byType(ElView));
@@ -54,17 +53,11 @@ void main() {
   testWidgets('直接传入 InlineSpan 和 rich 构造均保留内联样式', (tester) async {
     final span = TextSpan(text: '正文', style: TextStyle(fontSize: 18));
     final style = TextStyle(fontSize: 14);
-    for (final text in [
-      ElText(span, style: style),
-      ElText.rich(span, style: style),
-    ]) {
+    for (final text in [ElText(span, style: style), ElText.rich(span, style: style)]) {
       await tester.pumpWidget(host(text));
       final root = painter(tester).text!;
       expect(root.toPlainText(), '正文');
-      expect(
-        root.getSpanForPosition(TextPosition(offset: 0))?.style?.fontSize,
-        18,
-      );
+      expect(root.getSpanForPosition(TextPosition(offset: 0))?.style?.fontSize, 18);
     }
   });
 }

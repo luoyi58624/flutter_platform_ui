@@ -1,7 +1,6 @@
 import 'package:flutter/rendering.dart';
 
-import '../../selection/core/core.dart'
-    show SelectionCaretGeometry, SelectionContent, SelectionParticipant;
+import '../../selection/core/core.dart' show SelectionCaretGeometry, SelectionContent, SelectionParticipant;
 
 import '../document/edit_buffer.dart';
 import '../rendering/line.dart';

@@ -19,10 +19,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
     return $self.doubleTapInterval == other.doubleTapInterval &&
         $self.ignoreDoubleTapDelay == other.ignoreDoubleTapDelay &&
         $self.longPressDelay == other.longPressDelay &&
-        $ElGenUtil.valueEquals(
-          $self.longPressDevices,
-          other.longPressDevices,
-        ) &&
+        $ElGenUtil.valueEquals($self.longPressDevices, other.longPressDevices) &&
         $self.longPressCancelDistance == other.longPressCancelDistance &&
         $self.tapCancelDistance == other.tapCancelDistance &&
         $self.delayTouchDown == other.delayTouchDown &&
@@ -75,9 +72,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
       ignoreDoubleTapDelay: identical(ignoreDoubleTapDelay, $absent)
           ? $self.ignoreDoubleTapDelay
           : ignoreDoubleTapDelay as bool?,
-      longPressDelay: identical(longPressDelay, $absent)
-          ? $self.longPressDelay
-          : longPressDelay as Duration?,
+      longPressDelay: identical(longPressDelay, $absent) ? $self.longPressDelay : longPressDelay as Duration?,
       longPressDevices: identical(longPressDevices, $absent)
           ? $self.longPressDevices
           : longPressDevices as Set<PointerDeviceKind>?,
@@ -87,12 +82,8 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
       tapCancelDistance: identical(tapCancelDistance, $absent)
           ? $self.tapCancelDistance
           : (tapCancelDistance as num?)?.toDouble(),
-      delayTouchDown: identical(delayTouchDown, $absent)
-          ? $self.delayTouchDown
-          : delayTouchDown as Duration?,
-      delayTouchUp: identical(delayTouchUp, $absent)
-          ? $self.delayTouchUp
-          : delayTouchUp as Duration?,
+      delayTouchDown: identical(delayTouchDown, $absent) ? $self.delayTouchDown : delayTouchDown as Duration?,
+      delayTouchUp: identical(delayTouchUp, $absent) ? $self.delayTouchUp : delayTouchUp as Duration?,
       keyboardActivation: identical(keyboardActivation, $absent)
           ? $self.keyboardActivation
           : keyboardActivation as ElKeyboardActivation?,
@@ -102,9 +93,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
       dragStartDistance: identical(dragStartDistance, $absent)
           ? $self.dragStartDistance
           : (dragStartDistance as num?)?.toDouble(),
-      dragDevices: identical(dragDevices, $absent)
-          ? $self.dragDevices
-          : dragDevices as Set<PointerDeviceKind>?,
+      dragDevices: identical(dragDevices, $absent) ? $self.dragDevices : dragDevices as Set<PointerDeviceKind>?,
     );
   }
 
@@ -115,12 +104,10 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
 
     return ElEventConfig(
       doubleTapInterval: other.doubleTapInterval ?? $self.doubleTapInterval,
-      ignoreDoubleTapDelay:
-          other.ignoreDoubleTapDelay ?? $self.ignoreDoubleTapDelay,
+      ignoreDoubleTapDelay: other.ignoreDoubleTapDelay ?? $self.ignoreDoubleTapDelay,
       longPressDelay: other.longPressDelay ?? $self.longPressDelay,
       longPressDevices: other.longPressDevices ?? $self.longPressDevices,
-      longPressCancelDistance:
-          other.longPressCancelDistance ?? $self.longPressCancelDistance,
+      longPressCancelDistance: other.longPressCancelDistance ?? $self.longPressCancelDistance,
       tapCancelDistance: other.tapCancelDistance ?? $self.tapCancelDistance,
       delayTouchDown: other.delayTouchDown ?? $self.delayTouchDown,
       delayTouchUp: other.delayTouchUp ?? $self.delayTouchUp,
@@ -195,15 +182,9 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
   }) {
     final $self = this as ElEvent;
     return ElEvent(
-      config: identical(config, $absent)
-          ? $self.config
-          : config as ElEventConfig?,
-      behavior: identical(behavior, $absent)
-          ? $self.behavior
-          : behavior! as HitTestBehavior,
-      cursor: identical(cursor, $absent)
-          ? $self.cursor
-          : cursor as MouseCursor?,
+      config: identical(config, $absent) ? $self.config : config as ElEventConfig?,
+      behavior: identical(behavior, $absent) ? $self.behavior : behavior! as HitTestBehavior,
+      cursor: identical(cursor, $absent) ? $self.cursor : cursor as MouseCursor?,
       onPointerEnter: identical(onPointerEnter, $absent)
           ? $self.onPointerEnter
           : onPointerEnter as void Function(ElPointerEventDetails)?,
@@ -237,15 +218,9 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
       onPointerSignal: identical(onPointerSignal, $absent)
           ? $self.onPointerSignal
           : onPointerSignal as void Function(ElPointerEventDetails)?,
-      onTapDown: identical(onTapDown, $absent)
-          ? $self.onTapDown
-          : onTapDown as void Function(ElTapEventDetails)?,
-      onTapUp: identical(onTapUp, $absent)
-          ? $self.onTapUp
-          : onTapUp as void Function(ElTapEventDetails)?,
-      onTap: identical(onTap, $absent)
-          ? $self.onTap
-          : onTap as void Function(ElTapEventDetails)?,
+      onTapDown: identical(onTapDown, $absent) ? $self.onTapDown : onTapDown as void Function(ElTapEventDetails)?,
+      onTapUp: identical(onTapUp, $absent) ? $self.onTapUp : onTapUp as void Function(ElTapEventDetails)?,
+      onTap: identical(onTap, $absent) ? $self.onTap : onTap as void Function(ElTapEventDetails)?,
       onDoubleTap: identical(onDoubleTap, $absent)
           ? $self.onDoubleTap
           : onDoubleTap as void Function(ElTapEventDetails)?,
@@ -291,27 +266,19 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
       onBackTapUp: identical(onBackTapUp, $absent)
           ? $self.onBackTapUp
           : onBackTapUp as void Function(ElTapEventDetails)?,
-      onBackTap: identical(onBackTap, $absent)
-          ? $self.onBackTap
-          : onBackTap as void Function(ElTapEventDetails)?,
+      onBackTap: identical(onBackTap, $absent) ? $self.onBackTap : onBackTap as void Function(ElTapEventDetails)?,
       onLongPress: identical(onLongPress, $absent)
           ? $self.onLongPress
           : onLongPress as void Function(ElLongPressEventDetails)?,
-      onTapCancel: identical(onTapCancel, $absent)
-          ? $self.onTapCancel
-          : onTapCancel as void Function(PointerEvent?)?,
-      onDragDown: identical(onDragDown, $absent)
-          ? $self.onDragDown
-          : onDragDown as void Function(ElDragEventDetails)?,
+      onTapCancel: identical(onTapCancel, $absent) ? $self.onTapCancel : onTapCancel as void Function(PointerEvent?)?,
+      onDragDown: identical(onDragDown, $absent) ? $self.onDragDown : onDragDown as void Function(ElDragEventDetails)?,
       onDragStart: identical(onDragStart, $absent)
           ? $self.onDragStart
           : onDragStart as void Function(ElDragEventDetails)?,
       onDragUpdate: identical(onDragUpdate, $absent)
           ? $self.onDragUpdate
           : onDragUpdate as void Function(ElDragEventDetails)?,
-      onDragEnd: identical(onDragEnd, $absent)
-          ? $self.onDragEnd
-          : onDragEnd as void Function(ElDragEventDetails)?,
+      onDragEnd: identical(onDragEnd, $absent) ? $self.onDragEnd : onDragEnd as void Function(ElDragEventDetails)?,
       onDragCancel: identical(onDragCancel, $absent)
           ? $self.onDragCancel
           : onDragCancel as void Function(PointerEvent)?,
@@ -345,30 +312,20 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
       onScaleUpdate: identical(onScaleUpdate, $absent)
           ? $self.onScaleUpdate
           : onScaleUpdate as void Function(ElScaleEventDetails)?,
-      onScaleEnd: identical(onScaleEnd, $absent)
-          ? $self.onScaleEnd
-          : onScaleEnd as void Function(ElScaleEventDetails)?,
+      onScaleEnd: identical(onScaleEnd, $absent) ? $self.onScaleEnd : onScaleEnd as void Function(ElScaleEventDetails)?,
       onScaleCancel: identical(onScaleCancel, $absent)
           ? $self.onScaleCancel
           : onScaleCancel as void Function(PointerEvent)?,
       onRotationUpdate: identical(onRotationUpdate, $absent)
           ? $self.onRotationUpdate
           : onRotationUpdate as void Function(ElScaleEventDetails)?,
-      onKeyDown: identical(onKeyDown, $absent)
-          ? $self.onKeyDown
-          : onKeyDown as void Function(ElKeyEventDetails)?,
+      onKeyDown: identical(onKeyDown, $absent) ? $self.onKeyDown : onKeyDown as void Function(ElKeyEventDetails)?,
       onKeyRepeat: identical(onKeyRepeat, $absent)
           ? $self.onKeyRepeat
           : onKeyRepeat as void Function(ElKeyEventDetails)?,
-      onKeyUp: identical(onKeyUp, $absent)
-          ? $self.onKeyUp
-          : onKeyUp as void Function(ElKeyEventDetails)?,
-      onFocus: identical(onFocus, $absent)
-          ? $self.onFocus
-          : onFocus as void Function(ElFocusEventDetails)?,
-      onBlur: identical(onBlur, $absent)
-          ? $self.onBlur
-          : onBlur as void Function(ElFocusEventDetails)?,
+      onKeyUp: identical(onKeyUp, $absent) ? $self.onKeyUp : onKeyUp as void Function(ElKeyEventDetails)?,
+      onFocus: identical(onFocus, $absent) ? $self.onFocus : onFocus as void Function(ElFocusEventDetails)?,
+      onBlur: identical(onBlur, $absent) ? $self.onBlur : onBlur as void Function(ElFocusEventDetails)?,
     );
   }
 
@@ -379,9 +336,7 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
     final $config = other.config;
 
     return ElEvent(
-      config: $self.config == null
-          ? $config
-          : ($config == null ? $self.config : $self.config!.merge($config)),
+      config: $self.config == null ? $config : ($config == null ? $self.config : $self.config!.merge($config)),
       behavior: other.behavior,
       cursor: other.cursor ?? $self.cursor,
       onPointerEnter: other.onPointerEnter ?? $self.onPointerEnter,
@@ -391,12 +346,9 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
       onPointerMove: other.onPointerMove ?? $self.onPointerMove,
       onPointerUp: other.onPointerUp ?? $self.onPointerUp,
       onPointerCancel: other.onPointerCancel ?? $self.onPointerCancel,
-      onPointerPanZoomStart:
-          other.onPointerPanZoomStart ?? $self.onPointerPanZoomStart,
-      onPointerPanZoomUpdate:
-          other.onPointerPanZoomUpdate ?? $self.onPointerPanZoomUpdate,
-      onPointerPanZoomEnd:
-          other.onPointerPanZoomEnd ?? $self.onPointerPanZoomEnd,
+      onPointerPanZoomStart: other.onPointerPanZoomStart ?? $self.onPointerPanZoomStart,
+      onPointerPanZoomUpdate: other.onPointerPanZoomUpdate ?? $self.onPointerPanZoomUpdate,
+      onPointerPanZoomEnd: other.onPointerPanZoomEnd ?? $self.onPointerPanZoomEnd,
       onPointerSignal: other.onPointerSignal ?? $self.onPointerSignal,
       onTapDown: other.onTapDown ?? $self.onTapDown,
       onTapUp: other.onTapUp ?? $self.onTapUp,
@@ -424,21 +376,14 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
       onDragUpdate: other.onDragUpdate ?? $self.onDragUpdate,
       onDragEnd: other.onDragEnd ?? $self.onDragEnd,
       onDragCancel: other.onDragCancel ?? $self.onDragCancel,
-      onVerticalDragStart:
-          other.onVerticalDragStart ?? $self.onVerticalDragStart,
-      onVerticalDragUpdate:
-          other.onVerticalDragUpdate ?? $self.onVerticalDragUpdate,
+      onVerticalDragStart: other.onVerticalDragStart ?? $self.onVerticalDragStart,
+      onVerticalDragUpdate: other.onVerticalDragUpdate ?? $self.onVerticalDragUpdate,
       onVerticalDragEnd: other.onVerticalDragEnd ?? $self.onVerticalDragEnd,
-      onVerticalDragCancel:
-          other.onVerticalDragCancel ?? $self.onVerticalDragCancel,
-      onHorizontalDragStart:
-          other.onHorizontalDragStart ?? $self.onHorizontalDragStart,
-      onHorizontalDragUpdate:
-          other.onHorizontalDragUpdate ?? $self.onHorizontalDragUpdate,
-      onHorizontalDragEnd:
-          other.onHorizontalDragEnd ?? $self.onHorizontalDragEnd,
-      onHorizontalDragCancel:
-          other.onHorizontalDragCancel ?? $self.onHorizontalDragCancel,
+      onVerticalDragCancel: other.onVerticalDragCancel ?? $self.onVerticalDragCancel,
+      onHorizontalDragStart: other.onHorizontalDragStart ?? $self.onHorizontalDragStart,
+      onHorizontalDragUpdate: other.onHorizontalDragUpdate ?? $self.onHorizontalDragUpdate,
+      onHorizontalDragEnd: other.onHorizontalDragEnd ?? $self.onHorizontalDragEnd,
+      onHorizontalDragCancel: other.onHorizontalDragCancel ?? $self.onHorizontalDragCancel,
       onScaleStart: other.onScaleStart ?? $self.onScaleStart,
       onScaleUpdate: other.onScaleUpdate ?? $self.onScaleUpdate,
       onScaleEnd: other.onScaleEnd ?? $self.onScaleEnd,

@@ -1,4 +1,4 @@
-import 'package:platform_ui/platform_ui.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:example/main.dart';
 import 'package:flutter/services.dart' show MethodChannel, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +24,7 @@ void main() {
     expect(Localizations.localeOf(tester.element(body)).languageCode, 'zh');
     await tester.longPressAt(tester.getTopLeft(body) + const Offset(28, 9));
     await tester.pumpAndSettle();
-    final toolbar = tester.widget<ElFloatingToolbar>(find.byType(ElFloatingToolbar));
+    final toolbar = tester.widget<ElMenu>(find.byType(ElMenu));
     expect(toolbar.items.map((item) => item.title), ['复制', '分享', '全选', '小布助手']);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

@@ -6,7 +6,9 @@ import 'package:flutter/gestures.dart' show HitTestEntry, HitTestTarget;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
+
 import '../../../official_widgets.dart' show IconData, Widget, WidgetSpan;
+
 import 'package:collection/collection.dart';
 
 import '../style/internal/benchmark_probe.dart';

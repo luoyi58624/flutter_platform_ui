@@ -18,12 +18,8 @@ extension ElStyleTapExt on ElStyle {
     const enter = ElTransition.field(.opacity, Duration.zero);
     final leave = ElTransition.field(.opacity, duration, curve);
 
-    List<ElTransition> withOpacityTransition(
-      List<ElTransition>? transitions,
-      ElTransition fallback,
-    ) {
-      if (transitions != null &&
-          transitions.any((item) => item.explicitlyCovers(.opacity))) {
+    List<ElTransition> withOpacityTransition(List<ElTransition>? transitions, ElTransition fallback) {
+      if (transitions != null && transitions.any((item) => item.explicitlyCovers(.opacity))) {
         return transitions;
       }
       return [...?transitions, fallback];
@@ -36,9 +32,7 @@ extension ElStyleTapExt on ElStyle {
         onTap: ElStyle(
           opacity: opacity,
           // 按压表整体替换常态表，继承其他字段过渡以便与缩放等效果组合。
-          transition: tapTransitions == null
-              ? [...?transition, enter]
-              : withOpacityTransition(tapTransitions, enter),
+          transition: tapTransitions == null ? [...?transition, enter] : withOpacityTransition(tapTransitions, enter),
         ),
       ),
     );
@@ -54,8 +48,7 @@ extension ElStyleTapExt on ElStyle {
     Curve curve = Curves.easeOut,
   }) {
     List<ElTransition> withScaleTransition(List<ElTransition>? transitions) {
-      if (transitions != null &&
-          transitions.any((item) => item.explicitlyCovers(.transform))) {
+      if (transitions != null && transitions.any((item) => item.explicitlyCovers(.transform))) {
         return transitions;
       }
       return [...?transitions, ElTransition.field(.transform, duration, curve)];
@@ -67,9 +60,7 @@ extension ElStyleTapExt on ElStyle {
         transition: withScaleTransition(transition),
         onTap: ElStyle(
           transform: .scale(scale),
-          transition: tapTransitions == null
-              ? null
-              : withScaleTransition(tapTransitions),
+          transition: tapTransitions == null ? null : withScaleTransition(tapTransitions),
         ),
       ),
     );
@@ -89,10 +80,7 @@ extension ElStyleLoadingExt on ElStyle {
   /// [duration] 为旋转一圈的时长，非正值不旋转。[enabled] 为 false 时暂停在当前角度。
   /// 旋转和按压缩放都使用 [ElStyle.transform]，即使暂停也会占用该字段。
   /// 需要同时使用时，将缩放放在外层，旋转放在内层。
-  ElStyle withLoading({
-    bool enabled = true,
-    Duration duration = const Duration(seconds: 2),
-  }) {
+  ElStyle withLoading({bool enabled = true, Duration duration = const Duration(seconds: 2)}) {
     final rotation = ElAnimation(
       keyframes: _frames,
       animationDuration: duration,

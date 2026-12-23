@@ -87,9 +87,7 @@ mixin _$ElCaretStyle implements ElMergeModel<ElCaretStyle> {
       radius: other.radius ?? $self.radius,
       offset: other.offset ?? $self.offset,
       showInSelection: other.showInSelection ?? $self.showInSelection,
-      blink: $self.blink == null
-          ? $blink
-          : ($blink == null ? $self.blink : $self.blink!.merge($blink)),
+      blink: $self.blink == null ? $blink : ($blink == null ? $self.blink : $self.blink!.merge($blink)),
       motionDuration: other.motionDuration ?? $self.motionDuration,
       motionCurve: other.motionCurve ?? $self.motionCurve,
     );

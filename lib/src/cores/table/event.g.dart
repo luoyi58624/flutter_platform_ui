@@ -23,12 +23,8 @@ mixin _$ElTableEvent implements ElMergeModel<ElTableEvent> {
   }) {
     final $self = this as ElTableEvent;
     return ElTableEvent(
-      onSort: identical(onSort, $absent)
-          ? $self.onSort
-          : onSort as void Function(ElTableSort)?,
-      onClearSort: identical(onClearSort, $absent)
-          ? $self.onClearSort
-          : onClearSort as void Function()?,
+      onSort: identical(onSort, $absent) ? $self.onSort : onSort as void Function(ElTableSort)?,
+      onClearSort: identical(onClearSort, $absent) ? $self.onClearSort : onClearSort as void Function()?,
       onSelectionChanged: identical(onSelectionChanged, $absent)
           ? $self.onSelectionChanged
           : onSelectionChanged as void Function(ElTableSelectionChange)?,
@@ -38,18 +34,14 @@ mixin _$ElTableEvent implements ElMergeModel<ElTableEvent> {
       onExpansionChanged: identical(onExpansionChanged, $absent)
           ? $self.onExpansionChanged
           : onExpansionChanged as void Function(Map<String, Object?>, bool)?,
-      onRowTap: identical(onRowTap, $absent)
-          ? $self.onRowTap
-          : onRowTap as void Function(ElTableRowContext)?,
+      onRowTap: identical(onRowTap, $absent) ? $self.onRowTap : onRowTap as void Function(ElTableRowContext)?,
       onRowDoubleTap: identical(onRowDoubleTap, $absent)
           ? $self.onRowDoubleTap
           : onRowDoubleTap as void Function(ElTableRowContext)?,
       onRowSecondaryTap: identical(onRowSecondaryTap, $absent)
           ? $self.onRowSecondaryTap
           : onRowSecondaryTap as void Function(ElTableRowContext, Offset)?,
-      onCellTap: identical(onCellTap, $absent)
-          ? $self.onCellTap
-          : onCellTap as void Function(ElTableCell)?,
+      onCellTap: identical(onCellTap, $absent) ? $self.onCellTap : onCellTap as void Function(ElTableCell)?,
       onColumnOrderChanged: identical(onColumnOrderChanged, $absent)
           ? $self.onColumnOrderChanged
           : onColumnOrderChanged as void Function(List<Object>)?,
@@ -77,12 +69,9 @@ mixin _$ElTableEvent implements ElMergeModel<ElTableEvent> {
       onRowDoubleTap: other.onRowDoubleTap ?? $self.onRowDoubleTap,
       onRowSecondaryTap: other.onRowSecondaryTap ?? $self.onRowSecondaryTap,
       onCellTap: other.onCellTap ?? $self.onCellTap,
-      onColumnOrderChanged:
-          other.onColumnOrderChanged ?? $self.onColumnOrderChanged,
-      onColumnWidthsChanged:
-          other.onColumnWidthsChanged ?? $self.onColumnWidthsChanged,
-      onRowHeightsChanged:
-          other.onRowHeightsChanged ?? $self.onRowHeightsChanged,
+      onColumnOrderChanged: other.onColumnOrderChanged ?? $self.onColumnOrderChanged,
+      onColumnWidthsChanged: other.onColumnWidthsChanged ?? $self.onColumnWidthsChanged,
+      onRowHeightsChanged: other.onRowHeightsChanged ?? $self.onRowHeightsChanged,
     );
   }
 }

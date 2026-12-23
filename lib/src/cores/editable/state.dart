@@ -1530,7 +1530,10 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
         if (!identical(horizontal, bars)) bars = KeyedSubtree(key: _horizontalScrollbarKey, child: horizontal);
       }
       // Painter 命中轨道后才由外层提供普通指针；未命中时正文仍采用文本光标。
-      editorRoot = ElView(style: const ElStyle(cursor: SystemMouseCursors.basic), child: bars);
+      editorRoot = ElView(
+        style: const ElStyle(cursor: SystemMouseCursors.basic),
+        child: bars,
+      );
     }
     // 非 Web 的只读正文并入文档选区；Web 保留原生只读输入节点供浏览器复制。
     final host = _usesDocumentSelection

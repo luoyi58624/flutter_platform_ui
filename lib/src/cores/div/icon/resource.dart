@@ -1,7 +1,9 @@
 import 'dart:ui' show Canvas, Color, Image, PictureRecorder, Size;
 
 import 'package:flutter/foundation.dart';
+
 import '../../../official_widgets.dart' show BuildContext;
+
 import 'package:vector_graphics/vector_graphics.dart' show BytesLoader, PictureInfo, vg;
 import 'package:vector_graphics_compiler/vector_graphics_compiler.dart' as compiler;
 

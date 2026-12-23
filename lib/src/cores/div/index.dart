@@ -1,6 +1,7 @@
 library;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
+
 import '../../official_widgets.dart';
 
 import 'style/internal/responsive.dart' show EnvironmentStates;
@@ -18,8 +19,7 @@ import 'style/style.dart';
 import 'style_context.dart';
 import 'theme_mode.dart' show ElThemeMode;
 
-export 'breakpoint.dart'
-    show ElBreakpoint, ElBreakpointContextExt, ElBreakpointData;
+export 'breakpoint.dart' show ElBreakpoint, ElBreakpointContextExt, ElBreakpointData;
 export 'element/element.dart' show ElViewElement;
 export 'event/event.dart'
     show
@@ -72,8 +72,7 @@ export 'style/style.dart'
 export 'style/dependency_scope.dart' show StyleDependencyScope;
 export 'style/dimension.dart' show ElDimension, ElLengthKind;
 export 'style/resolved/inherited_vars.dart' show ElInheritedVars;
-export 'style/resolved/style.dart'
-    show ElInheritedBox, ElInheritedText, ElResolvedBox, ElResolvedStyle;
+export 'style/resolved/style.dart' show ElInheritedBox, ElInheritedText, ElResolvedBox, ElResolvedStyle;
 export 'style/state/vars_dependents.dart' show VarsBuildDependents;
 export 'style_context.dart' show ElStyleContext;
 export 'text/engine.dart' show ElTextResolver;
