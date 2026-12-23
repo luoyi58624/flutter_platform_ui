@@ -1,7 +1,7 @@
 import '../commons/platform.dart' show PlatformFamily;
-import '../commons/token.dart' show DefaultTokens, Tokens;
 import '../cores/index.dart';
 import '../official_widgets.dart';
+import 'token.dart' show DefaultTokens, Tokens;
 
 /// 构建右键菜单内容；`isAbove` 表示弹层位于触发点上方。
 typedef ContextMenuContentBuilder = Widget Function(

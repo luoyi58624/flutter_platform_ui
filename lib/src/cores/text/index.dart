@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
+import '../../components/token.dart' show Tokens;
 import '../../official_widgets.dart';
-
-import '../../commons/token.dart' show Tokens;
 import '../div/index.dart' show Event, Semantics, Style, TextOptions, Div;
 import '../div/text/engine.dart' show TextContent;
 
