@@ -1,6 +1,7 @@
 library;
 
 export 'button/index.dart' show Button;
+export 'context_menu/index.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'div/index.dart';
 export 'editable/index.dart';
 export 'floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder;
