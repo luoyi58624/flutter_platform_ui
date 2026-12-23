@@ -1,5 +1,4 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -89,41 +88,15 @@ void main() {
     expect(tester.renderObject<RenderDiv>(find.byType(Card)).committedResolvedStyle.box.bgColor, blue);
   });
 
-  testWidgets('暗色和悬停切换时，后代读到的背景跟随卡面', (tester) async {
-    late Color background;
+  test('只处理直接声明的背景色，不复制无底色样式或改写状态变体', () {
+    const hover = Style(bgColor: red);
+    const style = Style(onHover: hover);
+    expect(Card(style: style).style, same(style));
     final card = Card(
-      style: const Style(
-        bgColor: white,
-        onDark: Style(
-          bgColor: blue,
-          onHover: Style(bgColor: red),
-        ),
-      ),
-      child: Builder(
-        builder: (context) {
-          background = Div.of(context).currentBgColor;
-          return const SizedBox(width: 100, height: 60);
-        },
-      ),
+      style: const Style(bgColor: blue, onHover: hover),
     );
-    Future<void> show(Brightness brightness) => tester.pumpWidget(
-      ThemeModeProvider(
-        data: ThemeModeData(brightness: brightness),
-        child: host(card),
-      ),
-    );
-    await show(.light);
-    expect(background, white);
-    await show(.dark);
-    expect(background, blue);
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: tester.getCenter(find.byType(Card)));
-    await tester.pumpAndSettle();
-    expect(background, red);
-    await mouse.moveTo(Offset.zero);
-    await tester.pumpAndSettle();
-    expect(background, blue);
+    expect(card.style!.vars, {Tokens.currentBgColor: blue});
+    expect(card.style!.onHover, same(hover));
   });
 
   testWidgets('只有原始点击监听的卡片仍是独立区域，语义边界排除外边距', (tester) async {
@@ -143,32 +116,29 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('整卡操作不合并正文和内部按钮，读屏可以分别激活', (tester) async {
-    final calls = <String>[];
+  testWidgets('卡片不合并正文和内部按钮，读屏可独立激活按钮', (tester) async {
+    var copies = 0;
     await tester.pumpWidget(
       host(
         Card(
-          semanticLabel: '查看订单',
-          onTap: (_) => calls.add('card'),
           child: Column(
             mainAxisSize: .min,
             children: [
               const Div(child: '订单详情'),
-              Button(onTap: (_) => calls.add('copy'), child: '复制单号'),
+              Button(onTap: (_) => copies++, child: '复制单号'),
             ],
           ),
         ),
       ),
     );
     final card = tester.getSemantics(find.byType(Card));
-    expect(card, isSemantics(label: '查看订单', isButton: true, hasTapAction: true));
+    expect(card, isSemantics(label: '', isButton: false, hasTapAction: false));
     for (final label in ['订单详情', '复制单号']) {
       final child = binding.reachableNodes.singleWhere((node) => node.label == label);
       expect(binding.nodes[card.id]!.children, contains(child.id));
     }
     final button = tester.getSemantics(find.byType(Button));
     button.owner!.performAction(button.id, SemanticsAction.tap);
-    card.owner!.performAction(card.id, SemanticsAction.tap);
-    expect(calls, ['copy', 'card']);
+    expect(copies, 1);
   });
 }
