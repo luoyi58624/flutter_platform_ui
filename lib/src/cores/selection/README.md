@@ -80,11 +80,11 @@ DocsSelection(
 
 独立的 `Magnifier`、文档拖选和编辑器拖选共用 `Components.magnifierStyle`。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
 
-独立使用时可以用 `style` 指定镜框，不受平台预设限制。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
+独立使用时可以用 `style` 指定 `const MagnifierStyle.android()` 或 `const MagnifierStyle.ios()`，不受平台预设限制。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
 
 ```dart
 final lens = GlobalKey<MagnifierState>();
-final mirror = Magnifier(key: lens, style: const AndroidMagnifierStyle(), focalPointOffset: Offset(0, 42));
+final mirror = Magnifier(key: lens, style: const MagnifierStyle.android(), focalPointOffset: Offset(0, 42));
 final actions = FloatingToolbar(
   items: [
     MenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),

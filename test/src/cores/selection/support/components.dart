@@ -4,7 +4,7 @@ class TestComponents extends Components {
   const TestComponents();
 
   @override
-  MagnifierStyle get magnifierStyle => const AndroidMagnifierStyle();
+  MagnifierStyle get magnifierStyle => const MagnifierStyle.android();
 
   @override
   ({Widget child, Size size, Offset anchor})? Function(

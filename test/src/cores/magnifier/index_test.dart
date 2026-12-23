@@ -28,7 +28,10 @@ void main() {
       await tester.pumpWidget(lens(Offset.zero));
       RawMagnifier raw() => tester.widget<RawMagnifier>(find.byType(RawMagnifier));
       final ios = platform == TargetPlatform.iOS;
-      expect(const Components().magnifierStyle, same(ios ? const IosMagnifierStyle() : const AndroidMagnifierStyle()));
+      expect(
+        const Components().magnifierStyle,
+        same(ios ? const MagnifierStyle.ios() : const MagnifierStyle.android()),
+      );
       expect(raw().size, ios ? const Size(80, 47.5) : const Size(100, 48));
       expect(tester.getSize(find.byType(Magnifier)), raw().size);
       expect(raw().magnificationScale, ios ? 1 : 1.25);

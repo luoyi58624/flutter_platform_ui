@@ -1,24 +1,9 @@
-import 'package:flutter/painting.dart' as flutter show BorderSide, BoxShadow;
-
 import '../../commons/platform.dart' show PlatformFamily;
 import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
-import '../div/index.dart' show Div, Style;
+import 'style.dart' show MagnifierStyle;
 
-part 'magnifier_android.dart';
-part 'magnifier_ios.dart';
-
-/// 放大镜的尺寸和绘制方式。同一份样式可由独立放大镜和选区复用。
-@immutable
-abstract class MagnifierStyle {
-  const MagnifierStyle();
-
-  /// 镜框尺寸。选区在绘制前用它计算镜框位置、屏幕边界及句柄遮挡。
-  Size get size;
-
-  /// 在 [size] 范围内绘制镜框。采样偏移以镜框中心为原点，透明度范围为 0 到 1。
-  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity});
-}
+export 'style.dart' show MagnifierStyle;
 
 /// 可直接用于图片预览。采样点由父级声明，或用 GlobalKey 在局部更新。
 class Magnifier extends StatefulWidget {
@@ -27,8 +12,8 @@ class Magnifier extends StatefulWidget {
 
   /// 移动端预设使用对应平台的镜框，桌面端默认不显示。
   static MagnifierStyle? get defaultStyle => switch (PlatformFamily.current) {
-    .ios => const IosMagnifierStyle(),
-    .android => const AndroidMagnifierStyle(),
+    .ios => const MagnifierStyle.ios(),
+    .android => const MagnifierStyle.android(),
     .desktop => null,
   };
 
