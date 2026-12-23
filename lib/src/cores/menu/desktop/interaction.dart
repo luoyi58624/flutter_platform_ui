@@ -8,6 +8,7 @@ class _DesktopMenu extends _MenuInteraction {
   ({int index, Timer timer})? _opening;
   int? _restoring;
   Timer? _closing;
+  int? _gapDevice;
 
   _DesktopMenu? get _parent => switch (widget._parent?._platform) {
     final _DesktopMenu parent => parent,
@@ -58,10 +59,10 @@ class _DesktopMenu extends _MenuInteraction {
       if (!e.hasPrimaryFocus && e.delta != Offset.zero) _enterRow(index, e);
     },
     onPointerExit: (e) {
-      // 跨过间隙、分隔线和禁用行都没有新焦点，不能主动释放已展开的父行。
-      if (!_acceptsHover(e) || open?.index == index) return;
       // 退场停止命中也会合成移出事件，此时让面板移除时统一归还焦点。
-      if (e.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) e.unfocus();
+      if (!_acceptsHover(e) || !e.hasPrimaryFocus || Popup.maybeOf(context)?.isOpen == false) return;
+      if (open?.index == index && _crossingToChild(e.pointerEvent)) return;
+      e.unfocus();
     },
   );
 
@@ -78,6 +79,7 @@ class _DesktopMenu extends _MenuInteraction {
 
   @override
   void cancelPending() {
+    _stopTrackingGap();
     _cancelOpen();
     _closing?.cancel();
     _closing = null;
@@ -88,7 +90,46 @@ class _DesktopMenu extends _MenuInteraction {
   void _enterRow(int index, PointerEventDetails event) {
     if (!_acceptsHover(event) || event.buttons != 0) return;
     if (open?.index != index && _towardChild(event.globalPosition, event.delta)) return;
+    _stopTrackingGap();
     event.requestFocus();
+  }
+
+  /// 只保护触发行到实际子面板之间的短通道。左右翻转或面板重叠时无需猜测展开方向。
+  bool _crossingToChild(PointerEvent event) {
+    final scope = menu._nextScope;
+    if (scope?.context?.mounted != true || open == null) return false;
+    final point = event.position;
+    final child = scope!.rect;
+    if (child.contains(point)) {
+      _stopTrackingGap();
+      return true;
+    }
+    final row = open!.anchor.rect;
+    final inGap =
+        point.dy >= max(row.top, child.top) &&
+        point.dy < min(row.bottom, child.bottom) &&
+        ((point.dx >= row.right && point.dx < child.left) || (point.dx >= child.right && point.dx < row.left));
+    if (!inGap && !_towardChild(point, event.delta)) return false;
+    if (_gapDevice == null) {
+      _gapDevice = event.device;
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_trackGap);
+    }
+    return true;
+  }
+
+  /// 间隙不属于任何菜单行，途中拐走不会再次触发移出。仅在穿越期间跟踪同一设备。
+  void _trackGap(PointerEvent event) {
+    if (event.device != _gapDevice) return;
+    if (event is PointerHoverEvent && _crossingToChild(event)) return;
+    _stopTrackingGap();
+    final anchor = open?.anchor;
+    if (anchor != null && anchor.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) anchor.unfocus();
+  }
+
+  void _stopTrackingGap() {
+    if (_gapDevice == null) return;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_trackGap);
+    _gapDevice = null;
   }
 
   /// 浮层有独立的焦点域。即使指针直接跳到孙面板，也要保留沿途的每一级分支。
@@ -99,6 +140,7 @@ class _DesktopMenu extends _MenuInteraction {
   }
 
   void _retainBranch() {
+    _stopTrackingGap();
     if (_closing != null) menu._refresh(cancelPending);
   }
 
@@ -134,6 +176,7 @@ class _DesktopMenu extends _MenuInteraction {
     if (_opening?.index == index) _cancelOpen();
     final branch = open;
     if (branch == null || branch.index != index) return;
+    _stopTrackingGap();
     // 进入独立子面板时，父行失去主焦点，但仍是本层焦点域记住的选项。
     if (branch.anchor.nearestScope?.focusedChild != branch.anchor) _waitToClose();
   }

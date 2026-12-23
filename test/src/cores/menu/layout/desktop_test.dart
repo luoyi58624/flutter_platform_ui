@@ -87,6 +87,60 @@ void main() {
   }
 
   for (final left in [false, true]) {
+    testWidgets('子菜单向${left ? '左' : '右'}：仅通向子面板的一侧保焦，其余三边先失焦后收起', (tester) async {
+      final scene = MenuScene(tester, screen);
+      await scene.mount(
+        direction: TextDirection.ltr,
+        style: style,
+        items: const [
+          MenuItem(
+            title: '查看',
+            children: [
+              MenuItem(title: '图标'),
+              MenuItem(title: '列表'),
+            ],
+          ),
+        ],
+      );
+      await scene.open(Offset(left ? 940 : 54, 240));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      final root = scene.panel(0);
+      final row = scene.row('查看');
+      final anchor = scene.line('查看').center;
+      final gap = Offset(left ? root.left - 3 : root.right + 3, anchor.dy);
+      Future<void> move(Offset position, int ms) async {
+        await mouse.moveTo(position);
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: ms));
+      }
+
+      for (final (exit, viaGap) in [
+        (root.topCenter - const Offset(0, 8), false),
+        (root.bottomCenter + const Offset(0, 8), false),
+        (Offset(left ? root.right + 8 : root.left - 8, anchor.dy), false),
+        (gap + const Offset(0, 100), true),
+      ]) {
+        await move(anchor, 400);
+        expect(scene.panels, findsNWidgets(2));
+        if (viaGap) await move(gap, 30);
+        await move(exit, 399);
+        expect(FocusManager.instance.primaryFocus?.context, isNot(tester.element(row)), reason: '从 $exit 离开');
+        expect(tester.widget<Div>(row).selected, isFalse);
+        expect(scene.panels, findsNWidgets(2));
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(scene.panels, findsOneWidget);
+      }
+      await move(anchor, 400);
+      await move(gap, 100);
+      expect(FocusManager.instance.primaryFocus?.context, tester.element(row));
+      await move(scene.line('列表').center, 500);
+      // 已经进入子面板，从子面板离开只清掉子项焦点，不再反向释放父行。
+      await move(const Offset(490, 505), 500);
+      expect(tester.widget<Div>(row).selected, isTrue);
+      expect(scene.panels, findsNWidgets(2));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
     testWidgets('底部向${left ? '左' : '右'}展开长列表：上移避让、保持水平间距且不移动父菜单', (tester) async {
       final scene = MenuScene(tester, screen);
       await scene.mount(
@@ -147,7 +201,9 @@ void main() {
       expect(tester.element(scene.label('Figma')), same(leaf));
       final command = tester.renderObject<RenderDiv>(scene.row('根命令')).eventFocus!.node;
       command.canRequestFocus = false;
-      await move(scene.line('根命令').center, 4, '焦点请求被拒绝');
+      command.requestFocus();
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(scene.panels, findsNWidgets(4), reason: '焦点请求被拒绝');
       command.canRequestFocus = true;
       await move(scene.line('打开方式').center, 4, '回到原触发行');
       await mouse.moveTo(scene.line('根命令').center);

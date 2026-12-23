@@ -3,6 +3,7 @@ import 'dart:math' show max, min;
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/animation.dart' show Animation;
+import 'package:flutter/gestures.dart' show GestureBinding, PointerEvent, PointerHoverEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
@@ -85,8 +86,8 @@ class Menu extends StatefulWidget {
   /// 桌面各层共用的焦点策略。新行的 [HoverIntent.openDelay] 和旧分支的
   /// [HoverIntent.closeDelay] 分别计时，返回原行或进入其子菜单会取消收起。
   ///
-  /// 指针和方向键都通过焦点切换菜单。行内移动不重置等待，移出、再次按下或展示超时
-  /// 不会单独触发关闭。点击、Enter 和向右键显式展开时不等待。
+  /// 指针和方向键都通过焦点切换菜单。行内移动不重置等待，穿过间隙进入子菜单会
+  /// 保留父行焦点，从其他方向离开则失焦。点击、Enter 和向右键显式展开时不等待。
   final HoverIntent hoverIntent;
 
   /// 选择叶子项时先调用 [MenuItem.onPressed]，再请求关闭根面板。
