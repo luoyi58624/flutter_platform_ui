@@ -1,15 +1,5 @@
-import '../../../components/token.dart' show TokenExt;
 import '../../../official_widgets.dart';
-import '../../div/index.dart' show BoxShadow, Div, Filter, Style;
-
-/// 菜单和浮动工具条共用的分割线，仅分割线订阅所在面板的颜色变量。
-class const MenuDivider(final Style style, {super.key}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    if (style.bgColor != null) return Div(style: style);
-    return Div(style: style.copyWith(bgColor: Div.of(context).dividerColor));
-  }
-}
+import '../../div/index.dart' show BoxShadow, Filter, Style;
 
 /// 仅在包内共享。横向工具条与纵向菜单使用相同的字形、背景和触摸反馈。
 abstract final class MobileActionStyle {

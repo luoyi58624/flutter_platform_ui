@@ -23,6 +23,34 @@ void main() {
 
   Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
 
+  testWidgets('触屏菜单首尾留白不改变分割线厚度，仅指定颜色时仍有一像素线高', (tester) async {
+    await tester.pumpWidget(
+      host(
+        ComponentProvider(
+          components: _MenuComponents(false),
+          child: Menu(
+            style: MenuStyle(
+              style: Style(width: 120, padding: EdgeInsets.only(top: 4, bottom: 6)),
+              itemStyle: Style(height: 42),
+              dividerStyle: Style(bgColor: Color(0xff123456)),
+            ),
+            items: [
+              MenuItem.divider(),
+              MenuItem(title: '复制'),
+              MenuItem.divider(),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final panel = tester.getRect(find.byType(Menu));
+    final lines = find.byType(Divider);
+    expect(lines, findsNWidgets(2));
+    expect(tester.getRect(lines.first), Rect.fromLTWH(panel.left, panel.top + 4, 120, 1));
+    expect(tester.getRect(lines.last), Rect.fromLTWH(panel.left, panel.bottom - 7, 120, 1));
+  });
+
   testWidgets('自动聚焦从指定项开始，方向键跳过禁用项', (tester) async {
     final calls = <String>[];
     await tester.pumpWidget(
@@ -86,6 +114,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(panels, findsNWidgets(2));
       expect(tester.getRect(panels.last).left, desktop ? root.right : root.left);
+      expect(find.byType(Divider), desktop ? findsNothing : findsOneWidget);
       expect(label('更多'), findsOneWidget);
     }
   });

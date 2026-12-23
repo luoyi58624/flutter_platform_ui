@@ -34,7 +34,7 @@ class _MobileMenu extends _MenuInteraction {
       ),
     );
     if (incoming != null) {
-      final divider = widget.items.first.isDivider ? null : MenuDivider(style.dividerStyle ?? const Style(height: 1));
+      final divider = widget.items.first.isDivider ? null : Divider.line(style: style.dividerStyle);
       content = incoming.buildCard(content, divider);
     }
     content = TouchActionScope(scrollController: _scroll, child: content);

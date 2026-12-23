@@ -48,8 +48,13 @@ abstract class _MenuInteraction {
       final before = index == 0 ? top : 0.0;
       final after = index == items.length - 1 ? bottom : 0.0;
       if (item.isDivider) {
-        final line = widget.style.dividerStyle ?? const Style(height: 1);
-        return MenuDivider(_extendEdge(line, before, after));
+        // 分割线不需要扩大命中区，面板留白不能加在线条的背景上。
+        final line = Divider.line(style: widget.style.dividerStyle);
+        if (before == 0 && after == 0) return line;
+        return Padding(
+          padding: EdgeInsets.only(top: before, bottom: after),
+          child: line,
+        );
       }
       return buildItem(index, _extendEdge(rows.itemStyle, before, after), rows.build(context, item));
     }

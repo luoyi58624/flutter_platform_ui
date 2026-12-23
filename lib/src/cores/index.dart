@@ -2,6 +2,7 @@ library;
 
 export 'base/button.dart' show Button;
 export 'base/card.dart' show Card;
+export 'base/divider.dart' show Divider;
 export 'base/text.dart' show Text;
 export 'context_menu/index.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'div/index.dart';

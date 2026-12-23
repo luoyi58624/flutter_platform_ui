@@ -11,6 +11,7 @@ import '../../components/index.dart' show ComponentProvider;
 import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../../widgets/touch_action.dart' show TouchAction, TouchActionScope;
+import '../base/divider.dart' show Divider;
 import '../base/text.dart' show Text;
 import '../div/index.dart'
     show
@@ -27,7 +28,7 @@ import '../div/index.dart'
 import '../popup/index.dart' show HoverIntent, Popup, PopupDismiss, PopupGeometry, PopupState, PopupTransition;
 import '../popup/transition/index.dart' show PopupExitFollower;
 import '../scroll/index.dart' show Scroll;
-import 'appearance/shared.dart' show MenuDivider, MobileActionStyle;
+import 'appearance/shared.dart' show MobileActionStyle;
 import 'item.dart';
 import 'style.dart';
 
