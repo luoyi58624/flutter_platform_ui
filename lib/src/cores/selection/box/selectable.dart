@@ -2,7 +2,7 @@ part of 'index.dart';
 
 class const _BoxScope({
   required final _BoxSelectionState owner,
-  required final ElBoxSelectionController controller,
+  required final BoxSelectionController controller,
   required super.child,
 }) extends InheritedWidget {
   @override
@@ -12,7 +12,7 @@ class const _BoxScope({
 /// 实验性框选对象项，自行选择普通样式，不创建文档 participant。
 ///
 /// 仅用于试验验证，不适用于生产环境。
-class const ElBoxSelectable({
+class const BoxSelectable({
   super.key,
 
   /// 在同一个框选根内唯一的稳定值。
@@ -30,7 +30,7 @@ class const ElBoxSelectable({
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_BoxScope>();
-    if (scope == null) throw StateError('ElBoxSelectable 必须位于 ElBoxSelection 内。');
+    if (scope == null) throw StateError('BoxSelectable 必须位于 BoxSelection 内。');
     return _BoxItemWidget(
       owner: scope.owner,
       value: value,
@@ -53,7 +53,7 @@ class _BoxItemView extends Div {
     this.selectedStyle,
     super.child,
   });
-  final ElBoxSelectionController controller;
+  final BoxSelectionController controller;
   final Object value;
   final Style? normalStyle;
   final Style? selectedStyle;
@@ -115,7 +115,7 @@ class _BoxItemRender extends RenderProxyBox {
         SchedulerBinding.instance.addPostFrameCallback((_) {
           assert(
             !attached || !previous.attached || previous.value != value || previous.regionOwner != regionOwner,
-            'ElBoxSelectable 的 value 在同一个框选根内必须唯一。',
+            'BoxSelectable 的 value 在同一个框选根内必须唯一。',
           );
         });
       }

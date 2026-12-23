@@ -7,14 +7,14 @@ import '../../div/support/view_test_api.dart';
 void main() {
   for (final mixed in [false, true]) {
     testWidgets('Flutter SliverList 全选在回收后只保留仍挂载的选择 mixed=$mixed', (tester) async {
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       final scroll = ScrollController();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: selection,
             child: Column(
               children: [

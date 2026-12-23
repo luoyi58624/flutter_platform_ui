@@ -47,12 +47,12 @@ void main() {
   }
 
   testWidgets('选区根未持焦时 Ctrl+A 不响应', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
       app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(child: 'hello world'),
         ),
@@ -65,12 +65,12 @@ void main() {
 
   testWidgets('指针落点授予选区根焦点，Ctrl+A 全选；点击外部失焦后快捷键失效', (tester) async {
     const textKey = ValueKey('text');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
       app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(key: textKey, child: 'hello world'),
         ),
@@ -95,12 +95,12 @@ void main() {
     const buttonKey = ValueKey('button');
     final node = FocusNode(debugLabel: 'inner-button');
     addTearDown(node.dispose);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
       app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,21 +127,21 @@ void main() {
 
   testWidgets('选区岛内的文档根独立处理 Ctrl+A，不修改外层文档', (tester) async {
     const innerKey = ValueKey('inner-text');
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
 
     await tester.pumpWidget(
       app(
-        ElDocsSelection(
+        DocsSelection(
           controller: outer,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(child: 'outer text'),
               SelectionIsland(
-                child: ElDocsSelection(
+                child: DocsSelection(
                   controller: inner,
                   child: const Div(key: innerKey, child: 'inner text'),
                 ),
@@ -175,20 +175,20 @@ void main() {
   testWidgets('嵌套文档：Ctrl+A 只选中当前持焦根的子树', (tester) async {
     const outerTextKey = ValueKey('outer-text');
     const innerTextKey = ValueKey('inner-text');
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
 
     await tester.pumpWidget(
       app(
-        ElDocsSelection(
+        DocsSelection(
           controller: outer,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(key: outerTextKey, child: 'outer text'),
-              ElDocsSelection(
+              DocsSelection(
                 controller: inner,
                 child: const Div(key: innerTextKey, child: 'inner text'),
               ),
@@ -213,12 +213,12 @@ void main() {
 
   testWidgets('失焦不清选区：拖选后点击选区根外空白，高亮保留、快捷键失效', (tester) async {
     const textKey = ValueKey('text');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
       app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(key: textKey, child: 'hello world'),
         ),
@@ -243,12 +243,12 @@ void main() {
 
   testWidgets('点击当前聚焦的选中区域内部才清除选区', (tester) async {
     const textKey = ValueKey('text');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
       app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(key: textKey, child: 'hello world'),
         ),

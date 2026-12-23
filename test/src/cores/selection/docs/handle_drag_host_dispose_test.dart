@@ -21,10 +21,10 @@ Widget _app(Widget child) {
 
 void main() {
   testWidgets('handle 拖拽中宿主卸载：抬手不再经 PointerRouter 回调已 dispose 的 render', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(child: 'hello world'),
         ),

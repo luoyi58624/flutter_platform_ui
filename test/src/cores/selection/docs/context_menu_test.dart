@@ -8,7 +8,7 @@ import '../support/selection.dart';
 void main() {
   void check(String location, int row, Offset Function(Rect) target, {bool keep = true, bool full = false}) {
     testWidgets('跨段拖选后右键$location：${keep ? '保留选区并可复制' : '按下即取消选区'}', (tester) async {
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       addTearDown(selection.dispose);
       final probe = SelectionProbeControls();
       final clipboard = mockClipboard(tester);
@@ -18,7 +18,7 @@ void main() {
         ElTestApp(
           home: withSelectionProbe(
             probe,
-            ElDocsSelection(
+            DocsSelection(
               controller: selection,
               child: Scroll(
                 padding: .all(40),

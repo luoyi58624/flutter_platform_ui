@@ -55,7 +55,7 @@ void main() {
         app(
           const Div(
             style: Style(width: 120),
-            child: ElDocsSelection(
+            child: DocsSelection(
               // 窄容器强制折行；lineHeight 2.0 在行间撑出大片 leading。
               child: Div(
                 key: key,
@@ -99,7 +99,7 @@ void main() {
       const key = Key('lead1');
       await tester.pumpWidget(
         app(
-          const ElDocsSelection(
+          const DocsSelection(
             child: Div(key: key, style: Style(fontSize: 10, lineHeight: 2.0), child: 'alpha'),
           ),
         ),
@@ -126,7 +126,7 @@ void main() {
         app(
           const TestBox(
             width: 300,
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: Div(key: key, style: Style(fontSize: 10, lineHeight: 2.0), child: 'ab'),
             ),
           ),
@@ -156,7 +156,7 @@ void main() {
         app(
           const Div(
             style: Style(width: 160),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: Div(
                 key: key,
                 style: Style(fontSize: 12, lineHeight: 1.55),
@@ -212,7 +212,7 @@ void main() {
         app(
           const Div(
             style: Style(width: 400),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: Div(
                 key: key,
                 style: Style(fontSize: 18, lineHeight: 1.5),
@@ -246,7 +246,7 @@ void main() {
 
   group('症状 3：带不得越出节点盒叠到下行', () {
     testWidgets('紧挨竖排多节点：每个节点的带都在自身盒内，且行界零缝零叠', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const texts = <String>[
         'The quick brown fox jumps over the lazy dog.',
         '敏捷的棕色狐狸跳过懒狗。',
@@ -257,7 +257,7 @@ void main() {
         app(
           Div(
             style: Style(width: 420),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: controller,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +326,7 @@ void main() {
       const key = Key('squeeze');
       await tester.pumpWidget(
         app(
-          const ElDocsSelection(
+          const DocsSelection(
             child: Div(
               key: key,
               // 内容区（ascent+descent = 1em）大于压缩行盒（0.8em）。

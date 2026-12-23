@@ -23,17 +23,17 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 }
 
 void main() {
-  group('ElDocsSelection endpoint geometry', () {
+  group('DocsSelection endpoint geometry', () {
     testWidgets('endpoints null when no selection', (tester) async {
-      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
       expect(_selectionRender(tester).session.endpointsListenable.value, isNull);
     });
 
     testWidgets('selectAll exposes start/end endpoint global positions', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -56,11 +56,11 @@ void main() {
     });
 
     testWidgets('RTL endpoints keep logical direction and expose RTL metadata', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const text = 'الثعلب البني السريع يقفز فوق الكلب الكسول.';
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               child: text,
@@ -84,10 +84,10 @@ void main() {
     });
 
     testWidgets('endpoints become null again after clear', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -104,12 +104,12 @@ void main() {
     });
   });
 
-  group('ElDocsSelection handle drag', () {
+  group('DocsSelection handle drag', () {
     testWidgets('beginHandleDrag exposes drag info with handle kind', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -131,10 +131,10 @@ void main() {
     });
 
     testWidgets('updateHandleDrag shrinks selection toward dragged position', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -162,11 +162,11 @@ void main() {
     });
 
     testWidgets('RTL end handle shrinks selection from visual left edge', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const text = 'الثعلب البني السريع يقفز فوق الكلب الكسول.';
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               child: text,
@@ -195,10 +195,10 @@ void main() {
     });
 
     testWidgets('endHandleDrag clears drag info', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -219,10 +219,10 @@ void main() {
     });
 
     testWidgets('pointer removed during handle drag clears drag info', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -253,13 +253,13 @@ void main() {
     });
   });
 
-  group('ElDocsSelection long-press drag info', () {
+  group('DocsSelection long-press drag info', () {
     testWidgets('touch long-press drag exposes drag info with longPress kind', (tester) async {
       final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
 
       final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));
@@ -292,7 +292,7 @@ void main() {
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
 
       final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));
@@ -313,7 +313,7 @@ void main() {
     });
 
     testWidgets('mouse drag does not set drag info', (tester) async {
-      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
 
       final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));

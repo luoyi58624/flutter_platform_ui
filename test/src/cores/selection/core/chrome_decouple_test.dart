@@ -32,7 +32,7 @@ void main() {
     _setAndroid();
     final controller = ScrollController();
     addTearDown(controller.dispose);
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
     final scrollKey = ValueKey('decouple-scroll');
 
@@ -53,12 +53,12 @@ void main() {
                       child: Scroll(
                         controller: controller,
                         children: [
-                          ElDocsSelection(
+                          DocsSelection(
                             longPressDelay: Duration(milliseconds: 10),
                             longPressSelection: .paragraph,
                             showToolbar: false,
                             // 单独验证溢出命中，避免视口外的手指触发边缘自滚。
-                            touchAutoScroll: ElSelectionAutoScrollConfig(
+                            touchAutoScroll: SelectionAutoScrollConfig(
                               beltExtent: 0,
                               speedRampExtent: 150,
                               maxFrameDelta: 0,
@@ -135,7 +135,7 @@ void main() {
 
   testWidgets('提升后的句柄响应 controls 动态更新，选区内容保持', (tester) async {
     _setAndroid();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     var showHandles = true;
     late StateSetter update;
@@ -147,7 +147,7 @@ void main() {
               update = setState;
               return Div(
                 style: Style(alignment: .topLeft),
-                child: ElDocsSelection(
+                child: DocsSelection(
                   longPressDelay: Duration(milliseconds: 10),
                   longPressSelection: .paragraph,
                   showHandles: showHandles,

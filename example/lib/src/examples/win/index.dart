@@ -27,7 +27,7 @@ class Win10System extends StatefulWidget {
 }
 
 class _Win10SystemState extends State<Win10System> {
-  final _selection = ElBoxSelectionController();
+  final _selection = BoxSelectionController();
   final _desktopKey = GlobalKey();
   final _apps = _Programs();
   WinWindowController get _windows => _apps.windows;
@@ -52,7 +52,7 @@ class _Win10SystemState extends State<Win10System> {
     }
   }
 
-  Widget _tile(_Entry entry) => ElBoxSelectable(
+  Widget _tile(_Entry entry) => BoxSelectable(
     value: entry,
     selectedStyle: const Style(
       bgColor: Color(0x6062b2eb),
@@ -118,7 +118,7 @@ class _Win10SystemState extends State<Win10System> {
     builder: (context, preferences, _) => Win10Layout(
       wallpaper: preferences.wallpaper ? const AssetImage('assets/desktop.jpg') : null,
       desktop: widget.wrapDesktop(
-        ElBoxSelection(
+        BoxSelection(
           key: _desktopKey,
           controller: _selection,
           selectionColor: const Color(0x330078d7),

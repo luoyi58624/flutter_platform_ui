@@ -9,14 +9,14 @@ import '../support/el_test_app.dart';
 
 void main() {
   testWidgets('截图形态：独立文本行全选后的带高一致', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: .topLeft),
           child: Div(
             style: Style(width: 1200),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: controller,
               child: const Div(
                 // 对齐文档页根排版：子标题只改字号，行高仍继承 1.5。
@@ -104,13 +104,13 @@ void main() {
   });
 
   testWidgets('独立文本节点不吸附相邻选区带', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const lowerKey = ValueKey<String>('lower');
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: .topLeft),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

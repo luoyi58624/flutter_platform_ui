@@ -7,8 +7,8 @@ import 'package:flutter/services.dart' show HardwareKeyboard;
 
 import '../../../official_widgets.dart';
 
-import 'auto_scroll_config.dart' show ElSelectionAutoScrollConfig;
-export 'auto_scroll_config.dart' show ElSelectionAutoScrollConfig;
+import 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
+export 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
 
 import '../../scroll/viewport.dart' show ScrollViewport;
 
@@ -128,7 +128,7 @@ abstract interface class SelectionAutoScrollHost {
   List<SelectionScrollTarget> get autoScrollTargets;
 
   /// 当前输入方式和场景对应的滚动参数。
-  ElSelectionAutoScrollConfig get autoScrollConfig;
+  SelectionAutoScrollConfig get autoScrollConfig;
 
   /// 使用宿主生命周期创建 Ticker。
   Ticker createAutoScrollTicker(TickerCallback onTick);
@@ -388,7 +388,7 @@ abstract final class SelectionAutoScrollMath {
   }
 
   /// 将深度映射为有起步下限的二次加速距离；epsilon 由宿主的边界容差决定。
-  static double frameDelta(double depth, ElSelectionAutoScrollConfig config, {double epsilon = 0.0}) {
+  static double frameDelta(double depth, SelectionAutoScrollConfig config, {double epsilon = 0.0}) {
     final magnitude = depth.abs();
     if (magnitude <= epsilon) return 0.0;
     final t = (magnitude / math.max(config.speedRampExtent, 1.0)).clamp(0.0, 1.0);

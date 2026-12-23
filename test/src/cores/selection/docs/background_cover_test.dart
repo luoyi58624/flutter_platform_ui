@@ -44,10 +44,10 @@ int _overlayPaintCount(RenderDiv render) =>
 void main() {
   group('选区覆盖文本背景（覆盖序 / 快路径分派）', () {
     testWidgets('rich inline 带 textBackgroundColor：selectionTextColor 为 null 也走覆盖序', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               child: [
@@ -74,10 +74,10 @@ void main() {
     });
 
     testWidgets('纯 String 带 textBackgroundColor：同样走覆盖序', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               style: Style(textBackgroundColor: Color(0xFFFEF08A)),
@@ -96,10 +96,10 @@ void main() {
     });
 
     testWidgets('无文本背景且 selectionTextColor 为 null：维持垫底快路径，零 overlay', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             // 测试平台（android）默认半透明 bg，selectionTextColor 恒 null。
             child: const Div(
@@ -124,10 +124,10 @@ void main() {
     });
 
     testWidgets('selectionTextColor 显式设置时 overlay 照常（既有 Windows 路径回归）', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               child: '不带背景的整段文本',

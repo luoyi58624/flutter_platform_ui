@@ -707,9 +707,9 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   @override
   List<SelectionScrollTarget> get autoScrollTargets => backend.scrollTargets(activeHit);
   @override
-  ElSelectionAutoScrollConfig get autoScrollConfig => isHandleDragInProgress || _press?.precise == false
+  SelectionAutoScrollConfig get autoScrollConfig => isHandleDragInProgress || _press?.precise == false
       ? _dragPolicy.touchAutoScroll
-      : _dragPolicy.mouseAutoScroll ?? ElSelectionAutoScrollConfig.documentMouse;
+      : _dragPolicy.mouseAutoScroll ?? SelectionAutoScrollConfig.documentMouse;
   @override
   Ticker createAutoScrollTicker(TickerCallback onTick) => Ticker(onTick);
 

@@ -23,7 +23,7 @@ part 'painter.dart';
 /// 实验性鼠标矩形选择区域，只处理当前根登记的稳定对象值。
 ///
 /// 仅用于试验验证，不适用于生产环境。
-class const ElBoxSelection({
+class const BoxSelection({
   super.key,
 
   /// 被框选对象的显示子树。
@@ -33,7 +33,7 @@ class const ElBoxSelection({
   final bool enabled = true,
 
   /// 稳定对象值集合，未传时由宿主创建并销毁。
-  final ElBoxSelectionController? controller,
+  final BoxSelectionController? controller,
 
   /// 本次变化的只读差集，避免逐事件复制完整选择集合。
   final ValueChanged<({Set<Object> added, Set<Object> removed, int selectedCount})>? onSelectionChanged,
@@ -48,15 +48,15 @@ class const ElBoxSelection({
   final Color selectionColor = const Color(0x334099ff),
 }) extends StatefulWidget {
   @override
-  State<ElBoxSelection> createState() => _BoxSelectionState();
+  State<BoxSelection> createState() => _BoxSelectionState();
 }
 
-class _BoxSelectionState extends State<ElBoxSelection>
+class _BoxSelectionState extends State<BoxSelection>
     with SingleTickerProviderStateMixin
     implements _BoxSelectionDelegate, SelectionAutoScrollHost {
-  late ElBoxSelectionController _controller;
+  late BoxSelectionController _controller;
   late final _autoScroll = SelectionAutoScrollController(this);
-  final _focus = FocusNode(skipTraversal: true, debugLabel: 'ElBoxSelection');
+  final _focus = FocusNode(skipTraversal: true, debugLabel: 'BoxSelection');
   final _items = <Object, _BoxItemRender>{};
   final _groups = <RenderBox, _BoxGeometryGroup>{};
   final _geometry = <Object, (_BoxGeometryGroup, Rect)>{};
@@ -73,18 +73,18 @@ class _BoxSelectionState extends State<ElBoxSelection>
   @override
   void initState() {
     super.initState();
-    _controller = widget.controller ?? ElBoxSelectionController();
+    _controller = widget.controller ?? BoxSelectionController();
     _controller._bind(this);
   }
 
   @override
-  void didUpdateWidget(ElBoxSelection oldWidget) {
+  void didUpdateWidget(BoxSelection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.enabled || oldWidget.controller != widget.controller) _finish();
     if (oldWidget.controller != widget.controller) {
       _controller._unbind(this);
       if (oldWidget.controller == null) _controller.dispose();
-      _controller = widget.controller ?? ElBoxSelectionController();
+      _controller = widget.controller ?? BoxSelectionController();
       _controller._bind(this);
       for (final item in _items.values) {
         item.syncSelected();
@@ -377,7 +377,7 @@ class _BoxSelectionState extends State<ElBoxSelection>
   }
 
   @override
-  ElSelectionAutoScrollConfig get autoScrollConfig => ElSelectionAutoScrollConfig.mouse;
+  SelectionAutoScrollConfig get autoScrollConfig => SelectionAutoScrollConfig.mouse;
 
   @override
   Ticker createAutoScrollTicker(TickerCallback onTick) => createTicker(onTick);

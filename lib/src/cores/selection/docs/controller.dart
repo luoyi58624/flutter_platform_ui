@@ -1,9 +1,9 @@
 part of 'index.dart';
 
 /// 文档选区控制器，仅提供选中文本与基本操作。
-class ElSelectionController extends ChangeNotifier {
+class SelectionController extends ChangeNotifier {
   /// 创建独立文档选区控制器。
-  ElSelectionController();
+  SelectionController();
 
   SelectionControllerDelegate? _delegate;
   String? _text;
@@ -43,7 +43,7 @@ class ElSelectionController extends ChangeNotifier {
   /// 旧文档离树后要到帧末才销毁；只有它仍挂在渲染树上时，才算重复绑定。
   void _bindDelegate(SelectionControllerDelegate delegate) {
     if (identical(_delegate, delegate)) return;
-    if (_delegate?.attached == true) throw StateError('一个 ElSelectionController 只能绑定一个文档选区。');
+    if (_delegate?.attached == true) throw StateError('一个 SelectionController 只能绑定一个文档选区。');
     _delegate = delegate;
     _updateSelection(delegate.selectionInfo);
   }

@@ -37,7 +37,7 @@ const _b = Key('b');
 const _c = Key('c');
 
 /// 三段正文：alpha one / bravo two / charlie three。
-Widget _paragraphs(ElSelectionController controller, {ValueChanged<String?>? onChanged}) => ElDocsSelection(
+Widget _paragraphs(SelectionController controller, {ValueChanged<String?>? onChanged}) => DocsSelection(
   controller: controller,
   onSelectionChanged: onChanged,
   child: _column([_text(_a, 'alpha one'), _text(_b, 'bravo two'), _text(_c, 'charlie three')]),
@@ -50,7 +50,7 @@ final _imageBytes = base64Decode(
 void main() {
   testWidgets('单击不产生选区；按下后移动不超过拖动阈值不选', (tester) async {
     final changes = <String?>[];
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_app(_paragraphs(controller, onChanged: changes.add)));
 
@@ -76,7 +76,7 @@ void main() {
 
   testWidgets('单段部分拖选、跨三段拖选与反向拖选，复制时段间以换行连接', (tester) async {
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_app(_paragraphs(controller)));
 
@@ -104,11 +104,11 @@ void main() {
     const latin = Key('latin');
     const han = Key('han');
     const words = Key('words');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([_text(latin, 'hello world, foo'), _text(han, '我们喜欢编程'), _text(words, 'one two three four')]),
         ),
@@ -146,7 +146,7 @@ void main() {
   });
 
   testWidgets('三击选段；三击后拖动按段正反向扩展', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_app(_paragraphs(controller)));
 
@@ -178,7 +178,7 @@ void main() {
   });
 
   testWidgets('Shift+点击从上次单击位置延长；已有选区时从 anchor 延长', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_app(_paragraphs(controller)));
 
@@ -199,11 +199,11 @@ void main() {
 
   testWidgets('Ctrl+C 复制、Esc 清除、单击文档内空白清除', (tester) async {
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Div(
             style: Style(width: 400, height: 300),
@@ -235,12 +235,12 @@ void main() {
   testWidgets('userSelect none 内容：拖过不高亮、不计入复制；在其上起手不开始选区，点击照常触发', (tester) async {
     const button = Key('button');
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     var taps = 0;
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -274,13 +274,13 @@ void main() {
 
     // 文档根自身包在 userSelect none 里时，不继承根外的禁选声明。
     const own = Key('own');
-    final scoped = ElSelectionController();
+    final scoped = SelectionController();
     addTearDown(scoped.dispose);
     await tester.pumpWidget(
       _app(
         Div(
           style: const Style(userSelect: UserSelect.none),
-          child: ElDocsSelection(controller: scoped, child: _text(own, 'own text')),
+          child: DocsSelection(controller: scoped, child: _text(own, 'own text')),
         ),
       ),
     );
@@ -295,11 +295,11 @@ void main() {
     const atom = Key('atom');
     const tail = Key('tail');
     const whole = 'atomic token\nsecond part';
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -359,7 +359,7 @@ void main() {
 
   testWidgets('图片：替代文本优先，其次源地址；都为空时文本为空串但 hasSelection 为 true', (tester) async {
     const image = Key('image');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final changes = <String?>[];
     var notifications = 0;
@@ -381,7 +381,7 @@ void main() {
               width: 24,
               height: 24,
             );
-            return ElDocsSelection(
+            return DocsSelection(
               controller: controller,
               onSelectionChanged: changes.add,
               child: withText ? _column([_text(_a, 'alpha one'), picture, _text(_c, 'charlie three')]) : picture,
@@ -440,7 +440,7 @@ void main() {
   });
 
   testWidgets('拖选成立后滚轮滚动：继续从原 anchor 伸缩', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -449,7 +449,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Scroll(
               controller: scroll,
@@ -494,7 +494,7 @@ void main() {
   });
 
   testWidgets('按下未拖动时滚动使原坐标落到另一字符：本次移动只更新折叠位置', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -503,7 +503,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Scroll(
               controller: scroll,
@@ -534,13 +534,13 @@ void main() {
     expect(controller.text, 'row-5');
   });
 
-  testWidgets('独立渲染的富文本段落 在 ElDocsSelection 内不可选，全选与拖选都不包含它', (tester) async {
+  testWidgets('独立渲染的富文本段落 在 DocsSelection 内不可选，全选与拖选都不包含它', (tester) async {
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -563,10 +563,10 @@ void main() {
 
   group('迁移自已删除的官方协议测试', () {
     testWidgets('原地替换内容后复制取新内容，缩短后裁剪范围；替换成员后只包含当前挂载内容', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(controller.dispose);
       Widget same(String text) =>
-          _app(ElDocsSelection(controller: controller, child: _text(const ValueKey('same-node'), text)));
+          _app(DocsSelection(controller: controller, child: _text(const ValueKey('same-node'), text)));
       await tester.pumpWidget(same('alpha'));
       controller.selectAll();
       await tester.pump();
@@ -580,7 +580,7 @@ void main() {
       expect(controller.hasSelection, isTrue);
 
       Widget members(bool replace) => _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([
             _text(ValueKey(replace ? 'new' : 'old'), replace ? 'new' : 'old'),
@@ -604,7 +604,7 @@ void main() {
       const first = 'A👩🏽‍💻éZ';
       const firstKey = Key('first');
       const secondKey = Key('second');
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       final scroll = ScrollController();
       final inset = ValueNotifier(0.0);
       addTearDown(controller.dispose);
@@ -614,7 +614,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: controller,
               child: Scroll(
                 controller: scroll,
@@ -650,8 +650,8 @@ void main() {
     });
 
     testWidgets('内容移到另一个文档时撤下旧选区，新文档不带入旧范围', (tester) async {
-      final left = ElSelectionController();
-      final right = ElSelectionController();
+      final left = SelectionController();
+      final right = SelectionController();
       addTearDown(left.dispose);
       addTearDown(right.dispose);
       final textKey = GlobalKey();
@@ -666,11 +666,11 @@ void main() {
               return _column([
                 Div(
                   style: Style(width: 320, height: 80),
-                  child: ElDocsSelection(controller: left, child: moveRight ? const Div() : text()),
+                  child: DocsSelection(controller: left, child: moveRight ? const Div() : text()),
                 ),
                 Div(
                   style: Style(width: 320, height: 80),
-                  child: ElDocsSelection(controller: right, child: moveRight ? text() : const Div()),
+                  child: DocsSelection(controller: right, child: moveRight ? text() : const Div()),
                 ),
               ]);
             },

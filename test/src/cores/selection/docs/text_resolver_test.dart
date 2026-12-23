@@ -26,7 +26,7 @@ class _Document {
   }
 
   final WidgetTester tester;
-  final selection = ElSelectionController();
+  final selection = SelectionController();
   final words = _Words();
   final probe = SelectionProbeControls();
 
@@ -59,7 +59,7 @@ class _Document {
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.topLeft),
-          child: withSelectionProbe(probe, ElDocsSelection(controller: selection, child: child)),
+          child: withSelectionProbe(probe, DocsSelection(controller: selection, child: child)),
         ),
       ),
     );
@@ -139,7 +139,7 @@ void main() {
     addTearDown(source.dispose);
     await tester.pumpWidget(
       ElTestApp(
-        home: ElDocsSelection(
+        home: DocsSelection(
           controller: doc.selection,
           child: Column(
             children: [
@@ -166,7 +166,7 @@ void main() {
   testDocument('翻译与选区在同一帧提交：全选变长不沿用旧裁剪，局部选区折叠不闪现旧高亮', (tester, doc) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: ElDocsSelection(
+        home: DocsSelection(
           controller: doc.selection,
           child: const Div(
             key: ValueKey(_a),

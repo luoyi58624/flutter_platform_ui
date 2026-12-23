@@ -5,14 +5,14 @@ import '../support/el_test_app.dart';
 
 void main() {
   testWidgets('同帧增删提示栏替换文档时，选区控制器和标题监听切换到新文档', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final changes = <String?>[];
     controller.addListener(() => changes.add(controller.text));
 
     // 模拟示例页热重载：标题和控制器保留，正文从直接挂载改为包在提示栏下。
     Widget page({required bool banner}) {
-      final article = ElDocsSelection(controller: controller, child: Text(banner ? '新正文' : '原正文'));
+      final article = DocsSelection(controller: controller, child: Text(banner ? '新正文' : '原正文'));
       return ElTestApp(
         home: Column(
           children: [
@@ -54,17 +54,17 @@ void main() {
   });
 
   testWidgets('两个同时挂载的文档仍不能共用一个选区控制器', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       ElTestApp(
         home: Column(
           children: [
             Expanded(
-              child: ElDocsSelection(controller: controller, child: Text('甲')),
+              child: DocsSelection(controller: controller, child: Text('甲')),
             ),
             Expanded(
-              child: ElDocsSelection(controller: controller, child: Text('乙')),
+              child: DocsSelection(controller: controller, child: Text('乙')),
             ),
           ],
         ),
@@ -74,7 +74,7 @@ void main() {
   });
 
   testWidgets('控制器读取可用于监听构建，读取本身不会重复通知', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     var notifications = 0;
     controller.addListener(() => notifications++);
@@ -82,7 +82,7 @@ void main() {
       ElTestApp(
         home: Column(
           children: [
-            ElDocsSelection(
+            DocsSelection(
               controller: controller,
               child: Div(child: 'alpha beta'),
             ),
@@ -108,11 +108,11 @@ void main() {
   });
 
   testWidgets('无监听时读取选区后再监听，清空仍通知一次', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       ElTestApp(
-        home: ElDocsSelection(
+        home: DocsSelection(
           controller: controller,
           child: const Div(child: 'alpha beta'),
         ),
@@ -133,10 +133,10 @@ void main() {
   });
 
   testWidgets('控制器先销毁再卸载文档，不回调已销毁的监听器', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       ElTestApp(
-        home: ElDocsSelection(
+        home: DocsSelection(
           controller: controller,
           child: Div(child: 'alpha'),
         ),

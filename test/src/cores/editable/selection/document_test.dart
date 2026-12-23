@@ -61,7 +61,7 @@ Widget _editor(
   ),
 );
 
-Widget _document(ElSelectionController outer, Widget editor) => ElDocsSelection(
+Widget _document(SelectionController outer, Widget editor) => DocsSelection(
   controller: outer,
   child: Column(
     mainAxisSize: MainAxisSize.min,
@@ -198,7 +198,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('文档随返回转场同帧重挂时保留两个编辑器的范围，实际移除时注销', (tester) async {
-    final outer = ElSelectionController();
+    final outer = SelectionController();
     final readOnly = EditorProbe(text: 'readonly source');
     final editable = EditorProbe(text: 'editable example');
     addTearDown(outer.dispose);
@@ -216,7 +216,7 @@ void main() {
             return Div(
               key: ValueKey(generation),
               style: Style(transform: Transform.translate(48.0 * generation, 0)),
-              child: ElDocsSelection(
+              child: DocsSelection(
                 key: stage,
                 controller: outer,
                 child: Column(
@@ -358,7 +358,7 @@ void main() {
     });
 
     testWidgets('并入外层文档：外层起手拖入只读编辑器，选中部分正文', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -373,7 +373,7 @@ void main() {
     });
 
     testWidgets('并入外层文档：编辑器内起手由外层处理，可以拖出到外层内容', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       final focusNode = FocusNode();
       addTearDown(outer.dispose);
@@ -392,7 +392,7 @@ void main() {
     testWidgets('并入外层文档：编辑器持焦时 Ctrl+A 只选中编辑器全文，Ctrl+C 复制全文，Esc 清除', (tester) async {
       final clipboard = _mockClipboard(tester);
       final text = _longText();
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: text);
       final focusNode = FocusNode();
       addTearDown(outer.dispose);
@@ -420,7 +420,7 @@ void main() {
     });
 
     testWidgets('并入外层文档：双击选词、三击选整行', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -436,7 +436,7 @@ void main() {
 
     for (final clicks in [1, 2, 3]) {
       testWidgets('源码内 $clicks 击拖到块外再反向，滚动始终保留最初的字符或单位', (tester) async {
-        final outer = ElSelectionController();
+        final outer = SelectionController();
         final scroll = ScrollController();
         final text = _longText();
         final editable = EditorProbe(text: text, scrollController: scroll);
@@ -498,7 +498,7 @@ void main() {
     }
 
     testWidgets('鼠标按住但尚未拖选时滚走起点，移动只落光标，下一次拖选恢复', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final scroll = ScrollController();
       final editable = EditorProbe(text: _longText(), scrollController: scroll);
       addTearDown(outer.dispose);
@@ -526,7 +526,7 @@ void main() {
     });
 
     testWidgets('按词拖选时替换同长度源码，后续移动不会把旧词边界套给新内容', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'alpha bravo charlie');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -553,7 +553,7 @@ void main() {
     });
 
     testWidgets('Shift 点击从上次单击的位置扩选并可反向越过它', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'alpha bravo charlie');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -572,7 +572,7 @@ void main() {
 
     testWidgets('只读密码编辑器的复制内容是等长掩码', (tester) async {
       final clipboard = _mockClipboard(tester);
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'secret');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -586,7 +586,7 @@ void main() {
     });
 
     testWidgets('正文被替换后撤下文档选区', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -605,7 +605,7 @@ void main() {
     });
 
     testWidgets('切换只读与可编辑后，正文保持参与外层文档全选', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -642,7 +642,7 @@ void main() {
 
   group('可编辑编辑器的局部选区', () {
     testWidgets('外部文档全选保留编辑器正在组合的文本和本地输入选区', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'text');
       final focus = FocusNode();
       addTearDown(outer.dispose);
@@ -671,7 +671,7 @@ void main() {
     });
 
     testWidgets('编辑器内起手拖出编辑器只改编辑器自己的选区，外层文档不受影响', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -696,7 +696,7 @@ void main() {
     });
 
     testWidgets('可编辑正文上触摸滚动保留文档选区，长按选词接管选区', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'alpha beta');
       final scroll = ScrollController();
       addTearDown(outer.dispose);
@@ -747,7 +747,7 @@ void main() {
     });
 
     testWidgets('从两侧拖到输入框内部停在边界，跨过才选中整个当前值', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final clipboard = _mockClipboard(tester);
       final focus = FocusNode();
       const localSelection = TextSelection(baseOffset: 2, extentOffset: 6);
@@ -793,7 +793,7 @@ void main() {
     });
 
     testWidgets('可编辑的密码正文不参与外层文档全选', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'secret value');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -808,14 +808,14 @@ void main() {
     });
 
     testWidgets('另一个浮层的可编辑正文不会加入锚点所在的文档', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'overlay text');
       final overlay = OverlayPortalController();
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
       await tester.pumpWidget(
         _host(
-          ElDocsSelection(
+          DocsSelection(
             controller: outer,
             child: OverlayPortal(
               controller: overlay,
@@ -843,7 +843,7 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final clipboard = _mockClipboard(tester);
       final focus = FocusNode();
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -983,7 +983,7 @@ void main() {
     testWidgets('文档 Ctrl+A 时只读编辑器取全文，包含编辑器内滚出视口的行', (tester) async {
       final clipboard = _mockClipboard(tester);
       final text = _longText();
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final scroll = ScrollController();
       final editable = EditorProbe(text: text, scrollController: scroll);
       addTearDown(outer.dispose);
@@ -1009,7 +1009,7 @@ void main() {
     });
 
     testWidgets('输入框：文档有选区时在框内点击确认后清除文档选区，仅按下不清除', (tester) async {
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final editable = EditorProbe(text: 'line-one\nline-two');
       final focus = FocusNode();
       addTearDown(outer.dispose);
@@ -1045,7 +1045,7 @@ void main() {
       const inputKey = ValueKey('input');
       const secretKey = ValueKey('secret');
       const localSelection = TextSelection(baseOffset: 2, extentOffset: 6);
-      final outer = ElSelectionController();
+      final outer = SelectionController();
       final input = EditorProbe(text: 'line-one\nline-two');
       final secret = EditorProbe(text: 'secret value');
       addTearDown(outer.dispose);
@@ -1053,7 +1053,7 @@ void main() {
       addTearDown(secret.dispose);
       await tester.pumpWidget(
         _host(
-          ElDocsSelection(
+          DocsSelection(
             controller: outer,
             child: Column(
               mainAxisSize: MainAxisSize.min,

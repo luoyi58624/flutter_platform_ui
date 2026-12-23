@@ -107,13 +107,13 @@ class _Palette extends Components {
 
 void main() {
   testWidgets('预设配色同时作用于纯文本和富文本', (tester) async {
-    final document = ElSelectionController();
+    final document = SelectionController();
     addTearDown(document.dispose);
     await tester.pumpWidget(
       _host(
         ComponentProvider(
           components: const _Palette(),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: document,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -156,7 +156,7 @@ void main() {
   }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('祖先修改 onSelection 后更新已选颜色，后代保留逐项覆盖', (tester) async {
-    final document = ElSelectionController();
+    final document = SelectionController();
     final palette = ValueNotifier(const Style(bgColor: _ancestorBackground, color: _ancestorForeground));
     addTearDown(document.dispose);
     addTearDown(palette.dispose);
@@ -165,7 +165,7 @@ void main() {
       ValueListenableBuilder<Style>(
         valueListenable: palette,
         builder: (context, selection, child) => _host(child!, selection: selection),
-        child: ElDocsSelection(
+        child: DocsSelection(
           controller: document,
           child: Builder(
             builder: (context) {

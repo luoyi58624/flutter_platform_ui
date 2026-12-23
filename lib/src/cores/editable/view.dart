@@ -28,13 +28,13 @@ import '../selection/core/core.dart'
         SelectionScrollTarget,
         SelectionTextBoundary,
         resolveSelectionColors,
-        ElSelectionAutoScrollConfig,
+        SelectionAutoScrollConfig,
         touchLongPressDelay,
         selectionGestureCanStartFrom;
 import '../selection/core/geometry.dart';
 import '../selection/core/host.dart';
 import '../selection/core/session.dart';
-import '../selection/docs/index.dart' show ElDocsSelection, RenderSelectionView;
+import '../selection/docs/index.dart' show DocsSelection, RenderSelectionView;
 
 import 'caret/blink.dart';
 import 'caret/style.dart';

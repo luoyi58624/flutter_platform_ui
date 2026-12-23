@@ -3,18 +3,18 @@ import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Style;
 
 /// 可直接用于图片预览。采样点由父级声明，或用 GlobalKey 在局部更新。
-class ElMagnifier extends StatefulWidget {
-  const ElMagnifier({super.key, this.focalPointOffset = Offset.zero, this.opacity = 1, this.builder})
+class Magnifier extends StatefulWidget {
+  const Magnifier({super.key, this.focalPointOffset = Offset.zero, this.opacity = 1, this.builder})
     : assert(opacity >= 0 && opacity <= 1);
   final Offset focalPointOffset;
   final double opacity;
   final MagnifierBuilder? builder;
 
   @override
-  ElMagnifierState createState() => ElMagnifierState();
+  MagnifierState createState() => MagnifierState();
 }
 
-class ElMagnifierState extends State<ElMagnifier> {
+class MagnifierState extends State<Magnifier> {
   Offset? _offset;
 
   Offset get focalPointOffset => _offset ?? widget.focalPointOffset;
@@ -24,7 +24,7 @@ class ElMagnifierState extends State<ElMagnifier> {
   }
 
   @override
-  void didUpdateWidget(ElMagnifier oldWidget) {
+  void didUpdateWidget(Magnifier oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.focalPointOffset != widget.focalPointOffset) _offset = null;
   }

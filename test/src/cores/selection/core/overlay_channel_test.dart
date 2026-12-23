@@ -34,17 +34,17 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 
 /// State 类是 private，通过 dynamic 拿 `@visibleForTesting` 计数。
 int _chromeSetStateCount(WidgetTester tester) {
-  final state = tester.state<State<ElDocsSelection>>(find.byType(ElDocsSelection));
+  final state = tester.state<State<DocsSelection>>(find.byType(DocsSelection));
   return (state as dynamic).debugChromeSetStateCount as int;
 }
 
 void main() {
   group('T2 overlay 通道 - chrome setState 边界锁', () {
     testWidgets('handle 拖动会话 debugChromeSetStateCount 增量 ≤ 2', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world foo bar baz'),
           ),
@@ -76,10 +76,10 @@ void main() {
 
   group('T2 overlay 通道 - endpoints 值对象 identity 稳定', () {
     testWidgets('拖动同点 update 不触发 endpoints 值对象重建', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -116,10 +116,10 @@ void main() {
 
   group('T2 overlay 通道 - dragInfo 独立通知', () {
     testWidgets('dragInfo notifier 独立发通知，endpoints notifier 静默', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -172,13 +172,13 @@ void main() {
 
   group('T2 overlay 通道 - 滚动 frame-aligned', () {
     testWidgets('滚动 1 帧后 endpoints 位置在同 pump 周期内追上', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       final scrollController = ScrollController();
       await tester.pumpWidget(
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: controller,
               child: Scroll(
                 controller: scrollController,

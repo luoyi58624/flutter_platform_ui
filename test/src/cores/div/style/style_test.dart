@@ -2531,7 +2531,7 @@ void main() {
 
         await tester.pumpWidget(
           _semanticsFreeApp(
-            const ElDocsSelection(
+            const DocsSelection(
               child: RepaintBoundary(
                 child: Div(
                   key: ValueKey('grad'),

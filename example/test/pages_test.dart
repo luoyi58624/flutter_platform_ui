@@ -59,8 +59,8 @@ void main() {
     final article = await tester.runAsync(SelectionPage.loadArticle);
     await open(tester, '长文本选中');
     expect(label(virtualHint), findsNothing);
-    final controller = tester.widget<ElDocsSelection>(find.byType(ElDocsSelection)).controller!;
-    final paragraphs = find.descendant(of: find.byType(ElDocsSelection), matching: find.byType(Text));
+    final controller = tester.widget<DocsSelection>(find.byType(DocsSelection)).controller!;
+    final paragraphs = find.descendant(of: find.byType(DocsSelection), matching: find.byType(Text));
     expect(tester.getSize(find.byType(Scroll)).width, 800);
     expect(tester.getRect(paragraphs.first).center.dx, 400);
     final drag = await tester.startGesture(
@@ -101,7 +101,7 @@ void main() {
     await tester.runAsync(SelectionPage.loadArticle);
     await open(tester, '虚拟滚动 - 文本选中');
     expect(label(virtualHint), findsOneWidget);
-    final controller = tester.widget<ElDocsSelection>(find.byType(ElDocsSelection)).controller!;
+    final controller = tester.widget<DocsSelection>(find.byType(DocsSelection)).controller!;
     expect(find.byType(Text).evaluate().length, lessThan(20));
     controller.selectAll();
     await tester.pumpAndSettle();

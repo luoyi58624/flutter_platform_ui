@@ -45,7 +45,7 @@ const _content = Div(
   style: Style(alignment: Alignment.topLeft),
   child: Div(
     style: Style(padding: EdgeInsets.all(80)),
-    child: ElDocsSelection(
+    child: DocsSelection(
       child: Div(
         style: Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
         child: 'hello world again',
@@ -62,19 +62,19 @@ const _editor = Div(
 void main() {
   testWidgets('连续拖动只更新投影，稳定的句柄和正文宿主不逐帧构建', (tester) async {
     await tester.pumpWidget(_document());
-    final origin = tester.getTopLeft(find.byType(ElDocsSelection));
+    final origin = tester.getTopLeft(find.byType(DocsSelection));
     final gesture = await tester.startGesture(origin + const Offset(130, 10));
     await tester.pump(const Duration(milliseconds: 500));
     await gesture.moveBy(const Offset(24, 0));
     await tester.pumpAndSettle();
-    final before = tester.getCenter(find.byType(ElMagnifier));
+    final before = tester.getCenter(find.byType(Magnifier));
     final rebuilds = <Widget>[];
     final previous = debugOnRebuildDirtyWidget;
     debugOnRebuildDirtyWidget = (element, built) {
       final widget = element.widget;
       if (widget.key == const ValueKey('selection-handle-visual') ||
           widget is ContextMenu ||
-          widget is ElDocsSelection ||
+          widget is DocsSelection ||
           widget is SelectionHost) {
         rebuilds.add(widget);
       }
@@ -87,7 +87,7 @@ void main() {
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    expect(tester.getCenter(find.byType(ElMagnifier)).dx - before.dx, closeTo(96, 1));
+    expect(tester.getCenter(find.byType(Magnifier)).dx - before.dx, closeTo(96, 1));
     expect(rebuilds, isEmpty);
     await gesture.cancel();
     await tester.pumpAndSettle();
@@ -176,7 +176,7 @@ void main() {
 
   testWidgets('文档拖选时弹层沿用正文所在的组件预设', (tester) async {
     await tester.pumpWidget(_document(components: _Components()));
-    final point = tester.getTopLeft(find.byType(ElDocsSelection)) + Offset(130, 10);
+    final point = tester.getTopLeft(find.byType(DocsSelection)) + Offset(130, 10);
     final gesture = await tester.startGesture(point);
     await tester.pump(Duration(milliseconds: 500));
     await gesture.moveBy(Offset(24, 0));
@@ -198,7 +198,7 @@ void main() {
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     testWidgets('平台采样点和进场位置由宿主计算', (tester) async {
       await tester.pumpWidget(_document());
-      final context = tester.element(find.byType(ElDocsSelection));
+      final context = tester.element(find.byType(DocsSelection));
       final ios = platform == TargetPlatform.iOS;
       final size = ios ? const Size(80, 47.5) : const Size(100, 48);
       final (rect, sample) = selectionLensGeometry(context, _info(), size, 1);

@@ -236,7 +236,7 @@ class Style with _$Style {
   final Color? iconColor;
 
   /// 选中文本行为（CSS `user-select` 子集，见 [UserSelect]）。只由
-  /// [ElDocsSelection] / 参与者的选区注册逻辑读取，不进入 cascade；
+  /// [DocsSelection] / 参与者的选区注册逻辑读取，不进入 cascade；
   /// 自下而上**最近显式声明**生效（auto / 未声明继续向上，text / all
   /// 抵消祖先 none，all 原子整选）。
   final UserSelect? userSelect;
@@ -1148,7 +1148,7 @@ enum UserSelect {
   /// 节点及其后代参与字符选中，并抵消祖先的 [none]（局部重新开启）。
   text,
 
-  /// 节点及其后代不参与 ElDocsSelection 字符选中。
+  /// 节点及其后代不参与 DocsSelection 字符选中。
   none,
 
   /// 整体选择快捷行为：移动端长按、桌面或触摸双击命中时选中整个作用域；

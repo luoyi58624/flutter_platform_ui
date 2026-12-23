@@ -30,14 +30,14 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 void main() {
   group('移动端放大镜空白处跳跃', () {
     testWidgets('向上拖到段落间空白处，放大镜焦点不应跳到最上方段落', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const topText = 'top paragraph text';
       const midText = 'middle paragraph text';
       const bottomText = 'bottom paragraph text';
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,
@@ -91,14 +91,14 @@ void main() {
     });
 
     testWidgets('拖动 end handle 向上到段落间空白处，放大镜焦点不应跳到最上方段落', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const topText = 'top paragraph text';
       const midText = 'middle paragraph text';
       const bottomText = 'bottom paragraph text';
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,

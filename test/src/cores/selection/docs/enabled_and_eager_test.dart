@@ -1,5 +1,5 @@
 import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
-// ElDocsSelection.enabled 开关 + eager 淘汰后的选区会话清理集成验证。
+// DocsSelection.enabled 开关 + eager 淘汰后的选区会话清理集成验证。
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -25,7 +25,7 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 }
 
 void main() {
-  group('ElDocsSelection.enabled', () {
+  group('DocsSelection.enabled', () {
     testWidgets('enabled=false: touch long press does NOT enter selection', (tester) async {
       final hapticCalls = <Object?>[];
       final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -35,12 +35,12 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const textKey = Key('disabled-selection-touch-target');
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             enabled: false,
             controller: controller,
             child: const Div(child: 'alpha beta gamma', key: textKey),
@@ -78,7 +78,7 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       final scrollController = ScrollController();
       addTearDown(scrollController.dispose);
       const firstRowKey = Key('scroll-vs-selection-row-0');
@@ -98,7 +98,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 240, height: 120),
-            child: ElDocsSelection(
+            child: DocsSelection(
               longPressHaptics: true,
               showHandles: false,
               showToolbar: false,

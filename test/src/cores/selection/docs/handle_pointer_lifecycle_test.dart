@@ -9,7 +9,7 @@ final _textKey = ValueKey('handle-pointer-text');
 
 const _mobilePlatforms = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
 
-Widget _app(ElSelectionController controller) {
+Widget _app(SelectionController controller) {
   return ElTestApp(
     home: Div(
       style: Style(alignment: .topLeft),
@@ -17,7 +17,7 @@ Widget _app(ElSelectionController controller) {
         style: Style(padding: EdgeInsets.all(80)),
         child: Div(
           style: Style(width: 480, height: 180),
-          child: ElDocsSelection(
+          child: DocsSelection(
             showHandles: true,
             showToolbar: true,
 
@@ -36,7 +36,7 @@ Widget _app(ElSelectionController controller) {
 
 Future<RenderSelectionView> _selectWord(
   WidgetTester tester,
-  ElSelectionController controller, {
+  SelectionController controller, {
   bool middleWord = false,
 }) async {
   await tester.pumpWidget(_app(controller));
@@ -96,7 +96,7 @@ void main() {
   });
 
   testWidgets('默认隐藏被拖句柄，抬手恢复命中并保留扩展选区', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final render = await _selectWord(tester, controller);
     final handles = find.byKey(selectionHandleVisualKey);
@@ -126,7 +126,7 @@ void main() {
   }, variant: _mobilePlatforms);
 
   testWidgets('取消拖动恢复句柄命中，选区宿主卸载清理指针路由', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final render = await _selectWord(tester, controller);
     final handles = find.byKey(selectionHandleVisualKey);
@@ -153,7 +153,7 @@ void main() {
   }, variant: _mobilePlatforms);
 
   testWidgets('同一文档句柄越过另一端再折返，松手时保留最终方向', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final render = await _selectWord(tester, controller, middleWord: true);
     final handles = find.byKey(selectionHandleVisualKey);

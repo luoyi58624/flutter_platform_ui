@@ -42,7 +42,7 @@ Future<void> _pressCtrl(WidgetTester tester, LogicalKeyboardKey key) async {
 
 void main() {
   testWidgets('滚出起点后依次展开两份源码，标题和源码仍按文档顺序选中', (tester) async {
-    final page = ElSelectionController();
+    final page = SelectionController();
     final scroll = ScrollController();
     final first = ValueNotifier(false);
     final second = ValueNotifier(false);
@@ -82,7 +82,7 @@ void main() {
               style: Style(padding: const EdgeInsets.only(left: 45)),
               child: Div(
                 style: Style(height: 128),
-                child: ElDocsSelection(
+                child: DocsSelection(
                   child: Div(key: ValueKey(code), child: code),
                 ),
               ),
@@ -96,7 +96,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: page,
             child: Scroll(
               controller: scroll,
@@ -140,7 +140,7 @@ void main() {
     const nextHeading = ValueKey('next heading');
     const toggle = ValueKey('toggle code');
     const code = 'readonly source\nline 2\nline 3';
-    final page = ElSelectionController();
+    final page = SelectionController();
     final scroll = ScrollController();
     final expanded = ValueNotifier(false);
     final changes = <String?>[];
@@ -154,7 +154,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: page,
             onSelectionChanged: changes.add,
             child: Scroll(
@@ -173,7 +173,7 @@ void main() {
                   builder: (context, value, child) => value ? child! : const Div(style: Style(width: 0, height: 0)),
                   child: Div(
                     style: Style(height: 128),
-                    child: ElDocsSelection(
+                    child: DocsSelection(
                       child: Div(key: ValueKey(code), child: code),
                     ),
                   ),
@@ -230,8 +230,8 @@ void main() {
 
   testWidgets('禁用未选中的嵌套根时保留外层已有选区', (tester) async {
     const pageKey = ValueKey('page text');
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     final enabled = ValueNotifier(true);
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
@@ -239,7 +239,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: outer,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -248,7 +248,7 @@ void main() {
               const Div(key: pageKey, child: 'page text'),
               ValueListenableBuilder(
                 valueListenable: enabled,
-                builder: (context, value, child) => ElDocsSelection(controller: inner, enabled: value, child: child!),
+                builder: (context, value, child) => DocsSelection(controller: inner, enabled: value, child: child!),
                 child: const Div(child: 'nested text'),
               ),
             ],
@@ -278,9 +278,9 @@ void main() {
   });
 
   testWidgets('嵌套文档的 El 文本参与拖选回调和各层 Ctrl+A，禁用时只撤下内层', (tester) async {
-    final page = ElSelectionController();
-    final section = ElSelectionController();
-    final nested = ElSelectionController();
+    final page = SelectionController();
+    final section = SelectionController();
+    final nested = SelectionController();
     final enabled = ValueNotifier(true);
     final changes = <String?>[];
     var notifications = 0;
@@ -292,14 +292,14 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: page,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(key: ValueKey('page text'), child: 'page text'),
-              ElDocsSelection(
+              DocsSelection(
                 controller: section,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,7 +307,7 @@ void main() {
                     const Div(key: ValueKey('section head'), child: 'section head'),
                     ValueListenableBuilder(
                       valueListenable: enabled,
-                      builder: (context, value, child) => ElDocsSelection(
+                      builder: (context, value, child) => DocsSelection(
                         controller: nested,
                         enabled: value,
                         onSelectionChanged: changes.add,
@@ -385,23 +385,23 @@ void main() {
   });
 
   testWidgets('内层移到另一个文档后按新归属通知选中文本', (tester) async {
-    final first = ElSelectionController();
-    final second = ElSelectionController();
-    final inner = ElSelectionController();
+    final first = SelectionController();
+    final second = SelectionController();
+    final inner = SelectionController();
     final moved = ValueNotifier(false);
     addTearDown(first.dispose);
     addTearDown(second.dispose);
     addTearDown(inner.dispose);
     addTearDown(moved.dispose);
     final changes = <String?>[];
-    final nested = ElDocsSelection(
+    final nested = DocsSelection(
       key: GlobalKey(),
       controller: inner,
       onSelectionChanged: changes.add,
       child: const Div(child: 'moving text'),
     );
 
-    Widget document(ElSelectionController controller, String label, {required bool containsInner}) => ElDocsSelection(
+    Widget document(SelectionController controller, String label, {required bool containsInner}) => DocsSelection(
       controller: controller,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -444,13 +444,13 @@ void main() {
   });
 
   testWidgets('页面全选不纳入锚定浮层里未单独声明选区的 Text', (tester) async {
-    final page = ElSelectionController();
+    final page = SelectionController();
     final popup = GlobalKey<PopupState>();
     addTearDown(page.dispose);
 
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: page,
           child: Popup(
             key: popup,

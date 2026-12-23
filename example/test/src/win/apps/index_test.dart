@@ -135,8 +135,8 @@ void main() {
     expect(tester.widget<Text>(key('calculator-result')).data, '42');
     await open(tester, '设置');
     await click(tester, key('toggle-显示桌面图标'));
-    expect(find.byType(ElBoxSelectable), findsNothing);
+    expect(find.byType(BoxSelectable), findsNothing);
     await click(tester, key('toggle-显示桌面图标'));
-    expect(find.byType(ElBoxSelectable), findsNWidgets(15));
+    expect(find.byType(BoxSelectable), findsNWidgets(15));
   }, variant: windows);
 }

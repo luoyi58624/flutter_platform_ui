@@ -11,7 +11,7 @@ export 'icon/index.dart' show Icon, PlatformIcons;
 
 export 'image/index.dart' show Image, ImageLoadInfo;
 
-export 'magnifier/index.dart' show ElMagnifier, ElMagnifierState;
+export 'magnifier/index.dart' show Magnifier, MagnifierState;
 
 export 'menu/index.dart';
 

@@ -15,12 +15,12 @@ List<String> _paragraphs(int count) => [
   ],
 ];
 
-Widget _host(ElSelectionController selection, List<String> paragraphs, {ScrollController? scroll}) => ElTestApp(
+Widget _host(SelectionController selection, List<String> paragraphs, {ScrollController? scroll}) => ElTestApp(
   home: Div(
     style: Style(alignment: Alignment.topLeft),
     child: Div(
       style: Style(width: 420, height: 560),
-      child: ElDocsSelection(
+      child: DocsSelection(
         controller: selection,
         child: Scroll(
           controller: scroll,
@@ -61,7 +61,7 @@ Offset _point(SelectionParticipant participant, int offset) {
 }
 
 void _expectContinuous(
-  ElSelectionController selection,
+  SelectionController selection,
   List<SelectionParticipant> participants, {
   required String reason,
 }) {
@@ -87,7 +87,7 @@ void _expectContinuous(
 }
 
 void _expectEndpoints(
-  ElSelectionController selection,
+  SelectionController selection,
   List<SelectionParticipant> participants,
   (int, int) anchor,
   (int, int) focus, {
@@ -114,7 +114,7 @@ void _expectEndpoints(
 void main() {
   testWidgets('普通鼠标跨段反复改变方向时，每一帧都只有一个连续选区', (tester) async {
     final paragraphs = _paragraphs(8);
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
     await tester.pumpWidget(_host(selection, paragraphs));
     await tester.pumpAndSettle();
@@ -136,7 +136,7 @@ void main() {
   for (final wheel in [false, true]) {
     testWidgets('全量文档底部拖选时滚动并反向，固定锚点与中间正文不丢失 wheel=$wheel', (tester) async {
       final paragraphs = _paragraphs(80);
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       final scroll = ScrollController();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
@@ -186,7 +186,7 @@ void main() {
 
   testWidgets('鼠标在段间空白和正文之间反复穿越时不留下断裂的选区', (tester) async {
     final paragraphs = _paragraphs(8);
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
     await tester.pumpWidget(_host(selection, paragraphs));
     await tester.pumpAndSettle();
@@ -209,7 +209,7 @@ void main() {
 
   testWidgets('全量文档向上自动滚动时，每一帧都保留原锚点并完整选中经过的正文', (tester) async {
     final paragraphs = _paragraphs(80);
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final scroll = ScrollController();
     addTearDown(selection.dispose);
     addTearDown(scroll.dispose);
@@ -243,7 +243,7 @@ void main() {
 
   for (final touch in [false, true]) {
     testWidgets('拖选中 Text 随选区变化重建，等值内容不打断拖选：${touch ? '长按' : '鼠标'}', (tester) async {
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       addTearDown(selection.dispose);
       final content = ValueNotifier('alpha beta gamma');
       addTearDown(content.dispose);
@@ -254,7 +254,7 @@ void main() {
             style: Style(alignment: Alignment.topLeft),
             child: Div(
               style: Style(width: 420),
-              child: ElDocsSelection(
+              child: DocsSelection(
                 controller: selection,
                 // 选区一变就重建，Text 每次构建都会生成等值的新 TextSpan。
                 child: ListenableBuilder(

@@ -18,7 +18,7 @@ void main() {
   ]) {
     testWidgets('_textAlignDemo $name - no cross-line overlaps', (tester) async {
       const sample = '每一次对齐都是内容层级的宣言。start 靠开始边、center 居中、end 靠结束边、justify 两端顶到边。';
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       final key = Key(name);
 
       await tester.pumpWidget(
@@ -28,7 +28,7 @@ void main() {
               style: Style(alignment: Alignment.center),
               child: Div(
                 style: Style(width: 250),
-                child: ElDocsSelection(
+                child: DocsSelection(
                   controller: controller,
                   child: Div(
                     key: key,

@@ -17,13 +17,13 @@ void main() {
   });
 
   test('横纵感应带独立覆盖，保留未指定的轴和速度曲线', () {
-    const touch = ElSelectionAutoScrollConfig.touch;
+    const touch = SelectionAutoScrollConfig.touch;
     expect(touch.beltExtentFor(Axis.vertical), 100);
     expect(touch.beltExtentFor(Axis.horizontal), 40);
-    final documentMouse = ElSelectionAutoScrollConfig.documentMouse;
+    final documentMouse = SelectionAutoScrollConfig.documentMouse;
     expect(documentMouse.beltExtentFor(Axis.vertical), 20);
     expect(documentMouse.beltExtentFor(Axis.horizontal), 40);
-    const mouse = ElSelectionAutoScrollConfig.mouse;
+    const mouse = SelectionAutoScrollConfig.mouse;
     expect(mouse.beltExtentFor(Axis.vertical), 20);
     expect(mouse.beltExtentFor(Axis.horizontal), 20);
 
@@ -35,19 +35,19 @@ void main() {
     expect(horizontal.beltExtentFor(Axis.horizontal), 0);
     expect(SelectionAutoScrollMath.frameDelta(75, horizontal), SelectionAutoScrollMath.frameDelta(75, touch));
 
-    const equalAxes = ElSelectionAutoScrollConfig(beltExtent: 30, speedRampExtent: 100, maxFrameDelta: 60);
+    const equalAxes = SelectionAutoScrollConfig(beltExtent: 30, speedRampExtent: 100, maxFrameDelta: 60);
     expect(equalAxes.withBeltExtents(vertical: 12).beltExtentFor(Axis.horizontal), 30);
   });
 
   test('桌面与触摸共享加速曲线，方向、起步、封顶与宿主容差保持独立', () {
-    final mouse = ElSelectionAutoScrollConfig.mouse;
+    final mouse = SelectionAutoScrollConfig.mouse;
     expect(SelectionAutoScrollMath.frameDelta(0, mouse), 0);
     expect(SelectionAutoScrollMath.frameDelta(10, mouse), closeTo(14.95, 1e-9));
     expect(SelectionAutoScrollMath.frameDelta(-10, mouse), closeTo(-14.95, 1e-9));
     expect(SelectionAutoScrollMath.frameDelta(1000, mouse), 1000);
     expect(SelectionAutoScrollMath.frameDelta(.1, mouse, epsilon: .1), 0);
     expect(SelectionAutoScrollMath.frameDelta(.1, mouse), greaterThan(5));
-    expect(SelectionAutoScrollMath.frameDelta(75, ElSelectionAutoScrollConfig.touch), 36);
-    expect(SelectionAutoScrollMath.frameDelta(-150, ElSelectionAutoScrollConfig.touch), -132);
+    expect(SelectionAutoScrollMath.frameDelta(75, SelectionAutoScrollConfig.touch), 36);
+    expect(SelectionAutoScrollMath.frameDelta(-150, SelectionAutoScrollConfig.touch), -132);
   });
 }

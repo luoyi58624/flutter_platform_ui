@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   for (final nativeStack in [false, true]) {
     testWidgets('层叠子盒同起点时，越出底边选择正文末端：原生 Stack=$nativeStack', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(() async {
         await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
         controller.dispose();
@@ -31,7 +31,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: nativeStack ? Stack(children: children) : ElStackView(children: children),
           ),

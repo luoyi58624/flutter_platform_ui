@@ -40,7 +40,7 @@ void main() {
                   ),
                   child: Div(
                     style: const Style(maxWidth: 248),
-                    child: ElFloatingToolbar(
+                    child: FloatingToolbar(
                       items: [
                         MenuItem(title: 'Copy', onPressed: () => actions.add(-1)),
                         for (int i = 0; i < count; i++)
@@ -157,7 +157,7 @@ void main() {
               dismissOn: const {.outsidePress},
               builder: (_) => Div(
                 style: const Style(maxWidth: 180),
-                child: ElFloatingToolbar(
+                child: FloatingToolbar(
                   items: List.generate(5, (i) => MenuItem(title: 'action $i', onPressed: () => actions.add(i))),
                 ),
               ),

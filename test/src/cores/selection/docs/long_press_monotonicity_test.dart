@@ -7,7 +7,7 @@ import '../support/el_test_app.dart';
 
 void main() {
   testWidgets('longPress 触发前后选区状态单调，无中间清空帧', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       ElTestApp(
@@ -19,7 +19,7 @@ void main() {
               style: Style(padding: const EdgeInsets.only(top: 200)),
               child: Div(
                 style: Style(width: 360),
-                child: ElDocsSelection(
+                child: DocsSelection(
                   controller: controller,
                   child: const Div(
                     style: Style(fontSize: 16, lineHeight: 1.82),
@@ -33,7 +33,7 @@ void main() {
       ),
     );
     final render = tester.allRenderObjects.whereType<RenderSelectionView>().first;
-    final origin = tester.getTopLeft(find.byType(ElDocsSelection));
+    final origin = tester.getTopLeft(find.byType(DocsSelection));
     final endpointsLog = <String>[];
     final dragLog = <String>[];
     render.session.endpointsListenable.addListener(() {

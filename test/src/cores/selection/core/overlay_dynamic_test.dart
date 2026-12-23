@@ -12,11 +12,11 @@ const _pageKey = ValueKey('page');
 const _pageEndKey = ValueKey('page-end');
 const _firstKey = ValueKey('first');
 
-Widget _app(ElSelectionController pageController, {bool instant = false}) {
+Widget _app(SelectionController pageController, {bool instant = false}) {
   return ElTestApp(
     home: ElTestOverlay(
       child: ElTestPortal(
-        child: ElDocsSelection(
+        child: DocsSelection(
           longPressDelay: instant ? Duration.zero : null,
           showHandles: instant ? false : null,
           showToolbar: instant ? false : null,
@@ -60,7 +60,7 @@ ElTestPortalState _insert(
     align: align,
     offset: offset,
     exitDuration: exitDuration,
-    builder: (context) => ElDocsSelection(
+    builder: (context) => DocsSelection(
       longPressDelay: Duration.zero,
       showHandles: false,
       showToolbar: false,
@@ -105,7 +105,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
     final pageFocus = FocusNode(debugLabel: 'page-selection-focus');
     final overlayFocus = FocusNode(debugLabel: 'overlay-selection-focus');
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageFocus.dispose);
     addTearDown(overlayFocus.dispose);
     addTearDown(pageController.dispose);
@@ -113,7 +113,7 @@ void main() {
       ElTestApp(
         home: ElTestOverlay(
           child: ElTestPortal(
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: pageController,
               child: Div(key: _pageKey, focusNode: pageFocus, child: 'page keyboard content'),
             ),
@@ -129,7 +129,7 @@ void main() {
     final entry = ElTestPortal.of(tester.element(find.byKey(_pageKey))).show(
       // 非模态展示层：按 ElOverlayFocus 的约定显式关掉捕获，entry 出现不得抢走页面焦点。
       captureFocus: false,
-      builder: (_) => ElDocsSelection(
+      builder: (_) => DocsSelection(
         longPressDelay: Duration.zero,
         showHandles: false,
         showToolbar: false,
@@ -175,7 +175,7 @@ void main() {
   });
 
   testWidgets('页面拖选一次大 move 穿过既有 Overlay 后直接松手仍延续同一会话', (tester) async {
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     await tester.pumpWidget(_app(pageController));
     final entry = _insert(
@@ -226,13 +226,13 @@ void main() {
     var selfTaps = 0;
     var descendantTapUps = 0;
     var descendantTaps = 0;
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     await tester.pumpWidget(_app(pageController));
     final source = tester.element(find.byKey(_pageKey));
     final entry = ElTestPortal.of(source).show(
       align: .topLeft,
-      builder: (_) => ElDocsSelection(
+      builder: (_) => DocsSelection(
         longPressDelay: Duration.zero,
         showHandles: false,
         showToolbar: false,
@@ -288,7 +288,7 @@ void main() {
   });
 
   testWidgets('触摸长按会话中关闭 entry 首帧清 body route、magnifier 与 range', (tester) async {
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     await tester.pumpWidget(_app(pageController, instant: true));
     final entry = _insert(

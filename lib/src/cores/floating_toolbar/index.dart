@@ -14,15 +14,15 @@ import 'package:base_ui/base_ui.dart';
 /// `isAbove` 是宿主的定位结果，不是定位指令。复用默认工具条时请原样传递：
 /// ```dart
 /// @override
-/// ElFloatingToolbarBuilder get floatingToolbarBuilder =>
+/// FloatingToolbarBuilder get floatingToolbarBuilder =>
 ///     (context, items, {required isAbove}) =>
-///         ElFloatingToolbar(items: items, isAbove: isAbove);
+///         FloatingToolbar(items: items, isAbove: isAbove);
 /// ```
-typedef ElFloatingToolbarBuilder = Widget Function(BuildContext context, List<MenuItem> items, {required bool isAbove});
+typedef FloatingToolbarBuilder = Widget Function(BuildContext context, List<MenuItem> items, {required bool isAbove});
 
 /// 移动端选区工具条。选区宿主决定何时显示，放不下的命令收入更多菜单。
-class ElFloatingToolbar extends StatefulWidget {
-  const ElFloatingToolbar({super.key, required this.items, this.isAbove = true});
+class FloatingToolbar extends StatefulWidget {
+  const FloatingToolbar({super.key, required this.items, this.isAbove = true});
 
   /// 按展示顺序排列的选区命令。
   final List<MenuItem> items;
@@ -34,11 +34,11 @@ class ElFloatingToolbar extends StatefulWidget {
   final bool isAbove;
 
   @override
-  State<ElFloatingToolbar> createState() => _ElFloatingToolbarState();
+  State<FloatingToolbar> createState() => _FloatingToolbarState();
 }
 
 /// 控制选区工具条的更多操作面板。
-class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
+class _FloatingToolbarState extends State<FloatingToolbar> {
   static const _label = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
   static const _shadow = Style(
     borderRadius: BorderRadius.all(Radius.circular(10)),

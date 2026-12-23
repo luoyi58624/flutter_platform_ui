@@ -1,7 +1,7 @@
 // selection-render 修复批次的回归测试：
 // 1. 拖选进行中（未松键）Ctrl+C 复制的是**当前**选区，不是拖动首帧的陈旧快照
 //    （copySelection / keyC 分支改走 resolveSelectionInfo 刷脏）。
-// 2. ElDocsSelection.enabled 运行时翻转后重绑子树参与者：false→true 让禁用期
+// 2. DocsSelection.enabled 运行时翻转后重绑子树参与者：false→true 让禁用期
 //    挂载的内容可被本 root 选中；SelectionIsland.enabled 关闭时注销手势岛。
 
 import 'package:base_ui/base_ui.dart';
@@ -36,12 +36,12 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const textKey = Key('mid-drag-copy-target');
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(child: 'alpha beta gamma', key: textKey),
           ),
@@ -79,5 +79,5 @@ void main() {
     });
   });
 
-  group('ElDocsSelection.enabled runtime rebind', () {});
+  group('DocsSelection.enabled runtime rebind', () {});
 }

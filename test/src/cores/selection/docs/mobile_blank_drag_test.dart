@@ -28,13 +28,13 @@ Widget _app(Widget child) {
 void main() {
   group('移动端向上拖拽经过空白处', () {
     testWidgets('长按下方段落后向上移入空白，不应把上方段落内容拉入选区', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const topText = 'top paragraph text';
       const bottomText = 'bottom paragraph text';
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,
@@ -78,13 +78,13 @@ void main() {
     });
 
     testWidgets('当上方段落为单个不可分割词时，空白处也不应整选上方段落', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const topText = 'topp entireblock';
       const bottomText = 'bottom paragraph text';
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,
@@ -121,13 +121,13 @@ void main() {
     });
 
     testWidgets('继续向上移入上方段落内部，选区才正常扩展到上方段落', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const topText = 'top paragraph text';
       const bottomText = 'bottom paragraph text';
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,

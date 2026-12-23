@@ -5,8 +5,8 @@
 ## 文档选择、复制与监听
 
 ```dart
-final controller = ElSelectionController();
-ElDocsSelection(
+final controller = SelectionController();
+DocsSelection(
   controller: controller,
   onSelectionChanged: (text) => print(text ?? '选区清空'),
   child: Column(children: [Div(child: '第一段'), Div(child: '第二段')]),
@@ -15,15 +15,15 @@ ElDocsSelection(
 
 | API | 说明 |
 | --- | --- |
-| ElDocsSelection.enabled | 整个子树开关，默认 true |
+| DocsSelection.enabled | 整个子树开关，默认 true |
 | onSelectionChanged | 选中文本，null 表示清空 |
 | controller.text / hasSelection | 当前文本与是否有选区；图片文本优先替代文本，再用源地址 |
 | controller.selectAll / clear / copy | 全选当前作用域、清除、复制纯文本 |
 | controller.addListener | 选区文本变化通知，解绑时移除 |
 
-`Div` 文本、`Text`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `ElDocsSelection`。
+`Div` 文本、`Text`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `DocsSelection`。
 
-同一弹层里嵌套的 ElDocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
+同一弹层里嵌套的 DocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
 
 在应用根部的 `Style.onSelection` 声明 `bgColor` 和 `color`，正文和编辑器逐项继承选区颜色。`platform_ui` 的桌面预设底色为 `#3367D1`，字色为白色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
 
@@ -54,7 +54,7 @@ ElDocsSelection(
 文档根直接接收手势参数。长按可以选词或选段，触摸与鼠标可以使用不同的滚动曲线。
 
 ```dart
-ElDocsSelection(
+DocsSelection(
   longPressSelection: .paragraph,
   verticalAutoScrollBeltExtent: 35,
   horizontalAutoScrollBeltExtent: 50,
@@ -67,7 +67,7 @@ ElDocsSelection(
 | --- | --- |
 | `dragThreshold`、`longPressDelay` | 鼠标移动 4 个逻辑像素后起拖。iOS 长按 500 ms，其他平台 400 ms |
 | `longPressSelection`、`longPressAutoScrollThreshold` | 按词选择。文档长按后移动 100 个逻辑像素才启用边缘滚动 |
-| `touchAutoScroll`、`mouseAutoScroll` | 纵向感应带为触摸 100、鼠标 20，横向均为 40。可用 `ElSelectionAutoScrollConfig` 自定义 |
+| `touchAutoScroll`、`mouseAutoScroll` | 纵向感应带为触摸 100、鼠标 20，横向均为 40。可用 `SelectionAutoScrollConfig` 自定义 |
 | `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 单独覆盖某一轴的感应距离，设为 0 时指针越界才起滚。编辑器纵向默认 0 |
 | `clearOnTapOutside`、`clearOnEsc` | 默认允许点按外部或按 Esc 清空 |
 | `showHandles`、`showToolbar`、`showMagnifier`、`contextMenuEnabled` | 允许相应反馈。Web 不挂载移动端浮层 |
@@ -79,9 +79,9 @@ ElDocsSelection(
 从 `package:base_ui/base_ui.dart` 导入控件。工具条和放大镜也可以独立使用。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
 
 ```dart
-final lens = GlobalKey<ElMagnifierState>();
-final mirror = ElMagnifier(key: lens, focalPointOffset: Offset(0, 42));
-final actions = ElFloatingToolbar(
+final lens = GlobalKey<MagnifierState>();
+final mirror = Magnifier(key: lens, focalPointOffset: Offset(0, 42));
+final actions = FloatingToolbar(
   items: [
     MenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),
     MenuItem(title: '复位', onPressed: () => lens.currentState?.sampleAt(Offset.zero)),
@@ -97,7 +97,7 @@ final actions = ElFloatingToolbar(
 
 只调整外观时覆写 `menuStyleBuilder` 即可。完全替换 `contextMenuContentBuilder` 时，构建器只返回内容，不需要再插入 Overlay；若不使用 `Menu`，自定义面板需自行处理键盘操作。
 
-`isAbove` 描述工具条**已经位于**选区的哪一侧，不能用它移动工具条。复用默认工具条时直接返回 `ElFloatingToolbar(items: items, isAbove: isAbove)`。自己实现更多菜单时，`true` 优先向上展开，`false` 优先向下展开，空间不足再换方向，尽量不遮住选区。
+`isAbove` 描述工具条**已经位于**选区的哪一侧，不能用它移动工具条。复用默认工具条时直接返回 `FloatingToolbar(items: items, isAbove: isAbove)`。自己实现更多菜单时，`true` 优先向上展开，`false` 优先向下展开，空间不足再换方向，尽量不遮住选区。
 
 例如，下面用深色横向滚动条替换三点菜单。它没有二级面板，因此不需要根据 `isAbove` 调整方向。已有组件预设时，把 getter 加到现有预设中即可。
 
@@ -109,7 +109,7 @@ class ReadingComponents extends Components {
   const ReadingComponents();
 
   @override
-  ElFloatingToolbarBuilder get floatingToolbarBuilder =>
+  FloatingToolbarBuilder get floatingToolbarBuilder =>
       (context, items, {required isAbove}) => Div(
         style: const Style(bgColor: Color(0xff242424), userSelect: .none),
         child: SingleChildScrollView(
@@ -141,7 +141,7 @@ class ReadingComponents extends Components {
 
 Widget readingPage(Widget page) => ComponentProvider(
   components: const ReadingComponents(),
-  child: ElDocsSelection(child: page),
+  child: DocsSelection(child: page),
 );
 ```
 
@@ -154,15 +154,15 @@ Widget readingPage(Widget page) => ComponentProvider(
 ## 对象框选（实验）
 
 ```dart
-final controller = ElBoxSelectionController();
+final controller = BoxSelectionController();
 Div(
   style: Style(width: 320, height: 240),
-  child: ElBoxSelection(
+  child: BoxSelection(
     controller: controller,
     onSelectionChanged: (change) => print('选中 ${change.selectedCount} 项'),
     child: Wrap(children: [
       for (final id in ['a', 'b', 'c'])
-        ElBoxSelectable(
+        BoxSelectable(
           value: id,
           style: Style(padding: EdgeInsets.all(12)),
           selectedStyle: Style(bgColor: Color(0x553b82f6)),
@@ -175,8 +175,8 @@ Div(
 
 | API | 说明 |
 | --- | --- |
-| ElBoxSelectable.value | 同根内唯一稳定业务值；selectedStyle 叠加选中外观 |
-| ElBoxSelection.enabled / dragThreshold / autoScroll / selectionColor | 开关、起拖距离、边缘自动滚动、选框颜色 |
+| BoxSelectable.value | 同根内唯一稳定业务值；selectedStyle 叠加选中外观 |
+| BoxSelection.enabled / dragThreshold / autoScroll / selectionColor | 开关、起拖距离、边缘自动滚动、选框颜色 |
 | onSelectionChanged | 差集 added / removed 与 selectedCount，不复制完整集合 |
 | controller.selectedValues / selectedCount / isSelected | 读取集合、数量和单项状态 |
 | select / deselect / clear / selectAll | 操作稳定对象值；全选当前根已登记对象 |

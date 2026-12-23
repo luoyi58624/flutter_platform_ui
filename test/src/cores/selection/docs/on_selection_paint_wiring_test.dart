@@ -53,10 +53,10 @@ Future<void> _dragSelectAll(WidgetTester tester, Rect from, Rect to) async {
 
 void main() {
   testWidgets('声明节点用自己的 selection 色，未声明邻段回退 root（混排双色）', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Column(
             mainAxisSize: MainAxisSize.min,
@@ -96,10 +96,10 @@ void main() {
     // Windows 平台默认 = 实底蓝 + 白字兜底，验证声明节点不吃兜底白字。
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               key: _styledKey,
@@ -126,10 +126,10 @@ void main() {
   });
 
   testWidgets('hovered 嵌套 selection：hover 激活换色，移出恢复', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(
             key: _styledKey,
@@ -175,11 +175,11 @@ void main() {
   });
 
   testWidgets('Image.style.onSelection.bgColor 生效', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const imageKey = Key('sel-image');
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -10,12 +10,12 @@ import '../support/el_test_app.dart';
 final _text = '重复采样文本用于撑大富文本段落，' * 100;
 const _key = ValueKey('native-span-selection');
 
-Future<RenderDiv> _pumpRich(WidgetTester tester, ElSelectionController controller, Color color) async {
+Future<RenderDiv> _pumpRich(WidgetTester tester, SelectionController controller, Color color) async {
   await tester.pumpWidget(
     ElTestApp(
       home: Div(
         style: Style(alignment: Alignment.topLeft),
-        child: ElDocsSelection(
+        child: DocsSelection(
           controller: controller,
           child: Div(
             key: _key,
@@ -41,7 +41,7 @@ void main() {
   setUp(() => BenchmarkProbe.reset());
 
   testWidgets('TextSpan 连续拖选只构建一次覆盖层排版', semanticsEnabled: false, (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await _pumpRich(tester, controller, Color(0xFF2196F3));
     final gesture = await tester.startGesture(Offset(30, 40), kind: PointerDeviceKind.mouse);
@@ -56,7 +56,7 @@ void main() {
   });
 
   testWidgets('TextSpan 样式更新后只重建一次覆盖层，后续重绘复用缓存', semanticsEnabled: false, (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final render = await _pumpRich(tester, controller, Color(0xFF2196F3));
     controller.selectAll();
@@ -76,12 +76,12 @@ void main() {
   });
 
   testWidgets('选区内的祖先更新文字色后重绘已选中的后代', semanticsEnabled: false, (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     const text = RepaintBoundary(child: Div(child: 'selectable text'));
     Future<void> pump(Color foreground) => tester.pumpWidget(
       ElTestApp(
-        home: ElDocsSelection(
+        home: DocsSelection(
           controller: controller,
           child: Div(
             style: Style(onSelection: Style(color: foreground)),

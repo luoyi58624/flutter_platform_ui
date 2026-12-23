@@ -2,7 +2,7 @@ import '../../../official_widgets.dart';
 
 /// 边缘滚动曲线。每帧位移以 60 Hz 为基准，横向可指定独立的感应带。
 @immutable
-class const ElSelectionAutoScrollConfig({
+class const SelectionAutoScrollConfig({
   /// 距离视口边缘多少逻辑像素时开始滚动，设为零则只响应越界。
   required final double beltExtent,
 
@@ -22,7 +22,7 @@ class const ElSelectionAutoScrollConfig({
   static const double defaultHorizontalBeltExtent = 40.0;
 
   /// 触摸默认：纵向内侧 100、横向内侧 40 逻辑像素起滚，60Hz 下每帧 4 至 132 像素。
-  static const ElSelectionAutoScrollConfig touch = ElSelectionAutoScrollConfig(
+  static const SelectionAutoScrollConfig touch = SelectionAutoScrollConfig(
     beltExtent: 100.0,
     horizontalBeltExtent: defaultHorizontalBeltExtent,
     speedRampExtent: 150.0,
@@ -31,7 +31,7 @@ class const ElSelectionAutoScrollConfig({
   );
 
   /// 对象框选鼠标默认：内侧 20 逻辑像素起滚，60Hz 下每帧 5 至 1000 像素。
-  static const ElSelectionAutoScrollConfig mouse = ElSelectionAutoScrollConfig(
+  static const SelectionAutoScrollConfig mouse = SelectionAutoScrollConfig(
     beltExtent: 20.0,
     speedRampExtent: 100.0,
     maxFrameDelta: 1000.0,
@@ -45,9 +45,9 @@ class const ElSelectionAutoScrollConfig({
   double beltExtentFor(Axis axis) => axis == Axis.horizontal ? horizontalBeltExtent ?? beltExtent : beltExtent;
 
   /// 单独覆盖两轴感应带，保留当前的速度曲线与未指定的轴。
-  ElSelectionAutoScrollConfig withBeltExtents({double? vertical, double? horizontal}) {
+  SelectionAutoScrollConfig withBeltExtents({double? vertical, double? horizontal}) {
     if (vertical == null && horizontal == null) return this;
-    return ElSelectionAutoScrollConfig(
+    return SelectionAutoScrollConfig(
       beltExtent: vertical ?? beltExtent,
       horizontalBeltExtent: horizontal ?? beltExtentFor(Axis.horizontal),
       speedRampExtent: speedRampExtent,
@@ -58,7 +58,7 @@ class const ElSelectionAutoScrollConfig({
 
   @override
   bool operator ==(Object other) {
-    return other is ElSelectionAutoScrollConfig &&
+    return other is SelectionAutoScrollConfig &&
         other.beltExtent == beltExtent &&
         other.beltExtentFor(Axis.horizontal) == beltExtentFor(Axis.horizontal) &&
         other.speedRampExtent == speedRampExtent &&

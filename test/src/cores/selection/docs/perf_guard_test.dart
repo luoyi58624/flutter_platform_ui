@@ -36,7 +36,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 600),
-          child: ElDocsSelection(
+          child: DocsSelection(
             child: Scroll(
               children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(1000))],
             ),
@@ -84,7 +84,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 300),
-          child: ElDocsSelection(
+          child: DocsSelection(
             onSelectionChanged: changes.add,
             child: Scroll(
               controller: scroll,
@@ -119,7 +119,7 @@ void main() {
     Widget build(double width, {bool appended = false}) => _app(
       Div(
         style: Style(width: width),
-        child: ElDocsSelection(
+        child: DocsSelection(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -19,10 +19,10 @@ void main() {
   const pageText2Key = ValueKey('page-text-2');
   const panelKey = ValueKey('panel');
 
-  Widget app({required ElSelectionController pageController, ValueChanged<Offset>? onPageTap}) {
+  Widget app({required SelectionController pageController, ValueChanged<Offset>? onPageTap}) {
     return ElTestApp(
       home: ElTestPortal(
-        child: ElDocsSelection(
+        child: DocsSelection(
           controller: pageController,
           child: Div(
             style: const Style(width: 400, height: 300),
@@ -81,7 +81,7 @@ void main() {
   }
 
   testWidgets('面板命中不透明：面板上拖拽不启动底层选区，面板上点击不触底层 onTap', (tester) async {
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     final taps = <Offset>[];
 
@@ -107,8 +107,8 @@ void main() {
 
   testWidgets('选区上下文隔离：面板显式根不进底层并独立 Ctrl+A', (tester) async {
     const overlayTextKey = ValueKey('overlay-text');
-    final pageController = ElSelectionController();
-    final overlayController = ElSelectionController();
+    final pageController = SelectionController();
+    final overlayController = SelectionController();
     addTearDown(pageController.dispose);
     addTearDown(overlayController.dispose);
 
@@ -117,7 +117,7 @@ void main() {
       tester,
       // 此用例单独验证两个选区根，允许在它们之间主动换焦。
       captureFocus: false,
-      content: ElDocsSelection(
+      content: DocsSelection(
         controller: overlayController,
         child: const Div(key: overlayTextKey, child: 'overlay content'),
       ),
@@ -152,8 +152,8 @@ void main() {
   testWidgets('原生模态屏蔽底层语义和交互，前景选区产生后接管范围', (tester) async {
     const modalTextKey = ValueKey('modal-selection-text');
     final semantics = tester.ensureSemantics();
-    final pageController = ElSelectionController();
-    final modalController = ElSelectionController();
+    final pageController = SelectionController();
+    final modalController = SelectionController();
     addTearDown(pageController.dispose);
     addTearDown(modalController.dispose);
     await tester.pumpWidget(app(pageController: pageController));
@@ -180,7 +180,7 @@ void main() {
           barrierColor: const Color(0xFFEEEEEE),
           transitionDuration: Duration.zero,
           requestFocus: false,
-          pageBuilder: (_, _, _) => ElDocsSelection(
+          pageBuilder: (_, _, _) => DocsSelection(
             controller: modalController,
             child: Div(
               style: const Style(width: '100%', height: '100%', bgColor: Color(0xFFEEEEEE)),

@@ -14,7 +14,7 @@ const _pageTextKey = ValueKey<String>('dispose-page-text');
 class _DisposeFixture extends StatefulWidget {
   const _DisposeFixture({required this.controller, super.key});
 
-  final ElSelectionController controller;
+  final SelectionController controller;
 
   @override
   State<_DisposeFixture> createState() => _DisposeFixtureState();
@@ -28,7 +28,7 @@ class _DisposeFixtureState extends State<_DisposeFixture> {
   @override
   Widget build(BuildContext context) {
     return ElTestApp(
-      home: ElDocsSelection(
+      home: DocsSelection(
         longPressDelay: Duration.zero,
         showHandles: false,
         showToolbar: false,
@@ -65,7 +65,7 @@ RenderSelectionView _selectionRootOf(WidgetTester tester, Key key) {
 ElTestPortalState _insertOverlay(WidgetTester tester) {
   final source = tester.element(find.byKey(_sourceKey));
   return ElTestPortal.of(source).show(
-    builder: (_) => ElDocsSelection(
+    builder: (_) => DocsSelection(
       child: const Div(
         style: Style(width: 220, height: 100),
         child: Div(key: _overlayTextKey, child: 'overlay alpha bravo'),
@@ -76,7 +76,7 @@ ElTestPortalState _insertOverlay(WidgetTester tester) {
 
 void main() {
   testWidgets('pointer pending 时卸载整个 host：route、entry 与旧 registry 同步清空', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final fixtureKey = GlobalKey<_DisposeFixtureState>();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_DisposeFixture(key: fixtureKey, controller: controller));
@@ -119,7 +119,7 @@ void main() {
   });
 
   testWidgets('active pointer drag 时卸载整个 host：全局 route 与 selection window 不残留', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final fixtureKey = GlobalKey<_DisposeFixtureState>();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_DisposeFixture(key: fixtureKey, controller: controller));

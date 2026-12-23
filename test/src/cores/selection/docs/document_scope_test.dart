@@ -24,17 +24,17 @@ Widget _line(String text, {Key? key}) => Div(
 
 void main() {
   testWidgets('嵌套根并入外层文档，禁用内根不把内容移交外根', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     Widget build(bool enabled) => _host(
-      ElDocsSelection(
+      DocsSelection(
         controller: outer,
         child: Column(
           children: [
             _line('outer'),
-            ElDocsSelection(controller: inner, enabled: enabled, child: _line('inner')),
+            DocsSelection(controller: inner, enabled: enabled, child: _line('inner')),
           ],
         ),
       ),
@@ -56,12 +56,12 @@ void main() {
   });
 
   testWidgets('桌面双击选词、三击选段并在抬手后保留范围', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Div(
             style: Style(alignment: .topLeft),
@@ -84,12 +84,12 @@ void main() {
   });
 
   testWidgets('触摸长按与句柄拖动共享官方范围', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           longPressDelay: Duration.zero,
           longPressHaptics: false,
           handleHaptics: false,
@@ -125,12 +125,12 @@ void main() {
   });
 
   testWidgets('触摸重复选中同一词仍会显示句柄，几何不变也同步交互形态', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           longPressDelay: Duration.zero,
           longPressHaptics: false,
           showToolbar: false,
@@ -161,7 +161,7 @@ void main() {
   });
 
   testWidgets('根焦点Ctrl+A/C与Escape只作用于当前文档', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     String? clipboard;
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -170,7 +170,7 @@ void main() {
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    await tester.pumpWidget(_host(ElDocsSelection(controller: controller, child: _line('document'))));
+    await tester.pumpWidget(_host(DocsSelection(controller: controller, child: _line('document'))));
     final root = tester.allRenderObjects.whereType<RenderSelectionView>().toSet().single;
     root.rootFocusNode!.requestFocus();
     await tester.pump();
@@ -187,9 +187,9 @@ void main() {
   });
 
   testWidgets('根卸载会解绑控制器和在途句柄路由', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(ElDocsSelection(controller: controller, child: _line('document'))));
+    await tester.pumpWidget(_host(DocsSelection(controller: controller, child: _line('document'))));
     controller.selectAll();
     await tester.pump();
     final root = tester.allRenderObjects.whereType<RenderSelectionView>().toSet().single;
@@ -205,11 +205,11 @@ void main() {
   });
 
   testWidgets('没有替代文字的图片仍有选区，文本结果为空字符串', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Image.memory(
             base64Decode(
@@ -229,12 +229,12 @@ void main() {
   });
 
   testWidgets('userSelect all 双击使用当前文档官方范围整选文本', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Div(
             style: Style(alignment: .topLeft),
@@ -260,14 +260,14 @@ void main() {
   });
 
   testWidgets('鼠标拖选到滚动边缘会推进视口，抬手结束自动滚动', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final first = GlobalKey();
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Scroll(
             controller: scroll,

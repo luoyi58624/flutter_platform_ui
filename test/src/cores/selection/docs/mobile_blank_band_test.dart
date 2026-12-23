@@ -12,14 +12,14 @@ const _lowerText = '甲乙丙丁戊己庚辛壬癸';
 const _style = Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
 const _platforms = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
 
-Widget _host(ElSelectionController controller) => ElTestApp(
+Widget _host(SelectionController controller) => ElTestApp(
   home: Div(
     style: Style(alignment: Alignment.topLeft),
     child: Div(
       style: Style(padding: const EdgeInsets.all(80)),
       child: withSelectionProbe(
         SelectionProbeControls(),
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(
             style: Style(width: 360, height: 320),
@@ -40,7 +40,7 @@ Widget _host(ElSelectionController controller) => ElTestApp(
 
 void main() {
   testWidgets('长按拖选在段间及正文外留白中仍按横坐标伸缩', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_host(controller));
     final lower = find.byKey(_bottom);
@@ -70,7 +70,7 @@ void main() {
 
   for (final startHandle in [true, false]) {
     testWidgets('${startHandle ? '起点句柄跨行后' : '终点句柄在正文下方'}可在留白中继续横向拖选', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(_host(controller));
       final lower = find.byKey(_bottom), upper = find.byKey(_top);

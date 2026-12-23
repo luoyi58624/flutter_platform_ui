@@ -25,7 +25,7 @@ void main() {
     ),
   );
 
-  Widget selectable({required Key key, ElSelectionController? controller, required String body}) => ElDocsSelection(
+  Widget selectable({required Key key, SelectionController? controller, required String body}) => DocsSelection(
     key: key,
     controller: controller,
     child: Div(style: const Style(width: 420, height: 60), child: body),
@@ -56,7 +56,7 @@ void main() {
   testWidgets('桌面：鼠标拖选中途重挂，选区保留且同一手势继续扩展', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
     final key = UniqueKey();
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
 
     await tester.pumpWidget(
@@ -99,7 +99,7 @@ void main() {
   testWidgets('桌面：鼠标按下未过阈值时重挂，抬起仍按连击规则结算', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
     final key = UniqueKey();
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
 
     await tester.pumpWidget(
@@ -136,7 +136,7 @@ void main() {
   testWidgets('移动端：长按拖选中途重挂，选区保留且同一手势继续扩展', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
     final key = UniqueKey();
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
 
     await tester.pumpWidget(
@@ -183,7 +183,7 @@ void main() {
   testWidgets('移动端：长按计时中重挂，长按仍要照常触发选词', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
     final key = UniqueKey();
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
 
     await tester.pumpWidget(
@@ -218,7 +218,7 @@ void main() {
   testWidgets('桌面：双击词选后重挂，选区保留', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
     final key = UniqueKey();
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
 
     await tester.pumpWidget(
@@ -246,7 +246,7 @@ void main() {
   testWidgets('程序化全选后重挂，选区保留', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
     final key = UniqueKey();
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
 
     await tester.pumpWidget(

@@ -24,7 +24,7 @@ Widget _host({String text = 'aa', TextDirection direction = TextDirection.ltr, b
           style: Style(width: 260, height: 180),
           child: Div(
             style: Style(padding: const EdgeInsets.all(24)),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: Div(
                 style: Style(
                   direction: direction,

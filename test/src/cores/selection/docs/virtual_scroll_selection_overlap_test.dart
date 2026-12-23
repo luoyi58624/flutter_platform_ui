@@ -57,7 +57,7 @@ void main() {
   }
 
   Widget host({
-    required ElSelectionController selectionController,
+    required SelectionController selectionController,
     required ScrollController scrollController,
     required List<Widget> rows,
   }) {
@@ -67,7 +67,7 @@ void main() {
         child: TestBox(
           width: 375,
           height: 400,
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: selectionController,
             child: Scroll.sliver(
               controller: scrollController,
@@ -81,7 +81,7 @@ void main() {
   }
 
   testWidgets('demo 同构：默认样式 Div 全选无跨 item 重叠', (tester) async {
-    final selectionController = ElSelectionController();
+    final selectionController = SelectionController();
     final scrollController = ScrollController();
     addTearDown(scrollController.dispose);
 
@@ -109,7 +109,7 @@ void main() {
   });
 
   testWidgets('小数行高（真机字体形态）全选无跨 item 重叠', (tester) async {
-    final selectionController = ElSelectionController();
+    final selectionController = SelectionController();
     final scrollController = ScrollController();
     addTearDown(scrollController.dispose);
 
@@ -161,7 +161,7 @@ void main() {
     tester.view.devicePixelRatio = dpr;
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final selectionController = ElSelectionController();
+    final selectionController = SelectionController();
     final scrollController = ScrollController();
     addTearDown(scrollController.dispose);
 
@@ -213,7 +213,7 @@ void main() {
     // 不同，一行拆多个 box——测试字体全字符同 metrics 会合并成单 box，
     // 必须用不同 fontSize 的 inline 子节点才能在测试环境拆出多 box 行，
     // 打中"行缝只裁首个 box"的老路径（用户虚拟滚动页截图问题）。
-    final selectionController = ElSelectionController();
+    final selectionController = SelectionController();
     final scrollController = ScrollController();
     addTearDown(scrollController.dispose);
 

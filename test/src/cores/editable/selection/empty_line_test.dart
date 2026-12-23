@@ -11,7 +11,7 @@ import '../../selection/support/selection.dart'
     show mockClipboard, mouseClick, mouseDrag, pressCommand, withSelectionProbe;
 import '../support/selection_probe.dart';
 
-Future<({EditorProbe editor, ElSelectionController document})> _pumpEditor(
+Future<({EditorProbe editor, SelectionController document})> _pumpEditor(
   WidgetTester tester, {
   required String text,
   bool readOnly = false,
@@ -19,7 +19,7 @@ Future<({EditorProbe editor, ElSelectionController document})> _pumpEditor(
 }) async {
   // CoreEditor 加载后光标在开头。
   final editor = EditorProbe(text: text);
-  final document = ElSelectionController();
+  final document = SelectionController();
   addTearDown(() async {
     await tester.pumpWidget(const Div());
     editor.dispose();
@@ -29,7 +29,7 @@ Future<({EditorProbe editor, ElSelectionController document})> _pumpEditor(
     style: Style(alignment: Alignment.center),
     child: Div(
       style: const Style(width: 360, height: 220, fontSize: 16),
-      child: ElDocsSelection(
+      child: DocsSelection(
         controller: document,
         child: editor.editor(
           readOnly: readOnly,

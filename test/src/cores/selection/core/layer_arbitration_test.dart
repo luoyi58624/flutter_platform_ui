@@ -26,14 +26,14 @@ void main() {
   });
 
   testWidgets('文档内打开普通弹层不捕获选区配置或增加文档根', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final sourceKey = GlobalKey();
     addTearDown(selection.dispose);
     await tester.pumpWidget(
       ElTestApp(
         home: ElTestOverlay(
           child: ElTestPortal(
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: selection,
               child: Div(key: sourceKey, child: 'page document'),
             ),
@@ -57,8 +57,8 @@ void main() {
   });
 
   testWidgets('弹层显式文档只选择自身内容，关闭后释放控制器', (tester) async {
-    final page = ElSelectionController();
-    final overlay = ElSelectionController();
+    final page = SelectionController();
+    final overlay = SelectionController();
     final sourceKey = GlobalKey();
     addTearDown(page.dispose);
     addTearDown(overlay.dispose);
@@ -66,7 +66,7 @@ void main() {
       ElTestApp(
         home: ElTestOverlay(
           child: ElTestPortal(
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: page,
               child: Div(key: sourceKey, child: 'page document'),
             ),
@@ -76,7 +76,7 @@ void main() {
     );
     final source = sourceKey.currentContext!;
     final entry = ElTestPortal.of(source).show(
-      builder: (_) => ElDocsSelection(
+      builder: (_) => DocsSelection(
         controller: overlay,
         child: Div(child: 'overlay document'),
       ),

@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
-Widget _host(ElSelectionController selection, ValueNotifier<List<Widget>> children) => ElTestApp(
+Widget _host(SelectionController selection, ValueNotifier<List<Widget>> children) => ElTestApp(
   home: Div(
     style: Style(alignment: Alignment.topLeft),
-    child: ElDocsSelection(
+    child: DocsSelection(
       controller: selection,
       child: ValueListenableBuilder<List<Widget>>(
         valueListenable: children,
@@ -20,7 +20,7 @@ Widget _host(ElSelectionController selection, ValueNotifier<List<Widget>> childr
 void main() {
   testWidgets('全选后展开和重新展开，选区补入两个端点之间的只读代码', (tester) async {
     const codeText = 'one\ntwo';
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final before = Div(key: ValueKey('before'), child: 'before');
     final after = Div(key: ValueKey('after'), child: 'after');
     final preview = Div(
@@ -52,10 +52,10 @@ void main() {
   });
 
   testWidgets('嵌套全选后只补入原选区两端之间的新成员', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     final expanded = ValueNotifier(false);
-    final nested = ElDocsSelection(
+    final nested = DocsSelection(
       controller: inner,
       child: ValueListenableBuilder<bool>(
         valueListenable: expanded,
@@ -91,7 +91,7 @@ void main() {
     testWidgets('桌面拖选后展开记录，补选新增正文并保留标题的部分选区 append=$appendToParagraph', (tester) async {
       const firstKey = ValueKey('first-heading');
       const lastKey = ValueKey('last-heading');
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       final expanded = ValueNotifier(false);
       final section = Column(
         key: const ValueKey('section'),
@@ -151,7 +151,7 @@ void main() {
       const lastKey = ValueKey('last-paragraph');
       const style = TextStyle(fontFamily: 'Ahem', fontSize: 20, height: 1);
       const suffix = '\n\nextra details';
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       final firstExpanded = ValueNotifier(false);
       final lastExpanded = ValueNotifier(false);
       final children = ValueNotifier<List<Widget>>([
@@ -198,7 +198,7 @@ void main() {
   }
 
   testWidgets('替换节点只移除其旧选区，仍挂载的相邻节点保持选中', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final keep = Div(key: ValueKey('keep'), child: 'keep');
     final children = ValueNotifier<List<Widget>>([Div(key: ValueKey('old'), child: 'old'), keep]);
     addTearDown(selection.dispose);
@@ -216,7 +216,7 @@ void main() {
   });
 
   testWidgets('全部销毁后清空快照，新挂载节点不继承历史全选', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final children = ValueNotifier<List<Widget>>([Div(key: ValueKey('old'), child: 'old')]);
     addTearDown(selection.dispose);
     addTearDown(children.dispose);

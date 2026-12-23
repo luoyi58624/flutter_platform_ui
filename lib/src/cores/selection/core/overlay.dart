@@ -12,7 +12,7 @@ class _OverlayState extends State<_Overlay> {
   // 缓存当前左右两只句柄和一个镜框。移动只改变投影，控件不依赖端点位置。
   final _handles = <SelectionHandleSide, _HandleInput>{};
   ({Size size, Widget Function({required Offset focalPointOffset, required double opacity}) build})? _visual;
-  ElMagnifier? _magnifier;
+  Magnifier? _magnifier;
   Components? _components;
   Rect? _lensRect;
 
@@ -157,7 +157,7 @@ class _OverlayState extends State<_Overlay> {
           final anchor = host.local(rect.center);
           final offset = sample - rect.center;
           if (_magnifier?.focalPointOffset != offset || _magnifier?.opacity != opacity) {
-            _magnifier = ElMagnifier(builder: (_) => lens, focalPointOffset: offset, opacity: opacity);
+            _magnifier = Magnifier(builder: (_) => lens, focalPointOffset: offset, opacity: opacity);
           }
           final mirror = _Position(
             host._link,

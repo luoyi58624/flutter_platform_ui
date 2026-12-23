@@ -8,7 +8,7 @@ import '../support/selection.dart';
 void main() {
   for (final virtual in [false, true]) {
     testWidgets('${virtual ? '虚拟' : '常驻'}文档：按下滑块、来回拖动和点击轨道均保留跨段选区', (tester) async {
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       final scroll = ScrollController();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
@@ -21,7 +21,7 @@ void main() {
             child: SizedBox(
               width: 400,
               height: 200,
-              child: ElDocsSelection(
+              child: DocsSelection(
                 controller: selection,
                 child: virtual
                     ? Scroll.sliver(

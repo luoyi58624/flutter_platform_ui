@@ -171,9 +171,9 @@ class Components {
   /// 放大镜镜框，见 [MagnifierBuilder]。
   MagnifierBuilder? get magnifierBuilder => null;
 
-  /// 选区浮动工具条，见 [ElFloatingToolbarBuilder]。
-  ElFloatingToolbarBuilder? get floatingToolbarBuilder =>
-      (context, items, {required isAbove}) => ElFloatingToolbar(items: items, isAbove: isAbove);
+  /// 选区浮动工具条，见 [FloatingToolbarBuilder]。
+  FloatingToolbarBuilder? get floatingToolbarBuilder =>
+      (context, items, {required isAbove}) => FloatingToolbar(items: items, isAbove: isAbove);
 
   /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
   RefresherBuilder get refresherBuilder => (context) {

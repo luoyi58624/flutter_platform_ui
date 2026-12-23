@@ -244,7 +244,7 @@ void main() {
         },
       ),
     );
-    final document = ElDocsSelection(
+    final document = DocsSelection(
       child: Builder(
         builder: (context) {
           flutterSelection = DefaultSelectionStyle.of(context).selectionColor;

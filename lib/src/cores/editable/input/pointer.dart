@@ -29,7 +29,7 @@ extension _Pointer on ElEditableViewState {
   }
 
   SelectionSessionPolicy _selectionPolicy(BuildContext context) {
-    ElSelectionAutoScrollConfig curve(ElSelectionAutoScrollConfig value) =>
+    SelectionAutoScrollConfig curve(SelectionAutoScrollConfig value) =>
         value.withBeltExtents(vertical: verticalAutoScrollBeltExtent, horizontal: horizontalAutoScrollBeltExtent);
     final menu = ComponentProvider.of(context).contextMenuContentBuilder;
     return SelectionSessionPolicy(
@@ -48,8 +48,8 @@ extension _Pointer on ElEditableViewState {
       placeCaretOutsideRangeOnMouseDown: !mobileSelectionPlatform,
       touchCaretDrag: !kIsWeb && mobileSelectionPlatform,
       precisePointerKinds: const {.mouse, .stylus, .invertedStylus},
-      touchAutoScroll: curve(ElSelectionAutoScrollConfig.touch),
-      mouseAutoScroll: curve(ElSelectionAutoScrollConfig.documentMouse),
+      touchAutoScroll: curve(SelectionAutoScrollConfig.touch),
+      mouseAutoScroll: curve(SelectionAutoScrollConfig.documentMouse),
     );
   }
 

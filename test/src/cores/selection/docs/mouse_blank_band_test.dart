@@ -23,11 +23,11 @@ Widget _host(Widget child) => ElTestApp(
 void main() {
   for (final height in [1.0, 1.4, 1.6]) {
     testWidgets('卡片悬停切换后在行带上缘拖选不跳到整行：$height', (tester) async {
-      final document = ElSelectionController();
+      final document = SelectionController();
       addTearDown(document.dispose);
       await tester.pumpWidget(
         _host(
-          ElDocsSelection(
+          DocsSelection(
             controller: document,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +86,7 @@ void main() {
   }
 
   testWidgets('拖选中成员真实重挂后，留白中的指针仍按行带规则保留范围', (tester) async {
-    final document = ElSelectionController();
+    final document = SelectionController();
     addTearDown(document.dispose);
     final wrapped = ValueNotifier(false);
     addTearDown(wrapped.dispose);
@@ -98,7 +98,7 @@ void main() {
     );
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: document,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,11 +155,11 @@ void main() {
   });
 
   testWidgets('文档反向拖选离开行带后保留范围，进入下一行带才重新定位', (tester) async {
-    final document = ElSelectionController();
+    final document = SelectionController();
     addTearDown(document.dispose);
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: document,
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,

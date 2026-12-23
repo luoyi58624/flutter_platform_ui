@@ -38,13 +38,13 @@ Future<void> _pumpFrames(WidgetTester tester, int frames) async {
 void main() {
   group('移动端拖拽跟随点稳定性', () {
     testWidgets('非滚动场景：长按后拖到内容区域外再回到原位，选区保持不变', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       const textKey = ValueKey<String>('mobile-drag-follow-text');
       const text = 'alpha beta gamma delta';
 
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(key: textKey, child: text),
           ),
@@ -102,7 +102,7 @@ void main() {
     });
 
     testWidgets('可滚动容器：自动滚动后手指回到视口中间，选区不应异常扩大', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       final scroll = ScrollController();
       addTearDown(scroll.dispose);
 
@@ -120,7 +120,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 240, height: 240),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: controller,
               child: Scroll(controller: scroll, physics: ClampingScrollPhysics(), children: rows),
             ),

@@ -22,11 +22,11 @@ const _richPopoverKey = ValueKey('rich-popover');
 const _richAtomKey = ValueKey('rich-atom');
 ValueKey<String> _virtualRowKey(int index) => ValueKey<String>('nested-virtual-row-$index');
 
-Widget _app(ElSelectionController pageController) {
+Widget _app(SelectionController pageController) {
   return ElTestApp(
     home: ElTestOverlay(
       child: ElTestPortal(
-        child: ElDocsSelection(
+        child: DocsSelection(
           controller: pageController,
           child: const Div(
             style: Style(width: 520, height: 420, alignment: .topLeft),
@@ -50,7 +50,7 @@ ElTestPortalState _showDialog(WidgetTester tester) {
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(24, 24),
-    builder: (_) => ElDocsSelection(
+    builder: (_) => DocsSelection(
       child: const Div(
         style: Style(width: 360, height: 260, alignment: .topLeft),
         child: Column(
@@ -70,7 +70,7 @@ ElTestPortalState _showPopover(WidgetTester tester) {
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(56, 72),
-    builder: (_) => ElDocsSelection(
+    builder: (_) => DocsSelection(
       child: Div(
         style: const Style(width: 280, height: 150, alignment: .topLeft),
         child: Column(
@@ -91,7 +91,7 @@ ElTestPortalState _showPopover(WidgetTester tester) {
 ElTestPortalState _showDynamicPopover(
   WidgetTester tester, {
   required GlobalKey<_DynamicPopoverContentState> key,
-  required ElSelectionController popoverController,
+  required SelectionController popoverController,
   required bool initiallyIslandEnabled,
 }) {
   final context = tester.element(find.byKey(_dialogTextKey));
@@ -109,7 +109,7 @@ ElTestPortalState _showDynamicPopover(
 class _DynamicPopoverContent extends StatefulWidget {
   const _DynamicPopoverContent({super.key, required this.popoverController, required this.initiallyIslandEnabled});
 
-  final ElSelectionController popoverController;
+  final SelectionController popoverController;
   final bool initiallyIslandEnabled;
 
   @override
@@ -129,7 +129,7 @@ class _DynamicPopoverContentState extends State<_DynamicPopoverContent> {
 
   @override
   Widget build(BuildContext context) {
-    return ElDocsSelection(
+    return DocsSelection(
       controller: widget.popoverController,
       child: Div(
         style: const Style(width: 280, height: 150, alignment: .topLeft),
@@ -152,7 +152,7 @@ class _DynamicPopoverContentState extends State<_DynamicPopoverContent> {
 ElTestPortalState _showMutablePopover(
   WidgetTester tester, {
   required GlobalKey<_MutablePopoverContentState> key,
-  required ElSelectionController controller,
+  required SelectionController controller,
 }) {
   final context = tester.element(find.byKey(_dialogTextKey));
   return ElTestPortal.of(context).show(
@@ -165,7 +165,7 @@ ElTestPortalState _showMutablePopover(
 class _MutablePopoverContent extends StatefulWidget {
   const _MutablePopoverContent({super.key, required this.controller});
 
-  final ElSelectionController controller;
+  final SelectionController controller;
 
   @override
   State<_MutablePopoverContent> createState() => _MutablePopoverContentState();
@@ -178,7 +178,7 @@ class _MutablePopoverContentState extends State<_MutablePopoverContent> {
 
   @override
   Widget build(BuildContext context) {
-    return ElDocsSelection(
+    return DocsSelection(
       controller: widget.controller,
       child: Div(
         style: const Style(width: 280, height: 150, alignment: .topLeft),
@@ -195,12 +195,12 @@ class _MutablePopoverContentState extends State<_MutablePopoverContent> {
   }
 }
 
-ElTestPortalState _showRichPopover(WidgetTester tester, ElSelectionController controller) {
+ElTestPortalState _showRichPopover(WidgetTester tester, SelectionController controller) {
   final context = tester.element(find.byKey(_dialogTextKey));
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(56, 72),
-    builder: (_) => ElDocsSelection(
+    builder: (_) => DocsSelection(
       controller: controller,
       child: const Div(
         key: _richPopoverKey,
@@ -230,7 +230,7 @@ ElTestPortalState _showRichPopover(WidgetTester tester, ElSelectionController co
 
 ElTestPortalState _showVirtualPopover(
   WidgetTester tester, {
-  required ElSelectionController popoverController,
+  required SelectionController popoverController,
   required ScrollController scrollController,
 }) {
   final context = tester.element(find.byKey(_dialogTextKey));
@@ -239,7 +239,7 @@ ElTestPortalState _showVirtualPopover(
     offset: const Offset(56, 72),
     builder: (_) => Div(
       style: Style(width: 300, height: 120),
-      child: ElDocsSelection(
+      child: DocsSelection(
         controller: popoverController,
         child: Scroll.sliver(
           controller: scrollController,
@@ -284,7 +284,7 @@ Future<void> _mouseDrag(WidgetTester tester, Offset from, Offset to) async {
   await tester.pump(const Duration(milliseconds: 16));
 }
 
-Future<void> _buildFourLayerCase(WidgetTester tester, {required ElSelectionController pageController}) async {
+Future<void> _buildFourLayerCase(WidgetTester tester, {required SelectionController pageController}) async {
   await tester.pumpWidget(_app(pageController));
   _showDialog(tester);
   await tester.pump();
@@ -296,7 +296,7 @@ Future<void> _buildFourLayerCase(WidgetTester tester, {required ElSelectionContr
 
 void main() {
   testWidgets('四层嵌套：popover 顺向拖选贯穿选区岛，不下溢到 dialog/page', (tester) async {
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     await _buildFourLayerCase(tester, pageController: pageController);
 
@@ -319,7 +319,7 @@ void main() {
   });
 
   testWidgets('四层嵌套：popover 反向拖选同样贯穿选区岛', (tester) async {
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     await _buildFourLayerCase(tester, pageController: pageController);
 
@@ -337,7 +337,7 @@ void main() {
   });
 
   testWidgets('四层嵌套：关闭 dialog owner 递归清理 popover 选区，不恢复到底层', (tester) async {
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     await tester.pumpWidget(_app(pageController));
     final dialogEntry = _showDialog(tester);
@@ -366,8 +366,8 @@ void main() {
   });
 
   testWidgets('四层嵌套：SelectionIsland.enabled 动态切换只改变内部起手权', (tester) async {
-    final pageController = ElSelectionController();
-    final popoverController = ElSelectionController();
+    final pageController = SelectionController();
+    final popoverController = SelectionController();
     final dynamicKey = GlobalKey<_DynamicPopoverContentState>();
     addTearDown(pageController.dispose);
     addTearDown(popoverController.dispose);
@@ -418,8 +418,8 @@ void main() {
   });
 
   testWidgets('四层嵌套：selection 中删除/插入 participant 后范围按现存文档序更新', (tester) async {
-    final pageController = ElSelectionController();
-    final popoverController = ElSelectionController();
+    final pageController = SelectionController();
+    final popoverController = SelectionController();
     final mutableKey = GlobalKey<_MutablePopoverContentState>();
     addTearDown(pageController.dispose);
     addTearDown(popoverController.dispose);
@@ -465,8 +465,8 @@ void main() {
   });
 
   testWidgets('四层嵌套：popover 富文本 inline/atomic 只写入自身 root', (tester) async {
-    final pageController = ElSelectionController();
-    final popoverController = ElSelectionController();
+    final pageController = SelectionController();
+    final popoverController = SelectionController();
     addTearDown(pageController.dispose);
     addTearDown(popoverController.dispose);
     await tester.pumpWidget(_app(pageController));
@@ -502,8 +502,8 @@ void main() {
   });
 
   testWidgets('四层嵌套：popover 当前虚拟行可重新拖选且不下溢', (tester) async {
-    final pageController = ElSelectionController();
-    final popoverController = ElSelectionController();
+    final pageController = SelectionController();
+    final popoverController = SelectionController();
     final scrollController = ScrollController();
     addTearDown(pageController.dispose);
     addTearDown(popoverController.dispose);
@@ -544,7 +544,7 @@ void main() {
   });
 
   testWidgets('四层嵌套：选区岛内起手拖向同层或祖先均不写入任何选区', (tester) async {
-    final pageController = ElSelectionController();
+    final pageController = SelectionController();
     addTearDown(pageController.dispose);
     await _buildFourLayerCase(tester, pageController: pageController);
 

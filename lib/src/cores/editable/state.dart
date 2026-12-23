@@ -68,7 +68,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   /// 横向拖动自动滚动感应带。
   @protected
-  double get horizontalAutoScrollBeltExtent => ElSelectionAutoScrollConfig.defaultHorizontalBeltExtent;
+  double get horizontalAutoScrollBeltExtent => SelectionAutoScrollConfig.defaultHorizontalBeltExtent;
 
   /// 是否允许用户交互选择文字。
   @protected
@@ -1359,7 +1359,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     }
     // 非 Web 的只读正文并入文档选区；Web 保留原生只读输入节点供浏览器复制。
     final host = _usesDocumentSelection
-        ? ElDocsSelection(
+        ? DocsSelection(
             enabled: _interactive,
             showHandles: enabledSelectionHandles && mobileSelectionPlatform,
             showMagnifier: enabledMagnifier,

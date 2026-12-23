@@ -63,7 +63,7 @@ void main() {
           style: Style(alignment: .topLeft),
           child: Div(
             style: Style(width: 200),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: const Div(
                 style: Style(fontSize: 13, lineHeight: 1.55),
                 child: '中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行',
@@ -84,7 +84,7 @@ void main() {
           style: Style(alignment: .topLeft),
           child: Div(
             style: Style(width: 300),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: const Div(
                 style: Style(fontSize: 13, lineHeight: 1.55),
                 child: [
@@ -145,7 +145,7 @@ void main() {
           style: Style(alignment: .topLeft),
           child: Div(
             style: Style(width: 200),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: const Div(
                 style: Style(fontSize: 13, lineHeight: 1.55),
                 child: '中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行',

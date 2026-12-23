@@ -36,7 +36,7 @@ void main() {
     testWidgets('文本内容变化后 selectionTextLength 反映新值', (tester) async {
       const hostKey = ValueKey('selection-text-replacement');
       Widget build(String text) => _app(
-        ElDocsSelection(
+        DocsSelection(
           child: Div(key: hostKey, child: text),
         ),
       );
@@ -61,11 +61,11 @@ void main() {
 
   group('participant geometry cache', () {
     testWidgets('handle 稳态拖动保持固定端与有效选区', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Column(
               crossAxisAlignment: .start,
@@ -102,7 +102,7 @@ void main() {
     });
 
     testWidgets('viewport 滚动后端点使用新几何', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       final scrollController = ScrollController();
       addTearDown(controller.dispose);
       addTearDown(scrollController.dispose);
@@ -110,7 +110,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: controller,
               child: Scroll(
                 controller: scrollController,
@@ -164,7 +164,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 240),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: Scroll(
                 controller: controller,
                 children: [
@@ -207,7 +207,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 800, height: 600),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: Scroll(
                 controller: controller,
                 children: const [

@@ -33,11 +33,11 @@ const _b = Key('b');
 
 void main() {
   testWidgets('两段之间的垂直空隙：保留活动行带并按横坐标更新范围', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([_text(_a, 'alpha one'), const Div(style: Style(height: 40)), _text(_b, 'bravo two')]),
         ),
@@ -56,13 +56,13 @@ void main() {
   });
 
   testWidgets('指针越出首末块时沿用原行带，横向移动仍改变范围', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Div(
               style: Style(padding: const EdgeInsets.symmetric(vertical: 60)),
@@ -98,8 +98,8 @@ void main() {
     const r3 = Key('r3');
     const r4 = Key('r4');
 
-    Widget twoColumns(ElSelectionController controller) => _app(
-      ElDocsSelection(
+    Widget twoColumns(SelectionController controller) => _app(
+      DocsSelection(
         controller: controller,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -121,7 +121,7 @@ void main() {
     );
 
     testWidgets('从左栏中部向下拖到左栏下方空白：按左栏活动行横坐标更新，右栏无选区', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(twoColumns(controller));
       final left = tester.getRect(_k(l2));
@@ -139,7 +139,7 @@ void main() {
     });
 
     testWidgets('从左栏中部拖到右栏中部：左栏起点之后全部 + 右栏开头到落点', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(twoColumns(controller));
       await mouseDrag(tester, caretPoint(tester, _k(l1), 3), caretPoint(tester, _k(r2), 4));
@@ -162,11 +162,11 @@ void main() {
       style: const Style(padding: EdgeInsets.all(16)),
       child: _column([_text(first, a), _text(second, b)]),
     );
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([
             _text(title, 'page title', style: const Style(fontSize: 20, lineHeight: 1, width: 460)),
@@ -203,11 +203,11 @@ void main() {
 
   testWidgets('同一行两个行内块之间的横向间隙：取横向最近的块', (tester) async {
     const head = Key('head');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([
             _text(head, 'head'),
@@ -242,7 +242,7 @@ void main() {
   testWidgets('不同高度的行内块共边时，按行带与包含关系取点', (tester) async {
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -274,11 +274,11 @@ void main() {
   testWidgets('Stack：指针在全部子盒之外时选最近分支，不退回起手所在的正文分支', (tester) async {
     const body = Key('body');
     const note = Key('note');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Div(
             style: Style(width: 400, height: 200),
@@ -315,7 +315,7 @@ void main() {
   testWidgets('Stack 重叠处始终解析到绘制最上层的分支', (tester) async {
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           child: Div(
             style: Style(width: 300, height: 100),
             child: Stack(
@@ -340,11 +340,11 @@ void main() {
   });
 
   testWidgets('行尾右侧空白（同一行带内）解析到该行行尾，不是下一行开头', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _text(_a, 'short\nsecond line', style: const Style(fontSize: 20, lineHeight: 1, width: 300)),
         ),
@@ -363,11 +363,11 @@ void main() {
 
   testWidgets('RTL 段落：视觉行尾一侧的空白解析到逻辑末尾', (tester) async {
     const text = 'אבג דהו';
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _text(
             _a,
@@ -397,11 +397,11 @@ void main() {
   });
 
   testWidgets('同一空白点沿用各自路径最近经过的活动行带', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -434,7 +434,7 @@ void main() {
     Widget build(List<int> order, double spacing) => _app(
       Div(
         style: Style(width: 300, height: 120),
-        child: ElDocsSelection(
+        child: DocsSelection(
           child: Scroll(
             controller: scroll,
             children: [
@@ -476,14 +476,14 @@ void main() {
 
   testWidgets('Transform.scale(2) 下命中与偏移正确', (tester) async {
     const style = Style(fontSize: 10, lineHeight: 1);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     // 整页缩放：Transform 在文档根外面，根与内容一起放大。
     await tester.pumpWidget(
       _app(
         Div(
           style: Style(transform: Transform.scale(2), transformOrigin: Alignment.topLeft),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: _column([_text(_a, 'alpha one', style: style), _text(_b, 'bravo two', style: style)]),
           ),

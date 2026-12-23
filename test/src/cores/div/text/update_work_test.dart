@@ -381,7 +381,7 @@ void main() {
   });
 
   testWidgets('选择覆盖层与同宽换字、缩短范围继续通知并保持正确主配置', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     final key = GlobalKey();
     final changes = <String?>[];
@@ -389,7 +389,7 @@ void main() {
       textDirection: .ltr,
       child: TestFrame(
         alignment: .topLeft,
-        child: ElDocsSelection(
+        child: DocsSelection(
           controller: controller,
           onSelectionChanged: changes.add,
           child: Div(

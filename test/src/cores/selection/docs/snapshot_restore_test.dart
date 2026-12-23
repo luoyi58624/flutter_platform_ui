@@ -13,7 +13,7 @@ void main() {
   testWidgets('句柄跨节点后在重排和滚动后恢复原 Unicode 端点', (tester) async {
     const selected = 'A👩🏽‍💻e\u0301';
     const first = '${selected}Z';
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     final inset = ValueNotifier(0.0);
     addTearDown(controller.dispose);
@@ -28,7 +28,7 @@ void main() {
           style: Style(alignment: Alignment.topLeft),
           child: Div(
             style: Style(width: 320, height: 180),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: controller,
               onSelectionChanged: changes.add,
               child: Scroll(

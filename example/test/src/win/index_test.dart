@@ -70,9 +70,9 @@ void main() {
   testWidgets('连续反向框选 120 帧只变更命中项，图标不重排，远处图层复用', (tester) async {
     await tester.pumpWidget(winTestApp());
     await tester.pumpAndSettle();
-    final selection = tester.widget<ElBoxSelection>(find.byType(ElBoxSelection)).controller!;
-    final items = find.byType(ElBoxSelectable);
-    final tiles = tester.widgetList<ElBoxSelectable>(items).toList();
+    final selection = tester.widget<BoxSelection>(find.byType(BoxSelection)).controller!;
+    final items = find.byType(BoxSelectable);
+    final tiles = tester.widgetList<BoxSelectable>(items).toList();
     final renders = tester
         .renderObjectList<RenderDiv>(
           find.byWidgetPredicate(
@@ -90,7 +90,7 @@ void main() {
     final previous = debugOnRebuildDirtyWidget;
     debugOnRebuildDirtyWidget = (element, builtOnce) {
       previous?.call(element, builtOnce);
-      if (element.widget is ElBoxSelectable) rebuilds++;
+      if (element.widget is BoxSelectable) rebuilds++;
     };
     addTearDown(() => debugOnRebuildDirtyWidget = previous);
     final gesture = await tester.startGesture(const Offset(350, 300), kind: PointerDeviceKind.mouse);
@@ -104,7 +104,7 @@ void main() {
     expect(selection.selectedCount, 9);
     expect(rebuilds, 0);
     expect([for (final r in renders) r.debugLayoutCount], layouts);
-    expect(tester.widgetList<ElBoxSelectable>(items), tiles);
+    expect(tester.widgetList<BoxSelectable>(items), tiles);
     expect(untouched.debugLayer!.firstChild, same(layer));
     await tester.tapAt(const Offset(330, 360), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
@@ -121,8 +121,8 @@ void main() {
 
     await click(tile);
     await tester.pump(const Duration(milliseconds: 400));
-    final selection = tester.widget<ElBoxSelection>(find.byType(ElBoxSelection)).controller!;
-    final value = tester.widget<ElBoxSelectable>(find.ancestor(of: tile, matching: find.byType(ElBoxSelectable))).value;
+    final selection = tester.widget<BoxSelection>(find.byType(BoxSelection)).controller!;
+    final value = tester.widget<BoxSelectable>(find.ancestor(of: tile, matching: find.byType(BoxSelectable))).value;
     expect(selection.selectedValues, {value});
     await tester.tapAt(const Offset(400, 100), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();

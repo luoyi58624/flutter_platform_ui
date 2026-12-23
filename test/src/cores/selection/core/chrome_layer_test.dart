@@ -86,7 +86,7 @@ Widget _selectionWithControls({
   bool showToolbar = true,
 }) => withSelectionProbe(
   showMagnifier ? _MagnifierComponents() : controls,
-  ElDocsSelection(
+  DocsSelection(
     longPressDelay: const Duration(milliseconds: 10),
     longPressSelection: .paragraph,
     showHandles: true,
@@ -189,10 +189,10 @@ Future<void> _showMobileChrome(WidgetTester tester, Key textKey) async {
 
 void main() {
   testWidgets('页面句柄独立挂载，后开的 dialog 遮挡句柄，清选区后摘除', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        child: ElDocsSelection(
+        child: DocsSelection(
           longPressDelay: const Duration(milliseconds: 10),
           longPressSelection: .paragraph,
           showHandles: true,
@@ -254,7 +254,7 @@ void main() {
         child: SelectionChromeSlotHost(
           child: Div(
             style: const Style(width: 260, height: 120, padding: .all(8)),
-            child: ElDocsSelection(
+            child: DocsSelection(
               longPressDelay: const Duration(milliseconds: 10),
               longPressSelection: .paragraph,
               showHandles: true,
@@ -357,7 +357,7 @@ void main() {
             enabled: visible && ElTestPortal.isOpenOf(context),
             child: Offstage(
               offstage: !visible,
-              child: ElDocsSelection(
+              child: DocsSelection(
                 longPressDelay: const Duration(milliseconds: 10),
                 longPressSelection: .paragraph,
                 showHandles: true,
@@ -403,7 +403,7 @@ void main() {
         child: Div(
           style: const Style(width: 420, height: 260, alignment: .topLeft),
           event: Event(onTap: (_) => taps.add('page')),
-          child: ElDocsSelection(
+          child: DocsSelection(
             longPressDelay: const Duration(milliseconds: 10),
             longPressSelection: .paragraph,
             showHandles: true,
@@ -448,7 +448,7 @@ void main() {
           onDragEnd: (_) => dragEnd++,
           onTap: (_) => taps++,
         ),
-        child: ElDocsSelection(
+        child: DocsSelection(
           longPressDelay: const Duration(milliseconds: 10),
           longPressSelection: .paragraph,
           showHandles: true,
@@ -494,7 +494,7 @@ void main() {
           builder: (context, setState) {
             update = setState;
             return visible
-                ? ElDocsSelection(
+                ? DocsSelection(
                     longPressDelay: const Duration(milliseconds: 10),
                     longPressSelection: .paragraph,
                     showHandles: true,
@@ -554,7 +554,7 @@ void main() {
       _app(
         child: Div(
           style: Style(width: 420, height: 120),
-          child: ElDocsSelection(
+          child: DocsSelection(
             longPressDelay: const Duration(milliseconds: 10),
             longPressSelection: .paragraph,
             showHandles: true,
@@ -616,7 +616,7 @@ void main() {
             update = setState;
             return Div(
               style: Style(transform: .translate(dx, 0)),
-              child: ElDocsSelection(
+              child: DocsSelection(
                 longPressDelay: const Duration(milliseconds: 10),
                 longPressSelection: .paragraph,
                 showHandles: true,
@@ -658,7 +658,7 @@ void main() {
     late StateSetter update;
     await tester.pumpWidget(
       _app(
-        child: ElDocsSelection(
+        child: DocsSelection(
           longPressDelay: const Duration(milliseconds: 10),
           longPressSelection: .paragraph,
           showHandles: true,
@@ -700,7 +700,7 @@ void main() {
     var dy = 0.0;
     late StateSetter update;
     final document = RepaintBoundary(
-      child: ElDocsSelection(
+      child: DocsSelection(
         longPressDelay: const Duration(milliseconds: 10),
         longPressSelection: .paragraph,
         showHandles: true,

@@ -23,7 +23,7 @@ class SelectionPage extends StatefulWidget {
 
 class _SelectionPageState extends State<SelectionPage> {
   final _article = SelectionPage.loadArticle();
-  final _selection = ElSelectionController();
+  final _selection = SelectionController();
 
   @override
   void dispose() {
@@ -51,7 +51,7 @@ class _SelectionPageState extends State<SelectionPage> {
         if (paragraphs == null) {
           return Center(child: Text(snapshot.hasError ? '文章加载失败' : '正在加载文章…'));
         }
-        final article = ElDocsSelection(
+        final article = DocsSelection(
           controller: _selection,
           child: LayoutBuilder(
             builder: (_, constraints) {

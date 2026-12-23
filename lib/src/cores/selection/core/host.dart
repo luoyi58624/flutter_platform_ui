@@ -15,7 +15,7 @@ import '../../../components/index.dart';
 import '../../../official_widgets.dart';
 import '../../div/index.dart' hide Animation;
 import '../../image/index.dart' show Image;
-import '../../magnifier/index.dart' show ElMagnifier;
+import '../../magnifier/index.dart' show Magnifier;
 import '../../menu/index.dart';
 import '../../popup/geometry.dart';
 import '../../popup/index.dart' show Popup, PopupState;

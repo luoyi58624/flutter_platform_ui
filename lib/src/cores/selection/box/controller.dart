@@ -17,9 +17,9 @@ abstract interface class _BoxSelectionDelegate {
 /// 实验性对象框选控制器；稳定值跨虚拟卸载保留，由业务清空或取消选择。
 ///
 /// 仅用于试验验证，不适用于生产环境。
-class ElBoxSelectionController extends ChangeNotifier {
+class BoxSelectionController extends ChangeNotifier {
   /// 创建独立保存稳定对象值的空框选控制器。
-  ElBoxSelectionController();
+  BoxSelectionController();
 
   final Set<Object> _selected = <Object>{};
   late final Set<Object> _view = UnmodifiableSetView(_selected);
@@ -103,7 +103,7 @@ class ElBoxSelectionController extends ChangeNotifier {
   // 一个控制器只绑定一个框选根，避免手势互相覆盖。
   void _bind(_BoxSelectionDelegate delegate) {
     if (_delegate != null && !identical(delegate, _delegate)) {
-      throw StateError('ElBoxSelectionController 只能绑定一个 ElBoxSelection。');
+      throw StateError('BoxSelectionController 只能绑定一个 BoxSelection。');
     }
     _delegate = delegate;
   }

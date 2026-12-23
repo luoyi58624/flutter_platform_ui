@@ -92,8 +92,8 @@ class const SelectionSessionPolicy({
   final bool placeCaretOutsideRangeOnMouseDown = false,
   final bool touchCaretDrag = false,
   final Set<PointerDeviceKind>? precisePointerKinds,
-  final ElSelectionAutoScrollConfig touchAutoScroll = ElSelectionAutoScrollConfig.touch,
-  final ElSelectionAutoScrollConfig? mouseAutoScroll,
+  final SelectionAutoScrollConfig touchAutoScroll = SelectionAutoScrollConfig.touch,
+  final SelectionAutoScrollConfig? mouseAutoScroll,
 }) {
   bool matches(SelectionSessionPolicy other) =>
       dragThreshold == other.dragThreshold &&

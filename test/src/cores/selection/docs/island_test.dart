@@ -40,9 +40,9 @@ void main() {
   const keyM = Key('island-text');
   const keyB = Key('text-b');
 
-  Widget host(ElSelectionController controller) {
+  Widget host(SelectionController controller) {
     return _app(
-      ElDocsSelection(
+      DocsSelection(
         controller: controller,
         child: const Column(
           mainAxisSize: MainAxisSize.min,
@@ -60,7 +60,7 @@ void main() {
   }
 
   testWidgets('内不出岛：鼠标拖拽起手在岛内，外层选区不 arm', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(host(controller));
 
     final mid = tester.getCenter(find.byKey(keyM));
@@ -70,7 +70,7 @@ void main() {
   });
 
   testWidgets('内不出岛：触摸长按在岛内不进入选中', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(host(controller));
 
     final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
@@ -84,7 +84,7 @@ void main() {
   });
 
   testWidgets('外可进岛：从岛外扫过岛，外层选区包含岛内文本', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(host(controller));
 
     final start = tester.getTopLeft(find.byKey(keyA)) + const Offset(4, 6);
@@ -98,7 +98,7 @@ void main() {
   });
 
   testWidgets('岛内按下和取消保留外层选区，点击成立后清除', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(host(controller));
 
     final start = tester.getTopLeft(find.byKey(keyA)) + const Offset(4, 6);

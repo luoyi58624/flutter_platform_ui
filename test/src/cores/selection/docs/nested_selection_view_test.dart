@@ -36,20 +36,20 @@ const _deepKey = Key('deep-text');
 
 /// 外层（全局）+ 内层（组件自带）双包裹结构。
 Widget _nested({
-  required ElSelectionController outer,
-  required ElSelectionController inner,
+  required SelectionController outer,
+  required SelectionController inner,
   bool outerEnabled = true,
   bool innerEnabled = true,
   ValueChanged<String?>? onInnerSelectionChanged,
   Widget Function(Widget inner)? wrapInner,
 }) {
-  final innerRoot = ElDocsSelection(
+  final innerRoot = DocsSelection(
     controller: inner,
     enabled: innerEnabled,
     onSelectionChanged: onInnerSelectionChanged,
     child: const Div(child: 'bravo two', key: _innerKey),
   );
-  return ElDocsSelection(
+  return DocsSelection(
     enabled: outerEnabled,
     controller: outer,
     child: Column(
@@ -113,8 +113,8 @@ Offset _end(WidgetTester tester, Key key) => tester.getRect(find.byKey(key)).cen
 
 void main() {
   testWidgets('嵌套根并入外层文档：外层全选包含内层，内层控制器只看自己的子树', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner)));
@@ -145,8 +145,8 @@ void main() {
   });
 
   testWidgets('外层拖选跨过内层时连续选中内层内容', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner)));
@@ -157,8 +157,8 @@ void main() {
   });
 
   testWidgets('内层起手拖动由外层处理，可以拖出内层', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner)));
@@ -174,8 +174,8 @@ void main() {
   });
 
   testWidgets('部分选中时内层控制器只给出子树内的片段', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner)));
@@ -189,8 +189,8 @@ void main() {
   });
 
   testWidgets('按下内层后内层根持焦，Ctrl+A 只选中内层；按下外层后焦点回到外层', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner)));
@@ -216,8 +216,8 @@ void main() {
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner)));
@@ -238,8 +238,8 @@ void main() {
   });
 
   testWidgets('外层禁用时内层成为独立文档，恢复后重新并入外层', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     final changes = <String?>[];
     var notifications = 0;
     inner.addListener(() => notifications++);
@@ -294,8 +294,8 @@ void main() {
   });
 
   testWidgets('内层禁用时内容不参与任何文档', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner, innerEnabled: false)));
@@ -307,8 +307,8 @@ void main() {
   });
 
   testWidgets('启用的选区岛内的文档根保持独立，关闭选区岛后并入外层', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     var island = true;
@@ -346,8 +346,8 @@ void main() {
   });
 
   testWidgets('不同浮层里的文档根不并入下面的文档', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(
@@ -373,28 +373,28 @@ void main() {
   });
 
   testWidgets('三层嵌套都并入最外层文档，各层控制器与 Ctrl+A 只覆盖各自的子树', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
-    final deep = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
+    final deep = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     addTearDown(deep.dispose);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: outer,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(child: 'alpha one', key: _outerTopKey),
-              ElDocsSelection(
+              DocsSelection(
                 controller: inner,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Div(child: 'bravo two', key: _innerKey),
-                    ElDocsSelection(
+                    DocsSelection(
                       controller: deep,
                       child: const Div(child: 'delta four', key: _deepKey),
                     ),
@@ -433,8 +433,8 @@ void main() {
   });
 
   testWidgets('嵌套根卸载后外层文档照常工作，不残留焦点范围', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     var showInner = true;
@@ -464,8 +464,8 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final probe = SelectionProbeControls();
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(withSelectionProbe(probe, _nested(outer: outer, inner: inner))));
@@ -493,15 +493,15 @@ void main() {
   });
 
   testWidgets('内层 onSelectionChanged 只在内层子树内的选中文本变化时触发', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     final outerChanges = <String?>[];
     final innerChanges = <String?>[];
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: outer,
           onSelectionChanged: outerChanges.add,
           child: Column(
@@ -509,7 +509,7 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(child: 'alpha one', key: _outerTopKey),
-              ElDocsSelection(
+              DocsSelection(
                 controller: inner,
                 onSelectionChanged: innerChanges.add,
                 child: const Div(child: 'bravo two', key: _innerKey),
@@ -546,8 +546,8 @@ void main() {
   });
 
   testWidgets('在内层按下、拖到外层后松开，再按 Ctrl+A 选中内层子树', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(_app(_nested(outer: outer, inner: inner)));
@@ -563,8 +563,8 @@ void main() {
   });
 
   testWidgets('拖选进行中把外层设为禁用：手势撤销，内层独立，无残留高亮', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     var enabled = true;
@@ -618,8 +618,8 @@ void main() {
 
   for (final (outerBelt, innerBelt, scrolls) in [(0.0, 100.0, false), (100.0, 0.0, true)]) {
     testWidgets('内层设置的自动滚动感应带与外层不同：并入后按外层配置（外层 $outerBelt，内层 $innerBelt）', (tester) async {
-      final outer = ElSelectionController();
-      final inner = ElSelectionController();
+      final outer = SelectionController();
+      final inner = SelectionController();
       final scroll = ScrollController();
       addTearDown(outer.dispose);
       addTearDown(inner.dispose);
@@ -629,7 +629,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: ElDocsSelection(
+            child: DocsSelection(
               verticalAutoScrollBeltExtent: outerBelt,
 
               controller: outer,
@@ -637,7 +637,7 @@ void main() {
                 controller: scroll,
                 children: [
                   const Div(key: _outerTopKey, style: style, child: 'alpha one'),
-                  ElDocsSelection(
+                  DocsSelection(
                     verticalAutoScrollBeltExtent: innerBelt,
 
                     controller: inner,
@@ -676,8 +676,8 @@ void main() {
   }
 
   testWidgets('内层含 builder 列表：Ctrl+A 按内层视口收集新可见条目', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
     final scroll = ScrollController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
@@ -685,7 +685,7 @@ void main() {
     const style = Style(fontSize: 20, lineHeight: 1);
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: outer,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -694,7 +694,7 @@ void main() {
               const Div(key: _outerTopKey, style: style, child: 'alpha one'),
               Div(
                 style: Style(width: 300, height: 100),
-                child: ElDocsSelection(
+                child: DocsSelection(
                   controller: inner,
                   child: Scroll.sliver(
                     controller: scroll,
@@ -753,8 +753,8 @@ void main() {
     const copyButton = Key('copy-button');
     const body = Style(fontSize: 20, lineHeight: 1);
     final clipboard = mockClipboard(tester);
-    final page = ElSelectionController();
-    final preview = ElSelectionController();
+    final page = SelectionController();
+    final preview = SelectionController();
     final code = [for (var i = 0; i < 20; i++) 'code line $i'].join('\n');
     addTearDown(page.dispose);
     addTearDown(preview.dispose);
@@ -763,7 +763,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 640, height: 400),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: page,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -776,7 +776,7 @@ void main() {
                         children: [
                           const Div(key: intro, style: body, child: 'intro text'),
                           // 代码预览：自带文档根，只读代码视图 + 不可选的复制按钮。
-                          ElDocsSelection(
+                          DocsSelection(
                             controller: preview,
                             child: Stack(
                               children: [

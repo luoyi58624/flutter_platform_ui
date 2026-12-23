@@ -15,10 +15,10 @@ Widget _host(Widget child) => Directionality(
 );
 
 Widget _cards(
-  ElBoxSelectionController controller, {
+  BoxSelectionController controller, {
   ValueChanged<({Set<Object> added, Set<Object> removed, int selectedCount})>? changed,
   bool enabled = true,
-}) => ElBoxSelection(
+}) => BoxSelection(
   controller: controller,
   enabled: enabled,
   onSelectionChanged: changed,
@@ -27,7 +27,7 @@ Widget _cards(
     runSpacing: 10,
     children: [
       for (var i = 0; i < 8; i++)
-        ElBoxSelectable(
+        BoxSelectable(
           key: ValueKey(i),
           value: i,
           style: Style(width: 80, height: 50, bgColor: Color(0xffeeeeee)),
@@ -71,7 +71,7 @@ void main() {
   });
 
   testWidgets('无 key 对象重排不会误报重复值，选中样式随稳定值迁移', (tester) async {
-    final selection = ElBoxSelectionController();
+    final selection = BoxSelectionController();
     addTearDown(selection.dispose);
     var reversed = false;
     late StateSetter rebuild;
@@ -80,12 +80,12 @@ void main() {
         StatefulBuilder(
           builder: (_, setState) {
             rebuild = setState;
-            return ElBoxSelection(
+            return BoxSelection(
               controller: selection,
               child: Row(
                 children: [
                   for (final value in reversed ? ['b', 'a'] : ['a', 'b'])
-                    ElBoxSelectable(
+                    BoxSelectable(
                       value: value,
                       style: Style(width: 80, height: 60),
                       selectedStyle: Style(bgColor: Color(0xff2288ee)),
@@ -115,11 +115,11 @@ void main() {
   testWidgets('同一框选根中重复 value 明确报错', (tester) async {
     await tester.pumpWidget(
       _host(
-        ElBoxSelection(
+        BoxSelection(
           child: Row(
             children: [
-              ElBoxSelectable(value: 'same', style: Style(width: 40, height: 40)),
-              ElBoxSelectable(value: 'same', style: Style(width: 40, height: 40)),
+              BoxSelectable(value: 'same', style: Style(width: 40, height: 40)),
+              BoxSelectable(value: 'same', style: Style(width: 40, height: 40)),
             ],
           ),
         ),
@@ -130,13 +130,13 @@ void main() {
 
   for (final reverse in [false, true]) {
     testWidgets('横向框选 reverse=$reverse 随自动滚动延伸', (tester) async {
-      final selection = ElBoxSelectionController();
+      final selection = BoxSelectionController();
       final scroll = ScrollController();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
       await tester.pumpWidget(
         _host(
-          ElBoxSelection(
+          BoxSelection(
             controller: selection,
             child: Scroll.sliver(
               controller: scroll,
@@ -146,7 +146,7 @@ void main() {
               slivers: [
                 MountedSliver(
                   itemCount: 1000,
-                  itemBuilder: (_, i) => ElBoxSelectable(value: i, style: Style(width: 40, height: 100)),
+                  itemBuilder: (_, i) => BoxSelectable(value: i, style: Style(width: 40, height: 100)),
                 ),
               ],
             ),
@@ -170,14 +170,14 @@ void main() {
   }
 
   testWidgets('十万虚拟对象全选只取可见项，不包含缓存且不额外调用 builder', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     var builds = 0;
     await tester.pumpWidget(
       _host(
-        ElBoxSelection(
+        BoxSelection(
           controller: controller,
           child: Scroll.sliver(
             controller: scroll,
@@ -187,7 +187,7 @@ void main() {
                 itemCount: 100000,
                 itemBuilder: (_, i) {
                   builds++;
-                  return ElBoxSelectable(key: ValueKey(i), value: i, style: Style(height: 40, width: 200));
+                  return BoxSelectable(key: ValueKey(i), value: i, style: Style(height: 40, width: 200));
                 },
               ),
             ],
@@ -212,14 +212,14 @@ void main() {
   });
 
   testWidgets('虚拟拖选滚动新挂载项首次绘制就选中，释放指针立即停滚', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final painted = <int, bool>{};
     await tester.pumpWidget(
       _host(
-        ElBoxSelection(
+        BoxSelection(
           controller: controller,
           child: Scroll.sliver(
             controller: scroll,
@@ -227,7 +227,7 @@ void main() {
             slivers: [
               MountedSliver(
                 itemCount: 10000,
-                itemBuilder: (_, i) => ElBoxSelectable(
+                itemBuilder: (_, i) => BoxSelectable(
                   key: ValueKey(i),
                   value: i,
                   style: Style(height: 40, width: 200),
@@ -263,16 +263,16 @@ void main() {
   });
 
   testWidgets('尺寸样式改变排布后同次拖选不抖动，下次拖动使用新布局', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _host(
-        ElBoxSelection(
+        BoxSelection(
           controller: controller,
           child: Column(
             children: [
               for (var i = 0; i < 4; i++)
-                ElBoxSelectable(value: i, style: Style(width: 200, height: 40), selectedStyle: Style(height: 60)),
+                BoxSelectable(value: i, style: Style(width: 200, height: 40), selectedStyle: Style(height: 60)),
             ],
           ),
         ),
@@ -293,7 +293,7 @@ void main() {
   });
 
   test('对象集合视图保持实时与只读，重复命令不通知', () {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     final view = controller.selectedValues;
     var calls = 0;
     controller.addListener(() => calls++);
@@ -321,7 +321,7 @@ void main() {
   });
 
   testWidgets('框选四个对象，只发布新增项，选中样式驱动完整边框', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     addTearDown(controller.dispose);
     final changes = <({Set<Object> added, Set<Object> removed, int selectedCount})>[];
     await tester.pumpWidget(_host(_cards(controller, changed: changes.add)));
@@ -339,7 +339,7 @@ void main() {
   });
 
   testWidgets('点击替换、Ctrl 切换、Shift 加选与 Esc 清空', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_host(_cards(controller)));
     await tester.tap(find.byKey(ValueKey(0)), kind: PointerDeviceKind.mouse);
@@ -362,24 +362,24 @@ void main() {
   });
 
   testWidgets('内外文档根与显式 text 无法穿过硬边界，禁用框选后仍禁选文字', (tester) async {
-    final outer = ElSelectionController();
-    final inner = ElSelectionController();
-    final box = ElBoxSelectionController();
+    final outer = SelectionController();
+    final inner = SelectionController();
+    final box = BoxSelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     addTearDown(box.dispose);
     for (final enabled in [true, false]) {
       await tester.pumpWidget(
         _host(
-          ElDocsSelection(
+          DocsSelection(
             controller: outer,
             child: Column(
               children: [
                 Div(child: '之前'),
-                ElBoxSelection(
+                BoxSelection(
                   controller: box,
                   enabled: enabled,
-                  child: ElDocsSelection(
+                  child: DocsSelection(
                     controller: inner,
                     child: Div(
                       style: Style(userSelect: .text),

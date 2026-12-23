@@ -36,7 +36,7 @@ void main() {
   testWidgets('拖选从第 3 段延伸到第 4 段只通知这两段', (tester) async {
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,10 +80,10 @@ void main() {
 
   testWidgets('多行文本相邻行的高亮上下无缝相接', (tester) async {
     const key = Key('multi-line');
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(key: key, child: 'first\nsecond\nthird', style: Style(lineHeight: 2)),
         ),
@@ -112,10 +112,10 @@ void main() {
     const key = Key('inherited');
     const background = Color(0xFF2468AC);
     const foreground = Color(0xFFFDB975);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: const Div(
             style: Style(

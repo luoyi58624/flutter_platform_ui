@@ -53,8 +53,8 @@ Future<void> _moveInSteps(WidgetTester tester, TestGesture gesture, Offset from,
   }
 }
 
-Widget _single(SelectionProbeControls probe, ElSelectionController controller, String text) =>
-    _app(withSelectionProbe(probe, ElDocsSelection(controller: controller, child: _text(_p, text))));
+Widget _single(SelectionProbeControls probe, SelectionController controller, String text) =>
+    _app(withSelectionProbe(probe, DocsSelection(controller: controller, child: _text(_p, text))));
 
 Offset _atOffset(WidgetTester tester, int offset) {
   final participant = selectionRoots(tester).single.registry.ordered.single;
@@ -66,7 +66,7 @@ void main() {
   for (final tapCount in [2, 3]) {
     testWidgets('触摸连续 $tapCount 次点击不选中内容，随后长按仍能选词', (tester) async {
       final probe = SelectionProbeControls();
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(_single(probe, controller, 'hello world again'));
       final point = glyphCenter(tester, _k(_p), 7);
@@ -92,7 +92,7 @@ void main() {
 
   testWidgets('长按选词，抬手后出现两个句柄与工具条', (tester) async {
     final probe = SelectionProbeControls();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_single(probe, controller, 'hello world again'));
 
@@ -118,7 +118,7 @@ void main() {
   });
 
   testWidgets('触摸长按保留完整的扩展汉字', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_single(SelectionProbeControls(), controller, '甲乙𠮷丙'));
 
@@ -129,7 +129,7 @@ void main() {
   });
 
   testWidgets('长按向前拖选时按完整的扩展汉字推进', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_single(SelectionProbeControls(), controller, '甲乙𠮷丙'));
 
@@ -147,7 +147,7 @@ void main() {
     (SelectionHandleSide.start, 'lead\u200b e\u0301', 'e\u0301'),
   ]) {
     testWidgets('句柄缩到固定端时保留完整字素 $grapheme', (tester) async {
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(_single(SelectionProbeControls(), controller, text));
       controller.selectAll();
@@ -163,7 +163,7 @@ void main() {
 
   testWidgets('长按后拖动按词扩展：越过起点反向、最少保留 1 字符、跨换行黏滞', (tester) async {
     final probe = SelectionProbeControls();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_single(probe, controller, 'one two three four'));
 
@@ -204,7 +204,7 @@ void main() {
 
   testWidgets('句柄拖过另一端时交换角色，同一指针持续有效', (tester) async {
     final probe = SelectionProbeControls();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_single(probe, controller, 'one two three four'));
     final hold = await _longPress(tester, glyphCenter(tester, _k(_p), 5));
@@ -234,7 +234,7 @@ void main() {
 
   testWidgets('句柄拖到视口边缘触发自动滚动；端点滚出视口时句柄隐藏，回来后恢复', (tester) async {
     final probe = SelectionProbeControls();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -245,7 +245,7 @@ void main() {
           style: Style(width: 400, height: 200),
           child: withSelectionProbe(
             probe,
-            ElDocsSelection(
+            DocsSelection(
               controller: controller,
               child: Scroll(
                 controller: scroll,
@@ -292,7 +292,7 @@ void main() {
 
   testWidgets('拖动中被拖的句柄视觉隐藏，手势不中断，抬手后恢复', (tester) async {
     final probe = SelectionProbeControls();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_single(probe, controller, 'one two three four'));
     final hold = await _longPress(tester, glyphCenter(tester, _k(_p), 5));
@@ -322,7 +322,7 @@ void main() {
 
   testWidgets('长按拖动中手指在同一字符内移动，放大镜继续跟随手指', (tester) async {
     final probe = SelectionProbeControls();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_single(probe, controller, 'one two three four'));
 

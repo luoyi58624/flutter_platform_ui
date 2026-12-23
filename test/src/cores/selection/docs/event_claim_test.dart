@@ -24,7 +24,7 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 
 void main() {
   testWidgets('userSelect none 内移动不武装文本选中，按钮 Tap 链保持完整', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     var tapDowns = 0;
     var tapUps = 0;
@@ -34,7 +34,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Column(
             crossAxisAlignment: .start,
@@ -78,7 +78,7 @@ void main() {
   });
 
   testWidgets('后代 DragStart.stop 只截断 Selection 拖选，后代自身 Tap 保持完整', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     var descendantDragStarts = 0;
     var descendantTaps = 0;
@@ -86,7 +86,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElDocsSelection(
+        DocsSelection(
           controller: controller,
           child: Div(
             key: targetKey,
@@ -128,7 +128,7 @@ void main() {
   });
 
   testWidgets('桌面字符拖选同步 eager：祖先后续 raw 终止，winner 自身拖选到 up', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     var ancestorMoves = 0;
     var ancestorUps = 0;
@@ -139,7 +139,7 @@ void main() {
         Div(
           style: const Style(width: 320, height: 80),
           event: Event(onPointerMove: (_) => ancestorMoves++, onPointerUp: (_) => ancestorUps++),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: const Div(key: textKey, style: Style(width: 280, fontSize: 18), child: 'alpha beta gamma delta'),
           ),
@@ -175,7 +175,7 @@ void main() {
   });
 
   testWidgets('block 框选同步 eager 后仍由 winner 完成框选与终态', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     addTearDown(controller.dispose);
     var ancestorMoves = 0;
     var ancestorUps = 0;
@@ -186,9 +186,9 @@ void main() {
         Div(
           style: const Style(width: 320, height: 160),
           event: Event(onPointerMove: (_) => ancestorMoves++, onPointerUp: (_) => ancestorUps++),
-          child: ElBoxSelection(
+          child: BoxSelection(
             controller: controller,
-            child: const ElBoxSelectable(
+            child: const BoxSelectable(
               value: 'atomic block',
               child: Div(key: blockKey, style: Style(width: 140, height: 60), child: 'atomic block'),
             ),
@@ -215,7 +215,7 @@ void main() {
   });
 
   testWidgets('移动档 longPress 使用配置延时并固定保留 18px 微抖容差', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     const textKey = ValueKey<String>('precise-pointer-long-press');
     const delay = Duration(milliseconds: 60);
@@ -226,7 +226,7 @@ void main() {
           behavior: const ScrollBehavior().copyWith(dragDevices: const {PointerDeviceKind.mouse}),
           child: Div(
             style: Style(width: 280, height: 80),
-            child: ElDocsSelection(
+            child: DocsSelection(
               longPressDelay: delay,
               longPressHaptics: false,
               showHandles: false,
@@ -272,7 +272,7 @@ void main() {
   });
 
   testWidgets('Duration.zero 仍在同一次 down 内同步触发真实 onLongPress', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     const textKey = ValueKey<String>('zero-delay-long-press');
 
@@ -281,7 +281,7 @@ void main() {
         TestBox(
           width: 240,
           height: 60,
-          child: ElDocsSelection(
+          child: DocsSelection(
             longPressDelay: Duration.zero,
             longPressHaptics: false,
             showHandles: false,
@@ -305,7 +305,7 @@ void main() {
   });
 
   testWidgets('移动端长按独占不误发 Tap，静止 cancel 后下次手势正常', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     var ancestorTaps = 0;
     var descendantTaps = 0;
@@ -317,7 +317,7 @@ void main() {
         Div(
           style: const Style(width: 280, height: 80),
           event: Event(onTap: (_) => ancestorTaps++),
-          child: ElDocsSelection(
+          child: DocsSelection(
             longPressDelay: delay,
             longPressHaptics: false,
             showHandles: false,

@@ -25,14 +25,14 @@ class _SecondaryFlutterView extends TestFlutterView {
   int get viewId => id;
 }
 
-Widget _viewBody({required Key pageKey, required String text, required ElSelectionController controller}) {
+Widget _viewBody({required Key pageKey, required String text, required SelectionController controller}) {
   return Directionality(
     textDirection: TextDirection.ltr,
     child: MediaQuery(
       data: const MediaQueryData(size: Size(800, 600)),
       child: ElTestOverlay(
         child: ElTestPortal(
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Div(
               key: pageKey,
@@ -49,8 +49,8 @@ Widget _viewBody({required Key pageKey, required String text, required ElSelecti
 Widget _views({
   required FlutterView firstView,
   required FlutterView secondView,
-  required ElSelectionController firstController,
-  required ElSelectionController secondController,
+  required SelectionController firstController,
+  required SelectionController secondController,
   required bool includeSecond,
 }) {
   return ViewCollection(
@@ -78,7 +78,7 @@ RenderSelectionView _rootOf(WidgetTester tester, Key key) {
 ElTestPortalState _insert(WidgetTester tester, Key sourceKey, Key overlayKey, String text) {
   final source = tester.element(find.byKey(sourceKey));
   return ElTestPortal.of(source).show(
-    builder: (_) => ElDocsSelection(
+    builder: (_) => DocsSelection(
       child: Div(key: overlayKey, style: const Style(width: 180, height: 80), child: text),
     ),
   );
@@ -94,8 +94,8 @@ Future<void> _clickInView(WidgetTester tester, Finder target, FlutterView view, 
 
 void main() {
   testWidgets('跨 Flutter View 选中新范围会清除旧范围，两侧浮层彼此独立', (tester) async {
-    final firstController = ElSelectionController();
-    final secondController = ElSelectionController();
+    final firstController = SelectionController();
+    final secondController = SelectionController();
     final secondaryView = _SecondaryFlutterView(
       view: tester.view,
       platformDispatcher: tester.platformDispatcher,
@@ -146,8 +146,8 @@ void main() {
   });
 
   testWidgets('移除并重建第二 Flutter View 不改变第一侧 identity、range 与 entry', (tester) async {
-    final firstController = ElSelectionController();
-    final secondController = ElSelectionController();
+    final firstController = SelectionController();
+    final secondController = SelectionController();
     final secondaryView = _SecondaryFlutterView(
       view: tester.view,
       platformDispatcher: tester.platformDispatcher,

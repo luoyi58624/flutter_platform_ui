@@ -71,8 +71,8 @@ class _ScrollFixtureState extends State<_ScrollFixture>
   List<SelectionScrollTarget> get autoScrollTargets => targets ?? [target(vertical), target(horizontal)];
 
   @override
-  ElSelectionAutoScrollConfig get autoScrollConfig =>
-      const ElSelectionAutoScrollConfig(beltExtent: 0, speedRampExtent: 100, minFrameDelta: 10, maxFrameDelta: 10);
+  SelectionAutoScrollConfig get autoScrollConfig =>
+      const SelectionAutoScrollConfig(beltExtent: 0, speedRampExtent: 100, minFrameDelta: 10, maxFrameDelta: 10);
 
   @override
   Ticker createAutoScrollTicker(TickerCallback onTick) => createTicker(onTick);

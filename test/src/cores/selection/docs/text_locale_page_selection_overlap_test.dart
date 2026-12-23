@@ -127,12 +127,12 @@ void main() {
   }
 
   testWidgets('TextLocalePage 同构：多语种紧挨竖排全选，绘制选区不跨行重叠', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     await tester.pumpWidget(
       app(
         Div(
           style: Style(width: 420),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,7 +164,7 @@ void main() {
   });
 
   testWidgets('TextLocalePage 同构：卡片内 title/desc + 多语种（含 locale）全选不跨行重叠', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     // 卡片内容高于默认 600 高视口；与示例页一样可滚，避免 Column overflow。
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -173,7 +173,7 @@ void main() {
       app(
         Div(
           style: Style(width: 420),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Div(
               style: const Style(

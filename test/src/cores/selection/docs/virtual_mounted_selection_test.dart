@@ -22,16 +22,16 @@ Set<String> _mountedLabels(WidgetTester tester) => tester
     .where((text) => text.startsWith('row-'))
     .toSet();
 
-Set<String> _selectedLabels(ElSelectionController selection) =>
+Set<String> _selectedLabels(SelectionController selection) =>
     selection.text?.split('\n').where((text) => text.isNotEmpty).toSet() ?? {};
 
 void main() {
   testWidgets('常驻列表全选包含已经挂载的离屏内容', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     addTearDown(selection.dispose);
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: selection,
           child: Scroll(
             children: List.generate(20, (index) => Div(style: Style(height: 40), child: 'row-$index')),
@@ -46,14 +46,14 @@ void main() {
 
   for (final cache in [0.0, 400.0]) {
     testWidgets('Flutter SliverList cache=$cache：全选不构建或保活其他条目', (tester) async {
-      final selection = ElSelectionController();
+      final selection = SelectionController();
       final scroll = ScrollController();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
       var builds = 0;
       await tester.pumpWidget(
         _host(
-          ElDocsSelection(
+          DocsSelection(
             controller: selection,
             child: Scroll.sliver(
               controller: scroll,
@@ -99,7 +99,7 @@ void main() {
   }
 
   testWidgets('Flutter SliverList 复制不补齐已销毁行', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final scroll = ScrollController();
     addTearDown(selection.dispose);
     addTearDown(scroll.dispose);
@@ -111,7 +111,7 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: selection,
           child: Scroll.sliver(
             controller: scroll,
@@ -145,13 +145,13 @@ void main() {
   });
 
   testWidgets('Flutter SliverList 自动滚动回收后，拖选只引用当前有效宿主', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final scroll = ScrollController();
     addTearDown(selection.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: selection,
           child: Scroll.sliver(
             controller: scroll,

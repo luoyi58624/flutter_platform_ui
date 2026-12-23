@@ -4,25 +4,25 @@
 
 | 类型 | 用途 |
 | --- | --- |
-| `ElDocsSelection` | 为当前子树建立独立的文本和图片文档选区 |
-| `ElSelectionController` | 读取选中文本、全选、清空和复制 |
-| `ElBoxSelection` | 实验性的桌面鼠标矩形框选区域 |
-| `ElBoxSelectionController` | 管理选中的稳定对象值集合 |
-| `ElBoxSelectable` | 将对象值及其显示矩形登记到最近的框选区域 |
+| `DocsSelection` | 为当前子树建立独立的文本和图片文档选区 |
+| `SelectionController` | 读取选中文本、全选、清空和复制 |
+| `BoxSelection` | 实验性的桌面鼠标矩形框选区域 |
+| `BoxSelectionController` | 管理选中的稳定对象值集合 |
+| `BoxSelectable` | 将对象值及其显示矩形登记到最近的框选区域 |
 
 ## 交互与反馈
 
-手势参数随 `ElDocsSelection` 或编辑器进入 `SelectionSession`。同一轮手势复用按下时的参数。显示、命中和定位由 `SelectionHost` 控制，普通控件通过 `Components` 替换。用法见 [README](README.md)。
+手势参数随 `DocsSelection` 或编辑器进入 `SelectionSession`。同一轮手势复用按下时的参数。显示、命中和定位由 `SelectionHost` 控制，普通控件通过 `Components` 替换。用法见 [README](README.md)。
 
 移动端默认提供句柄、放大镜和工具条。桌面右键使用 `Menu`。控件槽位为空时移除相应的热区和动画，禁用工具条后不读取系统扩展命令。可见性和权限独立，原有命令在范围、文档身份或面板变化后失效。
 
 ## 文档选区
 
-1. `ElDocsSelection` 在渲染树上登记 El 文本、图片和可参与的编辑器。Flutter 原生 `Text`、`RichText` 继续使用 Flutter 自己的选区。
+1. `DocsSelection` 在渲染树上登记 El 文本、图片和可参与的编辑器。Flutter 原生 `Text`、`RichText` 继续使用 Flutter 自己的选区。
 2. 文档持有起止端点，端点包含成员身份和成员内文本偏移。鼠标拖动、连击、触摸长按和句柄移动使用同一取点规则，由文档计算各成员内的范围，并按增量通知高亮。
 3. 内容自行绘制高亮；句柄、放大镜和工具条由本组件的内部附属层承载。拖动期间隐藏句柄只改变绘制与命中，不卸载在途交互节点。
 4. 控制器和 `onSelectionChanged` 只提供 `String?`。`null` 表示没有选区；图片参与范围与高亮，复制时优先使用替代文本，其次使用源地址，二者均为空时返回空字符串但仍有选区。
-5. 不同页面和浮层的文档根各自管理内容，弹窗可在内容中放置 `ElDocsSelection`。应用内的文档与编辑器共用一个活跃选区：其他区域产生新的非空范围时，清除旧文档的范围并收起旧控件。编辑器的本地替换范围由编辑器的失焦策略管理。仅切换视图且原区域保留挂载时，可保留原范围，直到被清除或被新选区取代。
+5. 不同页面和浮层的文档根各自管理内容，弹窗可在内容中放置 `DocsSelection`。应用内的文档与编辑器共用一个活跃选区：其他区域产生新的非空范围时，清除旧文档的范围并收起旧控件。编辑器的本地替换范围由编辑器的失焦策略管理。仅切换视图且原区域保留挂载时，可保留原范围，直到被清除或被新选区取代。
 6. 同一浮层内嵌套的根把内容并入最外层文档，选择手势只由最外层处理；内层根只保留焦点和快捷键。按下内层即由它持焦，Ctrl+A 只选中内层子树，Esc 与 Ctrl+C 作用于整个选区；焦点落在内层的控件上时，冒泡到外层的快捷键同样按内层限定。内层控制器只读写自己的子树。外层禁用、中间隔着禁选边界或启用的选区岛时，内层自成文档，切换时撤下原来的选区。
 7. 只读编辑器作为一个文档成员参与选择，偏移按全文计算，复制直接读取编辑器正文。高亮由编辑器按可见正文连续绘制，端点离开视口时隐藏对应句柄。文档拖过普通输入框或全选时，高亮并复制整个输入值。框内起手的选择限于输入框。
 8. 常驻文档在滚动和重新排版后沿用选区两端的文本位置。若两端之间插入新成员，该成员整体纳入选区。收起内容时保留仍在文档内的选中部分。
@@ -31,9 +31,9 @@
 默认使用平台交互形制，选中外观由内容自身的 `Style.onSelection` 声明。内部平台控件和编辑器桥不属于业务 API。
 
 ```dart
-final controller = ElSelectionController();
+final controller = SelectionController();
 
-ElDocsSelection(
+DocsSelection(
   controller: controller,
   onSelectionChanged: (text) => print(text),
   child: Column(children: [Div(child: '可以跨文本块选中')]),
@@ -49,19 +49,19 @@ controller.clear();
 
 此实现只供试验和验证，不作为生产能力承诺。
 
-1. `ElBoxSelectable` 向最近的框选根登记唯一对象值和矩形，不创建文档参与者，也不提供文本复制载荷。
+1. `BoxSelectable` 向最近的框选根登记唯一对象值和矩形，不创建文档参与者，也不提供文本复制载荷。
 2. 鼠标按下并越过阈值后，固定起点与最新位置形成选框。命中计算使用拖动开始时的对象尺寸，避免选中样式改变布局后产生来回跳选。
 3. 相交对象形成集合差集，只更新实际变化对象的样式；控制器保留稳定对象值，通知通过 Dart record 提供 `added`、`removed` 和 `selectedCount`，不增加公开变化类。
 4. 支持普通选择、Ctrl/Meta 切换、Shift 加选、全选、清空及可选的边缘滚动。仅处理鼠标，不提供移动端句柄、放大镜或文档范围。
 5. 全选仅处理当前实际挂载的对象，不构建离屏内容或推算虚拟对象。需要业务全量选择时，由业务提供稳定对象值。
 
 ```dart
-final controller = ElBoxSelectionController();
+final controller = BoxSelectionController();
 
-ElBoxSelection(
+BoxSelection(
   controller: controller,
   onSelectionChanged: (change) => print(change.selectedCount),
-  child: ElBoxSelectable(
+  child: BoxSelectable(
     value: 'item-1',
     selectedStyle: Style(bgColor: Color(0x553b82f6)),
     child: Div(child: '对象'),

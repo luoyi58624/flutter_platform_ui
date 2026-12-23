@@ -12,12 +12,12 @@ const _anchorKey = ValueKey<String>('selection-boundary-anchor');
 
 void main() {
   testWidgets('层叠视觉层级变化不改变文档全选顺序', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final layer = ValueNotifier<int>(11);
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElDocsSelection(
+        child: DocsSelection(
           controller: controller,
           child: ValueListenableBuilder<int>(
             valueListenable: layer,
@@ -136,7 +136,7 @@ class _BoundaryHarness extends StatelessWidget {
         Positioned.fill(
           child: Div(
             style: Style(padding: const EdgeInsets.only(top: 80)),
-            child: ElDocsSelection(
+            child: DocsSelection(
               child: Scroll(
                 children: [
                   for (var index = 0; index < 12; index++)

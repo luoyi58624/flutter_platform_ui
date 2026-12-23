@@ -95,7 +95,7 @@ class HomePage extends StatelessWidget {
                   ),
                   const _Entry(
                     title: '长文本选中',
-                    component: 'ElDocsSelection',
+                    component: 'DocsSelection',
                     route: '/selection',
                     color: Color(0xff087c74),
                     path: 'M3 8V5h12v3 M9 5v14 M6 19h6 M17 4h4 M19 4v16 M17 20h4',

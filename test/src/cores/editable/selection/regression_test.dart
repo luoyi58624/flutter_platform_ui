@@ -104,7 +104,7 @@ void main() {
 
   testWidgets('滚动只读长文后切回可编辑，点击已滚动的正文能正常定位光标', (tester) async {
     final text = List.generate(60, (index) => 'row $index text bravo').join('\n');
-    final outer = ElSelectionController();
+    final outer = SelectionController();
     final editor = EditorProbe(text: text);
     final focus = FocusNode();
     final readOnly = ValueNotifier(true);
@@ -119,7 +119,7 @@ void main() {
           style: Style(alignment: Alignment.topLeft),
           child: Div(
             style: const Style(fontSize: 20),
-            child: ElDocsSelection(
+            child: DocsSelection(
               controller: outer,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,7 +218,7 @@ void main() {
     messenger.setMockMethodCallHandler(SystemChannels.processText, (_) async => <String, String>{});
     addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.processText, null));
     final editor = EditorProbe(text: 'hello world');
-    final document = ElSelectionController();
+    final document = SelectionController();
     final controls = ValueNotifier((handles: false, toolbar: false));
     addTearDown(editor.dispose);
     addTearDown(document.dispose);
@@ -226,7 +226,7 @@ void main() {
     const pageText = ValueKey('document text');
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
+        DocsSelection(
           controller: document,
           child: Column(
             children: [
@@ -346,7 +346,7 @@ void main() {
       const first = '0123456789';
       const wrapped = '0123456789012345678901234567890123456789';
       final controller = EditorProbe(text: '$first\n$wrapped\n$first');
-      final document = ElSelectionController();
+      final document = SelectionController();
       addTearDown(controller.dispose);
       addTearDown(document.dispose);
       const boundaryKey = ValueKey('selection-image');
@@ -368,7 +368,7 @@ void main() {
                       color: Color(0x00000000),
                       onSelection: Style(bgColor: Color(0x804060A0)),
                     ),
-                    child: ElDocsSelection(
+                    child: DocsSelection(
                       controller: document,
                       child: controller.editor(readOnly: true, selectionExtendToLineEnd: true, selectionRadius: radius),
                     ),

@@ -20,8 +20,8 @@ void main() {
     final messenger = tester.binding.defaultBinaryMessenger;
     // 让 Android 工具条收到空动作清单，按正常流程完成首次布局。
     messenger.setMockMethodCallHandler(SystemChannels.processText, (_) async => <String, String>{});
-    final example = ElSelectionController();
-    final source = ElSelectionController();
+    final example = SelectionController();
+    final source = SelectionController();
     final showSource = ValueNotifier(false);
     final changes = <String?>[];
     addTearDown(() async {
@@ -54,13 +54,13 @@ void main() {
                   children: [
                     Visibility(visible: !sourceVisible, maintainState: true, child: child!),
                     if (sourceVisible)
-                      ElDocsSelection(
+                      DocsSelection(
                         controller: source,
                         child: Div(key: sourceTextKey, style: _textStyle, child: 'return 42;'),
                       ),
                   ],
                 ),
-                child: ElDocsSelection(
+                child: DocsSelection(
                   key: exampleKey,
                   controller: example,
                   onSelectionChanged: changes.add,

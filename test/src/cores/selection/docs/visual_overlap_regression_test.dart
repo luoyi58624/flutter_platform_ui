@@ -6,7 +6,7 @@ import '../support/el_test_app.dart';
 
 void main() {
   testWidgets('textAlign: center 选区无跨行垂直重叠', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const key = Key('text');
     await tester.pumpWidget(
       ElTestApp(
@@ -15,7 +15,7 @@ void main() {
             style: Style(alignment: Alignment.center),
             child: Div(
               style: Style(width: 230),
-              child: ElDocsSelection(
+              child: DocsSelection(
                 controller: controller,
                 child: const Div(
                   key: key,
@@ -60,7 +60,7 @@ void main() {
   });
 
   testWidgets('富文本 inline Div 选区无视觉重叠（同行元素共享行盒）', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const key = Key('rich');
     await tester.pumpWidget(
       ElTestApp(
@@ -69,7 +69,7 @@ void main() {
             style: Style(alignment: Alignment.center),
             child: Div(
               style: Style(width: 420),
-              child: ElDocsSelection(
+              child: DocsSelection(
                 controller: controller,
                 child: const Div(
                   key: key,

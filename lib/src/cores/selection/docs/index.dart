@@ -31,11 +31,11 @@ part 'render.dart';
 part 'resolver.dart';
 
 /// 文档选中组件
-class const ElDocsSelection({
+class const DocsSelection({
   super.key,
   required final Widget child,
   final bool enabled = true,
-  final ElSelectionController? controller,
+  final SelectionController? controller,
   final ValueChanged<String?>? onSelectionChanged,
   final double dragThreshold = 4,
   final Duration? longPressDelay,
@@ -45,8 +45,8 @@ class const ElDocsSelection({
   final bool clearOnEsc = true,
   final bool? longPressHaptics,
   final bool handleHaptics = false,
-  final ElSelectionAutoScrollConfig? touchAutoScroll,
-  final ElSelectionAutoScrollConfig? mouseAutoScroll,
+  final SelectionAutoScrollConfig? touchAutoScroll,
+  final SelectionAutoScrollConfig? mouseAutoScroll,
   final double? verticalAutoScrollBeltExtent,
   final double? horizontalAutoScrollBeltExtent,
   final bool? showHandles,
@@ -69,7 +69,7 @@ class const ElDocsSelection({
       );
 
   @override
-  State<ElDocsSelection> createState() => _SelectionViewState();
+  State<DocsSelection> createState() => _SelectionViewState();
 }
 
 /// 文档根自己的焦点节点；落点切换时据此区分文档根与后代控件的焦点。
@@ -78,8 +78,8 @@ class SelectionRootFocusNode extends FocusNode {
   SelectionRootFocusNode({super.debugLabel}) : super(skipTraversal: true);
 }
 
-class _SelectionViewState extends State<ElDocsSelection> {
-  final FocusNode _rootFocusNode = SelectionRootFocusNode(debugLabel: 'ElDocsSelection');
+class _SelectionViewState extends State<DocsSelection> {
+  final FocusNode _rootFocusNode = SelectionRootFocusNode(debugLabel: 'DocsSelection');
   RenderSelectionView? _render;
   bool _bindingScheduled = false;
   bool _disposing = false;
@@ -169,7 +169,7 @@ class _SelectionViewState extends State<ElDocsSelection> {
       devices: widget.handleDragDevices,
     );
     if (_sources[_source] != look) _sources[_source = Object()] = look;
-    ElSelectionAutoScrollConfig scroll(ElSelectionAutoScrollConfig curve) => curve.withBeltExtents(
+    SelectionAutoScrollConfig scroll(SelectionAutoScrollConfig curve) => curve.withBeltExtents(
       vertical: widget.verticalAutoScrollBeltExtent,
       horizontal: widget.horizontalAutoScrollBeltExtent,
     );
@@ -185,8 +185,8 @@ class _SelectionViewState extends State<ElDocsSelection> {
       enableContextMenu: widget.contextMenuEnabled && components.contextMenuContentBuilder != null,
       longPressHaptics: widget.longPressHaptics ?? mobileSelectionPlatform,
       handleHaptics: widget.handleHaptics,
-      touchAutoScroll: scroll(widget.touchAutoScroll ?? ElSelectionAutoScrollConfig.touch),
-      mouseAutoScroll: scroll(widget.mouseAutoScroll ?? ElSelectionAutoScrollConfig.documentMouse),
+      touchAutoScroll: scroll(widget.touchAutoScroll ?? SelectionAutoScrollConfig.touch),
+      mouseAutoScroll: scroll(widget.mouseAutoScroll ?? SelectionAutoScrollConfig.documentMouse),
     );
     _rootFocusNode.canRequestFocus = enabled;
     return SelectionHost(

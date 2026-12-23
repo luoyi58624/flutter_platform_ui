@@ -16,7 +16,7 @@ void main() {
             child: Center(
               child: SizedBox(
                 width: width,
-                child: ElFloatingToolbar(
+                child: FloatingToolbar(
                   items: List.generate(
                     5,
                     (i) => MenuItem(title: '$i', disabled: i == 0, onPressed: () => selected = i),
@@ -55,7 +55,7 @@ void main() {
             style: const Style(alignment: .center),
             child: Div(
               style: const Style(width: 186),
-              child: ElFloatingToolbar(
+              child: FloatingToolbar(
                 items: List.generate(6, (i) => MenuItem(title: '按钮$i', onPressed: () => selected = i)),
               ),
             ),
@@ -64,7 +64,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final bar = find.byType(ElFloatingToolbar);
+    final bar = find.byType(FloatingToolbar);
     expect(tester.getSize(bar).height, 42);
     final surface = tester
         .widgetList<Div>(find.descendant(of: bar, matching: find.byType(Div)))

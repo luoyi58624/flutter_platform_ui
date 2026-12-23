@@ -15,7 +15,7 @@ class RenderSelectionView extends RenderProxyBox
     required Color selectionColor,
     required Color? selectionTextColor,
     bool enabled = true,
-    ElSelectionController? controller,
+    SelectionController? controller,
     this.onSelectionChanged,
     this.rootFocusNode,
     RenderBox? child,
@@ -200,9 +200,9 @@ class RenderSelectionView extends RenderProxyBox
   FocusNode? rootFocusNode;
   ValueChanged<String?>? onSelectionChanged;
 
-  ElSelectionController? _controller;
-  ElSelectionController? get controller => _controller;
-  set controller(ElSelectionController? value) {
+  SelectionController? _controller;
+  SelectionController? get controller => _controller;
+  set controller(SelectionController? value) {
     if (identical(value, _controller)) return;
     _controller?._unbindDelegate(this);
     _controller = value;

@@ -3,7 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(
-  ElBoxSelectionController controller, {
+  BoxSelectionController controller, {
   bool enabled = true,
   ValueChanged<({Set<Object> added, Set<Object> removed, int selectedCount})>? onChanged,
 }) => Directionality(
@@ -12,7 +12,7 @@ Widget _host(
     style: Style(alignment: .topLeft),
     child: Div(
       style: Style(width: 240, height: 120),
-      child: ElBoxSelection(
+      child: BoxSelection(
         enabled: enabled,
         controller: controller,
         autoScroll: false,
@@ -20,7 +20,7 @@ Widget _host(
         child: Row(
           children: [
             for (final value in ['a', 'b'])
-              ElBoxSelectable(
+              BoxSelectable(
                 value: value,
                 style: Style(width: 80, height: 80),
                 child: Div(child: value),
@@ -34,7 +34,7 @@ Widget _host(
 
 void main() {
   testWidgets('独立框选只接收鼠标，触摸和手写笔不会修改对象集合', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_host(controller));
     for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.stylus]) {
@@ -50,7 +50,7 @@ void main() {
   });
 
   testWidgets('增量回调使用只读记录，历史差集不随后续集合变化', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     addTearDown(controller.dispose);
     final changes = <({Set<Object> added, Set<Object> removed, int selectedCount})>[];
     await tester.pumpWidget(_host(controller, onChanged: changes.add));
@@ -74,7 +74,7 @@ void main() {
   });
 
   testWidgets('禁用框选只关闭鼠标交互，外部控制器仍可同步稳定值', (tester) async {
-    final controller = ElBoxSelectionController();
+    final controller = BoxSelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_host(controller, enabled: false));
     final mouse = await tester.createGesture(kind: .mouse);

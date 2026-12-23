@@ -45,7 +45,7 @@ Iterable<int> _range(int from, int to) sync* {
 }
 
 Widget _document({
-  required ElSelectionController controller,
+  required SelectionController controller,
   required List<Widget> slivers,
   ScrollController? scroll,
   double cache = 0,
@@ -53,7 +53,7 @@ Widget _document({
   ValueChanged<String?>? onChanged,
   Widget Function(Widget root)? wrap,
 }) {
-  final root = ElDocsSelection(
+  final root = DocsSelection(
     verticalAutoScrollBeltExtent: belt,
 
     controller: controller,
@@ -96,7 +96,7 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   testWidgets('builder 列表从第 2 项拖到第 40 项（经自动滚动）：复制包含 2..40 全部且顺序正确', (tester) async {
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -121,7 +121,7 @@ void main() {
 
   testWidgets('拖完滚回顶部：第 2 项起点样式恢复，句柄位置正确', (tester) async {
     final probe = SelectionProbeControls();
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -176,7 +176,7 @@ void main() {
   });
 
   testWidgets('起点行卸载后 Shift+点击扩展：起点不丢', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -200,7 +200,7 @@ void main() {
   });
 
   testWidgets('recycler：选中第 5 项后滚动，槽位复用给后面的条目时无高亮；滚回后第 5 项高亮恢复', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -246,7 +246,7 @@ void main() {
   });
 
   testWidgets('recycler 插入及删除条目时，离屏选区跟随原内容', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     final recycler = SliverRecyclerController();
     addTearDown(controller.dispose);
@@ -320,7 +320,7 @@ void main() {
 
   testWidgets('Ctrl+A 只选视口内可见条目，缓存区条目不选；复制 = 可见条目文本', (tester) async {
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_document(controller: controller, cache: 200, slivers: [_builderList()]));
     expect(_rowF(12, skipOffstage: false), findsOneWidget, reason: '缓存区条目已挂载');
@@ -338,7 +338,7 @@ void main() {
 
   testWidgets('Ctrl+A 后多次远跳，只累积实际进入视口的条目，离屏后仍可复制并恢复高亮', (tester) async {
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -389,7 +389,7 @@ void main() {
   });
 
   testWidgets('缓存窗口覆盖整个列表时，条目无需重挂便可随视口加入全选', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -416,7 +416,7 @@ void main() {
   });
 
   testWidgets('内层虚拟视口起初完全离屏，外层滚动露出后也加入全选', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -424,7 +424,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: Scroll(
               controller: scroll,
@@ -451,7 +451,7 @@ void main() {
   });
 
   testWidgets('分隔列表按文档序保留实际可见的条目和分隔内容', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -489,7 +489,7 @@ void main() {
   for (final recycler in [false, true]) {
     for (final masonry in [false, true]) {
       testWidgets('网格/瀑布流全选按条目序收集同一视口 masonry=$masonry recycler=$recycler', (tester) async {
-        final controller = ElSelectionController();
+        final controller = SelectionController();
         final scroll = ScrollController();
         addTearDown(controller.dispose);
         addTearDown(scroll.dispose);
@@ -549,7 +549,7 @@ void main() {
     const a = Key('text-a');
     const b = Key('text-b');
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -587,7 +587,7 @@ void main() {
 
   testWidgets('远跳（等价于拖动滚动条）后 Shift+点击：未渲染过的中间行不进入复制，两端端点正确', (tester) async {
     final clipboard = mockClipboard(tester);
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
@@ -614,7 +614,7 @@ void main() {
   });
 
   testWidgets('拖动中参与者集合变化的过渡帧不发出空选区通知', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     final scroll = ScrollController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);

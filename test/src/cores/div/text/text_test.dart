@@ -952,14 +952,14 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final controller = ElSelectionController();
+      final controller = SelectionController();
       await tester.pumpWidget(
         ElTestApp(
           home: TestFrame(
             alignment: Alignment.topLeft,
             child: TestBox(
               width: 200,
-              child: ElDocsSelection(
+              child: DocsSelection(
                 controller: controller,
                 child: const Div(
                   style: Style(
@@ -1013,7 +1013,7 @@ void main() {
   group('选区重绘几何', () {
     for (final rich in [false, true]) {
       testWidgets('固定选区重绘及排版变化使用正确矩形 rich=$rich', (tester) async {
-        final controller = ElSelectionController();
+        final controller = SelectionController();
         addTearDown(controller.dispose);
         final key = GlobalKey();
         final color = Color(0xff3377bb);
@@ -1032,7 +1032,7 @@ void main() {
                 textDirection: .ltr,
                 child: Div(
                   style: Style(alignment: .topLeft),
-                  child: ElDocsSelection(
+                  child: DocsSelection(
                     controller: controller,
                     child: Div(
                       key: key,

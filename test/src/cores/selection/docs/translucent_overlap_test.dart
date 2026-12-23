@@ -42,14 +42,14 @@ void main() {
   }
 
   testWidgets('半透明选区：同一段多行相邻行选区矩形垂直方向首尾相接不重叠', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const key = Key('multi');
     await tester.pumpWidget(
       app(
         Div(
           style: Style(width: 140),
           child: // 强制 3+ 行
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               key: key,
@@ -89,14 +89,14 @@ void main() {
   });
 
   testWidgets('半透明选区：相邻 Div 块之间选区矩形不重叠（已有回归）', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const firstKey = Key('first');
     const secondKey = Key('second');
     await tester.pumpWidget(
       app(
         Div(
           style: Style(width: 260),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,14 +137,14 @@ void main() {
   });
 
   testWidgets('半透明选区：rich inline 嵌套 Div 的多行选区矩形不重叠', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const key = Key('rich');
     await tester.pumpWidget(
       app(
         Div(
           style: Style(width: 140),
           child: // 强制多行
-          ElDocsSelection(
+          DocsSelection(
             controller: controller,
             child: const Div(
               key: key,

@@ -24,7 +24,7 @@ void main() {
   testWidgets('端点 handle 各用各 participant 色（不透明版），未声明端用 root 色', (tester) async {
     await tester.pumpWidget(
       _app(
-        const ElDocsSelection(
+        const DocsSelection(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

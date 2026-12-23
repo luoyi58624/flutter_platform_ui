@@ -78,7 +78,7 @@ void main() {
       const key = Key('en');
       await tester.pumpWidget(
         app(
-          const ElDocsSelection(
+          const DocsSelection(
             child: Div(key: key, style: Style(fontSize: 16, lineHeight: 1.5), child: 'alpha'),
           ),
         ),
@@ -100,7 +100,7 @@ void main() {
       const key = Key('zh');
       await tester.pumpWidget(
         app(
-          const ElDocsSelection(
+          const DocsSelection(
             child: Div(key: key, child: '中文选区'),
           ),
         ),
@@ -118,7 +118,7 @@ void main() {
       const key = Key('lh2');
       await tester.pumpWidget(
         app(
-          const ElDocsSelection(
+          const DocsSelection(
             child: Div(key: key, style: Style(fontSize: 20, lineHeight: 2.0), child: 'tall'),
           ),
         ),
@@ -138,7 +138,7 @@ void main() {
       const key = Key('rich');
       await tester.pumpWidget(
         app(
-          const ElDocsSelection(
+          const DocsSelection(
             child: Div(
               key: key,
               style: Style(fontSize: 16, lineHeight: 1.5),
@@ -168,7 +168,7 @@ void main() {
       const key = Key('prop');
       await tester.pumpWidget(
         app(
-          const ElDocsSelection(
+          const DocsSelection(
             child: Div(
               key: key,
               style: Style(fontSize: 16, lineHeight: 2.0, textOptions: TextOptions(leadingDistribution: .proportional)),

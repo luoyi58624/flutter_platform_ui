@@ -33,13 +33,13 @@ void main() {
   }
 
   testWidgets('textAlign: center 多行选中不重叠（截图场景1）', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const key = Key('center');
     await tester.pumpWidget(
       app(
         Div(
           style: Style(width: 250),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: const Div(
               key: key,
@@ -71,13 +71,13 @@ void main() {
   });
 
   testWidgets('富文本继承多行选中不重叠（截图场景2）', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const key = Key('rich');
     await tester.pumpWidget(
       app(
         Div(
           style: Style(width: 420),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: const Div(
               key: key,
@@ -120,13 +120,13 @@ void main() {
   });
 
   testWidgets('textAlign: justify 多行选中不重叠', (tester) async {
-    final controller = ElSelectionController();
+    final controller = SelectionController();
     const key = Key('justify');
     await tester.pumpWidget(
       app(
         Div(
           style: Style(width: 250),
-          child: ElDocsSelection(
+          child: DocsSelection(
             controller: controller,
             child: const Div(
               key: key,

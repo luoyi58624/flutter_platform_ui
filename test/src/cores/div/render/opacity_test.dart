@@ -106,7 +106,7 @@ void main() {
           textDirection: .ltr,
           child: TestFrame(
             alignment: .topLeft,
-            child: ElDocsSelection(
+            child: DocsSelection(
               enabled: selectable,
               child: Div(
                 key: key,

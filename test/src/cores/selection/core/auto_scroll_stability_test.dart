@@ -38,7 +38,7 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
   ];
 
   @override
-  ElSelectionAutoScrollConfig get autoScrollConfig => ElSelectionAutoScrollConfig.mouse;
+  SelectionAutoScrollConfig get autoScrollConfig => SelectionAutoScrollConfig.mouse;
 
   @override
   Ticker createAutoScrollTicker(TickerCallback onTick) => createTicker(onTick);

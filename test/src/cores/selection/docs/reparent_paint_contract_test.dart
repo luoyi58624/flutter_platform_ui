@@ -19,7 +19,7 @@ void main() {
   /// 演示区外壳。`ElApp / ElScaffold / ElAppBar` 在上层组件包里、el_ui 拿不到，
   /// 已实测换成 MaterialApp + 裸 Scroll 后契约照旧成立（关掉修复仍会红），
   /// 故此处用等价物；其余结构与 demo 一字不差。
-  Widget demoApp({required int generation, required GlobalKey stage, required ElSelectionController selection}) {
+  Widget demoApp({required int generation, required GlobalKey stage, required SelectionController selection}) {
     return ElTestApp(
       home: Scroll(
         children: [
@@ -40,7 +40,7 @@ void main() {
                     key: ValueKey(generation),
                     child: RepaintBoundary(
                       key: stage,
-                      child: ElDocsSelection(
+                      child: DocsSelection(
                         controller: selection,
                         child: const Div(key: textKey, child: stageText),
                       ),
@@ -108,7 +108,7 @@ void main() {
   // ---------------------------------------------------------------------------
 
   testWidgets('文本拖选中途重挂：选区左端固定、右端只增不减，且一帧都不空画', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final stage = GlobalKey();
     var generation = 0;
     StateSetter? rebuild;
@@ -193,7 +193,7 @@ void main() {
   // ---------------------------------------------------------------------------
 
   testWidgets('拖选松手后（选区保留）重挂：一帧都不许空画', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final stage = GlobalKey();
     var generation = 0;
     StateSetter? rebuild;
@@ -245,7 +245,7 @@ void main() {
   // ---------------------------------------------------------------------------
 
   testWidgets('程序化选区后重挂：一帧都不许空画', (tester) async {
-    final selection = ElSelectionController();
+    final selection = SelectionController();
     final stage = GlobalKey();
     var generation = 0;
     StateSetter? rebuild;

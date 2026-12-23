@@ -20,31 +20,30 @@ Widget _editor(EditorProbe controller, bool readOnly, {Key? key}) => Div(
   ),
 );
 
-Widget _document(ElSelectionController controller, ValueNotifier<double> width, LayoutWidgetBuilder builder) =>
-    ElTestApp(
-      home: Div(
-        style: Style(alignment: Alignment.topLeft),
-        child: ValueListenableBuilder<double>(
-          valueListenable: width,
-          builder: (context, value, child) => Div(
-            style: Style(width: value),
-            child: child,
-          ),
-          child: ElDocsSelection(
-            controller: controller,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Div(child: _head),
-                LayoutBuilder(builder: builder),
-                const Div(child: _tail),
-              ],
-            ),
-          ),
+Widget _document(SelectionController controller, ValueNotifier<double> width, LayoutWidgetBuilder builder) => ElTestApp(
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
+    child: ValueListenableBuilder<double>(
+      valueListenable: width,
+      builder: (context, value, child) => Div(
+        style: Style(width: value),
+        child: child,
+      ),
+      child: DocsSelection(
+        controller: controller,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Div(child: _head),
+            LayoutBuilder(builder: builder),
+            const Div(child: _tail),
+          ],
         ),
       ),
-    );
+    ),
+  ),
+);
 
 Future<({int red, int white, int green})> _foregroundPixels(WidgetTester tester, RenderEditableLine line) async {
   final recorder = ui.PictureRecorder();
@@ -75,7 +74,7 @@ Future<({int red, int white, int green})> _foregroundPixels(WidgetTester tester,
 
 void main() {
   testWidgets('回退字体到达时重新排版已选中的行并保留文字范围', (tester) async {
-    final document = ElSelectionController();
+    final document = SelectionController();
     final editor = EditorProbe(text: '项目名称');
     final width = ValueNotifier<double>(420);
     addTearDown(document.dispose);
@@ -99,7 +98,7 @@ void main() {
 
   for (final readOnly in [true, false]) {
     testWidgets('LayoutBuilder 移除文档已选中的${readOnly ? '只读' : '可编辑'}编辑器时不在布局中触发行重排', (tester) async {
-      final document = ElSelectionController();
+      final document = SelectionController();
       final editor = EditorProbe(text: _body);
       final width = ValueNotifier<double>(420);
       addTearDown(() async {
@@ -140,7 +139,7 @@ void main() {
     }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
     testWidgets('LayoutBuilder 替换文档已选中的${readOnly ? '只读' : '可编辑'}编辑器后新内容继续处于选区内', (tester) async {
-      final document = ElSelectionController();
+      final document = SelectionController();
       final original = EditorProbe(text: _body);
       final replacement = EditorProbe(text: 'replacement editor');
       final width = ValueNotifier<double>(420);
@@ -177,7 +176,7 @@ void main() {
     }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
     testWidgets('LayoutBuilder 在同一文档内重挂${readOnly ? '只读' : '可编辑'}编辑器时保留范围', (tester) async {
-      final document = ElSelectionController();
+      final document = SelectionController();
       final editor = EditorProbe(text: _body);
       final editorKey = GlobalKey();
       final width = ValueNotifier<double>(420);
@@ -214,7 +213,7 @@ void main() {
   }
 
   testWidgets('全选与清空只改变编辑器选区外观，不使已排版的文本行重新布局', (tester) async {
-    final document = ElSelectionController();
+    final document = SelectionController();
     final editor = EditorProbe(text: _body);
     final width = ValueNotifier<double>(420);
     addTearDown(() async {
@@ -241,7 +240,7 @@ void main() {
   }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
   testWidgets('文档全选、调整字色、缩小范围与清空时，编辑器无需行重排也会刷新前景', (tester) async {
-    final document = ElSelectionController();
+    final document = SelectionController();
     final editor = EditorProbe(text: _body);
     final width = ValueNotifier<double>(420);
     final foreground = ValueNotifier<Color>(Color(0xFFFFFFFF));
