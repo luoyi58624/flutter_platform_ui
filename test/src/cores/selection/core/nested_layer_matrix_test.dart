@@ -241,7 +241,7 @@ ElTestPortalState _showVirtualPopover(
       style: Style(width: 300, height: 120),
       child: ElDocsSelection(
         controller: popoverController,
-        child: ElScroll.sliver(
+        child: Scroll.sliver(
           controller: scrollController,
           scrollCacheExtent: .pixels(0),
           physics: ClampingScrollPhysics(),

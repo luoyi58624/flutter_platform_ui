@@ -170,11 +170,11 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
       return panel(
         Div(
           style: const Style(height: _row),
-          child: ElScroll.sliver(
+          child: Scroll.sliver(
             primary: false,
             scrollDirection: .horizontal,
             slivers: [
-              ElSliverList(children: [for (var i = 0; i < items.length; i++) action(items[i], widths[i])]),
+              SliverList(children: [for (var i = 0; i < items.length; i++) action(items[i], widths[i])]),
             ],
           ),
         ),
@@ -431,7 +431,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
 
         final list = TouchActionScope(
           scrollController: _scroll,
-          child: ElScroll(controller: _scroll, primary: false, children: widget.actions(width)),
+          child: Scroll(controller: _scroll, primary: false, children: widget.actions(width)),
         );
         final panel = widget.surface(
           height == widget.height

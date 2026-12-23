@@ -175,7 +175,7 @@ class _StartMenuState extends State<_StartMenu> {
     ),
   );
 
-  Widget _list() => ElScroll(
+  Widget _list() => Scroll(
     key: const ValueKey('start-apps'),
     padding: const EdgeInsets.only(top: 10, right: 12, bottom: 12),
     children: [
@@ -191,7 +191,7 @@ class _StartMenuState extends State<_StartMenu> {
 
   Widget _tiles(Map<String, List<_Entry>> groups) => Div(
     style: const Style(width: 428, height: '100%'),
-    child: ElScroll(
+    child: Scroll(
       padding: const EdgeInsets.only(bottom: 16),
       children: [
         for (final group in groups.entries) ...[

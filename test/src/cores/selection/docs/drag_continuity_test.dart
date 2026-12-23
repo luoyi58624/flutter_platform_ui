@@ -22,7 +22,7 @@ Widget _host(ElSelectionController selection, List<String> paragraphs, {ScrollCo
       style: Style(width: 420, height: 560),
       child: ElDocsSelection(
         controller: selection,
-        child: ElScroll(
+        child: Scroll(
           controller: scroll,
           children: [
             Div(

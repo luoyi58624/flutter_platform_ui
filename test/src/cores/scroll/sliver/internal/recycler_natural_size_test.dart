@@ -103,7 +103,7 @@ class _Fixture {
   int typeFor(int index) => itemType?.call(index) ?? 0;
 
   Widget page({int? count, List<Widget>? before, List<Widget>? after}) => ElTestApp(
-    home: ElScroll.sliver(
+    home: Scroll.sliver(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
@@ -111,7 +111,7 @@ class _Fixture {
       scrollCacheExtent: ScrollCacheExtent.pixels(0),
       slivers: [
         ...?before,
-        ElSliverList.recycler(
+        SliverList.recycler(
           itemCount: count ?? extents.value.length,
           itemType: typeFor,
           maxRecycledItems: 4,
@@ -138,7 +138,7 @@ class _Fixture {
   Rect rectAt(int index) => rectOf(stateAt(index));
 
   List<_NaturalItemState> get visible {
-    final viewport = tester.getRect(find.byType(ElScroll));
+    final viewport = tester.getRect(find.byType(Scroll));
     return active.where((state) => rectOf(state).overlaps(viewport)).toList()
       ..sort((a, b) => a.widget.index.value.compareTo(b.widget.index.value));
   }
@@ -184,7 +184,7 @@ class _Fixture {
       }
     }
     if (fillsViewport) {
-      final viewport = tester.getRect(find.byType(ElScroll));
+      final viewport = tester.getRect(find.byType(Scroll));
       expect(leading(rectOf(rows.first)), lessThanOrEqualTo(leading(viewport) + .01));
       expect(trailing(rectOf(rows.last)), greaterThanOrEqualTo(trailing(viewport) - .01));
     }
@@ -252,7 +252,7 @@ void main() {
       expect(fixture.visible.first.widget.index.value, greaterThan(200));
       expect(fixture.log.mounts, lessThan(40), reason: '远跳不能逐项创建前面的未知高度内容。');
       final state = fixture.visible.firstWhere(
-        (state) => tester.getRect(find.byType(ElScroll)).contains(fixture.rectOf(state).center),
+        (state) => tester.getRect(find.byType(Scroll)).contains(fixture.rectOf(state).center),
       );
       await tester.tapAt(fixture.rectOf(state).center);
       expect(fixture.log.taps.last, state.widget.index.value);
@@ -390,12 +390,12 @@ void main() {
       },
     );
     Widget page() => ElTestApp(
-      home: ElScroll.sliver(
+      home: Scroll.sliver(
         controller: controller,
         physics: ClampingScrollPhysics(),
         scrollCacheExtent: ScrollCacheExtent.pixels(0),
         slivers: [
-          ElSliverList.recycler(
+          SliverList.recycler(
             itemCount: data.value.length,
             itemType: typeFor,
             maxRecycledItems: 4,
@@ -461,26 +461,26 @@ void main() {
       }
 
       Widget page() => ElTestApp(
-        home: ElScroll.sliver(
+        home: Scroll.sliver(
           controller: controller,
           scrollCacheExtent: ScrollCacheExtent.pixels(0),
           slivers: [
             switch (layout) {
-              'Grid' => ElSliverGrid.recycler(
+              'Grid' => SliverGrid.recycler(
                 itemCount: data.value.length,
                 itemType: typeFor,
                 maxRecycledItems: 4,
                 itemBuilder: builder,
                 crossAxisCount: 2,
               ),
-              'Masonry' => ElSliverMasonry.recycler(
+              'Masonry' => SliverMasonry.recycler(
                 itemCount: data.value.length,
                 itemType: typeFor,
                 maxRecycledItems: 4,
                 itemBuilder: builder,
                 crossAxisCount: 2,
               ),
-              _ => ElSliverList.recycler(
+              _ => SliverList.recycler(
                 itemCount: data.value.length,
                 itemType: typeFor,
                 maxRecycledItems: 4,
@@ -566,12 +566,12 @@ void main() {
 
     await tester.pumpWidget(
       ElTestApp(
-        home: ElScroll.sliver(
+        home: Scroll.sliver(
           controller: controller,
           physics: ClampingScrollPhysics(),
           scrollCacheExtent: ScrollCacheExtent.pixels(500),
           slivers: [
-            ElSliverList.recycler(
+            SliverList.recycler(
               itemCount: sizes.length,
               itemType: (index) => index == 0 ? 'A' : 'B',
               itemBuilder: (_, index) => ValueListenableBuilder<int>(
@@ -618,11 +618,11 @@ void main() {
     final texts = ['short', List.filled(4, 'natural layout').join(' '), 'tail'];
     await tester.pumpWidget(
       ElTestApp(
-        home: ElScroll.sliver(
+        home: Scroll.sliver(
           controller: controller,
           scrollCacheExtent: ScrollCacheExtent.pixels(0),
           slivers: [
-            ElSliverList.recycler(
+            SliverList.recycler(
               itemCount: texts.length,
               itemBuilder: (_, index) => ValueListenableBuilder<int>(
                 valueListenable: index,

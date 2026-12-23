@@ -26,7 +26,7 @@ Widget _page(
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: ElScroll.sliver(
+    child: Scroll.sliver(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
@@ -175,7 +175,7 @@ void main() {
     final records = List.generate(24, (_) => _Record());
     await tester.pumpWidget(
       _page(controller, [
-        ElSliverList(
+        SliverList(
           children: [
             for (var index = 0; index < records.length; index++)
               _RepaintLayoutProbe(
@@ -220,14 +220,14 @@ void main() {
     await tester.pumpWidget(
       _page(controller, [
         SliverToBoxAdapter(child: Div(style: Style(height: 30))),
-        ElSliverList(
+        SliverList(
           spacing: 10,
           children: [
             for (var index = 0; index < records.length; index++)
               _ProbeItem(key: ValueKey('混排常驻 $index'), id: index, record: records[index], height: heights[index]),
           ],
         ),
-        ElSliverList.recycler(
+        SliverList.recycler(
           itemCount: 30,
           maxRecycledItems: 2,
           itemBuilder: (_, index) {
@@ -300,7 +300,7 @@ void main() {
       for (var index = 0; index < records.length; index++)
         _ProbeItem(key: keys[index], id: index, record: records[index], onTap: () => taps.add(index)),
     ];
-    await tester.pumpWidget(_page(controller, [ElSliverList(children: children)]));
+    await tester.pumpWidget(_page(controller, [SliverList(children: children)]));
     await _settle(tester);
 
     expect(find.byType(_ProbeItem, skipOffstage: false), findsNWidgets(80));
@@ -367,7 +367,7 @@ void main() {
         SliverToBoxAdapter(child: Div(style: Style(height: 20))),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(10, 12, 14, 16),
-          sliver: ElSliverList(
+          sliver: SliverList(
             spacing: 8,
             center: true,
             children: [
@@ -422,7 +422,7 @@ void main() {
       ),
     ];
     Widget page(bool center) =>
-        _page(controller, [ElSliverList(center: center, spacing: 6, children: children)], direction: TextDirection.rtl);
+        _page(controller, [SliverList(center: center, spacing: 6, children: children)], direction: TextDirection.rtl);
 
     await tester.pumpWidget(page(false));
     await _settle(tester);
@@ -446,7 +446,7 @@ void main() {
       _page(
         controller,
         [
-          ElSliverList(
+          SliverList(
             spacing: 5,
             center: true,
             children: [
@@ -488,7 +488,7 @@ void main() {
     final controller = _setup(tester);
     final height = ValueNotifier(40.0);
     addTearDown(height.dispose);
-    final resident = ElSliverList(
+    final resident = SliverList(
       spacing: 8,
       children: [
         ValueListenableBuilder<double>(
@@ -521,7 +521,7 @@ void main() {
 
     height.value = 90;
     await _settle(tester);
-    expect(tester.widget<ElSliverList>(find.byWidgetPredicate((widget) => widget is ElSliverList)), same(resident));
+    expect(tester.widget<SliverList>(find.byWidgetPredicate((widget) => widget is SliverList)), same(resident));
     expect(tester.getSize(find.byKey(ValueKey('动态高度'))), Size(120, 90));
     expect(tester.getRect(find.byKey(ValueKey('固定尺寸'))).top, 98);
     expect(tester.getRect(find.byKey(ValueKey('自然换行'))).top, 156);
@@ -551,7 +551,7 @@ void main() {
     var order = [0, 1, 2];
     var spacing = 6.0;
     Widget page() => _page(controller, [
-      ElSliverList(
+      SliverList(
         spacing: spacing,
         children: [
           for (final id in order) _ProbeItem(key: ValueKey('顺序 $id'), id: id, record: records[id], height: heights[id]),
@@ -602,7 +602,7 @@ void main() {
     final records = List.generate(80, (_) => _Record());
     await tester.pumpWidget(
       _page(controller, [
-        ElSliverList(
+        SliverList(
           children: [
             for (var index = 0; index < records.length; index++)
               _ProbeItem(key: index == 75 ? target : ValueKey(index), id: index, record: records[index]),

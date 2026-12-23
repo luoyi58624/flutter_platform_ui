@@ -12,7 +12,7 @@ Widget _app(ScrollController controller) => Directionality(
       style: Style(alignment: Alignment.center),
       child: Div(
         style: Style(width: 300, height: 400),
-        child: ElScroll.sliver(
+        child: Scroll.sliver(
           key: ValueKey('smooth-scroll'),
           controller: controller,
           physics: ClampingScrollPhysics(),
@@ -33,7 +33,7 @@ Future<void> _wheel(WidgetTester tester, double delta, {int ms = 0}) => tester.s
 
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
-  testWidgets('嵌套的官方子列表不误用 ElScrollHostPosition', (tester) async {
+  testWidgets('嵌套的官方子列表不误用 ScrollHostPosition', (tester) async {
     final outer = ScrollController();
     final inner = ScrollController();
     addTearDown(outer.dispose);
@@ -43,7 +43,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: Div(
           style: Style(height: 400),
-          child: ElScroll(
+          child: Scroll(
             controller: outer,
             children: [
               Div(
@@ -67,15 +67,15 @@ void main() {
         ),
       ),
     );
-    expect(inner.position, isNot(isA<ElScrollHostPosition>()));
-    expect(outer.position, isA<ElScrollHostPosition>());
+    expect(inner.position, isNot(isA<ScrollHostPosition>()));
+    expect(outer.position, isA<ScrollHostPosition>());
   });
 
   testWidgets('Windows 默认滚轮在真实位置上逐帧变化并累积连滚目标', (tester) async {
     final controller = ScrollController(initialScrollOffset: 140);
     addTearDown(controller.dispose);
     await tester.pumpWidget(_app(controller));
-    expect(controller.position, isA<ElScrollHostPosition>());
+    expect(controller.position, isA<ScrollHostPosition>());
     expect(controller.offset, closeTo(140, 0.01));
 
     await _wheel(tester, 120);

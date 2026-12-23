@@ -15,7 +15,7 @@ class _GalleryState extends State<_Gallery> {
   @override
   Widget build(BuildContext context) {
     final color = _colors[_choice]!;
-    return ElScroll(
+    return Scroll(
       padding: const EdgeInsets.all(16),
       spacing: 12,
       children: [
@@ -97,7 +97,7 @@ class _LibraryPageState extends State<_LibraryPage> {
       _action('组件展厅', () => widget.apps.open(.flutter)),
     ],
     _project
-        ? ElScroll(
+        ? Scroll(
             children: [
               _heading('base_ui  /  example', detail: 'Flutter  ·  Windows 桌面示例'),
               for (final (file, app) in const [
@@ -109,7 +109,7 @@ class _LibraryPageState extends State<_LibraryPage> {
               _heading('README.md', detail: '双击桌面图标打开应用。拖动标题栏至屏幕边缘分屏，双击还原。打开商店的百万列表，滚动后最小化再恢复。'),
             ],
           )
-        : ElScroll(
+        : Scroll(
             padding: const EdgeInsets.all(18),
             children: [
               Div(
@@ -131,7 +131,7 @@ class _Activity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (entry == _Entry.defender) {
-      return ElScroll(
+      return Scroll(
         children: [
           _heading('应用权限', detail: '此页面仅列出示例桌面使用的权限，无法检测系统安全状态。'),
           for (final (name, detail) in const [
@@ -146,7 +146,7 @@ class _Activity extends StatelessWidget {
     }
     return ListenableBuilder(
       listenable: apps.windows,
-      builder: (context, _) => ElScroll(
+      builder: (context, _) => Scroll(
         children: [
           _heading('最近启动', detail: '当前会话的应用库'),
           for (final w in apps.windows.windows.toList().reversed)

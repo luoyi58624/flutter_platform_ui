@@ -67,7 +67,7 @@ void main() {
       lifecycleHost(
         ReparentHarness(
           key: move,
-          child: ElPageView(
+          child: PageView(
             controller: controller,
             children: [for (var i = 0; i < 3; i++) Div(child: 'page-$i')],
           ),
@@ -75,15 +75,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final state = tester.state(find.byType(ElPageView));
+    final state = tester.state(find.byType(PageView));
     for (var i = 0; i < 3; i++) {
       await reparent(tester, move);
-      expect(tester.state(find.byType(ElPageView)), same(state));
+      expect(tester.state(find.byType(PageView)), same(state));
       expect(controller.page, 1);
       controller.jumpToPage(2);
       await tester.pumpAndSettle();
       expect(tester.getRect(_text('page-2')).center.dx, closeTo(400, .1));
-      await tester.drag(find.byType(ElPageView), Offset(600, 0));
+      await tester.drag(find.byType(PageView), Offset(600, 0));
       await tester.pumpAndSettle();
       expect(controller.page, 1);
       expect(tester.getRect(_text('page-1')).center.dx, closeTo(400, .1));
@@ -100,7 +100,7 @@ void main() {
       lifecycleHost(
         ReparentHarness(
           key: move,
-          child: ElPageView(
+          child: PageView(
             controller: controller,
             children: [for (var i = 0; i < 3; i++) Div(child: 'page-$i')],
           ),

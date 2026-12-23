@@ -180,7 +180,7 @@ void main() {
             style: Style(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
-              child: ElScroll(
+              child: Scroll(
                 controller: scrollController,
                 children: const [
                   Div(child: 'row 0 selectable text content'),

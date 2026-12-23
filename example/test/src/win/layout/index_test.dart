@@ -73,7 +73,7 @@ void main() {
     expect(tester.getTopLeft(find.byKey(const ValueKey(9))), const Offset(304, 104));
     final last = find.byKey(const ValueKey(10));
     expect(tester.getTopLeft(last).dx, 380);
-    await tester.drag(find.byType(ElScroll), const Offset(-200, 0));
+    await tester.drag(find.byType(Scroll), const Offset(-200, 0));
     await tester.pumpAndSettle();
     expect(tester.getTopRight(last).dx, 320);
   });

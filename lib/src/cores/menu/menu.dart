@@ -9,7 +9,7 @@ import '../../official_widgets.dart';
 import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
 import '../popup/hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
 import '../popup/index.dart';
-import '../scroll/index.dart' show ElScroll;
+import '../scroll/index.dart' show Scroll;
 import '../text/index.dart' show Text;
 import 'shortcut.dart';
 import 'style.dart';
@@ -218,7 +218,7 @@ class _MenuState extends State<ElMenu> {
       child: _MenuLayout(
         fillWidth: Dimension.parse(style.style?.width) != null,
         minShortcutWidth: style.minShortcutWidth ?? 0,
-        child: ElScroll.sliver(
+        child: Scroll.sliver(
           shrinkWrap: true,
           primary: false,
           slivers: [

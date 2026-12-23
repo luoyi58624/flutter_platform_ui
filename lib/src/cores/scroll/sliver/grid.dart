@@ -15,9 +15,9 @@ import 'internal/recycler.dart';
 ///
 /// 列数四选一：[crossAxisCount] 固定数量，[itemWidth]、[minCrossAxisExtent]、
 /// [maxCrossAxisExtent] 按可用宽度自适应。
-abstract class ElSliverGrid extends Widget {
+abstract class SliverGrid extends Widget {
   /// 全量挂载并测量，仅绘制可见条目。
-  const factory ElSliverGrid({
+  const factory SliverGrid({
     Key? key,
     required List<Widget> children,
     int? crossAxisCount,
@@ -34,7 +34,7 @@ abstract class ElSliverGrid extends Widget {
   }) = _EagerGrid;
 
   /// 按缓存窗口构建和销毁子项，保留实测尺寸索引。
-  factory ElSliverGrid.builder({
+  factory SliverGrid.builder({
     Key? key,
     required int itemCount,
     required IndexedWidgetBuilder itemBuilder,
@@ -54,7 +54,7 @@ abstract class ElSliverGrid extends Widget {
   }) = _BuilderGrid;
 
   /// 按类型复用子树，使用活索引更新内容。
-  const factory ElSliverGrid.recycler({
+  const factory SliverGrid.recycler({
     Key? key,
     required int itemCount,
     required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
@@ -135,7 +135,7 @@ mixin _GridConfig {
   );
 }
 
-class _EagerGrid extends EagerSliver with _GridConfig implements ElSliverGrid {
+class _EagerGrid extends EagerSliver with _GridConfig implements SliverGrid {
   const _EagerGrid({
     super.key,
     required super.children,
@@ -171,7 +171,7 @@ class _EagerGrid extends EagerSliver with _GridConfig implements ElSliverGrid {
   final double crossAxisSpacing;
 }
 
-class _BuilderGrid extends BuilderSliver with _GridConfig implements ElSliverGrid {
+class _BuilderGrid extends BuilderSliver with _GridConfig implements SliverGrid {
   _BuilderGrid({
     super.key,
     required this.itemCount,
@@ -228,7 +228,7 @@ class _BuilderGrid extends BuilderSliver with _GridConfig implements ElSliverGri
   final double crossAxisSpacing;
 }
 
-class _RecyclerGrid extends RecyclerSliver with _GridConfig implements ElSliverGrid {
+class _RecyclerGrid extends RecyclerSliver with _GridConfig implements SliverGrid {
   const _RecyclerGrid({
     super.key,
     required super.itemCount,

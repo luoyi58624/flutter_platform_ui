@@ -102,11 +102,11 @@ void main() {
         for (var index = 0; index < 20; index++) Div(key: ValueKey(index), style: Style(width: 80, height: 40)),
       ];
       final sliver = switch (kind) {
-        'list' => ElSliverList(children: children),
-        'grid' => ElSliverGrid(crossAxisCount: 2, children: children),
-        _ => ElSliverMasonry(crossAxisCount: 2, children: children),
+        'list' => SliverList(children: children),
+        'grid' => SliverGrid(crossAxisCount: 2, children: children),
+        _ => SliverMasonry(crossAxisCount: 2, children: children),
       };
-      final scroll = ElScroll.sliver(scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
+      final scroll = Scroll.sliver(scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
       Widget host(TextDirection direction) => Directionality(textDirection: direction, child: scroll);
 
       await tester.pumpWidget(host(.ltr));
@@ -141,15 +141,15 @@ void main() {
       }
 
       final original = switch (kind) {
-        'list' => ElSliverList.builder(itemCount: count, itemBuilder: item),
-        _ => ElSliverGrid.builder(crossAxisCount: 3, itemCount: count, itemBuilder: item),
+        'list' => SliverList.builder(itemCount: count, itemBuilder: item),
+        _ => SliverGrid.builder(crossAxisCount: 3, itemCount: count, itemBuilder: item),
       } as BuilderSliver;
       final controller = ScrollController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: ElScroll.sliver(
+          child: Scroll.sliver(
             controller: controller,
             scrollCacheExtent: ScrollCacheExtent.pixels(0),
             slivers: [_CountedSliver(original, work)],

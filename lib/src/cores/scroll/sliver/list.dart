@@ -10,14 +10,14 @@ import 'internal/eager.dart';
 import 'internal/extent_index.dart';
 import 'internal/layout.dart';
 import 'internal/recycler.dart';
-import 'internal/render.dart' show ElSliverRecyclerController, RenderNaturalSliver;
+import 'internal/render.dart' show SliverRecyclerController, RenderNaturalSliver;
 
-export 'internal/render.dart' show ElSliverRecyclerController;
+export 'internal/render.dart' show SliverRecyclerController;
 
 /// 自然尺寸列表，支持全量常驻、按需构建、复用以及按需分隔符。
-abstract class ElSliverList extends Widget {
+abstract class SliverList extends Widget {
   /// 全量挂载和测量子项，滚动时只绘制可见内容。
-  const factory ElSliverList({
+  const factory SliverList({
     Key? key,
     required List<Widget> children,
     double spacing,
@@ -28,7 +28,7 @@ abstract class ElSliverList extends Widget {
   }) = _EagerList;
 
   /// 按缓存窗口构建，离开窗口后销毁未请求 KeepAlive 的子树。
-  factory ElSliverList.builder({
+  factory SliverList.builder({
     Key? key,
     required int itemCount,
     required IndexedWidgetBuilder itemBuilder,
@@ -42,7 +42,7 @@ abstract class ElSliverList extends Widget {
   }) = _BuilderList;
 
   /// 按类型复用子树，构建器通过活索引监听条目换绑。
-  const factory ElSliverList.recycler({
+  const factory SliverList.recycler({
     Key? key,
     required int itemCount,
     required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
@@ -51,13 +51,13 @@ abstract class ElSliverList extends Widget {
     bool stretch,
     Object? Function(int)? itemType,
     int maxRecycledItems,
-    ElSliverRecyclerController? controller,
+    SliverRecyclerController? controller,
     bool addRepaintBoundaries,
     bool addSemanticIndexes,
   }) = _RecyclerList;
 
   /// 按需构建条目与分隔符，间距由分隔符尺寸决定，末项后不添加分隔符。
-  factory ElSliverList.separated({
+  factory SliverList.separated({
     Key? key,
     required int itemCount,
     required IndexedWidgetBuilder itemBuilder,
@@ -93,7 +93,7 @@ abstract class ElSliverList extends Widget {
   bool get stretch;
 }
 
-class _EagerList extends EagerSliver implements ElSliverList {
+class _EagerList extends EagerSliver implements SliverList {
   const _EagerList({
     super.key,
     required super.children,
@@ -118,7 +118,7 @@ class _EagerList extends EagerSliver implements ElSliverList {
   SliverLayoutSpec get spec => _ListSpec(spacing, center, stretch);
 }
 
-class _BuilderList extends BuilderSliver implements ElSliverList {
+class _BuilderList extends BuilderSliver implements SliverList {
   _BuilderList({
     super.key,
     required this.itemCount,
@@ -163,7 +163,7 @@ class _BuilderList extends BuilderSliver implements ElSliverList {
   SliverLayoutSpec get spec => _ListSpec(spacing, center, stretch);
 }
 
-class _SeparatedList extends BuilderSliver implements ElSliverList {
+class _SeparatedList extends BuilderSliver implements SliverList {
   _SeparatedList({
     super.key,
     required this.itemCount,
@@ -216,7 +216,7 @@ class _SeparatedList extends BuilderSliver implements ElSliverList {
   SliverLayoutSpec get spec => const _ListSpec(0, false, true);
 }
 
-class _RecyclerList extends RecyclerSliver implements ElSliverList {
+class _RecyclerList extends RecyclerSliver implements SliverList {
   const _RecyclerList({
     super.key,
     required super.itemCount,
@@ -237,7 +237,7 @@ class _RecyclerList extends RecyclerSliver implements ElSliverList {
   final bool center;
   @override
   final bool stretch;
-  final ElSliverRecyclerController? controller;
+  final SliverRecyclerController? controller;
 
   @override
   List<Widget> get children => const [];

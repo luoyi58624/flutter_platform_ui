@@ -114,7 +114,7 @@ Widget _workspace(List<Widget> tools, Widget body) => Column(
   children: [
     Div(
       style: const Style(height: 44, bgColor: _paper),
-      child: ElScroll(scrollDirection: Axis.horizontal, padding: const EdgeInsets.all(6), spacing: 4, children: tools),
+      child: Scroll(scrollDirection: Axis.horizontal, padding: const EdgeInsets.all(6), spacing: 4, children: tools),
     ),
     Expanded(child: body),
   ],

@@ -15,7 +15,7 @@ export 'magnifier/index.dart' show ElMagnifier, ElMagnifierState;
 
 export 'menu/index.dart';
 
-export 'page_view/index.dart' show ElPageView;
+export 'page_view/index.dart' show PageView;
 
 export 'popup/arrow.dart' show ElPopupBubble;
 export 'popup/geometry.dart' show ElPopupGeometry;

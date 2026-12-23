@@ -485,7 +485,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     policy: SelectionSessionPolicy(),
     onActivate: _handleSelectionActivation,
   );
-  final _rows = ElSliverRecyclerController();
+  final _rows = SliverRecyclerController();
   final _layoutKey = GlobalKey();
   final _verticalScrollbarKey = GlobalKey();
   final _horizontalScrollbarKey = GlobalKey();
@@ -1146,7 +1146,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     final key = (scope, _buffer.lineCount, scope.config.inlineRules.isNotEmpty);
     if (_lines case final lines? when _linesKey == key) return lines;
     _linesKey = key;
-    return _lines = ElSliverList.recycler(
+    return _lines = SliverList.recycler(
       controller: _rows,
       itemCount: _buffer.lineCount,
       itemBuilder: (context, row) => ValueListenableBuilder<int>(
@@ -1245,7 +1245,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     );
     final cache = ScrollCacheExtent.pixels(cacheExtent);
     final Widget scroll = softWrap
-        ? ElScroll.sliver(
+        ? Scroll.sliver(
             controller: _vertical,
             physics: scrollPhysics,
             scrollCacheExtent: cache,

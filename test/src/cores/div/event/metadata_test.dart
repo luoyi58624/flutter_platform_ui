@@ -15,7 +15,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: ElScroll(
+          child: Scroll(
             children: [
               Div(
                 key: ValueKey('点击目标'),

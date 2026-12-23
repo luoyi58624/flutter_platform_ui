@@ -31,7 +31,7 @@ void main() {
             child: ElDocsSelection(
               controller: controller,
               onSelectionChanged: changes.add,
-              child: ElScroll(
+              child: Scroll(
                 controller: scroll,
                 children: [
                   ValueListenableBuilder<double>(

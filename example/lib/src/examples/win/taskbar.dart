@@ -109,7 +109,7 @@ class _Taskbar extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final slot = (constraints.maxWidth / tasks.length).clamp(32.0, 50.0);
-                  return ElScroll(
+                  return Scroll(
                     scrollDirection: Axis.horizontal,
                     children: [
                       for (final entry in tasks)
@@ -195,7 +195,7 @@ class _AppPickerState extends State<_AppPicker> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: ElScroll(
+            child: Scroll(
               children: [
                 if (matches.isEmpty)
                   Div(

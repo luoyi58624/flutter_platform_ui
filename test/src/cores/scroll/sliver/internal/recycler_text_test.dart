@@ -146,14 +146,14 @@ class _Fixture {
     }
 
     final sliver = switch (layout) {
-      .list => ElSliverList.recycler(itemCount: records.value.length, itemBuilder: builder, maxRecycledItems: 0),
-      .grid => ElSliverGrid.recycler(
+      .list => SliverList.recycler(itemCount: records.value.length, itemBuilder: builder, maxRecycledItems: 0),
+      .grid => SliverGrid.recycler(
         itemCount: records.value.length,
         itemBuilder: builder,
         crossAxisCount: 2,
         maxRecycledItems: 0,
       ),
-      .masonry => ElSliverMasonry.recycler(
+      .masonry => SliverMasonry.recycler(
         itemCount: records.value.length,
         itemBuilder: builder,
         crossAxisCount: 2,
@@ -162,7 +162,7 @@ class _Fixture {
     };
     await tester.pumpWidget(
       ElTestApp(
-        home: ElScroll.sliver(
+        home: Scroll.sliver(
           controller: controller,
           physics: ClampingScrollPhysics(),
           scrollCacheExtent: ScrollCacheExtent.pixels(0),

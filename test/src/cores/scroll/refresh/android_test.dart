@@ -32,12 +32,12 @@ void main() {
               overscrolls?.add(n);
               return false;
             },
-            child: ElScroll.sliver(
-              refresher: const ElAndroidRefresher(),
+            child: Scroll.sliver(
+              refresher: const AndroidRefresher(),
               controller: controller,
               onRefresh: onRefresh,
               slivers: [
-                ElSliverList(
+                SliverList(
                   children: [
                     for (var i = 0; i < 40; i++)
                       SizedBox(key: ValueKey('row-$i'), height: 40, child: const SizedBox.shrink()),
@@ -338,7 +338,7 @@ void main() {
     await tester.pump();
 
     // 快速下滑 fling → 松手 ballistic 冲向顶部。
-    await tester.fling(find.byType(ElScroll), const Offset(0, 300), 3000);
+    await tester.fling(find.byType(Scroll), const Offset(0, 300), 3000);
     // 泵到弹道触顶。
     for (var i = 0; i < 60 && overscrolls.isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 16));

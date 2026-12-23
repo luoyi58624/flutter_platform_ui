@@ -6,7 +6,7 @@ import '../../div/support/el_test_app.dart';
 
 void main() {
   for (final twoAxis in [false, true]) {
-    final name = twoAxis ? 'TwoAxisScroll' : 'ElScroll';
+    final name = twoAxis ? 'TwoAxisScroll' : 'Scroll';
 
     testWidgets('$name 的 viewportDecorator 可直接组合普通文本并保留语义', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -42,7 +42,7 @@ void main() {
                 viewportDecorator: decorate,
                 slivers: slivers,
               )
-            : ElScroll.sliver(controller: vertical, viewportDecorator: decorate, slivers: slivers);
+            : Scroll.sliver(controller: vertical, viewportDecorator: decorate, slivers: slivers);
 
         await tester.pumpWidget(
           ElTestApp(

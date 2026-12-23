@@ -33,7 +33,7 @@ void main() {
       _host(
         ElDocsSelection(
           controller: selection,
-          child: ElScroll(
+          child: Scroll(
             children: List.generate(20, (index) => Div(style: Style(height: 40), child: 'row-$index')),
           ),
         ),
@@ -55,7 +55,7 @@ void main() {
         _host(
           ElDocsSelection(
             controller: selection,
-            child: ElScroll.sliver(
+            child: Scroll.sliver(
               controller: scroll,
               scrollCacheExtent: .pixels(cache),
               slivers: [
@@ -113,7 +113,7 @@ void main() {
       _host(
         ElDocsSelection(
           controller: selection,
-          child: ElScroll.sliver(
+          child: Scroll.sliver(
             controller: scroll,
             scrollCacheExtent: .pixels(0),
             slivers: [
@@ -153,7 +153,7 @@ void main() {
       _host(
         ElDocsSelection(
           controller: selection,
-          child: ElScroll.sliver(
+          child: Scroll.sliver(
             controller: scroll,
             scrollCacheExtent: .pixels(0),
             slivers: [

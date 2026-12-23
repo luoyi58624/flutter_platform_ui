@@ -1,9 +1,9 @@
 part of 'render.dart';
 
-/// 驱动 `ElSliverList.recycler` 按序号定位的控制器，可在挂载前创建、随列表更换。
+/// 驱动 `SliverList.recycler` 按序号定位的控制器，可在挂载前创建、随列表更换。
 ///
 /// 远处条目不需要预先构建：下一次布局先实测目标条目，再用官方偏移修正一次移动视口。
-class ElSliverRecyclerController {
+class SliverRecyclerController {
   RenderNaturalSliver? _sliver;
 
   /// 是否已关联到正在显示的列表。

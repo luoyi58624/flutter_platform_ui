@@ -9,7 +9,7 @@ import '../../official_widgets.dart';
 
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
 
-import 'position.dart' show ElScrollHostPosition;
+import 'position.dart' show ScrollHostPosition;
 
 part 'box/base.dart';
 part 'box/single.dart';
@@ -170,7 +170,7 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
   @override
   bool dispatchSelectionPointerSignal(PointerSignalEvent event) {
     final position = offset;
-    if (position is! ElScrollHostPosition) return false;
+    if (position is! ScrollHostPosition) return false;
     if (event is PointerScrollInertiaCancelEvent) {
       position.cancelPointerScroll();
       return true;

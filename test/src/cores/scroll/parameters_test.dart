@@ -9,22 +9,22 @@ Widget _host(Widget child) => Directionality(textDirection: TextDirection.ltr, c
 
 void main() {
   testWidgets('默认按需滚动，显式 primary 时短列表也接受拖动', (tester) async {
-    Future<bool> accepts(ElScroll view) async {
+    Future<bool> accepts(Scroll view) async {
       await tester.pumpWidget(_host(view));
       final position = tester.state<ScrollableState>(find.byType(Scrollable)).position;
       return position.physics.shouldAcceptUserOffset(position);
     }
 
     const short = [Div(style: Style(height: 40))];
-    expect(await accepts(ElScroll(children: short)), isFalse);
-    expect(await accepts(ElScroll(primary: true, children: short)), isTrue);
-    expect(await accepts(ElScroll(children: const [Div(style: Style(height: 1200))])), isTrue);
+    expect(await accepts(Scroll(children: short)), isFalse);
+    expect(await accepts(Scroll(primary: true, children: short)), isTrue);
+    expect(await accepts(Scroll(children: const [Div(style: Style(height: 1200))])), isTrue);
   });
 
   testWidgets('默认 children 直接用盒布局，保留重绘边界、语义索引和间距', (tester) async {
     await tester.pumpWidget(
       _host(
-        ElScroll(
+        Scroll(
           spacing: 8,
           children: [
             Div(style: Style(height: 20), child: Text('a')),
@@ -33,7 +33,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byWidgetPredicate((widget) => widget is ElSliverList || widget is Viewport), findsNothing);
+    expect(find.byWidgetPredicate((widget) => widget is SliverList || widget is Viewport), findsNothing);
     final items = tester.widgetList<IndexedSemantics>(find.byType(IndexedSemantics));
     expect(items.map((item) => item.index), [0, 1]);
     expect(items.map((item) => item.child), everyElement(isA<RepaintBoundary>()));
@@ -50,7 +50,7 @@ void main() {
       addTearDown(controller.dispose);
       Future<int> mount(ScrollCacheExtent? cache, {bool omitted = false}) async {
         var builds = 0;
-        final sliver = ElSliverList.builder(
+        final sliver = SliverList.builder(
           itemCount: 1000,
           itemBuilder: (_, i) {
             builds++;
@@ -61,8 +61,8 @@ void main() {
         await tester.pumpWidget(
           _host(
             omitted
-                ? ElScroll.sliver(controller: controller, shrinkWrap: shrinkWrap, slivers: [sliver])
-                : ElScroll.sliver(
+                ? Scroll.sliver(controller: controller, shrinkWrap: shrinkWrap, slivers: [sliver])
+                : Scroll.sliver(
                     controller: controller,
                     shrinkWrap: shrinkWrap,
                     scrollCacheExtent: cache,
@@ -95,7 +95,7 @@ void main() {
       _host(
         PrimaryScrollController(
           controller: controller,
-          child: ElScroll(
+          child: Scroll(
             primary: true,
             scrollBehavior: behavior,
             dragStartBehavior: DragStartBehavior.down,
@@ -126,7 +126,7 @@ void main() {
     final center = ValueKey('center');
     await tester.pumpWidget(
       _host(
-        ElScroll.sliver(
+        Scroll.sliver(
           center: center,
           anchor: .5,
           paintOrder: SliverPaintOrder.lastIsTop,
@@ -165,7 +165,7 @@ void main() {
                 ),
               ),
               Positioned.fill(
-                child: ElScroll(hitTestBehavior: behavior, children: []),
+                child: Scroll(hitTestBehavior: behavior, children: []),
               ),
             ],
           ),

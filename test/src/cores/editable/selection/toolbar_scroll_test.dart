@@ -126,7 +126,7 @@ void main() {
               style: Style(alignment: Alignment.center),
               child: Div(
                 style: Style(width: 400, height: 400),
-                child: ElScroll(
+                child: Scroll(
                   controller: outer,
                   children: [
                     const Div(style: Style(height: 48)),

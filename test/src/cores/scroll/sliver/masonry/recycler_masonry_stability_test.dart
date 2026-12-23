@@ -33,7 +33,7 @@ class _Fixture {
   final builtIndices = <int>{};
   final taps = <int>[];
 
-  Widget _sliver() => ElSliverMasonry.recycler(
+  Widget _sliver() => SliverMasonry.recycler(
     itemCount: count,
     crossAxisCount: 2,
     mainAxisSpacing: spacing,
@@ -55,7 +55,7 @@ class _Fixture {
     ),
   );
 
-  Widget _scrollView(Widget sliver) => ElScroll.sliver(
+  Widget _scrollView(Widget sliver) => Scroll.sliver(
     key: ValueKey('masonry-stability'),
     controller: controller,
     physics: ClampingScrollPhysics(),
@@ -231,7 +231,7 @@ void main() {
     // 保持原 Sliver Widget，只扩大主轴可视范围，排除父级重建导致的缓存清理。
     await fixture.mount();
     final originalSliver = tester.widget<Widget>(
-      find.byWidgetPredicate((widget) => widget is ElSliverGrid || widget is ElSliverMasonry),
+      find.byWidgetPredicate((widget) => widget is SliverGrid || widget is SliverMasonry),
     );
     await fixture.jump(4000);
     expect(fixture.builtIndices.any(lateType), isFalse);
@@ -246,7 +246,7 @@ void main() {
     tester.view.physicalSize = Size(320, 1400);
     await fixture.settle();
     expect(
-      tester.widget<Widget>(find.byWidgetPredicate((widget) => widget is ElSliverGrid || widget is ElSliverMasonry)),
+      tester.widget<Widget>(find.byWidgetPredicate((widget) => widget is SliverGrid || widget is SliverMasonry)),
       same(originalSliver),
     );
     expect(fixture.builtIndices.contains(100), isTrue);

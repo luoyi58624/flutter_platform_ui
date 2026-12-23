@@ -37,14 +37,14 @@ Widget _nested(
   ScrollPhysics? outerPhysics,
   bool innerReverse = false,
 }) => _app(
-  ElScroll.sliver(
+  Scroll.sliver(
     controller: outer,
     physics: outerPhysics ?? ClampingScrollPhysics(),
     slivers: [
       _box(200),
       _box(
         300,
-        child: ElScroll.sliver(
+        child: Scroll.sliver(
           key: _innerKey,
           controller: inner,
           reverse: innerReverse,
@@ -74,16 +74,16 @@ Future<void> _release(WidgetTester tester, TestGesture gesture) async {
 }
 
 // 行程 50 的折叠头：手指上推先收起，正文回到顶部后的下拉余量再展开。
-class _Header extends ElNestedScrollParent {
+class _Header extends NestedScrollParent {
   double collapsed = 0;
   double? releaseVelocity;
   final log = <String>[];
 
   @override
-  void onNestedScrollStart(Axis axis, ElScrollDeltaSource source) => log.add('start');
+  void onNestedScrollStart(Axis axis, ScrollDeltaSource source) => log.add('start');
 
   @override
-  double onNestedPreScroll(double delta, ElScrollDeltaSource source) {
+  double onNestedPreScroll(double delta, ScrollDeltaSource source) {
     if (delta >= 0) return 0;
     final taken = math.min(-delta, 50 - collapsed);
     collapsed += taken;
@@ -91,7 +91,7 @@ class _Header extends ElNestedScrollParent {
   }
 
   @override
-  double onNestedPostScroll(double unconsumed, ElScrollDeltaSource source) {
+  double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) {
     if (unconsumed <= 0) return 0;
     final taken = math.min(unconsumed, collapsed);
     collapsed -= taken;
@@ -114,9 +114,9 @@ class _Header extends ElNestedScrollParent {
 
 // 视口 400、可滚 800 的单层滚动，外面包一个折叠头协作方。
 Widget _withHeader(_Header header, ScrollController controller) => _app(
-  ElNestedScroll(
+  NestedScroll(
     parent: header,
-    child: ElScroll.sliver(controller: controller, physics: ClampingScrollPhysics(), slivers: [_box(1200)]),
+    child: Scroll.sliver(controller: controller, physics: ClampingScrollPhysics(), slivers: [_box(1200)]),
   ),
 );
 
@@ -146,7 +146,7 @@ void main() {
       final second = ValueKey('second');
       await tester.pumpWidget(
         _app(
-          ElScroll(
+          Scroll(
             controller: controller,
             physics: ClampingScrollPhysics(),
             padding: EdgeInsets.all(10),
@@ -177,7 +177,7 @@ void main() {
       final controller = _controller();
       await tester.pumpWidget(_withHeader(header, controller));
 
-      final gesture = await _drag(tester, [-30, -20, -20, -20], on: find.byType(ElScroll));
+      final gesture = await _drag(tester, [-30, -20, -20, -20], on: find.byType(Scroll));
       expect(header.collapsed, 50);
       expect(controller.offset, closeTo(40, 0.01));
       await _release(tester, gesture);
@@ -190,7 +190,7 @@ void main() {
       controller.jumpTo(30);
       await tester.pump();
 
-      final gesture = await _drag(tester, [30, 20, 20, 20], on: find.byType(ElScroll));
+      final gesture = await _drag(tester, [30, 20, 20, 20], on: find.byType(Scroll));
       expect(controller.offset, 0);
       expect(header.collapsed, closeTo(0, 0.01));
       await _release(tester, gesture);
@@ -201,7 +201,7 @@ void main() {
       final controller = _controller();
       await tester.pumpWidget(_withHeader(header, controller));
 
-      final gesture = await _drag(tester, [-30, -20], on: find.byType(ElScroll));
+      final gesture = await _drag(tester, [-30, -20], on: find.byType(Scroll));
       expect(header.log, ['start']);
       await _release(tester, gesture);
       expect(header.log, ['start', 'fling', 'end']);
@@ -227,7 +227,7 @@ void main() {
       final baseline = _controller();
       final inertia = await cancel(
         baseline,
-        _app(ElScroll.sliver(controller: baseline, physics: ClampingScrollPhysics(), slivers: [_box(1200)])),
+        _app(Scroll.sliver(controller: baseline, physics: ClampingScrollPhysics(), slivers: [_box(1200)])),
       );
       expect(inertia, isPositive);
       final header = _Header()..collapsed = 50; // 页头已收满，不消费位移。
@@ -252,7 +252,7 @@ void main() {
       await tester.pumpWidget(_withHeader(header, controller));
 
       // 真实采样的短甩：前段小于 50px，必须由释放后继续运行的惯性补足。
-      final drag = await tester.startGesture(tester.getCenter(find.byType(ElScroll)));
+      final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
       for (var i = 1; i <= 6; i++) {
         await drag.moveBy(Offset(0, -7), timeStamp: Duration(milliseconds: i * 6));
         await tester.pump(Duration(milliseconds: 6));
@@ -273,7 +273,7 @@ void main() {
       final header = _Header()..collapsed = 50;
       final controller = _controller();
       await tester.pumpWidget(_withHeader(header, controller));
-      final drag = await tester.startGesture(tester.getCenter(find.byType(ElScroll)));
+      final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
       for (var i = 1; i <= 6; i++) {
         await drag.moveBy(Offset(0, 7), timeStamp: Duration(milliseconds: i * 6));
         await tester.pump(Duration(milliseconds: 6));
@@ -291,7 +291,7 @@ void main() {
       final header = _Header();
       final controller = _controller();
       await tester.pumpWidget(_withHeader(header, controller));
-      final drag = await tester.startGesture(tester.getCenter(find.byType(ElScroll)));
+      final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
       for (var i = 1; i <= 6; i++) {
         await drag.moveBy(Offset(0, -7), timeStamp: Duration(milliseconds: i * 6));
         await tester.pump(Duration(milliseconds: 6));
@@ -310,16 +310,16 @@ void main() {
       final inner = _controller();
       await tester.pumpWidget(
         _app(
-          ElScroll.sliver(
+          Scroll.sliver(
             controller: outer,
             physics: ClampingScrollPhysics(),
             slivers: [
               _box(200),
               _box(
                 300,
-                child: ElNestedScroll(
+                child: NestedScroll(
                   parent: header,
-                  child: ElScroll.sliver(
+                  child: Scroll.sliver(
                     key: _innerKey,
                     controller: inner,
                     physics: ClampingScrollPhysics(),
@@ -497,7 +497,7 @@ void main() {
       final inner = _controller();
       await tester.pumpWidget(
         _app(
-          ElScroll.sliver(
+          Scroll.sliver(
             controller: outer,
             scrollDirection: Axis.horizontal,
             physics: ClampingScrollPhysics(),
@@ -505,7 +505,7 @@ void main() {
               _box(
                 300,
                 axis: Axis.horizontal,
-                child: ElScroll.sliver(
+                child: Scroll.sliver(
                   key: _innerKey,
                   controller: inner,
                   physics: ClampingScrollPhysics(),
@@ -529,21 +529,21 @@ void main() {
 
     // 中层视口 350、可滚 550，内层排在中层末尾；外层可滚 1250。
     Widget threeLevels(ScrollController outer, ScrollController middle, ScrollController inner) => _app(
-      ElScroll.sliver(
+      Scroll.sliver(
         controller: outer,
         physics: ClampingScrollPhysics(),
         slivers: [
           _box(100),
           _box(
             350,
-            child: ElScroll.sliver(
+            child: Scroll.sliver(
               controller: middle,
               physics: ClampingScrollPhysics(),
               slivers: [
                 _box(600),
                 _box(
                   300,
-                  child: ElScroll.sliver(
+                  child: Scroll.sliver(
                     key: _innerKey,
                     controller: inner,
                     physics: ClampingScrollPhysics(),

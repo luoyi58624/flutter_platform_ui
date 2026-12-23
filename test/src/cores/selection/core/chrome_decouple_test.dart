@@ -50,7 +50,7 @@ void main() {
                     Div(
                       key: scrollKey,
                       style: Style(height: 16),
-                      child: ElScroll(
+                      child: Scroll(
                         controller: controller,
                         children: [
                           ElDocsSelection(

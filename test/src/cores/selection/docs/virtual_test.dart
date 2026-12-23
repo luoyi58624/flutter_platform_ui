@@ -58,12 +58,12 @@ Widget _document({
 
     controller: controller,
     onSelectionChanged: onChanged,
-    child: ElScroll.sliver(controller: scroll, scrollCacheExtent: ScrollCacheExtent.pixels(cache), slivers: slivers),
+    child: Scroll.sliver(controller: scroll, scrollCacheExtent: ScrollCacheExtent.pixels(cache), slivers: slivers),
   );
   return _app(Div(style: Style(width: 400, height: 200), child: wrap?.call(root) ?? root));
 }
 
-Widget _builderList([int count = 100]) => ElSliverList.builder(itemCount: count, itemBuilder: (_, i) => _row(i));
+Widget _builderList([int count = 100]) => SliverList.builder(itemCount: count, itemBuilder: (_, i) => _row(i));
 
 /// 鼠标在 [from] 按下后移到视口下方，逐帧推进自动滚动直到 [until] 成立；返回仍按住的手势。
 Future<TestGesture> _autoScrollDown(WidgetTester tester, Offset from, bool Function() until) async {
@@ -210,7 +210,7 @@ void main() {
         controller: controller,
         scroll: scroll,
         slivers: [
-          ElSliverList.recycler(
+          SliverList.recycler(
             itemCount: labels.length,
             itemBuilder: (context, index) => ValueListenableBuilder<int>(
               valueListenable: index,
@@ -248,7 +248,7 @@ void main() {
   testWidgets('recycler 插入及删除条目时，离屏选区跟随原内容', (tester) async {
     final controller = ElSelectionController();
     final scroll = ScrollController();
-    final recycler = ElSliverRecyclerController();
+    final recycler = SliverRecyclerController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final labels = [for (var i = 0; i < 50; i++) 'item-$i'];
@@ -262,7 +262,7 @@ void main() {
             scroll: scroll,
             cache: 200,
             slivers: [
-              ElSliverList.recycler(
+              SliverList.recycler(
                 controller: recycler,
                 itemCount: labels.length,
                 itemBuilder: (context, index) => ValueListenableBuilder<int>(
@@ -426,13 +426,13 @@ void main() {
           style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
-            child: ElScroll(
+            child: Scroll(
               controller: scroll,
               children: [
                 const Div(style: Style(width: 400, height: 500)),
                 Div(
                   style: Style(width: 400, height: 100),
-                  child: ElScroll.sliver(slivers: [_builderList()]),
+                  child: Scroll.sliver(slivers: [_builderList()]),
                 ),
               ],
             ),
@@ -461,7 +461,7 @@ void main() {
         scroll: scroll,
         cache: 200,
         slivers: [
-          ElSliverList.separated(
+          SliverList.separated(
             itemCount: 100,
             itemBuilder: (_, i) => _row(i),
             separatorBuilder: (_, i) => Div(style: _style, child: 'separator-$i'),
@@ -498,20 +498,20 @@ void main() {
         Widget reusableTile(BuildContext context, ValueListenable<int> index) =>
             ValueListenableBuilder<int>(valueListenable: index, builder: (_, i, _) => tile(i));
         final sliver = switch ((masonry, recycler)) {
-          (false, false) => ElSliverGrid.builder(
+          (false, false) => SliverGrid.builder(
             itemCount: 100,
             crossAxisCount: 2,
             mainAxisExtent: 40,
             itemBuilder: (_, i) => tile(i),
           ),
-          (false, true) => ElSliverGrid.recycler(
+          (false, true) => SliverGrid.recycler(
             itemCount: 100,
             crossAxisCount: 2,
             mainAxisExtent: 40,
             itemBuilder: reusableTile,
           ),
-          (true, false) => ElSliverMasonry.builder(itemCount: 100, crossAxisCount: 2, itemBuilder: (_, i) => tile(i)),
-          (true, true) => ElSliverMasonry.recycler(itemCount: 100, crossAxisCount: 2, itemBuilder: reusableTile),
+          (true, false) => SliverMasonry.builder(itemCount: 100, crossAxisCount: 2, itemBuilder: (_, i) => tile(i)),
+          (true, true) => SliverMasonry.recycler(itemCount: 100, crossAxisCount: 2, itemBuilder: reusableTile),
         };
         await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 100, slivers: [sliver]));
 

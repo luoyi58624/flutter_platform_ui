@@ -129,12 +129,12 @@ void main() {
         ElTestApp(
           home: ValueListenableBuilder<int>(
             valueListenable: count,
-            builder: (context, value, child) => ElScroll.sliver(
+            builder: (context, value, child) => Scroll.sliver(
               controller: controller,
               scrollCacheExtent: ScrollCacheExtent.pixels(0),
               slivers: [
                 if (masonry)
-                  ElSliverMasonry.recycler(
+                  SliverMasonry.recycler(
                     crossAxisCount: 1,
                     itemCount: value,
                     itemType: (index) => index % 2,
@@ -142,7 +142,7 @@ void main() {
                     itemBuilder: row,
                   )
                 else
-                  ElSliverList.recycler(
+                  SliverList.recycler(
                     itemCount: value,
                     itemType: (index) => index % 2,
                     maxRecycledItems: 2,
@@ -169,7 +169,7 @@ void main() {
       expect(original.tickerEnabled, isFalse);
       expect(find.elText('record 1').hitTestable(), findsOneWidget);
       final render = tester.renderObject<RenderSliver>(
-        find.byWidgetPredicate((widget) => masonry ? widget is ElSliverMasonry : widget is ElSliverList),
+        find.byWidgetPredicate((widget) => masonry ? widget is SliverMasonry : widget is SliverList),
       );
       final beforeParkedUpdate = render.geometry!;
       final visible = log.live.singleWhere((state) => state.widget.index.value == 1);

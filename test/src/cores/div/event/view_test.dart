@@ -52,7 +52,7 @@ void main() {
         _shell(
           Div(
             event: Event(onVerticalDragStart: (_) => outer++),
-            child: ElScroll(
+            child: Scroll(
               controller: scroll,
               padding: EdgeInsets.zero,
               children: [

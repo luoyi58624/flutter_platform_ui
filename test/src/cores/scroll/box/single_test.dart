@@ -28,7 +28,7 @@ void main() {
     testWidgets('宽松约束下按正文与内边距收缩，干布局与固有尺寸一致：${axis.name}', (tester) async {
       await tester.pumpWidget(
         host(
-          ElScroll.single(
+          Scroll.single(
             controller: controller,
             scrollDirection: axis,
             padding: const EdgeInsets.fromLTRB(3, 5, 7, 9),
@@ -57,7 +57,7 @@ void main() {
             SizedBox(
               width: 120,
               height: 100,
-              child: ElScroll.single(
+              child: Scroll.single(
                 controller: controller,
                 scrollDirection: axis,
                 reverse: reverse,
@@ -86,7 +86,7 @@ void main() {
       host(
         Div(
           style: const Style(maxWidth: 240, maxHeight: 180),
-          child: ElScroll.single(
+          child: Scroll.single(
             controller: controller,
             padding: const EdgeInsets.all(10),
             child: const SizedBox(key: key, width: 120, height: 500),
@@ -106,7 +106,7 @@ void main() {
     Widget page(Widget? child) => host(
       Column(
         mainAxisSize: .min,
-        children: [ElScroll.single(controller: controller, child: child)],
+        children: [Scroll.single(controller: controller, child: child)],
       ),
     );
     await tester.pumpWidget(page(const SizedBox(width: 125, height: 85)));
@@ -121,7 +121,7 @@ void main() {
       host(
         SizedBox(
           width: 100,
-          child: ElScroll.single(
+          child: Scroll.single(
             controller: controller,
             scrollDirection: .horizontal,
             padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
@@ -144,7 +144,7 @@ void main() {
       SizedBox(
         width: 160,
         height: 100,
-        child: ElScroll.single(controller: controller, child: child),
+        child: Scroll.single(controller: controller, child: child),
       ),
     );
     await tester.pumpWidget(
@@ -176,18 +176,18 @@ void main() {
   });
 
   testWidgets('单正文刷新独立占位，收起后恢复滚动范围', (tester) async {
-    final refresh = ElRefreshController();
+    final refresh = RefreshController();
     final task = Completer<void>();
     await tester.pumpWidget(
       host(
         SizedBox(
           width: 160,
           height: 100,
-          child: ElScroll.single(
+          child: Scroll.single(
             controller: controller,
             onRefresh: () => task.future,
             refreshController: refresh,
-            refresher: const ElIosRefresher(),
+            refresher: const IosRefresher(),
             child: const SizedBox(key: key, height: 300),
           ),
         ),

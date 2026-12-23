@@ -138,7 +138,7 @@ void main() {
         _host(
           ElBoxSelection(
             controller: selection,
-            child: ElScroll.sliver(
+            child: Scroll.sliver(
               controller: scroll,
               scrollDirection: .horizontal,
               reverse: reverse,
@@ -179,7 +179,7 @@ void main() {
       _host(
         ElBoxSelection(
           controller: controller,
-          child: ElScroll.sliver(
+          child: Scroll.sliver(
             controller: scroll,
             scrollCacheExtent: .pixels(800),
             slivers: [
@@ -221,7 +221,7 @@ void main() {
       _host(
         ElBoxSelection(
           controller: controller,
-          child: ElScroll.sliver(
+          child: Scroll.sliver(
             controller: scroll,
             scrollCacheExtent: .pixels(0),
             slivers: [

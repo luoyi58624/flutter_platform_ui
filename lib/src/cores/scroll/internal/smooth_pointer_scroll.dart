@@ -134,7 +134,7 @@ final class SmoothPointerScrollController {
     _totalDuration = now + duration;
     _activity?.velocity = _velocity;
 
-    final ticker = _ticker ??= Ticker(_handleTick, debugLabel: 'ElScroll pointer scroll');
+    final ticker = _ticker ??= Ticker(_handleTick, debugLabel: 'Scroll pointer scroll');
     if (!ticker.isActive) {
       _elapsed = Duration.zero;
       ticker.start();

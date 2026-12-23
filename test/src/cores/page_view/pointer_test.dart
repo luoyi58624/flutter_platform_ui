@@ -16,12 +16,12 @@ Future<void> _pump(
       child: TestBox(
         width: 300,
         height: 400,
-        child: ElPageView(
+        child: PageView(
           controller: pages,
           physics: ClampingScrollPhysics(),
           onPageChanged: onChanged,
           children: [
-            ElScroll(
+            Scroll(
               key: ValueKey('inner'),
               controller: inner,
               physics: ClampingScrollPhysics(),
@@ -40,9 +40,7 @@ RenderIgnorePointer _pageBarrier(WidgetTester tester) {
   final barrier = find.byElementPredicate(
     (element) => element is RenderObjectElement && element.renderObject is RenderIgnorePointer,
   );
-  return tester.renderObject<RenderIgnorePointer>(
-    find.descendant(of: find.byType(ElPageView), matching: barrier).first,
-  );
+  return tester.renderObject<RenderIgnorePointer>(find.descendant(of: find.byType(PageView), matching: barrier).first);
 }
 
 void main() {
@@ -50,7 +48,7 @@ void main() {
     final pages = PageController();
     addTearDown(pages.dispose);
     await _pump(tester, pages);
-    final gesture = await tester.startGesture(tester.getCenter(find.byType(ElPageView)));
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(PageView)));
     await gesture.moveBy(Offset(-30, 0), timeStamp: Duration(milliseconds: 16));
     await tester.pump();
     await gesture.moveBy(Offset(-50, 0), timeStamp: Duration(milliseconds: 32));
@@ -78,7 +76,7 @@ void main() {
     expect(pages.position.activity, isA<DrivenScrollActivity>());
     expect(_pageBarrier(tester).ignoring, isFalse);
     // 第一页此时仍有 240px 可见宽度，命中其可见内容而非移出视口的部分。
-    final topLeft = tester.getTopLeft(find.byType(ElPageView));
+    final topLeft = tester.getTopLeft(find.byType(PageView));
     final gesture = await tester.startGesture(topLeft + Offset(100, 200));
     await gesture.moveBy(Offset(0, -30));
     await tester.pump();
@@ -113,7 +111,7 @@ void main() {
     await _pump(tester, null);
     expect(next.hasClients, isFalse);
     final state = tester.state<ScrollableState>(
-      find.descendant(of: find.byType(ElPageView), matching: find.byType(Scrollable)).first,
+      find.descendant(of: find.byType(PageView), matching: find.byType(Scrollable)).first,
     );
     expect((state.position as PageMetrics).viewportFraction, 1);
     await tester.pumpWidget(TestBox());

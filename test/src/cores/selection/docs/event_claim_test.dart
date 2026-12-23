@@ -233,7 +233,7 @@ void main() {
               showToolbar: false,
 
               controller: controller,
-              child: ElScroll(
+              child: Scroll(
                 physics: NeverScrollableScrollPhysics(),
                 children: const [
                   Div(key: textKey, style: Style(width: 260, height: 60, fontSize: 18), child: 'alpha beta gamma'),
@@ -324,7 +324,7 @@ void main() {
             showToolbar: false,
 
             controller: controller,
-            child: ElScroll(
+            child: Scroll(
               children: [
                 Div(
                   key: textKey,

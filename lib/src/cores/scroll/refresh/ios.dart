@@ -33,8 +33,8 @@ const Color _kTickColor = Color(0xFF3C3C44);
 /// 到达触发距离开始旋转，刷新中内容停靠在 60 像素间隙下方，完成后弹簧送回，指示器随间隙塌缩连续缩小。
 ///
 /// 触发时机不跟随官方：官方拉到距离即刷新并震动，这里只在松手时触发，回拉到阈值内再松手不触发。
-class ElIosRefresher extends ElRefresher {
-  const ElIosRefresher({this._triggerExtent, this.color}) : assert(_triggerExtent == null || _triggerExtent > 0);
+class IosRefresher extends Refresher {
+  const IosRefresher({this._triggerExtent, this.color}) : assert(_triggerExtent == null || _triggerExtent > 0);
 
   /// 刷新指示器的刻度颜色。
   final Color? color;
@@ -54,7 +54,7 @@ class ElIosRefresher extends ElRefresher {
   bool get hapticOnTrigger => true;
 
   @override
-  Widget buildIndicator(BuildContext context, ValueListenable<ElRefreshSnapshot> snapshot) {
+  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
     return _RefreshIndicator(
       snapshot: snapshot,
       refreshingExtent: refreshingExtent,
@@ -66,25 +66,25 @@ class ElIosRefresher extends ElRefresher {
 class _RefreshIndicator extends StatelessWidget {
   const _RefreshIndicator({required this.snapshot, required this.refreshingExtent, required this.color});
 
-  final ValueListenable<ElRefreshSnapshot> snapshot;
+  final ValueListenable<RefreshSnapshot> snapshot;
   final double refreshingExtent;
   final Color color;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<ElRefreshSnapshot>(
+  Widget build(BuildContext context) => ValueListenableBuilder<RefreshSnapshot>(
     valueListenable: snapshot,
     builder: (_, value, _) => _buildIndicator(value),
   );
 
-  Widget _buildIndicator(ElRefreshSnapshot snapshot) {
+  Widget _buildIndicator(RefreshSnapshot snapshot) {
     final status = snapshot.status;
     if (status == null) {
       return const Div(style: Style(width: 0, height: 0));
     }
 
     const opacityCurve = Interval(0.0, 0.35, curve: Curves.easeInOut);
-    final dragPhase = status == ElRefreshIndicatorStatus.drag || status == ElRefreshIndicatorStatus.canceled;
-    final scale = status == ElRefreshIndicatorStatus.done
+    final dragPhase = status == RefreshIndicatorStatus.drag || status == RefreshIndicatorStatus.canceled;
+    final scale = status == RefreshIndicatorStatus.done
         ? (snapshot.pulledExtent / refreshingExtent).clamp(0.0, 1.0)
         : 1.0;
     const diameter = _kSpinnerRadius * 2;

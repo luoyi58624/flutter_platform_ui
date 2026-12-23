@@ -58,17 +58,17 @@ class _SelectionPageState extends State<SelectionPage> {
               // 只限制正文的行宽，滚动条和两侧空白的滚轮命中仍覆盖整个视口。
               final padding = EdgeInsets.symmetric(horizontal: max(24, (constraints.maxWidth - 672) / 2), vertical: 36);
               if (!widget.virtual) {
-                return ElScroll(
+                return Scroll(
                   padding: padding,
                   spacing: 20,
                   children: [for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
                 );
               }
-              return ElScroll.sliver(
+              return Scroll.sliver(
                 slivers: [
                   SliverPadding(
                     padding: padding,
-                    sliver: ElSliverList.builder(
+                    sliver: SliverList.builder(
                       itemCount: paragraphs.length,
                       spacing: 20,
                       itemBuilder: (_, index) => _paragraph(index, paragraphs[index]),

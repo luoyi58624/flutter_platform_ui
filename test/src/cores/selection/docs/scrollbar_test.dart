@@ -24,12 +24,12 @@ void main() {
               child: ElDocsSelection(
                 controller: selection,
                 child: virtual
-                    ? ElScroll.sliver(
+                    ? Scroll.sliver(
                         controller: scroll,
                         scrollCacheExtent: .pixels(0),
-                        slivers: [ElSliverList.builder(itemCount: 60, itemBuilder: (_, i) => paragraph(i))],
+                        slivers: [SliverList.builder(itemCount: 60, itemBuilder: (_, i) => paragraph(i))],
                       )
-                    : ElScroll(controller: scroll, children: List.generate(60, paragraph)),
+                    : Scroll(controller: scroll, children: List.generate(60, paragraph)),
               ),
             ),
           ),

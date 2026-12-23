@@ -69,7 +69,7 @@ void main() {
           height: 400,
           child: ElDocsSelection(
             controller: selectionController,
-            child: ElScroll.sliver(
+            child: Scroll.sliver(
               controller: scrollController,
               physics: ClampingScrollPhysics(),
               slivers: [_listItems(rows)],

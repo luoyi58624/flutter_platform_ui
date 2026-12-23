@@ -28,13 +28,13 @@ class _MasonryFixture {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElScroll.sliver(
+        child: Scroll.sliver(
           key: ValueKey('masonry-boundaries'),
           controller: controller,
           physics: ClampingScrollPhysics(),
           scrollCacheExtent: ScrollCacheExtent.pixels(cacheExtent),
           slivers: [
-            ElSliverMasonry.recycler(
+            SliverMasonry.recycler(
               itemCount: count,
               crossAxisCount: columns,
               mainAxisSpacing: spacing,

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/layout.dart';
 
 // 原始动作与断言来自旧仓库 nested_test.dart:3418 和 official_nested_scroll_test.dart。
-// 只把外层宿主换成 ElPageView，保留途中锁定、新起手让位、反拖及惯性契约。
+// 只把外层宿主换成 PageView，保留途中锁定、新起手让位、反拖及惯性契约。
 
 Future<(PageController, ScrollController)> _pump(WidgetTester tester, Axis axis, {bool disabled = false}) async {
   final pages = PageController(initialPage: 1);
@@ -25,13 +25,13 @@ Future<(PageController, ScrollController)> _pump(WidgetTester tester, Axis axis,
           child: TestBox(
             width: 300,
             height: 300,
-            child: ElPageView(
+            child: PageView(
               controller: pages,
               scrollDirection: axis,
               physics: disabled ? NeverScrollableScrollPhysics() : ClampingScrollPhysics(),
               children: [
                 Div(style: Style(bgColor: Color(0xFF2196F3))),
-                ElScroll(
+                Scroll(
                   key: ValueKey('inner'),
                   controller: inner,
                   scrollDirection: axis,
@@ -63,7 +63,7 @@ Future<(PageController, PageController)> _pumpPages(
   Widget child = TestBox(
     width: 300,
     height: 300,
-    child: ElPageView(
+    child: PageView(
       controller: pages,
       scrollDirection: axis,
       reverse: reverse,
@@ -71,7 +71,7 @@ Future<(PageController, PageController)> _pumpPages(
       physics: disabled ? NeverScrollableScrollPhysics() : ClampingScrollPhysics(),
       children: [
         Div(style: Style(bgColor: Color(0xFF2196F3))),
-        ElPageView(
+        PageView(
           key: ValueKey('inner'),
           controller: inner,
           scrollDirection: axis,
@@ -94,7 +94,7 @@ Future<(PageController, PageController)> _pumpPages(
         TestBox(
           width: 300,
           height: 300,
-          child: ElPageView(
+          child: PageView(
             key: ValueKey('shared-sibling'),
             controller: shared,
             children: [
@@ -133,15 +133,15 @@ class _SharedPageController extends PageController {
 }
 
 // 贴在分页起点外侧的协作方：接住起点方向的贴边余量，反向时先收回。
-class _Panel extends ElNestedScrollParent {
+class _Panel extends NestedScrollParent {
   double pulled = 0;
   final log = <String>[];
 
   @override
-  void onNestedScrollStart(Axis axis, ElScrollDeltaSource source) => log.add('start');
+  void onNestedScrollStart(Axis axis, ScrollDeltaSource source) => log.add('start');
 
   @override
-  double onNestedPreScroll(double delta, ElScrollDeltaSource source) {
+  double onNestedPreScroll(double delta, ScrollDeltaSource source) {
     if (delta >= 0 || pulled == 0) return 0;
     final taken = -delta < pulled ? -delta : pulled;
     pulled -= taken;
@@ -149,7 +149,7 @@ class _Panel extends ElNestedScrollParent {
   }
 
   @override
-  double onNestedPostScroll(double unconsumed, ElScrollDeltaSource source) {
+  double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) {
     if (unconsumed <= 0) return 0;
     pulled += unconsumed;
     return unconsumed;
@@ -236,7 +236,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElPageView.builder(
+        child: PageView.builder(
           itemCount: 1000,
           controller: controller,
           onPageChanged: changes.add,
@@ -407,7 +407,7 @@ void main() {
       addTearDown(outer.dispose);
       addTearDown(middle.dispose);
       addTearDown(inner.dispose);
-      final list = ElScroll(
+      final list = Scroll(
         key: ValueKey('inner'),
         controller: inner,
         scrollDirection: .horizontal,
@@ -423,12 +423,12 @@ void main() {
               child: TestBox(
                 width: 300,
                 height: 300,
-                child: ElPageView(
+                child: PageView(
                   controller: outer,
                   physics: ClampingScrollPhysics(),
                   children: [
                     Div(style: Style(bgColor: Color(0xFF2196F3))),
-                    ElPageView(
+                    PageView(
                       controller: middle,
                       physics: ClampingScrollPhysics(),
                       children: [
@@ -488,9 +488,9 @@ void main() {
             child: TestBox(
               width: 300,
               height: 300,
-              child: ElNestedScroll(
+              child: NestedScroll(
                 parent: panel,
-                child: ElPageView(
+                child: PageView(
                   key: ValueKey('inner'),
                   controller: pages,
                   scrollDirection: .vertical,

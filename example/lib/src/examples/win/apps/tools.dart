@@ -51,7 +51,7 @@ class _ConsoleState extends State<_Console> {
     child: Column(
       children: [
         Expanded(
-          child: ElScroll(
+          child: Scroll(
             reverse: true,
             children: [
               for (final line in _lines.reversed)
@@ -107,7 +107,7 @@ class _CalendarState extends State<_Calendar> {
         _action('›', () => move(1)),
         _action('今天', () => setState(() => _month = _day = DateTime.now())),
       ],
-      ElScroll(
+      Scroll(
         children: [
           Row(
             children: [

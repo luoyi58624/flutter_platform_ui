@@ -40,7 +40,7 @@ void main() {
             child: Div(
               style: Style(width: 800, height: 600),
               child: ElDocsSelection(
-                child: ElScroll(
+                child: Scroll(
                   controller: controller,
                   children: [Div(style: const Style(fontSize: 14, lineHeight: 1.5), child: paragraph * 100)],
                 ),

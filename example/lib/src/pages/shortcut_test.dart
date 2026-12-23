@@ -12,7 +12,7 @@ class ShortcutTestPage extends StatelessWidget {
     title: '快捷键测试',
     child: Div(
       style: const Style(bgColor: Color(0xfff5f7fb), alignment: Alignment.center),
-      child: ElScroll.single(
+      child: Scroll.single(
         padding: const EdgeInsets.all(24),
         child: Column(
           spacing: 16,

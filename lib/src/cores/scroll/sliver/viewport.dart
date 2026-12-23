@@ -42,7 +42,7 @@ mixin _SliverViewportMixin<P extends ContainerParentDataMixin<RenderSliver>>
   }
 }
 
-/// ElScroll 使用的官方视口，附带选区与拖放需要的滚动能力。
+/// Scroll 使用的官方视口，附带选区与拖放需要的滚动能力。
 class ElRenderViewport extends RenderViewport
     with _ScrollViewportMixin, _SliverViewportMixin<SliverPhysicalContainerParentData> {
   /// 创建视口。

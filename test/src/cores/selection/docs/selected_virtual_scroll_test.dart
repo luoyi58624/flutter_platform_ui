@@ -20,7 +20,7 @@ void main() {
               children: [
                 if (mixed) Div(key: ValueKey('outside'), child: 'outside'),
                 Expanded(
-                  child: ElScroll.sliver(
+                  child: Scroll.sliver(
                     controller: scroll,
                     slivers: [
                       MountedSliver(

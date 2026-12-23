@@ -8,14 +8,14 @@ import '../scroll/viewport.dart' show ElViewport;
 
 /// 使用官方手势、控制器和分页物理的分页视图。
 ///
-/// 同轴分页或 ElScroll 仅在起手已贴边时让祖先接管，途中撞边界不换层；
-/// 选层规则与 ElScroll 共用，中间层也贴边时继续交给更外层。
-/// 拖动位移经过上方 ElNestedScroll 的协作方，可与折叠头、滑动关闭的面板衔接。
+/// 同轴分页或 Scroll 仅在起手已贴边时让祖先接管，途中撞边界不换层；
+/// 选层规则与 Scroll 共用，中间层也贴边时继续交给更外层。
+/// 拖动位移经过上方 NestedScroll 的协作方，可与折叠头、滑动关闭的面板衔接。
 /// 页面状态保留沿用官方 AutomaticKeepAliveClientMixin 与 PageStorage。
 /// 翻页过程中不屏蔽页面内容的指针输入，允许直接操作页内滚动。
 
-class ElPageView extends StatefulWidget {
-  ElPageView({
+class PageView extends StatefulWidget {
+  PageView({
     super.key,
     this.scrollDirection = .horizontal,
     this.reverse = false,
@@ -34,7 +34,7 @@ class ElPageView extends StatefulWidget {
   }) : childrenDelegate = SliverChildListDelegate(children);
 
   /// 通过索引按需创建页面。
-  ElPageView.builder({
+  PageView.builder({
     super.key,
     this.scrollDirection = .horizontal,
     this.reverse = false,
@@ -73,10 +73,10 @@ class ElPageView extends StatefulWidget {
   ScrollCacheExtent get scrollCacheExtent => ScrollCacheExtent.viewport(allowImplicitScrolling ? 1 : 0);
 
   @override
-  State<ElPageView> createState() => _PageState();
+  State<PageView> createState() => _PageState();
 }
 
-class _PageState extends State<ElPageView> {
+class _PageState extends State<PageView> {
   late int _lastPage;
   late final _controller = _PageController(() => mounted ? context : null)..bind(widget.controller);
   late DragGestureRecognizer _recognizer = _createRecognizer();
@@ -122,7 +122,7 @@ class _PageState extends State<ElPageView> {
       ..onStart = (details) {
         final position = _position;
         if (position == null) return;
-        // 官方识别器胜出后按起手方向选层，规则与 ElScroll 共用；之后全部输入都交给同一个 Drag。
+        // 官方识别器胜出后按起手方向选层，规则与 Scroll 共用；之后全部输入都交给同一个 Drag。
         final moved = details.globalPosition - _origin;
         _drag = RelayDrag(
           origin: position,
@@ -167,7 +167,7 @@ class _PageState extends State<ElPageView> {
   }
 
   @override
-  void didUpdateWidget(ElPageView oldWidget) {
+  void didUpdateWidget(PageView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_pointer != null &&
         (oldWidget.scrollDirection != widget.scrollDirection || oldWidget.reverse != widget.reverse)) {

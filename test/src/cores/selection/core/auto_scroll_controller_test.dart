@@ -103,7 +103,7 @@ class _ScrollFixtureState extends State<_ScrollFixture>
         child: Div(
           key: outerViewportKey,
           style: Style(width: 200, height: 260),
-          child: ElScroll(
+          child: Scroll(
             controller: outer,
             children: [
               Column(
@@ -112,13 +112,13 @@ class _ScrollFixtureState extends State<_ScrollFixture>
                   Div(
                     key: viewportKey,
                     style: Style(width: 200, height: 200),
-                    child: ElScroll(
+                    child: Scroll(
                       controller: vertical,
                       reverse: widget.reverse,
                       children: [
                         Div(
                           style: Style(width: 200, height: 1600),
-                          child: ElScroll(
+                          child: Scroll(
                             controller: horizontal,
                             scrollDirection: Axis.horizontal,
                             children: [Div(key: contentKey, style: Style(width: 1600, height: 1600))],

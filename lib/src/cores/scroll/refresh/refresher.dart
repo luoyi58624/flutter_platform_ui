@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import '../../../official_widgets.dart';
 
 /// 在当前列表的视口内选择刷新器，可通过 Scrollable.of(context) 读取本层滚动位置。
-typedef ElRefresherBuilder = ElRefresher Function(BuildContext context);
+typedef RefresherBuilder = Refresher Function(BuildContext context);
 
 /// 下拉刷新状态；未激活时使用 null。
-enum ElRefreshIndicatorStatus {
+enum RefreshIndicatorStatus {
   /// 正在下拉，尚未达到触发距离。
   drag,
 
@@ -25,14 +25,14 @@ enum ElRefreshIndicatorStatus {
 
 /// 提供给指示器的不可变刷新状态。
 @immutable
-class ElRefreshSnapshot {
+class RefreshSnapshot {
   /// 创建一份刷新状态。
-  const ElRefreshSnapshot({required this.status, required this.pulledExtent, required this.triggerExtent});
+  const RefreshSnapshot({required this.status, required this.pulledExtent, required this.triggerExtent});
 
   /// 当前刷新状态，null 表示未激活。
   ///
   /// drag / armed / canceled / refresh / done 分别对应拉出、待释放、取消、刷新中和收起。
-  final ElRefreshIndicatorStatus? status;
+  final RefreshIndicatorStatus? status;
 
   /// 当前拉出距离：内容让位时为真实间隙，悬浮时为指示器接收的手指行程。
   final double pulledExtent;
@@ -45,7 +45,7 @@ class ElRefreshSnapshot {
 
   @override
   bool operator ==(Object other) =>
-      other is ElRefreshSnapshot &&
+      other is RefreshSnapshot &&
       other.status == status &&
       other.pulledExtent == pulledExtent &&
       other.triggerExtent == triggerExtent;
@@ -56,10 +56,10 @@ class ElRefreshSnapshot {
 
 /// 一份不可变的下拉刷新配置：声明距离策略并构建指示器。
 ///
-/// 配置可以复用，每个启用刷新的 ElScroll 持有自己的状态与指示器子树。
-abstract class ElRefresher {
+/// 配置可以复用，每个启用刷新的 Scroll 持有自己的状态与指示器子树。
+abstract class Refresher {
   /// 创建刷新配置。
-  const ElRefresher({this.movesContent = true});
+  const Refresher({this.movesContent = true});
 
   /// 下拉时内容是否让出刷新间隙。
   ///
@@ -86,5 +86,5 @@ abstract class ElRefresher {
   /// 构建指示器。
   ///
   /// 返回的节点铺满视口且不参与命中，需要自行对齐到滚动起点一侧。
-  Widget buildIndicator(BuildContext context, ValueListenable<ElRefreshSnapshot> snapshot);
+  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot);
 }

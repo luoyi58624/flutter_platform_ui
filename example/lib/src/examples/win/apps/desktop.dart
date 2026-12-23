@@ -61,7 +61,7 @@ class _ExplorerState extends State<_Explorer> {
             if (box.maxWidth >= 500)
               Div(
                 style: const Style(width: 156, bgColor: Color(0xfff8f8f8)),
-                child: ElScroll(
+                child: Scroll(
                   children: [
                     for (final entry in const [
                       _Entry.user,
@@ -76,7 +76,7 @@ class _ExplorerState extends State<_Explorer> {
                 ),
               ),
             Expanded(
-              child: ElScroll(
+              child: Scroll(
                 key: ValueKey(location),
                 children: [
                   _heading(path, detail: items.isEmpty ? '此位置为空' : '${items.length} 个项目'),
@@ -135,7 +135,7 @@ class _TaskManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: windows,
-    builder: (context, _) => ElScroll(
+    builder: (context, _) => Scroll(
       children: [
         _heading('应用 (${windows.windows.length})', detail: '选择窗口可切换到前台'),
         for (final w in windows.windows)
@@ -197,7 +197,7 @@ class _Settings extends StatelessWidget {
     );
     return ValueListenableBuilder(
       valueListenable: prefs,
-      builder: (context, p, _) => ElScroll(
+      builder: (context, p, _) => Scroll(
         children: [
           _heading('个性化', detail: '更改当前桌面的外观'),
           Div(
@@ -261,7 +261,7 @@ class _StoreState extends State<_Store> {
         for (final name in [..._catalog.keys, '百万列表'])
           _action(name, () => setState(() => _tab = name), active: name == _tab),
       ],
-      ElScroll.sliver(
+      Scroll.sliver(
         key: ValueKey('catalog-$_tab'),
         slivers: [
           if (!stress)
@@ -286,7 +286,7 @@ class _StoreState extends State<_Store> {
                 ),
               ),
             ),
-          ElSliverList.builder(
+          SliverList.builder(
             itemCount: stress ? 1000000 : entries.length,
             itemBuilder: (context, index) {
               final app = entries[index % entries.length];

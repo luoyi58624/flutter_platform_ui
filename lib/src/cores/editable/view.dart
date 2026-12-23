@@ -13,7 +13,7 @@ import '../div/index.dart';
 import '../div/render/div.dart' show RenderDiv, ViewStateRenderAccess;
 import '../div/style/cascade/tick.dart' show CascadeTick;
 import '../div/style/dependency_scope.dart' show StyleDependencyScope;
-import '../scroll/index.dart' show ElScroll, ElSliverList, ElSliverRecyclerController;
+import '../scroll/index.dart' show Scroll, SliverList, SliverRecyclerController;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 import '../selection/core/core.dart'
     show

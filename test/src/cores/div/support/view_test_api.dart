@@ -17,7 +17,7 @@ export 'package:base_ui/src/cores/div/style/internal/field_spec.dart';
 export 'package:base_ui/src/cores/div/style/resolved/style.dart';
 export 'package:base_ui/src/cores/div/style/state/state.dart';
 export 'package:base_ui/src/cores/div/text/engine.dart';
-export 'package:base_ui/src/cores/scroll/index.dart' show ElScroll;
+export 'package:base_ui/src/cores/scroll/index.dart' show Scroll;
 export 'package:base_ui/src/cores/selection/core/core.dart';
 export 'package:base_ui/src/cores/selection/core/host.dart' show SelectionChromeUnitLayer;
 export 'package:base_ui/src/cores/selection/docs/index.dart';

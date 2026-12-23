@@ -354,7 +354,7 @@ void main() {
     var builds = 0;
     await tester.pumpWidget(
       ElTestApp(
-        home: ElScroll(
+        home: Scroll(
           controller: scroll,
           children: [
             Div(

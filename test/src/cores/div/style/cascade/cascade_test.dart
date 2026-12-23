@@ -2356,7 +2356,7 @@ void main() {
 
       Widget build({required bool active}) => ElTestApp(
         home: ElTestScaffold(
-          body: ElScroll(
+          body: Scroll(
             children: [
               Div(
                 style: const Style(width: 360),

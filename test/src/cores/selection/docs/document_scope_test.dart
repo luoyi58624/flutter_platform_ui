@@ -269,7 +269,7 @@ void main() {
       _host(
         ElDocsSelection(
           controller: controller,
-          child: ElScroll(
+          child: Scroll(
             controller: scroll,
             children: [for (var i = 0; i < 40; i++) _line('row $i', key: i == 0 ? first : null)],
           ),

@@ -67,7 +67,7 @@ class RenderNaturalSliver extends RenderSliver
   AxisDirection? _mountedCrossAxisDirection;
   int _typesGeneration = -1;
   int _semanticsGeneration = -1;
-  ElSliverRecyclerController? _controller;
+  SliverRecyclerController? _controller;
   _Reveal? _reveal;
   // 上次布局后的条目增删，按通知顺序记录 (起点, 增量)。
   final List<(int, int)> _shifts = [];
@@ -109,7 +109,7 @@ class RenderNaturalSliver extends RenderSliver
     markNeedsLayout();
   }
 
-  set controller(ElSliverRecyclerController? value) {
+  set controller(SliverRecyclerController? value) {
     if (identical(_controller, value)) return;
     final previous = _controller;
     if (previous != null && identical(previous._sliver, this)) previous._sliver = null;

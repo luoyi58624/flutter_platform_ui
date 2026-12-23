@@ -11,9 +11,9 @@ import 'package:flutter/widgets.dart' as flutter show Semantics;
 import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Event;
-import 'nested/chain.dart' show ElNestedScrollParent;
-import 'nested/delta_source.dart' show ElScrollDeltaSource;
-import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
+import 'nested/chain.dart' show NestedScrollParent;
+import 'nested/delta_source.dart' show ScrollDeltaSource;
+import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
 import 'refresh/refresher.dart';
 import 'viewport.dart'
     show
@@ -29,21 +29,21 @@ part 'refresh/internal.dart';
 /// 基于官方 [Scrollable] 的滚动容器。
 ///
 /// 默认构造对所有 [children] 进行布局，只绘制与可视窗口相交的子项；
-/// [ElScroll.single] 按单个子节点的尺寸收缩，适合表单和有最大尺寸限制的弹窗；
-/// [ElScroll.sliver] 接收 Sliver，用于回收列表、固定头部等组合。
+/// [Scroll.single] 按单个子节点的尺寸收缩，适合表单和有最大尺寸限制的弹窗；
+/// [Scroll.sliver] 接收 Sliver，用于回收列表、固定头部等组合。
 ///
 /// 同轴嵌套时自动接力：一次拖动只属于一层，起手时本层在拖动方向已经贴边，
 /// 就交给第一个仍有行程的同轴祖先；本层一旦开始消费，途中撞到边界也不换层，
 /// 释放后的惯性同样留在本层。整条链都贴边时由最外层按自身物理处理。
 /// 鼠标滚轮连续输入时保留接收者，停顿满 500ms 才重新命中；移出接收区域立即交接。
-/// 需要折叠头这类先于正文消费位移的效果时，用 ElNestedScroll 包住本组件。
+/// 需要折叠头这类先于正文消费位移的效果时，用 NestedScroll 包住本组件。
 /// 三种构造都可通过 [onRefresh] 开启下拉刷新。
-class ElScroll extends StatefulWidget {
+class Scroll extends StatefulWidget {
   /// 对所有子项进行布局，只绘制与可视窗口相交的子项。
   ///
   /// 各轴有界时撑满，无界时按内容收缩。每个子项都有独立的重绘边界和语义索引。
   /// 仅滚动偏移变化时，复用已有布局结果。
-  const ElScroll({
+  const Scroll({
     super.key,
     required List<Widget> this.children,
     this.controller,
@@ -79,8 +79,8 @@ class ElScroll extends StatefulWidget {
   /// 让单个 [child] 沿主轴自由布局，交叉轴保留父级约束。
   ///
   /// 视口在父约束内按内容（含 [padding]）收缩，超出可用空间时滚动。
-  /// 正文始终完整挂载，长列表建议使用 [ElScroll.sliver]。
-  const ElScroll.single({
+  /// 正文始终完整挂载，长列表建议使用 [Scroll.sliver]。
+  const Scroll.single({
     super.key,
     this.child,
     this.controller,
@@ -113,7 +113,7 @@ class ElScroll extends StatefulWidget {
        assert(controller == null || primary != true);
 
   /// 创建承载 [slivers] 的滚动容器，内边距与间距由各 Sliver 自己声明。
-  const ElScroll.sliver({
+  const Scroll.sliver({
     super.key,
     required List<Widget> this.slivers,
     this.center,
@@ -147,7 +147,7 @@ class ElScroll extends StatefulWidget {
        assert(anchor >= 0 && anchor <= 1),
        assert(semanticChildCount == null || semanticChildCount >= 0);
 
-  /// [ElScroll.single] 的单个正文节点；为空时视口取父约束允许的最小尺寸。
+  /// [Scroll.single] 的单个正文节点；为空时视口取父约束允许的最小尺寸。
   final Widget? child;
 
   /// 按顺序排列的普通子项，在交叉轴上撑满视口；状态常驻，适合数量有限的内容。
@@ -165,10 +165,10 @@ class ElScroll extends StatefulWidget {
   final Future<void> Function()? onRefresh;
 
   /// 开启刷新时使用的指示器。省略时由组件预设提供。
-  final ElRefresher? refresher;
+  final Refresher? refresher;
 
   /// 用于程序化触发刷新或收起刷新指示器。
-  final ElRefreshController? refreshController;
+  final RefreshController? refreshController;
 
   /// 滚动物理，默认读取环境 [ScrollConfiguration]。
   final ScrollPhysics? physics;
@@ -185,10 +185,10 @@ class ElScroll extends StatefulWidget {
   /// 相邻 [children] 之间的主轴间距。
   final double spacing;
 
-  /// 仅 [ElScroll.sliver] 使用，是否按内容尺寸收缩主轴。
+  /// 仅 [Scroll.sliver] 使用，是否按内容尺寸收缩主轴。
   final bool shrinkWrap;
 
-  /// 仅 [ElScroll.sliver] 使用，视口前后预先布局的范围，默认各 250 逻辑像素。
+  /// 仅 [Scroll.sliver] 使用，视口前后预先布局的范围，默认各 250 逻辑像素。
   final ScrollCacheExtent? scrollCacheExtent;
 
   /// 视口裁剪行为。
@@ -216,10 +216,10 @@ class ElScroll extends StatefulWidget {
   /// 空白区域的命中行为。
   final HitTestBehavior hitTestBehavior;
 
-  /// 仅 [ElScroll.sliver] 使用，零滚动偏移在视口主轴上的相对位置。
+  /// 仅 [Scroll.sliver] 使用，零滚动偏移在视口主轴上的相对位置。
   final double anchor;
 
-  /// 仅 [ElScroll.sliver] 使用，控制 Sliver 之间的绘制与命中顺序。
+  /// 仅 [Scroll.sliver] 使用，控制 Sliver 之间的绘制与命中顺序。
   final SliverPaintOrder paintOrder;
 
   /// 零滚动偏移对应的 Sliver Key，仅 sliver 构造提供。
@@ -235,7 +235,7 @@ class ElScroll extends StatefulWidget {
   final Widget Function(BuildContext context, Widget viewport)? viewportDecorator;
 
   @override
-  State<ElScroll> createState() => _ElScrollState();
+  State<Scroll> createState() => _ScrollState();
 
   Widget _buildScrollView(BuildContext context, ScrollHostController activeController, ScrollHostPointers pointers) {
     final effectivePrimary =
@@ -265,7 +265,7 @@ class ElScroll extends StatefulWidget {
   }
 }
 
-class _ElScrollState extends State<ElScroll> {
+class _ScrollState extends State<Scroll> {
   final _host = ScrollHostController();
   final _pointers = ScrollHostPointers();
 
@@ -300,7 +300,7 @@ class _HostScrollView extends ScrollView {
         paintOrder: scroll.paintOrder,
       );
 
-  final ElScroll scroll;
+  final Scroll scroll;
 
   _ScrollRefresh? get _refresh {
     final onRefresh = scroll.onRefresh;
@@ -322,7 +322,7 @@ class _HostScrollView extends ScrollView {
 
   @override
   Widget buildViewport(BuildContext context, ViewportOffset offset, AxisDirection axisDirection, List<Widget> slivers) {
-    final position = offset as ElScrollHostPosition;
+    final position = offset as ScrollHostPosition;
     final devices = (scrollBehavior ?? ScrollConfiguration.of(context)).dragDevices;
     final Widget viewport;
     if (scroll.children case final children?) {
@@ -391,9 +391,9 @@ class _HostScrollView extends ScrollView {
 }
 
 /// 程序化控制一个已挂载的刷新器。
-class ElRefreshController {
+class RefreshController {
   /// 创建可绑定到一个刷新器的控制器。
-  ElRefreshController();
+  RefreshController();
 
   _RefreshMotion? _motion;
 
@@ -407,7 +407,7 @@ class ElRefreshController {
   void close() => _motion?.close();
 
   void _attach(_RefreshMotion motion) {
-    assert(_motion == null || identical(_motion, motion), '一个 ElRefreshController 只能绑定一个刷新器');
+    assert(_motion == null || identical(_motion, motion), '一个 RefreshController 只能绑定一个刷新器');
     _motion = motion;
   }
 

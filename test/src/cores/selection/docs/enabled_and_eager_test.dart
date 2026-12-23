@@ -104,7 +104,7 @@ void main() {
               showToolbar: false,
 
               controller: controller,
-              child: ElScroll(controller: scrollController, physics: ClampingScrollPhysics(), children: rows),
+              child: Scroll(controller: scrollController, physics: ClampingScrollPhysics(), children: rows),
             ),
           ),
         ),

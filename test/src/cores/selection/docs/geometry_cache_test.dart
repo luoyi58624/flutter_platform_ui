@@ -112,7 +112,7 @@ void main() {
             style: Style(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
-              child: ElScroll(
+              child: Scroll(
                 controller: scrollController,
                 children: const [
                   Div(child: 'row 0 selectable text content'),
@@ -165,7 +165,7 @@ void main() {
           Div(
             style: Style(width: 400, height: 240),
             child: ElDocsSelection(
-              child: ElScroll(
+              child: Scroll(
                 controller: controller,
                 children: [
                   for (var row = 0; row < 40; row++)
@@ -208,7 +208,7 @@ void main() {
           Div(
             style: Style(width: 800, height: 600),
             child: ElDocsSelection(
-              child: ElScroll(
+              child: Scroll(
                 controller: controller,
                 children: const [
                   Div(

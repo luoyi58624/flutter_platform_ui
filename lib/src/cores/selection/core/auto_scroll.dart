@@ -358,7 +358,7 @@ class SelectionAutoScrollController(final SelectionAutoScrollHost _host) {
     return result;
   }
 
-  /// 沿父链收集 ElScroll 视口，供内容端组装允许参与的目标。
+  /// 沿父链收集 Scroll 视口，供内容端组装允许参与的目标。
   static List<ScrollViewport> scrollAncestorsOf(RenderObject? node) {
     final result = <ScrollViewport>[];
     final seen = HashSet<ScrollViewport>.identity();

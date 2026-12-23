@@ -29,7 +29,7 @@ Widget _app(
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: ElScroll.sliver(
+    child: Scroll.sliver(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
@@ -49,7 +49,7 @@ Widget _matrix(
   Object? Function(int)? type,
   int poolSize = 32,
 }) => masonry
-    ? ElSliverMasonry.recycler(
+    ? SliverMasonry.recycler(
         itemCount: count,
         itemBuilder: builder,
         crossAxisCount: columns,
@@ -58,7 +58,7 @@ Widget _matrix(
         itemType: type,
         maxRecycledItems: poolSize,
       )
-    : ElSliverGrid.recycler(
+    : SliverGrid.recycler(
         itemCount: count,
         itemBuilder: builder,
         crossAxisCount: columns,
@@ -316,7 +316,7 @@ void main() {
     expect(_rect(tester, 3).top, 60);
     expect(tester.getTopLeft(find.byKey(const ValueKey('after-leading-zero'))).dy, 100);
     expect(
-      tester.widget<Widget>(find.byWidgetPredicate((widget) => widget is ElSliverGrid || widget is ElSliverMasonry)),
+      tester.widget<Widget>(find.byWidgetPredicate((widget) => widget is SliverGrid || widget is SliverMasonry)),
       same(grid),
     );
     expect(factories, initialFactories);
@@ -494,7 +494,7 @@ void main() {
         ElTestApp(
           home: ValueListenableBuilder<int>(
             valueListenable: columns,
-            builder: (_, count, _) => ElScroll.sliver(
+            builder: (_, count, _) => Scroll.sliver(
               controller: controller,
               scrollCacheExtent: const ScrollCacheExtent.pixels(0),
               slivers: [
@@ -601,10 +601,7 @@ void main() {
         }
         expect(
           tester.widget<Widget>(
-            find.byWidgetPredicate(
-              (widget) => widget is ElSliverGrid || widget is ElSliverMasonry,
-              skipOffstage: false,
-            ),
+            find.byWidgetPredicate((widget) => widget is SliverGrid || widget is SliverMasonry, skipOffstage: false),
           ),
           same(grid),
         );

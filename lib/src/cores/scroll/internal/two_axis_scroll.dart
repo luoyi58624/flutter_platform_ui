@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../../official_widgets.dart';
 import '../../div/index.dart' show Div, Style, Event;
-import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
+import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
 import '../viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
 
 /// 用横纵两个滚动偏移构建唯一视口。
@@ -24,7 +24,7 @@ typedef TwoAxisViewportBuilder = Widget Function(
 /// 内容只有 [viewportBuilder] 返回的那一个视口，按两个偏移自行决定挂载与摆放哪些内容，
 /// 因此两个方向都可以只处理视口内的部分。
 ///
-/// 滚动位置沿用 ElScroll 的实现，嵌套接力、平滑滚轮与平台滚动条的表现一致。
+/// 滚动位置沿用 Scroll 的实现，嵌套接力、平滑滚轮与平台滚动条的表现一致。
 class TwoAxisScroll extends StatefulWidget {
   /// 创建由 [viewportBuilder] 提供视口的双轴滚动。
   const TwoAxisScroll({
@@ -78,7 +78,7 @@ class TwoAxisScroll extends StatefulWidget {
   /// 用两个偏移构建视口；视口负责向两个偏移上报视口尺寸与内容范围。
   final TwoAxisViewportBuilder? viewportBuilder;
 
-  /// 在两个滚动偏移共用的视口外包装固定布局，含义同 ElScroll.viewportDecorator。
+  /// 在两个滚动偏移共用的视口外包装固定布局，含义同 Scroll.viewportDecorator。
   ///
   /// 包装处位于 Sliver 横向平移之外，固定装饰不会随正文滚动。
   /// 包装内容自动接入滚动语义；固定装饰可用 Flutter 原生 Semantics 的 tagForChildren
@@ -94,7 +94,7 @@ class TwoAxisScroll extends StatefulWidget {
   /// [contentWidth] 依赖的值变化时通知重新求宽，例如编辑器在行布局后更新最长行宽。
   final Listenable? widthListenable;
 
-  /// Sliver 视口的预布局范围，含义同 ElScroll.scrollCacheExtent。
+  /// Sliver 视口的预布局范围，含义同 Scroll.scrollCacheExtent。
   final ScrollCacheExtent? scrollCacheExtent;
 
   @override
@@ -155,7 +155,7 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
   }
 
   /// 滚轮信号先交给位移更大的方向，另一个方向兜底；Shift 换轴由滚动位置自己解析。
-  void _handlePointerSignal(PointerSignalEvent event, ElScrollHostPosition vertical, ElScrollHostPosition horizontal) {
+  void _handlePointerSignal(PointerSignalEvent event, ScrollHostPosition vertical, ScrollHostPosition horizontal) {
     final delta = event is PointerScrollEvent ? event.scrollDelta : Offset.zero;
     final horizontalFirst = delta.dx.abs() > delta.dy.abs();
     final first = horizontalFirst ? horizontal : vertical;
@@ -185,8 +185,8 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
       horizontalDetails: ScrollableDetails.horizontal(controller: _horizontal, physics: physics),
       verticalDetails: ScrollableDetails.vertical(controller: _vertical, physics: physics),
       viewportBuilder: (context, verticalOffset, horizontalOffset) {
-        final vertical = verticalOffset as ElScrollHostPosition;
-        final horizontal = horizontalOffset as ElScrollHostPosition;
+        final vertical = verticalOffset as ScrollHostPosition;
+        final horizontal = horizontalOffset as ScrollHostPosition;
         // 选区、拖放沿父链查找滚动视口；Sliver 视口自己就是纵向视口，自建视口两个方向都由端口代表。
         Widget content = _buildViewport(context, verticalOffset, horizontalOffset);
         if (widget.viewportBuilder != null) {
@@ -418,7 +418,7 @@ class _RenderScrollAxisPort extends RenderProxyBox implements ScrollViewport {
   @override
   bool dispatchSelectionPointerSignal(PointerSignalEvent event) {
     final position = _position;
-    if (position is! ElScrollHostPosition) return false;
+    if (position is! ScrollHostPosition) return false;
     if (event is PointerScrollInertiaCancelEvent) {
       position.cancelPointerScroll();
       return true;

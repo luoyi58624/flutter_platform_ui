@@ -14,22 +14,22 @@ import 'delta_source.dart';
 ///
 /// 两段均返回消费量，反号视为未消费，超出可用位移时按全量消费处理。
 /// [onNestedPreFling] 则返回剩余速度。
-abstract class ElNestedScrollParent {
+abstract class NestedScrollParent {
   /// 创建底层嵌套滚动协商参与者。
-  const ElNestedScrollParent();
+  const NestedScrollParent();
 
   /// 兴趣轴；null 表示两轴都参与，节点声明可覆盖此值。
   Axis? get nestedScrollAxis => null;
 
   /// 接收本次拖动的滚动视图开始触摸滚动会话。
-  void onNestedScrollStart(Axis axis, ElScrollDeltaSource source) {}
+  void onNestedScrollStart(Axis axis, ScrollDeltaSource source) {}
 
   /// 会话开始时给出驱动本次拖动的滚动位置，默认转给 [onNestedScrollStart]。
   ///
   /// 协作链的位移按滚动方向计，反向列表与屏幕方向相反。沿固定屏幕方向移动的参与者
   /// （滑动关闭的面板）覆写本方法，用 [driver] 的 axisDirection 换算，并读取起手时的贴边状态。
   /// [driver] 是活的滚动位置，会话期间可继续读取。
-  void onNestedScrollStartFrom(ScrollMetrics driver, ElScrollDeltaSource source) =>
+  void onNestedScrollStartFrom(ScrollMetrics driver, ScrollDeltaSource source) =>
       onNestedScrollStart(driver.axis, source);
 
   /// pre 段:内层消费**之前**先抽税。返回消费量(0 = 不吃)。
@@ -37,16 +37,16 @@ abstract class ElNestedScrollParent {
   /// delta 空间:
   /// touchDrag / fling 在用户空间(正 = 下拉/展开方向),pointerScroll 在
   /// pixels 空间(正 = 内容前进)。
-  double onNestedPreScroll(double delta, ElScrollDeltaSource source) => 0.0;
+  double onNestedPreScroll(double delta, ScrollDeltaSource source) => 0.0;
 
   /// 不修改状态，判断当前方向是否能够在 pre 阶段消费滚轮。
   ///
   /// 用于正文已到边界时的接收者选择；默认不拦截滚轮，刷新器等不受影响。
-  bool canConsumeNestedPreScroll(double delta, ElScrollDeltaSource source) => false;
+  bool canConsumeNestedPreScroll(double delta, ScrollDeltaSource source) => false;
 
   /// post 段:内层滚到边界后,没消费掉的剩余量上交。返回消费量;
   /// 本级没吃完的部分继续交给更外层,全链吃不完才回落为内层 overscroll。
-  double onNestedPostScroll(double unconsumed, ElScrollDeltaSource source) => 0.0;
+  double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) => 0.0;
 
   /// fling 起飞速度交接(dragEnd)。返回剩余速度;**零速也回调**——
   /// 慢拖松手同样是手势收尾信号(snap 动画启动等依赖它)。
@@ -65,7 +65,7 @@ final class NestedScrollNode {
   NestedScrollNode({required this.parent, this.axis, this.outer});
 
   /// 当前节点调用的协商参与者。
-  ElNestedScrollParent parent;
+  NestedScrollParent parent;
 
   /// 参与协商的轴;null = 两轴。
   Axis? axis;
@@ -119,7 +119,7 @@ final class NestedScrollChain {
   }
 
   /// 通知链中仍存活的参与者开始会话。
-  void start(ScrollMetrics driver, ElScrollDeltaSource source) {
+  void start(ScrollMetrics driver, ScrollDeltaSource source) {
     for (final n in _nodes) {
       if (!n.detached) n.parent.onNestedScrollStartFrom(driver, source);
     }
@@ -140,7 +140,7 @@ final class NestedScrollChain {
   }
 
   /// 仅探测是否有协作方可以消费这笔输入，不改变折叠进度。
-  bool canPreScroll(double delta, ElScrollDeltaSource source) {
+  bool canPreScroll(double delta, ScrollDeltaSource source) {
     if (delta == 0) return false;
     for (var i = _nodes.length - 1; i >= 0; i--) {
       final n = _nodes[i];
@@ -150,7 +150,7 @@ final class NestedScrollChain {
   }
 
   /// pre 段(外→内),返回全链消费总量。
-  double preScroll(double delta, ElScrollDeltaSource source) {
+  double preScroll(double delta, ScrollDeltaSource source) {
     var remaining = delta;
     for (var i = _nodes.length - 1; i >= 0; i--) {
       if (remaining.abs() <= precisionErrorTolerance) break;
@@ -162,7 +162,7 @@ final class NestedScrollChain {
   }
 
   /// post 段(内→外),返回全链消费总量。
-  double postScroll(double unconsumed, ElScrollDeltaSource source) {
+  double postScroll(double unconsumed, ScrollDeltaSource source) {
     var remaining = unconsumed;
     for (final n in _nodes) {
       if (remaining.abs() <= precisionErrorTolerance) break;

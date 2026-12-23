@@ -1,28 +1,28 @@
 import '../../../official_widgets.dart';
 
-import 'chain.dart' show ElNestedScrollParent, NestedScrollNode;
+import 'chain.dart' show NestedScrollParent, NestedScrollNode;
 
-/// 让 [parent] 参与子树内 ElScroll 的拖动与惯性分配，用于折叠头、联动页头等效果。
+/// 让 [parent] 参与子树内 Scroll 的拖动与惯性分配，用于折叠头、联动页头等效果。
 ///
-/// 每段位移先交给 [ElNestedScrollParent.onNestedPreScroll]，正文走不完的余量再交给
+/// 每段位移先交给 [NestedScrollParent.onNestedPreScroll]，正文走不完的余量再交给
 /// onNestedPostScroll，松手速度交给 onNestedPreFling。多层嵌套时 pre 由外到内、post 由内到外。
-/// 只有真正持有本次拖动的 ElScroll 会驱动它上方的协作方；内层贴边把手势交给外层后，
+/// 只有真正持有本次拖动的 Scroll 会驱动它上方的协作方；内层贴边把手势交给外层后，
 /// 包在内外层之间的协作方不参与。
-class ElNestedScroll extends StatefulWidget {
+class NestedScroll extends StatefulWidget {
   /// 为 [child] 子树注册一个协作方。
-  const ElNestedScroll({super.key, required this.parent, required this.child});
+  const NestedScroll({super.key, required this.parent, required this.child});
 
   /// 接收位移与速度的协作方，可在重建时更换。
-  final ElNestedScrollParent parent;
+  final NestedScrollParent parent;
 
-  /// 包含 ElScroll 的子树。
+  /// 包含 Scroll 的子树。
   final Widget child;
 
   @override
-  State<ElNestedScroll> createState() => _ElNestedScrollState();
+  State<NestedScroll> createState() => _NestedScrollState();
 }
 
-class _ElNestedScrollState extends State<ElNestedScroll> {
+class _NestedScrollState extends State<NestedScroll> {
   late final node = NestedScrollNode(parent: widget.parent);
 
   @override

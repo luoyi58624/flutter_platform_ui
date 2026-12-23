@@ -69,7 +69,7 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
       child: Div(
         key: viewportKey,
         style: Style(width: 200, height: 200),
-        child: ElScroll(
+        child: Scroll(
           controller: scroll,
           children: [const Div(style: Style(width: 200, height: 1000000))],
         ),

@@ -706,7 +706,7 @@ void main() {
         _host(
           Div(
             style: Style(height: 160),
-            child: ElScroll(
+            child: Scroll(
               controller: scroll,
               children: [
                 Column(

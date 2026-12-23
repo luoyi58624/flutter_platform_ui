@@ -78,7 +78,7 @@ void main() {
       await tester.pumpWidget(
         ElTestApp(
           home: LayoutBuilder(
-            builder: (context, constraints) => ElScroll(
+            builder: (context, constraints) => Scroll(
               controller: scroll,
               children: [
                 Div(

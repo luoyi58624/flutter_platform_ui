@@ -137,7 +137,7 @@ class _BoundaryHarness extends StatelessWidget {
           child: Div(
             style: Style(padding: const EdgeInsets.only(top: 80)),
             child: ElDocsSelection(
-              child: ElScroll(
+              child: Scroll(
                 children: [
                   for (var index = 0; index < 12; index++)
                     Div(

@@ -98,7 +98,7 @@ void main() {
           style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: page,
-            child: ElScroll(
+            child: Scroll(
               controller: scroll,
               children: [
                 section('first heading', first, firstCode),
@@ -157,7 +157,7 @@ void main() {
           child: ElDocsSelection(
             controller: page,
             onSelectionChanged: changes.add,
-            child: ElScroll(
+            child: Scroll(
               controller: scroll,
               children: [
                 const Div(key: heading, child: 'start text'),

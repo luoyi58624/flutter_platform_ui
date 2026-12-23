@@ -58,7 +58,7 @@ class TestInsets extends SingleChildRenderObjectWidget {
   }
 }
 
-/// 没有 ElSliverList 虚拟索引能力的对照组。只把当前挂载的子项交给文档。
+/// 没有 SliverList 虚拟索引能力的对照组。只把当前挂载的子项交给文档。
 class MountedSliver extends SliverMultiBoxAdaptorWidget {
   MountedSliver({
     super.key,

@@ -176,11 +176,11 @@ class Components {
       (context, items, {required isAbove}) => ElFloatingToolbar(items: items, isAbove: isAbove);
 
   /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
-  ElRefresherBuilder get refresherBuilder => (context) {
+  RefresherBuilder get refresherBuilder => (context) {
     final behavior = Scrollable.maybeOf(context)?.widget.scrollBehavior ?? ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
-      .android || .fuchsia => const ElAndroidRefresher(),
-      _ => const ElIosRefresher(),
+      .android || .fuchsia => const AndroidRefresher(),
+      _ => const IosRefresher(),
     };
   };
 }

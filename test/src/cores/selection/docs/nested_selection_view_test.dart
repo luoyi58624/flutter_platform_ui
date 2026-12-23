@@ -633,7 +633,7 @@ void main() {
               verticalAutoScrollBeltExtent: outerBelt,
 
               controller: outer,
-              child: ElScroll(
+              child: Scroll(
                 controller: scroll,
                 children: [
                   const Div(key: _outerTopKey, style: style, child: 'alpha one'),
@@ -696,10 +696,10 @@ void main() {
                 style: Style(width: 300, height: 100),
                 child: ElDocsSelection(
                   controller: inner,
-                  child: ElScroll.sliver(
+                  child: Scroll.sliver(
                     controller: scroll,
                     slivers: [
-                      ElSliverList.builder(
+                      SliverList.builder(
                         itemCount: 50,
                         itemBuilder: (_, i) => Div(key: ValueKey('item-$i'), style: style, child: 'item-$i'),
                       ),
@@ -769,9 +769,9 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: ElScroll.sliver(
+                  child: Scroll.sliver(
                     slivers: [
-                      ElSliverList(
+                      SliverList(
                         stretch: true,
                         children: [
                           const Div(key: intro, style: body, child: 'intro text'),

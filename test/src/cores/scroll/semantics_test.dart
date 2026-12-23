@@ -29,26 +29,26 @@ Widget _list(
   int count = _count,
 }) {
   return switch (mode) {
-    _Mode.eager => ElScroll(
+    _Mode.eager => Scroll(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
       children: [for (var i = 0; i < count; i++) _row(i, axis)],
     ),
-    _Mode.builder => ElScroll.sliver(
+    _Mode.builder => Scroll.sliver(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
       scrollCacheExtent: ScrollCacheExtent.pixels(0),
-      slivers: [ElSliverList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
+      slivers: [SliverList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
     ),
-    _Mode.recycler => ElScroll.sliver(
+    _Mode.recycler => Scroll.sliver(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
       scrollCacheExtent: ScrollCacheExtent.pixels(0),
       slivers: [
-        ElSliverList.recycler(
+        SliverList.recycler(
           itemCount: count,
           stretch: true,
           maxRecycledItems: 2,
@@ -252,13 +252,13 @@ void main() {
     final inner = _controller();
     await tester.pumpWidget(
       _host(
-        ElScroll(
+        Scroll(
           controller: outer,
           children: [
             for (var i = 0; i < 3; i++) _row(i, .vertical),
             Div(
               style: Style(height: 80),
-              child: ElScroll(
+              child: Scroll(
                 controller: inner,
                 scrollDirection: .horizontal,
                 children: [
@@ -287,7 +287,7 @@ void main() {
       inner.jumpTo(i);
       await tester.pump();
       expect(_expectRows(tester, binding, 'row-', 20, clip), greaterThanOrEqualTo(2));
-      final innerClip = tester.getRect(find.byType(ElScroll).last).intersect(clip);
+      final innerClip = tester.getRect(find.byType(Scroll).last).intersect(clip);
       expect(_expectRows(tester, binding, 'cell-', 12, innerClip), greaterThanOrEqualTo(3));
     }
     expect(snapshot(), initial, reason: '往返滚动不能积累过期几何');

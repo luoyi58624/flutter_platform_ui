@@ -210,7 +210,7 @@ void main() {
         TestBox(
           width: 200,
           height: 400,
-          child: ElScroll(
+          child: Scroll(
             controller: controller,
             children: [
               Column(
@@ -381,7 +381,7 @@ void main() {
           child: TestBox(
             width: 200,
             height: 400,
-            child: ElScroll(
+            child: Scroll(
               controller: controller,
               children: [
                 for (var i = 0; i < 60; i++)
@@ -463,7 +463,7 @@ void main() {
           child: TestBox(
             width: 200,
             height: 300,
-            child: ElScroll(
+            child: Scroll(
               controller: controller,
               children: List<Widget>.generate(
                 40,
@@ -506,7 +506,7 @@ void main() {
           child: TestBox(
             width: 200,
             height: 300,
-            child: ElScroll(
+            child: Scroll(
               controller: controller,
               children: List<Widget>.generate(
                 40,

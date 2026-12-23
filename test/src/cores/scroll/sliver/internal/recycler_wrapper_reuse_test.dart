@@ -30,13 +30,13 @@ ScrollController _setup(WidgetTester tester) {
 }
 
 Widget _scroll(ScrollController controller, Widget sliver) =>
-    ElScroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
+    Scroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
 
 Map<Element, Widget> _stateWrappers(Element item) {
   final result = <Element, Widget>{};
   item.visitAncestorElements((element) {
     final widget = element.widget;
-    if (widget is ElSliverList) return false;
+    if (widget is SliverList) return false;
     if (widget is TickerMode || widget is HeroMode || widget is Focus) {
       result[element] = widget;
     }
@@ -55,7 +55,7 @@ List<int> _semanticIndices(WidgetTester tester) {
     });
   }
 
-  visit(tester.getSemantics(find.byType(ElScroll)));
+  visit(tester.getSemantics(find.byType(Scroll)));
   return result;
 }
 
@@ -71,7 +71,7 @@ void main() {
         ElTestApp(
           home: _scroll(
             controller,
-            ElSliverList.recycler(
+            SliverList.recycler(
               itemCount: 20,
               maxRecycledItems: 0,
               itemBuilder: (_, index) {
@@ -141,7 +141,7 @@ void main() {
     addTearDown(label.dispose);
     var factoryCalls = 0;
     final itemKey = UniqueKey();
-    final sliver = ElSliverList.recycler(
+    final sliver = SliverList.recycler(
       itemCount: 20,
       itemBuilder: (context, _) {
         factoryCalls++;
@@ -166,8 +166,8 @@ void main() {
 
     label.value = '新环境';
     await tester.pump();
-    expect(tester.widget(find.byType(ElScroll)), same(scroll));
-    expect(tester.widget(find.byWidgetPredicate((widget) => widget is ElSliverList)), same(sliver));
+    expect(tester.widget(find.byType(Scroll)), same(scroll));
+    expect(tester.widget(find.byWidgetPredicate((widget) => widget is SliverList)), same(sliver));
     expect(factoryCalls, 2);
     expect(find.elText('旧环境'), findsNothing);
     expect(find.elText('新环境'), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
             return ValueListenableBuilder<List<String>>(
               valueListenable: records,
               builder: (_, list, _) =>
-                  _scroll(controller, ElSliverList.recycler(itemCount: list.length, itemBuilder: builder)),
+                  _scroll(controller, SliverList.recycler(itemCount: list.length, itemBuilder: builder)),
             );
           },
         ),
@@ -266,7 +266,7 @@ void main() {
       Widget page({required bool boundaries, required bool indexes}) => ElTestApp(
         home: _scroll(
           controller,
-          ElSliverList.recycler(
+          SliverList.recycler(
             itemCount: 20,
             addRepaintBoundaries: boundaries,
             addSemanticIndexes: indexes,

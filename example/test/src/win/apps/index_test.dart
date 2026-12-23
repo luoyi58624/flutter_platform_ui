@@ -106,8 +106,8 @@ void main() {
     await open(tester, 'Microsoft Store');
     await click(tester, label('百万列表'));
     final catalog = key('catalog-百万列表');
-    final list = find.descendant(of: catalog, matching: find.bySubtype<ElSliverList>());
-    expect(tester.widget<ElSliverList>(list).itemCount, 1000000);
+    final list = find.descendant(of: catalog, matching: find.bySubtype<SliverList>());
+    expect(tester.widget<SliverList>(list).itemCount, 1000000);
     expect(find.descendant(of: catalog, matching: find.byType(Image)).evaluate().length, lessThan(50));
     await tester.drag(catalog, const Offset(0, -400));
     await tester.pumpAndSettle();

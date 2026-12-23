@@ -63,7 +63,7 @@ class _EditorPageState extends State<EditorPage> {
                 height: 40,
                 child: editor == null
                     ? null
-                    : ElScroll.single(
+                    : Scroll.single(
                         scrollDirection: Axis.horizontal,
                         child: ListenableBuilder(listenable: editor.editingValue, builder: (_, _) => _toolbar(editor)),
                       ),

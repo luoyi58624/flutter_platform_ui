@@ -435,7 +435,7 @@ void main() {
       Div(
         style: Style(width: 300, height: 120),
         child: ElDocsSelection(
-          child: ElScroll(
+          child: Scroll(
             controller: scroll,
             children: [
               Column(

@@ -896,7 +896,7 @@ void main() {
         await tester.pumpWidget(
           ElTestApp(
             home: TestFrame(
-              child: ElScroll(
+              child: Scroll(
                 scrollDirection: Axis.horizontal,
                 children: [
                   const Div(

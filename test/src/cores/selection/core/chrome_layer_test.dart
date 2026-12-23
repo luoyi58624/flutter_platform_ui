@@ -560,7 +560,7 @@ void main() {
             showHandles: true,
             showToolbar: false,
 
-            child: ElScroll(
+            child: Scroll(
               controller: scrollController,
               children: const [
                 Div(

@@ -16,9 +16,9 @@ import 'internal/recycler.dart';
 ///
 /// 列数四选一：[crossAxisCount] 固定数量，[itemWidth]、[minCrossAxisExtent]、
 /// [maxCrossAxisExtent] 按可用宽度自适应。
-abstract class ElSliverMasonry extends Widget {
+abstract class SliverMasonry extends Widget {
   /// 全量挂载并测量，仅绘制可见条目。
-  const factory ElSliverMasonry({
+  const factory SliverMasonry({
     Key? key,
     required List<Widget> children,
     int? crossAxisCount,
@@ -33,7 +33,7 @@ abstract class ElSliverMasonry extends Widget {
   }) = _EagerMasonry;
 
   /// 按缓存窗口构建和销毁子项，保留实测尺寸索引。
-  factory ElSliverMasonry.builder({
+  factory SliverMasonry.builder({
     Key? key,
     required int itemCount,
     required IndexedWidgetBuilder itemBuilder,
@@ -51,7 +51,7 @@ abstract class ElSliverMasonry extends Widget {
   }) = _BuilderMasonry;
 
   /// 按类型复用子树，使用活索引更新内容。
-  const factory ElSliverMasonry.recycler({
+  const factory SliverMasonry.recycler({
     Key? key,
     required int itemCount,
     required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
@@ -120,7 +120,7 @@ mixin _MasonryConfig {
   );
 }
 
-class _EagerMasonry extends EagerSliver with _MasonryConfig implements ElSliverMasonry {
+class _EagerMasonry extends EagerSliver with _MasonryConfig implements SliverMasonry {
   const _EagerMasonry({
     super.key,
     required super.children,
@@ -150,7 +150,7 @@ class _EagerMasonry extends EagerSliver with _MasonryConfig implements ElSliverM
   final double crossAxisSpacing;
 }
 
-class _BuilderMasonry extends BuilderSliver with _MasonryConfig implements ElSliverMasonry {
+class _BuilderMasonry extends BuilderSliver with _MasonryConfig implements SliverMasonry {
   _BuilderMasonry({
     super.key,
     required this.itemCount,
@@ -201,7 +201,7 @@ class _BuilderMasonry extends BuilderSliver with _MasonryConfig implements ElSli
   final double crossAxisSpacing;
 }
 
-class _RecyclerMasonry extends RecyclerSliver with _MasonryConfig implements ElSliverMasonry {
+class _RecyclerMasonry extends RecyclerSliver with _MasonryConfig implements SliverMasonry {
   const _RecyclerMasonry({
     super.key,
     required super.itemCount,

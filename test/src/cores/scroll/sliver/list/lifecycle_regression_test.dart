@@ -9,7 +9,7 @@ Widget _host(List<Widget> slivers, {ScrollController? controller, double height 
     style: Style(alignment: .topLeft),
     child: Div(
       style: Style(width: 300, height: height),
-      child: ElScroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: slivers),
+      child: Scroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: slivers),
     ),
   ),
 );
@@ -42,7 +42,7 @@ class _TrackedState extends State<_Tracked> {
 
 void main() {
   testWidgets('jumpToIndex 在 SliverPadding 内、列表起点未到视口顶端时仍对齐目标', (tester) async {
-    final list = ElSliverRecyclerController();
+    final list = SliverRecyclerController();
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
@@ -50,7 +50,7 @@ void main() {
         SliverToBoxAdapter(child: Div(style: Style(height: 100))),
         SliverPadding(
           padding: EdgeInsets.only(top: 50),
-          sliver: ElSliverList.recycler(
+          sliver: SliverList.recycler(
             itemCount: 100,
             controller: list,
             itemBuilder: (context, index) => Div(
@@ -79,7 +79,7 @@ void main() {
     final log = <String>[];
     // 首项远高于其余条目：按首项估值得到的窗口比真实窗口小得多。
     Widget build(int count) => _host([
-      ElSliverList.builder(
+      SliverList.builder(
         itemCount: count,
         itemBuilder: (context, index) => _Tracked('$index', log, height: index == 0 ? 100 : 10),
       ),
@@ -96,7 +96,7 @@ void main() {
   testWidgets('builder 按 Key 重排与原地槽位撞到同一序号时，被占位的槽位正常卸载', (tester) async {
     final log = <String>[];
     Widget build(List<Widget> items) => _host([
-      ElSliverList.builder(
+      SliverList.builder(
         itemCount: items.length,
         findChildIndexCallback: (key) {
           final index = items.indexWhere((item) => item.key == key);

@@ -121,7 +121,7 @@ class _Sheet extends StatefulWidget {
 class _SheetState extends State<_Sheet> {
   final _rows = <String, int>{'键盘': 2, '鼠标': 3, '显示器': 1, '数据线': 4};
   @override
-  Widget build(BuildContext context) => ElScroll(
+  Widget build(BuildContext context) => Scroll(
     children: [
       _heading('工作簿 1', detail: '设备清单  ·  数量'),
       for (final row in _rows.entries)

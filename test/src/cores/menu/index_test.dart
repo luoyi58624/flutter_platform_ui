@@ -85,7 +85,7 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(ElMenu)).width, width);
-      expect(tester.getSize(find.byType(ElScroll)).width, width - 10);
+      expect(tester.getSize(find.byType(Scroll)).width, width - 10);
     }
 
     await check(const Style(width: 248), 248);

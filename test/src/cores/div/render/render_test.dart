@@ -437,7 +437,7 @@ void main() {
           tester,
           Div(
             style: const Style(fontSize: 13),
-            child: ElScroll(
+            child: Scroll(
               scrollDirection: Axis.horizontal,
               padding: const .symmetric(vertical: 8),
               children: [

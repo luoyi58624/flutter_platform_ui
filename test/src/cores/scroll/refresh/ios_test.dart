@@ -14,12 +14,12 @@ void main() {
         child: SizedBox(
           width: 300,
           height: 400,
-          child: ElScroll.sliver(
+          child: Scroll.sliver(
             controller: controller,
             onRefresh: onRefresh,
-            refresher: const ElIosRefresher(triggerExtent: 100),
+            refresher: const IosRefresher(triggerExtent: 100),
             slivers: [
-              ElSliverList(
+              SliverList(
                 children: [
                   for (var i = 0; i < 40; i++)
                     SizedBox(key: ValueKey('ios-refresh-row-$i'), height: 40, child: const SizedBox.shrink()),

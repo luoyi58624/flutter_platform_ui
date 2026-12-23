@@ -61,7 +61,7 @@ void main() {
     expect(label(virtualHint), findsNothing);
     final controller = tester.widget<ElDocsSelection>(find.byType(ElDocsSelection)).controller!;
     final paragraphs = find.descendant(of: find.byType(ElDocsSelection), matching: find.byType(Text));
-    expect(tester.getSize(find.byType(ElScroll)).width, 800);
+    expect(tester.getSize(find.byType(Scroll)).width, 800);
     expect(tester.getRect(paragraphs.first).center.dx, 400);
     final drag = await tester.startGesture(
       tester.getTopLeft(paragraphs.first) + const Offset(2, 12),

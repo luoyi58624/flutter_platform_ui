@@ -37,7 +37,7 @@ void main() {
         Div(
           style: Style(width: 400, height: 600),
           child: ElDocsSelection(
-            child: ElScroll(
+            child: Scroll(
               children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(1000))],
             ),
           ),
@@ -86,7 +86,7 @@ void main() {
           style: Style(width: 400, height: 300),
           child: ElDocsSelection(
             onSelectionChanged: changes.add,
-            child: ElScroll(
+            child: Scroll(
               controller: scroll,
               children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(100))],
             ),

@@ -5,14 +5,14 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Refresher extends ElRefresher {
+class _Refresher extends Refresher {
   _Refresher({required super.movesContent});
 
   @override
   double get triggerExtent => 40;
 
   @override
-  Widget buildIndicator(BuildContext context, ValueListenable<ElRefreshSnapshot> snapshot) {
+  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
     return ValueListenableBuilder(
       valueListenable: snapshot,
       builder: (_, value, _) => RepaintBoundary(
@@ -26,7 +26,7 @@ class _Refresher extends ElRefresher {
 Widget _page({
   required bool sliver,
   required ScrollController scroll,
-  required ElRefreshController refresh,
+  required RefreshController refresh,
   required Future<void> Function() onRefresh,
   bool movesContent = true,
   double height = 900,
@@ -39,14 +39,14 @@ Widget _page({
   return Directionality(
     textDirection: .ltr,
     child: sliver
-        ? ElScroll.sliver(
+        ? Scroll.sliver(
             controller: scroll,
             refreshController: refresh,
             refresher: refresher,
             onRefresh: onRefresh,
             slivers: [SliverToBoxAdapter(child: row)],
           )
-        : ElScroll(
+        : Scroll(
             controller: scroll,
             refreshController: refresh,
             refresher: refresher,
@@ -59,14 +59,14 @@ Widget _page({
 void main() {
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets('默认刷新器按平台布局，换绑控制器不重启任务', (tester) async {
-      final first = ElRefreshController();
-      final next = ElRefreshController();
+      final first = RefreshController();
+      final next = RefreshController();
       final task = Completer<void>();
       var calls = 0;
       const row = ValueKey('content');
-      Widget page(ElRefreshController controller) => Directionality(
+      Widget page(RefreshController controller) => Directionality(
         textDirection: .ltr,
-        child: ElScroll(
+        child: Scroll(
           refreshController: controller,
           onRefresh: () {
             calls++;
@@ -84,7 +84,7 @@ void main() {
       expect(next.show(), same(request));
       expect(calls, 1);
       await tester.pump(const Duration(seconds: 1));
-      final gap = platform == TargetPlatform.android ? 0.0 : const ElIosRefresher().refreshingExtent;
+      final gap = platform == TargetPlatform.android ? 0.0 : const IosRefresher().refreshingExtent;
       expect(tester.getTopLeft(find.byKey(row)).dy, closeTo(gap, .01));
       task.complete();
       await tester.pumpAndSettle();
@@ -98,7 +98,7 @@ void main() {
       testWidgets('刷新停靠与回位 sliver=$sliver movesContent=$movesContent', (tester) async {
         final scroll = ScrollController();
         addTearDown(scroll.dispose);
-        final refresh = ElRefreshController();
+        final refresh = RefreshController();
         final task = Completer<void>();
         var calls = 0;
         await tester.pumpWidget(
@@ -151,7 +151,7 @@ void main() {
     testWidgets('短内容可下拉刷新，松手后触发一次 sliver=$sliver', (tester) async {
       final scroll = ScrollController();
       addTearDown(scroll.dispose);
-      final refresh = ElRefreshController();
+      final refresh = RefreshController();
       var calls = 0;
       await tester.pumpWidget(
         _page(

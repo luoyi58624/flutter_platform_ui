@@ -26,7 +26,7 @@ Widget _host(PageController controller, List<int> taps, {Axis axis = .horizontal
       textDirection: .ltr,
       child: ScrollConfiguration(
         behavior: ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
-        child: ElPageView(
+        child: PageView(
           // 允许辅助技术跨页定位，并缓存邻页以核对滚动中的语义几何。
           allowImplicitScrolling: true,
           controller: controller,

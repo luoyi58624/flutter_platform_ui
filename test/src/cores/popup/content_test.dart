@@ -7,7 +7,7 @@ const _panel = ValueKey('panel');
 
 /// 目标位于列表顶部 100 处，滚动列表即可移动目标。
 Widget _scrollHost(ScrollController controller, GlobalKey<ElPopupState> popup, WidgetBuilder builder) => ElTestApp(
-  home: ElScroll(
+  home: Scroll(
     controller: controller,
     children: [
       const Div(style: Style(height: 100)),

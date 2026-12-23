@@ -80,18 +80,18 @@ void main() {
 
         final sliver = switch (mode) {
           'official-list' => MountedSliver(itemCount: 1000, itemBuilder: item),
-          'builder-list' => ElSliverList.builder(itemCount: 1000, itemBuilder: item),
+          'builder-list' => SliverList.builder(itemCount: 1000, itemBuilder: item),
           'official-grid' => MountedSliver(
             itemCount: 1000,
             itemBuilder: item,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 72),
           ),
-          _ => ElSliverGrid.builder(crossAxisCount: 2, itemCount: 1000, itemBuilder: item),
+          _ => SliverGrid.builder(crossAxisCount: 2, itemCount: 1000, itemBuilder: item),
         };
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: ElScroll.sliver(
+            child: Scroll.sliver(
               controller: controller,
               scrollCacheExtent: ScrollCacheExtent.pixels(250),
               slivers: [_TimedSliver(work, child: sliver)],

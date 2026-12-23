@@ -21,8 +21,8 @@ const double _kStrokeWidth = 2.5;
 ///
 /// 内容不动，圆形卡片从视口外滑入：手指行程经 0.5 阻尼，到达触发距离前线性推进，
 /// 之后进入弹弓张力段；松手达标后停靠并播放不定进度动画，完成后原地缩小消失，未达标滑回视口外。
-class ElAndroidRefresher extends ElRefresher {
-  const ElAndroidRefresher({this.distanceToTrigger = 64.0, this.color, this.bgColor}) : super(movesContent: false);
+class AndroidRefresher extends Refresher {
+  const AndroidRefresher({this.distanceToTrigger = 64.0, this.color, this.bgColor}) : super(movesContent: false);
 
   /// 阻尼后的触发行程，官方默认 64；同时是弹弓张力段的基准距离。
   final double distanceToTrigger;
@@ -38,7 +38,7 @@ class ElAndroidRefresher extends ElRefresher {
   final Color? bgColor;
 
   @override
-  Widget buildIndicator(BuildContext context, ValueListenable<ElRefreshSnapshot> snapshot) {
+  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
     return _RefreshIndicator(
       snapshot: snapshot,
       distanceToTrigger: distanceToTrigger,
@@ -56,18 +56,18 @@ class _RefreshIndicator extends StatelessWidget {
     required this.bgColor,
   });
 
-  final ValueListenable<ElRefreshSnapshot> snapshot;
+  final ValueListenable<RefreshSnapshot> snapshot;
   final double distanceToTrigger;
   final Color color;
   final Color bgColor;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<ElRefreshSnapshot>(
+  Widget build(BuildContext context) => ValueListenableBuilder<RefreshSnapshot>(
     valueListenable: snapshot,
     builder: (_, value, _) => _buildIndicator(value),
   );
 
-  Widget _buildIndicator(ElRefreshSnapshot snapshot) {
+  Widget _buildIndicator(RefreshSnapshot snapshot) {
     if (snapshot.status == null) {
       return const Div(style: Style(width: 0, height: 0));
     }
@@ -84,11 +84,11 @@ class _RefreshIndicator extends StatelessWidget {
     final extraMove = slingshot * tensionPercent * 2;
     var travel = -_kCircleDiameter + slingshot * dragPercent + extraMove;
     var scale = 1.0;
-    if (snapshot.status == ElRefreshIndicatorStatus.done) {
+    if (snapshot.status == RefreshIndicatorStatus.done) {
       travel = slingshot - _kCircleDiameter;
       scale = math.max(snapshot.progress, 0.001);
     }
-    final canceling = snapshot.status == ElRefreshIndicatorStatus.canceled;
+    final canceling = snapshot.status == RefreshIndicatorStatus.canceled;
     final endTrim = canceling ? 0.0 : _kMaxProgressAngle * adjusted.clamp(0.0, 1.0);
     final ringRotation = canceling ? 0.0 : (-0.25 + 0.4 * adjusted + tensionPercent * 2) * 0.5;
 
@@ -106,7 +106,7 @@ class _RefreshIndicator extends StatelessWidget {
         ),
         child: Div(
           style: Style(
-            opacity: snapshot.status == ElRefreshIndicatorStatus.drag || canceling ? 0.3 : 1.0,
+            opacity: snapshot.status == RefreshIndicatorStatus.drag || canceling ? 0.3 : 1.0,
             transition: const [.all(Duration(milliseconds: 300))],
           ),
           child: _AndroidRefreshSpinner(
@@ -130,7 +130,7 @@ class _AndroidRefreshSpinner extends StatefulWidget {
     required this.rotation,
   });
 
-  final ElRefreshIndicatorStatus? status;
+  final RefreshIndicatorStatus? status;
   final Color color;
   final double endTrim;
   final double rotation;

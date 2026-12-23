@@ -122,7 +122,7 @@ Future<_ScrollScaleHost> _pumpHost(WidgetTester tester) async {
         child: TestBox(
           width: 320,
           height: 400,
-          child: ElScroll(
+          child: Scroll(
             controller: host.controller,
             physics: ClampingScrollPhysics(),
             children: [

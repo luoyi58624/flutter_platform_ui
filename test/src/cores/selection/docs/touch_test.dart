@@ -247,7 +247,7 @@ void main() {
             probe,
             ElDocsSelection(
               controller: controller,
-              child: ElScroll(
+              child: Scroll(
                 controller: scroll,
                 children: [for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
               ),

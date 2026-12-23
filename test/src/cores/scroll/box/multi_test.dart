@@ -60,7 +60,7 @@ void main() {
     testWidgets('主轴有界时撑满，无界时按内容、间距和内边距收缩 ${axis.name}', (tester) async {
       final controller = _controller();
       final vertical = axis == Axis.vertical;
-      Widget scroll() => ElScroll(
+      Widget scroll() => Scroll(
         controller: controller,
         scrollDirection: axis,
         padding: .all(5),
@@ -101,7 +101,7 @@ void main() {
           _host(
             Div(
               style: Style(width: 100, height: 100),
-              child: ElScroll(
+              child: Scroll(
                 controller: controller,
                 scrollDirection: axis,
                 reverse: reverse,
@@ -146,7 +146,7 @@ void main() {
         _host(
           Div(
             style: Style(width: 180, height: 100),
-            child: ElScroll(
+            child: Scroll(
               controller: controller,
               children: [for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
             ),
@@ -188,7 +188,7 @@ void main() {
     Widget page(List<Widget> children, double spacing) => _host(
       Div(
         style: Style(width: 200, height: 100),
-        child: ElScroll(controller: controller, spacing: spacing, children: children),
+        child: Scroll(controller: controller, spacing: spacing, children: children),
       ),
     );
     await tester.pumpWidget(page([first, second], 10));
@@ -211,7 +211,7 @@ void main() {
       _host(
         Div(
           style: Style(width: 200, height: 100),
-          child: ElScroll(
+          child: Scroll(
             controller: controller,
             scrollDirection: .horizontal,
             padding: EdgeInsetsDirectional.only(start: 10, end: 7),
@@ -237,7 +237,7 @@ void main() {
     Widget page(List<Widget> children) => _host(
       Div(
         style: Style(width: 100, height: 20),
-        child: ElScroll(controller: controller, spacing: 20, children: children),
+        child: Scroll(controller: controller, spacing: 20, children: children),
       ),
     );
     await tester.pumpWidget(page([]));

@@ -30,7 +30,7 @@ class _Fixture {
             style: Style(alignment: Alignment.center),
             child: Div(
               style: Style(width: 320, height: 400),
-              child: ElScroll.sliver(
+              child: Scroll.sliver(
                 key: ValueKey('outer'),
                 controller: outer,
                 scrollDirection: axis,
@@ -41,7 +41,7 @@ class _Fixture {
                   SliverToBoxAdapter(
                     child: Div(
                       style: Style(width: axis == .horizontal ? 200 : null, height: axis == .vertical ? 200 : null),
-                      child: ElScroll.sliver(
+                      child: Scroll.sliver(
                         key: ValueKey('inner'),
                         controller: inner,
                         scrollBehavior: innerBehavior,

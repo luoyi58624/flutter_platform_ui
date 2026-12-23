@@ -9,21 +9,21 @@ import 'package:flutter/services.dart' show HardwareKeyboard;
 import '../../official_widgets.dart';
 
 import 'nested/scroll.dart' show nestedScrollNodeOf;
-import 'nested/chain.dart' show ElNestedScrollParent, NestedScrollChain, NestedScrollNode;
-import 'nested/delta_source.dart' show ElScrollDeltaSource;
+import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
+import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'internal/drag_relay.dart' show RelayDrag;
 import 'internal/smooth_pointer_scroll.dart' show SmoothPointerScrollController;
 
-/// ElScroll 的滚动位置：只在官方的拖动、松手、惯性三个入口上加逻辑，其余沿用官方实现。
+/// Scroll 的滚动位置：只在官方的拖动、松手、惯性三个入口上加逻辑，其余沿用官方实现。
 ///
 /// - 拖动开始时决定这次手势归谁（同轴嵌套接力）。
 /// - 拖动和惯性的每段位移按「协作方 pre → 正文 → 协作方 post」分配。
 /// - 松手时协作方先分走速度。
 ///
 /// 协作链统一使用手指方向的位移，正值表示内容向起点方向回退，与像素增长方向相反。
-final class ElScrollHostPosition extends ScrollPositionWithSingleContext {
-  /// 创建由 ElScroll 内部控制器使用的滚动位置。
-  ElScrollHostPosition({
+final class ScrollHostPosition extends ScrollPositionWithSingleContext {
+  /// 创建由 Scroll 内部控制器使用的滚动位置。
+  ScrollHostPosition({
     required super.physics,
     required super.context,
     super.initialPixels,
@@ -113,7 +113,7 @@ final class ElScrollHostPosition extends ScrollPositionWithSingleContext {
         (Offset.zero & box.size).contains(box.globalToLocal(point));
   }
 
-  bool _isAncestorOf(ElScrollHostPosition other) {
+  bool _isAncestorOf(ScrollHostPosition other) {
     var ancestor = other._hostContext?.findAncestorStateOfType<ScrollableState>();
     while (ancestor != null) {
       if (identical(ancestor, context)) return true;
@@ -171,10 +171,10 @@ final class ElScrollHostPosition extends ScrollPositionWithSingleContext {
   ///
   /// 它排在协作链最外侧：折叠头等其他协作方都走不动了才轮到它消费越界位移，
   /// 反向移动时它最先回收。
-  void addEdgeParticipant(ElNestedScrollParent parent) => _edgeParticipants.add(NestedScrollNode(parent: parent));
+  void addEdgeParticipant(NestedScrollParent parent) => _edgeParticipants.add(NestedScrollNode(parent: parent));
 
   /// 注销边界协作方；进行中的手势不再回调它。
-  void removeEdgeParticipant(ElNestedScrollParent parent) {
+  void removeEdgeParticipant(NestedScrollParent parent) {
     final index = _edgeParticipants.indexWhere((node) => identical(node.parent, parent));
     if (index >= 0) _edgeParticipants.removeAt(index).detached = true;
   }
@@ -234,7 +234,7 @@ final class ElScrollHostPosition extends ScrollPositionWithSingleContext {
   // ───────────────────────── 位移分配 ─────────────────────────
 
   /// 把一段手指方向的位移交给协作链，返回留给正文的量。
-  double _split(double delta, ElScrollDeltaSource source) {
+  double _split(double delta, ScrollDeltaSource source) {
     final chain = _chain;
     if (chain == null || delta == 0) return delta;
     var rest = delta - chain.preScroll(delta, source);
@@ -298,7 +298,7 @@ final class ElScrollHostPosition extends ScrollPositionWithSingleContext {
   @override
   void absorb(ScrollPosition other) {
     super.absorb(other);
-    if (other is ElScrollHostPosition) {
+    if (other is ScrollHostPosition) {
       _chain = other._chain;
       // 官方会将进行中的 Drag 迁到新位置，同步迁移它的代理与指针状态。
       _pointerOrigin = other._pointerOrigin;
@@ -323,7 +323,7 @@ final class ElScrollHostPosition extends ScrollPositionWithSingleContext {
 final class _WheelScrollChain {
   static final _states = <Axis, _WheelScrollClaim>{};
 
-  static ElScrollHostPosition? ownerAt(ElScrollHostPosition querier, PointerScrollEvent event, Axis axis) {
+  static ScrollHostPosition? ownerAt(ScrollHostPosition querier, PointerScrollEvent event, Axis axis) {
     final state = _states[axis];
     if (state == null || state.timer == null) return null;
     final owner = state.owner;
@@ -338,7 +338,7 @@ final class _WheelScrollChain {
     return owner;
   }
 
-  static void claim(ElScrollHostPosition owner, PointerScrollEvent event, Axis axis) {
+  static void claim(ScrollHostPosition owner, PointerScrollEvent event, Axis axis) {
     final state = _states.putIfAbsent(axis, () => _WheelScrollClaim(owner, event.position));
     if (!identical(state.owner, owner)) {
       state.owner._smooth?.reset();
@@ -351,13 +351,13 @@ final class _WheelScrollChain {
     state.timer = Timer(const Duration(milliseconds: 500), () => state.timer = null);
   }
 
-  static void replace(ElScrollHostPosition previous, ElScrollHostPosition next) {
+  static void replace(ScrollHostPosition previous, ScrollHostPosition next) {
     for (final state in _states.values) {
       if (identical(state.owner, previous)) state.owner = next;
     }
   }
 
-  static void release(ElScrollHostPosition owner, {Axis? axis}) {
+  static void release(ScrollHostPosition owner, {Axis? axis}) {
     for (final inputAxis in axis == null ? Axis.values : [axis]) {
       final state = _states[inputAxis];
       if (state == null || !identical(state.owner, owner)) continue;
@@ -370,12 +370,12 @@ final class _WheelScrollChain {
 final class _WheelScrollClaim {
   _WheelScrollClaim(this.owner, this.startPosition);
 
-  ElScrollHostPosition owner;
+  ScrollHostPosition owner;
   Offset startPosition;
   Timer? timer;
 }
 
-/// ElScroll 固定叠在调用方物理之上的一层：有边界协作方时，内容不足一屏也接受拖动。
+/// Scroll 固定叠在调用方物理之上的一层：有边界协作方时，内容不足一屏也接受拖动。
 ///
 /// 官方物理在内容不足一屏时会关闭拖动识别，刷新就无法从短列表拉出；
 /// 调用方显式禁止用户滚动（NeverScrollableScrollPhysics）时仍然尊重。
@@ -396,7 +396,7 @@ final class ScrollHostPhysics extends ScrollPhysics {
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) {
-    if (position is ElScrollHostPosition && position.hasEdgeParticipants && _userCanScroll) return true;
+    if (position is ScrollHostPosition && position.hasEdgeParticipants && _userCanScroll) return true;
     return super.shouldAcceptUserOffset(position);
   }
 }
@@ -406,7 +406,7 @@ final class ScrollHostPhysics extends ScrollPhysics {
 /// 模拟由物理在起飞时按真实位置创建；协作方消费位移后，真实像素会落后于模拟位置，
 /// 所以这里按帧差推进。Bouncing 这类自带边界的模拟在这种情况下仍按起飞时的位置判断边界。
 final class _ChainBallisticActivity extends BallisticScrollActivity {
-  _ChainBallisticActivity(ElScrollHostPosition super.delegate, super.simulation, super.vsync, super.shouldIgnorePointer)
+  _ChainBallisticActivity(ScrollHostPosition super.delegate, super.simulation, super.vsync, super.shouldIgnorePointer)
     : _last = delegate.pixels;
 
   double _last;
@@ -415,7 +415,7 @@ final class _ChainBallisticActivity extends BallisticScrollActivity {
   bool applyMoveTo(double value) {
     final delta = _last - value;
     _last = value;
-    final position = delegate as ElScrollHostPosition;
+    final position = delegate as ScrollHostPosition;
     final rest = position._split(delta, .fling);
     return rest == 0 || position.setPixels(position.pixels - rest).abs() < precisionErrorTolerance;
   }
@@ -425,7 +425,7 @@ final class _ChainBallisticActivity extends BallisticScrollActivity {
 final class _OwnDrag implements Drag {
   _OwnDrag(this._position, this._onCancelled);
 
-  ElScrollHostPosition _position;
+  ScrollHostPosition _position;
   final VoidCallback _onCancelled;
   Drag? _drag;
 
@@ -462,7 +462,7 @@ final class ScrollHostPointers {
   /// 记录按下的指针；首个指针同时记下拖动起点。
   void down(int pointer, Offset position, ScrollController controller) {
     if (_pointers.isEmpty) {
-      for (final host in controller.positions.whereType<ElScrollHostPosition>()) {
+      for (final host in controller.positions.whereType<ScrollHostPosition>()) {
         host.resetRawPointerCancellation();
         host.setRawPointerOrigin(position);
       }
@@ -475,7 +475,7 @@ final class ScrollHostPointers {
     _pointers.remove(pointer);
     if (_pointers.isNotEmpty) return;
     for (final host in controller.positions) {
-      if (host is ElScrollHostPosition) host.setRawPointerOrigin(null);
+      if (host is ScrollHostPosition) host.setRawPointerOrigin(null);
     }
   }
 
@@ -484,12 +484,12 @@ final class ScrollHostPointers {
     up(pointer, controller);
     if (_pointers.isNotEmpty) return;
     for (final position in controller.positions) {
-      if (position is ElScrollHostPosition) position.markRawPointerCanceled();
+      if (position is ScrollHostPosition) position.markRawPointerCanceled();
     }
   }
 }
 
-/// 将外部 ScrollController 连接到官方 Scrollable 的同一个真实位置，位置类型固定为 [ElScrollHostPosition]。
+/// 将外部 ScrollController 连接到官方 Scrollable 的同一个真实位置，位置类型固定为 [ScrollHostPosition]。
 final class ScrollHostController extends ScrollController {
   ScrollController? _user;
 
@@ -507,7 +507,7 @@ final class ScrollHostController extends ScrollController {
   @override
   ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) {
     final user = _user;
-    return ElScrollHostPosition(
+    return ScrollHostPosition(
       physics: physics,
       context: context,
       initialPixels: user?.initialScrollOffset ?? 0,

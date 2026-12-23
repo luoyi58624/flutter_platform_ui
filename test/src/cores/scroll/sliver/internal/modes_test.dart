@@ -43,7 +43,7 @@ class _CellState extends State<_Cell> {
 
 Widget _host(Widget sliver, ScrollController controller) => Directionality(
   textDirection: TextDirection.ltr,
-  child: ElScroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]),
+  child: Scroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]),
 );
 
 void _size(WidgetTester tester) {
@@ -101,9 +101,9 @@ void main() {
       }
 
       final sliver = switch (layout) {
-        'list' => ElSliverList.builder(itemCount: 1000, spacing: 5, itemBuilder: item),
-        'grid' => ElSliverGrid.builder(itemCount: 1000, crossAxisCount: 2, mainAxisSpacing: 5, itemBuilder: item),
-        _ => ElSliverMasonry.builder(itemCount: 1000, crossAxisCount: 2, mainAxisSpacing: 5, itemBuilder: item),
+        'list' => SliverList.builder(itemCount: 1000, spacing: 5, itemBuilder: item),
+        'grid' => SliverGrid.builder(itemCount: 1000, crossAxisCount: 2, mainAxisSpacing: 5, itemBuilder: item),
+        _ => SliverMasonry.builder(itemCount: 1000, crossAxisCount: 2, mainAxisSpacing: 5, itemBuilder: item),
       };
       await tester.pumpWidget(_host(sliver, controller));
       final first = tester.element(find.elText('row 0'));
@@ -128,46 +128,46 @@ void main() {
         Widget item(BuildContext context, int i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i));
         Widget recycled(BuildContext context, ValueListenable<int> i) => _Cell(i, log);
         final sliver = switch ((layout, mode)) {
-          ('list', 'children') => ElSliverList(
+          ('list', 'children') => SliverList(
             spacing: 5,
             children: List.generate(1000, (i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i))),
           ),
-          ('list', 'builder') => ElSliverList.builder(itemCount: 1000, itemBuilder: item, spacing: 5),
-          ('list', _) => ElSliverList.recycler(itemCount: 1000, itemBuilder: recycled, spacing: 5),
-          ('grid', 'children') => ElSliverGrid(
+          ('list', 'builder') => SliverList.builder(itemCount: 1000, itemBuilder: item, spacing: 5),
+          ('list', _) => SliverList.recycler(itemCount: 1000, itemBuilder: recycled, spacing: 5),
+          ('grid', 'children') => SliverGrid(
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
             children: List.generate(1000, (i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i))),
           ),
-          ('grid', 'builder') => ElSliverGrid.builder(
+          ('grid', 'builder') => SliverGrid.builder(
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
             itemCount: 1000,
             itemBuilder: item,
           ),
-          ('grid', _) => ElSliverGrid.recycler(
+          ('grid', _) => SliverGrid.recycler(
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
             itemCount: 1000,
             itemBuilder: recycled,
           ),
-          (_, 'children') => ElSliverMasonry(
+          (_, 'children') => SliverMasonry(
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
             children: List.generate(1000, (i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i))),
           ),
-          (_, 'builder') => ElSliverMasonry.builder(
+          (_, 'builder') => SliverMasonry.builder(
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
             itemCount: 1000,
             itemBuilder: item,
           ),
-          _ => ElSliverMasonry.recycler(
+          _ => SliverMasonry.recycler(
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
@@ -216,31 +216,31 @@ void main() {
         Widget content(bool enabled) {
           final children = List.generate(3, (index) => Div(style: Style(height: 50), child: Text('cell $index')));
           return switch ((kind, mode)) {
-            ('list', 'children') => ElSliverList(
+            ('list', 'children') => SliverList(
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
               children: children,
             ),
-            ('list', 'builder') => ElSliverList.builder(
+            ('list', 'builder') => SliverList.builder(
               itemCount: 3,
               itemBuilder: item,
               addAutomaticKeepAlives: enabled,
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
             ),
-            ('list', _) => ElSliverList.recycler(
+            ('list', _) => SliverList.recycler(
               itemCount: 3,
               itemBuilder: recycled,
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
             ),
-            ('grid', 'children') => ElSliverGrid(
+            ('grid', 'children') => SliverGrid(
               crossAxisCount: 2,
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
               children: children,
             ),
-            ('grid', 'builder') => ElSliverGrid.builder(
+            ('grid', 'builder') => SliverGrid.builder(
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: item,
@@ -248,20 +248,20 @@ void main() {
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
             ),
-            ('grid', _) => ElSliverGrid.recycler(
+            ('grid', _) => SliverGrid.recycler(
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: recycled,
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
             ),
-            (_, 'children') => ElSliverMasonry(
+            (_, 'children') => SliverMasonry(
               crossAxisCount: 2,
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
               children: children,
             ),
-            (_, 'builder') => ElSliverMasonry.builder(
+            (_, 'builder') => SliverMasonry.builder(
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: item,
@@ -269,7 +269,7 @@ void main() {
               addRepaintBoundaries: enabled,
               addSemanticIndexes: enabled,
             ),
-            _ => ElSliverMasonry.recycler(
+            _ => SliverMasonry.recycler(
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: recycled,
@@ -315,7 +315,7 @@ void main() {
       _size(tester);
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      final sliver = ElSliverList.builder(
+      final sliver = SliverList.builder(
         itemCount: 100,
         addAutomaticKeepAlives: keepAlive,
         itemBuilder: (_, index) => index == 0 ? _Kept() : Div(style: Style(height: 50)),
@@ -346,7 +346,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _host(
-        ElSliverList.separated(
+        SliverList.separated(
           itemCount: 3,
           itemBuilder: (_, i) => Div(style: Style(height: 30), child: Text('row $i')),
           separatorBuilder: (_, i) => Div(
@@ -369,7 +369,7 @@ void main() {
     addTearDown(controller.dispose);
     final ids = List.generate(100, (i) => i);
     Widget content() => _host(
-      ElSliverList.builder(
+      SliverList.builder(
         itemCount: ids.length,
         findChildIndexCallback: (key) => ids.indexOf((key as ValueKey<int>).value),
         itemBuilder: (_, i) =>

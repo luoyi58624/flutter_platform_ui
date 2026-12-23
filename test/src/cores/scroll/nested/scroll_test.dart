@@ -3,12 +3,12 @@ import 'package:base_ui/src/cores/scroll/nested/chain.dart';
 import 'package:base_ui/src/cores/scroll/nested/scroll.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Parent extends ElNestedScrollParent {}
+class _Parent extends NestedScrollParent {}
 
 void main() {
   testWidgets('更新协作方时复用嵌套节点，卸载后标记失效', (tester) async {
     late NestedScrollNode node;
-    Widget tree(_Parent parent) => ElNestedScroll(
+    Widget tree(_Parent parent) => NestedScroll(
       parent: parent,
       child: Builder(
         builder: (context) {

@@ -3,7 +3,7 @@ part of '../scroll.dart';
 /// 刷新状态：作为滚动协作方接收越界位移，维护拉出距离与刷新状态。
 ///
 /// 位移使用协作链的手指方向：正值朝滚动起点外侧拉出，负值收回。
-final class _RefreshMotion extends ElNestedScrollParent {
+final class _RefreshMotion extends NestedScrollParent {
   _RefreshMotion(this.position, this.refresher, this.onRefresh)
     : _settle = AnimationController.unbounded(vsync: position.context.vsync) {
     _settle.addListener(() {
@@ -23,14 +23,14 @@ final class _RefreshMotion extends ElNestedScrollParent {
   static const _finishDuration = Duration(milliseconds: 150);
   static const _finishCurve = Curves.easeInOutSine;
 
-  ElScrollHostPosition position;
-  ElRefresher refresher;
+  ScrollHostPosition position;
+  Refresher refresher;
   Future<void> Function() onRefresh;
 
   final AnimationController _settle;
   Timer? _finishHold;
   Completer<void>? _request;
-  ElRefreshIndicatorStatus? _status;
+  RefreshIndicatorStatus? _status;
   double _pulled = 0;
 
   // 刷新器变化在下一次状态变化时进入快照。
@@ -47,7 +47,7 @@ final class _RefreshMotion extends ElNestedScrollParent {
   // ───────────────────────── 滚动协作 ─────────────────────────
 
   /// 更换滚动物理时沿用当前任务和回位动画，只换绑位置与时钟。
-  void replacePosition(ElScrollHostPosition next) {
+  void replacePosition(ScrollHostPosition next) {
     if (position.context.vsync != next.context.vsync) {
       _settle.resync(next.context.vsync);
     }
@@ -55,7 +55,7 @@ final class _RefreshMotion extends ElNestedScrollParent {
   }
 
   @override
-  double onNestedPostScroll(double unconsumed, ElScrollDeltaSource source) {
+  double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) {
     // 只有手指拖动能拉出刷新，惯性撞到边界不算；刷新进行中多余的位移交还正文物理。
     final idle = _status == null || _status == .canceled;
     if (unconsumed <= 0 || source != .touchDrag || refresher.triggerExtent <= 0 || !(idle || _pulling)) {
@@ -66,7 +66,7 @@ final class _RefreshMotion extends ElNestedScrollParent {
   }
 
   @override
-  double onNestedPreScroll(double delta, ElScrollDeltaSource source) {
+  double onNestedPreScroll(double delta, ScrollDeltaSource source) {
     // 反向移动先收回拉距，收完之前正文不动。
     if (delta >= 0 || !_pulling) return 0;
     final consumed = math.max(delta, -_pulled);
@@ -168,8 +168,8 @@ final class _RefreshMotion extends ElNestedScrollParent {
     return run;
   }
 
-  ElRefreshSnapshot _compose() =>
-      ElRefreshSnapshot(status: _status, pulledExtent: _pulled, triggerExtent: refresher.triggerExtent);
+  RefreshSnapshot _compose() =>
+      RefreshSnapshot(status: _status, pulledExtent: _pulled, triggerExtent: refresher.triggerExtent);
 
   void _publish() => _snapshot.value = _compose();
 
@@ -182,7 +182,7 @@ final class _RefreshMotion extends ElNestedScrollParent {
     _snapshot.dispose();
   }
 
-  ValueListenable<ElRefreshSnapshot> get snapshot => _snapshot;
+  ValueListenable<RefreshSnapshot> get snapshot => _snapshot;
 
   Future<void> show() {
     final request = _request;
@@ -210,24 +210,24 @@ final class _ScrollRefresh extends RenderObjectWidget {
   final Future<void> Function() onRefresh;
 
   /// 在视口内解析刷新策略，嵌套时 Scrollable.of(context) 指向当前列表。
-  final ElRefresherBuilder refresherBuilder;
+  final RefresherBuilder refresherBuilder;
 
   /// 仅在当前刷新器挂载期间绑定。
-  final ElRefreshController? controller;
+  final RefreshController? controller;
 
   @override
   RenderObjectElement createElement() => _RefreshElement(this);
 
   @override
   _RenderBoxRefresh createRenderObject(BuildContext context) {
-    final position = Scrollable.of(context).position as ElScrollHostPosition;
+    final position = Scrollable.of(context).position as ScrollHostPosition;
     return _RenderBoxRefresh(_RefreshMotion(position, refresherBuilder(context), onRefresh), controller);
   }
 
   @override
   void updateRenderObject(BuildContext context, _RenderBoxRefresh renderObject) {
     renderObject
-      ..position = Scrollable.of(context).position as ElScrollHostPosition
+      ..position = Scrollable.of(context).position as ScrollHostPosition
       ..controller = controller
       ..refresher = refresherBuilder(context)
       .._motion.onRefresh = onRefresh;
@@ -304,7 +304,7 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
 
   final _RefreshMotion _motion;
   final _clip = LayerHandle<ClipRectLayer>();
-  ElRefreshController? _controller;
+  RefreshController? _controller;
 
   @override
   bool get movesContent => _motion.refresher.movesContent;
@@ -315,13 +315,13 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
   @override
   bool get active => _motion.active;
 
-  set refresher(ElRefresher value) {
+  set refresher(Refresher value) {
     if (value.movesContent != movesContent) parent?.markNeedsLayout();
     _motion.refresher = value;
   }
 
   // 更换物理时 Scrollable 会重建位置，刷新请求和动画仍归同一个指示器。
-  set position(ElScrollHostPosition value) {
+  set position(ScrollHostPosition value) {
     final old = _motion.position;
     if (identical(old, value)) return;
     if (attached) old.removeEdgeParticipant(_motion);
@@ -329,7 +329,7 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
     if (attached) value.addEdgeParticipant(_motion);
   }
 
-  set controller(ElRefreshController? value) {
+  set controller(RefreshController? value) {
     if (identical(_controller, value)) return;
     if (attached) _controller?._detach(_motion);
     _controller = value;
