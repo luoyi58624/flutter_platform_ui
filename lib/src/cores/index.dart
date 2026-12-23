@@ -8,6 +8,7 @@ export 'base/dropdown.dart' show Dropdown, DropdownTransitionBuilder;
 export 'base/popup_menu.dart' show PopupMenu, PopupMenuTransitionBuilder;
 export 'base/text.dart' show Text;
 export 'base/tooltip.dart' show Tooltip;
+export 'checkbox/index.dart';
 export 'div/index.dart';
 export 'editable/index.dart';
 export 'floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder;

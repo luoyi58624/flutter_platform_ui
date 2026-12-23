@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 
 import 'src/commons/shortcuts/index.dart';
 import 'src/pages/button.dart';
+import 'src/pages/checkbox.dart';
 import 'src/pages/context_menu.dart';
 import 'src/pages/editor.dart';
 import 'src/pages/home.dart';
@@ -62,6 +63,7 @@ class _MainAppState extends State<MainApp> {
         routes: {
           AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
           '/button': (_) => const ButtonPage(),
+          '/checkbox': (_) => const CheckboxPage(),
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
           '/editor': (_) => const EditorPage(),
           '/input': (_) => const InputPage(),

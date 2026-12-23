@@ -96,6 +96,9 @@ class Components {
 
   // 表单
 
+  /// [Checkbox] 的默认标记，半选时传入 null。返回 null 时不提供外观。
+  CheckboxBuilder? get checkboxBuilder => null;
+
   /// [Radio] 的默认标记，在交互区域内用 [Div.of] 读取状态。返回 null 时不提供外观。
   WidgetBuilder? get radioBuilder => null;
 

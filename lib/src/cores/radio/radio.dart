@@ -1,6 +1,7 @@
 import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
-import '../../widgets/model_value.dart' show ModelValue, ModelValueMixin;
+import '../../widgets/model_value.dart' show ModelValue;
+import '../base/toggle.dart';
 import '../div/index.dart';
 
 /// 独立的布尔控件，默认未选中。点击或松开空格切换，不自动接入分组或表单。
@@ -27,36 +28,22 @@ class const Radio({
   State<Radio> createState() => _RadioState();
 }
 
-class _RadioState extends State<Radio> with ModelValueMixin<Radio, bool> {
+class _RadioState extends ToggleState<Radio> {
   @override
-  bool get defaultValue => false;
-
-  void _toggle() {
+  void toggle() {
     if (!value || widget.toggleable) setValue(!value);
   }
 
-  late final _event = Event(
-    config: const EventConfig(keyboardActivation: .space),
-    onTap: (event) {
-      if (!event.defaultPrevented) _toggle();
-    },
-  );
-
   @override
-  Widget build(BuildContext context) {
-    final builder = widget.builder ?? ComponentProvider.of(context).radioBuilder;
-    return Div(
-      style: widget.style,
-      selected: value,
-      disabled: widget.disabled,
-      event: widget.disabled ? null : _event,
-      semantics: Semantics(
-        mergeDescendants: true,
-        enabled: !widget.disabled,
-        toggled: value,
-        onTap: widget.disabled ? null : _toggle,
-      ),
-      child: builder == null ? null : Builder(builder: builder),
-    );
-  }
+  Widget build(BuildContext context) => buildToggle(
+    style: widget.style,
+    disabled: widget.disabled,
+    semantics: Semantics(
+      mergeDescendants: true,
+      enabled: !widget.disabled,
+      toggled: value,
+      onTap: widget.disabled ? null : toggle,
+    ),
+    builder: widget.builder ?? ComponentProvider.of(context).radioBuilder,
+  );
 }

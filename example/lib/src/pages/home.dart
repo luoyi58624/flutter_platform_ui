@@ -137,6 +137,13 @@ class HomePage extends StatelessWidget {
                     color: Color(0xff4958c9),
                     path: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
                   ),
+                  const _Entry(
+                    title: '复选框',
+                    component: 'Checkbox · CheckboxGroup',
+                    route: '/checkbox',
+                    color: Color(0xff087c74),
+                    path: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M7 12l3 3 7-7',
+                  ),
                 ],
               ),
             ),
