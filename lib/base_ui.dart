@@ -15,10 +15,7 @@ export 'src/components/index.dart'
         ContextMenuContentBuilder,
         SelectionStyleBuilder,
         HandleSpec,
-        HandleBuilder,
-        MagnifierFrameBuilder,
-        MagnifierSpec,
-        MagnifierBuilder;
+        HandleBuilder;
 
 export 'src/cores/index.dart';
 

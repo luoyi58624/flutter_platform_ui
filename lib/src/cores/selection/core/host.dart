@@ -11,11 +11,12 @@ import 'package:flutter/services.dart'
     show DefaultProcessTextService, SystemChannels, MethodChannel, PlatformException, MissingPluginException;
 import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 
+import '../../../commons/platform.dart' show PlatformFamily;
 import '../../../components/index.dart';
 import '../../../official_widgets.dart';
 import '../../div/index.dart' hide Animation;
 import '../../image/index.dart' show Image;
-import '../../magnifier/index.dart' show Magnifier;
+import '../../magnifier/index.dart' show Magnifier, MagnifierStyle;
 import '../../menu/index.dart';
 import '../../popup/geometry.dart';
 import '../../popup/index.dart' show Popup, PopupState;
@@ -28,9 +29,9 @@ part 'chrome.dart';
 part 'overlay.dart';
 part 'toolbar.dart';
 
-bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
-bool get _android => defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.fuchsia;
-bool get mobileSelectionPlatform => _android || _ios;
+bool get _ios => PlatformFamily.current == .ios;
+bool get _android => PlatformFamily.current == .android;
+bool get mobileSelectionPlatform => PlatformFamily.current != .desktop;
 
 /// 只在 Widget 层解析。context 来自起手根，用于将该根主题带入浮层。
 typedef SelectionFeedback = ({
@@ -96,6 +97,8 @@ class _SelectionHostState extends State<SelectionHost> {
       session.backend.enabled;
   bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
   bool get _showByDefault => mobileSelectionPlatform || session.backend.supportsCaret;
+  MagnifierStyle? get magnifierStyle =>
+      widget.visibility.magnifier && look?.magnifier != false ? components.magnifierStyle : null;
   Widget Function(BuildContext, List<MenuItem>, {required bool isAbove})? get toolbar =>
       widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
   ({Widget child, Size size, Offset anchor})? Function(
@@ -218,11 +221,7 @@ class _SelectionHostState extends State<SelectionHost> {
       }
       if (_menu != null && (!_menu!.valid || !session.contextMenuOpen)) _closeMenu();
       if (_allowed && session.isHandleDragInProgress && handles == null) session.endHandleDrag();
-      final active =
-          _mobile &&
-          (handles != null ||
-              toolbar != null ||
-              widget.visibility.magnifier && look?.magnifier != false && components.magnifierBuilder != null);
+      final active = _mobile && (handles != null || toolbar != null || magnifierStyle != null);
       if (!_allowed || _mobile) {
         _exit?.cancel();
         _exit = null;

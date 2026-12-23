@@ -7,7 +7,7 @@ export 'floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilde
 export 'form/index.dart';
 export 'icon/index.dart' show Icon, PlatformIcons;
 export 'image/index.dart' show Image, ImageLoadInfo;
-export 'magnifier/index.dart' show Magnifier, MagnifierState;
+export 'magnifier/index.dart' show Magnifier, MagnifierState, MagnifierStyle, AndroidMagnifierStyle, IosMagnifierStyle;
 export 'menu/index.dart';
 export 'page_view/index.dart' show PageView;
 export 'popup/index.dart';

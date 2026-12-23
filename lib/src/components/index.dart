@@ -1,10 +1,7 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-
+import '../commons/platform.dart' show PlatformFamily;
 import '../commons/theme.dart' show ThemeType;
 import '../commons/token.dart' show Tokens;
 import '../cores/index.dart';
-import '../cores/magnifier/magnifier_android.dart' show buildAndroidMagnifier;
-import '../cores/magnifier/magnifier_ios.dart' show buildIosMagnifier;
 import '../official_widgets.dart';
 
 /// 选区句柄连接在选区上的位置。
@@ -39,15 +36,6 @@ typedef HandleBuilder = HandleSpec? Function(
   required Color color,
   required double stemLength,
 });
-
-/// 绘制放大镜镜框内容；采样偏移以镜框中心为原点。
-typedef MagnifierFrameBuilder = Widget Function({required Offset focalPointOffset, required double opacity});
-
-/// 放大镜镜框的尺寸和绘制函数。
-typedef MagnifierSpec = ({Size size, MagnifierFrameBuilder build});
-
-/// 构建放大镜镜框。
-typedef MagnifierBuilder = MagnifierSpec Function(BuildContext context);
 
 /// 为品牌注入组件实现。可以局部嵌套，但不要用它做局部主题覆写：每个 [Components] 都代表一套整体实现，
 /// 不会与祖先属性合并。
@@ -138,10 +126,7 @@ class Components {
   final Map<Object, Object> darkTheme;
 
   /// Windows、macOS 和 Linux 默认使用桌面预设。
-  bool get isDesktop => switch (defaultTargetPlatform) {
-    .windows || .macOS || .linux => true,
-    _ => false,
-  };
+  bool get isDesktop => PlatformFamily.current == .desktop;
 
   // 图标
 
@@ -171,11 +156,7 @@ class Components {
   HandleBuilder? get handleBuilder => null;
 
   /// 选区和独立 [Magnifier] 共用的镜框。移动端默认启用，覆写为 null 可关闭。
-  MagnifierBuilder? get magnifierBuilder => switch (defaultTargetPlatform) {
-    .iOS => buildIosMagnifier,
-    .android || .fuchsia => buildAndroidMagnifier,
-    _ => null,
-  };
+  MagnifierStyle? get magnifierStyle => Magnifier.defaultStyle;
 
   /// 选区浮动工具条，见 [FloatingToolbarBuilder]。
   FloatingToolbarBuilder? get floatingToolbarBuilder =>

@@ -16,18 +16,27 @@ MagnifierInfo _info({Offset gesture = const Offset(250, 310)}) => MagnifierInfo(
 
 class _Components extends Components {
   @override
-  MagnifierBuilder get magnifierBuilder => (context) {
-    expect(ComponentProvider.of(context), same(this));
-    return (
-      size: const Size(72, 32),
-      build: ({required focalPointOffset, required opacity}) => const Div(key: _presetKey),
-    );
-  };
+  late final MagnifierStyle magnifierStyle = _PresetStyle(this);
+}
+
+class _PresetStyle extends MagnifierStyle {
+  const _PresetStyle(this.components);
+
+  final Components components;
+
+  @override
+  Size get size => const Size(72, 32);
+
+  @override
+  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) {
+    expect(ComponentProvider.of(context), same(components));
+    return const Div(key: _presetKey);
+  }
 }
 
 class _NoMagnifier extends Components {
   @override
-  MagnifierBuilder? get magnifierBuilder => null;
+  MagnifierStyle? get magnifierStyle => null;
 }
 
 const _presetKey = ValueKey('preset-magnifier');
@@ -184,6 +193,7 @@ void main() {
     await gesture.moveBy(Offset(24, 0));
     await tester.pumpAndSettle();
     expect(find.byKey(_presetKey), findsOneWidget);
+    expect(tester.getSize(find.byKey(_presetKey)), const Size(72, 32));
     expect(find.byType(RawMagnifier), findsNothing);
     await tester.pumpWidget(_document(components: const Components()));
     await tester.pumpAndSettle();

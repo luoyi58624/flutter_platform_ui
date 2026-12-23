@@ -78,13 +78,13 @@ DocsSelection(
 
 从 `package:base_ui/base_ui.dart` 导入控件。工具条和放大镜也可以独立使用。
 
-独立的 `Magnifier`、文档拖选和编辑器拖选共用 `Components.magnifierBuilder`。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
+独立的 `Magnifier`、文档拖选和编辑器拖选共用 `Components.magnifierStyle`。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
 
-下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
+独立使用时可以用 `style` 指定镜框，不受平台预设限制。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
 
 ```dart
 final lens = GlobalKey<MagnifierState>();
-final mirror = Magnifier(key: lens, focalPointOffset: Offset(0, 42));
+final mirror = Magnifier(key: lens, style: const AndroidMagnifierStyle(), focalPointOffset: Offset(0, 42));
 final actions = FloatingToolbar(
   items: [
     MenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),
@@ -151,7 +151,28 @@ Widget readingPage(Widget page) => ComponentProvider(
 
 `items` 已按展示顺序提供本地化标题和命令。使用 `item.onPressed` 执行操作，不要根据标题判断是复制还是粘贴。即使有回调，也要遵守 `item.disabled`。
 
-`handleBuilder` 可返回控件、尺寸和锚点，也可以针对一个方向返回 `null`。`magnifierBuilder` 声明镜框尺寸和按偏移采样的构建函数。让相应的 builder getter 返回 `null` 可停用该反馈，保留高亮和复制能力。
+`handleBuilder` 可返回控件、尺寸和锚点，也可以针对一个方向返回 `null`。将 `handleBuilder` 或 `magnifierStyle` 覆写为 `null` 可停用相应反馈，保留高亮和复制能力。
+
+自定义镜框时继承 `MagnifierStyle`，并在组件预设中覆写 `MagnifierStyle get magnifierStyle => const ReadingLens();`。选区先用 `size` 计算位置和遮挡，再把相对采样点和动画透明度交给 `build`。不需要自行插入浮层或跟踪手指。
+
+```dart
+class ReadingLens extends MagnifierStyle {
+  const ReadingLens();
+
+  @override
+  Size get size => const Size(112, 52);
+
+  @override
+  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) {
+    return RawMagnifier(
+      size: size,
+      focalPointOffset: focalPointOffset,
+      magnificationScale: 1.5,
+      decoration: MagnifierDecoration(opacity: opacity, shape: const StadiumBorder()),
+    );
+  }
+}
+```
 
 按钮文案来自 `WidgetsLocalizations`。示例使用 SDK 的多语言代理。Android 的系统文字处理动作由宿主提供，应用图标是可选能力，参考 [示例接入](../../../../example/android/app/src/main/kotlin/com/example/example/MainActivity.kt)。
 

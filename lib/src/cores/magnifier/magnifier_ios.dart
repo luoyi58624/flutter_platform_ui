@@ -1,14 +1,15 @@
-import 'package:flutter/painting.dart' as flutter show BorderSide, BoxShadow;
-
-import '../../components/index.dart' show MagnifierSpec;
-import '../../official_widgets.dart';
+part of 'index.dart';
 
 /// iOS 的蓝色描边镜框，按原始比例显示采样区域。
-MagnifierSpec buildIosMagnifier(BuildContext context) {
-  const size = Size(80, 47.5);
-  return (
-    size: size,
-    build: ({required focalPointOffset, required opacity}) => RawMagnifier(
+class IosMagnifierStyle extends MagnifierStyle {
+  const IosMagnifierStyle();
+
+  @override
+  Size get size => const Size(80, 47.5);
+
+  @override
+  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) {
+    return RawMagnifier(
       size: size,
       focalPointOffset: focalPointOffset,
       magnificationScale: 1,
@@ -27,6 +28,6 @@ MagnifierSpec buildIosMagnifier(BuildContext context) {
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }

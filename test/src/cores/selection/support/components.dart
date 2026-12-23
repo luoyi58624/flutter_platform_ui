@@ -4,15 +4,7 @@ class TestComponents extends Components {
   const TestComponents();
 
   @override
-  get magnifierBuilder =>
-      (_) => (
-        size: const Size(100, 48),
-        build: ({required focalPointOffset, required opacity}) => RawMagnifier(
-          size: const Size(100, 48),
-          focalPointOffset: focalPointOffset,
-          decoration: MagnifierDecoration(opacity: opacity),
-        ),
-      );
+  MagnifierStyle get magnifierStyle => const AndroidMagnifierStyle();
 
   @override
   ({Widget child, Size size, Offset anchor})? Function(

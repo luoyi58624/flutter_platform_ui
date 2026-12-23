@@ -1,15 +1,15 @@
-import 'package:flutter/painting.dart' as flutter show BoxShadow;
-
-import '../../components/index.dart' show MagnifierSpec;
-import '../../official_widgets.dart';
-import '../div/index.dart' show Div, Style;
+part of 'index.dart';
 
 /// Android 和 Fuchsia 共用的胶囊形放大镜。
-MagnifierSpec buildAndroidMagnifier(BuildContext context) {
-  const size = Size(100, 48);
-  return (
-    size: size,
-    build: ({required focalPointOffset, required opacity}) => RawMagnifier(
+class AndroidMagnifierStyle extends MagnifierStyle {
+  const AndroidMagnifierStyle();
+
+  @override
+  Size get size => const Size(100, 48);
+
+  @override
+  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) {
+    return RawMagnifier(
       size: size,
       focalPointOffset: focalPointOffset,
       magnificationScale: 1.25,
@@ -23,6 +23,6 @@ MagnifierSpec buildAndroidMagnifier(BuildContext context) {
         ],
       ),
       child: const Div(style: Style(bgColor: Color(0x0EFFFFFF))),
-    ),
-  );
+    );
+  }
 }

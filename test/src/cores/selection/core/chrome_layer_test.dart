@@ -68,15 +68,18 @@ class _WideToolbarControls extends _TestControls {
 
 class _MagnifierComponents extends _TestControls {
   @override
-  ({Size size, Widget Function({required Offset focalPointOffset, required double opacity}) build}) Function(
-    BuildContext,
-  )
-  get magnifierBuilder =>
-      (context) => (
-        size: const Size(50, 30),
-        build: ({required focalPointOffset, required opacity}) =>
-            const Div(key: _magnifierKey, style: Style(width: 50, height: 30)),
-      );
+  MagnifierStyle get magnifierStyle => const _ProbeStyle();
+}
+
+class _ProbeStyle extends MagnifierStyle {
+  const _ProbeStyle();
+
+  @override
+  Size get size => const Size(50, 30);
+
+  @override
+  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) =>
+      const Div(key: _magnifierKey);
 }
 
 Widget _selectionWithControls({

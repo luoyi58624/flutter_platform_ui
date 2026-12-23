@@ -11,7 +11,6 @@ class _OverlayState extends State<_Overlay> {
   ({double start, double end})? _extents;
   // 缓存当前左右两只句柄和一个镜框。移动只改变投影，控件不依赖端点位置。
   final _handles = <SelectionHandleSide, _HandleInput>{};
-  MagnifierSpec? _visual;
   Magnifier? _magnifier;
   Components? _components;
   Rect? _lensRect;
@@ -61,12 +60,8 @@ class _OverlayState extends State<_Overlay> {
       _components = host.components;
       _handles.clear();
       _magnifier = null;
-      _visual = null;
     }
-    final lens =
-        (drag != null || _lastLens != null) && host.widget.visibility.magnifier && host.look?.magnifier != false
-        ? _visual ??= host.components.magnifierBuilder?.call(context)
-        : null;
+    final lens = drag != null || _lastLens != null ? host.magnifierStyle : null;
     final focus = lens == null || !host._mobile || drag == null ? null : session.magnifierLineGeometry();
     MagnifierInfo? info;
     if (drag != null && focus != null && focus.line.lineHeight > 0) {
@@ -136,7 +131,7 @@ class _OverlayState extends State<_Overlay> {
     );
   }
 
-  Widget _lens(MagnifierSpec lens, MagnifierInfo last, MagnifierInfo? info, SelectionDragInfo? drag) {
+  Widget _lens(MagnifierStyle style, MagnifierInfo last, MagnifierInfo? info, SelectionDragInfo? drag) {
     final transition = host.transition;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: info == null ? 0 : 1),
@@ -148,11 +143,11 @@ class _OverlayState extends State<_Overlay> {
       builder: (context, opacity, _) {
         Widget place(BuildContext context, MagnifierInfo? shown) {
           if (shown == null) return const Div();
-          final (rect, sample) = selectionLensGeometry(context, shown, lens.size, opacity);
+          final (rect, sample) = selectionLensGeometry(context, shown, style.size, opacity);
           final anchor = host.local(rect.center);
           final offset = sample - rect.center;
-          if (_magnifier?.focalPointOffset != offset || _magnifier?.opacity != opacity) {
-            _magnifier = Magnifier(builder: (_) => lens, focalPointOffset: offset, opacity: opacity);
+          if (_magnifier?.style != style || _magnifier?.focalPointOffset != offset || _magnifier?.opacity != opacity) {
+            _magnifier = Magnifier(style: style, focalPointOffset: offset, opacity: opacity);
           }
           final mirror = _Position(
             host._link,
