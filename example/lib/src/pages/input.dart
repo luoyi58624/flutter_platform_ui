@@ -11,6 +11,15 @@ class InputPage extends StatefulWidget {
 }
 
 class _InputPageState extends State<InputPage> {
+  static const _frame = Style(
+    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    border: Border.all(borderColor: Color(0xffd4dce9)),
+    borderRadius: BorderRadius.all(Radius.circular(10)),
+    onFocusWithin: Style(border: Border.all(borderColor: Color(0xff2861dd))),
+  );
+  static const _hint = Style(color: Color(0xff8290a6));
+  static const _numberStyle = Style(textAlign: .center);
+
   final _people = ValueNotifier<num?>(4);
   final _budget = ValueNotifier<num?>(48.5);
 
@@ -35,14 +44,48 @@ class _InputPageState extends State<InputPage> {
               crossAxisAlignment: .stretch,
               spacing: 20,
               children: [
-                _field('活动名称', const Input(placeholder: '例如：周末骑行', maxLength: 24)),
-                _field('报名口令', const Input(placeholder: '输入后以圆点显示', obscureText: true)),
+                _field(
+                  '活动名称',
+                  const Input(viewStyle: _frame, placeholderStyle: _hint, placeholder: '例如：周末骑行', maxLength: 24),
+                ),
+                _field(
+                  '报名口令',
+                  const Input(viewStyle: _frame, placeholderStyle: _hint, placeholder: '输入后以圆点显示', obscureText: true),
+                ),
                 Wrap(
                   spacing: 24,
                   runSpacing: 20,
                   children: [
-                    _field('参加人数', InputNumber(modelValue: _people, min: 1, max: 50, stepStrictly: true, unit: '人')),
-                    _field('人均预算', InputNumber(modelValue: _budget, min: 0, step: .5, precision: 2, unit: '元')),
+                    _field(
+                      '参加人数',
+                      _stepper(
+                        _people,
+                        (key) => InputNumber(
+                          key: key,
+                          modelValue: _people,
+                          viewStyle: _numberStyle,
+                          min: 1,
+                          max: 50,
+                          stepStrictly: true,
+                          unit: '人',
+                        ),
+                      ),
+                    ),
+                    _field(
+                      '人均预算',
+                      _stepper(
+                        _budget,
+                        (key) => InputNumber(
+                          key: key,
+                          modelValue: _budget,
+                          viewStyle: _numberStyle,
+                          min: 0,
+                          step: .5,
+                          precision: 2,
+                          unit: '元',
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 ListenableBuilder(
@@ -69,7 +112,16 @@ class _InputPageState extends State<InputPage> {
                     );
                   },
                 ),
-                _field('活动备注', const Input.textarea(placeholder: '填写集合地点和注意事项…', minLine: 3, maxLine: 6)),
+                _field(
+                  '活动备注',
+                  const Input.textarea(
+                    viewStyle: _frame,
+                    placeholderStyle: _hint,
+                    placeholder: '填写集合地点和注意事项…',
+                    minLine: 3,
+                    maxLine: 6,
+                  ),
+                ),
               ],
             ),
           ),
@@ -77,6 +129,41 @@ class _InputPageState extends State<InputPage> {
       ),
     ),
   );
+
+  /// 步进按钮由页面组合，和输入框共享焦点区域，不接管数字解析和边界判断。
+  Widget _stepper(ValueNotifier<num?> model, Widget Function(Key) input) {
+    final key = GlobalObjectKey<InputNumberState>(model);
+    Widget button(int delta) => ValueListenableBuilder(
+      valueListenable: model,
+      builder: (context, _, _) => Button(
+        disabled: (delta > 0 ? key.currentState?.canIncrease : key.currentState?.canDecrease) == false,
+        semanticLabel: delta > 0 ? '增加' : '减少',
+        onTap: (_) => key.currentState?.stepBy(delta),
+        style: const Style(
+          width: 40,
+          height: 40,
+          fontSize: 20,
+          color: Color(0xff2756ae),
+          cursor: SystemMouseCursors.click,
+          onTap: Style(bgColor: Color(0xffedf3ff)),
+          onDisabled: Style(opacity: .4),
+        ),
+        child: delta > 0 ? '+' : '−',
+      ),
+    );
+    return KeepFocusScope(
+      child: Div(
+        style: _frame.copyWith(width: 196, padding: EdgeInsets.zero),
+        child: Row(
+          children: [
+            button(-1),
+            Expanded(child: input(key)),
+            button(1),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _field(String label, Widget input) => Column(
     crossAxisAlignment: .start,

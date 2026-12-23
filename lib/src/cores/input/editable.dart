@@ -8,8 +8,6 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
     this.modelValue,
     this.onChanged,
     super.viewStyle,
-    this.style,
-    this.error = false,
     super.minLine,
     super.maxLine,
     super.placeholder,
@@ -45,12 +43,6 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
 
   /// 指定滚动控制器：单行时控制横向，多行时控制纵向。
   final ScrollController? scrollController;
-
-  /// 在默认外观和 [viewStyle] 之后合并的输入框样式。
-  final Style? style;
-
-  /// 强制显示错误边框；表单字段校验失败时也会显示。
-  final bool error;
 }
 
 /// 连接编辑草稿与模型值，输入法确认组字后才提交文本。
@@ -76,41 +68,6 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
 
   /// 确认的编辑文本转为模型值。尚不能解析的草稿可返回当前 [value]。
   D _toValue(String content);
-
-  /// 单行和多行沿用编辑器的自然行高，外观只提供留白，避免固定高度截断放大的文字。
-  Style _defaultStyle(BuildContext context) {
-    final colors = StyleContextAccess.read(context);
-    final desktop = ComponentProvider.of(context).isDesktop;
-    final invalid = widget.error || formError != null;
-    final accent = invalid ? colors.error : colors.primary;
-    return Style(
-      fontSize: 14,
-      lineHeight: 1.5,
-      color: colors.currentColor,
-      padding: desktop
-          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 7)
-          : const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      borderRadius: widget.style?.clipPath != null || widget.viewStyle?.clipPath != null
-          ? null
-          : .circular(desktop ? 6 : 10),
-      border: Border.all(borderColor: invalid ? accent : colors.currentColor.withValues(alpha: .24)),
-      onFocusWithin: Style(border: Border.all(borderColor: accent)),
-      onDisabled: const Style(opacity: .5, cursor: SystemMouseCursors.forbidden),
-    );
-  }
-
-  @override
-  Style get viewStyle => _style;
-  late Style _style;
-
-  @override
-  Style get placeholderStyle => Style(color: _style.color?.withValues(alpha: .5)).merge(widget.placeholderStyle);
-
-  @override
-  Widget build(BuildContext context) {
-    _style = _defaultStyle(context).merge(widget.viewStyle).merge(widget.style);
-    return super.build(context);
-  }
 
   @override
   void initState() {

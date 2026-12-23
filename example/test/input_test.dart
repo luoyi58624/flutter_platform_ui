@@ -17,8 +17,13 @@ void main() {
     expect(find.byType(InputNumber), findsNWidgets(2));
     expect(label('¥194.00'), findsOneWidget);
     expect(tester.getTopLeft(label('人均预算')).dy, greaterThan(tester.getTopLeft(label('参加人数')).dy));
+    final people = find.byType(InputNumber).first;
+    expect(find.descendant(of: people, matching: find.byType(Button)), findsNothing);
+    await tester.tap(people);
+    await tester.pump();
     await tester.tap(label('+').first);
     await tester.pumpAndSettle();
+    expect(tester.state<InputNumberState>(people).focused, isTrue);
     expect(label('¥242.50'), findsOneWidget);
     final budget = tester.state<InputNumberState>(find.byType(InputNumber).last);
     budget.clear();

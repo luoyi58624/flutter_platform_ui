@@ -2,7 +2,8 @@ part of 'input.dart';
 
 const _modelValueTypeMessage = '数字输入框的 modelValue 必须使用 ValueNotifier<num?>';
 
-/// 单行数字输入框，使用 `num?` 交换数值，清空时为 null。
+/// 无预设外观的单行数字输入框，使用 `num?` 交换数值，清空时为 null。
+/// 可通过 [InputNumberState.stepBy] 在外部组合步进按钮。
 ///
 /// 编辑时保留「-」「1.」等草稿，失焦或步进时才按 [stepStrictly]、[precision]、[min]、[max] 规整。
 /// 双向绑定请使用 `ValueNotifier<num?>`，确保能接收整数、小数和 null。
@@ -27,14 +28,9 @@ class const InputNumber({
   super.placeholder,
   super.inputConfiguration,
   super.viewStyle,
-  super.style,
   super.placeholderStyle,
   super.caretStyle,
-  super.error,
   super.scrollController,
-
-  /// 是否显示两侧的步进按钮。关闭时仍可使用键盘上下键。
-  final bool controls = true,
 
   /// 紧随数值的只读单位。编辑、复制与输入法仍使用原始数值草稿。
   final String? unit,
@@ -261,60 +257,5 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
         return KeyEventResult.ignored;
     }
     return KeyEventResult.handled;
-  }
-
-  @override
-  Style _defaultStyle(BuildContext context) => super
-      ._defaultStyle(context)
-      .merge(
-        Style(
-          width: 168,
-          textAlign: .center,
-          padding: EdgeInsets.symmetric(horizontal: 4, vertical: ComponentProvider.of(context).isDesktop ? 7 : 11),
-        ),
-      );
-
-  @override
-  Widget buildContent(BuildContext context, Widget editable) => Row(
-    children: [
-      if (widget.controls) _stepButton(context, increase: false),
-      Expanded(child: editable),
-      if (widget.controls) _stepButton(context, increase: true),
-    ],
-  );
-
-  /// 按钮位于编辑根的 TapRegion 内，不抢占正文焦点或改变选区。
-  Widget _stepButton(BuildContext context, {required bool increase}) {
-    final enabled = increase ? canIncrease : canDecrease;
-    final size = ComponentProvider.of(context).isDesktop ? 34.0 : 42.0;
-    final color = Div.of(context).primary;
-    return Button(
-      disabled: !enabled,
-      semanticLabel: increase ? '增加' : '减少',
-      event: Event(
-        onPointerDown: (event) {
-          event.stopPropagation();
-          event.preserveFocus();
-        },
-      ),
-      onTap: (event) {
-        event.stopPropagation();
-        if (!event.defaultPrevented) stepBy(increase ? 1 : -1);
-      },
-      style: Style(
-        width: size,
-        height: size,
-        fontSize: 20,
-        lineHeight: 1,
-        color: color,
-        userSelect: .none,
-        cursor: SystemMouseCursors.click,
-        onHover: Style(bgColor: color.withValues(alpha: .08)),
-        onFocusVisible: Style(bgColor: color.withValues(alpha: .12)),
-        onTap: Style(bgColor: color.withValues(alpha: .16)),
-        onDisabled: Style(opacity: disabled ? 1 : .4, cursor: SystemMouseCursors.forbidden),
-      ),
-      child: increase ? '+' : '−',
-    );
   }
 }

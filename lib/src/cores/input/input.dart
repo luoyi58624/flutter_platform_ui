@@ -3,20 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 
-import '../../components/index.dart' show ComponentProvider;
-import '../../components/token.dart' show TokenExt;
 import '../../official_widgets.dart';
 import '../../widgets/model_value.dart' show ModelValue, ModelValueMixin;
-import '../base/button.dart' show Button;
-import '../div/index.dart';
-import '../div/style/context.dart' show StyleContextAccess;
 import '../editable/index.dart';
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'editable.dart';
 part 'input_number.dart';
 
-/// 文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
+/// 无预设外观的文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
 ///
 /// 两者都不传时，可由上层 FormItem 接管。多行输入使用 [Input.textarea]。
 class Input extends _InputBase<String> {
@@ -28,10 +23,8 @@ class Input extends _InputBase<String> {
     super.onChanged,
     super.placeholder,
     super.placeholderStyle,
-    super.style,
     super.viewStyle,
     super.caretStyle,
-    super.error,
     super.focusNode,
     super.readOnly,
     super.autofocus,
@@ -68,10 +61,8 @@ class Input extends _InputBase<String> {
     super.onChanged,
     super.placeholder,
     super.placeholderStyle,
-    super.style,
     super.viewStyle,
     super.caretStyle,
-    super.error,
     super.focusNode,
     super.readOnly,
     super.autofocus,

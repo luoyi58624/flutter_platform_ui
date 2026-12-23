@@ -17,6 +17,19 @@ void main() {
   final input = find.byType(Input);
   final number = find.byType(InputNumber);
 
+  testWidgets('两种输入框与裸 Editable 外观一致，只使用外部传入的样式', (tester) async {
+    final root = find.byWidgetPredicate((widget) => widget is Div && widget.focusNode != null);
+    for (final style in [null, Style(padding: EdgeInsets.all(12), color: Color(0xff336699))]) {
+      await show(tester, Editable(maxLine: 1, viewStyle: style));
+      final expected = tester.widget<Div>(root).style;
+      for (final field in [Input(viewStyle: style), InputNumber(viewStyle: style)]) {
+        await show(tester, field);
+        expect(tester.widget<Div>(root).style, expected);
+        expect(find.byType(Button), findsNothing);
+      }
+    }
+  });
+
   testWidgets('文本组字只在确认时写回，外部修改能覆盖候选，清空后可撤销', (tester) async {
     final model = ValueNotifier('');
     addTearDown(model.dispose);
@@ -197,20 +210,19 @@ void main() {
     }
   });
 
-  testWidgets('数字按钮和键盘各步进一次，保留输入焦点，到达边界禁用', (tester) async {
+  testWidgets('外部调用和键盘各步进一次，保留输入焦点，到达边界停止', (tester) async {
     final changes = <num?>[];
     await show(tester, InputNumber(value: .1, step: .1, min: 0, max: .3, onChanged: changes.add));
     final state = tester.state<InputNumberState>(number);
-    final plus = find.byWidgetPredicate((w) => w is Button && w.child == '+');
     await tester.tap(number);
     await tester.pump();
-    await tester.tap(plus);
+    state.increase();
     await tester.pumpAndSettle();
     expect(state.focused, isTrue);
     expect(state.text, '0.2');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pump();
-    expect(tester.widget<Button>(plus).disabled, isTrue);
+    expect(state.canIncrease, isFalse);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
@@ -230,16 +242,14 @@ void main() {
     }
   });
 
-  testWidgets('隐藏步进按钮仍可用方向键，调用方与组字优先于默认步进', (tester) async {
+  testWidgets('方向键先交给调用方与输入法，再处理数字步进', (tester) async {
     await show(
       tester,
       InputNumber(
         value: 5,
-        controls: false,
         onKeyEvent: (_, event) => event.logicalKey == LogicalKeyboardKey.arrowDown ? .handled : .ignored,
       ),
     );
-    expect(find.byType(Button), findsNothing);
     await tester.tap(number);
     await tester.pump();
     final state = tester.state<InputNumberState>(number);
