@@ -5,7 +5,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../../style.dart';
+import '../style.dart';
 
 import '../dimension.dart';
 import 'inherited_vars.dart';

@@ -17,12 +17,10 @@
 | --- | --- |
 | `buildHandle` | 共用光标水滴，Android 方向句柄、iOS 圆头细杆句柄及对应锚点和热区 |
 | `buildMagnifier` | Android 胶囊与 iOS 椭圆放大镜 |
-| `buildToolbar` | 原样传入 `ElFloatingToolbar(items: items)`，由预设绘制工具条 |
-| `buildContextMenu` | 移动端沿用平台工具条；桌面直接展示选区动作，支持键盘导航，自定义行为仍可覆写 |
+| `buildToolbar` | 默认返回 `null`，可通过选区行为提供移动工具条 |
+| `buildContextMenu` | 桌面端使用 `ElMenu`，移动端调用 `buildToolbar` |
 
-句柄与放大镜保留在各自平台目录。工具栏和桌面右键菜单直接使用 `ContextMenuButtonItem`，`onPressed` 为空表示禁用。预设可通过 `ElFloatingToolbar.labelOf` 和 `iconOf` 读取本地化文案和系统图标。
-
-Android 更多面板保留展开、收起、滑选、取消、滚动竞争、边缘自动滚动和系统动作图标。按钮不获取编辑焦点；宿主保留已有自定义菜单的关闭、焦点和动作有效性处理。
+桌面端将 `ContextMenuButtonItem` 转为 `ElMenuItem`，沿用组件预设的菜单样式。`onPressed` 为空时禁用该项。菜单显示快捷键提示，选区宿主负责快捷键绑定，在动作执行后关闭弹层。
 
 ## 右键菜单与焦点
 

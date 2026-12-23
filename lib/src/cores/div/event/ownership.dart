@@ -13,13 +13,13 @@ final class _PointerOwnership {
 }
 
 extension _OwnershipEvents on EventDispatcher {
-  void _bindOwnership(ElEventDetails details, _ScaleState? scale) {
+  void _bindOwnership(ElGestureDetails details, _ScaleState? scale) {
     final input = details.pointerEvent;
     if (input == null || input is PointerHoverEvent || input is PointerSignalEvent) return;
     final route = EventDispatcher._routes[input.pointer];
     if (route == null || !route.hosts.contains(this)) return;
-    EventDetailsAccess.installEagerResolver(_EagerGesture.resolve);
-    EventDetailsAccess.installAncestorDragResolver(_EagerGesture.resolveAncestorDragConsumer);
+    GestureDetailsAccess.installEagerResolver(_EagerGesture.resolve);
+    DragDetailsAccess.installAncestorDragResolver(_EagerGesture.resolveAncestorDragConsumer);
     details.bindEagerSource(scale ?? this, route.down);
   }
 
@@ -59,7 +59,7 @@ extension _OwnershipEvents on EventDispatcher {
 
 /// 事件详情上的认领入口：判断祖先拖拽消费者并执行显式手势认领。
 abstract final class _EagerGesture {
-  static bool resolveAncestorDragConsumer(ElEventDetails details) {
+  static bool resolveAncestorDragConsumer(ElDragEventDetails details) {
     final source = details.eagerOwner;
     final owner = source is _ScaleState ? source.host : source;
     final down = details.eagerDown;
@@ -81,7 +81,7 @@ abstract final class _EagerGesture {
     return false;
   }
 
-  static void resolve(ElEventDetails details, bool cancelSelfTap, bool allowScaleUpgrade) {
+  static void resolve(ElGestureDetails details, bool cancelSelfTap, bool allowScaleUpgrade) {
     final source = details.eagerOwner;
     final owner = source is _ScaleState ? source.host : source;
     final down = details.eagerDown;

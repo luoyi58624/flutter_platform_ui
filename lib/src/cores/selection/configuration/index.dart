@@ -1,19 +1,14 @@
 import 'dart:math' as math;
-import 'dart:ui' show SemanticsRole;
 
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
-import '../../../components/feedback/floating_toolbar.dart' show ElFloatingToolbar;
-import '../../../components/tokens.dart' show ElColorServiceExt;
-import '../../../extensions/el_context.dart' show ElContextExt;
+import '../../../components/index.dart' show ElComponentProvider;
+import '../../div/index.dart' show ElView, ElStyle;
+import '../../menu/index.dart' show ElMenu, ElMenuItem;
 import '../../popup/geometry.dart' show ElPopupGeometry;
-import '../../view/event.dart' show ElEvent;
-import '../../view/index.dart' show ElView;
-import '../../view/semantics.dart' show ElSemantics;
-import '../../view/style.dart' show ElBorder, ElStyle;
 
 part 'default/common.dart';
 part 'default/handle.dart';
@@ -25,7 +20,12 @@ part 'default/ios/magnifier.dart';
 /// 句柄外观与本地几何，宿主统一负责热区、拖动、定位与端点换边。
 ///
 /// anchor 对齐文字端点；hitRect 可以超出 size，返回 null 时整个热区也不创建。
-typedef ElSelectionHandle = ({Widget child, Size size, Offset anchor, Rect hitRect});
+typedef ElSelectionHandle = ({
+  Widget child,
+  Size size,
+  Offset anchor,
+  Rect hitRect,
+});
 
 /// 放大镜外观与全局矩形，宿主统一负责跟随、采样同步、遮挡与进退场。
 typedef ElSelectionMagnifier = ({Widget child, Rect rect});
@@ -63,7 +63,9 @@ class ElSelectionAutoScrollConfig {
   );
 
   /// 文档鼠标默认：纵向内侧 20、横向内侧 40 逻辑像素起滚。
-  static final documentMouse = mouse.withBeltExtents(horizontal: defaultHorizontalBeltExtent);
+  static final documentMouse = mouse.withBeltExtents(
+    horizontal: defaultHorizontalBeltExtent,
+  );
 
   /// 边缘感应带宽度（逻辑像素）：指针进入视口主轴两端 **内侧** 该距离即开始
   /// 自动滚动；越出视口后深度继续累计（继续加速直至封顶）。
@@ -73,10 +75,14 @@ class ElSelectionAutoScrollConfig {
   final double? horizontalBeltExtent;
 
   /// 读取指定轴向的感应带宽度。
-  double beltExtentFor(Axis axis) => axis == Axis.horizontal ? horizontalBeltExtent ?? beltExtent : beltExtent;
+  double beltExtentFor(Axis axis) =>
+      axis == Axis.horizontal ? horizontalBeltExtent ?? beltExtent : beltExtent;
 
   /// 单独覆盖两轴感应带，保留当前的速度曲线与未指定的轴。
-  ElSelectionAutoScrollConfig withBeltExtents({double? vertical, double? horizontal}) {
+  ElSelectionAutoScrollConfig withBeltExtents({
+    double? vertical,
+    double? horizontal,
+  }) {
     if (vertical == null && horizontal == null) return this;
     return ElSelectionAutoScrollConfig(
       beltExtent: vertical ?? beltExtent,
@@ -102,15 +108,21 @@ class ElSelectionAutoScrollConfig {
   bool operator ==(Object other) {
     return other is ElSelectionAutoScrollConfig &&
         other.beltExtent == beltExtent &&
-        other.beltExtentFor(Axis.horizontal) == beltExtentFor(Axis.horizontal) &&
+        other.beltExtentFor(Axis.horizontal) ==
+            beltExtentFor(Axis.horizontal) &&
         other.speedRampExtent == speedRampExtent &&
         other.maxFrameDelta == maxFrameDelta &&
         other.minFrameDelta == minFrameDelta;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(beltExtent, beltExtentFor(Axis.horizontal), speedRampExtent, maxFrameDelta, minFrameDelta);
+  int get hashCode => Object.hash(
+    beltExtent,
+    beltExtentFor(Axis.horizontal),
+    speedRampExtent,
+    maxFrameDelta,
+    minFrameDelta,
+  );
 }
 
 /// 移动端长按进入选中模式时的初始选中粒度。
@@ -152,11 +164,13 @@ class ElSelectionBehavior {
     this.hideHandleBehindMagnifier,
   }) : assert(
          verticalAutoScrollBeltExtent == null ||
-             verticalAutoScrollBeltExtent >= 0 && verticalAutoScrollBeltExtent < double.infinity,
+             verticalAutoScrollBeltExtent >= 0 &&
+                 verticalAutoScrollBeltExtent < double.infinity,
        ),
        assert(
          horizontalAutoScrollBeltExtent == null ||
-             horizontalAutoScrollBeltExtent >= 0 && horizontalAutoScrollBeltExtent < double.infinity,
+             horizontalAutoScrollBeltExtent >= 0 &&
+                 horizontalAutoScrollBeltExtent < double.infinity,
        );
 
   /// 纵向边缘自动滚动感应距离；0 表示越出视口才滚动。
@@ -244,37 +258,53 @@ class ElSelectionBehavior {
 
   /// 解析触摸长按延时。
   Duration resolveLongPressDelay(BuildContext context) =>
-      longPressDelay ?? Duration(milliseconds: defaultTargetPlatform == TargetPlatform.iOS ? 500 : 400);
+      longPressDelay ??
+      Duration(
+        milliseconds: defaultTargetPlatform == TargetPlatform.iOS ? 500 : 400,
+      );
 
   /// 解析长按初始粒度。
-  LongPressSelection resolveLongPressSelection(BuildContext context) => longPressSelection ?? LongPressSelection.word;
+  LongPressSelection resolveLongPressSelection(BuildContext context) =>
+      longPressSelection ?? LongPressSelection.word;
 
   /// 解析长按自动滚动门槛。
-  double resolveLongPressAutoScrollThreshold(BuildContext context, {bool editable = false}) =>
-      longPressAutoScrollThreshold ?? (editable ? 0.0 : 100.0);
+  double resolveLongPressAutoScrollThreshold(
+    BuildContext context, {
+    bool editable = false,
+  }) => longPressAutoScrollThreshold ?? (editable ? 0.0 : 100.0);
 
   /// 解析点击空白清空策略。
-  bool resolveClearOnTapOutside(BuildContext context, {bool editable = false}) => clearOnTapOutside ?? !editable;
+  bool resolveClearOnTapOutside(
+    BuildContext context, {
+    bool editable = false,
+  }) => clearOnTapOutside ?? !editable;
 
   /// 解析 Esc 清空策略。
-  bool resolveClearOnEsc(BuildContext context, {bool editable = false}) => clearOnEsc ?? !editable;
+  bool resolveClearOnEsc(BuildContext context, {bool editable = false}) =>
+      clearOnEsc ?? !editable;
 
   /// 解析长按建立选区时的触觉反馈策略。
-  bool resolveLongPressHaptics(BuildContext context) => longPressHaptics ?? _mobile;
+  bool resolveLongPressHaptics(BuildContext context) =>
+      longPressHaptics ?? _mobile;
 
   /// 解析拖动端点变化时的触觉反馈策略。
   bool resolveHandleHaptics(BuildContext context) => handleHaptics ?? false;
 
   /// 解析触摸边缘自动滚动配置。
-  ElSelectionAutoScrollConfig resolveTouchAutoScroll(BuildContext context, {bool editable = false}) =>
-      (touchAutoScroll ?? ElSelectionAutoScrollConfig.touch).withBeltExtents(
-        vertical: verticalAutoScrollBeltExtent ?? (editable ? 0.0 : null),
-        horizontal: horizontalAutoScrollBeltExtent,
-      );
+  ElSelectionAutoScrollConfig resolveTouchAutoScroll(
+    BuildContext context, {
+    bool editable = false,
+  }) => (touchAutoScroll ?? ElSelectionAutoScrollConfig.touch).withBeltExtents(
+    vertical: verticalAutoScrollBeltExtent ?? (editable ? 0.0 : null),
+    horizontal: horizontalAutoScrollBeltExtent,
+  );
 
   /// 解析鼠标边缘自动滚动配置。
-  ElSelectionAutoScrollConfig resolveMouseAutoScroll(BuildContext context, {bool editable = false}) =>
-      (mouseAutoScroll ?? ElSelectionAutoScrollConfig.documentMouse).withBeltExtents(
+  ElSelectionAutoScrollConfig resolveMouseAutoScroll(
+    BuildContext context, {
+    bool editable = false,
+  }) => (mouseAutoScroll ?? ElSelectionAutoScrollConfig.documentMouse)
+      .withBeltExtents(
         vertical: verticalAutoScrollBeltExtent ?? (editable ? 0.0 : null),
         horizontal: horizontalAutoScrollBeltExtent,
       );
@@ -282,25 +312,32 @@ class ElSelectionBehavior {
   /// 解析滚动期间隐藏 handles 的策略。
   bool resolveHideHandlesWhileScrolling(BuildContext context) =>
       hideHandlesWhileScrolling ??
-      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.fuchsia);
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.fuchsia);
 
   /// 解析拖动期间隐藏目标 handle 的策略。
-  bool resolveHideDraggedHandle(BuildContext context, {bool editable = false}) =>
-      hideDraggedHandle ?? (editable || _mobile);
+  bool resolveHideDraggedHandle(
+    BuildContext context, {
+    bool editable = false,
+  }) => hideDraggedHandle ?? (editable || _mobile);
 
   /// 解析 magnifier 遮挡 handle 时的隐藏策略。
   bool resolveHideHandleBehindMagnifier(BuildContext context) =>
       hideHandleBehindMagnifier ??
-      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.fuchsia);
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.fuchsia);
 
   /// 解析句柄构建开关，基类默认允许，桌面子类默认关闭；Web 限制由宿主处理。
-  bool resolveShowHandles(BuildContext context, {bool editable = false}) => showHandles ?? (editable || _mobile);
+  bool resolveShowHandles(BuildContext context, {bool editable = false}) =>
+      showHandles ?? (editable || _mobile);
 
   /// 解析 magnifier 构建开关，口径同 [resolveShowHandles]。
-  bool resolveShowMagnifier(BuildContext context, {bool editable = false}) => showMagnifier ?? (editable || _mobile);
+  bool resolveShowMagnifier(BuildContext context, {bool editable = false}) =>
+      showMagnifier ?? (editable || _mobile);
 
   /// 解析移动端浮动工具条构建开关，口径同 [resolveShowHandles]。
-  bool resolveShowToolbar(BuildContext context, {bool editable = false}) => showToolbar ?? (editable || _mobile);
+  bool resolveShowToolbar(BuildContext context, {bool editable = false}) =>
+      showToolbar ?? (editable || _mobile);
 
   /// 当前指针种类是否可以拖动 handle。
   ///
@@ -314,7 +351,10 @@ class ElSelectionBehavior {
   void onLongPressStart(PointerDeviceKind kind) {}
 
   /// handle 拖动开始时调用。
-  void onHandleDragStart(TextSelectionHandleType type, PointerDeviceKind kind) {}
+  void onHandleDragStart(
+    TextSelectionHandleType type,
+    PointerDeviceKind kind,
+  ) {}
 
   /// 被拖端点发生变化时调用。
   void onHandleSelectionChanged(TextSelectionHandleType type) {}
@@ -416,7 +456,11 @@ class ElSelectionBehavior {
     final media = MediaQuery.of(context);
     final viewport = ElPopupGeometry.viewport(media.size, media);
     final left = math.max(viewport.left, horizontalMargin);
-    final right = math.max(left, math.min(viewport.right, media.size.width - horizontalMargin) - size.width);
+    final right = math.max(
+      left,
+      math.min(viewport.right, media.size.width - horizontalMargin) -
+          size.width,
+    );
     final top = viewport.top;
     final bottom = math.max(top, viewport.bottom - size.height);
     final rect = Rect.fromLTWH(
@@ -428,7 +472,10 @@ class ElSelectionBehavior {
     final sample =
         focalPoint?.call(rect) ??
         Offset(
-          info.globalGesturePosition.dx.clamp(info.currentLineBoundaries.left, info.currentLineBoundaries.right),
+          info.globalGesturePosition.dx.clamp(
+            info.currentLineBoundaries.left,
+            info.currentLineBoundaries.right,
+          ),
           info.currentLineBoundaries.center.dy,
         );
     return (
@@ -463,7 +510,8 @@ class ElSelectionBehavior {
   };
 
   /// 是否同时平滑横坐标；为 false 时横向直接跟手，仅平滑纵向。
-  bool get magnifierTrackHorizontal => defaultTargetPlatform == TargetPlatform.iOS;
+  bool get magnifierTrackHorizontal =>
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   /// 浮动工具条入场时长，零表示立即显示。
   Duration get toolbarDuration => switch (defaultTargetPlatform) {
@@ -478,33 +526,49 @@ class ElSelectionBehavior {
   };
 
   /// collapsed 为光标水滴，left/right 为选区端点。
-  ElSelectionHandle? buildHandle(BuildContext context, TextSelectionHandleType type, double lineHeight, Color color) =>
-      _buildDefaultHandle(context, type, lineHeight, color);
+  ElSelectionHandle? buildHandle(
+    BuildContext context,
+    TextSelectionHandleType type,
+    double lineHeight,
+    Color color,
+  ) => _buildDefaultHandle(context, type, lineHeight, color);
 
   /// 构建平台默认放大镜，应用可覆写为自定义外观。
   ///
   /// [info] 已经过底层跟随处理；返回 `null` 时立即清除遮挡并停止对应动画。
-  ElSelectionMagnifier? buildMagnifier(BuildContext context, MagnifierInfo info, {required double animationValue}) =>
-      switch (defaultTargetPlatform) {
-        TargetPlatform.iOS => _buildIosMagnifier(context, info, animationValue: animationValue),
-        _ => _buildAndroidMagnifier(context, info, animationValue: animationValue),
-      };
+  ElSelectionMagnifier? buildMagnifier(
+    BuildContext context,
+    MagnifierInfo info, {
+    required double animationValue,
+  }) => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => _buildIosMagnifier(
+      context,
+      info,
+      animationValue: animationValue,
+    ),
+    _ => _buildAndroidMagnifier(context, info, animationValue: animationValue),
+  };
 
   /// 浮动工具条本体，底层负责动作、定位、关闭与焦点保留。
   ///
   /// 返回 null 时不查询系统文字处理动作，不创建工具条定位和交互。
-  Widget? buildToolbar(BuildContext context, List<ContextMenuButtonItem> items, {required bool isAbove}) =>
-      items.isEmpty ? null : ElFloatingToolbar(items: items, isAbove: isAbove);
+  Widget? buildToolbar(
+    BuildContext context,
+    List<ContextMenuButtonItem> items, {
+    required bool isAbove,
+  }) => null;
+  // items.isEmpty ? null : ElFloatingToolbar(items: items, isAbove: isAbove);
 
   /// 右键菜单本体，与浮动工具条独立启停；底层负责定位和菜单生命周期。
   ///
   /// 桌面菜单接管键盘导航，移动端沿用工具条。返回 null 时不打开菜单。
-  Widget? buildContextMenu(BuildContext context, List<ContextMenuButtonItem> items, {required bool isAbove}) {
+  Widget? buildContextMenu(
+    BuildContext context,
+    List<ContextMenuButtonItem> items, {
+    required bool isAbove,
+  }) {
     if (items.isEmpty) return null;
-    return switch (defaultTargetPlatform) {
-      TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows => _DesktopSelectionMenu(items),
-      _ => buildToolbar(context, items, isAbove: isAbove),
-    };
+    return _mobile ? buildToolbar(context, items, isAbove: isAbove) : _DesktopSelectionMenu(items);
   }
 }
 
@@ -514,25 +578,33 @@ class ElSelectionBehavior {
 /// 继承 [InheritedTheme]，使捕获主题的 Overlay 同时保留打开位置的注入。
 class ElSelectionConfiguration extends InheritedTheme {
   /// 安装选区行为；局部调整可先读取祖先行为，再调用 copyWith。
-  const ElSelectionConfiguration({super.key, required this.behavior, required super.child});
+  const ElSelectionConfiguration({
+    super.key,
+    required this.behavior,
+    required super.child,
+  });
 
   /// 子树共用的选区行为，构建控件时使用实际调用处的上下文。
   final ElSelectionBehavior behavior;
 
   /// 读取最近的选区行为并订阅变化，未注入时使用默认行为。
-  static ElSelectionBehavior of(BuildContext context) => maybeOf(context) ?? const ElSelectionBehavior();
+  static ElSelectionBehavior of(BuildContext context) =>
+      maybeOf(context) ?? const ElSelectionBehavior();
 
   /// 读取最近的显式选区行为，未注入时返回 null。
-  static ElSelectionBehavior? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ElSelectionConfiguration>()?.behavior;
+  static ElSelectionBehavior? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<ElSelectionConfiguration>()
+      ?.behavior;
 
   @override
   bool updateShouldNotify(ElSelectionConfiguration oldWidget) =>
       behavior.runtimeType != oldWidget.behavior.runtimeType ||
-      (behavior != oldWidget.behavior && behavior.shouldNotify(oldWidget.behavior));
+      (behavior != oldWidget.behavior &&
+          behavior.shouldNotify(oldWidget.behavior));
 
   @override
-  Widget wrap(BuildContext context, Widget child) => ElSelectionConfiguration(behavior: behavior, child: child);
+  Widget wrap(BuildContext context, Widget child) =>
+      ElSelectionConfiguration(behavior: behavior, child: child);
 }
 
 /// 开关仅拦截对应构建入口，其余几何、时序与外观均委托原行为。
@@ -595,12 +667,15 @@ class _WrappedSelectionBehavior extends ElSelectionBehavior {
     bool? hideHandleBehindMagnifier,
   }) => _WrappedSelectionBehavior(
     delegate: delegate,
-    verticalAutoScrollBeltExtent: verticalAutoScrollBeltExtent ?? super.verticalAutoScrollBeltExtent,
-    horizontalAutoScrollBeltExtent: horizontalAutoScrollBeltExtent ?? super.horizontalAutoScrollBeltExtent,
+    verticalAutoScrollBeltExtent:
+        verticalAutoScrollBeltExtent ?? super.verticalAutoScrollBeltExtent,
+    horizontalAutoScrollBeltExtent:
+        horizontalAutoScrollBeltExtent ?? super.horizontalAutoScrollBeltExtent,
     dragThreshold: dragThreshold ?? super.dragThreshold,
     longPressDelay: longPressDelay ?? super.longPressDelay,
     longPressSelection: longPressSelection ?? super.longPressSelection,
-    longPressAutoScrollThreshold: longPressAutoScrollThreshold ?? super.longPressAutoScrollThreshold,
+    longPressAutoScrollThreshold:
+        longPressAutoScrollThreshold ?? super.longPressAutoScrollThreshold,
     clearOnTapOutside: clearOnTapOutside ?? super.clearOnTapOutside,
     clearOnEsc: clearOnEsc ?? super.clearOnEsc,
     showHandles: showHandles ?? super.showHandles,
@@ -610,9 +685,11 @@ class _WrappedSelectionBehavior extends ElSelectionBehavior {
     handleHaptics: handleHaptics ?? super.handleHaptics,
     touchAutoScroll: touchAutoScroll ?? super.touchAutoScroll,
     mouseAutoScroll: mouseAutoScroll ?? super.mouseAutoScroll,
-    hideHandlesWhileScrolling: hideHandlesWhileScrolling ?? super.hideHandlesWhileScrolling,
+    hideHandlesWhileScrolling:
+        hideHandlesWhileScrolling ?? super.hideHandlesWhileScrolling,
     hideDraggedHandle: hideDraggedHandle ?? super.hideDraggedHandle,
-    hideHandleBehindMagnifier: hideHandleBehindMagnifier ?? super.hideHandleBehindMagnifier,
+    hideHandleBehindMagnifier:
+        hideHandleBehindMagnifier ?? super.hideHandleBehindMagnifier,
     handles: handles ?? this.handles,
     magnifier: magnifier ?? this.magnifier,
     toolbar: toolbar ?? this.toolbar,
@@ -621,12 +698,15 @@ class _WrappedSelectionBehavior extends ElSelectionBehavior {
 
   @override
   bool shouldNotify(covariant _WrappedSelectionBehavior oldDelegate) =>
-      verticalAutoScrollBeltExtent != oldDelegate.verticalAutoScrollBeltExtent ||
-      horizontalAutoScrollBeltExtent != oldDelegate.horizontalAutoScrollBeltExtent ||
+      verticalAutoScrollBeltExtent !=
+          oldDelegate.verticalAutoScrollBeltExtent ||
+      horizontalAutoScrollBeltExtent !=
+          oldDelegate.horizontalAutoScrollBeltExtent ||
       dragThreshold != oldDelegate.dragThreshold ||
       longPressDelay != oldDelegate.longPressDelay ||
       longPressSelection != oldDelegate.longPressSelection ||
-      longPressAutoScrollThreshold != oldDelegate.longPressAutoScrollThreshold ||
+      longPressAutoScrollThreshold !=
+          oldDelegate.longPressAutoScrollThreshold ||
       clearOnTapOutside != oldDelegate.clearOnTapOutside ||
       clearOnEsc != oldDelegate.clearOnEsc ||
       showHandles != oldDelegate.showHandles ||
@@ -644,179 +724,238 @@ class _WrappedSelectionBehavior extends ElSelectionBehavior {
       toolbar != oldDelegate.toolbar ||
       contextMenu != oldDelegate.contextMenu ||
       delegate.runtimeType != oldDelegate.delegate.runtimeType ||
-      (delegate != oldDelegate.delegate && delegate.shouldNotify(oldDelegate.delegate));
+      (delegate != oldDelegate.delegate &&
+          delegate.shouldNotify(oldDelegate.delegate));
 
   @override
   double? get verticalAutoScrollBeltExtent =>
-      super.verticalAutoScrollBeltExtent ?? delegate.verticalAutoScrollBeltExtent;
+      super.verticalAutoScrollBeltExtent ??
+      delegate.verticalAutoScrollBeltExtent;
 
   @override
   double? get horizontalAutoScrollBeltExtent =>
-      super.horizontalAutoScrollBeltExtent ?? delegate.horizontalAutoScrollBeltExtent;
+      super.horizontalAutoScrollBeltExtent ??
+      delegate.horizontalAutoScrollBeltExtent;
 
   @override
   double? get dragThreshold => super.dragThreshold ?? delegate.dragThreshold;
 
   @override
-  Duration? get longPressDelay => super.longPressDelay ?? delegate.longPressDelay;
+  Duration? get longPressDelay =>
+      super.longPressDelay ?? delegate.longPressDelay;
 
   @override
-  LongPressSelection? get longPressSelection => super.longPressSelection ?? delegate.longPressSelection;
+  LongPressSelection? get longPressSelection =>
+      super.longPressSelection ?? delegate.longPressSelection;
 
   @override
   double? get longPressAutoScrollThreshold =>
-      super.longPressAutoScrollThreshold ?? delegate.longPressAutoScrollThreshold;
+      super.longPressAutoScrollThreshold ??
+      delegate.longPressAutoScrollThreshold;
 
   @override
-  bool? get clearOnTapOutside => super.clearOnTapOutside ?? delegate.clearOnTapOutside;
+  bool? get clearOnTapOutside =>
+      super.clearOnTapOutside ?? delegate.clearOnTapOutside;
 
   @override
   bool? get clearOnEsc => super.clearOnEsc ?? delegate.clearOnEsc;
 
   @override
-  bool? get showHandles => handles ? (super.showHandles ?? delegate.showHandles) : false;
+  bool? get showHandles =>
+      handles ? (super.showHandles ?? delegate.showHandles) : false;
 
   @override
-  bool? get showMagnifier => magnifier ? (super.showMagnifier ?? delegate.showMagnifier) : false;
+  bool? get showMagnifier =>
+      magnifier ? (super.showMagnifier ?? delegate.showMagnifier) : false;
 
   @override
-  bool? get showToolbar => toolbar ? (super.showToolbar ?? delegate.showToolbar) : false;
+  bool? get showToolbar =>
+      toolbar ? (super.showToolbar ?? delegate.showToolbar) : false;
 
   @override
-  bool? get longPressHaptics => super.longPressHaptics ?? delegate.longPressHaptics;
+  bool? get longPressHaptics =>
+      super.longPressHaptics ?? delegate.longPressHaptics;
 
   @override
   bool? get handleHaptics => super.handleHaptics ?? delegate.handleHaptics;
 
   @override
-  ElSelectionAutoScrollConfig? get touchAutoScroll => super.touchAutoScroll ?? delegate.touchAutoScroll;
+  ElSelectionAutoScrollConfig? get touchAutoScroll =>
+      super.touchAutoScroll ?? delegate.touchAutoScroll;
 
   @override
-  ElSelectionAutoScrollConfig? get mouseAutoScroll => super.mouseAutoScroll ?? delegate.mouseAutoScroll;
+  ElSelectionAutoScrollConfig? get mouseAutoScroll =>
+      super.mouseAutoScroll ?? delegate.mouseAutoScroll;
 
   @override
-  bool? get hideHandlesWhileScrolling => super.hideHandlesWhileScrolling ?? delegate.hideHandlesWhileScrolling;
+  bool? get hideHandlesWhileScrolling =>
+      super.hideHandlesWhileScrolling ?? delegate.hideHandlesWhileScrolling;
 
   @override
-  bool? get hideDraggedHandle => super.hideDraggedHandle ?? delegate.hideDraggedHandle;
+  bool? get hideDraggedHandle =>
+      super.hideDraggedHandle ?? delegate.hideDraggedHandle;
 
   @override
-  bool? get hideHandleBehindMagnifier => super.hideHandleBehindMagnifier ?? delegate.hideHandleBehindMagnifier;
+  bool? get hideHandleBehindMagnifier =>
+      super.hideHandleBehindMagnifier ?? delegate.hideHandleBehindMagnifier;
 
   @override
   bool get contextMenuEnabled => contextMenu && delegate.contextMenuEnabled;
 
   @override
-  Set<PointerDeviceKind> get precisePointerKinds => delegate.precisePointerKinds;
+  Set<PointerDeviceKind> get precisePointerKinds =>
+      delegate.precisePointerKinds;
 
   @override
-  bool get placeCaretOutsideRangeOnMouseDown => delegate.placeCaretOutsideRangeOnMouseDown;
+  bool get placeCaretOutsideRangeOnMouseDown =>
+      delegate.placeCaretOutsideRangeOnMouseDown;
 
   @override
   bool get touchCaretDrag => delegate.touchCaretDrag;
 
   @override
-  bool acceptsHandlePointer(PointerDeviceKind kind) => delegate.acceptsHandlePointer(kind);
+  bool acceptsHandlePointer(PointerDeviceKind kind) =>
+      delegate.acceptsHandlePointer(kind);
 
   @override
-  void onLongPressStart(PointerDeviceKind kind) => delegate.onLongPressStart(kind);
+  void onLongPressStart(PointerDeviceKind kind) =>
+      delegate.onLongPressStart(kind);
 
   @override
-  void onHandleDragStart(TextSelectionHandleType type, PointerDeviceKind kind) =>
-      delegate.onHandleDragStart(type, kind);
+  void onHandleDragStart(
+    TextSelectionHandleType type,
+    PointerDeviceKind kind,
+  ) => delegate.onHandleDragStart(type, kind);
 
   @override
-  void onHandleSelectionChanged(TextSelectionHandleType type) => delegate.onHandleSelectionChanged(type);
+  void onHandleSelectionChanged(TextSelectionHandleType type) =>
+      delegate.onHandleSelectionChanged(type);
 
   @override
-  void onHandleDragEnd(TextSelectionHandleType type) => delegate.onHandleDragEnd(type);
+  void onHandleDragEnd(TextSelectionHandleType type) =>
+      delegate.onHandleDragEnd(type);
 
   @override
-  double resolveDragThreshold(BuildContext context, {bool editable = false}) => super.dragThreshold == null
+  double resolveDragThreshold(BuildContext context, {bool editable = false}) =>
+      super.dragThreshold == null
       ? delegate.resolveDragThreshold(context, editable: editable)
       : super.resolveDragThreshold(context, editable: editable);
 
   @override
   Duration resolveLongPressDelay(BuildContext context) =>
-      super.longPressDelay == null ? delegate.resolveLongPressDelay(context) : super.resolveLongPressDelay(context);
+      super.longPressDelay == null
+      ? delegate.resolveLongPressDelay(context)
+      : super.resolveLongPressDelay(context);
 
   @override
-  LongPressSelection resolveLongPressSelection(BuildContext context) => super.longPressSelection == null
+  LongPressSelection resolveLongPressSelection(BuildContext context) =>
+      super.longPressSelection == null
       ? delegate.resolveLongPressSelection(context)
       : super.resolveLongPressSelection(context);
 
   @override
-  double resolveLongPressAutoScrollThreshold(BuildContext context, {bool editable = false}) =>
-      super.longPressAutoScrollThreshold == null
-      ? delegate.resolveLongPressAutoScrollThreshold(context, editable: editable)
+  double resolveLongPressAutoScrollThreshold(
+    BuildContext context, {
+    bool editable = false,
+  }) => super.longPressAutoScrollThreshold == null
+      ? delegate.resolveLongPressAutoScrollThreshold(
+          context,
+          editable: editable,
+        )
       : super.resolveLongPressAutoScrollThreshold(context, editable: editable);
 
   @override
-  bool resolveClearOnTapOutside(BuildContext context, {bool editable = false}) => super.clearOnTapOutside == null
+  bool resolveClearOnTapOutside(
+    BuildContext context, {
+    bool editable = false,
+  }) => super.clearOnTapOutside == null
       ? delegate.resolveClearOnTapOutside(context, editable: editable)
       : super.resolveClearOnTapOutside(context, editable: editable);
 
   @override
-  bool resolveClearOnEsc(BuildContext context, {bool editable = false}) => super.clearOnEsc == null
+  bool resolveClearOnEsc(BuildContext context, {bool editable = false}) =>
+      super.clearOnEsc == null
       ? delegate.resolveClearOnEsc(context, editable: editable)
       : super.resolveClearOnEsc(context, editable: editable);
 
   @override
-  bool resolveShowHandles(BuildContext context, {bool editable = false}) => !handles
+  bool resolveShowHandles(BuildContext context, {bool editable = false}) =>
+      !handles
       ? false
       : (super.showHandles == null
             ? delegate.resolveShowHandles(context, editable: editable)
             : super.resolveShowHandles(context, editable: editable));
 
   @override
-  bool resolveShowMagnifier(BuildContext context, {bool editable = false}) => !magnifier
+  bool resolveShowMagnifier(BuildContext context, {bool editable = false}) =>
+      !magnifier
       ? false
       : (super.showMagnifier == null
             ? delegate.resolveShowMagnifier(context, editable: editable)
             : super.resolveShowMagnifier(context, editable: editable));
 
   @override
-  bool resolveShowToolbar(BuildContext context, {bool editable = false}) => !toolbar
+  bool resolveShowToolbar(BuildContext context, {bool editable = false}) =>
+      !toolbar
       ? false
       : (super.showToolbar == null
             ? delegate.resolveShowToolbar(context, editable: editable)
             : super.resolveShowToolbar(context, editable: editable));
 
   @override
-  bool resolveLongPressHaptics(BuildContext context) => super.longPressHaptics == null
+  bool resolveLongPressHaptics(BuildContext context) =>
+      super.longPressHaptics == null
       ? delegate.resolveLongPressHaptics(context)
       : super.resolveLongPressHaptics(context);
 
   @override
-  bool resolveHandleHaptics(BuildContext context) =>
-      super.handleHaptics == null ? delegate.resolveHandleHaptics(context) : super.resolveHandleHaptics(context);
+  bool resolveHandleHaptics(BuildContext context) => super.handleHaptics == null
+      ? delegate.resolveHandleHaptics(context)
+      : super.resolveHandleHaptics(context);
 
   @override
-  ElSelectionAutoScrollConfig resolveTouchAutoScroll(BuildContext context, {bool editable = false}) =>
+  ElSelectionAutoScrollConfig resolveTouchAutoScroll(
+    BuildContext context, {
+    bool editable = false,
+  }) =>
       (super.touchAutoScroll == null
               ? delegate.resolveTouchAutoScroll(context, editable: editable)
               : super.resolveTouchAutoScroll(context, editable: editable))
-          .withBeltExtents(vertical: verticalAutoScrollBeltExtent, horizontal: horizontalAutoScrollBeltExtent);
+          .withBeltExtents(
+            vertical: verticalAutoScrollBeltExtent,
+            horizontal: horizontalAutoScrollBeltExtent,
+          );
 
   @override
-  ElSelectionAutoScrollConfig resolveMouseAutoScroll(BuildContext context, {bool editable = false}) =>
+  ElSelectionAutoScrollConfig resolveMouseAutoScroll(
+    BuildContext context, {
+    bool editable = false,
+  }) =>
       (super.mouseAutoScroll == null
               ? delegate.resolveMouseAutoScroll(context, editable: editable)
               : super.resolveMouseAutoScroll(context, editable: editable))
-          .withBeltExtents(vertical: verticalAutoScrollBeltExtent, horizontal: horizontalAutoScrollBeltExtent);
+          .withBeltExtents(
+            vertical: verticalAutoScrollBeltExtent,
+            horizontal: horizontalAutoScrollBeltExtent,
+          );
 
   @override
-  bool resolveHideHandlesWhileScrolling(BuildContext context) => super.hideHandlesWhileScrolling == null
+  bool resolveHideHandlesWhileScrolling(BuildContext context) =>
+      super.hideHandlesWhileScrolling == null
       ? delegate.resolveHideHandlesWhileScrolling(context)
       : super.resolveHideHandlesWhileScrolling(context);
 
   @override
-  bool resolveHideDraggedHandle(BuildContext context, {bool editable = false}) => super.hideDraggedHandle == null
+  bool resolveHideDraggedHandle(
+    BuildContext context, {
+    bool editable = false,
+  }) => super.hideDraggedHandle == null
       ? delegate.resolveHideDraggedHandle(context, editable: editable)
       : super.resolveHideDraggedHandle(context, editable: editable);
 
   @override
-  bool resolveHideHandleBehindMagnifier(BuildContext context) => super.hideHandleBehindMagnifier == null
+  bool resolveHideHandleBehindMagnifier(BuildContext context) =>
+      super.hideHandleBehindMagnifier == null
       ? delegate.resolveHideHandleBehindMagnifier(context)
       : super.resolveHideHandleBehindMagnifier(context);
 
@@ -839,18 +978,36 @@ class _WrappedSelectionBehavior extends ElSelectionBehavior {
   Duration get toolbarExitDuration => delegate.toolbarExitDuration;
 
   @override
-  ElSelectionHandle? buildHandle(BuildContext context, TextSelectionHandleType type, double lineHeight, Color color) =>
-      handles ? delegate.buildHandle(context, type, lineHeight, color) : null;
+  ElSelectionHandle? buildHandle(
+    BuildContext context,
+    TextSelectionHandleType type,
+    double lineHeight,
+    Color color,
+  ) => handles ? delegate.buildHandle(context, type, lineHeight, color) : null;
 
   @override
-  ElSelectionMagnifier? buildMagnifier(BuildContext context, MagnifierInfo info, {required double animationValue}) =>
-      magnifier ? delegate.buildMagnifier(context, info, animationValue: animationValue) : null;
+  ElSelectionMagnifier? buildMagnifier(
+    BuildContext context,
+    MagnifierInfo info, {
+    required double animationValue,
+  }) => magnifier
+      ? delegate.buildMagnifier(context, info, animationValue: animationValue)
+      : null;
 
   @override
-  Widget? buildToolbar(BuildContext context, List<ContextMenuButtonItem> items, {required bool isAbove}) =>
+  Widget? buildToolbar(
+    BuildContext context,
+    List<ContextMenuButtonItem> items, {
+    required bool isAbove,
+  }) =>
       toolbar ? delegate.buildToolbar(context, items, isAbove: isAbove) : null;
 
   @override
-  Widget? buildContextMenu(BuildContext context, List<ContextMenuButtonItem> items, {required bool isAbove}) =>
-      contextMenu ? delegate.buildContextMenu(context, items, isAbove: isAbove) : null;
+  Widget? buildContextMenu(
+    BuildContext context,
+    List<ContextMenuButtonItem> items, {
+    required bool isAbove,
+  }) => contextMenu
+      ? delegate.buildContextMenu(context, items, isAbove: isAbove)
+      : null;
 }

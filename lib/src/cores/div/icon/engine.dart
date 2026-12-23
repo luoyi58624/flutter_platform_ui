@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart' show Element, ElementVisitor, Widget;
 
 import '../element/content_binding.dart';
 import '../render/view.dart';
-import '../style.dart';
+import '../style/style.dart';
 import '../style/dependency_scope.dart';
 import '../style/internal/bit_mask.dart';
 import '../style/internal/content.dart';

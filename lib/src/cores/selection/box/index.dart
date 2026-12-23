@@ -13,13 +13,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../scroll/internal/viewport.dart' show ScrollViewport;
 
-import '../../view/event.dart';
-
-import '../../view/render/view.dart';
-
-import '../../view/style.dart';
-
-import '../../view/index.dart';
+import '../../div/index.dart';
 
 import '../core/auto_scroll.dart';
 import '../core/boundary.dart';
@@ -197,10 +191,9 @@ class _BoxSelectionState extends State<ElBoxSelection>
     return false;
   }
 
-  bool _owns(ElEventInfo event) =>
-      event.originalEvent is PointerEvent && (event.originalEvent! as PointerEvent).pointer == _pointer;
+  bool _owns(PointerEvent? event) => event != null && event.pointer == _pointer;
 
-  void _down(ElEventDetails event) {
+  void _down(ElTapEventDetails event) {
     final pointer = event.originalEvent;
     if (!widget.enabled ||
         pointer is! PointerDownEvent ||
@@ -227,8 +220,8 @@ class _BoxSelectionState extends State<ElBoxSelection>
     _additive = HardwareKeyboard.instance.isShiftPressed;
   }
 
-  void _tapUp(ElEventDetails event) {
-    if (!_owns(event) || _dragging) return;
+  void _tapUp(ElTapEventDetails event) {
+    if (!_owns(event.pointerEvent) || _dragging) return;
     final value = _downValue;
     if (value == null) {
       if (!_toggle && !_additive) _controller.clear();
@@ -240,8 +233,8 @@ class _BoxSelectionState extends State<ElBoxSelection>
     _finish();
   }
 
-  void _dragStart(ElEventDetails event) {
-    if (!_owns(event) || _dragging || !widget.enabled) return;
+  void _dragStart(ElDragEventDetails event) {
+    if (!_owns(event.pointerEvent) || _dragging || !widget.enabled) return;
     event.eagerGesture(cancelSelfTap: true);
     _base = _toggle || _additive ? _controller.selectedValues.toSet() : const {};
     _lastHits = <Object>{};
@@ -313,7 +306,7 @@ class _BoxSelectionState extends State<ElBoxSelection>
     _region?.marquee = null;
   }
 
-  void _key(ElEventDetails event) {
+  void _key(ElKeyEventDetails event) {
     if (!widget.enabled) return;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       _finish();
@@ -358,14 +351,14 @@ class _BoxSelectionState extends State<ElBoxSelection>
               onTapUp: _tapUp,
               onTapCancel: (event) {
                 // 鼠标移出区域时仍可能起拖，指针和拖拽的取消由各自的回调收尾。
-                if (!_dragging && _owns(event) && event.pointerEvent is! PointerMoveEvent) _finish();
+                if (!_dragging && _owns(event) && event is! PointerMoveEvent) _finish();
               },
               onDragStart: _dragStart,
               onDragUpdate: (event) {
-                if (_owns(event)) _update(event.globalPosition);
+                if (_owns(event.pointerEvent)) _update(event.globalPosition);
               },
               onDragEnd: (event) {
-                if (!_owns(event)) return;
+                if (!_owns(event.pointerEvent)) return;
                 if (_dragging) _update(event.globalPosition);
                 _finish();
               },

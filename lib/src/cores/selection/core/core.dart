@@ -20,13 +20,11 @@ import '../configuration/binding/toolbar.dart' as selection_toolbar;
 import '../configuration/binding/transition.dart';
 import '../../popup/geometry.dart' show ElPopupGeometry;
 import '../../scroll/internal/viewport.dart' show ScrollViewport;
-import '../../view/render/hit_bounds.dart' show OverflowHitBounds;
-import '../../view/render/view.dart';
-import '../../view/style/cascade/spec.dart';
+import '../../div/render/hit_bounds.dart' show OverflowHitBounds;
+import '../../div/render/view.dart';
+import '../../div/style/cascade/spec.dart';
 
-import '../../view/style.dart';
-
-import '../../view/index.dart';
+import '../../div/index.dart';
 import 'boundary.dart';
 import 'chrome_host.dart';
 export 'chrome_host.dart';

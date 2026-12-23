@@ -1,7 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart' show WidgetSpan;
 
-import '../style.dart';
+import '../style/style.dart';
 
 import '../style/resolved/style.dart';
 

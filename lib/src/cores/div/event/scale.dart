@@ -149,23 +149,28 @@ extension _ScaleEvents on EventDispatcher {
       _pruneScale();
       return false;
     }
+    if (velocity == null) {
+      _call(_event?.onScaleCancel, input);
+      _pruneScale();
+      return false;
+    }
     // 仅正常松手时使用最近 80ms 内的双指对数缩放速度与焦点。
-    final fresh = velocity != null && log != null && input.timeStamp - log.$1 <= const Duration(milliseconds: 80);
+    final fresh = log != null && input.timeStamp - log.$1 <= const Duration(milliseconds: 80);
     if (fresh) state.focal = log.$3;
-    final details = _scaleDetails(input, velocity: velocity ?? Offset.zero, logScale: fresh ? log.$2 : 0);
-    _invoke(velocity == null ? _event?.onScaleCancel : _event?.onScaleEnd, details, cancel: velocity == null);
+    final details = _scaleDetails(input, velocity: velocity, logScale: fresh ? log.$2 : 0);
+    _invoke(_event?.onScaleEnd, details);
     _pruneScale();
-    return velocity != null && details.propagationStopped;
+    return details.propagationStopped;
   }
 
-  ElEventDetails _scaleDetails(
+  ElScaleEventDetails _scaleDetails(
     PointerEvent input, {
     Offset delta = Offset.zero,
     Offset velocity = Offset.zero,
     double logScale = 0,
   }) {
     final state = _scaleState!;
-    return ElEventDetails(
+    return ElScaleEventDetails(
       originalEvent: input,
       globalPosition: state.focal,
       localPosition: _local(state.focal),

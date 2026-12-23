@@ -153,7 +153,7 @@ final class _Route extends GestureArenaMember {
     final distance = moved.distance;
     final delta = position - _lastPosition;
     final original = event.original ?? event;
-    ElEventDetails? previous;
+    ElDragEventDetails? previous;
     var dragStopped = false;
     var scaleStopped = (scale: false, rotation: false);
     // 每个实际命中成员先交付自身 raw，再推进手势；内层认领可使尚未执行的祖先 raw 失效。
@@ -297,16 +297,8 @@ final class _Route extends GestureArenaMember {
           final end = PointerPanZoomEndEvent(pointer: pointer, device: down.device, position: position);
           host._invoke(host._event?.onPointerPanZoomEnd, host._pointer(end));
         }
-      } else if (host._event?.onPointerCancel != null) {
-        final cancel = PointerCancelEvent(
-          pointer: pointer,
-          device: down.device,
-          kind: down.kind,
-          position: position,
-          timeStamp: last.timeStamp,
-          viewId: down.viewId,
-        );
-        host._invoke(host._event?.onPointerCancel, host._pointer(cancel), cancel: true);
+      } else {
+        host._cancelPointer(down, position, last.timeStamp);
       }
     }
     if (notify && revision == host._revision) {
@@ -399,14 +391,14 @@ final class _Route extends GestureArenaMember {
   }
 
   /// 由内向外派发，返回停止传播的宿主下标，未停止返回 -1。
-  static int _bubble(
+  static int _bubble<T extends ElGestureDetails>(
     List<EventDispatcher> hosts,
-    ElEventHandler? Function(ElEvent) select,
-    ElEventDetails Function(EventDispatcher) make, {
+    ElEventHandler<T>? Function(ElEvent) select,
+    T Function(EventDispatcher) make, {
     bool Function(EventDispatcher)? prepare,
-    void Function(EventDispatcher, ElEventDetails)? dispatch,
+    void Function(EventDispatcher, T)? dispatch,
   }) {
-    ElEventDetails? previous;
+    T? previous;
     for (var i = 0; i < hosts.length; i++) {
       final host = hosts[i];
       if (!host._live || prepare?.call(host) == false) continue;

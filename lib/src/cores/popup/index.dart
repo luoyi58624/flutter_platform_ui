@@ -8,11 +8,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:el_flutter/utils.dart' show ElTouchHaptics, ElWidgetBuilder;
+import '../../utils/haptics.dart' show ElTouchHaptics;
 import '../selection/core/boundary.dart' show SelectionBarrier;
-import '../view/event.dart' show ElEvent, ElEventConfig, ElEventDetails, ElEventInfo;
-import '../view/semantics.dart' show ElSemantics;
-import '../view/index.dart' show ElView;
+import '../div/event/event.dart' show ElEvent, ElEventConfig, ElKeyEventDetails, ElGestureDetails, ElPointerEventDetails;
+import '../div/semantics.dart' show ElSemantics;
+import '../div/index.dart' show ElView;
 import 'geometry.dart' show ElPopupGeometry;
 import 'hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
 import 'long_press_intent.dart' show ElLongPressIntent;
@@ -92,7 +92,7 @@ enum ElPopupPlacement {
   /// 锚右侧，下缘对齐。
   rightEnd,
 
-  /// 面板与目标中心重合，越界时平移回可用区域，不翻转、不使用 spacing。
+  /// 面板与目标中心对齐，越界时平移回可用区域，不翻转。
   center;
 
   /// 在目标下方沿文字起始边对齐，LTR 取 [bottomStart]，RTL 取 [bottomEnd]。
@@ -162,7 +162,6 @@ class ElPopup extends StatefulWidget {
     this.placement = ElPopupPlacement.bottom,
     this.overlapTarget = false,
     this.viewportPadding = const EdgeInsets.all(8),
-    this.spacing = 0,
     this.matchMinWidth = false,
     this.crossOffset = 0,
     this.offset = Offset.zero,
@@ -171,8 +170,7 @@ class ElPopup extends StatefulWidget {
     this.onOpening,
     this.onOpenChanged,
     this.transition,
-  }) : _pointer = false,
-       assert(spacing >= 0 && spacing < double.infinity);
+  }) : _pointer = false;
 
   /// 根据触发时的全局坐标定位，不读取或跟随 child 的位置和尺寸。
   const ElPopup.pointer({
@@ -184,7 +182,6 @@ class ElPopup extends StatefulWidget {
     this.hoverIntent = const ElHoverIntent(),
     this.longPressIntent = const ElLongPressIntent(),
     this.offset = Offset.zero,
-    this.spacing = 6,
     this.viewportPadding = EdgeInsets.zero,
     this.preventBack = false,
     this.onOpening,
@@ -196,8 +193,7 @@ class ElPopup extends StatefulWidget {
        overlapTarget = false,
        matchMinWidth = false,
        crossOffset = 0,
-       positionBuilder = null,
-       assert(spacing >= 0 && spacing < double.infinity);
+       positionBuilder = null;
 
   final bool _pointer;
 
@@ -208,7 +204,7 @@ class ElPopup extends StatefulWidget {
   final Widget child;
 
   /// 构建外壳，例如卡片或气泡。外壳只参与整体过渡，省略时直接展示内容。
-  final ElWidgetBuilder? popupBuilder;
+  final Widget Function(BuildContext context, Widget child)? popupBuilder;
 
   /// 构建外壳内的内容，整个子树共用一次 [ElPopupTransition.buildContent]。
   final WidgetBuilder builder;
@@ -223,16 +219,15 @@ class ElPopup extends StatefulWidget {
   /// 扣除安全区和键盘后额外保留的非负边距。元素模式默认四边 8，指针模式默认 0。
   final EdgeInsets viewportPadding;
 
-  /// 面板与元素或指针坐标的间距。覆盖、居中和自定义定位时不使用。
-  final double spacing;
-
   /// 元素模式下将面板最小宽度抬到目标宽度，最终受视口约束。
   final bool matchMinWidth;
 
   /// 元素模式沿首选方向交叉轴的偏移。
   final double crossOffset;
 
-  /// 在定位与边界避让前平移锚点。
+  /// 沿展开方向偏移面板，正值向外，负值向内。指针模式下两轴独立翻转。
+  /// 元素模式仅主轴随展开方向翻转，交叉轴和居中定位按屏幕坐标偏移。
+  /// 自定义定位时传给 [positionBuilder] 的目标矩形按此值平移。
   final Offset offset;
 
   /// 元素模式在面板测量后计算左上角，结果受可用视口约束。
@@ -504,7 +499,12 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
           );
     // 纯手动指针弹窗由宿主处理手势，不增加触发器布局、语义或命中层。
     if (widget._pointer && widget.triggers.isEmpty) return portal;
-    return ElView(semantics: ElSemantics(container: true), event: _triggerEvent(), child: portal);
+    // 让 OverlayPortal 的语义锚点独立于触发器，避免合并时丢失弹层的遍历父节点。
+    return ElView(
+      semantics: ElSemantics(container: true, explicitChildNodes: true),
+      event: _triggerEvent(),
+      child: portal,
+    );
   }
 
   Widget _layoutPanel(BuildContext context, _Panel panel, Rect target, Rect viewport) {
@@ -519,8 +519,8 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
       overlapTarget: config.overlapTarget,
       viewportPadding: config.viewportPadding,
       alignment: config.placement.align,
-      spacing: config.spacing,
-      target: panel.target ?? target.shift(config.offset),
+      panelOffset: config.offset,
+      target: panel.target ?? target,
       viewport: viewport,
       matchMinWidth: config.matchMinWidth,
       crossOffset: config.crossOffset,

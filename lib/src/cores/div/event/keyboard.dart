@@ -15,20 +15,20 @@ extension _KeyboardEvents on EventDispatcher {
   }
 
   /// 重复限流只为实际订阅的键盘输入建立记录，释放或失焦后回收。
-  void _deliver(ElEventDetails details, bool? focused) {
+  void _deliverKey(ElKeyEventDetails details) {
     final input = details.originalEvent;
     final handler = switch (input) {
       KeyDownEvent() => _event?.onKeyDown,
       KeyRepeatEvent() => _event?.onKeyRepeat ?? _event?.onKeyDown,
       KeyUpEvent() => _event?.onKeyUp,
-      _ => focused == true ? _event?.onFocus : _event?.onBlur,
+      _ => null,
     };
     final key = details.physicalKey, interval = _keyRepeatInterval;
-    if (focused == false || input is KeyDownEvent && details.logicalKey == LogicalKeyboardKey.escape) {
+    if (input is KeyDownEvent && details.logicalKey == LogicalKeyboardKey.escape) {
       _keyboard?.repeats?.clear();
     }
-    if (key == null || input is KeyUpEvent || handler == null || interval == .zero) {
-      if (key != null) _keyboard?.repeats?.remove(key);
+    if (input is KeyUpEvent || handler == null || interval == .zero) {
+      _keyboard?.repeats?.remove(key);
       _pruneKeyboard();
       return _invoke(handler, details);
     }
@@ -51,13 +51,19 @@ extension _KeyboardEvents on EventDispatcher {
 
   /// 沿渲染祖先链冒泡，用于键盘与焦点。
   void _bubbleUp(ElEventDetails details, {bool? focused}) {
-    _deliver(details, focused);
-    for (var render = _render.parent; render != null && !details.propagationStopped; render = render.parent) {
-      final target = EventDispatcher._hosts[render];
-      if (target == null || !render.attached || !target._live) continue;
-      details.setKeyboardTapMatched(false);
-      details.localPosition = target._local(details.globalPosition, details);
-      target._deliver(details, focused);
+    for (RenderObject? render = _render; render != null; render = render.parent) {
+      final target = render == _render ? this : EventDispatcher._hosts[render];
+      if (target == null || target != this && (!render.attached || !target._live)) continue;
+      if (details is ElKeyEventDetails) {
+        if (target != this) details.setKeyboardTapMatched(false);
+        target._deliverKey(details);
+      } else if (details is ElFocusEventDetails) {
+        if (target != this) details.localPosition = target._local(details.globalPosition, details);
+        if (focused == false) target._keyboard?.repeats?.clear();
+        target._pruneKeyboard();
+        target._invoke(focused == true ? target._event?.onFocus : target._event?.onBlur, details);
+      }
+      if (details.propagationStopped) break;
     }
   }
 
@@ -78,7 +84,7 @@ extension _KeyboardEvents on EventDispatcher {
     if (!focused) _releaseKeys();
     if (globalPosition != null) _position = globalPosition;
     _bubbleUp(
-      ElEventDetails(
+      ElFocusEventDetails(
         globalPosition: _position,
         localPosition: localPosition ?? _focusPosition ?? _local(_position),
         focusReason: reason,
@@ -89,26 +95,26 @@ extension _KeyboardEvents on EventDispatcher {
   }
 
   /// 转发键盘事件，记录激活键的按下与释放，并按 keyRepeatInterval 限流重复键。
-  ElEventDetails? _notifyKeyEvent(KeyEvent event) {
+  ElKeyEventDetails? _notifyKeyEvent(KeyEvent event) {
     if (!_live || !_render.attached) return null;
     final key = event.physicalKey;
     final logical = event.logicalKey;
     final wasPressed = isTapPressed;
     final held = _keyboard?.held?[key];
     var matched = held != null;
+    _KeyTap? activation;
     if (event is KeyDownEvent) {
+      final enter = logical == LogicalKeyboardKey.enter || logical == LogicalKeyboardKey.numpadEnter;
       if (logical == LogicalKeyboardKey.escape) {
         matched = _keyboard?.held?.values.any((tap) => tap.down.logicalKey == LogicalKeyboardKey.space) ?? false;
         _releaseKeys();
-      } else if (!matched &&
-          (logical == LogicalKeyboardKey.space ||
-              logical == LogicalKeyboardKey.enter ||
-              logical == LogicalKeyboardKey.numpadEnter)) {
+      } else if (!matched && (enter || logical == LogicalKeyboardKey.space)) {
         final tap = _KeyTap(event);
         (_ensureKeyboard().held ??= {})[key] = tap;
         if (!wasPressed) onTapChanged?.call(true);
         _startKeyTap(tap);
         if (!identical(_keyboard?.held?[key], tap)) return null;
+        if (enter) activation = tap;
       }
     } else if (event is KeyUpEvent && held != null) {
       _keyboard!.held!.remove(key);
@@ -116,18 +122,36 @@ extension _KeyboardEvents on EventDispatcher {
       _endKeyTap(held, event);
     }
     if (!_live || !_render.attached) return null;
-    final details = _key(event)..setKeyboardTapMatched(matched);
+    final details = ElKeyEventDetails(event)..setKeyboardTapMatched(matched);
     _bubbleUp(details);
+    // 先让按键回调处理 Enter。同步失焦或禁用会清掉本次按压，不能再触发点击。
+    if (activation != null &&
+        !details.defaultPrevented &&
+        identical(_keyboard?.held?[key], activation) &&
+        _event?.onTap != null) {
+      details.preventDefault();
+      _Route._bubble(
+        activation.targets,
+        (e) => e.onTap,
+        (host) => ElTapEventDetails(
+          originalEvent: event,
+          globalPosition: _position,
+          localPosition: host._local(_position),
+          tapCount: 1,
+        ),
+        prepare: (host) => host._render.attached,
+      );
+    }
     _pruneKeyboard();
     return details;
   }
 
-  ElEventDetails _key(KeyEvent event) =>
-      ElEventDetails(originalEvent: event, globalPosition: _position, localPosition: _local(_position));
+  ElTapEventDetails _keyTap(KeyEvent event) =>
+      ElTapEventDetails(originalEvent: event, globalPosition: _position, localPosition: _local(_position));
 
   /// 键盘按压与原始按键分别冒泡。先记录当前节点，回调同步失焦时只取消已到达的部分。
   void _startKeyTap(_KeyTap tap) {
-    final details = _key(tap.down);
+    final details = _keyTap(tap.down);
     for (RenderObject? render = _render; render != null; render = render.parent) {
       if (!identical(_keyboard?.held?[tap.down.physicalKey], tap)) break;
       final target = EventDispatcher._hosts[render];
@@ -141,18 +165,16 @@ extension _KeyboardEvents on EventDispatcher {
 
   /// 沿按下路径逐一收尾。抬起被截断后，其余节点改收不可截断的取消。
   void _endKeyTap(_KeyTap tap, [KeyUpEvent? up]) {
-    var cancel = up == null;
-    var details = _key(up ?? tap.down);
+    final details = up == null ? null : _keyTap(up);
     for (final target in tap.targets) {
-      if (target != this) {
-        if (!target._live || !target._render.attached) continue;
-        if (!cancel && details.propagationStopped) {
-          cancel = true;
-          details = _key(tap.down);
-        }
-        details.localPosition = target._local(details.globalPosition, details);
+      if (target != this && (!target._live || !target._render.attached)) continue;
+      if (details == null || details.propagationStopped) {
+        // 键盘激活没有指针输入；每个参与者仍需独立收尾。
+        target._call(target._event?.onTapCancel, null);
+        continue;
       }
-      target._invoke(cancel ? target._event?.onTapCancel : target._event?.onTapUp, details, cancel: cancel);
+      if (target != this) details.localPosition = target._local(details.globalPosition, details);
+      target._invoke(target._event?.onTapUp, details);
     }
   }
 

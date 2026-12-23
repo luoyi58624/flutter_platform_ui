@@ -36,12 +36,15 @@ class RenderViewSemanticsFrame extends RenderShiftedBox with OverflowHitBounds {
     markNeedsSemanticsUpdate();
   }
 
-  void updateGeometry(Size boxSize, Offset contentOffset) {
-    if (_boxSize == boxSize && _contentOffset == contentOffset) return;
+  // 像素对齐只更新绘制边界，子内容的位置仍由布局决定。
+  void updateGeometry(Size boxSize, [Offset? contentOffset]) {
+    if (_boxSize == boxSize && (contentOffset == null || _contentOffset == contentOffset)) return;
     _boxSize = boxSize;
-    _contentOffset = contentOffset;
+    if (contentOffset != null) {
+      _contentOffset = contentOffset;
+      if (child case final child?) (child.parentData! as BoxParentData).offset = contentOffset;
+    }
     markHitBoundsDirty();
-    if (child case final child?) (child.parentData! as BoxParentData).offset = contentOffset;
     markNeedsSemanticsUpdate();
   }
 

@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart';
 import '../style/internal/benchmark_probe.dart';
 import '../style/resolved/style.dart';
 
-import '../style.dart';
+import '../style/style.dart';
 
 /// 盒模型 paint 工具集 —— 阴影 / 背景 / 边框 / 裁剪几何辅助。
 class ViewBoxPainter {
@@ -26,11 +26,13 @@ class ViewBoxPainter {
     required RRect outerRRect,
     required List<BoxShadow> shadows,
     required bool inset,
+    double scale = 1,
   }) {
     var clipped = false;
     final base = outerRRect.scaleRadii();
-    for (final shadow in shadows) {
-      if ((shadow is ElBoxShadow && shadow.inset) != inset) continue;
+    for (final source in shadows) {
+      if ((source is ElBoxShadow && source.inset) != inset) continue;
+      final shadow = scale == 1 ? source : source.scale(scale);
       final paint = shadow.toPaint();
       if (paint.color.a == 0) continue;
       final shape = _shadowRRect(base, shadow, inset: inset);
@@ -101,6 +103,7 @@ class ViewBoxPainter {
     required ElBorder border,
     required BorderRadius? borderRadius,
     DashPathCache? dashCache,
+    double scale = 1,
   }) {
     if (rect.isEmpty) return;
     // 统一边框只规范化一条边，不为四条相同的边建集合；非统一边框规范化后
@@ -135,7 +138,7 @@ class ViewBoxPainter {
     // uniform 快路径：按摆位定中心线，一笔 stroke（dashed / dotted →
     // 轮廓分段）。
     if (uniform) {
-      final w = top.resolveWidth();
+      final w = top.resolveWidth() * scale;
       // 圆角同心弧偏移：用声明半宽，保描边贴盒侧的弧与盒圆角重合。
       final radiusShift = switch (align) {
         ElBorderAlign.inside => -w / 2,
@@ -163,7 +166,7 @@ class ViewBoxPainter {
         return;
       }
       final Object shape = centerRRect ?? centerRect;
-      final (on, off, cap) = _dashPattern(w, lineStyle);
+      final (on, off, cap) = _dashPattern(w, lineStyle, scale);
       paint.strokeCap = cap;
       canvas.drawPath(
         dashCache == null ? dashPath(_closedOutline(shape), on: on, off: off) : dashCache.resolve(shape, on, off),
@@ -184,7 +187,7 @@ class ViewBoxPainter {
     for (var i = 0; i < 4; i++) {
       final s = perSide[i];
       if (!_isPaintableSide(s)) continue;
-      final width = s.resolveWidth();
+      final width = s.resolveWidth() * scale;
       final (outExt, inExt) = switch (align) {
         ElBorderAlign.inside => (0.0, -width),
         ElBorderAlign.center => (width / 2, -width / 2),
@@ -210,11 +213,12 @@ class ViewBoxPainter {
       final paint = Paint()..color = s.borderColor!;
       if (!fill) {
         // dashed / dotted：沿本边中心线（fill 带的中线）分段 stroke。
-        final (on, off, cap) = _dashPattern(s.resolveWidth(), lineStyle);
+        final width = s.resolveWidth() * scale;
+        final (on, off, cap) = _dashPattern(width, lineStyle, scale);
         path = dashPath(path, on: on, off: off);
         paint
           ..style = PaintingStyle.stroke
-          ..strokeWidth = s.resolveWidth()
+          ..strokeWidth = width
           ..strokeCap = cap;
       }
       canvas.drawPath(path, paint);
@@ -226,11 +230,11 @@ class ViewBoxPainter {
   /// - dashed：段 3×w、隔 3×w、平头（CSS UA 惯例区间）
   /// - dotted：近零段 + round cap 成直径 = w 的圆点，中心距 2×w
   ///
-  /// 宽度按 ≥ 1 计，亚像素宽不产出微尘 pattern。
-  static (double, double, StrokeCap) _dashPattern(double width, ElBorderStyle style) {
-    final w = math.max(1.0, width);
+  /// 最小段长和点长沿用边框声明的单位。
+  static (double, double, StrokeCap) _dashPattern(double width, ElBorderStyle style, double scale) {
+    final w = math.max(scale, width);
     if (style == ElBorderStyle.dotted) {
-      const dot = 0.1;
+      final dot = 0.1 * scale;
       return (dot, 2 * w - dot, StrokeCap.round);
     }
     return (3 * w, 3 * w, StrokeCap.butt);
@@ -278,9 +282,10 @@ class ViewBoxPainter {
     required Rect outerRect,
     required ElOutline outline,
     required BorderRadius? borderRadius,
+    double scale = 1,
   }) {
-    final width = outline.resolveWidth();
-    final offset = outline.resolveOffset();
+    final width = outline.resolveWidth() * scale;
+    final offset = outline.resolveOffset() * scale;
     if (width <= 0 || outline.outlineStyle == ElBorderStyle.none) return;
     final outlineColor = outline.outlineColor is Color ? outline.outlineColor! : const Color(0xFF000000);
     // 先定位描边外缘，再退回半个线宽得到中心线；offset 始终向外为正。
@@ -317,7 +322,7 @@ class ViewBoxPainter {
     } else {
       path.addRect(strokeRect);
     }
-    final (on, off, cap) = _dashPattern(width, outline.outlineStyle);
+    final (on, off, cap) = _dashPattern(width, outline.outlineStyle, scale);
     paint.strokeCap = cap;
     canvas.drawPath(dashPath(path, on: on, off: off), paint);
   }

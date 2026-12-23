@@ -6,7 +6,7 @@ import '../cascade/spec.dart';
 import '../internal/field_spec.dart';
 import '../resolved/style.dart';
 
-import '../../style.dart';
+import '../style.dart';
 
 import 'frame_clock.dart';
 

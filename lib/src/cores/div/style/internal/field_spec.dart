@@ -9,7 +9,7 @@ import '../dimension.dart';
 import '../resolved/builder.dart';
 import '../resolved/style.dart';
 
-import '../../style.dart';
+import '../style.dart';
 
 /// 从已提交样式读取字段。
 typedef FieldReader = Object? Function(ElResolvedStyle style);

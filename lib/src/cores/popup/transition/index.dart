@@ -1,9 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-
-import 'package:el_flutter/hooks.dart' show useCurvedAnimation;
 
 import '../geometry.dart' show ElPopupGeometry;
 import '../index.dart' show ElPopup;

@@ -5,7 +5,7 @@ import '../resolved/inherited_vars.dart';
 import '../resolved/style.dart';
 import '../state/state.dart' show ViewState;
 
-import '../../style.dart';
+import '../style.dart';
 
 import 'spec.dart';
 

@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 /// 路由和提示服务使用的进退场动画；未接入服务的动画登记时直接显示终态。
-class ElOverlayTransition extends HookWidget {
+class ElOverlayTransition extends StatefulWidget {
   /// 时长与曲线由品牌决定，builder 按进度构建外观。
   const ElOverlayTransition({super.key, required this.duration, this.reverseDuration, required this.builder});
 
@@ -17,20 +16,49 @@ class ElOverlayTransition extends HookWidget {
   final Widget Function(BuildContext context, AnimationController animation) builder;
 
   @override
-  Widget build(BuildContext context) {
-    final transitions = context.getInheritedWidgetOfExactType<_Scope>()?.transitions;
-    final controller = useAnimationController(
-      duration: duration,
-      reverseDuration: reverseDuration,
-      initialValue: transitions == null ? 1 : 0,
-    );
-    useEffect(() {
-      if (transitions == null) return null;
-      transitions._controllers.add(controller);
-      controller.forward();
-      return () => transitions._controllers.remove(controller);
-    }, [transitions]);
-    return builder(context, controller);
+  State<ElOverlayTransition> createState() => _ElOverlayTransitionState();
+}
+
+class _ElOverlayTransitionState extends State<ElOverlayTransition> with SingleTickerProviderStateMixin {
+  OverlayTransitions? _transitions;
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+    reverseDuration: widget.reverseDuration,
+    value: _transitions == null ? 1 : 0,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = context.dependOnInheritedWidgetOfExactType<_Scope>()?.transitions;
+    if (identical(next, _transitions)) return;
+    _transitions?._controllers.remove(_controller);
+    _transitions = next;
+    if (next == null) {
+      _controller.value = 1;
+    } else {
+      next._controllers.add(_controller);
+      _controller.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(ElOverlayTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _controller
+      ..duration = widget.duration
+      ..reverseDuration = widget.reverseDuration;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _controller);
+
+  @override
+  void dispose() {
+    _transitions?._controllers.remove(_controller);
+    _controller.dispose();
+    super.dispose();
   }
 }
 

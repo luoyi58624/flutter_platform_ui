@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show PointerDownEvent;
 import 'package:flutter/widgets.dart' show Offset, TickerModeData, Widget;
 
+import '../event/event.dart' show EventFocusHost;
+
 /// 渲染宿主回读所属 Element 的唯一入口。
 ///
 /// 声明、时钟环境和焦点都由 Element 持有，渲染层只在用到时经这里读取，
 /// 不为每个视图各存一份回调；脱离 Element 独立使用的渲染对象没有宿主。
-abstract interface class RenderElementHost {
+abstract interface class RenderElementHost implements EventFocusHost {
   /// 当前声明，供内容和选区关联来源节点。
   Widget get widget;
 

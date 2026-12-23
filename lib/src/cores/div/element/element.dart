@@ -1,11 +1,12 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, internal;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerDownEvent, PointerEvent;
 import 'package:flutter/rendering.dart' show RenderErrorBox;
 import 'package:flutter/widgets.dart';
 
 import '../style/internal/benchmark_probe.dart' show BenchmarkProbe;
 
-import 'package:el_flutter/utils.dart' show ElFocusReason, ElFocusUtil;
+import '../foucs/util.dart' show ElFocusReason, ElFocusUtil;
+import '../event/event.dart' show ElEventDetails, ElGestureDetails, EventFocusTarget;
 
 import '../keep_focus.dart' show KeepFocusScope;
 import '../style/internal/content.dart';
@@ -14,11 +15,11 @@ import '../render/element_host.dart';
 import '../render/view.dart';
 import '../semantics/frame.dart';
 import '../semantics.dart' show declaresSiblingBlocking;
-import '../style.dart' show ElStyle;
+import '../style/style.dart' show ElStyle;
 import '../style/cascade/spec.dart';
 import '../style/state/state.dart';
 import '../style/dependency_scope.dart';
-import '../index.dart';
+import '../index.dart' show ElView;
 import 'content_binding.dart';
 
 part 'focus.dart';
@@ -87,6 +88,10 @@ class ElViewElement extends RenderObjectElement implements ContentElementHost, R
 
   @override
   bool? get hasPrimaryFocus => _focus?.node.hasPrimaryFocus;
+
+  @internal
+  @override
+  EventFocusTarget? get eventFocus => _focus;
 
   // --- Element lifecycle -------------------------------------------------
 

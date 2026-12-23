@@ -1,10 +1,10 @@
 # ElView
 
-盒模型、文本、样式、事件和语义的基础宿主。导入 `package:flutter/widgets.dart`、`package:el_flutter/views.dart`。
+盒模型、文本、样式、事件和语义的基础宿主。导入 `package:flutter/widgets.dart`、`package:base_ui/base_ui.dart`。
 
 视图及其渲染、文本、事件和样式实现归属本目录，内容模块、位图与探针位于 `style/internal/`。元素 `ElViewElement`、渲染对象 `ElRenderView`、解析结果 `ElResolvedStyle` 及其字段类型、长度值 `ElDimension` 从 `views.dart` 公开导出；其余内部实现由调用方直接导入所属库，不经 `internal.dart` 转导。
 
-[ElView](index.dart) · [样式声明](style.dart) · [事件声明](event.dart) · [semantics.dart](semantics.dart) · [style_context.dart](style_context.dart)
+[ElView](index.dart) · [样式声明](style/style.dart) · [事件声明](event/event.dart) · [semantics.dart](semantics.dart) · [style_context.dart](style_context.dart)
 
 ## 内容与盒模型
 
@@ -28,7 +28,7 @@ ElView(
 ### 图标与文本
 
 `ElView(child: Icons.home)` 直接按 `IconData` 排版字体图标，继承 `iconSize`、`iconColor`。`ElView(child: 'mdi:home')` 只显示文字，不解析图标名，也不会联网。
-使用 [ElIcon](../../widgets/base/icon/README.md) 的 `ElIcon.iconify('mdi:home')` 加载名称图标，或用 `ElIcon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [ElIcon 加载器](../../widgets/base/icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `ElView` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../../widgets/base/icon/README.md#绘制与缓存)。`context.el.platformIcons.close` 已经是 `IconData` 或 `ElIcon`，可直接作为 `child`，不需要再包一层。
+使用 [ElIcon](../icon/README.md) 的 `ElIcon.iconify('mdi:home')` 加载名称图标，或用 `ElIcon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [ElIcon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `ElView` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。`ElComponentProvider.of(context).icons.close` 已经是 `IconData` 或 `ElIcon`，可直接作为 `child`，不需要再包一层。
 
 ### 动态文本
 
@@ -63,9 +63,42 @@ title.value = '更新后的标题';
 `TextSpan` 安装全局显示策略。默认关闭，不改变原始 `child`。解析结果同时影响布局、选择、复制和默认语义，
 不作用于编辑器正文。不要把整个应用的文案无条件发送给远端服务。
 
+### 局部渲染配置
+
+`ElStyle.options` 使用 `ElStyleOptions` 配置当前盒子的渲染行为。它可以和 `textOptions` 同时使用，只允许在基础样式中声明，不向后代继承。
+
+```dart
+const ElView(
+  style: ElStyle(
+    options: ElStyleOptions(pixelSnap: true, physicalPixels: true),
+    border: ElBorder.all(borderWidth: 1, borderColor: Color(0xffa0a0a0)),
+    boxShadow: [BoxShadow(offset: Offset(4, 4), spreadRadius: -2, blurRadius: 1.5)],
+  ),
+  child: '菜单',
+)
+```
+
+`pixelSnap` 默认关闭。开启后，绘制时把盒子四边分别对齐到最近的物理像素，命中和容器语义边界跟随绘制。子内容随左上角平移，布局尺寸和文字排版保持不变。
+每个启用的盒子在重绘时都需要沿祖先链换算坐标。旋转、斜切和透视变换下跳过对齐。祖先只移动已有图层时，要等下次重绘才重新对齐。
+
+`physicalPixels` 默认关闭，可以独立于 `pixelSnap` 开启。开启后，边框宽度、轮廓宽度与偏移、盒阴影的偏移、扩散半径和模糊半径按物理像素声明。
+绘制时统一除以当前设备像素比，保留布局、圆角和文字的逻辑单位。上例在无额外缩放时绘制一个物理像素宽的边框。
+
+| 场景 | `pixelSnap` | `physicalPixels` |
+| --- | --- | --- |
+| Windows 125% 缩放下，菜单换个位置后边框发虚或贴边阴影忽深忽浅，装饰仍要跟随系统缩放 | 仅外框开启 | 关闭 |
+| 只需固定描边宽度或阴影参数，位置已经对齐 | 关闭 | 开启 |
+| 上例的桌面菜单，要求边缘清晰且描边固定为一个物理像素 | 仅外框开启 | 开启 |
+| 普通内容、随系统缩放的卡片、连续平移动画 | 关闭 | 关闭 |
+
+避免对长列表逐项对齐。父盒只会平移内容，填满父盒的子盒若也独立取整，右边或底边可能相差一个物理像素。
+如果已经手动将装饰参数除以设备像素比，请保留手动换算或改用 `physicalPixels`，二者只能选一个。
+
+`repaintBoundary`、`isAntiAlias`、`filterQuality`、`transformHitTests`、`ignoreSemantics` 是预留字段，目前只支持声明、复制与合并。
+
 ### 高级文本配置
 
-`ElTextOptions` 与 `ElStyle` 定义在同一个文件。 [文本配置声明](style.dart) · [内部排版与绘制](text)
+`ElTextOptions` 与 `ElStyle` 定义在同一个文件。 [文本配置声明](style/style.dart) · [内部排版与绘制](text)
 
 低频字体和段落参数统一放在 `ElStyle.textOptions`：
 
@@ -87,7 +120,7 @@ ElView(
 `leadingDistribution`、`textBaseline`。所有属性只影响当前文本，不向后代继承；未声明的值由文本引擎
 在消费时补齐。字体轴、字体回退、字体特性和单词间距保留在 ElStyle，沿用原来的继承和变体规则。
 
-这组配置只允许放在基础样式。状态、断点、`selection`、`starting` 和关键帧中的 `textOptions`
+这组配置只允许放在基础样式。状态、断点、`onSelection`、`starting` 和关键帧中的 `textOptions`
 会被拒绝，也不属于 `ElTransitionField`。常用的颜色、字号、字重、行高、字距等仍支持变体和过渡。
 `ElText` 和 `ElText.rich` 保留 Flutter `Text` 的参数形式，但不读取 `DefaultTextStyle`。
 字号、颜色、字重和对齐方式等沿 `ElView` 继承。显式 `TextStyle` 只覆盖已声明的字段；
@@ -95,7 +128,7 @@ ElView(
 
 在后代组件中，`ElView.of(context).textStyle` 读取当前级联后的正文样式，
 `ElView.of(context).selectionStyle` 读取选区的 `backgroundColor` 和 `color`。
-选区两种颜色分别沿祖先的 `ElStyle.selection` 继承，后代可以单独覆盖其中一种。
+选区两种颜色分别沿祖先的 `ElStyle.onSelection` 继承，后代可以单独覆盖其中一种。
 两种读取方式都订阅相应的样式变化。
 
 文本引擎按实际内容启用，管理自己的排版、字体监听、选区与内联子树。纯 Widget 或空内容不会创建
@@ -123,7 +156,7 @@ ElView(
 ```dart
 ElStyle(
   borderRadius: BorderRadius.circular(12),
-  focusWithin: ElStyle(
+  onFocusWithin: ElStyle(
     outline: ElOutline(
       outlineWidth: 3,
       outlineColor: Color(0xff409eff),
@@ -198,30 +231,34 @@ ElView(
   style: ElStyle(
     padding: EdgeInsets.all(12),
     bgColor: Colors.blue,
-    hovered: ElStyle(bgColor: Colors.indigo),
-    pressed: ElStyle(opacity: 0.7),
-    focusVisible: ElStyle(bgColor: Colors.deepPurple),
-    selected: ElStyle(
+    onHover: ElStyle(bgColor: Colors.indigo),
+    onTap: ElStyle(opacity: 0.7),
+    onFocusVisible: ElStyle(bgColor: Colors.deepPurple),
+    onSelected: ElStyle(
       bgColor: Colors.teal,
-      hovered: ElStyle(bgColor: Colors.green),
+      onHover: ElStyle(bgColor: Colors.green),
     ),
-    dark: ElStyle(bgColor: Colors.blueGrey),
-    disabled: ElStyle(opacity: 0.4),
+    onDark: ElStyle(bgColor: Colors.blueGrey),
+    onDisabled: ElStyle(opacity: 0.4),
   ),
   event: ElEvent(onTap: (_) {}),
   child: '交互区域',
 );
 ```
 
-`ElView.selected` 默认为 `false`，调用方通过它控制 `ElStyle.selected`。同层声明中，选中样式覆盖焦点样式，暗色与禁用样式可以继续覆盖选中样式。上例的 `selected.hovered` 在选中且悬停时生效。
+`ElView.selected` 默认为 `false`，调用方通过它控制 `ElStyle.onSelected`。同层声明中，选中样式覆盖焦点样式，暗色与禁用样式可以继续覆盖选中样式。上例的 `onSelected.onHover` 在选中且悬停时生效。
 
-`pressed` 是按压样式，点击回调写在 `event.onTap`。禁用由 `ElView(disabled: true)` 声明，直接驱动 `ElStyle.disabled`，与 `selected` 一样由视图持有。修改或移除 `event` 不改变禁用状态；只有禁用样式的节点无需创建事件派发器。进入禁用时结束自身及后代进行中的交互、清除自身悬停和按压反馈，并限制焦点获取。组件的读屏状态由 `ElSemantics` 声明，文档选区颜色使用 `ElStyle.selection`。
+`ElStyle.onTap` 定义按压期间的样式，`ElEvent.onTap` 在点击成立时调用。
 
-启用焦点后，拥有主焦点的 ElView 会在 Enter、小键盘 Enter 或空格按下时自动进入 `pressed` 状态，按键释放后退出；Esc、失焦、禁用和卸载会清理键盘反馈。键盘与指针共用按压态，单个输入释放不会清掉另一输入仍保持的反馈。样式变化由视图内部处理，不需要控制器或重建内容；是否点击及何时激活仍由现有键盘回调决定，普通 ElView 不会因此合成 event.onTap。
+禁用由 `ElView(disabled: true)` 声明，直接驱动 `ElStyle.onDisabled`，与 `selected` 一样由视图持有。修改或移除 `event` 不改变禁用状态；只有禁用样式的节点无需创建事件派发器。进入禁用时结束自身及后代进行中的交互、清除自身悬停和按压反馈，并限制焦点获取。组件的读屏状态由 `ElSemantics` 声明，文档选区颜色使用 `ElStyle.onSelection`。
+
+拥有主焦点的 ElView 会在 Enter、小键盘 Enter 或空格按下时进入 `onTap` 状态，按键释放后退出。Esc、失焦、禁用和卸载会清理键盘反馈。键盘与指针共用按压态，单个输入释放不会清掉另一输入仍保持的反馈。
+
+当主焦点视图声明了 `onTap` 时，按下 Enter 或小键盘 Enter 会在 `onKeyDown` 冒泡结束后触发一次 `onTap`，长按和松开不会重复点击。点击沿按压路径冒泡。若已自行处理 Enter，可在 `onKeyDown` 中调用 `event.preventDefault()` 取消默认点击。空格仍只提供按压反馈。
 
 键盘回调沿当前渲染祖先链冒泡，`originalEvent` 保留 Flutter `KeyEvent`。重复按键按 Flutter 的节奏派发，未声明 `onKeyRepeat` 时回退到 `onKeyDown`。主焦点节点的激活键仍可通过 `onTapDown`、`onTapUp` 和 `onTapCancel` 驱动反馈。
 
-`ElThemeMode` 作用域控制 dark；当前段落的文字语言提示通过 `style.textOptions.locale` 声明。
+`ElThemeMode` 作用域控制 onDark；当前段落的文字语言提示通过 `style.textOptions.locale` 声明。
 
 ## 主题与断点作用域
 
@@ -229,13 +266,15 @@ ElView(
 
 ```dart
 ElThemeMode(
-  brightness: isDark ? Brightness.dark : Brightness.light,
-  duration: Duration(milliseconds: 200),
+  data: ElThemeModeData(
+    brightness: isDark ? Brightness.dark : Brightness.light,
+    duration: Duration(milliseconds: 200),
+  ),
   child: ElBreakpoint(
     child: ElView(
       style: ElStyle(
         padding: EdgeInsets.all(24),
-        dark: ElStyle(bgColor: Colors.blueGrey),
+        onDark: ElStyle(bgColor: Colors.blueGrey),
         sm: ElStyle(padding: EdgeInsets.all(8)),
       ),
       child: Builder(builder: (context) => ElText(context.sm ? '窄布局' : '宽布局')),
@@ -244,11 +283,11 @@ ElThemeMode(
 );
 ```
 
-明暗与断点由独立作用域注入，ElView 不持有对应属性。ElView 只在样式（含嵌套变体）声明 dark 时订阅最近的 `ElThemeMode`，没有主题作用域时跟随平台明暗；只在声明 xs 到 xl 时按所声明的档位订阅 `ElBreakpoint`。未声明这些变体的视图不登记依赖，切换主题或改变窗口宽度时不会被触碰。
+明暗与断点由独立作用域注入，ElView 不持有对应属性。ElView 只在样式（含嵌套变体）声明 onDark 时订阅最近的 `ElThemeMode`，没有主题作用域时跟随平台明暗；只在声明 xs 到 xl 时按所声明的档位订阅 `ElBreakpoint`。未声明这些变体的视图不登记依赖，切换主题或改变窗口宽度时不会被触碰。
 
-`ElThemeMode` 的 `brightness` 必填；`duration`、`curve` 为 null 时沿用最近祖先，根作用域使用 `Duration.zero` 和线性曲线，嵌套作用域重新声明明暗不会把过渡重置为默认值。`ElThemeMode.maybeOf` 读取补齐后的 `ElThemeModeData` 并订阅变化，没有作用域时返回 null；等价配置不通知。作用域支持 `InheritedTheme.captureAll`，浮层保留打开位置补齐后的明暗与过渡。
+`ElThemeMode` 接收 `data: ElThemeModeData(...)`。明暗、时长、曲线为 null 时逐项继承祖先，根作用域默认跟随平台明暗，使用 `Duration.zero` 和 `Curves.linear`。`ElThemeMode.maybeOf` 读取补齐后的 `ElThemeModeData` 并订阅变化，没有作用域时返回 null。等价配置不通知。作用域支持 `InheritedTheme.captureAll`，浮层保留打开位置补齐后的明暗与过渡。
 
-明暗变化的当帧，`ElThemeMode.switchingOf` 返回该作用域的配置；它不登记依赖，帧末自动清除，首次挂载和只修改过渡参数都不算切换。ElView 在这一帧内的样式变化统一使用作用域的时长和曲线，包括按 `context.isDark` 派生样式而重建、本身未声明 dark 的视图；普通按压等交互仍使用组件自己的 transition。
+明暗变化的当帧，`ElThemeMode.switchingOf` 返回该作用域的配置；它不登记依赖，帧末自动清除，首次挂载和只修改过渡参数都不算切换。ElView 在这一帧内的样式变化统一使用作用域的时长和曲线，包括按 `context.isDark` 派生样式而重建、本身未声明 onDark 的视图；普通按压等交互仍使用组件自己的 transition。
 
 `ElBreakpointData` 的默认上界为 320/640/1024/1920/2560，xs 到 xl 是上界判断，小屏可同时命中多个档位。`data` 为 null 时沿用最近作用域的整组配置，声明时整组替换，不逐字段合并祖先：
 
@@ -259,9 +298,9 @@ ElThemeMode(
 
 ## 状态读取
 
-`ElView.of(context)` 和 `context.el` 都读取最近的祖先 ElView，访问哪项就订阅哪项。导入 `package:el_flutter/extensions.dart` 后，`context.el.hasPressed` 等价于 `ElView.of(context).hasPressed`。
+`ElView.of(context)` 读取最近的祖先 ElView，访问哪项就订阅哪项。例如，`ElView.of(context).hasTap` 在指针或键盘按压期间为 `true`。
 
-两种写法都支持 `hasHover`、`hasPressed`、`hasFocus`、`hasFocusWithin`、`hasFocusVisible`、`isSelected`、`isDisabled`。`hasFocus` 只表示自身拥有主焦点，`hasFocusWithin` 也包含后代持有焦点的情况。
+可读取的状态包括 `hasHover`、`hasTap`、`hasFocus`、`hasFocusWithin`、`hasFocusVisible`、`isSelected`、`isDisabled`。`hasFocus` 只表示自身拥有主焦点，`hasFocusWithin` 也包含后代持有焦点的情况。
 
 需要读取当前视图时，在它的 `Builder` 后代中调用。可能没有祖先 ElView 时使用 `ElView.maybeOf(context)`。明暗与断点通过 `context.el.isDark`、`ElThemeMode.maybeOf`、`context.sm` 或 `ElBreakpoint.matchOf` 读取。
 
@@ -270,7 +309,7 @@ ElThemeMode(
 组件需要的样式能力集中在 `ElStyle` 的静态成员上：
 
 ```dart
-ElStyle.hasFocusStyle(style);         // 样式或嵌套变体声明了 focused / focusVisible
+ElStyle.hasFocusStyle(style);         // 样式或嵌套变体声明了 onFocus / onFocusVisible
 ElStyle.resolveLength('50%', extent); // 数字或百分比换算成逻辑像素，auto 与无效值返回 null
 ElStyle.toTextStyle(style);           // 自身声明的文字字段转为 TextStyle，不含继承值
 ```
@@ -288,7 +327,7 @@ expect(render.committedResolvedStyle.box.bgColor, color);
 ElView(
   style: ElStyle(
     vars: {'primary': Colors.blue},
-    dark: ElStyle(vars: {'primary': Colors.green}),
+    onDark: ElStyle(vars: {'primary': Colors.green}),
   ),
   child: Builder(builder: (context) {
     final primary = ElView.of(context).getVar<Color>('primary');
@@ -353,15 +392,20 @@ ElView(
 );
 ```
 
-| 事件组 | 常用入口 |
-| --- | --- |
-| 指针 | onPointerDown / Move / Up / Cancel，Enter / Exit / Hover，Signal 与 PanZoom |
-| 点击 | onTap / onDoubleTap / onSecondaryTap，onTapDown / Up / Cancel |
-| 拖动 | onDragStart / Update / End / Cancel，及 Horizontal / Vertical 方向组 |
-| 变换 | onScaleStart / Update / End / Cancel、onRotationUpdate |
-| 键盘与焦点 | onKeyDown / Repeat / Up、onFocus / onBlur |
+普通回调的参数类型由回调名决定。只需要控制传播、默认动作或焦点时，可以用 `ElEventDetails` 接收多种事件。需要具体数据时，让 Dart 推断参数类型，或显式声明对应的子类。
 
-回调名表明当前事件。共用处理函数时，可以在注册回调时传入各自的操作。需要区分原始输入时，可读取 `event.originalEvent`，例如判断它是否为 `KeyRepeatEvent`。
+| 事件组 | 常用入口 | 参数类型 | 常用数据 |
+| --- | --- | --- | --- |
+| 指针 | `onPointerDown`、`onPointerMove`、`onPointerSignal`、进入与离开 | `ElPointerEventDetails` | `pointerEvent`、`localPosition`、`delta` |
+| 触控板 | `onPointerPanZoomUpdate` | `ElPanZoomEventDetails` | `delta`、`scale`、`rotation` |
+| 点击 | `onTapDown`、`onTapUp`、`onTap`、连击及侧键 | `ElTapEventDetails` | `tapCount`、`pointerEvent`、`keyEvent` |
+| 长按 | `onLongPress` | `ElLongPressEventDetails` | 按下时的指针与位置 |
+| 拖拽 | `onDragDown`、`onDragStart`、`onDragUpdate`、`onDragEnd` 及轴向回调 | `ElDragEventDetails` | `dragOffset`、`dragAxis`、`remainingDelta`、`velocity` |
+| 缩放与旋转 | `onScaleStart`、`onScaleUpdate`、`onScaleEnd`、`onRotationUpdate` | `ElScaleEventDetails` | 触点焦点、`scale`、`rotation`、`logScaleVelocity` |
+| 键盘 | `onKeyDown`、`onKeyRepeat`、`onKeyUp` | `ElKeyEventDetails` | `logicalKey`、`physicalKey`、`character` |
+| 焦点 | `onFocus`、`onBlur` | `ElFocusEventDetails` | `focusReason`、`localPosition` |
+
+例如，原来在 `onTap` 中读取的 `event.logicalKey` 改为 `event.keyEvent?.logicalKey`。点击和长按共用的位置处理函数可以接收 `ElGestureDetails`。需要单独保存回调时可以声明 `ElEventHandler<ElTapEventDetails>`。
 
 普通事件默认从内向外冒泡。先派发原始指针，主键再依次建立拖拽、点击与缩放候选。右键、中键、前进和后退键各有独立的按下、抬起和点击，不激活主键按压样式。鼠标进入和离开只通知这次实际跨越边界的节点。键盘和焦点沿渲染祖先链派发，激活键的 TapDown / Up 也会冒泡，只有主焦点节点持有键盘按压态。
 
@@ -379,7 +423,13 @@ ElView(
 | 手势更新回调 | 只截断本次同类更新，缩放和旋转分别控制 |
 | `onDragEnd` / `onScaleEnd` | 已开始的外层手势分别收到 `onDragCancel` / `onScaleCancel`，不会正常提交 |
 
-**取消通知不能截断。** 每个需要取消的参与者独立收到一次对应通知。所有 Cancel 回调接收 `ElEventInfo`，没有 `stopPropagation()`。需要释放监听、清理临时状态的组件应同时处理 End 和 Cancel，把提交逻辑留在 End。独占手势可在 Down 或 Start 截断。嵌套右键菜单在内层 `onSecondaryTapDown` 接管，避免外层菜单先打开。`preventDefault()` 只拒绝默认动作，`eagerGesture()` 用于认领指针。
+**取消通知不能截断。** 每个需要取消的参与者独立收到一次对应通知。取消回调直接接收 Flutter 输入，没有 `stopPropagation()`。
+
+- `onPointerCancel` 接收 `PointerCancelEvent`。设备移除或节点提前退出时会补发取消。
+- `onTapCancel` 接收 `PointerEvent?`。例如鼠标移出时可以检查 `event is PointerMoveEvent`，键盘激活取消时为 `null`。
+- 拖拽和缩放取消接收触发取消的 `PointerEvent`。需要累计位移时，在 `onDragUpdate` 保存 `dragOffset`。
+
+需要释放监听、清理临时状态的组件应同时处理 End 和 Cancel，把提交逻辑留在 End。独占手势可在 Down 或 Start 截断。嵌套右键菜单在内层 `onSecondaryTapDown` 接管，避免外层菜单先打开。`preventDefault()` 只拒绝默认动作，`eagerGesture()` 用于认领指针。
 
 子控件的点击默认向外冒泡。需要独立操作时，用 `ElStopPropagation` 包裹子控件。
 
@@ -392,7 +442,7 @@ ElCard(
 );
 ```
 
-`ElStopPropagation` 在 `onTapDown` 调用 `event.stopPropagation()`。外层仍接收原始指针和拖拽，不会因本次主键按下激活 `ElStyle.pressed`。仅声明按压样式的节点也遵守传播范围，无需注册点击回调。
+`ElStopPropagation` 在 `onTapDown` 调用 `event.stopPropagation()`。外层仍接收原始指针和拖拽，不会因本次主键按下激活 `ElStyle.onTap`。仅声明按压样式的节点也遵守传播范围，无需注册点击回调。
 
 Web 上，命中路径中的 `onSecondaryTapDown`、`onSecondaryTapUp` 或 `onSecondaryTap` 接管当前右键时，会取消这次浏览器原生菜单。没有有效右键监听的区域由浏览器处理。
 
@@ -402,7 +452,24 @@ Web 上，命中路径中的 `onSecondaryTapDown`、`onSecondaryTapUp` 或 `onSe
 
 `longPressCancelDistance` 控制长按识别前允许偏离按下位置的距离，默认使用 `kTouchSlop`。移出容差后即使移回也不会恢复长按，点击仍按 `tapCancelDistance` 判断。嵌套节点显式设置不同的 `longPressDelay` 时，最先满足延迟的候选优先。延迟相同或外层未指定延迟时，长按仍由内向外冒泡。
 
-focusNode 传入后由调用方持有并 dispose；未传时，自动聚焦、焦点样式或键盘回调可触发内部节点创建。`autofocus: true` 向最近的 Flutter FocusScope 登记一次：作用域已有焦点时不抢焦点，多个节点按登记顺序处理；初始禁用时延后到启用再登记，移入新作用域时重新登记。普通 ElView 自动聚焦不会添加按钮语义或合成点击动作。需要标准按钮键盘行为优先用 [ElButton](../../components/basic/button.dart)。ElSemantics 声明 label、role、状态和动作；`ElSemantics(container: true, explicitChildNodes: true)` 可建立保留后代节点的区域容器。
+声明 `onFocus` 或 `onFocusVisible` 样式后，ElView 会自动管理焦点节点。也可以传入自己的 `focusNode`，由调用方负责释放。仅声明 `onFocusWithin` 的容器只跟踪后代焦点。
+
+```dart
+ElView(
+  style: ElStyle(onFocus: ElStyle(bgColor: Color(0xffffffff))),
+  event: ElEvent(
+    onPointerEnter: (e) => e.requestFocus(),
+    onPointerExit: (e) => e.unfocus(),
+  ),
+  child: '刷新',
+);
+```
+
+在同步回调中，`e.hasPrimaryFocus` 表示当前接收事件的视图自身持有主焦点，`e.hasFocus` 也包含后代持焦的情况。事件冒泡时，两者随接收者切换。`e.nextFocus()` 和 `e.previousFocus()` 按 Flutter 的遍历策略移动焦点。没有焦点节点或回调已结束时，查询和遍历返回 `false`，请求和释放焦点不生效。Flutter 异步提交焦点变更，可在 `onFocus` 和 `onBlur` 中观察结果。
+
+`autofocus: true` 向最近的 Flutter FocusScope 登记一次。作用域已有焦点时不抢焦点，多个节点按登记顺序处理，初始禁用时延后到启用再登记，移入新作用域时重新登记。自动聚焦本身不会触发点击或添加按钮语义。
+
+ElSemantics 声明 label、role、状态和动作。`ElSemantics(container: true, explicitChildNodes: true)` 可建立保留后代节点的区域容器。
 
 模态内容用 `ElSemantics(blockPreviousSemantics: blocked)` 动态屏蔽同一边界内先绘制的兄弟语义。关闭时也显式传入 `false`，使阻断宿主与内容边界保持稳定，切换不会重挂子组件；普通语义声明沿用原有渲染结构。
 
@@ -624,7 +691,7 @@ if (FieldMask.and(changedMask, paintAffectingMask).isNotEmpty) {
 
 ## 7. 绘制快速路径与资源复用
 
-**源码：** `render/paint_controller.dart`、`render/view.dart`、`render/box_painter.dart`、`style.dart`。
+**源码：** `render/paint_controller.dart`、`render/view.dart`、`render/box_painter.dart`、`style/style.dart`。
 
 ### 7.1 OP 位图与零装饰直通
 

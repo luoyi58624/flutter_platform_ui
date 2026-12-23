@@ -1,5 +1,3 @@
-import 'package:el_flutter/utils.dart' show ElFocusReason;
-
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -8,11 +6,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
+import '../foucs/util.dart' show ElFocusReason;
 import '../style/internal/benchmark_probe.dart';
 
 import 'browser_context_menu.dart' if (dart.library.js_interop) 'browser_context_menu_web.dart';
 
-import '../event.dart';
+import 'event.dart';
 
 import 'drag_pointer_lock.dart';
 
@@ -48,7 +47,7 @@ class EventDispatcher {
   }
 
   static final _hosts = Expando<EventDispatcher>('ElEvent host');
-  static final _raw = Expando<ElEventDetails>('ElEvent input');
+  static final _raw = Expando<ElPointerEventDetails>('ElEvent input');
   static final _routes = <int, _Route>{};
 
   // 路线之外仍持有按压、连击或键盘状态的宿主；子树结清只需查它们和在途路线。
@@ -93,7 +92,7 @@ class EventDispatcher {
   ValueChanged<bool>? onTapChanged;
 
   /// 特殊绘制宿主可调整事件的局部坐标。
-  Offset Function(RenderBox, Offset, ElEventDetails?)? localPositionResolver;
+  Offset Function(RenderBox, Offset, ElPositionedEventDetails?)? localPositionResolver;
 
   /// 宿主的点击边界（圆角、裁剪与变换），默认使用布局盒。
   bool Function(Offset global)? hitBoundsContainsGlobal;
@@ -158,7 +157,7 @@ class EventDispatcher {
     if (previous?.propagationStopped == true) return false;
     _raw[original] =
         (previous ??
-              ElEventDetails(
+              ElPointerEventDetails(
                 originalEvent: original,
                 globalPosition: input.position,
                 localPosition: input.localPosition,
@@ -341,15 +340,34 @@ class EventDispatcher {
     // 只有路线内的输入需要身份比对，随路线结束清空；悬停与指针信号不保留事件对象。
     if (input is! PointerHoverEvent && input is! PointerSignalEvent) _lastInput = original;
     _position = _pointerPosition(input);
+    // 取消通知逐节点送达，不写入共享的传播状态。
+    if (input is PointerCancelEvent) return _call(_event?.onPointerCancel, input);
+    if (input is PointerRemovedEvent) {
+      return _cancelPointer(input, input.position, input.timeStamp);
+    }
+    if (input is PointerPanZoomUpdateEvent) {
+      final handler = _event?.onPointerPanZoomUpdate;
+      if (handler == null) return;
+      final global = _position;
+      final details = ElPanZoomEventDetails(
+        originalEvent: input,
+        globalPosition: global,
+        localPosition: _local(global),
+        buttons: input.buttons,
+        pointerCount: activePointerCount,
+        delta: input.panDelta,
+        localDelta: _localDelta(global, input.panDelta),
+      )..resolveLocalDelta((value) => _localDelta(global, value));
+      _prepareRaw(original, details, previous);
+      return _invoke(handler, details);
+    }
     var details = previous;
     // 没有原始事件监听时只更新输入位置，点击节点不为每次 Move 构建无用详情与坐标闭包。
     final handler = switch (input) {
       PointerDownEvent() => _event?.onPointerDown,
       PointerMoveEvent() => _event?.onPointerMove,
       PointerUpEvent() => _event?.onPointerUp,
-      PointerCancelEvent() || PointerRemovedEvent() => _event?.onPointerCancel,
       PointerPanZoomStartEvent() => _event?.onPointerPanZoomStart,
-      PointerPanZoomUpdateEvent() => _event?.onPointerPanZoomUpdate,
       PointerPanZoomEndEvent() => _event?.onPointerPanZoomEnd,
       PointerHoverEvent() => _event?.onPointerHover,
       PointerSignalEvent() => _event?.onPointerSignal,
@@ -357,20 +375,10 @@ class EventDispatcher {
     };
     if (handler != null) {
       details = _pointer(input, position: _position);
-      if (previous != null) {
-        if (previous.defaultPrevented) details.preventDefault();
-        if (previous.focusPreserved) details.preserveFocus();
-        if (input is! PointerMoveEvent) {
-          details.remainingDelta = previous.remainingDelta;
-          details.remainingLocalDelta = _localDelta(_position, previous.remainingDelta);
-        }
-      }
-      // 取消是逐节点通知，不能沿用普通事件的传播标记。
-      final cancel = input is PointerCancelEvent || input is PointerRemovedEvent;
-      if (!cancel) _raw[original] = details;
+      _prepareRaw(original, details, previous);
       final revision = _revision;
       final shape = _shape;
-      _invoke(handler, details, cancel: cancel);
+      _invoke(handler, details);
       // 移动回调中换了监听，本次移动仍归旧声明，新声明从下一次移动起拖。
       if (input is PointerMoveEvent && revision != _revision && shape != _shape) {
         final drags = _routes[input.pointer]?._drags;
@@ -385,6 +393,35 @@ class EventDispatcher {
         (event) => event.respond(allowPlatformDefault: false),
       );
     }
+  }
+
+  void _prepareRaw(PointerEvent original, ElPointerEventDetails details, ElPointerEventDetails? previous) {
+    if (previous != null) {
+      if (previous.defaultPrevented) details.preventDefault();
+      if (previous.focusPreserved) details.preserveFocus();
+      if (original is! PointerMoveEvent) {
+        details.remainingDelta = previous.remainingDelta;
+        details.remainingLocalDelta = _localDelta(_position, previous.remainingDelta);
+      }
+    }
+    _raw[original] = details;
+  }
+
+  /// 设备移除或当前节点提前退出时，沿用原指针身份补发取消。
+  void _cancelPointer(PointerEvent source, Offset position, Duration timeStamp) {
+    final handler = _event?.onPointerCancel;
+    if (handler == null) return;
+    _call(
+      handler,
+      PointerCancelEvent(
+        pointer: source.pointer,
+        device: source.device,
+        kind: source.kind,
+        position: position,
+        timeStamp: timeStamp,
+        viewId: source.viewId,
+      ),
+    );
   }
 
   // MouseTracker 从外向内报告进入；同一输入只收集真正跨越边界的宿主。
@@ -416,7 +453,7 @@ class EventDispatcher {
   }
 
   // 仅阻止事件回调。每个渲染宿主仍然独立维护自己的悬停状态。
-  void _dispatchBoundary(ElEventHandler? handler, PointerEvent event) {
+  void _dispatchBoundary(ElEventHandler<ElPointerEventDetails>? handler, PointerEvent event) {
     if (handler == null) return;
     final source = event.original ?? event;
     final previous = _raw[source];
@@ -433,28 +470,21 @@ class EventDispatcher {
     _ => input.position,
   };
 
-  ElEventDetails _pointer(PointerEvent input, {Offset? position, int? buttons, int count = 0}) {
+  ElPointerEventDetails _pointer(PointerEvent input, {Offset? position}) {
     final global = position ?? _pointerPosition(input);
-    final delta = switch (input) {
-      PointerScrollEvent() => input.scrollDelta,
-      PointerPanZoomUpdateEvent() => input.panDelta,
-      _ => input.delta,
-    };
-    return ElEventDetails(
+    final delta = input is PointerScrollEvent ? input.scrollDelta : input.delta;
+    return ElPointerEventDetails(
       originalEvent: input,
       globalPosition: global,
       localPosition: _local(global),
       delta: delta,
       localDelta: _localDelta(global, delta),
-      buttons: buttons ?? input.buttons,
-      tapCount: count,
+      buttons: input.buttons,
       pointerCount: activePointerCount,
-      scale: input is PointerPanZoomUpdateEvent ? input.scale : 1,
-      rotation: input is PointerPanZoomUpdateEvent ? input.rotation : 0,
     )..resolveLocalDelta((value) => _localDelta(global, value));
   }
 
-  Offset _local(Offset position, [ElEventDetails? details]) {
+  Offset _local(Offset position, [ElPositionedEventDetails? details]) {
     if (!_render.attached) return details?.localPosition ?? position;
     return localPositionResolver?.call(_render, position, details) ?? _render.globalToLocal(position);
   }
@@ -462,11 +492,25 @@ class EventDispatcher {
   Offset _localDelta(Offset end, Offset delta) =>
       delta == Offset.zero ? Offset.zero : _local(end) - _local(end - delta);
 
-  void _invoke(ElEventHandler? handler, ElEventDetails details, {bool cancel = false, _ScaleState? scale}) {
+  void _invoke<T extends ElEventDetails>(ElEventHandler<T>? handler, T details, {_ScaleState? scale}) {
     if (_disposed || handler == null) return;
-    if (!cancel) _bindOwnership(details, scale);
+    if (details is ElGestureDetails) _bindOwnership(details, scale);
+    // 冒泡会复用事件，焦点只属于正在执行回调的宿主。
+    if (_render is EventFocusHost && _render.attached && !disabled) {
+      details.bindFocus((_render as EventFocusHost).eventFocus);
+    }
     try {
-      handler(details);
+      _call(handler, details);
+    } finally {
+      details.bindFocus(null);
+    }
+  }
+
+  /// 取消回调直接使用 Flutter 输入，和普通回调共享异常隔离。
+  void _call<T>(void Function(T)? handler, T event) {
+    if (_disposed || handler == null) return;
+    try {
+      handler(event);
     } catch (error, stack) {
       FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'ElEvent'));
     }
@@ -484,7 +528,7 @@ class EventDispatcher {
   }) => _notifyFocusChanged(focused, reason: reason, globalPosition: globalPosition, localPosition: localPosition);
 
   /// 转发键盘事件与激活键的按压状态。
-  ElEventDetails? notifyKeyEvent(KeyEvent event) => _notifyKeyEvent(event);
+  ElKeyEventDetails? notifyKeyEvent(KeyEvent event) => _notifyKeyEvent(event);
 
   /// 结束宿主跟踪的输入和反馈。
   void cancelAllPendingAtLastPosition() {

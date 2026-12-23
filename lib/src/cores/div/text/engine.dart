@@ -18,7 +18,7 @@ import '../style/internal/content.dart';
 import '../element/content_binding.dart';
 import '../style/internal/field_spec.dart';
 
-import '../style.dart';
+import '../style/style.dart';
 
 import '../style/resolved/style.dart';
 import '../render/content_sizes.dart';
@@ -74,22 +74,26 @@ class TextContent {
   final InlineSpan span;
   final List<WidgetSpan> spans;
 
+  /// 混排内容共用相同的占位、基线和空值规则。
+  static List<InlineSpan> inlineChildren(Iterable items) => items.where((item) => item != null).map(_convert).toList();
+
+  static InlineSpan _convert(Object? item) => switch (item) {
+    InlineSpan span => span,
+    // 内联文本按真实基线对齐，bottom 会把子行盒再叠加一次父行 descent。
+    Widget widget => WidgetSpan(
+      alignment: widget is ElView ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
+      baseline: widget is ElView ? TextBaseline.alphabetic : null,
+      child: widget,
+    ),
+    IconData icon => WidgetSpan(child: ElView(child: icon)),
+    Iterable items => TextSpan(children: inlineChildren(items)),
+    _ => TextSpan(text: item?.toString() ?? ''),
+  };
+
   /// 挂载与排版共用占位顺序，只在内容变化时转换。
   factory TextContent.parse(Object? value) {
     if (value is String) return TextContent._(TextSpan(text: value), const []);
-    InlineSpan convert(Object? item) => switch (item) {
-      InlineSpan span => span,
-      // 内联文本按真实基线对齐，bottom 会把子行盒再叠加一次父行 descent。
-      Widget widget => WidgetSpan(
-        alignment: widget is ElView ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
-        baseline: widget is ElView ? TextBaseline.alphabetic : null,
-        child: widget,
-      ),
-      IconData icon => WidgetSpan(child: ElView(child: icon)),
-      Iterable items => TextSpan(children: items.where((item) => item != null).map(convert).toList()),
-      _ => TextSpan(text: item?.toString() ?? ''),
-    };
-    final span = value is IconData ? TextSpan(text: String.fromCharCode(value.codePoint)) : convert(value);
+    final span = value is IconData ? TextSpan(text: String.fromCharCode(value.codePoint)) : _convert(value);
     final spans = <WidgetSpan>[];
     span.visitChildren((child) {
       if (child is WidgetSpan) spans.add(child);

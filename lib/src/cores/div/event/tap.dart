@@ -16,6 +16,23 @@ abstract final class _TapSlop {
 }
 
 extension _TapEvents on EventDispatcher {
+  ElTapEventDetails _tapDetails(PointerEvent input, {int? buttons, int count = 0}) => ElTapEventDetails(
+    originalEvent: input,
+    globalPosition: input.position,
+    localPosition: _local(input.position),
+    buttons: buttons ?? input.buttons,
+    tapCount: count,
+    pointerCount: activePointerCount,
+  );
+
+  ElLongPressEventDetails _longPressDetails(PointerEvent down) => ElLongPressEventDetails(
+    originalEvent: down,
+    globalPosition: down.position,
+    localPosition: _local(down.position),
+    buttons: down.buttons,
+    pointerCount: activePointerCount,
+  );
+
   bool _allowsLongPress(PointerDeviceKind kind) => _longPressDevices?.contains(kind) ?? true;
 
   /// 只监听长按时，排除的设备不参与主键竞争。同一宿主的点击和其他按键仍然有效。
@@ -154,7 +171,7 @@ final class _RouteTaps {
   /// 派发按下并登记连击与长按。
   void begin(List<EventDispatcher> hosts, PointerDownEvent input, List<EventDispatcher> path) {
     eligible = hosts;
-    // 按实际命中顺序进入 TapDown（包括只有 pressed 样式、没有点击回调的节点）。
+    // 按实际命中顺序进入 TapDown（包括只有 onTap 样式、没有点击回调的节点）。
     // path 是按下时的快照，回调中卸载节点不会改变截断下标。
     final stop = _Route._bubble(
       path,
@@ -166,7 +183,7 @@ final class _RouteTaps {
         kPrimaryButton => event.onTapDown,
         _ => null,
       },
-      (host) => host._pointer(input),
+      (host) => host._tapDetails(input),
       prepare: (host) {
         if (!route.hosts.contains(host) || !route._allowsRaw(host) || host._drag != null) return false;
         final candidate = eligible.contains(host);
@@ -185,7 +202,7 @@ final class _RouteTaps {
       final stop = _Route._bubble(
         hosts,
         (e) => count == 2 ? e.onDoubleTapDown : e.onTripleTapDown,
-        (host) => host._pointer(input, count: count),
+        (host) => host._tapDetails(input, count: count),
       );
       if (stop >= 0) (_blockedMultiTap ??= {}).addAll(hosts.skip(stop + 1));
     }
@@ -256,12 +273,13 @@ final class _RouteTaps {
       host._show(inside);
     }
     if (!_primary) return;
-    final handler = inside ? host._event?.onTapDown : host._event?.onTapCancel;
+    if (!inside) return host._call(host._event?.onTapCancel, event);
+    final handler = host._event?.onTapDown;
     if (handler == null) return;
-    final path = inside ? route.hosts.toList() : null;
-    final details = host._pointer(event);
-    host._invoke(handler, details, cancel: !inside);
-    if (path != null && details.propagationStopped) _blockOutside(path, path.indexOf(host));
+    final path = route.hosts.toList();
+    final details = host._tapDetails(event);
+    host._invoke(handler, details);
+    if (details.propagationStopped) _blockOutside(path, path.indexOf(host));
   }
 
   /// 松手前按最终位置再核对一次候选。
@@ -290,7 +308,7 @@ final class _RouteTaps {
         kPrimaryButton => event.onTapUp,
         _ => null,
       },
-      (host) => host._pointer(event, buttons: route.down.buttons),
+      (host) => host._tapDetails(event, buttons: route.down.buttons),
       prepare: (host) {
         if (host._pressed == route.pointer) host._release(tapped: outside?.contains(host) != true);
         // 释放反馈可以同步更换监听，派发前再检查本次按下的资格。
@@ -319,8 +337,8 @@ final class _RouteTaps {
   void fire(PointerUpEvent up) {
     final down = route.down;
     // 松手后的竞技场裁决或连击延迟可能晚于路线清理，点击必须自行保留按下来源。
-    ElEventDetails details(EventDispatcher host, PointerEvent input, {int count = 0}) =>
-        host._pointer(input, buttons: down.buttons, count: count)..bindEagerSource(host, down);
+    ElTapEventDetails details(EventDispatcher host, PointerEvent input, {int count = 0}) =>
+        host._tapDetails(input, buttons: down.buttons, count: count)..bindEagerSource(host, down);
     final hosts = eligible.where((host) => host._live).toList();
     eligible = [];
     if (!_primary) {
@@ -377,11 +395,11 @@ final class _RouteTaps {
       _scheduleLongPress(deadline);
       return;
     }
-    final details = <ElEventDetails>[];
+    final details = <ElLongPressEventDetails>[];
     final stop = _Route._bubble(
       owners,
       (event) => event.onLongPress,
-      (host) => (details..add(host._pointer(route.down))).last,
+      (host) => (details..add(host._longPressDetails(route.down))).last,
     );
     // 业务拒绝默认动作时不认领指针，点击资格保留。
     if (details.any((details) => details.defaultPrevented)) return;
@@ -395,7 +413,7 @@ final class _RouteTaps {
     host._resetTaps();
     if (host._pressed == route.pointer) host._release();
     if (_primary && outside?.contains(host) != true && host._event?.onTapCancel != null) {
-      host._invoke(host._event?.onTapCancel, host._pointer(route.last), cancel: true);
+      host._call(host._event?.onTapCancel, route.last);
     }
   }
 

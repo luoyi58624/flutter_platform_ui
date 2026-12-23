@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 import 'chain.dart' show ElNestedScrollParent, NestedScrollNode;
 
@@ -9,7 +8,7 @@ import 'chain.dart' show ElNestedScrollParent, NestedScrollNode;
 /// onNestedPostScroll，松手速度交给 onNestedPreFling。多层嵌套时 pre 由外到内、post 由内到外。
 /// 只有真正持有本次拖动的 ElScroll 会驱动它上方的协作方；内层贴边把手势交给外层后，
 /// 包在内外层之间的协作方不参与。
-class ElNestedScroll extends HookWidget {
+class ElNestedScroll extends StatefulWidget {
   /// 为 [child] 子树注册一个协作方。
   const ElNestedScroll({super.key, required this.parent, required this.child});
 
@@ -20,16 +19,25 @@ class ElNestedScroll extends HookWidget {
   final Widget child;
 
   @override
+  State<ElNestedScroll> createState() => _ElNestedScrollState();
+}
+
+class _ElNestedScrollState extends State<ElNestedScroll> {
+  late final node = NestedScrollNode(parent: widget.parent);
+
+  @override
+  void dispose() {
+    // 进行中的手势可能仍持有这条链，避免回调已销毁的协作方。
+    node.detached = true;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final node = useMemoized(() => NestedScrollNode(parent: parent));
-    useEffect(() {
-      // 进行中的手势可能仍持有这条链，卸载后标记失效，避免回调已销毁的协作方。
-      return () => node.detached = true;
-    }, const []);
     node
-      ..parent = parent
+      ..parent = widget.parent
       ..outer = context.dependOnInheritedWidgetOfExactType<_NestedScrollScope>()?.node;
-    return _NestedScrollScope(node: node, child: child);
+    return _NestedScrollScope(node: node, child: widget.child);
   }
 }
 

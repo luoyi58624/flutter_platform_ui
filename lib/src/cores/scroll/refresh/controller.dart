@@ -64,7 +64,7 @@ final class _RefreshMotion extends ElNestedScrollParent {
   // 刷新器变化在下一次状态变化时进入快照。
   late final _snapshot = ValueNotifier(_compose());
 
-  /// 本 Sliver 需要占出的真实滚动范围。
+  /// 刷新指示器需要占出的真实滚动范围。
   double get gap => refresher.movesContent ? _pulled : 0;
 
   /// 是否需要绘制指示器。

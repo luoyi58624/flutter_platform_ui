@@ -34,7 +34,7 @@ class MenuScope extends InheritedWidget {
       onExit != oldWidget.onExit;
 }
 
-/// 在指针按下时关闭唯一活动的根菜单，子菜单沿用同一个命中记录。
+/// 在菜单外按下或滚动时关闭根菜单，子菜单沿用同一个命中记录。
 final class MenuPointerDismiss {
   MenuPointerDismiss(this._close, this._focusOutside);
 
@@ -43,7 +43,7 @@ final class MenuPointerDismiss {
   final VoidCallback _close;
   final FocusNode? Function() _focusOutside;
   PointerRoute? _route;
-  PointerEvent? _insideDown;
+  PointerEvent? _insideEvent;
 
   static FocusNode? get focusOutside => _active == null ? FocusManager.instance.primaryFocus : _active!._focusOutside();
 
@@ -64,23 +64,18 @@ final class MenuPointerDismiss {
     if (route == null) return;
     _route = null;
     if (_active == this) _active = null;
-    _insideDown = null;
+    _insideEvent = null;
     GestureBinding.instance.pointerRouter.removeGlobalRoute(route);
   }
 
   void markInside(PointerEvent event) {
-    if (_route != null && event is PointerDownEvent) _insideDown = event.original ?? event;
+    if (_route != null) _insideEvent = event.original ?? event;
   }
 
   void _handlePointer(PointerEvent event) {
-    // 滚轮与触控板滚动不依赖触发元素，也不区分指针当前是否在面板内。
-    if (event is PointerScrollEvent || event is PointerPanZoomStartEvent) {
-      _close();
-      return;
-    }
-    if (event is! PointerDownEvent) return;
-    final inside = identical(_insideDown, event.original ?? event);
-    _insideDown = null;
+    if (event is! PointerDownEvent && event is! PointerScrollEvent && event is! PointerPanZoomStartEvent) return;
+    final inside = identical(_insideEvent, event.original ?? event);
+    _insideEvent = null;
     if (!inside) _close();
   }
 }

@@ -3,26 +3,26 @@ import 'package:flutter/widgets.dart';
 
 /// 向后代注入明暗与主题切换的统一过渡。
 ///
-/// [duration] 与 [curve] 为 null 时沿用最近祖先的配置，根作用域使用 [Duration.zero] 与 [Curves.linear]，
-/// 嵌套作用域重新声明明暗时不会把过渡重置为默认值。注入内容支持 [InheritedTheme.captureAll]，
+/// [data] 中未指定的字段逐项继承祖先。根作用域默认跟随平台明暗，使用 [Duration.zero]
+/// 和 [Curves.linear]。注入内容支持 [InheritedTheme.captureAll]，
 /// 浮层保留打开位置的明暗与过渡。
 ///
-/// [ElView] 只在样式声明 dark 变体时订阅明暗；切换当帧内重建的视图按 [switchingOf] 统一过渡。
+/// [ElView] 只在样式声明 onDark 变体时订阅明暗；切换当帧内重建的视图按 [switchingOf] 统一过渡。
 class ElThemeMode extends StatelessWidget {
   /// 创建主题作用域。
-  const ElThemeMode({super.key, required this.brightness, this.duration, this.curve, required this.child});
+  const ElThemeMode({super.key, required this.data, required this.child});
 
-  /// 当前作用域的亮度，如果你要让后代 ElView 主题跟随平台，可以传递 [MediaQuery.platformBrightnessOf]。
-  final Brightness brightness;
-
-  /// 主题切换的统一过渡时长，null 时沿用祖先，根作用域为 [Duration.zero]。
-  final Duration? duration;
-
-  /// 主题切换的统一过渡曲线，null 时沿用祖先，根作用域为 [Curves.linear]。
-  final Curve? curve;
+  /// 当前作用域覆盖的主题配置。
+  final ElThemeModeData data;
 
   /// 使用此主题的子树。
   final Widget child;
+
+  /// 当前主题是否为暗色
+  static bool isDark(BuildContext context) =>
+      (ElThemeMode.maybeOf(context)?.brightness ??
+          MediaQuery.platformBrightnessOf(context)) ==
+      .dark;
 
   /// 读取并订阅最近作用域补齐后的配置，没有作用域时返回 null。
   static ElThemeModeData? maybeOf(BuildContext context) =>
@@ -32,44 +32,58 @@ class ElThemeMode extends StatelessWidget {
   ///
   /// 供未订阅明暗、但在切换帧内重建的组件沿用同一组过渡参数。首次挂载与只修改过渡参数都不算切换。
   static ElThemeModeData? switchingOf(BuildContext context) {
-    final element = context.getElementForInheritedWidgetOfExactType<_ThemeModeScope>() as _ThemeModeElement?;
+    final element =
+        context.getElementForInheritedWidgetOfExactType<_ThemeModeScope>()
+            as _ThemeModeElement?;
     return element != null && element._switching ? element.data : null;
   }
 
   @override
   Widget build(BuildContext context) {
-    // 两项都显式声明时不读取祖先，祖先切换明暗不会重建本作用域。
-    final inherited = duration == null || curve == null ? maybeOf(context) : null;
-    return _ThemeModeScope(
-      data: ElThemeModeData(
-        brightness: brightness,
-        duration: duration ?? inherited?.duration ?? .zero,
-        curve: curve ?? inherited?.curve ?? Curves.linear,
-      ),
-      child: child,
-    );
+    return _ThemeModeScope(data: data._resolve(context), child: child);
   }
 }
 
-/// 补齐祖先与默认值后的主题配置，按字段值比较相等性。
+/// 局部主题配置，null 表示继承。
 @immutable
 class ElThemeModeData {
-  /// 创建完整的主题配置。
-  const ElThemeModeData({required this.brightness, this.duration = Duration.zero, this.curve = Curves.linear});
+  const ElThemeModeData({this.brightness, this.duration, this.curve});
 
   /// 当前作用域的亮度。
-  final Brightness brightness;
+  final Brightness? brightness;
 
   /// 主题切换的统一过渡时长。
-  final Duration duration;
+  final Duration? duration;
 
   /// 主题切换的统一过渡曲线。
-  final Curve curve;
+  final Curve? curve;
+
+  /// 使用 [other] 中非空的字段覆盖当前配置。
+  ElThemeModeData merge(ElThemeModeData other) => ElThemeModeData(
+    brightness: other.brightness ?? brightness,
+    duration: other.duration ?? duration,
+    curve: other.curve ?? curve,
+  );
+
+  ElThemeModeData _resolve(BuildContext context) {
+    // 完整配置无需订阅祖先，只有未指定明暗的根作用域才读取平台。
+    if (brightness != null && duration != null && curve != null) return this;
+    final inherited = ElThemeMode.maybeOf(context);
+    if (inherited != null) return inherited.merge(this);
+    return ElThemeModeData(
+      brightness: brightness ?? MediaQuery.platformBrightnessOf(context),
+      duration: duration ?? Duration.zero,
+      curve: curve ?? Curves.linear,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ElThemeModeData && brightness == other.brightness && duration == other.duration && curve == other.curve;
+      other is ElThemeModeData &&
+          brightness == other.brightness &&
+          duration == other.duration &&
+          curve == other.curve;
 
   @override
   int get hashCode => Object.hash(brightness, duration, curve);
@@ -81,7 +95,8 @@ class _ThemeModeScope extends InheritedTheme {
   final ElThemeModeData data;
 
   @override
-  Widget wrap(BuildContext context, Widget child) => _ThemeModeScope(data: data, child: child);
+  Widget wrap(BuildContext context, Widget child) =>
+      _ThemeModeScope(data: data, child: child);
 
   @override
   bool updateShouldNotify(_ThemeModeScope oldWidget) => data != oldWidget.data;
@@ -119,4 +134,3 @@ class _ThemeModeElement extends InheritedElement {
       ..ensureVisualUpdate();
   }
 }
-

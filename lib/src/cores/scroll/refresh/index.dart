@@ -15,9 +15,9 @@ import 'refresher.dart';
 part 'controller.dart';
 part 'internal.dart';
 
-/// 列表直接插入的刷新 Sliver，只在启用下拉刷新时挂载。
-final class SliverRefresh extends RenderObjectWidget {
-  const SliverRefresh({super.key, required this.onRefresh, required this.refresherBuilder, this.controller});
+/// 两种视口共用的刷新指示器，只在启用下拉刷新时挂载。
+final class ScrollRefresh extends RenderObjectWidget {
+  const ScrollRefresh({super.key, required this.onRefresh, required this.refresherBuilder, this.controller});
 
   /// 松手达到阈值或主动刷新时执行的任务。
   final Future<void> Function() onRefresh;
@@ -32,17 +32,25 @@ final class SliverRefresh extends RenderObjectWidget {
   RenderObjectElement createElement() => _RefreshElement(this);
 
   @override
-  RenderSliver createRenderObject(BuildContext context) {
+  RenderBoxRefresh createRenderObject(BuildContext context) {
     final position = Scrollable.of(context).position as ElScrollHostPosition;
-    return _RenderSliverRefresh(_RefreshMotion(position, refresherBuilder(context), onRefresh), controller);
+    return RenderBoxRefresh._(_RefreshMotion(position, refresherBuilder(context), onRefresh), controller);
   }
 
   @override
-  void updateRenderObject(BuildContext context, covariant RenderSliver renderObject) {
-    (renderObject as _RenderSliverRefresh)
+  void updateRenderObject(BuildContext context, RenderBoxRefresh renderObject) {
+    renderObject
       ..position = Scrollable.of(context).position as ElScrollHostPosition
       ..controller = controller
       ..refresher = refresherBuilder(context)
       .._motion.onRefresh = onRefresh;
   }
+}
+
+/// 仅在 Sliver 视口中把刷新间隙转换成滚动几何。
+final class SliverRefresh extends SingleChildRenderObjectWidget {
+  const SliverRefresh({super.key, required ScrollRefresh super.child});
+
+  @override
+  RenderSliver createRenderObject(BuildContext context) => _RenderSliverRefresh();
 }

@@ -557,10 +557,10 @@ abstract class SelectionParticipant {
   /// 当前选中文本色（root 兜底通道）。
   Color? get selectionTextColor => _registrar?.selectionTextColor;
 
-  /// 宿主 `selection` 伪类的提取结果；null = 宿主未接入（等价 empty）。
+  /// 宿主 `onSelection` 伪类的提取结果；null = 宿主未接入（等价 empty）。
   OnSelectionPaint? get selectionPaint => null;
 
-  /// 本参与者的**有效**选中背景色：宿主 selection 声明优先，未声明整对
+  /// 本参与者的**有效**选中背景色：宿主 `onSelection` 声明优先，未声明整对
   /// 回退 root 兜底（[selectionColor]）。paint / handle 消费本 getter。
   Color get effectiveSelectionBgColor {
     final paint = selectionPaint;
@@ -787,7 +787,7 @@ final class BoundSelectionParticipant extends SelectionParticipant {
   final TextDirection Function()? textDirectionOf;
   final double Function()? fallbackWidthOf;
 
-  /// 宿主 selection 提取回调（宿主自带 memo）；null = 宿主未接入。
+  /// 宿主 `onSelection` 提取回调（宿主自带 memo）；null = 宿主未接入。
   final OnSelectionPaint? Function()? selectionPaintOf;
 
   @override
@@ -815,15 +815,14 @@ final class BoundSelectionParticipant extends SelectionParticipant {
   double get selectionFallbackWidth => fallbackWidthOf?.call() ?? size.width;
 }
 
-/// `selection` 伪类的选区 overlay paint 槽提取结果。
+/// 从 [ElStyle.onSelection] 提取的选区颜色。
 ///
-/// 承载选区背景与文字色；selection
-/// 里声明的其余字段（含全部 layout 字段）按硬规则静默忽略，零 assert。
+/// 只读取背景色和文字色，忽略布局等其他字段。
 class OnSelectionPaint {
   /// 创建提取结果。
   const OnSelectionPaint({this.bgColor, this.color});
 
-  /// 未声明 selection 时的共享空结果。
+  /// 未声明 `onSelection` 时的共享空结果。
   static const OnSelectionPaint empty = OnSelectionPaint();
 
   /// 选区背景色；null = 未声明（消费点回退选区根兜底色）。
@@ -836,15 +835,15 @@ class OnSelectionPaint {
   bool get isEmpty => bgColor == null && color == null;
 }
 
-/// 从宿主 style 提取 selection 的 paint 槽。
+/// 从宿主样式及其激活的变体中提取 [ElStyle.onSelection] 的颜色。
 ///
-/// 层叠语义（对齐 cascade emit 的「后写覆前」）：`base.selection` 先合并，
+/// 层叠语义（对齐 cascade emit 的「后写覆前」）：`base.onSelection` 先合并，
 /// 再按 [selfVariantEntries] 表序对 [stateBits] 命中的变体链 AND 下钻（嵌套
 /// 判定与 `StyleSpec.activeVariantsOf` 同构），高优先级变体内的声明覆盖
 /// 低优先级；合并走 [ElStyle.merge]（字段级，非整体替换）。
 ///
 /// - [stateBits]：宿主当前状态位（`ElRenderView.internalStateBits`）；无状态
-///   机的宿主（图片）传 0 → 只认顶层 `base.selection`。
+///   机的宿主（图片）传 0 → 只认顶层 `base.onSelection`。
 ///
 /// **不进 cascade**：本函数只在选区 paint 期由宿主经 [OnSelectionPaintMemo]
 /// 调用，range 变化不触发任何 reresolve。
@@ -852,7 +851,7 @@ OnSelectionPaint extractOnSelectionPaint(ElStyle? style, {int stateBits = 0}) {
   if (style == null) return OnSelectionPaint.empty;
   ElStyle? merged;
   void visit(ElStyle v) {
-    final sel = v.selection;
+    final sel = v.onSelection;
     if (sel != null) merged = merged == null ? sel : merged!.merge(sel);
     if (stateBits == 0) return;
     for (final entry in selfVariantEntries) {
@@ -923,7 +922,7 @@ class SelectionHandleEndpoint {
   final bool visible;
   final TextDirection textDirection;
 
-  /// 端点所在 participant 的 handle 色（`selection` 有效背景色的不透明版，
+  /// 端点所在 participant 的 handle 色（`onSelection` 有效背景色的不透明版，
   /// 端点各用各色）；null = 回退选区根级 handle 色。参与值相等：色变即
   /// endpoints 通道自然通知 chrome 重绘。
   final Color? handleColor;

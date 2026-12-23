@@ -7,8 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:el_flutter/utils.dart' show ElPlatform;
-
 const Duration _pointerScrollTouchpadWindow = Duration(milliseconds: 80);
 const Duration _wheelScrollBurstWindow = Duration(milliseconds: 90);
 
@@ -27,7 +25,7 @@ final class SmoothPointerScrollController {
   final ScrollPositionWithSingleContext _position;
 
   // Windows 客户端与 Windows 上的桌面浏览器共用平滑滚轮。
-  static bool get isSupported => defaultTargetPlatform == TargetPlatform.windows && ElPlatform.isDesktop;
+  static bool get isSupported => defaultTargetPlatform == TargetPlatform.windows;
 
   double _targetForDelta(double from, double delta) =>
       (from + delta).clamp(_position.minScrollExtent, _position.maxScrollExtent).toDouble();
@@ -82,24 +80,11 @@ final class SmoothPointerScrollController {
   }
 
   bool _shouldApplyDirectly(PointerScrollEvent event, double delta) {
-    if (!_isDirectPointerScroll(event, delta)) return false;
-
-    if (event.kind == PointerDeviceKind.mouse &&
-        ElPlatform.isDesktop &&
-        !ElPlatform.isMacOS &&
-        (delta.abs() <= _pointerScrollTouchpadDelta || _PointerScrollTouchpadSession.active)) {
-      _PointerScrollTouchpadSession.markActive(this);
-    }
-    return true;
-  }
-
-  /// 平台口径必须是 [ElPlatform.isDesktop]（含桌面浏览器）：桌面 Web 的真实
-  /// 滚轮同样是 mouse-kind + 大 delta，触控板启发式一体适用；用
-  /// isDesktopClient 会把桌面 Web 全量判成直滚，平滑滚动在浏览器失效。
-  bool _isDirectPointerScroll(PointerScrollEvent event, double delta) {
     if (event.kind != PointerDeviceKind.mouse) return true;
-    if (!ElPlatform.isDesktop || ElPlatform.isMacOS) return true;
-    return delta.abs() <= _pointerScrollTouchpadDelta || _PointerScrollTouchpadSession.active;
+    // Windows 客户端和浏览器都可能把触控板上报为鼠标滚轮。
+    if (delta.abs() > _pointerScrollTouchpadDelta && !_PointerScrollTouchpadSession.active) return false;
+    _PointerScrollTouchpadSession.markActive(this);
+    return true;
   }
 
   void _retarget(PointerScrollEvent event, double delta) {

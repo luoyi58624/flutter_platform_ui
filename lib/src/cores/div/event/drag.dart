@@ -19,7 +19,7 @@ extension _DragEvents on EventDispatcher {
     if (details.propagationStopped && outside != null) route._drags?.stopStart(outside);
   }
 
-  ElEventDetails _updateDrag(PointerEvent input, Offset delta, ElEventDetails? previous) {
+  ElDragEventDetails _updateDrag(PointerEvent input, Offset delta, ElDragEventDetails? previous) {
     final drag = _drag!;
     drag.position = EventDispatcher._pointerPosition(input);
     drag.offset += drag.project(delta);
@@ -42,22 +42,38 @@ extension _DragEvents on EventDispatcher {
     _drag = null;
     DragPointerLock.release(_render);
     if (!notify) return false;
+    if (velocity == null) {
+      _call(switch (drag.axis) {
+        null => _event?.onDragCancel,
+        .horizontal => _event?.onHorizontalDragCancel,
+        .vertical => _event?.onVerticalDragCancel,
+      }, input);
+      return false;
+    }
     // 松手点与最后一次移动不同时，这段位移计入 dragEnd 的累计偏移。
-    if (velocity != null && input is PointerUpEvent) {
+    if (input is PointerUpEvent) {
       drag.offset += drag.project(input.position - drag.position);
       drag.position = input.position;
     }
     final handler = switch (drag.axis) {
-      null => velocity == null ? _event?.onDragCancel : _event?.onDragEnd,
-      .horizontal => velocity == null ? _event?.onHorizontalDragCancel : _event?.onHorizontalDragEnd,
-      .vertical => velocity == null ? _event?.onVerticalDragCancel : _event?.onVerticalDragEnd,
+      null => _event?.onDragEnd,
+      .horizontal => _event?.onHorizontalDragEnd,
+      .vertical => _event?.onVerticalDragEnd,
     };
-    final details = _dragDetails(input, drag: drag, velocity: velocity ?? Offset.zero);
-    _invoke(handler, details, cancel: velocity == null);
-    return velocity != null && details.propagationStopped;
+    final details = _dragDetails(input, drag: drag, velocity: velocity);
+    _invoke(handler, details);
+    return details.propagationStopped;
   }
 
-  ElEventDetails _dragDetails(
+  ElDragEventDetails _dragDownDetails(PointerEvent input) => ElDragEventDetails(
+    originalEvent: input,
+    globalPosition: input.position,
+    localPosition: _local(input.position),
+    buttons: input.buttons,
+    pointerCount: activePointerCount,
+  );
+
+  ElDragEventDetails _dragDetails(
     PointerEvent input, {
     _Drag? drag,
     Offset delta = Offset.zero,
@@ -69,7 +85,7 @@ extension _DragEvents on EventDispatcher {
     final own = drag.project(delta);
     final rest = drag.project(remaining ?? delta);
     final v = drag.project(velocity);
-    return ElEventDetails(
+    return ElDragEventDetails(
       originalEvent: input,
       globalPosition: position,
       localPosition: _local(position),
@@ -149,12 +165,12 @@ final class _RouteDrags {
   void begin(List<EventDispatcher> hosts, List<EventDispatcher> path) {
     final input = route.down;
     candidates = hosts;
-    final downDetails = <EventDispatcher, ElEventDetails>{};
+    final downDetails = <EventDispatcher, ElDragEventDetails>{};
     // 回调可能同步移除自己。只用稳定的命中顺序计算截断边界，不能按变化后的候选下标裁剪。
     final stop = _Route._bubble(
       path,
       (event) => event.onDragDown,
-      (host) => downDetails[host] = host._pointer(input),
+      (host) => downDetails[host] = host._dragDownDetails(input),
       prepare: candidates.contains,
     );
     for (final MapEntry(key: host, value: details) in downDetails.entries) {
@@ -269,7 +285,7 @@ final class _RouteDrags {
     if (velocity == Offset.zero || candidates.isEmpty) return false;
     final moved = route.moved;
     var flung = false;
-    ElEventDetails? previous;
+    ElDragEventDetails? previous;
     for (final host in candidates.toList()) {
       if (!host._live || host._drag != null) continue;
       final skipped = _skipped?[host];

@@ -459,7 +459,7 @@ class RenderSelectionView extends RenderProxyBox
     return _handleKey(event.logicalKey) ? KeyEventResult.handled : KeyEventResult.ignored;
   }
 
-  void _keyDown(ElEventDetails event) {
+  void _keyDown(ElKeyEventDetails event) {
     if (!_handleKey(event.logicalKey)) return;
     event.preventDefault();
     event.stopPropagation();

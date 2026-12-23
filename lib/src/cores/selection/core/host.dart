@@ -5,9 +5,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
-import '../../../components/feedback/context_menu.dart' show ElContextMenu;
+import '../../context_menu/index.dart' show ElContextMenu;
 import '../../popup/index.dart' show ElPopup, ElPopupState;
-import '../../view/style.dart' show ElTransition;
+import '../../div/style/style.dart' show ElTransition;
 import '../configuration/binding/toolbar.dart' show animateSelectionToolbar;
 import '../configuration/binding/transition.dart';
 import 'core.dart';

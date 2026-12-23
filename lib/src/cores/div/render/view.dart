@@ -1,5 +1,3 @@
-import 'package:el_flutter/utils.dart' show ElFocusReason;
-
 import 'package:flutter/foundation.dart' show ChangeNotifier, ValueListenable, internal, visibleForTesting;
 import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
 import 'package:flutter/rendering.dart';
@@ -14,6 +12,7 @@ import 'package:flutter/services.dart'
         MouseTrackerAnnotation;
 import 'package:flutter/widgets.dart' show Element, TickerModeData;
 
+import '../foucs/util.dart' show ElFocusReason;
 import '../style/internal/benchmark_probe.dart';
 import '../style/internal/bit_mask.dart';
 import 'layout_reference.dart';
@@ -24,7 +23,7 @@ import '../../selection/core/core.dart'
 import '../event/dispatcher.dart';
 import '../event/drag_pointer_lock.dart';
 
-import '../event.dart';
+import '../event/event.dart';
 
 import '../semantics/render_semantics.dart';
 import '../semantics.dart';
@@ -46,7 +45,7 @@ import '../style/resolved/style.dart';
 import '../style/state/vars_dependents.dart';
 import '../style/state/state.dart';
 
-import '../style.dart';
+import '../style/style.dart';
 
 import '../text/style_adapter.dart' show TextStyleAdapter;
 import '../style/internal/content.dart';
@@ -84,7 +83,7 @@ class ElRenderView extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
         LayoutReferenceBox,
         OverflowHitBounds
-    implements InheritableNode, MouseTrackerAnnotation, EventDispatcherHost {
+    implements InheritableNode, MouseTrackerAnnotation, EventDispatcherHost, EventFocusHost {
   /// 创建供**自定义 RenderObject 宿主**直接持有的节点（render 层正门）。
   ElRenderView({
     ElStyle? style,
@@ -192,6 +191,10 @@ class ElRenderView extends RenderBox
   @internal
   void bindElementHost(RenderElementHost host) => _host = host;
 
+  @internal
+  @override
+  EventFocusTarget? get eventFocus => _host?.eventFocus;
+
   StyleAnimationDriver? _animDriver;
   // 仅动画节点懒订阅时钟环境，普通盒子不增加继承依赖。
   ValueListenable<TickerModeData>? _tickerModeNotifier;
@@ -298,6 +301,15 @@ class ElRenderView extends RenderBox
   PaintController? _paintControllerOrNull;
 
   PaintController get _paintController => _paintControllerOrNull ??= PaintController(this);
+
+  /// 仅更新盒装饰的单位换算，不触发样式级联或布局。
+  @internal
+  void syncDecorationPixelRatio(double? ratio) {
+    final scale = ratio == null ? null : 1 / ratio;
+    if (_paintControllerOrNull?._physicalPixel == scale) return;
+    _paintController._physicalPixel = scale;
+    markNeedsPaint();
+  }
 
   ViewContent? _content;
 
@@ -470,6 +482,11 @@ class ElRenderView extends RenderBox
     }
     final oldStyle = _style;
     _style = value;
+    if (_pixelSnap != null && value?.options?.pixelSnap != true) _setPixelSnap(null);
+    if ((oldStyle?.options?.pixelSnap == true) != (value?.options?.pixelSnap == true) ||
+        (oldStyle?.options?.physicalPixels == true) != (value?.options?.physicalPixels == true)) {
+      markNeedsPaint();
+    }
     _content?.declarationChanged(oldStyle, value);
     _ensureDispatcherIfNeededForVariants();
     // 移除变体时清除对应状态位，避免恢复样式后沿用之前的悬停等状态。
@@ -615,25 +632,27 @@ class ElRenderView extends RenderBox
     if (!hasSize) return true;
     // globalToLocal 只走到父寻址空间，变换后的口径再补一次自身反变换，与 hitTest 的落点对齐。
     final parentSpace = globalToLocal(globalPosition);
-    if (_tapBoundsContainsLocal(parentSpace)) return true;
-    final transform = _effectivePaintTransform();
+    final shift = _pixelShift;
+    final local = shift == Offset.zero ? parentSpace : parentSpace - shift;
+    if (_tapBoundsContainsLocal(local)) return true;
+    final transform = _boxTransform();
     if (transform == null) return false;
     final inverted = Matrix4.tryInvert(transform);
     // 矩阵退化时无从判定，按在范围内放行，宁可不熄按压态也不误杀点击。
     if (inverted == null) return true;
-    return _tapBoundsContainsLocal(MatrixUtils.transformPoint(inverted, parentSpace));
+    return _tapBoundsContainsLocal(MatrixUtils.transformPoint(inverted, local));
   }
 
   bool _tapBoundsContainsLocal(Offset local) {
     if (!_boxRect.contains(local)) return false;
     final clipper = _committedResolved.box.clipPath;
-    if (clipper != null) return clipper.getClip(_boxSize).contains(local - _boxOrigin);
+    if (clipper != null) return clipper.getClip(_paintBoxSize).contains(local - _boxOrigin);
     return _containsClipRRectForHitTest(local);
   }
 
-  Offset _resolveEventLocalPosition(RenderBox target, Offset globalPosition, ElEventDetails? callback) {
+  Offset _resolveEventLocalPosition(RenderBox target, Offset globalPosition, ElPositionedEventDetails? callback) {
     if (target is ElRenderView) {
-      if (callback != null && callback.focusReason != null) {
+      if (callback is ElFocusEventDetails) {
         return callback.localPosition + target._contentOrigin;
       }
       return target.eventLocalPositionFromGlobal(globalPosition);
@@ -642,7 +661,7 @@ class ElRenderView extends RenderBox
   }
 
   /// 从 Element 层转发聚焦节点收到的键盘事件。
-  ElEventDetails? dispatchKeyEvent(KeyEvent event) => _ensureEventDispatcher().notifyKeyEvent(event);
+  ElKeyEventDetails? dispatchKeyEvent(KeyEvent event) => _ensureEventDispatcher().notifyKeyEvent(event);
 
   /// Element 层请求点击聚焦前写入本次 pointer 全局坐标。
   void rememberFocusEventPosition(Offset globalPosition, Offset localPosition) {
@@ -661,7 +680,8 @@ class ElRenderView extends RenderBox
 
   /// ElEvent 使用内容盒坐标作为 localPosition，和样式声明的 width/height 对齐。
   Offset eventLocalPositionFromGlobal(Offset globalPosition) {
-    return globalToLocal(globalPosition) - _contentOrigin;
+    final position = globalToLocal(globalPosition) - _contentOrigin;
+    return _pixelShift == Offset.zero ? position : position - _pixelShift;
   }
 
   /// 同步焦点语义配置。
@@ -1279,11 +1299,15 @@ class ElRenderView extends RenderBox
     _syncConsumedPadding();
     final metrics = _prepareLayout(_committedResolved, constraints);
     if (_pendingAutoLengthSnapshotMask.isNotEmpty) _resolvePendingAutoLengthSnapshots(metrics);
+    final oldOrigin = _boxOrigin;
     _boxOrigin = metrics.margin.topLeft;
     _contentOrigin = metrics.contentOrigin;
     _applyLayoutReference(metrics.referenceWidth, metrics.referenceHeight, notify: hasSize);
     final content = _layoutContent(metrics.inner, _contentOrigin, widthIsDefinite: metrics.used.hasTightWidth);
-    _boxSize = metrics.resolveSize(content);
+    final boxSize = metrics.resolveSize(content);
+    // 祖先可能跳过绘制。新的布局不能沿用旧盒子的命中和语义尺寸。
+    if (_pixelSnap != null && (oldOrigin != _boxOrigin || _boxSize != boxSize)) _pixelSnap = null;
+    _boxSize = boxSize;
     final contentWidth = (_boxSize.width - metrics.padding.horizontal).clamp(0.0, double.infinity);
     final contentHeight = (_boxSize.height - metrics.padding.vertical).clamp(0.0, double.infinity);
     // min/max 和 factor 会改变最终内容区，必须按最终尺寸重新对齐。
@@ -1300,7 +1324,7 @@ class ElRenderView extends RenderBox
     final frame = firstChild;
     if (frame is RenderViewSemanticsFrame) {
       final data = frame.parentData! as BoxParentData;
-      frame.updateGeometry(_boxSize, data.offset - _boxOrigin);
+      frame.updateGeometry(_paintBoxSize, data.offset - _boxOrigin);
       data.offset = _boxOrigin;
     }
   }
@@ -1335,7 +1359,7 @@ class ElRenderView extends RenderBox
   /// 真实视觉盒尺寸，不含 margin。
   Size _boxSize = Size.zero;
 
-  Rect get _boxRect => _boxOrigin & _boxSize;
+  Rect get _boxRect => _boxOrigin & _paintBoxSize;
 
   /// 内容区在节点 (0,0) 坐标系中的起点 = margin + padding（border 仅绘制不占位）。
   /// paint / hit-test 都要相对它偏移子内容。
@@ -1409,8 +1433,67 @@ class ElRenderView extends RenderBox
   /// 的纯文本 / 裸容器行走此路径，整个生命周期不为 paint 编排付一次分配。
   ElResolvedBox? _zeroPaintOpsFor;
 
+  // 命中、裁剪和语义共用绘制边界。布局和变换中心仍使用原始尺寸。
+  ({Offset shift, Size size})? _pixelSnap;
+  Offset get _pixelShift => _pixelSnap?.shift ?? Offset.zero;
+  Size get _paintBoxSize => _pixelSnap?.size ?? _boxSize;
+
+  // 同一条边由相邻两盒分别计算时，浮点误差可能使半像素向两侧取整。保留负数向外舍入的规则。
+  static double _roundPixel(double value) => (value + (value < 0 ? -1e-10 : 1e-10)).roundToDouble();
+
+  ({Offset shift, Size size})? _snapToPixel() {
+    final root = owner?.rootNode;
+    if (root == null) return null;
+    // 显式寻址到根视图，矩阵包含设备像素比和祖先的缩放、平移。
+    final parentTransform = getTransformTo(root);
+    final m = parentTransform.storage;
+    bool axisAligned() =>
+        m[1] == 0 && m[4] == 0 && m[3] == 0 && m[7] == 0 && m[15] == 1 && m[0] > 0 && m[5] > 0;
+    if (!axisAligned()) return null;
+    final scaleX = m[0], scaleY = m[5];
+    final local = _boxTransform();
+    if (local != null) {
+      parentTransform.multiply(local);
+      if (!axisAligned()) return null;
+    }
+    // 四边分别取整，让相邻盒子共用同一条物理边界。
+    final x = m[12] + m[0] * _boxOrigin.dx;
+    final y = m[13] + m[5] * _boxOrigin.dy;
+    final right = x + m[0] * _boxSize.width;
+    final bottom = y + m[5] * _boxSize.height;
+    if (!x.isFinite || !y.isFinite || !right.isFinite || !bottom.isFinite) return null;
+    final left = _roundPixel(x), top = _roundPixel(y);
+    // 偏移在自身变换之外，只除祖先缩放。尺寸在变换内，需除以总缩放。
+    final dx = (left - x) / scaleX, dy = (top - y) / scaleY;
+    final width = (_roundPixel(right) - left) / m[0], height = (_roundPixel(bottom) - top) / m[5];
+    if (dx == 0 && dy == 0 && width == _boxSize.width && height == _boxSize.height) return null;
+    final last = _pixelSnap;
+    if (last != null &&
+        last.shift.dx == dx &&
+        last.shift.dy == dy &&
+        last.size.width == width &&
+        last.size.height == height) {
+      return last;
+    }
+    return (shift: Offset(dx, dy), size: Size(width, height));
+  }
+
+  void _setPixelSnap(({Offset shift, Size size})? snap) {
+    if (_pixelSnap == snap) return;
+    _pixelSnap = snap;
+    final frame = firstChild;
+    if (frame is RenderViewSemanticsFrame) frame.updateGeometry(_paintBoxSize);
+    markHitBoundsDirty();
+    markNeedsSemanticsUpdate();
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
+    if (_style?.options?.pixelSnap == true) {
+      _setPixelSnap(_snapToPixel());
+      final shift = _pixelShift;
+      if (shift != Offset.zero) offset += shift;
+    }
     final pc = _paintControllerOrNull;
     if (pc != null) {
       pc.paint(context, offset);
@@ -1437,8 +1520,16 @@ class ElRenderView extends RenderBox
   ///
   /// paint / hit-test / applyPaintTransform 必须共用同一套矩阵，避免视觉位置、
   /// 事件坐标和 global/local 坐标链出现分裂。
-  Matrix4? _effectivePaintTransform() =>
+  Matrix4? _boxTransform() =>
       ViewBoxPainter.resolveEffectiveTransform(offset: _boxOrigin, size: _boxSize, resolved: _committedResolved);
+
+  Matrix4? _effectivePaintTransform() {
+    final box = _boxTransform();
+    if (_pixelShift == Offset.zero) return box;
+    final translation = Matrix4.translationValues(_pixelShift.dx, _pixelShift.dy, 0);
+    if (box != null) translation.multiply(box);
+    return translation;
+  }
 
   // --- Hit test ------------------------------------------------------------
 
@@ -1460,8 +1551,8 @@ class ElRenderView extends RenderBox
   Rect? describeApproximatePaintClip(RenderObject child) {
     final box = _committedResolved.box;
     final clipper = box.clipPath;
-    final outer = _boxOrigin & _boxSize;
-    if (clipper != null) return clipper.getApproximateClipRect(_boxSize).shift(_boxOrigin);
+    final outer = _boxRect;
+    if (clipper != null) return clipper.getApproximateClipRect(_paintBoxSize).shift(_boxOrigin);
     final clip = box.clipBehavior;
     if (clip == null || clip == Clip.none) return null;
     final radius = ViewBoxPainter.effectiveBorderRadius(
@@ -1498,28 +1589,36 @@ class ElRenderView extends RenderBox
     final opacity = (_committedResolved.box.opacity as num?)?.toDouble();
     if (opacity != null && opacity <= 0) return false;
 
+    // 仅像素平移时直接记录偏移，避免构造和反转矩阵。
+    if (_committedResolved.box.transform == null) {
+      final shift = _pixelShift;
+      if (shift == Offset.zero) return _hitTestLocal(result, position);
+      return result.addWithPaintOffset(offset: shift, position: position, hitTest: _hitTestLocal);
+    }
     return result.addWithPaintTransform(
       transform: _effectivePaintTransform(),
       position: position,
-      hitTest: (result, transformed) {
-        final inside = _containsForHitTest(transformed);
-        if (inside) {
-          // 裁剪判断先于子命中；clipper 优先于圆角。
-          final clipper = _committedResolved.box.clipPath;
-          if (clipper != null) {
-            if (!clipper.getClip(_boxSize).contains(transformed - _boxOrigin)) return false;
-          } else if (!_containsClipRRectForHitTest(transformed)) {
-            return false;
-          }
-        } else if (!hitBoundsContains(transformed)) {
-          return false;
-        }
-        final hitTarget = _hitTestChildrenGated(result, transformed) || (inside && hitTestSelf(transformed));
-        final translucent = inside && !_pointerEventsNone && event?.behavior == HitTestBehavior.translucent;
-        if (hitTarget || translucent) result.add(BoxHitTestEntry(this, transformed));
-        return hitTarget;
-      },
+      hitTest: _hitTestLocal,
     );
+  }
+
+  bool _hitTestLocal(BoxHitTestResult result, Offset transformed) {
+    final inside = _containsForHitTest(transformed);
+    if (inside) {
+      // 裁剪判断先于子命中；clipper 优先于圆角。
+      final clipper = _committedResolved.box.clipPath;
+      if (clipper != null) {
+        if (!clipper.getClip(_paintBoxSize).contains(transformed - _boxOrigin)) return false;
+      } else if (!_containsClipRRectForHitTest(transformed)) {
+        return false;
+      }
+    } else if (!hitBoundsContains(transformed)) {
+      return false;
+    }
+    final hitTarget = _hitTestChildrenGated(result, transformed) || (inside && hitTestSelf(transformed));
+    final translucent = inside && !_pointerEventsNone && event?.behavior == HitTestBehavior.translucent;
+    if (hitTarget || translucent) result.add(BoxHitTestEntry(this, transformed));
+    return hitTarget;
   }
 
   /// 本节点解析后的 `pointer-events` 是否为 [ElPointerEvents.none]。
@@ -1568,7 +1667,7 @@ class ElRenderView extends RenderBox
   bool _containsForHitTest(Offset position) {
     if (_boxRect.contains(position)) return true;
     // hover 入口区特判**与溢出命中边界协议并存，不可被其替代**：hover 位移
-    // （hovered transform）后指针可能落在腾空的原盒区——那里已无视觉内容，
+    // （onHover transform）后指针可能落在腾空的原盒区——那里已无视觉内容，
     // 协议按"画得出才点得到"不会覆盖；不保留原盒命中会形成
     // enter → 位移 → exit → 回位 → enter 的抖动环。
     final hoverEntryBounds = _hoverEntryBounds;
@@ -1582,7 +1681,7 @@ class ElRenderView extends RenderBox
     final box = _committedResolved.box;
     final clip = box.clipBehavior;
     if (clip == null || clip == Clip.none) return true;
-    final outer = _boxOrigin & _boxSize;
+    final outer = _boxRect;
     final radius = ViewBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _committedResolved.inheritedBox.direction ?? TextDirection.ltr,
@@ -1599,10 +1698,10 @@ class ElRenderView extends RenderBox
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    final effectiveTransform = _effectivePaintTransform();
-    if (effectiveTransform != null) {
-      transform.multiply(effectiveTransform);
-    }
+    final shift = _pixelShift;
+    if (shift != Offset.zero) transform.translateByDouble(shift.dx, shift.dy, 0.0, 1.0);
+    final box = _boxTransform();
+    if (box != null) transform.multiply(box);
     final content = _content;
     if (content != null) {
       content.applyPaintTransform(child, transform);
@@ -1670,7 +1769,10 @@ class ElRenderView extends RenderBox
 
   /// 容器捕获可见盒；外边距用于排布，不能扩大该区域的语义窗口。
   @override
-  Rect get semanticBounds => _semantics?.container == true && hasSize ? _boxRect : super.semanticBounds;
+  Rect get semanticBounds {
+    final bounds = _semantics?.container == true && hasSize ? _boxRect : super.semanticBounds;
+    return _pixelShift == Offset.zero ? bounds : bounds.shift(_pixelShift);
+  }
 
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {

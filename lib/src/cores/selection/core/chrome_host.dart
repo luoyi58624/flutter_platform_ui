@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../view/render/hit_bounds.dart' show OverflowHitBounds;
+import '../../div/render/hit_bounds.dart' show OverflowHitBounds;
 
 /// 选区 chrome 四周的溢出留白（handle / toolbar 可越出选区盒）。
 const double selectionChromeOverflowPad = 48.0;

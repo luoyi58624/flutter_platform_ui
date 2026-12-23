@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show Listenable, VoidCallback;
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../style.dart' show ElBorder;
+import '../style/style.dart' show ElBorder;
 import 'view.dart' show ElRenderView, ViewStateRenderAccess;
 
 /// 自绘 Widget 在渲染阶段读取相邻 ElView 的外观，或订阅交互变化。

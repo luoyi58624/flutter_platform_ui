@@ -14,36 +14,8 @@ class _Expand extends ElPopupTransition {
       _ExpandFrame(transition: this, animation: animation, child: child);
 
   @override
-  Widget buildContent(BuildContext context, Animation<double> animation, Widget child) => HookBuilder(
-    builder: (context) {
-      final geometry = ElPopup.watch(context)?.geometry;
-      final timing = switch (this) {
-        final PopupLayoutTiming measured => measured.timings(
-          geometry?.panelRect.size ?? Size.zero,
-          MediaQuery.of(context),
-        ),
-        _ => null,
-      };
-      final reduced = timing != null && MediaQuery.disableAnimationsOf(context);
-      // 独立驱动整块内容，让淡入在面板展开后继续。
-      final opacity = useAnimationController(
-        duration: (timing?.enter ?? duration) * 2,
-        reverseDuration: (timing?.leave ?? reverseDuration) * 2,
-      );
-      final closing = animation.status == AnimationStatus.reverse || animation.isDismissed;
-      useEffect(() {
-        if (reduced) {
-          opacity.value = 1;
-        } else if (closing) {
-          opacity.animateBack(0, curve: const _ContentCurve(0, .2));
-        } else {
-          opacity.animateTo(1, curve: const _ContentCurve(.33, 1));
-        }
-        return null;
-      }, [closing, reduced, timing != null && geometry != null]);
-      return FadeTransition(opacity: opacity, alwaysIncludeSemantics: true, child: child);
-    },
-  );
+  Widget buildContent(BuildContext context, Animation<double> animation, Widget child) =>
+      _ExpandContent(transition: this, animation: animation, child: child);
 
   (Alignment, Offset) anchor(BuildContext context, ElPopupGeometry? geometry) {
     final panel = geometry?.panelRect ?? Rect.zero;
@@ -74,7 +46,58 @@ class _Expand extends ElPopupTransition {
   }
 }
 
-class _ExpandFrame extends HookWidget {
+class _ExpandContent extends StatefulWidget {
+  const _ExpandContent({required this.transition, required this.animation, required this.child});
+
+  final _Expand transition;
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  State<_ExpandContent> createState() => _ExpandContentState();
+}
+
+class _ExpandContentState extends State<_ExpandContent> with SingleTickerProviderStateMixin {
+  // 独立驱动整块内容，让淡入在面板展开后继续。
+  late final _opacity = AnimationController(vsync: this);
+  (bool, bool, bool)? _lastPhase;
+
+  @override
+  void dispose() {
+    _opacity.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final geometry = ElPopup.watch(context)?.geometry;
+    final transition = widget.transition;
+    final timing = switch (transition) {
+      final PopupLayoutTiming measured => measured.timings(geometry?.panelRect.size ?? Size.zero, MediaQuery.of(context)),
+      _ => null,
+    };
+    _opacity
+      ..duration = (timing?.enter ?? transition.duration) * 2
+      ..reverseDuration = (timing?.leave ?? transition.reverseDuration) * 2;
+    final reduced = timing != null && MediaQuery.disableAnimationsOf(context);
+    final closing = widget.animation.status == AnimationStatus.reverse || widget.animation.isDismissed;
+    // 面板逐帧重建，仅在方向、减弱动画设置或测量状态变化时重新驱动。
+    final phase = (closing, reduced, timing != null && geometry != null);
+    if (phase != _lastPhase) {
+      _lastPhase = phase;
+      if (reduced) {
+        _opacity.value = 1;
+      } else if (closing) {
+        _opacity.animateBack(0, curve: const _ContentCurve(0, .2));
+      } else {
+        _opacity.animateTo(1, curve: const _ContentCurve(.33, 1));
+      }
+    }
+    return FadeTransition(opacity: _opacity, alwaysIncludeSemantics: true, child: widget.child);
+  }
+}
+
+class _ExpandFrame extends StatefulWidget {
   const _ExpandFrame({required this.transition, required this.animation, required this.child});
 
   final _Expand transition;
@@ -82,12 +105,37 @@ class _ExpandFrame extends HookWidget {
   final Widget child;
 
   @override
+  State<_ExpandFrame> createState() => _ExpandFrameState();
+}
+
+class _ExpandFrameState extends State<_ExpandFrame> {
+  late CurvedAnimation progress = _createProgress();
+
+  CurvedAnimation _createProgress() => CurvedAnimation(
+    parent: widget.animation,
+    curve: const Cubic(0, 0, .2, 1),
+    reverseCurve: const Cubic(0, 0, .6, 1),
+  );
+
+  @override
+  void didUpdateWidget(_ExpandFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.animation, widget.animation)) {
+      progress.dispose();
+      progress = _createProgress();
+    }
+  }
+
+  @override
+  void dispose() {
+    progress.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final progress = useCurvedAnimation(
-      parent: animation,
-      curve: const Cubic(0, 0, .2, 1),
-      reverseCurve: const Cubic(0, 0, .6, 1),
-    );
+    final transition = widget.transition;
+    final animation = widget.animation;
     final geometry = ElPopup.watch(context)?.geometry;
     final reduced = transition is PopupLayoutTiming && MediaQuery.disableAnimationsOf(context);
     final start = transition.startScale(geometry);
@@ -103,7 +151,7 @@ class _ExpandFrame extends HookWidget {
             alignment: origin,
             scaleX: 1 - (1 - start.width) * remaining,
             scaleY: 1 - (1 - start.height) * remaining,
-            child: child,
+            child: widget.child,
           ),
         ),
       ),

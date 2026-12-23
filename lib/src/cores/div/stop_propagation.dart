@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'event.dart';
 import 'index.dart';
 
 /// 在 onTapDown 中阻止子树的主键点击向外冒泡，保留拖拽、悬停与键盘事件。

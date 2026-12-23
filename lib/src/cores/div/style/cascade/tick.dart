@@ -8,7 +8,7 @@ import '../internal/field_spec.dart';
 import '../resolved/builder.dart';
 import '../resolved/style.dart';
 
-import '../../style.dart';
+import '../style.dart';
 
 import 'resolver.dart';
 import 'spec.dart';

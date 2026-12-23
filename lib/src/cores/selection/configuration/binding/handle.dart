@@ -1,10 +1,7 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 
-import '../../../view/event.dart';
-import '../../../view/style.dart';
-
-import '../../../view/index.dart';
+import '../../../div/index.dart';
 import '../index.dart' show ElSelectionHandle;
 
 /// 一次句柄拖动的抓取偏移，两种文本宿主共用同一坐标换算。
@@ -64,7 +61,7 @@ class _SelectionHandleState extends State<SelectionHandle> {
   Offset? _down;
   bool _dragging = false;
 
-  bool _accepts(ElEventDetails event) {
+  bool _accepts(ElGestureDetails event) {
     final kind = event.pointerEvent?.kind;
     return kind != null && (widget.acceptsPointer?.call(kind) ?? true);
   }

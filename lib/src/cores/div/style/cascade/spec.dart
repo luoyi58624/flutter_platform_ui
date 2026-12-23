@@ -2,7 +2,7 @@ import '../internal/bit_mask.dart';
 import '../internal/field_spec.dart';
 import '../state/state.dart';
 
-import '../../style.dart';
+import '../style.dart';
 
 /// 单层声明的稀疏字段表与位图，挂载和后续级联共用。
 final class StyleSpec {
@@ -31,6 +31,9 @@ final class StyleSpec {
 
   /// 校验高级配置只出现在基础声明，所有变体分支在使用前统一检查。
   static void validateConfiguration(ElStyle style, {bool variant = false}) {
+    if (variant && style.options != null) {
+      throw ArgumentError('ElStyle.options 只能配置在基础样式，不能用于状态、断点、选区、starting 或关键帧变体。');
+    }
     if (variant && style.textOptions != null) {
       throw ArgumentError('ElStyle.textOptions 只能配置在基础样式，不能用于状态、断点、选区、starting 或关键帧变体。');
     }
@@ -40,7 +43,7 @@ final class StyleSpec {
       final nested = read(style);
       if (nested != null) validateConfiguration(nested, variant: true);
     }
-    final selection = style.selection;
+    final selection = style.onSelection;
     if (selection != null) validateConfiguration(selection, variant: true);
     final starting = style.starting;
     if (starting != null) validateConfiguration(starting, variant: true);
@@ -120,14 +123,14 @@ final List<(ElStyle? Function(ElStyle), ViewState)> selfVariantEntries = [
   ((s) => s.md, ViewState.md),
   ((s) => s.lg, ViewState.lg),
   ((s) => s.xl, ViewState.xl),
-  ((s) => s.hovered, ViewState.hovered),
-  ((s) => s.pressed, ViewState.pressed),
-  ((s) => s.focusWithin, ViewState.focusWithin),
-  ((s) => s.focused, ViewState.focused),
-  ((s) => s.focusVisible, ViewState.focusVisible),
-  ((s) => s.selected, ViewState.selected),
-  ((s) => s.dark, ViewState.dark),
-  ((s) => s.disabled, ViewState.disabled),
+  ((s) => s.onHover, ViewState.hovered),
+  ((s) => s.onTap, ViewState.pressed),
+  ((s) => s.onFocusWithin, ViewState.focusWithin),
+  ((s) => s.onFocus, ViewState.focused),
+  ((s) => s.onFocusVisible, ViewState.focusVisible),
+  ((s) => s.onSelected, ViewState.selected),
+  ((s) => s.onDark, ViewState.dark),
+  ((s) => s.onDisabled, ViewState.disabled),
 ];
 
 class _VariantScan {

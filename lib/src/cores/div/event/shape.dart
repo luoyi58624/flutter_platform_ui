@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart'
     show kBackMouseButton, kForwardMouseButton, kPrimaryButton, kSecondaryButton, kTertiaryButton;
 import 'package:flutter/widgets.dart' show Axis;
 
-import '../event.dart' show ElEvent;
+import 'event.dart' show ElEvent;
 
 /// 只描述声明了哪些回调，用于比较新旧监听和筛选手势候选。
 /// 分组后每个整数最多用 16 位，Web 端也能直接比较。

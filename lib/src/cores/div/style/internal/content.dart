@@ -7,7 +7,7 @@ import '../../icon/engine.dart';
 import '../../render/view.dart';
 import '../resolved/style.dart';
 
-import '../../style.dart';
+import '../style.dart';
 
 import '../../text/engine.dart';
 

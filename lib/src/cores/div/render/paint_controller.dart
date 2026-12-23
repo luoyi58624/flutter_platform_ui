@@ -12,6 +12,16 @@ class PaintController {
 
   final ElRenderView _host;
 
+  double? _physicalPixel;
+
+  double get _decorationScale {
+    if (_host.style?.options?.physicalPixels != true) return 1;
+    if (_physicalPixel case final pixel?) return pixel;
+    // 直接使用 ElRenderView 或没有 MediaQuery 时，读取所属视图的缩放。
+    final root = _host.owner?.rootNode;
+    return root is RenderView ? 1 / root.configuration.devicePixelRatio : 1;
+  }
+
   /// 共享 solid 色画笔：唯一写字段 color 且每次使用前必写；canvas.draw* 调用
   /// 瞬间即完成序列化，不持画笔引用，跨节点共享安全。
   static final Paint _solidColorPaint = Paint();
@@ -165,7 +175,7 @@ class PaintController {
 
     final boxOffset = offset + _host.boxOrigin;
 
-    final outerRect = boxOffset & _host.boxSize;
+    final outerRect = boxOffset & _host._paintBoxSize;
 
     // bg-only（无 radius / 无其他 op）直发快路径：唯一输出是外接矩形一条
     // drawRect，共享几何对该形态全是白付（contentRRect 从
@@ -237,7 +247,7 @@ class PaintController {
       backdropHandle.layer ??= BackdropFilterLayer(filter: backdrop);
       backdropHandle.layer!.filter = backdrop;
       // 背景滤镜的采样必须由合成裁剪层约束，不能只裁 canvas。
-      final size = _host.boxSize;
+      final size = _host._paintBoxSize;
       final bounds = Offset.zero & size;
       final radius = ViewBoxPainter.effectiveBorderRadius(
         box,
@@ -303,12 +313,14 @@ class PaintController {
   /// 9. **border** — 沿盒边缘中心线直绘，**不被 #6 clip 裁**
   /// 10. **outline** — 轮廓最后绘制，同不被 #6 裁；customClipper 会裁
   void _emitBoxOps(PaintingContext context, Offset childOffset, int bits, ElResolvedBox box, _BoxGeometry geometry) {
+    final scale = (bits & (_opShadow | _opBorder | _opOutline)) == 0 ? 1.0 : _decorationScale;
     if ((bits & _opShadow) != 0) {
       ViewBoxPainter.paintShadows(
         context.canvas,
         outerRRect: geometry.contentRRect,
         shadows: box.boxShadow!,
         inset: false,
+        scale: scale,
       );
     }
     if ((bits & _opBg) != 0) {
@@ -347,6 +359,7 @@ class PaintController {
         outerRRect: geometry.contentRRect,
         shadows: box.boxShadow!,
         inset: true,
+        scale: scale,
       );
     }
     if ((bits & _opClip) != 0) {
@@ -371,6 +384,7 @@ class PaintController {
         border: box.border!,
         borderRadius: geometry.radius,
         dashCache: _borderDash,
+        scale: scale,
       );
     }
     if ((bits & _opOutline) != 0) {
@@ -379,6 +393,7 @@ class PaintController {
         outerRect: geometry.contentRRect.outerRect,
         outline: box.outline!,
         borderRadius: geometry.radius,
+        scale: scale,
       );
     }
   }

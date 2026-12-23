@@ -5,7 +5,7 @@ import 'render/view.dart' show ViewStateRenderAccess;
 import 'style/dependency_scope.dart' show StyleDependencyScope;
 import 'style/state/state.dart';
 
-import 'style.dart';
+import 'style/style.dart';
 
 /// 由 `ElView.of(context)` 获取的只读样式上下文，按读取的状态与变量订阅变化。
 final class ElStyleContext {
@@ -37,25 +37,25 @@ final class ElStyleContext {
     throw _VarTypeError(key, T, value.runtimeType);
   }
 
-  /// 鼠标是否悬停，读取时订阅 [ElStyle.hovered] 对应的状态。
+  /// 鼠标是否悬停，读取时订阅 [ElStyle.onHover] 对应的状态。
   bool get hasHover => _has(ViewState.hovered);
 
-  /// 是否处于指针或键盘按压反馈状态，读取时订阅 [ElStyle.pressed] 对应的状态。
-  bool get hasPressed => _has(ViewState.pressed);
+  /// 是否处于指针或键盘按压反馈状态，读取时订阅 [ElStyle.onTap] 对应的状态。
+  bool get hasTap => _has(ViewState.pressed);
 
-  /// 自身是否拥有焦点，读取时订阅 [ElStyle.focused] 对应的状态。
+  /// 自身是否拥有焦点，读取时订阅 [ElStyle.onFocus] 对应的状态。
   bool get hasFocus => _has(ViewState.focused);
 
-  /// 自身或后代是否拥有焦点，读取时订阅 [ElStyle.focusWithin] 对应的状态。
+  /// 自身或后代是否拥有焦点，读取时订阅 [ElStyle.onFocusWithin] 对应的状态。
   bool get hasFocusWithin => _has(ViewState.focusWithin);
 
-  /// 是否显示键盘导航焦点，读取时订阅 [ElStyle.focusVisible] 对应的状态。
+  /// 是否显示键盘导航焦点，读取时订阅 [ElStyle.onFocusVisible] 对应的状态。
   bool get hasFocusVisible => _has(ViewState.focusVisible);
 
-  /// 是否选中，读取并订阅 [ElStyle.selected] 对应的状态位。
+  /// 是否选中，读取并订阅 [ElStyle.onSelected] 对应的状态位。
   bool get isSelected => _has(ViewState.selected);
 
-  /// 是否禁用，读取时订阅 [ElStyle.disabled] 对应的状态。
+  /// 是否禁用，读取时订阅 [ElStyle.onDisabled] 对应的状态。
   bool get isDisabled => _has(ViewState.disabled);
 
   bool _has(ViewState state) {

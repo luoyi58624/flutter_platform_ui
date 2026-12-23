@@ -2,7 +2,7 @@ part of '../index.dart';
 
 /// 触发事件由两种定位模式共用，只有指针模式需要记录打开坐标。
 extension _PopupTriggers on ElPopupState {
-  void _onKeyDown(ElEventDetails event) {
+  void _onKeyDown(ElKeyEventDetails event) {
     if (!event.defaultPrevented && event.logicalKey == LogicalKeyboardKey.escape) close();
   }
 
@@ -22,11 +22,11 @@ extension _PopupTriggers on ElPopupState {
     }
   }
 
-  void _onRelease(ElEventInfo event) {
+  void _onRelease(PointerEvent event) {
     if (_pointer?._down?.pointer == event.pointer) _pointer?._down = null;
     if (_releasePointer != event.pointer) return;
     _releasePointer = null;
-    _autoCloseAfter(event.pointerEvent is PointerUpEvent ? widget.longPressIntent.showDuration : Duration.zero);
+    _autoCloseAfter(event is PointerUpEvent ? widget.longPressIntent.showDuration : Duration.zero);
   }
 
   void _cancelHover() {
@@ -54,22 +54,22 @@ extension _PopupTriggers on ElPopupState {
     return MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
   }
 
-  bool _acceptsHover(ElEventDetails event) => widget.hoverIntent.devices?.contains(event.pointerEvent?.kind) ?? true;
+  bool _acceptsHover(ElPointerEventDetails event) => widget.hoverIntent.devices?.contains(event.pointerEvent.kind) ?? true;
 
-  void _hoverEnter(ElEventDetails event) {
+  void _hoverEnter(ElPointerEventDetails event) {
     if (event.defaultPrevented || !_acceptsHover(event) || event.buttons != 0) return;
     if (_openedBy == .longPress && widget.longPressIntent.keepOpenOnHover) _cancelAutoClose();
     _pointer?._hoverPoint = event.globalPosition;
     _intent.pointerEntered(position: event.globalPosition, open: !isOpen);
   }
 
-  void _hoverMove(ElEventDetails event) {
+  void _hoverMove(ElPointerEventDetails event) {
     if (event.defaultPrevented || !_acceptsHover(event)) return;
     _pointer?._hoverPoint = event.globalPosition;
     _hover?.pointerMoved(event.globalPosition);
   }
 
-  void _hoverExit(ElEventDetails event) {
+  void _hoverExit(ElPointerEventDetails event) {
     if (!_acceptsHover(event)) return;
     // 快速掠过只需取消打开。拖选元素弹窗内容时不因越过边界而关闭。
     if (!isOpen || (_pointer == null && event.buttons != 0)) {
@@ -79,7 +79,7 @@ extension _PopupTriggers on ElPopupState {
     _intent.pointerExited();
   }
 
-  void _trigger(ElEventDetails event, {bool longPress = false}) {
+  void _trigger(ElGestureDetails event, {bool longPress = false}) {
     if (event.defaultPrevented) return;
     if (_pointer == null && _outsidePointer != null && _outsidePointer == event.pointer) {
       _outsidePointer = null;
@@ -135,7 +135,7 @@ extension _PopupTriggers on ElPopupState {
               if (press && event.buttons == kPrimaryButton) _trigger(event);
             }
           : null,
-      onPointerUp: trackRelease ? _onRelease : null,
+      onPointerUp: trackRelease ? (event) => _onRelease(event.pointerEvent) : null,
       onPointerCancel: trackRelease ? _onRelease : null,
       onTap: triggers.contains(ElPopupTrigger.click) ? _trigger : null,
       onSecondaryTapDown: triggers.contains(ElPopupTrigger.rightClick) ? _trigger : null,
@@ -155,13 +155,19 @@ extension _PopupTriggers on ElPopupState {
     if (!hover && !keepOnHover && !keepOnPress && !escape && dismiss == null) return null;
     return ElEvent(
       onKeyDown: escape ? _onKeyDown : null,
-      // 元素子弹窗也属于指针菜单内部，不能被根菜单当作外部按下。
+      // 菜单与子弹窗共享命中记录，滚动仍由面板内的滚动组件处理。
       onPointerDown: dismiss == null && !keepOnPress
           ? null
           : (event) {
               if (keepOnPress) _cancelAutoClose();
-              if (event.pointerEvent case final PointerDownEvent down) dismiss?.markInside(down);
+              dismiss?.markInside(event.pointerEvent);
             },
+      onPointerSignal: dismiss == null
+          ? null
+          : (event) {
+              if (event.pointerEvent case final PointerScrollEvent scroll) dismiss.markInside(scroll);
+            },
+      onPointerPanZoomStart: dismiss == null ? null : (event) => dismiss.markInside(event.pointerEvent),
       onPointerEnter: hover || keepOnHover
           ? (event) {
               // 面板在按住期间恰好出现在指针下方，不算主动悬停。

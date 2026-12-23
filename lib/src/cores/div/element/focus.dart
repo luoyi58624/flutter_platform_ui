@@ -2,14 +2,14 @@ part of 'element.dart';
 
 /// 焦点来源判定与焦点对象的创建、更换、释放。
 extension _FocusSources on ElViewElement {
-  /// 样式里出现 focused / focusVisible：这是要被聚焦的节点，而不是只给后代
+  /// 样式里出现 onFocus / onFocusVisible：这是要被聚焦的节点，而不是只给后代
   /// 高亮的壳。
   static final int _focusableVariantMask = (1 << ViewState.focused.index) | (1 << ViewState.focusVisible.index);
 
-  /// focusWithin：只要记录“自身或后代持焦”，不参与指针认领。
+  /// onFocusWithin：只要记录“自身或后代持焦”，不参与指针认领。
   static final int _focusVariantMask = _focusableVariantMask | (1 << ViewState.focusWithin.index);
 
-  /// 需要焦点对象的来源：自动聚焦、显式节点、样式焦点变体（含嵌套在 dark 等变体内的
+  /// 需要焦点对象的来源：自动聚焦、显式节点、样式焦点变体（含嵌套在 onDark 等变体内的
   /// 声明，用 mask 判定）、可点且可键盘激活的控件。都没有时不创建。
   bool get _needsFocus =>
       _view.autofocus ||
@@ -19,7 +19,7 @@ extension _FocusSources on ElViewElement {
 
   /// 该节点是否要被用户聚焦（可点击认领、暴露语义）。
   ///
-  /// 只看自动聚焦、显式节点、focused / focusVisible 变体和键盘控件：只有 focusWithin
+  /// 只看自动聚焦、显式节点、onFocus / onFocusVisible 变体和键盘控件：只有 onFocusWithin
   /// 变体的壳节点只做“后代持焦”的高亮，不制造聚焦落点。
   bool get _interactiveFocus =>
       _view.autofocus ||
@@ -110,7 +110,7 @@ extension _FocusSources on ElViewElement {
 ///
 /// 生命周期等于一个焦点节点的挂接期：视图声明焦点来源时创建，换节点时整体更换，
 /// 来源撤掉或卸载时释放，因此没有焦点来源的视图不持有任何焦点状态。
-final class _ViewFocus {
+final class _ViewFocus implements EventFocusTarget {
   _ViewFocus(this.element, FocusNode? external)
     : node = external ?? FocusNode(debugLabel: 'ElView'),
       ownsNode = external == null {
@@ -123,6 +123,7 @@ final class _ViewFocus {
   }
 
   final ElViewElement element;
+  @override
   final FocusNode node;
 
   /// 节点由视图内部创建；外部节点归调用方所有，释放时不销毁。
@@ -243,10 +244,8 @@ final class _ViewFocus {
     _keyHandlerWrapped = false;
   }
 
-  /// 只转发 ElEvent 键盘回调；Tab / 方向键遍历交给 Flutter 默认策略。
-  ///
-  /// 判定口径：回调显式 `preventDefault()` 才算消费（返回 handled），否则一律
-  /// ignored——Flutter 的遍历只在 ignored 时接管，不 preventDefault 就不能吞键。
+  /// 回调调用 `preventDefault()` 或 Enter 已触发点击时消费按键。
+  /// 其余按键交还 Flutter，保留默认的 Tab 和方向键遍历。
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (!element.mounted || !identical(element._focus, this)) return KeyEventResult.ignored;
 
@@ -283,10 +282,24 @@ final class _ViewFocus {
     if (!node.canRequestFocus) return;
     _pointerDownClaimed = true;
     if (KeepFocusScope.preservesFocus(element, node)) return;
+    _requestPointerFocus(event.position, localPosition);
+  }
+
+  @override
+  void requestFromEvent(ElEventDetails event) {
+    if (!node.canRequestFocus) return;
+    if (event is ElGestureDetails && event.pointerEvent != null) {
+      _requestPointerFocus(event.globalPosition, event.localPosition);
+    } else {
+      node.requestFocus();
+    }
+  }
+
+  void _requestPointerFocus(Offset globalPosition, Offset localPosition) {
     final alreadyPrimary = node.hasPrimaryFocus;
-    _pendingGlobalPosition = event.position;
+    _pendingGlobalPosition = globalPosition;
     _pendingLocalPosition = localPosition;
-    _render.rememberFocusEventPosition(event.position, localPosition);
+    _render.rememberFocusEventPosition(globalPosition, localPosition);
     ElFocusUtil.markReason(node, ElFocusReason.pointer);
     node.requestFocus();
     if (alreadyPrimary) syncRender(force: true);

@@ -128,7 +128,7 @@ ElSelectionConfiguration(
 
 控件实现不负责插入 Overlay、修改选区或接管手势。`ElSelectionBehavior.createHandle` 可统一扩展最小热区；`createMagnifier` 可统一处理安全区、键盘避让和采样坐标。跟随动画、端点换边与滚动同步由底层完成。返回 `null` 同时移除对应热区、遮挡或后台动作准备，详见 [附属层机制](configuration/binding/README.md)。
 
-句柄与放大镜的默认绘制位于 `configuration/default/`。移动工具栏统一通过 [ElFloatingToolbar](../../components/feedback/floating_toolbar.dart) 获取当前平台外观。通用显示机制仍位于 `configuration/binding/`。子树通过 `ElSelectionConfiguration` 注入自定义行为，具体分工与定制方式见 [选区行为与附属控件](configuration/README.md)。
+句柄与放大镜的默认绘制位于 `configuration/default/`。桌面选区使用 [ElContextMenu](../context_menu/index.dart) 定位，由 [ElMenu](../menu/index.dart) 展示动作。移动端默认不提供工具条。通用显示机制仍位于 `configuration/binding/`。子树通过 `ElSelectionConfiguration` 注入自定义行为，具体分工与定制方式见 [选区行为与附属控件](configuration/README.md)。
 
 文档和编辑器共用选择会话、边缘滚动、菜单、句柄、放大镜与工具条。文档仍由独立内容节点绘制选区，编辑器仍按连续文本行绘制色带；外观注入不会改变这两条绘制路径。
 

@@ -1,12 +1,17 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../selection/core/boundary.dart'
-    show SelectionGeometryObserver, SelectionItemVisibility;
+import '../../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
 
 import '../position.dart' show ElScrollHostPosition;
+import '../refresh/index.dart' show RefreshViewport, RenderBoxRefresh, ScrollRefresh;
+
+part 'box_viewport.dart';
 
 /// 跨 [ScrollPosition] 换绑存活的滚动偏移监听通道。
 ///
@@ -17,7 +22,7 @@ class ScrollOffsetRelay extends ChangeNotifier {
   void notify() => notifyListeners();
 }
 
-/// 选区、编辑器与拖放共用的滚动视口能力，由 ElScroll 的官方视口子类实现。
+/// 选区、编辑器与拖放共用的滚动视口能力。
 abstract interface class ScrollViewport implements RenderBox {
   /// 当前滚动位置。
   ScrollPosition get position;
@@ -44,13 +49,12 @@ abstract interface class ScrollViewport implements RenderBox {
   Set<PointerDeviceKind> get effectiveContentDragDevices;
 }
 
-/// 在官方视口上实现 [ScrollViewport]。
-mixin _ScrollViewportMixin<P extends ContainerParentDataMixin<RenderSliver>> on RenderViewportBase<P>
-    implements ScrollViewport, SelectionItemVisibility {
+/// 普通视口和 Sliver 视口共用滚动监听、选区与拖放逻辑。
+mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItemVisibility {
   final _relay = ScrollOffsetRelay();
   Set<PointerDeviceKind> _dragDevices = const {};
   SelectionGeometryObserver? _selectionObserver;
-  double? _laidOutPixels;
+  ViewportOffset get offset;
 
   @override
   ScrollPosition get position => offset as ScrollPosition;
@@ -66,23 +70,23 @@ mixin _ScrollViewportMixin<P extends ContainerParentDataMixin<RenderSliver>> on 
 
   set dragDevices(Set<PointerDeviceKind> value) => _dragDevices = value;
 
-  @override
-  set offset(ViewportOffset value) {
-    final previous = offset;
-    if (identical(previous, value)) return;
+  void _onScroll() => _relay.notify();
+
+  void _offsetChanged(ViewportOffset previous) {
     final previousPixels = previous.hasPixels ? previous.pixels : null;
-    if (attached) previous.removeListener(_relay.notify);
-    super.offset = value;
-    if (attached) value.addListener(_relay.notify);
+    if (attached) {
+      previous.removeListener(_onScroll);
+      offset.addListener(_onScroll);
+    }
     // Scrollable 的依赖变化时会重建位置并继承旧偏移。偏移未变时，通知会让选区误判为滚动。
-    final pixels = value.hasPixels ? value.pixels : null;
+    final pixels = offset.hasPixels ? offset.pixels : null;
     if (pixels != previousPixels) _relay.notify();
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    offset.addListener(_relay.notify);
+    offset.addListener(_onScroll);
     _selectionObserver = null;
     for (RenderObject? node = parent; node != null; node = node.parent) {
       if (node is SelectionGeometryObserver) {
@@ -94,44 +98,20 @@ mixin _ScrollViewportMixin<P extends ContainerParentDataMixin<RenderSliver>> on 
 
   @override
   void detach() {
-    offset.removeListener(_relay.notify);
+    offset.removeListener(_onScroll);
     _selectionObserver = null;
     super.detach();
   }
 
-  @override
-  void performLayout() {
+  bool _syncSelection() {
     // 框选拖动中新挂载的对象要在本帧绘制前登记几何；登记改变选中样式时重新布局。
     // 观察方要读取子项尺寸并同步选中样式，放在布局回调里执行才允许这些读写。
     var changed = false;
-    do {
-      super.performLayout();
-      _laidOutPixels = offset.hasPixels ? offset.pixels : null;
-      final observer = _selectionObserver;
-      if (observer == null) return;
+    final observer = _selectionObserver;
+    if (observer != null) {
       invokeLayoutCallback<BoxConstraints>((_) => changed = observer.selectionLayoutChanged());
-    } while (changed);
-  }
-
-  /// 偏移已变、视口尚未重新布局时，子项几何仍停在上次布局；按待生效的偏移差补上，
-  /// 让选区端点、句柄与拖放在滚动的同一帧读到新位置，布局后差值归零。
-  @override
-  void applyPaintTransform(RenderObject child, Matrix4 transform) {
-    super.applyPaintTransform(child, transform);
-    final laidOut = _laidOutPixels;
-    if (laidOut == null || !offset.hasPixels) return;
-    final shift = laidOut - offset.pixels;
-    if (shift == 0) return;
-    switch (axisDirection) {
-      case AxisDirection.down:
-        transform.translateByDouble(0, shift, 0, 1);
-      case AxisDirection.up:
-        transform.translateByDouble(0, -shift, 0, 1);
-      case AxisDirection.right:
-        transform.translateByDouble(shift, 0, 0, 1);
-      case AxisDirection.left:
-        transform.translateByDouble(-shift, 0, 0, 1);
     }
+    return changed;
   }
 
   /// 官方 Sliver 会保留缓存区与恰好贴边的子项；只有与视口及祖先裁剪有交集的才算可见。
@@ -190,8 +170,50 @@ mixin _ScrollViewportMixin<P extends ContainerParentDataMixin<RenderSliver>> on 
   }
 }
 
+mixin _SliverViewportMixin<P extends ContainerParentDataMixin<RenderSliver>>
+    on RenderViewportBase<P>, _ScrollViewportMixin {
+  double? _laidOutPixels;
+
+  @override
+  set offset(ViewportOffset value) {
+    final previous = offset;
+    if (identical(previous, value)) return;
+    super.offset = value;
+    _offsetChanged(previous);
+  }
+
+  @override
+  void performLayout() {
+    do {
+      super.performLayout();
+      _laidOutPixels = offset.hasPixels ? offset.pixels : null;
+    } while (_syncSelection());
+  }
+
+  /// Sliver 的位置在布局时确定，布局前按最新偏移补偿选区和拖放坐标。
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    super.applyPaintTransform(child, transform);
+    final laidOut = _laidOutPixels;
+    if (laidOut == null || !offset.hasPixels) return;
+    final shift = laidOut - offset.pixels;
+    if (shift == 0) return;
+    switch (axisDirection) {
+      case AxisDirection.down:
+        transform.translateByDouble(0, shift, 0, 1);
+      case AxisDirection.up:
+        transform.translateByDouble(0, -shift, 0, 1);
+      case AxisDirection.right:
+        transform.translateByDouble(shift, 0, 0, 1);
+      case AxisDirection.left:
+        transform.translateByDouble(-shift, 0, 0, 1);
+    }
+  }
+}
+
 /// ElScroll 使用的官方视口，附带选区与拖放需要的滚动能力。
-class ElRenderViewport extends RenderViewport with _ScrollViewportMixin<SliverPhysicalContainerParentData> {
+class ElRenderViewport extends RenderViewport
+    with _ScrollViewportMixin, _SliverViewportMixin<SliverPhysicalContainerParentData> {
   /// 创建视口。
   ElRenderViewport({
     super.anchor,
@@ -206,7 +228,7 @@ class ElRenderViewport extends RenderViewport with _ScrollViewportMixin<SliverPh
 
 /// shrinkWrap 时使用的官方视口，能力同 [ElRenderViewport]。
 class ElRenderShrinkWrappingViewport extends RenderShrinkWrappingViewport
-    with _ScrollViewportMixin<SliverLogicalContainerParentData> {
+    with _ScrollViewportMixin, _SliverViewportMixin<SliverLogicalContainerParentData> {
   /// 创建视口。
   ElRenderShrinkWrappingViewport({
     super.axisDirection,

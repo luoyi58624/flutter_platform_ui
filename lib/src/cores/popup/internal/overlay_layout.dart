@@ -11,7 +11,7 @@ class _OverlayLayout extends AbstractLayoutBuilder<ElPopupGeometry?> {
     this.centered = false,
     this.overlapTarget = false,
     this.viewportPadding = const EdgeInsets.all(8),
-    required this.spacing,
+    required this.panelOffset,
     required this.target,
     required this.viewport,
     this.matchMinWidth = false,
@@ -59,8 +59,8 @@ class _OverlayLayout extends AbstractLayoutBuilder<ElPopupGeometry?> {
     );
   }
 
-  /// 浮层与目标之间的距离。
-  final double spacing;
+  /// 沿实际展开方向计算的面板偏移，保留原始目标矩形。
+  final Offset panelOffset;
 
   /// 相对 Overlay 的目标矩形。
   final Rect target;
@@ -115,7 +115,7 @@ class _RenderOverlayLayout extends RenderShiftedBox
         old.overlapTarget != value.overlapTarget ||
         old.viewportPadding != value.viewportPadding ||
         old.alignment != value.alignment ||
-        old.spacing != value.spacing ||
+        old.panelOffset != value.panelOffset ||
         old.crossOffset != value.crossOffset ||
         old.positionBuilder != value.positionBuilder ||
         old.followTarget != value.followTarget;
@@ -134,12 +134,12 @@ class _RenderOverlayLayout extends RenderShiftedBox
   // 空间判断和最终定位必须从同一条边算起，避免明明能覆盖放下却提前翻转。
   double _edge(AxisDirection side) {
     final overlap = _configuration.overlapTarget;
-    final spacing = _configuration.spacing;
+    final offset = _configuration.panelOffset;
     return switch (side) {
-      AxisDirection.up => overlap ? _target.bottom : _target.top - spacing,
-      AxisDirection.down => overlap ? _target.top : _target.bottom + spacing,
-      AxisDirection.left => overlap ? _target.right : _target.left - spacing,
-      AxisDirection.right => overlap ? _target.left : _target.right + spacing,
+      AxisDirection.up => (overlap ? _target.bottom : _target.top) - offset.dy,
+      AxisDirection.down => (overlap ? _target.top : _target.bottom) + offset.dy,
+      AxisDirection.left => (overlap ? _target.right : _target.left) - offset.dx,
+      AxisDirection.right => (overlap ? _target.left : _target.right) + offset.dx,
     };
   }
 
@@ -179,11 +179,11 @@ class _RenderOverlayLayout extends RenderShiftedBox
     double viewportEnd,
   ) {
     if (_configuration.pointer) {
-      final gap = _configuration.spacing;
-      return anchorStart + gap + panelExtent <= viewportEnd
-          ? (anchorStart + gap, -1.0)
-          : (anchorStart - gap - panelExtent, 1.0);
+      final right = _edge(AxisDirection.right);
+      return right + panelExtent <= viewportEnd ? (right, -1.0) : (_edge(AxisDirection.left) - panelExtent, 1.0);
     }
+    final offset = _configuration.panelOffset;
+    anchorStart += _vertical(_configuration.direction) ? offset.dx : offset.dy;
     final available = anchorExtent - panelExtent;
     final preferred = anchorStart + available * (1 + alignment) / 2;
     if (preferred >= viewportStart && preferred + panelExtent <= viewportEnd) return (preferred, alignment);
@@ -204,6 +204,7 @@ class _RenderOverlayLayout extends RenderShiftedBox
     if (panel == null) return;
     final viewport = _OverlayLayout.paddedViewport(_configuration.viewport, _configuration.viewportPadding);
     final target = _target;
+    final panelOffset = _configuration.panelOffset;
     final alignment = _configuration.alignment;
     // 只按整个可用视口限制尺寸。单侧不足时允许覆盖目标，不能再次挤压面板。
     final anchorWidth = math.min(target.width, viewport.width);
@@ -217,7 +218,9 @@ class _RenderOverlayLayout extends RenderShiftedBox
     Offset? customPosition;
     if (_configuration.positionBuilder case final positionBuilder?) {
       // 调用方可能按后代的真实尺寸和变换定位，必须在允许读取后代布局的回调阶段执行。
-      invokeLayoutCallback<BoxConstraints>((_) => customPosition = positionBuilder(target, panel.size));
+      invokeLayoutCallback<BoxConstraints>(
+        (_) => customPosition = positionBuilder(target.shift(panelOffset), panel.size),
+      );
     }
     final rootBounds = Offset.zero & size;
     final anchorVisible = target.isEmpty ? rootBounds.contains(target.center) : rootBounds.overlaps(target);
@@ -233,7 +236,7 @@ class _RenderOverlayLayout extends RenderShiftedBox
     final (cross, crossAlign) = vertical
         ? _crossPosition(target.left, target.width, childSize.width, alignment.x, viewport.left, viewport.right)
         : _crossPosition(target.top, target.height, childSize.height, alignment.y, viewport.top, viewport.bottom);
-    final centered = _configuration.centered ? target.center - childSize.center(Offset.zero) : null;
+    final centered = _configuration.centered ? target.center + panelOffset - childSize.center(Offset.zero) : null;
     final position =
         customPosition ??
         centered ??

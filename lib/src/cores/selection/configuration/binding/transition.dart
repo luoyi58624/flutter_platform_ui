@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../view/style.dart' show ElTransition;
+import '../../../div/style/style.dart' show ElTransition;
 
 /// 选区控件在自己的显示和退场路径上使用同一份根样式时序。
 extension SelectionTransitionTiming on ElTransition {

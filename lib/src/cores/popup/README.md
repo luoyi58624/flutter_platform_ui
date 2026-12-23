@@ -69,7 +69,7 @@ ElPopup(
   ),
   dismissOn: const {.outsidePress, .escape},
   placement: .top,
-  spacing: 8,
+  offset: const Offset(0, 8),
   builder: buildContent,
   child: target,
 );
@@ -108,11 +108,11 @@ ElPopup(
 
 默认构造根据 child 的布局位置展示并跟随元素，不接管焦点。`placement` 使用 `ElPopupPlacement` 指定首选方位，默认 `.bottom` 在目标下方居中。上下展开时 Start / End 对应左边和右边，左右展开时对应顶边和底边。所有方位都按物理边对齐。
 
-`overlapTarget` 默认关闭。开启时保留十二方位的交叉轴对齐和主轴翻转，从目标内部开始展开，不应用 `spacing`。例如 `.bottomEnd` 让面板右上角对齐目标右上角，而不是右下角。
+`overlapTarget` 默认关闭。开启时保留十二方位的交叉轴对齐和主轴翻转，从目标内部开始展开。例如 `.bottomEnd` 让面板右上角对齐目标右上角。
 
-`.center` 始终让两个中心重合，越界时平移回安全区域，不翻转，不受 `overlapTarget` 与 `spacing` 影响。
+`.center` 以目标中心为基准，按屏幕坐标应用偏移，越界时平移回安全区域，不翻转，不受 `overlapTarget` 影响。
 
-`spacing` 设置间距，`matchMinWidth` 让面板至少与目标同宽，`crossOffset` 沿目标边缘偏移，`offset` 平移锚点。需要自定义位置时使用 `positionBuilder`。
+`offset` 的主轴分量跟随展开方向，交叉轴分量按屏幕坐标偏移。例如 `Offset(0, 8)` 让上方弹窗上移 8，翻转到下方时下移 8。`matchMinWidth` 让面板至少与目标同宽，`crossOffset` 沿目标边缘额外偏移。自定义定位时，`positionBuilder` 接收按 `offset` 平移后的目标矩形。
 
 `dismissOn` 默认为空，可选择以下额外关闭条件。
 
@@ -131,7 +131,9 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 
 使用普通 OverlayPortal 和独立的点定位布局：优先右下，水平方向和垂直方向分别避让，最终钳进扣除安全区及键盘遮挡后的可用视口。只按内容取宽，不匹配触发区域。
 
-事件复用 ElView / ElEvent，遵守 preventDefault，接管后停止传播。打开事件不会把自身关闭。菜单内及其元素子弹窗内的按下保持正常交互；外部按下、任意位置滚轮、触控板滚动开始和 Esc 关闭。复用唯一活动菜单链及焦点恢复机制。
+`ElPopup.pointer` 和 `ElContextMenu` 默认紧贴指针。`offset` 的两个分量独立跟随展开方向，正值向外，负值反向。例如 `Offset(6, 0)` 在向左展开时左移 6，向右展开时右移 6，垂直位置不变。`viewportPadding` 单独控制菜单与可用视口四边的最小间距。
+
+事件复用 ElView / ElEvent，遵守 preventDefault，接管后停止传播。打开事件不会把自身关闭。在菜单或子弹窗内按下、使用滚轮或触控板滚动时保持打开。在菜单外按下、使用滚轮或开始触控板滚动时关闭。Esc 仍可关闭菜单。复用唯一活动菜单链及焦点恢复机制。
 
 元素模式不创建指针模式的焦点域或全局关闭路由。两种模式都在首次需要悬停时创建状态机。同一 key 切换构造时先销毁旧模式的面板及资源。
 

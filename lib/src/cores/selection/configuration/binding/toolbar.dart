@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 
-import '../../../view/style.dart' show ElTransition;
+import '../../../div/style/style.dart' show ElTransition;
 import 'process_text_action.dart';
 import '../index.dart' show ElSelectionBehavior;
 import 'transition.dart';

@@ -14,12 +14,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../scroll/internal/sliver/render.dart' show RenderNaturalSliver, SliverSelectionObserver;
 import '../../scroll/internal/viewport.dart' show ScrollViewport;
-import '../../view/event/dispatcher.dart';
+import '../../div/event/dispatcher.dart';
 
-import '../../view/event.dart';
+import '../../div/event/event.dart';
 
-import '../../view/render/scroll_cursor_freeze.dart';
-import '../../view/text/engine.dart' show CjkRun;
+import '../../div/render/scroll_cursor_freeze.dart';
+import '../../div/text/engine.dart' show CjkRun;
 
 import '../core/core.dart';
 import '../core/geometry.dart';

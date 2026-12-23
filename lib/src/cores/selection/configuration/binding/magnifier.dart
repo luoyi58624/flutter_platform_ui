@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../view/style.dart' show ElTransition;
+import '../../../div/style/style.dart' show ElTransition;
 import '../index.dart' show ElSelectionBehavior, ElSelectionMagnifier;
 import 'magnifier_motion.dart';
 import 'transition.dart';

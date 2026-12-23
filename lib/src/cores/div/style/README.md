@@ -2,7 +2,7 @@
 
 ## Execution map
 
-[ElStyle](../style.dart) is a sparse declaration. [ElRenderView](../render/view.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
+[ElStyle](style.dart) is a sparse declaration. [ElRenderView](../render/view.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
 
 | Step | Code | Output |
 | --- | --- | --- |
@@ -17,8 +17,8 @@
 
 - [ViewState](state/state.dart) uses integer bits for conditions. [FieldMask](internal/bit_mask.dart) uses two 30-bit segments indexed by `ElTransitionField` for properties. Keep the two index spaces separate. `StyleSpec.of` caches non-null declarations and `declaredMask` by object identity via `Expando`. Treat declarations and nested collections as immutable.
 - `_scan` flattens the variant tree breadth first. A path matches when `(stateBits & conditions) == conditions`. Apply base first, then every matching branch. Later writes win per field. Deeper branches follow all shallower ones. Within a depth preserve parent order, then `selfVariantEntries` order.
-- **Sibling order, low to high.** `xs → sm → md → lg → xl → hovered → pressed → focusWithin → focused → focusVisible → selected → dark → disabled`. A matching `hovered.pressed` can override a top-level `disabled` for a shared field. The disabled input gate still applies. Environment subscriptions cover only referenced dark and [breakpoint](../breakpoint.dart) states, including nested ones. Multiple breakpoint bits can match.
-- **Special declarations.** `transition` and `animation` each take the last non-null list as a whole. `[]` clears that list. For a field, the last covering transition wins. `vars` merge by key. `selection` and `starting` have separate consumers. `validateConfiguration` rejects `textOptions` anywhere except the base, including nested states, breakpoints, selection, starting and keyframes.
+- **Sibling order, low to high.** `xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`. A matching `onHover.onTap` can override a top-level `onDisabled` for a shared field. The disabled input gate still applies. Environment subscriptions cover only referenced dark and [breakpoint](../breakpoint.dart) states, including nested ones. Multiple breakpoint bits can match.
+- **Special declarations.** `transition` and `animation` each take the last non-null list as a whole. `[]` clears that list. For a field, the last covering transition wins. `vars` merge by key. `onSelection` and `starting` have separate consumers. `validateConfiguration` rejects `options` and `textOptions` anywhere except the base, including nested states, breakpoints, selection, starting and keyframes.
 
 ## Resolved storage
 
@@ -64,4 +64,4 @@
 
 **Adding a field.** Check the public declaration and generated helpers, enum index capacity (0–59), field spec, resolved group, builder and inheritance reset rules. Wire the actual consumer and verify damage flags. Use [BenchmarkProbe](internal/benchmark_probe.dart) for debug counters.
 
-**Tests.** Start with [style_test.dart](../../../../../test/views/view/style_test.dart) and [style tests](../../../../../test/views/view/style/). Use `public_api`, `length` and `damage` for field contracts, `cascade/cascade` for priority and motion, `inheritance/subtree_walker` for traversal, `cascade/vars_dependency_collection` and `cascade/reader_cleanup` for subscriptions, `animation/keyframe_fill` and `animation/ticker_mode` for clocks. Test filenames end in `_test.dart`.
+**Tests.** Start with [style_test.dart](../../../../../test/src/cores/div/style/style_test.dart) and [style tests](../../../../../test/src/cores/div/style/). Use `public_api`, `length` and `damage` for field contracts, `cascade/cascade` for priority and motion, `inheritance/subtree_walker` for traversal, `cascade/vars_dependency_collection` and `cascade/reader_cleanup` for subscriptions, `animation/keyframe_fill` and `animation/ticker_mode` for clocks. Test filenames end in `_test.dart`.

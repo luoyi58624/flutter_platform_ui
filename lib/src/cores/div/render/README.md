@@ -54,4 +54,4 @@
 
 ## Regression tests
 
-[Render tests](../../../../../test/views/view/render/) use `*_test.dart`. Start with `layout`, `layout_reference` and `intrinsics_cache` for measurement, `opacity`, `outline` and `shadow_presets` for decoration, `transform_direction` and `render` for coordinate and host behavior. Cross-check animated dimensions in [style_test.dart](../../../../../test/views/view/style_test.dart) and real pointer paths in [event tests](../../../../../test/views/view/event/).
+[Render tests](../../../../../test/src/cores/div/render/) use `*_test.dart`. Start with `layout`, `layout_reference` and `intrinsics_cache` for measurement, `opacity` and `outline` for decoration, `pixel_snap`, `transform_direction` and `render` for coordinate and host behavior. Cross-check animated dimensions in [style_test.dart](../../../../../test/src/cores/div/style/style_test.dart) and real pointer paths in [event tests](../../../../../test/src/cores/div/event/).

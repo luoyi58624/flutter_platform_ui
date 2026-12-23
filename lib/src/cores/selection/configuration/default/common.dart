@@ -42,7 +42,7 @@ class _WaterdropPainter extends CustomPainter {
   bool shouldRepaint(_WaterdropPainter oldDelegate) => color != oldDelegate.color;
 }
 
-/// 桌面选区只有一层动作。焦点在可用项间循环，关闭和编辑器快捷键由宿主处理。
+/// 选区宿主在执行动作后关闭弹层，避免提前清除动作所需的会话。
 class _DesktopSelectionMenu extends StatelessWidget {
   const _DesktopSelectionMenu(this.items);
 
@@ -50,63 +50,31 @@ class _DesktopSelectionMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final first = items.indexWhere((item) => item.onPressed != null);
-    final color = context.el.currentColor;
-    final highlight = ElStyle(bgColor: color.withValues(alpha: .1));
-    final row = ElStyle(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      userSelect: .none,
-      hovered: highlight,
-      focused: highlight,
-      disabled: const ElStyle(opacity: .36),
-    );
-    return FocusScope(
-      autofocus: true,
-      child: ElView(
-        semantics: ElSemantics(container: true, explicitChildNodes: true, role: SemanticsRole.menu),
-        style: ElStyle(
-          width: 180,
-          bgColor: context.el.cardColor,
-          border: ElBorder.all(borderColor: color.withValues(alpha: .32)),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [for (final (i, item) in items.indexed) _action(context, item, row, i == first)],
-          ),
-        ),
-      ),
-    );
-  }
+    final labels =
+        Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations) ?? const DefaultWidgetsLocalizations();
+    final modifier = defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+    ElMenuItem action(ContextMenuButtonItem item) {
+      final (title, key) = switch (item.type) {
+        .cut => (labels.cutButtonLabel, 'X'),
+        .copy => (labels.copyButtonLabel, 'C'),
+        .paste => (labels.pasteButtonLabel, 'V'),
+        .selectAll => (labels.selectAllButtonLabel, 'A'),
+        .lookUp => (labels.lookUpButtonLabel, null),
+        .searchWeb => (labels.searchWebButtonLabel, null),
+        .share => (labels.shareButtonLabel, null),
+        _ => (item.kind.name, null),
+      };
+      return ElMenuItem(
+        title: item.label ?? title,
+        shortcut: key == null ? null : '$modifier$key',
+        disabled: item.onPressed == null,
+        onPressed: item.onPressed,
+      );
+    }
 
-  Widget _action(BuildContext context, ContextMenuButtonItem item, ElStyle style, bool autofocus) {
-    final run = item.onPressed;
-    return ElView(
-      key: ObjectKey(item),
-      autofocus: autofocus,
-      disabled: run == null,
-      style: style,
-      semantics: ElSemantics(container: true, role: SemanticsRole.menuItem, enabled: run != null, onTap: run),
-      event: run == null
-          ? null
-          : ElEvent(
-              onTap: (_) => run(),
-              onKeyDown: (e) {
-                switch (e.logicalKey) {
-                  case LogicalKeyboardKey.arrowDown:
-                    primaryFocus?.nextFocus();
-                  case LogicalKeyboardKey.arrowUp:
-                    primaryFocus?.previousFocus();
-                  case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter || LogicalKeyboardKey.space:
-                    run();
-                  default:
-                    return;
-                }
-                e.preventDefault();
-              },
-            ),
-      child: ElFloatingToolbar.labelOf(context, item),
+    return ElMenu(
+      style: ElComponentProvider.of(context).menuStyleBuilder(context),
+      items: [for (final item in items) action(item)],
     );
   }
 }

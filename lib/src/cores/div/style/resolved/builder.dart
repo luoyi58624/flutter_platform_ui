@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show MouseCursor;
 import '../internal/benchmark_probe.dart';
 import '../dimension.dart';
 
-import '../../style.dart';
+import '../style.dart';
 
 import 'inherited_vars.dart';
 import 'style.dart';
