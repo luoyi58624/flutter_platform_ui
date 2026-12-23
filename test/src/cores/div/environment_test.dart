@@ -91,6 +91,36 @@ void main() {
     }, reason: '只登记样式声明的档位。');
   });
 
+  testWidgets('零时长主题切换当帧提交颜色，后代不叠加局部过渡', (tester) async {
+    const parent = ValueKey('parent');
+    const child = ValueKey('child');
+    const transition = [Transition.all(Duration(seconds: 1))];
+    const tree = Div(
+      key: parent,
+      style: Style(
+        color: _light,
+        onDark: Style(color: _dark),
+        transition: transition,
+      ),
+      child: Div(
+        key: child,
+        style: Style(transition: transition),
+      ),
+    );
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      await tester.pumpWidget(
+        ThemeModeProvider(
+          data: ThemeModeData(brightness: brightness),
+          child: tree,
+        ),
+      );
+      for (final key in [parent, child]) {
+        final resolved = tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle;
+        expect(resolved.inheritedText.color, brightness == .dark ? _dark : _light, reason: '$key');
+      }
+    }
+  });
+
   testWidgets('声明 dark 的视图按作用域时长和曲线过渡', (tester) async {
     const key = ValueKey('view');
     var brightness = Brightness.light;

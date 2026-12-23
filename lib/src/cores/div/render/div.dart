@@ -849,13 +849,13 @@ class RenderDiv extends RenderBox
       _deferredCascadeRequested = true;
       return;
     }
-    // driver 只在「闸门已开 且（声明了 transitions / dark 强制过渡 / 已有活跃
-    // 动画）」时 ensure —— 裸行与无过渡声明的节点永不分配。
-    final driver =
+    // 零时长主题切换不新建动画驱动，已有驱动仍参与本轮级联以处理在途动画。
+    final theme = _pendingThemeTransition;
+    final needsDriver =
         _transitionsEnabled &&
-            (StyleSpec.mayDeclareTransitionsOf(_style) || _pendingThemeTransition != null || _hasActiveAnimations)
-        ? _ensureAnimDriver()
-        : null;
+        (_hasActiveAnimations ||
+            (theme == null ? StyleSpec.mayDeclareTransitionsOf(_style) : theme.duration != Duration.zero));
+    final driver = needsDriver ? _ensureAnimDriver() : null;
     // keyframe 声明对齐（cascade 前：钉住掩码要参与本轮 tick）。
     final keyframeMask = _syncKeyframeRunner();
     final result = CascadeTick.tick(
@@ -864,14 +864,19 @@ class RenderDiv extends RenderBox
       oldCommitted: _committedResolved,
       state: _stateBits,
       driver: driver,
-      forceTransitionDuration: _pendingThemeTransition?.duration,
-      forceTransitionCurve: _pendingThemeTransition?.curve,
+      forceTransitionDuration: theme?.duration,
+      forceTransitionCurve: theme?.curve,
       inheritedThemeAnimationMask: inheritedThemeAnimationMask,
       keyframeAnimationMask: keyframeMask,
       hostHasInheritanceConsumers: firstChild != null || _content != null,
     );
     _targetResolved = result.newTarget;
-    _commitResolved(result.newCommitted, result.changedMask, themeAnimationMask: inheritedThemeAnimationMask);
+    // 瞬时切换没有后续动画帧，直接把本帧变化作为主题终值传下去，避免子节点再启动自己的过渡。
+    _commitResolved(
+      result.newCommitted,
+      result.changedMask,
+      themeAnimationMask: theme?.duration == Duration.zero ? result.changedMask : inheritedThemeAnimationMask,
+    );
     // 同步施加当前关键帧采样：committed 不带着裸基值过帧（mount 即首帧生效）。
     if (keyframeMask.isNotEmpty) _applyKeyframeSample();
   }

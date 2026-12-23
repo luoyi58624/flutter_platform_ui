@@ -157,16 +157,15 @@ class CascadeTick {
         }
       }
 
-      // duration=0 + delay=0 等价于无 transition：立即生效，避免驱动一帧 0-duration 动画
-      final isZeroDuration =
-          transition != null && transition.duration == Duration.zero && transition.delay == Duration.zero;
-
       final forceDur = forceTransitionDuration;
       final forceCur = forceTransitionCurve;
       final hasForce = forceDur != null && forceCur != null;
-      final effectiveTransition = hasForce || transition != null;
+      // 主题切换覆盖局部过渡。零时长的主题必须在变量更新当帧提交颜色，不能保留一帧旧值。
+      final shouldAnimate = hasForce
+          ? forceDur > Duration.zero
+          : transition != null && (transition.duration != Duration.zero || transition.delay != Duration.zero);
 
-      if (effectiveTransition && !spec.isDiscrete && driver != null && (hasForce || !isZeroDuration)) {
+      if (shouldAnimate && !spec.isDiscrete && driver != null) {
         // 启动动画 → committed 通常保持旧声明；仅 auto 长度必须钉在快照后的
         // t=0 值，避免 builder 已带入其他新样式时重新按 auto 布局而跳帧。
         final animation = FieldAnimation(
