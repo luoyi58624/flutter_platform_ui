@@ -95,7 +95,7 @@ class MenuStyle with _$MenuStyle {
   final MenuSlotPolicy? shortcutPolicy;
 
   /// 桌面级联子菜单相对父行的偏移，水平负值表示向内覆盖父菜单边缘。
-  /// 触屏子菜单居中覆盖触发行，不使用该偏移。
+  /// 触屏子菜单从父项原位展开，不使用该偏移。
   final Offset? submenuOffset;
 
   /// 有子菜单且未设置后缀时使用的图标。
@@ -168,7 +168,11 @@ class MenuStyle with _$MenuStyle {
     shortcutPolicy: .hidden,
     shortcutGap: 12,
     shortcutStyle: Style(fontSize: 13),
-    submenuIcon: Icon.svg(_chevron, size: 14, matchTextDirection: true),
+    submenuIcon: Icon.svg(
+      '<svg viewBox="0 0 16 16"><path d="M4 6 8 2 12 6 M4 10 8 14 12 10" fill="none" stroke="currentColor" '
+      'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      size: 14,
+    ),
   );
 }
 

@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('子菜单从触发行向下覆盖，父菜单同步后退，点击露出的父项只返回', (tester) async {
+  testWidgets('父行原地变成卡片首行，展开时不重复标题，点击露出的同级命令只返回', (tester) async {
     var calls = 0;
     await open(tester, [
       MenuItem(title: '打开', onPressed: () => calls++),
@@ -43,21 +43,32 @@ void main() {
       ),
     ]);
     final trigger = tester.getRect(row('打开方式'));
+    final title = tester.element(label('打开方式'));
     final parent = tester.getTopLeft(row('打开'));
     await tester.tap(label('打开方式'));
     await tester.pump();
+    expect(tester.getRect(menus.last), trigger);
+    expect(tester.element(label('打开方式')), same(title));
     await tester.pump(const Duration(milliseconds: 80));
     final halfway = tester.getTopLeft(row('打开'));
+    final opening = tester.getRect(menus.last);
     expect(halfway.dx, greaterThan(parent.dx));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(row('打开')).dx, greaterThan(halfway.dx));
     final child = tester.getRect(menus.last);
-    expect(child.top, closeTo(trigger.top, .01));
+    expect(opening.height, inExclusiveRange(trigger.height, child.height));
+    expect(opening.top, inExclusiveRange(child.top, trigger.top));
+    expect(child.width, trigger.width);
+    expect(tester.getSize(row('打开方式')).width, child.width);
+    expect(tester.getSize(row('预览')).width, child.width);
+    expect(tester.getRect(row('打开方式')).top, child.top);
+    expect(tester.getTopLeft(row('预览')).dy, greaterThan(tester.getBottomRight(row('打开方式')).dy));
     expect(child.center.dx, closeTo(trigger.center.dx, .01));
     await tester.tapAt(tester.getCenter(label('打开')));
     await tester.pumpAndSettle();
     expect(calls, 0);
     expect(menus, findsOneWidget);
+    expect(tester.element(label('打开方式')), same(title));
     expect(tester.getTopLeft(row('打开')), parent);
     await tester.tap(label('打开'));
     await tester.pumpAndSettle();
@@ -65,7 +76,47 @@ void main() {
     expect(menus, findsNothing);
   }, variant: phones);
 
-  testWidgets('靠近右下角时向上展开，露出父菜单末行并遵守边距', (tester) async {
+  testWidgets('点击首行收回再中途重开，图标和标题始终只有一份，父命令不执行', (tester) async {
+    var calls = 0;
+    final icon = GlobalKey();
+    await open(tester, [
+      const MenuItem(title: '编辑'),
+      MenuItem(
+        title: '排序',
+        leading: SizedBox.square(key: icon, dimension: 16),
+        onPressed: () => calls++,
+        children: const [
+          MenuItem(title: '修改时间'),
+          MenuItem(title: '大小'),
+        ],
+      ),
+    ]);
+    final original = tester.getRect(row('排序'));
+    final identity = icon.currentContext;
+    await tester.tap(label('排序'));
+    await tester.pumpAndSettle();
+    final full = tester.getRect(menus.last);
+    expect(icon.currentContext, same(identity));
+    await tester.tap(label('排序'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final closing = tester.getRect(menus.last);
+    expect(closing.height, inExclusiveRange(original.height, full.height));
+    expect(closing.top, inExclusiveRange(full.top, original.top));
+    expect(icon.currentContext, same(identity));
+    await tester.tapAt(original.center);
+    await tester.pumpAndSettle();
+    expect(menus, findsNWidgets(2));
+    expect(tester.getRect(menus.last), full);
+    expect(icon.currentContext, same(identity));
+    await tester.tap(label('排序'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(row('排序')), original);
+    expect(icon.currentContext, same(identity));
+    expect(calls, 0);
+  }, variant: phones);
+
+  testWidgets('靠近右下角时父项随前景卡片上移，显式宽度和边距生效', (tester) async {
     await open(tester, const [
       MenuItem(title: '打开'),
       MenuItem(
@@ -83,7 +134,9 @@ void main() {
     final child = tester.getRect(menus.last);
     final trigger = tester.getRect(row('更多'));
     expect(child.top, lessThan(tester.getTopLeft(row('打开')).dy));
-    expect(trigger.bottom - child.bottom, closeTo(42, .01));
+    expect(trigger.top, child.top);
+    expect(child.bottom, closeTo(588, .01));
+    expect(child.width, 210);
     expect(child.right, closeTo(788, .01));
     await tester.tapAt(const Offset(795, 595));
     await tester.pumpAndSettle();
@@ -93,7 +146,7 @@ void main() {
     expect(menus, findsNothing);
   }, variant: phones);
 
-  testWidgets('首行展开超长子菜单时给父层留出一行，只在子菜单内滚动', (tester) async {
+  testWidgets('超长子菜单固定父项在顶部，子命令独立滚动，点击首行收回', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 480);
     addTearDown(tester.view.reset);
@@ -108,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
     final child = tester.getRect(menus.last);
     final parent = tester.getRect(row('打开方式'));
-    expect(child.top - parent.top, closeTo(42, .01));
+    expect(child.top, parent.top);
     expect(child.bottom, closeTo(468, .01));
     final before = tester.getTopLeft(label('应用 0'));
     await tester.drag(find.byType(Scroll).last, const Offset(0, -160));
@@ -134,8 +187,9 @@ void main() {
     ]);
     await tester.tap(label('打开方式'));
     await tester.pumpAndSettle();
-    expect(tester.getRect(menus.last).contains(tester.getCenter(label('打开方式'))), isFalse);
+    expect(tester.getRect(row('打开方式')).top, tester.getRect(menus.last).top);
     for (final back in [
+      () => tester.tap(label('其他')),
       () => tester.tapAt(const Offset(20, 20)),
       tester.binding.handlePopRoute,
       () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
@@ -143,7 +197,7 @@ void main() {
       await tester.tap(label('其他'));
       await tester.pumpAndSettle();
       expect(menus, findsNWidgets(3));
-      expect(tester.getRect(menus.last).contains(tester.getCenter(label('其他'))), isFalse);
+      expect(tester.getRect(row('其他')).top, tester.getRect(menus.last).top);
       await back();
       await tester.pumpAndSettle();
       expect(menus, findsNWidgets(2));
@@ -209,7 +263,8 @@ void main() {
     final before = tester.getTopLeft(row('更多'));
     await tester.tap(label('更多'));
     await tester.pump();
-    expect(tester.getTopLeft(row('更多')).dx, greaterThan(before.dx));
+    expect(tester.getTopLeft(row('更多')), before);
+    expect(tester.getRect(menus.last).contains(tester.getCenter(label('其他'))), isTrue);
     await tester.tapAt(tester.getCenter(label('不可用')));
     await tester.pumpAndSettle();
     expect(menus, findsNWidgets(2));

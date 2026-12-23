@@ -302,7 +302,8 @@ void main() {
     expect(menus, findsNWidgets(2));
     expect(background(tester, '编辑'), isNull);
     expect(tester.widget<Menu>(menus.last).style.style?.fontSize, 14);
-    expect(tester.getSize(menus.last).height, 52 + 8);
+    // 保留原「编辑」行（含首尾留白），下方是分割线和继承行高的子命令。
+    expect(tester.getSize(menus.last).height, (52 + 8) + 1 + (52 + 4));
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 

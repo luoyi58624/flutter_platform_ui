@@ -12,17 +12,7 @@ import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../../widgets/touch_action.dart' show TouchAction, TouchActionScope;
 import '../div/index.dart'
-    show
-        Dimension,
-        Event,
-        EventConfig,
-        PointerEventDetails,
-        RenderDiv,
-        Semantics,
-        Style,
-        Div,
-        ThemeModeProvider,
-        Transform;
+    show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div, ThemeModeProvider;
 import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState, PopupTransition;
 import '../scroll/index.dart' show Scroll;
 import '../text/index.dart' show Text;
@@ -106,7 +96,7 @@ class MenuItem {
 ///
 /// 触屏下可从一行按住滑到另一行，松手执行，移出后松手取消。
 /// 列表可滚动时，直接拖动只滚动；长按后滑选，靠近边缘可自动滚动。
-/// 触屏子菜单从触发行向上或向下展开，点子菜单外逐层返回；桌面子菜单向两侧级联。
+/// 触屏下父项会变成子菜单的首行，再点首行或面板外返回上一级；桌面子菜单向两侧级联。
 class Menu extends StatefulWidget {
   const Menu({
     super.key,
@@ -116,9 +106,10 @@ class Menu extends StatefulWidget {
     this.onClose,
     this.viewportPadding = EdgeInsets.zero,
     this.autofocus = true,
-  }) : _parent = null;
+  }) : _parent = null,
+       _incoming = null;
 
-  Menu._submenu(MenuItem item, _MenuState parent)
+  Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
     : _parent = parent,
       items = item.children,
       style = parent.widget.style.merge(item.submenuStyle),
@@ -156,17 +147,22 @@ class Menu extends StatefulWidget {
   final bool autofocus;
 
   final _MenuState? _parent;
+  final _MobileFlight? _incoming;
 
   @override
   State<Menu> createState() => _MenuState();
 }
+
+typedef _Branch = ({int index, FocusNode anchor, Rect row});
 
 /// 每层共享一个子菜单入口，末级只构建列表。
 class _MenuState extends State<Menu> {
   late final _popup = GlobalKey<PopupState>();
   ScrollController? _touchScroll;
   FocusScopeNode? _nextScope;
-  ({int index, FocusNode anchor, Rect row})? _open;
+  _Branch? _open;
+  _MobileFlight? _flight;
+  final _rowKeys = <int, GlobalKey>{};
   ({int index, HoverIntentMachine intent})? _hover;
   Timer? _expiry;
   int? _dismissedPointer;
@@ -269,6 +265,7 @@ class _MenuState extends State<Menu> {
 
     // 触屏面板把上下留白划给首尾行。滑到圆角附近松手时仍能命中首尾命令。
     final padding = touch ? style.style?.padding?.resolve(Directionality.of(context)) : null;
+    final incoming = widget._incoming;
     final top = padding?.top ?? 0.0;
     final bottom = padding?.bottom ?? 0.0;
     final panel = top == 0 && bottom == 0
@@ -277,14 +274,29 @@ class _MenuState extends State<Menu> {
 
     Widget buildRow(int index) {
       final item = items[index];
-      final before = index == 0 ? top : 0.0;
+      final before = index == 0 && incoming == null ? top : 0.0;
       final after = index == items.length - 1 ? bottom : 0.0;
       if (item.isDivider) {
         final line = style.dividerStyle ?? const Style(height: 1);
         return MenuDivider(_extendEdge(line, before, after));
       }
       final rowStyle = _extendEdge(itemStyle, before, after);
-      final row = _buildItem(index, rowStyle, content(item), touch: touch);
+      Widget body = content(item);
+      if (touch && !item.disabled && item.children.isNotEmpty) {
+        final flight = _flight?.branch;
+        if (flight != null && flight.index == index) {
+          // 内容已移到前景。保留原行的尺寸和焦点节点，不让列表跳动。
+          body = _MenuCell(
+            child: SizedBox(
+              width: flight.row.width,
+              height: max(0, flight.row.height - (rowStyle.padding?.vertical ?? 0)),
+            ),
+          );
+        } else {
+          body = KeyedSubtree(key: _rowKeys.putIfAbsent(index, GlobalKey.new), child: body);
+        }
+      }
+      final row = _buildItem(index, rowStyle, body, touch: touch);
       // 包在锚点 Builder 外面，保持子菜单定位读取到行本身的 RenderDiv。
       return touch && !item.disabled ? TouchAction(child: row) : row;
     }
@@ -305,13 +317,18 @@ class _MenuState extends State<Menu> {
       ],
     );
     if (controller != null) {
-      list = TouchActionScope(
-        scrollController: controller,
-        child: CustomPaint(
-          foregroundPainter: _Thumb(controller, ThemeModeProvider.isDark(context), Directionality.of(context) == .rtl),
-          child: list,
-        ),
+      list = CustomPaint(
+        foregroundPainter: _Thumb(controller, ThemeModeProvider.isDark(context), Directionality.of(context) == .rtl),
+        child: list,
       );
+      if (incoming != null) {
+        final divider = items.first.isDivider ? null : MenuDivider(style.dividerStyle ?? const Style(height: 1));
+        list = incoming.buildCard(list, divider);
+      }
+      list = TouchActionScope(scrollController: controller, child: list);
+      if (items.any((item) => !item.disabled && item.children.isNotEmpty)) {
+        list = _MobileSubmenu.fadeContents(_flight?.progress, list);
+      }
     }
     return Div(
       semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menu),
@@ -325,7 +342,7 @@ class _MenuState extends State<Menu> {
               onPointerExit: (e) => _leavePanel(e.globalPosition),
             ),
       child: _MenuLayout(
-        fillWidth: Dimension.parse(style.style?.width) != null,
+        fillWidth: incoming != null || Dimension.parse(style.style?.width) != null,
         minShortcutWidth: style.minShortcutWidth ?? 0,
         child: list,
       ),
@@ -354,6 +371,7 @@ class _MenuState extends State<Menu> {
   @override
   void dispose() {
     _cancelHover();
+    _endFlight();
     _touchScroll?.dispose();
     _nextScope?.dispose();
     super.dispose();
@@ -382,7 +400,12 @@ class _MenuState extends State<Menu> {
     if (_open != null) _popup.currentState?.close();
   }
 
-  Future<void> _show(int index, BuildContext row, {bool enter = false}) async {
+  /// Popup 开始退场时已通知关闭，但这一行到最后一帧才能从浮层交回列表。
+  void _onFlight() {
+    if (mounted && _flight?.progress.isDismissed == true) setState(_endFlight);
+  }
+
+  Future<void> _show(int index, BuildContext row, {bool enter = false, Widget? header}) async {
     if (!row.mounted || Popup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
       // 通过行本身取锚点，语义点击时该行可能还没有焦点。
@@ -392,8 +415,10 @@ class _MenuState extends State<Menu> {
       final panel = anchor.nearestScope!.context!.findRenderObject()!;
       final rect = render.localToGlobal(Offset.zero, ancestor: panel) & render.size;
       _nextScope ??= FocusScopeNode();
-      setState(() => _open = (index: index, anchor: anchor, row: rect));
-      _popup.currentState!.open();
+      final branch = (index: index, anchor: anchor, row: rect);
+      setState(() => _open = branch);
+      final popup = _popup.currentState!..open();
+      if (header != null && popup.isOpen) _startFlight(branch, header, popup.animation!);
     }
     // 触屏只让最上层接收键盘返回，不依赖焦点绘制按压态。
     if (!enter && (!_touch || !_root.widget.autofocus)) return;
@@ -455,7 +480,7 @@ class _MenuState extends State<Menu> {
         if (item.disabled || Popup.maybeOf(context)?.isOpen == false) return;
         if (anchor != null) {
           _cancelHover();
-          _show(index, anchor, enter: enter);
+          _show(index, anchor, enter: enter, header: touch ? _header(itemStyle, content) : null);
         } else {
           _invoke(item);
         }
@@ -542,6 +567,8 @@ class _MenuState extends State<Menu> {
 
   @override
   Widget build(BuildContext context) {
+    // 根弹窗销毁整个菜单链时，子面板可能跳过退场直接移除。
+    if (_flight != null && _popup.currentState?.animation == null) _endFlight();
     if (widget.items.isEmpty) return const Div(style: Style(width: 0, height: 0));
     // 焦点域只包住本层列表，上下键不会走进其他面板。
     Widget panel = FocusScope(
@@ -564,7 +591,8 @@ class _MenuState extends State<Menu> {
     if (!widget.items.any((item) => !item.disabled && item.children.isNotEmpty)) return panel;
     final open = _open;
     final item = open == null ? null : widget.items[open.index];
-    Widget submenu(BuildContext context) => Menu._submenu(item!, this);
+    final flight = _flight;
+    Widget submenu(BuildContext context) => Menu._submenu(item!, this, flight);
     void onOpenChanged(bool visible) {
       if (visible) return;
       _cancelHover();
@@ -574,6 +602,8 @@ class _MenuState extends State<Menu> {
     if (_touch) {
       final transition = _MobileSubmenu(
         row: open?.row ?? Rect.zero,
+        progress: flight?.progress ?? kAlwaysDismissedAnimation,
+        width: item?.submenuStyle?.style?.width,
         group: host ?? root,
         padding: widget.viewportPadding,
         reducedMotion: MediaQuery.maybeDisableAnimationsOf(context) == true,
@@ -586,7 +616,7 @@ class _MenuState extends State<Menu> {
         transition: transition,
         onOpenChanged: onOpenChanged,
         builder: submenu,
-        child: transition.buildParent(_popup.currentState?.animation, panel),
+        child: transition.buildParent(panel),
       );
     }
 
