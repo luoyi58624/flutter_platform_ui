@@ -17,6 +17,7 @@ export 'image/index.dart' show Image, ImageLoadInfo;
 export 'input/index.dart';
 export 'layout/index.dart'
     show AppBar, BackButtonBuilder, BottomTabBar, BottomTabBarItem, Scaffold, ScaffoldScope, ScaffoldState;
+export 'list_tile/index.dart' show ListGroup, ListTile;
 export 'magnifier/index.dart' show Magnifier, MagnifierState, MagnifierStyle;
 export 'menu/index.dart';
 export 'page_view/index.dart' show PageView;
