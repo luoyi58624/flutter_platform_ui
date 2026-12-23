@@ -45,6 +45,13 @@ export 'package:flutter/widgets.dart'
         KeyboardListener,
         FocusableActionDetector,
         IgnorePointer,
+        MagnifierBuilder,
+        // 表单与表格
+        Form,
+        FormState,
+        Table,
+        TableCell,
+        TableRow,
         // 隐式动画
         AnimatedContainer,
         AnimatedPadding,
@@ -61,5 +68,6 @@ export 'package:flutter/widgets.dart'
         GridView,
         CustomScrollView,
         NestedScrollView,
+        PageView,
         SliverList,
         SliverGrid;
