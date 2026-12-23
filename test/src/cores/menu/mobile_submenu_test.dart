@@ -11,7 +11,7 @@ void main() {
       .ancestor(of: label(title), matching: find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null))
       .first;
 
-  Future<void> open(WidgetTester tester, List<MenuItem> items, {Offset at = const Offset(100, 80)}) async {
+  Future<PopupState> open(WidgetTester tester, List<MenuItem> items, {Offset at = const Offset(100, 80)}) async {
     final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
       WidgetsApp(
@@ -28,7 +28,87 @@ void main() {
     );
     popup.currentState!.open(position: at);
     await tester.pumpAndSettle();
+    return popup.currentState!;
   }
+
+  testWidgets('执行深层子命令时整组保持尺寸淡出，不先回退父菜单，也不再接受输入', (tester) async {
+    var calls = 0;
+    final popup = await open(tester, [
+      const MenuItem(title: '打开'),
+      MenuItem(
+        title: '打开方式',
+        children: [
+          const MenuItem(title: '预览'),
+          MenuItem(
+            title: '其他',
+            children: [MenuItem(title: '选择应用', onPressed: () => calls++)],
+          ),
+        ],
+      ),
+    ]);
+    for (final title in ['打开方式', '其他']) {
+      await tester.tap(label(title));
+      await tester.pumpAndSettle();
+    }
+    List<Rect> rects() => [
+      for (final title in ['打开', '打开方式', '其他', '选择应用']) tester.getRect(row(title)),
+    ];
+    final before = rects();
+    await tester.tap(label('选择应用'));
+    await tester.pump();
+    expect(popup.isOpen, isFalse);
+    expect(calls, 1);
+    expect(menus, findsNWidgets(3));
+    expect(rects(), before);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(rects(), before);
+    expect(label('选择应用').hitTestable(), findsNothing);
+    for (final menu in [menus.at(1), menus.last]) {
+      final fade = find.ancestor(of: menu, matching: find.byType(FadeTransition)).first;
+      expect(tester.widget<FadeTransition>(fade).opacity.value, closeTo(Curves.ease.transform(.5), .01));
+    }
+    await tester.tapAt(before.last.center);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(menus, findsNothing);
+  }, variant: phones);
+
+  testWidgets('展开中选中命令时定格当前帧，退场中重开从完整根菜单开始', (tester) async {
+    final popup = await open(tester, const [
+      MenuItem(title: '打开'),
+      MenuItem(
+        title: '更多',
+        children: [
+          MenuItem(title: '预览'),
+          MenuItem(title: '编辑器'),
+        ],
+      ),
+    ]);
+    final parent = tester.getRect(row('打开'));
+    await tester.tap(label('更多'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 140));
+    final scaled = tester.getRect(row('打开'));
+    final child = tester.getRect(menus.last);
+    expect(scaled.left, greaterThan(parent.left));
+    await tester.tap(label('预览'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(popup.isOpen, isFalse);
+    expect(tester.getRect(row('打开')), scaled);
+    expect(tester.getRect(menus.last), child);
+    popup.open(position: const Offset(100, 80));
+    await tester.pumpAndSettle();
+    expect(menus, findsOneWidget);
+    expect(tester.getRect(row('打开')), parent);
+    await tester.tap(label('更多'));
+    await tester.pumpAndSettle();
+    expect(label('预览'), findsOneWidget);
+    popup.close(immediate: true);
+    await tester.pump();
+    expect(menus, findsNothing);
+  }, variant: phones);
 
   testWidgets('父行原地变成卡片首行，展开时不重复标题，点击露出的同级命令只返回', (tester) async {
     var calls = 0;

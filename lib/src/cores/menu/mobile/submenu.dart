@@ -33,7 +33,7 @@ class _MobileFlight {
 }
 
 /// 触屏子菜单和父面板共用 Popup 的进度。子层退场时仍使用打开时的触发行。
-class _MobileSubmenu extends PopupTransition {
+class _MobileSubmenu extends PopupTransition implements PopupExitFollower {
   const _MobileSubmenu({
     required this.row,
     required this.progress,
@@ -53,6 +53,11 @@ class _MobileSubmenu extends PopupTransition {
   final Object group;
   final EdgeInsets padding;
   final Object? width;
+
+  /// 保持前景的展开进度和父面板缩放，只跟随触屏根菜单的淡出曲线。
+  @override
+  Animation<double> followExit(Animation<double> parent) =>
+      parent.drive(CurveTween(curve: Interval(0, parent.value, curve: Curves.ease)));
 
   /// 只淡化内容，让父菜单的背景和模糊继续遮住下层页面。
   static Widget fadeContents(Animation<double>? progress, Widget child) =>

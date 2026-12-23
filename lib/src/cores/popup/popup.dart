@@ -17,7 +17,7 @@ import 'geometry.dart' show PopupGeometry;
 import 'hover_intent.dart' show HoverIntent, HoverIntentMachine;
 import 'long_press_intent.dart' show LongPressIntent;
 import 'menu_scope.dart';
-import 'transition/index.dart' show PopupTransition, PopupLayoutTiming;
+import 'transition/index.dart' show PopupExitFollower, PopupTransition, PopupLayoutTiming;
 
 part './internal/back.dart';
 part './internal/overlay_layout.dart';
@@ -320,6 +320,12 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     _cancelAutoClose();
     _openedBy = null;
     final wasOpen = _open;
+    // 退场中重开会复用面板，先释放只为上一轮淡出保留的子浮层。
+    if (!wasOpen && _children.isNotEmpty) {
+      for (final child in _children.toList()) {
+        if (child._active?.exitOpacity != null) child.close(immediate: true);
+      }
+    }
     if (_open) _retire();
     final panel = _active ?? _createPanel(position);
     setState(() {
@@ -366,14 +372,17 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
   }
 
   /// 关闭弹窗及其子弹窗；immediate 跳过退场并释放全部面板。
-  void close({bool immediate = false}) {
+  void close({bool immediate = false}) => _close(immediate: immediate);
+
+  /// 关闭时立即撤销整棵子树的交互。仅显式跟随退场的子层保留画面，随父浮层一起卸载。
+  void _close({bool immediate = false, Animation<double>? parentExit}) {
     _cancelHover();
     _cancelAutoClose();
     _openedBy = null;
-    if (!mounted || (!_open && (!immediate || !_portal.isShowing))) return;
-    for (final child in _children.toList()) {
-      child.close(immediate: true);
-    }
+    if (!mounted || (!_open && !_portal.isShowing)) return;
+    if (!_open && !immediate && parentExit == null) return;
+    final panel = _active;
+    if (_children.isNotEmpty) _closeChildren(immediate ? null : panel?.animation, parentExit);
     _pointer?.afterClose();
     final wasOpen = _open;
     setState(() => _open = false);
@@ -381,12 +390,29 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
       for (final panel in _panels.toList()) {
         _remove(panel);
       }
+    } else if (parentExit != null && panel != null) {
+      // 不反转子层动画：父层可能也在使用该进度计算自身尺寸。
+      panel.animation.stop();
+      panel.exitOpacity = parentExit;
     } else {
-      final panel = _active;
       panel?.animation.reverse();
       if (panel?.animation.isDismissed == true) _remove(panel!);
     }
     if (wasOpen) widget.onOpenChanged?.call(false);
+  }
+
+  /// 独立 Overlay 不会继承父面板的透明度。只在第一层计算淡出进度，深层直接复用。
+  void _closeChildren(AnimationController? animation, Animation<double>? parentExit) {
+    final animated =
+        animation != null && animation.value > 0 && (animation.reverseDuration ?? animation.duration) != Duration.zero;
+    for (final child in _children.toList()) {
+      final transition = child.widget.transition;
+      if (transition is PopupExitFollower && child._active != null && (parentExit != null || animated)) {
+        child._close(parentExit: parentExit ?? transition.followExit(animation!.view));
+      } else {
+        child.close(immediate: true);
+      }
+    }
   }
 
   /// 切换开闭，指针模式在打开时需要 position。
@@ -568,6 +594,9 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
       content = _pointer!.panel(panel, interactive, content);
     } else {
       content = SelectionBarrier(child: content);
+      if (config.transition is PopupExitFollower) {
+        content = FadeTransition(opacity: panel.exitOpacity ?? kAlwaysCompleteAnimation, child: content);
+      }
       if (config.dismissOn.contains(PopupDismiss.outsidePress)) {
         // 面板空白处或 IgnorePointer 内容同样属于弹窗内部。
         content = TapRegion(
@@ -618,6 +647,7 @@ class _Panel {
   Rect? target;
   PopupGeometry? geometry;
   final AnimationController animation;
+  Animation<double>? exitOpacity;
   final key = GlobalKey();
   Widget? content;
 

@@ -13,6 +13,13 @@ part 'connected.dart';
 part 'expand.dart';
 part 'slide.dart';
 
+/// 仅供包内层叠面板使用。自身关闭时正常反向播放；祖先关闭时定格当前布局，
+/// 由最外层的退场动画统一控制各独立浮层的透明度。
+abstract interface class PopupExitFollower implements PopupTransition {
+  /// 将父面板从当前位置开始的退场进度映射为透明度，初值应为 1。
+  Animation<double> followExit(Animation<double> parent);
+}
+
 /// 元素和指针弹窗共用的过渡。实例只存配置，各面板的进度由 [Popup] 独立驱动。
 @immutable
 abstract class PopupTransition {

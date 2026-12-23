@@ -23,6 +23,7 @@ import '../div/index.dart'
         Div,
         ThemeModeProvider;
 import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState, PopupTransition;
+import '../popup/transition/index.dart' show PopupExitFollower;
 import '../scroll/index.dart' show Scroll;
 import '../text/index.dart' show Text;
 import 'appearance/shared.dart' show MenuDivider, MobileActionStyle;
@@ -150,8 +151,13 @@ class _MenuState extends State<Menu> {
       // requestFocus 默认延后生效。先落实命令指定的新焦点，避免立即退场时被旧焦点覆盖。
       focus.applyFocusChangesIfNeeded();
       if (mounted) {
-        _root._close(restoreFocus: widget.onClose == null && focus.primaryFocus == previous);
-        widget.onClose?.call();
+        final root = _root;
+        final close = widget.onClose;
+        // 先让宿主决定整组如何退场。常驻菜单或只通知、不关闭的宿主才需要自行收起分支。
+        close?.call();
+        if (root.mounted && root._open != null) {
+          root._close(restoreFocus: close == null && focus.primaryFocus == previous);
+        }
       }
     }
   }
