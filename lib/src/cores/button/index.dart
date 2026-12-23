@@ -44,15 +44,21 @@ class Button extends Div {
   }
 
   /// 将同一个点击回调提供给读屏操作；禁用或未声明点击时不提供语义点击。
-  static Semantics wrapSemantics({bool disabled = false, String? label, EventHandler<TapEventDetails>? onTap}) =>
-      Semantics(
-        container: true,
-        mergeDescendants: true,
-        button: true,
-        label: label,
-        enabled: !disabled,
-        onTap: disabled || onTap == null
-            ? null
-            : () => onTap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
-      );
+  /// 卡片等包含独立控件的操作区域可设置 [mergeDescendants] 为 false。
+  static Semantics wrapSemantics({
+    bool disabled = false,
+    String? label,
+    EventHandler<TapEventDetails>? onTap,
+    bool mergeDescendants = true,
+  }) => Semantics(
+    container: true,
+    mergeDescendants: mergeDescendants,
+    explicitChildNodes: !mergeDescendants,
+    button: true,
+    label: label,
+    enabled: !disabled,
+    onTap: disabled || onTap == null
+        ? null
+        : () => onTap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
+  );
 }

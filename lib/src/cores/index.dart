@@ -1,6 +1,7 @@
 library;
 
 export 'button/index.dart' show Button;
+export 'card/index.dart' show Card;
 export 'context_menu/index.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'div/index.dart';
 export 'editable/index.dart';
