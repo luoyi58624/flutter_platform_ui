@@ -109,6 +109,12 @@ enum PopupPlacement {
     right || rightStart || rightEnd => AxisDirection.right,
   };
 
+  /// 将目标与面板的间距转换为 [Popup.offset]。翻转由弹窗处理，居中时不偏移。
+  Offset spacingOffset(double spacing) {
+    if (this == center) return Offset.zero;
+    return side.isVertical ? Offset(0, spacing) : Offset(spacing, 0);
+  }
+
   /// 交叉轴对齐档。
   Alignment get align => switch (this) {
     topStart || bottomStart || leftStart || rightStart => Alignment.topLeft,
