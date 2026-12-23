@@ -131,6 +131,38 @@ String? Function() _mockClipboard(WidgetTester tester) {
 String _longText([int count = 200]) => List<String>.generate(count, (index) => 'readonly-line-$index').join('\n');
 
 void main() {
+  testWidgets('桌面编辑器无选区时，剪切和复制置灰但与可用命令等高', (tester) async {
+    final editor = EditorProbe(text: 'weekend plan');
+    addTearDown(editor.dispose);
+    await tester.pumpWidget(_host(_editor(editor, readOnly: false)));
+    await tester.tapAt(
+      _editorAt(tester, const Offset(16, 5)),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+
+    final items = tester.widget<Menu>(find.byType(Menu)).items;
+    expect(items.map((item) => item.shortcut), [Shortcut.cut, Shortcut.copy, Shortcut.paste, Shortcut.selectAll]);
+    expect(items.map((item) => item.disabled), [true, true, false, false]);
+    final rows = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.role == SemanticsRole.menuItem);
+    final height = tester.getSize(rows.at(2)).height;
+    expect(height, greaterThanOrEqualTo(26));
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      final row = rows.at(i);
+      expect(tester.getSize(row).height, height, reason: item.shortcut!.label);
+      final style = tester.renderObject<RenderDiv>(row).committedResolvedStyle;
+      final color = item.disabled ? const Color(0xff92929a) : const Color(0xff242429);
+      expect(style.inheritedText.color, color);
+      if (item.disabled) expect(style.inheritedBox.iconColor, color);
+      final key = find.byWidgetPredicate((w) => w is Div && w.child == item.shortcut!.label);
+      final shortcut = tester.renderObject<RenderDiv>(key).committedResolvedStyle;
+      expect(shortcut.inheritedText.color, color.withValues(alpha: .54));
+    }
+    await tester.pumpWidget(const Div());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   testWidgets('桌面选区菜单接管键盘，Esc 恢复编辑焦点，回车复制原选区', (tester) async {
     final clipboard = _mockClipboard(tester);
     final focus = FocusNode();

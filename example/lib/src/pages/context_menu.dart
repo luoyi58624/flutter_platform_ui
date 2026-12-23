@@ -115,12 +115,7 @@ class ContextMenuPage extends StatelessWidget {
             ),
             ..._items,
           ],
-          style: desktop
-              ? const MenuStyle(
-                  style: Style(width: 248, fontFamily: 'Segoe UI'),
-                  itemStyle: Style(onDisabled: Style(minHeight: 26, color: Color(0xff92929a))),
-                )
-              : null,
+          style: desktop ? const MenuStyle(style: Style(width: 248, fontFamily: 'Segoe UI')) : null,
           viewportPadding: const EdgeInsets.all(12),
           child: child!,
         ),

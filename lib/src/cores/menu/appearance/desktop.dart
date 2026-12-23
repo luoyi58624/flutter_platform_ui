@@ -3,6 +3,7 @@ part of '../style.dart';
 /// 桌面级联菜单的默认外观，仅负责预设，不控制菜单如何打开。
 abstract final class _DesktopStyle {
   static const _highlight = Style(bgColor: Color(0xff087bf5), color: Color(0xffffffff), iconColor: Color(0xffffffff));
+  static const _disabledColor = Color(0xff92929a);
 
   static const preset = MenuStyle(
     style: Style(
@@ -29,7 +30,7 @@ abstract final class _DesktopStyle {
       onFocus: _highlight,
       onSelected: _highlight,
       onTap: Style(bgColor: Color(0xff0870df), color: Color(0xffffffff)),
-      onDisabled: Style(minHeight: 0),
+      onDisabled: Style(color: _disabledColor, iconColor: _disabledColor),
     ),
     dividerStyle: Style(height: 1, margin: EdgeInsets.symmetric(vertical: 5, horizontal: 7)),
     shortcutStyle: Style(fontSize: 12, letterSpacing: .4),
