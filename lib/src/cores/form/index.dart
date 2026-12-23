@@ -5,21 +5,21 @@ import 'package:flutter/scheduler.dart' show SchedulerPhase;
 
 import '../../official_widgets.dart';
 
-import 'rule.dart' show ElFormRule;
+import 'rule.dart' show FormRule;
 
-export 'item.dart' show ElFormItem;
-export 'model_value.dart' show ElFormModelValueMixin;
-export 'rule.dart' show ElFormRule, ElRangeFormRule, ElRequiredFormRule;
+export 'item.dart' show FormItem;
+export 'model_value.dart' show FormModelValueMixin;
+export 'rule.dart' show FormRule, RangeFormRule, RequiredFormRule;
 
 /// label 布局位置（对齐 element-plus label-position）。
-enum ElFormLabelPosition { left, right, top }
+enum FormLabelPosition { left, right, top }
 
 /// 表单容器：一个 Map 接管字段数据，负责统一校验、重置、清理错误。
 ///
-/// 数据就地读写，不交换 Map 实例。实现 [ModelValue] 并混入 [ElFormModelValueMixin] 的组件放进
-/// [ElFormItem] 后注册字段，并从该 Map 读取和写回值。
-class ElForm extends StatefulWidget {
-  const ElForm({
+/// 数据就地读写，不交换 Map 实例。实现 [ModelValue] 并混入 [FormModelValueMixin] 的组件放进
+/// [FormItem] 后注册字段，并从该 Map 读取和写回值。
+class Form extends StatefulWidget {
+  const Form({
     super.key,
     required this.model,
     this.rules,
@@ -29,14 +29,14 @@ class ElForm extends StatefulWidget {
     required this.child,
   });
 
-  /// 表单数据，须为能接收各字段值的可写 Map。外部更新需要刷新界面时调用 [ElFormState.setField]。
+  /// 表单数据，须为能接收各字段值的可写 Map。外部更新需要刷新界面时调用 [FormState.setField]。
   final Map<String, dynamic> model;
 
   /// 表单规则，key 对应 [model] 的 key。
-  final Map<String, List<ElFormRule>>? rules;
+  final Map<String, List<FormRule>>? rules;
 
   final double? labelWidth;
-  final ElFormLabelPosition labelPosition;
+  final FormLabelPosition labelPosition;
 
   /// label 后缀（如 '：'），仅拼接显示。
   final String? labelSuffix;
@@ -45,7 +45,7 @@ class ElForm extends StatefulWidget {
 
   /// 查找最近的表单，没有时返回 null。[listen] 为 true 时订阅表单数据与错误的变化，
   /// 指定 [prop] 时只订阅该字段；`initState` 里必须传 listen: false。
-  static ElFormState? maybeOf(BuildContext context, {bool listen = false, String? prop}) {
+  static FormState? maybeOf(BuildContext context, {bool listen = false, String? prop}) {
     final scope = listen
         ? context.dependOnInheritedWidgetOfExactType<_FormScope>(aspect: prop)
         : context.getInheritedWidgetOfExactType<_FormScope>();
@@ -54,13 +54,13 @@ class ElForm extends StatefulWidget {
 
   /// 表单项只依赖父级传入的标签配置和规则，编辑其他字段无需重建标签。
   @internal
-  static ElFormState? configurationOf(BuildContext context) =>
+  static FormState? configurationOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FormScope>(aspect: #configuration)?.state;
 
   /// 查找必需的表单。独立展示的表单项可使用 [maybeOf]。
-  static ElFormState of(BuildContext context) {
+  static FormState of(BuildContext context) {
     final result = maybeOf(context);
-    assert(result != null, '当前 context 没有找到 ElForm 实例，如果祖先确定存在，请使用 Builder 转发 context');
+    assert(result != null, '当前 context 没有找到 Form 实例，如果祖先确定存在，请使用 Builder 转发 context');
     return result!;
   }
 
@@ -74,10 +74,10 @@ class ElForm extends StatefulWidget {
   static const $itemErrorStyle = '--el-form-item-error-style';
 
   @override
-  State<ElForm> createState() => ElFormState();
+  State<Form> createState() => FormState();
 }
 
-class ElFormState extends State<ElForm> {
+class FormState extends State<Form> {
   final _fields = <String>{};
   final _fieldCounts = <String, int>{};
   final _errorMessages = <String, String>{};
@@ -103,7 +103,7 @@ class ElFormState extends State<ElForm> {
   }
 
   @override
-  void didUpdateWidget(ElForm oldWidget) {
+  void didUpdateWidget(Form oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(widget.model, oldWidget.model)) {
       _initial = Map.from(widget.model);
@@ -143,22 +143,22 @@ class ElFormState extends State<ElForm> {
     }
   }
 
-  /// 就地修改 [ElForm.model] 并刷新表单。模型拒绝写入时抛出 [ArgumentError]。
+  /// 就地修改 [Form.model] 并刷新表单。模型拒绝写入时抛出 [ArgumentError]。
   void setField(String prop, Object? value) {
     try {
       widget.model[prop] = value;
     } on Error catch (error) {
       if (error is! TypeError && error is! UnsupportedError) rethrow;
-      throw ArgumentError('ElForm 无法写入字段 "$prop"，传入值类型为 ${value.runtimeType}。请使用可写且能接收字段值的 Map<String, dynamic>。');
+      throw ArgumentError('Form 无法写入字段 "$prop"，传入值类型为 ${value.runtimeType}。请使用可写且能接收字段值的 Map<String, dynamic>。');
     }
     setState(() => _changedFields.add(prop));
   }
 
-  /// 校验：对每个已接入字段跑 [ElForm.rules]，全部通过返回 true。
+  /// 校验：对每个已接入字段跑 [Form.rules]，全部通过返回 true。
   bool validate() {
     final errors = <String, String>{};
     for (final prop in _fields.toList()) {
-      for (final rule in widget.rules?[prop] ?? const <ElFormRule>[]) {
+      for (final rule in widget.rules?[prop] ?? const <FormRule>[]) {
         if (!rule.validator(rule, formData[prop])) {
           errors[prop] = rule.message;
           break;
@@ -208,7 +208,7 @@ class ElFormState extends State<ElForm> {
   }
 }
 
-/// 一帧内的多次写入合并通知。父级重新配置 ElForm 时重新读取模型、规则与标签。
+/// 一帧内的多次写入合并通知。父级重新配置 Form 时重新读取模型、规则与标签。
 class _FormScope extends InheritedModel<Object> {
   const _FormScope({
     required this.state,
@@ -218,8 +218,8 @@ class _FormScope extends InheritedModel<Object> {
     required super.child,
   });
 
-  final ElFormState state;
-  final ElForm configuration;
+  final FormState state;
+  final Form configuration;
   final Set<String> changedFields;
   final bool resetFields;
 

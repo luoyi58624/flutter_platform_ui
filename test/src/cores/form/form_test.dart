@@ -15,12 +15,12 @@ void main() {
       Div(
         style: const Style(
           vars: {
-            ElForm.$itemStyle: Style(margin: EdgeInsets.only(bottom: 19), width: 400),
-            ElForm.$itemLabelStyle: Style(width: 72, fontSize: 15),
-            ElForm.$itemErrorStyle: Style(color: Color(0xff123456), fontSize: 14, padding: EdgeInsets.only(top: 3)),
+            Form.$itemStyle: Style(margin: EdgeInsets.only(bottom: 19), width: 400),
+            Form.$itemLabelStyle: Style(width: 72, fontSize: 15),
+            Form.$itemErrorStyle: Style(color: Color(0xff123456), fontSize: 14, padding: EdgeInsets.only(top: 3)),
           },
         ),
-        child: ElFormItem(
+        child: FormItem(
           label: '姓名',
           required: true,
           error: error,
@@ -33,7 +33,7 @@ void main() {
     );
     await tester.pumpWidget(scene('不能为空'));
     await tester.pumpAndSettle();
-    final item = find.byType(ElFormItem);
+    final item = find.byType(FormItem);
     expect(tester.getSize(item), const Size(260, 51));
     final label = find.byWidgetPredicate((w) => w is Div && w.child is Row);
     expect(tester.getSize(label).width, 72);
@@ -54,14 +54,14 @@ void main() {
   });
 
   testWidgets('配置变化刷新标签，其他字段写入不重建当前表单项，空 prop 隔离外层绑定', (tester) async {
-    final key = GlobalKey<ElFormState>();
+    final key = GlobalKey<FormState>();
     final data = <String, dynamic>{};
-    const item = ElFormItem(
+    const item = FormItem(
       prop: 'outer',
       label: '外层',
-      child: ElFormItem(child: _Field()),
+      child: FormItem(child: _Field()),
     );
-    Widget scene(String suffix) => host(ElForm(key: key, model: data, labelSuffix: suffix, child: item));
+    Widget scene(String suffix) => host(Form(key: key, model: data, labelSuffix: suffix, child: item));
     await tester.pumpWidget(scene('：'));
     final label = tester.widget<Div>(text('外层：'));
     expect(key.currentState!.fields, isEmpty);
@@ -74,15 +74,15 @@ void main() {
 
   testWidgets('字段换绑后撤销旧错误，后续写入和重置只跟随当前字段', (tester) async {
     final model = <String, dynamic>{'first': '', 'second': '原值'};
-    final key = GlobalKey<ElFormState>();
+    final key = GlobalKey<FormState>();
     Widget scene(String prop) => host(
-      ElForm(
+      Form(
         key: key,
         model: model,
         rules: const {
-          'first': [ElRequiredFormRule(message: '缺少首项')],
+          'first': [RequiredFormRule(message: '缺少首项')],
         },
-        child: ElFormItem(prop: prop, child: const _Field()),
+        child: FormItem(prop: prop, child: const _Field()),
       ),
     );
     await tester.pumpWidget(scene('first'));
@@ -107,18 +107,18 @@ void main() {
   });
 
   testWidgets('切换标签布局保留字段，外部错误优先，写回、校验与清错同步', (tester) async {
-    final key = GlobalKey<ElFormState>();
+    final key = GlobalKey<FormState>();
     final data = <String, dynamic>{'name': ''};
-    Widget scene(ElFormLabelPosition position, {String? error}) => host(
-      ElForm(
+    Widget scene(FormLabelPosition position, {String? error}) => host(
+      Form(
         key: key,
         model: data,
         labelPosition: position,
         labelSuffix: '：',
         rules: const {
-          'name': [ElRequiredFormRule(message: '请填写')],
+          'name': [RequiredFormRule(message: '请填写')],
         },
-        child: ElFormItem(prop: 'name', label: '姓名', error: error, child: const _Field()),
+        child: FormItem(prop: 'name', label: '姓名', error: error, child: const _Field()),
       ),
     );
     await tester.pumpWidget(scene(.right));
@@ -150,7 +150,7 @@ class _Field extends ModelValue<String> {
   State<_Field> createState() => _FieldState();
 }
 
-class _FieldState extends State<_Field> with ModelValueMixin<_Field, String>, ElFormModelValueMixin<_Field, String> {
+class _FieldState extends State<_Field> with ModelValueMixin<_Field, String>, FormModelValueMixin<_Field, String> {
   @override
   String get defaultValue => '';
 

@@ -1,26 +1,26 @@
 import '../../official_widgets.dart';
 
 import '../../widgets/model_value.dart';
-import 'index.dart' show ElForm, ElFormState;
-import 'item.dart' show ElFormItem;
+import 'index.dart' show Form, FormState;
+import 'item.dart' show FormItem;
 
 /// 表单值 mixin：组件保持普通 [ModelValue] 基类，混入本 mixin 后即可接入表单。
 ///
 /// 必须排在 [ModelValueMixin] 之后。表单接管时：
 ///
-/// - 初始值取自 `ElFormState.formData[prop]`，在 `initState` 里就确定，自己持有状态的组件（例如编辑器）首帧即可显示；
-/// - 用户改值经 [setValue] 成功写回 Map（[ElFormState.setField]）后，再更新字段状态并通知 onChanged；
+/// - 初始值取自 `FormState.formData[prop]`，在 `initState` 里就确定，自己持有状态的组件（例如编辑器）首帧即可显示；
+/// - 用户改值经 [setValue] 成功写回 Map（[FormState.setField]）后，再更新字段状态并通知 onChanged；
 /// - 表单数据被外部改动（`reset`、`setField`）后经 [receiveValue] 同步进组件，不触发 onChanged。
-mixin ElFormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueMixin<T, D> {
+mixin FormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueMixin<T, D> {
   /// 当前绑定的表单。使用自身值通道时为 null。
-  ElFormState? get formState => _form;
-  ElFormState? _form;
+  FormState? get formState => _form;
+  FormState? _form;
 
   /// 当前绑定的表单字段名。使用自身值通道时为 null。
   String? get formProp => _prop;
   String? _prop;
 
-  /// 是否由表单接管：在 [ElFormItem] 内，且自己没传 value / modelValue。
+  /// 是否由表单接管：在 [FormItem] 内，且自己没传 value / modelValue。
   @protected
   bool get formBound => _form != null && _prop != null && !_hasOwnValue(widget);
 
@@ -81,8 +81,8 @@ mixin ElFormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueM
       _bind(null, null);
       return;
     }
-    final prop = ElFormItem.maybeOf(context, listen: listen)?.prop;
-    _bind(prop == null ? null : ElForm.maybeOf(context, listen: listen, prop: prop), prop);
+    final prop = FormItem.maybeOf(context, listen: listen)?.prop;
+    _bind(prop == null ? null : Form.maybeOf(context, listen: listen, prop: prop), prop);
   }
 
   void _receiveFormValue() {
@@ -95,7 +95,7 @@ mixin ElFormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueM
     return coerceFormValue(raw) ?? defaultValue;
   }
 
-  void _bind(ElFormState? form, String? prop) {
+  void _bind(FormState? form, String? prop) {
     final key = form == null ? null : prop;
     if (identical(form, _form) && key == _prop) return;
     _form?.unregisterField(_prop!);

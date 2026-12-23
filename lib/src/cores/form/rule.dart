@@ -1,17 +1,17 @@
 /// 规则校验对象（同步校验）。
-class ElFormRule {
-  const ElFormRule({required this.validator, required this.message});
+class FormRule {
+  const FormRule({required this.validator, required this.message});
 
   /// 验证函数，返回 false 表示未通过验证
-  final bool Function(ElFormRule rule, dynamic value) validator;
+  final bool Function(FormRule rule, dynamic value) validator;
 
   /// 错误文本提示
   final String message;
 }
 
 /// 必填规则：null / 空白字符串 / 空集合视为未填
-class ElRequiredFormRule extends ElFormRule {
-  static bool validate(ElFormRule rule, dynamic v) {
+class RequiredFormRule extends FormRule {
+  static bool validate(FormRule rule, dynamic v) {
     if (v == null) return false;
     if (v is String && v.trim().isEmpty) return false;
     if (v is Iterable && v.isEmpty) return false;
@@ -19,13 +19,13 @@ class ElRequiredFormRule extends ElFormRule {
     return true;
   }
 
-  const ElRequiredFormRule({super.validator = validate, required super.message});
+  const RequiredFormRule({super.validator = validate, required super.message});
 }
 
 /// 范围区间规则：字符串 / 集合比长度，数字比大小
-class ElRangeFormRule extends ElFormRule {
-  static bool validate(ElFormRule rule, dynamic v) {
-    final range = rule as ElRangeFormRule;
+class RangeFormRule extends FormRule {
+  static bool validate(FormRule rule, dynamic v) {
+    final range = rule as RangeFormRule;
     final num? measured = switch (v) {
       num value => value,
       String text => text.length,
@@ -36,7 +36,7 @@ class ElRangeFormRule extends ElFormRule {
     return measured != null && measured >= range.min && (range.max == null || measured <= range.max!);
   }
 
-  const ElRangeFormRule({super.validator = validate, required super.message, this.min = 0, this.max});
+  const RangeFormRule({super.validator = validate, required super.message, this.min = 0, this.max});
 
   final int min;
   final int? max;
