@@ -181,6 +181,7 @@ void main() {
             ),
             ElMenuItem(title: '保存', shortcut: ElShortcut.save, onPressed: () => events.add('父层')),
             ElMenuItem(title: '复制', shortcut: ElShortcut.copy, onPressed: () => events.add('复制')),
+            const ElMenuItem(title: '粘贴', shortcut: ElShortcut.paste),
           ],
         ),
       ),
@@ -200,6 +201,10 @@ void main() {
     expect(find.byType(ElMenu), findsOneWidget);
     await open();
     await chord(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyC);
+    expect(events, ['子层', '复制']);
+    expect(find.byType(ElMenu), findsOneWidget);
+    await open();
+    await chord(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyV);
     expect(events, ['子层', '复制']);
     expect(find.byType(ElMenu), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));

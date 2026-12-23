@@ -55,7 +55,7 @@ class ElMenuItem {
 
   /// 叶子命令的快捷键，例如 [ElShortcut.copy]。菜单持焦时从当前层向父层匹配，
   /// 同层按列表顺序取首个匹配项。禁用项不执行，也不向外传递该组合键。
-  /// 与点击共用 [onPressed]，不会注册全局快捷键。
+  /// 命中可用项时与点击一样请求关闭菜单，即使未设置 [onPressed]。不会注册全局快捷键。
   final ElShortcut? shortcut;
 
   /// 桌面菜单末尾的图标，支持 [IconData] 或 [Widget]。
@@ -296,7 +296,7 @@ class _MenuState extends State<ElMenu> {
         if (shortcut == null || shortcut.trigger != event.logicalKey || item.children.isNotEmpty) continue;
         if (!shortcut.accepts(event, HardwareKeyboard.instance)) continue;
         // 禁用命令仍占用组合键，避免穿透到父菜单或底层编辑器。
-        if (!item.disabled && item.onPressed != null && ElPopup.maybeOf(context)?.isOpen != false) {
+        if (!item.disabled && ElPopup.maybeOf(context)?.isOpen != false) {
           _invoke(item);
         }
         return true;

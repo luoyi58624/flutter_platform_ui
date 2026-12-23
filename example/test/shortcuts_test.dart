@@ -9,12 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
-  Future<void> shortcut(WidgetTester tester) async {
+  Future<void> shortcut(WidgetTester tester, {LogicalKeyboardKey key = LogicalKeyboardKey.keyP}) async {
     final modifier = defaultTargetPlatform == TargetPlatform.macOS
         ? LogicalKeyboardKey.metaLeft
         : LogicalKeyboardKey.controlLeft;
     await tester.sendKeyDownEvent(modifier);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
+    await tester.sendKeyEvent(key);
     await tester.sendKeyUpEvent(modifier);
     await tester.pumpAndSettle();
   }
@@ -74,6 +74,22 @@ void main() {
       await back(tester, '右键菜单');
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('未绑定操作的拷贝项通过点击和快捷键都能关闭右键菜单', (tester) async {
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    await tester.tap(label('右键菜单'));
+    await tester.pumpAndSettle();
+    await showMenu(tester);
+    await tester.tap(label('拷贝'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ElMenu), findsNothing);
+
+    await showMenu(tester);
+    expect(label('拷贝'), findsOneWidget);
+    await shortcut(tester, key: .keyC);
+    expect(find.byType(ElMenu), findsNothing);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS}));
 
   testWidgets('Ctrl+Alt+方向键支持多级历史，返回后进入新页面清空前进记录', (tester) async {
     await tester.pumpWidget(const MainApp());
