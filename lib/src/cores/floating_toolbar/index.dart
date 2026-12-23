@@ -111,10 +111,10 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
             onTap: run == null ? null : invoke,
           ),
           child: more
-              ? CustomPaint(
+              ? Div(
                   key: const ValueKey('floating-toolbar-more'),
-                  size: const Size.square(18),
-                  painter: _MoreDots(ink),
+                  style: Style(width: 18, height: 18, iconSize: 18, iconColor: ink, alignment: .center),
+                  child: ComponentProvider.of(context).icons?.more,
                 )
               : Row(
                   mainAxisSize: .min,
@@ -216,19 +216,6 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
   }
 
   static List<Object> _parts(MenuItem item) => [?item.leading, ?item.title, ?item.shortcut?.label, ?item.trailing];
-}
-
-class const _MoreDots(final Color color) extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    for (final y in const [5.0, 9.0, 13.0]) {
-      canvas.drawCircle(Offset(9, y), 1.15, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MoreDots old) => old.color != color;
 }
 
 /// 更多面板在自己的浮层内处理点击和滚动。主栏只提供尺寸、外观与操作项。

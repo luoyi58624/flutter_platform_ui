@@ -443,6 +443,7 @@ class _TableViewState extends State<Table> {
     if (plan.type != TableColumnType.checkbox) return column.title;
     final state = controller.selectionState(where: column.selectable);
     return _tableCheckbox(
+      context,
       style,
       hitStyle: _checkboxHitStyle,
       checked: state == TableSelectionState.all,
@@ -538,7 +539,7 @@ class _TableViewState extends State<Table> {
           left: 0,
           top: 0,
           bottom: 0,
-          child: _tableSortIndicator(style.sort.merge(style.sortActive), ascending: ascending),
+          child: _tableSortIndicator(context, style.sort.merge(style.sortActive), ascending: ascending),
         ),
       ],
     );
@@ -642,6 +643,7 @@ class _TableViewState extends State<Table> {
         return index is _TableIndexBuilder ? index(cell) : index;
       case TableColumnType.checkbox:
         return _tableCheckbox(
+          context,
           style,
           hitStyle: _checkboxHitStyle,
           checked: controller.isSelected(cell.row),
@@ -658,6 +660,7 @@ class _TableViewState extends State<Table> {
       case TableColumnType.expanded:
         final expanded = controller.isExpanded(cell.row);
         return _tableExpandArrow(
+          context,
           _expandStyle ??= const Style(userSelect: .none, onDisabled: _disabledControl).merge(style.expand),
           expanded: expanded,
           disabled: !(column.expandable?.call(cell.row) ?? true),

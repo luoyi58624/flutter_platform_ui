@@ -5,24 +5,14 @@ import 'dart:ui' as ui;
 
 import 'package:el_storage/el_storage.dart' show ElStorage, ElStorageGroup;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart' hide Border, BorderSide;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
+import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart'
-    show
-        Border,
-        BorderSide,
-        Event,
-        EventConfig,
-        KeyEventDetails,
-        Semantics,
-        Style,
-        Transform,
-        Transition,
-        TransitionField,
-        Div;
+    show Event, EventConfig, KeyEventDetails, Semantics, Style, Transform, Transition, TransitionField, Div;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll, TwoAxisScrollbar;
 import '../stack/index.dart' show ElPositioned, ElStackView;
 

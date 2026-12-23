@@ -3,7 +3,6 @@ import 'package:el_annotation/el_annotation.dart'
 
 import '../../official_widgets.dart';
 import '../div/index.dart' show BoxShadow, Filter, Style;
-import '../icon/index.dart' show Icon;
 import 'appearance/shared.dart' show MobileActionStyle;
 
 part 'appearance/desktop.dart';
@@ -103,7 +102,7 @@ class MenuStyle with _$MenuStyle {
   /// 触屏子菜单从父项原位展开，不使用该偏移。
   final Offset? submenuOffset;
 
-  /// 有子菜单且未设置后缀时使用的图标。
+  /// 有子菜单且未设置后缀时使用的图标。留空时读取当前组件预设的 `PlatformIcons.submenu`。
   final Object? submenuIcon;
 
   /// 桌面菜单预设。面板按内容定宽，支持悬停、键盘焦点和级联展开状态。

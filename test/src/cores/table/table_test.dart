@@ -35,6 +35,29 @@ List<Offset> _checkboxCenters(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('展开列和升降序标记使用当前平台的图标', (tester) async {
+    final icons = const Components().icons!;
+    final controller = TableController(
+      rowKey: 'id',
+      data: const [
+        {'id': 1, 'name': 'Alice'},
+      ],
+      columns: const [
+        TableColumn(type: TableColumnType.expanded),
+        TableColumn(title: 'Name', prop: 'name', sort: true),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(Table(controller: controller)));
+    expect(find.byWidget(icons.tableExpand as Icon), findsOneWidget);
+    for (final indicator in [icons.sortAscending, icons.sortDescending]) {
+      await tester.tapAt(tester.getCenter(_text('Name')));
+      await tester.pump();
+      expect(find.byWidget(indicator as Icon), findsOneWidget);
+    }
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
+  });
+
   testWidgets('表头排序和行高拖动保留原表格行为，无需国际化宿主', (tester) async {
     final controller = TableController(
       rowKey: 'id',
@@ -112,6 +135,9 @@ void main() {
     await tester.tapAt(checkboxes[1]);
     await tester.pump();
     expect(controller.selectedRowKeys, {2});
+    final icons = const Components().icons!;
+    expect(find.byWidget(icons.check as Icon), findsOneWidget);
+    expect(find.byWidget(icons.remove as Icon), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));

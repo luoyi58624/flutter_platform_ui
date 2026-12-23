@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
+import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Event, KeyEventDetails, Semantics, Style, Transform, Transition, TransitionField, Div;
 import '../icon/index.dart' show Icon;
@@ -359,9 +360,15 @@ class _TreeViewState extends State<Tree> {
                           transition: const [Transition.field(TransitionField.transform, motion, Curves.easeOut)],
                         ),
                         child: Builder(
-                          builder: (context) => CustomPaint(
-                            size: Size.square(chevron),
-                            painter: _Chevron(rtl, Div.of(context).textStyle.color ?? const Color(0xff000000)),
+                          builder: (context) => Div(
+                            style: Style(
+                              width: chevron,
+                              height: chevron,
+                              iconSize: chevron,
+                              iconColor: expandStyle.iconColor ?? Div.of(context).textStyle.color,
+                              alignment: .center,
+                            ),
+                            child: ComponentProvider.of(context).icons?.treeExpand,
                           ),
                         ),
                       ),
@@ -382,33 +389,4 @@ class _TreeViewState extends State<Tree> {
       ),
     );
   }
-}
-
-/// 指向阅读方向的折线箭头，按 12 格坐标随尺寸缩放。
-class _Chevron extends CustomPainter {
-  const _Chevron(this.rtl, this.color);
-
-  final bool rtl;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final unit = size.shortestSide / 12;
-    final path = Path()
-      ..moveTo((rtl ? 8 : 4) * unit, 2 * unit)
-      ..lineTo((rtl ? 4 : 8) * unit, 6 * unit)
-      ..lineTo((rtl ? 8 : 4) * unit, 10 * unit);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5 * unit
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Chevron oldDelegate) => oldDelegate.rtl != rtl || oldDelegate.color != color;
 }

@@ -29,9 +29,18 @@ import 'package:base_ui/base_ui.dart';
 Div closeIcon(BuildContext context) => Div(child: ComponentProvider.of(context).icons?.close);
 ```
 
-[PlatformIcons](platform_icon.dart) 定义各操作的含义。`Components.icons` 默认按 `isDesktop` 选择图标集，也可以直接指定 `const PlatformIcons.desktop()`（Fluent 16px 线框图标）或 `const PlatformIcons.mobile()`（[Ionicons](https://ionic.io/ionicons)）。两套预设都返回 `const Icon.iconify`，可以直接传给 [Div](../div/README.md#图标与文本)。实际显示尺寸由 `Style.iconSize` 控制。
+[PlatformIcons](platform_icon.dart) 定义各操作的含义。`Components.icons` 默认按 `isDesktop` 选择图标集，也可以直接指定 `const PlatformIcons.desktop()` 或 `const PlatformIcons.mobile()`。导航等通用操作分别采用 Fluent 16px 线框图标和 [Ionicons](https://ionic.io/ionicons)。预设可返回 `IconData` 或 `Icon`，可直接传给 [Div](../div/README.md#图标与文本)，用 `Style.iconSize` 和 `Style.iconColor` 调整外观。
 
-当前 `el_gen 0.0.9` 只会自动扫描旧版 `el_ui` 的预设。使用 `base_ui` 时，未打包的图标首次显示需要联网加载。
+底层控件默认用内联 SVG，不需要访问 Iconify：
+
+| 控件 | 读取的图标 |
+| --- | --- |
+| Menu | `submenu`，桌面为方向箭头，触屏为上下双箭头。优先使用 `MenuItem.trailing`，其次是 `MenuStyle.submenuIcon`。 |
+| FloatingToolbar | `more`，桌面为横向三点，触屏为纵向三点。 |
+| Tree | `treeExpand`，收起时指向阅读方向，展开时由控件旋转。 |
+| Table | `tableExpand`、`sortAscending`、`sortDescending`、`check`（选中）和 `remove`（减号，部分选中）。 |
+
+当前 `el_gen 0.0.9` 只会自动扫描旧版 `el_ui` 的预设。使用 `base_ui` 时，未打包的 Iconify 名称图标首次显示需要联网加载。
 
 ## 尺寸和配色
 

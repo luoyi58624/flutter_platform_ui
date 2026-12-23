@@ -617,7 +617,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(tree());
-    final arrow = find.descendant(of: _row('root'), matching: find.byType(CustomPaint));
+    final arrow = find.descendant(of: _row('root'), matching: find.byType(Icon));
     // 读取最终绘制的箭头方向，包含祖先上的变换和动画中间值。
     double turns() {
       final box = tester.renderObject<RenderBox>(arrow);

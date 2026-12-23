@@ -107,6 +107,8 @@ class TableStyle with _$TableStyle {
       borderRadius: .all(Radius.circular(2)),
     ),
     this.selectionActive = const Style(
+      iconSize: 12,
+      iconColor: Color(0xffffffff),
       bgColor: Color(0xff374151),
       border: Border.all(borderColor: Color(0xff374151)),
     ),

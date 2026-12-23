@@ -18,10 +18,5 @@ abstract final class _MobileStyle {
     shortcutPolicy: .hidden,
     shortcutGap: 12,
     shortcutStyle: Style(fontSize: 13),
-    submenuIcon: Icon.svg(
-      '<svg viewBox="0 0 16 16"><path d="M4 6 8 2 12 6 M4 10 8 14 12 10" fill="none" stroke="currentColor" '
-      'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      size: 14,
-    ),
   );
 }

@@ -47,7 +47,7 @@ abstract class _MenuInteraction {
         final line = widget.style.dividerStyle ?? const Style(height: 1);
         return MenuDivider(_extendEdge(line, before, after));
       }
-      return buildItem(index, _extendEdge(rows.itemStyle, before, after), rows.build(item));
+      return buildItem(index, _extendEdge(rows.itemStyle, before, after), rows.build(context, item));
     }
 
     return Scroll.sliver(

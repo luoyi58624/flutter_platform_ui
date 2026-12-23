@@ -13,6 +13,7 @@ class _MenuRows {
       showShortcut = _showSlot(items, style.shortcutPolicy, (item) => item.shortcut != null),
       leadingWidth = _slotWidth(style.leadingStyle),
       trailingWidth = _slotWidth(style.trailingStyle),
+      _submenuStyle = Style(iconSize: mobile ? 14 : 11).merge(style.trailingStyle),
       leadingGap = style.leadingGap ?? 0,
       shortcutStyle = Style(
         padding: EdgeInsetsDirectional.only(start: style.shortcutGap ?? 0),
@@ -24,6 +25,7 @@ class _MenuRows {
   final MenuStyle style;
   final Style itemStyle;
   final Style shortcutStyle;
+  final Style _submenuStyle;
   final bool Function(MenuItem) showLeading, showTrailing, showShortcut;
   final double leadingWidth, trailingWidth, leadingGap;
   late final double insets = (itemStyle.padding?.horizontal ?? 0) + (itemStyle.margin?.horizontal ?? 0);
@@ -81,8 +83,14 @@ class _MenuRows {
     );
   }
 
-  Widget build(MenuItem item) {
-    final icon = item.trailing ?? (item.children.isEmpty ? null : style.submenuIcon ?? '›');
+  /// 只有内置箭头使用默认尺寸，业务提供的后缀和子菜单图标仍按原样式排版。
+  Widget _trailing(BuildContext context, MenuItem item) {
+    final icon = item.trailing ?? (item.children.isEmpty ? null : style.submenuIcon);
+    if (icon != null || item.children.isEmpty) return _slot(icon, style.trailingStyle, trailingWidth);
+    return _slot(ComponentProvider.of(context).icons?.submenu, _submenuStyle, trailingWidth);
+  }
+
+  Widget build(BuildContext context, MenuItem item) {
     final hasLeading = showLeading(item);
     final hasTrailing = showTrailing(item);
     final hasShortcut = showShortcut(item);
@@ -100,7 +108,7 @@ class _MenuRows {
           ),
         ),
         if (hasShortcut) _MenuCell(shortcut: true, child: shortcutLabel == null ? null : shortcutText(shortcutLabel)),
-        if (hasTrailing) _slot(icon, style.trailingStyle, trailingWidth),
+        if (hasTrailing) _trailing(context, item),
       ],
     );
   }
