@@ -5,8 +5,7 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyE
 
 import 'package:base_ui/base_ui.dart';
 
-import '../menu/menu.dart' show MenuDivider;
-import '../menu/style.dart' show MobileActionStyle;
+import '../menu/appearance/shared.dart' show MenuDivider, MobileActionStyle;
 
 /// 构建移动端选区工具条的内容。通过 [Components.floatingToolbarBuilder] 替换。
 ///

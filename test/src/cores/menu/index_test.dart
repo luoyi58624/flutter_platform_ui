@@ -1,6 +1,14 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+
+class _MenuComponents extends Components {
+  const _MenuComponents(this.isDesktop);
+
+  @override
+  final bool isDesktop;
+}
 
 void main() {
   Widget host(Widget child) => WidgetsApp(
@@ -14,6 +22,52 @@ void main() {
   );
 
   Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
+
+  testWidgets('切到触屏时取消桌面端尚未到期的悬停展开', (tester) async {
+    const menu = Menu(
+      items: [
+        MenuItem(
+          title: '更多',
+          children: [MenuItem(title: '预览')],
+        ),
+      ],
+    );
+    Widget page(bool desktop) => host(ComponentProvider(components: _MenuComponents(desktop), child: menu));
+    await tester.pumpWidget(page(true));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(label('更多')));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpWidget(page(false));
+    await tester.pump(Menu.defaultHoverIntent.openDelay);
+    expect(label('预览'), findsNothing);
+  });
+
+  testWidgets('切换交互预设时卸载旧分支，级联与原位展开不会相互继承', (tester) async {
+    final key = GlobalKey();
+    final menu = Menu(
+      key: key,
+      style: const MenuStyle(style: Style(width: 160), itemStyle: Style(height: 42)),
+      items: const [
+        MenuItem(
+          title: '更多',
+          children: [MenuItem(title: '预览')],
+        ),
+      ],
+    );
+    final panels = find.byType(Menu);
+    for (final desktop in [true, false, true]) {
+      await tester.pumpWidget(host(ComponentProvider(components: _MenuComponents(desktop), child: menu)));
+      await tester.pumpAndSettle();
+      expect(panels, findsOneWidget);
+      final root = tester.getRect(panels);
+      await tester.tap(label('更多'));
+      await tester.pumpAndSettle();
+      expect(panels, findsNWidgets(2));
+      expect(tester.getRect(panels.last).left, desktop ? root.right : root.left);
+      expect(label('更多'), findsOneWidget);
+    }
+  });
 
   testWidgets('子菜单按分支覆盖样式，以自身内边距对齐首行，不影响同级菜单', (tester) async {
     const style = MenuStyle(

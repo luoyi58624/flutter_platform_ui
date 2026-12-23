@@ -1,5 +1,6 @@
 library;
 
-export 'menu.dart' show Menu, MenuItem, MenuStyleBuilder;
+export 'item.dart' show MenuItem;
+export 'menu.dart' show Menu;
 export 'shortcut.dart' show Shortcut;
-export 'style.dart' show MenuStyle, MenuSlotPolicy;
+export 'style.dart' show MenuStyle, MenuSlotPolicy, MenuStyleBuilder;

@@ -1,46 +1,4 @@
-part of 'menu.dart';
-
-extension _MenuFlight on _MenuState {
-  /// 复用父行的内容子树，不复制标题、图标或自定义组件。首行不占用子命令的键盘焦点。
-  Widget _header(Style style, Widget content) {
-    void back() => _close(restoreFocus: true);
-    return ExcludeFocus(
-      child: TouchAction(
-        child: Div(
-          style: style,
-          semantics: Semantics(
-            container: true,
-            mergeDescendants: true,
-            role: SemanticsRole.menuItem,
-            expanded: true,
-            onTap: back,
-          ),
-          event: Event(
-            config: const EventConfig(delayTouchUp: Duration.zero),
-            onTap: (_) => back(),
-          ),
-          child: content,
-        ),
-      ),
-    );
-  }
-
-  /// 收起中途再次打开时，沿用前景中的原行，不能把占位盒当作新的标题。
-  void _startFlight(_Branch branch, Widget header, Animation<double> animation) {
-    final current = _flight;
-    if (current != null && current.branch.index == branch.index && current.progress.parent == animation) return;
-    _endFlight();
-    _flight = _MobileFlight(branch, header, animation);
-    _flight!.progress.addListener(_onFlight);
-  }
-
-  void _endFlight() {
-    _flight?.progress
-      ?..removeListener(_onFlight)
-      ..dispose();
-    _flight = null;
-  }
-}
+part of '../menu.dart';
 
 /// 前景首行和子命令共用同一段开合动画。首行不随子命令滚动。
 class _MobileFlight {
