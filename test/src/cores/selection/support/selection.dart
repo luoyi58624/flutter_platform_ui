@@ -184,6 +184,13 @@ class SelectionProbeControls extends TestComponents {
 
   int get toolbarBuilds => _builds.value;
 
+  @override
+  ElContextMenuContentBuilder get contextMenuContentBuilder => (context, items, {required isAbove}) {
+    toolbarItems = items;
+    _builds.value++;
+    return ElMenu(key: probeToolbarKey, items: items);
+  };
+
   bool invoke(ContextMenuButtonType type) {
     final strings = const DefaultWidgetsLocalizations();
     final label = type == .selectAll ? strings.selectAllButtonLabel : strings.copyButtonLabel;

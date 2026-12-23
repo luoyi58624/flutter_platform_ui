@@ -423,6 +423,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
 
   void _remove(_Panel panel) {
     if (!mounted || !_panels.contains(panel)) return;
+    if (panel == _active) _pointer?.onPanelRemoved();
     setState(() {
       _panels.remove(panel);
       if (_active == panel) _active = null;
@@ -461,10 +462,11 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
       if (_panels.isNotEmpty) _parent?._children.add(this);
     }
     _pointer?.parent = MenuScope.maybeOf(context);
-    // 滚动只更新布局；父级主动重建时才重新构建内容。
-    for (final panel in _panels) {
-      panel.content = null;
-      if (panel == _active) panel.configuration = widget;
+    // 仅刷新打开的面板。退场保留原内容，避免关闭回调清空菜单数据时焦点行提前卸载。
+    final active = _active;
+    if (_open && active != null) {
+      active.content = null;
+      active.configuration = widget;
     }
     final portal = widget._pointer
         ? OverlayPortal(
@@ -562,12 +564,13 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
 
   Widget _content(BuildContext context, _Panel panel) {
     final active = panel == _active;
+    final interactive = active && _open;
     if (active) panel.configuration = widget;
     final config = panel.configuration;
     final dismiss = _pointer?._pointerDismiss ?? MenuScope.maybeOf(context)?.pointerDismiss;
     Widget content = panel.content ??= _buildPanel(panel);
     if (config._pointer) {
-      content = _pointer!.panel(panel, active && _open, content);
+      content = _pointer!.panel(panel, interactive, content);
     } else {
       content = SelectionBarrier(child: content);
       if (config.dismissOn.contains(ElPopupDismiss.outsidePress)) {
@@ -586,13 +589,13 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
       }
     }
     return ElView(
-      style: ElStyle(pointerEvents: !active || !_open ? .none : .auto),
+      style: ElStyle(pointerEvents: interactive ? .auto : .none),
       child: ExcludeFocus(
-        excluding: !active || !_open,
+        excluding: !active || (!_open && _pointer?._holdingFocus != true),
         child: ElView(
           key: panel.key,
-          semantics: ElSemantics(exclude: !active || !_open),
-          event: active && _open ? _panelEvent(dismiss) : null,
+          semantics: ElSemantics(exclude: !interactive),
+          event: interactive ? _panelEvent(dismiss) : null,
           child: content,
         ),
       ),

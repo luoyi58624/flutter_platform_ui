@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
 import '../commons/theme.dart' show ElThemeType;
 import '../commons/token.dart' show ElTokens;
 import '../cores/index.dart';
@@ -14,12 +16,6 @@ enum ElHandleDirection {
   /// 选区右侧（终点）手柄。
   right,
 }
-
-/// 解析菜单样式；返回 null 时由菜单自行决定样式。
-typedef ElMenuStyleBuilder = ElMenuStyle Function(BuildContext context);
-
-/// 解析右键菜单的弹出过渡；返回 null 时使用弹窗默认过渡。
-typedef ElContextMenuTransitionBuilder = ElPopupTransition? Function(BuildContext context);
 
 /// 构建右键菜单内容；`isAbove` 表示弹层位于触发点上方。
 typedef ElContextMenuContentBuilder = Widget Function(
@@ -146,21 +142,30 @@ class ElComponents {
   /// 暗色模式下覆盖的变量，未声明的键沿用 [theme]；为空时不启用暗色覆写。
   final Map<Object, Object> darkTheme;
 
+  /// Windows、macOS 和 Linux 默认使用桌面预设。
+  bool get isDesktop => switch (defaultTargetPlatform) {
+    .windows || .macOS || .linux => true,
+    _ => false,
+  };
+
   // 图标
 
-  /// 通用图标集，未提供时各组件使用内置图标。
-  ElPlatformIcons? get icons => null;
+  /// 默认按 [isDesktop] 选择图标集。可覆写此属性以固定预设或提供自定义图标。
+  ElPlatformIcons? get icons => isDesktop ? const .desktop() : const .mobile();
 
   // 菜单
 
   /// 菜单样式，见 [ElMenuStyleBuilder]。
-  ElMenuStyleBuilder? get menuStyleBuilder => null;
+  ElMenuStyleBuilder? get menuStyleBuilder =>
+      (context) => ElMenuStyle.defaultDesktopStyle;
 
-  /// 右键菜单的弹出过渡，见 [ElContextMenuTransitionBuilder]。
-  ElContextMenuTransitionBuilder? get contextMenuTransitionBuilder => null;
+  /// 右键菜单的弹出过渡，返回 null 将不应用动画
+  ElContextMenuTransitionBuilder? get contextMenuTransitionBuilder => ElContextMenu.defaultTransitionBuilder;
 
-  /// 右键菜单内容，见 [ElContextMenuContentBuilder]。
-  ElContextMenuContentBuilder? get contextMenuContentBuilder => null;
+  /// 选区右键菜单默认复用 [ElMenu] 的样式、键盘导航和快捷键；返回 null 可禁用。
+  ElContextMenuContentBuilder? get contextMenuContentBuilder =>
+      (context, items, {required isAbove}) =>
+          ElMenu(items: items, style: menuStyleBuilder?.call(context) ?? const ElMenuStyle());
 
   // 选区
 

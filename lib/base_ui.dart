@@ -12,8 +12,6 @@ export 'src/components/index.dart'
         ElComponents,
         ElComponentProvider,
         ElHandleDirection,
-        ElMenuStyleBuilder,
-        ElContextMenuTransitionBuilder,
         ElContextMenuContentBuilder,
         ElSelectionStyleBuilder,
         ElHandleSpec,

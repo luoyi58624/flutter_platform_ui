@@ -7,22 +7,15 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart'
-    show
-        LogicalKeyboardKey,
-        DefaultProcessTextService,
-        SystemChannels,
-        MethodChannel,
-        PlatformException,
-        MissingPluginException;
+    show DefaultProcessTextService, SystemChannels, MethodChannel, PlatformException, MissingPluginException;
 import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 
 import '../../../components/index.dart';
 import '../../../official_widgets.dart';
-import '../../context_menu/index.dart' show ElContextMenu;
 import '../../div/index.dart';
 import '../../image/index.dart' show ElImageView;
 import '../../magnifier/index.dart' show ElMagnifier;
-import '../../menu/item.dart';
+import '../../menu/index.dart';
 import '../../popup/geometry.dart';
 import '../../popup/index.dart' show ElPopup, ElPopupState;
 import 'core.dart';
@@ -306,20 +299,7 @@ class _SelectionHostState extends State<SelectionHost> {
     final builder = menu;
     if (commands == null || builder == null) return const ElView(style: ElStyle(width: 0, height: 0));
     final above = ElPopup.watch(context)?.geometry?.direction == AxisDirection.up;
-    final meta = _ios || defaultTargetPlatform == TargetPlatform.macOS;
-    const keys = {
-      ContextMenuButtonType.copy: LogicalKeyboardKey.keyC,
-      ContextMenuButtonType.cut: LogicalKeyboardKey.keyX,
-      ContextMenuButtonType.paste: LogicalKeyboardKey.keyV,
-      ContextMenuButtonType.selectAll: LogicalKeyboardKey.keyA,
-    };
-    return CallbackShortcuts(
-      bindings: {
-        for (final item in commands.items.entries)
-          SingleActivator(keys[item.key]!, control: !meta, meta: meta): item.value ?? () {},
-      },
-      child: FocusScope(autofocus: true, child: builder(context, commands.labels(context), isAbove: above)),
-    );
+    return builder(context, commands.labels(context), isAbove: above);
   });
 
   Offset local(Offset global) =>

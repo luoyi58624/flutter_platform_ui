@@ -73,45 +73,21 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
     final $self = this as ElMenuStyle;
     return ElMenuStyle(
       style: identical(style, $absent) ? $self.style : style as ElStyle?,
-      itemStyle: identical(itemStyle, $absent)
-          ? $self.itemStyle
-          : itemStyle as ElStyle?,
-      dividerStyle: identical(dividerStyle, $absent)
-          ? $self.dividerStyle
-          : dividerStyle as ElStyle?,
-      leadingStyle: identical(leadingStyle, $absent)
-          ? $self.leadingStyle
-          : leadingStyle as ElStyle?,
-      trailingStyle: identical(trailingStyle, $absent)
-          ? $self.trailingStyle
-          : trailingStyle as ElStyle?,
-      shortcutStyle: identical(shortcutStyle, $absent)
-          ? $self.shortcutStyle
-          : shortcutStyle as ElStyle?,
-      leadingGap: identical(leadingGap, $absent)
-          ? $self.leadingGap
-          : (leadingGap as num?)?.toDouble(),
-      shortcutGap: identical(shortcutGap, $absent)
-          ? $self.shortcutGap
-          : (shortcutGap as num?)?.toDouble(),
+      itemStyle: identical(itemStyle, $absent) ? $self.itemStyle : itemStyle as ElStyle?,
+      dividerStyle: identical(dividerStyle, $absent) ? $self.dividerStyle : dividerStyle as ElStyle?,
+      leadingStyle: identical(leadingStyle, $absent) ? $self.leadingStyle : leadingStyle as ElStyle?,
+      trailingStyle: identical(trailingStyle, $absent) ? $self.trailingStyle : trailingStyle as ElStyle?,
+      shortcutStyle: identical(shortcutStyle, $absent) ? $self.shortcutStyle : shortcutStyle as ElStyle?,
+      leadingGap: identical(leadingGap, $absent) ? $self.leadingGap : (leadingGap as num?)?.toDouble(),
+      shortcutGap: identical(shortcutGap, $absent) ? $self.shortcutGap : (shortcutGap as num?)?.toDouble(),
       minShortcutWidth: identical(minShortcutWidth, $absent)
           ? $self.minShortcutWidth
           : (minShortcutWidth as num?)?.toDouble(),
-      leadingPolicy: identical(leadingPolicy, $absent)
-          ? $self.leadingPolicy
-          : leadingPolicy as ElMenuSlotPolicy?,
-      trailingPolicy: identical(trailingPolicy, $absent)
-          ? $self.trailingPolicy
-          : trailingPolicy as ElMenuSlotPolicy?,
-      shortcutPolicy: identical(shortcutPolicy, $absent)
-          ? $self.shortcutPolicy
-          : shortcutPolicy as ElMenuSlotPolicy?,
-      submenuOffset: identical(submenuOffset, $absent)
-          ? $self.submenuOffset
-          : submenuOffset as Offset?,
-      submenuIcon: identical(submenuIcon, $absent)
-          ? $self.submenuIcon
-          : submenuIcon,
+      leadingPolicy: identical(leadingPolicy, $absent) ? $self.leadingPolicy : leadingPolicy as ElMenuSlotPolicy?,
+      trailingPolicy: identical(trailingPolicy, $absent) ? $self.trailingPolicy : trailingPolicy as ElMenuSlotPolicy?,
+      shortcutPolicy: identical(shortcutPolicy, $absent) ? $self.shortcutPolicy : shortcutPolicy as ElMenuSlotPolicy?,
+      submenuOffset: identical(submenuOffset, $absent) ? $self.submenuOffset : submenuOffset as Offset?,
+      submenuIcon: identical(submenuIcon, $absent) ? $self.submenuIcon : submenuIcon,
     );
   }
 
@@ -127,34 +103,22 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
     final $shortcutStyle = other.shortcutStyle;
 
     return ElMenuStyle(
-      style: $self.style == null
-          ? $style
-          : ($style == null ? $self.style : $self.style!.merge($style)),
+      style: $self.style == null ? $style : ($style == null ? $self.style : $self.style!.merge($style)),
       itemStyle: $self.itemStyle == null
           ? $itemStyle
-          : ($itemStyle == null
-                ? $self.itemStyle
-                : $self.itemStyle!.merge($itemStyle)),
+          : ($itemStyle == null ? $self.itemStyle : $self.itemStyle!.merge($itemStyle)),
       dividerStyle: $self.dividerStyle == null
           ? $dividerStyle
-          : ($dividerStyle == null
-                ? $self.dividerStyle
-                : $self.dividerStyle!.merge($dividerStyle)),
+          : ($dividerStyle == null ? $self.dividerStyle : $self.dividerStyle!.merge($dividerStyle)),
       leadingStyle: $self.leadingStyle == null
           ? $leadingStyle
-          : ($leadingStyle == null
-                ? $self.leadingStyle
-                : $self.leadingStyle!.merge($leadingStyle)),
+          : ($leadingStyle == null ? $self.leadingStyle : $self.leadingStyle!.merge($leadingStyle)),
       trailingStyle: $self.trailingStyle == null
           ? $trailingStyle
-          : ($trailingStyle == null
-                ? $self.trailingStyle
-                : $self.trailingStyle!.merge($trailingStyle)),
+          : ($trailingStyle == null ? $self.trailingStyle : $self.trailingStyle!.merge($trailingStyle)),
       shortcutStyle: $self.shortcutStyle == null
           ? $shortcutStyle
-          : ($shortcutStyle == null
-                ? $self.shortcutStyle
-                : $self.shortcutStyle!.merge($shortcutStyle)),
+          : ($shortcutStyle == null ? $self.shortcutStyle : $self.shortcutStyle!.merge($shortcutStyle)),
       leadingGap: other.leadingGap ?? $self.leadingGap,
       shortcutGap: other.shortcutGap ?? $self.shortcutGap,
       minShortcutWidth: other.minShortcutWidth ?? $self.minShortcutWidth,

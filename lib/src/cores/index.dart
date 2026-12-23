@@ -1,7 +1,6 @@
 library;
 
 export 'button/index.dart';
-export 'context_menu/index.dart' show ElContextMenu;
 export 'div/index.dart';
 export 'editable/index.dart';
 
@@ -13,7 +12,7 @@ export 'image/index.dart' show ElImageView, ImageLoadInfo;
 
 export 'magnifier/index.dart' show ElMagnifier, ElMagnifierState;
 
-export 'menu/index.dart' show ElMenu, ElMenuItem, ElMenuStyle, ElMenuSlotPolicy;
+export 'menu/index.dart';
 
 export 'page_view/index.dart' show ElPageView;
 

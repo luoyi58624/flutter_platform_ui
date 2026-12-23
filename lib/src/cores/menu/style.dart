@@ -1,8 +1,10 @@
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElFieldGenerator, ElMergeModel, ElModelGenerator;
+
 import '../../official_widgets.dart';
 
-import '../div/index.dart' show ElStyle;
+import '../div/index.dart' show ElBoxShadow, ElFilter, ElStyle;
+import '../icon/index.dart' show ElIcon;
 
 part 'style.g.dart';
 
@@ -42,6 +44,7 @@ class ElMenuStyle with _$ElMenuStyle {
        assert(minShortcutWidth == null || minShortcutWidth >= 0);
 
   /// 面板外观及可继承的文字样式。
+  /// 声明 [ElStyle.width] 时，菜单行填满扣除内边距后的宽度；仅设置宽度上下限时按内容自适应。
   @ElFieldGenerator(useMerge: true)
   final ElStyle? style;
 
@@ -74,8 +77,16 @@ class ElMenuStyle with _$ElMenuStyle {
   /// 快捷键列最小宽度，包含 [shortcutGap]。
   final double? minShortcutWidth;
 
+  /// 前缀列占位策略。默认 [ElMenuSlotPolicy.auto]：本层有任一项带前缀时，
+  /// 其余项也预留前缀宽度和 [leadingGap]，使标题对齐。
   final ElMenuSlotPolicy? leadingPolicy;
+
+  /// 后缀列占位策略。默认 [ElMenuSlotPolicy.auto]：本层有任一项带后缀或子菜单时，
+  /// 其余项也为后缀或子菜单箭头预留宽度。
   final ElMenuSlotPolicy? trailingPolicy;
+
+  /// 快捷键列占位策略。默认 [ElMenuSlotPolicy.auto]：本层有任一项带快捷键时，
+  /// 其余项也预留相同的列宽；设为 [ElMenuSlotPolicy.none] 可让无快捷键的标题使用这部分空间。
   final ElMenuSlotPolicy? shortcutPolicy;
 
   /// 子菜单相对父行的偏移，水平负值表示向内覆盖父菜单边缘。
@@ -83,4 +94,57 @@ class ElMenuStyle with _$ElMenuStyle {
 
   /// 有子菜单且未设置后缀时使用的图标。
   final Object? submenuIcon;
+
+  static const _desktopHighlight = ElStyle(
+    bgColor: Color(0xff087bf5),
+    color: Color(0xffffffff),
+    iconColor: Color(0xffffffff),
+  );
+
+  /// 桌面菜单的默认外观。面板按内容定宽，示例可单独覆盖宽度和字体。
+  static const defaultDesktopStyle = ElMenuStyle(
+    style: ElStyle(
+      padding: EdgeInsets.all(5),
+      borderRadius: BorderRadius.all(Radius.circular(8)),
+      bgColor: Color.fromRGBO(246, 246, 247, .95),
+      color: Color(0xff242429),
+      iconColor: Color.fromRGBO(36, 36, 41, .65),
+      fontSize: 13,
+      backdropFilter: ElFilter(blur: 20, saturate: 1.2),
+      boxShadow: [
+        ElBoxShadow(inset: true, spreadRadius: 1, color: Color.fromRGBO(255, 255, 255, .48)),
+        ElBoxShadow(spreadRadius: .5, color: Color.fromRGBO(0, 0, 0, .14)),
+        // CSS 阴影模糊半径 9 / 44 对应 sigma 4.5 / 22，反算 Flutter 的 blurRadius。
+        ElBoxShadow(offset: Offset(0, 3), blurRadius: 6.93, spreadRadius: -2, color: Color.fromRGBO(0, 0, 0, .18)),
+        ElBoxShadow(offset: Offset(0, 18), blurRadius: 37.24, spreadRadius: -10, color: Color.fromRGBO(0, 0, 0, .30)),
+      ],
+    ),
+    itemStyle: ElStyle(
+      minHeight: 26,
+      alignment: AlignmentDirectional.centerStart,
+      padding: EdgeInsets.symmetric(horizontal: 10),
+      borderRadius: BorderRadius.all(Radius.circular(4)),
+      onFocus: _desktopHighlight,
+      onSelected: _desktopHighlight,
+      onTap: ElStyle(bgColor: Color(0xff0870df), color: Color(0xffffffff)),
+      onDisabled: ElStyle(minHeight: 0),
+    ),
+    dividerStyle: ElStyle(
+      height: 1,
+      margin: EdgeInsets.symmetric(vertical: 5, horizontal: 7),
+      bgColor: Color(0x18000000),
+    ),
+    shortcutStyle: ElStyle(fontSize: 12, letterSpacing: .4, opacity: .54),
+    trailingStyle: ElStyle(width: 11),
+    submenuOffset: Offset(4, 0),
+    submenuIcon: ElIcon.svg(
+      '<svg viewBox="0 0 12 12"><path d="M4.5 2 8 6 4.5 10" fill="none" stroke="currentColor" '
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      size: 11,
+    ),
+    leadingGap: 10,
+    shortcutGap: 10,
+    trailingPolicy: .none,
+    shortcutPolicy: .none,
+  );
 }

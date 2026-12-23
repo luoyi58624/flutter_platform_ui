@@ -5,9 +5,7 @@ import 'package:el_annotation/el_annotation.dart' show $ElIconify;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show AssetBundle, AssetManifest, rootBundle;
 
-import '../image/provider_resolver_stub.dart'
-    if (dart.library.io) '../image/provider_resolver_io.dart'
-    as network;
+import '../image/provider_resolver_stub.dart' if (dart.library.io) '../image/provider_resolver_io.dart' as network;
 import '../div/icon/resource.dart' show IconPicture, VectorIconResource, VectorIconSource;
 
 typedef _IconBundle = ({Uri? baseUrl, Map<String, dynamic> icons});

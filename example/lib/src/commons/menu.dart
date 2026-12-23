@@ -1,11 +1,7 @@
 import 'package:base_ui/base_ui.dart';
 
-ElImageView _icon(String name) => ElImageView(
-  'assets/context_menu/$name.png',
-  width: 16,
-  height: 16,
-  fit: BoxFit.contain,
-);
+ElImageView _icon(String name) =>
+    ElImageView('assets/context_menu/$name.png', width: 16, height: 16, fit: BoxFit.contain);
 
 final contextMenus = [
   const ElMenuItem(
@@ -29,20 +25,14 @@ final contextMenus = [
   const ElMenuItem.divider(),
   const ElMenuItem(title: '粘贴', disabled: true),
   const ElMenuItem(title: '粘贴快捷方式', disabled: true),
-  const ElMenuItem(title: '撤销 删除', shortcut: 'Ctrl+Z'),
+  const ElMenuItem(title: '撤销 删除', shortcut: ElShortcut.undo),
   ElMenuItem(title: '在终端中打开', leading: _icon('terminal')),
   ElMenuItem(title: '使用 Visual Studio 打开', leading: _icon('visual_studio')),
   ElMenuItem(title: 'Open Git GUI here', leading: _icon('git')),
   ElMenuItem(title: 'Open Git Bash here', leading: _icon('git')),
-  ElMenuItem(
-    title: 'Open MobaXterm terminal here',
-    leading: _icon('mobaxterm'),
-  ),
+  ElMenuItem(title: 'Open MobaXterm terminal here', leading: _icon('mobaxterm')),
   ElMenuItem(title: '通过 Code 打开', leading: _icon('vscode')),
-  ElMenuItem(
-    title: 'Open Folder as WebStorm Project',
-    leading: _icon('webstorm'),
-  ),
+  ElMenuItem(title: 'Open Folder as WebStorm Project', leading: _icon('webstorm')),
   const ElMenuItem.divider(),
   ElMenuItem(title: 'NVIDIA 控制面板', leading: _icon('nvidia')),
   const ElMenuItem.divider(),

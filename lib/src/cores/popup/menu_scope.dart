@@ -60,13 +60,18 @@ final class MenuPointerDismiss {
     return identical(_route, route);
   }
 
-  void deactivate() {
+  /// 退场时立即停止监听；保留焦点来源，让接续打开的菜单能找回原控件。
+  void stopListening() {
     final route = _route;
     if (route == null) return;
     _route = null;
-    if (_active == this) _active = null;
     _insideEvent = null;
     GestureBinding.instance.pointerRouter.removeGlobalRoute(route);
+  }
+
+  void deactivate() {
+    stopListening();
+    if (_active == this) _active = null;
   }
 
   void markInside(PointerEvent event) {

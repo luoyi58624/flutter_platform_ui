@@ -1,6 +1,6 @@
 # ElIcon
 
-从 `package:el_ui/widgets.dart` 导入。按资源来源选择构造函数：
+从 `package:base_ui/base_ui.dart` 导入。按资源来源选择构造函数：
 
 ```dart
 const ElIcon(Icons.home);
@@ -29,7 +29,7 @@ import 'package:base_ui/base_ui.dart';
 ElView closeIcon(BuildContext context) => ElView(child: ElComponentProvider.of(context).icons?.close);
 ```
 
-[ElPlatformIcons](index.dart) 定义各操作的含义。安装 `platform_ui` 的 `ElPlatformComponents` 后，移动端使用 [Ionicons](https://ionic.io/ionicons)，桌面端使用 Fluent 16px 线框图标。两套预设都返回 `const ElIcon.iconify`，可以直接传给 [ElView](../div/README.md#图标与文本)。实际显示尺寸由 `ElStyle.iconSize` 控制。
+[ElPlatformIcons](platform_icon.dart) 定义各操作的含义。`ElComponents.icons` 默认按 `isDesktop` 选择图标集，也可以直接指定 `const ElPlatformIcons.desktop()`（Fluent 16px 线框图标）或 `const ElPlatformIcons.mobile()`（[Ionicons](https://ionic.io/ionicons)）。两套预设都返回 `const ElIcon.iconify`，可以直接传给 [ElView](../div/README.md#图标与文本)。实际显示尺寸由 `ElStyle.iconSize` 控制。
 
 当前 `el_gen 0.0.9` 只会自动扫描旧版 `el_ui` 的预设。使用 `base_ui` 时，未打包的图标首次显示需要联网加载。
 

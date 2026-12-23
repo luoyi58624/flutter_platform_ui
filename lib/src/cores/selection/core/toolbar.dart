@@ -50,21 +50,15 @@ class _Commands {
   List<ElMenuItem> labels(BuildContext context, {List<_ProcessTextEntry> catalog = const [], bool enabled = true}) {
     final labels =
         Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations) ?? const DefaultWidgetsLocalizations();
-    final modifier = defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
     ElMenuItem standard(ContextMenuButtonType type) {
       final run = enabled ? items[type] : null;
-      final (label, key) = switch (type) {
-        .copy => (labels.copyButtonLabel, 'C'),
-        .cut => (labels.cutButtonLabel, 'X'),
-        .paste => (labels.pasteButtonLabel, 'V'),
-        _ => (labels.selectAllButtonLabel, 'A'),
+      final (label, shortcut) = switch (type) {
+        .copy => (labels.copyButtonLabel, ElShortcut.copy),
+        .cut => (labels.cutButtonLabel, ElShortcut.cut),
+        .paste => (labels.pasteButtonLabel, ElShortcut.paste),
+        _ => (labels.selectAllButtonLabel, ElShortcut.selectAll),
       };
-      return ElMenuItem(
-        title: label,
-        shortcut: toolbar ? null : '$modifier$key',
-        disabled: run == null,
-        onPressed: run,
-      );
+      return ElMenuItem(title: label, shortcut: toolbar ? null : shortcut, disabled: run == null, onPressed: run);
     }
 
     if (!toolbar) return List.unmodifiable(items.keys.map(standard));

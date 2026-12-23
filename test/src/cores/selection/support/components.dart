@@ -56,15 +56,4 @@ class TestComponents extends ElComponents {
             ),
         ],
       );
-  @override
-  get contextMenuContentBuilder => floatingToolbarBuilder;
-}
-
-/// 测试桌面键盘菜单，无需加载品牌样式或图标。
-class TestMenuComponents extends ElComponents {
-  const TestMenuComponents();
-
-  @override
-  Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove}) get contextMenuContentBuilder =>
-      (context, items, {required isAbove}) => ElMenu(items: items);
 }

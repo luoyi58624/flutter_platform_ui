@@ -9,6 +9,7 @@ class _PointerBehavior {
   late final _dismiss = MenuPointerDismiss(owner.close, _focusOutside);
   MenuScope? parent;
   FocusNode? _previousFocus;
+  bool _holdingFocus = false;
   PointerDownEvent? _down;
   Offset _hoverPoint = Offset.zero;
 
@@ -25,6 +26,7 @@ class _PointerBehavior {
           ..attach(_dismissNow);
       }
     }
+    _stopHoldingFocus();
     if (_down case final event?) _pointerDismiss.markInside(event);
     return true;
   }
@@ -34,10 +36,30 @@ class _PointerBehavior {
   });
 
   void afterClose() {
-    _dismiss.deactivate();
+    _dismiss.stopListening();
     _branch.dismissChildren();
     parent?.branch.remove(owner.close);
+    // 保留当前行的焦点样式，但必须在按键送达焦点行之前拦截，避免再次执行命令。
+    if (_focus.hasFocus && !_holdingFocus) {
+      _holdingFocus = true;
+      FocusManager.instance.addEarlyKeyEventHandler(_blockKeys);
+    }
+  }
+
+  KeyEventResult _blockKeys(KeyEvent event) => _focus.hasFocus ? KeyEventResult.handled : KeyEventResult.ignored;
+
+  void _stopHoldingFocus() {
+    if (!_holdingFocus) return;
+    _holdingFocus = false;
+    FocusManager.instance.removeEarlyKeyEventHandler(_blockKeys);
+  }
+
+  /// 只在当前面板真正移除时归还焦点。期间已聚焦其他控件时不要抢回。
+  void onPanelRemoved() {
+    _stopHoldingFocus();
+    _dismiss.deactivate();
     if (_focus.hasFocus && _previousFocus?.context != null) _previousFocus!.requestFocus();
+    _previousFocus = null;
   }
 
   void _dismissNow() => owner.close(immediate: true);
@@ -57,18 +79,13 @@ class _PointerBehavior {
       pointerDismiss: _pointerDismiss,
       child: CallbackShortcuts(
         bindings: {const SingleActivator(LogicalKeyboardKey.escape): owner.close},
-        child: FocusScope(
-          node: _focus,
-          autofocus: true,
-          canRequestFocus: enabled,
-          descendantsAreFocusable: enabled,
-          child: child,
-        ),
+        child: FocusScope(node: _focus, autofocus: enabled, descendantsAreTraversable: enabled, child: child),
       ),
     );
   }
 
   void dispose() {
+    _stopHoldingFocus();
     _dismiss.deactivate();
     parent?.branch
       ?..remove(owner.close)

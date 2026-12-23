@@ -5,8 +5,6 @@ import 'package:base_ui/src/cores/selection/core/session.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/components.dart';
-
 class _Backend extends Fake implements SelectionBackend {
   @override
   final bindingIdentity = Object();
@@ -42,7 +40,7 @@ void main() {
     final events = <String>[];
     await tester.pumpWidget(
       ElComponentProvider(
-        components: const TestMenuComponents(),
+        components: const ElComponents(),
         child: WidgetsApp(
           color: Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
@@ -68,7 +66,8 @@ void main() {
     final menu = tester.widget<ElMenu>(find.byType(ElMenu));
     expect(menu.items.map((e) => e.title), ['Cut', 'Copy', 'Select all']);
     expect(menu.items.first.disabled, isTrue);
-    expect(menu.items[1].shortcut, 'Ctrl+C');
+    expect(menu.items[1].shortcut, ElShortcut.copy);
+    expect(find.byWidgetPredicate((w) => w is ElView && w.child == 'Ctrl+C'), findsOneWidget);
     await tester.tap(find.byWidgetPredicate((w) => w is ElText && w.data == 'Copy'));
     await tester.pumpAndSettle();
     expect(events, ['open', 'copy', 'close']);
@@ -84,6 +83,9 @@ void main() {
     menu.items[1].onPressed!();
     expect(events, ['open', 'copy', 'close', 'open', 'close', 'open']);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyX);
+    expect(session.contextMenuOpen, isTrue);
+    expect(events, isNot(contains('cut')));
     await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();

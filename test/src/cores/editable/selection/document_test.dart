@@ -1,7 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:base_ui/base_ui.dart';
-import '../../selection/support/components.dart';
+
 import 'package:base_ui/src/cores/editable/rendering/line.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
@@ -142,15 +142,12 @@ void main() {
     addTearDown(editor.dispose);
     await tester.pumpWidget(
       _host(
-        ElComponentProvider(
-          components: const TestMenuComponents(),
-          child: Column(
-            children: [
-              _editor(editor, readOnly: false, focusNode: focus),
-              const ElView(style: ElStyle(height: 300)),
-              _editor(other, readOnly: false, focusNode: otherFocus),
-            ],
-          ),
+        Column(
+          children: [
+            _editor(editor, readOnly: false, focusNode: focus),
+            const ElView(style: ElStyle(height: 300)),
+            _editor(other, readOnly: false, focusNode: otherFocus),
+          ],
         ),
       ),
     );
@@ -865,6 +862,7 @@ void main() {
       expect(focus.hasFocus, isFalse);
       expect(editable.selection, const TextSelection.collapsed(offset: 15));
       expect(outer.text, 'head text\nline-one\nline-two\ntail text');
+      expect(find.byType(ElMenu), findsOneWidget);
       await _pressCommand(tester, LogicalKeyboardKey.keyC);
       expect(clipboard(), outer.text);
       await tester.pumpWidget(const ElView());
