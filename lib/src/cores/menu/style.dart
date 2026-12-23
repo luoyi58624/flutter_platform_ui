@@ -9,7 +9,7 @@ part 'appearance/desktop.dart';
 part 'appearance/mobile.dart';
 part 'style.g.dart';
 
-/// 解析菜单样式，供右键或长按菜单及选区命令菜单复用。
+/// 在面板内解析菜单样式，供弹出菜单、右键菜单和选区命令菜单复用。
 typedef MenuStyleBuilder = MenuStyle Function(BuildContext context);
 
 /// 同一层菜单中，前缀、后缀和快捷键列的显示与占位策略。

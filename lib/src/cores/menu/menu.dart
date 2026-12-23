@@ -57,6 +57,22 @@ class Menu extends StatefulWidget {
   }) : _parent = null,
        _incoming = null;
 
+  /// 在 [Popup.builder] 内构建菜单，合并当前预设样式，执行命令后关闭所在弹窗。
+  /// [context] 必须来自面板内部，不能使用触发器的上下文。
+  factory Menu.popup(
+    BuildContext context, {
+    required List<MenuItem> items,
+    MenuStyle? style,
+    HoverIntent hoverIntent = defaultHoverIntent,
+    EdgeInsets viewportPadding = EdgeInsets.zero,
+  }) => Menu(
+    items: items,
+    hoverIntent: hoverIntent,
+    viewportPadding: viewportPadding,
+    style: ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const MenuStyle(),
+    onClose: Popup.of(context).close,
+  );
+
   Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
     : _parent = parent,
       items = item.children,

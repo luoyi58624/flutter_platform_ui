@@ -71,7 +71,7 @@ class const ContextMenu({
     child: child,
   );
 
-  List<MenuItem>? get _items => getMenus?.call() ?? menus;
+  List<MenuItem> get _items => getMenus?.call() ?? menus ?? const [];
 
   @override
   Widget build(BuildContext context) {
@@ -82,26 +82,20 @@ class const ContextMenu({
       viewportPadding: viewportPadding,
       preventBack: true,
       triggers: triggers ?? const {.rightClick, .longPress},
-      onOpening: (_) => builder != null || _items?.isNotEmpty == true,
+      onOpening: (_) => builder != null || _items.isNotEmpty,
       onOpenChanged: onOpenChanged,
       transition: transition ?? components.contextMenuTransitionBuilder?.call(context),
       popupBuilder: popupBuilder,
-      builder: builder ?? _buildMenu,
+      builder:
+          builder ??
+          (context) => Menu.popup(
+            context,
+            items: _items,
+            style: style,
+            hoverIntent: hoverIntent,
+            viewportPadding: viewportPadding,
+          ),
       child: child,
-    );
-  }
-
-  Widget _buildMenu(BuildContext context) {
-    final items = _items;
-    if (items == null || items.isEmpty) {
-      return const Div(style: Style(width: 0, height: 0));
-    }
-    return Menu(
-      items: items,
-      hoverIntent: hoverIntent,
-      viewportPadding: viewportPadding,
-      style: ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const MenuStyle(),
-      onClose: Popup.of(context).close,
     );
   }
 }
