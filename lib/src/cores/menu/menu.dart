@@ -23,8 +23,7 @@ import '../div/index.dart'
         Style,
         Div,
         ThemeModeProvider;
-import '../popup/index.dart'
-    show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupGeometry, PopupState, PopupTransition;
+import '../popup/index.dart' show HoverIntent, Popup, PopupDismiss, PopupGeometry, PopupState, PopupTransition;
 import '../popup/transition/index.dart' show PopupExitFollower;
 import '../scroll/index.dart' show Scroll;
 import 'appearance/shared.dart' show MenuDivider, MobileActionStyle;
@@ -77,10 +76,17 @@ class Menu extends StatefulWidget {
   static MenuStyleBuilder? defaultStyleBuilder = (context) =>
       ComponentProvider.of(context).isDesktop ? MenuStyle.defaultDesktopStyle : MenuStyle.defaultMobileStyle;
 
-  /// 默认悬停 150 毫秒展开子菜单，移出整条菜单时立即收起子菜单。
-  static const defaultHoverIntent = HoverIntent(closeDelay: Duration.zero);
+  /// 默认连续聚焦 400 毫秒展开，连续失焦 400 毫秒收起。
+  static const defaultHoverIntent = HoverIntent(
+    openDelay: Duration(milliseconds: 400),
+    closeDelay: Duration(milliseconds: 400),
+  );
 
-  /// 各层子菜单的悬停策略。焦点和同级切换立即生效，点击与键盘展开不等待。
+  /// 桌面各层共用的焦点策略。新行的 [HoverIntent.openDelay] 和旧分支的
+  /// [HoverIntent.closeDelay] 分别计时，返回原行或进入其子菜单会取消收起。
+  ///
+  /// 指针和方向键都通过焦点切换菜单。行内移动不重置等待，移出、再次按下或展示超时
+  /// 不会单独触发关闭。点击、Enter 和向右键显式展开时不等待。
   final HoverIntent hoverIntent;
 
   /// 选择叶子项时先调用 [MenuItem.onPressed]，再请求关闭根面板。
@@ -165,7 +171,7 @@ class _MenuState extends State<Menu> {
 
   void _close({bool restoreFocus = false}) {
     _interaction.cancelPending();
-    if (restoreFocus) _open?.anchor.requestFocus();
+    if (restoreFocus && _open != null) _interaction.restoreFocus(_open!);
     if (_open != null) _popup.currentState?.close();
   }
 
@@ -176,7 +182,7 @@ class _MenuState extends State<Menu> {
 
   void _onOpenChanged(bool visible) {
     if (visible) return;
-    _interaction.cancelPending();
+    // 显式关闭由 _close 取消等待。旧分支失焦退场时，新行可能还在等待展开。
     setState(() => _open = null);
   }
 

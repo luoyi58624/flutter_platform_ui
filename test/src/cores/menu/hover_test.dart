@@ -85,18 +85,21 @@ extension on WidgetTester {
 }
 
 void main() {
-  testWidgets('默认进入即聚焦，到 150ms 才展开，子菜单独立计时', (tester) async {
+  testWidgets('默认进入即聚焦，各层悬停展开和同层失焦收起均为 400ms', (tester) async {
     final mouse = await tester.mouse();
-    await tester.move(mouse, '查看', 149);
+    await tester.move(mouse, '查看', 399);
     _expectFocus('查看');
     expect(_label('图标'), findsNothing);
     await tester.waitMs(1);
     expect(_label('图标'), findsOneWidget);
-    await tester.move(mouse, '图标', 149);
+    await tester.move(mouse, '图标', 399);
     expect(_label('大图标'), findsNothing);
     await tester.waitMs(1);
     expect(_label('大图标'), findsOneWidget);
-    await tester.move(mouse, '列表');
+    await tester.move(mouse, '列表', 399);
+    _expectFocus('列表');
+    expect(_label('大图标'), findsOneWidget);
+    await tester.waitMs(1);
     expect(_label('大图标'), findsNothing);
     expect(_label('图标'), findsOneWidget);
   });
@@ -106,19 +109,20 @@ void main() {
     await tester.move(mouse, '查看', 100);
     await tester.move(mouse, '排序', 100);
     expect(_label('图标'), findsNothing);
-    await tester.move(mouse, '查看', 149);
+    await tester.move(mouse, '查看', 399);
     expect(_label('日期'), findsNothing);
     expect(_label('图标'), findsNothing);
     await tester.waitMs(1);
     expect(_label('图标'), findsOneWidget);
     for (final target in ['刷新', '禁用']) {
-      await tester.move(mouse, '排序', 100);
+      await tester.move(mouse, '排序', 399);
+      if (target == '刷新') expect(_label('图标'), findsOneWidget);
+      await tester.move(mouse, target, 500);
       expect(_label('图标'), findsNothing);
-      await tester.move(mouse, target, 300);
       expect(_label('日期'), findsNothing);
       expect(_label('隐藏'), findsNothing);
     }
-    await tester.move(mouse, '查看', 149);
+    await tester.move(mouse, '查看', 399);
     await mouse.moveTo(Offset(500, 10));
     await tester.waitMs(200);
     expect(_label('图标'), findsNothing);
@@ -130,7 +134,7 @@ void main() {
       await tester.move(mouse, i.isEven ? '查看' : '排序', 40);
       expect(find.byType(Menu), findsOneWidget);
     }
-    await tester.waitMs(109);
+    await tester.waitMs(359);
     expect(find.byType(Menu), findsOneWidget);
     await tester.waitMs(1);
     expect(_label('日期'), findsOneWidget);
@@ -139,21 +143,21 @@ void main() {
 
   testWidgets('离开候选行到分割线也会取消等待，不依赖下一行取得焦点', (tester) async {
     final mouse = await tester.mouse();
-    await tester.move(mouse, '查看', 149);
+    await tester.move(mouse, '查看', 399);
     final divider = (tester.getCenter(_label('刷新')) + tester.getCenter(_label('禁用'))) / 2;
     await mouse.moveTo(divider);
     await tester.waitMs(200);
     expect(_label('图标'), findsNothing);
   });
 
-  testWidgets('移动容差累计计算，超过起点距离才重新计时', (tester) async {
+  testWidgets('行内移动超过普通弹窗的容差也不打断连续聚焦', (tester) async {
     final mouse = await tester.mouse(intent: HoverIntent(openDelay: Duration(milliseconds: 80), moveTolerance: 5));
     final origin = tester.getCenter(_label('查看'));
     await tester.move(mouse, '查看', 60);
     await mouse.moveTo(origin + Offset(4, 0));
     await tester.waitMs(10);
     await mouse.moveTo(origin + Offset(6, 0));
-    await tester.waitMs(79);
+    await tester.waitMs(9);
     expect(_label('图标'), findsNothing);
     await mouse.moveTo(origin + Offset(11, 0));
     await tester.waitMs(1);
@@ -177,20 +181,24 @@ void main() {
     await mouse.up();
     await tester.pump();
     expect(_label('图标'), findsOneWidget);
-    await tester.move(mouse, '排序', 100);
-    expect(_label('图标'), findsNothing);
+    await tester.move(mouse, '排序', 399);
+    _expectFocus('排序');
+    expect(_label('图标'), findsOneWidget);
     expect(_label('日期'), findsNothing);
-    await tester.waitMs(50);
+    await tester.waitMs(1);
+    expect(_label('图标'), findsNothing);
     expect(_label('日期'), findsOneWidget);
   });
 
   testWidgets('切回父面板时取消子面板内的待展开任务', (tester) async {
     final mouse = await tester.mouse();
-    await tester.move(mouse, '查看', 150);
-    await tester.move(mouse, '图标', 149);
-    await tester.move(mouse, '排序');
+    await tester.move(mouse, '查看', 400);
+    await tester.move(mouse, '图标', 399);
+    await tester.move(mouse, '排序', 399);
+    expect(_label('图标'), findsOneWidget);
+    expect(_label('大图标'), findsNothing);
+    await tester.waitMs(1);
     expect(_label('图标'), findsNothing);
-    await tester.waitMs(150);
     expect(_label('大图标'), findsNothing);
     expect(_label('日期'), findsOneWidget);
   });
@@ -199,7 +207,7 @@ void main() {
     final mouse = await tester.mouse();
     await tester.move(mouse, '查看', 100);
     await mouse.down(tester.getCenter(_label('查看')));
-    await tester.waitMs(200);
+    await tester.waitMs(500);
     expect(_label('图标'), findsNothing);
     await mouse.up();
     await tester.pump();
@@ -218,114 +226,161 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pump();
       expect(_label('图标'), findsNothing);
-      await tester.waitMs(300);
+      await tester.waitMs(500);
       expect(_label('图标'), findsNothing);
     });
   }
 
-  testWidgets('等待时用上下键切换，旧计时和新行都不自动展开', (tester) async {
+  testWidgets('等待时用上下键切换，旧计时取消，新行从得焦重新计时', (tester) async {
     final mouse = await tester.mouse();
-    await tester.move(mouse, '查看', 149);
+    await tester.move(mouse, '查看', 399);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.waitMs(300);
+    await tester.pump();
+    await tester.waitMs(399);
     _expectFocus('排序');
     expect(_label('图标'), findsNothing);
     expect(_label('日期'), findsNothing);
+    await tester.waitMs(1);
+    expect(_label('日期'), findsOneWidget);
   });
 
   testWidgets('修改配置、移除候选行和销毁面板会撤销等待', (tester) async {
     final mouse = await tester.mouse();
-    await tester.move(mouse, '查看', 130);
+    await tester.move(mouse, '查看', 380);
     await tester.pumpWidget(_host(intent: HoverIntent(openDelay: Duration.zero)));
     await tester.waitMs(200);
     expect(_label('图标'), findsNothing);
     await tester.move(mouse, '排序');
     expect(_label('日期'), findsOneWidget);
     await tester.pumpWidget(_host());
-    await tester.move(mouse, '查看', 80);
+    await tester.move(mouse, '查看', 380);
     await tester.pumpWidget(_host(items: [MenuItem(title: '替换')]));
     await tester.waitMs(200);
     expect(_label('图标'), findsNothing);
     await tester.pumpWidget(_host());
-    await tester.move(mouse, '排序', 149);
+    await tester.move(mouse, '排序', 399);
     await tester.pumpWidget(Div());
     await tester.waitMs(300);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('关闭后释放显示时限，下一次点击展开不受旧时限影响', (tester) async {
+  testWidgets('回到原行或进入原子菜单可撤销收起，同时撤销新行的展开', (tester) async {
+    final mouse = await tester.mouse();
+    await tester.move(mouse, '查看', 400);
+    final child = tester.element(_label('图标'));
+    for (final target in ['查看', '列表']) {
+      await tester.move(mouse, '排序', 399);
+      _expectFocus('排序');
+      await tester.move(mouse, target, 800);
+      _expectFocus(target);
+      expect(tester.element(_label('图标')), same(child));
+      expect(_label('日期'), findsNothing);
+    }
+  });
+
+  testWidgets('openDelay 更短时直接换分支，旧 closeDelay 到期不会误关新面板', (tester) async {
     final mouse = await tester.mouse(
-      intent: HoverIntent(openDelay: Duration(milliseconds: 40), showDuration: Duration(milliseconds: 80)),
+      intent: HoverIntent(openDelay: Duration(milliseconds: 100), closeDelay: Duration(milliseconds: 240)),
     );
-    await tester.move(mouse, '查看', 40);
-    await tester.waitMs(79);
+    await tester.move(mouse, '查看', 100);
+    await tester.move(mouse, '图标', 100);
+    await tester.move(mouse, '排序', 99);
+    expect(_label('大图标'), findsOneWidget);
+    await tester.waitMs(1);
+    expect(_label('大图标'), findsNothing);
+    expect(_label('图标'), findsNothing);
+    expect(_label('日期'), findsOneWidget);
+    await tester.waitMs(500);
+    expect(_label('日期'), findsOneWidget);
+  });
+
+  for (final closeMs in [0, 80]) {
+    testWidgets('closeDelay=$closeMs 比 openDelay 短，旧面板收起不取消新候选', (tester) async {
+      final mouse = await tester.mouse(
+        intent: HoverIntent(closeDelay: Duration(milliseconds: closeMs)),
+      );
+      await tester.move(mouse, '查看', 150);
+      await tester.move(mouse, '排序', closeMs);
+      expect(_label('图标'), findsNothing);
+      expect(_label('日期'), findsNothing);
+      await tester.waitMs(149 - closeMs);
+      expect(_label('日期'), findsNothing);
+      await tester.waitMs(1);
+      expect(_label('日期'), findsOneWidget);
+    });
+  }
+
+  testWidgets('跨过多个同级项只从首次失焦计时，最后的悬停候选独立等待', (tester) async {
+    final mouse = await tester.mouse();
+    await tester.move(mouse, '查看', 400);
+    await tester.move(mouse, '刷新', 300);
+    await tester.move(mouse, '排序', 99);
     expect(_label('图标'), findsOneWidget);
     await tester.waitMs(1);
     expect(_label('图标'), findsNothing);
-    await tester.move(mouse, '排序', 40);
-    expect(_label('日期'), findsOneWidget);
-    await mouse.down(tester.getCenter(_label('排序')));
-    await mouse.up();
-    await tester.waitMs(100);
+    await tester.waitMs(299);
+    expect(_label('日期'), findsNothing);
+    await tester.waitMs(1);
     expect(_label('日期'), findsOneWidget);
   });
 
-  testWidgets('closeOnPress 只关闭悬停展开的分支，同一次松开不会重开', (tester) async {
-    final mouse = await tester.mouse(intent: HoverIntent(closeOnPress: true));
-    final point = tester.getCenter(_label('查看'));
-    await tester.move(mouse, '查看', 150);
-    expect(_label('图标'), findsOneWidget);
-    await mouse.down(point);
+  testWidgets('全程只用键盘也按连续聚焦、失焦时间切换分支', (tester) async {
+    await tester.pumpWidget(_host());
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
-    expect(_label('图标'), findsNothing);
-    await mouse.up();
-    await tester.waitMs(300);
-    expect(_label('图标'), findsNothing);
-    await mouse.down(point);
-    await mouse.up();
-    await tester.pump();
+    _expectFocus('查看');
+    await tester.waitMs(400);
     expect(_label('图标'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    _expectFocus('排序');
+    await tester.waitMs(399);
+    expect(_label('图标'), findsOneWidget);
+    expect(_label('日期'), findsNothing);
+    await tester.waitMs(1);
+    expect(_label('图标'), findsNothing);
+    expect(_label('日期'), findsOneWidget);
   });
 
-  testWidgets('禁止移出关闭时，未到期的等待仍取消，已展开的分支保留到同级切换', (tester) async {
-    final mouse = await tester.mouse(intent: HoverIntent(closeOnExit: false));
-    await tester.move(mouse, '查看', 120);
-    await mouse.moveTo(Offset(400, 10));
-    await tester.waitMs(300);
-    expect(_label('图标'), findsNothing);
-    await tester.move(mouse, '查看', 150);
-    await mouse.moveTo(Offset(400, 10));
-    await tester.waitMs(300);
-    expect(_label('图标'), findsOneWidget);
-    await tester.move(mouse, '刷新');
-    expect(_label('图标'), findsNothing);
-  });
-
-  testWidgets('enterable 关闭时进入子面板也按关闭延迟计时', (tester) async {
-    final mouse = await tester.mouse(intent: HoverIntent(enterable: false));
-    await tester.move(mouse, '查看', 150);
-    await tester.move(mouse, '列表', 99);
+  testWidgets('显式释放焦点也会延迟收起，不依赖鼠标移入另一行', (tester) async {
+    final mouse = await tester.mouse();
+    await tester.move(mouse, '查看', 400);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump();
+    await tester.waitMs(399);
     expect(_label('图标'), findsOneWidget);
     await tester.waitMs(1);
     expect(_label('图标'), findsNothing);
   });
 
-  testWidgets('禁用安全多边形时，经过间隙不会延长关闭时间', (tester) async {
-    final mouse = await tester.mouse(intent: HoverIntent(safePolygon: false), gap: 24);
+  testWidgets('普通弹窗的移出、显示时限和重复按下策略不能绕过菜单焦点', (tester) async {
+    final mouse = await tester.mouse(
+      intent: HoverIntent(
+        closeOnPress: true,
+        enterable: false,
+        safePolygon: false,
+        showDuration: Duration(milliseconds: 80),
+      ),
+    );
     await tester.move(mouse, '查看', 150);
-    final edge = tester.getRect(find.byType(Menu).first).right;
-    final y = tester.getCenter(_label('查看')).dy;
-    await mouse.moveTo(Offset(edge + 4, y));
-    await tester.waitMs(60);
-    await mouse.moveTo(Offset(edge + 10, y));
-    await tester.waitMs(40);
+    final child = tester.element(_label('图标'));
+    await mouse.down(tester.getCenter(_label('查看')));
+    await tester.pump();
+    expect(tester.element(_label('图标')), same(child));
+    await mouse.up();
+    await tester.move(mouse, '列表', 500);
+    await mouse.moveTo(Offset(400, 10));
+    await tester.waitMs(500);
+    expect(tester.element(_label('图标')), same(child));
+    await tester.move(mouse, '刷新', 100);
     expect(_label('图标'), findsNothing);
   });
 
   for (final left in [false, true]) {
-    testWidgets('向${left ? '左' : '右'}穿过间隙进入子菜单，取消关闭，切换同级仍立即收起', (tester) async {
+    testWidgets('向${left ? '左' : '右'}跨过 24 像素间隙进入子菜单，仅在祖先同级换焦后才计时', (tester) async {
       final mouse = await tester.mouse(
-        intent: HoverIntent(closeDelay: Duration(milliseconds: 80)),
+        intent: HoverIntent(closeDelay: Duration(milliseconds: 80), closeOnExit: false, safePolygon: false),
         gap: 24,
         left: left,
       );
@@ -335,20 +390,15 @@ void main() {
       final y = tester.getCenter(_label('查看')).dy;
       for (final dx in [4, 10, 16]) {
         await mouse.moveTo(Offset(edge + (left ? -dx : dx), y));
-        await tester.waitMs(50);
+        await tester.waitMs(200);
         expect(_label('图标'), findsOneWidget);
       }
       await tester.move(mouse, '列表', 200);
+      _expectFocus('列表');
+      await tester.move(mouse, '排序', 79);
       expect(_label('图标'), findsOneWidget);
-      await tester.move(mouse, '排序');
-      expect(_label('图标'), findsNothing);
-      await tester.waitMs(150);
-      expect(_label('日期'), findsOneWidget);
-      await mouse.moveTo(Offset(400, 10));
-      await tester.waitMs(79);
-      expect(_label('日期'), findsOneWidget);
       await tester.waitMs(1);
-      expect(_label('日期'), findsNothing);
+      expect(_label('图标'), findsNothing);
     });
   }
 }

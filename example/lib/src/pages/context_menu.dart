@@ -121,11 +121,6 @@ class ContextMenuPage extends StatelessWidget {
                   itemStyle: Style(onDisabled: Style(minHeight: 26, color: Color(0xff92929a))),
                 )
               : null,
-          // 给鼠标留出跨过相邻面板间隙的时间。
-          hoverIntent: const HoverIntent(
-            openDelay: Duration(milliseconds: 100),
-            closeDelay: Duration(milliseconds: 240),
-          ),
           viewportPadding: const EdgeInsets.all(12),
           child: child!,
         ),

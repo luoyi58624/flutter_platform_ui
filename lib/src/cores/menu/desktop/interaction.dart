@@ -4,9 +4,10 @@ part of '../menu.dart';
 class _DesktopMenu extends _MenuInteraction {
   _DesktopMenu(super.menu);
 
-  ({int index, HoverIntentMachine intent})? _hover;
-  Timer? _expiry;
-  int? _dismissedPointer;
+  // 同层可以一边等待新行展开，一边等待旧分支收起。两者不共享计时器。
+  ({int index, Timer timer})? _opening;
+  int? _restoring;
+  Timer? _closing;
 
   _DesktopMenu? get _parent => switch (widget._parent?._platform) {
     final _DesktopMenu parent => parent,
@@ -20,12 +21,7 @@ class _DesktopMenu extends _MenuInteraction {
   Widget buildPanel() => panel(
     list(_MenuRows(widget.style, widget.items, mobile: false)),
     style: widget.style.style,
-    event: Event(
-      onPointerEnter: (_) {
-        if (widget.hoverIntent.enterable) _parent?._hover?.intent.pointerEntered(open: false);
-      },
-      onPointerExit: (e) => _leavePanel(e.globalPosition),
-    ),
+    event: Event(onPointerEnter: (_) => _retainAncestors()),
   );
 
   @override
@@ -47,122 +43,113 @@ class _DesktopMenu extends _MenuInteraction {
   }
 
   @override
-  Widget buildItem(int index, Style style, Widget content) {
-    final child = row(index, style, content);
-    if (!widget.items[index].disabled || open == null) return child;
-    return Div(
-      event: Event(
-        onPointerEnter: (e) {
-          if (!_towardChild(e.globalPosition, e.delta)) menu._close();
-        },
-      ),
-      child: child,
-    );
-  }
+  Widget buildItem(int index, Style style, Widget content) => row(index, style, content, highlight: _closing == null);
 
   @override
   Event rowEvent(int index, BuildContext? anchor, _Activate activate) => Event(
     config: const EventConfig(keyboardActivation: .enter),
     onKeyDown: (e) => menu._onRowKey(e, anchor != null, activate),
-    onTap: (e) {
-      if (e.keyEvent == null && _dismissedPointer == e.pointer) return;
-      activate(enter: e.keyEvent != null);
-    },
-    onPointerDown: (e) {
-      _dismissedPointer = null;
-      if (open == null) cancelPending();
-      if (_hover?.index == index && widget.hoverIntent.closeOnPress) {
-        _dismissedPointer = e.pointer;
-        menu._close();
-      }
-    },
-    onFocus: (_) {
-      if (open?.index != index && _hover?.index != index) menu._close();
-    },
-    onPointerEnter: (e) => _enterRow(index, anchor, e),
+    onTap: (e) => activate(enter: e.keyEvent != null),
+    onPointerDown: (_) => _cancelOpen(),
+    onFocus: (_) => _focusRow(index, anchor),
+    onBlur: (_) => _blurRow(index),
+    onPointerEnter: (e) => _enterRow(index, e),
     onPointerHover: (e) {
-      if (_hover?.index == index && open == null) {
-        if (_acceptsHover(e)) _hover!.intent.pointerMoved(e.globalPosition);
-      } else if (!e.hasPrimaryFocus && e.delta != Offset.zero) {
-        _enterRow(index, anchor, e);
-      }
+      if (!e.hasPrimaryFocus && e.delta != Offset.zero) _enterRow(index, e);
     },
     onPointerExit: (e) {
-      if (!_acceptsHover(e)) return;
-      if (_hover?.index == index && open == null) cancelPending();
+      // 跨过间隙、分隔线和禁用行都没有新焦点，不能主动释放已展开的父行。
+      if (!_acceptsHover(e) || open?.index == index) return;
       // 退场停止命中也会合成移出事件，此时让面板移除时统一归还焦点。
       if (e.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) e.unfocus();
     },
   );
 
   @override
-  void cancelPending() {
-    _hover?.intent.dispose();
-    _hover = null;
-    _expiry?.cancel();
-    _expiry = null;
+  void restoreFocus(_Branch branch) {
+    if (!branch.anchor.hasPrimaryFocus) _restoring = branch.index;
+    super.restoreFocus(branch);
   }
 
-  void _enterRow(int index, BuildContext? anchor, PointerEventDetails event) {
+  void _cancelOpen() {
+    _opening?.timer.cancel();
+    _opening = null;
+  }
+
+  @override
+  void cancelPending() {
+    _cancelOpen();
+    _closing?.cancel();
+    _closing = null;
+    _restoring = null;
+  }
+
+  /// 指针只申请焦点，不直接驱动开合。指向子面板的斜向移动可以穿过相邻行。
+  void _enterRow(int index, PointerEventDetails event) {
     if (!_acceptsHover(event) || event.buttons != 0) return;
     if (open?.index != index && _towardChild(event.globalPosition, event.delta)) return;
     event.requestFocus();
+  }
+
+  /// 浮层有独立的焦点域。即使指针直接跳到孙面板，也要保留沿途的每一级分支。
+  void _retainAncestors() {
+    for (var parent = _parent; parent != null; parent = parent._parent) {
+      parent._retainBranch();
+    }
+  }
+
+  void _retainBranch() {
+    if (_closing != null) menu._refresh(cancelPending);
+  }
+
+  /// 鼠标、键盘和程序请求都从焦点实际生效的时刻开始计时。
+  void _focusRow(int index, BuildContext? anchor) {
+    _retainAncestors();
+    _cancelOpen();
+    final restoring = _restoring == index;
+    _restoring = null;
     if (open?.index == index) {
-      _hover?.intent.pointerEntered(open: false);
-    } else if (_hover?.index != index) {
-      // 切换行立即清理旧分支，只有新分支的展开需要等待。
-      menu._close();
-      if (anchor != null) _waitForHover(index, anchor, event.globalPosition);
-    }
-  }
-
-  // 每层只跟踪一个候选行。移出、切换输入方式或更换数据时直接销毁旧等待。
-  void _waitForHover(int index, BuildContext row, Offset point) {
-    final config = widget.hoverIntent;
-    void show() {
-      if (!menu.mounted || !row.mounted || _hover?.index != index) return;
-      final node = (row.findRenderObject() as RenderDiv).eventFocus?.node;
-      // 零延迟时焦点请求还在本次事件的微任务队列中。
-      if ((config.openDelay > Duration.zero && node?.hasPrimaryFocus != true) ||
-          Popup.maybeOf(menu._root.context)?.isOpen == false) {
-        cancelPending();
-        return;
-      }
-      menu._show(index, row);
-      if (config.showDuration case final duration?) _expiry = Timer(duration, menu._close);
-    }
-
-    final intent = HoverIntentMachine(
-      config: config,
-      requestOpen: show,
-      requestClose: menu._close,
-      rectsOf: () => [
-        if (open case final branch?) branch.anchor.rect,
-        if (menu._nextScope?.context?.mounted == true) menu._nextScope!.rect,
-      ],
-    );
-    _hover = (index: index, intent: intent);
-    if (config.openDelay <= Duration.zero) return show();
-    intent.pointerEntered(position: point);
-  }
-
-  void _leavePanel(Offset point) {
-    final config = widget.hoverIntent;
-    if (config.enterable &&
-        open != null &&
-        menu._nextScope?.context?.mounted == true &&
-        menu._nextScope!.rect.inflate(1).contains(point)) {
+      _retainBranch();
       return;
     }
-    if (open == null || _hover == null || (config.closeOnExit && config.closeDelay == Duration.zero)) {
-      menu._close();
-    } else {
-      _hover!.intent.pointerExited();
+
+    // 如果焦点来自子孙面板，原来的父行不会再次收到 blur，仍须处理本层换焦。
+    _waitToClose();
+    if (anchor == null || restoring) return;
+    void show() {
+      _opening = null;
+      if (!menu.mounted || !anchor.mounted || Popup.maybeOf(menu._root.context)?.isOpen == false) return;
+      final node = (anchor.findRenderObject() as RenderDiv).eventFocus?.node;
+      if (node?.hasPrimaryFocus != true) return;
+      cancelPending();
+      menu._show(index, anchor);
     }
-    final parent = _parent;
-    if (parent != null && parent.open?.anchor.nearestScope?.rect.contains(point) == false) {
-      parent._leavePanel(point);
+
+    final delay = widget.hoverIntent.openDelay;
+    if (delay <= Duration.zero) return show();
+    _opening = (index: index, timer: Timer(delay, show));
+  }
+
+  void _blurRow(int index) {
+    if (_opening?.index == index) _cancelOpen();
+    final branch = open;
+    if (branch == null || branch.index != index) return;
+    // 进入独立子面板时，父行失去主焦点，但仍是本层焦点域记住的选项。
+    if (branch.anchor.nearestScope?.focusedChild != branch.anchor) _waitToClose();
+  }
+
+  /// 只从首次失焦计时。旧分支到期只收起自己的面板，不撤销另一行的展开等待。
+  void _waitToClose() {
+    if (open == null || _closing != null) return;
+    void close() {
+      _closing = null;
+      menu._popup.currentState?.close();
     }
+
+    final delay = widget.hoverIntent.closeDelay;
+    if (delay <= Duration.zero) return close();
+    // 旧面板仍可进入，但高亮立即交给新行。
+    menu._refresh(() => _closing = Timer(delay, close));
   }
 
   // 沿指针移动方向投影到子菜单近边。左右翻转后仍使用实际面板位置。

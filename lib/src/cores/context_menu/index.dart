@@ -47,7 +47,7 @@ class const ContextMenu({
   /// 逐字段覆盖当前平台的菜单面板样式。
   final MenuStyle? style,
 
-  /// 仅控制各层子菜单的悬停展开，不改变根菜单的右键或长按触发方式。
+  /// 各层子菜单的悬停展开和失焦收起延迟，见 [Menu.hoverIntent]。不改变根菜单的触发方式。
   final HoverIntent hoverIntent = Menu.defaultHoverIntent,
 
   /// 接收触发事件的区域。

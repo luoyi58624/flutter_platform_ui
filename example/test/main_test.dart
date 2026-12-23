@@ -37,12 +37,14 @@ void main() {
     await tester.pump(Menu.defaultHoverIntent.openDelay);
     await move('小图标', 40);
     await move('排序方式', 10);
-    expect(row('小图标'), findsNothing);
+    expect(row('小图标'), findsOneWidget);
     await tester.pump(Menu.defaultHoverIntent.openDelay);
+    expect(row('小图标'), findsNothing);
     await move('修改日期', 40);
     await move('新建', 26);
-    expect(row('修改日期'), findsNothing);
+    expect(row('修改日期'), findsOneWidget);
     await tester.pump(Menu.defaultHoverIntent.openDelay);
+    expect(row('修改日期'), findsNothing);
     await move('文件夹', 16);
     await tester.tapAt(point, kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();

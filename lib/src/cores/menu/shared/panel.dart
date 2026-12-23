@@ -14,6 +14,10 @@ abstract class _MenuInteraction {
 
   /// 取消尚未完成的交互，例如桌面悬停计时。不会销毁仍在退场的面板。
   void cancelPending() {}
+
+  /// 主动返回上级只归还焦点，不把它当成用户再次选择了该行。
+  void restoreFocus(_Branch branch) => branch.anchor.requestFocus();
+
   void dispose();
 
   Widget buildPanel();
@@ -79,7 +83,13 @@ abstract class _MenuInteraction {
   }
 
   /// 点击、键盘和辅助功能共用同一个激活入口。只给可用分支创建定位锚点。
-  Widget row(int index, Style style, Widget content, {void Function(_Branch, Animation<double>)? onOpen}) {
+  Widget row(
+    int index,
+    Style style,
+    Widget content, {
+    bool highlight = true,
+    void Function(_Branch, Animation<double>)? onOpen,
+  }) {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
     final expanded = open?.index == index;
@@ -96,7 +106,7 @@ abstract class _MenuInteraction {
 
       return Div(
         disabled: item.disabled,
-        selected: expanded,
+        selected: expanded && highlight,
         style: style,
         semantics: Semantics(
           container: true,
