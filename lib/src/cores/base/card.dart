@@ -1,7 +1,7 @@
 import '../../components/token.dart' show Tokens;
-import '../button/index.dart' show Button;
 import '../div/index.dart';
 import '../div/style/cascade/spec.dart' show StyleSpec;
+import 'button.dart' show Button;
 
 /// 无预设外观的卡片。正文和内部控件各自保留独立的语义节点。
 ///

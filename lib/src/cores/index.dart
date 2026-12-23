@@ -1,7 +1,8 @@
 library;
 
-export 'button/index.dart' show Button;
-export 'card/index.dart' show Card;
+export 'base/button.dart' show Button;
+export 'base/card.dart' show Card;
+export 'base/text.dart' show Text;
 export 'context_menu/index.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'div/index.dart';
 export 'editable/index.dart';
@@ -20,5 +21,4 @@ export 'selection/index.dart';
 export 'selection_handle/index.dart'
     show SelectionHandle, SelectionHandleStyle, SelectionHandleDirection, SelectionHandleSpec;
 export 'table/index.dart';
-export 'text/index.dart' show Text;
 export 'tree/index.dart';

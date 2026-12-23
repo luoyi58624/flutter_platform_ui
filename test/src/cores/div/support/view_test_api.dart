@@ -1,3 +1,4 @@
+export 'package:base_ui/src/cores/base/text.dart' show Text;
 export 'package:base_ui/src/cores/div/event/event.dart' show EventDetailsAccess;
 export 'package:base_ui/src/cores/div/event/dispatcher.dart';
 export 'package:base_ui/src/cores/div/event/drag_pointer_lock.dart';
@@ -21,4 +22,3 @@ export 'package:base_ui/src/cores/scroll/index.dart' show Scroll;
 export 'package:base_ui/src/cores/selection/core/core.dart';
 export 'package:base_ui/src/cores/selection/core/host.dart' show SelectionChromeUnitLayer;
 export 'package:base_ui/src/cores/selection/docs/index.dart';
-export 'package:base_ui/src/cores/text/index.dart' show Text;
