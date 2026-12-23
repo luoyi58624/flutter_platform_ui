@@ -66,6 +66,33 @@ void main() {
     return tester.widget<Menu>(find.byType(Menu));
   }
 
+  testWidgets('按需读取菜单项：空列表不打开，命令变化不需要重建触发区域', (tester) async {
+    final key = GlobalKey<PopupState>();
+    var items = const <MenuItem>[];
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        builder: (_, _) => Overlay.wrap(
+          child: ContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
+        ),
+      ),
+    );
+    final popup = key.currentState!;
+    const position = Offset(80, 80);
+    popup.open(position: position);
+    expect(popup.isOpen, isFalse);
+    for (final title in ['复制', '粘贴']) {
+      items = [MenuItem(title: title)];
+      popup.open(position: position);
+      await tester.pump();
+      final menu = tester.widget<Menu>(find.byType(Menu));
+      expect(menu.items.single.title, title);
+      expect(menu.onClose, isNotNull);
+      popup.close(immediate: true);
+      await tester.pump();
+    }
+  });
+
   testWidgets('默认样式读取当前组件作用域，可在全局替换或关闭，局部样式始终优先', (tester) async {
     final original = Menu.defaultStyleBuilder;
     addTearDown(() => Menu.defaultStyleBuilder = original);

@@ -22,10 +22,13 @@ class _Commands {
       identical(binding, session.backend.bindingIdentity) &&
       host.look == source;
   bool get valid =>
-      _bound && (toolbar ? host._toolbar == this && host._toolbarVisible : host._menu == this && host.menu != null);
+      _bound && (toolbar ? host._toolbar == this && host._toolbarVisible : host._menu == this && host._menuEnabled);
   SelectionActions get actions => host.widget.actions(toolbar: toolbar);
   late final SelectionActions initial = actions;
   late final String? text = initial.selectedText?.call();
+
+  /// 同一次右键打开时，弹出检查和面板构建使用相同的菜单项。
+  late final List<MenuItem> menuItems = labels(host.context);
 
   late final items = <ContextMenuButtonType, VoidCallback?>{
     for (final type in initial.types)
@@ -37,10 +40,8 @@ class _Commands {
     final run = actions.command(type);
     if (run == null) return;
     run();
-    if (!_bound) return;
-    if (!toolbar) {
-      host._closeMenu();
-    } else if (type == .selectAll) {
+    if (!toolbar || !_bound) return;
+    if (type == .selectAll) {
       session.showChrome();
     } else {
       session.hideToolbar();

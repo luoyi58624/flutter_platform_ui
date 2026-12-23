@@ -170,34 +170,12 @@ bool isPainted(WidgetTester tester, Finder finder) {
 /// 句柄外观外包的稳定 key，按句柄类型区分。
 Key probeHandleKey(TextSelectionHandleType type) => ValueKey<String>('probe-handle-${type.name}');
 
-/// 工具条 / 右键菜单外观的稳定 key。
+/// 移动端工具条的稳定 key。
 const probeToolbarKey = ValueKey<String>('probe-toolbar');
 
 class SelectionProbeControls extends TestComponents {
   final _items = <MenuItem>[];
-  final _builds = ValueNotifier(0);
   List<MenuItem>? get toolbarItems => _items.isEmpty ? null : _items;
-  set toolbarItems(List<MenuItem>? value) {
-    _items.clear();
-    if (value != null) _items.addAll(value);
-  }
-
-  int get toolbarBuilds => _builds.value;
-
-  @override
-  ContextMenuContentBuilder get contextMenuContentBuilder => (context, items, {required isAbove}) {
-    toolbarItems = items;
-    _builds.value++;
-    return Menu(key: probeToolbarKey, items: items);
-  };
-
-  bool invoke(ContextMenuButtonType type) {
-    final strings = const DefaultWidgetsLocalizations();
-    final label = type == .selectAll ? strings.selectAllButtonLabel : strings.copyButtonLabel;
-    final run = _items.where((item) => item.title == label).firstOrNull?.onPressed;
-    run?.call();
-    return run != null;
-  }
 
   @override
   SelectionHandleStyle get selectionHandleStyle => const TestHandleStyle(keyOf: probeHandleKey);
@@ -205,8 +183,9 @@ class SelectionProbeControls extends TestComponents {
   @override
   Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
       (context, items, {required isAbove}) {
-        toolbarItems = items;
-        _builds.value++;
+        _items
+          ..clear()
+          ..addAll(items);
         return const Div(key: probeToolbarKey, style: Style(width: 120, height: 32));
       };
 }

@@ -155,19 +155,17 @@ class _HandleStyle extends SelectionHandleStyle {
 }
 
 class _Appearance extends Components {
-  _Appearance({this.hideHandles = false, this.hideToolbar = false, this.hideMenu = false});
-  final bool hideHandles, hideToolbar, hideMenu;
+  _Appearance({this.hideHandles = false, this.hideToolbar = false});
+  final bool hideHandles, hideToolbar;
   final List<MenuItem> lastItems = [];
 
   @override
   SelectionHandleStyle? get selectionHandleStyle => hideHandles ? null : const _HandleStyle();
 
   @override
-  get floatingToolbarBuilder => hideToolbar ? null : _menu;
-  @override
-  get contextMenuContentBuilder => hideMenu ? null : _menu;
+  get floatingToolbarBuilder => hideToolbar ? null : _toolbar;
 
-  Widget _menu(BuildContext context, List<MenuItem> items, {required bool isAbove}) {
+  Widget _toolbar(BuildContext context, List<MenuItem> items, {required bool isAbove}) {
     lastItems
       ..clear()
       ..addAll(items);
@@ -210,6 +208,7 @@ class _HarnessState extends State<_Harness> {
   late _Backend backend;
   late SelectionSession session;
   bool enabled = true;
+  bool contextMenuEnabled = true;
 
   @override
   void initState() {
@@ -272,6 +271,7 @@ class _HarnessState extends State<_Harness> {
           child: SelectionHost(
             session: session,
             enabled: enabled,
+            visibility: (handles: true, magnifier: true, toolbar: true, contextMenu: contextMenuEnabled),
             handleColor: const Color(0xFF0000FF),
             actions: _actions,
             actionsListenable: actionsChanged,
@@ -311,6 +311,9 @@ Finder _handles() => find.byWidgetPredicate(
 );
 
 void main() {
+  MenuItem copyItem(WidgetTester tester) =>
+      tester.widget<Menu>(find.byType(Menu)).items.singleWhere((item) => item.shortcut == Shortcut.copy);
+
   for (final hideAll in [false, true]) {
     testWidgets('移除${hideAll ? "全部反馈" : "句柄"}后结束在途拖动并清空热区', (tester) async {
       final key = GlobalKey<_HarnessState>();
@@ -333,7 +336,7 @@ void main() {
       expect(tester.takeException(), isNull);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   }
-  testWidgets('右键菜单和工具条独立返回空，更新注入关闭已打开的菜单', (tester) async {
+  testWidgets('右键菜单和工具条独立开关，禁用菜单关闭当前面板并废弃旧命令', (tester) async {
     final key = GlobalKey<_HarnessState>();
     await tester.pumpWidget(_Harness(key: key, backend: _Backend()));
     final state = key.currentState!;
@@ -347,20 +350,20 @@ void main() {
     expect(state.backend.textReads, 0);
     await _openMenu(tester);
     expect(state.session.contextMenuOpen, isTrue);
-    expect(find.elText('copy'), findsOneWidget);
-    final oldAction = state.appearance.action(ContextMenuButtonType.copy);
+    expect(find.byType(Menu), findsOneWidget);
+    final oldAction = copyItem(tester).onPressed!;
 
-    state.appearance = _Appearance(hideToolbar: true, hideMenu: true);
+    state.contextMenuEnabled = false;
     state.refreshAppearance();
     await tester.pumpAndSettle();
     expect(state.session.contextMenuOpen, isFalse);
-    expect(find.elText('copy'), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     oldAction();
     expect(state.backend.copies, 0);
     await _openMenu(tester);
     expect(state.session.contextMenuOpen, isFalse);
 
-    state.appearance = _Appearance(hideMenu: true);
+    state.appearance = _Appearance();
     state.session.showChrome();
     state.refreshAppearance();
     await tester.pumpAndSettle();
@@ -463,11 +466,10 @@ void main() {
     await tester.pumpAndSettle();
     await _openMenu(tester);
     expect(state.session.contextMenuOpen, isTrue);
-    final copy = tester.widget<_ActionButton>(
-      find.ancestor(of: find.elText('copy'), matching: find.byType(_ActionButton)),
-    );
-    expect(copy.item.onPressed, isNull);
-    await tester.tap(find.elText('paste'));
+    final copy = copyItem(tester);
+    expect(copy.disabled, isTrue);
+    expect(copy.onPressed, isNull);
+    await tester.tap(find.elText('Paste'));
     await tester.pumpAndSettle();
     expect(backend.pastes, 2);
     expect(state.session.contextMenuOpen, isFalse);
@@ -496,20 +498,20 @@ void main() {
     expect(state.session.toolbarVisible, isFalse);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
-  testWidgets('禁用、替换会话和卸载关闭菜单，并使外观保存的旧动作失效', (tester) async {
+  testWidgets('禁用、替换会话和卸载关闭菜单，并使旧菜单项失效', (tester) async {
     final first = _Backend();
     final key = GlobalKey<_HarnessState>();
     await tester.pumpWidget(_Harness(key: key, backend: first));
     final state = key.currentState!;
     final firstSession = state.session;
     await _openMenu(tester);
-    final firstCopy = state.appearance.action(ContextMenuButtonType.copy);
+    final firstCopy = copyItem(tester).onPressed!;
 
     final second = _Backend();
     state.replace(second);
     await tester.pumpAndSettle();
     expect(firstSession.contextMenuOpen, isFalse);
-    expect(find.elText('copy'), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     firstCopy();
     expect(first.copies, 0);
 
@@ -520,19 +522,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.session.contextMenuOpen, isTrue);
     expect(_handles(), findsNothing);
-    final disabledCopy = state.appearance.action(ContextMenuButtonType.copy);
+    final disabledCopy = copyItem(tester).onPressed!;
 
     state.setEnabled(false);
     await tester.pumpAndSettle();
     expect(state.session.contextMenuOpen, isFalse);
-    expect(find.elText('copy'), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     disabledCopy();
     expect(second.copies, 0);
 
     state.setEnabled(true);
     await tester.pumpAndSettle();
     await _openMenu(tester);
-    final unmountedCopy = state.appearance.action(ContextMenuButtonType.copy);
+    final unmountedCopy = copyItem(tester).onPressed!;
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
     unmountedCopy();
     await tester.pump();

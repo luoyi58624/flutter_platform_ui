@@ -34,6 +34,13 @@ const _innerKey = Key('inner-text');
 const _outerBottomKey = Key('outer-bottom-text');
 const _deepKey = Key('deep-text');
 
+class _InnerComponents extends Components {
+  const _InnerComponents();
+
+  @override
+  MenuStyleBuilder get menuStyleBuilder => (_) => const MenuStyle(shortcutGap: 31);
+}
+
 /// 外层（全局）+ 内层（组件自带）双包裹结构。
 Widget _nested({
   required SelectionController outer,
@@ -460,22 +467,29 @@ void main() {
 
   // ---- 第十一节 E 组：嵌套作用域补充合同 ----
 
-  testWidgets('右键菜单的全选跟随按下位置所属的作用域：在内层右键全选只选内层', (tester) async {
+  testWidgets('右键菜单的样式和全选命令跟随按下位置所属的作用域', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final probe = SelectionProbeControls();
     final outer = SelectionController();
     final inner = SelectionController();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
-    await tester.pumpWidget(_app(withSelectionProbe(probe, _nested(outer: outer, inner: inner))));
+    await tester.pumpWidget(
+      _app(
+        _nested(
+          outer: outer,
+          inner: inner,
+          wrapInner: (child) => ComponentProvider(components: const _InnerComponents(), child: child),
+        ),
+      ),
+    );
 
     outer.selectAll();
     await tester.pump();
     await mouseSecondaryClick(tester, tester.getCenter(find.byKey(_innerKey)));
-    expect(probe.toolbarItems, isNotNull, reason: '在已选内容上右键打开菜单');
-    expect(probe.invoke(ContextMenuButtonType.selectAll), isTrue);
-    await tester.pump();
+    expect(tester.widget<Menu>(find.byType(Menu)).style.shortcutGap, 31);
+    await _pressCommand(tester, LogicalKeyboardKey.keyA);
+    expect(find.byType(Menu), findsNothing);
     expect(outer.text, 'bravo two', reason: '在内层按下的菜单全选只选内层子树');
     expect(inner.text, 'bravo two');
     expect(_rangeOf(tester, _outerTopKey), isNull);
@@ -484,10 +498,10 @@ void main() {
     // 对照：在外层内容上右键全选，选中整个文档。
     outer.selectAll();
     await tester.pump();
-    probe.toolbarItems = null;
     await mouseSecondaryClick(tester, tester.getCenter(find.byKey(_outerTopKey)));
-    expect(probe.invoke(ContextMenuButtonType.selectAll), isTrue);
-    await tester.pump();
+    expect(tester.widget<Menu>(find.byType(Menu)).style, MenuStyle.defaultDesktopStyle);
+    await _pressCommand(tester, LogicalKeyboardKey.keyA);
+    expect(find.byType(Menu), findsNothing);
     expect(outer.text, 'alpha one\nbravo two\ncharlie three');
     debugDefaultTargetPlatformOverride = null;
   });

@@ -28,10 +28,9 @@ extension _Pointer on EditableState {
     );
   }
 
-  SelectionSessionPolicy _selectionPolicy(BuildContext context) {
+  SelectionSessionPolicy _selectionPolicy() {
     SelectionAutoScrollConfig curve(SelectionAutoScrollConfig value) =>
         value.withBeltExtents(vertical: verticalAutoScrollBeltExtent, horizontal: horizontalAutoScrollBeltExtent);
-    final menu = ComponentProvider.of(context).contextMenuContentBuilder;
     return SelectionSessionPolicy(
       dragThreshold: 10,
       tapCancelDistance: 10,
@@ -42,7 +41,7 @@ extension _Pointer on EditableState {
       clearOnTapOutside: false,
       clearOnEsc: false,
       longPressHaptics: mobileSelectionPlatform,
-      enableContextMenu: _interactive && enabledContextMenu && menu != null && !_useNativeContextMenu,
+      enableContextMenu: _interactive && enabledContextMenu && !_useNativeContextMenu,
       useNativeContextMenu: _useNativeContextMenu,
       enableInteractiveSelection: _interactive,
       placeCaretOutsideRangeOnMouseDown: !mobileSelectionPlatform,

@@ -3,13 +3,6 @@ import '../cores/index.dart';
 import '../official_widgets.dart';
 import 'token.dart' show DefaultTokens, Tokens;
 
-/// 构建右键菜单内容；`isAbove` 表示弹层位于触发点上方。
-typedef ContextMenuContentBuilder = Widget Function(
-  BuildContext context,
-  List<MenuItem> items, {
-  required bool isAbove,
-});
-
 /// 为子树安装组件预设，并将 [style] 合并到预设的根样式。
 /// 嵌套时只使用最近的组件实现。只改变局部变量或选区颜色时，用 [Div] 即可。
 ///
@@ -92,16 +85,11 @@ class Components {
 
   // 菜单
 
-  /// 菜单样式，默认使用 [Menu.defaultStyleBuilder]；返回 null 时仅使用局部样式。
+  /// 普通菜单和选区右键菜单共用的样式，返回 null 时仅使用局部样式。
   MenuStyleBuilder? get menuStyleBuilder => Menu.defaultStyleBuilder;
 
   /// 右键菜单的弹出过渡，返回 null 将不应用动画
   ContextMenuTransitionBuilder? get contextMenuTransitionBuilder => ContextMenu.defaultTransitionBuilder;
-
-  /// 选区右键菜单默认复用 [Menu] 的样式、键盘导航和快捷键；返回 null 可禁用。
-  ContextMenuContentBuilder? get contextMenuContentBuilder =>
-      (context, items, {required isAbove}) =>
-          Menu(items: items, style: menuStyleBuilder?.call(context) ?? const MenuStyle());
 
   // 选区
 

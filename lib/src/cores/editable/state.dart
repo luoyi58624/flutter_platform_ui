@@ -1316,7 +1316,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     _blocked = SelectionTextBoundary.blocks(context);
-    final policy = _selectionPolicy(context);
+    final policy = _selectionPolicy();
     _selectionSession.policy = policy;
     if (!_interactive && _selectionSession.mobileChrome) _selectionSession.hideChrome();
     _ime.updateAutofillGroup(AutofillGroup.maybeOf(context));

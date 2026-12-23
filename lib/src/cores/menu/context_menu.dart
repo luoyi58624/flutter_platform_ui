@@ -34,11 +34,15 @@ class const ContextMenu({
   /// 包裹内容的外壳，例如卡片。外壳不参与内容过渡。
   final TransitionBuilder? popupBuilder,
 
-  /// 自定义面板内容，优先于 [menus]。可通过 [Popup.of] 关闭面板。
+  /// 自定义面板内容，优先于 [menus] 和 [getMenus]。可通过 [Popup.of] 关闭面板。
   final WidgetBuilder? builder,
 
   /// 按显示顺序排列的菜单项。没有自定义 [builder] 时，空列表不打开菜单。
   final List<MenuItem>? menus,
+
+  /// 按需读取当前菜单项，优先于 [menus]，适用于右键命中后才能确定命令的场景。
+  /// 打开前和构建面板时都会读取，应无副作用。返回空列表时不打开菜单。
+  final ValueGetter<List<MenuItem>>? getMenus,
 
   /// 逐字段覆盖当前平台的菜单面板样式。
   final MenuStyle? style,
@@ -67,6 +71,8 @@ class const ContextMenu({
     child: child,
   );
 
+  List<MenuItem>? get _items => getMenus?.call() ?? menus;
+
   @override
   Widget build(BuildContext context) {
     final components = ComponentProvider.of(context);
@@ -76,7 +82,7 @@ class const ContextMenu({
       viewportPadding: viewportPadding,
       preventBack: true,
       triggers: triggers ?? const {.rightClick, .longPress},
-      onOpening: (_) => builder != null || menus?.isNotEmpty == true,
+      onOpening: (_) => builder != null || _items?.isNotEmpty == true,
       onOpenChanged: onOpenChanged,
       transition: transition ?? components.contextMenuTransitionBuilder?.call(context),
       popupBuilder: popupBuilder,
@@ -86,7 +92,7 @@ class const ContextMenu({
   }
 
   Widget _buildMenu(BuildContext context) {
-    final items = menus;
+    final items = _items;
     if (items == null || items.isEmpty) {
       return const Div(style: Style(width: 0, height: 0));
     }

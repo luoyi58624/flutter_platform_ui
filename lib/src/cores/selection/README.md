@@ -106,9 +106,9 @@ final actions = FloatingToolbar(
 
 ## 定制文档与编辑器的选区浮层
 
-选区宿主负责选择平台、定位和关闭浮层。移动端覆写 `floatingToolbarBuilder`。桌面右键菜单默认使用 `Menu`，与普通菜单共用 `menuStyleBuilder` 和键盘操作。剪切、复制、粘贴、全选的快捷键由菜单项的 `Shortcut` 同时提供提示和匹配，不需要另外注册。
+文档和编辑器只提供剪切、复制、粘贴、全选等菜单项，右键菜单与应用其他位置一样使用 `ContextMenu`。覆写 `Components.menuStyleBuilder` 可统一菜单外观，覆写 `contextMenuTransitionBuilder` 可统一弹出动画。菜单项的 `Shortcut` 同时提供提示和按键匹配，不需要另外注册。
 
-只调整外观时覆写 `menuStyleBuilder` 即可。完全替换 `contextMenuContentBuilder` 时，构建器只返回内容，不需要再插入 Overlay；若不使用 `Menu`，自定义面板需自行处理键盘操作。
+单个文档用 `contextMenuEnabled: false` 关闭右键菜单，编辑器用 `enabledContextMenu: false`。移动端的选区工具条独立通过 `floatingToolbarBuilder` 定制。
 
 `isAbove` 描述工具条**已经位于**选区的哪一侧，不能用它移动工具条。复用默认工具条时直接返回 `FloatingToolbar(items: items, isAbove: isAbove)`。自己实现更多菜单时，`true` 优先向上展开，`false` 优先向下展开，空间不足再换方向，尽量不遮住选区。
 

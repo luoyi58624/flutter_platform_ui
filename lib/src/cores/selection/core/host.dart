@@ -19,7 +19,7 @@ import '../../image/index.dart' show Image;
 import '../../magnifier/index.dart' show Magnifier, MagnifierStyle;
 import '../../menu/index.dart';
 import '../../popup/geometry.dart';
-import '../../popup/index.dart' show Popup, PopupState;
+import '../../popup/index.dart' show PopupState;
 import '../../selection_handle/index.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
 import 'core.dart';
 import 'magnifier_motion.dart';
@@ -85,8 +85,7 @@ class _SelectionHostState extends State<SelectionHost> {
   late Components _defaults;
   SelectionFeedback? get look => widget.feedback?.call();
   Components get components => look?.components ?? _defaults;
-  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove})? get menu =>
-      !widget.visibility.contextMenu || look?.menu == false ? null : components.contextMenuContentBuilder;
+  bool get _menuEnabled => widget.visibility.contextMenu && look?.menu != false;
   bool get _allowed =>
       mounted &&
       _inTree &&
@@ -257,7 +256,7 @@ class _SelectionHostState extends State<SelectionHost> {
     if (request.source != null && request.source != widget.sourceChanges?.value) return;
     _lastMenu = request.id;
     _closeMenu();
-    if (!request.selection || menu == null) return;
+    if (!request.selection || !_menuEnabled) return;
     _menu = _Commands(this, false);
     _menuSession = session;
     _popupKey.currentState?.open(position: request.globalPosition);
@@ -289,14 +288,6 @@ class _SelectionHostState extends State<SelectionHost> {
     final child = Builder(builder: builder);
     return source != null && source.mounted ? InheritedTheme.captureAll(source, child) : child;
   }
-
-  Widget _buildMenu(BuildContext context) => _themed((context) {
-    final commands = _menu;
-    final builder = menu;
-    if (commands == null || builder == null) return const Div(style: Style(width: 0, height: 0));
-    final above = Popup.watch(context)?.geometry?.direction == AxisDirection.up;
-    return builder(context, commands.labels(context), isAbove: above);
-  });
 
   Offset local(Offset global) =>
       widget.globalToLocal?.call(global) ??
@@ -334,8 +325,8 @@ class _SelectionHostState extends State<SelectionHost> {
         popupKey: _popupKey,
         triggers: const {},
         onOpenChanged: _menuVisibilityChanged,
-        popupBuilder: (context, child) => TapRegion(groupId: _group, child: child),
-        builder: _buildMenu,
+        popupBuilder: (context, child) => _themed((_) => TapRegion(groupId: _group, child: child)),
+        getMenus: () => _menu?.menuItems ?? const [],
         child: _usingOverlay
             ? OverlayPortal(
                 controller: _portal,

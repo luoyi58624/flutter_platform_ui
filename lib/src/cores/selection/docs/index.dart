@@ -182,7 +182,7 @@ class _SelectionViewState extends State<DocsSelection> {
       longPressAutoScrollThreshold: widget.longPressAutoScrollThreshold,
       clearOnTapOutside: widget.clearOnTapOutside,
       clearOnEsc: widget.clearOnEsc,
-      enableContextMenu: widget.contextMenuEnabled && components.contextMenuContentBuilder != null,
+      enableContextMenu: widget.contextMenuEnabled,
       longPressHaptics: widget.longPressHaptics ?? mobileSelectionPlatform,
       handleHaptics: widget.handleHaptics,
       touchAutoScroll: scroll(widget.touchAutoScroll ?? SelectionAutoScrollConfig.touch),

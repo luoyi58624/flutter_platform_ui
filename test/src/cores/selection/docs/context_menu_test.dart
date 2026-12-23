@@ -2,6 +2,7 @@ import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../support/el_test_app.dart';
 import '../support/selection.dart';
 
@@ -10,24 +11,20 @@ void main() {
     testWidgets('跨段拖选后右键$location：${keep ? '保留选区并可复制' : '按下即取消选区'}', (tester) async {
       final selection = SelectionController();
       addTearDown(selection.dispose);
-      final probe = SelectionProbeControls();
       final clipboard = mockClipboard(tester);
       final paragraphs = ['车厢里有七八个人', '下一站', '再过三座桥', '未选正文'];
       Finder paragraph(int i) => find.byKey(ValueKey(i));
       await tester.pumpWidget(
         ElTestApp(
-          home: withSelectionProbe(
-            probe,
-            DocsSelection(
-              controller: selection,
-              child: Scroll(
-                padding: .all(40),
-                spacing: 24,
-                children: [
-                  for (final (i, text) in paragraphs.indexed)
-                    Text(text, key: ValueKey(i), style: TextStyle(fontSize: 20, height: 1)),
-                ],
-              ),
+          home: DocsSelection(
+            controller: selection,
+            child: Scroll(
+              padding: .all(40),
+              spacing: 24,
+              children: [
+                for (final (i, text) in paragraphs.indexed)
+                  Text(text, key: ValueKey(i), style: TextStyle(fontSize: 20, height: 1)),
+              ],
             ),
           ),
         ),
@@ -50,12 +47,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(selection.text, keep ? selected : null, reason: '右键抬起');
       if (!keep) {
-        expect(probe.toolbarItems, isNull);
+        expect(find.byType(Menu), findsNothing);
         return;
       }
-      expect(probe.invoke(.copy), isTrue);
-      await tester.pump();
+      expect(find.byType(Menu), findsOneWidget);
+      await tester.tap(find.elText('Copy'));
+      await tester.pumpAndSettle();
       expect(clipboard(), selected);
+      expect(find.byType(Menu), findsNothing);
     }, variant: TargetPlatformVariant.only(.windows));
   }
 
