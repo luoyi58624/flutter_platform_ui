@@ -164,7 +164,7 @@ void main() {
     expect(find.byType(Text), findsNothing);
   });
 
-  testWidgets('锚点弹窗中的子项先请求关闭再执行命令，点击子面板属于内部操作', (tester) async {
+  testWidgets('锚点弹窗中的子项先执行命令再请求关闭，点击子面板属于内部操作', (tester) async {
     final popup = GlobalKey<PopupState>();
     final events = <String>[];
     await tester.pumpWidget(
@@ -198,7 +198,7 @@ void main() {
     expect(popup.currentState!.isOpen, isTrue);
     await pointer.up();
     await tester.pumpAndSettle();
-    expect(events, ['请求关闭', '命令']);
+    expect(events, ['命令', '请求关闭']);
     expect(find.byType(Menu), findsNothing);
   });
 

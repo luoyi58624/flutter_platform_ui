@@ -65,6 +65,36 @@ void main() {
     }
   }, variant: desktop);
 
+  testWidgets('桌面菜单执行命令后立即关闭，不覆盖命令主动请求的新焦点', (tester) async {
+    final previous = FocusNode(), target = FocusNode();
+    addTearDown(previous.dispose);
+    addTearDown(target.dispose);
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(
+      app(
+        home: ContextMenu(
+          popupKey: key,
+          menus: [MenuItem(title: '重命名', onPressed: target.requestFocus)],
+          child: Column(
+            children: [
+              Focus(focusNode: previous, autofocus: true, child: trigger),
+              Focus(focusNode: target, child: trigger),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(previous.hasPrimaryFocus, isTrue);
+    key.currentState!.open(position: const Offset(100, 100));
+    await tester.pumpAndSettle();
+    expect(previous.hasFocus, isFalse);
+    await tester.tap(find.byWidgetPredicate((w) => w is Text && w.data == '重命名'));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isFalse);
+    expect(target.hasPrimaryFocus, isTrue);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   testWidgets('点击命令后焦点随菜单淡出，退场中不再响应键盘，移除才归还焦点', (tester) async {
     final previous = FocusNode();
     addTearDown(previous.dispose);

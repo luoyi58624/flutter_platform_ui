@@ -162,7 +162,7 @@ void main() {
     expect(events, ['打开']);
     await chord(tester, modifier, LogicalKeyboardKey.keyC);
     expect(find.byType(Menu), findsNothing);
-    expect(events, ['打开', '关闭', '复制']);
+    expect(events, ['打开', '复制', '关闭']);
     await chord(tester, modifier, LogicalKeyboardKey.keyC);
     expect(events, hasLength(3));
   }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.iOS}));
@@ -194,7 +194,7 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.keyS);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftRight);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    expect(events, ['外层保存', '关闭', '另存为']);
+    expect(events, ['外层保存', '另存为', '关闭']);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('组合键先于焦点行的回车激活和向右展开，普通回车仍打开子菜单', (tester) async {

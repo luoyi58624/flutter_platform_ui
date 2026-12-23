@@ -91,7 +91,7 @@ class MenuItem {
   /// 禁用菜单
   final bool disabled;
 
-  /// 激活叶子项时，在请求关闭菜单后调用。父项只展开子菜单。
+  /// 激活叶子项时，在请求关闭菜单前调用。父项只展开子菜单。
   final VoidCallback? onPressed;
 
   /// 点击、悬停或按右方向键时展开的下一层菜单。
@@ -145,7 +145,7 @@ class Menu extends StatefulWidget {
   /// 各层子菜单的悬停策略。焦点和同级切换立即生效，点击与键盘展开不等待。
   final HoverIntent hoverIntent;
 
-  /// 选择叶子项时先请求关闭根面板，再调用菜单项的 onPressed。
+  /// 选择叶子项时先调用 [MenuItem.onPressed]，再请求关闭根面板。
   /// 在根面板按 Esc 也会请求关闭。省略时面板可常驻页面。
   final VoidCallback? onClose;
 
@@ -359,12 +359,21 @@ class _MenuState extends State<Menu> {
     super.dispose();
   }
 
-  /// 点击、语义激活和快捷键共用命令出口；关闭请求先于业务回调。
+  /// 点击、语义激活和快捷键共用命令出口。先执行命令，避免关闭面板使选区等上下文失效。
   void _invoke(MenuItem item) {
     _cancelHover();
-    _root._close(restoreFocus: widget.onClose == null);
-    widget.onClose?.call();
-    item.onPressed?.call();
+    final focus = FocusManager.instance;
+    final previous = focus.primaryFocus;
+    try {
+      item.onPressed?.call();
+    } finally {
+      // requestFocus 默认延后生效。先落实命令指定的新焦点，避免立即退场时被旧焦点覆盖。
+      focus.applyFocusChangesIfNeeded();
+      if (mounted) {
+        _root._close(restoreFocus: widget.onClose == null && focus.primaryFocus == previous);
+        widget.onClose?.call();
+      }
+    }
   }
 
   void _close({bool restoreFocus = false}) {
