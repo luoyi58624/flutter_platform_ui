@@ -76,7 +76,16 @@ DocsSelection(
 
 ## 独立使用反馈控件
 
-从 `package:base_ui/base_ui.dart` 导入控件。工具条和放大镜也可以独立使用。
+从 `package:base_ui/base_ui.dart` 导入控件。句柄、工具条和放大镜都可以独立使用。
+
+移动端直接使用 `const SelectionHandle()` 即可显示居中句柄。文档和编辑器按文字方向自动选择左右句柄，Android 和 Fuchsia 使用水滴，iOS 使用圆点和竖杆。桌面端默认不显示，独立使用时可以显式指定样式：
+
+```dart
+const SelectionHandle(direction: .left, style: SelectionHandleStyle.android());
+const SelectionHandle(direction: .right, style: SelectionHandleStyle.ios(), stemLength: 24);
+```
+
+独立句柄只绘制图形。选区负责拖动和至少 44 × 44 的触摸热区。单个文档用 `showHandles: false` 关闭句柄，编辑器用 `enabledSelectionHandles: false`。
 
 独立的 `Magnifier`、文档拖选和编辑器拖选共用 `Components.magnifierStyle`。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
 
@@ -151,7 +160,30 @@ Widget readingPage(Widget page) => ComponentProvider(
 
 `items` 已按展示顺序提供本地化标题和命令。使用 `item.onPressed` 执行操作，不要根据标题判断是复制还是粘贴。即使有回调，也要遵守 `item.disabled`。
 
-`handleBuilder` 可返回控件、尺寸和锚点，也可以针对一个方向返回 `null`。将 `handleBuilder` 或 `magnifierStyle` 覆写为 `null` 可停用相应反馈，保留高亮和复制能力。
+在组件预设中覆写 `SelectionHandleStyle get selectionHandleStyle => const ReadingHandles();` 即可自定义句柄。`anchor` 是句柄中与文本端点底部重合的位置，`stemLength` 是当前行高。下面只显示选区两端的方形句柄，不显示光标句柄：
+
+```dart
+class ReadingHandles extends SelectionHandleStyle {
+  const ReadingHandles();
+
+  @override
+  HandleSpec? build(
+    BuildContext context, {
+    required HandleDirection direction,
+    required Color color,
+    required double stemLength,
+  }) {
+    if (direction == .center) return null;
+    return (
+      size: const Size.square(16),
+      anchor: direction == .left ? const Offset(16, 0) : Offset.zero,
+      child: Div(style: Style(bgColor: color)),
+    );
+  }
+}
+```
+
+将 `selectionHandleStyle` 或 `magnifierStyle` 覆写为 `null` 可停用相应反馈，保留高亮和复制能力。
 
 自定义镜框时继承 `MagnifierStyle`，并在组件预设中覆写 `MagnifierStyle get magnifierStyle => const ReadingLens();`。选区先用 `size` 计算位置和遮挡，再把相对采样点和动画透明度交给 `build`。不需要自行插入浮层或跟踪手指。
 

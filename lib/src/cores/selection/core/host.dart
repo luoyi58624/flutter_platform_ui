@@ -20,6 +20,7 @@ import '../../magnifier/index.dart' show Magnifier, MagnifierStyle;
 import '../../menu/index.dart';
 import '../../popup/geometry.dart';
 import '../../popup/index.dart' show Popup, PopupState;
+import '../../selection_handle/index.dart' show HandleDirection, HandleSpec, SelectionHandleStyle;
 import 'core.dart';
 import 'magnifier_motion.dart';
 import 'session.dart';
@@ -101,13 +102,8 @@ class _SelectionHostState extends State<SelectionHost> {
       widget.visibility.magnifier && look?.magnifier != false ? components.magnifierStyle : null;
   Widget Function(BuildContext, List<MenuItem>, {required bool isAbove})? get toolbar =>
       widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
-  ({Widget child, Size size, Offset anchor})? Function(
-    BuildContext, {
-    required HandleDirection direction,
-    required Color color,
-    required double stemLength,
-  })?
-  get handles => widget.visibility.handles && (look?.handles ?? _showByDefault) ? components.handleBuilder : null;
+  SelectionHandleStyle? get handleStyle =>
+      widget.visibility.handles && (look?.handles ?? _showByDefault) ? components.selectionHandleStyle : null;
   bool get _toolbarVisible =>
       _mobile &&
       toolbar != null &&
@@ -220,8 +216,8 @@ class _SelectionHostState extends State<SelectionHost> {
         _toolbar = null;
       }
       if (_menu != null && (!_menu!.valid || !session.contextMenuOpen)) _closeMenu();
-      if (_allowed && session.isHandleDragInProgress && handles == null) session.endHandleDrag();
-      final active = _mobile && (handles != null || toolbar != null || magnifierStyle != null);
+      if (_allowed && session.isHandleDragInProgress && handleStyle == null) session.endHandleDrag();
+      final active = _mobile && (handleStyle != null || toolbar != null || magnifierStyle != null);
       if (!_allowed || _mobile) {
         _exit?.cancel();
         _exit = null;

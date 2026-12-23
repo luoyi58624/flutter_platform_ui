@@ -1,5 +1,39 @@
 import 'package:base_ui/base_ui.dart';
 
+/// 固定句柄几何，按需给各方向加定位键并记录锚点。
+class TestHandleStyle extends SelectionHandleStyle {
+  const TestHandleStyle({this.keyOf, this.anchors});
+
+  final Key Function(TextSelectionHandleType)? keyOf;
+  final Map<TextSelectionHandleType, Offset>? anchors;
+
+  @override
+  HandleSpec build(
+    BuildContext context, {
+    required HandleDirection direction,
+    required Color color,
+    required double stemLength,
+  }) {
+    final type = switch (direction) {
+      .left => TextSelectionHandleType.left,
+      .right => TextSelectionHandleType.right,
+      .center => TextSelectionHandleType.collapsed,
+    };
+    const anchor = Offset(10, 0);
+    anchors?[type] = anchor;
+    final child = Div(
+      key: const ValueKey('selection-handle-visual'),
+      style: Style(bgColor: color),
+    );
+    final key = keyOf?.call(type);
+    return (
+      child: key == null ? child : KeyedSubtree(key: key, child: child),
+      size: const Size(20, 20),
+      anchor: anchor,
+    );
+  }
+}
+
 class TestComponents extends Components {
   const TestComponents();
 
@@ -7,21 +41,8 @@ class TestComponents extends Components {
   MagnifierStyle get magnifierStyle => const MagnifierStyle.android();
 
   @override
-  ({Widget child, Size size, Offset anchor})? Function(
-    BuildContext, {
-    required HandleDirection direction,
-    required Color color,
-    required double stemLength,
-  })
-  get handleBuilder =>
-      (context, {required direction, required stemLength, required color}) => (
-        child: Div(
-          key: const ValueKey('selection-handle-visual'),
-          style: Style(bgColor: color),
-        ),
-        size: const Size(20, 20),
-        anchor: const Offset(10, 0),
-      );
+  SelectionHandleStyle get selectionHandleStyle => const TestHandleStyle();
+
   @override
   get floatingToolbarBuilder =>
       (context, items, {required isAbove}) => Row(

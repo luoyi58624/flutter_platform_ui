@@ -80,9 +80,9 @@ class _OverlayState extends State<_Overlay> {
     if (lens == null || !_ios && host.transition == null) _lastLens = null;
     if (info != null) _lastLens = info;
     final last = _lastLens;
+    final handleStyle = host.handleStyle;
     _HandleInput? handle(SelectionHandleEndpoint point) {
-      final builder = host.handles;
-      if (builder == null) return null;
+      if (handleStyle == null) return null;
       final left = (point.side == .start) != (point.textDirection == .rtl);
       final direction = points!.isCollapsed
           ? HandleDirection.center
@@ -91,7 +91,7 @@ class _OverlayState extends State<_Overlay> {
       final spec = (direction: direction, color: color, stem: point.lineHeight, devices: host.look?.devices);
       final old = _handles[point.side];
       if (old?.spec == spec) return old;
-      final v = builder(context, direction: direction, color: color, stemLength: point.lineHeight);
+      final v = handleStyle.build(context, direction: direction, color: color, stemLength: point.lineHeight);
       if (v == null) {
         _handles.remove(point.side);
         return null;
@@ -102,8 +102,7 @@ class _OverlayState extends State<_Overlay> {
     final first = points == null ? null : handle(points.start);
     final second = points == null || points.isCollapsed ? null : handle(points.end);
     final start = first?.visual, end = second?.visual;
-    double extent(({Widget child, Size size, Offset anchor})? v) =>
-        v == null ? 0 : math.max(0, _hitRect(v.size).bottom - v.anchor.dy);
+    double extent(HandleSpec? v) => v == null ? 0 : math.max(0, _hitRect(v.size).bottom - v.anchor.dy);
     _publish(extent(start), extent(end));
     if (drag?.kind == SelectionDragKind.handle && (drag?.side == SelectionHandleSide.start ? start : end) == null) {
       final active = session;
@@ -111,7 +110,7 @@ class _OverlayState extends State<_Overlay> {
         if (mounted && active == session && active.dragInfoListenable.value == drag) active.endHandleDrag();
       });
     }
-    double below(({Widget child, Size size, Offset anchor})? v, SelectionHandleEndpoint? point) =>
+    double below(HandleSpec? v, SelectionHandleEndpoint? point) =>
         v == null || point?.visible != true ? 0 : math.max(0, v.size.height - v.anchor.dy);
     final height = math.max(below(start, points?.start), below(end, points?.end));
     final panel = host.toolbar == null
@@ -173,12 +172,7 @@ class _OverlayState extends State<_Overlay> {
     );
   }
 
-  Widget _handle(
-    SelectionEndpointsInfo points,
-    SelectionHandleEndpoint point,
-    _HandleInput input,
-    ({Widget child, Size size, Offset anchor})? other,
-  ) {
+  Widget _handle(SelectionEndpointsInfo points, SelectionHandleEndpoint point, _HandleInput input, HandleSpec? other) {
     final s = session;
     final drag = s.dragInfoListenable.value;
     final look = host.look;
@@ -257,7 +251,7 @@ class const _HandleInput(
   final SelectionSession session,
   final SelectionHandleSide side,
   final ({HandleDirection direction, Color color, double stem, Set<PointerDeviceKind>? devices}) spec,
-  final ({Widget child, Size size, Offset anchor}) visual,
+  final HandleSpec visual,
   final Rect hit,
 ) extends StatefulWidget {
   @override
@@ -326,17 +320,11 @@ class _HandleInputState extends State<_HandleInput> {
                 if (accepts(event)) widget.session.toggleToolbar();
               },
       ),
-      child: Div(
-        style: Style(width: v.size.width, height: v.size.height),
-        child: Stack(
-          alignment: .topLeft,
-          fit: .expand,
-          children: [
-            v.child.key == selectionHandleVisualKey
-                ? v.child
-                : KeyedSubtree(key: selectionHandleVisualKey, child: v.child),
-          ],
-        ),
+      child: SizedBox.fromSize(
+        size: v.size,
+        child: v.child.key == selectionHandleVisualKey
+            ? v.child
+            : KeyedSubtree(key: selectionHandleVisualKey, child: v.child),
       ),
     );
   }

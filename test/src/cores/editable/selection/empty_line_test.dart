@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../selection/support/components.dart' show TestComponents;
+import '../../selection/support/components.dart' show TestComponents, TestHandleStyle;
 import '../../selection/support/el_test_app.dart';
 import '../../selection/support/selection.dart'
     show mockClipboard, mouseClick, mouseDrag, pressCommand, withSelectionProbe;
@@ -82,23 +82,9 @@ Key _handleKey(TextSelectionHandleType type) => ValueKey('empty-line-handle-${ty
 
 class _HandleProbeControls extends TestComponents {
   final anchors = <TextSelectionHandleType, Offset>{};
+
   @override
-  ({Widget child, Size size, Offset anchor})? Function(
-    BuildContext, {
-    required HandleDirection direction,
-    required Color color,
-    required double stemLength,
-  })
-  get handleBuilder => (context, {required direction, required stemLength, required color}) {
-    final handle = super.handleBuilder(context, direction: direction, stemLength: stemLength, color: color)!;
-    final type = switch (direction) {
-      .left => TextSelectionHandleType.left,
-      .right => TextSelectionHandleType.right,
-      .center => TextSelectionHandleType.collapsed,
-    };
-    anchors[type] = handle.anchor;
-    return (child: KeyedSubtree(key: _handleKey(type), child: handle.child), size: handle.size, anchor: handle.anchor);
-  };
+  late final SelectionHandleStyle selectionHandleStyle = TestHandleStyle(keyOf: _handleKey, anchors: anchors);
 }
 
 /// 工具条文案只作为按钮内的可见文字存在，按文字找到所在按钮。

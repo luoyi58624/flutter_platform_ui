@@ -135,22 +135,32 @@ class _ActionButton extends StatelessWidget {
   );
 }
 
+class _HandleStyle extends SelectionHandleStyle {
+  const _HandleStyle();
+
+  @override
+  HandleSpec build(
+    BuildContext context, {
+    required HandleDirection direction,
+    required Color color,
+    required double stemLength,
+  }) => (
+    child: Div(
+      key: ValueKey('custom-${direction == .center ? "collapsed" : direction.name}'),
+      style: Style(bgColor: color),
+    ),
+    size: const Size(20, 30),
+    anchor: const Offset(10, 4),
+  );
+}
+
 class _Appearance extends Components {
   _Appearance({this.hideHandles = false, this.hideToolbar = false, this.hideMenu = false});
   final bool hideHandles, hideToolbar, hideMenu;
   final List<MenuItem> lastItems = [];
 
   @override
-  get handleBuilder => hideHandles
-      ? null
-      : (context, {required direction, required color, required stemLength}) => (
-          child: Div(
-            key: ValueKey('custom-${direction == .center ? "collapsed" : direction.name}'),
-            style: Style(bgColor: color),
-          ),
-          size: const Size(20, 30),
-          anchor: const Offset(10, 4),
-        );
+  SelectionHandleStyle? get selectionHandleStyle => hideHandles ? null : const _HandleStyle();
 
   @override
   get floatingToolbarBuilder => hideToolbar ? null : _menu;

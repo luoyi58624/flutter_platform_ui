@@ -4,18 +4,6 @@ import '../commons/token.dart' show Tokens;
 import '../cores/index.dart';
 import '../official_widgets.dart';
 
-/// 选区句柄连接在选区上的位置。
-enum HandleDirection {
-  /// 选区左侧（起点）手柄。
-  left,
-
-  /// 选区折叠成光标时的居中手柄。
-  center,
-
-  /// 选区右侧（终点）手柄。
-  right,
-}
-
 /// 构建右键菜单内容；`isAbove` 表示弹层位于触发点上方。
 typedef ContextMenuContentBuilder = Widget Function(
   BuildContext context,
@@ -25,17 +13,6 @@ typedef ContextMenuContentBuilder = Widget Function(
 
 /// 解析文档和编辑器的缺省选区配色；组件上的 onSelection 优先。
 typedef SelectionStyleBuilder = Style Function(BuildContext context);
-
-/// 选区句柄的外观：图形、尺寸和连接锚点。锚点是句柄自身坐标系里与文本连接的点，命中范围由宿主控制。
-typedef HandleSpec = ({Widget child, Size size, Offset anchor});
-
-/// 构建选区句柄；返回 null 表示不显示该句柄。`stemLength` 是文本行高，也即手柄杆长。
-typedef HandleBuilder = HandleSpec? Function(
-  BuildContext context, {
-  required HandleDirection direction,
-  required Color color,
-  required double stemLength,
-});
 
 /// 为品牌注入组件实现。可以局部嵌套，但不要用它做局部主题覆写：每个 [Components] 都代表一套整体实现，
 /// 不会与祖先属性合并。
@@ -151,8 +128,8 @@ class Components {
   /// 文档和编辑器的缺省选区配色，见 [SelectionStyleBuilder]。
   SelectionStyleBuilder? get selectionStyleBuilder => null;
 
-  /// 选区句柄，见 [HandleBuilder]。
-  HandleBuilder? get handleBuilder => null;
+  /// 选区和独立 [SelectionHandle] 共用的句柄样式。移动端默认启用，覆写为 null 可关闭。
+  SelectionHandleStyle? get selectionHandleStyle => SelectionHandle.defaultStyle;
 
   /// 选区和独立 [Magnifier] 共用的镜框。移动端默认启用，覆写为 null 可关闭。
   MagnifierStyle? get magnifierStyle => Magnifier.defaultStyle;

@@ -5,7 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'components.dart' show TestComponents;
+import 'components.dart' show TestComponents, TestHandleStyle;
 
 /// 文档选区行为测试的共享手势、几何与观测工具。
 ///
@@ -200,21 +200,7 @@ class SelectionProbeControls extends TestComponents {
   }
 
   @override
-  ({Widget child, Size size, Offset anchor})? Function(
-    BuildContext, {
-    required HandleDirection direction,
-    required Color color,
-    required double stemLength,
-  })
-  get handleBuilder => (context, {required direction, required stemLength, required color}) {
-    final v = super.handleBuilder(context, direction: direction, stemLength: stemLength, color: color)!;
-    final type = switch (direction) {
-      .left => TextSelectionHandleType.left,
-      .right => TextSelectionHandleType.right,
-      .center => TextSelectionHandleType.collapsed,
-    };
-    return (child: KeyedSubtree(key: probeHandleKey(type), child: v.child), size: v.size, anchor: v.anchor);
-  };
+  SelectionHandleStyle get selectionHandleStyle => const TestHandleStyle(keyOf: probeHandleKey);
 
   @override
   Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>

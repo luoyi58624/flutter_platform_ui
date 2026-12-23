@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionHandleGeometry, selectionHandleVisualKey;
 import 'package:base_ui/src/cores/selection/core/host.dart' show SelectionHost, selectionLensGeometry;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show MethodChannel, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../support/components.dart';
+import '../support/selection.dart' show mockClipboard;
 
 MagnifierInfo _info({Offset gesture = const Offset(250, 310)}) => MagnifierInfo(
   globalGesturePosition: gesture,
@@ -71,6 +75,41 @@ const _editor = Div(
 );
 
 void main() {
+  for (final editable in [false, true]) {
+    testWidgets('${editable ? "编辑器" : "文档"}长按后默认句柄对齐选区，拖动末端扩选后可复制', (tester) async {
+      final clipboard = mockClipboard(tester);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.processText, (_) async => <String, String>{});
+      addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.processText, null));
+      await tester.pumpWidget(_document(components: const Components(), child: editable ? _editor : _content));
+      final root = find.byType(editable ? Editable : DocsSelection);
+      await tester.longPressAt(tester.getTopLeft(root) + const Offset(130, 10));
+      await tester.pumpAndSettle();
+      final handles = find.byKey(selectionHandleVisualKey);
+      expect(handles, findsNWidgets(2));
+      expect(find.byType(FloatingToolbar), findsOneWidget);
+      final session = tester.widget<SelectionHost>(find.byType(SelectionHost)).session!;
+      final points = session.endpointsListenable.value!;
+      final start = tester.getRect(handles.first);
+      final end = tester.getRect(handles.last);
+      final ios = defaultTargetPlatform == TargetPlatform.iOS;
+      expect(ios ? start.bottomCenter : start.topRight, points.start.globalBottom);
+      expect(ios ? end.topCenter + Offset(0, points.end.lineHeight) : end.topLeft, points.end.globalBottom);
+      final gesture = await tester.startGesture(end.center);
+      await gesture.moveBy(const Offset(48, 0));
+      await tester.pumpAndSettle();
+      expect(session.isHandleDragInProgress, isTrue);
+      expect(session.endpointsListenable.value!.end.globalBottom.dx, greaterThan(points.end.globalBottom.dx));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(session.isHandleDragInProgress, isFalse);
+      await tester.tap(find.elText('Copy'));
+      await tester.pumpAndSettle();
+      expect(clipboard(), startsWith('world '));
+      expect(find.byType(FloatingToolbar), findsNothing);
+    }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+  }
+
   testWidgets('连续拖动只更新投影，稳定的句柄和正文宿主不逐帧构建', (tester) async {
     await tester.pumpWidget(_document());
     final origin = tester.getTopLeft(find.byType(DocsSelection));

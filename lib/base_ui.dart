@@ -7,15 +7,7 @@ export 'src/commons/models/option.dart' show Option;
 export 'src/commons/theme.dart' show ThemeType, LevelType, ComponentVariant;
 export 'src/commons/token.dart' show Tokens;
 
-export 'src/components/index.dart'
-    show
-        Components,
-        ComponentProvider,
-        HandleDirection,
-        ContextMenuContentBuilder,
-        SelectionStyleBuilder,
-        HandleSpec,
-        HandleBuilder;
+export 'src/components/index.dart' show Components, ComponentProvider, ContextMenuContentBuilder, SelectionStyleBuilder;
 
 export 'src/cores/index.dart';
 
