@@ -12,15 +12,13 @@ void main() {
     return (view.content as TextEngine).painterForTest;
   }
 
-  testWidgets('直接复用 Div 的盒模型和状态样式，段落参数来自 Style', (tester) async {
+  testWidgets('文字继承外层 Div 的选中字色，自身 Style 控制盒模型和段落', (tester) async {
     const body = Text(
       'abcdefgh',
-      selected: true,
       style: Style(
         width: 64,
         padding: EdgeInsets.all(4),
         fontSize: 20,
-        onSelected: Style(color: Color(0xffcc0000)),
         textAlign: .end,
         maxLines: 1,
         textOverflow: .ellipsis,
@@ -29,7 +27,13 @@ void main() {
     await tester.pumpWidget(
       const Directionality(
         textDirection: .ltr,
-        child: Center(child: body),
+        child: Center(
+          child: Div(
+            selected: true,
+            style: Style(onSelected: Style(color: Color(0xffcc0000))),
+            child: body,
+          ),
+        ),
       ),
     );
     expect(tester.getSize(find.byWidget(body)).width, 64);

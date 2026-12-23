@@ -131,7 +131,8 @@ Div(
 这组配置只允许放在基础样式。状态、断点、`onSelection`、`starting` 和关键帧中的 `textOptions`
 会被拒绝，也不属于 `TransitionField`。常用的颜色、字号、字重、行高、字距等仍支持变体和过渡。
 `Text` 直接继承 `Div`，位置参数是正文，`Text.rich` 的位置参数是 `InlineSpan`。
-两者都使用 `Style`，支持相同的盒模型、事件、焦点和状态变体，不再接受单独的段落参数。
+两者都用 `Style` 设置盒模型和段落，可通过 `event` 处理行内点击。焦点、禁用和选中状态交给外层
+`Div` 或按钮管理，文字继承外层状态样式中的字色、字重等属性。
 方向先读级联的 `Style.direction`，再读 `Directionality`。未指定语言和行高行为时跟随当前环境。
 
 ```dart

@@ -8,6 +8,7 @@ import '../div/style/cascade/spec.dart' show StyleSpec;
 import '../div/text/engine.dart' show TextContent;
 
 /// 使用 [Div] 直接排版的文字。段落设置写在 [Style]，高级排版参数写在 [TextOptions]。
+/// 焦点、禁用和选中状态由外层控件管理。
 class Text extends Div {
   /// 支持 [Div.child] 的所有内容。嵌套文字只合并行内样式，整段由外层统一换行。
   ///
@@ -18,10 +19,6 @@ class Text extends Div {
     super.style,
     super.event = _defaultEvent,
     super.semantics,
-    super.focusNode,
-    super.autofocus,
-    super.disabled,
-    super.selected,
     this.semanticsIdentifier,
   }) : textSpan = null,
        super(child: data);
@@ -33,10 +30,6 @@ class Text extends Div {
     super.style,
     super.event = _defaultEvent,
     super.semantics,
-    super.focusNode,
-    super.autofocus,
-    super.disabled,
-    super.selected,
     this.semanticsIdentifier,
   }) : textSpan = span,
        super(child: span);
@@ -64,10 +57,6 @@ class Text extends Div {
   bool get _canInline =>
       identical(event, _defaultEvent) &&
       super.semantics == null &&
-      focusNode == null &&
-      !autofocus &&
-      !disabled &&
-      !selected &&
       key is! GlobalKey &&
       child is! ValueListenable<Object?> &&
       StyleSpec.variantStatesMaskOf(style) == 0;
