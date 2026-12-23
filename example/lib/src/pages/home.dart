@@ -130,6 +130,13 @@ class HomePage extends StatelessWidget {
                         'M9 5H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h4 M16 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3 '
                         'M10 3h5 M12.5 3v18 M10 21h5 M5 12h4',
                   ),
+                  const _Entry(
+                    title: '单选框',
+                    component: 'Radio · RadioGroup',
+                    route: '/radio',
+                    color: Color(0xff4958c9),
+                    path: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+                  ),
                 ],
               ),
             ),

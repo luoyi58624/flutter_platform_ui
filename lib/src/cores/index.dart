@@ -24,6 +24,7 @@ export 'page_view/index.dart' show PageView;
 export 'popup/index.dart';
 export 'preview/index.dart' show PreviewController, Preview;
 export 'progress/index.dart' show Progress, ProgressMotion, ProgressShape, ProgressValue;
+export 'radio/index.dart';
 export 'scroll/index.dart';
 export 'selection/index.dart';
 export 'selection_handle/index.dart'

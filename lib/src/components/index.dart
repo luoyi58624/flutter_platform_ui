@@ -94,6 +94,11 @@ class Components {
     );
   };
 
+  // 表单
+
+  /// [Radio] 的默认标记，在交互区域内用 [Div.of] 读取状态。返回 null 时不提供外观。
+  WidgetBuilder? get radioBuilder => null;
+
   // 菜单与下拉面板
 
   /// 普通菜单和选区右键菜单共用的样式，返回 null 时仅使用局部样式。
