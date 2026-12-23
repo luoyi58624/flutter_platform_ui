@@ -61,7 +61,7 @@ void main() {
     }
 
     final light = await show(.light);
-    expect(palette, (ink, icon, page, const Color(0xffeeeeee), const Color(0xff123456), true));
+    expect(palette, (ink, icon, page, TokenExt.lightColors[Tokens.cardColor], const Color(0xff123456), true));
     expect((light.inheritedText.color, light.inheritedBox.iconColor, light.box.bgColor), (ink, icon, page));
     expect((selection.backgroundColor, selection.color), (highlight, const Color(0xffffffff)));
 
@@ -88,7 +88,7 @@ void main() {
               expect(theme.currentBgColor, local);
               expect(theme.textColor, const Color(0xff242424));
               expect(theme.iconColor, const Color(0xff242424));
-              expect(theme.bgColor, const Color(0xffffffff));
+              expect(theme.bgColor, TokenExt.lightColors[Tokens.bgColor]);
               return const SizedBox.shrink();
             },
           ),
@@ -128,7 +128,13 @@ void main() {
         child: child,
       ),
     );
-    expect(palette, const (Color(0xff242424), Color(0xffffffff), Color(0x18000000), Color(0xffeeeeee)));
+    const light = TokenExt.lightColors;
+    expect(palette, (
+      light[Tokens.textColor],
+      light[Tokens.bgColor],
+      light[Tokens.dividerColor],
+      light[Tokens.cardColor],
+    ));
     await tester.pumpWidget(
       ThemeModeProvider(
         data: const ThemeModeData(brightness: .dark),
