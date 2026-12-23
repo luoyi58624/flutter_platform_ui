@@ -20,7 +20,7 @@ import '../../magnifier/index.dart' show Magnifier, MagnifierStyle;
 import '../../menu/index.dart';
 import '../../popup/geometry.dart';
 import '../../popup/index.dart' show Popup, PopupState;
-import '../../selection_handle/index.dart' show HandleDirection, HandleSpec, SelectionHandleStyle;
+import '../../selection_handle/index.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
 import 'core.dart';
 import 'magnifier_motion.dart';
 import 'session.dart';

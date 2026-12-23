@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import '../../official_widgets.dart';
 
 /// 句柄相对文字的物理方向。选区宿主负责按文本书写方向映射起点和终点。
-enum HandleDirection {
+enum SelectionHandleDirection {
   /// 左侧句柄。
   left,
 
@@ -15,7 +15,7 @@ enum HandleDirection {
 }
 
 /// 句柄图形、尺寸和锚点。锚点是句柄局部坐标中与文本端点底部重合的位置，不含触摸热区。
-typedef HandleSpec = ({Widget child, Size size, Offset anchor});
+typedef SelectionHandleSpec = ({Widget child, Size size, Offset anchor});
 
 /// 选区和独立句柄共用的绘制与定位规则。
 @immutable
@@ -30,9 +30,9 @@ abstract class SelectionHandleStyle {
   const factory SelectionHandleStyle.ios() = _IosStyle;
 
   /// 按方向、颜色和行高构建句柄。返回 null 可隐藏特定方向的句柄。
-  HandleSpec? build(
+  SelectionHandleSpec? build(
     BuildContext context, {
-    required HandleDirection direction,
+    required SelectionHandleDirection direction,
     required Color color,
     required double stemLength,
   });
@@ -42,9 +42,9 @@ class _AndroidStyle extends SelectionHandleStyle {
   const _AndroidStyle();
 
   @override
-  HandleSpec build(
+  SelectionHandleSpec build(
     BuildContext context, {
-    required HandleDirection direction,
+    required SelectionHandleDirection direction,
     required Color color,
     required double stemLength,
   }) {
@@ -62,9 +62,9 @@ class _IosStyle extends SelectionHandleStyle {
   const _IosStyle();
 
   @override
-  HandleSpec build(
+  SelectionHandleSpec build(
     BuildContext context, {
-    required HandleDirection direction,
+    required SelectionHandleDirection direction,
     required Color color,
     required double stemLength,
   }) {
@@ -83,7 +83,7 @@ class _DropPainter extends CustomPainter {
   const _DropPainter(this.color, this.direction);
 
   final Color color;
-  final HandleDirection direction;
+  final SelectionHandleDirection direction;
 
   @override
   void paint(Canvas canvas, Size size) {

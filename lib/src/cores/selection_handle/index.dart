@@ -1,9 +1,9 @@
 import '../../commons/platform.dart' show PlatformFamily;
 import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
-import 'style.dart' show HandleDirection, SelectionHandleStyle;
+import 'style.dart' show SelectionHandleDirection, SelectionHandleStyle;
 
-export 'style.dart' show HandleDirection, HandleSpec, SelectionHandleStyle;
+export 'style.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
 
 /// 独立显示选区句柄。只绘制图形，拖动和命中范围由宿主控制。
 class SelectionHandle extends StatelessWidget {
@@ -23,7 +23,7 @@ class SelectionHandle extends StatelessWidget {
   };
 
   /// 句柄的物理方向；默认显示光标下方的居中句柄。
-  final HandleDirection direction;
+  final SelectionHandleDirection direction;
 
   /// 句柄的绘制颜色。
   final Color color;

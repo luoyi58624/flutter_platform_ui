@@ -8,9 +8,9 @@ class TestHandleStyle extends SelectionHandleStyle {
   final Map<TextSelectionHandleType, Offset>? anchors;
 
   @override
-  HandleSpec build(
+  SelectionHandleSpec build(
     BuildContext context, {
-    required HandleDirection direction,
+    required SelectionHandleDirection direction,
     required Color color,
     required double stemLength,
   }) {

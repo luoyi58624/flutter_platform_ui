@@ -35,7 +35,7 @@ void main() {
           child: Row(
             textDirection: TextDirection.ltr,
             children: [
-              for (final direction in HandleDirection.values)
+              for (final direction in SelectionHandleDirection.values)
                 SelectionHandle(
                   key: ValueKey(direction),
                   style: style,
@@ -47,7 +47,7 @@ void main() {
           ),
         ),
       );
-      for (final direction in HandleDirection.values) {
+      for (final direction in SelectionHandleDirection.values) {
         final handle = find.byKey(ValueKey(direction));
         final spec = style.build(tester.element(handle), direction: direction, color: color, stemLength: 30)!;
         expect(tester.getSize(handle), spec.size);

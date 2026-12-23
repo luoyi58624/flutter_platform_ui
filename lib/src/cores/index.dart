@@ -15,7 +15,8 @@ export 'preview/index.dart' show PreviewController, Preview;
 export 'progress/index.dart' show Progress, ProgressMotion, ProgressShape, ProgressValue;
 export 'scroll/index.dart';
 export 'selection/index.dart';
-export 'selection_handle/index.dart' show SelectionHandle, SelectionHandleStyle, HandleDirection, HandleSpec;
+export 'selection_handle/index.dart'
+    show SelectionHandle, SelectionHandleStyle, SelectionHandleDirection, SelectionHandleSpec;
 export 'table/index.dart';
 export 'text/index.dart' show Text;
 export 'tree/index.dart';

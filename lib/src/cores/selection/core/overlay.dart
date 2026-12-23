@@ -85,8 +85,8 @@ class _OverlayState extends State<_Overlay> {
       if (handleStyle == null) return null;
       final left = (point.side == .start) != (point.textDirection == .rtl);
       final direction = points!.isCollapsed
-          ? HandleDirection.center
-          : (left ? HandleDirection.left : HandleDirection.right);
+          ? SelectionHandleDirection.center
+          : (left ? SelectionHandleDirection.left : SelectionHandleDirection.right);
       final color = point.handleColor ?? host.widget.handleColor;
       final spec = (direction: direction, color: color, stem: point.lineHeight, devices: host.look?.devices);
       final old = _handles[point.side];
@@ -102,7 +102,7 @@ class _OverlayState extends State<_Overlay> {
     final first = points == null ? null : handle(points.start);
     final second = points == null || points.isCollapsed ? null : handle(points.end);
     final start = first?.visual, end = second?.visual;
-    double extent(HandleSpec? v) => v == null ? 0 : math.max(0, _hitRect(v.size).bottom - v.anchor.dy);
+    double extent(SelectionHandleSpec? v) => v == null ? 0 : math.max(0, _hitRect(v.size).bottom - v.anchor.dy);
     _publish(extent(start), extent(end));
     if (drag?.kind == SelectionDragKind.handle && (drag?.side == SelectionHandleSide.start ? start : end) == null) {
       final active = session;
@@ -110,7 +110,7 @@ class _OverlayState extends State<_Overlay> {
         if (mounted && active == session && active.dragInfoListenable.value == drag) active.endHandleDrag();
       });
     }
-    double below(HandleSpec? v, SelectionHandleEndpoint? point) =>
+    double below(SelectionHandleSpec? v, SelectionHandleEndpoint? point) =>
         v == null || point?.visible != true ? 0 : math.max(0, v.size.height - v.anchor.dy);
     final height = math.max(below(start, points?.start), below(end, points?.end));
     final panel = host.toolbar == null
@@ -172,7 +172,12 @@ class _OverlayState extends State<_Overlay> {
     );
   }
 
-  Widget _handle(SelectionEndpointsInfo points, SelectionHandleEndpoint point, _HandleInput input, HandleSpec? other) {
+  Widget _handle(
+    SelectionEndpointsInfo points,
+    SelectionHandleEndpoint point,
+    _HandleInput input,
+    SelectionHandleSpec? other,
+  ) {
     final s = session;
     final drag = s.dragInfoListenable.value;
     final look = host.look;
@@ -250,8 +255,8 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
 class const _HandleInput(
   final SelectionSession session,
   final SelectionHandleSide side,
-  final ({HandleDirection direction, Color color, double stem, Set<PointerDeviceKind>? devices}) spec,
-  final HandleSpec visual,
+  final ({SelectionHandleDirection direction, Color color, double stem, Set<PointerDeviceKind>? devices}) spec,
+  final SelectionHandleSpec visual,
   final Rect hit,
 ) extends StatefulWidget {
   @override

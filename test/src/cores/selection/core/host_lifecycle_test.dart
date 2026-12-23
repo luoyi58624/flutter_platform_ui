@@ -139,9 +139,9 @@ class _HandleStyle extends SelectionHandleStyle {
   const _HandleStyle();
 
   @override
-  HandleSpec build(
+  SelectionHandleSpec build(
     BuildContext context, {
-    required HandleDirection direction,
+    required SelectionHandleDirection direction,
     required Color color,
     required double stemLength,
   }) => (
