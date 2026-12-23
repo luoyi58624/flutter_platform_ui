@@ -5,7 +5,8 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../components/index.dart' show ComponentProvider;
+import '../../commons/token.dart' show Tokens;
+import '../../components/index.dart' show ComponentProvider, Components;
 import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../../widgets/touch_action.dart' show TouchAction, TouchActionScope;
@@ -19,6 +20,20 @@ import 'style.dart';
 
 /// 解析菜单样式，供右键或长按菜单及选区命令菜单复用。
 typedef MenuStyleBuilder = MenuStyle Function(BuildContext context);
+
+/// 菜单和浮动工具条共用的分割线，仅分割线订阅所在面板的颜色变量。
+class const MenuDivider(final Style style, {super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    if (style.bgColor != null) return Div(style: style);
+    final color = Div.of(context).getVar<Color>(Tokens.dividerColor);
+    if (color != null) return Div(style: style.copyWith(bgColor: color));
+    // 独立使用且没有注入主题时，仍沿用组件库的中性分割线。
+    const defaults = Components();
+    final theme = ThemeModeProvider.isDark(context) ? defaults.darkTheme : defaults.theme;
+    return Div(style: style.copyWith(bgColor: theme[Tokens.dividerColor]));
+  }
+}
 
 /// 命令菜单项，可以执行命令、展开子菜单或显示分割线。
 @immutable
@@ -256,8 +271,8 @@ class _MenuState extends State<Menu> {
       final before = index == 0 ? top : 0.0;
       final after = index == items.length - 1 ? bottom : 0.0;
       if (item.isDivider) {
-        final line = style.dividerStyle ?? const Style(height: 1, bgColor: Color(0x20000000));
-        return Div(style: _extendEdge(line, before, after));
+        final line = style.dividerStyle ?? const Style(height: 1);
+        return MenuDivider(_extendEdge(line, before, after));
       }
       final rowStyle = _extendEdge(itemStyle, before, after);
       final row = _buildItem(index, rowStyle, content(item), touch: touch);

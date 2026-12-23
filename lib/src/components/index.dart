@@ -80,6 +80,7 @@ class Components {
     Tokens.cardColor: Color(0xffeeeeee),
     Tokens.textColor: Color(0xff242424),
     Tokens.iconColor: Color(0xff242424),
+    Tokens.dividerColor: Color(0x18000000),
     ThemeType.primary: Color(0xff409eff),
     ThemeType.secondary: Color(0xff409eff),
     ThemeType.success: Color(0xff67c23a),
@@ -94,6 +95,7 @@ class Components {
     Tokens.cardColor: Color(0xff3a3e42),
     Tokens.textColor: Color(0xfff1f2f3),
     Tokens.iconColor: Color(0xfff1f2f3),
+    Tokens.dividerColor: Color(0x24ffffff),
   };
 
   /// 预设的基础变量。[ComponentProvider] 会把 [Tokens.textColor]、[Tokens.iconColor]、[Tokens.bgColor] 同步为文字色、图标色和背景色。

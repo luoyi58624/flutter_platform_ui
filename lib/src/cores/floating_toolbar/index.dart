@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyE
 
 import 'package:base_ui/base_ui.dart';
 
+import '../menu/menu.dart' show MenuDivider;
 import '../menu/style.dart' show MobileActionStyle;
 
 /// 构建移动端选区工具条的内容。通过 [Components.floatingToolbarBuilder] 替换。
@@ -70,7 +71,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
 
     Widget action(MenuItem item, double width, {bool more = false}) {
       if (item.isDivider) {
-        return Div(style: Style(width: 1, height: 20, bgColor: ink.withValues(alpha: .18)));
+        return const MenuDivider(Style(width: 1, height: 20));
       }
       final run = item.disabled ? null : item.onPressed;
       void invoke() {

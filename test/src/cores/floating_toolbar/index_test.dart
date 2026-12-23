@@ -5,6 +5,46 @@ import '../div/support/el_finders.dart' show ElTextFinders;
 
 void main() {
   final panel = find.byKey(const ValueKey('floating-toolbar-overflow'));
+
+  testWidgets('工具条按 500 字重排版，分割线跟随亮暗主题变量', (tester) async {
+    const light = Color(0xff123456);
+    const dark = Color(0xffabcdef);
+    final brightness = ValueNotifier(Brightness.light);
+    addTearDown(brightness.dispose);
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: Color(0xffffffff),
+        builder: (_, _) => ValueListenableBuilder(
+          valueListenable: brightness,
+          builder: (_, value, child) => ThemeModeProvider(
+            data: ThemeModeData(brightness: value),
+            child: child!,
+          ),
+          child: ComponentProvider(
+            components: const Components(theme: {Tokens.dividerColor: light}, darkTheme: {Tokens.dividerColor: dark}),
+            child: Center(
+              child: FloatingToolbar(
+                items: [
+                  MenuItem(title: '复制'),
+                  MenuItem.divider(),
+                  MenuItem(title: '全选'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final line = find.byWidgetPredicate((w) => w is Div && w.style?.width == 1 && w.style?.height == 20);
+    ResolvedStyle resolved() => tester.renderObject<RenderDiv>(line).committedResolvedStyle;
+    expect(resolved().inheritedText.fontWeight, FontWeight.w500);
+    expect(resolved().box.bgColor, light);
+    brightness.value = .dark;
+    await tester.pumpAndSettle();
+    expect(resolved().box.bgColor, dark);
+  });
+
   for (final rtl in [true, false]) {
     testWidgets('工具条按可用宽度收纳操作，保留禁用状态和方向：rtl=$rtl', (tester) async {
       int? selected;

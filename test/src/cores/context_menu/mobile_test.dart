@@ -96,6 +96,7 @@ void main() {
     );
     final menu = find.byType(Menu);
     expect(panel.style, MenuStyle.defaultMobileStyle);
+    expect(panel.style.style?.fontWeight, FontWeight.w500);
     expect(tester.getSize(menu).height, 42 * 2 + 8);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label), findsNothing);
 
@@ -107,6 +108,42 @@ void main() {
     expect(copied, isTrue);
     expect(menu, findsNothing);
   }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.fuchsia}));
+
+  testWidgets('菜单分割线读取组件主题，面板变量和显式分割线颜色逐级优先', (tester) async {
+    const global = Color(0xff334455);
+    const local = Color(0xff667788);
+    const explicit = Color(0xff8899aa);
+    Future<Color?> divider([MenuStyle? style]) async {
+      await openMenu(
+        tester,
+        components: const Components(theme: {Tokens.dividerColor: global}),
+        items: [
+          MenuItem(title: '复制'),
+          MenuItem.divider(),
+          MenuItem(title: '分享'),
+        ],
+        style: style,
+      );
+      final line = find.descendant(
+        of: find.byType(Menu),
+        matching: find.byWidgetPredicate((w) => w is Div && w.style?.height == 1),
+      );
+      return tester.renderObject<RenderDiv>(line).committedResolvedStyle.box.bgColor;
+    }
+
+    expect(await divider(), global);
+    const panel = Style(vars: {Tokens.dividerColor: local});
+    expect(await divider(MenuStyle(style: panel)), local);
+    expect(
+      await divider(
+        MenuStyle(
+          style: panel,
+          dividerStyle: Style(bgColor: explicit),
+        ),
+      ),
+      explicit,
+    );
+  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.windows}));
 
   testWidgets('触屏只高亮当前按压行，滑出、取消或停在禁用行都不执行', (tester) async {
     final calls = <String>[];

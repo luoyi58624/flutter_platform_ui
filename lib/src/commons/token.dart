@@ -19,6 +19,9 @@ class Tokens {
   /// 全局图标颜色。
   static const iconColor = #iconColor;
 
+  /// 分割线颜色
+  static const dividerColor = #dividerColor;
+
   /// 当前容器的背景色，未指定时跟随 [bgColor]。
   static const currentBgColor = #currentBgColor;
 

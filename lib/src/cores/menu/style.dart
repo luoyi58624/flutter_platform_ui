@@ -55,7 +55,7 @@ class MenuStyle with _$MenuStyle {
   @ElFieldGenerator(useMerge: true)
   final Style? itemStyle;
 
-  /// 分割线样式。
+  /// 分割线样式。未指定背景色时使用当前作用域的 `Tokens.dividerColor`。
   @ElFieldGenerator(useMerge: true)
   final Style? dividerStyle;
 
@@ -138,11 +138,7 @@ class MenuStyle with _$MenuStyle {
       onTap: Style(bgColor: Color(0xff0870df), color: Color(0xffffffff)),
       onDisabled: Style(minHeight: 0),
     ),
-    dividerStyle: Style(
-      height: 1,
-      margin: EdgeInsets.symmetric(vertical: 5, horizontal: 7),
-      bgColor: Color(0x18000000),
-    ),
+    dividerStyle: Style(height: 1, margin: EdgeInsets.symmetric(vertical: 5, horizontal: 7)),
     shortcutStyle: Style(fontSize: 12, letterSpacing: .4),
     trailingStyle: Style(width: 11),
     submenuOffset: Offset(4, 0),
@@ -164,11 +160,7 @@ class MenuStyle with _$MenuStyle {
       onTap: MobileActionStyle.pressed,
       onDisabled: Style(opacity: MobileActionStyle.disabledOpacity),
     ),
-    dividerStyle: Style(
-      height: 1,
-      bgColor: Color.fromRGBO(34, 34, 34, .18),
-      onDark: Style(bgColor: Color.fromRGBO(232, 234, 237, .18)),
-    ),
+    dividerStyle: Style(height: 1),
     leadingStyle: Style(width: 20, alignment: Alignment.center),
     trailingStyle: Style(width: 20, alignment: Alignment.center),
     leadingGap: 8,
@@ -189,7 +181,7 @@ abstract final class MobileActionStyle {
   static const ink = Color(0xff222222);
   static const darkInk = Color(0xffe8eaed);
   static const fontSize = 14.0;
-  static const weight = FontWeight.w600;
+  static const weight = FontWeight.w500;
   static const pressed = Style(
     bgColor: Color.fromRGBO(34, 34, 34, .1),
     onDark: Style(bgColor: Color.fromRGBO(232, 234, 237, .14)),
