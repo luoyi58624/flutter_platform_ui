@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
-import '../../commons/models/menu.dart' show ElMenuModel;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Event, KeyEventDetails, Semantics, Style, Transform, Transition, TransitionField, Div;
 import '../icon/index.dart' show ElIcon;
@@ -11,11 +10,13 @@ import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 
 import 'controller.dart';
 import 'event.dart';
+import 'item.dart';
 import 'style.dart';
 import 'width.dart';
 
 export 'controller.dart' show ElTreeController;
 export 'event.dart' show ElTreeEvent;
+export 'item.dart' show TreeItem;
 export 'style.dart' show ElTreeStyle;
 
 /// 双轴滚动的虚拟树，按固定行高挂载视口附近的展开节点。
@@ -23,7 +24,6 @@ export 'style.dart' show ElTreeStyle;
 /// [controller] 持有数据与状态，[style] 决定尺寸和外观，[event] 接收用户交互。
 /// 默认仅提供布局和展开指示，不注入主题色、悬停、选中或焦点装饰。
 /// 控制器由调用方持有，卸载树之后再释放。
-
 class ElTreeView extends StatefulWidget {
   /// 创建树视图。
   const ElTreeView({
@@ -45,7 +45,7 @@ class ElTreeView extends StatefulWidget {
   final ElTreeEvent event;
 
   /// 在节点行的样式上下文中构建内容；返回 null 时使用节点 label。
-  final Widget? Function(BuildContext context, ElMenuModel node)? builder;
+  final Widget? Function(BuildContext context, TreeItem node)? builder;
 
   /// 激活分支时切换展开；启用后不再等待或处理行双击，适合移动端。
   final bool expandOnTap;
@@ -57,8 +57,8 @@ class ElTreeView extends StatefulWidget {
 class _TreeViewState extends State<ElTreeView> {
   final _widths = TreeWidths();
   final _focus = FocusNode(debugLabel: 'ElTreeView');
-  List<({ElMenuModel node, int depth})>? _rows;
-  List<ElMenuModel>? _items;
+  List<({TreeItem node, int depth})>? _rows;
+  List<TreeItem>? _items;
   bool _clampScheduled = false;
 
   ElTreeController get _controller => widget.controller;
@@ -143,26 +143,26 @@ class _TreeViewState extends State<ElTreeView> {
     super.dispose();
   }
 
-  void _select(ElMenuModel node) {
+  void _select(TreeItem node) {
     _focusNode.requestFocus();
     if (_controller.selectedKey == node.value) return;
     _controller.selectedKey = node.value;
     widget.event.onSelected?.call(node);
   }
 
-  void _activate(ElMenuModel node) {
+  void _activate(TreeItem node) {
     _select(node);
-    if (widget.expandOnTap) _expand(node, !_controller.isExpanded(node.value!));
+    if (widget.expandOnTap) _expand(node, !_controller.isExpanded(node.value));
     widget.event.onNodeTap?.call(node);
   }
 
-  void _expand(ElMenuModel node, bool expanded) {
-    if (node.children?.isNotEmpty != true || _controller.isExpanded(node.value!) == expanded) return;
+  void _expand(TreeItem node, bool expanded) {
+    if (node.children.isEmpty || _controller.isExpanded(node.value) == expanded) return;
     _focusNode.requestFocus();
     if (expanded) {
-      _controller.expand(node.value!);
+      _controller.expand(node.value);
     } else {
-      _controller.collapse(node.value!);
+      _controller.collapse(node.value);
     }
     widget.event.onExpansionChanged?.call(node, expanded);
   }
@@ -191,8 +191,8 @@ class _TreeViewState extends State<ElTreeView> {
     // 收起分支保留隐藏子节点的选择，键盘导航从最近的可见祖先继续。
     var ancestor = selected == null ? null : _controller.parentOf(selected);
     while (index == null && ancestor != null) {
-      index = _controller.visibleIndexOf(ancestor.value!);
-      ancestor = _controller.parentOf(ancestor.value!);
+      index = _controller.visibleIndexOf(ancestor.value);
+      ancestor = _controller.parentOf(ancestor.value);
     }
     final current = index == null ? null : rows[index].node;
     int? target;
@@ -208,17 +208,17 @@ class _TreeViewState extends State<ElTreeView> {
     } else if (key == LogicalKeyboardKey.end) {
       target = rows.length - 1;
     } else if (key == expandKey && current != null) {
-      if (!_controller.isExpanded(current.value!)) {
+      if (!_controller.isExpanded(current.value)) {
         _expand(current, true);
-      } else if (current.children?.isNotEmpty == true) {
+      } else if (current.children.isNotEmpty) {
         target = index! + 1;
       }
     } else if (key == collapseKey && current != null) {
-      if (_controller.isExpanded(current.value!)) {
+      if (_controller.isExpanded(current.value)) {
         _expand(current, false);
       } else {
-        final parent = _controller.parentOf(current.value!);
-        if (parent != null) target = _controller.visibleIndexOf(parent.value!);
+        final parent = _controller.parentOf(current.value);
+        if (parent != null) target = _controller.visibleIndexOf(parent.value);
       }
     } else if ((key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) && current != null) {
       if (event.originalEvent is KeyDownEvent) _activate(current);
@@ -242,7 +242,7 @@ class _TreeViewState extends State<ElTreeView> {
     }
     if (!identical(_rows, rows)) {
       _rows = rows;
-      _widths.retain({for (final row in rows) row.node.value!});
+      _widths.retain({for (final row in rows) row.node.value});
       _scheduleClamp();
     }
     final style = widget.style;
@@ -292,10 +292,10 @@ class _TreeViewState extends State<ElTreeView> {
     );
   }
 
-  Widget _row(BuildContext context, ({ElMenuModel node, int depth}) row, Style style, Style expandStyle, bool fit) {
+  Widget _row(BuildContext context, ({TreeItem node, int depth}) row, Style style, Style expandStyle, bool fit) {
     final node = row.node;
-    final key = node.value!;
-    final branch = node.children?.isNotEmpty == true;
+    final key = node.value;
+    final branch = node.children.isNotEmpty;
     final expanded = _controller.isExpanded(key);
     final selected = _controller.selectedKey == key;
     final direction = Directionality.of(context);

@@ -19,11 +19,11 @@ Widget _host(Widget child) => Directionality(
 
 Finder _row(Object value) => find.byKey(ValueKey<Object>(value));
 
-// 测试内容由树的 builder 根据 value 提供，不再放回菜单模型。
+// 测试内容由树的 builder 根据 value 提供。
 final _builders = <Object, WidgetBuilder>{};
-Widget? _content(BuildContext context, ElMenuModel node) => _builders[node.value]?.call(context);
+Widget? _content(BuildContext context, TreeItem node) => _builders[node.value]?.call(context);
 
-ElMenuModel _node(Object value, {List<ElMenuModel> children = const [], double? width, WidgetBuilder? builder}) {
+TreeItem _node(Object value, {List<TreeItem> children = const [], double? width, WidgetBuilder? builder}) {
   if (builder != null) {
     _builders[value] = builder;
   } else if (width != null) {
@@ -31,7 +31,7 @@ ElMenuModel _node(Object value, {List<ElMenuModel> children = const [], double? 
   } else {
     _builders.remove(value);
   }
-  return ElMenuModel(value: value, label: 'node $value', children: children);
+  return TreeItem(value: value, label: 'node $value', children: children);
 }
 
 Future<void> _pump(WidgetTester tester, ElTreeController controller, {ElTreeEvent? event}) => tester.pumpWidget(
@@ -86,12 +86,48 @@ void main() {
     expect(controller.visibleNodes.map((row) => row.node.value), ['root', 'new']);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
-  test('空值、重复值和循环节点在赋值时拒绝，保留原数据', () {
+  test('替换节点实例后按 value 保留选择和展开，变成叶子的分支不再展开', () {
+    final controller = ElTreeController(
+      items: [
+        _node(
+          'root',
+          children: [
+            _node('branch', children: [_node('leaf')]),
+          ],
+        ),
+      ],
+      expandedKeys: ['root', 'branch', 'leaf', 'missing'],
+      selectedKey: 'branch',
+    );
+    addTearDown(controller.dispose);
+    expect(controller.expandedKeys, {'root', 'branch'});
+    expect(controller.visibleNodes, hasLength(3));
+
+    const branch = TreeItem(value: 'branch', label: '新标签');
+    const root = TreeItem(value: 'root', children: [branch]);
+    controller.items = [root];
+
+    expect(controller.selectedNode, same(branch));
+    expect(controller.nodeFor('branch'), same(branch));
+    expect(controller.parentOf('branch'), same(root));
+    expect(controller.visibleIndexOf('branch'), 1);
+    expect(controller.visibleIndexOf('leaf'), isNull);
+    expect(controller.expandedKeys, {'root'});
+    controller.expand('branch');
+    expect(controller.isExpanded('branch'), isFalse);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  test('重复值和循环节点在赋值时拒绝，保留原数据', () {
     final controller = ElTreeController(items: [_node('ok')]);
     addTearDown(controller.dispose);
-    expect(() => controller.items = [const ElMenuModel()], throwsArgumentError);
     expect(() => controller.items = [_node('x'), _node('x')], throwsArgumentError);
-    final children = <ElMenuModel>[];
+    expect(
+      () => controller.items = [
+        _node('x', children: [_node('x')]),
+      ],
+      throwsArgumentError,
+    );
+    final children = <TreeItem>[];
     final cycle = _node('cycle', children: children);
     children.add(cycle);
     expect(() => controller.items = [cycle], throwsArgumentError);
@@ -144,7 +180,7 @@ void main() {
     final expansions = <bool>[];
     final controller = ElTreeController(
       items: [
-        ElMenuModel(
+        TreeItem(
           value: 'root',
           label: 'root',
           children: [
@@ -246,7 +282,7 @@ void main() {
 
   testWidgets('长标签不折行，数据缩短后释放旧宽度', (tester) async {
     final controller = ElTreeController(
-      items: [ElMenuModel(value: 'file', label: List.filled(30, 'directory/').join())],
+      items: [TreeItem(value: 'file', label: List.filled(30, 'directory/').join())],
     );
     addTearDown(controller.dispose);
     await _pump(tester, controller);
@@ -496,7 +532,7 @@ void main() {
   testWidgets('行样式声明省略时标签截断在视口内，前缀放不下才产生横向范围', (tester) async {
     final controller = ElTreeController(
       items: [
-        ElMenuModel(value: 'file', label: List.filled(30, 'directory/').join()),
+        TreeItem(value: 'file', label: List.filled(30, 'directory/').join()),
         _node(
           'a',
           children: [
@@ -610,18 +646,18 @@ void main() {
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
-  testWidgets('当前菜单节点允许省略 children，前缀、选择通知和节点激活正常响应', (tester) async {
+  testWidgets('树节点省略 children 时为叶子，前缀、选择通知和节点激活正常响应', (tester) async {
     final calls = <String>[];
     const icon = IconData(0x25b6);
     final controller = ElTreeController(
       items: [
-        ElMenuModel(
+        TreeItem(
           value: 'plain',
           label: 'plain',
           leading: const TestBox(key: ValueKey('prefix'), width: 16, height: 16),
         ),
-        const ElMenuModel(value: 'icon', label: 'icon', leading: icon),
-        const ElMenuModel(value: 'last', label: 'last'),
+        const TreeItem(value: 'icon', label: 'icon', leading: icon),
+        const TreeItem(value: 'last', label: 'last'),
       ],
     );
     addTearDown(controller.dispose);
@@ -633,7 +669,7 @@ void main() {
         onNodeTap: (node) => calls.add('tap ${node.value}'),
       ),
     );
-    expect(controller.items.first.children, isNull);
+    expect(controller.items.first.children, isEmpty);
     expect(find.byKey(const ValueKey('prefix')), findsOneWidget);
     expect(tester.widget<ElIcon>(find.byType(ElIcon)).child, icon);
     await tester.tapAt(tester.getCenter(_row('plain')));
@@ -657,7 +693,7 @@ void main() {
 
   testWidgets('替换树的 builder 后清理离屏行宽度并修正横向位置', (tester) async {
     final controller = ElTreeController(
-      items: List.generate(100, (i) => ElMenuModel(value: i, label: '$i')),
+      items: List.generate(100, (i) => TreeItem(value: i, label: '$i')),
     );
     addTearDown(controller.dispose);
     Widget tree(double firstWidth) => _host(

@@ -3,7 +3,7 @@ library;
 export 'src/official_widgets.dart';
 
 export 'src/commons/models/label.dart' show ElLabelModel;
-export 'src/commons/models/menu.dart' show ElMenuModel, ElMenuModelExt, ElOption;
+export 'src/commons/models/option.dart' show ElOption;
 export 'src/commons/theme.dart' show ElThemeType, ElLevelType, ElComponentVariant;
 export 'src/commons/token.dart' show ElTokens;
 

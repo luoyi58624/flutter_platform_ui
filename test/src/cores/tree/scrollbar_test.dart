@@ -22,7 +22,7 @@ Widget _host(Widget child) => Directionality(
 void main() {
   testWidgets('桌面两条滚动条固定在视口边缘且可以独立拖动', (tester) async {
     final controller = ElTreeController(
-      items: List.generate(100, (i) => ElMenuModel(value: i, label: 'node $i')),
+      items: List.generate(100, (i) => TreeItem(value: i, label: 'node $i')),
     );
     addTearDown(controller.dispose);
     await tester.pumpWidget(

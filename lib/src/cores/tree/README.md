@@ -15,10 +15,10 @@ import 'package:base_ui/base_ui.dart';
 
 final controller = ElTreeController(
   items: const [
-    ElMenuModel(
+    TreeItem(
       value: 'src',
       label: 'src',
-      children: [ElMenuModel(value: 'src/main.dart', label: 'main.dart')],
+      children: [TreeItem(value: 'src/main.dart', label: 'main.dart')],
     ),
   ],
   expandedKeys: ['src'],
@@ -41,7 +41,9 @@ ElTreeView(
 
 ## 数据与交互
 
-节点使用 `ElMenuModel` 的 value、label、children 和 leading。点击回调通过 `ElTreeEvent.onNodeTap` 接入。children 可省略，leading 支持 IconData 或 Widget。每个 `value` 必须非空且在整棵树中唯一，不接收分组或分割线。使用新列表替换 `controller.items`，不要直接修改已交付节点的 `children`。替换数据保留仍存在的选择和展开状态。
+节点使用 [TreeItem](item.dart)。`value` 必填，并且必须在整棵树中唯一；`label` 是默认行内容，`leading` 支持 IconData 或 Widget。`children` 默认为空列表，表示叶子节点。点击回调通过 `ElTreeEvent.onNodeTap` 接入。
+
+使用新列表替换 `controller.items`，不要直接修改已交付节点的 `children`。替换后按 `value` 保留选择，仍有子节点的分支保留展开状态。重复值和循环引用会导致赋值失败，不影响原有数据。
 
 `selectedKey` / `selectedNode` 管理单选，`expandedKeys` 管理展开；控制器还提供 `expand`、`collapse`、`toggleExpansion`、`expandAll`、`collapseAll`。收起祖先会保留后代的选择与展开状态。`nodeFor`、`parentOf`、`visibleNodes`、`visibleIndexOf` 查询数据，不创建 Widget。
 
