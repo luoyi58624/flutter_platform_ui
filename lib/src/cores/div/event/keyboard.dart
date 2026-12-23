@@ -130,6 +130,11 @@ extension _KeyboardEvents on EventDispatcher {
         identical(_keyboard?.held?[key], activation) &&
         _event?.onTap != null) {
       details.preventDefault();
+      // 默认点击在按键回调之后才消费 Enter，限流窗口内的重复键也应沿用这个结果。
+      final repeats = _keyboard?.repeats;
+      if (repeats?[key] case final previous?) {
+        repeats![key] = (previous.$1, true, previous.$3);
+      }
       _Route._bubble(
         activation.targets,
         (e) => e.onTap,

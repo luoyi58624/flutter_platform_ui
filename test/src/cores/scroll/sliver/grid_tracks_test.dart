@@ -1,14 +1,12 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSliverGrid, ElSliverMasonry;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(double width, Widget sliver, {Axis direction = Axis.vertical, double height = 600}) => Directionality(
   textDirection: .ltr,
-  child: Align(
-    alignment: .topLeft,
-    child: SizedBox(
-      width: width,
-      height: height,
+  child: ElView(
+    style: ElStyle(alignment: .topLeft),
+    child: ElView(
+      style: ElStyle(width: width, height: height),
       child: ElScroll.sliver(scrollDirection: direction, slivers: [sliver]),
     ),
   ),
@@ -31,10 +29,13 @@ class _ProbeState extends State<_Probe> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(key: ValueKey(widget.index), height: widget.height);
+  Widget build(BuildContext context) => ElView(
+    key: ValueKey(widget.index),
+    style: ElStyle(height: widget.height),
+  );
 }
 
-Widget _spacingItem(int index) => SizedBox(key: ValueKey(index), height: 10);
+Widget _spacingItem(int index) => ElView(key: ValueKey(index), style: ElStyle(height: 10));
 
 void main() {
   testWidgets('itemWidth 按可用宽度向下取列数，间距在列数确定后扣除，至少保留一列', (tester) async {
@@ -45,7 +46,7 @@ void main() {
         aspectRatio: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 6,
-        children: [for (var i = 0; i < 5; i++) SizedBox(key: ValueKey(i))],
+        children: [for (var i = 0; i < 5; i++) ElView(key: ValueKey(i))],
       ),
     );
 
@@ -72,7 +73,7 @@ void main() {
           crossAxisCount: 2,
           mainAxisExtent: 10,
           spacing: 4,
-          children: [for (var i = 0; i < 3; i++) SizedBox(key: ValueKey(i))],
+          children: [for (var i = 0; i < 3; i++) ElView(key: ValueKey(i))],
         ),
       ),
     );
@@ -153,7 +154,7 @@ void main() {
         maxCrossAxisExtent: max,
         crossAxisSpacing: 10,
         mainAxisExtent: 20,
-        children: [for (var i = 0; i < 4; i++) SizedBox(key: ValueKey(i))],
+        children: [for (var i = 0; i < 4; i++) ElView(key: ValueKey(i))],
       ),
     );
 
@@ -177,7 +178,7 @@ void main() {
           aspectRatio: 2,
           mainAxisSpacing: 6,
           crossAxisSpacing: 4,
-          children: [for (var i = 0; i < 5; i++) SizedBox(key: ValueKey(i))],
+          children: [for (var i = 0; i < 5; i++) ElView(key: ValueKey(i))],
         ),
       ),
     );
@@ -193,11 +194,10 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Align(
-          alignment: .topLeft,
-          child: SizedBox(
-            width: 300,
-            height: 600,
+        child: ElView(
+          style: ElStyle(alignment: .topLeft),
+          child: ElView(
+            style: ElStyle(width: 300, height: 600),
             child: ElScroll.sliver(
               controller: controller,
               scrollCacheExtent: ScrollCacheExtent.pixels(0),
@@ -244,7 +244,13 @@ void main() {
         ElSliverMasonry(
           itemWidth: 150,
           spacing: 10,
-          children: [for (var i = 0; i < 3; i++) SizedBox(key: ValueKey(i), height: 40.0 + i * 20)],
+          children: [
+            for (var i = 0; i < 3; i++)
+              ElView(
+                key: ValueKey(i),
+                style: ElStyle(height: 40.0 + i * 20),
+              ),
+          ],
         ),
       ),
     );

@@ -1,13 +1,14 @@
-import 'dart:collection' show HashMap, HashSet;
+import 'dart:collection' show HashSet;
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard;
-import 'package:flutter/widgets.dart';
 
-import '../configuration/index.dart' show ElSelectionAutoScrollConfig;
-export '../configuration/index.dart' show ElSelectionAutoScrollConfig;
+import '../../../official_widgets.dart';
+
+import 'auto_scroll_config.dart' show ElSelectionAutoScrollConfig;
+export 'auto_scroll_config.dart' show ElSelectionAutoScrollConfig;
 
 import '../../scroll/internal/viewport.dart' show ScrollViewport;
 
@@ -15,94 +16,39 @@ const double _autoScrollEpsilon = 0.1;
 
 /// 一个可滚动轴及其真实正文视口，不依赖文档成员或编辑器行模型。
 class SelectionScrollTarget {
-  SelectionScrollTarget._({
-    required this.identity,
-    required this.scrollOffsetListenable,
+  SelectionScrollTarget.viewport(
+    ScrollViewport viewport, {
+    this.allowParentScroll = true,
+    this._preserveItemWindow = false,
+  }) : identity = viewport,
+       _renderBox = (() => viewport),
+       _viewportRect = ((_) => viewport.contentViewportRect);
+
+  SelectionScrollTarget.controller({
+    required ScrollController controller,
     required this._renderBox,
     required this._viewportRect,
-    required this._position,
-    required this.allowParentScroll,
-    this._preserveItemWindow = false,
-    this._applyDelta,
-    this._dispatchPointerSignal,
-  });
+    this.allowParentScroll = false,
+  }) : identity = controller,
+       _preserveItemWindow = false;
 
-  /// 包装 ElScroll 的稳定偏移通道，保留其滚轮与滚动实现。
-  factory SelectionScrollTarget.viewport(
-    ScrollViewport viewport, {
-    bool allowParentScroll = true,
-    bool preserveItemWindow = false,
-  }) {
-    return SelectionScrollTarget._(
-      identity: viewport,
-      scrollOffsetListenable: viewport.scrollOffsetListenable,
-      renderBox: () => viewport,
-      viewportRect: (_) => viewport.contentViewportRect,
-      position: () => viewport.attached ? viewport.position : null,
-      allowParentScroll: allowParentScroll,
-      preserveItemWindow: preserveItemWindow,
-      applyDelta: viewport.applySelectionAutoScrollDelta,
-      dispatchPointerSignal: viewport.dispatchSelectionPointerSignal,
-    );
-  }
-
-  /// 包装一个编辑器滚动轴，布局对象和正文矩形在每次查询时读取。
-  factory SelectionScrollTarget.controller({
-    required ScrollController controller,
-    required RenderBox? Function() renderBox,
-    required Rect Function(RenderBox) viewportRect,
-    bool allowParentScroll = false,
-  }) {
-    return SelectionScrollTarget._(
-      identity: controller,
-      scrollOffsetListenable: controller,
-      renderBox: renderBox,
-      viewportRect: viewportRect,
-      position: () => controller.positions.length == 1 ? controller.position : null,
-      allowParentScroll: allowParentScroll,
-    );
-  }
-
-  /// 稳定目标身份，内容重建产生新包装时仍可复用监听。
   final Object identity;
-
-  /// 跨 ScrollPosition 换绑保持稳定的滚动偏移监听通道。
-  final Listenable scrollOffsetListenable;
-
-  /// 本轴到达边界后是否允许交给后续祖先目标。
-  final bool allowParentScroll;
-
+  final bool allowParentScroll, _preserveItemWindow;
   final RenderBox? Function() _renderBox;
   final Rect Function(RenderBox) _viewportRect;
-  final ScrollPosition? Function() _position;
-  final bool _preserveItemWindow;
-  final double Function(double)? _applyDelta;
-  final bool Function(PointerSignalEvent)? _dispatchPointerSignal;
 
-  /// 当前绑定的滚动位置；尚未挂载或存在歧义时为空。
-  ScrollPosition? get position => _position();
-
-  /// 从当前滚动位置读取方向，避免反向布局与 RTL 方向过时。
+  Listenable get scrollOffsetListenable => switch (identity) {
+    ScrollViewport viewport => viewport.scrollOffsetListenable,
+    _ => identity as ScrollController,
+  };
+  ScrollPosition? get position => switch (identity) {
+    ScrollViewport viewport when viewport.attached => viewport.position,
+    ScrollController controller when controller.positions.length == 1 => controller.position,
+    _ => null,
+  };
+  Axis? get axis => position?.axis;
   AxisDirection? get axisDirection => position?.axisDirection;
-
-  /// 当前滚动轴。
-  Axis? get axis {
-    final direction = axisDirection;
-    return direction == null ? null : axisDirectionToAxis(direction);
-  }
-
-  /// 当前是否有滚动活动。
   bool get isScrolling => position?.isScrollingNotifier.value ?? false;
-
-  /// 真实正文视口的全局边界，供附属层可见性与停靠使用。
-  Rect? get globalViewportRect {
-    final box = _renderBox();
-    if (box == null || !box.attached || !box.hasSize) return null;
-    final bounds = _viewportRect(box);
-    if (bounds.isEmpty || !bounds.isFinite) return null;
-    final global = MatrixUtils.transformRect(box.getTransformTo(null), bounds);
-    return global.isFinite ? global : null;
-  }
 
   ({Offset localPosition, Rect viewport})? _geometryFor(Offset globalPosition) {
     final box = _renderBox();
@@ -127,8 +73,7 @@ class SelectionScrollTarget {
       final extent = scrollPosition.viewportDimension;
       delta = delta.clamp(-extent, extent);
     }
-    final apply = _applyDelta;
-    if (apply != null) return apply(delta);
+    if (identity case ScrollViewport viewport) return viewport.applySelectionAutoScrollDelta(delta);
     final previous = scrollPosition.pixels;
     final next = (previous + delta).clamp(scrollPosition.minScrollExtent, scrollPosition.maxScrollExtent);
     if ((next - previous).abs() <= _autoScrollEpsilon) return 0;
@@ -137,8 +82,7 @@ class SelectionScrollTarget {
   }
 
   bool _dispatchSignal(PointerSignalEvent event) {
-    final dispatch = _dispatchPointerSignal;
-    if (dispatch != null) return dispatch(event);
+    if (identity case ScrollViewport viewport) return viewport.dispatchSelectionPointerSignal(event);
     final scrollPosition = position;
     if (scrollPosition == null || !scrollPosition.hasPixels || !scrollPosition.hasContentDimensions) return false;
     if (event is PointerScrollInertiaCancelEvent) {
@@ -193,20 +137,11 @@ abstract interface class SelectionAutoScrollHost {
   void syncSelectionAfterScrollDelta();
 }
 
-class _SelectionScrollStep {
-  const _SelectionScrollStep(this.target, this.frameDelta);
-
-  final SelectionScrollTarget target;
-  final double frameDelta;
-}
+typedef _SelectionScrollStep = ({SelectionScrollTarget target, double frameDelta});
 
 /// 文档、编辑器和框选共用的边缘滚动驱动及拖动滚动监听。
-class SelectionAutoScrollController {
-  /// 绑定一个公共选择会话或独立框选宿主。
-  SelectionAutoScrollController(this._host);
-
-  final SelectionAutoScrollHost _host;
-  final Map<Object, Listenable> _listenedTargets = HashMap<Object, Listenable>.identity();
+class SelectionAutoScrollController(final SelectionAutoScrollHost _host) {
+  Set<Listenable> _listenedTargets = HashSet.identity();
   List<SelectionScrollTarget> _targets = const [];
   Offset? _lastDragGlobalPosition;
   Ticker? _ticker;
@@ -249,26 +184,19 @@ class SelectionAutoScrollController {
   /// 更新稳定监听通道，内容重建或 ScrollPosition 换绑无需重建滚动驱动。
   void syncDragScrollViewports() {
     if (_disposed || _suspended || !_host.isSelectionDragActive) return;
-    final identities = HashSet<Object>.identity();
-    final next = <SelectionScrollTarget>[];
+    final next = Map<Object, SelectionScrollTarget>.identity();
     for (final target in _host.autoScrollTargets) {
-      if (identities.add(target.identity)) next.add(target);
+      next.putIfAbsent(target.identity, () => target);
     }
-    final nextListeners = HashMap<Object, Listenable>.identity();
-    for (final target in next) {
-      nextListeners[target.identity] = target.scrollOffsetListenable;
+    _targets = next.values.toList(growable: false);
+    final listeners = HashSet<Listenable>.identity()..addAll(_targets.map((t) => t.scrollOffsetListenable));
+    for (final target in _listenedTargets.difference(listeners)) {
+      target.removeListener(_handleDragScrollOffsetChanged);
     }
-    for (final entry in _listenedTargets.entries.toList(growable: false)) {
-      if (identical(nextListeners[entry.key], entry.value)) continue;
-      entry.value.removeListener(_handleDragScrollOffsetChanged);
-      _listenedTargets.remove(entry.key);
+    for (final target in listeners.difference(_listenedTargets)) {
+      target.addListener(_handleDragScrollOffsetChanged);
     }
-    for (final entry in nextListeners.entries) {
-      if (_listenedTargets.containsKey(entry.key)) continue;
-      entry.value.addListener(_handleDragScrollOffsetChanged);
-      _listenedTargets[entry.key] = entry.value;
-    }
-    _targets = next;
+    _listenedTargets = listeners;
   }
 
   /// 把拖动中的滚轮信号交给真实命中的滚动目标。
@@ -329,7 +257,7 @@ class SelectionAutoScrollController {
   }
 
   void _clearTargets() {
-    for (final listenable in _listenedTargets.values) {
+    for (final listenable in _listenedTargets) {
       listenable.removeListener(_handleDragScrollOffsetChanged);
     }
     _listenedTargets.clear();
@@ -400,8 +328,7 @@ class SelectionAutoScrollController {
   }
 
   List<_SelectionScrollStep> _scrollSteps(Offset globalPosition) {
-    final selected = <Axis>{};
-    final blocked = <Axis>{};
+    final resolved = <Axis>{};
     final result = <_SelectionScrollStep>[];
     final config = _host.autoScrollConfig;
     for (final target in _targets) {
@@ -409,7 +336,7 @@ class SelectionAutoScrollController {
       if (position == null || !position.hasPixels || !position.hasContentDimensions) continue;
       final direction = position.axisDirection;
       final axis = axisDirectionToAxis(direction);
-      if (selected.contains(axis) || blocked.contains(axis)) continue;
+      if (resolved.contains(axis)) continue;
       final geometry = target._geometryFor(globalPosition);
       if (geometry == null) continue;
       final bounds = geometry.viewport;
@@ -422,10 +349,10 @@ class SelectionAutoScrollController {
       final delta = axisDirectionIsReversed(direction) ? -visualDelta : visualDelta;
       if (delta.abs() <= _autoScrollEpsilon) continue;
       if (SelectionScrollTarget._canScroll(position, delta)) {
-        selected.add(axis);
-        result.add(_SelectionScrollStep(target, delta));
+        resolved.add(axis);
+        result.add((target: target, frameDelta: delta));
       } else if (!target.allowParentScroll) {
-        blocked.add(axis);
+        resolved.add(axis);
       }
     }
     return result;
@@ -455,18 +382,9 @@ abstract final class SelectionAutoScrollMath {
     if (beltExtent == 0.0) return point - point.clamp(start, end);
     final belt = math.min(beltExtent, extent / 2.0);
     final local = point - start;
-    final double selectionPoint;
-    if (local < belt) {
-      selectionPoint = local - belt;
-    } else if (local > extent - belt) {
-      selectionPoint = local + belt;
-    } else {
-      return 0.0;
-    }
-    if (selectionPoint < 0.0) return selectionPoint;
-    // 沿用长度为 1 的端点矩形，末边与起边保持原有命中合同。
-    final revealEnd = selectionPoint + 1.0;
-    return revealEnd > extent ? revealEnd - extent : 0.0;
+    if (local < belt) return local - belt;
+    // 尾端还需让命中的最后一个逻辑像素进入视口。
+    return local > extent - belt ? local + belt + 1 - extent : 0;
   }
 
   /// 将深度映射为有起步下限的二次加速距离；epsilon 由宿主的边界容差决定。

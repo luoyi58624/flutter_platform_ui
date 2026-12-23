@@ -1,12 +1,11 @@
 // 测试需要读取作用域的依赖登记。
 // ignore_for_file: invalid_use_of_protected_member
 
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show DiagnosticPropertiesBuilder;
-import 'package:base_ui/base_ui.dart'
-    show ElBreakpoint, ElBreakpointData, ElStyle, ElThemeMode, ElThemeModeData, ElView;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/layout.dart';
 
 const _light = Color(0xFFFFFFFF);
 const _dark = Color(0xFF000000);
@@ -181,7 +180,7 @@ void main() {
           child: Builder(
             builder: (context) {
               captured = InheritedTheme.captureAll(context, const ElView(key: key, style: _darkStyle));
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -205,11 +204,11 @@ void main() {
         children: [
           ElThemeMode(
             data: ElThemeModeData(brightness: .light),
-            child: moved ? const SizedBox.shrink() : ElView(key: key, style: _darkStyle),
+            child: moved ? const TestBox(width: 0, height: 0) : ElView(key: key, style: _darkStyle),
           ),
           ElThemeMode(
             data: ElThemeModeData(brightness: .dark),
-            child: moved ? ElView(key: key, style: _darkStyle) : const SizedBox.shrink(),
+            child: moved ? ElView(key: key, style: _darkStyle) : const TestBox(width: 0, height: 0),
           ),
         ],
       ),
@@ -232,8 +231,8 @@ void main() {
         StatefulBuilder(
           builder: (_, setState) {
             update = setState;
-            return Center(
-              child: SizedBox(
+            return TestFrame(
+              child: TestBox(
                 width: 500,
                 child: ElBreakpoint.container(
                   data: const ElBreakpointData(),

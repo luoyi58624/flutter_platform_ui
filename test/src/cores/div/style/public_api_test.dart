@@ -1,18 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/base_ui.dart'
-    show
-        ElDimension,
-        ElInheritedBox,
-        ElInheritedText,
-        ElInheritedVars,
-        ElLengthKind,
-        ElRenderView,
-        ElResolvedBox,
-        ElResolvedStyle,
-        ElStyle,
-        ElView;
+import '../../../../support/layout.dart';
 
 /// 只经公开入口访问的样式能力。
 
@@ -128,12 +117,12 @@ void main() {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(
+        child: TestFrame(
           alignment: Alignment.topLeft,
-          child: SizedBox(
+          child: TestBox(
             width: 200,
             height: 100,
-            child: Align(
+            child: TestFrame(
               alignment: Alignment.topLeft,
               child: ElView(
                 style: ElStyle(

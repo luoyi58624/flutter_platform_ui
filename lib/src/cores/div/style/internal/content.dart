@@ -1,5 +1,5 @@
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart' show Widget;
+import '../../../../official_widgets.dart' show Widget;
 
 import 'bit_mask.dart';
 import '../../element/content_binding.dart';

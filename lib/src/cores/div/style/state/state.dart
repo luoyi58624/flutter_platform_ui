@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart' show Element;
+import '../../../../official_widgets.dart' show Element;
 
 import '../dependency_scope.dart';
 import '../../render/view.dart' show ViewStateRenderAccess;

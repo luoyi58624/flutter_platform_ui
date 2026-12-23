@@ -1,24 +1,18 @@
-import 'package:base_ui/base_ui.dart'
-    show ElImageView, ElScroll, ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
-import '../support/selection.dart' show withSelectionInteraction;
-
 import 'dart:convert';
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
 import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
 Widget _host(Widget child) => ElTestApp(
-  home: Align(
-    alignment: .topLeft,
-    child: SizedBox(width: 360, height: 240, child: child),
+  home: ElView(
+    style: ElStyle(alignment: .topLeft),
+    child: ElView(style: ElStyle(width: 360, height: 240), child: child),
   ),
 );
 
@@ -69,8 +63,8 @@ void main() {
       _host(
         ElDocsSelection(
           controller: controller,
-          child: Align(
-            alignment: .topLeft,
+          child: ElView(
+            style: ElStyle(alignment: .topLeft),
             child: _line('first last', key: key),
           ),
         ),
@@ -95,24 +89,20 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        withSelectionInteraction(
-          ElSelectionBehavior(
-            longPressDelay: Duration.zero,
-            longPressHaptics: false,
-            handleHaptics: false,
-            showMagnifier: false,
-            showToolbar: false,
-            showHandles: true,
-            hideHandlesWhileScrolling: true,
-            hideDraggedHandle: true,
-            hideHandleBehindMagnifier: true,
-          ),
-          ElDocsSelection(
-            controller: controller,
-            child: Align(
-              alignment: .topLeft,
-              child: _line('first last', key: key),
-            ),
+        ElDocsSelection(
+          longPressDelay: Duration.zero,
+          longPressHaptics: false,
+          handleHaptics: false,
+          showToolbar: false,
+          showHandles: true,
+          hideHandlesWhileScrolling: true,
+          hideDraggedHandle: true,
+          hideHandleBehindMagnifier: true,
+
+          controller: controller,
+          child: ElView(
+            style: ElStyle(alignment: .topLeft),
+            child: _line('first last', key: key),
           ),
         ),
       ),
@@ -125,13 +115,13 @@ void main() {
     await tester.pump();
     await pointer.removePointer();
     final root = tester.allRenderObjects.whereType<RenderSelectionView>().toSet().single;
-    final end = root.endpoints!.end.globalBottom;
-    root.beginHandleDrag(SelectionHandleSide.end, end);
-    root.updateHandleDrag(end + Offset(100, 0));
+    final end = root.session.endpointsListenable.value!.end.globalBottom;
+    root.session.beginHandleDrag(SelectionHandleSide.end, end);
+    root.session.updateHandleDrag(end + Offset(100, 0));
     await tester.pump();
-    root.endHandleDrag();
+    root.session.endHandleDrag();
     expect(controller.text, 'first last');
-    expect(root.dragInfoListenable.value, isNull);
+    expect(root.session.dragInfoListenable.value, isNull);
   });
 
   testWidgets('触摸重复选中同一词仍会显示句柄，几何不变也同步交互形态', (tester) async {
@@ -140,23 +130,19 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        withSelectionInteraction(
-          ElSelectionBehavior(
-            longPressDelay: Duration.zero,
-            longPressHaptics: false,
-            showMagnifier: false,
-            showToolbar: false,
-            showHandles: true,
-            hideHandlesWhileScrolling: true,
-            hideDraggedHandle: true,
-            hideHandleBehindMagnifier: true,
-          ),
-          ElDocsSelection(
-            controller: controller,
-            child: Align(
-              alignment: .topLeft,
-              child: _line('word', key: key),
-            ),
+        ElDocsSelection(
+          longPressDelay: Duration.zero,
+          longPressHaptics: false,
+          showToolbar: false,
+          showHandles: true,
+          hideHandlesWhileScrolling: true,
+          hideDraggedHandle: true,
+          hideHandleBehindMagnifier: true,
+
+          controller: controller,
+          child: ElView(
+            style: ElStyle(alignment: .topLeft),
+            child: _line('word', key: key),
           ),
         ),
       ),
@@ -207,8 +193,12 @@ void main() {
     controller.selectAll();
     await tester.pump();
     final root = tester.allRenderObjects.whereType<RenderSelectionView>().toSet().single;
-    root.beginHandleDrag(SelectionHandleSide.end, root.endpoints!.end.globalBottom, pointer: 88);
-    await tester.pumpWidget(SizedBox());
+    root.session.beginHandleDrag(
+      SelectionHandleSide.end,
+      root.session.endpointsListenable.value!.end.globalBottom,
+      pointer: 88,
+    );
+    await tester.pumpWidget(ElView());
     await tester.pump();
     expect(controller.text, isNull);
     expect(tester.takeException(), isNull);
@@ -246,8 +236,8 @@ void main() {
       _host(
         ElDocsSelection(
           controller: controller,
-          child: Align(
-            alignment: .topLeft,
+          child: ElView(
+            style: ElStyle(alignment: .topLeft),
             child: ElView(
               key: key,
               style: ElStyle(fontSize: 20, fontFamily: 'Ahem', userSelect: .all),

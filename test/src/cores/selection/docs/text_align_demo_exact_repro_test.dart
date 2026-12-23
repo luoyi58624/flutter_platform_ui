@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -24,9 +24,10 @@ void main() {
       await tester.pumpWidget(
         ElTestApp(
           home: ElTestScaffold(
-            body: Center(
-              child: SizedBox(
-                width: 250,
+            body: ElView(
+              style: ElStyle(alignment: Alignment.center),
+              child: ElView(
+                style: ElStyle(width: 250),
                 child: ElDocsSelection(
                   controller: controller,
                   child: ElView(

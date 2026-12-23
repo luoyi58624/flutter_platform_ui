@@ -1,17 +1,18 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:base_ui/base_ui.dart';
-import 'package:example/main.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderImage;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'src/win/test_app.dart';
 
 void main() {
   testWidgets('在 Windows 示例中逐帧移动鼠标，跨行进入子菜单并返回切换分支', (tester) async {
     tester.view.devicePixelRatio = 1.75;
     tester.view.physicalSize = const Size(2216, 1196);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     var point = const Offset(70, 50);
     final mouse = await tester.startGesture(
       point,
@@ -64,9 +65,9 @@ void main() {
     expect(row('查看'), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-  testWidgets('切换前后，官方菜单和 ElContextMenu 均可展开并选择子菜单', (tester) async {
-    await tester.pumpWidget(const MainApp());
-    final toggle = find.bySemanticsLabel('使用 Flutter 官方菜单');
+  testWidgets('紧凑菜单与标准菜单均可展开并选择子菜单', (tester) async {
+    await tester.pumpWidget(winTestApp());
+    final toggle = find.bySemanticsLabel('使用紧凑菜单');
     expect(find.byType(ElContextMenu), findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
@@ -80,8 +81,15 @@ void main() {
     await tester.pumpAndSettle();
     Finder title(String text) =>
         find.byWidgetPredicate((w) => w is ElText && w.data == text);
-    expect(title('Ctrl+Z'), findsOneWidget);
-    await tester.tap(title('粘贴'));
+    expect(
+      find.byWidgetPredicate((w) => w is ElView && w.child == 'Ctrl+Z'),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle?.minHeight,
+      20,
+    );
+    await tester.tapAt(tester.getCenter(title('粘贴')));
     await tester.pumpAndSettle();
     expect(title('排序方式'), findsOneWidget);
     await tester.tap(title('排序方式'));
@@ -111,7 +119,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('Windows 示例菜单的十个前缀均能从资源包加载', (tester) async {
-    await tester.pumpWidget(MainApp());
+    await tester.pumpWidget(winTestApp());
     final menu = find.byType(ElContextMenu);
     final items = tester.widget<ElContextMenu>(menu).menus!;
     final icons = items.map((item) => item.leading).whereType<ElImageView>();

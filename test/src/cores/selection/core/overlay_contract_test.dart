@@ -1,11 +1,9 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElDocsSelection, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 
 import '../support/el_test_app.dart';
 
@@ -37,11 +35,10 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         ElTestApp(
-          home: Align(
-            alignment: .topLeft,
-            child: SizedBox(
-              width: 800,
-              height: 600,
+          home: ElView(
+            style: ElStyle(alignment: .topLeft),
+            child: ElView(
+              style: ElStyle(width: 800, height: 600),
               child: ElDocsSelection(
                 child: ElScroll(
                   controller: controller,

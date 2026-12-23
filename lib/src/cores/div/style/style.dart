@@ -5,7 +5,7 @@ import 'dart:ui' as ui show Gradient, lerpDouble;
 import 'package:flutter/animation.dart' show Curve, Curves;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart' show BuildContext;
+import '../../../official_widgets.dart' show BuildContext;
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElMergeModel, ElModelGenerator, ElFieldGenerator, ElFieldEquality;
 

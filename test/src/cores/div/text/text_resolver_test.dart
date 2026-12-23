@@ -1,14 +1,13 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
-import 'package:base_ui/src/cores/div/index.dart';
-import 'package:base_ui/base_ui.dart' show ElText;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 class _Result extends ValueNotifier<String> {
@@ -63,7 +62,7 @@ void main() {
   String display(WidgetTester tester) => engine(tester).painterForTest.text!.toPlainText();
   Widget scene(Object? value) => Directionality(
     textDirection: .ltr,
-    child: Center(
+    child: TestFrame(
       child: ElView(key: key, child: value),
     ),
   );
@@ -73,7 +72,7 @@ void main() {
         await run(tester);
       } finally {
         ElTextResolver.instance = null;
-        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(const TestBox(width: 0, height: 0));
       }
     });
   }
@@ -173,7 +172,7 @@ void main() {
     expect(display(tester), '新 A');
     expect(resolver.calls, ['A', 'B', 'A']);
     resolver['A'].value = '排队';
-    source.value = const SizedBox.shrink();
+    source.value = const TestBox(width: 0, height: 0);
     await tester.pump();
     expect(resolver['A'].count, 0);
     source.value = 'B';
@@ -249,7 +248,7 @@ void main() {
     expect(resolver['PIN'].count, 1, reason: '仅行内真实 Widget 自身参与');
   });
 
-  check('ElText、显式语义和共享订阅；原生 Text、独立 painter 不受影响', (tester) async {
+  check('ElText、显式语义和共享订阅；独立段落和 painter 不受影响', (tester) async {
     final resolver = _Resolver({'Submit': '提交'});
     ElTextResolver.instance = resolver;
     const other = Key('explicit');
@@ -265,7 +264,7 @@ void main() {
             ),
             const ElText('Submit'),
             const ElText.rich(TextSpan(text: 'rich')),
-            const Text('Flutter'),
+            const PlainParagraph(TextSpan(text: 'Flutter')),
           ],
         ),
       ),
@@ -282,7 +281,7 @@ void main() {
     await tester.pump();
     expect(tester.getSemantics(find.byKey(key)).label, '确认');
     expect(tester.getSemantics(find.byKey(other)).label, 'Explicit');
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
     expect(resolver['Submit'].count, 0);
   });
 
@@ -324,10 +323,10 @@ void main() {
         textDirection: .ltr,
         child: Row(
           children: [
-            MediaQuery(data: const MediaQueryData(), child: moved ? const SizedBox() : view),
+            MediaQuery(data: const MediaQueryData(), child: moved ? const TestBox() : view),
             MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-              child: moved ? view : const SizedBox(),
+              child: moved ? view : const TestBox(),
             ),
           ],
         ),
@@ -347,7 +346,7 @@ void main() {
       expect(subject.painterForTest.textScaler.scale(10), moved ? 20 : 10);
       expect(result.count, 1);
     }
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
     expect(result.count, 0);
   });
 

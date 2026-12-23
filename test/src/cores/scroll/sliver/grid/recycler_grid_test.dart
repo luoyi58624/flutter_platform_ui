@@ -1,6 +1,5 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElSliverGrid, ElSliverMasonry, ElText, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show Listenable, ValueListenable, ValueNotifier;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../div/support/el_finders.dart' show ElTextFinders;
@@ -30,7 +29,7 @@ Widget _app(
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: CustomScrollView(
+    child: ElScroll.sliver(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
@@ -69,13 +68,15 @@ Widget _matrix(
         maxRecycledItems: poolSize,
       );
 
-Widget _cell(int index, double extent, {Axis axis = Axis.vertical, ValueChanged<int>? onTap}) => SizedBox(
+Widget _cell(int index, double extent, {Axis axis = Axis.vertical, ValueChanged<int>? onTap}) => ElView(
   key: ValueKey('cell $index'),
-  height: axis == Axis.vertical ? extent : null,
-  width: axis == Axis.horizontal ? extent : null,
+  style: ElStyle(height: axis == Axis.vertical ? extent : null, width: axis == Axis.horizontal ? extent : null),
   child: ElView(
     event: ElEvent(onTap: onTap == null ? null : (_) => onTap(index)),
-    child: Center(child: ElText('cell $index')),
+    child: ElView(
+      style: ElStyle(alignment: Alignment.center),
+      child: ElText('cell $index'),
+    ),
   ),
 );
 
@@ -120,8 +121,8 @@ class _ProbeState extends State<_Probe> {
   @override
   Widget build(BuildContext context) {
     widget.log.builds++;
-    return SizedBox(
-      height: widget.height,
+    return ElView(
+      style: ElStyle(height: widget.height),
       child: ValueListenableBuilder<int>(
         valueListenable: widget.index,
         builder: (_, value, _) => ElText('probe $value'),
@@ -272,7 +273,7 @@ void main() {
     final tall = active.singleWhere((state) => state.widget.index.value == 0);
     expect(tester.getRect(find.byWidget(tall.widget)), const Rect.fromLTWH(0, -1200, 160, 2000));
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
     expect(log.live, isEmpty);
     expect(log.disposals, log.mounts);
   });
@@ -299,7 +300,7 @@ void main() {
         grid,
         after: const [
           SliverToBoxAdapter(
-            child: SizedBox(key: ValueKey('after-leading-zero'), height: 30, child: ElText('后续内容')),
+            child: ElView(key: ValueKey('after-leading-zero'), style: ElStyle(height: 30), child: ElText('后续内容')),
           ),
         ],
       ),
@@ -372,7 +373,7 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
-      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
       expect(log.live, isEmpty);
       expect(log.disposals, log.mounts);
     });
@@ -392,11 +393,13 @@ void main() {
               poolSize: 8,
               builder: (_, index) => ListenableBuilder(
                 listenable: Listenable.merge([index, records]),
-                builder: (_, _) => SizedBox(
+                builder: (_, _) => ElView(
                   key: ValueKey('cell ${index.value}'),
-                  height: 40,
-                  // 直接访问真实数据，失效槽位若抢先重建就会暴露越界。
-                  child: ElText(records.value[index.value]),
+                  style: ElStyle(height: 40),
+                  child: // 直接访问真实数据，失效槽位若抢先重建就会暴露越界。
+                  ElText(
+                    records.value[index.value],
+                  ),
                 ),
               ),
             ),
@@ -494,7 +497,7 @@ void main() {
         ElTestApp(
           home: ValueListenableBuilder<int>(
             valueListenable: columns,
-            builder: (_, count, _) => CustomScrollView(
+            builder: (_, count, _) => ElScroll.sliver(
               controller: controller,
               scrollCacheExtent: const ScrollCacheExtent.pixels(0),
               slivers: [
@@ -504,9 +507,9 @@ void main() {
                   count: 3,
                   builder: (_, index) => ValueListenableBuilder<int>(
                     valueListenable: index,
-                    builder: (_, value, _) => Padding(
+                    builder: (_, value, _) => ElView(
                       key: ValueKey('cell $value'),
-                      padding: const EdgeInsets.all(8),
+                      style: ElStyle(padding: const EdgeInsets.all(8)),
                       child: ElText(text, style: const TextStyle(fontSize: 16, height: 1.25)),
                     ),
                   ),
@@ -578,7 +581,7 @@ void main() {
           grid,
           after: const [
             SliverToBoxAdapter(
-              child: SizedBox(key: ValueKey('after-zero'), height: 30, child: ElText('后续内容')),
+              child: ElView(key: ValueKey('after-zero'), style: ElStyle(height: 30), child: ElText('后续内容')),
             ),
           ],
         ),
@@ -621,8 +624,16 @@ void main() {
         _app(
           controller,
           _matrix(masonry, count: 10, builder: _cells((_) => 40, onTap: taps.add)),
-          before: const [SliverToBoxAdapter(child: SizedBox(height: 50, child: ElText('header')))],
-          after: const [SliverToBoxAdapter(child: SizedBox(height: 70, child: ElText('footer')))],
+          before: const [
+            SliverToBoxAdapter(
+              child: ElView(style: ElStyle(height: 50), child: ElText('header')),
+            ),
+          ],
+          after: const [
+            SliverToBoxAdapter(
+              child: ElView(style: ElStyle(height: 70), child: ElText('footer')),
+            ),
+          ],
         ),
       );
       await _settle(tester);

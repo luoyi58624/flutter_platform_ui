@@ -1,14 +1,14 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/view_test_api.dart';
+import '../../../../../support/layout.dart';
 
 Widget _host(Widget child, {bool enabled = true, bool forceFrames = false}) => Directionality(
   textDirection: TextDirection.ltr,
   child: TickerMode(
     enabled: enabled,
     forceFrames: forceFrames,
-    child: Align(child: child),
+    child: TestFrame(child: child),
   ),
 );
 
@@ -46,7 +46,7 @@ void main() {
     await tester.pump(Duration(milliseconds: 80));
     expect(tester.binding.transientCallbackCount, 1);
     expect(tester.renderObject<ElRenderView>(find.byKey(key)).committedResolvedStyle.box.opacity, greaterThan(0.2));
-    await tester.pumpWidget(SizedBox());
+    await tester.pumpWidget(TestBox());
   });
 
   testWidgets('El 无限关键帧隐藏后持续静止且不需要重建原有 ElView', (tester) async {
@@ -60,7 +60,7 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
     await tester.pumpWidget(_host(child));
     expect(tester.binding.transientCallbackCount, 1);
-    await tester.pumpWidget(SizedBox());
+    await tester.pumpWidget(TestBox());
   });
 
   testWidgets('El 有限过渡静音期间时间流逝，恢复首帧提交最终值', (tester) async {
@@ -97,8 +97,8 @@ void main() {
       textDirection: TextDirection.ltr,
       child: Row(
         children: [
-          TickerMode(enabled: true, child: left ? child : SizedBox()),
-          TickerMode(enabled: false, child: left ? SizedBox() : child),
+          TickerMode(enabled: true, child: left ? child : TestBox()),
+          TickerMode(enabled: false, child: left ? TestBox() : child),
         ],
       ),
     );
@@ -112,7 +112,7 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
     await tester.pumpWidget(tree(true));
     expect(tester.binding.transientCallbackCount, 1);
-    await tester.pumpWidget(SizedBox());
+    await tester.pumpWidget(TestBox());
   });
 
   testWidgets('El 普通节点不订阅 TickerMode，动画节点卸载后释放监听', (tester) async {
@@ -124,7 +124,7 @@ void main() {
         child: Builder(
           builder: (context) {
             notifier = TickerMode.getValuesNotifier(context) as ValueNotifier<TickerModeData>;
-            return Align(child: child);
+            return TestFrame(child: child);
           },
         ),
       ),
@@ -133,7 +133,7 @@ void main() {
     expect(_hasListeners(notifier), isFalse);
     await tester.pumpWidget(tree(_loop(GlobalKey())));
     expect(_hasListeners(notifier), isTrue);
-    await tester.pumpWidget(tree(SizedBox()));
+    await tester.pumpWidget(tree(TestBox()));
     expect(_hasListeners(notifier), isFalse);
     expect(tester.binding.transientCallbackCount, 0);
     await tester.pump();
@@ -148,7 +148,7 @@ void main() {
     await tester.pumpWidget(_host(child));
     await tester.pump(Duration(milliseconds: 20));
     expect(tester.binding.transientCallbackCount, 1);
-    await tester.pumpWidget(SizedBox());
+    await tester.pumpWidget(TestBox());
   });
 
   testWidgets('El 时钟传播 TickerMode.forceFrames 且禁用模式优先于强制帧', (tester) async {
@@ -170,6 +170,6 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(tester.binding.transientCallbackCount, 0);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpWidget(SizedBox());
+    await tester.pumpWidget(TestBox());
   });
 }

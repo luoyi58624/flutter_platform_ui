@@ -1,5 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElPopupGeometry, ElPopup, ElPopupState, ElPopupPlacement;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -78,8 +77,14 @@ Future<ElPopupGeometry> _pump(
               matchMinWidth: matchMinWidth,
               overlapTarget: overlapTarget,
               viewportPadding: viewportPadding,
-              builder: (_) => SizedBox(key: _panelKey, width: panel.width, height: panel.height),
-              child: const SizedBox.expand(key: _anchorKey),
+              builder: (_) => ElView(
+                key: _panelKey,
+                style: ElStyle(width: panel.width, height: panel.height),
+              ),
+              child: const ElView(
+                key: _anchorKey,
+                style: ElStyle(width: '100%', height: '100%'),
+              ),
             ),
           ),
         ],
@@ -349,29 +354,31 @@ void main() {
     var builds = 0;
     await tester.pumpWidget(
       ElTestApp(
-        home: SingleChildScrollView(
+        home: ElScroll(
           controller: scroll,
-          child: SizedBox(
-            height: 1400,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 200,
-                  top: 220,
-                  child: ElPopup(
-                    key: popup,
-                    offset: const Offset(0, 8),
-                    builder: (context) {
-                      expect(ElPopup.of(context), same(popup.currentState));
-                      builds++;
-                      return const SizedBox(key: _panelKey, width: 180, height: 100);
-                    },
-                    child: const SizedBox(width: 100, height: 40),
+          children: [
+            ElView(
+              style: ElStyle(height: 1400),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 200,
+                    top: 220,
+                    child: ElPopup(
+                      key: popup,
+                      offset: const Offset(0, 8),
+                      builder: (context) {
+                        expect(ElPopup.of(context), same(popup.currentState));
+                        builds++;
+                        return const ElView(key: _panelKey, style: ElStyle(width: 180, height: 100));
+                      },
+                      child: const ElView(style: ElStyle(width: 100, height: 40)),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

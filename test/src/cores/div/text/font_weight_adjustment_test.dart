@@ -1,15 +1,16 @@
 import 'package:android_system_font_weight/android_system_font_weight.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
 Widget _host(Widget child) => Directionality(
   textDirection: .ltr,
   child: MediaQuery(
     data: MediaQueryData(),
-    child: Align(alignment: .topLeft, child: child),
+    child: TestFrame(alignment: .topLeft, child: child),
   ),
 );
 

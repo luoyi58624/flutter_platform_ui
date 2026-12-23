@@ -1,7 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/view_test_api.dart';
+import '../../../../../support/layout.dart';
 
 void main() {
   for (final fill in ElAnimationFillMode.values) {
@@ -10,7 +10,7 @@ void main() {
         final key = GlobalKey();
         Widget build(List<ElAnimation>? animations) => Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: ElView(
               key: key,

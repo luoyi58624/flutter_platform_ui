@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show TickerModeData;
+import '../../../../official_widgets.dart' show TickerModeData;
 
 import '../dimension.dart';
 

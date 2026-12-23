@@ -1,18 +1,17 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSelectionController, ElDocsSelection, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 import '../support/selection.dart' show selectionRoots;
 
 Widget _host(Widget child) => ElTestApp(
-  home: Align(
-    alignment: Alignment.topLeft,
-    child: SizedBox(width: 400, height: 200, child: child),
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: ElView(style: ElStyle(width: 400, height: 200), child: child),
   ),
 );
 
@@ -60,7 +59,7 @@ void main() {
               controller: scroll,
               scrollCacheExtent: .pixels(cache),
               slivers: [
-                SliverList.builder(
+                MountedSliver(
                   itemCount: 120,
                   itemBuilder: (_, index) {
                     builds++;
@@ -118,10 +117,10 @@ void main() {
             controller: scroll,
             scrollCacheExtent: .pixels(0),
             slivers: [
-              SliverList.builder(
+              MountedSliver(
                 itemCount: 120,
-                itemBuilder: (_, index) => Padding(
-                  padding: EdgeInsets.zero,
+                itemBuilder: (_, index) => ElView(
+                  style: ElStyle(padding: EdgeInsets.zero),
                   child: ElView(key: ValueKey(index), style: ElStyle(height: 40), child: 'row-$index'),
                 ),
               ),
@@ -158,7 +157,7 @@ void main() {
             controller: scroll,
             scrollCacheExtent: .pixels(0),
             slivers: [
-              SliverList.builder(
+              MountedSliver(
                 itemCount: 120,
                 itemBuilder: (_, index) =>
                     ElView(key: ValueKey(index), style: ElStyle(height: 40), child: 'row-$index'),

@@ -1,14 +1,16 @@
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/stack/index.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/layout.dart';
 
 Widget _app(Widget child) {
   return Directionality(
     textDirection: .ltr,
-    child: Align(
+    child: TestFrame(
       alignment: .topLeft,
-      child: SizedBox(width: 120, height: 120, child: child),
+      child: TestBox(width: 120, height: 120, child: child),
     ),
   );
 }

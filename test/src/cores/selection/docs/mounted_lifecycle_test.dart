@@ -1,15 +1,12 @@
-import 'package:base_ui/src/cores/text/index.dart' show ElText;
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
 Widget _host(ElSelectionController selection, ValueNotifier<List<Widget>> children) => ElTestApp(
-  home: Align(
-    alignment: Alignment.topLeft,
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
     child: ElDocsSelection(
       controller: selection,
       child: ValueListenableBuilder<List<Widget>>(
@@ -26,10 +23,9 @@ void main() {
     final selection = ElSelectionController();
     final before = ElView(key: ValueKey('before'), child: 'before');
     final after = ElView(key: ValueKey('after'), child: 'after');
-    final preview = SizedBox(
+    final preview = ElView(
       key: const ValueKey('preview'),
-      width: 200,
-      height: 60,
+      style: ElStyle(width: 200, height: 60),
       child: ElView(child: codeText),
     );
     final children = ValueNotifier<List<Widget>>([before, after]);
@@ -52,7 +48,7 @@ void main() {
     children.value = [before, preview, after];
     await tester.pumpAndSettle();
     expect(selection.text, 'before\n$codeText\nafter');
-    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const ElView());
   });
 
   testWidgets('嵌套全选后只补入原选区两端之间的新成员', (tester) async {
@@ -111,7 +107,7 @@ void main() {
             valueListenable: expanded,
             builder: (_, show, _) {
               if (appendToParagraph) return ElText(show ? 'body\n\nextra details' : 'body');
-              return show ? const ElText('extra details') : const SizedBox.shrink();
+              return show ? const ElText('extra details') : const ElView(style: ElStyle(width: 0, height: 0));
             },
           ),
         ],

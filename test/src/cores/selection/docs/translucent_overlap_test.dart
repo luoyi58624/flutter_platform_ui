@@ -1,14 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
-
-import '../../div/support/view_test_api.dart' show ElRenderView;
 import '../support/el_test_app.dart';
 
 /// 半透明选区矩形重叠回归：相邻行选区带的垂直交叠在半透明背景下形成深色重叠带。
@@ -31,7 +27,10 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
+          child: child,
+        ),
       ),
     );
   }
@@ -47,9 +46,10 @@ void main() {
     const key = Key('multi');
     await tester.pumpWidget(
       app(
-        SizedBox(
-          width: 140, // 强制 3+ 行
-          child: ElDocsSelection(
+        ElView(
+          style: ElStyle(width: 140),
+          child: // 强制 3+ 行
+          ElDocsSelection(
             controller: controller,
             child: const ElView(
               key: key,
@@ -94,8 +94,8 @@ void main() {
     const secondKey = Key('second');
     await tester.pumpWidget(
       app(
-        SizedBox(
-          width: 260,
+        ElView(
+          style: ElStyle(width: 260),
           child: ElDocsSelection(
             controller: controller,
             child: const Column(
@@ -141,9 +141,10 @@ void main() {
     const key = Key('rich');
     await tester.pumpWidget(
       app(
-        SizedBox(
-          width: 140, // 强制多行
-          child: ElDocsSelection(
+        ElView(
+          style: ElStyle(width: 140),
+          child: // 强制多行
+          ElDocsSelection(
             controller: controller,
             child: const ElView(
               key: key,

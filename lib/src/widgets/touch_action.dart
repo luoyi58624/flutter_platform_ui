@@ -4,10 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox, RendererBinding;
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 
 import '../cores/div/event/event.dart';
+import '../cores/div/index.dart' show ElView;
 import '../cores/div/render/view.dart';
+import '../official_widgets.dart';
 import '../utils/haptics.dart';
 
 /// 让同一组操作支持按住滑选，松手时执行当前项。
@@ -228,7 +229,13 @@ class _TouchActionState extends State<ElTouchActionScope> with SingleTickerProvi
   @override
   Widget build(BuildContext context) => _TouchActionRegion(
     owner: this,
-    child: Listener(onPointerDown: _gesture.addPointer, child: widget.child),
+    child: ElView(
+      event: ElEvent(
+        behavior: .deferToChild,
+        onPointerDown: (e) => _gesture.addPointer(e.pointerEvent as PointerDownEvent),
+      ),
+      child: widget.child,
+    ),
   );
 }
 

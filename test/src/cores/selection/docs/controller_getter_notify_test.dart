@@ -1,6 +1,4 @@
-import 'package:base_ui/src/cores/text/index.dart' show ElText;
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -79,7 +77,7 @@ void main() {
     await tester.pump();
     expect(controller.text, 'alpha');
     controller.dispose();
-    await tester.pumpWidget(ElTestApp(home: SizedBox.shrink()));
+    await tester.pumpWidget(ElTestApp(home: ElView(style: ElStyle(width: 0, height: 0))));
     await tester.pump();
     expect(tester.takeException(), isNull);
   });

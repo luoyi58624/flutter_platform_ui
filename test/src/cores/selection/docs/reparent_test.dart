@@ -1,9 +1,9 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
 import '../../div/support/reparent.dart';
+import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
 /// 重挂（临时离树、同帧 attach 回来）不得结算选区的在途指针交互。
@@ -19,7 +19,10 @@ void main() {
   const text = 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike';
 
   Widget host(Widget child) => ElTestApp(
-    home: Align(alignment: Alignment.topLeft, child: child),
+    home: ElView(
+      style: ElStyle(alignment: Alignment.topLeft),
+      child: child,
+    ),
   );
 
   Widget selectable({required Key key, ElSelectionController? controller, required String body}) => ElDocsSelection(

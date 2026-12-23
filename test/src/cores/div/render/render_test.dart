@@ -4,29 +4,29 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' show Codec;
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/style/inheritance/inheritable_node.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:base_ui/src/cores/div/style/internal/bit_mask.dart';
-import 'package:base_ui/src/cores/div/style/inheritance/inheritable_node.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-import 'paint_recording.dart';
-
-import '../support/view_test_api.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
+import '../support/view_test_api.dart';
+import 'paint_recording.dart';
 
 Widget _viewport(Widget child) => MediaQuery(
   data: const MediaQueryData(size: Size(800, 600)),
   child: Directionality(
     textDirection: TextDirection.ltr,
-    child: Align(alignment: Alignment.topLeft, child: child),
+    child: TestFrame(alignment: Alignment.topLeft, child: child),
   ),
 );
 
 Widget _app(Widget child) => ElTestApp(
-  home: Align(alignment: Alignment.topLeft, child: child),
+  home: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
 const _instant = [ElTransition.all(Duration.zero)];
@@ -151,7 +151,7 @@ class _InheritStub implements InheritableNode {
 
 Widget _hitOverflowBoundsApp(Widget child) {
   return ElTestApp(
-    home: Align(alignment: .topLeft, child: child),
+    home: TestFrame(alignment: .topLeft, child: child),
   );
 }
 
@@ -184,7 +184,7 @@ class _RenderHost extends RenderProxyBox {
 Widget _tree(ElRenderView Function() create, {ElStyle? ancestorStyle}) {
   return Directionality(
     textDirection: TextDirection.ltr,
-    child: Center(
+    child: TestFrame(
       child: ElView(
         style: ancestorStyle,
         // LeafRenderObjectWidget 同类型复用 element 时不会重跑 createRenderObject，
@@ -201,9 +201,9 @@ void main() {
   _shadowExtensionTests();
   group('组合场景', () {
     Widget shell(Widget child) => ElTestApp(
-      home: Align(
+      home: TestFrame(
         alignment: Alignment.topLeft,
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 400, maxHeight: 1000), child: child),
+        child: TestBox(constraints: const BoxConstraints(maxWidth: 400, maxHeight: 1000), child: child),
       ),
     );
 
@@ -436,32 +436,34 @@ void main() {
           tester,
           ElView(
             style: const ElStyle(fontSize: 13),
-            child: SingleChildScrollView(
+            child: ElScroll(
               scrollDirection: Axis.horizontal,
               padding: const .symmetric(vertical: 8),
-              child: Row(
-                spacing: 16,
-                children: [
-                  ElView(
-                    key: key,
-                    style: ElStyle(
-                      height: 64,
-                      bgColor: Color(0xFFFFFFFF),
-                      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
-                      border: .only(borderBottom: ElBorderSide.none),
-                      borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-                      alignment: Alignment.center,
-                      padding: const .symmetric(horizontal: 16),
-                      transition: const [ElTransition.all()],
-                      onDark: _darkBase,
-                      onHover: const ElStyle(
-                        border: .only(borderBottom: ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
+              children: [
+                Row(
+                  spacing: 16,
+                  children: [
+                    ElView(
+                      key: key,
+                      style: ElStyle(
+                        height: 64,
+                        bgColor: Color(0xFFFFFFFF),
+                        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
+                        border: .only(borderBottom: ElBorderSide.none),
+                        borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
+                        alignment: Alignment.center,
+                        padding: const .symmetric(horizontal: 16),
+                        transition: const [ElTransition.all()],
+                        onDark: _darkBase,
+                        onHover: const ElStyle(
+                          border: .only(borderBottom: ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
+                        ),
                       ),
+                      child: 'border-bottom',
                     ),
-                    child: 'border-bottom',
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
           ),
         );
@@ -610,7 +612,7 @@ void main() {
   group('背景图片生命周期', () {
     Widget shell(Widget child) => ElTestApp(
       home: ElTestScaffold(
-        body: Align(alignment: Alignment.topLeft, child: child),
+        body: TestFrame(alignment: Alignment.topLeft, child: child),
       ),
     );
 
@@ -624,7 +626,7 @@ void main() {
           shell(
             const ElView(
               style: ElStyle(width: 100, height: 100, backgroundImage: image),
-              child: SizedBox(),
+              child: TestBox(),
             ),
           ),
         );
@@ -639,7 +641,7 @@ void main() {
           shell(
             const ElView(
               style: ElStyle(width: 100, height: 100, backgroundImage: image),
-              child: SizedBox(),
+              child: TestBox(),
             ),
           ),
         );
@@ -658,7 +660,7 @@ void main() {
           shell(
             const ElView(
               style: ElStyle(width: 100, height: 100, backgroundImage: imageA),
-              child: SizedBox(),
+              child: TestBox(),
             ),
           ),
         );
@@ -671,7 +673,7 @@ void main() {
           shell(
             const ElView(
               style: ElStyle(width: 100, height: 100, backgroundImage: imageB),
-              child: SizedBox(),
+              child: TestBox(),
             ),
           ),
         );
@@ -688,7 +690,7 @@ void main() {
           shell(
             const ElView(
               style: ElStyle(width: 100, height: 100, backgroundImage: image),
-              child: SizedBox(),
+              child: TestBox(),
             ),
           ),
         );
@@ -696,7 +698,7 @@ void main() {
         expect((r.paintControllerForTest?.bgImagePainter), isNotNull);
 
         // 移除 backgroundImage
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 100, height: 100), child: SizedBox())));
+        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 100, height: 100), child: TestBox())));
         await tester.pump();
         expect((r.paintControllerForTest?.bgImagePainter), isNull, reason: 'backgroundImage 移除后 painter 应清空');
         expect((r.paintControllerForTest?.bgImagePainterFor), isNull);
@@ -704,7 +706,7 @@ void main() {
 
       testWidgets('backgroundImage 从 null 到有：lazy create painter', (tester) async {
         // 初始无 backgroundImage
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 100, height: 100), child: SizedBox())));
+        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 100, height: 100), child: TestBox())));
         final r = render(tester);
         expect((r.paintControllerForTest?.bgImagePainter), isNull);
 
@@ -714,7 +716,7 @@ void main() {
           shell(
             const ElView(
               style: ElStyle(width: 100, height: 100, backgroundImage: image),
-              child: SizedBox(),
+              child: TestBox(),
             ),
           ),
         );
@@ -734,7 +736,7 @@ void main() {
                 backgroundImage: imageA,
                 onHover: ElStyle(backgroundImage: imageB),
               ),
-              child: SizedBox(),
+              child: TestBox(),
             ),
           ),
         );
@@ -834,10 +836,10 @@ void main() {
           _viewport(
             RepaintBoundary(
               key: boundaryKey,
-              child: SizedBox(
+              child: TestBox(
                 width: 120,
                 height: 90,
-                child: Center(
+                child: TestFrame(
                   child: ElView(
                     key: spinnerKey,
                     style: ElStyle(
@@ -983,7 +985,7 @@ void main() {
         data: const MediaQueryData(size: Size(800, 600)),
         child: Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(alignment: Alignment.topLeft, child: child),
+          child: TestFrame(alignment: Alignment.topLeft, child: child),
         ),
       );
 
@@ -1176,7 +1178,7 @@ void main() {
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: Align(
+            child: TestFrame(
               alignment: Alignment.topLeft,
               child: ElView(
                 key: key,
@@ -1301,7 +1303,7 @@ void main() {
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: Align(
+            child: TestFrame(
               alignment: Alignment.topLeft,
               child: ElView(
                 key: key,
@@ -1339,7 +1341,7 @@ void main() {
         Future<void> pumpWidth(double width) => tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: Align(
+            child: TestFrame(
               alignment: Alignment.topLeft,
               child: ElView(
                 key: key,
@@ -1373,7 +1375,7 @@ void main() {
           await tester.pumpWidget(
             Directionality(
               textDirection: TextDirection.ltr,
-              child: Align(
+              child: TestFrame(
                 alignment: Alignment.topLeft,
                 child: ElView(
                   key: key,
@@ -1507,7 +1509,7 @@ void main() {
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: RepaintBoundary(
-                child: Align(
+                child: TestFrame(
                   alignment: Alignment.topLeft,
                   child: ElView(
                     key: cardKey,
@@ -1553,7 +1555,7 @@ void main() {
         const sibling = Key('t31-sibling');
         await tester.pumpWidget(
           ElTestApp(
-            home: Align(
+            home: TestFrame(
               alignment: Alignment.topLeft,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1602,12 +1604,12 @@ void main() {
         const target = Key('t31-dry');
         await tester.pumpWidget(
           ElTestApp(
-            home: Align(
+            home: TestFrame(
               alignment: Alignment.topLeft,
               child: ElView(
                 key: target,
                 style: const ElStyle(padding: .all(10), border: .fromSide(ElBorderSide(borderWidth: 6))),
-                child: const SizedBox(width: 80, height: 30),
+                child: const TestBox(width: 80, height: 30),
               ),
             ),
           ),
@@ -1790,7 +1792,7 @@ void main() {
       await tester.pumpWidget(
         const ElTestApp(
           home: ElTestScaffold(
-            body: Center(
+            body: TestFrame(
               child: ElView(
                 style: ElStyle(
                   width: 80,
@@ -2588,16 +2590,21 @@ void main() {
     });
 
     test('门禁：Widget child 在构造现场拒收', () {
-      expect(() => ElRenderView(child: const SizedBox()), throwsAssertionError);
+      expect(() => ElRenderView(child: const TestBox()), throwsAssertionError);
     });
 
     test('门禁：hosted 的 setTextPayload 拒收 Widget，不静默丢弃', () {
       final label = ElRenderView(child: 'ok');
       addTearDown(label.dispose);
       // 构造门禁只守 child 参数；setter 通道此前把 Widget 归一成 null → 按钮静默变空
-      expect(() => label.updateContent(const SizedBox()), throwsAssertionError);
+      expect(() => label.updateContent(const TestBox()), throwsAssertionError);
       expect(
-        () => label.updateContent(Container(color: const Color(0xFF000000), child: const ElText('x'))),
+        () => label.updateContent(
+          ElView(
+            style: const ElStyle(bgColor: Color(0xFF000000)),
+            child: const ElText('x'),
+          ),
+        ),
         throwsAssertionError,
       );
       // 拒收不留副作用：原文本载荷仍在
@@ -2606,12 +2613,12 @@ void main() {
 
     test('门禁深检：嵌套 widget（Iterable 混排项 / WidgetSpan）也在现场拒收', () {
       // 此前只查顶层 is! Widget，这两种会溜进排版、死在 TextPainter 的洞数断言里
-      expect(() => ElRenderView(child: ['a', const SizedBox(), 'b']), throwsAssertionError);
+      expect(() => ElRenderView(child: ['a', const TestBox(), 'b']), throwsAssertionError);
       expect(
         () => ElRenderView(
           child: const TextSpan(
             text: 'a',
-            children: [WidgetSpan(child: SizedBox())],
+            children: [WidgetSpan(child: TestBox())],
           ),
         ),
         throwsAssertionError,
@@ -2620,7 +2627,7 @@ void main() {
       // setter 通道同一道闸
       final label = ElRenderView(child: 'ok');
       addTearDown(label.dispose);
-      expect(() => label.updateContent(['x', const SizedBox()]), throwsAssertionError);
+      expect(() => label.updateContent(['x', const TestBox()]), throwsAssertionError);
       expect((label.content is TextEngine), isTrue, reason: '拒收不留副作用');
     });
 
@@ -2650,38 +2657,38 @@ void main() {
       await tester.pumpWidget(
         const Directionality(
           textDirection: TextDirection.ltr,
-          child: Center(
-            // ElViewElement 会把混排里的 widget 抽成 placeholders 充气——深检的
-            // !_hosted 早退必须放行这条路径
-            child: ElView(
-              style: ElStyle(fontSize: 14, lineHeight: 1.0),
-              child: ['行内', SizedBox(width: 20, height: 10), '混排'],
-            ),
+          child: TestFrame(
+            child: // ElViewElement 会把混排里的 widget 抽成 placeholders 充气——深检的
+                // !_hosted 早退必须放行这条路径
+                ElView(
+                  style: ElStyle(fontSize: 14, lineHeight: 1.0),
+                  child: ['行内', TestBox(width: 20, height: 10), '混排'],
+                ),
           ),
         ),
       );
 
       expect(tester.takeException(), isNull);
-      expect(tester.renderObject<RenderBox>(find.byType(SizedBox)).size, const Size(20, 10));
+      expect(tester.renderObject<RenderBox>(find.byType(TestBox)).size, const Size(20, 10));
     });
 
     testWidgets('element 路径不受门禁影响：Widget 子照常充气挂载', (tester) async {
       await tester.pumpWidget(
         const Directionality(
           textDirection: TextDirection.ltr,
-          child: Center(
+          child: TestFrame(
             child: ElView(
               style: ElStyle(width: 40, height: 40),
               // ElViewElement → setTextPayload(Widget) 合法：归一为 null 表示"不进文本
               // 引擎"，widget 子由 element 正常充气。hosted 的 assert 不得误伤这条路径
-              child: SizedBox(width: 20, height: 20),
+              child: TestBox(width: 20, height: 20),
             ),
           ),
         ),
       );
 
       expect(tester.takeException(), isNull);
-      expect(tester.renderObject<RenderBox>(find.byType(SizedBox)).size, const Size(20, 20));
+      expect(tester.renderObject<RenderBox>(find.byType(TestBox)).size, const Size(20, 20));
     });
   });
 
@@ -2845,7 +2852,7 @@ void main() {
     Future<void> pumpStyled(WidgetTester tester, ElStyle style, {Widget? child}) async {
       await tester.pumpWidget(
         ElTestApp(
-          home: Center(
+          home: TestFrame(
             child: ElView(
               style: style,
               child: child ?? const ElView(child: 'hello'),
@@ -3651,7 +3658,7 @@ void _shadowExtensionTests() {
             child: Builder(
               builder: (_) {
                 builds++;
-                return SizedBox();
+                return TestBox();
               },
             ),
           ),

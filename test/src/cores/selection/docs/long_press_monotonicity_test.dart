@@ -1,9 +1,8 @@
 // 长按触发前后逐帧采样选区、端点和 dragInfo，锁定逻辑状态只单向进入选中态。
-import '../../div/support/view_test_api.dart';
-
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
 void main() {
@@ -14,12 +13,12 @@ void main() {
       ElTestApp(
         home: Directionality(
           textDirection: .ltr,
-          child: Align(
-            alignment: .topLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 200),
-              child: SizedBox(
-                width: 360,
+          child: ElView(
+            style: ElStyle(alignment: .topLeft),
+            child: ElView(
+              style: ElStyle(padding: const EdgeInsets.only(top: 200)),
+              child: ElView(
+                style: ElStyle(width: 360),
                 child: ElDocsSelection(
                   controller: controller,
                   child: const ElView(
@@ -37,11 +36,11 @@ void main() {
     final origin = tester.getTopLeft(find.byType(ElDocsSelection));
     final endpointsLog = <String>[];
     final dragLog = <String>[];
-    render.endpointsListenable.addListener(() {
-      endpointsLog.add(render.endpointsListenable.value == null ? 'null' : 'set');
+    render.session.endpointsListenable.addListener(() {
+      endpointsLog.add(render.session.endpointsListenable.value == null ? 'null' : 'set');
     });
-    render.dragInfoListenable.addListener(() {
-      dragLog.add(render.dragInfoListenable.value == null ? 'null' : 'set');
+    render.session.dragInfoListenable.addListener(() {
+      dragLog.add(render.session.dragInfoListenable.value == null ? 'null' : 'set');
     });
 
     final gesture = await tester.startGesture(origin + const Offset(40, 14), kind: .touch);

@@ -10,7 +10,7 @@ import 'package:flutter/services.dart'
         PointerEnterEventListener,
         PointerExitEventListener,
         MouseTrackerAnnotation;
-import 'package:flutter/widgets.dart' show Element, TickerModeData;
+import '../../../official_widgets.dart' show Element, TickerModeData;
 
 import '../foucs/util.dart' show ElFocusReason;
 import '../style/internal/benchmark_probe.dart';

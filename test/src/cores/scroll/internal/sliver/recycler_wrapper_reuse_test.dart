@@ -1,8 +1,7 @@
-import 'package:base_ui/base_ui.dart' show ElSliverList, ElText;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary, ScrollCacheExtent;
 import 'package:flutter/semantics.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../div/support/el_finders.dart' show ElTextFinders;
@@ -31,7 +30,7 @@ ScrollController _setup(WidgetTester tester) {
 }
 
 Widget _scroll(ScrollController controller, Widget sliver) =>
-    CustomScrollView(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
+    ElScroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
 
 Map<Element, Widget> _stateWrappers(Element item) {
   final result = <Element, Widget>{};
@@ -56,7 +55,7 @@ List<int> _semanticIndices(WidgetTester tester) {
     });
   }
 
-  visit(tester.getSemantics(find.byType(CustomScrollView)));
+  visit(tester.getSemantics(find.byType(ElScroll)));
   return result;
 }
 
@@ -79,10 +78,13 @@ void main() {
                 bindings.add(index);
                 final key = UniqueKey();
                 keys.add(key);
-                return SizedBox(
+                return ElView(
                   key: key,
-                  height: 240,
-                  child: Center(child: ElText('展示数据相同')),
+                  style: ElStyle(height: 240),
+                  child: ElView(
+                    style: ElStyle(alignment: Alignment.center),
+                    child: ElText('展示数据相同'),
+                  ),
                 );
               },
             ),
@@ -126,7 +128,7 @@ void main() {
         expect(find.elText('展示数据相同').hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
-      await tester.pumpWidget(SizedBox.shrink());
+      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     } finally {
       debugOnRebuildDirtyWidget = previous;
       semantics.dispose();
@@ -143,7 +145,7 @@ void main() {
       itemCount: 20,
       itemBuilder: (context, _) {
         factoryCalls++;
-        return SizedBox(key: itemKey, height: 240, child: ElText(_LabelScope.of(context)));
+        return ElView(key: itemKey, style: ElStyle(height: 240), child: ElText(_LabelScope.of(context)));
       },
     );
     final scroll = _scroll(controller, sliver);
@@ -164,7 +166,7 @@ void main() {
 
     label.value = '新环境';
     await tester.pump();
-    expect(tester.widget(find.byType(CustomScrollView)), same(scroll));
+    expect(tester.widget(find.byType(ElScroll)), same(scroll));
     expect(tester.widget(find.byWidgetPredicate((widget) => widget is ElSliverList)), same(sliver));
     expect(factoryCalls, 2);
     expect(find.elText('旧环境'), findsNothing);
@@ -173,7 +175,7 @@ void main() {
     expect(tester.renderObject(find.byKey(itemKey)), same(render));
     expect(controller.offset, 0);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
   });
 
   testWidgets('父级改变条目数或构建器时内容按新数据重建，状态包装不逐层更新', (tester) async {
@@ -187,7 +189,7 @@ void main() {
       if (listened.add(index)) index.addListener(() => notifications++);
       return ValueListenableBuilder<int>(
         valueListenable: index,
-        builder: (_, value, _) => SizedBox(height: 60, child: ElText(records.value[value])),
+        builder: (_, value, _) => ElView(style: ElStyle(height: 60), child: ElText(records.value[value])),
       );
     }
 
@@ -240,7 +242,7 @@ void main() {
       setOuter(
         () => builder = (_, index) => ValueListenableBuilder<int>(
           valueListenable: index,
-          builder: (_, value, _) => SizedBox(height: 60, child: ElText('b$value')),
+          builder: (_, value, _) => ElView(style: ElStyle(height: 60), child: ElText('b$value')),
         ),
       );
       await tester.pump();
@@ -254,7 +256,7 @@ void main() {
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
   });
 
   testWidgets('切换重绘边界与语义索引开关时更新已挂载条目', (tester) async {
@@ -270,7 +272,7 @@ void main() {
             addSemanticIndexes: indexes,
             itemBuilder: (_, index) => ValueListenableBuilder<int>(
               valueListenable: index,
-              builder: (_, value, _) => SizedBox(height: 240, child: ElText('item $value')),
+              builder: (_, value, _) => ElView(style: ElStyle(height: 240), child: ElText('item $value')),
             ),
           ),
         ),
@@ -299,7 +301,7 @@ void main() {
       expect(_semanticIndices(tester), [0]);
       expect(boundary(), isTrue);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(SizedBox.shrink());
+      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     } finally {
       semantics.dispose();
     }

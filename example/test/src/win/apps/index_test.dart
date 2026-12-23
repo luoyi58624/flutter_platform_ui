@@ -1,8 +1,9 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:example/main.dart';
-import 'package:example/src/win/windows/index.dart';
+import 'package:example/src/examples/win/windows/index.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../test_app.dart';
 
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
@@ -11,7 +12,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 780);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     desktop = tester.widget<WinWindowManager>(find.byType(WinWindowManager)).controller;
   }
 

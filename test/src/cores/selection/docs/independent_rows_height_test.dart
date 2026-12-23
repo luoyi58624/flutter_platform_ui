@@ -1,11 +1,9 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
@@ -14,10 +12,10 @@ void main() {
     final controller = ElSelectionController();
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: .topLeft,
-          child: SizedBox(
-            width: 1200,
+        home: ElView(
+          style: ElStyle(alignment: .topLeft),
+          child: ElView(
+            style: ElStyle(width: 1200),
             child: ElDocsSelection(
               controller: controller,
               child: const ElView(
@@ -110,8 +108,8 @@ void main() {
     const lowerKey = ValueKey<String>('lower');
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: .topLeft,
+        home: ElView(
+          style: ElStyle(alignment: .topLeft),
           child: ElDocsSelection(
             controller: controller,
             child: Column(
@@ -120,8 +118,8 @@ void main() {
                 const ElView(style: ElStyle(fontSize: 12, lineHeight: 1.5), child: '上方独立文本'),
                 // 让下方节点的首行带与上方末行带有 1px 交叠；旧 root seam
                 // 算法会把它的 top 从 0 改成 1，直接压缩选区带高度。
-                Transform.translate(
-                  offset: Offset(0, -1),
+                ElView(
+                  style: ElStyle(transform: ElTransform.translate(0, -1)),
                   child: ElView(key: lowerKey, style: ElStyle(fontSize: 12, lineHeight: 1.5), child: '下方独立文本'),
                 ),
               ],

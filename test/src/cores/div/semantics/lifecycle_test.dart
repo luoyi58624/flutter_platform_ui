@@ -1,11 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElSemantics, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/semantics.dart';
 
 const _target = ValueKey('lifecycle-target');
@@ -20,7 +19,7 @@ class _ListenerProbe<T> extends ValueNotifier<T> {
 
 Widget _host(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
-  child: Align(alignment: Alignment.topLeft, child: child),
+  child: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
 List<String> _labels(ElSemanticsTestBinding binding) => [
@@ -96,7 +95,7 @@ void main() {
             child: child,
           ),
           'offstage' => Offstage(offstage: hidden, child: child),
-          _ => hidden ? const SizedBox.shrink() : child,
+          _ => hidden ? const TestBox(width: 0, height: 0) : child,
         };
         return _host(child);
       }
@@ -180,7 +179,7 @@ void main() {
                   container: true,
                   label: 'item-$i',
                   sortKey: OrdinalSortKey((reverse ? 2 - i : i).toDouble()),
-                  child: const SizedBox(width: 60, height: 40),
+                  child: const TestBox(width: 60, height: 40),
                 )
               else
                 ElView(
@@ -215,13 +214,13 @@ void main() {
     for (final container in [false, true]) {
       if (official && !container) continue;
       Widget tree(bool blocked) {
-        final content = SizedBox(
+        final content = TestBox(
           width: 200,
           height: 100,
           child: Stack(
             children: [
               if (official)
-                Semantics(container: true, label: 'behind', child: const SizedBox(width: 100, height: 60))
+                Semantics(container: true, label: 'behind', child: const TestBox(width: 100, height: 60))
               else
                 ElView(
                   semantics: ElSemantics(container: true, label: 'behind'),
@@ -230,7 +229,7 @@ void main() {
               if (official)
                 BlockSemantics(
                   blocking: blocked,
-                  child: Semantics(container: true, label: 'front', child: const SizedBox(width: 100, height: 60)),
+                  child: Semantics(container: true, label: 'front', child: const TestBox(width: 100, height: 60)),
                 )
               else
                 ElView(
@@ -373,7 +372,7 @@ void main() {
     second.value = 'latest';
     await tester.pump();
     expect(_labels(binding), ['latest']);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
     expect(first.hasActiveListeners, isFalse);
     expect(second.hasActiveListeners, isFalse);
     expect(binding.reachableNodes.where((node) => node.label.isNotEmpty), isEmpty);
@@ -396,7 +395,7 @@ void main() {
                 key: ValueKey('parent-$i'),
                 semantics: ElSemantics(container: true, explicitChildNodes: true, label: 'parent-$i'),
                 style: ElStyle(width: 150, height: 80, padding: EdgeInsets.all(i == 0 ? 8 : 20)),
-                child: right == (i == 1) ? child : const SizedBox.shrink(),
+                child: right == (i == 1) ? child : const TestBox(width: 0, height: 0),
               ),
           ],
         ),

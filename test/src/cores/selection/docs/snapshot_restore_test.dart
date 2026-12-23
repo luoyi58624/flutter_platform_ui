@@ -1,7 +1,6 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSelectionController, ElDocsSelection, ElView;
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../support/selection.dart';
 
@@ -25,11 +24,10 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: 320,
-            height: 180,
+        child: ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
+          child: ElView(
+            style: ElStyle(width: 320, height: 180),
             child: ElDocsSelection(
               controller: controller,
               onSelectionChanged: changes.add,
@@ -38,17 +36,17 @@ void main() {
                 children: [
                   ValueListenableBuilder<double>(
                     valueListenable: inset,
-                    builder: (context, top, child) => Padding(
-                      padding: EdgeInsets.only(top: top),
+                    builder: (context, top, child) => ElView(
+                      style: ElStyle(padding: EdgeInsets.only(top: top)),
                       child: child,
                     ),
                     child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ElView(child: first),
-                        SizedBox(height: 80),
+                        ElView(style: ElStyle(height: 80)),
                         ElView(child: 'second document node'),
-                        SizedBox(height: 500),
+                        ElView(style: ElStyle(height: 500)),
                       ],
                     ),
                   ),

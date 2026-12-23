@@ -1,10 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
-
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 void main() {
@@ -18,7 +16,7 @@ void main() {
 
   Future<void> host(WidgetTester tester, Widget child) => tester.pumpWidget(
     ElTestApp(
-      home: ElTestScaffold(body: Center(child: child)),
+      home: ElTestScaffold(body: TestFrame(child: child)),
     ),
   );
 
@@ -282,7 +280,7 @@ void main() {
         node.unfocus();
         await tester.pump();
       } else {
-        await host(tester, reset == 'disabled' ? keyTarget(node, () => taps++, disabled: true) : SizedBox());
+        await host(tester, reset == 'disabled' ? keyTarget(node, () => taps++, disabled: true) : TestBox());
         await host(tester, keyTarget(node, () => taps++));
       }
       await focus(tester, node);

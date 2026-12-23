@@ -1,0 +1,672 @@
+import 'dart:math' as math;
+
+import 'package:base_ui/base_ui.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/layout.dart';
+import '../div/support/semantics.dart';
+
+Widget _host(Widget child) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: ScrollConfiguration(
+    behavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
+    child: TestFrame(child: TestBox(width: 240, height: 160, child: child)),
+  ),
+);
+
+Finder _row(Object value) => find.byKey(ValueKey<Object>(value));
+
+// 测试内容由树的 builder 根据 value 提供，不再放回菜单模型。
+final _builders = <Object, WidgetBuilder>{};
+Widget? _content(BuildContext context, ElMenuModel node) => _builders[node.value]?.call(context);
+
+ElMenuModel _node(Object value, {List<ElMenuModel> children = const [], double? width, WidgetBuilder? builder}) {
+  if (builder != null) {
+    _builders[value] = builder;
+  } else if (width != null) {
+    _builders[value] = (_) => TestBox(width: width, child: ElText('node $value'));
+  } else {
+    _builders.remove(value);
+  }
+  return ElMenuModel(value: value, label: 'node $value', children: children);
+}
+
+Future<void> _pump(WidgetTester tester, ElTreeController controller, {ElTreeEvent? event}) => tester.pumpWidget(
+  _host(ElTreeView(builder: _content, controller: controller, event: event ?? const ElTreeEvent())),
+);
+
+void main() {
+  final binding = ElSemanticsTestBinding();
+  setUp(binding.resetSemanticsRecords);
+  setUp(_builders.clear);
+
+  test('样式支持局部复制、数值尺寸和显式清空高度', () {
+    const row = ElStyle(color: Color(0xff123456));
+    const style = ElTreeStyle(height: 120, row: row);
+    final copied = style.copyWith(height: null, rowHeight: 40, indent: 20);
+    expect(copied.height, isNull);
+    expect(copied.rowHeight, 40);
+    expect(copied.indent, 20);
+    expect(identical(copied.row, row), isTrue);
+    expect(style.height, 120);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  test('展开投影保留深度、隐藏选择和后代展开状态，替换数据清理失效值', () {
+    final controller = ElTreeController(
+      items: [
+        _node(
+          'root',
+          children: [
+            _node('branch', children: [_node('leaf')]),
+          ],
+        ),
+      ],
+      expandedKeys: ['root', 'branch'],
+      selectedKey: 'leaf',
+    );
+    addTearDown(controller.dispose);
+    expect(controller.visibleNodes.map((row) => row.depth), [0, 1, 2]);
+    final projection = controller.visibleNodes;
+    controller.selectedKey = 'branch';
+    expect(identical(projection, controller.visibleNodes), isTrue);
+    controller.selectedKey = 'leaf';
+    controller.collapse('root');
+    expect(controller.visibleNodes.length, 1);
+    expect(controller.selectedKey, 'leaf');
+    controller.expand('root');
+    expect(controller.visibleNodes.length, 3);
+    controller.items = [
+      _node('root', children: [_node('new')]),
+    ];
+    expect(controller.expandedKeys, {'root'});
+    expect(controller.selectedKey, isNull);
+    expect(controller.visibleNodes.map((row) => row.node.value), ['root', 'new']);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  test('空值、重复值和循环节点在赋值时拒绝，保留原数据', () {
+    final controller = ElTreeController(items: [_node('ok')]);
+    addTearDown(controller.dispose);
+    expect(() => controller.items = [const ElMenuModel()], throwsArgumentError);
+    expect(() => controller.items = [_node('x'), _node('x')], throwsArgumentError);
+    final children = <ElMenuModel>[];
+    final cycle = _node('cycle', children: children);
+    children.add(cycle);
+    expect(() => controller.items = [cycle], throwsArgumentError);
+    expect(controller.items.single.value, 'ok');
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  test('深层目录使用迭代投影，不递归耗尽调用栈', () {
+    var node = _node(3000);
+    for (var index = 2999; index >= 0; index--) {
+      node = _node(index, children: [node]);
+    }
+    final controller = ElTreeController(items: [node])..expandAll();
+    addTearDown(controller.dispose);
+    expect(controller.visibleNodes.length, 3001);
+    expect(controller.visibleNodes.last.depth, 3000);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('一万个节点只构建视口和两行缓存，直接跳转不构建中间行', (tester) async {
+    final built = <int>[];
+    final controller = ElTreeController(
+      items: List.generate(
+        10000,
+        (index) => _node(
+          index,
+          builder: (_) {
+            built.add(index);
+            return ElText('row $index');
+          },
+        ),
+      ),
+    );
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    expect(built.length, lessThan(12));
+    expect(_row(0), findsOneWidget);
+    expect(_row(5000), findsNothing);
+    built.clear();
+    controller.verticalController.jumpTo(5000 * 32);
+    await tester.pump();
+    expect(_row(5000), findsOneWidget);
+    expect(_row(0), findsNothing);
+    expect(built.length, lessThan(16));
+    expect(built.every((index) => index >= 4998 && index <= 5007), isTrue);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('箭头只展开分支，整行空白选择节点，收起后卸载后代', (tester) async {
+    var childBuilds = 0;
+    final selections = <Object?>[];
+    final expansions = <bool>[];
+    final controller = ElTreeController(
+      items: [
+        ElMenuModel(
+          value: 'root',
+          label: 'root',
+          children: [
+            _node(
+              'leaf',
+              builder: (_) {
+                childBuilds++;
+                return const ElText('leaf');
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await _pump(
+      tester,
+      controller,
+      event: ElTreeEvent(
+        onSelected: (node) => selections.add(node.value),
+        onExpansionChanged: (_, expanded) => expansions.add(expanded),
+      ),
+    );
+    expect(childBuilds, 0);
+    final arrow = find.descendant(
+      of: _row('root'),
+      matching: find.byWidgetPredicate((widget) => widget is ElView && widget.semantics?.properties.button == true),
+    );
+    await tester.tap(arrow);
+    // 箭头注册了双击以隔离父行，单击按现有多击规则等待判定窗口。
+    await tester.pump(kDoubleTapTimeout);
+    expect(_row('leaf'), findsOneWidget);
+    expect(selections, isEmpty);
+    expect(expansions, [true]);
+    final rect = tester.getRect(_row('leaf'));
+    await tester.tapAt(Offset(rect.right - 10, rect.center.dy));
+    await tester.pump();
+    expect(controller.selectedKey, 'leaf');
+    expect(selections, ['leaf']);
+    expect(tester.getSize(_row('root')).width, 240);
+    await tester.tap(arrow);
+    await tester.pump(kDoubleTapTimeout);
+    expect(_row('leaf'), findsNothing);
+    expect(controller.selectedKey, 'leaf');
+    expect(expansions, [true, false]);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('宽节点自然测量，横移后命中正确，收起后修正双轴范围', (tester) async {
+    final controller = ElTreeController(
+      items: [_node('root', children: List.generate(100, (i) => _node(i, width: i == 99 ? 800 : 50)))],
+      expandedKeys: ['root'],
+    );
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
+    await tester.pump();
+    expect(controller.horizontalController.position.maxScrollExtent, greaterThan(600));
+    final before = tester.getTopLeft(_row(99)).dx;
+    controller.horizontalController.jumpTo(200);
+    await tester.pump();
+    expect(tester.getTopLeft(_row(99)).dx, closeTo(before - 200, 0.01));
+    final viewport = tester.getRect(find.byType(ElTreeView));
+    await tester.tapAt(Offset(viewport.center.dx, tester.getCenter(_row(99)).dy));
+    await tester.pump();
+    expect(controller.selectedKey, 99);
+    controller.collapse('root');
+    await tester.pump();
+    await tester.pump();
+    expect(controller.horizontalController.offset, 0);
+    expect(controller.verticalController.offset, 0);
+    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(controller.verticalController.position.maxScrollExtent, 0);
+    expect(_row('root'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('横向和纵向拖动各自滚动，滚轮共用同一视口', (tester) async {
+    final controller = ElTreeController(items: List.generate(100, (i) => _node(i, width: 700)));
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    final tree = find.byType(ElTreeView);
+    await tester.drag(tree, const Offset(-80, 0));
+    await tester.pumpAndSettle();
+    expect(controller.horizontalController.offset, greaterThan(40));
+    expect(controller.verticalController.offset, 0);
+    await tester.drag(tree, const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(controller.verticalController.offset, greaterThan(40));
+    final before = controller.verticalController.offset;
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: tester.getCenter(tree), scrollDelta: const Offset(0, 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.verticalController.offset, greaterThan(before));
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('长标签不折行，数据缩短后释放旧宽度', (tester) async {
+    final controller = ElTreeController(
+      items: [ElMenuModel(value: 'file', label: List.filled(30, 'directory/').join())],
+    );
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    expect(controller.horizontalController.position.maxScrollExtent, greaterThan(600));
+    controller.horizontalController.jumpTo(300);
+    await tester.pump();
+    controller.items = [_node('file')];
+    await tester.pump();
+    await tester.pump();
+    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(controller.horizontalController.offset, 0);
+    expect(tester.getSize(_row('file')).height, 32);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('方向键展开与父子导航，End 揭示虚拟尾行且保留焦点', (tester) async {
+    final controller = ElTreeController(
+      items: [
+        _node('root', children: [_node('leaf')]),
+        ...List.generate(100, (i) => _node(i)),
+      ],
+      selectedKey: 'root',
+    );
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    controller.focusNode = focus;
+    await tester.pumpWidget(_host(ElTreeView(builder: _content, controller: controller)));
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(controller.isExpanded('root'), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(controller.selectedKey, 'leaf');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(controller.selectedKey, 'root');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(controller.isExpanded('root'), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pump();
+    expect(controller.selectedKey, 99);
+    expect(_row(99), findsOneWidget);
+    expect(focus.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.pump();
+    expect(controller.selectedKey, 'root');
+    expect(controller.verticalController.offset, 0);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('语义暴露选择和展开动作，热重载保留状态', (tester) async {
+    final controller = ElTreeController(
+      items: [
+        _node('root', children: [_node('leaf')]),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    var semantics = tester.getSemantics(_row('root'));
+    expect(semantics.getSemanticsData().hasAction(SemanticsAction.expand), isTrue);
+    semantics.owner!.performAction(semantics.id, SemanticsAction.expand);
+    await tester.pump();
+    expect(_row('leaf'), findsOneWidget);
+    semantics = tester.getSemantics(_row('leaf'));
+    semantics.owner!.performAction(semantics.id, SemanticsAction.tap);
+    await tester.pump();
+    expect(controller.selectedKey, 'leaf');
+    await reassembleSemantics(tester);
+    expect(controller.selectedKey, 'leaf');
+    expect(controller.isExpanded('root'), isTrue);
+    semantics = tester.getSemantics(_row('root'));
+    expect(semantics.getSemanticsData().hasAction(SemanticsAction.collapse), isTrue);
+    semantics.owner!.performAction(semantics.id, SemanticsAction.collapse);
+    await tester.pump();
+    expect(_row('leaf'), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('替换控制器解绑旧监听，空数据可挂载并再次装入节点', (tester) async {
+    final old = ElTreeController(items: [_node('old')]);
+    final next = ElTreeController();
+    addTearDown(old.dispose);
+    addTearDown(next.dispose);
+    await _pump(tester, old);
+    await _pump(tester, next);
+    old.items = [_node('ignored')];
+    await tester.pump();
+    expect(_row('old'), findsNothing);
+    next.items = [_node('new')];
+    await tester.pump();
+    expect(_row('new'), findsOneWidget);
+    expect(_row('ignored'), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('样式高度可以独立限定视口', (tester) async {
+    final controller = ElTreeController(items: List.generate(30, (i) => _node(i)));
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: TestFrame(
+          child: TestBox(
+            width: 240,
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                ElTreeView(
+                  builder: _content,
+                  controller: controller,
+                  style: const ElTreeStyle(height: 128, tree: ElStyle(fontSize: 14)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(controller.verticalController.position.viewportDimension, 128);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('无需主题宿主，默认没有装饰，选中和悬停外观由调用方注入', (tester) async {
+    Color? contentColor;
+    final controller = ElTreeController(
+      items: [
+        _node(
+          'root',
+          builder: (context) {
+            contentColor = ElView.of(context).textStyle.color;
+            return const TestBox(width: 50, height: 16);
+          },
+          children: [_node('leaf')],
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    final tree = find.byType(ElTreeView);
+    final root = tester.widget<ElView>(find.descendant(of: tree, matching: find.byType(ElView)).first);
+    final row = tester.widget<ElView>(_row('root'));
+    expect(root.style?.bgColor, isNull);
+    expect(root.style?.border, isNull);
+    expect(root.style?.onFocusVisible, isNull);
+    expect(row.style?.bgColor, isNull);
+    expect(row.style?.onHover, isNull);
+    expect(row.style?.onSelected, isNull);
+
+    const selected = Color(0xff123456);
+    const hovered = Color(0xff654321);
+    const style = ElTreeStyle(
+      row: ElStyle(
+        onSelected: ElStyle(color: selected),
+        onHover: ElStyle(color: hovered),
+      ),
+      expand: ElStyle(color: Color(0xff345678)),
+    );
+    await tester.pumpWidget(_host(ElTreeView(builder: _content, controller: controller, style: style)));
+    controller.selectedKey = 'root';
+    await tester.pump();
+    expect(contentColor, selected);
+    controller.selectedKey = null;
+    await tester.pump();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(_row('root')));
+    await tester.pump();
+    expect(contentColor, hovered);
+    await mouse.removePointer();
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('高度未指定时按内容排版，空树不占高度', (tester) async {
+    final controller = ElTreeController(items: [_node('a'), _node('b')]);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: TestFrame(
+          child: TestBox(
+            width: 240,
+            child: Column(
+              mainAxisSize: .min,
+              children: [ElTreeView(builder: _content, controller: controller)],
+            ),
+          ),
+        ),
+      ),
+    );
+    final tree = find.byType(ElTreeView);
+    expect(tester.getSize(tree).height, 64);
+    expect(controller.verticalController.position.maxScrollExtent, 0);
+    controller.items = [];
+    await tester.pump();
+    expect(tester.getSize(tree).height, 0);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('控制器可更新焦点，RTL 方向键按父子关系导航', (tester) async {
+    final firstFocus = FocusNode();
+    final nextFocus = FocusNode();
+    final controller = ElTreeController(
+      items: [
+        _node('root', children: [_node('leaf')]),
+      ],
+      selectedKey: 'root',
+      focusNode: firstFocus,
+    );
+    addTearDown(controller.dispose);
+    addTearDown(firstFocus.dispose);
+    addTearDown(nextFocus.dispose);
+    await tester.pumpWidget(
+      _host(
+        Directionality(
+          textDirection: .rtl,
+          child: ElTreeView(builder: _content, controller: controller),
+        ),
+      ),
+    );
+    firstFocus.requestFocus();
+    await tester.pump();
+    controller.focusNode = nextFocus;
+    await tester.pump();
+    nextFocus.requestFocus();
+    await tester.pump();
+    expect(firstFocus.hasFocus, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(controller.isExpanded('root'), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(controller.selectedKey, 'leaf');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(controller.selectedKey, 'root');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(controller.isExpanded('root'), isFalse);
+    expect(nextFocus.hasPrimaryFocus, isTrue);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('行样式声明省略时标签截断在视口内，前缀放不下才产生横向范围', (tester) async {
+    final controller = ElTreeController(
+      items: [
+        ElMenuModel(value: 'file', label: List.filled(30, 'directory/').join()),
+        _node(
+          'a',
+          children: [
+            _node('b', children: [_node('c')]),
+          ],
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    Widget tree(double indent) => _host(
+      ElTreeView(
+        builder: _content,
+        controller: controller,
+        style: ElTreeStyle(
+          indent: indent,
+          row: const ElStyle(textOverflow: .ellipsis),
+        ),
+      ),
+    );
+    await tester.pumpWidget(tree(24));
+    final viewport = tester.getRect(find.byType(ElTreeView));
+    final label = find.descendant(of: _row('file'), matching: find.byType(ElView)).last;
+    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(tester.getRect(label).right, lessThanOrEqualTo(viewport.right - 12 + 0.01));
+    expect(tester.getRect(label).width, greaterThan(150));
+
+    // 第三层前缀为 8 + 12 + 2 × 100 + 24，再保留 48 的标签，超出 240 的部分可以横向滚动露出。
+    controller.expandAll();
+    await tester.pumpWidget(tree(100));
+    await tester.pump();
+    expect(controller.horizontalController.position.maxScrollExtent, closeTo(52, 0.01));
+    expect(tester.getRect(label).right, lessThanOrEqualTo(viewport.right - 12 + 52 + 0.01));
+    controller.collapse('a');
+    await tester.pump();
+    await tester.pump();
+    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('只改颜色的样式保留滚出视口的宽度，改缩进时重新测量', (tester) async {
+    final controller = ElTreeController(items: List.generate(100, (i) => _node(i, width: i == 0 ? 800 : 50)));
+    addTearDown(controller.dispose);
+    Widget tree(ElTreeStyle style) => _host(ElTreeView(builder: _content, controller: controller, style: style));
+    await tester.pumpWidget(tree(const ElTreeStyle()));
+    final wide = controller.horizontalController.position.maxScrollExtent;
+    expect(wide, greaterThan(600));
+    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
+    controller.horizontalController.jumpTo(300);
+    await tester.pump();
+    expect(_row(0), findsNothing);
+
+    const tinted = ElStyle(
+      color: Color(0xff123456),
+      onSelected: ElStyle(bgColor: Color(0xff654321)),
+    );
+    await tester.pumpWidget(tree(const ElTreeStyle(row: tinted)));
+    await tester.pump();
+    expect(controller.horizontalController.position.maxScrollExtent, wide);
+    expect(controller.horizontalController.offset, 300);
+
+    await tester.pumpWidget(tree(const ElTreeStyle(indent: 12, row: tinted)));
+    await tester.pump();
+    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(controller.horizontalController.offset, 0);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('展开箭头转向过渡，尺寸跟随 expand 的 iconSize，收起也有过渡', (tester) async {
+    final controller = ElTreeController(
+      items: [
+        _node('root', children: [_node('leaf')]),
+      ],
+    );
+    addTearDown(controller.dispose);
+    Widget tree({bool reduced = false}) => MediaQuery(
+      data: MediaQueryData(disableAnimations: reduced),
+      child: _host(
+        ElTreeView(
+          builder: _content,
+          controller: controller,
+          style: const ElTreeStyle(expand: ElStyle(iconSize: 16)),
+        ),
+      ),
+    );
+    await tester.pumpWidget(tree());
+    final arrow = find.descendant(of: _row('root'), matching: find.byType(CustomPaint));
+    // 读取最终绘制的箭头方向，包含祖先上的变换和动画中间值。
+    double turns() {
+      final box = tester.renderObject<RenderBox>(arrow);
+      final axis = box.localToGlobal(const Offset(1, 0)) - box.localToGlobal(Offset.zero);
+      return axis.direction / (2 * math.pi);
+    }
+
+    expect(tester.getSize(arrow), const Size(16, 16));
+    expect(turns(), 0);
+
+    controller.expand('root');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(turns(), allOf(greaterThan(0), lessThan(.25)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(turns(), closeTo(.25, 1e-6));
+
+    await tester.pumpWidget(tree(reduced: true));
+    controller.collapse('root');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(turns(), inExclusiveRange(0, .25));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(turns(), 0);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('当前菜单节点允许省略 children，前缀、选择通知和节点激活正常响应', (tester) async {
+    final calls = <String>[];
+    const icon = IconData(0x25b6);
+    final controller = ElTreeController(
+      items: [
+        ElMenuModel(
+          value: 'plain',
+          label: 'plain',
+          leading: const TestBox(key: ValueKey('prefix'), width: 16, height: 16),
+        ),
+        const ElMenuModel(value: 'icon', label: 'icon', leading: icon),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await _pump(
+      tester,
+      controller,
+      event: ElTreeEvent(
+        onSelected: (node) => calls.add('select ${node.value}'),
+        onNodeTap: (node) => calls.add('tap ${node.value}'),
+      ),
+    );
+    expect(controller.items.first.children, isNull);
+    expect(find.byKey(const ValueKey('prefix')), findsOneWidget);
+    expect(tester.widget<ElIcon>(find.byType(ElIcon)).child, icon);
+    await tester.tapAt(tester.getCenter(_row('plain')));
+    await tester.pump();
+    expect(controller.selectedKey, 'plain');
+    expect(calls, ['select plain', 'tap plain']);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(calls, ['select plain', 'tap plain', 'tap plain']);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('替换树的 builder 后清理离屏行宽度并修正横向位置', (tester) async {
+    final controller = ElTreeController(
+      items: List.generate(100, (i) => ElMenuModel(value: i, label: '$i')),
+    );
+    addTearDown(controller.dispose);
+    Widget tree(double firstWidth) => _host(
+      ElTreeView(
+        controller: controller,
+        builder: (_, node) => TestBox(width: node.value == 0 ? firstWidth : 50),
+      ),
+    );
+    await tester.pumpWidget(tree(800));
+    expect(controller.horizontalController.position.maxScrollExtent, greaterThan(600));
+    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
+    controller.horizontalController.jumpTo(300);
+    await tester.pump();
+    expect(_row(0), findsNothing);
+    await tester.pumpWidget(tree(50));
+    await tester.pump();
+    await tester.pump();
+    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(controller.horizontalController.offset, 0);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 1)));
+}

@@ -1,5 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/selection.dart';
@@ -16,7 +15,10 @@ const _style = ElStyle(fontSize: 20, lineHeight: 1);
 
 Widget _app(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
-  child: Align(alignment: Alignment.topLeft, child: child),
+  child: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: child,
+  ),
 );
 
 Widget _text(Key key, String text, {ElStyle style = _style}) => ElView(key: key, style: style, child: text);
@@ -37,7 +39,7 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: _column([_text(_a, 'alpha one'), const SizedBox(height: 40), _text(_b, 'bravo two')]),
+          child: _column([_text(_a, 'alpha one'), const ElView(style: ElStyle(height: 40)), _text(_b, 'bravo two')]),
         ),
       ),
     );
@@ -58,15 +60,14 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 200,
+        ElView(
+          style: ElStyle(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 60),
-              child: Align(
-                alignment: Alignment.topLeft,
+            child: ElView(
+              style: ElStyle(padding: const EdgeInsets.symmetric(vertical: 60)),
+              child: ElView(
+                style: ElStyle(alignment: Alignment.topLeft),
                 child: _column([_text(_a, 'alpha one'), _text(_b, 'bravo two')]),
               ),
             ),
@@ -104,9 +105,9 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(width: 200, child: _column([_text(l1, 'left one'), _text(l2, 'left two')])),
-            SizedBox(
-              width: 200,
+            ElView(style: ElStyle(width: 200), child: _column([_text(l1, 'left one'), _text(l2, 'left two')])),
+            ElView(
+              style: ElStyle(width: 200),
               child: _column([
                 _text(r1, 'right one'),
                 _text(r2, 'right two'),
@@ -174,7 +175,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 card(card1, c1l1, 'card one', c1l2, 'card more'),
-                const SizedBox(width: 20),
+                const ElView(style: ElStyle(width: 20)),
                 card(card2, c2l1, 'card two', c2l2, 'card last'),
               ],
             ),
@@ -213,7 +214,11 @@ void main() {
             Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [_text(_a, 'aa11\naa22'), const SizedBox(width: 80), _text(_b, 'bb11\nbb22')],
+              children: [
+                _text(_a, 'aa11\naa22'),
+                const ElView(style: ElStyle(width: 80)),
+                _text(_b, 'bb11\nbb22'),
+              ],
             ),
           ]),
         ),
@@ -275,9 +280,8 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: SizedBox(
-            width: 400,
-            height: 200,
+          child: ElView(
+            style: ElStyle(width: 400, height: 200),
             child: Stack(
               children: [
                 Positioned(left: 40, top: 0, child: _text(body, 'body text')),
@@ -312,9 +316,8 @@ void main() {
     await tester.pumpWidget(
       _app(
         ElDocsSelection(
-          child: SizedBox(
-            width: 300,
-            height: 100,
+          child: ElView(
+            style: ElStyle(width: 300, height: 100),
             child: Stack(
               children: [
                 Positioned(left: 0, top: 0, child: _text(_a, 'lower')),
@@ -402,7 +405,7 @@ void main() {
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
-            const SizedBox(height: 40),
+            const ElView(style: ElStyle(height: 40)),
             _text(_b, 'bravo two'),
             for (var index = 0; index < 3; index++) _text(ValueKey(index), 'line $index'),
           ]),
@@ -429,17 +432,18 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     Widget build(List<int> order, double spacing) => _app(
-      SizedBox(
-        width: 300,
-        height: 120,
+      ElView(
+        style: ElStyle(width: 300, height: 120),
         child: ElDocsSelection(
-          child: SingleChildScrollView(
+          child: ElScroll(
             controller: scroll,
-            child: Column(
-              spacing: spacing,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final index in order) _text(ValueKey(index), 'line $index')],
-            ),
+            children: [
+              Column(
+                spacing: spacing,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [for (final index in order) _text(ValueKey(index), 'line $index')],
+              ),
+            ],
           ),
         ),
       ),
@@ -477,9 +481,8 @@ void main() {
     // 整页缩放：Transform 在文档根外面，根与内容一起放大。
     await tester.pumpWidget(
       _app(
-        Transform.scale(
-          scale: 2,
-          alignment: Alignment.topLeft,
+        ElView(
+          style: ElStyle(transform: ElTransform.scale(2), transformOrigin: Alignment.topLeft),
           child: ElDocsSelection(
             controller: controller,
             child: _column([_text(_a, 'alpha one', style: style), _text(_b, 'bravo two', style: style)]),

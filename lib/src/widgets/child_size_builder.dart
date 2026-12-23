@@ -2,17 +2,14 @@ import 'dart:async' show scheduleMicrotask;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
+
+import '../cores/div/index.dart' show ElView, ElStyle;
+import '../official_widgets.dart';
 
 /// 同一帧测量内容并构建外层结构，测量和显示复用同一个内容实例。
 class ElChildSizeBuilder extends RenderObjectWidget {
   /// 创建尺寸构建器，builder 的 child 参数用于放置已测量的内容。
-  const ElChildSizeBuilder({
-    super.key,
-    required this.child,
-    required this.builder,
-    this.constraints,
-  });
+  const ElChildSizeBuilder({super.key, required this.child, required this.builder, this.constraints});
 
   /// 需要测量的内容，其 State 在测量和显示之间保留。
   final Widget child;
@@ -43,15 +40,12 @@ class _SizeBuilderElement extends RenderObjectElement {
   ElChildSizeBuilder get widget => super.widget as ElChildSizeBuilder;
 
   @override
-  _RenderSizeBuilder get renderObject =>
-      super.renderObject as _RenderSizeBuilder;
+  _RenderSizeBuilder get renderObject => super.renderObject as _RenderSizeBuilder;
 
   @override
   BuildScope get buildScope => _buildScope;
 
-  late final BuildScope _buildScope = BuildScope(
-    scheduleRebuild: _scheduleBuild,
-  );
+  late final BuildScope _buildScope = BuildScope(scheduleRebuild: _scheduleBuild);
   final _contentKey = GlobalKey();
   Element? _probe;
   Element? _result;
@@ -65,11 +59,7 @@ class _SizeBuilderElement extends RenderObjectElement {
   Size? _measuredSize;
   BoxConstraints? _lastConstraints;
 
-  Widget get _content => _Content(
-    key: _contentKey,
-    onNeedsLayout: _invalidateMeasurement,
-    child: widget.child,
-  );
+  Widget get _content => _Content(key: _contentKey, onNeedsLayout: _invalidateMeasurement, child: widget.child);
 
   Widget _probeWidget(Widget child) => TickerMode(
     enabled: false,
@@ -89,8 +79,7 @@ class _SizeBuilderElement extends RenderObjectElement {
     // 固定约束会截断渲染布局失效的传播，内容重建也必须使测量缓存失效。
     if (!_inLayout) _needsMeasurement = true;
     final phase = SchedulerBinding.instance.schedulerPhase;
-    if (phase != SchedulerPhase.idle &&
-        phase != SchedulerPhase.postFrameCallbacks) {
+    if (phase != SchedulerPhase.idle && phase != SchedulerPhase.postFrameCallbacks) {
       renderObject.markNeedsLayout();
       return;
     }
@@ -194,24 +183,15 @@ class _SizeBuilderElement extends RenderObjectElement {
     // builder 可以复用旧 Widget，仍需将同一份内容恢复到它的插槽。
     _contentSlot?.rebuild(force: true);
     if (_contentSlot != null) {
-      _probe = updateChild(
-        _probe,
-        _probeWidget(SizedBox.shrink()),
-        _Slot.probe,
-      );
+      _probe = updateChild(_probe, _probeWidget(ElView(style: ElStyle(width: 0, height: 0))), _Slot.probe);
     } else {
       // GlobalKey 迁移本身会保留焦点。只有内容留在测量区时才释放，
       // 等本帧已经发出的焦点请求生效，避免覆盖新的目标。
-      final probe = Focus.of(
-        _contentKey.currentContext!,
-        createDependency: false,
-      );
+      final probe = Focus.of(_contentKey.currentContext!, createDependency: false);
       if (probe.hasFocus) {
         scheduleMicrotask(() {
           if (_active && _contentSlot == null && probe.hasFocus) {
-            probe.unfocus(
-              disposition: UnfocusDisposition.previouslyFocusedChild,
-            );
+            probe.unfocus(disposition: UnfocusDisposition.previouslyFocusedChild);
           }
         });
       }
@@ -232,16 +212,10 @@ class _SizeBuilderElement extends RenderObjectElement {
     // 先应用内容自身的 setState，渲染尺寸失效标记才能用于本帧的测量决策。
     owner!.buildScope(this);
     final needsMeasurement =
-        _needsBuild ||
-        _needsMeasurement ||
-        _measuredSize == null ||
-        _lastConstraints != constraints;
+        _needsBuild || _needsMeasurement || _measuredSize == null || _lastConstraints != constraints;
     if (needsMeasurement) {
       owner!.buildScope(this, _prepareMeasurement);
-      renderObject.probe!.layout(
-        widget.constraints ?? constraints.loosen(),
-        parentUsesSize: true,
-      );
+      renderObject.probe!.layout(widget.constraints ?? constraints.loosen(), parentUsesSize: true);
       final measured = renderObject.probe!.size;
       final size = Size(measured.width, measured.height);
       final changed = size != _measuredSize;
@@ -293,7 +267,7 @@ class _ContentSlotElement extends ComponentElement {
   @override
   Widget build() {
     _owner._contentSlot = this;
-    return _owner._measuring ? SizedBox.shrink() : _owner._content;
+    return _owner._measuring ? ElView(style: ElStyle(width: 0, height: 0)) : _owner._content;
   }
 
   @override
@@ -310,15 +284,10 @@ class _ContentSlotElement extends ComponentElement {
 }
 
 class _Content extends SingleChildRenderObjectWidget {
-  const _Content({
-    super.key,
-    required this.onNeedsLayout,
-    required super.child,
-  });
+  const _Content({super.key, required this.onNeedsLayout, required super.child});
   final VoidCallback onNeedsLayout;
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderContent(onNeedsLayout);
+  RenderObject createRenderObject(BuildContext context) => _RenderContent(onNeedsLayout);
 }
 
 class _RenderContent extends RenderProxyBox {
@@ -381,9 +350,7 @@ class _RenderSizeBuilder extends RenderShiftedBox {
   @override
   void performLayout() {
     if (_layout != null) invokeLayoutCallback(_layout!);
-    size = child == null
-        ? constraints.smallest
-        : constraints.constrain(child!.size);
+    size = child == null ? constraints.smallest : constraints.constrain(child!.size);
   }
 
   @override

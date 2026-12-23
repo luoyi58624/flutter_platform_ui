@@ -1,15 +1,17 @@
-import 'package:base_ui/base_ui.dart' show ElScroll;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/scroll/internal/viewport.dart' show BoxScrollViewport, ScrollViewport;
 import 'package:base_ui/src/cores/selection/core/boundary.dart' show SelectionItemVisibility;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(Widget child, {TextDirection direction = .ltr}) => Directionality(
   textDirection: direction,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
-    child: Align(alignment: .topLeft, child: child),
+    child: ElView(
+      style: ElStyle(alignment: .topLeft),
+      child: child,
+    ),
   ),
 );
 
@@ -63,10 +65,23 @@ void main() {
         scrollDirection: axis,
         padding: .all(5),
         spacing: 6,
-        children: [SizedBox.square(dimension: 20), SizedBox.square(dimension: 40)],
+        children: [
+          ElView(style: ElStyle(width: 20, height: 20)),
+          ElView(style: ElStyle(width: 40, height: 40)),
+        ],
       );
       final viewport = find.byType(BoxScrollViewport);
-      await tester.pumpWidget(_host(SizedBox(width: 180, height: 150, child: Align(child: scroll()))));
+      await tester.pumpWidget(
+        _host(
+          ElView(
+            style: ElStyle(width: 180, height: 150),
+            child: ElView(
+              style: ElStyle(alignment: Alignment.center),
+              child: scroll(),
+            ),
+          ),
+        ),
+      );
       expect(tester.getSize(viewport), Size(180, 150));
       await tester.pumpWidget(_host(Flex(direction: axis, children: [scroll()])));
       final size = tester.getSize(viewport);
@@ -84,15 +99,17 @@ void main() {
         final vertical = axis == Axis.vertical;
         await tester.pumpWidget(
           _host(
-            SizedBox.square(
-              dimension: 100,
+            ElView(
+              style: ElStyle(width: 100, height: 100),
               child: ElScroll(
                 controller: controller,
                 scrollDirection: axis,
                 reverse: reverse,
                 padding: .fromLTRB(7, 7, 11, 11),
                 spacing: 5,
-                children: [for (var i = 0; i < 20; i++) SizedBox.square(key: ValueKey(i), dimension: 35)],
+                children: [
+                  for (var i = 0; i < 20; i++) ElView(key: ValueKey(i), style: ElStyle(width: 35, height: 35)),
+                ],
               ),
             ),
           ),
@@ -129,9 +146,8 @@ void main() {
       final paints = <int>[];
       await tester.pumpWidget(
         _host(
-          SizedBox(
-            width: 180,
-            height: 100,
+          ElView(
+            style: ElStyle(width: 180, height: 100),
             child: ElScroll(
               controller: controller,
               children: [for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
@@ -168,13 +184,12 @@ void main() {
     final first = ValueListenableBuilder(
       key: ValueKey('first'),
       valueListenable: height,
-      builder: (_, value, _) => SizedBox(height: value),
+      builder: (_, value, _) => ElView(style: ElStyle(height: value)),
     );
-    final second = SizedBox(key: ValueKey('second'), height: 100);
+    final second = ElView(key: ValueKey('second'), style: ElStyle(height: 100));
     Widget page(List<Widget> children, double spacing) => _host(
-      SizedBox(
-        width: 200,
-        height: 100,
+      ElView(
+        style: ElStyle(width: 200, height: 100),
         child: ElScroll(controller: controller, spacing: spacing, children: children),
       ),
     );
@@ -196,16 +211,15 @@ void main() {
     final controller = _controller();
     await tester.pumpWidget(
       _host(
-        SizedBox(
-          width: 200,
-          height: 100,
+        ElView(
+          style: ElStyle(width: 200, height: 100),
           child: ElScroll(
             controller: controller,
             scrollDirection: .horizontal,
             padding: EdgeInsetsDirectional.only(start: 10, end: 7),
             children: [
-              SizedBox(width: 40, key: ValueKey('first')),
-              SizedBox(width: 200),
+              ElView(key: ValueKey('first'), style: ElStyle(width: 40)),
+              ElView(style: ElStyle(width: 200)),
             ],
           ),
         ),
@@ -223,9 +237,8 @@ void main() {
     final controller = _controller();
     final paints = <int>[];
     Widget page(List<Widget> children) => _host(
-      SizedBox(
-        width: 100,
-        height: 20,
+      ElView(
+        style: ElStyle(width: 100, height: 20),
         child: ElScroll(controller: controller, spacing: 20, children: children),
       ),
     );

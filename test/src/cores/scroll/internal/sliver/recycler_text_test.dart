@@ -1,7 +1,5 @@
-import 'package:base_ui/base_ui.dart'
-    show ElRenderView, ElSemantics, ElSliverGrid, ElSliverList, ElSliverMasonry, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier, ValueListenable, ValueNotifier;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../div/support/el_test_app.dart';
@@ -164,7 +162,7 @@ class _Fixture {
     };
     await tester.pumpWidget(
       ElTestApp(
-        home: CustomScrollView(
+        home: ElScroll.sliver(
           controller: controller,
           physics: ClampingScrollPhysics(),
           scrollCacheExtent: ScrollCacheExtent.pixels(0),
@@ -185,7 +183,7 @@ class _Fixture {
   }
 
   Future<void> unmount() async {
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     expect(traces.every((trace) => trace.disposed), isTrue);
     records.value = [];
     await tester.pump();

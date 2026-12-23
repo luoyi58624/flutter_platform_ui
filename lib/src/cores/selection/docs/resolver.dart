@@ -1,29 +1,18 @@
 part of 'index.dart';
 
 /// 指针在文档中的落点：成员、偏移、成员本地坐标，以及是否真正落在成员内容上。
-class SelectionPointHit {
-  const SelectionPointHit(this.participant, this.offset, this.local, {required this.inside, required this.vertical});
-
-  final SelectionParticipant participant;
-  final int offset;
-  final Offset local;
-
-  /// 落在成员内容上（含边缘容差）；词 / 段选择只在内容上起手。
-  final bool inside;
-
-  /// 相对成员内容的纵向位置：-1 在上方，0 在行带内，1 在下方。
-  final int vertical;
-}
+class const SelectionPointHit(
+  final SelectionParticipant participant,
+  final int offset,
+  final Offset local, {
+  required final bool inside,
+  required final int vertical,
+});
 
 /// 文档取点（浏览器 positionForPoint 语义）：渲染树逐层下降，必要时平铺寻找最近成员。
 ///
 /// 结果只取决于当前点与当前几何，与拖动路径无关；拖选、滚动同步和句柄共用。
-class SelectionResolver {
-  SelectionResolver(this.root, this.registry);
-
-  final RenderSelectionView root;
-  final SelectionRegistry registry;
-
+class SelectionResolver(final RenderSelectionView root, final SelectionRegistry registry) {
   // 以标记子节点列表的身份保留上次查找的位置。列表重建后自然冷启动，每次取点重新读取几何。
   final _flexSearchHints = Expando<int>();
 

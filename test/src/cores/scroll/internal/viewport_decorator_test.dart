@@ -1,6 +1,5 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElText;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/scroll/internal/two_axis_scroll.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/el_test_app.dart';
@@ -14,7 +13,7 @@ void main() {
       try {
         final vertical = ScrollController();
         addTearDown(() async {
-          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
           vertical.dispose();
         });
 
@@ -48,9 +47,9 @@ void main() {
         await tester.pumpWidget(
           ElTestApp(
             scrollBehavior: const ScrollBehavior().copyWith(scrollbars: false),
-            home: Align(
-              alignment: Alignment.topLeft,
-              child: SizedBox(width: 320, height: 200, child: scroll),
+            home: ElView(
+              style: ElStyle(alignment: Alignment.topLeft),
+              child: ElView(style: ElStyle(width: 320, height: 200), child: scroll),
             ),
           ),
         );

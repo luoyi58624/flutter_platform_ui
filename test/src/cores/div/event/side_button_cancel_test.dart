@@ -1,7 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/layout.dart';
 
 /// 侧键（forward/back）按下被 PointerCancel 打断后，`_forwardDownPosition` /
 /// `_backDownPosition` 必须随 cancel 清空，否则下一次**无关**主键 PointerUp 会
@@ -13,7 +14,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(
+        child: TestFrame(
           alignment: Alignment.topLeft,
           child: ElView(
             style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF00FF00)),

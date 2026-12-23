@@ -1,11 +1,9 @@
-import 'package:base_ui/base_ui.dart' show ElPointerEventDetails, ElTapEventDetails, ElDragEventDetails;
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
 import 'package:base_ui/src/cores/selection/core/session.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 class _Backend implements SelectionBackend {
   final geometry = ValueNotifier<SelectionEndpointsInfo?>(null);
@@ -135,7 +133,7 @@ void main() {
           session.hideChrome();
           expect(session.mobileChromeListenable.value, false);
           expect(session.toolbarVisibleListenable.value, false);
-          return const SizedBox();
+          return const ElView();
         },
       ),
     );
@@ -157,7 +155,7 @@ void main() {
           session.showChrome();
           session.contextMenuOpen = true;
           session.contentChanged();
-          return const SizedBox();
+          return const ElView();
         },
       ),
     );

@@ -1,10 +1,10 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/view_test_api.dart';
 import '../support/overlay.dart';
 import '../support/portal.dart';
-import '../../div/support/view_test_api.dart';
 
 const _firstPageKey = ValueKey<String>('view-a-page');
 const _secondPageKey = ValueKey<String>('view-b-page');
@@ -72,7 +72,7 @@ Widget _views({
 
 RenderSelectionView _rootOf(WidgetTester tester, Key key) {
   final participant = selectionParticipantOf(tester.renderObject(find.byKey(key)))!;
-  return participant.selectionAppearance! as RenderSelectionView;
+  return participant.registrar! as RenderSelectionView;
 }
 
 ElTestPortalState _insert(WidgetTester tester, Key sourceKey, Key overlayKey, String text) {

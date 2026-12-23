@@ -23,7 +23,6 @@ final class _TextSelectionAdapter extends SelectionContent {
       box: host,
       contentOf: () => this,
       styleOf: () => host.style,
-      nodeOf: () => host.ownerNode,
       participatesOf: () => _engine.rawChild != null && host.style?.userSelect != ElUserSelect.none,
       lastHitCursorOf: () => _showsSelectableTextCursor && _engine._lastHitIncludedTextContent,
       textDirectionOf: () => host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,

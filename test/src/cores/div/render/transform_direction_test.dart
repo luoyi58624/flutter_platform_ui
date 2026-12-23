@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/view_test_api.dart';
+import '../../../../support/layout.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -18,16 +18,16 @@ void main() {
           await tester.pumpWidget(
             Directionality(
               textDirection: direction,
-              child: Align(
+              child: TestFrame(
                 alignment: Alignment.topLeft,
                 child: RepaintBoundary(
                   key: boundaryKey,
-                  child: SizedBox(
+                  child: TestBox(
                     width: 8,
                     height: 8,
-                    child: ColoredBox(
-                      color: blue,
-                      child: Padding(
+                    child: ElView(
+                      style: ElStyle(bgColor: blue),
+                      child: TestInsets(
                         padding: const EdgeInsets.all(2),
                         child: ElView(
                           key: viewKey,
@@ -42,7 +42,7 @@ void main() {
                             transformOrigin: styleOrigin ? origin : null,
                             filter: composited ? const ElFilter() : null,
                           ),
-                          child: const SizedBox(width: 4, height: 4),
+                          child: const TestBox(width: 4, height: 4),
                         ),
                       ),
                     ),

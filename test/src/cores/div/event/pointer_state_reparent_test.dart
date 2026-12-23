@@ -1,16 +1,16 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElStyle, ElView;
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
+import '../../../../support/layout.dart';
 import '../support/reparent.dart';
 
 /// 按压 / 点击 / 长按都是指针状态，重挂（临时离树再回来）不得把它们打断，
 /// 只有元素真销毁时才取消。
 
 void main() {
-  Widget host(Widget child) => lifecycleHost(Align(alignment: Alignment.topLeft, child: child));
+  Widget host(Widget child) => lifecycleHost(TestFrame(alignment: Alignment.topLeft, child: child));
 
   Widget target({required ElEvent event, Key? key}) => ElView(
     key: key,

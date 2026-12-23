@@ -12,7 +12,6 @@ class RenderSelectionView extends RenderProxyBox
   RenderSelectionView({
     required SelectionSessionPolicy policy,
     Object? selectionLayer,
-    SelectionChromeVisibility chromeVisibility = defaultSelectionChromeVisibility,
     required Color selectionColor,
     required Color? selectionTextColor,
     bool enabled = true,
@@ -20,9 +19,7 @@ class RenderSelectionView extends RenderProxyBox
     this.onSelectionChanged,
     this.rootFocusNode,
     RenderBox? child,
-  }) : _chromeVisibility = chromeVisibility,
-       _pointerChromeVisibility = ValueNotifier(chromeVisibility),
-       _selectionColor = selectionColor,
+  }) : _selectionColor = selectionColor,
        _selectionTextColor = selectionTextColor,
        _enabled = enabled,
        _layer = selectionLayer,
@@ -56,7 +53,6 @@ class RenderSelectionView extends RenderProxyBox
   final _endpoints = ValueNotifier<SelectionEndpointsInfo?>(null);
   bool _disposed = false;
   bool _syncScheduled = false;
-  bool _dispatching = false;
   bool _replayAfterLayout = false;
   bool _hitSelectableText = false;
   int _contentRevision = 0;
@@ -77,20 +73,10 @@ class RenderSelectionView extends RenderProxyBox
   @visibleForTesting
   int get debugRangeNotifyCount => document.debugNotifyCount;
 
-  /// 最近一次下发中范围变化的成员。
-  @visibleForTesting
-  List<SelectionParticipant> get debugLastNotifiedParticipants => document.debugLastNotified;
-
   void _activateSelection(SelectionActivation activation, SelectionHit? hit, PointerDeviceKind? kind) {
     _pointerScope = _nestedRootAt(hit?.source);
     _claimFocus(hit?.source);
     _scheduleSync();
-  }
-
-  ElSelectionBehavior get selectionBehavior => session.policy.behavior;
-  set selectionPolicy(SelectionSessionPolicy value) {
-    session.policy = value;
-    _dispatcher.event = _events;
   }
 
   bool _enabled;
@@ -131,16 +117,13 @@ class RenderSelectionView extends RenderProxyBox
   RenderSelectionView? _host;
   final Set<RenderSelectionView> _nested = HashSet.identity();
   RenderSelectionView? _pointerScope;
-  SelectionChromeVisibility _chromeVisibility;
-  final ValueNotifier<SelectionChromeVisibility> _pointerChromeVisibility;
-
-  ValueListenable<SelectionChromeVisibility> get chromeVisibilityListenable => _pointerChromeVisibility;
-
-  set chromeVisibility(SelectionChromeVisibility value) {
-    if (_chromeVisibility == value) return;
-    _chromeVisibility = value;
-    _scheduleSync();
-    _host?._scheduleSync();
+  Object _sourceId = Object();
+  Object get _currentSource => (_pointerScope ?? this)._sourceId;
+  final _sourceChanges = ValueNotifier<Object?>(null);
+  set _source(Object value) {
+    if (_sourceId == value) return;
+    _sourceId = value;
+    (_host ?? this)._scheduleSync();
   }
 
   void _clearPointerScope(RenderSelectionView root) {
@@ -214,11 +197,8 @@ class RenderSelectionView extends RenderProxyBox
     _repaintSelected();
   }
 
-  bool get clearOnEsc => session.policy.clearOnEsc;
   FocusNode? rootFocusNode;
   ValueChanged<String?>? onSelectionChanged;
-  bool get contextMenuOpen => session.contextMenuOpen;
-  set contextMenuOpen(bool value) => session.contextMenuOpen = value;
 
   ElSelectionController? _controller;
   ElSelectionController? get controller => _controller;
@@ -248,18 +228,6 @@ class RenderSelectionView extends RenderProxyBox
     }
     return text;
   }
-
-  ValueListenable<SelectionEndpointsInfo?> get endpointsListenable => session.endpointsListenable;
-  SelectionEndpointsInfo? get endpoints => session.endpointsListenable.value;
-  ValueListenable<SelectionDragInfo?> get dragInfoListenable => session.dragInfoListenable;
-  ValueListenable<bool> get scrollActivityListenable => session.scrollActivityListenable;
-  bool get selectionUsesMobileChrome => session.mobileChrome;
-  ValueListenable<bool> get mobileChromeListenable => session.mobileChromeListenable;
-  Matrix4? get endpointsGlobalToLocalTransform => _endpointInverse;
-  @override
-  bool get isSelectionDragging => session.isPointerDragging;
-  bool get isPointerDragging => session.isPointerDragging;
-  bool get isHandleDragInProgress => session.isHandleDragInProgress;
 
   // --- 成员登记 -------------------------------------------------------------
 
@@ -349,7 +317,7 @@ class RenderSelectionView extends RenderProxyBox
     _dispatcher.dispose();
     _endpoints.dispose();
     selectionChanges.dispose();
-    _pointerChromeVisibility.dispose();
+    _sourceChanges.dispose();
     document._finishSelectAll();
     registry.clear();
     super.dispose();
@@ -484,7 +452,7 @@ class RenderSelectionView extends RenderProxyBox
     if (!attached || !_enabled) return false;
     final keyboard = HardwareKeyboard.instance;
     final command = keyboard.isControlPressed || keyboard.isMetaPressed;
-    if (key == LogicalKeyboardKey.escape && clearOnEsc && !contextMenuOpen) {
+    if (key == LogicalKeyboardKey.escape && session.policy.clearOnEsc && !session.contextMenuOpen) {
       clearSelection();
     } else if (command && key == LogicalKeyboardKey.keyA) {
       _selectAll(scope);
@@ -531,12 +499,7 @@ class RenderSelectionView extends RenderProxyBox
 
   void _dispatchWith(VoidCallback action) {
     if (!attached || _disposed) return;
-    _dispatching = true;
-    try {
-      action();
-    } finally {
-      _dispatching = false;
-    }
+    action();
     _syncDocument();
   }
 
@@ -604,33 +567,71 @@ class RenderSelectionView extends RenderProxyBox
       _flushObservedText();
       if (_disposed || !attached || signature != _selectionSignature) return;
     }
-    _pointerChromeVisibility.value = _pointerScope?._chromeVisibility ?? _chromeVisibility;
+    _sourceChanges.value = _currentSource;
     final edges = _enabled ? document.orderedEdges() : null;
     if (edges == null) {
-      if (_endpoints.value != null) _endpoints.value = null;
+      _endpoints.value = null;
       return;
     }
-    final start = _endpoint(edges.$1, SelectionHandleSide.start);
-    final end = _endpoint(edges.$2, SelectionHandleSide.end);
-    final next = SelectionEndpointsInfo(
+    final transform = getTransformTo(null);
+    final bounds = MatrixUtils.transformRect(transform, Offset.zero & size);
+    // 同一段中的两个端点共享坐标变换和祖先裁剪，缓存只在本次同步内有效。
+    SelectionParticipant? previous;
+    late Matrix4 matrix;
+    late Rect viewport;
+    SelectionHandleEndpoint endpoint(SelectionEndpoint edge, SelectionHandleSide side) {
+      final participant = edge.member.participant;
+      if (participant == null || !participant.attached || !participant.hasSize) {
+        // 只隐藏离屏的一端，另一端仍可拖动，并继续沿同一个滚动链更新。
+        return (
+          side: side,
+          globalPosition: Offset.zero,
+          lineHeight: 0.0,
+          handleColor: null,
+          visible: false,
+          textDirection: TextDirection.ltr,
+        );
+      }
+      if (previous != participant) {
+        previous = participant;
+        matrix = participant.box.getTransformTo(null);
+        viewport = selectionClipToAncestors(participant.box, bounds) ?? Rect.zero;
+        if (participant.selectionEndpointClip case final clip?) {
+          viewport = viewport.intersect(MatrixUtils.transformRect(matrix, clip));
+        }
+      }
+      final caret = _caretOf(participant, edge.offset);
+      final global = MatrixUtils.transformPoint(matrix, caret.position);
+      final caretRect = MatrixUtils.transformRect(
+        matrix,
+        Rect.fromLTWH(caret.position.dx - 1, caret.position.dy, 2, caret.lineHeight),
+      );
+      return (
+        side: side,
+        globalPosition: global,
+        lineHeight: caret.lineHeight,
+        visible: viewport.overlaps(caretRect),
+        textDirection: participant.selectionTextDirection,
+        handleColor: participant.effectiveSelectionBgColor.withAlpha(255),
+      );
+    }
+
+    final start = endpoint(edges.$1, .start);
+    final end = endpoint(edges.$2, .end);
+    final SelectionEndpointsInfo next = (
       start: start,
       end: end,
-      devicePixelRatio: _devicePixelRatio,
+      isCollapsed: false,
+      toolbarAnchor: null,
+      fieldBounds: null,
       dockViewport: start.visible || end.visible ? null : _toolbarViewport(edges.$1, edges.$2),
     );
-    final inverse = getTransformTo(null);
-    if (inverse.invert() != 0) _endpointInverse = inverse;
-    if (_endpoints.value != next) _endpoints.value = next;
-    session.geometryChanged();
-  }
-
-  double get _devicePixelRatio {
-    RenderObject? root = this;
-    while (root != null) {
-      if (root is RenderView) return root.flutterView.devicePixelRatio;
-      root = root.parent;
+    if (transform.invert() != 0) _endpointInverse = transform;
+    if (_endpoints.value == next) {
+      session.geometryChanged();
+    } else {
+      _endpoints.value = next;
     }
-    return ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1;
   }
 
   static SelectionCaretGeometry _caretOf(SelectionParticipant participant, int offset) {
@@ -643,44 +644,6 @@ class RenderSelectionView extends RenderProxyBox
     return SelectionCaretGeometry(
       position: Offset(end ? bounds.right : bounds.left, bounds.top),
       lineHeight: bounds.height,
-    );
-  }
-
-  SelectionHandleEndpoint _endpoint(SelectionEndpoint edge, SelectionHandleSide side) {
-    final participant = edge.member.participant;
-    if (participant == null || !participant.attached || !participant.hasSize) {
-      // 只隐藏离屏的一端，另一端仍可拖动，并继续沿同一个滚动链更新。
-      return SelectionHandleEndpoint(
-        side: side,
-        globalPosition: Offset.zero,
-        lineHeight: 0,
-        visible: false,
-        textDirection: TextDirection.ltr,
-      );
-    }
-    final transform = participant.box.getTransformTo(null);
-    final caret = _caretOf(participant, edge.offset);
-    final global = MatrixUtils.transformPoint(transform, caret.position);
-    final caretRect = MatrixUtils.transformRect(
-      transform,
-      Rect.fromLTWH(caret.position.dx - 1, caret.position.dy, 2, caret.lineHeight),
-    );
-    var viewport =
-        selectionClipToAncestors(
-          participant.box,
-          MatrixUtils.transformRect(getTransformTo(null), Offset.zero & size),
-        ) ??
-        Rect.zero;
-    // 自绘可选内容（例如只读编辑器）自己裁剪内部滚动，端点滚出它的范围时句柄同样不可见。
-    final clip = participant.selectionEndpointClip;
-    if (clip != null && !viewport.isEmpty) viewport = viewport.intersect(MatrixUtils.transformRect(transform, clip));
-    return SelectionHandleEndpoint(
-      side: side,
-      globalPosition: global,
-      lineHeight: caret.lineHeight,
-      visible: viewport.overlaps(caretRect),
-      textDirection: participant.selectionTextDirection,
-      handleColor: participant.effectiveSelectionBgColor.withAlpha(255),
     );
   }
 
@@ -710,17 +673,6 @@ class RenderSelectionView extends RenderProxyBox
       participant.markNeedsPaint();
     }
   }
-
-  void beginHandleDrag(SelectionHandleSide side, Offset global, {int? pointer, PointerDeviceKind? kind}) =>
-      session.beginHandleDrag(side, global, pointer: pointer, kind: kind);
-
-  void updateHandleDrag(Offset global) => session.updateHandleDrag(global);
-  void endHandleDrag() => session.endHandleDrag();
-
-  ({bool changed, SelectionHandleSide side}) setSelectionHandleEndpoint(SelectionHandleSide side, Offset global) =>
-      session.setSelectionHandleEndpoint(side, global);
-
-  void syncSelectionAfterScrollDelta() => session.syncSelectionAfterScrollDelta();
 
   SelectionMagnifierFocus? magnifierLineGeometryForDrag([SelectionHandleSide? side]) {
     if (!attached) return null;

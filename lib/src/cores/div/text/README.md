@@ -16,9 +16,8 @@
 安装一次，全局生效。现有 `ElView(child: 'Submit')` 和 `ElText('Submit')` 不必改写。
 
 ```dart
-import 'package:el_flutter/views.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 
 final class Dictionary implements ElTextResolver {
   final submit = ValueNotifier('Submit');

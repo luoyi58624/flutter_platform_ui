@@ -1,17 +1,15 @@
-import 'package:base_ui/base_ui.dart' show ElSliverList, ElSliverRecyclerController, ElText;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../div/support/el_finders.dart' show ElTextFinders;
 
 Widget _host(List<Widget> slivers, {ScrollController? controller, double height = 300}) => Directionality(
   textDirection: .ltr,
-  child: Align(
-    alignment: .topLeft,
-    child: SizedBox(
-      width: 300,
-      height: height,
-      child: CustomScrollView(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: slivers),
+  child: ElView(
+    style: ElStyle(alignment: .topLeft),
+    child: ElView(
+      style: ElStyle(width: 300, height: height),
+      child: ElScroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: slivers),
     ),
   ),
 );
@@ -39,7 +37,7 @@ class _TrackedState extends State<_Tracked> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(height: widget.height);
+  Widget build(BuildContext context) => ElView(style: ElStyle(height: widget.height));
 }
 
 void main() {
@@ -49,14 +47,14 @@ void main() {
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _host(controller: scroll, [
-        SliverToBoxAdapter(child: SizedBox(height: 100)),
+        SliverToBoxAdapter(child: ElView(style: ElStyle(height: 100))),
         SliverPadding(
           padding: EdgeInsets.only(top: 50),
           sliver: ElSliverList.recycler(
             itemCount: 100,
             controller: list,
-            itemBuilder: (context, index) => SizedBox(
-              height: 40,
+            itemBuilder: (context, index) => ElView(
+              style: ElStyle(height: 40),
               child: ValueListenableBuilder<int>(
                 valueListenable: index,
                 builder: (context, value, child) => ElText('item $value'),
@@ -119,7 +117,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     log.clear();
-    await tester.pumpWidget(SizedBox());
+    await tester.pumpWidget(ElView());
     expect(log, unorderedEquals(['dispose keyed', 'dispose tail']));
   });
 }

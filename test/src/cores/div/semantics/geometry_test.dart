@@ -1,7 +1,7 @@
-import 'package:base_ui/base_ui.dart' show ElSemantics, ElStyle, ElTransform, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/semantics.dart';
 
 const _box = ValueKey('geometry-box');
@@ -86,9 +86,8 @@ void main() {
               Positioned(
                 left: 30,
                 top: 40,
-                child: Transform.scale(
-                  scale: scale,
-                  alignment: Alignment.topLeft,
+                child: ElView(
+                  style: ElStyle(transform: ElTransform.scale(scale), transformOrigin: Alignment.topLeft),
                   child: ElView(
                     semantics: container ? ElSemantics(container: true, explicitChildNodes: true) : null,
                     style: ElStyle(
@@ -132,10 +131,11 @@ void main() {
             Positioned(
               left: 40,
               top: 30,
-              child: SizedBox(
+              child: TestBox(
                 width: 100,
                 height: 80,
-                child: ClipRect(
+                child: ElView(
+                  style: ElStyle(clipBehavior: .hardEdge),
                   child: OverflowBox(
                     alignment: Alignment.topLeft,
                     minWidth: 160,
@@ -149,7 +149,7 @@ void main() {
                         transform: ElTransform.translate(shift, 0),
                         transformOrigin: Alignment.topLeft,
                       ),
-                      child: Align(
+                      child: TestFrame(
                         alignment: Alignment.topLeft,
                         child: ElView(
                           key: _leaf,

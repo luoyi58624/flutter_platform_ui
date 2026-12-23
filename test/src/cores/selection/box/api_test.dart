@@ -1,6 +1,5 @@
-import 'package:base_ui/base_ui.dart' show ElBoxSelectable, ElBoxSelectionController, ElBoxSelection, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(
@@ -9,11 +8,10 @@ Widget _host(
   ValueChanged<({Set<Object> added, Set<Object> removed, int selectedCount})>? onChanged,
 }) => Directionality(
   textDirection: .ltr,
-  child: Align(
-    alignment: .topLeft,
-    child: SizedBox(
-      width: 240,
-      height: 120,
+  child: ElView(
+    style: ElStyle(alignment: .topLeft),
+    child: ElView(
+      style: ElStyle(width: 240, height: 120),
       child: ElBoxSelection(
         enabled: enabled,
         controller: controller,

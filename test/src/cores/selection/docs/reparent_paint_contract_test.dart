@@ -1,5 +1,5 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -168,7 +168,7 @@ void main() {
 
       // 端点几何逐帧跟手：指针一帧只走一个字，端点纵坐标最多挪一行；
       // 某帧突然跳到文档末尾 = 绑在旧树上的那一端被丢掉了。
-      final endpoints = selectionRoot(tester).endpoints;
+      final endpoints = selectionRoot(tester).session.endpointsListenable.value;
       if (endpoints != null) {
         final dy = endpoints.end.globalPosition.dy;
         if (!lastEndDy.isNaN && (dy - lastEndDy).abs() > endpoints.end.lineHeight * 1.5) {

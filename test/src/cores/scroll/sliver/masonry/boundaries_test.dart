@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:base_ui/base_ui.dart' show ElSliverMasonry;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _MasonryFixture {
@@ -29,7 +28,7 @@ class _MasonryFixture {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: CustomScrollView(
+        child: ElScroll.sliver(
           key: ValueKey('masonry-boundaries'),
           controller: controller,
           physics: ClampingScrollPhysics(),
@@ -45,7 +44,10 @@ class _MasonryFixture {
                 builder: (_, value, _) {
                   buildCalls++;
                   builtIndices.add(value);
-                  return SizedBox(key: ValueKey(value), height: heights[value % heights.length]);
+                  return ElView(
+                    key: ValueKey(value),
+                    style: ElStyle(height: heights[value % heights.length]),
+                  );
                 },
               ),
             ),
@@ -75,7 +77,7 @@ class _MasonryFixture {
         in find
             .descendant(
               of: find.byKey(ValueKey('masonry-boundaries')),
-              matching: find.byWidgetPredicate((widget) => widget is SizedBox && widget.key is ValueKey<int>),
+              matching: find.byWidgetPredicate((widget) => widget is ElView && widget.key is ValueKey<int>),
             )
             .evaluate()) {
       final rect = tester.getRect(find.byWidget(element.widget));
@@ -168,7 +170,7 @@ class _MasonryFixture {
   }
 
   Future<void> unmount() async {
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     expect(tester.takeException(), isNull);
   }
 }

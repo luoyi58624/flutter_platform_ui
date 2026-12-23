@@ -1,18 +1,20 @@
 // handle 拖拽中宿主 detach/dispose 强制结束 magnifier 拖动会话的回归：
 // per-pointer route 必须随宿主卸载摘除，抬手事件不得回调已 dispose 的 render。
-import '../../div/support/view_test_api.dart';
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -33,9 +35,9 @@ void main() {
 
     final render = tester.allRenderObjects.whereType<RenderSelectionView>().first;
     const pointer = 71;
-    final position = render.endpoints!.end.globalPosition;
-    render.beginHandleDrag(SelectionHandleSide.end, position, pointer: pointer);
-    expect(render.dragInfoListenable.value, isNotNull);
+    final position = render.session.endpointsListenable.value!.end.globalPosition;
+    render.session.beginHandleDrag(SelectionHandleSide.end, position, pointer: pointer);
+    expect(render.session.dragInfoListenable.value, isNotNull);
 
     // 拖拽中整体卸载宿主子树（导航跳转 / 条件移除的最小等价物）。
     await tester.pumpWidget(_app(const ElView(child: 'placeholder')));

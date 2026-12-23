@@ -1,16 +1,15 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSelectionController, ElDocsSelection, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionHandleSide;
+import 'package:flutter_test/flutter_test.dart';
 
-import '../support/selection.dart';
 import '../support/el_test_app.dart';
+import '../support/selection.dart';
 
 /// 触摸选区合同（测试默认平台 Android）：长按选词、按词扩展、句柄拖动与交换、
 /// 句柄自动滚动与可见性、拖动中隐藏句柄、放大镜跟随手指。
 ///
-/// 附属层通过公开的 ElSelectionControls 注入观测：句柄外包 [probeHandleKey]，
-/// 工具条渲染为 [probeToolbarKey]，放大镜记录每次构建的 MagnifierInfo。
+/// 附属层通过选区配置注入观测：句柄外包 [probeHandleKey]，
+/// 工具条渲染为 [probeToolbarKey]，放大镜直接读取镜框的屏幕坐标。
 /// 字体为测试默认等宽字体，字号 20、行高 1：每个字 20×20。
 
 const _style = ElStyle(fontSize: 20, lineHeight: 1);
@@ -18,7 +17,10 @@ const _style = ElStyle(fontSize: 20, lineHeight: 1);
 Widget _app(Widget child) => ElTestApp(
   home: Directionality(
     textDirection: TextDirection.ltr,
-    child: Align(alignment: Alignment.topLeft, child: child),
+    child: ElView(
+      style: ElStyle(alignment: Alignment.topLeft),
+      child: child,
+    ),
   ),
 );
 
@@ -109,7 +111,10 @@ void main() {
     expect(isPainted(tester, _handle(TextSelectionHandleType.left)), isTrue);
     expect(isPainted(tester, _handle(TextSelectionHandleType.right)), isTrue);
     expect(find.byKey(probeToolbarKey), findsOneWidget);
-    expect(probe.toolbarItems!.map((item) => item.type), contains(ContextMenuButtonType.copy));
+    expect(
+      probe.toolbarItems!.map((item) => item.title),
+      contains(const DefaultWidgetsLocalizations().copyButtonLabel),
+    );
   });
 
   testWidgets('触摸长按保留完整的扩展汉字', (tester) async {
@@ -236,9 +241,8 @@ void main() {
     Finder row(int i, {bool skipOffstage = true}) => find.byKey(ValueKey('row-$i'), skipOffstage: skipOffstage);
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 200,
+        ElView(
+          style: ElStyle(width: 400, height: 200),
           child: withSelectionProbe(
             probe,
             ElDocsSelection(
@@ -331,19 +335,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 16));
     expect(controller.text, 'two');
-    expect(probe.magnifierInfos, isNotEmpty, reason: '长按拖动期间显示放大镜');
-    final first = probe.magnifierInfos.last.globalGesturePosition;
+    final lens = find.byType(RawMagnifier);
+    expect(lens, findsOneWidget);
+    final first = tester.getCenter(lens);
     expect(first.dx, closeTo(origin.dx, 0.5));
 
     await hold.moveBy(const Offset(3, 0));
     await tester.pump(const Duration(milliseconds: 16));
     expect(controller.text, 'two');
-    expect(probe.magnifierInfos.last.globalGesturePosition.dx, closeTo(first.dx + 3, 0.5));
+    expect(tester.getCenter(lens).dx, closeTo(first.dx + 3, 0.5));
 
     await hold.moveBy(const Offset(3, 0));
     await tester.pump(const Duration(milliseconds: 16));
     expect(controller.text, 'two');
-    expect(probe.magnifierInfos.last.globalGesturePosition.dx, closeTo(first.dx + 6, 0.5));
+    expect(tester.getCenter(lens).dx, closeTo(first.dx + 6, 0.5));
     await hold.up();
     await _settle(tester);
   });

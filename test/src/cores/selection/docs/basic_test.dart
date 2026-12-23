@@ -1,15 +1,13 @@
-import 'package:base_ui/base_ui.dart'
-    show ElEvent, ElImageView, ElScroll, ElSelectionController, ElDocsSelection, ElStyle, ElUserSelect, ElView;
-
 import 'dart:convert';
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/selection.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
+import '../support/selection.dart';
 
 /// 文档选区基本交互合同（桌面鼠标 + 键盘），全部经由公开控制器、手势与剪贴板断言。
 ///
@@ -20,7 +18,10 @@ const _style = ElStyle(fontSize: 20, lineHeight: 1);
 Widget _app(Widget child) => ElTestApp(
   home: Directionality(
     textDirection: TextDirection.ltr,
-    child: Align(alignment: Alignment.topLeft, child: child),
+    child: ElView(
+      style: ElStyle(alignment: Alignment.topLeft),
+      child: child,
+    ),
   ),
 );
 
@@ -204,11 +205,10 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: SizedBox(
-            width: 400,
-            height: 300,
-            child: Align(
-              alignment: Alignment.topLeft,
+          child: ElView(
+            style: ElStyle(width: 400, height: 300),
+            child: ElView(
+              style: ElStyle(alignment: Alignment.topLeft),
               child: _column([_text(_a, 'alpha one'), _text(_b, 'bravo two'), _text(_c, 'charlie three')]),
             ),
           ),
@@ -447,9 +447,8 @@ void main() {
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 200,
+        ElView(
+          style: ElStyle(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
             child: ElScroll(
@@ -502,9 +501,8 @@ void main() {
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 200,
+        ElView(
+          style: ElStyle(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
             child: ElScroll(
@@ -536,7 +534,7 @@ void main() {
     expect(controller.text, 'row-5');
   });
 
-  testWidgets('Flutter 原生 RichText 在 ElDocsSelection 内不可选，全选与拖选都不包含它', (tester) async {
+  testWidgets('独立渲染的富文本段落 在 ElDocsSelection 内不可选，全选与拖选都不包含它', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = ElSelectionController();
     addTearDown(controller.dispose);
@@ -546,9 +544,7 @@ void main() {
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
-            RichText(
-              text: const TextSpan(text: 'rich text', style: TextStyle(fontSize: 20)),
-            ),
+            PlainParagraph(const TextSpan(text: 'rich text', style: TextStyle(fontSize: 20))),
             _text(_c, 'charlie three'),
           ]),
         ),
@@ -616,9 +612,8 @@ void main() {
       addTearDown(inset.dispose);
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 400,
-            height: 200,
+          ElView(
+            style: ElStyle(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(
@@ -626,15 +621,15 @@ void main() {
                 children: [
                   ValueListenableBuilder<double>(
                     valueListenable: inset,
-                    builder: (context, top, child) => Padding(
-                      padding: EdgeInsets.only(top: top),
+                    builder: (context, top, child) => ElView(
+                      style: ElStyle(padding: EdgeInsets.only(top: top)),
                       child: child,
                     ),
                     child: _column([
                       _text(firstKey, first),
-                      const SizedBox(height: 60),
+                      const ElView(style: ElStyle(height: 60)),
                       _text(secondKey, 'second document node'),
-                      const SizedBox(height: 500),
+                      const ElView(style: ElStyle(height: 500)),
                     ]),
                   ),
                 ],
@@ -669,15 +664,13 @@ void main() {
             builder: (context, setState) {
               rebuild = setState;
               return _column([
-                SizedBox(
-                  width: 320,
-                  height: 80,
-                  child: ElDocsSelection(controller: left, child: moveRight ? const SizedBox() : text()),
+                ElView(
+                  style: ElStyle(width: 320, height: 80),
+                  child: ElDocsSelection(controller: left, child: moveRight ? const ElView() : text()),
                 ),
-                SizedBox(
-                  width: 320,
-                  height: 80,
-                  child: ElDocsSelection(controller: right, child: moveRight ? text() : const SizedBox()),
+                ElView(
+                  style: ElStyle(width: 320, height: 80),
+                  child: ElDocsSelection(controller: right, child: moveRight ? text() : const ElView()),
                 ),
               ]);
             },
@@ -697,7 +690,7 @@ void main() {
       right.selectAll();
       await tester.pump();
       expect(right.text, 'moving text');
-      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const ElView());
       expect(right.text, isNull);
       await tester.pump();
       expect(tester.takeException(), isNull);

@@ -1,11 +1,11 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/view_test_api.dart';
+import '../../../../support/layout.dart';
 
 Widget _page({required Axis axis, required double extent, required Widget child}) => Directionality(
   textDirection: .ltr,
-  child: Align(
+  child: TestFrame(
     alignment: .topLeft,
     child: ElView(
       style: ElStyle(width: axis == .horizontal ? extent : 80, height: axis == .vertical ? extent : 80),

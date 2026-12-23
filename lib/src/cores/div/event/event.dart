@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerPanZoomUpdateEvent, PointerScrollEvent;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart';
 
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElFieldGenerator, ElMergeModel, ElModelGenerator;

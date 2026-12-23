@@ -1,11 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElSemantics, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/semantics.dart';
 
 const _target = ValueKey('subject');
@@ -13,14 +12,14 @@ const _reference = ValueKey('reference');
 
 Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) => Directionality(
   textDirection: direction,
-  child: Align(alignment: Alignment.topLeft, child: child),
+  child: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
 Widget _subject(SemanticsProperties properties) => ElView(
   key: _target,
   semantics: ElSemantics(container: true, properties: properties),
   style: const ElStyle(width: 120, height: 60),
-  child: const SizedBox.shrink(),
+  child: const TestBox(width: 0, height: 0),
 );
 
 typedef _PropertyCase = ({String name, SemanticsProperties properties, Map<Symbol, Object?> expected});
@@ -172,7 +171,7 @@ void main() {
                 key: _reference,
                 container: true,
                 properties: spec.properties,
-                child: const SizedBox(width: 120, height: 60),
+                child: const TestBox(width: 120, height: 60),
               ),
               _subject(spec.properties),
             ],
@@ -213,7 +212,7 @@ void main() {
                 key: _reference,
                 container: true,
                 properties: spec.properties,
-                child: const SizedBox(width: 120, height: 60),
+                child: const TestBox(width: 120, height: 60),
               ),
               _subject(spec.properties),
             ],

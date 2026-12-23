@@ -1,18 +1,17 @@
-import 'package:base_ui/base_ui.dart' show ElSemantics, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/semantics.dart';
 
 const _target = ValueKey('action-target');
 
 Widget _host(SemanticsProperties properties, {bool block = false}) => Directionality(
   textDirection: TextDirection.ltr,
-  child: Align(
+  child: TestFrame(
     alignment: Alignment.topLeft,
     child: ElView(
       key: _target,
@@ -75,7 +74,7 @@ void main() {
       binding.expectSubmittedFields(tester, find.byKey(_target), {#actions: 0});
       owner.performAction(first.id, spec.action);
       expect(calls, ['first', 'replacement'], reason: '移除动作后，已知 ID 也不能调用旧回调');
-      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const TestBox(width: 0, height: 0));
       expect(binding.reachableNodes.where((node) => node.id == first.id), isEmpty);
       owner.performAction(first.id, spec.action);
       expect(calls, ['first', 'replacement'], reason: '卸载后不能执行旧回调');

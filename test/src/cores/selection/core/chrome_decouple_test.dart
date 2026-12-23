@@ -1,9 +1,6 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-
-import '../support/selection.dart' show withSelectionInteraction;
-
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -43,52 +40,47 @@ void main() {
       ElTestApp(
         home: Directionality(
           textDirection: .ltr,
-          child: Align(
-            alignment: .topLeft,
-            child: SizedBox(
-              width: 320,
-              height: 200,
+          child: ElView(
+            style: ElStyle(alignment: .topLeft),
+            child: ElView(
+              style: ElStyle(width: 320, height: 200),
               child: SelectionChromeSlotHost(
                 child: Column(
                   children: [
-                    SizedBox(
+                    ElView(
                       key: scrollKey,
-                      height: 16,
+                      style: ElStyle(height: 16),
                       child: ElScroll(
                         controller: controller,
                         children: [
-                          withSelectionInteraction(
-                            ElSelectionBehavior(
-                              longPressDelay: Duration(milliseconds: 10),
-                              longPressSelection: .paragraph,
-                              showMagnifier: false,
-                              showToolbar: false,
-                              // 单独验证溢出命中，避免视口外的手指触发边缘自滚。
-                              touchAutoScroll: ElSelectionAutoScrollConfig(
-                                beltExtent: 0,
-                                speedRampExtent: 150,
-                                maxFrameDelta: 0,
-                              ),
-                              showHandles: true,
-                              longPressHaptics: true,
-                              hideHandlesWhileScrolling: true,
-                              hideDraggedHandle: true,
-                              hideHandleBehindMagnifier: true,
+                          ElDocsSelection(
+                            longPressDelay: Duration(milliseconds: 10),
+                            longPressSelection: .paragraph,
+                            showToolbar: false,
+                            // 单独验证溢出命中，避免视口外的手指触发边缘自滚。
+                            touchAutoScroll: ElSelectionAutoScrollConfig(
+                              beltExtent: 0,
+                              speedRampExtent: 150,
+                              maxFrameDelta: 0,
                             ),
-                            ElDocsSelection(
-                              controller: selection,
-                              child: ElView(
-                                key: _scrollTextKey,
-                                style: ElStyle(width: 260, height: 16, fontSize: 12, lineHeight: 1.5),
-                                child: 'alpha beta gamma',
-                              ),
+                            showHandles: true,
+                            longPressHaptics: true,
+                            hideHandlesWhileScrolling: true,
+                            hideDraggedHandle: true,
+                            hideHandleBehindMagnifier: true,
+
+                            controller: selection,
+                            child: ElView(
+                              key: _scrollTextKey,
+                              style: ElStyle(width: 260, height: 16, fontSize: 12, lineHeight: 1.5),
+                              child: 'alpha beta gamma',
                             ),
                           ),
                           ElView(style: ElStyle(height: 900)),
                         ],
                       ),
                     ),
-                    Expanded(child: SizedBox.shrink()),
+                    Expanded(child: ElView(style: ElStyle(width: 0, height: 0))),
                   ],
                 ),
               ),
@@ -108,11 +100,11 @@ void main() {
       findsOneWidget,
       reason: 'chrome 必须挂在页面 slot 层',
     );
-    expect(
-      find.ancestor(of: handle, matching: find.byType(ElScroll)),
-      findsNothing,
-      reason: 'chrome 不得落在滚动容器内部（会被裁剪）',
-    );
+    // OverlayPortal 保留逻辑父级，实际绘制不应经过滚动盒。
+    final scrollBox = tester.renderObject(find.byKey(scrollKey));
+    for (RenderObject? node = tester.renderObject(handle); node != null; node = node.parent) {
+      expect(node, isNot(same(scrollBox)), reason: '浮层绘制不得被滚动容器裁剪');
+    }
     final handleRect = tester.getRect(handle);
     expect(handleRect.center.dy, greaterThan(tester.getRect(find.byKey(scrollKey)).bottom));
     final before = selection.text!;
@@ -124,20 +116,20 @@ void main() {
     final drag = await tester.startGesture(handleRect.center, kind: .touch);
     addTearDown(drag.removePointer);
     await tester.pump();
-    expect(render.isHandleDragInProgress, isFalse, reason: '按下只隔离正文，尚未超过拖动阈值');
+    expect(render.session.isHandleDragInProgress, isFalse, reason: '按下只隔离正文，尚未超过拖动阈值');
     await drag.moveBy(const Offset(-3, 0));
     await tester.pump();
-    expect(render.isHandleDragInProgress, isFalse, reason: '阈值内的小幅移动不能启动拖动');
+    expect(render.session.isHandleDragInProgress, isFalse, reason: '阈值内的小幅移动不能启动拖动');
     expect(selection.text, before, reason: '尚未认领时保留原选区');
     await drag.moveBy(const Offset(-5, 0));
     await tester.pump();
-    expect(render.isHandleDragInProgress, isTrue, reason: '滚动裁剪以外的句柄仍可认领触摸');
+    expect(render.session.isHandleDragInProgress, isTrue, reason: '滚动裁剪以外的句柄仍可认领触摸');
     await drag.moveBy(Offset(-88, 0));
     await tester.pump(Duration(milliseconds: 16));
     expect(selection.text!.length, lessThan(before.length), reason: '真实句柄移动必须改变选区');
     await drag.up();
     await tester.pump();
-    expect((render.isHandleDragInProgress || render.isSelectionDragging), isFalse);
+    expect((render.session.isHandleDragInProgress || render.session.isPointerDragging), isFalse);
     expect(controller.offset, 0);
   });
 
@@ -153,27 +145,23 @@ void main() {
           child: StatefulBuilder(
             builder: (context, setState) {
               update = setState;
-              return Align(
-                alignment: .topLeft,
-                child: withSelectionInteraction(
-                  ElSelectionBehavior(
-                    longPressDelay: Duration(milliseconds: 10),
-                    longPressSelection: .paragraph,
-                    showHandles: showHandles,
-                    showMagnifier: false,
-                    showToolbar: false,
-                    longPressHaptics: true,
-                    hideHandlesWhileScrolling: true,
-                    hideDraggedHandle: true,
-                    hideHandleBehindMagnifier: true,
-                  ),
-                  ElDocsSelection(
-                    controller: controller,
-                    child: ElView(
-                      key: _scrollTextKey,
-                      style: ElStyle(width: 260, height: 40, fontSize: 12),
-                      child: 'alpha beta gamma',
-                    ),
+              return ElView(
+                style: ElStyle(alignment: .topLeft),
+                child: ElDocsSelection(
+                  longPressDelay: Duration(milliseconds: 10),
+                  longPressSelection: .paragraph,
+                  showHandles: showHandles,
+                  showToolbar: false,
+                  longPressHaptics: true,
+                  hideHandlesWhileScrolling: true,
+                  hideDraggedHandle: true,
+                  hideHandleBehindMagnifier: true,
+
+                  controller: controller,
+                  child: ElView(
+                    key: _scrollTextKey,
+                    style: ElStyle(width: 260, height: 40, fontSize: 12),
+                    child: 'alpha beta gamma',
                   ),
                 ),
               );

@@ -1,5 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElPopup, ElPopupState, ElPopupPlacement;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -9,11 +8,12 @@ void main() {
     final popup = GlobalKey<ElPopupState>();
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(
             key: popup,
-            builder: (_) => const SizedBox(width: 180, height: 100),
-            child: const SizedBox(width: 80, height: 30),
+            builder: (_) => const ElView(style: ElStyle(width: 180, height: 100)),
+            child: const ElView(style: ElStyle(width: 80, height: 30)),
           ),
         ),
       ),
@@ -29,7 +29,8 @@ void main() {
     final panelKey = GlobalKey(), rowKey = GlobalKey();
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(
             key: popup,
             positionBuilder: (anchor, panelSize) {
@@ -38,12 +39,15 @@ void main() {
               final center = MatrixUtils.transformPoint(row.getTransformTo(panel), row.size.center(Offset.zero));
               return Offset(anchor.left, anchor.center.dy - center.dy);
             },
-            builder: (_) => Padding(
+            builder: (_) => ElView(
               key: panelKey,
-              padding: const EdgeInsets.only(top: 7, bottom: 11),
-              child: Transform.scale(scale: 1.2, child: SizedBox(key: rowKey, width: 120, height: 30)),
+              style: ElStyle(padding: const EdgeInsets.only(top: 7, bottom: 11)),
+              child: ElView(
+                style: ElStyle(transform: ElTransform.scale(1.2)),
+                child: ElView(key: rowKey, style: ElStyle(width: 120, height: 30)),
+              ),
             ),
-            child: const SizedBox(width: 120, height: 28),
+            child: const ElView(style: ElStyle(width: 120, height: 28)),
           ),
         ),
       ),
@@ -74,30 +78,32 @@ void main() {
       await tester.pumpWidget(
         ElTestApp(
           home: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
+            builder: (context, constraints) => ElScroll(
               controller: scroll,
-              child: SizedBox(
-                height: 1400,
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: constraints.maxWidth * .45,
-                      top: 380,
-                      child: ElPopup(
-                        key: popup,
-                        placement: placement,
-                        offset: switch (placement) {
-                          .center => Offset.zero,
-                          _ when axisDirectionToAxis(placement.side) == Axis.horizontal => const Offset(8, 0),
-                          _ => const Offset(0, 8),
-                        },
-                        builder: (_) => const SizedBox(width: 180, height: 100),
-                        child: const SizedBox(width: 100, height: 32),
+              children: [
+                ElView(
+                  style: ElStyle(height: 1400),
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        left: constraints.maxWidth * .45,
+                        top: 380,
+                        child: ElPopup(
+                          key: popup,
+                          placement: placement,
+                          offset: switch (placement) {
+                            .center => Offset.zero,
+                            _ when axisDirectionToAxis(placement.side) == Axis.horizontal => const Offset(8, 0),
+                            _ => const Offset(0, 8),
+                          },
+                          builder: (_) => const ElView(style: ElStyle(width: 180, height: 100)),
+                          child: const ElView(style: ElStyle(width: 100, height: 32)),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -128,7 +134,7 @@ void main() {
       await tester.pumpAndSettle();
       expectInsideViewport(popup.currentState!.geometry!.panelRect);
       expect(tester.takeException(), isNull, reason: placement.name);
-      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
       scroll.dispose();
     }
   });
@@ -139,7 +145,8 @@ void main() {
     Size? measured;
     Future<void> pump(double height) => tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(
             key: popup,
             matchMinWidth: true,
@@ -148,8 +155,8 @@ void main() {
               measured = panel;
               return Offset(anchor.left, anchor.center.dy - panel.height / 2);
             },
-            builder: (_) => SizedBox(height: height),
-            child: const SizedBox(width: 120, height: 28),
+            builder: (_) => ElView(style: ElStyle(height: height)),
+            child: const ElView(style: ElStyle(width: 120, height: 28)),
           ),
         ),
       ),
@@ -169,13 +176,13 @@ void main() {
     final popup = GlobalKey<ElPopupState>();
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: Alignment.bottomRight,
+        home: ElView(
+          style: ElStyle(alignment: Alignment.bottomRight),
           child: ElPopup(
             key: popup,
             positionBuilder: (_, _) => const Offset(-100, 10000),
-            builder: (_) => const SizedBox(width: 180, height: 100),
-            child: const SizedBox(width: 120, height: 28),
+            builder: (_) => const ElView(style: ElStyle(width: 180, height: 100)),
+            child: const ElView(style: ElStyle(width: 120, height: 28)),
           ),
         ),
       ),
@@ -187,13 +194,13 @@ void main() {
     await tester.pump();
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: Alignment.bottomRight,
+        home: ElView(
+          style: ElStyle(alignment: Alignment.bottomRight),
           child: ElPopup(
             key: popup,
             matchMinWidth: true,
-            builder: (_) => const SizedBox(height: 100),
-            child: const SizedBox(width: 120, height: 28),
+            builder: (_) => const ElView(style: ElStyle(height: 100)),
+            child: const ElView(style: ElStyle(width: 120, height: 28)),
           ),
         ),
       ),

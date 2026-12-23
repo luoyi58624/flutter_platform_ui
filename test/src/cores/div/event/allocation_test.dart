@@ -1,12 +1,11 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
+import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
-import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
-import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
-
+import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
 import '../support/widget_test_host.dart';
 
@@ -101,7 +100,7 @@ void main() {
     var doubles = 0;
     Widget tree({required bool disabled}) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(
+      child: TestFrame(
         alignment: Alignment.topLeft,
         child: ElView(
           disabled: disabled,

@@ -1,10 +1,7 @@
-import 'package:base_ui/src/cores/text/index.dart' show ElText;
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -29,12 +26,12 @@ const _localForeground = Color(0xffca96f0);
 const _windows = TargetPlatformVariant({TargetPlatform.windows});
 
 Widget _host(Widget child, {ElStyle? selection}) => ElTestApp(
-  home: Align(
-    alignment: Alignment.topLeft,
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
     child: RepaintBoundary(
       key: _capture,
-      child: ColoredBox(
-        color: _surface,
+      child: ElView(
+        style: ElStyle(bgColor: _surface),
         child: ElView(
           style: ElStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor, onSelection: selection),
           child: child,
@@ -44,11 +41,13 @@ Widget _host(Widget child, {ElStyle? selection}) => ElTestApp(
   ),
 );
 
-Widget _row(Key key, Widget child) => SizedBox(
+Widget _row(Key key, Widget child) => ElView(
   key: key,
-  width: 190,
-  height: 48,
-  child: Align(alignment: Alignment.topLeft, child: child),
+  style: ElStyle(width: 190, height: 48),
+  child: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: child,
+  ),
 );
 
 Future<Map<Key, Set<Color>>> _paintedColors(WidgetTester tester, List<Key> keys) async {
@@ -98,28 +97,39 @@ Widget _richText(String text) => ElText(
   ),
 );
 
+class _Palette extends ElComponents {
+  const _Palette() : super(theme: const {});
+
+  @override
+  ElStyle Function(BuildContext) get selectionStyleBuilder =>
+      (_) => const ElStyle(bgColor: _desktopBackground, color: _desktopForeground);
+}
+
 void main() {
-  testWidgets('桌面文档全选时，纯文本和富文本都绘制蓝底白字', (tester) async {
+  testWidgets('预设配色同时作用于纯文本和富文本', (tester) async {
     final document = ElSelectionController();
     addTearDown(document.dispose);
     await tester.pumpWidget(
       _host(
-        ElDocsSelection(
-          controller: document,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _row(
-                _plain,
-                const ElText(
-                  'EE FF',
-                  style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
+        ElComponentProvider(
+          components: const _Palette(),
+          child: ElDocsSelection(
+            controller: document,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _row(
+                  _plain,
+                  const ElText(
+                    'EE FF',
+                    style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
+                  ),
                 ),
-              ),
-              _row(_view, const ElView(child: 'GG HH')),
-              _row(_rich, _richText('AA BB')),
-              _row(_local, _richText('CC DD')),
-            ],
+                _row(_view, const ElView(child: 'GG HH')),
+                _row(_rich, _richText('AA BB')),
+                _row(_local, _richText('CC DD')),
+              ],
+            ),
           ),
         ),
       ),

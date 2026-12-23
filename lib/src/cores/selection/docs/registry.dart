@@ -25,11 +25,7 @@ class SelectionMember {
 }
 
 /// 文档前序包含离屏选区；取点遍历只看实际挂载的分支。
-class SelectionRegistry implements SliverSelectionObserver {
-  SelectionRegistry(this.root);
-
-  final RenderObject root;
-
+class SelectionRegistry(final RenderObject root) implements SliverSelectionObserver {
   final Set<SelectionParticipant> _members = LinkedHashSet.identity();
   final Map<RenderObject, SelectionParticipant> _byBox = HashMap.identity();
   final Map<SelectionParticipant, SelectionMember> _bindings = HashMap.identity();
@@ -401,11 +397,6 @@ class SelectionRegistry implements SliverSelectionObserver {
   }
 }
 
-class _VirtualItemVisit {
-  _VirtualItemVisit(this.sliver, this.index, this.previous);
-
-  final RenderNaturalSliver sliver;
-  final int index;
-  final List<SelectionMember> previous;
+class _VirtualItemVisit(final RenderNaturalSliver sliver, final int index, final List<SelectionMember> previous) {
   final List<SelectionMember> members = [];
 }

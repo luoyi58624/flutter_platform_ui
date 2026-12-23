@@ -418,7 +418,6 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
     box: this,
     contentOf: () => _selectionContent,
     styleOf: () => _style,
-    nodeOf: () => _node,
     selectionPaintOf: () => _onSelectionPaintMemo.resolve(_style),
   );
 

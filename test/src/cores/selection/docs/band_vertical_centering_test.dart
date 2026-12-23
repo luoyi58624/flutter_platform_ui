@@ -1,14 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElDocsSelection, ElStyle, ElTextOptions, ElView;
-
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
-
-import '../../div/support/view_test_api.dart' show ElRenderView;
 import '../support/el_test_app.dart';
 
 /// 选区带在字形上下的留白必须对称（CSS half-leading 语义）。
@@ -29,7 +25,10 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
+          child: child,
+        ),
       ),
     );
   }

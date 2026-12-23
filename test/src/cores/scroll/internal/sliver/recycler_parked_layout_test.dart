@@ -1,7 +1,6 @@
-import 'package:base_ui/base_ui.dart' show ElSliverList, ElSliverMasonry, ElText;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show RenderSliver, ScrollCacheExtent;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../div/support/el_finders.dart' show ElTextFinders;
@@ -76,10 +75,13 @@ class _NestedLayoutState extends State<_NestedLayout> {
             builder: (context, constraints) {
               tickerEnabled = TickerMode.valuesOf(context).enabled;
               layouts++;
-              return SizedBox(
+              return ElView(
                 key: bodyKey,
-                height: _record.height,
-                child: Center(child: ElText(_record.label)),
+                style: ElStyle(height: _record.height),
+                child: ElView(
+                  style: ElStyle(alignment: Alignment.center),
+                  child: ElText(_record.label),
+                ),
               );
             },
           ),
@@ -127,7 +129,7 @@ void main() {
         ElTestApp(
           home: ValueListenableBuilder<int>(
             valueListenable: count,
-            builder: (context, value, child) => CustomScrollView(
+            builder: (context, value, child) => ElScroll.sliver(
               controller: controller,
               scrollCacheExtent: ScrollCacheExtent.pixels(0),
               slivers: [
@@ -218,7 +220,7 @@ void main() {
       expect(log.disposed, log.created);
       expect(original.mounted, isFalse);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(SizedBox.shrink());
+      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     });
   }
 }

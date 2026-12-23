@@ -5,7 +5,7 @@ import '../../div/support/view_test_api.dart';
 // - 点击成立后清外层已有选区；
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -14,7 +14,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }

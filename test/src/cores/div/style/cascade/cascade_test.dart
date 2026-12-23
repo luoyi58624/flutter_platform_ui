@@ -1,15 +1,15 @@
-import '../../support/el_finders.dart' show ElTextFinders;
-
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/style/cascade/spec.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:base_ui/src/cores/div/style/internal/bit_mask.dart';
-import 'package:base_ui/src/cores/div/style/cascade/spec.dart';
 import 'package:base_ui/src/cores/div/style/resolved/builder.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/view_test_api.dart';
+import '../../../../../support/layout.dart';
+import '../../support/el_finders.dart' show ElTextFinders;
 import '../../support/el_test_app.dart';
+import '../../support/view_test_api.dart';
 
 enum _VariableKey { primary }
 
@@ -25,7 +25,7 @@ Future<TestGesture> _hoverVar(WidgetTester tester, Finder target) async {
 
 Widget _directionalHost(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
-  child: Align(alignment: Alignment.topLeft, child: child),
+  child: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
 /// 暴露 ElRenderView 类型断言用（committedResolvedStyle / setHover 等已 public）。
@@ -59,7 +59,7 @@ void main() {
                 'currentColor': 'currentColor',
               },
             ),
-            child: Padding(
+            child: TestInsets(
               padding: .all(2),
               child: ElView(
                 style: ElStyle(vars: {_VariableKey.primary: Color(0xFF2196F3), 'primary': '局部字符串'}),
@@ -76,7 +76,7 @@ void main() {
                       values['literal'] = style.getVar<String>('literal');
                       values['currentColor'] = style.getVar<String>('currentColor');
                       values['missing'] = style.getVar<Object>('missing');
-                      return SizedBox();
+                      return TestBox();
                     },
                   ),
                 ),
@@ -114,14 +114,14 @@ void main() {
                   builder: (context) {
                     readerBuilds++;
                     value = ElView.of(context).getVar<int>(variableKey);
-                    return SizedBox();
+                    return TestBox();
                   },
                 ),
                 Builder(
                   builder: (context) {
                     contextBuilds++;
                     ElView.of(context);
-                    return SizedBox();
+                    return TestBox();
                   },
                 ),
               ],
@@ -443,7 +443,7 @@ void main() {
               builder: (context) {
                 final style = ElView.of(context);
                 seen = (style.getVar<Color>('primary'), style.getVar<int>('spacing'));
-                return SizedBox();
+                return TestBox();
               },
             ),
           ),
@@ -486,7 +486,7 @@ void main() {
           builder: (context) {
             builds++;
             primary = ElView.of(context).getVar<Color>('primary');
-            return SizedBox(width: 10, height: 10);
+            return TestBox(width: 10, height: 10);
           },
         );
         final moving = ElView(key: movingKey, child: richInline ? [reader] : reader);
@@ -553,7 +553,7 @@ void main() {
             child: Builder(
               builder: (context) {
                 sourceContext = context;
-                return SizedBox();
+                return TestBox();
               },
             ),
           ),
@@ -565,7 +565,7 @@ void main() {
           child: Builder(
             builder: (context) {
               primary = ElView.of(context).getVar<Color>('primary');
-              return SizedBox();
+              return TestBox();
             },
           ),
         ),
@@ -616,7 +616,7 @@ void main() {
           const ElTestApp(
             home: ElView(
               style: ElStyle(color: Color(0xFFFF0000), fontSize: 18),
-              child: Padding(
+              child: TestInsets(
                 padding: EdgeInsets.all(8),
                 child: ElView(child: 'hello'),
               ),
@@ -1071,7 +1071,7 @@ void main() {
       data: const MediaQueryData(size: Size(1000, 800)),
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: TestFrame(alignment: Alignment.topLeft, child: child),
       ),
     );
 
@@ -1256,7 +1256,7 @@ void main() {
 
     Widget page({required Brightness brightness, required Widget child}) => Directionality(
       textDirection: .ltr,
-      child: Align(
+      child: TestFrame(
         alignment: .topLeft,
         child: ElThemeMode(
           data: ElThemeModeData(brightness: brightness),
@@ -1503,7 +1503,7 @@ void main() {
                     bgColor: bg,
                     sm: ElStyle(bgColor: bgSm),
                   ),
-                  child: SizedBox(width: 100, height: 50),
+                  child: TestBox(width: 100, height: 50),
                 ),
               ),
             ),
@@ -1544,7 +1544,7 @@ void main() {
                   bgColor: bg,
                   md: ElStyle(bgColor: bgMd),
                 ),
-                child: SizedBox(width: 100, height: 50),
+                child: TestBox(width: 100, height: 50),
               ),
             ),
           ),
@@ -1589,7 +1589,7 @@ void main() {
               md: ElStyle(bgColor: bgMd),
               lg: ElStyle(bgColor: bgLg),
             ),
-            child: SizedBox(width: 100, height: 50),
+            child: TestBox(width: 100, height: 50),
           ),
         ),
       );
@@ -1613,7 +1613,7 @@ void main() {
               bgColor: bg,
               md: ElStyle(bgColor: bgMd),
             ),
-            child: SizedBox(width: 100, height: 50),
+            child: TestBox(width: 100, height: 50),
           ),
         ),
       );
@@ -1645,7 +1645,7 @@ void main() {
                 bgColor: bg,
                 sm: ElStyle(bgColor: bgSm),
               ),
-              child: SizedBox(width: 100, height: 50),
+              child: TestBox(width: 100, height: 50),
             ),
           ),
         ),
@@ -1688,7 +1688,7 @@ void main() {
                     bgColor: bg,
                     sm: ElStyle(bgColor: bgSm),
                   ),
-                  child: const SizedBox(width: 50, height: 50),
+                  child: const TestBox(width: 50, height: 50),
                 ),
               ),
             ),
@@ -1724,7 +1724,7 @@ void main() {
             child: Builder(
               builder: (context) {
                 lastMd = context.md;
-                return const SizedBox(width: 100, height: 50);
+                return const TestBox(width: 100, height: 50);
               },
             ),
           ),
@@ -1752,7 +1752,7 @@ void main() {
       );
 
       Widget build(double width) => _directionalHost(
-        SizedBox(
+        TestBox(
           width: width,
           height: 300,
           child: ElBreakpoint.container(
@@ -1761,10 +1761,10 @@ void main() {
               style: style,
               child: Column(
                 children: [
-                  ElView(key: inheritedChildKey, style: style, child: SizedBox(width: 200, height: 50)),
+                  ElView(key: inheritedChildKey, style: style, child: TestBox(width: 200, height: 50)),
                   ElBreakpoint(
                     data: const ElBreakpointData(sm: 500),
-                    child: ElView(key: childKey, style: style, child: SizedBox(width: 200, height: 50)),
+                    child: ElView(key: childKey, style: style, child: TestBox(width: 200, height: 50)),
                   ),
                 ],
               ),
@@ -1800,7 +1800,7 @@ void main() {
       data: const MediaQueryData(size: Size(1000, 800)),
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: TestFrame(alignment: Alignment.topLeft, child: child),
       ),
     );
 
@@ -2356,47 +2356,46 @@ void main() {
 
       Widget build({required bool active}) => ElTestApp(
         home: ElTestScaffold(
-          body: SingleChildScrollView(
-            child: ElView(
-              style: const ElStyle(width: 360),
-              child: ElView(
-                style: ElStyle(),
-                child: List<Widget>.generate(60, (i) {
-                  return ElView(
-                    style: ElStyle(
-                      width: 360,
-                      height: 18,
-                      bgColor: (i.isEven == active) ? Color(0xFFF44336) : Color(0xFF4CAF50),
-                    ),
-                  );
-                }, growable: false),
+          body: ElScroll(
+            children: [
+              ElView(
+                style: const ElStyle(width: 360),
+                child: ElView(
+                  style: ElStyle(),
+                  child: List<Widget>.generate(60, (i) {
+                    return ElView(
+                      style: ElStyle(
+                        width: 360,
+                        height: 18,
+                        bgColor: (i.isEven == active) ? Color(0xFFF44336) : Color(0xFF4CAF50),
+                      ),
+                    );
+                  }, growable: false),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       );
 
       await tester.pumpWidget(build(active: false));
       // 验证初始：even=green, odd=red
-      final initial = tester.renderObjectList<RenderBox>(find.byType(ElView)).toList();
-      // find.byType(ElView) DFS pre-order 抓到 62 个 ElView：
-      //   [0] = root container(width 360, 无 bgColor)
-      //   [1] = 内层 flex column 容器 (无 bgColor)
-      //   [2..61] = 60 个叶子 ElView（唯一带 bgColor 的层）
-      // 跳前 2 个容器；老实现只跳 index 0 会把 flex 容器当叶子读，
-      // resolved.box.bgColor = null → 崩在 `as Color` 上。
+      // 只统计叶子。滚动视口也会安装自己的事件节点。
+      final leaves = find.byWidgetPredicate((widget) => widget is ElView && widget.style?.height == 18);
+      final initial = tester.renderObjectList<ElRenderView>(leaves).toList();
+      expect(initial, hasLength(60));
       for (var i = 0; i < 60; i++) {
-        final view = initial[i + 2];
-        final color = (view as dynamic).committedResolvedStyle.box.bgColor as Color;
+        final view = initial[i];
+        final color = view.committedResolvedStyle.box.bgColor;
         expect(color, i.isEven ? Color(0xFF4CAF50) : Color(0xFFF44336), reason: 'i=$i initial active=false');
       }
 
       // 翻转
       await tester.pumpWidget(build(active: true));
-      final after = tester.renderObjectList<RenderBox>(find.byType(ElView)).toList();
+      final after = tester.renderObjectList<ElRenderView>(leaves).toList();
       for (var i = 0; i < 60; i++) {
-        final view = after[i + 2];
-        final color = (view as dynamic).committedResolvedStyle.box.bgColor as Color;
+        final view = after[i];
+        final color = view.committedResolvedStyle.box.bgColor;
         expect(color, i.isEven ? Color(0xFFF44336) : Color(0xFF4CAF50), reason: 'i=$i flipped active=true');
       }
     });
@@ -2406,7 +2405,7 @@ void main() {
 
       Widget build({required Color baseColor}) => ElTestApp(
         home: ElTestScaffold(
-          body: Center(
+          body: TestFrame(
             child: ElView(
               style: ElStyle(
                 width: 100,
@@ -2761,7 +2760,7 @@ void main() {
         );
       }
       return ElTestApp(
-        home: Align(
+        home: TestFrame(
           alignment: Alignment.topLeft,
           child: ElView(
             key: rootKey,
@@ -2981,7 +2980,11 @@ void main() {
         expect(m & (1 << ViewState.hovered.index), isNot(0));
         expect(m & (1 << ViewState.pressed.index), isNot(0));
         expect(StyleSpec.activeVariantsOf(s, stateOf([ViewState.hovered, ViewState.pressed])), isEmpty);
-        expect(StyleSpec.activeVariantsOf(s, m), [same(s.onDark), same(s.onDark!.onHover), same(s.onDark!.onHover!.onTap)]);
+        expect(StyleSpec.activeVariantsOf(s, m), [
+          same(s.onDark),
+          same(s.onDark!.onHover),
+          same(s.onDark!.onHover!.onTap),
+        ]);
       });
 
       test('null style 判据平稳返回', () {

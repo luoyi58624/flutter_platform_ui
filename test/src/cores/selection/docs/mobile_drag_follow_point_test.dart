@@ -5,8 +5,8 @@
 // 词，但当前实现会保留一个从原 anchor 到当前 focus 的超大跨度选区，导致
 // 放大镜焦点 / 复制内容异常偏移。本测试复现这一现象。
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -16,7 +16,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -107,10 +110,10 @@ void main() {
       addTearDown(scroll.dispose);
 
       final rows = List<Widget>.generate(30, (index) {
-        return SizedBox(
-          height: 36,
-          child: Align(
-            alignment: Alignment.centerLeft,
+        return ElView(
+          style: ElStyle(height: 36),
+          child: ElView(
+            style: ElStyle(alignment: Alignment.centerLeft),
             child: ElView(child: 'row $index word text', key: ValueKey('row-$index')),
           ),
         );
@@ -118,9 +121,8 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 240,
-            height: 240,
+          ElView(
+            style: ElStyle(width: 240, height: 240),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(controller: scroll, physics: ClampingScrollPhysics(), children: rows),

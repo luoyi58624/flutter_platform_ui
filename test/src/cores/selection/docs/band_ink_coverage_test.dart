@@ -1,9 +1,6 @@
-import 'package:base_ui/base_ui.dart' show ElDocsSelection, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
@@ -27,8 +24,8 @@ void main() {
   }) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: .topLeft,
+        home: ElView(
+          style: ElStyle(alignment: .topLeft),
           child: ElDocsSelection(
             child: ElView(
               style: ElStyle(fontSize: fontSize, lineHeight: lineHeight),

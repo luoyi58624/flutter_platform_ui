@@ -1,6 +1,6 @@
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElFieldGenerator, ElMergeModel, ElModelGenerator;
-import 'package:flutter/widgets.dart';
+import '../../official_widgets.dart';
 
 import '../div/index.dart' show ElStyle;
 

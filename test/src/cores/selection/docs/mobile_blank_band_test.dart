@@ -1,5 +1,5 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionHandleGeometry;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -13,22 +13,21 @@ const _style = ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
 const _platforms = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
 
 Widget _host(ElSelectionController controller) => ElTestApp(
-  home: Align(
-    alignment: Alignment.topLeft,
-    child: Padding(
-      padding: const EdgeInsets.all(80),
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: ElView(
+      style: ElStyle(padding: const EdgeInsets.all(80)),
       child: withSelectionProbe(
         SelectionProbeControls(),
         ElDocsSelection(
           controller: controller,
-          child: const SizedBox(
-            width: 360,
-            height: 320,
+          child: const ElView(
+            style: ElStyle(width: 360, height: 320),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ElView(key: _top, style: _style, child: _upperText),
-                SizedBox(height: 80),
+                ElView(style: ElStyle(height: 80)),
                 ElView(key: _bottom, style: _style, child: _lowerText),
               ],
             ),
@@ -83,7 +82,9 @@ void main() {
       expect(controller.text, '戊');
 
       final root = selectionRoots(tester).single;
-      final endpoint = startHandle ? root.endpoints!.start : root.endpoints!.end;
+      final endpoint = startHandle
+          ? root.session.endpointsListenable.value!.start
+          : root.session.endpointsListenable.value!.end;
       final handle = find.byKey(
         probeHandleKey(startHandle ? TextSelectionHandleType.left : TextSelectionHandleType.right),
       );
@@ -110,7 +111,10 @@ void main() {
         await move(upper, 2, blankY, '${_upperText.substring(2)}\n${_lowerText.substring(0, 5)}');
         await move(upper, 8, blankY, '${_upperText.substring(8)}\n${_lowerText.substring(0, 5)}');
         await move(upper, 10, blankY, _lowerText.substring(0, 5));
-        expect(root.endpoints!.start.globalPosition.dx, closeTo(tester.getRect(upper).right, 1));
+        expect(
+          root.session.endpointsListenable.value!.start.globalPosition.dx,
+          closeTo(tester.getRect(upper).right, 1),
+        );
       } else {
         await move(lower, 8, tester.getRect(lower).center.dy, _lowerText.substring(4, 8));
         final blankY = tester.getRect(lower).bottom + 30;
@@ -121,7 +125,7 @@ void main() {
       await touch.up();
       await tester.pumpAndSettle();
       expect(controller.text, selected, reason: '在留白中松开保留最后选区');
-      expect(root.isHandleDragInProgress, isFalse);
+      expect(root.session.isHandleDragInProgress, isFalse);
     }, variant: _platforms);
   }
 }

@@ -1,15 +1,13 @@
-import 'package:base_ui/base_ui.dart'
-    show ElEvent, ElEventConfig, ElEventDetails, ElTapEventDetails, ElMotionEventDetails, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
-import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
 
+import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
-import '../support/widget_test_host.dart';
-
 import '../support/el_test_app.dart';
+import '../support/widget_test_host.dart';
 
 void main() {
   setUp(EventDispatcher.debugReset);
@@ -268,9 +266,9 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Padding(
+        child: TestInsets(
           padding: const EdgeInsets.fromLTRB(30, 40, 0, 0),
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: ElView(
               style: eventTestDefaultStyle,
@@ -1148,7 +1146,7 @@ void main() {
         ElTestApp(
           home: ElTestScaffold(
             body: FocusTraversalGroup(
-              child: Align(
+              child: TestFrame(
                 alignment: Alignment.topLeft,
                 child: Column(
                   children: <Widget>[

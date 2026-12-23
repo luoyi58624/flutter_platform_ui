@@ -1,4 +1,5 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:platform_ui/platform_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 
 import 'src/pages/home.dart';
 
@@ -23,17 +24,20 @@ class MainApp extends StatelessWidget {
         ],
       ),
       child: ElComponentProvider(
-        components:  MyComponents(),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: TapRegionSurface(child: Overlay.wrap(child: const HomePage())),
+        components: MyComponents(),
+        child: WidgetsApp(
+          color: const Color(0xffffffff),
+          showPerformanceOverlay: true,
+          supportedLocales: const [Locale('en'), Locale('zh'), Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')],
+          localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
+          builder: (context, _) => Overlay.wrap(child: const HomePage()),
         ),
       ),
     );
   }
 }
 
-class MyComponents extends ElComponents {
+class MyComponents extends ElPlatformComponents {
   // @override
   // bool get isDesktop => true;
 }

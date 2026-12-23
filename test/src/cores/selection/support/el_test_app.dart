@@ -1,8 +1,7 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionConfiguration;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 
 import '../../div/support/el_test_app.dart' as host;
-import 'behavior.dart';
+import 'components.dart';
 
 export '../../div/support/el_test_app.dart' show ElTestScaffold;
 
@@ -11,5 +10,5 @@ class ElTestApp extends host.ElTestApp {
 
   @override
   Widget build(BuildContext context) =>
-      ElSelectionConfiguration(behavior: const TestSelectionBehavior(), child: super.build(context));
+      ElComponentProvider(components: const TestComponents(), child: super.build(context));
 }

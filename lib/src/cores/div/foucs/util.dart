@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart' show RenderOffstage;
 import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart';
 
 /// 焦点变化的来源。
 enum ElFocusReason { programmatic, pointer, keyboard, lifecycle }

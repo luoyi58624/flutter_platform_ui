@@ -1,17 +1,15 @@
-import 'package:base_ui/base_ui.dart' show ElBoxSelectable, ElBoxSelectionController, ElBoxSelection;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/box/index.dart' show SelectionRectIndex;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/selection/box/index.dart' show SelectionRectIndex;
-
-import '../../div/support/view_test_api.dart';
+import '../../../../support/layout.dart';
 
 Widget _host(Widget child) => Directionality(
   textDirection: .ltr,
-  child: Align(
-    alignment: .topLeft,
+  child: ElView(
+    style: ElStyle(alignment: .topLeft),
     child: ElView(style: ElStyle(width: 400, height: 240), child: child),
   ),
 );
@@ -146,7 +144,7 @@ void main() {
               reverse: reverse,
               scrollCacheExtent: .pixels(0),
               slivers: [
-                SliverList.builder(
+                MountedSliver(
                   itemCount: 1000,
                   itemBuilder: (_, i) => ElBoxSelectable(value: i, style: ElStyle(width: 40, height: 100)),
                 ),
@@ -185,7 +183,7 @@ void main() {
             controller: scroll,
             scrollCacheExtent: .pixels(800),
             slivers: [
-              SliverList.builder(
+              MountedSliver(
                 itemCount: 100000,
                 itemBuilder: (_, i) {
                   builds++;
@@ -227,7 +225,7 @@ void main() {
             controller: scroll,
             scrollCacheExtent: .pixels(0),
             slivers: [
-              SliverList.builder(
+              MountedSliver(
                 itemCount: 10000,
                 itemBuilder: (_, i) => ElBoxSelectable(
                   key: ValueKey(i),

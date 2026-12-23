@@ -1,21 +1,22 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElScrollHostPosition, ElText;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/layout.dart';
 
 Widget _app(ScrollController controller) => Directionality(
   textDirection: TextDirection.ltr,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
-    child: Center(
-      child: SizedBox(
-        width: 300,
-        height: 400,
+    child: ElView(
+      style: ElStyle(alignment: Alignment.center),
+      child: ElView(
+        style: ElStyle(width: 300, height: 400),
         child: ElScroll.sliver(
           key: ValueKey('smooth-scroll'),
           controller: controller,
           physics: ClampingScrollPhysics(),
-          slivers: [SliverToBoxAdapter(child: SizedBox(height: 1800))],
+          slivers: [SliverToBoxAdapter(child: ElView(style: ElStyle(height: 1800)))],
         ),
       ),
     ),
@@ -40,20 +41,28 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: SizedBox(
-          height: 400,
+        child: ElView(
+          style: ElStyle(height: 400),
           child: ElScroll(
             controller: outer,
             children: [
-              SizedBox(
-                height: 240,
-                child: ListView.builder(
+              ElView(
+                style: ElStyle(height: 240),
+                child: Scrollable(
                   controller: inner,
-                  itemCount: 50,
-                  itemBuilder: (context, index) => SizedBox(height: 36, child: ElText('Row $index')),
+                  viewportBuilder: (_, offset) => Viewport(
+                    offset: offset,
+                    slivers: [
+                      MountedSliver(
+                        itemCount: 50,
+                        itemBuilder: (context, index) =>
+                            ElView(style: ElStyle(height: 36), child: ElText('Row $index')),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              SizedBox(height: 500),
+              ElView(style: ElStyle(height: 500)),
             ],
           ),
         ),

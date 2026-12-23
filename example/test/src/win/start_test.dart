@@ -1,9 +1,10 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:example/main.dart';
-import 'package:example/src/win/windows/index.dart';
+import 'package:example/src/examples/win/windows/index.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, TextInputAction;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'test_app.dart';
 
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
@@ -18,7 +19,7 @@ void main() {
     tester.view.devicePixelRatio = 1.75;
     tester.view.physicalSize = const Size(2560, 1600);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     final start = find.bySemanticsLabel('开始');
     await click(tester, start);
     expect(tester.getBottomLeft(panel), tester.getTopLeft(start));
@@ -52,7 +53,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(560, 480);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     final start = find.bySemanticsLabel('开始');
     await click(tester, start);
     expect(tile('studio'), findsNothing);
@@ -74,7 +75,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 720);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     final controller = tester.widget<WinWindowManager>(find.byType(WinWindowManager)).controller;
     await click(tester, find.bySemanticsLabel('搜索'));
     await tester.enterText(find.byType(EditableText), '记事本');

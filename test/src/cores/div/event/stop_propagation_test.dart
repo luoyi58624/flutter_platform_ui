@@ -1,9 +1,9 @@
-import 'package:base_ui/src/cores/div/index.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
-import '../support/widget_test_host.dart';
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart' show ElRenderView, EventDispatcher;
+import '../support/widget_test_host.dart';
 
 void main() {
   testWidgets('ElStopPropagation 保留内部点击和外层拖拽，只拦截命中子控件的点击', (tester) async {
@@ -28,7 +28,7 @@ void main() {
           onTap: (_) => calls.add('outerTap'),
           onHorizontalDragStart: (_) => calls.add('drag'),
         ),
-        child: Center(
+        child: TestFrame(
           child: ElStopPropagation(
             child: ElView(
               style: eventTestDefaultStyle,

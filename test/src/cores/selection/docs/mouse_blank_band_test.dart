@@ -1,12 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElSemantics, ElStyle, ElView;
-import 'package:base_ui/src/cores/text/index.dart' show ElText;
-
-import '../../div/support/view_test_api.dart' show SelectionParticipant, selectionParticipantsOf;
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/view_test_api.dart' show SelectionParticipant, selectionParticipantsOf;
 import '../support/el_test_app.dart';
 import '../support/selection.dart' show selectionRoots;
 
@@ -14,11 +10,11 @@ const _text = 'alpha beta';
 const _style = ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
 
 Widget _host(Widget child) => ElTestApp(
-  home: Align(
-    alignment: Alignment.topLeft,
-    child: Padding(
-      padding: const EdgeInsets.all(40),
-      child: SizedBox(width: 360, height: 240, child: child),
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: ElView(
+      style: ElStyle(padding: const EdgeInsets.all(40)),
+      child: ElView(style: ElStyle(width: 360, height: 240), child: child),
     ),
   ),
 );
@@ -36,7 +32,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const ElText('翻转与滚动跟随'),
-                const SizedBox(height: 40),
+                const ElView(style: ElStyle(height: 40)),
                 // 还原文档示例卡片：hovered 变体让卡片在拖选跨过边缘时切换悬停态，
                 // 级联通知会令文本成员向同一文档原样重复登记，拖选取点规则不能因此改变。
                 ElView(
@@ -84,7 +80,7 @@ void main() {
       await tester.pump();
       await mouse.up();
       expect(document.text, 'beta', reason: '留白中抬手也不能跳到整行');
-      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const ElView());
     });
   }
 
@@ -107,14 +103,19 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const ElText('翻转与滚动跟随'),
-              const SizedBox(height: 40),
+              const ElView(style: ElStyle(height: 40)),
               // 与悬停用例同款卡片但不带 hovered，只由换父节点触发成员增减。
               ElView(
                 semantics: ElSemantics(container: true, explicitChildNodes: true),
                 style: const ElStyle(padding: EdgeInsets.all(20), bgColor: Color(0xffffffff)),
                 child: ValueListenableBuilder(
                   valueListenable: wrapped,
-                  builder: (context, wrap, _) => wrap ? Padding(padding: EdgeInsets.zero, child: text) : text,
+                  builder: (context, wrap, _) => wrap
+                      ? ElView(
+                          style: ElStyle(padding: EdgeInsets.zero),
+                          child: text,
+                        )
+                      : text,
                 ),
               ),
             ],
@@ -144,12 +145,12 @@ void main() {
       wrapped.value = !wrapped.value;
       await tester.pump();
       expect(selectionParticipantsOf(tester.allRenderObjects), contains(member), reason: '重挂应保留同一成员');
-      expect(selectionRoots(tester).single.isPointerDragging, isTrue, reason: '重挂不能结束拖选，否则后续断言失去意义');
+      expect(selectionRoots(tester).single.session.isPointerDragging, isTrue, reason: '重挂不能结束拖选，否则后续断言失去意义');
       expect(document.text, 'beta', reason: '重挂后重放不能放开留白投影：距行带上缘 $dy');
     }
     await mouse.up();
     expect(document.text, 'beta');
-    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const ElView());
   });
 
   testWidgets('文档反向拖选离开行带后保留范围，进入下一行带才重新定位', (tester) async {
@@ -163,7 +164,7 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ElView(style: _style, child: _text),
-              SizedBox(height: 80),
+              ElView(style: ElStyle(height: 80)),
               ElView(style: _style, child: 'gamma delta'),
             ],
           ),
@@ -199,6 +200,6 @@ void main() {
     expect(document.text, next);
     await mouse.up();
     expect(document.text, next, reason: '在空白中松手也保留最后有效范围');
-    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const ElView());
   });
 }

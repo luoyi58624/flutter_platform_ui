@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../support/layout.dart';
 import '../../support/view_test_api.dart';
 
 void main() {
@@ -18,10 +19,10 @@ void main() {
                 ? Builder(
                     builder: (context) {
                       ElView.of(context).hasHover;
-                      return SizedBox(width: 20, height: 20);
+                      return TestBox(width: 20, height: 20);
                     },
                   )
-                : SizedBox.shrink(),
+                : TestBox(width: 0, height: 0),
           ),
         ),
       ),
@@ -44,7 +45,7 @@ void main() {
       builder: (context) {
         final style = ElView.of(context);
         value = style.hasHover;
-        return SizedBox(width: 10, height: 10);
+        return TestBox(width: 10, height: 10);
       },
     );
     Widget tree(bool left) => Directionality(
@@ -56,7 +57,7 @@ void main() {
               child: ElView(
                 key: side ? leftKey : rightKey,
                 style: ElStyle(),
-                child: side == left ? reader : SizedBox.shrink(),
+                child: side == left ? reader : TestBox(width: 0, height: 0),
               ),
             ),
         ],

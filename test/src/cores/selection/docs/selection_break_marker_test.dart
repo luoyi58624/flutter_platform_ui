@@ -1,11 +1,11 @@
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/el_test_app.dart';
 import '../../div/support/view_test_api.dart';
+import '../support/el_test_app.dart';
 
 const _capture = Key('capture');
 const _first = Key('first');
@@ -14,17 +14,16 @@ const _white = Color(0xffffffff);
 const _blue = Color(0xff3367d1);
 
 Widget _host({String text = 'aa', TextDirection direction = TextDirection.ltr, bool second = false}) => ElTestApp(
-  home: Align(
-    alignment: Alignment.topLeft,
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
     child: RepaintBoundary(
       key: _capture,
-      child: ColoredBox(
-        color: _white,
-        child: SizedBox(
-          width: 260,
-          height: 180,
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+      child: ElView(
+        style: ElStyle(bgColor: _white),
+        child: ElView(
+          style: ElStyle(width: 260, height: 180),
+          child: ElView(
+            style: ElStyle(padding: const EdgeInsets.all(24)),
             child: ElDocsSelection(
               child: ElView(
                 style: ElStyle(

@@ -3,20 +3,21 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show Codec, ImageFilter;
 
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/style/internal/bit_mask.dart';
+import 'package:base_ui/src/cores/div/style/resolved/builder.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/style/internal/bit_mask.dart';
-import 'package:base_ui/src/cores/div/style/resolved/builder.dart';
 
-import '../support/view_test_api.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
+import '../support/view_test_api.dart';
 
 Widget _semanticsFreeApp(Widget child) => ElTestApp(
   home: ElTestScaffold(
-    body: Center(child: ExcludeSemantics(child: child)),
+    body: TestFrame(child: ExcludeSemantics(child: child)),
   ),
 );
 
@@ -466,7 +467,7 @@ void main() {
       testWidgets('onHover 切 opacity：不触发父 markNeedsLayout', (tester) async {
         await tester.pumpWidget(
           _semanticsFreeApp(
-            const SizedBox(
+            const TestBox(
               width: 200,
               height: 40,
               child: ElView(style: ElStyle(opacity: 1.0, onHover: ElStyle(opacity: 0.5))),
@@ -489,7 +490,7 @@ void main() {
       testWidgets('onHover 切 boxShadow / borderRadius：仅 paint', (tester) async {
         await tester.pumpWidget(
           _semanticsFreeApp(
-            const SizedBox(
+            const TestBox(
               width: 200,
               height: 40,
               child: ElView(
@@ -523,7 +524,7 @@ void main() {
   group('附加视觉字段', () {
     Widget shell(Widget child) => ElTestApp(
       home: ElTestScaffold(
-        body: Align(alignment: Alignment.topLeft, child: child),
+        body: TestFrame(alignment: Alignment.topLeft, child: child),
       ),
     );
 
@@ -650,7 +651,7 @@ void main() {
       testWidgets('onHover 切 gradient：cascade 后值变化', (tester) async {
         await tester.pumpWidget(
           shell(
-            const SizedBox(
+            const TestBox(
               width: 200,
               height: 40,
               child: ElView(
@@ -865,7 +866,7 @@ void main() {
 
     group('hitTest：clip path 外不命中', () {
       Widget shell(Widget child) => ElTestApp(
-        home: Align(alignment: Alignment.topLeft, child: child),
+        home: TestFrame(alignment: Alignment.topLeft, child: child),
       );
 
       bool hitRender(ElRenderView render, Offset localPosition) {

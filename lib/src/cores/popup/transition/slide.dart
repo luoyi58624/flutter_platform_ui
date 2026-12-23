@@ -22,9 +22,13 @@ class _Slide extends ElPopupTransition {
       AxisDirection.left => Offset(d, 0),
       AxisDirection.right => Offset(-d, 0),
     };
-    return Opacity(
-      opacity: t.clamp(0.0, 1.0),
-      child: Transform.translate(offset: offset, child: child),
+    // 指针弹窗第一帧就已接管命中，淡入只改变绘制。
+    return FadeTransition(
+      opacity: AlwaysStoppedAnimation(t.clamp(0.0, 1.0)),
+      child: ElView(
+        style: ElStyle(transform: ElTransform.translate(offset.dx, offset.dy)),
+        child: child,
+      ),
     );
   }
 }

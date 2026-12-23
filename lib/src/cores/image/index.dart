@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart';
-
+import '../../official_widgets.dart';
 import '../div/event/event.dart';
-import '../div/style/style.dart';
-
+import '../div/index.dart' show ElView, ElStyle;
 import 'provider_resolver_stub.dart' if (dart.library.io) 'provider_resolver_io.dart' as image_provider_resolver;
 import 'render/image.dart';
 import 'sized_image.dart';
@@ -258,9 +256,8 @@ class _ImageState extends State<ElImageView> {
       _ImagePhase.ready => null,
     };
     if (overlay == null) return raw;
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
+    return ElView(
+      style: ElStyle(width: widget.width, height: widget.height),
       child: Stack(
         fit: StackFit.passthrough,
         children: [

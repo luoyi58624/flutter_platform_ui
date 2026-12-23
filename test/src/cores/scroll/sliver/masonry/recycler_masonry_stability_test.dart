@@ -1,7 +1,7 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElSliverGrid, ElSliverMasonry, ElText, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../support/layout.dart';
 import '../../../div/support/el_test_app.dart';
 
 class _Fixture {
@@ -43,7 +43,7 @@ class _Fixture {
       valueListenable: index,
       builder: (_, value, _) {
         builtIndices.add(value);
-        return SizedBox(
+        return TestBox(
           key: ValueKey(value),
           height: heightAt(value),
           child: ElView(
@@ -55,7 +55,7 @@ class _Fixture {
     ),
   );
 
-  Widget _scrollView(Widget sliver) => CustomScrollView(
+  Widget _scrollView(Widget sliver) => ElScroll.sliver(
     key: ValueKey('masonry-stability'),
     controller: controller,
     physics: ClampingScrollPhysics(),
@@ -93,7 +93,7 @@ class _Fixture {
         in find
             .descendant(
               of: find.byKey(ValueKey('masonry-stability')),
-              matching: find.byWidgetPredicate((widget) => widget is SizedBox && widget.key is ValueKey<int>),
+              matching: find.byWidgetPredicate((widget) => widget is TestBox && widget.key is ValueKey<int>),
             )
             .evaluate()) {
       final index = (element.widget.key! as ValueKey<int>).value;
@@ -128,7 +128,7 @@ class _Fixture {
   }
 
   Future<void> unmount() async {
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     expect(tester.takeException(), isNull);
   }
 }

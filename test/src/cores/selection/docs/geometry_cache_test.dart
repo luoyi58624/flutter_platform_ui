@@ -1,19 +1,19 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSelectionController, ElDocsSelection, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/selection/core/core.dart';
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
-import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
-
-import '../../div/support/view_test_api.dart' show ElRenderView;
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: .ltr,
-      child: Align(alignment: .topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: .topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -83,21 +83,21 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      final endEndpoint = render.endpoints!.end;
-      render.beginHandleDrag(SelectionHandleSide.end, endEndpoint.globalPosition);
-      render.updateHandleDrag(endEndpoint.globalPosition);
+      final endEndpoint = render.session.endpointsListenable.value!.end;
+      render.session.beginHandleDrag(SelectionHandleSide.end, endEndpoint.globalPosition);
+      render.session.updateHandleDrag(endEndpoint.globalPosition);
       await tester.pump();
 
-      final fixedStart = render.endpoints!.start.globalPosition;
+      final fixedStart = render.session.endpointsListenable.value!.start.globalPosition;
       for (var move = 1; move <= 15; move++) {
-        render.updateHandleDrag(endEndpoint.globalPosition - Offset(move * 0.5, 0));
+        render.session.updateHandleDrag(endEndpoint.globalPosition - Offset(move * 0.5, 0));
       }
       await tester.pump();
 
-      expect(render.endpoints!.start.globalPosition, fixedStart, reason: '拖动末端不能改变固定起点');
+      expect(render.session.endpointsListenable.value!.start.globalPosition, fixedStart, reason: '拖动末端不能改变固定起点');
       expect(controller.hasSelection, isTrue);
 
-      render.endHandleDrag();
+      render.session.endHandleDrag();
       await tester.pump();
     });
 
@@ -108,9 +108,8 @@ void main() {
       addTearDown(scrollController.dispose);
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 400,
-            height: 200,
+          ElView(
+            style: ElStyle(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(
@@ -137,21 +136,21 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      final endEndpoint = render.endpoints!.end;
-      render.beginHandleDrag(SelectionHandleSide.end, endEndpoint.globalPosition);
-      render.updateHandleDrag(endEndpoint.globalPosition);
+      final endEndpoint = render.session.endpointsListenable.value!.end;
+      render.session.beginHandleDrag(SelectionHandleSide.end, endEndpoint.globalPosition);
+      render.session.updateHandleDrag(endEndpoint.globalPosition);
       await tester.pump();
-      final startBefore = render.endpoints!.start.globalPosition;
+      final startBefore = render.session.endpointsListenable.value!.start.globalPosition;
 
       scrollController.jumpTo(50);
       await tester.pump();
-      render.updateHandleDrag(endEndpoint.globalPosition + const Offset(0, 5));
+      render.session.updateHandleDrag(endEndpoint.globalPosition + const Offset(0, 5));
       await tester.pump();
-      render.endHandleDrag();
+      render.session.endHandleDrag();
       await tester.pump();
 
       expect(
-        render.endpoints!.start.globalPosition.dy,
+        render.session.endpointsListenable.value!.start.globalPosition.dy,
         closeTo(startBefore.dy - 50, 1),
         reason: '滚动失效后端点必须跟随内容上移，不能复用旧几何',
       );
@@ -163,9 +162,8 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 400,
-            height: 240,
+          ElView(
+            style: ElStyle(width: 400, height: 240),
             child: ElDocsSelection(
               child: ElScroll(
                 controller: controller,
@@ -207,9 +205,8 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 800,
-            height: 600,
+          ElView(
+            style: ElStyle(width: 800, height: 600),
             child: ElDocsSelection(
               child: ElScroll(
                 controller: controller,

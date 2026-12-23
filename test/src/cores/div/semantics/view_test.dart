@@ -1,13 +1,12 @@
 import 'dart:ui' show SemanticsInputType, Tristate;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/view_test_api.dart';
-
-import '../support/semantics.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
+import '../support/semantics.dart';
 
 void main() {
   final binding = ElSemanticsTestBinding();
@@ -200,10 +199,8 @@ void _registerGeometryTests(ElSemanticsTestBinding binding) {
           textDirection: .ltr,
           child: ElView(
             style: ElStyle(alignment: .topLeft),
-            child: Transform(
-              transform: Matrix4.identity()
-                ..translateByDouble(shift, 30, 0, 1)
-                ..scaleByDouble(scale, scale, 1, 1),
+            child: ElView(
+              style: ElStyle(transform: ElTransform.matrix(scale, 0, 0, scale, shift, 30, origin: .topLeft)),
               child: wrapped ? RepaintBoundary(child: child) : child,
             ),
           ),
@@ -288,9 +285,9 @@ void _registerGeometryTests(ElSemanticsTestBinding binding) {
 
 void _registerBasicTests() {
   Widget shell(Widget child) => ElTestApp(
-    home: Align(
+    home: TestFrame(
       alignment: .topLeft,
-      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
+      child: TestBox(constraints: BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
     ),
   );
 
@@ -484,9 +481,9 @@ void _registerBasicTests() {
 
 void _registerTreeTests() {
   Widget shell(Widget child) => ElTestApp(
-    home: Align(
+    home: TestFrame(
       alignment: .topLeft,
-      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
+      child: TestBox(constraints: BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
     ),
   );
 
@@ -500,7 +497,7 @@ void _registerTreeTests() {
             children: [
               ElView(
                 semantics: ElSemantics(exclude: true),
-                child: Semantics(label: 'hidden widget child', child: SizedBox(width: 10, height: 10)),
+                child: Semantics(label: 'hidden widget child', child: TestBox(width: 10, height: 10)),
               ),
               ElView(semantics: ElSemantics(exclude: true), child: 'hidden text'),
               ElView(child: 'visible text'),
@@ -613,11 +610,11 @@ void _registerTreeTests() {
             children: [
               ElView(
                 semantics: ElSemantics(label: 'first'),
-                child: SizedBox(width: 10, height: 10),
+                child: TestBox(width: 10, height: 10),
               ),
               ElView(
                 semantics: ElSemantics(label: 'second'),
-                child: SizedBox(width: 10, height: 10),
+                child: TestBox(width: 10, height: 10),
               ),
             ],
           ),
@@ -695,7 +692,7 @@ void _registerTreeTests() {
               ElView(child: 'behind content'),
               ElView(
                 semantics: ElSemantics(blockPreviousSemantics: true, label: 'modal scrim'),
-                child: SizedBox.expand(),
+                child: TestBox(width: double.infinity, height: double.infinity),
               ),
             ],
           ),
@@ -775,13 +772,13 @@ void _registerTreeTests() {
                 semantics: ElSemantics(
                   properties: SemanticsProperties(label: 'painted first', sortKey: OrdinalSortKey(2)),
                 ),
-                child: SizedBox(width: 10, height: 10),
+                child: TestBox(width: 10, height: 10),
               ),
               ElView(
                 semantics: ElSemantics(
                   properties: SemanticsProperties(label: 'painted second', sortKey: OrdinalSortKey(1)),
                 ),
-                child: SizedBox(width: 10, height: 10),
+                child: TestBox(width: 10, height: 10),
               ),
             ],
           ),
@@ -828,9 +825,9 @@ void _registerTreeTests() {
 
 void _registerPropertyTests() {
   Widget shell(Widget child) => ElTestApp(
-    home: Align(
+    home: TestFrame(
       alignment: .topLeft,
-      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
+      child: TestBox(constraints: BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
     ),
   );
 
@@ -1216,10 +1213,10 @@ void _registerReattachTests() {
         // 换一层包装 → 结构差异迫使 GlobalKey 子树 deactivate → retake →
         // 整体 move（detach→attach，内部 parent 链不断）。
         body: wrapped
-            ? Center(
-                child: Padding(padding: EdgeInsets.all(4), child: subtree()),
+            ? TestFrame(
+                child: TestInsets(padding: EdgeInsets.all(4), child: subtree()),
               )
-            : Align(alignment: .topLeft, child: subtree()),
+            : TestFrame(alignment: .topLeft, child: subtree()),
       ),
     );
 
@@ -1258,7 +1255,7 @@ void _registerReattachTests() {
     // 新宿主 attach 时经 _bindOwnerView 重绑。
     const hostKey = ValueKey<String>('transient-host');
     Widget host({required bool showText}) => ElTestApp(
-      home: Align(
+      home: TestFrame(
         alignment: .topLeft,
         child: ElView(
           key: hostKey,

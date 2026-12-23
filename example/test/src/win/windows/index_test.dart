@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:example/src/win/windows/index.dart';
+import 'package:example/src/examples/win/windows/index.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart'
     show kBackMouseButton, kForwardMouseButton, kPrimaryButton, kSecondaryButton, kTertiaryButton;
-import 'package:flutter/widgets.dart' show Axis;
+import '../../../official_widgets.dart' show Axis;
 
 import 'event.dart' show ElEvent;
 

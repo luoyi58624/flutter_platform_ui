@@ -2,11 +2,12 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show FontLoader;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
 Future<({int width, ByteData bytes})> _rasterize(WidgetTester tester, GlobalKey key, {double pixelRatio = 1}) async {
@@ -56,11 +57,11 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Align(
+          child: TestFrame(
             alignment: .topLeft,
             child: RepaintBoundary(
               key: boundaryKey,
-              child: Padding(
+              child: TestInsets(
                 padding: .all(4),
                 child: ElView(
                   key: viewKey,
@@ -103,7 +104,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Align(
+          child: TestFrame(
             alignment: .topLeft,
             child: ElDocsSelection(
               enabled: selectable,
@@ -134,7 +135,7 @@ void main() {
     await pump(child: TextSpan(text: 'Colors'));
     expect(render.compositedOpacityLayerForTest?.alpha, 128);
     expect(textAlpha(), color.a);
-    await pump(child: SizedBox(width: 20, height: 20));
+    await pump(child: TestBox(width: 20, height: 20));
     expect(render.compositedOpacityLayerForTest?.alpha, 128);
     await pump();
     expect(render.compositedOpacityLayerForTest, isNull);
@@ -165,16 +166,16 @@ void main() {
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: Align(
+            child: TestFrame(
               alignment: Alignment.topLeft,
               child: RepaintBoundary(
                 key: boundaryKey,
-                child: SizedBox(
+                child: TestBox(
                   width: 8,
                   height: 8,
-                  child: ColoredBox(
-                    color: background,
-                    child: Align(
+                  child: ElView(
+                    style: ElStyle(bgColor: background),
+                    child: TestFrame(
                       alignment: Alignment.topLeft,
                       child: ElView(
                         key: viewKey,
@@ -217,12 +218,12 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: ElView(
               key: key,
               style: ElStyle(opacity: opacity),
-              child: SizedBox(width: 4, height: 4),
+              child: TestBox(width: 4, height: 4),
             ),
           ),
         ),

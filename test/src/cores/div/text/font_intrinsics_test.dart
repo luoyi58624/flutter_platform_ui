@@ -1,9 +1,10 @@
 import 'dart:io';
 
-import 'package:base_ui/base_ui.dart' show ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/layout.dart';
 
 void main() {
   testWidgets('字体延迟加载后，固有宽度与实际文本宽度同步更新', (tester) async {
@@ -13,7 +14,7 @@ void main() {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
-        child: Center(
+        child: TestFrame(
           child: Column(
             mainAxisSize: .min,
             children: [

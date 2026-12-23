@@ -1,12 +1,11 @@
-import 'package:base_ui/base_ui.dart' show ElPopup, ElPopupState;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
 
 void main() {
-  const target = SizedBox(width: 48, height: 48);
-  const panel = SizedBox(width: 120, height: 80);
+  const target = ElView(style: ElStyle(width: 48, height: 48));
+  const panel = ElView(style: ElStyle(width: 120, height: 80));
 
   testWidgets('未开启 preventBack 时正常退页；开启后先关闭弹窗，再返回上一页', (tester) async {
     final navigator = GlobalKey<NavigatorState>();
@@ -16,7 +15,8 @@ void main() {
       final events = <bool>[];
       navigator.currentState!.push<void>(
         PageRouteBuilder(
-          pageBuilder: (_, _, _) => Center(
+          pageBuilder: (_, _, _) => ElView(
+            style: ElStyle(alignment: Alignment.center),
             child: ElPopup(
               key: key,
               preventBack: preventBack,
@@ -90,7 +90,8 @@ void main() {
     final navigator = GlobalKey<NavigatorState>();
     Widget host(bool preventBack) => ElTestApp(
       navigatorKey: navigator,
-      home: Center(
+      home: ElView(
+        style: ElStyle(alignment: Alignment.center),
         child: ElPopup(
           key: outer,
           preventBack: preventBack,

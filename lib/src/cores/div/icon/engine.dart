@@ -3,7 +3,7 @@ import 'dart:ui' show Picture;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart' show Element, ElementVisitor, Widget;
+import '../../../official_widgets.dart' show Element, ElementVisitor, Widget;
 
 import '../element/content_binding.dart';
 import '../render/view.dart';

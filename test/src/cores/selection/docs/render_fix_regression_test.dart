@@ -4,10 +4,9 @@
 // 2. ElDocsSelection.enabled 运行时翻转后重绑子树参与者：false→true 让禁用期
 //    挂载的内容可被本 root 选中；SelectionIsland.enabled 关闭时注销手势岛。
 
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -16,7 +15,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }

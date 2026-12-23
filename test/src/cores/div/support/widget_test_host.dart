@@ -1,7 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/layout.dart';
 
 /// 事件组件测试共享的固定命中盒样式。
 
@@ -12,7 +13,7 @@ Future<void> pumpEventView(WidgetTester tester, ElView view) async {
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: view),
+      child: TestFrame(alignment: Alignment.topLeft, child: view),
     ),
   );
 }

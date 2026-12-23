@@ -7,13 +7,13 @@
 //   单指起步不独占（让祖先滚动）在 SCALE-6/7 锚定。
 import 'dart:math' as math;
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
-import '../support/view_test_api.dart';
-
+import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
+import '../support/view_test_api.dart';
 
 void main() {
   setUp(EventDispatcher.debugReset);
@@ -360,7 +360,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(
+        child: TestFrame(
           alignment: Alignment.topLeft,
           child: ElView(
             style: const ElStyle(width: 400, height: 400),
@@ -406,7 +406,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(
+        child: TestFrame(
           alignment: Alignment.topLeft,
           child: ElView(
             style: const ElStyle(width: 400, height: 400),

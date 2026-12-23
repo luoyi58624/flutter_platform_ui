@@ -1,6 +1,7 @@
-import 'package:base_ui/src/cores/div/theme_mode.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/layout.dart';
 
 void main() {
   testWidgets('空配置跟随平台，明暗切换标记只保留一帧', (tester) async {
@@ -15,7 +16,7 @@ void main() {
           expect(data.duration, Duration.zero);
           expect(data.curve, Curves.linear);
           changes.add(ElThemeMode.switchingOf(context) != null);
-          return const SizedBox();
+          return const TestBox();
         },
       ),
     );
@@ -43,7 +44,7 @@ void main() {
           expect(data.curve, Curves.easeIn);
           expect(ElThemeMode.switchingOf(context), isNull);
           durations.add(data.duration?.inMilliseconds);
-          return const SizedBox();
+          return const TestBox();
         },
       ),
     );
@@ -64,11 +65,7 @@ void main() {
 
   testWidgets('根作用域补齐默认过渡，没有作用域时返回 null', (tester) async {
     ElThemeModeData? root;
-    ElThemeModeData? none = const ElThemeModeData(
-      brightness: .light,
-      duration: .zero,
-      curve: Curves.linear,
-    );
+    ElThemeModeData? none = const ElThemeModeData(brightness: .light, duration: .zero, curve: Curves.linear);
     await tester.pumpWidget(
       Column(
         children: [
@@ -77,27 +74,20 @@ void main() {
             child: Builder(
               builder: (context) {
                 root = ElThemeMode.maybeOf(context);
-                return const SizedBox.shrink();
+                return const TestBox(width: 0, height: 0);
               },
             ),
           ),
           Builder(
             builder: (context) {
               none = ElThemeMode.maybeOf(context);
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ],
       ),
     );
-    expect(
-      root,
-      const ElThemeModeData(
-        brightness: .dark,
-        duration: .zero,
-        curve: Curves.linear,
-      ),
-    );
+    expect(root, const ElThemeModeData(brightness: .dark, duration: .zero, curve: Curves.linear));
     expect(none, isNull);
   });
 
@@ -106,7 +96,7 @@ void main() {
     Widget probe(String name) => Builder(
       builder: (context) {
         values[name] = ElThemeMode.isDark(context);
-        return const SizedBox.shrink();
+        return const TestBox(width: 0, height: 0);
       },
     );
     await tester.pumpWidget(
@@ -132,30 +122,20 @@ void main() {
       ElThemeMode(
         data: ElThemeModeData(brightness: .dark, curve: Curves.easeIn),
         child: ElThemeMode(
-          data: ElThemeModeData(
-            brightness: .light,
-            duration: const Duration(milliseconds: 350),
-          ),
+          data: ElThemeModeData(brightness: .light, duration: const Duration(milliseconds: 350)),
           child: ElThemeMode(
             data: ElThemeModeData(brightness: .dark),
             child: Builder(
               builder: (context) {
                 data = ElThemeMode.maybeOf(context);
-                return const SizedBox.shrink();
+                return const TestBox(width: 0, height: 0);
               },
             ),
           ),
         ),
       ),
     );
-    expect(
-      data,
-      const ElThemeModeData(
-        brightness: .dark,
-        duration: Duration(milliseconds: 350),
-        curve: Curves.easeIn,
-      ),
-    );
+    expect(data, const ElThemeModeData(brightness: .dark, duration: Duration(milliseconds: 350), curve: Curves.easeIn));
   });
 
   testWidgets('祖先过渡变化穿过嵌套作用域，最终配置未变的读者不重建', (tester) async {
@@ -173,21 +153,17 @@ void main() {
             builder: (context) {
               inheritedBuilds++;
               inherited = ElThemeMode.maybeOf(context);
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
         ElThemeMode(
-          data: ElThemeModeData(
-            brightness: .dark,
-            duration: const Duration(milliseconds: 100),
-            curve: Curves.easeOut,
-          ),
+          data: ElThemeModeData(brightness: .dark, duration: const Duration(milliseconds: 100), curve: Curves.easeOut),
           child: Builder(
             builder: (context) {
               explicitBuilds++;
               ElThemeMode.maybeOf(context);
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -212,11 +188,7 @@ void main() {
 
     update(() => brightness = .dark);
     await tester.pump();
-    expect(
-      (inheritedBuilds, explicitBuilds),
-      (1, 1),
-      reason: '内层自行声明明暗，祖先切换不改变其最终配置。',
-    );
+    expect((inheritedBuilds, explicitBuilds), (1, 1), reason: '内层自行声明明暗，祖先切换不改变其最终配置。');
 
     update(() => duration = const Duration(milliseconds: 350));
     await tester.pump();
@@ -240,14 +212,14 @@ void main() {
           builder: (context) {
             ElThemeMode.maybeOf(context);
             dependentSeen.add(ElThemeMode.switchingOf(context));
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
         ValueListenableBuilder<int>(
           valueListenable: tick,
           builder: (context, _, _) {
             passiveSeen.add(ElThemeMode.switchingOf(context));
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
         Builder(
@@ -255,7 +227,7 @@ void main() {
           builder: (context) {
             signalOnlyBuilds++;
             ElThemeMode.switchingOf(context);
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
       ],
@@ -265,11 +237,7 @@ void main() {
         builder: (_, setState) {
           update = setState;
           return ElThemeMode(
-            data: ElThemeModeData(
-              brightness: brightness,
-              duration: duration,
-              curve: Curves.easeIn,
-            ),
+            data: ElThemeModeData(brightness: brightness, duration: duration, curve: Curves.easeIn),
             child: child,
           );
         },
@@ -281,19 +249,11 @@ void main() {
     update(() => brightness = .dark);
     tick.value++;
     await tester.pump();
-    const switching = ElThemeModeData(
-      brightness: .dark,
-      duration: Duration(milliseconds: 300),
-      curve: Curves.easeIn,
-    );
+    const switching = ElThemeModeData(brightness: .dark, duration: Duration(milliseconds: 300), curve: Curves.easeIn);
     expect(dependentSeen, [null, switching]);
     expect(passiveSeen, [null, switching], reason: '未订阅明暗的组件在切换帧内重建也能读到过渡。');
     expect(signalOnlyBuilds, 1, reason: '读取切换信号不登记依赖。');
-    expect(
-      ElThemeMode.switchingOf(tester.element(find.byKey(signalKey))),
-      isNull,
-      reason: '帧末清除切换标记。',
-    );
+    expect(ElThemeMode.switchingOf(tester.element(find.byKey(signalKey))), isNull, reason: '帧末清除切换标记。');
 
     tick.value++;
     await tester.pump();
@@ -312,11 +272,7 @@ void main() {
     ElThemeModeData? data;
     await tester.pumpWidget(
       ElThemeMode(
-        data: ElThemeModeData(
-          brightness: .light,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeIn,
-        ),
+        data: ElThemeModeData(brightness: .light, duration: const Duration(milliseconds: 300), curve: Curves.easeIn),
         child: ElThemeMode(
           data: ElThemeModeData(brightness: .dark),
           child: Builder(
@@ -326,11 +282,11 @@ void main() {
                 Builder(
                   builder: (context) {
                     data = ElThemeMode.maybeOf(context);
-                    return const SizedBox.shrink();
+                    return const TestBox(width: 0, height: 0);
                   },
                 ),
               );
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -342,13 +298,6 @@ void main() {
         child: captured,
       ),
     );
-    expect(
-      data,
-      const ElThemeModeData(
-        brightness: .dark,
-        duration: Duration(milliseconds: 300),
-        curve: Curves.easeIn,
-      ),
-    );
+    expect(data, const ElThemeModeData(brightness: .dark, duration: Duration(milliseconds: 300), curve: Curves.easeIn));
   });
 }

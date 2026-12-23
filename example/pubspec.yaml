@@ -9,8 +9,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   base_ui:
     path: ..
+  platform_ui: ^0.0.1
 
 dev_dependencies:
   flutter_test:

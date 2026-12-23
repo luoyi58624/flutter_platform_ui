@@ -1,8 +1,7 @@
 part of 'index.dart';
 
-class _BoxRegionWidget extends SingleChildRenderObjectWidget {
-  const _BoxRegionWidget({required this.owner, required super.child});
-  final _BoxSelectionState owner;
+class const _BoxRegionWidget({required final _BoxSelectionState owner, required super.child})
+    extends SingleChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) => _BoxRegionRender(owner);
 }
@@ -59,8 +58,7 @@ class _BoxRegionRender extends RenderProxyBox implements SelectionGeometryObserv
   }
 }
 
-class _BoxContentBoundary extends SingleChildRenderObjectWidget {
-  const _BoxContentBoundary({required super.child});
+class const _BoxContentBoundary({required super.child}) extends SingleChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) => _BoxContentRender();
 }
@@ -125,13 +123,12 @@ final class SelectionRectIndex<T> {
   }
 }
 
-final class _RectNode<T> {
-  _RectNode(this.bounds, this.entries, this.left, this.right);
-  final Rect bounds;
-  final List<({Rect rect, T value})>? entries;
-  final _RectNode<T>? left;
-  final _RectNode<T>? right;
-
+final class _RectNode<T>(
+  final Rect bounds,
+  final List<({Rect rect, T value})>? entries,
+  final _RectNode<T>? left,
+  final _RectNode<T>? right,
+) {
   Iterable<({Rect rect, T value})> get values sync* {
     if (entries != null) {
       yield* entries!;

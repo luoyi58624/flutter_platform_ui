@@ -1,7 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -13,10 +12,11 @@ void main() {
     for (final pointer in [false, true]) {
       final key = GlobalKey<ElPopupState>();
       const duration = Duration(milliseconds: 100);
-      const child = SizedBox(width: 80, height: 40);
-      Widget content(BuildContext context) => const SizedBox(key: panel, width: 100, height: 60);
+      const child = ElView(style: ElStyle(width: 80, height: 40));
+      Widget content(BuildContext context) => const ElView(key: panel, style: ElStyle(width: 100, height: 60));
       Widget host(Duration? reverse) => ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: pointer
               ? ElPopup.pointer(
                   key: key,
@@ -59,7 +59,7 @@ void main() {
         fromPanel = ElPopup.of(context);
         return ElView(
           event: ElEvent(onTap: (_) => ElPopup.of(context).close()),
-          child: const SizedBox(key: panel, width: 100, height: 60),
+          child: const ElView(key: panel, style: ElStyle(width: 100, height: 60)),
         );
       }
 
@@ -67,12 +67,13 @@ void main() {
         builder: (context) {
           expect(ElPopup.maybeOf(context), isNull);
           expect(ElPopup.watch(context)?.animation, isNull);
-          return const SizedBox(width: 100, height: 30);
+          return const ElView(style: ElStyle(width: 100, height: 30));
         },
       );
       await tester.pumpWidget(
         ElTestApp(
-          home: Center(
+          home: ElView(
+            style: ElStyle(alignment: Alignment.center),
             child: pointer
                 ? ElPopup.pointer(key: key, triggers: const {}, builder: content, child: child)
                 : ElPopup(key: key, builder: content, child: child),
@@ -96,7 +97,8 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup.pointer(
             key: root,
             triggers: const {},
@@ -106,12 +108,12 @@ void main() {
                 nearest = ElPopup.of(context);
                 return ElView(
                   event: ElEvent(onTap: (_) => calls++),
-                  child: const SizedBox(key: panel, width: 80, height: 40),
+                  child: const ElView(key: panel, style: ElStyle(width: 80, height: 40)),
                 );
               },
-              child: const SizedBox(width: 100, height: 30),
+              child: const ElView(style: ElStyle(width: 100, height: 30)),
             ),
-            child: const SizedBox(width: 100, height: 30),
+            child: const ElView(style: ElStyle(width: 100, height: 30)),
           ),
         ),
       ),
@@ -141,19 +143,19 @@ void main() {
   testWidgets('同一个 key 切换构造时清除旧模式的浮层、计时器和外部关闭监听', (tester) async {
     final key = GlobalKey<ElPopupState>();
     Widget host(bool pointer) => ElTestApp(
-      home: Align(
-        alignment: Alignment.topLeft,
+      home: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
         child: pointer
             ? ElPopup.pointer(
                 key: key,
                 triggers: const {ElPopupTrigger.hover},
-                builder: (_) => const SizedBox(key: panel, width: 80, height: 40),
-                child: const SizedBox(width: 100, height: 30),
+                builder: (_) => const ElView(key: panel, style: ElStyle(width: 80, height: 40)),
+                child: const ElView(style: ElStyle(width: 100, height: 30)),
               )
             : ElPopup(
                 key: key,
-                builder: (_) => const SizedBox(key: panel, width: 80, height: 40),
-                child: const SizedBox(width: 100, height: 30),
+                builder: (_) => const ElView(key: panel, style: ElStyle(width: 80, height: 40)),
+                child: const ElView(style: ElStyle(width: 100, height: 30)),
               ),
       ),
     );
@@ -195,9 +197,9 @@ void main() {
           transition: const .slide(distance: 0, duration: Duration(milliseconds: 100)),
           builder: (_) => ElView(
             event: ElEvent(onTap: (_) => calls++),
-            child: SizedBox(key: ValueKey(current), width: 80, height: 40),
+            child: ElView(key: ValueKey(current), style: ElStyle(width: 80, height: 40)),
           ),
-          child: const SizedBox(width: 100, height: 30),
+          child: const ElView(style: ElStyle(width: 100, height: 30)),
         ),
       );
     }
@@ -227,8 +229,8 @@ void main() {
     var inSecond = false;
     final content = ElPopup(
       key: child,
-      builder: (_) => const SizedBox(key: panel, width: 80, height: 40),
-      child: const SizedBox(width: 100, height: 30),
+      builder: (_) => const ElView(key: panel, style: ElStyle(width: 80, height: 40)),
+      child: const ElView(style: ElStyle(width: 100, height: 30)),
     );
     await tester.pumpWidget(
       ElTestApp(
@@ -241,9 +243,11 @@ void main() {
                 for (final entry in [(first, false), (second, true)])
                   ElPopup(
                     key: entry.$1,
-                    builder: (_) =>
-                        SizedBox(width: 180, height: 80, child: inSecond == entry.$2 ? content : const SizedBox()),
-                    child: const SizedBox(width: 100, height: 30),
+                    builder: (_) => ElView(
+                      style: ElStyle(width: 180, height: 80),
+                      child: inSecond == entry.$2 ? content : const ElView(),
+                    ),
+                    child: const ElView(style: ElStyle(width: 100, height: 30)),
                   ),
               ],
             );
@@ -277,8 +281,8 @@ void main() {
         home: ElPopup.pointer(
           key: key,
           triggers: const {},
-          builder: (_) => const SizedBox(key: panel, width: 80, height: 40),
-          child: const SizedBox(width: 100, height: 30),
+          builder: (_) => const ElView(key: panel, style: ElStyle(width: 80, height: 40)),
+          child: const ElView(style: ElStyle(width: 100, height: 30)),
         ),
       ),
     );

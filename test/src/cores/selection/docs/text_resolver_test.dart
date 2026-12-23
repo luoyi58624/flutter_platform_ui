@@ -1,7 +1,6 @@
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -40,9 +39,8 @@ class _Document {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [_line(_a), _line(_b), _line(_c)],
           )
-        : SizedBox(
-            width: 400,
-            height: 200,
+        : ElView(
+            style: ElStyle(width: 400, height: 200),
             child: ElScroll.sliver(
               controller: scroll,
               scrollCacheExtent: const ScrollCacheExtent.pixels(0),
@@ -59,8 +57,8 @@ class _Document {
           );
     return tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: Alignment.topLeft,
+        home: ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
           child: withSelectionProbe(probe, ElDocsSelection(controller: selection, child: child)),
         ),
       ),
@@ -80,7 +78,7 @@ void main() {
         await run(tester, doc);
       } finally {
         ElTextResolver.instance = null;
-        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
       }
     });
   }
@@ -206,15 +204,15 @@ void main() {
     await tester.pump();
     doc.words[_b] = 'Welcome';
     await tester.pump();
-    expect(root.isPointerDragging, isTrue);
+    expect(root.session.isPointerDragging, isTrue);
     expect(doc.selection.text, 'pha\nWelcome\nCha');
     await mouse.moveTo(doc.point(_a, 4));
     await tester.pump();
     expect(doc.selection.text, 'ph');
     doc.words[_a] = 'First';
     await tester.pump();
-    expect(root.isPointerDragging, isFalse);
-    expect(root.endpoints, isNull);
+    expect(root.session.isPointerDragging, isFalse);
+    expect(root.session.endpointsListenable.value, isNull);
     expect(doc.selection.hasSelection, isFalse);
     await mouse.up();
     await tester.pump();
@@ -235,13 +233,13 @@ void main() {
     addTearDown(touch.removePointer);
     await touch.moveBy(const Offset(-25, 0));
     await tester.pump();
-    expect(root.isHandleDragInProgress, isTrue);
+    expect(root.session.isHandleDragInProgress, isTrue);
     doc.words[_b] = '你好世界';
     await tester.pumpAndSettle();
     expect(doc.selection.text, isNull);
-    expect(root.endpoints, isNull);
-    expect(root.isHandleDragInProgress, isFalse);
-    expect(root.dragInfoListenable.value, isNull);
+    expect(root.session.endpointsListenable.value, isNull);
+    expect(root.session.isHandleDragInProgress, isFalse);
+    expect(root.session.dragInfoListenable.value, isNull);
     expect(find.byKey(probeToolbarKey), findsNothing);
     expect(handle, findsNothing);
     await touch.up();

@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
+import '../../../support/layout.dart';
 import 'support/view_test_api.dart';
 
 void main() {
@@ -70,7 +71,7 @@ void main() {
     final event = ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++, onLongPress: (_) => longPresses++);
     Widget tree(bool disabled) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(
+      child: TestFrame(
         alignment: Alignment.topLeft,
         child: ElView(key: key, disabled: disabled, event: event, style: const ElStyle(width: 100, height: 40)),
       ),
@@ -102,7 +103,7 @@ void main() {
     final newEvent = ElEvent(onTap: (_) {}, onTapCancel: (_) => newCancels++);
     Widget tree(bool disabled, ElEvent event) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(
+      child: TestFrame(
         alignment: Alignment.topLeft,
         child: ElView(key: key, disabled: disabled, event: event, style: const ElStyle(width: 100, height: 40)),
       ),

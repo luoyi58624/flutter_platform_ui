@@ -5,19 +5,21 @@
 // 长按自动滚动位移门禁后只允许选区的边缘自动滚动，抬手自动释放。反向案例
 // （滚动先胜出 → 长按取消）已由
 // `enabled_and_eager_test.dart` 锁定。
-import '../../div/support/view_test_api.dart';
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -36,19 +38,18 @@ Future<void> _pumpHost(
   ({ElSelectionController selection, ScrollController scroll, Key firstRow}) host,
 ) async {
   final rows = List<Widget>.generate(30, (index) {
-    return SizedBox(
-      height: 36,
-      child: Align(
-        alignment: Alignment.centerLeft,
+    return ElView(
+      style: ElStyle(height: 36),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.centerLeft),
         child: ElView(child: 'row $index word text', key: index == 0 ? host.firstRow : ValueKey('row-$index')),
       ),
     );
   });
   await tester.pumpWidget(
     _app(
-      SizedBox(
-        width: 240,
-        height: 240,
+      ElView(
+        style: ElStyle(width: 240, height: 240),
         child: ElDocsSelection(
           controller: host.selection,
           child: ElScroll(controller: host.scroll, physics: ClampingScrollPhysics(), children: rows),
@@ -81,7 +82,7 @@ void main() {
       await tester.pump();
       expect(host.scroll.offset, 0, reason: 'step=$step：长按拖选期间页面不得滚动');
     }
-    expect(_selectionRender(tester).isSelectionDragging, isTrue);
+    expect(_selectionRender(tester).session.isPointerDragging, isTrue);
     expect(host.selection.text!.length, greaterThan(wordOnly.length), reason: '拖动应在延伸选区而不是滚动');
 
     await gesture.up();

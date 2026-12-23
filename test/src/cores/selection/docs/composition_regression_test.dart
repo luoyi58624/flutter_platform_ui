@@ -1,18 +1,16 @@
-import '../../div/support/el_finders.dart' show ElTextFinders;
-
-import 'package:base_ui/base_ui.dart'
-    show ElEvent, ElScroll, ElSelectionController, ElDocsSelection, ElStyle, ElView, ElPopup, ElPopupState;
-import 'package:base_ui/src/cores/text/index.dart' show ElText;
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) => ElTestApp(
-  home: Align(alignment: Alignment.topLeft, child: child),
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: child,
+  ),
 );
 
 Future<void> _mouseClick(WidgetTester tester, Finder target) async {
@@ -68,18 +66,22 @@ void main() {
           ),
           ValueListenableBuilder(
             valueListenable: expanded,
-            builder: (context, value, child) => ClipRect(
-              child: AnimatedAlign(
+            builder: (context, value, child) => ElView(
+              style: ElStyle(clipBehavior: .hardEdge),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: value ? 1 : 0),
                 duration: const Duration(milliseconds: 250),
-                alignment: Alignment.topLeft,
-                heightFactor: value ? 1 : 0,
-                child: value ? child : const SizedBox.shrink(),
+                builder: (_, factor, child) => ElView(
+                  style: ElStyle(alignment: .topLeft, heightFactor: factor),
+                  child: child,
+                ),
+                child: value ? child : const ElView(),
               ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 45),
-              child: SizedBox(
-                height: 128,
+            child: ElView(
+              style: ElStyle(padding: const EdgeInsets.only(left: 45)),
+              child: ElView(
+                style: ElStyle(height: 128),
                 child: ElDocsSelection(
                   child: ElView(key: ValueKey(code), child: code),
                 ),
@@ -92,9 +94,8 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 200,
+        ElView(
+          style: ElStyle(width: 400, height: 200),
           child: ElDocsSelection(
             controller: page,
             child: ElScroll(
@@ -103,7 +104,7 @@ void main() {
                 section('first heading', first, firstCode),
                 section('second heading', second, secondCode),
                 const ElView(key: ValueKey('last heading'), child: 'last heading'),
-                const SizedBox(height: 360),
+                const ElView(style: ElStyle(height: 360)),
               ],
             ),
           ),
@@ -151,9 +152,8 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 200,
+        ElView(
+          style: ElStyle(width: 400, height: 200),
           child: ElDocsSelection(
             controller: page,
             onSelectionChanged: changes.add,
@@ -161,7 +161,7 @@ void main() {
               controller: scroll,
               children: [
                 const ElView(key: heading, child: 'start text'),
-                const SizedBox(height: 45),
+                const ElView(style: ElStyle(height: 45)),
                 ElView(
                   key: toggle,
                   event: ElEvent(onTap: (_) => expanded.value = !expanded.value),
@@ -170,16 +170,17 @@ void main() {
                 ),
                 ValueListenableBuilder(
                   valueListenable: expanded,
-                  builder: (context, value, child) => value ? child! : const SizedBox.shrink(),
-                  child: SizedBox(
-                    height: 128,
+                  builder: (context, value, child) =>
+                      value ? child! : const ElView(style: ElStyle(width: 0, height: 0)),
+                  child: ElView(
+                    style: ElStyle(height: 128),
                     child: ElDocsSelection(
                       child: ElView(key: ValueKey(code), child: code),
                     ),
                   ),
                 ),
                 const ElView(key: nextHeading, child: 'finish text'),
-                const SizedBox(height: 360),
+                const ElView(style: ElStyle(height: 360)),
                 const ElView(child: 'outside text'),
               ],
             ),

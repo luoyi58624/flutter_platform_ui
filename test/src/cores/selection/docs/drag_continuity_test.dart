@@ -1,5 +1,5 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -16,24 +16,23 @@ List<String> _paragraphs(int count) => [
 ];
 
 Widget _host(ElSelectionController selection, List<String> paragraphs, {ScrollController? scroll}) => ElTestApp(
-  home: Align(
-    alignment: Alignment.topLeft,
-    child: SizedBox(
-      width: 420,
-      height: 560,
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: ElView(
+      style: ElStyle(width: 420, height: 560),
       child: ElDocsSelection(
         controller: selection,
         child: ElScroll(
           controller: scroll,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(32),
+            ElView(
+              style: ElStyle(padding: const EdgeInsets.all(32)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < paragraphs.length; i++)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: i.isOdd ? 24 : 8),
+                    ElView(
+                      style: ElStyle(padding: EdgeInsets.only(bottom: i.isOdd ? 24 : 8)),
                       child: ElText(paragraphs[i], style: _textStyle),
                     ),
                 ],
@@ -251,10 +250,10 @@ void main() {
       var builds = 0;
       await tester.pumpWidget(
         ElTestApp(
-          home: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 420,
+          home: ElView(
+            style: ElStyle(alignment: Alignment.topLeft),
+            child: ElView(
+              style: ElStyle(width: 420),
               child: ElDocsSelection(
                 controller: selection,
                 // 选区一变就重建，ElText 每次构建都会生成等值的新 TextSpan。
@@ -285,7 +284,7 @@ void main() {
       await tester.pump();
       expect(selection.text, 'alpha');
       expect(builds, greaterThan(initialBuilds), reason: '选区变化必须实际触发重建');
-      expect(root.isPointerDragging, isTrue, reason: '等值重建不能结束拖选');
+      expect(root.session.isPointerDragging, isTrue, reason: '等值重建不能结束拖选');
 
       final rebuilt = builds;
       // 鼠标按字符取到末尾，长按落在 gamma 内按词扩展到词尾。
@@ -293,11 +292,11 @@ void main() {
       await tester.pump();
       expect(selection.text, 'alpha beta gamma', reason: '重建后继续跟随指针扩展');
       expect(builds, greaterThan(rebuilt));
-      expect(root.isPointerDragging, isTrue);
+      expect(root.session.isPointerDragging, isTrue);
 
       content.value = 'alpha beta gamma delta';
       await tester.pump();
-      expect(root.isPointerDragging, isFalse, reason: '内容真实变化仍按原规则结束拖选');
+      expect(root.session.isPointerDragging, isFalse, reason: '内容真实变化仍按原规则结束拖选');
       await gesture.up();
       await tester.pump();
     });

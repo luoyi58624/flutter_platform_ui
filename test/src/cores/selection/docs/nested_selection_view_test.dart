@@ -1,29 +1,14 @@
-import 'package:base_ui/base_ui.dart'
-    show
-        ElEvent,
-        ElScroll,
-        ElSelectionController,
-        ElSelectionBehavior,
-        ElDocsSelection,
-        ElSliverList,
-        ElStyle,
-        ElUserSelect,
-        ElView;
-
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionIsland, selectionParticipantOf;
+import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
-
-import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionIsland, selectionParticipantOf;
-import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
-
+import '../support/el_test_app.dart';
 import '../support/overlay.dart';
 import '../support/selection.dart';
-import '../support/el_test_app.dart';
 
 /// 文档根嵌套语义锁：
 ///
@@ -36,7 +21,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -367,7 +355,10 @@ void main() {
         _nested(
           outer: outer,
           inner: inner,
-          wrapInner: (child) => SizedBox(width: 200, height: 30, child: ElTestOverlay(child: child)),
+          wrapInner: (child) => ElView(
+            style: ElStyle(width: 200, height: 30),
+            child: ElTestOverlay(child: child),
+          ),
         ),
       ),
     );
@@ -453,7 +444,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
-            return _nested(outer: outer, inner: inner, wrapInner: (child) => showInner ? child : const SizedBox());
+            return _nested(outer: outer, inner: inner, wrapInner: (child) => showInner ? child : const ElView());
           },
         ),
       ),
@@ -636,34 +627,30 @@ void main() {
       const style = ElStyle(fontSize: 20, lineHeight: 1);
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 400,
-            height: 200,
-            child: withSelectionInteraction(
-              ElSelectionBehavior(verticalAutoScrollBeltExtent: outerBelt),
-              ElDocsSelection(
-                controller: outer,
-                child: ElScroll(
-                  controller: scroll,
-                  children: [
-                    const ElView(key: _outerTopKey, style: style, child: 'alpha one'),
-                    withSelectionInteraction(
-                      ElSelectionBehavior(verticalAutoScrollBeltExtent: innerBelt),
-                      ElDocsSelection(
-                        controller: inner,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var i = 0; i < 4; i++)
-                              ElView(key: ValueKey('inner-$i'), style: style, child: 'inner-$i'),
-                          ],
-                        ),
-                      ),
+          ElView(
+            style: ElStyle(width: 400, height: 200),
+            child: ElDocsSelection(
+              verticalAutoScrollBeltExtent: outerBelt,
+
+              controller: outer,
+              child: ElScroll(
+                controller: scroll,
+                children: [
+                  const ElView(key: _outerTopKey, style: style, child: 'alpha one'),
+                  ElDocsSelection(
+                    verticalAutoScrollBeltExtent: innerBelt,
+
+                    controller: inner,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < 4; i++) ElView(key: ValueKey('inner-$i'), style: style, child: 'inner-$i'),
+                      ],
                     ),
-                    for (var i = 0; i < 40; i++) ElView(style: style, child: 'tail-$i'),
-                  ],
-                ),
+                  ),
+                  for (var i = 0; i < 40; i++) ElView(style: style, child: 'tail-$i'),
+                ],
               ),
             ),
           ),
@@ -705,9 +692,8 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const ElView(key: _outerTopKey, style: style, child: 'alpha one'),
-              SizedBox(
-                width: 300,
-                height: 100,
+              ElView(
+                style: ElStyle(width: 300, height: 100),
                 child: ElDocsSelection(
                   controller: inner,
                   child: ElScroll.sliver(
@@ -775,9 +761,8 @@ void main() {
     var copies = 0;
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 640,
-          height: 400,
+        ElView(
+          style: ElStyle(width: 640, height: 400),
           child: ElDocsSelection(
             controller: page,
             child: Row(
@@ -795,10 +780,10 @@ void main() {
                             controller: preview,
                             child: Stack(
                               children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 22),
-                                  child: SizedBox(
-                                    height: 100,
+                                ElView(
+                                  style: ElStyle(padding: const EdgeInsets.only(top: 22)),
+                                  child: ElView(
+                                    style: ElStyle(height: 100),
                                     child: ElView(
                                       key: const ValueKey('source'),
                                       style: const ElStyle(fontFamily: 'Ahem', fontSize: 10, lineHeight: 1),
@@ -825,8 +810,8 @@ void main() {
                     ],
                   ),
                 ),
-                SizedBox(
-                  width: 160,
+                ElView(
+                  style: ElStyle(width: 160),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,

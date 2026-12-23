@@ -1,8 +1,9 @@
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/stack/index.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/stack/index.dart';
+import '../../../support/layout.dart';
 
 void main() {
   testWidgets('共享基座接受官方和 El 定位声明', (tester) async {
@@ -16,9 +17,9 @@ void main() {
               top: 12,
               width: 40,
               height: 30,
-              child: SizedBox(key: ValueKey('el')),
+              child: TestBox(key: ValueKey('el')),
             ),
-            Positioned(right: 8, bottom: 10, width: 20, height: 24, child: SizedBox(key: ValueKey('official'))),
+            Positioned(right: 8, bottom: 10, width: 20, height: 24, child: TestBox(key: ValueKey('official'))),
           ],
         ),
       ),
@@ -38,9 +39,9 @@ void main() {
         children: [
           ElPositioned(
             zIndex: z,
-            child: const SizedBox(key: ValueKey('a'), width: 30, height: 30),
+            child: const TestBox(key: ValueKey('a'), width: 30, height: 30),
           ),
-          const ElPositioned(zIndex: 10, child: SizedBox(key: ValueKey('b'), width: 30, height: 30)),
+          const ElPositioned(zIndex: 10, child: TestBox(key: ValueKey('b'), width: 30, height: 30)),
         ],
       ),
     );

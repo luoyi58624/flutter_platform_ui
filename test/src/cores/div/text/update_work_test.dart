@@ -1,9 +1,10 @@
 import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
 void main() {
@@ -52,11 +53,11 @@ void main() {
         children: [
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(1)),
-            child: moved ? SizedBox() : view,
+            child: moved ? TestBox() : view,
           ),
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(2), boldText: true),
-            child: moved ? view : SizedBox(),
+            child: moved ? view : TestBox(),
           ),
         ],
       ),
@@ -77,7 +78,7 @@ void main() {
     expect(first.span.toPlainText(), 'Item - 999');
     expect(second.span.toPlainText(), 'Item - 1000');
     expect(identical(first.spans, second.spans), isTrue, reason: '普通字符串不必每次分配新的空占位表');
-    final embedded = SizedBox(width: 12, height: 8);
+    final embedded = TestBox(width: 12, height: 8);
     final mixed = TextContent.parse(['before', embedded, 'after']);
     expect(mixed.spans, hasLength(1));
     expect(mixed.spans.single.child, same(embedded));
@@ -220,7 +221,7 @@ void main() {
       'plain',
       TextSpan(
         children: [
-          WidgetSpan(child: SizedBox(width: 12, height: 8)),
+          WidgetSpan(child: TestBox(width: 12, height: 8)),
           TextSpan(text: 'inline'),
         ],
       ),
@@ -386,7 +387,7 @@ void main() {
     final changes = <String?>[];
     Widget scene(String text) => Directionality(
       textDirection: .ltr,
-      child: Align(
+      child: TestFrame(
         alignment: .topLeft,
         child: ElDocsSelection(
           controller: controller,
@@ -462,7 +463,7 @@ Widget _scene(
   textDirection: .ltr,
   child: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(scale), boldText: bold),
-    child: Align(
+    child: TestFrame(
       alignment: .topLeft,
       child: ElView(
         key: key,

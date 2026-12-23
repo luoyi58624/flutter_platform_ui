@@ -1,10 +1,9 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/stack/index.dart' show ElPositioned, ElStackView;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
-
 import '../support/el_test_app.dart';
 
 const _headerKey = ValueKey<String>('selection-boundary-header');
@@ -48,7 +47,7 @@ void main() {
     controller.selectAll();
     await tester.pump();
     expect(controller.text, original);
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     controller.dispose();
     layer.dispose();
   });
@@ -131,19 +130,18 @@ class _BoundaryHarness extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ElTestApp(
-    home: SizedBox(
-      width: 640,
-      height: 360,
+    home: ElView(
+      style: ElStyle(width: 640, height: 360),
       child: _stack([
         Positioned.fill(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 80),
+          child: ElView(
+            style: ElStyle(padding: const EdgeInsets.only(top: 80)),
             child: ElDocsSelection(
               child: ElScroll(
                 children: [
                   for (var index = 0; index < 12; index++)
-                    SizedBox(
-                      height: 32,
+                    ElView(
+                      style: ElStyle(height: 32),
                       child: ElView(
                         key: index == 2 ? _anchorKey : null,
                         child: 'Body node $index with selectable text.',

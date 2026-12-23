@@ -1,36 +1,30 @@
-import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionActions, selectionActionItems;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionActions;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('底层动作只传类型与回调，不生成界面文案', (tester) async {
-    late BuildContext context;
-    await tester.pumpWidget(
-      Builder(
-        builder: (value) {
-          context = value;
-          return const SizedBox.shrink();
-        },
-      ),
-    );
+  test('内容端决定命令与权限，禁用项和未提供的操作不可执行', () {
     var copies = 0;
-    final invoked = <ContextMenuButtonType>[];
-    final items = selectionActionItems(
-      context,
-      SelectionActions(copy: () => copies++, selectAll: () {}, cut: () {}, paste: () {}, canCut: false),
-      includeDisabled: true,
-      onAction: invoked.add,
+    final actions = SelectionActions(
+      copy: () => copies++,
+      selectAll: () {},
+      cut: () => fail('禁用剪切'),
+      paste: () {},
+      canCut: false,
     );
-    expect(items.map((item) => item.type), [
+    expect(actions.types, [
       ContextMenuButtonType.cut,
       ContextMenuButtonType.copy,
       ContextMenuButtonType.paste,
       ContextMenuButtonType.selectAll,
     ]);
-    expect(items.map((item) => item.label), everyElement(isNull));
-    expect(items.first.onPressed, isNull);
-    items[1].onPressed!();
+    expect(actions.command(.cut), isNull);
+    actions.command(.copy)!();
     expect(copies, 1);
-    expect(invoked, [ContextMenuButtonType.copy]);
+
+    final doc = SelectionActions(copy: () {}, selectAll: () {});
+    expect(doc.types, [ContextMenuButtonType.copy, ContextMenuButtonType.selectAll]);
+    expect(doc.command(.paste), isNull);
+    expect(doc.command(.cut), isNull);
   });
 }

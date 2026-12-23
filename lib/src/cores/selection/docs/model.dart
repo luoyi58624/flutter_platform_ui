@@ -39,9 +39,6 @@ class SelectionDocument {
   int debugNotifyCount = 0;
 
   @visibleForTesting
-  final List<SelectionParticipant> debugLastNotified = [];
-
-  @visibleForTesting
   int debugTextAggregationCount = 0;
 
   SelectionEndpoint? get anchor => _allScope == null ? _anchor : orderedEdges()?.$1;
@@ -554,9 +551,6 @@ class SelectionDocument {
 
     registry.discardSnapshots(retired);
     if (selectionChanged) _revision++;
-    debugLastNotified
-      ..clear()
-      ..addAll(changed);
     debugNotifyCount += changed.length;
     for (final participant in changed) {
       participant.didChangeSelectionRange();

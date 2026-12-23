@@ -1,6 +1,5 @@
-import 'package:base_ui/base_ui.dart' show ElDocsSelection, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/selection.dart';
@@ -13,7 +12,10 @@ import '../support/selection.dart';
 
 Widget _app(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
-  child: Align(alignment: Alignment.topLeft, child: child),
+  child: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
+    child: child,
+  ),
 );
 
 Finder _paragraph(int index) => find.byKey(ValueKey('p$index'));
@@ -32,12 +34,11 @@ void main() {
   testWidgets('一千段长文拖选时跳转和相邻移动的取点访问量都有界', (tester) async {
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 600,
+        ElView(
+          style: ElStyle(width: 400, height: 600),
           child: ElDocsSelection(
-            child: SingleChildScrollView(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(1000)),
+            child: ElScroll(
+              children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(1000))],
             ),
           ),
         ),
@@ -81,14 +82,13 @@ void main() {
     final changes = <String?>[];
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 300,
+        ElView(
+          style: ElStyle(width: 400, height: 300),
           child: ElDocsSelection(
             onSelectionChanged: changes.add,
-            child: SingleChildScrollView(
+            child: ElScroll(
               controller: scroll,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(100)),
+              children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(100))],
             ),
           ),
         ),
@@ -117,8 +117,8 @@ void main() {
 
   testWidgets('布局变化但选区不变时不下发范围', (tester) async {
     Widget build(double width, {bool appended = false}) => _app(
-      SizedBox(
-        width: width,
+      ElView(
+        style: ElStyle(width: width),
         child: ElDocsSelection(
           child: Column(
             mainAxisSize: MainAxisSize.min,

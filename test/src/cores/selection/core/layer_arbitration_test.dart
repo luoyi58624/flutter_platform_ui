@@ -1,12 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
-
+import '../support/el_test_app.dart';
 import '../support/overlay.dart';
 import '../support/portal.dart';
-import '../support/el_test_app.dart';
 
 void main() {
   testWidgets('无文档作用域的弹层不自动创建选区', (tester) async {

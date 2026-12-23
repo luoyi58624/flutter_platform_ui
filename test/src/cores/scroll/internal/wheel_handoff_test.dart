@@ -1,7 +1,6 @@
-import 'package:base_ui/base_ui.dart' show ElScroll;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Fixture {
@@ -12,12 +11,13 @@ class _Fixture {
   final outer = ScrollController();
   final inner = ScrollController();
 
-  Widget _extent(double value) => axis == .vertical ? SizedBox(height: value) : SizedBox(width: value);
+  Widget _extent(double value) =>
+      axis == .vertical ? ElView(style: ElStyle(height: value)) : ElView(style: ElStyle(width: value));
 
   Future<void> mount(WidgetTester tester, {ScrollBehavior? innerBehavior}) async {
     addTearDown(() async {
       await tester.pumpAndSettle();
-      await tester.pumpWidget(SizedBox.shrink());
+      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
       outer.dispose();
       inner.dispose();
     });
@@ -26,10 +26,10 @@ class _Fixture {
         textDirection: .ltr,
         child: ScrollConfiguration(
           behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
-          child: Center(
-            child: SizedBox(
-              width: 320,
-              height: 400,
+          child: ElView(
+            style: ElStyle(alignment: Alignment.center),
+            child: ElView(
+              style: ElStyle(width: 320, height: 400),
               child: ElScroll.sliver(
                 key: ValueKey('outer'),
                 controller: outer,
@@ -39,9 +39,8 @@ class _Fixture {
                 slivers: [
                   SliverToBoxAdapter(child: _extent(60)),
                   SliverToBoxAdapter(
-                    child: SizedBox(
-                      width: axis == .horizontal ? 200 : null,
-                      height: axis == .vertical ? 200 : null,
+                    child: ElView(
+                      style: ElStyle(width: axis == .horizontal ? 200 : null, height: axis == .vertical ? 200 : null),
                       child: ElScroll.sliver(
                         key: ValueKey('inner'),
                         controller: inner,

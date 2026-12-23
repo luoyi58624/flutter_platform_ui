@@ -4,8 +4,8 @@
 // _focus 端点）没有停留在原段落，而是被空白解析吸到了最上方段落，导致
 // 放大镜内容跳到最上面。
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -15,7 +15,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -41,9 +44,9 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ElView(key: Key('top'), child: topText),
-                SizedBox(height: 80),
+                ElView(style: ElStyle(height: 80)),
                 ElView(key: Key('mid'), child: midText),
-                SizedBox(height: 80),
+                ElView(style: ElStyle(height: 80)),
                 ElView(key: Key('bottom'), child: bottomText),
               ],
             ),
@@ -102,9 +105,9 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ElView(key: Key('top'), child: topText),
-                SizedBox(height: 80),
+                ElView(style: ElStyle(height: 80)),
                 ElView(key: Key('mid'), child: midText),
-                SizedBox(height: 80),
+                ElView(style: ElStyle(height: 80)),
                 ElView(key: Key('bottom'), child: bottomText),
               ],
             ),
@@ -133,11 +136,14 @@ void main() {
       final blankY = topRect.bottom + 40;
       final blankX = pressPos.dx;
 
-      render.beginHandleDrag(SelectionHandleSide.end, render.endpoints!.end.globalBottom + const Offset(0, 10));
+      render.session.beginHandleDrag(
+        SelectionHandleSide.end,
+        render.session.endpointsListenable.value!.end.globalBottom + const Offset(0, 10),
+      );
       // 抬掉 body 手势的 pointer，避免它继续干扰 handle 拖动会话。
       await gesture.up();
       await tester.pump();
-      render.updateHandleDrag(Offset(blankX, blankY));
+      render.session.updateHandleDrag(Offset(blankX, blankY));
       await tester.pump();
 
       final afterMoveFocus = render.magnifierLineGeometryForDrag();
@@ -150,7 +156,7 @@ void main() {
         reason: '拖动 end handle 到 top/mid 之间空白处时，放大镜焦点不应跳到最上方段落',
       );
 
-      render.endHandleDrag();
+      render.session.endHandleDrag();
       await tester.pump();
     });
   });

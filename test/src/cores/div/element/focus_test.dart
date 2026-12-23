@@ -1,11 +1,11 @@
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/render/element_host.dart';
+import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
-import 'package:base_ui/src/cores/div/render/element_host.dart';
 
-import '../support/view_test_api.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 /// ElView 的最小焦点集成：节点挂到最近的 Flutter Focus、样式三态同步、
@@ -24,7 +24,7 @@ void main() {
     return tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: TestFrame(alignment: Alignment.topLeft, child: child),
       ),
     );
   }
@@ -34,7 +34,7 @@ void main() {
     return tester.pumpWidget(
       ElTestApp(
         home: ElTestScaffold(
-          body: Align(alignment: Alignment.topLeft, child: child),
+          body: TestFrame(alignment: Alignment.topLeft, child: child),
         ),
       ),
     );
@@ -259,7 +259,7 @@ void main() {
           key: outerKey,
           focusNode: outer,
           style: const ElStyle(width: 200, height: 120, bgColor: base),
-          child: focusBox(inner, key: innerKey, child: const SizedBox(width: 80, height: 36)),
+          child: focusBox(inner, key: innerKey, child: const TestBox(width: 80, height: 36)),
         ),
       );
 
@@ -339,10 +339,7 @@ void main() {
       final log = <String>[];
       addTearDown(node.dispose);
 
-      await pump(
-        tester,
-        focusBox(node, event: ElEvent(onKeyDown: (event) => log.add(event.logicalKey.keyLabel))),
-      );
+      await pump(tester, focusBox(node, event: ElEvent(onKeyDown: (event) => log.add(event.logicalKey.keyLabel))));
 
       node.requestFocus();
       await tester.pump();
@@ -536,7 +533,7 @@ void main() {
     await pump(tester, focusBox(node));
     expect(node.context, isNotNull);
 
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
     expect(tester.takeException(), isNull);
 
     // 已释放的节点再次请求焦点会抛 FlutterError，这里必须保持可用。

@@ -1,8 +1,6 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show SystemChannels;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/selection.dart';
@@ -27,7 +25,7 @@ void main() {
     final showSource = ValueNotifier(false);
     final changes = <String?>[];
     addTearDown(() async {
-      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const ElView());
       example.dispose();
       source.dispose();
       showSource.dispose();
@@ -43,10 +41,10 @@ void main() {
     final toolbar = find.byKey(probeToolbarKey);
     await tester.pumpWidget(
       _app(
-        Center(
-          child: SizedBox(
-            width: 320,
-            height: 180,
+        ElView(
+          style: ElStyle(alignment: Alignment.center),
+          child: ElView(
+            style: ElStyle(width: 320, height: 180),
             child: withSelectionProbe(
               SelectionProbeControls(),
               ValueListenableBuilder<bool>(
@@ -66,8 +64,8 @@ void main() {
                   key: exampleKey,
                   controller: example,
                   onSelectionChanged: changes.add,
-                  child: const Align(
-                    alignment: Alignment.topLeft,
+                  child: const ElView(
+                    style: ElStyle(alignment: Alignment.topLeft),
                     child: ElView(key: exampleTextKey, style: _textStyle, child: 'example text'),
                   ),
                 ),

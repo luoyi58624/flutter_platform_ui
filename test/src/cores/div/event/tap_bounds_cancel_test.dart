@@ -6,10 +6,11 @@
 // - true = **距离口径**：超过 tapCancelDistance 永久取消最终 tap，移回不复活。
 // - 两种口径都只取消激活资格；物理 PointerUp 仍兑现 tapUp。
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
 class _NoChromeBehavior extends ScrollBehavior {
@@ -33,7 +34,7 @@ void main() {
   Widget shell(Widget child) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: TestFrame(alignment: Alignment.topLeft, child: child),
     );
   }
 
@@ -206,26 +207,28 @@ void main() {
 
     await tester.pumpWidget(
       shell(
-        SizedBox(
+        TestBox(
           width: 200,
           height: 400,
-          child: SingleChildScrollView(
+          child: ElScroll(
             controller: controller,
-            child: Column(
-              children: [
-                for (var i = 0; i < 30; i++)
-                  ElView(
-                    key: ValueKey('btn-$i'),
-                    style: const ElStyle(
-                      width: 200,
-                      height: 200,
-                      bgColor: Color(0xFFFF0000),
-                      onTap: ElStyle(bgColor: Color(0xFF0000FF)),
+            children: [
+              Column(
+                children: [
+                  for (var i = 0; i < 30; i++)
+                    ElView(
+                      key: ValueKey('btn-$i'),
+                      style: const ElStyle(
+                        width: 200,
+                        height: 200,
+                        bgColor: Color(0xFFFF0000),
+                        onTap: ElStyle(bgColor: Color(0xFF0000FF)),
+                      ),
+                      event: ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
                     ),
-                    event: ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
-                  ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -266,7 +269,7 @@ void main() {
       shell(
         StatefulBuilder(
           builder: (context, setState) {
-            return SizedBox(
+            return TestBox(
               width: 400,
               height: 400,
               child: Stack(
@@ -375,7 +378,7 @@ void main() {
       shell(
         ScrollConfiguration(
           behavior: const _NoChromeBehavior(),
-          child: SizedBox(
+          child: TestBox(
             width: 200,
             height: 400,
             child: ElScroll(
@@ -420,7 +423,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             setter = setState;
-            return SizedBox(
+            return TestBox(
               width: 300,
               height: 300,
               child: present
@@ -428,7 +431,7 @@ void main() {
                       style: const ElStyle(width: 300, height: 300, bgColor: Color(0xFF884422)),
                       event: ElEvent(onTap: (_) {}, onTapCancel: (_) {}),
                     )
-                  : const SizedBox.shrink(),
+                  : const TestBox(width: 0, height: 0),
             );
           },
         ),
@@ -457,7 +460,7 @@ void main() {
       shell(
         ScrollConfiguration(
           behavior: const _NoChromeBehavior(),
-          child: SizedBox(
+          child: TestBox(
             width: 200,
             height: 300,
             child: ElScroll(
@@ -500,7 +503,7 @@ void main() {
       shell(
         ScrollConfiguration(
           behavior: const _NoChromeBehavior(),
-          child: SizedBox(
+          child: TestBox(
             width: 200,
             height: 300,
             child: ElScroll(

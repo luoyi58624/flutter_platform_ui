@@ -1,6 +1,4 @@
-import 'package:base_ui/base_ui.dart'
-    show ElView, ElPopupTransition, ElPopup, ElPopupState, ElPopupBubble, ElPopupGeometry, ElPopupPlacement;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -38,8 +36,8 @@ void main() {
                   key: popup,
                   placement: placement,
                   transition: _GeometryProbe((value) => geometry = value),
-                  builder: (_) => const SizedBox(width: 180, height: 100),
-                  child: const SizedBox(width: 100, height: 40),
+                  builder: (_) => const ElView(style: ElStyle(width: 180, height: 100)),
+                  child: const ElView(style: ElStyle(width: 100, height: 40)),
                 ),
               ),
             ],
@@ -88,9 +86,12 @@ void main() {
                 builder: (context) {
                   builds++;
                   final side = ElPopup.watch(context)?.geometry?.direction?.name ?? 'pending';
-                  return SizedBox(width: 180, height: 100, child: ElView(child: 'Actual: $side'));
+                  return ElView(
+                    style: ElStyle(width: 180, height: 100),
+                    child: ElView(child: 'Actual: $side'),
+                  );
                 },
-                child: const SizedBox(width: 100, height: 40),
+                child: const ElView(style: ElStyle(width: 100, height: 40)),
               ),
             ),
           ],
@@ -115,7 +116,8 @@ void main() {
     Future<void> show(ElPopupPlacement placement, {double? rowCenter}) async {
       await tester.pumpWidget(
         ElTestApp(
-          home: Center(
+          home: ElView(
+            style: ElStyle(alignment: Alignment.center),
             child: ElPopup(
               key: popup,
               placement: placement,
@@ -124,8 +126,8 @@ void main() {
                   ? null
                   : (target, size) => Offset(target.left, target.center.dy - rowCenter),
               transition: _GeometryProbe((value) => geometry = value),
-              builder: (_) => const SizedBox(width: 200, height: 100),
-              child: const SizedBox(width: 100, height: 40),
+              builder: (_) => const ElView(style: ElStyle(width: 200, height: 100)),
+              child: const ElView(style: ElStyle(width: 100, height: 40)),
             ),
           ),
         ),
@@ -150,16 +152,17 @@ void main() {
     final popup = GlobalKey<ElPopupState>();
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(
             key: popup,
             offset: const Offset(0, 12),
             builder: (_) => const ElPopupBubble(
               color: Color(0xff226688),
               radius: BorderRadius.all(Radius.circular(8)),
-              child: SizedBox(width: 180, height: 80),
+              child: ElView(style: ElStyle(width: 180, height: 80)),
             ),
-            child: const SizedBox(width: 100, height: 40),
+            child: const ElView(style: ElStyle(width: 100, height: 40)),
           ),
         ),
       ),

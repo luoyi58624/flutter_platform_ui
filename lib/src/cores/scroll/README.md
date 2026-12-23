@@ -2,7 +2,7 @@
 
 `ElScroll` 的两种构造共用 Flutter 的 `Scrollable`。默认构造用自定义 `RenderBox` 排列普通子项，`ElScroll.sliver` 用 Flutter 的 Sliver 视口组合列表、网格等内容。两种构造都可通过 `onRefresh` 开启下拉刷新。
 
-从 `package:base_ui/base_ui.dart` 导入滚动视图、`ElRefresher` 和 `ElRefreshController`。列表启用刷新后优先使用传入的 `refresher`，否则调用 `ElComponents.refresherBuilder(context)`。构建器只接收当前视口内的 `BuildContext`，可通过 `Scrollable.of(context)` 读取本层滚动位置。内置预设统一按列表的滚动平台选择，Android 和 Fuchsia 使用 `ElAndroidRefresher`，iOS 和桌面端使用 `ElIosRefresher`，不受 M2 等外观预设影响。需要主动刷新时，将控制器传给 `refreshController`。
+从 `package:base_ui/base_ui.dart` 导入滚动视图、`ElRefresher` 和 `ElRefreshController`。列表启用刷新后优先使用传入的 `refresher`，省略时需安装提供 `refresherBuilder` 的预设。构建器只接收当前视口内的 `BuildContext`，可通过 `Scrollable.of(context)` 读取本层滚动位置。`platform_ui` 的 `ElPlatformComponents` 按列表的滚动平台选择，Android 和 Fuchsia 使用 `ElAndroidRefresher`，iOS 和桌面端使用 `ElIosRefresher`，不受 M2 等外观预设影响。需要主动刷新时，将控制器传给 `refreshController`。
 
 | 路径 | 职责 |
 | --- | --- |

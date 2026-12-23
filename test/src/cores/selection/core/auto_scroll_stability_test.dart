@@ -1,7 +1,7 @@
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/auto_scroll.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// 只用一个足够长的空滚动面，隔离文字布局成本，验证公共驱动的时间与同步契约。
 
@@ -64,13 +64,15 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.ltr,
-    child: Align(
-      alignment: Alignment.topLeft,
-      child: SizedBox(
+    child: ElView(
+      style: ElStyle(alignment: Alignment.topLeft),
+      child: ElView(
         key: viewportKey,
-        width: 200,
-        height: 200,
-        child: SingleChildScrollView(controller: scroll, child: const SizedBox(width: 200, height: 1000000)),
+        style: ElStyle(width: 200, height: 200),
+        child: ElScroll(
+          controller: scroll,
+          children: [const ElView(style: ElStyle(width: 200, height: 1000000))],
+        ),
       ),
     ),
   );
@@ -96,7 +98,7 @@ void main() {
       }
       state.active = false;
       state.driver.cancel();
-      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
     });
   }
 
@@ -120,7 +122,7 @@ void main() {
     expect(state.syncCount, beforeSync + 2);
     state.active = false;
     state.driver.cancel();
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
   });
 
   testWidgets('同帧多次手动滚动合并同步，取消后丢弃排队回调且不再滚动', (tester) async {
@@ -156,6 +158,6 @@ void main() {
     expect(state.scroll.offset, stoppedOffset);
     expect(state.syncCount, stoppedSync);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
   });
 }

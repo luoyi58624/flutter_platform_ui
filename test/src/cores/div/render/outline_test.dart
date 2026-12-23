@@ -1,8 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElBorderAlign, ElOutline, ElStyle, ElTransition, ElTransitionField, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/render/box_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/div/render/box_painter.dart';
+import '../../../../support/layout.dart';
 
 const _box = Rect.fromLTWH(10, 20, 100, 60);
 const _color = Color(0xff3366ff);
@@ -113,7 +113,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: ElView(
               key: key,
@@ -131,7 +131,7 @@ void main() {
     const key = ValueKey('outline');
     Widget view(double width) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(
+      child: TestFrame(
         alignment: Alignment.topLeft,
         child: ElView(
           key: key,

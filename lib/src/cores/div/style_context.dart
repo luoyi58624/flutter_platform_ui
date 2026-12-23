@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show internal;
-import 'package:flutter/widgets.dart';
+import '../../official_widgets.dart';
 
 import 'render/view.dart' show ViewStateRenderAccess;
 import 'style/dependency_scope.dart' show StyleDependencyScope;

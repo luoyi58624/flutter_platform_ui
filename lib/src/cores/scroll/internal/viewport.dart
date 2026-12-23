@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart';
 
 import '../../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
 

@@ -1,13 +1,11 @@
-import 'package:base_ui/base_ui.dart'
-    show ElEvent, ElSelectionController, ElDocsSelection, ElSemantics, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 
-import '../support/portal.dart';
 import '../support/el_test_app.dart';
+import '../support/portal.dart';
 
 /// overlay 与底层的指针 / 选区隔离（2026-08-03 裁决，封堵"弹窗展示时底层
 /// 内容还能选中"事故）：

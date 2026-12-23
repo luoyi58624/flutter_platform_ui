@@ -1,13 +1,13 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/stack/index.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/stack/index.dart';
+import '../../../support/layout.dart';
 
 Widget _app(Widget child) {
   return Directionality(
     textDirection: .ltr,
-    child: Align(alignment: .topLeft, child: child),
+    child: TestFrame(alignment: .topLeft, child: child),
   );
 }
 
@@ -78,13 +78,13 @@ void main() {
     await tester.pumpWidget(
       _app(
         const ElStackView(
-          children: [ElStackItem(offset: Offset(50, 12), child: SizedBox(width: 30, height: 20))],
+          children: [ElStackItem(offset: Offset(50, 12), child: TestBox(width: 30, height: 20))],
         ),
       ),
     );
 
     final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
-    final child = tester.renderObject<RenderBox>(find.byType(SizedBox));
+    final child = tester.renderObject<RenderBox>(find.byType(TestBox));
     expect(stack.size, const Size(30, 20), reason: 'relative offset 不得扩大自然槽位或改变 Stack 定尺');
     expect((child.parentData! as ElStackParentData).offset, const Offset(50, 12));
   });

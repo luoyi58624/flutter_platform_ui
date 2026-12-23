@@ -1,6 +1,6 @@
 # 选区系统
 
-文档选择和对象框选的五个入口由 `lib/views.dart` 统一导出。外观通过 `ElSelectionConfiguration` 注入 `ElSelectionBehavior`，构建结果使用 `ElSelectionHandle`、`ElSelectionMagnifier`；内部内容适配、会话、端点和挂载协议不作为业务 API。
+[选区入口](index.dart) 和 [编辑器入口](../editable/index.dart) 分别控制可见类型，由 `lib/base_ui.dart` 统一转导出。成员协议、会话和浮层宿主仅供库内使用。
 
 | 类型 | 用途 |
 | --- | --- |
@@ -10,13 +10,11 @@
 | `ElBoxSelectionController` | 管理选中的稳定对象值集合 |
 | `ElBoxSelectable` | 将对象值及其显示矩形登记到最近的框选区域 |
 
-## 配置与默认实现
+## 交互与反馈
 
-`ElSelectionBehavior` 提供默认行为，`ElSelectionConfiguration` 注入用户行为。未注入时使用默认实现；注入后读取最近的行为对象。未覆写的方法沿用默认行为，覆写后返回 `null` 就关闭对应控件，不再回退到默认绘制。
+手势参数随 `ElDocsSelection` 或编辑器进入 `SelectionSession`。同一轮手势复用按下时的参数。显示、命中和定位由 `SelectionHost` 控制，普通控件通过 `ElComponents` 替换。用法见 [README](README.md)。
 
-默认提供平台句柄、放大镜、移动工具条与桌面菜单。标准动作文案复用 SDK 的 `WidgetsLocalizations`，显式标签与系统原生标签优先，不依赖 El 国际化服务。显示开关只允许控件显示，实际挂载仍须满足会话状态和非空构建结果。`copyWith(magnifier: false)` 关闭放大镜，重新设为 `true` 恢复原行为的构建函数，包括用户注入的实现；其余控件遵循同一规则。
-
-`configuration/binding/` 负责选区附属层的通用接线、定位与动画，`configuration/default/android/`、`ios/` 保存默认平台控件，共用代码放在 `default/` 根目录。默认和自定义实现不修改选区，也不自行挂载选区附属层；控件可管理内部的更多面板、按钮滑选和菜单键盘导航。目录与接入方式见 [配置说明](configuration/README.md)。
+移动端默认提供句柄、放大镜和工具条。桌面右键使用 `ElMenu`。控件槽位为空时移除相应的热区和动画，禁用工具条后不读取系统扩展命令。可见性和权限独立，原有命令在范围、文档身份或面板变化后失效。
 
 ## 文档选区
 
@@ -24,7 +22,7 @@
 2. 文档持有起止端点，端点包含成员身份和成员内文本偏移。鼠标拖动、连击、触摸长按和句柄移动使用同一取点规则，由文档计算各成员内的范围，并按增量通知高亮。
 3. 内容自行绘制高亮；句柄、放大镜和工具条由本组件的内部附属层承载。拖动期间隐藏句柄只改变绘制与命中，不卸载在途交互节点。
 4. 控制器和 `onSelectionChanged` 只提供 `String?`。`null` 表示没有选区；图片参与范围与高亮，复制时优先使用替代文本，其次使用源地址，二者均为空时返回空字符串但仍有选区。
-5. 不同页面和浮层的文档根各自管理内容，弹窗可在内容中放置 `ElDocsSelection`。应用内的文档与编辑器共用一个活跃选区：其他区域产生新的非空范围时，清除旧范围及其工具条、句柄和菜单。仅切换视图且原区域保留挂载时，可保留原范围，直到被清除或被新选区取代。
+5. 不同页面和浮层的文档根各自管理内容，弹窗可在内容中放置 `ElDocsSelection`。应用内的文档与编辑器共用一个活跃选区：其他区域产生新的非空范围时，清除旧文档的范围并收起旧控件。编辑器的本地替换范围由编辑器的失焦策略管理。仅切换视图且原区域保留挂载时，可保留原范围，直到被清除或被新选区取代。
 6. 同一浮层内嵌套的根把内容并入最外层文档，选择手势只由最外层处理；内层根只保留焦点和快捷键。按下内层即由它持焦，Ctrl+A 只选中内层子树，Esc 与 Ctrl+C 作用于整个选区；焦点落在内层的控件上时，冒泡到外层的快捷键同样按内层限定。内层控制器只读写自己的子树。外层禁用、中间隔着禁选边界或启用的选区岛时，内层自成文档，切换时撤下原来的选区。
 7. 只读编辑器作为一个文档成员参与选择，偏移按全文计算，复制直接读取编辑器正文。高亮由编辑器按可见正文连续绘制，端点离开视口时隐藏对应句柄。文档拖过普通输入框或全选时，高亮并复制整个输入值。框内起手的选择限于输入框。
 8. 常驻文档在滚动和重新排版后沿用选区两端的文本位置。若两端之间插入新成员，该成员整体纳入选区。收起内容时保留仍在文档内的选中部分。
@@ -65,7 +63,7 @@ ElBoxSelection(
   onSelectionChanged: (change) => print(change.selectedCount),
   child: ElBoxSelectable(
     value: 'item-1',
-    selectedStyle: ElStyle(bgColor: Colors.blue),
+    selectedStyle: ElStyle(bgColor: Color(0x553b82f6)),
     child: ElView(child: '对象'),
   ),
 );
@@ -78,8 +76,8 @@ print(controller.selectedValues);
 - `docs/`：文档视图、纯文本控制器、成员登记和文档序、取点、端点模型及文档内容适配。
 - `box/`：独立对象集合、矩形查询、对象样式和选框绘制。
 - `core/`：共同选择会话、附属层宿主、滚动驱动、动作模型、几何裁剪与禁选边界。
-- `configuration/`：公开行为与注入作用域，`binding/` 保存通用附属层机制，`default/` 保存默认平台绘制。
-- 编辑内核 `src/views/editable/` 的 `selection/backend.dart`、`selection/navigation.dart`、`input/actions.dart`、`selection/selection.dart`：连续文本范围适配、共用内容导航、编辑命令及整篇外部文档桥接。入口位于 `index.dart`，State 实现位于 `state.dart`，参与及绘制归属见[编辑视图](../editable/README.md#库与状态归属)。
+- `../../components/index.dart` 定义外观契约。`platform_ui` 的句柄、放大镜和工具条只接收外观值或普通命令，独立使用时无需选区根。
+- 编辑内核 `../editable/` 的 `selection/backend.dart`、`selection/navigation.dart`、`input/actions.dart`、`selection/selection.dart`：连续文本范围适配、共用内容导航、编辑命令及整篇外部文档桥接。入口位于 `index.dart`，State 实现位于 `state.dart`，参与及绘制归属见[编辑视图](../editable/README.md#库与状态归属)。
 
 内部协议不添加 `El` 前缀，也不通过公开入口转导出。框选只依赖共享滚动和边界，不依赖文档内核或移动端附属层。
 
@@ -95,7 +93,7 @@ print(controller.selectedValues);
 | 输入、IME、撤销和本地文本事务 | 编辑器 | 不迁入选择会话 |
 | 选区背景和前景绘制 | 各内容渲染器 | 文档节点自行绘制；编辑器绘制连续色带 |
 
-`SelectionBackend` 是内容契约，不承载 Timer、PointerRoute 或 Overlay。位置快照由内容端保存完整身份：文档端保留成员与文本位置，编辑器端保留编辑引擎（`EditBuffer`）身份、正文修订和 TextPosition。公共会话只保存、传递和请求恢复，不能以不同节点的 offset 相减模拟移动。
+`SelectionBackend` 是内容契约，不承载 Timer、PointerRoute 或 Overlay。位置快照由内容端保存完整身份：文档端保留成员与文本位置，编辑器端保留编辑引擎（`EditBuffer`）身份、正文修订和 TextPosition。公共会话使用位置身份比较端点，不能以不同节点的 offset 相减模拟移动。
 
 公共会话不镜像第二份可写文档范围或编辑缓冲。文档按成员分发范围，由各节点自行绘制；编辑器按连续文本行绘制色带，不因复用交互与附属层而逐行注册文档参与者，也不强求两端共用背景 Painter。
 

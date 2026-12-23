@@ -11,22 +11,37 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  bool _useFlutter = false;
+  bool _compact = false;
 
   Widget _wrapDesktop(Widget desktop) {
-    return ElContextMenu(menus: contextMenus, child: desktop);
+    if (!_compact) return ElContextMenu(menus: contextMenus, child: desktop);
+    return ElPopup.pointer(
+      triggers: const {.rightClick},
+      builder: (context) => ElMenu(
+        items: contextMenus,
+        style: ElComponentProvider.of(context)
+            .menuStyleBuilder!(context)
+            .merge(
+              const ElMenuStyle(
+                itemStyle: ElStyle(minHeight: 20),
+                shortcutPolicy: .auto,
+                minShortcutWidth: 0,
+              ),
+            ),
+        onClose: ElPopup.of(context).close,
+      ),
+      child: desktop,
+    );
   }
 
   @override
   Widget build(BuildContext context) => Win10System(
     wrapDesktop: _wrapDesktop,
     menuSwitch: Semantics(
-      label: '使用 Flutter 官方菜单',
-      toggled: _useFlutter,
+      label: '使用紧凑菜单',
+      toggled: _compact,
       child: ElView(
-        event: ElEvent(
-          onTap: (_) => setState(() => _useFlutter = !_useFlutter),
-        ),
+        event: ElEvent(onTap: (_) => setState(() => _compact = !_compact)),
         style: const ElStyle(
           width: 82,
           height: 40,
@@ -42,7 +57,7 @@ class _HomePageState extends State<HomePage> {
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: ElText(_useFlutter ? 'Flutter' : 'El'),
+                child: ElText(_compact ? '紧凑' : '标准'),
               ),
             ),
             ElView(
@@ -50,11 +65,11 @@ class _HomePageState extends State<HomePage> {
                 width: 24,
                 height: 12,
                 padding: const EdgeInsets.all(2),
-                alignment: _useFlutter
+                alignment: _compact
                     ? Alignment.centerRight
                     : Alignment.centerLeft,
                 borderRadius: BorderRadius.circular(6),
-                bgColor: _useFlutter
+                bgColor: _compact
                     ? const Color(0xff0078d7)
                     : const Color(0xff666666),
               ),

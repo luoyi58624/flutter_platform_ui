@@ -1,9 +1,8 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
 // 只检查 TextSpan 选区的覆盖层缓存，不以无头测试推断设备帧耗时。
@@ -14,8 +13,8 @@ const _key = ValueKey('native-span-selection');
 Future<ElRenderView> _pumpRich(WidgetTester tester, ElSelectionController controller, Color color) async {
   await tester.pumpWidget(
     ElTestApp(
-      home: Align(
-        alignment: Alignment.topLeft,
+      home: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
         child: ElDocsSelection(
           controller: controller,
           child: ElView(

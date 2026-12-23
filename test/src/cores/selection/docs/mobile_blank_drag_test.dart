@@ -7,18 +7,20 @@
 // 修复后：手指在段落间空白处时，选区不应跨过空白扩展到上方段落，保持
 // 原有选区；只有手指真正进入上方段落内部时才允许扩展。
 
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -39,7 +41,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ElView(key: Key('top'), child: topText),
-                SizedBox(height: 80), // 足够明显的两段空白
+                ElView(style: ElStyle(height: 80)), // 足够明显的两段空白
                 ElView(key: Key('bottom'), child: bottomText),
               ],
             ),
@@ -89,7 +91,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ElView(key: Key('top'), child: topText),
-                SizedBox(height: 80),
+                ElView(style: ElStyle(height: 80)),
                 ElView(key: Key('bottom'), child: bottomText),
               ],
             ),
@@ -132,7 +134,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ElView(key: Key('top'), child: topText),
-                SizedBox(height: 80),
+                ElView(style: ElStyle(height: 80)),
                 ElView(key: Key('bottom'), child: bottomText),
               ],
             ),

@@ -73,7 +73,10 @@ class _ExpandContentState extends State<_ExpandContent> with SingleTickerProvide
     final geometry = ElPopup.watch(context)?.geometry;
     final transition = widget.transition;
     final timing = switch (transition) {
-      final PopupLayoutTiming measured => measured.timings(geometry?.panelRect.size ?? Size.zero, MediaQuery.of(context)),
+      final PopupLayoutTiming measured => measured.timings(
+        geometry?.panelRect.size ?? Size.zero,
+        MediaQuery.of(context),
+      ),
       _ => null,
     };
     _opacity
@@ -141,20 +144,23 @@ class _ExpandFrameState extends State<_ExpandFrame> {
     final start = transition.startScale(geometry);
     final (origin, delta) = transition.anchor(context, geometry);
     final remaining = reduced ? 0.0 : 1 - progress.value;
-    return IgnorePointer(
-      ignoring: transition is PopupLayoutTiming ? !animation.isCompleted : progress.value < .9,
-      child: Opacity(
+    final blocked = transition is PopupLayoutTiming ? !animation.isCompleted : progress.value < .9;
+    final shift = delta * remaining;
+    return ElView(
+      style: ElStyle(
+        pointerEvents: blocked ? .none : .auto,
         opacity: progress.value,
-        child: Transform.translate(
-          offset: delta * remaining,
-          child: Transform.scale(
-            alignment: origin,
-            scaleX: 1 - (1 - start.width) * remaining,
-            scaleY: 1 - (1 - start.height) * remaining,
-            child: widget.child,
-          ),
+        transform: ElTransform.matrix(
+          1 - (1 - start.width) * remaining,
+          0,
+          0,
+          1 - (1 - start.height) * remaining,
+          shift.dx,
+          shift.dy,
+          origin: origin,
         ),
       ),
+      child: widget.child,
     );
   }
 }

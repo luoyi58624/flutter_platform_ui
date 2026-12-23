@@ -1,5 +1,3 @@
-// ignore_for_file: prefer_initializing_formals
-
 import 'dart:async';
 import 'dart:collection';
 
@@ -9,15 +7,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../scroll/internal/viewport.dart' show ScrollViewport;
-
 import '../../div/event/event.dart';
-
+import '../../scroll/internal/viewport.dart' show ScrollViewport;
 import 'backend.dart';
 import 'core.dart';
 import 'mouse_capture.dart' if (dart.library.js_interop) 'mouse_capture_web.dart';
 
 export 'backend.dart';
+
+part 'interaction.dart';
 
 /// 值立即更新，构建期间只推迟通知，保证同帧最后一次写入生效。
 class _SelectionSignal<T> extends ChangeNotifier implements ValueListenable<T> {
@@ -51,30 +49,35 @@ class _SelectionSignal<T> extends ChangeNotifier implements ValueListenable<T> {
 }
 
 /// 一次已按下的选择起手；锚点是内容端的数据，公共层不解释偏移。
-class _SelectionPress {
-  _SelectionPress(this.down, this.hit, this.precise, this.extendFromAnchor, this.startedSelected);
-
-  final PointerDownEvent down;
-  final SelectionHit hit;
-  final bool precise;
-  final bool extendFromAnchor;
-
-  /// 获焦前命中的可见选区，不能用获焦后重新显示的旧范围代替。
-  final bool startedSelected;
+class _SelectionPress(
+  final SelectionSessionPolicy policy,
+  final PointerDownEvent down,
+  final SelectionHit hit,
+  final bool precise,
+  final bool extendFromAnchor,
+  final bool startedSelected,
+) {
   SelectionUnit unit = SelectionUnit.character;
   Object? anchor;
   bool applied = false;
   bool dragged = false;
   bool caretDrag = false;
+  SelectionDragInfo dragAt(Offset global) =>
+      (kind: caretDrag ? .caret : .longPress, side: null, globalPosition: global);
+  SelectionActivation get activation => caretDrag ? .caretDrag : .range;
 }
 
 /// 文档与编辑器唯一的选择交互会话，拥有指针、滚动和句柄的完整生命周期。
-class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost, SelectionMagnifierHost {
-  SelectionSession(this.backend, {required SelectionSessionPolicy policy, this.onActivate, this.onEventsChanged})
-    : _policy = policy,
-      _binding = backend.bindingIdentity {
+class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost {
+  SelectionSession(
+    this.backend, {
+    required this._policy,
+    this.onActivate,
+    this.onEventsChanged,
+    int Function()? nowMicros,
+  }) : _binding = backend.bindingIdentity {
     _autoScroll = SelectionAutoScrollController(this);
-    _handles = SelectionMagnifierHandleController(this, onEnded: _handleEnded);
+    _clock = nowMicros ?? () => DateTime.now().microsecondsSinceEpoch;
     backend.endpointsListenable.addListener(_geometryChanged);
     _geometryChanged();
   }
@@ -86,8 +89,10 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   final void Function(SelectionActivation activation, SelectionHit? hit, PointerDeviceKind? kind)? onActivate;
   VoidCallback? onEventsChanged;
   late final SelectionAutoScrollController _autoScroll;
-  late final SelectionMagnifierHandleController _handles;
+  late final int Function() _clock;
+  _HandleDrag? _handle;
   SelectionSessionPolicy _policy;
+  SelectionSessionPolicy get _dragPolicy => _handle?.policy ?? (_pointer == null ? null : _press?.policy) ?? _policy;
   Object _binding;
   _SelectionPress? _press;
   SelectionHit? _secondaryHit;
@@ -103,9 +108,6 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   bool _resumeScheduled = false;
   int _generation = 0;
   int _menuSerial = 0;
-  Object? _handleAnchor;
-  PointerDeviceKind? _handleKind;
-  TextSelectionHandleType? _activeHandleType;
   Offset? _lastGlobal;
   bool _handlesSwapped = false;
   bool _updatingHandleGeometry = false;
@@ -124,12 +126,8 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
 
   SelectionSessionPolicy get policy => _policy;
   set policy(SelectionSessionPolicy value) {
-    if (_disposed) return;
-    if ((value.behavior.runtimeType != _policy.behavior.runtimeType ||
-            (!identical(value.behavior, _policy.behavior) && value.behavior.shouldNotify(_policy.behavior))) ||
-        _policy.enableInteractiveSelection && !value.enableInteractiveSelection) {
-      cancel();
-    }
+    if (_disposed || value.matches(_policy)) return;
+    if (_policy.enableInteractiveSelection && !value.enableInteractiveSelection) cancel();
     _policy = value;
     _scheduleEventsChanged();
   }
@@ -143,12 +141,13 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   bool get mobileChrome => _mobileChrome.value;
   bool get toolbarVisible => _toolbarVisible.value;
   bool get isPointerDragging => _dragging;
-  bool get isHandleDragInProgress => _handleAnchor != null;
+  bool get isHandleDragInProgress => _handle != null;
   bool get handlesSwapped => _handlesSwapped;
-  PointerDeviceKind? get activePointerKind => _handleKind ?? (_pointer == null ? null : _press?.down.kind);
+  PointerDeviceKind? get activePointerKind => _handle?.kind ?? (_pointer == null ? null : _press?.down.kind);
   Offset? get lastGlobal => _lastGlobal;
   SelectionHit? get activeHit => _press?.hit;
-  int? get activePointer => _handles.activeHandlePointer ?? _pointer;
+  int? get activePointer => _handle?.pointer ?? _pointer;
+  bool get _ready => attached && backend.enabled;
   bool get attached => !_suspended && backend.attached && !_disposed;
   bool get contextMenuOpen => _contextMenuOpen;
   set contextMenuOpen(bool value) {
@@ -162,9 +161,9 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     config: ElEventConfig(
       // 选区点击立即定位或清空，双击、三击继续由同一序列识别。
       ignoreDoubleTapDelay: true,
-      longPressDelay: _policy.longPressDelay,
-      dragStartDistance: backend.supportsCaret ? null : _policy.dragThreshold,
-      tapCancelDistance: _policy.tapCancelDistance,
+      longPressDelay: _dragPolicy.longPressDelay,
+      dragStartDistance: backend.supportsCaret ? null : _dragPolicy.dragThreshold,
+      tapCancelDistance: _dragPolicy.tapCancelDistance,
     ),
 
     onPointerDown: _pointerDown,
@@ -222,7 +221,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
       return;
     }
     final event = _original(raw) as PointerDownEvent;
-    if (!attached || !backend.enabled || isHandleDragInProgress || _pointer != null) return;
+    if (!_ready || isHandleDragInProgress || _pointer != null) return;
     _generation++;
     _press = null;
     _secondaryHit = null;
@@ -237,6 +236,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     final precise = _precise(event.kind, hit);
     // 激活回调可能立即请求焦点，使失焦前保留的范围重新可见；先固定本次按下的真实命中。
     final press = _SelectionPress(
+      _policy,
       event,
       hit,
       precise,
@@ -305,7 +305,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
 
   void _tap(ElTapEventDetails details) {
     final press = _press;
-    if (press == null || !attached || !backend.enabled || !_matchesTap(details, press)) return;
+    if (press == null || !_ready || !_matchesTap(details, press)) return;
     if (!press.hit.selectable) {
       if (press.hit.clearOnConfirmedTap) backend.clearSelection();
       return;
@@ -346,18 +346,13 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   void _unitDown(ElTapEventDetails details, SelectionUnit unit) {
     final press = _press;
     // 触摸只通过长按创建范围；连击保留普通点击的光标定位与清除行为。
-    if (press == null ||
-        !press.precise ||
-        !press.hit.selectable ||
-        details.pointerEvent == null ||
-        !attached ||
-        !backend.enabled) {
+    if (press == null || !press.precise || !press.hit.selectable || details.pointerEvent == null || !_ready) {
       return;
     }
     press.unit = unit;
     press.anchor = backend.prepareSelection(press.hit, unit, extendFromAnchor: press.extendFromAnchor);
     press.applied = false;
-    if (press.precise && press.anchor != null) {
+    if (press.anchor != null) {
       press.applied = backend.applySelection(press.anchor!, details.globalPosition, initial: true, tap: false);
       details.stopPropagation();
     }
@@ -365,12 +360,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
 
   void _unitComplete(ElTapEventDetails details) {
     final press = _press;
-    if (press == null ||
-        !press.precise ||
-        !attached ||
-        !backend.enabled ||
-        !_matchesTap(details, press) ||
-        press.anchor == null) {
+    if (press == null || !press.precise || !_ready || !_matchesTap(details, press) || press.anchor == null) {
       return;
     }
     if (!press.applied) {
@@ -383,11 +373,11 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
 
   void _longPress(ElLongPressEventDetails details) {
     final press = _press;
-    if (press == null || press.precise || !press.hit.selectable || !attached || !backend.enabled || _pointer == null) {
+    if (press == null || press.precise || !press.hit.selectable || !_ready || _pointer == null) {
       details.preventDefault();
       return;
     }
-    press.unit = _policy.longPressSelection == LongPressSelection.paragraph
+    press.unit = _dragPolicy.longPressSelection == LongPressSelection.paragraph
         ? SelectionUnit.paragraph
         : SelectionUnit.word;
     press.anchor = backend.prepareSelection(press.hit, press.unit, extendFromAnchor: false);
@@ -405,11 +395,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     press.dragged = true;
     details.eagerGesture(cancelSelfTap: true);
     details.stopPropagation();
-    onActivate?.call(
-      press.caretDrag ? SelectionActivation.caretDrag : SelectionActivation.range,
-      press.hit,
-      press.down.kind,
-    );
+    onActivate?.call(press.activation, press.hit, press.down.kind);
     press.applied = backend.applySelection(press.anchor!, press.down.position, initial: true, tap: press.caretDrag);
     if (!identical(_press, press)) return;
     showChrome();
@@ -417,33 +403,21 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _dragging = true;
     _lastGlobal = press.down.position;
     _installBodyRoute();
-    _handles.setDragInfo(
-      SelectionDragInfo(
-        kind: press.caretDrag ? SelectionDragKind.caret : SelectionDragKind.longPress,
-        side: null,
-        globalPosition: press.down.position,
-      ),
-    );
-    _policy.behavior.onLongPressStart(press.down.kind);
-    if (_policy.longPressHaptics) unawaited(HapticFeedback.selectionClick());
+    _dragInfo.value = press.dragAt(press.down.position);
+    if (_dragPolicy.longPressHaptics) unawaited(HapticFeedback.selectionClick());
     _notify();
   }
 
   void _dragDown(ElDragEventDetails details) {
     final press = _press;
     if (press?.precise == true && backend.supportsCaret && details.dragStartDistance == null) {
-      details.setDragStartDistance(_policy.dragThreshold);
+      details.setDragStartDistance(_dragPolicy.dragThreshold);
     }
   }
 
   void _dragStart(ElDragEventDetails details) {
     final press = _press;
-    if (press == null ||
-        !press.precise ||
-        !press.hit.selectable ||
-        press.anchor == null ||
-        !attached ||
-        !backend.enabled) {
+    if (press == null || !press.precise || !press.hit.selectable || press.anchor == null || !_ready) {
       return;
     }
     _startBodyDrag(details, press);
@@ -458,14 +432,13 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
         _dragging ||
         press.unit != SelectionUnit.character ||
         press.anchor == null ||
-        !attached ||
-        !backend.enabled ||
+        !_ready ||
         !backend.isCollapsed) {
       return;
     }
     // 在点击候选取消之前判定横向起手，纵向起手继续交给原有滚动手势。
     final offset = details.globalPosition - press.down.position;
-    final slop = _policy.tapCancelDistance ?? _policy.dragThreshold;
+    final slop = _dragPolicy.tapCancelDistance ?? _dragPolicy.dragThreshold;
     if (offset.dx.abs() <= offset.dy.abs() || offset.distance <= slop) return;
     // 正文已有横向滚动空间时，原有触摸滚动负责这一方向。
     for (final target in backend.scrollTargets(press.hit)) {
@@ -488,11 +461,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     details.eagerGesture(cancelSelfTap: true);
     details.stopPropagation();
     _dragging = true;
-    onActivate?.call(
-      press.caretDrag ? SelectionActivation.caretDrag : SelectionActivation.range,
-      press.hit,
-      press.down.kind,
-    );
+    onActivate?.call(press.activation, press.hit, press.down.kind);
     if (!_dragging || !identical(_press, press)) return;
     if (press.caretDrag) {
       showChrome(toolbar: false);
@@ -508,7 +477,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     if (_bodyRoute || _pointer == null) return;
     _bodyRoute = true;
     GestureBinding.instance.pointerRouter.addRoute(_pointer!, _bodyPointer);
-    startGlobalPointerRoute();
+    _startGlobalPointerRoute();
   }
 
   void _bodyPointer(PointerEvent event) {
@@ -538,17 +507,9 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     backend.applySelection(press.anchor!, global, initial: !press.applied, tap: press.caretDrag);
     if (_disposed || generation != _generation || !_dragging) return;
     press.applied = true;
-    if (!press.precise) {
-      _handles.setDragInfo(
-        SelectionDragInfo(
-          kind: press.caretDrag ? SelectionDragKind.caret : SelectionDragKind.longPress,
-          side: null,
-          globalPosition: global,
-        ),
-      );
-    }
+    if (!press.precise) _dragInfo.value = press.dragAt(global);
     final distance = (global - press.down.position).distance;
-    if (moved && distance >= _policy.longPressAutoScrollThreshold) _bodyAutoScrollActivated = true;
+    if (moved && distance >= _dragPolicy.longPressAutoScrollThreshold) _bodyAutoScrollActivated = true;
     _autoScroll.updateForDrag(global, activateAutoScroll: press.precise || _bodyAutoScrollActivated);
     backend.refreshGeometry();
   }
@@ -562,15 +523,15 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _bodyAutoScrollActivated = false;
     if (!isHandleDragInProgress) {
       _autoScroll.cancel();
-      stopGlobalPointerRoute();
-      _handles.setDragInfo(null);
+      _stopGlobalPointerRoute();
+      _dragInfo.value = null;
     }
     _scheduleEventsChanged();
     _notify();
   }
 
   void _secondaryDown(ElGestureDetails details) {
-    if (!attached || !backend.enabled || details.pointerEvent == null) return;
+    if (!_ready || details.pointerEvent == null) return;
     final hit = backend.hitTest(details.globalPosition, secondary: true);
     _secondaryHit = hit;
     if (hit == null || !hit.selectable) {
@@ -578,7 +539,12 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
       return;
     }
     // 自绘菜单在抬起时出现，但外层弹窗可能在按下时就打开，命中可处理区域后先截断右键。
-    if (_policy.enableContextMenu && (backend.supportsCaret || backend.isPositionSelected(details.globalPosition))) {
+    if (!_policy.useNativeContextMenu && !(hit.menuAllowed ?? _policy.enableContextMenu)) {
+      details.preserveFocus();
+      return;
+    }
+    if (!_policy.useNativeContextMenu &&
+        (backend.supportsCaret || backend.isPositionSelected(details.globalPosition))) {
       details.stopPropagation();
     }
     onActivate?.call(SelectionActivation.contextMenu, hit, details.pointerEvent?.kind);
@@ -593,11 +559,17 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _secondaryHit = null;
     if (!attached) return;
     final kind = details.pointerEvent?.kind;
-    if (hit != null && hit.selectable && _policy.enableContextMenu) {
+    if (hit != null && hit.selectable && (hit.menuAllowed ?? _policy.enableContextMenu)) {
+      if (hit.menuSource != null) {
+        final current = backend.hitTest(details.globalPosition, secondary: true);
+        if (current?.menuAllowed != true || current?.menuSource != hit.menuSource) return;
+      }
       if (backend.supportsCaret || backend.isPositionSelected(details.globalPosition)) {
-        _write(
-          _menuRequest,
-          SelectionMenuRequest(id: ++_menuSerial, globalPosition: details.globalPosition, kind: kind),
+        _menuRequest.value = SelectionMenuRequest(
+          id: ++_menuSerial,
+          globalPosition: details.globalPosition,
+          kind: kind,
+          source: hit.menuSource,
         );
         details.stopPropagation();
         return;
@@ -605,24 +577,26 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
       clearSelection();
     }
     // 未接管右键时，宿主根据当前位置决定是否提供自定义菜单。
-    _write(
-      _menuRequest,
-      SelectionMenuRequest(id: ++_menuSerial, globalPosition: details.globalPosition, selection: false, kind: kind),
+    _menuRequest.value = SelectionMenuRequest(
+      id: ++_menuSerial,
+      globalPosition: details.globalPosition,
+      selection: false,
+      kind: kind,
     );
   }
 
   void showChrome({bool toolbar = true}) {
-    _write(_mobileChrome, true);
-    _write(_toolbarVisible, toolbar);
+    _mobileChrome.value = true;
+    _toolbarVisible.value = toolbar;
   }
 
   void hideChrome() {
-    _write(_mobileChrome, false);
-    _write(_toolbarVisible, false);
+    _mobileChrome.value = false;
+    _toolbarVisible.value = false;
   }
 
-  void hideToolbar() => _write(_toolbarVisible, false);
-  void toggleToolbar() => _write(_toolbarVisible, !_toolbarVisible.value);
+  void hideToolbar() => _toolbarVisible.value = false;
+  void toggleToolbar() => _toolbarVisible.value = !_toolbarVisible.value;
 
   /// 同步当前活动选区；编辑器的内部范围独立保存，文档选区仍互斥。
   void syncSelectionOwnership({required bool hasRange}) {
@@ -659,108 +633,47 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   }
 
   void beginHandleDrag(SelectionHandleSide side, Offset global, {int? pointer, PointerDeviceKind? kind}) {
-    if (!attached || !backend.enabled || !_policy.enableInteractiveSelection) return;
+    if (!_ready || !_policy.enableInteractiveSelection) return;
     cancel(preserveHandleRoles: true);
     final anchor = backend.prepareHandle(side);
     if (anchor == null) return;
-    _handleAnchor = anchor;
-    _write(_toolbarVisible, !backend.isCollapsed);
-    _handleKind = kind ?? PointerDeviceKind.touch;
+    _handle = _HandleDrag(this, anchor, side, global, kind ?? .touch, pointer);
+    _toolbarVisible.value = !backend.isCollapsed;
     _lastGlobal = global;
-    _activeHandleType = _handleType(side);
-    _policy.behavior.onHandleDragStart(_activeHandleType!, _handleKind!);
-    _handles.begin(side, global, pointer: pointer);
+    _dragInfo.value = (kind: .handle, side: side, globalPosition: global);
+    _startGlobalPointerRoute();
+    _autoScroll.updateForDrag(global);
     _notify();
   }
 
   void updateHandleDrag(Offset global) {
+    if (_handle == null) return;
     _lastGlobal = global;
-    _handles.update(global);
+    _handle!.update(global);
   }
 
-  void endHandleDrag() => _handles.end();
-
-  /// 取消也保留最后有效范围，并清理在途的指针路由。
-  void cancelHandleDrag() => _handles.end();
-
-  void _handleEnded() {
-    _handleAnchor = null;
-    _handleKind = null;
-    final type = _activeHandleType;
-    _activeHandleType = null;
-    if (type != null) _policy.behavior.onHandleDragEnd(type);
+  /// 抬起和取消都以最后一次移动为准，不采用抬起坐标。
+  void endHandleDrag() {
+    final drag = _handle;
+    if (drag == null) return;
+    drag.flush();
+    if (_handle != drag) return;
+    drag.dispose();
+    _handle = null;
     _autoScroll.cancel();
-    stopGlobalPointerRoute();
+    _stopGlobalPointerRoute();
+    backend.refreshGeometry();
+    _dragInfo.value = null;
     _notify();
   }
 
-  TextSelectionHandleType _handleType(SelectionHandleSide side) {
-    if (backend.isCollapsed) return TextSelectionHandleType.collapsed;
-    final endpoints = endpointsListenable.value;
-    final endpoint = side == SelectionHandleSide.start ? endpoints?.start : endpoints?.end;
-    final left = (side == SelectionHandleSide.start) != (endpoint?.textDirection == TextDirection.rtl);
-    return left ? TextSelectionHandleType.left : TextSelectionHandleType.right;
-  }
-
-  @override
-  ({bool changed, SelectionHandleSide side}) setSelectionHandleEndpoint(
-    SelectionHandleSide side,
-    Offset globalPosition,
-  ) {
-    final anchor = _handleAnchor;
-    if (anchor == null || !attached || !_validAnchor(anchor)) return (changed: false, side: side);
-    final generation = _generation;
-    _updatingHandleGeometry = true;
-    try {
-      final result = backend.moveHandle(anchor, side, globalPosition);
-      if (_disposed || generation != _generation) return (changed: false, side: side);
-      if (result.side != side) _handlesSwapped = !_handlesSwapped;
-      backend.refreshGeometry();
-      if (result.changed) _policy.behavior.onHandleSelectionChanged(_handleType(result.side));
-      return result;
-    } finally {
-      // 内容端可能同步发布几何；先确定角色，再一次性公开同一份端点快照。
-      _updatingHandleGeometry = false;
-      _geometryChanged();
-    }
-  }
-
-  @override
-  Object? captureHandleEndpointPosition(SelectionHandleSide side) => backend.capturePosition(side);
-
-  @override
-  ({Offset globalBottom, double lineHeight})? handleAnchorFor(SelectionHandleSide side) {
-    final endpoints = endpointsListenable.value;
-    final endpoint = side == SelectionHandleSide.start ? endpoints?.start : endpoints?.end;
-    return endpoint == null ? null : (globalBottom: endpoint.globalBottom, lineHeight: endpoint.lineHeight);
-  }
-
-  @override
-  bool get handleHapticsEnabled => _policy.handleHaptics;
-  @override
-  void onDragInfoChanged() => _write(_dragInfo, _handles.dragInfo);
-  @override
-  void syncDragScrollViewportsForHandleDrag() => _autoScroll.syncDragScrollViewports();
-  @override
-  void updateAutoScrollForHandleDrag(Offset globalPosition) {
-    _lastGlobal = globalPosition;
-    if (attached) _autoScroll.updateForDrag(globalPosition);
-  }
-
-  @override
-  void stopAutoScrollAndClearViewports() => _autoScroll.cancel();
-  @override
-  void flushDeferredSelectionInfo() => backend.refreshGeometry();
-
-  @override
-  void startGlobalPointerRoute() {
+  void _startGlobalPointerRoute() {
     if (_globalRoute || _disposed) return;
     _globalRoute = true;
     GestureBinding.instance.pointerRouter.addGlobalRoute(_globalPointer);
   }
 
-  @override
-  void stopGlobalPointerRoute() {
+  void _stopGlobalPointerRoute() {
     if (!_globalRoute) return;
     _globalRoute = false;
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_globalPointer);
@@ -783,7 +696,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
         _press = null;
         _finishBody();
       }
-      _handles.onRoutedPointerRemoved(event.pointer);
+      if (_handle?.pointer == event.pointer) endHandleDrag();
     }
   }
 
@@ -792,8 +705,9 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   @override
   List<SelectionScrollTarget> get autoScrollTargets => backend.scrollTargets(activeHit);
   @override
-  ElSelectionAutoScrollConfig get autoScrollConfig =>
-      isHandleDragInProgress || _press?.precise == false ? _policy.touchAutoScroll : _policy.mouseAutoScroll;
+  ElSelectionAutoScrollConfig get autoScrollConfig => isHandleDragInProgress || _press?.precise == false
+      ? _dragPolicy.touchAutoScroll
+      : _dragPolicy.mouseAutoScroll ?? ElSelectionAutoScrollConfig.documentMouse;
   @override
   Ticker createAutoScrollTicker(TickerCallback onTick) => Ticker(onTick);
 
@@ -818,16 +732,18 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   /// 成员重新挂载后重放指针，沿用原来的行带规则；只有真实滚动才放开空白投影。
   void syncSelectionAfterLayout() {
     if (!attached) return;
-    if (isHandleDragInProgress) {
-      _handles.syncEndpointToLastDragPosition(_lastGlobal);
+    if (_handle case final handle?) {
+      handle.flush();
+      if (_lastGlobal case final global?) handle.apply(global, scrolling: true);
     } else if (_lastGlobal case final global?) {
       _updateBody(global);
+    } else {
+      backend.refreshGeometry();
     }
-    backend.refreshGeometry();
   }
 
   SelectionMagnifierFocus? magnifierLineGeometry() {
-    final drag = _handles.dragInfo;
+    final drag = _dragInfo.value;
     return drag == null ? null : backend.magnifierLineGeometry(drag.side);
   }
 
@@ -835,23 +751,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
 
   void _geometryChanged() {
     if (_disposed || !attached || _updatingHandleGeometry) return;
-    final raw = backend.endpointsListenable.value;
-    _write(
-      _endpoints,
-      raw == null || raw.handlesSwapped == _handlesSwapped
-          ? raw
-          : SelectionEndpointsInfo(
-              start: raw.start,
-              end: raw.end,
-              devicePixelRatio: raw.devicePixelRatio,
-              dockViewport: raw.dockViewport,
-              handlesSwapped: _handlesSwapped,
-              isCollapsed: raw.isCollapsed,
-              toolbarAnchor: raw.toolbarAnchor,
-              toolbarEdge: raw.toolbarEdge,
-              fieldBounds: raw.fieldBounds,
-            ),
-    );
+    _endpoints.value = backend.endpointsListenable.value;
     _syncPassiveScrollListeners();
   }
 
@@ -876,11 +776,11 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
         _press = null;
         _finishBody();
       }
-      _write(_scrollActivity, true);
+      _scrollActivity.value = true;
       _scrollQuiet?.cancel();
       _scrollQuiet = Timer(const Duration(milliseconds: 300), () {
         _scrollQuiet = null;
-        _write(_scrollActivity, false);
+        _scrollActivity.value = false;
       });
     }
     backend.refreshGeometry();
@@ -893,7 +793,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _geometryDependencies.clear();
     _scrollQuiet?.cancel();
     _scrollQuiet = null;
-    _write(_scrollActivity, false);
+    _scrollActivity.value = false;
   }
 
   bool _validAnchor(Object anchor) {
@@ -915,7 +815,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     if (_disposed) return;
     _suspended = true;
     contextMenuOpen = false;
-    _write(_menuRequest, null);
+    _menuRequest.value = null;
     _autoScroll.detach();
     _clearPassiveScrollListeners();
     _notify();
@@ -925,7 +825,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     if (_disposed) return;
     if (!identical(_binding, backend.bindingIdentity)) contentChanged();
     _suspended = false;
-    final anchor = _handleAnchor ?? (_dragging ? _press?.anchor : null);
+    final anchor = _handle?.anchor ?? (_dragging ? _press?.anchor : null);
     if (anchor != null) _validAnchor(anchor);
     _syncPassiveScrollListeners();
     _autoScroll.attach();
@@ -944,7 +844,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   void cancel({bool preserveHandleRoles = false}) {
     if (_disposed) return;
     contextMenuOpen = false;
-    _write(_menuRequest, null);
+    _menuRequest.value = null;
     cancelGesture(preserveHandleRoles: preserveHandleRoles);
   }
 
@@ -952,17 +852,15 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   void cancelGesture({bool preserveHandleRoles = false}) {
     if (_disposed) return;
     _generation++;
-    _handles.detach();
-    _handleEnded();
+    _handle?.dispose();
+    _handle = null;
     _finishBody();
     _press = null;
     _secondaryHit = null;
     _lastGlobal = null;
     if (!preserveHandleRoles) _handlesSwapped = false;
-    _write(_dragInfo, null);
-    _autoScroll.cancel();
+    _dragInfo.value = null;
     _geometryChanged();
-    _notify();
   }
 
   void _scheduleEventsChanged() {
@@ -978,10 +876,6 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     SchedulerPhase.persistentCallbacks || SchedulerPhase.midFrameMicrotasks => true,
     _ => false,
   };
-
-  void _write<T>(_SelectionSignal<T> notifier, T value) {
-    if (!_disposed) notifier.value = value;
-  }
 
   void _notify() {
     if (_disposed) return;

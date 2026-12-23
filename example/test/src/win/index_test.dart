@@ -1,17 +1,15 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:example/main.dart';
-import 'package:example/src/win/windows/index.dart';
+import 'package:example/src/examples/win/windows/index.dart';
 import 'package:flutter/gestures.dart';
-// 断言系统层没有创建 SDK 的 MaterialApp。
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'test_app.dart';
 
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   testWidgets('桌面不创建应用外壳，开始菜单独立于桌面右键菜单', (tester) async {
-    await tester.pumpWidget(const MainApp());
-    expect(find.byType(MaterialApp), findsNothing);
+    await tester.pumpWidget(winTestApp());
+    expect(find.byWidgetPredicate((widget) => widget.runtimeType.toString() == 'MaterialApp'), findsNothing);
     expect(find.byType(WidgetsApp), findsNothing);
     expect(find.byType(Overlay), findsOneWidget);
     await tester.tapAt(const Offset(24, 580), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
@@ -32,7 +30,7 @@ void main() {
   }, variant: windows);
 
   testWidgets('任务栏打开和切换两个窗口，显示桌面恢复原先可见窗口，右键只触发桌面', (tester) async {
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     final windows = tester.widget<WinWindowManager>(find.byType(WinWindowManager)).controller;
     Future<void> task(String title) async {
       await tester.tap(find.bySemanticsLabel(title).last, kind: PointerDeviceKind.mouse);
@@ -70,7 +68,7 @@ void main() {
   }, variant: windows);
 
   testWidgets('连续反向框选 120 帧只变更命中项，图标不重排，远处图层复用', (tester) async {
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     await tester.pumpAndSettle();
     final selection = tester.widget<ElBoxSelection>(find.byType(ElBoxSelection)).controller!;
     final items = find.byType(ElBoxSelectable);
@@ -114,7 +112,7 @@ void main() {
   }, variant: windows);
 
   testWidgets('单击选中，双击打开，窗口可最大化、最小化、恢复和关闭', (tester) async {
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(winTestApp());
     final tile = find.byKey(const ValueKey('desktop-computer'));
     Future<void> click(Finder finder) async {
       await tester.tap(finder, kind: PointerDeviceKind.mouse);

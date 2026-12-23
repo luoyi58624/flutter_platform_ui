@@ -1,13 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/selection/core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/selection/core/core.dart';
-
-import '../../div/support/view_test_api.dart' show ElRenderView;
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 /// 用户报障的三个选中视觉症状的回归锚（2026-08）：
@@ -36,7 +33,10 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
+          child: child,
+        ),
       ),
     );
   }
@@ -53,8 +53,8 @@ void main() {
       const key = Key('lead');
       await tester.pumpWidget(
         app(
-          const SizedBox(
-            width: 120,
+          const ElView(
+            style: ElStyle(width: 120),
             child: ElDocsSelection(
               // 窄容器强制折行；lineHeight 2.0 在行间撑出大片 leading。
               child: ElView(
@@ -124,7 +124,7 @@ void main() {
       const key = Key('tail');
       await tester.pumpWidget(
         app(
-          const SizedBox(
+          const TestBox(
             width: 300,
             child: ElDocsSelection(
               child: ElView(key: key, style: ElStyle(fontSize: 10, lineHeight: 2.0), child: 'ab'),
@@ -154,8 +154,8 @@ void main() {
       const key = Key('range');
       await tester.pumpWidget(
         app(
-          const SizedBox(
-            width: 160,
+          const ElView(
+            style: ElStyle(width: 160),
             child: ElDocsSelection(
               child: ElView(
                 key: key,
@@ -210,8 +210,8 @@ void main() {
       const key = Key('mixed');
       await tester.pumpWidget(
         app(
-          const SizedBox(
-            width: 400,
+          const ElView(
+            style: ElStyle(width: 400),
             child: ElDocsSelection(
               child: ElView(
                 key: key,
@@ -255,8 +255,8 @@ void main() {
       ];
       await tester.pumpWidget(
         app(
-          SizedBox(
-            width: 420,
+          ElView(
+            style: ElStyle(width: 420),
             child: ElDocsSelection(
               controller: controller,
               child: Column(

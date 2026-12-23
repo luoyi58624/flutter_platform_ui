@@ -1,10 +1,11 @@
 // 拖拽指针锁（DragPointerLock）：普通 eager / passive / stop-only Drag 不锁，
 // hover 始终按真实指针位置翻转；只有复合 DragProxy 等框架内部强排他操作上锁。
-import '../support/view_test_api.dart';
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
+
+import '../../../../support/layout.dart';
+import '../support/view_test_api.dart';
 
 void main() {
   setUp(() {
@@ -16,7 +17,7 @@ void main() {
   Widget shell(Widget child) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: TestFrame(alignment: Alignment.topLeft, child: child),
     );
   }
 
@@ -215,7 +216,7 @@ void main() {
     await tester.pump();
     expect(DragPointerLock.isActive, isFalse);
 
-    await tester.pumpWidget(shell(const SizedBox()));
+    await tester.pumpWidget(shell(const TestBox()));
     expect(DragPointerLock.isActive, isFalse);
     expect(tester.takeException(), isNull);
     await tester.pump();

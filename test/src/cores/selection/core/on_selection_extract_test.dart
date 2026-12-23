@@ -1,15 +1,13 @@
-import 'package:base_ui/base_ui.dart' show ElStyle;
 // 测试需要访问工作区包的内部实现。
 // ignore_for_file: invalid_use_of_internal_member
 
 // selection 伪类提取器单测：层叠语义 / var 解析 / currentColor / memo /
 // layout 字段静默忽略（零 assert 硬规则）。
 
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/state/state.dart' show ViewState;
 import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 int _bit(ViewState s) => 1 << s.index;
 

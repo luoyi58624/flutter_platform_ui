@@ -12,14 +12,14 @@ enum SelectionActivation { pointerDown, caret, caretDrag, range, contextMenu }
 
 /// 一次内容命中；位置数据不由公共交互层解释。
 @immutable
-class SelectionHit {
-  const SelectionHit({required this.value, this.source, this.selectable = true, this.clearOnConfirmedTap = false});
-
-  final Object value;
-  final RenderObject? source;
-  final bool selectable;
-  final bool clearOnConfirmedTap;
-}
+class const SelectionHit({
+  required final Object value,
+  final RenderObject? source,
+  final bool selectable = true,
+  final bool clearOnConfirmedTap = false,
+  final bool? menuAllowed,
+  final Object? menuSource,
+});
 
 /// 两种内容只实现范围、位置和几何，不创建路由、滚动任务或附属层。
 abstract interface class SelectionBackend {
@@ -49,7 +49,7 @@ abstract interface class SelectionBackend {
   Object? prepareHandle(SelectionHandleSide side);
   ({bool changed, SelectionHandleSide side}) moveHandle(Object anchor, SelectionHandleSide side, Offset global);
 
-  /// 保存完整位置身份；恢复失败时保留当前有效范围。
+  /// 保存位置身份，用于判断触感反馈和在重排后恢复端点。
   Object? capturePosition(SelectionHandleSide side);
   bool restorePosition(Object anchor, SelectionHandleSide side, Object position);
 
@@ -63,61 +63,51 @@ abstract interface class SelectionBackend {
 
 /// 每次请求具有独立身份，相同位置重复右键也会通知宿主。
 @immutable
-class SelectionMenuRequest {
-  const SelectionMenuRequest({required this.id, required this.globalPosition, this.selection = true, this.kind});
+class const SelectionMenuRequest({
+  required final int id,
+  required final Offset globalPosition,
+  final bool selection = true,
+  final PointerDeviceKind? kind,
+  final Object? source,
+});
 
-  final int id;
-  final Offset globalPosition;
-
-  /// 是否命中已选内容并提供选区动作；为 false 时宿主只并入外层右键菜单的条目。
-  final bool selection;
-
-  /// 触发的指针种类。
-  final PointerDeviceKind? kind;
-}
-
-/// 已解析的公共交互配置，视觉控件继续使用原有注入入口。
+/// 按下时冻结本轮交互参数。外观和可见性独立更新。
 @immutable
-class SelectionSessionPolicy {
-  SelectionSessionPolicy({
-    this.behavior = const ElSelectionBehavior(),
-    this.dragThreshold = 4,
-    this.tapCancelDistance,
-    this.longPressDelay = const Duration(milliseconds: 400),
-    this.longPressSelection = LongPressSelection.word,
-    this.longPressAutoScrollThreshold = 100,
-    this.clearOnTapOutside = true,
-    this.clearOnEsc = true,
-    this.longPressHaptics = false,
-    this.handleHaptics = false,
-    this.enableContextMenu = true,
-    this.useNativeContextMenu = false,
-    this.enableInteractiveSelection = true,
-    this.placeCaretOutsideRangeOnMouseDown = false,
-    this.touchCaretDrag = false,
-    this.precisePointerKinds,
-    ElSelectionAutoScrollConfig? touchAutoScroll,
-    ElSelectionAutoScrollConfig? mouseAutoScroll,
-  }) : touchAutoScroll = touchAutoScroll ?? ElSelectionAutoScrollConfig.touch,
-       mouseAutoScroll = mouseAutoScroll ?? ElSelectionAutoScrollConfig.documentMouse;
-
-  final ElSelectionBehavior behavior;
-  final double dragThreshold;
-  final double? tapCancelDistance;
-  final Duration longPressDelay;
-  final LongPressSelection longPressSelection;
-  final double longPressAutoScrollThreshold;
-  final bool clearOnTapOutside;
-  final bool clearOnEsc;
-  final bool longPressHaptics;
-  final bool handleHaptics;
-  final bool enableContextMenu;
-  // 原生菜单只借用右键落位，不注册会取消浏览器菜单的次键手势。
-  final bool useNativeContextMenu;
-  final bool enableInteractiveSelection;
-  final bool placeCaretOutsideRangeOnMouseDown;
-  final bool touchCaretDrag;
-  final Set<PointerDeviceKind>? precisePointerKinds;
-  final ElSelectionAutoScrollConfig touchAutoScroll;
-  final ElSelectionAutoScrollConfig mouseAutoScroll;
+class const SelectionSessionPolicy({
+  final double dragThreshold = 4,
+  final double? tapCancelDistance,
+  final Duration longPressDelay = touchLongPressDelay,
+  final LongPressSelection longPressSelection = .word,
+  final double longPressAutoScrollThreshold = 100,
+  final bool clearOnTapOutside = true,
+  final bool clearOnEsc = true,
+  final bool longPressHaptics = false,
+  final bool handleHaptics = false,
+  final bool enableContextMenu = true,
+  final bool useNativeContextMenu = false,
+  final bool enableInteractiveSelection = true,
+  final bool placeCaretOutsideRangeOnMouseDown = false,
+  final bool touchCaretDrag = false,
+  final Set<PointerDeviceKind>? precisePointerKinds,
+  final ElSelectionAutoScrollConfig touchAutoScroll = ElSelectionAutoScrollConfig.touch,
+  final ElSelectionAutoScrollConfig? mouseAutoScroll,
+}) {
+  bool matches(SelectionSessionPolicy other) =>
+      dragThreshold == other.dragThreshold &&
+      tapCancelDistance == other.tapCancelDistance &&
+      longPressDelay == other.longPressDelay &&
+      longPressSelection == other.longPressSelection &&
+      longPressAutoScrollThreshold == other.longPressAutoScrollThreshold &&
+      clearOnTapOutside == other.clearOnTapOutside &&
+      clearOnEsc == other.clearOnEsc &&
+      longPressHaptics == other.longPressHaptics &&
+      handleHaptics == other.handleHaptics &&
+      enableContextMenu == other.enableContextMenu &&
+      useNativeContextMenu == other.useNativeContextMenu &&
+      enableInteractiveSelection == other.enableInteractiveSelection &&
+      placeCaretOutsideRangeOnMouseDown == other.placeCaretOutsideRangeOnMouseDown &&
+      touchCaretDrag == other.touchCaretDrag &&
+      setEquals(precisePointerKinds, other.precisePointerKinds) &&
+      touchAutoScroll == other.touchAutoScroll &&
+      mouseAutoScroll == other.mouseAutoScroll;
 }

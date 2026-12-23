@@ -1,4 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+
+import '../../../../support/layout.dart';
 
 /// 使用 Flutter Widgets 层搭建测试宿主。
 ///
@@ -8,7 +10,7 @@ class ElTestApp extends StatelessWidget {
   /// 创建测试宿主。
   const ElTestApp({
     super.key,
-    this.home = const SizedBox.shrink(),
+    this.home = const TestBox(width: 0, height: 0),
     this.builder,
     this.navigatorKey,
     this.scrollBehavior,
@@ -43,14 +45,11 @@ class ElTestApp extends StatelessWidget {
   }
 }
 
-/// `Scaffold` 的 widgets 层替身：白色背景容器，正文从左上角开始布局。
-class ElTestScaffold extends StatelessWidget {
-  /// 创建测试容器。
-  const ElTestScaffold({super.key, required this.body});
-
-  /// 正文内容。
-  final Widget body;
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(color: const Color(0xffffffff), child: body);
+/// 独立类型让按类型查找的测试只统计正文中的视图。
+class ElTestScaffold extends ElView {
+  const ElTestScaffold({super.key, required Widget body})
+    : super(
+        style: const ElStyle(bgColor: Color(0xffffffff)),
+        child: body,
+      );
 }

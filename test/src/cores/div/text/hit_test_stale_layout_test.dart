@@ -1,5 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 系统字体换代（平台消息）会作废 painter 的布局缓存、把宿主标脏等待下一帧

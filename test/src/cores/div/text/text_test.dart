@@ -1,18 +1,19 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemChannels;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 
-import '../support/view_test_api.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
+import '../support/view_test_api.dart';
 
 Widget _app(Widget child) => ElTestApp(
-  home: Align(alignment: Alignment.topLeft, child: child),
+  home: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
 /// 有效光标 = 命中路径上**第一个** cursor 非 defer 的 `MouseTrackerAnnotation`
@@ -53,7 +54,7 @@ void main() {
       expect(span.style!.color, Color(0xFF2196F3));
       expect(span.style!.fontSize, 20);
       expect(render.debugLayoutCount, layouts);
-      expect(find.byType(RichText), findsNothing);
+      expect(tester.allRenderObjects.whereType<RenderParagraph>(), isEmpty);
     });
 
     testWidgets('TextSpan 保留嵌套、局部覆盖和 inherit:false', (tester) async {
@@ -126,7 +127,7 @@ void main() {
                     WidgetSpan(
                       alignment: alignment,
                       baseline: TextBaseline.alphabetic,
-                      child: SizedBox(key: childKey, width: 12, height: 8),
+                      child: TestBox(key: childKey, width: 12, height: 8),
                     ),
                     TextSpan(text: 'Z'),
                   ],
@@ -216,13 +217,13 @@ void main() {
 
   group('字符串颜色同步', () {
     Widget shell(Widget child) => ElTestApp(
-      home: ElTestScaffold(body: Center(child: child)),
+      home: ElTestScaffold(body: TestFrame(child: child)),
     );
 
     testWidgets('父 color 非动画切换 → 子 String 快路径 painter.text 必须更新为新 color', (tester) async {
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFF000000), fontSize: 14),
@@ -245,7 +246,7 @@ void main() {
       // 父 color 切换到红（无 transition → 立即生效）
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
@@ -275,7 +276,7 @@ void main() {
     testWidgets('子继承 color 多帧 paint：painter.text 持续追踪 committed 状态', (tester) async {
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFF000000), fontSize: 14),
@@ -290,7 +291,7 @@ void main() {
       // 切到红
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
@@ -308,7 +309,7 @@ void main() {
       // 切到蓝
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFF0000FF), fontSize: 14),
@@ -327,7 +328,7 @@ void main() {
     testWidgets('父 color 非动画切换：直文本 ElView 不触发 performLayout 但同步 painter.text', (tester) async {
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFF000000), fontSize: 14),
@@ -341,7 +342,7 @@ void main() {
 
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
@@ -362,7 +363,7 @@ void main() {
     testWidgets('父 color 非动画切换：直文本 ElView 不主动刷 TextPainter.layout（T21 paint-only 分级）', (tester) async {
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFF000000), fontSize: 14),
@@ -376,7 +377,7 @@ void main() {
 
       await tester.pumpWidget(
         shell(
-          const SizedBox(
+          const TestBox(
             width: 240,
             child: ElView(
               style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
@@ -414,7 +415,7 @@ void main() {
 
     testWidgets('fontSize 变化：直文本 ElView 主动刷新 TextPainter.layout', (tester) async {
       Widget build(double fontSize) => shell(
-        SizedBox(
+        TestBox(
           width: 240,
           child: ElView(
             style: ElStyle(color: const Color(0xFF000000), fontSize: fontSize),
@@ -775,7 +776,7 @@ void main() {
 
         await tester.pumpWidget(
           _app(
-            SizedBox(
+            TestBox(
               width: 240,
               height: 160,
               child: ElView(
@@ -819,10 +820,13 @@ void main() {
   group('富文本固有尺寸稳定性', () {
     Widget framed(Widget child) => ElTestApp(
       home: ElTestScaffold(
-        body: Align(
+        body: TestFrame(
           alignment: Alignment.topLeft,
-          // 限宽不限高：文本换行，高度反映行数
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 120), child: child),
+          child: // 限宽不限高：文本换行，高度反映行数
+          TestBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: child,
+          ),
         ),
       ),
     );
@@ -858,13 +862,13 @@ void main() {
       await tester.pumpWidget(
         ElTestApp(
           home: ElTestScaffold(
-            body: Align(
+            body: TestFrame(
               alignment: Alignment.topLeft,
-              child: ConstrainedBox(
+              child: TestBox(
                 constraints: const BoxConstraints(maxWidth: 300),
                 child: const ElView(
                   style: ElStyle(fontSize: 14),
-                  child: <Object>['A ', SizedBox(width: 40, height: 40), ' B ', SizedBox(width: 30, height: 40), ' C'],
+                  child: <Object>['A ', TestBox(width: 40, height: 40), ' B ', TestBox(width: 30, height: 40), ' C'],
                 ),
               ),
             ),
@@ -930,7 +934,7 @@ void main() {
                 style: .new(width: 40, height: 18, bgColor: const Color(0xFF3311FF)),
               ),
               ' 中缀 ',
-              SizedBox(key: widgetAtomKey, width: 24, height: 24),
+              TestBox(key: widgetAtomKey, width: 24, height: 24),
               ' 后缀',
             ],
           ),
@@ -955,9 +959,9 @@ void main() {
       final controller = ElSelectionController();
       await tester.pumpWidget(
         ElTestApp(
-          home: Align(
+          home: TestFrame(
             alignment: Alignment.topLeft,
-            child: SizedBox(
+            child: TestBox(
               width: 200,
               child: ElDocsSelection(
                 controller: controller,
@@ -1111,9 +1115,9 @@ void main() {
     testWidgets('pure text softWrap:false still gives ellipsis a finite layout width', (tester) async {
       await tester.pumpWidget(
         const ElTestApp(
-          home: Align(
+          home: TestFrame(
             alignment: Alignment.topLeft,
-            child: SizedBox(
+            child: TestBox(
               width: 80,
               child: ElView(
                 style: ElStyle(fontSize: 14, softWrap: false, textOverflow: TextOverflow.ellipsis),
@@ -1133,9 +1137,9 @@ void main() {
     testWidgets('pure text softWrap:false without ellipsis keeps unconstrained single line layout', (tester) async {
       await tester.pumpWidget(
         const ElTestApp(
-          home: Align(
+          home: TestFrame(
             alignment: Alignment.topLeft,
-            child: SizedBox(
+            child: TestBox(
               width: 80,
               child: ElView(
                 style: ElStyle(fontSize: 14, softWrap: false, textOverflow: TextOverflow.clip),
@@ -1155,9 +1159,9 @@ void main() {
     testWidgets('rich text softWrap:false still gives ellipsis a finite layout width', (tester) async {
       await tester.pumpWidget(
         const ElTestApp(
-          home: Align(
+          home: TestFrame(
             alignment: Alignment.topLeft,
-            child: SizedBox(
+            child: TestBox(
               width: 80,
               child: ElView(
                 style: ElStyle(fontSize: 14, softWrap: false, textOverflow: TextOverflow.ellipsis),
@@ -1181,7 +1185,7 @@ void main() {
     Widget shell(Widget child) => ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: TestFrame(alignment: Alignment.topLeft, child: child),
       ),
     );
 
@@ -1287,7 +1291,7 @@ void main() {
       expect(box.debugLayoutCount, baseline, reason: '载荷清空后监听已移除');
 
       // 整树卸载后再发一次：不得抛（dispose 已注销监听）。
-      await tester.pumpWidget(shell(const SizedBox()));
+      await tester.pumpWidget(shell(const TestBox()));
       await sendFontsChange(tester);
       await tester.pump();
     });
@@ -1304,9 +1308,9 @@ void main() {
     Future<TextEngine> pumpOverflow(WidgetTester tester, TextOverflow? overflow, {Object child = long}) async {
       await tester.pumpWidget(
         ElTestApp(
-          home: Align(
+          home: TestFrame(
             alignment: .topLeft,
-            child: SizedBox(
+            child: TestBox(
               width: 120,
               child: ElView(
                 style: ElStyle(fontSize: 14, softWrap: false, maxLines: 1, textOverflow: overflow),

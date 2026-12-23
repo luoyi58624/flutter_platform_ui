@@ -1,9 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElText, ElEvent, ElEventDetails, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
 
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 void main() {
@@ -23,7 +22,7 @@ void main() {
 
   Future<void> host(WidgetTester tester, Widget child) => tester.pumpWidget(
     ElTestApp(
-      home: ElTestScaffold(body: Center(child: child)),
+      home: ElTestScaffold(body: TestFrame(child: child)),
     ),
   );
 
@@ -247,7 +246,7 @@ void main() {
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await tester.pump();
-    await host(tester, SizedBox());
+    await host(tester, TestBox());
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
     await host(tester, view(false));
     expect(colorOf(tester), base);
@@ -469,7 +468,7 @@ void main() {
         node.unfocus();
         await tester.pump();
       } else {
-        await host(tester, cancel == 'disabled' ? view(true) : SizedBox());
+        await host(tester, cancel == 'disabled' ? view(true) : TestBox());
       }
       await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
       await tester.pump();

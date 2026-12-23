@@ -10,7 +10,7 @@
 //   4. 滚动 frame-aligned：滚动 offset 变化 → **单个 pump 周期内** endpoints
 //      notifier 已是新位置。
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -20,7 +20,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -55,14 +58,14 @@ void main() {
       final baseline = _chromeSetStateCount(tester);
 
       final render = _selectionRender(tester);
-      final endEndpoint = render.endpoints!.end;
-      render.beginHandleDrag(SelectionHandleSide.end, endEndpoint.globalPosition);
+      final endEndpoint = render.session.endpointsListenable.value!.end;
+      render.session.beginHandleDrag(SelectionHandleSide.end, endEndpoint.globalPosition);
       // ≥5 次 update 全程 chrome 不 setState（都在"显示"态内）。
       for (var i = 1; i <= 8; i++) {
-        render.updateHandleDrag(endEndpoint.globalPosition - Offset(i * 1.5, 0));
+        render.session.updateHandleDrag(endEndpoint.globalPosition - Offset(i * 1.5, 0));
       }
       await tester.pump();
-      render.endHandleDrag();
+      render.session.endHandleDrag();
       await tester.pump();
 
       final afterDrag = _chromeSetStateCount(tester);
@@ -87,26 +90,26 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      final endGlobal = render.endpoints!.end.globalPosition;
-      render.beginHandleDrag(SelectionHandleSide.end, endGlobal);
+      final endGlobal = render.session.endpointsListenable.value!.end.globalPosition;
+      render.session.beginHandleDrag(SelectionHandleSide.end, endGlobal);
       // 首次 update 命中同一 caret 后建立稳态。
-      render.updateHandleDrag(endGlobal);
+      render.session.updateHandleDrag(endGlobal);
       await tester.pump();
-      final stableEndpoints = render.endpoints!;
+      final stableEndpoints = render.session.endpointsListenable.value!;
 
       // 同点连续 update（相同 globalPosition）：selection_handle 内 setDragInfo
       // 值相等挡通知 → endpoints 值对象不重建、identity 保持。
       for (var i = 0; i < 8; i++) {
-        render.updateHandleDrag(endGlobal);
+        render.session.updateHandleDrag(endGlobal);
       }
       await tester.pump();
       expect(
-        identical(render.endpoints, stableEndpoints),
+        identical(render.session.endpointsListenable.value, stableEndpoints),
         isTrue,
         reason: 'T2 P2: dragInfo 与端点几何解耦后，位置无变化的 update 不再触发端点值对象重建',
       );
 
-      render.endHandleDrag();
+      render.session.endHandleDrag();
       await tester.pump();
     });
   });
@@ -131,15 +134,15 @@ void main() {
       var endpointsTicks = 0;
       void onDrag() => dragTicks++;
       void onEndpoints() => endpointsTicks++;
-      render.dragInfoListenable.addListener(onDrag);
-      render.endpointsListenable.addListener(onEndpoints);
+      render.session.dragInfoListenable.addListener(onDrag);
+      render.session.endpointsListenable.addListener(onEndpoints);
       addTearDown(() {
-        render.dragInfoListenable.removeListener(onDrag);
-        render.endpointsListenable.removeListener(onEndpoints);
+        render.session.dragInfoListenable.removeListener(onDrag);
+        render.session.endpointsListenable.removeListener(onEndpoints);
       });
 
-      final endGlobal = render.endpoints!.end.globalPosition;
-      render.beginHandleDrag(SelectionHandleSide.end, endGlobal);
+      final endGlobal = render.session.endpointsListenable.value!.end.globalPosition;
+      render.session.beginHandleDrag(SelectionHandleSide.end, endGlobal);
       // begin 会推 dragInfo（handle kind）+1。
       final baselineDragTicks = dragTicks;
       final baselineEndpointsTicks = endpointsTicks;
@@ -149,10 +152,10 @@ void main() {
       // 由合帧窗口决定，本测试只锁"独立通道"语义（endpoints 全程静默 + dragInfo 有触发）。
       const updateCount = 5;
       for (var i = 1; i <= updateCount; i++) {
-        render.updateHandleDrag(endGlobal + Offset(0.001 * i, 0));
+        render.session.updateHandleDrag(endGlobal + Offset(0.001 * i, 0));
       }
       await tester.pump();
-      render.endHandleDrag();
+      render.session.endHandleDrag();
       await tester.pump();
 
       // dragInfo 独立通道确实触发（至少一次同步 + 合帧 flush）。
@@ -173,9 +176,8 @@ void main() {
       final scrollController = ScrollController();
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 400,
-            height: 200,
+          ElView(
+            style: ElStyle(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(
@@ -202,7 +204,7 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      final beforeStartY = render.endpoints!.start.globalPosition.dy;
+      final beforeStartY = render.session.endpointsListenable.value!.start.globalPosition.dy;
 
       // 程序化滚动 30px。
       const scrollDelta = 30.0;
@@ -210,7 +212,7 @@ void main() {
       // 单个 pump：frame-aligned 通道应保证同帧内 endpoints 已推到新位置。
       await tester.pump();
 
-      final afterStartY = render.endpoints!.start.globalPosition.dy;
+      final afterStartY = render.session.endpointsListenable.value!.start.globalPosition.dy;
       // 首选中行在滚动后应上移 ≈ scrollDelta（允许 ±2px 亚像素 / 布局微差）。
       expect(
         (beforeStartY - afterStartY - scrollDelta).abs(),

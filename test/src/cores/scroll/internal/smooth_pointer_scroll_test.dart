@@ -1,6 +1,6 @@
 import 'package:base_ui/src/cores/scroll/internal/smooth_pointer_scroll.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -16,7 +16,13 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: SingleChildScrollView(controller: controller, child: const SizedBox(height: 2000)),
+        child: Scrollable(
+          controller: controller,
+          viewportBuilder: (_, offset) => Viewport(
+            offset: offset,
+            slivers: [const SliverToBoxAdapter(child: ElView(style: ElStyle(height: 2000)))],
+          ),
+        ),
       ),
     );
     final smooth = SmoothPointerScrollController(controller.position as ScrollPositionWithSingleContext);

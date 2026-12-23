@@ -9,12 +9,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
-import '../../scroll/internal/viewport.dart' show ScrollViewport;
-
+import '../../../official_widgets.dart';
 import '../../div/index.dart';
-
+import '../../scroll/internal/viewport.dart' show ScrollViewport;
 import '../core/auto_scroll.dart';
 import '../core/boundary.dart';
 
@@ -25,40 +23,30 @@ part 'painter.dart';
 /// 实验性鼠标矩形选择区域，只处理当前根登记的稳定对象值。
 ///
 /// 仅用于试验验证，不适用于生产环境。
-class ElBoxSelection extends StatefulWidget {
-  /// 创建桌面框选区域；不提供文本复制或移动端句柄。
-  const ElBoxSelection({
-    super.key,
-    required this.child,
-    this.enabled = true,
-    this.controller,
-    this.onSelectionChanged,
-    this.dragThreshold = 4,
-    this.autoScroll = true,
-    this.selectionColor = const Color(0x334099ff),
-  });
+class const ElBoxSelection({
+  super.key,
 
   /// 被框选对象的显示子树。
-  final Widget child;
+  required final Widget child,
 
   /// 是否允许鼠标框选与键盘选择。
-  final bool enabled;
+  final bool enabled = true,
 
   /// 稳定对象值集合，未传时由宿主创建并销毁。
-  final ElBoxSelectionController? controller;
+  final ElBoxSelectionController? controller,
 
   /// 本次变化的只读差集，避免逐事件复制完整选择集合。
-  final ValueChanged<({Set<Object> added, Set<Object> removed, int selectedCount})>? onSelectionChanged;
+  final ValueChanged<({Set<Object> added, Set<Object> removed, int selectedCount})>? onSelectionChanged,
 
   /// 鼠标开始框选的移动阈值。
-  final double dragThreshold;
+  final double dragThreshold = 4,
 
   /// 是否在拖动到滚动视口边缘时自动滚动。
-  final bool autoScroll;
+  final bool autoScroll = true,
 
   /// 选框底色，描边使用同色不透明版本。
-  final Color selectionColor;
-
+  final Color selectionColor = const Color(0x334099ff),
+}) extends StatefulWidget {
   @override
   State<ElBoxSelection> createState() => _BoxSelectionState();
 }
@@ -400,9 +388,7 @@ class _BoxSelectionState extends State<ElBoxSelection>
   }
 }
 
-class _BoxGeometryGroup {
-  _BoxGeometryGroup(this.space);
-  final RenderBox space;
+class _BoxGeometryGroup(final RenderBox space) {
   final _entries = <Object, Rect>{};
   SelectionRectIndex<Object>? _index;
   Offset get scrollOffset {

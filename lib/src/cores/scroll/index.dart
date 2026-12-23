@@ -2,13 +2,14 @@ library;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderViewport, ScrollCacheExtent, SliverPaintOrder, ViewportOffset;
-import 'package:flutter/widgets.dart';
 
 import '../../components/index.dart' show ElComponentProvider;
+import '../../official_widgets.dart';
+import '../div/index.dart' show ElView, ElEvent;
+import 'internal/viewport.dart' show BoxScrollViewport, ElShrinkWrappingViewport, ElViewport;
+import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
 import 'refresh/index.dart' show ElRefreshController, ScrollRefresh, SliverRefresh;
 import 'refresh/refresher.dart' show ElRefresher;
-import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
-import 'internal/viewport.dart' show BoxScrollViewport, ElShrinkWrappingViewport, ElViewport;
 
 export 'nested/chain.dart' show ElNestedScrollParent;
 export 'nested/delta_source.dart' show ElScrollDeltaSource;
@@ -114,7 +115,7 @@ class ElScroll extends StatefulWidget {
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 自定义刷新器，省略时由组件预设提供，内置预设按滚动平台选择。
+  /// 开启刷新时使用的指示器。省略时由组件预设提供。
   final ElRefresher? refresher;
 
   /// 用于程序化触发刷新或收起刷新指示器。
@@ -199,12 +200,15 @@ class ElScroll extends StatefulWidget {
       physics: ScrollHostPhysics(parent: physics ?? (primary == true ? const AlwaysScrollableScrollPhysics() : null)),
     );
     if (effectivePrimary && userController != null) scrollable = PrimaryScrollController.none(child: scrollable);
-    return Listener(
-      onPointerDown: (event) => pointers.down(event.pointer, event.position, activeController),
-      onPointerUp: (event) => pointers.up(event.pointer, activeController),
-      onPointerCancel: (event) => pointers.cancel(event.pointer, activeController),
-      onPointerPanZoomStart: (event) => pointers.down(event.pointer, event.position, activeController),
-      onPointerPanZoomEnd: (event) => pointers.up(event.pointer, activeController),
+    return ElView(
+      event: ElEvent(
+        onPointerDown: (event) => pointers.down(event.pointer, event.globalPosition, activeController),
+        onPointerUp: (event) => pointers.up(event.pointer, activeController),
+        onPointerCancel: (event) => pointers.cancel(event.pointer, activeController),
+        onPointerPanZoomStart: (event) => pointers.down(event.pointer, event.globalPosition, activeController),
+        onPointerPanZoomEnd: (event) => pointers.up(event.pointer, activeController),
+        behavior: .deferToChild,
+      ),
       child: scrollable,
     );
   }
@@ -253,7 +257,10 @@ class _HostScrollView extends ScrollView {
     return ScrollRefresh(
       onRefresh: onRefresh,
       controller: scroll.refreshController,
-      refresherBuilder: (context) => scroll.refresher ?? ElComponentProvider.of(context).refresherBuilder(context),
+      refresherBuilder: (context) =>
+          scroll.refresher ??
+          ElComponentProvider.of(context).refresherBuilder?.call(context) ??
+          (throw FlutterError('请为开启下拉刷新的 ElScroll 指定 refresher，或在 ElComponents 中提供 refresherBuilder。')),
     );
   }
 
@@ -311,9 +318,11 @@ class _HostScrollView extends ScrollView {
     final decorated = decorator == null
         ? viewport
         : Semantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
-    final content = Listener(
-      behavior: hitTestBehavior,
-      onPointerSignal: position.handlePointerSignal,
+    final content = ElView(
+      event: ElEvent(
+        behavior: hitTestBehavior,
+        onPointerSignal: (e) => position.handlePointerSignal(e.pointerEvent as PointerSignalEvent),
+      ),
       child: decorated,
     );
     return content;

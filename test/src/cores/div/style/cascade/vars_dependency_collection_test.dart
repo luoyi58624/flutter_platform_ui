@@ -1,13 +1,12 @@
-import '../../support/el_finders.dart' show ElTextFinders;
-
-import 'package:base_ui/base_ui.dart' show ElText, ElInheritedVars, ElStyle, ElView;
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../../support/layout.dart';
+import '../../support/el_finders.dart' show ElTextFinders;
 
 Widget _host(GlobalKey key, Widget child) => Directionality(
   textDirection: TextDirection.ltr,
-  child: Align(
+  child: TestFrame(
     alignment: Alignment.topLeft,
     child: ElView(
       key: key,
@@ -67,14 +66,14 @@ void main() {
               builder: (context) {
                 reader = context;
                 seen.add(ElView.of(context).getVar<Object>('a'));
-                return SizedBox.shrink();
+                return TestBox(width: 0, height: 0);
               },
             ),
             Builder(
               builder: (context) {
                 otherBuilds++;
                 ElView.of(context).getVar<int>('b');
-                return SizedBox.shrink();
+                return TestBox(width: 0, height: 0);
               },
             ),
           ],
@@ -107,7 +106,7 @@ void main() {
           child: Builder(
             builder: (context) {
               seen.add(ElView.of(context).getVar<Object>('a'));
-              return SizedBox.shrink();
+              return TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -134,7 +133,7 @@ void main() {
         textDirection: .ltr,
         child: ElView(
           style: const ElStyle(vars: {'width': 300, 'ratio': 1.5}),
-          child: SizedBox(key: key),
+          child: TestBox(key: key),
         ),
       ),
     );
@@ -196,7 +195,7 @@ void main() {
             final style = ElView.of(context);
             style.getVar<int>('a');
             if (readB) style.getVar<int>('b');
-            return const SizedBox(width: 10, height: 10);
+            return const TestBox(width: 10, height: 10);
           },
         ),
       ),
@@ -233,7 +232,7 @@ void main() {
               style.getVar<int>('a');
               style.getVar<int>('b');
             }
-            return const SizedBox(width: 10, height: 10);
+            return const TestBox(width: 10, height: 10);
           },
         ),
       ),
@@ -271,7 +270,7 @@ void main() {
             final style = ElView.of(context);
             style.getVar<int>('a');
             if (readB) style.getVar<int>('b');
-            return const SizedBox(width: 10, height: 10);
+            return const TestBox(width: 10, height: 10);
           },
         ),
       ),
@@ -331,7 +330,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         key,
-        SizedBox(
+        TestBox(
           width: 40,
           height: 40,
           child: LayoutBuilder(
@@ -340,7 +339,7 @@ void main() {
               final style = ElView.of(context);
               style.getVar<int>('a');
               if (readB) style.getVar<int>('b');
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -383,7 +382,7 @@ void main() {
                   return ElText('$value');
                 },
               ),
-              SizedBox(
+              TestBox(
                 width: 1,
                 height: 1,
                 child: ValueListenableBuilder<VoidCallback?>(
@@ -391,7 +390,7 @@ void main() {
                   builder: (context, action, child) => LayoutBuilder(
                     builder: (context, constraints) {
                       action?.call();
-                      return const SizedBox.shrink();
+                      return const TestBox(width: 0, height: 0);
                     },
                   ),
                 ),
@@ -455,7 +454,7 @@ void main() {
               child: ElView(
                 key: side ? leftKey : rightKey,
                 style: ElStyle(vars: {'a': side ? 1 : 10, 'b': side ? 1 : 10}),
-                child: side == left ? reader : const SizedBox.shrink(),
+                child: side == left ? reader : const TestBox(width: 0, height: 0),
               ),
             ),
         ],

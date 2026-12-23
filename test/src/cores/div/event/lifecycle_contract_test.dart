@@ -1,12 +1,12 @@
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
-import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 
-import '../support/view_test_api.dart';
-
+import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
+import '../support/view_test_api.dart';
 import '../support/widget_test_host.dart';
 
 void main() {
@@ -101,7 +101,7 @@ void main() {
         ),
       );
       final box = tester.renderObject<RenderBox>(find.byType(ElView));
-      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const TestBox(width: 0, height: 0));
       expect(EventDispatcher.of(box), isNull);
     });
   });
@@ -144,7 +144,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: StatefulBuilder(
               builder: (context, setState) {
@@ -183,7 +183,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: ElView(
               key: key,
@@ -948,7 +948,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: StatefulBuilder(
               builder: (context, setState) {
@@ -1025,7 +1025,7 @@ void main() {
 
     Widget column(List<Widget> children) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(
+      child: TestFrame(
         alignment: Alignment.topLeft,
         child: Column(mainAxisSize: MainAxisSize.min, children: children),
       ),

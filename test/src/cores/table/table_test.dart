@@ -1,0 +1,91 @@
+import 'package:base_ui/base_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/layout.dart';
+
+// 不安装 Localizations，验证基础表格能直接作为视图使用。
+
+Widget _host(Widget child) => MediaQuery(
+  data: const MediaQueryData(size: Size(320, 240)),
+  child: Directionality(
+    textDirection: TextDirection.ltr,
+    child: TestFrame(
+      child: TestBox(
+        width: 320,
+        height: 240,
+        child: ElView(style: const ElStyle(fontSize: 14), child: child),
+      ),
+    ),
+  ),
+);
+
+// 表格控件不再携带内置语义文案，按可见标题与交互特征定位。
+Finder _text(String text) => find.byWidgetPredicate((widget) => widget is ElView && widget.child == text);
+
+Finder get _rowResizeHandles =>
+    find.byWidgetPredicate((widget) => widget is ElView && widget.style?.cursor == SystemMouseCursors.resizeRow);
+
+/// 只有选择列时，按钮自上而下依次是表头全选框和各行选择框。
+List<Offset> _checkboxCenters(WidgetTester tester) {
+  final buttons = find.byWidgetPredicate((widget) => widget is ElView && widget.semantics?.properties.button == true);
+  return [for (var i = 0; i < buttons.evaluate().length; i++) tester.getCenter(buttons.at(i))]
+    ..sort((a, b) => a.dy.compareTo(b.dy));
+}
+
+void main() {
+  testWidgets('表头排序和行高拖动保留原表格行为，无需国际化宿主', (tester) async {
+    final controller = ElTableController(
+      rowKey: 'id',
+      rowResizable: true,
+      data: const [
+        {'id': 1, 'name': 'Bob'},
+        {'id': 2, 'name': 'Alice'},
+      ],
+      columns: const [
+        ElTableColumn(type: ElTableColumnType.index),
+        ElTableColumn(title: 'Name', prop: 'name', sort: true),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(ElTableView(controller: controller)));
+    expect(Localizations.maybeLocaleOf(tester.element(find.byType(ElTableView))), isNull);
+    await tester.tapAt(tester.getCenter(_text('Name')));
+    await tester.pump();
+    expect(controller.sortedRows(controller.data).first['name'], 'Alice');
+    final handle = _rowResizeHandles.first;
+    final gesture = await tester.startGesture(tester.getCenter(handle), kind: PointerDeviceKind.mouse);
+    await gesture.moveBy(const Offset(0, 12));
+    await tester.pump();
+    await gesture.moveBy(const Offset(0, 12));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+    expect(controller.rowHeights.values, contains(greaterThan(40)));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
+  }, timeout: Timeout(Duration(seconds: 1)));
+
+  testWidgets('选择列的全选和单选可在无国际化作用域下使用', (tester) async {
+    final controller = ElTableController(
+      rowKey: 'id',
+      data: const [
+        {'id': 1},
+        {'id': 2},
+      ],
+      columns: const [ElTableColumn(type: ElTableColumnType.checkbox)],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(ElTableView(controller: controller)));
+    final checkboxes = _checkboxCenters(tester);
+    expect(checkboxes, hasLength(3));
+    await tester.tapAt(checkboxes[0]);
+    await tester.pump();
+    expect(controller.selectedRowKeys, {1, 2});
+    await tester.tapAt(checkboxes[1]);
+    await tester.pump();
+    expect(controller.selectedRowKeys, {2});
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
+  }, timeout: Timeout(Duration(seconds: 1)));
+}

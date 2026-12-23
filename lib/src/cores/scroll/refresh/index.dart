@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart';
 
 import '../nested/chain.dart' show ElNestedScrollParent;
 import '../nested/delta_source.dart' show ElScrollDeltaSource;

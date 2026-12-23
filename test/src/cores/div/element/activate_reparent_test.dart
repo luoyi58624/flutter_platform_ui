@@ -9,10 +9,10 @@
 //
 // 本测直接模拟最小等价路径：带 GlobalKey 的嵌套焦点子树整体换父。
 
-import 'package:base_ui/base_ui.dart' show ElOutline, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 void main() {
@@ -48,10 +48,10 @@ void main() {
         // 换一层包装（真机上是预测性返回改变路由过渡包装形状）→
         // 结构差异迫使 GlobalKey 子树走 deactivate → retake → activate。
         body: wrapped
-            ? Center(
-                child: Padding(padding: const EdgeInsets.all(4), child: subtree()),
+            ? TestFrame(
+                child: TestInsets(padding: const EdgeInsets.all(4), child: subtree()),
               )
-            : Align(alignment: Alignment.topLeft, child: subtree()),
+            : TestFrame(alignment: Alignment.topLeft, child: subtree()),
       ),
     );
 

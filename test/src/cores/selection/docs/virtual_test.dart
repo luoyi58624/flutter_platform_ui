@@ -1,24 +1,12 @@
-import 'package:base_ui/base_ui.dart'
-    show
-        ElScroll,
-        ElSelectionController,
-        ElDocsSelection,
-        ElSliverGrid,
-        ElSliverList,
-        ElSliverMasonry,
-        ElSliverRecyclerController,
-        ElStyle,
-        ElView,
-        ElSelectionBehavior;
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/selection.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
+import '../support/selection.dart';
 
 /// 虚拟滚动选区合同（计划第七节）：
 ///
@@ -34,7 +22,10 @@ const _style = ElStyle(fontSize: 20, lineHeight: 1);
 Widget _app(Widget child) => ElTestApp(
   home: Directionality(
     textDirection: TextDirection.ltr,
-    child: Align(alignment: Alignment.topLeft, child: child),
+    child: ElView(
+      style: ElStyle(alignment: Alignment.topLeft),
+      child: child,
+    ),
   ),
 );
 
@@ -62,15 +53,14 @@ Widget _document({
   ValueChanged<String?>? onChanged,
   Widget Function(Widget root)? wrap,
 }) {
-  final root = withSelectionInteraction(
-    ElSelectionBehavior(verticalAutoScrollBeltExtent: belt),
-    ElDocsSelection(
-      controller: controller,
-      onSelectionChanged: onChanged,
-      child: ElScroll.sliver(controller: scroll, scrollCacheExtent: ScrollCacheExtent.pixels(cache), slivers: slivers),
-    ),
+  final root = ElDocsSelection(
+    verticalAutoScrollBeltExtent: belt,
+
+    controller: controller,
+    onSelectionChanged: onChanged,
+    child: ElScroll.sliver(controller: scroll, scrollCacheExtent: ScrollCacheExtent.pixels(cache), slivers: slivers),
   );
-  return _app(SizedBox(width: 400, height: 200, child: wrap?.call(root) ?? root));
+  return _app(ElView(style: ElStyle(width: 400, height: 200), child: wrap?.call(root) ?? root));
 }
 
 Widget _builderList([int count = 100]) => ElSliverList.builder(itemCount: count, itemBuilder: (_, i) => _row(i));
@@ -432,16 +422,18 @@ void main() {
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _app(
-        SizedBox(
-          width: 400,
-          height: 200,
+        ElView(
+          style: ElStyle(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
             child: ElScroll(
               controller: scroll,
               children: [
-                const SizedBox(width: 400, height: 500),
-                SizedBox(width: 400, height: 100, child: ElScroll.sliver(slivers: [_builderList()])),
+                const ElView(style: ElStyle(width: 400, height: 500)),
+                ElView(
+                  style: ElStyle(width: 400, height: 100),
+                  child: ElScroll.sliver(slivers: [_builderList()]),
+                ),
               ],
             ),
           ),
@@ -502,7 +494,7 @@ void main() {
         addTearDown(controller.dispose);
         addTearDown(scroll.dispose);
         final items = <int>{};
-        Widget tile(int i) => SizedBox(height: 20.0 + i % 3 * 10, child: _row(i));
+        Widget tile(int i) => TestBox(height: 20.0 + i % 3 * 10, child: _row(i));
         Widget reusableTile(BuildContext context, ValueListenable<int> index) =>
             ValueListenableBuilder<int>(valueListenable: index, builder: (_, i, _) => tile(i));
         final sliver = switch ((masonry, recycler)) {

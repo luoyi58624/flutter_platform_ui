@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, VoidCallback, defaultTargetPlatform, precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart';
 
 const Duration _pointerScrollTouchpadWindow = Duration(milliseconds: 80);
 const Duration _wheelScrollBurstWindow = Duration(milliseconds: 90);

@@ -1,14 +1,12 @@
-import 'package:base_ui/base_ui.dart'
-    show ElEvent, ElEventConfig, ElHoverIntent, ElLongPressIntent, ElPopupTrigger, ElPopup, ElPopupState, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
 
 void main() {
-  const target = SizedBox(width: 120, height: 40);
-  const panel = SizedBox(width: 80, height: 30);
+  const target = ElView(style: ElStyle(width: 120, height: 40));
+  const panel = ElView(style: ElStyle(width: 80, height: 30));
   const intent = ElHoverIntent(openDelay: Duration(milliseconds: 200), closeDelay: Duration(milliseconds: 80));
 
   Widget host({
@@ -19,7 +17,8 @@ void main() {
     Widget child = target,
     bool Function(Offset?)? onOpening,
   }) => ElTestApp(
-    home: Center(
+    home: ElView(
+      style: ElStyle(alignment: Alignment.center),
       child: ElPopup(
         key: key,
         triggers: triggers,
@@ -86,7 +85,7 @@ void main() {
       () async => key.currentState!.close(),
       () => tester.pumpWidget(host(key: key, hoverIntent: const ElHoverIntent())),
       () => tester.pumpWidget(host(key: key, triggers: const {})),
-      () => tester.pumpWidget(const SizedBox.shrink()),
+      () => tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0))),
     ]) {
       await mouse.moveTo(Offset.zero);
       await tester.pumpWidget(host(key: key));
@@ -103,7 +102,8 @@ void main() {
     final key = GlobalKey<ElPopupState>();
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(key: key, builder: (_) => panel, child: target),
         ),
       ),
@@ -140,7 +140,8 @@ void main() {
     final events = <bool>[];
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(
             triggers: const {.click},
             dismissOn: const {.outsidePress},
@@ -434,7 +435,8 @@ void main() {
     final key = GlobalKey<ElPopupState>();
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(
             key: key,
             triggers: const {.longPress},

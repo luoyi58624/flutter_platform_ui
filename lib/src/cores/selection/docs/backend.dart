@@ -1,18 +1,9 @@
 part of 'index.dart';
 
-class _DocumentHit {
-  const _DocumentHit(this.global, this.viewports);
-  final Offset global;
-  final List<ScrollViewport> viewports;
-}
+class const _DocumentHit(final Offset global, final List<ScrollViewport> viewports);
 
 /// 手势锚点里保存的文档位置：成员身份、偏移与正文修订；正文替换后不能再沿用。
-class _DocumentPosition {
-  const _DocumentPosition(this.document, this.edge, this.revision);
-  final SelectionDocument document;
-  final SelectionEndpoint edge;
-  final int revision;
-
+class const _DocumentPosition(final SelectionDocument document, final SelectionEndpoint edge, final int revision) {
   SelectionMember get member => edge.member;
   int get offset => edge.offset;
 
@@ -26,13 +17,13 @@ class _DocumentPosition {
   int get hashCode => Object.hash(identityHashCode(document), edge, revision);
 }
 
-class _DocumentSelectionAnchor {
-  _DocumentSelectionAnchor(this.document, this.global, this.unit, this.fixed, {required this.touch});
-  final SelectionDocument document;
-  final Offset global;
-  final SelectionUnit unit;
-  final _DocumentPosition? fixed;
-  final bool touch;
+class _DocumentSelectionAnchor(
+  final SelectionDocument document,
+  final Offset global,
+  final SelectionUnit unit,
+  final _DocumentPosition? fixed, {
+  required final bool touch,
+}) {
   _DocumentPosition? pressedCaret;
   bool followsCaret = false;
   _DocumentPosition? unitStart;
@@ -42,16 +33,12 @@ class _DocumentSelectionAnchor {
   ({SelectionParticipant participant, double top, double bottom})? line;
 }
 
-class _DocumentHandleAnchor {
-  _DocumentHandleAnchor(this.fixed);
-  _DocumentPosition fixed;
+class _DocumentHandleAnchor(var _DocumentPosition fixed) {
   SelectionEndpoint? lastRaw;
 }
 
 /// 文档端点模型接入公共会话：字符 / 词 / 段、长按、句柄、快照与滚动目标。
-class _DocumentSelectionBackend implements SelectionBackend {
-  _DocumentSelectionBackend(this.root);
-  final RenderSelectionView root;
+class _DocumentSelectionBackend(final RenderSelectionView root) implements SelectionBackend {
   SelectionDocument get document => root.document;
   SelectionRegistry get _registry => root.registry;
   SelectionResolver get _resolver => root.resolver;
@@ -74,8 +61,9 @@ class _DocumentSelectionBackend implements SelectionBackend {
     final result = Set<Listenable>.identity();
     final edges = document.orderedEdges();
     if (edges != null) {
-      if (edges.$1.member.scrollSource case final source?) result.addAll(selectionScrollDependencies(source));
-      if (edges.$2.member.scrollSource case final source?) result.addAll(selectionScrollDependencies(source));
+      final first = edges.$1.member.scrollSource, last = edges.$2.member.scrollSource;
+      if (first != null) result.addAll(selectionScrollDependencies(first));
+      if (last != null && last != first) result.addAll(selectionScrollDependencies(last));
     }
     return result;
   }
@@ -95,6 +83,13 @@ class _DocumentSelectionBackend implements SelectionBackend {
     final hit = _DocumentHit(global, SelectionAutoScrollController.scrollAncestorsOf(source ?? root));
     if (secondary) {
       if (root._isInSelectionIsland(source) && !isPositionSelected(global)) return null;
+      final scope = root._nestedRootAt(source) ?? root;
+      return SelectionHit(
+        value: hit,
+        source: source,
+        menuAllowed: scope.session.policy.enableContextMenu,
+        menuSource: scope._sourceId,
+      );
     } else if (!root._canStart(source)) {
       return root._isInSelectionIsland(source)
           ? SelectionHit(value: hit, source: source, selectable: false, clearOnConfirmedTap: true)
@@ -536,9 +531,8 @@ class _DocumentSelectionBackend implements SelectionBackend {
 
   @override
   void refreshGeometry() {
-    if (!attached) return;
-    if (!root._mustDeferNotifications && !root._dispatching) root._syncDocument();
-    root._scheduleSync();
+    // 写范围时已经同步端点。布局或滚动引起的额外校准按帧合并。
+    if (attached) root._scheduleSync();
   }
 
   @override

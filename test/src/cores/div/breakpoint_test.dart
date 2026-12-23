@@ -1,6 +1,7 @@
-import 'package:base_ui/src/cores/div/breakpoint.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/layout.dart';
 
 void main() {
   void setWindow(WidgetTester tester, double width) {
@@ -23,21 +24,21 @@ void main() {
           builder: (context) {
             smBuilds++;
             expect(context.sm, width <= 640);
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
         Builder(
           builder: (context) {
             mdBuilds++;
             expect(context.md, width <= 1024);
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
         Builder(
           builder: (context) {
             configBuilds++;
             context.breakpoint;
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
       ],
@@ -46,8 +47,8 @@ void main() {
       StatefulBuilder(
         builder: (_, setState) {
           resize = setState;
-          return Center(
-            child: SizedBox(
+          return TestFrame(
+            child: TestBox(
               width: width,
               child: ElBreakpoint.container(child: child),
             ),
@@ -92,7 +93,7 @@ void main() {
           builder: (context) {
             builds++;
             sm = context.sm;
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
       ),
@@ -117,7 +118,7 @@ void main() {
         builder: (context) {
           seen.add((context.xs, context.sm));
           data = context.breakpoint;
-          return const SizedBox.shrink();
+          return const TestBox(width: 0, height: 0);
         },
       ),
     );
@@ -141,14 +142,14 @@ void main() {
             builds++;
             expect(context.sm, 500 <= sm);
             expect(context.isMobile, context.sm);
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
         Builder(
           builder: (context) {
             configBuilds++;
             expect(context.breakpoint.sm, sm);
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
       ],
@@ -157,8 +158,8 @@ void main() {
       StatefulBuilder(
         builder: (_, setState) {
           update = setState;
-          return Center(
-            child: SizedBox(
+          return TestFrame(
+            child: TestBox(
               width: 500,
               child: ElBreakpoint.container(
                 data: ElBreakpointData(sm: sm),
@@ -190,15 +191,15 @@ void main() {
       builder: (context) {
         builds++;
         bits = ElBreakpoint.matchOf(context, ElBreakpoint.smBit | ElBreakpoint.mdBit);
-        return const SizedBox.shrink();
+        return const TestBox(width: 0, height: 0);
       },
     );
     await tester.pumpWidget(
       StatefulBuilder(
         builder: (_, setState) {
           resize = setState;
-          return Center(
-            child: SizedBox(
+          return TestFrame(
+            child: TestBox(
               width: width,
               child: ElBreakpoint.container(child: child),
             ),
@@ -236,7 +237,7 @@ void main() {
         Builder(
           builder: (context) {
             inherited = (sm: context.sm, config: context.breakpoint.sm);
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
         ElBreakpoint(
@@ -244,7 +245,7 @@ void main() {
           child: Builder(
             builder: (context) {
               nestedSm = context.sm;
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -256,8 +257,8 @@ void main() {
           resize = setState;
           return ElBreakpoint(
             data: const ElBreakpointData(sm: 700),
-            child: Center(
-              child: SizedBox(
+            child: TestFrame(
+              child: TestBox(
                 width: containerWidth,
                 child: ElBreakpoint.container(child: child),
               ),
@@ -285,7 +286,7 @@ void main() {
               expect(context.breakpoint.sm, 600);
               expect(context.breakpoint.md, 1024);
               expect(context.breakpoint.xs, 320);
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -304,13 +305,13 @@ void main() {
           builder: (context) {
             breakpointBuilds++;
             context.breakpoint;
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
         Builder(
           builder: (_) {
             unrelatedBuilds++;
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
       ],
@@ -349,7 +350,7 @@ void main() {
           builds++;
           expect(context.breakpoint.sm, 700);
           expect(context.breakpoint.md, 1024);
-          return const SizedBox.shrink();
+          return const TestBox(width: 0, height: 0);
         },
       ),
     );
@@ -385,11 +386,11 @@ void main() {
               Builder(
                 builder: (context) {
                   expect(context.breakpoint.sm, 640);
-                  return const SizedBox.shrink();
+                  return const TestBox(width: 0, height: 0);
                 },
               ),
             );
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
       ),

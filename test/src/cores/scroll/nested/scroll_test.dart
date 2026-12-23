@@ -1,6 +1,6 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/scroll/nested/chain.dart';
 import 'package:base_ui/src/cores/scroll/nested/scroll.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Parent extends ElNestedScrollParent {}
@@ -13,7 +13,7 @@ void main() {
       child: Builder(
         builder: (context) {
           node = nestedScrollNodeOf(context)!;
-          return const SizedBox();
+          return const ElView();
         },
       ),
     );
@@ -24,7 +24,7 @@ void main() {
     expect(node, same(original));
     expect(node.parent, same(next));
     expect(node.detached, isFalse);
-    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const ElView());
     expect(node.detached, isTrue);
   });
 }

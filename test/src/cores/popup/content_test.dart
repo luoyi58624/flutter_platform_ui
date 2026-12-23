@@ -1,5 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElPopup, ElPopupState;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -8,15 +7,19 @@ const _panel = ValueKey('panel');
 
 /// 目标位于列表顶部 100 处，滚动列表即可移动目标。
 Widget _scrollHost(ScrollController controller, GlobalKey<ElPopupState> popup, WidgetBuilder builder) => ElTestApp(
-  home: ListView(
+  home: ElScroll(
     controller: controller,
     children: [
-      const SizedBox(height: 100),
-      Align(
-        alignment: Alignment.topLeft,
-        child: ElPopup(key: popup, builder: builder, child: const SizedBox(width: 120, height: 28)),
+      const ElView(style: ElStyle(height: 100)),
+      ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: ElPopup(
+          key: popup,
+          builder: builder,
+          child: const ElView(style: ElStyle(width: 120, height: 28)),
+        ),
       ),
-      const SizedBox(height: 1000),
+      const ElView(style: ElStyle(height: 1000)),
     ],
   ),
 );
@@ -27,7 +30,10 @@ void main() {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     var height = 40.0;
-    Widget builder(BuildContext _) => SizedBox(key: _panel, width: 80, height: height);
+    Widget builder(BuildContext _) => ElView(
+      key: _panel,
+      style: ElStyle(width: 80, height: height),
+    );
     await tester.pumpWidget(_scrollHost(controller, popup, builder));
     popup.currentState!.open();
     await tester.pump();
@@ -46,14 +52,18 @@ void main() {
     addTearDown(size.dispose);
     await tester.pumpWidget(
       ElTestApp(
-        home: Center(
+        home: ElView(
+          style: ElStyle(alignment: Alignment.center),
           child: ElPopup(
             key: popup,
             builder: (_) => ValueListenableBuilder<Size>(
               valueListenable: size,
-              builder: (_, value, _) => SizedBox(key: _panel, width: value.width, height: value.height),
+              builder: (_, value, _) => ElView(
+                key: _panel,
+                style: ElStyle(width: value.width, height: value.height),
+              ),
             ),
-            child: const SizedBox(width: 100, height: 40),
+            child: const ElView(style: ElStyle(width: 100, height: 40)),
           ),
         ),
       ),

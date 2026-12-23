@@ -1,12 +1,11 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig, ElTapEventDetails, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/event/dispatcher.dart';
+import 'package:base_ui/src/cores/div/event/event.dart' show GestureDetailsAccess;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
-import 'package:base_ui/src/cores/div/event/event.dart' show GestureDetailsAccess;
-import 'package:base_ui/src/cores/div/event/dispatcher.dart';
-
+import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
 
 void main() {
@@ -16,7 +15,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: ListView(
+          child: ElScroll(
             children: [
               ElView(
                 key: ValueKey('点击目标'),
@@ -27,7 +26,7 @@ void main() {
                 ),
                 style: ElStyle(height: 80),
               ),
-              SizedBox(height: 1200),
+              TestBox(height: 1200),
             ],
           ),
         ),

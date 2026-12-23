@@ -1,7 +1,7 @@
 import 'dart:collection';
 
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil;
-import 'package:flutter/widgets.dart' show Element;
+import '../../../../official_widgets.dart' show Element;
 
 import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';

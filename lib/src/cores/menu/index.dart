@@ -4,11 +4,12 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show KeyEvent, KeyUpEvent, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 
+import '../../official_widgets.dart';
 import '../div/index.dart' show ElEvent, ElPointerEventDetails, ElRenderView, ElSemantics, ElStyle, ElView;
 import '../popup/hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
 import '../popup/index.dart';
+import '../scroll/index.dart' show ElScroll;
 import '../text/index.dart' show ElText;
 import 'item.dart';
 import 'style.dart';
@@ -94,8 +95,8 @@ class _MenuState extends State<ElMenu> {
 
   double _slotWidth(ElStyle? style) => ElStyle.resolveLength(style?.width, double.infinity) ?? style?.iconSize ?? 16;
 
-  Widget _slot(Object? icon, ElStyle? style, double width) => SizedBox(
-    width: width,
+  Widget _slot(Object? icon, ElStyle? style, double width) => ElView(
+    style: ElStyle(width: width),
     child: icon == null
         ? null
         : ExcludeSemantics(
@@ -128,7 +129,10 @@ class _MenuState extends State<ElMenu> {
       final hasShortcut = shortcut || item.shortcut != null;
       return Row(
         children: [
-          if (hasLeading) ...[_slot(item.leading, style.leadingStyle, leadingWidth), SizedBox(width: leadingGap)],
+          if (hasLeading) ...[
+            _slot(item.leading, style.leadingStyle, leadingWidth),
+            ElView(style: ElStyle(width: leadingGap)),
+          ],
           Expanded(
             child: _MenuCell(
               fixed: insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth : 0),
@@ -154,20 +158,26 @@ class _MenuState extends State<ElMenu> {
         },
         onPointerExit: (e) => _leavePanel(e.globalPosition),
       ),
-      child: SingleChildScrollView(
-        child: _MenuLayout(
-          minShortcutWidth: style.minShortcutWidth ?? 0,
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                if (items[i].isDivider)
-                  ElView(style: style.dividerStyle ?? const ElStyle(height: 1, bgColor: Color(0x20000000)))
-                else
-                  _buildItem(i, itemStyle, content(items[i])),
-            ],
-          ),
+      child: _MenuLayout(
+        minShortcutWidth: style.minShortcutWidth ?? 0,
+        child: ElScroll.sliver(
+          shrinkWrap: true,
+          primary: false,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    if (items[i].isDivider)
+                      ElView(style: style.dividerStyle ?? const ElStyle(height: 1, bgColor: Color(0x20000000)))
+                    else
+                      _buildItem(i, itemStyle, content(items[i])),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -310,10 +320,12 @@ class _MenuState extends State<ElMenu> {
     }
 
     if (item.disabled && _open != null) {
-      return MouseRegion(
-        onEnter: (e) {
-          if (!_towardChild(e.position, e.delta)) _close();
-        },
+      return ElView(
+        event: ElEvent(
+          onPointerEnter: (e) {
+            if (!_towardChild(e.globalPosition, e.delta)) _close();
+          },
+        ),
         child: row(),
       );
     }
@@ -322,7 +334,7 @@ class _MenuState extends State<ElMenu> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.items.isEmpty) return const SizedBox.shrink();
+    if (widget.items.isEmpty) return const ElView(style: ElStyle(width: 0, height: 0));
     // 焦点域只包住本层列表，上下键不会走进其他面板。
     Widget panel = FocusScope(
       node: widget._parent?._nextScope,

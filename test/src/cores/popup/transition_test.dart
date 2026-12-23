@@ -1,6 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElPopupTransition, ElPopup, ElPopupState;
-import 'package:base_ui/src/components/feedback/context_menu/mobile.dart' show MobileContextMenuTransition;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -26,8 +24,8 @@ class _Probe extends ElPopupTransition {
 
 void main() {
   const panel = ValueKey('panel');
-  const trigger = SizedBox(width: 40, height: 32);
-  const box = SizedBox(key: panel, width: 180, height: 100);
+  const trigger = ElView(style: ElStyle(width: 40, height: 32));
+  const box = ElView(key: panel, style: ElStyle(width: 180, height: 100));
   final finder = find.byKey(panel);
 
   Future<ElPopupState> open(WidgetTester tester, ElPopupTransition transition) async {
@@ -170,45 +168,6 @@ void main() {
     expect(active.animation, isNull);
   });
 
-  testWidgets('指针按两轴翻转，缩放固定在靠近触发点的角，原始坐标不含偏移', (tester) async {
-    final key = GlobalKey<ElPopupState>();
-    const shift = Offset(2, 3);
-    await tester.pumpWidget(
-      ElTestApp(
-        home: ElPopup.pointer(
-          key: key,
-          offset: shift,
-          transition: const MobileContextMenuTransition(),
-          builder: (_) => box,
-          child: trigger,
-        ),
-      ),
-    );
-    for (final (point, origin) in const [
-      (Offset(20, 20), Alignment.topLeft),
-      (Offset(780, 20), Alignment.topRight),
-      (Offset(20, 580), Alignment.bottomLeft),
-      (Offset(780, 580), Alignment.bottomRight),
-    ]) {
-      key.currentState!.open(position: point);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-      final context = tester.element(finder);
-      final geometry = ElPopup.of(context).geometry!;
-      expect(ElPopup.of(context).position, point);
-      expect(geometry.origin, origin);
-      expect(geometry.anchorRect, point & Size.zero);
-      final frame = Rect.fromPoints(tester.getTopLeft(finder), tester.getBottomRight(finder));
-      expect(frame.width, inExclusiveRange(0, 180));
-      expect(
-        origin.withinRect(frame),
-        offsetMoreOrLessEquals(point - Offset(origin.x * shift.dx, origin.y * shift.dy)),
-      );
-      key.currentState!.close(immediate: true);
-      await tester.pump();
-    }
-  });
-
   testWidgets('滑入根据实际方向偏移，退场采用独立时长', (tester) async {
     final popup = await open(
       tester,
@@ -239,21 +198,6 @@ void main() {
     expect(tester.getBottomRight(finder) - tester.getTopLeft(finder), const Offset(180, 100));
   });
 
-  testWidgets('等比缩放中途关闭停在当前尺寸，退场只改变透明度', (tester) async {
-    final popup = await open(tester, const MobileContextMenuTransition());
-    Rect frame() => Rect.fromPoints(tester.getTopLeft(finder), tester.getBottomRight(finder));
-    await tester.pump(const Duration(milliseconds: 150));
-    final mid = frame();
-    expect(mid.width, inExclusiveRange(0, 180));
-    expect(mid.width / mid.height, closeTo(1.8, .001));
-    popup.close();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 75));
-    expect(frame(), mid);
-    await tester.pumpAndSettle();
-    expect(finder, findsNothing);
-  });
-
   testWidgets('连接过渡按面板占屏比例调速，减弱动态效果时仅淡入淡出', (tester) async {
     for (final reduced in [false, true]) {
       final key = GlobalKey<ElPopupState>();
@@ -261,11 +205,12 @@ void main() {
         ElTestApp(
           home: MediaQuery(
             data: MediaQueryData(size: const Size(800, 600), disableAnimations: reduced),
-            child: Center(
+            child: ElView(
+              style: ElStyle(alignment: Alignment.center),
               child: ElPopup(
                 key: key,
                 transition: const .connected(),
-                builder: (_) => const SizedBox(key: panel, width: 400, height: 240),
+                builder: (_) => const ElView(key: panel, style: ElStyle(width: 400, height: 240)),
                 child: trigger,
               ),
             ),
@@ -275,14 +220,16 @@ void main() {
       key.currentState!.open();
       await tester.pump();
       Rect frame() => Rect.fromPoints(tester.getTopLeft(finder), tester.getBottomRight(finder));
-      final opacity = find.ancestor(of: finder, matching: find.byType(Opacity)).first;
+      final opacity = find
+          .ancestor(of: finder, matching: find.byWidgetPredicate((w) => w is ElView && w.style?.opacity != null))
+          .first;
       expect(frame().size, reduced ? const Size(400, 240) : const Size(40, 32));
       // 覆盖 20% 视口，时长达到 1.5 倍上限。
       final base = Duration(milliseconds: reduced ? 125 : 225);
       await tester.pump(base);
-      expect(tester.widget<Opacity>(opacity).opacity, closeTo(const Cubic(0, 0, .2, 1).transform(2 / 3), .002));
+      expect(tester.widget<ElView>(opacity).style!.opacity, closeTo(const Cubic(0, 0, .2, 1).transform(2 / 3), .002));
       await tester.pump(base ~/ 2);
-      expect(tester.widget<Opacity>(opacity).opacity, 1);
+      expect(tester.widget<ElView>(opacity).style!.opacity, 1);
       expect(frame().size, const Size(400, 240));
       key.currentState!.close();
       await tester.pump();

@@ -8,48 +8,18 @@ abstract interface class SelectionPaintOrderChildren {
   void visitSelectionChildrenInPaintOrder(RenderObjectVisitor visitor);
 }
 
-/// 选区端点在参与者本地坐标系中的 caret 几何。用于移动端 handles / magnifier 定位。
+/// 参与者局部坐标中的插入点和行高。
 @immutable
-class SelectionCaretGeometry {
-  /// 创建。
-  const SelectionCaretGeometry({required this.position, required this.lineHeight});
+class const SelectionCaretGeometry({required final Offset position, required final double lineHeight});
 
-  /// caret 顶部位置（参与者本地坐标）。
-  final Offset position;
-
-  /// 该 offset 所在行的高度。<= 0 表示无法测量。
-  final double lineHeight;
-}
-
-/// 选区端点所在**行**的几何（参与者本地坐标），用于移动端 magnifier 的
-/// AOSP 行锁定 / 行内钳制 / 40dp dismiss / 大字禁用逻辑。
-///
-/// `lineTop` + `lineHeight` 定位垂直带、`lineLeft` / `lineRight` 定位水平范围。
-/// 精确来源：文本参与者的 [TextPainter.computeLineMetrics] / IFC line metrics；
-/// box 原子参与者退化为"整盒即一行"。null = 暂不可用（painter 未就绪 / atomic
-/// 且未提供）。
+/// 放大镜与跨行命中使用的局部行边界。
 @immutable
-class SelectionLineGeometry {
-  /// 创建。
-  const SelectionLineGeometry({
-    required this.lineTop,
-    required this.lineHeight,
-    required this.lineLeft,
-    required this.lineRight,
-  });
-
-  /// 该 offset 所在行的顶端（本地系）。
-  final double lineTop;
-
-  /// 该行高度。
-  final double lineHeight;
-
-  /// 该行内容左边界（本地系）。
-  final double lineLeft;
-
-  /// 该行内容右边界（本地系）。
-  final double lineRight;
-}
+class const SelectionLineGeometry({
+  required final double lineTop,
+  required final double lineHeight,
+  required final double lineLeft,
+  required final double lineRight,
+});
 
 /// 沿当前渲染父链查找禁止文字选择的硬边界。
 bool selectionTextIsBlocked(RenderObject source) {
@@ -68,13 +38,7 @@ abstract interface class SelectionParticipantRegistrar {
   /// 嵌套在已启用文档内时由外层文档处理选择，内容登记到外层文档。
   bool get selectionDefersToAncestor;
 
-  /// 当前是否正在拖选。
-  bool get isSelectionDragging;
-
-  /// 当前选中背景色。
   Color get selectionColor;
-
-  /// 当前选中文本色。null 表示保持原文本颜色。
   Color? get selectionTextColor;
 
   /// 登记成员；同一成员重复登记只在结构可能变化时刷新文档序。
@@ -109,15 +73,6 @@ void visitSelectionChildren(RenderObject node, RenderObjectVisitor visitor) {
   } else {
     node.visitChildren(visitor);
   }
-}
-
-/// 把 [node] 的视觉坐标映射到任意同一 PipelineOwner 下的 [target]。
-///
-/// 同一 PipelineOwner 即共享 visual tree，直接使用 Flutter 的共同祖先变换算法。
-Matrix4? selectionVisualTransformTo(RenderObject node, RenderObject target) {
-  if (identical(node, target)) return Matrix4.identity();
-  if (!node.attached || !target.attached || !identical(node.owner, target.owner)) return null;
-  return node.getTransformTo(target);
 }
 
 /// 节点上显式声明的 userSelect（参与者宿主 / 纯容器 [ElRenderView]）。
@@ -155,7 +110,7 @@ bool selectionGestureCanStartFrom(RenderObject source, {required RenderObject bo
 /// 选区内容适配：长度 / offset / 词边界 / 拷贝 / 几何 / 绘制。
 ///
 /// [SelectionParticipant] 只引用本对象，不必在每个 Render 子类上重写一排方法。
-/// 文本走实现本接口的引擎（如 [TextEngine]）；图片 走 [AtomicSelectionContent]。
+/// 文本走实现本接口的引擎（如 TextEngine）；图片走 [AtomicSelectionContent]。
 abstract class SelectionContent {
   /// 内容类型。
   SelectionContentKind get selectionContentKind => SelectionContentKind.text;
@@ -238,32 +193,14 @@ abstract class SelectionContent {
 /// 虚拟成员解绑时保存的可复制文本以及原逻辑长度。
 typedef SelectionTextSnapshot = ({int length, String Function(TextRange) textForRange});
 
-/// 整盒原子选区（图片 等）：逻辑长度通常为 1，选中即整盒。
-final class AtomicSelectionContent extends SelectionContent {
-  /// 创建。
-  AtomicSelectionContent({
-    required this.selectionContentKind,
-    required this.sizeOf,
-    required this.plainTextOf,
-    this.lengthOf,
-    this.onPaint,
-  });
-
-  @override
-  final SelectionContentKind selectionContentKind;
-
-  /// 当前盒尺寸。
-  final Size Function() sizeOf;
-
-  /// 复制用纯文本。
-  final String Function() plainTextOf;
-
-  /// 逻辑长度；默认 1。
-  final int Function()? lengthOf;
-
-  /// 自定义绘制；null 则整盒铺色。
-  final void Function(Canvas canvas, Offset offset, TextRange range, Color color, Size size)? onPaint;
-
+/// 整盒原子选区（图片等）：逻辑长度通常为 1，选中即整盒。
+final class AtomicSelectionContent({
+  @override required final SelectionContentKind selectionContentKind,
+  required final Size Function() sizeOf,
+  required final String Function() plainTextOf,
+  final int Function()? lengthOf,
+  final void Function(Canvas canvas, Offset offset, TextRange range, Color color, Size size)? onPaint,
+}) extends SelectionContent {
   @override
   int get selectionTextLength => lengthOf?.call() ?? 1;
 
@@ -355,7 +292,7 @@ SelectionParticipant? selectionParticipantOf(RenderObject node) {
   return null;
 }
 
-/// 从一批 RenderObject 及其真实渲染后代收集选区参与者，自动去重（测试 / 调试用）。
+/// 从一批 RenderObject 及其真实渲染后代收集选区参与者，自动去重。
 Iterable<SelectionParticipant> selectionParticipantsOf(Iterable<RenderObject> nodes) sync* {
   final seen = Set<RenderObject>.identity();
   Iterable<SelectionParticipant> visit(RenderObject node) sync* {
@@ -409,12 +346,11 @@ bool hasSelectionRegistrarAbove(RenderObject node) {
   return false;
 }
 
-/// 文档中的一个内容成员（**不是** RenderBox mixin），只回答查询。
+/// 一个成员关联一个宿主渲染盒和一份可选内容。
 ///
 /// 挂载时沿渲染父链找到所属的最外层文档根并登记；范围、端点与选中状态都由根持有，
 /// 绘制时经 [currentSelectionRange] 从根读取。几何 / 变换走 [box]；内容走 [selectionContent]。
 abstract class SelectionParticipant {
-  /// 绑定的渲染盒（变换、尺寸、markNeedsPaint）。
   RenderBox get box;
 
   /// 端点所在的滚动链起点：自带内部滚动的内容（只读编辑器）返回滚动区内的节点，
@@ -423,7 +359,6 @@ abstract class SelectionParticipant {
 
   /// 内容适配；null = 无选择内容（长度 0）。
   SelectionContent? get selectionContent;
-
   SelectionParticipantRegistrar? _registrar;
   RenderObject? _userSelectAllScopeRoot;
   bool _detachPending = false;
@@ -431,14 +366,8 @@ abstract class SelectionParticipant {
   bool _disposed = false;
   List<({ElRenderView source, CascadeBridgeChanges changes, VoidCallback listener})>? _viewSources;
 
-  /// 当前登记的文档根；null = 不参与任何文档。
+  /// 所属文档负责分发样式和交互。
   SelectionParticipantRegistrar? get registrar => _registrar;
-
-  /// 当前文档的外观与手势宿主，与 [registrar] 相同。
-  SelectionParticipantRegistrar? get selectionAppearance => _registrar;
-
-  /// 本参与者是否注册在 [root] 下。
-  bool isAttachedToSelectionRoot(SelectionParticipantRegistrar root) => identical(_registrar, root);
 
   /// 是否已挂到启用中的选区根。
   bool get hasEnabledSelectionRoot => _registrar != null;
@@ -548,9 +477,6 @@ abstract class SelectionParticipant {
   /// 是否作为一个独立选区参与者注册。
   bool get participatesInSelection => true;
 
-  /// 父级选区是否正在拖选。
-  bool get isParentSelectionDragging => _registrar?.isSelectionDragging ?? false;
-
   /// 当前选中背景色（root 兜底通道：root 推、参与者读）。
   Color get selectionColor => _registrar?.selectionColor ?? const Color(0x553B82F6);
 
@@ -562,100 +488,47 @@ abstract class SelectionParticipant {
 
   /// 本参与者的**有效**选中背景色：宿主 `onSelection` 声明优先，未声明整对
   /// 回退 root 兜底（[selectionColor]）。paint / handle 消费本 getter。
-  Color get effectiveSelectionBgColor {
-    final paint = selectionPaint;
-    if (paint != null && !paint.isEmpty) return paint.bgColor ?? selectionColor;
-    return selectionColor;
-  }
-
-  /// 本参与者的**有效**选中文字色。
-  ///
-  /// 已解析的选区声明只有背景时保留原文字色；无选区声明时使用根的默认字色。
+  Color get effectiveSelectionBgColor => selectionPaint?.bgColor ?? selectionColor;
   Color? get effectiveSelectionTextColor {
     final paint = selectionPaint;
-    if (paint != null && !paint.isEmpty) return paint.color;
-    return selectionTextColor;
+    return paint == null || paint.isEmpty ? selectionTextColor : paint.color;
   }
 
-  /// 文本方向。
   TextDirection get selectionTextDirection => TextDirection.ltr;
 
   /// 当前节点样式。
   ElStyle? get selectionStyle => null;
-
-  /// 对应的 widget 节点。
-  Object? get selectionNode => null;
 
   // --- box 转发（选区 root 大量按 RenderBox 语义调用）------------------------
 
   bool get attached => box.attached;
   bool get hasSize => box.hasSize;
   Size get size => box.size;
-  bool get debugNeedsPaint => box.debugNeedsPaint;
   RenderObject? get parent => box.parent;
 
   void markNeedsPaint() => box.markNeedsPaint();
-
   Matrix4 getTransformTo(RenderObject? ancestor) => box.getTransformTo(ancestor);
-
   Offset localToGlobal(Offset point, {RenderObject? ancestor}) => box.localToGlobal(point, ancestor: ancestor);
-
   SelectionContentKind get selectionContentKind => selectionContent?.selectionContentKind ?? SelectionContentKind.text;
 
   Rect? get selectionHitTestBounds => selectionContent?.selectionHitTestBounds;
 
-  bool selectionContainsLocalPosition(Offset localPosition) {
-    final content = selectionContent;
-    if (content != null) {
-      final bounds = content.selectionHitTestBounds;
-      if (bounds != null) return content.selectionContainsLocalPosition(localPosition);
-    }
-    return (Offset.zero & size).contains(localPosition);
-  }
+  bool selectionContainsLocalPosition(Offset point) => selectionHitTestBounds == null
+      ? (Offset.zero & size).contains(point)
+      : selectionContent!.selectionContainsLocalPosition(point);
 
-  /// offset / 行几何用的兜底宽度（文本宿主可用内容盒宽）。
   double get selectionFallbackWidth => size.width;
-
   int get selectionTextLength => selectionContent?.selectionTextLength ?? 0;
-
-  int selectionOffsetForLocalPosition(Offset localPosition) {
-    return selectionContent?.selectionOffsetForLocalPosition(
-          localPosition,
-          fallbackHalfWidth: selectionFallbackWidth,
-        ) ??
-        0;
-  }
-
-  SelectionCaretGeometry? selectionCaretGeometryAt(int offset) {
-    return selectionContent?.selectionCaretGeometryAt(offset);
-  }
-
-  SelectionLineGeometry? selectionLineGeometryAt(int offset) {
-    final content = selectionContent;
-    if (content != null) {
-      return content.selectionLineGeometryAt(offset, fallbackWidth: selectionFallbackWidth);
-    }
-    final caret = selectionCaretGeometryAt(offset);
-    if (caret == null) return null;
-    return SelectionLineGeometry(
-      lineTop: caret.position.dy,
-      lineHeight: caret.lineHeight,
-      lineLeft: 0,
-      lineRight: selectionFallbackWidth,
-    );
-  }
-
-  TextRange selectionWordBoundaryAt(int offset) {
-    return selectionContent?.selectionWordBoundaryAt(offset) ?? TextRange.collapsed(offset);
-  }
-
-  TextRange selectionParagraphBoundaryAt(int offset) {
-    return selectionContent?.selectionParagraphBoundaryAt(offset) ?? TextRange(start: 0, end: selectionTextLength);
-  }
-
-  String selectionTextForRange(TextRange range) {
-    return selectionContent?.selectionTextForRange(range) ?? '';
-  }
+  int selectionOffsetForLocalPosition(Offset point) =>
+      selectionContent?.selectionOffsetForLocalPosition(point, fallbackHalfWidth: selectionFallbackWidth) ?? 0;
+  SelectionCaretGeometry? selectionCaretGeometryAt(int offset) => selectionContent?.selectionCaretGeometryAt(offset);
+  SelectionLineGeometry? selectionLineGeometryAt(int offset) =>
+      selectionContent?.selectionLineGeometryAt(offset, fallbackWidth: selectionFallbackWidth);
+  TextRange selectionWordBoundaryAt(int offset) =>
+      selectionContent?.selectionWordBoundaryAt(offset) ?? TextRange.collapsed(offset);
+  TextRange selectionParagraphBoundaryAt(int offset) =>
+      selectionContent?.selectionParagraphBoundaryAt(offset) ?? TextRange(start: 0, end: selectionTextLength);
+  String selectionTextForRange(TextRange range) => selectionContent?.selectionTextForRange(range) ?? '';
 
   void paintSelectionRange(Canvas canvas, Offset offset, TextRange range, Color color) {
     selectionContent?.paintSelectionRange(canvas, offset, range, color, nodeSize: size);
@@ -673,8 +546,6 @@ abstract class SelectionParticipant {
   }
 
   Rect? get selectionEndpointClip => selectionContent?.selectionEndpointClip;
-
-  void cancelSelectionGesture(PointerEvent event) {}
 
   /// 按当前挂载位置重新解析所属文档并登记；同一文档重复调用只刷新文档序。
   void reattachSelectionRoot() {
@@ -760,36 +631,16 @@ abstract class SelectionParticipant {
 }
 
 /// 通用绑定：宿主提供 box、内容和可选开关。
-final class BoundSelectionParticipant extends SelectionParticipant {
-  /// 创建。
-  BoundSelectionParticipant({
-    required this.box,
-    required this.contentOf,
-    this.styleOf,
-    this.nodeOf,
-    this.participatesOf,
-    this.lastHitCursorOf,
-    this.textDirectionOf,
-    this.fallbackWidthOf,
-    this.selectionPaintOf,
-  });
-
-  @override
-  final RenderBox box;
-
-  /// 动态读取内容（文本 painter / atomic）。
-  final SelectionContent? Function() contentOf;
-
-  final ElStyle? Function()? styleOf;
-  final Object? Function()? nodeOf;
-  final bool Function()? participatesOf;
-  final bool Function()? lastHitCursorOf;
-  final TextDirection Function()? textDirectionOf;
-  final double Function()? fallbackWidthOf;
-
-  /// 宿主 `onSelection` 提取回调（宿主自带 memo）；null = 宿主未接入。
-  final OnSelectionPaint? Function()? selectionPaintOf;
-
+final class BoundSelectionParticipant({
+  @override required final RenderBox box,
+  required final SelectionContent? Function() contentOf,
+  final ElStyle? Function()? styleOf,
+  final bool Function()? participatesOf,
+  final bool Function()? lastHitCursorOf,
+  final TextDirection Function()? textDirectionOf,
+  final double Function()? fallbackWidthOf,
+  final OnSelectionPaint? Function()? selectionPaintOf,
+}) extends SelectionParticipant {
   @override
   SelectionContent? get selectionContent => contentOf();
 
@@ -798,9 +649,6 @@ final class BoundSelectionParticipant extends SelectionParticipant {
 
   @override
   OnSelectionPaint? get selectionPaint => selectionPaintOf?.call();
-
-  @override
-  Object? get selectionNode => nodeOf?.call();
 
   @override
   bool get participatesInSelection => participatesOf?.call() ?? true;
@@ -818,35 +666,15 @@ final class BoundSelectionParticipant extends SelectionParticipant {
 /// 从 [ElStyle.onSelection] 提取的选区颜色。
 ///
 /// 只读取背景色和文字色，忽略布局等其他字段。
-class OnSelectionPaint {
-  /// 创建提取结果。
-  const OnSelectionPaint({this.bgColor, this.color});
-
+class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
   /// 未声明 `onSelection` 时的共享空结果。
   static const OnSelectionPaint empty = OnSelectionPaint();
-
-  /// 选区背景色；null = 未声明（消费点回退选区根兜底色）。
-  final Color? bgColor;
-
-  /// 选中文字色（仅文本宿主消费）；null = 未声明（保留原文字色或回退兜底）。
-  final Color? color;
 
   /// 两槽均未声明。
   bool get isEmpty => bgColor == null && color == null;
 }
 
-/// 从宿主样式及其激活的变体中提取 [ElStyle.onSelection] 的颜色。
-///
-/// 层叠语义（对齐 cascade emit 的「后写覆前」）：`base.onSelection` 先合并，
-/// 再按 [selfVariantEntries] 表序对 [stateBits] 命中的变体链 AND 下钻（嵌套
-/// 判定与 `StyleSpec.activeVariantsOf` 同构），高优先级变体内的声明覆盖
-/// 低优先级；合并走 [ElStyle.merge]（字段级，非整体替换）。
-///
-/// - [stateBits]：宿主当前状态位（`ElRenderView.internalStateBits`）；无状态
-///   机的宿主（图片）传 0 → 只认顶层 `base.onSelection`。
-///
-/// **不进 cascade**：本函数只在选区 paint 期由宿主经 [OnSelectionPaintMemo]
-/// 调用，range 变化不触发任何 reresolve。
+/// 按级联优先级合并已激活变体的 onSelection，范围变化只触发绘制。
 OnSelectionPaint extractOnSelectionPaint(ElStyle? style, {int stateBits = 0}) {
   if (style == null) return OnSelectionPaint.empty;
   ElStyle? merged;
@@ -895,140 +723,31 @@ final class OnSelectionPaintMemo {
   }
 }
 
-/// 选区端点。
-enum SelectionHandleSide {
-  /// 选区逻辑起点（range.start）。
-  start,
+enum SelectionHandleSide { start, end }
 
-  /// 选区逻辑终点（range.end）。
-  end,
-}
-
-/// 单个端点的全局几何，用于定位 handle / magnifier。
-@immutable
-class SelectionHandleEndpoint {
-  const SelectionHandleEndpoint({
-    required this.side,
-    required this.globalPosition,
-    required this.lineHeight,
-    required this.visible,
-    required this.textDirection,
-    this.handleColor,
-  });
-
-  final SelectionHandleSide side;
-  final Offset globalPosition;
-  final double lineHeight;
-  final bool visible;
-  final TextDirection textDirection;
-
-  /// 端点所在 participant 的 handle 色（`onSelection` 有效背景色的不透明版，
-  /// 端点各用各色）；null = 回退选区根级 handle 色。参与值相等：色变即
-  /// endpoints 通道自然通知 chrome 重绘。
-  final Color? handleColor;
-
-  Offset get globalBottom => Offset(globalPosition.dx, globalPosition.dy + lineHeight);
-
-  @override
-  bool operator ==(Object other) {
-    return other is SelectionHandleEndpoint &&
-        other.side == side &&
-        other.globalPosition == globalPosition &&
-        other.lineHeight == lineHeight &&
-        other.visible == visible &&
-        other.textDirection == textDirection &&
-        other.handleColor == handleColor;
-  }
-
-  @override
-  int get hashCode => Object.hash(side, globalPosition, lineHeight, visible, textDirection, handleColor);
-}
-
-/// 当前正被拖动的端点信息。
-@immutable
-class SelectionDragInfo {
-  const SelectionDragInfo({required this.kind, required this.side, required this.globalPosition});
-
-  final SelectionDragKind kind;
-  final SelectionHandleSide? side;
-  final Offset globalPosition;
-
-  @override
-  bool operator ==(Object other) {
-    return other is SelectionDragInfo &&
-        other.kind == kind &&
-        other.side == side &&
-        other.globalPosition == globalPosition;
-  }
-
-  @override
-  int get hashCode => Object.hash(kind, side, globalPosition);
-}
-
-/// 当前选区的拖动来源。
 enum SelectionDragKind { longPress, caret, handle }
 
-/// 移动端选区的端点几何快照。null = 无选区。
-@immutable
-class SelectionEndpointsInfo {
-  const SelectionEndpointsInfo({
-    required this.start,
-    required this.end,
-    required this.devicePixelRatio,
-    this.dockViewport,
-    this.handlesSwapped = false,
-    this.isCollapsed = false,
-    this.toolbarAnchor,
-    this.toolbarEdge,
-    this.fieldBounds,
-  });
+/// 交互与几何用值快照。换边只改变会话里的物理句柄映射。
+typedef SelectionDragInfo = ({SelectionDragKind kind, SelectionHandleSide? side, Offset globalPosition});
+typedef SelectionHandleEndpoint = ({
+  SelectionHandleSide side,
+  Offset globalPosition,
+  double lineHeight,
+  bool visible,
+  TextDirection textDirection,
+  Color? handleColor,
+});
 
-  final SelectionHandleEndpoint start;
-  final SelectionHandleEndpoint end;
-  final double devicePixelRatio;
-
-  /// 双端离屏时工具条停靠的共同正文视口，使用全局坐标。
-  final Rect? dockViewport;
-
-  /// 句柄交叉后交换逻辑角色，原有组件仍跟随原来的触点。
-  final bool handlesSwapped;
-
-  /// 折叠选区只显示一只光标水滴，两端仍保留相同的位置。
-  final bool isCollapsed;
-
-  /// 内容直接提供的可见工具条锚点，使用全局坐标，不要求暴露背景绘制矩形。
-  final Rect? toolbarAnchor;
-
-  /// 工具条停靠正文视口的边缘；为空时按锚点自动选择上下方向。
-  final AxisDirection? toolbarEdge;
-
-  /// 正文有效视口的全局边界，供放大镜和控件裁剪使用。
-  final Rect? fieldBounds;
-
-  @override
-  bool operator ==(Object other) {
-    return other is SelectionEndpointsInfo &&
-        other.start == start &&
-        other.end == end &&
-        other.devicePixelRatio == devicePixelRatio &&
-        other.dockViewport == dockViewport &&
-        other.handlesSwapped == handlesSwapped &&
-        other.isCollapsed == isCollapsed &&
-        other.toolbarAnchor == toolbarAnchor &&
-        other.toolbarEdge == toolbarEdge &&
-        other.fieldBounds == fieldBounds;
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    start,
-    end,
-    devicePixelRatio,
-    dockViewport,
-    handlesSwapped,
-    isCollapsed,
-    toolbarAnchor,
-    toolbarEdge,
-    fieldBounds,
-  );
+extension SelectionHandleGeometry on SelectionHandleEndpoint {
+  Offset get globalBottom => globalPosition.translate(0, lineHeight);
 }
+
+/// 双端离屏时停靠 dockViewport，编辑器可单独指定可见内容的工具条锚点。
+typedef SelectionEndpointsInfo = ({
+  SelectionHandleEndpoint start,
+  SelectionHandleEndpoint end,
+  bool isCollapsed,
+  Rect? dockViewport,
+  Rect? toolbarAnchor,
+  Rect? fieldBounds,
+});

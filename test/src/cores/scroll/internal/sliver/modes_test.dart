@@ -1,6 +1,5 @@
-import 'package:base_ui/base_ui.dart' show ElSliverGrid, ElSliverList, ElSliverMasonry, ElText;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../div/support/el_finders.dart' show ElTextFinders;
@@ -35,8 +34,8 @@ class _CellState extends State<_Cell> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: widget.index,
-    builder: (_, index, _) => SizedBox(
-      height: 30.0 + index % 3 * 20,
+    builder: (_, index, _) => ElView(
+      style: ElStyle(height: 30.0 + index % 3 * 20),
       child: ElText('item $index', textDirection: TextDirection.ltr),
     ),
   );
@@ -44,7 +43,7 @@ class _CellState extends State<_Cell> {
 
 Widget _host(Widget sliver, ScrollController controller) => Directionality(
   textDirection: TextDirection.ltr,
-  child: CustomScrollView(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]),
+  child: ElScroll.sliver(controller: controller, scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]),
 );
 
 void _size(WidgetTester tester) {
@@ -73,7 +72,7 @@ class _KeptState extends State<_Kept> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return SizedBox(height: 50, child: ElText('kept'));
+    return ElView(style: ElStyle(height: 50), child: ElText('kept'));
   }
 }
 
@@ -92,9 +91,12 @@ void main() {
           builder: (_, constraints) => index == 0
               ? ValueListenableBuilder<double>(
                   valueListenable: height,
-                  builder: (_, value, _) => SizedBox(height: value, child: ElText('row 0')),
+                  builder: (_, value, _) => ElView(
+                    style: ElStyle(height: value),
+                    child: ElText('row 0'),
+                  ),
                 )
-              : SizedBox(height: 40, child: ElText('row $index')),
+              : ElView(style: ElStyle(height: 40), child: ElText('row $index')),
         );
       }
 
@@ -196,7 +198,7 @@ void main() {
         await tester.pump();
         expect(find.elText('item 0'), findsOneWidget);
         expect(tester.getTopLeft(find.elText('item 0')).dy, closeTo(0, .01));
-        await tester.pumpWidget(SizedBox.shrink());
+        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
         expect(log.disposed, log.created);
       });
     }
@@ -208,11 +210,15 @@ void main() {
         _size(tester);
         final controller = ScrollController();
         addTearDown(controller.dispose);
-        Widget item(BuildContext context, int index) => SizedBox(height: 50, child: ElText('cell $index'));
+        Widget item(BuildContext context, int index) =>
+            ElView(style: ElStyle(height: 50), child: ElText('cell $index'));
         Widget recycled(BuildContext context, ValueListenable<int> index) =>
             ValueListenableBuilder<int>(valueListenable: index, builder: (context, value, _) => item(context, value));
         Widget content(bool enabled) {
-          final children = List.generate(3, (index) => SizedBox(height: 50, child: ElText('cell $index')));
+          final children = List.generate(
+            3,
+            (index) => ElView(style: ElStyle(height: 50), child: ElText('cell $index')),
+          );
           return switch ((kind, mode)) {
             ('list', 'children') => ElSliverList(
               addRepaintBoundaries: enabled,
@@ -316,7 +322,7 @@ void main() {
       final sliver = ElSliverList.builder(
         itemCount: 100,
         addAutomaticKeepAlives: keepAlive,
-        itemBuilder: (_, index) => index == 0 ? _Kept() : SizedBox(height: 50),
+        itemBuilder: (_, index) => index == 0 ? _Kept() : ElView(style: ElStyle(height: 50)),
       );
       await tester.pumpWidget(_host(sliver, controller));
       final state = tester.state<_KeptState>(find.byType(_Kept));
@@ -346,8 +352,11 @@ void main() {
       _host(
         ElSliverList.separated(
           itemCount: 3,
-          itemBuilder: (_, i) => SizedBox(height: 30, child: ElText('row $i')),
-          separatorBuilder: (_, i) => SizedBox(height: 7.0 + i, child: ElText('separator $i')),
+          itemBuilder: (_, i) => ElView(style: ElStyle(height: 30), child: ElText('row $i')),
+          separatorBuilder: (_, i) => ElView(
+            style: ElStyle(height: 7.0 + i),
+            child: ElText('separator $i'),
+          ),
         ),
         controller,
       ),
@@ -367,7 +376,8 @@ void main() {
       ElSliverList.builder(
         itemCount: ids.length,
         findChildIndexCallback: (key) => ids.indexOf((key as ValueKey<int>).value),
-        itemBuilder: (_, i) => ids[i] == 0 ? _Kept(key: ValueKey(0)) : SizedBox(key: ValueKey(ids[i]), height: 50),
+        itemBuilder: (_, i) =>
+            ids[i] == 0 ? _Kept(key: ValueKey(0)) : ElView(key: ValueKey(ids[i]), style: ElStyle(height: 50)),
       ),
       controller,
     );

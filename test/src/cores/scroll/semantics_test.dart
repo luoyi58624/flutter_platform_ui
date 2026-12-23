@@ -1,7 +1,6 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSemantics, ElSliverList, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/semantics.dart';
@@ -257,8 +256,8 @@ void main() {
           controller: outer,
           children: [
             for (var i = 0; i < 3; i++) _row(i, .vertical),
-            SizedBox(
-              height: 80,
+            ElView(
+              style: ElStyle(height: 80),
               child: ElScroll(
                 controller: inner,
                 scrollDirection: .horizontal,
@@ -299,7 +298,7 @@ void main() {
       _setView(tester, 1);
       final controller = _controller();
       Widget host({int count = _count, bool visible = true}) =>
-          _host(visible ? _list(mode, controller, count: count) : SizedBox.shrink());
+          _host(visible ? _list(mode, controller, count: count) : ElView(style: ElStyle(width: 0, height: 0)));
       int rows() => binding.reachableNodes.where((node) => node.label.startsWith('row-')).length;
       final clip = Offset.zero & _viewport;
 

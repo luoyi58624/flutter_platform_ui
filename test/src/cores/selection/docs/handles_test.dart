@@ -1,6 +1,6 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -10,7 +10,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -23,7 +26,7 @@ void main() {
   group('ElDocsSelection endpoint geometry', () {
     testWidgets('endpoints null when no selection', (tester) async {
       await tester.pumpWidget(_app(const ElDocsSelection(child: ElView(child: 'hello world'))));
-      expect(_selectionRender(tester).endpoints, isNull);
+      expect(_selectionRender(tester).session.endpointsListenable.value, isNull);
     });
 
     testWidgets('selectAll exposes start/end endpoint global positions', (tester) async {
@@ -40,7 +43,7 @@ void main() {
       controller.selectAll();
       await tester.pump();
 
-      final info = _selectionRender(tester).endpoints;
+      final info = _selectionRender(tester).session.endpointsListenable.value;
       expect(info, isNotNull);
       expect(info!.start.side, SelectionHandleSide.start);
       expect(info.end.side, SelectionHandleSide.end);
@@ -70,7 +73,7 @@ void main() {
       controller.selectAll();
       await tester.pump();
 
-      final info = _selectionRender(tester).endpoints;
+      final info = _selectionRender(tester).session.endpointsListenable.value;
       expect(info, isNotNull);
       expect(info!.start.side, SelectionHandleSide.start);
       expect(info.end.side, SelectionHandleSide.end);
@@ -93,11 +96,11 @@ void main() {
 
       controller.selectAll();
       await tester.pump();
-      expect(_selectionRender(tester).endpoints, isNotNull);
+      expect(_selectionRender(tester).session.endpointsListenable.value, isNotNull);
 
       controller.clear();
       await tester.pump();
-      expect(_selectionRender(tester).endpoints, isNull);
+      expect(_selectionRender(tester).session.endpointsListenable.value, isNull);
     });
   });
 
@@ -117,11 +120,11 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      final info = render.endpoints!;
-      render.beginHandleDrag(SelectionHandleSide.end, info.end.globalPosition);
+      final info = render.session.endpointsListenable.value!;
+      render.session.beginHandleDrag(SelectionHandleSide.end, info.end.globalPosition);
 
       // **T2** — dragInfo 走独立 `dragInfoListenable` 通道，不再挂在 endpoints 值对象里。
-      final drag = render.dragInfoListenable.value;
+      final drag = render.session.dragInfoListenable.value;
       expect(drag, isNotNull);
       expect(drag!.kind, SelectionDragKind.handle);
       expect(drag.side, SelectionHandleSide.end);
@@ -142,17 +145,20 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      final initialEndX = render.endpoints!.end.globalPosition.dx;
+      final initialEndX = render.session.endpointsListenable.value!.end.globalPosition.dx;
       // 拖动右 handle 朝左移动一点，选区应该收缩。
-      render.beginHandleDrag(SelectionHandleSide.end, render.endpoints!.end.globalPosition);
-      final shrunk = render.endpoints!.end.globalPosition - const Offset(20, 0);
-      render.updateHandleDrag(shrunk);
+      render.session.beginHandleDrag(
+        SelectionHandleSide.end,
+        render.session.endpointsListenable.value!.end.globalPosition,
+      );
+      final shrunk = render.session.endpointsListenable.value!.end.globalPosition - const Offset(20, 0);
+      render.session.updateHandleDrag(shrunk);
       await tester.pump();
 
       expect(controller.text, isNotNull);
       // 收缩后选区文本是 'hello world' 的前缀（end 端被拉近 start）。
       expect(controller.text!.length, lessThan('hello world'.length));
-      expect(render.endpoints!.end.globalPosition.dx, lessThan(initialEndX));
+      expect(render.session.endpointsListenable.value!.end.globalPosition.dx, lessThan(initialEndX));
     });
 
     testWidgets('RTL end handle shrinks selection from visual left edge', (tester) async {
@@ -174,15 +180,18 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      final initialEndX = render.endpoints!.end.globalPosition.dx;
-      render.beginHandleDrag(SelectionHandleSide.end, render.endpoints!.end.globalPosition);
-      final shrunk = render.endpoints!.end.globalPosition + const Offset(40, 0);
-      render.updateHandleDrag(shrunk);
+      final initialEndX = render.session.endpointsListenable.value!.end.globalPosition.dx;
+      render.session.beginHandleDrag(
+        SelectionHandleSide.end,
+        render.session.endpointsListenable.value!.end.globalPosition,
+      );
+      final shrunk = render.session.endpointsListenable.value!.end.globalPosition + const Offset(40, 0);
+      render.session.updateHandleDrag(shrunk);
       await tester.pump();
 
       expect(controller.text, isNotNull);
       expect(controller.text!.length, lessThan(text.length));
-      expect(render.endpoints!.end.globalPosition.dx, greaterThan(initialEndX));
+      expect(render.session.endpointsListenable.value!.end.globalPosition.dx, greaterThan(initialEndX));
     });
 
     testWidgets('endHandleDrag clears drag info', (tester) async {
@@ -199,11 +208,14 @@ void main() {
       await tester.pump();
 
       final render = _selectionRender(tester);
-      render.beginHandleDrag(SelectionHandleSide.end, render.endpoints!.end.globalPosition);
-      expect(render.dragInfoListenable.value, isNotNull);
+      render.session.beginHandleDrag(
+        SelectionHandleSide.end,
+        render.session.endpointsListenable.value!.end.globalPosition,
+      );
+      expect(render.session.dragInfoListenable.value, isNotNull);
 
-      render.endHandleDrag();
-      expect(render.dragInfoListenable.value, isNull);
+      render.session.endHandleDrag();
+      expect(render.session.dragInfoListenable.value, isNull);
     });
 
     testWidgets('pointer removed during handle drag clears drag info', (tester) async {
@@ -221,19 +233,23 @@ void main() {
 
       final render = _selectionRender(tester);
       const pointer = 31;
-      render.beginHandleDrag(SelectionHandleSide.end, render.endpoints!.end.globalPosition, pointer: pointer);
-      expect(render.dragInfoListenable.value, isNotNull);
+      render.session.beginHandleDrag(
+        SelectionHandleSide.end,
+        render.session.endpointsListenable.value!.end.globalPosition,
+        pointer: pointer,
+      );
+      expect(render.session.dragInfoListenable.value, isNotNull);
 
       GestureBinding.instance.pointerRouter.route(
         PointerRemovedEvent(
           pointer: pointer,
           kind: PointerDeviceKind.touch,
-          position: render.endpoints!.end.globalPosition,
+          position: render.session.endpointsListenable.value!.end.globalPosition,
         ),
       );
       await tester.pump();
 
-      expect(render.dragInfoListenable.value, isNull);
+      expect(render.session.dragInfoListenable.value, isNull);
     });
   });
 
@@ -254,12 +270,12 @@ void main() {
       // **G2** — 长按延时 500→400ms（AOSP DEFAULT_LONG_PRESS_TIMEOUT 对齐）。
       await tester.pump(const Duration(milliseconds: 399));
       // 长按未触发前 drag info 还没设置。
-      expect(_selectionRender(tester).dragInfoListenable.value, isNull);
+      expect(_selectionRender(tester).session.dragInfoListenable.value, isNull);
 
       await tester.pump(const Duration(milliseconds: 1));
       // 长按触发后选区出现，drag info 标 longPress。
-      expect(_selectionRender(tester).isSelectionDragging, isTrue);
-      final drag = _selectionRender(tester).dragInfoListenable.value;
+      expect(_selectionRender(tester).session.isPointerDragging, isTrue);
+      final drag = _selectionRender(tester).session.dragInfoListenable.value;
       expect(drag, isNotNull);
       expect(drag!.kind, SelectionDragKind.longPress);
       expect(drag.side, isNull);
@@ -268,7 +284,7 @@ void main() {
       await tester.pump();
 
       // 抬起后 drag info 清空。
-      expect(_selectionRender(tester).dragInfoListenable.value, isNull);
+      expect(_selectionRender(tester).session.dragInfoListenable.value, isNull);
     });
 
     testWidgets('pointer removed during pending long press clears selection pointer state', (tester) async {
@@ -292,8 +308,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(_selectionRender(tester).isSelectionDragging, isFalse);
-      expect(_selectionRender(tester).dragInfoListenable.value, isNull);
+      expect(_selectionRender(tester).session.isPointerDragging, isFalse);
+      expect(_selectionRender(tester).session.dragInfoListenable.value, isNull);
     });
 
     testWidgets('mouse drag does not set drag info', (tester) async {
@@ -308,7 +324,7 @@ void main() {
       await gesture.moveBy(const Offset(40, 0));
       await tester.pump();
 
-      expect(_selectionRender(tester).dragInfoListenable.value, isNull);
+      expect(_selectionRender(tester).session.dragInfoListenable.value, isNull);
 
       await gesture.up();
       await tester.pump();

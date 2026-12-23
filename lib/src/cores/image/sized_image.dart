@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import '../../official_widgets.dart';
 
 /// 按布局框自适应解码尺寸的 provider 包装，等价于官方 [ResizeImage] 的 cacheWidth/cacheHeight，
 /// 但目标尺寸在拿到原图宽高后才按 [BoxFit] 推导，因此 cover 能正确保证覆盖而不被降采样压糊。

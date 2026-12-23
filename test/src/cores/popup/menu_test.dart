@@ -1,9 +1,6 @@
-import 'package:base_ui/base_ui.dart'
-    show ElEvent, ElHoverIntent, ElLongPressIntent, ElPopupTrigger, ElPopupTransition, ElPopup, ElPopupState, ElView;
-
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const panel = ValueKey('panel');
@@ -21,16 +18,16 @@ Widget host({
   color: const Color(0xffffffff),
   pageRouteBuilder: <T>(settings, builder) =>
       PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-  home: Align(
-    alignment: Alignment.topLeft,
+  home: ElView(
+    style: ElStyle(alignment: Alignment.topLeft),
     child: ElPopup.pointer(
       key: key,
       triggers: triggers,
       transition: transition,
       hoverIntent: hoverIntent,
       longPressIntent: longPressIntent,
-      builder: builder ?? (_) => const SizedBox(key: panel, width: 120, height: 80),
-      child: child ?? const SizedBox(key: target, width: 200, height: 100),
+      builder: builder ?? (_) => const ElView(key: panel, style: ElStyle(width: 120, height: 80)),
+      child: child ?? const ElView(key: target, style: ElStyle(width: 200, height: 100)),
     ),
   ),
 );
@@ -49,7 +46,7 @@ void main() {
               onTap: (event) => event.preventDefault(),
               onSecondaryTapDown: (event) => event.preventDefault(),
             ),
-            child: const SizedBox(width: 200, height: 100),
+            child: const ElView(style: ElStyle(width: 200, height: 100)),
           ),
         ),
       );
@@ -73,17 +70,17 @@ void main() {
         color: const Color(0xffffffff),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(pageBuilder: (context, _, _) => builder(context)),
-        home: Align(
-          alignment: Alignment.topLeft,
+        home: ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
           child: ElPopup.pointer(
             key: outer,
             triggers: const {ElPopupTrigger.rightClick},
-            builder: (_) => const SizedBox(width: 120, height: 80),
+            builder: (_) => const ElView(style: ElStyle(width: 120, height: 80)),
             child: ElPopup.pointer(
               key: inner,
               triggers: const {ElPopupTrigger.rightClick},
-              builder: (_) => const SizedBox(key: panel, width: 120, height: 80),
-              child: const SizedBox(width: 200, height: 100),
+              builder: (_) => const ElView(key: panel, style: ElStyle(width: 120, height: 80)),
+              child: const ElView(style: ElStyle(width: 200, height: 100)),
             ),
           ),
         ),
@@ -151,7 +148,7 @@ void main() {
     await tester.pumpWidget(
       host(
         key: key,
-        builder: (_) => const SizedBox(key: panel, width: 2000, height: 2000),
+        builder: (_) => const ElView(key: panel, style: ElStyle(width: 2000, height: 2000)),
       ),
     );
     key.currentState!.open(position: const Offset(400, 300));
@@ -193,9 +190,9 @@ void main() {
               if (shouldClose) ElPopup.of(context).close();
             },
           ),
-          child: const ColoredBox(
-            color: Color(0xffffffff),
-            child: SizedBox(key: panel, width: 120, height: 80),
+          child: const ElView(
+            style: ElStyle(bgColor: Color(0xffffffff)),
+            child: ElView(key: panel, style: ElStyle(width: 120, height: 80)),
           ),
         ),
       ),
@@ -297,15 +294,15 @@ void main() {
         home: StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: EdgeInsets.only(left: shift),
+            return ElView(
+              style: ElStyle(alignment: Alignment.topLeft),
+              child: ElView(
+                style: ElStyle(padding: EdgeInsets.only(left: shift)),
                 child: ElPopup.pointer(
                   key: key,
                   triggers: const {},
-                  builder: (_) => const SizedBox(key: panel, width: 120, height: 80),
-                  child: const SizedBox(width: 400, height: 100),
+                  builder: (_) => const ElView(key: panel, style: ElStyle(width: 120, height: 80)),
+                  child: const ElView(style: ElStyle(width: 400, height: 100)),
                 ),
               ),
             );
@@ -338,13 +335,13 @@ void main() {
                 if (showFirst)
                   ElPopup.pointer(
                     key: first,
-                    builder: (_) => const SizedBox(width: 120, height: 80),
-                    child: const SizedBox(width: 100, height: 50),
+                    builder: (_) => const ElView(style: ElStyle(width: 120, height: 80)),
+                    child: const ElView(style: ElStyle(width: 100, height: 50)),
                   ),
                 ElPopup.pointer(
                   key: second,
-                  builder: (_) => const SizedBox(key: panel, width: 120, height: 80),
-                  child: const SizedBox(width: 100, height: 50),
+                  builder: (_) => const ElView(key: panel, style: ElStyle(width: 120, height: 80)),
+                  child: const ElView(style: ElStyle(width: 100, height: 50)),
                 ),
               ],
             );
@@ -386,7 +383,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 101));
     expect(key.currentState!.isOpen, isTrue);
     expect(tester.getTopLeft(find.byKey(panel)), const Offset(500, 300));
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(panel), findsNothing);
     expect(tester.takeException(), isNull);

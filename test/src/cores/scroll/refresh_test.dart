@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:base_ui/base_ui.dart' show ElRefreshController, ElRefresher, ElRefreshSnapshot, ElScroll;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Refresher extends ElRefresher {
@@ -18,7 +17,7 @@ class _Refresher extends ElRefresher {
       valueListenable: snapshot,
       builder: (_, value, _) => RepaintBoundary(
         key: ValueKey(value.status?.name ?? 'idle'),
-        child: ColoredBox(color: Color(0xffff0000)),
+        child: ElView(style: ElStyle(bgColor: Color(0xffff0000))),
       ),
     );
   }
@@ -32,7 +31,10 @@ Widget _page({
   bool movesContent = true,
   double height = 900,
 }) {
-  final row = SizedBox(key: ValueKey('row'), height: height);
+  final row = ElView(
+    key: ValueKey('row'),
+    style: ElStyle(height: height),
+  );
   final refresher = _Refresher(movesContent: movesContent);
   return Directionality(
     textDirection: .ltr,
@@ -104,7 +106,7 @@ void main() {
         expect(tester.getTopLeft(row).dy, closeTo(-120, .01));
         expect(scroll.position.maxScrollExtent, 300);
         expect(scroll.offset, closeTo(120, .01));
-        await tester.pumpWidget(SizedBox.shrink());
+        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
         await refresh.show();
         expect(calls, 1);
       });

@@ -1,39 +1,36 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-
-import '../support/selection.dart' show withSelectionInteraction;
-
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../support/overlay.dart';
-import '../support/portal.dart';
 
 import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
+import '../support/overlay.dart';
+import '../support/portal.dart';
 
 const _pageKey = ValueKey('page');
 const _pageEndKey = ValueKey('page-end');
 const _firstKey = ValueKey('first');
 
-Widget _app(ElSelectionController pageController, {ElSelectionBehavior? controls}) {
+Widget _app(ElSelectionController pageController, {bool instant = false}) {
   return ElTestApp(
     home: ElTestOverlay(
       child: ElTestPortal(
-        child: withSelectionInteraction(
-          controls,
-          ElDocsSelection(
-            controller: pageController,
-            child: const ElView(
-              style: ElStyle(width: 500, height: 360),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ElView(key: _pageKey, child: 'page alpha bravo'),
-                  ElView(style: ElStyle(height: 260)),
-                  ElView(key: _pageEndKey, child: 'page delta echo'),
-                ],
-              ),
+        child: ElDocsSelection(
+          longPressDelay: instant ? Duration.zero : null,
+          showHandles: instant ? false : null,
+          showToolbar: instant ? false : null,
+
+          controller: pageController,
+          child: const ElView(
+            style: ElStyle(width: 500, height: 360),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ElView(key: _pageKey, child: 'page alpha bravo'),
+                ElView(style: ElStyle(height: 260)),
+                ElView(key: _pageEndKey, child: 'page delta echo'),
+              ],
             ),
           ),
         ),
@@ -46,7 +43,7 @@ SelectionParticipant _participant(WidgetTester tester, Key key) =>
     selectionParticipantOf(tester.renderObject(find.byKey(key)))!;
 
 RenderSelectionView _rootOf(WidgetTester tester, Key key) =>
-    _participant(tester, key).selectionAppearance! as RenderSelectionView;
+    _participant(tester, key).registrar! as RenderSelectionView;
 
 ElTestPortalState _insert(
   WidgetTester tester,
@@ -63,19 +60,15 @@ ElTestPortalState _insert(
     align: align,
     offset: offset,
     exitDuration: exitDuration,
-    builder: (context) => withSelectionInteraction(
-      const ElSelectionBehavior(
-        longPressDelay: Duration.zero,
-        showHandles: false,
-        showMagnifier: false,
-        showToolbar: false,
-      ),
-      ElDocsSelection(
-        enabled: ElTestPortal.isOpenOf(context),
-        child: ElView(
-          style: ElStyle(width: 220, height: 100, pointerEvents: pointerEvents),
-          child: ElView(key: key, event: event, child: text),
-        ),
+    builder: (context) => ElDocsSelection(
+      longPressDelay: Duration.zero,
+      showHandles: false,
+      showToolbar: false,
+
+      enabled: ElTestPortal.isOpenOf(context),
+      child: ElView(
+        style: ElStyle(width: 220, height: 100, pointerEvents: pointerEvents),
+        child: ElView(key: key, event: event, child: text),
       ),
     ),
   );
@@ -136,18 +129,14 @@ void main() {
     final entry = ElTestPortal.of(tester.element(find.byKey(_pageKey))).show(
       // 非模态展示层：按 ElOverlayFocus 的约定显式关掉捕获，entry 出现不得抢走页面焦点。
       captureFocus: false,
-      builder: (_) => withSelectionInteraction(
-        const ElSelectionBehavior(
-          longPressDelay: Duration.zero,
-          showHandles: false,
-          showMagnifier: false,
-          showToolbar: false,
-        ),
-        ElDocsSelection(
-          child: ElView(
-            style: const ElStyle(width: 220, height: 100),
-            child: ElView(key: _firstKey, focusNode: overlayFocus, child: 'overlay keyboard content'),
-          ),
+      builder: (_) => ElDocsSelection(
+        longPressDelay: Duration.zero,
+        showHandles: false,
+        showToolbar: false,
+
+        child: ElView(
+          style: const ElStyle(width: 220, height: 100),
+          child: ElView(key: _firstKey, focusNode: overlayFocus, child: 'overlay keyboard content'),
         ),
       ),
     );
@@ -218,7 +207,7 @@ void main() {
     await gesture.moveTo(beforeOverlay);
     await tester.pump(const Duration(milliseconds: 16));
     final anchorStart = pageStart.currentSelectionRange!.start;
-    expect(pageRoot.isSelectionDragging, isTrue);
+    expect(pageRoot.session.isPointerDragging, isTrue);
 
     await gesture.moveTo(end);
     await gesture.up();
@@ -243,24 +232,20 @@ void main() {
     final source = tester.element(find.byKey(_pageKey));
     final entry = ElTestPortal.of(source).show(
       align: .topLeft,
-      builder: (_) => withSelectionInteraction(
-        const ElSelectionBehavior(
-          longPressDelay: Duration.zero,
-          showHandles: false,
-          showMagnifier: false,
-          showToolbar: false,
-        ),
-        ElDocsSelection(
+      builder: (_) => ElDocsSelection(
+        longPressDelay: Duration.zero,
+        showHandles: false,
+        showToolbar: false,
+
+        child: ElView(
+          style: const ElStyle(width: 220, height: 100),
+          event: ElEvent(onTapUp: (_) => ancestorTapUps++, onTap: (_) => ancestorTaps++),
           child: ElView(
-            style: const ElStyle(width: 220, height: 100),
-            event: ElEvent(onTapUp: (_) => ancestorTapUps++, onTap: (_) => ancestorTaps++),
+            event: ElEvent(onTapUp: (_) => selfTapUps++, onTap: (_) => selfTaps++),
             child: ElView(
-              event: ElEvent(onTapUp: (_) => selfTapUps++, onTap: (_) => selfTaps++),
-              child: ElView(
-                key: _firstKey,
-                event: ElEvent(onTapUp: (_) => descendantTapUps++, onTap: (_) => descendantTaps++),
-                child: 'overlay selection tap',
-              ),
+              key: _firstKey,
+              event: ElEvent(onTapUp: (_) => descendantTapUps++, onTap: (_) => descendantTaps++),
+              child: 'overlay selection tap',
             ),
           ),
         ),
@@ -287,7 +272,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     await gesture.moveTo(rect.centerRight - const Offset(2, 0));
     await tester.pump(const Duration(milliseconds: 16));
-    expect(overlayRoot.isSelectionDragging, isTrue, reason: '先确认本序列已越过选区拖选阈值');
+    expect(overlayRoot.session.isPointerDragging, isTrue, reason: '先确认本序列已越过选区拖选阈值');
     await gesture.up();
     await tester.pump(const Duration(milliseconds: 16));
     await gesture.removePointer();
@@ -303,15 +288,9 @@ void main() {
   });
 
   testWidgets('触摸长按会话中关闭 entry 首帧清 body route、magnifier 与 range', (tester) async {
-    const controls = ElSelectionBehavior(
-      longPressDelay: Duration.zero,
-      showHandles: false,
-      showMagnifier: false,
-      showToolbar: false,
-    );
     final pageController = ElSelectionController();
     addTearDown(pageController.dispose);
-    await tester.pumpWidget(_app(pageController, controls: controls));
+    await tester.pumpWidget(_app(pageController, instant: true));
     final entry = _insert(
       tester,
       tester.element(find.byKey(_pageKey)),
@@ -325,17 +304,17 @@ void main() {
     final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
     await gesture.down(tester.getTopLeft(find.byKey(_firstKey)) + Offset(6, 8));
     await tester.pump();
-    expect(root.isSelectionDragging, isTrue);
-    expect(root.dragInfoListenable.value, isNotNull);
-    expect((root.isHandleDragInProgress || root.isSelectionDragging), isTrue);
+    expect(root.session.isPointerDragging, isTrue);
+    expect(root.session.dragInfoListenable.value, isNotNull);
+    expect((root.session.isHandleDragInProgress || root.session.isPointerDragging), isTrue);
 
     entry.close();
     // 官方 OverlayPortal 在下一帧更新交互与焦点状态。
     await tester.pump();
-    expect(root.isSelectionDragging, isFalse);
-    expect((root.isHandleDragInProgress || root.isSelectionDragging), isFalse);
+    expect(root.session.isPointerDragging, isFalse);
+    expect((root.session.isHandleDragInProgress || root.session.isPointerDragging), isFalse);
     await tester.pump(const Duration(milliseconds: 16));
-    expect(root.dragInfoListenable.value, isNull);
+    expect(root.session.dragInfoListenable.value, isNull);
     expect(pageController.text, isNull);
     await gesture.moveBy(const Offset(80, 0));
     await gesture.up();

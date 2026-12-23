@@ -1,6 +1,6 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart';
@@ -15,12 +15,14 @@ import '../support/el_test_app.dart';
 void main() {
   Widget app(Widget child) {
     return ElTestApp(
-      home: Align(
-        alignment: .topLeft,
-        child: SizedBox(
-          width: 400,
-          height: 300,
-          child: Align(alignment: .topLeft, child: child),
+      home: ElView(
+        style: ElStyle(alignment: .topLeft),
+        child: ElView(
+          style: ElStyle(width: 400, height: 300),
+          child: ElView(
+            style: ElStyle(alignment: .topLeft),
+            child: child,
+          ),
         ),
       ),
     );

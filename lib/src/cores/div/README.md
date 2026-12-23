@@ -1,6 +1,6 @@
 # ElView
 
-盒模型、文本、样式、事件和语义的基础宿主。导入 `package:flutter/widgets.dart`、`package:base_ui/base_ui.dart`。
+盒模型、文本、样式、事件和语义的基础宿主。导入 `package:base_ui/base_ui.dart`。
 
 视图及其渲染、文本、事件和样式实现归属本目录，内容模块、位图与探针位于 `style/internal/`。元素 `ElViewElement`、渲染对象 `ElRenderView`、解析结果 `ElResolvedStyle` 及其字段类型、长度值 `ElDimension` 从 `views.dart` 公开导出；其余内部实现由调用方直接导入所属库，不经 `internal.dart` 转导。
 
@@ -28,7 +28,7 @@ ElView(
 ### 图标与文本
 
 `ElView(child: Icons.home)` 直接按 `IconData` 排版字体图标，继承 `iconSize`、`iconColor`。`ElView(child: 'mdi:home')` 只显示文字，不解析图标名，也不会联网。
-使用 [ElIcon](../icon/README.md) 的 `ElIcon.iconify('mdi:home')` 加载名称图标，或用 `ElIcon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [ElIcon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `ElView` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。`ElComponentProvider.of(context).icons.close` 已经是 `IconData` 或 `ElIcon`，可直接作为 `child`，不需要再包一层。
+使用 [ElIcon](../icon/README.md) 的 `ElIcon.iconify('mdi:home')` 加载名称图标，或用 `ElIcon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [ElIcon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `ElView` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。安装平台预设后，`ElComponentProvider.of(context).icons?.close` 返回 `IconData` 或 `ElIcon`，可直接作为 `child`，不需要再包一层。
 
 ### 动态文本
 

@@ -1,8 +1,6 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
+import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
@@ -13,9 +11,10 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: ElTestScaffold(
-          body: Center(
-            child: SizedBox(
-              width: 230,
+          body: ElView(
+            style: ElStyle(alignment: Alignment.center),
+            child: ElView(
+              style: ElStyle(width: 230),
               child: ElDocsSelection(
                 controller: controller,
                 child: const ElView(
@@ -66,9 +65,10 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: ElTestScaffold(
-          body: Center(
-            child: SizedBox(
-              width: 420,
+          body: ElView(
+            style: ElStyle(alignment: Alignment.center),
+            child: ElView(
+              style: ElStyle(width: 420),
               child: ElDocsSelection(
                 controller: controller,
                 child: const ElView(

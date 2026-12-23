@@ -1,17 +1,16 @@
-import 'package:base_ui/base_ui.dart'
-    show ElEvent, ElEventConfig, ElPointerEventDetails, ElPointerEvents, ElStyle, ElTransform, ElView;
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
+
+import '../../../../support/layout.dart';
 
 Widget _shell(Widget child) => Directionality(
   textDirection: .ltr,
-  child: Align(alignment: .topLeft, child: child),
+  child: TestFrame(alignment: .topLeft, child: child),
 );
 
-Widget _box() => SizedBox(width: 100, height: 100);
+Widget _box() => TestBox(width: 100, height: 100);
 
 void main() {
   setUp(EventDispatcher.debugReset);
@@ -53,7 +52,7 @@ void main() {
         _shell(
           ElView(
             event: ElEvent(onVerticalDragStart: (_) => outer++),
-            child: ListView(
+            child: ElScroll(
               controller: scroll,
               padding: EdgeInsets.zero,
               children: [
@@ -69,9 +68,9 @@ void main() {
                           }
                         : null,
                   ),
-                  child: const SizedBox(height: 80),
+                  child: const TestBox(height: 80),
                 ),
-                const SizedBox(height: 1200),
+                const TestBox(height: 1200),
               ],
             ),
           ),
@@ -90,7 +89,7 @@ void main() {
     });
   }
 
-  testWidgets('中间的官方手势只处理横向时，外层仍能从点击节点起拖且每次移动只处理一次', (tester) async {
+  testWidgets('中间的横向手势只处理横向时，外层仍能从点击节点起拖且每次移动只处理一次', (tester) async {
     final phases = <String>[];
     await tester.pumpWidget(
       _shell(
@@ -100,8 +99,8 @@ void main() {
             onVerticalDragUpdate: (e) => phases.add('move ${e.delta.dy}'),
             onVerticalDragEnd: (_) => phases.add('end'),
           ),
-          child: GestureDetector(
-            onHorizontalDragStart: (_) => phases.add('horizontal'),
+          child: ElView(
+            event: ElEvent(onHorizontalDragStart: (_) => phases.add('horizontal')),
             child: ElView(
               event: ElEvent(onTap: (_) => phases.add('tap')),
               child: _box(),
@@ -185,23 +184,29 @@ void main() {
       var taps = 0;
       var behindDowns = 0;
       Widget tree({bool disabled = false}) => _shell(
-        SizedBox(
+        TestBox(
           width: 200,
           height: 200,
           child: Stack(
             children: [
-              Listener(
-                onPointerDown: (_) => behindDowns++,
-                child: ColoredBox(color: Color(0xff112233), child: SizedBox.expand()),
+              ElView(
+                event: ElEvent(onPointerDown: (_) => behindDowns++),
+                child: ElView(
+                  style: ElStyle(bgColor: Color(0xff112233)),
+                  child: TestBox(width: double.infinity, height: double.infinity),
+                ),
               ),
               ElView(
                 disabled: disabled,
                 event: ElEvent(behavior: behavior, onTap: (_) => taps++),
-                child: SizedBox(
+                child: TestBox(
                   width: 100,
                   height: 100,
-                  child: Center(
-                    child: ColoredBox(color: Color(0xff445566), child: SizedBox(width: 40, height: 40)),
+                  child: TestFrame(
+                    child: ElView(
+                      style: ElStyle(bgColor: Color(0xff445566)),
+                      child: TestBox(width: 40, height: 40),
+                    ),
                   ),
                 ),
               ),
@@ -235,14 +240,17 @@ void main() {
     var downs = 0;
     var behindDowns = 0;
     Widget tree({ElPointerEvents? pointerEvents}) => _shell(
-      SizedBox(
+      TestBox(
         width: 200,
         height: 150,
         child: Stack(
           children: [
-            Listener(
-              onPointerDown: (_) => behindDowns++,
-              child: ColoredBox(color: Color(0xff112233), child: SizedBox.expand()),
+            ElView(
+              event: ElEvent(onPointerDown: (_) => behindDowns++),
+              child: ElView(
+                style: ElStyle(bgColor: Color(0xff112233)),
+                child: TestBox(width: double.infinity, height: double.infinity),
+              ),
             ),
             ElView(
               style: ElStyle(
@@ -280,7 +288,10 @@ void main() {
         onPointerDown: (e) => calls.add((owner, 'pointerDown', e.localPosition)),
         onTap: (e) => calls.add((owner, 'tap', e.localPosition)),
       );
-      final content = ColoredBox(color: Color(0xff112233), child: SizedBox(width: 60, height: 40));
+      final content = ElView(
+        style: ElStyle(bgColor: Color(0xff112233)),
+        child: TestBox(width: 60, height: 40),
+      );
       final style = ElStyle(width: 120, height: 80, padding: EdgeInsets.all(10));
       await tester.pumpWidget(
         _shell(
@@ -366,7 +377,7 @@ void main() {
               onPointerEnter: (_) => calls.add('parent-enter'),
               onPointerExit: (_) => calls.add('parent-exit'),
             ),
-            child: Center(
+            child: TestFrame(
               child: ElView(
                 style: ElStyle(width: 40, height: 40),
                 event: ElEvent(
@@ -536,9 +547,12 @@ void main() {
     Widget tree(bool disabled) => _shell(
       Stack(
         children: [
-          Listener(
-            onPointerDown: (_) => behindDowns++,
-            child: ColoredBox(color: Color(0xff112233), child: _box()),
+          ElView(
+            event: ElEvent(onPointerDown: (_) => behindDowns++),
+            child: ElView(
+              style: ElStyle(bgColor: Color(0xff112233)),
+              child: _box(),
+            ),
           ),
           ElView(
             disabled: disabled,
@@ -566,9 +580,8 @@ void main() {
     final phases = <String>[];
     await tester.pumpWidget(
       _shell(
-        Transform.scale(
-          scale: 2,
-          alignment: .topLeft,
+        ElView(
+          style: ElStyle(transform: ElTransform.scale(2), transformOrigin: .topLeft),
           child: ElView(
             event: ElEvent(
               onTapDown: (_) => phases.add('tapDown'),
@@ -683,7 +696,7 @@ void main() {
     await gesture.moveBy(Offset(20, 0));
     await tester.pump();
     expect(phases, ['dragStart']);
-    await tester.pumpWidget(_shell(SizedBox.shrink()));
+    await tester.pumpWidget(_shell(TestBox(width: 0, height: 0)));
     expect(phases, ['dragStart', 'dragCancel']);
     expect(EventDispatcher.of(render), isNull);
     await gesture.up();
@@ -702,7 +715,7 @@ void main() {
           child: ElView(
             focusNode: node,
             event: ElEvent(onFocus: (_) => focus.add('child'), onKeyDown: (_) => keys.add('child')),
-            child: SizedBox(width: 100, height: 100),
+            child: TestBox(width: 100, height: 100),
           ),
         ),
       ),

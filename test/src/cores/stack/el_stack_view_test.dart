@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/stack/index.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/stack/index.dart';
+import '../../../support/layout.dart';
 
 /// 命中探针：记录自己是否被点到。
 
@@ -25,7 +25,7 @@ class _HitProbe extends StatelessWidget {
 Widget _app(Widget child) {
   return Directionality(
     textDirection: TextDirection.ltr,
-    child: Align(alignment: Alignment.topLeft, child: child),
+    child: TestFrame(alignment: Alignment.topLeft, child: child),
   );
 }
 
@@ -33,7 +33,7 @@ void main() {
   group('ElStackView 布局', () {
     testWidgets('非定位子决定尺寸，按 alignment 落位', (tester) async {
       await tester.pumpWidget(
-        _app(const ElStackView(children: [SizedBox(width: 100, height: 50), SizedBox(width: 60, height: 80)])),
+        _app(const ElStackView(children: [TestBox(width: 100, height: 50), TestBox(width: 60, height: 80)])),
       );
       final render = tester.renderObject<RenderStackView>(find.byType(ElStackView));
       expect(render.size, const Size(100, 80));
@@ -42,24 +42,24 @@ void main() {
     testWidgets('StackFit.expand 撑满非定位子', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 120,
-            child: ElStackView(fit: StackFit.expand, children: [SizedBox(width: 10, height: 10)]),
+            child: ElStackView(fit: StackFit.expand, children: [TestBox(width: 10, height: 10)]),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       expect(child.size, const Size(200, 120));
     });
 
     testWidgets('无非定位子时取最大约束', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 120,
-            child: ElStackView(children: [ElPositioned(left: 10, top: 10, width: 20, height: 20, child: SizedBox())]),
+            child: ElStackView(children: [ElPositioned(left: 10, top: 10, width: 20, height: 20, child: TestBox())]),
           ),
         ),
       );
@@ -70,14 +70,14 @@ void main() {
     testWidgets('left+right 同写时拉伸宽度', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 100,
-            child: ElStackView(children: [ElPositioned(left: 20, right: 30, top: 0, child: SizedBox(height: 10))]),
+            child: ElStackView(children: [ElPositioned(left: 20, right: 30, top: 0, child: TestBox(height: 10))]),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       expect(child.size.width, 150.0);
     });
   });
@@ -86,16 +86,16 @@ void main() {
     testWidgets("top: '100%' 贴在宿主正下方（下拉菜单口径）", (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 80,
             child: ElStackView(
-              children: [ElPositioned(left: 0, top: '100%', child: SizedBox(width: 50, height: 30))],
+              children: [ElPositioned(left: 0, top: '100%', child: TestBox(width: 50, height: 30))],
             ),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       final pd = child.parentData! as ElStackParentData;
       expect(pd.offset, const Offset(0, 80), reason: "top:'100%' = 宿主高度，即紧贴底边下方");
     });
@@ -103,16 +103,16 @@ void main() {
     testWidgets('水平百分比对宽度、垂直百分比对高度（CSS 参考轴）', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 100,
             child: ElStackView(
-              children: [ElPositioned(left: '50%', top: '50%', child: SizedBox(width: 10, height: 10))],
+              children: [ElPositioned(left: '50%', top: '50%', child: TestBox(width: 10, height: 10))],
             ),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       final pd = child.parentData! as ElStackParentData;
       expect(pd.offset, const Offset(100, 50), reason: 'left 走宽度 200→100，top 走高度 100→50');
     });
@@ -120,32 +120,32 @@ void main() {
     testWidgets('百分比 width 按宿主宽度折算', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 300,
             height: 100,
             child: ElStackView(
-              children: [ElPositioned(left: 0, top: 0, width: '50%', height: '25%', child: SizedBox())],
+              children: [ElPositioned(left: 0, top: 0, width: '50%', height: '25%', child: TestBox())],
             ),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       expect(child.size, const Size(150, 25));
     });
 
     testWidgets('百分比 right/bottom 从对边折算', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
-              children: [ElPositioned(right: '10%', bottom: '10%', child: SizedBox(width: 40, height: 40))],
+              children: [ElPositioned(right: '10%', bottom: '10%', child: TestBox(width: 40, height: 40))],
             ),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       final pd = child.parentData! as ElStackParentData;
       // right 20 → x = 200 - 20 - 40 = 140；bottom 同理。
       expect(pd.offset, const Offset(140, 140));
@@ -154,16 +154,16 @@ void main() {
     testWidgets('像素与百分比可混写，且 num 形态行为不变', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 100,
             child: ElStackView(
-              children: [ElPositioned(left: 25, top: '50%', child: SizedBox(width: 10, height: 10))],
+              children: [ElPositioned(left: 25, top: '50%', child: TestBox(width: 10, height: 10))],
             ),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       final pd = child.parentData! as ElStackParentData;
       expect(pd.offset, const Offset(25, 50));
     });
@@ -175,8 +175,8 @@ void main() {
         _app(
           const ElStackView(
             children: [
-              SizedBox(width: 30, height: 20),
-              ElPositioned(left: '50%', child: SizedBox(width: 500, height: 500)),
+              TestBox(width: 30, height: 20),
+              ElPositioned(left: '50%', child: TestBox(width: 500, height: 500)),
             ],
           ),
         ),
@@ -185,29 +185,29 @@ void main() {
       // 尺寸只由非定位子 30x20 决定；500x500 的定位子不参与。
       expect(render.size, const Size(30, 20));
       // 且百分比是对折算后的宿主尺寸取的：50% × 30 = 15。
-      final positioned = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final positioned = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       expect((positioned.parentData! as ElStackParentData).offset.dx, 15.0);
     });
 
     testWidgets('宿主尺寸变化后百分比重折算', (tester) async {
       Widget build(double hostWidth) {
         return _app(
-          SizedBox(
+          TestBox(
             width: hostWidth,
             height: 100,
             child: const ElStackView(
-              children: [ElPositioned(left: '50%', top: 0, child: SizedBox(width: 10, height: 10))],
+              children: [ElPositioned(left: '50%', top: 0, child: TestBox(width: 10, height: 10))],
             ),
           ),
         );
       }
 
       await tester.pumpWidget(build(200));
-      var pd = tester.renderObject<RenderBox>(find.byType(SizedBox).last).parentData! as ElStackParentData;
+      var pd = tester.renderObject<RenderBox>(find.byType(TestBox).last).parentData! as ElStackParentData;
       expect(pd.offset.dx, 100.0);
 
       await tester.pumpWidget(build(400));
-      pd = tester.renderObject<RenderBox>(find.byType(SizedBox).last).parentData! as ElStackParentData;
+      pd = tester.renderObject<RenderBox>(find.byType(TestBox).last).parentData! as ElStackParentData;
       expect(pd.offset.dx, 200.0, reason: '百分比在 performLayout 折算，宿主变宽要跟着变');
     });
   });
@@ -216,14 +216,14 @@ void main() {
     testWidgets('官方 Positioned 在 ElStackView 里正常定位', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 200,
-            child: ElStackView(children: [Positioned(left: 30, top: 40, width: 50, height: 60, child: SizedBox())]),
+            child: ElStackView(children: [Positioned(left: 30, top: 40, width: 50, height: 60, child: TestBox())]),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       expect(child.size, const Size(50, 60));
       final pd = child.parentData! as ElStackParentData;
       expect(pd.offset, const Offset(30, 40));
@@ -234,14 +234,14 @@ void main() {
     testWidgets('官方 Positioned.fill 铺满', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 150,
-            child: ElStackView(children: [Positioned.fill(child: SizedBox())]),
+            child: ElStackView(children: [Positioned.fill(child: TestBox())]),
           ),
         ),
       );
-      final child = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+      final child = tester.renderObject<RenderBox>(find.byType(TestBox).last);
       expect(child.size, const Size(200, 150));
     });
 
@@ -249,7 +249,7 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          SizedBox(
+          TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
@@ -282,7 +282,7 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          SizedBox(
+          TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
@@ -311,7 +311,7 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          SizedBox(
+          TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
@@ -335,13 +335,13 @@ void main() {
     testWidgets('zIndex 变化只重排序不重排版', (tester) async {
       Widget build(int z) {
         return _app(
-          SizedBox(
+          TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
               children: [
-                ElPositioned(left: 0, top: 0, zIndex: z, child: const SizedBox(width: 40, height: 40)),
-                const ElPositioned(left: 0, top: 0, child: SizedBox(width: 40, height: 40)),
+                ElPositioned(left: 0, top: 0, zIndex: z, child: const TestBox(width: 40, height: 40)),
+                const ElPositioned(left: 0, top: 0, child: TestBox(width: 40, height: 40)),
               ],
             ),
           ),
@@ -361,7 +361,7 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          SizedBox(
+          TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
@@ -395,7 +395,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
@@ -436,7 +436,7 @@ void main() {
       final handle = tester.ensureSemantics();
       Widget build(int z) {
         return _app(
-          SizedBox(
+          TestBox(
             width: 200,
             height: 200,
             child: ElStackView(
@@ -565,10 +565,10 @@ void main() {
     testWidgets('无溢出时零额外开销（hasHitBoundsOverflow == false）', (tester) async {
       await tester.pumpWidget(
         _app(
-          const SizedBox(
+          const TestBox(
             width: 200,
             height: 200,
-            child: ElStackView(children: [ElPositioned(left: 10, top: 10, width: 20, height: 20, child: SizedBox())]),
+            child: ElStackView(children: [ElPositioned(left: 10, top: 10, width: 20, height: 20, child: TestBox())]),
           ),
         ),
       );
@@ -607,11 +607,11 @@ void main() {
     testWidgets('布局变化后命中边界失效重算', (tester) async {
       Widget build(double left) {
         return _app(
-          SizedBox(
+          TestBox(
             width: 100,
             height: 100,
             child: ElStackView(
-              children: [ElPositioned(left: left, top: 10, child: const SizedBox(width: 40, height: 40))],
+              children: [ElPositioned(left: left, top: 10, child: const TestBox(width: 40, height: 40))],
             ),
           ),
         );

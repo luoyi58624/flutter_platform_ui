@@ -1,7 +1,7 @@
 library;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/widgets.dart';
+import '../../official_widgets.dart';
 
 import 'style/internal/responsive.dart' show EnvironmentStates;
 import 'element/element.dart';

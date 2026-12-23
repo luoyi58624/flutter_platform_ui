@@ -1,15 +1,11 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-
-import '../support/selection.dart' show withSelectionInteraction;
-
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../support/overlay.dart';
-import '../support/portal.dart';
 
 import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
+import '../support/overlay.dart';
+import '../support/portal.dart';
 
 const _sourceKey = ValueKey<String>('dispose-source');
 const _overlayTextKey = ValueKey<String>('dispose-overlay-text');
@@ -32,36 +28,32 @@ class _DisposeFixtureState extends State<_DisposeFixture> {
   @override
   Widget build(BuildContext context) {
     return ElTestApp(
-      home: withSelectionInteraction(
-        const ElSelectionBehavior(
-          longPressDelay: Duration.zero,
-          showHandles: false,
-          showMagnifier: false,
-          showToolbar: false,
-        ),
-        ElDocsSelection(
-          controller: widget.controller,
-          child: ElView(
-            style: const ElStyle(width: 500, height: 360),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (showHost)
-                  ElView(
-                    style: const ElStyle(width: 300, height: 140),
-                    child: ElTestOverlay(
-                      child: ElTestPortal(
-                        child: const ElView(
-                          key: _sourceKey,
-                          style: ElStyle(width: 300, height: 140),
-                          child: 'overlay source',
-                        ),
+      home: ElDocsSelection(
+        longPressDelay: Duration.zero,
+        showHandles: false,
+        showToolbar: false,
+
+        controller: widget.controller,
+        child: ElView(
+          style: const ElStyle(width: 500, height: 360),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (showHost)
+                ElView(
+                  style: const ElStyle(width: 300, height: 140),
+                  child: ElTestOverlay(
+                    child: ElTestPortal(
+                      child: const ElView(
+                        key: _sourceKey,
+                        style: ElStyle(width: 300, height: 140),
+                        child: 'overlay source',
                       ),
                     ),
                   ),
-                const ElView(key: _pageTextKey, child: 'page must stay untouched'),
-              ],
-            ),
+                ),
+              const ElView(key: _pageTextKey, child: 'page must stay untouched'),
+            ],
           ),
         ),
       ),
@@ -71,7 +63,7 @@ class _DisposeFixtureState extends State<_DisposeFixture> {
 
 RenderSelectionView _selectionRootOf(WidgetTester tester, Key key) {
   final participant = selectionParticipantOf(tester.renderObject(find.byKey(key)))!;
-  return participant.selectionAppearance! as RenderSelectionView;
+  return participant.registrar! as RenderSelectionView;
 }
 
 ElTestPortalState _insertOverlay(WidgetTester tester) {
@@ -103,9 +95,9 @@ void main() {
 
     await gesture.down(tester.getCenter(find.byKey(_overlayTextKey)));
     await tester.pump();
-    expect(overlayRoot.isSelectionDragging, isFalse, reason: 'mouse down 尚未越过拖选阈值');
+    expect(overlayRoot.session.isPointerDragging, isFalse, reason: 'mouse down 尚未越过拖选阈值');
     expect(
-      (overlayRoot.isHandleDragInProgress || overlayRoot.isSelectionDragging),
+      (overlayRoot.session.isHandleDragInProgress || overlayRoot.session.isPointerDragging),
       isFalse,
       reason: 'pending 阶段尚未升级成全局拖选 route',
     );
@@ -118,7 +110,7 @@ void main() {
     expect(host.mounted, isFalse);
     expect(find.byKey(_overlayTextKey), findsNothing);
     expect(overlayRoot.attached, isFalse);
-    expect((overlayRoot.isHandleDragInProgress || overlayRoot.isSelectionDragging), isFalse);
+    expect((overlayRoot.session.isHandleDragInProgress || overlayRoot.session.isPointerDragging), isFalse);
     expect(overlayRoot.selectionInfo, isNull);
     expect(pageRoot.attached, isTrue);
     expect(controller.text, isNull);
@@ -146,15 +138,15 @@ void main() {
     await gesture.down(tester.getCenter(find.byKey(_overlayTextKey)));
     await gesture.moveBy(const Offset(20, 0));
     await tester.pump();
-    expect(overlayRoot.isSelectionDragging, isTrue);
-    expect((overlayRoot.isHandleDragInProgress || overlayRoot.isSelectionDragging), isTrue);
+    expect(overlayRoot.session.isPointerDragging, isTrue);
+    expect((overlayRoot.session.isHandleDragInProgress || overlayRoot.session.isPointerDragging), isTrue);
 
     fixtureKey.currentState!.disposeHost();
     await tester.pump();
     expect(entry.isOpen, isFalse);
     expect(overlayRoot.attached, isFalse);
-    expect((overlayRoot.isHandleDragInProgress || overlayRoot.isSelectionDragging), isFalse);
-    expect(overlayRoot.dragInfoListenable.value, isNull);
+    expect((overlayRoot.session.isHandleDragInProgress || overlayRoot.session.isPointerDragging), isFalse);
+    expect(overlayRoot.session.dragInfoListenable.value, isNull);
     expect(overlayRoot.selectionInfo, isNull);
     expect(controller.text, isNull);
 

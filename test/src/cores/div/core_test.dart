@@ -1,12 +1,13 @@
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
-import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 
-import 'support/view_test_api.dart';
+import '../../../support/layout.dart';
 import 'support/el_test_app.dart';
+import 'support/view_test_api.dart';
 
 const _instant = [ElTransition.all(Duration.zero)];
 
@@ -26,7 +27,7 @@ Widget _box(Key key, ElStyle style) {
 void main() {
   group('自动聚焦', () {
     Widget host(Widget child) => ElTestApp(
-      home: Center(child: FocusScope(child: child)),
+      home: TestFrame(child: FocusScope(child: child)),
     );
     ElViewElement element(WidgetTester tester, Key key) => tester.element(find.byKey(key)) as ElViewElement;
 
@@ -111,7 +112,7 @@ void main() {
       await tester.pumpWidget(tree(false));
       await tester.pump();
       expect(node.hasPrimaryFocus, isTrue);
-      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const TestBox(width: 0, height: 0));
       void listener() {}
       node.addListener(listener);
       node.removeListener(listener);
@@ -135,7 +136,7 @@ void main() {
               ),
             ),
             FocusScope(
-              child: right ? ElView(key: key, autofocus: true, child: '区域') : const SizedBox(),
+              child: right ? ElView(key: key, autofocus: true, child: '区域') : const TestBox(),
             ),
           ],
         ),
@@ -151,7 +152,7 @@ void main() {
       await tester.pump();
       expect(element(tester, key), same(original));
       expect(original.hasPrimaryFocus, isTrue);
-      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const TestBox(width: 0, height: 0));
       await tester.pump();
       expect(tester.takeException(), isNull);
     });
@@ -196,7 +197,7 @@ void main() {
           child: Builder(
             builder: (context) {
               view = ElView.of(context);
-              return SizedBox(width: 20, height: 20);
+              return TestBox(width: 20, height: 20);
             },
           ),
         ),
@@ -236,7 +237,7 @@ void main() {
           final view = ElView.of(context);
           body = view.textStyle;
           selection = view.selectionStyle;
-          return const SizedBox(width: 20, height: 20);
+          return const TestBox(width: 20, height: 20);
         },
       ),
     );
@@ -305,7 +306,7 @@ void main() {
   group('事件光标与视图禁用', () {
     Widget shell(Widget child) => Directionality(
       textDirection: .ltr,
-      child: Align(alignment: .topLeft, child: child),
+      child: TestFrame(alignment: .topLeft, child: child),
     );
 
     testWidgets('样式 hover/tap cursor 覆盖事件基础光标，移除后恢复', (tester) async {
@@ -431,7 +432,7 @@ void main() {
 
   group('状态订阅', () {
     Widget shell(Widget child) => ElTestApp(
-      home: Align(alignment: Alignment.topLeft, child: child),
+      home: TestFrame(alignment: Alignment.topLeft, child: child),
     );
 
     Future<void> hoverAt(WidgetTester tester, Finder finder) async {
@@ -452,14 +453,14 @@ void main() {
             builder: (context) {
               stateBuilds++;
               isDark = ElThemeMode.isDark(context);
-              return SizedBox.shrink();
+              return TestBox(width: 0, height: 0);
             },
           ),
           Builder(
             builder: (context) {
               varsBuilds++;
               surface = ElView.of(context).getVar<int>('surface');
-              return SizedBox.shrink();
+              return TestBox(width: 0, height: 0);
             },
           ),
         ],
@@ -506,7 +507,7 @@ void main() {
           builder: (context) {
             sourceContext = context;
             localValue = ElView.of(context).getVar<int>('width');
-            return SizedBox.shrink();
+            return TestBox(width: 0, height: 0);
           },
         );
         Widget source(double width) => ElView(
@@ -518,7 +519,7 @@ void main() {
             StatefulBuilder(
               builder: (context, setState) {
                 rebuild = setState;
-                return SizedBox(
+                return TestBox(
                   width: width,
                   child: duringLayout
                       ? LayoutBuilder(builder: (_, constraints) => source(constraints.maxWidth))
@@ -533,7 +534,7 @@ void main() {
           Builder(
             builder: (context) {
               overlayValue = ElView.of(context).getVar<int>('width');
-              return SizedBox.shrink();
+              return TestBox(width: 0, height: 0);
             },
           ),
         );
@@ -569,7 +570,7 @@ void main() {
             child: Builder(
               builder: (context) {
                 sourceContext = context;
-                return SizedBox.shrink();
+                return TestBox(width: 0, height: 0);
               },
             ),
           ),
@@ -592,7 +593,7 @@ void main() {
               source.style = style(1, 2);
             }
             second = ElView.of(context).getVar<int>('second');
-            return SizedBox.shrink();
+            return TestBox(width: 0, height: 0);
           },
         ),
       );
@@ -631,14 +632,14 @@ void main() {
                   builder: (context) {
                     hoverBuilds++;
                     lastHover = ElView.of(context).hasHover;
-                    return const SizedBox.shrink();
+                    return const TestBox(width: 0, height: 0);
                   },
                 ),
                 Builder(
                   builder: (context) {
                     disabledBuilds++;
                     ElView.of(context).isDisabled;
-                    return const SizedBox.shrink();
+                    return const TestBox(width: 0, height: 0);
                   },
                 ),
               ],
@@ -676,10 +677,10 @@ void main() {
                       Builder(
                         builder: (context) {
                           ElView.of(context).hasHover;
-                          return SizedBox();
+                          return TestBox();
                         },
                       ),
-                    SizedBox(),
+                    TestBox(),
                   ],
                 ),
               );
@@ -706,7 +707,7 @@ void main() {
           Builder(
             builder: (context) {
               ctx = ElView.maybeOf(context);
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ),
@@ -728,7 +729,7 @@ void main() {
           builder: (context) {
             builds++;
             hover = ElView.of(context).hasHover;
-            return SizedBox(width: 10, height: 10);
+            return TestBox(width: 10, height: 10);
           },
         );
         Object payload() => richInline ? [reader] : reader;
@@ -775,9 +776,9 @@ void main() {
 
   group('组合场景', () {
     Widget shell(Widget child) => ElTestApp(
-      home: Align(
+      home: TestFrame(
         alignment: Alignment.topLeft,
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 400, maxHeight: 1000), child: child),
+        child: TestBox(constraints: const BoxConstraints(maxWidth: 400, maxHeight: 1000), child: child),
       ),
     );
 
@@ -794,7 +795,9 @@ void main() {
     }
 
     group('组合状态', () {
-      testWidgets('state variants commit hover, active, focus, onFocusWithin, disabled, and dark styles', (tester) async {
+      testWidgets('state variants commit hover, active, focus, onFocusWithin, disabled, and dark styles', (
+        tester,
+      ) async {
         const hoverKey = ValueKey('state-hover');
         const activeKey = ValueKey('state-active');
         const focusKey = ValueKey('state-focus');
@@ -874,9 +877,9 @@ void main() {
 
   group('载荷引用复用', () {
     Widget shell(Widget child) => ElTestApp(
-      home: Align(
+      home: TestFrame(
         alignment: Alignment.topLeft,
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
+        child: TestBox(constraints: const BoxConstraints(maxWidth: 400, maxHeight: 400), child: child),
       ),
     );
 
@@ -1111,7 +1114,7 @@ void main() {
 
     Widget selectionHost(ElView view) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: view),
+      child: TestFrame(alignment: Alignment.topLeft, child: view),
     );
 
     testWidgets('selected 首帧生效，单独更新时复用 Render 且无需事件派发器', (tester) async {
@@ -1149,14 +1152,14 @@ void main() {
             builder: (context) {
               selectedBuilds++;
               lastSelected = ElView.of(context).isSelected;
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
           Builder(
             builder: (context) {
               disabledBuilds++;
               ElView.of(context).isDisabled;
-              return const SizedBox.shrink();
+              return const TestBox(width: 0, height: 0);
             },
           ),
         ],
@@ -1371,7 +1374,7 @@ void main() {
           return ElTestApp(
             home: Directionality(
               textDirection: TextDirection.ltr,
-              child: SizedBox(
+              child: TestBox(
                 width: 260,
                 height: 120,
                 child: Stack(
@@ -1382,14 +1385,14 @@ void main() {
                       top: 0,
                       width: 120,
                       height: 120,
-                      child: !right ? Center(child: child) : const SizedBox(),
+                      child: !right ? TestFrame(child: child) : const TestBox(),
                     ),
                     Positioned(
                       left: 140,
                       top: 0,
                       width: 120,
                       height: 120,
-                      child: right ? Center(child: child) : const SizedBox(),
+                      child: right ? TestFrame(child: child) : const TestBox(),
                     ),
                   ],
                 ),
@@ -1483,7 +1486,7 @@ void main() {
       data: const MediaQueryData(),
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: TestFrame(alignment: Alignment.topLeft, child: child),
       ),
     );
 
@@ -1501,7 +1504,7 @@ void main() {
       // 预热一轮：把 const canonical intern / 静态 memo 之类的一次性成本排除，
       // 只测稳态挂载的边际分配。
       await tester.pumpWidget(wrap(child));
-      await tester.pumpWidget(wrap(const SizedBox.shrink()));
+      await tester.pumpWidget(wrap(const TestBox(width: 0, height: 0)));
       BenchmarkProbe.reset();
       await tester.pumpWidget(wrap(child));
       return BenchmarkProbe.snapshot();
@@ -1573,12 +1576,12 @@ void main() {
       enlargeViewport(tester);
       final child = rows((i) => ElView(child: 'row $i'));
       await tester.pumpWidget(wrap(child));
-      await tester.pumpWidget(wrap(const SizedBox.shrink()));
+      await tester.pumpWidget(wrap(const TestBox(width: 0, height: 0)));
 
       BenchmarkProbe.reset();
       for (var round = 0; round < 3; round++) {
         await tester.pumpWidget(wrap(child));
-        await tester.pumpWidget(wrap(const SizedBox.shrink()));
+        await tester.pumpWidget(wrap(const TestBox(width: 0, height: 0)));
       }
       final s = BenchmarkProbe.snapshot();
       report('往返 ×3（文本行）', s);
@@ -1801,9 +1804,9 @@ void main() {
         data: MediaQueryData(),
         child: Directionality(
           textDirection: TextDirection.ltr,
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
-            child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 800, maxHeight: 600), child: child),
+            child: TestBox(constraints: BoxConstraints(maxWidth: 800, maxHeight: 600), child: child),
           ),
         ),
       );
@@ -1872,7 +1875,7 @@ void main() {
           shell(
             ElView(
               style: .new(width: 100, height: 100, bgColor: Color(0xffcccccc)),
-              child: SizedBox(width: 50, height: 50),
+              child: TestBox(width: 50, height: 50),
             ),
           ),
         );
@@ -1887,7 +1890,7 @@ void main() {
         BenchmarkProbe.reset();
         await tester.pumpWidget(
           shell(
-            SizedBox(
+            TestBox(
               width: 240,
               child: ElView(style: .new(fontSize: 14), child: 'hello'),
             ),
@@ -2011,7 +2014,7 @@ void main() {
         expect(tester.renderObject<ElRenderView>(find.byKey(key)), same(render));
         expect(render.ownerNode, same(second));
 
-        await tester.pumpWidget(shell(SizedBox()));
+        await tester.pumpWidget(shell(TestBox()));
         expect(render.ownerNode, isNull, reason: '释放后不再持有所属 Element');
       });
 

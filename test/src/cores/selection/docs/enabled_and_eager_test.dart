@@ -1,15 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSelectionController, ElDocsSelection, ElView;
-
-import '../support/selection.dart' show withSelectionInteraction;
-
 import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
 // ElDocsSelection.enabled 开关 + eager 淘汰后的选区会话清理集成验证。
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart';
 
 import '../support/el_test_app.dart';
 
@@ -17,7 +12,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -59,7 +57,7 @@ void main() {
 
       expect(controller.text, isNull, reason: 'disabled selection root ignores long press');
       expect(hapticCalls, isEmpty, reason: 'no haptic if long press did not fire');
-      expect(_selectionRender(tester).isSelectionDragging, isFalse);
+      expect(_selectionRender(tester).session.isPointerDragging, isFalse);
       expect(_selectionRender(tester).selectionEnabled, isFalse);
 
       await gesture.up();
@@ -87,10 +85,10 @@ void main() {
 
       // 足够多的行保证可滚动。
       final rows = List<Widget>.generate(30, (index) {
-        return SizedBox(
-          height: 36,
-          child: Align(
-            alignment: Alignment.centerLeft,
+        return ElView(
+          style: ElStyle(height: 36),
+          child: ElView(
+            style: ElStyle(alignment: Alignment.centerLeft),
             child: ElView(child: 'row $index text', key: index == 0 ? firstRowKey : ValueKey('row-$index')),
           ),
         );
@@ -98,20 +96,15 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          SizedBox(
-            width: 240,
-            height: 120,
-            child: withSelectionInteraction(
-              const ElSelectionBehavior(
-                longPressHaptics: true,
-                showHandles: false,
-                showMagnifier: false,
-                showToolbar: false,
-              ),
-              ElDocsSelection(
-                controller: controller,
-                child: ElScroll(controller: scrollController, physics: ClampingScrollPhysics(), children: rows),
-              ),
+          ElView(
+            style: ElStyle(width: 240, height: 120),
+            child: ElDocsSelection(
+              longPressHaptics: true,
+              showHandles: false,
+              showToolbar: false,
+
+              controller: controller,
+              child: ElScroll(controller: scrollController, physics: ClampingScrollPhysics(), children: rows),
             ),
           ),
         ),
@@ -129,7 +122,7 @@ void main() {
 
       expect(controller.text, isNull, reason: 'longPress must not enter selection after drag-threshold exceeded');
       expect(hapticCalls, isEmpty, reason: 'no haptic implies no selection entered');
-      expect(_selectionRender(tester).isSelectionDragging, isFalse);
+      expect(_selectionRender(tester).session.isPointerDragging, isFalse);
 
       await gesture.up();
       await tester.pump();
@@ -141,7 +134,7 @@ void main() {
       await next.down(rowCenter);
       await tester.pump(const Duration(milliseconds: 450));
       expect(controller.text, isNotNull);
-      expect(_selectionRender(tester).isSelectionDragging, isTrue);
+      expect(_selectionRender(tester).session.isPointerDragging, isTrue);
       expect(hapticCalls, hasLength(1));
       await next.up();
       await tester.pump();

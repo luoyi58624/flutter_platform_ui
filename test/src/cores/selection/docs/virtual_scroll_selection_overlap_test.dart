@@ -1,11 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElScroll, ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 /// 回归：虚拟滚动 + 全选时，半透明选区带在**相邻 item 之间**叠出深色横带
@@ -63,9 +62,9 @@ void main() {
     required List<Widget> rows,
   }) {
     return ElTestApp(
-      home: Align(
-        alignment: .topLeft,
-        child: SizedBox(
+      home: ElView(
+        style: ElStyle(alignment: .topLeft),
+        child: TestBox(
           width: 375,
           height: 400,
           child: ElDocsSelection(
@@ -229,7 +228,7 @@ void main() {
           if (index.isEven)
             const ElView(style: ElStyle(fontSize: 13), child: '不可选（none）')
           else
-            const Padding(
+            const TestInsets(
               padding: EdgeInsets.zero,
               child: ElView(style: ElStyle(fontSize: 13), child: '不可选（none）'),
             ),
@@ -269,7 +268,7 @@ void main() {
 // 将已构造的测试条目接入列表配置，并保留按 key 重排的索引回查。
 Widget _listItems(List<Widget> children) {
   final indices = <Key, int>{for (var index = 0; index < children.length; index++) ?children[index].key: index};
-  return SliverList.builder(
+  return MountedSliver(
     itemCount: children.length,
     itemBuilder: (context, index) => children[index],
     findChildIndexCallback: (key) => indices[key],

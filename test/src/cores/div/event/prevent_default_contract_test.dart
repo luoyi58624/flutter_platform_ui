@@ -1,6 +1,5 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig, ElDragEventDetails, ElView;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
 

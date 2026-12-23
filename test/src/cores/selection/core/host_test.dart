@@ -5,6 +5,8 @@ import 'package:base_ui/src/cores/selection/core/session.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/components.dart';
+
 class _Backend extends Fake implements SelectionBackend {
   @override
   final bindingIdentity = Object();
@@ -39,20 +41,23 @@ void main() {
     addTearDown(session.dispose);
     final events = <String>[];
     await tester.pumpWidget(
-      WidgetsApp(
-        color: Color(0xffffffff),
-        builder: (_, _) => Overlay.wrap(
-          child: SelectionHost(
-            session: session,
-            handleColor: Color(0xff303030),
-            actions: ({required toolbar}) => SelectionActions(
-              cut: () => events.add('cut'),
-              canCut: false,
-              copy: () => events.add('copy'),
-              selectAll: () => events.add('all'),
+      ElComponentProvider(
+        components: const TestMenuComponents(),
+        child: WidgetsApp(
+          color: Color(0xffffffff),
+          builder: (_, _) => Overlay.wrap(
+            child: SelectionHost(
+              session: session,
+              handleColor: Color(0xff303030),
+              actions: ({required toolbar}) => SelectionActions(
+                cut: () => events.add('cut'),
+                canCut: false,
+                copy: () => events.add('copy'),
+                selectAll: () => events.add('all'),
+              ),
+              onContextMenuChanged: (open) => events.add(open ? 'open' : 'close'),
+              child: ElView(),
             ),
-            onContextMenuChanged: (open) => events.add(open ? 'open' : 'close'),
-            child: ElView(),
           ),
         ),
       ),

@@ -1,5 +1,5 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/popup/overlay_transition.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -9,7 +9,7 @@ void main() {
         duration: const Duration(milliseconds: 100),
         builder: (_, controller) {
           expect(controller.isCompleted, isTrue);
-          return const SizedBox();
+          return const ElView();
         },
       ),
     );
@@ -25,7 +25,7 @@ void main() {
         reverseDuration: Duration(milliseconds: reverseMs),
         builder: (_, controller) {
           animation = controller;
-          return const SizedBox();
+          return const ElView();
         },
       ),
     );
@@ -43,7 +43,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(animation.value, closeTo(.75, .001));
-    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const ElView());
     await closing;
     expect(second.remaining, Duration.zero);
   });

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart';
 
 /// 下拉刷新状态；未激活时使用 null。
 enum ElRefreshIndicatorStatus {

@@ -1,5 +1,5 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
 /// 为业务测试提供官方 OverlayPortal 浮层，保留原位正文。
 class ElTestPortal extends StatefulWidget {
@@ -25,7 +25,7 @@ class ElTestPortalState extends State<ElTestPortal> with SingleTickerProviderSta
   final _portal = OverlayPortalController();
   final _scope = FocusScopeNode(debugLabel: 'ElTestPortal');
   late final _animation = AnimationController(vsync: this, duration: Duration.zero);
-  WidgetBuilder _builder = (_) => const SizedBox.shrink();
+  WidgetBuilder _builder = (_) => const ElView(style: ElStyle(width: 0, height: 0));
   AlignmentGeometry _align = Alignment.center;
   Offset _offset = Offset.zero;
   FocusNode? _previousFocus;
@@ -88,12 +88,12 @@ class ElTestPortalState extends State<ElTestPortal> with SingleTickerProviderSta
     bindings: {if (_open && _escape) const SingleActivator(LogicalKeyboardKey.escape): close},
     child: OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (context) => Align(
-        alignment: _align,
-        child: Transform.translate(
-          offset: _offset,
-          child: IgnorePointer(
-            ignoring: !_open,
+      overlayChildBuilder: (context) => ElView(
+        style: ElStyle(alignment: _align),
+        child: ElView(
+          style: ElStyle(transform: ElTransform.translate(_offset.dx, _offset.dy)),
+          child: ElView(
+            style: ElStyle(pointerEvents: !_open ? .none : .auto),
             child: ExcludeSemantics(
               excluding: !_open,
               child: FocusScope(

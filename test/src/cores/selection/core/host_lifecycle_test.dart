@@ -1,30 +1,16 @@
-import '../../div/support/el_finders.dart' show ElTextFinders;
-
-import 'package:base_ui/src/cores/text/index.dart' show ElText;
-import 'package:base_ui/base_ui.dart' show ElStyle, ElTransition, ElView, ElEvent;
-import 'package:base_ui/src/cores/selection/configuration/index.dart' show ElSelectionBehavior, ElSelectionHandle;
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:flutter/scheduler.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
 import 'package:base_ui/src/cores/selection/core/host.dart';
 import 'package:base_ui/src/cores/selection/core/session.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_test/flutter_test.dart';
 
+import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../support/selection.dart' show withSelectionProbe;
 
 const _bodyKey = ValueKey<String>('host-test-body');
-const _policyControls = ElSelectionBehavior(
-  showHandles: true,
-  showMagnifier: false,
-  showToolbar: true,
-  longPressHaptics: true,
-  hideHandlesWhileScrolling: true,
-  hideDraggedHandle: true,
-  hideHandleBehindMagnifier: true,
-);
 
 class _Backend implements SelectionBackend {
   _Backend({this.collapsed = false}) {
@@ -48,22 +34,25 @@ class _Backend implements SelectionBackend {
   double shift = 0;
 
   void _publish() {
-    endpoints.value = SelectionEndpointsInfo(
-      start: SelectionHandleEndpoint(
+    endpoints.value = (
+      start: (
+        handleColor: null,
         side: SelectionHandleSide.start,
         globalPosition: Offset(100 + shift, 100),
         lineHeight: 20,
         visible: true,
         textDirection: TextDirection.ltr,
       ),
-      end: SelectionHandleEndpoint(
+      end: (
+        handleColor: null,
         side: SelectionHandleSide.end,
         globalPosition: Offset((collapsed ? 100 : 180) + shift, 100),
         lineHeight: 20,
         visible: true,
         textDirection: TextDirection.ltr,
       ),
-      devicePixelRatio: 1,
+      dockViewport: null,
+      toolbarAnchor: null,
       isCollapsed: collapsed,
       fieldBounds: const Rect.fromLTWH(0, 0, 800, 600),
     );
@@ -134,54 +123,61 @@ class _Backend implements SelectionBackend {
 class _ActionButton extends StatelessWidget {
   const _ActionButton(this.item);
 
-  final ContextMenuButtonItem item;
+  final ElMenuItem item;
 
   @override
   Widget build(BuildContext context) => ElView(
     event: ElEvent(onTap: item.onPressed == null ? null : (_) => item.onPressed!()),
-    child: Padding(padding: const EdgeInsets.all(8), child: ElText(item.type.name)),
+    child: ElView(
+      style: ElStyle(padding: const EdgeInsets.all(8)),
+      child: ElText(_name(item)),
+    ),
   );
 }
 
-class _Appearance extends ElSelectionBehavior {
+class _Appearance extends ElComponents {
   _Appearance({this.hideHandles = false, this.hideToolbar = false, this.hideMenu = false});
+  final bool hideHandles, hideToolbar, hideMenu;
+  final List<ElMenuItem> lastItems = [];
 
   @override
-  Widget? buildContextMenu(BuildContext context, List<ContextMenuButtonItem> items, {required bool isAbove}) =>
-      hideMenu ? null : _menu(items);
-  final bool hideHandles;
-  final bool hideToolbar;
-  final bool hideMenu;
-  final List<ContextMenuButtonItem> lastItems = [];
+  get handleBuilder => hideHandles
+      ? null
+      : (context, {required direction, required color, required stemLength}) => (
+          child: ElView(
+            key: ValueKey('custom-${direction == .center ? "collapsed" : direction.name}'),
+            style: ElStyle(bgColor: color),
+          ),
+          size: const Size(20, 30),
+          anchor: const Offset(10, 4),
+        );
 
   @override
-  ElSelectionHandle? buildHandle(BuildContext context, TextSelectionHandleType type, double lineHeight, Color color) {
-    if (hideHandles) return null;
-    return (
-      child: ColoredBox(key: ValueKey('custom-${type.name}'), color: color),
-      size: const Size(20, 30),
-      anchor: const Offset(10, 4),
-      hitRect: const Rect.fromLTWH(-15, -12, 50, 70),
-    );
-  }
-
+  get floatingToolbarBuilder => hideToolbar ? null : _menu;
   @override
-  Widget? buildToolbar(BuildContext context, List<ContextMenuButtonItem> items, {required bool isAbove}) {
-    return hideToolbar ? null : _menu(items);
-  }
+  get contextMenuContentBuilder => hideMenu ? null : _menu;
 
-  Widget _menu(List<ContextMenuButtonItem> items) {
+  Widget _menu(BuildContext context, List<ElMenuItem> items, {required bool isAbove}) {
     lastItems
       ..clear()
       ..addAll(items);
-    return ColoredBox(
-      color: const Color(0xFFFFFFFF),
+    return ElView(
+      style: ElStyle(bgColor: const Color(0xFFFFFFFF)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final item in items) _ActionButton(item)]),
     );
   }
 
-  VoidCallback action(ContextMenuButtonType type) => lastItems.firstWhere((item) => item.type == type).onPressed!;
+  VoidCallback action(ContextMenuButtonType type) =>
+      lastItems.firstWhere((item) => _name(item) == type.name).onPressed!;
 }
+
+String _name(ElMenuItem item) => switch (item.title) {
+  'Copy' => 'copy',
+  'Cut' => 'cut',
+  'Paste' => 'paste',
+  'Select all' => 'selectAll',
+  _ => item.title.toString(),
+};
 
 class _Harness extends StatefulWidget {
   const _Harness({super.key, required this.backend, this.transition, this.body});
@@ -214,7 +210,7 @@ class _HarnessState extends State<_Harness> {
   void _bind(_Backend value) {
     backend = value;
     backends.add(value);
-    session = SelectionSession(value, policy: SelectionSessionPolicy(behavior: _policyControls));
+    session = SelectionSession(value, policy: SelectionSessionPolicy());
     sessions.add(session);
     session.attach();
   }
@@ -260,9 +256,9 @@ class _HarnessState extends State<_Harness> {
         pageBuilder: (context, animation, secondaryAnimation) => builder(context),
       ),
       home: withSelectionProbe(
-        appearance.copyWith(showHandles: true, showMagnifier: false, showToolbar: true),
-        Align(
-          alignment: Alignment.topLeft,
+        appearance,
+        ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
           child: SelectionHost(
             session: session,
             enabled: enabled,
@@ -278,7 +274,9 @@ class _HarnessState extends State<_Harness> {
                   key: _bodyKey,
                   style: const ElStyle(width: 320, height: 200, bgColor: Color(0xFFFFFFFF)),
                   event: session.events,
-                  child: const SizedBox.expand(),
+                  child: const ElView(
+                    style: ElStyle(width: '100%', height: '100%'),
+                  ),
                 ),
           ),
         ),
@@ -303,26 +301,28 @@ Finder _handles() => find.byWidgetPredicate(
 );
 
 void main() {
-  testWidgets('句柄返回空后移除热区并结束在途拖动', (tester) async {
-    final key = GlobalKey<_HarnessState>();
-    await tester.pumpWidget(_Harness(key: key, backend: _Backend()));
-    final state = key.currentState!;
-    state.session.showChrome(toolbar: false);
-    await tester.pumpAndSettle();
-    final gesture = await tester.startGesture(tester.getCenter(_handles().first), kind: PointerDeviceKind.touch);
-    await gesture.moveBy(const Offset(20, 0));
-    await tester.pump();
-    expect(state.session.dragInfoListenable.value, isNotNull);
-    state.appearance = _Appearance(hideHandles: true);
-    state.refreshAppearance();
-    await tester.pumpAndSettle();
-    expect(_handles(), findsNothing);
-    expect(state.session.dragInfoListenable.value, isNull);
-    expect(state.extents.last, (start: 0.0, end: 0.0));
-    await gesture.up();
-    await tester.pumpWidget(const SizedBox.shrink());
-    expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  for (final hideAll in [false, true]) {
+    testWidgets('移除${hideAll ? "全部反馈" : "句柄"}后结束在途拖动并清空热区', (tester) async {
+      final key = GlobalKey<_HarnessState>();
+      await tester.pumpWidget(_Harness(key: key, backend: _Backend()));
+      final state = key.currentState!;
+      state.session.showChrome(toolbar: false);
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(tester.getCenter(_handles().first), kind: PointerDeviceKind.touch);
+      await gesture.moveBy(const Offset(20, 0));
+      await tester.pump();
+      expect(state.session.dragInfoListenable.value, isNotNull);
+      state.appearance = _Appearance(hideHandles: true, hideToolbar: hideAll);
+      state.refreshAppearance();
+      await tester.pumpAndSettle();
+      expect(_handles(), findsNothing);
+      expect(state.session.dragInfoListenable.value, isNull);
+      expect(state.extents.last, (start: 0.0, end: 0.0));
+      await gesture.up();
+      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      expect(tester.takeException(), isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  }
   testWidgets('右键菜单和工具条独立返回空，更新注入关闭已打开的菜单', (tester) async {
     final key = GlobalKey<_HarnessState>();
     await tester.pumpWidget(_Harness(key: key, backend: _Backend()));
@@ -356,7 +356,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.elText('copy'), findsOneWidget);
     expect(state.session.contextMenuOpen, isFalse);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   testWidgets('idle 阶段正文同步构建时更新过渡，不反向重建 SelectionHost', (tester) async {
     final transition = ValueNotifier<ElTransition?>(null);
@@ -373,7 +373,7 @@ void main() {
           builder: (_, update) {
             rebuild = update;
             transition.value = ElTransition.all(Duration(milliseconds: duration));
-            return const SizedBox(width: 320, height: 200);
+            return const ElView(style: ElStyle(width: 320, height: 200));
           },
         ),
       ),
@@ -387,7 +387,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const ElView());
   });
 
   testWidgets('折叠光标只绘制一只水滴，点击独立打开工具条并回报真实热区', (tester) async {
@@ -402,7 +402,7 @@ void main() {
     expect(_handles(), findsOneWidget);
     expect(find.byKey(const ValueKey('custom-collapsed')), findsOneWidget);
     expect(find.elText('copy'), findsNothing);
-    expect(state.extents.last, (start: 54.0, end: 0.0));
+    expect(state.extents.last, (start: 33.0, end: 0.0));
     await tester.tap(_handles());
     await tester.pumpAndSettle();
     expect(state.session.toolbarVisible, isTrue);
@@ -411,7 +411,7 @@ void main() {
     backend.expandRange();
     await tester.pumpAndSettle();
     expect(_handles(), findsNWidgets(2));
-    expect(state.extents.last, (start: 54.0, end: 54.0));
+    expect(state.extents.last, (start: 33.0, end: 33.0));
     expect(identical(body, tester.element(find.byKey(_bodyKey))), isTrue);
 
     state.appearance = _Appearance(hideHandles: true);
@@ -419,7 +419,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_handles(), findsNothing);
     expect(state.extents.last, (start: 0.0, end: 0.0));
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('工具条和右键菜单共用能力，内容命令不负责关闭附属层', (tester) async {
@@ -462,7 +462,28 @@ void main() {
     expect(backend.pastes, 2);
     expect(state.session.contextMenuOpen, isFalse);
     expect(state.menuChanges, [true, false]);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  testWidgets('同一会话连续开关时，上一轮工具条保留的回调失效', (tester) async {
+    final backend = _Backend();
+    final key = GlobalKey<_HarnessState>();
+    await tester.pumpWidget(_Harness(key: key, backend: backend));
+    final state = key.currentState!;
+    state.session.showChrome();
+    await tester.pumpAndSettle();
+    final stale = state.appearance.action(ContextMenuButtonType.copy);
+    state.session
+      ..hideToolbar()
+      ..showChrome();
+    await tester.pumpAndSettle();
+    stale();
+    expect(backend.copies, 0);
+    expect(state.session.toolbarVisible, isTrue);
+    state.appearance.action(ContextMenuButtonType.copy)();
+    await tester.pumpAndSettle();
+    expect(backend.copies, 1);
+    expect(state.session.toolbarVisible, isFalse);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('禁用、替换会话和卸载关闭菜单，并使外观保存的旧动作失效', (tester) async {
@@ -502,7 +523,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openMenu(tester);
     final unmountedCopy = state.appearance.action(ContextMenuButtonType.copy);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
     unmountedCopy();
     await tester.pump();
     expect(second.copies, 0);
@@ -528,6 +549,6 @@ void main() {
     state.actionsChanged.value++;
     await tester.pumpAndSettle();
     expect(backend.textReads, reads + 1);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

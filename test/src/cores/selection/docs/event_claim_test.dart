@@ -1,11 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElBoxSelectionController, ElBoxSelection, ElBoxSelectable;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-
-import '../support/selection.dart' show withSelectionInteraction;
-
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
@@ -13,7 +10,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: .ltr,
-      child: Align(alignment: .topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: .topLeft),
+        child: child,
+      ),
     ),
   );
 }
@@ -68,7 +68,7 @@ void main() {
     await gesture.moveTo(moved);
     await tester.pump();
 
-    expect(_selectionRender(tester).isSelectionDragging, isFalse);
+    expect(_selectionRender(tester).session.isPointerDragging, isFalse);
     expect(controller.text, isNull, reason: 'userSelect none 内起手不得用附近文本补选锚点');
     expect((tapDowns, cancels), (1, 0), reason: '选区不得通过 eagerGesture 淘汰按钮事件链');
 
@@ -112,11 +112,15 @@ void main() {
     await gesture.down(start);
     await gesture.moveTo(start + const Offset(12, 0));
     await tester.pump();
-    expect(_selectionRender(tester).isSelectionDragging, isFalse, reason: '后代 reservation 未决时，祖先 Selection 不得抢先接受');
+    expect(
+      _selectionRender(tester).session.isPointerDragging,
+      isFalse,
+      reason: '后代 reservation 未决时，祖先 Selection 不得抢先接受',
+    );
     await gesture.moveTo(start + const Offset(80, 0));
     await tester.pump();
     expect(descendantDragStarts, 1);
-    expect(_selectionRender(tester).isSelectionDragging, isFalse);
+    expect(_selectionRender(tester).session.isPointerDragging, isFalse);
     expect(controller.text, isNull);
     await gesture.up();
     await tester.pump();
@@ -154,7 +158,7 @@ void main() {
     await gesture.down(start);
     await gesture.moveTo(Offset(rect.center.dx, rect.center.dy));
     await tester.pump();
-    expect(_selectionRender(tester).isSelectionDragging, isTrue);
+    expect(_selectionRender(tester).session.isPointerDragging, isTrue);
     expect(controller.text, isNotEmpty);
     expect(ancestorMoves, 0, reason: 'Selection 在当前 move 内认领后，祖先不得继续执行同一事件链');
 
@@ -164,7 +168,7 @@ void main() {
     expect(controller.text, isNot(equals(firstText)), reason: 'winner 必须继续收到自己的后续 move');
     await gesture.up();
     await tester.pump();
-    expect(_selectionRender(tester).isSelectionDragging, isFalse);
+    expect(_selectionRender(tester).session.isPointerDragging, isFalse);
     expect(ancestorUps, 0, reason: '失权祖先不得收到 pointerUp');
 
     // 拖选必须取消 Selection 自身的 tap 候选；紧接的一次单击不能被误算成
@@ -224,29 +228,20 @@ void main() {
       _app(
         ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(dragDevices: const {PointerDeviceKind.mouse}),
-          child: SizedBox(
-            width: 280,
-            height: 80,
-            child: withSelectionInteraction(
-              const ElSelectionBehavior(
-                longPressDelay: delay,
-                longPressHaptics: false,
-                showHandles: false,
-                showMagnifier: false,
-                showToolbar: false,
-              ),
-              ElDocsSelection(
-                controller: controller,
-                child: ElScroll(
-                  physics: NeverScrollableScrollPhysics(),
-                  children: const [
-                    ElView(
-                      key: textKey,
-                      style: ElStyle(width: 260, height: 60, fontSize: 18),
-                      child: 'alpha beta gamma',
-                    ),
-                  ],
-                ),
+          child: ElView(
+            style: ElStyle(width: 280, height: 80),
+            child: ElDocsSelection(
+              longPressDelay: delay,
+              longPressHaptics: false,
+              showHandles: false,
+              showToolbar: false,
+
+              controller: controller,
+              child: ElScroll(
+                physics: NeverScrollableScrollPhysics(),
+                children: const [
+                  ElView(key: textKey, style: ElStyle(width: 260, height: 60, fontSize: 18), child: 'alpha beta gamma'),
+                ],
               ),
             ),
           ),
@@ -264,7 +259,7 @@ void main() {
     expect(controller.text, isNull, reason: '必须使用 controls 解析出的平台延时');
     await tester.pump(const Duration(milliseconds: 2));
     expect(controller.text, isNotNull, reason: '精确指针进入移动档后，17px 微抖仍应允许长按');
-    expect(_selectionRender(tester).isSelectionDragging, isTrue);
+    expect(_selectionRender(tester).session.isPointerDragging, isTrue);
     await gesture.up();
     await tester.pump();
 
@@ -275,7 +270,7 @@ void main() {
     await canceled.moveBy(const Offset(19, 0));
     await tester.pump(delay + const Duration(milliseconds: 1));
     expect(controller.text, isNull, reason: '超过固定 18px 后必须取消移动档长按候选');
-    expect(_selectionRender(tester).isSelectionDragging, isFalse);
+    expect(_selectionRender(tester).session.isPointerDragging, isFalse);
     await canceled.up();
     await tester.pump();
   });
@@ -287,21 +282,17 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        SizedBox(
+        TestBox(
           width: 240,
           height: 60,
-          child: withSelectionInteraction(
-            const ElSelectionBehavior(
-              longPressDelay: Duration.zero,
-              longPressHaptics: false,
-              showHandles: false,
-              showMagnifier: false,
-              showToolbar: false,
-            ),
-            ElDocsSelection(
-              controller: controller,
-              child: const ElView(key: textKey, style: ElStyle(fontSize: 18), child: 'zero delay text'),
-            ),
+          child: ElDocsSelection(
+            longPressDelay: Duration.zero,
+            longPressHaptics: false,
+            showHandles: false,
+            showToolbar: false,
+
+            controller: controller,
+            child: const ElView(key: textKey, style: ElStyle(fontSize: 18), child: 'zero delay text'),
           ),
         ),
       ),
@@ -312,7 +303,7 @@ void main() {
     final rect = tester.getRect(find.byKey(textKey));
     await gesture.down(Offset(rect.left + 4, rect.center.dy));
     expect(controller.text, isNotNull);
-    expect(_selectionRender(tester).isSelectionDragging, isTrue);
+    expect(_selectionRender(tester).session.isPointerDragging, isTrue);
     await gesture.up();
     await tester.pump();
   });
@@ -330,26 +321,22 @@ void main() {
         ElView(
           style: const ElStyle(width: 280, height: 80),
           event: ElEvent(onTap: (_) => ancestorTaps++),
-          child: withSelectionInteraction(
-            const ElSelectionBehavior(
-              longPressDelay: delay,
-              longPressHaptics: false,
-              showHandles: false,
-              showMagnifier: false,
-              showToolbar: false,
-            ),
-            ElDocsSelection(
-              controller: controller,
-              child: ElScroll(
-                children: [
-                  ElView(
-                    key: textKey,
-                    style: const ElStyle(width: 260, height: 200, fontSize: 18),
-                    event: ElEvent(onTap: (_) => descendantTaps++),
-                    child: 'alpha beta gamma',
-                  ),
-                ],
-              ),
+          child: ElDocsSelection(
+            longPressDelay: delay,
+            longPressHaptics: false,
+            showHandles: false,
+            showToolbar: false,
+
+            controller: controller,
+            child: ElScroll(
+              children: [
+                ElView(
+                  key: textKey,
+                  style: const ElStyle(width: 260, height: 200, fontSize: 18),
+                  event: ElEvent(onTap: (_) => descendantTaps++),
+                  child: 'alpha beta gamma',
+                ),
+              ],
             ),
           ),
         ),
@@ -360,7 +347,7 @@ void main() {
     final released = await tester.createGesture(kind: PointerDeviceKind.touch);
     await released.down(position);
     await tester.pump(delay + const Duration(milliseconds: 1));
-    expect(_selectionRender(tester).isSelectionDragging, isTrue);
+    expect(_selectionRender(tester).session.isPointerDragging, isTrue);
     await released.up();
     await tester.pump();
     expect((ancestorTaps, descendantTaps), (0, 0), reason: '长按认领后上下游 Tap 都已失权');
@@ -368,11 +355,11 @@ void main() {
     final canceled = await tester.createGesture(kind: PointerDeviceKind.touch);
     await canceled.down(position);
     await tester.pump(delay + const Duration(milliseconds: 1));
-    expect(_selectionRender(tester).isSelectionDragging, isTrue);
+    expect(_selectionRender(tester).session.isPointerDragging, isTrue);
     await canceled.cancel();
     await tester.pump();
-    expect(_selectionRender(tester).isSelectionDragging, isFalse);
-    expect(_selectionRender(tester).isHandleDragInProgress, isFalse);
+    expect(_selectionRender(tester).session.isPointerDragging, isFalse);
+    expect(_selectionRender(tester).session.isHandleDragInProgress, isFalse);
 
     await tester.tapAt(position, kind: PointerDeviceKind.touch);
     await tester.pump();

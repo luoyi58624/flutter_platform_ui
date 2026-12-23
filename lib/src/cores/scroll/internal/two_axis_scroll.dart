@@ -4,8 +4,9 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 
+import '../../../official_widgets.dart';
+import '../../div/index.dart' show ElView, ElStyle, ElEvent;
 import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
 import 'viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
 
@@ -190,8 +191,11 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
         if (widget.viewportBuilder != null) {
           content = _ScrollAxisPort(position: vertical, dragDevices: behavior.dragDevices, child: content);
         }
-        content = Listener(
-          onPointerSignal: (event) => _handlePointerSignal(event, vertical, horizontal),
+        content = ElView(
+          event: ElEvent(
+            onPointerSignal: (e) => _handlePointerSignal(e.pointerEvent as PointerSignalEvent, vertical, horizontal),
+            behavior: .deferToChild,
+          ),
           child: _ScrollAxisPort(position: horizontal, dragDevices: behavior.dragDevices, child: content),
         );
         content = _TwoAxisScrollScope(
@@ -207,12 +211,15 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     if (placed) scroll = NotificationListener<Notification>(onNotification: _relayToScrollbar, child: scroll);
     // 两条滚动条都由这里安装，内部的官方 Scrollable 不再按滚动配置各自再装一条。
     scroll = ScrollConfiguration(behavior: behavior.copyWith(scrollbars: false), child: scroll);
-    scroll = Listener(
-      onPointerDown: (event) => _down(event.pointer, event.position),
-      onPointerUp: (event) => _up(event.pointer),
-      onPointerCancel: (event) => _cancel(event.pointer),
-      onPointerPanZoomStart: (event) => _down(event.pointer, event.position),
-      onPointerPanZoomEnd: (event) => _up(event.pointer),
+    scroll = ElView(
+      event: ElEvent(
+        onPointerDown: (event) => _down(event.pointer, event.globalPosition),
+        onPointerUp: (event) => _up(event.pointer),
+        onPointerCancel: (event) => _cancel(event.pointer),
+        onPointerPanZoomStart: (event) => _down(event.pointer, event.globalPosition),
+        onPointerPanZoomEnd: (event) => _up(event.pointer),
+        behavior: .deferToChild,
+      ),
       child: scroll,
     );
     if (!widget.scrollbars || placed) return scroll;
@@ -275,12 +282,15 @@ class TwoAxisScrollbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_TwoAxisScrollScope>();
-    if (scope == null || !scope.enabled) return const SizedBox.shrink();
+    if (scope == null || !scope.enabled) return const ElView(style: ElStyle(width: 0, height: 0));
     final vertical = axis == Axis.vertical;
     final (link, controller) = vertical ? scope.vertical : scope.horizontal;
     final bar = ScrollConfiguration.of(context).buildScrollbar(
       context,
-      SizedBox.expand(key: link.key),
+      ElView(
+        key: link.key,
+        style: ElStyle(width: '100%', height: '100%'),
+      ),
       vertical
           ? ScrollableDetails.vertical(controller: controller)
           : ScrollableDetails.horizontal(controller: controller),

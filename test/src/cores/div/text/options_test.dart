@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
 ElResolvedStyle _resolve(ElStyle? style, {ElResolvedStyle? parent, int state = 0}) =>
@@ -114,7 +115,7 @@ void main() {
     );
     Widget tree(TextLeadingDistribution? distribution) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(
+      child: TestFrame(
         alignment: Alignment.topLeft,
         child: ElView(
           key: parentKey,
@@ -146,7 +147,7 @@ void main() {
       textDirection: TextDirection.ltr,
       child: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(1.5)),
-        child: Align(
+        child: TestFrame(
           alignment: Alignment.topLeft,
           child: ElView(
             style: ElStyle(

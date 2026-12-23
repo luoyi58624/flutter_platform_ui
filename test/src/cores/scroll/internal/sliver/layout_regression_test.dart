@@ -1,8 +1,7 @@
-import 'package:base_ui/base_ui.dart' show ElSliverGrid, ElSliverList, ElSliverMasonry;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/scroll/internal/sliver/builder.dart';
 import 'package:base_ui/src/cores/scroll/internal/sliver/layout.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _LayoutWork {
@@ -99,13 +98,15 @@ void main() {
   for (final kind in ['list', 'grid', 'masonry']) {
     testWidgets('$kind children 只切换 RTL 也更新可见与离屏条目的交叉轴坐标', (tester) async {
       _size(tester);
-      final children = [for (var index = 0; index < 20; index++) SizedBox(key: ValueKey(index), width: 80, height: 40)];
+      final children = [
+        for (var index = 0; index < 20; index++) ElView(key: ValueKey(index), style: ElStyle(width: 80, height: 40)),
+      ];
       final sliver = switch (kind) {
         'list' => ElSliverList(children: children),
         'grid' => ElSliverGrid(crossAxisCount: 2, children: children),
         _ => ElSliverMasonry(crossAxisCount: 2, children: children),
       };
-      final scroll = CustomScrollView(scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
+      final scroll = ElScroll.sliver(scrollCacheExtent: ScrollCacheExtent.pixels(0), slivers: [sliver]);
       Widget host(TextDirection direction) => Directionality(textDirection: direction, child: scroll);
 
       await tester.pumpWidget(host(.ltr));
@@ -136,7 +137,7 @@ void main() {
       var built = 0;
       Widget item(BuildContext context, int index) {
         built++;
-        return SizedBox(key: ValueKey(index), height: 0);
+        return ElView(key: ValueKey(index), style: ElStyle(height: 0));
       }
 
       final original = switch (kind) {
@@ -148,7 +149,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: CustomScrollView(
+          child: ElScroll.sliver(
             controller: controller,
             scrollCacheExtent: ScrollCacheExtent.pixels(0),
             slivers: [_CountedSliver(original, work)],

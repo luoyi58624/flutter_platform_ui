@@ -6,13 +6,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
+import '../../official_widgets.dart';
 import '../../utils/haptics.dart' show ElTouchHaptics;
-import '../selection/core/boundary.dart' show SelectionBarrier;
-import '../div/event/event.dart' show ElEvent, ElEventConfig, ElKeyEventDetails, ElGestureDetails, ElPointerEventDetails;
+import '../div/event/event.dart'
+    show ElEvent, ElEventConfig, ElKeyEventDetails, ElGestureDetails, ElPointerEventDetails;
+import '../div/index.dart' show ElView, ElStyle;
 import '../div/semantics.dart' show ElSemantics;
-import '../div/index.dart' show ElView;
+import '../selection/core/boundary.dart' show SelectionBarrier;
 import 'geometry.dart' show ElPopupGeometry;
 import 'hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
 import 'long_press_intent.dart' show ElLongPressIntent;
@@ -584,8 +585,8 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
         );
       }
     }
-    return IgnorePointer(
-      ignoring: !active || !_open,
+    return ElView(
+      style: ElStyle(pointerEvents: !active || !_open ? .none : .auto),
       child: ExcludeFocus(
         excluding: !active || !_open,
         child: ElView(

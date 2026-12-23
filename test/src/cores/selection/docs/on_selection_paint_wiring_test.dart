@@ -1,4 +1,3 @@
-import 'package:base_ui/base_ui.dart' show ElImageView, ElSelectionController, ElDocsSelection, ElStyle, ElView;
 import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 // selection 伪类 per-participant 着色接线（Phase 2a）：
 //
@@ -11,9 +10,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
 import 'package:base_ui/src/cores/image/render/image.dart';
 
 import '../support/el_test_app.dart';
@@ -32,7 +30,10 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: ElView(
+        style: ElStyle(alignment: Alignment.topLeft),
+        child: child,
+      ),
     ),
   );
 }

@@ -1,14 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElSelectionController, ElDocsSelection, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
-
-import '../../div/support/view_test_api.dart' show ElRenderView;
 import '../support/el_test_app.dart';
 
 /// 回归：textAlign 对齐变体 + 富文本继承时的半透明选区跨行重叠（用户截图反馈）。
@@ -22,7 +18,10 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.topLeft, child: child),
+        child: ElView(
+          style: ElStyle(alignment: Alignment.topLeft),
+          child: child,
+        ),
       ),
     );
   }
@@ -38,8 +37,8 @@ void main() {
     const key = Key('center');
     await tester.pumpWidget(
       app(
-        SizedBox(
-          width: 250,
+        ElView(
+          style: ElStyle(width: 250),
           child: ElDocsSelection(
             controller: controller,
             child: const ElView(
@@ -76,8 +75,8 @@ void main() {
     const key = Key('rich');
     await tester.pumpWidget(
       app(
-        SizedBox(
-          width: 420,
+        ElView(
+          style: ElStyle(width: 420),
           child: ElDocsSelection(
             controller: controller,
             child: const ElView(
@@ -125,8 +124,8 @@ void main() {
     const key = Key('justify');
     await tester.pumpWidget(
       app(
-        SizedBox(
-          width: 250,
+        ElView(
+          style: ElStyle(width: 250),
           child: ElDocsSelection(
             controller: controller,
             child: const ElView(

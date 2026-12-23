@@ -1,16 +1,17 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElPointerEvents, ElStyle, ElView;
-
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/stack/index.dart';
+import 'package:flutter/rendering.dart'
+    show RenderTransform, RenderClipPath, RenderClipRRect, RenderClipRect, RenderProxyBox;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/stack/index.dart';
+import '../../../support/layout.dart';
 
 Widget _app(Widget child) {
   return Directionality(
     textDirection: .ltr,
-    child: Align(alignment: .topLeft, child: child),
+    child: TestFrame(alignment: .topLeft, child: child),
   );
 }
 
@@ -28,22 +29,43 @@ Widget _officialOverflowBranch(
   HitTestBehavior behavior = .deferToChild,
   void Function()? onPointerDown,
 }) {
-  return SizedBox(
+  return TestBox(
     width: 100,
     height: 100,
-    child: Listener(
-      behavior: behavior,
-      onPointerDown: onPointerDown == null ? null : (_) => onPointerDown(),
+    child: ElView(
+      event: ElEvent(behavior: behavior, onPointerDown: onPointerDown == null ? null : (_) => onPointerDown()),
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Row(
-            children: [Transform.translate(offset: offset, child: child)],
-          ),
+          Row(children: [_Shift(offset, child: child)]),
         ],
       ),
     ),
   );
+}
+
+/// 模拟无法通知 ElStackView 的外部渲染节点，走按需验证的命中分支。
+class const _Shift(final Offset offset, {required super.child}) extends SingleChildRenderObjectWidget {
+  Matrix4 get matrix => Matrix4.translationValues(offset.dx, offset.dy, 0);
+  @override
+  RenderTransform createRenderObject(BuildContext context) => RenderTransform(transform: matrix);
+  @override
+  void updateRenderObject(BuildContext context, RenderTransform renderObject) {
+    renderObject.transform = matrix;
+  }
+}
+
+class const _ForeignClip(final RenderProxyBox Function() create, {required super.child})
+    extends SingleChildRenderObjectWidget {
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) => create();
+}
+
+class _RoundClip extends CustomClipper<RRect> {
+  @override
+  RRect getClip(Size size) => RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.shortestSide / 2));
+  @override
+  bool shouldReclip(_RoundClip oldClipper) => false;
 }
 
 class _TriangleClipper extends CustomClipper<Path> {
@@ -58,16 +80,6 @@ class _TriangleClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
-class _CircleRRectClipper extends CustomClipper<RRect> {
-  const _CircleRRectClipper();
-
-  @override
-  RRect getClip(Size size) => RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.shortestSide / 2));
-
-  @override
-  bool shouldReclip(covariant CustomClipper<RRect> oldClipper) => false;
 }
 
 class _TransformFixture extends StatefulWidget {
@@ -125,7 +137,7 @@ class _ReorderFixtureState extends State<_ReorderFixture> {
 }
 
 void main() {
-  testWidgets('官方 SizedBox/Row/Column/Transform 夹层不截断溢出命中路径', (tester) async {
+  testWidgets('外部约束、行列与变换夹层不截断溢出命中路径', (tester) async {
     for (final behavior in HitTestBehavior.values) {
       final log = <String>[];
       await tester.pumpWidget(
@@ -143,7 +155,7 @@ void main() {
       );
 
       await tester.tapAt(const Offset(110, 110));
-      expect(log, ['listener', 'target'], reason: '$behavior 下深层 target 与官方 Listener 都必须留在真实 hit path 中');
+      expect(log, ['listener', 'target'], reason: '$behavior 下深层 target 与父级指针观察者都必须留在真实 hit path 中');
     }
   });
 
@@ -154,10 +166,12 @@ void main() {
         ElStackView(
           children: [
             _officialOverflowBranch(
-              Transform.rotate(
-                angle: math.pi / 4,
-                alignment: .topLeft,
-                child: Transform.scale(scale: 1.5, alignment: .topLeft, child: _target('transformed', log)),
+              ElView(
+                style: ElStyle(transform: ElTransform.rotate(math.pi / 4), transformOrigin: .topLeft),
+                child: ElView(
+                  style: ElStyle(transform: ElTransform.scale(1.5), transformOrigin: .topLeft),
+                  child: _target('transformed', log),
+                ),
               ),
             ),
           ],
@@ -220,7 +234,7 @@ void main() {
     final log = <String>[];
     await tester.pumpWidget(
       _app(
-        SizedBox(
+        TestBox(
           width: 140,
           height: 140,
           child: ElStackView(
@@ -232,7 +246,7 @@ void main() {
                 width: 100,
                 height: 100,
                 zIndex: 1,
-                child: ClipRect(child: _officialOverflowBranch(_target('clipped', log))),
+                child: _ForeignClip(RenderClipRect.new, child: _officialOverflowBranch(_target('clipped', log))),
               ),
             ],
           ),
@@ -249,7 +263,7 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          SizedBox(
+          TestBox(
             width: 100,
             height: 100,
             child: ElStackView(
@@ -258,7 +272,7 @@ void main() {
                 ElPositioned.fill(
                   zIndex: 1,
                   child: clip(
-                    SizedBox(
+                    TestBox(
                       width: 100,
                       height: 100,
                       child: ElView(
@@ -277,15 +291,15 @@ void main() {
       expect(log, ['underlay']);
     }
 
-    await verify((child) => ClipRRect(clipper: const _CircleRRectClipper(), child: child));
-    await verify((child) => ClipPath(clipper: const _TriangleClipper(), child: child));
+    await verify((child) => _ForeignClip(() => RenderClipRRect(clipper: _RoundClip()), child: child));
+    await verify((child) => _ForeignClip(() => RenderClipPath(clipper: const _TriangleClipper()), child: child));
   });
 
   testWidgets('高 zIndex 的溢出代理优先于低层正常 child', (tester) async {
     final log = <String>[];
     await tester.pumpWidget(
       _app(
-        SizedBox(
+        TestBox(
           width: 140,
           height: 140,
           child: ElStackView(
@@ -306,7 +320,7 @@ void main() {
     final log = <String>[];
     await tester.pumpWidget(
       _app(
-        SizedBox(
+        TestBox(
           width: 140,
           height: 140,
           child: ElStackView(
@@ -332,7 +346,7 @@ void main() {
     final log = <String>[];
     await tester.pumpWidget(
       _app(
-        SizedBox(
+        TestBox(
           width: 140,
           height: 140,
           child: ElStackView(
@@ -342,7 +356,12 @@ void main() {
                 left: 0,
                 top: 0,
                 zIndex: 5,
-                child: _officialOverflowBranch(Transform.scale(scale: 0, child: _target('collapsed', log))),
+                child: _officialOverflowBranch(
+                  ElView(
+                    style: ElStyle(transform: ElTransform.scale(0)),
+                    child: _target('collapsed', log),
+                  ),
+                ),
               ),
             ],
           ),

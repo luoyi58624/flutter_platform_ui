@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:base_ui/base_ui.dart' show ElNestedScroll, ElNestedScrollParent, ElScroll, ElScrollDeltaSource;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _innerKey = ValueKey('inner');
@@ -17,14 +16,16 @@ Widget _app(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
-    child: Center(child: SizedBox(width: 300, height: 400, child: child)),
+    child: ElView(
+      style: ElStyle(alignment: Alignment.center),
+      child: ElView(style: ElStyle(width: 300, height: 400), child: child),
+    ),
   ),
 );
 
 Widget _box(double extent, {Axis axis = Axis.vertical, Widget? child}) => SliverToBoxAdapter(
-  child: SizedBox(
-    width: axis == Axis.horizontal ? extent : null,
-    height: axis == Axis.vertical ? extent : null,
+  child: ElView(
+    style: ElStyle(width: axis == Axis.horizontal ? extent : null, height: axis == Axis.vertical ? extent : null),
     child: child,
   ),
 );
@@ -56,7 +57,7 @@ Widget _nested(
   ),
 );
 
-// 每笔 moveBy 都产生更新；同样的事件在官方 CustomScrollView 下也会消费第一笔 30px。
+// 每笔 moveBy 都产生更新；同样的事件在基础滚动视口 下也会消费第一笔 30px。
 Future<TestGesture> _drag(WidgetTester tester, List<double> steps, {Axis axis = Axis.vertical, Finder? on}) async {
   final gesture = await tester.startGesture(tester.getCenter(on ?? find.byKey(_innerKey)));
   for (final step in steps) {
@@ -121,12 +122,18 @@ Widget _withHeader(_Header header, ScrollController controller) => _app(
 
 void main() {
   group('官方滚动基线', () {
-    testWidgets('官方 CustomScrollView 对同一组拖拽事件的起始位移', (tester) async {
+    testWidgets('基础滚动视口 对同一组拖拽事件的起始位移', (tester) async {
       final controller = _controller();
       await tester.pumpWidget(
-        _app(CustomScrollView(controller: controller, physics: ClampingScrollPhysics(), slivers: [_box(1200)])),
+        _app(
+          Scrollable(
+            controller: controller,
+            physics: ClampingScrollPhysics(),
+            viewportBuilder: (_, offset) => Viewport(offset: offset, slivers: [_box(1200)]),
+          ),
+        ),
       );
-      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(CustomScrollView));
+      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scrollable));
       expect(controller.offset, closeTo(70, 0.01));
       await _release(tester, gesture);
     });
@@ -145,9 +152,9 @@ void main() {
             padding: EdgeInsets.all(10),
             spacing: 20,
             children: [
-              SizedBox(key: first, height: 300),
-              SizedBox(key: second, height: 300),
-              SizedBox(height: 300),
+              ElView(key: first, style: ElStyle(height: 300)),
+              ElView(key: second, style: ElStyle(height: 300)),
+              ElView(style: ElStyle(height: 300)),
             ],
           ),
         ),
@@ -158,7 +165,7 @@ void main() {
       // 内容总长 10 + 300 + 20 + 300 + 20 + 300 + 10，视口 400。
       expect(controller.position.maxScrollExtent, 560);
 
-      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(ElScroll));
+      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scrollable));
       expect(controller.offset, closeTo(70, 0.01));
       await _release(tester, gesture);
     });
@@ -220,7 +227,7 @@ void main() {
       final baseline = _controller();
       final inertia = await cancel(
         baseline,
-        _app(CustomScrollView(controller: baseline, physics: ClampingScrollPhysics(), slivers: [_box(1200)])),
+        _app(ElScroll.sliver(controller: baseline, physics: ClampingScrollPhysics(), slivers: [_box(1200)])),
       );
       expect(inertia, isPositive);
       final header = _Header()..collapsed = 50; // 页头已收满，不消费位移。
@@ -590,8 +597,13 @@ void main() {
     testWidgets('更换控制器沿用同一滚动位置', (tester) async {
       final first = _controller();
       final second = _controller();
-      Widget page(ScrollController controller) =>
-          _app(ElScroll.sliver(controller: controller, physics: ClampingScrollPhysics(), slivers: [_box(1200)]));
+      Widget page(ScrollController controller) => _app(
+        Scrollable(
+          controller: controller,
+          physics: ClampingScrollPhysics(),
+          viewportBuilder: (_, offset) => Viewport(offset: offset, slivers: [_box(1200)]),
+        ),
+      );
 
       await tester.pumpWidget(page(first));
       first.jumpTo(80);
@@ -606,7 +618,13 @@ void main() {
       final controller = ScrollController(initialScrollOffset: 150);
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        _app(ElScroll.sliver(controller: controller, physics: ClampingScrollPhysics(), slivers: [_box(1200)])),
+        _app(
+          Scrollable(
+            controller: controller,
+            physics: ClampingScrollPhysics(),
+            viewportBuilder: (_, offset) => Viewport(offset: offset, slivers: [_box(1200)]),
+          ),
+        ),
       );
       expect(controller.offset, 150);
     });

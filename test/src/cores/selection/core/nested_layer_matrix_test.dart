@@ -1,12 +1,12 @@
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/overlay.dart';
-import '../support/portal.dart';
-
+import '../../../../support/layout.dart';
 import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
+import '../support/overlay.dart';
+import '../support/portal.dart';
 
 const _pageTopKey = ValueKey('page-top');
 const _pageBottomKey = ValueKey('page-bottom');
@@ -217,7 +217,7 @@ ElTestPortalState _showRichPopover(WidgetTester tester, ElSelectionController co
               TextSpan(text: 'span '),
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
-                child: SizedBox(key: _richAtomKey, width: 8, height: 8),
+                child: ElView(key: _richAtomKey, style: ElStyle(width: 8, height: 8)),
               ),
               TextSpan(text: ' atom'),
             ],
@@ -237,9 +237,8 @@ ElTestPortalState _showVirtualPopover(
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(56, 72),
-    builder: (_) => SizedBox(
-      width: 300,
-      height: 120,
+    builder: (_) => ElView(
+      style: ElStyle(width: 300, height: 120),
       child: ElDocsSelection(
         controller: popoverController,
         child: ElScroll.sliver(
@@ -247,7 +246,7 @@ ElTestPortalState _showVirtualPopover(
           scrollCacheExtent: .pixels(0),
           physics: ClampingScrollPhysics(),
           slivers: [
-            SliverList.builder(
+            MountedSliver(
               itemCount: 40,
               itemBuilder: (context, index) => ElView(
                 key: _virtualRowKey(index),
@@ -267,7 +266,7 @@ SelectionParticipant _participant(WidgetTester tester, Key key) {
 }
 
 RenderSelectionView _rootOf(WidgetTester tester, Key key) {
-  return _participant(tester, key).selectionAppearance! as RenderSelectionView;
+  return _participant(tester, key).registrar! as RenderSelectionView;
 }
 
 TextRange? _rangeOf(WidgetTester tester, Key key) {
@@ -519,7 +518,7 @@ void main() {
 
     final root = _rootOf(tester, _virtualRowKey(1));
     final first = _participant(tester, _virtualRowKey(1));
-    expect(first.selectionAppearance!, same(root));
+    expect(first.registrar!, same(root));
 
     scrollController.jumpTo(640);
     await tester.pump();
@@ -532,7 +531,7 @@ void main() {
     await tester.pump();
     final remounted = _participant(tester, _virtualRowKey(1));
     expect(remounted, isNot(same(first)), reason: '销毁后新节点按普通挂载重新参与');
-    expect(remounted.selectionAppearance!, same(root));
+    expect(remounted.registrar!, same(root));
 
     final from = tester.getRect(find.byKey(_virtualRowKey(1))).centerLeft + const Offset(1, 0);
     final to = tester.getRect(find.byKey(_virtualRowKey(2))).centerRight - const Offset(1, 0);

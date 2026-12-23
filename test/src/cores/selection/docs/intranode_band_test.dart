@@ -1,10 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElDocsSelection, ElStyle, ElView;
-
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
@@ -61,10 +59,10 @@ void main() {
   testWidgets('纯文本多行：选中窗口变化行带不变', (tester) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: .topLeft,
-          child: SizedBox(
-            width: 200,
+        home: ElView(
+          style: ElStyle(alignment: .topLeft),
+          child: ElView(
+            style: ElStyle(width: 200),
             child: ElDocsSelection(
               child: const ElView(
                 style: ElStyle(fontSize: 13, lineHeight: 1.55),
@@ -82,10 +80,10 @@ void main() {
   testWidgets('富文本多 span（vitepress 语法高亮形态）：选中窗口变化行带不变', (tester) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: .topLeft,
-          child: SizedBox(
-            width: 300,
+        home: ElView(
+          style: ElStyle(alignment: .topLeft),
+          child: ElView(
+            style: ElStyle(width: 300),
             child: ElDocsSelection(
               child: const ElView(
                 style: ElStyle(fontSize: 13, lineHeight: 1.55),
@@ -143,10 +141,10 @@ void main() {
   testWidgets('逐行窗口扫描：每一行在"仅本行"与"从行 0 选到本行"两窗口下带恒定', (tester) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: Align(
-          alignment: .topLeft,
-          child: SizedBox(
-            width: 200,
+        home: ElView(
+          style: ElStyle(alignment: .topLeft),
+          child: ElView(
+            style: ElStyle(width: 200),
             child: ElDocsSelection(
               child: const ElView(
                 style: ElStyle(fontSize: 13, lineHeight: 1.55),

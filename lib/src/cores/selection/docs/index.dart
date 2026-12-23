@@ -3,28 +3,26 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
-import '../../scroll/internal/sliver/render.dart' show RenderNaturalSliver, SliverSelectionObserver;
-import '../../scroll/internal/viewport.dart' show ScrollViewport;
+import '../../../components/index.dart' show ElComponentProvider;
+import '../../../official_widgets.dart';
 import '../../div/event/dispatcher.dart';
-
 import '../../div/event/event.dart';
-
 import '../../div/render/scroll_cursor_freeze.dart';
 import '../../div/text/engine.dart' show CjkRun;
-
+import '../../scroll/internal/sliver/render.dart' show RenderNaturalSliver, SliverSelectionObserver;
+import '../../scroll/internal/viewport.dart' show ScrollViewport;
 import '../core/core.dart';
 import '../core/geometry.dart';
 import '../core/host.dart';
 import '../core/session.dart';
+
 part 'controller.dart';
 part 'backend.dart';
 part 'model.dart';
@@ -33,27 +31,42 @@ part 'render.dart';
 part 'resolver.dart';
 
 /// 文档选中组件
-class ElDocsSelection extends StatefulWidget {
-  /// 创建类似浏览器的文档选中区域
-  const ElDocsSelection({
-    super.key,
-    required this.child,
-    this.enabled = true,
-    this.controller,
-    this.onSelectionChanged,
-  });
-
-  /// 被包裹的子树。
-  final Widget child;
-
-  /// 是否启用选中能力（整棵子树级）。
-  final bool enabled;
-
-  /// 外部控制器。
-  final ElSelectionController? controller;
-
-  /// 选区变化回调。null 表示清空。
-  final ValueChanged<String?>? onSelectionChanged;
+class const ElDocsSelection({
+  super.key,
+  required final Widget child,
+  final bool enabled = true,
+  final ElSelectionController? controller,
+  final ValueChanged<String?>? onSelectionChanged,
+  final double dragThreshold = 4,
+  final Duration? longPressDelay,
+  final LongPressSelection longPressSelection = .word,
+  final double longPressAutoScrollThreshold = 100,
+  final bool clearOnTapOutside = true,
+  final bool clearOnEsc = true,
+  final bool? longPressHaptics,
+  final bool handleHaptics = false,
+  final ElSelectionAutoScrollConfig? touchAutoScroll,
+  final ElSelectionAutoScrollConfig? mouseAutoScroll,
+  final double? verticalAutoScrollBeltExtent,
+  final double? horizontalAutoScrollBeltExtent,
+  final bool? showHandles,
+  final bool? showToolbar,
+  final bool showMagnifier = true,
+  final bool contextMenuEnabled = true,
+  final bool? hideHandlesWhileScrolling,
+  final bool? hideDraggedHandle,
+  final bool? hideHandleBehindMagnifier,
+  final Set<PointerDeviceKind>? handleDragDevices,
+}) extends StatefulWidget {
+  this
+    : assert(
+        verticalAutoScrollBeltExtent == null ||
+            verticalAutoScrollBeltExtent >= 0 && verticalAutoScrollBeltExtent < double.infinity,
+      ),
+      assert(
+        horizontalAutoScrollBeltExtent == null ||
+            horizontalAutoScrollBeltExtent >= 0 && horizontalAutoScrollBeltExtent < double.infinity,
+      );
 
   @override
   State<ElDocsSelection> createState() => _SelectionViewState();
@@ -124,10 +137,14 @@ class _SelectionViewState extends State<ElDocsSelection> {
     );
   }
 
-  Offset _chromeGlobalToLocal(Offset global) {
-    const pad = Offset(selectionChromeOverflowPad, selectionChromeOverflowPad);
-    final transform = _render?.endpointsGlobalToLocalTransform;
-    return transform == null ? global + pad : MatrixUtils.transformPoint(transform, global) + pad;
+  // 渲染树只传来源标识。外层宿主在 Widget 层取得起手根的控件和主题。
+  static final _sources = Expando<SelectionFeedback>();
+  Object _source = Object();
+  SelectionFeedback? _feedback() => _sources[_render?._currentSource ?? _source];
+
+  Offset _local(Offset global) {
+    final inverse = _render?._endpointInverse;
+    return inverse == null ? global : MatrixUtils.transformPoint(inverse, global);
   }
 
   KeyEventResult _handleRootKeyEvent(FocusNode node, KeyEvent event) =>
@@ -137,39 +154,51 @@ class _SelectionViewState extends State<ElDocsSelection> {
   Widget build(BuildContext context) {
     final enabled = widget.enabled && !SelectionTextBoundary.blocks(context);
     final layer = Overlay.maybeOf(context);
-    final behavior = ElSelectionConfiguration.of(context);
-    final visibility = (
-      handles: behavior.showHandles != false,
-      magnifier: behavior.showMagnifier != false,
-      toolbar: behavior.showToolbar != false,
-      contextMenu: behavior.contextMenuEnabled,
-    );
+    final components = ElComponentProvider.of(context);
     final colors = resolveSelectionColors(context);
+    final look = (
+      context: context,
+      components: components,
+      handles: widget.showHandles,
+      toolbar: widget.showToolbar,
+      magnifier: widget.showMagnifier,
+      menu: widget.contextMenuEnabled,
+      dragged: widget.hideDraggedHandle,
+      scrolling: widget.hideHandlesWhileScrolling,
+      behind: widget.hideHandleBehindMagnifier,
+      devices: widget.handleDragDevices,
+    );
+    if (_sources[_source] != look) _sources[_source = Object()] = look;
+    ElSelectionAutoScrollConfig scroll(ElSelectionAutoScrollConfig curve) => curve.withBeltExtents(
+      vertical: widget.verticalAutoScrollBeltExtent,
+      horizontal: widget.horizontalAutoScrollBeltExtent,
+    );
     final policy = SelectionSessionPolicy(
-      behavior: behavior,
-      dragThreshold: behavior.resolveDragThreshold(context),
-      longPressDelay: behavior.resolveLongPressDelay(context),
-      longPressSelection: behavior.resolveLongPressSelection(context),
-      longPressAutoScrollThreshold: behavior.resolveLongPressAutoScrollThreshold(context),
-      clearOnTapOutside: behavior.resolveClearOnTapOutside(context),
-      clearOnEsc: behavior.resolveClearOnEsc(context),
-      enableContextMenu: behavior.contextMenuEnabled,
-      longPressHaptics: behavior.resolveLongPressHaptics(context),
-      handleHaptics: behavior.resolveHandleHaptics(context),
-      touchAutoScroll: behavior.resolveTouchAutoScroll(context),
-      mouseAutoScroll: behavior.resolveMouseAutoScroll(context),
+      dragThreshold: widget.dragThreshold,
+      longPressDelay:
+          widget.longPressDelay ??
+          (defaultTargetPlatform == TargetPlatform.iOS ? const Duration(milliseconds: 500) : touchLongPressDelay),
+      longPressSelection: widget.longPressSelection,
+      longPressAutoScrollThreshold: widget.longPressAutoScrollThreshold,
+      clearOnTapOutside: widget.clearOnTapOutside,
+      clearOnEsc: widget.clearOnEsc,
+      enableContextMenu: widget.contextMenuEnabled && components.contextMenuContentBuilder != null,
+      longPressHaptics: widget.longPressHaptics ?? mobileSelectionPlatform,
+      handleHaptics: widget.handleHaptics,
+      touchAutoScroll: scroll(widget.touchAutoScroll ?? ElSelectionAutoScrollConfig.touch),
+      mouseAutoScroll: scroll(widget.mouseAutoScroll ?? ElSelectionAutoScrollConfig.documentMouse),
     );
     _rootFocusNode.canRequestFocus = enabled;
     return SelectionHost(
       session: _render?.session,
       handleColor: colors.background.withAlpha(255),
       enabled: enabled,
-      visibility: visibility,
-      visibilityListenable: _render?.chromeVisibilityListenable,
+      feedback: _feedback,
+      sourceChanges: _render?._sourceChanges,
       actions: _actions,
       actionsListenable: _render?.selectionChanges,
       tapRegionGroupId: _rootFocusNode,
-      globalToLocal: _chromeGlobalToLocal,
+      globalToLocal: _local,
       child: Focus(
         focusNode: _rootFocusNode,
         includeSemantics: false,
@@ -179,18 +208,12 @@ class _SelectionViewState extends State<ElDocsSelection> {
           onTapOutside: (_) {
             if (_rootFocusNode.hasPrimaryFocus) _rootFocusNode.unfocus();
           },
-          child: SelectionRenderWidget(
-            selectionLayer: layer,
-            policy: policy,
-            chromeVisibility: visibility,
-            selectionColor: colors.background,
-            selectionTextColor: colors.foreground,
-            enabled: enabled,
-            controller: widget.controller,
-            onSelectionChanged: widget.onSelectionChanged,
-            onRenderAttached: _attachRender,
-            onRenderDetached: _detachRender,
-            rootFocusNode: _rootFocusNode,
+          child: _DocumentView(
+            this,
+            layer,
+            policy,
+            enabled,
+            colors,
             child: DefaultSelectionStyle(selectionColor: colors.background, child: widget.child),
           ),
         ),
@@ -199,85 +222,43 @@ class _SelectionViewState extends State<ElDocsSelection> {
   }
 }
 
-/// 文档内容与公共会话之间的渲染桥，配置作为一个整体传递。
-class SelectionRenderWidget extends SingleChildRenderObjectWidget {
-  const SelectionRenderWidget({
-    super.key,
-    required super.child,
-    required this.selectionLayer,
-    required this.policy,
-    this.chromeVisibility = defaultSelectionChromeVisibility,
-    required this.selectionColor,
-    required this.selectionTextColor,
-    required this.enabled,
-    required this.controller,
-    required this.onSelectionChanged,
-    required this.onRenderAttached,
-    required this.onRenderDetached,
-    required this.rootFocusNode,
-  });
-
-  final Object? selectionLayer;
-  final SelectionSessionPolicy policy;
-  final SelectionChromeVisibility chromeVisibility;
-  final Color selectionColor;
-  final Color? selectionTextColor;
-  final bool enabled;
-  final ElSelectionController? controller;
-  final ValueChanged<String?>? onSelectionChanged;
-  final void Function(RenderSelectionView) onRenderAttached;
-  final VoidCallback onRenderDetached;
-  final FocusNode? rootFocusNode;
+class const _DocumentView(
+  final _SelectionViewState owner,
+  final Object? layer,
+  final SelectionSessionPolicy policy,
+  final bool enabled,
+  final ({Color background, Color? foreground}) colors, {
+  required super.child,
+}) extends SingleChildRenderObjectWidget {
+  @override
+  RenderSelectionView createRenderObject(BuildContext context) {
+    final render = RenderSelectionView(
+      selectionLayer: layer,
+      policy: policy,
+      selectionColor: colors.background,
+      selectionTextColor: colors.foreground,
+      enabled: enabled,
+      controller: owner.widget.controller,
+      onSelectionChanged: owner.widget.onSelectionChanged,
+      rootFocusNode: owner._rootFocusNode,
+    ).._source = owner._source;
+    owner._attachRender(render);
+    return render;
+  }
 
   @override
-  RenderSelectionView createRenderObject(BuildContext context) => RenderSelectionView(
-    selectionLayer: selectionLayer,
-    policy: policy,
-    chromeVisibility: chromeVisibility,
-    selectionColor: selectionColor,
-    selectionTextColor: selectionTextColor,
-    enabled: enabled,
-    controller: controller,
-    onSelectionChanged: onSelectionChanged,
-    rootFocusNode: rootFocusNode,
-  );
-
-  @override
-  void updateRenderObject(BuildContext context, RenderSelectionView renderObject) {
-    renderObject
-      ..selectionLayer = selectionLayer
-      ..selectionPolicy = policy
-      ..chromeVisibility = chromeVisibility
-      ..selectionColor = selectionColor
-      ..selectionTextColor = selectionTextColor
+  void updateRenderObject(BuildContext context, RenderSelectionView render) {
+    render
+      ..selectionLayer = layer
+      ..session.policy = policy
+      .._source = owner._source
+      ..selectionColor = colors.background
+      ..selectionTextColor = colors.foreground
       ..enabled = enabled
-      ..controller = controller
-      ..onSelectionChanged = onSelectionChanged
-      ..rootFocusNode = rootFocusNode;
+      ..controller = owner.widget.controller
+      ..onSelectionChanged = owner.widget.onSelectionChanged;
   }
 
   @override
-  SingleChildRenderObjectElement createElement() => _SelectionRenderElement(this);
-}
-
-class _SelectionRenderElement extends SingleChildRenderObjectElement {
-  _SelectionRenderElement(SelectionRenderWidget super.widget);
-
-  @override
-  void mount(Element? parent, Object? newSlot) {
-    super.mount(parent, newSlot);
-    (widget as SelectionRenderWidget).onRenderAttached(renderObject as RenderSelectionView);
-  }
-
-  @override
-  void update(SelectionRenderWidget newWidget) {
-    super.update(newWidget);
-    newWidget.onRenderAttached(renderObject as RenderSelectionView);
-  }
-
-  @override
-  void unmount() {
-    (widget as SelectionRenderWidget).onRenderDetached();
-    super.unmount();
-  }
+  void didUnmountRenderObject(RenderSelectionView renderObject) => owner._detachRender();
 }

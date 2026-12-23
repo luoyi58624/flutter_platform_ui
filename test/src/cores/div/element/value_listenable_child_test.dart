@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
 void main() {
@@ -45,7 +46,7 @@ void main() {
     expect(counts.work, (0, 0, 0));
     expect(tester.takeException(), isNull);
     semantics.dispose();
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(TestBox(width: 0, height: 0));
   });
 
   testWidgets('同源不重复订阅，换源、普通 child 和卸载都释放旧监听', (tester) async {
@@ -86,7 +87,7 @@ void main() {
     await tester.pumpWidget(scene(second));
     expect(second.listenerCount, 1);
     expect((render.content as TextEngine?)!.painterForTest.text!.toPlainText(), '已退订');
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(TestBox(width: 0, height: 0));
     expect(first.listenerCount, 0);
     expect(second.listenerCount, 0);
     expect(first.disposed, isFalse);
@@ -126,7 +127,7 @@ void main() {
     expect((render.content as TextEngine?)!.painterForTest.textScaler.scale(10), 20);
     expect(tester.renderObject(find.byKey(key)), same(render));
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(TestBox(width: 0, height: 0));
   });
 
   testWidgets('动态独立图标不缩放，切回文字恢复环境缩放', (tester) async {
@@ -174,7 +175,7 @@ void main() {
     expect(render.size, reference.size);
     expect(source.listenerCount, 1);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(TestBox(width: 0, height: 0));
   });
 
   testWidgets('文字和 Widget、WidgetSpan 切换时同步维护实际子树', (tester) async {
@@ -186,7 +187,7 @@ void main() {
     await tester.pumpWidget(_scene(ElView(key: key, style: ElStyle(width: 240, fontSize: 14), child: source)));
     final render = tester.renderObject<ElRenderView>(find.byKey(key));
 
-    source.value = SizedBox(key: boxKey, width: 32, height: 18);
+    source.value = TestBox(key: boxKey, width: 32, height: 18);
     await tester.pump();
     expect(find.byKey(boxKey), findsOneWidget);
     expect(render.childCount, 1);
@@ -195,7 +196,7 @@ void main() {
     source.value = TextSpan(
       children: [
         TextSpan(text: '前'),
-        WidgetSpan(child: SizedBox(key: inlineKey, width: 14, height: 10)),
+        WidgetSpan(child: TestBox(key: inlineKey, width: 14, height: 10)),
         TextSpan(text: '后'),
       ],
     );
@@ -214,7 +215,7 @@ void main() {
     expect((render.content as TextEngine?)!.painterForTest.text!.toPlainText(), '恢复纯文字');
     expect(source.listenerCount, 1);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(TestBox(width: 0, height: 0));
   });
 
   testWidgets('GlobalKey 换父期间改值，激活后读到最新值且继续直接更新', (tester) async {
@@ -226,8 +227,8 @@ void main() {
     Widget scene(bool moved) => _scene(
       Row(
         children: [
-          SizedBox(width: 200, child: moved ? null : view),
-          SizedBox(width: 200, child: moved ? view : null),
+          TestBox(width: 200, child: moved ? null : view),
+          TestBox(width: 200, child: moved ? view : null),
         ],
       ),
     );
@@ -248,7 +249,7 @@ void main() {
     await tester.pump();
     expect((render.content as TextEngine?)!.painterForTest.text!.toPlainText(), '移动后仍直接更新');
     expect(counts.work, (0, 0, 0));
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(TestBox(width: 0, height: 0));
     expect(source.listenerCount, 0);
     expect(tester.takeException(), isNull);
   });
@@ -259,7 +260,7 @@ void main() {
       key: key,
       counts: counts,
       style: ElStyle(width: 80, height: 40, textOptions: ElTextOptions(locale: Locale('ja')), wordSpacing: 2),
-      child: SizedBox(width: 20, height: 20),
+      child: TestBox(width: 20, height: 20),
     );
     await tester.pumpWidget(_scene(view));
     final render = tester.renderObject<ElRenderView>(find.byKey(key));
@@ -290,7 +291,7 @@ void main() {
       final render = tester.renderObject<ElRenderView>(find.byKey(key));
       final previous = render.content;
       expect(previous, isA<TextEngine>());
-      source.value = widgetChild ? SizedBox(width: 12, height: 12) : null;
+      source.value = widgetChild ? TestBox(width: 12, height: 12) : null;
       await tester.pump();
       expect(render.content, isNull);
       expect(selectionParticipantOf(render), isNull);
@@ -318,7 +319,7 @@ Widget _scene(Widget child, {double scale = 1, bool bold = false}) => Directiona
   textDirection: .ltr,
   child: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(scale), boldText: bold),
-    child: Align(alignment: .topLeft, child: child),
+    child: TestFrame(alignment: .topLeft, child: child),
   ),
 );
 

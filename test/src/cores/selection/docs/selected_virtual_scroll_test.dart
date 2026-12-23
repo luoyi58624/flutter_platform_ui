@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../../div/support/view_test_api.dart';
 
 void main() {
@@ -22,7 +23,7 @@ void main() {
                   child: ElScroll.sliver(
                     controller: scroll,
                     slivers: [
-                      SliverList.builder(
+                      MountedSliver(
                         itemCount: 500,
                         itemBuilder: (context, index) =>
                             ElView(key: ValueKey(index), style: ElStyle(height: 40), child: 'row $index'),

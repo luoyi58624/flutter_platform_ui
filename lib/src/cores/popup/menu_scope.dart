@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart'
     show GestureBinding, PointerDownEvent, PointerEvent, PointerRoute, PointerScrollEvent, PointerPanZoomStartEvent;
-import 'package:flutter/widgets.dart';
+import '../../official_widgets.dart';
 
 /// 同一条菜单链共享外部点击区域、关闭入口和悬停通知。
 class MenuScope extends InheritedWidget {

@@ -1,8 +1,7 @@
-import 'package:base_ui/base_ui.dart' show ElSemantics, ElView;
 
 import 'dart:ui' show SemanticsFlags;
 
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/semantics.dart';

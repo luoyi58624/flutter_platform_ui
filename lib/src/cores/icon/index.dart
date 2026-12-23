@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import '../../official_widgets.dart';
 
 import '../div/icon/engine.dart' show VectorIconData;
 import '../div/index.dart' show ElView;
@@ -181,4 +181,41 @@ class ElIcon extends StatelessWidget {
       child: child ?? const IconData(0x20),
     );
   }
+}
+
+/// 当前组件预设的通用图标，通过 `ElComponentProvider.of(context).icons` 读取。
+///
+/// 返回 `IconData` 或 `ElIcon`，可直接传给按钮或 `ElView.child`，无需再包装。
+abstract class ElPlatformIcons {
+  const ElPlatformIcons();
+
+  /// 返回上一页。
+  Object get back;
+
+  /// 前往下一层，例如列表行尾的导航箭头。
+  Object get forward;
+
+  /// 关闭当前窗口、面板或弹层。
+  Object get close;
+
+  /// 打开导航菜单或抽屉。
+  Object get menu;
+
+  /// 显示更多操作。
+  Object get more;
+
+  /// 搜索内容。
+  Object get search;
+
+  /// 新增一项。
+  Object get add;
+
+  /// 确认操作或标记已选项。
+  Object get check;
+
+  /// 展开折叠内容或打开下拉菜单。
+  Object get expand;
+
+  /// 收起展开的内容。
+  Object get collapse;
 }

@@ -1,8 +1,7 @@
-import 'package:base_ui/base_ui.dart' show ElBreakpoint, ElBreakpointContextExt, ElBreakpointData, ElStyle, ElView;
-import 'package:flutter/widgets.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:base_ui/src/cores/div/render/view.dart' show ElRenderView;
+import '../../../../../support/layout.dart';
 
 class _SecondaryFlutterView extends TestFlutterView {
   _SecondaryFlutterView({
@@ -65,7 +64,7 @@ void main() {
                 child: Builder(
                   builder: (context) {
                     observedSm[localKey] = context.sm;
-                    return const SizedBox(width: 80, height: 40);
+                    return const TestBox(width: 80, height: 40);
                   },
                 ),
               ),

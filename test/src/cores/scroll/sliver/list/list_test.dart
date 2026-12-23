@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElSliverList, ElText, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart'
     show BoxHitTestResult, Constraints, PaintingContext, RenderProxyBox, ScrollCacheExtent;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../support/layout.dart';
 import '../../../div/support/el_finders.dart' show ElTextFinders;
 import '../../../div/support/el_test_app.dart';
 
@@ -26,7 +26,7 @@ Widget _page(
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: CustomScrollView(
+    child: ElScroll.sliver(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
@@ -84,7 +84,7 @@ class _ProbeItemState extends State<_ProbeItem> {
     widget.record.builds++;
     return _LayoutProbe(
       record: widget.record,
-      child: SizedBox(
+      child: TestBox(
         width: 120,
         height: widget.height,
         child: ElView(
@@ -180,7 +180,7 @@ void main() {
             for (var index = 0; index < records.length; index++)
               _RepaintLayoutProbe(
                 record: records[index],
-                child: SizedBox(width: 120, height: 80, child: ElText('图层 $index')),
+                child: TestBox(width: 120, height: 80, child: ElText('图层 $index')),
               ),
           ],
         ),
@@ -219,7 +219,7 @@ void main() {
     var factories = 0;
     await tester.pumpWidget(
       _page(controller, [
-        SliverToBoxAdapter(child: SizedBox(height: 30)),
+        SliverToBoxAdapter(child: ElView(style: ElStyle(height: 30))),
         ElSliverList(
           spacing: 10,
           children: [
@@ -232,7 +232,7 @@ void main() {
           maxRecycledItems: 2,
           itemBuilder: (_, index) {
             factories++;
-            return SizedBox(
+            return TestBox(
               height: 40,
               child: ValueListenableBuilder<int>(
                 valueListenable: index,
@@ -244,7 +244,9 @@ void main() {
             );
           },
         ),
-        SliverToBoxAdapter(child: SizedBox(key: ValueKey('混排尾部'), height: 50)),
+        SliverToBoxAdapter(
+          child: ElView(key: ValueKey('混排尾部'), style: ElStyle(height: 50)),
+        ),
       ]),
     );
     await _settle(tester);
@@ -284,7 +286,7 @@ void main() {
     expect([for (final record in records) record.work], before);
     expect(records.map((record) => record.mounts), everyElement(1));
 
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     expect(records.map((record) => record.disposals), everyElement(1));
     expect(tester.takeException(), isNull);
   });
@@ -349,7 +351,7 @@ void main() {
     }
 
     expect(taps, [20, 40]);
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     expect(records.map((record) => record.disposals), everyElement(1));
     expect(records.map((record) => record.renderDisposals), everyElement(1));
     expect(tester.takeException(), isNull);
@@ -362,7 +364,7 @@ void main() {
     final sizes = [Size(100, 40), Size(140, 60), Size(80, 30)];
     await tester.pumpWidget(
       _page(controller, [
-        SliverToBoxAdapter(child: SizedBox(height: 20)),
+        SliverToBoxAdapter(child: ElView(style: ElStyle(height: 20))),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(10, 12, 14, 16),
           sliver: ElSliverList(
@@ -370,16 +372,17 @@ void main() {
             center: true,
             children: [
               for (var index = 0; index < sizes.length; index++)
-                SizedBox(
+                ElView(
                   key: keys[index],
-                  width: sizes[index].width,
-                  height: sizes[index].height,
-                  child: ElView(event: ElEvent(onTap: (_) => taps.add(index))),
+                  style: ElStyle(width: sizes[index].width, height: sizes[index].height),
+                  event: ElEvent(onTap: (_) => taps.add(index)),
                 ),
             ],
           ),
         ),
-        SliverToBoxAdapter(child: SizedBox(key: ValueKey('自然后续'), height: 100)),
+        SliverToBoxAdapter(
+          child: ElView(key: ValueKey('自然后续'), style: ElStyle(height: 100)),
+        ),
       ]),
     );
     await _settle(tester);
@@ -407,17 +410,15 @@ void main() {
     final controller = _setup(tester);
     final taps = <int>[];
     final children = [
-      SizedBox(
+      ElView(
         key: ValueKey('RTL 一'),
-        width: 80,
-        height: 40,
-        child: ElView(event: ElEvent(onTap: (_) => taps.add(0))),
+        style: ElStyle(width: 80, height: 40),
+        event: ElEvent(onTap: (_) => taps.add(0)),
       ),
-      SizedBox(
+      ElView(
         key: ValueKey('RTL 二'),
-        width: 120,
-        height: 60,
-        child: ElView(event: ElEvent(onTap: (_) => taps.add(1))),
+        style: ElStyle(width: 120, height: 60),
+        event: ElEvent(onTap: (_) => taps.add(1)),
       ),
     ];
     Widget page(bool center) =>
@@ -449,17 +450,15 @@ void main() {
             spacing: 5,
             center: true,
             children: [
-              SizedBox(
+              ElView(
                 key: ValueKey('反向一'),
-                width: 180,
-                height: 50,
-                child: ElView(event: ElEvent(onTap: (_) => taps.add(0))),
+                style: ElStyle(width: 180, height: 50),
+                event: ElEvent(onTap: (_) => taps.add(0)),
               ),
-              SizedBox(
+              ElView(
                 key: ValueKey('反向二'),
-                width: 180,
-                height: 70,
-                child: ElView(event: ElEvent(onTap: (_) => taps.add(1))),
+                style: ElStyle(width: 180, height: 70),
+                event: ElEvent(onTap: (_) => taps.add(1)),
               ),
             ],
           ),
@@ -494,9 +493,12 @@ void main() {
       children: [
         ValueListenableBuilder<double>(
           valueListenable: height,
-          builder: (_, value, _) => SizedBox(key: ValueKey('动态高度'), width: 120, height: value),
+          builder: (_, value, _) => ElView(
+            key: ValueKey('动态高度'),
+            style: ElStyle(width: 120, height: value),
+          ),
         ),
-        SizedBox(key: ValueKey('固定尺寸'), width: 160, height: 50),
+        ElView(key: ValueKey('固定尺寸'), style: ElStyle(width: 160, height: 50)),
         ElText(
           List.filled(10, 'natural width').join(' '),
           key: ValueKey('自然换行'),
@@ -505,7 +507,12 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      _page(controller, [resident, SliverToBoxAdapter(child: SizedBox(key: ValueKey('动态后续'), height: 60))]),
+      _page(controller, [
+        resident,
+        SliverToBoxAdapter(
+          child: ElView(key: ValueKey('动态后续'), style: ElStyle(height: 60)),
+        ),
+      ]),
     );
     await _settle(tester);
     final beforeTextHeight = tester.getSize(find.byKey(ValueKey('自然换行'))).height;

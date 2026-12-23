@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
-
 import '../../components/index.dart' show ElComponentProvider;
+import '../../official_widgets.dart';
+import '../div/index.dart' show ElView, ElStyle;
 import '../menu/index.dart' show ElMenu, ElMenuItem, ElMenuStyle;
 import '../popup/hover_intent.dart' show ElHoverIntent;
 import '../popup/index.dart' show ElPopup, ElPopupState, ElPopupTrigger;
@@ -57,7 +57,7 @@ class const ElContextMenu({
       triggers: triggers ?? const {.rightClick, .longPress},
       onOpening: (_) => builder != null || menus?.isNotEmpty == true,
       onOpenChanged: onOpenChanged,
-      transition: transition ?? components.contextMenuTransitionBuilder(context),
+      transition: transition ?? components.contextMenuTransitionBuilder?.call(context),
       popupBuilder: popupBuilder,
       builder: builder ?? _buildMenu,
       child: child,
@@ -66,12 +66,13 @@ class const ElContextMenu({
 
   Widget _buildMenu(BuildContext context) {
     final items = menus;
-    if (items == null || items.isEmpty) return const SizedBox.shrink();
+    if (items == null || items.isEmpty) return const ElView(style: ElStyle(width: 0, height: 0));
     return ElMenu(
       items: items,
       hoverIntent: hoverIntent,
       viewportPadding: viewportPadding,
-      style: ElComponentProvider.of(context).menuStyleBuilder(context).merge(style),
+      style:
+          ElComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const ElMenuStyle(),
       onClose: ElPopup.of(context).close,
     );
   }

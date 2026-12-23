@@ -1,6 +1,5 @@
-import 'package:base_ui/src/cores/div/index.dart' show ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/widgets/child_size_builder.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,9 +10,15 @@ void main() {
     addTearDown(next.dispose);
     Widget build(bool transfer) => Column(
       children: [
-        Focus(focusNode: next, child: SizedBox.square(dimension: 10)),
+        Focus(
+          focusNode: next,
+          child: ElView(style: ElStyle(width: 10, height: 10)),
+        ),
         ElChildSizeBuilder(
-          child: ElView(focusNode: old, child: SizedBox.square(dimension: 20)),
+          child: ElView(
+            focusNode: old,
+            child: ElView(style: ElStyle(width: 20, height: 20)),
+          ),
           builder: (_, child) {
             if (transfer) next.requestFocus();
             return child;
@@ -33,10 +38,14 @@ void main() {
   testWidgets('只用于测量的隐藏 child 不保留焦点', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    Widget build(bool show) => Center(
+    Widget build(bool show) => ElView(
+      style: ElStyle(alignment: Alignment.center),
       child: ElChildSizeBuilder(
-        child: ElView(focusNode: node, child: SizedBox.square(dimension: 20)),
-        builder: (_, child) => show ? child : SizedBox.shrink(),
+        child: ElView(
+          focusNode: node,
+          child: ElView(style: ElStyle(width: 20, height: 20)),
+        ),
+        builder: (_, child) => show ? child : ElView(style: ElStyle(width: 0, height: 0)),
       ),
     );
     await tester.pumpWidget(build(true));
@@ -53,12 +62,20 @@ void main() {
     addTearDown(node.dispose);
     Widget build(bool show) => Column(
       children: [
-        if (show) Focus(focusNode: node, child: SizedBox.square(dimension: 10)),
+        if (show)
+          Focus(
+            focusNode: node,
+            child: ElView(style: ElStyle(width: 10, height: 10)),
+          ),
         ElChildSizeBuilder(
           key: ValueKey('measure'),
-          child: SizedBox.square(dimension: show ? 20 : 30),
-          builder: (size, _) =>
-              SizedBox.fromSize(key: ValueKey('result'), size: size),
+          child: ElView(
+            style: ElStyle(width: show ? 20 : 30, height: show ? 20 : 30),
+          ),
+          builder: (size, _) => ElView(
+            key: ValueKey('result'),
+            style: ElStyle(width: size.width, height: size.height),
+          ),
         ),
       ],
     );
@@ -74,11 +91,14 @@ void main() {
   testWidgets('测量后继续展示同一个 child 时保留其焦点', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    Widget build(double size) => Center(
+    Widget build(double size) => ElView(
+      style: ElStyle(alignment: Alignment.center),
       child: ElChildSizeBuilder(
         child: Focus(
           focusNode: node,
-          child: SizedBox.square(dimension: size),
+          child: ElView(
+            style: ElStyle(width: size, height: size),
+          ),
         ),
         builder: (_, child) => child,
       ),

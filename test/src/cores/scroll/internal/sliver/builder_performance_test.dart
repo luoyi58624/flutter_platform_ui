@@ -1,9 +1,10 @@
 import 'dart:convert';
 
-import 'package:base_ui/base_ui.dart' show ElSliverGrid, ElSliverList, ElText;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../../support/layout.dart';
 
 class _Work {
   int builds = 0;
@@ -64,8 +65,8 @@ void main() {
           work.builds++;
           return _Probe(
             work,
-            child: SizedBox(
-              height: 72,
+            child: ElView(
+              style: ElStyle(height: 72),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -78,9 +79,9 @@ void main() {
         }
 
         final sliver = switch (mode) {
-          'official-list' => SliverList.builder(itemCount: 1000, itemBuilder: item),
+          'official-list' => MountedSliver(itemCount: 1000, itemBuilder: item),
           'builder-list' => ElSliverList.builder(itemCount: 1000, itemBuilder: item),
-          'official-grid' => SliverGrid.builder(
+          'official-grid' => MountedSliver(
             itemCount: 1000,
             itemBuilder: item,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 72),
@@ -90,7 +91,7 @@ void main() {
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: CustomScrollView(
+            child: ElScroll.sliver(
               controller: controller,
               scrollCacheExtent: ScrollCacheExtent.pixels(250),
               slivers: [_TimedSliver(work, child: sliver)],
@@ -123,7 +124,7 @@ void main() {
           'sliver_layout_median_us': work.sliverMicros[work.sliverMicros.length ~/ 2],
         };
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(SizedBox.shrink());
+        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
         controller.dispose();
       }
       // 计数是稳定回归门槛；无头 debug 的墙钟结果只用于同环境对照，不冒充设备帧时间。

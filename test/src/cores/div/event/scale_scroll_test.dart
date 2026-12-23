@@ -1,8 +1,8 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElView;
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
+import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 void main() {
@@ -112,45 +112,51 @@ Future<void> _move(WidgetTester tester, TestGesture gesture, Offset position) as
 Future<_ScrollScaleHost> _pumpHost(WidgetTester tester) async {
   final host = _ScrollScaleHost();
   addTearDown(() async {
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(TestBox(width: 0, height: 0));
     host.controller.dispose();
   });
   await tester.pumpWidget(
     ElTestApp(
-      home: Align(
+      home: TestFrame(
         alignment: .topLeft,
-        child: SizedBox(
+        child: TestBox(
           width: 320,
           height: 400,
-          child: SingleChildScrollView(
+          child: ElScroll(
             controller: host.controller,
             physics: ClampingScrollPhysics(),
-            child: Column(
-              children: [
-                SizedBox(height: host.initialScrollOffset),
-                ElView(
-                  key: host.stageKey,
-                  style: .new(width: 320, height: 320, alignment: .center),
-                  event: ElEvent(
-                    onPointerDown: (_) => host.pointerDowns++,
-                    onTap: (_) {},
-                    onTapCancel: (_) => host.tapCancels++,
-                    onScaleStart: (event) {
-                      host.scalePhases.add('scaleStart');
-                      host.startPointerCounts.add(event.pointerCount);
-                    },
-                    onScaleUpdate: (event) {
-                      host.scalePhases.add('scaleUpdate');
-                      host.scales.add(event.scale);
-                    },
-                    onScaleEnd: (event) => host.scalePhases.add('scaleEnd'),
-                    onScaleCancel: (event) => host.scalePhases.add('scaleCancel'),
+            children: [
+              Column(
+                children: [
+                  TestBox(height: host.initialScrollOffset),
+                  ElView(
+                    key: host.stageKey,
+                    style: .new(width: 320, height: 320, alignment: .center),
+                    event: ElEvent(
+                      onPointerDown: (_) => host.pointerDowns++,
+                      onTap: (_) {},
+                      onTapCancel: (_) => host.tapCancels++,
+                      onScaleStart: (event) {
+                        host.scalePhases.add('scaleStart');
+                        host.startPointerCounts.add(event.pointerCount);
+                      },
+                      onScaleUpdate: (event) {
+                        host.scalePhases.add('scaleUpdate');
+                        host.scales.add(event.scale);
+                      },
+                      onScaleEnd: (event) => host.scalePhases.add('scaleEnd'),
+                      onScaleCancel: (event) => host.scalePhases.add('scaleCancel'),
+                    ),
+                    child: TestBox(
+                      width: 80,
+                      height: 80,
+                      child: ElView(style: ElStyle(bgColor: Color(0xFF2196F3))),
+                    ),
                   ),
-                  child: SizedBox(width: 80, height: 80, child: ColoredBox(color: Color(0xFF2196F3))),
-                ),
-                SizedBox(height: 1000),
-              ],
-            ),
+                  TestBox(height: 1000),
+                ],
+              ),
+            ],
           ),
         ),
       ),

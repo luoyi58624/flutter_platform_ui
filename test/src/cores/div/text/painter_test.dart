@@ -1,7 +1,8 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
 const _black = Color(0xFF000000);
@@ -16,7 +17,7 @@ TextSpan _span(Color color) => TextSpan(
   text: 'overlay ',
   style: TextStyle(fontSize: 14, color: color),
   children: const [
-    WidgetSpan(child: SizedBox()),
+    WidgetSpan(child: TestBox()),
     TextSpan(text: ' tail'),
   ],
 );
@@ -50,7 +51,7 @@ void main() {
         text: '选中字色覆盖层需要与正文排版一致',
         style: TextStyle(fontSize: 14, color: _black, backgroundColor: Color(0xFFFFFF00)),
         children: [
-          WidgetSpan(child: SizedBox()),
+          WidgetSpan(child: TestBox()),
           TextSpan(text: '尾部文字继续换行直到超过最大行数'),
         ],
       ),
@@ -235,7 +236,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: MediaQuery(
           data: MediaQueryData(),
-          child: Align(
+          child: TestFrame(
             alignment: Alignment.topLeft,
             child: ElView(key: key, style: ElStyle(fontSize: 14), child: '固有尺寸测量文本'),
           ),

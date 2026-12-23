@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElSliverList, ElText, ElView;
+import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/semantics.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../support/layout.dart';
 import '../../../div/support/el_finders.dart' show ElTextFinders;
 import '../../../div/support/el_test_app.dart';
 
@@ -14,7 +14,7 @@ Widget _app(
   bool reverse = false,
   double cache = 0,
 }) => ElTestApp(
-  home: CustomScrollView(
+  home: ElScroll.sliver(
     controller: controller,
     scrollDirection: axis,
     reverse: reverse,
@@ -40,7 +40,7 @@ class _RecycledItem extends StatelessWidget {
   final ValueListenable<int> index;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => TestBox(
     height: 40,
     child: ValueListenableBuilder<int>(valueListenable: index, builder: (_, value, _) => ElText('条目 $value')),
   );
@@ -102,7 +102,7 @@ class _StatefulItemState extends State<_StatefulItem> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => TestBox(
     height: 40,
     child: ValueListenableBuilder<int>(
       valueListenable: widget.index,
@@ -115,7 +115,7 @@ class _StatefulItemState extends State<_StatefulItem> {
 }
 
 Future<void> _unmountAndCheck(WidgetTester tester, _ReuseLog log) async {
-  await tester.pumpWidget(SizedBox.shrink());
+  await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
   expect(log.live, isEmpty);
   expect(log.disposals, log.mounts);
   expect(tester.takeException(), isNull);
@@ -170,7 +170,7 @@ class _LifecycleItemState extends State<_LifecycleItem> with SingleTickerProvide
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => TestBox(
     height: 240,
     child: Focus(
       focusNode: focus,
@@ -200,12 +200,12 @@ Set<String> _semanticsLabels(WidgetTester tester) {
     });
   }
 
-  collect(tester.getSemantics(find.byType(CustomScrollView)));
+  collect(tester.getSemantics(find.byType(ElScroll)));
   return labels;
 }
 
 Future<void> _unmountLifecycle(WidgetTester tester, _LifecycleLog log) async {
-  await tester.pumpWidget(SizedBox.shrink());
+  await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
   expect(log.live, isEmpty);
   expect(log.disposals, log.mounts);
   expect(tester.takeException(), isNull);
@@ -258,12 +258,12 @@ void main() {
     final taps = <int>[];
     await tester.pumpWidget(
       _app(controller, cache: 80, [
-        SliverToBoxAdapter(child: SizedBox(height: 60, child: ElText('列表上方'))),
+        SliverToBoxAdapter(child: TestBox(height: 60, child: ElText('列表上方'))),
         ElSliverList.recycler(
           itemCount: 20,
           itemBuilder: (_, index) => ValueListenableBuilder<int>(
             valueListenable: index,
-            builder: (_, value, _) => SizedBox(
+            builder: (_, value, _) => TestBox(
               height: 40,
               child: ElView(
                 event: ElEvent(onTap: (_) => taps.add(value)),
@@ -272,7 +272,7 @@ void main() {
             ),
           ),
         ),
-        SliverToBoxAdapter(child: SizedBox(height: 80, child: ElText('列表下方'))),
+        SliverToBoxAdapter(child: TestBox(height: 80, child: ElText('列表下方'))),
       ]),
     );
 
@@ -298,11 +298,14 @@ void main() {
           itemCount: 200,
           itemBuilder: (_, index) => ValueListenableBuilder<int>(
             valueListenable: index,
-            builder: (_, value, _) => SizedBox(
+            builder: (_, value, _) => TestBox(
               width: 80,
               child: ElView(
                 event: ElEvent(onTap: (_) => taps.add(value)),
-                child: Center(child: ElText('横向 $value')),
+                child: ElView(
+                  style: ElStyle(alignment: Alignment.center),
+                  child: ElText('横向 $value'),
+                ),
               ),
             ),
           ),
@@ -323,7 +326,7 @@ void main() {
     Widget page(int count, double extent, String prefix) => _app(controller, [
       ElSliverList.recycler(
         itemCount: count,
-        itemBuilder: (_, index) => SizedBox(
+        itemBuilder: (_, index) => TestBox(
           height: extent,
           child: ValueListenableBuilder<int>(
             valueListenable: index,
@@ -567,7 +570,7 @@ void main() {
                 updateLocal = setState;
                 return ValueListenableBuilder<int>(
                   valueListenable: signal,
-                  builder: (_, value, _) => SizedBox(height: 40, child: ElText('局部 $local · 信号 $value')),
+                  builder: (_, value, _) => TestBox(height: 40, child: ElText('局部 $local · 信号 $value')),
                 );
               },
             );
@@ -585,7 +588,7 @@ void main() {
     expect(find.elText('局部 1 · 信号 1'), findsOneWidget);
     expect(controller.offset, 0);
     expect(factoryCalls, initialCalls);
-    await tester.pumpWidget(SizedBox.shrink());
+    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
     signal.value++;
     await tester.pump();
     expect(tester.takeException(), isNull);

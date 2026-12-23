@@ -1,9 +1,10 @@
 part of 'index.dart';
 
-class _BoxScope extends InheritedWidget {
-  const _BoxScope({required this.owner, required this.controller, required super.child});
-  final _BoxSelectionState owner;
-  final ElBoxSelectionController controller;
+class const _BoxScope({
+  required final _BoxSelectionState owner,
+  required final ElBoxSelectionController controller,
+  required super.child,
+}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_BoxScope oldWidget) => owner != oldWidget.owner || controller != oldWidget.controller;
 }
@@ -11,21 +12,21 @@ class _BoxScope extends InheritedWidget {
 /// 实验性框选对象项，自行选择普通样式，不创建文档 participant。
 ///
 /// 仅用于试验验证，不适用于生产环境。
-class ElBoxSelectable extends StatelessWidget {
-  /// 创建只订阅所属根、不订阅全体选中变化的对象项。
-  const ElBoxSelectable({super.key, required this.value, this.style, this.selectedStyle, this.child});
+class const ElBoxSelectable({
+  super.key,
 
   /// 在同一个框选根内唯一的稳定值。
-  final Object value;
+  required final Object value,
 
   /// 普通样式。
-  final ElStyle? style;
+  final ElStyle? style,
 
   /// 选中时叠加的样式。
-  final ElStyle? selectedStyle;
+  final ElStyle? selectedStyle,
 
   /// 对象显示内容。
-  final Widget? child;
+  final Widget? child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_BoxScope>();
@@ -69,10 +70,8 @@ class _BoxItemView extends ElView {
   }
 }
 
-class _BoxItemWidget extends SingleChildRenderObjectWidget {
-  const _BoxItemWidget({required this.owner, required this.value, required super.child});
-  final _BoxSelectionState owner;
-  final Object value;
+class const _BoxItemWidget({required final _BoxSelectionState owner, required final Object value, required super.child})
+    extends SingleChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) => _BoxItemRender(owner, value);
   @override

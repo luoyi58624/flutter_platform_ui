@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:example/src/win/layout/index.dart';
+import 'package:example/src/examples/win/layout/index.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

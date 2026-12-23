@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
-
+import '../../official_widgets.dart';
 import '../div/index.dart' show ElView;
 import '../div/render/box_painter.dart' show ViewBoxPainter;
 import '../div/style/style.dart' show ElBorder, ElStyle;
@@ -224,22 +223,33 @@ class _ProgressState extends State<ElProgressView> with SingleTickerProviderStat
     final result = ElView(
       style: ElStyle(width: circle ? _size : '100%', height: circle ? _size : null).merge(widget.style),
       child: content == null
-          ? SizedBox(width: double.infinity, height: circle ? _size : _height, child: visual)
+          ? ElView(
+              style: ElStyle(width: '100%', height: circle ? _size : _height),
+              child: visual,
+            )
           : circle
           ? Stack(
               fit: StackFit.expand,
               alignment: Alignment.center,
               children: [
                 visual,
-                Positioned.fill(child: Center(child: content)),
+                Positioned.fill(
+                  child: ElView(
+                    style: ElStyle(alignment: Alignment.center),
+                    child: content,
+                  ),
+                ),
               ],
             )
           : Row(
               children: [
                 Expanded(
-                  child: SizedBox(height: _height, child: visual),
+                  child: ElView(
+                    style: ElStyle(height: _height),
+                    child: visual,
+                  ),
                 ),
-                const SizedBox(width: 12),
+                const ElView(style: ElStyle(width: 12)),
                 content,
               ],
             ),

@@ -1,13 +1,13 @@
 import 'dart:ui' show FlutterView;
 
+import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 
-import '../support/view_test_api.dart';
+import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
 class _SecondaryFlutterView extends TestFlutterView {
@@ -38,7 +38,7 @@ void main() {
     return tester.pumpWidget(
       ElTestApp(
         home: ElTestScaffold(
-          body: Align(alignment: Alignment.topLeft, child: child),
+          body: TestFrame(alignment: Alignment.topLeft, child: child),
         ),
       ),
     );
@@ -124,7 +124,7 @@ void main() {
     await tester.pump();
     await pressKey(tester, LogicalKeyboardKey.tab);
     expect(bgOf(tester, key), ringBg);
-    await pump(tester, SizedBox());
+    await pump(tester, TestBox());
     expect(BenchmarkProbe.focusHighlightListenerAddCount, 2);
     expect(BenchmarkProbe.focusHighlightListenerRemoveCount, 2);
   });
@@ -146,14 +146,14 @@ void main() {
 
     Widget body(Widget child) => Directionality(
       textDirection: .ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
+      child: TestFrame(alignment: Alignment.topLeft, child: child),
     );
 
     Future<void> pumpViews({required bool moved}) => tester.pumpWidget(
       ViewCollection(
         views: [
-          View(view: firstView, child: body(moved ? SizedBox() : box)),
-          View(view: secondView, child: body(moved ? box : SizedBox())),
+          View(view: firstView, child: body(moved ? TestBox() : box)),
+          View(view: secondView, child: body(moved ? box : TestBox())),
         ],
       ),
       wrapWithView: false,
@@ -482,7 +482,7 @@ void main() {
         child: Builder(
           builder: (context) {
             lastFocusVisible = ElView.of(context).hasFocusVisible;
-            return const SizedBox.shrink();
+            return const TestBox(width: 0, height: 0);
           },
         ),
       ),
