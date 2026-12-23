@@ -1331,6 +1331,15 @@ class RenderDiv extends RenderBox
   double _availableHeightFor(double boxMaxH) =>
       boxMaxH.isFinite ? boxMaxH : (_LayoutReferenceBox.ancestorReferenceHeight(this) ?? double.infinity);
 
+  /// 布局时判断外框高度是否由父约束、显式高度或宽高比确定，而非由内容撑开。
+  /// 自定义内容可据此决定是否填满外框给予的宽松高度。
+  bool hasDefiniteHeight(BoxConstraints outer) {
+    final box = committedResolvedStyle.box;
+    return outer.hasTightHeight ||
+        box.height?.resolve(_availableHeightFor(outer.maxHeight)) != null ||
+        (box.aspectRatio != null && box.width?.resolve(_availableWidthFor(outer.maxWidth)) != null);
+  }
+
   /// 视觉盒相对包含 margin 的节点原点。
   Offset _boxOrigin = Offset.zero;
 
