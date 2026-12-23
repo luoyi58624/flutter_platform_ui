@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart' show immutable, listEquals;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Style;
 
-import 'index.dart' show TableController;
+import 'table.dart' show TableController;
 
 /// 表格行数据统一使用 Map，动态表头和运行时加列都按字段名读取。
 

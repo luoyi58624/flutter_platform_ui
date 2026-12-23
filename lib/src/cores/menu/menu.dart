@@ -8,8 +8,7 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyE
 import '../../extensions/color.dart' show ElColorExt;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
-import '../popup/hover_intent.dart' show HoverIntent, HoverIntentMachine;
-import '../popup/index.dart';
+import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState;
 import '../scroll/index.dart' show Scroll;
 import '../text/index.dart' show Text;
 import 'shortcut.dart';

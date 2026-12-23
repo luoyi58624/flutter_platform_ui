@@ -26,7 +26,7 @@ class Tokens {
   static const currentColor = #currentColor;
 
   /// 是否移除单选框、复选框和开关的额外点击留白（[bool]，默认 false）。
-  /// `ElListTile` 在行内设为 true，后代可局部设为 false 恢复。
+  /// 列表项可在行内设为 true，后代可局部设为 false 恢复。
   /// 不建议全局开启，以免缩小独立控件的点击范围。
   static const removeHitPadding = #removeHitPadding;
 }

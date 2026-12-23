@@ -38,7 +38,7 @@ Div(
 | [`internal/smooth_pointer_scroll.dart`](internal/smooth_pointer_scroll.dart) | 平滑滚轮动画、连续输入与触控板判定 |
 | [`sliver/list.dart`](sliver/list.dart)、[`sliver/grid.dart`](sliver/grid.dart)、[`sliver/masonry.dart`](sliver/masonry.dart) | 列表、网格与瀑布流 |
 
-Android 滚动条使用官方 `Scrollbar`，iOS 使用官方 `CupertinoScrollbar`。桌面滚动条复用官方 RawScrollbar 的指标、绘制和滑块拖动。鼠标悬停轨道或内容滚动时显示滑块，按下轨道直接跳转，同一次按压可以继续拖动。
+`Scroll` 将 `scrollBehavior` 传给 Flutter 的 `ScrollView`。滚动条由当前的 `ScrollBehavior` 提供；自定义滚动条时可用 `ScrollConfiguration.of(context).copyWith(scrollbars: false)` 关闭默认滚动条。
 
 `Scroll` 通过标准 `ScrollController` 适配器共享真实滚动位置。虚拟列表与网格使用 `SliverList` 和 `SliverGrid`。双轴内容不嵌套两个滚动容器：包内的 `TwoAxisScroll` 让一个视口同时读取横纵两个滚动位置，表格用它按两个方向各自只挂载可见内容，编辑器用 `TwoAxisScroll.sliver` 让纵向 Sliver 按内容宽度排版、横向只平移画面。
 
@@ -46,7 +46,7 @@ Android 滚动条使用官方 `Scrollbar`，iOS 使用官方 `CupertinoScrollbar
 
 平滑滚轮由滚动位置按平台启用。Windows 客户端和 Windows 上的桌面浏览器使用平滑动画，触控板小步输入和其他平台直接滚动。
 
-`ElClampingScrollPhysics` 的惯性主段采用 Flutter `ClampingScrollSimulation` 的减速曲线，并以 Android `OverScroller` 的默认摩擦系数 `0.015` 标定。速度降到 60 逻辑像素/秒时平滑接入指数衰减，达到 `stopVelocity` 时停在对应位置。`stopVelocity` 默认 1 逻辑像素/秒。
+通过 `Scroll.physics` 指定滚动物理效果。嵌套滚动时，如果正文已到边界但协作方仍有行程，滚动位置会使用 `ClampingScrollSimulation` 继续向协作方传递惯性。
 
 默认构造的每个轴有界时撑满，无界时按实际内容收缩。子项全量挂载，布局时计入 `padding` 和相邻子项的 `spacing`，每项都带重绘边界和语义索引。仅滚动时不重新布局，绘制、命中和语义只访问与视口相交的子项，前后额外范围均为 0。
 
@@ -71,10 +71,6 @@ Android 滚动条使用官方 `Scrollbar`，iOS 使用官方 `CupertinoScrollbar
 `movesContent` 决定指示器的位置。内容让位时，指示器画在间隙里，回位由宿主的弹簧驱动。悬浮时，指示器盖在内容之上，停靠与收起由宿主按固定补间驱动。需要展示完成态时覆写 `finishDelay`。省略 `onRefresh` 时不会挂载刷新器。
 
 iOS 默认触发距离为 60 逻辑像素：顶部间距 16、指示器半径 14，中心位于 30，露出 60 的间隙时正好居中；此时进度达到 1 并进入待释放状态，松手后才刷新，回拉到阈值以内再松手则取消。刷新停靠距离仍为 60，默认最大拉距保持 250；显式指定触发距离时沿用原有的 2.5 倍最大拉距。Android 与自定义指示器保持各自的距离规则。
-
-桌面滚动条可独立包装官方滚动视图：`ElDesktopScrollbar(controller: controller, child: list)`，与内容共享控制器，未传时使用 `PrimaryScrollController`。
-
-`extent` 设置悬浮轨道的命中宽度，`thickness` 设置可见滑块的宽度，两侧留白也能拖动滑块。`radius`、`minThumbLength` 和 `thumbColor` / `thumbHoverColor` / `thumbActiveColor` 控制滑块外观。
 
 # 列表、网格、瀑布流与导航头 Sliver
 

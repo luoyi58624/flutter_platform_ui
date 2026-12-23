@@ -1,4 +1,4 @@
-part of 'index.dart';
+part of 'table.dart';
 
 // 表格内置的小控件：选择框、展开箭头与排序方向指示。外观全部来自 TableStyle。
 

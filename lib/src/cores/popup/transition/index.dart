@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import '../../../official_widgets.dart';
 
 import '../geometry.dart' show PopupGeometry;
-import '../index.dart' show Popup;
+import '../popup.dart' show Popup;
 
 part 'connected.dart';
 part 'expand.dart';

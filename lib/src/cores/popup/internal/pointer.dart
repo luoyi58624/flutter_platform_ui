@@ -1,4 +1,4 @@
-part of '../index.dart';
+part of '../popup.dart';
 
 // 仅指针模式接管菜单链、焦点和全局关闭路由。
 class _PointerBehavior {

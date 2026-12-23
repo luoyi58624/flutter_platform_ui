@@ -9,9 +9,13 @@ Iterable<File> _sources(String path) =>
         .where((file) => file.path.endsWith('.dart'));
 
 void main() {
-  test('视图和编辑器入口只通过 show 列出公开名称，不依赖命名前缀', () {
+  test('核心组件整库转导的入口只通过 show 列出公开名称，不依赖命名前缀', () {
     final directive = RegExp(r'''^export\s+['"][^'"]+['"]\s+show\s+\w+(?:\s*,\s*\w+)*$''');
-    for (final module in ['div', 'editable']) {
+    final cores = File('lib/src/cores/index.dart').readAsStringSync();
+    // 上层已用 show 限定名称的库允许同时包含实现，其余入口必须自行限定导出。
+    final modules = RegExp(r"export '([a-z_]+)/index\.dart';").allMatches(cores).map((match) => match[1]!);
+    expect(modules, containsAll(['div', 'editable', 'form', 'menu', 'popup', 'scroll', 'selection', 'table', 'tree']));
+    for (final module in modules) {
       final file = File('lib/src/cores/$module/index.dart');
       final source = file.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
       final statements = source.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty && s != 'library');

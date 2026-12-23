@@ -1,4 +1,4 @@
-part of 'index.dart';
+part of 'table.dart';
 
 /// 底层表格：把 [controller] 的状态画成可双轴滚动的网格。
 ///

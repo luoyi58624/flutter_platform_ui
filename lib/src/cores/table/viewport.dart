@@ -1,4 +1,4 @@
-part of 'index.dart';
+part of 'table.dart';
 
 // 表格唯一的视口。
 //

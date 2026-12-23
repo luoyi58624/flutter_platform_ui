@@ -4,9 +4,7 @@ import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Style, Transform;
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle;
-import '../popup/hover_intent.dart' show HoverIntent;
-import '../popup/index.dart' show Popup, PopupState, PopupTrigger;
-import '../popup/transition/index.dart' show PopupTransition;
+import '../popup/index.dart' show HoverIntent, Popup, PopupState, PopupTransition, PopupTrigger;
 
 /// 解析右键菜单的弹出过渡；返回 null 时不应用动画。
 typedef ContextMenuTransitionBuilder = PopupTransition? Function(BuildContext context);

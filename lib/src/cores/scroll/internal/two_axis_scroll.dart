@@ -225,7 +225,7 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     );
     if (!widget.scrollbars || placed) return scroll;
     // 两个方向的滚动通知都从视口外发出，层数相同，滚动条按方向区分。
-    // 滚动条实现由环境 ScrollConfiguration 的 buildScrollbar 分派；品牌层装上 ElScrollBehavior 后按平台安装。
+    // 滚动条由当前 ScrollConfiguration 的 buildScrollbar 按平台提供。
     scroll = behavior.buildScrollbar(context, scroll, ScrollableDetails.vertical(controller: _vertical));
     return behavior.buildScrollbar(context, scroll, ScrollableDetails.horizontal(controller: _horizontal));
   }

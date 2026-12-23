@@ -1,4 +1,4 @@
-part of '../index.dart';
+part of '../popup.dart';
 
 /// ModalRoute 会广播返回事件，因此同一路由的所有弹窗共用一个拦截入口。
 class _PopupBackStack extends PopEntry<Object?> {

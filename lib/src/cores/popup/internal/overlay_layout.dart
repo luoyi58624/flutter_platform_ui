@@ -1,4 +1,4 @@
-part of '../index.dart';
+part of '../popup.dart';
 
 /// 根据目标矩形和面板尺寸定位浮层，在安全区域内额外预留边距。
 class _OverlayLayout extends AbstractLayoutBuilder<PopupGeometry?> {

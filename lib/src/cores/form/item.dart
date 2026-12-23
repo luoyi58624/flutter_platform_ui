@@ -2,7 +2,8 @@ import '../../official_widgets.dart';
 import '../div/index.dart' show Style, Transform, Div;
 import '../stack/index.dart' show ElPositioned, ElStackView;
 
-import 'index.dart';
+import 'form.dart';
+import 'rule.dart' show RequiredFormRule;
 
 /// 将控件绑定到表单字段；不在 [Form] 内时仍可显示标签和外部错误。
 class const FormItem({

@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_initializing_formals
 
-part of 'index.dart';
+part of 'table.dart';
 
 /// 展示顺序：固定行在前且不参与排序，其余数据行按当前排序排列。
 typedef _TableDisplay = ({List<TableRow> pinned, List<TableRow> body});

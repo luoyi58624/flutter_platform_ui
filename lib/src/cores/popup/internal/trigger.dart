@@ -1,4 +1,4 @@
-part of '../index.dart';
+part of '../popup.dart';
 
 /// 触发事件由两种定位模式共用，只有指针模式需要记录打开坐标。
 extension _PopupTriggers on PopupState {

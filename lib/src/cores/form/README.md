@@ -140,7 +140,7 @@ class _CounterFieldState extends State<CounterField>
 
 放进 `FormItem(prop: 'count', child: CounterField())`，并预置 `{'count': 0}`，即可读取表单值、写回表单并参与校验。独立使用时可传 `value` 或 `modelValue`。字段内部可以通过受保护的 `formError` 读取校验错误。错误文本和动画由 `FormItem` 负责。
 
-[表单](index.dart) · [表单项](item.dart) · [字段绑定](model_value.dart) · [校验规则](rule.dart)
+[表单](form.dart) · [表单项](item.dart) · [字段绑定](model_value.dart) · [校验规则](rule.dart)
 
 ## 相关测试
 

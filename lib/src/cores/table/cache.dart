@@ -1,4 +1,4 @@
-part of 'index.dart';
+part of 'table.dart';
 
 const _tableCacheSchema = 1;
 const _tableStorageName = 'el_ui_tables';

@@ -491,7 +491,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   FocusNode? _ownFocusNode;
 
-  FocusNode get _focusNode => focusNode ?? (_ownFocusNode ??= FocusNode(debugLabel: 'ElEditable'));
+  FocusNode get _focusNode => focusNode ?? (_ownFocusNode ??= FocusNode(debugLabel: 'Editable'));
   late FocusNode _listenedFocusNode;
   Object? _keepFocusGroup;
   ModalRoute<dynamic>? _route;

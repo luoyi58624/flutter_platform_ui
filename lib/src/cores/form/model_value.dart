@@ -1,7 +1,7 @@
 import '../../official_widgets.dart';
 
 import '../../widgets/model_value.dart';
-import 'index.dart' show Form, FormState;
+import 'form.dart' show Form, FormState;
 import 'item.dart' show FormItem;
 
 /// 表单值 mixin：组件保持普通 [ModelValue] 基类，混入本 mixin 后即可接入表单。

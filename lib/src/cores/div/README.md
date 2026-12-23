@@ -449,8 +449,8 @@ Div(
 子控件的点击默认向外冒泡。需要独立操作时，用 `StopPropagation` 包裹子控件。
 
 ```dart
-ElCard(
-  onPressed: openDetail,
+Div(
+  event: Event(onTap: (_) => openDetail()),
   child: StopPropagation(
     child: Button(onTap: (_) => toggleFavorite(), child: '收藏'),
   ),

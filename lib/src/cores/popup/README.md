@@ -9,7 +9,7 @@ Popup(child: target, builder: buildContent);
 Popup.pointer(child: target, builder: buildContent);
 ```
 
-两种构造都用 `builder` 构建内容，可选的 `popupBuilder: (context, child) => ElCard(child: child)` 只负责包裹外壳。组件没有默认外观，不读取菜单模型，也不接管条目动作。
+两种构造都用 `builder` 构建内容，可选的 `popupBuilder: (context, child) => Div(child: child)` 只负责包裹外壳。组件没有默认外观，不读取菜单模型，也不接管条目动作。
 
 只有面板内容和过渡可以通过 `Popup.of(context)` 获取所属的 PopupState；`maybeOf` 在面板外返回 null。触发器通过 `GlobalKey<PopupState>` 操作自己的弹窗。嵌套时，内层触发器仍属于外层面板。
 
@@ -25,7 +25,7 @@ Popup.pointer(child: target, builder: buildContent);
 
 两种构造都提供 `preventBack`，默认 `false`。启用后，弹窗打开期间，系统返回或 `Navigator.maybePop` 优先关闭当前路由最后打开且启用拦截的弹窗。每次只处理一层，退场不继续拦截。指针换坐标不会多占一层。
 
-`ElPopupMenu` 和 `ElDropdown` 内部启用此行为，`ElTooltip` 不拦截。需要手动控制提示时，给 `ElTooltip` 传入 `popupKey` 和 `triggers: const {}`，通过 `popupKey.currentState` 调用 `open()`、`close()` 或 `toggle()`。
+需要手动控制时，给 `Popup` 传入 `key: popupKey` 和 `triggers: const {}`，通过 `GlobalKey<PopupState>` 的 `currentState` 调用 `open()`、`close()` 或 `toggle()`。
 
 ## 过渡与定位结果
 
@@ -147,4 +147,4 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 - transition/：PopupTransition 与各个内置实现。
 - overlay_transition.dart：模态、提示服务已有的共享动画，不参与 Popup 生命周期。
 
-弹窗测试位于 `test/views/popup/`，其中 `trigger_test.dart` 覆盖元素触发，`menu_test.dart` 覆盖指针菜单。
+参见[弹窗测试](../../../../test/src/cores/popup/)和[菜单测试](../../../../test/src/cores/menu/)。

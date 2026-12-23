@@ -1,4 +1,4 @@
-part of 'index.dart';
+part of 'table.dart';
 
 /// 一次排序同时得出稳定的升序与降序：等值行在两个方向上都保持输入顺序。
 typedef _TableSortOrders = ({List<TableRow> ascending, List<TableRow> descending});
