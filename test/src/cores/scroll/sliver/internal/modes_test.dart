@@ -36,7 +36,7 @@ class _CellState extends State<_Cell> {
     valueListenable: widget.index,
     builder: (_, index, _) => Div(
       style: Style(height: 30.0 + index % 3 * 20),
-      child: Text('item $index', textDirection: TextDirection.ltr),
+      child: Text('item $index', style: const Style(direction: .ltr)),
     ),
   );
 }

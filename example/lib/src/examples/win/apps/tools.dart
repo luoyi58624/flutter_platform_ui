@@ -73,7 +73,7 @@ class _ConsoleState extends State<_Console> {
                   controller: _input,
                   focusNode: _focus,
                   autofocus: true,
-                  style: const TextStyle(fontFamily: 'Consolas', fontSize: 14, color: Color(0xffffffff)),
+                  style: const flutter.TextStyle(fontFamily: 'Consolas', fontSize: 14, color: Color(0xffffffff)),
                   cursorColor: const Color(0xffffffff),
                   backgroundCursorColor: _muted,
                   onSubmitted: _submit,
@@ -220,7 +220,7 @@ class _CalculatorState extends State<_Calculator> {
             style: const Style(alignment: .centerRight, padding: EdgeInsets.symmetric(horizontal: 12)),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(_display, key: const ValueKey('calculator-result'), style: const TextStyle(fontSize: 36)),
+              child: Text(_display, key: const ValueKey('calculator-result'), style: const Style(fontSize: 36)),
             ),
           ),
         ),

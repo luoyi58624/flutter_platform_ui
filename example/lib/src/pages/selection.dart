@@ -113,8 +113,8 @@ class _SelectionPageState extends State<SelectionPage> {
     return Text(
       text,
       style: text.length < 24
-          ? const TextStyle(fontSize: 21, fontWeight: .w700)
-          : const TextStyle(fontSize: 16, height: 1.85, color: Color(0xff35435a)),
+          ? const Style(fontSize: 21, fontWeight: .w700)
+          : const Style(fontSize: 16, lineHeight: 1.85, color: Color(0xff35435a)),
     );
   }
 }

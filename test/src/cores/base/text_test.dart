@@ -8,15 +8,84 @@ void main() {
   Widget host(Text child) => Directionality(textDirection: .ltr, child: child);
 
   TextPainter painter(WidgetTester tester) {
-    final view = tester.renderObject<RenderDiv>(find.byType(Div));
+    final view = tester.renderObject<RenderDiv>(find.byType(Text));
     return (view.content as TextEngine).painterForTest;
   }
+
+  testWidgets('直接复用 Div 的盒模型和状态样式，段落参数来自 Style', (tester) async {
+    const body = Text(
+      'abcdefgh',
+      selected: true,
+      style: Style(
+        width: 64,
+        padding: EdgeInsets.all(4),
+        fontSize: 20,
+        onSelected: Style(color: Color(0xffcc0000)),
+        textAlign: .end,
+        maxLines: 1,
+        textOverflow: .ellipsis,
+      ),
+    );
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: .ltr,
+        child: Center(child: body),
+      ),
+    );
+    expect(tester.getSize(find.byWidget(body)).width, 64);
+    final paragraph = painter(tester);
+    expect(paragraph.text!.style?.color, const Color(0xffcc0000));
+    expect(paragraph.textAlign, TextAlign.end);
+    expect(paragraph.didExceedMaxLines, isTrue);
+  });
+
+  testWidgets('段落默认跟随环境，显式方向和高级参数优先', (tester) async {
+    const height = TextHeightBehavior(applyHeightToFirstAscent: false);
+    Widget scene(TextDirection direction, {Style? style}) => Localizations(
+      locale: const Locale('en'),
+      delegates: const [DefaultWidgetsLocalizations.delegate],
+      child: Directionality(
+        textDirection: direction,
+        child: DefaultTextHeightBehavior(
+          textHeightBehavior: height,
+          child: Text('abc', style: style),
+        ),
+      ),
+    );
+    await tester.pumpWidget(scene(.rtl));
+    expect(painter(tester).textDirection, TextDirection.rtl);
+    expect(painter(tester).locale, const Locale('en'));
+    expect(painter(tester).textHeightBehavior, height);
+    await tester.pumpWidget(scene(.ltr));
+    expect(painter(tester).textDirection, TextDirection.ltr);
+    await tester.pumpWidget(
+      scene(
+        .rtl,
+        style: const Style(
+          direction: .ltr,
+          textOptions: TextOptions(locale: Locale('zh'), textHeightBehavior: TextHeightBehavior()),
+        ),
+      ),
+    );
+    expect(painter(tester).textDirection, TextDirection.ltr);
+    expect(painter(tester).locale, const Locale('zh'));
+    expect(painter(tester).textHeightBehavior, const TextHeightBehavior());
+  });
+
+  testWidgets('带点击事件的内层 Text 保留交互节点', (tester) async {
+    var taps = 0;
+    final link = Text('详情', event: Event(onTap: (_) => taps++));
+    await tester.pumpWidget(host(Text(['查看', link])));
+    await tester.tap(find.byWidget(link));
+    expect(taps, 1);
+  });
 
   testWidgets('普通对象和无样式的监听值由 Div 直接处理', (tester) async {
     final source = ValueNotifier<Object?>(42);
     addTearDown(source.dispose);
     await tester.pumpWidget(host(Text(source)));
-    expect(tester.widget<Div>(find.byType(Div)).child, same(source));
+    expect(tester.widget<Div>(find.byType(Text)).child, same(source));
+    expect(find.byType(Div), findsNothing);
     expect(painter(tester).text!.toPlainText(), '42');
 
     source.value = false;
@@ -28,16 +97,17 @@ void main() {
     final source = ValueNotifier<Object?>(123);
     addTearDown(source.dispose);
     final badge = CustomPaint(key: UniqueKey(), size: Size(12, 10));
-    final style = TextStyle(fontSize: 20);
-    final locale = Locale('zh');
-    await tester.pumpWidget(host(Text(source, style: style, locale: locale)));
+    const locale = Locale('zh');
+    const style = Style(fontSize: 20, textOptions: TextOptions(locale: locale));
+    await tester.pumpWidget(host(Text(source, style: style)));
+    expect(find.byType(ValueListenableBuilder<Object?>), findsNothing);
     expect(painter(tester).text!.toPlainText(), '123');
     expect(painter(tester).text!.style?.fontSize, 20);
     expect(painter(tester).locale, locale);
 
     source.value = [
       '合计',
-      [null, 42, TextSpan(text: '件'), badge],
+      [null, const Text(42), const TextSpan(text: '件'), badge],
     ];
     await tester.pump();
     expect(painter(tester).text!.toPlainText(), '合计42件\uFFFC');
@@ -45,16 +115,17 @@ void main() {
 
     source.value = badge;
     await tester.pump();
-    expect(tester.widget<Div>(find.byType(Div)).child, same(badge));
+    expect(find.byWidget(badge), findsOneWidget);
+    expect(tester.renderObject<RenderDiv>(find.byType(Text)).content, isNull);
     source.value = null;
     await tester.pump();
     expect(find.byWidget(badge), findsNothing);
-    expect(tester.widget<Div>(find.byType(Div)).child, isNull);
+    expect(tester.renderObject<RenderDiv>(find.byType(Text)).content, isNull);
   });
 
   testWidgets('直接传入 InlineSpan 和 rich 构造均保留内联样式', (tester) async {
-    final span = TextSpan(text: '正文', style: TextStyle(fontSize: 18));
-    final style = TextStyle(fontSize: 14);
+    final span = TextSpan(text: '正文', style: Style.toTextStyle(const Style(fontSize: 18)));
+    const style = Style(fontSize: 14);
     for (final text in [Text(span, style: style), Text.rich(span, style: style)]) {
       await tester.pumpWidget(host(text));
       final root = painter(tester).text!;
@@ -67,15 +138,17 @@ void main() {
     const red = Color(0xffd02020);
     const count = Text(
       42,
-      style: TextStyle(color: red),
-      locale: Locale('zh'),
+      style: Style(
+        color: red,
+        textOptions: TextOptions(locale: Locale('zh')),
+      ),
       semanticsIdentifier: 'count',
     );
     const total = Text([
       [count],
       '件',
-    ], style: TextStyle(fontWeight: .bold));
-    await tester.pumpWidget(host(const Text(['共', total, '。'], style: TextStyle(fontSize: 20))));
+    ], style: Style(fontWeight: .bold));
+    await tester.pumpWidget(host(const Text(['共', total, '。'], style: Style(fontSize: 20))));
     expect(find.byType(Text), findsOneWidget);
     final root = painter(tester).text!;
     expect(root.toPlainText(), '共42件。');
@@ -97,7 +170,10 @@ void main() {
         child: Center(
           child: SizedBox(
             width: 80,
-            child: Text(Text('abcdefgh', maxLines: 1, overflow: .ellipsis), style: TextStyle(fontSize: 20)),
+            child: Text(
+              Text('abcdefgh', style: Style(maxLines: 1, textOverflow: .ellipsis)),
+              style: Style(fontSize: 20),
+            ),
           ),
         ),
       ),

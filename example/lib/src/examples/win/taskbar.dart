@@ -135,7 +135,7 @@ class _Taskbar extends StatelessWidget {
                   if (width >= 920) _glyph('M3 7h17v12H3zM7 7V3m5 4V3M20 10h2v6h-2M5 12h9'),
                   _glyph('M3 20a17 17 0 0 1 17-17M8 20A12 12 0 0 1 20 8m-7 12a7 7 0 0 1 7-7m-2 7a2 2 0 0 1 2-2'),
                   _glyph('M2 9h4l6-5v16l-6-5H2zM15 8q4 4 0 8M18 5q7 7 0 14'),
-                  const Text('英  拼', style: TextStyle(fontSize: 14, color: Color(0xffffffff))),
+                  const Text('英  拼', style: Style(fontSize: 14, color: Color(0xffffffff))),
                 ],
               ),
             if (showClock && width >= 230) const _Clock(),
@@ -215,7 +215,9 @@ class _AppPickerState extends State<_AppPicker> {
                       spacing: 12,
                       children: [
                         entry.icon(24),
-                        Expanded(child: Text(entry.title, maxLines: 1, overflow: .ellipsis)),
+                        Expanded(
+                          child: Text(entry.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+                        ),
                       ],
                     ),
                   ),
@@ -241,7 +243,7 @@ class _AppPickerState extends State<_AppPicker> {
                           autofocus: true,
                           cursorColor: const Color(0xffffffff),
                           backgroundCursorColor: const Color(0xff888888),
-                          style: const TextStyle(fontSize: 14, color: Color(0xffffffff)),
+                          style: const flutter.TextStyle(fontSize: 14, color: Color(0xffffffff)),
                           onChanged: (_) => setState(() {}),
                           onSubmitted: (_) {
                             if (matches.isNotEmpty) widget.onOpen(matches.first);

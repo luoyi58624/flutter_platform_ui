@@ -149,7 +149,7 @@ void main() {
     testWidgets('拖选跨段后展开选区首段，保留实际端点并补选段末内容 reversed=$reversed', (tester) async {
       const firstKey = ValueKey('first-paragraph');
       const lastKey = ValueKey('last-paragraph');
-      const style = TextStyle(fontFamily: 'Ahem', fontSize: 20, height: 1);
+      const style = Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1);
       const suffix = '\n\nextra details';
       final selection = SelectionController();
       final firstExpanded = ValueNotifier(false);

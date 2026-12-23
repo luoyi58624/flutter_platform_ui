@@ -113,7 +113,9 @@ class _WindowFrameState extends State<_WindowFrame> {
               spacing: 6,
               children: [
                 window.icon,
-                Expanded(child: Text(window.title, maxLines: 1, overflow: .ellipsis)),
+                Expanded(
+                  child: Text(window.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+                ),
               ],
             ),
           ),

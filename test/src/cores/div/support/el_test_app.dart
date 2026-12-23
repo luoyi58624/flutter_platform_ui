@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../support/layout.dart';
 
@@ -32,7 +33,7 @@ class ElTestApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = WidgetsApp(
       color: const Color(0xff000000),
-      textStyle: const TextStyle(fontSize: 14, color: Color(0xdd000000)),
+      textStyle: const flutter.TextStyle(fontSize: 14, color: Color(0xdd000000)),
       debugShowCheckedModeBanner: false,
       home: home,
       builder: builder,

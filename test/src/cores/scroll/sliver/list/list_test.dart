@@ -502,7 +502,7 @@ void main() {
         Text(
           List.filled(10, 'natural width').join(' '),
           key: ValueKey('自然换行'),
-          style: TextStyle(fontSize: 16, height: 1.25),
+          style: Style(fontSize: 16, lineHeight: 1.25),
         ),
       ],
     );

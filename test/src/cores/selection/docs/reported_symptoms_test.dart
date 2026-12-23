@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -218,7 +219,7 @@ void main() {
                 style: Style(fontSize: 18, lineHeight: 1.5),
                 child: [
                   'big ',
-                  TextSpan(style: TextStyle(fontSize: 9), text: 'small'),
+                  TextSpan(style: flutter.TextStyle(fontSize: 9), text: 'small'),
                   ' big',
                 ],
               ),

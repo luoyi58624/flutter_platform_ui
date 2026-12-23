@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -544,7 +545,7 @@ void main() {
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
-            PlainParagraph(const TextSpan(text: 'rich text', style: TextStyle(fontSize: 20))),
+            PlainParagraph(const TextSpan(text: 'rich text', style: flutter.TextStyle(fontSize: 20))),
             _text(_c, 'charlie three'),
           ]),
         ),

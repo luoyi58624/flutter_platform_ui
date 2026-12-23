@@ -5,6 +5,7 @@ import 'package:base_ui/src/cores/selection/core/session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/el_finders.dart' show ElTextFinders;
@@ -259,7 +260,7 @@ class _HarnessState extends State<_Harness> {
   Widget build(BuildContext context) {
     return WidgetsApp(
       color: const Color(0xFFFFFFFF),
-      textStyle: const TextStyle(color: Color(0xFF000000), fontSize: 14),
+      textStyle: const flutter.TextStyle(color: Color(0xFF000000), fontSize: 14),
       pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
         settings: settings,
         pageBuilder: (context, animation, secondaryAnimation) => builder(context),

@@ -1,5 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -209,7 +210,7 @@ ElTestPortalState _showRichPopover(WidgetTester tester, SelectionController cont
           'rich ',
           TextSpan(
             text: 'inline',
-            style: TextStyle(color: Color(0xff0066cc)),
+            style: flutter.TextStyle(color: Color(0xff0066cc)),
           ),
           ' ',
           TextSpan(

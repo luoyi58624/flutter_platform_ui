@@ -104,7 +104,7 @@ class _MenuRows {
         Expanded(
           child: _MenuCell(
             fixed: insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth : 0),
-            child: Text(item.title, maxLines: 1, overflow: .ellipsis),
+            child: Text(item.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
           ),
         ),
         if (hasShortcut) _MenuCell(shortcut: true, child: shortcutLabel == null ? null : shortcutText(shortcutLabel)),

@@ -1,6 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
-import 'package:flutter/painting.dart' as flutter show TextPainter;
+import 'package:flutter/painting.dart' as flutter show TextPainter, TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -16,7 +16,7 @@ List<PlaceholderDimensions> _dims(double width) => [
 
 TextSpan _span(Color color) => TextSpan(
   text: 'overlay ',
-  style: TextStyle(fontSize: 14, color: color),
+  style: flutter.TextStyle(fontSize: 14, color: color),
   children: const [
     WidgetSpan(child: TestBox()),
     TextSpan(text: ' tail'),
@@ -50,7 +50,7 @@ void main() {
     final painter = TextPainter(
       text: const TextSpan(
         text: '选中字色覆盖层需要与正文排版一致',
-        style: TextStyle(fontSize: 14, color: _black, backgroundColor: Color(0xFFFFFF00)),
+        style: flutter.TextStyle(fontSize: 14, color: _black, backgroundColor: Color(0xFFFFFF00)),
         children: [
           WidgetSpan(child: TestBox()),
           TextSpan(text: '尾部文字继续换行直到超过最大行数'),

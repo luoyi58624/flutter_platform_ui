@@ -13,6 +13,7 @@ import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -53,7 +54,7 @@ void main() {
               child: [
                 '前缀 ',
                 TextSpan(
-                  style: TextStyle(backgroundColor: Color(0xFFFEF08A)),
+                  style: flutter.TextStyle(backgroundColor: Color(0xFFFEF08A)),
                   text: '荧光笔高亮',
                 ),
                 ' 后缀',
@@ -106,7 +107,7 @@ void main() {
               child: [
                 '普通文本 ',
                 TextSpan(
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: flutter.TextStyle(fontWeight: FontWeight.bold),
                   text: '加粗',
                 ),
               ],

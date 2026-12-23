@@ -149,7 +149,10 @@ class _TextEnvironmentElement extends Element {
 
   void _updateEnvironment() {
     final engine = (widget as _TextEnvironment).engine;
-    engine.updateEnvironment(
+    engine.updateEnvironment((
+      direction: Directionality.maybeOf(this) ?? TextDirection.ltr,
+      locale: engine.isIcon ? null : Localizations.maybeLocaleOf(this),
+      textHeightBehavior: engine.isIcon ? null : DefaultTextHeightBehavior.maybeOf(this),
       textScaler: engine.isIcon ? TextScaler.noScaling : MediaQuery.maybeTextScalerOf(this) ?? TextScaler.noScaling,
       accessibility: engine.isIcon
           ? defaultTextAccessibility
@@ -159,6 +162,6 @@ class _TextEnvironmentElement extends Element {
               letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(this),
               wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(this),
             ),
-    );
+    ));
   }
 }

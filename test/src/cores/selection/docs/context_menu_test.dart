@@ -23,7 +23,7 @@ void main() {
               spacing: 24,
               children: [
                 for (final (i, text) in paragraphs.indexed)
-                  Text(text, key: ValueKey(i), style: TextStyle(fontSize: 20, height: 1)),
+                  Text(text, key: ValueKey(i), style: Style(fontSize: 20, lineHeight: 1)),
               ],
             ),
           ),

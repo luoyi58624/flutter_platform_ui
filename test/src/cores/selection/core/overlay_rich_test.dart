@@ -1,6 +1,7 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -24,7 +25,7 @@ Future<RenderDiv> _pumpRich(WidgetTester tester, SelectionController controller,
               children: [
                 TextSpan(
                   text: '关键词',
-                  style: TextStyle(color: color),
+                  style: flutter.TextStyle(color: color),
                 ),
                 TextSpan(text: '\n$_text\n$_text'),
               ],

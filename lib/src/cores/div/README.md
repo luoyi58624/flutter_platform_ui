@@ -27,7 +27,7 @@ Div(
     color: Colors.white,
     fontSize: 16,
   ),
-  child: ['状态：', TextSpan(text: '已保存', style: TextStyle(fontWeight: FontWeight.bold))],
+  child: const Text(['状态：', Text('已保存', style: Style(fontWeight: .bold))]),
 );
 ```
 
@@ -130,9 +130,20 @@ Div(
 
 这组配置只允许放在基础样式。状态、断点、`onSelection`、`starting` 和关键帧中的 `textOptions`
 会被拒绝，也不属于 `TransitionField`。常用的颜色、字号、字重、行高、字距等仍支持变体和过渡。
-`Text` 和 `Text.rich` 保留 Flutter `Text` 的参数形式，但不读取 `DefaultTextStyle`。
-字号、颜色、字重和对齐方式等沿 `Div` 继承。显式 `TextStyle` 只覆盖已声明的字段；
-`inherit: false` 时不合并祖先文字样式。换行、省略和最大行数请在当前文本上指定。
+`Text` 直接继承 `Div`，位置参数是正文，`Text.rich` 的位置参数是 `InlineSpan`。
+两者都使用 `Style`，支持相同的盒模型、事件、焦点和状态变体，不再接受单独的段落参数。
+方向先读级联的 `Style.direction`，再读 `Directionality`。未指定语言和行高行为时跟随当前环境。
+
+```dart
+const Text(
+  '较长的标题',
+  style: Style(fontSize: 16, lineHeight: 1.5, maxLines: 1, textOverflow: .ellipsis),
+);
+```
+
+迁移时将 `TextStyle.height` 改为 `Style.lineHeight`，不要写成盒子的 `height`。
+`base_ui` 不再转导 Flutter 的 `TextStyle`。需要为原生 `TextSpan` 等指定样式时，可使用
+`Style.toTextStyle(style)`，也可显式导入 `import 'package:flutter/painting.dart' as flutter show TextStyle;`。
 
 ### 嵌套文字
 
@@ -142,16 +153,16 @@ Div(
 const Text([
   '合计 ',
   Text([
-    Text(42, style: TextStyle(color: Color(0xffc23426))),
+    Text(42, style: Style(color: Color(0xffc23426))),
     ' 元',
-  ], style: TextStyle(fontWeight: .bold)),
+  ], style: Style(fontWeight: .bold)),
   '，含运费',
 ]);
 ```
 
 这里「42 元」加粗，只有「42」变红。整段一起换行、选中和复制；对齐、换行和最大行数由最外层
-`Text` 决定。列表也可以混入 `Text.rich`、`InlineSpan` 和普通组件。普通组件及自行监听
-`ValueListenable` 的内层 `Text` 保留为独立的行内组件。需要独立排版时可显式使用 `WidgetSpan`。
+`Text` 决定。列表也可以混入 `Text.rich`、`InlineSpan` 和普通组件。普通组件及带交互、状态变体、
+独立语义或监听值的内层 `Text` 保留为独立的行内组件。需要独立盒模型或排版时可显式使用 `WidgetSpan`。
 
 ### 读取文字与选区样式
 
@@ -393,7 +404,7 @@ Div(
   ),
   child: Builder(builder: (context) {
     final primary = Div.of(context).getVar<Color>('primary');
-    return Text('继承变量', style: TextStyle(color: primary));
+    return Text('继承变量', style: Style(color: primary));
   }),
 );
 ```

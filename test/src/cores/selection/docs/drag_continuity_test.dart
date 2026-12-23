@@ -6,7 +6,7 @@ import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 import '../support/selection.dart' show selectionRoots;
 
-const _textStyle = TextStyle(fontFamily: 'Ahem', fontSize: 12, height: 1.5);
+const _textStyle = Style(fontFamily: 'Ahem', fontSize: 12, lineHeight: 1.5);
 
 List<String> _paragraphs(int count) => [
   for (var i = 0; i < count; i++) ...[
@@ -256,7 +256,7 @@ void main() {
               style: Style(width: 420),
               child: DocsSelection(
                 controller: selection,
-                // 选区一变就重建，Text 每次构建都会生成等值的新 TextSpan。
+                // 选区一变就重建，等值的 Text 声明不应打断拖选。
                 child: ListenableBuilder(
                   listenable: Listenable.merge([selection, content]),
                   builder: (context, _) {

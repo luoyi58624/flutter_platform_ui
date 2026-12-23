@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show internal;
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../official_widgets.dart';
 import '../render/div.dart' show ViewStateRenderAccess;
@@ -17,13 +18,14 @@ final class StyleContext {
   bool get isDark => ThemeModeProvider.isDark(_context);
 
   /// 读取级联后的正文样式，并订阅文字样式的变化。
-  TextStyle get textStyle =>
-      StyleDependencyScope.maybeHostOf(_context)?.readTextStyleForBuild(_context as Element) ?? const TextStyle();
+  flutter.TextStyle get textStyle =>
+      StyleDependencyScope.maybeHostOf(_context)?.readTextStyleForBuild(_context as Element) ??
+      const flutter.TextStyle();
 
   /// 选区颜色沿祖先逐项继承，未声明的颜色为 null。
-  TextStyle get selectionStyle {
+  flutter.TextStyle get selectionStyle {
     final paint = StyleDependencyScope.maybeHostOf(_context)?.resolveSelectionPaint(reader: _context as Element);
-    return TextStyle(backgroundColor: paint?.bgColor, color: paint?.color);
+    return flutter.TextStyle(backgroundColor: paint?.bgColor, color: paint?.color);
   }
 
   /// 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。

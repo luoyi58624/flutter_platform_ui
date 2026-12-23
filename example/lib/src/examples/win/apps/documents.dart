@@ -62,7 +62,7 @@ class _EditorState extends State<_Editor> {
           minLines: null,
           maxLines: null,
           keyboardType: TextInputType.multiline,
-          style: TextStyle(
+          style: flutter.TextStyle(
             fontFamily: code ? 'Consolas' : 'Segoe UI',
             fontFamilyFallback: const ['Microsoft YaHei UI'],
             fontSize: _size,

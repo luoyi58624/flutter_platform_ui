@@ -169,7 +169,10 @@ class _StartMenuState extends State<_StartMenu> {
             style: Style(width: rail ? 48 : 40, alignment: .center),
             child: icon,
           ),
-          if (!rail || _expanded) Expanded(child: Text(label, maxLines: 1, overflow: .ellipsis)),
+          if (!rail || _expanded)
+            Expanded(
+              child: Text(label, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+            ),
         ],
       ),
     ),
@@ -233,7 +236,12 @@ class _StartMenuState extends State<_StartMenu> {
               style: const Style(alignment: .center),
               child: app.icon(32),
             ),
-            Positioned(left: 8, right: 6, bottom: 5, child: Text(app.title, maxLines: 2, overflow: .ellipsis)),
+            Positioned(
+              left: 8,
+              right: 6,
+              bottom: 5,
+              child: Text(app.title, style: const Style(maxLines: 2, textOverflow: .ellipsis)),
+            ),
           ],
         ),
       ),

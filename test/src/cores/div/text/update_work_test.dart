@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -192,6 +193,7 @@ void main() {
     engine.setPayload('second');
     engine.layoutContent(BoxConstraints(maxWidth: 240), (
       style: host.committedResolvedStyle,
+      textDirection: host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
       textScaler: TextScaler.linear(2),
       locale: Locale('ja'),
       contentOrigin: Offset(20, 30),
@@ -217,7 +219,7 @@ void main() {
     for (final value in <Object>[
       '',
       'again',
-      TextSpan(text: 'rich', style: TextStyle(fontSize: 19)),
+      TextSpan(text: 'rich', style: flutter.TextStyle(fontSize: 19)),
       'plain',
       TextSpan(
         children: [
@@ -257,7 +259,7 @@ void main() {
     final engine = _ObservedEngine()..bindHost(host: host);
     addTearDown(engine.dispose);
     // Text 每次构建都会新建一个等值的 TextSpan。
-    TextSpan span(String text) => TextSpan(text: text, style: const TextStyle(fontSize: 19));
+    TextSpan span(String text) => TextSpan(text: text, style: const flutter.TextStyle(fontSize: 19));
     engine.setPayload(span('rich'));
     engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
     await tester.pump();
@@ -275,7 +277,7 @@ void main() {
     engine.setPayload(span('changed'));
     expect(host.debugNeedsLayout, isTrue, reason: '内容不同仍完整更新');
     expect(engine.selectionTextForRange(TextRange(start: 0, end: engine.selectionTextLength)), 'changed');
-    engine.setPayload(TextSpan(text: 'changed', style: const TextStyle(fontSize: 20)));
+    engine.setPayload(TextSpan(text: 'changed', style: const flutter.TextStyle(fontSize: 20)));
     engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
     expect(engine.painterForTest.text!.style!.fontSize, 20, reason: '样式不同同样视为换内容');
   });
@@ -362,6 +364,7 @@ void main() {
     BenchmarkProbe.reset();
     engine.computeDryMetrics(BoxConstraints(maxWidth: 75), (
       style: render.committedResolvedStyle,
+      textDirection: render.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
       textScaler: TextScaler.linear(2),
       locale: Locale('ja'),
       contentOrigin: Offset(20, 30),
@@ -441,6 +444,7 @@ int? _count(String name) => BenchmarkProbe.snapshot()[name];
 
 TextPaintInput _input(RenderDiv host) => (
   style: host.committedResolvedStyle,
+  textDirection: host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
   textScaler: TextScaler.noScaling,
   locale: null,
   contentOrigin: Offset.zero,

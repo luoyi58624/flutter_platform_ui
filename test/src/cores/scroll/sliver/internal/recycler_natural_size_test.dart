@@ -629,7 +629,7 @@ void main() {
                 builder: (_, value, _) => Div(
                   key: ValueKey('文本 $value'),
                   style: Style(padding: EdgeInsets.all(8)),
-                  child: Text(texts[value], style: TextStyle(fontSize: 16, height: 1.25)),
+                  child: Text(texts[value], style: Style(fontSize: 16, lineHeight: 1.25)),
                 ),
               ),
             ),

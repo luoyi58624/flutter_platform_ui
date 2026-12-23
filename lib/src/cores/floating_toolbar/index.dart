@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/painting.dart' as flutter show TextPainter;
+import 'package:flutter/painting.dart' as flutter show TextPainter, TextStyle;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 
 import 'package:base_ui/base_ui.dart';
@@ -42,7 +42,7 @@ class FloatingToolbar extends StatefulWidget {
 
 /// 控制选区工具条的更多操作面板。
 class _FloatingToolbarState extends State<FloatingToolbar> {
-  static const _label = TextStyle(fontSize: MobileActionStyle.fontSize, fontWeight: MobileActionStyle.weight);
+  static const _label = flutter.TextStyle(fontSize: MobileActionStyle.fontSize, fontWeight: MobileActionStyle.weight);
   static const _row = MobileActionStyle.rowHeight;
   static const _moreWidth = 44.0;
 
@@ -122,7 +122,9 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
                   children: [
                     for (final part in _parts(item))
                       if (part is String)
-                        Flexible(child: Text(part, maxLines: 1, overflow: .ellipsis))
+                        Flexible(
+                          child: Text(part, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+                        )
                       else
                         Div(style: const Style(width: 20, height: 20), child: part),
                   ],

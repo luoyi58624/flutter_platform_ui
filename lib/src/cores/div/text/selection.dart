@@ -25,7 +25,7 @@ final class _TextSelectionAdapter extends SelectionContent {
       styleOf: () => host.style,
       participatesOf: () => _engine.rawChild != null && host.style?.userSelect != UserSelect.none,
       lastHitCursorOf: () => _showsSelectableTextCursor && _engine._lastHitIncludedTextContent,
-      textDirectionOf: () => host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
+      textDirectionOf: () => _engine._direction(host.committedResolvedStyle),
       fallbackWidthOf: () => host.boxSize.width,
       selectionPaintOf: _resolveSelectionPaint,
     );

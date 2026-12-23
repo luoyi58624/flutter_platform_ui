@@ -46,7 +46,7 @@ void main() {
                   ),
                   child: Text(
                     _text,
-                    style: TextStyle(fontFamily: 'Ahem', fontSize: 14, height: height),
+                    style: Style(fontFamily: 'Ahem', fontSize: 14, lineHeight: height),
                   ),
                 ),
               ],

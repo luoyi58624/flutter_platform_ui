@@ -3,14 +3,14 @@ import 'dart:ui' as ui;
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
-import 'package:flutter/painting.dart' as flutter show TextPainter;
+import 'package:flutter/painting.dart' as flutter show TextPainter, TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
 /// 选区带在字形上下的留白必须对称（CSS half-leading 语义）。
 ///
-/// CSS 的 line-height 多余空间按**半行距**均分到字形上下；Flutter TextStyle
+/// CSS 的 line-height 多余空间按**半行距**均分到字形上下；Flutter flutter.TextStyle
 /// height 的默认 leading 分布是 proportional（按字体 ascent:descent ≈ 3:1
 /// 分配），字形在行盒里偏下，铺满行盒的选区带看起来整体偏上——中英文皆然。
 /// 选区带对齐整行盒是正确的（对齐浏览器），要修的是字形在行盒内的落位：
@@ -45,7 +45,7 @@ void main() {
     final painter = flutter.TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(fontSize: fontSize),
+        style: flutter.TextStyle(fontSize: fontSize),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

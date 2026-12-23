@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show ValueListenable, internal;
+import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerDownEvent, PointerEvent;
 import 'package:flutter/rendering.dart' show RenderErrorBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
@@ -240,11 +240,15 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
     markNeedsBuild();
   }
 
+  /// 子类在顶层监听值解包后转换混排结构。普通标量的原地更新不经过这里。
+  @protected
+  Object? resolveContent(Object? child) => child;
+
   void _updateContent(Object? child) {
     _childNeedsUpdate = false;
     _updatingContent = true;
     try {
-      _rebuildChildrenAndPayload(child);
+      _rebuildChildrenAndPayload(resolveContent(child));
     } finally {
       _updatingContent = false;
     }

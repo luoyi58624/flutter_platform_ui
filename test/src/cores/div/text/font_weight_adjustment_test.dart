@@ -1,6 +1,7 @@
 import 'package:android_system_font_weight/android_system_font_weight.dart';
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -16,16 +17,16 @@ Widget _host(Widget child) => Directionality(
 
 RenderDiv _render(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
-TextStyle _plainStyle(WidgetTester tester, Key key) =>
+flutter.TextStyle _plainStyle(WidgetTester tester, Key key) =>
     ((_render(tester, key).content as TextEngine?)?.painterForTest.text)!.style!;
 
-double? _wght(TextStyle style) => style.fontVariations?.where((axis) => axis.axis == 'wght').firstOrNull?.value;
+double? _wght(flutter.TextStyle style) => style.fontVariations?.where((axis) => axis.axis == 'wght').firstOrNull?.value;
 
 class _RecordingSpan extends TextSpan {
   _RecordingSpan(this.onDown)
     : super(
         text: '自定义事件',
-        style: TextStyle(fontWeight: .w600),
+        style: flutter.TextStyle(fontWeight: .w600),
       );
 
   final VoidCallback onDown;
@@ -36,8 +37,8 @@ class _RecordingSpan extends TextSpan {
   }
 }
 
-Map<String, TextStyle> _styles(InlineSpan root) {
-  final result = <String, TextStyle>{};
+Map<String, flutter.TextStyle> _styles(InlineSpan root) {
+  final result = <String, flutter.TextStyle>{};
   root.visitChildren((span) {
     if (span is TextSpan && span.text != null) result[span.text!] = span.style!;
     return true;
@@ -48,10 +49,10 @@ Map<String, TextStyle> _styles(InlineSpan root) {
 void main() {
   test('M2 更多菜单的 Roboto 和未指定字体的正文按相同字重映射，显式轴优先', () {
     final weights = AndroidSystemFontWeight.getNativeWeights();
-    const menu = TextStyle(fontFamily: 'Roboto', fontWeight: .w500, fontSize: 16, letterSpacing: 0.15);
+    const menu = flutter.TextStyle(fontFamily: 'Roboto', fontWeight: .w500, fontSize: 16, letterSpacing: 0.15);
     expect(TextPainter.defaultFontWeightResolver(menu), weights[500]);
-    expect(TextPainter.defaultFontWeightResolver(const TextStyle(fontWeight: .w500)), weights[500]);
-    expect(TextPainter.defaultFontWeightResolver(const TextStyle()), weights[400]);
+    expect(TextPainter.defaultFontWeightResolver(const flutter.TextStyle(fontWeight: .w500)), weights[500]);
+    expect(TextPainter.defaultFontWeightResolver(const flutter.TextStyle()), weights[400]);
     final explicit = menu.copyWith(fontVariations: [FontVariation.weight(520)]);
     expect(TextPainter.defaultFontWeightResolver(explicit), weights[500]);
     final previous = TextPainter.fontWeightResolver;
@@ -63,7 +64,7 @@ void main() {
     );
     addTearDown(painter.dispose);
     expect(_wght(painter.text!.style!), 670);
-    final resolved = TextStyleAdapter.resolveSpan(painter.text!, const TextStyle());
+    final resolved = TextStyleAdapter.resolveSpan(painter.text!, const flutter.TextStyle());
     expect(_wght(_styles(resolved)['M2 UI']!), 520);
   });
 
@@ -73,7 +74,7 @@ void main() {
     expect(previous, TextPainter.defaultFontWeightResolver);
     const span = TextSpan(
       text: '系统字体',
-      style: TextStyle(fontWeight: .w500),
+      style: flutter.TextStyle(fontWeight: .w500),
     );
     final painter = TextPainter(text: span, textDirection: .ltr);
     addTearDown(painter.dispose);
@@ -95,7 +96,7 @@ void main() {
     addTearDown(() => TextPainter.fontWeightResolver = previous);
     final span = TextSpan(
       text: 'hello',
-      style: TextStyle(fontWeight: .w700),
+      style: flutter.TextStyle(fontWeight: .w700),
     );
     final painter = TextPainter(textDirection: .ltr);
     addTearDown(painter.dispose);
@@ -114,15 +115,15 @@ void main() {
     var calls = 0;
     final span = TextSpan(
       text: 'hello',
-      style: TextStyle(fontWeight: .w700),
+      style: flutter.TextStyle(fontWeight: .w700),
       children: [
         TextSpan(
           text: '子段',
-          style: TextStyle(fontWeight: .w300),
+          style: flutter.TextStyle(fontWeight: .w300),
         ),
         TextSpan(
           text: '局部轴',
-          style: TextStyle(fontVariations: [FontVariation.weight(350)]),
+          style: flutter.TextStyle(fontVariations: [FontVariation.weight(350)]),
         ),
       ],
     );
@@ -138,7 +139,7 @@ void main() {
     expect(defaults.style!.fontWeight, FontWeight.w700);
     expect(defaults.style!.fontVariations, [FontVariation.weight(500.5)]);
     expect(defaults.children!.single, same(span));
-    final resolved = TextStyleAdapter.resolveSpan(defaults, const TextStyle()) as TextSpan;
+    final resolved = TextStyleAdapter.resolveSpan(defaults, const flutter.TextStyle()) as TextSpan;
     final original = resolved.children!.single as TextSpan;
     expect(original.style!.fontVariations, [FontVariation.weight(500.5)]);
     expect(original.children![0].style!.fontWeight, FontWeight.w300);
@@ -174,7 +175,7 @@ void main() {
         await tester.pumpWidget(scene(value));
         expect(_render(tester, key).content, same(engine));
         expect(painter.text!.style, same(defaults));
-        final resolved = TextStyleAdapter.resolveSpan(painter.text!, const TextStyle());
+        final resolved = TextStyleAdapter.resolveSpan(painter.text!, const flutter.TextStyle());
         expect(_styles(resolved)[value]!.fontVariations, axes ?? defaults.fontVariations);
         expect(calls, initialCalls);
       }
@@ -317,35 +318,35 @@ void main() {
             children: [
               TextSpan(
                 text: '细',
-                style: TextStyle(fontWeight: .w200),
+                style: flutter.TextStyle(fontWeight: .w200),
                 children: [
                   TextSpan(
                     text: '粗',
-                    style: TextStyle(fontWeight: .w700),
+                    style: flutter.TextStyle(fontWeight: .w700),
                   ),
                 ],
               ),
               TextSpan(
                 text: '父段',
-                style: TextStyle(fontWeight: .w600),
+                style: flutter.TextStyle(fontWeight: .w600),
                 children: [
                   TextSpan(
                     text: '子段',
-                    style: TextStyle(fontWeight: .w300),
+                    style: flutter.TextStyle(fontWeight: .w300),
                   ),
                 ],
               ),
               TextSpan(
                 text: '局部轴',
-                style: TextStyle(fontVariations: [FontVariation('wght', 300)]),
+                style: flutter.TextStyle(fontVariations: [FontVariation('wght', 300)]),
               ),
               TextSpan(
                 text: '清除轴',
-                style: TextStyle(fontVariations: []),
+                style: flutter.TextStyle(fontVariations: []),
               ),
               TextSpan(
                 text: '隔离',
-                style: TextStyle(inherit: false, fontWeight: .w500),
+                style: flutter.TextStyle(inherit: false, fontWeight: .w500),
               ),
             ],
           ),
@@ -373,7 +374,7 @@ void main() {
           style: Style(fontVariationSettings: [FontVariation('wght', 590)]),
           child: TextSpan(
             text: '点击',
-            style: TextStyle(fontWeight: .w500),
+            style: flutter.TextStyle(fontWeight: .w500),
             recognizer: recognizer,
             semanticsLabel: '点击标题',
             semanticsIdentifier: 'title',

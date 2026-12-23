@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -87,11 +88,11 @@ Widget _richText(String text) => Text(
     children: [
       TextSpan(
         text: text.substring(0, 3),
-        style: const TextStyle(color: _syntaxFirst),
+        style: const flutter.TextStyle(color: _syntaxFirst),
       ),
       TextSpan(
         text: text.substring(3),
-        style: const TextStyle(color: _syntaxLast),
+        style: const flutter.TextStyle(color: _syntaxLast),
       ),
     ],
   ),
@@ -123,7 +124,7 @@ void main() {
                   _plain,
                   const Text(
                     'EE FF',
-                    style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
+                    style: Style(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
                   ),
                 ),
                 _row(_view, const Div(child: 'GG HH')),
@@ -161,7 +162,7 @@ void main() {
     final palette = ValueNotifier(const Style(bgColor: _ancestorBackground, color: _ancestorForeground));
     addTearDown(document.dispose);
     addTearDown(palette.dispose);
-    late TextStyle inherited;
+    late flutter.TextStyle inherited;
     await tester.pumpWidget(
       ValueListenableBuilder<Style>(
         valueListenable: palette,
@@ -180,7 +181,7 @@ void main() {
                       style: Style(onSelection: Style(bgColor: _localBackground)),
                       child: Text(
                         'EE FF',
-                        style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
+                        style: Style(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
                       ),
                     ),
                   ),

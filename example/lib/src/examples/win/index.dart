@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import 'layout/index.dart';
 import 'windows/index.dart';

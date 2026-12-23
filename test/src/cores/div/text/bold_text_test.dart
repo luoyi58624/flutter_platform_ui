@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/view_test_api.dart';
@@ -73,7 +74,7 @@ void main() {
         Text(
           '显式字重',
           key: textKey,
-          style: TextStyle(fontWeight: .w300, fontVariations: axes),
+          style: Style(fontWeight: .w300, fontVariationSettings: axes),
         ),
       ],
     );
@@ -104,11 +105,11 @@ void main() {
               '普通',
               TextSpan(
                 text: '内联',
-                style: TextStyle(fontWeight: .w100),
+                style: flutter.TextStyle(fontWeight: .w100),
               ),
               TextSpan(
                 text: '交互',
-                style: TextStyle(fontWeight: .w200),
+                style: flutter.TextStyle(fontWeight: .w200),
                 recognizer: recognizer,
               ),
             ],
@@ -119,7 +120,7 @@ void main() {
             child: Text(
               '原生',
               key: nativeKey,
-              style: TextStyle(fontWeight: .w200),
+              style: Style(fontWeight: .w200),
             ),
           ),
         ],

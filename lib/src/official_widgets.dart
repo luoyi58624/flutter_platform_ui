@@ -30,6 +30,7 @@ export 'package:flutter/widgets.dart'
         ColorFiltered,
         // 文本、图标与图片
         Text,
+        TextStyle,
         RichText,
         DefaultTextStyle,
         Icon,

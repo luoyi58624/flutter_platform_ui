@@ -507,7 +507,7 @@ void main() {
                     builder: (_, value, _) => Div(
                       key: ValueKey('cell $value'),
                       style: Style(padding: const EdgeInsets.all(8)),
-                      child: Text(text, style: const TextStyle(fontSize: 16, height: 1.25)),
+                      child: Text(text, style: const Style(fontSize: 16, lineHeight: 1.25)),
                     ),
                   ),
                 ),

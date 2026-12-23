@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 class _Brand extends Components {
@@ -23,7 +24,7 @@ void main() {
     const darkPage = Color(0xff111122);
     const darkHighlight = Color(0xff223388);
     late (Color, Color, Color, Color, Color, bool) palette;
-    late TextStyle selection;
+    late flutter.TextStyle selection;
     final provider = ComponentProvider(
       components: const _Brand(),
       style: const Style(

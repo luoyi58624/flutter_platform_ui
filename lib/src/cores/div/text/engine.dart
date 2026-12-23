@@ -55,9 +55,19 @@ const TextAccessibility defaultTextAccessibility = (
   wordSpacing: null,
 );
 
+/// 文本环境节点一次提交的默认值；显式段落样式在排版时覆盖这些值。
+typedef TextEnvironment = ({
+  TextScaler textScaler,
+  TextDirection direction,
+  ui.Locale? locale,
+  TextHeightBehavior? textHeightBehavior,
+  TextAccessibility accessibility,
+});
+
 /// 宿主提供已提交样式和本次布局环境。
 typedef TextPaintInput = ({
   ResolvedStyle style,
+  TextDirection textDirection,
   TextScaler textScaler,
   ui.Locale? locale,
   Offset contentOrigin,
@@ -66,10 +76,6 @@ typedef TextPaintInput = ({
   TextWidthBasis textWidthBasis,
   TextHeightBehavior? textHeightBehavior,
 });
-
-extension on TextPaintInput {
-  TextDirection get textDirection => style.inheritedBox.direction ?? TextDirection.ltr;
-}
 
 /// 宽容输入直接归一为 span；Widget 始终是真实占位子项。
 class TextContent {
@@ -156,8 +162,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   _TextBinding? _binding;
   Object? rawChild;
   bool _elementManaged = false;
-  TextScaler _environmentScaler = TextScaler.noScaling;
-  TextAccessibility _accessibility = defaultTextAccessibility;
+  TextEnvironment? _environment;
   bool _lastHitIncludedTextContent = false;
   RenderDiv? _host;
   List<RenderBox> _children() => _content!.spans.isEmpty ? const [] : _host!.getChildrenAsList();
@@ -225,15 +230,17 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   }
 
   /// 推送文本专属环境，普通视图不持有这些依赖与状态。
-  void updateEnvironment({required TextScaler textScaler, required TextAccessibility accessibility}) {
-    final changed = _environmentScaler != textScaler || (!_icon && _accessibility != accessibility);
-    _environmentScaler = textScaler;
-    _accessibility = accessibility;
-    if (changed) {
-      invalidateLayout();
-      _host!.markNeedsLayout();
-    }
+  void updateEnvironment(TextEnvironment environment) {
+    if (_environment == environment) return;
+    final directionChanged = _environment?.direction != environment.direction;
+    _environment = environment;
+    invalidateLayout();
+    _host!.markNeedsLayout();
+    if (directionChanged) _host!.markNeedsSemanticsUpdate();
   }
+
+  TextDirection _direction(ResolvedStyle style) =>
+      style.inheritedBox.direction ?? _environment?.direction ?? TextDirection.ltr;
 
   ui.FlutterView? _attachedView() {
     for (RenderObject? node = _host?.parent; node != null; node = node.parent) {
@@ -249,18 +256,16 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     final factor = view?.platformDispatcher.textScaleFactor ?? 1;
     return (
       style: resolved,
+      textDirection: _direction(resolved),
       textScaler:
           options?.textScaler ??
-          (_elementManaged
-              ? _environmentScaler
-              : _icon || factor == 1
-              ? TextScaler.noScaling
-              : TextScaler.linear(factor)),
-      locale: options?.locale ?? view?.platformDispatcher.locale,
-      accessibility: _accessibility,
+          _environment?.textScaler ??
+          (_icon || factor == 1 ? TextScaler.noScaling : TextScaler.linear(factor)),
+      locale: options?.locale ?? _environment?.locale ?? view?.platformDispatcher.locale,
+      accessibility: _environment?.accessibility ?? defaultTextAccessibility,
       strutStyle: options?.strutStyle,
       textWidthBasis: options?.textWidthBasis ?? TextWidthBasis.parent,
-      textHeightBehavior: options?.textHeightBehavior,
+      textHeightBehavior: options?.textHeightBehavior ?? _environment?.textHeightBehavior,
       contentOrigin: origin ?? _host!.contentOrigin,
     );
   }
@@ -389,6 +394,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     input.style.inheritedBox,
     _host?.contentAlpha(input.style) ?? 255,
     _host?.style?.textOptions,
+    input.textDirection,
     input.textScaler,
     input.locale,
     _icon ? defaultTextAccessibility : input.accessibility,
@@ -850,8 +856,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     final properties = _host!.semantics?.properties;
     if (label == null || properties?.label != null || properties?.attributedLabel != null) return;
     config.label = label;
-    config.textDirection =
-        properties?.textDirection ?? _host!.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr;
+    config.textDirection = properties?.textDirection ?? _direction(_host!.committedResolvedStyle);
     config.isSemanticBoundary = true;
   }
 
