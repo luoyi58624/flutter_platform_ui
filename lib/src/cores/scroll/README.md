@@ -97,7 +97,7 @@ ElScroll.sliver(
     ElSliverList.builder(
       itemCount: records.length,
       spacing: 12,
-      itemBuilder: (context, index) => ElText(records[index].title),
+      itemBuilder: (context, index) => Text(records[index].title),
     ),
   ],
 );
@@ -168,7 +168,7 @@ ElSliverList.recycler(
   itemCount: records.length,
   itemBuilder: (context, index) => ValueListenableBuilder<int>(
     valueListenable: index,
-    builder: (context, value, child) => ElText(records[value].title),
+    builder: (context, value, child) => Text(records[value].title),
   ),
 );
 ```

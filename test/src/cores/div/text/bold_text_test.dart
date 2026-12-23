@@ -59,7 +59,7 @@ void main() {
     expect(leafBuilds, initialLeaf);
   });
 
-  testWidgets('显式 wght 与系统粗体组合时，输出样式与 ElText 一致', (tester) async {
+  testWidgets('显式 wght 与系统粗体组合时，输出样式与 Text 一致', (tester) async {
     final viewKey = UniqueKey();
     final textKey = UniqueKey();
     final axes = [FontVariation('wght', 590), FontVariation('wdth', 90)];
@@ -70,7 +70,7 @@ void main() {
           style: Style(fontWeight: .w300, fontVariationSettings: axes),
           child: '显式字重',
         ),
-        ElText(
+        Text(
           '显式字重',
           key: textKey,
           style: TextStyle(fontWeight: .w300, fontVariations: axes),
@@ -116,7 +116,7 @@ void main() {
           Div(key: iconKey, child: IconsForTest.icon),
           MediaQuery(
             data: MediaQueryData(boldText: false),
-            child: ElText(
+            child: Text(
               '原生',
               key: nativeKey,
               style: TextStyle(fontWeight: .w200),

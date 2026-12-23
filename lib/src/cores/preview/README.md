@@ -5,15 +5,15 @@
 导入 `package:base_ui/base_ui.dart`。
 
 ```dart
-final controller = ElPreviewController(initialIndex: 0);
+final controller = PreviewController(initialIndex: 0);
 final items = ['第一项', '第二项'];
 
 Div(
   style: const Style(width: 320, height: 240),
-  child: ElPreviewView(
+  child: Preview(
     controller: controller,
     itemCount: items.length,
-    itemBuilder: (_, index) => Div(style: const Style(alignment: .center), child: ElText(items[index])),
+    itemBuilder: (_, index) => Div(style: const Style(alignment: .center), child: Text(items[index])),
   ),
 );
 
@@ -38,7 +38,7 @@ controller.resetTransform();
 
 两指先越过旋转阈值时允许旋转并缩放，先越过缩放阈值时锁定旋转；松手后旋转吸附到最近直角。
 
-| ElPreviewController API | 用途 |
+| PreviewController API | 用途 |
 | --- | --- |
 | index | 当前项索引，变化时通知控制器监听者 |
 | page | 连续翻页位置的 ValueListenable，整数表示停在对应项 |

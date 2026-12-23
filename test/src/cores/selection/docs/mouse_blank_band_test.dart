@@ -32,7 +32,7 @@ void main() {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ElText('翻转与滚动跟随'),
+                const Text('翻转与滚动跟随'),
                 const Div(style: Style(height: 40)),
                 // 还原文档示例卡片：hovered 变体让卡片在拖选跨过边缘时切换悬停态，
                 // 级联通知会令文本成员向同一文档原样重复登记，拖选取点规则不能因此改变。
@@ -44,7 +44,7 @@ void main() {
                     onHover: Style(boxShadow: [const flutter.BoxShadow(blurRadius: 8)]),
                     transition: [.all(const Duration(milliseconds: 200))],
                   ),
-                  child: ElText(
+                  child: Text(
                     _text,
                     style: TextStyle(fontFamily: 'Ahem', fontSize: 14, height: height),
                   ),
@@ -103,7 +103,7 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElText('翻转与滚动跟随'),
+              const Text('翻转与滚动跟随'),
               const Div(style: Style(height: 40)),
               // 与悬停用例同款卡片但不带 hovered，只由换父节点触发成员增减。
               Div(

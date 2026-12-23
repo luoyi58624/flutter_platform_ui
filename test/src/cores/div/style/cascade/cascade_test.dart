@@ -152,7 +152,7 @@ void main() {
         builder: (context) {
           buildCount++;
           final value = Div.of(context).getVar<Color>('primary');
-          return ElText(_varHex(value));
+          return Text(_varHex(value));
         },
       );
 
@@ -178,7 +178,7 @@ void main() {
     testWidgets('theme 切换在同一 build 帧向 Flutter 后代暴露新 var 端点', (tester) async {
       final resultKey = ValueKey('same-frame-theme-var');
       final reader = Builder(
-        builder: (context) => ElText(_varHex(Div.of(context).getVar<Color>('surface')), key: resultKey),
+        builder: (context) => Text(_varHex(Div.of(context).getVar<Color>('surface')), key: resultKey),
       );
 
       Widget build(Brightness brightness) => _directionalHost(
@@ -201,7 +201,7 @@ void main() {
       await tester.pumpWidget(build(Brightness.dark));
 
       expect(
-        tester.widget<ElText>(find.byKey(resultKey)).data,
+        tester.widget<Text>(find.byKey(resultKey)).data,
         'ff212121',
         reason: 'Flutter AnimatedContainer 必须在主题切换的 build 帧拿到终点，才能与 Div 同帧启动',
       );
@@ -213,13 +213,13 @@ void main() {
       final primaryReader = Builder(
         builder: (context) {
           primaryBuildCount++;
-          return ElText('primary=${Div.of(context).getVar<int>('primary')}');
+          return Text('primary=${Div.of(context).getVar<int>('primary')}');
         },
       );
       final secondaryReader = Builder(
         builder: (context) {
           secondaryBuildCount++;
-          return ElText('secondary=${Div.of(context).getVar<int>('secondary')}');
+          return Text('secondary=${Div.of(context).getVar<int>('secondary')}');
         },
       );
       final readers = Column(children: [primaryReader, secondaryReader]);
@@ -250,7 +250,7 @@ void main() {
       final reader = Builder(
         builder: (context) {
           final value = Div.of(context).getVar<Color>('primary');
-          return ElText(_varHex(value));
+          return Text(_varHex(value));
         },
       );
       final descendants = Div(
@@ -281,7 +281,7 @@ void main() {
         builder: (context) {
           buildCount++;
           final value = Div.of(context).getVar<Color>('tint');
-          return ElText(_varHex(value));
+          return Text(_varHex(value));
         },
       );
 
@@ -319,7 +319,7 @@ void main() {
       final reader = Builder(
         builder: (context) {
           final v = Div.of(context).getVar<Color>('tint');
-          return ElText(_varHex(v));
+          return Text(_varHex(v));
         },
       );
 
@@ -354,7 +354,7 @@ void main() {
       final reader = Builder(
         builder: (context) {
           final v = Div.of(context).getVar<Color>('variant-only');
-          return ElText(_varHex(v));
+          return Text(_varHex(v));
         },
       );
 
@@ -388,7 +388,7 @@ void main() {
       final reader = Builder(
         builder: (context) {
           final v = Div.of(context).getVar<Color>('tint');
-          return ElText(_varHex(v));
+          return Text(_varHex(v));
         },
       );
 

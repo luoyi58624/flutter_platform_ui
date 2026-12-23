@@ -211,7 +211,7 @@ void main() {
       _host(
         ElDocsSelection(
           controller: controller,
-          child: ElImageView.memory(
+          child: Image.memory(
             base64Decode(
               'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4AWMAAQAABQABDQottAAAAABJRU5ErkJggg==',
             ),

@@ -25,7 +25,7 @@ void main() {
                 spacing: 24,
                 children: [
                   for (final (i, text) in paragraphs.indexed)
-                    ElText(text, key: ValueKey(i), style: TextStyle(fontSize: 20, height: 1)),
+                    Text(text, key: ValueKey(i), style: TextStyle(fontSize: 20, height: 1)),
                 ],
               ),
             ),

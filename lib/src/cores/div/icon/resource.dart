@@ -43,7 +43,7 @@ final class VectorIconResource {
 
   static Future<Uint8List> _encode(String name, String source, int? argb) async {
     final input = (name, source, argb);
-    return kDebugMode || kIsWeb ? _encodeSvg(input) : compute(_encodeSvg, input, debugLabel: 'ElIcon: $name');
+    return kDebugMode || kIsWeb ? _encodeSvg(input) : compute(_encodeSvg, input, debugLabel: 'Icon: $name');
   }
 
   static Uint8List _encodeSvg((String, String, int?) input) {
@@ -80,5 +80,5 @@ final class _CompiledIcon extends BytesLoader {
   Future<ByteData> loadBytes(BuildContext? context) => SynchronousFuture(bytes);
 
   @override
-  String toString() => 'ElIcon($name)';
+  String toString() => 'Icon($name)';
 }

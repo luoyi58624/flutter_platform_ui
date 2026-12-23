@@ -84,7 +84,7 @@ class _Win10SystemState extends State<Win10System> {
                 const Positioned(
                   bottom: 0,
                   left: 0,
-                  child: ElIcon.svg(
+                  child: Icon.svg(
                     '<svg viewBox="0 0 12 12"><rect fill="white" width="12" height="12"/>'
                     '<path fill="#2867ac" d="M2 11Q1 4 6 4V1l5 5-5 4V7Q3 7 2 11Z"/></svg>',
                     size: 12,

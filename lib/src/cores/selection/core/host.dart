@@ -14,7 +14,7 @@ import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 import '../../../components/index.dart';
 import '../../../official_widgets.dart';
 import '../../div/index.dart' hide Animation;
-import '../../image/index.dart' show ElImageView;
+import '../../image/index.dart' show Image;
 import '../../magnifier/index.dart' show ElMagnifier;
 import '../../menu/index.dart';
 import '../../popup/geometry.dart';

@@ -24,7 +24,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == '长文本选中'));
     await tester.pumpAndSettle();
-    final body = find.descendant(of: find.byType(ElDocsSelection), matching: find.byType(ElText)).first;
+    final body = find.descendant(of: find.byType(ElDocsSelection), matching: find.byType(Text)).first;
     expect(Localizations.localeOf(tester.element(body)).languageCode, 'zh');
     await tester.longPressAt(tester.getTopLeft(body) + const Offset(28, 9));
     await tester.pumpAndSettle();

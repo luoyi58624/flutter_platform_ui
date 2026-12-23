@@ -57,7 +57,7 @@ void main() {
               style: Style(height: 40),
               child: ValueListenableBuilder<int>(
                 valueListenable: index,
-                builder: (context, value, child) => ElText('item $value'),
+                builder: (context, value, child) => Text('item $value'),
               ),
             ),
           ),

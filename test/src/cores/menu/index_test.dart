@@ -13,7 +13,7 @@ void main() {
     ),
   );
 
-  Finder label(String value) => find.byWidgetPredicate((w) => w is ElText && w.data == value);
+  Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
 
   testWidgets('子菜单按分支覆盖样式，以自身内边距对齐首行，不影响同级菜单', (tester) async {
     const style = ElMenuStyle(
@@ -138,7 +138,7 @@ void main() {
     expect(label('文件'), findsOneWidget);
     expect(label('打开'), findsNothing);
     await tester.pumpWidget(host(ElMenu(items: [])));
-    expect(find.byType(ElText), findsNothing);
+    expect(find.byType(Text), findsNothing);
   });
 
   testWidgets('锚点弹窗中的子项先请求关闭再执行命令，点击子面板属于内部操作', (tester) async {

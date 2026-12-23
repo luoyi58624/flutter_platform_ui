@@ -3,7 +3,7 @@ import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget host(ElText child) => Directionality(textDirection: .ltr, child: child);
+  Widget host(Text child) => Directionality(textDirection: .ltr, child: child);
 
   TextPainter painter(WidgetTester tester) {
     final view = tester.renderObject<RenderDiv>(find.byType(Div));
@@ -13,7 +13,7 @@ void main() {
   testWidgets('普通对象和无样式的监听值由 Div 直接处理', (tester) async {
     final source = ValueNotifier<Object?>(42);
     addTearDown(source.dispose);
-    await tester.pumpWidget(host(ElText(source)));
+    await tester.pumpWidget(host(Text(source)));
     expect(tester.widget<Div>(find.byType(Div)).child, same(source));
     expect(painter(tester).text!.toPlainText(), '42');
 
@@ -28,7 +28,7 @@ void main() {
     final badge = CustomPaint(key: UniqueKey(), size: Size(12, 10));
     final style = TextStyle(fontSize: 20);
     final locale = Locale('zh');
-    await tester.pumpWidget(host(ElText(source, style: style, locale: locale)));
+    await tester.pumpWidget(host(Text(source, style: style, locale: locale)));
     expect(painter(tester).text!.toPlainText(), '123');
     expect(painter(tester).text!.style?.fontSize, 20);
     expect(painter(tester).locale, locale);
@@ -53,7 +53,7 @@ void main() {
   testWidgets('直接传入 InlineSpan 和 rich 构造均保留内联样式', (tester) async {
     final span = TextSpan(text: '正文', style: TextStyle(fontSize: 18));
     final style = TextStyle(fontSize: 14);
-    for (final text in [ElText(span, style: style), ElText.rich(span, style: style)]) {
+    for (final text in [Text(span, style: style), Text.rich(span, style: style)]) {
       await tester.pumpWidget(host(text));
       final root = painter(tester).text!;
       expect(root.toPlainText(), '正文');

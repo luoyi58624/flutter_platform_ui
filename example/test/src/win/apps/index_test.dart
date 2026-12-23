@@ -76,7 +76,7 @@ void main() {
       await open(tester, title);
       final window = desktop.active!;
       expect(window.child, isA<Div>());
-      expect((window.child as Div).child, isNot(isA<ElImageView>()));
+      expect((window.child as Div).child, isNot(isA<Image>()));
       window.setBounds(const Rect.fromLTWH(100, 100, 220, 120));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: title);
@@ -108,7 +108,7 @@ void main() {
     final catalog = key('catalog-百万列表');
     final list = find.descendant(of: catalog, matching: find.bySubtype<ElSliverList>());
     expect(tester.widget<ElSliverList>(list).itemCount, 1000000);
-    expect(find.descendant(of: catalog, matching: find.byType(ElImageView)).evaluate().length, lessThan(50));
+    expect(find.descendant(of: catalog, matching: find.byType(Image)).evaluate().length, lessThan(50));
     await tester.drag(catalog, const Offset(0, -400));
     await tester.pumpAndSettle();
     final scroll = find.descendant(of: catalog, matching: find.byType(Scrollable));
@@ -132,7 +132,7 @@ void main() {
     for (final k in ['6', '×', '7', '=']) {
       await click(tester, key('calc-$k'));
     }
-    expect(tester.widget<ElText>(key('calculator-result')).data, '42');
+    expect(tester.widget<Text>(key('calculator-result')).data, '42');
     await open(tester, '设置');
     await click(tester, key('toggle-显示桌面图标'));
     expect(find.byType(ElBoxSelectable), findsNothing);

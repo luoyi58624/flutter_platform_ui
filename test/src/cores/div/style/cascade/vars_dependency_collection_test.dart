@@ -162,7 +162,7 @@ void main() {
         final style = Div.of(context);
         style.getVar<int>('a');
         value = style.getVar<int>('b');
-        return ElText('$value');
+        return Text('$value');
       },
     );
     await tester.pumpWidget(_host(key, reader));
@@ -303,7 +303,7 @@ void main() {
             final style = Div.of(context);
             style.getVar<int>('a');
             value = style.getVar<int>('b');
-            return ElText('$value');
+            return Text('$value');
           },
         ),
       ),
@@ -379,7 +379,7 @@ void main() {
                   readerContext = context;
                   builds++;
                   value = Div.of(context).getVar<num>('a');
-                  return ElText('$value');
+                  return Text('$value');
                 },
               ),
               TestBox(
@@ -442,7 +442,7 @@ void main() {
         final style = Div.of(context);
         style.getVar<int>('a');
         value = style.getVar<int>('b');
-        return ElText('$value');
+        return Text('$value');
       },
     );
     Widget tree(bool left) => Directionality(

@@ -60,7 +60,7 @@ void main() {
 
     await tester.tapAt(const Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    Finder title(String text) => find.byWidgetPredicate((w) => w is ElText && w.data == text);
+    Finder title(String text) => find.byWidgetPredicate((w) => w is Text && w.data == text);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Ctrl+Z'), findsOneWidget);
     expect(tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle?.minHeight, 20);
     await tester.tapAt(tester.getCenter(title('粘贴')));
@@ -92,11 +92,11 @@ void main() {
     await tester.pumpWidget(winTestApp());
     final menu = find.byType(ElContextMenu);
     final items = tester.widget<ElContextMenu>(menu).menus!;
-    final icons = items.map((item) => item.leading).whereType<ElImageView>();
+    final icons = items.map((item) => item.leading).whereType<Image>();
     expect(icons, hasLength(10));
     await tester.runAsync(() async {
       for (final icon in icons) {
-        await ElImageView.preload(
+        await Image.preload(
           icon.src!,
           size: const Size.square(16),
           devicePixelRatio: tester.view.devicePixelRatio,
@@ -106,7 +106,7 @@ void main() {
     });
     await tester.tapAt(Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    final images = find.descendant(of: find.byType(ElMenu), matching: find.byType(ElImageView));
+    final images = find.descendant(of: find.byType(ElMenu), matching: find.byType(Image));
     expect(images, findsNWidgets(10));
     for (final image in tester.renderObjectList<RenderImage>(images)) {
       expect(image.image, isNotNull);

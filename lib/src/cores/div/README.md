@@ -36,7 +36,7 @@ Div(
 ### 图标与文本
 
 `Div(child: Icons.home)` 直接按 `IconData` 排版字体图标，继承 `iconSize`、`iconColor`。`Div(child: 'mdi:home')` 只显示文字，不解析图标名，也不会联网。
-使用 [ElIcon](../icon/README.md) 的 `ElIcon.iconify('mdi:home')` 加载名称图标，或用 `ElIcon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [ElIcon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `Div` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。安装平台预设后，`ElComponentProvider.of(context).icons?.close` 返回 `IconData` 或 `ElIcon`，可直接作为 `child`，不需要再包一层。
+使用 [Icon](../icon/README.md) 的 `Icon.iconify('mdi:home')` 加载名称图标，或用 `Icon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [Icon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `Div` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。安装平台预设后，`ElComponentProvider.of(context).icons?.close` 返回 `IconData` 或 `Icon`，可直接作为 `child`，不需要再包一层。
 
 ### 动态文本
 
@@ -130,7 +130,7 @@ Div(
 
 这组配置只允许放在基础样式。状态、断点、`onSelection`、`starting` 和关键帧中的 `textOptions`
 会被拒绝，也不属于 `TransitionField`。常用的颜色、字号、字重、行高、字距等仍支持变体和过渡。
-`ElText` 和 `ElText.rich` 保留 Flutter `Text` 的参数形式，但不读取 `DefaultTextStyle`。
+`Text` 和 `Text.rich` 保留 Flutter `Text` 的参数形式，但不读取 `DefaultTextStyle`。
 字号、颜色、字重和对齐方式等沿 `Div` 继承。显式 `TextStyle` 只覆盖已声明的字段；
 `inherit: false` 时不合并祖先文字样式。换行、省略和最大行数请在当前文本上指定。
 
@@ -292,7 +292,7 @@ ThemeModeProvider(
         onDark: Style(bgColor: Colors.blueGrey),
         sm: Style(padding: EdgeInsets.all(8)),
       ),
-      child: Builder(builder: (context) => ElText(context.sm ? '窄布局' : '宽布局')),
+      child: Builder(builder: (context) => Text(context.sm ? '窄布局' : '宽布局')),
     ),
   ),
 );
@@ -346,7 +346,7 @@ Div(
   ),
   child: Builder(builder: (context) {
     final primary = Div.of(context).getVar<Color>('primary');
-    return ElText('继承变量', style: TextStyle(color: primary));
+    return Text('继承变量', style: TextStyle(color: primary));
   }),
 );
 ```

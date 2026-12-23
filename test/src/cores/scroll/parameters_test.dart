@@ -27,8 +27,8 @@ void main() {
         ElScroll(
           spacing: 8,
           children: [
-            Div(style: Style(height: 20), child: ElText('a')),
-            Div(style: Style(height: 20), child: ElText('b')),
+            Div(style: Style(height: 20), child: Text('a')),
+            Div(style: Style(height: 20), child: Text('b')),
           ],
         ),
       ),

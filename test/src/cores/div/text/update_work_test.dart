@@ -256,7 +256,7 @@ void main() {
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = _ObservedEngine()..bindHost(host: host);
     addTearDown(engine.dispose);
-    // ElText 每次构建都会新建一个等值的 TextSpan。
+    // Text 每次构建都会新建一个等值的 TextSpan。
     TextSpan span(String text) => TextSpan(text: text, style: const TextStyle(fontSize: 19));
     engine.setPayload(span('rich'));
     engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));

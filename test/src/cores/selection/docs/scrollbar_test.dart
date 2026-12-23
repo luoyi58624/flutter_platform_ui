@@ -13,7 +13,7 @@ void main() {
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
       final clipboard = mockClipboard(tester);
-      Widget paragraph(int i) => ElText('第$i段正文', key: ValueKey(i), style: TextStyle(fontSize: 20, height: 1));
+      Widget paragraph(int i) => Text('第$i段正文', key: ValueKey(i), style: TextStyle(fontSize: 20, height: 1));
       Finder row(int i) => find.byKey(ValueKey(i), skipOffstage: false);
       await tester.pumpWidget(
         ElTestApp(

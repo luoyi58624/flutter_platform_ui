@@ -38,8 +38,8 @@ class _GalleryState extends State<_Gallery> {
             _action('重置', () => setState(() => _count = 0)),
           ],
         ),
-        _label('ElProgressView   进度', bold: true),
-        ElProgressView(
+        _label('Progress   进度', bold: true),
+        Progress(
           value: _progress.toDouble(),
           color: color,
           trackColor: _paper,
@@ -71,7 +71,7 @@ class _GalleryState extends State<_Gallery> {
             child: _label('在此处右键切换主题色', color: color),
           ),
         ),
-        _label('ElImageView   应用图标', bold: true),
+        _label('Image   应用图标', bold: true),
         Wrap(spacing: 16, runSpacing: 12, children: [for (final entry in _Entry.desktop) entry.icon(32)]),
       ],
     );

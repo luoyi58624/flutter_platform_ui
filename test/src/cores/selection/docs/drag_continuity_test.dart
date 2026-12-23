@@ -33,7 +33,7 @@ Widget _host(ElSelectionController selection, List<String> paragraphs, {ScrollCo
                   for (var i = 0; i < paragraphs.length; i++)
                     Div(
                       style: Style(padding: EdgeInsets.only(bottom: i.isOdd ? 24 : 8)),
-                      child: ElText(paragraphs[i], style: _textStyle),
+                      child: Text(paragraphs[i], style: _textStyle),
                     ),
                 ],
               ),
@@ -242,7 +242,7 @@ void main() {
   });
 
   for (final touch in [false, true]) {
-    testWidgets('拖选中 ElText 随选区变化重建，等值内容不打断拖选：${touch ? '长按' : '鼠标'}', (tester) async {
+    testWidgets('拖选中 Text 随选区变化重建，等值内容不打断拖选：${touch ? '长按' : '鼠标'}', (tester) async {
       final selection = ElSelectionController();
       addTearDown(selection.dispose);
       final content = ValueNotifier('alpha beta gamma');
@@ -256,12 +256,12 @@ void main() {
               style: Style(width: 420),
               child: ElDocsSelection(
                 controller: selection,
-                // 选区一变就重建，ElText 每次构建都会生成等值的新 TextSpan。
+                // 选区一变就重建，Text 每次构建都会生成等值的新 TextSpan。
                 child: ListenableBuilder(
                   listenable: Listenable.merge([selection, content]),
                   builder: (context, _) {
                     builds++;
-                    return ElText(content.value, style: _textStyle);
+                    return Text(content.value, style: _textStyle);
                   },
                 ),
               ),

@@ -130,7 +130,7 @@ class _ActionButton extends StatelessWidget {
     event: Event(onTap: item.onPressed == null ? null : (_) => item.onPressed!()),
     child: Div(
       style: Style(padding: const EdgeInsets.all(8)),
-      child: ElText(_name(item)),
+      child: Text(_name(item)),
     ),
   );
 }

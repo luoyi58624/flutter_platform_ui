@@ -135,7 +135,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
         )
       : null;
 
-  /// 富文本按值比较：ElText 等每次构建都新建 TextSpan，等值重建不能当成换内容而重新排版、打断拖选。
+  /// 富文本按值比较：Text 等每次构建都新建 TextSpan，等值重建不能当成换内容而重新排版、打断拖选。
   /// TextSpan.== 未比较 locale 和 spellOut，后者还影响外部解析资格。
   static bool _samePayload(Object? first, Object? second) {
     if (identical(first, second)) return true;

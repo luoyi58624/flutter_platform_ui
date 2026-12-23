@@ -10,16 +10,16 @@ import '../../official_widgets.dart';
 import '../div/index.dart' show Event, Style, Transform, Div;
 import '../stack/index.dart' show ElStackView;
 
-/// 读取与驱动 [ElPreviewView] 的当前项、连续翻页位置和当前项变换。
+/// 读取与驱动 [Preview] 的当前项、连续翻页位置和当前项变换。
 /// 预览视图使用独立的连击阈值，不依赖 Div 的私有事件实现。
 double _computeDoubleTapSlop(PointerDeviceKind kind) => switch (kind) {
   PointerDeviceKind.mouse || PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus => 4,
   _ => kDoubleTapSlop,
 };
 
-class ElPreviewController extends ChangeNotifier {
+class PreviewController extends ChangeNotifier {
   /// 创建控制器，[initialIndex] 为首次挂载时的当前项。
-  ElPreviewController({int initialIndex = 0}) : _index = initialIndex, _page = ValueNotifier(initialIndex.toDouble());
+  PreviewController({int initialIndex = 0}) : _index = initialIndex, _page = ValueNotifier(initialIndex.toDouble());
 
   int _index;
   final ValueNotifier<double> _page;
@@ -94,9 +94,9 @@ class ElPreviewController extends ChangeNotifier {
 /// 用来声明归属，其余按原始指针计算，所以捏合、旋转、平移和翻页之间切换不会中断。
 /// 两指里先越过角度阈值的进入旋转模式（同时可缩放），先越过间距阈值的进入缩放模式（锁定旋转），
 /// 模式保持到手指少于两根；松手后旋转沿最短方向吸附到最近的直角，缩放保留。
-class ElPreviewView extends StatefulWidget {
+class Preview extends StatefulWidget {
   /// 创建预览视图。
-  const ElPreviewView({
+  const Preview({
     super.key,
     required this.itemCount,
     required this.itemBuilder,
@@ -125,7 +125,7 @@ class ElPreviewView extends StatefulWidget {
   final IndexedWidgetBuilder itemBuilder;
 
   /// 外部控制器；缺省时组件内部创建。
-  final ElPreviewController? controller;
+  final PreviewController? controller;
 
   /// 相邻项之间的横向间隔。
   final double pageSpacing;
@@ -167,15 +167,15 @@ class ElPreviewView extends StatefulWidget {
   final Clip clipBehavior;
 
   @override
-  State<ElPreviewView> createState() => _PreviewState();
+  State<Preview> createState() => _PreviewState();
 }
 
 // 引擎自己持有 Ticker，用 State 管理生命周期，保证停止与释放顺序可控。
-class _PreviewState extends State<ElPreviewView> with SingleTickerProviderStateMixin {
+class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   late final _PreviewEngine _engine = _PreviewEngine(this, widget);
-  ElPreviewController? _fallback;
+  PreviewController? _fallback;
 
-  ElPreviewController get _controller => widget.controller ?? (_fallback ??= ElPreviewController());
+  PreviewController get _controller => widget.controller ?? (_fallback ??= PreviewController());
 
   @override
   void initState() {
@@ -186,7 +186,7 @@ class _PreviewState extends State<ElPreviewView> with SingleTickerProviderStateM
   }
 
   @override
-  void didUpdateWidget(ElPreviewView oldWidget) {
+  void didUpdateWidget(Preview oldWidget) {
     super.didUpdateWidget(oldWidget);
     _engine
       ..widget = widget
@@ -271,8 +271,8 @@ final class _PreviewEngine {
 
   late final Ticker _ticker;
   late final recognizer = _PreviewRecognizer(this);
-  ElPreviewView widget;
-  ElPreviewController? _controller;
+  Preview widget;
+  PreviewController? _controller;
   Size size = Size.zero;
 
   /// 挂载项集合变化时通知组件重建。
@@ -330,7 +330,7 @@ final class _PreviewEngine {
   double get _stride => size.width + widget.pageSpacing;
   _ItemState get _active => _items.putIfAbsent(_anchor, _ItemState.new);
 
-  void attach(ElPreviewController controller) {
+  void attach(PreviewController controller) {
     if (identical(_controller, controller)) return;
     _controller?._engine = null;
     _controller = controller.._engine = this;
@@ -1102,5 +1102,5 @@ final class _PreviewRecognizer extends OneSequenceGestureRecognizer {
   void didStopTrackingLastPointer(int pointer) {}
 
   @override
-  String get debugDescription => 'ElPreviewView';
+  String get debugDescription => 'Preview';
 }

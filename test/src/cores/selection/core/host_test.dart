@@ -69,7 +69,7 @@ void main() {
     expect(menu.items.first.disabled, isTrue);
     expect(menu.items[1].shortcut, ElShortcut.copy);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Ctrl+C'), findsOneWidget);
-    await tester.tap(find.byWidgetPredicate((w) => w is ElText && w.data == 'Copy'));
+    await tester.tap(find.byWidgetPredicate((w) => w is Text && w.data == 'Copy'));
     await tester.pumpAndSettle();
     expect(events, ['open', 'copy', 'close']);
     expect(find.byType(ElMenu), findsNothing);

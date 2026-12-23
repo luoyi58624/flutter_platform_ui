@@ -2593,7 +2593,7 @@ void main() {
         () => label.updateContent(
           Div(
             style: const Style(bgColor: Color(0xFF000000)),
-            child: const ElText('x'),
+            child: const Text('x'),
           ),
         ),
         throwsAssertionError,

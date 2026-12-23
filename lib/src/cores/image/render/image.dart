@@ -26,7 +26,7 @@ enum ImageLoadPhase { loading, ready, error }
 /// 相位回调：外壳据此切占位/错误覆盖层。
 typedef ImageLoadPhaseCallback = void Function(ImageLoadPhase phase, {int? width, int? height, Object? error});
 
-/// Render object for ElImageView。
+/// Render object for Image。
 ///
 /// 加载完全交给官方 [ImageProvider] 与 [ImageCache]：布局确定后按布局框换算物理像素，
 /// 经 [SizedImage] 让引擎直接解码到够用的尺寸；布局变大才重新解析，变小或抖动不重复解码。

@@ -89,7 +89,7 @@ class _ProbeItemState extends State<_ProbeItem> {
         height: widget.height,
         child: Div(
           event: Event(onTap: widget.onTap == null ? null : (_) => widget.onTap!()),
-          child: ElText('条目 ${widget.id}'),
+          child: Text('条目 ${widget.id}'),
         ),
       ),
     );
@@ -180,7 +180,7 @@ void main() {
             for (var index = 0; index < records.length; index++)
               _RepaintLayoutProbe(
                 record: records[index],
-                child: TestBox(width: 120, height: 80, child: ElText('图层 $index')),
+                child: TestBox(width: 120, height: 80, child: Text('图层 $index')),
               ),
           ],
         ),
@@ -238,7 +238,7 @@ void main() {
                 valueListenable: index,
                 builder: (_, value, _) => Div(
                   event: Event(onTap: (_) => taps.add(index.value)),
-                  child: ElText('混排回收 $value'),
+                  child: Text('混排回收 $value'),
                 ),
               ),
             );
@@ -499,7 +499,7 @@ void main() {
           ),
         ),
         Div(key: ValueKey('固定尺寸'), style: Style(width: 160, height: 50)),
-        ElText(
+        Text(
           List.filled(10, 'natural width').join(' '),
           key: ValueKey('自然换行'),
           style: TextStyle(fontSize: 16, height: 1.25),

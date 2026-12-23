@@ -26,7 +26,7 @@ class HomePage extends StatelessWidget {
                   const Row(
                     spacing: 12,
                     children: [
-                      ElIcon.svg(
+                      Icon.svg(
                         '<svg viewBox="0 0 32 32"><path d="M16 13 30 21 16 29 2 21Z" fill="#94baff"/>'
                         '<path d="M16 3 30 11 16 19 2 11Z" fill="#2861dd"/></svg>',
                         size: 36,
@@ -169,7 +169,7 @@ class _Entry extends StatelessWidget {
               bgColor: color.withValues(alpha: .09),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: ElIcon.svg(
+            child: Icon.svg(
               '<svg viewBox="0 0 24 24"><path d="$path" fill="none" stroke="currentColor" '
               'stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>',
               color: color,
@@ -192,7 +192,7 @@ class _Entry extends StatelessWidget {
               ],
             ),
           ),
-          const ElIcon.svg(
+          const Icon.svg(
             '<svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6" stroke="currentColor" fill="none" stroke-width="1.8"/></svg>',
             size: 18,
           ),

@@ -27,7 +27,7 @@ TreeItem _node(Object value, {List<TreeItem> children = const [], double? width,
   if (builder != null) {
     _builders[value] = builder;
   } else if (width != null) {
-    _builders[value] = (_) => TestBox(width: width, child: ElText('node $value'));
+    _builders[value] = (_) => TestBox(width: width, child: Text('node $value'));
   } else {
     _builders.remove(value);
   }
@@ -154,7 +154,7 @@ void main() {
           index,
           builder: (_) {
             built.add(index);
-            return ElText('row $index');
+            return Text('row $index');
           },
         ),
       ),
@@ -188,7 +188,7 @@ void main() {
               'leaf',
               builder: (_) {
                 childBuilds++;
-                return const ElText('leaf');
+                return const Text('leaf');
               },
             ),
           ],
@@ -671,7 +671,7 @@ void main() {
     );
     expect(controller.items.first.children, isEmpty);
     expect(find.byKey(const ValueKey('prefix')), findsOneWidget);
-    expect(tester.widget<ElIcon>(find.byType(ElIcon)).child, icon);
+    expect(tester.widget<Icon>(find.byType(Icon)).child, icon);
     await tester.tapAt(tester.getCenter(_row('plain')));
     await tester.pump();
     expect(controller.selectedKey, 'plain');

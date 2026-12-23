@@ -75,7 +75,7 @@ Widget _cell(int index, double extent, {Axis axis = Axis.vertical, ValueChanged<
     event: Event(onTap: onTap == null ? null : (_) => onTap(index)),
     child: Div(
       style: Style(alignment: Alignment.center),
-      child: ElText('cell $index'),
+      child: Text('cell $index'),
     ),
   ),
 );
@@ -123,10 +123,7 @@ class _ProbeState extends State<_Probe> {
     widget.log.builds++;
     return Div(
       style: Style(height: widget.height),
-      child: ValueListenableBuilder<int>(
-        valueListenable: widget.index,
-        builder: (_, value, _) => ElText('probe $value'),
-      ),
+      child: ValueListenableBuilder<int>(valueListenable: widget.index, builder: (_, value, _) => Text('probe $value')),
     );
   }
 
@@ -300,7 +297,7 @@ void main() {
         grid,
         after: const [
           SliverToBoxAdapter(
-            child: Div(key: ValueKey('after-leading-zero'), style: Style(height: 30), child: ElText('后续内容')),
+            child: Div(key: ValueKey('after-leading-zero'), style: Style(height: 30), child: Text('后续内容')),
           ),
         ],
       ),
@@ -397,7 +394,7 @@ void main() {
                   key: ValueKey('cell ${index.value}'),
                   style: Style(height: 40),
                   child: // 直接访问真实数据，失效槽位若抢先重建就会暴露越界。
-                  ElText(
+                  Text(
                     records.value[index.value],
                   ),
                 ),
@@ -510,7 +507,7 @@ void main() {
                     builder: (_, value, _) => Div(
                       key: ValueKey('cell $value'),
                       style: Style(padding: const EdgeInsets.all(8)),
-                      child: ElText(text, style: const TextStyle(fontSize: 16, height: 1.25)),
+                      child: Text(text, style: const TextStyle(fontSize: 16, height: 1.25)),
                     ),
                   ),
                 ),
@@ -581,7 +578,7 @@ void main() {
           grid,
           after: const [
             SliverToBoxAdapter(
-              child: Div(key: ValueKey('after-zero'), style: Style(height: 30), child: ElText('后续内容')),
+              child: Div(key: ValueKey('after-zero'), style: Style(height: 30), child: Text('后续内容')),
             ),
           ],
         ),
@@ -626,12 +623,12 @@ void main() {
           _matrix(masonry, count: 10, builder: _cells((_) => 40, onTap: taps.add)),
           before: const [
             SliverToBoxAdapter(
-              child: Div(style: Style(height: 50), child: ElText('header')),
+              child: Div(style: Style(height: 50), child: Text('header')),
             ),
           ],
           after: const [
             SliverToBoxAdapter(
-              child: Div(style: Style(height: 70), child: ElText('footer')),
+              child: Div(style: Style(height: 70), child: Text('footer')),
             ),
           ],
         ),

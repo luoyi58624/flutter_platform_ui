@@ -12,16 +12,16 @@ void main() {
 
     // 模拟示例页热重载：标题和控制器保留，正文从直接挂载改为包在提示栏下。
     Widget page({required bool banner}) {
-      final article = ElDocsSelection(controller: controller, child: ElText(banner ? '新正文' : '原正文'));
+      final article = ElDocsSelection(controller: controller, child: Text(banner ? '新正文' : '原正文'));
       return ElTestApp(
         home: Column(
           children: [
-            ListenableBuilder(listenable: controller, builder: (_, _) => ElText(controller.text ?? '未选中')),
+            ListenableBuilder(listenable: controller, builder: (_, _) => Text(controller.text ?? '未选中')),
             Expanded(
               child: banner
                   ? Column(
                       children: [
-                        ElText('提示'),
+                        Text('提示'),
                         Expanded(child: article),
                       ],
                     )
@@ -61,10 +61,10 @@ void main() {
         home: Column(
           children: [
             Expanded(
-              child: ElDocsSelection(controller: controller, child: ElText('甲')),
+              child: ElDocsSelection(controller: controller, child: Text('甲')),
             ),
             Expanded(
-              child: ElDocsSelection(controller: controller, child: ElText('乙')),
+              child: ElDocsSelection(controller: controller, child: Text('乙')),
             ),
           ],
         ),
@@ -86,7 +86,7 @@ void main() {
               controller: controller,
               child: Div(child: 'alpha beta'),
             ),
-            ListenableBuilder(listenable: controller, builder: (_, _) => ElText(controller.text ?? 'empty')),
+            ListenableBuilder(listenable: controller, builder: (_, _) => Text(controller.text ?? 'empty')),
           ],
         ),
       ),

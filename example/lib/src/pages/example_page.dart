@@ -33,7 +33,7 @@ class ExamplePage extends StatelessWidget {
                     onFocusVisible: Style(border: Border.all(borderColor: Color(0xff2861dd))),
                   ),
                   onTap: (_) => Navigator.of(context).pop(),
-                  child: const ElIcon.svg(
+                  child: const Icon.svg(
                     '<svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" stroke="currentColor" '
                     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
                     size: 22,

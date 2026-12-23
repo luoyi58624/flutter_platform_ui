@@ -70,8 +70,8 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ElText('商品 $index · 自然文本排版', maxLines: 1),
-                  ElText('销量 ${index % 997} · ¥${index % 89 + 10}', maxLines: 1),
+                  Text('商品 $index · 自然文本排版', maxLines: 1),
+                  Text('销量 ${index % 997} · ¥${index % 89 + 10}', maxLines: 1),
                 ],
               ),
             ),

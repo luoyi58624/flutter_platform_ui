@@ -7,13 +7,13 @@ import 'loader.dart' show IconLoader;
 
 part 'platform_icon.dart';
 
-/// 字体图标、[ElIcon.iconify] 名称图标或 [ElIcon.svg] 内联矢量图标。
+/// 字体图标、[Icon.iconify] 名称图标或 [Icon.svg] 内联矢量图标。
 ///
 /// 图标占用居中的正方形，尺寸和颜色通过 iconSize / iconColor 独立继承。
 /// 默认不随系统文字缩放。旋转动画可由 `LoadingWidget` 提供。
-class ElIcon extends StatelessWidget {
-  /// 绘制字体图标，例如 `ElIcon(Icons.home)`。传 null 仅保留尺寸。
-  const ElIcon(
+class Icon extends StatelessWidget {
+  /// 绘制字体图标，例如 `Icon(Icons.home)`。传 null 仅保留尺寸。
+  const Icon(
     this.child, {
     super.key,
     this.size,
@@ -38,9 +38,9 @@ class ElIcon extends StatelessWidget {
        assert(grade == null || (grade > double.negativeInfinity && grade < double.infinity)),
        assert(opticalSize == null || (opticalSize > 0 && opticalSize < double.infinity));
 
-  /// 按 `图标集:图标名` 加载图标，例如 `const ElIcon.iconify('mdi:home')`。
+  /// 按 `图标集:图标名` 加载图标，例如 `const Icon.iconify('mdi:home')`。
   /// 未指定 [loader] 时，优先复用 el_gen:icons 打包的同名图标。
-  const ElIcon.iconify(
+  const Icon.iconify(
     String this.name, {
     super.key,
     this.size,
@@ -63,7 +63,7 @@ class ElIcon extends StatelessWidget {
 
   /// 直接绘制完整的 `<svg>…</svg>` 字符串，不查询图标包或请求 Iconify。
   /// 使用 `currentColor` 跟随图标色；固定颜色按原稿绘制。
-  const ElIcon.svg(
+  const Icon.svg(
     String this.svgSource, {
     super.key,
     this.size,
@@ -87,10 +87,10 @@ class ElIcon extends StatelessWidget {
   /// 字体字形，仅默认构造使用。
   final IconData? child;
 
-  /// Iconify 名称，仅 [ElIcon.iconify] 使用。
+  /// Iconify 名称，仅 [Icon.iconify] 使用。
   final String? name;
 
-  /// 内联 SVG 源码，仅 [ElIcon.svg] 使用。
+  /// 内联 SVG 源码，仅 [Icon.svg] 使用。
   final String? svgSource;
 
   /// 接收去除首尾空白的合法名称，返回完整 SVG。适合需要鉴权或自定义协议的后端。

@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// - stretch 互斥：指尖拉出期零越界通知；惯性触顶不拉指示器、越界带速度
 ///   下发给 stretch indicator 吸收（官方 EdgeEffect.onAbsorb）
 /// - 完成收起 = 停靠位原地缩小（缓起缓收，非突然消失），不上滑
-/// - ElProgressView 的跟手进度、666ms 收拢段和不确定进度
+/// - Progress 的跟手进度、666ms 收拢段和不确定进度
 void main() {
   const viewportWidth = 300.0;
 
@@ -53,10 +53,10 @@ void main() {
 
   final spinnerFinder = find.byWidgetPredicate((widget) => widget.runtimeType.toString() == '_AndroidRefreshSpinner');
 
-  ElProgressView ring(WidgetTester tester) => tester.widget<ElProgressView>(find.byType(ElProgressView));
+  Progress ring(WidgetTester tester) => tester.widget<Progress>(find.byType(Progress));
 
   double startTurns(WidgetTester tester) {
-    final transform = tester.renderObject(find.byType(ElProgressView)).getTransformTo(null);
+    final transform = tester.renderObject(find.byType(Progress)).getTransformTo(null);
     return (math.atan2(transform.entry(1, 0), transform.entry(0, 0)) / (2 * math.pi) - .25) % 1;
   }
 
@@ -130,15 +130,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(tester.getTopLeft(spinnerFinder).dy, closeTo(24.0, 1.5));
 
-    // 收拢后由 ElProgressView 接管不确定进度，保留原来的圆环尺寸。
+    // 收拢后由 Progress 接管不确定进度，保留原来的圆环尺寸。
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(ring(tester).shape, ElProgressShape.circle);
+    expect(ring(tester).shape, ProgressShape.circle);
     expect(ring(tester).value, isNull);
     expect(ring(tester).foregroundPainter, isNull);
     expect(ring(tester).strokeWidth, 2.5);
     expect(ring(tester).style?.borderRadius, BorderRadius.zero);
-    expect(tester.getSize(find.byType(ElProgressView)), const Size.square(20));
+    expect(tester.getSize(find.byType(Progress)), const Size.square(20));
 
     // 完成：finishing = 卡片钉在停靠位原地缩小（中心不动、scale < 1），不上滑。
     // 缩小用几何断言（topLeft 向 center 收拢的比例即有效 scale）：Div 的

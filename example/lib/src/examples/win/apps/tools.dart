@@ -220,7 +220,7 @@ class _CalculatorState extends State<_Calculator> {
             style: const Style(alignment: .centerRight, padding: EdgeInsets.symmetric(horizontal: 12)),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: ElText(_display, key: const ValueKey('calculator-result'), style: const TextStyle(fontSize: 36)),
+              child: Text(_display, key: const ValueKey('calculator-result'), style: const TextStyle(fontSize: 36)),
             ),
           ),
         ),
@@ -249,11 +249,11 @@ class _CalculatorState extends State<_Calculator> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: key == '⌫'
-                            ? const ElIcon.svg(
+                            ? const Icon.svg(
                                 '<svg viewBox="0 0 24 24"><path d="M2 12l6-7h14v14H8zM11 9l6 6m0-6-6 6" fill="none" stroke="#202020" stroke-width="1.5"/></svg>',
                                 size: 20,
                               )
-                            : ElText(key),
+                            : Text(key),
                       ),
                     ),
                   ),

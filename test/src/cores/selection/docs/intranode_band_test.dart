@@ -122,7 +122,7 @@ void main() {
                   ' ',
                   Div(
                     style: Style(color: Color(0xff98c379)),
-                    child: "ElText('Click Me')",
+                    child: "Text('Click Me')",
                   ),
                   ',',
                   '\n)',
@@ -134,7 +134,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // 行 4 = `child: ElText('Click Me'),`（事故截图里的选中行）。
+    // 行 4 = `child: Text('Click Me'),`（事故截图里的选中行）。
     expectLineBandStable(textParticipant(tester), line: 4);
   });
 

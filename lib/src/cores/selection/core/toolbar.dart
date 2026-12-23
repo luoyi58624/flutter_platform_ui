@@ -99,7 +99,7 @@ class _Commands {
             } on MissingPluginException {
               // 宿主没有可用的文本处理器。
             }
-          }, entry.icon == null ? null : ElImageView.memory(entry.icon!, width: 20, height: 20)),
+          }, entry.icon == null ? null : Image.memory(entry.icon!, width: 20, height: 20)),
     ]);
   }
 }

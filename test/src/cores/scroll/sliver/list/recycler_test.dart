@@ -43,7 +43,7 @@ class _RecycledItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TestBox(
     height: 40,
-    child: ValueListenableBuilder<int>(valueListenable: index, builder: (_, value, _) => ElText('条目 $value')),
+    child: ValueListenableBuilder<int>(valueListenable: index, builder: (_, value, _) => Text('条目 $value')),
   );
 }
 
@@ -109,7 +109,7 @@ class _StatefulItemState extends State<_StatefulItem> {
       valueListenable: widget.index,
       builder: (_, value, _) => Div(
         event: Event(onTap: (_) => widget.log.taps.add((identity, widget.index.value))),
-        child: ElText('${widget.prefix} $value'),
+        child: Text('${widget.prefix} $value'),
       ),
     ),
   );
@@ -183,7 +183,7 @@ class _LifecycleItemState extends State<_LifecycleItem> with SingleTickerProvide
           excludeSemantics: true,
           child: Div(
             event: Event(onTap: (_) => widget.log.taps.add(widget.index.value)),
-            child: ElText('生命周期 $value'),
+            child: Text('生命周期 $value'),
           ),
         ),
       ),
@@ -259,7 +259,7 @@ void main() {
     final taps = <int>[];
     await tester.pumpWidget(
       _app(controller, cache: 80, [
-        SliverToBoxAdapter(child: TestBox(height: 60, child: ElText('列表上方'))),
+        SliverToBoxAdapter(child: TestBox(height: 60, child: Text('列表上方'))),
         ElSliverList.recycler(
           itemCount: 20,
           itemBuilder: (_, index) => ValueListenableBuilder<int>(
@@ -268,12 +268,12 @@ void main() {
               height: 40,
               child: Div(
                 event: Event(onTap: (_) => taps.add(value)),
-                child: ElText('条目 $value'),
+                child: Text('条目 $value'),
               ),
             ),
           ),
         ),
-        SliverToBoxAdapter(child: TestBox(height: 80, child: ElText('列表下方'))),
+        SliverToBoxAdapter(child: TestBox(height: 80, child: Text('列表下方'))),
       ]),
     );
 
@@ -305,7 +305,7 @@ void main() {
                 event: Event(onTap: (_) => taps.add(value)),
                 child: Div(
                   style: Style(alignment: Alignment.center),
-                  child: ElText('横向 $value'),
+                  child: Text('横向 $value'),
                 ),
               ),
             ),
@@ -329,10 +329,7 @@ void main() {
         itemCount: count,
         itemBuilder: (_, index) => TestBox(
           height: extent,
-          child: ValueListenableBuilder<int>(
-            valueListenable: index,
-            builder: (_, value, _) => ElText('$prefix $value'),
-          ),
+          child: ValueListenableBuilder<int>(valueListenable: index, builder: (_, value, _) => Text('$prefix $value')),
         ),
       ),
     ]);
@@ -571,7 +568,7 @@ void main() {
                 updateLocal = setState;
                 return ValueListenableBuilder<int>(
                   valueListenable: signal,
-                  builder: (_, value, _) => TestBox(height: 40, child: ElText('局部 $local · 信号 $value')),
+                  builder: (_, value, _) => TestBox(height: 40, child: Text('局部 $local · 信号 $value')),
                 );
               },
             );

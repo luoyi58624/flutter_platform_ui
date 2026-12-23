@@ -80,7 +80,7 @@ class _NestedLayoutState extends State<_NestedLayout> {
                 style: Style(height: _record.height),
                 child: Div(
                   style: Style(alignment: Alignment.center),
-                  child: ElText(_record.label),
+                  child: Text(_record.label),
                 ),
               );
             },

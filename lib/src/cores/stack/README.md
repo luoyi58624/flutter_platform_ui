@@ -6,8 +6,8 @@
 SizedBox(
   width: 240, height: 160,
   child: ElStackView(children: [
-    ElStackItem(zIndex: 1, offset: Offset(0, 4), child: ElText('保留自然槽位')),
-    ElPositioned(top: 8, right: '10%', zIndex: 2, child: ElText('定位角标')),
+    ElStackItem(zIndex: 1, offset: Offset(0, 4), child: Text('保留自然槽位')),
+    ElPositioned(top: 8, right: '10%', zIndex: 2, child: Text('定位角标')),
   ]),
 );
 ```

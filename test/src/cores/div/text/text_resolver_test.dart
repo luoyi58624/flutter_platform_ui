@@ -248,7 +248,7 @@ void main() {
     expect(resolver['PIN'].count, 1, reason: '仅行内真实 Widget 自身参与');
   });
 
-  check('ElText、显式语义和共享订阅；独立段落和 painter 不受影响', (tester) async {
+  check('Text、显式语义和共享订阅；独立段落和 painter 不受影响', (tester) async {
     final resolver = _Resolver({'Submit': '提交'});
     TextResolver.instance = resolver;
     const other = Key('explicit');
@@ -262,8 +262,8 @@ void main() {
               semantics: Semantics(label: 'Explicit'),
               child: 'Submit',
             ),
-            const ElText('Submit'),
-            const ElText.rich(TextSpan(text: 'rich')),
+            const Text('Submit'),
+            const Text.rich(TextSpan(text: 'rich')),
             const PlainParagraph(TextSpan(text: 'Flutter')),
           ],
         ),

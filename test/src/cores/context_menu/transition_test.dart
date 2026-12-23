@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
-    final position = tester.getCenter(find.byWidgetPredicate((w) => w is ElText && w.data == '打开'));
+    final position = tester.getCenter(find.byWidgetPredicate((w) => w is Text && w.data == '打开'));
     await mouse.moveTo(position);
     await tester.pumpAndSettle();
     final row = FocusManager.instance.primaryFocus!;

@@ -82,7 +82,7 @@ Future<Map<Key, Set<Color>>> _paintedColors(WidgetTester tester, List<Key> keys)
   }))!;
 }
 
-Widget _richText(String text) => ElText(
+Widget _richText(String text) => Text(
   TextSpan(
     children: [
       TextSpan(
@@ -120,7 +120,7 @@ void main() {
               children: [
                 _row(
                   _plain,
-                  const ElText(
+                  const Text(
                     'EE FF',
                     style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
                   ),
@@ -177,7 +177,7 @@ void main() {
                     _plain,
                     const Div(
                       style: Style(onSelection: Style(bgColor: _localBackground)),
-                      child: ElText(
+                      child: Text(
                         'EE FF',
                         style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
                       ),

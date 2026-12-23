@@ -113,7 +113,7 @@ class _WindowFrameState extends State<_WindowFrame> {
               spacing: 6,
               children: [
                 window.icon,
-                Expanded(child: ElText(window.title, maxLines: 1, overflow: .ellipsis)),
+                Expanded(child: Text(window.title, maxLines: 1, overflow: .ellipsis)),
               ],
             ),
           ),
@@ -140,7 +140,7 @@ class _WindowFrameState extends State<_WindowFrame> {
           ? const Style(bgColor: Color(0xffe81123), color: Color(0xffffffff))
           : const Style(bgColor: Color(0xffe5e5e5)),
     ),
-    child: ElIcon.svg('<svg viewBox="0 0 12 12"><path d="$path" fill="none" stroke="currentColor"/></svg>', size: 12),
+    child: Icon.svg('<svg viewBox="0 0 12 12"><path d="$path" fill="none" stroke="currentColor"/></svg>', size: 12),
   );
 
   Widget _handle(_Edge edge) => Positioned(

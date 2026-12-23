@@ -82,17 +82,17 @@ enum _Entry {
             padding: const EdgeInsets.all(1),
             boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 2, offset: Offset(1, 1))],
           ),
-          child: ElImageView(source, width: size, height: size, fit: BoxFit.cover),
+          child: Image(source, width: size, height: size, fit: BoxFit.cover),
         ),
       );
     }
     return source.endsWith('.png')
-        ? ElImageView('assets/desktop/$source', width: size, height: size, fit: BoxFit.contain)
-        : ElIcon.svg('<svg viewBox="0 0 48 48">$source</svg>', size: size);
+        ? Image('assets/desktop/$source', width: size, height: size, fit: BoxFit.contain)
+        : Icon.svg('<svg viewBox="0 0 48 48">$source</svg>', size: size);
   }
 }
 
-Widget _glyph(String path, [double size = 16]) => ElIcon.svg(
+Widget _glyph(String path, [double size = 16]) => Icon.svg(
   '<svg viewBox="0 0 24 24"><path fill="none" stroke="white" stroke-width="1.6" d="$path"/></svg>',
   size: size,
 );

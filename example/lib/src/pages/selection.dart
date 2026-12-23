@@ -49,7 +49,7 @@ class _SelectionPageState extends State<SelectionPage> {
       builder: (context, snapshot) {
         final paragraphs = snapshot.data;
         if (paragraphs == null) {
-          return Center(child: ElText(snapshot.hasError ? '文章加载失败' : '正在加载文章…'));
+          return Center(child: Text(snapshot.hasError ? '文章加载失败' : '正在加载文章…'));
         }
         final article = ElDocsSelection(
           controller: _selection,
@@ -110,7 +110,7 @@ class _SelectionPageState extends State<SelectionPage> {
       );
     }
     // 这份手记里独占一行的短句是各月的小标题。
-    return ElText(
+    return Text(
       text,
       style: text.length < 24
           ? const TextStyle(fontSize: 21, fontWeight: .w700)

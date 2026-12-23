@@ -4,7 +4,7 @@ import 'package:el_annotation/el_annotation.dart'
 import '../../official_widgets.dart';
 
 import '../div/index.dart' show BoxShadow, Filter, Style;
-import '../icon/index.dart' show ElIcon;
+import '../icon/index.dart' show Icon;
 
 part 'style.g.dart';
 
@@ -137,7 +137,7 @@ class ElMenuStyle with _$ElMenuStyle {
     shortcutStyle: Style(fontSize: 12, letterSpacing: .4, opacity: .54),
     trailingStyle: Style(width: 11),
     submenuOffset: Offset(4, 0),
-    submenuIcon: ElIcon.svg(
+    submenuIcon: Icon.svg(
       '<svg viewBox="0 0 12 12"><path d="M4.5 2 8 6 4.5 10" fill="none" stroke="currentColor" '
       'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       size: 11,

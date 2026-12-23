@@ -301,7 +301,7 @@ class _CounterState extends State<_Counter> with ElModelValueMixin<_Counter, int
     return Div(
       style: const Style(width: 40, height: 20),
       event: Event(onTap: (_) => setValue(value + 1)),
-      child: ElText('$value'),
+      child: Text('$value'),
     );
   }
 }
@@ -315,5 +315,5 @@ class _Nullable extends ElModelValue<int?> {
 
 class _NullableState extends State<_Nullable> with ElModelValueMixin<_Nullable, int?> {
   @override
-  Widget build(BuildContext context) => ElText('$value');
+  Widget build(BuildContext context) => Text('$value');
 }

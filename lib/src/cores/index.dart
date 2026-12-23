@@ -7,9 +7,9 @@ export 'floating_toolbar/index.dart';
 
 export 'form/index.dart';
 
-export 'icon/index.dart' show ElIcon, ElPlatformIcons;
+export 'icon/index.dart' show Icon, PlatformIcons;
 
-export 'image/index.dart' show ElImageView, ImageLoadInfo;
+export 'image/index.dart' show Image, ImageLoadInfo;
 
 export 'magnifier/index.dart' show ElMagnifier, ElMagnifierState;
 
@@ -26,9 +26,9 @@ export 'popup/menu_scope.dart' show MenuScope;
 export 'popup/overlay_transition.dart' show ElOverlayTransition;
 export 'popup/transition/index.dart' show ElPopupTransition;
 
-export 'preview/index.dart' show ElPreviewController, ElPreviewView;
+export 'preview/index.dart' show PreviewController, Preview;
 
-export 'progress/index.dart' show ElProgressMotion, ElProgressView, ElProgressShape, ElProgressValue;
+export 'progress/index.dart' show ProgressMotion, Progress, ProgressShape, ProgressValue;
 
 export 'scroll/index.dart';
 
@@ -36,6 +36,6 @@ export 'selection/index.dart';
 
 export 'table/index.dart';
 
-export 'text/index.dart' show ElText;
+export 'text/index.dart' show Text;
 
 export 'tree/index.dart';

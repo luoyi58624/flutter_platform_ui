@@ -21,7 +21,7 @@ ElDocsSelection(
 | controller.selectAll / clear / copy | 全选当前作用域、清除、复制纯文本 |
 | controller.addListener | 选区文本变化通知，解绑时移除 |
 
-`Div` 文本、`ElText`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `ElDocsSelection`。
+`Div` 文本、`Text`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `ElDocsSelection`。
 
 同一弹层里嵌套的 ElDocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
 
@@ -134,7 +134,7 @@ class ReadingComponents extends ElComponents {
         color: const Color(0xffffffff),
         opacity: run == null ? .4 : 1,
       ),
-      child: ElText('${item.title}'),
+      child: Text('${item.title}'),
     );
   }
 }
@@ -166,7 +166,7 @@ Div(
           value: id,
           style: Style(padding: EdgeInsets.all(12)),
           selectedStyle: Style(bgColor: Color(0x553b82f6)),
-          child: ElText(id),
+          child: Text(id),
         ),
     ]),
   ),

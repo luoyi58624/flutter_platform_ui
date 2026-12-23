@@ -62,15 +62,15 @@ void main() {
         builder: (_, show, _) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ElText('inner start', key: ValueKey('start')),
-            if (show) const ElText('inner inserted', key: ValueKey('inserted')),
-            const ElText('inner end', key: ValueKey('end')),
-            if (show) const ElText('after inner end', key: ValueKey('after-end')),
+            const Text('inner start', key: ValueKey('start')),
+            if (show) const Text('inner inserted', key: ValueKey('inserted')),
+            const Text('inner end', key: ValueKey('end')),
+            if (show) const Text('after inner end', key: ValueKey('after-end')),
           ],
         ),
       ),
     );
-    final children = ValueNotifier<List<Widget>>([const ElText('outside'), nested]);
+    final children = ValueNotifier<List<Widget>>([const Text('outside'), nested]);
     addTearDown(children.dispose);
     addTearDown(expanded.dispose);
     addTearDown(outer.dispose);
@@ -102,12 +102,12 @@ void main() {
             style: Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem'),
             child: 'first',
           ),
-          if (!appendToParagraph) const ElText('body'),
+          if (!appendToParagraph) const Text('body'),
           ValueListenableBuilder<bool>(
             valueListenable: expanded,
             builder: (_, show, _) {
-              if (appendToParagraph) return ElText(show ? 'body\n\nextra details' : 'body');
-              return show ? const ElText('extra details') : const Div(style: Style(width: 0, height: 0));
+              if (appendToParagraph) return Text(show ? 'body\n\nextra details' : 'body');
+              return show ? const Text('extra details') : const Div(style: Style(width: 0, height: 0));
             },
           ),
         ],
@@ -157,12 +157,12 @@ void main() {
       final children = ValueNotifier<List<Widget>>([
         ValueListenableBuilder<bool>(
           valueListenable: firstExpanded,
-          builder: (_, show, _) => ElText(show ? 'first$suffix' : 'first', key: firstKey, style: style),
+          builder: (_, show, _) => Text(show ? 'first$suffix' : 'first', key: firstKey, style: style),
         ),
-        const ElText('middle'),
+        const Text('middle'),
         ValueListenableBuilder<bool>(
           valueListenable: lastExpanded,
-          builder: (_, show, _) => ElText(show ? 'latest$suffix' : 'latest', key: lastKey, style: style),
+          builder: (_, show, _) => Text(show ? 'latest$suffix' : 'latest', key: lastKey, style: style),
         ),
       ]);
       addTearDown(selection.dispose);

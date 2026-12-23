@@ -127,13 +127,13 @@ void main() {
   testWidgets('Preview 重挂保留缩放与平移，还原动画和点击命中继续使用相同 RenderObject', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
     final content = GlobalKey();
-    final controller = ElPreviewController();
+    final controller = PreviewController();
     var taps = 0;
     await tester.pumpWidget(
       lifecycleHost(
         ReparentHarness(
           key: move,
-          child: ElPreviewView(
+          child: Preview(
             controller: controller,
             itemCount: 1,
             doubleTapScale: 2,
@@ -145,7 +145,7 @@ void main() {
     );
 
     Future<void> zoomAndPan() async {
-      final center = tester.getCenter(find.byType(ElPreviewView));
+      final center = tester.getCenter(find.byType(Preview));
       await tester.tapAt(center);
       await tester.pump(Duration(milliseconds: 50));
       await tester.tapAt(center);

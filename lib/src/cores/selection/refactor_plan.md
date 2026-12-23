@@ -39,7 +39,7 @@
 
 ## 拖动时的重建开销
 
-在 Android 平台的无头 Widget 测试中，使用 360 × 600 的视口，按相同轨迹每 16 毫秒移动一次，先预热 8 帧，再用 `debugOnRebuildDirtyWidget` 统计后 24 帧的总重建次数。长文本放在一个 `ElText` 内，多段示例由 `ElDocsSelection` 包住含 100 个 `ElText` 的 `ElScroll`。
+在 Android 平台的无头 Widget 测试中，使用 360 × 600 的视口，按相同轨迹每 16 毫秒移动一次，先预热 8 帧，再用 `debugOnRebuildDirtyWidget` 统计后 24 帧的总重建次数。长文本放在一个 `Text` 内，多段示例由 `ElDocsSelection` 包住含 100 个 `Text` 的 `ElScroll`。
 
 | 场景 | 重构前 | 初版拆分后 | 隔离浮层刷新后 |
 | --- | ---: | ---: | ---: |

@@ -1,7 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 
-ElImageView _icon(String name) =>
-    ElImageView('assets/context_menu/$name.png', width: 16, height: 16, fit: BoxFit.contain);
+Image _icon(String name) => Image('assets/context_menu/$name.png', width: 16, height: 16, fit: BoxFit.contain);
 
 final contextMenus = [
   const ElMenuItem(

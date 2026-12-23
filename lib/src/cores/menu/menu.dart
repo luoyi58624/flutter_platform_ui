@@ -10,7 +10,7 @@ import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetai
 import '../popup/hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
 import '../popup/index.dart';
 import '../scroll/index.dart' show ElScroll;
-import '../text/index.dart' show ElText;
+import '../text/index.dart' show Text;
 import 'shortcut.dart';
 import 'style.dart';
 
@@ -193,7 +193,7 @@ class _MenuState extends State<ElMenu> {
           Expanded(
             child: _MenuCell(
               fixed: insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth : 0),
-              child: ElText(item.title, maxLines: 1, overflow: .ellipsis),
+              child: Text(item.title, maxLines: 1, overflow: .ellipsis),
             ),
           ),
           if (shortcut || shortcutLabel != null)

@@ -144,7 +144,7 @@ class ElComponents {
   // 图标
 
   /// 默认按 [isDesktop] 选择图标集。可覆写此属性以固定预设或提供自定义图标。
-  ElPlatformIcons? get icons => isDesktop ? const .desktop() : const .mobile();
+  PlatformIcons? get icons => isDesktop ? const .desktop() : const .mobile();
 
   // 菜单
 

@@ -82,7 +82,7 @@ class _Taskbar extends StatelessWidget {
     ),
     child: _button(
       '开始',
-      const ElIcon.svg(
+      const Icon.svg(
         '<svg viewBox="0 0 20 20"><path fill="white" d="M1 4L8 3V9H1ZM9 3L19 1V9H9ZM1 10H8V17L1 16ZM9 10H19V19L9 17Z"/></svg>',
         size: 16,
       ),
@@ -135,7 +135,7 @@ class _Taskbar extends StatelessWidget {
                   if (width >= 920) _glyph('M3 7h17v12H3zM7 7V3m5 4V3M20 10h2v6h-2M5 12h9'),
                   _glyph('M3 20a17 17 0 0 1 17-17M8 20A12 12 0 0 1 20 8m-7 12a7 7 0 0 1 7-7m-2 7a2 2 0 0 1 2-2'),
                   _glyph('M2 9h4l6-5v16l-6-5H2zM15 8q4 4 0 8M18 5q7 7 0 14'),
-                  const ElText('英  拼', style: TextStyle(fontSize: 14, color: Color(0xffffffff))),
+                  const Text('英  拼', style: TextStyle(fontSize: 14, color: Color(0xffffffff))),
                 ],
               ),
             if (showClock && width >= 230) const _Clock(),
@@ -215,7 +215,7 @@ class _AppPickerState extends State<_AppPicker> {
                       spacing: 12,
                       children: [
                         entry.icon(24),
-                        Expanded(child: ElText(entry.title, maxLines: 1, overflow: .ellipsis)),
+                        Expanded(child: Text(entry.title, maxLines: 1, overflow: .ellipsis)),
                       ],
                     ),
                   ),
@@ -233,7 +233,7 @@ class _AppPickerState extends State<_AppPicker> {
                 ? Row(
                     spacing: 10,
                     children: [
-                      const ElText('搜索'),
+                      const Text('搜索'),
                       Expanded(
                         child: EditableText(
                           controller: _query,
@@ -250,7 +250,7 @@ class _AppPickerState extends State<_AppPicker> {
                       ),
                     ],
                   )
-                : const ElText('任务视图'),
+                : const Text('任务视图'),
           ),
         ],
       ),

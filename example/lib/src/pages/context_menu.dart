@@ -22,7 +22,7 @@ class ContextMenuPage extends StatelessWidget {
           title: 'Sketch',
           leading: _AppIcon(
             Color(0xfff4b13e),
-            ElIcon.svg(
+            Icon.svg(
               '<svg viewBox="0 0 16 16"><path d="M8 5.5 10.5 8 8 10.5 5.5 8Z" fill="none" stroke="#fff9d3"/></svg>',
               size: 16,
             ),
@@ -32,7 +32,7 @@ class ContextMenuPage extends StatelessWidget {
           title: 'Visual Studio Code',
           leading: _AppIcon(
             Color(0xff3c86b9),
-            ElIcon.svg(
+            Icon.svg(
               '<svg viewBox="0 0 16 16"><path d="M6.5 4 4.5 8 6.5 12 M9.5 4 11.5 8 9.5 12" '
               'fill="none" stroke="#fff" stroke-width="1.5"/></svg>',
               size: 16,
@@ -112,7 +112,7 @@ class ContextMenuPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              ElIcon.svg(
+              Icon.svg(
                 '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">'
                 '<rect x="6" y="2" width="20" height="28" rx="10"/>'
                 '<path d="M16 2v11H6"/><path d="M16 2a10 10 0 0 1 10 10v1H16Z" fill="currentColor"/></svg>',

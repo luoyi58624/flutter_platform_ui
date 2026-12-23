@@ -4,7 +4,7 @@ import 'package:base_ui/src/cores/selection/core/core.dart' show selectionPartic
 // - 文本宿主：声明节点用自己的色，未声明邻段回退 root 平台默认 → 混排双色
 // - vars 通道：selection.bgColor 引用 '--key' 经宿主 vars 表折算
 // - 状态流入：hovered 嵌套 selection 随真实 hover 激活/退场
-// - 图片宿主：ElImageView.style.onSelection.bgColor 生效
+// - 图片宿主：Image.style.onSelection.bgColor 生效
 
 import 'dart:typed_data';
 
@@ -174,7 +174,7 @@ void main() {
     );
   });
 
-  testWidgets('ElImageView.style.onSelection.bgColor 生效', (tester) async {
+  testWidgets('Image.style.onSelection.bgColor 生效', (tester) async {
     final controller = ElSelectionController();
     const imageKey = Key('sel-image');
     await tester.pumpWidget(
@@ -186,7 +186,7 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(key: _plainKey, child: 'before image'),
-              ElImageView.memory(
+              Image.memory(
                 _transparentPng,
                 key: imageKey,
                 src: 'https://example.test/image.png',

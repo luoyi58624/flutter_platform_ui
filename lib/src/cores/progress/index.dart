@@ -9,7 +9,7 @@ import '../div/style/style.dart' show Border, Style;
 
 /// 进度展示方式。
 
-enum ElProgressShape {
+enum ProgressShape {
   /// 条形。
   line,
 
@@ -18,7 +18,7 @@ enum ElProgressShape {
 }
 
 /// 条形不确定进度的运动方式。
-enum ElProgressMotion {
+enum ProgressMotion {
   /// 两段色条依次加速伸展、收缩。
   sweep,
 
@@ -28,9 +28,9 @@ enum ElProgressMotion {
 
 /// 自定义内容收到的归一化进度值。
 @immutable
-class ElProgressValue {
+class ProgressValue {
   /// 创建包含完成量、总量和百分比的读数值。
-  const ElProgressValue({required this.value, required this.max, required this.percentage});
+  const ProgressValue({required this.value, required this.max, required this.percentage});
 
   /// 合法完成量，不确定时为 `null`。
   final double? value;
@@ -43,9 +43,9 @@ class ElProgressValue {
 }
 
 /// 只负责绘制进度、缓冲层及过渡动画的视图，配色由调用方提供。
-class ElProgressView extends StatefulWidget {
+class Progress extends StatefulWidget {
   /// 创建条形进度，省略 [value] 时显示不确定进度。
-  const ElProgressView({
+  const Progress({
     super.key,
     required this.color,
     this.trackColor = const Color(0x00000000),
@@ -66,7 +66,7 @@ class ElProgressView extends StatefulWidget {
   }) : assert(strokeWidth == null || (strokeWidth > 0 && strokeWidth < double.infinity));
 
   /// 创建环形进度。圆弧默认使用圆头，设置 style.borderRadius 为 [BorderRadius.zero] 时使用方头。
-  const ElProgressView.circle({
+  const Progress.circle({
     super.key,
     required this.color,
     this.strokeWidth,
@@ -111,35 +111,35 @@ class ElProgressView extends StatefulWidget {
   final Border? fillBorder;
 
   /// 条形不确定进度的运动方式，环形忽略。
-  final ElProgressMotion motion;
+  final ProgressMotion motion;
 
   /// 可选前景绘制，供刻度、指示点等视觉元素共用同一绘制节点。
   final CustomPainter? foregroundPainter;
 
   /// 条形或环形。
-  final ElProgressShape shape;
+  final ProgressShape shape;
 
   /// 圆环线宽，单位为逻辑像素。指定后沿外径向内绘制，省略时沿用默认留白和比例。
   final double? strokeWidth;
 
   /// 可选内容，条形放在尾部，环形放在中央；视图不生成文字或图标。
-  final Widget Function(BuildContext context, ElProgressValue value)? contentBuilder;
+  final Widget Function(BuildContext context, ProgressValue value)? contentBuilder;
 
   /// 根视图样式，圆环默认边长为 96。
   final Style? style;
 
   @override
-  State<ElProgressView> createState() => _ProgressState();
+  State<Progress> createState() => _ProgressState();
 }
 
-class _ProgressState extends State<ElProgressView> with SingleTickerProviderStateMixin {
+class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin {
   // 确定进度与缓冲共用一次插值；不确定进度复用同一时钟。
   late final _clock = AnimationController(vsync: this, value: 1, duration: const Duration(milliseconds: 200));
   Tween<double> _fill = Tween(begin: 0, end: 0);
   late Tween<double> _buffer = _fill;
-  late ElProgressValue _data;
-  ElProgressShape? _shape;
-  ElProgressMotion? _motion;
+  late ProgressValue _data;
+  ProgressShape? _shape;
+  ProgressMotion? _motion;
   bool _indeterminate = false;
   double _size = 96, _height = 6;
   BorderRadius? _borderRadius;
@@ -151,7 +151,7 @@ class _ProgressState extends State<ElProgressView> with SingleTickerProviderStat
   }
 
   @override
-  void didUpdateWidget(ElProgressView oldWidget) {
+  void didUpdateWidget(Progress oldWidget) {
     super.didUpdateWidget(oldWidget);
     _update();
   }
@@ -164,7 +164,7 @@ class _ProgressState extends State<ElProgressView> with SingleTickerProviderStat
         ? widget.buffer!.clamp(amount, total) / total
         : ratio;
     final indefinite = amount == null;
-    _data = ElProgressValue(value: amount, max: total, percentage: ratio * 100);
+    _data = ProgressValue(value: amount, max: total, percentage: ratio * 100);
     double? dimension(Object? value) => value is num && value.isFinite && value > 0 ? value.toDouble() : null;
     final width = dimension(widget.style?.width), height = dimension(widget.style?.height);
     _size = math.min(width ?? height ?? 96, height ?? width ?? 96);
@@ -264,7 +264,7 @@ class _ProgressPainter extends CustomPainter {
   _ProgressPainter(this.view, this.clock, this.fill, this.buffer, this.indeterminate, this.borderRadius)
     : super(repaint: clock);
 
-  final ElProgressView view;
+  final Progress view;
   final Animation<double> clock;
   final Tween<double> fill, buffer;
   final bool indeterminate;

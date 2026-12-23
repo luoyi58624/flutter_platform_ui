@@ -55,7 +55,7 @@ void main() {
                     slivers: [
                       MountedSliver(
                         itemCount: 50,
-                        itemBuilder: (context, index) => Div(style: Style(height: 36), child: ElText('Row $index')),
+                        itemBuilder: (context, index) => Div(style: Style(height: 36), child: Text('Row $index')),
                       ),
                     ],
                   ),

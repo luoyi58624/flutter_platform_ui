@@ -8,7 +8,7 @@ import 'provider_resolver_stub.dart' if (dart.library.io) 'provider_resolver_io.
 import 'render/image.dart';
 import 'sized_image.dart';
 
-/// 图片加载完成信息（[ElImageView.onLoad] 入参）。
+/// 图片加载完成信息（[Image.onLoad] 入参）。
 @immutable
 class ImageLoadInfo {
   const ImageLoadInfo({required this.width, required this.height});
@@ -32,14 +32,14 @@ class ImageLoadInfo {
 /// - `asset://xxx` 或 `assets/` 前缀 → 包内资源；
 /// - `file://` URI 或裸文件路径（含 Windows 盘符）→ 本地文件。
 ///
-/// 内存字节用 [ElImageView.memory]。
+/// 内存字节用 [Image.memory]。
 ///
 /// 占位与错误：[placeholder] 在加载完成前显示，[error] 在加载失败后显示；
 /// 两者与 [onLoad] / [onError] 均未配置时组件走零开销直挂路径（不额外监听
 /// 图片流，行为与配置前完全一致）。
-class ElImageView extends StatefulWidget {
+class Image extends StatefulWidget {
   /// 创建图片组件；[src] 按上述规则自动识别来源。
-  ElImageView(
+  Image(
     String this.src, {
     super.key,
     this.alt,
@@ -68,7 +68,7 @@ class ElImageView extends StatefulWidget {
        scale = scale;
 
   /// 内存图片。
-  ElImageView.memory(
+  Image.memory(
     Uint8List bytes, {
     super.key,
     this.src,
@@ -199,12 +199,12 @@ class ElImageView extends StatefulWidget {
   final void Function(Object error)? onError;
 
   @override
-  State<ElImageView> createState() => _ImageState();
+  State<Image> createState() => _ImageState();
 }
 
 enum _ImagePhase { loading, ready, error }
 
-class _ImageState extends State<ElImageView> {
+class _ImageState extends State<Image> {
   _ImagePhase _phase = _ImagePhase.loading;
 
   bool get _tracksReady => widget.placeholder != null || widget.onLoad != null;
@@ -215,7 +215,7 @@ class _ImageState extends State<ElImageView> {
   bool get _tracksPhase => _tracksReady || _tracksError;
 
   @override
-  void didUpdateWidget(ElImageView oldWidget) {
+  void didUpdateWidget(Image oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.image != widget.image) _phase = _ImagePhase.loading;
   }
@@ -269,11 +269,11 @@ class _ImageState extends State<ElImageView> {
   }
 }
 
-/// 裸图片 render 挂载层：承接 ElImageView 的全部绘制参数。
+/// 裸图片 render 挂载层：承接 Image 的全部绘制参数。
 class _RawImageView extends LeafRenderObjectWidget {
   const _RawImageView({required this.view, required this.reportReady, required this.reportError, this.onLoadPhase});
 
-  final ElImageView view;
+  final Image view;
   final ImageLoadPhaseCallback? onLoadPhase;
   final bool reportReady;
   final bool reportError;

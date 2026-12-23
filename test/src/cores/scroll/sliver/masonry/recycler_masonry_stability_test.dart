@@ -48,7 +48,7 @@ class _Fixture {
           height: heightAt(value),
           child: Div(
             event: Event(onTap: (_) => taps.add(index.value)),
-            child: ElText('卡片 $value'),
+            child: Text('卡片 $value'),
           ),
         );
       },

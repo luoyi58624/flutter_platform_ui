@@ -92,7 +92,7 @@ class _PhotoState extends State<_Photo> {
   @override
   Widget build(BuildContext context) => _workspace(
     [
-      if (widget.entry == _Entry.camera) const ElText('离线取景 · 示例图片'),
+      if (widget.entry == _Entry.camera) const Text('离线取景 · 示例图片'),
       for (final (fit, label) in const [(BoxFit.contain, '适应窗口'), (BoxFit.cover, '填充'), (BoxFit.none, '原始尺寸')])
         _action(label, () => setState(() => _fit = fit), active: _fit == fit),
     ],
@@ -161,7 +161,7 @@ class _SlidesState extends State<_Slides> {
     [
       _action('上一页', () => setState(() => _index = (_index - 1) % _pages.length)),
       _action('下一页', () => setState(() => _index = (_index + 1) % _pages.length)),
-      ElText('${_index + 1} / ${_pages.length}'),
+      Text('${_index + 1} / ${_pages.length}'),
     ],
     Div(
       style: const Style(alignment: .center, bgColor: Color(0xff9b3821), padding: EdgeInsets.all(8)),

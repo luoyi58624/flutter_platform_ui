@@ -83,7 +83,7 @@ void main() {
                   style: Style(height: 240),
                   child: Div(
                     style: Style(alignment: Alignment.center),
-                    child: ElText('展示数据相同'),
+                    child: Text('展示数据相同'),
                   ),
                 );
               },
@@ -145,7 +145,7 @@ void main() {
       itemCount: 20,
       itemBuilder: (context, _) {
         factoryCalls++;
-        return Div(key: itemKey, style: Style(height: 240), child: ElText(_LabelScope.of(context)));
+        return Div(key: itemKey, style: Style(height: 240), child: Text(_LabelScope.of(context)));
       },
     );
     final scroll = _scroll(controller, sliver);
@@ -189,7 +189,7 @@ void main() {
       if (listened.add(index)) index.addListener(() => notifications++);
       return ValueListenableBuilder<int>(
         valueListenable: index,
-        builder: (_, value, _) => Div(style: Style(height: 60), child: ElText(records.value[value])),
+        builder: (_, value, _) => Div(style: Style(height: 60), child: Text(records.value[value])),
       );
     }
 
@@ -242,7 +242,7 @@ void main() {
       setOuter(
         () => builder = (_, index) => ValueListenableBuilder<int>(
           valueListenable: index,
-          builder: (_, value, _) => Div(style: Style(height: 60), child: ElText('b$value')),
+          builder: (_, value, _) => Div(style: Style(height: 60), child: Text('b$value')),
         ),
       );
       await tester.pump();
@@ -272,7 +272,7 @@ void main() {
             addSemanticIndexes: indexes,
             itemBuilder: (_, index) => ValueListenableBuilder<int>(
               valueListenable: index,
-              builder: (_, value, _) => Div(style: Style(height: 240), child: ElText('item $value')),
+              builder: (_, value, _) => Div(style: Style(height: 240), child: Text('item $value')),
             ),
           ),
         ),

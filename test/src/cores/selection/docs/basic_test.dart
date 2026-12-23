@@ -373,7 +373,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
-            final picture = ElImageView.memory(
+            final picture = Image.memory(
               _imageBytes,
               key: image,
               alt: alt.isEmpty ? null : alt,

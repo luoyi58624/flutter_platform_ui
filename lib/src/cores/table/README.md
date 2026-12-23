@@ -63,7 +63,7 @@ final controller = ElTableController(
     ElTableColumn(type: ElTableColumnType.checkbox, selectable: (row) => row['id'] != 0),
     ElTableColumn(
       type: ElTableColumnType.expanded,
-      slotBuilder: (_, cell) => ElText('详情：${cell.row['name']}'),
+      slotBuilder: (_, cell) => Text('详情：${cell.row['name']}'),
     ),
     ElTableColumn(prop: 'name', title: '姓名'),
   ],

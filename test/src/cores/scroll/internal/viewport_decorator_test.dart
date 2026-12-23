@@ -21,7 +21,7 @@ void main() {
         Widget decorate(BuildContext context, Widget viewport) => Column(
           children: [
             Expanded(child: viewport),
-            const ElText('固定装饰', key: footerKey),
+            const Text('固定装饰', key: footerKey),
           ],
         );
 
@@ -29,7 +29,7 @@ void main() {
           SliverFixedExtentList(
             itemExtent: 32,
             delegate: SliverChildBuilderDelegate(
-              (context, index) => ElText('正文 $index', key: ValueKey('body-$index')),
+              (context, index) => Text('正文 $index', key: ValueKey('body-$index')),
               childCount: 40,
             ),
           ),
@@ -55,7 +55,7 @@ void main() {
         );
         await tester.pump();
 
-        // 装饰使用普通 Column/ElText，不在测试端补语义标记。
+        // 装饰使用普通 Column/Text，不在测试端补语义标记。
         expect(tester.takeException(), isNull);
         expect(vertical.position.maxScrollExtent, greaterThan(64));
         expect(tester.getSemantics(find.byKey(const ValueKey('body-0'))).getSemanticsData().label, contains('正文 0'));

@@ -13,7 +13,7 @@
 
 ## TextResolver
 
-安装一次，全局生效。现有 `Div(child: 'Submit')` 和 `ElText('Submit')` 不必改写。
+安装一次，全局生效。现有 `Div(child: 'Submit')` 和 `Text('Submit')` 不必改写。
 
 ```dart
 import 'package:base_ui/base_ui.dart';
@@ -40,7 +40,7 @@ void main() {
   同一帧的多次通知只提交末值，不改业务数据、不重建 Widget；排版、选择、复制、命中和默认语义使用显示值，
   显式朗读名不改写。换行或截断仍由原组件的约束决定。
 - **范围。** 支持非空字符串和普通无子项、无识别器、无进入/退出回调、无独立语义标签或逐字朗读的
-  `TextSpan`。图标、数字、任意对象、混排、`ElText.rich`、原生 Flutter 文本和编辑器正文直接跳过。
+  `TextSpan`。图标、数字、任意对象、混排、`Text.rich`、原生 Flutter 文本和编辑器正文直接跳过。
   行内独立的 Div 仍按自身声明判断。
 - **生命周期。** 插件同步返回缓存或占位结果，不在解析中阻塞、改全局策略或通知其他节点。
   应用切换语言时替换实例，关闭时赋 `TextResolver.instance = null`。切换会在帧前遍历标准渲染根；

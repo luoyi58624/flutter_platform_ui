@@ -36,7 +36,7 @@ class _CellState extends State<_Cell> {
     valueListenable: widget.index,
     builder: (_, index, _) => Div(
       style: Style(height: 30.0 + index % 3 * 20),
-      child: ElText('item $index', textDirection: TextDirection.ltr),
+      child: Text('item $index', textDirection: TextDirection.ltr),
     ),
   );
 }
@@ -72,7 +72,7 @@ class _KeptState extends State<_Kept> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return Div(style: Style(height: 50), child: ElText('kept'));
+    return Div(style: Style(height: 50), child: Text('kept'));
   }
 }
 
@@ -93,10 +93,10 @@ void main() {
                   valueListenable: height,
                   builder: (_, value, _) => Div(
                     style: Style(height: value),
-                    child: ElText('row 0'),
+                    child: Text('row 0'),
                   ),
                 )
-              : Div(style: Style(height: 40), child: ElText('row $index')),
+              : Div(style: Style(height: 40), child: Text('row $index')),
         );
       }
 
@@ -210,11 +210,11 @@ void main() {
         _size(tester);
         final controller = ScrollController();
         addTearDown(controller.dispose);
-        Widget item(BuildContext context, int index) => Div(style: Style(height: 50), child: ElText('cell $index'));
+        Widget item(BuildContext context, int index) => Div(style: Style(height: 50), child: Text('cell $index'));
         Widget recycled(BuildContext context, ValueListenable<int> index) =>
             ValueListenableBuilder<int>(valueListenable: index, builder: (context, value, _) => item(context, value));
         Widget content(bool enabled) {
-          final children = List.generate(3, (index) => Div(style: Style(height: 50), child: ElText('cell $index')));
+          final children = List.generate(3, (index) => Div(style: Style(height: 50), child: Text('cell $index')));
           return switch ((kind, mode)) {
             ('list', 'children') => ElSliverList(
               addRepaintBoundaries: enabled,
@@ -348,10 +348,10 @@ void main() {
       _host(
         ElSliverList.separated(
           itemCount: 3,
-          itemBuilder: (_, i) => Div(style: Style(height: 30), child: ElText('row $i')),
+          itemBuilder: (_, i) => Div(style: Style(height: 30), child: Text('row $i')),
           separatorBuilder: (_, i) => Div(
             style: Style(height: 7.0 + i),
-            child: ElText('separator $i'),
+            child: Text('separator $i'),
           ),
         ),
         controller,

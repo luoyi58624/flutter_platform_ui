@@ -21,4 +21,4 @@ export 'package:base_ui/src/cores/scroll/index.dart' show ElScroll;
 export 'package:base_ui/src/cores/selection/core/core.dart';
 export 'package:base_ui/src/cores/selection/core/host.dart' show SelectionChromeUnitLayer;
 export 'package:base_ui/src/cores/selection/docs/index.dart';
-export 'package:base_ui/src/cores/text/index.dart' show ElText;
+export 'package:base_ui/src/cores/text/index.dart' show Text;

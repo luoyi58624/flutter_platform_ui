@@ -19,7 +19,7 @@ part 'binding.dart';
 
 final class _IconParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// ElIcon 提交给 Div 的内部载荷。普通字符串不参与图标识别。
+/// Icon 提交给 Div 的内部载荷。普通字符串不参与图标识别。
 @immutable
 final class VectorIconData {
   const VectorIconData(

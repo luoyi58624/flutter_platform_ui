@@ -41,7 +41,7 @@ final class IconPicture {
     } catch (error) {
       if (identical(_entries[_key], this)) _entries.remove(_key);
       _evict();
-      debugPrint('ElIcon 解码 ${_key.$1.name} 失败：$error');
+      debugPrint('Icon 解码 ${_key.$1.name} 失败：$error');
     }
   }
 

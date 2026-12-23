@@ -157,7 +157,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
                   children: [
                     for (final part in _parts(item))
                       if (part is String)
-                        Flexible(child: ElText(part, maxLines: 1, overflow: .ellipsis))
+                        Flexible(child: Text(part, maxLines: 1, overflow: .ellipsis))
                       else
                         Div(style: const Style(width: 20, height: 20), child: part),
                   ],

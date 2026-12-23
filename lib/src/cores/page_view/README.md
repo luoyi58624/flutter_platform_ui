@@ -10,8 +10,8 @@ Div(
   child: ElPageView(
     onPageChanged: (index) => debugPrint('当前页：$index'),
     children: const [
-      Div(style: Style(alignment: .center), child: ElText('概览')),
-      Div(style: Style(alignment: .center), child: ElText('历史')),
+      Div(style: Style(alignment: .center), child: Text('概览')),
+      Div(style: Style(alignment: .center), child: Text('历史')),
     ],
   ),
 );

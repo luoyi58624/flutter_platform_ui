@@ -261,7 +261,7 @@ void main() {
           _semanticsFreeApp(
             const Div(
               style: Style(transform: .scale(1.5)),
-              child: ElText('x'),
+              child: Text('x'),
             ),
           ),
         );
@@ -358,7 +358,7 @@ void main() {
           _semanticsFreeApp(
             Div(
               style: Style(transform: Transform.matrix4(m)),
-              child: const ElText('x'),
+              child: const Text('x'),
             ),
           ),
         );
@@ -395,7 +395,7 @@ void main() {
           _semanticsFreeApp(
             Div(
               style: Style(width: 100, height: 100, transform: t),
-              child: const ElText('x'),
+              child: const Text('x'),
             ),
           ),
         );
@@ -410,7 +410,7 @@ void main() {
           _semanticsFreeApp(
             Div(
               style: Style(transform: t, transformOrigin: Alignment.bottomRight),
-              child: const ElText('x'),
+              child: const Text('x'),
             ),
           ),
         );

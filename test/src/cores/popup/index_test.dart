@@ -394,10 +394,10 @@ void main() {
           child: ElPopup.pointer(
             key: popup,
             triggers: {ElPopupTrigger.rightClick},
-            builder: (_) => ElText('菜单内容'),
+            builder: (_) => Text('菜单内容'),
             child: Div(
               style: Style(bgColor: Color(0xffffffff), alignment: .center),
-              child: ElText('触发区域'),
+              child: Text('触发区域'),
             ),
           ),
         ),
@@ -406,7 +406,7 @@ void main() {
 
     // OverlayPortal 的锚点不能与触发器合并，Windows 依靠它挂接弹层语义。
     final trigger = tester.getSemantics(find.byType(Div).first);
-    final label = tester.getSemantics(find.byType(ElText));
+    final label = tester.getSemantics(find.byType(Text));
     final anchor = label.traversalParent!;
     expect(anchor, isNot(same(trigger)));
     expect(anchor.traversalParentIdentifier, isNotNull);
@@ -414,7 +414,7 @@ void main() {
     for (final position in [Offset(50, 50), Offset(750, 550)]) {
       await tester.tapAt(position, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
       await tester.pumpAndSettle();
-      final content = find.byWidgetPredicate((w) => w is ElText && w.data == '菜单内容');
+      final content = find.byWidgetPredicate((w) => w is Text && w.data == '菜单内容');
       SemanticsNode? node = tester.getSemantics(content);
       while (node != null && node.traversalChildIdentifier == null) {
         node = node.parent;

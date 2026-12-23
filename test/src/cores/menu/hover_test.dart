@@ -27,7 +27,7 @@ const _items = [
   ),
 ];
 
-Finder _label(String text) => find.byWidgetPredicate((w) => w is ElText && w.data == text);
+Finder _label(String text) => find.byWidgetPredicate((w) => w is Text && w.data == text);
 
 void _expectFocus(String title) {
   final focus = FocusManager.instance.primaryFocus?.context;

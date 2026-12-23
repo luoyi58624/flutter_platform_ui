@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import '../../official_widgets.dart';
 import '../div/index.dart' show Event, KeyEventDetails, Semantics, Style, Transform, Transition, TransitionField, Div;
-import '../icon/index.dart' show ElIcon;
+import '../icon/index.dart' show Icon;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 
 import 'controller.dart';
@@ -373,7 +373,7 @@ class _TreeViewState extends State<ElTreeView> {
                     )
                   : Div(style: expandStyle),
               if (node.leading != null) ...[
-                node.leading is IconData ? ElIcon(node.leading! as IconData) : Div(child: node.leading),
+                node.leading is IconData ? Icon(node.leading! as IconData) : Div(child: node.leading),
                 const Div(style: Style(width: 6)),
               ],
             ],

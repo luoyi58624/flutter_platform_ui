@@ -54,7 +54,7 @@ void main() {
           child: Builder(
             builder: (_) {
               builds++;
-              return ElText('按压');
+              return Text('按压');
             },
           ),
         ),

@@ -46,7 +46,7 @@ class _HomePageState extends State<HomePage> {
         spacing: 6,
         children: [
           Flexible(
-            child: FittedBox(fit: BoxFit.scaleDown, child: ElText(_compact ? '紧凑' : '标准')),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(_compact ? '紧凑' : '标准')),
           ),
           Div(
             style: Style(

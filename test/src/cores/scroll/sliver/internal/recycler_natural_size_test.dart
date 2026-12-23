@@ -76,7 +76,7 @@ class _NaturalItemState extends State<_NaturalItem> {
                   event: Event(onTap: (_) => widget.log.taps.add(widget.index.value)),
                   child: Div(
                     style: Style(alignment: Alignment.topLeft),
-                    child: ElText('自然 $index'),
+                    child: Text('自然 $index'),
                   ),
                 ),
         );
@@ -209,12 +209,12 @@ void main() {
     await fixture.mount(
       before: [
         SliverToBoxAdapter(
-          child: Div(style: Style(height: 60), child: ElText('自然列表前')),
+          child: Div(style: Style(height: 60), child: Text('自然列表前')),
         ),
       ],
       after: [
         SliverToBoxAdapter(
-          child: Div(key: ValueKey('自然列表后'), style: Style(height: 80), child: ElText('自然列表后')),
+          child: Div(key: ValueKey('自然列表后'), style: Style(height: 80), child: Text('自然列表后')),
         ),
       ],
     );
@@ -320,7 +320,7 @@ void main() {
     await fixture.mount(
       after: [
         SliverToBoxAdapter(
-          child: Div(key: ValueKey('零高之后'), style: Style(height: 80), child: ElText('零高之后')),
+          child: Div(key: ValueKey('零高之后'), style: Style(height: 80), child: Text('零高之后')),
         ),
       ],
     );
@@ -347,7 +347,7 @@ void main() {
     final before = [SliverToBoxAdapter(child: Div(style: Style(height: 60)))];
     final after = [
       SliverToBoxAdapter(
-        child: Div(key: ValueKey('空列表后'), style: Style(height: 80), child: ElText('空列表后')),
+        child: Div(key: ValueKey('空列表后'), style: Style(height: 80), child: Text('空列表后')),
       ),
     ];
     await fixture.mount(before: before, after: after);
@@ -385,7 +385,7 @@ void main() {
         builtIndices.add(value);
         return Div(
           style: Style(height: data.value[value]),
-          child: ElText('共享 $value'),
+          child: Text('共享 $value'),
         );
       },
     );
@@ -405,7 +405,7 @@ void main() {
       ),
     );
     Set<int> indices({bool includePool = false}) => tester
-        .widgetList<ElText>(find.elTextContaining(RegExp(r'^共享 \d+$'), skipOffstage: !includePool))
+        .widgetList<Text>(find.elTextContaining(RegExp(r'^共享 \d+$'), skipOffstage: !includePool))
         .map((text) => int.parse((text.data as String).split(' ').last))
         .toSet();
 
@@ -455,10 +455,7 @@ void main() {
           listenable: Listenable.merge([index, data]),
           builder: (_, _) {
             final value = data.value[index.value];
-            return Div(
-              style: Style(height: 40),
-              child: ElText(type == String ? value as String : '数字 ${value as int}'),
-            );
+            return Div(style: Style(height: 40), child: Text(type == String ? value as String : '数字 ${value as int}'));
           },
         );
       }
@@ -526,7 +523,7 @@ void main() {
         before: [SliverToBoxAdapter(child: Div(style: Style(width: 20)))],
         after: [
           SliverToBoxAdapter(
-            child: Div(key: ValueKey('横向列表后'), style: Style(width: 60), child: ElText('横向列表后')),
+            child: Div(key: ValueKey('横向列表后'), style: Style(width: 60), child: Text('横向列表后')),
           ),
         ],
       );
@@ -586,14 +583,14 @@ void main() {
                     event: Event(onTap: (_) => taps.add(index.value)),
                     child: Div(
                       style: Style(alignment: Alignment.topLeft),
-                      child: ElText('回填 $value'),
+                      child: Text('回填 $value'),
                     ),
                   ),
                 ),
               ),
             ),
             SliverToBoxAdapter(
-              child: Div(style: Style(height: 5000), child: ElText('后续长 Sliver')),
+              child: Div(style: Style(height: 5000), child: Text('后续长 Sliver')),
             ),
           ],
         ),
@@ -632,7 +629,7 @@ void main() {
                 builder: (_, value, _) => Div(
                   key: ValueKey('文本 $value'),
                   style: Style(padding: EdgeInsets.all(8)),
-                  child: ElText(texts[value], style: TextStyle(fontSize: 16, height: 1.25)),
+                  child: Text(texts[value], style: TextStyle(fontSize: 16, height: 1.25)),
                 ),
               ),
             ),

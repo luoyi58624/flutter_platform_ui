@@ -168,7 +168,7 @@ class _AndroidRefreshSpinnerState extends State<_AndroidRefreshSpinner> {
         duration: const Duration(milliseconds: 666),
         builder: (_, t, _) {
           if (t == 1) return _ring();
-          // 多转一圈后停在 12 点，接上 ElProgressView 的起始角度。
+          // 多转一圈后停在 12 点，接上 Progress 的起始角度。
           final start = turns + (1.75 - turns) * t;
           return _ring(arc * (1 - t), start, math.max(0, 1 - 4 * t));
         },
@@ -186,7 +186,7 @@ class _AndroidRefreshSpinnerState extends State<_AndroidRefreshSpinner> {
   Widget _ring([double? value, double turns = -.25, double arrowScale = 0]) {
     return Div(
       style: Style(transform: Transform.rotate((turns + .25) * 2 * math.pi)),
-      child: ElProgressView.circle(
+      child: Progress.circle(
         color: widget.color,
         value: value,
         max: 1,
@@ -199,7 +199,7 @@ class _AndroidRefreshSpinnerState extends State<_AndroidRefreshSpinner> {
   }
 }
 
-/// 箭头沿弧线末端的切线绘制，圆环及加载动画由 ElProgressView 绘制。
+/// 箭头沿弧线末端的切线绘制，圆环及加载动画由 Progress 绘制。
 class _Arrow extends CustomPainter {
   const _Arrow(this.color, this.progress, this.scale);
 

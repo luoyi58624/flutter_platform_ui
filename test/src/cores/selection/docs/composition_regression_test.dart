@@ -443,7 +443,7 @@ void main() {
     expect(second.text, 'second head\nmoving text\nsecond tail');
   });
 
-  testWidgets('页面全选不纳入锚定浮层里未单独声明选区的 ElText', (tester) async {
+  testWidgets('页面全选不纳入锚定浮层里未单独声明选区的 Text', (tester) async {
     final page = ElSelectionController();
     final popup = GlobalKey<ElPopupState>();
     addTearDown(page.dispose);
@@ -455,7 +455,7 @@ void main() {
           child: ElPopup(
             key: popup,
             child: const Div(child: 'page text'),
-            builder: (context) => const ElText('popup text'),
+            builder: (context) => const Text('popup text'),
           ),
         ),
       ),

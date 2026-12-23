@@ -8,9 +8,9 @@ import '../div/index.dart' show Event, Semantics, Style, TextOptions, Div;
 import '../div/text/engine.dart' show TextContent;
 
 /// 沿 [Div] 的样式树继承文字样式，支持普通文本和内联组件。
-class ElText extends StatelessWidget {
+class Text extends StatelessWidget {
   /// 接受 [Div.child] 支持的内容，包括混排列表和顶层 [ValueListenable]。
-  const ElText(
+  const Text(
     Object? text, {
     super.key,
     this.style,
@@ -30,7 +30,7 @@ class ElText extends StatelessWidget {
        textSpan = null;
 
   /// 支持文字样式和行内组件的富文本。
-  const ElText.rich(
+  const Text.rich(
     InlineSpan span, {
     super.key,
     this.style,
