@@ -1,8 +1,8 @@
 import '../../official_widgets.dart';
 
 import '../div/icon/engine.dart' show VectorIconData;
-import '../div/index.dart' show ElView;
-import '../div/style/style.dart' show ElStyle, ElTextOptions;
+import '../div/index.dart' show Div;
+import '../div/style/style.dart' show Style, TextOptions;
 import 'loader.dart' show IconLoader;
 
 part 'platform_icon.dart';
@@ -135,7 +135,7 @@ class ElIcon extends StatelessWidget {
   final bool applyTextScaling;
 
   /// 附加样式（hover 变体等，merge 在图标通道之上）
-  final ElStyle? style;
+  final Style? style;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +144,7 @@ class ElIcon extends StatelessWidget {
         : TextScaler.noScaling;
     final source = name ?? svgSource;
     if (source != null) {
-      final resolved = ElStyle(
+      final resolved = Style(
         iconSize: size,
         iconColor: color,
         alignment: .center,
@@ -152,7 +152,7 @@ class ElIcon extends StatelessWidget {
         heightFactor: 1,
         direction: textDirection,
       ).merge(style);
-      return ElView(
+      return Div(
         style: resolved,
         child: VectorIconData(
           svgSource != null ? IconLoader.svg(source.trim()) : IconLoader.iconify(source.trim(), loader: loader),
@@ -165,14 +165,14 @@ class ElIcon extends StatelessWidget {
         ),
       );
     }
-    return ElView(
-      style: ElStyle(
+    return Div(
+      style: Style(
         iconSize: size,
         iconColor: color,
         alignment: .center,
         direction: textDirection,
         fontWeight: fontWeight ?? .normal,
-        textOptions: ElTextOptions(textScaler: scaler),
+        textOptions: TextOptions(textScaler: scaler),
         fontVariationSettings: [
           if (fill != null) FontVariation('FILL', fill!),
           if (weight != null) FontVariation('wght', weight!),

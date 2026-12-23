@@ -19,8 +19,8 @@ void main() {
   const text = 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike';
 
   Widget host(Widget child) => ElTestApp(
-    home: ElView(
-      style: ElStyle(alignment: Alignment.topLeft),
+    home: Div(
+      style: Style(alignment: Alignment.topLeft),
       child: child,
     ),
   );
@@ -28,11 +28,11 @@ void main() {
   Widget selectable({required Key key, ElSelectionController? controller, required String body}) => ElDocsSelection(
     key: key,
     controller: controller,
-    child: ElView(style: const ElStyle(width: 420, height: 60), child: body),
+    child: Div(style: const Style(width: 420, height: 60), child: body),
   );
 
-  ElRenderView textParticipant(WidgetTester tester) =>
-      tester.allRenderObjects.whereType<ElRenderView>().firstWhere((r) => r.content is TextEngine);
+  RenderDiv textParticipant(WidgetTester tester) =>
+      tester.allRenderObjects.whereType<RenderDiv>().firstWhere((r) => r.content is TextEngine);
 
   /// 某字符偏移处的全局坐标（落在该字内部）。
   Offset posAt(WidgetTester tester, int offset) {

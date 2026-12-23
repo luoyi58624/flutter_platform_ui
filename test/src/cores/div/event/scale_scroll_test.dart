@@ -129,10 +129,10 @@ Future<_ScrollScaleHost> _pumpHost(WidgetTester tester) async {
               Column(
                 children: [
                   TestBox(height: host.initialScrollOffset),
-                  ElView(
+                  Div(
                     key: host.stageKey,
                     style: .new(width: 320, height: 320, alignment: .center),
-                    event: ElEvent(
+                    event: Event(
                       onPointerDown: (_) => host.pointerDowns++,
                       onTap: (_) {},
                       onTapCancel: (_) => host.tapCancels++,
@@ -150,7 +150,7 @@ Future<_ScrollScaleHost> _pumpHost(WidgetTester tester) async {
                     child: TestBox(
                       width: 80,
                       height: 80,
-                      child: ElView(style: ElStyle(bgColor: Color(0xFF2196F3))),
+                      child: Div(style: Style(bgColor: Color(0xFF2196F3))),
                     ),
                   ),
                   TestBox(height: 1000),

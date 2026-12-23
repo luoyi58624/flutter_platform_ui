@@ -1,5 +1,5 @@
 import '../../../official_widgets.dart';
-import '../../div/style/style.dart' show ElTransition;
+import '../../div/style/style.dart' show Transition;
 import 'transition.dart';
 
 /// 两种文本宿主共用的位置跟随，在构建放大镜前统一采样与镜框的输入坐标。
@@ -17,7 +17,7 @@ class SelectionMagnifierMotion extends StatefulWidget {
 
   /// 最新的全局采样几何，为 null 时立即清除跟随状态。
   final MagnifierInfo? info;
-  final ElTransition? transition;
+  final Transition? transition;
   final Duration duration;
   final Curve curve;
   final bool trackHorizontal;

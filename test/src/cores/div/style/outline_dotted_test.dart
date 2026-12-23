@@ -2,15 +2,16 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:base_ui/src/cores/div/render/box_painter.dart' show ViewBoxPainter;
-import 'package:base_ui/base_ui.dart' show ElBorderAlign, ElBorderStyle, ElOutline;
-import 'package:flutter/painting.dart';
+import 'package:base_ui/base_ui.dart' show BorderAlign, BorderStyle, Outline;
+import 'package:flutter/painting.dart' as flutter show LinearGradient;
+import 'package:flutter/painting.dart' hide BorderStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 const _timeout = Timeout(Duration(seconds: 1));
 const _width = 96;
 const _height = 48;
 
-Future<Uint8List> _pixels(WidgetTester tester, ElOutline outline, {BorderRadius? radius}) async {
+Future<Uint8List> _pixels(WidgetTester tester, Outline outline, {BorderRadius? radius}) async {
   final recorder = ui.PictureRecorder();
   ViewBoxPainter.paintOutline(
     ui.Canvas(recorder),
@@ -48,44 +49,44 @@ int _longestRun(List<int> values) {
 
 void main() {
   test('轮廓样式默认实线，副本与离散插值保留线型契约', () {
-    const solid = ElOutline(outlineWidth: 2);
-    const dotted = ElOutline(outlineWidth: 2, outlineStyle: ElBorderStyle.dotted);
-    expect(solid.outlineStyle, ElBorderStyle.solid);
-    expect(solid.copyWith(outlineStyle: ElBorderStyle.dotted), dotted);
+    const solid = Outline(outlineWidth: 2);
+    const dotted = Outline(outlineWidth: 2, outlineStyle: BorderStyle.dotted);
+    expect(solid.outlineStyle, BorderStyle.solid);
+    expect(solid.copyWith(outlineStyle: BorderStyle.dotted), dotted);
     expect({solid, dotted, dotted.copyWith()}, hasLength(2));
-    expect(dotted.toString(), contains('outlineStyle: ElBorderStyle.dotted'));
-    expect(ElOutline.lerp(solid, dotted, .49)!.outlineStyle, ElBorderStyle.solid);
-    expect(ElOutline.lerp(solid, dotted, .5)!.outlineStyle, ElBorderStyle.dotted);
-    expect(ElOutline.lerp(null, dotted, .25)!.outlineStyle, ElBorderStyle.dotted);
-    expect(ElOutline.lerp(dotted, null, .75)!.outlineStyle, ElBorderStyle.dotted);
+    expect(dotted.toString(), contains('outlineStyle: BorderStyle.dotted'));
+    expect(Outline.lerp(solid, dotted, .49)!.outlineStyle, BorderStyle.solid);
+    expect(Outline.lerp(solid, dotted, .5)!.outlineStyle, BorderStyle.dotted);
+    expect(Outline.lerp(null, dotted, .25)!.outlineStyle, BorderStyle.dotted);
+    expect(Outline.lerp(dotted, null, .75)!.outlineStyle, BorderStyle.dotted);
   }, timeout: _timeout);
 
   testWidgets('点线与虚线具有真实像素间隔，实线连续且 none 不绘制', (tester) async {
-    final rows = <ElBorderStyle, List<int>>{};
-    for (final style in ElBorderStyle.values) {
-      final pixels = await _pixels(tester, ElOutline(outlineWidth: 2, outlineStyle: style));
+    final rows = <BorderStyle, List<int>>{};
+    for (final style in BorderStyle.values) {
+      final pixels = await _pixels(tester, Outline(outlineWidth: 2, outlineStyle: style));
       rows[style] = [for (var x = 20; x < 76; x++) _alpha(pixels, x, 11)];
-      if (style == ElBorderStyle.none) {
+      if (style == BorderStyle.none) {
         expect([for (var i = 3; i < pixels.length; i += 4) pixels[i]], everyElement(0));
       }
     }
-    expect(rows[ElBorderStyle.solid], everyElement(greaterThan(200)));
-    for (final style in [ElBorderStyle.dotted, ElBorderStyle.dashed]) {
+    expect(rows[BorderStyle.solid], everyElement(greaterThan(200)));
+    for (final style in [BorderStyle.dotted, BorderStyle.dashed]) {
       expect(rows[style], contains(0), reason: '$style 必须留出空隙');
       expect(rows[style]!.any((alpha) => alpha > 0), isTrue);
     }
-    expect(_longestRun(rows[ElBorderStyle.dashed]!), greaterThan(_longestRun(rows[ElBorderStyle.dotted]!)));
+    expect(_longestRun(rows[BorderStyle.dashed]!), greaterThan(_longestRun(rows[BorderStyle.dotted]!)));
   }, timeout: _timeout);
 
   testWidgets('点线保留渐变、内侧对齐、负偏移与圆角几何', (tester) async {
     final pixels = await _pixels(
       tester,
-      const ElOutline(
+      const Outline(
         outlineWidth: 2,
-        outlineStyle: ElBorderStyle.dotted,
+        outlineStyle: BorderStyle.dotted,
         outlineOffset: -2,
-        align: ElBorderAlign.inside,
-        gradient: LinearGradient(
+        align: BorderAlign.inside,
+        gradient: flutter.LinearGradient(
           colors: [Color(0xffff0000), Color(0xff0000ff)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,

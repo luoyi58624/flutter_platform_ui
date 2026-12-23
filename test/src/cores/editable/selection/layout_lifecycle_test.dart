@@ -12,8 +12,8 @@ const _head = 'before editor';
 const _body = 'selected first line\nselected second line';
 const _tail = 'after editor';
 
-Widget _editor(EditorProbe controller, bool readOnly, {Key? key}) => ElView(
-  style: ElStyle(height: 100),
+Widget _editor(EditorProbe controller, bool readOnly, {Key? key}) => Div(
+  style: Style(height: 100),
   child: KeyedSubtree(
     key: key,
     child: controller.editor(readOnly: readOnly, style: EditingStyle()),
@@ -22,12 +22,12 @@ Widget _editor(EditorProbe controller, bool readOnly, {Key? key}) => ElView(
 
 Widget _document(ElSelectionController controller, ValueNotifier<double> width, LayoutWidgetBuilder builder) =>
     ElTestApp(
-      home: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      home: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: ValueListenableBuilder<double>(
           valueListenable: width,
-          builder: (context, value, child) => ElView(
-            style: ElStyle(width: value),
+          builder: (context, value, child) => Div(
+            style: Style(width: value),
             child: child,
           ),
           child: ElDocsSelection(
@@ -36,9 +36,9 @@ Widget _document(ElSelectionController controller, ValueNotifier<double> width, 
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ElView(child: _head),
+                const Div(child: _head),
                 LayoutBuilder(builder: builder),
-                const ElView(child: _tail),
+                const Div(child: _tail),
               ],
             ),
           ),
@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(line.scope.documentSelection, const TextRange(start: 0, end: 4));
     expect(document.text, contains('项目名称'));
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
     await tester.binding.handleSystemMessage({'type': 'fontsChange'});
     expect(tester.takeException(), isNull);
   });
@@ -103,7 +103,7 @@ void main() {
       final editor = EditorProbe(text: _body);
       final width = ValueNotifier<double>(420);
       addTearDown(() async {
-        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
         width.dispose();
         editor.dispose();
         document.dispose();
@@ -113,9 +113,8 @@ void main() {
         _document(
           document,
           width,
-          (context, constraints) => constraints.maxWidth >= 400
-              ? _editor(editor, readOnly)
-              : const ElView(style: ElStyle(width: 0, height: 0)),
+          (context, constraints) =>
+              constraints.maxWidth >= 400 ? _editor(editor, readOnly) : const Div(style: Style(width: 0, height: 0)),
         ),
       );
       await tester.pumpAndSettle();
@@ -146,7 +145,7 @@ void main() {
       final replacement = EditorProbe(text: 'replacement editor');
       final width = ValueNotifier<double>(420);
       addTearDown(() async {
-        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
         width.dispose();
         original.dispose();
         replacement.dispose();
@@ -183,7 +182,7 @@ void main() {
       final editorKey = GlobalKey();
       final width = ValueNotifier<double>(420);
       addTearDown(() async {
-        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
         width.dispose();
         editor.dispose();
         document.dispose();
@@ -192,8 +191,8 @@ void main() {
         _document(document, width, (context, constraints) {
           final child = _editor(editor, readOnly, key: editorKey);
           return constraints.maxWidth >= 400
-              ? ElView(
-                  style: ElStyle(padding: EdgeInsets.zero),
+              ? Div(
+                  style: Style(padding: EdgeInsets.zero),
                   child: child,
                 )
               : KeyedSubtree(child: child);
@@ -219,7 +218,7 @@ void main() {
     final editor = EditorProbe(text: _body);
     final width = ValueNotifier<double>(420);
     addTearDown(() async {
-      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
       width.dispose();
       editor.dispose();
       document.dispose();
@@ -247,7 +246,7 @@ void main() {
     final width = ValueNotifier<double>(420);
     final foreground = ValueNotifier<Color>(Color(0xFFFFFFFF));
     addTearDown(() async {
-      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
       width.dispose();
       foreground.dispose();
       editor.dispose();
@@ -256,11 +255,11 @@ void main() {
     await tester.pumpWidget(
       ValueListenableBuilder<Color>(
         valueListenable: foreground,
-        builder: (context, color, child) => ElView(
-          style: ElStyle(
+        builder: (context, color, child) => Div(
+          style: Style(
             fontSize: 20,
             color: const Color(0xffff0000),
-            onSelection: ElStyle(bgColor: Color(0xFF2196F3), color: color),
+            onSelection: Style(bgColor: Color(0xFF2196F3), color: color),
           ),
           child: child,
         ),

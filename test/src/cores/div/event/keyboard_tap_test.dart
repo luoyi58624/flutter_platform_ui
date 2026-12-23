@@ -9,18 +9,18 @@ void main() {
   final key = ValueKey('keyboard-tap');
   final base = Color(0xFF2196F3);
   final pressed = Color(0xFFF44336);
-  const activation = ElEventConfig(keyboardActivation: .button);
-  const feedback = ElEvent(config: activation);
+  const activation = EventConfig(keyboardActivation: .button);
+  const feedback = Event(config: activation);
 
-  ElStyle style() => ElStyle(
+  Style style() => Style(
     width: 120,
     height: 64,
     bgColor: base,
-    onTap: ElStyle(bgColor: pressed),
+    onTap: Style(bgColor: pressed),
   );
 
   Color? colorOf(WidgetTester tester, [Key? target]) =>
-      tester.renderObject<ElRenderView>(find.byKey(target ?? key)).committedResolvedStyle.box.bgColor;
+      tester.renderObject<RenderDiv>(find.byKey(target ?? key)).committedResolvedStyle.box.bgColor;
 
   Future<void> host(WidgetTester tester, Widget child) => tester.pumpWidget(
     ElTestApp(
@@ -35,18 +35,18 @@ void main() {
   }
 
   for (final activationKey in [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter, LogicalKeyboardKey.space]) {
-    testWidgets('普通 ElView 即使有 onTap 也不模拟键盘按压：${activationKey.keyLabel}', (tester) async {
+    testWidgets('普通 Div 即使有 onTap 也不模拟键盘按压：${activationKey.keyLabel}', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);
       var builds = 0;
       final calls = <String>[];
       await host(
         tester,
-        ElView(
+        Div(
           key: key,
           focusNode: node,
           style: style(),
-          event: ElEvent(
+          event: Event(
             onTapDown: (_) => calls.add('down'),
             onTap: (_) => calls.add('tap'),
             onTapUp: (_) => calls.add('up'),
@@ -78,15 +78,15 @@ void main() {
   testWidgets('显式启用键盘反馈时，焦点变体创建的内部焦点节点也能驱动按压样式', (tester) async {
     await host(
       tester,
-      ElView(
+      Div(
         key: key,
         event: feedback,
-        style: style().merge(ElStyle(onFocusVisible: ElStyle(opacity: 0.8))),
+        style: style().merge(Style(onFocusVisible: Style(opacity: 0.8))),
       ),
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
-    expect(tester.renderObject<ElRenderView>(find.byKey(key)).committedResolvedStyle.box.opacity, 0.8);
+    expect(tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle.box.opacity, 0.8);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(colorOf(tester), pressed);
@@ -103,12 +103,12 @@ void main() {
       final phases = <String>[];
       await host(
         tester,
-        ElView(
+        Div(
           key: key,
           focusNode: node,
           style: style(),
-          event: ElEvent(
-            config: const ElEventConfig(keyboardActivation: .enter),
+          event: Event(
+            config: const EventConfig(keyboardActivation: .enter),
             onTap: (e) {
               expect(e.hasPrimaryFocus, isTrue);
               expect(e.originalEvent, isA<KeyDownEvent>());
@@ -138,21 +138,21 @@ void main() {
   }
 
   testWidgets('默认激活策略按键时读取，实例可用 none 明确关闭', (tester) async {
-    final previous = ElEvent.defaultConfig;
-    addTearDown(() => ElEvent.defaultConfig = previous);
+    final previous = Event.defaultConfig;
+    addTearDown(() => Event.defaultConfig = previous);
     final node = FocusNode();
     addTearDown(node.dispose);
     final taps = <LogicalKeyboardKey>[];
-    Widget view([ElEventConfig? config]) => ElView(
+    Widget view([EventConfig? config]) => Div(
       focusNode: node,
-      event: ElEvent(config: config, onTap: (e) => taps.add(e.keyEvent!.logicalKey)),
+      event: Event(config: config, onTap: (e) => taps.add(e.keyEvent!.logicalKey)),
     );
     await host(tester, view());
     await focus(tester, node);
-    ElEvent.defaultConfig = const ElEventConfig(keyboardActivation: .space);
+    Event.defaultConfig = const EventConfig(keyboardActivation: .space);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await host(tester, view(const ElEventConfig(keyboardActivation: .none)));
+    await host(tester, view(const EventConfig(keyboardActivation: .none)));
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(taps, [LogicalKeyboardKey.space]);
   });
@@ -163,12 +163,12 @@ void main() {
     var taps = 0;
     await host(
       tester,
-      ElView(
-        event: ElEvent(onKeyDown: (e) => e.preventDefault()),
-        child: ElView(
+      Div(
+        event: Event(onKeyDown: (e) => e.preventDefault()),
+        child: Div(
           focusNode: node,
           style: style(),
-          event: ElEvent(config: activation, onTap: (_) => taps++),
+          event: Event(config: activation, onTap: (_) => taps++),
         ),
       ),
     );
@@ -181,8 +181,8 @@ void main() {
     final calls = <String>[];
     await host(
       tester,
-      ElView(
-        event: ElEvent(
+      Div(
+        event: Event(
           onKeyDown: (_) => calls.add('keyDown'),
           onKeyUp: (_) => calls.add('keyUp'),
           onTap: (e) {
@@ -191,11 +191,11 @@ void main() {
             calls.add('outerTap');
           },
         ),
-        child: ElView(
+        child: Div(
           key: key,
           style: style(),
-          event: ElEvent(
-            config: const ElEventConfig(keyboardActivation: .space),
+          event: Event(
+            config: const EventConfig(keyboardActivation: .space),
             onTapDown: (_) => calls.add('down'),
             onTapUp: (_) => calls.add('up'),
             onTap: (e) {
@@ -228,8 +228,8 @@ void main() {
       final calls = <String>[];
       await host(
         tester,
-        ElView(
-          event: ElEvent(
+        Div(
+          event: Event(
             onKeyDown: (e) {
               if (prevent && phase == 'down') e.preventDefault();
             },
@@ -237,9 +237,9 @@ void main() {
               if (prevent && phase == 'up') e.preventDefault();
             },
           ),
-          child: ElView(
+          child: Div(
             focusNode: node,
-            event: ElEvent(
+            event: Event(
               config: activation,
               onTapDown: (_) => calls.add('down'),
               onTapUp: (_) => calls.add('up'),
@@ -263,9 +263,9 @@ void main() {
     var taps = 0;
     await host(
       tester,
-      ElView(
-        event: ElEvent(onTap: (_) => taps++),
-        child: ElView(focusNode: node, style: style(), event: feedback),
+      Div(
+        event: Event(onTap: (_) => taps++),
+        child: Div(focusNode: node, style: style(), event: feedback),
       ),
     );
     await focus(tester, node);
@@ -277,11 +277,11 @@ void main() {
   testWidgets('按住时重建并替换事件闭包，释放仍退出按压态', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    Widget view(String label) => ElView(
+    Widget view(String label) => Div(
       key: key,
       focusNode: node,
       style: style(),
-      event: ElEvent(config: activation, onKeyDown: (_) {}),
+      event: Event(config: activation, onKeyDown: (_) {}),
       child: label,
     );
     await host(tester, view('之前'));
@@ -299,7 +299,7 @@ void main() {
   testWidgets('多个激活键同时按住，全部释放后才恢复；Esc 取消本轮反馈', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    await host(tester, ElView(key: key, focusNode: node, style: style(), event: feedback));
+    await host(tester, Div(key: key, focusNode: node, style: style(), event: feedback));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
@@ -324,8 +324,8 @@ void main() {
       tester,
       Row(
         children: [
-          ElView(key: key, focusNode: node, style: style(), event: feedback),
-          ElView(focusNode: other),
+          Div(key: key, focusNode: node, style: style(), event: feedback),
+          Div(focusNode: other),
         ],
       ),
     );
@@ -344,8 +344,7 @@ void main() {
   testWidgets('按住时禁用或卸载会清除反馈，不向下一次挂载泄漏', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    Widget view(bool disabled) =>
-        ElView(key: key, focusNode: node, style: style(), event: feedback, disabled: disabled);
+    Widget view(bool disabled) => Div(key: key, focusNode: node, style: style(), event: feedback, disabled: disabled);
     await host(tester, view(false));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
@@ -369,7 +368,7 @@ void main() {
     testWidgets('指针与键盘共用按压态，单方释放不清除另一方：$releaseKeyboardFirst', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);
-      await host(tester, ElView(key: key, focusNode: node, style: style(), event: feedback));
+      await host(tester, Div(key: key, focusNode: node, style: style(), event: feedback));
       await focus(tester, node);
       final gesture = await tester.startGesture(tester.getCenter(find.byKey(key)), kind: .mouse);
       await tester.pump();
@@ -393,16 +392,16 @@ void main() {
     });
   }
 
-  testWidgets('键盘事件冒泡时，只给拥有主焦点的 ElView 应用按压态', (tester) async {
+  testWidgets('键盘事件冒泡时，只给拥有主焦点的 Div 应用按压态', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
     final parentKey = ValueKey('keyboard-tap-parent');
     await host(
       tester,
-      ElView(
+      Div(
         key: parentKey,
         style: style(),
-        child: ElView(key: key, focusNode: node, style: style(), event: feedback),
+        child: Div(key: key, focusNode: node, style: style(), event: feedback),
       ),
     );
     await focus(tester, node);
@@ -420,7 +419,7 @@ void main() {
     addTearDown(node.dispose);
     final phases = <String>[];
     final parents = <String>[];
-    void record(String label, ElEventDetails event) {
+    void record(String label, EventDetails event) {
       phases.add(label);
       expect(event.originalEvent, isA<KeyEvent>());
       expect((event.originalEvent! as KeyEvent).logicalKey, LogicalKeyboardKey.enter);
@@ -428,17 +427,17 @@ void main() {
 
     await host(
       tester,
-      ElView(
-        event: ElEvent(
+      Div(
+        event: Event(
           onTapDown: (_) => parents.add('tapDown'),
           onTap: (_) => parents.add('tap'),
           onTapUp: (_) => parents.add('tapUp'),
         ),
-        child: ElView(
+        child: Div(
           key: key,
           focusNode: node,
           style: style(),
-          event: ElEvent(
+          event: Event(
             config: activation,
             onTapDown: (e) => record('tapDown', e),
             onTapUp: (e) => record('tapUp', e),
@@ -468,8 +467,8 @@ void main() {
       final keys = <String>[];
       await host(
         tester,
-        ElView(
-          event: ElEvent(
+        Div(
+          event: Event(
             onTapDown: (_) => calls.add('outer:tapDown'),
             onTap: (_) => calls.add('outer:tap'),
             onTapUp: (_) => calls.add('outer:tapUp'),
@@ -478,8 +477,8 @@ void main() {
             onKeyRepeat: (_) => keys.add('keyRepeat'),
             onKeyUp: (_) => keys.add('keyUp'),
           ),
-          child: ElView(
-            event: ElEvent(
+          child: Div(
+            event: Event(
               onTapDown: (event) {
                 calls.add('middle:tapDown');
                 if (stopDown) event.stopPropagation();
@@ -490,9 +489,9 @@ void main() {
               },
               onTapCancel: (_) => calls.add('middle:tapCancel'),
             ),
-            child: ElView(
+            child: Div(
               focusNode: node,
-              event: ElEvent(
+              event: Event(
                 config: activation,
                 onTapDown: (_) => calls.add('inner:tapDown'),
                 onTap: (_) => calls.add('inner:tap'),
@@ -531,16 +530,16 @@ void main() {
   testWidgets('键盘 TapDown 内同步禁用时，取消只交给已经收到按下的节点', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    late ElRenderView render;
+    late RenderDiv render;
     final calls = <String>[];
     await host(
       tester,
-      ElView(
-        event: ElEvent(onTapDown: (_) => calls.add('parentDown'), onTapCancel: (_) => calls.add('parentCancel')),
-        child: ElView(
+      Div(
+        event: Event(onTapDown: (_) => calls.add('parentDown'), onTapCancel: (_) => calls.add('parentCancel')),
+        child: Div(
           key: key,
           focusNode: node,
-          event: ElEvent(
+          event: Event(
             config: activation,
             onTapDown: (_) {
               calls.add('down');
@@ -551,7 +550,7 @@ void main() {
         ),
       ),
     );
-    render = tester.renderObject<ElRenderView>(find.byKey(key));
+    render = tester.renderObject<RenderDiv>(find.byKey(key));
     await focus(tester, node);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(calls, ['down', 'cancel']);
@@ -563,12 +562,12 @@ void main() {
       addTearDown(node.dispose);
       final phases = <String>[];
       final cancellations = <PointerEvent?>[];
-      Widget view(bool disabled) => ElView(
+      Widget view(bool disabled) => Div(
         key: key,
         focusNode: node,
         style: style(),
         disabled: disabled,
-        event: ElEvent(
+        event: Event(
           config: activation,
           onTap: (_) => phases.add('tap'),
           onTapDown: (_) => phases.add('tapDown'),
@@ -601,16 +600,16 @@ void main() {
   testWidgets('TapUp 同步禁用不会为已释放的键盘会话再发送取消，也不继续激活', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    late ElRenderView render;
+    late RenderDiv render;
     final phases = <String>[];
     var keyUps = 0;
     await host(
       tester,
-      ElView(
+      Div(
         key: key,
         focusNode: node,
         style: style(),
-        event: ElEvent(
+        event: Event(
           config: activation,
           onTap: (_) => phases.add('tap'),
           onTapDown: (_) => phases.add('tapDown'),
@@ -623,7 +622,7 @@ void main() {
         ),
       ),
     );
-    render = tester.renderObject<ElRenderView>(find.byKey(key));
+    render = tester.renderObject<RenderDiv>(find.byKey(key));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.space);

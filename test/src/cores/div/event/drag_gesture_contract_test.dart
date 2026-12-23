@@ -17,7 +17,7 @@ void main() {
       addTearDown(host.dispose);
       final phases = <String>[];
       Object? originalEvent;
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onDragDown: (event) {
           phases.add('dragDown');
           originalEvent = event.originalEvent;
@@ -42,7 +42,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onDragStart: (_) => phases.add('dragStart'),
@@ -52,7 +52,7 @@ void main() {
         ),
       );
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       await gesture.moveBy(const Offset(40, 0)); // 跨 PanSlop=36 → accept + onStart
       await gesture.moveBy(const Offset(20, 0)); // accepted state → onUpdate
       await gesture.up();
@@ -67,7 +67,7 @@ void main() {
       final offsets = <Offset>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onDragStart: (_) {},
@@ -80,7 +80,7 @@ void main() {
         ),
       );
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       await gesture.moveBy(const Offset(40, 0)); // cross slop → accept
       await gesture.moveBy(const Offset(20, 0)); // onUpdate fire
       await gesture.moveBy(const Offset(20, 0)); // 再 fire onUpdate
@@ -95,7 +95,7 @@ void main() {
       final directions = <AxisDirection?>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onVerticalDragStart: (e) => directions.add(e.dragDirection),
@@ -105,7 +105,7 @@ void main() {
         ),
       );
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       await gesture.moveBy(const Offset(0, -40));
       await gesture.moveBy(const Offset(0, -20));
       await gesture.up();
@@ -118,12 +118,12 @@ void main() {
       Velocity? captured;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onDragStart: (_) {}, onDragUpdate: (_) {}, onDragEnd: (e) => captured = e.velocity),
         ),
       );
-      await tester.fling(find.byType(ElView), const Offset(60, 0), 1000);
+      await tester.fling(find.byType(Div), const Offset(60, 0), 1000);
       await tester.pumpAndSettle();
       expect(captured, isNotNull);
       expect(captured!.pixelsPerSecond.dx, isNot(0));
@@ -133,14 +133,14 @@ void main() {
       Velocity? captured;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onDragStart: (_) {}, onDragUpdate: (_) {}, onDragEnd: (e) => captured = e.velocity),
         ),
       );
 
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       await tester.pump(const Duration(milliseconds: 16));
       await gesture.moveBy(const Offset(40, 0));
       await tester.pump(const Duration(milliseconds: 500));
@@ -152,16 +152,16 @@ void main() {
     });
 
     testWidgets('free drag dragEnd primaryVelocity is null', (tester) async {
-      ElDragEventDetails? captured;
+      DragEventDetails? captured;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onDragStart: (_) {}, onDragUpdate: (_) {}, onDragEnd: (e) => captured = e),
         ),
       );
 
-      await tester.fling(find.byType(ElView), const Offset(60, 20), 1000);
+      await tester.fling(find.byType(Div), const Offset(60, 20), 1000);
       await tester.pumpAndSettle();
 
       expect(captured, isNotNull);
@@ -175,7 +175,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onVerticalDragStart: (_) => phases.add('dragStart'),
@@ -184,7 +184,7 @@ void main() {
           ),
         ),
       );
-      await tester.drag(find.byType(ElView), const Offset(60, 0));
+      await tester.drag(find.byType(Div), const Offset(60, 0));
       await tester.pumpAndSettle();
       expect(phases, isEmpty);
     });
@@ -193,7 +193,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onVerticalDragStart: (_) => phases.add('dragStart'),
@@ -202,7 +202,7 @@ void main() {
           ),
         ),
       );
-      await tester.drag(find.byType(ElView), const Offset(0, 60));
+      await tester.drag(find.byType(Div), const Offset(0, 60));
       await tester.pumpAndSettle();
       expect(phases.first, 'dragStart');
       expect(phases.last, 'dragEnd');
@@ -212,14 +212,14 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final phases = <String>[];
-      host.rootDispatcher.event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      host.rootDispatcher.event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onVerticalDragStart: (_) => phases.add('root-v-start'),
         onVerticalDragUpdate: (_) => phases.add('root-v-update'),
         onVerticalDragEnd: (_) => phases.add('root-v-end'),
       );
-      host.leafDispatcher.event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      host.leafDispatcher.event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onHorizontalDragStart: (_) => phases.add('leaf-h-start'),
         onHorizontalDragUpdate: (_) => phases.add('leaf-h-update'),
         onHorizontalDragEnd: (_) => phases.add('leaf-h-end'),
@@ -240,9 +240,9 @@ void main() {
     testWidgets('轴向锁不限制仍可补发轻扫的自由拖拽', (_) async {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
-      final updates = <ElDragEventDetails>[];
-      host.leafDispatcher.event = ElEvent(config: ElEventConfig(dragStartDistance: 3), onHorizontalDragStart: (_) {});
-      host.rootDispatcher.event = ElEvent(config: ElEventConfig(dragStartDistance: 100), onDragUpdate: updates.add);
+      final updates = <DragEventDetails>[];
+      host.leafDispatcher.event = Event(config: EventConfig(dragStartDistance: 3), onHorizontalDragStart: (_) {});
+      host.rootDispatcher.event = Event(config: EventConfig(dragStartDistance: 100), onDragUpdate: updates.add);
       final pointer = TestPointer();
       host.dispatch(pointer.down(Offset.zero));
       host.dispatch(pointer.move(const Offset(10, 0), timeStamp: const Duration(milliseconds: 8)));
@@ -254,10 +254,10 @@ void main() {
     });
 
     testWidgets('onVerticalDrag* reports primaryVelocity and removes cross-axis velocity', (tester) async {
-      ElDragEventDetails? captured;
+      DragEventDetails? captured;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onVerticalDragStart: (_) {},
@@ -267,7 +267,7 @@ void main() {
         ),
       );
 
-      await tester.fling(find.byType(ElView), const Offset(40, 80), 1000);
+      await tester.fling(find.byType(Div), const Offset(40, 80), 1000);
       await tester.pumpAndSettle();
 
       expect(captured, isNotNull);
@@ -277,17 +277,17 @@ void main() {
     });
 
     testWidgets('onVerticalDrag* removes cross-axis dragUpdate delta', (tester) async {
-      final updates = <ElDragEventDetails>[];
+      final updates = <DragEventDetails>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onVerticalDragStart: (_) {}, onVerticalDragUpdate: updates.add, onVerticalDragEnd: (_) {}),
         ),
       );
 
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       await gesture.moveBy(const Offset(0, 30));
       await tester.pump();
       await gesture.moveBy(const Offset(12, 20));
@@ -305,11 +305,11 @@ void main() {
     testWidgets('双轴组同挂:水平锥内的浅角拖拽激活水平组并锁轴', (tester) async {
       final horizontalPhases = <String>[];
       final verticalPhases = <String>[];
-      final updates = <ElDragEventDetails>[];
+      final updates = <DragEventDetails>[];
       Axis? startAxis;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             // pinned 锥角:测试断言接线不断言默认手感值。
@@ -331,7 +331,7 @@ void main() {
       );
 
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       // atan2(20, 60) ≈ 0.32 rad,落在 ±0.5 水平捕获锥内;2D 距离 63 过双轴
       // 水平阈(pan slop)。
       await gesture.moveBy(const Offset(60, 20));
@@ -354,7 +354,7 @@ void main() {
       final starts = <(Axis, AxisDirection?)>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onVerticalDragStart: (e) => starts.add((Axis.vertical, e.dragDirection)),
@@ -369,7 +369,7 @@ void main() {
 
       Future<void> drag(Offset offset) async {
         final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-        await gesture.down(tester.getCenter(find.byType(ElView)));
+        await gesture.down(tester.getCenter(find.byType(Div)));
         await gesture.moveBy(offset);
         await gesture.up();
         await tester.pump();
@@ -396,10 +396,10 @@ void main() {
       final verticalStarts = <AxisDirection?>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(dragStartDistance: 0),
+            config: EventConfig(dragStartDistance: 0),
             onVerticalDragStart: (e) => verticalStarts.add(e.dragDirection),
             onVerticalDragUpdate: (_) {},
             onVerticalDragEnd: (_) {},
@@ -407,7 +407,7 @@ void main() {
         ),
       );
       final vertical = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await vertical.down(tester.getCenter(find.byType(ElView)));
+      await vertical.down(tester.getCenter(find.byType(Div)));
       await vertical.moveBy(const Offset(12, 10));
       expect(verticalStarts, isEmpty, reason: '横向占优的小步不能提前公开垂直 DragStart');
       await vertical.moveBy(const Offset(0, 10));
@@ -418,10 +418,10 @@ void main() {
       final horizontalStarts = <AxisDirection?>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(dragStartDistance: 0),
+            config: EventConfig(dragStartDistance: 0),
             onHorizontalDragStart: (e) => horizontalStarts.add(e.dragDirection),
             onHorizontalDragUpdate: (_) {},
             onHorizontalDragEnd: (_) {},
@@ -429,7 +429,7 @@ void main() {
         ),
       );
       final horizontal = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await horizontal.down(tester.getCenter(find.byType(ElView)));
+      await horizontal.down(tester.getCenter(find.byType(Div)));
       await horizontal.moveBy(const Offset(10, 12));
       expect(horizontalStarts, isEmpty, reason: '垂直占优的小步不能提前公开水平 DragStart');
       await horizontal.moveBy(const Offset(10, 0));
@@ -442,17 +442,17 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(dragStartDistance: 1000),
+            config: EventConfig(dragStartDistance: 1000),
             onVerticalDragStart: (_) => phases.add('dragStart'),
             onVerticalDragUpdate: (_) {},
             onVerticalDragEnd: (_) => phases.add('dragEnd'),
           ),
         ),
       );
-      final center = tester.getCenter(find.byType(ElView));
+      final center = tester.getCenter(find.byType(Div));
       final horizontal = await tester.createGesture(kind: PointerDeviceKind.touch);
       await horizontal.down(center, timeStamp: Duration.zero);
       await horizontal.moveBy(const Offset(50, 10), timeStamp: const Duration(milliseconds: 10));
@@ -474,7 +474,7 @@ void main() {
       final verticalPhases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onVerticalDragStart: (_) => verticalPhases.add('dragStart'),
@@ -494,7 +494,7 @@ void main() {
       // 纯水平起手(方向恒在水平锥内,与锥角取值无关):越过 hit slop 但未及
       // pan slop → 不激活——水平比垂直需要更长的确认距离(误触横滚防线)。
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       await gesture.moveBy(Offset(hitSlop + 2, 0));
       await tester.pump();
       expect(horizontalPhases, isEmpty);
@@ -509,7 +509,7 @@ void main() {
 
       // 纯垂直起手:越过 hit slop 即激活——垂直阈不受水平差异化影响。
       final gesture2 = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture2.down(tester.getCenter(find.byType(ElView)));
+      await gesture2.down(tester.getCenter(find.byType(Div)));
       await gesture2.moveBy(Offset(0, hitSlop + 2));
       await tester.pump();
       expect(verticalPhases, ['dragStart']);
@@ -521,7 +521,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onHorizontalDragStart: (_) => phases.add('dragStart'),
@@ -533,7 +533,7 @@ void main() {
 
       final hitSlop = computeHitSlop(PointerDeviceKind.touch, null);
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
-      await gesture.down(tester.getCenter(find.byType(ElView)));
+      await gesture.down(tester.getCenter(find.byType(Div)));
       await gesture.moveBy(Offset(hitSlop + 2, 0));
       await tester.pump();
       expect(phases, ['dragStart']);
@@ -547,17 +547,17 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(dragStartDistance: 200),
+            config: EventConfig(dragStartDistance: 200),
             onDragStart: (_) => phases.add('dragStart'),
             onDragUpdate: (_) => phases.add('dragUpdate'),
             onDragEnd: (_) => phases.add('dragEnd'),
           ),
         ),
       );
-      await tester.drag(find.byType(ElView), const Offset(40, 0));
+      await tester.drag(find.byType(Div), const Offset(40, 0));
       await tester.pumpAndSettle();
       expect(phases, isEmpty);
     });
@@ -577,16 +577,16 @@ void main() {
             calls.add((level, 'dragCancel'));
           }
 
-          void end(ElDragEventDetails event) {
+          void end(DragEventDetails event) {
             expect(event.dragAxis, axis);
             calls.add((level, 'dragEnd'));
             if (stop && level == 2) event.stopPropagation();
           }
 
           host.dispatchers[level].event = switch (axis) {
-            null => ElEvent(onDragEnd: end, onDragCancel: cancel),
-            Axis.horizontal => ElEvent(onHorizontalDragEnd: end, onHorizontalDragCancel: cancel),
-            Axis.vertical => ElEvent(onVerticalDragEnd: end, onVerticalDragCancel: cancel),
+            null => Event(onDragEnd: end, onDragCancel: cancel),
+            Axis.horizontal => Event(onHorizontalDragEnd: end, onHorizontalDragCancel: cancel),
+            Axis.vertical => Event(onVerticalDragEnd: end, onVerticalDragCancel: cancel),
           };
         }
 
@@ -619,13 +619,13 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final offsets = <double>[];
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onPointerMove: (event) {
           if (event.globalX == 4) event.stopPropagation();
         },
       );
-      host.rootDispatcher.event = ElEvent(
-        config: ElEventConfig(tapCancelDistance: 2, dragStartDistance: 100),
+      host.rootDispatcher.event = Event(
+        config: EventConfig(tapCancelDistance: 2, dragStartDistance: 100),
         onDragUpdate: (event) => offsets.add(event.delta.dx),
         onDragEnd: (event) => offsets.add(event.dragOffset.dx),
       );
@@ -659,16 +659,16 @@ void main() {
       testWidgets('轻扫补发只从可见位移扣除同向消费：截断 $first，松手 $last，内层消费 $consumed', (_) async {
         final host = DispatcherTestHost.chain(depth: 2);
         addTearDown(host.dispose);
-        const config = ElEventConfig(tapCancelDistance: 2, dragStartDistance: 100);
-        final updates = <ElDragEventDetails>[];
-        host.leafDispatcher.event = ElEvent(
+        const config = EventConfig(tapCancelDistance: 2, dragStartDistance: 100);
+        final updates = <DragEventDetails>[];
+        host.leafDispatcher.event = Event(
           config: config,
           onPointerMove: (e) {
             if (e.globalX == first) e.stopPropagation();
           },
           onHorizontalDragUpdate: (e) => e.consumePrimaryDelta(.horizontal, consumed),
         );
-        host.rootDispatcher.event = ElEvent(config: config, onHorizontalDragUpdate: updates.add);
+        host.rootDispatcher.event = Event(config: config, onHorizontalDragUpdate: updates.add);
         final pointer = TestPointer();
         host.dispatch(pointer.down(Offset.zero));
         host.dispatch(pointer.move(Offset(first, 0), timeStamp: const Duration(milliseconds: 4)));
@@ -685,10 +685,10 @@ void main() {
     testWidgets('轻扫补发逐层扣除被截断的位移和先前的消费', (_) async {
       final host = DispatcherTestHost.chain(depth: 3);
       addTearDown(host.dispose);
-      const config = ElEventConfig(tapCancelDistance: 2, dragStartDistance: 100);
+      const config = EventConfig(tapCancelDistance: 2, dragStartDistance: 100);
       final updates = <(double, double)>[];
       for (var level = 0; level < 3; level++) {
-        host.dispatchers[level].event = ElEvent(
+        host.dispatchers[level].event = Event(
           config: config,
           onPointerMove: (e) {
             if (level == 2 && e.globalX == 4 || level == 1 && e.globalX == 8) e.stopPropagation();
@@ -712,8 +712,8 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final calls = <String>[];
-      final config = ElEventConfig(tapCancelDistance: 2, dragStartDistance: 100);
-      host.rootDispatcher.event = ElEvent(
+      final config = EventConfig(tapCancelDistance: 2, dragStartDistance: 100);
+      host.rootDispatcher.event = Event(
         config: config,
         onDragStart: (_) => calls.add('start'),
         onDragUpdate: (_) => calls.add('update'),
@@ -721,7 +721,7 @@ void main() {
         onDragCancel: (_) => calls.add('cancel'),
       );
       for (final stopUpdate in [true, false]) {
-        host.leafDispatcher.event = ElEvent(
+        host.leafDispatcher.event = Event(
           config: config,
           onDragUpdate: (event) {
             if (stopUpdate) event.stopPropagation();
@@ -750,23 +750,23 @@ void main() {
         tester.view.display.refreshRate = 120;
         addTearDown(tester.view.display.resetRefreshRate);
         final deltas = <double>[], ends = <double>[];
-        void stop(ElMotionEventDetails event) {
+        void stop(MotionEventDetails event) {
           if (event.globalPosition.dx == 60) event.stopPropagation();
         }
 
         await pumpEventView(
           tester,
-          ElView(
+          Div(
             style: eventTestDefaultStyle,
-            event: ElEvent(
-              config: ElEventConfig(dragStartDistance: 1),
+            event: Event(
+              config: EventConfig(dragStartDistance: 1),
               onDragUpdate: (event) => deltas.add(event.delta.dx),
               onDragEnd: (event) => ends.add(event.dragOffset.dx),
             ),
-            child: ElView(
+            child: Div(
               style: eventTestDefaultStyle,
-              event: ElEvent(
-                config: ElEventConfig(dragStartDistance: 1),
+              event: Event(
+                config: EventConfig(dragStartDistance: 1),
                 onPointerMove: raw ? stop : null,
                 onDragUpdate: raw ? (_) {} : stop,
               ),
@@ -793,13 +793,13 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final starts = <String>[];
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onDragDown: (event) => event.stopPropagation(),
         onDragStart: (_) => starts.add('child'),
       );
-      host.rootDispatcher.event = ElEvent(onDragStart: (_) => starts.add('parent'));
+      host.rootDispatcher.event = Event(onDragStart: (_) => starts.add('parent'));
       host.dispatch(PointerDownEvent(pointer: 14));
-      host.rootDispatcher.event = ElEvent(onHorizontalDragStart: (_) => starts.add('replaced'));
+      host.rootDispatcher.event = Event(onHorizontalDragStart: (_) => starts.add('replaced'));
       host.dispatch(PointerMoveEvent(pointer: 14, position: Offset(60, 0), delta: Offset(60, 0)));
       host.dispatch(PointerUpEvent(pointer: 14, position: Offset(60, 0)));
       expect(starts, ['child']);
@@ -814,12 +814,12 @@ void main() {
       var parentHorizontalStarts = 0;
       var parentHorizontalEnds = 0;
       host.rootDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 0),
+        config: EventConfig(dragStartDistance: 0),
         onHorizontalDragStart: (_) => parentHorizontalStarts++,
         onHorizontalDragEnd: (_) => parentHorizontalEnds++,
       );
       host.leafDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 20),
+        config: EventConfig(dragStartDistance: 20),
         onHorizontalDragStart: (_) => childHorizontalStarts++,
         onHorizontalDragEnd: (_) => childHorizontalEnds++,
         onVerticalDragStart: (_) => childVerticalStarts++,
@@ -843,11 +843,11 @@ void main() {
       var childDragStarts = 0;
 
       host.rootDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 3),
+        config: EventConfig(dragStartDistance: 3),
         onHorizontalDragStart: (_) => parentDragStarts++,
       );
       host.leafDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 3),
+        config: EventConfig(dragStartDistance: 3),
         onVerticalDragStart: (_) => childDragStarts++,
       );
 
@@ -878,13 +878,13 @@ void main() {
       final parentPhases = <String>[];
       final childPhases = <String>[];
       host.rootDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 3),
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => parentPhases.add('dragStart'),
         onDragUpdate: (_) => parentPhases.add('dragUpdate'),
         onDragEnd: (_) => parentPhases.add('dragEnd'),
       );
       host.leafDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 3),
+        config: EventConfig(dragStartDistance: 3),
         onTapDown: (_) => childPhases.add('tapDown'),
         onTapUp: (_) => childPhases.add('tapUp'),
         onTap: (_) => childPhases.add('tap'),
@@ -936,8 +936,8 @@ void main() {
       final host = DispatcherTestHost.chain();
       addTearDown(host.dispose);
       final phases = <String>[];
-      host.leafDispatcher.event = ElEvent(
-        config: ElEventConfig(tapCancelDistance: 2, dragStartDistance: 100),
+      host.leafDispatcher.event = Event(
+        config: EventConfig(tapCancelDistance: 2, dragStartDistance: 100),
 
         onPointerDown: (_) => phases.add('pointerDown'),
         onTapDown: (_) => phases.add('tapDown'),
@@ -982,12 +982,12 @@ void main() {
       final childPhases = <String>[];
 
       host.rootDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 3),
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => parentPhases.add('dragStart'),
         onDragEnd: (_) => parentPhases.add('dragEnd'),
       );
       host.leafDispatcher.event = .new(
-        config: ElEventConfig(longPressDelay: Duration(milliseconds: 30), dragStartDistance: 3),
+        config: EventConfig(longPressDelay: Duration(milliseconds: 30), dragStartDistance: 3),
 
         onLongPress: (_) => childPhases.add('longPress'),
         onTapUp: (_) => childPhases.add('tapUp'),

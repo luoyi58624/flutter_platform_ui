@@ -63,4 +63,4 @@ class InheritancePropagator {
 }
 
 // 每层只携带父样式和仍待传播的字段位图。
-typedef _InheritanceState = ({ElResolvedStyle? parentResolved, FieldMask changedMask, FieldMask themeAnimationMask});
+typedef _InheritanceState = ({ResolvedStyle? parentResolved, FieldMask changedMask, FieldMask themeAnimationMask});

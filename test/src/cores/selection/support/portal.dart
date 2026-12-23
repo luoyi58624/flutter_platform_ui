@@ -25,7 +25,7 @@ class ElTestPortalState extends State<ElTestPortal> with SingleTickerProviderSta
   final _portal = OverlayPortalController();
   final _scope = FocusScopeNode(debugLabel: 'ElTestPortal');
   late final _animation = AnimationController(vsync: this, duration: Duration.zero);
-  WidgetBuilder _builder = (_) => const ElView(style: ElStyle(width: 0, height: 0));
+  WidgetBuilder _builder = (_) => const Div(style: Style(width: 0, height: 0));
   AlignmentGeometry _align = Alignment.center;
   Offset _offset = Offset.zero;
   FocusNode? _previousFocus;
@@ -88,12 +88,12 @@ class ElTestPortalState extends State<ElTestPortal> with SingleTickerProviderSta
     bindings: {if (_open && _escape) const SingleActivator(LogicalKeyboardKey.escape): close},
     child: OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (context) => ElView(
-        style: ElStyle(alignment: _align),
-        child: ElView(
-          style: ElStyle(transform: ElTransform.translate(_offset.dx, _offset.dy)),
-          child: ElView(
-            style: ElStyle(pointerEvents: !_open ? .none : .auto),
+      overlayChildBuilder: (context) => Div(
+        style: Style(alignment: _align),
+        child: Div(
+          style: Style(transform: Transform.translate(_offset.dx, _offset.dy)),
+          child: Div(
+            style: Style(pointerEvents: !_open ? .none : .auto),
             child: ExcludeSemantics(
               excluding: !_open,
               child: FocusScope(

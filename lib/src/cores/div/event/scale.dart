@@ -163,14 +163,14 @@ extension _ScaleEvents on EventDispatcher {
     return details.propagationStopped;
   }
 
-  ElScaleEventDetails _scaleDetails(
+  ScaleEventDetails _scaleDetails(
     PointerEvent input, {
     Offset delta = Offset.zero,
     Offset velocity = Offset.zero,
     double logScale = 0,
   }) {
     final state = _scaleState!;
-    return ElScaleEventDetails(
+    return ScaleEventDetails(
       originalEvent: input,
       globalPosition: state.focal,
       localPosition: _local(state.focal),

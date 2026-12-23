@@ -34,7 +34,7 @@ extension _CaretOverlay on ElEditableViewState {
   _ResolvedCaret _resolveCaret(TextStyle text) {
     final style = defaultCaretStyle.merge(caretStyle);
     final fallbackColor = text.color ?? text.foreground?.color ?? ElEditableViewState._defaultCaretColor;
-    final transition = _editorTransition(ElTransitionField.transform);
+    final transition = _editorTransition(TransitionField.transform);
     const defaults = CaretBlinkController.defaults;
     final blink = style.blink;
     return (

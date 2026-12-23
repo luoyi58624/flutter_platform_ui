@@ -12,8 +12,8 @@ import '../support/selection.dart';
 
 Widget _app(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
-  child: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+  child: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: child,
   ),
 );
@@ -27,15 +27,15 @@ Offset _at(WidgetTester tester, int index, double fraction) {
 }
 
 List<Widget> _paragraphs(int count, {String prefix = 'paragraph'}) => [
-  for (var index = 0; index < count; index++) ElView(key: ValueKey('p$index'), child: '$prefix $index'),
+  for (var index = 0; index < count; index++) Div(key: ValueKey('p$index'), child: '$prefix $index'),
 ];
 
 void main() {
   testWidgets('一千段长文拖选时跳转和相邻移动的取点访问量都有界', (tester) async {
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 600),
+        Div(
+          style: Style(width: 400, height: 600),
           child: ElDocsSelection(
             child: ElScroll(
               children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(1000))],
@@ -82,8 +82,8 @@ void main() {
     final changes = <String?>[];
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 300),
+        Div(
+          style: Style(width: 400, height: 300),
           child: ElDocsSelection(
             onSelectionChanged: changes.add,
             child: ElScroll(
@@ -117,15 +117,15 @@ void main() {
 
   testWidgets('布局变化但选区不变时不下发范围', (tester) async {
     Widget build(double width, {bool appended = false}) => _app(
-      ElView(
-        style: ElStyle(width: width),
+      Div(
+        style: Style(width: width),
         child: ElDocsSelection(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ..._paragraphs(5, prefix: 'paragraph number'),
-              if (appended) const ElView(child: 'appended paragraph'),
+              if (appended) const Div(child: 'appended paragraph'),
             ],
           ),
         ),

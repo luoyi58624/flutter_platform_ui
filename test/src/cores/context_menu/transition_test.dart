@@ -16,7 +16,7 @@ void main() {
     final original = ElContextMenu.defaultTransitionBuilder;
     addTearDown(() => ElContextMenu.defaultTransitionBuilder = original);
     Future<ElPopupTransition?> transition() async {
-      await tester.pumpWidget(app(home: ElContextMenu(child: const ElView())));
+      await tester.pumpWidget(app(home: ElContextMenu(child: const Div())));
       return tester.widget<ElPopup>(find.byType(ElPopup)).transition;
     }
 
@@ -31,8 +31,8 @@ void main() {
   }, variant: mobile);
 
   const panel = ValueKey('panel');
-  const trigger = ElView(style: ElStyle(width: 40, height: 32));
-  const box = ElView(key: panel, style: ElStyle(width: 180, height: 100));
+  const trigger = Div(style: Style(width: 40, height: 32));
+  const box = Div(key: panel, style: Style(width: 180, height: 100));
   final finder = find.byKey(panel);
 
   testWidgets('桌面端从指针位置轻微放大，进场中和进场后关闭都不留退场帧', (tester) async {
@@ -92,7 +92,7 @@ void main() {
     await mouse.moveTo(position);
     await tester.pumpAndSettle();
     final row = FocusManager.instance.primaryFocus!;
-    expect(row.context!.widget, isA<ElView>());
+    expect(row.context!.widget, isA<Div>());
     await mouse.down(position);
     await mouse.up();
     await tester.pump();

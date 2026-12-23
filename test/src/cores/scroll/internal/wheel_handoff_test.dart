@@ -12,12 +12,12 @@ class _Fixture {
   final inner = ScrollController();
 
   Widget _extent(double value) =>
-      axis == .vertical ? ElView(style: ElStyle(height: value)) : ElView(style: ElStyle(width: value));
+      axis == .vertical ? Div(style: Style(height: value)) : Div(style: Style(width: value));
 
   Future<void> mount(WidgetTester tester, {ScrollBehavior? innerBehavior}) async {
     addTearDown(() async {
       await tester.pumpAndSettle();
-      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
       outer.dispose();
       inner.dispose();
     });
@@ -26,10 +26,10 @@ class _Fixture {
         textDirection: .ltr,
         child: ScrollConfiguration(
           behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
-          child: ElView(
-            style: ElStyle(alignment: Alignment.center),
-            child: ElView(
-              style: ElStyle(width: 320, height: 400),
+          child: Div(
+            style: Style(alignment: Alignment.center),
+            child: Div(
+              style: Style(width: 320, height: 400),
               child: ElScroll.sliver(
                 key: ValueKey('outer'),
                 controller: outer,
@@ -39,8 +39,8 @@ class _Fixture {
                 slivers: [
                   SliverToBoxAdapter(child: _extent(60)),
                   SliverToBoxAdapter(
-                    child: ElView(
-                      style: ElStyle(width: axis == .horizontal ? 200 : null, height: axis == .vertical ? 200 : null),
+                    child: Div(
+                      style: Style(width: axis == .horizontal ? 200 : null, height: axis == .vertical ? 200 : null),
                       child: ElScroll.sliver(
                         key: ValueKey('inner'),
                         controller: inner,

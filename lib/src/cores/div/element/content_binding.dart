@@ -1,6 +1,6 @@
 import '../../../official_widgets.dart';
 
-import '../render/view.dart';
+import '../render/div.dart';
 
 /// 为按需内容模块提供 Flutter 子树操作，模块自行持有专属子项和依赖。
 abstract interface class ContentElementHost {
@@ -8,7 +8,7 @@ abstract interface class ContentElementHost {
   BuildContext get context;
 
   /// 当前内容所在的盒模型宿主。
-  ElRenderView get renderView;
+  RenderDiv get renderView;
 
   /// 异步内容仅在需要挂载或撤下占位子树时请求构建。
   void markContentNeedsBuild();

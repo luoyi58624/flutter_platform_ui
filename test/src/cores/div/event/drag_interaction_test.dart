@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
@@ -16,8 +16,8 @@ void main() {
     var longPresses = 0;
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(tapCancelDistance: 30, dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(tapCancelDistance: 30, dragStartDistance: 3),
 
         onTap: (_) => taps++,
         onLongPress: (_) => longPresses++,
@@ -59,8 +59,8 @@ void main() {
     final activeStates = <bool>[];
     final dispatcher = EventDispatcher(box)
       ..onTapChanged = activeStates.add
-      ..event = ElEvent(
-        config: ElEventConfig(tapCancelDistance: 80, dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(tapCancelDistance: 80, dragStartDistance: 3),
 
         onTapDown: (_) => phases.add('tapDown'),
         onTapCancel: (_) => phases.add('tapCancel'),
@@ -126,8 +126,8 @@ void main() {
     var longPresses = 0;
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(tapCancelDistance: 30, longPressDelay: Duration(milliseconds: 20), dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(tapCancelDistance: 30, longPressDelay: Duration(milliseconds: 20), dragStartDistance: 3),
 
         onTapDown: (_) => tapDowns++,
         onTapUp: (_) => tapUps++,
@@ -204,8 +204,8 @@ void main() {
     Offset? updateDelta;
     Offset? updateOffset;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 10),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 10),
         onVerticalDragStart: (event) {
           startDelta = event.delta;
           startRemainingDelta = event.remainingDelta;
@@ -263,7 +263,7 @@ void main() {
     Offset? freeStartDelta;
     Offset? freeStartOffset;
     final freeDispatcher = EventDispatcher(freeBox)
-      ..event = ElEvent(
+      ..event = Event(
         onDragStart: (event) {
           freeStarts++;
           freeStartDelta = event.delta;
@@ -312,7 +312,7 @@ void main() {
     var axisStarts = 0;
     Offset? axisStartDelta;
     final axisDispatcher = EventDispatcher(axisBox)
-      ..event = ElEvent(
+      ..event = Event(
         onVerticalDragStart: (event) {
           axisStarts++;
           axisStartDelta = event.delta;
@@ -348,8 +348,8 @@ void main() {
     Offset? endOffset;
     Object? originalEvent;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) {},
         onDragEnd: (event) {
           endOffset = event.dragOffset;
@@ -382,8 +382,8 @@ void main() {
     final oldPhases = <String>[];
     final newPhases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(tapCancelDistance: 30, dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(tapCancelDistance: 30, dragStartDistance: 3),
 
         onDragStart: (event) {
           oldPhases.add('dragStart');
@@ -402,7 +402,7 @@ void main() {
       entry,
     );
 
-    dispatcher.event = ElEvent(
+    dispatcher.event = Event(
       onDragEnd: (_) => newPhases.add('dragEnd'),
       onDragCancel: (_) => newPhases.add('dragCancel'),
       onTap: (_) => newPhases.add('tap'),
@@ -425,8 +425,8 @@ void main() {
     final oldPhases = <String>[];
     final newPhases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => oldPhases.add('dragStart'),
         onDragUpdate: (_) => oldPhases.add('dragUpdate'),
         onDragCancel: (_) => oldPhases.add('dragCancel'),
@@ -440,8 +440,8 @@ void main() {
       entry,
     );
 
-    dispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    dispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (_) => newPhases.add('dragStart'),
       onDragUpdate: (_) => newPhases.add('dragUpdate'),
       onDragEnd: (_) => newPhases.add('dragEnd'),
@@ -467,9 +467,9 @@ void main() {
     pipelineOwner.rootNode = box;
 
     final phases = <String>[];
-    ElEvent replacementEvent(String prefix) {
-      return ElEvent(
-        config: ElEventConfig(dragStartDistance: 12),
+    Event replacementEvent(String prefix) {
+      return Event(
+        config: EventConfig(dragStartDistance: 12),
         onDragStart: (event) => phases.add('$prefix:dragStart:${event.dragOffset.dy}'),
         onDragUpdate: (event) => phases.add('$prefix:dragUpdate:${event.dragOffset.dy}'),
         onDragEnd: (_) => phases.add('$prefix:dragEnd'),
@@ -534,9 +534,9 @@ void main() {
 
     late final EventDispatcher dispatcher;
     final phases = <String>[];
-    ElEvent replacementEvent() {
-      return ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+    Event replacementEvent() {
+      return Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => phases.add('new:dragStart'),
         onDragUpdate: (_) => phases.add('new:dragUpdate'),
         onDragEnd: (_) => phases.add('new:dragEnd'),
@@ -545,8 +545,8 @@ void main() {
     }
 
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => phases.add('old:dragStart'),
         onDragUpdate: (_) => phases.add('old:dragUpdate'),
         onDragEnd: (event) {
@@ -606,8 +606,8 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => phases.add('dragStart'),
         onDragEnd: (event) {
           phases.add('dragEnd');
@@ -648,12 +648,12 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => phases.add('old:dragStart'),
         onDragCancel: (event) {
           phases.add('old:dragCancel');
-          dispatcher.event = ElEvent(onDragCancel: (_) => phases.add('new:dragCancel'));
+          dispatcher.event = Event(onDragCancel: (_) => phases.add('new:dragCancel'));
         },
       );
     addTearDown(dispatcher.dispose);
@@ -688,8 +688,8 @@ void main() {
 
     late final EventDispatcher dispatcher;
     final phases = <String>[];
-    ElEvent replacementEvent() {
-      return ElEvent(
+    Event replacementEvent() {
+      return Event(
         onTapDown: (_) => phases.add('new:tapDown'),
         onTapUp: (_) => phases.add('new:tapUp'),
         onTap: (_) => phases.add('new:tap'),
@@ -697,7 +697,7 @@ void main() {
     }
 
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerDown: (event) {
           phases.add('old:pointerDown');
           dispatcher.event = replacementEvent();
@@ -745,7 +745,7 @@ void main() {
     final activeChanges = <bool>[];
     dispatcher = EventDispatcher(box)
       ..onTapChanged = activeChanges.add
-      ..event = ElEvent(
+      ..event = Event(
         onPointerDown: (event) {
           phases.add('pointerDown');
           dispatcher.event = null;
@@ -775,8 +775,8 @@ void main() {
 
     late final EventDispatcher dispatcher;
     final phases = <String>[];
-    ElEvent replacementEvent() {
-      return ElEvent(
+    Event replacementEvent() {
+      return Event(
         onPointerDown: (_) => phases.add('new:pointerDown'),
         onForwardTapUp: (_) => phases.add('new:forwardTapUp'),
         onForwardTap: (_) => phases.add('new:forwardTap'),
@@ -784,7 +784,7 @@ void main() {
     }
 
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerDown: (_) => phases.add('old:pointerDown'),
         onForwardTapDown: (event) {
           phases.add('old:forwardTapDown');
@@ -831,8 +831,8 @@ void main() {
     PointerEvent? cancellation;
     Offset? lastOffset;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) {},
         onDragUpdate: (event) => lastOffset = event.dragOffset,
         onDragCancel: (event) => cancellation = event,
@@ -883,8 +883,8 @@ void main() {
 
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => phases.add('dragStart'),
         onDragCancel: (_) => phases.add('dragCancel'),
       );
@@ -910,8 +910,8 @@ void main() {
 
       final phases = <String>[];
       final dispatcher = EventDispatcher(box)
-        ..event = ElEvent(
-          config: ElEventConfig(dragStartDistance: 3),
+        ..event = Event(
+          config: EventConfig(dragStartDistance: 3),
           onDragStart: (_) => phases.add('dragStart'),
           onDragCancel: (_) => phases.add('dragCancel'),
           onDragEnd: (_) => phases.add('dragEnd'),
@@ -944,11 +944,11 @@ void main() {
       late final EventDispatcher dispatcher;
       final phases = <String>[];
       dispatcher = EventDispatcher(box)
-        ..event = ElEvent(
-          config: ElEventConfig(dragStartDistance: 1000),
+        ..event = Event(
+          config: EventConfig(dragStartDistance: 1000),
           onTapCancel: (event) {
             phases.add('old:tapCancel');
-            dispatcher.event = ElEvent(
+            dispatcher.event = Event(
               onDragCancel: (_) => phases.add('new:dragCancel'),
               onScaleStart: (_) => phases.add('new:scaleStart'),
             );
@@ -989,8 +989,8 @@ void main() {
     PointerEvent? cancellation;
     Offset? lastOffset;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) {},
         onDragUpdate: (event) => lastOffset = event.dragOffset,
         onDragCancel: (event) => cancellation = event,
@@ -1041,8 +1041,8 @@ void main() {
     PointerEvent? cancellation;
     Offset? lastOffset;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) {},
         onDragUpdate: (event) => lastOffset = event.dragOffset,
         onDragCancel: (event) => cancellation = event,
@@ -1100,8 +1100,8 @@ void main() {
     final deltas = <Offset>[];
     final offsets = <Offset>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) {},
         onDragUpdate: (event) {
           deltas.add(event.delta);
@@ -1160,8 +1160,8 @@ void main() {
     final phases = <String>[];
     final buttons = <int>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (event) {
           phases.add('dragStart');
           buttons.add(event.buttons);
@@ -1248,8 +1248,8 @@ void main() {
     final deltas = <Offset>[];
     final offsets = <Offset>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) {},
         onDragUpdate: (event) {
           deltas.add(event.delta);
@@ -1341,8 +1341,8 @@ void main() {
       final phases = <String>[];
       final offsets = <Offset>[];
       final dispatcher = EventDispatcher(box)
-        ..event = ElEvent(
-          config: ElEventConfig(dragStartDistance: 3),
+        ..event = Event(
+          config: EventConfig(dragStartDistance: 3),
           onDragStart: (event) {
             phases.add('dragStart');
             offsets.add(event.dragOffset);
@@ -1446,16 +1446,16 @@ void main() {
     var oldLongPresses = 0;
     var newLongPresses = 0;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+      ..event = Event(
+        config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
         onLongPress: (_) => oldLongPresses++,
       );
     addTearDown(dispatcher.dispose);
 
     final entry = BoxHitTestEntry(box, Offset.zero);
     dispatcher.dispatchTestPointer(const PointerDownEvent(position: Offset.zero, timeStamp: Duration.zero), entry);
-    dispatcher.event = ElEvent(
-      config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+    dispatcher.event = Event(
+      config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
       onLongPress: (_) => newLongPresses++,
     );
 
@@ -1476,15 +1476,15 @@ void main() {
 
     var longPresses = 0;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(longPressDelay: Duration(milliseconds: 200)),
+      ..event = Event(
+        config: EventConfig(longPressDelay: Duration(milliseconds: 200)),
         onLongPress: (_) => longPresses++,
       );
     addTearDown(dispatcher.dispose);
     final entry = BoxHitTestEntry(box, Offset.zero);
 
-    dispatcher.event = ElEvent(
-      config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+    dispatcher.event = Event(
+      config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
       onLongPress: (_) => longPresses++,
     );
     const down = PointerDownEvent(pointer: 1, position: Offset.zero, timeStamp: Duration.zero, buttons: kPrimaryButton);

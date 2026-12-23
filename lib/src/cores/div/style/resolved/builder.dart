@@ -1,4 +1,4 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
@@ -10,32 +10,32 @@ import '../style.dart';
 import 'inherited_vars.dart';
 import 'style.dart';
 
-/// 可变的 ElResolvedStyle 构造器。cascade 主算法内部使用。
+/// 可变的 ResolvedStyle 构造器。cascade 主算法内部使用。
 class ResolvedStyleBuilder {
   /// 从父节点创建：默认借父引用，box 取 initial。
-  ResolvedStyleBuilder.fromParent(ElResolvedStyle? parent)
-    : _inheritedText = ElInheritedText.fromInheritedParent(parent?.inheritedText),
-      _inheritedBox = parent?.inheritedBox ?? ElInheritedBox.initial,
-      _box = ElResolvedBox.initial,
-      _inheritedVars = parent?.inheritedVars ?? ElInheritedVars.empty;
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent)
+    : _inheritedText = InheritedText.fromInheritedParent(parent?.inheritedText),
+      _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
+      _box = ResolvedBox.initial,
+      _inheritedVars = parent?.inheritedVars ?? InheritedVars.empty;
 
   /// 创建空白根。
   ResolvedStyleBuilder.empty() : this.fromParent(null);
 
-  /// 从已有 [ElResolvedStyle] 创建（用于 cascade tick 单字段覆写）。
+  /// 从已有 [ResolvedStyle] 创建（用于 cascade tick 单字段覆写）。
   ///
   /// 三组都按 existing 的引用初始化，**不**借父；这是个"差量更新"入口。
-  ResolvedStyleBuilder.fromExisting(ElResolvedStyle existing)
+  ResolvedStyleBuilder.fromExisting(ResolvedStyle existing)
     : _inheritedText = existing.inheritedText,
       _inheritedBox = existing.inheritedBox,
       _box = existing.box,
       _inheritedVars = existing.inheritedVars;
 
-  final ElInheritedText _inheritedText;
-  final ElInheritedBox _inheritedBox;
-  final ElResolvedBox _box;
+  final InheritedText _inheritedText;
+  final InheritedBox _inheritedBox;
+  final ResolvedBox _box;
 
-  ElInheritedVars _inheritedVars;
+  InheritedVars _inheritedVars;
 
   /// 按级联顺序合并当前层变量，无声明时共享已有表。
   void mergeVars(Map<Object, Object>? local) {
@@ -43,7 +43,7 @@ class ResolvedStyleBuilder {
   }
 
   /// 同值合并结果复用旧实例，避免无效向后代传播。
-  void stabilizeVars(ElInheritedVars previous) {
+  void stabilizeVars(InheritedVars previous) {
     _inheritedVars = _inheritedVars.stabilize(previous);
   }
 
@@ -57,7 +57,7 @@ class ResolvedStyleBuilder {
   InheritedBoxStyleBuffer get _inheritedBoxBuffer => _inheritedBoxBufferLazy ??= InheritedBoxStyleBuffer();
 
   /// 产出不可变快照。
-  ElResolvedStyle build() {
+  ResolvedStyle build() {
     assert(() {
       BenchmarkProbe.builderBuildCount++;
       return true;
@@ -68,12 +68,12 @@ class ResolvedStyleBuilder {
     var text = _inheritedTextBufferLazy?.flush(_inheritedText) ?? _inheritedText;
     final inheritedBox = _inheritedBoxBufferLazy?.flush(_inheritedBox) ?? _inheritedBox;
     final w = box.width;
-    if (w is ElDimension && w.isNegative) {
+    if (w is Dimension && w.isNegative) {
       writeWidth(null);
       box = _boxBuffer.flush(_box);
     }
     final h = box.height;
-    if (h is ElDimension && h.isNegative) {
+    if (h is Dimension && h.isNegative) {
       writeHeight(null);
       box = _boxBuffer.flush(_box);
     }
@@ -87,7 +87,7 @@ class ResolvedStyleBuilder {
       writeMaxLines(null);
       text = _inheritedTextBuffer.flush(_inheritedText);
     }
-    return ElResolvedStyle(inheritedText: text, inheritedBox: inheritedBox, box: box, inheritedVars: _inheritedVars);
+    return ResolvedStyle(inheritedText: text, inheritedBox: inheritedBox, box: box, inheritedVars: _inheritedVars);
   }
 
   /// 写入 color 的样式值。
@@ -163,7 +163,7 @@ class ResolvedStyleBuilder {
   void writeCursor(MouseCursor? v) => _inheritedBoxBuffer.writeCursor(v);
 
   /// 写入 pointerEvents 的样式值。
-  void writePointerEvents(ElPointerEvents? v) => _inheritedBoxBuffer.writePointerEvents(v);
+  void writePointerEvents(PointerEvents? v) => _inheritedBoxBuffer.writePointerEvents(v);
 
   /// 写入 iconSize 的样式值。
   void writeIconSize(double? v) => _inheritedBoxBuffer.writeIconSize(v);
@@ -172,10 +172,10 @@ class ResolvedStyleBuilder {
   void writeIconColor(Color? v) => _inheritedBoxBuffer.writeIconColor(v);
 
   /// 写入 width 的样式值。
-  void writeWidth(ElDimension? v) => _boxBuffer.writeWidth(v);
+  void writeWidth(Dimension? v) => _boxBuffer.writeWidth(v);
 
   /// 写入 height 的样式值。
-  void writeHeight(ElDimension? v) => _boxBuffer.writeHeight(v);
+  void writeHeight(Dimension? v) => _boxBuffer.writeHeight(v);
 
   /// 写入 widthFactor 的样式值。
   void writeWidthFactor(double? v) => _boxBuffer.writeWidthFactor(v);
@@ -196,7 +196,7 @@ class ResolvedStyleBuilder {
   void writeAlignment(AlignmentGeometry? v) => _boxBuffer.writeAlignment(v);
 
   /// 写入 border 的样式值。
-  void writeBorder(ElBorder? v) => _boxBuffer.writeBorder(v);
+  void writeBorder(Border? v) => _boxBuffer.writeBorder(v);
 
   /// 写入 borderRadius 的样式值。
   void writeBorderRadius(BorderRadiusGeometry? v) => _boxBuffer.writeBorderRadius(v);
@@ -208,22 +208,22 @@ class ResolvedStyleBuilder {
   void writeBoxShadow(List<BoxShadow>? v) => _boxBuffer.writeBoxShadow(v);
 
   /// 写入 minWidth 的样式值。
-  void writeMinWidth(ElDimension? v) => _boxBuffer.writeMinWidth(v);
+  void writeMinWidth(Dimension? v) => _boxBuffer.writeMinWidth(v);
 
   /// 写入 maxWidth 的样式值。
-  void writeMaxWidth(ElDimension? v) => _boxBuffer.writeMaxWidth(v);
+  void writeMaxWidth(Dimension? v) => _boxBuffer.writeMaxWidth(v);
 
   /// 写入 minHeight 的样式值。
-  void writeMinHeight(ElDimension? v) => _boxBuffer.writeMinHeight(v);
+  void writeMinHeight(Dimension? v) => _boxBuffer.writeMinHeight(v);
 
   /// 写入 maxHeight 的样式值。
-  void writeMaxHeight(ElDimension? v) => _boxBuffer.writeMaxHeight(v);
+  void writeMaxHeight(Dimension? v) => _boxBuffer.writeMaxHeight(v);
 
   /// 写入 opacity 的样式值。
   void writeOpacity(double? v) => _boxBuffer.writeOpacity(v);
 
   /// 写入 transform 的样式值。
-  void writeTransform(ElTransform? v) => _boxBuffer.writeTransform(v);
+  void writeTransform(Transform? v) => _boxBuffer.writeTransform(v);
 
   /// 写入 transformOrigin 的样式值。
   void writeTransformOrigin(AlignmentGeometry? v) => _boxBuffer.writeTransformOrigin(v);
@@ -238,19 +238,19 @@ class ResolvedStyleBuilder {
   void writeBackgroundImage(DecorationImage? v) => _boxBuffer.writeBackgroundImage(v);
 
   /// 写入 outline 的样式值。
-  void writeOutline(ElOutline? v) => _boxBuffer.writeOutline(v);
+  void writeOutline(Outline? v) => _boxBuffer.writeOutline(v);
 
   /// 写入 aspectRatio 的样式值。
   void writeAspectRatio(double? v) => _boxBuffer.writeAspectRatio(v);
 
   /// 写入 filter 的样式值。
-  void writeFilter(ElFilter? v) => _boxBuffer.writeFilter(v);
+  void writeFilter(Filter? v) => _boxBuffer.writeFilter(v);
 
   /// 写入 backdropFilter 的样式值。
-  void writeBackdropFilter(ElFilter? v) => _boxBuffer.writeBackdropFilter(v);
+  void writeBackdropFilter(Filter? v) => _boxBuffer.writeBackdropFilter(v);
 }
 
-/// ElInheritedText 的延迟写缓冲，一次构建合并本轮全部覆盖。
+/// InheritedText 的延迟写缓冲，一次构建合并本轮全部覆盖。
 class InheritedTextStyleBuffer {
   static const Object _unset = Object();
 
@@ -413,7 +413,7 @@ class InheritedTextStyleBuffer {
   }
 
   /// 字段实际改变时才构建快照，等值时共享原引用。
-  ElInheritedText flush(ElInheritedText base) {
+  InheritedText flush(InheritedText base) {
     if (!isDirty) return base;
     // 保留等值引用共享，避免无效的级联和继承传播。
     if ((identical(_color, _unset) || _color == base.color) &&
@@ -440,7 +440,7 @@ class InheritedTextStyleBuffer {
         (identical(_maxLines, _unset) || _maxLines == base.maxLines)) {
       return base;
     }
-    return ElInheritedText(
+    return InheritedText(
       color: identical(_color, _unset) ? base.color : _color as Color?,
       fontSize: identical(_fontSize, _unset) ? base.fontSize : _fontSize as double?,
       fontWeight: identical(_fontWeight, _unset) ? base.fontWeight : _fontWeight as FontWeight?,
@@ -483,7 +483,7 @@ class InheritedTextStyleBuffer {
   }
 }
 
-/// ElInheritedBox 的延迟写缓冲，一次构建合并本轮全部覆盖。
+/// InheritedBox 的延迟写缓冲，一次构建合并本轮全部覆盖。
 class InheritedBoxStyleBuffer {
   static const Object _unset = Object();
 
@@ -510,7 +510,7 @@ class InheritedBoxStyleBuffer {
 
   /// 暂存 pointerEvents 的覆盖值。
   void writePointerEvents(Object? v) {
-    _pointerEvents = v as ElPointerEvents?;
+    _pointerEvents = v as PointerEvents?;
     isDirty = true;
   }
 
@@ -527,7 +527,7 @@ class InheritedBoxStyleBuffer {
   }
 
   /// 字段实际改变时才构建快照，等值时共享原引用。
-  ElInheritedBox flush(ElInheritedBox base) {
+  InheritedBox flush(InheritedBox base) {
     if (!isDirty) return base;
     // 保留等值引用共享，避免无效的级联和继承传播。
     if ((identical(_direction, _unset) || _direction == base.direction) &&
@@ -537,17 +537,17 @@ class InheritedBoxStyleBuffer {
         (identical(_iconColor, _unset) || _iconColor == base.iconColor)) {
       return base;
     }
-    return ElInheritedBox(
+    return InheritedBox(
       direction: identical(_direction, _unset) ? base.direction : _direction as TextDirection?,
       cursor: identical(_cursor, _unset) ? base.cursor : _cursor as MouseCursor?,
-      pointerEvents: identical(_pointerEvents, _unset) ? base.pointerEvents : _pointerEvents as ElPointerEvents?,
+      pointerEvents: identical(_pointerEvents, _unset) ? base.pointerEvents : _pointerEvents as PointerEvents?,
       iconSize: identical(_iconSize, _unset) ? base.iconSize : _iconSize as double?,
       iconColor: identical(_iconColor, _unset) ? base.iconColor : _iconColor as Color?,
     );
   }
 }
 
-/// ElResolvedBox 的延迟写缓冲，一次构建合并本轮全部覆盖。
+/// ResolvedBox 的延迟写缓冲，一次构建合并本轮全部覆盖。
 class BoxStyleBuffer {
   static const Object _unset = Object();
 
@@ -583,13 +583,13 @@ class BoxStyleBuffer {
 
   /// 暂存 width 的覆盖值。
   void writeWidth(Object? v) {
-    _width = v as ElDimension?;
+    _width = v as Dimension?;
     isDirty = true;
   }
 
   /// 暂存 height 的覆盖值。
   void writeHeight(Object? v) {
-    _height = v as ElDimension?;
+    _height = v as Dimension?;
     isDirty = true;
   }
 
@@ -631,7 +631,7 @@ class BoxStyleBuffer {
 
   /// 暂存 border 的覆盖值。
   void writeBorder(Object? v) {
-    _border = v as ElBorder?;
+    _border = v as Border?;
     isDirty = true;
   }
 
@@ -655,25 +655,25 @@ class BoxStyleBuffer {
 
   /// 暂存 minWidth 的覆盖值。
   void writeMinWidth(Object? v) {
-    _minWidth = v as ElDimension?;
+    _minWidth = v as Dimension?;
     isDirty = true;
   }
 
   /// 暂存 maxWidth 的覆盖值。
   void writeMaxWidth(Object? v) {
-    _maxWidth = v as ElDimension?;
+    _maxWidth = v as Dimension?;
     isDirty = true;
   }
 
   /// 暂存 minHeight 的覆盖值。
   void writeMinHeight(Object? v) {
-    _minHeight = v as ElDimension?;
+    _minHeight = v as Dimension?;
     isDirty = true;
   }
 
   /// 暂存 maxHeight 的覆盖值。
   void writeMaxHeight(Object? v) {
-    _maxHeight = v as ElDimension?;
+    _maxHeight = v as Dimension?;
     isDirty = true;
   }
 
@@ -685,7 +685,7 @@ class BoxStyleBuffer {
 
   /// 暂存 transform 的覆盖值。
   void writeTransform(Object? v) {
-    _transform = v as ElTransform?;
+    _transform = v as Transform?;
     isDirty = true;
   }
 
@@ -715,7 +715,7 @@ class BoxStyleBuffer {
 
   /// 暂存 outline 的覆盖值。
   void writeOutline(Object? v) {
-    _outline = v as ElOutline?;
+    _outline = v as Outline?;
     isDirty = true;
   }
 
@@ -727,18 +727,18 @@ class BoxStyleBuffer {
 
   /// 暂存 filter 的覆盖值。
   void writeFilter(Object? v) {
-    _filter = v as ElFilter?;
+    _filter = v as Filter?;
     isDirty = true;
   }
 
   /// 暂存 backdropFilter 的覆盖值。
   void writeBackdropFilter(Object? v) {
-    _backdropFilter = v as ElFilter?;
+    _backdropFilter = v as Filter?;
     isDirty = true;
   }
 
   /// 字段实际改变时才构建快照，等值时共享原引用。
-  ElResolvedBox flush(ElResolvedBox base) {
+  ResolvedBox flush(ResolvedBox base) {
     if (!isDirty) return base;
     // 保留等值引用共享，避免无效的级联和继承传播。
     if ((identical(_width, _unset) || _width == base.width) &&
@@ -769,25 +769,25 @@ class BoxStyleBuffer {
         (identical(_backdropFilter, _unset) || _backdropFilter == base.backdropFilter)) {
       return base;
     }
-    return ElResolvedBox(
-      width: identical(_width, _unset) ? base.width : _width as ElDimension?,
-      height: identical(_height, _unset) ? base.height : _height as ElDimension?,
+    return ResolvedBox(
+      width: identical(_width, _unset) ? base.width : _width as Dimension?,
+      height: identical(_height, _unset) ? base.height : _height as Dimension?,
       widthFactor: identical(_widthFactor, _unset) ? base.widthFactor : _widthFactor as double?,
       heightFactor: identical(_heightFactor, _unset) ? base.heightFactor : _heightFactor as double?,
       bgColor: identical(_bgColor, _unset) ? base.bgColor : _bgColor as Color?,
       padding: identical(_padding, _unset) ? base.padding : _padding as EdgeInsetsGeometry?,
       margin: identical(_margin, _unset) ? base.margin : _margin as EdgeInsetsGeometry?,
       alignment: identical(_alignment, _unset) ? base.alignment : _alignment as AlignmentGeometry?,
-      border: identical(_border, _unset) ? base.border : _border as ElBorder?,
+      border: identical(_border, _unset) ? base.border : _border as Border?,
       borderRadius: identical(_borderRadius, _unset) ? base.borderRadius : _borderRadius as BorderRadiusGeometry?,
       clipPath: identical(_clipPath, _unset) ? base.clipPath : _clipPath as CustomClipper<Path>?,
       boxShadow: identical(_boxShadow, _unset) ? base.boxShadow : _boxShadow as List<BoxShadow>?,
-      minWidth: identical(_minWidth, _unset) ? base.minWidth : _minWidth as ElDimension?,
-      maxWidth: identical(_maxWidth, _unset) ? base.maxWidth : _maxWidth as ElDimension?,
-      minHeight: identical(_minHeight, _unset) ? base.minHeight : _minHeight as ElDimension?,
-      maxHeight: identical(_maxHeight, _unset) ? base.maxHeight : _maxHeight as ElDimension?,
+      minWidth: identical(_minWidth, _unset) ? base.minWidth : _minWidth as Dimension?,
+      maxWidth: identical(_maxWidth, _unset) ? base.maxWidth : _maxWidth as Dimension?,
+      minHeight: identical(_minHeight, _unset) ? base.minHeight : _minHeight as Dimension?,
+      maxHeight: identical(_maxHeight, _unset) ? base.maxHeight : _maxHeight as Dimension?,
       opacity: identical(_opacity, _unset) ? base.opacity : _opacity as double?,
-      transform: identical(_transform, _unset) ? base.transform : _transform as ElTransform?,
+      transform: identical(_transform, _unset) ? base.transform : _transform as Transform?,
       transformOrigin: identical(_transformOrigin, _unset)
           ? base.transformOrigin
           : _transformOrigin as AlignmentGeometry?,
@@ -796,10 +796,10 @@ class BoxStyleBuffer {
       backgroundImage: identical(_backgroundImage, _unset)
           ? base.backgroundImage
           : _backgroundImage as DecorationImage?,
-      outline: identical(_outline, _unset) ? base.outline : _outline as ElOutline?,
+      outline: identical(_outline, _unset) ? base.outline : _outline as Outline?,
       aspectRatio: identical(_aspectRatio, _unset) ? base.aspectRatio : _aspectRatio as double?,
-      filter: identical(_filter, _unset) ? base.filter : _filter as ElFilter?,
-      backdropFilter: identical(_backdropFilter, _unset) ? base.backdropFilter : _backdropFilter as ElFilter?,
+      filter: identical(_filter, _unset) ? base.filter : _filter as Filter?,
+      backdropFilter: identical(_backdropFilter, _unset) ? base.backdropFilter : _backdropFilter as Filter?,
     );
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent, SemanticsAction;
 
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElEvent, ElView;
+import '../div/index.dart' show Event, Div;
 import '../scroll/internal/drag_relay.dart' show ChainedDrag, RelayDrag, openDrag, registerDragOpener;
 import '../scroll/viewport.dart' show ElViewport;
 
@@ -195,8 +195,8 @@ class _PageState extends State<ElPageView> {
     final behavior = widget.scrollBehavior ?? ScrollConfiguration.of(context);
     final direction = getAxisDirectionFromAxisReverseAndDirectionality(context, widget.scrollDirection, widget.reverse);
     final physics = widget.physics ?? behavior.getScrollPhysics(context);
-    return ElView(
-      event: ElEvent(
+    return Div(
+      event: Event(
         behavior: .deferToChild,
         onPointerDown: (details) {
           final event = details.originalEvent as PointerDownEvent;

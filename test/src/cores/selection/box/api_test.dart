@@ -8,10 +8,10 @@ Widget _host(
   ValueChanged<({Set<Object> added, Set<Object> removed, int selectedCount})>? onChanged,
 }) => Directionality(
   textDirection: .ltr,
-  child: ElView(
-    style: ElStyle(alignment: .topLeft),
-    child: ElView(
-      style: ElStyle(width: 240, height: 120),
+  child: Div(
+    style: Style(alignment: .topLeft),
+    child: Div(
+      style: Style(width: 240, height: 120),
       child: ElBoxSelection(
         enabled: enabled,
         controller: controller,
@@ -22,8 +22,8 @@ Widget _host(
             for (final value in ['a', 'b'])
               ElBoxSelectable(
                 value: value,
-                style: ElStyle(width: 80, height: 80),
-                child: ElView(child: value),
+                style: Style(width: 80, height: 80),
+                child: Div(child: value),
               ),
           ],
         ),

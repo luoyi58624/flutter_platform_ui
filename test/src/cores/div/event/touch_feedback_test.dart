@@ -9,14 +9,14 @@ import '../support/widget_test_host.dart';
 
 /// 测试自持的按压样式延迟。
 ///
-/// 不使用 [ElEvent.delayTouchDown] 的出厂默认值——那是随时会调的手感参数，
+/// 不使用 [Event.delayTouchDown] 的出厂默认值——那是随时会调的手感参数，
 /// 拿它当断言基准会让每次调参都变成"测试坏了"。本文件的时序编排一律按这个值写。
 
 const _styleDelay = Duration(milliseconds: 100);
 
 /// 把 按下延迟 垫在节点已声明的 config 之下（声明字段优先）。
-ElEvent _withBase(ElEvent event) => event.copyWith(
-  config: (event.config ?? const ElEventConfig()).copyWith(delayTouchDown: _styleDelay, delayTouchUp: Duration.zero),
+Event _withBase(Event event) => event.copyWith(
+  config: (event.config ?? const EventConfig()).copyWith(delayTouchDown: _styleDelay, delayTouchUp: Duration.zero),
 );
 
 void main() {
@@ -24,11 +24,11 @@ void main() {
     EventDispatcher.debugReset();
   });
 
-  DispatcherTestHost hostWithDrag({ElEvent? leaf, ElEvent? parent}) {
+  DispatcherTestHost hostWithDrag({Event? leaf, Event? parent}) {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
-    host.rootDispatcher.event = _withBase(parent ?? ElEvent(onVerticalDragStart: (_) {}));
-    host.leafDispatcher.event = _withBase(leaf ?? ElEvent(onTap: (_) {}));
+    host.rootDispatcher.event = _withBase(parent ?? Event(onVerticalDragStart: (_) {}));
+    host.leafDispatcher.event = _withBase(leaf ?? Event(onTap: (_) {}));
     return host;
   }
 
@@ -36,7 +36,7 @@ void main() {
     final phases = <String>[];
     final styles = <bool>[];
     final host = hostWithDrag(
-      leaf: ElEvent(
+      leaf: Event(
         onPointerDown: (_) => phases.add('pointerDown'),
         onTapDown: (_) => phases.add('tapDown'),
         onTapUp: (_) => phases.add('tapUp'),
@@ -59,7 +59,7 @@ void main() {
   testWidgets('快速点击在抬手时立即触发，之后不会补亮样式', (tester) async {
     var taps = 0;
     final styles = <bool>[];
-    final host = hostWithDrag(leaf: ElEvent(onTap: (_) => taps++));
+    final host = hostWithDrag(leaf: Event(onTap: (_) => taps++));
     host.leafDispatcher.onTapChanged = styles.add;
     host.dispatch(PointerDownEvent(pointer: 1));
     await tester.pump(Duration(milliseconds: 30));
@@ -80,9 +80,9 @@ void main() {
   }
 
   for (final parent in [
-    ElEvent(onPointerMove: (_) {}),
-    ElEvent(
-      config: ElEventConfig(dragDevices: {PointerDeviceKind.mouse}),
+    Event(onPointerMove: (_) {}),
+    Event(
+      config: EventConfig(dragDevices: {PointerDeviceKind.mouse}),
       onDragStart: (_) {},
     ),
   ]) {
@@ -98,7 +98,7 @@ void main() {
 
   testWidgets('祖先拖拽被截断也不取消节点自己的按下延迟', (tester) async {
     final host = hostWithDrag(
-      leaf: ElEvent(onPointerDown: (e) => e.stopPropagation(), onTap: (_) {}),
+      leaf: Event(onPointerDown: (e) => e.stopPropagation(), onTap: (_) {}),
     );
     host.dispatch(PointerDownEvent(pointer: 1));
     expect(host.leafDispatcher.isTapPressed, isFalse);
@@ -108,10 +108,10 @@ void main() {
   });
 
   for (final (name, drag) in [
-    ('候选按下', ElEvent(onDragDown: (_) {})),
-    ('自由拖拽', ElEvent(onDragStart: (_) {})),
-    ('水平拖拽', ElEvent(onHorizontalDragUpdate: (_) {})),
-    ('垂直拖拽', ElEvent(onVerticalDragUpdate: (_) {})),
+    ('候选按下', Event(onDragDown: (_) {})),
+    ('自由拖拽', Event(onDragStart: (_) {})),
+    ('水平拖拽', Event(onHorizontalDragUpdate: (_) {})),
+    ('垂直拖拽', Event(onVerticalDragUpdate: (_) {})),
   ]) {
     testWidgets('本节点$name 同样延迟样式', (tester) async {
       final host = DispatcherTestHost.chain();
@@ -127,11 +127,11 @@ void main() {
 
   testWidgets('节点声明时长、零时长关闭以及配置热替换均生效', (tester) async {
     final host = hostWithDrag();
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(delayTouchDown: Duration(milliseconds: 180)),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(delayTouchDown: Duration(milliseconds: 180)),
       onTap: (_) {},
     );
-    host.rootDispatcher.event = ElEvent(onDragStart: (_) {});
+    host.rootDispatcher.event = Event(onDragStart: (_) {});
     host.dispatch(PointerDownEvent(pointer: 1));
     await tester.pump(Duration(milliseconds: 179));
     expect(host.leafDispatcher.isTapPressed, isFalse, reason: '祖先配置不向后代继承');
@@ -139,8 +139,8 @@ void main() {
     expect(host.leafDispatcher.isTapPressed, isTrue);
     host.dispatch(PointerUpEvent(pointer: 1));
 
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(delayTouchDown: Duration(milliseconds: 25), delayTouchUp: Duration.zero),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(delayTouchDown: Duration(milliseconds: 25), delayTouchUp: Duration.zero),
 
       onTap: (_) {},
     );
@@ -151,8 +151,8 @@ void main() {
     expect(host.leafDispatcher.isTapPressed, isTrue);
     host.dispatch(PointerUpEvent(pointer: 2));
 
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(delayTouchDown: Duration.zero, delayTouchUp: Duration.zero),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(delayTouchDown: Duration.zero, delayTouchUp: Duration.zero),
       onTap: (_) {},
     );
     host.dispatch(PointerDownEvent(pointer: 3));
@@ -164,11 +164,11 @@ void main() {
     testWidgets('拖拽在 $waitBeforeDrag ms 接管时立即取消等待或已激活样式', (tester) async {
       final phases = <String>[];
       final host = hostWithDrag(
-        parent: ElEvent(
-          config: ElEventConfig(dragStartDistance: 3),
+        parent: Event(
+          config: EventConfig(dragStartDistance: 3),
           onVerticalDragStart: (e) => e.eagerGesture(cancelSelfTap: true),
         ),
-        leaf: ElEvent(onTapCancel: (_) => phases.add('tapCancel'), onTap: (_) => phases.add('tap')),
+        leaf: Event(onTapCancel: (_) => phases.add('tapCancel'), onTap: (_) => phases.add('tap')),
       );
       host.dispatch(PointerDownEvent(pointer: 1));
       await tester.pump(Duration(milliseconds: waitBeforeDrag));
@@ -222,15 +222,15 @@ void main() {
 
   testWidgets('只修改样式延迟不会打断已开始的长按计时', (tester) async {
     var longPresses = 0;
-    final event = ElEvent(
-      config: ElEventConfig(longPressDelay: Duration(milliseconds: 80)),
+    final event = Event(
+      config: EventConfig(longPressDelay: Duration(milliseconds: 80)),
       onLongPress: (_) => longPresses++,
     );
     final host = hostWithDrag(leaf: event);
     host.dispatch(PointerDownEvent(pointer: 1));
     await tester.pump(Duration(milliseconds: 40));
     host.leafDispatcher.event = event.copyWith(
-      config: (event.config ?? const ElEventConfig()).copyWith(delayTouchDown: Duration(milliseconds: 200)),
+      config: (event.config ?? const EventConfig()).copyWith(delayTouchDown: Duration(milliseconds: 200)),
     );
     await tester.pump(Duration(milliseconds: 40));
     expect(longPresses, 1);
@@ -245,28 +245,28 @@ void main() {
     addTearDown(controller.dispose);
     await pumpEventView(
       tester,
-      ElView(
-        style: ElStyle(width: 200, height: 200),
+      Div(
+        style: Style(width: 200, height: 200),
         child: ElScroll(
           controller: controller,
           children: [
-            ElView(
+            Div(
               key: key,
               // 事件配置没有全局入口了：真实组件树里的节点不经过 [hostWithDrag]
               // 垫底，本文件按 [_styleDelay] 编排的时序必须就地声明。
-              event: ElEvent(config: ElEventConfig(delayTouchDown: _styleDelay)),
-              style: ElStyle(
+              event: Event(config: EventConfig(delayTouchDown: _styleDelay)),
+              style: Style(
                 width: 200,
                 height: 600,
                 bgColor: Color(0xFF00FF00),
-                onTap: ElStyle(bgColor: Color(0xFFFF0000)),
+                onTap: Style(bgColor: Color(0xFFFF0000)),
               ),
             ),
           ],
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final gesture = await tester.startGesture(Offset(50, 100));
     await tester.pump(_styleDelay - const Duration(milliseconds: 1));
     expect(render.committedResolvedStyle.box.bgColor, Color(0xFF00FF00));

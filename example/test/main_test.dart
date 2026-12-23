@@ -20,8 +20,8 @@ void main() {
     await tester.pumpAndSettle();
     final focusColor = tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle!.onFocus!.bgColor!;
     Finder row(String title) => find.ancestor(
-      of: find.byWidgetPredicate((w) => w is ElView && w.child == title),
-      matching: find.byWidgetPredicate((w) => w is ElView && w.semantics?.properties.role == SemanticsRole.menuItem),
+      of: find.byWidgetPredicate((w) => w is Div && w.child == title),
+      matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.role == SemanticsRole.menuItem),
     );
     Future<void> move(String title, int steps) async {
       final target = tester.getCenter(row(title));
@@ -30,11 +30,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
       }
       point = target;
-      expect(
-        tester.renderObject<ElRenderView>(row(title)).committedResolvedStyle.box.bgColor,
-        focusColor,
-        reason: title,
-      );
+      expect(tester.renderObject<RenderDiv>(row(title)).committedResolvedStyle.box.bgColor, focusColor, reason: title);
     }
 
     await move('查看', 12);
@@ -65,7 +61,7 @@ void main() {
     await tester.tapAt(const Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
     Finder title(String text) => find.byWidgetPredicate((w) => w is ElText && w.data == text);
-    expect(find.byWidgetPredicate((w) => w is ElView && w.child == 'Ctrl+Z'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Ctrl+Z'), findsOneWidget);
     expect(tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle?.minHeight, 20);
     await tester.tapAt(tester.getCenter(title('粘贴')));
     await tester.pumpAndSettle();

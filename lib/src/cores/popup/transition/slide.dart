@@ -25,8 +25,8 @@ class _Slide extends ElPopupTransition {
     // 指针弹窗第一帧就已接管命中，淡入只改变绘制。
     return FadeTransition(
       opacity: AlwaysStoppedAnimation(t.clamp(0.0, 1.0)),
-      child: ElView(
-        style: ElStyle(transform: ElTransform.translate(offset.dx, offset.dy)),
+      child: Div(
+        style: Style(transform: Transform.translate(offset.dx, offset.dy)),
         child: child,
       ),
     );

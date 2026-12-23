@@ -8,8 +8,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -29,11 +29,11 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ElView(
+              Div(
                 child: 'first segment',
-                style: ElStyle(onSelection: ElStyle(bgColor: Color(0x55123456))),
+                style: Style(onSelection: Style(bgColor: Color(0x55123456))),
               ),
-              ElView(child: 'second segment'),
+              Div(child: 'second segment'),
             ],
           ),
         ),

@@ -12,14 +12,14 @@ import '../support/reparent.dart';
 void main() {
   Widget host(Widget child) => lifecycleHost(TestFrame(alignment: Alignment.topLeft, child: child));
 
-  Widget target({required ElEvent event, Key? key}) => ElView(
+  Widget target({required Event event, Key? key}) => Div(
     key: key,
     event: event,
-    style: const ElStyle(
+    style: const Style(
       width: 100,
       height: 40,
       bgColor: Color(0xFFEFF6FF),
-      onTap: ElStyle(bgColor: Color(0xFFBFDBFE)),
+      onTap: Style(bgColor: Color(0xFFBFDBFE)),
     ),
   );
 
@@ -35,7 +35,7 @@ void main() {
           key: move,
           child: target(
             key: key,
-            event: ElEvent(onTap: (_) {}),
+            event: Event(onTap: (_) {}),
           ),
         ),
       ),
@@ -67,7 +67,7 @@ void main() {
           key: move,
           child: target(
             key: key,
-            event: ElEvent(onTap: (_) => taps++),
+            event: Event(onTap: (_) => taps++),
           ),
         ),
       ),
@@ -93,7 +93,7 @@ void main() {
           key: move,
           child: target(
             key: key,
-            event: ElEvent(onLongPress: (_) => longs++),
+            event: Event(onLongPress: (_) => longs++),
           ),
         ),
       ),

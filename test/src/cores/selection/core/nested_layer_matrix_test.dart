@@ -28,14 +28,14 @@ Widget _app(ElSelectionController pageController) {
       child: ElTestPortal(
         child: ElDocsSelection(
           controller: pageController,
-          child: const ElView(
-            style: ElStyle(width: 520, height: 420, alignment: .topLeft),
+          child: const Div(
+            style: Style(width: 520, height: 420, alignment: .topLeft),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(key: _pageTopKey, child: 'page alpha'),
-                ElView(style: ElStyle(height: 260)),
-                ElView(key: _pageBottomKey, child: 'page omega'),
+                Div(key: _pageTopKey, child: 'page alpha'),
+                Div(style: Style(height: 260)),
+                Div(key: _pageBottomKey, child: 'page omega'),
               ],
             ),
           ),
@@ -51,13 +51,13 @@ ElTestPortalState _showDialog(WidgetTester tester) {
     align: Alignment.topLeft,
     offset: const Offset(24, 24),
     builder: (_) => ElDocsSelection(
-      child: const ElView(
-        style: ElStyle(width: 360, height: 260, alignment: .topLeft),
+      child: const Div(
+        style: Style(width: 360, height: 260, alignment: .topLeft),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ElView(key: _dialogTextKey, child: 'dialog alpha'),
-            ElView(style: ElStyle(height: 200)),
+            Div(key: _dialogTextKey, child: 'dialog alpha'),
+            Div(style: Style(height: 200)),
           ],
         ),
       ),
@@ -71,16 +71,16 @@ ElTestPortalState _showPopover(WidgetTester tester) {
     align: Alignment.topLeft,
     offset: const Offset(56, 72),
     builder: (_) => ElDocsSelection(
-      child: ElView(
-        style: const ElStyle(width: 280, height: 150, alignment: .topLeft),
+      child: Div(
+        style: const Style(width: 280, height: 150, alignment: .topLeft),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ElView(key: _popoverTextKey, child: 'popover plain'),
+            const Div(key: _popoverTextKey, child: 'popover plain'),
             const SelectionIsland(
-              child: ElView(key: _islandTextKey, child: _islandText),
+              child: Div(key: _islandTextKey, child: _islandText),
             ),
-            const ElView(key: _popoverTailKey, child: 'popover tail'),
+            const Div(key: _popoverTailKey, child: 'popover tail'),
           ],
         ),
       ),
@@ -131,17 +131,17 @@ class _DynamicPopoverContentState extends State<_DynamicPopoverContent> {
   Widget build(BuildContext context) {
     return ElDocsSelection(
       controller: widget.popoverController,
-      child: ElView(
-        style: const ElStyle(width: 280, height: 150, alignment: .topLeft),
+      child: Div(
+        style: const Style(width: 280, height: 150, alignment: .topLeft),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ElView(key: _popoverTextKey, child: 'popover plain'),
+            const Div(key: _popoverTextKey, child: 'popover plain'),
             SelectionIsland(
               enabled: islandEnabled,
-              child: const ElView(key: _islandTextKey, child: _islandText),
+              child: const Div(key: _islandTextKey, child: _islandText),
             ),
-            const ElView(key: _popoverTailKey, child: 'popover tail'),
+            const Div(key: _popoverTailKey, child: 'popover tail'),
           ],
         ),
       ),
@@ -180,14 +180,14 @@ class _MutablePopoverContentState extends State<_MutablePopoverContent> {
   Widget build(BuildContext context) {
     return ElDocsSelection(
       controller: widget.controller,
-      child: ElView(
-        style: const ElStyle(width: 280, height: 150, alignment: .topLeft),
+      child: Div(
+        style: const Style(width: 280, height: 150, alignment: .topLeft),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ElView(key: _mutableFirstKey, child: 'alpha item'),
-            if (showMiddle) const ElView(key: _mutableMiddleKey, child: 'bravo item'),
-            const ElView(key: _mutableLastKey, child: 'charlie item'),
+            const Div(key: _mutableFirstKey, child: 'alpha item'),
+            if (showMiddle) const Div(key: _mutableMiddleKey, child: 'bravo item'),
+            const Div(key: _mutableLastKey, child: 'charlie item'),
           ],
         ),
       ),
@@ -202,9 +202,9 @@ ElTestPortalState _showRichPopover(WidgetTester tester, ElSelectionController co
     offset: const Offset(56, 72),
     builder: (_) => ElDocsSelection(
       controller: controller,
-      child: const ElView(
+      child: const Div(
         key: _richPopoverKey,
-        style: ElStyle(width: 300, height: 80, alignment: .topLeft, fontSize: 14, lineHeight: 1.5),
+        style: Style(width: 300, height: 80, alignment: .topLeft, fontSize: 14, lineHeight: 1.5),
         child: [
           'rich ',
           TextSpan(
@@ -217,7 +217,7 @@ ElTestPortalState _showRichPopover(WidgetTester tester, ElSelectionController co
               TextSpan(text: 'span '),
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
-                child: ElView(key: _richAtomKey, style: ElStyle(width: 8, height: 8)),
+                child: Div(key: _richAtomKey, style: Style(width: 8, height: 8)),
               ),
               TextSpan(text: ' atom'),
             ],
@@ -237,8 +237,8 @@ ElTestPortalState _showVirtualPopover(
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(56, 72),
-    builder: (_) => ElView(
-      style: ElStyle(width: 300, height: 120),
+    builder: (_) => Div(
+      style: Style(width: 300, height: 120),
       child: ElDocsSelection(
         controller: popoverController,
         child: ElScroll.sliver(
@@ -248,9 +248,9 @@ ElTestPortalState _showVirtualPopover(
           slivers: [
             MountedSliver(
               itemCount: 40,
-              itemBuilder: (context, index) => ElView(
+              itemBuilder: (context, index) => Div(
                 key: _virtualRowKey(index),
-                style: const ElStyle(width: 260, height: 32),
+                style: const Style(width: 260, height: 32),
                 child: 'virtual row $index',
               ),
             ),
@@ -478,7 +478,7 @@ void main() {
     await tester.pump();
 
     final root = _rootOf(tester, _richPopoverKey);
-    final render = tester.renderObject<ElRenderView>(find.byKey(_richPopoverKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(_richPopoverKey));
     final engine = (render.content as TextEngine?)!;
     final text = engine.painterForTest.text!.toPlainText();
     expect(text, 'rich inline span ￼ atom');

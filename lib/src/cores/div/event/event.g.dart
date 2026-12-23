@@ -6,16 +6,16 @@ part of 'event.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
+mixin _$EventConfig implements ElMergeModel<EventConfig> {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElEventConfig || runtimeType != other.runtimeType) {
+    if (other is! EventConfig || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElEventConfig;
+    final $self = this as EventConfig;
     return $self.doubleTapInterval == other.doubleTapInterval &&
         $self.ignoreDoubleTapDelay == other.ignoreDoubleTapDelay &&
         $self.longPressDelay == other.longPressDelay &&
@@ -32,7 +32,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
 
   @override
   int get hashCode {
-    final $self = this as ElEventConfig;
+    final $self = this as EventConfig;
     return Object.hash(
       runtimeType,
       $self.doubleTapInterval.hashCode,
@@ -50,7 +50,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
     );
   }
 
-  ElEventConfig copyWith({
+  EventConfig copyWith({
     Object? doubleTapInterval = $absent,
     Object? ignoreDoubleTapDelay = $absent,
     Object? longPressDelay = $absent,
@@ -64,8 +64,8 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
     Object? dragStartDistance = $absent,
     Object? dragDevices = $absent,
   }) {
-    final $self = this as ElEventConfig;
-    return ElEventConfig(
+    final $self = this as EventConfig;
+    return EventConfig(
       doubleTapInterval: identical(doubleTapInterval, $absent)
           ? $self.doubleTapInterval
           : doubleTapInterval as Duration?,
@@ -86,7 +86,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
       delayTouchUp: identical(delayTouchUp, $absent) ? $self.delayTouchUp : delayTouchUp as Duration?,
       keyboardActivation: identical(keyboardActivation, $absent)
           ? $self.keyboardActivation
-          : keyboardActivation as ElKeyboardActivation?,
+          : keyboardActivation as KeyboardActivation?,
       keyRepeatInterval: identical(keyRepeatInterval, $absent)
           ? $self.keyRepeatInterval
           : keyRepeatInterval as Duration?,
@@ -98,11 +98,11 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
   }
 
   @override
-  ElEventConfig merge(ElEventConfig? other) {
-    final $self = this as ElEventConfig;
+  EventConfig merge(EventConfig? other) {
+    final $self = this as EventConfig;
     if (other == null) return $self;
 
-    return ElEventConfig(
+    return EventConfig(
       doubleTapInterval: other.doubleTapInterval ?? $self.doubleTapInterval,
       ignoreDoubleTapDelay: other.ignoreDoubleTapDelay ?? $self.ignoreDoubleTapDelay,
       longPressDelay: other.longPressDelay ?? $self.longPressDelay,
@@ -119,8 +119,8 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
   }
 }
 
-mixin _$ElEvent implements ElMergeModel<ElEvent> {
-  ElEvent copyWith({
+mixin _$Event implements ElMergeModel<Event> {
+  Event copyWith({
     Object? config = $absent,
     Object? behavior = $absent,
     Object? cursor = $absent,
@@ -180,162 +180,154 @@ mixin _$ElEvent implements ElMergeModel<ElEvent> {
     Object? onFocus = $absent,
     Object? onBlur = $absent,
   }) {
-    final $self = this as ElEvent;
-    return ElEvent(
-      config: identical(config, $absent) ? $self.config : config as ElEventConfig?,
+    final $self = this as Event;
+    return Event(
+      config: identical(config, $absent) ? $self.config : config as EventConfig?,
       behavior: identical(behavior, $absent) ? $self.behavior : behavior! as HitTestBehavior,
       cursor: identical(cursor, $absent) ? $self.cursor : cursor as MouseCursor?,
       onPointerEnter: identical(onPointerEnter, $absent)
           ? $self.onPointerEnter
-          : onPointerEnter as void Function(ElPointerEventDetails)?,
+          : onPointerEnter as void Function(PointerEventDetails)?,
       onPointerHover: identical(onPointerHover, $absent)
           ? $self.onPointerHover
-          : onPointerHover as void Function(ElPointerEventDetails)?,
+          : onPointerHover as void Function(PointerEventDetails)?,
       onPointerExit: identical(onPointerExit, $absent)
           ? $self.onPointerExit
-          : onPointerExit as void Function(ElPointerEventDetails)?,
+          : onPointerExit as void Function(PointerEventDetails)?,
       onPointerDown: identical(onPointerDown, $absent)
           ? $self.onPointerDown
-          : onPointerDown as void Function(ElPointerEventDetails)?,
+          : onPointerDown as void Function(PointerEventDetails)?,
       onPointerMove: identical(onPointerMove, $absent)
           ? $self.onPointerMove
-          : onPointerMove as void Function(ElPointerEventDetails)?,
+          : onPointerMove as void Function(PointerEventDetails)?,
       onPointerUp: identical(onPointerUp, $absent)
           ? $self.onPointerUp
-          : onPointerUp as void Function(ElPointerEventDetails)?,
+          : onPointerUp as void Function(PointerEventDetails)?,
       onPointerCancel: identical(onPointerCancel, $absent)
           ? $self.onPointerCancel
           : onPointerCancel as void Function(PointerCancelEvent)?,
       onPointerPanZoomStart: identical(onPointerPanZoomStart, $absent)
           ? $self.onPointerPanZoomStart
-          : onPointerPanZoomStart as void Function(ElPointerEventDetails)?,
+          : onPointerPanZoomStart as void Function(PointerEventDetails)?,
       onPointerPanZoomUpdate: identical(onPointerPanZoomUpdate, $absent)
           ? $self.onPointerPanZoomUpdate
-          : onPointerPanZoomUpdate as void Function(ElPanZoomEventDetails)?,
+          : onPointerPanZoomUpdate as void Function(PanZoomEventDetails)?,
       onPointerPanZoomEnd: identical(onPointerPanZoomEnd, $absent)
           ? $self.onPointerPanZoomEnd
-          : onPointerPanZoomEnd as void Function(ElPointerEventDetails)?,
+          : onPointerPanZoomEnd as void Function(PointerEventDetails)?,
       onPointerSignal: identical(onPointerSignal, $absent)
           ? $self.onPointerSignal
-          : onPointerSignal as void Function(ElPointerEventDetails)?,
-      onTapDown: identical(onTapDown, $absent) ? $self.onTapDown : onTapDown as void Function(ElTapEventDetails)?,
-      onTapUp: identical(onTapUp, $absent) ? $self.onTapUp : onTapUp as void Function(ElTapEventDetails)?,
-      onTap: identical(onTap, $absent) ? $self.onTap : onTap as void Function(ElTapEventDetails)?,
-      onDoubleTap: identical(onDoubleTap, $absent)
-          ? $self.onDoubleTap
-          : onDoubleTap as void Function(ElTapEventDetails)?,
+          : onPointerSignal as void Function(PointerEventDetails)?,
+      onTapDown: identical(onTapDown, $absent) ? $self.onTapDown : onTapDown as void Function(TapEventDetails)?,
+      onTapUp: identical(onTapUp, $absent) ? $self.onTapUp : onTapUp as void Function(TapEventDetails)?,
+      onTap: identical(onTap, $absent) ? $self.onTap : onTap as void Function(TapEventDetails)?,
+      onDoubleTap: identical(onDoubleTap, $absent) ? $self.onDoubleTap : onDoubleTap as void Function(TapEventDetails)?,
       onDoubleTapDown: identical(onDoubleTapDown, $absent)
           ? $self.onDoubleTapDown
-          : onDoubleTapDown as void Function(ElTapEventDetails)?,
-      onTripleTap: identical(onTripleTap, $absent)
-          ? $self.onTripleTap
-          : onTripleTap as void Function(ElTapEventDetails)?,
+          : onDoubleTapDown as void Function(TapEventDetails)?,
+      onTripleTap: identical(onTripleTap, $absent) ? $self.onTripleTap : onTripleTap as void Function(TapEventDetails)?,
       onTripleTapDown: identical(onTripleTapDown, $absent)
           ? $self.onTripleTapDown
-          : onTripleTapDown as void Function(ElTapEventDetails)?,
+          : onTripleTapDown as void Function(TapEventDetails)?,
       onSecondaryTapDown: identical(onSecondaryTapDown, $absent)
           ? $self.onSecondaryTapDown
-          : onSecondaryTapDown as void Function(ElTapEventDetails)?,
+          : onSecondaryTapDown as void Function(TapEventDetails)?,
       onSecondaryTapUp: identical(onSecondaryTapUp, $absent)
           ? $self.onSecondaryTapUp
-          : onSecondaryTapUp as void Function(ElTapEventDetails)?,
+          : onSecondaryTapUp as void Function(TapEventDetails)?,
       onSecondaryTap: identical(onSecondaryTap, $absent)
           ? $self.onSecondaryTap
-          : onSecondaryTap as void Function(ElTapEventDetails)?,
+          : onSecondaryTap as void Function(TapEventDetails)?,
       onTertiaryTapDown: identical(onTertiaryTapDown, $absent)
           ? $self.onTertiaryTapDown
-          : onTertiaryTapDown as void Function(ElTapEventDetails)?,
+          : onTertiaryTapDown as void Function(TapEventDetails)?,
       onTertiaryTapUp: identical(onTertiaryTapUp, $absent)
           ? $self.onTertiaryTapUp
-          : onTertiaryTapUp as void Function(ElTapEventDetails)?,
+          : onTertiaryTapUp as void Function(TapEventDetails)?,
       onTertiaryTap: identical(onTertiaryTap, $absent)
           ? $self.onTertiaryTap
-          : onTertiaryTap as void Function(ElTapEventDetails)?,
+          : onTertiaryTap as void Function(TapEventDetails)?,
       onForwardTapDown: identical(onForwardTapDown, $absent)
           ? $self.onForwardTapDown
-          : onForwardTapDown as void Function(ElTapEventDetails)?,
+          : onForwardTapDown as void Function(TapEventDetails)?,
       onForwardTapUp: identical(onForwardTapUp, $absent)
           ? $self.onForwardTapUp
-          : onForwardTapUp as void Function(ElTapEventDetails)?,
+          : onForwardTapUp as void Function(TapEventDetails)?,
       onForwardTap: identical(onForwardTap, $absent)
           ? $self.onForwardTap
-          : onForwardTap as void Function(ElTapEventDetails)?,
+          : onForwardTap as void Function(TapEventDetails)?,
       onBackTapDown: identical(onBackTapDown, $absent)
           ? $self.onBackTapDown
-          : onBackTapDown as void Function(ElTapEventDetails)?,
-      onBackTapUp: identical(onBackTapUp, $absent)
-          ? $self.onBackTapUp
-          : onBackTapUp as void Function(ElTapEventDetails)?,
-      onBackTap: identical(onBackTap, $absent) ? $self.onBackTap : onBackTap as void Function(ElTapEventDetails)?,
+          : onBackTapDown as void Function(TapEventDetails)?,
+      onBackTapUp: identical(onBackTapUp, $absent) ? $self.onBackTapUp : onBackTapUp as void Function(TapEventDetails)?,
+      onBackTap: identical(onBackTap, $absent) ? $self.onBackTap : onBackTap as void Function(TapEventDetails)?,
       onLongPress: identical(onLongPress, $absent)
           ? $self.onLongPress
-          : onLongPress as void Function(ElLongPressEventDetails)?,
+          : onLongPress as void Function(LongPressEventDetails)?,
       onTapCancel: identical(onTapCancel, $absent) ? $self.onTapCancel : onTapCancel as void Function(PointerEvent?)?,
-      onDragDown: identical(onDragDown, $absent) ? $self.onDragDown : onDragDown as void Function(ElDragEventDetails)?,
+      onDragDown: identical(onDragDown, $absent) ? $self.onDragDown : onDragDown as void Function(DragEventDetails)?,
       onDragStart: identical(onDragStart, $absent)
           ? $self.onDragStart
-          : onDragStart as void Function(ElDragEventDetails)?,
+          : onDragStart as void Function(DragEventDetails)?,
       onDragUpdate: identical(onDragUpdate, $absent)
           ? $self.onDragUpdate
-          : onDragUpdate as void Function(ElDragEventDetails)?,
-      onDragEnd: identical(onDragEnd, $absent) ? $self.onDragEnd : onDragEnd as void Function(ElDragEventDetails)?,
+          : onDragUpdate as void Function(DragEventDetails)?,
+      onDragEnd: identical(onDragEnd, $absent) ? $self.onDragEnd : onDragEnd as void Function(DragEventDetails)?,
       onDragCancel: identical(onDragCancel, $absent)
           ? $self.onDragCancel
           : onDragCancel as void Function(PointerEvent)?,
       onVerticalDragStart: identical(onVerticalDragStart, $absent)
           ? $self.onVerticalDragStart
-          : onVerticalDragStart as void Function(ElDragEventDetails)?,
+          : onVerticalDragStart as void Function(DragEventDetails)?,
       onVerticalDragUpdate: identical(onVerticalDragUpdate, $absent)
           ? $self.onVerticalDragUpdate
-          : onVerticalDragUpdate as void Function(ElDragEventDetails)?,
+          : onVerticalDragUpdate as void Function(DragEventDetails)?,
       onVerticalDragEnd: identical(onVerticalDragEnd, $absent)
           ? $self.onVerticalDragEnd
-          : onVerticalDragEnd as void Function(ElDragEventDetails)?,
+          : onVerticalDragEnd as void Function(DragEventDetails)?,
       onVerticalDragCancel: identical(onVerticalDragCancel, $absent)
           ? $self.onVerticalDragCancel
           : onVerticalDragCancel as void Function(PointerEvent)?,
       onHorizontalDragStart: identical(onHorizontalDragStart, $absent)
           ? $self.onHorizontalDragStart
-          : onHorizontalDragStart as void Function(ElDragEventDetails)?,
+          : onHorizontalDragStart as void Function(DragEventDetails)?,
       onHorizontalDragUpdate: identical(onHorizontalDragUpdate, $absent)
           ? $self.onHorizontalDragUpdate
-          : onHorizontalDragUpdate as void Function(ElDragEventDetails)?,
+          : onHorizontalDragUpdate as void Function(DragEventDetails)?,
       onHorizontalDragEnd: identical(onHorizontalDragEnd, $absent)
           ? $self.onHorizontalDragEnd
-          : onHorizontalDragEnd as void Function(ElDragEventDetails)?,
+          : onHorizontalDragEnd as void Function(DragEventDetails)?,
       onHorizontalDragCancel: identical(onHorizontalDragCancel, $absent)
           ? $self.onHorizontalDragCancel
           : onHorizontalDragCancel as void Function(PointerEvent)?,
       onScaleStart: identical(onScaleStart, $absent)
           ? $self.onScaleStart
-          : onScaleStart as void Function(ElScaleEventDetails)?,
+          : onScaleStart as void Function(ScaleEventDetails)?,
       onScaleUpdate: identical(onScaleUpdate, $absent)
           ? $self.onScaleUpdate
-          : onScaleUpdate as void Function(ElScaleEventDetails)?,
-      onScaleEnd: identical(onScaleEnd, $absent) ? $self.onScaleEnd : onScaleEnd as void Function(ElScaleEventDetails)?,
+          : onScaleUpdate as void Function(ScaleEventDetails)?,
+      onScaleEnd: identical(onScaleEnd, $absent) ? $self.onScaleEnd : onScaleEnd as void Function(ScaleEventDetails)?,
       onScaleCancel: identical(onScaleCancel, $absent)
           ? $self.onScaleCancel
           : onScaleCancel as void Function(PointerEvent)?,
       onRotationUpdate: identical(onRotationUpdate, $absent)
           ? $self.onRotationUpdate
-          : onRotationUpdate as void Function(ElScaleEventDetails)?,
-      onKeyDown: identical(onKeyDown, $absent) ? $self.onKeyDown : onKeyDown as void Function(ElKeyEventDetails)?,
-      onKeyRepeat: identical(onKeyRepeat, $absent)
-          ? $self.onKeyRepeat
-          : onKeyRepeat as void Function(ElKeyEventDetails)?,
-      onKeyUp: identical(onKeyUp, $absent) ? $self.onKeyUp : onKeyUp as void Function(ElKeyEventDetails)?,
-      onFocus: identical(onFocus, $absent) ? $self.onFocus : onFocus as void Function(ElFocusEventDetails)?,
-      onBlur: identical(onBlur, $absent) ? $self.onBlur : onBlur as void Function(ElFocusEventDetails)?,
+          : onRotationUpdate as void Function(ScaleEventDetails)?,
+      onKeyDown: identical(onKeyDown, $absent) ? $self.onKeyDown : onKeyDown as void Function(KeyEventDetails)?,
+      onKeyRepeat: identical(onKeyRepeat, $absent) ? $self.onKeyRepeat : onKeyRepeat as void Function(KeyEventDetails)?,
+      onKeyUp: identical(onKeyUp, $absent) ? $self.onKeyUp : onKeyUp as void Function(KeyEventDetails)?,
+      onFocus: identical(onFocus, $absent) ? $self.onFocus : onFocus as void Function(FocusEventDetails)?,
+      onBlur: identical(onBlur, $absent) ? $self.onBlur : onBlur as void Function(FocusEventDetails)?,
     );
   }
 
   @override
-  ElEvent merge(ElEvent? other) {
-    final $self = this as ElEvent;
+  Event merge(Event? other) {
+    final $self = this as Event;
     if (other == null) return $self;
     final $config = other.config;
 
-    return ElEvent(
+    return Event(
       config: $self.config == null ? $config : ($config == null ? $self.config : $self.config!.merge($config)),
       behavior: other.behavior,
       cursor: other.cursor ?? $self.cursor,

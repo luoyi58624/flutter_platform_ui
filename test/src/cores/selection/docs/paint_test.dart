@@ -10,14 +10,14 @@ import '../support/selection.dart';
 ///
 /// - 端点移动只通知范围真正变化的成员，其余段落不重绘
 /// - 同一段相邻行的高亮上下相接，没有行距缝隙
-/// - 选区颜色沿样式父链继承祖先 ElView 的 selection
+/// - 选区颜色沿样式父链继承祖先 Div 的 selection
 
 Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -41,7 +41,7 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var index = 0; index < 5; index++) ElView(key: ValueKey('p$index'), child: 'paragraph $index'),
+              for (var index = 0; index < 5; index++) Div(key: ValueKey('p$index'), child: 'paragraph $index'),
             ],
           ),
         ),
@@ -85,7 +85,7 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(key: key, child: 'first\nsecond\nthird', style: ElStyle(lineHeight: 2)),
+          child: const Div(key: key, child: 'first\nsecond\nthird', style: Style(lineHeight: 2)),
         ),
       ),
     );
@@ -93,7 +93,7 @@ void main() {
     controller.selectAll();
     await tester.pumpAndSettle();
 
-    final participant = selectionParticipantOf(tester.renderObject<ElRenderView>(find.byKey(key)))!;
+    final participant = selectionParticipantOf(tester.renderObject<RenderDiv>(find.byKey(key)))!;
     final range = participant.currentSelectionRange;
     expect(range, const TextRange(start: 0, end: 'first\nsecond\nthird'.length));
     final bands = <double, double>{};
@@ -108,7 +108,7 @@ void main() {
     }
   });
 
-  testWidgets('选区颜色继承祖先 ElView 的 selection', (tester) async {
+  testWidgets('选区颜色继承祖先 Div 的 selection', (tester) async {
     const key = Key('inherited');
     const background = Color(0xFF2468AC);
     const foreground = Color(0xFFFDB975);
@@ -117,13 +117,13 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(
-            style: ElStyle(
-              onSelection: ElStyle(bgColor: background, color: foreground),
+          child: const Div(
+            style: Style(
+              onSelection: Style(bgColor: background, color: foreground),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [ElView(key: key, child: 'inherited color')],
+              children: [Div(key: key, child: 'inherited color')],
             ),
           ),
         ),
@@ -133,7 +133,7 @@ void main() {
     controller.selectAll();
     await tester.pumpAndSettle();
 
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final participant = selectionParticipantOf(render)!;
     expect(participant.currentSelectionRange, isNotNull);
     expect(participant.effectiveSelectionBgColor, background);

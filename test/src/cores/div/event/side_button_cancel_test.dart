@@ -16,9 +16,9 @@ void main() {
         textDirection: TextDirection.ltr,
         child: TestFrame(
           alignment: Alignment.topLeft,
-          child: ElView(
-            style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF00FF00)),
-            event: ElEvent(
+          child: Div(
+            style: const Style(width: 100, height: 100, bgColor: Color(0xFF00FF00)),
+            event: Event(
               onTap: (_) => phases.add('tap'),
               onForwardTap: (_) => phases.add('forwardTap'),
               onForwardTapUp: (_) => phases.add('forwardTapUp'),

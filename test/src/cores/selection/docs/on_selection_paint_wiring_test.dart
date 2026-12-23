@@ -30,8 +30,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -62,14 +62,14 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ElView(
+              Div(
                 key: _styledKey,
                 child: 'styled segment',
-                style: ElStyle(
-                  onSelection: ElStyle(bgColor: Color(0xFF123456), color: Color(0xFFFEDCBA)),
+                style: Style(
+                  onSelection: Style(bgColor: Color(0xFF123456), color: Color(0xFFFEDCBA)),
                 ),
               ),
-              ElView(key: _plainKey, child: 'plain segment'),
+              Div(key: _plainKey, child: 'plain segment'),
             ],
           ),
         ),
@@ -79,8 +79,8 @@ void main() {
     await _dragSelectAll(tester, tester.getRect(find.byKey(_styledKey)), tester.getRect(find.byKey(_plainKey)));
     expect(controller.text, 'styled segment\nplain segment');
 
-    final styled = tester.renderObject<ElRenderView>(find.byKey(_styledKey));
-    final plain = tester.renderObject<ElRenderView>(find.byKey(_plainKey));
+    final styled = tester.renderObject<RenderDiv>(find.byKey(_styledKey));
+    final plain = tester.renderObject<RenderDiv>(find.byKey(_plainKey));
     expect(selectionParticipantOf(styled)!.effectiveSelectionBgColor, const Color(0xFF123456));
     expect(selectionParticipantOf(styled)!.effectiveSelectionTextColor, const Color(0xFFFEDCBA));
     // 未声明邻段回退 root 兜底（与声明节点不同色 = 混排双色语义）。
@@ -101,10 +101,10 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               key: _styledKey,
               child: 'only bg',
-              style: ElStyle(onSelection: ElStyle(bgColor: Color(0xFF123456))),
+              style: Style(onSelection: Style(bgColor: Color(0xFF123456))),
             ),
           ),
         ),
@@ -112,7 +112,7 @@ void main() {
 
       final rect = tester.getRect(find.byKey(_styledKey));
       await _dragSelectAll(tester, rect, rect);
-      final styled = tester.renderObject<ElRenderView>(find.byKey(_styledKey));
+      final styled = tester.renderObject<RenderDiv>(find.byKey(_styledKey));
       expect(selectionParticipantOf(styled)!.effectiveSelectionBgColor, const Color(0xFF123456));
       expect(
         selectionParticipantOf(styled)!.effectiveSelectionTextColor,
@@ -131,12 +131,12 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(
+          child: const Div(
             key: _styledKey,
             child: 'hover nested',
-            style: ElStyle(
-              onSelection: ElStyle(bgColor: Color(0xFF111111)),
-              onHover: ElStyle(onSelection: ElStyle(bgColor: Color(0xFF999999))),
+            style: Style(
+              onSelection: Style(bgColor: Color(0xFF111111)),
+              onHover: Style(onSelection: Style(bgColor: Color(0xFF999999))),
             ),
           ),
         ),
@@ -152,7 +152,7 @@ void main() {
     await drag.up();
     await drag.removePointer();
     await tester.pump();
-    final styled = tester.renderObject<ElRenderView>(find.byKey(_styledKey));
+    final styled = tester.renderObject<RenderDiv>(find.byKey(_styledKey));
     expect(selectionParticipantOf(styled)!.effectiveSelectionBgColor, const Color(0xFF111111));
 
     final hover = await tester.createGesture(kind: PointerDeviceKind.mouse, pointer: 9);
@@ -185,7 +185,7 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(key: _plainKey, child: 'before image'),
+              const Div(key: _plainKey, child: 'before image'),
               ElImageView.memory(
                 _transparentPng,
                 key: imageKey,
@@ -193,7 +193,7 @@ void main() {
                 alt: 'diagram',
                 width: 40,
                 height: 24,
-                style: const ElStyle(onSelection: ElStyle(bgColor: Color(0x55336699))),
+                style: const Style(onSelection: Style(bgColor: Color(0x55336699))),
               ),
             ],
           ),

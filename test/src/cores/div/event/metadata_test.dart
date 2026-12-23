@@ -11,20 +11,20 @@ import '../support/dispatcher_test_host.dart';
 void main() {
   for (final deferred in [false, true]) {
     testWidgets('滚动竞技场结束后点击仍保留按下来源 ignoreDoubleTapDelay=${!deferred}', (tester) async {
-      ElTapEventDetails? tapped;
+      TapEventDetails? tapped;
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
           child: ElScroll(
             children: [
-              ElView(
+              Div(
                 key: ValueKey('点击目标'),
-                event: ElEvent(
-                  config: ElEventConfig(ignoreDoubleTapDelay: !deferred),
+                event: Event(
+                  config: EventConfig(ignoreDoubleTapDelay: !deferred),
                   onDoubleTap: deferred ? (_) {} : null,
                   onTap: (event) => tapped = event,
                 ),
-                style: ElStyle(height: 80),
+                style: Style(height: 80),
               ),
               TestBox(height: 1200),
             ],
@@ -55,7 +55,7 @@ void main() {
     addTearDown(host.dispose);
     final cancellations = <PointerCancelEvent>[];
     final taps = <PointerEvent?>[];
-    host.leafDispatcher.event = ElEvent(onPointerCancel: cancellations.add, onTapDown: (_) {}, onTapCancel: taps.add);
+    host.leafDispatcher.event = Event(onPointerCancel: cancellations.add, onTapDown: (_) {}, onTapCancel: taps.add);
     host.dispatch(PointerDownEvent(pointer: 19, device: 8, kind: .mouse));
     final removed = PointerRemovedEvent(
       pointer: 19,
@@ -81,7 +81,7 @@ void main() {
     final originalEvents = <String, Object?>{};
     final buttons = <String, int>{};
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onTapDown: (event) {
           originalEvents['tapDown'] = event.originalEvent;
           buttons['tapDown'] = event.buttons;
@@ -121,7 +121,7 @@ void main() {
     Object? cancelOriginalEvent;
     int? cancelButtons;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onTapDown: (_) => phases.add('tapDown'),
         onTapUp: (_) => phases.add('tapUp'),
         onTap: (_) => phases.add('tap'),
@@ -167,7 +167,7 @@ void main() {
 
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(onTapDown: (_) => phases.add('tapDown'), onTapCancel: (_) => phases.add('tapCancel'));
+      ..event = Event(onTapDown: (_) => phases.add('tapDown'), onTapCancel: (_) => phases.add('tapCancel'));
     final entry = BoxHitTestEntry(box, Offset.zero);
 
     dispatcher.dispatchTestPointer(const PointerDownEvent(pointer: 1, position: Offset(20, 20)), entry);
@@ -185,7 +185,7 @@ void main() {
 
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(onTapDown: (_) => phases.add('tapDown'), onTapCancel: (_) => phases.add('tapCancel'));
+      ..event = Event(onTapDown: (_) => phases.add('tapDown'), onTapCancel: (_) => phases.add('tapCancel'));
     final entry = BoxHitTestEntry(box, Offset.zero);
 
     dispatcher.dispatchTestPointer(const PointerDownEvent(pointer: 1, position: Offset(20, 20)), entry);
@@ -200,7 +200,7 @@ void main() {
 
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerPanZoomStart: (_) => phases.add('pointerPanZoomStart'),
         onPointerPanZoomEnd: (_) => phases.add('pointerPanZoomEnd'),
       );
@@ -218,14 +218,14 @@ void main() {
     addTearDown(host.dispose);
     final trace = <String>[];
 
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (event) => trace.add('pointerDown:${event.pointerCount}'),
       onPointerMove: (event) => trace.add('pointerMove:${event.pointerCount}'),
       onPointerUp: (event) => trace.add('pointerUp:${event.pointerCount}'),
       onPointerPanZoomStart: (_) {},
       onPointerPanZoomEnd: (_) {},
     );
-    host.leafDispatcher.event = ElEvent(onPointerDown: (_) {});
+    host.leafDispatcher.event = Event(onPointerDown: (_) {});
 
     host.dispatch(const PointerDownEvent(pointer: 41, kind: PointerDeviceKind.touch, position: Offset(20, 20)));
     host.dispatch(const PointerPanZoomStartEvent(pointer: 90, position: Offset(20, 20)));
@@ -245,11 +245,11 @@ void main() {
     addTearDown(host.dispose);
     final ancestorCounts = <int>[];
 
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) {},
       onPointerUp: (event) => ancestorCounts.add(event.pointerCount),
     );
-    host.leafDispatcher.event = ElEvent(onPointerDown: (_) {}, onPointerUp: (_) => host.leafDispatcher.event = null);
+    host.leafDispatcher.event = Event(onPointerDown: (_) {}, onPointerUp: (_) => host.leafDispatcher.event = null);
 
     host.dispatch(const PointerDownEvent(pointer: 44, position: Offset(20, 20)));
     host.dispatch(const PointerUpEvent(pointer: 44, position: Offset(20, 20)));
@@ -262,7 +262,7 @@ void main() {
 
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onTapDown: (_) => phases.add('tapDown'),
         onTapCancel: (_) => phases.add('tapCancel'),
         onScaleStart: (_) => phases.add('scaleStart'),
@@ -288,7 +288,7 @@ void main() {
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
       ..onTapChanged = activeChanges.add
-      ..event = ElEvent(
+      ..event = Event(
         onTapDown: (_) => phases.add('tapDown'),
         onTapUp: (_) => phases.add('tapUp'),
         onTap: (_) => phases.add('tap'),
@@ -315,7 +315,7 @@ void main() {
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
       ..onTapChanged = activeChanges.add
-      ..event = ElEvent(
+      ..event = Event(
         onTapDown: (_) => phases.add('tapDown'),
         onTapUp: (_) => phases.add('tapUp'),
         onTap: (_) => phases.add('tap'),
@@ -341,14 +341,14 @@ void main() {
 
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onTapDown: (_) => phases.add('tapDown'),
         onTapUp: (_) => phases.add('tapUp'),
         onTap: (_) => phases.add('tap'),
       );
     addTearDown(dispatcher.dispose);
     final entry = BoxHitTestEntry(box, Offset.zero);
-    final replacement = ElEvent(
+    final replacement = Event(
       onTapDown: (_) => phases.add('tapDown'),
       onTapUp: (_) => phases.add('tapUp'),
       onTap: (_) => phases.add('tap'),
@@ -371,19 +371,19 @@ void main() {
     final box = _attachedBox();
 
     var taps = 0;
-    void tap(ElTapEventDetails event) => taps++;
-    void doubleTap(ElTapEventDetails event) {}
+    void tap(TapEventDetails event) => taps++;
+    void doubleTap(TapEventDetails event) {}
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(ignoreDoubleTapDelay: false, doubleTapInterval: Duration(milliseconds: 20)),
+      ..event = Event(
+        config: EventConfig(ignoreDoubleTapDelay: false, doubleTapInterval: Duration(milliseconds: 20)),
 
         onTap: tap,
         onDoubleTap: doubleTap,
       );
     addTearDown(dispatcher.dispose);
     final entry = BoxHitTestEntry(box, Offset.zero);
-    final replacement = ElEvent(
-      config: ElEventConfig(ignoreDoubleTapDelay: false, doubleTapInterval: Duration(milliseconds: 20)),
+    final replacement = Event(
+      config: EventConfig(ignoreDoubleTapDelay: false, doubleTapInterval: Duration(milliseconds: 20)),
 
       onTap: tap,
       onDoubleTap: doubleTap,
@@ -415,7 +415,7 @@ void main() {
     final originalEvents = <String, Object?>{};
     final buttons = <String, int>{};
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onForwardTapDown: (event) {
           originalEvents['forwardTapDown'] = event.originalEvent;
           buttons['forwardTapDown'] = event.buttons;
@@ -479,9 +479,9 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: const ElStyle(width: 100, height: 100),
-          event: ElEvent(
+        child: Div(
+          style: const Style(width: 100, height: 100),
+          event: Event(
             onSecondaryTapDown: (event) => buttons['secondaryTapDown'] = event.buttons,
             onSecondaryTapUp: (event) => buttons['secondaryTapUp'] = event.buttons,
             onSecondaryTap: (event) => buttons['secondaryTap'] = event.buttons,
@@ -516,7 +516,7 @@ void main() {
 
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onForwardTapDown: (_) => phases.add('forwardTapDown'),
         onForwardTapUp: (_) => phases.add('forwardTapUp'),
         onForwardTap: (_) => phases.add('forwardTap'),
@@ -564,8 +564,8 @@ void main() {
     final originalEvents = <String, Object?>{};
     final buttons = <String, int>{};
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (event) {
           originalEvents['dragStart'] = event.originalEvent;
           buttons['dragStart'] = event.buttons;
@@ -622,10 +622,10 @@ void main() {
     final box = _attachedBox();
     final entry = BoxHitTestEntry(box, Offset.zero);
 
-    ElTapEventDetails? doubleTap;
-    ElTapEventDetails? tripleTap;
+    TapEventDetails? doubleTap;
+    TapEventDetails? tripleTap;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(onDoubleTap: (event) => doubleTap = event, onTripleTap: (event) => tripleTap = event);
+      ..event = Event(onDoubleTap: (event) => doubleTap = event, onTripleTap: (event) => tripleTap = event);
     addTearDown(dispatcher.dispose);
 
     const firstDown = PointerDownEvent(
@@ -689,8 +689,8 @@ void main() {
     var taps = 0;
     var doubles = 0;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(doubleTapInterval: Duration(milliseconds: 20), ignoreDoubleTapDelay: false),
+      ..event = Event(
+        config: EventConfig(doubleTapInterval: Duration(milliseconds: 20), ignoreDoubleTapDelay: false),
 
         onTap: (_) => taps++,
         onDoubleTap: (_) => doubles++,
@@ -719,7 +719,7 @@ void main() {
         if (identical(target, pair.parent)) return globalPosition;
         return target.globalToLocal(globalPosition);
       }
-      ..event = ElEvent(
+      ..event = Event(
         onPointerMove: (event) {
           childLocalDelta = event.localDelta;
           event.consumeDelta(const Offset(4, 0));
@@ -727,7 +727,7 @@ void main() {
         },
       );
     final parentDispatcher = EventDispatcher(pair.parent)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerMove: (event) {
           parentLocalDelta = event.localDelta;
           parentRemainingLocalDelta = event.remainingLocalDelta;
@@ -763,7 +763,7 @@ void main() {
     final childDispatcher = EventDispatcher(pair.child)..onTapChanged = (active) => childActive = active;
     final parentPhases = <String>[];
     final parentDispatcher = EventDispatcher(pair.parent)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerDown: (_) => parentPhases.add('pointerDown'),
         onPointerUp: (_) => parentPhases.add('pointerUp'),
         onTap: (_) => parentPhases.add('tap'),

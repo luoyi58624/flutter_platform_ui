@@ -1,5 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/painting.dart' as flutter show BoxShadow;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/view_test_api.dart' show SelectionParticipant, selectionParticipantsOf;
@@ -7,14 +8,14 @@ import '../support/el_test_app.dart';
 import '../support/selection.dart' show selectionRoots;
 
 const _text = 'alpha beta';
-const _style = ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
+const _style = Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
 
 Widget _host(Widget child) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
-    child: ElView(
-      style: ElStyle(padding: const EdgeInsets.all(40)),
-      child: ElView(style: ElStyle(width: 360, height: 240), child: child),
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
+    child: Div(
+      style: Style(padding: const EdgeInsets.all(40)),
+      child: Div(style: Style(width: 360, height: 240), child: child),
     ),
   ),
 );
@@ -32,15 +33,15 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const ElText('翻转与滚动跟随'),
-                const ElView(style: ElStyle(height: 40)),
+                const Div(style: Style(height: 40)),
                 // 还原文档示例卡片：hovered 变体让卡片在拖选跨过边缘时切换悬停态，
                 // 级联通知会令文本成员向同一文档原样重复登记，拖选取点规则不能因此改变。
-                ElView(
-                  semantics: ElSemantics(container: true, explicitChildNodes: true),
-                  style: ElStyle(
+                Div(
+                  semantics: Semantics(container: true, explicitChildNodes: true),
+                  style: Style(
                     padding: const EdgeInsets.all(20),
                     bgColor: const Color(0xffffffff),
-                    onHover: ElStyle(boxShadow: [const BoxShadow(blurRadius: 8)]),
+                    onHover: Style(boxShadow: [const flutter.BoxShadow(blurRadius: 8)]),
                     transition: [.all(const Duration(milliseconds: 200))],
                   ),
                   child: ElText(
@@ -80,7 +81,7 @@ void main() {
       await tester.pump();
       await mouse.up();
       expect(document.text, 'beta', reason: '留白中抬手也不能跳到整行');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
   }
 
@@ -90,9 +91,9 @@ void main() {
     final wrapped = ValueNotifier(false);
     addTearDown(wrapped.dispose);
     // GlobalKey 让同一渲染对象换父节点时先撤下再登记；字符串载荷重新激活后按值判等，不会被当成内容变化。
-    final text = ElView(
+    final text = Div(
       key: GlobalKey(),
-      style: const ElStyle(fontSize: 14, lineHeight: 1.4, fontFamily: 'Ahem'),
+      style: const Style(fontSize: 14, lineHeight: 1.4, fontFamily: 'Ahem'),
       child: _text,
     );
     await tester.pumpWidget(
@@ -103,16 +104,16 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const ElText('翻转与滚动跟随'),
-              const ElView(style: ElStyle(height: 40)),
+              const Div(style: Style(height: 40)),
               // 与悬停用例同款卡片但不带 hovered，只由换父节点触发成员增减。
-              ElView(
-                semantics: ElSemantics(container: true, explicitChildNodes: true),
-                style: const ElStyle(padding: EdgeInsets.all(20), bgColor: Color(0xffffffff)),
+              Div(
+                semantics: Semantics(container: true, explicitChildNodes: true),
+                style: const Style(padding: EdgeInsets.all(20), bgColor: Color(0xffffffff)),
                 child: ValueListenableBuilder(
                   valueListenable: wrapped,
                   builder: (context, wrap, _) => wrap
-                      ? ElView(
-                          style: ElStyle(padding: EdgeInsets.zero),
+                      ? Div(
+                          style: Style(padding: EdgeInsets.zero),
                           child: text,
                         )
                       : text,
@@ -150,7 +151,7 @@ void main() {
     }
     await mouse.up();
     expect(document.text, 'beta');
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('文档反向拖选离开行带后保留范围，进入下一行带才重新定位', (tester) async {
@@ -163,9 +164,9 @@ void main() {
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ElView(style: _style, child: _text),
-              ElView(style: ElStyle(height: 80)),
-              ElView(style: _style, child: 'gamma delta'),
+              Div(style: _style, child: _text),
+              Div(style: Style(height: 80)),
+              Div(style: _style, child: 'gamma delta'),
             ],
           ),
         ),
@@ -200,6 +201,6 @@ void main() {
     expect(document.text, next);
     await mouse.up();
     expect(document.text, next, reason: '在空白中松手也保留最后有效范围');
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 }

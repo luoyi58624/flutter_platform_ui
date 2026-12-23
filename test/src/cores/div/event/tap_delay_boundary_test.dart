@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
@@ -16,8 +16,8 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final calls = <String>[];
-      host.rootDispatcher.event = ElEvent(onTap: (_) => calls.add('parent'), onDoubleTap: (_) {});
-      host.leafDispatcher.event = ElEvent(onTap: (_) => calls.add('child'));
+      host.rootDispatcher.event = Event(onTap: (_) => calls.add('parent'), onDoubleTap: (_) {});
+      host.leafDispatcher.event = Event(onTap: (_) => calls.add('child'));
       host.tap(pointer: 1, downTime: Duration.zero, upTime: const Duration(milliseconds: 10), kind: kind);
       expect(calls, ['child']);
       await tester.pump(const Duration(milliseconds: 299));
@@ -31,11 +31,11 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onTap: (_) => calls.add('parent-tap'),
       onDoubleTap: (_) => calls.add('parent-double'),
     );
-    host.leafDispatcher.event = ElEvent(onTap: (_) => calls.add('child'));
+    host.leafDispatcher.event = Event(onTap: (_) => calls.add('child'));
     host.tap(pointer: 1, downTime: Duration.zero, upTime: const Duration(milliseconds: 10));
     await tester.pump(const Duration(milliseconds: 40));
     host.tap(pointer: 2, downTime: const Duration(milliseconds: 50), upTime: const Duration(milliseconds: 60));
@@ -48,8 +48,8 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(onTap: (_) => calls.add('parent'), onDoubleTap: (_) {});
-    host.leafDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(onTap: (_) => calls.add('parent'), onDoubleTap: (_) {});
+    host.leafDispatcher.event = Event(
       onTap: (event) {
         calls.add('child');
         event.stopPropagation();
@@ -65,14 +65,14 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 3);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(onTap: (_) => calls.add('root'));
-    host.dispatchers[1].event = ElEvent(
-      config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 40)),
+    host.rootDispatcher.event = Event(onTap: (_) => calls.add('root'));
+    host.dispatchers[1].event = Event(
+      config: const EventConfig(doubleTapInterval: Duration(milliseconds: 40)),
       onTap: (_) => calls.add('parent'),
       onDoubleTap: (_) {},
     );
-    host.leafDispatcher.event = ElEvent(
-      config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 80)),
+    host.leafDispatcher.event = Event(
+      config: const EventConfig(doubleTapInterval: Duration(milliseconds: 80)),
       onTap: (_) => calls.add('child'),
       onDoubleTap: (_) {},
     );
@@ -88,9 +88,9 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(onTap: (_) => calls.add('parent'), onDoubleTap: (_) {});
-    host.leafDispatcher.event = ElEvent(
-      config: const ElEventConfig(ignoreDoubleTapDelay: true),
+    host.rootDispatcher.event = Event(onTap: (_) => calls.add('parent'), onDoubleTap: (_) {});
+    host.leafDispatcher.event = Event(
+      config: const EventConfig(ignoreDoubleTapDelay: true),
       onTap: (_) => calls.add('child'),
       onDoubleTap: (_) {},
     );
@@ -104,12 +104,12 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(
-      config: const ElEventConfig(ignoreDoubleTapDelay: true),
+    host.rootDispatcher.event = Event(
+      config: const EventConfig(ignoreDoubleTapDelay: true),
       onTap: (_) => calls.add('parent'),
       onDoubleTap: (_) {},
     );
-    host.leafDispatcher.event = ElEvent(onTap: (_) => calls.add('child'), onDoubleTap: (_) {});
+    host.leafDispatcher.event = Event(onTap: (_) => calls.add('child'), onDoubleTap: (_) {});
     host.tap(pointer: 1, downTime: Duration.zero, upTime: const Duration(milliseconds: 10));
     expect(calls, ['parent']);
     await tester.pump(const Duration(milliseconds: 300));
@@ -120,9 +120,9 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 3);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(onTap: (_) => calls.add('root'));
-    host.dispatchers[1].event = ElEvent(onDoubleTap: (_) => calls.add('double'));
-    host.leafDispatcher.event = ElEvent(onTap: (_) => calls.add('child'));
+    host.rootDispatcher.event = Event(onTap: (_) => calls.add('root'));
+    host.dispatchers[1].event = Event(onDoubleTap: (_) => calls.add('double'));
+    host.leafDispatcher.event = Event(onTap: (_) => calls.add('child'));
     host.tap(pointer: 1, downTime: Duration.zero, upTime: const Duration(milliseconds: 10));
     expect(calls, ['child', 'root']);
     await tester.pump(const Duration(milliseconds: 300));
@@ -134,14 +134,14 @@ void main() {
     addTearDown(host.dispose);
     final calls = <String>[];
     (bool, bool)? inherited;
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onTap: (event) {
         inherited = (event.defaultPrevented, event.focusPreserved);
         calls.add('parent');
       },
       onDoubleTap: (_) {},
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onTap: (event) {
         event.preventDefault();
         event.preserveFocus();
@@ -159,13 +159,13 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(
-      config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 40)),
+    host.rootDispatcher.event = Event(
+      config: const EventConfig(doubleTapInterval: Duration(milliseconds: 40)),
       onTap: (_) => calls.add('parent'),
       onDoubleTap: (_) {},
     );
-    host.leafDispatcher.event = ElEvent(
-      config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 80)),
+    host.leafDispatcher.event = Event(
+      config: const EventConfig(doubleTapInterval: Duration(milliseconds: 80)),
       onTap: (event) {
         calls.add('child');
         event.stopPropagation();
@@ -183,8 +183,8 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(onTap: (_) => calls.add('parent'));
-    host.leafDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(onTap: (_) => calls.add('parent'));
+    host.leafDispatcher.event = Event(
       onTap: (_) => calls.add('child-tap'),
       onDoubleTap: (_) => calls.add('child-double'),
     );
@@ -203,7 +203,7 @@ void main() {
     final calls = <String>[];
     for (var index = 0; index < host.dispatchers.length; index++) {
       final name = index == 0 ? 'parent' : 'child';
-      host.dispatchers[index].event = ElEvent(
+      host.dispatchers[index].event = Event(
         onPointerDown: (_) => calls.add('$name.pointerDown'),
         onTapDown: (_) => calls.add('$name.tapDown'),
         onPointerUp: (_) => calls.add('$name.pointerUp'),

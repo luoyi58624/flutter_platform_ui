@@ -7,11 +7,11 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElEvent, ElStyle, ElTransform, ElView;
+import '../div/index.dart' show Event, Style, Transform, Div;
 import '../stack/index.dart' show ElStackView;
 
 /// 读取与驱动 [ElPreviewView] 的当前项、连续翻页位置和当前项变换。
-/// 预览视图使用独立的连击阈值，不依赖 ElView 的私有事件实现。
+/// 预览视图使用独立的连击阈值，不依赖 Div 的私有事件实现。
 double _computeDoubleTapSlop(PointerDeviceKind kind) => switch (kind) {
   PointerDeviceKind.mouse || PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus => 4,
   _ => kDoubleTapSlop,
@@ -207,9 +207,9 @@ class _PreviewState extends State<ElPreviewView> with SingleTickerProviderStateM
     return LayoutBuilder(
       builder: (context, constraints) {
         _engine.size = constraints.biggest;
-        return ElView(
-          style: ElStyle(clipBehavior: widget.clipBehavior),
-          event: ElEvent(
+        return Div(
+          style: Style(clipBehavior: widget.clipBehavior),
+          event: Event(
             onPointerDown: (details) => _engine.recognizer.addPointer(details.originalEvent as PointerDownEvent),
             onPointerPanZoomStart: (details) =>
                 _engine.recognizer.addPointerPanZoom(details.originalEvent as PointerPanZoomStartEvent),
@@ -242,8 +242,8 @@ class _ItemTransform extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: engine.changed,
-    builder: (context, child) => ElView(
-      style: ElStyle(transform: ElTransform.matrix4(engine.matrixFor(index), origin: .topLeft)),
+    builder: (context, child) => Div(
+      style: Style(transform: Transform.matrix4(engine.matrixFor(index), origin: .topLeft)),
       child: child,
     ),
     child: child,

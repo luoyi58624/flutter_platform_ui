@@ -25,22 +25,22 @@ void main() {
                   child: TestBox(
                     width: 8,
                     height: 8,
-                    child: ElView(
-                      style: ElStyle(bgColor: blue),
+                    child: Div(
+                      style: Style(bgColor: blue),
                       child: TestInsets(
                         padding: const EdgeInsets.all(2),
-                        child: ElView(
+                        child: Div(
                           key: viewKey,
-                          style: ElStyle(
+                          style: Style(
                             width: 4,
                             height: 4,
                             bgColor: red,
                             direction: direction,
                             transform: styleOrigin
-                                ? const ElTransform.scale(0.5)
-                                : const ElTransform.scale(0.5).alignment(origin),
+                                ? const Transform.scale(0.5)
+                                : const Transform.scale(0.5).alignment(origin),
                             transformOrigin: styleOrigin ? origin : null,
-                            filter: composited ? const ElFilter() : null,
+                            filter: composited ? const Filter() : null,
                           ),
                           child: const TestBox(width: 4, height: 4),
                         ),
@@ -51,7 +51,7 @@ void main() {
               ),
             ),
           );
-          final render = tester.renderObject<ElRenderView>(find.byKey(viewKey));
+          final render = tester.renderObject<RenderDiv>(find.byKey(viewKey));
           final rtl = direction == TextDirection.rtl;
           expect(render.hitTest(BoxHitTestResult(), position: const Offset(1, 1)), !rtl);
           expect(render.hitTest(BoxHitTestResult(), position: const Offset(3, 1)), rtl);

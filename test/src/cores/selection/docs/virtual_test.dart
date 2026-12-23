@@ -17,24 +17,24 @@ import '../support/selection.dart';
 ///
 /// 每行字号 20、行高 1，行高 20px；视口 400×200，一屏 10 行。
 
-const _style = ElStyle(fontSize: 20, lineHeight: 1);
+const _style = Style(fontSize: 20, lineHeight: 1);
 
 Widget _app(Widget child) => ElTestApp(
   home: Directionality(
     textDirection: TextDirection.ltr,
-    child: ElView(
-      style: ElStyle(alignment: Alignment.topLeft),
+    child: Div(
+      style: Style(alignment: Alignment.topLeft),
       child: child,
     ),
   ),
 );
 
-Widget _row(int i) => ElView(key: ValueKey('row-$i'), style: _style, child: 'row-$i');
+Widget _row(int i) => Div(key: ValueKey('row-$i'), style: _style, child: 'row-$i');
 
 Finder _rowF(int i, {bool skipOffstage = true}) => find.byKey(ValueKey('row-$i'), skipOffstage: skipOffstage);
 
 Finder _label(String text, {bool skipOffstage = true}) =>
-    find.byWidgetPredicate((widget) => widget is ElView && widget.child == text, skipOffstage: skipOffstage);
+    find.byWidgetPredicate((widget) => widget is Div && widget.child == text, skipOffstage: skipOffstage);
 
 String _rows(Iterable<int> ids) => ids.map((i) => 'row-$i').join('\n');
 
@@ -60,7 +60,7 @@ Widget _document({
     onSelectionChanged: onChanged,
     child: ElScroll.sliver(controller: scroll, scrollCacheExtent: ScrollCacheExtent.pixels(cache), slivers: slivers),
   );
-  return _app(ElView(style: ElStyle(width: 400, height: 200), child: wrap?.call(root) ?? root));
+  return _app(Div(style: Style(width: 400, height: 200), child: wrap?.call(root) ?? root));
 }
 
 Widget _builderList([int count = 100]) => ElSliverList.builder(itemCount: count, itemBuilder: (_, i) => _row(i));
@@ -214,7 +214,7 @@ void main() {
             itemCount: labels.length,
             itemBuilder: (context, index) => ValueListenableBuilder<int>(
               valueListenable: index,
-              builder: (context, value, _) => ElView(style: _style, child: labels[value]),
+              builder: (context, value, _) => Div(style: _style, child: labels[value]),
             ),
           ),
         ],
@@ -267,7 +267,7 @@ void main() {
                 itemCount: labels.length,
                 itemBuilder: (context, index) => ValueListenableBuilder<int>(
                   valueListenable: index,
-                  builder: (context, value, _) => ElView(style: _style, child: labels[value]),
+                  builder: (context, value, _) => Div(style: _style, child: labels[value]),
                 ),
               ),
             ],
@@ -291,7 +291,7 @@ void main() {
     expect(controller.text, 'item-3');
     expect(participantRange(tester, _label('item-3', skipOffstage: false)), const TextRange(start: 0, end: 6));
     final mounted = tester
-        .widgetList<ElView>(find.byType(ElView, skipOffstage: false))
+        .widgetList<Div>(find.byType(Div, skipOffstage: false))
         .map((view) => view.child)
         .whereType<String>()
         .where((text) => text.startsWith('item-') || text.startsWith('new-'))
@@ -422,16 +422,16 @@ void main() {
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 200),
+        Div(
+          style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
             child: ElScroll(
               controller: scroll,
               children: [
-                const ElView(style: ElStyle(width: 400, height: 500)),
-                ElView(
-                  style: ElStyle(width: 400, height: 100),
+                const Div(style: Style(width: 400, height: 500)),
+                Div(
+                  style: Style(width: 400, height: 100),
                   child: ElScroll.sliver(slivers: [_builderList()]),
                 ),
               ],
@@ -464,7 +464,7 @@ void main() {
           ElSliverList.separated(
             itemCount: 100,
             itemBuilder: (_, i) => _row(i),
-            separatorBuilder: (_, i) => ElView(style: _style, child: 'separator-$i'),
+            separatorBuilder: (_, i) => Div(style: _style, child: 'separator-$i'),
           ),
         ],
       ),
@@ -559,11 +559,11 @@ void main() {
         scroll: scroll,
         slivers: [
           const SliverToBoxAdapter(
-            child: ElView(key: a, style: _style, child: 'text A'),
+            child: Div(key: a, style: _style, child: 'text A'),
           ),
           _builderList(20),
           const SliverToBoxAdapter(
-            child: ElView(key: b, style: _style, child: 'text B'),
+            child: Div(key: b, style: _style, child: 'text B'),
           ),
         ],
       ),

@@ -75,11 +75,11 @@ class _NestedLayoutState extends State<_NestedLayout> {
             builder: (context, constraints) {
               tickerEnabled = TickerMode.valuesOf(context).enabled;
               layouts++;
-              return ElView(
+              return Div(
                 key: bodyKey,
-                style: ElStyle(height: _record.height),
-                child: ElView(
-                  style: ElStyle(alignment: Alignment.center),
+                style: Style(height: _record.height),
+                child: Div(
+                  style: Style(alignment: Alignment.center),
                   child: ElText(_record.label),
                 ),
               );
@@ -220,7 +220,7 @@ void main() {
       expect(log.disposed, log.created);
       expect(original.mounted, isFalse);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     });
   }
 }

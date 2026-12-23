@@ -24,21 +24,21 @@ void main() {
       home: ElTestPortal(
         child: ElDocsSelection(
           controller: pageController,
-          child: ElView(
-            style: const ElStyle(width: 400, height: 300),
-            event: onPageTap == null ? null : ElEvent(onTap: (e) => onPageTap(e.globalPosition)),
+          child: Div(
+            style: const Style(width: 400, height: 300),
+            event: onPageTap == null ? null : Event(onTap: (e) => onPageTap(e.globalPosition)),
             // 两行文本隔开 180px：面板（topLeft 300×120）只盖第一行，
             // 第二行在面板下方可自由交互。
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(
+                Div(
                   key: pageTextKey,
-                  semantics: ElSemantics(label: 'page-selection-content'),
+                  semantics: Semantics(label: 'page-selection-content'),
                   child: 'alpha bravo charlie',
                 ),
-                const ElView(style: ElStyle(height: 180)),
-                const ElView(key: pageText2Key, child: 'delta echo foxtrot'),
+                const Div(style: Style(height: 180)),
+                const Div(key: pageText2Key, child: 'delta echo foxtrot'),
               ],
             ),
           ),
@@ -53,9 +53,9 @@ void main() {
     return ElTestPortal.of(ctx).show(
       align: Alignment.topLeft,
       captureFocus: captureFocus,
-      builder: (c) => ElView(
+      builder: (c) => Div(
         key: panelKey,
-        style: const ElStyle(width: 300, height: 120, bgColor: Color(0xFFEEEEEE)),
+        style: const Style(width: 300, height: 120, bgColor: Color(0xFFEEEEEE)),
         child: content,
       ),
     );
@@ -119,7 +119,7 @@ void main() {
       captureFocus: false,
       content: ElDocsSelection(
         controller: overlayController,
-        child: const ElView(key: overlayTextKey, child: 'overlay content'),
+        child: const Div(key: overlayTextKey, child: 'overlay content'),
       ),
     );
     await tester.pump();
@@ -182,11 +182,11 @@ void main() {
           requestFocus: false,
           pageBuilder: (_, _, _) => ElDocsSelection(
             controller: modalController,
-            child: ElView(
-              style: const ElStyle(width: '100%', height: '100%', bgColor: Color(0xFFEEEEEE)),
-              child: ElView(
+            child: Div(
+              style: const Style(width: '100%', height: '100%', bgColor: Color(0xFFEEEEEE)),
+              child: Div(
                 key: modalTextKey,
-                semantics: ElSemantics(label: 'modal-selection-content'),
+                semantics: Semantics(label: 'modal-selection-content'),
                 child: 'modal selection',
               ),
             ),

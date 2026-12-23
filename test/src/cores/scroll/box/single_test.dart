@@ -13,8 +13,8 @@ void main() {
     textDirection: direction,
     child: ScrollConfiguration(
       behavior: const ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
-      child: ElView(
-        style: const ElStyle(alignment: .topLeft),
+      child: Div(
+        style: const Style(alignment: .topLeft),
         child: child,
       ),
     ),
@@ -84,8 +84,8 @@ void main() {
   testWidgets('弹窗只限制最大尺寸，长正文保持自然宽度且可拖动', (tester) async {
     await tester.pumpWidget(
       host(
-        ElView(
-          style: const ElStyle(maxWidth: 240, maxHeight: 180),
+        Div(
+          style: const Style(maxWidth: 240, maxHeight: 180),
           child: ElScroll.single(
             controller: controller,
             padding: const EdgeInsets.all(10),
@@ -152,10 +152,10 @@ void main() {
         Column(
           children: [
             const SizedBox(height: 250),
-            ElView(
+            Div(
               key: key,
-              style: const ElStyle(width: 100, height: 40, bgColor: Color(0xff000000)),
-              event: ElEvent(onTap: (_) => taps++),
+              style: const Style(width: 100, height: 40, bgColor: Color(0xff000000)),
+              event: Event(onTap: (_) => taps++),
             ),
             const SizedBox(height: 100),
           ],

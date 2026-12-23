@@ -1,7 +1,7 @@
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil, ElModelGenerator;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
@@ -16,9 +16,9 @@ part 'style.g.dart';
 
 @ElModelGenerator(generateEquality: true)
 @immutable
-class ElInheritedText with _$ElInheritedText {
+class InheritedText with _$InheritedText {
   /// 创建实例。
-  const ElInheritedText({
+  const InheritedText({
     this.color,
     this.fontSize,
     this.fontWeight,
@@ -44,18 +44,18 @@ class ElInheritedText with _$ElInheritedText {
   });
 
   /// 常用文本初值，高级排版默认值由文本引擎消费时补齐。
-  static const ElInheritedText initial = ElInheritedText(color: Color(0xff000000), fontSize: 15, lineHeight: 1.2);
+  static const InheritedText initial = InheritedText(color: Color(0xff000000), fontSize: 15, lineHeight: 1.2);
 
   /// 从父节点文本组构造子节点的继承起点。
   ///
-  /// [ElInheritedText] 是性能上的 group，不代表组内所有字段都按 CSS 继承。
+  /// [InheritedText] 是性能上的 group，不代表组内所有字段都按 CSS 继承。
   /// textDecorationLine / textBackgroundColor / softWrap / textOverflow / maxLines 必须回到
   /// initial；其余字段保留父值。父节点没有声明这些非继承字段时，直接复用父引用，
   /// 保持常见继承路径的 identical 快路径。
-  static ElInheritedText fromInheritedParent(ElInheritedText? parent) {
+  static InheritedText fromInheritedParent(InheritedText? parent) {
     if (parent == null) return initial;
     if (parent._nonInheritedFieldsAreInitial) return parent;
-    return ElInheritedText(
+    return InheritedText(
       color: parent.color,
       fontSize: parent.fontSize,
       fontWeight: parent.fontWeight,
@@ -130,7 +130,7 @@ class ElInheritedText with _$ElInheritedText {
 
   /// 文字渐变（CSS `background-clip: text` 等价，一等字段替代 ShaderMask /
   /// foreground 手工方案）。按 color
-  /// 族口径继承（rich inline 子段与嵌套 El 文本延续渐变）。
+  /// 族口径继承（rich inline 子段与嵌套 Div 文本延续渐变）。
   final Gradient? textGradient;
 
   /// 文本装饰。CSS 不继承。
@@ -164,13 +164,13 @@ class ElInheritedText with _$ElInheritedText {
 /// iconSize / iconColor。
 @ElModelGenerator(generateEquality: true)
 @immutable
-class ElInheritedBox with _$ElInheritedBox {
+class InheritedBox with _$InheritedBox {
   /// 创建实例。
-  const ElInheritedBox({this.direction, this.cursor, this.pointerEvents, this.iconSize, this.iconColor});
+  const InheritedBox({this.direction, this.cursor, this.pointerEvents, this.iconSize, this.iconColor});
 
   /// 全 null 初值（iconSize / iconColor 除外——图标 glyph 有独立默认，
   /// 不回落文本通道）。
-  static const ElInheritedBox initial = ElInheritedBox(iconSize: 24, iconColor: Color(0xff909399));
+  static const InheritedBox initial = InheritedBox(iconSize: 24, iconColor: Color(0xff909399));
 
   /// 文本方向（LTR / RTL）。CSS 继承。
   final TextDirection? direction;
@@ -180,7 +180,7 @@ class ElInheritedBox with _$ElInheritedBox {
 
   /// 指针命中行为（CSS `pointer-events` 子集）。CSS 继承；hitTest 期实时读取，
   /// 无 layout / paint damage（变化所在帧结束后 MouseTracker 重命中即生效）。
-  final ElPointerEvents? pointerEvents;
+  final PointerEvents? pointerEvents;
 
   /// 图标字号。CSS 继承。
   final double? iconSize;
@@ -194,9 +194,9 @@ class ElInheritedBox with _$ElInheritedBox {
 /// 非继承字段组（27 个字段）：盒模型 + 装饰 + 约束几何 + transform + 视觉补全。
 @ElModelGenerator(generateEquality: true)
 @immutable
-class ElResolvedBox with _$ElResolvedBox {
+class ResolvedBox with _$ResolvedBox {
   /// 创建实例。
-  const ElResolvedBox({
+  const ResolvedBox({
     this.width,
     this.height,
     this.widthFactor,
@@ -226,13 +226,13 @@ class ElResolvedBox with _$ElResolvedBox {
   });
 
   /// 全 null 初值。
-  static const ElResolvedBox initial = ElResolvedBox();
+  static const ResolvedBox initial = ResolvedBox();
 
   /// 内容宽度（像素）。
-  final ElDimension? width;
+  final Dimension? width;
 
   /// 内容高度（像素）。
-  final ElDimension? height;
+  final Dimension? height;
 
   /// auto 宽度相对自然盒宽的系数；
   final double? widthFactor;
@@ -253,7 +253,7 @@ class ElResolvedBox with _$ElResolvedBox {
   final AlignmentGeometry? alignment;
 
   /// 边框。
-  final ElBorder? border;
+  final Border? border;
 
   /// 圆角。
   final BorderRadiusGeometry? borderRadius;
@@ -265,22 +265,22 @@ class ElResolvedBox with _$ElResolvedBox {
   final List<BoxShadow>? boxShadow;
 
   /// 最小宽度约束。
-  final ElDimension? minWidth;
+  final Dimension? minWidth;
 
   /// 最大宽度约束。
-  final ElDimension? maxWidth;
+  final Dimension? maxWidth;
 
   /// 最小高度约束。
-  final ElDimension? minHeight;
+  final Dimension? minHeight;
 
   /// 最大高度约束。
-  final ElDimension? maxHeight;
+  final Dimension? maxHeight;
 
   /// 透明度（0~1）。Paint-only。
   final double? opacity;
 
   /// 视觉变换。Paint-only。
-  final ElTransform? transform;
+  final Transform? transform;
 
   /// 变换原点对齐（CSS `transform-origin`）。Paint-only。
   final AlignmentGeometry? transformOrigin;
@@ -298,70 +298,70 @@ class ElResolvedBox with _$ElResolvedBox {
   /// 描边（CSS outline 聚合：width / color / gradient / offset / position）。
   /// Paint-only。**永远不占 layout**。
   ///
-  /// **lerp**：[ElOutline.lerp] 处理 null ↔ value 平滑过渡 ——
-  /// width / color alpha / offset 都从 0 渐入 / 渐出（[ElOutline.zero] 替换 null 侧）。
-  final ElOutline? outline;
+  /// **lerp**：[Outline.lerp] 处理 null ↔ value 平滑过渡 ——
+  /// width / color alpha / offset 都从 0 渐入 / 渐出（[Outline.zero] 替换 null 侧）。
+  final Outline? outline;
 
   /// 宽高比（width÷height）。Layout。
   final double? aspectRatio;
 
   /// 自身滤镜（CSS `filter`）。Paint-only。
-  final ElFilter? filter;
+  final Filter? filter;
 
-  /// backdrop filter（背景模糊，[ElFilter] 聚合）。Paint-only。
+  /// backdrop filter（背景模糊，[Filter] 聚合）。Paint-only。
   ///
   /// paint 阶段默认按节点视觉边界裁剪滤镜区域；该裁剪独立于 [clipBehavior]，
   /// 不会裁掉 shadow / border / outline。lerp 同 [filter]。
-  final ElFilter? backdropFilter;
+  final Filter? backdropFilter;
 
   /// 字段值参与结构相等，列表按元素比较。
 }
 
 /// 级联结果：继承字段共享父级引用，盒字段始终属于当前节点。
 @immutable
-class ElResolvedStyle {
-  const ElResolvedStyle({
+class ResolvedStyle {
+  const ResolvedStyle({
     required this.inheritedText,
     required this.inheritedBox,
     required this.box,
-    this.inheritedVars = ElInheritedVars.empty,
+    this.inheritedVars = InheritedVars.empty,
   });
 
   /// 根节点的默认样式。
-  static const initial = ElResolvedStyle(
-    inheritedText: ElInheritedText.initial,
-    inheritedBox: ElInheritedBox.initial,
-    box: ElResolvedBox.initial,
+  static const initial = ResolvedStyle(
+    inheritedText: InheritedText.initial,
+    inheritedBox: InheritedBox.initial,
+    box: ResolvedBox.initial,
   );
 
   /// 文本继承字段。
-  final ElInheritedText inheritedText;
+  final InheritedText inheritedText;
 
   /// 光标、方向与图标等继承字段。
-  final ElInheritedBox inheritedBox;
+  final InheritedBox inheritedBox;
 
   /// 当前节点的盒模型与装饰字段。
-  final ElResolvedBox box;
+  final ResolvedBox box;
 
   /// 后代共享的有效变量表。
-  final ElInheritedVars inheritedVars;
+  final InheritedVars inheritedVars;
 
   /// 当前节点可供通用绘制与构建使用的颜色。
   Color? get currentColor => inheritedText.color;
 
   /// 判断供后代共享的字段组引用是否变化。
-  bool inheritedValuesDiffer(ElResolvedStyle other) =>
+  bool inheritedValuesDiffer(ResolvedStyle other) =>
       !identical(inheritedText, other.inheritedText) ||
       !identical(inheritedBox, other.inheritedBox) ||
       !identical(inheritedVars, other.inheritedVars);
 
   /// 替换已发生变化的字段组。
-  ElResolvedStyle copyWith({
-    ElInheritedText? inheritedText,
-    ElInheritedBox? inheritedBox,
-    ElResolvedBox? box,
-    ElInheritedVars? inheritedVars,
-  }) => ElResolvedStyle(
+  ResolvedStyle copyWith({
+    InheritedText? inheritedText,
+    InheritedBox? inheritedBox,
+    ResolvedBox? box,
+    InheritedVars? inheritedVars,
+  }) => ResolvedStyle(
     inheritedText: inheritedText ?? this.inheritedText,
     inheritedBox: inheritedBox ?? this.inheritedBox,
     box: box ?? this.box,
@@ -370,7 +370,7 @@ class ElResolvedStyle {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ElResolvedStyle &&
+      other is ResolvedStyle &&
           inheritedText == other.inheritedText &&
           inheritedBox == other.inheritedBox &&
           box == other.box &&

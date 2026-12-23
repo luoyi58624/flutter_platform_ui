@@ -58,7 +58,7 @@ class ElIosRefresher extends ElRefresher {
     return _RefreshIndicator(
       snapshot: snapshot,
       refreshingExtent: refreshingExtent,
-      color: color ?? (ElThemeMode.isDark(context) ? const Color(0xffebebf5) : _kTickColor),
+      color: color ?? (ThemeModeProvider.isDark(context) ? const Color(0xffebebf5) : _kTickColor),
     );
   }
 }
@@ -79,7 +79,7 @@ class _RefreshIndicator extends StatelessWidget {
   Widget _buildIndicator(ElRefreshSnapshot snapshot) {
     final status = snapshot.status;
     if (status == null) {
-      return const ElView(style: ElStyle(width: 0, height: 0));
+      return const Div(style: Style(width: 0, height: 0));
     }
 
     const opacityCurve = Interval(0.0, 0.35, curve: Curves.easeInOut);
@@ -88,10 +88,10 @@ class _RefreshIndicator extends StatelessWidget {
         ? (snapshot.pulledExtent / refreshingExtent).clamp(0.0, 1.0)
         : 1.0;
     const diameter = _kSpinnerRadius * 2;
-    return ElView(
-      style: const ElStyle(alignment: Alignment.topCenter, pointerEvents: .none),
-      child: ElView(
-        style: ElStyle(
+    return Div(
+      style: const Style(alignment: Alignment.topCenter, pointerEvents: .none),
+      child: Div(
+        style: Style(
           width: diameter,
           height: diameter,
           opacity: dragPhase ? opacityCurve.transform(snapshot.progress) : 1.0,
@@ -155,7 +155,7 @@ class _IosRefreshSpinnerState extends State<_IosRefreshSpinner> with SingleTicke
 
 /// spinner 自绘节点。自持 RenderObject 而非 `CustomPaint`：一是包内零官方
 /// widget 红线，二是 `CustomPaint` 无 child 时尺寸恒 `Size.zero`——宿主
-/// `ElView` 向子传的是**松约束**，spinner 曾因此完全不可见（直径量得 0）。
+/// `Div` 向子传的是**松约束**，spinner 曾因此完全不可见（直径量得 0）。
 class _IosSpinnerPaint extends LeafRenderObjectWidget {
   const _IosSpinnerPaint({required this.color, required this.progress, required this.spinning, required this.phase});
 

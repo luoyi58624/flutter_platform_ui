@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig, ElDragEventDetails;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig, DragEventDetails;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 import 'package:base_ui/src/cores/div/event/dispatcher.dart';
@@ -25,9 +25,9 @@ void main() {
   testWidgets('顶层拖拽没有祖先消费者，旧详情不会借用复用编号的新路线', (tester) async {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
-    ElDragEventDetails? previous;
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    DragEventDetails? previous;
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onHorizontalDragStart: (event) => previous = event,
     );
     host.dispatch(_down(1));
@@ -35,8 +35,8 @@ void main() {
     expect(previous!.hasAncestorDragConsumer, isFalse);
     _end(host, 1);
 
-    host.rootDispatcher.event = ElEvent(onHorizontalDragStart: (_) {});
-    host.leafDispatcher.event = ElEvent(config: ElEventConfig(dragStartDistance: 3), onHorizontalDragStart: (_) {});
+    host.rootDispatcher.event = Event(onHorizontalDragStart: (_) {});
+    host.leafDispatcher.event = Event(config: EventConfig(dragStartDistance: 3), onHorizontalDragStart: (_) {});
     host.dispatch(_down(1));
     host.dispatch(_move(1, 24));
     expect(previous!.hasAncestorDragConsumer, isFalse);
@@ -47,17 +47,17 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final answers = <bool>[];
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onHorizontalDragStart: (event) => answers.add(event.hasAncestorDragConsumer),
       onHorizontalDragUpdate: (event) => answers.add(event.hasAncestorDragConsumer),
     );
     final parents = [
-      ElEvent(onHorizontalDragStart: (_) {}),
-      ElEvent(onDragStart: (_) {}),
-      ElEvent(onVerticalDragStart: (_) {}),
-      ElEvent(onDragDown: (_) {}),
-      ElEvent(onHorizontalDragStart: (_) {}),
+      Event(onHorizontalDragStart: (_) {}),
+      Event(onDragStart: (_) {}),
+      Event(onVerticalDragStart: (_) {}),
+      Event(onDragDown: (_) {}),
+      Event(onHorizontalDragStart: (_) {}),
     ];
     for (var i = 0; i < parents.length; i++) {
       host.setDisabled(i == parents.length - 1, index: 0);
@@ -75,9 +75,9 @@ void main() {
     addTearDown(host.dispose);
     final answers = <bool>[];
     var parentStarts = 0;
-    host.rootDispatcher.event = ElEvent(onHorizontalDragStart: (_) => parentStarts++);
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(onHorizontalDragStart: (_) => parentStarts++);
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onHorizontalDragStart: (event) {
         answers.add(event.hasAncestorDragConsumer);
         event.stopPropagation();
@@ -96,9 +96,9 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final answers = <bool>[];
-    host.rootDispatcher.event = ElEvent(onHorizontalDragStart: (_) {}, onScaleStart: (_) {});
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(onHorizontalDragStart: (_) {}, onScaleStart: (_) {});
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onHorizontalDragStart: (event) {
         answers.add(event.hasAncestorDragConsumer);
         event.eagerGesture(allowScaleUpgrade: true);

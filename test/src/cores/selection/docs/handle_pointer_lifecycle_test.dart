@@ -11,20 +11,20 @@ const _mobilePlatforms = TargetPlatformVariant({TargetPlatform.android, TargetPl
 
 Widget _app(ElSelectionController controller) {
   return ElTestApp(
-    home: ElView(
-      style: ElStyle(alignment: .topLeft),
-      child: ElView(
-        style: ElStyle(padding: EdgeInsets.all(80)),
-        child: ElView(
-          style: ElStyle(width: 480, height: 180),
+    home: Div(
+      style: Style(alignment: .topLeft),
+      child: Div(
+        style: Style(padding: EdgeInsets.all(80)),
+        child: Div(
+          style: Style(width: 480, height: 180),
           child: ElDocsSelection(
             showHandles: true,
             showToolbar: true,
 
             controller: controller,
-            child: ElView(
+            child: Div(
               key: _textKey,
-              style: ElStyle(width: 460, height: 120, fontSize: 20, lineHeight: 1.4),
+              style: Style(width: 460, height: 120, fontSize: 20, lineHeight: 1.4),
               child: 'alpha beta gamma delta epsilon zeta',
             ),
           ),
@@ -74,7 +74,7 @@ Future<TestGesture> _grabEndHandle(WidgetTester tester, RenderSelectionView rend
 
 bool _hitsHandle(WidgetTester tester, Finder visual) {
   var surface = tester.renderObject(visual);
-  while (surface is! ElRenderView || surface.event?.onDragStart == null) {
+  while (surface is! RenderDiv || surface.event?.onDragStart == null) {
     surface = surface.parent!;
   }
   return tester.hitTestOnBinding(tester.getCenter(visual)).path.any((entry) => identical(entry.target, surface));
@@ -144,7 +144,7 @@ void main() {
 
     final detached = await _grabEndHandle(tester, render);
     expect(render.session.isHandleDragInProgress, isTrue);
-    await tester.pumpWidget(ElTestApp(home: ElView(style: ElStyle(width: 0, height: 0))));
+    await tester.pumpWidget(ElTestApp(home: Div(style: Style(width: 0, height: 0))));
     expect((render.session.isHandleDragInProgress || render.session.isPointerDragging), isFalse);
     await detached.moveBy(Offset(40, 0));
     await detached.up();

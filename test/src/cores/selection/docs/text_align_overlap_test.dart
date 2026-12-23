@@ -18,16 +18,16 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        child: Div(
+          style: Style(alignment: Alignment.topLeft),
           child: child,
         ),
       ),
     );
   }
 
-  ElRenderView textRender(WidgetTester tester, Finder finder) {
-    final host = tester.renderObject<ElRenderView>(finder);
+  RenderDiv textRender(WidgetTester tester, Finder finder) {
+    final host = tester.renderObject<RenderDiv>(finder);
     expect((host.content is TextEngine), isTrue);
     return host;
   }
@@ -37,13 +37,13 @@ void main() {
     const key = Key('center');
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 250),
+        Div(
+          style: Style(width: 250),
           child: ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               key: key,
-              style: ElStyle(
+              style: Style(
                 padding: .all(10),
                 fontSize: 12,
                 lineHeight: 1.55,
@@ -75,13 +75,13 @@ void main() {
     const key = Key('rich');
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 420),
+        Div(
+          style: Style(width: 420),
           child: ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               key: key,
-              style: ElStyle(
+              style: Style(
                 padding: .all(14),
                 color: Color(0xFF2563EB), // blue600
                 fontSize: 17,
@@ -89,8 +89,8 @@ void main() {
               ),
               child: [
                 '这段裸文本继承了父容器的 color 和 fontSize，',
-                ElView(
-                  style: ElStyle(
+                Div(
+                  style: Style(
                     color: Color(0xFF64748B), // slate500
                     fontSize: 13,
                     fontStyle: FontStyle.italic,
@@ -124,13 +124,13 @@ void main() {
     const key = Key('justify');
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 250),
+        Div(
+          style: Style(width: 250),
           child: ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               key: key,
-              style: ElStyle(padding: .all(10), fontSize: 12, lineHeight: 1.55, textAlign: TextAlign.justify),
+              style: Style(padding: .all(10), fontSize: 12, lineHeight: 1.55, textAlign: TextAlign.justify),
               child: '每一次对齐都是内容层级的宣言。start 靠开始边、center 居中、end 靠结束边、justify 两端顶到边。',
             ),
           ),

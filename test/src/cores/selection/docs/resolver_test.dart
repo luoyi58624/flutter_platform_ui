@@ -11,17 +11,17 @@ import '../support/selection.dart';
 ///
 /// 字体为测试默认等宽字体，字号 20、行高 1：每个字 20×20。
 
-const _style = ElStyle(fontSize: 20, lineHeight: 1);
+const _style = Style(fontSize: 20, lineHeight: 1);
 
 Widget _app(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
-  child: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+  child: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: child,
   ),
 );
 
-Widget _text(Key key, String text, {ElStyle style = _style}) => ElView(key: key, style: style, child: text);
+Widget _text(Key key, String text, {Style style = _style}) => Div(key: key, style: style, child: text);
 
 Widget _column(List<Widget> children) =>
     Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: children);
@@ -39,7 +39,7 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: _column([_text(_a, 'alpha one'), const ElView(style: ElStyle(height: 40)), _text(_b, 'bravo two')]),
+          child: _column([_text(_a, 'alpha one'), const Div(style: Style(height: 40)), _text(_b, 'bravo two')]),
         ),
       ),
     );
@@ -60,14 +60,14 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 200),
+        Div(
+          style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
-            child: ElView(
-              style: ElStyle(padding: const EdgeInsets.symmetric(vertical: 60)),
-              child: ElView(
-                style: ElStyle(alignment: Alignment.topLeft),
+            child: Div(
+              style: Style(padding: const EdgeInsets.symmetric(vertical: 60)),
+              child: Div(
+                style: Style(alignment: Alignment.topLeft),
                 child: _column([_text(_a, 'alpha one'), _text(_b, 'bravo two')]),
               ),
             ),
@@ -105,9 +105,9 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ElView(style: ElStyle(width: 200), child: _column([_text(l1, 'left one'), _text(l2, 'left two')])),
-            ElView(
-              style: ElStyle(width: 200),
+            Div(style: Style(width: 200), child: _column([_text(l1, 'left one'), _text(l2, 'left two')])),
+            Div(
+              style: Style(width: 200),
               child: _column([
                 _text(r1, 'right one'),
                 _text(r2, 'right two'),
@@ -157,9 +157,9 @@ void main() {
     const c1l2 = Key('c1l2');
     const c2l1 = Key('c2l1');
     const c2l2 = Key('c2l2');
-    Widget card(Key key, Key first, String a, Key second, String b) => ElView(
+    Widget card(Key key, Key first, String a, Key second, String b) => Div(
       key: key,
-      style: const ElStyle(padding: EdgeInsets.all(16)),
+      style: const Style(padding: EdgeInsets.all(16)),
       child: _column([_text(first, a), _text(second, b)]),
     );
     final controller = ElSelectionController();
@@ -169,13 +169,13 @@ void main() {
         ElDocsSelection(
           controller: controller,
           child: _column([
-            _text(title, 'page title', style: const ElStyle(fontSize: 20, lineHeight: 1, width: 460)),
+            _text(title, 'page title', style: const Style(fontSize: 20, lineHeight: 1, width: 460)),
             Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 card(card1, c1l1, 'card one', c1l2, 'card more'),
-                const ElView(style: ElStyle(width: 20)),
+                const Div(style: Style(width: 20)),
                 card(card2, c2l1, 'card two', c2l2, 'card last'),
               ],
             ),
@@ -216,7 +216,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _text(_a, 'aa11\naa22'),
-                const ElView(style: ElStyle(width: 80)),
+                const Div(style: Style(width: 80)),
                 _text(_b, 'bb11\nbb22'),
               ],
             ),
@@ -280,8 +280,8 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: ElView(
-            style: ElStyle(width: 400, height: 200),
+          child: Div(
+            style: Style(width: 400, height: 200),
             child: Stack(
               children: [
                 Positioned(left: 40, top: 0, child: _text(body, 'body text')),
@@ -316,8 +316,8 @@ void main() {
     await tester.pumpWidget(
       _app(
         ElDocsSelection(
-          child: ElView(
-            style: ElStyle(width: 300, height: 100),
+          child: Div(
+            style: Style(width: 300, height: 100),
             child: Stack(
               children: [
                 Positioned(left: 0, top: 0, child: _text(_a, 'lower')),
@@ -346,7 +346,7 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: _text(_a, 'short\nsecond line', style: const ElStyle(fontSize: 20, lineHeight: 1, width: 300)),
+          child: _text(_a, 'short\nsecond line', style: const Style(fontSize: 20, lineHeight: 1, width: 300)),
         ),
       ),
     );
@@ -372,7 +372,7 @@ void main() {
           child: _text(
             _a,
             text,
-            style: const ElStyle(
+            style: const Style(
               fontSize: 20,
               lineHeight: 1,
               width: 300,
@@ -405,7 +405,7 @@ void main() {
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
-            const ElView(style: ElStyle(height: 40)),
+            const Div(style: Style(height: 40)),
             _text(_b, 'bravo two'),
             for (var index = 0; index < 3; index++) _text(ValueKey(index), 'line $index'),
           ]),
@@ -432,8 +432,8 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     Widget build(List<int> order, double spacing) => _app(
-      ElView(
-        style: ElStyle(width: 300, height: 120),
+      Div(
+        style: Style(width: 300, height: 120),
         child: ElDocsSelection(
           child: ElScroll(
             controller: scroll,
@@ -475,14 +475,14 @@ void main() {
   });
 
   testWidgets('Transform.scale(2) 下命中与偏移正确', (tester) async {
-    const style = ElStyle(fontSize: 10, lineHeight: 1);
+    const style = Style(fontSize: 10, lineHeight: 1);
     final controller = ElSelectionController();
     addTearDown(controller.dispose);
     // 整页缩放：Transform 在文档根外面，根与内容一起放大。
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(transform: ElTransform.scale(2), transformOrigin: Alignment.topLeft),
+        Div(
+          style: Style(transform: Transform.scale(2), transformOrigin: Alignment.topLeft),
           child: ElDocsSelection(
             controller: controller,
             child: _column([_text(_a, 'alpha one', style: style), _text(_b, 'bravo two', style: style)]),

@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(double width, Widget sliver, {Axis direction = Axis.vertical, double height = 600}) => Directionality(
   textDirection: .ltr,
-  child: ElView(
-    style: ElStyle(alignment: .topLeft),
-    child: ElView(
-      style: ElStyle(width: width, height: height),
+  child: Div(
+    style: Style(alignment: .topLeft),
+    child: Div(
+      style: Style(width: width, height: height),
       child: ElScroll.sliver(scrollDirection: direction, slivers: [sliver]),
     ),
   ),
@@ -29,13 +29,13 @@ class _ProbeState extends State<_Probe> {
   }
 
   @override
-  Widget build(BuildContext context) => ElView(
+  Widget build(BuildContext context) => Div(
     key: ValueKey(widget.index),
-    style: ElStyle(height: widget.height),
+    style: Style(height: widget.height),
   );
 }
 
-Widget _spacingItem(int index) => ElView(key: ValueKey(index), style: ElStyle(height: 10));
+Widget _spacingItem(int index) => Div(key: ValueKey(index), style: Style(height: 10));
 
 void main() {
   testWidgets('itemWidth 按可用宽度向下取列数，间距在列数确定后扣除，至少保留一列', (tester) async {
@@ -46,7 +46,7 @@ void main() {
         aspectRatio: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 6,
-        children: [for (var i = 0; i < 5; i++) ElView(key: ValueKey(i))],
+        children: [for (var i = 0; i < 5; i++) Div(key: ValueKey(i))],
       ),
     );
 
@@ -73,7 +73,7 @@ void main() {
           crossAxisCount: 2,
           mainAxisExtent: 10,
           spacing: 4,
-          children: [for (var i = 0; i < 3; i++) ElView(key: ValueKey(i))],
+          children: [for (var i = 0; i < 3; i++) Div(key: ValueKey(i))],
         ),
       ),
     );
@@ -154,7 +154,7 @@ void main() {
         maxCrossAxisExtent: max,
         crossAxisSpacing: 10,
         mainAxisExtent: 20,
-        children: [for (var i = 0; i < 4; i++) ElView(key: ValueKey(i))],
+        children: [for (var i = 0; i < 4; i++) Div(key: ValueKey(i))],
       ),
     );
 
@@ -178,7 +178,7 @@ void main() {
           aspectRatio: 2,
           mainAxisSpacing: 6,
           crossAxisSpacing: 4,
-          children: [for (var i = 0; i < 5; i++) ElView(key: ValueKey(i))],
+          children: [for (var i = 0; i < 5; i++) Div(key: ValueKey(i))],
         ),
       ),
     );
@@ -194,10 +194,10 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElView(
-          style: ElStyle(alignment: .topLeft),
-          child: ElView(
-            style: ElStyle(width: 300, height: 600),
+        child: Div(
+          style: Style(alignment: .topLeft),
+          child: Div(
+            style: Style(width: 300, height: 600),
             child: ElScroll.sliver(
               controller: controller,
               scrollCacheExtent: ScrollCacheExtent.pixels(0),
@@ -246,9 +246,9 @@ void main() {
           spacing: 10,
           children: [
             for (var i = 0; i < 3; i++)
-              ElView(
+              Div(
                 key: ValueKey(i),
-                style: ElStyle(height: 40.0 + i * 20),
+                style: Style(height: 40.0 + i * 20),
               ),
           ],
         ),

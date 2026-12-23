@@ -15,9 +15,9 @@ class _HitProbe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElView(
-      style: const ElStyle(width: 40, height: 40, bgColor: Color(0xFF000000)),
-      event: ElEvent(onTap: (_) => log.add(tag)),
+    return Div(
+      style: const Style(width: 40, height: 40, bgColor: Color(0xFF000000)),
+      event: Event(onTap: (_) => log.add(tag)),
     );
   }
 }
@@ -405,10 +405,10 @@ void main() {
                   left: 0,
                   top: 0,
                   zIndex: 10,
-                  child: ElView(style: ElStyle(width: 200, height: 40), child: 'floating'),
+                  child: Div(style: Style(width: 200, height: 40), child: 'floating'),
                 ),
                 // 树序其次、zIndex 0：铺满整个 stack 的内容层
-                ElPositioned.fill(child: ElView(child: 'fullscreen')),
+                ElPositioned.fill(child: Div(child: 'fullscreen')),
               ],
             ),
           ),
@@ -445,9 +445,9 @@ void main() {
                   left: 0,
                   top: 0,
                   zIndex: z,
-                  child: const ElView(style: ElStyle(width: 200, height: 40), child: 'floating'),
+                  child: const Div(style: Style(width: 200, height: 40), child: 'floating'),
                 ),
-                const ElPositioned.fill(child: ElView(child: 'fullscreen')),
+                const ElPositioned.fill(child: Div(child: 'fullscreen')),
               ],
             ),
           ),
@@ -484,10 +484,10 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          // 定尺父级必须用 ElView：官方 SizedBox 按 size 剪枝且不外传子溢出，
+          // 定尺父级必须用 Div：官方 SizedBox 按 size 剪枝且不外传子溢出，
           // 是溢出命中协议的链断点，会在事件到达 stack 之前就掐掉。
-          ElView(
-            style: const ElStyle(width: 100, height: 100),
+          Div(
+            style: const Style(width: 100, height: 100),
             child: ElStackView(
               children: [
                 // 子右下角溢出父盒 40px。
@@ -511,10 +511,10 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          // 父级用 ElView：否则官方 SizedBox 自己就把外部命中剪掉了，
+          // 父级用 Div：否则官方 SizedBox 自己就把外部命中剪掉了，
           // 测不出"封口"究竟是 stack 做的还是父级做的。
-          ElView(
-            style: const ElStyle(width: 100, height: 100),
+          Div(
+            style: const Style(width: 100, height: 100),
             child: ElStackView(
               clipBehavior: Clip.hardEdge,
               children: [
@@ -539,9 +539,9 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          // 外层 ElView 比内层 stack 小，靠协议聚合拿到溢出边界。
-          ElView(
-            style: const ElStyle(width: 60, height: 60),
+          // 外层 Div 比内层 stack 小，靠协议聚合拿到溢出边界。
+          Div(
+            style: const Style(width: 60, height: 60),
             child: ElStackView(
               children: [
                 ElPositioned(
@@ -580,8 +580,8 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: const ElStyle(width: 100, height: 100),
+          Div(
+            style: const Style(width: 100, height: 100),
             child: ElStackView(
               children: [
                 ElPositioned(

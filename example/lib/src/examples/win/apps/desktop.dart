@@ -59,8 +59,8 @@ class _ExplorerState extends State<_Explorer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (box.maxWidth >= 500)
-              ElView(
-                style: const ElStyle(width: 156, bgColor: Color(0xfff8f8f8)),
+              Div(
+                style: const Style(width: 156, bgColor: Color(0xfff8f8f8)),
                 child: ElScroll(
                   children: [
                     for (final entry in const [
@@ -84,14 +84,14 @@ class _ExplorerState extends State<_Explorer> {
                     Wrap(
                       children: [
                         for (final item in items)
-                          ElView(
-                            style: const ElStyle(
+                          Div(
+                            style: const Style(
                               width: 104,
                               height: 94,
                               alignment: .center,
-                              onHover: ElStyle(bgColor: Color(0xffe5f3ff)),
+                              onHover: Style(bgColor: Color(0xffe5f3ff)),
                             ),
-                            event: ElEvent(onTap: (_) => _visit(item)),
+                            event: Event(onTap: (_) => _visit(item)),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               spacing: 4,
@@ -160,21 +160,21 @@ class _Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefs = apps.preferences;
-    Widget toggle(String title, bool enabled, VoidCallback change) => ElView(
+    Widget toggle(String title, bool enabled, VoidCallback change) => Div(
       key: ValueKey("toggle-$title"),
-      style: const ElStyle(
+      style: const Style(
         height: 50,
         alignment: .centerLeft,
         padding: EdgeInsets.symmetric(horizontal: 16),
-        onHover: ElStyle(bgColor: _paper),
+        onHover: Style(bgColor: _paper),
       ),
-      event: ElEvent(onTap: (_) => change()),
+      event: Event(onTap: (_) => change()),
       child: Row(
         children: [
           Expanded(child: _label(title)),
           _label(enabled ? '开' : '关', color: _muted),
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 42,
               height: 20,
               margin: const EdgeInsets.only(left: 10),
@@ -183,8 +183,8 @@ class _Settings extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               bgColor: enabled ? _blue : _muted,
             ),
-            child: ElView(
-              style: ElStyle(
+            child: Div(
+              style: Style(
                 width: 14,
                 height: 14,
                 bgColor: const Color(0xffffffff),
@@ -200,8 +200,8 @@ class _Settings extends StatelessWidget {
       builder: (context, p, _) => ElScroll(
         children: [
           _heading('个性化', detail: '更改当前桌面的外观'),
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               height: 110,
               margin: const EdgeInsets.symmetric(horizontal: 16),
               bgColor: _blue,
@@ -266,15 +266,15 @@ class _StoreState extends State<_Store> {
         slivers: [
           if (!stress)
             SliverToBoxAdapter(
-              child: ElView(
-                style: const ElStyle(
+              child: Div(
+                style: const Style(
                   height: 128,
                   bgColor: Color(0xff003a68),
                   padding: EdgeInsets.all(18),
                   alignment: .centerLeft,
                   backgroundImage: DecorationImage(image: AssetImage('assets/desktop.jpg'), fit: BoxFit.cover),
                 ),
-                event: ElEvent(onTap: (_) => widget.apps.open(.flutter)),
+                event: Event(onTap: (_) => widget.apps.open(.flutter)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,

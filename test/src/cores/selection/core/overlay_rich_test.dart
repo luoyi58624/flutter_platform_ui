@@ -10,16 +10,16 @@ import '../support/el_test_app.dart';
 final _text = '重复采样文本用于撑大富文本段落，' * 100;
 const _key = ValueKey('native-span-selection');
 
-Future<ElRenderView> _pumpRich(WidgetTester tester, ElSelectionController controller, Color color) async {
+Future<RenderDiv> _pumpRich(WidgetTester tester, ElSelectionController controller, Color color) async {
   await tester.pumpWidget(
     ElTestApp(
-      home: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      home: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: ElDocsSelection(
           controller: controller,
-          child: ElView(
+          child: Div(
             key: _key,
-            style: ElStyle(fontSize: 14, lineHeight: 1.5, onSelection: ElStyle(color: Color(0xFFFFFFFF))),
+            style: Style(fontSize: 14, lineHeight: 1.5, onSelection: Style(color: Color(0xFFFFFFFF))),
             child: TextSpan(
               children: [
                 TextSpan(
@@ -34,7 +34,7 @@ Future<ElRenderView> _pumpRich(WidgetTester tester, ElSelectionController contro
       ),
     ),
   );
-  return tester.renderObject<ElRenderView>(find.byKey(_key));
+  return tester.renderObject<RenderDiv>(find.byKey(_key));
 }
 
 void main() {
@@ -78,13 +78,13 @@ void main() {
   testWidgets('选区内的祖先更新文字色后重绘已选中的后代', semanticsEnabled: false, (tester) async {
     final controller = ElSelectionController();
     addTearDown(controller.dispose);
-    const text = RepaintBoundary(child: ElView(child: 'selectable text'));
+    const text = RepaintBoundary(child: Div(child: 'selectable text'));
     Future<void> pump(Color foreground) => tester.pumpWidget(
       ElTestApp(
         home: ElDocsSelection(
           controller: controller,
-          child: ElView(
-            style: ElStyle(onSelection: ElStyle(color: foreground)),
+          child: Div(
+            style: Style(onSelection: Style(color: foreground)),
             child: text,
           ),
         ),

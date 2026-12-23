@@ -14,13 +14,13 @@ void main() {
     final view = _ObservedView(
       key: key,
       counts: counts,
-      style: ElStyle(width: 240, fontSize: 14),
-      semantics: ElSemantics(container: true),
+      style: Style(width: 240, fontSize: 14),
+      semantics: Semantics(container: true),
       child: source,
     );
     await tester.pumpWidget(_scene(view));
     final element = tester.element(find.byKey(key));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
     expect(painter.text!.toPlainText(), '初始文本');
@@ -57,10 +57,10 @@ void main() {
     final key = GlobalKey();
     final counts = _UpdateCounts();
     Widget scene(Object? child) =>
-        _scene(_ObservedView(key: key, counts: counts, style: ElStyle(width: 240, fontSize: 14), child: child));
+        _scene(_ObservedView(key: key, counts: counts, style: Style(width: 240, fontSize: 14), child: child));
 
     await tester.pumpWidget(scene(first));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     await tester.pumpWidget(scene(first));
     expect(first.listenerCount, 1);
     expect(first.addCalls, 1);
@@ -102,9 +102,9 @@ void main() {
     addTearDown(source.dispose);
     final key = GlobalKey();
     final counts = _UpdateCounts();
-    final view = _ObservedView(key: key, counts: counts, style: ElStyle(width: 240, fontSize: 14), child: source);
+    final view = _ObservedView(key: key, counts: counts, style: Style(width: 240, fontSize: 14), child: source);
     await tester.pumpWidget(_scene(view));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect((render.content as TextEngine?), isNull);
     await tester.pumpWidget(_scene(view, scale: 2));
     counts.reset();
@@ -137,22 +137,22 @@ void main() {
     final staticKey = GlobalKey();
     final dynamicKey = GlobalKey();
     final counts = _UpdateCounts();
-    final style = ElStyle(iconSize: 24, fontSize: 14);
+    final style = Style(iconSize: 24, fontSize: 14);
     await tester.pumpWidget(
       _scene(
         Column(
           mainAxisSize: .min,
           crossAxisAlignment: .start,
           children: [
-            ElView(key: staticKey, style: style, child: icon),
+            Div(key: staticKey, style: style, child: icon),
             _ObservedView(key: dynamicKey, counts: counts, style: style, child: source),
           ],
         ),
         scale: 2,
       ),
     );
-    final reference = tester.renderObject<ElRenderView>(find.byKey(staticKey));
-    final render = tester.renderObject<ElRenderView>(find.byKey(dynamicKey));
+    final reference = tester.renderObject<RenderDiv>(find.byKey(staticKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(dynamicKey));
     expect((reference.content as TextEngine).painterForTest.textScaler.scale(10), 10);
     expect((render.content as TextEngine).painterForTest.textScaler.scale(10), 10);
     expect(render.size, reference.size);
@@ -184,8 +184,8 @@ void main() {
     final key = GlobalKey();
     final boxKey = ValueKey('普通子项');
     final inlineKey = ValueKey('行内子项');
-    await tester.pumpWidget(_scene(ElView(key: key, style: ElStyle(width: 240, fontSize: 14), child: source)));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    await tester.pumpWidget(_scene(Div(key: key, style: Style(width: 240, fontSize: 14), child: source)));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
 
     source.value = TestBox(key: boxKey, width: 32, height: 18);
     await tester.pump();
@@ -223,7 +223,7 @@ void main() {
     addTearDown(source.dispose);
     final key = GlobalKey();
     final counts = _UpdateCounts();
-    final view = _ObservedView(key: key, counts: counts, style: ElStyle(width: 180, fontSize: 14), child: source);
+    final view = _ObservedView(key: key, counts: counts, style: Style(width: 180, fontSize: 14), child: source);
     Widget scene(bool moved) => _scene(
       Row(
         children: [
@@ -235,7 +235,7 @@ void main() {
 
     await tester.pumpWidget(scene(false));
     final element = tester.element(find.byKey(key));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     counts.onDeactivate = () => source.value = '停用期间的新值';
     await tester.pumpWidget(scene(true));
     counts.onDeactivate = null;
@@ -259,11 +259,11 @@ void main() {
     final view = _ObservedView(
       key: key,
       counts: counts,
-      style: ElStyle(width: 80, height: 40, textOptions: ElTextOptions(locale: Locale('ja')), wordSpacing: 2),
+      style: Style(width: 80, height: 40, textOptions: TextOptions(locale: Locale('ja')), wordSpacing: 2),
       child: TestBox(width: 20, height: 20),
     );
     await tester.pumpWidget(_scene(view));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final layouts = render.debugLayoutCount;
     counts.reset();
     await tester.pumpWidget(_scene(view, scale: 2, bold: true));
@@ -284,11 +284,11 @@ void main() {
       final view = _ObservedView(
         key: key,
         counts: counts,
-        style: ElStyle(width: 160, height: 40, fontSize: 10),
+        style: Style(width: 160, height: 40, fontSize: 10),
         child: source,
       );
       await tester.pumpWidget(_scene(view));
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final previous = render.content;
       expect(previous, isA<TextEngine>());
       source.value = widgetChild ? TestBox(width: 12, height: 12) : null;
@@ -338,7 +338,7 @@ class _UpdateCounts {
   }
 }
 
-class _ObservedView extends ElView {
+class _ObservedView extends Div {
   // 观测节点按测试约定不使用 const 构造。
   // ignore: prefer_const_constructors_in_immutables
   _ObservedView({required this.counts, super.key, super.child, super.style, super.semantics});
@@ -349,19 +349,19 @@ class _ObservedView extends ElView {
   RenderObjectElement createElement() => _ObservedElement(this, counts);
 
   @override
-  void updateRenderObject(BuildContext context, ElRenderView renderObject) {
+  void updateRenderObject(BuildContext context, RenderDiv renderObject) {
     counts.renderUpdates++;
     super.updateRenderObject(context, renderObject);
   }
 }
 
-class _ObservedElement extends ElViewElement {
+class _ObservedElement extends DivElement {
   _ObservedElement(super.widget, this.counts);
 
   final _UpdateCounts counts;
 
   @override
-  void update(covariant ElView newWidget) {
+  void update(covariant Div newWidget) {
     counts.elementUpdates++;
     super.update(newWidget);
   }

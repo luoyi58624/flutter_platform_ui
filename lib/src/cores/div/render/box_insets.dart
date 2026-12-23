@@ -1,13 +1,13 @@
-part of 'view.dart';
+part of 'div.dart';
 
 /// 盒内外边距与 intrinsic 测量共用的几何规则。
 abstract final class _BoxInsets {
   /// padding 不含边框，边框只参与绘制。
-  static EdgeInsets outerInsets(ElResolvedStyle style) =>
+  static EdgeInsets outerInsets(ResolvedStyle style) =>
       style.box.padding?.resolve(style.inheritedBox.direction ?? TextDirection.ltr) ?? EdgeInsets.zero;
 
   /// margin 是节点对外占位，不计入视觉盒。
-  static EdgeInsets marginInsets(ElResolvedStyle style) =>
+  static EdgeInsets marginInsets(ResolvedStyle style) =>
       style.box.margin?.resolve(style.inheritedBox.direction ?? TextDirection.ltr) ?? EdgeInsets.zero;
 
   /// max 优先于冲突的 min。
@@ -33,7 +33,7 @@ class _BoxLayout {
   );
 
   factory _BoxLayout.resolve(
-    ElResolvedStyle resolved,
+    ResolvedStyle resolved,
     BoxConstraints parent, {
     required double Function(double) availableWidth,
     required double Function(double) availableHeight,
@@ -80,7 +80,7 @@ class _BoxLayout {
     );
   }
 
-  final ElResolvedBox box;
+  final ResolvedBox box;
   final EdgeInsets margin, padding;
   final BoxConstraints inner, used;
   final double? referenceWidth, referenceHeight, width, height;

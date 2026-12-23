@@ -1,10 +1,10 @@
-import 'package:base_ui/base_ui.dart' show ElDragEventDetails;
+import 'package:base_ui/base_ui.dart' show DragEventDetails;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('consumeDelta clamps over-consumption without reversing remaining delta', () {
-    final event = ElDragEventDetails(
+    final event = DragEventDetails(
       originalEvent: PointerMoveEvent(),
       globalPosition: Offset.zero,
       localPosition: Offset.zero,
@@ -21,7 +21,7 @@ void main() {
   });
 
   test('consumeDelta ignores opposite-direction consumption', () {
-    final event = ElDragEventDetails(
+    final event = DragEventDetails(
       originalEvent: PointerMoveEvent(),
       globalPosition: Offset.zero,
       localPosition: Offset.zero,
@@ -34,7 +34,7 @@ void main() {
   });
 
   test('业务可写属性独立保留，不因共享基类而重置其他余量', () {
-    final event = ElDragEventDetails(
+    final event = DragEventDetails(
       originalEvent: PointerMoveEvent(),
       globalPosition: Offset(30, 40),
       localPosition: Offset(3, 4),

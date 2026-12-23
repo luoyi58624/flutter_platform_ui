@@ -25,7 +25,7 @@ import '../support/el_test_app.dart';
 ///
 /// 症状 1 的 rich 用例走**真实鼠标 hover + MouseTracker 读生效光标**，而不是直接
 /// 调命中函数：cursor 的真实链路是
-/// `hitTest → _lastHitIncludedTextContent → ElRenderView.cursor`，直接调
+/// `hitTest → _lastHitIncludedTextContent → RenderDiv.cursor`，直接调
 /// `selectionContainsLocalPosition` 走的是另一条路，会漏掉这条链上的门。
 
 void main() {
@@ -33,15 +33,15 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        child: Div(
+          style: Style(alignment: Alignment.topLeft),
           child: child,
         ),
       ),
     );
   }
 
-  SelectionParticipant participantOf(WidgetTester tester, ElRenderView box) {
+  SelectionParticipant participantOf(WidgetTester tester, RenderDiv box) {
     for (final p in selectionParticipantsOf(tester.allRenderObjects)) {
       if (identical(p.box, box)) return p;
     }
@@ -53,13 +53,13 @@ void main() {
       const key = Key('lead');
       await tester.pumpWidget(
         app(
-          const ElView(
-            style: ElStyle(width: 120),
+          const Div(
+            style: Style(width: 120),
             child: ElDocsSelection(
               // 窄容器强制折行；lineHeight 2.0 在行间撑出大片 leading。
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(fontSize: 10, lineHeight: 2.0),
+                style: Style(fontSize: 10, lineHeight: 2.0),
                 child: 'alpha beta gamma delta epsilon zeta',
               ),
             ),
@@ -67,7 +67,7 @@ void main() {
         ),
       );
 
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final participant = participantOf(tester, render);
       final rects =
           (selectionParticipantOf(render)?.selectionPaintRectsForRange(
@@ -100,12 +100,12 @@ void main() {
       await tester.pumpWidget(
         app(
           const ElDocsSelection(
-            child: ElView(key: key, style: ElStyle(fontSize: 10, lineHeight: 2.0), child: 'alpha'),
+            child: Div(key: key, style: Style(fontSize: 10, lineHeight: 2.0), child: 'alpha'),
           ),
         ),
       );
 
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final participant = participantOf(tester, render);
       // fontSize 10 / lineHeight 2.0 → 行盒 20，字形墨迹只占中间 10。
       expect(render.size.height, moreOrLessEquals(20, epsilon: 1.0));
@@ -127,13 +127,13 @@ void main() {
           const TestBox(
             width: 300,
             child: ElDocsSelection(
-              child: ElView(key: key, style: ElStyle(fontSize: 10, lineHeight: 2.0), child: 'ab'),
+              child: Div(key: key, style: Style(fontSize: 10, lineHeight: 2.0), child: 'ab'),
             ),
           ),
         ),
       );
 
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final participant = participantOf(tester, render);
       final midY = render.size.height / 2;
       expect(participant.selectionContainsLocalPosition(Offset(2, midY)), isTrue, reason: '前置：字形所在处应命中');
@@ -154,12 +154,12 @@ void main() {
       const key = Key('range');
       await tester.pumpWidget(
         app(
-          const ElView(
-            style: ElStyle(width: 160),
+          const Div(
+            style: Style(width: 160),
             child: ElDocsSelection(
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(fontSize: 12, lineHeight: 1.55),
+                style: Style(fontSize: 12, lineHeight: 1.55),
                 child: '中文选区测试折行折行 中文选区测试折行折行 中文选区测试折行',
               ),
             ),
@@ -167,7 +167,7 @@ void main() {
         ),
       );
 
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final participant = participantOf(tester, render);
       final total = (selectionParticipantOf(render)?.selectionTextLength ?? 0);
       final full = participant.adjustedSelectionPaintRectsForRange(TextRange(start: 0, end: total));
@@ -210,12 +210,12 @@ void main() {
       const key = Key('mixed');
       await tester.pumpWidget(
         app(
-          const ElView(
-            style: ElStyle(width: 400),
+          const Div(
+            style: Style(width: 400),
             child: ElDocsSelection(
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(fontSize: 18, lineHeight: 1.5),
+                style: Style(fontSize: 18, lineHeight: 1.5),
                 child: [
                   'big ',
                   TextSpan(style: TextStyle(fontSize: 9), text: 'small'),
@@ -227,7 +227,7 @@ void main() {
         ),
       );
 
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final participant = participantOf(tester, render);
       final rects = participant.adjustedSelectionPaintRectsForRange(
         TextRange(start: 0, end: (selectionParticipantOf(render)?.selectionTextLength ?? 0)),
@@ -255,15 +255,15 @@ void main() {
       ];
       await tester.pumpWidget(
         app(
-          ElView(
-            style: ElStyle(width: 420),
+          Div(
+            style: Style(width: 420),
             child: ElDocsSelection(
               controller: controller,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < texts.length; i++)
-                    ElView(key: ValueKey<String>('row-$i'), style: const ElStyle(lineHeight: 1.25), child: texts[i]),
+                    Div(key: ValueKey<String>('row-$i'), style: const Style(lineHeight: 1.25), child: texts[i]),
                 ],
               ),
             ),
@@ -273,10 +273,10 @@ void main() {
       controller.selectAll();
       await tester.pump();
 
-      final renders = <ElRenderView>[];
+      final renders = <RenderDiv>[];
       final bandsPerNode = <List<Rect>>[];
       for (var i = 0; i < texts.length; i++) {
-        final r = tester.renderObject<ElRenderView>(find.byKey(ValueKey<String>('row-$i')));
+        final r = tester.renderObject<RenderDiv>(find.byKey(ValueKey<String>('row-$i')));
         final rects =
             (selectionParticipantOf(r)?.adjustedSelectionPaintRectsForRange(
               ui.TextRange(start: 0, end: (selectionParticipantOf(r)?.selectionTextLength ?? 0)),
@@ -327,17 +327,17 @@ void main() {
       await tester.pumpWidget(
         app(
           const ElDocsSelection(
-            child: ElView(
+            child: Div(
               key: key,
               // 内容区（ascent+descent = 1em）大于压缩行盒（0.8em）。
-              style: ElStyle(fontSize: 40, lineHeight: 0.8),
+              style: Style(fontSize: 40, lineHeight: 0.8),
               child: 'ypq',
             ),
           ),
         ),
       );
 
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final rects =
           (selectionParticipantOf(render)?.adjustedSelectionPaintRectsForRange(
             ui.TextRange(start: 0, end: (selectionParticipantOf(render)?.selectionTextLength ?? 0)),

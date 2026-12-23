@@ -94,8 +94,8 @@ ElPopup(
 | 参数 | 默认值 | 作用 |
 | --- | --- | --- |
 | `devices` | `{.touch, .stylus}` | 在参与手势竞争前筛选设备，空集合禁用长按 |
-| `openDelay` | `null` | 长按识别时间，沿用 ElEvent 全局配置，默认 500 毫秒 |
-| `cancelDistance` | `null` | 识别前允许偏离按下点的距离，沿用 ElEvent 长按容差，默认 `kTouchSlop` |
+| `openDelay` | `null` | 长按识别时间，沿用 Event 全局配置，默认 500 毫秒 |
+| `cancelDistance` | `null` | 识别前允许偏离按下点的距离，沿用 Event 长按容差，默认 `kTouchSlop` |
 | `haptics` | `false` | 手指或触控笔长按成功打开时提供轻触感 |
 | `showDuration` | `null` | 本次长按打开后的显示时长，默认不计时 |
 | `startTimerOnRelease` | `false` | 等触发的指针松开再计时，搭配 `Duration.zero` 实现松手即关，指针取消时立即关闭 |
@@ -133,7 +133,7 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 
 `ElPopup.pointer` 和 `ElContextMenu` 默认紧贴指针。`offset` 的两个分量独立跟随展开方向，正值向外，负值反向。例如 `Offset(6, 0)` 在向左展开时左移 6，向右展开时右移 6，垂直位置不变。`viewportPadding` 单独控制菜单与可用视口四边的最小间距。
 
-事件复用 ElView / ElEvent，遵守 preventDefault，接管后停止传播。打开事件不会把自身关闭。在菜单或子弹窗内按下、使用滚轮或触控板滚动时保持打开。在菜单外按下、使用滚轮或开始触控板滚动时关闭。Esc 仍可关闭菜单。复用唯一活动菜单链及焦点恢复机制。
+事件复用 Div / Event，遵守 preventDefault，接管后停止传播。打开事件不会把自身关闭。在菜单或子弹窗内按下、使用滚轮或触控板滚动时保持打开。在菜单外按下、使用滚轮或开始触控板滚动时关闭。Esc 仍可关闭菜单。复用唯一活动菜单链及焦点恢复机制。
 
 关闭时立即停止交互，当前菜单项的焦点高亮随面板一起退场。面板移除时，只有焦点仍在菜单内才归还给原控件；退场期间已聚焦的其他控件不会被打断。
 
@@ -143,7 +143,7 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 
 - arrow.dart：ElPopupBubble，内部读取布局结果绘制箭头，不向后代暴露定位 API。
 - hover_intent.dart：ElHoverIntent 与独立的悬停意图状态机。
-- long_press_intent.dart 提供 ElLongPressIntent，长按识别由 ElEvent 负责。
+- long_press_intent.dart 提供 ElLongPressIntent，长按识别由 Event 负责。
 - transition/：ElPopupTransition 与各个内置实现。
 - overlay_transition.dart：模态、提示服务已有的共享动画，不参与 ElPopup 生命周期。
 

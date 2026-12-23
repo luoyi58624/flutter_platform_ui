@@ -9,7 +9,7 @@ import '../../../../support/layout.dart';
 void main() {
   testWidgets('字体延迟加载后，固有宽度与实际文本宽度同步更新', (tester) async {
     const family = 'ElLateIntrinsicFont';
-    const style = ElStyle(fontFamily: family, fontSize: 24, widthFactor: 1);
+    const style = Style(fontFamily: family, fontSize: 24, widthFactor: 1);
     const measured = ValueKey('measured'), natural = ValueKey('natural');
     await tester.pumpWidget(
       const Directionality(
@@ -19,9 +19,9 @@ void main() {
             mainAxisSize: .min,
             children: [
               IntrinsicWidth(
-                child: ElView(key: measured, style: style, child: 'WWWW'),
+                child: Div(key: measured, style: style, child: 'WWWW'),
               ),
-              ElView(key: natural, style: style, child: 'WWWW'),
+              Div(key: natural, style: style, child: 'WWWW'),
             ],
           ),
         ),

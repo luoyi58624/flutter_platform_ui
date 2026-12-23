@@ -72,12 +72,12 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
   }) {
     final $self = this as ElMenuStyle;
     return ElMenuStyle(
-      style: identical(style, $absent) ? $self.style : style as ElStyle?,
-      itemStyle: identical(itemStyle, $absent) ? $self.itemStyle : itemStyle as ElStyle?,
-      dividerStyle: identical(dividerStyle, $absent) ? $self.dividerStyle : dividerStyle as ElStyle?,
-      leadingStyle: identical(leadingStyle, $absent) ? $self.leadingStyle : leadingStyle as ElStyle?,
-      trailingStyle: identical(trailingStyle, $absent) ? $self.trailingStyle : trailingStyle as ElStyle?,
-      shortcutStyle: identical(shortcutStyle, $absent) ? $self.shortcutStyle : shortcutStyle as ElStyle?,
+      style: identical(style, $absent) ? $self.style : style as Style?,
+      itemStyle: identical(itemStyle, $absent) ? $self.itemStyle : itemStyle as Style?,
+      dividerStyle: identical(dividerStyle, $absent) ? $self.dividerStyle : dividerStyle as Style?,
+      leadingStyle: identical(leadingStyle, $absent) ? $self.leadingStyle : leadingStyle as Style?,
+      trailingStyle: identical(trailingStyle, $absent) ? $self.trailingStyle : trailingStyle as Style?,
+      shortcutStyle: identical(shortcutStyle, $absent) ? $self.shortcutStyle : shortcutStyle as Style?,
       leadingGap: identical(leadingGap, $absent) ? $self.leadingGap : (leadingGap as num?)?.toDouble(),
       shortcutGap: identical(shortcutGap, $absent) ? $self.shortcutGap : (shortcutGap as num?)?.toDouble(),
       minShortcutWidth: identical(minShortcutWidth, $absent)

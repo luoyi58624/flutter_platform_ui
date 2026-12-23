@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 
-/// ElView 的最小焦点集成：节点挂到最近的 Flutter Focus、样式三态同步、
+/// Div 的最小焦点集成：节点挂到最近的 Flutter Focus、样式三态同步、
 /// 指针 down 聚焦、语义、键盘回调转发。
 ///
 /// 遍历（Tab / 方向键）、焦点恢复、区域归属都属于 Flutter 自己的职责，
@@ -41,28 +41,28 @@ void main() {
   }
 
   /// 显式焦点节点 + 焦点三态变体的标准盒子。
-  ElView focusBox(
+  Div focusBox(
     FocusNode node, {
     Key? key,
-    ElStyle style = const ElStyle(width: 80, height: 36, bgColor: base),
-    ElEvent? event,
+    Style style = const Style(width: 80, height: 36, bgColor: base),
+    Event? event,
     bool disabled = false,
     Widget? child,
   }) {
-    return ElView(key: key, style: style, disabled: disabled, event: event, focusNode: node, child: child);
+    return Div(key: key, style: style, disabled: disabled, event: event, focusNode: node, child: child);
   }
 
-  ElStyle triStateStyle() => const ElStyle(
+  Style triStateStyle() => const Style(
     width: 120,
     height: 64,
     bgColor: base,
-    onFocusWithin: ElStyle(bgColor: withinBg),
-    onFocus: ElStyle(bgColor: focusBg),
-    onFocusVisible: ElStyle(bgColor: ringBg),
+    onFocusWithin: Style(bgColor: withinBg),
+    onFocus: Style(bgColor: focusBg),
+    onFocusVisible: Style(bgColor: ringBg),
   );
 
   Color? bgOf(WidgetTester tester, Key key) =>
-      tester.renderObject<ElRenderView>(find.byKey(key)).committedResolvedStyle.box.bgColor;
+      tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle.box.bgColor;
 
   Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
@@ -86,8 +86,8 @@ void main() {
         tester,
         Row(
           children: <Widget>[
-            ElView(key: key, focusNode: node, style: triStateStyle()),
-            ElView(key: otherKey, focusNode: other, style: triStateStyle()),
+            Div(key: key, focusNode: node, style: triStateStyle()),
+            Div(key: otherKey, focusNode: other, style: triStateStyle()),
           ],
         ),
       );
@@ -125,13 +125,13 @@ void main() {
       const key = ValueKey('shell');
       await pump(
         tester,
-        ElView(
+        Div(
           key: key,
-          style: const ElStyle(
+          style: const Style(
             width: 80,
             height: 36,
             bgColor: base,
-            onFocusWithin: ElStyle(bgColor: withinBg),
+            onFocusWithin: Style(bgColor: withinBg),
           ),
         ),
       );
@@ -143,7 +143,7 @@ void main() {
       expect(bgOf(tester, key), base);
     });
 
-    testWidgets('嵌套 ElView：后代持焦时父壳进入 onFocusWithin，移出后清位', (tester) async {
+    testWidgets('嵌套 Div：后代持焦时父壳进入 onFocusWithin，移出后清位', (tester) async {
       const parentKey = ValueKey('within-parent');
       final child = FocusNode(debugLabel: 'within-child');
       final outside = FocusNode(debugLabel: 'within-outside');
@@ -154,13 +154,13 @@ void main() {
         tester,
         Row(
           children: [
-            ElView(
+            Div(
               key: parentKey,
-              style: const ElStyle(
+              style: const Style(
                 width: 120,
                 height: 64,
                 bgColor: base,
-                onFocusWithin: ElStyle(bgColor: withinBg),
+                onFocusWithin: Style(bgColor: withinBg),
               ),
               child: focusBox(child),
             ),
@@ -171,7 +171,7 @@ void main() {
 
       child.requestFocus();
       await tester.pump();
-      expect(bgOf(tester, parentKey), withinBg, reason: '子节点挂在最近的 ElView 节点下');
+      expect(bgOf(tester, parentKey), withinBg, reason: '子节点挂在最近的 Div 节点下');
 
       outside.requestFocus();
       await tester.pump();
@@ -191,14 +191,14 @@ void main() {
         focusBox(
           node,
           key: key,
-          style: const ElStyle(
+          style: const Style(
             width: 80,
             height: 36,
             bgColor: base,
-            onFocus: ElStyle(bgColor: focusBg),
-            onFocusVisible: ElStyle(bgColor: ringBg),
+            onFocus: Style(bgColor: focusBg),
+            onFocusVisible: Style(bgColor: ringBg),
           ),
-          event: ElEvent(onFocus: (_) => phases.add('focus')),
+          event: Event(onFocus: (_) => phases.add('focus')),
         ),
       );
 
@@ -218,17 +218,17 @@ void main() {
         tester,
         Row(
           children: [
-            const ElView(
+            const Div(
               key: plainKey,
-              style: ElStyle(width: 80, height: 36, bgColor: base),
+              style: Style(width: 80, height: 36, bgColor: base),
             ),
-            const ElView(
+            const Div(
               key: focusKey,
-              style: ElStyle(
+              style: Style(
                 width: 80,
                 height: 36,
                 bgColor: base,
-                onFocus: ElStyle(bgColor: focusBg),
+                onFocus: Style(bgColor: focusBg),
               ),
             ),
           ],
@@ -241,7 +241,7 @@ void main() {
 
       await tester.tap(find.byKey(focusKey), kind: PointerDeviceKind.mouse);
       await tester.pump();
-      expect(FocusManager.instance.primaryFocus?.debugLabel, 'ElView');
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'Div');
       expect(bgOf(tester, focusKey), focusBg);
     });
 
@@ -255,10 +255,10 @@ void main() {
 
       await pump(
         tester,
-        ElView(
+        Div(
           key: outerKey,
           focusNode: outer,
-          style: const ElStyle(width: 200, height: 120, bgColor: base),
+          style: const Style(width: 200, height: 120, bgColor: base),
           child: focusBox(inner, key: innerKey, child: const TestBox(width: 80, height: 36)),
         ),
       );
@@ -293,7 +293,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(ElView), kind: PointerDeviceKind.mouse);
+      await tester.tap(find.byType(Div), kind: PointerDeviceKind.mouse);
       await tester.pump();
       expect(node.hasPrimaryFocus, isTrue);
 
@@ -302,7 +302,7 @@ void main() {
       expect(node.canRequestFocus, isFalse);
       expect(node.hasPrimaryFocus, isFalse, reason: '禁用时持焦视图立即失焦');
 
-      await tester.tap(find.byType(ElView), kind: PointerDeviceKind.mouse);
+      await tester.tap(find.byType(Div), kind: PointerDeviceKind.mouse);
       await tester.pump();
       expect(node.hasPrimaryFocus, isFalse, reason: '禁用期间点击不聚焦');
 
@@ -334,12 +334,12 @@ void main() {
   });
 
   group('键盘回调', () {
-    testWidgets('持焦时把按键转发给 ElEvent 键盘回调', (tester) async {
+    testWidgets('持焦时把按键转发给 Event 键盘回调', (tester) async {
       final node = FocusNode(debugLabel: 'keyboard');
       final log = <String>[];
       addTearDown(node.dispose);
 
-      await pump(tester, focusBox(node, event: ElEvent(onKeyDown: (event) => log.add(event.logicalKey.keyLabel))));
+      await pump(tester, focusBox(node, event: Event(onKeyDown: (event) => log.add(event.logicalKey.keyLabel))));
 
       node.requestFocus();
       await tester.pump();
@@ -360,7 +360,7 @@ void main() {
           children: [
             focusBox(
               first,
-              event: ElEvent(
+              event: Event(
                 onKeyDown: (event) {
                   if (event.logicalKey == LogicalKeyboardKey.tab) event.preventDefault();
                 },
@@ -412,7 +412,7 @@ void main() {
         focusBox(
           node,
           key: key,
-          event: ElEvent(
+          event: Event(
             onFocus: (event) => reasons.add('focus:${event.focusReason.name}'),
             onBlur: (event) => reasons.add('blur:${event.focusReason.name}'),
           ),
@@ -440,10 +440,10 @@ void main() {
 
       await pump(
         tester,
-        ElView(
-          style: const ElStyle(width: 140, height: 80),
-          event: ElEvent(onFocus: (_) => log.add('parent')),
-          child: focusBox(node, event: ElEvent(onFocus: (_) => log.add('child'))),
+        Div(
+          style: const Style(width: 140, height: 80),
+          event: Event(onFocus: (_) => log.add('parent')),
+          child: focusBox(node, event: Event(onFocus: (_) => log.add('child'))),
         ),
       );
 
@@ -460,34 +460,34 @@ void main() {
       final node = FocusNode(debugLabel: 'lazy');
       addTearDown(node.dispose);
       bool acceptsPointerFocus() => (tester.element(find.byKey(key)) as RenderElementHost).acceptsPointerFocus;
-      ElStyle plain() => ElStyle(width: 80, height: 36, bgColor: base);
-      ElStyle focusable() => plain().copyWith(onFocus: ElStyle(bgColor: focusBg));
+      Style plain() => Style(width: 80, height: 36, bgColor: base);
+      Style focusable() => plain().copyWith(onFocus: Style(bgColor: focusBg));
       BenchmarkProbe.reset();
 
       // 只有点击、没有键盘回调的视图不是焦点来源。
       await pump(
         tester,
-        ElView(
+        Div(
           key: key,
           style: plain(),
-          event: ElEvent(onTap: (_) {}),
+          event: Event(onTap: (_) {}),
         ),
       );
       expect(BenchmarkProbe.focusStateInstantiateCount, 0);
       expect(acceptsPointerFocus(), isFalse);
 
-      await pump(tester, ElView(key: key, style: focusable()));
+      await pump(tester, Div(key: key, style: focusable()));
       expect(BenchmarkProbe.focusStateInstantiateCount, 1);
       expect(acceptsPointerFocus(), isTrue);
 
-      await pump(tester, ElView(key: key, style: focusable()));
+      await pump(tester, Div(key: key, style: focusable()));
       expect(BenchmarkProbe.focusStateInstantiateCount, 1, reason: '来源不变时更新只同步');
 
-      await pump(tester, ElView(key: key, style: focusable(), focusNode: node));
+      await pump(tester, Div(key: key, style: focusable(), focusNode: node));
       expect(BenchmarkProbe.focusStateInstantiateCount, 2, reason: '内部节点换成外部节点');
       expect(node.parent, isNotNull);
 
-      await pump(tester, ElView(key: key, style: plain()));
+      await pump(tester, Div(key: key, style: plain()));
       expect(BenchmarkProbe.focusStateInstantiateCount, 2);
       expect(node.parent, isNull, reason: '来源撤掉后摘下外部节点');
       expect(acceptsPointerFocus(), isFalse);
@@ -499,10 +499,10 @@ void main() {
       final node = FocusNode(debugLabel: 'rebind');
       final log = <String>[];
       addTearDown(node.dispose);
-      ElView bound() => focusBox(
+      Div bound() => focusBox(
         node,
         key: key,
-        event: ElEvent(onKeyDown: (_) => log.add('view')),
+        event: Event(onKeyDown: (_) => log.add('view')),
       );
 
       await pump(tester, bound());
@@ -513,7 +513,7 @@ void main() {
         return inner(node, event);
       };
 
-      await pump(tester, ElView(key: key, style: ElStyle(width: 80, height: 36)));
+      await pump(tester, Div(key: key, style: Style(width: 80, height: 36)));
       await pump(tester, bound());
       node.requestFocus();
       await tester.pump();
@@ -526,7 +526,7 @@ void main() {
     });
   });
 
-  testWidgets('外部节点归调用方所有：卸载后不被 ElView 释放', (tester) async {
+  testWidgets('外部节点归调用方所有：卸载后不被 Div 释放', (tester) async {
     final node = FocusNode(debugLabel: 'external');
     addTearDown(node.dispose);
 

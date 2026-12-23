@@ -77,17 +77,17 @@ void main() {
             horizontalScrollController: horizontal,
           );
           addTearDown(() async {
-            await tester.pumpWidget(const ElView());
+            await tester.pumpWidget(const Div());
             editor.dispose();
             vertical.dispose();
             horizontal.dispose();
           });
           await tester.pumpWidget(
             ElTestApp(
-              home: ElView(
-                style: ElStyle(alignment: Alignment.center),
-                child: ElView(
-                  style: const ElStyle(width: 360, height: 240, fontSize: 16),
+              home: Div(
+                style: Style(alignment: Alignment.center),
+                child: Div(
+                  style: const Style(width: 360, height: 240, fontSize: 16),
                   child: editor.editor(scrollbars: false, style: EditingStyle(), softWrap: axis == Axis.vertical),
                 ),
               ),
@@ -115,26 +115,26 @@ void main() {
           scrollController: inner,
         );
         addTearDown(() async {
-          await tester.pumpWidget(const ElView());
+          await tester.pumpWidget(const Div());
           editor.dispose();
           outer.dispose();
           inner.dispose();
         });
         await tester.pumpWidget(
           ElTestApp(
-            home: ElView(
-              style: ElStyle(alignment: Alignment.center),
-              child: ElView(
-                style: ElStyle(width: 400, height: 400),
+            home: Div(
+              style: Style(alignment: Alignment.center),
+              child: Div(
+                style: Style(width: 400, height: 400),
                 child: ElScroll(
                   controller: outer,
                   children: [
-                    const ElView(style: ElStyle(height: 48)),
-                    ElView(
-                      style: const ElStyle(height: 240, fontSize: 16),
+                    const Div(style: Style(height: 48)),
+                    Div(
+                      style: const Style(height: 240, fontSize: 16),
                       child: editor.editor(scrollbars: false, style: const EditingStyle()),
                     ),
-                    const ElView(style: ElStyle(height: 800)),
+                    const Div(style: Style(height: 800)),
                   ],
                 ),
               ),

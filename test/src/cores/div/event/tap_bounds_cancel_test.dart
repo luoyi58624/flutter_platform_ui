@@ -43,9 +43,9 @@ void main() {
     var cancels = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 200, height: 200),
-          event: ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+        Div(
+          style: const Style(width: 200, height: 200),
+          event: Event(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
         ),
       ),
     );
@@ -66,9 +66,9 @@ void main() {
     var cancels = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
-          event: ElEvent(onTapUp: (_) => tapUps++, onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+        Div(
+          style: const Style(width: 100, height: 100),
+          event: Event(onTapUp: (_) => tapUps++, onTap: (_) => taps++, onTapCancel: (_) => cancels++),
         ),
       ),
     );
@@ -88,9 +88,9 @@ void main() {
     final phases = <String>[];
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
-          event: ElEvent(
+        Div(
+          style: const Style(width: 100, height: 100),
+          event: Event(
             onTapDown: (_) => phases.add('tapDown'),
             onTapCancel: (_) => phases.add('tapCancel'),
             onTapUp: (_) => phases.add('tapUp'),
@@ -115,9 +115,9 @@ void main() {
     var cancels = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
-          event: ElEvent(onTap: (_) {}, onTapDown: (_) => tapDowns++, onTapCancel: (_) => cancels++),
+        Div(
+          style: const Style(width: 100, height: 100),
+          event: Event(onTap: (_) {}, onTapDown: (_) => tapDowns++, onTapCancel: (_) => cancels++),
         ),
       ),
     );
@@ -144,14 +144,14 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(
+        Div(
+          style: const Style(
             width: 100,
             height: 100,
             borderRadius: .all(Radius.circular(50)),
             clipBehavior: Clip.antiAlias,
           ),
-          event: ElEvent(onTap: (_) => taps++),
+          event: Event(onTap: (_) => taps++),
         ),
       ),
     );
@@ -171,10 +171,10 @@ void main() {
     var cancels = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 200, height: 200),
-          event: ElEvent(
-            config: ElEventConfig(tapCancelDistance: 10),
+        Div(
+          style: const Style(width: 200, height: 200),
+          event: Event(
+            config: EventConfig(tapCancelDistance: 10),
             onTapUp: (_) => tapUps++,
             onTap: (_) => taps++,
             onTapCancel: (_) => cancels++,
@@ -198,7 +198,7 @@ void main() {
   testWidgets('TAP-B11: 官方 SingleChildScrollView 滚动后，子按钮不得复燃变体也不得 tap', (tester) async {
     // 用户实机报告（button 页用官方 SingleChildScrollView）：按压 → 滚动 →
     // 手指移回按钮 → 变体又亮了、松手还触发点击。官方 Scrollable 在 gesture
-    // arena 里独立获胜，ElEvent 闭环收不到任何拖拽信号，只能靠"内容在手指
+    // arena 里独立获胜，Event 闭环收不到任何拖拽信号，只能靠"内容在手指
     // 底下漂移"反推手势归属已定。
     var taps = 0;
     var cancels = 0;
@@ -216,15 +216,15 @@ void main() {
               Column(
                 children: [
                   for (var i = 0; i < 30; i++)
-                    ElView(
+                    Div(
                       key: ValueKey('btn-$i'),
-                      style: const ElStyle(
+                      style: const Style(
                         width: 200,
                         height: 200,
                         bgColor: Color(0xFFFF0000),
-                        onTap: ElStyle(bgColor: Color(0xFF0000FF)),
+                        onTap: Style(bgColor: Color(0xFF0000FF)),
                       ),
-                      event: ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+                      event: Event(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
                     ),
                 ],
               ),
@@ -234,7 +234,7 @@ void main() {
       ),
     );
 
-    final box = tester.renderObject<ElRenderView>(find.byKey(const ValueKey('btn-0')));
+    final box = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('btn-0')));
     Object? bg() => box.committedResolvedStyle.box.bgColor;
 
     final g = await tester.createGesture();
@@ -277,9 +277,9 @@ void main() {
                   Positioned(
                     left: offset.dx,
                     top: offset.dy,
-                    child: ElView(
-                      style: const ElStyle(width: 100, height: 100),
-                      event: ElEvent(
+                    child: Div(
+                      style: const Style(width: 100, height: 100),
+                      event: Event(
                         onTap: (_) {},
                         onDragStart: (_) {},
                         onDragUpdate: (e) {
@@ -317,14 +317,14 @@ void main() {
     var cancels = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(
+        Div(
+          style: const Style(
             width: 300,
             height: 300,
             bgColor: Color(0xFF884422),
-            onTap: ElStyle(transform: .scale(0.85)),
+            onTap: Style(transform: .scale(0.85)),
           ),
-          event: ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+          event: Event(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
         ),
       ),
     );
@@ -346,14 +346,14 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(
+        Div(
+          style: const Style(
             width: 200,
             height: 200,
             bgColor: Color(0xFF884422),
-            onTap: ElStyle(transform: .translate(0, 25)),
+            onTap: Style(transform: .translate(0, 25)),
           ),
-          event: ElEvent(onTap: (_) => taps++),
+          event: Event(onTap: (_) => taps++),
         ),
       ),
     );
@@ -385,9 +385,9 @@ void main() {
               controller: controller,
               children: [
                 for (var i = 0; i < 60; i++)
-                  ElView(
-                    style: const ElStyle(width: 200, height: 100, bgColor: Color(0xFF884422)),
-                    event: ElEvent(onTap: (_) {}),
+                  Div(
+                    style: const Style(width: 200, height: 100, bgColor: Color(0xFF884422)),
+                    event: Event(onTap: (_) {}),
                   ),
               ],
             ),
@@ -427,9 +427,9 @@ void main() {
               width: 300,
               height: 300,
               child: present
-                  ? ElView(
-                      style: const ElStyle(width: 300, height: 300, bgColor: Color(0xFF884422)),
-                      event: ElEvent(onTap: (_) {}, onTapCancel: (_) {}),
+                  ? Div(
+                      style: const Style(width: 300, height: 300, bgColor: Color(0xFF884422)),
+                      event: Event(onTap: (_) {}, onTapCancel: (_) {}),
                     )
                   : const TestBox(width: 0, height: 0),
             );
@@ -469,10 +469,10 @@ void main() {
                 40,
                 // 子项做得很高：滚动位移全程都落在同一个子项盒内，
                 // 距离口径的"移动即取消"帮不上忙，只能靠 drag 接受取消。
-                (i) => ElView(
+                (i) => Div(
                   key: ValueKey('item-$i'),
-                  style: const ElStyle(width: 200, height: 250),
-                  event: ElEvent(onTap: (_) => taps++),
+                  style: const Style(width: 200, height: 250),
+                  event: Event(onTap: (_) => taps++),
                 ),
               ),
             ),
@@ -510,10 +510,10 @@ void main() {
               controller: controller,
               children: List<Widget>.generate(
                 40,
-                (i) => ElView(
+                (i) => Div(
                   key: ValueKey('item-$i'),
-                  style: const ElStyle(width: 200, height: 250),
-                  event: ElEvent(onTap: (_) => taps++),
+                  style: const Style(width: 200, height: 250),
+                  event: Event(onTap: (_) => taps++),
                 ),
               ),
             ),
@@ -533,9 +533,9 @@ void main() {
     var longPresses = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
-          event: ElEvent(
+        Div(
+          style: const Style(width: 100, height: 100),
+          event: Event(
             onTap: (_) => taps++,
             onLongPress: (event) {
               longPresses++;
@@ -562,9 +562,9 @@ void main() {
     var cancels = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
-          event: ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+        Div(
+          style: const Style(width: 100, height: 100),
+          event: Event(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
         ),
       ),
     );
@@ -584,10 +584,10 @@ void main() {
     var cancels = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
-          event: ElEvent(
-            config: ElEventConfig(dragStartDistance: 100),
+        Div(
+          style: const Style(width: 100, height: 100),
+          event: Event(
+            config: EventConfig(dragStartDistance: 100),
             onTapUp: (_) => tapUps++,
             onTap: (_) => taps++,
             onTapCancel: (_) => cancels++,

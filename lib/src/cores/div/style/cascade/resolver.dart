@@ -15,14 +15,14 @@ class StyleResolver {
   const StyleResolver._();
 
   /// 按当前状态与继承样式解析字段。
-  static ElResolvedStyle resolve({
-    required ElStyle? style,
-    required ElResolvedStyle? parent,
+  static ResolvedStyle resolve({
+    required Style? style,
+    required ResolvedStyle? parent,
     required int state,
-    ElInheritedVars? previousVars,
+    InheritedVars? previousVars,
   }) {
     final builder = ResolvedStyleBuilder.fromParent(parent);
-    void apply(ElStyle style) {
+    void apply(Style style) {
       builder.mergeVars(style.vars);
       for (final entry in StyleSpec.of(style).values.entries) {
         FieldSpecs.of(entry.key).write(builder, entry.value);
@@ -42,11 +42,11 @@ class StyleResolver {
   }
 
   /// 当前层显式声明的继承字段，供后代传播时截断。
-  static FieldMask explicitInheritedMask(ElStyle? style) =>
+  static FieldMask explicitInheritedMask(Style? style) =>
       style == null ? FieldMask.empty : FieldMask.and(StyleSpec.of(style).declaredMask, inheritedFieldsMask);
 
   /// 声明树是否通过焦点变体显式要求当前节点可聚焦。
-  static bool hasFocusableVariantOf(ElStyle? style) =>
+  static bool hasFocusableVariantOf(Style? style) =>
       (StyleSpec.variantStatesMaskOf(style) & ((1 << ViewState.focused.index) | (1 << ViewState.focusVisible.index))) !=
       0;
 }

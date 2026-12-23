@@ -15,8 +15,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -43,7 +43,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'alpha beta gamma', key: textKey),
+            child: const Div(child: 'alpha beta gamma', key: textKey),
           ),
         ),
       );

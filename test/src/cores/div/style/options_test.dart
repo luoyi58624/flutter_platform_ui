@@ -5,7 +5,7 @@ import 'package:base_ui/src/cores/div/style/cascade/resolver.dart';
 
 void main() {
   test('局部渲染和文本配置独立合并、复制与清空', () {
-    final options = ElStyleOptions(
+    final options = StyleOptions(
       pixelSnap: true,
       physicalPixels: true,
       repaintBoundary: true,
@@ -14,17 +14,17 @@ void main() {
       transformHitTests: true,
       ignoreSemantics: false,
     );
-    final text = ElTextOptions(locale: Locale('zh'));
-    final style = ElStyle(options: options, textOptions: text);
+    final text = TextOptions(locale: Locale('zh'));
+    final style = Style(options: options, textOptions: text);
     final merged = style.merge(
-      ElStyle(
-        options: ElStyleOptions(pixelSnap: false),
-        textOptions: ElTextOptions(textScaler: TextScaler.noScaling),
+      Style(
+        options: StyleOptions(pixelSnap: false),
+        textOptions: TextOptions(textScaler: TextScaler.noScaling),
       ),
     );
     expect(merged.options, options.copyWith(pixelSnap: false));
     expect(merged.options!.physicalPixels, isTrue);
-    expect(options.merge(ElStyleOptions(physicalPixels: false)), options.copyWith(physicalPixels: false));
+    expect(options.merge(StyleOptions(physicalPixels: false)), options.copyWith(physicalPixels: false));
     expect(options.copyWith(physicalPixels: null), isNot(options));
     expect(merged.textOptions, text.copyWith(textScaler: TextScaler.noScaling));
     expect(merged.options!.filterQuality, FilterQuality.medium);
@@ -34,17 +34,17 @@ void main() {
   });
 
   test('渲染配置不进入级联快照，嵌套变体也不能声明', () {
-    final local = ElStyle(options: ElStyleOptions(pixelSnap: true));
+    final local = Style(options: StyleOptions(pixelSnap: true));
     final resolved = StyleResolver.resolve(style: local, parent: null, state: 0);
     expect(resolved, StyleResolver.resolve(style: null, parent: null, state: 0));
     for (final variant in [
-      ElStyle(onHover: ElStyle(onDark: local)),
-      ElStyle(xs: local),
-      ElStyle(onSelection: local),
-      ElStyle(starting: local),
-      ElStyle(
+      Style(onHover: Style(onDark: local)),
+      Style(xs: local),
+      Style(onSelection: local),
+      Style(starting: local),
+      Style(
         animation: [
-          ElAnimation(keyframes: {0: local, 100: ElStyle()}, animationDuration: Duration(seconds: 1)),
+          Animation(keyframes: {0: local, 100: Style()}, animationDuration: Duration(seconds: 1)),
         ],
       ),
     ]) {

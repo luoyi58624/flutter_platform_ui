@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig, ElPointerEventDetails;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig, PointerEventDetails;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 import 'package:base_ui/src/cores/div/event/dispatcher.dart';
@@ -27,13 +27,13 @@ void main() {
     addTearDown(host.dispose);
     final calls = <String>[];
     for (final i in [0, 1]) {
-      host.dispatchers[i].event = ElEvent(
+      host.dispatchers[i].event = Event(
         onPointerCancel: (_) => calls.add('$i.raw'),
         onTapCancel: (_) => calls.add('$i.tap'),
       );
     }
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (event) => event.eagerGesture(),
     );
     host.dispatch(_down(1, Offset(20, 20)));
@@ -49,7 +49,7 @@ void main() {
     final trace = <String>[];
     final cancelCounts = <int>[];
     var committed = false;
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) {},
       onPointerMove: (_) => trace.add('parent.move'),
       onPointerUp: (_) => trace.add('parent.up'),
@@ -67,8 +67,8 @@ void main() {
       },
       onDragStart: (_) => trace.add('parent.dragStart'),
     );
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onTap: (_) => trace.add('child.tap'),
       onTapUp: (_) => trace.add('child.tapUp'),
       onDragStart: (event) {
@@ -99,8 +99,8 @@ void main() {
     final host = DispatcherTestHost.chain();
     addTearDown(host.dispose);
     final trace = <String>[];
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onPointerUp: (_) => trace.add('rawUp'),
       onTapDown: (_) => trace.add('tapDown'),
       onTapCancel: (_) => trace.add('tapCancel'),
@@ -123,13 +123,13 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final trace = <String>[];
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) => trace.add('rawDown'),
       onPointerCancel: (_) => trace.add('rawCancel'),
       onTapDown: (_) => trace.add('tapDown'),
       onTapCancel: (_) => trace.add('tapCancel'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onTapDown: (event) {
         event.stopPropagation();
         event.eagerGesture(cancelSelfTap: true);
@@ -146,13 +146,13 @@ void main() {
     addTearDown(host.dispose);
     final trace = <String>[];
     var claim = false;
-    host.rootDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (_) {},
       onPointerCancel: (_) => trace.add('pointerCancel'),
       onDragCancel: (_) => trace.add('dragCancel'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onPointerMove: (event) {
         if (claim) {
           event.eagerGesture();
@@ -171,10 +171,10 @@ void main() {
   testWidgets('赢家卸载不复活loser，旧details也不能认领复用编号的新输入', (tester) async {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
-    ElPointerEventDetails? old;
+    PointerEventDetails? old;
     var parentMoves = 0;
-    host.rootDispatcher.event = ElEvent(onPointerMove: (_) => parentMoves++);
-    host.leafDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(onPointerMove: (_) => parentMoves++);
+    host.leafDispatcher.event = Event(
       onPointerDown: (event) {
         old = event;
         event.eagerGesture();
@@ -198,13 +198,13 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final trace = <String>[];
-      host.rootDispatcher.event = ElEvent(
+      host.rootDispatcher.event = Event(
         onScaleStart: (event) => trace.add('scaleStart:${event.pointerCount}'),
         onScaleUpdate: (event) => trace.add('scaleUpdate:${event.pointerCount}'),
         onScaleEnd: (_) => trace.add('scaleEnd'),
       );
-      host.leafDispatcher.event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      host.leafDispatcher.event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (event) {
           event.eagerGesture(allowScaleUpgrade: allowUpgrade);
           trace.add('dragStart');
@@ -233,9 +233,9 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final trace = <String>[];
-    host.rootDispatcher.event = ElEvent(onScaleStart: (_) => trace.add('scaleStart'));
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(onScaleStart: (_) => trace.add('scaleStart'));
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onPointerDown: (event) {
         if (event.pointer == 9) event.eagerGesture();
       },
@@ -262,13 +262,13 @@ void main() {
     addTearDown(host.dispose);
     var childMoves = 0;
     var parentMoves = 0;
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerMove: (event) {
         parentMoves++;
         event.eagerGesture();
       },
     );
-    host.leafDispatcher.event = ElEvent(onPointerMove: (_) => childMoves++);
+    host.leafDispatcher.event = Event(onPointerMove: (_) => childMoves++);
     host.dispatch(_down(10, Offset(20, 20)));
     await tester.pump();
     final first = _move(10, Offset(24, 20), Offset(4, 0));

@@ -34,9 +34,9 @@ Widget _viewBody({required Key pageKey, required String text, required ElSelecti
         child: ElTestPortal(
           child: ElDocsSelection(
             controller: controller,
-            child: ElView(
+            child: Div(
               key: pageKey,
-              style: const ElStyle(width: 400, height: 300, alignment: .topLeft),
+              style: const Style(width: 400, height: 300, alignment: .topLeft),
               child: text,
             ),
           ),
@@ -79,7 +79,7 @@ ElTestPortalState _insert(WidgetTester tester, Key sourceKey, Key overlayKey, St
   final source = tester.element(find.byKey(sourceKey));
   return ElTestPortal.of(source).show(
     builder: (_) => ElDocsSelection(
-      child: ElView(key: overlayKey, style: const ElStyle(width: 180, height: 80), child: text),
+      child: Div(key: overlayKey, style: const Style(width: 180, height: 80), child: text),
     ),
   );
 }

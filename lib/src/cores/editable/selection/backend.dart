@@ -100,7 +100,7 @@ final class _EditableSelectionBackend implements SelectionBackend {
     final box = state._box;
     if (layout == null || box == null) return null;
     // 按完整外壳命中，padding 留白也允许落位、长按移动光标。
-    final bounds = box is ElRenderView ? box.selfHitRect : Offset.zero & box.size;
+    final bounds = box is RenderDiv ? box.selfHitRect : Offset.zero & box.size;
     if (!bounds.contains(box.globalToLocal(global))) return null;
     if (secondary && layout.documentSelectionContains(layout.globalToLocal(global))) return null;
     return SelectionHit(

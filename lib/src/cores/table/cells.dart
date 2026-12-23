@@ -3,8 +3,8 @@ part of 'index.dart';
 // 表格内置的小控件：选择框、展开箭头与排序方向指示。外观全部来自 ElTableStyle。
 
 /// 行内控件独占点击；排序表头仍允许点击冒泡，拖拽换序由表头单独提供。
-ElEvent _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => ElEvent(
-  config: const ElEventConfig(keyboardActivation: .button),
+Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
+  config: const EventConfig(keyboardActivation: .button),
   onTapDown: stopRowTap ? (event) => event.stopPropagation() : null,
   onTap: (event) {
     if (stopRowTap) event.stopPropagation();
@@ -15,19 +15,19 @@ ElEvent _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => ElEv
 /// 行选择框与表头全选框。
 Widget _tableCheckbox(
   ElTableStyle style, {
-  required ElStyle hitStyle,
+  required Style hitStyle,
   required bool checked,
   required bool indeterminate,
   required bool disabled,
   required VoidCallback onPressed,
 }) {
   final active = checked || indeterminate;
-  return ElView(
+  return Div(
     disabled: disabled,
     selected: active,
     style: hitStyle,
     event: disabled ? null : _tableCellEvent(onPressed),
-    semantics: ElSemantics(
+    semantics: Semantics(
       container: true,
       mergeDescendants: true,
       button: true,
@@ -35,20 +35,20 @@ Widget _tableCheckbox(
       selected: active ? true : null,
       onTap: disabled ? null : onPressed,
     ),
-    child: ElView(
+    child: Div(
       style: active ? style.selection.merge(style.selectionActive) : style.selection,
       child: indeterminate
-          ? const ElView(style: ElStyle(width: 8, height: 2, bgColor: Color(0xffffffff)))
+          ? const Div(style: Style(width: 8, height: 2, bgColor: Color(0xffffffff)))
           : checked
-          ? ElView(
-              style: ElStyle(
+          ? Div(
+              style: Style(
                 width: 4,
                 height: 8,
                 margin: const .only(bottom: 2),
                 transform: .rotate(0.7853981633974483),
-                border: const ElBorder.only(
-                  borderRight: ElBorderSide(borderWidth: 1.6, borderColor: Color(0xffffffff)),
-                  borderBottom: ElBorderSide(borderWidth: 1.6, borderColor: Color(0xffffffff)),
+                border: const Border.only(
+                  borderRight: BorderSide(borderWidth: 1.6, borderColor: Color(0xffffffff)),
+                  borderBottom: BorderSide(borderWidth: 1.6, borderColor: Color(0xffffffff)),
                 ),
               ),
             )
@@ -59,16 +59,16 @@ Widget _tableCheckbox(
 
 /// 展开列的箭头按钮。
 Widget _tableExpandArrow(
-  ElStyle style, {
+  Style style, {
   required bool expanded,
   required bool disabled,
   required VoidCallback onPressed,
-}) => ElView(
+}) => Div(
   disabled: disabled,
   selected: expanded,
   style: style,
   event: disabled ? null : _tableCellEvent(onPressed),
-  semantics: ElSemantics(
+  semantics: Semantics(
     container: true,
     mergeDescendants: true,
     button: true,
@@ -76,23 +76,23 @@ Widget _tableExpandArrow(
     selected: expanded ? true : null,
     onTap: disabled ? null : onPressed,
   ),
-  child: ElView(
-    style: ElStyle(
+  child: Div(
+    style: Style(
       width: 7,
       height: 10,
       bgColor: style.color ?? const Color(0xff727984),
       clipPath: const _TableTriangleClipper(AxisDirection.right),
-      transform: expanded ? ElTransform.rotate(math.pi / 2) : null,
-      transition: const [ElTransition.field(ElTransitionField.transform, Duration(milliseconds: 160))],
+      transform: expanded ? Transform.rotate(math.pi / 2) : null,
+      transition: const [Transition.field(TransitionField.transform, Duration(milliseconds: 160))],
     ),
   ),
 );
 
 /// 当前排序列的方向指示，点击排序由整个表头单元格承担。
-Widget _tableSortIndicator(ElStyle style, {required bool ascending}) => ElView(
+Widget _tableSortIndicator(Style style, {required bool ascending}) => Div(
   style: style,
-  child: ElView(
-    style: ElStyle(
+  child: Div(
+    style: Style(
       width: 8,
       height: 5,
       bgColor: style.color ?? const Color(0xff909399),

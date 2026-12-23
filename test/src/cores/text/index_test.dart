@@ -5,16 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Widget host(ElText child) => Directionality(textDirection: .ltr, child: child);
 
-  ElTextPainter painter(WidgetTester tester) {
-    final view = tester.renderObject<ElRenderView>(find.byType(ElView));
+  TextPainter painter(WidgetTester tester) {
+    final view = tester.renderObject<RenderDiv>(find.byType(Div));
     return (view.content as TextEngine).painterForTest;
   }
 
-  testWidgets('普通对象和无样式的监听值由 ElView 直接处理', (tester) async {
+  testWidgets('普通对象和无样式的监听值由 Div 直接处理', (tester) async {
     final source = ValueNotifier<Object?>(42);
     addTearDown(source.dispose);
     await tester.pumpWidget(host(ElText(source)));
-    expect(tester.widget<ElView>(find.byType(ElView)).child, same(source));
+    expect(tester.widget<Div>(find.byType(Div)).child, same(source));
     expect(painter(tester).text!.toPlainText(), '42');
 
     source.value = false;
@@ -43,11 +43,11 @@ void main() {
 
     source.value = badge;
     await tester.pump();
-    expect(tester.widget<ElView>(find.byType(ElView)).child, same(badge));
+    expect(tester.widget<Div>(find.byType(Div)).child, same(badge));
     source.value = null;
     await tester.pump();
     expect(find.byWidget(badge), findsNothing);
-    expect(tester.widget<ElView>(find.byType(ElView)).child, isNull);
+    expect(tester.widget<Div>(find.byType(Div)).child, isNull);
   });
 
   testWidgets('直接传入 InlineSpan 和 rich 构造均保留内联样式', (tester) async {

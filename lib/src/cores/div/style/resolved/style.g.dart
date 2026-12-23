@@ -6,16 +6,16 @@ part of 'style.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElInheritedText {
+mixin _$InheritedText {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElInheritedText || runtimeType != other.runtimeType) {
+    if (other is! InheritedText || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElInheritedText;
+    final $self = this as InheritedText;
     return $self.color == other.color &&
         $self.fontSize == other.fontSize &&
         $self.fontWeight == other.fontWeight &&
@@ -42,7 +42,7 @@ mixin _$ElInheritedText {
 
   @override
   int get hashCode {
-    final $self = this as ElInheritedText;
+    final $self = this as InheritedText;
     return Object.hashAll([
       runtimeType,
       $self.color.hashCode,
@@ -71,16 +71,16 @@ mixin _$ElInheritedText {
   }
 }
 
-mixin _$ElInheritedBox {
+mixin _$InheritedBox {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElInheritedBox || runtimeType != other.runtimeType) {
+    if (other is! InheritedBox || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElInheritedBox;
+    final $self = this as InheritedBox;
     return $self.direction == other.direction &&
         $self.cursor == other.cursor &&
         $self.pointerEvents == other.pointerEvents &&
@@ -90,7 +90,7 @@ mixin _$ElInheritedBox {
 
   @override
   int get hashCode {
-    final $self = this as ElInheritedBox;
+    final $self = this as InheritedBox;
     return Object.hash(
       runtimeType,
       $self.direction.hashCode,
@@ -102,16 +102,16 @@ mixin _$ElInheritedBox {
   }
 }
 
-mixin _$ElResolvedBox {
+mixin _$ResolvedBox {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElResolvedBox || runtimeType != other.runtimeType) {
+    if (other is! ResolvedBox || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElResolvedBox;
+    final $self = this as ResolvedBox;
     return $self.width == other.width &&
         $self.height == other.height &&
         $self.widthFactor == other.widthFactor &&
@@ -142,7 +142,7 @@ mixin _$ElResolvedBox {
 
   @override
   int get hashCode {
-    final $self = this as ElResolvedBox;
+    final $self = this as ResolvedBox;
     return Object.hashAll([
       runtimeType,
       $self.width.hashCode,

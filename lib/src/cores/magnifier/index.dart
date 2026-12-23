@@ -1,6 +1,6 @@
 import '../../components/index.dart' show ElComponentProvider, ElMagnifierBuilder;
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElView, ElStyle;
+import '../div/index.dart' show Div, Style;
 
 /// 可直接用于图片预览。采样点由父级声明，或用 GlobalKey 在局部更新。
 class ElMagnifier extends StatefulWidget {
@@ -32,10 +32,10 @@ class ElMagnifierState extends State<ElMagnifier> {
   @override
   Widget build(BuildContext context) {
     final builder = widget.builder ?? ElComponentProvider.of(context).magnifierBuilder;
-    if (builder == null) return const ElView();
+    if (builder == null) return const Div();
     final lens = builder(context);
-    return ElView(
-      style: ElStyle(width: lens.size.width, height: lens.size.height),
+    return Div(
+      style: Style(width: lens.size.width, height: lens.size.height),
       child: Stack(
         alignment: .topLeft,
         fit: .expand,

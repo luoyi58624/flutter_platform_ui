@@ -15,8 +15,8 @@ class EditingStyle {
     this.spanBuilder,
   });
 
-  final ElStyle? viewStyle;
-  final ElStyle? placeholderStyle;
+  final Style? viewStyle;
+  final Style? placeholderStyle;
   final ElCaretStyle? caretStyle;
   final bool softWrap;
   final double cacheExtent;

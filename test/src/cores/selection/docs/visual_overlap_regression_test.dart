@@ -11,15 +11,15 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: ElTestScaffold(
-          body: ElView(
-            style: ElStyle(alignment: Alignment.center),
-            child: ElView(
-              style: ElStyle(width: 230),
+          body: Div(
+            style: Style(alignment: Alignment.center),
+            child: Div(
+              style: Style(width: 230),
               child: ElDocsSelection(
                 controller: controller,
-                child: const ElView(
+                child: const Div(
                   key: key,
-                  style: ElStyle(padding: .all(1), textAlign: .center, fontSize: 16, lineHeight: 1.5),
+                  style: Style(padding: .all(1), textAlign: .center, fontSize: 16, lineHeight: 1.5),
                   child: 'This is a long text that will wrap into multiple lines to test selection overlap.',
                 ),
               ),
@@ -33,7 +33,7 @@ void main() {
     await tester.pump();
 
     final render = tester.renderObject(find.byKey(key));
-    final rects = selectionParticipantOf((render as ElRenderView))!
+    final rects = selectionParticipantOf((render as RenderDiv))!
         .adjustedSelectionPaintRectsForRange(const TextRange(start: 0, end: 1000));
 
     expect(rects.length, greaterThan(2), reason: '多行文本应该产生多个选区 rect');
@@ -59,30 +59,30 @@ void main() {
     }
   });
 
-  testWidgets('富文本 inline ElView 选区无视觉重叠（同行元素共享行盒）', (tester) async {
+  testWidgets('富文本 inline Div 选区无视觉重叠（同行元素共享行盒）', (tester) async {
     final controller = ElSelectionController();
     const key = Key('rich');
     await tester.pumpWidget(
       ElTestApp(
         home: ElTestScaffold(
-          body: ElView(
-            style: ElStyle(alignment: Alignment.center),
-            child: ElView(
-              style: ElStyle(width: 420),
+          body: Div(
+            style: Style(alignment: Alignment.center),
+            child: Div(
+              style: Style(width: 420),
               child: ElDocsSelection(
                 controller: controller,
-                child: const ElView(
+                child: const Div(
                   key: key,
-                  style: ElStyle(padding: .all(14), color: Color(0xFF2563EB), fontSize: 17, lineHeight: 1.7),
+                  style: Style(padding: .all(14), color: Color(0xFF2563EB), fontSize: 17, lineHeight: 1.7),
                   child: [
                     '这段裸文本继承了父容器的 color 和 fontSize，',
-                    ElView(
-                      style: ElStyle(fontSize: 13, color: Color(0xFF059669)),
-                      child: '这段嵌套 ElView 声明了不同 fontSize',
+                    Div(
+                      style: Style(fontSize: 13, color: Color(0xFF059669)),
+                      child: '这段嵌套 Div 声明了不同 fontSize',
                     ),
                     '，回到父容器样式。',
-                    ElView(
-                      style: ElStyle(fontSize: 13, color: Color(0xFFDC2626)),
+                    Div(
+                      style: Style(fontSize: 13, color: Color(0xFFDC2626)),
                       child: '又一段不同 fontSize 的嵌套',
                     ),
                     '，再回到父容器。',
@@ -99,7 +99,7 @@ void main() {
     await tester.pump();
 
     final render = tester.renderObject(find.byKey(key));
-    final rects = selectionParticipantOf((render as ElRenderView))!
+    final rects = selectionParticipantOf((render as RenderDiv))!
         .adjustedSelectionPaintRectsForRange(const TextRange(start: 0, end: 1000));
 
     expect(rects.length, greaterThan(4), reason: '富文本应该产生多个选区 rect');

@@ -12,15 +12,15 @@ void main() {
     final controller = ElSelectionController();
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: .topLeft),
-          child: ElView(
-            style: ElStyle(width: 1200),
+        home: Div(
+          style: Style(alignment: .topLeft),
+          child: Div(
+            style: Style(width: 1200),
             child: ElDocsSelection(
               controller: controller,
-              child: const ElView(
+              child: const Div(
                 // 对齐文档页根排版：子标题只改字号，行高仍继承 1.5。
-                style: ElStyle(padding: .all(20), fontSize: 16, lineHeight: 1.5),
+                style: Style(padding: .all(20), fontSize: 16, lineHeight: 1.5),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -30,14 +30,14 @@ void main() {
                       title: 'context.elVar<Color>(ElApp.\$primary)',
                       hint: '全局 token：必声明，无回落 · #409eff',
                     ),
-                    ElView(style: ElStyle(height: 8)),
+                    Div(style: Style(height: 8)),
                     _ProbeRow(
                       key: ValueKey('row-2'),
                       id: 'row-2',
                       title: 'context.elVarOrVar(ElRawCheckbox.\$checkedBgColor)',
                       hint: '组件 token：回落全局主色 · #67c23a',
                     ),
-                    ElView(style: ElStyle(height: 8)),
+                    Div(style: Style(height: 8)),
                     _ProbeRow(
                       key: ValueKey('row-3'),
                       id: 'row-3',
@@ -108,19 +108,19 @@ void main() {
     const lowerKey = ValueKey<String>('lower');
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: .topLeft),
+        home: Div(
+          style: Style(alignment: .topLeft),
           child: ElDocsSelection(
             controller: controller,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ElView(style: ElStyle(fontSize: 12, lineHeight: 1.5), child: '上方独立文本'),
+                const Div(style: Style(fontSize: 12, lineHeight: 1.5), child: '上方独立文本'),
                 // 让下方节点的首行带与上方末行带有 1px 交叠；旧 root seam
                 // 算法会把它的 top 从 0 改成 1，直接压缩选区带高度。
-                ElView(
-                  style: ElStyle(transform: ElTransform.translate(0, -1)),
-                  child: ElView(key: lowerKey, style: ElStyle(fontSize: 12, lineHeight: 1.5), child: '下方独立文本'),
+                Div(
+                  style: Style(transform: Transform.translate(0, -1)),
+                  child: Div(key: lowerKey, style: Style(fontSize: 12, lineHeight: 1.5), child: '下方独立文本'),
                 ),
               ],
             ),
@@ -152,17 +152,13 @@ class _ProbeRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const ElView(style: ElStyle(width: 48, height: 48)),
-        const ElView(style: ElStyle(width: 12)),
+        const Div(style: Style(width: 48, height: 48)),
+        const Div(style: Style(width: 12)),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ElView(
-              key: ValueKey<String>('$id-title'),
-              style: const ElStyle(fontSize: 13, softWrap: false),
-              child: title,
-            ),
-            ElView(key: ValueKey<String>('$id-hint'), style: const ElStyle(fontSize: 12, softWrap: false), child: hint),
+            Div(key: ValueKey<String>('$id-title'), style: const Style(fontSize: 13, softWrap: false), child: title),
+            Div(key: ValueKey<String>('$id-hint'), style: const Style(fontSize: 12, softWrap: false), child: hint),
           ],
         ),
       ],

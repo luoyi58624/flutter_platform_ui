@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/painting.dart' show BoxShadow;
 
 import '../../official_widgets.dart';
 

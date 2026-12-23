@@ -20,29 +20,29 @@ void main() {
     ),
   );
 
-  Widget keyTarget(FocusNode node, VoidCallback onPressed, {ElEventConfig? config, bool disabled = false}) {
-    void handleKey(ElKeyEventDetails e) {
+  Widget keyTarget(FocusNode node, VoidCallback onPressed, {EventConfig? config, bool disabled = false}) {
+    void handleKey(KeyEventDetails e) {
       if (e.logicalKey != LogicalKeyboardKey.enter) return;
       e.preventDefault();
       onPressed();
     }
 
-    return ElView(
+    return Div(
       key: key,
       focusNode: node,
       disabled: disabled,
-      event: ElEvent(
-        config: const ElEventConfig(keyboardActivation: .enter).merge(config),
+      event: Event(
+        config: const EventConfig(keyboardActivation: .enter).merge(config),
         onTap: (_) => onPressed(),
         onKeyDown: handleKey,
         onKeyRepeat: handleKey,
       ),
-      style: ElStyle(
+      style: Style(
         width: 120,
         height: 60,
         transition: const [],
         bgColor: Color(0xFF2196F3),
-        onTap: ElStyle(bgColor: Color(0xFFF44336)),
+        onTap: Style(bgColor: Color(0xFFF44336)),
       ),
       child: '重复触发',
     );
@@ -55,7 +55,7 @@ void main() {
   }
 
   Color? colorOf(WidgetTester tester) =>
-      tester.renderObject<ElRenderView>(find.byKey(key)).committedResolvedStyle.box.bgColor;
+      tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle.box.bgColor;
 
   testWidgets('默认首按立即触发，100ms 内重复事件被丢弃且保持消费状态，松开实时恢复', (tester) async {
     final node = focusNode();
@@ -89,7 +89,7 @@ void main() {
     testWidgets('自定义重复间隔按边界生效：$interval', (tester) async {
       final node = focusNode();
       var taps = 0;
-      await host(tester, keyTarget(node, () => taps++, config: ElEventConfig(keyRepeatInterval: interval)));
+      await host(tester, keyTarget(node, () => taps++, config: EventConfig(keyRepeatInterval: interval)));
       await focus(tester, node);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
       await tester.pump(interval - Duration(milliseconds: 1));
@@ -105,7 +105,7 @@ void main() {
   testWidgets('零间隔不限制连续重复，普通点击与新的按下也不等待', (tester) async {
     final node = focusNode();
     var taps = 0;
-    await host(tester, keyTarget(node, () => taps++, config: ElEventConfig(keyRepeatInterval: Duration.zero)));
+    await host(tester, keyTarget(node, () => taps++, config: EventConfig(keyRepeatInterval: Duration.zero)));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     for (var index = 0; index < 4; index++) {
@@ -135,16 +135,16 @@ void main() {
   testWidgets('同一节点不同物理按键分别限流，非激活键的重复回调也生效', (tester) async {
     final node = focusNode();
     final calls = <LogicalKeyboardKey>[];
-    void record(ElKeyEventDetails event) {
+    void record(KeyEventDetails event) {
       calls.add(event.logicalKey);
       event.preventDefault();
     }
 
     await host(
       tester,
-      ElView(
+      Div(
         focusNode: node,
-        event: ElEvent(onKeyDown: record, onKeyRepeat: record),
+        event: Event(onKeyDown: record, onKeyRepeat: record),
       ),
     );
     await focus(tester, node);
@@ -169,16 +169,16 @@ void main() {
     var parentCalls = 0;
     await host(
       tester,
-      ElView(
-        event: ElEvent(
-          config: ElEventConfig(keyRepeatInterval: Duration(milliseconds: 200)),
+      Div(
+        event: Event(
+          config: EventConfig(keyRepeatInterval: Duration(milliseconds: 200)),
           onKeyDown: (_) => parentCalls++,
           onKeyRepeat: (_) => parentCalls++,
         ),
-        child: ElView(
+        child: Div(
           focusNode: node,
-          event: ElEvent(
-            config: ElEventConfig(keyRepeatInterval: Duration.zero),
+          event: Event(
+            config: EventConfig(keyRepeatInterval: Duration.zero),
             onKeyDown: (_) => childCalls++,
             onKeyRepeat: (_) => childCalls++,
           ),
@@ -205,9 +205,9 @@ void main() {
     var repeats = 0;
     await host(
       tester,
-      ElView(
+      Div(
         focusNode: node,
-        event: ElEvent(onKeyRepeat: (_) => repeats++),
+        event: Event(onKeyRepeat: (_) => repeats++),
       ),
     );
     await focus(tester, node);
@@ -228,7 +228,7 @@ void main() {
     final node = focusNode();
     var children = 0;
     var parents = 0;
-    void intercept(ElKeyEventDetails event) {
+    void intercept(KeyEventDetails event) {
       children++;
       event
         ..preventDefault()
@@ -237,11 +237,11 @@ void main() {
 
     await host(
       tester,
-      ElView(
-        event: ElEvent(onKeyDown: (_) => parents++, onKeyRepeat: (_) => parents++),
-        child: ElView(
+      Div(
+        event: Event(onKeyDown: (_) => parents++, onKeyRepeat: (_) => parents++),
+        child: Div(
           focusNode: node,
-          event: ElEvent(onKeyDown: intercept, onKeyRepeat: intercept),
+          event: Event(onKeyDown: intercept, onKeyRepeat: intercept),
         ),
       ),
     );
@@ -266,7 +266,7 @@ void main() {
     await tester.pump(Duration(milliseconds: 10));
     await host(
       tester,
-      keyTarget(node, () => taps += 10, config: ElEventConfig(keyRepeatInterval: Duration(milliseconds: 40))),
+      keyTarget(node, () => taps += 10, config: EventConfig(keyRepeatInterval: Duration(milliseconds: 40))),
     );
     await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
     expect(taps, 11);

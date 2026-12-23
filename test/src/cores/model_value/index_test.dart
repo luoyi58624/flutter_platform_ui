@@ -195,7 +195,7 @@ void main() {
     final changes = <int>[];
     await tester.pumpWidget(_app(_Counter(modelValue: model, onChanged: changes.add)));
     expect(model.listening, isTrue);
-    await tester.pumpWidget(_app(ElView()));
+    await tester.pumpWidget(_app(Div()));
     expect(model.listening, isFalse);
     model.value = 1;
     await tester.pump();
@@ -298,9 +298,9 @@ class _CounterState extends State<_Counter> with ElModelValueMixin<_Counter, int
   @override
   Widget build(BuildContext context) {
     widget.renderedValues?.add(value);
-    return ElView(
-      style: const ElStyle(width: 40, height: 20),
-      event: ElEvent(onTap: (_) => setValue(value + 1)),
+    return Div(
+      style: const Style(width: 40, height: 20),
+      event: Event(onTap: (_) => setValue(value + 1)),
       child: ElText('$value'),
     );
   }

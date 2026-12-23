@@ -33,7 +33,7 @@ ElTreeView(
 
 控制器在 State 中长期持有，卸载树后释放；外部 `focusNode` 由调用方释放。
 
-需要外观时直接传入样式，例如 `ElTreeStyle(row: ElStyle(onSelected: ElStyle(bgColor: Color(0xffeeeeee))))`。焦点装饰放在 `tree.onFocusVisible`，展开指示样式放在 `expand`，行内边距通过 `rowPadding` 调整。
+需要外观时直接传入样式，例如 `ElTreeStyle(row: Style(onSelected: Style(bgColor: Color(0xffeeeeee))))`。焦点装饰放在 `tree.onFocusVisible`，展开指示样式放在 `expand`，行内边距通过 `rowPadding` 调整。
 
 展开指示是指向阅读方向的折线箭头，展开时用 150ms 转向下方。箭头边长取 `expand.iconSize`（默认 12），颜色继承展开控件的文字色，可用 `expand.color` 单独指定。
 

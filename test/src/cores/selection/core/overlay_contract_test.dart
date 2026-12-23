@@ -35,14 +35,14 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         ElTestApp(
-          home: ElView(
-            style: ElStyle(alignment: .topLeft),
-            child: ElView(
-              style: ElStyle(width: 800, height: 600),
+          home: Div(
+            style: Style(alignment: .topLeft),
+            child: Div(
+              style: Style(width: 800, height: 600),
               child: ElDocsSelection(
                 child: ElScroll(
                   controller: controller,
-                  children: [ElView(style: const ElStyle(fontSize: 14, lineHeight: 1.5), child: paragraph * 100)],
+                  children: [Div(style: const Style(fontSize: 14, lineHeight: 1.5), child: paragraph * 100)],
                 ),
               ),
             ),
@@ -51,7 +51,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final textRender = tester.allRenderObjects.whereType<ElRenderView>().firstWhere(
+      final textRender = tester.allRenderObjects.whereType<RenderDiv>().firstWhere(
         (r) => (r.content as TextEngine?) != null,
       );
       final painter = (textRender.content as TextEngine?)!;

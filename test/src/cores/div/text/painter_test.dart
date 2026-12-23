@@ -1,5 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -22,15 +23,15 @@ TextSpan _span(Color color) => TextSpan(
   ],
 );
 
-ElTextPainter _laidOut({double maxWidth = 100}) {
-  final painter = ElTextPainter(text: _span(_black), textDirection: TextDirection.ltr)
+TextPainter _laidOut({double maxWidth = 100}) {
+  final painter = TextPainter(text: _span(_black), textDirection: TextDirection.ltr)
     ..setPlaceholderDimensions(_dims(10))
     ..layout(maxWidth: maxWidth);
   addTearDown(painter.dispose);
   return painter;
 }
 
-Color? _foreground(TextPainter painter) => (painter.text! as TextSpan).style!.foreground?.color;
+Color? _foreground(flutter.TextPainter painter) => (painter.text! as TextSpan).style!.foreground?.color;
 
 class _RecordingCanvas implements Canvas {
   final calls = <Object>[];
@@ -46,7 +47,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('覆盖层复制段落参数、占位尺寸与排版约束，只替换字色并清除文字背景', () {
-    final painter = ElTextPainter(
+    final painter = TextPainter(
       text: const TextSpan(
         text: '选中字色覆盖层需要与正文排版一致',
         style: TextStyle(fontSize: 14, color: _black, backgroundColor: Color(0xFFFFFF00)),
@@ -153,7 +154,7 @@ void main() {
   });
 
   test('测量副本复制文本与段落参数，独立排版并随排版器释放', () {
-    final painter = ElTextPainter(
+    final painter = TextPainter(
       text: _span(_black),
       textAlign: TextAlign.end,
       textDirection: TextDirection.rtl,
@@ -238,12 +239,12 @@ void main() {
           data: MediaQueryData(),
           child: TestFrame(
             alignment: Alignment.topLeft,
-            child: ElView(key: key, style: ElStyle(fontSize: 14), child: '固有尺寸测量文本'),
+            child: Div(key: key, style: Style(fontSize: 14), child: '固有尺寸测量文本'),
           ),
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final painter = (render.content as TextEngine?)!.painterForTest;
     final size = painter.size;
 

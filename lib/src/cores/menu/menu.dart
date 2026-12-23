@@ -6,8 +6,7 @@ import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
 import '../../official_widgets.dart';
-import '../div/index.dart'
-    show ElDimension, ElEvent, ElEventConfig, ElPointerEventDetails, ElRenderView, ElSemantics, ElStyle, ElView;
+import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
 import '../popup/hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
 import '../popup/index.dart';
 import '../scroll/index.dart' show ElScroll;
@@ -73,7 +72,7 @@ class ElMenuItem {
   final List<ElMenuItem> children;
 
   /// 仅覆盖此项展开的子菜单样式。未声明的字段沿用父菜单，不影响当前行或同级分支。
-  /// 例如 `ElMenuStyle(style: ElStyle(width: 180))` 只改变子面板宽度。
+  /// 例如 `ElMenuStyle(style: Style(width: 180))` 只改变子面板宽度。
   final ElMenuStyle? submenuStyle;
 }
 
@@ -138,11 +137,11 @@ class _MenuState extends State<ElMenu> {
   ElMenuStyle get _style => widget.style;
   _MenuState get _root => widget._parent?._root ?? this;
 
-  static const _defaultItem = ElStyle(
+  static const _defaultItem = Style(
     alignment: AlignmentDirectional.centerStart,
-    onFocus: ElStyle(bgColor: Color(0x18000000)),
-    onSelected: ElStyle(bgColor: Color(0x18000000)),
-    onDisabled: ElStyle(opacity: 0.5),
+    onFocus: Style(bgColor: Color(0x18000000)),
+    onSelected: Style(bgColor: Color(0x18000000)),
+    onDisabled: Style(opacity: 0.5),
   );
 
   bool _reserve(ElMenuSlotPolicy? policy, bool Function(ElMenuItem) present) => switch (policy) {
@@ -151,14 +150,14 @@ class _MenuState extends State<ElMenu> {
     _ => widget.items.any(present),
   };
 
-  double _slotWidth(ElStyle? style) => ElStyle.resolveLength(style?.width, double.infinity) ?? style?.iconSize ?? 16;
+  double _slotWidth(Style? style) => Style.resolveLength(style?.width, double.infinity) ?? style?.iconSize ?? 16;
 
-  Widget _slot(Object? icon, ElStyle? style, double width) => ElView(
-    style: ElStyle(width: width),
+  Widget _slot(Object? icon, Style? style, double width) => Div(
+    style: Style(width: width),
     child: icon == null
         ? null
         : ExcludeSemantics(
-            child: ElView(style: style, child: icon),
+            child: Div(style: style, child: icon),
           ),
   );
 
@@ -173,7 +172,7 @@ class _MenuState extends State<ElMenu> {
     final leadingGap = style.leadingGap ?? 0;
     final itemStyle = style.itemStyle ?? _defaultItem;
     final insets = (itemStyle.padding?.horizontal ?? 0) + (itemStyle.margin?.horizontal ?? 0);
-    final shortcutStyle = ElStyle(
+    final shortcutStyle = Style(
       padding: EdgeInsetsDirectional.only(start: style.shortcutGap ?? 0),
       textAlign: .end,
       maxLines: 1,
@@ -189,7 +188,7 @@ class _MenuState extends State<ElMenu> {
         children: [
           if (hasLeading) ...[
             _slot(item.leading, style.leadingStyle, leadingWidth),
-            ElView(style: ElStyle(width: leadingGap)),
+            Div(style: Style(width: leadingGap)),
           ],
           Expanded(
             child: _MenuCell(
@@ -200,24 +199,24 @@ class _MenuState extends State<ElMenu> {
           if (shortcut || shortcutLabel != null)
             _MenuCell(
               shortcut: true,
-              child: shortcutLabel == null ? null : ElView(style: shortcutStyle, child: shortcutLabel),
+              child: shortcutLabel == null ? null : Div(style: shortcutStyle, child: shortcutLabel),
             ),
           if (hasTrailing) _slot(icon, style.trailingStyle, trailingWidth),
         ],
       );
     }
 
-    return ElView(
-      semantics: ElSemantics(container: true, explicitChildNodes: true, role: SemanticsRole.menu),
+    return Div(
+      semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menu),
       style: style.style,
-      event: ElEvent(
+      event: Event(
         onPointerEnter: (_) {
           if (widget.hoverIntent.enterable) widget._parent?._hover?.intent.pointerEntered(open: false);
         },
         onPointerExit: (e) => _leavePanel(e.globalPosition),
       ),
       child: _MenuLayout(
-        fillWidth: ElDimension.parse(style.style?.width) != null,
+        fillWidth: Dimension.parse(style.style?.width) != null,
         minShortcutWidth: style.minShortcutWidth ?? 0,
         child: ElScroll.sliver(
           shrinkWrap: true,
@@ -230,7 +229,7 @@ class _MenuState extends State<ElMenu> {
                 children: [
                   for (var i = 0; i < items.length; i++)
                     if (items[i].isDivider)
-                      ElView(style: style.dividerStyle ?? const ElStyle(height: 1, bgColor: Color(0x20000000)))
+                      Div(style: style.dividerStyle ?? const Style(height: 1, bgColor: Color(0x20000000)))
                     else
                       _buildItem(i, itemStyle, content(items[i])),
                 ],
@@ -274,7 +273,7 @@ class _MenuState extends State<ElMenu> {
     if (!row.mounted || ElPopup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
       // 通过行本身取锚点，语义点击时该行可能还没有焦点。
-      final anchor = (row.findRenderObject() as ElRenderView).eventFocus!.node;
+      final anchor = (row.findRenderObject() as RenderDiv).eventFocus!.node;
       // 子面板的第一行与父菜单的触发行对齐，扣除的是子面板自身的内边距。
       final padding = widget.items[index].submenuStyle?.style?.padding ?? _style.style?.padding;
       final dy =
@@ -333,7 +332,7 @@ class _MenuState extends State<ElMenu> {
     return .handled;
   }
 
-  Widget _buildItem(int index, ElStyle itemStyle, Widget content) {
+  Widget _buildItem(int index, Style itemStyle, Widget content) {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
     final expanded = _open?.index == index;
@@ -348,11 +347,11 @@ class _MenuState extends State<ElMenu> {
         }
       }
 
-      return ElView(
+      return Div(
         disabled: item.disabled,
         selected: expanded,
         style: itemStyle,
-        semantics: ElSemantics(
+        semantics: Semantics(
           container: true,
           mergeDescendants: true,
           role: SemanticsRole.menuItem,
@@ -362,8 +361,8 @@ class _MenuState extends State<ElMenu> {
         ),
         event: item.disabled
             ? null
-            : ElEvent(
-                config: const ElEventConfig(keyboardActivation: .enter),
+            : Event(
+                config: const EventConfig(keyboardActivation: .enter),
                 onTap: (e) {
                   if (e.keyEvent == null && _dismissedPointer == e.pointer) return;
                   activate(enter: e.keyEvent != null);
@@ -413,8 +412,8 @@ class _MenuState extends State<ElMenu> {
     }
 
     if (item.disabled && _open != null) {
-      return ElView(
-        event: ElEvent(
+      return Div(
+        event: Event(
           onPointerEnter: (e) {
             if (!_towardChild(e.globalPosition, e.delta)) _close();
           },
@@ -427,7 +426,7 @@ class _MenuState extends State<ElMenu> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.items.isEmpty) return const ElView(style: ElStyle(width: 0, height: 0));
+    if (widget.items.isEmpty) return const Div(style: Style(width: 0, height: 0));
     // 焦点域只包住本层列表，上下键不会走进其他面板。
     Widget panel = FocusScope(
       node: widget._parent?._nextScope,
@@ -468,7 +467,7 @@ class _MenuState extends State<ElMenu> {
 }
 
 extension _MenuHover on _MenuState {
-  bool _acceptsHover(ElPointerEventDetails event) =>
+  bool _acceptsHover(PointerEventDetails event) =>
       !event.defaultPrevented && (widget.hoverIntent.devices?.contains(event.pointerEvent.kind) ?? true);
 
   void _cancelHover() {
@@ -478,7 +477,7 @@ extension _MenuHover on _MenuState {
     _expiry = null;
   }
 
-  void _enterRow(int index, BuildContext? anchor, ElPointerEventDetails event) {
+  void _enterRow(int index, BuildContext? anchor, PointerEventDetails event) {
     if (!_acceptsHover(event) || event.buttons != 0) return;
     if (_open?.index != index && _towardChild(event.globalPosition, event.delta)) return;
     event.requestFocus();
@@ -496,7 +495,7 @@ extension _MenuHover on _MenuState {
     final config = widget.hoverIntent;
     void open() {
       if (!mounted || !row.mounted || _hover?.index != index) return;
-      final node = (row.findRenderObject() as ElRenderView).eventFocus?.node;
+      final node = (row.findRenderObject() as RenderDiv).eventFocus?.node;
       // 零延迟时焦点请求还在本次事件的微任务队列中。
       if ((config.openDelay > Duration.zero && node?.hasPrimaryFocus != true) ||
           ElPopup.maybeOf(_root.context)?.isOpen == false) {
@@ -597,7 +596,7 @@ class _RenderMenuLayout extends RenderProxyBox {
 
   @override
   void performLayout() {
-    // ElView 将显式宽度扣除 padding 后作为宽松上限；无界时仍需按内容定宽。
+    // Div 将显式宽度扣除 padding 后作为宽松上限；无界时仍需按内容定宽。
     final fill = constraints.hasBoundedWidth && (_fillWidth || constraints.hasTightWidth);
     var title = 0.0;
     var shortcut = 0.0;

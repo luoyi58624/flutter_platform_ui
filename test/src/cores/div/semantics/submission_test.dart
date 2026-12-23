@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,10 +16,10 @@ Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) => Dir
   child: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
-Widget _subject(SemanticsProperties properties) => ElView(
+Widget _subject(SemanticsProperties properties) => Div(
   key: _target,
-  semantics: ElSemantics(container: true, properties: properties),
-  style: const ElStyle(width: 120, height: 60),
+  semantics: Semantics(container: true, properties: properties),
+  style: const Style(width: 120, height: 60),
   child: const TestBox(width: 0, height: 0),
 );
 
@@ -167,7 +168,7 @@ void main() {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Semantics.fromProperties(
+              FlutterSemantics.fromProperties(
                 key: _reference,
                 container: true,
                 properties: spec.properties,
@@ -208,7 +209,7 @@ void main() {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Semantics.fromProperties(
+              FlutterSemantics.fromProperties(
                 key: _reference,
                 container: true,
                 properties: spec.properties,
@@ -243,16 +244,16 @@ void main() {
 
   testWidgets('route scope, route title and live-region updates reach every submitted batch', (tester) async {
     Widget tree(bool live) => _host(
-      ElView(
+      Div(
         key: _target,
-        semantics: ElSemantics(
+        semantics: Semantics(
           container: true,
           explicitChildNodes: true,
           properties: const SemanticsProperties(scopesRoute: true),
         ),
-        child: ElView(
+        child: Div(
           key: _reference,
-          semantics: ElSemantics(
+          semantics: Semantics(
             container: true,
             properties: SemanticsProperties(
               label: live ? 'updated title' : 'title',
@@ -341,9 +342,9 @@ void main() {
     );
     await tester.pumpWidget(
       _host(
-        ElView(
+        Div(
           key: _target,
-          semantics: ElSemantics(container: true, localeForSubtree: const Locale('fr'), properties: properties),
+          semantics: Semantics(container: true, localeForSubtree: const Locale('fr'), properties: properties),
           child: '不应重复朗读',
         ),
       ),
@@ -361,18 +362,18 @@ void main() {
   });
 
   testWidgets('shared declaration resolves LTR and RTL per host and updates inherited direction', (tester) async {
-    final declaration = ElSemantics(container: true, label: '共享');
+    final declaration = Semantics(container: true, label: '共享');
     Widget tree(TextDirection direction) => _host(
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ElView(
-            style: ElStyle(direction: direction),
-            child: ElView(key: _target, semantics: declaration, child: 'visual'),
+          Div(
+            style: Style(direction: direction),
+            child: Div(key: _target, semantics: declaration, child: 'visual'),
           ),
-          ElView(
-            style: ElStyle(direction: direction == .ltr ? .rtl : .ltr),
-            child: ElView(key: _reference, semantics: declaration, child: 'visual'),
+          Div(
+            style: Style(direction: direction == .ltr ? .rtl : .ltr),
+            child: Div(key: _reference, semantics: declaration, child: 'visual'),
           ),
         ],
       ),

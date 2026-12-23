@@ -15,13 +15,13 @@ void main() {
   group('extractOnSelectionPaint', () {
     test('未声明 → empty 共享实例', () {
       expect(extractOnSelectionPaint(null), same(OnSelectionPaint.empty));
-      expect(extractOnSelectionPaint(const ElStyle(bgColor: Color(0xFF112233))), same(OnSelectionPaint.empty));
+      expect(extractOnSelectionPaint(const Style(bgColor: Color(0xFF112233))), same(OnSelectionPaint.empty));
     });
 
     test('base.onSelection 两槽直取', () {
       final result = extractOnSelectionPaint(
-        const ElStyle(
-          onSelection: ElStyle(bgColor: Color(0xFF0078D7), color: Color(0xFFFFFFFF)),
+        const Style(
+          onSelection: Style(bgColor: Color(0xFF0078D7), color: Color(0xFFFFFFFF)),
         ),
       );
       expect(result.bgColor, const Color(0xFF0078D7));
@@ -29,9 +29,9 @@ void main() {
     });
 
     test('dark 嵌套：dark 位命中才激活，且按字段覆盖 base', () {
-      const style = ElStyle(
-        onSelection: ElStyle(bgColor: Color(0xFF111111), color: Color(0xFF222222)),
-        onDark: ElStyle(onSelection: ElStyle(bgColor: Color(0xFF333333))),
+      const style = Style(
+        onSelection: Style(bgColor: Color(0xFF111111), color: Color(0xFF222222)),
+        onDark: Style(onSelection: Style(bgColor: Color(0xFF333333))),
       );
       final light = extractOnSelectionPaint(style);
       expect(light.bgColor, const Color(0xFF111111));
@@ -42,25 +42,25 @@ void main() {
     });
 
     test('变体优先级：表序后者覆盖前者（dark 压 hovered）', () {
-      const style = ElStyle(
-        onHover: ElStyle(onSelection: ElStyle(bgColor: Color(0xFF444444))),
-        onDark: ElStyle(onSelection: ElStyle(bgColor: Color(0xFF555555))),
+      const style = Style(
+        onHover: Style(onSelection: Style(bgColor: Color(0xFF444444))),
+        onDark: Style(onSelection: Style(bgColor: Color(0xFF555555))),
       );
       final result = extractOnSelectionPaint(style, stateBits: _bit(ViewState.hovered) | _bit(ViewState.dark));
       expect(result.bgColor, const Color(0xFF555555));
     });
 
     test('stateBits=0 时嵌套声明不激活（无状态机宿主口径）', () {
-      const style = ElStyle(
-        onDark: ElStyle(onSelection: ElStyle(bgColor: Color(0xFF666666))),
+      const style = Style(
+        onDark: Style(onSelection: Style(bgColor: Color(0xFF666666))),
       );
       expect(extractOnSelectionPaint(style), same(OnSelectionPaint.empty));
     });
 
     test('layout / 未消费 paint 字段静默忽略，零 assert', () {
       final result = extractOnSelectionPaint(
-        ElStyle(
-          onSelection: ElStyle(
+        Style(
+          onSelection: Style(
             bgColor: const Color(0xFF0078D7),
             padding: .all(16),
             width: 200,
@@ -76,9 +76,9 @@ void main() {
 
   group('OnSelectionPaintMemo', () {
     test('输入不变复用同一结果实例；stateBits 变化重算', () {
-      const style = ElStyle(
-        onSelection: ElStyle(bgColor: Color(0xFF111111)),
-        onDark: ElStyle(onSelection: ElStyle(bgColor: Color(0xFF222222))),
+      const style = Style(
+        onSelection: Style(bgColor: Color(0xFF111111)),
+        onDark: Style(onSelection: Style(bgColor: Color(0xFF222222))),
       );
       final memo = OnSelectionPaintMemo();
       final a = memo.resolve(style);
@@ -92,8 +92,8 @@ void main() {
     test('style identity 变化重算（值等不共享）', () {
       final memo = OnSelectionPaintMemo();
       // 非 const 构造保证两实例 identity 不同。
-      final s1 = ElStyle(onSelection: ElStyle(bgColor: Color(0xFF111111 + 0)));
-      final s2 = ElStyle(onSelection: ElStyle(bgColor: Color(0xFF111111 + 0)));
+      final s1 = Style(onSelection: Style(bgColor: Color(0xFF111111 + 0)));
+      final s2 = Style(onSelection: Style(bgColor: Color(0xFF111111 + 0)));
       final a = memo.resolve(s1);
       final b = memo.resolve(s2);
       expect(a.bgColor, b.bgColor);

@@ -1,6 +1,7 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
 import 'package:base_ui/src/cores/editable/rendering/line.dart';
+import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../selection/support/el_test_app.dart';
@@ -17,16 +18,16 @@ Future<EditorProbe> _pump(
   addTearDown(editor.dispose);
   await tester.pumpWidget(
     ElTestApp(
-      home: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
-        child: ElView(
-          style: ElStyle(width: 240, height: 120),
+      home: Div(
+        style: Style(alignment: Alignment.topLeft),
+        child: Div(
+          style: Style(width: 240, height: 120),
           child: editor.editor(
             retainSelectionOnBlur: true,
             selectionExtendToLineEnd: selectionExtendToLineEnd,
             selectionRadius: selectionRadius,
             style: EditingStyle(
-              viewStyle: const ElStyle(fontSize: 16).merge(style.viewStyle),
+              viewStyle: const Style(fontSize: 16).merge(style.viewStyle),
               placeholderStyle: style.placeholderStyle,
               caretStyle: style.caretStyle,
             ),
@@ -45,7 +46,7 @@ List<RenderEditableLine> _lines(WidgetTester tester) =>
       ..sort((a, b) => a.index.compareTo(b.index));
 
 double _spaceWidth(RenderEditableLine line) {
-  final painter = TextPainter(
+  final painter = flutter.TextPainter(
     text: TextSpan(text: ' ', style: line.scope.config.style),
     textDirection: line.scope.config.direction,
     textScaler: line.scope.config.scaler,
@@ -63,7 +64,7 @@ void main() {
           tester,
           text: text,
           style: EditingStyle(
-            viewStyle: ElStyle(direction: direction),
+            viewStyle: Style(direction: direction),
             caretStyle: const ElCaretStyle(width: 4),
           ),
         );
@@ -112,7 +113,7 @@ void main() {
         final editor = await _pump(
           tester,
           text: 'abc אבגד\nאב\nxyz אב',
-          style: EditingStyle(viewStyle: ElStyle(direction: direction)),
+          style: EditingStyle(viewStyle: Style(direction: direction)),
           selectionExtendToLineEnd: extend,
           selectionRadius: 1000,
         );
@@ -173,15 +174,15 @@ void main() {
     final size = first.size;
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
-          child: ElView(
-            style: ElStyle(width: 240, height: 120),
+        home: Div(
+          style: Style(alignment: Alignment.topLeft),
+          child: Div(
+            style: Style(width: 240, height: 120),
             child: editor.editor(
               retainSelectionOnBlur: true,
               selectionExtendToLineEnd: true,
               selectionRadius: 6,
-              style: const EditingStyle(viewStyle: ElStyle(fontSize: 16)),
+              style: const EditingStyle(viewStyle: Style(fontSize: 16)),
             ),
           ),
         ),

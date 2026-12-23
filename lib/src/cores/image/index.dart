@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import '../../official_widgets.dart';
 import '../div/event/event.dart';
-import '../div/index.dart' show ElView, ElStyle;
+import '../div/index.dart' show Div, Style;
 import 'provider_resolver_stub.dart' if (dart.library.io) 'provider_resolver_io.dart' as image_provider_resolver;
 import 'render/image.dart';
 import 'sized_image.dart';
@@ -178,10 +178,10 @@ class ElImageView extends StatefulWidget {
   final FilterQuality filterQuality;
 
   /// 用于 userSelect 继承判断。
-  final ElStyle? style;
+  final Style? style;
 
   /// 图片自身的指针与点击事件；未配置时不创建事件分发器。
-  final ElEvent? event;
+  final Event? event;
 
   /// 是否禁用图片交互，禁用时取消进行中的输入。
   final bool disabled;
@@ -256,8 +256,8 @@ class _ImageState extends State<ElImageView> {
       _ImagePhase.ready => null,
     };
     if (overlay == null) return raw;
-    return ElView(
-      style: ElStyle(width: widget.width, height: widget.height),
+    return Div(
+      style: Style(width: widget.width, height: widget.height),
       child: Stack(
         fit: StackFit.passthrough,
         children: [

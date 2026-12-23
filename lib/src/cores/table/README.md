@@ -1,6 +1,6 @@
 # ElTableView
 
-行内操作由应用通过 `ElView` 和 `ElEvent` 组合。
+行内操作由应用通过 `Div` 和 `Event` 组合。
 
 导入 `package:base_ui/base_ui.dart`。表格提供三个主 API。
 
@@ -28,11 +28,11 @@ final controller = ElTableController(
     ElTableColumn(
       prop: 'score', title: '得分', sort: true,
       formatter: (value, cell) => '$value 分',
-      cellStyleBuilder: (cell) => const ElStyle(color: Color(0xff2196f3)),
+      cellStyleBuilder: (cell) => const Style(color: Color(0xff2196f3)),
     ),
     ElTableColumn(
       key: 'actions', title: '操作',
-      slotBuilder: (_, cell) => ElView(event: ElEvent(onTap: (_) {}), child: '查看 ${cell.row['name']}'),
+      slotBuilder: (_, cell) => Div(event: Event(onTap: (_) {}), child: '查看 ${cell.row['name']}'),
     ),
   ],
 );
@@ -77,7 +77,7 @@ ElTableView(
     onRowTap: (row) => debugPrint('${row.rowKey}'),
   ),
 );
-ElView(event: ElEvent(onTap: (_) => controller.selectAll()), child: '全选');
+Div(event: Event(onTap: (_) => controller.selectAll()), child: '全选');
 ```
 
 | 控制器 API | 用途 |

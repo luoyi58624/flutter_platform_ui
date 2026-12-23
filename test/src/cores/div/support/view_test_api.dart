@@ -1,12 +1,12 @@
 export 'package:base_ui/src/cores/div/event/event.dart' show EventDetailsAccess;
 export 'package:base_ui/src/cores/div/event/dispatcher.dart';
 export 'package:base_ui/src/cores/div/event/drag_pointer_lock.dart';
-export 'package:base_ui/src/cores/div/element/element.dart' show ElViewElement;
+export 'package:base_ui/src/cores/div/element/element.dart' show DivElement;
 export 'package:base_ui/src/cores/div/index.dart';
 export 'package:base_ui/src/cores/div/render/box_painter.dart';
 export 'package:base_ui/src/cores/div/render/content_sizes.dart';
 export 'package:base_ui/src/cores/div/render/scroll_cursor_freeze.dart';
-export 'package:base_ui/src/cores/div/render/view.dart';
+export 'package:base_ui/src/cores/div/render/div.dart';
 export 'package:base_ui/src/cores/div/style/style.dart';
 export 'package:base_ui/src/cores/div/style/animation/driver.dart';
 export 'package:base_ui/src/cores/div/style/animation/field_animation.dart';

@@ -1,4 +1,4 @@
-import '../cores/div/index.dart' show ElStyle, ElView;
+import '../cores/div/index.dart' show Style, Div;
 import '../extensions/style.dart' show ElStyleLoadingExt;
 import '../official_widgets.dart';
 
@@ -7,7 +7,7 @@ import '../official_widgets.dart';
 /// 按压缩放和旋转分层设置，避免同时改变同一节点的变换：
 /// ```dart
 /// Button(
-///   style: const ElStyle().withTapScale(),
+///   style: const Style().withTapScale(),
 ///   onTap: (_) => refresh(),
 ///   child: LoadingWidget(child: icon),
 /// )
@@ -30,8 +30,8 @@ class LoadingWidget extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: const ElStyle().withLoading(enabled: enabled, duration: duration),
+  Widget build(BuildContext context) => Div(
+    style: const Style().withLoading(enabled: enabled, duration: duration),
     child: child,
   );
 }

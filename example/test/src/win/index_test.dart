@@ -74,9 +74,9 @@ void main() {
     final items = find.byType(ElBoxSelectable);
     final tiles = tester.widgetList<ElBoxSelectable>(items).toList();
     final renders = tester
-        .renderObjectList<ElRenderView>(
+        .renderObjectList<RenderDiv>(
           find.byWidgetPredicate(
-            (w) => w is ElView && w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('desktop-'),
+            (w) => w is Div && w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('desktop-'),
           ),
         )
         .toList();

@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/animation.dart' as flutter show Animation;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -6,17 +7,17 @@ import '../div/support/el_test_app.dart';
 class _Probe extends ElPopupTransition {
   const _Probe(this.onBuild, {this.onContent}) : super(duration: const Duration(milliseconds: 200));
 
-  final void Function(BuildContext, Animation<double>) onBuild;
-  final void Function(BuildContext, Animation<double>)? onContent;
+  final void Function(BuildContext, flutter.Animation<double>) onBuild;
+  final void Function(BuildContext, flutter.Animation<double>)? onContent;
 
   @override
-  Widget build(BuildContext context, Animation<double> animation, Widget child) {
+  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) {
     onBuild(context, animation);
     return child;
   }
 
   @override
-  Widget buildContent(BuildContext context, Animation<double> animation, Widget child) {
+  Widget buildContent(BuildContext context, flutter.Animation<double> animation, Widget child) {
     onContent?.call(context, animation);
     return child;
   }
@@ -24,8 +25,8 @@ class _Probe extends ElPopupTransition {
 
 void main() {
   const panel = ValueKey('panel');
-  const trigger = ElView(style: ElStyle(width: 40, height: 32));
-  const box = ElView(key: panel, style: ElStyle(width: 180, height: 100));
+  const trigger = Div(style: Style(width: 40, height: 32));
+  const box = Div(key: panel, style: Style(width: 180, height: 100));
   final finder = find.byKey(panel);
 
   Future<ElPopupState> open(WidgetTester tester, ElPopupTransition transition) async {
@@ -67,7 +68,7 @@ void main() {
     final key = GlobalKey<ElPopupState>();
     var shells = 0;
     var contents = 0;
-    Animation<double>? outer;
+    flutter.Animation<double>? outer;
     double? progress;
     await tester.pumpWidget(
       ElTestApp(
@@ -113,7 +114,7 @@ void main() {
 
   testWidgets('指针换位置时两层共用 State，退场与进场进度独立', (tester) async {
     final key = GlobalKey<ElPopupState>();
-    final frames = <Animation<double>>{};
+    final frames = <flutter.Animation<double>>{};
     final contentFrames = <Offset, double>{};
     await tester.pumpWidget(
       ElTestApp(
@@ -205,12 +206,12 @@ void main() {
         ElTestApp(
           home: MediaQuery(
             data: MediaQueryData(size: const Size(800, 600), disableAnimations: reduced),
-            child: ElView(
-              style: ElStyle(alignment: Alignment.center),
+            child: Div(
+              style: Style(alignment: Alignment.center),
               child: ElPopup(
                 key: key,
                 transition: const .connected(),
-                builder: (_) => const ElView(key: panel, style: ElStyle(width: 400, height: 240)),
+                builder: (_) => const Div(key: panel, style: Style(width: 400, height: 240)),
                 child: trigger,
               ),
             ),
@@ -221,15 +222,15 @@ void main() {
       await tester.pump();
       Rect frame() => Rect.fromPoints(tester.getTopLeft(finder), tester.getBottomRight(finder));
       final opacity = find
-          .ancestor(of: finder, matching: find.byWidgetPredicate((w) => w is ElView && w.style?.opacity != null))
+          .ancestor(of: finder, matching: find.byWidgetPredicate((w) => w is Div && w.style?.opacity != null))
           .first;
       expect(frame().size, reduced ? const Size(400, 240) : const Size(40, 32));
       // 覆盖 20% 视口，时长达到 1.5 倍上限。
       final base = Duration(milliseconds: reduced ? 125 : 225);
       await tester.pump(base);
-      expect(tester.widget<ElView>(opacity).style!.opacity, closeTo(const Cubic(0, 0, .2, 1).transform(2 / 3), .002));
+      expect(tester.widget<Div>(opacity).style!.opacity, closeTo(const Cubic(0, 0, .2, 1).transform(2 / 3), .002));
       await tester.pump(base ~/ 2);
-      expect(tester.widget<ElView>(opacity).style!.opacity, 1);
+      expect(tester.widget<Div>(opacity).style!.opacity, 1);
       expect(frame().size, const Size(400, 240));
       key.currentState!.close();
       await tester.pump();

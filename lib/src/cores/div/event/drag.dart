@@ -19,7 +19,7 @@ extension _DragEvents on EventDispatcher {
     if (details.propagationStopped && outside != null) route._drags?.stopStart(outside);
   }
 
-  ElDragEventDetails _updateDrag(PointerEvent input, Offset delta, ElDragEventDetails? previous) {
+  DragEventDetails _updateDrag(PointerEvent input, Offset delta, DragEventDetails? previous) {
     final drag = _drag!;
     drag.position = EventDispatcher._pointerPosition(input);
     drag.offset += drag.project(delta);
@@ -65,7 +65,7 @@ extension _DragEvents on EventDispatcher {
     return details.propagationStopped;
   }
 
-  ElDragEventDetails _dragDownDetails(PointerEvent input) => ElDragEventDetails(
+  DragEventDetails _dragDownDetails(PointerEvent input) => DragEventDetails(
     originalEvent: input,
     globalPosition: input.position,
     localPosition: _local(input.position),
@@ -73,7 +73,7 @@ extension _DragEvents on EventDispatcher {
     pointerCount: activePointerCount,
   );
 
-  ElDragEventDetails _dragDetails(
+  DragEventDetails _dragDetails(
     PointerEvent input, {
     _Drag? drag,
     Offset delta = Offset.zero,
@@ -85,7 +85,7 @@ extension _DragEvents on EventDispatcher {
     final own = drag.project(delta);
     final rest = drag.project(remaining ?? delta);
     final v = drag.project(velocity);
-    return ElDragEventDetails(
+    return DragEventDetails(
       originalEvent: input,
       globalPosition: position,
       localPosition: _local(position),
@@ -165,7 +165,7 @@ final class _RouteDrags {
   void begin(List<EventDispatcher> hosts, List<EventDispatcher> path) {
     final input = route.down;
     candidates = hosts;
-    final downDetails = <EventDispatcher, ElDragEventDetails>{};
+    final downDetails = <EventDispatcher, DragEventDetails>{};
     // 回调可能同步移除自己。只用稳定的命中顺序计算截断边界，不能按变化后的候选下标裁剪。
     final stop = _Route._bubble(
       path,
@@ -285,7 +285,7 @@ final class _RouteDrags {
     if (velocity == Offset.zero || candidates.isEmpty) return false;
     final moved = route.moved;
     var flung = false;
-    ElDragEventDetails? previous;
+    DragEventDetails? previous;
     for (final host in candidates.toList()) {
       if (!host._live || host._drag != null) continue;
       final skipped = _skipped?[host];

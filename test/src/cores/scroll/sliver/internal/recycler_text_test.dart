@@ -70,19 +70,19 @@ class _TextItemState extends State<_TextItem> {
   }
 }
 
-class _TextView extends ElView {
+class _TextView extends Div {
   _TextView(this.trace, {double? height})
     : super(
         key: trace.key,
         child: trace.text,
-        style: ElStyle(height: height, fontSize: 16, padding: .all(8)),
-        semantics: ElSemantics(container: true),
+        style: Style(height: height, fontSize: 16, padding: .all(8)),
+        semantics: Semantics(container: true),
       );
 
   final _Trace trace;
 
   @override
-  void updateRenderObject(BuildContext context, ElRenderView renderObject) {
+  void updateRenderObject(BuildContext context, RenderDiv renderObject) {
     trace.updates++;
     super.updateRenderObject(context, renderObject);
   }
@@ -107,7 +107,7 @@ void _expectUnchanged(WidgetTester tester, _Trace trace, _Snapshot before) {
   expect(after.widget, same(before.widget));
   expect(after.render, same(before.render));
   expect(after.builds, before.builds, reason: '文本通知和序号换绑不能重建固定业务结构。');
-  expect(after.updates, before.updates, reason: '纯文本更新不能经过整个 ElView 的配置更新。');
+  expect(after.updates, before.updates, reason: '纯文本更新不能经过整个 Div 的配置更新。');
   expect(tester.getSemantics(find.byKey(trace.key)).label, trace.text.value);
 }
 
@@ -183,7 +183,7 @@ class _Fixture {
   }
 
   Future<void> unmount() async {
-    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     expect(traces.every((trace) => trace.disposed), isTrue);
     records.value = [];
     await tester.pump();
@@ -194,7 +194,7 @@ class _Fixture {
 
 void main() {
   for (final layout in _Layout.values) {
-    testWidgets('${layout.name} 换绑和数据通知走 ElView 文本快路径，固定视图不更新配置', (tester) async {
+    testWidgets('${layout.name} 换绑和数据通知走 Div 文本快路径，固定视图不更新配置', (tester) async {
       final fixture = _Fixture(tester, layout, fixedHeight: true);
       await fixture.mount();
       final initial = {for (final trace in fixture.traces) trace: _snapshot(tester, trace)};
@@ -221,7 +221,7 @@ void main() {
       await fixture.unmount();
     });
 
-    testWidgets('${layout.name} ElView 文本直接变高和收缩会重新布局，保留原视图与起点', (tester) async {
+    testWidgets('${layout.name} Div 文本直接变高和收缩会重新布局，保留原视图与起点', (tester) async {
       final fixture = _Fixture(tester, layout);
       await fixture.mount();
       final first = fixture.traceAt(0);

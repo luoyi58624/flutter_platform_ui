@@ -9,7 +9,8 @@ import 'package:base_ui/src/cores/div/style/inheritance/inheritable_node.dart';
 import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:base_ui/src/cores/div/style/internal/bit_mask.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/painting.dart' as flutter show BoxShadow, LinearGradient;
+import 'package:flutter/rendering.dart' hide Border, BorderSide, BorderStyle, BoxShadow;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -29,16 +30,16 @@ Widget _app(Widget child) => ElTestApp(
   home: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
-const _instant = [ElTransition.all(Duration.zero)];
+const _instant = [Transition.all(Duration.zero)];
 
 const _darkSurface = Color(0xFF1E293B);
 
 const _darkText = Color(0xFFE2E8F0);
 
-const _darkBase = ElStyle(bgColor: _darkSurface, color: _darkText);
+const _darkBase = Style(bgColor: _darkSurface, color: _darkText);
 
-Widget _box(Key key, ElStyle style) {
-  return ElView(
+Widget _box(Key key, Style style) {
+  return Div(
     key: key,
     style: style.copyWith(
       width: style.width ?? 96,
@@ -111,7 +112,7 @@ class _InheritStub implements InheritableNode {
   _InheritStub({this.children = const [], this.themeMaskToBlock = FieldMask.empty});
 
   @override
-  ElResolvedStyle? get committedResolvedStyle => null;
+  ResolvedStyle? get committedResolvedStyle => null;
 
   /// **T11**：test stub 显式空集 → mask 恒 0（走 default fold 也是 0，直写省
   /// 一次 iterable 遍历）。
@@ -122,7 +123,7 @@ class _InheritStub implements InheritableNode {
 
   final List<_InheritStub> children;
 
-  final List<Set<ElTransitionField>> reresolveCalls = <Set<ElTransitionField>>[];
+  final List<Set<TransitionField>> reresolveCalls = <Set<TransitionField>>[];
   final List<FieldMask> themeAnimationMaskCalls = <FieldMask>[];
 
   @override
@@ -133,13 +134,13 @@ class _InheritStub implements InheritableNode {
   }
 
   @override
-  void reresolveVarsFromInheritance(ElResolvedStyle? newParentResolved) {
+  void reresolveVarsFromInheritance(ResolvedStyle? newParentResolved) {
     visitInheritableChildren((child) => child.reresolveVarsFromInheritance(newParentResolved));
   }
 
   @override
   FieldMask reresolveFromInheritance(
-    ElResolvedStyle? newParentResolved,
+    ResolvedStyle? newParentResolved,
     FieldMask changedMask, {
     FieldMask inheritedThemeAnimationMask = FieldMask.empty,
   }) {
@@ -155,22 +156,22 @@ Widget _hitOverflowBoundsApp(Widget child) {
   );
 }
 
-/// 用户侧宿主范本：render 层手动持有 ElRenderView，收尾自己 dispose
+/// 用户侧宿主范本：render 层手动持有 RenderDiv，收尾自己 dispose
 class _HostWidget extends LeafRenderObjectWidget {
   const _HostWidget({super.key, required this.create});
 
-  final ElRenderView Function() create;
+  final RenderDiv Function() create;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderHost(create());
 }
 
 class _RenderHost extends RenderProxyBox {
-  _RenderHost(ElRenderView label) {
+  _RenderHost(RenderDiv label) {
     child = label;
   }
 
-  ElRenderView get label => child! as ElRenderView;
+  RenderDiv get label => child! as RenderDiv;
 
   @override
   void dispose() {
@@ -181,11 +182,11 @@ class _RenderHost extends RenderProxyBox {
   }
 }
 
-Widget _tree(ElRenderView Function() create, {ElStyle? ancestorStyle}) {
+Widget _tree(RenderDiv Function() create, {Style? ancestorStyle}) {
   return Directionality(
     textDirection: TextDirection.ltr,
     child: TestFrame(
-      child: ElView(
+      child: Div(
         style: ancestorStyle,
         // LeafRenderObjectWidget 同类型复用 element 时不会重跑 createRenderObject，
         // create 闭包会被静默忽略——每次 pump 强制重挂，保证拿到本轮构造的 render
@@ -195,7 +196,7 @@ Widget _tree(ElRenderView Function() create, {ElStyle? ancestorStyle}) {
   );
 }
 
-ElRenderView _label(WidgetTester tester) => tester.renderObject<_RenderHost>(find.byType(_HostWidget)).label;
+RenderDiv _label(WidgetTester tester) => tester.renderObject<_RenderHost>(find.byType(_HostWidget)).label;
 
 void main() {
   _shadowExtensionTests();
@@ -207,7 +208,7 @@ void main() {
       ),
     );
 
-    ElRenderView viewOf(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Future<void> pumpExample(WidgetTester tester, Widget child) async {
       await tester.pumpWidget(shell(child));
@@ -237,76 +238,76 @@ void main() {
             children: [
               _box(
                 radiusKey,
-                const ElStyle(
+                const Style(
                   borderRadius: .zero,
-                  onHover: ElStyle(borderRadius: BorderRadius.all(Radius.elliptical(16, 16))),
+                  onHover: Style(borderRadius: BorderRadius.all(Radius.elliptical(16, 16))),
                 ),
               ),
               _box(
                 roundKey,
-                ElStyle(
+                Style(
                   borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-                  onHover: const ElStyle(borderRadius: BorderRadius.all(Radius.circular(20))),
+                  onHover: const Style(borderRadius: BorderRadius.all(Radius.circular(20))),
                 ),
               ),
               _box(
                 circleKey,
-                ElStyle(
+                Style(
                   borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-                  onHover: const ElStyle(clipPath: ShapeBorderClipper(shape: CircleBorder())),
+                  onHover: const Style(clipPath: ShapeBorderClipper(shape: CircleBorder())),
                 ),
               ),
               _box(
                 borderKey,
-                ElStyle(
-                  border: .all(borderWidth: 0, borderStyle: ElBorderStyle.none),
+                Style(
+                  border: .all(borderWidth: 0, borderStyle: BorderStyle.none),
                   borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-                  onHover: ElStyle(border: .all(borderColor: const Color(0xFF3B82F6), borderWidth: 2)),
+                  onHover: Style(border: .all(borderColor: const Color(0xFF3B82F6), borderWidth: 2)),
                 ),
               ),
               _box(
                 borderBottomKey,
-                const ElStyle(
-                  border: .only(borderBottom: ElBorderSide.none),
+                const Style(
+                  border: .only(borderBottom: BorderSide.none),
                   borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-                  onHover: ElStyle(
-                    border: .only(borderBottom: ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
+                  onHover: Style(
+                    border: .only(borderBottom: BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
                   ),
                 ),
               ),
               _box(
                 shadowKey,
-                const ElStyle(
-                  boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
-                  onHover: ElStyle(
-                    boxShadow: [BoxShadow(color: Color(0x403B82F6), blurRadius: 20, offset: Offset(0, 8))],
+                const Style(
+                  boxShadow: [flutter.BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
+                  onHover: Style(
+                    boxShadow: [flutter.BoxShadow(color: Color(0x403B82F6), blurRadius: 20, offset: Offset(0, 8))],
                   ),
                 ),
               ),
               _box(
                 multiShadowKey,
-                const ElStyle(
-                  boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2))],
-                  onHover: ElStyle(
+                const Style(
+                  boxShadow: [flutter.BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2))],
+                  onHover: Style(
                     boxShadow: [
-                      BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2)),
-                      BoxShadow(color: Color(0x403B82F6), blurRadius: 16, offset: Offset(0, 6)),
+                      flutter.BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2)),
+                      flutter.BoxShadow(color: Color(0x403B82F6), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                 ),
               ),
               _box(
                 clipKey,
-                const ElStyle(
+                const Style(
                   clipBehavior: Clip.none,
-                  onHover: ElStyle(clipBehavior: Clip.hardEdge),
+                  onHover: Style(clipBehavior: Clip.hardEdge),
                 ),
               ),
               _box(
                 outlineKey,
-                const ElStyle(
-                  onHover: ElStyle(
-                    outline: ElOutline(outlineColor: Color(0xFF3B82F6), outlineWidth: 2.5, outlineOffset: 3),
+                const Style(
+                  onHover: Style(
+                    outline: Outline(outlineColor: Color(0xFF3B82F6), outlineWidth: 2.5, outlineOffset: 3),
                   ),
                 ),
               ),
@@ -340,7 +341,7 @@ void main() {
         expect(viewOf(tester, borderKey).committedResolvedStyle.box.border!.borderTop.borderWidth, 2);
         expect(viewOf(tester, borderBottomKey).committedResolvedStyle.box.border!.borderBottom.borderWidth, 2);
         expect(
-          (viewOf(tester, shadowKey).committedResolvedStyle.box.boxShadow as List<BoxShadow>).single.blurRadius,
+          (viewOf(tester, shadowKey).committedResolvedStyle.box.boxShadow as List<flutter.BoxShadow>).single.blurRadius,
           20,
         );
         expect(viewOf(tester, multiShadowKey).committedResolvedStyle.box.boxShadow, hasLength(2));
@@ -351,13 +352,13 @@ void main() {
       testWidgets('zero-width border with radius is not painted as a Flutter hairline border', (tester) async {
         await pumpExample(
           tester,
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 80,
               height: 40,
               bgColor: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-              border: .only(borderBottom: ElBorderSide(borderColor: Color(0x00000000), borderWidth: 0)),
+              border: .only(borderBottom: BorderSide(borderColor: Color(0x00000000), borderWidth: 0)),
             ),
           ),
         );
@@ -369,17 +370,17 @@ void main() {
         const key = ValueKey('decoration-animated-border-bottom');
         await pumpExample(
           tester,
-          ElView(
+          Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               width: 96,
               height: 64,
               bgColor: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-              border: .only(borderBottom: ElBorderSide(borderColor: Color(0x00000000), borderWidth: 0)),
-              transition: const [ElTransition.all(Duration(milliseconds: 250))],
-              onHover: const ElStyle(
-                border: .only(borderBottom: ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
+              border: .only(borderBottom: BorderSide(borderColor: Color(0x00000000), borderWidth: 0)),
+              transition: const [Transition.all(Duration(milliseconds: 250))],
+              onHover: const Style(
+                border: .only(borderBottom: BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
               ),
             ),
           ),
@@ -400,17 +401,17 @@ void main() {
         const key = ValueKey('decoration-border-side-none-bottom');
         await pumpExample(
           tester,
-          const ElView(
+          const Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               width: 96,
               height: 64,
               bgColor: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
-              border: .only(borderBottom: ElBorderSide.none),
-              transition: [ElTransition.all(Duration(milliseconds: 250))],
-              onHover: ElStyle(
-                border: .only(borderBottom: ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
+              border: .only(borderBottom: BorderSide.none),
+              transition: [Transition.all(Duration(milliseconds: 250))],
+              onHover: Style(
+                border: .only(borderBottom: BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
               ),
             ),
           ),
@@ -434,8 +435,8 @@ void main() {
         const key = ValueKey('decoration-border-side-none-bottom-exit');
         await pumpExample(
           tester,
-          ElView(
-            style: const ElStyle(fontSize: 13),
+          Div(
+            style: const Style(fontSize: 13),
             child: ElScroll(
               scrollDirection: Axis.horizontal,
               padding: const .symmetric(vertical: 8),
@@ -443,20 +444,22 @@ void main() {
                 Row(
                   spacing: 16,
                   children: [
-                    ElView(
+                    Div(
                       key: key,
-                      style: ElStyle(
+                      style: Style(
                         height: 64,
                         bgColor: Color(0xFFFFFFFF),
-                        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
-                        border: .only(borderBottom: ElBorderSide.none),
+                        boxShadow: const [
+                          flutter.BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
+                        ],
+                        border: .only(borderBottom: BorderSide.none),
                         borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
                         alignment: Alignment.center,
                         padding: const .symmetric(horizontal: 16),
-                        transition: const [ElTransition.all()],
+                        transition: const [Transition.all()],
                         onDark: _darkBase,
-                        onHover: const ElStyle(
-                          border: .only(borderBottom: ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
+                        onHover: const Style(
+                          border: .only(borderBottom: BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
                         ),
                       ),
                       child: 'border-bottom',
@@ -474,7 +477,7 @@ void main() {
         await tester.pump();
         await mouse.moveTo(tester.getCenter(find.byKey(key)));
         await tester.pump();
-        // ElTransition.all() 默认 300ms。
+        // Transition.all() 默认 300ms。
         await tester.pump(const Duration(milliseconds: 300));
         await mouse.moveTo(const Offset(-10, -10));
         await tester.pump();
@@ -483,7 +486,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         final render = viewOf(tester, key);
-        expect(render.committedResolvedStyle.box.border!.borderBottom, ElBorderSide.none);
+        expect(render.committedResolvedStyle.box.border!.borderBottom, BorderSide.none);
       });
     });
 
@@ -503,18 +506,18 @@ void main() {
           tester,
           Column(
             children: [
-              ElView(
+              Div(
                 key: linearKey,
-                style: ElStyle(
+                style: Style(
                   width: 120,
                   height: 60,
-                  gradient: LinearGradient(
+                  gradient: flutter.LinearGradient(
                     colors: [Color(0xff667eea), Color(0xff764ba2)],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
-                  onHover: ElStyle(
-                    gradient: LinearGradient(
+                  onHover: Style(
+                    gradient: flutter.LinearGradient(
                       colors: [Color(0xff667eea), Color(0xff764ba2)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -522,13 +525,13 @@ void main() {
                   ),
                 ),
               ),
-              ElView(
+              Div(
                 key: radialKey,
-                style: ElStyle(
+                style: Style(
                   width: 120,
                   height: 60,
                   gradient: RadialGradient(colors: [Color(0xfff093fb), Color(0xfff5576c)]),
-                  onHover: ElStyle(
+                  onHover: Style(
                     gradient: RadialGradient(
                       colors: [Color(0xfff093fb), Color(0xfff5576c)],
                       focal: Alignment(-0.3, -0.3),
@@ -537,15 +540,15 @@ void main() {
                   ),
                 ),
               ),
-              ElView(
+              Div(
                 key: sweepKey,
-                style: ElStyle(
+                style: Style(
                   width: 120,
                   height: 60,
                   gradient: SweepGradient(
                     colors: [Color(0xff667eea), Color(0xfff5576c), Color(0xff00f2fe), Color(0xff667eea)],
                   ),
-                  onHover: ElStyle(
+                  onHover: Style(
                     gradient: SweepGradient(
                       colors: [Color(0xff00f2fe), Color(0xff667eea), Color(0xff764ba2), Color(0xff00f2fe)],
                       startAngle: 0.5,
@@ -553,14 +556,14 @@ void main() {
                   ),
                 ),
               ),
-              ElView(
+              Div(
                 key: bgToGradientKey,
-                style: ElStyle(
+                style: Style(
                   width: 120,
                   height: 60,
                   bgColor: Color(0xff4facfe),
-                  onHover: ElStyle(
-                    gradient: LinearGradient(
+                  onHover: Style(
+                    gradient: flutter.LinearGradient(
                       colors: [Color(0xff4facfe), Color(0xff00f2fe)],
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
@@ -568,22 +571,22 @@ void main() {
                   ),
                 ),
               ),
-              ElView(
+              Div(
                 key: backdropKey,
-                style: ElStyle(
+                style: Style(
                   width: 120,
                   height: 60,
                   bgColor: Color(0xff667eea),
-                  onHover: ElStyle(backdropFilter: const ElFilter(blur: 4), bgColor: const Color(0x66ffffff)),
+                  onHover: Style(backdropFilter: const Filter(blur: 4), bgColor: const Color(0x66ffffff)),
                 ),
               ),
-              ElView(
+              Div(
                 key: bgImageKey,
-                style: ElStyle(
+                style: Style(
                   width: 120,
                   height: 60,
                   backgroundImage: imageA,
-                  onHover: ElStyle(backgroundImage: imageB),
+                  onHover: Style(backgroundImage: imageB),
                 ),
               ),
             ],
@@ -594,14 +597,14 @@ void main() {
           await hover(tester, key);
         }
 
-        final linear = viewOf(tester, linearKey).committedResolvedStyle.box.gradient! as LinearGradient;
+        final linear = viewOf(tester, linearKey).committedResolvedStyle.box.gradient! as flutter.LinearGradient;
         final radial = viewOf(tester, radialKey).committedResolvedStyle.box.gradient! as RadialGradient;
         final sweep = viewOf(tester, sweepKey).committedResolvedStyle.box.gradient! as SweepGradient;
 
         expect(linear.begin, Alignment.topLeft);
         expect(radial.focal, const Alignment(-0.3, -0.3));
         expect(sweep.startAngle, 0.5);
-        expect(viewOf(tester, bgToGradientKey).committedResolvedStyle.box.gradient, isA<LinearGradient>());
+        expect(viewOf(tester, bgToGradientKey).committedResolvedStyle.box.gradient, isA<flutter.LinearGradient>());
         expect(viewOf(tester, backdropKey).committedResolvedStyle.box.backdropFilter, isNotNull);
         expect(viewOf(tester, backdropKey).committedResolvedStyle.box.bgColor, const Color(0x66ffffff));
         expect(viewOf(tester, bgImageKey).committedResolvedStyle.box.backgroundImage, same(imageB));
@@ -616,7 +619,7 @@ void main() {
       ),
     );
 
-    ElRenderView render(WidgetTester tester) => tester.renderObjectList<ElRenderView>(find.byType(ElView)).first;
+    RenderDiv render(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).first;
 
     group('backgroundImage painter lifecycle', () {
       testWidgets('image 引用不变（identical）：painter 跨 pump 复用', (tester) async {
@@ -624,8 +627,8 @@ void main() {
         // pump 第一次：创建 painter
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(width: 100, height: 100, backgroundImage: image),
+            const Div(
+              style: Style(width: 100, height: 100, backgroundImage: image),
               child: TestBox(),
             ),
           ),
@@ -636,11 +639,11 @@ void main() {
         expect(painter1, isNotNull, reason: '首次 paint 后应创建 painter');
         expect(identical(imageFor1, image), isTrue, reason: 'image identity 与持有的引用一致');
 
-        // pump 第二次：同样的 ElStyle(..., backgroundImage: image)（image 仍 const identical）
+        // pump 第二次：同样的 Style(..., backgroundImage: image)（image 仍 const identical）
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(width: 100, height: 100, backgroundImage: image),
+            const Div(
+              style: Style(width: 100, height: 100, backgroundImage: image),
               child: TestBox(),
             ),
           ),
@@ -658,8 +661,8 @@ void main() {
 
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(width: 100, height: 100, backgroundImage: imageA),
+            const Div(
+              style: Style(width: 100, height: 100, backgroundImage: imageA),
               child: TestBox(),
             ),
           ),
@@ -671,8 +674,8 @@ void main() {
         // 切到 imageB
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(width: 100, height: 100, backgroundImage: imageB),
+            const Div(
+              style: Style(width: 100, height: 100, backgroundImage: imageB),
               child: TestBox(),
             ),
           ),
@@ -688,8 +691,8 @@ void main() {
         const image = DecorationImage(image: _FakeImageProvider());
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(width: 100, height: 100, backgroundImage: image),
+            const Div(
+              style: Style(width: 100, height: 100, backgroundImage: image),
               child: TestBox(),
             ),
           ),
@@ -698,7 +701,7 @@ void main() {
         expect((r.paintControllerForTest?.bgImagePainter), isNotNull);
 
         // 移除 backgroundImage
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 100, height: 100), child: TestBox())));
+        await tester.pumpWidget(shell(const Div(style: Style(width: 100, height: 100), child: TestBox())));
         await tester.pump();
         expect((r.paintControllerForTest?.bgImagePainter), isNull, reason: 'backgroundImage 移除后 painter 应清空');
         expect((r.paintControllerForTest?.bgImagePainterFor), isNull);
@@ -706,7 +709,7 @@ void main() {
 
       testWidgets('backgroundImage 从 null 到有：lazy create painter', (tester) async {
         // 初始无 backgroundImage
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 100, height: 100), child: TestBox())));
+        await tester.pumpWidget(shell(const Div(style: Style(width: 100, height: 100), child: TestBox())));
         final r = render(tester);
         expect((r.paintControllerForTest?.bgImagePainter), isNull);
 
@@ -714,8 +717,8 @@ void main() {
         const image = DecorationImage(image: _FakeImageProvider());
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(width: 100, height: 100, backgroundImage: image),
+            const Div(
+              style: Style(width: 100, height: 100, backgroundImage: image),
               child: TestBox(),
             ),
           ),
@@ -729,12 +732,12 @@ void main() {
         const imageB = DecorationImage(image: _FakeImageProvider(), fit: BoxFit.contain);
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(
+            const Div(
+              style: Style(
                 width: 100,
                 height: 100,
                 backgroundImage: imageA,
-                onHover: ElStyle(backgroundImage: imageB),
+                onHover: Style(backgroundImage: imageB),
               ),
               child: TestBox(),
             ),
@@ -760,15 +763,15 @@ void main() {
     const rect = Rect.fromLTWH(0, 0, 100, 60);
 
     group('原生大圆角边框', () {
-      for (final align in ElBorderAlign.values) {
-        for (final lineStyle in [ElBorderStyle.solid, ElBorderStyle.dashed, ElBorderStyle.dotted]) {
+      for (final align in BorderAlign.values) {
+        for (final lineStyle in [BorderStyle.solid, BorderStyle.dashed, BorderStyle.dotted]) {
           test('$align / $lineStyle：分色边框先缩放圆角，路径留在盒子附近', () {
             final box = Rect.fromLTWH(10, 20, 34, 34);
-            final border = ElBorder.only(
-              borderTop: ElBorderSide(borderColor: Color(0xff409eff), borderWidth: 3, borderStyle: lineStyle),
-              borderRight: ElBorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3, borderStyle: lineStyle),
-              borderBottom: ElBorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3, borderStyle: lineStyle),
-              borderLeft: ElBorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3, borderStyle: lineStyle),
+            final border = Border.only(
+              borderTop: BorderSide(borderColor: Color(0xff409eff), borderWidth: 3, borderStyle: lineStyle),
+              borderRight: BorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3, borderStyle: lineStyle),
+              borderBottom: BorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3, borderStyle: lineStyle),
+              borderLeft: BorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3, borderStyle: lineStyle),
               align: align,
             );
             final huge = recordBorderPaints(rect: box, border: border, borderRadius: BorderRadius.circular(9999))!;
@@ -808,11 +811,11 @@ void main() {
           bottomLeft: Radius.elliptical(120 * 3 / 13, 200 * 3 / 13),
           bottomRight: Radius.elliptical(90 * 3 / 13, 150 * 3 / 13),
         );
-        final border = ElBorder.only(
-          borderTop: ElBorderSide(borderWidth: 3, borderColor: Color(0xFF2196F3)),
-          borderRight: ElBorderSide(borderWidth: 2, borderColor: Color(0xFFF44336)),
-          borderBottom: ElBorderSide(borderWidth: 4, borderColor: Color(0xFF4CAF50)),
-          borderLeft: ElBorderSide(borderWidth: 1, borderColor: Color(0xFFFF9800)),
+        final border = Border.only(
+          borderTop: BorderSide(borderWidth: 3, borderColor: Color(0xFF2196F3)),
+          borderRight: BorderSide(borderWidth: 2, borderColor: Color(0xFFF44336)),
+          borderBottom: BorderSide(borderWidth: 4, borderColor: Color(0xFF4CAF50)),
+          borderLeft: BorderSide(borderWidth: 1, borderColor: Color(0xFFFF9800)),
         );
         final actual = recordBorderPaints(rect: rect, border: border, borderRadius: raw)!;
         final fitted = recordBorderPaints(rect: rect, border: border, borderRadius: expected)!;
@@ -840,23 +843,23 @@ void main() {
                 width: 120,
                 height: 90,
                 child: TestFrame(
-                  child: ElView(
+                  child: Div(
                     key: spinnerKey,
-                    style: ElStyle(
+                    style: Style(
                       width: 34,
                       height: 34,
                       borderRadius: BorderRadius.all(Radius.circular(9999)),
-                      border: ElBorder.only(
-                        borderTop: ElBorderSide(borderColor: Color(0xff409eff), borderWidth: 3),
-                        borderRight: ElBorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3),
-                        borderBottom: ElBorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3),
-                        borderLeft: ElBorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3),
+                      border: Border.only(
+                        borderTop: BorderSide(borderColor: Color(0xff409eff), borderWidth: 3),
+                        borderRight: BorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3),
+                        borderBottom: BorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3),
+                        borderLeft: BorderSide(borderColor: Color(0xffe4e7ed), borderWidth: 3),
                       ),
                       animation: [
-                        ElAnimation(
+                        Animation(
                           keyframes: {
-                            0: ElStyle(transform: .identity()),
-                            100: ElStyle(transform: .rotate(2 * math.pi)),
+                            0: Style(transform: .identity()),
+                            100: Style(transform: .rotate(2 * math.pi)),
                           },
                           animationDuration: Duration(milliseconds: 900),
                           animationTimingFunction: Curves.linear,
@@ -905,7 +908,7 @@ void main() {
       test('inside：声明宽度不变，中心线向盒内偏移半宽', () {
         final ops = recordBorderPaints(
           rect: const Rect.fromLTWH(10.3, 5.2, 100.5, 60.5),
-          border: ElBorder.all(borderWidth: 1, borderColor: red),
+          border: Border.all(borderWidth: 1, borderColor: red),
           borderRadius: null,
         )!;
 
@@ -916,12 +919,12 @@ void main() {
       test('center / outside：只按声明半宽移动，不做物理像素量化', () {
         final center = recordBorderPaints(
           rect: rect,
-          border: ElBorder.all(borderWidth: 2, borderColor: red, align: .center),
+          border: Border.all(borderWidth: 2, borderColor: red, align: .center),
           borderRadius: null,
         )!;
         final outside = recordBorderPaints(
           rect: rect,
-          border: ElBorder.all(borderWidth: 2, borderColor: red, align: .outside),
+          border: Border.all(borderWidth: 2, borderColor: red, align: .outside),
           borderRadius: null,
         )!;
 
@@ -934,7 +937,7 @@ void main() {
       test('per-side：保留声明宽度', () {
         final ops = recordBorderPaints(
           rect: rect,
-          border: ElBorder.only(borderBottom: ElBorderSide(borderColor: red, borderWidth: 1)),
+          border: Border.only(borderBottom: BorderSide(borderColor: red, borderWidth: 1)),
           borderRadius: null,
         )!;
 
@@ -942,16 +945,11 @@ void main() {
       });
 
       test('缺省黑色与显式黑色共同使用 uniform 路径', () {
-        final implicit = ElBorderSide(borderWidth: 2, borderColor: null, borderStyle: .dashed);
-        final explicit = ElBorderSide(borderWidth: 2, borderStyle: .dashed);
+        final implicit = BorderSide(borderWidth: 2, borderColor: null, borderStyle: .dashed);
+        final explicit = BorderSide(borderWidth: 2, borderStyle: .dashed);
         final ops = recordBorderPaints(
           rect: rect,
-          border: ElBorder.only(
-            borderTop: implicit,
-            borderRight: explicit,
-            borderBottom: implicit,
-            borderLeft: explicit,
-          ),
+          border: Border.only(borderTop: implicit, borderRight: explicit, borderBottom: implicit, borderLeft: explicit),
           borderRadius: BorderRadius.circular(8),
         )!;
         expect(ops, hasLength(1));
@@ -964,17 +962,17 @@ void main() {
       test('透明与零宽边不参与圆弧归属，无可见边时不产出绘制', () {
         final ops = recordBorderPaints(
           rect: rect,
-          border: ElBorder.only(
-            borderTop: ElBorderSide(borderWidth: 3, borderColor: Color(0x00000000), borderStyle: .dashed),
-            borderRight: ElBorderSide(borderWidth: 0, borderStyle: .dotted),
-            borderBottom: ElBorderSide(borderWidth: null),
-            borderLeft: ElBorderSide(borderWidth: -2, borderStyle: .none),
+          border: Border.only(
+            borderTop: BorderSide(borderWidth: 3, borderColor: Color(0x00000000), borderStyle: .dashed),
+            borderRight: BorderSide(borderWidth: 0, borderStyle: .dotted),
+            borderBottom: BorderSide(borderWidth: null),
+            borderLeft: BorderSide(borderWidth: -2, borderStyle: .none),
           ),
           borderRadius: BorderRadius.circular(8),
         );
         expect(ops, isNull);
         expect(
-          () => recordBorderPaints(rect: rect, border: ElBorder.all(borderWidth: -1), borderRadius: null),
+          () => recordBorderPaints(rect: rect, border: Border.all(borderWidth: -1), borderRadius: null),
           throwsAssertionError,
         );
       });
@@ -992,14 +990,14 @@ void main() {
       testWidgets('1px uniform 边框完整落在盒内', (tester) async {
         await tester.pumpWidget(
           wrap(
-            ElView(
-              style: ElStyle(width: 100, height: 60, border: .all(borderColor: red, borderWidth: 1)),
+            Div(
+              style: Style(width: 100, height: 60, border: .all(borderColor: red, borderWidth: 1)),
             ),
           ),
         );
 
         expect(
-          find.byType(ElView),
+          find.byType(Div),
           paints..rect(
             rect: const Rect.fromLTRB(0.5, 0.5, 99.5, 59.5),
             color: red,
@@ -1012,8 +1010,8 @@ void main() {
       testWidgets('圆角 inside 边框保持同心内缩', (tester) async {
         await tester.pumpWidget(
           wrap(
-            ElView(
-              style: ElStyle(
+            Div(
+              style: Style(
                 width: 100,
                 height: 60,
                 borderRadius: const .all(Radius.circular(8)),
@@ -1024,7 +1022,7 @@ void main() {
         );
 
         expect(
-          find.byType(ElView),
+          find.byType(Div),
           paints..rrect(
             rrect: RRect.fromRectAndRadius(const Rect.fromLTRB(1, 1, 99, 59), const Radius.circular(7)),
             color: red,
@@ -1039,23 +1037,23 @@ void main() {
   group('虚线边框', () {
     const red = Color(0xFFEF4444);
 
-    List<(Object, Paint)>? opsOf(ElBorder border, {Rect? rect, BorderRadius? radius}) {
+    List<(Object, Paint)>? opsOf(Border border, {Rect? rect, BorderRadius? radius}) {
       return recordBorderPaints(rect: rect ?? const Rect.fromLTWH(0, 0, 100, 60), border: border, borderRadius: radius);
     }
 
     group('uniform 线型', () {
       test('solid 维持 RRect/Rect stroke 快路径（回归锁）', () {
-        final ops = opsOf(ElBorder.all(borderWidth: 2, borderColor: red))!;
+        final ops = opsOf(Border.all(borderWidth: 2, borderColor: red))!;
         expect(ops, hasLength(1));
         expect(ops.single.$1, isA<Rect>(), reason: '无圆角 solid → Rect stroke');
 
-        final rounded = opsOf(ElBorder.all(borderWidth: 2, borderColor: red), radius: BorderRadius.circular(8))!;
+        final rounded = opsOf(Border.all(borderWidth: 2, borderColor: red), radius: BorderRadius.circular(8))!;
         expect(rounded.single.$1, isA<RRect>(), reason: '圆角 solid → RRect stroke');
       });
 
       test('dashed 矩形：dash Path + 整周期对齐（100×60 inside 中心线周长 312 → 26 段）', () {
-        final ops = opsOf(ElBorder.all(borderWidth: 2, borderColor: red))!;
-        final dashed = opsOf(ElBorder.all(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed))!;
+        final ops = opsOf(Border.all(borderWidth: 2, borderColor: red))!;
+        final dashed = opsOf(Border.all(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed))!;
         expect(dashed, hasLength(1));
         final (shape, paint) = dashed.single;
         expect(shape, isA<Path>());
@@ -1076,7 +1074,7 @@ void main() {
 
       test('dashed + 圆角：contour 多段、包络贴 inside 中心线 RRect', () {
         final dashed = opsOf(
-          ElBorder.all(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed),
+          Border.all(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed),
           radius: BorderRadius.circular(12),
         )!;
         final (shape, paint) = dashed.single;
@@ -1088,7 +1086,7 @@ void main() {
       });
 
       test('dotted：round cap 圆点', () {
-        final dotted = opsOf(ElBorder.all(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dotted))!;
+        final dotted = opsOf(Border.all(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dotted))!;
         final (shape, paint) = dotted.single;
         expect(paint.strokeCap, StrokeCap.round);
         // 中心距 2w=4，inside 中心线周长 312 → 78 个点。
@@ -1101,8 +1099,8 @@ void main() {
 
     group('per-side 线型', () {
       test('bottom-only dashed：中心线开放段、两端都落 dash（首尾不秃）', () {
-        const bottom = ElBorder.only(
-          borderBottom: ElBorderSide(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed),
+        const bottom = Border.only(
+          borderBottom: BorderSide(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed),
         );
         final ops = opsOf(bottom)!;
         expect(ops, hasLength(1));
@@ -1123,9 +1121,9 @@ void main() {
       });
 
       test('top solid + bottom dashed 混排：solid 走 fill path，dashed 走 stroke path', () {
-        const mixed = ElBorder.only(
-          borderTop: ElBorderSide(borderWidth: 2, borderColor: red),
-          borderBottom: ElBorderSide(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed),
+        const mixed = Border.only(
+          borderTop: BorderSide(borderWidth: 2, borderColor: red),
+          borderBottom: BorderSide(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed),
         );
         final ops = opsOf(mixed)!;
         expect(ops, hasLength(2));
@@ -1139,8 +1137,8 @@ void main() {
       });
 
       test('bottom-only dashed + 圆角：孤边接管全弧，中心线延伸进两个底角', () {
-        const bottom = ElBorder.only(
-          borderBottom: ElBorderSide(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed),
+        const bottom = Border.only(
+          borderBottom: BorderSide(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed),
         );
         final ops = opsOf(bottom, radius: BorderRadius.circular(10))!;
         final bounds = (ops.single.$1 as Path).getBounds();
@@ -1153,9 +1151,9 @@ void main() {
       });
 
       test('style: none 边不产出 op', () {
-        const border = ElBorder.only(
-          borderTop: ElBorderSide(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.none),
-          borderBottom: ElBorderSide(borderWidth: 2, borderColor: red),
+        const border = Border.only(
+          borderTop: BorderSide(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.none),
+          borderBottom: BorderSide(borderWidth: 2, borderColor: red),
         );
         final ops = opsOf(border)!;
         expect(ops, hasLength(1), reason: 'none 边在 resolveToFlutterBorder 即变 BorderSide.none');
@@ -1163,29 +1161,29 @@ void main() {
     });
 
     group('值类语义', () {
-      test('ElBorderSide.lerp 线型 step（t<0.5 取 a，否则 b）', () {
-        const a = ElBorderSide(borderWidth: 1, borderColor: red, borderStyle: ElBorderStyle.dashed);
-        const b = ElBorderSide(borderWidth: 3, borderColor: red);
-        expect(ElBorderSide.lerp(a, b, 0.25).borderStyle, ElBorderStyle.dashed);
-        expect(ElBorderSide.lerp(a, b, 0.75).borderStyle, ElBorderStyle.solid);
-        expect(ElBorderSide.lerp(a, b, 0.5).borderWidth, 2.0, reason: '宽度数值插值不受线型影响');
+      test('BorderSide.lerp 线型 step（t<0.5 取 a，否则 b）', () {
+        const a = BorderSide(borderWidth: 1, borderColor: red, borderStyle: BorderStyle.dashed);
+        const b = BorderSide(borderWidth: 3, borderColor: red);
+        expect(BorderSide.lerp(a, b, 0.25).borderStyle, BorderStyle.dashed);
+        expect(BorderSide.lerp(a, b, 0.75).borderStyle, BorderStyle.solid);
+        expect(BorderSide.lerp(a, b, 0.5).borderWidth, 2.0, reason: '宽度数值插值不受线型影响');
       });
     });
 
     group('widget 集成', () {
-      testWidgets('ElView 声明 dashed border → 画 stroke path', (tester) async {
+      testWidgets('Div 声明 dashed border → 画 stroke path', (tester) async {
         const key = ValueKey('dash');
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
             child: TestFrame(
               alignment: Alignment.topLeft,
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(
+                style: Style(
                   width: 100,
                   height: 60,
-                  border: ElBorder.all(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed),
+                  border: Border.all(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed),
                 ),
               ),
             ),
@@ -1210,12 +1208,12 @@ void main() {
         }
       }
 
-      ElBorder dashed({
+      Border dashed({
         Color color = red,
         double width = 2,
-        ElBorderAlign align = ElBorderAlign.inside,
-        ElBorderStyle style = ElBorderStyle.dashed,
-      }) => ElBorder.all(borderWidth: width, borderColor: color, borderStyle: style, align: align);
+        BorderAlign align = BorderAlign.inside,
+        BorderStyle style = BorderStyle.dashed,
+      }) => Border.all(borderWidth: width, borderColor: color, borderStyle: style, align: align);
 
       test('纯颜色变化复用同一条 Path，输出与不缓存时一致', () {
         BenchmarkProbe.reset();
@@ -1245,15 +1243,15 @@ void main() {
         const resized = Rect.fromLTWH(0, 24, 120, 60);
         const startCorner = BorderRadius.only(topLeft: Radius.circular(12));
         const endCorner = BorderRadius.only(topRight: Radius.circular(12));
-        final cases = <(String, Rect, ElBorder, BorderRadius?)>[
+        final cases = <(String, Rect, Border, BorderRadius?)>[
           ('初始', const Rect.fromLTWH(0, 0, 100, 60), dashed(), null),
           ('位置', moved, dashed(), null),
           ('尺寸', resized, dashed(), null),
           ('圆角', resized, dashed(), startCorner),
           ('文字方向镜像后的圆角', resized, dashed(), endCorner),
           ('边宽', resized, dashed(width: 3), endCorner),
-          ('摆位', resized, dashed(width: 3, align: ElBorderAlign.outside), endCorner),
-          ('线型', resized, dashed(width: 3, align: ElBorderAlign.outside, style: ElBorderStyle.dotted), endCorner),
+          ('摆位', resized, dashed(width: 3, align: BorderAlign.outside), endCorner),
+          ('线型', resized, dashed(width: 3, align: BorderAlign.outside, style: BorderStyle.dotted), endCorner),
         ];
         for (final (label, rect, border, radius) in cases) {
           final cached = recordBorderPaints(rect: rect, border: border, borderRadius: radius, dashCache: cache)!.single;
@@ -1271,7 +1269,7 @@ void main() {
         const rect = Rect.fromLTWH(0, 0, 100, 60);
         final solid = recordBorderPaints(
           rect: rect,
-          border: dashed(style: ElBorderStyle.solid),
+          border: dashed(style: BorderStyle.solid),
           borderRadius: null,
           dashCache: cache,
         )!;
@@ -1287,8 +1285,8 @@ void main() {
         );
         final perSide = recordBorderPaints(
           rect: rect,
-          border: const ElBorder.only(
-            borderBottom: ElBorderSide(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed),
+          border: const Border.only(
+            borderBottom: BorderSide(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed),
           ),
           borderRadius: null,
           dashCache: cache,
@@ -1305,21 +1303,21 @@ void main() {
             textDirection: TextDirection.ltr,
             child: TestFrame(
               alignment: Alignment.topLeft,
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(
+                style: Style(
                   width: 100,
                   height: 60,
                   borderRadius: BorderRadius.circular(8),
                   border: dashed(),
-                  transition: const [ElTransition.all(Duration(milliseconds: 100))],
-                  onHover: ElStyle(border: dashed(color: blue)),
+                  transition: const [Transition.all(Duration(milliseconds: 100))],
+                  onHover: Style(border: dashed(color: blue)),
                 ),
               ),
             ),
           ),
         );
-        final render = tester.renderObject<ElRenderView>(find.byKey(key));
+        final render = tester.renderObject<RenderDiv>(find.byKey(key));
         expect(render.paintControllerForTest?.borderDashCacheForTest, isNotNull);
 
         BenchmarkProbe.reset();
@@ -1343,9 +1341,9 @@ void main() {
             textDirection: TextDirection.ltr,
             child: TestFrame(
               alignment: Alignment.topLeft,
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(width: width, height: 60, border: dashed()),
+                style: Style(width: width, height: 60, border: dashed()),
               ),
             ),
           ),
@@ -1371,34 +1369,34 @@ void main() {
 
       testWidgets('缓存只随统一虚线边框存在，换实线、逐边或移除边框即释放', (tester) async {
         const key = ValueKey('dash-life');
-        Future<Object?> cacheFor(ElBorder? border) async {
+        Future<Object?> cacheFor(Border? border) async {
           await tester.pumpWidget(
             Directionality(
               textDirection: TextDirection.ltr,
               child: TestFrame(
                 alignment: Alignment.topLeft,
-                child: ElView(
+                child: Div(
                   key: key,
-                  style: ElStyle(width: 100, height: 60, border: border),
+                  style: Style(width: 100, height: 60, border: border),
                 ),
               ),
             ),
           );
-          return tester.renderObject<ElRenderView>(find.byKey(key)).paintControllerForTest?.borderDashCacheForTest;
+          return tester.renderObject<RenderDiv>(find.byKey(key)).paintControllerForTest?.borderDashCacheForTest;
         }
 
-        expect(await cacheFor(dashed(style: ElBorderStyle.solid)), isNull, reason: '实线边框不分配');
-        final dotted = await cacheFor(dashed(style: ElBorderStyle.dotted));
+        expect(await cacheFor(dashed(style: BorderStyle.solid)), isNull, reason: '实线边框不分配');
+        final dotted = await cacheFor(dashed(style: BorderStyle.dotted));
         expect(dotted, isNotNull);
         expect(
-          identical(await cacheFor(dashed(color: blue, style: ElBorderStyle.dotted)), dotted),
+          identical(await cacheFor(dashed(color: blue, style: BorderStyle.dotted)), dotted),
           isTrue,
           reason: '同形态换色沿用缓存',
         );
         expect(
           await cacheFor(
-            const ElBorder.only(
-              borderBottom: ElBorderSide(borderWidth: 2, borderColor: red, borderStyle: ElBorderStyle.dashed),
+            const Border.only(
+              borderBottom: BorderSide(borderWidth: 2, borderColor: red, borderStyle: BorderStyle.dashed),
             ),
           ),
           isNull,
@@ -1423,7 +1421,7 @@ void main() {
       test('分数盒 + 3px：右/底外缘 = 逻辑盒边', () {
         final ops = recordBorderPaints(
           rect: fracBox,
-          border: ElBorder.all(borderWidth: 3, borderColor: borderBlue),
+          border: Border.all(borderWidth: 3, borderColor: borderBlue),
           borderRadius: null,
         )!;
         final center = ops.single.$1 as Rect;
@@ -1439,7 +1437,7 @@ void main() {
         const box = Rect.fromLTWH(0, 0, 260, 100);
         final ops = recordBorderPaints(
           rect: box,
-          border: ElBorder.all(borderWidth: 3, borderColor: borderBlue),
+          border: Border.all(borderWidth: 3, borderColor: borderBlue),
           borderRadius: null,
         )!;
         final center = ops.single.$1 as Rect;
@@ -1455,7 +1453,7 @@ void main() {
       test('3px + 圆角 10：stroke 外接（含半宽）贴盒', () {
         final ops = recordBorderPaints(
           rect: fracBox,
-          border: ElBorder.all(borderWidth: 3, borderColor: borderBlue),
+          border: Border.all(borderWidth: 3, borderColor: borderBlue),
           borderRadius: BorderRadius.circular(10),
         )!;
         final stroke = ops.single.$1 as RRect;
@@ -1511,9 +1509,9 @@ void main() {
               child: RepaintBoundary(
                 child: TestFrame(
                   alignment: Alignment.topLeft,
-                  child: ElView(
+                  child: Div(
                     key: cardKey,
-                    style: ElStyle(
+                    style: Style(
                       width: 260.5,
                       height: 100.5,
                       bgColor: bgWhite,
@@ -1546,7 +1544,7 @@ void main() {
   });
 
   group('边框不参与布局', () {
-    ElRenderView findRv(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv findRv(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     group('border 仅绘制 —— 布局零参与', () {
       testWidgets('onTap 边框 1px→4px：performLayout 零增量 + 兄弟/子偏移与 size 全部不变', (tester) async {
@@ -1560,16 +1558,16 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ElView(
+                  Div(
                     key: target,
-                    style: const ElStyle(
+                    style: const Style(
                       padding: .all(8),
-                      border: .fromSide(ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 1)),
-                      onTap: ElStyle(border: .fromSide(ElBorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 4))),
+                      border: .fromSide(BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 1)),
+                      onTap: Style(border: .fromSide(BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 4))),
                     ),
-                    child: const ElView(key: child, style: ElStyle(width: 80, height: 30)),
+                    child: const Div(key: child, style: Style(width: 80, height: 30)),
                   ),
-                  const ElView(key: sibling, style: ElStyle(width: 60, height: 20)),
+                  const Div(key: sibling, style: Style(width: 60, height: 20)),
                 ],
               ),
             ),
@@ -1606,9 +1604,9 @@ void main() {
           ElTestApp(
             home: TestFrame(
               alignment: Alignment.topLeft,
-              child: ElView(
+              child: Div(
                 key: target,
-                style: const ElStyle(padding: .all(10), border: .fromSide(ElBorderSide(borderWidth: 6))),
+                style: const Style(padding: .all(10), border: .fromSide(BorderSide(borderWidth: 6))),
                 child: const TestBox(width: 80, height: 30),
               ),
             ),
@@ -1634,21 +1632,21 @@ void main() {
     testWidgets('九步顺序：shadow → bg → gradient → border（radius 形态，按 color 锁序）', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 100,
               height: 60,
               bgColor: bgBlue,
               borderRadius: const .all(Radius.circular(8)),
               border: .all(borderColor: borderBlack, borderWidth: 2),
-              boxShadow: const [BoxShadow(color: shadowGrey, blurRadius: 4)],
-              gradient: const LinearGradient(colors: [Color(0xFFFF0000), Color(0xFF00FF00)]),
+              boxShadow: const [flutter.BoxShadow(color: shadowGrey, blurRadius: 4)],
+              gradient: const flutter.LinearGradient(colors: [Color(0xFFFF0000), Color(0xFF00FF00)]),
             ),
           ),
         ),
       );
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           // 1. shadow（测试环境 debugDisableShadows 清空 maskFilter，按 color 锁）
           ..rrect(color: shadowGrey)
@@ -1664,8 +1662,8 @@ void main() {
     testWidgets('clipBehavior 裁 children 不裁 border：bg → clipRRect → border', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 100,
               height: 60,
               bgColor: bgBlue,
@@ -1678,7 +1676,7 @@ void main() {
       );
       final content = RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 60), const Radius.circular(8));
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect(rrect: content, color: bgBlue)
           ..clipRRect(rrect: content)
@@ -1690,8 +1688,8 @@ void main() {
     testWidgets('无 radius：bg 与 uniform border 都是 rect op（矩形不再借道零圆角 rrect）', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 100,
               height: 60,
               bgColor: bgBlue,
@@ -1701,7 +1699,7 @@ void main() {
         ),
       );
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rect(rect: const Rect.fromLTWH(0, 0, 100, 60), color: bgBlue)
           // border inside 摆位（2026-07-16 裁决）：中心线 = 盒边缘内移 w/2=1。
@@ -1717,8 +1715,8 @@ void main() {
     testWidgets('uniform border inside 位置几何：中心线 rrect = 盒内移 w/2、弧半径同心内缩', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 100,
               height: 60,
               borderRadius: const .all(Radius.circular(8)),
@@ -1728,7 +1726,7 @@ void main() {
         ),
       );
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           // inside 摆位（2026-07-16 裁决）：外缘贴盒边缘，中心线内移 w/2=1，
           // 弧半径 8-1=7（描边外弧与盒圆角重合）。
@@ -1744,20 +1742,22 @@ void main() {
     testWidgets('shadow 偏移 + spread 精确几何（plan 预构建 RRect 与 CSS 语义一致）', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 100,
               height: 60,
               bgColor: bgBlue,
               borderRadius: const .all(Radius.circular(8)),
-              boxShadow: const [BoxShadow(color: shadowGrey, offset: Offset(2, 3), blurRadius: 4, spreadRadius: 5)],
+              boxShadow: const [
+                flutter.BoxShadow(color: shadowGrey, offset: Offset(2, 3), blurRadius: 4, spreadRadius: 5),
+              ],
             ),
           ),
         ),
       );
       // 沿 content RRect shift(2,3) 再 spread 膨胀 5：角半径同步 +5。
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect(
             rrect: RRect.fromRectAndRadius(const Rect.fromLTWH(-3, -2, 110, 70), const Radius.circular(13)),
@@ -1770,7 +1770,7 @@ void main() {
 
   group('内阴影', () {
     test('copy, scale, and lerp preserve inset metadata', () {
-      const inset = ElBoxShadow(
+      const inset = BoxShadow(
         color: Color(0xff102030),
         offset: Offset(2, 4),
         blurRadius: 8,
@@ -1781,10 +1781,10 @@ void main() {
       expect(inset.copyWith(color: Color(0xFFFFFFFF)).inset, isTrue);
       expect(inset.scale(0.5).inset, isTrue);
 
-      final faded = ElBoxShadow.lerpList(const [inset], null, 0.5)!.single as ElBoxShadow;
+      final faded = BoxShadow.lerpList(const [inset], null, 0.5)!.single as BoxShadow;
       expect(faded.inset, isTrue);
 
-      final switched = ElBoxShadow.lerp(inset, const BoxShadow(), 0.75) as ElBoxShadow;
+      final switched = BoxShadow.lerp(inset, const flutter.BoxShadow(), 0.75) as BoxShadow;
       expect(switched.inset, isFalse);
     });
 
@@ -1793,13 +1793,13 @@ void main() {
         const ElTestApp(
           home: ElTestScaffold(
             body: TestFrame(
-              child: ElView(
-                style: ElStyle(
+              child: Div(
+                style: Style(
                   width: 80,
                   height: 60,
                   bgColor: Color(0xFFFFFFFF),
                   borderRadius: BorderRadius.all(Radius.circular(8)),
-                  boxShadow: [ElBoxShadow(color: Color(0xFF000000), offset: Offset(0, 4), inset: true)],
+                  boxShadow: [BoxShadow(color: Color(0xFF000000), offset: Offset(0, 4), inset: true)],
                 ),
               ),
             ),
@@ -1808,7 +1808,7 @@ void main() {
       );
 
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect(color: Color(0xFFFFFFFF))
           ..save()
@@ -1821,9 +1821,9 @@ void main() {
     test('多条内阴影共用裁剪且保持声明顺序，外阴影通道互不混入', () {
       final bounds = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, 80, 60), Radius.circular(8));
       final shadows = [
-        BoxShadow(color: Color(0xFF4CAF50)),
-        ElBoxShadow(color: Color(0xFFF44336), inset: true),
-        ElBoxShadow(color: Color(0xFF2196F3), inset: true),
+        flutter.BoxShadow(color: Color(0xFF4CAF50)),
+        BoxShadow(color: Color(0xFFF44336), inset: true),
+        BoxShadow(color: Color(0xFF2196F3), inset: true),
       ];
       final canvas = TestRecordingCanvas();
       ViewBoxPainter.paintShadows(canvas, outerRRect: bounds, shadows: shadows, inset: true);
@@ -1851,7 +1851,7 @@ void main() {
       ViewBoxPainter.paintShadows(
         canvas,
         outerRRect: RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, 80, 60), Radius.circular(8)),
-        shadows: [BoxShadow(color: Color(0xFF4CAF50))],
+        shadows: [flutter.BoxShadow(color: Color(0xFF4CAF50))],
         inset: true,
       );
       expect(canvas.invocations, isEmpty);
@@ -1860,7 +1860,7 @@ void main() {
     test('inset shadow 实际绘制挖洞 Path', () {
       final ops = recordInsetShadowPaints(
         outerRRect: RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 80, 60), const Radius.circular(8)),
-        shadows: const [ElBoxShadow(color: Color(0xFF000000), offset: Offset(-1, -1), inset: true)],
+        shadows: const [BoxShadow(color: Color(0xFF000000), offset: Offset(-1, -1), inset: true)],
       );
 
       expect(ops, hasLength(1));
@@ -1878,12 +1878,12 @@ void main() {
     testWidgets('outline outside + offset：无 radius 精确 stroke 矩形', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          const ElView(
-            style: ElStyle(
+          const Div(
+            style: Style(
               width: 100,
               height: 60,
               bgColor: Color(0xFF2196F3),
-              outline: ElOutline(outlineColor: outlinePurple, outlineWidth: 2, outlineOffset: 3),
+              outline: Outline(outlineColor: outlinePurple, outlineWidth: 2, outlineOffset: 3),
             ),
           ),
         ),
@@ -1891,7 +1891,7 @@ void main() {
       // outside → 外推 width(2)，再外推 offset(3)，stroke 中心线 deflate(w/2)：
       // (0,0,100,60) → (-2,-2,102,62) → (-5,-5,105,65) → (-4,-4,104,64)。
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rect(rect: const Rect.fromLTWH(0, 0, 100, 60))
           ..rect(
@@ -1906,39 +1906,39 @@ void main() {
     testWidgets('gradient 描边 outline：shader stroke（覆盖纯色）', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          const ElView(
-            style: ElStyle(
+          const Div(
+            style: Style(
               width: 100,
               height: 60,
-              outline: ElOutline(
+              outline: Outline(
                 outlineColor: outlinePurple,
                 outlineWidth: 2,
-                gradient: LinearGradient(colors: [Color(0xFFFF0000), Color(0xFF00FF00)]),
+                gradient: flutter.LinearGradient(colors: [Color(0xFFFF0000), Color(0xFF00FF00)]),
               ),
             ),
           ),
         ),
       );
       // shader 覆盖 color：断言 stroke op 存在且未落纯色通道。
-      expect(find.byType(ElView), paints..rect(style: PaintingStyle.stroke, strokeWidth: 2));
+      expect(find.byType(Div), paints..rect(style: PaintingStyle.stroke, strokeWidth: 2));
     });
 
     testWidgets('堆叠顺序：border 先于 outline（radius 形态）', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 100,
               height: 60,
               borderRadius: const .all(Radius.circular(8)),
               border: .all(borderColor: borderBlack, borderWidth: 2),
-              outline: const ElOutline(outlineColor: outlinePurple, outlineWidth: 2),
+              outline: const Outline(outlineColor: outlinePurple, outlineWidth: 2),
             ),
           ),
         ),
       );
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect(color: borderBlack, style: PaintingStyle.stroke)
           ..rrect(color: outlinePurple, style: PaintingStyle.stroke),
@@ -1952,7 +1952,7 @@ void main() {
         final host = _MarkRecordingBox();
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.width}),
+          changedMask: FieldSpecs.maskOf({TransitionField.width}),
           inheritableHost: _InheritStub(),
         );
         expect(host.layoutCalls, 1);
@@ -1963,7 +1963,7 @@ void main() {
         final host = _MarkRecordingBox();
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.bgColor}),
+          changedMask: FieldSpecs.maskOf({TransitionField.bgColor}),
           inheritableHost: _InheritStub(),
         );
         expect(host.paintCalls, 1);
@@ -1974,7 +1974,7 @@ void main() {
         final host = _MarkRecordingBox();
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.textOverflow}), // overflow = layout + paint
+          changedMask: FieldSpecs.maskOf({TransitionField.textOverflow}), // overflow = layout + paint
           inheritableHost: _InheritStub(),
         );
         // DamageRouter 现在使用独立 if：layout 和 paint 分别 mark；Flutter 自己合并。
@@ -1987,7 +1987,7 @@ void main() {
         final host = _MarkRecordingBox();
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.cursor}),
+          changedMask: FieldSpecs.maskOf({TransitionField.cursor}),
           inheritableHost: _InheritStub(),
         );
         expect(host.layoutCalls, 0);
@@ -1998,7 +1998,7 @@ void main() {
         final host = _MarkRecordingBox();
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.width, ElTransitionField.bgColor}),
+          changedMask: FieldSpecs.maskOf({TransitionField.width, TransitionField.bgColor}),
           inheritableHost: _InheritStub(),
         );
         // 独立 if：width 触发 layout，bgColor 触发 paint —— 不互斥，让 Flutter 合并。
@@ -2021,12 +2021,12 @@ void main() {
         final parent = _InheritStub(children: [child]);
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.color}),
+          changedMask: FieldSpecs.maskOf({TransitionField.color}),
           inheritableHost: parent,
         );
         // child 应被 reresolveFromInheritance 调用 1 次，含 color
         expect(child.reresolveCalls, hasLength(1));
-        expect(child.reresolveCalls[0], contains(ElTransitionField.color));
+        expect(child.reresolveCalls[0], contains(TransitionField.color));
       });
 
       test('非 inherit 字段（width）：propagate 不被触发', () {
@@ -2035,7 +2035,7 @@ void main() {
         final parent = _InheritStub(children: [child]);
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.width}),
+          changedMask: FieldSpecs.maskOf({TransitionField.width}),
           inheritableHost: parent,
         );
         expect(child.reresolveCalls, isEmpty, reason: 'width 非 inherit 字段，不应触发 propagate');
@@ -2048,7 +2048,7 @@ void main() {
         final parent = _InheritStub(children: [child]);
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.color}),
+          changedMask: FieldSpecs.maskOf({TransitionField.color}),
           inheritableHost: parent,
         );
         expect(host.paintCalls, 1);
@@ -2061,12 +2061,12 @@ void main() {
         final grandchild = _InheritStub();
         final child = _InheritStub(children: [grandchild]);
         final parent = _InheritStub(children: [child]);
-        final colorBit = FieldMask.bit(ElTransitionField.color.index);
-        final widthBit = FieldMask.bit(ElTransitionField.width.index);
+        final colorBit = FieldMask.bit(TransitionField.color.index);
+        final widthBit = FieldMask.bit(TransitionField.width.index);
 
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.color, ElTransitionField.width}),
+          changedMask: FieldSpecs.maskOf({TransitionField.color, TransitionField.width}),
           inheritableHost: parent,
           themeAnimationMask: FieldMask.or(colorBit, widthBit),
         );
@@ -2078,18 +2078,18 @@ void main() {
       test('active 变体仍更新本节点 parent，但截断的 theme 字段不再送到孙节点', () {
         final host = _MarkRecordingBox();
         final grandchild = _InheritStub();
-        final colorBit = FieldMask.bit(ElTransitionField.color.index);
+        final colorBit = FieldMask.bit(TransitionField.color.index);
         final child = _InheritStub(children: [grandchild], themeMaskToBlock: colorBit);
         final parent = _InheritStub(children: [child]);
 
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.color}),
+          changedMask: FieldSpecs.maskOf({TransitionField.color}),
           inheritableHost: parent,
           themeAnimationMask: colorBit,
         );
 
-        expect(child.reresolveCalls.single, {ElTransitionField.color});
+        expect(child.reresolveCalls.single, {TransitionField.color});
         expect(child.themeAnimationMaskCalls, [colorBit]);
         expect(grandchild.reresolveCalls, isEmpty);
         expect(grandchild.themeAnimationMaskCalls, isEmpty);
@@ -2098,21 +2098,21 @@ void main() {
       test('active 变体按字段部分截断，同批未占用 theme 字段继续传播', () {
         final host = _MarkRecordingBox();
         final grandchild = _InheritStub();
-        final colorBit = FieldMask.bit(ElTransitionField.color.index);
-        final cursorBit = FieldMask.bit(ElTransitionField.cursor.index);
+        final colorBit = FieldMask.bit(TransitionField.color.index);
+        final cursorBit = FieldMask.bit(TransitionField.cursor.index);
         final child = _InheritStub(children: [grandchild], themeMaskToBlock: colorBit);
         final parent = _InheritStub(children: [child]);
 
         DamageRouter.route(
           host: host,
-          changedMask: FieldSpecs.maskOf({ElTransitionField.color, ElTransitionField.cursor}),
+          changedMask: FieldSpecs.maskOf({TransitionField.color, TransitionField.cursor}),
           inheritableHost: parent,
           themeAnimationMask: FieldMask.or(colorBit, cursorBit),
         );
 
-        expect(child.reresolveCalls.single, {ElTransitionField.color, ElTransitionField.cursor});
+        expect(child.reresolveCalls.single, {TransitionField.color, TransitionField.cursor});
         expect(child.themeAnimationMaskCalls, [FieldMask.or(colorBit, cursorBit)]);
-        expect(grandchild.reresolveCalls.single, {ElTransitionField.cursor});
+        expect(grandchild.reresolveCalls.single, {TransitionField.cursor});
         expect(grandchild.themeAnimationMaskCalls, [cursorBit]);
       });
     });
@@ -2124,12 +2124,12 @@ void main() {
       var parentTaps = 0;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFFEEEEEE)),
-            event: ElEvent(onTap: (_) => parentTaps++),
-            child: ElView(
-              style: const ElStyle(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-              event: ElEvent(onTap: (_) => childTaps++),
+          Div(
+            style: const Style(width: 100, height: 100, bgColor: Color(0xFFEEEEEE)),
+            event: Event(onTap: (_) => parentTaps++),
+            child: Div(
+              style: const Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
+              event: Event(onTap: (_) => childTaps++),
             ),
           ),
         ),
@@ -2157,11 +2157,11 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 100, height: 100),
-            child: ElView(
-              style: const ElStyle(width: 40, height: 40, transform: .translate(120, 120), bgColor: Color(0xFF4CAF50)),
-              event: ElEvent(onTap: (_) => taps++),
+          Div(
+            style: const Style(width: 100, height: 100),
+            child: Div(
+              style: const Style(width: 40, height: 40, transform: .translate(120, 120), bgColor: Color(0xFF4CAF50)),
+              event: Event(onTap: (_) => taps++),
             ),
           ),
         ),
@@ -2182,14 +2182,14 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 30, height: 30),
-            child: ElView(
+          Div(
+            style: const Style(width: 30, height: 30),
+            child: Div(
               // 子被父 30×30 紧约束钳成 30×30（现行布局语义），绕中心 (15,15)
               // 旋转 45°：半对角线 15√2≈21.2，菱形 |dx|+|dy|≤21.2，
               // AABB (-6.2..36.2)²——下顶点 (15,36.2) 溢出父盒。
-              style: ElStyle(width: 30, height: 30, transform: .rotate(math.pi / 4), bgColor: const Color(0xFFFF9800)),
-              event: ElEvent(onTap: (_) => taps++),
+              style: Style(width: 30, height: 30, transform: .rotate(math.pi / 4), bgColor: const Color(0xFFFF9800)),
+              event: Event(onTap: (_) => taps++),
             ),
           ),
         ),
@@ -2215,11 +2215,11 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 100, height: 100, clipBehavior: Clip.hardEdge, bgColor: Color(0xFFEEEEEE)),
-            child: ElView(
-              style: const ElStyle(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-              event: ElEvent(onTap: (_) => taps++),
+          Div(
+            style: const Style(width: 100, height: 100, clipBehavior: Clip.hardEdge, bgColor: Color(0xFFEEEEEE)),
+            child: Div(
+              style: const Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
+              event: Event(onTap: (_) => taps++),
             ),
           ),
         ),
@@ -2245,11 +2245,11 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) {
               setClip = setState;
-              return ElView(
-                style: ElStyle(width: 100, height: 100, clipBehavior: clip, bgColor: Color(0xFFEEEEEE)),
-                child: ElView(
-                  style: ElStyle(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-                  event: ElEvent(onTap: (_) => taps++),
+              return Div(
+                style: Style(width: 100, height: 100, clipBehavior: clip, bgColor: Color(0xFFEEEEEE)),
+                child: Div(
+                  style: Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
+                  event: Event(onTap: (_) => taps++),
                 ),
               );
             },
@@ -2280,18 +2280,13 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 60, height: 60),
-            child: ElView(
-              style: const ElStyle(width: 60, height: 60),
-              child: ElView(
-                style: const ElStyle(
-                  width: 40,
-                  height: 40,
-                  transform: .translate(100, 100),
-                  bgColor: Color(0xFF9C27B0),
-                ),
-                event: ElEvent(onTap: (_) => taps++),
+          Div(
+            style: const Style(width: 60, height: 60),
+            child: Div(
+              style: const Style(width: 60, height: 60),
+              child: Div(
+                style: const Style(width: 40, height: 40, transform: .translate(100, 100), bgColor: Color(0xFF9C27B0)),
+                event: Event(onTap: (_) => taps++),
               ),
             ),
           ),
@@ -2307,11 +2302,11 @@ void main() {
       var hovered = false;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 100, height: 100),
-            child: ElView(
-              style: const ElStyle(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-              event: ElEvent(onPointerEnter: (e) => hovered = true),
+          Div(
+            style: const Style(width: 100, height: 100),
+            child: Div(
+              style: const Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
+              event: Event(onPointerEnter: (e) => hovered = true),
             ),
           ),
         ),
@@ -2329,15 +2324,15 @@ void main() {
     testWidgets('无溢出树零开销探针：hitBounds 缓存为自身盒短路', (tester) async {
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 100, height: 100),
-            child: ElView(style: const ElStyle(width: 50, height: 50, bgColor: Color(0xFF000000))),
+          Div(
+            style: const Style(width: 100, height: 100),
+            child: Div(style: const Style(width: 50, height: 50, bgColor: Color(0xFF000000))),
           ),
         ),
       );
       await tester.tapAt(const Offset(10, 10));
       await tester.pump();
-      for (final render in tester.allRenderObjects.whereType<ElRenderView>()) {
+      for (final render in tester.allRenderObjects.whereType<RenderDiv>()) {
         expect(render.hasHitBoundsOverflow, isFalse, reason: '无溢出树不得出现聚合扩张');
       }
     });
@@ -2346,30 +2341,30 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 50, height: 50),
-            child: ElView(
+          Div(
+            style: const Style(width: 50, height: 50),
+            child: Div(
               key: const ValueKey('animated'),
-              style: const ElStyle(
+              style: const Style(
                 width: 40,
                 height: 40,
                 transform: .translate(0, 0),
-                transition: [ElTransition.all(Duration(milliseconds: 300))],
+                transition: [Transition.all(Duration(milliseconds: 300))],
                 bgColor: Color(0xFF4CAF50),
-                onHover: ElStyle(transform: .translate(200, 200)),
+                onHover: Style(transform: .translate(200, 200)),
               ),
-              event: ElEvent(onTap: (_) => taps++),
+              event: Event(onTap: (_) => taps++),
             ),
           ),
         ),
       );
       await tester.pump();
 
-      final render = tester.renderObject<ElRenderView>(find.byKey(const ValueKey('animated')));
+      final render = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('animated')));
       // 预热 bounds 缓存：动画前全树聚合一遍。没有 DamageRouter 的 paint-only
       // 失效钩子时，动画期不 relayout、缓存恒陈旧 → 后续溢出 tap 必 miss；
       // 本预热保证测试锁的是 dirty 传播而非首次懒计算。
-      for (final r in tester.allRenderObjects.whereType<ElRenderView>()) {
+      for (final r in tester.allRenderObjects.whereType<RenderDiv>()) {
         r.hitBoundsPre;
       }
       render.setHover(true);
@@ -2399,18 +2394,18 @@ void main() {
       expect(taps, 2, reason: '动画结束后中途位置不得残留命中');
     });
 
-    testWidgets('ElView 富文本 inline atomic transform 溢出：视觉位置可点', (tester) async {
+    testWidgets('Div 富文本 inline atomic transform 溢出：视觉位置可点', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         _hitOverflowBoundsApp(
-          ElView(
-            style: const ElStyle(width: 200, height: 60),
-            child: ElView(
+          Div(
+            style: const Style(width: 200, height: 60),
+            child: Div(
               child: [
                 'prefix ',
-                ElView(
-                  style: const ElStyle(width: 30, height: 16, transform: .translate(0, 80), bgColor: Color(0xFFE91E63)),
-                  event: ElEvent(onTap: (_) => taps++),
+                Div(
+                  style: const Style(width: 30, height: 16, transform: .translate(0, 80), bgColor: Color(0xFFE91E63)),
+                  event: Event(onTap: (_) => taps++),
                 ),
                 ' suffix',
               ],
@@ -2419,21 +2414,21 @@ void main() {
         ),
       );
 
-      // atomic 视觉位置：inline 布局位 x≈prefix 宽度、y + 80 → 出 ElView 盒。
-      final atomic = tester.allRenderObjects.whereType<ElRenderView>().firstWhere(
+      // atomic 视觉位置：inline 布局位 x≈prefix 宽度、y + 80 → 出 Div 盒。
+      final atomic = tester.allRenderObjects.whereType<RenderDiv>().firstWhere(
         (r) => r.size.width == 30 && r.size.height == 16,
       );
       final origin = atomic.localToGlobal(Offset.zero);
       await tester.tapAt(origin + const Offset(15, 80 + 8));
       await tester.pump();
-      expect(taps, 1, reason: 'ElView atomic transform 溢出的视觉位置必须命中');
+      expect(taps, 1, reason: 'Div atomic transform 溢出的视觉位置必须命中');
     });
   });
 
   group('Render 宿主', () {
     testWidgets('文本载荷经默认构造直喂，裸挂载即渲染', (tester) async {
       await tester.pumpWidget(
-        _tree(() => ElRenderView(child: 'Hello', style: const ElStyle(fontSize: 20, lineHeight: 1.0))),
+        _tree(() => RenderDiv(child: 'Hello', style: const Style(fontSize: 20, lineHeight: 1.0))),
       );
 
       final label = _label(tester);
@@ -2448,11 +2443,11 @@ void main() {
       const darkBg = Color(0xFFEEEEEE);
       await tester.pumpWidget(
         _tree(
-          () => ElRenderView(
+          () => RenderDiv(
             child: 'D',
-            style: const ElStyle(
+            style: const Style(
               bgColor: lightBg,
-              onDark: ElStyle(bgColor: darkBg),
+              onDark: Style(bgColor: darkBg),
             ),
           )..setDark(true),
         ),
@@ -2465,21 +2460,19 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      await tester.pumpWidget(
-        _tree(() => ElRenderView(child: 'M', style: const ElStyle(fontSize: 10, lineHeight: 1.0))),
-      );
+      await tester.pumpWidget(_tree(() => RenderDiv(child: 'M', style: const Style(fontSize: 10, lineHeight: 1.0))));
       final scaled = _label(tester);
       expect((scaled.content as TextEngine).painterForTest.textScaler.scale(10), 20, reason: '托管文本兜底读取平台缩放');
       expect((scaled.content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).single.toRect().height, 20);
 
       await tester.pumpWidget(
         _tree(
-          () => ElRenderView(
+          () => RenderDiv(
             child: 'M',
-            style: const ElStyle(
+            style: const Style(
               fontSize: 10,
               lineHeight: 1.0,
-              textOptions: ElTextOptions(textScaler: TextScaler.noScaling),
+              textOptions: TextOptions(textScaler: TextScaler.noScaling),
             ),
           ),
         ),
@@ -2491,11 +2484,9 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      await tester.pumpWidget(
-        _tree(() => ElRenderView(child: 'M', style: const ElStyle(fontSize: 10, lineHeight: 1.0))),
-      );
+      await tester.pumpWidget(_tree(() => RenderDiv(child: 'M', style: const Style(fontSize: 10, lineHeight: 1.0))));
       final label = _label(tester);
-      label.style = label.style!.copyWith(textOptions: ElTextOptions(textScaler: TextScaler.noScaling));
+      label.style = label.style!.copyWith(textOptions: TextOptions(textScaler: TextScaler.noScaling));
       await tester.pump();
       expect((label.content as TextEngine).painterForTest.textScaler.scale(10), 10);
       expect((label.content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).single.toRect().height, 10);
@@ -2506,9 +2497,9 @@ void main() {
       const b = Color(0xFF654321);
       await tester.pumpWidget(
         _tree(
-          () => ElRenderView(
+          () => RenderDiv(
             child: 'x',
-            style: const ElStyle(bgColor: a, lineHeight: 1.0),
+            style: const Style(bgColor: a, lineHeight: 1.0),
           ),
         ),
       );
@@ -2516,7 +2507,7 @@ void main() {
       final label = _label(tester);
       expect(label.committedResolvedStyle.box.bgColor, a);
 
-      label.style = const ElStyle(bgColor: b, lineHeight: 1.0);
+      label.style = const Style(bgColor: b, lineHeight: 1.0);
       await tester.pump();
       expect(label.committedResolvedStyle.box.bgColor, b);
 
@@ -2528,8 +2519,8 @@ void main() {
     testWidgets('富文本 InlineSpan 直喂', (tester) async {
       await tester.pumpWidget(
         _tree(
-          () => ElRenderView(
-            style: const ElStyle(fontSize: 14, lineHeight: 1.0),
+          () => RenderDiv(
+            style: const Style(fontSize: 14, lineHeight: 1.0),
             child: const TextSpan(
               text: 'a',
               children: [
@@ -2557,14 +2548,14 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         _tree(
-          () => ElRenderView(
+          () => RenderDiv(
             child: 'btn',
-            event: ElEvent(onTap: (_) => taps++),
-            style: const ElStyle(
+            event: Event(onTap: (_) => taps++),
+            style: const Style(
               bgColor: base,
               lineHeight: 1.0,
-              onHover: ElStyle(bgColor: hover),
-              onTap: ElStyle(bgColor: active),
+              onHover: Style(bgColor: hover),
+              onTap: Style(bgColor: active),
             ),
           ),
         ),
@@ -2590,18 +2581,18 @@ void main() {
     });
 
     test('门禁：Widget child 在构造现场拒收', () {
-      expect(() => ElRenderView(child: const TestBox()), throwsAssertionError);
+      expect(() => RenderDiv(child: const TestBox()), throwsAssertionError);
     });
 
     test('门禁：hosted 的 setTextPayload 拒收 Widget，不静默丢弃', () {
-      final label = ElRenderView(child: 'ok');
+      final label = RenderDiv(child: 'ok');
       addTearDown(label.dispose);
       // 构造门禁只守 child 参数；setter 通道此前把 Widget 归一成 null → 按钮静默变空
       expect(() => label.updateContent(const TestBox()), throwsAssertionError);
       expect(
         () => label.updateContent(
-          ElView(
-            style: const ElStyle(bgColor: Color(0xFF000000)),
+          Div(
+            style: const Style(bgColor: Color(0xFF000000)),
             child: const ElText('x'),
           ),
         ),
@@ -2613,9 +2604,9 @@ void main() {
 
     test('门禁深检：嵌套 widget（Iterable 混排项 / WidgetSpan）也在现场拒收', () {
       // 此前只查顶层 is! Widget，这两种会溜进排版、死在 TextPainter 的洞数断言里
-      expect(() => ElRenderView(child: ['a', const TestBox(), 'b']), throwsAssertionError);
+      expect(() => RenderDiv(child: ['a', const TestBox(), 'b']), throwsAssertionError);
       expect(
-        () => ElRenderView(
+        () => RenderDiv(
           child: const TextSpan(
             text: 'a',
             children: [WidgetSpan(child: TestBox())],
@@ -2625,7 +2616,7 @@ void main() {
       );
 
       // setter 通道同一道闸
-      final label = ElRenderView(child: 'ok');
+      final label = RenderDiv(child: 'ok');
       addTearDown(label.dispose);
       expect(() => label.updateContent(['x', const TestBox()]), throwsAssertionError);
       expect((label.content is TextEngine), isTrue, reason: '拒收不留副作用');
@@ -2634,8 +2625,8 @@ void main() {
     testWidgets('hosted 纯文本混排 Iterable 不触发深检，照常排版', (tester) async {
       await tester.pumpWidget(
         _tree(
-          () => ElRenderView(
-            style: const ElStyle(fontSize: 14, lineHeight: 1.0),
+          () => RenderDiv(
+            style: const Style(fontSize: 14, lineHeight: 1.0),
             child: const [
               'a',
               TextSpan(
@@ -2658,12 +2649,9 @@ void main() {
         const Directionality(
           textDirection: TextDirection.ltr,
           child: TestFrame(
-            child: // ElViewElement 会把混排里的 widget 抽成 placeholders 充气——深检的
+            child: // DivElement 会把混排里的 widget 抽成 placeholders 充气——深检的
                 // !_hosted 早退必须放行这条路径
-                ElView(
-                  style: ElStyle(fontSize: 14, lineHeight: 1.0),
-                  child: ['行内', TestBox(width: 20, height: 10), '混排'],
-                ),
+                Div(style: Style(fontSize: 14, lineHeight: 1.0), child: ['行内', TestBox(width: 20, height: 10), '混排']),
           ),
         ),
       );
@@ -2677,9 +2665,9 @@ void main() {
         const Directionality(
           textDirection: TextDirection.ltr,
           child: TestFrame(
-            child: ElView(
-              style: ElStyle(width: 40, height: 40),
-              // ElViewElement → setTextPayload(Widget) 合法：归一为 null 表示"不进文本
+            child: Div(
+              style: Style(width: 40, height: 40),
+              // DivElement → setTextPayload(Widget) 合法：归一为 null 表示"不进文本
               // 引擎"，widget 子由 element 正常充气。hosted 的 assert 不得误伤这条路径
               child: TestBox(width: 20, height: 20),
             ),
@@ -2701,24 +2689,24 @@ void main() {
 
     testWidgets('boxShadow 移除后 stale inset 不再发射（bg+border 走 plan 管线形态）', (tester) async {
       Widget build({required bool withShadow}) => _viewport(
-        ElView(
-          style: ElStyle(
+        Div(
+          style: Style(
             width: 100,
             height: 60,
             bgColor: bgBlue,
             border: .all(borderColor: borderBlack, borderWidth: 2),
-            boxShadow: withShadow ? const [ElBoxShadow(color: shadowGrey, blurRadius: 4, inset: true)] : null,
+            boxShadow: withShadow ? const [BoxShadow(color: shadowGrey, blurRadius: 4, inset: true)] : null,
           ),
         ),
       );
 
       await tester.pumpWidget(build(withShadow: true));
-      expect(find.byType(ElView), paints..path(color: shadowGrey));
+      expect(find.byType(Div), paints..path(color: shadowGrey));
 
       await tester.pumpWidget(build(withShadow: false));
-      expect(find.byType(ElView), isNot(paints..path()));
+      expect(find.byType(Div), isNot(paints..path()));
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rect(color: bgBlue)
           ..rect(color: borderBlack, style: PaintingStyle.stroke),
@@ -2727,43 +2715,43 @@ void main() {
 
     testWidgets('boxShadow 移除后 stale inset 不再发射（bg-only 直发快路径形态）', (tester) async {
       Widget build({required bool withShadow}) => _viewport(
-        ElView(
-          style: ElStyle(
+        Div(
+          style: Style(
             width: 100,
             height: 60,
             bgColor: bgBlue,
-            boxShadow: withShadow ? const [ElBoxShadow(color: shadowGrey, blurRadius: 4, inset: true)] : null,
+            boxShadow: withShadow ? const [BoxShadow(color: shadowGrey, blurRadius: 4, inset: true)] : null,
           ),
         ),
       );
 
       await tester.pumpWidget(build(withShadow: true));
-      expect(find.byType(ElView), paints..path(color: shadowGrey));
+      expect(find.byType(Div), paints..path(color: shadowGrey));
 
       await tester.pumpWidget(build(withShadow: false));
-      expect(find.byType(ElView), isNot(paints..path()));
-      expect(find.byType(ElView), paints..rect(color: bgBlue));
+      expect(find.byType(Div), isNot(paints..path()));
+      expect(find.byType(Div), paints..rect(color: bgBlue));
     });
   });
 
   group('装饰更新', () {
-    ElStyle decorated({Color bg = const Color(0xFF2196F3), double width = 100}) => ElStyle(
+    Style decorated({Color bg = const Color(0xFF2196F3), double width = 100}) => Style(
       width: width,
       height: 60,
       bgColor: bg,
       borderRadius: const .all(Radius.circular(8)),
       border: .all(borderColor: const Color(0xFF000000), borderWidth: 2),
-      boxShadow: const [BoxShadow(color: Color(0xFF9E9E9E), blurRadius: 4)],
+      boxShadow: const [flutter.BoxShadow(color: Color(0xFF9E9E9E), blurRadius: 4)],
     );
 
     testWidgets('稳态重绘保持装饰几何与颜色', (tester) async {
-      await tester.pumpWidget(_viewport(ElView(style: decorated())));
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+      await tester.pumpWidget(_viewport(Div(style: decorated())));
+      final render = tester.renderObject<RenderDiv>(find.byType(Div));
       for (var frame = 0; frame < 3; frame++) {
         render.markNeedsPaint();
         await tester.pump();
         expect(
-          find.byType(ElView),
+          find.byType(Div),
           paints
             ..rrect()
             ..rrect(
@@ -2775,12 +2763,12 @@ void main() {
     });
 
     testWidgets('背景色变化后几何保持不变', (tester) async {
-      await tester.pumpWidget(_viewport(ElView(style: decorated())));
+      await tester.pumpWidget(_viewport(Div(style: decorated())));
 
-      await tester.pumpWidget(_viewport(ElView(style: decorated(bg: const Color(0xFFFF5722)))));
+      await tester.pumpWidget(_viewport(Div(style: decorated(bg: const Color(0xFFFF5722)))));
       // 视觉正确性：首笔 shadow，第二笔 bg 用新色。
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect()
           ..rrect(
@@ -2791,11 +2779,11 @@ void main() {
     });
 
     testWidgets('尺寸变化后使用新的绘制几何', (tester) async {
-      await tester.pumpWidget(_viewport(ElView(style: decorated())));
+      await tester.pumpWidget(_viewport(Div(style: decorated())));
 
-      await tester.pumpWidget(_viewport(ElView(style: decorated(width: 120))));
+      await tester.pumpWidget(_viewport(Div(style: decorated(width: 120))));
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect()
           ..rrect(
@@ -2810,13 +2798,13 @@ void main() {
     testWidgets('L2R：字面量圆角 + bgColor → 单 drawRRect 几何正确', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          const ElView(
-            style: ElStyle(width: 100, height: 60, bgColor: Color(0xFF2196F3), borderRadius: .all(Radius.circular(8))),
+          const Div(
+            style: Style(width: 100, height: 60, bgColor: Color(0xFF2196F3), borderRadius: .all(Radius.circular(8))),
           ),
         ),
       );
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints..rrect(
           rrect: RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 60), const Radius.circular(8)),
           color: const Color(0xFF2196F3),
@@ -2827,8 +2815,8 @@ void main() {
     testWidgets('非 L2R 形态（+border）：慢路径完整绘制 bg 与 border', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 100,
               height: 60,
               bgColor: const Color(0xFF2196F3),
@@ -2840,7 +2828,7 @@ void main() {
       );
       // bg rrect + border（uniform 圆角 → drawRRect stroke），两笔都在。
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect()
           ..rrect(),
@@ -2849,28 +2837,28 @@ void main() {
   });
 
   group('仅绘制失效', () {
-    Future<void> pumpStyled(WidgetTester tester, ElStyle style, {Widget? child}) async {
+    Future<void> pumpStyled(WidgetTester tester, Style style, {Widget? child}) async {
       await tester.pumpWidget(
         ElTestApp(
           home: TestFrame(
-            child: ElView(
+            child: Div(
               style: style,
-              child: child ?? const ElView(child: 'hello'),
+              child: child ?? const Div(child: 'hello'),
             ),
           ),
         ),
       );
     }
 
-    ElRenderView findRender(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byType(ElView).first);
+    RenderDiv findRender(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Div).first);
 
     group('盒模型 paint-only 字段变化不触发 layout', () {
       testWidgets('bgColor 变化：debugLayoutCount 不增', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, bgColor: Color(0xFFFF0000)));
+        await pumpStyled(tester, const Style(width: 200, height: 60, bgColor: Color(0xFFFF0000)));
         final box = findRender(tester);
         final layoutsBefore = box.debugLayoutCount;
 
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, bgColor: Color(0xFF00FF00)));
+        await pumpStyled(tester, const Style(width: 200, height: 60, bgColor: Color(0xFF00FF00)));
         await tester.pump();
 
         expect(box.debugLayoutCount, layoutsBefore, reason: 'bgColor 是节点背景 paint-only damage');
@@ -2879,33 +2867,29 @@ void main() {
     });
 
     group('IFC 字段（color / textShadow / textBackgroundColor）变化触发子文本 layout', () {
-      // 这些字段进 paragraph (TextStyle / cache key)。ElView 自身持文本时，color
+      // 这些字段进 paragraph (TextStyle / cache key)。Div 自身持文本时，color
       // 走 paint-only，painter 在 paint 阶段 lazy refresh 重 build
-      // painter.text；layout 不重跑（改进 vs 旧 ElView 分离节点方案）。
+      // painter.text；layout 不重跑（改进 vs 旧 Div 分离节点方案）。
       testWidgets('color 变化不触发 layout（paint-only）', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, color: Color(0xFF000000), fontSize: 14));
+        await pumpStyled(tester, const Style(width: 200, height: 60, color: Color(0xFF000000), fontSize: 14));
         final box = findRender(tester);
         final before = box.debugLayoutCount;
 
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, color: Color(0xFF0000FF), fontSize: 14));
+        await pumpStyled(tester, const Style(width: 200, height: 60, color: Color(0xFF0000FF), fontSize: 14));
         await tester.pump();
 
         expect(box.debugLayoutCount, before, reason: 'color 是 paint-only，不进 layout');
-        expect(
-          box.committedResolvedStyle.inheritedText.color,
-          const Color(0xFF0000FF),
-          reason: 'ElView cascade 到新 color',
-        );
+        expect(box.committedResolvedStyle.inheritedText.color, const Color(0xFF0000FF), reason: 'Div cascade 到新 color');
       });
 
       testWidgets('textShadow 变化不触发 layout（paint-only）', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, color: Color(0xFF000000)));
+        await pumpStyled(tester, const Style(width: 200, height: 60, color: Color(0xFF000000)));
         final box = findRender(tester);
         final before = box.debugLayoutCount;
 
         await pumpStyled(
           tester,
-          const ElStyle(
+          const Style(
             width: 200,
             height: 60,
             color: Color(0xFF000000),
@@ -2918,13 +2902,13 @@ void main() {
       });
 
       testWidgets('textBackgroundColor 变化不触发 layout（paint-only）', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, color: Color(0xFF000000)));
+        await pumpStyled(tester, const Style(width: 200, height: 60, color: Color(0xFF000000)));
         final box = findRender(tester);
         final before = box.debugLayoutCount;
 
         await pumpStyled(
           tester,
-          const ElStyle(width: 200, height: 60, color: Color(0xFF000000), textBackgroundColor: Color(0xFFFFFF00)),
+          const Style(width: 200, height: 60, color: Color(0xFF000000), textBackgroundColor: Color(0xFFFFFF00)),
         );
         await tester.pump();
 
@@ -2934,33 +2918,33 @@ void main() {
 
     group('layout-affecting 字段必须触发 layout', () {
       testWidgets('fontSize 变化：触发 performLayout', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, fontSize: 14));
+        await pumpStyled(tester, const Style(width: 200, height: 60, fontSize: 14));
         final box = findRender(tester);
         final layoutsBefore = box.debugLayoutCount;
 
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, fontSize: 24));
+        await pumpStyled(tester, const Style(width: 200, height: 60, fontSize: 24));
         await tester.pump();
 
         expect(box.debugLayoutCount, greaterThan(layoutsBefore), reason: 'fontSize 变化必须重 layout（影响文本 metric）');
       });
 
       testWidgets('width 变化：触发 performLayout', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60));
+        await pumpStyled(tester, const Style(width: 200, height: 60));
         final box = findRender(tester);
         final layoutsBefore = box.debugLayoutCount;
 
-        await pumpStyled(tester, const ElStyle(width: 300, height: 60));
+        await pumpStyled(tester, const Style(width: 300, height: 60));
         await tester.pump();
 
         expect(box.debugLayoutCount, greaterThan(layoutsBefore));
       });
 
       testWidgets('fontWeight 变化：触发 performLayout', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, fontWeight: FontWeight.w400));
+        await pumpStyled(tester, const Style(width: 200, height: 60, fontWeight: FontWeight.w400));
         final box = findRender(tester);
         final layoutsBefore = box.debugLayoutCount;
 
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, fontWeight: FontWeight.w700));
+        await pumpStyled(tester, const Style(width: 200, height: 60, fontWeight: FontWeight.w700));
         await tester.pump();
 
         expect(box.debugLayoutCount, greaterThan(layoutsBefore), reason: 'fontWeight 影响字形宽度，必须重 layout');
@@ -2969,16 +2953,16 @@ void main() {
       testWidgets('overflow=ellipsis 变化：触发 performLayout', (tester) async {
         await pumpStyled(
           tester,
-          const ElStyle(width: 100, height: 60, textOverflow: TextOverflow.clip),
-          child: const ElView(child: 'this is a long text that may wrap'),
+          const Style(width: 100, height: 60, textOverflow: TextOverflow.clip),
+          child: const Div(child: 'this is a long text that may wrap'),
         );
         final box = findRender(tester);
         final layoutsBefore = box.debugLayoutCount;
 
         await pumpStyled(
           tester,
-          const ElStyle(width: 100, height: 60, textOverflow: TextOverflow.ellipsis),
-          child: const ElView(child: 'this is a long text that may wrap'),
+          const Style(width: 100, height: 60, textOverflow: TextOverflow.ellipsis),
+          child: const Div(child: 'this is a long text that may wrap'),
         );
         await tester.pump();
 
@@ -2988,13 +2972,13 @@ void main() {
 
     group('混合变化：含 layout-affecting 即 layout', () {
       testWidgets('color + fontSize 同时变：仍触发 layout（fontSize 决定）', (tester) async {
-        await pumpStyled(tester, const ElStyle(width: 200, height: 60, color: Color(0xFF000000), fontSize: 14));
+        await pumpStyled(tester, const Style(width: 200, height: 60, color: Color(0xFF000000), fontSize: 14));
         final box = findRender(tester);
         final layoutsBefore = box.debugLayoutCount;
 
         await pumpStyled(
           tester,
-          const ElStyle(
+          const Style(
             width: 200,
             height: 60,
             color: Color(0xFF0000FF),
@@ -3011,11 +2995,11 @@ void main() {
       testWidgets('hover 切换改 color：paint-only，不触发 layout', (tester) async {
         await pumpStyled(
           tester,
-          const ElStyle(
+          const Style(
             width: 200,
             height: 60,
             color: Color(0xFF000000),
-            onHover: ElStyle(color: Color(0xFF0000FF)),
+            onHover: Style(color: Color(0xFF0000FF)),
           ),
         );
         final box = findRender(tester);
@@ -3035,11 +3019,11 @@ void main() {
       testWidgets('active 切换只改 bgColor：debugLayoutCount 不增', (tester) async {
         await pumpStyled(
           tester,
-          const ElStyle(
+          const Style(
             width: 100,
             height: 100,
             bgColor: Color(0xFFFF0000),
-            onTap: ElStyle(bgColor: Color(0xFF0000FF)),
+            onTap: Style(bgColor: Color(0xFF0000FF)),
           ),
         );
         final box = findRender(tester);
@@ -3058,12 +3042,12 @@ void main() {
     testWidgets('稳态重绘：box identity 不变 → 分类零重算', (tester) async {
       await tester.pumpWidget(
         _viewport(
-          const ElView(
-            style: ElStyle(width: 100, height: 60, bgColor: Color(0xFF2196F3), borderRadius: .all(Radius.circular(8))),
+          const Div(
+            style: Style(width: 100, height: 60, bgColor: Color(0xFF2196F3), borderRadius: .all(Radius.circular(8))),
           ),
         ),
       );
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final render = tester.renderObject<RenderDiv>(find.byType(Div));
       final afterFirstPaint = ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0);
       expect(afterFirstPaint, greaterThanOrEqualTo(1));
 
@@ -3080,13 +3064,13 @@ void main() {
 
     testWidgets('值真变：bgColor 翻转 → 分类恰好 +1，rrect 颜色更新', (tester) async {
       Widget build(Color color) => _viewport(
-        ElView(
-          style: ElStyle(width: 100, height: 60, bgColor: color, borderRadius: const .all(Radius.circular(8))),
+        Div(
+          style: Style(width: 100, height: 60, bgColor: color, borderRadius: const .all(Radius.circular(8))),
         ),
       );
 
       await tester.pumpWidget(build(const Color(0xFF2196F3)));
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final render = tester.renderObject<RenderDiv>(find.byType(Div));
       final before = ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0);
 
       await tester.pumpWidget(build(const Color(0xFFFF5722)));
@@ -3096,7 +3080,7 @@ void main() {
         reason: 'box 换新 identity → 重分类一次（且只一次）',
       );
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints..rrect(
           rrect: RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 60), const Radius.circular(8)),
           color: const Color(0xFFFF5722),
@@ -3106,8 +3090,8 @@ void main() {
 
     testWidgets('形态迁移：L2R → +border 慢路径 → 撤 border 回 L2R，分类逐次更新', (tester) async {
       Widget build({required bool withBorder}) => _viewport(
-        ElView(
-          style: ElStyle(
+        Div(
+          style: Style(
             width: 100,
             height: 60,
             bgColor: const Color(0xFF2196F3),
@@ -3118,14 +3102,14 @@ void main() {
       );
 
       await tester.pumpWidget(build(withBorder: false));
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final render = tester.renderObject<RenderDiv>(find.byType(Div));
       final base = ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0);
 
       // 加 border → 慢路径：bg rrect + border rrect 两笔都在。
       await tester.pumpWidget(build(withBorder: true));
       expect(((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0), base + 1);
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints
           ..rrect()
           ..rrect(),
@@ -3135,7 +3119,7 @@ void main() {
       await tester.pumpWidget(build(withBorder: false));
       expect(((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0), base + 2);
       expect(
-        find.byType(ElView),
+        find.byType(Div),
         paints..rrect(
           rrect: RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 60), const Radius.circular(8)),
           color: const Color(0xFF2196F3),
@@ -3145,10 +3129,9 @@ void main() {
   });
 
   group('变换命中', () {
-    List<ElRenderView> renderViews(WidgetTester tester) =>
-        tester.renderObjectList<ElRenderView>(find.byType(ElView)).toList();
+    List<RenderDiv> renderViews(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
-    bool hitRender(ElRenderView render, Offset localPosition) {
+    bool hitRender(RenderDiv render, Offset localPosition) {
       final result = BoxHitTestResult();
       render.hitTest(result, position: localPosition);
       return result.path.any((entry) => identical(entry.target, render));
@@ -3159,9 +3142,9 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          ElView(
-            event: ElEvent(onTap: (_) => tapped++),
-            style: const ElStyle(width: 40, height: 40, transform: .translate(20, 0), bgColor: Color(0xFF00AA00)),
+          Div(
+            event: Event(onTap: (_) => tapped++),
+            style: const Style(width: 40, height: 40, transform: .translate(20, 0), bgColor: Color(0xFF00AA00)),
           ),
         ),
       );
@@ -3178,9 +3161,9 @@ void main() {
     testWidgets('scale 围绕 topLeft 扩展命中区域', (tester) async {
       await tester.pumpWidget(
         _app(
-          ElView(
-            event: ElEvent(onTap: (_) {}),
-            style: const ElStyle(
+          Div(
+            event: Event(onTap: (_) {}),
+            style: const Style(
               width: 40,
               height: 40,
               transform: .scale(2, 2),
@@ -3200,9 +3183,9 @@ void main() {
     testWidgets('applyPaintTransform 让子节点 global 坐标包含父 transform', (tester) async {
       await tester.pumpWidget(
         _app(
-          const ElView(
-            style: ElStyle(width: 100, height: 60, transform: .translate(30, 0), transformOrigin: Alignment.topLeft),
-            child: ElView(style: ElStyle(width: 20, height: 20, bgColor: Color(0xFF00AA00))),
+          const Div(
+            style: Style(width: 100, height: 60, transform: .translate(30, 0), transformOrigin: Alignment.topLeft),
+            child: Div(style: Style(width: 20, height: 20, bgColor: Color(0xFF00AA00))),
           ),
         ),
       );
@@ -3222,9 +3205,9 @@ void main() {
       // 即 visual rect = (-20, 0, 0, 40)
       await tester.pumpWidget(
         _app(
-          ElView(
-            event: ElEvent(onTap: (_) {}),
-            style: ElStyle(
+          Div(
+            event: Event(onTap: (_) {}),
+            style: Style(
               width: 40,
               height: 20,
               transform: .rotate(math.pi / 2),
@@ -3248,15 +3231,15 @@ void main() {
     testWidgets('嵌套：祖父 scale + 父 translate 复合累计到孙子', (tester) async {
       await tester.pumpWidget(
         _app(
-          const ElView(
+          const Div(
             // 祖父
-            style: ElStyle(width: 200, height: 200, transform: .scale(2), transformOrigin: Alignment.topLeft),
-            child: ElView(
+            style: Style(width: 200, height: 200, transform: .scale(2), transformOrigin: Alignment.topLeft),
+            child: Div(
               // 父
-              style: ElStyle(width: 50, height: 50, transform: .translate(20, 0), transformOrigin: Alignment.topLeft),
-              child: ElView(
+              style: Style(width: 50, height: 50, transform: .translate(20, 0), transformOrigin: Alignment.topLeft),
+              child: Div(
                 // 孙子
-                style: ElStyle(width: 10, height: 10, bgColor: Color(0xFF00AA00)),
+                style: Style(width: 10, height: 10, bgColor: Color(0xFF00AA00)),
               ),
             ),
           ),
@@ -3288,9 +3271,9 @@ void main() {
     testWidgets('null transform 走快路径：命中等同 base size', (tester) async {
       await tester.pumpWidget(
         _app(
-          ElView(
-            event: ElEvent(onTap: (_) {}),
-            style: const ElStyle(width: 40, height: 40, bgColor: Color(0xFF00AA00)),
+          Div(
+            event: Event(onTap: (_) {}),
+            style: const Style(width: 40, height: 40, bgColor: Color(0xFF00AA00)),
           ),
         ),
       );
@@ -3302,9 +3285,9 @@ void main() {
     testWidgets('退化矩阵 scale(0, 0) 安全不命中', (tester) async {
       await tester.pumpWidget(
         _app(
-          ElView(
-            event: ElEvent(onTap: (_) {}),
-            style: const ElStyle(
+          Div(
+            event: Event(onTap: (_) {}),
+            style: const Style(
               width: 40,
               height: 40,
               transform: .scale(0, 0),
@@ -3323,9 +3306,9 @@ void main() {
   });
 
   group('变换后的 hover 稳定性', () {
-    ElRenderView findRender(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv findRender(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
-    bool hitRender(ElRenderView render, Offset localPosition) {
+    bool hitRender(RenderDiv render, Offset localPosition) {
       final result = BoxHitTestResult();
       render.hitTest(result, position: localPosition);
       return result.path.any((entry) => identical(entry.target, render));
@@ -3346,15 +3329,15 @@ void main() {
         var exitCount = 0;
         await tester.pumpWidget(
           _app(
-            ElView(
+            Div(
               key: key,
-              event: ElEvent(onPointerEnter: (_) => enterCount++, onPointerExit: (_) => exitCount++),
-              style: const ElStyle(
+              event: Event(onPointerEnter: (_) => enterCount++, onPointerExit: (_) => exitCount++),
+              style: const Style(
                 width: 40,
                 height: 40,
                 bgColor: Color(0xFFFFFFFF),
                 transformOrigin: Alignment.center,
-                onHover: ElStyle(transform: .scale(1.5)),
+                onHover: Style(transform: .scale(1.5)),
               ),
             ),
           ),
@@ -3388,15 +3371,15 @@ void main() {
         var exitCount = 0;
         await tester.pumpWidget(
           _app(
-            ElView(
+            Div(
               key: key,
-              event: ElEvent(onPointerEnter: (_) => enterCount++, onPointerExit: (_) => exitCount++),
-              style: const ElStyle(
+              event: Event(onPointerEnter: (_) => enterCount++, onPointerExit: (_) => exitCount++),
+              style: const Style(
                 width: 40,
                 height: 40,
                 bgColor: Color(0xFFFFFFFF),
                 transformOrigin: Alignment.center,
-                onHover: ElStyle(transform: .scale(1.5)),
+                onHover: Style(transform: .scale(1.5)),
               ),
             ),
           ),
@@ -3425,15 +3408,15 @@ void main() {
         var exitCount = 0;
         await tester.pumpWidget(
           _app(
-            ElView(
+            Div(
               key: key,
-              event: ElEvent(onPointerEnter: (_) => enterCount++, onPointerExit: (_) => exitCount++),
-              style: const ElStyle(
+              event: Event(onPointerEnter: (_) => enterCount++, onPointerExit: (_) => exitCount++),
+              style: const Style(
                 width: 40,
                 height: 40,
                 bgColor: Color(0xFFFFFFFF),
                 transformOrigin: Alignment.center,
-                onHover: ElStyle(transform: .scale(1.5)),
+                onHover: Style(transform: .scale(1.5)),
               ),
             ),
           ),
@@ -3468,9 +3451,9 @@ void main() {
         const key = ValueKey('hover-shrink');
         await tester.pumpWidget(
           _app(
-            const ElView(
+            const Div(
               key: key,
-              style: ElStyle(
+              style: Style(
                 width: 40,
                 height: 40,
                 bgColor: Color(0xFFFFFFFF),
@@ -3495,9 +3478,9 @@ void main() {
         const key = ValueKey('translate-static');
         await tester.pumpWidget(
           _app(
-            const ElView(
+            const Div(
               key: key,
-              style: ElStyle(
+              style: Style(
                 width: 40,
                 height: 40,
                 bgColor: Color(0xFFFFFFFF),
@@ -3518,7 +3501,7 @@ void main() {
 }
 
 void _shadowExtensionTests() {
-  TestRecordingCanvas record(List<BoxShadow> values, {RRect? shape, bool inset = false}) {
+  TestRecordingCanvas record(List<flutter.BoxShadow> values, {RRect? shape, bool inset = false}) {
     final canvas = TestRecordingCanvas();
     ViewBoxPainter.paintShadows(
       canvas,
@@ -3529,7 +3512,7 @@ void _shadowExtensionTests() {
     return canvas;
   }
 
-  List<Color> colors(List<BoxShadow> values) => [
+  List<Color> colors(List<flutter.BoxShadow> values) => [
     for (final call in record(values).invocations)
       if (call.invocation.memberName == #drawRRect) (call.invocation.positionalArguments[1] as Paint).color,
   ];
@@ -3542,17 +3525,17 @@ void _shadowExtensionTests() {
           _viewport(
             RepaintBoundary(
               key: key,
-              child: ElView(
-                style: const ElStyle(width: 100, height: 100, bgColor: Color(0xffffffff), alignment: Alignment.center),
-                child: ElView(
-                  style: ElStyle(
+              child: Div(
+                style: const Style(width: 100, height: 100, bgColor: Color(0xffffffff), alignment: Alignment.center),
+                child: Div(
+                  style: Style(
                     width: 60,
                     height: 60,
                     borderRadius: radius,
                     clipPath: clipPath,
-                    backdropFilter: const ElFilter(invert: 1),
+                    backdropFilter: const Filter(invert: 1),
                     bgColor: const Color(0x80ffffff),
-                    boxShadow: const [BoxShadow(color: Color(0xffff0000), offset: Offset(0, 8))],
+                    boxShadow: const [flutter.BoxShadow(color: Color(0xffff0000), offset: Offset(0, 8))],
                   ),
                 ),
               ),
@@ -3587,34 +3570,36 @@ void _shadowExtensionTests() {
     });
 
     test('复制、缩放与插值保留内阴影，外层只绘制普通盒阴影', () {
-      const inner = ElBoxShadow(inset: true, blurRadius: 4, offset: Offset(0, 2));
+      const inner = BoxShadow(inset: true, blurRadius: 4, offset: Offset(0, 2));
       final outer = inner.copyWith(inset: false);
-      expect(inner.scale(.5), const ElBoxShadow(inset: true, blurRadius: 2, offset: Offset(0, 1)));
+      expect(inner.scale(.5), const BoxShadow(inset: true, blurRadius: 2, offset: Offset(0, 1)));
       expect(
-        ElBoxShadow.lerpList(null, [inner], .5)!.single,
+        BoxShadow.lerpList(null, [inner], .5)!.single,
         inner.scale(.5).copyWith(color: inner.color.withValues(alpha: .5)),
       );
       expect(record([inner, outer]).invocations.map((v) => v.invocation.memberName), [#drawRRect]);
     });
 
     test('普通阴影列表的增减统一按预乘 alpha 渐入渐出', () {
-      const outer = BoxShadow(color: Color(0xff123456), offset: Offset(0, 4), blurRadius: 8);
-      const inner = ElBoxShadow(color: Color(0xffabcdef), offset: Offset(0, 2), blurRadius: 4, inset: true);
-      final faded = ElBoxShadow.lerpList([outer, inner], const [], .5)!;
+      const outer = flutter.BoxShadow(color: Color(0xff123456), offset: Offset(0, 4), blurRadius: 8);
+      const inner = BoxShadow(color: Color(0xffabcdef), offset: Offset(0, 2), blurRadius: 4, inset: true);
+      final faded = BoxShadow.lerpList([outer, inner], const [], .5)!;
       expect(faded, hasLength(2));
       expect(faded.first.color.a, closeTo(.5, .0001));
       expect(faded.first.color.r, closeTo(outer.color.r, .0001));
       expect(faded.first.offset, const Offset(0, 2));
-      expect((faded.last as ElBoxShadow).inset, isTrue);
+      expect((faded.last as BoxShadow).inset, isTrue);
       expect(faded.last.color.a, closeTo(.5, .0001));
-      final entering = ElBoxShadow.lerpList(null, [outer, inner], .25)!;
+      final entering = BoxShadow.lerpList(null, [outer, inner], .25)!;
       expect(entering.first.color.a, closeTo(.25, .0001));
       expect(entering.last.color.a, closeTo(.25, .0001));
     });
 
     test('扩散对小圆角连续修正，直角保持直角，超限圆角先归一化', () {
       RRect painted(RRect base, double spread) =>
-          record([BoxShadow(spreadRadius: spread)], shape: base).invocations.single.invocation.positionalArguments.first
+          record([
+                flutter.BoxShadow(spreadRadius: spread),
+              ], shape: base).invocations.single.invocation.positionalArguments.first
               as RRect;
       final small = painted(BorderRadius.circular(10).toRRect(Rect.fromLTWH(0, 0, 100, 80)), 20);
       expect(small.tlRadiusX, 27.5);
@@ -3630,8 +3615,8 @@ void _shadowExtensionTests() {
     });
 
     test('外阴影收缩为空时跳过，内阴影孔收缩为空时仍填满裁剪区域', () {
-      expect(record([BoxShadow(spreadRadius: -100)]).invocations, isEmpty);
-      final inset = record([ElBoxShadow(spreadRadius: 100, inset: true)], inset: true);
+      expect(record([flutter.BoxShadow(spreadRadius: -100)]).invocations, isEmpty);
+      final inset = record([BoxShadow(spreadRadius: 100, inset: true)], inset: true);
       final path =
           inset.invocations.firstWhere((v) => v.invocation.memberName == #drawPath).invocation.positionalArguments.first
               as Path;
@@ -3640,7 +3625,7 @@ void _shadowExtensionTests() {
     });
 
     testWidgets('实际栅格：偏移阴影下强、均匀阴影四边对称、内阴影不溢出', (tester) async {
-      Future<ByteData> raster(List<BoxShadow> shadow, {bool inset = false}) async {
+      Future<ByteData> raster(List<flutter.BoxShadow> shadow, {bool inset = false}) async {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder);
         final previousShadows = debugDisableShadows;
@@ -3666,13 +3651,13 @@ void _shadowExtensionTests() {
       }
 
       int alpha(ByteData pixels, int x, int y) => pixels.getUint8((y * 240 + x) * 4 + 3);
-      final material = await raster(const [BoxShadow(offset: Offset(0, 8), blurRadius: 10)]);
+      final material = await raster(const [flutter.BoxShadow(offset: Offset(0, 8), blurRadius: 10)]);
       final materialBottom = alpha(material, 120, 165);
       expect(materialBottom, greaterThan(0));
       expect(materialBottom, greaterThan(2 * alpha(material, 120, 74)));
       expect(materialBottom, greaterThan(2 * alpha(material, 165, 120)));
       expect(alpha(material, 120, 169), greaterThan(0));
-      final uniform = await raster(const [BoxShadow(blurRadius: 10)]);
+      final uniform = await raster(const [flutter.BoxShadow(blurRadius: 10)]);
       final edges = [
         alpha(uniform, 120, 74),
         alpha(uniform, 120, 165),
@@ -3681,9 +3666,7 @@ void _shadowExtensionTests() {
       ];
       expect(edges.first, greaterThan(0));
       expect(edges.reduce(math.max) - edges.reduce(math.min), lessThanOrEqualTo(1));
-      final inset = await raster(const [
-        ElBoxShadow(inset: true, blurRadius: 8, color: Color(0xff000000)),
-      ], inset: true);
+      final inset = await raster(const [BoxShadow(inset: true, blurRadius: 8, color: Color(0xff000000))], inset: true);
       expect(alpha(inset, 120, 74), 0);
       expect(alpha(inset, 120, 165), 0);
       expect(alpha(inset, 80, 80), 0);
@@ -3693,17 +3676,17 @@ void _shadowExtensionTests() {
     testWidgets('背景与圆角变体不改变阴影颜色，也不重建内容或重新布局', (tester) async {
       var builds = 0;
       final key = ValueKey('fixed-shadow-view');
-      final style = ElStyle(
+      final style = Style(
         width: 100,
         height: 80,
         bgColor: Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(4),
-        onHover: ElStyle(bgColor: Color(0xFF2196F3), borderRadius: BorderRadius.circular(24)),
-        boxShadow: const [BoxShadow(color: Color(0x55000000), offset: Offset(0, 4), blurRadius: 8)],
+        onHover: Style(bgColor: Color(0xFF2196F3), borderRadius: BorderRadius.circular(24)),
+        boxShadow: const [flutter.BoxShadow(color: Color(0x55000000), offset: Offset(0, 4), blurRadius: 8)],
       );
       await tester.pumpWidget(
         _viewport(
-          ElView(
+          Div(
             key: key,
             style: style,
             child: Builder(
@@ -3715,7 +3698,7 @@ void _shadowExtensionTests() {
           ),
         ),
       );
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final layouts = render.debugLayoutCount;
       final beforeBuilds = builds;
       render.setHover(true);
@@ -3732,18 +3715,18 @@ void _shadowExtensionTests() {
 
     testWidgets('RTL 按最终方向解析非对称椭圆圆角', (tester) async {
       final key = ValueKey('rtl-shadow');
-      final style = ElStyle(
+      final style = Style(
         width: 100,
         height: 80,
         direction: .rtl,
         borderRadius: BorderRadiusDirectional.only(topStart: Radius.elliptical(5, 10), bottomEnd: Radius.circular(16)),
-        boxShadow: const [BoxShadow(blurRadius: 10)],
+        boxShadow: const [flutter.BoxShadow(blurRadius: 10)],
       );
       await tester.pumpWidget(
         _viewport(
-          ElView(
-            style: ElStyle(bgColor: Color(0xFF2196F3)),
-            child: ElView(key: key, style: style),
+          Div(
+            style: Style(bgColor: Color(0xFF2196F3)),
+            child: Div(key: key, style: style),
           ),
         ),
       );

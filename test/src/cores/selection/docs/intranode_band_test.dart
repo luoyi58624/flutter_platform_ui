@@ -59,13 +59,13 @@ void main() {
   testWidgets('纯文本多行：选中窗口变化行带不变', (tester) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: .topLeft),
-          child: ElView(
-            style: ElStyle(width: 200),
+        home: Div(
+          style: Style(alignment: .topLeft),
+          child: Div(
+            style: Style(width: 200),
             child: ElDocsSelection(
-              child: const ElView(
-                style: ElStyle(fontSize: 13, lineHeight: 1.55),
+              child: const Div(
+                style: Style(fontSize: 13, lineHeight: 1.55),
                 child: '中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行',
               ),
             ),
@@ -80,48 +80,48 @@ void main() {
   testWidgets('富文本多 span（vitepress 语法高亮形态）：选中窗口变化行带不变', (tester) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: .topLeft),
-          child: ElView(
-            style: ElStyle(width: 300),
+        home: Div(
+          style: Style(alignment: .topLeft),
+          child: Div(
+            style: Style(width: 300),
             child: ElDocsSelection(
-              child: const ElView(
-                style: ElStyle(fontSize: 13, lineHeight: 1.55),
+              child: const Div(
+                style: Style(fontSize: 13, lineHeight: 1.55),
                 child: [
-                  ElView(
-                    style: ElStyle(color: Color(0xffe06c75)),
-                    child: 'ElView(',
+                  Div(
+                    style: Style(color: Color(0xffe06c75)),
+                    child: 'Div(',
                   ),
                   '\n  ',
-                  ElView(
-                    style: ElStyle(color: Color(0xffd19a66)),
+                  Div(
+                    style: Style(color: Color(0xffd19a66)),
                     child: 'style:',
                   ),
                   ' ',
-                  ElView(
-                    style: ElStyle(color: Color(0xff61afef)),
-                    child: 'ElStyle(',
+                  Div(
+                    style: Style(color: Color(0xff61afef)),
+                    child: 'Style(',
                   ),
                   '\n    ',
-                  ElView(
-                    style: ElStyle(color: Color(0xffd19a66)),
+                  Div(
+                    style: Style(color: Color(0xffd19a66)),
                     child: 'bgColor:',
                   ),
                   ' ',
-                  ElView(
-                    style: ElStyle(color: Color(0xff98c379)),
+                  Div(
+                    style: Style(color: Color(0xff98c379)),
                     child: 'Color(0xFF2196F3)',
                   ),
                   ',',
                   '\n  ),',
                   '\n  ',
-                  ElView(
-                    style: ElStyle(color: Color(0xffd19a66)),
+                  Div(
+                    style: Style(color: Color(0xffd19a66)),
                     child: 'child:',
                   ),
                   ' ',
-                  ElView(
-                    style: ElStyle(color: Color(0xff98c379)),
+                  Div(
+                    style: Style(color: Color(0xff98c379)),
                     child: "ElText('Click Me')",
                   ),
                   ',',
@@ -141,13 +141,13 @@ void main() {
   testWidgets('逐行窗口扫描：每一行在"仅本行"与"从行 0 选到本行"两窗口下带恒定', (tester) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: .topLeft),
-          child: ElView(
-            style: ElStyle(width: 200),
+        home: Div(
+          style: Style(alignment: .topLeft),
+          child: Div(
+            style: Style(width: 200),
             child: ElDocsSelection(
-              child: const ElView(
-                style: ElStyle(fontSize: 13, lineHeight: 1.55),
+              child: const Div(
+                style: Style(fontSize: 13, lineHeight: 1.55),
                 child: '中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行折行折行 中文选区测试折行',
               ),
             ),

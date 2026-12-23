@@ -1,13 +1,13 @@
 import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
 
 import '../../official_widgets.dart' show EdgeInsetsDirectional, EdgeInsetsGeometry, immutable;
-import '../div/index.dart' show ElStyle;
+import '../div/index.dart' show Style;
 
 part 'style.g.dart';
 
 /// 树的尺寸与各结构面的样式，默认不带颜色、边框或状态装饰。
 ///
-/// 与表格一样使用 [copyWith] 调整预设；悬停、选中和焦点外观通过 [ElStyle] 变体声明。
+/// 与表格一样使用 [copyWith] 调整预设；悬停、选中和焦点外观通过 [Style] 变体声明。
 
 @ElModelGenerator.copy(generateEquality: false, merge: false, useAbsent: true)
 @immutable
@@ -18,9 +18,9 @@ class ElTreeStyle with _$ElTreeStyle {
     this.rowHeight = 32,
     this.indent = 24,
     this.rowPadding = const EdgeInsetsDirectional.only(start: 8, end: 12),
-    this.tree = const ElStyle(),
-    this.row = const ElStyle(),
-    this.expand = const ElStyle(),
+    this.tree = const Style(),
+    this.row = const Style(),
+    this.expand = const Style(),
   }) : assert(height == null || (height >= 0 && height < double.infinity)),
        assert(rowHeight > 0 && rowHeight < double.infinity),
        assert(indent >= 0 && indent < double.infinity);
@@ -40,11 +40,11 @@ class ElTreeStyle with _$ElTreeStyle {
   final EdgeInsetsGeometry rowPadding;
 
   /// 整棵树的外观与约束。
-  final ElStyle tree;
+  final Style tree;
 
   /// 整行外观，支持 hovered、selected 等状态变体。
-  final ElStyle row;
+  final Style row;
 
   /// 展开控件及叶子占位的样式，可覆盖尺寸、颜色与状态变体。
-  final ElStyle expand;
+  final Style expand;
 }

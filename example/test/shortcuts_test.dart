@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Finder label(String text) => find.byWidgetPredicate((w) => w is ElView && w.child == text);
+  Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   Future<void> shortcut(WidgetTester tester) async {
     final modifier = defaultTargetPlatform == TargetPlatform.macOS

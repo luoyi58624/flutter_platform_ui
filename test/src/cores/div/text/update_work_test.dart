@@ -18,7 +18,7 @@ void main() {
     };
     addTearDown(() => debugOnRebuildDirtyWidget = previous);
     await tester.pumpWidget(_scene(key, text: 'first'));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = render.content as TextEngine;
     final painter = engine.painterForTest;
     final environment = find.byWidgetPredicate((widget) => widget.runtimeType.toString() == '_TextEnvironment');
@@ -46,7 +46,7 @@ void main() {
 
   testWidgets('稳定文本环境在 GlobalKey 换父后使用新缩放与粗体', (tester) async {
     final key = GlobalKey();
-    final view = ElView(key: key, style: ElStyle(fontSize: 10), child: 'reparent');
+    final view = Div(key: key, style: Style(fontSize: 10), child: 'reparent');
     Widget scene(bool moved) => Directionality(
       textDirection: .ltr,
       child: Row(
@@ -63,7 +63,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(scene(false));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = render.content as TextEngine;
     await tester.pumpWidget(scene(true));
     expect(tester.renderObject(find.byKey(key)), same(render));
@@ -87,7 +87,7 @@ void main() {
   testWidgets('已挂载非空字符串换字保留文字通知但不重复扫描选区归属', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key));
-    final host = tester.renderObject<ElRenderView>(find.byKey(key));
+    final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = _ObservedEngine()..bindHost(host: host);
     addTearDown(engine.dispose);
     engine.setPayload('Item - 999');
@@ -111,7 +111,7 @@ void main() {
   testWidgets('同宽和跨位数换字保留已解析样式，真实布局仍发生但不全量配置', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key, text: 'Item - 998'));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
     final style = painter.text!.style;
@@ -151,7 +151,7 @@ void main() {
     testWidgets('同帧换字及 ${update.key} 变化不能沿用过期主配置', (tester) async {
       final key = GlobalKey();
       await tester.pumpWidget(_scene(key, text: 'original'));
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final engine = (render.content as TextEngine?)!;
       final painter = engine.painterForTest;
       final layouts = render.debugLayoutCount;
@@ -183,7 +183,7 @@ void main() {
   testWidgets('换字保留旧键后，下一次布局仍按新输入重新配置', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key));
-    final host = tester.renderObject<ElRenderView>(find.byKey(key));
+    final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = TextEngine()..bindHost(host: host);
     addTearDown(engine.dispose);
     engine.setPayload('first');
@@ -211,7 +211,7 @@ void main() {
   testWidgets('空文本、富文本、占位子项与图标转换回退完整配置', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key, text: 'first'));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
     for (final value in <Object>[
@@ -253,7 +253,7 @@ void main() {
   testWidgets('等值富文本重建沿用已解析内容，不重新排版；内容不同仍完整更新', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key));
-    final host = tester.renderObject<ElRenderView>(find.byKey(key));
+    final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = _ObservedEngine()..bindHost(host: host);
     addTearDown(engine.dispose);
     // ElText 每次构建都会新建一个等值的 TextSpan。
@@ -283,7 +283,7 @@ void main() {
   testWidgets('首次内容、空值与富文本资格变化仍重新确认选区归属', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key));
-    final engine = _ObservedEngine()..bindHost(host: tester.renderObject<ElRenderView>(find.byKey(key)));
+    final engine = _ObservedEngine()..bindHost(host: tester.renderObject<RenderDiv>(find.byKey(key)));
     addTearDown(engine.dispose);
     for (final value in <Object?>['first', '', 'again', TextSpan(text: 'rich'), 'plain', null]) {
       engine.syncCalls = 0;
@@ -296,7 +296,7 @@ void main() {
     final key = GlobalKey();
     BenchmarkProbe.reset();
     await tester.pumpWidget(_scene(key, text: 'Item - 999'));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
     final initial = _count('textPainterConfigureCount');
@@ -315,7 +315,7 @@ void main() {
   testWidgets('只改颜色刷新 painter，不能被 reposition 的新 input 掩盖', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key, text: 'unchanged', color: Color(0xffaa1100)));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final layouts = render.debugLayoutCount;
     BenchmarkProbe.reset();
@@ -332,7 +332,7 @@ void main() {
   testWidgets('主配置缓存正确响应字号、缩放、方向、locale 与系统粗体', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key, text: 'locale changes'));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
     await tester.pumpWidget(_scene(key, text: 'locale changes', fontSize: 21, scale: 1.5, rtl: true, bold: true));
@@ -354,7 +354,7 @@ void main() {
   testWidgets('dry painter 的另一套配置不污染主排版缓存', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(_scene(key, text: 'Item - 1000'));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
     final span = painter.text;
@@ -392,14 +392,14 @@ void main() {
         child: ElDocsSelection(
           controller: controller,
           onSelectionChanged: changes.add,
-          child: ElView(
+          child: Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               width: 240,
               height: 60,
               fontSize: 16,
               color: Color(0xff333333),
-              onSelection: ElStyle(color: Color(0xffffffff), bgColor: Color(0xff225588)),
+              onSelection: Style(color: Color(0xffffffff), bgColor: Color(0xff225588)),
             ),
             child: text,
           ),
@@ -410,7 +410,7 @@ void main() {
     await tester.pumpAndSettle();
     controller.selectAll();
     await tester.pump();
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
     expect(painter.text!.style!.color, Color(0xff333333));
@@ -439,7 +439,7 @@ void main() {
 
 int? _count(String name) => BenchmarkProbe.snapshot()[name];
 
-TextPaintInput _input(ElRenderView host) => (
+TextPaintInput _input(RenderDiv host) => (
   style: host.committedResolvedStyle,
   textScaler: TextScaler.noScaling,
   locale: null,
@@ -465,15 +465,15 @@ Widget _scene(
     data: MediaQueryData(textScaler: TextScaler.linear(scale), boldText: bold),
     child: TestFrame(
       alignment: .topLeft,
-      child: ElView(
+      child: Div(
         key: key,
-        style: ElStyle(
+        style: Style(
           width: 240,
           height: 60,
           color: color,
           fontSize: fontSize,
           direction: rtl ? .rtl : .ltr,
-          textOptions: ElTextOptions(locale: locale ?? (rtl ? Locale('zh', 'CN') : Locale('en', 'US'))),
+          textOptions: TextOptions(locale: locale ?? (rtl ? Locale('zh', 'CN') : Locale('en', 'US'))),
         ),
         child: text,
       ),

@@ -11,9 +11,9 @@ const _rowExtent = 60.0;
 const _count = 40;
 const _viewport = Size(300, 240);
 
-ElView _row(int index, Axis axis) => ElView(
-  style: axis == Axis.vertical ? ElStyle(height: _rowExtent) : ElStyle(width: _rowExtent),
-  semantics: ElSemantics(container: true, label: 'row-$index'),
+Div _row(int index, Axis axis) => Div(
+  style: axis == Axis.vertical ? Style(height: _rowExtent) : Style(width: _rowExtent),
+  semantics: Semantics(container: true, label: 'row-$index'),
 );
 
 Widget _host(Widget child) => Directionality(
@@ -75,7 +75,7 @@ void _setView(WidgetTester tester, double ratio, [Size size = _viewport]) {
 /// 当前绘制中的行：复用列表的停放子树仍挂载，只取真正画在视口里的那一份。
 Finder? _paintedRow(WidgetTester tester, String label, Rect clip) {
   final elements = find
-      .byWidgetPredicate((widget) => widget is ElView && widget.semantics?.properties.label == label)
+      .byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.label == label)
       .evaluate()
       .where((element) {
         final box = element.renderObject;
@@ -256,16 +256,16 @@ void main() {
           controller: outer,
           children: [
             for (var i = 0; i < 3; i++) _row(i, .vertical),
-            ElView(
-              style: ElStyle(height: 80),
+            Div(
+              style: Style(height: 80),
               child: ElScroll(
                 controller: inner,
                 scrollDirection: .horizontal,
                 children: [
                   for (var j = 0; j < 12; j++)
-                    ElView(
-                      style: ElStyle(width: 70),
-                      semantics: ElSemantics(container: true, label: 'cell-$j'),
+                    Div(
+                      style: Style(width: 70),
+                      semantics: Semantics(container: true, label: 'cell-$j'),
                     ),
                 ],
               ),
@@ -298,7 +298,7 @@ void main() {
       _setView(tester, 1);
       final controller = _controller();
       Widget host({int count = _count, bool visible = true}) =>
-          _host(visible ? _list(mode, controller, count: count) : ElView(style: ElStyle(width: 0, height: 0)));
+          _host(visible ? _list(mode, controller, count: count) : Div(style: Style(width: 0, height: 0)));
       int rows() => binding.reachableNodes.where((node) => node.label.startsWith('row-')).length;
       final clip = Offset.zero & _viewport;
 

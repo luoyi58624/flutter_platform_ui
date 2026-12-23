@@ -78,11 +78,11 @@ void main() {
                 bindings.add(index);
                 final key = UniqueKey();
                 keys.add(key);
-                return ElView(
+                return Div(
                   key: key,
-                  style: ElStyle(height: 240),
-                  child: ElView(
-                    style: ElStyle(alignment: Alignment.center),
+                  style: Style(height: 240),
+                  child: Div(
+                    style: Style(alignment: Alignment.center),
                     child: ElText('展示数据相同'),
                   ),
                 );
@@ -128,7 +128,7 @@ void main() {
         expect(find.elText('展示数据相同').hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
-      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     } finally {
       debugOnRebuildDirtyWidget = previous;
       semantics.dispose();
@@ -145,7 +145,7 @@ void main() {
       itemCount: 20,
       itemBuilder: (context, _) {
         factoryCalls++;
-        return ElView(key: itemKey, style: ElStyle(height: 240), child: ElText(_LabelScope.of(context)));
+        return Div(key: itemKey, style: Style(height: 240), child: ElText(_LabelScope.of(context)));
       },
     );
     final scroll = _scroll(controller, sliver);
@@ -175,7 +175,7 @@ void main() {
     expect(tester.renderObject(find.byKey(itemKey)), same(render));
     expect(controller.offset, 0);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
   });
 
   testWidgets('父级改变条目数或构建器时内容按新数据重建，状态包装不逐层更新', (tester) async {
@@ -189,7 +189,7 @@ void main() {
       if (listened.add(index)) index.addListener(() => notifications++);
       return ValueListenableBuilder<int>(
         valueListenable: index,
-        builder: (_, value, _) => ElView(style: ElStyle(height: 60), child: ElText(records.value[value])),
+        builder: (_, value, _) => Div(style: Style(height: 60), child: ElText(records.value[value])),
       );
     }
 
@@ -242,7 +242,7 @@ void main() {
       setOuter(
         () => builder = (_, index) => ValueListenableBuilder<int>(
           valueListenable: index,
-          builder: (_, value, _) => ElView(style: ElStyle(height: 60), child: ElText('b$value')),
+          builder: (_, value, _) => Div(style: Style(height: 60), child: ElText('b$value')),
         ),
       );
       await tester.pump();
@@ -256,7 +256,7 @@ void main() {
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
   });
 
   testWidgets('切换重绘边界与语义索引开关时更新已挂载条目', (tester) async {
@@ -272,7 +272,7 @@ void main() {
             addSemanticIndexes: indexes,
             itemBuilder: (_, index) => ValueListenableBuilder<int>(
               valueListenable: index,
-              builder: (_, value, _) => ElView(style: ElStyle(height: 240), child: ElText('item $value')),
+              builder: (_, value, _) => Div(style: Style(height: 240), child: ElText('item $value')),
             ),
           ),
         ),
@@ -301,7 +301,7 @@ void main() {
       expect(_semanticIndices(tester), [0]);
       expect(boundary(), isTrue);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     } finally {
       semantics.dispose();
     }

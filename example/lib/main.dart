@@ -31,8 +31,8 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ElView(
-      style: ElStyle(
+    return Div(
+      style: Style(
         fontFamilyFallback: [
           // '.AppleSystemUIFont',
           // 'PingFang SC',
@@ -84,5 +84,5 @@ class MyComponents extends ElComponents {
 
   @override
   ElSelectionStyleBuilder get selectionStyleBuilder =>
-      (_) => const ElStyle(bgColor: Color(0xff3367d1), color: Color(0xffffffff));
+      (_) => const Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff));
 }

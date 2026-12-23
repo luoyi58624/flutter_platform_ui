@@ -16,7 +16,7 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onPointerCancel: (event) {
         calls.add('child.pointerCancel');
         expect(event.pointer, 1);
@@ -27,7 +27,7 @@ void main() {
         expect(event?.pointer, 1);
       },
     );
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerCancel: (_) => calls.add('parent.pointerCancel'),
       onTapCancel: (_) => calls.add('parent.tapCancel'),
     );
@@ -43,14 +43,14 @@ void main() {
     final childPhases = <String>[];
     final parentPhases = <String>[];
 
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) => parentPhases.add('pointerDown'),
       onTapDown: (_) => parentPhases.add('tapDown'),
       onPointerUp: (_) => parentPhases.add('pointerUp'),
       onTapUp: (_) => parentPhases.add('tapUp'),
       onTap: (_) => parentPhases.add('tap'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onPointerDown: (event) {
         childPhases.add('pointerDown');
         event.stopPropagation();
@@ -75,14 +75,14 @@ void main() {
     final childPhases = <String>[];
     final parentPhases = <String>[];
 
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) => parentPhases.add('pointerDown'),
       onTapDown: (_) => parentPhases.add('tapDown'),
       onPointerUp: (_) => parentPhases.add('pointerUp'),
       onTapUp: (_) => parentPhases.add('tapUp'),
       onTap: (_) => parentPhases.add('tap'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onTapDown: (event) {
         childPhases.add('tapDown');
         event.stopPropagation();
@@ -103,12 +103,12 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final parentPhases = <String>[];
-    host.rootDispatcher.event = ElEvent(
-      config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+    host.rootDispatcher.event = Event(
+      config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
       onLongPress: (_) => parentPhases.add('longPress'),
       onTapCancel: (_) => parentPhases.add('tapCancel'),
     );
-    host.leafDispatcher.event = ElEvent(onTapDown: (event) => event.stopPropagation());
+    host.leafDispatcher.event = Event(onTapDown: (event) => event.stopPropagation());
 
     host.dispatch(const PointerDownEvent(pointer: 13, position: Offset.zero, buttons: kPrimaryButton));
     await tester.pump(const Duration(milliseconds: 30));
@@ -125,7 +125,7 @@ void main() {
     final childPhases = <String>[];
     final parentPhases = <String>[];
 
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) => parentPhases.add('pointerDown'),
       onTapDown: (_) => parentPhases.add('tapDown'),
       onTapCancel: (_) => parentPhases.add('tapCancel'),
@@ -133,7 +133,7 @@ void main() {
       onTapUp: (_) => parentPhases.add('tapUp'),
       onTap: (_) => parentPhases.add('tap'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onTapDown: (_) => childPhases.add('tapDown'),
       onTapUp: (event) {
         childPhases.add('tapUp');
@@ -159,19 +159,19 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 3);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (_) => calls.add('outerDrag'),
       onTap: (_) => calls.add('outerTap'),
     );
-    host.dispatchers[1].event = ElEvent(
+    host.dispatchers[1].event = Event(
       onDragDown: (event) {
         event.stopPropagation();
         host.dispatchers[1].event = null;
       },
     );
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (_) => calls.add('innerDrag'),
     );
     host.dispatch(PointerDownEvent(pointer: 1));
@@ -187,8 +187,8 @@ void main() {
     final childPhases = <String>[];
     final parentPhases = <String>[];
 
-    host.rootDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onPointerDown: (_) => parentPhases.add('pointerDown'),
       onTapDown: (_) => parentPhases.add('tapDown'),
       onTapUp: (_) => parentPhases.add('tapUp'),
@@ -198,8 +198,8 @@ void main() {
       onDragUpdate: (_) => parentPhases.add('dragUpdate'),
       onDragEnd: (_) => parentPhases.add('dragEnd'),
     );
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onTapDown: (_) => childPhases.add('tapDown'),
       onTapUp: (_) => childPhases.add('tapUp'),
       onTap: (_) => childPhases.add('tap'),
@@ -243,10 +243,10 @@ void main() {
   });
 
   testWidgets('ROUTE-COORD-1: localPosition matches the tapped offset inside the target', (tester) async {
-    ElTapEventDetails? captured;
+    TapEventDetails? captured;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
         event: .new(onTap: (event) => captured = event),
       ),
@@ -262,7 +262,7 @@ void main() {
   testWidgets('ROUTE-COORD-2: localPosition removes ancestor padding while globalPosition stays global', (
     tester,
   ) async {
-    ElTapEventDetails? captured;
+    TapEventDetails? captured;
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -270,7 +270,7 @@ void main() {
           padding: const EdgeInsets.fromLTRB(30, 40, 0, 0),
           child: TestFrame(
             alignment: Alignment.topLeft,
-            child: ElView(
+            child: Div(
               style: eventTestDefaultStyle,
               event: .new(onTap: (event) => captured = event),
             ),
@@ -292,12 +292,12 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final calls = <String>[];
-      final parent = ElEvent(onTapUp: (_) => calls.add('up'), onTap: (_) => calls.add('tap'));
+      final parent = Event(onTapUp: (_) => calls.add('up'), onTap: (_) => calls.add('tap'));
       host.rootDispatcher.onTapChanged = (_) => calls.add('pressed');
       host.rootDispatcher.event = removeSelf
           ? parent
-          : ElEvent(config: ElEventConfig(delayTouchDown: Duration(milliseconds: 50)));
-      host.leafDispatcher.event = ElEvent(
+          : Event(config: EventConfig(delayTouchDown: Duration(milliseconds: 50)));
+      host.leafDispatcher.event = Event(
         onTapDown: (event) {
           event.stopPropagation();
           if (removeSelf) host.leafDispatcher.event = null;
@@ -319,8 +319,8 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final calls = <String>[];
-      host.rootDispatcher.event = ElEvent(onTapCancel: (_) => calls.add('outer'));
-      host.leafDispatcher.event = ElEvent(onTapCancel: (_) => calls.add('inner'));
+      host.rootDispatcher.event = Event(onTapCancel: (_) => calls.add('outer'));
+      host.leafDispatcher.event = Event(onTapCancel: (_) => calls.add('inner'));
       host.dispatch(PointerDownEvent(pointer: 1));
       if (outside) {
         host.dispatch(PointerMoveEvent(pointer: 1, position: Offset(250, 0), delta: Offset(250, 0)));
@@ -338,12 +338,12 @@ void main() {
       addTearDown(host.dispose);
       final parent = host.rootDispatcher;
       final calls = <String>[];
-      void replace() => parent.event = ElEvent(onTapUp: (_) => calls.add('new'));
-      parent.event = ElEvent(onTapDown: (_) {}, onTapUp: (_) => calls.add('old'));
+      void replace() => parent.event = Event(onTapUp: (_) => calls.add('new'));
+      parent.event = Event(onTapDown: (_) {}, onTapUp: (_) => calls.add('old'));
       parent.onTapChanged = (pressed) {
         if (!pressed && !fromChild) replace();
       };
-      host.leafDispatcher.event = ElEvent(onTapUp: fromChild ? (_) => replace() : null);
+      host.leafDispatcher.event = Event(onTapUp: fromChild ? (_) => replace() : null);
       host.dispatch(PointerDownEvent(pointer: 1, kind: .mouse));
       expect(parent.isTapPressed, isTrue);
       host.dispatch(PointerUpEvent(pointer: 1, kind: .mouse));
@@ -358,13 +358,13 @@ void main() {
       addTearDown(host.dispose);
       final updates = <double>[];
       final ends = <double>[];
-      void stop(ElMotionEventDetails event) {
+      void stop(MotionEventDetails event) {
         if (event.globalX == 30) event.stopPropagation();
       }
 
-      host.leafDispatcher.event = ElEvent(onPointerMove: raw ? stop : null, onDragUpdate: raw ? null : stop);
-      host.rootDispatcher.event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      host.leafDispatcher.event = Event(onPointerMove: raw ? stop : null, onDragUpdate: raw ? null : stop);
+      host.rootDispatcher.event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragUpdate: (event) => updates.add(event.delta.dx),
         onDragEnd: (event) => ends.add(event.dragOffset.dx),
       );
@@ -384,15 +384,15 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.rootDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onPointerMove: (_) => calls.add('pointerMove'),
       onTapCancel: (_) => calls.add('tapCancel'),
       onDragStart: (_) => calls.add('dragStart'),
       onDragUpdate: (_) => calls.add('dragUpdate'),
       onDragEnd: (_) => calls.add('dragEnd'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onPointerMove: (event) {
         if (event.globalX == 250 || event.globalX == 30) event.stopPropagation();
       },
@@ -417,8 +417,8 @@ void main() {
     addTearDown(host.dispose);
     final outer = <String>[];
     final inner = <String>[];
-    host.rootDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onPointerUp: (_) => outer.add('pointerUp'),
       onPointerCancel: (_) => outer.add('pointerCancel'),
       onTapDown: (_) => outer.add('tapDown'),
@@ -429,7 +429,7 @@ void main() {
       onDragEnd: (_) => outer.add('dragEnd'),
       onDragCancel: (_) => outer.add('dragCancel'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onPointerUp: (event) => event.stopPropagation(),
       onTapUp: (_) => inner.add('tapUp'),
       onTap: (_) => inner.add('tap'),
@@ -447,13 +447,13 @@ void main() {
     addTearDown(host.dispose);
     final outer = <String>[];
     final inner = <String>[];
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onTapUp: (_) => outer.add('tapUp'),
       onDoubleTap: (_) => outer.add('doubleTap'),
       onTripleTap: (_) => outer.add('tripleTap'),
     );
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(ignoreDoubleTapDelay: true),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(ignoreDoubleTapDelay: true),
       onTap: (_) => inner.add('tap'),
       onDoubleTapDown: (event) => event.stopPropagation(),
       onTripleTapDown: (event) => event.stopPropagation(),
@@ -473,17 +473,17 @@ void main() {
     final outer = <String>[];
     final inner = <String>[];
     String? stop;
-    void record(String label, ElEventDetails event) {
+    void record(String label, EventDetails event) {
       inner.add(label);
       if (label == stop) event.stopPropagation();
     }
 
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onSecondaryTapDown: (_) => outer.add('secondaryTapDown'),
       onSecondaryTapUp: (_) => outer.add('secondaryTapUp'),
       onSecondaryTap: (_) => outer.add('secondaryTap'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onSecondaryTapDown: (e) => record('secondaryTapDown', e),
       onSecondaryTapUp: (e) => record('secondaryTapUp', e),
       onSecondaryTap: (e) => record('secondaryTap', e),
@@ -510,16 +510,16 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
+        Div(
+          style: const Style(width: 100, height: 100),
           event: .new(
             onPointerDown: (_) => parentPointerDowns++,
             onSecondaryTapDown: (_) => parentPhases.add('secondaryTapDown'),
             onSecondaryTapUp: (_) => parentPhases.add('secondaryTapUp'),
             onSecondaryTap: (_) => parentPhases.add('secondaryTap'),
           ),
-          child: ElView(
-            style: const ElStyle(width: 40, height: 40),
+          child: Div(
+            style: const Style(width: 40, height: 40),
             event: .new(
               onPointerDown: (_) => childPointerDowns++,
               onSecondaryTapDown: (_) => childPhases.add('secondaryTapDown'),
@@ -547,16 +547,16 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
+        Div(
+          style: const Style(width: 100, height: 100),
           event: .new(
             onPointerDown: (_) => parentPointerDowns++,
             onTertiaryTapDown: (_) => parentPhases.add('tertiaryTapDown'),
             onTertiaryTapUp: (_) => parentPhases.add('tertiaryTapUp'),
             onTertiaryTap: (_) => parentPhases.add('tertiaryTap'),
           ),
-          child: ElView(
-            style: const ElStyle(width: 40, height: 40),
+          child: Div(
+            style: const Style(width: 40, height: 40),
             event: .new(
               onPointerDown: (_) => childPointerDowns++,
               onTertiaryTapDown: (_) => childPhases.add('tertiaryTapDown'),
@@ -590,8 +590,8 @@ void main() {
 
         await pumpEventView(
           tester,
-          ElView(
-            style: const ElStyle(width: 100, height: 100),
+          Div(
+            style: const Style(width: 100, height: 100),
             event: .new(
               onPointerDown: (_) => parentPointerDowns++,
               onForwardTapDown: (_) => parentPhases.add('forwardTapDown'),
@@ -601,8 +601,8 @@ void main() {
               onBackTapUp: (_) => parentPhases.add('backTapUp'),
               onBackTap: (_) => parentPhases.add('backTap'),
             ),
-            child: ElView(
-              style: const ElStyle(width: 40, height: 40),
+            child: Div(
+              style: const Style(width: 40, height: 40),
               event: .new(
                 onPointerDown: (_) => childPointerDowns++,
                 onForwardTapDown: (_) => childPhases.add('forwardTapDown'),
@@ -636,8 +636,8 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
+        Div(
+          style: const Style(width: 100, height: 100),
           event: .new(
             onPointerDown: (_) => parentPointerDowns++,
             onSecondaryTapDown: (_) => parentPhases.add('secondaryTapDown'),
@@ -653,8 +653,8 @@ void main() {
             onBackTapUp: (_) => parentPhases.add('backTapUp'),
             onBackTap: (_) => parentPhases.add('backTap'),
           ),
-          child: ElView(
-            style: const ElStyle(width: 40, height: 40),
+          child: Div(
+            style: const Style(width: 40, height: 40),
             event: .new(
               onPointerDown: (event) {
                 childPointerDowns++;
@@ -681,7 +681,7 @@ void main() {
       final captured = <String, Object?>{};
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onPointerDown: (e) => captured['pointerDown'] = e.originalEvent,
@@ -703,7 +703,7 @@ void main() {
       Offset? delta;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onPointerMove: (e) => delta ??= e.delta),
         ),
@@ -723,7 +723,7 @@ void main() {
       var signals = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onPointerSignal: (_) => signals++),
         ),
@@ -739,11 +739,11 @@ void main() {
   });
 
   group('Mouse Enter / Exit', () {
-    testWidgets('hover into ElView fires onPointerEnter', (tester) async {
+    testWidgets('hover into Div fires onPointerEnter', (tester) async {
       var enters = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onPointerEnter: (_) => enters++),
         ),
@@ -757,11 +757,11 @@ void main() {
       expect(enters, greaterThanOrEqualTo(1));
     });
 
-    testWidgets('hover out of ElView fires onPointerExit', (tester) async {
+    testWidgets('hover out of Div fires onPointerExit', (tester) async {
       var exits = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onPointerExit: (_) => exits++),
         ),
@@ -933,13 +933,13 @@ void main() {
       var childDragStarts = 0;
       var childDragUpdates = 0;
       host.rootDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 3),
+        config: EventConfig(dragStartDistance: 3),
         onPointerMove: (_) => parentPointerMoves++,
         onDragStart: (_) => parentDragStarts++,
         onDragUpdate: (_) => parentDragUpdates++,
       );
       host.leafDispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 3),
+        config: EventConfig(dragStartDistance: 3),
         onPointerMove: (_) => childPointerMoves++,
         onDragStart: (_) => childDragStarts++,
         onDragUpdate: (_) => childDragUpdates++,
@@ -1014,8 +1014,8 @@ void main() {
       addTearDown(host.dispose);
       final calls = <String>[];
       for (final (index, dispatcher) in host.dispatchers.indexed) {
-        dispatcher.event = ElEvent(
-          config: ElEventConfig(dragStartDistance: 3),
+        dispatcher.event = Event(
+          config: EventConfig(dragStartDistance: 3),
           onDragStart: (event) {
             calls.add('start $index');
             if (index == 1) event.stopPropagation();
@@ -1080,18 +1080,18 @@ void main() {
     });
   });
 
-  group('ElView event risk coverage', () {
-    testWidgets('nested ElView tap bubbles to parent exactly once', (tester) async {
+  group('Div event risk coverage', () {
+    testWidgets('nested Div tap bubbles to parent exactly once', (tester) async {
       var childTaps = 0;
       var parentTaps = 0;
 
       await pumpEventView(
         tester,
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
+        Div(
+          style: const Style(width: 100, height: 100),
           event: .new(onTap: (_) => parentTaps++),
-          child: ElView(
-            style: const ElStyle(width: 40, height: 40),
+          child: Div(
+            style: const Style(width: 40, height: 40),
             event: .new(onTap: (_) => childTaps++),
           ),
         ),
@@ -1104,17 +1104,17 @@ void main() {
       expect(parentTaps, 1, reason: '父级只能收到一次子级冒泡，不能再被 Flutter hit-test 路径重复触发。');
     });
 
-    testWidgets('child stopPropagation prevents parent tap in real ElView tree', (tester) async {
+    testWidgets('child stopPropagation prevents parent tap in real Div tree', (tester) async {
       var childTaps = 0;
       var parentTaps = 0;
 
       await pumpEventView(
         tester,
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
+        Div(
+          style: const Style(width: 100, height: 100),
           event: .new(onTap: (_) => parentTaps++),
-          child: ElView(
-            style: const ElStyle(width: 40, height: 40),
+          child: Div(
+            style: const Style(width: 40, height: 40),
             event: .new(
               onTap: (e) {
                 childTaps++;
@@ -1150,17 +1150,17 @@ void main() {
                 alignment: Alignment.topLeft,
                 child: Column(
                   children: <Widget>[
-                    ElView(
-                      style: const ElStyle(width: 220, height: 110, bgColor: Color(0xFFCCCCCC)),
+                    Div(
+                      style: const Style(width: 220, height: 110, bgColor: Color(0xFFCCCCCC)),
                       focusNode: outer,
                       child: Row(
                         children: <Widget>[
-                          ElView(style: eventTestDefaultStyle, focusNode: inner1),
-                          ElView(style: eventTestDefaultStyle, focusNode: inner2),
+                          Div(style: eventTestDefaultStyle, focusNode: inner1),
+                          Div(style: eventTestDefaultStyle, focusNode: inner2),
                         ],
                       ),
                     ),
-                    ElView(style: eventTestDefaultStyle, focusNode: next),
+                    Div(style: eventTestDefaultStyle, focusNode: next),
                   ],
                 ),
               ),

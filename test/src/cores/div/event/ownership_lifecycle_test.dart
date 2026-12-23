@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 import 'package:base_ui/src/cores/div/event/dispatcher.dart';
@@ -33,7 +33,7 @@ void main() {
       var childTapCancels = 0;
       var parentTapCancels = 0;
       var taps = 0;
-      host.rootDispatcher.event = ElEvent(
+      host.rootDispatcher.event = Event(
         onPointerDown: (_) => parentRaw.add('pointerDown'),
         onPointerUp: (_) => parentRaw.add('pointerUp'),
         onPointerCancel: (_) => parentRaw.add('pointerCancel'),
@@ -41,7 +41,7 @@ void main() {
         onTapCancel: (_) => parentTapCancels++,
         onTap: (_) => taps++,
       );
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onPointerDown: (event) {
           if (claimOnRawDown) event.eagerGesture();
         },
@@ -80,14 +80,14 @@ void main() {
       var childTapDowns = 0;
       var childTapCancels = 0;
       var parentTapCancels = 0;
-      host.rootDispatcher.event = ElEvent(
+      host.rootDispatcher.event = Event(
         onPointerDown: (_) => parentRaw.add('pointerDown'),
         onPointerUp: (_) => parentRaw.add('pointerUp'),
         onPointerCancel: (_) => parentRaw.add('pointerCancel'),
         onTapDown: (_) {},
         onTapCancel: (_) => parentTapCancels++,
       );
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onTapDown: (event) {
           childTapDowns++;
           event.eagerGesture();
@@ -120,7 +120,7 @@ void main() {
     var parentDragStarts = 0;
     var parentDragCancels = 0;
     var childDragEnds = 0;
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) => parentRaw.add('pointerDown'),
       onPointerUp: (_) => parentRaw.add('pointerUp'),
       onPointerCancel: (event) {
@@ -132,8 +132,8 @@ void main() {
       onDragStart: (_) => parentDragStarts++,
       onDragCancel: (_) => parentDragCancels++,
     );
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (event) => event.eagerGesture(),
       onDragEnd: (_) => childDragEnds++,
     );
@@ -159,7 +159,7 @@ void main() {
     final tapCancels = [0, 0];
     final dragCancels = [0, 0];
     for (var index = 0; index < 2; index++) {
-      host.dispatchers[index].event = ElEvent(
+      host.dispatchers[index].event = Event(
         onPointerDown: (_) {},
         onPointerUp: (_) => rawUps[index]++,
         onPointerCancel: (_) {
@@ -172,8 +172,8 @@ void main() {
       );
     }
     var childDragEnds = 0;
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (event) => event.eagerGesture(),
       onDragEnd: (_) => childDragEnds++,
     );
@@ -198,8 +198,8 @@ void main() {
     var parentDragCancels = 0;
     var parentTapCancels = 0;
     var claim = false;
-    host.rootDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.rootDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onPointerDown: (_) => parentRaw.add('pointerDown'),
       onPointerUp: (_) => parentRaw.add('pointerUp'),
       onPointerCancel: (event) {
@@ -211,7 +211,7 @@ void main() {
       onDragStart: (_) => parentDragStarts++,
       onDragCancel: (_) => parentDragCancels++,
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onPointerMove: (event) {
         if (claim) event.eagerGesture();
       },
@@ -235,7 +235,7 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final parentEvents = <String>[];
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerDown: (_) => parentEvents.add('pointerDown'),
       onPointerUp: (_) => parentEvents.add('pointerUp'),
       onPointerCancel: (_) => parentEvents.add('pointerCancel'),
@@ -243,7 +243,7 @@ void main() {
       onTapCancel: (_) => parentEvents.add('tapCancel'),
       onDragCancel: (_) => parentEvents.add('dragCancel'),
     );
-    host.leafDispatcher.event = ElEvent(onPointerDown: (event) => event.eagerGesture());
+    host.leafDispatcher.event = Event(onPointerDown: (event) => event.eagerGesture());
     host.dispatch(_down(107, Offset(20, 20)));
     expect(parentEvents, isEmpty);
     host.rootDispatcher.cancelAllPendingAtLastPosition();
@@ -259,14 +259,14 @@ void main() {
     final parentScale = <String>[];
     var childDragStarts = 0;
     var childDragCancels = 0;
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onScaleStart: (_) => parentScale.add('scaleStart'),
       onScaleUpdate: (_) => parentScale.add('scaleUpdate'),
       onScaleEnd: (_) => parentScale.add('scaleEnd'),
       onScaleCancel: (_) => parentScale.add('scaleCancel'),
     );
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (event) {
         childDragStarts++;
         event.eagerGesture(allowScaleUpgrade: true);
@@ -299,12 +299,12 @@ void main() {
       addTearDown(official.dispose);
       final outerRaw = <String>[];
       final middleRaw = <String>[];
-      host.rootDispatcher.event = ElEvent(
+      host.rootDispatcher.event = Event(
         onPointerDown: (_) => outerRaw.add('pointerDown'),
         onPointerUp: (_) => outerRaw.add('pointerUp'),
         onPointerCancel: (_) => outerRaw.add('pointerCancel'),
       );
-      host.dispatchers[1].event = ElEvent(
+      host.dispatchers[1].event = Event(
         onPointerDown: (event) {
           middleRaw.add('pointerDown');
           event.eagerGesture();
@@ -312,7 +312,7 @@ void main() {
         onPointerUp: (_) => middleRaw.add('pointerUp'),
         onPointerCancel: (_) => middleRaw.add('pointerCancel'),
       );
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onPointerDown: (event) => event.eagerGesture(),
         onTapDown: (_) => host.leafDispatcher.cancelAllPendingAtLastPosition(),
       );

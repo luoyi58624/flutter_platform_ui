@@ -6,16 +6,16 @@ part of 'style.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElStyle implements ElMergeModel<ElStyle> {
+mixin _$Style implements ElMergeModel<Style> {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElStyle || runtimeType != other.runtimeType) {
+    if (other is! Style || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElStyle;
+    final $self = this as Style;
     return $ElGenUtil.typedMapEquals($self.vars, other.vars) &&
         $self.options == other.options &&
         $self.textOptions == other.textOptions &&
@@ -94,7 +94,7 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
 
   @override
   int get hashCode {
-    final $self = this as ElStyle;
+    final $self = this as Style;
     return Object.hashAll([
       runtimeType,
       $ElGenUtil.typedMapHash($self.vars),
@@ -174,7 +174,7 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
     ]);
   }
 
-  ElStyle copyWith({
+  Style copyWith({
     Object? vars = $absent,
     Object? options = $absent,
     Object? textOptions = $absent,
@@ -250,11 +250,11 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
     Object? animation = $absent,
     Object? starting = $absent,
   }) {
-    final $self = this as ElStyle;
-    return ElStyle(
+    final $self = this as Style;
+    return Style(
       vars: identical(vars, $absent) ? $self.vars : vars as Map<Object, Object>?,
-      options: identical(options, $absent) ? $self.options : options as ElStyleOptions?,
-      textOptions: identical(textOptions, $absent) ? $self.textOptions : textOptions as ElTextOptions?,
+      options: identical(options, $absent) ? $self.options : options as StyleOptions?,
+      textOptions: identical(textOptions, $absent) ? $self.textOptions : textOptions as TextOptions?,
       color: identical(color, $absent) ? $self.color : color as Color?,
       fontSize: identical(fontSize, $absent) ? $self.fontSize : (fontSize as num?)?.toDouble(),
       fontWeight: identical(fontWeight, $absent) ? $self.fontWeight : fontWeight as FontWeight?,
@@ -295,10 +295,10 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
       maxLines: identical(maxLines, $absent) ? $self.maxLines : maxLines as int?,
       direction: identical(direction, $absent) ? $self.direction : direction as TextDirection?,
       cursor: identical(cursor, $absent) ? $self.cursor : cursor as MouseCursor?,
-      pointerEvents: identical(pointerEvents, $absent) ? $self.pointerEvents : pointerEvents as ElPointerEvents?,
+      pointerEvents: identical(pointerEvents, $absent) ? $self.pointerEvents : pointerEvents as PointerEvents?,
       iconSize: identical(iconSize, $absent) ? $self.iconSize : (iconSize as num?)?.toDouble(),
       iconColor: identical(iconColor, $absent) ? $self.iconColor : iconColor as Color?,
-      userSelect: identical(userSelect, $absent) ? $self.userSelect : userSelect as ElUserSelect?,
+      userSelect: identical(userSelect, $absent) ? $self.userSelect : userSelect as UserSelect?,
       width: identical(width, $absent) ? $self.width : width,
       height: identical(height, $absent) ? $self.height : height,
       widthFactor: identical(widthFactor, $absent) ? $self.widthFactor : (widthFactor as num?)?.toDouble(),
@@ -307,7 +307,7 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
       padding: identical(padding, $absent) ? $self.padding : padding as EdgeInsetsGeometry?,
       margin: identical(margin, $absent) ? $self.margin : margin as EdgeInsetsGeometry?,
       alignment: identical(alignment, $absent) ? $self.alignment : alignment as AlignmentGeometry?,
-      border: identical(border, $absent) ? $self.border : border as ElBorder?,
+      border: identical(border, $absent) ? $self.border : border as Border?,
       borderRadius: identical(borderRadius, $absent) ? $self.borderRadius : borderRadius as BorderRadiusGeometry?,
       clipPath: identical(clipPath, $absent) ? $self.clipPath : clipPath as CustomClipper<Path>?,
       boxShadow: identical(boxShadow, $absent) ? $self.boxShadow : boxShadow as List<BoxShadow>?,
@@ -316,7 +316,7 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
       minHeight: identical(minHeight, $absent) ? $self.minHeight : minHeight,
       maxHeight: identical(maxHeight, $absent) ? $self.maxHeight : maxHeight,
       opacity: identical(opacity, $absent) ? $self.opacity : (opacity as num?)?.toDouble(),
-      transform: identical(transform, $absent) ? $self.transform : transform as ElTransform?,
+      transform: identical(transform, $absent) ? $self.transform : transform as Transform?,
       transformOrigin: identical(transformOrigin, $absent)
           ? $self.transformOrigin
           : transformOrigin as AlignmentGeometry?,
@@ -325,33 +325,33 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
       backgroundImage: identical(backgroundImage, $absent)
           ? $self.backgroundImage
           : backgroundImage as DecorationImage?,
-      outline: identical(outline, $absent) ? $self.outline : outline as ElOutline?,
+      outline: identical(outline, $absent) ? $self.outline : outline as Outline?,
       aspectRatio: identical(aspectRatio, $absent) ? $self.aspectRatio : (aspectRatio as num?)?.toDouble(),
-      filter: identical(filter, $absent) ? $self.filter : filter as ElFilter?,
-      backdropFilter: identical(backdropFilter, $absent) ? $self.backdropFilter : backdropFilter as ElFilter?,
-      xs: identical(xs, $absent) ? $self.xs : xs as ElStyle?,
-      sm: identical(sm, $absent) ? $self.sm : sm as ElStyle?,
-      md: identical(md, $absent) ? $self.md : md as ElStyle?,
-      lg: identical(lg, $absent) ? $self.lg : lg as ElStyle?,
-      xl: identical(xl, $absent) ? $self.xl : xl as ElStyle?,
-      onHover: identical(onHover, $absent) ? $self.onHover : onHover as ElStyle?,
-      onTap: identical(onTap, $absent) ? $self.onTap : onTap as ElStyle?,
-      onFocus: identical(onFocus, $absent) ? $self.onFocus : onFocus as ElStyle?,
-      onFocusVisible: identical(onFocusVisible, $absent) ? $self.onFocusVisible : onFocusVisible as ElStyle?,
-      onFocusWithin: identical(onFocusWithin, $absent) ? $self.onFocusWithin : onFocusWithin as ElStyle?,
-      onSelected: identical(onSelected, $absent) ? $self.onSelected : onSelected as ElStyle?,
-      onDisabled: identical(onDisabled, $absent) ? $self.onDisabled : onDisabled as ElStyle?,
-      onSelection: identical(onSelection, $absent) ? $self.onSelection : onSelection as ElStyle?,
-      onDark: identical(onDark, $absent) ? $self.onDark : onDark as ElStyle?,
-      transition: identical(transition, $absent) ? $self.transition : transition as List<ElTransition>?,
-      animation: identical(animation, $absent) ? $self.animation : animation as List<ElAnimation>?,
-      starting: identical(starting, $absent) ? $self.starting : starting as ElStyle?,
+      filter: identical(filter, $absent) ? $self.filter : filter as Filter?,
+      backdropFilter: identical(backdropFilter, $absent) ? $self.backdropFilter : backdropFilter as Filter?,
+      xs: identical(xs, $absent) ? $self.xs : xs as Style?,
+      sm: identical(sm, $absent) ? $self.sm : sm as Style?,
+      md: identical(md, $absent) ? $self.md : md as Style?,
+      lg: identical(lg, $absent) ? $self.lg : lg as Style?,
+      xl: identical(xl, $absent) ? $self.xl : xl as Style?,
+      onHover: identical(onHover, $absent) ? $self.onHover : onHover as Style?,
+      onTap: identical(onTap, $absent) ? $self.onTap : onTap as Style?,
+      onFocus: identical(onFocus, $absent) ? $self.onFocus : onFocus as Style?,
+      onFocusVisible: identical(onFocusVisible, $absent) ? $self.onFocusVisible : onFocusVisible as Style?,
+      onFocusWithin: identical(onFocusWithin, $absent) ? $self.onFocusWithin : onFocusWithin as Style?,
+      onSelected: identical(onSelected, $absent) ? $self.onSelected : onSelected as Style?,
+      onDisabled: identical(onDisabled, $absent) ? $self.onDisabled : onDisabled as Style?,
+      onSelection: identical(onSelection, $absent) ? $self.onSelection : onSelection as Style?,
+      onDark: identical(onDark, $absent) ? $self.onDark : onDark as Style?,
+      transition: identical(transition, $absent) ? $self.transition : transition as List<Transition>?,
+      animation: identical(animation, $absent) ? $self.animation : animation as List<Animation>?,
+      starting: identical(starting, $absent) ? $self.starting : starting as Style?,
     );
   }
 
   @override
-  ElStyle merge(ElStyle? other) {
-    final $self = this as ElStyle;
+  Style merge(Style? other) {
+    final $self = this as Style;
     if (other == null) return $self;
     final $vars = other.vars;
     final $options = other.options;
@@ -372,7 +372,7 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
     final $onDark = other.onDark;
     final $starting = other.starting;
 
-    return ElStyle(
+    return Style(
       vars: $self.vars == null
           ? $vars
           : ($vars == null ? $self.vars : $ElGenUtil.mergeMapValues($self.vars!, $vars, ElMergeModel.mergeValue)),
@@ -467,16 +467,16 @@ mixin _$ElStyle implements ElMergeModel<ElStyle> {
   }
 }
 
-mixin _$ElStyleOptions implements ElMergeModel<ElStyleOptions> {
+mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElStyleOptions || runtimeType != other.runtimeType) {
+    if (other is! StyleOptions || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElStyleOptions;
+    final $self = this as StyleOptions;
     return $self.pixelSnap == other.pixelSnap &&
         $self.physicalPixels == other.physicalPixels &&
         $self.repaintBoundary == other.repaintBoundary &&
@@ -488,7 +488,7 @@ mixin _$ElStyleOptions implements ElMergeModel<ElStyleOptions> {
 
   @override
   int get hashCode {
-    final $self = this as ElStyleOptions;
+    final $self = this as StyleOptions;
     return Object.hash(
       runtimeType,
       $self.pixelSnap.hashCode,
@@ -501,7 +501,7 @@ mixin _$ElStyleOptions implements ElMergeModel<ElStyleOptions> {
     );
   }
 
-  ElStyleOptions copyWith({
+  StyleOptions copyWith({
     Object? pixelSnap = $absent,
     Object? physicalPixels = $absent,
     Object? repaintBoundary = $absent,
@@ -510,8 +510,8 @@ mixin _$ElStyleOptions implements ElMergeModel<ElStyleOptions> {
     Object? transformHitTests = $absent,
     Object? ignoreSemantics = $absent,
   }) {
-    final $self = this as ElStyleOptions;
-    return ElStyleOptions(
+    final $self = this as StyleOptions;
+    return StyleOptions(
       pixelSnap: identical(pixelSnap, $absent) ? $self.pixelSnap : pixelSnap as bool?,
       physicalPixels: identical(physicalPixels, $absent) ? $self.physicalPixels : physicalPixels as bool?,
       repaintBoundary: identical(repaintBoundary, $absent) ? $self.repaintBoundary : repaintBoundary as bool?,
@@ -523,11 +523,11 @@ mixin _$ElStyleOptions implements ElMergeModel<ElStyleOptions> {
   }
 
   @override
-  ElStyleOptions merge(ElStyleOptions? other) {
-    final $self = this as ElStyleOptions;
+  StyleOptions merge(StyleOptions? other) {
+    final $self = this as StyleOptions;
     if (other == null) return $self;
 
-    return ElStyleOptions(
+    return StyleOptions(
       pixelSnap: other.pixelSnap ?? $self.pixelSnap,
       physicalPixels: other.physicalPixels ?? $self.physicalPixels,
       repaintBoundary: other.repaintBoundary ?? $self.repaintBoundary,
@@ -539,16 +539,16 @@ mixin _$ElStyleOptions implements ElMergeModel<ElStyleOptions> {
   }
 }
 
-mixin _$ElTextOptions {
+mixin _$TextOptions {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElTextOptions || runtimeType != other.runtimeType) {
+    if (other is! TextOptions || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElTextOptions;
+    final $self = this as TextOptions;
     return $self.locale == other.locale &&
         $self.textScaler == other.textScaler &&
         $self.strutStyle == other.strutStyle &&
@@ -560,7 +560,7 @@ mixin _$ElTextOptions {
 
   @override
   int get hashCode {
-    final $self = this as ElTextOptions;
+    final $self = this as TextOptions;
     return Object.hash(
       runtimeType,
       $self.locale.hashCode,
@@ -573,7 +573,7 @@ mixin _$ElTextOptions {
     );
   }
 
-  ElTextOptions copyWith({
+  TextOptions copyWith({
     Object? locale = $absent,
     Object? textScaler = $absent,
     Object? strutStyle = $absent,
@@ -582,8 +582,8 @@ mixin _$ElTextOptions {
     Object? leadingDistribution = $absent,
     Object? textBaseline = $absent,
   }) {
-    final $self = this as ElTextOptions;
-    return ElTextOptions(
+    final $self = this as TextOptions;
+    return TextOptions(
       locale: identical(locale, $absent) ? $self.locale : locale as Locale?,
       textScaler: identical(textScaler, $absent) ? $self.textScaler : textScaler as TextScaler?,
       strutStyle: identical(strutStyle, $absent) ? $self.strutStyle : strutStyle as StrutStyle?,

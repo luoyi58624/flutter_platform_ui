@@ -9,13 +9,13 @@ void main() {
   DispatcherTestHost host({
     Duration delayTouchDown = Duration.zero,
     Duration delayTouchUp = const Duration(milliseconds: 100),
-    ElEventHandler? onTap,
-    ElEventHandler? onTapUp,
+    EventHandler? onTap,
+    EventHandler? onTapUp,
   }) {
     final result = DispatcherTestHost.chain();
     addTearDown(result.dispose);
-    result.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(delayTouchDown: delayTouchDown, delayTouchUp: delayTouchUp),
+    result.leafDispatcher.event = Event(
+      config: EventConfig(delayTouchDown: delayTouchDown, delayTouchUp: delayTouchUp),
 
       onTap: onTap ?? (_) {},
       onTapUp: onTapUp,
@@ -130,7 +130,7 @@ void main() {
     await tester.pump(Duration(milliseconds: 20));
     target.dispatch(PointerUpEvent(pointer: 1));
     dispatcher.event = dispatcher.event!.copyWith(
-      config: (dispatcher.event!.config ?? const ElEventConfig()).copyWith(delayTouchUp: Duration(milliseconds: 200)),
+      config: (dispatcher.event!.config ?? const EventConfig()).copyWith(delayTouchUp: Duration(milliseconds: 200)),
     );
     await tester.pump(Duration(milliseconds: 80));
     expect(dispatcher.isTapPressed, isFalse);
@@ -146,24 +146,24 @@ void main() {
     final key = UniqueKey();
     await pumpEventView(
       tester,
-      ElView(
-        style: ElStyle(width: 200, height: 200),
+      Div(
+        style: Style(width: 200, height: 200),
         child: ElScroll(
           children: [
-            ElView(
+            Div(
               key: key,
-              style: ElStyle(
+              style: Style(
                 width: 200,
                 height: 600,
                 bgColor: Color(0xff00ff00),
-                onTap: ElStyle(bgColor: Color(0xffff0000)),
+                onTap: Style(bgColor: Color(0xffff0000)),
               ),
             ),
           ],
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final first = await tester.startGesture(Offset(50, 100));
     await tester.pump(Duration(milliseconds: 20));
     await first.up();

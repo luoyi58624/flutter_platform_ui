@@ -21,7 +21,7 @@ Widget _app(Widget child) => ElTestApp(
 ///
 /// 不能改读 `render.cursor` —— inline span 的 cursor 现在由 MouseTracker 直接
 /// 消费（`TextSpan` 本身是 `MouseTrackerAnnotation`，且在命中路径里排在
-/// `ElRenderView` 之前），宿主 getter 返回 defer 是**正确**的。本 helper 顺带
+/// `RenderDiv` 之前），宿主 getter 返回 defer 是**正确**的。本 helper 顺带
 /// 锁住"span 必须排在 render 之前"这个次序不变量。
 MouseCursor effectiveCursorAt(WidgetTester tester, Offset global) {
   final result = HitTestResult();
@@ -31,23 +31,23 @@ MouseCursor effectiveCursorAt(WidgetTester tester, Offset global) {
     // span 与 render 都是 MouseTrackerAnnotation；按路径序取第一个非 defer 的，
     // 这正是 MouseTracker 的解析口径，也顺带锁住「span 必须排在 render 之前」。
     if (target is TextSpan && target.mouseCursor != MouseCursor.defer) return target.mouseCursor;
-    if (target is ElRenderView && target.cursor != MouseCursor.defer) return target.cursor;
+    if (target is RenderDiv && target.cursor != MouseCursor.defer) return target.cursor;
   }
   return MouseCursor.defer;
 }
 
 void main() {
   group('最小文本合约', () {
-    testWidgets('普通文本沿 ElView 继承并在颜色更新时保持布局', (tester) async {
+    testWidgets('普通文本沿 Div 继承并在颜色更新时保持布局', (tester) async {
       final key = UniqueKey();
       Widget tree(Color color) => _app(
-        ElView(
-          style: ElStyle(color: color, fontSize: 20),
-          child: ElView(key: key, child: '继承文字'),
+        Div(
+          style: Style(color: color, fontSize: 20),
+          child: Div(key: key, child: '继承文字'),
         ),
       );
       await tester.pumpWidget(tree(Color(0xFFF44336)));
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final layouts = render.debugLayoutCount;
       await tester.pumpWidget(tree(Color(0xFF2196F3)));
       final span = (render.content as TextEngine?)!.painterForTest.text! as TextSpan;
@@ -61,9 +61,9 @@ void main() {
       final key = UniqueKey();
       await tester.pumpWidget(
         _app(
-          ElView(
+          Div(
             key: key,
-            style: ElStyle(color: Color(0xFFF44336), fontSize: 18),
+            style: Style(color: Color(0xFFF44336), fontSize: 18),
             child: TextSpan(
               text: '父',
               children: [
@@ -78,7 +78,7 @@ void main() {
           ),
         ),
       );
-      final engine = (tester.renderObject<ElRenderView>(find.byKey(key)).content as TextEngine?)!;
+      final engine = (tester.renderObject<RenderDiv>(find.byKey(key)).content as TextEngine?)!;
       final span = engine.painterForTest.text! as TextSpan;
       expect(span.toPlainText(), '父继承覆盖隔离');
       expect(span.children![0].style!.color, Color(0xFFF44336));
@@ -87,26 +87,26 @@ void main() {
       expect(span.children![2].style!.fontSize, 10);
     });
 
-    testWidgets('宽容数组只归一为 TextSpan 和 WidgetSpan，ElView 保留真实子树', (tester) async {
+    testWidgets('宽容数组只归一为 TextSpan 和 WidgetSpan，Div 保留真实子树', (tester) async {
       final key = UniqueKey();
       final childKey = UniqueKey();
       await tester.pumpWidget(
         _app(
-          ElView(
+          Div(
             key: key,
             child: [
               'a',
               1,
               null,
               [true, TextSpan(text: 'T')],
-              ElView(key: childKey, child: '独立子项'),
+              Div(key: childKey, child: '独立子项'),
             ],
           ),
         ),
       );
-      final engine = (tester.renderObject<ElRenderView>(find.byKey(key)).content as TextEngine?)!;
+      final engine = (tester.renderObject<RenderDiv>(find.byKey(key)).content as TextEngine?)!;
       expect(engine.painterForTest.text!.toPlainText(), 'a1trueT\ufffc');
-      expect(engine.structure.spans.single.child, isA<ElView>());
+      expect(engine.structure.spans.single.child, isA<Div>());
       expect(find.byKey(childKey), findsOneWidget);
     });
 
@@ -118,9 +118,9 @@ void main() {
           _app(
             MediaQuery(
               data: MediaQueryData(textScaler: TextScaler.linear(2)),
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(fontSize: 14, width: 220),
+                style: Style(fontSize: 14, width: 220),
                 child: TextSpan(
                   children: [
                     TextSpan(text: 'A'),
@@ -136,7 +136,7 @@ void main() {
             ),
           ),
         );
-        final render = tester.renderObject<ElRenderView>(find.byKey(key));
+        final render = tester.renderObject<RenderDiv>(find.byKey(key));
         final child = tester.renderObject<RenderBox>(find.byKey(childKey));
         final origin = child.localToGlobal(Offset.zero);
         expect((child.localToGlobal(Offset(12, 0)) - origin).dx, closeTo(24, .01));
@@ -157,15 +157,15 @@ void main() {
         _app(
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(2)),
-            child: ElView(
+            child: Div(
               child: TextSpan(
                 children: [
                   TextSpan(text: '前'),
                   WidgetSpan(
-                    child: ElView(
+                    child: Div(
                       key: childKey,
-                      style: ElStyle(width: 30, height: 20),
-                      event: ElEvent(onTap: (_) => taps++),
+                      style: Style(width: 30, height: 20),
+                      event: Event(onTap: (_) => taps++),
                     ),
                   ),
                   TextSpan(text: '后'),
@@ -189,7 +189,7 @@ void main() {
       addTearDown(recognizer.dispose);
       await tester.pumpWidget(
         _app(
-          ElView(
+          Div(
             key: key,
             child: TextSpan(
               text: '原生 span',
@@ -225,15 +225,15 @@ void main() {
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFF000000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFF000000), fontSize: 14),
               child: 'inherited text',
             ),
           ),
         ),
       );
 
-      final child = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final child = tester.renderObject<RenderDiv>(find.byType(Div));
 
       final initialSpan = ((child.content as TextEngine?)?.painterForTest.text);
       expect(initialSpan, isA<TextSpan>());
@@ -248,8 +248,8 @@ void main() {
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFFFF0000), fontSize: 14),
               child: 'inherited text',
             ),
           ),
@@ -278,23 +278,23 @@ void main() {
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFF000000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFF000000), fontSize: 14),
               child: 'leaf',
             ),
           ),
         ),
       );
 
-      final child = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final child = tester.renderObject<RenderDiv>(find.byType(Div));
 
       // 切到红
       await tester.pumpWidget(
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFFFF0000), fontSize: 14),
               child: 'leaf',
             ),
           ),
@@ -311,8 +311,8 @@ void main() {
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFF0000FF), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFF0000FF), fontSize: 14),
               child: 'leaf',
             ),
           ),
@@ -325,27 +325,27 @@ void main() {
       );
     });
 
-    testWidgets('父 color 非动画切换：直文本 ElView 不触发 performLayout 但同步 painter.text', (tester) async {
+    testWidgets('父 color 非动画切换：直文本 Div 不触发 performLayout 但同步 painter.text', (tester) async {
       await tester.pumpWidget(
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFF000000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFF000000), fontSize: 14),
               child: 'leaf',
             ),
           ),
         ),
       );
-      final child = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final child = tester.renderObject<RenderDiv>(find.byType(Div));
       final before = child.debugLayoutCount;
 
       await tester.pumpWidget(
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFFFF0000), fontSize: 14),
               child: 'leaf',
             ),
           ),
@@ -353,34 +353,34 @@ void main() {
       );
       await tester.pump();
 
-      expect(child.debugLayoutCount, before, reason: '直文本 ElView 的 color 更新应保持 paint-only，不触发 performLayout');
+      expect(child.debugLayoutCount, before, reason: '直文本 Div 的 color 更新应保持 paint-only，不触发 performLayout');
       expect(
         (((child.content as TextEngine?)?.painterForTest.text) as TextSpan?)?.style?.color,
         const Color(0xFFFF0000),
       );
     });
 
-    testWidgets('父 color 非动画切换：直文本 ElView 不主动刷 TextPainter.layout（T21 paint-only 分级）', (tester) async {
+    testWidgets('父 color 非动画切换：直文本 Div 不主动刷 TextPainter.layout（T21 paint-only 分级）', (tester) async {
       await tester.pumpWidget(
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFF000000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFF000000), fontSize: 14),
               child: 'leaf',
             ),
           ),
         ),
       );
-      final child = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final child = tester.renderObject<RenderDiv>(find.byType(Div));
       final before = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
 
       await tester.pumpWidget(
         shell(
           const TestBox(
             width: 240,
-            child: ElView(
-              style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
+            child: Div(
+              style: Style(color: Color(0xFFFF0000), fontSize: 14),
               child: 'leaf',
             ),
           ),
@@ -413,19 +413,19 @@ void main() {
       );
     });
 
-    testWidgets('fontSize 变化：直文本 ElView 主动刷新 TextPainter.layout', (tester) async {
+    testWidgets('fontSize 变化：直文本 Div 主动刷新 TextPainter.layout', (tester) async {
       Widget build(double fontSize) => shell(
         TestBox(
           width: 240,
-          child: ElView(
-            style: ElStyle(color: const Color(0xFF000000), fontSize: fontSize),
+          child: Div(
+            style: Style(color: const Color(0xFF000000), fontSize: fontSize),
             child: 'leaf',
           ),
         ),
       );
 
       await tester.pumpWidget(build(14));
-      final child = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final child = tester.renderObject<RenderDiv>(find.byType(Div));
       final before = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
 
       await tester.pumpWidget(build(24));
@@ -443,18 +443,18 @@ void main() {
   group('文字溢出探测', () {
     const k = ValueKey('t');
 
-    ElRenderView renderOf(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byKey(k));
+    RenderDiv renderOf(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byKey(k));
 
-    Widget host({required ElStyle style, Object? child}) => ElTestApp(
+    Widget host({required Style style, Object? child}) => ElTestApp(
       home: Stack(
-        children: [ElView(key: k, style: style, child: child)],
+        children: [Div(key: k, style: style, child: child)],
       ),
     );
 
     testWidgets('maxLines=1 + ellipsis 截断 → true', (tester) async {
       await tester.pumpWidget(
         host(
-          style: const ElStyle(
+          style: const Style(
             width: 60,
             fontSize: 16,
             maxLines: 1,
@@ -468,14 +468,14 @@ void main() {
     });
 
     testWidgets('文本完整放下 → false', (tester) async {
-      await tester.pumpWidget(host(style: const ElStyle(width: 300, fontSize: 16), child: '短文本'));
+      await tester.pumpWidget(host(style: const Style(width: 300, fontSize: 16), child: '短文本'));
       expect(((renderOf(tester).content as TextEngine?)?.textOverflows ?? false), isFalse);
     });
 
     testWidgets('单行不换行超宽（clip）→ true', (tester) async {
       await tester.pumpWidget(
         host(
-          style: const ElStyle(width: 60, fontSize: 16, softWrap: false, textOverflow: TextOverflow.clip),
+          style: const Style(width: 60, fontSize: 16, softWrap: false, textOverflow: TextOverflow.clip),
           child: '这是一段远超六十像素宽度的长文本内容',
         ),
       );
@@ -484,13 +484,13 @@ void main() {
 
     testWidgets('overflow 未声明（visible）超宽同样可探测', (tester) async {
       await tester.pumpWidget(
-        host(style: const ElStyle(width: 60, fontSize: 16, softWrap: false), child: '这是一段远超六十像素宽度的长文本内容'),
+        host(style: const Style(width: 60, fontSize: 16, softWrap: false), child: '这是一段远超六十像素宽度的长文本内容'),
       );
       expect(((renderOf(tester).content as TextEngine?)?.textOverflows ?? false), isTrue);
     });
 
     testWidgets('无文本载荷恒 false', (tester) async {
-      await tester.pumpWidget(host(style: const ElStyle(width: 60, height: 40, bgColor: Color(0xFF222222))));
+      await tester.pumpWidget(host(style: const Style(width: 60, height: 40, bgColor: Color(0xFF222222))));
       expect(((renderOf(tester).content as TextEngine?)?.textOverflows ?? false), isFalse);
     });
   });
@@ -498,17 +498,17 @@ void main() {
   group('文字绘制失效', () {
     Widget shell(Widget child) => ElTestApp(home: ElTestScaffold(body: child));
 
-    ElRenderView viewOf(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     group('T21 paint-only 文本失效路由（纯字符串子）', () {
       testWidgets('父字面 color 翻转 → 子 painter 换色但 layout 计数不增', (tester) async {
         const parentKey = ValueKey('parent');
         const childKey = ValueKey('child');
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             key: parentKey,
             style: .new(width: 240, height: 40, color: color, fontSize: 14),
-            child: ElView(key: childKey, style: .new(width: 240, height: 20), child: 'inherited'),
+            child: Div(key: childKey, style: .new(width: 240, height: 20), child: 'inherited'),
           ),
         );
 
@@ -540,10 +540,10 @@ void main() {
         const parentKey = ValueKey('parent-fs');
         const childKey = ValueKey('child-fs');
         Widget build(double fontSize) => shell(
-          ElView(
+          Div(
             key: parentKey,
             style: .new(width: 240, height: 60, color: const Color(0xff000000), fontSize: fontSize),
-            child: ElView(key: childKey, style: .new(width: 240, height: 30), child: 'font size sample'),
+            child: Div(key: childKey, style: .new(width: 240, height: 30), child: 'font size sample'),
           ),
         );
 
@@ -565,14 +565,14 @@ void main() {
       testWidgets('color transition 中间帧稳态：layout 计数不随帧增长', (tester) async {
         const key = ValueKey('color-trans');
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             key: key,
             style: .new(
               width: 200,
               height: 30,
               color: color,
               fontSize: 14,
-              transition: [ElTransition.field(.color, Duration(milliseconds: 200))],
+              transition: [Transition.field(.color, Duration(milliseconds: 200))],
             ),
             child: 'transition sample',
           ),
@@ -619,7 +619,7 @@ void main() {
           ],
         );
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             key: key,
             style: .new(width: 260, height: 30, color: color, fontSize: 14),
             child: richChild,
@@ -675,12 +675,12 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                ElView(
+                Div(
                   key: paddedKey,
                   style: .new(fontSize: 20, padding: const EdgeInsets.only(top: 10)),
                   child: paddedChild,
                 ),
-                ElView(key: plainKey, style: .new(fontSize: 20), child: plainChild),
+                Div(key: plainKey, style: .new(fontSize: 20), child: plainChild),
               ],
             ),
           ),
@@ -693,7 +693,7 @@ void main() {
         expect(
           paddedTop,
           moreOrLessEquals(plainTop - 10, epsilon: 0.01),
-          reason: '文本 ElView 必须上报基线（padding.top 应体现在基线距离里）',
+          reason: '文本 Div 必须上报基线（padding.top 应体现在基线距离里）',
         );
       }
 
@@ -706,14 +706,14 @@ void main() {
           tester,
           paddedChild: [
             'X',
-            ElView(
+            Div(
               style: .new(color: const Color(0xFF3311FF)),
               child: 'y',
             ),
           ],
           plainChild: [
             'X',
-            ElView(
+            Div(
               style: .new(color: const Color(0xFF3311FF)),
               child: 'y',
             ),
@@ -726,7 +726,7 @@ void main() {
       Future<void> expectDryHeightMatchesLayout(WidgetTester tester, Object child) async {
         await tester.pumpWidget(
           _app(
-            ElView(
+            Div(
               key: hostKey,
               style: .new(fontSize: 20, padding: const EdgeInsets.fromLTRB(48, 36, 12, 12)),
               child: child,
@@ -734,7 +734,7 @@ void main() {
           ),
         );
         await tester.pump();
-        final render = tester.renderObject<ElRenderView>(find.byKey(hostKey));
+        final render = tester.renderObject<RenderDiv>(find.byKey(hostKey));
         // 宽有界 / 高无界：dry 高度必须来自真实文本测量（回退 0-intrinsic 时
         // 会塌成 padding-only 高度）。宽度沿用旧口径（有界维度填满）不在此锁。
         final dry = render.getDryLayout(const BoxConstraints(maxWidth: 300));
@@ -749,7 +749,7 @@ void main() {
       testWidgets('rich-inline 文本 dry 高度与布局一致', (tester) async {
         await expectDryHeightMatchesLayout(tester, [
           'Hello ',
-          ElView(
+          Div(
             style: .new(color: const Color(0xFF3311FF)),
             child: '干布局',
           ),
@@ -757,9 +757,9 @@ void main() {
       });
 
       testWidgets('纯 String 双向有界约束：dry 尺寸等于真实布局，不虚胖成 biggest', (tester) async {
-        await tester.pumpWidget(_app(ElView(key: hostKey, style: .new(fontSize: 20), child: 'dry both')));
+        await tester.pumpWidget(_app(Div(key: hostKey, style: .new(fontSize: 20), child: 'dry both')));
         await tester.pump();
-        final render = tester.renderObject<ElRenderView>(find.byKey(hostKey));
+        final render = tester.renderObject<RenderDiv>(find.byKey(hostKey));
         // 双向有界曾走「直接返回 constraints.biggest」捷径：auto 尺寸文本节点在
         // 任何双向有界父级下 dry 虚胖成 300x200，与 wet 布局尺寸违约。
         final dry = render.getDryLayout(const BoxConstraints(maxWidth: 300, maxHeight: 200));
@@ -771,7 +771,7 @@ void main() {
     });
 
     group('rich-inline 原子子节点约束', () {
-      testWidgets('嵌套 ElView 的 infinity 高度不会逃逸成无限尺寸', (tester) async {
+      testWidgets('嵌套 Div 的 infinity 高度不会逃逸成无限尺寸', (tester) async {
         const fillKey = ValueKey('rich-inline-fill');
 
         await tester.pumpWidget(
@@ -779,18 +779,14 @@ void main() {
             TestBox(
               width: 240,
               height: 160,
-              child: ElView(
+              child: Div(
                 child: [
-                  ElView(
-                    style: const ElStyle(),
+                  Div(
+                    style: const Style(),
                     child: [
-                      ElView(
+                      Div(
                         key: fillKey,
-                        style: const ElStyle(
-                          width: double.infinity,
-                          height: double.infinity,
-                          bgColor: Color(0xFFFF66AA),
-                        ),
+                        style: const Style(width: double.infinity, height: double.infinity, bgColor: Color(0xFFFF66AA)),
                       ),
                     ],
                   ),
@@ -805,11 +801,11 @@ void main() {
         expect(
           exception,
           isNull,
-          reason: 'rich-inline placeholder layout must pass finite constraints to atomic ElView children',
+          reason: 'rich-inline placeholder layout must pass finite constraints to atomic Div children',
         );
         if (exception != null) return;
 
-        final render = tester.renderObject<ElRenderView>(find.byKey(fillKey));
+        final render = tester.renderObject<RenderDiv>(find.byKey(fillKey));
         expect(render.size.width.isFinite, isTrue);
         expect(render.size.height.isFinite, isTrue);
         expect(render.size.height, lessThanOrEqualTo(160));
@@ -831,14 +827,14 @@ void main() {
       ),
     );
 
-    ElRenderView renderText(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byType(ElView));
+    RenderDiv renderText(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Div));
 
     testWidgets('intrinsic 查询不污染 layout painter（IFC 换行文本 size 稳定）', (tester) async {
       // List child → IFC 路径（非纯 String 快路径）。窄宽 → 多行。
       await tester.pumpWidget(
         framed(
-          const ElView(
-            style: ElStyle(fontSize: 14),
+          const Div(
+            style: Style(fontSize: 14),
             child: <Object>['The quick brown fox ', 'jumps over the lazy dog again and again'],
           ),
         ),
@@ -866,8 +862,8 @@ void main() {
               alignment: Alignment.topLeft,
               child: TestBox(
                 constraints: const BoxConstraints(maxWidth: 300),
-                child: const ElView(
-                  style: ElStyle(fontSize: 14),
+                child: const Div(
+                  style: Style(fontSize: 14),
                   child: <Object>['A ', TestBox(width: 40, height: 40), ' B ', TestBox(width: 30, height: 40), ' C'],
                 ),
               ),
@@ -893,9 +889,9 @@ void main() {
 
     const hostPadding = EdgeInsets.fromLTRB(48, 36, 12, 12);
 
-    ElRenderView renderOf(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byKey(hostKey));
+    RenderDiv renderOf(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byKey(hostKey));
 
-    Rect placeholderGap(ElRenderView render, int ordinal) {
+    Rect placeholderGap(RenderDiv render, int ordinal) {
       final text = (render.content as TextEngine?)!.painterForTest.text!.toPlainText();
       var index = -1;
       for (var i = 0; i <= ordinal; i++) {
@@ -907,7 +903,7 @@ void main() {
       return boxes.first.toRect();
     }
 
-    void expectAtomFillsGap(WidgetTester tester, ElRenderView render, Key atomKey, int ordinal) {
+    void expectAtomFillsGap(WidgetTester tester, RenderDiv render, Key atomKey, int ordinal) {
       final gap = placeholderGap(render, ordinal);
       final atom = tester.renderObject(find.byKey(atomKey)) as RenderBox;
       final actual = atom.localToGlobal(Offset.zero);
@@ -921,15 +917,15 @@ void main() {
       expect(atom.size.height, moreOrLessEquals(gap.height, epsilon: 0.01), reason: '空隙高度应等于原子高度');
     }
 
-    testWidgets('padding 宿主下 ElView 原子与 raw Widget 原子均与占位空隙重合', (tester) async {
+    testWidgets('padding 宿主下 Div 原子与 raw Widget 原子均与占位空隙重合', (tester) async {
       await tester.pumpWidget(
         _app(
-          ElView(
+          Div(
             key: hostKey,
             style: .new(fontSize: 20, padding: hostPadding),
             child: [
               '前缀 ',
-              ElView(
+              Div(
                 key: blockAtomKey,
                 style: .new(width: 40, height: 18, bgColor: const Color(0xFF3311FF)),
               ),
@@ -965,10 +961,10 @@ void main() {
               width: 200,
               child: ElDocsSelection(
                 controller: controller,
-                child: const ElView(
-                  style: ElStyle(
+                child: const Div(
+                  style: Style(
                     fontSize: 14,
-                    onSelection: ElStyle(bgColor: Color(0x553b82f6), color: Color(0xffffffff)),
+                    onSelection: Style(bgColor: Color(0x553b82f6), color: Color(0xffffffff)),
                   ),
                   child: 'aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt',
                 ),
@@ -979,7 +975,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView).first);
+      final render = tester.renderObject<RenderDiv>(find.byType(Div).first);
       final size = render.size;
 
       // 鼠标拖选：从第一行中段拖到倒数第二行中段 —— 部分选中（非全选），跨多行，
@@ -1034,19 +1030,19 @@ void main() {
               data: MediaQueryData(textScaler: TextScaler.linear(scale)),
               child: Directionality(
                 textDirection: .ltr,
-                child: ElView(
-                  style: ElStyle(alignment: .topLeft),
+                child: Div(
+                  style: Style(alignment: .topLeft),
                   child: ElDocsSelection(
                     controller: controller,
-                    child: ElView(
+                    child: Div(
                       key: key,
-                      style: ElStyle(
+                      style: Style(
                         width: width,
                         height: 240,
                         fontSize: fontSize,
                         padding: .all(padding),
                         alignment: alignment,
-                        onSelection: ElStyle(bgColor: color),
+                        onSelection: Style(bgColor: color),
                       ),
                       child: rich ? TextSpan(text: text) : text,
                     ),
@@ -1059,7 +1055,7 @@ void main() {
         }
 
         void expectCurrentGeometry() {
-          final render = key.currentContext!.findRenderObject()! as ElRenderView;
+          final render = key.currentContext!.findRenderObject()! as RenderDiv;
           final range = selectionParticipantOf(render)!.currentSelectionRange!;
           // 独立即时查询作为几何基准，验证实际绘制没有沿用变化前的选区。
           final rects = selectionParticipantOf(render)!.adjustedSelectionPaintRectsForRange(range);
@@ -1096,7 +1092,7 @@ void main() {
 
         controller.clear();
         await tester.pump();
-        final render = key.currentContext!.findRenderObject()! as ElRenderView;
+        final render = key.currentContext!.findRenderObject()! as RenderDiv;
         expect(render, isNot(paints..rect(color: color)));
         final gesture = await tester.startGesture(render.localToGlobal(Offset(30, 110)), kind: .mouse);
         await gesture.moveTo(render.localToGlobal(Offset(130, 160)));
@@ -1110,7 +1106,7 @@ void main() {
   });
 
   group('换行与省略号', () {
-    ElRenderView renderOf(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byType(ElView));
+    RenderDiv renderOf(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Div));
 
     testWidgets('pure text softWrap:false still gives ellipsis a finite layout width', (tester) async {
       await tester.pumpWidget(
@@ -1119,8 +1115,8 @@ void main() {
             alignment: Alignment.topLeft,
             child: TestBox(
               width: 80,
-              child: ElView(
-                style: ElStyle(fontSize: 14, softWrap: false, textOverflow: TextOverflow.ellipsis),
+              child: Div(
+                style: Style(fontSize: 14, softWrap: false, textOverflow: TextOverflow.ellipsis),
                 child: 'abcdefghijklmnopqrstuvwxyz',
               ),
             ),
@@ -1141,8 +1137,8 @@ void main() {
             alignment: Alignment.topLeft,
             child: TestBox(
               width: 80,
-              child: ElView(
-                style: ElStyle(fontSize: 14, softWrap: false, textOverflow: TextOverflow.clip),
+              child: Div(
+                style: Style(fontSize: 14, softWrap: false, textOverflow: TextOverflow.clip),
                 child: 'abcdefghijklmnopqrstuvwxyz',
               ),
             ),
@@ -1163,8 +1159,8 @@ void main() {
             alignment: Alignment.topLeft,
             child: TestBox(
               width: 80,
-              child: ElView(
-                style: ElStyle(fontSize: 14, softWrap: false, textOverflow: TextOverflow.ellipsis),
+              child: Div(
+                style: Style(fontSize: 14, softWrap: false, textOverflow: TextOverflow.ellipsis),
                 child: TextSpan(
                   text: 'abcdefghijklmnopqrstuvwxyz',
                   children: <InlineSpan>[TextSpan(text: '0123456789')],
@@ -1189,7 +1185,7 @@ void main() {
       ),
     );
 
-    ElRenderView renderOf(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv renderOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Future<void> sendFontsChange(WidgetTester tester) async {
       await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
@@ -1201,7 +1197,7 @@ void main() {
 
     testWidgets('纯文本节点：fontsChange 后 painter 重排 + 本节点重 layout', (tester) async {
       const textKey = ValueKey('text');
-      await tester.pumpWidget(shell(const ElView(key: textKey, style: ElStyle(fontSize: 16), child: '中文字体懒加载')));
+      await tester.pumpWidget(shell(const Div(key: textKey, style: Style(fontSize: 16), child: '中文字体懒加载')));
       await tester.pump();
 
       final text = renderOf(tester, textKey);
@@ -1223,14 +1219,14 @@ void main() {
       const paraKey = ValueKey('para');
       await tester.pumpWidget(
         shell(
-          const ElView(
+          const Div(
             key: paraKey,
-            style: ElStyle(width: 300, fontSize: 14),
+            style: Style(width: 300, fontSize: 14),
             child: [
               '前缀 ',
-              ElView(
+              Div(
                 child: '代码',
-                style: ElStyle(fontWeight: FontWeight.w700),
+                style: Style(fontWeight: FontWeight.w700),
               ),
               ' 后缀',
             ],
@@ -1256,9 +1252,9 @@ void main() {
       const boxKey = ValueKey('box');
       await tester.pumpWidget(
         shell(
-          const ElView(
+          const Div(
             key: boxKey,
-            style: ElStyle(width: 80, height: 40, bgColor: Color(0xFF3366CC)),
+            style: Style(width: 80, height: 40, bgColor: Color(0xFF3366CC)),
           ),
         ),
       );
@@ -1277,11 +1273,11 @@ void main() {
 
     testWidgets('载荷换成 widget 子 / 卸载后：监听移除，fontsChange 不再触发重排', (tester) async {
       const key = ValueKey('swap');
-      await tester.pumpWidget(shell(const ElView(key: key, child: '有文本')));
+      await tester.pumpWidget(shell(const Div(key: key, child: '有文本')));
       await tester.pump();
 
       // 换成纯盒（文本载荷清空）→ 监听应随 setPayload 移除。
-      await tester.pumpWidget(shell(const ElView(key: key, style: ElStyle(width: 80, height: 40))));
+      await tester.pumpWidget(shell(const Div(key: key, style: Style(width: 80, height: 40))));
       await tester.pump();
       final box = renderOf(tester, key);
       final baseline = box.debugLayoutCount;
@@ -1298,10 +1294,10 @@ void main() {
   });
 
   group('文字溢出裁剪', () {
-    const long = 'ElView 对标 CSS，覆盖布局、样式与继承的每一个字段。';
+    const long = 'Div 对标 CSS，覆盖布局、样式与继承的每一个字段。';
 
-    ElRenderView textHostOf(WidgetTester tester) {
-      final host = tester.allRenderObjects.whereType<ElRenderView>().where((r) => (r.content is TextEngine)).first;
+    RenderDiv textHostOf(WidgetTester tester) {
+      final host = tester.allRenderObjects.whereType<RenderDiv>().where((r) => (r.content is TextEngine)).first;
       return host;
     }
 
@@ -1312,8 +1308,8 @@ void main() {
             alignment: .topLeft,
             child: TestBox(
               width: 120,
-              child: ElView(
-                style: ElStyle(fontSize: 14, softWrap: false, maxLines: 1, textOverflow: overflow),
+              child: Div(
+                style: Style(fontSize: 14, softWrap: false, maxLines: 1, textOverflow: overflow),
                 child: child,
               ),
             ),
@@ -1370,10 +1366,10 @@ void main() {
           tester,
           TextOverflow.clip,
           child: [
-            'ElView 对标 CSS，',
-            const ElView(
+            'Div 对标 CSS，',
+            const Div(
               child: '覆盖布局、样式与继承的每一个字段。',
-              style: ElStyle(color: Color(0xFF3311FF)),
+              style: Style(color: Color(0xFF3311FF)),
             ),
           ],
         );
@@ -1385,10 +1381,10 @@ void main() {
           tester,
           TextOverflow.visible,
           child: [
-            'ElView 对标 CSS，',
-            const ElView(
+            'Div 对标 CSS，',
+            const Div(
               child: '覆盖布局、样式与继承的每一个字段。',
-              style: ElStyle(color: Color(0xFF3311FF)),
+              style: Style(color: Color(0xFF3311FF)),
             ),
           ],
         );
@@ -1406,16 +1402,16 @@ void main() {
   });
 
   group('文字变换与透明度', () {
-    ElRenderView renderText(WidgetTester tester) =>
-        tester.renderObject(find.byKey(const ValueKey('text-host'))) as ElRenderView;
+    RenderDiv renderText(WidgetTester tester) =>
+        tester.renderObject(find.byKey(const ValueKey('text-host'))) as RenderDiv;
 
-    bool hitRender(ElRenderView render, Offset localPosition) {
+    bool hitRender(RenderDiv render, Offset localPosition) {
       final result = BoxHitTestResult();
       render.hitTest(result, position: localPosition);
       return result.path.any((entry) => identical(entry.target, render));
     }
 
-    Rect textBounds(ElRenderView render, int length) {
+    Rect textBounds(RenderDiv render, int length) {
       final rects = (render.content as TextEngine).selectionPaintRectsForRange(TextRange(start: 0, end: length));
       return rects.reduce((value, rect) => value.expandToInclude(rect));
     }
@@ -1423,7 +1419,7 @@ void main() {
     group('opacity', () {
       testWidgets('opacity == 0 → 拒命中（CSS quirk 偏离）', (tester) async {
         await tester.pumpWidget(
-          _app(const ElView(key: ValueKey('text-host'), style: ElStyle(opacity: 0), child: 'hello world')),
+          _app(const Div(key: ValueKey('text-host'), style: Style(opacity: 0), child: 'hello world')),
         );
         final render = renderText(tester);
         expect(
@@ -1435,7 +1431,7 @@ void main() {
 
       testWidgets('opacity > 0 仍命中', (tester) async {
         await tester.pumpWidget(
-          _app(const ElView(key: ValueKey('text-host'), style: ElStyle(opacity: 0.3), child: 'hello world')),
+          _app(const Div(key: ValueKey('text-host'), style: Style(opacity: 0.3), child: 'hello world')),
         );
         final render = renderText(tester);
         expect(hitRender(render, textBounds(render, 'hello world'.length).center), isTrue);
@@ -1443,9 +1439,9 @@ void main() {
 
       testWidgets('opacity 变化只触发 markNeedsPaint，不触发 layout', (tester) async {
         Widget build(double op) => _app(
-          ElView(
+          Div(
             key: const ValueKey('text-host'),
-            style: ElStyle(opacity: op),
+            style: Style(opacity: op),
             child: 'hello world',
           ),
         );
@@ -1460,9 +1456,9 @@ void main() {
 
       testWidgets('普通半透明盒使用可复用 OpacityLayer，不再落 canvas saveLayer', (tester) async {
         Widget build(double opacity) => _app(
-          ElView(
+          Div(
             key: const ValueKey('text-host'),
-            style: ElStyle(width: 120, height: 40, opacity: opacity, bgColor: const Color(0xff336699)),
+            style: Style(width: 120, height: 40, opacity: opacity, bgColor: const Color(0xff336699)),
             child: 'disabled',
           ),
         );
@@ -1488,9 +1484,9 @@ void main() {
       testWidgets('translate(20, 0) 后命中区域跟随视觉位置', (tester) async {
         await tester.pumpWidget(
           _app(
-            const ElView(
+            const Div(
               key: ValueKey('text-host'),
-              style: ElStyle(transform: .translate(20, 0)),
+              style: Style(transform: .translate(20, 0)),
               child: 'Hi',
             ),
           ),
@@ -1505,9 +1501,9 @@ void main() {
       testWidgets('scale(2) topLeft 后命中区域扩展 2 倍', (tester) async {
         await tester.pumpWidget(
           _app(
-            const ElView(
+            const Div(
               key: ValueKey('text-host'),
-              style: ElStyle(transform: .scale(2, 2), transformOrigin: Alignment.topLeft),
+              style: Style(transform: .scale(2, 2), transformOrigin: Alignment.topLeft),
               child: 'X',
             ),
           ),
@@ -1521,7 +1517,7 @@ void main() {
       });
 
       testWidgets('null transform 走快路径：命中等同 base size', (tester) async {
-        await tester.pumpWidget(_app(const ElView(key: ValueKey('text-host'), child: 'Hi')));
+        await tester.pumpWidget(_app(const Div(key: ValueKey('text-host'), child: 'Hi')));
         final render = renderText(tester);
         expect(hitRender(render, textBounds(render, 'Hi'.length).center), isTrue);
         expect(hitRender(render, Offset(render.size.width + 5, 1)), isFalse);
@@ -1530,9 +1526,9 @@ void main() {
       testWidgets('退化矩阵 scale(0, 0) 安全不命中', (tester) async {
         await tester.pumpWidget(
           _app(
-            const ElView(
+            const Div(
               key: ValueKey('text-host'),
-              style: ElStyle(transform: .scale(0, 0), transformOrigin: Alignment.topLeft),
+              style: Style(transform: .scale(0, 0), transformOrigin: Alignment.topLeft),
               child: 'X',
             ),
           ),
@@ -1545,9 +1541,9 @@ void main() {
       testWidgets('rotate 90° topLeft 后命中区域随旋转翻转', (tester) async {
         await tester.pumpWidget(
           _app(
-            ElView(
+            Div(
               key: const ValueKey('text-host'),
-              style: ElStyle(transform: .rotate(math.pi / 2), transformOrigin: Alignment.topLeft),
+              style: Style(transform: .rotate(math.pi / 2), transformOrigin: Alignment.topLeft),
               child: 'A',
             ),
           ),
@@ -1563,17 +1559,17 @@ void main() {
     });
 
     group('applyPaintTransform', () {
-      testWidgets('父 ElView translate 让子直文本 ElView 的 global 坐标含父 transform', (tester) async {
+      testWidgets('父 Div translate 让子直文本 Div 的 global 坐标含父 transform', (tester) async {
         await tester.pumpWidget(
           _app(
-            const ElView(
+            const Div(
               key: ValueKey('parent-host'),
-              style: ElStyle(width: 100, height: 50, transform: .translate(30, 0), transformOrigin: Alignment.topLeft),
-              child: ElView(key: ValueKey('text-host'), child: 'hello'),
+              style: Style(width: 100, height: 50, transform: .translate(30, 0), transformOrigin: Alignment.topLeft),
+              child: Div(key: ValueKey('text-host'), child: 'hello'),
             ),
           ),
         );
-        final parent = tester.renderObject<ElRenderView>(find.byKey(const ValueKey('parent-host')));
+        final parent = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('parent-host')));
         final child = renderText(tester);
 
         final parentOrigin = parent.localToGlobal(Offset.zero);

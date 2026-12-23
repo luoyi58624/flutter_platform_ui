@@ -2,14 +2,14 @@ import 'package:flutter/rendering.dart';
 
 import '../../../official_widgets.dart';
 
-import '../render/view.dart';
+import '../render/div.dart';
 import '../render/hit_bounds.dart';
 
 /// 将容器语义放在可见盒原点，避免 Windows 重复叠加父矩形的外边距。
 class ViewSemanticsFrame extends SingleChildRenderObjectWidget {
   const ViewSemanticsFrame({super.key, required this.host, this.mergeScalarSemantics = false, required super.child});
 
-  final ElRenderView host;
+  final RenderDiv host;
   final bool mergeScalarSemantics;
 
   @override
@@ -26,7 +26,7 @@ class ViewSemanticsFrame extends SingleChildRenderObjectWidget {
 class RenderViewSemanticsFrame extends RenderShiftedBox with OverflowHitBounds {
   RenderViewSemanticsFrame(this.host) : super(null);
 
-  final ElRenderView host;
+  final RenderDiv host;
   Size _boxSize = Size.zero;
   Offset _contentOffset = Offset.zero;
   bool _mergeScalarSemantics = false;

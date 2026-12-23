@@ -2,26 +2,26 @@ import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart' show ElRenderView, EventDispatcher;
+import '../support/view_test_api.dart' show RenderDiv, EventDispatcher;
 import '../support/widget_test_host.dart';
 
 void main() {
-  testWidgets('ElStopPropagation 保留内部点击和外层拖拽，只拦截命中子控件的点击', (tester) async {
+  testWidgets('StopPropagation 保留内部点击和外层拖拽，只拦截命中子控件的点击', (tester) async {
     final calls = <String>[];
     final outer = UniqueKey();
     const normal = Color(0xFF00FF00);
     const pressed = Color(0xFFFF0000);
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         key: outer,
-        style: ElStyle(
+        style: Style(
           width: 160,
           height: 120,
           bgColor: normal,
-          onTap: ElStyle(bgColor: pressed),
+          onTap: Style(bgColor: pressed),
         ),
-        event: ElEvent(
+        event: Event(
           onPointerDown: (_) => calls.add('raw'),
           onTapDown: (_) => calls.add('outerDown'),
           onTapUp: (_) => calls.add('outerUp'),
@@ -29,17 +29,17 @@ void main() {
           onHorizontalDragStart: (_) => calls.add('drag'),
         ),
         child: TestFrame(
-          child: ElStopPropagation(
-            child: ElView(
+          child: StopPropagation(
+            child: Div(
               style: eventTestDefaultStyle,
-              event: ElEvent(onTapDown: (_) => calls.add('down'), onTap: (_) => calls.add('tap')),
+              event: Event(onTapDown: (_) => calls.add('down'), onTap: (_) => calls.add('tap')),
             ),
           ),
         ),
       ),
     );
-    final at = tester.getCenter(find.byType(ElStopPropagation));
-    final card = tester.renderObject<ElRenderView>(find.byKey(outer));
+    final at = tester.getCenter(find.byType(StopPropagation));
+    final card = tester.renderObject<RenderDiv>(find.byKey(outer));
     final press = await tester.startGesture(at);
     await tester.pump();
     expect(card.committedResolvedStyle.box.bgColor, normal);

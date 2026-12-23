@@ -5,16 +5,16 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import 'package:el_annotation/el_annotation.dart' show $absent;
 
-/// ElView 的语义属性与语义树边界策略。
+/// Div 的语义属性与语义树边界策略。
 @immutable
-final class ElSemantics {
+final class Semantics {
   /// 创建视图语义声明。
   ///
   /// 便利参数（`label`、`button`、`onTap` 等）是 [properties] 的简写形态，
   /// 两者**互斥**：简单场景用便利参数，完整能力直接传 [SemanticsProperties]。
-  /// 便利构造参与 `==` 的逐字段结构比较——build 内联 `ElSemantics(label: ...)`
+  /// 便利构造参与 `==` 的逐字段结构比较——build 内联 `Semantics(label: ...)`
   /// 每次 rebuild 都是新实例，靠结构等值挡住 render 侧无谓的语义树失效。
-  ElSemantics({
+  Semantics({
     this.container = false,
     this.explicitChildNodes = false,
     this.exclude = false,
@@ -88,7 +88,7 @@ final class ElSemantics {
     _propertyKey = properties == null ? _keyOf(this.properties) : null;
   }
 
-  /// 建立独立语义节点；ElView 的容器边界覆盖可见盒，不包含外边距。
+  /// 建立独立语义节点；Div 的容器边界覆盖可见盒，不包含外边距。
   final bool container;
 
   /// 要求后代使用自己的语义节点。
@@ -137,7 +137,7 @@ final class ElSemantics {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ElSemantics &&
+      other is Semantics &&
           _strategyKey == other._strategyKey &&
           (identical(properties, other.properties) || (_propertyKey != null && _propertyKey == other._propertyKey));
 
@@ -168,11 +168,11 @@ final class ElSemantics {
 
 /// 仅供内部 Element 判断是否需要稳定的兄弟阻断宿主。
 @internal
-bool declaresSiblingBlocking(ElSemantics semantics) => semantics._declaresSiblingBlocking;
+bool declaresSiblingBlocking(Semantics semantics) => semantics._declaresSiblingBlocking;
 
 /// 复制与合并视图的语义树边界配置。
-extension ElSemanticsExt on ElSemantics {
-  ElSemantics copyWith({
+extension SemanticsExt on Semantics {
+  Semantics copyWith({
     Object? container,
     Object? explicitChildNodes,
     Object? exclude,
@@ -182,7 +182,7 @@ extension ElSemanticsExt on ElSemantics {
     Object? indexInParent = $absent,
     Object? localeForSubtree = $absent,
   }) {
-    return ElSemantics(
+    return Semantics(
       container: container == null ? this.container : container as bool,
       explicitChildNodes: explicitChildNodes == null ? this.explicitChildNodes : explicitChildNodes as bool,
       exclude: exclude == null ? this.exclude : exclude as bool,
@@ -196,9 +196,9 @@ extension ElSemanticsExt on ElSemantics {
     );
   }
 
-  ElSemantics merge([ElSemantics? other]) {
+  Semantics merge([Semantics? other]) {
     if (other == null) return this;
-    return ElSemantics(
+    return Semantics(
       container: other.container,
       explicitChildNodes: other.explicitChildNodes,
       exclude: other.exclude,

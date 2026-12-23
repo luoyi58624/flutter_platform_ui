@@ -3,7 +3,7 @@ import 'package:flutter/gestures.dart'
 
 import '../../../official_widgets.dart' show Axis;
 
-import 'event.dart' show ElEvent;
+import 'event.dart' show Event;
 
 /// 只描述声明了哪些回调，用于比较新旧监听和筛选手势候选。
 /// 分组后每个整数最多用 16 位，Web 端也能直接比较。
@@ -18,7 +18,7 @@ extension type const EventShape._(({int raw, int taps, int buttons, int drags, i
   static const _dragDown = 1 << 12;
 
   /// 一次读取全部回调。相同位置的闭包被替换时，手势仍能沿用原来的监听结构。
-  static EventShape compile(ElEvent e) => EventShape._((
+  static EventShape compile(Event e) => EventShape._((
     raw:
         _flags(e.onPointerEnter, e.onPointerHover, e.onPointerExit, e.onPointerSignal) |
         _flags(e.onPointerDown, e.onPointerMove, e.onPointerUp, e.onPointerCancel) << 4 |

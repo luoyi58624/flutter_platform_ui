@@ -12,46 +12,46 @@ import '../support/widget_test_host.dart';
 void main() {
   setUp(EventDispatcher.debugReset);
 
-  group('ElView wires event to render dispatcher', () {
+  group('Div wires event to render dispatcher', () {
     testWidgets('without event the dispatcher is not allocated', (tester) async {
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle));
-      final box = tester.renderObject<RenderBox>(find.byType(ElView));
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
+      final box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
     });
 
     testWidgets('with event the dispatcher holds the reference', (tester) async {
-      final event = ElEvent(onTap: (_) {});
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle, event: event));
-      final box = tester.renderObject<RenderBox>(find.byType(ElView));
+      final event = Event(onTap: (_) {});
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event));
+      final box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box)!.event, same(event));
     });
 
     testWidgets('event=null in rebuild releases dispatcher', (tester) async {
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) {}),
         ),
       );
-      var box = tester.renderObject<RenderBox>(find.byType(ElView));
+      var box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNotNull);
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle));
-      box = tester.renderObject<RenderBox>(find.byType(ElView));
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
+      box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
     });
 
     testWidgets('copyWith null removes a handler during rebuild', (tester) async {
       var taps = 0;
-      final event = ElEvent(onTap: (_) => taps++);
+      final event = Event(onTap: (_) => taps++);
 
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle, event: event));
-      await tester.tap(find.byType(ElView));
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 1);
 
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle, event: event.copyWith(onTap: null)));
-      await tester.tap(find.byType(ElView));
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event.copyWith(onTap: null)));
+      await tester.tap(find.byType(Div));
       await tester.pump();
 
       expect(taps, 1);
@@ -60,47 +60,47 @@ void main() {
     testWidgets('removing state variants releases idle dispatcher', (tester) async {
       await pumpEventView(
         tester,
-        const ElView(
-          style: ElStyle(width: 100, height: 100, onTap: ElStyle(bgColor: Color(0xFFFF0000))),
+        const Div(
+          style: Style(width: 100, height: 100, onTap: Style(bgColor: Color(0xFFFF0000))),
         ),
       );
-      var box = tester.renderObject<RenderBox>(find.byType(ElView));
+      var box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNotNull);
 
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle));
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
 
-      box = tester.renderObject<RenderBox>(find.byType(ElView));
+      box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
     });
 
     testWidgets('removing focus-only entry releases idle dispatcher', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);
-      await pumpEventView(tester, ElView(style: const ElStyle(width: 100, height: 100), focusNode: node));
-      var box = tester.renderObject<RenderBox>(find.byType(ElView));
+      await pumpEventView(tester, Div(style: const Style(width: 100, height: 100), focusNode: node));
+      var box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
 
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
 
-      box = tester.renderObject<RenderBox>(find.byType(ElView));
+      box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNotNull);
 
-      await pumpEventView(tester, const ElView(style: ElStyle(width: 100, height: 100)));
+      await pumpEventView(tester, const Div(style: Style(width: 100, height: 100)));
 
-      box = tester.renderObject<RenderBox>(find.byType(ElView));
+      box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
     });
 
     testWidgets('unmounting widget disposes dispatcher', (tester) async {
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) {}),
         ),
       );
-      final box = tester.renderObject<RenderBox>(find.byType(ElView));
+      final box = tester.renderObject<RenderBox>(find.byType(Div));
       await tester.pumpWidget(const TestBox(width: 0, height: 0));
       expect(EventDispatcher.of(box), isNull);
     });
@@ -108,18 +108,18 @@ void main() {
 
   group('Style and event independence', () {
     testWidgets('updating style preserves dispatcher and event', (tester) async {
-      final event = ElEvent(onTap: (_) {});
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle, event: event));
-      var box = tester.renderObject<RenderBox>(find.byType(ElView));
+      final event = Event(onTap: (_) {});
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event));
+      var box = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventDispatcher.of(box);
       await pumpEventView(
         tester,
-        ElView(
-          style: const ElStyle(width: 200, height: 100, bgColor: Color(0xFF0000FF)),
+        Div(
+          style: const Style(width: 200, height: 100, bgColor: Color(0xFF0000FF)),
           event: event,
         ),
       );
-      box = tester.renderObject<RenderBox>(find.byType(ElView));
+      box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), same(dispatcher));
       expect(dispatcher!.event, same(event));
       expect(box.size, const Size(200, 100));
@@ -131,13 +131,13 @@ void main() {
       const idleColor = Color(0x00000000);
       const hoverColor = Color(0xFFFFFFFF);
       const plainColor = Color(0xFFD6D6D6);
-      const hoverStyle = ElStyle(
+      const hoverStyle = Style(
         width: 100,
         height: 100,
         bgColor: idleColor,
-        onHover: ElStyle(bgColor: hoverColor),
+        onHover: Style(bgColor: hoverColor),
       );
-      const plainStyle = ElStyle(width: 100, height: 100, bgColor: plainColor);
+      const plainStyle = Style(width: 100, height: 100, bgColor: plainColor);
 
       var useHoverStyle = true;
       late StateSetter setViewState;
@@ -149,14 +149,14 @@ void main() {
             child: StatefulBuilder(
               builder: (context, setState) {
                 setViewState = setState;
-                return ElView(style: useHoverStyle ? hoverStyle : plainStyle);
+                return Div(style: useHoverStyle ? hoverStyle : plainStyle);
               },
             ),
           ),
         ),
       );
 
-      final box = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final box = tester.renderObject<RenderDiv>(find.byType(Div));
       Color? bgColor() => box.committedResolvedStyle.box.bgColor;
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       addTearDown(mouse.removePointer);
@@ -185,14 +185,14 @@ void main() {
           textDirection: TextDirection.ltr,
           child: TestFrame(
             alignment: Alignment.topLeft,
-            child: ElView(
+            child: Div(
               key: key,
-              style: const ElStyle(
+              style: const Style(
                 width: 100,
                 height: 100,
                 bgColor: Color(0xFF808080),
-                transition: <ElTransition>[ElTransition.all()],
-                onHover: ElStyle(width: 120, height: 80, bgColor: Color(0xFF0000FF)),
+                transition: <Transition>[Transition.all()],
+                onHover: Style(width: 120, height: 80, bgColor: Color(0xFF0000FF)),
               ),
               event: .new(onPointerEnter: (_) => enters++, onPointerExit: (_) => exits++),
             ),
@@ -207,7 +207,7 @@ void main() {
       await mouse.moveTo(const Offset(50, 90));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      final box = tester.renderObject<ElRenderView>(find.byKey(key));
+      final box = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(box.size.height, 80);
       expect(enters, 1);
       expect(exits, 0);
@@ -258,7 +258,7 @@ void main() {
     testWidgets('setting event keeps reference; null clears it', (_) async {
       final host = DispatcherTestHost.chain();
       final dispatcher = host.leafDispatcher;
-      final event = ElEvent(onTap: (_) {});
+      final event = Event(onTap: (_) {});
       dispatcher.event = event;
       expect(dispatcher.event, same(event));
       dispatcher.event = null;
@@ -271,21 +271,21 @@ void main() {
     testWidgets('updating event keeps the same dispatcher instance', (tester) async {
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) {}),
         ),
       );
-      var box = tester.renderObject<RenderBox>(find.byType(ElView));
+      var box = tester.renderObject<RenderBox>(find.byType(Div));
       final first = EventDispatcher.of(box);
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onPointerDown: (_) {}),
         ),
       );
-      box = tester.renderObject<RenderBox>(find.byType(ElView));
+      box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), same(first));
     });
 
@@ -293,23 +293,23 @@ void main() {
       var taps = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) => taps++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 1);
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onPointerDown: (_) {}),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 1);
     });
@@ -318,23 +318,23 @@ void main() {
       var starts = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onDragStart: (_) => starts++, onDragUpdate: (_) {}, onDragEnd: (_) {}),
         ),
       );
-      await tester.drag(find.byType(ElView), const Offset(40, 0));
+      await tester.drag(find.byType(Div), const Offset(40, 0));
       await tester.pumpAndSettle();
       expect(starts, 1);
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) {}),
         ),
       );
-      await tester.drag(find.byType(ElView), const Offset(40, 0));
+      await tester.drag(find.byType(Div), const Offset(40, 0));
       await tester.pumpAndSettle();
       expect(starts, 1);
     });
@@ -345,18 +345,18 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: .new(config: ElEventConfig(ignoreDoubleTapDelay: false), onTap: (_) => oldTaps++, onDoubleTap: (_) {}),
+          event: .new(config: EventConfig(ignoreDoubleTapDelay: false), onTap: (_) => oldTaps++, onDoubleTap: (_) {}),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(oldTaps, 0);
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) => newTaps++),
         ),
@@ -369,25 +369,25 @@ void main() {
 
     testWidgets('rebuilding equivalent event keeps deferred tap pending', (tester) async {
       var taps = 0;
-      void tap(ElEventDetails event) => taps++;
-      void doubleTap(ElEventDetails event) {}
+      void tap(EventDetails event) => taps++;
+      void doubleTap(EventDetails event) {}
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(config: ElEventConfig(ignoreDoubleTapDelay: false), onTap: tap, onDoubleTap: doubleTap),
+          event: Event(config: EventConfig(ignoreDoubleTapDelay: false), onTap: tap, onDoubleTap: doubleTap),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 0);
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(config: ElEventConfig(ignoreDoubleTapDelay: false), onTap: tap, onDoubleTap: doubleTap),
+          event: Event(config: EventConfig(ignoreDoubleTapDelay: false), onTap: tap, onDoubleTap: doubleTap),
         ),
       );
       await tester.pump(const Duration(milliseconds: 350));
@@ -397,27 +397,27 @@ void main() {
 
     testWidgets('shape-equal event replacement keeps consecutive tap window', (tester) async {
       var doubleTaps = 0;
-      void oldTap(ElEventDetails event) {}
-      void newTap(ElEventDetails event) {}
+      void oldTap(EventDetails event) {}
+      void newTap(EventDetails event) {}
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onTap: oldTap, onDoubleTap: (_) => doubleTaps++),
+          event: Event(onTap: oldTap, onDoubleTap: (_) => doubleTaps++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump(const Duration(milliseconds: 40));
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onTap: newTap, onDoubleTap: (_) => doubleTaps++),
+          event: Event(onTap: newTap, onDoubleTap: (_) => doubleTaps++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
 
       // shape 相等的替换（典型：rebuild 传新内联闭包）是热替换：连击窗口
@@ -430,23 +430,23 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onTap: (_) {}, onDoubleTap: (_) => doubleTaps++),
+          event: Event(onTap: (_) {}, onDoubleTap: (_) => doubleTaps++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump(const Duration(milliseconds: 40));
 
       // onTapDown 从无到有 → shape 变化 → 结构替换丢弃离散 pending（连击窗口）。
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onTapDown: (_) {}, onTap: (_) {}, onDoubleTap: (_) => doubleTaps++),
+          event: Event(onTapDown: (_) {}, onTap: (_) {}, onDoubleTap: (_) => doubleTaps++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
 
       expect(doubleTaps, 0);
@@ -457,22 +457,22 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onTap: (_) {}, onDoubleTap: (_) => doubleTaps++),
+          event: Event(onTap: (_) {}, onDoubleTap: (_) => doubleTaps++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump(const Duration(milliseconds: 40));
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onTap: (_) {}, onDoubleTap: (_) => doubleTaps++, onDragStart: (_) {}),
+          event: Event(onTap: (_) {}, onDoubleTap: (_) => doubleTaps++, onDragStart: (_) {}),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
 
       expect(doubleTaps, 1, reason: '仅挂载 Drag 不应破坏与它无关的连击状态');
@@ -483,8 +483,8 @@ void main() {
       addTearDown(host.dispose);
       final phases = <String>[];
       final dispatcher = host.leafDispatcher
-        ..event = ElEvent(
-          config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+        ..event = Event(
+          config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
           onLongPress: (event) {
             phases.add('old:longPress');
           },
@@ -495,7 +495,7 @@ void main() {
       host.dispatch(down);
       await tester.pump(const Duration(milliseconds: 40));
 
-      dispatcher.event = ElEvent(onTap: (_) => phases.add('new:tap'));
+      dispatcher.event = Event(onTap: (_) => phases.add('new:tap'));
       host.dispatch(const PointerUpEvent(pointer: 1, position: Offset.zero, timeStamp: Duration(milliseconds: 50)));
 
       expect(phases, <String>['old:longPress']);
@@ -506,12 +506,12 @@ void main() {
       addTearDown(host.dispose);
       final phases = <String>[];
       final dispatcher = host.leafDispatcher;
-      dispatcher.event = ElEvent(
-        config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+      dispatcher.event = Event(
+        config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
         onLongPress: (event) {
           phases.add('longPress');
-          dispatcher.event = ElEvent(
-            config: ElEventConfig(dragStartDistance: 4),
+          dispatcher.event = Event(
+            config: EventConfig(dragStartDistance: 4),
             onDragStart: (_) => phases.add('dragStart'),
             onDragUpdate: (_) => phases.add('dragUpdate'),
             onDragEnd: (_) => phases.add('dragEnd'),
@@ -569,16 +569,16 @@ void main() {
       final phases = <String>[];
       final dispatcher = host.leafDispatcher;
       var canActivate = false;
-      dispatcher.event = ElEvent(
-        config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+      dispatcher.event = Event(
+        config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
         onLongPress: (event) {
           phases.add('longPress');
           if (!canActivate) {
             event.preventDefault();
             return;
           }
-          dispatcher.event = ElEvent(
-            config: ElEventConfig(dragStartDistance: 4),
+          dispatcher.event = Event(
+            config: EventConfig(dragStartDistance: 4),
             onDragStart: (_) => phases.add('dragStart'),
             onDragUpdate: (_) => phases.add('dragUpdate'),
             onDragEnd: (_) => phases.add('dragEnd'),
@@ -666,16 +666,16 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: .new(config: ElEventConfig(ignoreDoubleTapDelay: false), onTap: (_) => taps++, onDoubleTap: (_) {}),
+          event: .new(config: EventConfig(ignoreDoubleTapDelay: false), onTap: (_) => taps++, onDoubleTap: (_) {}),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 0);
 
-      await pumpEventView(tester, ElView(style: eventTestDefaultStyle));
+      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
       await tester.pump(const Duration(milliseconds: 350));
 
       expect(taps, 0);
@@ -707,7 +707,7 @@ void main() {
       final host = DispatcherTestHost.chain();
       addTearDown(host.dispose);
       final dispatcher = host.leafDispatcher;
-      final replacement = ElEvent(onTap: (_) {});
+      final replacement = Event(onTap: (_) {});
       final phases = <String>[];
       dispatcher.event = .new(
         onScaleStart: (_) => phases.add('scaleStart'),
@@ -733,11 +733,11 @@ void main() {
       addTearDown(host.dispose);
       final dispatcher = host.leafDispatcher;
       var longPresses = 0;
-      dispatcher.event = ElEvent(
+      dispatcher.event = Event(
         onScaleStart: (_) {},
         onScaleCancel: (_) {
-          dispatcher.event = ElEvent(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+          dispatcher.event = Event(
+            config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
             onLongPress: (_) => longPresses++,
           );
         },
@@ -784,7 +784,7 @@ void main() {
       final host = DispatcherTestHost.chain();
       addTearDown(host.dispose);
       final dispatcher = host.leafDispatcher;
-      final replacement = ElEvent(onTap: (_) {});
+      final replacement = Event(onTap: (_) {});
       final phases = <String>[];
       dispatcher.event = .new(
         onScaleStart: (_) => phases.add('scaleStart'),
@@ -809,7 +809,7 @@ void main() {
       final host = DispatcherTestHost.chain();
       addTearDown(host.dispose);
       final dispatcher = host.leafDispatcher;
-      final replacement = ElEvent(onTap: (_) {});
+      final replacement = Event(onTap: (_) {});
       final phases = <String>[];
       dispatcher.event = .new(
         onPointerPanZoomStart: (_) => phases.add('pointerPanZoomStart'),
@@ -872,10 +872,10 @@ void main() {
       final host = DispatcherTestHost.chain();
       addTearDown(host.dispose);
       final dispatcher = host.leafDispatcher;
-      final replacement = ElEvent(onTap: (_) {});
+      final replacement = Event(onTap: (_) {});
       final phases = <String>[];
       dispatcher.event = .new(
-        config: ElEventConfig(dragStartDistance: 0),
+        config: EventConfig(dragStartDistance: 0),
         onDragStart: (_) => phases.add('dragStart'),
         onDragCancel: (_) {
           phases.add('dragCancel');
@@ -899,20 +899,20 @@ void main() {
     });
   });
 
-  group('ElView interaction-state wiring', () {
+  group('Div interaction-state wiring', () {
     testWidgets('onTap style alone participates in hit testing', (tester) async {
       await pumpEventView(
         tester,
-        const ElView(
-          style: ElStyle(
+        const Div(
+          style: Style(
             width: 100,
             height: 100,
             bgColor: Color(0xFFFF0000),
-            onTap: ElStyle(bgColor: Color(0xFF0000FF)),
+            onTap: Style(bgColor: Color(0xFF0000FF)),
           ),
         ),
       );
-      final box = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final box = tester.renderObject<RenderDiv>(find.byType(Div));
       expect(box.committedResolvedStyle.box.bgColor, const Color(0xFFFF0000));
 
       final gesture = await tester.startGesture(const Offset(20, 20));
@@ -931,12 +931,12 @@ void main() {
       const idleColor = Color(0x00000000);
       const hoverColor = Color(0xFFFFFFFF);
       const selectedColor = Color(0xFFD6D6D6);
-      const selectedStyle = ElStyle(width: 80, height: 32, bgColor: selectedColor);
-      const idleStyle = ElStyle(
+      const selectedStyle = Style(width: 80, height: 32, bgColor: selectedColor);
+      const idleStyle = Style(
         width: 80,
         height: 32,
         bgColor: idleColor,
-        onHover: ElStyle(bgColor: hoverColor),
+        onHover: Style(bgColor: hoverColor),
       );
       const tabKeys = <ValueKey<String>>[
         ValueKey<String>('tab-0'),
@@ -956,7 +956,7 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     for (var index = 0; index < tabKeys.length; index++)
-                      ElView(
+                      Div(
                         key: tabKeys[index],
                         style: selected == index ? selectedStyle : idleStyle,
                         event: .new(onTap: (_) => setState(() => selected = index)),
@@ -971,7 +971,7 @@ void main() {
       );
 
       Color? tabBg(int index) =>
-          tester.renderObject<ElRenderView>(find.byKey(tabKeys[index])).committedResolvedStyle.box.bgColor;
+          tester.renderObject<RenderDiv>(find.byKey(tabKeys[index])).committedResolvedStyle.box.bgColor;
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       addTearDown(mouse.removePointer);
       await mouse.addPointer(location: const Offset(-10, -10));
@@ -1003,7 +1003,7 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
 
           focusNode: node,
@@ -1036,15 +1036,15 @@ void main() {
       await tester.pumpWidget(
         column([
           for (var index = 0; index < 100; index++)
-            ElView(
+            Div(
               key: ValueKey(index),
-              style: ElStyle(width: 100, height: 4, onHover: ElStyle(bgColor: hoverColor)),
+              style: Style(width: 100, height: 4, onHover: Style(bgColor: hoverColor)),
             ),
         ]),
       );
 
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
-      final box = tester.renderObject<ElRenderView>(find.byKey(ValueKey(0)));
+      final box = tester.renderObject<RenderDiv>(find.byKey(ValueKey(0)));
       expect(EventDispatcher.of(box), isNull);
 
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -1061,10 +1061,10 @@ void main() {
       var taps = 0;
       Widget build() => column([
         for (var index = 0; index < 100; index++)
-          ElView(
+          Div(
             key: ValueKey(index),
-            style: ElStyle(width: 100, height: 4),
-            event: ElEvent(onTap: (_) => taps++),
+            style: Style(width: 100, height: 4),
+            event: Event(onTap: (_) => taps++),
           ),
       ]);
 
@@ -1084,13 +1084,13 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           key: ValueKey('outer'),
-          style: ElStyle(width: 200, height: 200),
-          event: ElEvent(onTap: (_) => phases.add('outer.tap')),
-          child: ElView(
+          style: Style(width: 200, height: 200),
+          event: Event(onTap: (_) => phases.add('outer.tap')),
+          child: Div(
             style: eventTestDefaultStyle,
-            event: ElEvent(onDragStart: (_) => phases.add('inner.dragStart')),
+            event: Event(onDragStart: (_) => phases.add('inner.dragStart')),
           ),
         ),
       );

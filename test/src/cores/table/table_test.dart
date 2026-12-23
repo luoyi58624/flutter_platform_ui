@@ -15,21 +15,21 @@ Widget _host(Widget child) => MediaQuery(
       child: TestBox(
         width: 320,
         height: 240,
-        child: ElView(style: const ElStyle(fontSize: 14), child: child),
+        child: Div(style: const Style(fontSize: 14), child: child),
       ),
     ),
   ),
 );
 
 // 表格控件不再携带内置语义文案，按可见标题与交互特征定位。
-Finder _text(String text) => find.byWidgetPredicate((widget) => widget is ElView && widget.child == text);
+Finder _text(String text) => find.byWidgetPredicate((widget) => widget is Div && widget.child == text);
 
 Finder get _rowResizeHandles =>
-    find.byWidgetPredicate((widget) => widget is ElView && widget.style?.cursor == SystemMouseCursors.resizeRow);
+    find.byWidgetPredicate((widget) => widget is Div && widget.style?.cursor == SystemMouseCursors.resizeRow);
 
 /// 只有选择列时，按钮自上而下依次是表头全选框和各行选择框。
 List<Offset> _checkboxCenters(WidgetTester tester) {
-  final buttons = find.byWidgetPredicate((widget) => widget is ElView && widget.semantics?.properties.button == true);
+  final buttons = find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.button == true);
   return [for (var i = 0; i < buttons.evaluate().length; i++) tester.getCenter(buttons.at(i))]
     ..sort((a, b) => a.dy.compareTo(b.dy));
 }

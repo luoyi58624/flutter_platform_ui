@@ -40,8 +40,8 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
     bool reportError = false,
     String? src,
     String? alt,
-    ElStyle? style,
-    ElEvent? event,
+    Style? style,
+    Event? event,
     bool disabled = false,
     Object? node,
     super.width,
@@ -156,9 +156,9 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
     _selectionParticipant.notifySelectionContentChanged();
   }
 
-  ElStyle? _style;
+  Style? _style;
 
-  set style(ElStyle? value) {
+  set style(Style? value) {
     if (identical(_style, value)) return;
     final oldUserSelect = _style?.userSelect;
     _style = value;
@@ -167,7 +167,7 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
     }
   }
 
-  ElEvent? _event;
+  Event? _event;
   EventDispatcher? _eventDispatcher;
 
   bool _disabled;
@@ -183,10 +183,10 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
   }
 
   /// 当前图片事件配置。
-  ElEvent? get event => _event;
+  Event? get event => _event;
 
   /// 更新当前图片事件配置。
-  set event(ElEvent? value) {
+  set event(Event? value) {
     if (identical(_event, value)) return;
     _event = value;
     if (value == null) {

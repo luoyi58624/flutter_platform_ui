@@ -18,10 +18,10 @@ class ElLongPressIntent {
   /// 允许长按的设备，按每次输入筛选。空集合禁用长按。
   final Set<PointerDeviceKind> devices;
 
-  /// 从按下到识别长按的时间。留空沿用 ElEvent 全局设置，默认 500 毫秒。
+  /// 从按下到识别长按的时间。留空沿用 Event 全局设置，默认 500 毫秒。
   final Duration? openDelay;
 
-  /// 识别前允许偏离按下位置的距离。留空沿用 ElEvent 的长按移动容差。
+  /// 识别前允许偏离按下位置的距离。留空沿用 Event 的长按移动容差。
   final double? cancelDistance;
 
   /// 手指或触控笔长按成功打开时发送一次轻触感。

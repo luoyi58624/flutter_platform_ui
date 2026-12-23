@@ -1,7 +1,7 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart';
 
-/// 为测量 ElView 和溢出命中提供不参与样式级联、手势和布局计数的约束。
+/// 为测量 Div 和溢出命中提供不参与样式级联、手势和布局计数的约束。
 class TestBox extends SingleChildRenderObjectWidget {
   const TestBox({super.key, this.width, this.height, this.constraints, super.child});
   final double? width, height;
@@ -18,7 +18,7 @@ class TestBox extends SingleChildRenderObjectWidget {
   }
 }
 
-/// 对照组直接使用布局协议，不在被测视图外再引入一层 ElView。
+/// 对照组直接使用布局协议，不在被测视图外再引入一层 Div。
 class TestFrame extends SingleChildRenderObjectWidget {
   const TestFrame({super.key, this.alignment = Alignment.center, this.widthFactor, this.heightFactor, super.child});
   final AlignmentGeometry alignment;

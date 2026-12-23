@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show internal;
 
 import '../../../official_widgets.dart';
 
-import '../render/view.dart' show ElRenderView, ViewStateRenderAccess;
+import '../render/div.dart' show RenderDiv, ViewStateRenderAccess;
 
 /// build 依赖源在读者离树时释放对应登记。
 @internal
@@ -17,10 +17,10 @@ class StyleDependencyScope extends InheritedTheme {
   const StyleDependencyScope({super.key, required this.host, required super.child});
 
   /// 当前子树所属的视图状态宿主。
-  final ElRenderView host;
+  final RenderDiv host;
 
   /// 借继承表找到最近宿主，不登记状态依赖。
-  static ElRenderView? maybeHostOf(BuildContext context) =>
+  static RenderDiv? maybeHostOf(BuildContext context) =>
       (context.getElementForInheritedWidgetOfExactType<StyleDependencyScope>()?.widget as StyleDependencyScope?)?.host;
 
   /// 登记退订关系，值变化仍由原来的样式源通知。

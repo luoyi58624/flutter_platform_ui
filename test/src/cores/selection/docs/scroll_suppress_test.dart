@@ -1,6 +1,6 @@
 // P3 — 长按激活拖选后，在长按自动滚动位移门禁内页面不得滚动。
 //
-// 机制：真实 ElEvent.onLongPress 回调完成校验后同步 eager，内层 ElScroll
+// 机制：真实 Event.onLongPress 回调完成校验后同步 eager，内层 ElScroll
 // 随即失去该 pointer 的后续事件资格；Selection winner 保留自身 move/up，达到
 // 长按自动滚动位移门禁后只允许选区的边缘自动滚动，抬手自动释放。反向案例
 // （滚动先胜出 → 长按取消）已由
@@ -16,8 +16,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -38,18 +38,18 @@ Future<void> _pumpHost(
   ({ElSelectionController selection, ScrollController scroll, Key firstRow}) host,
 ) async {
   final rows = List<Widget>.generate(30, (index) {
-    return ElView(
-      style: ElStyle(height: 36),
-      child: ElView(
-        style: ElStyle(alignment: Alignment.centerLeft),
-        child: ElView(child: 'row $index word text', key: index == 0 ? host.firstRow : ValueKey('row-$index')),
+    return Div(
+      style: Style(height: 36),
+      child: Div(
+        style: Style(alignment: Alignment.centerLeft),
+        child: Div(child: 'row $index word text', key: index == 0 ? host.firstRow : ValueKey('row-$index')),
       ),
     );
   });
   await tester.pumpWidget(
     _app(
-      ElView(
-        style: ElStyle(width: 240, height: 240),
+      Div(
+        style: Style(width: 240, height: 240),
         child: ElDocsSelection(
           controller: host.selection,
           child: ElScroll(controller: host.scroll, physics: ClampingScrollPhysics(), children: rows),

@@ -21,23 +21,23 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
   );
 }
 
-List<ElRenderView> _textRenders(WidgetTester tester) {
+List<RenderDiv> _textRenders(WidgetTester tester) {
   return tester.allRenderObjects
-      .whereType<ElRenderView>()
+      .whereType<RenderDiv>()
       .where((r) => (r.content is TextEngine) && (selectionParticipantOf(r)?.selectionTextLength ?? 0) > 0)
       .toSet()
       .toList();
 }
 
-int _overlayPaintCount(ElRenderView render) =>
+int _overlayPaintCount(RenderDiv render) =>
     (((render.content as TextEngine?)?.debugSelectionUnclippedOverlayCount) ?? 0) +
     (((render.content as TextEngine?)?.debugSelectionClipRectOverlayCount) ?? 0);
 
@@ -49,7 +49,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               child: [
                 '前缀 ',
                 TextSpan(
@@ -79,8 +79,8 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
-              style: ElStyle(textBackgroundColor: Color(0xFFFEF08A)),
+            child: const Div(
+              style: Style(textBackgroundColor: Color(0xFFFEF08A)),
               child: '整段荧光笔',
             ),
           ),
@@ -102,7 +102,7 @@ void main() {
           ElDocsSelection(
             controller: controller,
             // 测试平台（android）默认半透明 bg，selectionTextColor 恒 null。
-            child: const ElView(
+            child: const Div(
               child: [
                 '普通文本 ',
                 TextSpan(
@@ -129,10 +129,10 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               child: '不带背景的整段文本',
-              style: ElStyle(
-                onSelection: ElStyle(bgColor: Color(0xff0078d7), color: Color(0xffffffff)),
+              style: Style(
+                onSelection: Style(bgColor: Color(0xff0078d7), color: Color(0xffffffff)),
               ),
             ),
           ),

@@ -19,8 +19,8 @@ class _GalleryState extends State<_Gallery> {
       padding: const EdgeInsets.all(16),
       spacing: 12,
       children: [
-        ElView(
-          style: ElStyle(padding: const EdgeInsets.all(18), bgColor: color),
+        Div(
+          style: Style(padding: const EdgeInsets.all(18), bgColor: color),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 6,
@@ -30,7 +30,7 @@ class _GalleryState extends State<_Gallery> {
             ],
           ),
         ),
-        _label('ElView   按钮与键盘焦点', bold: true),
+        _label('Div   按钮与键盘焦点', bold: true),
         Row(
           spacing: 8,
           children: [
@@ -44,7 +44,7 @@ class _GalleryState extends State<_Gallery> {
           color: color,
           trackColor: _paper,
           strokeWidth: 6,
-          style: const ElStyle(height: 8),
+          style: const Style(height: 8),
         ),
         Row(
           spacing: 10,
@@ -66,8 +66,8 @@ class _GalleryState extends State<_Gallery> {
             ),
             ElMenuItem(title: '进度归零', onPressed: () => setState(() => _progress = 0)),
           ],
-          child: ElView(
-            style: const ElStyle(height: 72, alignment: .center, bgColor: _paper),
+          child: Div(
+            style: const Style(height: 72, alignment: .center, bgColor: _paper),
             child: _label('在此处右键切换主题色', color: color),
           ),
         ),
@@ -112,8 +112,8 @@ class _LibraryPageState extends State<_LibraryPage> {
         : ElScroll(
             padding: const EdgeInsets.all(18),
             children: [
-              ElView(
-                style: const ElStyle(height: 104, alignment: .center),
+              Div(
+                style: const Style(height: 104, alignment: .center),
                 child: widget.entry.icon(66),
               ),
               _heading('常用页面', detail: '本地收藏夹'),

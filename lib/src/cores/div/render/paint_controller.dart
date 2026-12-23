@@ -1,4 +1,4 @@
-part of 'view.dart';
+part of 'div.dart';
 
 /// 按样式编排盒装饰绘制，并管理图片订阅和合成图层的生命周期。
 class _PaintController {
@@ -10,14 +10,14 @@ class _PaintController {
     }());
   }
 
-  final ElRenderView _host;
+  final RenderDiv _host;
 
   double? _physicalPixel;
 
   double get _decorationScale {
     if (_host.style?.options?.physicalPixels != true) return 1;
     if (_physicalPixel case final pixel?) return pixel;
-    // 直接使用 ElRenderView 或没有 MediaQuery 时，读取所属视图的缩放。
+    // 直接使用 RenderDiv 或没有 MediaQuery 时，读取所属视图的缩放。
     final root = _host.owner?.rootNode;
     return root is RenderView ? 1 / root.configuration.devicePixelRatio : 1;
   }
@@ -95,7 +95,7 @@ class _PaintController {
 
   int _paintOpBits = 0;
 
-  ElResolvedBox? _paintOpBitsFor;
+  ResolvedBox? _paintOpBitsFor;
 
   /// 测试观察：op 位分类真正重扫字段的次数（identity 缓存命中不计入）。
   /// 仅 debug（assert 开）模式下有效。
@@ -103,7 +103,7 @@ class _PaintController {
 
   /// 最终解析 box → 绘制 op 位。纯结构函数，宿主的零 op 直通路径也用它
   /// 判定「该不该为 paint 编排分配控制器」。
-  static int classifyPaintOps(ElResolvedBox box) {
+  static int classifyPaintOps(ResolvedBox box) {
     var bits = 0;
     // bg：paint 期已是字面色（var 未定义解析为 null → 无 op，与旧
     // `bg is Color` 门一致）。
@@ -245,13 +245,7 @@ class _PaintController {
   /// 局部坐标 path，shift 到外接矩形左上。clipper 语义上可逐帧动态
   /// （shouldReclip 由使用方掌控），每次绘制读取当前 path——声明 clipper 的节点
   /// 自己承担逐帧 getClip 成本。
-  void _emitWithClipper(
-    PaintingContext context,
-    Offset childOffset,
-    int bits,
-    ElResolvedBox box,
-    _BoxGeometry geometry,
-  ) {
+  void _emitWithClipper(PaintingContext context, Offset childOffset, int bits, ResolvedBox box, _BoxGeometry geometry) {
     if ((bits & _opClipper) == 0) {
       _emitBoxOps(context, childOffset, bits, box, geometry);
       return;
@@ -263,7 +257,7 @@ class _PaintController {
   }
 
   /// 裁剪只限制背景滤镜的输出。盒装饰与内容在其后独立绘制，允许外阴影、轮廓和子项溢出。
-  void _paintBackdrop(PaintingContext context, ElResolvedBox box, _BoxGeometry geometry) {
+  void _paintBackdrop(PaintingContext context, ResolvedBox box, _BoxGeometry geometry) {
     final filter = box.backdropFilter!.resolveToImageFilter();
     if (filter == null) return;
     final handle = _backdropLayerHandle ??= LayerHandle<BackdropFilterLayer>();
@@ -299,7 +293,7 @@ class _PaintController {
   ///    content RRect（needsCompositing 时走 Clip*Layer，否则 canvas clip）
   /// 9. **border** — 沿盒边缘中心线直绘，**不被 #6 clip 裁**
   /// 10. **outline** — 轮廓最后绘制，同不被 #6 裁；customClipper 会裁
-  void _emitBoxOps(PaintingContext context, Offset childOffset, int bits, ElResolvedBox box, _BoxGeometry geometry) {
+  void _emitBoxOps(PaintingContext context, Offset childOffset, int bits, ResolvedBox box, _BoxGeometry geometry) {
     if ((bits & _opBackdrop) != 0) _paintBackdrop(context, box, geometry);
     final scale = (bits & (_opShadow | _opBorder | _opOutline)) == 0 ? 1.0 : _decorationScale;
     if ((bits & _opShadow) != 0) {
@@ -429,10 +423,10 @@ class _PaintController {
   }
 
   /// 统一虚线 / 点线边框才值得持有几何缓存；实线、无边框与逐边边框不分配。
-  static bool _usesDashedUniformBorder(ElBorder? border) {
+  static bool _usesDashedUniformBorder(Border? border) {
     if (border == null || !border.isUniform) return false;
     final style = border.borderTop.borderStyle;
-    return style == ElBorderStyle.dashed || style == ElBorderStyle.dotted;
+    return style == BorderStyle.dashed || style == BorderStyle.dotted;
   }
 
   /// 保留图片流订阅，只有 image 身份改变时重建 painter。

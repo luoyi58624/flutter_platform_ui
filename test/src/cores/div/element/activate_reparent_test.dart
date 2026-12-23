@@ -1,7 +1,7 @@
 // GlobalKey 重挂 × 嵌套焦点子树 —— activate 期后代遍历回归。
 //
 // 真机现场（Android 预测性返回）：路由过渡包装变化触发 GlobalKey retake，
-// _activateRecursively 自顶向下 activate；父 ElViewElement.activate 若在此刻
+// _activateRecursively 自顶向下 activate；父 DivElement.activate 若在此刻
 // 遍历后代做 _reparentFocusNode（visitAncestorElements），后代还处于
 // inactive 态 → "Looking up a deactivated widget's ancestor is unsafe" →
 // inflateWidget 把子树打成 failed 态 → 后续帧连环
@@ -26,19 +26,19 @@ void main() {
     addTearDown(innerNode.dispose);
 
     // 三层嵌套，每层都有焦点节点（activate 时每层都会 _reparentFocusNode）。
-    Widget subtree() => ElView(
+    Widget subtree() => Div(
       key: subtreeKey,
       focusNode: outerNode,
-      style: const ElStyle(
+      style: const Style(
         padding: EdgeInsets.all(8),
-        onFocusVisible: ElStyle(outline: ElOutline(outlineColor: Color(0xFF2196F3), outlineWidth: 2)),
+        onFocusVisible: Style(outline: Outline(outlineColor: Color(0xFF2196F3), outlineWidth: 2)),
       ),
-      child: ElView(
+      child: Div(
         focusNode: middleNode,
-        style: const ElStyle(padding: EdgeInsets.all(8)),
-        child: ElView(
+        style: const Style(padding: EdgeInsets.all(8)),
+        child: Div(
           focusNode: innerNode,
-          style: const ElStyle(width: 40, height: 20, bgColor: Color(0xFFFFFFFF)),
+          style: const Style(width: 40, height: 20, bgColor: Color(0xFFFFFFFF)),
         ),
       ),
     );

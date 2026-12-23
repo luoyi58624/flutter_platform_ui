@@ -14,7 +14,7 @@ void main() {
       ),
     );
     expect(tester.getSize(buttonSurface), Size(23, 12));
-    final style = tester.widget<ElView>(buttonSurface).style!;
+    final style = tester.widget<Div>(buttonSurface).style!;
     expect(style.padding, isNull);
     expect(style.bgColor, isNull);
     expect(style.color, isNull);
@@ -68,32 +68,32 @@ void main() {
         ),
       ),
     );
-    expect(tester.renderObject(buttonSurface), isA<ElRenderView>());
+    expect(tester.renderObject(buttonSurface), isA<RenderDiv>());
     expect(tester.getSize(buttonSurface), Size(120, 60));
     await tester.tapAt(tester.getTopLeft(buttonSurface) + Offset(5, 5));
     expect(presses, 1);
   });
 
   testWidgets('文字和禁用外观使用调用方样式', (tester) async {
-    const disabled = ElStyle(color: Color(0xff808080));
+    const disabled = Style(color: Color(0xff808080));
     await tester.pumpWidget(
       buttons(
         Column(
           children: [
             Button(
-              style: ElStyle(fontSize: 13, fontWeight: .w600),
+              style: Style(fontSize: 13, fontWeight: .w600),
               child: '执行',
             ),
             Button(
               disabled: true,
-              style: ElStyle(onDisabled: disabled),
+              style: Style(onDisabled: disabled),
               child: '禁用',
             ),
           ],
         ),
       ),
     );
-    final faces = tester.widgetList<ElView>(buttonSurface);
+    final faces = tester.widgetList<Div>(buttonSurface);
     final style = faces.first.style!;
     expect(style.fontSize, 13);
     expect(style.fontWeight, FontWeight.w600);
@@ -109,18 +109,18 @@ void main() {
         Column(
           children: [
             Button(
-              style: ElStyle(width: 40, height: 24, borderRadius: radius),
+              style: Style(width: 40, height: 24, borderRadius: radius),
               child: '小',
             ),
-            Button(block: true, style: ElStyle(minHeight: 48), child: '提交'),
+            Button(block: true, style: Style(minHeight: 48), child: '提交'),
             Button(block: true, child: SizedBox(width: 24, height: 20)),
-            Button(block: true, style: ElStyle(width: 80), child: '指定宽度'),
+            Button(block: true, style: Style(width: 80), child: '指定宽度'),
           ],
         ),
       ),
     );
 
-    final style = tester.widget<ElView>(buttonSurface.first).style!;
+    final style = tester.widget<Div>(buttonSurface.first).style!;
     expect(style.borderRadius, radius);
     expect(tester.getSize(buttonSurface.first), Size(40, 24));
     final width = tester.getSize(find.byType(Column)).width;

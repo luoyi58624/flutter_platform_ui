@@ -1,17 +1,18 @@
 import 'dart:ui' show ClipOp;
 
 import 'package:android_system_font_weight/android_system_font_weight.dart';
+import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter/rendering.dart';
 
 import '../style/internal/benchmark_probe.dart';
 import 'style_adapter.dart' show TextStyleAdapter;
 
-/// El 的文字排版器：应用全局字重策略，并托管选中字色覆盖层与测量副本。
+/// Div 的文字排版器：应用全局字重策略，并托管选中字色覆盖层与测量副本。
 ///
 /// 覆盖层和测量副本复制本排版器的文本与段落参数，随本排版器一起释放。
-class ElTextPainter extends TextPainter {
+class TextPainter extends flutter.TextPainter {
   /// 创建排版器，并在提供 [text] 时设置默认字重轴。
-  ElTextPainter({
+  TextPainter({
     InlineSpan? text,
     super.textAlign,
     super.textDirection,
@@ -37,9 +38,9 @@ class ElTextPainter extends TextPainter {
   static double? defaultFontWeightResolver(TextStyle style) =>
       AndroidSystemFontWeight.getNativeWeights()[style.fontWeight?.value ?? 400];
 
-  TextPainter? _overlay;
+  flutter.TextPainter? _overlay;
   Color? _overlayColor;
-  ElTextPainter? _measurer;
+  TextPainter? _measurer;
   List<PlaceholderDimensions>? _placeholders;
   double _minWidth = 0;
   double _maxWidth = double.infinity;
@@ -47,7 +48,7 @@ class ElTextPainter extends TextPainter {
   /// 为原始文本 [span] 提供回调返回的默认字重轴。
   ///
   /// 策略变化后，可重新提交原始文本。
-  /// 已解析的文本可以直接赋给 [TextPainter.text]。
+  /// 已解析的文本可以直接赋给 [flutter.TextPainter.text]。
   void setText(InlineSpan? span) {
     final style = span?.style ?? const TextStyle();
     final weight = span == null ? null : fontWeightResolver?.call(style);
@@ -104,12 +105,12 @@ class ElTextPainter extends TextPainter {
   ///
   /// 须在 [layout] 之后读取。字色不变时复用上次结果；文本、段落参数、占位尺寸或排版约束
   /// 变化后重新生成。
-  TextPainter selectionOverlay(Color? textColor) {
+  flutter.TextPainter selectionOverlay(Color? textColor) {
     final cached = _overlay;
     if (cached != null && _overlayColor == textColor) return cached;
     cached?.dispose();
     assert(++BenchmarkProbe.selectionOverlayLayoutCount > 0);
-    final overlay = _copyTo(TextPainter(), TextStyleAdapter.selectionOverlaySpan(text!, textColor: textColor));
+    final overlay = _copyTo(flutter.TextPainter(), TextStyleAdapter.selectionOverlaySpan(text!, textColor: textColor));
     final placeholders = _placeholders;
     // 父类会保留旧占位尺寸，换成不含占位的文本后不能再转交。
     if (placeholders != null && _placeholderCount(overlay.text!) == placeholders.length) {
@@ -131,7 +132,7 @@ class ElTextPainter extends TextPainter {
     Color? selectionColor,
     Color? selectedTextColor,
     bool full = false,
-    void Function(Canvas canvas, TextPainter layer, Offset offset)? paintLayer,
+    void Function(Canvas canvas, flutter.TextPainter layer, Offset offset)? paintLayer,
   }) {
     final paint = paintLayer ?? _paintLayer;
     if (rects.isEmpty) {
@@ -172,14 +173,14 @@ class ElTextPainter extends TextPainter {
   /// 常驻的测量副本，供 dry layout、固有尺寸等探测排版复用，不影响本排版器的排版结果。
   ///
   /// 首次读取时创建，随本排版器释放；需要与本排版器不同的配置时可以直接改写。
-  ElTextPainter get measurer => _measurer ??= ElTextPainter();
+  TextPainter get measurer => _measurer ??= TextPainter();
 
   /// 把文本与段落参数复制到 [measurer] 并返回它；占位尺寸与排版约束由调用方设置。
   ///
   /// 参数未变时各属性保持原值，副本沿用上次的排版缓存。
-  ElTextPainter syncMeasurer() => _copyTo(measurer, text);
+  TextPainter syncMeasurer() => _copyTo(measurer, text);
 
-  T _copyTo<T extends TextPainter>(T target, InlineSpan? text) => target
+  T _copyTo<T extends flutter.TextPainter>(T target, InlineSpan? text) => target
     ..text = text
     ..textAlign = textAlign
     ..textDirection = textDirection
@@ -197,7 +198,7 @@ class ElTextPainter extends TextPainter {
     _overlay = null;
   }
 
-  static void _paintLayer(Canvas canvas, TextPainter layer, Offset offset) => layer.paint(canvas, offset);
+  static void _paintLayer(Canvas canvas, flutter.TextPainter layer, Offset offset) => layer.paint(canvas, offset);
 
   static int _placeholderCount(InlineSpan span) {
     var count = 0;

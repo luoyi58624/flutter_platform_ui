@@ -40,9 +40,9 @@ void main() {
 
       const base = Color(0xff000000);
       const narrow = Color(0xff00ff00);
-      const style = ElStyle(
+      const style = Style(
         bgColor: base,
-        sm: ElStyle(bgColor: narrow),
+        sm: Style(bgColor: narrow),
       );
       final firstKey = GlobalKey();
       final firstLocalKey = GlobalKey();
@@ -52,13 +52,13 @@ void main() {
 
       Widget body(Key rootKey, Key localKey) => Directionality(
         textDirection: .ltr,
-        child: ElBreakpoint(
-          child: ElView(
+        child: BreakpointProvider(
+          child: Div(
             key: rootKey,
             style: style,
-            child: ElBreakpoint(
-              data: const ElBreakpointData(sm: 600),
-              child: ElView(
+            child: BreakpointProvider(
+              data: const BreakpointData(sm: 600),
+              child: Div(
                 key: localKey,
                 style: style,
                 child: Builder(
@@ -75,7 +75,7 @@ void main() {
 
       void expectSm(Key rootKey, Key localKey, bool expected) {
         for (final key in [rootKey, localKey]) {
-          final render = tester.renderObject<ElRenderView>(find.byKey(key));
+          final render = tester.renderObject<RenderDiv>(find.byKey(key));
           expect(render.committedResolvedStyle.box.bgColor, expected ? narrow : base);
         }
         expect(observedSm[localKey], expected);

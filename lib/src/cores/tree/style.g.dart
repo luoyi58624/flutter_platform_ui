@@ -22,9 +22,9 @@ mixin _$ElTreeStyle {
       rowHeight: identical(rowHeight, $absent) ? $self.rowHeight : (rowHeight! as num).toDouble(),
       indent: identical(indent, $absent) ? $self.indent : (indent! as num).toDouble(),
       rowPadding: identical(rowPadding, $absent) ? $self.rowPadding : rowPadding! as EdgeInsetsGeometry,
-      tree: identical(tree, $absent) ? $self.tree : tree! as ElStyle,
-      row: identical(row, $absent) ? $self.row : row! as ElStyle,
-      expand: identical(expand, $absent) ? $self.expand : expand! as ElStyle,
+      tree: identical(tree, $absent) ? $self.tree : tree! as Style,
+      row: identical(row, $absent) ? $self.row : row! as Style,
+      expand: identical(expand, $absent) ? $self.expand : expand! as Style,
     );
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher, EventDispatcherHost;
 
-/// 用裸 RenderBox 链承载 dispatcher 合同测试，避免把 ElView 的重构状态带入事件基线。
+/// 用裸 RenderBox 链承载 dispatcher 合同测试，避免把 Div 的重构状态带入事件基线。
 
 final class DispatcherTestHost {
   DispatcherTestHost._(this._pipelineOwner, this.nodes, this.dispatchers);

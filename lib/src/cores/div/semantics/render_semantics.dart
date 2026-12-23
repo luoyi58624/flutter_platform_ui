@@ -4,18 +4,18 @@ import 'package:flutter/rendering.dart' show RenderSemanticsAnnotations, Semanti
 
 import 'semantics.dart';
 
-/// ElView 语义配置：复用官方属性与动作映射，叠加焦点和语义树策略。
+/// Div 语义配置：复用官方属性与动作映射，叠加焦点和语义树策略。
 abstract final class ViewSemanticsConfiguration {
   // 只缓存实际使用的显式声明；适配对象不加入渲染树，动作始终绑定原 properties。
-  static final _annotations = Expando<RenderSemanticsAnnotations>('ElView semantics');
+  static final _annotations = Expando<RenderSemanticsAnnotations>('Div semantics');
 
   /// 排除语义时，同时停止读取自身文本和遍历后代。
-  static bool excludesChildren(ElSemantics? semantics) => semantics?.exclude ?? false;
+  static bool excludesChildren(Semantics? semantics) => semantics?.exclude ?? false;
 
   /// 复用官方属性与动作映射，在内容语义上叠加焦点和语义树策略。
   static void apply(
     SemanticsConfiguration config, {
-    required ElSemantics? semantics,
+    required Semantics? semantics,
     required TextDirection? textDirection,
     required bool includeFocusSemantics,
     required bool focusableForSemantics,

@@ -75,11 +75,11 @@ void visitSelectionChildren(RenderObject node, RenderObjectVisitor visitor) {
   }
 }
 
-/// 节点上显式声明的 userSelect（参与者宿主 / 纯容器 [ElRenderView]）。
-ElUserSelect? _declaredUserSelectOf(RenderObject node) {
+/// 节点上显式声明的 userSelect（参与者宿主 / 纯容器 [RenderDiv]）。
+UserSelect? _declaredUserSelectOf(RenderObject node) {
   final participant = selectionParticipantOf(node);
   if (participant != null) return participant.selectionStyle?.userSelect;
-  if (node is ElRenderView) return node.style?.userSelect;
+  if (node is RenderDiv) return node.style?.userSelect;
   return null;
 }
 
@@ -93,12 +93,12 @@ bool selectionGestureCanStartFrom(RenderObject source, {required RenderObject bo
   RenderObject? node = source;
   while (node != null && !identical(node, boundary)) {
     switch (_declaredUserSelectOf(node)) {
-      case ElUserSelect.none:
+      case UserSelect.none:
         return false;
-      case ElUserSelect.text:
-      case ElUserSelect.all:
+      case UserSelect.text:
+      case UserSelect.all:
         return true;
-      case ElUserSelect.auto:
+      case UserSelect.auto:
       case null:
         break;
     }
@@ -282,7 +282,7 @@ abstract interface class LazySelectionParticipantHost implements SelectionPartic
 
 /// 从 render 节点取选区参与者。
 SelectionParticipant? selectionParticipantOf(RenderObject node) {
-  if (node is ElRenderView) {
+  if (node is RenderDiv) {
     final content = node.content;
     if (content is SelectionParticipantHost) return (content as SelectionParticipantHost).selectionParticipant;
   }
@@ -321,7 +321,7 @@ void reattachSelectionParticipantsInSubtree(RenderObject root) {
         !(node as SelectionParticipantRegistrar).selectionDefersToAncestor) {
       return;
     }
-    final host = node is ElRenderView ? node.content : node;
+    final host = node is RenderDiv ? node.content : node;
     if (host is LazySelectionParticipantHost) {
       host.syncSelectionParticipation();
     } else {
@@ -364,7 +364,7 @@ abstract class SelectionParticipant {
   bool _detachPending = false;
   bool _orderStale = true;
   bool _disposed = false;
-  List<({ElRenderView source, CascadeBridgeChanges changes, VoidCallback listener})>? _viewSources;
+  List<({RenderDiv source, CascadeBridgeChanges changes, VoidCallback listener})>? _viewSources;
 
   /// 所属文档负责分发样式和交互。
   SelectionParticipantRegistrar? get registrar => _registrar;
@@ -382,7 +382,7 @@ abstract class SelectionParticipant {
     return stale;
   }
 
-  /// **ElUserSelect.all** 作用域根；null = 不在 all 作用域内。
+  /// **UserSelect.all** 作用域根；null = 不在 all 作用域内。
   RenderObject? get userSelectAllScopeRoot => _userSelectAllScopeRoot;
 
   /// 根持有的当前非空范围；未选中时为 null。
@@ -435,12 +435,12 @@ abstract class SelectionParticipant {
       _unbindViewSources();
       return;
     }
-    final sources = <ElRenderView>{};
+    final sources = <RenderDiv>{};
     for (RenderObject? node = box; node != null; node = node.parent) {
-      if (node is ElRenderView) sources.add(node);
+      if (node is RenderDiv) sources.add(node);
     }
-    if (box is ElRenderView) {
-      for (ElRenderView? node = box as ElRenderView; node != null; node = node.internalStyleParent) {
+    if (box is RenderDiv) {
+      for (RenderDiv? node = box as RenderDiv; node != null; node = node.internalStyleParent) {
         sources.add(node);
       }
     }
@@ -497,7 +497,7 @@ abstract class SelectionParticipant {
   TextDirection get selectionTextDirection => TextDirection.ltr;
 
   /// 当前节点样式。
-  ElStyle? get selectionStyle => null;
+  Style? get selectionStyle => null;
 
   // --- box 转发（选区 root 大量按 RenderBox 语义调用）------------------------
 
@@ -598,17 +598,17 @@ abstract class SelectionParticipant {
     var eligible = participatesInSelection;
     var resolved = !eligible;
     RenderObject? scope;
-    void declare(ElUserSelect? value, RenderObject node) {
+    void declare(UserSelect? value, RenderObject node) {
       switch (value) {
-        case ElUserSelect.none:
+        case UserSelect.none:
           eligible = false;
           resolved = true;
-        case ElUserSelect.text:
+        case UserSelect.text:
           resolved = true;
-        case ElUserSelect.all:
+        case UserSelect.all:
           resolved = true;
           scope = node;
-        case ElUserSelect.auto:
+        case UserSelect.auto:
         case null:
           break;
       }
@@ -634,7 +634,7 @@ abstract class SelectionParticipant {
 final class BoundSelectionParticipant({
   @override required final RenderBox box,
   required final SelectionContent? Function() contentOf,
-  final ElStyle? Function()? styleOf,
+  final Style? Function()? styleOf,
   final bool Function()? participatesOf,
   final bool Function()? lastHitCursorOf,
   final TextDirection Function()? textDirectionOf,
@@ -645,7 +645,7 @@ final class BoundSelectionParticipant({
   SelectionContent? get selectionContent => contentOf();
 
   @override
-  ElStyle? get selectionStyle => styleOf?.call();
+  Style? get selectionStyle => styleOf?.call();
 
   @override
   OnSelectionPaint? get selectionPaint => selectionPaintOf?.call();
@@ -663,7 +663,7 @@ final class BoundSelectionParticipant({
   double get selectionFallbackWidth => fallbackWidthOf?.call() ?? size.width;
 }
 
-/// 从 [ElStyle.onSelection] 提取的选区颜色。
+/// 从 [Style.onSelection] 提取的选区颜色。
 ///
 /// 只读取背景色和文字色，忽略布局等其他字段。
 class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
@@ -675,10 +675,10 @@ class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
 }
 
 /// 按级联优先级合并已激活变体的 onSelection，范围变化只触发绘制。
-OnSelectionPaint extractOnSelectionPaint(ElStyle? style, {int stateBits = 0}) {
+OnSelectionPaint extractOnSelectionPaint(Style? style, {int stateBits = 0}) {
   if (style == null) return OnSelectionPaint.empty;
-  ElStyle? merged;
-  void visit(ElStyle v) {
+  Style? merged;
+  void visit(Style v) {
     final sel = v.onSelection;
     if (sel != null) merged = merged == null ? sel : merged!.merge(sel);
     if (stateBits == 0) return;
@@ -702,7 +702,7 @@ OnSelectionPaint extractOnSelectionPaint(ElStyle? style, {int stateBits = 0}) {
 ///
 /// 样式对象或状态位变化才重新提取；拖选重绘复用缓存。
 final class OnSelectionPaintMemo {
-  ElStyle? _style;
+  Style? _style;
   int _stateBits = 0;
   OnSelectionPaint? _result;
 
@@ -710,7 +710,7 @@ final class OnSelectionPaintMemo {
   OnSelectionPaint? get cached => _result;
 
   /// 取（必要时重算并缓存）提取结果。
-  OnSelectionPaint resolve(ElStyle? style, {int stateBits = 0}) {
+  OnSelectionPaint resolve(Style? style, {int stateBits = 0}) {
     final cached = _result;
     if (cached != null && identical(style, _style) && stateBits == _stateBits) {
       return cached;

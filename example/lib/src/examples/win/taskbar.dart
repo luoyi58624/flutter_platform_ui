@@ -34,23 +34,20 @@ class _Taskbar extends StatelessWidget {
     bool running = false,
     bool active = false,
     double width = 48,
-  }) => Semantics(
-    label: label,
-    button: true,
-    child: ElView(
-      style: ElStyle(
-        width: width,
-        height: Win10Layout.taskbarHeight,
-        alignment: .center,
-        bgColor: active ? const Color(0x32ffffff) : null,
-        border: running
-            ? const ElBorder.only(borderBottom: ElBorderSide(borderWidth: 2, borderColor: Color(0xff76b9ed)))
-            : null,
-        onHover: const ElStyle(bgColor: Color(0x37ffffff)),
-      ),
-      event: onTap == null ? null : ElEvent(onTap: (_) => onTap()),
-      child: icon,
+  }) => Div(
+    semantics: Semantics(label: label, button: true),
+    style: Style(
+      width: width,
+      height: Win10Layout.taskbarHeight,
+      alignment: .center,
+      bgColor: active ? const Color(0x32ffffff) : null,
+      border: running
+          ? const Border.only(borderBottom: BorderSide(borderWidth: 2, borderColor: Color(0xff76b9ed)))
+          : null,
+      onHover: const Style(bgColor: Color(0x37ffffff)),
     ),
+    event: onTap == null ? null : Event(onTap: (_) => onTap()),
+    child: icon,
   );
 
   Widget _picker({required bool search}) => ElPopup(
@@ -93,8 +90,8 @@ class _Taskbar extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: const ElStyle(
+  Widget build(BuildContext context) => Div(
+    style: const Style(
       bgColor: Color(0xff101010),
       fontFamily: 'Segoe UI',
       fontFamilyFallback: ['Microsoft YaHei UI', 'Microsoft YaHei'],
@@ -143,12 +140,12 @@ class _Taskbar extends StatelessWidget {
               ),
             if (showClock && width >= 230) const _Clock(),
             if (width >= 460)
-              ElView(
-                style: const ElStyle(padding: EdgeInsets.symmetric(horizontal: 14)),
+              Div(
+                style: const Style(padding: EdgeInsets.symmetric(horizontal: 14)),
                 child: _glyph('M2 3h20v14H11l-5 4v-4H2zM6 8h12M6 12h8'),
               ),
-            const ElView(
-              style: ElStyle(width: 1, height: Win10Layout.taskbarHeight, bgColor: Color(0x44ffffff)),
+            const Div(
+              style: Style(width: 1, height: Win10Layout.taskbarHeight, bgColor: Color(0x44ffffff)),
             ),
             _button('显示桌面', null, width: 6, onTap: windows.toggleDesktop),
           ],
@@ -185,9 +182,9 @@ class _AppPickerState extends State<_AppPicker> {
     final matches = widget.entries.where((app) => app.title.toLowerCase().contains(query)).toList();
     final exact = matches.indexWhere((app) => app.title.toLowerCase() == query);
     if (exact > 0) matches.insert(0, matches.removeAt(exact));
-    return ElView(
+    return Div(
       autofocus: !widget.search,
-      style: ElStyle(
+      style: Style(
         width: 300,
         height: math.min(380.0, 52.0 + 40 * math.max(1, matches.length)),
         bgColor: const Color(0xff202020),
@@ -201,18 +198,18 @@ class _AppPickerState extends State<_AppPicker> {
             child: ElScroll(
               children: [
                 if (matches.isEmpty)
-                  ElView(
-                    style: const ElStyle(padding: EdgeInsets.all(12)),
+                  Div(
+                    style: const Style(padding: EdgeInsets.all(12)),
                     child: widget.search ? '未找到应用' : '没有打开的窗口',
                   ),
                 for (final entry in matches)
-                  ElView(
-                    event: ElEvent(onTap: (_) => widget.onOpen(entry)),
-                    style: const ElStyle(
+                  Div(
+                    event: Event(onTap: (_) => widget.onOpen(entry)),
+                    style: const Style(
                       height: 40,
                       alignment: .centerLeft,
                       padding: EdgeInsets.symmetric(horizontal: 14),
-                      onHover: ElStyle(bgColor: Color(0x22ffffff)),
+                      onHover: Style(bgColor: Color(0x22ffffff)),
                     ),
                     child: Row(
                       spacing: 12,
@@ -225,8 +222,8 @@ class _AppPickerState extends State<_AppPicker> {
               ],
             ),
           ),
-          ElView(
-            style: const ElStyle(
+          Div(
+            style: const Style(
               height: 52,
               padding: EdgeInsets.symmetric(horizontal: 14),
               alignment: .centerLeft,
@@ -293,8 +290,8 @@ class _ClockState extends State<_Clock> {
   }
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: const ElStyle(
+  Widget build(BuildContext context) => Div(
+    style: const Style(
       width: 84,
       alignment: .center,
       textAlign: .center,

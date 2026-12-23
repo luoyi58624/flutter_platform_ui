@@ -9,8 +9,8 @@ void main() {
   Widget shell({required ScrollController controller, required Future<void> Function() onRefresh}) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: const ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: const Style(alignment: Alignment.topLeft),
         child: SizedBox(
           width: 300,
           height: 400,
@@ -210,8 +210,7 @@ void main() {
       reason: '前置条件：停靠已收束',
     );
 
-    ElView spinnerBox() =>
-        tester.widget<ElView>(find.ancestor(of: spinnerFinder(), matching: find.byType(ElView)).first);
+    Div spinnerBox() => tester.widget<Div>(find.ancestor(of: spinnerFinder(), matching: find.byType(Div)).first);
 
     completeRefresh();
     await tester.pump();

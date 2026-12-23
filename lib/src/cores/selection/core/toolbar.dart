@@ -235,7 +235,7 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
     final host = widget.host;
     final panel = host.toolbar;
     final points = host.session.endpointsListenable.value;
-    if (commands == null || panel == null || points == null) return const ElView();
+    if (commands == null || panel == null || points == null) return const Div();
     final start = points.start, end = points.end;
     if (start.visible != end.visible) edge = start.visible ? AxisDirection.up : AxisDirection.down;
     final mid = (start.globalPosition.dx + end.globalPosition.dx) / 2;
@@ -249,7 +249,7 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
     var viewport = ElPopupGeometry.viewport(media.size, media);
     if (points.dockViewport case final dock?) {
       viewport = viewport.intersect(dock);
-      if (viewport.isEmpty) return const ElView();
+      if (viewport.isEmpty) return const Div();
       final side = (anchor.bottom <= viewport.top
           ? AxisDirection.up
           : anchor.top >= viewport.bottom
@@ -292,9 +292,9 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
         child: ScaleTransition(
           alignment: above ? Alignment.bottomCenter : Alignment.topCenter,
           scale: progress.drive(Tween(begin: .79, end: 1.0)),
-          child: ElView(
+          child: Div(
             key: selectionToolbarKey,
-            style: ElStyle(
+            style: Style(
               maxWidth: math.max(0, viewport.width - 12),
               maxHeight: math.max(0, viewport.height - 12),
               pointerEvents: visible ? .auto : .none,

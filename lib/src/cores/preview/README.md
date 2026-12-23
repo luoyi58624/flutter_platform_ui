@@ -8,12 +8,12 @@
 final controller = ElPreviewController(initialIndex: 0);
 final items = ['第一项', '第二项'];
 
-ElView(
-  style: const ElStyle(width: 320, height: 240),
+Div(
+  style: const Style(width: 320, height: 240),
   child: ElPreviewView(
     controller: controller,
     itemCount: items.length,
-    itemBuilder: (_, index) => ElView(style: const ElStyle(alignment: .center), child: ElText(items[index])),
+    itemBuilder: (_, index) => Div(style: const Style(alignment: .center), child: ElText(items[index])),
   ),
 );
 

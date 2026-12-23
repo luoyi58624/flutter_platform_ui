@@ -44,9 +44,9 @@ class _MasonryFixture {
                 builder: (_, value, _) {
                   buildCalls++;
                   builtIndices.add(value);
-                  return ElView(
+                  return Div(
                     key: ValueKey(value),
-                    style: ElStyle(height: heights[value % heights.length]),
+                    style: Style(height: heights[value % heights.length]),
                   );
                 },
               ),
@@ -77,7 +77,7 @@ class _MasonryFixture {
         in find
             .descendant(
               of: find.byKey(ValueKey('masonry-boundaries')),
-              matching: find.byWidgetPredicate((widget) => widget is ElView && widget.key is ValueKey<int>),
+              matching: find.byWidgetPredicate((widget) => widget is Div && widget.key is ValueKey<int>),
             )
             .evaluate()) {
       final rect = tester.getRect(find.byWidget(element.widget));
@@ -170,7 +170,7 @@ class _MasonryFixture {
   }
 
   Future<void> unmount() async {
-    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     expect(tester.takeException(), isNull);
   }
 }

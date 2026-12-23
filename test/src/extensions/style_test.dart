@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('重复设置旋转只更新原位置，保留其他动画且不修改原样式', () {
-    final fade = ElAnimation(
-      keyframes: {0: ElStyle(opacity: 0.2), 100: ElStyle(opacity: 1)},
+    final fade = Animation(
+      keyframes: {0: Style(opacity: 0.2), 100: Style(opacity: 1)},
       animationDuration: Duration(seconds: 1),
     );
-    final original = ElStyle(width: 40, animation: [fade]);
+    final original = Style(width: 40, animation: [fade]);
     final rotating = original.withLoading();
     final paused = rotating.withLoading(enabled: false, duration: Duration(milliseconds: 800));
 
@@ -23,12 +23,12 @@ void main() {
   });
 
   test('按压淡化和缩放可按任意顺序组合，保留显式过渡', () {
-    final scale = ElTransition.field(.transform, Duration(milliseconds: 300));
-    final base = ElStyle(transition: [ElTransition.all(), scale]);
+    final scale = Transition.field(.transform, Duration(milliseconds: 300));
+    final base = Style(transition: [Transition.all(), scale]);
     for (final style in [base.withTapFade().withTapScale(), base.withTapScale().withTapFade()]) {
       final tap = style.onTap!;
       expect(tap.opacity, 0.2);
-      expect(tap.transform, ElTransform.scale(0.95));
+      expect(tap.transform, Transform.scale(0.95));
       expect(tap.transition!.lastWhere((item) => item.covers(.opacity)).duration, Duration.zero);
       expect(style.transition!.lastWhere((item) => item.covers(.opacity)).duration, Duration(milliseconds: 200));
       expect(tap.transition!.lastWhere((item) => item.covers(.transform)), same(scale));
@@ -40,7 +40,7 @@ void main() {
       Directionality(
         textDirection: .ltr,
         child: Button(
-          style: ElStyle().withTapScale(scale: 0.5),
+          style: Style().withTapScale(scale: 0.5),
           onTap: (_) {},
           child: LoadingWidget(duration: Duration(seconds: 1), child: SizedBox(width: 40, height: 20)),
         ),

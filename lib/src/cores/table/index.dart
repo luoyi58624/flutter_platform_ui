@@ -5,30 +5,30 @@ import 'dart:ui' as ui;
 
 import 'package:el_storage/el_storage.dart' show ElStorage, ElStorageGroup;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide Border, BorderSide;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../official_widgets.dart';
 import '../div/index.dart'
     show
-        ElBorder,
-        ElBorderSide,
-        ElEvent,
-        ElEventConfig,
-        ElKeyEventDetails,
-        ElSemantics,
-        ElStyle,
-        ElTransform,
-        ElTransition,
-        ElTransitionField,
-        ElView;
+        Border,
+        BorderSide,
+        Event,
+        EventConfig,
+        KeyEventDetails,
+        Semantics,
+        Style,
+        Transform,
+        Transition,
+        TransitionField,
+        Div;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll, TwoAxisScrollbar;
 import '../stack/index.dart' show ElPositioned, ElStackView;
 
 import 'column.dart';
 import 'event.dart';
-// 保留与实际 ElStyle 绘制一致的文字测量，不另复制样式适配器。
+// 保留与实际 Style 绘制一致的文字测量，不另复制样式适配器。
 import 'gutter.dart' show OrdinalGutterHost, RenderOrdinalGutter;
 import 'style.dart';
 

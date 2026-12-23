@@ -1,4 +1,6 @@
-import '../../div/index.dart' show ElView, ElStyle, ElTransform;
+import 'package:flutter/animation.dart' show Animation;
+
+import '../../div/index.dart' show Div, Style, Transform;
 
 import 'dart:math' as math;
 

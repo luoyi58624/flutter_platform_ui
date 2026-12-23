@@ -13,13 +13,13 @@ void main() {
       ElTestApp(
         home: ElTestOverlay(
           child: ElTestPortal(
-            child: ElView(key: sourceKey, child: 'page'),
+            child: Div(key: sourceKey, child: 'page'),
           ),
         ),
       ),
     );
     final source = sourceKey.currentContext!;
-    ElTestPortal.of(source).show(builder: (_) => ElView(child: 'overlay'));
+    ElTestPortal.of(source).show(builder: (_) => Div(child: 'overlay'));
     await tester.pump();
     await tester.pump();
     expect(tester.allRenderObjects.whereType<RenderSelectionView>(), isEmpty);
@@ -35,7 +35,7 @@ void main() {
           child: ElTestPortal(
             child: ElDocsSelection(
               controller: selection,
-              child: ElView(key: sourceKey, child: 'page document'),
+              child: Div(key: sourceKey, child: 'page document'),
             ),
           ),
         ),
@@ -43,7 +43,7 @@ void main() {
     );
     final originalRoot = tester.allRenderObjects.whereType<RenderSelectionView>().toSet().single;
     final source = sourceKey.currentContext!;
-    final entry = ElTestPortal.of(source).show(builder: (_) => ElView(child: 'overlay content'));
+    final entry = ElTestPortal.of(source).show(builder: (_) => Div(child: 'overlay content'));
     await tester.pump();
     await tester.pump();
     selection.selectAll();
@@ -68,7 +68,7 @@ void main() {
           child: ElTestPortal(
             child: ElDocsSelection(
               controller: page,
-              child: ElView(key: sourceKey, child: 'page document'),
+              child: Div(key: sourceKey, child: 'page document'),
             ),
           ),
         ),
@@ -78,7 +78,7 @@ void main() {
     final entry = ElTestPortal.of(source).show(
       builder: (_) => ElDocsSelection(
         controller: overlay,
-        child: ElView(child: 'overlay document'),
+        child: Div(child: 'overlay document'),
       ),
     );
     await tester.pump();

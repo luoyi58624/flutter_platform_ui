@@ -9,12 +9,12 @@ import '../../../support/layout.dart';
 import 'support/el_test_app.dart';
 import 'support/view_test_api.dart';
 
-const _instant = [ElTransition.all(Duration.zero)];
+const _instant = [Transition.all(Duration.zero)];
 
 const _darkSurface = Color(0xFF1E293B);
 
-Widget _box(Key key, ElStyle style) {
-  return ElView(
+Widget _box(Key key, Style style) {
+  return Div(
     key: key,
     style: style.copyWith(
       width: style.width ?? 96,
@@ -29,19 +29,19 @@ void main() {
     Widget host(Widget child) => ElTestApp(
       home: TestFrame(child: FocusScope(child: child)),
     );
-    ElViewElement element(WidgetTester tester, Key key) => tester.element(find.byKey(key)) as ElViewElement;
+    DivElement element(WidgetTester tester, Key key) => tester.element(find.byKey(key)) as DivElement;
 
     testWidgets('自动聚焦不添加按钮语义，选择 enter 策略后仅按 Enter 点击', (tester) async {
       const key = ValueKey('autofocus-view');
       var taps = 0;
       await tester.pumpWidget(
         host(
-          ElView(
+          Div(
             key: key,
             autofocus: true,
-            style: const ElStyle(width: 100, height: 40),
-            event: ElEvent(
-              config: const ElEventConfig(keyboardActivation: .enter),
+            style: const Style(width: 100, height: 40),
+            event: Event(
+              config: const EventConfig(keyboardActivation: .enter),
               onTap: (_) => taps++,
             ),
             child: '区域',
@@ -50,7 +50,7 @@ void main() {
       );
       await tester.pump();
       expect(element(tester, key).hasPrimaryFocus, isTrue);
-      expect((element(tester, key).widget as ElView).semantics, isNull);
+      expect((element(tester, key).widget as Div).semantics, isNull);
       expect(taps, 0);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(taps, 1);
@@ -64,8 +64,8 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            const ElView(key: first, autofocus: true, child: '第一项'),
-            if (showSecond) const ElView(key: second, autofocus: true, child: '第二项'),
+            const Div(key: first, autofocus: true, child: '第一项'),
+            if (showSecond) const Div(key: second, autofocus: true, child: '第二项'),
           ],
         ),
       );
@@ -87,8 +87,8 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            ElView(key: key, autofocus: autofocus, child: '区域'),
-            ElView(focusNode: other, child: '其他区域'),
+            Div(key: key, autofocus: autofocus, child: '区域'),
+            Div(focusNode: other, child: '其他区域'),
           ],
         ),
       );
@@ -108,7 +108,7 @@ void main() {
     testWidgets('初始禁用时不申请焦点，启用后参与自动聚焦；外部节点不被销毁', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);
-      Widget tree(bool disabled) => host(ElView(autofocus: true, disabled: disabled, focusNode: node, child: '区域'));
+      Widget tree(bool disabled) => host(Div(autofocus: true, disabled: disabled, focusNode: node, child: '区域'));
       await tester.pumpWidget(tree(true));
       await tester.pump();
       expect(node.hasFocus, isFalse);
@@ -133,13 +133,13 @@ void main() {
               child: Column(
                 mainAxisSize: .min,
                 children: [
-                  if (!right) ElView(key: key, autofocus: true, child: '区域'),
-                  ElView(focusNode: other, child: '其他区域'),
+                  if (!right) Div(key: key, autofocus: true, child: '区域'),
+                  Div(focusNode: other, child: '其他区域'),
                 ],
               ),
             ),
             FocusScope(
-              child: right ? ElView(key: key, autofocus: true, child: '区域') : const TestBox(),
+              child: right ? Div(key: key, autofocus: true, child: '区域') : const TestBox(),
             ),
           ],
         ),
@@ -190,23 +190,23 @@ void main() {
     expect(listener.calls, 0);
   });
 
-  testWidgets('ElView.of 读取交互状态的实时变化', (tester) async {
-    late ElStyleContext view;
+  testWidgets('Div.of 读取交互状态的实时变化', (tester) async {
+    late StyleContext view;
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElView(
+        child: Div(
           selected: true,
           child: Builder(
             builder: (context) {
-              view = ElView.of(context);
+              view = Div.of(context);
               return TestBox(width: 20, height: 20);
             },
           ),
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+    final render = tester.renderObject<RenderDiv>(find.byType(Div));
     expect(
       (view.hasHover, view.hasTap, view.hasFocus, view.hasFocusWithin, view.hasFocusVisible),
       (false, false, false, false, false),
@@ -230,14 +230,14 @@ void main() {
     expect((view.isDisabled, view.hasHover, view.hasTap), (true, false, false));
   });
 
-  testWidgets('ElView.of 订阅正文和分别继承的选区颜色，并注入文档选择根', (tester) async {
+  testWidgets('Div.of 订阅正文和分别继承的选区颜色，并注入文档选择根', (tester) async {
     late TextStyle body, selection;
     Color? flutterSelection;
-    final child = ElView(
-      style: const ElStyle(onSelection: ElStyle(color: Color(0xFFFFFFFF))),
+    final child = Div(
+      style: const Style(onSelection: Style(color: Color(0xFFFFFFFF))),
       child: Builder(
         builder: (context) {
-          final view = ElView.of(context);
+          final view = Div.of(context);
           body = view.textStyle;
           selection = view.selectionStyle;
           return const TestBox(width: 20, height: 20);
@@ -255,10 +255,10 @@ void main() {
     Future<void> pump(Color color, double size) => tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElView(
-          style: ElStyle(
+        child: Div(
+          style: Style(
             fontSize: size,
-            onSelection: ElStyle(bgColor: color, color: Color(0xFF000000)),
+            onSelection: Style(bgColor: color, color: Color(0xFF000000)),
           ),
           child: document,
         ),
@@ -277,10 +277,10 @@ void main() {
   });
 
   test('语义便利声明保持值相等，并兼容复用同一 properties 的完整声明', () {
-    final first = ElSemantics(label: '打开', button: true);
-    final equivalent = ElSemantics(label: '打开', button: true);
-    final reused = ElSemantics(properties: first.properties);
-    final independent = ElSemantics(properties: SemanticsProperties(label: '打开', button: true));
+    final first = Semantics(label: '打开', button: true);
+    final equivalent = Semantics(label: '打开', button: true);
+    final reused = Semantics(properties: first.properties);
+    final independent = Semantics(properties: SemanticsProperties(label: '打开', button: true));
     expect(equivalent, first);
     expect(equivalent.hashCode, first.hashCode);
     expect(reused, first);
@@ -291,16 +291,16 @@ void main() {
   testWidgets('响应式断点不会触发键盘焦点外观', (tester) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(
+        home: Div(
+          style: Style(
             bgColor: Color(0xff112233),
-            xl: ElStyle(bgColor: Color(0xff445566)),
-            onFocusVisible: ElStyle(bgColor: Color(0xff778899)),
+            xl: Style(bgColor: Color(0xff445566)),
+            onFocusVisible: Style(bgColor: Color(0xff778899)),
           ),
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+    final render = tester.renderObject<RenderDiv>(find.byType(Div));
     expect(render.internalStateHas(ViewState.xl), isTrue);
     expect(render.internalStateHas(ViewState.focusVisible), isFalse);
     expect(render.committedResolvedStyle.box.bgColor, Color(0xff445566));
@@ -317,19 +317,19 @@ void main() {
       var taps = 0;
       var cancels = 0;
       Widget tree(MouseCursor cursor, bool variants) => shell(
-        ElView(
+        Div(
           key: key,
-          style: ElStyle(
+          style: Style(
             width: 100,
             height: 80,
-            onHover: variants ? ElStyle(cursor: SystemMouseCursors.text) : null,
-            onTap: variants ? ElStyle(cursor: SystemMouseCursors.grabbing) : null,
+            onHover: variants ? Style(cursor: SystemMouseCursors.text) : null,
+            onTap: variants ? Style(cursor: SystemMouseCursors.grabbing) : null,
           ),
-          event: ElEvent(cursor: cursor, onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+          event: Event(cursor: cursor, onTap: (_) => taps++, onTapCancel: (_) => cancels++),
         ),
       );
       await tester.pumpWidget(tree(SystemMouseCursors.click, true));
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(render.cursor, SystemMouseCursors.click);
       final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
       addTearDown(mouse.removePointer);
@@ -356,10 +356,10 @@ void main() {
       final key = GlobalKey();
       await tester.pumpWidget(
         shell(
-          ElView(
+          Div(
             key: key,
-            style: ElStyle(width: 100, height: 80),
-            event: ElEvent(cursor: SystemMouseCursors.click),
+            style: Style(width: 100, height: 80),
+            event: Event(cursor: SystemMouseCursors.click),
           ),
         ),
       );
@@ -368,7 +368,7 @@ void main() {
       await mouse.addPointer(location: Offset(20, 20));
       await tester.pump();
       expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final layouts = render.debugLayoutCount;
       render.event = render.event!.copyWith(cursor: SystemMouseCursors.text);
       expect(tester.binding.hasScheduledFrame, isTrue);
@@ -384,23 +384,23 @@ void main() {
       addTearDown(node.dispose);
       var taps = 0;
       Widget tree(bool disabled, {bool hasEvent = true}) => shell(
-        ElView(
+        Div(
           key: key,
 
           focusNode: node,
-          style: ElStyle(
+          style: Style(
             width: 100,
             height: 80,
             bgColor: Color(0xff112233),
             cursor: SystemMouseCursors.click,
-            onDisabled: ElStyle(bgColor: Color(0xff445566), cursor: SystemMouseCursors.text),
+            onDisabled: Style(bgColor: Color(0xff445566), cursor: SystemMouseCursors.text),
           ),
           disabled: disabled,
-          event: hasEvent ? ElEvent(cursor: SystemMouseCursors.help, onTap: (_) => taps++) : null,
+          event: hasEvent ? Event(cursor: SystemMouseCursors.help, onTap: (_) => taps++) : null,
         ),
       );
       await tester.pumpWidget(tree(true));
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(render.disabled, isTrue);
       expect(render.committedResolvedStyle.box.bgColor, Color(0xff445566));
       expect(node.canRequestFocus, isFalse);
@@ -455,14 +455,14 @@ void main() {
           Builder(
             builder: (context) {
               stateBuilds++;
-              isDark = ElThemeMode.isDark(context);
+              isDark = ThemeModeProvider.isDark(context);
               return TestBox(width: 0, height: 0);
             },
           ),
           Builder(
             builder: (context) {
               varsBuilds++;
-              surface = ElView.of(context).getVar<int>('surface');
+              surface = Div.of(context).getVar<int>('surface');
               return TestBox(width: 0, height: 0);
             },
           ),
@@ -475,12 +475,12 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) {
               rebuild = setState;
-              return ElThemeMode(
-                data: ElThemeModeData(brightness: brightness),
-                child: ElView(
-                  style: ElStyle(
+              return ThemeModeProvider(
+                data: ThemeModeData(brightness: brightness),
+                child: Div(
+                  style: Style(
                     vars: {'surface': 1},
-                    onDark: ElStyle(vars: {'surface': 2}),
+                    onDark: Style(vars: {'surface': 2}),
                   ),
                   child: readers,
                 ),
@@ -509,12 +509,12 @@ void main() {
         final reader = Builder(
           builder: (context) {
             sourceContext = context;
-            localValue = ElView.of(context).getVar<int>('width');
+            localValue = Div.of(context).getVar<int>('width');
             return TestBox(width: 0, height: 0);
           },
         );
-        Widget source(double width) => ElView(
-          style: ElStyle(vars: {'width': width.toInt()}),
+        Widget source(double width) => Div(
+          style: Style(vars: {'width': width.toInt()}),
           child: reader,
         );
         await tester.pumpWidget(
@@ -536,7 +536,7 @@ void main() {
           sourceContext,
           Builder(
             builder: (context) {
-              overlayValue = ElView.of(context).getVar<int>('width');
+              overlayValue = Div.of(context).getVar<int>('width');
               return TestBox(width: 0, height: 0);
             },
           ),
@@ -564,10 +564,10 @@ void main() {
     testWidgets('延期变量以读者在本帧重新读到的值为基准', (tester) async {
       final key = GlobalKey();
       late BuildContext sourceContext;
-      ElStyle style(int first, int second) => ElStyle(vars: {'first': first, 'second': second});
+      Style style(int first, int second) => Style(vars: {'first': first, 'second': second});
       await tester.pumpWidget(
         shell(
-          ElView(
+          Div(
             key: key,
             style: style(1, 1),
             child: Builder(
@@ -579,7 +579,7 @@ void main() {
           ),
         ),
       );
-      final source = tester.renderObject<ElRenderView>(find.byKey(key));
+      final source = tester.renderObject<RenderDiv>(find.byKey(key));
       late StateSetter rebuild;
       var updateDuringRead = false;
       int? first;
@@ -590,12 +590,12 @@ void main() {
           builder: (context, setState) {
             rebuild = setState;
             if (updateDuringRead) source.style = style(2, 2);
-            first = ElView.of(context).getVar<int>('first');
+            first = Div.of(context).getVar<int>('first');
             if (updateDuringRead) {
               updateDuringRead = false;
               source.style = style(1, 2);
             }
-            second = ElView.of(context).getVar<int>('second');
+            second = Div.of(context).getVar<int>('second');
             return TestBox(width: 0, height: 0);
           },
         ),
@@ -617,7 +617,7 @@ void main() {
       expect((first, second), (1, 2));
     });
 
-    testWidgets('ElView.of 读取即订阅：仅被读取的状态位翻转才重建', (tester) async {
+    testWidgets('Div.of 读取即订阅：仅被读取的状态位翻转才重建', (tester) async {
       const key = ValueKey('box');
       var hoverBuilds = 0;
       var disabledBuilds = 0;
@@ -625,23 +625,23 @@ void main() {
 
       await tester.pumpWidget(
         shell(
-          ElView(
+          Div(
             key: key,
 
-            style: const ElStyle(width: 40, height: 40, bgColor: Color(0xFF000000)),
+            style: const Style(width: 40, height: 40, bgColor: Color(0xFF000000)),
             child: Column(
               children: [
                 Builder(
                   builder: (context) {
                     hoverBuilds++;
-                    lastHover = ElView.of(context).hasHover;
+                    lastHover = Div.of(context).hasHover;
                     return const TestBox(width: 0, height: 0);
                   },
                 ),
                 Builder(
                   builder: (context) {
                     disabledBuilds++;
-                    ElView.of(context).isDisabled;
+                    Div.of(context).isDisabled;
                     return const TestBox(width: 0, height: 0);
                   },
                 ),
@@ -672,14 +672,14 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) {
               rebuild = setState;
-              return ElView(
+              return Div(
                 key: key,
                 child: Column(
                   children: [
                     if (showReader)
                       Builder(
                         builder: (context) {
-                          ElView.of(context).hasHover;
+                          Div.of(context).hasHover;
                           return TestBox();
                         },
                       ),
@@ -691,7 +691,7 @@ void main() {
           ),
         ),
       );
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final source = render.stateSource;
       expect(source.hasListenerFor(ViewState.hovered), isTrue);
       rebuild(() => showReader = false);
@@ -703,13 +703,13 @@ void main() {
       expect(render.internalStateHas(ViewState.pressed), isTrue);
     });
 
-    testWidgets('ElView.maybeOf：ElView 子树之外返回 null', (tester) async {
-      ElStyleContext? ctx;
+    testWidgets('Div.maybeOf：Div 子树之外返回 null', (tester) async {
+      StyleContext? ctx;
       await tester.pumpWidget(
         shell(
           Builder(
             builder: (context) {
-              ctx = ElView.maybeOf(context);
+              ctx = Div.maybeOf(context);
               return const TestBox(width: 0, height: 0);
             },
           ),
@@ -731,7 +731,7 @@ void main() {
           key: readerKey,
           builder: (context) {
             builds++;
-            hover = ElView.of(context).hasHover;
+            hover = Div.of(context).hasHover;
             return TestBox(width: 10, height: 10);
           },
         );
@@ -743,16 +743,16 @@ void main() {
                 rebuild = setState;
                 return Row(
                   children: [
-                    ElView(key: firstKey, child: moved ? null : payload()),
-                    ElView(key: secondKey, child: moved ? payload() : null),
+                    Div(key: firstKey, child: moved ? null : payload()),
+                    Div(key: secondKey, child: moved ? payload() : null),
                   ],
                 );
               },
             ),
           ),
         );
-        final first = tester.renderObject<ElRenderView>(find.byKey(firstKey));
-        final second = tester.renderObject<ElRenderView>(find.byKey(secondKey));
+        final first = tester.renderObject<RenderDiv>(find.byKey(firstKey));
+        final second = tester.renderObject<RenderDiv>(find.byKey(secondKey));
         final readerElement = readerKey.currentContext;
         first.setHover(true);
         await tester.pump();
@@ -785,7 +785,7 @@ void main() {
       ),
     );
 
-    ElRenderView viewOf(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Future<void> pumpExample(WidgetTester tester, Widget child) async {
       await tester.pumpWidget(shell(child));
@@ -814,46 +814,46 @@ void main() {
             children: [
               _box(
                 hoverKey,
-                const ElStyle(
+                const Style(
                   bgColor: Color(0xFFFFFFFF),
-                  onHover: ElStyle(bgColor: Color(0xFF3B82F6)),
+                  onHover: Style(bgColor: Color(0xFF3B82F6)),
                 ),
               ),
               _box(
                 activeKey,
-                const ElStyle(
+                const Style(
                   bgColor: Color(0xFFFFFFFF),
-                  onTap: ElStyle(bgColor: Color(0xFFCBD5E1)),
+                  onTap: Style(bgColor: Color(0xFFCBD5E1)),
                 ),
               ),
               _box(
                 focusKey,
-                const ElStyle(
+                const Style(
                   bgColor: Color(0xFFFFFFFF),
-                  onFocus: ElStyle(
-                    outline: ElOutline(outlineColor: Color(0xFF3B82F6), outlineWidth: 2.5, outlineOffset: 3),
+                  onFocus: Style(
+                    outline: Outline(outlineColor: Color(0xFF3B82F6), outlineWidth: 2.5, outlineOffset: 3),
                   ),
                 ),
               ),
               _box(
                 focusWithinKey,
-                const ElStyle(
+                const Style(
                   bgColor: Color(0xFFFFFFFF),
-                  onFocusWithin: ElStyle(bgColor: Color(0xFF3B82F6)),
+                  onFocusWithin: Style(bgColor: Color(0xFF3B82F6)),
                 ),
               ),
               _box(
                 disabledKey,
-                const ElStyle(
+                const Style(
                   bgColor: Color(0xFFFFFFFF),
-                  onDisabled: ElStyle(bgColor: Color(0xFFCBD5E1), opacity: 0.4),
+                  onDisabled: Style(bgColor: Color(0xFFCBD5E1), opacity: 0.4),
                 ),
               ),
               _box(
                 darkKey,
-                const ElStyle(
+                const Style(
                   bgColor: Color(0xFFFFFFFF),
-                  onDark: ElStyle(bgColor: _darkSurface),
+                  onDark: Style(bgColor: _darkSurface),
                 ),
               ),
             ],
@@ -893,20 +893,20 @@ void main() {
 
       await tester.pumpWidget(
         shell(
-          const ElView(
-            style: ElStyle(width: 200, height: 40),
+          const Div(
+            style: Style(width: 200, height: 40),
             child: <Widget>[
-              ElView(
+              Div(
                 key: aKey,
-                style: ElStyle(width: 30, height: 20, bgColor: Color(0xffff0000)),
+                style: Style(width: 30, height: 20, bgColor: Color(0xffff0000)),
               ),
-              ElView(
+              Div(
                 key: bKey,
-                style: ElStyle(width: 30, height: 20, bgColor: Color(0xff00ff00)),
+                style: Style(width: 30, height: 20, bgColor: Color(0xff00ff00)),
               ),
-              ElView(
+              Div(
                 key: cKey,
-                style: ElStyle(width: 30, height: 20, bgColor: Color(0xff0000ff)),
+                style: Style(width: 30, height: 20, bgColor: Color(0xff0000ff)),
               ),
             ],
           ),
@@ -925,8 +925,8 @@ void main() {
   group('禁用态指针', () {
     Widget shell(Widget child) => Directionality(
       textDirection: .ltr,
-      child: ElView(
-        style: ElStyle(alignment: .topLeft),
+      child: Div(
+        style: Style(alignment: .topLeft),
         child: child,
       ),
     );
@@ -937,19 +937,19 @@ void main() {
       testWidgets('禁用按钮的文字和留白统一光标，焦点变体：$focusVariant', (tester) async {
         var taps = 0;
         Widget build(bool disabled) => shell(
-          ElView(
+          Div(
             key: const ValueKey('disabled-button'),
             disabled: disabled,
-            event: ElEvent(onTap: (_) => taps++),
-            style: ElStyle(
+            event: Event(onTap: (_) => taps++),
+            style: Style(
               userSelect: .none,
               width: 160,
               height: 60,
               alignment: .center,
               cursor: SystemMouseCursors.click,
-              onFocusVisible: focusVariant ? ElStyle(bgColor: Color(0xffeeeeee)) : null,
+              onFocusVisible: focusVariant ? Style(bgColor: Color(0xffeeeeee)) : null,
             ),
-            child: ElView(child: 'Button'),
+            child: Div(child: 'Button'),
           ),
         );
 
@@ -987,16 +987,16 @@ void main() {
       var exits = 0;
       await tester.pumpWidget(
         shell(
-          ElView(
+          Div(
             key: hostKey,
-            style: ElStyle(width: 160, height: 60, alignment: .center),
+            style: Style(width: 160, height: 60, alignment: .center),
             child: Row(
               mainAxisSize: .min,
               children: [
-                ElView(
+                Div(
                   key: childKey,
-                  style: ElStyle(cursor: SystemMouseCursors.click),
-                  event: ElEvent(onTap: (_) => taps++, onPointerEnter: (_) => enters++, onPointerExit: (_) => exits++),
+                  style: Style(cursor: SystemMouseCursors.click),
+                  event: Event(onTap: (_) => taps++, onPointerEnter: (_) => enters++, onPointerExit: (_) => exits++),
                   child: 'Child',
                 ),
               ],
@@ -1004,8 +1004,8 @@ void main() {
           ),
         ),
       );
-      final host = tester.renderObject<ElRenderView>(find.byKey(hostKey));
-      final child = tester.renderObject<ElRenderView>(find.byKey(childKey));
+      final host = tester.renderObject<RenderDiv>(find.byKey(hostKey));
+      final child = tester.renderObject<RenderDiv>(find.byKey(childKey));
       final center = tester.getCenter(find.byKey(childKey));
       final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
       addTearDown(mouse.removePointer);
@@ -1038,10 +1038,10 @@ void main() {
       addTearDown(recognizer.dispose);
       await tester.pumpWidget(
         shell(
-          ElView(
+          Div(
             key: hostKey,
             disabled: true,
-            style: ElStyle(width: 160, height: 60, alignment: .center),
+            style: Style(width: 160, height: 60, alignment: .center),
             child: TextSpan(text: 'Span', mouseCursor: SystemMouseCursors.click, recognizer: recognizer),
           ),
         ),
@@ -1055,7 +1055,7 @@ void main() {
       await tester.tapAt(center);
       expect(taps, 0);
 
-      tester.renderObject<ElRenderView>(find.byKey(hostKey)).disabled = false;
+      tester.renderObject<RenderDiv>(find.byKey(hostKey)).disabled = false;
       await tester.pump();
       expect(activeCursor(tester), SystemMouseCursors.click);
       await tester.tapAt(center);
@@ -1068,21 +1068,21 @@ void main() {
       Widget build({bool transparent = false}) => shell(
         Stack(
           children: [
-            ElView(
-              style: ElStyle(width: 120, height: 120, cursor: SystemMouseCursors.click),
-              event: ElEvent(onTap: (_) => taps++),
+            Div(
+              style: Style(width: 120, height: 120, cursor: SystemMouseCursors.click),
+              event: Event(onTap: (_) => taps++),
             ),
-            ElView(
+            Div(
               key: hostKey,
               disabled: true,
-              style: ElStyle(
+              style: Style(
                 width: 80,
                 height: 80,
                 borderRadius: BorderRadius.all(Radius.circular(9999)),
                 clipBehavior: .antiAlias,
                 pointerEvents: transparent ? .none : null,
               ),
-              child: ElView(style: ElStyle(width: 80, height: 80, cursor: SystemMouseCursors.click)),
+              child: Div(style: Style(width: 80, height: 80, cursor: SystemMouseCursors.click)),
             ),
           ],
         ),
@@ -1113,9 +1113,9 @@ void main() {
   });
 
   group('受控选中与视图禁用', () {
-    ElRenderView renderOf(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byType(ElView));
+    RenderDiv renderOf(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Div));
 
-    Widget selectionHost(ElView view) => Directionality(
+    Widget selectionHost(Div view) => Directionality(
       textDirection: TextDirection.ltr,
       child: TestFrame(alignment: Alignment.topLeft, child: view),
     );
@@ -1123,29 +1123,29 @@ void main() {
     testWidgets('selected 首帧生效，单独更新时复用 Render 且无需事件派发器', (tester) async {
       const base = Color(0xFF111111);
       const active = Color(0xFF22FF22);
-      const style = ElStyle(
+      const style = Style(
         width: 100,
         height: 40,
         bgColor: base,
-        onSelected: ElStyle(bgColor: active),
-        onSelection: ElStyle(bgColor: Color(0xFFAA3344)),
+        onSelected: Style(bgColor: active),
+        onSelection: Style(bgColor: Color(0xFFAA3344)),
       );
-      Widget build(bool selected) => selectionHost(ElView(selected: selected, style: style));
+      Widget build(bool selected) => selectionHost(Div(selected: selected, style: style));
 
       await tester.pumpWidget(build(true));
       final render = renderOf(tester);
-      expect(find.byType(ElView), paints..rect(color: active));
+      expect(find.byType(Div), paints..rect(color: active));
       expect(EventDispatcher.of(render), isNull);
 
       for (final selected in [false, true]) {
         await tester.pumpWidget(build(selected));
         expect(renderOf(tester), same(render));
-        expect(find.byType(ElView), paints..rect(color: selected ? active : base));
+        expect(find.byType(Div), paints..rect(color: selected ? active : base));
         expect(EventDispatcher.of(render), isNull);
       }
     });
 
-    testWidgets('ElView.of 读取选中位，只有对应的读者随选中变化重建', (tester) async {
+    testWidgets('Div.of 读取选中位，只有对应的读者随选中变化重建', (tester) async {
       var selectedBuilds = 0;
       var disabledBuilds = 0;
       var lastSelected = false;
@@ -1154,23 +1154,23 @@ void main() {
           Builder(
             builder: (context) {
               selectedBuilds++;
-              lastSelected = ElView.of(context).isSelected;
+              lastSelected = Div.of(context).isSelected;
               return const TestBox(width: 0, height: 0);
             },
           ),
           Builder(
             builder: (context) {
               disabledBuilds++;
-              ElView.of(context).isDisabled;
+              Div.of(context).isDisabled;
               return const TestBox(width: 0, height: 0);
             },
           ),
         ],
       );
 
-      await tester.pumpWidget(selectionHost(ElView(selected: true, child: children)));
+      await tester.pumpWidget(selectionHost(Div(selected: true, child: children)));
       expect((lastSelected, selectedBuilds, disabledBuilds), (true, 1, 1));
-      await tester.pumpWidget(selectionHost(ElView(child: children)));
+      await tester.pumpWidget(selectionHost(Div(child: children)));
       expect((lastSelected, selectedBuilds, disabledBuilds), (false, 2, 1));
       expect(EventDispatcher.of(renderOf(tester)), isNull);
     });
@@ -1178,22 +1178,22 @@ void main() {
     testWidgets('选中、样式与禁用同帧变化时从旧样式过渡到新组合', (tester) async {
       const incoming = Color(0xFF000000);
       const destination = Color(0xFFFFFFFF);
-      await tester.pumpWidget(selectionHost(const ElView(style: ElStyle(width: 100, height: 40, bgColor: incoming))));
+      await tester.pumpWidget(selectionHost(const Div(style: Style(width: 100, height: 40, bgColor: incoming))));
       final render = renderOf(tester);
 
       await tester.pumpWidget(
         selectionHost(
-          const ElView(
+          const Div(
             selected: true,
             disabled: true,
-            style: ElStyle(
+            style: Style(
               width: 100,
               height: 40,
               bgColor: Color(0xFFFF0000),
-              onDisabled: ElStyle(
-                onSelected: ElStyle(
+              onDisabled: Style(
+                onSelected: Style(
                   bgColor: destination,
-                  transition: [ElTransition.all(Duration(milliseconds: 200), Curves.linear)],
+                  transition: [Transition.all(Duration(milliseconds: 200), Curves.linear)],
                 ),
               ),
             ),
@@ -1217,11 +1217,11 @@ void main() {
       testWidgets('disabled=true 命中 disabled', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
+            home: Div(
               disabled: true,
-              style: ElStyle(
+              style: Style(
                 bgColor: Color(0xFF111111),
-                onDisabled: ElStyle(bgColor: Color(0xFF999999)),
+                onDisabled: Style(bgColor: Color(0xFF999999)),
               ),
             ),
           ),
@@ -1232,12 +1232,12 @@ void main() {
       testWidgets('disabled 优先级最高：冲突字段压过选中变体', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
+            home: Div(
               disabled: true,
               selected: true,
-              style: ElStyle(
-                onSelected: ElStyle(bgColor: Color(0xFF22FF22)),
-                onDisabled: ElStyle(bgColor: Color(0xFF999999)),
+              style: Style(
+                onSelected: Style(bgColor: Color(0xFF22FF22)),
+                onDisabled: Style(bgColor: Color(0xFF999999)),
               ),
             ),
           ),
@@ -1252,12 +1252,12 @@ void main() {
       testWidgets('disabled 优先级最高：冲突字段压过 dark', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
+            home: Div(
               disabled: true,
-              style: ElStyle(
+              style: Style(
                 bgColor: Color(0xFF111111),
-                onDark: ElStyle(bgColor: Color(0xFF333333)),
-                onDisabled: ElStyle(bgColor: Color(0xFF999999)),
+                onDark: Style(bgColor: Color(0xFF333333)),
+                onDisabled: Style(bgColor: Color(0xFF999999)),
               ),
             ),
           ),
@@ -1278,10 +1278,10 @@ void main() {
         var taps = 0;
         await tester.pumpWidget(
           ElTestApp(
-            home: ElView(
-              style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF111111)),
+            home: Div(
+              style: const Style(width: 100, height: 100, bgColor: Color(0xFF111111)),
               disabled: true,
-              event: ElEvent(onTap: (_) => taps++),
+              event: Event(onTap: (_) => taps++),
             ),
           ),
         );
@@ -1294,9 +1294,9 @@ void main() {
         var taps = 0;
         await tester.pumpWidget(
           ElTestApp(
-            home: ElView(
-              style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF111111)),
-              event: ElEvent(onTap: (_) => taps++),
+            home: Div(
+              style: const Style(width: 100, height: 100, bgColor: Color(0xFF111111)),
+              event: Event(onTap: (_) => taps++),
             ),
           ),
         );
@@ -1308,10 +1308,10 @@ void main() {
       testWidgets('运行时启用→禁用：tap 从触发变为不触发', (tester) async {
         var taps = 0;
         Widget build(bool disabled) => ElTestApp(
-          home: ElView(
-            style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF111111)),
+          home: Div(
+            style: const Style(width: 100, height: 100, bgColor: Color(0xFF111111)),
             disabled: disabled,
-            event: ElEvent(onTap: (_) => taps++),
+            event: Event(onTap: (_) => taps++),
           ),
         );
 
@@ -1332,11 +1332,11 @@ void main() {
         var longPresses = 0;
 
         Widget build(bool disabled) => ElTestApp(
-          home: ElView(
-            style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF111111)),
+          home: Div(
+            style: const Style(width: 100, height: 100, bgColor: Color(0xFF111111)),
             disabled: disabled,
-            event: ElEvent(
-              config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+            event: Event(
+              config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
               onTap: (_) => taps++,
               onTapCancel: (_) => cancels++,
               onLongPress: (_) => longPresses++,
@@ -1369,10 +1369,10 @@ void main() {
         var taps = 0;
 
         Widget build({required bool right}) {
-          final child = ElView(
+          final child = Div(
             key: key,
-            style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF111111)),
-            event: ElEvent(onTap: (_) => taps++),
+            style: const Style(width: 100, height: 100, bgColor: Color(0xFF111111)),
+            event: Event(onTap: (_) => taps++),
           );
           return ElTestApp(
             home: Directionality(
@@ -1425,10 +1425,10 @@ void main() {
       testWidgets('disabled 的事件表面显示 forbidden 光标', (tester) async {
         await tester.pumpWidget(
           ElTestApp(
-            home: ElView(
-              style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF111111)),
+            home: Div(
+              style: const Style(width: 100, height: 100, bgColor: Color(0xFF111111)),
               disabled: true,
-              event: ElEvent(onTap: (_) {}),
+              event: Event(onTap: (_) {}),
             ),
           ),
         );
@@ -1438,9 +1438,9 @@ void main() {
       testWidgets('enabled 时无自定义光标 → defer', (tester) async {
         await tester.pumpWidget(
           ElTestApp(
-            home: ElView(
-              style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF111111)),
-              event: ElEvent(onTap: (_) {}),
+            home: Div(
+              style: const Style(width: 100, height: 100, bgColor: Color(0xFF111111)),
+              event: Event(onTap: (_) {}),
             ),
           ),
         );
@@ -1452,11 +1452,11 @@ void main() {
       testWidgets('进入 disabled 清 hover；解除后不残留', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(
+            home: Div(
+              style: Style(
                 bgColor: Color(0xFF111111),
-                onHover: ElStyle(bgColor: Color(0xFFFF0000)),
-                onDisabled: ElStyle(bgColor: Color(0xFF999999)),
+                onHover: Style(bgColor: Color(0xFFFF0000)),
+                onDisabled: Style(bgColor: Color(0xFF999999)),
               ),
             ),
           ),
@@ -1533,8 +1533,8 @@ void main() {
 
     testWidgets('裸行 × N：所有协作体分配恒 0', (tester) async {
       enlargeViewport(tester);
-      final s = await mount(tester, rows((_) => const ElView()));
-      report('裸行 ElView()', s);
+      final s = await mount(tester, rows((_) => const Div()));
+      report('裸行 Div()', s);
 
       expect(s['paintControllerInstantiateCount'], 0, reason: '无盒装饰不得建 PaintController');
       expect(s['textLayerInstantiateCount'], 0, reason: '无文本载荷不得建 TextEngine');
@@ -1547,7 +1547,7 @@ void main() {
 
     testWidgets('纯文本行 × N：只建 TextEngine', (tester) async {
       enlargeViewport(tester);
-      final s = await mount(tester, rows((i) => ElView(child: 'row $i')));
+      final s = await mount(tester, rows((i) => Div(child: 'row $i')));
       report('纯文本行', s);
 
       expect(s['textLayerInstantiateCount'], n, reason: '每个文本节点恰一个 painter');
@@ -1563,7 +1563,7 @@ void main() {
       enlargeViewport(tester);
       final s = await mount(
         tester,
-        rows((_) => const ElView(style: ElStyle(width: 100, height: 8, bgColor: Color(0xff112233)))),
+        rows((_) => const Div(style: Style(width: 100, height: 8, bgColor: Color(0xff112233)))),
       );
       report('bgColor 行', s);
 
@@ -1577,7 +1577,7 @@ void main() {
 
     testWidgets('挂载 / 卸载往返 × 3：计数线性，无跨轮残留', (tester) async {
       enlargeViewport(tester);
-      final child = rows((i) => ElView(child: 'row $i'));
+      final child = rows((i) => Div(child: 'row $i'));
       await tester.pumpWidget(wrap(child));
       await tester.pumpWidget(wrap(const TestBox(width: 0, height: 0)));
 
@@ -1603,7 +1603,7 @@ void main() {
     const bottomKey = ValueKey('bottom');
 
     Widget buildStack({
-      required ElStyle topStyle,
+      required Style topStyle,
       required VoidCallback onTopTap,
       required VoidCallback onBottomTap,
       Object? topChild,
@@ -1611,15 +1611,15 @@ void main() {
       return ElTestApp(
         home: Stack(
           children: [
-            ElView(
+            Div(
               key: bottomKey,
-              style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF222222)),
-              event: ElEvent(onTap: (e) => onBottomTap()),
+              style: const Style(width: 100, height: 100, bgColor: Color(0xFF222222)),
+              event: Event(onTap: (e) => onBottomTap()),
             ),
-            ElView(
+            Div(
               key: topKey,
               style: topStyle,
-              event: ElEvent(onTap: (e) => onTopTap()),
+              event: Event(onTap: (e) => onTopTap()),
               child: topChild,
             ),
           ],
@@ -1632,7 +1632,7 @@ void main() {
         var topTapped = false, bottomTapped = false;
         await tester.pumpWidget(
           buildStack(
-            topStyle: const ElStyle(pointerEvents: .none, width: 100, height: 100, bgColor: Color(0xFFFF0000)),
+            topStyle: const Style(pointerEvents: .none, width: 100, height: 100, bgColor: Color(0xFFFF0000)),
             onTopTap: () => topTapped = true,
             onBottomTap: () => bottomTapped = true,
           ),
@@ -1646,7 +1646,7 @@ void main() {
         var topTapped = false, bottomTapped = false;
         await tester.pumpWidget(
           buildStack(
-            topStyle: const ElStyle(width: 100, height: 100, bgColor: Color(0xFFFF0000)),
+            topStyle: const Style(width: 100, height: 100, bgColor: Color(0xFFFF0000)),
             onTopTap: () => topTapped = true,
             onBottomTap: () => bottomTapped = true,
           ),
@@ -1659,12 +1659,12 @@ void main() {
       testWidgets('none 下 onHover 变体不激活', (tester) async {
         await tester.pumpWidget(
           buildStack(
-            topStyle: const ElStyle(
+            topStyle: const Style(
               pointerEvents: .none,
               width: 100,
               height: 100,
               bgColor: Color(0xFF111111),
-              onHover: ElStyle(bgColor: Color(0xFF22FF22)),
+              onHover: Style(bgColor: Color(0xFF22FF22)),
             ),
             onTopTap: () {},
             onBottomTap: () {},
@@ -1676,7 +1676,7 @@ void main() {
         await tester.pump();
         await gesture.moveTo(tester.getCenter(find.byKey(topKey)));
         await tester.pump();
-        final render = tester.renderObject<ElRenderView>(find.byKey(topKey));
+        final render = tester.renderObject<RenderDiv>(find.byKey(topKey));
         expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF111111));
       });
     });
@@ -1688,19 +1688,19 @@ void main() {
           ElTestApp(
             home: Stack(
               children: [
-                ElView(
+                Div(
                   key: bottomKey,
-                  style: const ElStyle(width: 100, height: 100, bgColor: Color(0xFF222222)),
-                  event: ElEvent(onTap: (e) => bottomTapped = true),
+                  style: const Style(width: 100, height: 100, bgColor: Color(0xFF222222)),
+                  event: Event(onTap: (e) => bottomTapped = true),
                 ),
-                ElView(
+                Div(
                   key: topKey,
-                  style: const ElStyle(pointerEvents: .none, width: 100, height: 100),
+                  style: const Style(pointerEvents: .none, width: 100, height: 100),
                   child: Row(
                     children: [
-                      ElView(
-                        style: const ElStyle(width: 50, height: 50, bgColor: Color(0xFF3333FF)),
-                        event: ElEvent(onTap: (e) => childTapped = true),
+                      Div(
+                        style: const Style(width: 50, height: 50, bgColor: Color(0xFF3333FF)),
+                        event: Event(onTap: (e) => childTapped = true),
                       ),
                     ],
                   ),
@@ -1720,13 +1720,13 @@ void main() {
         var ancestorTapped = false, childTapped = false;
         await tester.pumpWidget(
           ElTestApp(
-            home: ElView(
+            home: Div(
               key: topKey,
-              style: const ElStyle(pointerEvents: .none, width: 100, height: 100),
-              event: ElEvent(onTap: (e) => ancestorTapped = true),
-              child: ElView(
-                style: const ElStyle(pointerEvents: .auto, width: 50, height: 50, bgColor: Color(0xFF3333FF)),
-                event: ElEvent(onTap: (e) => childTapped = true),
+              style: const Style(pointerEvents: .none, width: 100, height: 100),
+              event: Event(onTap: (e) => ancestorTapped = true),
+              child: Div(
+                style: const Style(pointerEvents: .auto, width: 50, height: 50, bgColor: Color(0xFF3333FF)),
+                event: Event(onTap: (e) => childTapped = true),
               ),
             ),
           ),
@@ -1749,7 +1749,7 @@ void main() {
         var topTapped = false, bottomTapped = false;
         await tester.pumpWidget(
           buildStack(
-            topStyle: const ElStyle(pointerEvents: .none, width: 100, height: 100, fontSize: 40),
+            topStyle: const Style(pointerEvents: .none, width: 100, height: 100, fontSize: 40),
             onTopTap: () => topTapped = true,
             onBottomTap: () => bottomTapped = true,
             topChild: 'MMMM',
@@ -1766,8 +1766,8 @@ void main() {
     group('运行时切换与合成', () {
       testWidgets('none ↔ 未声明 翻转即时生效', (tester) async {
         var topTapped = false, bottomTapped = false;
-        Widget build(ElPointerEvents? pe) => buildStack(
-          topStyle: ElStyle(pointerEvents: pe, width: 100, height: 100, bgColor: const Color(0xFFFF0000)),
+        Widget build(PointerEvents? pe) => buildStack(
+          topStyle: Style(pointerEvents: pe, width: 100, height: 100, bgColor: const Color(0xFFFF0000)),
           onTopTap: () => topTapped = true,
           onBottomTap: () => bottomTapped = true,
         );
@@ -1785,18 +1785,18 @@ void main() {
       });
 
       test('copyWith / merge 携带 pointerEvents', () {
-        const base = ElStyle(bgColor: Color(0xFF111111));
-        final copied = base.copyWith(pointerEvents: ElPointerEvents.none);
-        expect(copied.pointerEvents, ElPointerEvents.none);
+        const base = Style(bgColor: Color(0xFF111111));
+        final copied = base.copyWith(pointerEvents: PointerEvents.none);
+        expect(copied.pointerEvents, PointerEvents.none);
         expect(copied.bgColor, const Color(0xFF111111));
 
-        const overlay = ElStyle(pointerEvents: .none);
+        const overlay = Style(pointerEvents: .none);
         final merged = base.merge(overlay);
-        expect(merged.pointerEvents, ElPointerEvents.none);
+        expect(merged.pointerEvents, PointerEvents.none);
 
         // merge 空值不清除已有声明。
-        final kept = overlay.merge(const ElStyle(bgColor: Color(0xFF222222)));
-        expect(kept.pointerEvents, ElPointerEvents.none);
+        final kept = overlay.merge(const Style(bgColor: Color(0xFF222222)));
+        expect(kept.pointerEvents, PointerEvents.none);
       });
     });
   });
@@ -1818,16 +1818,16 @@ void main() {
     group('T28 — EmptyView 零税基线', () {
       testWidgets('EmptyView × 10：5 计数器全 0', (tester) async {
         BenchmarkProbe.reset();
-        await tester.pumpWidget(shell(Wrap(children: List<Widget>.generate(10, (i) => ElView()))));
+        await tester.pumpWidget(shell(Wrap(children: List<Widget>.generate(10, (i) => Div()))));
         final snap = BenchmarkProbe.snapshot();
-        expect(snap['stateSourceInstantiateCount'], 0, reason: '空 ElView 不应触发 stateSource alloc');
-        expect(snap['animDriverInstantiateCount'], 0, reason: '空 ElView 无 transitions 不应触发 driver alloc');
-        expect(snap['textLayerInstantiateCount'], 0, reason: '空 ElView 无文本内容不应触发 TextEngine alloc');
-        expect(snap['textLayerInstantiateCount'], 0, reason: '空 ElView 无文本载荷不应触发 textLayer alloc');
+        expect(snap['stateSourceInstantiateCount'], 0, reason: '空 Div 不应触发 stateSource alloc');
+        expect(snap['animDriverInstantiateCount'], 0, reason: '空 Div 无 transitions 不应触发 driver alloc');
+        expect(snap['textLayerInstantiateCount'], 0, reason: '空 Div 无文本内容不应触发 TextEngine alloc');
+        expect(snap['textLayerInstantiateCount'], 0, reason: '空 Div 无文本载荷不应触发 textLayer alloc');
         expect(
           snap['intrinsicsCacheInstantiateCount'],
           0,
-          reason: '空 ElView 无 IntrinsicWidth 上游包裹不应触发 intrinsicsCache alloc',
+          reason: '空 Div 无 IntrinsicWidth 上游包裹不应触发 intrinsicsCache alloc',
         );
       });
 
@@ -1838,7 +1838,7 @@ void main() {
             Wrap(
               children: List<Widget>.generate(
                 10,
-                (i) => ElView(style: .new(width: 20, height: 20, bgColor: Color(0xff00ff00))),
+                (i) => Div(style: .new(width: 20, height: 20, bgColor: Color(0xff00ff00))),
               ),
             ),
           ),
@@ -1859,24 +1859,24 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: List<Widget>.generate(
                 5,
-                (i) => ElView(style: .new(width: 30, height: 30, bgColor: Color(0xff0000ff))),
+                (i) => Div(style: .new(width: 30, height: 30, bgColor: Color(0xff0000ff))),
               ),
             ),
           ),
         );
         final snap = BenchmarkProbe.snapshot();
-        expect(snap['stateSourceInstantiateCount'], 0, reason: '无变体 ElView 子：不应有 stateSource');
+        expect(snap['stateSourceInstantiateCount'], 0, reason: '无变体 Div 子：不应有 stateSource');
         expect(snap['animDriverInstantiateCount'], 0);
         expect(snap['textLayerInstantiateCount'], 0);
         expect(snap['textLayerInstantiateCount'], 0);
         expect(snap['intrinsicsCacheInstantiateCount'], 0);
       });
 
-      testWidgets('widget 子 ElView：textLayer 不 alloc', (tester) async {
+      testWidgets('widget 子 Div：textLayer 不 alloc', (tester) async {
         BenchmarkProbe.reset();
         await tester.pumpWidget(
           shell(
-            ElView(
+            Div(
               style: .new(width: 100, height: 100, bgColor: Color(0xffcccccc)),
               child: TestBox(width: 50, height: 50),
             ),
@@ -1895,7 +1895,7 @@ void main() {
           shell(
             TestBox(
               width: 240,
-              child: ElView(style: .new(fontSize: 14), child: 'hello'),
+              child: Div(style: .new(fontSize: 14), child: 'hello'),
             ),
           ),
         );
@@ -1910,20 +1910,20 @@ void main() {
 
       testWidgets('IntrinsicWidth 上游包裹：正确测量且无需额外缓存对象', (tester) async {
         BenchmarkProbe.reset();
-        await tester.pumpWidget(shell(IntrinsicWidth(child: ElView(style: .new(width: 40, height: 40)))));
+        await tester.pumpWidget(shell(IntrinsicWidth(child: Div(style: .new(width: 40, height: 40)))));
         final snap = BenchmarkProbe.snapshot();
-        expect(tester.getSize(find.byType(ElView)), const Size(40, 40));
+        expect(tester.getSize(find.byType(Div)), const Size(40, 40));
         expect(snap['intrinsicsCacheInstantiateCount'], 0);
       });
 
       testWidgets('transitions 声明：仅 mount 不 alloc driver；style 变化后 alloc', (tester) async {
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             style: .new(
               width: 40,
               height: 40,
               bgColor: color,
-              transition: [ElTransition.all(Duration(milliseconds: 200))],
+              transition: [Transition.all(Duration(milliseconds: 200))],
             ),
           ),
         );
@@ -1952,20 +1952,20 @@ void main() {
         BenchmarkProbe.reset();
         await tester.pumpWidget(
           shell(
-            ElView(
+            Div(
               key: key,
               style: .new(
                 width: 100,
                 height: 40,
                 bgColor: Color(0xffff0000),
-                onHover: .new(bgColor: Color(0xff0000ff), transition: [ElTransition.all(Duration(milliseconds: 200))]),
+                onHover: .new(bgColor: Color(0xff0000ff), transition: [Transition.all(Duration(milliseconds: 200))]),
               ),
             ),
           ),
         );
         expect(BenchmarkProbe.animDriverInstantiateCount, 0, reason: 'mount 期闸门未开，不 alloc');
 
-        final render = tester.renderObject<ElRenderView>(find.byKey(key));
+        final render = tester.renderObject<RenderDiv>(find.byKey(key));
         render.setHover(true);
         await tester.pump();
         await tester.pump(Duration(milliseconds: 100));
@@ -1981,8 +1981,8 @@ void main() {
       testWidgets('内部重绘订阅按需创建状态源', (tester) async {
         const key = ValueKey('t28-state-source');
         BenchmarkProbe.reset();
-        await tester.pumpWidget(shell(ElView(key: key, style: .new(width: 40, height: 40))));
-        tester.renderObject<ElRenderView>(find.byKey(key)).stateSource.addListener(() {});
+        await tester.pumpWidget(shell(Div(key: key, style: .new(width: 40, height: 40))));
+        tester.renderObject<RenderDiv>(find.byKey(key)).stateSource.addListener(() {});
         final snap = BenchmarkProbe.snapshot();
         expect(snap['stateSourceInstantiateCount'], greaterThanOrEqualTo(1));
       });
@@ -1991,7 +1991,7 @@ void main() {
     group('T28 — 空守卫等价性', () {
       testWidgets('EmptyView markNeedsLayout 循环：不摸活 intrinsics', (tester) async {
         Key key = UniqueKey();
-        await tester.pumpWidget(shell(ElView(key: key)));
+        await tester.pumpWidget(shell(Div(key: key)));
         BenchmarkProbe.reset();
         final rv = tester.renderObject(find.byKey(key));
         rv.markNeedsLayout();
@@ -2006,15 +2006,15 @@ void main() {
     group('所属 Element 回读', () {
       testWidgets('渲染对象经所属 Element 读取当前声明，更新后即新声明', (tester) async {
         final key = ValueKey('host-widget');
-        final first = ElView(key: key, style: .new(width: 40, height: 40));
-        final second = ElView(key: key, style: .new(width: 60, height: 40));
+        final first = Div(key: key, style: .new(width: 40, height: 40));
+        final second = Div(key: key, style: .new(width: 60, height: 40));
 
         await tester.pumpWidget(shell(first));
-        final render = tester.renderObject<ElRenderView>(find.byKey(key));
+        final render = tester.renderObject<RenderDiv>(find.byKey(key));
         expect(render.ownerNode, same(first));
 
         await tester.pumpWidget(shell(second));
-        expect(tester.renderObject<ElRenderView>(find.byKey(key)), same(render));
+        expect(tester.renderObject<RenderDiv>(find.byKey(key)), same(render));
         expect(render.ownerNode, same(second));
 
         await tester.pumpWidget(shell(TestBox()));
@@ -2022,7 +2022,7 @@ void main() {
       });
 
       test('独立使用的渲染对象没有来源节点', () {
-        final render = ElRenderView(style: ElStyle(width: 10, height: 10));
+        final render = RenderDiv(style: Style(width: 10, height: 10));
         addTearDown(render.dispose);
         expect(render.ownerNode, isNull);
       });

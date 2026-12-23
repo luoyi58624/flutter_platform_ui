@@ -3,7 +3,7 @@ import 'dart:async' show scheduleMicrotask;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../cores/div/index.dart' show ElView, ElStyle;
+import '../cores/div/index.dart' show Div, Style;
 import '../official_widgets.dart';
 
 /// 同一帧测量内容并构建外层结构，测量和显示复用同一个内容实例。
@@ -183,7 +183,7 @@ class _SizeBuilderElement extends RenderObjectElement {
     // builder 可以复用旧 Widget，仍需将同一份内容恢复到它的插槽。
     _contentSlot?.rebuild(force: true);
     if (_contentSlot != null) {
-      _probe = updateChild(_probe, _probeWidget(ElView(style: ElStyle(width: 0, height: 0))), _Slot.probe);
+      _probe = updateChild(_probe, _probeWidget(Div(style: Style(width: 0, height: 0))), _Slot.probe);
     } else {
       // GlobalKey 迁移本身会保留焦点。只有内容留在测量区时才释放，
       // 等本帧已经发出的焦点请求生效，避免覆盖新的目标。
@@ -267,7 +267,7 @@ class _ContentSlotElement extends ComponentElement {
   @override
   Widget build() {
     _owner._contentSlot = this;
-    return _owner._measuring ? ElView(style: ElStyle(width: 0, height: 0)) : _owner._content;
+    return _owner._measuring ? Div(style: Style(width: 0, height: 0)) : _owner._content;
   }
 
   @override

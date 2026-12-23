@@ -12,19 +12,19 @@ import '../support/selection.dart';
 /// 工具条渲染为 [probeToolbarKey]，放大镜直接读取镜框的屏幕坐标。
 /// 字体为测试默认等宽字体，字号 20、行高 1：每个字 20×20。
 
-const _style = ElStyle(fontSize: 20, lineHeight: 1);
+const _style = Style(fontSize: 20, lineHeight: 1);
 
 Widget _app(Widget child) => ElTestApp(
   home: Directionality(
     textDirection: TextDirection.ltr,
-    child: ElView(
-      style: ElStyle(alignment: Alignment.topLeft),
+    child: Div(
+      style: Style(alignment: Alignment.topLeft),
       child: child,
     ),
   ),
 );
 
-Widget _text(Key key, String text) => ElView(key: key, style: _style, child: text);
+Widget _text(Key key, String text) => Div(key: key, style: _style, child: text);
 
 Finder _k(Key key) => find.byKey(key);
 
@@ -241,8 +241,8 @@ void main() {
     Finder row(int i, {bool skipOffstage = true}) => find.byKey(ValueKey('row-$i'), skipOffstage: skipOffstage);
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 200),
+        Div(
+          style: Style(width: 400, height: 200),
           child: withSelectionProbe(
             probe,
             ElDocsSelection(

@@ -28,7 +28,7 @@ void main() {
             trackHorizontal: platform == TargetPlatform.iOS,
             builder: (context, info) {
               shown = info;
-              return const ElView(style: ElStyle(width: 0, height: 0));
+              return const Div(style: Style(width: 0, height: 0));
             },
           ),
         ),

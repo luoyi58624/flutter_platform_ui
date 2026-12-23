@@ -34,25 +34,21 @@ class _DisposeFixtureState extends State<_DisposeFixture> {
         showToolbar: false,
 
         controller: widget.controller,
-        child: ElView(
-          style: const ElStyle(width: 500, height: 360),
+        child: Div(
+          style: const Style(width: 500, height: 360),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (showHost)
-                ElView(
-                  style: const ElStyle(width: 300, height: 140),
+                Div(
+                  style: const Style(width: 300, height: 140),
                   child: ElTestOverlay(
                     child: ElTestPortal(
-                      child: const ElView(
-                        key: _sourceKey,
-                        style: ElStyle(width: 300, height: 140),
-                        child: 'overlay source',
-                      ),
+                      child: const Div(key: _sourceKey, style: Style(width: 300, height: 140), child: 'overlay source'),
                     ),
                   ),
                 ),
-              const ElView(key: _pageTextKey, child: 'page must stay untouched'),
+              const Div(key: _pageTextKey, child: 'page must stay untouched'),
             ],
           ),
         ),
@@ -70,9 +66,9 @@ ElTestPortalState _insertOverlay(WidgetTester tester) {
   final source = tester.element(find.byKey(_sourceKey));
   return ElTestPortal.of(source).show(
     builder: (_) => ElDocsSelection(
-      child: const ElView(
-        style: ElStyle(width: 220, height: 100),
-        child: ElView(key: _overlayTextKey, child: 'overlay alpha bravo'),
+      child: const Div(
+        style: Style(width: 220, height: 100),
+        child: Div(key: _overlayTextKey, child: 'overlay alpha bravo'),
       ),
     ),
   );

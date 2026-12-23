@@ -10,8 +10,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: .ltr,
-      child: ElView(
-        style: ElStyle(alignment: .topLeft),
+      child: Div(
+        style: Style(alignment: .topLeft),
         child: child,
       ),
     ),
@@ -39,11 +39,11 @@ void main() {
           child: Column(
             crossAxisAlignment: .start,
             children: [
-              const ElView(style: ElStyle(width: 280, height: 32), child: 'selectable before'),
-              ElView(
+              const Div(style: Style(width: 280, height: 32), child: 'selectable before'),
+              Div(
                 key: buttonKey,
-                style: const ElStyle(width: 160, height: 40, userSelect: .none),
-                event: ElEvent(
+                style: const Style(width: 160, height: 40, userSelect: .none),
+                event: Event(
                   onTapDown: (_) => tapDowns++,
                   onTapUp: (_) => tapUps++,
                   onTapCancel: (_) => cancels++,
@@ -51,7 +51,7 @@ void main() {
                 ),
                 child: 'button chrome',
               ),
-              const ElView(style: ElStyle(width: 280, height: 32), child: 'selectable after'),
+              const Div(style: Style(width: 280, height: 32), child: 'selectable after'),
             ],
           ),
         ),
@@ -88,11 +88,11 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: ElView(
+          child: Div(
             key: targetKey,
-            style: const ElStyle(width: 280, height: 64, fontSize: 18),
-            event: ElEvent(
-              config: ElEventConfig(dragStartDistance: 24),
+            style: const Style(width: 280, height: 64, fontSize: 18),
+            event: Event(
+              config: EventConfig(dragStartDistance: 24),
               onDragStart: (event) {
                 descendantDragStarts++;
                 event.stopPropagation();
@@ -136,16 +136,12 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: const ElStyle(width: 320, height: 80),
-          event: ElEvent(onPointerMove: (_) => ancestorMoves++, onPointerUp: (_) => ancestorUps++),
+        Div(
+          style: const Style(width: 320, height: 80),
+          event: Event(onPointerMove: (_) => ancestorMoves++, onPointerUp: (_) => ancestorUps++),
           child: ElDocsSelection(
             controller: controller,
-            child: const ElView(
-              key: textKey,
-              style: ElStyle(width: 280, fontSize: 18),
-              child: 'alpha beta gamma delta',
-            ),
+            child: const Div(key: textKey, style: Style(width: 280, fontSize: 18), child: 'alpha beta gamma delta'),
           ),
         ),
       ),
@@ -187,14 +183,14 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: const ElStyle(width: 320, height: 160),
-          event: ElEvent(onPointerMove: (_) => ancestorMoves++, onPointerUp: (_) => ancestorUps++),
+        Div(
+          style: const Style(width: 320, height: 160),
+          event: Event(onPointerMove: (_) => ancestorMoves++, onPointerUp: (_) => ancestorUps++),
           child: ElBoxSelection(
             controller: controller,
             child: const ElBoxSelectable(
               value: 'atomic block',
-              child: ElView(key: blockKey, style: ElStyle(width: 140, height: 60), child: 'atomic block'),
+              child: Div(key: blockKey, style: Style(width: 140, height: 60), child: 'atomic block'),
             ),
           ),
         ),
@@ -228,8 +224,8 @@ void main() {
       _app(
         ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(dragDevices: const {PointerDeviceKind.mouse}),
-          child: ElView(
-            style: ElStyle(width: 280, height: 80),
+          child: Div(
+            style: Style(width: 280, height: 80),
             child: ElDocsSelection(
               longPressDelay: delay,
               longPressHaptics: false,
@@ -240,7 +236,7 @@ void main() {
               child: ElScroll(
                 physics: NeverScrollableScrollPhysics(),
                 children: const [
-                  ElView(key: textKey, style: ElStyle(width: 260, height: 60, fontSize: 18), child: 'alpha beta gamma'),
+                  Div(key: textKey, style: Style(width: 260, height: 60, fontSize: 18), child: 'alpha beta gamma'),
                 ],
               ),
             ),
@@ -292,7 +288,7 @@ void main() {
             showToolbar: false,
 
             controller: controller,
-            child: const ElView(key: textKey, style: ElStyle(fontSize: 18), child: 'zero delay text'),
+            child: const Div(key: textKey, style: Style(fontSize: 18), child: 'zero delay text'),
           ),
         ),
       ),
@@ -318,9 +314,9 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: const ElStyle(width: 280, height: 80),
-          event: ElEvent(onTap: (_) => ancestorTaps++),
+        Div(
+          style: const Style(width: 280, height: 80),
+          event: Event(onTap: (_) => ancestorTaps++),
           child: ElDocsSelection(
             longPressDelay: delay,
             longPressHaptics: false,
@@ -330,10 +326,10 @@ void main() {
             controller: controller,
             child: ElScroll(
               children: [
-                ElView(
+                Div(
                   key: textKey,
-                  style: const ElStyle(width: 260, height: 200, fontSize: 18),
-                  event: ElEvent(onTap: (_) => descendantTaps++),
+                  style: const Style(width: 260, height: 200, fontSize: 18),
+                  event: Event(onTap: (_) => descendantTaps++),
                   child: 'alpha beta gamma',
                 ),
               ],

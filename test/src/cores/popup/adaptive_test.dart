@@ -77,13 +77,13 @@ Future<ElPopupGeometry> _pump(
               matchMinWidth: matchMinWidth,
               overlapTarget: overlapTarget,
               viewportPadding: viewportPadding,
-              builder: (_) => ElView(
+              builder: (_) => Div(
                 key: _panelKey,
-                style: ElStyle(width: panel.width, height: panel.height),
+                style: Style(width: panel.width, height: panel.height),
               ),
-              child: const ElView(
+              child: const Div(
                 key: _anchorKey,
-                style: ElStyle(width: '100%', height: '100%'),
+                style: Style(width: '100%', height: '100%'),
               ),
             ),
           ),
@@ -357,8 +357,8 @@ void main() {
         home: ElScroll(
           controller: scroll,
           children: [
-            ElView(
-              style: ElStyle(height: 1400),
+            Div(
+              style: Style(height: 1400),
               child: Stack(
                 children: [
                   Positioned(
@@ -370,9 +370,9 @@ void main() {
                       builder: (context) {
                         expect(ElPopup.of(context), same(popup.currentState));
                         builds++;
-                        return const ElView(key: _panelKey, style: ElStyle(width: 180, height: 100));
+                        return const Div(key: _panelKey, style: Style(width: 180, height: 100));
                       },
-                      child: const ElView(style: ElStyle(width: 100, height: 40)),
+                      child: const Div(style: Style(width: 100, height: 40)),
                     ),
                   ),
                 ],

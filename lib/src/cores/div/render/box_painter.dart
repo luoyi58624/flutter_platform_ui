@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 import 'dart:ui' show ClipOp;
 
-import 'package:flutter/rendering.dart';
+import 'package:flutter/painting.dart' as flutter show BoxShadow;
+import 'package:flutter/rendering.dart' hide Border, BorderSide, BorderStyle, BoxShadow;
 
 import '../style/internal/benchmark_probe.dart';
 import '../style/resolved/style.dart';
 
+import '../style/box_shadow.dart' show BoxShadow;
 import '../style/style.dart';
 
 /// 盒模型 paint 工具集 —— 阴影 / 背景 / 边框 / 裁剪几何辅助。
@@ -13,7 +15,7 @@ class ViewBoxPainter {
   const ViewBoxPainter._();
 
   /// 按文字方向解析原生圆角，自定义裁剪存在时圆角让位。
-  static BorderRadius? effectiveBorderRadius(ElResolvedBox box, {TextDirection textDirection = TextDirection.ltr}) =>
+  static BorderRadius? effectiveBorderRadius(ResolvedBox box, {TextDirection textDirection = TextDirection.ltr}) =>
       box.clipPath == null ? box.borderRadius?.resolve(textDirection) : null;
 
   /// 背景、裁剪与内阴影共用当前盒子的原生圆角几何。
@@ -25,7 +27,7 @@ class ViewBoxPainter {
   static void paintShadows(
     Canvas canvas, {
     required RRect outerRRect,
-    required List<BoxShadow> shadows,
+    required List<flutter.BoxShadow> shadows,
     required bool inset,
     bool excludeInterior = false,
     double scale = 1,
@@ -33,7 +35,7 @@ class ViewBoxPainter {
     var clipped = false;
     final base = outerRRect.scaleRadii();
     for (final source in shadows) {
-      if ((source is ElBoxShadow && source.inset) != inset) continue;
+      if ((source is BoxShadow && source.inset) != inset) continue;
       final shadow = scale == 1 ? source : source.scale(scale);
       final paint = shadow.toPaint();
       if (paint.color.a == 0) continue;
@@ -118,7 +120,7 @@ class ViewBoxPainter {
   static void paintBorder(
     Canvas canvas, {
     required Rect rect,
-    required ElBorder border,
+    required Border border,
     required BorderRadius? borderRadius,
     DashPathCache? dashCache,
     double scale = 1,
@@ -126,8 +128,8 @@ class ViewBoxPainter {
     if (rect.isEmpty) return;
     // 统一边框只规范化一条边，不为四条相同的边建集合；非统一边框规范化后
     // 仍可能重新等值（例如不可见边都归为 none），保留归并语义。
-    final ElBorderSide top;
-    final List<ElBorderSide>? sides;
+    final BorderSide top;
+    final List<BorderSide>? sides;
     final bool uniform;
     if (border.isUniform) {
       top = _paintableSide(border.borderTop);
@@ -144,12 +146,12 @@ class ViewBoxPainter {
       sides = normalized;
       uniform = top == normalized[1] && top == normalized[2] && top == normalized[3];
     }
-    if (uniform && top == ElBorderSide.none) return;
+    if (uniform && top == BorderSide.none) return;
     final BorderRadius? resolvedRadius = (borderRadius == null || borderRadius == BorderRadius.zero)
         ? null
         : _fitBorderRadius(rect, borderRadius);
 
-    // 摆位（[ElBorderAlign]）：默认 inside（2026-07-16 裁决），用户可显式
+    // 摆位（[BorderAlign]）：默认 inside（2026-07-16 裁决），用户可显式
     // 选 center / outside——出盒部分可能被后绘制兄弟盖掉，由声明侧自担。
     final align = border.align;
 
@@ -159,9 +161,9 @@ class ViewBoxPainter {
       final w = top.resolveWidth() * scale;
       // 圆角同心弧偏移：用声明半宽，保描边贴盒侧的弧与盒圆角重合。
       final radiusShift = switch (align) {
-        ElBorderAlign.inside => -w / 2,
-        ElBorderAlign.center => 0.0,
-        ElBorderAlign.outside => w / 2,
+        BorderAlign.inside => -w / 2,
+        BorderAlign.center => 0.0,
+        BorderAlign.outside => w / 2,
       };
       final centerRect = rect.inflate(radiusShift);
       final paint = Paint()
@@ -179,7 +181,7 @@ class ViewBoxPainter {
               bottomLeft: shiftR(resolvedRadius.bottomLeft),
             );
       final lineStyle = top.borderStyle;
-      if (lineStyle == ElBorderStyle.solid) {
+      if (lineStyle == BorderStyle.solid) {
         drawShapeOp(canvas, centerRRect ?? centerRect, paint);
         return;
       }
@@ -207,9 +209,9 @@ class ViewBoxPainter {
       if (!_isPaintableSide(s)) continue;
       final width = s.resolveWidth() * scale;
       final (outExt, inExt) = switch (align) {
-        ElBorderAlign.inside => (0.0, -width),
-        ElBorderAlign.center => (width / 2, -width / 2),
-        ElBorderAlign.outside => (width, 0.0),
+        BorderAlign.inside => (0.0, -width),
+        BorderAlign.center => (width / 2, -width / 2),
+        BorderAlign.outside => (width, 0.0),
       };
       outExts[i] = outExt;
       inExts[i] = inExt;
@@ -218,7 +220,7 @@ class ViewBoxPainter {
       final s = perSide[i];
       if (!_isPaintableSide(s)) continue;
       final lineStyle = s.borderStyle;
-      final fill = lineStyle == ElBorderStyle.solid;
+      final fill = lineStyle == BorderStyle.solid;
       var path = _sidePath(
         fill: fill,
         rect: rect,
@@ -249,9 +251,9 @@ class ViewBoxPainter {
   /// - dotted：近零段 + round cap 成直径 = w 的圆点，中心距 2×w
   ///
   /// 最小段长和点长沿用边框声明的单位。
-  static (double, double, StrokeCap) _dashPattern(double width, ElBorderStyle style, double scale) {
+  static (double, double, StrokeCap) _dashPattern(double width, BorderStyle style, double scale) {
     final w = math.max(scale, width);
-    if (style == ElBorderStyle.dotted) {
+    if (style == BorderStyle.dotted) {
       final dot = 0.1 * scale;
       return (dot, 2 * w - dot, StrokeCap.round);
     }
@@ -298,19 +300,19 @@ class ViewBoxPainter {
   static void paintOutline(
     Canvas canvas, {
     required Rect outerRect,
-    required ElOutline outline,
+    required Outline outline,
     required BorderRadius? borderRadius,
     double scale = 1,
   }) {
     final width = outline.resolveWidth() * scale;
     final offset = outline.resolveOffset() * scale;
-    if (width <= 0 || outline.outlineStyle == ElBorderStyle.none) return;
+    if (width <= 0 || outline.outlineStyle == BorderStyle.none) return;
     final outlineColor = outline.outlineColor is Color ? outline.outlineColor! : const Color(0xFF000000);
     // 先定位描边外缘，再退回半个线宽得到中心线；offset 始终向外为正。
     final extent = switch (outline.align) {
-      ElBorderAlign.inside => 0.0,
-      ElBorderAlign.center => width / 2,
-      ElBorderAlign.outside => width,
+      BorderAlign.inside => 0.0,
+      BorderAlign.center => width / 2,
+      BorderAlign.outside => width,
     };
     final strokeRect = outerRect.inflate(extent + offset).deflate(width / 2);
     if (strokeRect.isEmpty) return;
@@ -330,7 +332,7 @@ class ViewBoxPainter {
     final shape = finalRadius != null && finalRadius != BorderRadius.zero
         ? finalRadius.toRRect(strokeRect)
         : strokeRect;
-    if (outline.outlineStyle == ElBorderStyle.solid) {
+    if (outline.outlineStyle == BorderStyle.solid) {
       drawShapeOp(canvas, shape, paint);
       return;
     }
@@ -368,7 +370,7 @@ class ViewBoxPainter {
     required Rect rect,
     required BorderRadius? radius,
     required int sideIndex,
-    required List<ElBorderSide> sides,
+    required List<BorderSide> sides,
     required List<double> outExts,
     required List<double> inExts,
     bool fill = true,
@@ -426,17 +428,17 @@ class ViewBoxPainter {
     return path;
   }
 
-  static bool _isPaintableSide(ElBorderSide side) =>
-      side.borderStyle != ElBorderStyle.none && side.resolveWidth() > 0 && (side.borderColor?.a ?? 1) > 0;
+  static bool _isPaintableSide(BorderSide side) =>
+      side.borderStyle != BorderStyle.none && side.resolveWidth() > 0 && (side.borderColor?.a ?? 1) > 0;
 
   /// 不可见边不参与相邻圆弧归属，缺省边色统一按黑色绘制。
-  static ElBorderSide _paintableSide(ElBorderSide side) {
-    assert(side.borderStyle == ElBorderStyle.none || side.resolveWidth() >= 0, '可见边框的宽度必须非负。');
-    if (!_isPaintableSide(side)) return ElBorderSide.none;
+  static BorderSide _paintableSide(BorderSide side) {
+    assert(side.borderStyle == BorderStyle.none || side.resolveWidth() >= 0, '可见边框的宽度必须非负。');
+    if (!_isPaintableSide(side)) return BorderSide.none;
     return side.borderColor == null ? side.copyWith(borderColor: const Color(0xFF000000)) : side;
   }
 
-  static RRect _shadowRRect(RRect base, BoxShadow shadow, {required bool inset}) {
+  static RRect _shadowRRect(RRect base, flutter.BoxShadow shadow, {required bool inset}) {
     final rect = base.shift(shadow.offset);
     final spread = shadow.spreadRadius;
     if (spread == 0) return rect;
@@ -477,7 +479,7 @@ class ViewBoxPainter {
   static Matrix4? resolveEffectiveTransform({
     required Offset offset,
     required Size size,
-    required ElResolvedStyle resolved,
+    required ResolvedStyle resolved,
     TextDirection? textDirection,
   }) {
     final transform = resolved.box.transform;

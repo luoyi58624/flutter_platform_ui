@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig, ElEventDetails, ElEventHandler, ElStyle, ElView;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig, EventDetails, EventHandler, Style, Div;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
@@ -15,7 +15,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onTapDown: (_) => phases.add('tapDown'),
@@ -24,7 +24,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(phases, ['tapDown', 'tapUp', 'tap']);
     });
@@ -74,16 +74,13 @@ void main() {
       var ordinal = 0;
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
-      void onDoubleTapDown(ElEventDetails _) => doubles.add(ordinal);
-      host.leafDispatcher.event = ElEvent(onDoubleTapDown: onDoubleTapDown);
+      void onDoubleTapDown(EventDetails _) => doubles.add(ordinal);
+      host.leafDispatcher.event = Event(onDoubleTapDown: onDoubleTapDown);
 
       for (ordinal = 1; ordinal <= 3; ordinal++) {
         sendPrimaryTap(host, ordinal);
       }
-      host.leafDispatcher.event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 8),
-        onDoubleTapDown: onDoubleTapDown,
-      );
+      host.leafDispatcher.event = Event(config: EventConfig(dragStartDistance: 8), onDoubleTapDown: onDoubleTapDown);
       ordinal = 4;
       sendPrimaryTap(host, ordinal);
 
@@ -94,12 +91,12 @@ void main() {
       var doubles = 0;
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
-      void onDoubleTapDown(ElEventDetails _) => doubles++;
-      host.leafDispatcher.event = ElEvent(onDoubleTapDown: onDoubleTapDown);
+      void onDoubleTapDown(EventDetails _) => doubles++;
+      host.leafDispatcher.event = Event(onDoubleTapDown: onDoubleTapDown);
       sendPrimaryTap(host, 1);
 
-      host.leafDispatcher.event = ElEvent(
-        config: ElEventConfig(doubleTapInterval: Duration(milliseconds: 500)),
+      host.leafDispatcher.event = Event(
+        config: EventConfig(doubleTapInterval: Duration(milliseconds: 500)),
         onDoubleTapDown: onDoubleTapDown,
       );
       sendPrimaryTap(host, 2);
@@ -113,7 +110,7 @@ void main() {
       int? tapCount;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onDoubleTapDown: (e) {
@@ -147,7 +144,7 @@ void main() {
       var doubles = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onDoubleTap: (_) => doubles++),
         ),
@@ -163,7 +160,7 @@ void main() {
       var doubles = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onDoubleTap: (_) => doubles++),
         ),
@@ -186,7 +183,7 @@ void main() {
         var doubles = 0;
         await pumpEventView(
           tester,
-          ElView(
+          Div(
             style: eventTestDefaultStyle,
             event: .new(onDoubleTap: (_) => doubles++),
           ),
@@ -265,7 +262,7 @@ void main() {
       var presses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onLongPress: (_) => presses++),
         ),
@@ -279,12 +276,12 @@ void main() {
       var presses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onLongPress: (_) => presses++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(presses, 0);
     });
@@ -294,10 +291,10 @@ void main() {
       var taps = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+            config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
             onLongPress: (_) => presses++,
             onTap: (_) => taps++,
           ),
@@ -319,13 +316,13 @@ void main() {
       var ancestorUps = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onPointerUp: (_) => ancestorUps++),
-          child: ElView(
+          event: Event(onPointerUp: (_) => ancestorUps++),
+          child: Div(
             style: eventTestDefaultStyle,
-            event: ElEvent(
-              config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+            event: Event(
+              config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
               onLongPress: (event) {
                 presses++;
                 event.preventDefault();
@@ -352,7 +349,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onSecondaryTapDown: (_) => phases.add('secondaryTapDown'),
@@ -372,10 +369,10 @@ void main() {
       var longPresses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+            config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
             onSecondaryTapDown: (_) {},
             onLongPress: (_) => longPresses++,
           ),
@@ -397,7 +394,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onSecondaryTapDown: (_) => phases.add('secondaryTapDown'),
@@ -426,7 +423,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onTertiaryTapDown: (_) => phases.add('tertiaryTapDown'),
@@ -446,10 +443,10 @@ void main() {
       var longPresses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+            config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
             onTertiaryTapDown: (_) {},
             onLongPress: (_) => longPresses++,
           ),
@@ -471,7 +468,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onForwardTapDown: (_) => phases.add('forwardTapDown'),
@@ -489,7 +486,7 @@ void main() {
       final phases = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onBackTapDown: (_) => phases.add('backTapDown'),
@@ -504,14 +501,14 @@ void main() {
     });
 
     testWidgets('side buttons never enter the primary longPress chain', (tester) async {
-      Future<void> expectNoLongPress(int button, ElEventHandler downHandler) async {
+      Future<void> expectNoLongPress(int button, EventHandler downHandler) async {
         var longPresses = 0;
         await pumpEventView(
           tester,
-          ElView(
+          Div(
             style: eventTestDefaultStyle,
             event: .new(
-              config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+              config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
               onForwardTapDown: button == kForwardMouseButton ? downHandler : null,
               onBackTapDown: button == kBackMouseButton ? downHandler : null,
               onLongPress: (_) => longPresses++,
@@ -538,7 +535,7 @@ void main() {
       var cancels = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) {}, onTapCancel: (_) => cancels++),
         ),
@@ -557,12 +554,12 @@ void main() {
     testWidgets('initial isTapPressed is false', (tester) async {
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) {}),
         ),
       );
-      final box = tester.renderObject<RenderBox>(find.byType(ElView));
+      final box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box)!.isTapPressed, isFalse);
     });
 
@@ -570,15 +567,15 @@ void main() {
       // 显式关闭轻触保留后仍支持立即进入、立即退出。
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(delayTouchUp: Duration.zero),
+            config: EventConfig(delayTouchUp: Duration.zero),
             onTap: (_) {},
           ),
         ),
       );
-      final box = tester.renderObject<RenderBox>(find.byType(ElView));
+      final box = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventDispatcher.of(box)!;
       final gesture = await tester.startGesture(const Offset(20, 20));
       await tester.pump();
@@ -595,7 +592,7 @@ void main() {
       late DateTime startedAt;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onTap: (_) {
@@ -606,7 +603,7 @@ void main() {
         ),
       );
       startedAt = tester.binding.clock.now();
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 1);
       // onTap 在 PointerUp 后立即 fire，不等 100ms active release
@@ -619,7 +616,7 @@ void main() {
       late DateTime startedAt;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onTapUp: (_) {
@@ -630,7 +627,7 @@ void main() {
         ),
       );
       startedAt = tester.binding.clock.now();
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(tapUps, 1);
       expect(upTime!, Duration.zero);
@@ -640,15 +637,15 @@ void main() {
       // 关闭轻触保留时，每次按下与抬起都立即翻转。
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(delayTouchUp: Duration.zero),
+            config: EventConfig(delayTouchUp: Duration.zero),
             onTap: (_) {},
           ),
         ),
       );
-      final box = tester.renderObject<RenderBox>(find.byType(ElView));
+      final box = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventDispatcher.of(box)!;
 
       // Tap 1
@@ -675,17 +672,17 @@ void main() {
       late DateTime startedAt;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: true),
+            config: EventConfig(ignoreDoubleTapDelay: true),
             onTap: (_) => tapTime = tester.binding.clock.now().difference(startedAt),
             onDoubleTap: (_) {},
           ),
         ),
       );
       startedAt = tester.binding.clock.now();
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       // 显式 ignoreDoubleTapDelay=true：即使绑了 onDoubleTap，onTap 也不延迟
       expect(tapTime, isNotNull);
@@ -700,10 +697,10 @@ void main() {
       var doubles = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: true),
+            config: EventConfig(ignoreDoubleTapDelay: true),
             onTap: (_) => taps++,
             onDoubleTap: (_) => doubles++,
           ),
@@ -724,16 +721,16 @@ void main() {
       var tapFired = false;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (_) => tapFired = true,
             onDoubleTap: (_) {},
           ),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       // PointerUp 后立刻不 fire
       expect(tapFired, isFalse);
@@ -747,10 +744,10 @@ void main() {
       var doubles = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (_) => taps++,
             onDoubleTap: (_) => doubles++,
           ),
@@ -771,10 +768,10 @@ void main() {
       late DateTime startedAt;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (_) {},
             onTapUp: (_) {
               tapUps++;
@@ -785,7 +782,7 @@ void main() {
         ),
       );
       startedAt = tester.binding.clock.now();
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       // onTapUp 不受 ignoreDoubleTapDelay 影响，PointerUp 时立即 fire
       expect(tapUps, 1);
@@ -798,16 +795,16 @@ void main() {
       late DateTime startedAt;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (_) => tapTime = tester.binding.clock.now().difference(startedAt),
           ),
         ),
       );
       startedAt = tester.binding.clock.now();
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       // ignoreDoubleTapDelay=false 但没有 onDoubleTap，没有要等的双击窗口 → 立即 fire
       expect(tapTime!, Duration.zero);
@@ -820,7 +817,7 @@ void main() {
       var presses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onTap: (_) => taps++,
@@ -842,7 +839,7 @@ void main() {
       var presses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onTapUp: (_) => tapUps++,
@@ -874,20 +871,20 @@ void main() {
 
       await pumpEventView(
         tester,
-        ElView(
-          style: const ElStyle(width: 100, height: 100),
+        Div(
+          style: const Style(width: 100, height: 100),
           event: .new(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 20), dragStartDistance: 3),
+            config: EventConfig(longPressDelay: Duration(milliseconds: 20), dragStartDistance: 3),
 
             onLongPress: (_) => parentLongPresses++,
             onTapUp: (_) => parentTapUps++,
             onTap: (_) => parentTaps++,
             onDragStart: (_) => parentDragStarts++,
           ),
-          child: ElView(
-            style: const ElStyle(width: 40, height: 40),
+          child: Div(
+            style: const Style(width: 40, height: 40),
             event: .new(
-              config: ElEventConfig(longPressDelay: Duration(milliseconds: 20), dragStartDistance: 3),
+              config: EventConfig(longPressDelay: Duration(milliseconds: 20), dragStartDistance: 3),
 
               onLongPress: (event) {
                 childLongPresses++;
@@ -929,10 +926,10 @@ void main() {
       var dragStarts = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 60), dragStartDistance: 3),
+            config: EventConfig(longPressDelay: Duration(milliseconds: 60), dragStartDistance: 3),
 
             onLongPress: (_) => longPresses++,
             onDragStart: (event) {
@@ -959,10 +956,10 @@ void main() {
       var presses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (_) => taps++,
             onDoubleTap: (_) {},
             onLongPress: (event) {
@@ -984,12 +981,12 @@ void main() {
       var presses = 0;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onTap: (_) => taps++, onLongPress: (_) => presses++),
         ),
       );
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 1);
       expect(presses, 0);
@@ -1001,21 +998,17 @@ void main() {
     var innerTaps = 0;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
         event: .new(onTap: (_) => outerTaps++),
-        child: ElView(
-          style: const ElStyle(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
-          event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
-            onTap: (_) => innerTaps++,
-            onDoubleTap: (_) {},
-          ),
+        child: Div(
+          style: const Style(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
+          event: .new(config: EventConfig(ignoreDoubleTapDelay: false), onTap: (_) => innerTaps++, onDoubleTap: (_) {}),
         ),
       ),
     );
 
-    await tester.tap(find.byType(ElView).last);
+    await tester.tap(find.byType(Div).last);
     await tester.pump();
     expect(outerTaps, 1, reason: 'child 的等待只作用于自身 onTap');
     expect(innerTaps, 0);
@@ -1029,13 +1022,13 @@ void main() {
     var innerTaps = 0;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
         event: .new(onTap: (_) => outerTaps++),
-        child: ElView(
-          style: const ElStyle(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
+        child: Div(
+          style: const Style(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (event) {
               innerTaps++;
               event.stopPropagation();
@@ -1046,7 +1039,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(ElView).last);
+    await tester.tap(find.byType(Div).last);
     await tester.pump(const Duration(milliseconds: 350));
 
     expect(innerTaps, 1);
@@ -1060,13 +1053,13 @@ void main() {
     var innerDoubleTaps = 0;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
         event: .new(onTap: (_) => outerTaps++, onDoubleTap: (_) => outerDoubleTaps++),
-        child: ElView(
-          style: const ElStyle(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
+        child: Div(
+          style: const Style(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (_) => innerTaps++,
             onDoubleTap: (_) => innerDoubleTaps++,
           ),
@@ -1074,7 +1067,7 @@ void main() {
       ),
     );
 
-    final target = find.byType(ElView).last;
+    final target = find.byType(Div).last;
     await tester.tap(target);
     await tester.pump(const Duration(milliseconds: 40));
     await tester.tap(target);
@@ -1093,13 +1086,13 @@ void main() {
     var innerTripleTaps = 0;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
         event: .new(onTap: (_) => outerTaps++, onTripleTap: (_) => outerTripleTaps++),
-        child: ElView(
-          style: const ElStyle(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
+        child: Div(
+          style: const Style(width: 60, height: 60, bgColor: Color(0xFF0000FF)),
           event: .new(
-            config: ElEventConfig(ignoreDoubleTapDelay: false),
+            config: EventConfig(ignoreDoubleTapDelay: false),
             onTap: (_) => innerTaps++,
             onDoubleTap: (_) {},
             onTripleTap: (_) => innerTripleTaps++,
@@ -1108,7 +1101,7 @@ void main() {
       ),
     );
 
-    final target = find.byType(ElView).last;
+    final target = find.byType(Div).last;
     await tester.tap(target);
     await tester.pump(const Duration(milliseconds: 40));
     await tester.tap(target);
@@ -1127,9 +1120,9 @@ void main() {
       final host = DispatcherTestHost.chain();
       addTearDown(host.dispose);
       final trace = <String>[];
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         // 本例记录立即单击，以单独验证拖拽取消后的连击窗口重置。
-        config: ElEventConfig(dragStartDistance: 3, ignoreDoubleTapDelay: true),
+        config: EventConfig(dragStartDistance: 3, ignoreDoubleTapDelay: true),
         onTap: (_) => trace.add('tap'),
         onDoubleTapDown: (_) => trace.add('doubleTapDown'),
         onDoubleTap: (_) => trace.add('doubleTap'),

@@ -1,12 +1,12 @@
-# ElView style resolution
+# Div style resolution
 
 ## Execution map
 
-[ElStyle](style.dart) is a sparse declaration. [ElRenderView](../render/view.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
+[Style](style.dart) is a sparse declaration. [RenderDiv](../render/div.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
 
 | Step | Code | Output |
 | --- | --- | --- |
-| 1. Collect | [ElViewElement](../element/element.dart), [EnvironmentStates.read](environment/responsive.dart), `updateWidgetConfiguration` | Style parent, declaration, controlled and environment bits. Input and focus can change interaction bits independently. |
+| 1. Collect | [DivElement](../element/element.dart), [EnvironmentStates.read](environment/responsive.dart), `updateWidgetConfiguration` | Style parent, declaration, controlled and environment bits. Input and focus can change interaction bits independently. |
 | 2. Index | [StyleSpec](cascade/spec.dart), [fieldSpecs](internal/field_spec.dart) | Sparse field values, declaration mask, ordered variants and flags for possible animation or variable overrides. |
 | 3. Resolve | `_reresolve → _syncKeyframeRunner` → [CascadeTick.tick](cascade/tick.dart) → [StyleResolver.resolve](cascade/resolver.dart) | Align keyframe tracks before diffing. Resolve from the parent's committed snapshot and the current state. |
 | 4. Diff | [ResolvedStyleBuilder](resolved/builder.dart), `CascadeTick.tick` | `newTarget`, `newCommitted` and `changedMask`. Hold animated fields at the current sample while immediate fields take effect. |
@@ -15,23 +15,23 @@
 
 ## Cascade precedence
 
-- [ViewState](state/state.dart) uses integer bits for conditions. [FieldMask](internal/bit_mask.dart) uses two 30-bit segments indexed by `ElTransitionField` for properties. Keep the two index spaces separate. `StyleSpec.of` caches non-null declarations and `declaredMask` by object identity via `Expando`. Treat declarations and nested collections as immutable.
+- [ViewState](state/state.dart) uses integer bits for conditions. [FieldMask](internal/bit_mask.dart) uses two 30-bit segments indexed by `TransitionField` for properties. Keep the two index spaces separate. `StyleSpec.of` caches non-null declarations and `declaredMask` by object identity via `Expando`. Treat declarations and nested collections as immutable.
 - `_scan` flattens the variant tree breadth first. A path matches when `(stateBits & conditions) == conditions`. Apply base first, then every matching branch. Later writes win per field. Deeper branches follow all shallower ones. Within a depth preserve parent order, then `selfVariantEntries` order.
 - **Sibling order, low to high.** `xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`. A matching `onHover.onTap` can override a top-level `onDisabled` for a shared field. The disabled input gate still applies. Environment subscriptions cover only referenced dark and [breakpoint](environment/breakpoint.dart) states, including nested ones. Multiple breakpoint bits can match.
 - **Special declarations.** `transition` and `animation` each take the last non-null list as a whole. `[]` clears that list. For a field, the last covering transition wins. `vars` merge by key. `onSelection` and `starting` have separate consumers. `validateConfiguration` rejects `options` and `textOptions` anywhere except the base, including nested states, breakpoints, selection, starting and keyframes.
 
 ## Resolved storage
 
-[ElResolvedStyle](resolved/style.dart) is immutable. `ResolvedStyleBuilder.fromParent` starts a new node. `fromExisting` patches an existing sample. Per-group buffers allocate on first write and preserve the base reference for equal results. `CascadeTick` skips identical field groups. A nonanimated initial commit can skip already-dirty work while retaining filter compositing bits and needed inheritance changes.
+[ResolvedStyle](resolved/style.dart) is immutable. `ResolvedStyleBuilder.fromParent` starts a new node. `fromExisting` patches an existing sample. Per-group buffers allocate on first write and preserve the base reference for equal results. `CascadeTick` skips identical field groups. A nonanimated initial commit can skip already-dirty work while retaining filter compositing bits and needed inheritance changes.
 
 | Group | Starting value and exceptions |
 | --- | --- |
 | `box` | Local initial values. Includes dimensions, spacing, decoration, clipping, opacity, transforms and filters. |
 | `inheritedBox` | Parent direction, cursor, pointer events, icon size and icon color. |
-| `inheritedText` | `ElInheritedText.fromInheritedParent` resets `textDecorationLine`, `textBackgroundColor`, `softWrap`, `textOverflow` and `maxLines` to initial values. Other text fields can flow from the parent. |
+| `inheritedText` | `InheritedText.fromInheritedParent` resets `textDecorationLine`, `textBackgroundColor`, `softWrap`, `textOverflow` and `maxLines` to initial values. Other text fields can flow from the parent. |
 | [inheritedVars](resolved/inherited_vars.dart) | Parent map merged with base and matching variants using `ElMergeModel.mergeValue` where applicable. Equal results reuse the previous instance. |
 
-[ElDimension.parse](dimension.dart) accepts numbers, numeric strings, percent strings and existing dimensions. Auto and invalid input yield null. Interpolation can produce a mixed pixel/percentage dimension internally. Literal `calc(...)` strings are unsupported. Percent and mixed dimensions require a finite reference at layout. The builder clears negative width, height or line height and nonpositive max lines.
+[Dimension.parse](dimension.dart) accepts numbers, numeric strings, percent strings and existing dimensions. Auto and invalid input yield null. Interpolation can produce a mixed pixel/percentage dimension internally. Literal `calc(...)` strings are unsupported. Percent and mixed dimensions require a finite reference at layout. The builder clears negative width, height or line height and nonpositive max lines.
 
 ## Motion and precedence
 
@@ -51,7 +51,7 @@
 
 ## Build dependencies and change points
 
-[ElView.of(context)](context.dart) subscribes on read. [StyleDependencyScope](dependency_scope.dart) resolves the host and removes subscriptions when readers leave or move.
+[Div.of(context)](context.dart) subscribes on read. [StyleDependencyScope](dependency_scope.dart) resolves the host and removes subscriptions when readers leave or move.
 
 | Read | Subscription |
 | --- | --- |

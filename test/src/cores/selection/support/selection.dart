@@ -221,7 +221,7 @@ class SelectionProbeControls extends TestComponents {
       (context, items, {required isAbove}) {
         toolbarItems = items;
         _builds.value++;
-        return const ElView(key: probeToolbarKey, style: ElStyle(width: 120, height: 32));
+        return const Div(key: probeToolbarKey, style: Style(width: 120, height: 32));
       };
 }
 

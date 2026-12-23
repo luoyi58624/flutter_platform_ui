@@ -7,8 +7,8 @@ Widget _host(Widget child, {double extent = 20}) => Directionality(
   textDirection: .ltr,
   child: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(2)),
-    child: ElView(
-      style: ElStyle(iconSize: extent, alignment: .topLeft),
+    child: Div(
+      style: Style(iconSize: extent, alignment: .topLeft),
       child: child,
     ),
   ),
@@ -18,13 +18,13 @@ void main() {
   testWidgets('混排的独立图标使用正方形布局，不受文本字号和缩放影响', (tester) async {
     final key = GlobalKey();
     final icon = IconData(0x41, fontFamily: 'Ahem');
-    final content = ElView(child: icon);
+    final content = Div(child: icon);
     for (final extent in [20.0, 30.0]) {
       await tester.pumpWidget(
         _host(
-          ElView(
+          Div(
             key: key,
-            style: ElStyle(fontSize: 80, lineHeight: 3, letterSpacing: 14),
+            style: Style(fontSize: 80, lineHeight: 3, letterSpacing: 14),
             child: [WidgetSpan(child: content)],
           ),
           extent: extent,
@@ -33,7 +33,7 @@ void main() {
       await tester.pumpAndSettle();
       final glyph = find.byWidget(content);
       expect(glyph, findsOneWidget);
-      final render = tester.renderObject<ElRenderView>(glyph);
+      final render = tester.renderObject<RenderDiv>(glyph);
       expect(render.size, Size.square(extent));
       expect(render.getDryLayout(BoxConstraints()), Size.square(extent));
       expect(render.getMinIntrinsicHeight(100), extent);
@@ -48,9 +48,9 @@ void main() {
     for (final selected in [false, true]) {
       await tester.pumpWidget(
         _host(
-          ElView(
-            style: ElStyle(iconSize: selected ? 32 : 20, iconColor: selected ? Color(0xff12ac75) : null),
-            child: ElView(
+          Div(
+            style: Style(iconSize: selected ? 32 : 20, iconColor: selected ? Color(0xff12ac75) : null),
+            child: Div(
               key: iconKey,
               child: IconData(0x41, fontFamily: 'Ahem'),
             ),
@@ -58,7 +58,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final render = tester.renderObject<ElRenderView>(find.byKey(iconKey));
+      final render = tester.renderObject<RenderDiv>(find.byKey(iconKey));
       expect(render.size, Size.square(selected ? 32 : 20));
       if (selected) {
         expect((((render.content as TextEngine?)?.painterForTest.text) as TextSpan).style!.color, Color(0xff12ac75));
@@ -66,16 +66,16 @@ void main() {
     }
     await tester.pumpWidget(
       _host(
-        ElView(
-          style: ElStyle(width: 12, height: 10),
-          child: ElView(
+        Div(
+          style: Style(width: 12, height: 10),
+          child: Div(
             key: iconKey,
             child: IconData(0x41, fontFamily: 'Ahem'),
           ),
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byKey(iconKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(iconKey));
     expect(render.size, Size(12, 10));
     expect(render.getDryLayout(BoxConstraints.tight(Size(12, 10))), Size(12, 10));
   });

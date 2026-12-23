@@ -17,14 +17,14 @@ void main() {
     try {
       await tester.pumpWidget(
         lifecycleHost(
-          ElView(
-            semantics: ElSemantics(container: true),
+          Div(
+            semantics: Semantics(container: true),
             child: Column(
               children: [
-                ElView(key: target, focusNode: focus, child: 'focus target'),
-                ElView(
+                Div(key: target, focusNode: focus, child: 'focus target'),
+                Div(
                   key: leaf,
-                  semantics: ElSemantics(label: 'layout child'),
+                  semantics: Semantics(label: 'layout child'),
                   child: 'pending layout',
                 ),
               ],
@@ -48,7 +48,7 @@ void main() {
       final flags = submitted.fields[#flags] as SemanticsFlags;
       expect(flags.isFocused.toBoolOrNull(), isTrue);
       binding.expectGeometry(tester, find.byKey(leaf));
-      await tester.pumpWidget(ElView());
+      await tester.pumpWidget(Div());
       expect(tester.takeException(), isNull);
     } finally {
       focus.dispose();

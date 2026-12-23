@@ -10,15 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/el_test_app.dart';
 
 Widget _host(Widget child) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: .topLeft),
-    child: ElView(style: ElStyle(width: 360, height: 240), child: child),
+  home: Div(
+    style: Style(alignment: .topLeft),
+    child: Div(style: Style(width: 360, height: 240), child: child),
   ),
 );
 
-Widget _line(String text, {Key? key}) => ElView(
+Widget _line(String text, {Key? key}) => Div(
   key: key,
-  style: ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem'),
+  style: Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem'),
   child: text,
 );
 
@@ -63,8 +63,8 @@ void main() {
       _host(
         ElDocsSelection(
           controller: controller,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
+          child: Div(
+            style: Style(alignment: .topLeft),
             child: _line('first last', key: key),
           ),
         ),
@@ -100,8 +100,8 @@ void main() {
           hideHandleBehindMagnifier: true,
 
           controller: controller,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
+          child: Div(
+            style: Style(alignment: .topLeft),
             child: _line('first last', key: key),
           ),
         ),
@@ -140,8 +140,8 @@ void main() {
           hideHandleBehindMagnifier: true,
 
           controller: controller,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
+          child: Div(
+            style: Style(alignment: .topLeft),
             child: _line('word', key: key),
           ),
         ),
@@ -198,7 +198,7 @@ void main() {
       root.session.endpointsListenable.value!.end.globalBottom,
       pointer: 88,
     );
-    await tester.pumpWidget(ElView());
+    await tester.pumpWidget(Div());
     await tester.pump();
     expect(controller.text, isNull);
     expect(tester.takeException(), isNull);
@@ -236,11 +236,11 @@ void main() {
       _host(
         ElDocsSelection(
           controller: controller,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
-            child: ElView(
+          child: Div(
+            style: Style(alignment: .topLeft),
+            child: Div(
               key: key,
-              style: ElStyle(fontSize: 20, fontFamily: 'Ahem', userSelect: .all),
+              style: Style(fontSize: 20, fontFamily: 'Ahem', userSelect: .all),
               child: 'first last',
             ),
           ),

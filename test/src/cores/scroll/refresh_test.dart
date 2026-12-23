@@ -17,7 +17,7 @@ class _Refresher extends ElRefresher {
       valueListenable: snapshot,
       builder: (_, value, _) => RepaintBoundary(
         key: ValueKey(value.status?.name ?? 'idle'),
-        child: ElView(style: ElStyle(bgColor: Color(0xffff0000))),
+        child: Div(style: Style(bgColor: Color(0xffff0000))),
       ),
     );
   }
@@ -31,9 +31,9 @@ Widget _page({
   bool movesContent = true,
   double height = 900,
 }) {
-  final row = ElView(
+  final row = Div(
     key: ValueKey('row'),
-    style: ElStyle(height: height),
+    style: Style(height: height),
   );
   final refresher = _Refresher(movesContent: movesContent);
   return Directionality(
@@ -142,7 +142,7 @@ void main() {
         expect(tester.getTopLeft(row).dy, closeTo(-120, .01));
         expect(scroll.position.maxScrollExtent, 300);
         expect(scroll.offset, closeTo(120, .01));
-        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
         await refresh.show();
         expect(calls, 1);
       });

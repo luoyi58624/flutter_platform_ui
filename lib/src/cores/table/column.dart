@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElStyle;
+import '../div/index.dart' show Style;
 
 import 'index.dart' show ElTableController;
 
@@ -25,13 +25,13 @@ typedef ElTableHeaderCellBuilder = Widget Function(BuildContext context, ElTable
 typedef ElTableCellBuilder = Object? Function(BuildContext context, ElTableCell cell);
 
 /// 按单元格上下文返回附加样式；null 表示只使用表格皮肤与列类型给的默认单元格样式。
-typedef ElTableCellStyleBuilder = ElStyle? Function(ElTableCell cell);
+typedef ElTableCellStyleBuilder = Style? Function(ElTableCell cell);
 
-/// 构建整表空状态内容；返回值按 ElView.child 的宽容口径渲染。
+/// 构建整表空状态内容；返回值按 Div.child 的宽容口径渲染。
 typedef ElTableEmptyBuilder = Object? Function(BuildContext context, ElTableController controller);
 
 /// 按展示行返回附加样式；null 表示只使用表格皮肤中的默认行样式。
-typedef ElTableRowStyleBuilder = ElStyle? Function(ElTableRowContext row);
+typedef ElTableRowStyleBuilder = Style? Function(ElTableRowContext row);
 
 /// 构建合计行的单元格内容；每个可见叶子列调用一次。
 typedef ElTableSummaryCellBuilder = Object? Function(BuildContext context, ElTableSummaryCell cell);
@@ -127,7 +127,7 @@ class ElTableTagOption {
   final Color? color;
 
   /// 标签样式，底层不强制使用。
-  final ElStyle? style;
+  final Style? style;
 
   /// 业务侧保留的扩展数据。
   final Object? meta;
@@ -237,7 +237,7 @@ final class ElTableColumn {
   final ElTableCellStyleBuilder? cellStyleBuilder;
 
   /// 当前列表头单元格叠加到表格默认表头单元格样式之上的样式。
-  final ElStyle? headerStyle;
+  final Style? headerStyle;
 
   /// 当前列表头内容构建器；优先于列类型的 headerBuilder 与 title。
   final ElTableHeaderBuilder? headerBuilder;

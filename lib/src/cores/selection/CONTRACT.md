@@ -28,7 +28,7 @@
 8. 常驻文档在滚动和重新排版后沿用选区两端的文本位置。若两端之间插入新成员，该成员整体纳入选区。收起内容时保留仍在文档内的选中部分。
 9. 虚拟条目离屏后保留逻辑身份、已选范围和复制文本，重新挂载时恢复高亮。拖选只纳入经过的条目；全选先收集当前可见的虚拟条目，再随滚动将新进入视口的条目纳入相同作用域。复制将普通内容和虚拟条目一起按文档序输出。远跳时略过从未进入选区的条目。
 
-默认使用平台交互形制，选中外观由内容自身的 `ElStyle.onSelection` 声明。内部平台控件和编辑器桥不属于业务 API。
+默认使用平台交互形制，选中外观由内容自身的 `Style.onSelection` 声明。内部平台控件和编辑器桥不属于业务 API。
 
 ```dart
 final controller = ElSelectionController();
@@ -36,7 +36,7 @@ final controller = ElSelectionController();
 ElDocsSelection(
   controller: controller,
   onSelectionChanged: (text) => print(text),
-  child: Column(children: [ElView(child: '可以跨文本块选中')]),
+  child: Column(children: [Div(child: '可以跨文本块选中')]),
 );
 
 controller.selectAll();
@@ -63,8 +63,8 @@ ElBoxSelection(
   onSelectionChanged: (change) => print(change.selectedCount),
   child: ElBoxSelectable(
     value: 'item-1',
-    selectedStyle: ElStyle(bgColor: Color(0x553b82f6)),
-    child: ElView(child: '对象'),
+    selectedStyle: Style(bgColor: Color(0x553b82f6)),
+    child: Div(child: '对象'),
   ),
 );
 

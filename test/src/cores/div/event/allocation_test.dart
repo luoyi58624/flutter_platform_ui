@@ -18,13 +18,13 @@ void main() {
   for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
     testWidgets('仅 onTap 挂载与点击不分配无关状态：$kind', (tester) async {
       final counts = <int>[];
-      ElView view() => ElView(
+      Div view() => Div(
         style: eventTestDefaultStyle,
-        event: ElEvent(onTap: (event) => counts.add(event.tapCount)),
+        event: Event(onTap: (event) => counts.add(event.tapCount)),
       );
 
       await pumpEventView(tester, view());
-      final render = tester.renderObject<RenderBox>(find.byType(ElView));
+      final render = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventDispatcher.of(render)!;
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, 1);
       expect(BenchmarkProbe.eventPressStateInstantiateCount, 0);
@@ -46,7 +46,7 @@ void main() {
       _expectNoOptionalAllocations();
 
       await pumpEventView(tester, view());
-      expect(EventDispatcher.of(tester.renderObject<RenderBox>(find.byType(ElView))), same(dispatcher));
+      expect(EventDispatcher.of(tester.renderObject<RenderBox>(find.byType(Div))), same(dispatcher));
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, 1);
       expect(BenchmarkProbe.eventPressStateInstantiateCount, 1);
       _expectNoOptionalAllocations();
@@ -57,12 +57,12 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final phases = <String>[];
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onPointerHover: (_) => phases.add('pointerHover'),
       onPointerSignal: (_) => phases.add('pointerSignal'),
       onPointerMove: (_) => phases.add('pointerMove'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onTap: (_) => phases.add('tap'),
       onPointerHover: (_) => phases.add('pointerHover'),
     );
@@ -102,20 +102,20 @@ void main() {
       textDirection: TextDirection.ltr,
       child: TestFrame(
         alignment: Alignment.topLeft,
-        child: ElView(
+        child: Div(
           disabled: disabled,
           child: Column(
             children: [
               for (var index = 0; index < 50; index++)
-                ElView(
-                  style: ElStyle(width: 100, height: 10, bgColor: Color(0xFF00FF00)),
+                Div(
+                  style: Style(width: 100, height: 10, bgColor: Color(0xFF00FF00)),
                   event: index == 0
-                      ? ElEvent(
-                          config: ElEventConfig(ignoreDoubleTapDelay: false),
+                      ? Event(
+                          config: EventConfig(ignoreDoubleTapDelay: false),
                           onTap: (_) => taps++,
                           onDoubleTap: (_) => doubles++,
                         )
-                      : ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+                      : Event(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
                 ),
             ],
           ),
@@ -162,10 +162,10 @@ void main() {
     final calls = <String>[];
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         focusNode: node,
         style: eventTestDefaultStyle,
-        event: ElEvent(
+        event: Event(
           onTap: (_) => calls.add('tap'),
           onKeyDown: (_) => calls.add('down'),
           onKeyUp: (_) => calls.add('up'),
@@ -191,16 +191,16 @@ void main() {
     var taps = 0;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         focusNode: node,
         style: eventTestDefaultStyle,
-        event: ElEvent(
-          config: const ElEventConfig(keyboardActivation: .button),
+        event: Event(
+          config: const EventConfig(keyboardActivation: .button),
           onTap: (_) => taps++,
         ),
       ),
     );
-    final dispatcher = EventDispatcher.of(tester.renderObject<RenderBox>(find.byType(ElView)))!;
+    final dispatcher = EventDispatcher.of(tester.renderObject<RenderBox>(find.byType(Div)))!;
     node.requestFocus();
     await tester.pump();
     expect(node.hasPrimaryFocus, isTrue);
@@ -216,12 +216,12 @@ void main() {
 
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
-        event: ElEvent(onTap: (_) => taps++),
+        event: Event(onTap: (_) => taps++),
       ),
     );
-    expect(EventDispatcher.of(tester.renderObject<RenderBox>(find.byType(ElView))), same(dispatcher));
+    expect(EventDispatcher.of(tester.renderObject<RenderBox>(find.byType(Div))), same(dispatcher));
     expect(dispatcher.debugRetainedStates, isNot(contains('keyboard')));
     expect(BenchmarkProbe.eventTapSequenceInstantiateCount, 0);
     expect(BenchmarkProbe.eventScaleStateInstantiateCount, 0);
@@ -236,7 +236,7 @@ void main() {
     addTearDown(host.dispose);
     var doubles = 0;
     final counts = <int>[];
-    final dispatcher = host.leafDispatcher..event = ElEvent(onDoubleTap: (_) => doubles++);
+    final dispatcher = host.leafDispatcher..event = Event(onDoubleTap: (_) => doubles++);
     expect(BenchmarkProbe.eventTapSequenceInstantiateCount, 0);
 
     for (var index = 0; index < 2; index++) {
@@ -257,7 +257,7 @@ void main() {
       upTime: Duration(milliseconds: 176),
     );
     expect(dispatcher.debugRetainedStates, contains('tapSequence'));
-    dispatcher.event = ElEvent(onTap: (event) => counts.add(event.tapCount));
+    dispatcher.event = Event(onTap: (event) => counts.add(event.tapCount));
     expect(dispatcher.debugRetainedStates, isNot(contains('tapSequence')));
     host.tap(
       pointer: 4,
@@ -280,7 +280,7 @@ void main() {
     final scales = <double>[];
     var taps = 0;
     final dispatcher = host.leafDispatcher
-      ..event = ElEvent(
+      ..event = Event(
         onScaleStart: (_) => phases.add('scaleStart'),
         onScaleUpdate: (event) {
           phases.add('scaleUpdate');
@@ -300,7 +300,7 @@ void main() {
     expect(phases, ['scaleStart', 'scaleUpdate', 'scaleEnd']);
     expect(scales.single, closeTo(1.25, 1e-9));
     expect(BenchmarkProbe.eventScaleStateInstantiateCount, greaterThan(0));
-    dispatcher.event = ElEvent(onTap: (_) => taps++);
+    dispatcher.event = Event(onTap: (_) => taps++);
     expect(dispatcher.debugRetainedStates, isNot(contains('scale')));
     host.tap(pointer: 3, downTime: Duration.zero, upTime: Duration(milliseconds: 16), position: Offset(30, 30));
     await tester.pump(Duration(milliseconds: 200));
@@ -314,8 +314,8 @@ void main() {
     addTearDown(host.dispose);
     Velocity? released;
     var starts = 0;
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onHorizontalDragStart: (_) => starts++,
       onHorizontalDragEnd: (event) => released = event.velocity,
     );
@@ -349,7 +349,7 @@ void main() {
     final phases = <String>[];
     var pointer = 0;
     // 每次走完一条越过起拖距离的完整路线，返回点击、拖拽、缩放参与对象的创建次数。
-    List<int> stroke(ElEvent event) {
+    List<int> stroke(Event event) {
       dispatcher.event = event;
       BenchmarkProbe.reset();
       phases.clear();
@@ -375,7 +375,7 @@ void main() {
 
     expect(
       stroke(
-        ElEvent(
+        Event(
           onPointerDown: (_) => phases.add('pointerDown'),
           onPointerMove: (_) => phases.add('pointerMove'),
           onPointerUp: (_) => phases.add('pointerUp'),
@@ -388,11 +388,11 @@ void main() {
 
     expect(
       stroke(
-        ElEvent(
+        Event(
           onTapDown: (_) => phases.add('tapDown'),
           onTapUp: (_) => phases.add('tapUp'),
           onTap: (_) => phases.add('tap'),
-          config: ElEventConfig(tapCancelDistance: 100),
+          config: EventConfig(tapCancelDistance: 100),
         ),
       ),
       [1, 0, 0],
@@ -402,16 +402,13 @@ void main() {
 
     expect(
       stroke(
-        ElEvent(
-          onHorizontalDragStart: (_) => phases.add('dragStart'),
-          onHorizontalDragEnd: (_) => phases.add('dragEnd'),
-        ),
+        Event(onHorizontalDragStart: (_) => phases.add('dragStart'), onHorizontalDragEnd: (_) => phases.add('dragEnd')),
       ),
       [0, 1, 0],
     );
     expect(phases, ['dragStart', 'dragEnd']);
 
-    expect(stroke(ElEvent(onScaleStart: (_) => phases.add('scaleStart'), onScaleEnd: (_) => phases.add('scaleEnd'))), [
+    expect(stroke(Event(onScaleStart: (_) => phases.add('scaleStart'), onScaleEnd: (_) => phases.add('scaleEnd'))), [
       0,
       0,
       1,
@@ -420,7 +417,7 @@ void main() {
 
     expect(
       stroke(
-        ElEvent(
+        Event(
           onTap: (_) => phases.add('tap'),
           onHorizontalDragStart: (_) => phases.add('dragStart'),
           onScaleStart: (_) => phases.add('scaleStart'),
@@ -437,19 +434,19 @@ void main() {
     addTearDown(host.dispose);
     final dispatcher = host.leafDispatcher;
     final phases = <String>[];
-    dispatcher.event = ElEvent(
+    dispatcher.event = Event(
       onTapDown: (_) => phases.add('tapDown'),
       onTapCancel: (_) => phases.add('tapCancel'),
-      config: ElEventConfig(tapCancelDistance: 100),
+      config: EventConfig(tapCancelDistance: 100),
     );
     host.dispatch(PointerDownEvent(pointer: 1, position: Offset(20, 20)));
     expect(BenchmarkProbe.eventRouteTapsInstantiateCount, 1);
     expect(BenchmarkProbe.eventRouteDragsInstantiateCount, 0);
 
-    dispatcher.event = ElEvent(
+    dispatcher.event = Event(
       onTapDown: (_) => phases.add('tapDown'),
       onTapCancel: (_) => phases.add('tapCancel'),
-      config: ElEventConfig(tapCancelDistance: 100),
+      config: EventConfig(tapCancelDistance: 100),
       onHorizontalDragStart: (_) => phases.add('dragStart'),
       onHorizontalDragEnd: (_) => phases.add('dragEnd'),
     );

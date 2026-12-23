@@ -5,19 +5,19 @@
 从 `package:base_ui/base_ui.dart` 导入，给分页区域有界宽高。少量固定页用 `children`，长列表用 `.builder`。宿主创建的 `PageController` 随宿主释放，`onPageChanged` 可驱动页码或标签切换。
 
 ```dart
-ElView(
-  style: const ElStyle(height: 160),
+Div(
+  style: const Style(height: 160),
   child: ElPageView(
     onPageChanged: (index) => debugPrint('当前页：$index'),
     children: const [
-      ElView(style: ElStyle(alignment: .center), child: ElText('概览')),
-      ElView(style: ElStyle(alignment: .center), child: ElText('历史')),
+      Div(style: Style(alignment: .center), child: ElText('概览')),
+      Div(style: Style(alignment: .center), child: ElText('历史')),
     ],
   ),
 );
 ```
 
-拖动、惯性和程序翻页期间，分页宿主不屏蔽页面内容的指针命中。仅在官方分页位置的 `ScrollContext.setIgnorePointer` 入口固定传递 false，页面自身显式声明的 `ElStyle(pointerEvents: .none)` 仍然有效。
+拖动、惯性和程序翻页期间，分页宿主不屏蔽页面内容的指针命中。仅在官方分页位置的 `ScrollContext.setIgnorePointer` 入口固定传递 false，页面自身显式声明的 `Style(pointerEvents: .none)` 仍然有效。
 
 同轴 `ElScroll` 起手时已经贴边、拖动方向继续向外时，把官方 `Drag` 交给第一个仍有行程的分页祖先。接管之后直到松手都由分页响应，反向拖动也先回拖页面；松手或取消由官方分页物理收尾。该能力也适用于直接使用官方 `PageView` 的场景。
 

@@ -9,14 +9,14 @@ import '../div/support/semantics.dart';
 
 const _size = Size(300, 200);
 
-Widget _page(int index, List<int> taps) => ElView(
+Widget _page(int index, List<int> taps) => Div(
   key: ValueKey('page-$index'),
-  semantics: ElSemantics(container: true, explicitChildNodes: true, label: 'page-$index'),
-  style: ElStyle(alignment: .center),
-  child: ElView(
+  semantics: Semantics(container: true, explicitChildNodes: true, label: 'page-$index'),
+  style: Style(alignment: .center),
+  child: Div(
     key: ValueKey('button-$index'),
-    semantics: ElSemantics(container: true, mergeDescendants: true, button: true, onTap: () => taps.add(index)),
-    style: ElStyle(width: 80, height: 40),
+    semantics: Semantics(container: true, mergeDescendants: true, button: true, onTap: () => taps.add(index)),
+    style: Style(width: 80, height: 40),
     child: 'button-$index',
   ),
 );

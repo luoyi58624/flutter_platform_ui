@@ -13,7 +13,7 @@ SizedBox(
 ```
 
 - ElStackItem 的 offset 改变呈现位置，不改变兄弟布局；只调层级也可用它。
-- ElPositioned 接受数字、百分比和 ElDimension；水平 left/right/width、垂直 top/bottom/height 各最多设两个。`.fill` 四边贴 0。
+- ElPositioned 接受数字、百分比和 Dimension；水平 left/right/width、垂直 top/bottom/height 各最多设两个。`.fill` 四边贴 0。
 - 同层 zIndex 越大越靠前；负值保留布局但隐藏呈现及语义。
 - alignment 定义非定位子和缺边定位子的对齐，fit 使用官方 StackFit。
 - 默认 `clipBehavior: Clip.none`，支持溢出命中；改为裁剪会截断溢出绘制和命中。

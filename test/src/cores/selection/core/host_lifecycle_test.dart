@@ -126,10 +126,10 @@ class _ActionButton extends StatelessWidget {
   final ElMenuItem item;
 
   @override
-  Widget build(BuildContext context) => ElView(
-    event: ElEvent(onTap: item.onPressed == null ? null : (_) => item.onPressed!()),
-    child: ElView(
-      style: ElStyle(padding: const EdgeInsets.all(8)),
+  Widget build(BuildContext context) => Div(
+    event: Event(onTap: item.onPressed == null ? null : (_) => item.onPressed!()),
+    child: Div(
+      style: Style(padding: const EdgeInsets.all(8)),
       child: ElText(_name(item)),
     ),
   );
@@ -144,9 +144,9 @@ class _Appearance extends ElComponents {
   get handleBuilder => hideHandles
       ? null
       : (context, {required direction, required color, required stemLength}) => (
-          child: ElView(
+          child: Div(
             key: ValueKey('custom-${direction == .center ? "collapsed" : direction.name}'),
-            style: ElStyle(bgColor: color),
+            style: Style(bgColor: color),
           ),
           size: const Size(20, 30),
           anchor: const Offset(10, 4),
@@ -161,8 +161,8 @@ class _Appearance extends ElComponents {
     lastItems
       ..clear()
       ..addAll(items);
-    return ElView(
-      style: ElStyle(bgColor: const Color(0xFFFFFFFF)),
+    return Div(
+      style: Style(bgColor: const Color(0xFFFFFFFF)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final item in items) _ActionButton(item)]),
     );
   }
@@ -183,7 +183,7 @@ class _Harness extends StatefulWidget {
   const _Harness({super.key, required this.backend, this.transition, this.body});
 
   final _Backend backend;
-  final ValueNotifier<ElTransition?>? transition;
+  final ValueNotifier<Transition?>? transition;
   final Widget? body;
 
   @override
@@ -257,8 +257,8 @@ class _HarnessState extends State<_Harness> {
       ),
       home: withSelectionProbe(
         appearance,
-        ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        Div(
+          style: Style(alignment: Alignment.topLeft),
           child: SelectionHost(
             session: session,
             enabled: enabled,
@@ -270,12 +270,12 @@ class _HarnessState extends State<_Harness> {
             onHandleExtentsChanged: extents.add,
             child:
                 widget.body ??
-                ElView(
+                Div(
                   key: _bodyKey,
-                  style: const ElStyle(width: 320, height: 200, bgColor: Color(0xFFFFFFFF)),
+                  style: const Style(width: 320, height: 200, bgColor: Color(0xFFFFFFFF)),
                   event: session.events,
-                  child: const ElView(
-                    style: ElStyle(width: '100%', height: '100%'),
+                  child: const Div(
+                    style: Style(width: '100%', height: '100%'),
                   ),
                 ),
           ),
@@ -319,7 +319,7 @@ void main() {
       expect(state.session.dragInfoListenable.value, isNull);
       expect(state.extents.last, (start: 0.0, end: 0.0));
       await gesture.up();
-      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
       expect(tester.takeException(), isNull);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   }
@@ -356,10 +356,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.elText('copy'), findsOneWidget);
     expect(state.session.contextMenuOpen, isFalse);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   testWidgets('idle 阶段正文同步构建时更新过渡，不反向重建 SelectionHost', (tester) async {
-    final transition = ValueNotifier<ElTransition?>(null);
+    final transition = ValueNotifier<Transition?>(null);
     addTearDown(transition.dispose);
     late StateSetter rebuild;
     final bodyKey = GlobalKey();
@@ -372,8 +372,8 @@ void main() {
           key: bodyKey,
           builder: (_, update) {
             rebuild = update;
-            transition.value = ElTransition.all(Duration(milliseconds: duration));
-            return const ElView(style: ElStyle(width: 320, height: 200));
+            transition.value = Transition.all(Duration(milliseconds: duration));
+            return const Div(style: Style(width: 320, height: 200));
           },
         ),
       ),
@@ -387,7 +387,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('折叠光标只绘制一只水滴，点击独立打开工具条并回报真实热区', (tester) async {
@@ -419,7 +419,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_handles(), findsNothing);
     expect(state.extents.last, (start: 0.0, end: 0.0));
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('工具条和右键菜单共用能力，内容命令不负责关闭附属层', (tester) async {
@@ -462,7 +462,7 @@ void main() {
     expect(backend.pastes, 2);
     expect(state.session.contextMenuOpen, isFalse);
     expect(state.menuChanges, [true, false]);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('同一会话连续开关时，上一轮工具条保留的回调失效', (tester) async {
@@ -523,7 +523,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openMenu(tester);
     final unmountedCopy = state.appearance.action(ContextMenuButtonType.copy);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
     unmountedCopy();
     await tester.pump();
     expect(second.copies, 0);
@@ -549,6 +549,6 @@ void main() {
     state.actionsChanged.value++;
     await tester.pumpAndSettle();
     expect(backend.textReads, reads + 1);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

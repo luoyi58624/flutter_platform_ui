@@ -2,16 +2,16 @@ import 'package:flutter/foundation.dart' show Listenable, VoidCallback;
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../style/style.dart' show ElBorder;
-import 'view.dart' show ElRenderView, ViewStateRenderAccess;
+import '../style/style.dart' show Border;
+import 'div.dart' show RenderDiv, ViewStateRenderAccess;
 
-/// 自绘 Widget 在渲染阶段读取相邻 ElView 的外观，或订阅交互变化。
-extension type ElViewRenderObserver._(ElRenderView _host) {
-  /// 目标是 ElView 的渲染节点时返回只读观察入口。
-  static ElViewRenderObserver? from(Object? target) => target is ElRenderView ? ElViewRenderObserver._(target) : null;
+/// 自绘 Widget 在渲染阶段读取相邻 Div 的外观，或订阅交互变化。
+extension type DivRenderObserver._(RenderDiv _host) {
+  /// 目标是 Div 的渲染节点时返回只读观察入口。
+  static DivRenderObserver? from(Object? target) => target is RenderDiv ? DivRenderObserver._(target) : null;
 
   /// 当前帧绘制的边框，包括状态过渡的中间值。
-  ElBorder? get border => _host.committedResolvedStyle.box.border;
+  Border? get border => _host.committedResolvedStyle.box.border;
 
   /// 节点声明的辅助技术属性。
   SemanticsProperties? get semantics => _host.semantics?.properties;

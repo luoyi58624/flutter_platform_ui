@@ -12,8 +12,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -43,7 +43,7 @@ void main() {
           ElDocsSelection(
             enabled: false,
             controller: controller,
-            child: const ElView(child: 'alpha beta gamma', key: textKey),
+            child: const Div(child: 'alpha beta gamma', key: textKey),
           ),
         ),
       );
@@ -85,19 +85,19 @@ void main() {
 
       // 足够多的行保证可滚动。
       final rows = List<Widget>.generate(30, (index) {
-        return ElView(
-          style: ElStyle(height: 36),
-          child: ElView(
-            style: ElStyle(alignment: Alignment.centerLeft),
-            child: ElView(child: 'row $index text', key: index == 0 ? firstRowKey : ValueKey('row-$index')),
+        return Div(
+          style: Style(height: 36),
+          child: Div(
+            style: Style(alignment: Alignment.centerLeft),
+            child: Div(child: 'row $index text', key: index == 0 ? firstRowKey : ValueKey('row-$index')),
           ),
         );
       });
 
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 240, height: 120),
+          Div(
+            style: Style(width: 240, height: 120),
             child: ElDocsSelection(
               longPressHaptics: true,
               showHandles: false,

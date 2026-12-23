@@ -17,9 +17,9 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElView(
-          event: ElEvent(onTap: (_) {}),
-          style: const ElStyle(width: 400, height: 300),
+        child: Div(
+          event: Event(onTap: (_) {}),
+          style: const Style(width: 400, height: 300),
           child: '文本内容',
         ),
       ),

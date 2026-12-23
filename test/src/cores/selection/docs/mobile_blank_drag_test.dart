@@ -17,8 +17,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -40,9 +40,9 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(key: Key('top'), child: topText),
-                ElView(style: ElStyle(height: 80)), // 足够明显的两段空白
-                ElView(key: Key('bottom'), child: bottomText),
+                Div(key: Key('top'), child: topText),
+                Div(style: Style(height: 80)), // 足够明显的两段空白
+                Div(key: Key('bottom'), child: bottomText),
               ],
             ),
           ),
@@ -90,9 +90,9 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(key: Key('top'), child: topText),
-                ElView(style: ElStyle(height: 80)),
-                ElView(key: Key('bottom'), child: bottomText),
+                Div(key: Key('top'), child: topText),
+                Div(style: Style(height: 80)),
+                Div(key: Key('bottom'), child: bottomText),
               ],
             ),
           ),
@@ -133,9 +133,9 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(key: Key('top'), child: topText),
-                ElView(style: ElStyle(height: 80)),
-                ElView(key: Key('bottom'), child: bottomText),
+                Div(key: Key('top'), child: topText),
+                Div(style: Style(height: 80)),
+                Div(key: Key('bottom'), child: bottomText),
               ],
             ),
           ),

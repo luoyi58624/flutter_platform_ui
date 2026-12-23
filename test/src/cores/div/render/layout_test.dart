@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/painting.dart' as flutter show BoxShadow, TextPainter;
 import 'package:flutter/rendering.dart' show BoxHitTestResult, BoxParentData;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,16 +19,16 @@ Widget _alignedScaffoldApp(Widget child) => ElTestApp(
   ),
 );
 
-const _instant = [ElTransition.all(Duration.zero)];
+const _instant = [Transition.all(Duration.zero)];
 
 const _darkSurface = Color(0xFF1E293B);
 
 const _darkText = Color(0xFFE2E8F0);
 
-const _darkBase = ElStyle(bgColor: _darkSurface, color: _darkText);
+const _darkBase = Style(bgColor: _darkSurface, color: _darkText);
 
-Widget _box(Key key, ElStyle style) {
-  return ElView(
+Widget _box(Key key, Style style) {
+  return Div(
     key: key,
     style: style.copyWith(
       width: style.width ?? 96,
@@ -46,7 +47,7 @@ void main() {
       ),
     );
 
-    ElRenderView viewOf(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Future<void> pumpExample(WidgetTester tester, Widget child) async {
       await tester.pumpWidget(shell(child));
@@ -58,7 +59,7 @@ void main() {
       await tester.pump();
     }
 
-    bool hit(ElRenderView render, Offset position) {
+    bool hit(RenderDiv render, Offset position) {
       final result = BoxHitTestResult();
       return render.hitTest(result, position: position);
     }
@@ -68,27 +69,27 @@ void main() {
         const key = ValueKey('box-width-pixels');
         await pumpExample(
           tester,
-          const ElView(
+          const Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               width: 150,
               height: 48,
               bgColor: Color(0xFFFFFFFF),
-              boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
+              boxShadow: [flutter.BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
               borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
               padding: .symmetric(horizontal: 14),
               alignment: Alignment.center,
               transition: _instant,
               onDark: _darkBase,
-              onHover: ElStyle(width: 200, bgColor: Color(0xFF4CAF50)),
+              onHover: Style(width: 200, bgColor: Color(0xFF4CAF50)),
             ),
-            child: ElView(style: ElStyle(fontSize: 13), child: 'width 150 -> 200'),
+            child: Div(style: Style(fontSize: 13), child: 'width 150 -> 200'),
           ),
         );
 
         final render = viewOf(tester, key);
         expect(render.size, const Size(150, 48));
-        expect(render.committedResolvedStyle.box.width, const ElDimension.pixels(150));
+        expect(render.committedResolvedStyle.box.width, const Dimension.pixels(150));
         expect(render.committedResolvedStyle.box.padding, const EdgeInsets.symmetric(horizontal: 14));
 
         await hover(tester, key);
@@ -104,15 +105,15 @@ void main() {
         const key = ValueKey('box-width-auto');
         await pumpExample(
           tester,
-          const ElView(
+          const Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               height: 48,
               bgColor: Color(0xFFFFFFFF),
               alignment: Alignment.center,
               padding: .symmetric(horizontal: 14),
               transition: _instant,
-              onHover: ElStyle(width: 200, bgColor: Color(0xFF4CAF50)),
+              onHover: Style(width: 200, bgColor: Color(0xFF4CAF50)),
             ),
             child: TestBox(width: 80, height: 20),
           ),
@@ -124,23 +125,23 @@ void main() {
 
         await hover(tester, key);
         expect(render.size, const Size(200, 48));
-        expect(render.committedResolvedStyle.box.width, const ElDimension.pixels(200));
+        expect(render.committedResolvedStyle.box.width, const Dimension.pixels(200));
       });
 
       testWidgets('width percent hover: 50% -> 100% resolves against parent constraint', (tester) async {
         const key = ValueKey('box-width-percent');
         await pumpExample(
           tester,
-          const ElView(
+          const Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               width: '50%',
               height: 48,
               bgColor: Color(0xFFFFFFFF),
               alignment: Alignment.center,
               padding: .symmetric(horizontal: 14),
               transition: _instant,
-              onHover: ElStyle(width: '100%', bgColor: Color(0xFF4CAF50)),
+              onHover: Style(width: '100%', bgColor: Color(0xFF4CAF50)),
             ),
             child: TestBox(width: 20, height: 20),
           ),
@@ -148,29 +149,29 @@ void main() {
 
         final render = viewOf(tester, key);
         expect(render.size, const Size(200, 48));
-        expect(render.committedResolvedStyle.box.width, const ElDimension.percent(50));
+        expect(render.committedResolvedStyle.box.width, const Dimension.percent(50));
 
         await hover(tester, key);
         expect(render.size, const Size(400, 48));
-        expect(render.committedResolvedStyle.box.width, const ElDimension.percent(100));
+        expect(render.committedResolvedStyle.box.width, const Dimension.percent(100));
       });
 
       testWidgets('margin hover: margin is self-contained and hit-test excludes the margin band', (tester) async {
         const key = ValueKey('box-margin');
         await pumpExample(
           tester,
-          const ElView(
+          const Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               width: 100,
               height: 48,
               bgColor: Color(0xFFFFFFFF),
               margin: .zero,
               alignment: Alignment.center,
               transition: _instant,
-              onHover: ElStyle(margin: .all(8)),
+              onHover: Style(margin: .all(8)),
             ),
-            child: ElView(style: ElStyle(fontSize: 13), child: 'margin'),
+            child: Div(style: Style(fontSize: 13), child: 'margin'),
           ),
         );
 
@@ -191,14 +192,14 @@ void main() {
         const key = ValueKey('box-padding');
         await pumpExample(
           tester,
-          const ElView(
+          const Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               bgColor: Color(0xFFFFFFFF),
               padding: .all(8),
               alignment: Alignment.center,
               transition: _instant,
-              onHover: ElStyle(padding: .all(20)),
+              onHover: Style(padding: .all(20)),
             ),
             child: TestBox(width: 30, height: 10),
           ),
@@ -234,29 +235,26 @@ void main() {
           tester,
           Column(
             children: [
-              _box(scaleKey, const ElStyle(onHover: ElStyle(transform: ElTransform.scale(1.2)))),
-              _box(scaleXKey, const ElStyle(onHover: ElStyle(transform: ElTransform.scaleX(1.35)))),
-              _box(rotateKey, ElStyle(onHover: ElStyle(transform: ElTransform.rotate(math.pi / 12)))),
+              _box(scaleKey, const Style(onHover: Style(transform: Transform.scale(1.2)))),
+              _box(scaleXKey, const Style(onHover: Style(transform: Transform.scaleX(1.35)))),
+              _box(rotateKey, Style(onHover: Style(transform: Transform.rotate(math.pi / 12)))),
               _box(
                 rotateOriginKey,
-                ElStyle(onHover: ElStyle(transform: ElTransform.rotate(math.pi / 18).alignment(Alignment.topLeft))),
+                Style(onHover: Style(transform: Transform.rotate(math.pi / 18).alignment(Alignment.topLeft))),
               ),
-              _box(translateKey, const ElStyle(onHover: ElStyle(transform: ElTransform.translate(12, -8)))),
-              _box(opacityKey, const ElStyle(opacity: 1.0, onHover: ElStyle(opacity: 0.4))),
+              _box(translateKey, const Style(onHover: Style(transform: Transform.translate(12, -8)))),
+              _box(opacityKey, const Style(opacity: 1.0, onHover: Style(opacity: 0.4))),
               _box(
                 elevateKey,
-                const ElStyle(
-                  onHover: ElStyle(
-                    transform: ElTransform.translate(0, -6),
-                    boxShadow: [BoxShadow(color: Color(0x40009688), blurRadius: 24, offset: Offset(0, 12))],
+                const Style(
+                  onHover: Style(
+                    transform: Transform.translate(0, -6),
+                    boxShadow: [flutter.BoxShadow(color: Color(0x40009688), blurRadius: 24, offset: Offset(0, 12))],
                   ),
                 ),
               ),
-              _box(
-                aspectKey,
-                const ElStyle(width: 64, height: 64, aspectRatio: 1.0, onHover: ElStyle(aspectRatio: 2.0)),
-              ),
-              _box(skewKey, ElStyle(onHover: ElStyle(transform: ElTransform.skewX(math.pi / 18)))),
+              _box(aspectKey, const Style(width: 64, height: 64, aspectRatio: 1.0, onHover: Style(aspectRatio: 2.0))),
+              _box(skewKey, Style(onHover: Style(transform: Transform.skewX(math.pi / 18)))),
             ],
           ),
         );
@@ -275,18 +273,20 @@ void main() {
           await hover(tester, key);
         }
 
-        expect(viewOf(tester, scaleKey).committedResolvedStyle.box.transform, const ElTransform.scale(1.2));
-        expect(viewOf(tester, scaleXKey).committedResolvedStyle.box.transform, const ElTransform.scaleX(1.35));
-        expect(viewOf(tester, rotateKey).committedResolvedStyle.box.transform, ElTransform.rotate(math.pi / 12));
+        expect(viewOf(tester, scaleKey).committedResolvedStyle.box.transform, const Transform.scale(1.2));
+        expect(viewOf(tester, scaleXKey).committedResolvedStyle.box.transform, const Transform.scaleX(1.35));
+        expect(viewOf(tester, rotateKey).committedResolvedStyle.box.transform, Transform.rotate(math.pi / 12));
         expect(viewOf(tester, rotateOriginKey).committedResolvedStyle.box.transform!.origin, Alignment.topLeft);
-        expect(viewOf(tester, translateKey).committedResolvedStyle.box.transform, const ElTransform.translate(12, -8));
+        expect(viewOf(tester, translateKey).committedResolvedStyle.box.transform, const Transform.translate(12, -8));
         expect(viewOf(tester, opacityKey).committedResolvedStyle.box.opacity, 0.4);
         expect(
-          (viewOf(tester, elevateKey).committedResolvedStyle.box.boxShadow as List<BoxShadow>).single.blurRadius,
+          (viewOf(tester, elevateKey).committedResolvedStyle.box.boxShadow as List<flutter.BoxShadow>)
+              .single
+              .blurRadius,
           24,
         );
         expect(viewOf(tester, aspectKey).committedResolvedStyle.box.aspectRatio, 2.0);
-        expect(viewOf(tester, skewKey).committedResolvedStyle.box.transform, ElTransform.skewX(math.pi / 18));
+        expect(viewOf(tester, skewKey).committedResolvedStyle.box.transform, Transform.skewX(math.pi / 18));
       });
     });
   });
@@ -298,9 +298,9 @@ void main() {
 
     RenderBox boxOf(WidgetTester tester, Key key) => tester.renderObject(find.byKey(key));
 
-    Widget coloredBox(Key key, Size size) => ElView(
+    Widget coloredBox(Key key, Size size) => Div(
       key: key,
-      style: ElStyle(bgColor: const Color(0xFF00FF00)),
+      style: Style(bgColor: const Color(0xFF00FF00)),
       child: TestBox(width: size.width, height: size.height),
     );
 
@@ -321,9 +321,9 @@ void main() {
       Widget buildSide({required Key key, required bool useEl}) {
         if (useEl) {
           return host(
-            ElView(
+            Div(
               key: key,
-              style: ElStyle(
+              style: Style(
                 width: width,
                 height: height,
                 alignment: alignment,
@@ -358,7 +358,7 @@ void main() {
       final fl = boxOf(tester, flKey);
       expect(el.size, fl.size, reason: 'host size');
 
-      // 显式宽高 + 无 alignment：ElView 宽松子约束，叶子不必与 Container tight 拉伸一致。
+      // 显式宽高 + 无 alignment：Div 宽松子约束，叶子不必与 Container tight 拉伸一致。
       final compareLeaf = childBoxSize != null && (alignment != null || (width == null && height == null));
       if (compareLeaf) {
         final elLeaf = elChildKey.currentContext!.findRenderObject()! as RenderBox;
@@ -424,7 +424,7 @@ void main() {
   });
 
   group('内容对齐', () {
-    ElRenderView findRender(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv findRender(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Widget wrap200x100({required Widget child}) => ElTestApp(
       home: TestFrame(child: TestBox(width: 200, height: 100, child: child)),
@@ -436,12 +436,12 @@ void main() {
       await tester.pumpWidget(
         const ElTestApp(
           home: TestFrame(
-            child: ElView(
+            child: Div(
               key: outer,
-              style: ElStyle(),
-              child: ElView(
+              style: Style(),
+              child: Div(
                 key: inner,
-                style: ElStyle(width: 50, height: 30, bgColor: Color(0xffff0000)),
+                style: Style(width: 50, height: 30, bgColor: Color(0xffff0000)),
               ),
             ),
           ),
@@ -463,12 +463,12 @@ void main() {
       const inner = ValueKey('inner');
       await tester.pumpWidget(
         wrap200x100(
-          child: const ElView(
+          child: const Div(
             key: outer,
-            style: ElStyle(alignment: Alignment.center),
-            child: ElView(
+            style: Style(alignment: Alignment.center),
+            child: Div(
               key: inner,
-              style: ElStyle(width: 50, height: 30, bgColor: Color(0xffff0000)),
+              style: Style(width: 50, height: 30, bgColor: Color(0xffff0000)),
             ),
           ),
         ),
@@ -489,11 +489,11 @@ void main() {
       const inner = ValueKey('inner');
       await tester.pumpWidget(
         wrap200x100(
-          child: const ElView(
-            style: ElStyle(alignment: Alignment.bottomRight),
-            child: ElView(
+          child: const Div(
+            style: Style(alignment: Alignment.bottomRight),
+            child: Div(
               key: inner,
-              style: ElStyle(width: 50, height: 30, bgColor: Color(0xff00ff00)),
+              style: Style(width: 50, height: 30, bgColor: Color(0xff00ff00)),
             ),
           ),
         ),
@@ -510,9 +510,9 @@ void main() {
       // 默认 LTR：centerStart 等价 centerLeft → x=0
       await tester.pumpWidget(
         wrap200x100(
-          child: const ElView(
-            style: ElStyle(alignment: AlignmentDirectional.centerStart),
-            child: ElView(key: inner, style: ElStyle(width: 50, height: 30)),
+          child: const Div(
+            style: Style(alignment: AlignmentDirectional.centerStart),
+            child: Div(key: inner, style: Style(width: 50, height: 30)),
           ),
         ),
       );
@@ -525,12 +525,12 @@ void main() {
   });
 
   group('宽高比', () {
-    ElRenderView outer(WidgetTester tester) => tester.renderObjectList<ElRenderView>(find.byType(ElView)).first;
+    RenderDiv outer(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).first;
 
     group('规则 1：显式 width + aspectRatio → height 算出', () {
       testWidgets('width=200 + aspectRatio=2 → size = 200x100', (tester) async {
         await tester.pumpWidget(
-          _alignedScaffoldApp(const ElView(style: ElStyle(width: 200, aspectRatio: 2), child: TestBox())),
+          _alignedScaffoldApp(const Div(style: Style(width: 200, aspectRatio: 2), child: TestBox())),
         );
         expect(outer(tester).size, const Size(200, 100));
       });
@@ -538,8 +538,8 @@ void main() {
       testWidgets('width=160 + aspectRatio=16/9 → size = 160x90', (tester) async {
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
-              style: ElStyle(width: 160, aspectRatio: 16 / 9),
+            const Div(
+              style: Style(width: 160, aspectRatio: 16 / 9),
               child: TestBox(),
             ),
           ),
@@ -551,7 +551,7 @@ void main() {
         // child=50x50，但 width=200 + aspectRatio=2 → h=100（覆盖 contentSize.h=50）
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(style: ElStyle(width: 200, aspectRatio: 2), child: TestBox(width: 50, height: 50)),
+            const Div(style: Style(width: 200, aspectRatio: 2), child: TestBox(width: 50, height: 50)),
           ),
         );
         expect(outer(tester).size, const Size(200, 100));
@@ -562,8 +562,8 @@ void main() {
 
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
-              style: ElStyle(width: 200, aspectRatio: 2, alignment: Alignment.center),
+            const Div(
+              style: Style(width: 200, aspectRatio: 2, alignment: Alignment.center),
               child: TestBox(key: inner, width: 50, height: 30),
             ),
           ),
@@ -579,7 +579,7 @@ void main() {
     group('规则 2：显式 height + aspectRatio → width 算出', () {
       testWidgets('height=100 + aspectRatio=2 → size = 200x100', (tester) async {
         await tester.pumpWidget(
-          _alignedScaffoldApp(const ElView(style: ElStyle(height: 100, aspectRatio: 2), child: TestBox())),
+          _alignedScaffoldApp(const Div(style: Style(height: 100, aspectRatio: 2), child: TestBox())),
         );
         expect(outer(tester).size, const Size(200, 100));
       });
@@ -587,8 +587,8 @@ void main() {
       testWidgets('height=90 + aspectRatio=16/9 → size = 160x90', (tester) async {
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
-              style: ElStyle(height: 90, aspectRatio: 16 / 9),
+            const Div(
+              style: Style(height: 90, aspectRatio: 16 / 9),
               child: TestBox(),
             ),
           ),
@@ -601,8 +601,8 @@ void main() {
 
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
-              style: ElStyle(height: 100, aspectRatio: 2, alignment: Alignment.center),
+            const Div(
+              style: Style(height: 100, aspectRatio: 2, alignment: Alignment.center),
               child: TestBox(key: inner, width: 50, height: 30),
             ),
           ),
@@ -619,8 +619,8 @@ void main() {
       testWidgets('contentSize=100x50 + aspectRatio=2 → size = 100x50', (tester) async {
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
-              style: ElStyle(aspectRatio: 2),
+            const Div(
+              style: Style(aspectRatio: 2),
               child: TestBox(width: 100, height: 999), // child h 被覆盖
             ),
           ),
@@ -632,8 +632,8 @@ void main() {
         // w = 100 + padding 10*2 = 120; h = 120 / 2 = 60
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
-              style: ElStyle(padding: .all(10), aspectRatio: 2),
+            const Div(
+              style: Style(padding: .all(10), aspectRatio: 2),
               child: TestBox(width: 100, height: 200),
             ),
           ),
@@ -645,7 +645,7 @@ void main() {
     group('规则 4：都显式 + aspectRatio → ratio 被忽略', () {
       testWidgets('width=200 + height=100 + aspectRatio=10：ratio 不生效', (tester) async {
         await tester.pumpWidget(
-          _alignedScaffoldApp(const ElView(style: ElStyle(width: 200, height: 100, aspectRatio: 10), child: TestBox())),
+          _alignedScaffoldApp(const Div(style: Style(width: 200, height: 100, aspectRatio: 10), child: TestBox())),
         );
         // 如果 ratio 生效 h = 200/10 = 20；实际 h = 100（显式优先）
         expect(outer(tester).size, const Size(200, 100));
@@ -655,9 +655,7 @@ void main() {
     group('aspectRatio + min/max clamp（clamp 优先级更高）', () {
       testWidgets('width=200 + ratio=2 → h=100，但 minHeight=150 → h clamp 到 150', (tester) async {
         await tester.pumpWidget(
-          _alignedScaffoldApp(
-            const ElView(style: ElStyle(width: 200, aspectRatio: 2, minHeight: 150), child: TestBox()),
-          ),
+          _alignedScaffoldApp(const Div(style: Style(width: 200, aspectRatio: 2, minHeight: 150), child: TestBox())),
         );
         // ratio 算 h=100，但 minHeight=150 强制提升到 150
         expect(outer(tester).size, const Size(200, 150));
@@ -665,9 +663,7 @@ void main() {
 
       testWidgets('width=200 + ratio=0.5 → h=400，但 maxHeight=200 → h clamp 到 200', (tester) async {
         await tester.pumpWidget(
-          _alignedScaffoldApp(
-            const ElView(style: ElStyle(width: 200, aspectRatio: 0.5, maxHeight: 200), child: TestBox()),
-          ),
+          _alignedScaffoldApp(const Div(style: Style(width: 200, aspectRatio: 0.5, maxHeight: 200), child: TestBox())),
         );
         expect(outer(tester).size, const Size(200, 200));
       });
@@ -676,13 +672,13 @@ void main() {
     group('无 aspectRatio：行为与现有一致（无回归）', () {
       testWidgets('显式 w/h：照旧', (tester) async {
         await tester.pumpWidget(
-          _alignedScaffoldApp(const ElView(style: ElStyle(width: 200, height: 100), child: TestBox())),
+          _alignedScaffoldApp(const Div(style: Style(width: 200, height: 100), child: TestBox())),
         );
         expect(outer(tester).size, const Size(200, 100));
       });
 
       testWidgets('content 驱动：照旧', (tester) async {
-        await tester.pumpWidget(_alignedScaffoldApp(const ElView(child: TestBox(width: 100, height: 50))));
+        await tester.pumpWidget(_alignedScaffoldApp(const Div(child: TestBox(width: 100, height: 50))));
         // 按内容尺寸：无 alignment / 无显式尺寸 → hug child（不再 CSS block 撑满）。
         expect(outer(tester).size, const Size(100, 50));
       });
@@ -692,8 +688,8 @@ void main() {
       testWidgets('onHover 切 aspectRatio：触发 layout（不是 paint）', (tester) async {
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
-              style: ElStyle(width: 200, aspectRatio: 2, onHover: ElStyle(width: 200, aspectRatio: 4)),
+            const Div(
+              style: Style(width: 200, aspectRatio: 2, onHover: Style(width: 200, aspectRatio: 4)),
               child: TestBox(),
             ),
           ),
@@ -715,12 +711,12 @@ void main() {
   group('空盒自动尺寸', () {
     const targetKey = ValueKey('target');
 
-    Widget looseHost(ElStyle? style) {
+    Widget looseHost(Style? style) {
       return ElTestApp(
         home: TestFrame(
           child: TestBox(
             constraints: const BoxConstraints(maxWidth: 200, maxHeight: 100),
-            child: ElView(key: targetKey, style: style),
+            child: Div(key: targetKey, style: style),
           ),
         ),
       );
@@ -737,15 +733,15 @@ void main() {
           reason: 'dry layout 必须与真实布局一致',
         );
 
-        await tester.pumpWidget(looseHost(const ElStyle(alignment: .center)));
+        await tester.pumpWidget(looseHost(const Style(alignment: .center)));
         expect(tester.getSize(find.byKey(targetKey)), Size.zero, reason: '慢路径也不能因父级 max 自动扩张');
       });
 
       testWidgets('padding 与 minWidth/minHeight 仍决定空盒下限', (tester) async {
-        await tester.pumpWidget(looseHost(const ElStyle(padding: .all(8))));
+        await tester.pumpWidget(looseHost(const Style(padding: .all(8))));
         expect(tester.getSize(find.byKey(targetKey)), const Size(16, 16));
 
-        await tester.pumpWidget(looseHost(const ElStyle(minWidth: 40, minHeight: 30)));
+        await tester.pumpWidget(looseHost(const Style(minWidth: 40, minHeight: 30)));
         expect(tester.getSize(find.byKey(targetKey)), const Size(40, 30));
       });
 
@@ -753,7 +749,7 @@ void main() {
         await tester.pumpWidget(
           const ElTestApp(
             home: TestFrame(
-              child: TestBox(width: 200, height: 100, child: ElView(key: targetKey)),
+              child: TestBox(width: 200, height: 100, child: Div(key: targetKey)),
             ),
           ),
         );
@@ -770,14 +766,14 @@ void main() {
         await tester.pumpWidget(
           const ElTestApp(
             home: TestFrame(
-              child: ElView(
+              child: Div(
                 key: rootKey,
-                style: ElStyle(width: 200, height: 100),
-                child: ElView(
+                style: Style(width: 200, height: 100),
+                child: Div(
                   key: middleKey,
-                  child: ElView(
+                  child: Div(
                     key: leafKey,
-                    style: ElStyle(width: '50%', height: '50%'),
+                    style: Style(width: '50%', height: '50%'),
                   ),
                 ),
               ),
@@ -797,15 +793,15 @@ void main() {
           const ElTestApp(
             home: TestFrame(
               alignment: Alignment.topLeft,
-              child: ElView(
-                style: ElStyle(width: 400, height: 200),
+              child: Div(
+                style: Style(width: 400, height: 200),
                 child: UnconstrainedBox(
                   alignment: Alignment.topLeft,
-                  child: ElView(
+                  child: Div(
                     key: middleKey,
-                    child: ElView(
+                    child: Div(
                       key: leafKey,
-                      style: ElStyle(width: '50%', height: '50%'),
+                      style: Style(width: '50%', height: '50%'),
                     ),
                   ),
                 ),
@@ -828,9 +824,9 @@ void main() {
             home: TestFrame(
               child: TestBox(
                 constraints: const BoxConstraints(maxWidth: 200, maxHeight: 200),
-                child: const ElView(
+                child: const Div(
                   key: ValueKey('target'),
-                  style: ElStyle(width: '50%', height: '25%'),
+                  style: Style(width: '50%', height: '25%'),
                 ),
               ),
             ),
@@ -846,9 +842,9 @@ void main() {
             home: TestFrame(
               child: TestBox(
                 constraints: const BoxConstraints(maxWidth: 200, maxHeight: 200),
-                child: const ElView(
+                child: const Div(
                   key: ValueKey('target'),
-                  style: ElStyle(width: 80, height: '40%'),
+                  style: Style(width: 80, height: '40%'),
                 ),
               ),
             ),
@@ -862,9 +858,9 @@ void main() {
         await tester.pumpWidget(
           ElTestApp(
             home: const TestFrame(
-              child: ElView(
+              child: Div(
                 key: ValueKey('target'),
-                style: ElStyle(width: 'calc(100% - 8px)', height: 'bad'),
+                style: Style(width: 'calc(100% - 8px)', height: 'bad'),
                 child: TestBox(width: 24, height: 16),
               ),
             ),
@@ -882,16 +878,9 @@ void main() {
             home: TestFrame(
               child: TestBox(
                 constraints: const BoxConstraints(maxWidth: 300, maxHeight: 300),
-                child: const ElView(
+                child: const Div(
                   key: ValueKey('target'),
-                  style: ElStyle(
-                    width: 260,
-                    height: 10,
-                    minWidth: '20%',
-                    maxWidth: '40%',
-                    minHeight: 30,
-                    maxHeight: 90,
-                  ),
+                  style: Style(width: 260, height: 10, minWidth: '20%', maxWidth: '40%', minHeight: 30, maxHeight: 90),
                 ),
               ),
             ),
@@ -910,9 +899,9 @@ void main() {
               child: ElScroll(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  const ElView(
+                  const Div(
                     key: ValueKey('target'),
-                    style: ElStyle(width: '50%', height: 40),
+                    style: Style(width: '50%', height: 40),
                     child: TestBox(width: 20, height: 40),
                   ),
                 ],
@@ -931,12 +920,12 @@ void main() {
         await tester.pumpWidget(
           const ElTestApp(
             home: TestFrame(
-              child: ElView(
+              child: Div(
                 key: parent,
-                style: ElStyle(width: 200, height: 100),
-                child: ElView(
+                style: Style(width: 200, height: 100),
+                child: Div(
                   key: child,
-                  style: ElStyle(width: '50%', height: '50%'),
+                  style: Style(width: '50%', height: '50%'),
                 ),
               ),
             ),
@@ -953,9 +942,9 @@ void main() {
         await tester.pumpWidget(
           const ElTestApp(
             home: TestFrame(
-              child: ElView(
+              child: Div(
                 key: parent,
-                style: ElStyle(width: 200, height: 100),
+                style: Style(width: 200, height: 100),
                 child: TestBox(key: leaf, width: 40, height: 24),
               ),
             ),
@@ -973,12 +962,12 @@ void main() {
           await tester.pumpWidget(
             ElTestApp(
               home: TestFrame(
-                child: ElView(
+                child: Div(
                   key: parent,
-                  style: ElStyle(width: 200, height: 180, maxHeight: maxHeight),
-                  child: const ElView(
+                  style: Style(width: 200, height: 180, maxHeight: maxHeight),
+                  child: const Div(
                     key: child,
-                    style: ElStyle(width: 20, height: '100%'),
+                    style: Style(width: 20, height: '100%'),
                   ),
                 ),
               ),
@@ -1000,11 +989,11 @@ void main() {
         await tester.pumpWidget(
           const ElTestApp(
             home: TestFrame(
-              child: ElView(
-                style: ElStyle(width: 200, maxWidth: 120, height: 80),
-                child: ElView(
+              child: Div(
+                style: Style(width: 200, maxWidth: 120, height: 80),
+                child: Div(
                   key: child,
-                  style: ElStyle(width: '100%', height: 20),
+                  style: Style(width: '100%', height: 20),
                 ),
               ),
             ),
@@ -1014,15 +1003,15 @@ void main() {
         expect(tester.getSize(find.byKey(child)).width, 120, reason: 'maxWidth > width');
       });
 
-      testWidgets('显式 num 和 percent 在 ElStyle 字段层各自生效', (tester) async {
-        // 验证 ElStyle.width Object? 接受 num + String，不会因类型不同出错
-        const styles = [ElStyle(width: 100), ElStyle(width: '50%'), ElStyle(width: 100.5), ElStyle(width: null)];
+      testWidgets('显式 num 和 percent 在 Style 字段层各自生效', (tester) async {
+        // 验证 Style.width Object? 接受 num + String，不会因类型不同出错
+        const styles = [Style(width: 100), Style(width: '50%'), Style(width: 100.5), Style(width: null)];
         for (final s in styles) {
           await tester.pumpWidget(
             ElTestApp(
               home: TestBox(
                 constraints: const BoxConstraints(maxWidth: 200, maxHeight: 200),
-                child: ElView(key: const ValueKey('s'), style: s, child: const TestBox(width: 30, height: 30)),
+                child: Div(key: const ValueKey('s'), style: s, child: const TestBox(width: 30, height: 30)),
               ),
             ),
           );
@@ -1042,9 +1031,9 @@ void main() {
         const childKey = ValueKey('child');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(widthFactor: 0.5),
+              style: Style(widthFactor: 0.5),
               child: TestBox(key: childKey, width: 100, height: 40),
             ),
           ),
@@ -1059,9 +1048,9 @@ void main() {
         const childKey = ValueKey('child');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(heightFactor: 0.5),
+              style: Style(heightFactor: 0.5),
               child: TestBox(key: childKey, width: 100, height: 40),
             ),
           ),
@@ -1075,9 +1064,9 @@ void main() {
         const hostKey = ValueKey('host');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(widthFactor: 0.5, heightFactor: 0.5, padding: .all(10)),
+              style: Style(widthFactor: 0.5, heightFactor: 0.5, padding: .all(10)),
               child: TestBox(width: 80, height: 40),
             ),
           ),
@@ -1090,9 +1079,9 @@ void main() {
         const hostKey = ValueKey('host');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(widthFactor: 0.5, heightFactor: 0.5, alignment: .bottomRight),
+              style: Style(widthFactor: 0.5, heightFactor: 0.5, alignment: .bottomRight),
               child: TestBox(width: 100, height: 40),
             ),
           ),
@@ -1105,9 +1094,9 @@ void main() {
         const hostKey = ValueKey('host');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(width: 80, height: 30, widthFactor: 0, heightFactor: 0),
+              style: Style(width: 80, height: 30, widthFactor: 0, heightFactor: 0),
               child: TestBox(width: 100, height: 40),
             ),
           ),
@@ -1120,9 +1109,9 @@ void main() {
         const hostKey = ValueKey('host');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(widthFactor: 0.5, aspectRatio: 10),
+              style: Style(widthFactor: 0.5, aspectRatio: 10),
               child: TestBox(width: 100, height: 40),
             ),
           ),
@@ -1135,9 +1124,9 @@ void main() {
         const hostKey = ValueKey('host');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(heightFactor: 0, minHeight: 12),
+              style: Style(heightFactor: 0, minHeight: 12),
               child: TestBox(width: 100, height: 40),
             ),
           ),
@@ -1150,9 +1139,9 @@ void main() {
         const hostKey = ValueKey('host');
         await tester.pumpWidget(
           _alignedScaffoldApp(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(widthFactor: 0.5, heightFactor: 0.5),
+              style: Style(widthFactor: 0.5, heightFactor: 0.5),
               child: TestBox(width: 100, height: 40),
             ),
           ),
@@ -1177,11 +1166,11 @@ void main() {
         const childKey = ValueKey('child');
 
         Widget subject(double factor) => _alignedScaffoldApp(
-          ElView(
+          Div(
             key: hostKey,
-            style: ElStyle(
+            style: Style(
               heightFactor: factor,
-              transition: const [ElTransition.field(.heightFactor, Duration(milliseconds: 100), Curves.linear)],
+              transition: const [Transition.field(.heightFactor, Duration(milliseconds: 100), Curves.linear)],
             ),
             child: const TestBox(key: childKey, width: 100, height: 40),
           ),
@@ -1208,9 +1197,9 @@ void main() {
           const targetKey = ValueKey('percent-size');
           final horizontal = axis == Axis.horizontal;
           // 固定 child 实例，确保测到的是祖先参照变化，而不是 widget 更新附带的重排。
-          final target = ElView(
+          final target = Div(
             key: targetKey,
-            style: ElStyle(
+            style: Style(
               width: horizontal ? '50%' : 20,
               height: horizontal ? 20 : '50%',
               minWidth: generalLayout ? 1 : null,
@@ -1221,8 +1210,8 @@ void main() {
             textDirection: .ltr,
             child: TestFrame(
               alignment: .topLeft,
-              child: ElView(
-                style: ElStyle(
+              child: Div(
+                style: Style(
                   width: horizontal ? extent : 80,
                   height: horizontal ? 80 : extent,
                   minWidth: generalLayout ? 1 : null,
@@ -1244,19 +1233,19 @@ void main() {
 
     testWidgets('移除近层显式宽度后百分比回退到更远祖先参照', (tester) async {
       const targetKey = ValueKey('fallback-reference');
-      final target = ElView(
+      final target = Div(
         key: targetKey,
-        style: const ElStyle(width: '50%', height: 20),
+        style: const Style(width: '50%', height: 20),
       );
 
       Widget page(double? width) => Directionality(
         textDirection: .ltr,
         child: TestFrame(
           alignment: .topLeft,
-          child: ElView(
-            style: const ElStyle(width: 500, height: 100),
-            child: ElView(
-              style: ElStyle(width: width, height: 80),
+          child: Div(
+            style: const Style(width: 500, height: 100),
+            child: Div(
+              style: Style(width: width, height: 80),
               child: Row(mainAxisSize: .min, children: [target]),
             ),
           ),
@@ -1282,21 +1271,21 @@ void main() {
           Row(
             mainAxisSize: .min,
             children: [
-              const ElView(key: fixedKey, style: ElStyle(width: 48, height: 20)),
-              const ElView(
+              const Div(key: fixedKey, style: Style(width: 48, height: 20)),
+              const Div(
                 key: directKey,
-                style: ElStyle(width: '50%', height: 20),
+                style: Style(width: '50%', height: 20),
               ),
             ],
           ),
-          const ElView(
-            style: ElStyle(width: 200, height: 20),
+          const Div(
+            style: Style(width: 200, height: 20),
             child: Row(
               mainAxisSize: .min,
               children: [
-                ElView(
+                Div(
                   key: nestedKey,
-                  style: ElStyle(width: '50%', height: 20),
+                  style: Style(width: '50%', height: 20),
                 ),
               ],
             ),
@@ -1308,8 +1297,8 @@ void main() {
         textDirection: .ltr,
         child: TestFrame(
           alignment: .topLeft,
-          child: ElView(
-            style: ElStyle(width: width, height: 80),
+          child: Div(
+            style: Style(width: width, height: 80),
             child: contents,
           ),
         ),
@@ -1333,9 +1322,9 @@ void main() {
       home: TestFrame(alignment: Alignment.topLeft, child: child),
     );
 
-    ElRenderView renderOf(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byKey(hostKey));
+    RenderDiv renderOf(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byKey(hostKey));
 
-    Rect glyphBounds(ElRenderView render, int length) {
+    Rect glyphBounds(RenderDiv render, int length) {
       final engine = (render.content as TextEngine?)!;
       return engine
           .getBoxesForSelectionForTest(0, length)
@@ -1349,9 +1338,9 @@ void main() {
           shell(
             const TestInsets(
               padding: EdgeInsets.only(left: 30, top: 40),
-              child: ElView(
+              child: Div(
                 key: hostKey,
-                style: ElStyle(padding: EdgeInsets.fromLTRB(11, 7, 19, 13), fontSize: 18, color: Color(0xFF111111)),
+                style: Style(padding: EdgeInsets.fromLTRB(11, 7, 19, 13), fontSize: 18, color: Color(0xFF111111)),
                 child: 'geom',
               ),
             ),
@@ -1375,9 +1364,9 @@ void main() {
       testWidgets('alignment centers pure string inside padded content box', (tester) async {
         await tester.pumpWidget(
           shell(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(
+              style: Style(
                 width: 220,
                 height: 120,
                 padding: EdgeInsets.fromLTRB(10, 6, 18, 14),
@@ -1402,9 +1391,9 @@ void main() {
       testWidgets('alignment:null leaves pure string selection at contentOrigin', (tester) async {
         await tester.pumpWidget(
           shell(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(padding: EdgeInsets.fromLTRB(9, 5, 17, 11), fontSize: 16),
+              style: Style(padding: EdgeInsets.fromLTRB(9, 5, 17, 11), fontSize: 16),
               child: 'tl',
             ),
           ),
@@ -1422,9 +1411,9 @@ void main() {
       testWidgets('明确宽度内短文本按 textAlign center 使用完整内容盒', (tester) async {
         await tester.pumpWidget(
           shell(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(width: 200, padding: .fromLTRB(10, 0, 20, 0), fontSize: 16, textAlign: .center),
+              style: Style(width: 200, padding: .fromLTRB(10, 0, 20, 0), fontSize: 16, textAlign: .center),
               child: 'center',
             ),
           ),
@@ -1439,9 +1428,9 @@ void main() {
       testWidgets('明确宽度内短文本按 textAlign right 贴内容盒右边', (tester) async {
         await tester.pumpWidget(
           shell(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(width: 200, padding: .fromLTRB(10, 0, 20, 0), fontSize: 16, textAlign: .right),
+              style: Style(width: 200, padding: .fromLTRB(10, 0, 20, 0), fontSize: 16, textAlign: .right),
               child: 'right',
             ),
           ),
@@ -1456,9 +1445,9 @@ void main() {
           shell(
             const TestBox(
               width: 200,
-              child: ElView(
+              child: Div(
                 key: hostKey,
-                style: ElStyle(fontSize: 16, textAlign: .center),
+                style: Style(fontSize: 16, textAlign: .center),
                 child: 'tight',
               ),
             ),
@@ -1473,9 +1462,9 @@ void main() {
       testWidgets('auto 宽度短文本继续 hug，不因 textAlign 撑满父约束', (tester) async {
         await tester.pumpWidget(
           shell(
-            const ElView(
+            const Div(
               key: hostKey,
-              style: ElStyle(fontSize: 16, textAlign: .center),
+              style: Style(fontSize: 16, textAlign: .center),
               child: 'hug',
             ),
           ),
@@ -1492,9 +1481,9 @@ void main() {
   group('布局参考约束', () {
     TestWidgetsFlutterBinding.ensureInitialized();
 
-    ElRenderView renderViewOf(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv renderViewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
-    testWidgets('链上无提供者时百分比退回 auto：UnconstrainedBox 直接包 100% 宽 ElView', (tester) async {
+    testWidgets('链上无提供者时百分比退回 auto：UnconstrainedBox 直接包 100% 宽 Div', (tester) async {
       const targetKey = ValueKey('no-reference');
 
       await tester.pumpWidget(
@@ -1503,9 +1492,9 @@ void main() {
           child: TestFrame(
             alignment: Alignment.topLeft,
             child: UnconstrainedBox(
-              child: ElView(
+              child: Div(
                 key: targetKey,
-                style: ElStyle(width: '100%', height: 40),
+                style: Style(width: '100%', height: 40),
                 child: TestBox(width: 80, height: 20),
               ),
             ),
@@ -1527,15 +1516,15 @@ void main() {
       ),
     );
 
-    ElRenderView render(WidgetTester tester) => tester.renderObjectList<ElRenderView>(find.byType(ElView)).first;
+    RenderDiv render(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).first;
 
-    group('IntrinsicWidth：ElView 应能被宽度推导', () {
+    group('IntrinsicWidth：Div 应能被宽度推导', () {
       testWidgets('短 String 子：getMaxIntrinsicWidth 返回正值（不再是 0）', (tester) async {
         await tester.pumpWidget(
           shell(
             TestBox(
               constraints: const BoxConstraints(maxWidth: 800),
-              child: const ElView(style: ElStyle(fontSize: 14), child: 'short'),
+              child: const Div(style: Style(fontSize: 14), child: 'short'),
             ),
           ),
         );
@@ -1549,7 +1538,7 @@ void main() {
       });
 
       testWidgets('显式 width：覆盖 intrinsic', (tester) async {
-        await tester.pumpWidget(shell(const IntrinsicWidth(child: ElView(style: ElStyle(width: 120, fontSize: 14)))));
+        await tester.pumpWidget(shell(const IntrinsicWidth(child: Div(style: Style(width: 120, fontSize: 14)))));
         // 显式 width=120 应被 intrinsic 直接返回
         final r = render(tester);
         expect(r.size.width, 120);
@@ -1557,7 +1546,7 @@ void main() {
 
       testWidgets('显式 width 仍受 maxWidth 约束', (tester) async {
         await tester.pumpWidget(
-          shell(const IntrinsicWidth(child: ElView(style: ElStyle(width: 300, maxWidth: 200, height: 40)))),
+          shell(const IntrinsicWidth(child: Div(style: Style(width: 300, maxWidth: 200, height: 40)))),
         );
 
         final r = render(tester);
@@ -1569,7 +1558,7 @@ void main() {
         await tester.pumpWidget(
           shell(
             const IntrinsicWidth(
-              child: ElView(style: ElStyle(minWidth: 200, height: 40), child: TestBox(width: 50, height: 20)),
+              child: Div(style: Style(minWidth: 200, height: 40), child: TestBox(width: 50, height: 20)),
             ),
           ),
         );
@@ -1584,7 +1573,7 @@ void main() {
         await tester.pumpWidget(
           shell(
             const IntrinsicWidth(
-              child: ElView(style: ElStyle(padding: .all(10), fontSize: 14)),
+              child: Div(style: Style(padding: .all(10), fontSize: 14)),
             ),
           ),
         );
@@ -1595,29 +1584,29 @@ void main() {
 
     group('getMaxIntrinsicWidth：直接调用', () {
       testWidgets('显式 width=200 时直接返回 200', (tester) async {
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 200), child: TestBox())));
+        await tester.pumpWidget(shell(const Div(style: Style(width: 200), child: TestBox())));
         final r = render(tester);
         expect(r.getMaxIntrinsicWidth(double.infinity), 200);
         expect(r.getMinIntrinsicWidth(double.infinity), 200);
       });
 
-      testWidgets('无显式 width + 文本 child：ElView 返回 painter.maxIntrinsicWidth', (tester) async {
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(fontSize: 14), child: 'hello world')));
+      testWidgets('无显式 width + 文本 child：Div 返回 painter.maxIntrinsicWidth', (tester) async {
+        await tester.pumpWidget(shell(const Div(style: Style(fontSize: 14), child: 'hello world')));
         final r = render(tester);
         final maxW = r.getMaxIntrinsicWidth(double.infinity);
         // 'hello world' 大约 ~70px；下界宽松
         expect(maxW, greaterThan(50));
       });
 
-      testWidgets('无显式 width + TextSpan child：ElView 返回 rich text intrinsic 而不是 TextSpan.toString 宽度', (tester) async {
+      testWidgets('无显式 width + TextSpan child：Div 返回 rich text intrinsic 而不是 TextSpan.toString 宽度', (tester) async {
         const span = TextSpan(
           text: 'hello ',
           children: <InlineSpan>[TextSpan(text: 'span')],
         );
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(fontSize: 14), child: span)));
+        await tester.pumpWidget(shell(const Div(style: Style(fontSize: 14), child: span)));
 
         final r = render(tester);
-        final expectedPainter = TextPainter(text: span, textDirection: TextDirection.ltr)
+        final expectedPainter = flutter.TextPainter(text: span, textDirection: TextDirection.ltr)
           ..layout(maxWidth: double.infinity);
         addTearDown(expectedPainter.dispose);
 
@@ -1628,7 +1617,7 @@ void main() {
 
     group('getMaxIntrinsicHeight：直接调用', () {
       testWidgets('显式 height 直接返回', (tester) async {
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(height: 80), child: TestBox())));
+        await tester.pumpWidget(shell(const Div(style: Style(height: 80), child: TestBox())));
         final r = render(tester);
         expect(r.getMaxIntrinsicHeight(double.infinity), 80);
         expect(r.getMinIntrinsicHeight(double.infinity), 80);
@@ -1636,7 +1625,7 @@ void main() {
 
       testWidgets('显式 height 仍受 maxHeight 约束', (tester) async {
         await tester.pumpWidget(
-          shell(const IntrinsicHeight(child: ElView(style: ElStyle(width: 40, height: 100, maxHeight: 60)))),
+          shell(const IntrinsicHeight(child: Div(style: Style(width: 40, height: 100, maxHeight: 60)))),
         );
 
         final r = render(tester);
@@ -1645,9 +1634,7 @@ void main() {
       });
 
       testWidgets('纯 String + 受限宽度：高度根据 wrap 算出', (tester) async {
-        await tester.pumpWidget(
-          shell(const ElView(style: ElStyle(fontSize: 14), child: 'one two three four five six')),
-        );
+        await tester.pumpWidget(shell(const Div(style: Style(fontSize: 14), child: 'one two three four five six')));
         final r = render(tester);
         // 给 60px 宽度逼着换行，height 应 > 单行 14
         final h = r.getMaxIntrinsicHeight(60);
@@ -1658,12 +1645,12 @@ void main() {
     group('aspectRatio intrinsic 与 layout 规则一致', () {
       testWidgets('比例和交叉尺寸已确定时不查询子节点 intrinsic', (tester) async {
         for (final (style, width, expected) in [
-          (ElStyle(height: 80, aspectRatio: 2), true, 160.0),
-          (ElStyle(width: 200, aspectRatio: 2), false, 100.0),
+          (Style(height: 80, aspectRatio: 2), true, 160.0),
+          (Style(width: 200, aspectRatio: 2), false, 100.0),
         ]) {
           await tester.pumpWidget(
             shell(
-              ElView(
+              Div(
                 style: style,
                 child: LayoutBuilder(builder: (_, _) => TestBox(width: 10, height: 10)),
               ),
@@ -1677,7 +1664,7 @@ void main() {
       });
 
       testWidgets('height + aspectRatio 派生 intrinsic width', (tester) async {
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(height: 100, aspectRatio: 2), child: TestBox())));
+        await tester.pumpWidget(shell(const Div(style: Style(height: 100, aspectRatio: 2), child: TestBox())));
         final r = render(tester);
 
         expect(r.getMinIntrinsicWidth(double.infinity), 200);
@@ -1686,7 +1673,7 @@ void main() {
       });
 
       testWidgets('width + aspectRatio 派生 intrinsic height', (tester) async {
-        await tester.pumpWidget(shell(const ElView(style: ElStyle(width: 200, aspectRatio: 2), child: TestBox())));
+        await tester.pumpWidget(shell(const Div(style: Style(width: 200, aspectRatio: 2), child: TestBox())));
         final r = render(tester);
 
         expect(r.getMinIntrinsicHeight(double.infinity), 100);
@@ -1696,7 +1683,7 @@ void main() {
 
       testWidgets('无显式宽高 + aspectRatio 用内容 intrinsic width 推导 height', (tester) async {
         await tester.pumpWidget(
-          shell(const ElView(style: ElStyle(aspectRatio: 2), child: TestBox(width: 100, height: 999))),
+          shell(const Div(style: Style(aspectRatio: 2), child: TestBox(width: 100, height: 999))),
         );
         final r = render(tester);
 
@@ -1708,8 +1695,8 @@ void main() {
       testWidgets('aspectRatio 派生尺寸先 clamp 再加 margin', (tester) async {
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(width: 200, aspectRatio: 0.5, maxHeight: 200, margin: .symmetric(vertical: 8)),
+            const Div(
+              style: Style(width: 200, aspectRatio: 0.5, maxHeight: 200, margin: .symmetric(vertical: 8)),
               child: TestBox(),
             ),
           ),
@@ -1723,8 +1710,8 @@ void main() {
       testWidgets('height + aspectRatio 不重复叠加 padding，但会加 margin', (tester) async {
         await tester.pumpWidget(
           shell(
-            const ElView(
-              style: ElStyle(height: 100, aspectRatio: 2, padding: .all(10), margin: .symmetric(horizontal: 4)),
+            const Div(
+              style: Style(height: 100, aspectRatio: 2, padding: .all(10), margin: .symmetric(horizontal: 4)),
               child: TestBox(width: 50, height: 50),
             ),
           ),
@@ -1737,13 +1724,13 @@ void main() {
     });
 
     group('回归：现有 layout 路径不受 intrinsic 影响', () {
-      testWidgets('不被 IntrinsicWidget 包裹时 ElView 正常 layout', (tester) async {
+      testWidgets('不被 IntrinsicWidget 包裹时 Div 正常 layout', (tester) async {
         await tester.pumpWidget(
           shell(
             TestBox(
               constraints: const BoxConstraints(maxWidth: 300, maxHeight: 600),
-              child: const ElView(
-                style: ElStyle(width: 100, height: 50, bgColor: Color(0xFFFF0000)),
+              child: const Div(
+                style: Style(width: 100, height: 50, bgColor: Color(0xFFFF0000)),
                 child: TestBox(),
               ),
             ),
@@ -1761,9 +1748,9 @@ void main() {
     Widget build(TextDirection dir) => ElTestApp(
       home: Stack(
         children: [
-          ElView(
+          Div(
             key: k,
-            style: ElStyle(
+            style: Style(
               width: 100,
               height: 50,
               direction: dir,
@@ -1777,13 +1764,13 @@ void main() {
 
     testWidgets('LTR：start=左 10，内容原点 dx=10', (tester) async {
       await tester.pumpWidget(build(TextDirection.ltr));
-      final render = tester.renderObject<ElRenderView>(find.byKey(k));
+      final render = tester.renderObject<RenderDiv>(find.byKey(k));
       expect(render.contentOrigin.dx, 10);
     });
 
     testWidgets('RTL：start=右，内容原点 dx=end=30', (tester) async {
       await tester.pumpWidget(build(TextDirection.rtl));
-      final render = tester.renderObject<ElRenderView>(find.byKey(k));
+      final render = tester.renderObject<RenderDiv>(find.byKey(k));
       expect(render.contentOrigin.dx, 30);
     });
 

@@ -22,8 +22,8 @@ class Win10Layout extends StatelessWidget {
   final List<Widget> windows;
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: ElStyle(
+  Widget build(BuildContext context) => Div(
+    style: Style(
       bgColor: const Color(0xff0078d7),
       backgroundImage: wallpaper == null ? null : DecorationImage(image: wallpaper!, fit: BoxFit.cover),
     ),
@@ -31,13 +31,13 @@ class Win10Layout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ElView(
-            style: const ElStyle(clipBehavior: Clip.hardEdge),
+          child: Div(
+            style: const Style(clipBehavior: Clip.hardEdge),
             child: Stack(fit: StackFit.expand, children: [desktop, ...windows]),
           ),
         ),
-        ElView(
-          style: const ElStyle(height: taskbarHeight),
+        Div(
+          style: const Style(height: taskbarHeight),
           child: taskbar,
         ),
       ],
@@ -74,8 +74,8 @@ class Win10DesktopGrid extends StatelessWidget {
         top: (index % rows) * cellSize.height,
         width: cellSize.width,
         height: cellSize.height,
-        child: ElView(
-          style: const ElStyle(alignment: Alignment.topCenter),
+        child: Div(
+          style: const Style(alignment: Alignment.topCenter),
           child: child,
         ),
       );
@@ -91,8 +91,8 @@ class Win10DesktopGrid extends StatelessWidget {
       return ElScroll(
         scrollDirection: Axis.horizontal,
         children: [
-          ElView(
-            style: ElStyle(width: width),
+          Div(
+            style: Style(width: width),
             child: grid,
           ),
         ],

@@ -8,35 +8,35 @@ Widget _host(GlobalKey key, Widget child) => Directionality(
   textDirection: TextDirection.ltr,
   child: TestFrame(
     alignment: Alignment.topLeft,
-    child: ElView(
+    child: Div(
       key: key,
-      style: const ElStyle(vars: {'a': 1, 'b': 1}),
+      style: const Style(vars: {'a': 1, 'b': 1}),
       child: child,
     ),
   ),
 );
 
-void _setVars(ElRenderView source, {num a = 1, int b = 1}) {
-  source.style = ElStyle(vars: {'a': a, 'b': b});
+void _setVars(RenderDiv source, {num a = 1, int b = 1}) {
+  source.style = Style(vars: {'a': a, 'b': b});
 }
 
 void main() {
   test('声明和继承都区分等值数字的类型，等值同类型仍复用缓存', () {
-    final first = ElStyle(vars: {'a': 1, 'b': 2});
-    final reordered = ElStyle(vars: {'b': 2, 'a': 1});
-    final changed = ElStyle(vars: {'a': 1.0, 'b': 2});
+    final first = Style(vars: {'a': 1, 'b': 2});
+    final reordered = Style(vars: {'b': 2, 'a': 1});
+    final changed = Style(vars: {'a': 1.0, 'b': 2});
     expect(first, reordered);
     expect(first.hashCode, reordered.hashCode);
     expect(first, isNot(changed));
 
-    final parent = ElInheritedVars(first.vars!);
-    final next = ElInheritedVars(changed.vars!);
+    final parent = InheritedVars(first.vars!);
+    final next = InheritedVars(changed.vars!);
     expect(parent.merge({'a': 1}), same(parent));
     expect(parent.merge({'a': 1.0}).map['a'], isA<double>());
     expect(next.merge({'a': 1}).map['a'], isA<int>());
     expect(next.stabilize(parent), same(next));
     expect(parent.stabilize(next), same(parent));
-    final equal = ElInheritedVars(reordered.vars!);
+    final equal = InheritedVars(reordered.vars!);
     expect(equal.stabilize(parent), same(parent));
     expect(equal.hashCode, parent.hashCode);
   });
@@ -44,12 +44,12 @@ void main() {
   test('变量键按 Map 查找，集合值使用自身的相等规则', () {
     final key = [1];
     final items = <int>[];
-    final first = ElStyle(vars: {key: items});
-    expect(first, ElStyle(vars: {key: items}));
+    final first = Style(vars: {key: items});
+    expect(first, Style(vars: {key: items}));
     final otherKey = [1];
-    expect(first, isNot(ElStyle(vars: {otherKey: items})));
-    expect(first, isNot(ElStyle(vars: {key: <int>[]})));
-    expect(first, isNot(ElStyle(vars: {key: <double>[]})));
+    expect(first, isNot(Style(vars: {otherKey: items})));
+    expect(first, isNot(Style(vars: {key: <int>[]})));
+    expect(first, isNot(Style(vars: {key: <double>[]})));
   });
 
   testWidgets('仅类型变化也按键重建，其他键同时变化时仍通知', (tester) async {
@@ -65,14 +65,14 @@ void main() {
             Builder(
               builder: (context) {
                 reader = context;
-                seen.add(ElView.of(context).getVar<Object>('a'));
+                seen.add(Div.of(context).getVar<Object>('a'));
                 return TestBox(width: 0, height: 0);
               },
             ),
             Builder(
               builder: (context) {
                 otherBuilds++;
-                ElView.of(context).getVar<int>('b');
+                Div.of(context).getVar<int>('b');
                 return TestBox(width: 0, height: 0);
               },
             ),
@@ -80,18 +80,18 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<ElRenderView>(find.byKey(key));
+    final source = tester.renderObject<RenderDiv>(find.byKey(key));
     _setVars(source, a: 1.0);
     await tester.pump();
     expect(seen, [isA<int>(), isA<double>()]);
     expect(otherBuilds, 1);
-    expect(() => ElView.of(reader).getVar<int>('a'), throwsA(isA<TypeError>()));
+    expect(() => Div.of(reader).getVar<int>('a'), throwsA(isA<TypeError>()));
 
     _setVars(source, a: 1, b: 2);
     await tester.pump();
     expect(seen, [isA<int>(), isA<double>(), isA<int>()]);
     expect(otherBuilds, 2);
-    expect(ElView.of(reader).getVar<double>('a'), isA<double>());
+    expect(Div.of(reader).getVar<double>('a'), isA<double>());
   });
 
   testWidgets('子层同值覆盖仍遮蔽父层的类型变化，移除后恢复继承', (tester) async {
@@ -101,20 +101,20 @@ void main() {
     await tester.pumpWidget(
       _host(
         key,
-        ElView(
+        Div(
           key: childKey,
           child: Builder(
             builder: (context) {
-              seen.add(ElView.of(context).getVar<Object>('a'));
+              seen.add(Div.of(context).getVar<Object>('a'));
               return TestBox(width: 0, height: 0);
             },
           ),
         ),
       ),
     );
-    final parent = tester.renderObject<ElRenderView>(find.byKey(key));
-    final child = tester.renderObject<ElRenderView>(find.byKey(childKey));
-    child.style = ElStyle(vars: {'a': 1});
+    final parent = tester.renderObject<RenderDiv>(find.byKey(key));
+    final child = tester.renderObject<RenderDiv>(find.byKey(childKey));
+    child.style = Style(vars: {'a': 1});
     _setVars(parent, a: 1.0);
     await tester.pump();
     expect(seen, [isA<int>()]);
@@ -131,13 +131,13 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElView(
-          style: const ElStyle(vars: {'width': 300, 'ratio': 1.5}),
+        child: Div(
+          style: const Style(vars: {'width': 300, 'ratio': 1.5}),
           child: TestBox(key: key),
         ),
       ),
     );
-    final style = ElView.of(key.currentContext!);
+    final style = Div.of(key.currentContext!);
     expect(style.getVar<double>('width'), isA<double>().having((v) => v, 'width', 300.0));
     expect(style.getVar<Object>('width'), isA<int>());
     expect(style.getVar<double>('missing'), isNull);
@@ -159,21 +159,21 @@ void main() {
       builder: (context) {
         readerContext = context;
         builds++;
-        final style = ElView.of(context);
+        final style = Div.of(context);
         style.getVar<int>('a');
         value = style.getVar<int>('b');
         return ElText('$value');
       },
     );
     await tester.pumpWidget(_host(key, reader));
-    final source = tester.renderObject<ElRenderView>(find.byKey(key));
+    final source = tester.renderObject<RenderDiv>(find.byKey(key));
     final baseline = builds;
 
     final timestamp = tester.binding.currentSystemFrameTimeStamp;
     tester.binding.scheduleFrame();
     await tester.pump(const Duration(milliseconds: 16));
     expect(tester.binding.currentSystemFrameTimeStamp, greaterThan(timestamp));
-    expect(ElView.of(readerContext).getVar<int>('a'), 1);
+    expect(Div.of(readerContext).getVar<int>('a'), 1);
     _setVars(source, b: 2);
     await tester.pump();
 
@@ -192,7 +192,7 @@ void main() {
         Builder(
           builder: (context) {
             builds++;
-            final style = ElView.of(context);
+            final style = Div.of(context);
             style.getVar<int>('a');
             if (readB) style.getVar<int>('b');
             return const TestBox(width: 10, height: 10);
@@ -200,7 +200,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<ElRenderView>(find.byKey(key));
+    final source = tester.renderObject<RenderDiv>(find.byKey(key));
     final timestamp = tester.binding.currentSystemFrameTimeStamp;
     final baseline = builds;
 
@@ -228,7 +228,7 @@ void main() {
             rebuild = setState;
             builds++;
             if (readsVariables) {
-              final style = ElView.of(context);
+              final style = Div.of(context);
               style.getVar<int>('a');
               style.getVar<int>('b');
             }
@@ -237,7 +237,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<ElRenderView>(find.byKey(key));
+    final source = tester.renderObject<RenderDiv>(find.byKey(key));
 
     rebuild(() => readsVariables = false);
     await tester.pump(const Duration(milliseconds: 16));
@@ -267,7 +267,7 @@ void main() {
           builder: (context, setState) {
             rebuild = setState;
             builds++;
-            final style = ElView.of(context);
+            final style = Div.of(context);
             style.getVar<int>('a');
             if (readB) style.getVar<int>('b');
             return const TestBox(width: 10, height: 10);
@@ -275,7 +275,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<ElRenderView>(find.byKey(key));
+    final source = tester.renderObject<RenderDiv>(find.byKey(key));
     final baseline = builds;
 
     rebuild(() => readB = false);
@@ -300,7 +300,7 @@ void main() {
           builder: (context) {
             readerContext = context;
             builds++;
-            final style = ElView.of(context);
+            final style = Div.of(context);
             style.getVar<int>('a');
             value = style.getVar<int>('b');
             return ElText('$value');
@@ -308,11 +308,11 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<ElRenderView>(find.byKey(key));
+    final source = tester.renderObject<RenderDiv>(find.byKey(key));
     final baseline = builds;
 
     _setVars(source, a: 2);
-    expect(ElView.of(readerContext).getVar<int>('a'), 2);
+    expect(Div.of(readerContext).getVar<int>('a'), 2);
     _setVars(source, a: 3);
     await tester.pump();
     expect(builds, baseline + 1);
@@ -336,7 +336,7 @@ void main() {
           child: LayoutBuilder(
             builder: (context, constraints) {
               builds++;
-              final style = ElView.of(context);
+              final style = Div.of(context);
               style.getVar<int>('a');
               if (readB) style.getVar<int>('b');
               return const TestBox(width: 0, height: 0);
@@ -345,7 +345,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<ElRenderView>(find.byKey(key));
+    final source = tester.renderObject<RenderDiv>(find.byKey(key));
     final baseline = builds;
 
     readB = false;
@@ -378,7 +378,7 @@ void main() {
                 builder: (context) {
                   readerContext = context;
                   builds++;
-                  value = ElView.of(context).getVar<num>('a');
+                  value = Div.of(context).getVar<num>('a');
                   return ElText('$value');
                 },
               ),
@@ -399,14 +399,14 @@ void main() {
           ),
         ),
       );
-      final source = tester.renderObject<ElRenderView>(find.byKey(key));
+      final source = tester.renderObject<RenderDiv>(find.byKey(key));
       final baseline = builds;
       var ran = false;
       layoutWork.value = () {
         if (ran) return;
         ran = true;
         _setVars(source, a: next);
-        callbackValue = ElView.of(readerContext).getVar<num>('a');
+        callbackValue = Div.of(readerContext).getVar<num>('a');
         if (restore) _setVars(source);
       };
 
@@ -439,7 +439,7 @@ void main() {
       key: readerKey,
       builder: (context) {
         builds++;
-        final style = ElView.of(context);
+        final style = Div.of(context);
         style.getVar<int>('a');
         value = style.getVar<int>('b');
         return ElText('$value');
@@ -451,9 +451,9 @@ void main() {
         children: [
           for (final side in [true, false])
             Expanded(
-              child: ElView(
+              child: Div(
                 key: side ? leftKey : rightKey,
-                style: ElStyle(vars: {'a': side ? 1 : 10, 'b': side ? 1 : 10}),
+                style: Style(vars: {'a': side ? 1 : 10, 'b': side ? 1 : 10}),
                 child: side == left ? reader : const TestBox(width: 0, height: 0),
               ),
             ),
@@ -462,11 +462,11 @@ void main() {
     );
 
     await tester.pumpWidget(tree(true));
-    final left = tester.renderObject<ElRenderView>(find.byKey(leftKey));
+    final left = tester.renderObject<RenderDiv>(find.byKey(leftKey));
     _setVars(left, a: 2);
     await tester.pump();
     await tester.pumpWidget(tree(false));
-    final right = tester.renderObject<ElRenderView>(find.byKey(rightKey));
+    final right = tester.renderObject<RenderDiv>(find.byKey(rightKey));
     expect(value, 10);
     final afterMove = builds;
 

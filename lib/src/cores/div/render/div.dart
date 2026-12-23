@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show ChangeNotifier, ValueListenable, internal, visibleForTesting;
 import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide Border, BorderStyle;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart'
     show
@@ -29,7 +29,7 @@ import '../style/cascade/tick.dart';
 import '../style/damage.dart';
 import '../style/dimension.dart';
 import '../style/environment/responsive.dart' show environmentStateMask;
-import '../style/environment/theme_mode.dart' show ElThemeModeData;
+import '../style/environment/theme_mode.dart' show ThemeModeData;
 import '../style/inheritance/inheritable_node.dart';
 import '../style/internal/benchmark_probe.dart';
 import '../style/internal/bit_mask.dart';
@@ -70,8 +70,8 @@ final class CascadeBridgeChanges extends ChangeNotifier {
 
 class _ViewParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// ElView 的渲染对象 —— 盒模型 + 样式 cascade + 事件。
-class ElRenderView extends RenderBox
+/// Div 的渲染对象 —— 盒模型 + 样式 cascade + 事件。
+class RenderDiv extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
         RenderBoxContainerDefaultsMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
@@ -79,9 +79,9 @@ class ElRenderView extends RenderBox
         OverflowHitBounds
     implements InheritableNode, MouseTrackerAnnotation, EventDispatcherHost, EventFocusHost {
   /// 创建供**自定义 RenderObject 宿主**直接持有的节点（render 层正门）。
-  ElRenderView({
-    ElStyle? style,
-    ElEvent? event,
+  RenderDiv({
+    Style? style,
+    Event? event,
     this._semantics,
     Object? child,
     bool disabled = false,
@@ -104,16 +104,16 @@ class ElRenderView extends RenderBox
   // 级联快照与副作用由宿主持有，避免每个节点分配只作转发的 Engine/Host。
   // 动画、文本和绘制资源分别按需创建，不增加常规空盒的实例负担。
 
-  ElStyle? _style;
+  Style? _style;
 
-  ElResolvedStyle _committedResolved = ElResolvedStyle.initial;
+  ResolvedStyle _committedResolved = ResolvedStyle.initial;
 
-  ElResolvedStyle _targetResolved = ElResolvedStyle.initial;
+  ResolvedStyle _targetResolved = ResolvedStyle.initial;
 
-  ElResolvedStyle? _parentResolved;
+  ResolvedStyle? _parentResolved;
 
-  ElRenderView? _styleParent;
-  Set<ElRenderView>? _styleChildren;
+  RenderDiv? _styleParent;
+  Set<RenderDiv>? _styleChildren;
 
   // Portal 保留逻辑祖先，captureAll 保留主题；渲染继承直接沿这条父链传播，
   // 无需把已解析样式捕获成另一份声明，也不为普通节点创建订阅。
@@ -121,7 +121,7 @@ class ElRenderView extends RenderBox
 
   /// 绑定逻辑样式祖先；仅跨渲染树的节点登记额外继承关系。
   @internal
-  void setStyleParent(ElRenderView? value) {
+  void setStyleParent(RenderDiv? value) {
     if (identical(_styleParent, value)) return;
     _styleParent?._styleChildren?.remove(this);
     _styleParent = value;
@@ -130,7 +130,7 @@ class ElRenderView extends RenderBox
 
   void _syncStyleParent() {
     final source = _styleParent;
-    if (source != null && !identical(source, _findAncestor<ElRenderView>())) {
+    if (source != null && !identical(source, _findAncestor<RenderDiv>())) {
       (source._styleChildren ??= {}).add(this);
     }
     _parentResolved = _inheritedParent?.committedResolvedStyle;
@@ -145,7 +145,7 @@ class ElRenderView extends RenderBox
   bool? _deferredCascadeRequested;
 
   /// 主题切换当帧的统一过渡参数，帧末清除。
-  ElThemeModeData? _pendingThemeTransition;
+  ThemeModeData? _pendingThemeTransition;
 
   // --- 状态 -----------------------------------------------------------------
 
@@ -241,7 +241,7 @@ class ElRenderView extends RenderBox
   bool get _hasActiveAnimations => _animDriver?.hasActiveAnimations ?? false;
 
   /// keyframe 动画运行时（CSS animations 通道，与 transition driver 并列）。
-  /// 懒建：仅声明过 `ElStyle.animation` 的节点付这次分配。
+  /// 懒建：仅声明过 `Style.animation` 的节点付这次分配。
   KeyframeRunner? _keyframeRunner;
 
   /// cascade 前对齐 keyframe 声明表，返回本轮的钉住掩码（0 = 无动画）。
@@ -341,7 +341,7 @@ class ElRenderView extends RenderBox
   Size _layoutContent(
     BoxConstraints constraints,
     Offset contentOrigin, {
-    ElResolvedStyle? resolvedOverride,
+    ResolvedStyle? resolvedOverride,
     bool widthIsDefinite = false,
     bool dry = false,
   }) {
@@ -403,7 +403,7 @@ class ElRenderView extends RenderBox
   bool _includeFocusSemantics = false;
   bool _focusableForSemantics = false;
   bool _focusedForSemantics = false;
-  ElSemantics? _semantics;
+  Semantics? _semantics;
 
   int _debugLayoutCount = 0;
 
@@ -415,14 +415,14 @@ class ElRenderView extends RenderBox
   /// 表示所在主题作用域正在切换明暗，本帧的样式变化统一使用它的过渡参数。
   @internal
   void updateWidgetConfiguration({
-    required ElRenderView? styleParent,
-    required ElStyle? style,
-    required ElEvent? event,
-    required ElSemantics? semantics,
+    required RenderDiv? styleParent,
+    required Style? style,
+    required Event? event,
+    required Semantics? semantics,
     required bool disabled,
     required bool selected,
     required int environmentStates,
-    required ElThemeModeData? themeSwitch,
+    required ThemeModeData? themeSwitch,
   }) {
     if (themeSwitch != null) _markThemeTransition(themeSwitch);
     final selectedChanged = _stateHas(ViewState.selected) != selected;
@@ -460,11 +460,11 @@ class ElRenderView extends RenderBox
   }
 
   /// 当前样式。
-  ElStyle? get style => _style;
+  Style? get style => _style;
 
   /// 样式推送通道（element updateRenderObject / 宿主共用）：identical 早退，
   /// 变更进 cascade diff，命中 transitions 的字段走补间。
-  set style(ElStyle? value) {
+  set style(Style? value) {
     if (identical(_style, value)) return;
     _explicitInheritedMaskCache = null;
     if (_style == value) {
@@ -491,7 +491,7 @@ class ElRenderView extends RenderBox
   }
 
   /// 样式更新后清理已移除的悬停和按压变体状态，焦点状态由 Element 同步节点时维护。
-  void _clearStaleVariantStates(ElStyle? oldStyle, ElStyle? newStyle) {
+  void _clearStaleVariantStates(Style? oldStyle, Style? newStyle) {
     // 焦点节点稍后由 Element 同步，保留旧焦点位才能在撤掉入口时送出失焦并清理键盘按压。
     final focusStates =
         (1 << ViewState.focused.index) | (1 << ViewState.focusVisible.index) | (1 << ViewState.focusWithin.index);
@@ -516,7 +516,7 @@ class ElRenderView extends RenderBox
   /// 穿过普通 Render 节点，找到最近的目标后代后停止下钻。
   void _visitNearestDescendants<T>(void Function(T) visitor) {
     void visit(RenderObject child) {
-      if (child is ElRenderView && child._styleParent != null && !identical(child._styleParent, this)) return;
+      if (child is RenderDiv && child._styleParent != null && !identical(child._styleParent, this)) return;
       if (child is T) {
         visitor(child as T);
       } else {
@@ -525,7 +525,7 @@ class ElRenderView extends RenderBox
     }
 
     visitChildren(visit);
-    for (final child in _styleChildren?.toList(growable: false) ?? const <ElRenderView>[]) {
+    for (final child in _styleChildren?.toList(growable: false) ?? const <RenderDiv>[]) {
       if (child.attached && child is T) visitor(child as T);
     }
   }
@@ -553,11 +553,11 @@ class ElRenderView extends RenderBox
   // --- event 接入 ----------------------------------------------------------
 
   /// 当前事件配置。
-  ElEvent? get event => _eventDispatcher?.event;
+  Event? get event => _eventDispatcher?.event;
 
   /// 事件配置推送（element / 宿主共用）：非 null 懒建 dispatcher 并绑定；
   /// 置 null 后由内部焦点宿主按需回收派发器。
-  set event(ElEvent? value) {
+  set event(Event? value) {
     final current = _eventDispatcher?.event;
     if (identical(current, value)) return;
     if (value == null) {
@@ -570,17 +570,17 @@ class ElRenderView extends RenderBox
     }
     // 同构闭包换值零失效；事件光标变化由 dispatcher 调度鼠标刷新。
     // 事件配置不影响 layer 结构与合成需求（合成位由
-    // backdropFilter/filter 单独承担），内联 ElEvent 每次 rebuild 新实例
+    // backdropFilter/filter 单独承担），内联 Event 每次 rebuild 新实例
     // 走到这里不该付脏位上溯。dispatcher 从无到有由 [_ensureEventDispatcher]
     // 统一补 paint 失效。
     _ensureEventDispatcher().event = value;
   }
 
   /// 当前语义配置。
-  ElSemantics? get semantics => _semantics;
+  Semantics? get semantics => _semantics;
 
   /// 语义配置推送，变更标 semantics 脏。
-  set semantics(ElSemantics? value) {
+  set semantics(Semantics? value) {
     if (_semantics == value) return;
     _semantics = value;
     markNeedsSemanticsUpdate();
@@ -630,9 +630,9 @@ class ElRenderView extends RenderBox
     return _containsClipRRectForHitTest(local);
   }
 
-  Offset _resolveEventLocalPosition(RenderBox target, Offset globalPosition, ElPositionedEventDetails? callback) {
-    if (target is ElRenderView) {
-      if (callback is ElFocusEventDetails) {
+  Offset _resolveEventLocalPosition(RenderBox target, Offset globalPosition, PositionedEventDetails? callback) {
+    if (target is RenderDiv) {
+      if (callback is FocusEventDetails) {
         return callback.localPosition + target._contentOrigin;
       }
       return target.eventLocalPositionFromGlobal(globalPosition);
@@ -641,7 +641,7 @@ class ElRenderView extends RenderBox
   }
 
   /// 从 Element 层转发聚焦节点收到的键盘事件。
-  ElKeyEventDetails? dispatchKeyEvent(KeyEvent event) => _ensureEventDispatcher().notifyKeyEvent(event);
+  KeyEventDetails? dispatchKeyEvent(KeyEvent event) => _ensureEventDispatcher().notifyKeyEvent(event);
 
   /// Element 层请求点击聚焦前写入本次 pointer 全局坐标。
   void rememberFocusEventPosition(Offset globalPosition, Offset localPosition) {
@@ -650,15 +650,15 @@ class ElRenderView extends RenderBox
 
   Offset _focusLocalPositionForPointer() {
     final box = _committedResolved.box;
-    final width = ElDimension.parse(box.width)?.resolve(_boxSize.width);
-    final height = ElDimension.parse(box.height)?.resolve(_boxSize.height);
+    final width = Dimension.parse(box.width)?.resolve(_boxSize.width);
+    final height = Dimension.parse(box.height)?.resolve(_boxSize.height);
     if (width != null && height != null) {
       return Offset(width / 2, height / 2);
     }
     return _boxSize.center(Offset.zero);
   }
 
-  /// ElEvent 使用内容盒坐标作为 localPosition，和样式声明的 width/height 对齐。
+  /// Event 使用内容盒坐标作为 localPosition，和样式声明的 width/height 对齐。
   Offset eventLocalPositionFromGlobal(Offset globalPosition) {
     final position = globalToLocal(globalPosition) - _contentOrigin;
     return _pixelShift == Offset.zero ? position : position - _pixelShift;
@@ -733,7 +733,7 @@ class ElRenderView extends RenderBox
     _reresolve();
   }
 
-  /// 设置自身明暗状态，供直接持有节点的宿主使用；[ElView] 由主题作用域驱动。
+  /// 设置自身明暗状态，供直接持有节点的宿主使用；[Div] 由主题作用域驱动。
   void setDark(bool v) {
     final dark = 1 << ViewState.dark.index;
     syncEnvironmentStates((_stateBits & environmentStateMask & ~dark) | (v ? dark : 0));
@@ -754,7 +754,7 @@ class ElRenderView extends RenderBox
   }
 
   // 同帧 Widget 重建也使用主题过渡，帧末清理。
-  void _markThemeTransition(ElThemeModeData value) {
+  void _markThemeTransition(ThemeModeData value) {
     if (!_transitionsEnabled) return;
     _pendingThemeTransition = value;
     if (_pendingThemeClearScheduled) return;
@@ -774,7 +774,7 @@ class ElRenderView extends RenderBox
   /// 改变时可在同一持焦节点上更新，失焦随 focus 位一起清零。
   void setFocus(
     bool v, {
-    ElFocusReason reason = ElFocusReason.programmatic,
+    FocusReason reason = FocusReason.programmatic,
     Offset? globalPosition,
     Offset? localPosition,
     bool focusVisible = false,
@@ -878,7 +878,7 @@ class ElRenderView extends RenderBox
 
   void _onAnimTick() {
     final driver = _animDriver!;
-    final fieldValues = <ElTransitionField, Object?>{};
+    final fieldValues = <TransitionField, Object?>{};
     var themeAnimationMask = FieldMask.empty;
     for (final field in driver.activeFields) {
       final anim = driver.animationOf(field);
@@ -897,7 +897,7 @@ class ElRenderView extends RenderBox
     _commitResolved(next, changedMask, themeAnimationMask: themeAnimationMask);
   }
 
-  void _commitResolved(ElResolvedStyle value, FieldMask changedMask, {FieldMask themeAnimationMask = FieldMask.empty}) {
+  void _commitResolved(ResolvedStyle value, FieldMask changedMask, {FieldMask themeAnimationMask = FieldMask.empty}) {
     if (!identical(_committedResolved, value)) {
       final oldCommitted = _committedResolved;
       final oldInheritedBox = oldCommitted.inheritedBox;
@@ -943,14 +943,14 @@ class ElRenderView extends RenderBox
   /// backdropFilter 会创建 `BackdropFilterLayer`、filter 会创建
   /// `ImageFilterLayer`，开关变化时需要刷新合成位。
   void _markCompositingBitsIfBackdropChanged(FieldMask changedMask) {
-    if (FieldMask.has(changedMask, ElTransitionField.transform.index) ||
-        FieldMask.has(changedMask, ElTransitionField.transformOrigin.index) ||
-        FieldMask.has(changedMask, ElTransitionField.clipPath.index) ||
-        FieldMask.has(changedMask, ElTransitionField.clipBehavior.index)) {
+    if (FieldMask.has(changedMask, TransitionField.transform.index) ||
+        FieldMask.has(changedMask, TransitionField.transformOrigin.index) ||
+        FieldMask.has(changedMask, TransitionField.clipPath.index) ||
+        FieldMask.has(changedMask, TransitionField.clipBehavior.index)) {
       _publishVisualGeometryChanged();
     }
-    if (FieldMask.has(changedMask, ElTransitionField.backdropFilter.index) ||
-        FieldMask.has(changedMask, ElTransitionField.filter.index)) {
+    if (FieldMask.has(changedMask, TransitionField.backdropFilter.index) ||
+        FieldMask.has(changedMask, TransitionField.filter.index)) {
       markNeedsCompositingBitsUpdate();
     }
   }
@@ -960,7 +960,7 @@ class ElRenderView extends RenderBox
   // --- InheritableNode -----------------------------------------------------
 
   @override
-  ElResolvedStyle get committedResolvedStyle => _committedResolved;
+  ResolvedStyle get committedResolvedStyle => _committedResolved;
 
   TextStyle get _buildTextStyle =>
       TextStyleAdapter.fromInheritedText(_committedResolved.inheritedText, options: _style?.textOptions);
@@ -986,7 +986,7 @@ class ElRenderView extends RenderBox
   void _repaintSelectedDescendants() {
     final participant = selectionParticipantOf(this);
     if (participant != null && participant.currentSelectionRange != null) participant.markNeedsPaint();
-    _visitNearestDescendants<ElRenderView>((child) => child._repaintSelectedDescendants());
+    _visitNearestDescendants<RenderDiv>((child) => child._repaintSelectedDescendants());
   }
 
   /// 样式声明变化时失效，传播全程只使用这一份显式字段位图。
@@ -1000,7 +1000,7 @@ class ElRenderView extends RenderBox
 
   /// 沿用旧变量继承通道，从新父表重建并在有效值相等时截断传播。
   @override
-  void reresolveVarsFromInheritance(ElResolvedStyle? newParentResolved) {
+  void reresolveVarsFromInheritance(ResolvedStyle? newParentResolved) {
     if (!attached) return;
     if (!identical(_parentResolved, newParentResolved)) {
       _parentResolved = newParentResolved;
@@ -1009,7 +1009,7 @@ class ElRenderView extends RenderBox
       _reresolve();
       return;
     }
-    final parentVars = newParentResolved?.inheritedVars ?? ElInheritedVars.empty;
+    final parentVars = newParentResolved?.inheritedVars ?? InheritedVars.empty;
     final newVars = parentVars.merge(_style?.vars);
     final oldVars = _committedResolved.inheritedVars;
     if (identical(newVars, oldVars) || newVars == oldVars) return;
@@ -1027,7 +1027,7 @@ class ElRenderView extends RenderBox
 
   @override
   FieldMask reresolveFromInheritance(
-    ElResolvedStyle? newParentResolved,
+    ResolvedStyle? newParentResolved,
     FieldMask changedMask, {
     FieldMask inheritedThemeAnimationMask = FieldMask.empty,
   }) {
@@ -1075,12 +1075,12 @@ class ElRenderView extends RenderBox
   double computeMaxIntrinsicHeight(double width) => _measureIntrinsic(width, width: false, isMin: false);
 
   /// 将 width / height 的 auto 端点冻结为真实 used-size，供 transition 连续插值。
-  double? _resolveLengthSnapshot(ElTransitionField field) {
+  double? _resolveLengthSnapshot(TransitionField field) {
     if (!attached || !hasSize) return null;
-    if (field != ElTransitionField.width && field != ElTransitionField.height) return null;
+    if (field != TransitionField.width && field != TransitionField.height) return null;
     final spec = FieldSpecs.of(field);
     if (spec.read(_committedResolved) == null) {
-      return field == ElTransitionField.width ? _boxSize.width : _boxSize.height;
+      return field == TransitionField.width ? _boxSize.width : _boxSize.height;
     }
     // explicit → auto 的终点依赖更新后的 child、目标样式与父约束。style setter
     // 发生在 child update 之前，此处只登记；同帧真实 layout 会一次性测出终点。
@@ -1097,11 +1097,11 @@ class ElRenderView extends RenderBox
 
     final driver = _animDriver;
     if (driver == null) return;
-    final widthAnimation = FieldMask.has(pending, ElTransitionField.width.index)
-        ? driver.animationOf(ElTransitionField.width)
+    final widthAnimation = FieldMask.has(pending, TransitionField.width.index)
+        ? driver.animationOf(TransitionField.width)
         : null;
-    final heightAnimation = FieldMask.has(pending, ElTransitionField.height.index)
-        ? driver.animationOf(ElTransitionField.height)
+    final heightAnimation = FieldMask.has(pending, TransitionField.height.index)
+        ? driver.animationOf(TransitionField.height)
         : null;
     final needsWidth = widthAnimation != null && widthAnimation.to == null && _targetResolved.box.width == null;
     final needsHeight = heightAnimation != null && heightAnimation.to == null && _targetResolved.box.height == null;
@@ -1111,14 +1111,14 @@ class ElRenderView extends RenderBox
     // 一次，故目标测量产生的 child offset/size 不会泄漏到本帧输出。
     final autoSize = _layoutBoxSizeForResolved(_targetResolved, committed);
     if (needsWidth) {
-      driver.resolveDeferredLengthSnapshot(ElTransitionField.width, autoSize.width);
+      driver.resolveDeferredLengthSnapshot(TransitionField.width, autoSize.width);
     }
     if (needsHeight) {
-      driver.resolveDeferredLengthSnapshot(ElTransitionField.height, autoSize.height);
+      driver.resolveDeferredLengthSnapshot(TransitionField.height, autoSize.height);
     }
   }
 
-  _BoxLayout _prepareLayout(ElResolvedStyle resolved, BoxConstraints constraints) => _BoxLayout.resolve(
+  _BoxLayout _prepareLayout(ResolvedStyle resolved, BoxConstraints constraints) => _BoxLayout.resolve(
     resolved,
     constraints,
     availableWidth: _availableWidthFor,
@@ -1190,11 +1190,11 @@ class ElRenderView extends RenderBox
     return _usesRelativeLength(box.height) || _usesRelativeLength(box.minHeight) || _usesRelativeLength(box.maxHeight);
   }
 
-  static bool _usesRelativeLength(ElDimension? value) =>
-      value?.kind == ElLengthKind.percent || value?.kind == ElLengthKind.calc;
+  static bool _usesRelativeLength(Dimension? value) =>
+      value?.kind == LengthKind.percent || value?.kind == LengthKind.calc;
 
   /// auto 终点必须测量真实子树；临时参照和富文本上下文在测量后恢复。
-  Size _layoutBoxSizeForResolved(ElResolvedStyle resolved, _BoxLayout committed) {
+  Size _layoutBoxSizeForResolved(ResolvedStyle resolved, _BoxLayout committed) {
     final metrics = _prepareLayout(resolved, constraints);
     _applyLayoutReference(metrics.referenceWidth, metrics.referenceHeight);
     try {
@@ -1357,7 +1357,7 @@ class ElRenderView extends RenderBox
   bool get _usesCompositedOpacity => _resolveOpacity(_committedResolved).layer < 255;
 
   /// 内容与宿主层只允许一方应用半透明。全透明及滤镜路径由绘制控制器处理。
-  ({int content, int layer}) _resolveOpacity(ElResolvedStyle style) {
+  ({int content, int layer}) _resolveOpacity(ResolvedStyle style) {
     final box = style.box;
     const none = (content: 255, layer: 255);
     if (box.opacity == null || box.filter != null || box.backdropFilter != null) return none;
@@ -1372,7 +1372,7 @@ class ElRenderView extends RenderBox
     return (content: 255, layer: alpha);
   }
 
-  void _syncCompositedOpacity(ElResolvedStyle oldResolved, ElResolvedStyle newResolved) {
+  void _syncCompositedOpacity(ResolvedStyle oldResolved, ResolvedStyle newResolved) {
     final oldAlpha = _resolveOpacity(oldResolved).layer;
     final newAlpha = _resolveOpacity(newResolved).layer;
     if (oldAlpha == newAlpha) return;
@@ -1400,7 +1400,7 @@ class ElRenderView extends RenderBox
   /// 键 = 最终解析 box 的 identity（与 [_PaintController] 内部 op 位缓存同一
   /// 不变量：identity 变 ⇔ 值变）。仅在控制器**尚未分配**时使用——虚拟滚动
   /// 的纯文本 / 裸容器行走此路径，整个生命周期不为 paint 编排付一次分配。
-  ElResolvedBox? _zeroPaintOpsFor;
+  ResolvedBox? _zeroPaintOpsFor;
 
   // 命中、裁剪和语义共用绘制边界。布局和变换中心仍使用原始尺寸。
   ({Offset shift, Size size})? _pixelSnap;
@@ -1589,11 +1589,11 @@ class ElRenderView extends RenderBox
     return hitTarget;
   }
 
-  /// 本节点解析后的 `pointer-events` 是否为 [ElPointerEvents.none]。
+  /// 本节点解析后的 `pointer-events` 是否为 [PointerEvents.none]。
   ///
-  /// 继承值经 cascade 落进 committed（未声明跟随最近 El 祖先），hitTest 期
+  /// 继承值经 cascade 落进 committed（未声明跟随最近 Div 祖先），hitTest 期
   /// 实时读取——无需任何 damage 通道，变化帧结束后 MouseTracker 重命中即生效。
-  bool get _pointerEventsNone => _committedResolved.inheritedBox.pointerEvents == ElPointerEvents.none;
+  bool get _pointerEventsNone => _committedResolved.inheritedBox.pointerEvents == PointerEvents.none;
 
   /// 子树命中入口（禁用与 `pointer-events` 闸门）。
   bool _hitTestChildrenGated(BoxHitTestResult result, Offset position) {
@@ -1605,7 +1605,7 @@ class ElRenderView extends RenderBox
     var reEnabled = false;
     for (final entry in probe.path) {
       final target = entry.target;
-      if (target is ElRenderView && !target._pointerEventsNone) {
+      if (target is RenderDiv && !target._pointerEventsNone) {
         reEnabled = true;
         break;
       }
@@ -1797,7 +1797,7 @@ class ElRenderView extends RenderBox
     super.attach(owner);
     _eventDispatcher?.attach();
     final source = _styleParent;
-    if (source != null && !identical(source, _findAncestor<ElRenderView>())) {
+    if (source != null && !identical(source, _findAncestor<RenderDiv>())) {
       (source._styleChildren ??= {}).add(this);
     }
     _parentResolved = _inheritedParent?.committedResolvedStyle;
@@ -1813,10 +1813,10 @@ class ElRenderView extends RenderBox
     if (firstAttach) _maybeStartEnterTransitions();
   }
 
-  /// `ElStyle.starting`（CSS `@starting-style` 等价）：首次挂载帧以
+  /// `Style.starting`（CSS `@starting-style` 等价）：首次挂载帧以
   /// starting 声明值为起点、向 committed 基值启动 transition。
   ///
-  /// 规则见 [ElStyle.starting] 文档：仅 effective transitions 覆盖的非离散
+  /// 规则见 [Style.starting] 文档：仅 effective transitions 覆盖的非离散
   /// 字段生效；保留节点重挂不重播。
   void _maybeStartEnterTransitions() {
     final starting = _style?.starting;
@@ -1825,7 +1825,7 @@ class ElRenderView extends RenderBox
     if (startingValues.isEmpty) return;
 
     final state = _stateBits;
-    Map<ElTransitionField, Object?>? pinValues;
+    Map<TransitionField, Object?>? pinValues;
     for (final entry in startingValues.entries) {
       final field = entry.key;
       final spec = FieldSpecs.of(field);
@@ -1846,7 +1846,7 @@ class ElRenderView extends RenderBox
         delay: transition.delay,
       );
       _ensureAnimDriver().startAnimation(animation);
-      (pinValues ??= <ElTransitionField, Object?>{})[field] = startValue;
+      (pinValues ??= <TransitionField, Object?>{})[field] = startValue;
     }
     if (pinValues == null) return;
     // 首帧钉在 starting 值（CSS：过渡进度 0 的视觉即起始样式）。
@@ -1913,7 +1913,7 @@ class ElRenderView extends RenderBox
 
 /// 仅供渲染测试显式导入。不要通过模块入口导出测试探针或可变的绘制控制器。
 @visibleForTesting
-extension ViewRenderTestAccess on ElRenderView {
+extension ViewRenderTestAccess on RenderDiv {
   /// 仅读取当前缓存的标识和计数，不触发控制器创建。
   ({
     Object? bgImagePainter,
@@ -1933,7 +1933,7 @@ extension ViewRenderTestAccess on ElRenderView {
   }
 
   /// 级联的目标样式，不是过渡过程中的采样值。
-  ElResolvedStyle get targetStyleForTest => _targetResolved;
+  ResolvedStyle get targetStyleForTest => _targetResolved;
 
   /// 当前有无正在运行的样式动画。
   bool get hasActiveAnimationsForTest => _hasActiveAnimations;
@@ -1947,7 +1947,7 @@ extension ViewRenderTestAccess on ElRenderView {
 
 /// 连接视图渲染状态与组件实现，供主题桥等组件使用。
 @internal
-extension ViewStateRenderAccess on ElRenderView {
+extension ViewStateRenderAccess on RenderDiv {
   /// 订阅 committed 继承值与状态变化。
   CascadeBridgeChanges ensureCascadeBridgeChanges() => _cascadeBridgeChanges ??= CascadeBridgeChanges();
 
@@ -1959,7 +1959,7 @@ extension ViewStateRenderAccess on ElRenderView {
   }
 
   /// 内容实际需要混入前景的 alpha。合成层处理时保持原色，不改写继承样式。
-  int contentAlpha(ElResolvedStyle style) => _resolveOpacity(style).content;
+  int contentAlpha(ResolvedStyle style) => _resolveOpacity(style).content;
 
   /// 只登记基于已提交正文样式的构建依赖。
   TextStyle readTextStyleForBuild(Element reader) {
@@ -1972,7 +1972,7 @@ extension ViewStateRenderAccess on ElRenderView {
   /// 沿样式父链逐项补齐选区颜色，构建时登记实际读取的宿主。
   OnSelectionPaint resolveSelectionPaint({Element? reader}) {
     Color? background, foreground;
-    for (ElRenderView? source = this; source != null; source = source.internalStyleParent) {
+    for (RenderDiv? source = this; source != null; source = source.internalStyleParent) {
       final paint = source._localSelectionPaint;
       if (reader != null) {
         final dependencies = source._selectionBuildDeps ??= VarsBuildDependents({
@@ -1988,7 +1988,7 @@ extension ViewStateRenderAccess on ElRenderView {
   }
 
   /// 官方主题桥重放指定明暗轴时沿用实际级联父链，包含 Portal 的逻辑祖先。
-  ElRenderView? get internalStyleParent => _styleParent ?? _findAncestor<ElRenderView>();
+  RenderDiv? get internalStyleParent => _styleParent ?? _findAncestor<RenderDiv>();
 
   /// 按键登记订阅，未定义的变量也要订阅，以便首次赋值后通知读者。
   Object? readVariableForBuild(Element reader, Object key) {

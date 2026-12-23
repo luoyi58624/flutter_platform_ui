@@ -1,8 +1,8 @@
 import '../../../official_widgets.dart';
-import '../../div/style/style.dart' show ElTransition;
+import '../../div/style/style.dart' show Transition;
 
 /// 选区控件在自己的显示和退场路径上使用同一份根样式时序。
-extension SelectionTransitionTiming on ElTransition {
+extension SelectionTransitionTiming on Transition {
   Duration get totalDuration =>
       (duration > Duration.zero ? duration : Duration.zero) + (delay > Duration.zero ? delay : Duration.zero);
 

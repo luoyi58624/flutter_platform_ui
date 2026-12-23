@@ -11,7 +11,7 @@ import '../../components/index.dart' show ElComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart';
 import '../div/focus/keep_focus.dart' show KeepFocusScope;
-import '../div/render/view.dart' show ElRenderView, ViewStateRenderAccess;
+import '../div/render/div.dart' show RenderDiv, ViewStateRenderAccess;
 import '../div/style/cascade/tick.dart' show CascadeTick;
 import '../div/style/dependency_scope.dart' show StyleDependencyScope;
 import '../scroll/index.dart' show ElScroll, ElSliverList, ElSliverRecyclerController;
@@ -128,7 +128,7 @@ class ElEditableView extends StatefulWidget {
   final EditableInputRules inputRules;
 
   /// 编辑根的普通视图样式；padding 由正文消费，选区颜色沿用样式级联。
-  final ElStyle? viewStyle;
+  final Style? viewStyle;
 
   /// 正文为空时的可见占位文字，不进入正文、选区与复制结果。
   final String? placeholder;
@@ -137,7 +137,7 @@ class ElEditableView extends StatefulWidget {
   final String? trailingText;
 
   /// 占位文字样式，未声明字段沿用正文。
-  final ElStyle? placeholderStyle;
+  final Style? placeholderStyle;
 
   /// 光标外观、闪烁和移动动画。
   final ElCaretStyle? caretStyle;
@@ -238,22 +238,22 @@ class ElEditableView extends StatefulWidget {
   final Widget Function(BuildContext context, Widget editable)? contentBuilder;
 
   /// 按下回调，先于默认动作，可通过事件的 preventDefault 阻止本阶段处理。
-  final ElEventHandler? onTapDown;
+  final EventHandler? onTapDown;
 
   /// 单击编辑区时调用。通过 details.preventDefault() 可阻止本次默认操作。
-  final ElEventHandler? onPressed;
+  final EventHandler? onPressed;
 
   /// 双击默认动作前回调。
-  final ElEventHandler? onDoubleTap;
+  final EventHandler? onDoubleTap;
 
   /// 长按默认动作前回调。
-  final ElEventHandler? onLongPress;
+  final EventHandler? onLongPress;
 
   /// 焦点宿主获得焦点时回调。
-  final ElEventHandler? onFocus;
+  final EventHandler? onFocus;
 
   /// 焦点宿主失去焦点时回调，组字已确认，适合输入框规整草稿。
-  final ElEventHandler? onBlur;
+  final EventHandler? onBlur;
 
   /// 默认按键处理前回调；返回 ignored 时继续执行编辑命令。
   final FocusOnKeyEventCallback? onKeyEvent;

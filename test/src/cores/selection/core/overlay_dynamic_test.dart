@@ -22,14 +22,14 @@ Widget _app(ElSelectionController pageController, {bool instant = false}) {
           showToolbar: instant ? false : null,
 
           controller: pageController,
-          child: const ElView(
-            style: ElStyle(width: 500, height: 360),
+          child: const Div(
+            style: Style(width: 500, height: 360),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(key: _pageKey, child: 'page alpha bravo'),
-                ElView(style: ElStyle(height: 260)),
-                ElView(key: _pageEndKey, child: 'page delta echo'),
+                Div(key: _pageKey, child: 'page alpha bravo'),
+                Div(style: Style(height: 260)),
+                Div(key: _pageEndKey, child: 'page delta echo'),
               ],
             ),
           ),
@@ -52,8 +52,8 @@ ElTestPortalState _insert(
   required String text,
   AlignmentGeometry align = Alignment.topLeft,
   Offset offset = Offset.zero,
-  ElPointerEvents? pointerEvents,
-  ElEvent? event,
+  PointerEvents? pointerEvents,
+  Event? event,
   Duration exitDuration = Duration.zero,
 }) {
   return ElTestPortal.of(source).show(
@@ -66,9 +66,9 @@ ElTestPortalState _insert(
       showToolbar: false,
 
       enabled: ElTestPortal.isOpenOf(context),
-      child: ElView(
-        style: ElStyle(width: 220, height: 100, pointerEvents: pointerEvents),
-        child: ElView(key: key, event: event, child: text),
+      child: Div(
+        style: Style(width: 220, height: 100, pointerEvents: pointerEvents),
+        child: Div(key: key, event: event, child: text),
       ),
     ),
   );
@@ -115,7 +115,7 @@ void main() {
           child: ElTestPortal(
             child: ElDocsSelection(
               controller: pageController,
-              child: ElView(key: _pageKey, focusNode: pageFocus, child: 'page keyboard content'),
+              child: Div(key: _pageKey, focusNode: pageFocus, child: 'page keyboard content'),
             ),
           ),
         ),
@@ -134,9 +134,9 @@ void main() {
         showHandles: false,
         showToolbar: false,
 
-        child: ElView(
-          style: const ElStyle(width: 220, height: 100),
-          child: ElView(key: _firstKey, focusNode: overlayFocus, child: 'overlay keyboard content'),
+        child: Div(
+          style: const Style(width: 220, height: 100),
+          child: Div(key: _firstKey, focusNode: overlayFocus, child: 'overlay keyboard content'),
         ),
       ),
     );
@@ -237,14 +237,14 @@ void main() {
         showHandles: false,
         showToolbar: false,
 
-        child: ElView(
-          style: const ElStyle(width: 220, height: 100),
-          event: ElEvent(onTapUp: (_) => ancestorTapUps++, onTap: (_) => ancestorTaps++),
-          child: ElView(
-            event: ElEvent(onTapUp: (_) => selfTapUps++, onTap: (_) => selfTaps++),
-            child: ElView(
+        child: Div(
+          style: const Style(width: 220, height: 100),
+          event: Event(onTapUp: (_) => ancestorTapUps++, onTap: (_) => ancestorTaps++),
+          child: Div(
+            event: Event(onTapUp: (_) => selfTapUps++, onTap: (_) => selfTaps++),
+            child: Div(
               key: _firstKey,
-              event: ElEvent(onTapUp: (_) => descendantTapUps++, onTap: (_) => descendantTaps++),
+              event: Event(onTapUp: (_) => descendantTapUps++, onTap: (_) => descendantTaps++),
               child: 'overlay selection tap',
             ),
           ),

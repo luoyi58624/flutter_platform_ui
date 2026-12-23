@@ -5,8 +5,7 @@ import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import '../../commons/models/menu.dart' show ElMenuModel;
 import '../../official_widgets.dart';
-import '../div/index.dart'
-    show ElEvent, ElKeyEventDetails, ElSemantics, ElStyle, ElTransform, ElTransition, ElTransitionField, ElView;
+import '../div/index.dart' show Event, KeyEventDetails, Semantics, Style, Transform, Transition, TransitionField, Div;
 import '../icon/index.dart' show ElIcon;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 
@@ -113,7 +112,7 @@ class _TreeViewState extends State<ElTreeView> {
     }
     for (final (x, y) in [(a.tree, b.tree), (a.row, b.row)]) {
       if (x.iconSize != y.iconSize) return true;
-      if (ElStyle.toTextStyle(x).compareTo(ElStyle.toTextStyle(y)) == RenderComparison.layout) return true;
+      if (Style.toTextStyle(x).compareTo(Style.toTextStyle(y)) == RenderComparison.layout) return true;
     }
     return false;
   }
@@ -182,7 +181,7 @@ class _TreeViewState extends State<ElTreeView> {
     scroll.jumpTo(target.clamp(position.minScrollExtent, position.maxScrollExtent));
   }
 
-  void _handleKey(ElKeyEventDetails event) {
+  void _handleKey(KeyEventDetails event) {
     if (!_focusNode.hasPrimaryFocus) return;
     final rows = _controller.visibleNodes;
     if (rows.isEmpty) return;
@@ -247,27 +246,27 @@ class _TreeViewState extends State<ElTreeView> {
       _scheduleClamp();
     }
     final style = widget.style;
-    final rowStyle = const ElStyle(userSelect: .none).merge(style.row);
-    final expandStyle = ElStyle(
+    final rowStyle = const Style(userSelect: .none).merge(style.row);
+    final expandStyle = Style(
       width: 24,
       height: style.rowHeight,
       alignment: .center,
       userSelect: .none,
     ).merge(style.expand);
     final fit = _fits(style);
-    return ElView(
+    return Div(
       focusNode: _focusNode,
-      event: ElEvent(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
-      semantics: ElSemantics(container: true, explicitChildNodes: true),
-      style: style.tree.merge(style.height == null ? null : ElStyle(height: style.height)),
+      event: Event(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
+      semantics: Semantics(container: true, explicitChildNodes: true),
+      style: style.tree.merge(style.height == null ? null : Style(height: style.height)),
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (!constraints.hasBoundedWidth) {
-            throw FlutterError('ElTreeView 需要有界宽度，请通过 ElStyle.width 或 Expanded 限定视口。');
+            throw FlutterError('ElTreeView 需要有界宽度，请通过 Style.width 或 Expanded 限定视口。');
           }
           // 与表格一样按内容取高；有限高度下仍只挂载视口附近的行。
-          return ElView(
-            style: ElStyle(height: constraints.constrainHeight(rows.length * style.rowHeight)),
+          return Div(
+            style: Style(height: constraints.constrainHeight(rows.length * style.rowHeight)),
             child: TwoAxisScroll.sliver(
               horizontalController: _controller.horizontalController,
               verticalController: _controller.verticalController,
@@ -293,7 +292,7 @@ class _TreeViewState extends State<ElTreeView> {
     );
   }
 
-  Widget _row(BuildContext context, ({ElMenuModel node, int depth}) row, ElStyle style, ElStyle expandStyle, bool fit) {
+  Widget _row(BuildContext context, ({ElMenuModel node, int depth}) row, Style style, Style expandStyle, bool fit) {
     final node = row.node;
     final key = node.value!;
     final branch = node.children?.isNotEmpty == true;
@@ -304,11 +303,11 @@ class _TreeViewState extends State<ElTreeView> {
     void toggle() => _expand(node, !expanded);
     final chevron = expandStyle.iconSize ?? 12.0;
     const motion = Duration(milliseconds: 150);
-    return ElView(
+    return Div(
       key: ValueKey<Object>(key),
       selected: selected,
       style: style,
-      event: ElEvent(
+      event: Event(
         onTap: (_) => _activate(node),
         onDoubleTap: branch && !widget.expandOnTap ? (_) => _expand(node, !expanded) : null,
         onSecondaryTap: widget.event.onNodeSecondaryTap == null
@@ -318,7 +317,7 @@ class _TreeViewState extends State<ElTreeView> {
                 widget.event.onNodeSecondaryTap!(node, event.globalPosition);
               },
       ),
-      semantics: ElSemantics(
+      semantics: Semantics(
         container: true,
         properties: SemanticsProperties(
           selected: selected,
@@ -341,15 +340,15 @@ class _TreeViewState extends State<ElTreeView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               branch
-                  ? ElView(
-                      semantics: ElSemantics(
+                  ? Div(
+                      semantics: Semantics(
                         container: true,
                         mergeDescendants: true,
                         button: true,
                         enabled: true,
                         onTap: toggle,
                       ),
-                      event: ElEvent(
+                      event: Event(
                         onTapDown: (event) => event.stopPropagation(),
                         onTap: (event) {
                           event.stopPropagation();
@@ -359,30 +358,30 @@ class _TreeViewState extends State<ElTreeView> {
                       ),
                       style: expandStyle,
                       // 同一个箭头转向阅读方向的下方，展开与收起之间连续过渡。
-                      child: ElView(
-                        style: ElStyle(
-                          transform: expanded ? ElTransform.rotate(rtl ? -math.pi / 2 : math.pi / 2) : null,
-                          transition: const [ElTransition.field(ElTransitionField.transform, motion, Curves.easeOut)],
+                      child: Div(
+                        style: Style(
+                          transform: expanded ? Transform.rotate(rtl ? -math.pi / 2 : math.pi / 2) : null,
+                          transition: const [Transition.field(TransitionField.transform, motion, Curves.easeOut)],
                         ),
                         child: Builder(
                           builder: (context) => CustomPaint(
                             size: Size.square(chevron),
-                            painter: _Chevron(rtl, ElView.of(context).textStyle.color ?? const Color(0xff000000)),
+                            painter: _Chevron(rtl, Div.of(context).textStyle.color ?? const Color(0xff000000)),
                           ),
                         ),
                       ),
                     )
-                  : ElView(style: expandStyle),
+                  : Div(style: expandStyle),
               if (node.leading != null) ...[
-                node.leading is IconData ? ElIcon(node.leading! as IconData) : ElView(child: node.leading),
-                const ElView(style: ElStyle(width: 6)),
+                node.leading is IconData ? ElIcon(node.leading! as IconData) : Div(child: node.leading),
+                const Div(style: Style(width: 6)),
               ],
             ],
           ),
           label: Builder(
             builder: (context) =>
                 widget.builder?.call(context, node) ??
-                ElView(style: const ElStyle(softWrap: false, maxLines: 1), child: node.label ?? ''),
+                Div(style: const Style(softWrap: false, maxLines: 1), child: node.label ?? ''),
           ),
         ),
       ),

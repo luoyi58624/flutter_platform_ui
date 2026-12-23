@@ -23,8 +23,8 @@ void main() {
           fit: .expand,
           children: [
             ModalBarrier(onDismiss: () => taps++),
-            ElView(
-              event: ElEvent(behavior: .translucent, onHorizontalDragStart: (_) => drags++),
+            Div(
+              event: Event(behavior: .translucent, onHorizontalDragStart: (_) => drags++),
             ),
           ],
         ),
@@ -50,15 +50,15 @@ void main() {
       var taps = 0, inner = 0, outer = 0;
       await tester.pumpWidget(
         _shell(
-          ElView(
-            event: ElEvent(onVerticalDragStart: (_) => outer++),
+          Div(
+            event: Event(onVerticalDragStart: (_) => outer++),
             child: ElScroll(
               controller: scroll,
               padding: EdgeInsets.zero,
               children: [
-                ElView(
-                  event: ElEvent(
-                    config: ElEventConfig(dragStartDistance: threshold),
+                Div(
+                  event: Event(
+                    config: EventConfig(dragStartDistance: threshold),
                     onTap: (_) => taps++,
                     onHorizontalDragStart: axis == Axis.horizontal ? (_) => inner++ : null,
                     onVerticalDragStart: axis == Axis.vertical
@@ -93,16 +93,16 @@ void main() {
     final phases = <String>[];
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(
+        Div(
+          event: Event(
             onVerticalDragStart: (_) => phases.add('start'),
             onVerticalDragUpdate: (e) => phases.add('move ${e.delta.dy}'),
             onVerticalDragEnd: (_) => phases.add('end'),
           ),
-          child: ElView(
-            event: ElEvent(onHorizontalDragStart: (_) => phases.add('horizontal')),
-            child: ElView(
-              event: ElEvent(onTap: (_) => phases.add('tap')),
+          child: Div(
+            event: Event(onHorizontalDragStart: (_) => phases.add('horizontal')),
+            child: Div(
+              event: Event(onTap: (_) => phases.add('tap')),
               child: _box(),
             ),
           ),
@@ -120,8 +120,8 @@ void main() {
   testWidgets('直接更新 dispatcher 光标会调度静止鼠标刷新', (tester) async {
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(cursor: SystemMouseCursors.click),
+        Div(
+          event: Event(cursor: SystemMouseCursors.click),
           child: _box(),
         ),
       ),
@@ -131,7 +131,7 @@ void main() {
     await mouse.addPointer(location: Offset(20, 20));
     await tester.pump();
     expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
-    final render = tester.renderObject<RenderBox>(find.byType(ElView));
+    final render = tester.renderObject<RenderBox>(find.byType(Div));
     final dispatcher = EventDispatcher.of(render)!;
     dispatcher.event = dispatcher.event!.copyWith(cursor: SystemMouseCursors.text);
     expect(tester.binding.hasScheduledFrame, isTrue);
@@ -146,16 +146,16 @@ void main() {
 
   testWidgets('禁用外层也清除后代已经抬起的延迟 Tap', (tester) async {
     var taps = 0;
-    final child = ElView(
-      event: ElEvent(
-        config: ElEventConfig(ignoreDoubleTapDelay: false, doubleTapInterval: Duration(milliseconds: 40)),
+    final child = Div(
+      event: Event(
+        config: EventConfig(ignoreDoubleTapDelay: false, doubleTapInterval: Duration(milliseconds: 40)),
 
         onTap: (_) => taps++,
         onDoubleTap: (_) {},
       ),
       child: _box(),
     );
-    Widget tree(bool disabled) => _shell(ElView(disabled: disabled, child: child));
+    Widget tree(bool disabled) => _shell(Div(disabled: disabled, child: child));
     await tester.pumpWidget(tree(false));
     await tester.tapAt(Offset(20, 20));
     expect(taps, 0);
@@ -169,13 +169,13 @@ void main() {
   });
 
   testWidgets('直接宿主保留子组件尺寸且不创建焦点节点', (tester) async {
-    final event = ElEvent(onTap: (_) {});
-    await tester.pumpWidget(_shell(ElView(event: event, child: _box())));
-    final finder = find.byType(ElView);
+    final event = Event(onTap: (_) {});
+    await tester.pumpWidget(_shell(Div(event: event, child: _box())));
+    final finder = find.byType(Div);
     final box = tester.renderObject<RenderBox>(finder);
     expect(tester.getSize(finder), Size(100, 100));
     expect(EventDispatcher.of(box)!.event, same(event));
-    expect(box, isA<ElRenderView>());
+    expect(box, isA<RenderDiv>());
     expect(find.descendant(of: finder, matching: find.byType(Focus)), findsNothing);
   });
 
@@ -189,22 +189,22 @@ void main() {
           height: 200,
           child: Stack(
             children: [
-              ElView(
-                event: ElEvent(onPointerDown: (_) => behindDowns++),
-                child: ElView(
-                  style: ElStyle(bgColor: Color(0xff112233)),
+              Div(
+                event: Event(onPointerDown: (_) => behindDowns++),
+                child: Div(
+                  style: Style(bgColor: Color(0xff112233)),
                   child: TestBox(width: double.infinity, height: double.infinity),
                 ),
               ),
-              ElView(
+              Div(
                 disabled: disabled,
-                event: ElEvent(behavior: behavior, onTap: (_) => taps++),
+                event: Event(behavior: behavior, onTap: (_) => taps++),
                 child: TestBox(
                   width: 100,
                   height: 100,
                   child: TestFrame(
-                    child: ElView(
-                      style: ElStyle(bgColor: Color(0xff445566)),
+                    child: Div(
+                      style: Style(bgColor: Color(0xff445566)),
                       child: TestBox(width: 40, height: 40),
                     ),
                   ),
@@ -239,30 +239,30 @@ void main() {
   testWidgets('半透明宿主保留自身变换和圆角裁剪，指针透明时不加入事件路径', (tester) async {
     var downs = 0;
     var behindDowns = 0;
-    Widget tree({ElPointerEvents? pointerEvents}) => _shell(
+    Widget tree({PointerEvents? pointerEvents}) => _shell(
       TestBox(
         width: 200,
         height: 150,
         child: Stack(
           children: [
-            ElView(
-              event: ElEvent(onPointerDown: (_) => behindDowns++),
-              child: ElView(
-                style: ElStyle(bgColor: Color(0xff112233)),
+            Div(
+              event: Event(onPointerDown: (_) => behindDowns++),
+              child: Div(
+                style: Style(bgColor: Color(0xff112233)),
                 child: TestBox(width: double.infinity, height: double.infinity),
               ),
             ),
-            ElView(
-              style: ElStyle(
+            Div(
+              style: Style(
                 width: 100,
                 height: 100,
                 bgColor: Color(0xff445566),
                 borderRadius: BorderRadius.all(Radius.circular(50)),
                 clipBehavior: Clip.hardEdge,
-                transform: ElTransform.translate(20, 0),
+                transform: Transform.translate(20, 0),
                 pointerEvents: pointerEvents,
               ),
-              event: ElEvent(behavior: .translucent, onPointerDown: (_) => downs++),
+              event: Event(behavior: .translucent, onPointerDown: (_) => downs++),
             ),
           ],
         ),
@@ -282,28 +282,28 @@ void main() {
   });
 
   for (final elAncestor in [true, false]) {
-    testWidgets('混合冒泡保持各宿主坐标：ElView 祖先=$elAncestor', (tester) async {
+    testWidgets('混合冒泡保持各宿主坐标：Div 祖先=$elAncestor', (tester) async {
       final calls = <(String, String, Offset)>[];
-      ElEvent record(String owner) => ElEvent(
+      Event record(String owner) => Event(
         onPointerDown: (e) => calls.add((owner, 'pointerDown', e.localPosition)),
         onTap: (e) => calls.add((owner, 'tap', e.localPosition)),
       );
-      final content = ElView(
-        style: ElStyle(bgColor: Color(0xff112233)),
+      final content = Div(
+        style: Style(bgColor: Color(0xff112233)),
         child: TestBox(width: 60, height: 40),
       );
-      final style = ElStyle(width: 120, height: 80, padding: EdgeInsets.all(10));
+      final style = Style(width: 120, height: 80, padding: EdgeInsets.all(10));
       await tester.pumpWidget(
         _shell(
           elAncestor
-              ? ElView(
+              ? Div(
                   style: style,
                   event: record('parent'),
-                  child: ElView(event: record('child'), child: content),
+                  child: Div(event: record('child'), child: content),
                 )
-              : ElView(
+              : Div(
                   event: record('parent'),
-                  child: ElView(style: style, event: record('child'), child: content),
+                  child: Div(style: style, event: record('child'), child: content),
                 ),
         ),
       );
@@ -317,23 +317,23 @@ void main() {
     });
   }
 
-  testWidgets('子 ElView 截断 Tap 冒泡并保留自身按压样式', (tester) async {
+  testWidgets('子 Div 截断 Tap 冒泡并保留自身按压样式', (tester) async {
     var parentTaps = 0;
     var childTaps = 0;
     final key = GlobalKey();
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(onTap: (_) => parentTaps++),
-          child: ElView(
+        Div(
+          event: Event(onTap: (_) => parentTaps++),
+          child: Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               width: 100,
               height: 100,
               bgColor: Color(0xff112233),
-              onTap: ElStyle(bgColor: Color(0xff445566)),
+              onTap: Style(bgColor: Color(0xff445566)),
             ),
-            event: ElEvent(
+            event: Event(
               onTap: (e) {
                 childTaps++;
                 e.stopPropagation();
@@ -345,7 +345,7 @@ void main() {
     );
     final gesture = await tester.startGesture(Offset(20, 20), kind: .mouse);
     await tester.pump();
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.committedResolvedStyle.box.bgColor, Color(0xff445566));
     await gesture.up();
     await tester.pump();
@@ -358,29 +358,29 @@ void main() {
     testWidgets('实际跨越的鼠标边界由内向外派发一次，停止传播不影响祖先悬停样式：$stop', (tester) async {
       final calls = <String>[];
       final parent = UniqueKey();
-      void childBoundary(String name, ElPointerEventDetails details) {
+      void childBoundary(String name, PointerEventDetails details) {
         calls.add(name);
         if (stop) details.stopPropagation();
       }
 
       await tester.pumpWidget(
         _shell(
-          ElView(
+          Div(
             key: parent,
-            style: ElStyle(
+            style: Style(
               width: 120,
               height: 120,
               bgColor: Color(0xff112233),
-              onHover: ElStyle(bgColor: Color(0xff445566)),
+              onHover: Style(bgColor: Color(0xff445566)),
             ),
-            event: ElEvent(
+            event: Event(
               onPointerEnter: (_) => calls.add('parent-enter'),
               onPointerExit: (_) => calls.add('parent-exit'),
             ),
             child: TestFrame(
-              child: ElView(
-                style: ElStyle(width: 40, height: 40),
-                event: ElEvent(
+              child: Div(
+                style: Style(width: 40, height: 40),
+                event: Event(
                   onPointerEnter: (e) => childBoundary('child-enter', e),
                   onPointerExit: (e) => childBoundary('child-exit', e),
                   onPointerHover: (_) => calls.add('hover'),
@@ -390,7 +390,7 @@ void main() {
           ),
         ),
       );
-      final render = tester.renderObject<ElRenderView>(find.byKey(parent));
+      final render = tester.renderObject<RenderDiv>(find.byKey(parent));
       final mouse = await tester.createGesture(kind: .mouse);
       addTearDown(mouse.removePointer);
       await mouse.addPointer(location: Offset(200, 200));
@@ -421,10 +421,10 @@ void main() {
     await mouse.addPointer(location: Offset(20, 20));
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(onPointerEnter: (_) => calls.add('parent')),
-          child: ElView(
-            event: ElEvent(onPointerEnter: (_) => calls.add('child')),
+        Div(
+          event: Event(onPointerEnter: (_) => calls.add('parent')),
+          child: Div(
+            event: Event(onPointerEnter: (_) => calls.add('child')),
             child: _box(),
           ),
         ),
@@ -436,18 +436,18 @@ void main() {
   testWidgets('hover 回调与静止鼠标光标更新直接接入宿主', (tester) async {
     final phases = <String>[];
     final positions = <Offset>[];
-    void record(String label, ElPointerEventDetails e) {
+    void record(String label, PointerEventDetails e) {
       phases.add(label);
       positions.add(e.localPosition);
     }
 
-    final event = ElEvent(
+    final event = Event(
       onPointerEnter: (e) => record('pointerEnter', e),
       onPointerHover: (e) => record('pointerHover', e),
       onPointerExit: (e) => record('pointerExit', e),
     );
     Widget tree(MouseCursor cursor, {bool disabled = false}) => _shell(
-      ElView(
+      Div(
         disabled: disabled,
         event: event.copyWith(cursor: cursor),
         child: _box(),
@@ -481,8 +481,8 @@ void main() {
   testWidgets('按下后更换闭包和命中行为仍向新回调释放', (tester) async {
     final calls = <String>[];
     Widget tree(String label, HitTestBehavior behavior) => _shell(
-      ElView(
-        event: ElEvent(
+      Div(
+        event: Event(
           behavior: behavior,
           onTapDown: (_) => calls.add('$label:down'),
           onTapUp: (_) => calls.add('$label:up'),
@@ -504,8 +504,8 @@ void main() {
     var hovers = 0;
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(onPointerHover: (_) => hovers++),
+        Div(
+          event: Event(onPointerHover: (_) => hovers++),
           child: _box(),
         ),
       ),
@@ -518,8 +518,8 @@ void main() {
     expect(hovers, 1);
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(cursor: SystemMouseCursors.click),
+        Div(
+          event: Event(cursor: SystemMouseCursors.click),
           child: _box(),
         ),
       ),
@@ -532,8 +532,8 @@ void main() {
   testWidgets('禁用外层结清已按下后代，且不会穿透到背后', (tester) async {
     final calls = <String>[];
     var behindDowns = 0;
-    final child = ElView(
-      event: ElEvent(
+    final child = Div(
+      event: Event(
         onPointerDown: (_) => calls.add('pointerDown'),
         onPointerUp: (_) => calls.add('pointerUp'),
         onPointerCancel: (_) => calls.add('pointerCancel'),
@@ -547,16 +547,16 @@ void main() {
     Widget tree(bool disabled) => _shell(
       Stack(
         children: [
-          ElView(
-            event: ElEvent(onPointerDown: (_) => behindDowns++),
-            child: ElView(
-              style: ElStyle(bgColor: Color(0xff112233)),
+          Div(
+            event: Event(onPointerDown: (_) => behindDowns++),
+            child: Div(
+              style: Style(bgColor: Color(0xff112233)),
               child: _box(),
             ),
           ),
-          ElView(
+          Div(
             disabled: disabled,
-            event: ElEvent(onTap: (_) => calls.add('tap')),
+            event: Event(onTap: (_) => calls.add('tap')),
             child: child,
           ),
         ],
@@ -580,10 +580,10 @@ void main() {
     final phases = <String>[];
     await tester.pumpWidget(
       _shell(
-        ElView(
-          style: ElStyle(transform: ElTransform.scale(2), transformOrigin: .topLeft),
-          child: ElView(
-            event: ElEvent(
+        Div(
+          style: Style(transform: Transform.scale(2), transformOrigin: .topLeft),
+          child: Div(
+            event: Event(
               onTapDown: (_) => phases.add('tapDown'),
               onTapCancel: (_) => phases.add('tapCancel'),
               onTapUp: (_) => phases.add('tapUp'),
@@ -605,14 +605,14 @@ void main() {
   testWidgets('GlobalKey 重挂保留分发器与当前按压序列', (tester) async {
     final key = GlobalKey();
     final phases = <String>[];
-    final event = ElEvent(
+    final event = Event(
       onTapDown: (_) => phases.add('tapDown'),
       onTapCancel: (_) => phases.add('tapCancel'),
       onTapUp: (_) => phases.add('tapUp'),
       onTap: (_) => phases.add('tap'),
     );
     Widget tree(bool left) {
-      final view = ElView(key: key, event: event, child: _box());
+      final view = Div(key: key, event: event, child: _box());
       return _shell(
         Stack(
           children: [
@@ -638,14 +638,14 @@ void main() {
   testWidgets('GlobalKey 重挂到指针之外：保留按压序列，松手只收到取消与抬起', (tester) async {
     final key = GlobalKey();
     final phases = <String>[];
-    final event = ElEvent(
+    final event = Event(
       onTapDown: (_) => phases.add('tapDown'),
       onTapCancel: (_) => phases.add('tapCancel'),
       onTapUp: (_) => phases.add('tapUp'),
       onTap: (_) => phases.add('tap'),
     );
     Widget tree(bool left) {
-      final view = ElView(key: key, event: event, child: _box());
+      final view = Div(key: key, event: event, child: _box());
       return _shell(
         Row(
           mainAxisSize: .min,
@@ -680,9 +680,9 @@ void main() {
     final phases = <String>[];
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(
-            config: ElEventConfig(dragStartDistance: 0),
+        Div(
+          event: Event(
+            config: EventConfig(dragStartDistance: 0),
             onDragStart: (_) => phases.add('dragStart'),
             onDragEnd: (_) => phases.add('dragEnd'),
             onDragCancel: (_) => phases.add('dragCancel'),
@@ -691,7 +691,7 @@ void main() {
         ),
       ),
     );
-    final render = tester.renderObject<RenderBox>(find.byType(ElView));
+    final render = tester.renderObject<RenderBox>(find.byType(Div));
     final gesture = await tester.startGesture(Offset(20, 20));
     await gesture.moveBy(Offset(20, 0));
     await tester.pump();
@@ -710,11 +710,11 @@ void main() {
     final focus = <String>[];
     await tester.pumpWidget(
       _shell(
-        ElView(
-          event: ElEvent(onFocus: (_) => focus.add('parent'), onKeyDown: (_) => keys.add('parent')),
-          child: ElView(
+        Div(
+          event: Event(onFocus: (_) => focus.add('parent'), onKeyDown: (_) => keys.add('parent')),
+          child: Div(
             focusNode: node,
-            event: ElEvent(onFocus: (_) => focus.add('child'), onKeyDown: (_) => keys.add('child')),
+            event: Event(onFocus: (_) => focus.add('child'), onKeyDown: (_) => keys.add('child')),
             child: TestBox(width: 100, height: 100),
           ),
         ),

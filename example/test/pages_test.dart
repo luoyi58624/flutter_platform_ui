@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const virtualHint = '全选只会选中当前可见的段落。继续滚动时，新出现的段落也会被选中。';
-  Finder label(String text) => find.byWidgetPredicate((w) => w is ElView && w.child == text);
+  Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   Future<void> open(WidgetTester tester, String name) async {
     await tester.pumpWidget(const MainApp());

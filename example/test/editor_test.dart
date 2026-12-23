@@ -3,7 +3,7 @@ import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Finder label(String text) => find.byWidgetPredicate((w) => w is ElView && w.child == text);
+  Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final editor = find.byType(ElEditableView);
 
   Future<void> tap(WidgetTester tester, String text) async {

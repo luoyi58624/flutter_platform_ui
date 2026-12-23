@@ -8,21 +8,21 @@ void main() {
     testWidgets('层叠子盒同起点时，越出底边选择正文末端：原生 Stack=$nativeStack', (tester) async {
       final controller = ElSelectionController();
       addTearDown(() async {
-        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
         controller.dispose();
       });
       final children = <Widget>[
-        Positioned(left: 0, right: 0, top: 0, height: 56, child: ElView(child: '导航文字')),
+        Positioned(left: 0, right: 0, top: 0, height: 56, child: Div(child: '导航文字')),
         Positioned.fill(
-          child: ElView(
-            style: ElStyle(padding: EdgeInsets.only(top: 80)),
+          child: Div(
+            style: Style(padding: EdgeInsets.only(top: 80)),
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                ElView(child: '起点之前'),
-                ElView(key: ValueKey('anchor'), child: '拖选起点'),
+                Div(child: '起点之前'),
+                Div(key: ValueKey('anchor'), child: '拖选起点'),
                 Spacer(),
-                ElView(child: '正文末尾'),
+                Div(child: '正文末尾'),
               ],
             ),
           ),

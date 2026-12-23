@@ -8,8 +8,8 @@ Widget _host(Widget child, {TextDirection direction = .ltr}) => Directionality(
   textDirection: direction,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
-    child: ElView(
-      style: ElStyle(alignment: .topLeft),
+    child: Div(
+      style: Style(alignment: .topLeft),
       child: child,
     ),
   ),
@@ -66,17 +66,17 @@ void main() {
         padding: .all(5),
         spacing: 6,
         children: [
-          ElView(style: ElStyle(width: 20, height: 20)),
-          ElView(style: ElStyle(width: 40, height: 40)),
+          Div(style: Style(width: 20, height: 20)),
+          Div(style: Style(width: 40, height: 40)),
         ],
       );
       final viewport = find.byType(MultiScrollViewport);
       await tester.pumpWidget(
         _host(
-          ElView(
-            style: ElStyle(width: 180, height: 150),
-            child: ElView(
-              style: ElStyle(alignment: Alignment.center),
+          Div(
+            style: Style(width: 180, height: 150),
+            child: Div(
+              style: Style(alignment: Alignment.center),
               child: scroll(),
             ),
           ),
@@ -99,17 +99,15 @@ void main() {
         final vertical = axis == Axis.vertical;
         await tester.pumpWidget(
           _host(
-            ElView(
-              style: ElStyle(width: 100, height: 100),
+            Div(
+              style: Style(width: 100, height: 100),
               child: ElScroll(
                 controller: controller,
                 scrollDirection: axis,
                 reverse: reverse,
                 padding: .fromLTRB(7, 7, 11, 11),
                 spacing: 5,
-                children: [
-                  for (var i = 0; i < 20; i++) ElView(key: ValueKey(i), style: ElStyle(width: 35, height: 35)),
-                ],
+                children: [for (var i = 0; i < 20; i++) Div(key: ValueKey(i), style: Style(width: 35, height: 35))],
               ),
             ),
           ),
@@ -146,8 +144,8 @@ void main() {
       final paints = <int>[];
       await tester.pumpWidget(
         _host(
-          ElView(
-            style: ElStyle(width: 180, height: 100),
+          Div(
+            style: Style(width: 180, height: 100),
             child: ElScroll(
               controller: controller,
               children: [for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
@@ -184,12 +182,12 @@ void main() {
     final first = ValueListenableBuilder(
       key: ValueKey('first'),
       valueListenable: height,
-      builder: (_, value, _) => ElView(style: ElStyle(height: value)),
+      builder: (_, value, _) => Div(style: Style(height: value)),
     );
-    final second = ElView(key: ValueKey('second'), style: ElStyle(height: 100));
+    final second = Div(key: ValueKey('second'), style: Style(height: 100));
     Widget page(List<Widget> children, double spacing) => _host(
-      ElView(
-        style: ElStyle(width: 200, height: 100),
+      Div(
+        style: Style(width: 200, height: 100),
         child: ElScroll(controller: controller, spacing: spacing, children: children),
       ),
     );
@@ -211,15 +209,15 @@ void main() {
     final controller = _controller();
     await tester.pumpWidget(
       _host(
-        ElView(
-          style: ElStyle(width: 200, height: 100),
+        Div(
+          style: Style(width: 200, height: 100),
           child: ElScroll(
             controller: controller,
             scrollDirection: .horizontal,
             padding: EdgeInsetsDirectional.only(start: 10, end: 7),
             children: [
-              ElView(key: ValueKey('first'), style: ElStyle(width: 40)),
-              ElView(style: ElStyle(width: 200)),
+              Div(key: ValueKey('first'), style: Style(width: 40)),
+              Div(style: Style(width: 200)),
             ],
           ),
         ),
@@ -237,8 +235,8 @@ void main() {
     final controller = _controller();
     final paints = <int>[];
     Widget page(List<Widget> children) => _host(
-      ElView(
-        style: ElStyle(width: 100, height: 20),
+      Div(
+        style: Style(width: 100, height: 20),
         child: ElScroll(controller: controller, spacing: 20, children: children),
       ),
     );

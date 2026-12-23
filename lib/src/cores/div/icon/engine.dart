@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import '../../../official_widgets.dart' show Element, ElementVisitor, Widget;
 
 import '../element/content_binding.dart';
-import '../render/view.dart';
+import '../render/div.dart';
 import '../style/style.dart';
 import '../style/dependency_scope.dart';
 import '../style/internal/bit_mask.dart';
@@ -19,7 +19,7 @@ part 'binding.dart';
 
 final class _IconParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// ElIcon 提交给 ElView 的内部载荷。普通字符串不参与图标识别。
+/// ElIcon 提交给 Div 的内部载荷。普通字符串不参与图标识别。
 @immutable
 final class VectorIconData {
   const VectorIconData(
@@ -41,13 +41,13 @@ final class VectorIconData {
   final Widget? error;
 }
 
-/// ElView 的矢量图标内容模块。尺寸只依赖样式和约束，资源就绪通常只需要重绘。
+/// Div 的矢量图标内容模块。尺寸只依赖样式和约束，资源就绪通常只需要重绘。
 final class IconEngine implements ViewContent {
   IconEngine(this._host, this._data) {
     _load();
   }
 
-  final ElRenderView _host;
+  final RenderDiv _host;
   VectorIconData _data;
   _IconBinding? _binding;
   VectorIconResource? _source;
@@ -62,8 +62,8 @@ final class IconEngine implements ViewContent {
   @override
   VectorIconData get payload => _data;
 
-  ElResolvedStyle get _style => _host.committedResolvedStyle;
-  Color get _color => _style.inheritedBox.iconColor ?? ElInheritedBox.initial.iconColor!;
+  ResolvedStyle get _style => _host.committedResolvedStyle;
+  Color get _color => _style.inheritedBox.iconColor ?? InheritedBox.initial.iconColor!;
   Widget? get _fallback => _failed ? _data.error : (_picture == null ? _data.placeholder : null);
   bool get _mirror =>
       _data.matchTextDirection && (_style.inheritedBox.direction ?? _data.fallbackDirection) == TextDirection.rtl;
@@ -173,14 +173,14 @@ final class IconEngine implements ViewContent {
     _failed = false;
   }
 
-  double _extent(ElResolvedStyle style) =>
-      _data.scaler.scale(style.inheritedBox.iconSize ?? ElInheritedBox.initial.iconSize!);
+  double _extent(ResolvedStyle style) =>
+      _data.scaler.scale(style.inheritedBox.iconSize ?? InheritedBox.initial.iconSize!);
 
   @override
   Size layout(
     BoxConstraints constraints,
     Offset origin, {
-    required ElResolvedStyle style,
+    required ResolvedStyle style,
     bool fillWidth = false,
     bool dry = false,
   }) {
@@ -262,7 +262,7 @@ final class IconEngine implements ViewContent {
   }
 
   @override
-  void styleCommit(ElResolvedStyle previous, ElResolvedStyle current, FieldMask changedMask) {
+  void styleCommit(ResolvedStyle previous, ResolvedStyle current, FieldMask changedMask) {
     if (previous.inheritedBox.iconColor != current.inheritedBox.iconColor) {
       _tint = null;
       _resolvePicture();
@@ -271,7 +271,7 @@ final class IconEngine implements ViewContent {
   }
 
   @override
-  bool canPaintOpacity(ElInheritedText text) => false;
+  bool canPaintOpacity(InheritedText text) => false;
 
   @override
   void setupParentData(RenderObject child) {
@@ -309,7 +309,7 @@ final class IconEngine implements ViewContent {
   void describeSemantics(SemanticsConfiguration config) {}
 
   @override
-  void declarationChanged(ElStyle? previous, ElStyle? current) {}
+  void declarationChanged(Style? previous, Style? current) {}
 
   @override
   void attach() {}

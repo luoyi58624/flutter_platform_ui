@@ -25,7 +25,7 @@ abstract interface class EventDispatcherHost {
   bool get disabled;
 }
 
-/// 基于原始指针实现 ElEvent。
+/// 基于原始指针实现 Event。
 ///
 /// 一次按下命中的宿主由内向外组成一条 [_Route]。点击、连击、长按、拖拽和缩放都沿路线默认冒泡，
 /// 回调调用 stopPropagation 即可截断外层；在按下阶段截断时，外层不再参与本次手势。
@@ -41,15 +41,15 @@ class EventDispatcher {
     }());
   }
 
-  static final _hosts = Expando<EventDispatcher>('ElEvent host');
-  static final _raw = Expando<ElPointerEventDetails>('ElEvent input');
+  static final _hosts = Expando<EventDispatcher>('Event host');
+  static final _raw = Expando<PointerEventDetails>('Event input');
   static final _routes = <int, _Route>{};
 
   // 路线之外仍持有按压、连击或键盘状态的宿主；子树结清只需查它们和在途路线。
   static final _retaining = Set<EventDispatcher>.identity();
 
   final RenderBox _render;
-  ElEvent? _event;
+  Event? _event;
 
   // 当前声明的回调位图，与 [_event] 同步更新；候选筛选和换形比较都读它。
   EventShape _shape = EventShape.none;
@@ -87,7 +87,7 @@ class EventDispatcher {
   ValueChanged<bool>? onTapChanged;
 
   /// 特殊绘制宿主可调整事件的局部坐标。
-  Offset Function(RenderBox, Offset, ElPositionedEventDetails?)? localPositionResolver;
+  Offset Function(RenderBox, Offset, PositionedEventDetails?)? localPositionResolver;
 
   /// 宿主的点击边界（圆角、裁剪与变换），默认使用布局盒。
   bool Function(Offset global)? hitBoundsContainsGlobal;
@@ -144,7 +144,7 @@ class EventDispatcher {
   /// 读取按下路径上对焦点默认动作的保留标记。
   static bool preservesFocus(PointerDownEvent input) => _raw[input.original ?? input]?.focusPreserved ?? false;
 
-  /// Flutter 控件接管按压时，阻止后续 ElEvent 宿主登记手势并保留当前焦点。
+  /// Flutter 控件接管按压时，阻止后续 Event 宿主登记手势并保留当前焦点。
   /// 已有节点停止传播时返回 false。
   static bool stopPointerDownPropagation(PointerDownEvent input) {
     final original = input.original ?? input;
@@ -152,7 +152,7 @@ class EventDispatcher {
     if (previous?.propagationStopped == true) return false;
     _raw[original] =
         (previous ??
-              ElPointerEventDetails(
+              PointerEventDetails(
                 originalEvent: original,
                 globalPosition: input.position,
                 localPosition: input.localPosition,
@@ -173,8 +173,8 @@ class EventDispatcher {
   }
 
   /// 当前事件声明，闭包变化不影响进行中的手势。
-  ElEvent? get event => _event;
-  set event(ElEvent? value) {
+  Event? get event => _event;
+  set event(Event? value) {
     final old = _event;
     if (_disposed || _disposing || identical(old, value)) return;
     final revision = ++_revision;
@@ -248,40 +248,39 @@ class EventDispatcher {
   }
 
   // 拖拽订阅独立更新，不清除点击历史；点击识别条件改变才让旧连击和延迟回调失效。
-  static bool _sameTapSettings(ElEvent a, ElEvent b) =>
-      (a.config?.doubleTapInterval ?? ElEvent.defaultConfig.doubleTapInterval) ==
-          (b.config?.doubleTapInterval ?? ElEvent.defaultConfig.doubleTapInterval) &&
-      (a.config?.ignoreDoubleTapDelay ?? ElEvent.defaultConfig.ignoreDoubleTapDelay) ==
-          (b.config?.ignoreDoubleTapDelay ?? ElEvent.defaultConfig.ignoreDoubleTapDelay) &&
-      (a.config?.longPressDelay ?? ElEvent.defaultConfig.longPressDelay) ==
-          (b.config?.longPressDelay ?? ElEvent.defaultConfig.longPressDelay) &&
+  static bool _sameTapSettings(Event a, Event b) =>
+      (a.config?.doubleTapInterval ?? Event.defaultConfig.doubleTapInterval) ==
+          (b.config?.doubleTapInterval ?? Event.defaultConfig.doubleTapInterval) &&
+      (a.config?.ignoreDoubleTapDelay ?? Event.defaultConfig.ignoreDoubleTapDelay) ==
+          (b.config?.ignoreDoubleTapDelay ?? Event.defaultConfig.ignoreDoubleTapDelay) &&
+      (a.config?.longPressDelay ?? Event.defaultConfig.longPressDelay) ==
+          (b.config?.longPressDelay ?? Event.defaultConfig.longPressDelay) &&
       setEquals(
-        a.config?.longPressDevices ?? ElEvent.defaultConfig.longPressDevices,
-        b.config?.longPressDevices ?? ElEvent.defaultConfig.longPressDevices,
+        a.config?.longPressDevices ?? Event.defaultConfig.longPressDevices,
+        b.config?.longPressDevices ?? Event.defaultConfig.longPressDevices,
       ) &&
-      (a.config?.longPressCancelDistance ?? ElEvent.defaultConfig.longPressCancelDistance) ==
-          (b.config?.longPressCancelDistance ?? ElEvent.defaultConfig.longPressCancelDistance) &&
-      (a.config?.tapCancelDistance ?? ElEvent.defaultConfig.tapCancelDistance) ==
-          (b.config?.tapCancelDistance ?? ElEvent.defaultConfig.tapCancelDistance);
+      (a.config?.longPressCancelDistance ?? Event.defaultConfig.longPressCancelDistance) ==
+          (b.config?.longPressCancelDistance ?? Event.defaultConfig.longPressCancelDistance) &&
+      (a.config?.tapCancelDistance ?? Event.defaultConfig.tapCancelDistance) ==
+          (b.config?.tapCancelDistance ?? Event.defaultConfig.tapCancelDistance);
 
   Duration get _doubleTapInterval =>
-      _e.config?.doubleTapInterval ?? ElEvent.defaultConfig.doubleTapInterval ?? const Duration(milliseconds: 300);
+      _e.config?.doubleTapInterval ?? Event.defaultConfig.doubleTapInterval ?? const Duration(milliseconds: 300);
   bool get _ignoreDoubleTapDelay =>
-      _e.config?.ignoreDoubleTapDelay ?? ElEvent.defaultConfig.ignoreDoubleTapDelay ?? false;
+      _e.config?.ignoreDoubleTapDelay ?? Event.defaultConfig.ignoreDoubleTapDelay ?? false;
   Duration get _longPressDelay =>
-      _e.config?.longPressDelay ?? ElEvent.defaultConfig.longPressDelay ?? const Duration(milliseconds: 500);
-  Set<PointerDeviceKind>? get _longPressDevices =>
-      _e.config?.longPressDevices ?? ElEvent.defaultConfig.longPressDevices;
+      _e.config?.longPressDelay ?? Event.defaultConfig.longPressDelay ?? const Duration(milliseconds: 500);
+  Set<PointerDeviceKind>? get _longPressDevices => _e.config?.longPressDevices ?? Event.defaultConfig.longPressDevices;
   double get _longPressCancelDistance =>
-      _e.config?.longPressCancelDistance ?? ElEvent.defaultConfig.longPressCancelDistance ?? kTouchSlop;
-  double? get _tapCancelDistance => _e.config?.tapCancelDistance ?? ElEvent.defaultConfig.tapCancelDistance;
-  Duration get _delayTouchDown => _e.config?.delayTouchDown ?? ElEvent.defaultConfig.delayTouchDown ?? Duration.zero;
+      _e.config?.longPressCancelDistance ?? Event.defaultConfig.longPressCancelDistance ?? kTouchSlop;
+  double? get _tapCancelDistance => _e.config?.tapCancelDistance ?? Event.defaultConfig.tapCancelDistance;
+  Duration get _delayTouchDown => _e.config?.delayTouchDown ?? Event.defaultConfig.delayTouchDown ?? Duration.zero;
   Duration get _delayTouchUp =>
-      _e.config?.delayTouchUp ?? ElEvent.defaultConfig.delayTouchUp ?? const Duration(milliseconds: 100);
+      _e.config?.delayTouchUp ?? Event.defaultConfig.delayTouchUp ?? const Duration(milliseconds: 100);
   Duration get _keyRepeatInterval =>
-      _e.config?.keyRepeatInterval ?? ElEvent.defaultConfig.keyRepeatInterval ?? const Duration(milliseconds: 100);
-  double? get _dragStartDistance => _e.config?.dragStartDistance ?? ElEvent.defaultConfig.dragStartDistance;
-  Set<PointerDeviceKind>? get _dragDevices => _e.config?.dragDevices ?? ElEvent.defaultConfig.dragDevices;
+      _e.config?.keyRepeatInterval ?? Event.defaultConfig.keyRepeatInterval ?? const Duration(milliseconds: 100);
+  double? get _dragStartDistance => _e.config?.dragStartDistance ?? Event.defaultConfig.dragStartDistance;
+  Set<PointerDeviceKind>? get _dragDevices => _e.config?.dragDevices ?? Event.defaultConfig.dragDevices;
 
   /// 当前是否禁用；普通 RenderBox 宿主默认启用。
   bool get disabled => _render is EventDispatcherHost && (_render as EventDispatcherHost).disabled;
@@ -301,7 +300,7 @@ class EventDispatcher {
 
   List<_Route> get _myRoutes => _routes.values.where((route) => route.hosts.contains(this)).toList();
 
-  ElEvent get _e => _event ?? const ElEvent();
+  Event get _e => _event ?? const Event();
 
   /// 刷新渲染宿主注册。
   void attach() => _hosts[_render] = this;
@@ -350,7 +349,7 @@ class EventDispatcher {
       final handler = _event?.onPointerPanZoomUpdate;
       if (handler == null) return;
       final global = _position;
-      final details = ElPanZoomEventDetails(
+      final details = PanZoomEventDetails(
         originalEvent: input,
         globalPosition: global,
         localPosition: _local(global),
@@ -396,7 +395,7 @@ class EventDispatcher {
     }
   }
 
-  void _prepareRaw(PointerEvent original, ElPointerEventDetails details, ElPointerEventDetails? previous) {
+  void _prepareRaw(PointerEvent original, PointerEventDetails details, PointerEventDetails? previous) {
     if (previous != null) {
       if (previous.defaultPrevented) details.preventDefault();
       if (previous.focusPreserved) details.preserveFocus();
@@ -454,7 +453,7 @@ class EventDispatcher {
   }
 
   // 仅阻止事件回调。每个渲染宿主仍然独立维护自己的悬停状态。
-  void _dispatchBoundary(ElEventHandler<ElPointerEventDetails>? handler, PointerEvent event) {
+  void _dispatchBoundary(EventHandler<PointerEventDetails>? handler, PointerEvent event) {
     if (handler == null) return;
     final source = event.original ?? event;
     final previous = _raw[source];
@@ -471,10 +470,10 @@ class EventDispatcher {
     _ => input.position,
   };
 
-  ElPointerEventDetails _pointer(PointerEvent input, {Offset? position}) {
+  PointerEventDetails _pointer(PointerEvent input, {Offset? position}) {
     final global = position ?? _pointerPosition(input);
     final delta = input is PointerScrollEvent ? input.scrollDelta : input.delta;
-    return ElPointerEventDetails(
+    return PointerEventDetails(
       originalEvent: input,
       globalPosition: global,
       localPosition: _local(global),
@@ -485,7 +484,7 @@ class EventDispatcher {
     )..resolveLocalDelta((value) => _localDelta(global, value));
   }
 
-  Offset _local(Offset position, [ElPositionedEventDetails? details]) {
+  Offset _local(Offset position, [PositionedEventDetails? details]) {
     if (!_render.attached) return details?.localPosition ?? position;
     return localPositionResolver?.call(_render, position, details) ?? _render.globalToLocal(position);
   }
@@ -493,9 +492,9 @@ class EventDispatcher {
   Offset _localDelta(Offset end, Offset delta) =>
       delta == Offset.zero ? Offset.zero : _local(end) - _local(end - delta);
 
-  void _invoke<T extends ElEventDetails>(ElEventHandler<T>? handler, T details, {_ScaleState? scale}) {
+  void _invoke<T extends EventDetails>(EventHandler<T>? handler, T details, {_ScaleState? scale}) {
     if (_disposed || handler == null) return;
-    if (details is ElGestureDetails) _bindOwnership(details, scale);
+    if (details is GestureDetails) _bindOwnership(details, scale);
     // 冒泡会复用事件，焦点只属于正在执行回调的宿主。
     if (_render is EventFocusHost && _render.attached && !disabled) {
       details.bindFocus((_render as EventFocusHost).eventFocus);
@@ -513,7 +512,7 @@ class EventDispatcher {
     try {
       handler(event);
     } catch (error, stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'ElEvent'));
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'Event'));
     }
   }
 
@@ -523,13 +522,13 @@ class EventDispatcher {
   /// 沿当前渲染祖先链派发焦点变化。
   void notifyFocusChanged(
     bool focused, {
-    ElFocusReason reason = .programmatic,
+    FocusReason reason = .programmatic,
     Offset? globalPosition,
     Offset? localPosition,
   }) => _notifyFocusChanged(focused, reason: reason, globalPosition: globalPosition, localPosition: localPosition);
 
   /// 转发键盘事件与激活键的按压状态。
-  ElKeyEventDetails? notifyKeyEvent(KeyEvent event) => _notifyKeyEvent(event);
+  KeyEventDetails? notifyKeyEvent(KeyEvent event) => _notifyKeyEvent(event);
 
   /// 结束宿主跟踪的输入和反馈。
   void cancelAllPendingAtLastPosition() {

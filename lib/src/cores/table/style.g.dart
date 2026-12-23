@@ -64,35 +64,35 @@ mixin _$ElTableStyle {
       columnResizable: identical(columnResizable, $absent) ? $self.columnResizable : columnResizable! as bool,
       controlHitSize: identical(controlHitSize, $absent) ? $self.controlHitSize : (controlHitSize! as num).toDouble(),
       border: identical(border, $absent) ? $self.border : border! as bool,
-      frame: identical(frame, $absent) ? $self.frame : frame! as ElStyle,
+      frame: identical(frame, $absent) ? $self.frame : frame! as Style,
       gridLines: identical(gridLines, $absent) ? $self.gridLines : gridLines! as bool,
       horizontalGridLines: identical(horizontalGridLines, $absent)
           ? $self.horizontalGridLines
           : horizontalGridLines as bool?,
       verticalGridLines: identical(verticalGridLines, $absent) ? $self.verticalGridLines : verticalGridLines as bool?,
-      rowDivider: identical(rowDivider, $absent) ? $self.rowDivider : rowDivider as ElStyle?,
-      columnDivider: identical(columnDivider, $absent) ? $self.columnDivider : columnDivider as ElStyle?,
-      table: identical(table, $absent) ? $self.table : table! as ElStyle,
-      header: identical(header, $absent) ? $self.header : header! as ElStyle,
-      row: identical(row, $absent) ? $self.row : row! as ElStyle,
+      rowDivider: identical(rowDivider, $absent) ? $self.rowDivider : rowDivider as Style?,
+      columnDivider: identical(columnDivider, $absent) ? $self.columnDivider : columnDivider as Style?,
+      table: identical(table, $absent) ? $self.table : table! as Style,
+      header: identical(header, $absent) ? $self.header : header! as Style,
+      row: identical(row, $absent) ? $self.row : row! as Style,
       stripe: identical(stripe, $absent) ? $self.stripe : stripe! as bool,
-      stripeRow: identical(stripeRow, $absent) ? $self.stripeRow : stripeRow! as ElStyle,
+      stripeRow: identical(stripeRow, $absent) ? $self.stripeRow : stripeRow! as Style,
       highlightCurrentRow: identical(highlightCurrentRow, $absent)
           ? $self.highlightCurrentRow
           : highlightCurrentRow! as bool,
-      currentRow: identical(currentRow, $absent) ? $self.currentRow : currentRow as ElStyle?,
-      expanded: identical(expanded, $absent) ? $self.expanded : expanded! as ElStyle,
-      cell: identical(cell, $absent) ? $self.cell : cell! as ElStyle,
-      headerCell: identical(headerCell, $absent) ? $self._headerCell : headerCell as ElStyle?,
+      currentRow: identical(currentRow, $absent) ? $self.currentRow : currentRow as Style?,
+      expanded: identical(expanded, $absent) ? $self.expanded : expanded! as Style,
+      cell: identical(cell, $absent) ? $self.cell : cell! as Style,
+      headerCell: identical(headerCell, $absent) ? $self._headerCell : headerCell as Style?,
       draggingHeaderCell: identical(draggingHeaderCell, $absent)
           ? $self._draggingHeaderCell
-          : draggingHeaderCell as ElStyle?,
-      groupHeader: identical(groupHeader, $absent) ? $self._groupHeader : groupHeader as ElStyle?,
-      summary: identical(summary, $absent) ? $self.summary : summary! as ElStyle,
-      empty: identical(empty, $absent) ? $self.empty : empty! as ElStyle,
+          : draggingHeaderCell as Style?,
+      groupHeader: identical(groupHeader, $absent) ? $self._groupHeader : groupHeader as Style?,
+      summary: identical(summary, $absent) ? $self.summary : summary! as Style,
+      empty: identical(empty, $absent) ? $self.empty : empty! as Style,
       emptyHeight: identical(emptyHeight, $absent) ? $self.emptyHeight : (emptyHeight as num?)?.toDouble(),
-      loading: identical(loading, $absent) ? $self.loading : loading! as ElStyle,
-      loadError: identical(loadError, $absent) ? $self.loadError : loadError! as ElStyle,
+      loading: identical(loading, $absent) ? $self.loading : loading! as Style,
+      loadError: identical(loadError, $absent) ? $self.loadError : loadError! as Style,
       fixedDividerColor: identical(fixedDividerColor, $absent) ? $self.fixedDividerColor : fixedDividerColor as Color?,
       fixedDividerWidth: identical(fixedDividerWidth, $absent)
           ? $self.fixedDividerWidth
@@ -100,13 +100,13 @@ mixin _$ElTableStyle {
       fixedColumnShadow: identical(fixedColumnShadow, $absent)
           ? $self.fixedColumnShadow
           : fixedColumnShadow as List<BoxShadow>?,
-      selection: identical(selection, $absent) ? $self.selection : selection! as ElStyle,
-      selectionActive: identical(selectionActive, $absent) ? $self.selectionActive : selectionActive! as ElStyle,
-      sort: identical(sort, $absent) ? $self.sort : sort! as ElStyle,
-      sortActive: identical(sortActive, $absent) ? $self.sortActive : sortActive! as ElStyle,
-      expand: identical(expand, $absent) ? $self.expand : expand! as ElStyle,
-      resize: identical(resize, $absent) ? $self.resize : resize! as ElStyle,
-      rowResize: identical(rowResize, $absent) ? $self.rowResize : rowResize! as ElStyle,
+      selection: identical(selection, $absent) ? $self.selection : selection! as Style,
+      selectionActive: identical(selectionActive, $absent) ? $self.selectionActive : selectionActive! as Style,
+      sort: identical(sort, $absent) ? $self.sort : sort! as Style,
+      sortActive: identical(sortActive, $absent) ? $self.sortActive : sortActive! as Style,
+      expand: identical(expand, $absent) ? $self.expand : expand! as Style,
+      resize: identical(resize, $absent) ? $self.resize : resize! as Style,
+      rowResize: identical(rowResize, $absent) ? $self.rowResize : rowResize! as Style,
     );
   }
 }

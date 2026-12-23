@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/selection.dart';
 
-const _textStyle = ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
+const _textStyle = Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
 
 Widget _app(Widget child) => WidgetsApp(
   color: const Color(0xFFFFFFFF),
@@ -25,7 +25,7 @@ void main() {
     final showSource = ValueNotifier(false);
     final changes = <String?>[];
     addTearDown(() async {
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
       example.dispose();
       source.dispose();
       showSource.dispose();
@@ -41,10 +41,10 @@ void main() {
     final toolbar = find.byKey(probeToolbarKey);
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(alignment: Alignment.center),
-          child: ElView(
-            style: ElStyle(width: 320, height: 180),
+        Div(
+          style: Style(alignment: Alignment.center),
+          child: Div(
+            style: Style(width: 320, height: 180),
             child: withSelectionProbe(
               SelectionProbeControls(),
               ValueListenableBuilder<bool>(
@@ -56,7 +56,7 @@ void main() {
                     if (sourceVisible)
                       ElDocsSelection(
                         controller: source,
-                        child: ElView(key: sourceTextKey, style: _textStyle, child: 'return 42;'),
+                        child: Div(key: sourceTextKey, style: _textStyle, child: 'return 42;'),
                       ),
                   ],
                 ),
@@ -64,9 +64,9 @@ void main() {
                   key: exampleKey,
                   controller: example,
                   onSelectionChanged: changes.add,
-                  child: const ElView(
-                    style: ElStyle(alignment: Alignment.topLeft),
-                    child: ElView(key: exampleTextKey, style: _textStyle, child: 'example text'),
+                  child: const Div(
+                    style: Style(alignment: Alignment.topLeft),
+                    child: Div(key: exampleTextKey, style: _textStyle, child: 'example text'),
                   ),
                 ),
               ),

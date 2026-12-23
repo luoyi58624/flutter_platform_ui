@@ -1,7 +1,7 @@
-part of 'view.dart';
+part of 'div.dart';
 
 /// 按盒模型推导自然尺寸；查询缓存与失效由 RenderBox.get*Intrinsic* 统一管理。
-extension _ViewIntrinsics on ElRenderView {
+extension _ViewIntrinsics on RenderDiv {
   double _measureIntrinsic(double input, {required bool width, required bool isMin}) {
     final margin = _BoxInsets.marginInsets(_committedResolved);
     return _intrinsicAxis(width, input - (width ? margin.vertical : margin.horizontal), isMin: isMin) +

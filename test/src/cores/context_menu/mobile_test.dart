@@ -15,7 +15,7 @@ class _Components extends ElComponents {
   ElMenuStyle Function(BuildContext) get menuStyleBuilder => (context) {
     expect(ElComponentProvider.of(context), same(this));
     expect(ElPopup.maybeOf(context), isNotNull);
-    return ElMenuStyle(itemStyle: ElStyle(minHeight: 52));
+    return ElMenuStyle(itemStyle: Style(minHeight: 52));
   };
 }
 
@@ -32,7 +32,7 @@ void main() {
               child: ElContextMenu(
                 transition: transition,
                 menus: [ElMenuItem(title: '复制')],
-                child: ElView(style: ElStyle(bgColor: Color(0xffffffff))),
+                child: Div(style: Style(bgColor: Color(0xffffffff))),
               ),
             ),
           ),

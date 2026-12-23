@@ -11,8 +11,8 @@ void main() {
       final box = _attachedBox();
       Velocity? released;
       final dispatcher = EventDispatcher(box)
-        ..event = ElEvent(
-          config: ElEventConfig(dragStartDistance: 3),
+        ..event = Event(
+          config: EventConfig(dragStartDistance: 3),
           onHorizontalDragStart: (_) {},
           onHorizontalDragEnd: (event) => released = event.velocity,
         );

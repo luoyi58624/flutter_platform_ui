@@ -1,5 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/render/box_painter.dart';
+import 'package:flutter/painting.dart' as flutter show LinearGradient;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -8,7 +9,7 @@ const _box = Rect.fromLTWH(10, 20, 100, 60);
 const _color = Color(0xff3366ff);
 
 /// 记录真正交给 Canvas 的几何，避免只检查声明参数。
-List<(Object, Paint)> _draws(ElOutline outline, {BorderRadius? radius}) {
+List<(Object, Paint)> _draws(Outline outline, {BorderRadius? radius}) {
   final canvas = TestRecordingCanvas();
   ViewBoxPainter.paintOutline(canvas, outerRect: _box, outline: outline, borderRadius: radius);
   return [
@@ -19,14 +20,10 @@ List<(Object, Paint)> _draws(ElOutline outline, {BorderRadius? radius}) {
 }
 
 void main() {
-  for (final (align, distance) in [
-    (ElBorderAlign.inside, -2.0),
-    (ElBorderAlign.center, 0.0),
-    (ElBorderAlign.outside, 2.0),
-  ]) {
+  for (final (align, distance) in [(BorderAlign.inside, -2.0), (BorderAlign.center, 0.0), (BorderAlign.outside, 2.0)]) {
     for (final offset in [0.0, 3.0, -2.0]) {
       test('四像素轮廓的中心线位置：$align offset=$offset', () {
-        final draws = _draws(ElOutline(outlineWidth: 4, outlineColor: _color, outlineOffset: offset, align: align));
+        final draws = _draws(Outline(outlineWidth: 4, outlineColor: _color, outlineOffset: offset, align: align));
         expect(draws, hasLength(1));
         expect(draws.single.$1, _box.inflate(distance + offset));
         expect(draws.single.$2.strokeWidth, 4);
@@ -36,20 +33,20 @@ void main() {
     }
 
     test('圆角跟随轮廓中心线，向内收缩不产生负半径：$align', () {
-      final draws = _draws(ElOutline(outlineWidth: 4, align: align), radius: BorderRadius.circular(12));
+      final draws = _draws(Outline(outlineWidth: 4, align: align), radius: BorderRadius.circular(12));
       final shape = draws.single.$1 as RRect;
       expect(shape.outerRect, _box.inflate(distance));
       switch (align) {
-        case ElBorderAlign.inside:
+        case BorderAlign.inside:
           expect(shape.tlRadiusX, 10);
           final thick = _draws(
-            const ElOutline(outlineWidth: 40, align: ElBorderAlign.inside),
+            const Outline(outlineWidth: 40, align: BorderAlign.inside),
             radius: BorderRadius.circular(12),
           ).single.$1;
           expect(thick, _box.deflate(20), reason: '向内收缩超过圆角半径后退化为直角');
-        case ElBorderAlign.center:
+        case BorderAlign.center:
           expect(shape.tlRadiusX, 12);
-        case ElBorderAlign.outside:
+        case BorderAlign.outside:
           // 向外默认保留已有的自适应圆角计算。
           expect(shape.tlRadiusX, closeTo(13.846153846, 1e-8));
       }
@@ -57,45 +54,45 @@ void main() {
   }
 
   test('默认向外，copyWith 和值比较保留扩散方式', () {
-    const base = ElOutline(outlineWidth: 4);
-    expect(base.align, ElBorderAlign.outside);
-    final center = base.copyWith(align: ElBorderAlign.center);
-    expect(center.copyWith(outlineWidth: 8).align, ElBorderAlign.center);
-    expect(center, const ElOutline(outlineWidth: 4, align: ElBorderAlign.center));
+    const base = Outline(outlineWidth: 4);
+    expect(base.align, BorderAlign.outside);
+    final center = base.copyWith(align: BorderAlign.center);
+    expect(center.copyWith(outlineWidth: 8).align, BorderAlign.center);
+    expect(center, const Outline(outlineWidth: 4, align: BorderAlign.center));
     expect({base, center, center.copyWith()}, hasLength(2));
   });
 
   test('宽度与显隐插值保持扩散方式，切换方式按离散值过渡', () {
-    const a = ElOutline(outlineWidth: 2, align: ElBorderAlign.center);
-    const b = ElOutline(outlineWidth: 10, align: ElBorderAlign.center);
-    expect(ElOutline.lerp(a, b, .5)!.outlineWidth, 6);
+    const a = Outline(outlineWidth: 2, align: BorderAlign.center);
+    const b = Outline(outlineWidth: 10, align: BorderAlign.center);
+    expect(Outline.lerp(a, b, .5)!.outlineWidth, 6);
     for (final t in [0.0, .25, .75, 1.0]) {
-      expect(ElOutline.lerp(null, b, t)!.align, ElBorderAlign.center);
-      expect(ElOutline.lerp(b, null, t)!.align, ElBorderAlign.center);
+      expect(Outline.lerp(null, b, t)!.align, BorderAlign.center);
+      expect(Outline.lerp(b, null, t)!.align, BorderAlign.center);
     }
-    const inside = ElOutline(outlineWidth: 10, align: ElBorderAlign.inside);
-    expect(ElOutline.lerp(a, inside, .25)!.align, ElBorderAlign.center);
-    expect(ElOutline.lerp(a, inside, .75)!.align, ElBorderAlign.inside);
+    const inside = Outline(outlineWidth: 10, align: BorderAlign.inside);
+    expect(Outline.lerp(a, inside, .25)!.align, BorderAlign.center);
+    expect(Outline.lerp(a, inside, .75)!.align, BorderAlign.inside);
   });
 
   test('无宽度与退化的内侧轮廓不绘制', () {
-    for (final align in ElBorderAlign.values) {
-      expect(_draws(ElOutline(outlineWidth: 0, align: align)), isEmpty);
+    for (final align in BorderAlign.values) {
+      expect(_draws(Outline(outlineWidth: 0, align: align)), isEmpty);
     }
-    expect(_draws(const ElOutline(outlineWidth: 80, align: ElBorderAlign.inside)), isEmpty);
+    expect(_draws(const Outline(outlineWidth: 80, align: BorderAlign.inside)), isEmpty);
   });
 
   test('渐变轮廓遵循同样的扩散位置', () {
     for (final (align, distance) in [
-      (ElBorderAlign.inside, -2.0),
-      (ElBorderAlign.center, 0.0),
-      (ElBorderAlign.outside, 2.0),
+      (BorderAlign.inside, -2.0),
+      (BorderAlign.center, 0.0),
+      (BorderAlign.outside, 2.0),
     ]) {
       final draw = _draws(
-        ElOutline(
+        Outline(
           outlineWidth: 4,
           align: align,
-          gradient: const LinearGradient(colors: [Color(0xffff0000), Color(0xff0000ff)]),
+          gradient: const flutter.LinearGradient(colors: [Color(0xffff0000), Color(0xff0000ff)]),
         ),
       ).single;
       expect(draw.$1, _box.inflate(distance));
@@ -106,18 +103,18 @@ void main() {
   testWidgets('仅切换扩散方式即可更新绘制，尺寸与布局不变', (tester) async {
     const key = ValueKey('outline');
     for (final (align, distance) in [
-      (ElBorderAlign.outside, 3.0),
-      (ElBorderAlign.center, 0.0),
-      (ElBorderAlign.inside, -3.0),
+      (BorderAlign.outside, 3.0),
+      (BorderAlign.center, 0.0),
+      (BorderAlign.inside, -3.0),
     ]) {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
           child: TestFrame(
             alignment: Alignment.topLeft,
-            child: ElView(
+            child: Div(
               key: key,
-              style: ElStyle(width: 100, height: 60, outline: ElOutline(outlineWidth: 6, align: align)),
+              style: Style(width: 100, height: 60, outline: Outline(outlineWidth: 6, align: align)),
             ),
           ),
         ),
@@ -133,16 +130,14 @@ void main() {
       textDirection: TextDirection.ltr,
       child: TestFrame(
         alignment: Alignment.topLeft,
-        child: ElView(
+        child: Div(
           key: key,
-          style: ElStyle(
+          style: Style(
             width: 100,
             height: 60,
             borderRadius: BorderRadius.circular(12),
-            outline: ElOutline(outlineWidth: width, outlineColor: _color, align: ElBorderAlign.center),
-            transition: const [
-              ElTransition.field(ElTransitionField.outline, Duration(milliseconds: 200), Curves.linear),
-            ],
+            outline: Outline(outlineWidth: width, outlineColor: _color, align: BorderAlign.center),
+            transition: const [Transition.field(TransitionField.outline, Duration(milliseconds: 200), Curves.linear)],
           ),
         ),
       ),

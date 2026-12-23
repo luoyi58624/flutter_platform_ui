@@ -21,14 +21,14 @@ Future<({EditorProbe editor, ElSelectionController document})> _pumpEditor(
   final editor = EditorProbe(text: text);
   final document = ElSelectionController();
   addTearDown(() async {
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
     editor.dispose();
     document.dispose();
   });
-  final home = ElView(
-    style: ElStyle(alignment: Alignment.center),
-    child: ElView(
-      style: const ElStyle(width: 360, height: 220, fontSize: 16),
+  final home = Div(
+    style: Style(alignment: Alignment.center),
+    child: Div(
+      style: const Style(width: 360, height: 220, fontSize: 16),
       child: ElDocsSelection(
         controller: document,
         child: editor.editor(
@@ -103,8 +103,8 @@ class _HandleProbeControls extends TestComponents {
 
 /// 工具条文案只作为按钮内的可见文字存在，按文字找到所在按钮。
 Finder _toolbarAction(String label) => find.ancestor(
-  of: find.byWidgetPredicate((widget) => widget is ElView && widget.child == label),
-  matching: find.byWidgetPredicate((widget) => widget is ElView && widget.semantics?.properties.button == true),
+  of: find.byWidgetPredicate((widget) => widget is Div && widget.child == label),
+  matching: find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.button == true),
 );
 
 void main() {

@@ -15,12 +15,12 @@ import '../support/el_test_app.dart';
 void main() {
   Widget app(Widget child) {
     return ElTestApp(
-      home: ElView(
-        style: ElStyle(alignment: .topLeft),
-        child: ElView(
-          style: ElStyle(width: 400, height: 300),
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
+      home: Div(
+        style: Style(alignment: .topLeft),
+        child: Div(
+          style: Style(width: 400, height: 300),
+          child: Div(
+            style: Style(alignment: .topLeft),
             child: child,
           ),
         ),
@@ -54,7 +54,7 @@ void main() {
       app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(child: 'hello world'),
+          child: const Div(child: 'hello world'),
         ),
       ),
     );
@@ -72,7 +72,7 @@ void main() {
       app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(key: textKey, child: 'hello world'),
+          child: const Div(key: textKey, child: 'hello world'),
         ),
       ),
     );
@@ -105,10 +105,10 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(key: textKey, child: 'hello world'),
-              ElView(
+              const Div(key: textKey, child: 'hello world'),
+              Div(
                 key: buttonKey,
-                style: const ElStyle(width: 80, height: 36, userSelect: .none),
+                style: const Style(width: 80, height: 36, userSelect: .none),
                 focusNode: node,
                 child: 'btn',
               ),
@@ -139,11 +139,11 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(child: 'outer text'),
+              const Div(child: 'outer text'),
               SelectionIsland(
                 child: ElDocsSelection(
                   controller: inner,
-                  child: const ElView(key: innerKey, child: 'inner text'),
+                  child: const Div(key: innerKey, child: 'inner text'),
                 ),
               ),
             ],
@@ -187,10 +187,10 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(key: outerTextKey, child: 'outer text'),
+              const Div(key: outerTextKey, child: 'outer text'),
               ElDocsSelection(
                 controller: inner,
-                child: const ElView(key: innerTextKey, child: 'inner text'),
+                child: const Div(key: innerTextKey, child: 'inner text'),
               ),
             ],
           ),
@@ -220,7 +220,7 @@ void main() {
       app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(key: textKey, child: 'hello world'),
+          child: const Div(key: textKey, child: 'hello world'),
         ),
       ),
     );
@@ -250,7 +250,7 @@ void main() {
       app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(key: textKey, child: 'hello world'),
+          child: const Div(key: textKey, child: 'hello world'),
         ),
       ),
     );

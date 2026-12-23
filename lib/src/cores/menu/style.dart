@@ -3,7 +3,7 @@ import 'package:el_annotation/el_annotation.dart'
 
 import '../../official_widgets.dart';
 
-import '../div/index.dart' show ElBoxShadow, ElFilter, ElStyle;
+import '../div/index.dart' show BoxShadow, Filter, Style;
 import '../icon/index.dart' show ElIcon;
 
 part 'style.g.dart';
@@ -44,29 +44,29 @@ class ElMenuStyle with _$ElMenuStyle {
        assert(minShortcutWidth == null || minShortcutWidth >= 0);
 
   /// 面板外观及可继承的文字样式。
-  /// 声明 [ElStyle.width] 时，菜单行填满扣除内边距后的宽度；仅设置宽度上下限时按内容自适应。
+  /// 声明 [Style.width] 时，菜单行填满扣除内边距后的宽度；仅设置宽度上下限时按内容自适应。
   @ElFieldGenerator(useMerge: true)
-  final ElStyle? style;
+  final Style? style;
 
   /// 行样式。通过 onFocus、onSelected 和 onDisabled 定义各状态外观。
   @ElFieldGenerator(useMerge: true)
-  final ElStyle? itemStyle;
+  final Style? itemStyle;
 
   /// 分割线样式。
   @ElFieldGenerator(useMerge: true)
-  final ElStyle? dividerStyle;
+  final Style? dividerStyle;
 
   /// 前缀槽样式。使用固定宽度，省略时取图标大小，默认 16。
   @ElFieldGenerator(useMerge: true)
-  final ElStyle? leadingStyle;
+  final Style? leadingStyle;
 
   /// 后缀槽样式，宽度规则与 [leadingStyle] 相同。
   @ElFieldGenerator(useMerge: true)
-  final ElStyle? trailingStyle;
+  final Style? trailingStyle;
 
   /// 快捷键文字样式。
   @ElFieldGenerator(useMerge: true)
-  final ElStyle? shortcutStyle;
+  final Style? shortcutStyle;
 
   /// 前缀和标题之间的间距。
   final double? leadingGap;
@@ -95,7 +95,7 @@ class ElMenuStyle with _$ElMenuStyle {
   /// 有子菜单且未设置后缀时使用的图标。
   final Object? submenuIcon;
 
-  static const _desktopHighlight = ElStyle(
+  static const _desktopHighlight = Style(
     bgColor: Color(0xff087bf5),
     color: Color(0xffffffff),
     iconColor: Color(0xffffffff),
@@ -103,39 +103,39 @@ class ElMenuStyle with _$ElMenuStyle {
 
   /// 桌面菜单的默认外观。面板按内容定宽，示例可单独覆盖宽度和字体。
   static const defaultDesktopStyle = ElMenuStyle(
-    style: ElStyle(
+    style: Style(
       padding: EdgeInsets.all(5),
       borderRadius: BorderRadius.all(Radius.circular(8)),
       bgColor: Color.fromRGBO(246, 246, 247, .95),
       color: Color(0xff242429),
       iconColor: Color.fromRGBO(36, 36, 41, .65),
       fontSize: 13,
-      backdropFilter: ElFilter(blur: 20, saturate: 1.2),
+      backdropFilter: Filter(blur: 20, saturate: 1.2),
       boxShadow: [
-        ElBoxShadow(inset: true, spreadRadius: 1, color: Color.fromRGBO(255, 255, 255, .48)),
-        ElBoxShadow(spreadRadius: .5, color: Color.fromRGBO(0, 0, 0, .14)),
+        BoxShadow(inset: true, spreadRadius: 1, color: Color.fromRGBO(255, 255, 255, .48)),
+        BoxShadow(spreadRadius: .5, color: Color.fromRGBO(0, 0, 0, .14)),
         // CSS 阴影模糊半径 9 / 44 对应 sigma 4.5 / 22，反算 Flutter 的 blurRadius。
-        ElBoxShadow(offset: Offset(0, 3), blurRadius: 6.93, spreadRadius: -2, color: Color.fromRGBO(0, 0, 0, .18)),
-        ElBoxShadow(offset: Offset(0, 18), blurRadius: 37.24, spreadRadius: -10, color: Color.fromRGBO(0, 0, 0, .30)),
+        BoxShadow(offset: Offset(0, 3), blurRadius: 6.93, spreadRadius: -2, color: Color.fromRGBO(0, 0, 0, .18)),
+        BoxShadow(offset: Offset(0, 18), blurRadius: 37.24, spreadRadius: -10, color: Color.fromRGBO(0, 0, 0, .30)),
       ],
     ),
-    itemStyle: ElStyle(
+    itemStyle: Style(
       minHeight: 26,
       alignment: AlignmentDirectional.centerStart,
       padding: EdgeInsets.symmetric(horizontal: 10),
       borderRadius: BorderRadius.all(Radius.circular(4)),
       onFocus: _desktopHighlight,
       onSelected: _desktopHighlight,
-      onTap: ElStyle(bgColor: Color(0xff0870df), color: Color(0xffffffff)),
-      onDisabled: ElStyle(minHeight: 0),
+      onTap: Style(bgColor: Color(0xff0870df), color: Color(0xffffffff)),
+      onDisabled: Style(minHeight: 0),
     ),
-    dividerStyle: ElStyle(
+    dividerStyle: Style(
       height: 1,
       margin: EdgeInsets.symmetric(vertical: 5, horizontal: 7),
       bgColor: Color(0x18000000),
     ),
-    shortcutStyle: ElStyle(fontSize: 12, letterSpacing: .4, opacity: .54),
-    trailingStyle: ElStyle(width: 11),
+    shortcutStyle: Style(fontSize: 12, letterSpacing: .4, opacity: .54),
+    trailingStyle: Style(width: 11),
     submenuOffset: Offset(4, 0),
     submenuIcon: ElIcon.svg(
       '<svg viewBox="0 0 12 12"><path d="M4.5 2 8 6 4.5 10" fill="none" stroke="currentColor" '

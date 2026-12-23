@@ -30,7 +30,7 @@ Future<(PageController, ScrollController)> _pump(WidgetTester tester, Axis axis,
               scrollDirection: axis,
               physics: disabled ? NeverScrollableScrollPhysics() : ClampingScrollPhysics(),
               children: [
-                ElView(style: ElStyle(bgColor: Color(0xFF2196F3))),
+                Div(style: Style(bgColor: Color(0xFF2196F3))),
                 ElScroll(
                   key: ValueKey('inner'),
                   controller: inner,
@@ -38,7 +38,7 @@ Future<(PageController, ScrollController)> _pump(WidgetTester tester, Axis axis,
                   physics: ClampingScrollPhysics(),
                   children: [TestBox(width: 900, height: 900)],
                 ),
-                ElView(style: ElStyle(bgColor: Color(0xFF4CAF50))),
+                Div(style: Style(bgColor: Color(0xFF4CAF50))),
               ],
             ),
           ),
@@ -70,7 +70,7 @@ Future<(PageController, PageController)> _pumpPages(
       allowImplicitScrolling: true,
       physics: disabled ? NeverScrollableScrollPhysics() : ClampingScrollPhysics(),
       children: [
-        ElView(style: ElStyle(bgColor: Color(0xFF2196F3))),
+        Div(style: Style(bgColor: Color(0xFF2196F3))),
         ElPageView(
           key: ValueKey('inner'),
           controller: inner,
@@ -79,10 +79,10 @@ Future<(PageController, PageController)> _pumpPages(
           physics: ClampingScrollPhysics(),
           children: [
             for (final color in [Color(0xFFF44336), Color(0xFFFF9800), Color(0xFFFFEB3B)])
-              ElView(style: ElStyle(bgColor: color)),
+              Div(style: Style(bgColor: color)),
           ],
         ),
-        ElView(style: ElStyle(bgColor: Color(0xFF4CAF50))),
+        Div(style: Style(bgColor: Color(0xFF4CAF50))),
       ],
     ),
   );
@@ -98,8 +98,8 @@ Future<(PageController, PageController)> _pumpPages(
             key: ValueKey('shared-sibling'),
             controller: shared,
             children: [
-              ElView(style: ElStyle(bgColor: Color(0xFF9C27B0))),
-              ElView(style: ElStyle(bgColor: Color(0xFFE91E63))),
+              Div(style: Style(bgColor: Color(0xFF9C27B0))),
+              Div(style: Style(bgColor: Color(0xFFE91E63))),
             ],
           ),
         ),
@@ -242,7 +242,7 @@ void main() {
           onPageChanged: changes.add,
           itemBuilder: (_, index) {
             mounted.add(index);
-            return ElView(key: ValueKey(index), child: 'page $index');
+            return Div(key: ValueKey(index), child: 'page $index');
           },
         ),
       ),
@@ -427,18 +427,18 @@ void main() {
                   controller: outer,
                   physics: ClampingScrollPhysics(),
                   children: [
-                    ElView(style: ElStyle(bgColor: Color(0xFF2196F3))),
+                    Div(style: Style(bgColor: Color(0xFF2196F3))),
                     ElPageView(
                       controller: middle,
                       physics: ClampingScrollPhysics(),
                       children: [
                         if (leading) list,
-                        ElView(style: ElStyle(bgColor: Color(0xFFF44336))),
-                        ElView(style: ElStyle(bgColor: Color(0xFFFFEB3B))),
+                        Div(style: Style(bgColor: Color(0xFFF44336))),
+                        Div(style: Style(bgColor: Color(0xFFFFEB3B))),
                         if (!leading) list,
                       ],
                     ),
-                    ElView(style: ElStyle(bgColor: Color(0xFF4CAF50))),
+                    Div(style: Style(bgColor: Color(0xFF4CAF50))),
                   ],
                 ),
               ),
@@ -497,7 +497,7 @@ void main() {
                   physics: ClampingScrollPhysics(),
                   children: [
                     for (final color in [Color(0xFFF44336), Color(0xFFFF9800), Color(0xFFFFEB3B)])
-                      ElView(style: ElStyle(bgColor: color)),
+                      Div(style: Style(bgColor: color)),
                   ],
                 ),
               ),

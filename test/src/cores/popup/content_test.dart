@@ -10,16 +10,16 @@ Widget _scrollHost(ScrollController controller, GlobalKey<ElPopupState> popup, W
   home: ElScroll(
     controller: controller,
     children: [
-      const ElView(style: ElStyle(height: 100)),
-      ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      const Div(style: Style(height: 100)),
+      Div(
+        style: Style(alignment: Alignment.topLeft),
         child: ElPopup(
           key: popup,
           builder: builder,
-          child: const ElView(style: ElStyle(width: 120, height: 28)),
+          child: const Div(style: Style(width: 120, height: 28)),
         ),
       ),
-      const ElView(style: ElStyle(height: 1000)),
+      const Div(style: Style(height: 1000)),
     ],
   ),
 );
@@ -30,9 +30,9 @@ void main() {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     var height = 40.0;
-    Widget builder(BuildContext _) => ElView(
+    Widget builder(BuildContext _) => Div(
       key: _panel,
-      style: ElStyle(width: 80, height: height),
+      style: Style(width: 80, height: height),
     );
     await tester.pumpWidget(_scrollHost(controller, popup, builder));
     popup.currentState!.open();
@@ -52,18 +52,18 @@ void main() {
     addTearDown(size.dispose);
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: Alignment.center),
+        home: Div(
+          style: Style(alignment: Alignment.center),
           child: ElPopup(
             key: popup,
             builder: (_) => ValueListenableBuilder<Size>(
               valueListenable: size,
-              builder: (_, value, _) => ElView(
+              builder: (_, value, _) => Div(
                 key: _panel,
-                style: ElStyle(width: value.width, height: value.height),
+                style: Style(width: value.width, height: value.height),
               ),
             ),
-            child: const ElView(style: ElStyle(width: 100, height: 40)),
+            child: const Div(style: Style(width: 100, height: 40)),
           ),
         ),
       ),

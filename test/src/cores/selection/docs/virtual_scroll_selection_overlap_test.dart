@@ -11,17 +11,17 @@ import '../support/el_test_app.dart';
 /// （ui_example VirtualScrollPage 场景）。
 ///
 /// 单 render 内的行缝已按行带记账裁平（_selection_paint.dart），但虚拟列表
-/// 里每个 ElView 各自绘制自己的选区带：item 高度为小数时（真机字体行高
+/// 里每个 Div 各自绘制自己的选区带：item 高度为小数时（真机字体行高
 /// 几乎必然是小数），本 item 行盒 ceil 出的带底与下一个 item floor 出的带顶
 /// 在全局坐标上交叠。测试字体行高恒为整数，须用 lineHeight 小数倍率模拟。
 
 void main() {
-  /// 收集所有已挂载 ElRenderView 的选区带并换算到全局坐标——与真实绘制
+  /// 收集所有已挂载 RenderDiv 的选区带并换算到全局坐标——与真实绘制
   /// 同构（paint 时 rect 直接以 render 的 paint offset 平移）。
   List<ui.Rect> collectGlobalSelectionRects(WidgetTester tester) {
     final globalRects = <ui.Rect>[];
     // allRenderObjects 按 element 映射 render：无 render 的包装 element 会把同一个
-    // ElRenderView（文本合并后 participant 就是宿主）再报一次，须按身份去重，
+    // RenderDiv（文本合并后 participant 就是宿主）再报一次，须按身份去重，
     // 否则自身矩形与自身"重叠"。
     final seen = <SelectionParticipant>{};
     for (final render in selectionParticipantsOf(tester.allRenderObjects)) {
@@ -62,8 +62,8 @@ void main() {
     required List<Widget> rows,
   }) {
     return ElTestApp(
-      home: ElView(
-        style: ElStyle(alignment: .topLeft),
+      home: Div(
+        style: Style(alignment: .topLeft),
         child: TestBox(
           width: 375,
           height: 400,
@@ -80,14 +80,14 @@ void main() {
     );
   }
 
-  testWidgets('demo 同构：默认样式 ElView 全选无跨 item 重叠', (tester) async {
+  testWidgets('demo 同构：默认样式 Div 全选无跨 item 重叠', (tester) async {
     final selectionController = ElSelectionController();
     final scrollController = ScrollController();
     addTearDown(scrollController.dispose);
 
     final rows = List<Widget>.generate(
       60,
-      (index) => ElView(child: '黄金法则：让可交互的元素不可选（none），让可阅读的内容可选（text）。 - ${index + 1}'),
+      (index) => Div(child: '黄金法则：让可交互的元素不可选（none），让可阅读的内容可选（text）。 - ${index + 1}'),
     );
 
     await tester.pumpWidget(
@@ -117,8 +117,8 @@ void main() {
     // 累积小数——真机字体下的常态，测试字体默认行高整数复现不出来。
     final rows = List<Widget>.generate(
       60,
-      (index) => ElView(
-        style: const ElStyle(fontSize: 13, lineHeight: 1.55),
+      (index) => Div(
+        style: const Style(fontSize: 13, lineHeight: 1.55),
         child: '黄金法则：让可交互的元素不可选（none），让可阅读的内容可选（text）。 - ${index + 1}',
       ),
     );
@@ -169,8 +169,8 @@ void main() {
     // 天然不在网格上，必须被量化。
     final rows = List<Widget>.generate(
       40,
-      (index) => ElView(
-        style: const ElStyle(fontSize: 13, lineHeight: 1.55),
+      (index) => Div(
+        style: const Style(fontSize: 13, lineHeight: 1.55),
         child: '黄金法则：让可交互的元素不可选（none），让可阅读的内容可选（text）。 - ${index + 1}',
       ),
     );
@@ -219,18 +219,18 @@ void main() {
 
     final rows = List<Widget>.generate(
       40,
-      (index) => ElView(
-        style: const ElStyle(fontSize: 17, lineHeight: 1.7),
+      (index) => Div(
+        style: const Style(fontSize: 17, lineHeight: 1.7),
         child: [
           // 前导文本长过一行：inline 子节点必须折到第 2 行（带行缝的行），
           // 否则落在首行（无行缝可裁）打不中老路径。
           '黄金法则：让可交互的元素不可选，让可阅读的内容保持可选，选区表现要与浏览器一致。',
           if (index.isEven)
-            const ElView(style: ElStyle(fontSize: 13), child: '不可选（none）')
+            const Div(style: Style(fontSize: 13), child: '不可选（none）')
           else
             const TestInsets(
               padding: EdgeInsets.zero,
-              child: ElView(style: ElStyle(fontSize: 13), child: '不可选（none）'),
+              child: Div(style: Style(fontSize: 13), child: '不可选（none）'),
             ),
           '，让可阅读的内容可选（text）。 - ${index + 1}',
         ],

@@ -31,15 +31,15 @@ class _ToolbarControls extends _TestControls {
       (context, items, {required isAbove}) {
         return ElTestPortal(
           child: Builder(
-            builder: (context) => ElView(
+            builder: (context) => Div(
               key: _toolbarButtonKey,
-              style: const ElStyle(width: 80, height: 32, bgColor: Color(0xFF111111)),
-              event: ElEvent(
+              style: const Style(width: 80, height: 32, bgColor: Color(0xFF111111)),
+              event: Event(
                 onTap: (_) {
                   ElTestPortal.of(context).show(
-                    builder: (_) => const ElView(
+                    builder: (_) => const Div(
                       key: _toolbarChildOverlayKey,
-                      style: ElStyle(width: 96, height: 40, bgColor: Color(0xFF444444)),
+                      style: Style(width: 96, height: 40, bgColor: Color(0xFF444444)),
                     ),
                   );
                 },
@@ -58,10 +58,10 @@ class _WideToolbarControls extends _TestControls {
   @override
   Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
       (context, items, {required isAbove}) {
-        return ElView(
+        return Div(
           key: _toolbarButtonKey,
-          style: const ElStyle(width: 220, height: 32, bgColor: Color(0xFF111111)),
-          event: ElEvent(onTap: (_) => onTap()),
+          style: const Style(width: 220, height: 32, bgColor: Color(0xFF111111)),
+          event: Event(onTap: (_) => onTap()),
         );
       };
 }
@@ -75,7 +75,7 @@ class _MagnifierComponents extends _TestControls {
       (context) => (
         size: const Size(50, 30),
         build: ({required focalPointOffset, required opacity}) =>
-            const ElView(key: _magnifierKey, style: ElStyle(width: 50, height: 30)),
+            const Div(key: _magnifierKey, style: Style(width: 50, height: 30)),
       );
 }
 
@@ -95,12 +95,12 @@ Widget _selectionWithControls({
   ),
 );
 
-Widget _app({required Widget child, ElEvent? ancestorEvent, double width = 420, double height = 260}) {
+Widget _app({required Widget child, Event? ancestorEvent, double width = 420, double height = 260}) {
   final overlay = ElTestPortal(
     child: SelectionChromeSlotHost(
-      child: ElView(
+      child: Div(
         key: _pageKey,
-        style: ElStyle(width: width, height: height, alignment: .topLeft),
+        style: Style(width: width, height: height, alignment: .topLeft),
         child: child,
       ),
     ),
@@ -108,12 +108,12 @@ Widget _app({required Widget child, ElEvent? ancestorEvent, double width = 420, 
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: ancestorEvent == null
             ? overlay
-            : ElView(
-                style: ElStyle(width: width, height: height),
+            : Div(
+                style: Style(width: width, height: height),
                 event: ancestorEvent,
                 child: overlay,
               ),
@@ -125,7 +125,7 @@ Widget _app({required Widget child, ElEvent? ancestorEvent, double width = 420, 
 ElTestPortalState _host(WidgetTester tester) => ElTestPortal.of(tester.element(find.byKey(_pageKey)));
 
 RenderSelectionView _selectionRenderOf(WidgetTester tester, Key textKey) {
-  final textRender = tester.renderObject<ElRenderView>(find.byKey(textKey));
+  final textRender = tester.renderObject<RenderDiv>(find.byKey(textKey));
   RenderObject? node = textRender;
   while (node != null && node is! RenderSelectionView) {
     node = node.parent;
@@ -133,9 +133,9 @@ RenderSelectionView _selectionRenderOf(WidgetTester tester, Key textKey) {
   return node! as RenderSelectionView;
 }
 
-ElRenderView _handleSurface(WidgetTester tester, [Finder? handle]) {
+RenderDiv _handleSurface(WidgetTester tester, [Finder? handle]) {
   RenderObject? node = tester.renderObject(handle ?? find.byKey(selectionHandleVisualKey).first);
-  while (node is! ElRenderView || node.event?.onDragStart == null) {
+  while (node is! RenderDiv || node.event?.onDragStart == null) {
     node = node!.parent;
   }
   return node;
@@ -199,9 +199,9 @@ void main() {
           showToolbar: false,
 
           controller: controller,
-          child: const ElView(
+          child: const Div(
             key: _pageTextKey,
-            style: ElStyle(width: 240, padding: .all(8)),
+            style: Style(width: 240, padding: .all(8)),
             child: 'alpha beta gamma',
           ),
         ),
@@ -218,7 +218,7 @@ void main() {
       builder: (_) => KeyedSubtree(
         key: _dialogPanelKey,
         child: SelectionChromeSlotHost(
-          child: const ElView(style: ElStyle(width: 420, height: 260, bgColor: Color(0x22000000))),
+          child: const Div(style: Style(width: 420, height: 260, bgColor: Color(0x22000000))),
         ),
       ),
     );
@@ -244,7 +244,7 @@ void main() {
   });
 
   testWidgets('dialog 内句柄位于独立内容宿主，层序改变后仍可命中', (tester) async {
-    await tester.pumpWidget(_app(child: const ElView(child: 'page')));
+    await tester.pumpWidget(_app(child: const Div(child: 'page')));
     final host = _host(tester);
     final pageContext = tester.element(find.byKey(_pageKey));
     final dialog = host.show(
@@ -252,15 +252,15 @@ void main() {
       builder: (_) => KeyedSubtree(
         key: _dialogPanelKey,
         child: SelectionChromeSlotHost(
-          child: ElView(
-            style: const ElStyle(width: 260, height: 120, padding: .all(8)),
+          child: Div(
+            style: const Style(width: 260, height: 120, padding: .all(8)),
             child: ElDocsSelection(
               longPressDelay: const Duration(milliseconds: 10),
               longPressSelection: .paragraph,
               showHandles: true,
               showToolbar: false,
 
-              child: const ElView(key: _dialogTextKey, style: ElStyle(width: 220), child: 'dialog alpha beta'),
+              child: const Div(key: _dialogTextKey, style: Style(width: 220), child: 'dialog alpha beta'),
             ),
           ),
         ),
@@ -282,7 +282,7 @@ void main() {
 
     final overlay = Overlay.of(pageContext);
     final peer = OverlayEntry(
-      builder: (_) => Positioned(left: 600, top: 400, child: ElView(style: ElStyle(width: 20, height: 20))),
+      builder: (_) => Positioned(left: 600, top: 400, child: Div(style: Style(width: 20, height: 20))),
     );
     overlay.insert(peer);
     await tester.pump();
@@ -296,18 +296,18 @@ void main() {
 
   // 工具条由 FollowerLayer 跟随定位，子浮层保持原声明上下文。
   testWidgets('独立工具条保留 dialog 上下文，dialog 关闭时子弹层一并摘除', (tester) async {
-    await tester.pumpWidget(_app(child: const ElView(child: 'page')));
+    await tester.pumpWidget(_app(child: const Div(child: 'page')));
     final host = _host(tester);
     final dialog = host.show(
       align: .topLeft,
       builder: (_) => KeyedSubtree(
         key: _dialogPanelKey,
         child: SelectionChromeSlotHost(
-          child: ElView(
-            style: const ElStyle(width: 280, height: 140, padding: .all(8)),
+          child: Div(
+            style: const Style(width: 280, height: 140, padding: .all(8)),
             child: _selectionWithControls(
               controls: const _ToolbarControls(),
-              child: const ElView(key: _dialogTextKey, style: ElStyle(width: 220), child: 'dialog alpha beta'),
+              child: const Div(key: _dialogTextKey, style: Style(width: 220), child: 'dialog alpha beta'),
             ),
           ),
         ),
@@ -341,7 +341,7 @@ void main() {
   });
 
   testWidgets('dialog 隐藏和退场时关闭独立句柄，恢复可见后重新挂载', (tester) async {
-    await tester.pumpWidget(_app(child: const ElView(child: 'page')));
+    await tester.pumpWidget(_app(child: const Div(child: 'page')));
     final host = _host(tester);
     final shown = ValueNotifier(true);
     addTearDown(shown.dispose);
@@ -363,7 +363,7 @@ void main() {
                 showHandles: true,
                 showToolbar: false,
 
-                child: const ElView(key: _dialogTextKey, style: ElStyle(width: 220), child: 'dialog alpha beta'),
+                child: const Div(key: _dialogTextKey, style: Style(width: 220), child: 'dialog alpha beta'),
               ),
             ),
           ),
@@ -400,18 +400,18 @@ void main() {
     final taps = <String>[];
     await tester.pumpWidget(
       _app(
-        child: ElView(
-          style: const ElStyle(width: 420, height: 260, alignment: .topLeft),
-          event: ElEvent(onTap: (_) => taps.add('page')),
+        child: Div(
+          style: const Style(width: 420, height: 260, alignment: .topLeft),
+          event: Event(onTap: (_) => taps.add('page')),
           child: ElDocsSelection(
             longPressDelay: const Duration(milliseconds: 10),
             longPressSelection: .paragraph,
             showHandles: true,
             showToolbar: false,
 
-            child: const ElView(
+            child: const Div(
               key: _pageTextKey,
-              style: ElStyle(width: 240, padding: .all(8)),
+              style: Style(width: 240, padding: .all(8)),
               child: 'alpha beta',
             ),
           ),
@@ -439,7 +439,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       _app(
-        ancestorEvent: ElEvent(
+        ancestorEvent: Event(
           onPointerDown: (_) => pointerDown++,
           onPointerMove: (_) => pointerMove++,
           onPointerUp: (_) => pointerUp++,
@@ -454,9 +454,9 @@ void main() {
           showHandles: true,
           showToolbar: false,
 
-          child: const ElView(
+          child: const Div(
             key: _pageTextKey,
-            style: ElStyle(width: 240, padding: .all(8)),
+            style: Style(width: 240, padding: .all(8)),
             child: 'alpha beta gamma',
           ),
         ),
@@ -500,13 +500,13 @@ void main() {
                     showHandles: true,
                     showToolbar: false,
 
-                    child: const ElView(
+                    child: const Div(
                       key: _pageTextKey,
-                      style: ElStyle(width: 240, padding: .all(8)),
+                      style: Style(width: 240, padding: .all(8)),
                       child: 'alpha beta gamma',
                     ),
                   )
-                : const ElView(key: ValueKey<String>('replacement'), child: 'replacement');
+                : const Div(key: ValueKey<String>('replacement'), child: 'replacement');
           },
         ),
       ),
@@ -552,8 +552,8 @@ void main() {
     final scrollController = ScrollController();
     await tester.pumpWidget(
       _app(
-        child: ElView(
-          style: ElStyle(width: 420, height: 120),
+        child: Div(
+          style: Style(width: 420, height: 120),
           child: ElDocsSelection(
             longPressDelay: const Duration(milliseconds: 10),
             longPressSelection: .paragraph,
@@ -563,25 +563,25 @@ void main() {
             child: ElScroll(
               controller: scrollController,
               children: const [
-                ElView(
+                Div(
                   key: _pageTextKey,
-                  style: ElStyle(width: 260, padding: .all(8)),
+                  style: Style(width: 260, padding: .all(8)),
                   child: 'alpha beta gamma',
                 ),
-                ElView(
-                  style: ElStyle(width: 260, padding: .all(8)),
+                Div(
+                  style: Style(width: 260, padding: .all(8)),
                   child: 'row 1 selectable text',
                 ),
-                ElView(
-                  style: ElStyle(width: 260, padding: .all(8)),
+                Div(
+                  style: Style(width: 260, padding: .all(8)),
                   child: 'row 2 selectable text',
                 ),
-                ElView(
-                  style: ElStyle(width: 260, padding: .all(8)),
+                Div(
+                  style: Style(width: 260, padding: .all(8)),
                   child: 'row 3 selectable text',
                 ),
-                ElView(
-                  style: ElStyle(width: 260, padding: .all(8)),
+                Div(
+                  style: Style(width: 260, padding: .all(8)),
                   child: 'row 4 selectable text',
                 ),
               ],
@@ -614,17 +614,17 @@ void main() {
         child: StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return ElView(
-              style: ElStyle(transform: .translate(dx, 0)),
+            return Div(
+              style: Style(transform: .translate(dx, 0)),
               child: ElDocsSelection(
                 longPressDelay: const Duration(milliseconds: 10),
                 longPressSelection: .paragraph,
                 showHandles: true,
                 showToolbar: false,
 
-                child: const ElView(
+                child: const Div(
                   key: _pageTextKey,
-                  style: ElStyle(width: 240, padding: .all(8)),
+                  style: Style(width: 240, padding: .all(8)),
                   child: 'alpha beta gamma',
                 ),
               ),
@@ -667,13 +667,13 @@ void main() {
           child: StatefulBuilder(
             builder: (context, setState) {
               update = setState;
-              return ElView(
-                style: const ElStyle(width: 260, height: 36, clipBehavior: Clip.hardEdge, alignment: .topLeft),
-                child: ElView(
-                  style: ElStyle(transform: .translate(0, dy)),
-                  child: const ElView(
+              return Div(
+                style: const Style(width: 260, height: 36, clipBehavior: Clip.hardEdge, alignment: .topLeft),
+                child: Div(
+                  style: Style(transform: .translate(0, dy)),
+                  child: const Div(
                     key: _pageTextKey,
-                    style: ElStyle(width: 240, padding: .all(8)),
+                    style: Style(width: 240, padding: .all(8)),
                     child: 'alpha beta gamma',
                   ),
                 ),
@@ -706,24 +706,24 @@ void main() {
         showHandles: true,
         showToolbar: false,
 
-        child: const ElView(
+        child: const Div(
           key: _pageTextKey,
-          style: ElStyle(width: 240, padding: .all(8)),
+          style: Style(width: 240, padding: .all(8)),
           child: 'alpha beta gamma',
         ),
       ),
     );
     await tester.pumpWidget(
       _app(
-        child: ElView(
-          style: ElStyle(clipBehavior: .hardEdge),
-          child: ElView(
-            style: ElStyle(width: 260, height: 36),
+        child: Div(
+          style: Style(clipBehavior: .hardEdge),
+          child: Div(
+            style: Style(width: 260, height: 36),
             child: StatefulBuilder(
               builder: (context, setState) {
                 update = setState;
-                return ElView(
-                  style: ElStyle(transform: ElTransform.translate(0, dy)),
+                return Div(
+                  style: Style(transform: Transform.translate(0, dy)),
                   child: document,
                 );
               },
@@ -773,9 +773,9 @@ void main() {
     final document = RepaintBoundary(
       child: _selectionWithControls(
         controls: _WideToolbarControls(() => taps++),
-        child: const ElView(
+        child: const Div(
           key: _pageTextKey,
-          style: ElStyle(width: 180, padding: .all(8)),
+          style: Style(width: 180, padding: .all(8)),
           child: 'alpha beta gamma',
         ),
       ),
@@ -785,9 +785,9 @@ void main() {
         child: StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return ElView(
-              style: ElStyle(
-                transform: ElTransform.matrix4(
+            return Div(
+              style: Style(
+                transform: Transform.matrix4(
                   Matrix4.diagonal3Values(scale, scale, 1)..rotateZ(angle),
                   origin: .topLeft,
                 ),
@@ -847,13 +847,13 @@ void main() {
     await tester.pumpWidget(
       _app(
         width: 800,
-        child: ElView(
-          style: const ElStyle(width: 800, alignment: .centerRight),
+        child: Div(
+          style: const Style(width: 800, alignment: .centerRight),
           child: _selectionWithControls(
             controls: _WideToolbarControls(() => taps++),
-            child: const ElView(
+            child: const Div(
               key: _pageTextKey,
-              style: ElStyle(width: 80, padding: .all(8)),
+              style: Style(width: 80, padding: .all(8)),
               child: 'alpha beta',
             ),
           ),
@@ -882,13 +882,13 @@ void main() {
       _app(
         width: 160,
         height: 200,
-        child: ElView(
-          style: const ElStyle(width: 160, alignment: .centerRight),
+        child: Div(
+          style: const Style(width: 160, alignment: .centerRight),
           child: _selectionWithControls(
             controls: _WideToolbarControls(() {}),
-            child: const ElView(
+            child: const Div(
               key: _pageTextKey,
-              style: ElStyle(width: 80, padding: .all(8)),
+              style: Style(width: 80, padding: .all(8)),
               child: 'alpha beta',
             ),
           ),
@@ -906,15 +906,15 @@ void main() {
   testWidgets('scale 下 magnifier 保持固定屏幕尺寸与全局中心', (tester) async {
     await tester.pumpWidget(
       _app(
-        child: ElView(
-          style: ElStyle(transform: ElTransform.scale(2), transformOrigin: Alignment.topLeft),
+        child: Div(
+          style: Style(transform: Transform.scale(2), transformOrigin: Alignment.topLeft),
           child: _selectionWithControls(
             controls: const _TestControls(),
             showMagnifier: true,
             showToolbar: false,
-            child: const ElView(
+            child: const Div(
               key: _pageTextKey,
-              style: ElStyle(width: 180, padding: .all(8)),
+              style: Style(width: 180, padding: .all(8)),
               child: 'alpha beta gamma',
             ),
           ),
@@ -954,9 +954,9 @@ void main() {
           controls: const _TestControls(),
           showMagnifier: true,
           showToolbar: false,
-          child: const ElView(
+          child: const Div(
             key: _pageTextKey,
-            style: ElStyle(width: 240, padding: .all(8)),
+            style: Style(width: 240, padding: .all(8)),
             child: 'alpha beta gamma',
           ),
         ),
@@ -995,7 +995,7 @@ void main() {
       builder: (_) => KeyedSubtree(
         key: _dialogPanelKey,
         child: SelectionChromeSlotHost(
-          child: const ElView(style: ElStyle(width: 420, height: 260, bgColor: Color(0x22000000))),
+          child: const Div(style: Style(width: 420, height: 260, bgColor: Color(0x22000000))),
         ),
       ),
     );

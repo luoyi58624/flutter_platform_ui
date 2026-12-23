@@ -2,7 +2,7 @@ part of '../index.dart';
 
 /// 触发事件由两种定位模式共用，只有指针模式需要记录打开坐标。
 extension _PopupTriggers on ElPopupState {
-  void _onKeyDown(ElKeyEventDetails event) {
+  void _onKeyDown(KeyEventDetails event) {
     if (!event.defaultPrevented && event.logicalKey == LogicalKeyboardKey.escape) close();
   }
 
@@ -54,23 +54,23 @@ extension _PopupTriggers on ElPopupState {
     return MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
   }
 
-  bool _acceptsHover(ElPointerEventDetails event) =>
+  bool _acceptsHover(PointerEventDetails event) =>
       widget.hoverIntent.devices?.contains(event.pointerEvent.kind) ?? true;
 
-  void _hoverEnter(ElPointerEventDetails event) {
+  void _hoverEnter(PointerEventDetails event) {
     if (event.defaultPrevented || !_acceptsHover(event) || event.buttons != 0) return;
     if (_openedBy == .longPress && widget.longPressIntent.keepOpenOnHover) _cancelAutoClose();
     _pointer?._hoverPoint = event.globalPosition;
     _intent.pointerEntered(position: event.globalPosition, open: !isOpen);
   }
 
-  void _hoverMove(ElPointerEventDetails event) {
+  void _hoverMove(PointerEventDetails event) {
     if (event.defaultPrevented || !_acceptsHover(event)) return;
     _pointer?._hoverPoint = event.globalPosition;
     _hover?.pointerMoved(event.globalPosition);
   }
 
-  void _hoverExit(ElPointerEventDetails event) {
+  void _hoverExit(PointerEventDetails event) {
     if (!_acceptsHover(event)) return;
     // 快速掠过只需取消打开。拖选元素弹窗内容时不因越过边界而关闭。
     if (!isOpen || (_pointer == null && event.buttons != 0)) {
@@ -80,7 +80,7 @@ extension _PopupTriggers on ElPopupState {
     _intent.pointerExited();
   }
 
-  void _trigger(ElGestureDetails event, {bool longPress = false}) {
+  void _trigger(GestureDetails event, {bool longPress = false}) {
     if (event.defaultPrevented) return;
     if (_pointer == null && _outsidePointer != null && _outsidePointer == event.pointer) {
       _outsidePointer = null;
@@ -109,7 +109,7 @@ extension _PopupTriggers on ElPopupState {
     }
   }
 
-  ElEvent? _triggerEvent() {
+  Event? _triggerEvent() {
     final triggers = widget.triggers;
     final pointer = _pointer;
     final escape = widget.dismissOn.contains(ElPopupDismiss.escape);
@@ -120,16 +120,16 @@ extension _PopupTriggers on ElPopupState {
     final longPress = triggers.contains(ElPopupTrigger.longPress);
     final intent = widget.longPressIntent;
     final trackRelease = pointer != null || (longPress && intent.startTimerOnRelease && intent.showDuration != null);
-    return ElEvent(
+    return Event(
       config: longPress
-          ? ElEventConfig(
+          ? EventConfig(
               keyboardActivation: click ? .enter : null,
               longPressDevices: intent.devices,
               longPressDelay: intent.openDelay,
               longPressCancelDistance: intent.cancelDistance,
             )
           : click
-          ? const ElEventConfig(keyboardActivation: .enter)
+          ? const EventConfig(keyboardActivation: .enter)
           : null,
       onKeyDown: escape ? _onKeyDown : null,
       onPointerDown: pointer != null || press || hover
@@ -151,14 +151,14 @@ extension _PopupTriggers on ElPopupState {
     );
   }
 
-  ElEvent? _panelEvent(MenuPointerDismiss? dismiss) {
+  Event? _panelEvent(MenuPointerDismiss? dismiss) {
     final hover = widget.triggers.contains(ElPopupTrigger.hover) && widget.hoverIntent.enterable;
     final escape = widget.dismissOn.contains(ElPopupDismiss.escape);
     final timed = _openedBy == .longPress && widget.longPressIntent.showDuration != null;
     final keepOnHover = timed && widget.longPressIntent.keepOpenOnHover;
     final keepOnPress = timed && widget.longPressIntent.keepOpenOnPress;
     if (!hover && !keepOnHover && !keepOnPress && !escape && dismiss == null) return null;
-    return ElEvent(
+    return Event(
       onKeyDown: escape ? _onKeyDown : null,
       // 菜单与子弹窗共享命中记录，滚动仍由面板内的滚动组件处理。
       onPointerDown: dismiss == null && !keepOnPress

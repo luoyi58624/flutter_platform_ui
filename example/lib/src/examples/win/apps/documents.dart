@@ -40,8 +40,8 @@ class _EditorState extends State<_Editor> {
     final color = code ? const Color(0xffdadada) : _ink;
     return _workspace(
       [
-        ElView(
-          style: const ElStyle(alignment: .center, padding: EdgeInsets.symmetric(horizontal: 10)),
+        Div(
+          style: const Style(alignment: .center, padding: EdgeInsets.symmetric(horizontal: 10)),
           child: _label(_file.$1),
         ),
         _action('A−', () => setState(() => _size = math.max(10, _size - 2))),
@@ -49,8 +49,8 @@ class _EditorState extends State<_Editor> {
         _action('粗体', () => setState(() => _bold = !_bold), active: _bold),
         if (code) _action('打开组件展厅', () => widget.apps.open(.flutter)),
       ],
-      ElView(
-        style: ElStyle(
+      Div(
+        style: Style(
           bgColor: code ? const Color(0xff1e1e1e) : const Color(0xffffffff),
           padding: const EdgeInsets.all(12),
         ),
@@ -96,15 +96,15 @@ class _PhotoState extends State<_Photo> {
       for (final (fit, label) in const [(BoxFit.contain, '适应窗口'), (BoxFit.cover, '填充'), (BoxFit.none, '原始尺寸')])
         _action(label, () => setState(() => _fit = fit), active: _fit == fit),
     ],
-    ElView(
-      style: ElStyle(
+    Div(
+      style: Style(
         bgColor: _ink,
         clipBehavior: .hardEdge,
         backgroundImage: DecorationImage(image: const AssetImage('assets/desktop.jpg'), fit: _fit),
       ),
       child: widget.entry == _Entry.camera
-          ? const ElView(
-              style: ElStyle(alignment: .center, color: Color(0xffffffff), fontSize: 32),
+          ? const Div(
+              style: Style(alignment: .center, color: Color(0xffffffff), fontSize: 32),
               child: '＋',
             )
           : null,
@@ -125,12 +125,12 @@ class _SheetState extends State<_Sheet> {
     children: [
       _heading('工作簿 1', detail: '设备清单  ·  数量'),
       for (final row in _rows.entries)
-        ElView(
-          style: const ElStyle(
+        Div(
+          style: const Style(
             height: 44,
             padding: EdgeInsets.symmetric(horizontal: 10),
             alignment: .centerLeft,
-            border: ElBorder.all(borderColor: Color(0xffdfdfdf)),
+            border: Border.all(borderColor: Color(0xffdfdfdf)),
           ),
           child: Row(
             spacing: 6,
@@ -163,8 +163,8 @@ class _SlidesState extends State<_Slides> {
       _action('下一页', () => setState(() => _index = (_index + 1) % _pages.length)),
       ElText('${_index + 1} / ${_pages.length}'),
     ],
-    ElView(
-      style: const ElStyle(alignment: .center, bgColor: Color(0xff9b3821), padding: EdgeInsets.all(8)),
+    Div(
+      style: const Style(alignment: .center, bgColor: Color(0xff9b3821), padding: EdgeInsets.all(8)),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(

@@ -131,7 +131,7 @@ class RecyclerElement extends RenderObjectElement with SlotRegistry<RecyclerSlot
     final refresh = active && slot.generation != generation;
     if (slot.child != null && slot.active == active && !rebound && !refresh) return;
     if (!active || rebound) {
-      // 绑定通知可能同步改写 ElView 的文本，必须先从旧序号撤下选区。
+      // 绑定通知可能同步改写 Div 的文本，必须先从旧序号撤下选区。
       if (slot.box case final box?) renderObject.unbindSelectionItem(box);
       slot.focusNode.unfocus();
     }

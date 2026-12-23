@@ -13,7 +13,7 @@ void main() {
         buttons(
           Button(
             autofocus: true,
-            event: ElEvent(onTap: explicit ? (_) => calls.add('event') : null),
+            event: Event(onTap: explicit ? (_) => calls.add('event') : null),
             onTap: (_) => calls.add('tap'),
             child: '执行',
           ),
@@ -23,7 +23,7 @@ void main() {
       await tester.tap(buttonSurface);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
-      tester.widget<ElView>(buttonSurface).semantics!.properties.onTap!();
+      tester.widget<Div>(buttonSurface).semantics!.properties.onTap!();
       expect(calls, List.filled(4, explicit ? 'event' : 'tap'));
       calls.clear();
     }
@@ -33,8 +33,8 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       buttons(
-        ElView(
-          event: ElEvent(onKeyDown: (e) => e.preventDefault()),
+        Div(
+          event: Event(onKeyDown: (e) => e.preventDefault()),
           child: Button(autofocus: true, onTap: (_) => calls++, child: '执行'),
         ),
       ),
@@ -81,7 +81,7 @@ void main() {
       buttons(
         Center(
           child: Button(
-            style: ElStyle(minHeight: value.isOdd ? 24 : 44),
+            style: Style(minHeight: value.isOdd ? 24 : 44),
             semanticLabel: '展开',
             focusNode: node,
             autofocus: true,
@@ -101,7 +101,7 @@ void main() {
     expect(node.hasPrimaryFocus, isTrue);
     expect(tester.widget<Button>(buttonSurface).child, icon);
     expect(tester.getSize(buttonSurface).height, 44);
-    final semantics = tester.widget<ElView>(buttonSurface).semantics!.properties;
+    final semantics = tester.widget<Div>(buttonSurface).semantics!.properties;
     expect(semantics.label, '展开');
     expect(semantics.enabled, isTrue);
     semantics.onTap!();
@@ -113,6 +113,6 @@ void main() {
     await tester.tap(buttonSurface);
     expect(calls, [1, 2, 3, 4]);
     expect(node.canRequestFocus, isFalse);
-    expect(tester.widget<ElView>(buttonSurface).semantics!.properties.onTap, isNull);
+    expect(tester.widget<Div>(buttonSurface).semantics!.properties.onTap, isNull);
   });
 }

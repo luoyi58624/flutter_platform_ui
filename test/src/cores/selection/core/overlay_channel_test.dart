@@ -20,8 +20,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -46,7 +46,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world foo bar baz'),
+            child: const Div(child: 'hello world foo bar baz'),
           ),
         ),
       );
@@ -81,7 +81,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -121,7 +121,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -176,23 +176,23 @@ void main() {
       final scrollController = ScrollController();
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 400, height: 200),
+          Div(
+            style: Style(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(
                 controller: scrollController,
                 children: const [
-                  ElView(child: 'row 0 selectable text content'),
-                  ElView(child: 'row 1 selectable text content'),
-                  ElView(child: 'row 2 selectable text content'),
-                  ElView(child: 'row 3 selectable text content'),
-                  ElView(child: 'row 4 selectable text content'),
-                  ElView(child: 'row 5 selectable text content'),
-                  ElView(child: 'row 6 selectable text content'),
-                  ElView(child: 'row 7 selectable text content'),
-                  ElView(child: 'row 8 selectable text content'),
-                  ElView(child: 'row 9 selectable text content'),
+                  Div(child: 'row 0 selectable text content'),
+                  Div(child: 'row 1 selectable text content'),
+                  Div(child: 'row 2 selectable text content'),
+                  Div(child: 'row 3 selectable text content'),
+                  Div(child: 'row 4 selectable text content'),
+                  Div(child: 'row 5 selectable text content'),
+                  Div(child: 'row 6 selectable text content'),
+                  Div(child: 'row 7 selectable text content'),
+                  Div(child: 'row 8 selectable text content'),
+                  Div(child: 'row 9 selectable text content'),
                 ],
               ),
             ),

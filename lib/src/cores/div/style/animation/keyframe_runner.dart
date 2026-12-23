@@ -14,19 +14,19 @@ import 'frame_clock.dart';
 /// 字段轨道上的一个显式停靠点。
 typedef _TrackStop = (double offset, Object? value);
 
-/// 每条 [ElAnimation] 声明的运行时时钟 + 预编译轨道。
+/// 每条 [Animation] 声明的运行时时钟 + 预编译轨道。
 class _KeyframeClock {
   _KeyframeClock(this.anim);
 
   /// 当前声明（timing 参数可被 [KeyframeRunner.sync] 原地更新，keyframes
   /// 变化则整个 clock 重建）。
-  ElAnimation anim;
+  Animation anim;
 
   /// 累计已过时间（paused 期冻结）。
   Duration elapsed = Duration.zero;
 
   /// 逐字段轨道：field → 按 offset 升序的显式停靠点表。keyframes 不变则终身复用。
-  late final Map<ElTransitionField, List<_TrackStop>> tracks = _buildTracks(anim.keyframes);
+  late final Map<TransitionField, List<_TrackStop>> tracks = _buildTracks(anim.keyframes);
 
   /// 本 clock 覆盖的字段位图。
   late final FieldMask fieldMask = FieldSpecs.maskOf(tracks.keys);
@@ -34,7 +34,7 @@ class _KeyframeClock {
   /// 非正时长没有播放阶段。无限循环没有末帧，有限动画也只有填充时才可能生效。
   bool get _inert =>
       anim.animationDuration <= Duration.zero &&
-      (anim.animationIterationCount.isInfinite || anim.animationFillMode == ElAnimationFillMode.none);
+      (anim.animationIterationCount.isInfinite || anim.animationFillMode == AnimationFillMode.none);
 
   /// 有限动画即使没有播放阶段，也可能需要在延迟结束时切换填充样式。
   bool get needsTicking {
@@ -51,7 +51,7 @@ class _KeyframeClock {
     final delay = anim.animationDelay;
     if (elapsed < delay) {
       return switch (anim.animationFillMode) {
-        ElAnimationFillMode.backwards || ElAnimationFillMode.both => _mapDirection(0, 0),
+        AnimationFillMode.backwards || AnimationFillMode.both => _mapDirection(0, 0),
         _ => null,
       };
     }
@@ -60,7 +60,7 @@ class _KeyframeClock {
     final tUs = (elapsed - delay).inMicroseconds;
     if (durationUs <= 0 || count == 0 || (count.isFinite && tUs >= durationUs * count)) {
       return switch (anim.animationFillMode) {
-        ElAnimationFillMode.forwards || ElAnimationFillMode.both => _endProgress(),
+        AnimationFillMode.forwards || AnimationFillMode.both => _endProgress(),
         _ => null,
       };
     }
@@ -86,17 +86,17 @@ class _KeyframeClock {
 
   double _mapDirection(double p, int iteration) {
     final reversed = switch (anim.animationDirection) {
-      ElAnimationDirection.normal => false,
-      ElAnimationDirection.reverse => true,
-      ElAnimationDirection.alternate => iteration.isOdd,
-      ElAnimationDirection.alternateReverse => iteration.isEven,
+      AnimationDirection.normal => false,
+      AnimationDirection.reverse => true,
+      AnimationDirection.alternate => iteration.isOdd,
+      AnimationDirection.alternateReverse => iteration.isEven,
     };
     return reversed ? 1 - p : p;
   }
 
-  static Map<ElTransitionField, List<_TrackStop>> _buildTracks(Map<int, ElStyle> keyframes) {
+  static Map<TransitionField, List<_TrackStop>> _buildTracks(Map<int, Style> keyframes) {
     final percents = keyframes.keys.toList(growable: false)..sort();
-    final tracks = <ElTransitionField, List<_TrackStop>>{};
+    final tracks = <TransitionField, List<_TrackStop>>{};
     for (final percent in percents) {
       assert(percent >= 0 && percent <= 100, 'keyframe offset 百分比必须在 0..100：$percent');
       StyleSpec.validateConfiguration(keyframes[percent]!, variant: true);
@@ -108,7 +108,7 @@ class _KeyframeClock {
   }
 }
 
-/// per-node 关键帧动画运行时（[ElRenderView] 持有，CSS animations 等价）。
+/// per-node 关键帧动画运行时（[RenderDiv] 持有，CSS animations 等价）。
 class KeyframeRunner {
   /// 创建。[onTick] 在每帧推进后触发（宿主在回调里采样 + patch committed）。
   KeyframeRunner({required this.onTick, this._tickerMode = TickerModeData.fallback});
@@ -153,13 +153,13 @@ class KeyframeRunner {
   /// index 对位，keyframes 相等 → 同一动画，timing 参数原地更新、时钟不重启；
   /// keyframes 变化 → 视为换了动画，从头播。表长缩短的尾部时钟丢弃（CSS 移除
   /// animation-name 即取消，字段回 base 由下次 [sample] 的差集回写完成）。
-  void sync(List<ElAnimation> animations) {
+  void sync(List<Animation> animations) {
     assert(!_disposed, 'sync after dispose');
     for (var i = 0; i < animations.length; i++) {
       final decl = animations[i];
       if (i < _clocks.length) {
         final clock = _clocks[i];
-        if (ElAnimation.keyframesEqual(clock.anim.keyframes, decl.keyframes)) {
+        if (Animation.keyframesEqual(clock.anim.keyframes, decl.keyframes)) {
           clock.anim = decl;
           continue;
         }
@@ -179,8 +179,8 @@ class KeyframeRunner {
   /// 返回表包含：当前施加的动画字段值 + 上次施加但本次已摘除字段的 base 回写
   /// （调用方经 `CascadeTick.writeFieldsFromAnimation` diff-safe 落 committed）。
 
-  Map<ElTransitionField, Object?> sample(ElResolvedStyle base) {
-    final values = <ElTransitionField, Object?>{};
+  Map<TransitionField, Object?> sample(ResolvedStyle base) {
+    final values = <TransitionField, Object?>{};
     var appliedMask = FieldMask.empty;
     for (final clock in _clocks) {
       final progress = clock.sampleProgress();
@@ -203,7 +203,7 @@ class KeyframeRunner {
     while (removed.isNotEmpty) {
       final idx = FieldMask.lowestIndex(removed);
       removed = FieldMask.clearBit(removed, idx);
-      final field = ElTransitionField.values[idx];
+      final field = TransitionField.values[idx];
       values[field] = FieldSpecs.of(field).read(base);
     }
     _lastAppliedMask = appliedMask;
@@ -212,11 +212,11 @@ class KeyframeRunner {
 
   /// 单字段轨道采样：定位 [progress] 所在段，段内 curve 缓动后 lerp。
   Object? _sampleTrack({
-    required ElTransitionField field,
+    required TransitionField field,
     required List<_TrackStop> stops,
     required double progress,
     required Curve curve,
-    required ElResolvedStyle base,
+    required ResolvedStyle base,
   }) {
     final spec = FieldSpecs.of(field);
     // 隐式端点（CSS implicit keyframe）：progress 落在首停靠点前 / 末停靠点后

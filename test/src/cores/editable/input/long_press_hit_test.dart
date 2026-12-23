@@ -13,13 +13,13 @@ Future<EditorProbe> _mount(
 }) async {
   final probe = EditorProbe(text: '甲乙丙', singleLine: singleLine);
   const style = EditingStyle(
-    viewStyle: ElStyle(fontSize: 20, lineHeight: 1, padding: EdgeInsets.all(12)),
+    viewStyle: Style(fontSize: 20, lineHeight: 1, padding: EdgeInsets.all(12)),
     caretStyle: ElCaretStyle.hidden,
   );
   await tester.pumpWidget(
     ElTestApp(
-      home: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      home: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: TestBox(
           width: 320,
           height: 160,
@@ -73,7 +73,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         expect(probe.selectedText, '乙');
         await hold.up();
-        await tester.pumpWidget(const ElView());
+        await tester.pumpWidget(const Div());
       }, variant: platforms);
     }
 
@@ -105,7 +105,7 @@ void main() {
         expect(probe.selection.extent, moved);
         expect(probe.selectedText, isEmpty);
         await hold.up();
-        await tester.pumpWidget(const ElView());
+        await tester.pumpWidget(const Div());
       }, variant: platforms);
     }
 
@@ -116,7 +116,7 @@ void main() {
       await tester.pump();
       expect(probe.selection.isCollapsed, isTrue);
       expect(probe.selection.extentOffset, 3);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     }, variant: platforms);
 
     testWidgets('$name 文字上长按仍选词，随后拖入空白仍能扩选', (tester) async {
@@ -129,7 +129,7 @@ void main() {
       await tester.pump();
       expect(probe.selectedText, '乙丙');
       await hold.up();
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     }, variant: platforms);
   }
 
@@ -147,6 +147,6 @@ void main() {
     expect(probe.selection.isCollapsed, isTrue);
     expect(probe.selection.extent, probe.positionAtGlobal(point));
     await hold.up();
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   }, variant: platforms);
 }

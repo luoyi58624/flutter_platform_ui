@@ -1,7 +1,7 @@
 part of 'event.dart';
 
 /// 所有普通事件共享的传播、默认动作及当前宿主的焦点操作。
-sealed class ElEventDetails {
+sealed class EventDetails {
   /// 触发本次回调的 Flutter 输入，焦点变化等没有对应输入时为空。
   Object? get originalEvent => null;
 
@@ -43,8 +43,8 @@ sealed class ElEventDetails {
 }
 
 /// 带位置的事件。局部位置以当前接收节点的内容盒为原点。
-sealed class ElPositionedEventDetails({required final Offset globalPosition, required var Offset localPosition})
-    extends ElEventDetails {
+sealed class PositionedEventDetails({required final Offset globalPosition, required var Offset localPosition})
+    extends EventDetails {
   /// 当前局部横坐标。
   double get localX => localPosition.dx;
 
@@ -59,7 +59,7 @@ sealed class ElPositionedEventDetails({required final Offset globalPosition, req
 }
 
 /// 指针与手势的公共输入。键盘激活的点击没有对应的指针。
-sealed class ElGestureDetails({
+sealed class GestureDetails({
   required super.globalPosition,
   required super.localPosition,
 
@@ -68,11 +68,11 @@ sealed class ElGestureDetails({
 
   /// 当前触点数量。
   var int pointerCount = 0,
-}) extends ElPositionedEventDetails {
+}) extends PositionedEventDetails {
   bool _focusPreserved = false;
   Object? _eagerOwner;
   PointerEvent? _eagerDown;
-  static void Function(ElGestureDetails, bool, bool)? _eagerResolver;
+  static void Function(GestureDetails, bool, bool)? _eagerResolver;
 
   /// 对应的原始指针输入，键盘点击和语义点击为空。
   PointerEvent? get pointerEvent;
@@ -98,7 +98,7 @@ sealed class ElGestureDetails({
 }
 
 /// 可以在嵌套节点之间消费位移的指针和拖拽事件。
-sealed class ElMotionEventDetails({
+sealed class MotionEventDetails({
   @override required final PointerEvent originalEvent,
   required super.globalPosition,
   required super.localPosition,
@@ -116,7 +116,7 @@ sealed class ElMotionEventDetails({
 
   /// 尚未消费的局部位移。
   Offset? remainingLocalDelta,
-}) extends ElGestureDetails {
+}) extends GestureDetails {
   @override
   PointerEvent get pointerEvent => originalEvent;
 
@@ -151,7 +151,7 @@ sealed class ElMotionEventDetails({
 }
 
 /// 原始指针事件。滚轮位移取自 [PointerScrollEvent.scrollDelta]。
-class ElPointerEventDetails({
+class PointerEventDetails({
   required super.originalEvent,
   required super.globalPosition,
   required super.localPosition,
@@ -161,10 +161,10 @@ class ElPointerEventDetails({
   super.localDelta,
   super.remainingDelta,
   super.remainingLocalDelta,
-}) extends ElMotionEventDetails;
+}) extends MotionEventDetails;
 
 /// 触控板的平移、缩放与旋转更新。
-class ElPanZoomEventDetails({
+class PanZoomEventDetails({
   required PointerPanZoomUpdateEvent super.originalEvent,
   required super.globalPosition,
   required super.localPosition,
@@ -172,7 +172,7 @@ class ElPanZoomEventDetails({
   super.pointerCount,
   super.delta,
   super.localDelta,
-}) extends ElPointerEventDetails {
+}) extends PointerEventDetails {
   @override
   PointerPanZoomUpdateEvent get pointerEvent => originalEvent as PointerPanZoomUpdateEvent;
 
@@ -181,7 +181,7 @@ class ElPanZoomEventDetails({
 }
 
 /// 点击、连击及各鼠标按键的按下与抬起。键盘激活也会产生点击。
-class ElTapEventDetails({
+class TapEventDetails({
   @override final Object? originalEvent,
   required super.globalPosition,
   required super.localPosition,
@@ -190,7 +190,7 @@ class ElTapEventDetails({
 
   /// 普通按下与抬起为 0，确认点击和连击回调提供对应次数。
   final int tapCount = 0,
-}) extends ElGestureDetails {
+}) extends GestureDetails {
   @override
   PointerEvent? get pointerEvent => switch (originalEvent) {
     PointerEvent event => event,
@@ -205,19 +205,19 @@ class ElTapEventDetails({
 }
 
 /// 长按识别时保留最初的按下位置和指针。
-class ElLongPressEventDetails({
+class LongPressEventDetails({
   @override required final PointerEvent originalEvent,
   required super.globalPosition,
   required super.localPosition,
   super.buttons,
   super.pointerCount,
-}) extends ElGestureDetails {
+}) extends GestureDetails {
   @override
   PointerEvent get pointerEvent => originalEvent;
 }
 
 /// 自由拖拽及轴向拖拽。按下阶段尚未确定轴向，结束阶段提供释放速度。
-class ElDragEventDetails({
+class DragEventDetails({
   required super.originalEvent,
   required super.globalPosition,
   required super.localPosition,
@@ -242,16 +242,16 @@ class ElDragEventDetails({
 
   /// 轴向拖拽的主轴释放速度。
   final double? primaryVelocity,
-}) extends ElMotionEventDetails {
+}) extends MotionEventDetails {
   double? _dragStartDistance;
-  static bool Function(ElDragEventDetails)? _ancestorDragResolver;
+  static bool Function(DragEventDetails)? _ancestorDragResolver;
 
   /// 本次指针是否仍有兼容当前拖拽轴向、可以接手位移的外层拖拽消费者。
   bool get hasAncestorDragConsumer => _ancestorDragResolver?.call(this) ?? false;
 }
 
 /// 缩放、旋转手势的位置和位移均以触点焦点为准。
-class ElScaleEventDetails({
+class ScaleEventDetails({
   @override required final PointerEvent originalEvent,
   required super.globalPosition,
   required super.localPosition,
@@ -269,28 +269,28 @@ class ElScaleEventDetails({
 
   /// 缩放比例的对数速度。
   final double logScaleVelocity = 0,
-}) extends ElGestureDetails {
+}) extends GestureDetails {
   @override
   PointerEvent get pointerEvent => originalEvent;
 }
 
 /// 键盘按下、重复与抬起。
-class ElKeyEventDetails(@override final KeyEvent originalEvent) extends ElEventDetails {
+class KeyEventDetails(@override final KeyEvent originalEvent) extends EventDetails {
   LogicalKeyboardKey get logicalKey => originalEvent.logicalKey;
   PhysicalKeyboardKey get physicalKey => originalEvent.physicalKey;
   String? get character => originalEvent.character;
   Duration get timeStamp => originalEvent.timeStamp;
 }
 
-/// [ElFocusEventDetails.focusReason] 表示焦点变化的来源。
-enum ElFocusReason { programmatic, pointer, keyboard, lifecycle }
+/// [FocusEventDetails.focusReason] 表示焦点变化的来源。
+enum FocusReason { programmatic, pointer, keyboard, lifecycle }
 
 /// 焦点变化及触发该变化的来源。
-class ElFocusEventDetails({
+class FocusEventDetails({
   required super.globalPosition,
   required super.localPosition,
-  required final ElFocusReason focusReason,
-}) extends ElPositionedEventDetails;
+  required final FocusReason focusReason,
+}) extends PositionedEventDetails;
 
 /// 仅支持焦点的事件宿主实现，按需读取当前挂接的焦点对象。
 @internal
@@ -301,18 +301,18 @@ abstract interface class EventFocusHost {
 @internal
 abstract interface class EventFocusTarget {
   FocusNode get node;
-  void requestFromEvent(ElEventDetails event);
+  void requestFromEvent(EventDetails event);
 }
 
 /// 派发期间绑定宿主，回调结束后解除绑定。
-extension EventDetailsAccess on ElEventDetails {
+extension EventDetailsAccess on EventDetails {
   void bindFocus(EventFocusTarget? target) => _focus = target;
 }
 
-extension GestureDetailsAccess on ElGestureDetails {
+extension GestureDetailsAccess on GestureDetails {
   /// 共用静态认领入口，事件详情只保存宿主与按下身份，不逐次创建回调闭包。
-  static void installEagerResolver(void Function(ElGestureDetails, bool, bool) resolver) =>
-      ElGestureDetails._eagerResolver ??= resolver;
+  static void installEagerResolver(void Function(GestureDetails, bool, bool) resolver) =>
+      GestureDetails._eagerResolver ??= resolver;
 
   Object? get eagerOwner => _eagerOwner;
   PointerEvent? get eagerDown => _eagerDown;
@@ -325,14 +325,14 @@ extension GestureDetailsAccess on ElGestureDetails {
   bool get focusPreserved => _focusPreserved;
 }
 
-extension MotionDetailsAccess on ElMotionEventDetails {
+extension MotionDetailsAccess on MotionEventDetails {
   void resolveLocalDelta(Offset Function(Offset) resolver) => _toLocalDelta = resolver;
 }
 
-extension DragDetailsAccess on ElDragEventDetails {
+extension DragDetailsAccess on DragEventDetails {
   /// 共用当前路线的祖先拖拽查询，不为事件详情额外绑定闭包。
-  static void installAncestorDragResolver(bool Function(ElDragEventDetails) resolver) =>
-      ElDragEventDetails._ancestorDragResolver ??= resolver;
+  static void installAncestorDragResolver(bool Function(DragEventDetails) resolver) =>
+      DragEventDetails._ancestorDragResolver ??= resolver;
 
   /// 读取组件为本次拖拽指定的设备容差，不覆盖显式事件配置。
   double? get dragStartDistance => _dragStartDistance;

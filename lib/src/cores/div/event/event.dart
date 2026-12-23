@@ -13,13 +13,13 @@ part 'event.g.dart';
 part 'details.dart';
 
 /// 普通事件按回调类别提供具体的详情类型。
-typedef ElEventHandler<T extends ElEventDetails> = void Function(T event);
+typedef EventHandler<T extends EventDetails> = void Function(T event);
 
 /// 拖拽与缩放取消时传递导致取消的 Flutter 原始指针输入。
-typedef ElCancelEventHandler = void Function(PointerEvent event);
+typedef CancelEventHandler = void Function(PointerEvent event);
 
 /// 主焦点视图将哪些按键转换为按压反馈和点击。长按重复不产生额外点击。
-enum ElKeyboardActivation {
+enum KeyboardActivation {
   /// 只派发原始按键，不模拟点击。
   none,
 
@@ -33,9 +33,9 @@ enum ElKeyboardActivation {
   button,
 }
 
-/// ElEvent 的可选交互配置；null 逐字段回退全局配置及内置默认值。
+/// Event 的可选交互配置；null 逐字段回退全局配置及内置默认值。
 @ElModelGenerator.copy()
-class const ElEventConfig({
+class const EventConfig({
   /// 双击、三击中相邻两次点击的最大间隔，默认 300ms。
   final Duration? doubleTapInterval,
 
@@ -65,10 +65,10 @@ class const ElEventConfig({
   /// 按压反馈的最短保持时间，默认 100ms，快速轻点也能看到反馈。
   final Duration? delayTouchUp,
 
-  /// 键盘激活策略，默认 [ElKeyboardActivation.none]。不影响原始按键回调。
-  final ElKeyboardActivation? keyboardActivation,
+  /// 键盘激活策略，默认 [KeyboardActivation.none]。不影响原始按键回调。
+  final KeyboardActivation? keyboardActivation,
 
-  /// 同一按键 [ElEvent.onKeyRepeat] 的最小间隔，默认 100ms；Duration.zero 表示不限流。
+  /// 同一按键 [Event.onKeyRepeat] 的最小间隔，默认 100ms；Duration.zero 表示不限流。
   final Duration? keyRepeatInterval,
 
   /// 起拖距离，默认 null，使用设备及拖拽轴向对应的默认容差。
@@ -76,186 +76,186 @@ class const ElEventConfig({
 
   /// 允许拖拽和缩放的设备，默认 null，表示全部设备。
   final Set<PointerDeviceKind>? dragDevices,
-}) with _$ElEventConfig;
+}) with _$EventConfig;
 
-/// ElView 声明的事件回调，等值比较使用回调空性。
+/// Div 声明的事件回调，等值比较使用回调空性。
 @ElModelGenerator.copy(generateEquality: false)
-class const ElEvent({
+class const Event({
   /// 实例交互配置；未设置的字段在使用时读取 [defaultConfig]。
-  @ElFieldGenerator(useMerge: true) final ElEventConfig? config,
+  @ElFieldGenerator(useMerge: true) final EventConfig? config,
 
   /// 事件宿主的命中行为，默认覆盖布局盒。
   final HitTestBehavior behavior = HitTestBehavior.opaque,
 
-  /// 基础光标；null 表示未声明，ElView 生效的样式光标优先。
+  /// 基础光标；null 表示未声明，Div 生效的样式光标优先。
   final MouseCursor? cursor,
 
   /// 指针进入回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerEnter,
+  final EventHandler<PointerEventDetails>? onPointerEnter,
 
   /// 指针悬停回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerHover,
+  final EventHandler<PointerEventDetails>? onPointerHover,
 
   /// 指针离开回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerExit,
+  final EventHandler<PointerEventDetails>? onPointerExit,
 
   /// 指针按下回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerDown,
+  final EventHandler<PointerEventDetails>? onPointerDown,
 
   /// 指针移动回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerMove,
+  final EventHandler<PointerEventDetails>? onPointerMove,
 
   /// 指针抬起回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerUp,
+  final EventHandler<PointerEventDetails>? onPointerUp,
 
   /// 指针取消，包括宿主退出指针路线时合成的 Flutter 取消事件。
   final ValueChanged<PointerCancelEvent>? onPointerCancel,
 
   /// 触控板平移缩放开始回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerPanZoomStart,
+  final EventHandler<PointerEventDetails>? onPointerPanZoomStart,
 
   /// 触控板平移缩放更新回调。
-  final ElEventHandler<ElPanZoomEventDetails>? onPointerPanZoomUpdate,
+  final EventHandler<PanZoomEventDetails>? onPointerPanZoomUpdate,
 
   /// 触控板平移缩放结束回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerPanZoomEnd,
+  final EventHandler<PointerEventDetails>? onPointerPanZoomEnd,
 
   /// 鼠标滚轮或其他指针信号回调。
-  final ElEventHandler<ElPointerEventDetails>? onPointerSignal,
+  final EventHandler<PointerEventDetails>? onPointerSignal,
 
   /// 主键点击候选或主焦点的激活键按下回调。
-  final ElEventHandler<ElTapEventDetails>? onTapDown,
+  final EventHandler<TapEventDetails>? onTapDown,
 
   /// 主键点击候选收到配对释放，或激活键抬起。最终点击由 [onTap] 确认。
-  final ElEventHandler<ElTapEventDetails>? onTapUp,
+  final EventHandler<TapEventDetails>? onTapUp,
 
-  /// 主键点击或 [ElEventConfig.keyboardActivation] 指定的键盘激活。
-  /// 在按键冒泡时调用 [ElEventDetails.preventDefault] 可取消默认点击。
-  final ElEventHandler<ElTapEventDetails>? onTap,
+  /// 主键点击或 [EventConfig.keyboardActivation] 指定的键盘激活。
+  /// 在按键冒泡时调用 [EventDetails.preventDefault] 可取消默认点击。
+  final EventHandler<TapEventDetails>? onTap,
 
   /// 连击计数达到二时回调。
-  final ElEventHandler<ElTapEventDetails>? onDoubleTap,
+  final EventHandler<TapEventDetails>? onDoubleTap,
 
   /// 连击第二次按下时回调。
-  final ElEventHandler<ElTapEventDetails>? onDoubleTapDown,
+  final EventHandler<TapEventDetails>? onDoubleTapDown,
 
   /// 连击计数达到三时回调。
-  final ElEventHandler<ElTapEventDetails>? onTripleTap,
+  final EventHandler<TapEventDetails>? onTripleTap,
 
   /// 连击第三次按下时回调。
-  final ElEventHandler<ElTapEventDetails>? onTripleTapDown,
+  final EventHandler<TapEventDetails>? onTripleTapDown,
 
   /// 第二按钮按下回调，通常对应鼠标右键。
-  final ElEventHandler<ElTapEventDetails>? onSecondaryTapDown,
+  final EventHandler<TapEventDetails>? onSecondaryTapDown,
 
   /// 第二按钮抬起回调。
-  final ElEventHandler<ElTapEventDetails>? onSecondaryTapUp,
+  final EventHandler<TapEventDetails>? onSecondaryTapUp,
 
   /// 第二按钮点击回调。
-  final ElEventHandler<ElTapEventDetails>? onSecondaryTap,
+  final EventHandler<TapEventDetails>? onSecondaryTap,
 
   /// 第三按钮按下回调，通常对应鼠标中键。
-  final ElEventHandler<ElTapEventDetails>? onTertiaryTapDown,
+  final EventHandler<TapEventDetails>? onTertiaryTapDown,
 
   /// 第三按钮抬起回调。
-  final ElEventHandler<ElTapEventDetails>? onTertiaryTapUp,
+  final EventHandler<TapEventDetails>? onTertiaryTapUp,
 
   /// 第三按钮点击回调。
-  final ElEventHandler<ElTapEventDetails>? onTertiaryTap,
+  final EventHandler<TapEventDetails>? onTertiaryTap,
 
   /// 前进按钮按下回调。
-  final ElEventHandler<ElTapEventDetails>? onForwardTapDown,
+  final EventHandler<TapEventDetails>? onForwardTapDown,
 
   /// 前进按钮抬起回调。
-  final ElEventHandler<ElTapEventDetails>? onForwardTapUp,
+  final EventHandler<TapEventDetails>? onForwardTapUp,
 
   /// 前进按钮点击回调。
-  final ElEventHandler<ElTapEventDetails>? onForwardTap,
+  final EventHandler<TapEventDetails>? onForwardTap,
 
   /// 后退按钮按下回调。
-  final ElEventHandler<ElTapEventDetails>? onBackTapDown,
+  final EventHandler<TapEventDetails>? onBackTapDown,
 
   /// 后退按钮抬起回调。
-  final ElEventHandler<ElTapEventDetails>? onBackTapUp,
+  final EventHandler<TapEventDetails>? onBackTapUp,
 
   /// 后退按钮点击回调。
-  final ElEventHandler<ElTapEventDetails>? onBackTap,
+  final EventHandler<TapEventDetails>? onBackTap,
 
   /// 主键按住达到配置时间时回调。嵌套监听按延迟先后竞争，延迟相同时从内向外冒泡。
-  final ElEventHandler<ElLongPressEventDetails>? onLongPress,
+  final EventHandler<LongPressEventDetails>? onLongPress,
 
   /// 点击取消时传入触发取消的原始指针事件，键盘激活取消时传入 null。
   final ValueChanged<PointerEvent?>? onTapCancel,
 
   /// 拖拽候选按下时回调，停止传播后外层不再参与本次拖拽。
-  final ElEventHandler<ElDragEventDetails>? onDragDown,
+  final EventHandler<DragEventDetails>? onDragDown,
 
   /// 自由拖拽开始回调。
-  final ElEventHandler<ElDragEventDetails>? onDragStart,
+  final EventHandler<DragEventDetails>? onDragStart,
 
   /// 自由拖拽更新回调。
-  final ElEventHandler<ElDragEventDetails>? onDragUpdate,
+  final EventHandler<DragEventDetails>? onDragUpdate,
 
   /// 自由拖拽结束回调。
-  final ElEventHandler<ElDragEventDetails>? onDragEnd,
+  final EventHandler<DragEventDetails>? onDragEnd,
 
   /// 已开始的自由拖拽取消时回调。
-  final ElCancelEventHandler? onDragCancel,
+  final CancelEventHandler? onDragCancel,
 
   /// 垂直拖拽开始回调。
-  final ElEventHandler<ElDragEventDetails>? onVerticalDragStart,
+  final EventHandler<DragEventDetails>? onVerticalDragStart,
 
   /// 垂直拖拽更新回调。
-  final ElEventHandler<ElDragEventDetails>? onVerticalDragUpdate,
+  final EventHandler<DragEventDetails>? onVerticalDragUpdate,
 
   /// 垂直拖拽结束回调。
-  final ElEventHandler<ElDragEventDetails>? onVerticalDragEnd,
+  final EventHandler<DragEventDetails>? onVerticalDragEnd,
 
   /// 垂直拖拽取消回调。
-  final ElCancelEventHandler? onVerticalDragCancel,
+  final CancelEventHandler? onVerticalDragCancel,
 
   /// 水平拖拽开始回调（对应官方 `onHorizontalDragStart`）。
-  final ElEventHandler<ElDragEventDetails>? onHorizontalDragStart,
+  final EventHandler<DragEventDetails>? onHorizontalDragStart,
 
   /// 水平拖拽更新回调。
-  final ElEventHandler<ElDragEventDetails>? onHorizontalDragUpdate,
+  final EventHandler<DragEventDetails>? onHorizontalDragUpdate,
 
   /// 水平拖拽结束回调。
-  final ElEventHandler<ElDragEventDetails>? onHorizontalDragEnd,
+  final EventHandler<DragEventDetails>? onHorizontalDragEnd,
 
   /// 水平拖拽取消回调。
-  final ElCancelEventHandler? onHorizontalDragCancel,
+  final CancelEventHandler? onHorizontalDragCancel,
 
   /// 缩放开始回调；未声明拖拽时，单指平移也按缩放派发。
-  final ElEventHandler<ElScaleEventDetails>? onScaleStart,
+  final EventHandler<ScaleEventDetails>? onScaleStart,
 
   /// 缩放更新回调。
-  final ElEventHandler<ElScaleEventDetails>? onScaleUpdate,
+  final EventHandler<ScaleEventDetails>? onScaleUpdate,
 
   /// 缩放结束回调，增减触点会结束当前段并开始新段。
-  final ElEventHandler<ElScaleEventDetails>? onScaleEnd,
+  final EventHandler<ScaleEventDetails>? onScaleEnd,
 
   /// 缩放取消回调。
-  final ElCancelEventHandler? onScaleCancel,
+  final CancelEventHandler? onScaleCancel,
 
   /// 旋转更新回调。
-  final ElEventHandler<ElScaleEventDetails>? onRotationUpdate,
+  final EventHandler<ScaleEventDetails>? onRotationUpdate,
 
   /// 键盘首次按下回调。长按重复请单独声明 [onKeyRepeat]。
-  final ElEventHandler<ElKeyEventDetails>? onKeyDown,
+  final EventHandler<KeyEventDetails>? onKeyDown,
 
-  /// 键盘重复按下回调，按 [ElEventConfig.keyRepeatInterval] 限流。
-  final ElEventHandler<ElKeyEventDetails>? onKeyRepeat,
+  /// 键盘重复按下回调，按 [EventConfig.keyRepeatInterval] 限流。
+  final EventHandler<KeyEventDetails>? onKeyRepeat,
 
   /// 键盘抬起回调。
-  final ElEventHandler<ElKeyEventDetails>? onKeyUp,
+  final EventHandler<KeyEventDetails>? onKeyUp,
 
   /// 获得焦点回调。
-  final ElEventHandler<ElFocusEventDetails>? onFocus,
+  final EventHandler<FocusEventDetails>? onFocus,
 
   /// 失去焦点回调。
-  final ElEventHandler<ElFocusEventDetails>? onBlur,
-}) with _$ElEvent {
+  final EventHandler<FocusEventDetails>? onBlur,
+}) with _$Event {
   this
     : assert(
         (onDragStart == null && onDragUpdate == null && onDragEnd == null && onDragCancel == null) ||
@@ -283,8 +283,8 @@ class const ElEvent({
 
   /// 焦点管理与按键派发共用的有效激活策略。
   @internal
-  ElKeyboardActivation get keyboardActivation =>
-      config?.keyboardActivation ?? defaultConfig.keyboardActivation ?? ElKeyboardActivation.none;
+  KeyboardActivation get keyboardActivation =>
+      config?.keyboardActivation ?? defaultConfig.keyboardActivation ?? KeyboardActivation.none;
 
   /// 是否声明了业务回调。
   bool get hasAnyCallback => shape.isNotEmpty;
@@ -300,23 +300,23 @@ class const ElEvent({
       onScaleCancel != null ||
       onRotationUpdate != null;
 
-  static final _shapeCache = Expando<EventShape>('ElEvent shape');
+  static final _shapeCache = Expando<EventShape>('Event shape');
 
   /// 全局默认交互配置；实例 config 的非 null 字段优先。
   ///
-  /// 修改后在下一次配置读取时生效，不需要重建 ElEvent。
-  static ElEventConfig defaultConfig = const ElEventConfig();
+  /// 修改后在下一次配置读取时生效，不需要重建 Event。
+  static EventConfig defaultConfig = const EventConfig();
 
   /// 已声明回调的位图；普通不可变声明弱缓存复用，子类保留实时回调查询。
   @internal
   EventShape get shape =>
-      runtimeType == ElEvent ? (_shapeCache[this] ??= EventShape.compile(this)) : EventShape.compile(this);
+      runtimeType == Event ? (_shapeCache[this] ??= EventShape.compile(this)) : EventShape.compile(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     // 只换闭包不改变相等性，回调只比较声明了哪些。
-    return other is ElEvent &&
+    return other is Event &&
         behavior == other.behavior &&
         cursor == other.cursor &&
         config == other.config &&

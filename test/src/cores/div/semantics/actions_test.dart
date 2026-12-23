@@ -13,10 +13,10 @@ Widget _host(SemanticsProperties properties, {bool block = false}) => Directiona
   textDirection: TextDirection.ltr,
   child: TestFrame(
     alignment: Alignment.topLeft,
-    child: ElView(
+    child: Div(
       key: _target,
-      semantics: ElSemantics(container: true, blockUserActions: block, properties: properties),
-      style: const ElStyle(width: 120, height: 60),
+      semantics: Semantics(container: true, blockUserActions: block, properties: properties),
+      style: const Style(width: 120, height: 60),
     ),
   ),
 );

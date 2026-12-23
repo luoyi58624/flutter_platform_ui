@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show BoxHeightStyle, PlaceholderAlignment;
 
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide TextPainter;
 
 import '../../../official_widgets.dart';
 
@@ -222,7 +222,7 @@ class EditableScope extends ChangeNotifier {
   ({double inset, double extent})? _band;
 
   static const _pitchEpsilon = 1e-9;
-  final ElTextPainter _probe = ElTextPainter();
+  final TextPainter _probe = TextPainter();
 
   /// 以正文字体与指定行距合成 strut：字号先解析（缺省 14），排版器只缩放字号不缩放倍数，
   /// 所以倍数取 `pitch / scale(fs)` 后缩放结果恰好是 [pitch]。
@@ -524,7 +524,7 @@ class EditableLineLayout {
   String _trailing = '';
 
   /// 排版正文，并为折行、光标命中和选区查询提供几何信息。
-  final ElTextPainter painter = ElTextPainter();
+  final TextPainter painter = TextPainter();
   ({int from, int to, List<Rect> rects})? _boxCache;
   EditableInlineProjection? _inlineProjection;
   List<_InlineBox> _inlineBoxes = const [];

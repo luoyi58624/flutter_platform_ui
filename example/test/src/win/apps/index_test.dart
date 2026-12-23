@@ -17,7 +17,7 @@ void main() {
   }
 
   Finder key(String name) => find.byKey(ValueKey(name));
-  Finder label(String name) => find.byWidgetPredicate((w) => w is ElView && w.child == name);
+  Finder label(String name) => find.byWidgetPredicate((w) => w is Div && w.child == name);
   Future<void> click(WidgetTester tester, Finder target) async {
     await tester.tap(target, kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
@@ -75,8 +75,8 @@ void main() {
     ]) {
       await open(tester, title);
       final window = desktop.active!;
-      expect(window.child, isA<ElView>());
-      expect((window.child as ElView).child, isNot(isA<ElImageView>()));
+      expect(window.child, isA<Div>());
+      expect((window.child as Div).child, isNot(isA<ElImageView>()));
       window.setBounds(const Rect.fromLTWH(100, 100, 220, 120));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: title);

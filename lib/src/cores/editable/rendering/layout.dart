@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 
 import '../../../official_widgets.dart';
-import '../../div/index.dart' show ElStyle, ElView;
-import '../../div/render/view.dart' show ElRenderView;
+import '../../div/index.dart' show Style, Div;
+import '../../div/render/div.dart' show RenderDiv;
 import '../../scroll/viewport.dart' show ScrollViewport;
 import '../../selection/core/core.dart' show SelectionParticipant, SelectionParticipantHost;
 import '../../selection/core/selection_path.dart' show roundedSelectionPath;
@@ -48,8 +48,8 @@ class EditableLayout extends MultiChildRenderObjectWidget {
            _EditableLayoutChild(
              key: const ValueKey(_EditableSlot.caretMotion),
              slot: _EditableSlot.caretMotion,
-             child: ElView(
-               style: ElStyle(pointerEvents: .none),
+             child: Div(
+               style: Style(pointerEvents: .none),
                child: caretMotion,
              ),
            ),
@@ -64,7 +64,7 @@ class EditableLayout extends MultiChildRenderObjectWidget {
 
   /// 是否单行：父级给出紧高度时行盒撑满正文视口，文字垂直居中。
   final bool singleLine;
-  final ElRenderView? paddingHost;
+  final RenderDiv? paddingHost;
   final EdgeInsets Function(EdgeInsets) paddingResolver;
 
   /// 双轴正文的横向滚动通知，横向滚动端口在布局节点外侧。
@@ -183,7 +183,7 @@ class RenderEditableLayout extends RenderBox
   int _minLine;
   int? _maxLine;
   bool _singleLine;
-  ElRenderView? _paddingHost;
+  RenderDiv? _paddingHost;
   EdgeInsets Function(EdgeInsets) _paddingResolver;
   Listenable? _horizontalScroll;
   int _layoutRevision;
@@ -206,7 +206,7 @@ class RenderEditableLayout extends RenderBox
     int minLine,
     int? maxLine,
     bool singleLine,
-    ElRenderView? paddingHost,
+    RenderDiv? paddingHost,
     EdgeInsets Function(EdgeInsets) paddingResolver,
     Listenable? horizontalScroll,
     VoidCallback onLayout,
@@ -335,7 +335,7 @@ class RenderEditableLayout extends RenderBox
     _viewports.clear();
   }
 
-  void _setPaddingHost(ElRenderView? host) {
+  void _setPaddingHost(RenderDiv? host) {
     if (identical(host, _paddingHost)) return;
     if (attached) _paddingHost?.releasePadding(this);
     _paddingHost = host;

@@ -12,10 +12,10 @@ Widget _app(Widget child) {
 }
 
 Widget _target(String tag, List<String> log) {
-  return ElView(
+  return Div(
     key: ValueKey(tag),
-    style: const ElStyle(width: 40, height: 40),
-    event: ElEvent(onTap: (_) => log.add(tag)),
+    style: const Style(width: 40, height: 40),
+    event: Event(onTap: (_) => log.add(tag)),
   );
 }
 

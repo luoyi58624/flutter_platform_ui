@@ -2,7 +2,7 @@ import 'package:base_ui/base_ui.dart';
 
 import '../commons/shortcuts/index.dart';
 
-/// 示例目录。入口直接用 ElView，复用 Button 的键盘激活和无障碍语义。
+/// 示例目录。入口直接用 Div，复用 Button 的键盘激活和无障碍语义。
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.onOpenTestPage});
 
@@ -11,8 +11,8 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElView(
-      style: const ElStyle(bgColor: Color(0xfff5f7fb), color: Color(0xff17253d)),
+    return Div(
+      style: const Style(bgColor: Color(0xfff5f7fb), color: Color(0xff17253d)),
       child: SafeArea(
         child: Center(
           child: SizedBox(
@@ -31,8 +31,8 @@ class HomePage extends StatelessWidget {
                         '<path d="M16 3 30 11 16 19 2 11Z" fill="#2861dd"/></svg>',
                         size: 36,
                       ),
-                      ElView(
-                        style: ElStyle(fontSize: 28, fontWeight: .w700),
+                      Div(
+                        style: Style(fontSize: 28, fontWeight: .w700),
                         child: 'Base UI',
                       ),
                     ],
@@ -42,33 +42,33 @@ class HomePage extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 8,
                     children: [
-                      const ElView(
-                        style: ElStyle(fontSize: 14, color: Color(0xff63718a)),
+                      const Div(
+                        style: Style(fontSize: 14, color: Color(0xff63718a)),
                         child: '组件示例',
                       ),
                       Button(
                         onTap: (_) => onOpenTestPage(),
-                        style: const ElStyle(
+                        style: const Style(
                           color: Color(0xff2861dd),
                           fontSize: 14,
                           cursor: SystemMouseCursors.click,
                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 7),
                           borderRadius: BorderRadius.all(Radius.circular(8)),
-                          onHover: ElStyle(bgColor: Color(0xffe6eefe)),
-                          onFocusVisible: ElStyle(border: ElBorder.all(borderColor: Color(0xff2861dd))),
+                          onHover: Style(bgColor: Color(0xffe6eefe)),
+                          onFocusVisible: Style(border: Border.all(borderColor: Color(0xff2861dd))),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           spacing: 8,
                           children: [
-                            const ElView(child: '打开测试页面'),
-                            ElView(
-                              style: const ElStyle(
+                            const Div(child: '打开测试页面'),
+                            Div(
+                              style: const Style(
                                 fontSize: 12,
                                 color: Color(0xff506585),
                                 bgColor: Color(0xffffffff),
                                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                border: ElBorder.all(borderColor: Color(0xffd5deed)),
+                                border: Border.all(borderColor: Color(0xffd5deed)),
                                 borderRadius: BorderRadius.all(Radius.circular(5)),
                               ),
                               child: AppShortcuts.openTestKey.label,
@@ -138,31 +138,31 @@ class _Entry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void open(ElTapEventDetails _) => Navigator.of(context).pushNamed(route);
+    void open(TapEventDetails _) => Navigator.of(context).pushNamed(route);
 
-    final highlight = ElStyle(
-      border: ElBorder.all(borderColor: color),
+    final highlight = Style(
+      border: Border.all(borderColor: color),
       iconColor: color,
     );
-    return ElView(
-      style: ElStyle(
+    return Div(
+      style: Style(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         bgColor: const Color(0xffffffff),
-        border: const ElBorder.all(borderColor: Color(0xffe2e7ef)),
+        border: const Border.all(borderColor: Color(0xffe2e7ef)),
         borderRadius: BorderRadius.circular(16),
         cursor: SystemMouseCursors.click,
         iconColor: const Color(0xff919eb3),
         onHover: highlight,
         onFocusVisible: highlight,
-        onTap: const ElStyle(bgColor: Color(0xffedf2fc)),
+        onTap: const Style(bgColor: Color(0xffedf2fc)),
       ),
       event: Button.wrapEvent(onTap: open),
       semantics: Button.wrapSemantics(label: title, onTap: open),
       child: Row(
         spacing: 12,
         children: [
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               width: 46,
               height: 46,
               alignment: Alignment.center,
@@ -181,12 +181,12 @@ class _Entry extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 4,
               children: [
-                ElView(
-                  style: const ElStyle(fontSize: 17, fontWeight: .w600),
+                Div(
+                  style: const Style(fontSize: 17, fontWeight: .w600),
                   child: title,
                 ),
-                ElView(
-                  style: const ElStyle(fontSize: 13, color: Color(0xff65738b)),
+                Div(
+                  style: const Style(fontSize: 13, color: Color(0xff65738b)),
                   child: component,
                 ),
               ],

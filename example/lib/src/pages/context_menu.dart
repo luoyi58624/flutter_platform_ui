@@ -15,7 +15,7 @@ class ContextMenuPage extends StatelessWidget {
     ElMenuItem(title: '打开', shortcut: ElShortcut(LogicalKeyboardKey.keyO, primary: true)),
     ElMenuItem(
       title: '打开方式',
-      submenuStyle: ElMenuStyle(style: ElStyle(width: 180, fontSize: 12), leadingPolicy: .none),
+      submenuStyle: ElMenuStyle(style: Style(width: 180, fontSize: 12), leadingPolicy: .none),
       children: [
         ElMenuItem(title: '预览（默认）', leading: _AppIcon(Color(0xff79b1ed), '览')),
         ElMenuItem(
@@ -56,8 +56,8 @@ class ContextMenuPage extends StatelessWidget {
     ElMenuItem(title: '共享…'),
     ElMenuItem.divider(),
     ElMenuItem(
-      title: ElView(
-        style: ElStyle(height: 22, alignment: Alignment.centerLeft, fontSize: 12, color: Color(0xff92929a)),
+      title: Div(
+        style: Style(height: 22, alignment: Alignment.centerLeft, fontSize: 12, color: Color(0xff92929a)),
         child: '标签',
       ),
       disabled: true,
@@ -91,8 +91,8 @@ class ContextMenuPage extends StatelessWidget {
             ..._items,
           ],
           style: const ElMenuStyle(
-            style: ElStyle(width: 248, fontFamily: 'Segoe UI'),
-            itemStyle: ElStyle(onDisabled: ElStyle(minHeight: 26, color: Color(0xff92929a))),
+            style: Style(width: 248, fontFamily: 'Segoe UI'),
+            itemStyle: Style(onDisabled: Style(minHeight: 26, color: Color(0xff92929a))),
           ),
           // 给鼠标留出跨过两层菜单间隙的时间。
           hoverIntent: const ElHoverIntent(
@@ -102,8 +102,8 @@ class ContextMenuPage extends StatelessWidget {
           viewportPadding: const EdgeInsets.all(12),
           child: child!,
         ),
-        child: const ElView(
-          style: ElStyle(
+        child: const Div(
+          style: Style(
             bgColor: Color(0xffedeef1),
             alignment: Alignment.bottomCenter,
             padding: EdgeInsets.only(bottom: 36),
@@ -120,8 +120,8 @@ class ContextMenuPage extends StatelessWidget {
                 size: 18,
               ),
               Flexible(
-                child: ElView(
-                  style: ElStyle(fontSize: 13, color: Color(0xff596579)),
+                child: Div(
+                  style: Style(fontSize: 13, color: Color(0xff596579)),
                   child: '在此处右键单击或长按',
                 ),
               ),
@@ -140,8 +140,8 @@ class _AppIcon extends StatelessWidget {
   final Object child;
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: ElStyle(
+  Widget build(BuildContext context) => Div(
+    style: Style(
       width: 16,
       height: 16,
       alignment: Alignment.center,
@@ -160,8 +160,8 @@ class _Tags extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElView(
-      style: const ElStyle(height: 28, padding: EdgeInsets.only(left: 1, bottom: 4), alignment: Alignment.centerLeft),
+    return Div(
+      style: const Style(height: 28, padding: EdgeInsets.only(left: 1, bottom: 4), alignment: Alignment.centerLeft),
       child: Row(
         spacing: 11,
         children: [
@@ -174,8 +174,8 @@ class _Tags extends StatelessWidget {
             0xffb28bd5,
             0xffaaaab0,
           ])
-            ElView(
-              style: ElStyle(width: 13, height: 13, borderRadius: BorderRadius.circular(7), bgColor: Color(color)),
+            Div(
+              style: Style(width: 13, height: 13, borderRadius: BorderRadius.circular(7), bgColor: Color(color)),
             ),
         ],
       ),

@@ -54,7 +54,7 @@ void main() {
                 selectAll: () => events.add('all'),
               ),
               onContextMenuChanged: (open) => events.add(open ? 'open' : 'close'),
-              child: ElView(),
+              child: Div(),
             ),
           ),
         ),
@@ -68,7 +68,7 @@ void main() {
     expect(menu.items.map((e) => e.title), ['Cut', 'Copy', 'Select all']);
     expect(menu.items.first.disabled, isTrue);
     expect(menu.items[1].shortcut, ElShortcut.copy);
-    expect(find.byWidgetPredicate((w) => w is ElView && w.child == 'Ctrl+C'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Ctrl+C'), findsOneWidget);
     await tester.tap(find.byWidgetPredicate((w) => w is ElText && w.data == 'Copy'));
     await tester.pumpAndSettle();
     expect(events, ['open', 'copy', 'close']);

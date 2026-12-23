@@ -24,15 +24,15 @@ void main() {
       await tester.pumpWidget(
         ElTestApp(
           home: ElTestScaffold(
-            body: ElView(
-              style: ElStyle(alignment: Alignment.center),
-              child: ElView(
-                style: ElStyle(width: 250),
+            body: Div(
+              style: Style(alignment: Alignment.center),
+              child: Div(
+                style: Style(width: 250),
                 child: ElDocsSelection(
                   controller: controller,
-                  child: ElView(
+                  child: Div(
                     key: key,
-                    style: ElStyle(
+                    style: Style(
                       width: '100%',
                       minHeight: 68,
                       bgColor: const Color(0xFFF8FAFC),
@@ -57,7 +57,7 @@ void main() {
       await tester.pump();
 
       final render = tester.renderObject(find.byKey(key));
-      final rects = selectionParticipantOf((render as ElRenderView))!
+      final rects = selectionParticipantOf((render as RenderDiv))!
           .adjustedSelectionPaintRectsForRange(const ui.TextRange(start: 0, end: 1000));
 
       expect(rects.length, greaterThan(1));

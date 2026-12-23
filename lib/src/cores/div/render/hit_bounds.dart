@@ -4,7 +4,7 @@ import 'package:collection/collection.dart' show IdentityEquality, ListEquality;
 
 /// 被官方 RenderBox 夹层打断时接管深层溢出命中的 host 协议。
 abstract interface class OverflowHitTestHost {
-  /// 注册跨越官方 RenderBox 夹层的最近 El 命中子树。
+  /// 注册跨越官方 RenderBox 夹层的最近 Div 命中子树。
   void registerOverflowHitTestProxy(RenderBox candidate);
 
   /// 注销已经离开当前 host 的命中子树。

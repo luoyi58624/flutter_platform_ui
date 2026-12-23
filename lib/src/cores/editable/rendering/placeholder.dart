@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide TextPainter;
 
 import '../../../official_widgets.dart';
 
 import '../../div/text/painter.dart';
-import '../../div/style/style.dart' show ElStyle;
+import '../../div/style/style.dart' show Style;
 
 import 'line.dart' show EditableScope;
 
@@ -27,7 +27,7 @@ class EditablePlaceholder extends LeafRenderObjectWidget {
   final bool singleLine;
 
   /// 占位文字样式，只读取文字相关字段。
-  final ElStyle? style;
+  final Style? style;
 
   @override
   RenderEditablePlaceholder createRenderObject(BuildContext context) =>
@@ -46,13 +46,13 @@ class EditablePlaceholder extends LeafRenderObjectWidget {
 /// 绘制占位文字；文本非空时保留排版结果但不绘制。
 class RenderEditablePlaceholder extends RenderBox {
   /// 创建占位渲染对象。
-  RenderEditablePlaceholder(this._scope, this._text, this._singleLine, ElStyle? style)
-    : _declared = ElStyle.toTextStyle(style),
+  RenderEditablePlaceholder(this._scope, this._text, this._singleLine, Style? style)
+    : _declared = Style.toTextStyle(style),
       _layoutRevision = _scope.layoutRevision,
       _empty = _scope.buffer.length == 0;
 
   /// 已排版的占位文字。
-  final ElTextPainter painter = ElTextPainter();
+  final TextPainter painter = TextPainter();
 
   /// 当前是否显示：组字中的文本同样占据输入区，按实际长度判断。
   bool get visible => _empty;
@@ -85,10 +85,10 @@ class RenderEditablePlaceholder extends RenderBox {
     markNeedsLayout();
   }
 
-  // 调用方每次构建可能给出新的 ElStyle，按转换后的文字样式比较，避免无谓重排。
+  // 调用方每次构建可能给出新的 Style，按转换后的文字样式比较，避免无谓重排。
   TextStyle _declared;
-  set style(ElStyle? value) {
-    final declared = ElStyle.toTextStyle(value);
+  set style(Style? value) {
+    final declared = Style.toTextStyle(value);
     if (declared == _declared) return;
     _declared = declared;
     markNeedsLayout();

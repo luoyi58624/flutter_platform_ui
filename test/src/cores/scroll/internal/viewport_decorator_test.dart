@@ -13,7 +13,7 @@ void main() {
       try {
         final vertical = ScrollController();
         addTearDown(() async {
-          await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+          await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
           vertical.dispose();
         });
 
@@ -47,9 +47,9 @@ void main() {
         await tester.pumpWidget(
           ElTestApp(
             scrollBehavior: const ScrollBehavior().copyWith(scrollbars: false),
-            home: ElView(
-              style: ElStyle(alignment: Alignment.topLeft),
-              child: ElView(style: ElStyle(width: 320, height: 200), child: scroll),
+            home: Div(
+              style: Style(alignment: Alignment.topLeft),
+              child: Div(style: Style(width: 320, height: 200), child: scroll),
             ),
           ),
         );

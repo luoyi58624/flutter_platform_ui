@@ -21,17 +21,17 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   /// 编辑根视图的外观；padding 固定由正文消费，不缩小滚动条的范围。
   @protected
-  ElStyle? get viewStyle => widget.viewStyle;
+  Style? get viewStyle => widget.viewStyle;
 
   /// 占位文字外观，未声明字段沿用正文。
   @protected
-  ElStyle? get placeholderStyle => widget.placeholderStyle;
+  Style? get placeholderStyle => widget.placeholderStyle;
 
   /// 光标外观，与宿主的缺省光标声明合并。
   @protected
   ElCaretStyle? get caretStyle => widget.caretStyle;
 
-  /// 点击外部失焦的分组。未指定时优先沿用最近的 ElKeepFocus，区域外的编辑器各自成组。
+  /// 点击外部失焦的分组。未指定时优先沿用最近的 KeepFocus，区域外的编辑器各自成组。
   @protected
   Object? get tapRegionGroupId => widget.tapRegionGroupId;
 
@@ -104,27 +104,27 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   /// 点击按下前调用；可通过 details.preventDefault() 阻止本阶段的默认动作。
   @protected
-  void onTapDown(ElEventDetails details) => widget.onTapDown?.call(details);
+  void onTapDown(EventDetails details) => widget.onTapDown?.call(details);
 
   /// 单击默认动作前调用。
   @protected
-  void onTap(ElEventDetails details) => widget.onPressed?.call(details);
+  void onTap(EventDetails details) => widget.onPressed?.call(details);
 
   /// 双击默认动作前调用。
   @protected
-  void onDoubleTap(ElEventDetails details) => widget.onDoubleTap?.call(details);
+  void onDoubleTap(EventDetails details) => widget.onDoubleTap?.call(details);
 
   /// 长按默认动作前调用；可阻止默认选区处理。
   @protected
-  void onLongPress(ElEventDetails details) => widget.onLongPress?.call(details);
+  void onLongPress(EventDetails details) => widget.onLongPress?.call(details);
 
   /// 焦点宿主获得焦点时调用。
   @protected
-  void onFocus(ElEventDetails details) => widget.onFocus?.call(details);
+  void onFocus(EventDetails details) => widget.onFocus?.call(details);
 
   /// 焦点宿主失去焦点时调用。
   @protected
-  void onBlur(ElEventDetails details) => widget.onBlur?.call(details);
+  void onBlur(EventDetails details) => widget.onBlur?.call(details);
 
   /// 默认键盘处理前调用，返回 ignored 时继续执行默认编辑动作。
   @protected
@@ -519,7 +519,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   bool _tickerEnabled = true;
   bool _appResumed = true;
   final ValueNotifier<Rect?> _animatedCaret = ValueNotifier(null);
-  final ValueNotifier<ElTransition?> _chromeTransition = ValueNotifier(null);
+  final ValueNotifier<Transition?> _chromeTransition = ValueNotifier(null);
   AnimationController? _caretAnimation;
   ({Rect from, Rect to, TextSelection selection, Curve curve})? _caretMotion;
   int _revision = -1;
@@ -540,7 +540,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   bool _keepXGoal = false;
 
   final _editorKey = GlobalKey();
-  ElRenderView? _styleSource;
+  RenderDiv? _styleSource;
 
   late ({Color background, Color? foreground}) _selectionColors;
 
@@ -1013,7 +1013,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   // --- 样式级联 ---------------------------------------------------------
 
-  ElTransition? _editorTransition(ElTransitionField field) {
+  Transition? _editorTransition(TransitionField field) {
     final source = _styleSource;
     return CascadeTick.firstCoveringTransition(
       style: source?.style,
@@ -1029,7 +1029,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   /// 段落方向与对齐不属于 TextStyle，需要单独跟随已提交的段落样式。
   ///
-  /// [context] 位于编辑器根 ElView 之内，样式源就是编辑器自己的视图，`style.style` 与祖先级联都由它合并。
+  /// [context] 位于编辑器根 Div 之内，样式源就是编辑器自己的视图，`style.style` 与祖先级联都由它合并。
   void _bindInherited(BuildContext context) {
     final source = StyleDependencyScope.maybeHostOf(context);
     if (identical(source, _styleSource)) return;
@@ -1039,21 +1039,21 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   }
 
   void _handleInheritedChanged() {
-    // 样式源是编辑器自己的根 ElView，卸载与换父途中仍会通知；失活期间不读祖先，重新激活后的构建会重新解析。
+    // 样式源是编辑器自己的根 Div，卸载与换父途中仍会通知；失活期间不读祖先，重新激活后的构建会重新解析。
     if (!mounted || !_active) return;
     final scope = _scopeOrNull;
     if (scope == null) return;
-    // 根 ElView 与内层 Builder 之间没有 Directionality / MediaQuery，State 自身的 context 读到的环境相同。
+    // 根 Div 与内层 Builder 之间没有 Directionality / MediaQuery，State 自身的 context 读到的环境相同。
     scope.update(config: _resolveConfig(context, scope.config.style));
     _ime.syncStyle();
   }
 
-  /// 正文样式取自编辑器根 ElView 的级联结果。
+  /// 正文样式取自编辑器根 Div 的级联结果。
   ///
   /// textOptions 只作用于声明它的视图、不向后代继承；`style.style` 没有声明时，
   /// 行高分布与基线沿用外层视图的声明，与正文直接读外层视图时一致。
   TextStyle _bodyTextStyle(BuildContext context) {
-    final text = ElView.of(context).textStyle;
+    final text = Div.of(context).textStyle;
     if (viewStyle?.textOptions != null) return text;
     final outer = StyleDependencyScope.maybeHostOf(this.context)?.style?.textOptions;
     if (outer == null || (outer.leadingDistribution == null && outer.textBaseline == null)) return text;
@@ -1069,7 +1069,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     assert(radius.isFinite && radius >= 0, 'selectionRadius 必须是非负有限值');
     final caret = _resolveCaret(text);
     _applyCaret(caret);
-    _chromeTransition.value = _editorTransition(ElTransitionField.opacity);
+    _chromeTransition.value = _editorTransition(TransitionField.opacity);
     return EditableTextConfig(
       style: text,
       direction: inherited?.inheritedBox.direction ?? Directionality.maybeOf(context) ?? TextDirection.ltr,
@@ -1157,7 +1157,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     );
   }
 
-  // 外层选择宿主本次构建所用的句柄色。光标色要到根 ElView 之内才解析得出，两者不一致时补一帧。
+  // 外层选择宿主本次构建所用的句柄色。光标色要到根 Div 之内才解析得出，两者不一致时补一帧。
   Color? _hostHandleColor;
   bool _handleColorSyncScheduled = false;
 
@@ -1181,7 +1181,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     });
   }
 
-  /// 根 ElView 之内的正文：文字样式、选区颜色与样式依赖都从编辑器自己的视图读取。
+  /// 根 Div 之内的正文：文字样式、选区颜色与样式依赖都从编辑器自己的视图读取。
   @protected
   Widget buildEditable(BuildContext context) {
     // 这里只构建正文滚动；多行滚动条固定装配在编辑根外层。
@@ -1295,12 +1295,12 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   ///
   /// [content] 在根视图下挂载后构建，正文和附属布局由此读取实际的根样式。
   @protected
-  ElView buildView(BuildContext context, Widget content) {
-    return ElView(
+  Div buildView(BuildContext context, Widget content) {
+    return Div(
       focusNode: _focusNode,
       // 透明命中面保证正文内的空白同样可以定位光标；调用方的 viewStyle 合并在其上。
       // 输入宿主可把已解析的 padding 交给 editor，保留根的状态与过渡解析。
-      style: ElStyle(
+      style: Style(
         bgColor: const Color(0x00000000),
         cursor: SystemMouseCursors.text,
         direction:
@@ -1352,8 +1352,8 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
         if (!identical(horizontal, bars)) bars = KeyedSubtree(key: _horizontalScrollbarKey, child: horizontal);
       }
       // Painter 命中轨道后才由外层提供普通指针；未命中时正文仍采用文本光标。
-      editorRoot = ElView(
-        style: const ElStyle(cursor: SystemMouseCursors.basic),
+      editorRoot = Div(
+        style: const Style(cursor: SystemMouseCursors.basic),
         child: bars,
       );
     }

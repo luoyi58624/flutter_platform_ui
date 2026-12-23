@@ -3,7 +3,7 @@ import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide TextPainter;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,7 +32,7 @@ class _Result extends ValueNotifier<String> {
   }
 }
 
-class _Resolver implements ElTextResolver {
+class _Resolver implements TextResolver {
   _Resolver(Map<String, String> translations) : results = translations.map((s, t) => MapEntry(s, _Result(t)));
   final Map<String, _Result> results;
   final calls = <String>[];
@@ -58,12 +58,12 @@ class _CustomSpan extends TextSpan {
 
 void main() {
   const key = Key('subject');
-  TextEngine engine(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byKey(key)).content! as TextEngine;
+  TextEngine engine(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byKey(key)).content! as TextEngine;
   String display(WidgetTester tester) => engine(tester).painterForTest.text!.toPlainText();
   Widget scene(Object? value) => Directionality(
     textDirection: .ltr,
     child: TestFrame(
-      child: ElView(key: key, child: value),
+      child: Div(key: key, child: value),
     ),
   );
   void check(String name, WidgetTesterCallback run) {
@@ -71,7 +71,7 @@ void main() {
       try {
         await run(tester);
       } finally {
-        ElTextResolver.instance = null;
+        TextResolver.instance = null;
         await tester.pumpWidget(const TestBox(width: 0, height: 0));
       }
     });
@@ -83,20 +83,20 @@ void main() {
     final initial = engine(tester);
     final first = _Resolver({'Submit': '提交'});
     final second = _Resolver({'Submit': '送信'});
-    ElTextResolver.instance = first;
-    ElTextResolver.instance = first;
+    TextResolver.instance = first;
+    TextResolver.instance = first;
     await tester.pump();
     expect(display(tester), '提交');
     expect(first.calls, ['Submit']);
     expect(initial.payload, 'Submit');
     first['Submit'].value = '过期';
-    ElTextResolver.instance = null;
-    ElTextResolver.instance = second;
+    TextResolver.instance = null;
+    TextResolver.instance = second;
     await tester.pump();
     expect(first['Submit'].count, 0);
     expect(second.calls, ['Submit']);
     expect(display(tester), '送信');
-    ElTextResolver.instance = null;
+    TextResolver.instance = null;
     second['Submit'].value = '旧策略';
     await tester.pump();
     expect(second['Submit'].count, 0);
@@ -107,10 +107,10 @@ void main() {
 
   check('纯换字复用排版配置，合并通知，空译文、几何探测和命中保持一致', (tester) async {
     final resolver = _Resolver({'A': 'Hello world'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     await tester.pumpWidget(scene('A'));
     final subject = engine(tester);
-    final host = tester.renderObject<ElRenderView>(find.byKey(key));
+    final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final result = resolver['A'];
     final before = host.debugLayoutCount;
     expect(subject.selectionTextLength, 11);
@@ -157,7 +157,7 @@ void main() {
     final source = ValueNotifier<Object?>('A');
     addTearDown(source.dispose);
     final resolver = _Resolver({'A': '显示', 'B': '显示'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     await tester.pumpWidget(scene(source));
     final old = resolver['A'];
     old.value = '待提交';
@@ -185,7 +185,7 @@ void main() {
 
   check('叶子样式和 locale 实时更新，显式读法、交互和混排整段跳过', (tester) async {
     final resolver = _Resolver({'PIN': '密码'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     const span = TextSpan(
       text: 'PIN',
       locale: Locale('en'),
@@ -239,7 +239,7 @@ void main() {
         const TextSpan(
           children: [
             TextSpan(text: 'PIN'),
-            WidgetSpan(child: ElView(child: 'PIN')),
+            WidgetSpan(child: Div(child: 'PIN')),
           ],
         ),
       ),
@@ -250,16 +250,16 @@ void main() {
 
   check('ElText、显式语义和共享订阅；独立段落和 painter 不受影响', (tester) async {
     final resolver = _Resolver({'Submit': '提交'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     const other = Key('explicit');
     await tester.pumpWidget(
       ElTestApp(
         home: Column(
           children: [
-            const ElView(key: key, child: 'Submit'),
-            ElView(
+            const Div(key: key, child: 'Submit'),
+            Div(
               key: other,
-              semantics: ElSemantics(label: 'Explicit'),
+              semantics: Semantics(label: 'Explicit'),
               child: 'Submit',
             ),
             const ElText('Submit'),
@@ -269,7 +269,7 @@ void main() {
         ),
       ),
     );
-    final independent = ElTextPainter(textDirection: .ltr)
+    final independent = TextPainter(textDirection: .ltr)
       ..setText(const TextSpan(text: 'private'))
       ..layout();
     independent.dispose();
@@ -287,11 +287,11 @@ void main() {
 
   check('100 处共享同一结果，释放其余节点后最后一个订阅继续刷新', (tester) async {
     final resolver = _Resolver({'A': 'a'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     Widget tree(int count) => Directionality(
       textDirection: .ltr,
       child: Stack(
-        children: [for (var i = 0; i < count; i++) ElView(key: i == 0 ? key : ValueKey(i), child: 'A')],
+        children: [for (var i = 0; i < count; i++) Div(key: i == 0 ? key : ValueKey(i), child: 'A')],
       ),
     );
     await tester.pumpWidget(tree(100));
@@ -306,17 +306,17 @@ void main() {
   });
 
   check('GlobalKey 换父与同帧换字：不丢字重轴，重挂采用新环境且只保留一个监听', (tester) async {
-    final previous = ElTextPainter.fontWeightResolver;
-    addTearDown(() => ElTextPainter.fontWeightResolver = previous);
-    ElTextPainter.fontWeightResolver = (_) => 640;
+    final previous = TextPainter.fontWeightResolver;
+    addTearDown(() => TextPainter.fontWeightResolver = previous);
+    TextPainter.fontWeightResolver = (_) => 640;
     final id = GlobalKey();
     final resolver = _Resolver({'River': '河流'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     final axes = [FontVariation.weight(520), const FontVariation('wdth', 90)];
     Widget tree(bool moved) {
-      final view = ElView(
+      final view = Div(
         key: id,
-        style: ElStyle(fontVariationSettings: axes, fontSize: moved ? 16 : 14),
+        style: Style(fontVariationSettings: axes, fontSize: moved ? 16 : 14),
         child: 'River',
       );
       return Directionality(
@@ -334,7 +334,7 @@ void main() {
     }
 
     await tester.pumpWidget(tree(false));
-    final subject = tester.renderObject<ElRenderView>(find.byKey(id)).content! as TextEngine;
+    final subject = tester.renderObject<RenderDiv>(find.byKey(id)).content! as TextEngine;
     final result = resolver['River'];
     for (final moved in [false, true, false]) {
       result.value = moved ? 'River\n河流' : '河畔';
@@ -352,10 +352,10 @@ void main() {
 
   check('脱树、重新挂载、已挂空宿主新增和直接 dispose', (tester) async {
     final resolver = _Resolver({'A': 'a'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     await tester.pump();
     final owner = PipelineOwner();
-    final host = ElRenderView(child: 'A');
+    final host = RenderDiv(child: 'A');
     final result = resolver['A'];
     expect(result.count, 0);
     owner.rootNode = host;
@@ -372,7 +372,7 @@ void main() {
     host.updateContent('A');
     expect(result.count, 1);
     owner.rootNode = null;
-    ElTextResolver.instance = null;
+    TextResolver.instance = null;
     owner.rootNode = host;
     expect((host.content! as TextEngine).semanticsTextLabel, 'A');
     owner.rootNode = null;
@@ -382,15 +382,15 @@ void main() {
 
   check('同步解析或异步值读取失败，脱敏并局部回退、不影响兄弟', (tester) async {
     final resolver = _Resolver({'A': 'a', 'B': 'b'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     await tester.pumpWidget(
       const Directionality(
         textDirection: .ltr,
         child: Column(
           children: [
-            ElView(child: 'broken'),
-            ElView(key: key, child: 'A'),
-            ElView(child: 'B'),
+            Div(child: 'broken'),
+            Div(key: key, child: 'A'),
+            Div(child: 'B'),
           ],
         ),
       ),
@@ -413,7 +413,7 @@ void main() {
     final second = _OtherView(view: first, display: first.display, platformDispatcher: tester.platformDispatcher);
     Widget body(Key k) => Directionality(
       textDirection: .ltr,
-      child: ElView(key: k, child: 'A'),
+      child: Div(key: k, child: 'A'),
     );
     const other = Key('other');
     await tester.pumpWidget(
@@ -425,20 +425,20 @@ void main() {
       ),
       wrapWithView: false,
     );
-    final host = tester.renderObject<ElRenderView>(find.byKey(key));
+    final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final layouts = host.debugLayoutCount;
     final miss = _Resolver({});
-    ElTextResolver.instance = miss;
+    TextResolver.instance = miss;
     await tester.pump();
     expect(miss.calls, ['A', 'A']);
     expect(host.debugLayoutCount, layouts);
     final resolver = _Resolver({'A': 'a'});
-    ElTextResolver.instance = resolver;
+    TextResolver.instance = resolver;
     await tester.pump();
     expect(display(tester), 'a');
-    expect((tester.renderObject<ElRenderView>(find.byKey(other)).content! as TextEngine).semanticsTextLabel, 'a');
+    expect((tester.renderObject<RenderDiv>(find.byKey(other)).content! as TextEngine).semanticsTextLabel, 'a');
     expect(resolver['A'].count, 2);
-    ElTextResolver.instance = null;
+    TextResolver.instance = null;
     await tester.pump();
     expect(resolver['A'].count, 0);
   });

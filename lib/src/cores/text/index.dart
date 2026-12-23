@@ -4,12 +4,12 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import '../../official_widgets.dart';
 
 import '../../commons/token.dart' show ElTokens;
-import '../div/index.dart' show ElEvent, ElSemantics, ElStyle, ElTextOptions, ElView;
+import '../div/index.dart' show Event, Semantics, Style, TextOptions, Div;
 import '../div/text/engine.dart' show TextContent;
 
-/// 沿 [ElView] 的样式树继承文字样式，支持普通文本和内联组件。
+/// 沿 [Div] 的样式树继承文字样式，支持普通文本和内联组件。
 class ElText extends StatelessWidget {
-  /// 接受 [ElView.child] 支持的内容，包括混排列表和顶层 [ValueListenable]。
+  /// 接受 [Div.child] 支持的内容，包括混排列表和顶层 [ValueListenable]。
   const ElText(
     Object? text, {
     super.key,
@@ -71,7 +71,7 @@ class ElText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = textSpan ?? data;
-    // 无需包裹样式时保留 ElView 对普通文本的原地更新。
+    // 无需包裹样式时保留 Div 对普通文本的原地更新。
     if (style == null && locale == null && textSpan == null) return _buildView(context, value);
     if (value is ValueListenable<Object?>) {
       return ValueListenableBuilder<Object?>(
@@ -94,12 +94,12 @@ class ElText extends StatelessWidget {
     final scaleFactor = textScaleFactor;
     final direction = textDirection ?? Directionality.of(context);
     final color = style?.foreground?.color ?? style?.color;
-    return ElView(
+    return Div(
       // 文字参与命中，点击、拖动继续交给外层事件处理。
-      event: const ElEvent(behavior: .translucent),
-      style: ElStyle(
+      event: const Event(behavior: .translucent),
+      style: Style(
         vars: color == null ? null : {ElTokens.currentColor: color},
-        textOptions: ElTextOptions(
+        textOptions: TextOptions(
           locale: locale ?? Localizations.maybeLocaleOf(context),
           textScaler: textScaler ?? (scaleFactor == null ? null : TextScaler.linear(scaleFactor)),
           strutStyle: strutStyle,
@@ -114,7 +114,7 @@ class ElText extends StatelessWidget {
       ),
       semantics: semanticsIdentifier == null
           ? null
-          : ElSemantics(
+          : Semantics(
               properties: SemanticsProperties(identifier: semanticsIdentifier, textDirection: direction),
             ),
       child: child,

@@ -50,7 +50,7 @@ class ElStackView extends MultiChildRenderObjectWidget {
   final StackFit fit;
 
   /// 裁剪行为。**默认 [Clip.none]**（对齐 CSS `overflow: visible`，也与
-  /// ElView 一致；官方 Stack 默认 hardEdge）。裁剪即封口：非 none 时子的溢出
+  /// Div 一致；官方 Stack 默认 hardEdge）。裁剪即封口：非 none 时子的溢出
   /// 既画不出来，也不外传命中边界。
   final Clip clipBehavior;
 
@@ -130,7 +130,7 @@ class ElStackItem extends ParentDataWidget<ElStackParentData> {
 /// 六个定位参数全部可选：只写 [zIndex] 也合法（子按 [ElStackView.alignment]
 /// 摆放，仅调层级），省得为"只想调层级"再造第二个 widget。
 ///
-/// 定位值走 [ElDimension]，接 `num` / 百分比字符串：
+/// 定位值走 [Dimension]，接 `num` / 百分比字符串：
 ///
 /// ```dart
 /// ElPositioned(top: '100%', child: menu)      // 贴在宿主正下方（下拉菜单）
@@ -170,22 +170,22 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
   }) : width = null,
        height = null;
 
-  /// 左边距。承载 `num | '50%' | ElDimension`。
+  /// 左边距。承载 `num | '50%' | Dimension`。
   final Object? left;
 
-  /// 上边距。承载 `num | '50%' | ElDimension`。
+  /// 上边距。承载 `num | '50%' | Dimension`。
   final Object? top;
 
-  /// 右边距。承载 `num | '50%' | ElDimension`。
+  /// 右边距。承载 `num | '50%' | Dimension`。
   final Object? right;
 
-  /// 下边距。承载 `num | '50%' | ElDimension`。
+  /// 下边距。承载 `num | '50%' | Dimension`。
   final Object? bottom;
 
-  /// 宽度。承载 `num | '50%' | ElDimension`；[left] 与 [right] 同时非 null 时忽略。
+  /// 宽度。承载 `num | '50%' | Dimension`；[left] 与 [right] 同时非 null 时忽略。
   final Object? width;
 
-  /// 高度。承载 `num | '50%' | ElDimension`；[top] 与 [bottom] 同时非 null 时忽略。
+  /// 高度。承载 `num | '50%' | Dimension`；[top] 与 [bottom] 同时非 null 时忽略。
   final Object? height;
 
   /// 层级。大者后绘制（盖在上面），命中按绘制逆序优先；负值保留布局与
@@ -203,7 +203,7 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
     var needsLayout = false;
     var needsPaintOrder = false;
 
-    // 六个方向统一归一化为 ElDimension 存进 parentData，真正折算成像素推迟到
+    // 六个方向统一归一化为 Dimension 存进 parentData，真正折算成像素推迟到
     // performLayout（那时宿主尺寸已定，百分比才有参考值）。此处只 parse 一次，
     // 不在布局热路径反复解析字符串。
     parentData.dimOwned = true;
@@ -211,12 +211,12 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
       parentData.relativeOffset = Offset.zero;
       needsLayout = true;
     }
-    final leftDim = ElDimension.parse(left);
-    final topDim = ElDimension.parse(top);
-    final rightDim = ElDimension.parse(right);
-    final bottomDim = ElDimension.parse(bottom);
-    final widthDim = ElDimension.parse(width);
-    final heightDim = ElDimension.parse(height);
+    final leftDim = Dimension.parse(left);
+    final topDim = Dimension.parse(top);
+    final rightDim = Dimension.parse(right);
+    final bottomDim = Dimension.parse(bottom);
+    final widthDim = Dimension.parse(width);
+    final heightDim = Dimension.parse(height);
 
     if (parentData.leftDim != leftDim) {
       parentData.leftDim = leftDim;
@@ -284,7 +284,7 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
 /// - 继承来的 `left/top/right/bottom/width/height`（`double?`）是**像素结果**，
 ///   官方 `Positioned` 直接写它，`ElPositioned` 则由 `performLayout` 折算后写入；
 ///   `RenderStack.layoutPositionedChild` 只读这一套。
-/// - `*Dim`（[ElDimension]）是 `ElPositioned` 的**声明值**，可含百分比。
+/// - `*Dim`（[Dimension]）是 `ElPositioned` 的**声明值**，可含百分比。
 class ElStackParentData extends StackParentData {
   /// 同一 stacking context 内的显式层级。负值保留布局，但退出绘制、命中和语义。
   int zIndex = 0;
@@ -303,22 +303,22 @@ class ElStackParentData extends StackParentData {
   bool dimOwned = false;
 
   /// 左边距声明值。
-  ElDimension? leftDim;
+  Dimension? leftDim;
 
   /// 上边距声明值。
-  ElDimension? topDim;
+  Dimension? topDim;
 
   /// 右边距声明值。
-  ElDimension? rightDim;
+  Dimension? rightDim;
 
   /// 下边距声明值。
-  ElDimension? bottomDim;
+  Dimension? bottomDim;
 
   /// 宽度声明值。
-  ElDimension? widthDim;
+  Dimension? widthDim;
 
   /// 高度声明值。
-  ElDimension? heightDim;
+  Dimension? heightDim;
 
   /// 是否为定位子。
   ///

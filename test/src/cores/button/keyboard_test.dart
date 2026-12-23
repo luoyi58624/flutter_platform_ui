@@ -20,18 +20,18 @@ void main() {
     ),
   );
 
-  Widget button(FocusNode node, VoidCallback tap, {ElEvent? event, bool disabled = false}) => Button(
+  Widget button(FocusNode node, VoidCallback tap, {Event? event, bool disabled = false}) => Button(
     key: key,
     focusNode: node,
     onTap: (_) => tap(),
     disabled: disabled,
     event: event,
-    style: ElStyle(
+    style: Style(
       width: 120,
       height: 60,
       transition: const [],
       bgColor: Color(0xFF2196F3),
-      onTap: ElStyle(bgColor: Color(0xFFF44336)),
+      onTap: Style(bgColor: Color(0xFFF44336)),
     ),
     child: '确认',
   );
@@ -43,7 +43,7 @@ void main() {
   }
 
   final surface = find.byKey(key);
-  Color? colorOf(WidgetTester tester) => tester.renderObject<ElRenderView>(surface).committedResolvedStyle.box.bgColor;
+  Color? colorOf(WidgetTester tester) => tester.renderObject<RenderDiv>(surface).committedResolvedStyle.box.bgColor;
 
   testWidgets('Enter 首按立即点击，长按期间持续消费重复键但不连点，松开恢复样式', (tester) async {
     final node = focusNode();
@@ -93,7 +93,7 @@ void main() {
     final node = focusNode();
     var taps = 0;
     var repeats = 0;
-    await host(tester, button(node, () => taps++, event: ElEvent(onKeyRepeat: (_) => repeats++)));
+    await host(tester, button(node, () => taps++, event: Event(onKeyRepeat: (_) => repeats++)));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
@@ -105,10 +105,10 @@ void main() {
   });
 
   for (final (mode, enter, space) in [
-    (ElKeyboardActivation.none, false, false),
-    (ElKeyboardActivation.enter, true, false),
-    (ElKeyboardActivation.space, false, true),
-    (ElKeyboardActivation.button, true, true),
+    (KeyboardActivation.none, false, false),
+    (KeyboardActivation.enter, true, false),
+    (KeyboardActivation.space, false, true),
+    (KeyboardActivation.button, true, true),
   ]) {
     testWidgets('按钮可显式覆盖激活策略：$mode，不影响指针点击', (tester) async {
       final node = focusNode();
@@ -118,7 +118,7 @@ void main() {
         button(
           node,
           () => taps++,
-          event: ElEvent(config: ElEventConfig(keyboardActivation: mode)),
+          event: Event(config: EventConfig(keyboardActivation: mode)),
         ),
       );
       await focus(tester, node);
@@ -141,8 +141,8 @@ void main() {
       button(
         node,
         () => taps++,
-        event: ElEvent(
-          config: const ElEventConfig(keyRepeatInterval: Duration.zero),
+        event: Event(
+          config: const EventConfig(keyRepeatInterval: Duration.zero),
           onKeyRepeat: (_) => repeats++,
         ),
       ),
@@ -180,7 +180,7 @@ void main() {
     await host(tester, button(node, () => taps++));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
-    await host(tester, button(node, () => taps += 10, event: ElEvent(onKeyUp: (_) => ups++)));
+    await host(tester, button(node, () => taps += 10, event: Event(onKeyUp: (_) => ups++)));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
     expect((taps, ups), (10, 1));
   });
@@ -204,7 +204,7 @@ void main() {
           button(
             node,
             () => taps++,
-            event: const ElEvent(config: ElEventConfig(keyboardActivation: .enter)),
+            event: const Event(config: EventConfig(keyboardActivation: .enter)),
           ),
         );
         await host(tester, button(node, () => taps++));

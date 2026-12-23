@@ -99,7 +99,7 @@ void main() {
     testWidgets('$kind children 只切换 RTL 也更新可见与离屏条目的交叉轴坐标', (tester) async {
       _size(tester);
       final children = [
-        for (var index = 0; index < 20; index++) ElView(key: ValueKey(index), style: ElStyle(width: 80, height: 40)),
+        for (var index = 0; index < 20; index++) Div(key: ValueKey(index), style: Style(width: 80, height: 40)),
       ];
       final sliver = switch (kind) {
         'list' => ElSliverList(children: children),
@@ -137,7 +137,7 @@ void main() {
       var built = 0;
       Widget item(BuildContext context, int index) {
         built++;
-        return ElView(key: ValueKey(index), style: ElStyle(height: 0));
+        return Div(key: ValueKey(index), style: Style(height: 0));
       }
 
       final original = switch (kind) {

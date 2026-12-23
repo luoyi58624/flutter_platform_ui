@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 import '../../../components/index.dart' show ElComponentProvider;
 import '../../../official_widgets.dart';
 import '../../div/index.dart';
-import '../../div/render/view.dart';
+import '../../div/render/div.dart';
 import '../../div/style/cascade/spec.dart';
 import 'boundary.dart';
 
@@ -27,7 +27,7 @@ part 'island.dart';
 
 /// 文档和编辑器读取同一份祖先样式，缺省时使用预设配色。
 ({Color background, Color? foreground}) resolveSelectionColors(BuildContext context) {
-  final inherited = ElView.maybeOf(context)?.selectionStyle;
+  final inherited = Div.maybeOf(context)?.selectionStyle;
   final defaults = ElComponentProvider.of(context).selectionStyleBuilder?.call(context);
   final background = inherited?.backgroundColor;
   return (

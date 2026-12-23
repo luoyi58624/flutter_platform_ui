@@ -44,7 +44,7 @@ void main() {
   setUp(_builders.clear);
 
   test('样式支持局部复制、数值尺寸和显式清空高度', () {
-    const row = ElStyle(color: Color(0xff123456));
+    const row = Style(color: Color(0xff123456));
     const style = ElTreeStyle(height: 120, row: row);
     final copied = style.copyWith(height: null, rowHeight: 40, indent: 20);
     expect(copied.height, isNull);
@@ -171,7 +171,7 @@ void main() {
     expect(childBuilds, 0);
     final arrow = find.descendant(
       of: _row('root'),
-      matching: find.byWidgetPredicate((widget) => widget is ElView && widget.semantics?.properties.button == true),
+      matching: find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.button == true),
     );
     await tester.tap(arrow);
     // 箭头注册了双击以隔离父行，单击按现有多击规则等待判定窗口。
@@ -361,7 +361,7 @@ void main() {
                 ElTreeView(
                   builder: _content,
                   controller: controller,
-                  style: const ElTreeStyle(height: 128, tree: ElStyle(fontSize: 14)),
+                  style: const ElTreeStyle(height: 128, tree: Style(fontSize: 14)),
                 ),
               ],
             ),
@@ -380,7 +380,7 @@ void main() {
         _node(
           'root',
           builder: (context) {
-            contentColor = ElView.of(context).textStyle.color;
+            contentColor = Div.of(context).textStyle.color;
             return const TestBox(width: 50, height: 16);
           },
           children: [_node('leaf')],
@@ -390,8 +390,8 @@ void main() {
     addTearDown(controller.dispose);
     await _pump(tester, controller);
     final tree = find.byType(ElTreeView);
-    final root = tester.widget<ElView>(find.descendant(of: tree, matching: find.byType(ElView)).first);
-    final row = tester.widget<ElView>(_row('root'));
+    final root = tester.widget<Div>(find.descendant(of: tree, matching: find.byType(Div)).first);
+    final row = tester.widget<Div>(_row('root'));
     expect(root.style?.bgColor, isNull);
     expect(root.style?.border, isNull);
     expect(root.style?.onFocusVisible, isNull);
@@ -402,11 +402,11 @@ void main() {
     const selected = Color(0xff123456);
     const hovered = Color(0xff654321);
     const style = ElTreeStyle(
-      row: ElStyle(
-        onSelected: ElStyle(color: selected),
-        onHover: ElStyle(color: hovered),
+      row: Style(
+        onSelected: Style(color: selected),
+        onHover: Style(color: hovered),
       ),
-      expand: ElStyle(color: Color(0xff345678)),
+      expand: Style(color: Color(0xff345678)),
     );
     await tester.pumpWidget(_host(ElTreeView(builder: _content, controller: controller, style: style)));
     controller.selectedKey = 'root';
@@ -512,13 +512,13 @@ void main() {
         controller: controller,
         style: ElTreeStyle(
           indent: indent,
-          row: const ElStyle(textOverflow: .ellipsis),
+          row: const Style(textOverflow: .ellipsis),
         ),
       ),
     );
     await tester.pumpWidget(tree(24));
     final viewport = tester.getRect(find.byType(ElTreeView));
-    final label = find.descendant(of: _row('file'), matching: find.byType(ElView)).last;
+    final label = find.descendant(of: _row('file'), matching: find.byType(Div)).last;
     expect(controller.horizontalController.position.maxScrollExtent, 0);
     expect(tester.getRect(label).right, lessThanOrEqualTo(viewport.right - 12 + 0.01));
     expect(tester.getRect(label).width, greaterThan(150));
@@ -548,9 +548,9 @@ void main() {
     await tester.pump();
     expect(_row(0), findsNothing);
 
-    const tinted = ElStyle(
+    const tinted = Style(
       color: Color(0xff123456),
-      onSelected: ElStyle(bgColor: Color(0xff654321)),
+      onSelected: Style(bgColor: Color(0xff654321)),
     );
     await tester.pumpWidget(tree(const ElTreeStyle(row: tinted)));
     await tester.pump();
@@ -577,7 +577,7 @@ void main() {
         ElTreeView(
           builder: _content,
           controller: controller,
-          style: const ElTreeStyle(expand: ElStyle(iconSize: 16)),
+          style: const ElTreeStyle(expand: Style(iconSize: 16)),
         ),
       ),
     );

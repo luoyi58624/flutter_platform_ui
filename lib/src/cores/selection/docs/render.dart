@@ -362,8 +362,8 @@ class RenderSelectionView extends RenderProxyBox
   void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) => _dispatcher.handleEvent(event, entry);
 
   // 嵌套根的内容归外层，自己只保留键盘作用域。
-  ElEvent get _events =>
-      _host != null ? const ElEvent() : session.events.copyWith(onKeyDown: _keyDown, onKeyRepeat: _keyDown);
+  Event get _events =>
+      _host != null ? const Event() : session.events.copyWith(onKeyDown: _keyDown, onKeyRepeat: _keyDown);
 
   RenderObject? _hitSource(Offset global) {
     if (!attached || !hasSize) return null;
@@ -427,7 +427,7 @@ class RenderSelectionView extends RenderProxyBox
     return _handleKey(event.logicalKey) ? KeyEventResult.handled : KeyEventResult.ignored;
   }
 
-  void _keyDown(ElKeyEventDetails event) {
+  void _keyDown(KeyEventDetails event) {
     if (!_handleKey(event.logicalKey)) return;
     event.preventDefault();
     event.stopPropagation();

@@ -24,15 +24,15 @@ Future<RenderEditableLine> _mount(
       child: WidgetsApp(
         locale: const Locale('zh'),
         color: const Color(0xff000000),
-        builder: (_, _) => ElView(
+        builder: (_, _) => Div(
           // 框外空白同样进入命中链，让 TapRegion 接收到真实的外部点击。
-          event: const ElEvent(behavior: HitTestBehavior.opaque),
-          child: ElView(
-            style: ElStyle(alignment: Alignment.topLeft),
-            child: ElView(
-              style: ElStyle(width: width, height: 200),
-              child: ElView(
-                style: const ElStyle(fontSize: 16),
+          event: const Event(behavior: HitTestBehavior.opaque),
+          child: Div(
+            style: Style(alignment: Alignment.topLeft),
+            child: Div(
+              style: Style(width: width, height: 200),
+              child: Div(
+                style: const Style(fontSize: 16),
                 child: controller.editor(
                   retainSelectionOnBlur: retainSelectionOnBlur,
 
@@ -92,7 +92,7 @@ void main() {
     final controller = EditorProbe(text: text, singleLine: true);
     final focus = FocusNode();
     addTearDown(() async {
-      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
       controller.dispose();
       focus.dispose();
     });
@@ -159,7 +159,7 @@ void main() {
     final controller = EditorProbe(text: text, singleLine: true);
     final focus = FocusNode();
     addTearDown(() async {
-      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
       controller.dispose();
       focus.dispose();
     });

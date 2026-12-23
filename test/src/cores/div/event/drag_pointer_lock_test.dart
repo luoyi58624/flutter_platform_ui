@@ -26,28 +26,28 @@ void main() {
     const rightKey = ValueKey('passive-hover-target');
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 400, height: 200),
+        Div(
+          style: const Style(width: 400, height: 200),
           child: [
-            ElView(
+            Div(
               key: leftKey,
-              style: const ElStyle(width: 200, height: 200, onHover: ElStyle(bgColor: Color(0xFF654321))),
-              event: ElEvent(
-                config: ElEventConfig(dragStartDistance: 6.0),
+              style: const Style(width: 200, height: 200, onHover: Style(bgColor: Color(0xFF654321))),
+              event: Event(
+                config: EventConfig(dragStartDistance: 6.0),
                 onDragStart: (event) => event.stopPropagation(),
                 onDragUpdate: (_) {},
               ),
             ),
-            ElView(
+            Div(
               key: rightKey,
-              style: const ElStyle(width: 200, height: 200, onHover: ElStyle(bgColor: Color(0xFF123456))),
+              style: const Style(width: 200, height: 200, onHover: Style(bgColor: Color(0xFF123456))),
             ),
           ],
         ),
       ),
     );
-    final leftRender = tester.renderObject<ElRenderView>(find.byKey(leftKey));
-    final rightRender = tester.renderObject<ElRenderView>(find.byKey(rightKey));
+    final leftRender = tester.renderObject<RenderDiv>(find.byKey(leftKey));
+    final rightRender = tester.renderObject<RenderDiv>(find.byKey(rightKey));
     const leftCenter = Offset(100, 100);
     const rightCenter = Offset(300, 100);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -80,22 +80,22 @@ void main() {
     var rightExits = 0;
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: const ElStyle(width: 400, height: 200),
+        Div(
+          style: const Style(width: 400, height: 200),
           child: [
-            ElView(
+            Div(
               key: leftKey,
-              style: const ElStyle(width: 200, height: 200),
-              event: ElEvent(
-                config: ElEventConfig(dragStartDistance: 6.0),
+              style: const Style(width: 200, height: 200),
+              event: Event(
+                config: EventConfig(dragStartDistance: 6.0),
                 onDragStart: (event) => event.eagerGesture(cancelSelfTap: true),
                 onDragUpdate: (_) {},
               ),
             ),
-            ElView(
+            Div(
               key: rightKey,
-              style: const ElStyle(width: 200, height: 200, onHover: ElStyle(bgColor: Color(0xFF123456))),
-              event: ElEvent(
+              style: const Style(width: 200, height: 200, onHover: Style(bgColor: Color(0xFF123456))),
+              event: Event(
                 onPointerEnter: (_) => rightEnters++,
                 onPointerExit: (_) => rightExits++,
                 onTap: (_) => rightTaps++,
@@ -105,7 +105,7 @@ void main() {
         ),
       ),
     );
-    final rightRender = tester.renderObject<ElRenderView>(find.byKey(rightKey));
+    final rightRender = tester.renderObject<RenderDiv>(find.byKey(rightKey));
     const leftCenter = Offset(100, 100);
     const rightCenter = Offset(300, 100);
 
@@ -161,11 +161,11 @@ void main() {
     const key = ValueKey('touch-drag');
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: key,
-          style: const ElStyle(width: 200, height: 200),
-          event: ElEvent(
-            config: ElEventConfig(dragStartDistance: 6.0),
+          style: const Style(width: 200, height: 200),
+          event: Event(
+            config: EventConfig(dragStartDistance: 6.0),
             onDragStart: (event) => event.eagerGesture(cancelSelfTap: true),
             onDragUpdate: (_) {},
           ),
@@ -186,11 +186,11 @@ void main() {
     const key = ValueKey('cancel-drag');
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: key,
-          style: const ElStyle(width: 200, height: 200),
-          event: ElEvent(
-            config: ElEventConfig(dragStartDistance: 6.0),
+          style: const Style(width: 200, height: 200),
+          event: Event(
+            config: EventConfig(dragStartDistance: 6.0),
             onDragStart: (event) => event.eagerGesture(cancelSelfTap: true),
             onDragUpdate: (_) {},
             onDragCancel: (_) {},

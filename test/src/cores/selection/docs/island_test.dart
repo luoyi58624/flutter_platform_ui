@@ -14,8 +14,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -48,11 +48,11 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ElView(key: keyA, child: 'alpha alpha alpha'),
+            Div(key: keyA, child: 'alpha alpha alpha'),
             SelectionIsland(
-              child: ElView(key: keyM, child: 'middle middle'),
+              child: Div(key: keyM, child: 'middle middle'),
             ),
-            ElView(key: keyB, child: 'beta beta beta'),
+            Div(key: keyB, child: 'beta beta beta'),
           ],
         ),
       ),

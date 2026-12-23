@@ -11,14 +11,14 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElView(
-          style: ElStyle(),
+        child: Div(
+          style: Style(),
           child: ValueListenableBuilder<bool>(
             valueListenable: visible,
             builder: (context, shown, _) => shown
                 ? Builder(
                     builder: (context) {
-                      ElView.of(context).hasHover;
+                      Div.of(context).hasHover;
                       return TestBox(width: 20, height: 20);
                     },
                   )
@@ -27,7 +27,7 @@ void main() {
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+    final render = tester.renderObject<RenderDiv>(find.byType(Div));
     final source = render.stateSource;
     expect(source.hasListeners, isTrue);
     visible.value = false;
@@ -43,7 +43,7 @@ void main() {
     final reader = Builder(
       key: GlobalKey(),
       builder: (context) {
-        final style = ElView.of(context);
+        final style = Div.of(context);
         value = style.hasHover;
         return TestBox(width: 10, height: 10);
       },
@@ -54,9 +54,9 @@ void main() {
         children: [
           for (final side in [true, false])
             Expanded(
-              child: ElView(
+              child: Div(
                 key: side ? leftKey : rightKey,
-                style: ElStyle(),
+                style: Style(),
                 child: side == left ? reader : TestBox(width: 0, height: 0),
               ),
             ),
@@ -64,8 +64,8 @@ void main() {
       ),
     );
     await tester.pumpWidget(tree(true));
-    final left = tester.renderObject<ElRenderView>(find.byKey(leftKey));
-    final right = tester.renderObject<ElRenderView>(find.byKey(rightKey));
+    final left = tester.renderObject<RenderDiv>(find.byKey(leftKey));
+    final right = tester.renderObject<RenderDiv>(find.byKey(rightKey));
     left.setHover(true);
     await tester.pump();
     expect(value, isTrue);

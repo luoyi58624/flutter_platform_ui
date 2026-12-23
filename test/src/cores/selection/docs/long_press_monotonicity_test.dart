@@ -13,16 +13,16 @@ void main() {
       ElTestApp(
         home: Directionality(
           textDirection: .ltr,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
-            child: ElView(
-              style: ElStyle(padding: const EdgeInsets.only(top: 200)),
-              child: ElView(
-                style: ElStyle(width: 360),
+          child: Div(
+            style: Style(alignment: .topLeft),
+            child: Div(
+              style: Style(padding: const EdgeInsets.only(top: 200)),
+              child: Div(
+                style: Style(width: 360),
                 child: ElDocsSelection(
                   controller: controller,
-                  child: const ElView(
-                    style: ElStyle(fontSize: 16, lineHeight: 1.82),
+                  child: const Div(
+                    style: Style(fontSize: 16, lineHeight: 1.82),
                     child: '当用户按住触摸点选择文本时，视觉系统会同时追踪光标、选中色块和段落边界。',
                   ),
                 ),

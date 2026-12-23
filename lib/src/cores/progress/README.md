@@ -28,9 +28,9 @@ ElProgressView(
   value: 40,
   color: primary,
   motion: ElProgressMotion.bounce,
-  fillGradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [light, primary]),
-  fillBorder: ElBorder.all(borderColor: dark),
-  style: ElStyle(height: 10, borderRadius: BorderRadius.circular(3)),
+  fillGradient: const LinearGradient(angle: 180, colors: [light, primary]),
+  fillBorder: Border.all(borderColor: dark),
+  style: Style(height: 10, borderRadius: BorderRadius.circular(3)),
 );
 ```
 

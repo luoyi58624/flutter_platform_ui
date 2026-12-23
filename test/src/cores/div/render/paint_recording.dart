@@ -1,13 +1,13 @@
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide Border;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/view_test_api.dart';
+import '../support/view_test_api.dart' hide BoxShadow;
 
 /// 记录实际边框指令，保留原有几何断言使用的形状和画笔；传入 [dashCache] 时走缓存路径。
 
 List<(Object, Paint)>? recordBorderPaints({
   required Rect rect,
-  required ElBorder border,
+  required Border border,
   required BorderRadius? borderRadius,
   DashPathCache? dashCache,
 }) {

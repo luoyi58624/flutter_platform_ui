@@ -52,8 +52,8 @@ class _WindowFrameState extends State<_WindowFrame> {
             node: _focus,
             canRequestFocus: !widget.hidden,
             descendantsAreFocusable: !widget.hidden,
-            child: ElView(
-              event: ElEvent(onPointerDown: (_) => window.activate()),
+            child: Div(
+              event: Event(onPointerDown: (_) => window.activate()),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -62,12 +62,12 @@ class _WindowFrameState extends State<_WindowFrame> {
                     top: inset,
                     right: inset,
                     bottom: inset,
-                    child: ElView(
+                    child: Div(
                       key: ValueKey('window-${window.id}'),
-                      style: ElStyle(
+                      style: Style(
                         bgColor: const Color(0xffffffff),
                         color: const Color(0xff242424),
-                        border: ElBorder.all(
+                        border: Border.all(
                           borderColor: widget.active ? const Color(0xff0078d7) : const Color(0xffaaaaaa),
                         ),
                         boxShadow: floating
@@ -94,8 +94,8 @@ class _WindowFrameState extends State<_WindowFrame> {
     );
   }
 
-  Widget _titleBar() => ElView(
-    style: ElStyle(
+  Widget _titleBar() => Div(
+    style: Style(
       height: 32,
       fontFamily: 'Segoe UI',
       fontFamilyFallback: const ['Microsoft YaHei UI', 'Microsoft YaHei'],
@@ -105,10 +105,10 @@ class _WindowFrameState extends State<_WindowFrame> {
     child: Row(
       children: [
         Expanded(
-          child: ElView(
+          child: Div(
             key: ValueKey('title-${window.id}'),
             event: _gesture(),
-            style: const ElStyle(height: 32, alignment: .centerLeft, padding: EdgeInsets.symmetric(horizontal: 8)),
+            style: const Style(height: 32, alignment: .centerLeft, padding: EdgeInsets.symmetric(horizontal: 8)),
             child: Row(
               spacing: 6,
               children: [
@@ -129,21 +129,18 @@ class _WindowFrameState extends State<_WindowFrame> {
     ),
   );
 
-  Widget _action(String label, String path, VoidCallback action) => Semantics(
-    label: label,
-    button: true,
-    child: ElView(
-      event: ElEvent(onTap: (_) => action()),
-      style: ElStyle(
-        width: 42,
-        height: 32,
-        alignment: .center,
-        onHover: label == '关闭'
-            ? const ElStyle(bgColor: Color(0xffe81123), color: Color(0xffffffff))
-            : const ElStyle(bgColor: Color(0xffe5e5e5)),
-      ),
-      child: ElIcon.svg('<svg viewBox="0 0 12 12"><path d="$path" fill="none" stroke="currentColor"/></svg>', size: 12),
+  Widget _action(String label, String path, VoidCallback action) => Div(
+    semantics: Semantics(label: label, button: true),
+    event: Event(onTap: (_) => action()),
+    style: Style(
+      width: 42,
+      height: 32,
+      alignment: .center,
+      onHover: label == '关闭'
+          ? const Style(bgColor: Color(0xffe81123), color: Color(0xffffffff))
+          : const Style(bgColor: Color(0xffe5e5e5)),
     ),
+    child: ElIcon.svg('<svg viewBox="0 0 12 12"><path d="$path" fill="none" stroke="currentColor"/></svg>', size: 12),
   );
 
   Widget _handle(_Edge edge) => Positioned(
@@ -153,7 +150,7 @@ class _WindowFrameState extends State<_WindowFrame> {
     bottom: edge.inset(-edge.y),
     width: edge.x == 0 ? null : _grip,
     height: edge.y == 0 ? null : _grip,
-    child: ElView(key: ValueKey('resize-${window.id}-${edge.name}'), event: _gesture(edge)),
+    child: Div(key: ValueKey('resize-${window.id}-${edge.name}'), event: _gesture(edge)),
   );
 
   // 使用工作区坐标，始终相对按下时的矩形计算，避免窗口自身移动影响增量。
@@ -162,9 +159,9 @@ class _WindowFrameState extends State<_WindowFrame> {
   Rect? _beforeDrag;
   WinPlacement _original = .floating;
 
-  ElEvent _gesture([_Edge? edge]) => ElEvent(
+  Event _gesture([_Edge? edge]) => Event(
     cursor: edge?.cursor,
-    config: const ElEventConfig(dragStartDistance: 2),
+    config: const EventConfig(dragStartDistance: 2),
     onDoubleTap: edge == null ? (_) => window.toggleMaximize() : null,
     onDragDown: (event) => _down = layer.globalToLocal(event.globalPosition),
     onDragStart: (event) {
@@ -197,7 +194,7 @@ class _WindowFrameState extends State<_WindowFrame> {
     },
   );
 
-  WinPlacement? _drag(ElDragEventDetails event, _Edge? edge) {
+  WinPlacement? _drag(DragEventDetails event, _Edge? edge) {
     final point = layer.globalToLocal(event.globalPosition);
     final delta = point - _down;
     final area = layer.size;

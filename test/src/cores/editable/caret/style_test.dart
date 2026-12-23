@@ -62,13 +62,13 @@ Widget _host(
       data: MediaQuery.of(context).copyWith(disableAnimations: disableAnimations),
       child: TickerMode(
         enabled: tickerEnabled,
-        child: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        child: Div(
+          style: Style(alignment: Alignment.topLeft),
           child: TestBox(
             width: width,
             height: height,
-            child: ElView(
-              style: const ElStyle(fontSize: 14, color: _black),
+            child: Div(
+              style: const Style(fontSize: 14, color: _black),
               child: child,
             ),
           ),
@@ -91,7 +91,7 @@ Future<_Harness> _mount(
 }) async {
   final harness = _Harness(kind, text);
   addTearDown(() async {
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
     harness.focus.dispose();
   });
   await tester.pumpWidget(
@@ -373,7 +373,7 @@ void main() {
           tester,
           kind,
           style: EditingStyle(
-            viewStyle: ElStyle(lineHeight: 20 / 14),
+            viewStyle: Style(lineHeight: 20 / 14),
             caretStyle: caret,
           ),
         );
@@ -383,7 +383,7 @@ void main() {
         expect(logical.height, closeTo(harness.state.linePitch.value, 0.01));
         expectCaretPainted(harness.probe, logical);
 
-        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
         harness = await mount(const ElCaretStyle(height: 10));
         await _restart(tester, harness, 1);
         final full = harness.logicalCaret;
@@ -393,7 +393,7 @@ void main() {
         expect(painted.left, closeTo(full.left, 0.01));
         expect(harness.probe.caretGeometry.value!.height, closeTo(full.height, 0.01), reason: '逻辑矩形不变');
 
-        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
         harness = await mount(const ElCaretStyle(height: 1000));
         await _restart(tester, harness, 1);
         expectCaretPainted(harness.probe, harness.logicalCaret, reason: '超过行距时限制为行距');
@@ -405,7 +405,7 @@ void main() {
           (const Duration(milliseconds: 80), const Duration(milliseconds: 40)),
           (const Duration(milliseconds: 200), const Duration(milliseconds: 100)),
         ]) {
-          await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+          await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
           final harness = await _mount(
             tester,
             kind,
@@ -440,7 +440,7 @@ void main() {
           tester,
           kind,
           style: const EditingStyle(
-            viewStyle: ElStyle(transition: [ElTransition.all(Duration(milliseconds: 240), Curves.linear)]),
+            viewStyle: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
             caretStyle: ElCaretStyle(blink: ElCaretBlink.none),
           ),
         );
@@ -474,24 +474,24 @@ void main() {
             );
             final other = _Harness(_Kind.input, 'other input', singleLine: true);
             addTearDown(() async {
-              await tester.pumpWidget(const ElView());
+              await tester.pumpWidget(const Div());
               harness.focus.dispose();
               other.focus.dispose();
             });
             const style = EditingStyle(
-              viewStyle: ElStyle(transition: [ElTransition.all(Duration(milliseconds: 240), Curves.linear)]),
+              viewStyle: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
               caretStyle: ElCaretStyle(blink: ElCaretBlink.none),
             );
             await tester.pumpWidget(
               _host(
-                ElView(
-                  style: ElStyle(bgColor: const Color(0xffffffff)),
+                Div(
+                  style: Style(bgColor: const Color(0xffffffff)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ElView(style: ElStyle(width: 300, height: 120), child: harness.build(style)),
-                      const ElView(style: ElStyle(height: 24)),
-                      ElView(style: ElStyle(width: 300, height: 40), child: other.build(const EditingStyle())),
+                      Div(style: Style(width: 300, height: 120), child: harness.build(style)),
+                      const Div(style: Style(height: 24)),
+                      Div(style: Style(width: 300, height: 40), child: other.build(const EditingStyle())),
                     ],
                   ),
                 ),
@@ -582,7 +582,7 @@ void main() {
         );
         final harness = _Harness(kind, 'abcdef');
         addTearDown(() async {
-          await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+          await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
           harness.focus.dispose();
         });
         await tester.pumpWidget(_host(harness.build(style())));
@@ -611,7 +611,7 @@ void main() {
 
   testWidgets('11b BehaviorInput 单行定高：行盒撑满，光标取基准高度贴合基线，height 在光标带内居中', (tester) async {
     for (final (height, expected) in [(null, 20.0), (10.0, 10.0), (1000.0, 20.0)]) {
-      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
       final harness = _Harness(_Kind.input, 'abc');
       addTearDown(harness.focus.dispose);
       await tester.pumpWidget(
@@ -620,7 +620,7 @@ void main() {
             focusNode: harness.focus,
             maxLine: 1,
             style: EditingStyle(
-              viewStyle: ElStyle(padding: EdgeInsets.symmetric(vertical: 6), lineHeight: 20 / 14),
+              viewStyle: Style(padding: EdgeInsets.symmetric(vertical: 6), lineHeight: 20 / 14),
               caretStyle: ElCaretStyle(height: height),
             ),
           ),
@@ -638,7 +638,7 @@ void main() {
       expect(painted.center.dy, closeTo(logical.center.dy, 1e-3));
       expect(harness.probe.caretGeometry.value!.height, closeTo(20, 1e-3));
     }
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
   group('10 选区中的光标', () {
@@ -648,7 +648,7 @@ void main() {
       final probe = EditorProbe(text: 'abcdef');
       final focus = FocusNode();
       addTearDown(() async {
-        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
         focus.dispose();
       });
       await tester.pumpWidget(
@@ -835,9 +835,9 @@ void main() {
 
   group('15 组件输入框光标配置', () {
     Widget host(Widget child) => ElTestApp(
-      home: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
-        child: ElView(style: ElStyle(width: 320), child: child),
+      home: Div(
+        style: Style(alignment: Alignment.topLeft),
+        child: Div(style: Style(width: 320), child: child),
       ),
     );
 

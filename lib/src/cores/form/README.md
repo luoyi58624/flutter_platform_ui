@@ -19,8 +19,8 @@ ElForm(
     builder: (context) => Column(
       children: [
         ElFormItem(prop: 'count', label: '数量', child: CounterField()),
-        ElView(
-          event: ElEvent(onTap: (_) {
+        Div(
+          event: Event(onTap: (_) {
             final form = ElForm.of(context);
             if (form.validate()) debugPrint('${form.formData}');
           }),
@@ -97,14 +97,14 @@ ElRangeFormRule(min: 2, max: 20, message: '长度为 2～20');
 
 ## 表单项样式
 
-表单项不依赖组件预设。通过祖先 `ElView` 的变量统一配置样式，实例的 `style`、`labelStyle` 和 `errorStyle` 按属性覆盖对应变量。错误悬挂在控件下方，不占布局高度，可用表单项下边距留出提示空间。必填标记只复用错误颜色。
+表单项不依赖组件预设。通过祖先 `Div` 的变量统一配置样式，实例的 `style`、`labelStyle` 和 `errorStyle` 按属性覆盖对应变量。错误悬挂在控件下方，不占布局高度，可用表单项下边距留出提示空间。必填标记只复用错误颜色。
 
 ```dart
-ElView(
-  style: const ElStyle(vars: {
-    ElForm.$itemStyle: ElStyle(margin: EdgeInsets.only(bottom: 20)),
-    ElForm.$itemLabelStyle: ElStyle(fontSize: 14),
-    ElForm.$itemErrorStyle: ElStyle(fontSize: 12, color: Color(0xffc62828)),
+Div(
+  style: const Style(vars: {
+    ElForm.$itemStyle: Style(margin: EdgeInsets.only(bottom: 20)),
+    ElForm.$itemLabelStyle: Style(fontSize: 14),
+    ElForm.$itemErrorStyle: Style(fontSize: 12, color: Color(0xffc62828)),
   }),
   child: ElForm(
     model: data,
@@ -131,8 +131,8 @@ class _CounterFieldState extends State<CounterField>
   int get defaultValue => 0;
 
   @override
-  Widget build(BuildContext context) => ElView(
-    event: ElEvent(onTap: (_) => setValue(value + 1)),
+  Widget build(BuildContext context) => Div(
+    event: Event(onTap: (_) => setValue(value + 1)),
     child: '数量：$value',
   );
 }

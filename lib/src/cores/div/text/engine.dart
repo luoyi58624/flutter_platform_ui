@@ -3,7 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show FlutterErrorDetails, ValueListenable;
 import 'package:flutter/gestures.dart' show HitTestEntry, HitTestTarget;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/painting.dart' as flutter show TextPainter;
+import 'package:flutter/rendering.dart' hide TextPainter;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
 
@@ -24,8 +25,8 @@ import '../style/style.dart';
 
 import '../style/resolved/style.dart';
 import '../render/content_sizes.dart';
-import '../render/view.dart' show ElRenderView, ViewStateRenderAccess;
-import '../view.dart' show ElView;
+import '../render/div.dart' show RenderDiv, ViewStateRenderAccess;
+import '../div.dart' show Div;
 import 'binding.dart';
 import 'painter.dart';
 import 'style_adapter.dart';
@@ -56,7 +57,7 @@ const TextAccessibility defaultTextAccessibility = (
 
 /// 宿主提供已提交样式和本次布局环境。
 typedef TextPaintInput = ({
-  ElResolvedStyle style,
+  ResolvedStyle style,
   TextScaler textScaler,
   ui.Locale? locale,
   Offset contentOrigin,
@@ -83,11 +84,11 @@ class TextContent {
     InlineSpan span => span,
     // 内联文本按真实基线对齐，bottom 会把子行盒再叠加一次父行 descent。
     Widget widget => WidgetSpan(
-      alignment: widget is ElView ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
-      baseline: widget is ElView ? TextBaseline.alphabetic : null,
+      alignment: widget is Div ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
+      baseline: widget is Div ? TextBaseline.alphabetic : null,
       child: widget,
     ),
-    IconData icon => WidgetSpan(child: ElView(child: icon)),
+    IconData icon => WidgetSpan(child: Div(child: icon)),
     Iterable items => TextSpan(children: inlineChildren(items)),
     _ => TextSpan(text: item?.toString() ?? ''),
   };
@@ -108,9 +109,9 @@ class TextContent {
 /// 自持 TextPainter 的文本内核，仅扩展样式继承与现有选区协议。
 class TextEngine extends SelectionContent implements ViewContent, LazySelectionParticipantHost {
   /// 只为自绘载荷创建文本内核，Widget 子树始终交给 Element。
-  static TextEngine? create(ElRenderView host, Object? payload) {
+  static TextEngine? create(RenderDiv host, Object? payload) {
     if (payload == null) return null;
-    assert(host.ownerNode != null || payload is! Widget, 'ElRenderView 无 Element，不能直接接收 Widget 内容。');
+    assert(host.ownerNode != null || payload is! Widget, 'RenderDiv 无 Element，不能直接接收 Widget 内容。');
     if (payload is Widget) return null;
     assert(() {
       BenchmarkProbe.textLayerInstantiateCount++;
@@ -127,9 +128,9 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   }
 
   /// 复合文本的语义边界使用等价子视图，段落参数仍来自本地声明。
-  static Widget? semanticsChild(Object payload, ElStyle? style) => payload is Iterable || payload is InlineSpan
-      ? ElView(
-          style: ElStyle(textOptions: style?.textOptions),
+  static Widget? semanticsChild(Object payload, Style? style) => payload is Iterable || payload is InlineSpan
+      ? Div(
+          style: Style(textOptions: style?.textOptions),
           child: payload,
         )
       : null;
@@ -149,7 +150,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     return first == second;
   }
 
-  final _painter = ElTextPainter();
+  final _painter = TextPainter();
   late final _TextSelectionAdapter _selection = _TextSelectionAdapter(this);
   TextContent? _content;
   _TextBinding? _binding;
@@ -158,7 +159,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   TextScaler _environmentScaler = TextScaler.noScaling;
   TextAccessibility _accessibility = defaultTextAccessibility;
   bool _lastHitIncludedTextContent = false;
-  ElRenderView? _host;
+  RenderDiv? _host;
   List<RenderBox> _children() => _content!.spans.isEmpty ? const [] : _host!.getChildrenAsList();
   TextPaintInput? _input;
   Object? _configuredFor;
@@ -176,7 +177,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
 
   /// 只有单色正文能直接调低字色，选区、富文本和装饰需要先绘制再统一淡化。
   @override
-  bool canPaintOpacity(ElInheritedText text) =>
+  bool canPaintOpacity(InheritedText text) =>
       _plainText &&
       _selection.participant == null &&
       text.color != null &&
@@ -194,7 +195,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   @override
   SelectionParticipant? get selectionParticipant => _selection.participant;
   int get stringPainterLayoutCountForTest => _host!.debugLayoutCount;
-  ElTextPainter get painterForTest => _painter;
+  TextPainter get painterForTest => _painter;
   Offset get textPaintOrigin {
     final center = _icon
         ? Offset((_size.width - _painter.width) / 2, (_size.height - _painter.height) / 2)
@@ -211,7 +212,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   bool get overflowNeedsClipping => _overflow != TextOverflow.visible && textOverflows;
 
   /// 绑定宿主；选区参与者在挂载到文档根下时才创建。
-  void bindHost({required ElRenderView host}) {
+  void bindHost({required RenderDiv host}) {
     _host = host;
     _elementManaged = host.ownerNode != null;
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
@@ -241,7 +242,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     return null;
   }
 
-  TextPaintInput _paintInput({ElResolvedStyle? style, Offset? origin}) {
+  TextPaintInput _paintInput({ResolvedStyle? style, Offset? origin}) {
     final resolved = style ?? _host!.committedResolvedStyle;
     final options = _host?.style?.textOptions;
     final view = _elementManaged ? null : _attachedView();
@@ -294,7 +295,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
       assert(() {
         final parsed = content ?? TextContent.parse(value);
         if (parsed.spans.isNotEmpty) {
-          throw FlutterError('ElRenderView 无 Element，不能接收需要挂载 WidgetSpan 的混排内容。');
+          throw FlutterError('RenderDiv 无 Element，不能接收需要挂载 WidgetSpan 的混排内容。');
         }
         return true;
       }());
@@ -394,10 +395,10 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     _icon ? null : input.strutStyle,
     _icon ? TextWidthBasis.parent : input.textWidthBasis,
     _icon ? null : input.textHeightBehavior,
-    _icon ? null : ElTextPainter.fontWeightResolver,
+    _icon ? null : TextPainter.fontWeightResolver,
   );
 
-  TextPainter _configure(ElTextPainter painter, TextPaintInput input) {
+  flutter.TextPainter _configure(TextPainter painter, TextPaintInput input) {
     assert(!identical(painter, _painter) || ++BenchmarkProbe.textPainterConfigureCount > 0);
     final style = _baseStyle(input);
     final accessibility = _icon ? defaultTextAccessibility : input.accessibility;
@@ -431,7 +432,11 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     return !_icon && (text.softWrap != false || text.textOverflow == TextOverflow.ellipsis) ? width : double.infinity;
   }
 
-  List<PlaceholderDimensions> _placeholders(TextPainter painter, BoxConstraints available, {required bool dry}) {
+  List<PlaceholderDimensions> _placeholders(
+    flutter.TextPainter painter,
+    BoxConstraints available, {
+    required bool dry,
+  }) {
     if (_content!.spans.isEmpty) return const [];
     final children = _children();
     final fonts = <double>[];
@@ -487,7 +492,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   }
 
   /// dry/intrinsic 使用常驻测量副本，不改主排版及子项位置；配置未变时直接复制已解析的文本。
-  TextPainter _probe(TextPaintInput input, BoxConstraints constraints, {bool fillWidth = false}) {
+  flutter.TextPainter _probe(TextPaintInput input, BoxConstraints constraints, {bool fillWidth = false}) {
     final painter = _configuredFor == _keyFor(input) ? _painter.syncMeasurer() : _configure(_painter.measurer, input);
     painter.setPlaceholderDimensions(_placeholders(painter, constraints, dry: true));
     final tight = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth;
@@ -541,7 +546,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   void _updateFade(TextPaintInput input) {
     overflowShader = null;
     if (_overflow != TextOverflow.fade || !textOverflows) return;
-    final probe = ElTextPainter(
+    final probe = TextPainter(
       text: TextSpan(text: '…', style: _painter.text!.style),
       textDirection: input.textDirection,
       textScaler: input.textScaler,
@@ -558,7 +563,13 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     probe.dispose();
   }
 
-  void _paintText(Canvas canvas, Offset origin, TextPaintInput input, TextPainter painter, {bool selected = false}) {
+  void _paintText(
+    Canvas canvas,
+    Offset origin,
+    TextPaintInput input,
+    flutter.TextPainter painter, {
+    bool selected = false,
+  }) {
     final gradient = selected ? null : input.style.inheritedText.textGradient;
     if (gradient == null) {
       painter.paint(canvas, origin);
@@ -741,7 +752,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   Size layout(
     BoxConstraints constraints,
     Offset origin, {
-    required ElResolvedStyle style,
+    required ResolvedStyle style,
     bool fillWidth = false,
     bool dry = false,
   }) {
@@ -845,7 +856,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   }
 
   @override
-  void styleCommit(ElResolvedStyle previous, ElResolvedStyle current, FieldMask changedMask) {
+  void styleCommit(ResolvedStyle previous, ResolvedStyle current, FieldMask changedMask) {
     if (!identical(previous.inheritedText, current.inheritedText)) {
       if (FieldMask.and(changedMask, textLayoutAffectingMask).isNotEmpty) {
         invalidateLayout();
@@ -862,7 +873,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   }
 
   @override
-  void declarationChanged(ElStyle? previous, ElStyle? current) {
+  void declarationChanged(Style? previous, Style? current) {
     if (previous?.textOptions == current?.textOptions) return;
     invalidateLayout();
     _host!.markNeedsLayout();

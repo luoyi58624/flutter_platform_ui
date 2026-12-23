@@ -4,7 +4,7 @@ import 'package:flutter/scheduler.dart';
 import '../../../../official_widgets.dart' show Element;
 
 import '../dependency_scope.dart';
-import '../../render/view.dart' show ViewStateRenderAccess;
+import '../../render/div.dart' show ViewStateRenderAccess;
 import 'build_dependency_phase.dart';
 
 /// 引擎与组件渲染共用的状态位序。
@@ -62,7 +62,7 @@ final class ViewStateSource {
 
   /// **读取即订阅** — build 依赖注册表：Element → (关心的位 mask, 登记帧标)。
   ///
-  /// `ElView.of(context)` 的状态 getter 读取时经 [dependOnBits] 登记单 bit
+  /// `Div.of(context)` 的状态 getter 读取时经 [dependOnBits] 登记单 bit
   /// 依赖；对应位翻转时 phase-safe 地 markNeedsBuild（[_notifyBuildDependents]）。
   /// 帧标语义（MediaQuery.sizeOf 同款心智）：同帧重复读取 OR 合并 mask，
   /// 跨帧首读**重置** mask——build 不再读取的位自动退订。
@@ -77,7 +77,7 @@ final class ViewStateSource {
   /// 每帧重复读取被并集挡住，不产生高频空转。
   int _everDependedMask = 0;
 
-  /// 监听者集合变化回调。供 ElView render 层按需开启高频状态跟踪。
+  /// 监听者集合变化回调。供 Div render 层按需开启高频状态跟踪。
   @internal
   VoidCallback? onListenerPresenceChanged;
 
@@ -92,7 +92,7 @@ final class ViewStateSource {
 
   /// **读取即订阅** — 登记 [element] 对 [bitMask] 位的 build 依赖。
   ///
-  /// 由 `ElView.of` 返回的 ElStyleContext 状态 getter 调用；render 层经
+  /// 由 `Div.of` 返回的 StyleContext 状态 getter 调用；render 层经
   /// [onListenerPresenceChanged] 感知 0↔1 临界，按需开启高频状态跟踪
   /// （hover/tap 等 dispatcher 门禁）。
   @internal

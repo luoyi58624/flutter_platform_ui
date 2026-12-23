@@ -10,8 +10,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -25,7 +25,7 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 void main() {
   group('ElDocsSelection endpoint geometry', () {
     testWidgets('endpoints null when no selection', (tester) async {
-      await tester.pumpWidget(_app(const ElDocsSelection(child: ElView(child: 'hello world'))));
+      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
       expect(_selectionRender(tester).session.endpointsListenable.value, isNull);
     });
 
@@ -35,7 +35,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -62,9 +62,9 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               child: text,
-              style: ElStyle(fontSize: 24, direction: TextDirection.rtl),
+              style: Style(fontSize: 24, direction: TextDirection.rtl),
             ),
           ),
         ),
@@ -89,7 +89,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -111,7 +111,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -136,7 +136,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -168,9 +168,9 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               child: text,
-              style: ElStyle(fontSize: 24, direction: TextDirection.rtl),
+              style: Style(fontSize: 24, direction: TextDirection.rtl),
             ),
           ),
         ),
@@ -200,7 +200,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -224,7 +224,7 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(child: 'hello world'),
+            child: const Div(child: 'hello world'),
           ),
         ),
       );
@@ -259,9 +259,9 @@ void main() {
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      await tester.pumpWidget(_app(const ElDocsSelection(child: ElView(child: 'hello world'))));
+      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
 
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView).last);
+      final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));
 
       final gesture = await tester.createGesture(kind: PointerDeviceKind.touch);
@@ -292,9 +292,9 @@ void main() {
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      await tester.pumpWidget(_app(const ElDocsSelection(child: ElView(child: 'hello world'))));
+      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
 
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView).last);
+      final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));
 
       const pointer = 77;
@@ -313,9 +313,9 @@ void main() {
     });
 
     testWidgets('mouse drag does not set drag info', (tester) async {
-      await tester.pumpWidget(_app(const ElDocsSelection(child: ElView(child: 'hello world'))));
+      await tester.pumpWidget(_app(const ElDocsSelection(child: Div(child: 'hello world'))));
 
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView).last);
+      final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));
 
       final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);

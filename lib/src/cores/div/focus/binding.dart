@@ -1,7 +1,7 @@
 part of '../element/element.dart';
 
 /// 焦点来源判定与焦点对象的创建、更换、释放。
-extension _FocusSources on ElViewElement {
+extension _FocusSources on DivElement {
   /// 样式里出现 onFocus / onFocusVisible：这是要被聚焦的节点，而不是只给后代
   /// 高亮的壳。
   static final int _focusableVariantMask = (1 << ViewState.focused.index) | (1 << ViewState.focusVisible.index);
@@ -69,14 +69,14 @@ extension _FocusSources on ElViewElement {
     _didAutofocus = true;
   }
 
-  /// 最近祖先焦点节点：ElView 节点优先，其次 Flutter Focus，最后根 scope。
+  /// 最近祖先焦点节点：Div 节点优先，其次 Flutter Focus，最后根 scope。
   ///
-  /// ElView 节点优先级最高，嵌套视图的 focusWithin / 后代持焦判断才成立；Flutter
-  /// Focus 只在没有 ElView 祖先（或祖先没有焦点对象）时兜底。
+  /// Div 节点优先级最高，嵌套视图的 focusWithin / 后代持焦判断才成立；Flutter
+  /// Focus 只在没有 Div 祖先（或祖先没有焦点对象）时兜底。
   FocusNode _nearestFocusParent({required bool createDependency}) {
     FocusNode? ancestorNode;
     visitAncestorElements((ancestor) {
-      final focus = ancestor is ElViewElement ? ancestor._focus : null;
+      final focus = ancestor is DivElement ? ancestor._focus : null;
       if (focus == null) return true;
       ancestorNode = focus.node;
       return false;
@@ -92,7 +92,7 @@ extension _FocusSources on ElViewElement {
   /// 它身上，不受本节点变化影响。
   void _reparentDescendantFocus() {
     void walk(Element element) {
-      if (element is ElViewElement && element.mounted) {
+      if (element is DivElement && element.mounted) {
         final focus = element._focus;
         if (focus != null) {
           focus
@@ -115,7 +115,7 @@ extension _FocusSources on ElViewElement {
 /// 来源撤掉或卸载时释放，因此没有焦点来源的视图不持有任何焦点状态。
 final class _ViewFocus implements EventFocusTarget {
   _ViewFocus(this.element, FocusNode? external)
-    : node = external ?? FocusNode(debugLabel: 'ElView'),
+    : node = external ?? FocusNode(debugLabel: 'Div'),
       ownsNode = external == null {
     assert(() {
       BenchmarkProbe.focusStateInstantiateCount++;
@@ -125,7 +125,7 @@ final class _ViewFocus implements EventFocusTarget {
     _attachment = node.attach(element);
   }
 
-  final ElViewElement element;
+  final DivElement element;
   @override
   final FocusNode node;
 
@@ -164,7 +164,7 @@ final class _ViewFocus implements EventFocusTarget {
   static Duration? _pointerDownTime;
   static bool _pointerDownClaimed = false;
 
-  ElRenderView get _render => element._renderView;
+  RenderDiv get _render => element._renderView;
 
   /// 把视图当前的声明同步到节点与渲染层；[nodeChanged] 表示节点刚换过身份。
   void sync({required bool nodeChanged}) {
@@ -172,7 +172,7 @@ final class _ViewFocus implements EventFocusTarget {
     final disabled = _render.disabled;
     _applyNodeState(interactive: interactive, disabled: disabled);
     if (disabled && node.hasFocus) {
-      _FocusOrigin.markReason(node, ElFocusReason.lifecycle);
+      _FocusOrigin.markReason(node, FocusReason.lifecycle);
       node.unfocus();
     }
     acceptsPointer = interactive && !disabled;
@@ -289,9 +289,9 @@ final class _ViewFocus implements EventFocusTarget {
   }
 
   @override
-  void requestFromEvent(ElEventDetails event) {
+  void requestFromEvent(EventDetails event) {
     if (!node.canRequestFocus) return;
-    if (event is ElGestureDetails && event.pointerEvent != null) {
+    if (event is GestureDetails && event.pointerEvent != null) {
       _requestPointerFocus(event.globalPosition, event.localPosition);
     } else {
       node.requestFocus();
@@ -303,7 +303,7 @@ final class _ViewFocus implements EventFocusTarget {
     _pendingGlobalPosition = globalPosition;
     _pendingLocalPosition = localPosition;
     _render.rememberFocusEventPosition(globalPosition, localPosition);
-    _FocusOrigin.markReason(node, ElFocusReason.pointer);
+    _FocusOrigin.markReason(node, FocusReason.pointer);
     node.requestFocus();
     if (alreadyPrimary) syncRender(force: true);
   }
@@ -400,8 +400,8 @@ final class _ViewFocus implements EventFocusTarget {
       final reason =
           markedReason ??
           (primaryChanged
-              ? (_FocusOrigin.keyboardNavigationInFlight ? ElFocusReason.keyboard : ElFocusReason.programmatic)
-              : ElFocusReason.lifecycle);
+              ? (_FocusOrigin.keyboardNavigationInFlight ? FocusReason.keyboard : FocusReason.programmatic)
+              : FocusReason.lifecycle);
       // focus-visible 只认「本次聚焦来源」，不看全局 highlightMode（桌面恒为
       // traditional）。已有环位在 force 重同步时保留，指针/触摸才收起。
       if (!primary) {
@@ -430,7 +430,7 @@ final class _ViewFocus implements EventFocusTarget {
   /// 摘下节点并把渲染层退回零焦点状态；[reparentDescendants] 为 false 时不再上提后代（卸载）。
   void dispose({bool reparentDescendants = true}) {
     if (node.hasFocus) {
-      _FocusOrigin.markReason(node, ElFocusReason.lifecycle);
+      _FocusOrigin.markReason(node, FocusReason.lifecycle);
       // 与 Flutter FocusAttachment.detach 同口径：节点销毁时把焦点交回该 scope
       // 里上一个持焦项；默认的 scope disposition 会清空整条焦点历史，弹层内容
       // 卸载后焦点只能停在 scope 上，无法自然回落。
@@ -444,7 +444,7 @@ final class _ViewFocus implements EventFocusTarget {
       // 先撤语义再清视觉状态：includeFocusSemantics 关掉后 setFocus 不会再
       // 额外标脏语义，避免同一帧重复提交语义更新。
       _render.setFocusSemantics(includeSemantics: false, focusable: false);
-      if (_hadPrimaryFocus) _render.setFocus(false, reason: ElFocusReason.lifecycle);
+      if (_hadPrimaryFocus) _render.setFocus(false, reason: FocusReason.lifecycle);
       if (_hadFocusWithin) _render.setFocusWithin(false);
     }
     _restoreKeyEventHandler();

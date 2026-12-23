@@ -19,10 +19,10 @@ class const ElBoxSelectable({
   required final Object value,
 
   /// 普通样式。
-  final ElStyle? style,
+  final Style? style,
 
   /// 选中时叠加的样式。
-  final ElStyle? selectedStyle,
+  final Style? selectedStyle,
 
   /// 对象显示内容。
   final Widget? child,
@@ -45,7 +45,7 @@ class const ElBoxSelectable({
   }
 }
 
-class _BoxItemView extends ElView {
+class _BoxItemView extends Div {
   const _BoxItemView({
     required this.controller,
     required this.value,
@@ -55,14 +55,13 @@ class _BoxItemView extends ElView {
   });
   final ElBoxSelectionController controller;
   final Object value;
-  final ElStyle? normalStyle;
-  final ElStyle? selectedStyle;
+  final Style? normalStyle;
+  final Style? selectedStyle;
   @override
-  ElStyle? get style =>
-      controller.isSelected(value) ? (normalStyle ?? const ElStyle()).merge(selectedStyle) : normalStyle;
+  Style? get style => controller.isSelected(value) ? (normalStyle ?? const Style()).merge(selectedStyle) : normalStyle;
 
   @override
-  ElRenderView createRenderObject(BuildContext context) {
+  RenderDiv createRenderObject(BuildContext context) {
     final render = super.createRenderObject(context);
     // 框选只更新命中的对象项；沿用其 Element 样式求值，保持 builder 依赖和布局收敛。
     context.findAncestorRenderObjectOfType<_BoxItemRender>()!.resolveStyle = () => style;
@@ -82,7 +81,7 @@ class _BoxItemRender extends RenderProxyBox {
   _BoxItemRender(this.regionOwner, this.value);
   _BoxSelectionState regionOwner;
   Object value;
-  ElStyle? Function()? resolveStyle;
+  Style? Function()? resolveStyle;
   bool? _selected;
   @override
   bool get isRepaintBoundary => true;
@@ -90,7 +89,7 @@ class _BoxItemRender extends RenderProxyBox {
     final selected = regionOwner._controller.isSelected(value);
     if (_selected == selected) return;
     _selected = selected;
-    if (child case final ElRenderView view) view.style = resolveStyle?.call();
+    if (child case final RenderDiv view) view.style = resolveStyle?.call();
   }
 
   void rebind(_BoxSelectionState next, Object nextValue) {

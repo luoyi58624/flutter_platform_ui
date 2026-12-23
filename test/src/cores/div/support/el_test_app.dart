@@ -46,10 +46,10 @@ class ElTestApp extends StatelessWidget {
 }
 
 /// 独立类型让按类型查找的测试只统计正文中的视图。
-class ElTestScaffold extends ElView {
+class ElTestScaffold extends Div {
   const ElTestScaffold({super.key, required Widget body})
     : super(
-        style: const ElStyle(bgColor: Color(0xffffffff)),
+        style: const Style(bgColor: Color(0xffffffff)),
         child: body,
       );
 }

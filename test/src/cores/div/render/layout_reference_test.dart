@@ -7,15 +7,15 @@ Widget _page({required Axis axis, required double extent, required Widget child}
   textDirection: .ltr,
   child: TestFrame(
     alignment: .topLeft,
-    child: ElView(
-      style: ElStyle(width: axis == .horizontal ? extent : 80, height: axis == .vertical ? extent : 80),
+    child: Div(
+      style: Style(width: axis == .horizontal ? extent : 80, height: axis == .vertical ? extent : 80),
       child: child,
     ),
   ),
 );
 
-ElStyle _sizeStyle(Axis axis, Object extent) =>
-    ElStyle(width: axis == .horizontal ? extent : 20, height: axis == .vertical ? extent : 20);
+Style _sizeStyle(Axis axis, Object extent) =>
+    Style(width: axis == .horizontal ? extent : 20, height: axis == .vertical ? extent : 20);
 
 double _extent(WidgetTester tester, Key key, Axis axis) {
   final size = tester.getSize(find.byKey(key));
@@ -33,29 +33,29 @@ void main() {
         direction: axis,
         mainAxisSize: .min,
         children: [
-          ElView(key: fixedKey, style: _sizeStyle(axis, 20)),
-          ElView(
+          Div(key: fixedKey, style: _sizeStyle(axis, 20)),
+          Div(
             key: relativeKey,
             style: _sizeStyle(axis, '50%'),
             child: Flex(
               direction: axis,
               mainAxisSize: .min,
-              children: [ElView(key: nestedKey, style: _sizeStyle(axis, '50%'))],
+              children: [Div(key: nestedKey, style: _sizeStyle(axis, '50%'))],
             ),
           ),
-          ElView(
+          Div(
             style: _sizeStyle(axis, 40),
             child: Flex(
               direction: axis,
               mainAxisSize: .min,
-              children: [ElView(key: isolatedKey, style: _sizeStyle(axis, '50%'))],
+              children: [Div(key: isolatedKey, style: _sizeStyle(axis, '50%'))],
             ),
           ),
         ],
       );
       await tester.pumpWidget(_page(axis: axis, extent: 300, child: content));
-      final fixed = tester.renderObject<ElRenderView>(find.byKey(fixedKey));
-      final isolated = tester.renderObject<ElRenderView>(find.byKey(isolatedKey));
+      final fixed = tester.renderObject<RenderDiv>(find.byKey(fixedKey));
+      final isolated = tester.renderObject<RenderDiv>(find.byKey(isolatedKey));
       final fixedLayouts = fixed.debugLayoutCount;
       final isolatedLayouts = isolated.debugLayoutCount;
       expect(_extent(tester, relativeKey, axis), 150);
@@ -77,24 +77,24 @@ void main() {
         final key = ValueKey(field);
         final horizontal = axis == Axis.horizontal;
         final style = switch (field) {
-          'min' => ElStyle(
+          'min' => Style(
             width: horizontal ? 20 : 10,
             height: horizontal ? 10 : 20,
             minWidth: horizontal ? '50%' : null,
             minHeight: horizontal ? null : '50%',
           ),
-          'max' => ElStyle(
+          'max' => Style(
             width: horizontal ? 600 : 10,
             height: horizontal ? 10 : 600,
             maxWidth: horizontal ? '50%' : null,
             maxHeight: horizontal ? null : '50%',
           ),
-          _ => _sizeStyle(axis, ElDimension.calc(10, 25)),
+          _ => _sizeStyle(axis, Dimension.calc(10, 25)),
         };
         final content = Flex(
           direction: axis,
           mainAxisSize: .min,
-          children: [ElView(key: key, style: style)],
+          children: [Div(key: key, style: style)],
         );
         await tester.pumpWidget(_page(axis: axis, extent: 300, child: content));
         expect(_extent(tester, key, axis), field == 'calc' ? 85 : 150);
@@ -108,13 +108,13 @@ void main() {
   testWidgets('高度参照变化不重排只依赖宽度的无界节点', (tester) async {
     final key = ValueKey('width-only');
     final content = UnconstrainedBox(
-      child: ElView(
+      child: Div(
         key: key,
-        style: ElStyle(width: '50%', height: 20),
+        style: Style(width: '50%', height: 20),
       ),
     );
     await tester.pumpWidget(_page(axis: .vertical, extent: 300, child: content));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final layouts = render.debugLayoutCount;
     await tester.pumpWidget(_page(axis: .vertical, extent: 400, child: content));
     expect(render.size, Size(40, 20));

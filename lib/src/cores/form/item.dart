@@ -1,5 +1,5 @@
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElStyle, ElTransform, ElView;
+import '../div/index.dart' show Style, Transform, Div;
 import '../stack/index.dart' show ElPositioned, ElStackView;
 
 import 'index.dart';
@@ -21,13 +21,13 @@ class const ElFormItem({
   final String? error,
 
   /// 实例样式覆盖 [ElForm.$itemStyle] 中的同名属性。
-  final ElStyle? style,
+  final Style? style,
 
   /// 标签样式，覆盖 [ElForm.$itemLabelStyle]。
-  final ElStyle? labelStyle,
+  final Style? labelStyle,
 
   /// 提示样式，覆盖 [ElForm.$itemErrorStyle]。必填标记只复用其颜色。
-  final ElStyle? errorStyle,
+  final Style? errorStyle,
   required final Widget child,
 }) extends StatefulWidget {
   /// 查找最近的表单项。控件在 initState 中首次绑定时传 listen: false。
@@ -54,8 +54,8 @@ class _ElFormItemState extends State<ElFormItem> {
         widget.error ?? (prop == null ? null : ElForm.maybeOf(context, listen: true, prop: prop)?.errorMessages[prop]);
     final position = widget.labelPosition ?? form?.labelPosition ?? ElFormLabelPosition.right;
     final horizontal = widget.label != null && position != .top;
-    final vars = ElView.maybeOf(context);
-    ElStyle? resolve(String token, ElStyle? local) => vars?.getVar<ElStyle>(token)?.merge(local) ?? local;
+    final vars = Div.maybeOf(context);
+    Style? resolve(String token, Style? local) => vars?.getVar<Style>(token)?.merge(local) ?? local;
 
     final errorStyle = resolve(ElForm.$itemErrorStyle, widget.errorStyle);
     final labelStyle = resolve(ElForm.$itemLabelStyle, widget.labelStyle);
@@ -63,7 +63,7 @@ class _ElFormItemState extends State<ElFormItem> {
         widget.required ?? (prop != null && form?.rules?[prop]?.any((r) => r is ElRequiredFormRule) == true);
     return _FormItemScope(
       item: widget,
-      child: ElView(
+      child: Div(
         style: resolve(ElForm.$itemStyle, widget.style),
         child: Flex(
           direction: horizontal ? .horizontal : .vertical,
@@ -71,8 +71,8 @@ class _ElFormItemState extends State<ElFormItem> {
           crossAxisAlignment: horizontal ? .center : .stretch,
           children: [
             if (widget.label case final label?)
-              ElView(
-                style: ElStyle(
+              Div(
+                style: Style(
                   width: horizontal ? widget.labelWidth ?? form?.labelWidth : null,
                   heightFactor: 1,
                   alignment: position == .right ? Alignment.centerRight : Alignment.centerLeft,
@@ -81,11 +81,11 @@ class _ElFormItemState extends State<ElFormItem> {
                   mainAxisSize: .min,
                   children: [
                     if (required)
-                      ElView(
-                        style: ElStyle(color: errorStyle?.color),
+                      Div(
+                        style: Style(color: errorStyle?.color),
                         child: '*',
                       ),
-                    Flexible(child: ElView(child: '$label${form?.labelSuffix ?? ''}')),
+                    Flexible(child: Div(child: '$label${form?.labelSuffix ?? ''}')),
                   ],
                 ),
               ),
@@ -106,19 +106,19 @@ class _ElFormItemState extends State<ElFormItem> {
     );
   }
 
-  Widget _buildError(String? error, ElStyle? style) {
+  Widget _buildError(String? error, Style? style) {
     final visible = error?.isNotEmpty == true;
     if (visible) _lastError = error;
-    if (_lastError == null) return const ElView(style: ElStyle(width: 0, height: 0));
+    if (_lastError == null) return const Div(style: Style(width: 0, height: 0));
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: visible ? 1 : 0),
       duration: const Duration(milliseconds: 300),
       curve: const Cubic(.23, 1, .32, 1),
-      child: ElView(style: style, child: _lastError),
+      child: Div(style: style, child: _lastError),
       builder: (context, value, child) {
-        if (!visible && value == 0) return const ElView(style: ElStyle(width: 0, height: 0));
-        return ElView(
-          style: ElStyle(opacity: value, transform: ElTransform.scaleY(value), transformOrigin: .topCenter),
+        if (!visible && value == 0) return const Div(style: Style(width: 0, height: 0));
+        return Div(
+          style: Style(opacity: value, transform: Transform.scaleY(value), transformOrigin: .topCenter),
           child: child,
         );
       },

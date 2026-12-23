@@ -4,19 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/layout.dart';
 import '../support/view_test_api.dart';
 
-ElResolvedStyle _resolve(ElStyle? style, {ElResolvedStyle? parent, int state = 0}) =>
+ResolvedStyle _resolve(Style? style, {ResolvedStyle? parent, int state = 0}) =>
     StyleResolver.resolve(style: style, parent: parent, state: state);
 
 void main() {
   test('高级配置逐字段合并，copyWith 区分未传入与显式清空', () {
-    final base = ElTextOptions(
+    final base = TextOptions(
       locale: Locale('ja'),
       textWidthBasis: TextWidthBasis.longestLine,
       leadingDistribution: TextLeadingDistribution.proportional,
     );
-    final merged = ElStyle(textOptions: base).merge(
-      ElStyle(
-        textOptions: ElTextOptions(textWidthBasis: TextWidthBasis.parent, textBaseline: TextBaseline.ideographic),
+    final merged = Style(textOptions: base).merge(
+      Style(
+        textOptions: TextOptions(textWidthBasis: TextWidthBasis.parent, textBaseline: TextBaseline.ideographic),
       ),
     );
     expect(merged.textOptions!.locale, Locale('ja'));
@@ -29,7 +29,7 @@ void main() {
   });
 
   test('全部高级选项留在本地声明，不进入继承快照', () {
-    final options = ElTextOptions(
+    final options = TextOptions(
       locale: Locale('ja'),
       textScaler: TextScaler.linear(2),
       strutStyle: StrutStyle(fontSize: 20),
@@ -38,7 +38,7 @@ void main() {
       leadingDistribution: TextLeadingDistribution.proportional,
       textBaseline: TextBaseline.ideographic,
     );
-    final style = ElStyle(textOptions: options);
+    final style = Style(textOptions: options);
     final parent = _resolve(style);
     expect(style.textOptions, same(options));
     expect(parent, _resolve(null));
@@ -46,12 +46,12 @@ void main() {
   });
 
   test('项目全局字体的四个常用字段保持继承与变体', () {
-    final base = ElStyle(
+    final base = Style(
       fontFamilyFallback: ['Ahem'],
       fontFeatureSettings: [FontFeature.tabularFigures()],
       fontVariationSettings: [FontVariation('wght', 590)],
       wordSpacing: 2,
-      onHover: ElStyle(
+      onHover: Style(
         fontFamilyFallback: ['Roboto'],
         fontFeatureSettings: [FontFeature.disable('liga')],
         fontVariationSettings: [FontVariation('wght', 350)],
@@ -69,35 +69,33 @@ void main() {
     }
   });
 
-  final variants = <String, ElStyle Function(ElStyle)>{
-    'onHover': (value) => ElStyle(onHover: value),
-    'onTap': (value) => ElStyle(onTap: value),
-    'onFocus': (value) => ElStyle(onFocus: value),
-    'onFocusVisible': (value) => ElStyle(onFocusVisible: value),
-    'onFocusWithin': (value) => ElStyle(onFocusWithin: value),
-    'onSelected': (value) => ElStyle(onSelected: value),
-    'onDisabled': (value) => ElStyle(onDisabled: value),
-    'onSelection': (value) => ElStyle(onSelection: value),
-    'onDark': (value) => ElStyle(onDark: value),
-    'xs': (value) => ElStyle(xs: value),
-    'sm': (value) => ElStyle(sm: value),
-    'md': (value) => ElStyle(md: value),
-    'lg': (value) => ElStyle(lg: value),
-    'xl': (value) => ElStyle(xl: value),
-    'starting': (value) => ElStyle(starting: value),
-    'keyframe': (value) => ElStyle(
+  final variants = <String, Style Function(Style)>{
+    'onHover': (value) => Style(onHover: value),
+    'onTap': (value) => Style(onTap: value),
+    'onFocus': (value) => Style(onFocus: value),
+    'onFocusVisible': (value) => Style(onFocusVisible: value),
+    'onFocusWithin': (value) => Style(onFocusWithin: value),
+    'onSelected': (value) => Style(onSelected: value),
+    'onDisabled': (value) => Style(onDisabled: value),
+    'onSelection': (value) => Style(onSelection: value),
+    'onDark': (value) => Style(onDark: value),
+    'xs': (value) => Style(xs: value),
+    'sm': (value) => Style(sm: value),
+    'md': (value) => Style(md: value),
+    'lg': (value) => Style(lg: value),
+    'xl': (value) => Style(xl: value),
+    'starting': (value) => Style(starting: value),
+    'keyframe': (value) => Style(
       animation: [
-        ElAnimation(keyframes: {0: value, 100: ElStyle(opacity: 1)}, animationDuration: Duration(milliseconds: 100)),
+        Animation(keyframes: {0: value, 100: Style(opacity: 1)}, animationDuration: Duration(milliseconds: 100)),
       ],
     ),
   };
   for (final variant in variants.entries) {
     test('高级配置禁止进入 ${variant.key}，未命中的声明也拒绝', () {
-      final invalid = variant.value(
-        ElStyle(textOptions: ElTextOptions(leadingDistribution: TextLeadingDistribution.even)),
-      );
+      final invalid = variant.value(Style(textOptions: TextOptions(leadingDistribution: TextLeadingDistribution.even)));
       expect(() => _resolve(invalid), throwsArgumentError);
-      expect(() => _resolve(ElStyle(onHover: invalid)), throwsArgumentError);
+      expect(() => _resolve(Style(onHover: invalid)), throwsArgumentError);
     });
   }
 
@@ -105,11 +103,11 @@ void main() {
     final parentKey = GlobalKey();
     final leafKey = GlobalKey();
     final bridgeKey = GlobalKey();
-    final leaf = ElView(
+    final leaf = Div(
       key: leafKey,
-      style: ElStyle(
+      style: Style(
         fontWeight: FontWeight.w400,
-        onHover: ElStyle(fontWeight: FontWeight.w700),
+        onHover: Style(fontWeight: FontWeight.w700),
       ),
       child: 'one two',
     );
@@ -117,15 +115,15 @@ void main() {
       textDirection: TextDirection.ltr,
       child: TestFrame(
         alignment: Alignment.topLeft,
-        child: ElView(
+        child: Div(
           key: parentKey,
-          style: ElStyle(textOptions: distribution == null ? null : ElTextOptions(leadingDistribution: distribution)),
-          child: ElView(key: bridgeKey, child: leaf),
+          style: Style(textOptions: distribution == null ? null : TextOptions(leadingDistribution: distribution)),
+          child: Div(key: bridgeKey, child: leaf),
         ),
       ),
     );
     await tester.pumpWidget(tree(TextLeadingDistribution.proportional));
-    final render = tester.renderObject<ElRenderView>(find.byKey(leafKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(leafKey));
     final engine = render.content as TextEngine;
     expect(engine.painterForTest.text!.style!.leadingDistribution, TextLeadingDistribution.even);
     render.setHover(true);
@@ -136,31 +134,31 @@ void main() {
       expect(render.content, same(engine));
       expect(engine.painterForTest.text!.style!.leadingDistribution, TextLeadingDistribution.even);
       expect(engine.painterForTest.text!.style!.fontWeight, FontWeight.w700);
-      expect(tester.renderObject<ElRenderView>(find.byKey(parentKey)).content, isNull);
-      expect(tester.renderObject<ElRenderView>(find.byKey(bridgeKey)).content, isNull);
+      expect(tester.renderObject<RenderDiv>(find.byKey(parentKey)).content, isNull);
+      expect(tester.renderObject<RenderDiv>(find.byKey(bridgeKey)).content, isNull);
     }
   });
 
   testWidgets('移除局部选项恢复当前环境与默认值，不读取祖先高级选项', (tester) async {
     final key = GlobalKey();
-    Widget tree(ElTextOptions? local) => Directionality(
+    Widget tree(TextOptions? local) => Directionality(
       textDirection: TextDirection.ltr,
       child: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(1.5)),
         child: TestFrame(
           alignment: Alignment.topLeft,
-          child: ElView(
-            style: ElStyle(
+          child: Div(
+            style: Style(
               fontWeight: FontWeight.w500,
-              textOptions: ElTextOptions(
+              textOptions: TextOptions(
                 leadingDistribution: TextLeadingDistribution.proportional,
                 textScaler: TextScaler.linear(3),
                 textBaseline: TextBaseline.ideographic,
               ),
             ),
-            child: ElView(
+            child: Div(
               key: key,
-              style: ElStyle(textOptions: local),
+              style: Style(textOptions: local),
               child: 'local options',
             ),
           ),
@@ -168,9 +166,9 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      tree(ElTextOptions(leadingDistribution: TextLeadingDistribution.proportional, textScaler: TextScaler.noScaling)),
+      tree(TextOptions(leadingDistribution: TextLeadingDistribution.proportional, textScaler: TextScaler.noScaling)),
     );
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = render.content as TextEngine;
     expect(engine.painterForTest.text!.style!.leadingDistribution, TextLeadingDistribution.proportional);
     expect(engine.painterForTest.textScaler.scale(10), 10);

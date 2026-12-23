@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
@@ -106,8 +107,8 @@ class _StatefulItemState extends State<_StatefulItem> {
     height: 40,
     child: ValueListenableBuilder<int>(
       valueListenable: widget.index,
-      builder: (_, value, _) => ElView(
-        event: ElEvent(onTap: (_) => widget.log.taps.add((identity, widget.index.value))),
+      builder: (_, value, _) => Div(
+        event: Event(onTap: (_) => widget.log.taps.add((identity, widget.index.value))),
         child: ElText('${widget.prefix} $value'),
       ),
     ),
@@ -115,7 +116,7 @@ class _StatefulItemState extends State<_StatefulItem> {
 }
 
 Future<void> _unmountAndCheck(WidgetTester tester, _ReuseLog log) async {
-  await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+  await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
   expect(log.live, isEmpty);
   expect(log.disposals, log.mounts);
   expect(tester.takeException(), isNull);
@@ -176,12 +177,12 @@ class _LifecycleItemState extends State<_LifecycleItem> with SingleTickerProvide
       focusNode: focus,
       child: ValueListenableBuilder<int>(
         valueListenable: widget.index,
-        builder: (_, value, _) => Semantics(
+        builder: (_, value, _) => FlutterSemantics(
           label: '生命周期 $value',
           button: true,
           excludeSemantics: true,
-          child: ElView(
-            event: ElEvent(onTap: (_) => widget.log.taps.add(widget.index.value)),
+          child: Div(
+            event: Event(onTap: (_) => widget.log.taps.add(widget.index.value)),
             child: ElText('生命周期 $value'),
           ),
         ),
@@ -205,7 +206,7 @@ Set<String> _semanticsLabels(WidgetTester tester) {
 }
 
 Future<void> _unmountLifecycle(WidgetTester tester, _LifecycleLog log) async {
-  await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+  await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
   expect(log.live, isEmpty);
   expect(log.disposals, log.mounts);
   expect(tester.takeException(), isNull);
@@ -265,8 +266,8 @@ void main() {
             valueListenable: index,
             builder: (_, value, _) => TestBox(
               height: 40,
-              child: ElView(
-                event: ElEvent(onTap: (_) => taps.add(value)),
+              child: Div(
+                event: Event(onTap: (_) => taps.add(value)),
                 child: ElText('条目 $value'),
               ),
             ),
@@ -300,10 +301,10 @@ void main() {
             valueListenable: index,
             builder: (_, value, _) => TestBox(
               width: 80,
-              child: ElView(
-                event: ElEvent(onTap: (_) => taps.add(value)),
-                child: ElView(
-                  style: ElStyle(alignment: Alignment.center),
+              child: Div(
+                event: Event(onTap: (_) => taps.add(value)),
+                child: Div(
+                  style: Style(alignment: Alignment.center),
                   child: ElText('横向 $value'),
                 ),
               ),
@@ -588,7 +589,7 @@ void main() {
     expect(find.elText('局部 1 · 信号 1'), findsOneWidget);
     expect(controller.offset, 0);
     expect(factoryCalls, initialCalls);
-    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     signal.value++;
     await tester.pump();
     expect(tester.takeException(), isNull);

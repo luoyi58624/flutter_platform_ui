@@ -50,7 +50,7 @@ void main() {
           return TestFrame(
             child: TestBox(
               width: width,
-              child: ElBreakpoint.container(child: child),
+              child: BreakpointProvider.container(child: child),
             ),
           );
         },
@@ -88,7 +88,7 @@ void main() {
     var builds = 0;
     var sm = false;
     await tester.pumpWidget(
-      ElBreakpoint(
+      BreakpointProvider(
         child: Builder(
           builder: (context) {
             builds++;
@@ -112,7 +112,7 @@ void main() {
   testWidgets('没有作用域时按窗口宽度和默认上界判断', (tester) async {
     setWindow(tester, 600);
     final seen = <(bool, bool)>[];
-    ElBreakpointData? data;
+    BreakpointData? data;
     await tester.pumpWidget(
       Builder(
         builder: (context) {
@@ -123,7 +123,7 @@ void main() {
       ),
     );
     expect(seen, [(false, true)]);
-    expect(data, const ElBreakpointData());
+    expect(data, const BreakpointData());
 
     tester.view.physicalSize = const Size(300, 1000);
     await tester.pump();
@@ -161,8 +161,8 @@ void main() {
           return TestFrame(
             child: TestBox(
               width: 500,
-              child: ElBreakpoint.container(
-                data: ElBreakpointData(sm: sm),
+              child: BreakpointProvider.container(
+                data: BreakpointData(sm: sm),
                 child: child,
               ),
             ),
@@ -190,7 +190,7 @@ void main() {
     final child = Builder(
       builder: (context) {
         builds++;
-        bits = ElBreakpoint.matchOf(context, ElBreakpoint.smBit | ElBreakpoint.mdBit);
+        bits = BreakpointProvider.matchOf(context, BreakpointProvider.smBit | BreakpointProvider.mdBit);
         return const TestBox(width: 0, height: 0);
       },
     );
@@ -201,7 +201,7 @@ void main() {
           return TestFrame(
             child: TestBox(
               width: width,
-              child: ElBreakpoint.container(child: child),
+              child: BreakpointProvider.container(child: child),
             ),
           );
         },
@@ -215,15 +215,15 @@ void main() {
 
     resize(() => width = 1000);
     await tester.pump();
-    expect((builds, bits), (2, ElBreakpoint.mdBit));
+    expect((builds, bits), (2, BreakpointProvider.mdBit));
 
     resize(() => width = 600);
     await tester.pump();
-    expect((builds, bits), (3, ElBreakpoint.smBit | ElBreakpoint.mdBit));
+    expect((builds, bits), (3, BreakpointProvider.smBit | BreakpointProvider.mdBit));
 
     resize(() => width = 300);
     await tester.pump();
-    expect((builds, bits), (3, ElBreakpoint.smBit | ElBreakpoint.mdBit), reason: '跨过未订阅的 xs 不通知。');
+    expect((builds, bits), (3, BreakpointProvider.smBit | BreakpointProvider.mdBit), reason: '跨过未订阅的 xs 不通知。');
   });
 
   testWidgets('嵌套作用域沿用容器宽度，未声明配置时沿用祖先配置', (tester) async {
@@ -240,8 +240,8 @@ void main() {
             return const TestBox(width: 0, height: 0);
           },
         ),
-        ElBreakpoint(
-          data: const ElBreakpointData(sm: 400),
+        BreakpointProvider(
+          data: const BreakpointData(sm: 400),
           child: Builder(
             builder: (context) {
               nestedSm = context.sm;
@@ -255,12 +255,12 @@ void main() {
       StatefulBuilder(
         builder: (_, setState) {
           resize = setState;
-          return ElBreakpoint(
-            data: const ElBreakpointData(sm: 700),
+          return BreakpointProvider(
+            data: const BreakpointData(sm: 700),
             child: TestFrame(
               child: TestBox(
                 width: containerWidth,
-                child: ElBreakpoint.container(child: child),
+                child: BreakpointProvider.container(child: child),
               ),
             ),
           );
@@ -277,10 +277,10 @@ void main() {
 
   testWidgets('断点读取最近作用域的整组配置', (tester) async {
     await tester.pumpWidget(
-      ElBreakpoint(
-        data: const ElBreakpointData(sm: 700, md: 1100),
-        child: ElBreakpoint(
-          data: const ElBreakpointData(sm: 600),
+      BreakpointProvider(
+        data: const BreakpointData(sm: 700, md: 1100),
+        child: BreakpointProvider(
+          data: const BreakpointData(sm: 600),
           child: Builder(
             builder: (context) {
               expect(context.breakpoint.sm, 600);
@@ -320,8 +320,8 @@ void main() {
       StatefulBuilder(
         builder: (_, setState) {
           update = setState;
-          return ElBreakpoint(
-            data: ElBreakpointData(sm: sm),
+          return BreakpointProvider(
+            data: BreakpointData(sm: sm),
             child: child,
           );
         },
@@ -343,8 +343,8 @@ void main() {
     var md = 1024.0;
     var builds = 0;
     late StateSetter update;
-    final inner = ElBreakpoint(
-      data: const ElBreakpointData(sm: 700),
+    final inner = BreakpointProvider(
+      data: const BreakpointData(sm: 700),
       child: Builder(
         builder: (context) {
           builds++;
@@ -358,8 +358,8 @@ void main() {
       StatefulBuilder(
         builder: (_, setState) {
           update = setState;
-          return ElBreakpoint(
-            data: ElBreakpointData(sm: sm, md: md),
+          return BreakpointProvider(
+            data: BreakpointData(sm: sm, md: md),
             child: inner,
           );
         },
@@ -377,8 +377,8 @@ void main() {
   testWidgets('普通断点配置不参与主题捕获', (tester) async {
     late Widget captured;
     await tester.pumpWidget(
-      ElBreakpoint(
-        data: const ElBreakpointData(sm: 700),
+      BreakpointProvider(
+        data: const BreakpointData(sm: 700),
         child: Builder(
           builder: (context) {
             captured = InheritedTheme.captureAll(

@@ -11,8 +11,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -26,7 +26,7 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: const ElView(child: 'hello world'),
+          child: const Div(child: 'hello world'),
         ),
       ),
     );
@@ -40,7 +40,7 @@ void main() {
     expect(render.session.dragInfoListenable.value, isNotNull);
 
     // 拖拽中整体卸载宿主子树（导航跳转 / 条件移除的最小等价物）。
-    await tester.pumpWidget(_app(const ElView(child: 'placeholder')));
+    await tester.pumpWidget(_app(const Div(child: 'placeholder')));
 
     // 抬手事件仍会进 PointerRouter：route 未随宿主卸载摘除时，end() 会写已
     // dispose 的 _dragInfoNotifier（debug assert 经 FlutterError 上报为测试异常）。

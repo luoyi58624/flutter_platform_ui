@@ -27,9 +27,9 @@ void main() {
                   top: 0,
                   left: 0,
                   zIndex: zIndex,
-                  child: ElView(child: 'first'),
+                  child: Div(child: 'first'),
                 ),
-                ElPositioned(top: 0, left: 0, zIndex: 5, child: ElView(child: 'second')),
+                ElPositioned(top: 0, left: 0, zIndex: 5, child: Div(child: 'second')),
               ],
             ),
           ),
@@ -47,7 +47,7 @@ void main() {
     controller.selectAll();
     await tester.pump();
     expect(controller.text, original);
-    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     controller.dispose();
     layer.dispose();
   });
@@ -106,7 +106,7 @@ bool _selected(WidgetTester tester, Key key) {
 }
 
 TextRange? _range(WidgetTester tester, Key key) {
-  final render = tester.renderObject<ElRenderView>(find.byKey(key));
+  final render = tester.renderObject<RenderDiv>(find.byKey(key));
   return selectionParticipantOf(render)?.currentSelectionRange;
 }
 
@@ -130,22 +130,19 @@ class _BoundaryHarness extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ElTestApp(
-    home: ElView(
-      style: ElStyle(width: 640, height: 360),
+    home: Div(
+      style: Style(width: 640, height: 360),
       child: _stack([
         Positioned.fill(
-          child: ElView(
-            style: ElStyle(padding: const EdgeInsets.only(top: 80)),
+          child: Div(
+            style: Style(padding: const EdgeInsets.only(top: 80)),
             child: ElDocsSelection(
               child: ElScroll(
                 children: [
                   for (var index = 0; index < 12; index++)
-                    ElView(
-                      style: ElStyle(height: 32),
-                      child: ElView(
-                        key: index == 2 ? _anchorKey : null,
-                        child: 'Body node $index with selectable text.',
-                      ),
+                    Div(
+                      style: Style(height: 32),
+                      child: Div(key: index == 2 ? _anchorKey : null, child: 'Body node $index with selectable text.'),
                     ),
                 ],
               ),
@@ -157,14 +154,14 @@ class _BoundaryHarness extends StatelessWidget {
           top: 36,
           width: 640,
           height: 18,
-          child: const ElView(key: _headerKey, child: 'Navigation Header'),
+          child: const Div(key: _headerKey, child: 'Navigation Header'),
         ),
         Positioned(
           left: 0,
           top: 0,
           width: 640,
           height: 18,
-          child: const ElView(key: _headerUpperKey, child: 'Top navigation'),
+          child: const Div(key: _headerUpperKey, child: 'Top navigation'),
         ),
       ]),
     ),

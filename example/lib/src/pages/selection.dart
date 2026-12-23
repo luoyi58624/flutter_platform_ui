@@ -38,8 +38,8 @@ class _SelectionPageState extends State<SelectionPage> {
       listenable: _selection,
       builder: (_, _) {
         final text = _selection.text;
-        return ElView(
-          style: const ElStyle(fontSize: 13, color: Color(0xff65738b)),
+        return Div(
+          style: const Style(fontSize: 13, color: Color(0xff65738b)),
           child: text == null ? '拖动或长按选中' : '已选 ${text.length} 个字符',
         );
       },
@@ -83,8 +83,8 @@ class _SelectionPageState extends State<SelectionPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ElView(
-              style: ElStyle(
+            const Div(
+              style: Style(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 bgColor: Color(0xffedf3ff),
                 color: Color(0xff354d78),
@@ -104,8 +104,8 @@ class _SelectionPageState extends State<SelectionPage> {
   /// 每行原文都是独立的选区节点；选择多段时由选区还原换行。
   Widget _paragraph(int index, String text) {
     if (index == 0) {
-      return ElView(
-        style: const ElStyle(fontSize: 26, fontWeight: .w700),
+      return Div(
+        style: const Style(fontSize: 26, fontWeight: .w700),
         child: text,
       );
     }

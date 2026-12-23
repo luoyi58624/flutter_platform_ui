@@ -4,10 +4,10 @@ import 'package:flutter/rendering.dart' show RenderErrorBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
 
 import '../../../official_widgets.dart';
-import '../event/event.dart' show ElEventDetails, ElFocusReason, ElGestureDetails, EventFocusTarget;
+import '../event/event.dart' show EventDetails, FocusReason, GestureDetails, EventFocusTarget;
 import '../focus/keep_focus.dart' show KeepFocusScope;
 import '../render/element_host.dart';
-import '../render/view.dart';
+import '../render/div.dart';
 import '../semantics/frame.dart';
 import '../semantics/semantics.dart' show declaresSiblingBlocking;
 import '../style/cascade/spec.dart';
@@ -15,23 +15,23 @@ import '../style/dependency_scope.dart';
 import '../style/internal/benchmark_probe.dart' show BenchmarkProbe;
 import '../style/internal/content.dart';
 import '../style/state/state.dart';
-import '../style/style.dart' show ElStyle;
-import '../view.dart' show ElView;
+import '../style/style.dart' show Style;
+import '../div.dart' show Div;
 import 'content_binding.dart';
 
 part '../focus/binding.dart';
 part '../focus/indicator.dart';
 part '../focus/origin.dart';
 
-/// ElView 的 Element：负责渲染树挂载、样式/事件推送与最小焦点集成。
+/// Div 的 Element：负责渲染树挂载、样式/事件推送与最小焦点集成。
 ///
 /// 焦点只做三件事：把节点挂到最近的 Flutter [Focus]（无则根 scope）、把
 /// 三态（focus / focusWithin / focusVisible）同步给渲染层、转发指针聚焦与
 /// 键盘回调。Tab/方向键遍历、焦点恢复、区域归属一律交给 Flutter。
 @internal
-class ElViewElement extends RenderObjectElement implements ContentElementHost, RenderElementHost {
-  /// 为 [ElView] 创建元素，并按声明管理内容、样式依赖与焦点。
-  ElViewElement(ElView super.widget);
+class DivElement extends RenderObjectElement implements ContentElementHost, RenderElementHost {
+  /// 为 [Div] 创建元素，并按声明管理内容、样式依赖与焦点。
+  DivElement(Div super.widget);
 
   Element? _child;
   ContentElementBinding? _contentBinding;
@@ -50,14 +50,14 @@ class ElViewElement extends RenderObjectElement implements ContentElementHost, R
   /// 元素是否处于活动树；失活后不能再做祖先查找，延迟回调须先检查。挂载过程中视为活动。
   bool get _isActiveInTree => !_deactivated;
 
-  ElView get _view => widget as ElView;
-  ElRenderView get _renderView => renderObject as ElRenderView;
+  Div get _view => widget as Div;
+  RenderDiv get _renderView => renderObject as RenderDiv;
 
   @override
   BuildContext get context => this;
 
   @override
-  ElRenderView get renderView => _renderView;
+  RenderDiv get renderView => _renderView;
 
   @override
   void markContentNeedsBuild() {
@@ -103,7 +103,7 @@ class ElViewElement extends RenderObjectElement implements ContentElementHost, R
   }
 
   @override
-  void update(covariant ElView newWidget) {
+  void update(covariant Div newWidget) {
     _childNeedsUpdate = false;
     super.update(newWidget);
     _syncFocus();
@@ -263,8 +263,8 @@ class ElViewElement extends RenderObjectElement implements ContentElementHost, R
         boundaryChild = ViewContent.semanticsChild(child, _view.style);
         if (boundaryChild == null) {
           mergeScalarSemantics = true;
-          boundaryChild = ElView(
-            style: ElStyle(textOptions: _view.style?.textOptions),
+          boundaryChild = Div(
+            style: Style(textOptions: _view.style?.textOptions),
             child: child,
           );
           // 原先标量内容与显式名称共用节点；保留显式名称覆盖内容名称的行为。
@@ -305,9 +305,9 @@ class ElViewElement extends RenderObjectElement implements ContentElementHost, R
   static bool _debugAssertNoFlutterParentDataWidget(Object child) {
     if (child is! ParentDataWidget) return true;
     throw FlutterError(
-      'ElView.child 不接受 Flutter ParentDataWidget (${child.runtimeType})。\n'
+      'Div.child 不接受 Flutter ParentDataWidget (${child.runtimeType})。\n'
       'Positioned、Expanded、Flexible、Spacer 等只能直接放在对应的 Flutter Stack 或 Flex 中；\n'
-      'ElView 只保留单 child 盒布局；多子布局请直接使用 Flutter 官方布局组件。',
+      'Div 只保留单 child 盒布局；多子布局请直接使用 Flutter 官方布局组件。',
     );
   }
 }

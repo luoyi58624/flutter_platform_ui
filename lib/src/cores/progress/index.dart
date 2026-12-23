@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/animation.dart' show Animation;
+
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElView;
+import '../div/index.dart' show Div;
 import '../div/render/box_painter.dart' show ViewBoxPainter;
-import '../div/style/style.dart' show ElBorder, ElStyle;
+import '../div/style/style.dart' show Border, Style;
 
 /// 进度展示方式。
 
@@ -106,7 +108,7 @@ class ElProgressView extends StatefulWidget {
   final Gradient? fillGradient;
 
   /// 条形完成层的描边，画在完成层内侧并沿用其圆角。
-  final ElBorder? fillBorder;
+  final Border? fillBorder;
 
   /// 条形不确定进度的运动方式，环形忽略。
   final ElProgressMotion motion;
@@ -124,7 +126,7 @@ class ElProgressView extends StatefulWidget {
   final Widget Function(BuildContext context, ElProgressValue value)? contentBuilder;
 
   /// 根视图样式，圆环默认边长为 96。
-  final ElStyle? style;
+  final Style? style;
 
   @override
   State<ElProgressView> createState() => _ProgressState();
@@ -220,11 +222,11 @@ class _ProgressState extends State<ElProgressView> with SingleTickerProviderStat
         foregroundPainter: widget.foregroundPainter,
       ),
     );
-    final result = ElView(
-      style: ElStyle(width: circle ? _size : '100%', height: circle ? _size : null).merge(widget.style),
+    final result = Div(
+      style: Style(width: circle ? _size : '100%', height: circle ? _size : null).merge(widget.style),
       child: content == null
-          ? ElView(
-              style: ElStyle(width: '100%', height: circle ? _size : _height),
+          ? Div(
+              style: Style(width: '100%', height: circle ? _size : _height),
               child: visual,
             )
           : circle
@@ -234,8 +236,8 @@ class _ProgressState extends State<ElProgressView> with SingleTickerProviderStat
               children: [
                 visual,
                 Positioned.fill(
-                  child: ElView(
-                    style: ElStyle(alignment: Alignment.center),
+                  child: Div(
+                    style: Style(alignment: Alignment.center),
                     child: content,
                   ),
                 ),
@@ -244,12 +246,12 @@ class _ProgressState extends State<ElProgressView> with SingleTickerProviderStat
           : Row(
               children: [
                 Expanded(
-                  child: ElView(
-                    style: ElStyle(height: _height),
+                  child: Div(
+                    style: Style(height: _height),
                     child: visual,
                   ),
                 ),
-                const ElView(style: ElStyle(width: 12)),
+                const Div(style: Style(width: 12)),
                 content,
               ],
             ),

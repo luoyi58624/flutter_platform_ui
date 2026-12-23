@@ -3,20 +3,19 @@ part of '../view.dart';
 /// 编辑器只接入焦点、键盘显示与内容归属；选择手势全部由公共 Session 处理。
 extension _Pointer on ElEditableViewState {
   /// 只读时按下即持焦，选择交给文档选区。
-  ElEvent get _readOnlyEvents => ElEvent(onTapDown: (_) => _focusNode.requestFocus());
+  Event get _readOnlyEvents => Event(onTapDown: (_) => _focusNode.requestFocus());
 
-  ElEvent _events() {
+  Event _events() {
     final selection = _selectionSession.events;
     final defaults = _usesDocumentSelection ? _readOnlyEvents : selection;
     // 只接入常用回调，用户可阻止当前阶段的默认动作；识别参数始终由内核管理。
-    ElEventHandler<T> before<T extends ElEventDetails>(ElEventHandler<T> callback, ElEventHandler<T>? action) =>
-        (event) {
-          callback(event);
-          if (!event.defaultPrevented) action?.call(event);
-        };
+    EventHandler<T> before<T extends EventDetails>(EventHandler<T> callback, EventHandler<T>? action) => (event) {
+      callback(event);
+      if (!event.defaultPrevented) action?.call(event);
+    };
     return defaults.copyWith(
       // 编辑和只读输入共用选区的识别配置，输入层不再另设连击等待规则。
-      config: (selection.config ?? const ElEventConfig()).copyWith(keyRepeatInterval: Duration.zero),
+      config: (selection.config ?? const EventConfig()).copyWith(keyRepeatInterval: Duration.zero),
       onTapDown: before(onTapDown, defaults.onTapDown),
       onTap: before(onTap, defaults.onTap),
       onDoubleTap: before(onDoubleTap, defaults.onDoubleTap),

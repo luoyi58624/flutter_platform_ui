@@ -25,7 +25,7 @@ typedef ElContextMenuContentBuilder = Widget Function(
 });
 
 /// 解析文档和编辑器的缺省选区配色；组件上的 onSelection 优先。
-typedef ElSelectionStyleBuilder = ElStyle Function(BuildContext context);
+typedef ElSelectionStyleBuilder = Style Function(BuildContext context);
 
 /// 选区句柄的外观：图形、尺寸和连接锚点。锚点是句柄自身坐标系里与文本连接的点，命中范围由宿主控制。
 typedef ElHandleSpec = ({Widget child, Size size, Offset anchor});
@@ -65,7 +65,7 @@ class ElComponentProvider extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_ElComponentScope>()?.components ?? const ElComponents();
 
   /// 把主题变量展开为文字色、图标色和背景色三项默认样式。
-  static ElStyle _styleOf(Map<Object, Object> vars, {ElStyle? onDark}) => ElStyle(
+  static Style _styleOf(Map<Object, Object> vars, {Style? onDark}) => Style(
     vars: vars,
     color: vars[ElTokens.textColor] as Color?,
     iconColor: vars[ElTokens.iconColor] as Color?,
@@ -77,7 +77,7 @@ class ElComponentProvider extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = components.theme;
     final darkTheme = components.darkTheme;
-    return ElView(
+    return Div(
       style: _styleOf(theme, onDark: darkTheme.isEmpty ? null : _styleOf(darkTheme)),
       child: _ElComponentScope(components: components, child: child),
     );

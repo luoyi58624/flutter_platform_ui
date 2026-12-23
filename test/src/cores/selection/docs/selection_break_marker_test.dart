@@ -14,32 +14,32 @@ const _white = Color(0xffffffff);
 const _blue = Color(0xff3367d1);
 
 Widget _host({String text = 'aa', TextDirection direction = TextDirection.ltr, bool second = false}) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: RepaintBoundary(
       key: _capture,
-      child: ElView(
-        style: ElStyle(bgColor: _white),
-        child: ElView(
-          style: ElStyle(width: 260, height: 180),
-          child: ElView(
-            style: ElStyle(padding: const EdgeInsets.all(24)),
+      child: Div(
+        style: Style(bgColor: _white),
+        child: Div(
+          style: Style(width: 260, height: 180),
+          child: Div(
+            style: Style(padding: const EdgeInsets.all(24)),
             child: ElDocsSelection(
-              child: ElView(
-                style: ElStyle(
+              child: Div(
+                style: Style(
                   direction: direction,
                   fontFamily: 'Ahem',
                   fontSize: 20,
                   lineHeight: 1.5,
                   color: const Color(0x00000000),
-                  onSelection: const ElStyle(bgColor: _blue),
+                  onSelection: const Style(bgColor: _blue),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ElView(key: _first, child: text),
-                    if (second) const ElView(key: _second, child: 'bb'),
+                    Div(key: _first, child: text),
+                    if (second) const Div(key: _second, child: 'bb'),
                   ],
                 ),
               ),
@@ -52,7 +52,7 @@ Widget _host({String text = 'aa', TextDirection direction = TextDirection.ltr, b
 );
 
 SelectionParticipant _member(WidgetTester tester, Key key) =>
-    selectionParticipantOf(tester.renderObject<ElRenderView>(find.byKey(key)))!;
+    selectionParticipantOf(tester.renderObject<RenderDiv>(find.byKey(key)))!;
 
 void _select(WidgetTester tester, int from, int to, {Key end = _first}) {
   final document = tester.allRenderObjects.whereType<RenderSelectionView>().single.document;

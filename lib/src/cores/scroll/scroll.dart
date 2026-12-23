@@ -9,7 +9,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../../components/index.dart' show ElComponentProvider;
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElView, ElEvent;
+import '../div/index.dart' show Div, Event;
 import 'nested/chain.dart' show ElNestedScrollParent;
 import 'nested/delta_source.dart' show ElScrollDeltaSource;
 import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
@@ -228,7 +228,7 @@ class ElScroll extends StatefulWidget {
   ///
   /// 接收到的约束已扣除平台滚动条占位；返回组件应给 viewport 有界约束。
   /// 包装内容与正文共用滚轮路由，滚动条仍围绕整个返回组件布局。
-  /// 包装内容自动接入滚动语义；固定装饰可用 [Semantics] 的 tagForChildren
+  /// 包装内容自动接入滚动语义；固定装饰可用 Flutter 原生 Semantics 的 tagForChildren
   /// 添加 [RenderViewport.excludeFromScrolling]，使其独立于正文滚动语义区域。
   /// 这一标记层保持默认的 `container: false`，由装饰内部声明按钮等语义边界。
   final Widget Function(BuildContext context, Widget viewport)? viewportDecorator;
@@ -250,8 +250,8 @@ class ElScroll extends StatefulWidget {
     if (effectivePrimary && userController != null) {
       scrollable = PrimaryScrollController.none(child: scrollable);
     }
-    return ElView(
-      event: ElEvent(
+    return Div(
+      event: Event(
         onPointerDown: (event) => pointers.down(event.pointer, event.globalPosition, activeController),
         onPointerUp: (event) => pointers.up(event.pointer, activeController),
         onPointerCancel: (event) => pointers.cancel(event.pointer, activeController),
@@ -377,9 +377,9 @@ class _HostScrollView extends ScrollView {
     final decorator = scroll.viewportDecorator;
     final decorated = decorator == null
         ? viewport
-        : Semantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
-    final content = ElView(
-      event: ElEvent(
+        : FlutterSemantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
+    final content = Div(
+      event: Event(
         behavior: hitTestBehavior,
         onPointerSignal: (e) => position.handlePointerSignal(e.pointerEvent as PointerSignalEvent),
       ),

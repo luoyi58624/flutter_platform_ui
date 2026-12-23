@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/painting.dart' as flutter show BoxShadow, TextPainter;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 
 import 'package:base_ui/base_ui.dart';
@@ -43,9 +44,9 @@ class ElFloatingToolbar extends StatefulWidget {
 /// 控制选区工具条的更多操作面板。
 class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
   static const _label = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
-  static const _shadow = ElStyle(
+  static const _shadow = Style(
     borderRadius: BorderRadius.all(Radius.circular(10)),
-    boxShadow: [BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 20, spreadRadius: -2)],
+    boxShadow: [flutter.BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 20, spreadRadius: -2)],
   );
   static const _row = 42.0;
   static const _moreWidth = 44.0;
@@ -53,7 +54,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
   final _more = GlobalKey<_OverflowState>();
 
   @override
-  Widget build(BuildContext context) => widget.items.isEmpty ? const ElView() : LayoutBuilder(builder: _buildBar);
+  Widget build(BuildContext context) => widget.items.isEmpty ? const Div() : LayoutBuilder(builder: _buildBar);
 
   /// 按可用宽度排列命令，空间不足时为更多按钮预留位置。
   Widget _buildBar(BuildContext context, BoxConstraints constraints) {
@@ -70,7 +71,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
     }
     final dark = MediaQuery.maybePlatformBrightnessOf(context) == Brightness.dark;
     final ink = dark ? const Color(0xffe8eaed) : const Color(0xff222222);
-    final surface = ElStyle(
+    final surface = Style(
       userSelect: .none,
       color: ink,
       iconColor: ink,
@@ -80,12 +81,12 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
       bgColor: dark ? const Color(0xe82c2c2c) : const Color(0xeafdfdfd),
       clipBehavior: .antiAlias,
       borderRadius: _shadow.borderRadius,
-      backdropFilter: const ElFilter(blur: 13),
+      backdropFilter: const Filter(blur: 13),
     );
     // 阴影绘制在背景模糊的裁剪范围外。
-    Widget panel(Widget child) => ElView(
+    Widget panel(Widget child) => Div(
       style: _shadow,
-      child: ElView(style: surface, child: child),
+      child: Div(style: surface, child: child),
     );
 
     Widget action(
@@ -97,8 +98,8 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
       double bottom = 0,
     }) {
       if (item.isDivider) {
-        return ElView(
-          style: ElStyle(
+        return Div(
+          style: Style(
             width: inList ? width : 1,
             height: inList ? 1 + top + bottom : 20,
             bgColor: ink.withValues(alpha: .18),
@@ -119,24 +120,24 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
 
       return ElTouchAction(
         enabled: run != null,
-        child: ElView(
-          style: ElStyle(
+        child: Div(
+          style: Style(
             width: width,
             height: _row + top + bottom,
             borderRadius: more ? BorderRadius.circular(_row / 2) : null,
             alignment: inList ? AlignmentDirectional.centerStart : Alignment.center,
             padding: more ? EdgeInsets.zero : EdgeInsets.fromLTRB(12, top, 12, bottom),
             opacity: run == null ? .36 : 1,
-            onHover: run == null ? null : ElStyle(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
-            onTap: run == null ? null : ElStyle(bgColor: ink.withValues(alpha: dark ? .14 : .1)),
+            onHover: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
+            onTap: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .14 : .1)),
           ),
           event: run == null
               ? null
-              : ElEvent(
-                  config: const ElEventConfig(delayTouchUp: Duration.zero),
+              : Event(
+                  config: const EventConfig(delayTouchUp: Duration.zero),
                   onTap: (_) => invoke(),
                 ),
-          semantics: ElSemantics(
+          semantics: Semantics(
             container: true,
             mergeDescendants: true,
             button: true,
@@ -158,7 +159,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
                       if (part is String)
                         Flexible(child: ElText(part, maxLines: 1, overflow: .ellipsis))
                       else
-                        ElView(style: const ElStyle(width: 20, height: 20), child: part),
+                        Div(style: const Style(width: 20, height: 20), child: part),
                   ],
                 ),
         ),
@@ -167,8 +168,8 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
 
     if (count < items.length && Overlay.maybeOf(context) == null) {
       return panel(
-        ElView(
-          style: const ElStyle(height: _row),
+        Div(
+          style: const Style(height: _row),
           child: ElScroll.sliver(
             primary: false,
             scrollDirection: .horizontal,
@@ -224,7 +225,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
 
   /// 按主栏的文字、图标与间距测量每项宽度。
   static List<double> _measure(BuildContext context, List<ElMenuItem> items) {
-    final painter = TextPainter(
+    final painter = flutter.TextPainter(
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
       maxLines: 1,
@@ -398,12 +399,12 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
         final box = overlay.context.findRenderObject();
         final anchor = _anchor.currentContext?.findRenderObject();
         final safe = ElPopupGeometry.viewport(constraints.biggest, media).deflate(8);
-        if (safe.isEmpty || box is! RenderBox || anchor is! RenderBox || !anchor.hasSize) return const ElView();
+        if (safe.isEmpty || box is! RenderBox || anchor is! RenderBox || !anchor.hasSize) return const Div();
 
         // 主栏的外壳不参加缩放。中途反向也沿用原始的三点中心和最终边界。
         final transform = anchor.getTransformTo(box);
         final inverse = Matrix4.tryInvert(transform);
-        if (inverse == null) return const ElView();
+        if (inverse == null) return const Div();
         final bounds = MatrixUtils.transformRect(transform, Offset.zero & anchor.size);
         final bar = Rect.fromCenter(
           center: bounds.center,
@@ -440,8 +441,8 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
                   child: list,
                 ),
         );
-        return ElView(
-          style: ElStyle(pointerEvents: isOpen ? .auto : .none, userSelect: .none),
+        return Div(
+          style: Style(pointerEvents: isOpen ? .auto : .none, userSelect: .none),
           child: ExcludeFocus(
             child: ExcludeSemantics(
               excluding: !isOpen,
@@ -451,9 +452,9 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
                   children: [
                     // 弹层外的第一次点击只收回本层，不能落到主栏或下面的正文。
                     Positioned.fill(
-                      child: ElView(
-                        event: ElEvent(
-                          config: const ElEventConfig(delayTouchUp: Duration.zero),
+                      child: Div(
+                        event: Event(
+                          config: const EventConfig(delayTouchUp: Duration.zero),
                           onTap: (_) => hide(),
                         ),
                       ),

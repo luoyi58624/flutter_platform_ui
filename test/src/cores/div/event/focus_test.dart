@@ -4,7 +4,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const style = ElStyle(width: 100, height: 50, onFocus: ElStyle(bgColor: Color(0xffffffff)));
+  const style = Style(width: 100, height: 50, onFocus: Style(bgColor: Color(0xffffffff)));
 
   Widget host(Widget child) => WidgetsApp(
     color: const Color(0xffffffff),
@@ -12,13 +12,13 @@ void main() {
   );
 
   testWidgets('指针进入可请求内部焦点并保留落点，离开时释放焦点', (tester) async {
-    late ElPointerEventDetails enter;
-    late ElFocusEventDetails focus;
+    late PointerEventDetails enter;
+    late FocusEventDetails focus;
     await tester.pumpWidget(
       host(
-        ElView(
+        Div(
           style: style,
-          event: ElEvent(
+          event: Event(
             onPointerEnter: (e) {
               enter = e;
               e.requestFocus();
@@ -36,13 +36,13 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
-    final view = find.byType(ElView);
+    final view = find.byType(Div);
     const local = Offset(12, 17);
     final point = tester.getTopLeft(view) + local;
     await mouse.moveTo(point);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.context, tester.element(view));
-    expect(focus.focusReason, ElFocusReason.pointer);
+    expect(focus.focusReason, FocusReason.pointer);
     expect(focus.globalPosition, point);
     expect(focus.localPosition, local);
     expect(enter.hasFocus, isFalse);
@@ -60,18 +60,18 @@ void main() {
     final states = <(bool, bool)>[];
     await tester.pumpWidget(
       host(
-        ElView(
+        Div(
           focusNode: outer,
-          event: ElEvent(
+          event: Event(
             onKeyDown: (e) {
               states.add((e.hasFocus, e.hasPrimaryFocus));
               e.requestFocus();
             },
           ),
-          child: ElView(
+          child: Div(
             autofocus: true,
             style: style,
-            event: ElEvent(onKeyDown: (e) => states.add((e.hasFocus, e.hasPrimaryFocus))),
+            event: Event(onKeyDown: (e) => states.add((e.hasFocus, e.hasPrimaryFocus))),
           ),
         ),
       ),
@@ -85,7 +85,7 @@ void main() {
 
   testWidgets('回调按焦点顺序前后移动并跳过禁用项', (tester) async {
     final moved = <bool>[];
-    final event = ElEvent(
+    final event = Event(
       onKeyDown: (e) {
         e.preventDefault();
         moved.add(e.logicalKey == LogicalKeyboardKey.arrowDown ? e.nextFocus() : e.previousFocus());
@@ -95,15 +95,15 @@ void main() {
       host(
         Column(
           children: [
-            ElView(style: style, event: event, autofocus: true),
-            ElView(style: style, event: event, disabled: true),
-            ElView(style: style, event: event),
+            Div(style: style, event: event, autofocus: true),
+            Div(style: style, event: event, disabled: true),
+            Div(style: style, event: event),
           ],
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final views = find.byType(ElView);
+    final views = find.byType(Div);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.context, tester.element(views.last));
@@ -122,9 +122,9 @@ void main() {
         Focus(
           focusNode: parent,
           autofocus: true,
-          child: ElView(
-            style: const ElStyle(width: 100, height: 50),
-            event: ElEvent(
+          child: Div(
+            style: const Style(width: 100, height: 50),
+            event: Event(
               onTap: (e) {
                 called = true;
                 expect(e.hasFocus, isFalse);
@@ -140,7 +140,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ElView));
+    await tester.tap(find.byType(Div));
     await tester.pumpAndSettle();
     expect(called, isTrue);
     expect(parent.hasPrimaryFocus, isTrue);

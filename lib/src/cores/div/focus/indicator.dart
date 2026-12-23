@@ -4,18 +4,18 @@ part of '../element/element.dart';
 abstract final class _FocusRing {
   /// 本次**新获得**的焦点是否应点亮焦点指示（CSS `:focus-visible` 口径）。
   ///
-  /// - [ElFocusReason.keyboard]：组件显式声明本次换焦来自键盘导航；
-  /// - [ElFocusReason.programmatic]：仅当导航键仍在按下（F10 打开菜单、组件在
+  /// - [FocusReason.keyboard]：组件显式声明本次换焦来自键盘导航；
+  /// - [FocusReason.programmatic]：仅当导航键仍在按下（F10 打开菜单、组件在
   ///   方向键回调里 requestFocus）；autofocus、窗口恢复、普通文字输入不点亮；
-  /// - [ElFocusReason.pointer] / [ElFocusReason.lifecycle]：不点亮。
+  /// - [FocusReason.pointer] / [FocusReason.lifecycle]：不点亮。
   ///
-  /// 该判定只决定 `focusVisible` 这一位；[ElFocusReason] 本身照旧同步给渲染层，
+  /// 该判定只决定 `focusVisible` 这一位；[FocusReason] 本身照旧同步给渲染层，
   /// 焦点事件与 focused / focusWithin 语义与本判定无关。
-  static bool visibleForReason(ElFocusReason reason) => switch (reason) {
-    ElFocusReason.keyboard => true,
-    ElFocusReason.programmatic => _FocusOrigin.keyboardNavigationInFlight,
-    ElFocusReason.pointer => false,
-    ElFocusReason.lifecycle => false,
+  static bool visibleForReason(FocusReason reason) => switch (reason) {
+    FocusReason.keyboard => true,
+    FocusReason.programmatic => _FocusOrigin.keyboardNavigationInFlight,
+    FocusReason.pointer => false,
+    FocusReason.lifecycle => false,
   };
 
   /// 取不到 [View.viewId] 时的兜底桶：登记在这里的视图，任何 View 的指针按下都收环。
@@ -28,7 +28,7 @@ abstract final class _FocusRing {
   ///
   /// 指针按下（同一 View 内任意位置）都要让它们立刻收环：焦点环属于「上一次键盘
   /// 导航」的产物，指针一落地就过期。用「无 View（单个 View 时就是全局）」一条
-  /// 全局路由 + 按 viewId 分桶，而不是每个 ElView 各挂一个 handler，避免监听泄漏
+  /// 全局路由 + 按 viewId 分桶，而不是每个 Div 各挂一个 handler，避免监听泄漏
   /// 和 O(n) 重复分发。
   static final Map<int, Set<VoidCallback>> _owners = <int, Set<VoidCallback>>{};
   static int _ownerCount = 0;

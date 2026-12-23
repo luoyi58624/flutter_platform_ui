@@ -10,8 +10,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: .ltr,
-      child: ElView(
-        style: ElStyle(alignment: .topLeft),
+      child: Div(
+        style: Style(alignment: .topLeft),
         child: child,
       ),
     ),
@@ -23,7 +23,7 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 }
 
 int _selectedTextParticipantCount(WidgetTester tester) {
-  return tester.allRenderObjects.whereType<ElRenderView>().where((render) => (render.content is TextEngine)).where((
+  return tester.allRenderObjects.whereType<RenderDiv>().where((render) => (render.content is TextEngine)).where((
     render,
   ) {
     final range = selectionParticipantOf(render)?.currentSelectionRange;
@@ -37,13 +37,13 @@ void main() {
       const hostKey = ValueKey('selection-text-replacement');
       Widget build(String text) => _app(
         ElDocsSelection(
-          child: ElView(key: hostKey, child: text),
+          child: Div(key: hostKey, child: text),
         ),
       );
 
       await tester.pumpWidget(build('short'));
       final render = tester.allRenderObjects
-          .whereType<ElRenderView>()
+          .whereType<RenderDiv>()
           .where((item) => (item.content is TextEngine))
           .toSet()
           .single;
@@ -70,9 +70,9 @@ void main() {
             child: const Column(
               crossAxisAlignment: .start,
               children: [
-                ElView(child: 'first line of text content'),
-                ElView(child: 'second line of text content'),
-                ElView(child: 'third line of text content'),
+                Div(child: 'first line of text content'),
+                Div(child: 'second line of text content'),
+                Div(child: 'third line of text content'),
               ],
             ),
           ),
@@ -108,23 +108,23 @@ void main() {
       addTearDown(scrollController.dispose);
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 400, height: 200),
+          Div(
+            style: Style(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(
                 controller: scrollController,
                 children: const [
-                  ElView(child: 'row 0 selectable text content'),
-                  ElView(child: 'row 1 selectable text content'),
-                  ElView(child: 'row 2 selectable text content'),
-                  ElView(child: 'row 3 selectable text content'),
-                  ElView(child: 'row 4 selectable text content'),
-                  ElView(child: 'row 5 selectable text content'),
-                  ElView(child: 'row 6 selectable text content'),
-                  ElView(child: 'row 7 selectable text content'),
-                  ElView(child: 'row 8 selectable text content'),
-                  ElView(child: 'row 9 selectable text content'),
+                  Div(child: 'row 0 selectable text content'),
+                  Div(child: 'row 1 selectable text content'),
+                  Div(child: 'row 2 selectable text content'),
+                  Div(child: 'row 3 selectable text content'),
+                  Div(child: 'row 4 selectable text content'),
+                  Div(child: 'row 5 selectable text content'),
+                  Div(child: 'row 6 selectable text content'),
+                  Div(child: 'row 7 selectable text content'),
+                  Div(child: 'row 8 selectable text content'),
+                  Div(child: 'row 9 selectable text content'),
                 ],
               ),
             ),
@@ -162,16 +162,16 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 400, height: 240),
+          Div(
+            style: Style(width: 400, height: 240),
             child: ElDocsSelection(
               child: ElScroll(
                 controller: controller,
                 children: [
                   for (var row = 0; row < 40; row++)
-                    ElView(
+                    Div(
                       key: ValueKey('scroll-contract-row-$row'),
-                      style: const ElStyle(height: 24, fontSize: 14),
+                      style: const Style(height: 24, fontSize: 14),
                       child: '第 $row 行：选区滚动几何缓存正确性文本',
                     ),
                 ],
@@ -205,15 +205,15 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 800, height: 600),
+          Div(
+            style: Style(width: 800, height: 600),
             child: ElDocsSelection(
               child: ElScroll(
                 controller: controller,
                 children: const [
-                  ElView(
+                  Div(
                     key: ValueKey('continuous-text-contract'),
-                    style: ElStyle(fontSize: 14, lineHeight: 1.5),
+                    style: Style(fontSize: 14, lineHeight: 1.5),
                     child:
                         '连续大文本拖选需要沿折行稳定解析端点，并且在指针远离视口边缘时保持滚动位置。'
                         '本段重复用于形成足够多的折行。连续大文本拖选需要沿折行稳定解析端点，并且在指针远离视口边缘时保持滚动位置。'
@@ -234,7 +234,7 @@ void main() {
       await gesture.moveTo(textRect.topLeft + const Offset(600, 90));
       await tester.pump();
 
-      final textRender = tester.renderObject<ElRenderView>(find.byKey(const ValueKey('continuous-text-contract')));
+      final textRender = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('continuous-text-contract')));
       expect(selectionParticipantOf(textRender)?.currentSelectionRange, isNotNull);
       expect(selectionParticipantOf(textRender)?.currentSelectionRange!.isCollapsed, isFalse);
       expect(controller.offset, 0, reason: '指针远离边缘时连续文本拖选不应启动自动滚动');

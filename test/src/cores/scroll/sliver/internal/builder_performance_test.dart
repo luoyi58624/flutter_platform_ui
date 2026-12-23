@@ -65,8 +65,8 @@ void main() {
           work.builds++;
           return _Probe(
             work,
-            child: ElView(
-              style: ElStyle(height: 72),
+            child: Div(
+              style: Style(height: 72),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -124,7 +124,7 @@ void main() {
           'sliver_layout_median_us': work.sliverMicros[work.sliverMicros.length ~/ 2],
         };
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
         controller.dispose();
       }
       // 计数是稳定回归门槛；无头 debug 的墙钟结果只用于同环境对照，不冒充设备帧时间。

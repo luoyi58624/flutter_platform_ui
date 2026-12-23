@@ -1,14 +1,14 @@
 part of 'engine.dart';
 
-/// 为 ElView 的普通字符串和非交互叶子 TextSpan 提供可更新的显示文本。
+/// 为 Div 的普通字符串和非交互叶子 TextSpan 提供可更新的显示文本。
 ///
 /// 在 WidgetsFlutterBinding 初始化后安装。策略属于整个 isolate，而不是某个页面：
 /// 即使节点不可见，已挂载的文字也可能传入插件。远程服务应由应用明确授权并限定来源。
-abstract interface class ElTextResolver {
+abstract interface class TextResolver {
   /// 当前策略。换语言或过滤规则时换实例，赋 null 还原原文；现有节点在帧前统一刷新。
-  static ElTextResolver? get instance => _TextResolution.current;
+  static TextResolver? get instance => _TextResolution.current;
 
-  static set instance(ElTextResolver? value) => _TextResolution.replace(value);
+  static set instance(TextResolver? value) => _TextResolution.replace(value);
 
   /// 同步查找原文的显示值；null 表示跳过。异步结果可先返回原文，再发布译文。
   ///
@@ -19,7 +19,7 @@ abstract interface class ElTextResolver {
 
 /// 全局策略只在更换时扫描标准渲染根。常规回包仅保存本帧真正通知过的绑定。
 abstract final class _TextResolution {
-  static ElTextResolver? current;
+  static TextResolver? current;
   static int generation = 0;
   static bool _rescan = false;
   static bool _scheduled = false;
@@ -51,7 +51,7 @@ abstract final class _TextResolution {
     semanticsIdentifier: span.semanticsIdentifier,
   );
 
-  static void replace(ElTextResolver? value) {
+  static void replace(TextResolver? value) {
     if (identical(current, value)) return;
     current = value;
     generation++;
@@ -75,7 +75,7 @@ abstract final class _TextResolution {
       final targets = <TextEngine>[];
       final documents = <RenderObject>[];
       void visit(RenderObject node) {
-        if (node case ElRenderView(content: final TextEngine engine)) targets.add(engine);
+        if (node case RenderDiv(content: final TextEngine engine)) targets.add(engine);
         if (node is SelectionParticipantRegistrar) documents.add(node);
         node.visitChildren(visit);
       }
@@ -101,7 +101,7 @@ abstract final class _TextResolution {
   static void reportError() {
     // 第三方异常及其调用栈可能含有原文或凭据，不将它们交给全局日志。
     FlutterError.reportError(
-      FlutterErrorDetails(library: 'ElTextResolver', exception: FlutterError('文本解析器调用失败，已忽略该结果。')),
+      FlutterErrorDetails(library: 'TextResolver', exception: FlutterError('文本解析器调用失败，已忽略该结果。')),
     );
   }
 }

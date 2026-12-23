@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/painting.dart' as flutter show BoxShadow;
 
 import 'package:base_ui/base_ui.dart';
 
@@ -41,7 +42,7 @@ class ElAndroidRefresher extends ElRefresher {
     return _RefreshIndicator(
       snapshot: snapshot,
       distanceToTrigger: distanceToTrigger,
-      color: color ?? ElView.of(context).getVar<Color>(ElThemeType.primary) ?? const Color(0xff409eff),
+      color: color ?? Div.of(context).getVar<Color>(ElThemeType.primary) ?? const Color(0xff409eff),
       bgColor: bgColor ?? const Color(0xfffafafa),
     );
   }
@@ -68,7 +69,7 @@ class _RefreshIndicator extends StatelessWidget {
 
   Widget _buildIndicator(ElRefreshSnapshot snapshot) {
     if (snapshot.status == null) {
-      return const ElView(style: ElStyle(width: 0, height: 0));
+      return const Div(style: Style(width: 0, height: 0));
     }
 
     // 官方 moveSpinner() 逐式复刻。
@@ -91,20 +92,20 @@ class _RefreshIndicator extends StatelessWidget {
     final endTrim = canceling ? 0.0 : _kMaxProgressAngle * adjusted.clamp(0.0, 1.0);
     final ringRotation = canceling ? 0.0 : (-0.25 + 0.4 * adjusted + tensionPercent * 2) * 0.5;
 
-    return ElView(
-      style: const ElStyle(alignment: Alignment.topCenter, pointerEvents: .none),
-      child: ElView(
-        style: ElStyle(
+    return Div(
+      style: const Style(alignment: Alignment.topCenter, pointerEvents: .none),
+      child: Div(
+        style: Style(
           width: _kCircleDiameter,
           height: _kCircleDiameter,
           bgColor: bgColor,
           borderRadius: .all(Radius.circular(_kCircleDiameter / 2)),
-          boxShadow: [BoxShadow(color: const Color(0x2e000000), blurRadius: 5, offset: const Offset(0, 2))],
+          boxShadow: [flutter.BoxShadow(color: const Color(0x2e000000), blurRadius: 5, offset: const Offset(0, 2))],
           transform: .matrix(scale, 0, 0, scale, 0, travel),
           alignment: .center,
         ),
-        child: ElView(
-          style: ElStyle(
+        child: Div(
+          style: Style(
             opacity: snapshot.status == ElRefreshIndicatorStatus.drag || canceling ? 0.3 : 1.0,
             transition: const [.all(Duration(milliseconds: 300))],
           ),
@@ -173,25 +174,25 @@ class _AndroidRefreshSpinnerState extends State<_AndroidRefreshSpinner> {
         },
       );
     }
-    return ElView(
-      style: ElStyle(width: _kCircleDiameter, height: _kCircleDiameter),
-      child: ElView(
-        style: ElStyle(alignment: Alignment.center),
+    return Div(
+      style: Style(width: _kCircleDiameter, height: _kCircleDiameter),
+      child: Div(
+        style: Style(alignment: Alignment.center),
         child: ring,
       ),
     );
   }
 
   Widget _ring([double? value, double turns = -.25, double arrowScale = 0]) {
-    return ElView(
-      style: ElStyle(transform: ElTransform.rotate((turns + .25) * 2 * math.pi)),
+    return Div(
+      style: Style(transform: Transform.rotate((turns + .25) * 2 * math.pi)),
       child: ElProgressView.circle(
         color: widget.color,
         value: value,
         max: 1,
         duration: Duration.zero,
         strokeWidth: _kStrokeWidth,
-        style: const ElStyle(width: 20, height: 20, borderRadius: BorderRadius.zero),
+        style: const Style(width: 20, height: 20, borderRadius: BorderRadius.zero),
         foregroundPainter: arrowScale > 0 ? _Arrow(widget.color, value!, arrowScale) : null,
       ),
     );

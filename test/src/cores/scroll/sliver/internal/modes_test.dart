@@ -34,8 +34,8 @@ class _CellState extends State<_Cell> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: widget.index,
-    builder: (_, index, _) => ElView(
-      style: ElStyle(height: 30.0 + index % 3 * 20),
+    builder: (_, index, _) => Div(
+      style: Style(height: 30.0 + index % 3 * 20),
       child: ElText('item $index', textDirection: TextDirection.ltr),
     ),
   );
@@ -72,7 +72,7 @@ class _KeptState extends State<_Kept> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return ElView(style: ElStyle(height: 50), child: ElText('kept'));
+    return Div(style: Style(height: 50), child: ElText('kept'));
   }
 }
 
@@ -91,12 +91,12 @@ void main() {
           builder: (_, constraints) => index == 0
               ? ValueListenableBuilder<double>(
                   valueListenable: height,
-                  builder: (_, value, _) => ElView(
-                    style: ElStyle(height: value),
+                  builder: (_, value, _) => Div(
+                    style: Style(height: value),
                     child: ElText('row 0'),
                   ),
                 )
-              : ElView(style: ElStyle(height: 40), child: ElText('row $index')),
+              : Div(style: Style(height: 40), child: ElText('row $index')),
         );
       }
 
@@ -198,7 +198,7 @@ void main() {
         await tester.pump();
         expect(find.elText('item 0'), findsOneWidget);
         expect(tester.getTopLeft(find.elText('item 0')).dy, closeTo(0, .01));
-        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
         expect(log.disposed, log.created);
       });
     }
@@ -210,15 +210,11 @@ void main() {
         _size(tester);
         final controller = ScrollController();
         addTearDown(controller.dispose);
-        Widget item(BuildContext context, int index) =>
-            ElView(style: ElStyle(height: 50), child: ElText('cell $index'));
+        Widget item(BuildContext context, int index) => Div(style: Style(height: 50), child: ElText('cell $index'));
         Widget recycled(BuildContext context, ValueListenable<int> index) =>
             ValueListenableBuilder<int>(valueListenable: index, builder: (context, value, _) => item(context, value));
         Widget content(bool enabled) {
-          final children = List.generate(
-            3,
-            (index) => ElView(style: ElStyle(height: 50), child: ElText('cell $index')),
-          );
+          final children = List.generate(3, (index) => Div(style: Style(height: 50), child: ElText('cell $index')));
           return switch ((kind, mode)) {
             ('list', 'children') => ElSliverList(
               addRepaintBoundaries: enabled,
@@ -322,7 +318,7 @@ void main() {
       final sliver = ElSliverList.builder(
         itemCount: 100,
         addAutomaticKeepAlives: keepAlive,
-        itemBuilder: (_, index) => index == 0 ? _Kept() : ElView(style: ElStyle(height: 50)),
+        itemBuilder: (_, index) => index == 0 ? _Kept() : Div(style: Style(height: 50)),
       );
       await tester.pumpWidget(_host(sliver, controller));
       final state = tester.state<_KeptState>(find.byType(_Kept));
@@ -352,9 +348,9 @@ void main() {
       _host(
         ElSliverList.separated(
           itemCount: 3,
-          itemBuilder: (_, i) => ElView(style: ElStyle(height: 30), child: ElText('row $i')),
-          separatorBuilder: (_, i) => ElView(
-            style: ElStyle(height: 7.0 + i),
+          itemBuilder: (_, i) => Div(style: Style(height: 30), child: ElText('row $i')),
+          separatorBuilder: (_, i) => Div(
+            style: Style(height: 7.0 + i),
             child: ElText('separator $i'),
           ),
         ),
@@ -377,7 +373,7 @@ void main() {
         itemCount: ids.length,
         findChildIndexCallback: (key) => ids.indexOf((key as ValueKey<int>).value),
         itemBuilder: (_, i) =>
-            ids[i] == 0 ? _Kept(key: ValueKey(0)) : ElView(key: ValueKey(ids[i]), style: ElStyle(height: 50)),
+            ids[i] == 0 ? _Kept(key: ValueKey(0)) : Div(key: ValueKey(ids[i]), style: Style(height: 50)),
       ),
       controller,
     );

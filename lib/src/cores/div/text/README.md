@@ -1,6 +1,6 @@
 # 文本内核
 
-本目录承载 `ElView` 自绘文本与行内组件，普通 Widget 子树仍由 Element 管理。
+本目录承载 `Div` 自绘文本与行内组件，普通 Widget 子树仍由 Element 管理。
 
 | 文件 | 职责 |
 | --- | --- |
@@ -8,18 +8,18 @@
 | `resolver.dart` | 可选的显示策略、结果订阅、帧前合并和运行时切换 |
 | `selection.dart` | 文档选区参与者、范围与边界查询、文本快照、端点几何、选中绘制和缓存 |
 | `binding.dart` | 文本环境监听与行内 Widget 的 Element 绑定 |
-| `painter.dart` | 公开的 `ElTextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
+| `painter.dart` | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
 | `style_adapter.dart` | 文本样式转换、Span 样式合并及与编辑器共用的选中覆盖层样式 |
 
-## ElTextResolver
+## TextResolver
 
-安装一次，全局生效。现有 `ElView(child: 'Submit')` 和 `ElText('Submit')` 不必改写。
+安装一次，全局生效。现有 `Div(child: 'Submit')` 和 `ElText('Submit')` 不必改写。
 
 ```dart
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart';
 
-final class Dictionary implements ElTextResolver {
+final class Dictionary implements TextResolver {
   final submit = ValueNotifier('Submit');
 
   @override
@@ -29,8 +29,8 @@ final class Dictionary implements ElTextResolver {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final dictionary = Dictionary();
-  ElTextResolver.instance = dictionary;
-  runApp(const Directionality(textDirection: TextDirection.ltr, child: ElView(child: 'Submit')));
+  TextResolver.instance = dictionary;
+  runApp(const Directionality(textDirection: TextDirection.ltr, child: Div(child: 'Submit')));
   // 也可以在异步任务完成后更新同一个结果源。
   dictionary.submit.value = '提交';
 }
@@ -41,20 +41,20 @@ void main() {
   显式朗读名不改写。换行或截断仍由原组件的约束决定。
 - **范围。** 支持非空字符串和普通无子项、无识别器、无进入/退出回调、无独立语义标签或逐字朗读的
   `TextSpan`。图标、数字、任意对象、混排、`ElText.rich`、原生 Flutter 文本和编辑器正文直接跳过。
-  行内独立的 ElView 仍按自身声明判断。
+  行内独立的 Div 仍按自身声明判断。
 - **生命周期。** 插件同步返回缓存或占位结果，不在解析中阻塞、改全局策略或通知其他节点。
-  应用切换语言时替换实例，关闭时赋 `ElTextResolver.instance = null`。切换会在帧前遍历标准渲染根；
+  应用切换语言时替换实例，关闭时赋 `TextResolver.instance = null`。切换会在帧前遍历标准渲染根；
   自建离屏树重挂时再校准。插件拥有监听源，要等最后一名监听者离开再释放，并防止旧请求写回新结果。
 - **选区。** 显示值整串替换时，落在该文本内的选区端点分别回到 0，跨越的中间段保持选中；
   全选覆盖完整新内容。离屏快照和拖选见[文档选择](../../selection/README.md)。
 - **隐私。** 作用域是整个 isolate，不限可见区域，也无法仅凭字符串判断来源。引擎不联网；
   使用远程插件前应明确授权、限制允许发送的内容。参见[离线和 Google 翻译示例](../../../../../../../../element_plus/examples/translation_example/README.md)。
 
-## ElTextPainter
+## TextPainter
 
-文本引擎、编辑器行与占位文字共用 `ElTextPainter`，它在 `TextPainter` 之上补充三项能力：
+文本引擎、编辑器行与占位文字共用 `TextPainter`，它在 `TextPainter` 之上补充三项能力：
 
-- `fontWeightResolver`：每次 `setText` 按根样式的数字字重查询 Android 系统映射。缺档时保留原文，原文显式指定的 `wght` 通过样式继承覆盖默认值。可直接替换回调、赋 `null` 关闭，或赋回 `ElTextPainter.defaultFontWeightResolver` 恢复。策略变化后需重新提交原始文本。
+- `fontWeightResolver`：每次 `setText` 按根样式的数字字重查询 Android 系统映射。缺档时保留原文，原文显式指定的 `wght` 通过样式继承覆盖默认值。可直接替换回调、赋 `null` 关闭，或赋回 `TextPainter.defaultFontWeightResolver` 恢复。策略变化后需重新提交原始文本。
 - `selectionOverlay` / `paintWithSelection`：选中字色覆盖层复制全部段落参数、占位尺寸和
   上次排版约束，只替换前景色并清除文字背景。文本、段落参数、占位尺寸或约束变化时自动作废，
   字色不变则复用。绘制顺序为选区外正文、选区背景、选区内覆盖层。
@@ -73,7 +73,7 @@ void main() {
 通过 `paintWithSelection` 绘制文本、选区背景和选中覆盖层，渐变文字经由其单层绘制回调实现。
 选择手势、自动滚动、句柄和菜单仍由 `internal/views/selection/` 的公共运行时负责。
 
-选区背景使用直角色带，背景色与选中文字色读取继承后的 `ElStyle.onSelection`。
+选区背景使用直角色带，背景色与选中文字色读取继承后的 `Style.onSelection`。
 
 选中的真实换行与跨成员的段落换行补一个正文空格宽的色块，空行也保留窄标记。
 段落换行由文档发布独立绘制标记，范围相同而该标记变化时仍重绘并更新矩形缓存。

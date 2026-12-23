@@ -13,7 +13,7 @@ Widget _host(Widget child, {bool bold = false, Size size = Size.zero}) => Direct
 );
 
 TextSpan _plain(WidgetTester tester, Key key) =>
-    (((tester.renderObject<ElRenderView>(find.byKey(key)).content as TextEngine?)?.painterForTest.text) as TextSpan);
+    (((tester.renderObject<RenderDiv>(find.byKey(key)).content as TextEngine?)?.painterForTest.text) as TextSpan);
 
 List<TextSpan> _runs(InlineSpan span) {
   final result = <TextSpan>[];
@@ -28,14 +28,14 @@ void main() {
   testWidgets('文本环境监听粗体，父级不重建，切换只覆盖 fontWeight 并保留局部字体轴', (tester) async {
     final key = UniqueKey();
     var leafBuilds = 0;
-    final tree = ElView(
-      style: ElStyle(alignment: .topLeft),
+    final tree = Div(
+      style: Style(alignment: .topLeft),
       child: Builder(
         builder: (context) {
           leafBuilds++;
-          return ElView(
+          return Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               fontWeight: .w300,
               fontVariationSettings: [FontVariation('wght', 320), FontVariation('wdth', 90)],
             ),
@@ -65,9 +65,9 @@ void main() {
     final axes = [FontVariation('wght', 590), FontVariation('wdth', 90)];
     final tree = Column(
       children: [
-        ElView(
+        Div(
           key: viewKey,
-          style: ElStyle(fontWeight: .w300, fontVariationSettings: axes),
+          style: Style(fontWeight: .w300, fontVariationSettings: axes),
           child: '显式字重',
         ),
         ElText(
@@ -94,11 +94,11 @@ void main() {
     final nativeKey = UniqueKey();
     final recognizer = TapGestureRecognizer()..onTap = () {};
     addTearDown(recognizer.dispose);
-    final tree = ElView(
-      style: ElStyle(fontWeight: .w300, alignment: .topLeft),
+    final tree = Div(
+      style: Style(fontWeight: .w300, alignment: .topLeft),
       child: Column(
         children: [
-          ElView(
+          Div(
             key: richKey,
             child: [
               '普通',
@@ -113,7 +113,7 @@ void main() {
               ),
             ],
           ),
-          ElView(key: iconKey, child: IconsForTest.icon),
+          Div(key: iconKey, child: IconsForTest.icon),
           MediaQuery(
             data: MediaQueryData(boldText: false),
             child: ElText(
@@ -126,7 +126,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(_host(tree, bold: true));
-    final render = tester.renderObject<ElRenderView>(find.byKey(richKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(richKey));
     final runs = _runs(((render.content as TextEngine?)?.painterForTest.text)!);
     expect(runs.singleWhere((span) => span.text == '普通').style!.fontWeight, FontWeight.bold);
     expect(runs.singleWhere((span) => span.text == '内联').style!.fontWeight, FontWeight.w100);
@@ -142,11 +142,11 @@ void main() {
 
   testWidgets('独立图标不因粗体开关重新排版', (tester) async {
     final key = UniqueKey();
-    final tree = ElView(
-      child: ElView(key: key, child: IconsForTest.icon),
+    final tree = Div(
+      child: Div(key: key, child: IconsForTest.icon),
     );
     await tester.pumpWidget(_host(tree));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final layouts = (((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
     await tester.pumpWidget(_host(tree, bold: true));
     expect((((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0), layouts);
@@ -154,25 +154,25 @@ void main() {
 
   testWidgets('GlobalKey 从继承节点变为根后开始监听系统粗体', (tester) async {
     final key = GlobalKey();
-    final leaf = ElView(key: key, child: '根切换');
-    await tester.pumpWidget(_host(ElView(child: leaf), bold: true));
+    final leaf = Div(key: key, child: '根切换');
+    await tester.pumpWidget(_host(Div(child: leaf), bold: true));
     expect(_plain(tester, key).style!.fontWeight, FontWeight.bold);
     await tester.pumpWidget(_host(leaf));
     expect(_plain(tester, key).style!.fontWeight, isNot(FontWeight.bold));
     await tester.pumpWidget(_host(leaf, bold: true));
     expect(_plain(tester, key).style!.fontWeight, FontWeight.bold);
-    await tester.pumpWidget(_host(ElView(child: leaf)));
+    await tester.pumpWidget(_host(Div(child: leaf)));
     expect(_plain(tester, key).style!.fontWeight, isNot(FontWeight.bold));
   });
 
   testWidgets('GlobalKey 在不同继承根之间移动后重新继承粗体', (tester) async {
     final key = GlobalKey();
-    final leaf = ElView(key: key, child: '移动');
+    final leaf = Div(key: key, child: '移动');
     Widget tree(bool left) => Row(
       textDirection: .ltr,
       children: [
-        _host(ElView(child: left ? leaf : null), bold: true),
-        _host(ElView(child: left ? null : leaf)),
+        _host(Div(child: left ? leaf : null), bold: true),
+        _host(Div(child: left ? null : leaf)),
       ],
     );
     await tester.pumpWidget(tree(true));

@@ -1,6 +1,8 @@
+import 'package:flutter/animation.dart' show Animation;
+
 import '../../components/index.dart' show ElComponentProvider;
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElView, ElStyle, ElTransform;
+import '../div/index.dart' show Div, Style, Transform;
 import '../menu/index.dart' show ElMenu, ElMenuItem, ElMenuStyle;
 import '../popup/hover_intent.dart' show ElHoverIntent;
 import '../popup/index.dart' show ElPopup, ElPopupState, ElPopupTrigger;
@@ -58,10 +60,10 @@ class const ElContextMenu({
       : const _MobileContextMenuTransition();
 
   /// 面板在屏幕边缘翻转后，仍从靠近指针的角展开。
-  static Widget _frame(BuildContext context, Widget child, {required double scale, required double opacity}) => ElView(
-    style: ElStyle(
+  static Widget _frame(BuildContext context, Widget child, {required double scale, required double opacity}) => Div(
+    style: Style(
       opacity: opacity,
-      transform: ElTransform.scale(scale),
+      transform: Transform.scale(scale),
       transformOrigin:
           ElPopup.watch(context)?.geometry?.origin ?? AlignmentDirectional.topStart.resolve(Directionality.of(context)),
     ),
@@ -89,7 +91,7 @@ class const ElContextMenu({
   Widget _buildMenu(BuildContext context) {
     final items = menus;
     if (items == null || items.isEmpty) {
-      return const ElView(style: ElStyle(width: 0, height: 0));
+      return const Div(style: Style(width: 0, height: 0));
     }
     return ElMenu(
       items: items,

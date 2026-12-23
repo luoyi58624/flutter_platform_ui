@@ -2,12 +2,12 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
-/// 取消 ElEvent 已接管右键对应的浏览器菜单。
+/// 取消 Event 已接管右键对应的浏览器菜单。
 abstract final class WebContextMenu {
   static var _installed = false;
   static var _claimed = false;
 
-  /// 取消与 ElEvent 已接管的右键按下对应的浏览器菜单。
+  /// 取消与 Event 已接管的右键按下对应的浏览器菜单。
   static void suppress() {
     if (!_installed) {
       _install();

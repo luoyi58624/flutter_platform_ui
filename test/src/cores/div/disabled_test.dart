@@ -9,21 +9,21 @@ void main() {
     const key = ValueKey('disabled-style-only');
     Widget tree(bool disabled) => Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
+      child: Div(
         key: key,
         disabled: disabled,
         selected: true,
-        style: const ElStyle(
+        style: const Style(
           width: 100,
           height: 40,
-          onSelected: ElStyle(bgColor: Color(0xFF000000)),
-          onDisabled: ElStyle(bgColor: Color(0xFFFFFFFF)),
+          onSelected: Style(bgColor: Color(0xFF000000)),
+          onDisabled: Style(bgColor: Color(0xFFFFFFFF)),
         ),
       ),
     );
 
     await tester.pumpWidget(tree(true));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
     expect(render.internalStateHas(ViewState.selected), isTrue);
     expect(EventDispatcher.of(render), isNull);
@@ -40,20 +40,20 @@ void main() {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
+        child: Div(
           key: key,
           disabled: true,
-          event: ElEvent(),
-          style: ElStyle(
+          event: Event(),
+          style: Style(
             width: 100,
             height: 40,
             bgColor: Color(0xFF000000),
-            onDisabled: ElStyle(bgColor: Color(0xFFFFFFFF)),
+            onDisabled: Style(bgColor: Color(0xFFFFFFFF)),
           ),
         ),
       ),
     );
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.disabled, isTrue);
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
 
@@ -68,17 +68,17 @@ void main() {
   testWidgets('复用同一事件对象切换禁用，取消旧按压且重新启用后可点击', (tester) async {
     const key = ValueKey('disabled-shared-event');
     var taps = 0, cancels = 0, longPresses = 0;
-    final event = ElEvent(onTap: (_) => taps++, onTapCancel: (_) => cancels++, onLongPress: (_) => longPresses++);
+    final event = Event(onTap: (_) => taps++, onTapCancel: (_) => cancels++, onLongPress: (_) => longPresses++);
     Widget tree(bool disabled) => Directionality(
       textDirection: TextDirection.ltr,
       child: TestFrame(
         alignment: Alignment.topLeft,
-        child: ElView(key: key, disabled: disabled, event: event, style: const ElStyle(width: 100, height: 40)),
+        child: Div(key: key, disabled: disabled, event: event, style: const Style(width: 100, height: 40)),
       ),
     );
 
     await tester.pumpWidget(tree(false));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final dispatcher = EventDispatcher.of(render)!;
     final gesture = await tester.startGesture(tester.getCenter(find.byKey(key)));
     await tester.pumpWidget(tree(true));
@@ -99,13 +99,13 @@ void main() {
   testWidgets('同时禁用并替换事件时，由旧事件结清取消通知', (tester) async {
     const key = ValueKey('disabled-replace-event');
     var oldCancels = 0, newCancels = 0;
-    final oldEvent = ElEvent(onTap: (_) {}, onTapCancel: (_) => oldCancels++);
-    final newEvent = ElEvent(onTap: (_) {}, onTapCancel: (_) => newCancels++);
-    Widget tree(bool disabled, ElEvent event) => Directionality(
+    final oldEvent = Event(onTap: (_) {}, onTapCancel: (_) => oldCancels++);
+    final newEvent = Event(onTap: (_) {}, onTapCancel: (_) => newCancels++);
+    Widget tree(bool disabled, Event event) => Directionality(
       textDirection: TextDirection.ltr,
       child: TestFrame(
         alignment: Alignment.topLeft,
-        child: ElView(key: key, disabled: disabled, event: event, style: const ElStyle(width: 100, height: 40)),
+        child: Div(key: key, disabled: disabled, event: event, style: const Style(width: 100, height: 40)),
       ),
     );
 
@@ -114,7 +114,7 @@ void main() {
     await tester.pumpWidget(tree(true, newEvent));
     await gesture.up();
     expect((oldCancels, newCancels), (1, 0));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.event, same(newEvent));
     expect(EventDispatcher.of(render)!.disabled, isTrue);
   });

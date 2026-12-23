@@ -72,10 +72,10 @@ enum _Entry {
 
   Widget icon(double size) {
     if (this == wallpaper) {
-      return ElView(
-        style: ElStyle(width: size, height: size, alignment: .center),
-        child: ElView(
-          style: ElStyle(
+      return Div(
+        style: Style(width: size, height: size, alignment: .center),
+        child: Div(
+          style: Style(
             width: size * .92,
             height: size * .55,
             bgColor: const Color(0xffffffff),

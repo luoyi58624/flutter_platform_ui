@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 import 'package:base_ui/src/cores/div/event/dispatcher.dart' show EventDispatcher;
@@ -13,8 +13,8 @@ void main() {
     addTearDown(host.dispose);
     final phases = <String>[];
 
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onPointerDown: (_) => phases.add('pointerDown'),
       onDragDown: (_) => phases.add('dragDown'),
       onTapDown: (_) => phases.add('tapDown'),
@@ -85,8 +85,8 @@ void main() {
     addTearDown(host.dispose);
     final phases = <String>[];
 
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 100),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 100),
       onPointerDown: (_) => phases.add('pointerDown'),
       onTapDown: (_) => phases.add('tapDown'),
       onPointerCancel: (_) => phases.add('pointerCancel'),

@@ -9,17 +9,17 @@ import '../../../support/layout.dart';
 
 const _light = Color(0xFFFFFFFF);
 const _dark = Color(0xFF000000);
-const _darkStyle = ElStyle(
+const _darkStyle = Style(
   width: 40,
   height: 20,
   bgColor: _light,
-  onDark: ElStyle(bgColor: _dark),
+  onDark: Style(bgColor: _dark),
 );
 
 Widget _host(Widget child) => Directionality(textDirection: .ltr, child: child);
 
 Color? _background(WidgetTester tester, Key key) =>
-    tester.renderObject<ElRenderView>(find.byKey(key)).committedResolvedStyle.box.bgColor;
+    tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle.box.bgColor;
 
 InheritedElement _scopeAbove(WidgetTester tester, Key key, String scopeType) {
   InheritedElement? scope;
@@ -50,24 +50,24 @@ void main() {
     const smKey = ValueKey('sm');
     await tester.pumpWidget(
       _host(
-        ElThemeMode(
-          data: ElThemeModeData(brightness: .light),
-          child: ElBreakpoint(
+        ThemeModeProvider(
+          data: ThemeModeData(brightness: .light),
+          child: BreakpointProvider(
             child: Column(
               children: [
-                ElView(
+                Div(
                   key: plainKey,
-                  style: ElStyle(width: 10, height: 10, color: _dark),
+                  style: Style(width: 10, height: 10, color: _dark),
                 ),
-                ElView(
+                Div(
                   key: darkKey,
-                  style: ElStyle(
-                    onHover: ElStyle(onDark: ElStyle(bgColor: _dark)),
+                  style: Style(
+                    onHover: Style(onDark: Style(bgColor: _dark)),
                   ),
                 ),
-                ElView(
+                Div(
                   key: smKey,
-                  style: ElStyle(sm: ElStyle(bgColor: _dark)),
+                  style: Style(sm: Style(bgColor: _dark)),
                 ),
               ],
             ),
@@ -86,7 +86,9 @@ void main() {
       reason: '嵌套在 onHover 内的 dark 也要订阅明暗。',
     );
     expect((depends(smKey, theme), depends(smKey, breakpoint)), (false, true));
-    expect(breakpoint.getDependencies(tester.element(find.byKey(smKey))), {ElBreakpoint.smBit}, reason: '只登记样式声明的档位。');
+    expect(breakpoint.getDependencies(tester.element(find.byKey(smKey))), {
+      BreakpointProvider.smBit,
+    }, reason: '只登记样式声明的档位。');
   });
 
   testWidgets('声明 dark 的视图按作用域时长和曲线过渡', (tester) async {
@@ -98,9 +100,9 @@ void main() {
         StatefulBuilder(
           builder: (_, setState) {
             update = setState;
-            return ElThemeMode(
-              data: ElThemeModeData(brightness: brightness, duration: const Duration(milliseconds: 200)),
-              child: const ElView(key: key, style: _darkStyle),
+            return ThemeModeProvider(
+              data: ThemeModeData(brightness: brightness, duration: const Duration(milliseconds: 200)),
+              child: const Div(key: key, style: _darkStyle),
             );
           },
         ),
@@ -126,16 +128,16 @@ void main() {
         StatefulBuilder(
           builder: (_, setState) {
             update = setState;
-            return ElThemeMode(
-              data: ElThemeModeData(brightness: brightness, duration: const Duration(milliseconds: 300)),
+            return ThemeModeProvider(
+              data: ThemeModeData(brightness: brightness, duration: const Duration(milliseconds: 300)),
               child: Builder(
-                builder: (context) => ElView(
+                builder: (context) => Div(
                   key: key,
                   // 视图本身不声明 dark，也没有 transition。
-                  style: ElStyle(
+                  style: Style(
                     width: 40,
                     height: 20,
-                    bgColor: override ?? (ElThemeMode.isDark(context) ? _dark : _light),
+                    bgColor: override ?? (ThemeModeProvider.isDark(context) ? _dark : _light),
                   ),
                 ),
               ),
@@ -162,7 +164,7 @@ void main() {
     const key = ValueKey('platform');
     tester.platformDispatcher.platformBrightnessTestValue = .dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await tester.pumpWidget(_host(const ElView(key: key, style: _darkStyle)));
+    await tester.pumpWidget(_host(const Div(key: key, style: _darkStyle)));
     expect(_background(tester, key), _dark);
 
     tester.platformDispatcher.platformBrightnessTestValue = .light;
@@ -170,16 +172,16 @@ void main() {
     expect(_background(tester, key), _light);
   });
 
-  testWidgets('浮层捕获打开位置的主题后，ElView 按捕获的明暗解析', (tester) async {
+  testWidgets('浮层捕获打开位置的主题后，Div 按捕获的明暗解析', (tester) async {
     const key = ValueKey('captured');
     late Widget captured;
     await tester.pumpWidget(
       _host(
-        ElThemeMode(
-          data: ElThemeModeData(brightness: .dark),
+        ThemeModeProvider(
+          data: ThemeModeData(brightness: .dark),
           child: Builder(
             builder: (context) {
-              captured = InheritedTheme.captureAll(context, const ElView(key: key, style: _darkStyle));
+              captured = InheritedTheme.captureAll(context, const Div(key: key, style: _darkStyle));
               return const TestBox(width: 0, height: 0);
             },
           ),
@@ -188,8 +190,8 @@ void main() {
     );
     await tester.pumpWidget(
       _host(
-        ElThemeMode(
-          data: ElThemeModeData(brightness: .light),
+        ThemeModeProvider(
+          data: ThemeModeData(brightness: .light),
           child: captured,
         ),
       ),
@@ -202,23 +204,23 @@ void main() {
     Widget build(bool moved) => _host(
       Row(
         children: [
-          ElThemeMode(
-            data: ElThemeModeData(brightness: .light),
-            child: moved ? const TestBox(width: 0, height: 0) : ElView(key: key, style: _darkStyle),
+          ThemeModeProvider(
+            data: ThemeModeData(brightness: .light),
+            child: moved ? const TestBox(width: 0, height: 0) : Div(key: key, style: _darkStyle),
           ),
-          ElThemeMode(
-            data: ElThemeModeData(brightness: .dark),
-            child: moved ? ElView(key: key, style: _darkStyle) : const TestBox(width: 0, height: 0),
+          ThemeModeProvider(
+            data: ThemeModeData(brightness: .dark),
+            child: moved ? Div(key: key, style: _darkStyle) : const TestBox(width: 0, height: 0),
           ),
         ],
       ),
     );
     await tester.pumpWidget(build(false));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(_background(tester, key), _light);
 
     await tester.pumpWidget(build(true));
-    expect(tester.renderObject<ElRenderView>(find.byKey(key)), same(render));
+    expect(tester.renderObject<RenderDiv>(find.byKey(key)), same(render));
     expect(_background(tester, key), _dark);
   });
 
@@ -234,14 +236,14 @@ void main() {
             return TestFrame(
               child: TestBox(
                 width: 500,
-                child: ElBreakpoint.container(
-                  data: const ElBreakpointData(),
-                  child: ElView(
+                child: BreakpointProvider.container(
+                  data: const BreakpointData(),
+                  child: Div(
                     key: key,
-                    style: ElStyle(
+                    style: Style(
                       height: 20,
                       bgColor: _light,
-                      sm: declare ? const ElStyle(bgColor: _dark) : null,
+                      sm: declare ? const Style(bgColor: _dark) : null,
                     ),
                   ),
                 ),

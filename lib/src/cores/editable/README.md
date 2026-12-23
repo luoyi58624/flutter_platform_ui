@@ -80,7 +80,7 @@ Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，�
 - 选择手势、自动滚动和附属控件复用 `../selection/` 的公共设施。
   编辑器连续色带由 `rendering/layout.dart` 收集可见行并统一绘制，
   圆角轮廓工具保留在 `../selection/core/selection_path.dart`，由内核
-  `selectionRadius` getter 控制，缺省为 0；不从 `ElStyle` 读取。绘制不管理选择会话。
+  `selectionRadius` getter 控制，缺省为 0；不从 `Style` 读取。绘制不管理选择会话。
 
 `enabledSelectionHandles`、`enabledMagnifier`、`enabledSelectionToolbar` 和 `enabledContextMenu` 分别控制反馈。外观统一通过 `ElComponents` 取得，见 [共用反馈控件](../selection/README.md#独立使用反馈控件)。
 

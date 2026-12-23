@@ -51,10 +51,10 @@ void main() {
       WidgetsApp(
         color: const Color(0xffffffff),
         builder: (context, _) => Overlay.wrap(
-          child: ElView(
-            style: const ElStyle(alignment: .center),
-            child: ElView(
-              style: const ElStyle(width: 186),
+          child: Div(
+            style: const Style(alignment: .center),
+            child: Div(
+              style: const Style(width: 186),
               child: ElFloatingToolbar(
                 items: List.generate(6, (i) => ElMenuItem(title: '按钮$i', onPressed: () => selected = i)),
               ),
@@ -67,7 +67,7 @@ void main() {
     final bar = find.byType(ElFloatingToolbar);
     expect(tester.getSize(bar).height, 42);
     final surface = tester
-        .widgetList<ElView>(find.descendant(of: bar, matching: find.byType(ElView)))
+        .widgetList<Div>(find.descendant(of: bar, matching: find.byType(Div)))
         .singleWhere((view) => view.style?.backdropFilter != null);
     expect(surface.style?.bgColor, const Color(0xeafdfdfd));
     expect(surface.style?.borderRadius, BorderRadius.circular(10));

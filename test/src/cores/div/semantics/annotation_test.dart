@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:base_ui/src/cores/div/semantics/render_semantics.dart';
 
 SemanticsConfiguration _configuration(
-  ElSemantics? semantics, {
+  Semantics? semantics, {
   String? label,
   TextDirection direction = TextDirection.ltr,
   bool includeFocus = false,
@@ -39,7 +39,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('共享声明保留各次查询的方向，并复用已转换的属性文本', () {
-    final declaration = ElSemantics(label: '内容', hint: '提示');
+    final declaration = Semantics(label: '内容', hint: '提示');
     final first = _configuration(declaration);
     final second = _configuration(declaration, direction: TextDirection.rtl);
     expect(first.textDirection, TextDirection.ltr);
@@ -52,7 +52,7 @@ void main() {
     final calls = <String>[];
     TextSelection? selected;
     final first = _configuration(
-      ElSemantics(
+      Semantics(
         properties: SemanticsProperties(
           onTap: () => calls.add('first'),
           onSetText: calls.add,
@@ -60,7 +60,7 @@ void main() {
         ),
       ),
     );
-    final second = _configuration(ElSemantics(onTap: () => calls.add('second')));
+    final second = _configuration(Semantics(onTap: () => calls.add('second')));
     first.onTap!();
     second.onTap!();
     first.onSetText!('text');
@@ -70,20 +70,20 @@ void main() {
   });
 
   test('空声明不生成边界，非文本属性不注入文本方向', () {
-    final empty = _configuration(ElSemantics());
+    final empty = _configuration(Semantics());
     expect(empty.hasBeenAnnotated, isFalse);
     expect(empty.isSemanticBoundary, isFalse);
-    final button = _configuration(ElSemantics(button: true));
+    final button = _configuration(Semantics(button: true));
     expect(button.isButton, isTrue);
     expect(button.textDirection, isNull);
     expect(button.isSemanticBoundary, isTrue);
   });
 
   test('显式空 label 和富属性 label 均优先于宿主文本', () {
-    expect(_configuration(ElSemantics(label: ''), label: '宿主').label, '');
+    expect(_configuration(Semantics(label: ''), label: '宿主').label, '');
     final attributed = AttributedString('属性文本');
     final config = _configuration(
-      ElSemantics(
+      Semantics(
         properties: SemanticsProperties(attributedLabel: attributed, textDirection: TextDirection.rtl),
       ),
       label: '宿主',
@@ -97,9 +97,9 @@ void main() {
       // ignore: deprecated_member_use — 验证 SDK 仍公开的兼容输入也被正确转发。
       focusable: true,
     );
-    expect(_configuration(ElSemantics(properties: properties)).isFocused, isFalse);
+    expect(_configuration(Semantics(properties: properties)).isFocused, isFalse);
     final explicit = _configuration(
-      ElSemantics(properties: SemanticsProperties(focused: false)),
+      Semantics(properties: SemanticsProperties(focused: false)),
       includeFocus: true,
       focusable: true,
       focused: true,
@@ -110,7 +110,7 @@ void main() {
 
   test('排除语义时不贡献自身文本、动作和焦点', () {
     final config = _configuration(
-      ElSemantics(exclude: true, label: '隐藏', onTap: () {}),
+      Semantics(exclude: true, label: '隐藏', onTap: () {}),
       label: '隐藏文本',
       includeFocus: true,
       focusable: true,
@@ -125,14 +125,14 @@ void main() {
     final handle = tester.ensureSemantics();
     try {
       final key = GlobalKey();
-      for (final declaration in [null, ElSemantics(label: '显式')]) {
+      for (final declaration in [null, Semantics(label: '显式')]) {
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: ElView(key: key, semantics: declaration, child: '文本'),
+            child: Div(key: key, semantics: declaration, child: '文本'),
           ),
         );
-        final render = tester.renderObject<ElRenderView>(find.byKey(key));
+        final render = tester.renderObject<RenderDiv>(find.byKey(key));
         expect(render.childCount, 0);
         expect(tester.getSemantics(find.byKey(key)).label, declaration == null ? '文本' : '显式');
       }

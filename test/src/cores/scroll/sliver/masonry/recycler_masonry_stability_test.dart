@@ -46,8 +46,8 @@ class _Fixture {
         return TestBox(
           key: ValueKey(value),
           height: heightAt(value),
-          child: ElView(
-            event: ElEvent(onTap: (_) => taps.add(index.value)),
+          child: Div(
+            event: Event(onTap: (_) => taps.add(index.value)),
             child: ElText('卡片 $value'),
           ),
         );
@@ -128,7 +128,7 @@ class _Fixture {
   }
 
   Future<void> unmount() async {
-    await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
     expect(tester.takeException(), isNull);
   }
 }

@@ -28,9 +28,9 @@ class _Harness {
           onVerticalDragStart: vertical ? (_) => events.add('start') : null,
           onVerticalDragUpdate: vertical ? (details) => verticalDistance += details.primaryDelta! : null,
           onVerticalDragEnd: vertical ? (_) => events.add('end') : null,
-          itemBuilder: (context, index) => ElView(
+          itemBuilder: (context, index) => Div(
             key: ValueKey('item-$index'),
-            style: ElStyle(bgColor: Color(0xFF000000 + index * 0x303030)),
+            style: Style(bgColor: Color(0xFF000000 + index * 0x303030)),
           ),
         ),
       ),

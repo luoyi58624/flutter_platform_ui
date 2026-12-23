@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/animation.dart' as flutter show Animation;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -9,7 +10,7 @@ class _GeometryProbe extends ElPopupTransition {
   final ValueChanged<ElPopupGeometry?>? onGeometry;
 
   @override
-  Widget build(BuildContext context, Animation<double> animation, Widget child) {
+  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) {
     final geometry = ElPopup.watch(context)?.geometry;
     onGeometry?.call(geometry);
     return ScaleTransition(
@@ -36,8 +37,8 @@ void main() {
                   key: popup,
                   placement: placement,
                   transition: _GeometryProbe((value) => geometry = value),
-                  builder: (_) => const ElView(style: ElStyle(width: 180, height: 100)),
-                  child: const ElView(style: ElStyle(width: 100, height: 40)),
+                  builder: (_) => const Div(style: Style(width: 180, height: 100)),
+                  child: const Div(style: Style(width: 100, height: 40)),
                 ),
               ),
             ],
@@ -86,12 +87,12 @@ void main() {
                 builder: (context) {
                   builds++;
                   final side = ElPopup.watch(context)?.geometry?.direction?.name ?? 'pending';
-                  return ElView(
-                    style: ElStyle(width: 180, height: 100),
-                    child: ElView(child: 'Actual: $side'),
+                  return Div(
+                    style: Style(width: 180, height: 100),
+                    child: Div(child: 'Actual: $side'),
                   );
                 },
-                child: const ElView(style: ElStyle(width: 100, height: 40)),
+                child: const Div(style: Style(width: 100, height: 40)),
               ),
             ),
           ],
@@ -100,7 +101,7 @@ void main() {
     );
     popup.currentState!.open();
     await tester.pump();
-    expect(find.byWidgetPredicate((widget) => widget is ElView && widget.child == 'Actual: right'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) => widget is Div && widget.child == 'Actual: right'), findsOneWidget);
     expect(tester.widget<ScaleTransition>(find.byType(ScaleTransition)).alignment, Alignment.centerLeft);
     final first = popup.currentState!.geometry;
     final firstBuilds = builds;
@@ -116,8 +117,8 @@ void main() {
     Future<void> show(ElPopupPlacement placement, {double? rowCenter}) async {
       await tester.pumpWidget(
         ElTestApp(
-          home: ElView(
-            style: ElStyle(alignment: Alignment.center),
+          home: Div(
+            style: Style(alignment: Alignment.center),
             child: ElPopup(
               key: popup,
               placement: placement,
@@ -126,8 +127,8 @@ void main() {
                   ? null
                   : (target, size) => Offset(target.left, target.center.dy - rowCenter),
               transition: _GeometryProbe((value) => geometry = value),
-              builder: (_) => const ElView(style: ElStyle(width: 200, height: 100)),
-              child: const ElView(style: ElStyle(width: 100, height: 40)),
+              builder: (_) => const Div(style: Style(width: 200, height: 100)),
+              child: const Div(style: Style(width: 100, height: 40)),
             ),
           ),
         ),
@@ -152,17 +153,17 @@ void main() {
     final popup = GlobalKey<ElPopupState>();
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: Alignment.center),
+        home: Div(
+          style: Style(alignment: Alignment.center),
           child: ElPopup(
             key: popup,
             offset: const Offset(0, 12),
             builder: (_) => const ElPopupBubble(
               color: Color(0xff226688),
               radius: BorderRadius.all(Radius.circular(8)),
-              child: ElView(style: ElStyle(width: 180, height: 80)),
+              child: Div(style: Style(width: 180, height: 80)),
             ),
-            child: const ElView(style: ElStyle(width: 100, height: 40)),
+            child: const Div(style: Style(width: 100, height: 40)),
           ),
         ),
       ),

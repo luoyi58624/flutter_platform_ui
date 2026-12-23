@@ -8,15 +8,15 @@ Widget _app(ScrollController controller) => Directionality(
   textDirection: TextDirection.ltr,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
-    child: ElView(
-      style: ElStyle(alignment: Alignment.center),
-      child: ElView(
-        style: ElStyle(width: 300, height: 400),
+    child: Div(
+      style: Style(alignment: Alignment.center),
+      child: Div(
+        style: Style(width: 300, height: 400),
         child: ElScroll.sliver(
           key: ValueKey('smooth-scroll'),
           controller: controller,
           physics: ClampingScrollPhysics(),
-          slivers: [SliverToBoxAdapter(child: ElView(style: ElStyle(height: 1800)))],
+          slivers: [SliverToBoxAdapter(child: Div(style: Style(height: 1800)))],
         ),
       ),
     ),
@@ -41,13 +41,13 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: ElStyle(height: 400),
+        child: Div(
+          style: Style(height: 400),
           child: ElScroll(
             controller: outer,
             children: [
-              ElView(
-                style: ElStyle(height: 240),
+              Div(
+                style: Style(height: 240),
                 child: Scrollable(
                   controller: inner,
                   viewportBuilder: (_, offset) => Viewport(
@@ -55,14 +55,13 @@ void main() {
                     slivers: [
                       MountedSliver(
                         itemCount: 50,
-                        itemBuilder: (context, index) =>
-                            ElView(style: ElStyle(height: 36), child: ElText('Row $index')),
+                        itemBuilder: (context, index) => Div(style: Style(height: 36), child: ElText('Row $index')),
                       ),
                     ],
                   ),
                 ),
               ),
-              ElView(style: ElStyle(height: 500)),
+              Div(style: Style(height: 500)),
             ],
           ),
         ),

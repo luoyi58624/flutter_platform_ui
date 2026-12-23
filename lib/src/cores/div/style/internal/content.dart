@@ -5,7 +5,7 @@ import '../../../../official_widgets.dart' show Widget;
 import 'bit_mask.dart';
 import '../../element/content_binding.dart';
 import '../../icon/engine.dart';
-import '../../render/view.dart';
+import '../../render/div.dart';
 import '../resolved/style.dart';
 
 import '../style.dart';
@@ -15,14 +15,14 @@ import '../../text/engine.dart';
 /// 按需内容模块与盒模型宿主之间的渲染、子树和生命周期边界。
 abstract interface class ViewContent {
   /// 创建实际载荷需要的内容模块，普通 Widget 子树由 Element 管理。
-  static ViewContent? create(ElRenderView host, Object? payload) =>
+  static ViewContent? create(RenderDiv host, Object? payload) =>
       payload is VectorIconData ? IconEngine(host, payload) : TextEngine.create(host, payload);
 
   /// 字体图标仍为文本字形，只有显式矢量载荷切换内容模块。普通字符串始终是文本。
   static bool canUpdate(ViewContent current, Object? payload) => (current is IconEngine) == (payload is VectorIconData);
 
   /// 为需要独立语义坐标的复合载荷创建等价子视图。
-  static Widget? semanticsChild(Object payload, ElStyle? style) => TextEngine.semanticsChild(payload, style);
+  static Widget? semanticsChild(Object payload, Style? style) => TextEngine.semanticsChild(payload, style);
 
   /// 当前内容载荷。
   Object? get payload;
@@ -43,7 +43,7 @@ abstract interface class ViewContent {
   Size layout(
     BoxConstraints constraints,
     Offset origin, {
-    required ElResolvedStyle style,
+    required ResolvedStyle style,
     bool fillWidth = false,
     bool dry = false,
   });
@@ -73,7 +73,7 @@ abstract interface class ViewContent {
   void paint(PaintingContext context, Offset offset);
 
   /// 不含盒装饰时，能否将透明度直接合入内容的前景色。
-  bool canPaintOpacity(ElInheritedText text);
+  bool canPaintOpacity(InheritedText text);
 
   /// 开始一轮宿主命中，清除上轮临时结果。
   void beginHitTest();
@@ -100,10 +100,10 @@ abstract interface class ViewContent {
   void describeSemantics(SemanticsConfiguration config);
 
   /// 已提交样式变化后更新内容缓存。
-  void styleCommit(ElResolvedStyle previous, ElResolvedStyle current, FieldMask changedMask);
+  void styleCommit(ResolvedStyle previous, ResolvedStyle current, FieldMask changedMask);
 
   /// 本地声明变化后更新不参与级联的内容配置。
-  void declarationChanged(ElStyle? previous, ElStyle? current);
+  void declarationChanged(Style? previous, Style? current);
 
   /// 真实渲染宿主加入树后重建内容协作关系。
   void attach();

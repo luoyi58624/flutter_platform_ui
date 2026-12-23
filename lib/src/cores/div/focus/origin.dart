@@ -23,8 +23,8 @@ abstract final class _FocusOrigin {
 
   /// 当前是否处于「导航键仍按下」的换焦过程中（= 本次焦点变化来自键盘导航）。
   ///
-  /// ElView 据此判定 focus-visible；自行持有焦点节点的宿主（例如交给 RawRadio 的单选）
-  /// 在获得焦点时读取它，与 ElView 的焦点指示保持同一口径。
+  /// Div 据此判定 focus-visible；自行持有焦点节点的宿主（例如交给 RawRadio 的单选）
+  /// 在获得焦点时读取它，与 Div 的焦点指示保持同一口径。
   ///
   /// 这是焦点指示的输入模态来源，替代「看全局 [FocusManager.highlightMode]」的
   /// 旧口径：Flutter 的 `_HighlightModeManager.handlePointerEvent` 只把
@@ -49,10 +49,10 @@ abstract final class _FocusOrigin {
   }
 
   /// 按节点身份暂存原因，避免多节点并发请求时原因串味。
-  static final Expando<ElFocusReason> _focusReasons = Expando<ElFocusReason>('ElView.focusReason');
+  static final Expando<FocusReason> _focusReasons = Expando<FocusReason>('Div.focusReason');
 
   /// 在请求焦点前标记原因；帧末自动清除未被消费的标记，避免影响下次聚焦。
-  static void markReason(FocusNode node, ElFocusReason reason) {
+  static void markReason(FocusNode node, FocusReason reason) {
     _focusReasons[node] = reason;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (identical(_focusReasons[node], reason)) _focusReasons[node] = null;
@@ -60,7 +60,7 @@ abstract final class _FocusOrigin {
   }
 
   /// 读取并清空节点上的焦点原因；没有标记时返回 null。
-  static ElFocusReason? takeReason(FocusNode node) {
+  static FocusReason? takeReason(FocusNode node) {
     final reason = _focusReasons[node];
     _focusReasons[node] = null;
     return reason;

@@ -156,9 +156,9 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _notify();
   }
 
-  /// 只提供共同选择事件，业务键盘和自定义事件继续通过现有 ElEvent 合并。
-  ElEvent get events => ElEvent(
-    config: ElEventConfig(
+  /// 只提供共同选择事件，业务键盘和自定义事件继续通过现有 Event 合并。
+  Event get events => Event(
+    config: EventConfig(
       // 选区点击立即定位或清空，双击、三击继续由同一序列识别。
       ignoreDoubleTapDelay: true,
       longPressDelay: _dragPolicy.longPressDelay,
@@ -207,7 +207,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
 
   bool _scrolling(SelectionHit hit) => backend.scrollTargets(hit).any((target) => target.isScrolling);
 
-  void _pointerDown(ElGestureDetails details) {
+  void _pointerDown(GestureDetails details) {
     final raw = details.pointerEvent;
     if (raw is! PointerDownEvent) return;
     if (!isPrimaryPointerDown(raw)) {
@@ -260,7 +260,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _scheduleEventsChanged();
   }
 
-  void _tapDown(ElTapEventDetails details) {
+  void _tapDown(TapEventDetails details) {
     if (_pointer == null) _pointerDown(details);
     final press = _press;
     final event = details.pointerEvent;
@@ -282,28 +282,28 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     }
   }
 
-  void _pointerUp(ElGestureDetails details) {
+  void _pointerUp(GestureDetails details) {
     final event = details.pointerEvent;
     final press = _press;
     if (event == null || press == null || event.pointer != press.down.pointer) return;
     _tapStarts[_original(event)] = press.down;
   }
 
-  void _tapUp(ElTapEventDetails details) {
+  void _tapUp(TapEventDetails details) {
     _pointerUp(details);
     final event = details.pointerEvent;
     if (event == null || event.pointer != _pointer || _dragging) return;
     _finishBody();
   }
 
-  bool _matchesTap(ElTapEventDetails details, _SelectionPress press) {
+  bool _matchesTap(TapEventDetails details, _SelectionPress press) {
     final event = details.pointerEvent;
     if (event == null || press.dragged) return false;
     final original = _original(event);
     return identical(original, press.down) || identical(_tapStarts[original], press.down);
   }
 
-  void _tap(ElTapEventDetails details) {
+  void _tap(TapEventDetails details) {
     final press = _press;
     if (press == null || !_ready || !_matchesTap(details, press)) return;
     if (!press.hit.selectable) {
@@ -343,7 +343,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     }
   }
 
-  void _unitDown(ElTapEventDetails details, SelectionUnit unit) {
+  void _unitDown(TapEventDetails details, SelectionUnit unit) {
     final press = _press;
     // 触摸只通过长按创建范围；连击保留普通点击的光标定位与清除行为。
     if (press == null || !press.precise || !press.hit.selectable || details.pointerEvent == null || !_ready) {
@@ -358,7 +358,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     }
   }
 
-  void _unitComplete(ElTapEventDetails details) {
+  void _unitComplete(TapEventDetails details) {
     final press = _press;
     if (press == null || !press.precise || !_ready || !_matchesTap(details, press) || press.anchor == null) {
       return;
@@ -371,7 +371,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _finishBody();
   }
 
-  void _longPress(ElLongPressEventDetails details) {
+  void _longPress(LongPressEventDetails details) {
     final press = _press;
     if (press == null || press.precise || !press.hit.selectable || !_ready || _pointer == null) {
       details.preventDefault();
@@ -408,14 +408,14 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _notify();
   }
 
-  void _dragDown(ElDragEventDetails details) {
+  void _dragDown(DragEventDetails details) {
     final press = _press;
     if (press?.precise == true && backend.supportsCaret && details.dragStartDistance == null) {
       details.setDragStartDistance(_dragPolicy.dragThreshold);
     }
   }
 
-  void _dragStart(ElDragEventDetails details) {
+  void _dragStart(DragEventDetails details) {
     final press = _press;
     if (press == null || !press.precise || !press.hit.selectable || press.anchor == null || !_ready) {
       return;
@@ -423,7 +423,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _startBodyDrag(details, press);
   }
 
-  void _touchMove(ElPointerEventDetails details) {
+  void _touchMove(PointerEventDetails details) {
     final press = _press;
     if (press == null ||
         press.down.kind != PointerDeviceKind.touch ||
@@ -455,7 +455,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _startBodyDrag(details, press);
   }
 
-  void _startBodyDrag(ElGestureDetails details, _SelectionPress press) {
+  void _startBodyDrag(GestureDetails details, _SelectionPress press) {
     // 认领可能同步触发 onTapCancel。
     press.dragged = true;
     details.eagerGesture(cancelSelfTap: true);
@@ -530,7 +530,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _notify();
   }
 
-  void _secondaryDown(ElGestureDetails details) {
+  void _secondaryDown(GestureDetails details) {
     if (!_ready || details.pointerEvent == null) return;
     final hit = backend.hitTest(details.globalPosition, secondary: true);
     _secondaryHit = hit;
@@ -558,7 +558,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     }
   }
 
-  void _secondaryUp(ElTapEventDetails details) {
+  void _secondaryUp(TapEventDetails details) {
     final hit = _secondaryHit;
     _secondaryHit = null;
     if (!attached) return;

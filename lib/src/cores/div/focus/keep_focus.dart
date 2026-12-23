@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart' show internal;
 
 import '../../../official_widgets.dart';
 
-/// 在区域内点击空白或按压 El 控件时，保持当前输入框的焦点和输入法连接。
+/// 在区域内点击空白或按压 Div 控件时，保持当前输入框的焦点和输入法连接。
 ///
 /// 将输入框和关联控件一起放在 [child] 中。点击其他输入框、键盘遍历和显式请求焦点仍可切换焦点。
 /// 输入框显式指定的 `tapRegionGroupId` 优先于区域的默认分组。
-class ElKeepFocus extends StatelessWidget {
-  const ElKeepFocus({super.key, required this.child});
+class KeepFocus extends StatelessWidget {
+  const KeepFocus({super.key, required this.child});
 
   final Widget child;
 

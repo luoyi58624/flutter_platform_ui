@@ -48,15 +48,15 @@ class _TableViewState extends State<ElTableView> {
 
   // ── 样式：按皮肤与列解析一次，逐列按需缓存 ──
   ElTableStyle? _styleSource;
-  ElStyle _rowStyle = const ElStyle();
-  ElStyle _expandedStyle = const ElStyle();
-  ElStyle? _columnDivider;
-  ElStyle? _expandStyle;
-  ElStyle? _checkboxStyle;
+  Style _rowStyle = const Style();
+  Style _expandedStyle = const Style();
+  Style? _columnDivider;
+  Style? _expandStyle;
+  Style? _checkboxStyle;
 
-  static const _disabledControl = ElStyle(opacity: .36, cursor: SystemMouseCursors.forbidden);
+  static const _disabledControl = Style(opacity: .36, cursor: SystemMouseCursors.forbidden);
 
-  ElStyle get _checkboxHitStyle => _checkboxStyle ??= ElStyle(
+  Style get _checkboxHitStyle => _checkboxStyle ??= Style(
     width: widget.style.controlHitSize,
     height: widget.style.controlHitSize,
     alignment: .center,
@@ -64,8 +64,8 @@ class _TableViewState extends State<ElTableView> {
     onDisabled: _disabledControl,
   );
 
-  final Map<_TableColumnPlan, ElStyle> _cellStyles = HashMap<_TableColumnPlan, ElStyle>.identity();
-  final Map<_TableColumnPlan, ElStyle> _headerCellStyles = HashMap<_TableColumnPlan, ElStyle>.identity();
+  final Map<_TableColumnPlan, Style> _cellStyles = HashMap<_TableColumnPlan, Style>.identity();
+  final Map<_TableColumnPlan, Style> _headerCellStyles = HashMap<_TableColumnPlan, Style>.identity();
 
   _IndexText? _indexText;
 
@@ -187,13 +187,13 @@ class _TableViewState extends State<ElTableView> {
     );
   }
 
-  ElView _root(ElTableStyle style, Widget? child) {
+  Div _root(ElTableStyle style, Widget? child) {
     final focusNode = _controller.focusNode;
     var root = style.border ? style.table.merge(style.frame) : style.table;
-    if (style.height != null) root = root.merge(ElStyle(height: style.height));
-    return ElView(
+    if (style.height != null) root = root.merge(Style(height: style.height));
+    return Div(
       focusNode: focusNode,
-      event: focusNode == null ? null : ElEvent(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
+      event: focusNode == null ? null : Event(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
       style: root,
       child: child,
     );
@@ -320,12 +320,12 @@ class _TableViewState extends State<ElTableView> {
   }
 
   /// 单元格基础样式：几何与溢出 → 表头或数据单元格 → 竖线 → 列级表头样式。
-  ElStyle _cellStyle(_TableColumnPlan plan, {required bool header}) =>
+  Style _cellStyle(_TableColumnPlan plan, {required bool header}) =>
       (header ? _headerCellStyles : _cellStyles)[plan] ??= () {
         final style = widget.style;
         final align = header ? plan.headerAlign : plan.align;
         final singleLine = header || plan.column.showOverflow == true;
-        final base = ElStyle(
+        final base = Style(
           userSelect: header && plan.column.sort ? .none : null,
           padding: style.cellPadding,
           alignment: _alignmentOf(align),
@@ -347,17 +347,17 @@ class _TableViewState extends State<ElTableView> {
   ///
   /// 单元格文字走级联：祖先 → 表格根 → 行 → 单元格。这里按同一顺序叠出等价样式，
   /// 量出来的字宽才和实际绘制一致，末位序号不会折行。祖先部分取已提交的级联结果，
-  /// 没有 ElView 祖先时回落到文本初值。
+  /// 没有 Div 祖先时回落到文本初值。
   void _resolveIndexText(ElTableStyle style) {
     if (!_plans.any((plan) => plan.type == ElTableColumnType.index)) {
       _indexText = null;
       return;
     }
     final next = (
-      style: (ElView.maybeOf(context)?.textStyle ?? const TextStyle())
-          .merge(ElStyle.toTextStyle(style.table))
-          .merge(ElStyle.toTextStyle(style.row))
-          .merge(ElStyle.toTextStyle(style.cell)),
+      style: (Div.maybeOf(context)?.textStyle ?? const TextStyle())
+          .merge(Style.toTextStyle(style.table))
+          .merge(Style.toTextStyle(style.row))
+          .merge(Style.toTextStyle(style.cell)),
       scaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
       direction: Directionality.maybeOf(context) ?? TextDirection.ltr,
       locale: Localizations.maybeLocaleOf(context),
@@ -369,7 +369,7 @@ class _TableViewState extends State<ElTableView> {
 
   // ───────────────────────────────── 表头 ─────────────────────────────────
 
-  Widget _headerLine(ElTableStyle style, double height) => ElView(
+  Widget _headerLine(ElTableStyle style, double height) => Div(
     style: style.header,
     child: _TableLine(
       grid: _grid,
@@ -379,7 +379,7 @@ class _TableViewState extends State<ElTableView> {
     ),
   );
 
-  Widget _groupLine(ElTableStyle style, int level, double height) => ElView(
+  Widget _groupLine(ElTableStyle style, int level, double height) => Div(
     style: style.groupHeader,
     child: _TableLine(
       grid: _grid,
@@ -394,7 +394,7 @@ class _TableViewState extends State<ElTableView> {
     final controller = _controller;
     final column = span.column;
     final align = column?.headerAlign ?? column?.align ?? TextAlign.center;
-    var cellStyle = ElStyle(
+    var cellStyle = Style(
       padding: style.cellPadding,
       alignment: _alignmentOf(align),
       textAlign: align,
@@ -402,7 +402,7 @@ class _TableViewState extends State<ElTableView> {
       maxLines: 1,
     ).merge(style.cell).merge(_columnDivider).merge(column?.headerStyle);
     final key = ValueKey<int>(span.start);
-    if (column == null) return ElView(key: key, style: cellStyle);
+    if (column == null) return Div(key: key, style: cellStyle);
     if (_reorder?.sourceTopLevel == controller._topLevelIndexOfColumn(column)) {
       cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
@@ -413,7 +413,7 @@ class _TableViewState extends State<ElTableView> {
       columnIndex: -1,
     );
     final content = column.headerBuilder?.call(context, header) ?? column.title;
-    final defaultCell = ElView(style: cellStyle, child: content);
+    final defaultCell = Div(style: cellStyle, child: content);
     final builder = controller.headerCellBuilder;
     return KeyedSubtree(
       key: key,
@@ -423,7 +423,7 @@ class _TableViewState extends State<ElTableView> {
               context,
               ElTableHeaderCellScope(
                 header: header,
-                content: content is Widget ? content : ElView(child: content),
+                content: content is Widget ? content : Div(child: content),
                 defaultCell: defaultCell,
                 sortable: false,
                 sorted: false,
@@ -470,16 +470,16 @@ class _TableViewState extends State<ElTableView> {
     final ascending = sorted ? sort!.ascending : null;
     final topLevel = controller.columnReorderable ? controller._topLevelIndexOfColumnKey(plan.key) : -1;
     final reorderEvent = topLevel >= 0 ? _reorderEvent(plan) : null;
-    final child = content ?? const ElView(style: ElStyle(width: 0, height: 0));
+    final child = content ?? const Div(style: Style(width: 0, height: 0));
     var cellStyle = _cellStyle(plan, header: true);
     if (topLevel >= 0 && _reorder?.sourceTopLevel == topLevel) cellStyle = style.draggingHeaderCell.merge(cellStyle);
 
     void toggleSort() => _toggleSort(plan);
     final defaultCell = column.sort
-        ? ElView(
+        ? Div(
             style: reorderEvent == null ? cellStyle.copyWith(cursor: SystemMouseCursors.click) : cellStyle,
             event: _tableCellEvent(toggleSort, stopRowTap: false).merge(reorderEvent),
-            semantics: ElSemantics(
+            semantics: Semantics(
               container: true,
               mergeDescendants: true,
               button: true,
@@ -488,7 +488,7 @@ class _TableViewState extends State<ElTableView> {
             ),
             child: sorted ? _sortedContent(style, child, plan.headerAlign, ascending!) : child,
           )
-        : ElView(style: cellStyle, event: reorderEvent, child: child);
+        : Div(style: cellStyle, event: reorderEvent, child: child);
     final builder = controller.headerCellBuilder;
     Widget cell = builder == null
         ? defaultCell
@@ -496,7 +496,7 @@ class _TableViewState extends State<ElTableView> {
             context,
             ElTableHeaderCellScope(
               header: plan.headerOf(controller),
-              content: content is Widget ? content : ElView(child: content),
+              content: content is Widget ? content : Div(child: content),
               defaultCell: defaultCell,
               sortable: column.sort,
               sorted: sorted,
@@ -532,12 +532,12 @@ class _TableViewState extends State<ElTableView> {
     return ElStackView(
       fit: StackFit.expand,
       children: [
-        ElView(
-          style: ElStyle(
+        Div(
+          style: Style(
             alignment: _alignmentOf(align),
             padding: leftAligned ? .only(left: inset) : null,
           ),
-          child: content is Widget ? content : ElView(child: content),
+          child: content is Widget ? content : Div(child: content),
         ),
         ElPositioned(
           left: 0,
@@ -590,7 +590,7 @@ class _TableViewState extends State<ElTableView> {
     final itemKey = ValueKey<Object>(key);
     final detailPlan = _detailPlan;
     final expanded = detailPlan != null && controller.isExpanded(row);
-    final rowView = ElView(key: expanded ? null : itemKey, style: rowStyle, event: _rowEvent(rowContext), child: line);
+    final rowView = Div(key: expanded ? null : itemKey, style: rowStyle, event: _rowEvent(rowContext), child: line);
     if (!expanded) return rowView;
     // 展开详情与行等宽，行内横向滚动时它留在原位。
     return Column(
@@ -599,7 +599,7 @@ class _TableViewState extends State<ElTableView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         rowView,
-        ElView(
+        Div(
           style: _expandedStyle,
           child: detailPlan.column.slotBuilder!(context, detailPlan.cellOf(controller, row, key, rowIndex)),
         ),
@@ -613,10 +613,10 @@ class _TableViewState extends State<ElTableView> {
     final extension = plan.column.cellStyleBuilder?.call(cell);
     if (extension != null) cellStyle = cellStyle.merge(extension);
     final onCellTap = _event.onCellTap;
-    return ElView(
+    return Div(
       key: ValueKey<Object>(plan.key),
       style: cellStyle,
-      event: onCellTap == null ? null : ElEvent(onTap: (_) => onCellTap(cell)),
+      event: onCellTap == null ? null : Event(onTap: (_) => onCellTap(cell)),
       child: _cellContent(style, plan, row, cell, cellStyle),
     );
   }
@@ -627,7 +627,7 @@ class _TableViewState extends State<ElTableView> {
     _TableColumnPlan plan,
     ElTableRowContext row,
     ElTableCell cell,
-    ElStyle cellStyle,
+    Style cellStyle,
   ) {
     final controller = _controller;
     final column = plan.column;
@@ -638,7 +638,7 @@ class _TableViewState extends State<ElTableView> {
         firstNumber: plan.firstOrdinal,
         rowIndex: cell.rowIndex,
         textAlign: column.indexTextAlign,
-        style: text.style.merge(ElStyle.toTextStyle(cellStyle)),
+        style: text.style.merge(Style.toTextStyle(cellStyle)),
         textDirection: text.direction,
         textScaler: text.scaler,
         locale: text.locale,
@@ -669,7 +669,7 @@ class _TableViewState extends State<ElTableView> {
       case ElTableColumnType.expanded:
         final expanded = controller.isExpanded(cell.row);
         return _tableExpandArrow(
-          _expandStyle ??= const ElStyle(userSelect: .none, onDisabled: _disabledControl).merge(style.expand),
+          _expandStyle ??= const Style(userSelect: .none, onDisabled: _disabledControl).merge(style.expand),
           expanded: expanded,
           disabled: !(column.expandable?.call(cell.row) ?? true),
 
@@ -686,7 +686,7 @@ class _TableViewState extends State<ElTableView> {
   Widget _summaryLine(ElTableStyle style, double height) {
     final controller = _controller;
     final builder = controller.summaryBuilder!;
-    return ElView(
+    return Div(
       style: style.summary,
       child: _TableLine(
         grid: _grid,
@@ -694,7 +694,7 @@ class _TableViewState extends State<ElTableView> {
         count: _plans.length,
         builder: (_, column) {
           final plan = _plans[column];
-          return ElView(
+          return Div(
             key: ValueKey<Object>(plan.key),
             style: _cellStyle(plan, header: false),
             child: builder(
@@ -714,8 +714,8 @@ class _TableViewState extends State<ElTableView> {
   }
 
   /// 空态：内容只有 controller.emptyBuilder 一个入口，外观由 style.empty / emptyHeight 决定。
-  Widget _empty(ElTableStyle style, double rowHeight) => ElView(
-    style: ElStyle(
+  Widget _empty(ElTableStyle style, double rowHeight) => Div(
+    style: Style(
       width: '100%',
       height: style.emptyHeight ?? rowHeight * 2,
       alignment: .center,
@@ -727,13 +727,13 @@ class _TableViewState extends State<ElTableView> {
   // ───────────────────────────────── 行交互 ─────────────────────────────────
 
   /// 行事件；没有声明任何行回调、也没有键盘焦点时数据行不拦截点击。
-  ElEvent? _rowEvent(ElTableRowContext row) {
+  Event? _rowEvent(ElTableRowContext row) {
     final event = _event;
     final tap = _controller.focusNode != null || event.onCurrentChanged != null || event.onRowTap != null;
     final onDoubleTap = event.onRowDoubleTap;
     final onSecondaryTap = event.onRowSecondaryTap;
     if (!tap && onDoubleTap == null && onSecondaryTap == null) return null;
-    return ElEvent(
+    return Event(
       onTap: !tap
           ? null
           : (details) {
@@ -766,7 +766,7 @@ class _TableViewState extends State<ElTableView> {
   }
 
   /// 方向键、Home / End、翻页键按展示顺序移动当前行，并把它滚进视口。
-  void _handleKey(ElKeyEventDetails details) {
+  void _handleKey(KeyEventDetails details) {
     final key = details.logicalKey;
     final controller = _controller;
     final rows = controller._displayRows;
@@ -854,10 +854,10 @@ class _TableViewState extends State<ElTableView> {
 
   // ───────────────────────────────── 调整尺寸 ─────────────────────────────────
 
-  Widget _columnResizeHandle(ElTableStyle style, _TableColumnPlan plan, int visual) => ElView(
+  Widget _columnResizeHandle(ElTableStyle style, _TableColumnPlan plan, int visual) => Div(
     style: style.resize,
-    semantics: ElSemantics(),
-    event: ElEvent(
+    semantics: Semantics(),
+    event: Event(
       onTapDown: (event) {
         _resizePointer = event.globalPosition.dx;
         event.stopPropagation();
@@ -902,10 +902,10 @@ class _TableViewState extends State<ElTableView> {
   }
 
   Widget _rowResizeHandle(ElTableStyle style, Object rowKey) => Builder(
-    builder: (handle) => ElView(
+    builder: (handle) => Div(
       style: style.rowResize,
-      semantics: ElSemantics(),
-      event: ElEvent(
+      semantics: Semantics(),
+      event: Event(
         onTapDown: (event) => event.stopPropagation(),
         onTap: (event) => event.stopPropagation(),
         onVerticalDragStart: (event) {
@@ -935,7 +935,7 @@ class _TableViewState extends State<ElTableView> {
 
   // ───────────────────────────────── 表头换序 ─────────────────────────────────
 
-  ElEvent _reorderEvent(_TableColumnPlan plan) => ElEvent(
+  Event _reorderEvent(_TableColumnPlan plan) => Event(
     onHorizontalDragStart: (event) {
       final session = _beginReorder(plan, event.globalPosition.dx);
       if (session == null) return;

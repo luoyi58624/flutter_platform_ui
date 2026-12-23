@@ -22,7 +22,7 @@ void main() {
     await tester.runAsync(SelectionPage.loadArticle);
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byWidgetPredicate((w) => w is ElView && w.child == '长文本选中'));
+    await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == '长文本选中'));
     await tester.pumpAndSettle();
     final body = find.descendant(of: find.byType(ElDocsSelection), matching: find.byType(ElText)).first;
     expect(Localizations.localeOf(tester.element(body)).languageCode, 'zh');

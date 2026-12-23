@@ -8,10 +8,10 @@ extension _EditableSemantics on ElEditableViewState {
     return limit == null || _buffer.length <= limit ? _buffer.text : null;
   }
 
-  ElSemantics _editorSemantics(String? value) {
+  Semantics _editorSemantics(String? value) {
     final editable = !disabled && !readOnly;
     final selectable = !disabled && _interactive;
-    return ElSemantics(
+    return Semantics(
       properties: SemanticsProperties(
         textField: true,
         enabled: !disabled,
@@ -36,7 +36,7 @@ extension _EditableSemantics on ElEditableViewState {
 
   void _updateEditorSemantics() {
     if (!_active) return;
-    if (_editorKey.currentContext?.findRenderObject() case final ElRenderView box when box.attached) {
+    if (_editorKey.currentContext?.findRenderObject() case final RenderDiv box when box.attached) {
       final previous = box.semantics?.properties;
       final value = _semanticValue;
       if (previous?.value != value ||

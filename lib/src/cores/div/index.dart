@@ -2,67 +2,67 @@
 library;
 
 // 视图与样式上下文
-export 'view.dart' show ElView;
-export 'style/context.dart' show ElStyleContext;
-export 'style/environment/breakpoint.dart' show ElBreakpoint, ElBreakpointContextExt, ElBreakpointData;
-export 'style/environment/theme_mode.dart' show ElThemeMode, ElThemeModeData;
+export 'div.dart' show Div;
+export 'style/context.dart' show StyleContext;
+export 'style/environment/breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;
+export 'style/environment/theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 
 // 样式声明
+export 'style/box_shadow.dart' show BoxShadow;
 export 'style/style.dart'
     show
-        ElAnimation,
-        ElAnimationDirection,
-        ElAnimationFillMode,
-        ElBorder,
-        ElBorderAlign,
-        ElBorderSide,
-        ElBorderStyle,
-        ElBoxShadow,
-        ElClipper,
-        ElFilter,
-        ElLinearGradient,
-        ElOutline,
-        ElPointerEvents,
-        ElStyle,
-        ElStyleOptions,
-        ElTextOptions,
-        ElTransform,
-        ElTransition,
-        ElTransitionField,
-        ElUserSelect;
-export 'style/dimension.dart' show ElDimension, ElLengthKind;
+        Animation,
+        AnimationDirection,
+        AnimationFillMode,
+        Border,
+        BorderAlign,
+        BorderSide,
+        BorderStyle,
+        Clipper,
+        Filter,
+        LinearGradient,
+        Outline,
+        PointerEvents,
+        Style,
+        StyleOptions,
+        TextOptions,
+        Transform,
+        Transition,
+        TransitionField,
+        UserSelect;
+export 'style/dimension.dart' show Dimension, LengthKind;
 
 // 事件、焦点与语义
 export 'event/event.dart'
     show
-        ElEvent,
-        ElEventConfig,
-        ElKeyboardActivation,
-        ElEventDetails,
-        ElPositionedEventDetails,
-        ElGestureDetails,
-        ElMotionEventDetails,
-        ElPointerEventDetails,
-        ElPanZoomEventDetails,
-        ElTapEventDetails,
-        ElLongPressEventDetails,
-        ElDragEventDetails,
-        ElScaleEventDetails,
-        ElKeyEventDetails,
-        ElFocusEventDetails,
-        ElFocusReason,
-        ElEventHandler,
-        ElCancelEventHandler;
-export 'event/stop_propagation.dart' show ElStopPropagation;
-export 'focus/keep_focus.dart' show ElKeepFocus;
-export 'semantics/semantics.dart' show ElSemantics, ElSemanticsExt;
+        Event,
+        EventConfig,
+        KeyboardActivation,
+        EventDetails,
+        PositionedEventDetails,
+        GestureDetails,
+        MotionEventDetails,
+        PointerEventDetails,
+        PanZoomEventDetails,
+        TapEventDetails,
+        LongPressEventDetails,
+        DragEventDetails,
+        ScaleEventDetails,
+        KeyEventDetails,
+        FocusEventDetails,
+        FocusReason,
+        EventHandler,
+        CancelEventHandler;
+export 'event/stop_propagation.dart' show StopPropagation;
+export 'focus/keep_focus.dart' show KeepFocus;
+export 'semantics/semantics.dart' show Semantics, SemanticsExt;
 
 // 文本解析与绘制
-export 'text/engine.dart' show ElTextResolver;
-export 'text/painter.dart' show ElTextPainter;
+export 'text/engine.dart' show TextResolver;
+export 'text/painter.dart' show TextPainter;
 
 // 渲染对象、观察接口与已解析的样式
-export 'render/view.dart' show ElRenderView;
-export 'render/observer.dart' show ElViewRenderObserver;
-export 'style/resolved/style.dart' show ElResolvedBox, ElResolvedStyle, ElInheritedBox, ElInheritedText;
-export 'style/resolved/inherited_vars.dart' show ElInheritedVars;
+export 'render/div.dart' show RenderDiv;
+export 'render/observer.dart' show DivRenderObserver;
+export 'style/resolved/style.dart' show ResolvedBox, ResolvedStyle, InheritedBox, InheritedText;
+export 'style/resolved/inherited_vars.dart' show InheritedVars;

@@ -153,7 +153,7 @@ final class _Route extends GestureArenaMember {
     final distance = moved.distance;
     final delta = position - _lastPosition;
     final original = event.original ?? event;
-    ElDragEventDetails? previous;
+    DragEventDetails? previous;
     var dragStopped = false;
     var scaleStopped = (scale: false, rotation: false);
     // 每个实际命中成员先交付自身 raw，再推进手势；内层认领可使尚未执行的祖先 raw 失效。
@@ -391,9 +391,9 @@ final class _Route extends GestureArenaMember {
   }
 
   /// 由内向外派发，返回停止传播的宿主下标，未停止返回 -1。
-  static int _bubble<T extends ElGestureDetails>(
+  static int _bubble<T extends GestureDetails>(
     List<EventDispatcher> hosts,
-    ElEventHandler<T>? Function(ElEvent) select,
+    EventHandler<T>? Function(Event) select,
     T Function(EventDispatcher) make, {
     bool Function(EventDispatcher)? prepare,
     void Function(EventDispatcher, T)? dispatch,

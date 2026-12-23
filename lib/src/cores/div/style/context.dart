@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart' show internal;
 
 import '../../../official_widgets.dart';
-import '../render/view.dart' show ViewStateRenderAccess;
+import '../render/div.dart' show ViewStateRenderAccess;
 import 'dependency_scope.dart' show StyleDependencyScope;
 import 'state/state.dart' show ViewState;
-import 'style.dart' show ElStyle;
+import 'style.dart' show Style;
 
-/// 由 `ElView.of(context)` 获取的只读样式上下文，按读取的状态与变量订阅变化。
-final class ElStyleContext {
-  ElStyleContext._(this._context);
+/// 由 `Div.of(context)` 获取的只读样式上下文，按读取的状态与变量订阅变化。
+final class StyleContext {
+  StyleContext._(this._context);
 
   final BuildContext _context;
 
@@ -35,25 +35,25 @@ final class ElStyleContext {
     throw _VarTypeError(key, T, value.runtimeType);
   }
 
-  /// 鼠标是否悬停，读取时订阅 [ElStyle.onHover] 对应的状态。
+  /// 鼠标是否悬停，读取时订阅 [Style.onHover] 对应的状态。
   bool get hasHover => _has(ViewState.hovered);
 
-  /// 是否处于指针或键盘按压反馈状态，读取时订阅 [ElStyle.onTap] 对应的状态。
+  /// 是否处于指针或键盘按压反馈状态，读取时订阅 [Style.onTap] 对应的状态。
   bool get hasTap => _has(ViewState.pressed);
 
-  /// 自身是否拥有焦点，读取时订阅 [ElStyle.onFocus] 对应的状态。
+  /// 自身是否拥有焦点，读取时订阅 [Style.onFocus] 对应的状态。
   bool get hasFocus => _has(ViewState.focused);
 
-  /// 自身或后代是否拥有焦点，读取时订阅 [ElStyle.onFocusWithin] 对应的状态。
+  /// 自身或后代是否拥有焦点，读取时订阅 [Style.onFocusWithin] 对应的状态。
   bool get hasFocusWithin => _has(ViewState.focusWithin);
 
-  /// 是否显示键盘导航焦点，读取时订阅 [ElStyle.onFocusVisible] 对应的状态。
+  /// 是否显示键盘导航焦点，读取时订阅 [Style.onFocusVisible] 对应的状态。
   bool get hasFocusVisible => _has(ViewState.focusVisible);
 
-  /// 是否选中，读取并订阅 [ElStyle.onSelected] 对应的状态位。
+  /// 是否选中，读取并订阅 [Style.onSelected] 对应的状态位。
   bool get isSelected => _has(ViewState.selected);
 
-  /// 是否禁用，读取时订阅 [ElStyle.onDisabled] 对应的状态。
+  /// 是否禁用，读取时订阅 [Style.onDisabled] 对应的状态。
   bool get isDisabled => _has(ViewState.disabled);
 
   bool _has(ViewState state) {
@@ -73,14 +73,14 @@ final class _VarTypeError extends TypeError {
   final Type actual;
 
   @override
-  String toString() => 'TypeError: 样式变量 "$key" 需要 $expected，实际为 $actual。请检查 ElStyle.vars 中的声明。';
+  String toString() => 'TypeError: 样式变量 "$key" 需要 $expected，实际为 $actual。请检查 Style.vars 中的声明。';
 }
 
 /// 视图内部读取样式上下文的入口，不从公共入口导出。
 abstract final class StyleContextAccess {
   /// 创建按需订阅状态位与变量的上下文。
   @internal
-  static ElStyleContext read(BuildContext context) => ElStyleContext._(context);
+  static StyleContext read(BuildContext context) => StyleContext._(context);
 
   /// 检查最近视图是否存在，不登记依赖。
   @internal

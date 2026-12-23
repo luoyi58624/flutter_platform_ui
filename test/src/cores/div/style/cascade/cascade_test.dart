@@ -28,10 +28,10 @@ Widget _directionalHost(Widget child) => Directionality(
   child: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
-/// 暴露 ElRenderView 类型断言用（committedResolvedStyle / setHover 等已 public）。
+/// 暴露 RenderDiv 类型断言用（committedResolvedStyle / setHover 等已 public）。
 typedef ElRenderBox = dynamic;
 
-FieldMask _maskOf(List<ElTransitionField> fields) {
+FieldMask _maskOf(List<TransitionField> fields) {
   var mask = FieldMask.empty;
   for (final field in fields) {
     mask = FieldMask.or(mask, FieldMask.bit(field.index));
@@ -47,8 +47,8 @@ void main() {
       final values = <Object, Object?>{};
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
-            style: ElStyle(
+          Div(
+            style: Style(
               vars: {
                 _VariableKey.primary: Color(0xFFF44336),
                 objectKey: 7,
@@ -61,12 +61,12 @@ void main() {
             ),
             child: TestInsets(
               padding: .all(2),
-              child: ElView(
-                style: ElStyle(vars: {_VariableKey.primary: Color(0xFF2196F3), 'primary': '局部字符串'}),
-                child: ElView(
+              child: Div(
+                style: Style(vars: {_VariableKey.primary: Color(0xFF2196F3), 'primary': '局部字符串'}),
+                child: Div(
                   child: Builder(
                     builder: (context) {
-                      final style = ElView.of(context);
+                      final style = Div.of(context);
                       values[_VariableKey.primary] = style.getVar<Color>(_VariableKey.primary);
                       values[objectKey] = style.getVar<int>(objectKey);
                       values[symbolKey] = style.getVar<int>(Symbol('spacing'));
@@ -106,21 +106,21 @@ void main() {
       int? value;
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
+          Div(
             key: key,
             child: Column(
               children: [
                 Builder(
                   builder: (context) {
                     readerBuilds++;
-                    value = ElView.of(context).getVar<int>(variableKey);
+                    value = Div.of(context).getVar<int>(variableKey);
                     return TestBox();
                   },
                 ),
                 Builder(
                   builder: (context) {
                     contextBuilds++;
-                    ElView.of(context);
+                    Div.of(context);
                     return TestBox();
                   },
                 ),
@@ -129,16 +129,16 @@ void main() {
           ),
         ),
       );
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(value, isNull);
-      render.style = ElStyle(vars: {'other': 1});
+      render.style = Style(vars: {'other': 1});
       await tester.pump();
       expect(readerBuilds, 1);
-      render.style = ElStyle(vars: {variableKey: 7});
+      render.style = Style(vars: {variableKey: 7});
       await tester.pump();
       expect(value, 7);
       expect(readerBuilds, 2);
-      render.style = ElStyle();
+      render.style = Style();
       await tester.pump();
       expect(value, isNull);
       expect(readerBuilds, 3);
@@ -151,14 +151,14 @@ void main() {
       final reader = Builder(
         builder: (context) {
           buildCount++;
-          final value = ElView.of(context).getVar<Color>('primary');
+          final value = Div.of(context).getVar<Color>('primary');
           return ElText(_varHex(value));
         },
       );
 
       Widget build(Color value) => _directionalHost(
-        ElView(
-          style: ElStyle(vars: {'primary': value}),
+        Div(
+          style: Style(vars: {'primary': value}),
           child: reader,
         ),
       );
@@ -178,16 +178,16 @@ void main() {
     testWidgets('theme 切换在同一 build 帧向 Flutter 后代暴露新 var 端点', (tester) async {
       final resultKey = ValueKey('same-frame-theme-var');
       final reader = Builder(
-        builder: (context) => ElText(_varHex(ElView.of(context).getVar<Color>('surface')), key: resultKey),
+        builder: (context) => ElText(_varHex(Div.of(context).getVar<Color>('surface')), key: resultKey),
       );
 
       Widget build(Brightness brightness) => _directionalHost(
-        ElThemeMode(
-          data: ElThemeModeData(brightness: brightness, duration: Duration(milliseconds: 200)),
-          child: ElView(
-            style: ElStyle(
+        ThemeModeProvider(
+          data: ThemeModeData(brightness: brightness, duration: Duration(milliseconds: 200)),
+          child: Div(
+            style: Style(
               vars: {'surface': Color(0xFFFFFFFF)},
-              onDark: ElStyle(vars: {'surface': Color(0xff212121)}),
+              onDark: Style(vars: {'surface': Color(0xff212121)}),
             ),
             child: reader,
           ),
@@ -203,7 +203,7 @@ void main() {
       expect(
         tester.widget<ElText>(find.byKey(resultKey)).data,
         'ff212121',
-        reason: 'Flutter AnimatedContainer 必须在主题切换的 build 帧拿到终点，才能与 ElView 同帧启动',
+        reason: 'Flutter AnimatedContainer 必须在主题切换的 build 帧拿到终点，才能与 Div 同帧启动',
       );
     });
 
@@ -213,20 +213,20 @@ void main() {
       final primaryReader = Builder(
         builder: (context) {
           primaryBuildCount++;
-          return ElText('primary=${ElView.of(context).getVar<int>('primary')}');
+          return ElText('primary=${Div.of(context).getVar<int>('primary')}');
         },
       );
       final secondaryReader = Builder(
         builder: (context) {
           secondaryBuildCount++;
-          return ElText('secondary=${ElView.of(context).getVar<int>('secondary')}');
+          return ElText('secondary=${Div.of(context).getVar<int>('secondary')}');
         },
       );
       final readers = Column(children: [primaryReader, secondaryReader]);
 
       Widget build({required int primary, required int secondary}) => _directionalHost(
-        ElView(
-          style: ElStyle(vars: {'primary': primary, 'secondary': secondary}),
+        Div(
+          style: Style(vars: {'primary': primary, 'secondary': secondary}),
           child: readers,
         ),
       );
@@ -246,20 +246,20 @@ void main() {
       expect(secondaryBuildCount, secondaryBaseline, reason: 'secondary 解析值未变，不应跟随 primary 重建');
     });
 
-    testWidgets('vars remain readable through ElView ancestors without vars', (tester) async {
+    testWidgets('vars remain readable through Div ancestors without vars', (tester) async {
       final reader = Builder(
         builder: (context) {
-          final value = ElView.of(context).getVar<Color>('primary');
+          final value = Div.of(context).getVar<Color>('primary');
           return ElText(_varHex(value));
         },
       );
-      final descendants = ElView(
-        child: ElView(child: ElView(child: reader)),
+      final descendants = Div(
+        child: Div(child: Div(child: reader)),
       );
 
       Widget build(Color value) => _directionalHost(
-        ElView(
-          style: ElStyle(vars: {'primary': value}),
+        Div(
+          style: Style(vars: {'primary': value}),
           child: descendants,
         ),
       );
@@ -274,26 +274,26 @@ void main() {
       expect(find.elText('ffaa00aa'), findsOneWidget);
     });
 
-    testWidgets('hover variant vars rebuild an elStyle descendant', (tester) async {
+    testWidgets('hover variant vars rebuild a style-dependent descendant', (tester) async {
       final hostKey = ValueKey('hover-vars-host');
       var buildCount = 0;
       final reader = Builder(
         builder: (context) {
           buildCount++;
-          final value = ElView.of(context).getVar<Color>('tint');
+          final value = Div.of(context).getVar<Color>('tint');
           return ElText(_varHex(value));
         },
       );
 
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
+          Div(
             key: hostKey,
-            style: ElStyle(
+            style: Style(
               width: 200,
               height: 200,
               vars: {'tint': Color(0xff102030)},
-              onHover: ElStyle(vars: {'tint': Color(0xff3366cc)}),
+              onHover: Style(vars: {'tint': Color(0xff3366cc)}),
             ),
             child: reader,
           ),
@@ -318,17 +318,17 @@ void main() {
       final hostKey = ValueKey('t1-hover-shadow');
       final reader = Builder(
         builder: (context) {
-          final v = ElView.of(context).getVar<Color>('tint');
+          final v = Div.of(context).getVar<Color>('tint');
           return ElText(_varHex(v));
         },
       );
 
       Widget build(Color base) => _directionalHost(
-        ElView(
-          style: ElStyle(vars: {'tint': base}),
-          child: ElView(
+        Div(
+          style: Style(vars: {'tint': base}),
+          child: Div(
             key: hostKey,
-            style: ElStyle(width: 200, height: 200, onHover: ElStyle(vars: {'tint': Color(0xff3366cc)})),
+            style: Style(width: 200, height: 200, onHover: Style(vars: {'tint': Color(0xff3366cc)})),
             child: reader,
           ),
         ),
@@ -353,17 +353,17 @@ void main() {
       final hostKey = ValueKey('t1-variant-only-key');
       final reader = Builder(
         builder: (context) {
-          final v = ElView.of(context).getVar<Color>('variant-only');
+          final v = Div.of(context).getVar<Color>('variant-only');
           return ElText(_varHex(v));
         },
       );
 
       Widget build(Color other) => _directionalHost(
-        ElView(
-          style: ElStyle(vars: {'other': other}),
-          child: ElView(
+        Div(
+          style: Style(vars: {'other': other}),
+          child: Div(
             key: hostKey,
-            style: ElStyle(width: 200, height: 200, onHover: ElStyle(vars: {'variant-only': Color(0xff223344)})),
+            style: Style(width: 200, height: 200, onHover: Style(vars: {'variant-only': Color(0xff223344)})),
             child: reader,
           ),
         ),
@@ -387,22 +387,22 @@ void main() {
       final hostKey = ValueKey('t1-dark-driven');
       final reader = Builder(
         builder: (context) {
-          final v = ElView.of(context).getVar<Color>('tint');
+          final v = Div.of(context).getVar<Color>('tint');
           return ElText(_varHex(v));
         },
       );
 
       Widget build(Brightness brightness) => _directionalHost(
-        ElThemeMode(
-          data: ElThemeModeData(brightness: brightness),
-          child: ElView(
-            style: ElStyle(
+        ThemeModeProvider(
+          data: ThemeModeData(brightness: brightness),
+          child: Div(
+            style: Style(
               vars: {'tint': Color(0xff111111)},
-              onDark: ElStyle(vars: {'tint': Color(0xff222222)}),
+              onDark: Style(vars: {'tint': Color(0xff222222)}),
             ),
-            child: ElView(
+            child: Div(
               key: hostKey,
-              style: ElStyle(width: 200, height: 200, onHover: ElStyle(vars: {'tint': Color(0xffabcdef)})),
+              style: Style(width: 200, height: 200, onHover: Style(vars: {'tint': Color(0xffabcdef)})),
               child: reader,
             ),
           ),
@@ -428,20 +428,20 @@ void main() {
       (Color?, int?)? seen;
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
+          Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               vars: {'primary': Color(0xFFF44336), 'spacing': 8},
-              onHover: ElStyle(
+              onHover: Style(
                 vars: {'primary': Color(0xFF2196F3)},
-                onDark: ElStyle(vars: {'primary': Color(0xFF9C27B0)}),
+                onDark: Style(vars: {'primary': Color(0xFF9C27B0)}),
               ),
-              onDark: ElStyle(vars: {'primary': Color(0xFFFF9800)}),
-              onDisabled: ElStyle(vars: {'primary': Color(0xFF9E9E9E)}),
+              onDark: Style(vars: {'primary': Color(0xFFFF9800)}),
+              onDisabled: Style(vars: {'primary': Color(0xFF9E9E9E)}),
             ),
             child: Builder(
               builder: (context) {
-                final style = ElView.of(context);
+                final style = Div.of(context);
                 seen = (style.getVar<Color>('primary'), style.getVar<int>('spacing'));
                 return TestBox();
               },
@@ -449,7 +449,7 @@ void main() {
           ),
         ),
       );
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(seen, (Color(0xFFF44336), 8));
 
       render.setHover(true);
@@ -485,11 +485,11 @@ void main() {
           key: readerKey,
           builder: (context) {
             builds++;
-            primary = ElView.of(context).getVar<Color>('primary');
+            primary = Div.of(context).getVar<Color>('primary');
             return TestBox(width: 10, height: 10);
           },
         );
-        final moving = ElView(key: movingKey, child: richInline ? [reader] : reader);
+        final moving = Div(key: movingKey, child: richInline ? [reader] : reader);
         await tester.pumpWidget(
           _directionalHost(
             StatefulBuilder(
@@ -497,14 +497,14 @@ void main() {
                 rebuild = setState;
                 return Row(
                   children: [
-                    ElView(
+                    Div(
                       key: firstKey,
-                      style: ElStyle(vars: {'primary': Color(0xFFF44336)}),
+                      style: Style(vars: {'primary': Color(0xFFF44336)}),
                       child: visible && !moved ? moving : null,
                     ),
-                    ElView(
+                    Div(
                       key: secondKey,
-                      style: ElStyle(vars: {'primary': Color(0xFF2196F3)}),
+                      style: Style(vars: {'primary': Color(0xFF2196F3)}),
                       child: visible && moved ? moving : null,
                     ),
                   ],
@@ -513,8 +513,8 @@ void main() {
             ),
           ),
         );
-        final first = tester.renderObject<ElRenderView>(find.byKey(firstKey));
-        final second = tester.renderObject<ElRenderView>(find.byKey(secondKey));
+        final first = tester.renderObject<RenderDiv>(find.byKey(firstKey));
+        final second = tester.renderObject<RenderDiv>(find.byKey(secondKey));
         final readerElement = readerKey.currentContext;
         expect(primary, Color(0xFFF44336));
 
@@ -523,10 +523,10 @@ void main() {
         expect(readerKey.currentContext, same(readerElement));
         expect(primary, Color(0xFF2196F3));
         final buildsAfterMove = builds;
-        first.style = ElStyle(vars: {'primary': Color(0xFFFF9800)});
+        first.style = Style(vars: {'primary': Color(0xFFFF9800)});
         await tester.pump();
         expect(builds, buildsAfterMove, reason: '旧祖先的变化不会影响已经迁走的读者');
-        second.style = ElStyle(vars: {'primary': Color(0xFF4CAF50)});
+        second.style = Style(vars: {'primary': Color(0xFF4CAF50)});
         await tester.pump();
         expect(primary, Color(0xFF4CAF50));
         expect(builds, buildsAfterMove + 1);
@@ -534,7 +534,7 @@ void main() {
         rebuild(() => visible = false);
         await tester.pump();
         final buildsAfterUnmount = builds;
-        second.style = ElStyle(vars: {'primary': Color(0xFF9C27B0)});
+        second.style = Style(vars: {'primary': Color(0xFF9C27B0)});
         await tester.pump();
         expect(builds, buildsAfterUnmount);
         expect(tester.takeException(), isNull);
@@ -547,9 +547,9 @@ void main() {
       Color? primary;
       await tester.pumpWidget(
         ElTestApp(
-          home: ElView(
+          home: Div(
             key: key,
-            style: ElStyle(vars: {'primary': Color(0xFFF44336)}),
+            style: Style(vars: {'primary': Color(0xFFF44336)}),
             child: Builder(
               builder: (context) {
                 sourceContext = context;
@@ -561,10 +561,10 @@ void main() {
       );
       final captured = InheritedTheme.captureAll(
         sourceContext,
-        ElView(
+        Div(
           child: Builder(
             builder: (context) {
-              primary = ElView.of(context).getVar<Color>('primary');
+              primary = Div.of(context).getVar<Color>('primary');
               return TestBox();
             },
           ),
@@ -575,7 +575,7 @@ void main() {
       await tester.pump();
       expect(primary, Color(0xFFF44336));
 
-      tester.renderObject<ElRenderView>(find.byKey(key)).style = ElStyle(vars: {'primary': Color(0xFF2196F3)});
+      tester.renderObject<RenderDiv>(find.byKey(key)).style = Style(vars: {'primary': Color(0xFF2196F3)});
       await tester.pump();
       expect(primary, Color(0xFF2196F3));
       entry.remove();
@@ -585,16 +585,16 @@ void main() {
   });
 
   group('挂载继承链', () {
-    List<ElRenderView> allRenderViews(WidgetTester tester) =>
-        tester.renderObjectList<ElRenderView>(find.byType(ElView)).toList();
+    List<RenderDiv> allRenderViews(WidgetTester tester) =>
+        tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
     group('attach 时建立继承链路', () {
       testWidgets('父 color → 子未声明 → 子拿父 color', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000)),
-              child: ElView(child: 'hello'),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000)),
+              child: Div(child: 'hello'),
             ),
           ),
         );
@@ -614,11 +614,11 @@ void main() {
       testWidgets('父子之间穿过 Padding：仍能继承', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000), fontSize: 18),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000), fontSize: 18),
               child: TestInsets(
                 padding: EdgeInsets.all(8),
-                child: ElView(child: 'hello'),
+                child: Div(child: 'hello'),
               ),
             ),
           ),
@@ -629,7 +629,7 @@ void main() {
         expect(
           views.last.committedResolvedStyle.inheritedText.color,
           const Color(0xFFFF0000),
-          reason: '穿过非 ElRenderView 中间节点，attach 反查父链不中断',
+          reason: '穿过非 RenderDiv 中间节点，attach 反查父链不中断',
         );
         expect(views.last.committedResolvedStyle.inheritedText.fontSize, 18);
       });
@@ -637,10 +637,10 @@ void main() {
       testWidgets('子显式 color：截断祖先 color', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000)),
-              child: ElView(
-                style: ElStyle(color: Color(0xFF00FF00)),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000)),
+              child: Div(
+                style: Style(color: Color(0xFF00FF00)),
                 child: 'hello',
               ),
             ),
@@ -654,15 +654,15 @@ void main() {
       testWidgets('多继承字段同时下传', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(
+            home: Div(
+              style: Style(
                 color: Color(0xFFFF0000),
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 fontFamily: 'monospace',
                 letterSpacing: 1.5,
               ),
-              child: ElView(child: 'hello'),
+              child: Div(child: 'hello'),
             ),
           ),
         );
@@ -679,8 +679,8 @@ void main() {
       testWidgets('父 inheritedText group 内的非继承字段不会下传', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(
+            home: Div(
+              style: Style(
                 color: Color(0xFFFF0000),
                 fontSize: 22,
                 textDecorationLine: TextDecoration.underline,
@@ -689,7 +689,7 @@ void main() {
                 textOverflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
-              child: ElView(child: 'hello'),
+              child: Div(child: 'hello'),
             ),
           ),
         );
@@ -707,9 +707,9 @@ void main() {
       testWidgets('inheritedText 在父子之间 identical 共享（性能不变量）', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000), fontSize: 14),
-              child: ElView(child: 'hello'),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000), fontSize: 14),
+              child: Div(child: 'hello'),
             ),
           ),
         );
@@ -729,18 +729,18 @@ void main() {
       testWidgets('父改 color → 子拿到新 color', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000)),
-              child: ElView(child: 'hello'),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000)),
+              child: Div(child: 'hello'),
             ),
           ),
         );
 
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFF0000FF)), // 父变
-              child: ElView(child: 'hello'),
+            home: Div(
+              style: Style(color: Color(0xFF0000FF)), // 父变
+              child: Div(child: 'hello'),
             ),
           ),
         );
@@ -757,10 +757,10 @@ void main() {
       testWidgets('父改 color，但子有显式 color：子不变', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000)),
-              child: ElView(
-                style: ElStyle(color: Color(0xFF00FF00)),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000)),
+              child: Div(
+                style: Style(color: Color(0xFF00FF00)),
                 child: 'hello',
               ),
             ),
@@ -769,10 +769,10 @@ void main() {
 
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFF0000FF)), // 父变
-              child: ElView(
-                style: ElStyle(color: Color(0xFF00FF00)), // 子保持
+            home: Div(
+              style: Style(color: Color(0xFF0000FF)), // 父变
+              child: Div(
+                style: Style(color: Color(0xFF00FF00)), // 子保持
                 child: 'hello',
               ),
             ),
@@ -791,12 +791,12 @@ void main() {
       testWidgets('父改 hover → onHover.color 触发后代继承', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(
+            home: Div(
+              style: Style(
                 color: Color(0xFFFF0000),
-                onHover: ElStyle(color: Color(0xFF0000FF)),
+                onHover: Style(color: Color(0xFF0000FF)),
               ),
-              child: ElView(child: 'hello'),
+              child: Div(child: 'hello'),
             ),
           ),
         );
@@ -820,11 +820,11 @@ void main() {
       testWidgets('深层传播使用直接父节点最新 resolved style', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000), fontSize: 12),
-              child: ElView(
-                style: ElStyle(fontSize: 20),
-                child: ElView(child: 'leaf'),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000), fontSize: 12),
+              child: Div(
+                style: Style(fontSize: 20),
+                child: Div(child: 'leaf'),
               ),
             ),
           ),
@@ -836,11 +836,11 @@ void main() {
 
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFF0000FF), fontSize: 12),
-              child: ElView(
-                style: ElStyle(fontSize: 20),
-                child: ElView(child: 'leaf'),
+            home: Div(
+              style: Style(color: Color(0xFF0000FF), fontSize: 12),
+              child: Div(
+                style: Style(fontSize: 20),
+                child: Div(child: 'leaf'),
               ),
             ),
           ),
@@ -858,12 +858,12 @@ void main() {
     });
 
     group('继承传播的 damage 通道', () {
-      testWidgets('父 color 变化：父子 ElView 不重 layout，子纯文本 painter lazy layout', (tester) async {
+      testWidgets('父 color 变化：父子 Div 不重 layout，子纯文本 painter lazy layout', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(width: 200, height: 80, color: Color(0xFFFF0000)),
-              child: ElView(child: 'inherited text'),
+            home: Div(
+              style: Style(width: 200, height: 80, color: Color(0xFFFF0000)),
+              child: Div(child: 'inherited text'),
             ),
           ),
         );
@@ -877,20 +877,20 @@ void main() {
 
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(width: 200, height: 80, color: Color(0xFF0000FF)),
-              child: ElView(child: 'inherited text'),
+            home: Div(
+              style: Style(width: 200, height: 80, color: Color(0xFF0000FF)),
+              child: Div(child: 'inherited text'),
             ),
           ),
         );
         await tester.pump();
 
-        // color 对父子 ElView 都是 paint-only，不触发 performLayout；
+        // color 对父子 Div 都是 paint-only，不触发 performLayout；
         // **T21**：painter 侧也走 paint-only 分级，painter.layout 计数**不**再增——
         // ensureStringPainterFresh 内 compareTo 判定 paint 级，SDK TextPainter
         // 内部保 layout cache（_rebuildParagraphForPaint 惰性重建 paragraph）。
-        expect(outer.debugLayoutCount, outerBefore, reason: '父 ElView color 是 paint-only，不重 layout');
-        expect(inner.debugLayoutCount, innerBefore, reason: '子 ElView color 是 paint-only，不重 performLayout');
+        expect(outer.debugLayoutCount, outerBefore, reason: '父 Div color 是 paint-only，不重 layout');
+        expect(inner.debugLayoutCount, innerBefore, reason: '子 Div color 是 paint-only，不重 performLayout');
         expect(
           (((inner.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
           textBefore,
@@ -902,9 +902,9 @@ void main() {
       testWidgets('父 fontSize 变化：父子 debugLayoutCount 都增（layout-affecting）', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(width: 200, height: 80, fontSize: 14),
-              child: ElView(child: 'inherited'),
+            home: Div(
+              style: Style(width: 200, height: 80, fontSize: 14),
+              child: Div(child: 'inherited'),
             ),
           ),
         );
@@ -917,9 +917,9 @@ void main() {
 
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(width: 200, height: 80, fontSize: 24),
-              child: ElView(child: 'inherited'),
+            home: Div(
+              style: Style(width: 200, height: 80, fontSize: 24),
+              child: Div(child: 'inherited'),
             ),
           ),
         );
@@ -938,11 +938,11 @@ void main() {
       testWidgets('grandparent.color → 中间子显式 color → 叶子被中间截断', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000)), // grandparent: red
-              child: ElView(
-                style: ElStyle(color: Color(0xFF00FF00)), // parent: green
-                child: ElView(child: 'leaf'), // leaf 无 color，继承 parent
+            home: Div(
+              style: Style(color: Color(0xFFFF0000)), // grandparent: red
+              child: Div(
+                style: Style(color: Color(0xFF00FF00)), // parent: green
+                child: Div(child: 'leaf'), // leaf 无 color，继承 parent
               ),
             ),
           ),
@@ -962,11 +962,11 @@ void main() {
       testWidgets('grandparent.color 变 → 中间子截断 → leaf 不受影响', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFFFF0000)),
-              child: ElView(
-                style: ElStyle(color: Color(0xFF00FF00)),
-                child: ElView(child: 'leaf'),
+            home: Div(
+              style: Style(color: Color(0xFFFF0000)),
+              child: Div(
+                style: Style(color: Color(0xFF00FF00)),
+                child: Div(child: 'leaf'),
               ),
             ),
           ),
@@ -976,11 +976,11 @@ void main() {
 
         await tester.pumpWidget(
           const ElTestApp(
-            home: ElView(
-              style: ElStyle(color: Color(0xFF0000FF)), // grandparent 改
-              child: ElView(
-                style: ElStyle(color: Color(0xFF00FF00)),
-                child: ElView(child: 'leaf'),
+            home: Div(
+              style: Style(color: Color(0xFF0000FF)), // grandparent 改
+              child: Div(
+                style: Style(color: Color(0xFF00FF00)),
+                child: Div(child: 'leaf'),
               ),
             ),
           ),
@@ -994,16 +994,16 @@ void main() {
   });
 
   group('显式继承优先级', () {
-    ElResolvedStyle childText(WidgetTester tester) =>
-        tester.renderObject<ElRenderView>(find.byKey(const ValueKey('child'))).committedResolvedStyle;
+    ResolvedStyle childText(WidgetTester tester) =>
+        tester.renderObject<RenderDiv>(find.byKey(const ValueKey('child'))).committedResolvedStyle;
 
     testWidgets('子显式 textDecorationColor：祖先改 textDecorationColor 不覆盖子', (tester) async {
       Widget tree(Color ancestor) => ElTestApp(
-        home: ElView(
-          style: ElStyle(textDecorationColor: ancestor),
-          child: const ElView(
+        home: Div(
+          style: Style(textDecorationColor: ancestor),
+          child: const Div(
             key: ValueKey('child'),
-            style: ElStyle(textDecorationColor: Color(0xFF00FF00)),
+            style: Style(textDecorationColor: Color(0xFF00FF00)),
             child: 'x',
           ),
         ),
@@ -1026,11 +1026,11 @@ void main() {
 
     testWidgets('子显式 textAlign：祖先改 textAlign 不覆盖子', (tester) async {
       Widget tree(TextAlign ancestor) => ElTestApp(
-        home: ElView(
-          style: ElStyle(textAlign: ancestor),
-          child: const ElView(
+        home: Div(
+          style: Style(textAlign: ancestor),
+          child: const Div(
             key: ValueKey('child'),
-            style: ElStyle(textAlign: TextAlign.right),
+            style: Style(textAlign: TextAlign.right),
             child: 'x',
           ),
         ),
@@ -1045,9 +1045,9 @@ void main() {
 
     testWidgets('正控：子未声明 textDecorationColor → 正常继承且随祖先变化', (tester) async {
       Widget tree(Color ancestor) => ElTestApp(
-        home: ElView(
-          style: ElStyle(textDecorationColor: ancestor),
-          child: const ElView(key: ValueKey('child'), child: 'x'),
+        home: Div(
+          style: Style(textDecorationColor: ancestor),
+          child: const Div(key: ValueKey('child'), child: 'x'),
         ),
       );
 
@@ -1064,8 +1064,8 @@ void main() {
   });
 
   group('挂载级联', () {
-    List<ElRenderView> allRenderViews(WidgetTester tester) =>
-        tester.renderObjectList<ElRenderView>(find.byType(ElView)).toList();
+    List<RenderDiv> allRenderViews(WidgetTester tester) =>
+        tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
     Widget wrap(Widget child) => MediaQuery(
       data: const MediaQueryData(size: Size(1000, 800)),
@@ -1081,9 +1081,9 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      Widget build() => ElView(
-        style: const ElStyle(width: 360, height: 800),
-        child: List<Widget>.generate(100, (_) => const ElView(), growable: false),
+      Widget build() => Div(
+        style: const Style(width: 360, height: 800),
+        child: List<Widget>.generate(100, (_) => const Div(), growable: false),
       );
 
       BenchmarkProbe.reset();
@@ -1099,20 +1099,20 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      Widget tree() => ElThemeMode(
-        data: ElThemeModeData(brightness: .dark),
-        child: ElView(
-          style: ElStyle(vars: {_VariableKey.primary: Color(0xFF2196F3)}),
+      Widget tree() => ThemeModeProvider(
+        data: ThemeModeData(brightness: .dark),
+        child: Div(
+          style: Style(vars: {_VariableKey.primary: Color(0xFF2196F3)}),
           child: List<Widget>.generate(
             100,
-            (_) => ElView(
-              style: ElStyle(
+            (_) => Div(
+              style: Style(
                 bgColor: Color(0xFFFFFFFF),
-                md: ElStyle(fontSize: 17),
-                lg: ElStyle(fontWeight: .w600),
-                onDark: ElStyle(
+                md: Style(fontSize: 17),
+                lg: Style(fontWeight: .w600),
+                onDark: Style(
                   vars: {_VariableKey.primary: Color(0xFFFF9800)},
-                  md: ElStyle(bgColor: Color(0xFF3F51B5)),
+                  md: Style(bgColor: Color(0xFF3F51B5)),
                 ),
               ),
             ),
@@ -1144,25 +1144,25 @@ void main() {
 
       await tester.pumpWidget(
         wrap(
-          ElThemeMode(
-            data: ElThemeModeData(brightness: .dark),
-            child: ElView(
+          ThemeModeProvider(
+            data: ThemeModeData(brightness: .dark),
+            child: Div(
               child: <Widget>[
-                ElView(
+                Div(
                   key: enterKey,
-                  style: ElStyle(
-                    starting: ElStyle(opacity: 0),
-                    onDark: ElStyle(opacity: 1, transition: [ElTransition.all(Duration(seconds: 1), Curves.linear)]),
+                  style: Style(
+                    starting: Style(opacity: 0),
+                    onDark: Style(opacity: 1, transition: [Transition.all(Duration(seconds: 1), Curves.linear)]),
                   ),
                 ),
-                ElView(
+                Div(
                   key: keyframeKey,
-                  style: ElStyle(
+                  style: Style(
                     opacity: 1,
-                    md: ElStyle(
+                    md: Style(
                       animation: [
-                        ElAnimation(
-                          keyframes: {0: ElStyle(opacity: 0.25), 100: ElStyle(opacity: 0.75)},
+                        Animation(
+                          keyframes: {0: Style(opacity: 0.25), 100: Style(opacity: 0.75)},
                           animationDuration: Duration(seconds: 1),
                           animationTimingFunction: Curves.linear,
                           animationFillMode: .forwards,
@@ -1177,8 +1177,8 @@ void main() {
         ),
       );
 
-      final enter = tester.renderObject<ElRenderView>(find.byKey(enterKey));
-      final keyframe = tester.renderObject<ElRenderView>(find.byKey(keyframeKey));
+      final enter = tester.renderObject<RenderDiv>(find.byKey(enterKey));
+      final keyframe = tester.renderObject<RenderDiv>(find.byKey(keyframeKey));
       expect(enter.committedResolvedStyle.box.opacity, 0);
       expect(keyframe.committedResolvedStyle.box.opacity, 0.25);
       await tester.pumpAndSettle();
@@ -1187,20 +1187,20 @@ void main() {
     });
 
     testWidgets('mount 后 setStyle 触发 transition', (tester) async {
-      Widget build(Color bg) => ElView(
-        style: ElStyle(
+      Widget build(Color bg) => Div(
+        style: Style(
           width: 200,
           height: 100,
           bgColor: bg,
-          transition: const [ElTransition.all(Duration(milliseconds: 200))],
+          transition: const [Transition.all(Duration(milliseconds: 200))],
         ),
       );
 
       await tester.pumpWidget(wrap(build(const Color(0xff000000))));
-      final rv = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final rv = tester.renderObject<RenderDiv>(find.byType(Div));
       expect(rv.hasActiveAnimationsForTest, isFalse, reason: '首挂载不启动动画');
 
-      // 首次 rebuild — style 改（新 ElStyle 实例），transition 应生效。
+      // 首次 rebuild — style 改（新 Style 实例），transition 应生效。
       await tester.pumpWidget(wrap(build(const Color(0xffffffff))));
       expect(rv.hasActiveAnimationsForTest, isTrue, reason: '首挂后 setStyle 触发 transition');
     });
@@ -1208,40 +1208,40 @@ void main() {
     testWidgets('reparent（GlobalKey）：detach + re-attach 后 committed 与首挂等价', (tester) async {
       final k = GlobalKey();
 
-      Widget parentA(Widget child) => ElView(
-        style: const ElStyle(color: Color(0xffff0000), fontSize: 16),
+      Widget parentA(Widget child) => Div(
+        style: const Style(color: Color(0xffff0000), fontSize: 16),
         child: child,
       );
-      Widget parentB(Widget child) => ElView(
-        style: const ElStyle(color: Color(0xff00ff00), fontSize: 20),
+      Widget parentB(Widget child) => Div(
+        style: const Style(color: Color(0xff00ff00), fontSize: 20),
         child: child,
       );
 
-      final leaf = ElView(key: k, child: 'leaf');
+      final leaf = Div(key: k, child: 'leaf');
 
       // 首挂到 A 下
       await tester.pumpWidget(wrap(parentA(leaf)));
-      final rv1 = tester.renderObject<ElRenderView>(find.byKey(k));
+      final rv1 = tester.renderObject<RenderDiv>(find.byKey(k));
       expect(rv1.committedResolvedStyle.inheritedText.color, const Color(0xffff0000));
       expect(rv1.committedResolvedStyle.inheritedText.fontSize, 16);
 
       // reparent 到 B 下
       await tester.pumpWidget(wrap(parentB(leaf)));
-      final rv2 = tester.renderObject<ElRenderView>(find.byKey(k));
+      final rv2 = tester.renderObject<RenderDiv>(find.byKey(k));
       expect(rv2.committedResolvedStyle.inheritedText.color, const Color(0xff00ff00));
       expect(rv2.committedResolvedStyle.inheritedText.fontSize, 20);
     });
 
-    testWidgets('root 无 ElView 祖先：首挂 committed 正确', (tester) async {
+    testWidgets('root 无 Div 祖先：首挂 committed 正确', (tester) async {
       await tester.pumpWidget(
         wrap(
-          const ElView(
-            style: ElStyle(width: 100, height: 50, bgColor: Color(0xff112233), color: Color(0xff445566)),
+          const Div(
+            style: Style(width: 100, height: 50, bgColor: Color(0xff112233), color: Color(0xff445566)),
           ),
         ),
       );
 
-      final rv = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final rv = tester.renderObject<RenderDiv>(find.byType(Div));
       expect(rv.committedResolvedStyle.box.bgColor, const Color(0xff112233));
       expect(rv.committedResolvedStyle.inheritedText.color, const Color(0xff445566));
     });
@@ -1258,29 +1258,29 @@ void main() {
       textDirection: .ltr,
       child: TestFrame(
         alignment: .topLeft,
-        child: ElThemeMode(
-          data: ElThemeModeData(brightness: brightness),
-          child: ElView(child: child),
+        child: ThemeModeProvider(
+          data: ThemeModeData(brightness: brightness),
+          child: Div(child: child),
         ),
       ),
     );
 
     Widget target({required bool disabled, bool enabled = true, Brightness? brightness}) {
-      final view = ElView(
+      final view = Div(
         key: targetKey,
         disabled: disabled && enabled,
-        style: ElStyle(
+        style: Style(
           width: 60,
           height: 30,
           bgColor: base,
-          onDark: !disabled && enabled ? const ElStyle(bgColor: activeDark) : null,
-          onDisabled: disabled ? const ElStyle(onDark: ElStyle(bgColor: activeDark)) : null,
+          onDark: !disabled && enabled ? const Style(bgColor: activeDark) : null,
+          onDisabled: disabled ? const Style(onDark: Style(bgColor: activeDark)) : null,
         ),
       );
       return brightness == null
           ? view
-          : ElThemeMode(
-              data: ElThemeModeData(brightness: brightness),
+          : ThemeModeProvider(
+              data: ThemeModeData(brightness: brightness),
               child: view,
             );
     }
@@ -1302,7 +1302,7 @@ void main() {
         final child = target(disabled: disabled);
         for (final brightness in [Brightness.light, Brightness.dark, Brightness.light]) {
           await tester.pumpWidget(page(brightness: brightness, child: child));
-          final render = tester.renderObject<ElRenderView>(find.byKey(targetKey));
+          final render = tester.renderObject<RenderDiv>(find.byKey(targetKey));
           expect(render.targetStyleForTest.box.bgColor, brightness == .dark ? activeDark : base);
           await tester.pumpAndSettle();
           expect(find.byKey(targetKey), paints..rect(color: brightness == .dark ? activeDark : base));
@@ -1323,7 +1323,7 @@ void main() {
             child: target(disabled: disabled, brightness: .light),
           ),
         );
-        final render = tester.renderObject<ElRenderView>(find.byKey(targetKey));
+        final render = tester.renderObject<RenderDiv>(find.byKey(targetKey));
         expect(render.targetStyleForTest.box.bgColor, base);
         await tester.pumpAndSettle();
         expect(find.byKey(targetKey), paints..rect(color: base));
@@ -1332,30 +1332,30 @@ void main() {
   });
 
   group('嵌套状态渲染', () {
-    ElRenderView renderOf(WidgetTester tester) => tester.renderObject<ElRenderView>(find.byType(ElView));
+    RenderDiv renderOf(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Div));
 
     testWidgets('选中覆盖悬停和键盘焦点，嵌套悬停与暗色按各自条件生效', (tester) async {
       const hover = Color(0xFF101010);
       const selected = Color(0xFF202020);
       const dark = Color(0xFF303030);
-      const style = ElStyle(
+      const style = Style(
         width: 60,
         height: 30,
-        onHover: ElStyle(bgColor: hover),
-        onFocusVisible: ElStyle(bgColor: Color(0xFF404040)),
-        onSelected: ElStyle(bgColor: selected, onHover: ElStyle(opacity: 0.6)),
-        onDark: ElStyle(bgColor: dark),
+        onHover: Style(bgColor: hover),
+        onFocusVisible: Style(bgColor: Color(0xFF404040)),
+        onSelected: Style(bgColor: selected, onHover: Style(opacity: 0.6)),
+        onDark: Style(bgColor: dark),
       );
       Widget build({bool selected = false, Brightness brightness = .light}) => _directionalHost(
-        ElThemeMode(
-          data: ElThemeModeData(brightness: brightness),
-          child: ElView(selected: selected, style: style),
+        ThemeModeProvider(
+          data: ThemeModeData(brightness: brightness),
+          child: Div(selected: selected, style: style),
         ),
       );
 
       await tester.pumpWidget(build());
       final render = renderOf(tester);
-      final mouse = await _hoverVar(tester, find.byType(ElView));
+      final mouse = await _hoverVar(tester, find.byType(Div));
       addTearDown(mouse.removePointer);
       expect(render.committedResolvedStyle.box.bgColor, hover);
       expect(render.committedResolvedStyle.box.opacity, isNull);
@@ -1383,10 +1383,10 @@ void main() {
       const darkHover = Color(0xFF00FFAA);
       await tester.pumpWidget(
         const ElTestApp(
-          home: ElView(
-            style: ElStyle(
+          home: Div(
+            style: Style(
               bgColor: base,
-              onDark: ElStyle(onHover: ElStyle(bgColor: darkHover)),
+              onDark: Style(onHover: Style(bgColor: darkHover)),
             ),
           ),
         ),
@@ -1416,13 +1416,13 @@ void main() {
       const base = Color(0xFF010203);
       const nested = Color(0xFF040506);
       Widget build(bool withNested) => ElTestApp(
-        home: ElView(
+        home: Div(
           style: withNested
-              ? const ElStyle(
+              ? const Style(
                   bgColor: base,
-                  onDark: ElStyle(onHover: ElStyle(bgColor: nested)),
+                  onDark: Style(onHover: Style(bgColor: nested)),
                 )
-              : const ElStyle(bgColor: base),
+              : const Style(bgColor: base),
         ),
       );
       await tester.pumpWidget(build(true));
@@ -1445,12 +1445,12 @@ void main() {
       const baseB = Color(0xFF020202);
       // 明暗由作用域提供；Widget 更新会按作用域重新写入，手动 setDark 不会保留。
       Widget build(Color baseColor) => ElTestApp(
-        home: ElThemeMode(
-          data: ElThemeModeData(brightness: .dark),
-          child: ElView(
-            style: ElStyle(
+        home: ThemeModeProvider(
+          data: ThemeModeData(brightness: .dark),
+          child: Div(
+            style: Style(
               bgColor: baseColor,
-              onDark: const ElStyle(onHover: ElStyle(bgColor: nested)),
+              onDark: const Style(onHover: Style(bgColor: nested)),
             ),
           ),
         ),
@@ -1484,7 +1484,7 @@ void main() {
       });
     }
 
-    ElRenderView findByKey(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv findByKey(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     testWidgets('嵌套作用域的后代：窗口改宽后仍按嵌套上界取位', (tester) async {
       setWindow(tester, 690);
@@ -1493,15 +1493,15 @@ void main() {
       final leafKey = UniqueKey();
       await tester.pumpWidget(
         _directionalHost(
-          ElBreakpoint(
-            child: ElView(
-              child: ElBreakpoint(
-                data: const ElBreakpointData(sm: 700),
-                child: ElView(
+          BreakpointProvider(
+            child: Div(
+              child: BreakpointProvider(
+                data: const BreakpointData(sm: 700),
+                child: Div(
                   key: leafKey,
-                  style: const ElStyle(
+                  style: const Style(
                     bgColor: bg,
-                    sm: ElStyle(bgColor: bgSm),
+                    sm: Style(bgColor: bgSm),
                   ),
                   child: TestBox(width: 100, height: 50),
                 ),
@@ -1536,13 +1536,13 @@ void main() {
       final leafKey = UniqueKey();
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
-            child: ElView(
-              child: ElView(
+          Div(
+            child: Div(
+              child: Div(
                 key: leafKey,
-                style: const ElStyle(
+                style: const Style(
                   bgColor: bg,
-                  md: ElStyle(bgColor: bgMd),
+                  md: Style(bgColor: bgMd),
                 ),
                 child: TestBox(width: 100, height: 50),
               ),
@@ -1570,7 +1570,7 @@ void main() {
       });
     }
 
-    ElRenderView findByKey(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv findByKey(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     testWidgets('窗口 800：sm 不命中，md/lg 同时命中，高档 lg 胜出', (tester) async {
       setWindow(tester, 800);
@@ -1581,13 +1581,13 @@ void main() {
       final key = UniqueKey();
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
+          Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               bgColor: bg,
-              sm: ElStyle(bgColor: bgSm),
-              md: ElStyle(bgColor: bgMd),
-              lg: ElStyle(bgColor: bgLg),
+              sm: Style(bgColor: bgSm),
+              md: Style(bgColor: bgMd),
+              lg: Style(bgColor: bgLg),
             ),
             child: TestBox(width: 100, height: 50),
           ),
@@ -1607,11 +1607,11 @@ void main() {
       final key = UniqueKey();
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
+          Div(
             key: key,
-            style: ElStyle(
+            style: Style(
               bgColor: bg,
-              md: ElStyle(bgColor: bgMd),
+              md: Style(bgColor: bgMd),
             ),
             child: TestBox(width: 100, height: 50),
           ),
@@ -1636,14 +1636,14 @@ void main() {
       final key = UniqueKey();
       await tester.pumpWidget(
         _directionalHost(
-          ElBreakpoint(
+          BreakpointProvider(
             // 作用域把 sm 上界从 640 改为 700。
-            data: const ElBreakpointData(sm: 700),
-            child: ElView(
+            data: const BreakpointData(sm: 700),
+            child: Div(
               key: key,
-              style: ElStyle(
+              style: Style(
                 bgColor: bg,
-                sm: ElStyle(bgColor: bgSm),
+                sm: Style(bgColor: bgSm),
               ),
               child: TestBox(width: 100, height: 50),
             ),
@@ -1671,22 +1671,22 @@ void main() {
       const bgMd = Color(0xFF0000FF);
       await tester.pumpWidget(
         _directionalHost(
-          ElBreakpoint(
-            data: const ElBreakpointData(sm: 700),
-            child: ElBreakpoint(
+          BreakpointProvider(
+            data: const BreakpointData(sm: 700),
+            child: BreakpointProvider(
               // 整组替换：md=1200，sm 回到默认 640，不继承祖先的 700。
-              data: const ElBreakpointData(md: 1200),
-              child: ElView(
+              data: const BreakpointData(md: 1200),
+              child: Div(
                 key: mdChildKey,
-                style: ElStyle(
+                style: Style(
                   bgColor: bg,
-                  md: ElStyle(bgColor: bgMd),
+                  md: Style(bgColor: bgMd),
                 ),
-                child: ElView(
+                child: Div(
                   key: smChildKey,
-                  style: ElStyle(
+                  style: Style(
                     bgColor: bg,
-                    sm: ElStyle(bgColor: bgSm),
+                    sm: Style(bgColor: bgSm),
                   ),
                   child: const TestBox(width: 50, height: 50),
                 ),
@@ -1718,9 +1718,9 @@ void main() {
       bool? lastMd;
       await tester.pumpWidget(
         _directionalHost(
-          ElView(
+          Div(
             key: key,
-            style: const ElStyle(bgColor: Color(0xFF000000)),
+            style: const Style(bgColor: Color(0xFF000000)),
             child: Builder(
               builder: (context) {
                 lastMd = context.md;
@@ -1746,25 +1746,25 @@ void main() {
       final inheritedChildKey = UniqueKey();
       final bg = Color(0xFF000000);
       final bgSm = Color(0xFF00FF00);
-      final style = ElStyle(
+      final style = Style(
         bgColor: bg,
-        sm: ElStyle(bgColor: bgSm),
+        sm: Style(bgColor: bgSm),
       );
 
       Widget build(double width) => _directionalHost(
         TestBox(
           width: width,
           height: 300,
-          child: ElBreakpoint.container(
-            child: ElView(
+          child: BreakpointProvider.container(
+            child: Div(
               key: containerKey,
               style: style,
               child: Column(
                 children: [
-                  ElView(key: inheritedChildKey, style: style, child: TestBox(width: 200, height: 50)),
-                  ElBreakpoint(
-                    data: const ElBreakpointData(sm: 500),
-                    child: ElView(key: childKey, style: style, child: TestBox(width: 200, height: 50)),
+                  Div(key: inheritedChildKey, style: style, child: TestBox(width: 200, height: 50)),
+                  BreakpointProvider(
+                    data: const BreakpointData(sm: 500),
+                    child: Div(key: childKey, style: style, child: TestBox(width: 200, height: 50)),
                   ),
                 ],
               ),
@@ -1811,19 +1811,19 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      Widget build(Color color) => ElView(
-        style: const ElStyle(width: 1000, height: 700),
+      Widget build(Color color) => Div(
+        style: const Style(width: 1000, height: 700),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < 20; i++)
-              ElView(
-                // 每帧新建 ElStyle 实例；md 声明 padding（1000 宽下 md 位激活但不覆写 bgColor）。
-                style: ElStyle(
+              Div(
+                // 每帧新建 Style 实例；md 声明 padding（1000 宽下 md 位激活但不覆写 bgColor）。
+                style: Style(
                   width: 100,
                   height: 20,
                   bgColor: color,
-                  md: const ElStyle(padding: EdgeInsets.all(4)),
+                  md: const Style(padding: EdgeInsets.all(4)),
                 ),
               ),
           ],
@@ -1834,7 +1834,7 @@ void main() {
       await tester.pumpWidget(wrap(build(const Color(0xFF0000FF))));
 
       // 视觉正确性：md 激活的 padding 生效 + 新 bgColor 生效。
-      final renders = tester.renderObjectList<ElRenderView>(find.byType(ElView)).toList();
+      final renders = tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
       final child = renders.firstWhere((r) => r.committedResolvedStyle.box.bgColor == const Color(0xFF0000FF));
       expect(child.committedResolvedStyle.box.padding?.resolve(TextDirection.ltr).left, 4);
     });
@@ -1845,16 +1845,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      Widget build(double width) => ElThemeMode(
-        data: ElThemeModeData(brightness: Brightness.dark),
-        child: ElView(
-          style: const ElStyle(width: 1000, height: 700),
-          child: ElView(
-            style: ElStyle(
+      Widget build(double width) => ThemeModeProvider(
+        data: ThemeModeData(brightness: Brightness.dark),
+        child: Div(
+          style: const Style(width: 1000, height: 700),
+          child: Div(
+            style: Style(
               width: width,
               height: 20,
               // dark 激活但只覆写 color（继承字段），width diff 不相交。
-              onDark: const ElStyle(color: Color(0xFFEEEEEE)),
+              onDark: const Style(color: Color(0xFFEEEEEE)),
             ),
           ),
         ),
@@ -1864,8 +1864,8 @@ void main() {
       await tester.pumpWidget(wrap(build(200)));
 
       // dark 变体 color 保持生效。
-      final renders = tester.renderObjectList<ElRenderView>(find.byType(ElView)).toList();
-      final child = renders.firstWhere((r) => r.committedResolvedStyle.box.width == const ElDimension.pixels(200));
+      final renders = tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
+      final child = renders.firstWhere((r) => r.committedResolvedStyle.box.width == const Dimension.pixels(200));
       expect(child.committedResolvedStyle.inheritedText.color, const Color(0xFFEEEEEE));
     });
 
@@ -1877,19 +1877,19 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       // md 覆写 bgColor（md 激活）；base bgColor 翻转后末态恒为变体色。
-      Widget build(Color base) => ElView(
-        style: ElStyle(
+      Widget build(Color base) => Div(
+        style: Style(
           width: 100,
           height: 20,
           bgColor: base,
-          md: const ElStyle(bgColor: Color(0xFF00FF00)),
+          md: const Style(bgColor: Color(0xFF00FF00)),
         ),
       );
 
       await tester.pumpWidget(wrap(build(const Color(0xFFFF0000))));
       await tester.pumpWidget(wrap(build(const Color(0xFF0000FF))));
 
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final render = tester.renderObject<RenderDiv>(find.byType(Div));
       expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF00FF00), reason: '变体覆写值不被 base 穿透');
     });
   });
@@ -1900,15 +1900,15 @@ void main() {
     group('StyleResolver.resolve 基础', () {
       test('null style + null parent → initial', () {
         final r = StyleResolver.resolve(style: null, parent: null, state: emptyState);
-        expect(r.inheritedText.color, ElInheritedText.initial.color);
-        expect(r.inheritedText.fontSize, ElInheritedText.initial.fontSize);
+        expect(r.inheritedText.color, InheritedText.initial.color);
+        expect(r.inheritedText.fontSize, InheritedText.initial.fontSize);
         expect(r.box.width, isNull);
         expect(r.box.bgColor, isNull);
       });
 
       test('全 group 字段写入', () {
         final r = StyleResolver.resolve(
-          style: const ElStyle(
+          style: const Style(
             color: Color(0xFFFF0000),
             fontSize: 16,
             width: 100,
@@ -1920,23 +1920,23 @@ void main() {
         );
         expect(r.inheritedText.color, const Color(0xFFFF0000));
         expect(r.inheritedText.fontSize, 16);
-        expect(r.box.width, const ElDimension.pixels(100));
-        expect(r.box.height, const ElDimension.pixels(50));
+        expect(r.box.width, const Dimension.pixels(100));
+        expect(r.box.height, const Dimension.pixels(50));
         expect(r.box.bgColor, const Color(0xFFFFFFFF));
       });
 
       test('Adjuster: 负 width → null', () {
-        final r = StyleResolver.resolve(style: const ElStyle(width: -10), parent: null, state: emptyState);
+        final r = StyleResolver.resolve(style: const Style(width: -10), parent: null, state: emptyState);
         expect(r.box.width, isNull, reason: '负值应被 adjuster clamp 成 null');
       });
 
       test('Adjuster: maxLines = 0 → null', () {
-        final r = StyleResolver.resolve(style: const ElStyle(maxLines: 0), parent: null, state: emptyState);
+        final r = StyleResolver.resolve(style: const Style(maxLines: 0), parent: null, state: emptyState);
         expect(r.inheritedText.maxLines, isNull);
       });
 
       test('Adjuster: 负 lineHeight → null', () {
-        final r = StyleResolver.resolve(style: const ElStyle(lineHeight: -1.0), parent: null, state: emptyState);
+        final r = StyleResolver.resolve(style: const Style(lineHeight: -1.0), parent: null, state: emptyState);
         expect(r.inheritedText.lineHeight, isNull);
       });
     });
@@ -1947,31 +1947,31 @@ void main() {
 
     group('identical 共享 — 关键不变量', () {
       test('子声明 box 字段不影响 inherited group 共享', () {
-        const parent = ElResolvedStyle(
-          inheritedText: ElInheritedText(color: Color(0xFFFF0000)),
-          inheritedBox: ElInheritedBox(direction: TextDirection.ltr),
-          box: ElResolvedBox(),
+        const parent = ResolvedStyle(
+          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          inheritedBox: InheritedBox(direction: TextDirection.ltr),
+          box: ResolvedBox(),
         );
         final r = StyleResolver.resolve(
-          style: const ElStyle(width: 100, height: 50, bgColor: Color(0xFFFFFFFF)),
+          style: const Style(width: 100, height: 50, bgColor: Color(0xFFFFFFFF)),
           parent: parent,
           state: emptyState,
         );
         expect(identical(r.inheritedText, parent.inheritedText), isTrue);
         expect(identical(r.inheritedBox, parent.inheritedBox), isTrue);
         // box 是独立写入
-        expect(r.box.width, const ElDimension.pixels(100));
+        expect(r.box.width, const Dimension.pixels(100));
         expect(r.box.bgColor, const Color(0xFFFFFFFF));
       });
 
       test('子声明 color → inheritedText identical 断裂，inheritedBox 仍 identical', () {
-        const parent = ElResolvedStyle(
-          inheritedText: ElInheritedText(color: Color(0xFFFF0000), fontSize: 16),
-          inheritedBox: ElInheritedBox(direction: TextDirection.ltr),
-          box: ElResolvedBox(),
+        const parent = ResolvedStyle(
+          inheritedText: InheritedText(color: Color(0xFFFF0000), fontSize: 16),
+          inheritedBox: InheritedBox(direction: TextDirection.ltr),
+          box: ResolvedBox(),
         );
         final r = StyleResolver.resolve(
-          style: const ElStyle(color: Color(0xFF00FF00)),
+          style: const Style(color: Color(0xFF00FF00)),
           parent: parent,
           state: emptyState,
         );
@@ -1982,13 +1982,13 @@ void main() {
       });
 
       test('子声明 cursor → inheritedBox identical 断裂，inheritedText 保持', () {
-        const parent = ElResolvedStyle(
-          inheritedText: ElInheritedText(color: Color(0xFFFF0000)),
-          inheritedBox: ElInheritedBox(direction: TextDirection.ltr),
-          box: ElResolvedBox(),
+        const parent = ResolvedStyle(
+          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          inheritedBox: InheritedBox(direction: TextDirection.ltr),
+          box: ResolvedBox(),
         );
         final r = StyleResolver.resolve(
-          style: const ElStyle(cursor: SystemMouseCursors.click),
+          style: const Style(cursor: SystemMouseCursors.click),
           parent: parent,
           state: emptyState,
         );
@@ -1999,14 +1999,14 @@ void main() {
       });
 
       test('selfVariant 写入字段也会断 identical（但仅在状态激活时）', () {
-        const parent = ElResolvedStyle(
-          inheritedText: ElInheritedText(color: Color(0xFFFF0000)),
-          inheritedBox: ElInheritedBox(),
-          box: ElResolvedBox(),
+        const parent = ResolvedStyle(
+          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          inheritedBox: InheritedBox(),
+          box: ResolvedBox(),
         );
         // 状态未激活：identical 保持
         final r1 = StyleResolver.resolve(
-          style: const ElStyle(onHover: ElStyle(color: Color(0xFF00FF00))),
+          style: const Style(onHover: Style(color: Color(0xFF00FF00))),
           parent: parent,
           state: emptyState,
         );
@@ -2015,7 +2015,7 @@ void main() {
         // 激活 hover：写入新 color，identical 断
         final hoverState = (1 << ViewState.hovered.index);
         final r2 = StyleResolver.resolve(
-          style: const ElStyle(onHover: ElStyle(color: Color(0xFF00FF00))),
+          style: const Style(onHover: Style(color: Color(0xFF00FF00))),
           parent: parent,
           state: hoverState,
         );
@@ -2024,13 +2024,13 @@ void main() {
       });
 
       test('子写入和父同值的 color → identical 共享（写入短路）', () {
-        const parent = ElResolvedStyle(
-          inheritedText: ElInheritedText(color: Color(0xFFFF0000)),
-          inheritedBox: ElInheritedBox(),
-          box: ElResolvedBox(),
+        const parent = ResolvedStyle(
+          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          inheritedBox: InheritedBox(),
+          box: ResolvedBox(),
         );
         final r = StyleResolver.resolve(
-          style: const ElStyle(color: Color(0xFFFF0000)),
+          style: const Style(color: Color(0xFFFF0000)),
           parent: parent,
           state: emptyState,
         );
@@ -2046,13 +2046,13 @@ void main() {
   group('级联优先级', () {
     group('cascade 优先级 — base / inherited / selfVariant / groupVariant', () {
       test('base 覆盖 inherited（base 优先级更高）', () {
-        const parent = ElResolvedStyle(
-          inheritedText: ElInheritedText(color: Color(0xFFFF0000)),
-          inheritedBox: ElInheritedBox.initial,
-          box: ElResolvedBox.initial,
+        const parent = ResolvedStyle(
+          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          inheritedBox: InheritedBox.initial,
+          box: ResolvedBox.initial,
         );
         final r = StyleResolver.resolve(
-          style: const ElStyle(color: Color(0xFF00FF00)),
+          style: const Style(color: Color(0xFF00FF00)),
           parent: parent,
           state: 0,
         );
@@ -2062,9 +2062,9 @@ void main() {
       test('selfVariant (hover) 覆盖 base', () {
         final state = (1 << ViewState.hovered.index);
         final r = StyleResolver.resolve(
-          style: const ElStyle(
+          style: const Style(
             color: Color(0xFF000000),
-            onHover: ElStyle(color: Color(0xFFFF0000)),
+            onHover: Style(color: Color(0xFFFF0000)),
           ),
           parent: null,
           state: state,
@@ -2074,9 +2074,9 @@ void main() {
 
       test('selfVariant 未激活时不生效', () {
         final r = StyleResolver.resolve(
-          style: const ElStyle(
+          style: const Style(
             color: Color(0xFF000000),
-            onHover: ElStyle(color: Color(0xFFFF0000)),
+            onHover: Style(color: Color(0xFFFF0000)),
           ),
           parent: null,
           state: 0,
@@ -2087,10 +2087,10 @@ void main() {
       test('disabled 优先级最高（在 selfVariants 内排最后）', () {
         final state = ((1 << ViewState.hovered.index) | (1 << ViewState.disabled.index));
         final r = StyleResolver.resolve(
-          style: const ElStyle(
+          style: const Style(
             color: Color(0xFF000000),
-            onHover: ElStyle(color: Color(0xFFFF0000)),
-            onDisabled: ElStyle(color: Color(0xFF888888)),
+            onHover: Style(color: Color(0xFFFF0000)),
+            onDisabled: Style(color: Color(0xFF888888)),
           ),
           parent: null,
           state: state,
@@ -2105,10 +2105,10 @@ void main() {
       test('多 selfVariant 同字段时按 ViewState 顺序，后者胜', () {
         final state = ((1 << ViewState.hovered.index) | (1 << ViewState.focused.index));
         final r = StyleResolver.resolve(
-          style: const ElStyle(
+          style: const Style(
             color: Color(0xFF000000),
-            onHover: ElStyle(color: Color(0xFFFF0000)),
-            onFocus: ElStyle(color: Color(0xFF00FF00)),
+            onHover: Style(color: Color(0xFFFF0000)),
+            onFocus: Style(color: Color(0xFF00FF00)),
           ),
           parent: null,
           state: state,
@@ -2119,19 +2119,19 @@ void main() {
   });
 
   group('声明收集', () {
-    ElResolvedStyle parentWithColor(Color c) {
+    ResolvedStyle parentWithColor(Color c) {
       final b = ResolvedStyleBuilder.empty();
       b.writeColor(c);
       return b.build();
     }
 
-    ElResolvedStyle applyAndBuild({ElStyle? style, ElResolvedStyle? parent, int? state}) {
+    ResolvedStyle applyAndBuild({Style? style, ResolvedStyle? parent, int? state}) {
       return StyleResolver.resolve(style: style, parent: parent, state: state ?? 0);
     }
 
     group('五类 origin 末态语义', () {
       test('只有 base：style.color → 输出 base 值', () {
-        const style = ElStyle(color: Color(0xFFFF0000));
+        const style = Style(color: Color(0xFFFF0000));
         final resolved = applyAndBuild(style: style);
         expect(resolved.inheritedText.color, const Color(0xFFFF0000));
       });
@@ -2149,16 +2149,16 @@ void main() {
       });
 
       test('父 + 自身都声明 color：base 覆盖 inherited', () {
-        const style = ElStyle(color: Color(0xFF0000FF));
+        const style = Style(color: Color(0xFF0000FF));
         final parent = parentWithColor(const Color(0xFFFF0000));
         final resolved = applyAndBuild(style: style, parent: parent);
         expect(resolved.inheritedText.color, const Color(0xFF0000FF));
       });
 
       test('selfVariant 仅 mask 命中时生效', () {
-        const style = ElStyle(
+        const style = Style(
           color: Color(0xFF0000FF),
-          onHover: ElStyle(color: Color(0xFFFF0000)),
+          onHover: Style(color: Color(0xFFFF0000)),
         );
         // hover 未激活 → base 值
         final off = applyAndBuild(style: style);
@@ -2175,19 +2175,19 @@ void main() {
         final driver = StyleAnimationDriver(onTick: () {});
         addTearDown(driver.dispose);
         final result = CascadeTick.tick(
-          style: const ElStyle(color: red, transition: [ElTransition.all(Duration(milliseconds: 100), Curves.linear)]),
+          style: const Style(color: red, transition: [Transition.all(Duration(milliseconds: 100), Curves.linear)]),
           parent: null,
-          oldCommitted: applyAndBuild(style: const ElStyle(color: blue)),
+          oldCommitted: applyAndBuild(style: const Style(color: blue)),
           state: 0,
           driver: driver,
         );
-        final animation = driver.animationOf(ElTransitionField.color)!..advance(const Duration(milliseconds: 50));
+        final animation = driver.animationOf(TransitionField.color)!..advance(const Duration(milliseconds: 50));
         final (sampled, changed) = CascadeTick.writeFieldsFromAnimation(
           oldCommitted: result.newCommitted,
-          fieldValues: {ElTransitionField.color: animation.currentValue()},
+          fieldValues: {TransitionField.color: animation.currentValue()},
         );
-        expect(sampled.inheritedText.color, ElPremulColor.lerp(blue, red, 0.5));
-        expect(FieldMask.has(changed, ElTransitionField.color.index), isTrue);
+        expect(sampled.inheritedText.color, PremulColor.lerp(blue, red, 0.5));
+        expect(FieldMask.has(changed, TransitionField.color.index), isTrue);
         expect(result.newTarget.inheritedText.color, red);
         expect(result.newCommitted.inheritedText.color, blue);
       });
@@ -2196,7 +2196,7 @@ void main() {
     group('四种 origin 优先级序（端到端）', () {
       test('inherited fall-back：所有 origin 都未声明 color → 走 parent identity', () {
         final parent = parentWithColor(const Color(0xFF040404));
-        final resolved = StyleResolver.resolve(style: const ElStyle(), parent: parent, state: 0);
+        final resolved = StyleResolver.resolve(style: const Style(), parent: parent, state: 0);
         expect(resolved.inheritedText.color, const Color(0xFF040404));
         expect(identical(resolved.inheritedText, parent.inheritedText), isTrue);
       });
@@ -2205,10 +2205,10 @@ void main() {
     group('null style 路径（cascade 根 / 空节点）', () {
       test('style=null + parent=null：输出 identical InheritedText.initial（零 alloc）', () {
         final resolved = applyAndBuild();
-        // 无 parent 时 fromParent 用 ElInheritedText.initial；无 base 写入 → 保留 initial identity。
-        expect(identical(resolved.inheritedText, ElInheritedText.initial), isTrue);
-        expect(identical(resolved.inheritedBox, ElInheritedBox.initial), isTrue);
-        expect(identical(resolved.box, ElResolvedBox.initial), isTrue);
+        // 无 parent 时 fromParent 用 InheritedText.initial；无 base 写入 → 保留 initial identity。
+        expect(identical(resolved.inheritedText, InheritedText.initial), isTrue);
+        expect(identical(resolved.inheritedBox, InheritedBox.initial), isTrue);
+        expect(identical(resolved.box, ResolvedBox.initial), isTrue);
       });
     });
   });
@@ -2221,23 +2221,23 @@ void main() {
 
       test('只含 isInherited 字段（非继承字段被过滤）', () {
         // 设了一堆非继承 box 字段 + 一个继承字段
-        const style = ElStyle(
+        const style = Style(
           bgColor: Color(0xFF000000),
           width: 10,
           height: 10,
           padding: .all(4),
-          textDecorationLine: TextDecoration.underline, // ElInheritedText 组但 isInherited:false
+          textDecorationLine: TextDecoration.underline, // InheritedText 组但 isInherited:false
           softWrap: false, // 同上
           color: Color(0xFFFF0000), // 唯一继承字段
         );
         final result = StyleResolver.explicitInheritedMask(style).fields.toSet();
-        expect(result, <ElTransitionField>{ElTransitionField.color});
+        expect(result, <TransitionField>{TransitionField.color});
         expect(result.difference(FieldSpecs.inheritedFields), isEmpty, reason: '派生结果必须是 inheritedFields 子集');
       });
 
       test('设置全部继承字段 → 派生 == inheritedFields（同步护栏）', () {
-        final style = ElStyle(
-          // --- ElInheritedText 继承字段（21）---
+        final style = Style(
+          // --- InheritedText 继承字段（21）---
           color: const Color(0xFF010101),
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -2247,17 +2247,17 @@ void main() {
           letterSpacing: 0.5,
           textAlign: TextAlign.center,
           textShadow: const <Shadow>[Shadow(blurRadius: 1)],
-          textGradient: const ElLinearGradient(angle: 90, colors: [Color(0xFF030303), Color(0xFF040404)]),
+          textGradient: const LinearGradient(angle: 90, colors: [Color(0xFF030303), Color(0xFF040404)]),
           textDecorationColor: const Color(0xFF020202),
           textDecorationStyle: TextDecorationStyle.dashed,
           textDecorationThickness: 2,
-          // --- ElInheritedBox 继承字段（5）---
+          // --- InheritedBox 继承字段（5）---
           direction: TextDirection.rtl,
           cursor: SystemMouseCursors.click,
-          pointerEvents: ElPointerEvents.none,
+          pointerEvents: PointerEvents.none,
           iconSize: 18,
           iconColor: const Color(0xFF050505),
-          textOptions: ElTextOptions(
+          textOptions: TextOptions(
             textBaseline: TextBaseline.ideographic,
             leadingDistribution: TextLeadingDistribution.even,
           ),
@@ -2276,11 +2276,11 @@ void main() {
       });
 
       test('回归：曾被手写清单漏掉的继承字段都被收进', () {
-        final style = ElStyle(
+        final style = Style(
           textDecorationColor: const Color(0xFF112233),
           textDecorationStyle: TextDecorationStyle.dashed,
           textDecorationThickness: 2,
-          textOptions: ElTextOptions(
+          textOptions: TextOptions(
             textBaseline: TextBaseline.ideographic,
             leadingDistribution: TextLeadingDistribution.even,
           ),
@@ -2290,13 +2290,13 @@ void main() {
         );
         expect(
           StyleResolver.explicitInheritedMask(style).fields.toSet(),
-          containsAll(<ElTransitionField>{
-            ElTransitionField.fontFamilyFallback,
-            ElTransitionField.fontFeatureSettings,
-            ElTransitionField.fontVariationSettings,
-            ElTransitionField.textDecorationColor,
-            ElTransitionField.textDecorationStyle,
-            ElTransitionField.textDecorationThickness,
+          containsAll(<TransitionField>{
+            TransitionField.fontFamilyFallback,
+            TransitionField.fontFeatureSettings,
+            TransitionField.fontVariationSettings,
+            TransitionField.textDecorationColor,
+            TransitionField.textDecorationStyle,
+            TransitionField.textDecorationThickness,
           }),
         );
       });
@@ -2307,14 +2307,14 @@ void main() {
     testWidgets('图标与背景一起更新时 glyph 同步刷新', (tester) async {
       Widget page(double size, Color color) => Directionality(
         textDirection: .ltr,
-        child: ElView(
-          style: ElStyle(iconSize: size, iconColor: color, bgColor: color),
+        child: Div(
+          style: Style(iconSize: size, iconColor: color, bgColor: color),
           child: const IconData(0xe716, fontFamily: 'MaterialIcons'),
         ),
       );
       await tester.pumpWidget(page(18, Color(0xFFF44336)));
       await tester.pumpWidget(page(30, Color(0xFF2196F3)));
-      final render = tester.renderObject<ElRenderView>(find.byType(ElView));
+      final render = tester.renderObject<RenderDiv>(find.byType(Div));
       final text = ((render.content as TextEngine?)?.painterForTest.text) as TextSpan;
       expect(text.style!.fontSize, 30);
       expect(text.style!.color, Color(0xFF2196F3));
@@ -2324,13 +2324,13 @@ void main() {
       const childKey = ValueKey('glyph-child');
       Widget page(double size, Color color) => Directionality(
         textDirection: .ltr,
-        child: ElView(
-          style: ElStyle(iconSize: size, iconColor: color, bgColor: color),
+        child: Div(
+          style: Style(iconSize: size, iconColor: color, bgColor: color),
           child: Column(
             children: const [
-              ElView(
+              Div(
                 key: childKey,
-                style: ElStyle(cursor: SystemMouseCursors.click),
+                style: Style(cursor: SystemMouseCursors.click),
                 child: IconData(0xe716, fontFamily: 'MaterialIcons'),
               ),
             ],
@@ -2339,7 +2339,7 @@ void main() {
       );
       await tester.pumpWidget(page(18, Color(0xFFF44336)));
       await tester.pumpWidget(page(30, Color(0xFF2196F3)));
-      final render = tester.renderObject<ElRenderView>(find.byKey(childKey));
+      final render = tester.renderObject<RenderDiv>(find.byKey(childKey));
       final text = ((render.content as TextEngine?)?.painterForTest.text) as TextSpan;
       expect(text.style!.fontSize, 30);
       expect(text.style!.color, Color(0xFF2196F3));
@@ -2358,13 +2358,13 @@ void main() {
         home: ElTestScaffold(
           body: ElScroll(
             children: [
-              ElView(
-                style: const ElStyle(width: 360),
-                child: ElView(
-                  style: ElStyle(),
+              Div(
+                style: const Style(width: 360),
+                child: Div(
+                  style: Style(),
                   child: List<Widget>.generate(60, (i) {
-                    return ElView(
-                      style: ElStyle(
+                    return Div(
+                      style: Style(
                         width: 360,
                         height: 18,
                         bgColor: (i.isEven == active) ? Color(0xFFF44336) : Color(0xFF4CAF50),
@@ -2381,8 +2381,8 @@ void main() {
       await tester.pumpWidget(build(active: false));
       // 验证初始：even=green, odd=red
       // 只统计叶子。滚动视口也会安装自己的事件节点。
-      final leaves = find.byWidgetPredicate((widget) => widget is ElView && widget.style?.height == 18);
-      final initial = tester.renderObjectList<ElRenderView>(leaves).toList();
+      final leaves = find.byWidgetPredicate((widget) => widget is Div && widget.style?.height == 18);
+      final initial = tester.renderObjectList<RenderDiv>(leaves).toList();
       expect(initial, hasLength(60));
       for (var i = 0; i < 60; i++) {
         final view = initial[i];
@@ -2392,7 +2392,7 @@ void main() {
 
       // 翻转
       await tester.pumpWidget(build(active: true));
-      final after = tester.renderObjectList<ElRenderView>(leaves).toList();
+      final after = tester.renderObjectList<RenderDiv>(leaves).toList();
       for (var i = 0; i < 60; i++) {
         final view = after[i];
         final color = view.committedResolvedStyle.box.bgColor;
@@ -2406,12 +2406,12 @@ void main() {
       Widget build({required Color baseColor}) => ElTestApp(
         home: ElTestScaffold(
           body: TestFrame(
-            child: ElView(
-              style: ElStyle(
+            child: Div(
+              style: Style(
                 width: 100,
                 height: 100,
                 bgColor: baseColor,
-                onHover: const ElStyle(bgColor: Color(0xFF111111)),
+                onHover: const Style(bgColor: Color(0xFF111111)),
               ),
             ),
           ),
@@ -2419,7 +2419,7 @@ void main() {
       );
 
       await tester.pumpWidget(build(baseColor: Color(0xFFF44336)));
-      final view = tester.renderObject<RenderBox>(find.byType(ElView));
+      final view = tester.renderObject<RenderBox>(find.byType(Div));
       hoverableRender = view as ElRenderBox;
       // 触发 hover state
       hoverableRender.setHover(true);
@@ -2449,10 +2449,10 @@ void main() {
   group('继承借用', () {
     Widget shell(Widget child) => ElTestApp(home: ElTestScaffold(body: child));
 
-    List<ElRenderView> allRenderViews(WidgetTester tester) =>
-        tester.renderObjectList<ElRenderView>(find.byType(ElView)).toList();
+    List<RenderDiv> allRenderViews(WidgetTester tester) =>
+        tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
-    ElRenderView viewOf(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     group('T22 深链共享恢复', () {
       testWidgets('root color 翻转 → 4 层无声明子的 inheritedText 与 root identical，叶子色更新', (tester) async {
@@ -2464,18 +2464,18 @@ void main() {
         const leafKey = ValueKey('leaf');
 
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             key: rootKey,
             style: .new(width: 240, height: 60, color: color, fontSize: 14),
-            child: ElView(
+            child: Div(
               key: l1Key,
-              child: ElView(
+              child: Div(
                 key: l2Key,
-                child: ElView(
+                child: Div(
                   key: l3Key,
-                  child: ElView(
+                  child: Div(
                     key: l4Key,
-                    child: ElView(key: leafKey, child: 'leaf 文本'),
+                    child: Div(key: leafKey, child: 'leaf 文本'),
                   ),
                 ),
               ),
@@ -2522,13 +2522,13 @@ void main() {
         const leafKey = ValueKey('leaf');
 
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             key: rootKey,
             style: .new(width: 240, height: 40, color: color, fontSize: 16),
-            child: ElView(
+            child: Div(
               key: midKey,
               style: .new(fontSize: 22),
-              child: ElView(key: leafKey, child: 'leaf'),
+              child: Div(key: leafKey, child: 'leaf'),
             ),
           ),
         );
@@ -2559,10 +2559,10 @@ void main() {
         const childKey = ValueKey('child');
 
         Widget build(Color color, double fontSize) => shell(
-          ElView(
+          Div(
             key: rootKey,
             style: .new(width: 240, height: 30, color: color, fontSize: fontSize),
-            child: ElView(
+            child: Div(
               key: childKey,
               // child 显式声明 fontSize=16，恰好等于父的当前值。
               style: .new(fontSize: 16),
@@ -2598,7 +2598,7 @@ void main() {
         const childKey = ValueKey('child');
 
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             key: rootKey,
             style: .new(
               width: 240,
@@ -2607,7 +2607,7 @@ void main() {
               fontSize: 14,
               textDecorationLine: TextDecoration.underline,
             ),
-            child: ElView(key: childKey, child: 'text'),
+            child: Div(key: childKey, child: 'text'),
           ),
         );
 
@@ -2633,10 +2633,10 @@ void main() {
         const childKey = ValueKey('child');
 
         Widget build(TextDirection dir) => shell(
-          ElView(
+          Div(
             key: rootKey,
             style: .new(width: 240, height: 30, direction: dir),
-            child: ElView(key: childKey, child: 'text'),
+            child: Div(key: childKey, child: 'text'),
           ),
         );
 
@@ -2659,10 +2659,10 @@ void main() {
         const childKey = ValueKey('child');
 
         Widget build(Color color) => shell(
-          ElView(
+          Div(
             key: rootKey,
             style: .new(width: 240, height: 30, color: color, fontSize: 14),
-            child: ElView(key: childKey, style: .new(width: 240, height: 20), child: 'inherited'),
+            child: Div(key: childKey, style: .new(width: 240, height: 20), child: 'inherited'),
           ),
         );
 
@@ -2689,14 +2689,14 @@ void main() {
     group('T22 build() clamp 语义回归（双 flush 重构未破坏 clamp）', () {
       test('负 width 修正为 null', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeWidth(const ElDimension.pixels(-10));
+        b.writeWidth(const Dimension.pixels(-10));
         final resolved = b.build();
         expect(resolved.box.width, isNull, reason: '负 width 必须 clamp 到 null');
       });
 
       test('负 height 修正为 null', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeHeight(const ElDimension.pixels(-5));
+        b.writeHeight(const Dimension.pixels(-5));
         final resolved = b.build();
         expect(resolved.box.height, isNull);
       });
@@ -2724,8 +2724,8 @@ void main() {
 
       test('合法值不受 clamp 干扰', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeWidth(const ElDimension.pixels(100));
-        b.writeHeight(const ElDimension.pixels(50));
+        b.writeWidth(const Dimension.pixels(100));
+        b.writeHeight(const Dimension.pixels(50));
         b.writeLineHeight(1.5);
         b.writeMaxLines(3);
         final resolved = b.build();
@@ -2738,9 +2738,9 @@ void main() {
       test('空 builder build → identical initial groups（每组无写入 flush 零分配）', () {
         final b = ResolvedStyleBuilder.empty();
         final resolved = b.build();
-        expect(identical(resolved.inheritedText, ElInheritedText.initial), isTrue);
-        expect(identical(resolved.inheritedBox, ElInheritedBox.initial), isTrue);
-        expect(identical(resolved.box, ElResolvedBox.initial), isTrue);
+        expect(identical(resolved.inheritedText, InheritedText.initial), isTrue);
+        expect(identical(resolved.inheritedBox, InheritedBox.initial), isTrue);
+        expect(identical(resolved.box, ResolvedBox.initial), isTrue);
       });
     });
 
@@ -2752,21 +2752,21 @@ void main() {
 
   group('深链传播开销', () {
     Widget chain(int depth, Key rootKey) {
-      Widget child = const ElView(child: 'leaf text');
+      Widget child = const Div(child: 'leaf text');
       for (var i = 0; i < depth; i++) {
-        child = ElView(
-          style: const ElStyle(padding: .all(0.5)),
+        child = Div(
+          style: const Style(padding: .all(0.5)),
           child: child,
         );
       }
       return ElTestApp(
         home: TestFrame(
           alignment: Alignment.topLeft,
-          child: ElView(
+          child: Div(
             key: rootKey,
-            style: const ElStyle(
+            style: const Style(
               color: Color(0xff222222),
-              onDark: ElStyle(color: Color(0xffeeeeee)),
+              onDark: Style(color: Color(0xffeeeeee)),
             ),
             child: child,
           ),
@@ -2780,7 +2780,7 @@ void main() {
       await tester.pump();
 
       BenchmarkProbe.reset();
-      tester.renderObject<ElRenderView>(find.byKey(rootKey)).setDark(true);
+      tester.renderObject<RenderDiv>(find.byKey(rootKey)).setDark(true);
       await tester.pump();
       final s = BenchmarkProbe.snapshot();
       final work = (s['cascadeTickCount'] ?? 0) + (s['builderBuildCount'] ?? 0);
@@ -2806,7 +2806,7 @@ void main() {
   group('嵌套状态', () {
     int stateOf(List<ViewState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
-    ElResolvedStyle resolve(ElStyle? style, {int? state, ElResolvedStyle? parent}) {
+    ResolvedStyle resolve(Style? style, {int? state, ResolvedStyle? parent}) {
       return StyleResolver.resolve(style: style, parent: parent, state: state ?? 0);
     }
 
@@ -2816,11 +2816,11 @@ void main() {
       const bgNested = Color(0xFF123456);
       test('onHover(onTap: X) — 仅 hover 不生效', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: Color(0xFF000000),
-            onHover: ElStyle(
+            onHover: Style(
               bgColor: bgHover,
-              onTap: ElStyle(bgColor: bgNested),
+              onTap: Style(bgColor: bgNested),
             ),
           ),
           state: stateOf([ViewState.hovered]),
@@ -2830,13 +2830,13 @@ void main() {
 
       test('onHover(onTap: X) — 仅 active 不生效（顶层 onHover 未激活）', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: Color(0xFF000000),
-            onHover: ElStyle(
+            onHover: Style(
               bgColor: bgHover,
-              onTap: ElStyle(bgColor: bgNested),
+              onTap: Style(bgColor: bgNested),
             ),
-            onTap: ElStyle(bgColor: bgActive),
+            onTap: Style(bgColor: bgActive),
           ),
           state: stateOf([ViewState.pressed]),
         );
@@ -2845,13 +2845,13 @@ void main() {
 
       test('onHover(onTap: X) — hover+active 都激活 → 嵌套链生效', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: Color(0xFF000000),
-            onHover: ElStyle(
+            onHover: Style(
               bgColor: bgHover,
-              onTap: ElStyle(bgColor: bgNested),
+              onTap: Style(bgColor: bgNested),
             ),
-            onTap: ElStyle(bgColor: bgActive),
+            onTap: Style(bgColor: bgActive),
           ),
           state: stateOf([ViewState.hovered, ViewState.pressed]),
         );
@@ -2864,9 +2864,9 @@ void main() {
         const topActive = Color(0xFFAAAAAA);
         const nested = Color(0xFFBBBBBB);
         final r = resolve(
-          const ElStyle(
-            onTap: ElStyle(bgColor: topActive),
-            onHover: ElStyle(onTap: ElStyle(bgColor: nested)),
+          const Style(
+            onTap: Style(bgColor: topActive),
+            onHover: Style(onTap: Style(bgColor: nested)),
           ),
           state: stateOf([ViewState.hovered, ViewState.pressed]),
         );
@@ -2880,11 +2880,11 @@ void main() {
       const base = Color(0xFF000000);
       test('dark+hover → darkHover', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: base,
-            onDark: ElStyle(
-              onHover: ElStyle(bgColor: darkHover),
-              onTap: ElStyle(bgColor: darkActive),
+            onDark: Style(
+              onHover: Style(bgColor: darkHover),
+              onTap: Style(bgColor: darkActive),
             ),
           ),
           state: stateOf([ViewState.dark, ViewState.hovered]),
@@ -2894,11 +2894,11 @@ void main() {
 
       test('dark+active → darkActive', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: base,
-            onDark: ElStyle(
-              onHover: ElStyle(bgColor: darkHover),
-              onTap: ElStyle(bgColor: darkActive),
+            onDark: Style(
+              onHover: Style(bgColor: darkHover),
+              onTap: Style(bgColor: darkActive),
             ),
           ),
           state: stateOf([ViewState.dark, ViewState.pressed]),
@@ -2908,11 +2908,11 @@ void main() {
 
       test('dark+hover+active → 按表序 active(表序靠后) 覆 hover 同名字段', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: base,
-            onDark: ElStyle(
-              onHover: ElStyle(bgColor: darkHover),
-              onTap: ElStyle(bgColor: darkActive),
+            onDark: Style(
+              onHover: Style(bgColor: darkHover),
+              onTap: Style(bgColor: darkActive),
             ),
           ),
           state: stateOf([ViewState.dark, ViewState.hovered, ViewState.pressed]),
@@ -2924,9 +2924,9 @@ void main() {
     group('三层嵌套 onDark(onHover(onTap))', () {
       const deep = Color(0xFFDEADBE);
       test('三态齐活才生效', () {
-        final style = const ElStyle(
-          onDark: ElStyle(
-            onHover: ElStyle(onTap: ElStyle(bgColor: deep)),
+        final style = const Style(
+          onDark: Style(
+            onHover: Style(onTap: Style(bgColor: deep)),
           ),
         );
         // dark+hover 缺 active
@@ -2943,17 +2943,17 @@ void main() {
     group('回归锚点（无嵌套 style 输出不变）', () {
       test('普通顶层 onHover 语义与旧行为一致', () {
         final active = resolve(
-          const ElStyle(
+          const Style(
             bgColor: Color(0xFF000000),
-            onHover: ElStyle(bgColor: Color(0xFFFF0000)),
+            onHover: Style(bgColor: Color(0xFFFF0000)),
           ),
           state: stateOf([ViewState.hovered]),
         );
         expect(active.box.bgColor, const Color(0xFFFF0000));
         final inactive = resolve(
-          const ElStyle(
+          const Style(
             bgColor: Color(0xFF000000),
-            onHover: ElStyle(bgColor: Color(0xFFFF0000)),
+            onHover: Style(bgColor: Color(0xFFFF0000)),
           ),
         );
         expect(inactive.box.bgColor, const Color(0xFF000000));
@@ -2962,7 +2962,7 @@ void main() {
 
     group('style_spec 判据', () {
       test('单层变体仅在状态命中时进入级联', () {
-        const s = ElStyle(onHover: ElStyle(bgColor: Color(0xFF111111)));
+        const s = Style(onHover: Style(bgColor: Color(0xFF111111)));
         // mask 至少包含 hover 位（顶层声明）
         expect(StyleSpec.variantStatesMaskOf(s) & (1 << ViewState.hovered.index), isNot(0));
         expect(StyleSpec.activeVariantsOf(s, 0), isEmpty);
@@ -2970,9 +2970,9 @@ void main() {
       });
 
       test('嵌套条件必须全部命中，mask 涵盖各层状态', () {
-        const s = ElStyle(
-          onDark: ElStyle(
-            onHover: ElStyle(onTap: ElStyle(bgColor: Color(0xFF222222))),
+        const s = Style(
+          onDark: Style(
+            onHover: Style(onTap: Style(bgColor: Color(0xFF222222))),
           ),
         );
         final m = StyleSpec.variantStatesMaskOf(s);
@@ -2994,16 +2994,16 @@ void main() {
       });
 
       test('按组合深度保持优先级，共享声明经不同路径出现时不去重', () {
-        final sharedLeaf = ElStyle(bgColor: Color(0xff111111));
-        final otherLeaf = ElStyle(bgColor: Color(0xff222222));
-        final hoverTap = ElStyle(onDisabled: sharedLeaf);
-        final hoverDark = ElStyle();
-        final tapHover = ElStyle();
-        final tapDark = ElStyle(onHover: otherLeaf);
-        final hover = ElStyle(onTap: hoverTap, onDark: hoverDark);
-        final tap = ElStyle(onHover: tapHover, onDark: tapDark);
-        final dark = ElStyle(onHover: hoverTap);
-        final style = ElStyle(onHover: hover, onTap: tap, onDark: dark);
+        final sharedLeaf = Style(bgColor: Color(0xff111111));
+        final otherLeaf = Style(bgColor: Color(0xff222222));
+        final hoverTap = Style(onDisabled: sharedLeaf);
+        final hoverDark = Style();
+        final tapHover = Style();
+        final tapDark = Style(onHover: otherLeaf);
+        final hover = Style(onTap: hoverTap, onDark: hoverDark);
+        final tap = Style(onHover: tapHover, onDark: tapDark);
+        final dark = Style(onHover: hoverTap);
+        final style = Style(onHover: hover, onTap: tap, onDark: dark);
         final active = StyleSpec.activeVariantsOf(
           style,
           stateOf([ViewState.hovered, ViewState.pressed, ViewState.dark, ViewState.disabled]),
@@ -3028,8 +3028,8 @@ void main() {
   group('响应式状态', () {
     int bitFor(ViewState s) => 1 << s.index;
 
-    // 断点命中位左移到 ViewState 的 xs..xl，与 ElView 读取环境状态的换算一致。
-    int computeResponsiveBits(double width, [ElBreakpointData data = const ElBreakpointData()]) =>
+    // 断点命中位左移到 ViewState 的 xs..xl，与 Div 读取环境状态的换算一致。
+    int computeResponsiveBits(double width, [BreakpointData data = const BreakpointData()]) =>
         data.match(width) << ViewState.xs.index;
 
     group('断点命中位上界边界', () {
@@ -3089,14 +3089,14 @@ void main() {
       });
 
       test('自定义断点覆盖 default（sm=700）→ 650 处于 sm 上界内', () {
-        final bits = computeResponsiveBits(650, const ElBreakpointData(sm: 700));
+        final bits = computeResponsiveBits(650, const BreakpointData(sm: 700));
         // 650 <= sm(700) → sm 位置位；650 > xs(320) → xs 位不置位。
         expect(bits & bitFor(ViewState.sm), isNonZero);
         expect(bits & bitFor(ViewState.xs), 0);
       });
 
       test('自定义断点覆盖 default（sm=700）→ 720 过 sm 上界，sm 掉档', () {
-        final bits = computeResponsiveBits(720, const ElBreakpointData(sm: 700));
+        final bits = computeResponsiveBits(720, const BreakpointData(sm: 700));
         expect(bits & bitFor(ViewState.sm), 0);
         expect(bits & bitFor(ViewState.md), isNonZero);
       });
@@ -3104,7 +3104,7 @@ void main() {
 
     int stateOf(List<ViewState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
-    ElResolvedStyle resolve(ElStyle? style, {int? state}) {
+    ResolvedStyle resolve(Style? style, {int? state}) {
       return StyleResolver.resolve(style: style, parent: null, state: state ?? 0);
     }
 
@@ -3116,9 +3116,9 @@ void main() {
 
       test('移动端宽度（sm+md+lg+xl 位）命中 sm 变体', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: bg,
-            sm: ElStyle(bgColor: bgSm),
+            sm: Style(bgColor: bgSm),
           ),
           state: stateOf([ViewState.sm, ViewState.md, ViewState.lg, ViewState.xl]),
         );
@@ -3127,10 +3127,10 @@ void main() {
 
       test('多档同时命中：极小宽度下 sm+md 同亮，后 emit 的 md 胜出', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: bg,
-            sm: ElStyle(bgColor: bgSm),
-            md: ElStyle(bgColor: bgMd),
+            sm: Style(bgColor: bgSm),
+            md: Style(bgColor: bgMd),
           ),
           state: stateOf([ViewState.xs, ViewState.sm, ViewState.md, ViewState.lg, ViewState.xl]),
         );
@@ -3139,9 +3139,9 @@ void main() {
 
       test('宽屏不命中窄档：lg+xl 位时 md 不生效', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: bg,
-            md: ElStyle(bgColor: bgMd),
+            md: Style(bgColor: bgMd),
           ),
           state: stateOf([ViewState.lg, ViewState.xl]),
         );
@@ -3150,10 +3150,10 @@ void main() {
 
       test('交互变体压过响应式：hover + md → onHover 胜出', () {
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: bg,
-            md: ElStyle(bgColor: bgMd),
-            onHover: ElStyle(bgColor: bgHover),
+            md: Style(bgColor: bgMd),
+            onHover: Style(bgColor: bgHover),
           ),
           state: stateOf([ViewState.md, ViewState.lg, ViewState.xl, ViewState.hovered]),
         );
@@ -3163,11 +3163,11 @@ void main() {
       test('嵌套 md(onHover:X) — 两位都激活时命中', () {
         const bgNested = Color(0xFF123456);
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: bg,
-            md: ElStyle(
+            md: Style(
               bgColor: bgMd,
-              onHover: ElStyle(bgColor: bgNested),
+              onHover: Style(bgColor: bgNested),
             ),
           ),
           state: stateOf([ViewState.md, ViewState.lg, ViewState.xl, ViewState.hovered]),
@@ -3178,11 +3178,11 @@ void main() {
       test('嵌套 md(onHover:X) — 仅 md 无 hover 时回落到 md', () {
         const bgNested = Color(0xFF123456);
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: bg,
-            md: ElStyle(
+            md: Style(
               bgColor: bgMd,
-              onHover: ElStyle(bgColor: bgNested),
+              onHover: Style(bgColor: bgNested),
             ),
           ),
           state: stateOf([ViewState.md, ViewState.lg, ViewState.xl]),
@@ -3193,11 +3193,11 @@ void main() {
       test('嵌套 onHover(md:X) — 反向嵌套：hover+md 时命中', () {
         const bgNested = Color(0xFF654321);
         final r = resolve(
-          const ElStyle(
+          const Style(
             bgColor: bg,
-            onHover: ElStyle(
+            onHover: Style(
               bgColor: bgHover,
-              md: ElStyle(bgColor: bgNested),
+              md: Style(bgColor: bgNested),
             ),
           ),
           state: stateOf([ViewState.md, ViewState.lg, ViewState.xl, ViewState.hovered]),
@@ -3212,18 +3212,18 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: ElView(
-            style: const ElStyle(width: 320, height: 200),
+          child: Div(
+            style: const Style(width: 320, height: 200),
             child: List<Widget>.generate(
               8,
-              (_) => ElView(style: const ElStyle(width: 24, height: 20, bgColor: Color(0xFF4CAF50))),
+              (_) => Div(style: const Style(width: 24, height: 20, bgColor: Color(0xFF4CAF50))),
               growable: false,
             ),
           ),
         ),
       );
       for (var index = 1; index <= 8; index++) {
-        expect(find.byType(ElView).at(index), paints..rect(color: const Color(0xFF4CAF50)));
+        expect(find.byType(Div).at(index), paints..rect(color: const Color(0xFF4CAF50)));
       }
     });
 
@@ -3231,16 +3231,16 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: ElView(
-            style: const ElStyle(width: 320, height: 200),
+          child: Div(
+            style: const Style(width: 320, height: 200),
             child: List<Widget>.generate(
               2,
-              (_) => ElView(
-                style: const ElStyle(
+              (_) => Div(
+                style: const Style(
                   width: 24,
                   height: 20,
                   bgColor: Color(0xFF4CAF50),
-                  onHover: ElStyle(bgColor: Color(0xFF2196F3)),
+                  onHover: Style(bgColor: Color(0xFF2196F3)),
                 ),
               ),
               growable: false,
@@ -3251,68 +3251,68 @@ void main() {
       final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await gesture.addPointer(location: Offset.zero);
       addTearDown(gesture.removePointer);
-      await gesture.moveTo(tester.getCenter(find.byType(ElView).at(1)));
+      await gesture.moveTo(tester.getCenter(find.byType(Div).at(1)));
       await tester.pumpAndSettle();
 
       // hover 命中的节点用变体色，其余兄弟保持基础色。
-      expect(find.byType(ElView).at(1), paints..rect(color: const Color(0xFF2196F3)));
-      expect(find.byType(ElView).at(2), paints..rect(color: const Color(0xFF4CAF50)));
+      expect(find.byType(Div).at(1), paints..rect(color: const Color(0xFF2196F3)));
+      expect(find.byType(Div).at(2), paints..rect(color: const Color(0xFF4CAF50)));
     });
   });
 
   group('声明掩码', () {
     group('StyleSpec.declaredMask', () {
-      test('empty ElStyle → mask == 0', () {
-        expect(StyleSpec.of(ElStyle()).declaredMask, FieldMask.empty);
+      test('empty Style → mask == 0', () {
+        expect(StyleSpec.of(Style()).declaredMask, FieldMask.empty);
       });
 
       test('单字段（bgColor） → 仅该位为 1', () {
-        final s = ElStyle(bgColor: Color(0xff112233));
-        expect(StyleSpec.of(s).declaredMask, FieldMask.bit(ElTransitionField.bgColor.index));
+        final s = Style(bgColor: Color(0xff112233));
+        expect(StyleSpec.of(s).declaredMask, FieldMask.bit(TransitionField.bgColor.index));
       });
 
       test('三字段声明 → 三位 popcount = 3', () {
-        final s = ElStyle(bgColor: Color(0xff123456), padding: .all(4), fontSize: 12);
-        final expected = _maskOf([ElTransitionField.bgColor, ElTransitionField.padding, ElTransitionField.fontSize]);
+        final s = Style(bgColor: Color(0xff123456), padding: .all(4), fontSize: 12);
+        final expected = _maskOf([TransitionField.bgColor, TransitionField.padding, TransitionField.fontSize]);
         expect(StyleSpec.of(s).declaredMask, expected);
       });
 
       test('borderRadius.round sugar → borderRadius 位置位', () {
         expect(
-          StyleSpec.of(ElStyle(borderRadius: BorderRadius.all(Radius.circular(9999)))).declaredMask,
-          FieldMask.bit(ElTransitionField.borderRadius.index),
+          StyleSpec.of(Style(borderRadius: BorderRadius.all(Radius.circular(9999)))).declaredMask,
+          FieldMask.bit(TransitionField.borderRadius.index),
         );
       });
 
       test('borderRadius.circle sugar → borderRadius 位置位', () {
         expect(
-          StyleSpec.of(ElStyle(borderRadius: BorderRadius.all(Radius.circular(9999)))).declaredMask,
-          FieldMask.bit(ElTransitionField.borderRadius.index),
+          StyleSpec.of(Style(borderRadius: BorderRadius.all(Radius.circular(9999)))).declaredMask,
+          FieldMask.bit(TransitionField.borderRadius.index),
         );
       });
 
       test('顶层 spec 不含变体位（onHover 独立查）', () {
-        final s = ElStyle(
+        final s = Style(
           bgColor: Color(0xff123456),
-          onHover: ElStyle(bgColor: Color(0xffaabbcc), padding: .all(2)),
+          onHover: Style(bgColor: Color(0xffaabbcc), padding: .all(2)),
         );
         // 顶层 mask 只包含 bgColor（onHover 字段本身不进 declaration 流）
-        expect(StyleSpec.of(s).declaredMask, FieldMask.bit(ElTransitionField.bgColor.index));
-        // 变体本身也是 ElStyle，可查
-        final hoverExpected = _maskOf([ElTransitionField.bgColor, ElTransitionField.padding]);
+        expect(StyleSpec.of(s).declaredMask, FieldMask.bit(TransitionField.bgColor.index));
+        // 变体本身也是 Style，可查
+        final hoverExpected = _maskOf([TransitionField.bgColor, TransitionField.padding]);
         expect(StyleSpec.of(s.onHover!).declaredMask, hoverExpected);
       });
 
       test('同一声明重复扫描的位图一致', () {
-        final s = ElStyle(bgColor: Color(0xff123456));
+        final s = Style(bgColor: Color(0xff123456));
         final a = StyleSpec.of(s);
         final b = StyleSpec.of(s);
         expect(a.declaredMask, b.declaredMask);
       });
 
       test('值等的新声明实例得到相同位图', () {
-        final s1 = ElStyle(bgColor: Color(0xff123456));
-        final s2 = ElStyle(bgColor: Color(0xff123456));
+        final s1 = Style(bgColor: Color(0xff123456));
+        final s2 = Style(bgColor: Color(0xff123456));
         expect(s1 == s2, isTrue); // 前提确认
         final a = StyleSpec.of(s1);
         final b = StyleSpec.of(s2);
@@ -3322,13 +3322,13 @@ void main() {
 
     group('activeVariantDeclaredMask', () {
       test('self 与 nested 只收集当前完整命中的字段链', () {
-        const style = ElStyle(
-          onHover: ElStyle(width: 120, onTap: ElStyle(color: Color(0xFFFF0000))),
+        const style = Style(
+          onHover: Style(width: 120, onTap: Style(color: Color(0xFFFF0000))),
         );
         final hoverBits = 1 << ViewState.hovered.index;
         final activeBits = 1 << ViewState.pressed.index;
-        final colorBit = FieldMask.bit(ElTransitionField.color.index);
-        final widthBit = FieldMask.bit(ElTransitionField.width.index);
+        final colorBit = FieldMask.bit(TransitionField.color.index);
+        final widthBit = FieldMask.bit(TransitionField.width.index);
 
         expect(
           StyleSpec.activeVariantDeclaredMask(style, hoverBits),
@@ -3349,14 +3349,14 @@ void main() {
 
     final green = const Color(0xFF00FF00);
 
-    const transitionFast = ElTransition.all(Duration.zero);
+    const transitionFast = Transition.all(Duration.zero);
 
-    const transitionSlow = ElTransition.all();
+    const transitionSlow = Transition.all();
 
     int stateWith(List<ViewState> states) => states.fold(0, (bits, state) => bits | (1 << state.index));
 
     ({CascadeTickResult result, StyleAnimationDriver driver}) tickWith({
-      required ElStyle style,
+      required Style style,
       required List<ViewState> activeStates,
       List<ViewState>? oldActiveStates,
     }) {
@@ -3385,67 +3385,67 @@ void main() {
     group('单个状态变体的 transitions 覆盖根 (7 状态全覆盖)', () {
       // 每个状态都构造同样的场景：根样式使用慢过渡，状态变体使用快过渡，
       // 命中变体时 bgColor red→blue 应立即生效（不启动动画）。
-      final cases = <(String, ViewState, ElStyle Function())>[
+      final cases = <(String, ViewState, Style Function())>[
         (
           'onHover',
           ViewState.hovered,
-          () => const ElStyle(
+          () => const Style(
             bgColor: Color(0xFFFF0000),
-            onHover: ElStyle(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
+            onHover: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
             transition: [transitionSlow],
           ),
         ),
         (
           'onTap',
           ViewState.pressed,
-          () => const ElStyle(
+          () => const Style(
             bgColor: Color(0xFFFF0000),
-            onTap: ElStyle(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
+            onTap: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
             transition: [transitionSlow],
           ),
         ),
         (
           'onFocus',
           ViewState.focused,
-          () => const ElStyle(
+          () => const Style(
             bgColor: Color(0xFFFF0000),
-            onFocus: ElStyle(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
+            onFocus: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
             transition: [transitionSlow],
           ),
         ),
         (
           'onFocusWithin',
           ViewState.focusWithin,
-          () => const ElStyle(
+          () => const Style(
             bgColor: Color(0xFFFF0000),
-            onFocusWithin: ElStyle(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
+            onFocusWithin: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
             transition: [transitionSlow],
           ),
         ),
         (
           'onDisabled',
           ViewState.disabled,
-          () => const ElStyle(
+          () => const Style(
             bgColor: Color(0xFFFF0000),
-            onDisabled: ElStyle(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
+            onDisabled: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
             transition: [transitionSlow],
           ),
         ),
         (
           'onFocusVisible',
           ViewState.focusVisible,
-          () => const ElStyle(
+          () => const Style(
             bgColor: Color(0xFFFF0000),
-            onFocusVisible: ElStyle(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
+            onFocusVisible: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
             transition: [transitionSlow],
           ),
         ),
         (
           'onDark',
           ViewState.dark,
-          () => const ElStyle(
+          () => const Style(
             bgColor: Color(0xFFFF0000),
-            onDark: ElStyle(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
+            onDark: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
             transition: [transitionSlow],
           ),
         ),
@@ -3457,7 +3457,7 @@ void main() {
           try {
             expect(
               result.changedMask.fields.toSet(),
-              contains(ElTransitionField.bgColor),
+              contains(TransitionField.bgColor),
               reason: '$label 状态变体的 transitions=[all(0)] 应被识别 → 立即生效',
             );
             expect(driver.activeFields, isEmpty, reason: '$label 状态下 0-duration 不应启动动画（short-circuit）');
@@ -3468,27 +3468,27 @@ void main() {
 
         test('$label 未声明 transitions：fallback 到根 slow → 启动动画', () {
           // 同样的 variant 但去掉 transitions，根仍是 slow（250ms）
-          final style = ElStyle(
+          final style = Style(
             bgColor: red,
-            onHover: state == ViewState.hovered ? const ElStyle(bgColor: Color(0xFF0000FF)) : null,
-            onTap: state == ViewState.pressed ? const ElStyle(bgColor: Color(0xFF0000FF)) : null,
-            onFocus: state == ViewState.focused ? const ElStyle(bgColor: Color(0xFF0000FF)) : null,
-            onFocusWithin: state == ViewState.focusWithin ? const ElStyle(bgColor: Color(0xFF0000FF)) : null,
-            onDisabled: state == ViewState.disabled ? const ElStyle(bgColor: Color(0xFF0000FF)) : null,
-            onFocusVisible: state == ViewState.focusVisible ? const ElStyle(bgColor: Color(0xFF0000FF)) : null,
-            onDark: state == ViewState.dark ? const ElStyle(bgColor: Color(0xFF0000FF)) : null,
+            onHover: state == ViewState.hovered ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onTap: state == ViewState.pressed ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onFocus: state == ViewState.focused ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onFocusWithin: state == ViewState.focusWithin ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onDisabled: state == ViewState.disabled ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onFocusVisible: state == ViewState.focusVisible ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onDark: state == ViewState.dark ? const Style(bgColor: Color(0xFF0000FF)) : null,
             transition: const [transitionSlow],
           );
           final (:result, :driver) = tickWith(style: style, activeStates: [state]);
           try {
             expect(
               driver.activeFields,
-              contains(ElTransitionField.bgColor),
+              contains(TransitionField.bgColor),
               reason: '$label 未声明 transitions → fallback 根 slow → 启动动画',
             );
             expect(
               result.changedMask.fields.toSet(),
-              isNot(contains(ElTransitionField.bgColor)),
+              isNot(contains(TransitionField.bgColor)),
               reason: '字段进入动画时不应出现在 changedFields',
             );
           } finally {
@@ -3500,13 +3500,13 @@ void main() {
 
     group('cascade 优先级冲突', () {
       test('hover + active 同时命中：active.transitions 胜出（depth 高）', () {
-        final style = ElStyle(
+        final style = Style(
           bgColor: red,
-          onHover: ElStyle(
+          onHover: Style(
             bgColor: green,
             transition: const [transitionSlow], // 故意 slow
           ),
-          onTap: ElStyle(
+          onTap: Style(
             bgColor: blue,
             transition: const [transitionFast], // active 是 fast
           ),
@@ -3515,7 +3515,7 @@ void main() {
         final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.hovered, ViewState.pressed]);
         try {
           // active.bgColor=blue 是高优先级；transitions 也是 active 的（fast）→ 立即生效
-          expect(result.changedMask.fields.toSet(), contains(ElTransitionField.bgColor));
+          expect(result.changedMask.fields.toSet(), contains(TransitionField.bgColor));
           expect(driver.activeFields, isEmpty);
         } finally {
           cleanup(driver);
@@ -3523,13 +3523,13 @@ void main() {
       });
 
       test('hover + active 同时命中，active 未声明 transitions → fallback 到 hover', () {
-        final style = ElStyle(
+        final style = Style(
           bgColor: red,
-          onHover: const ElStyle(
+          onHover: const Style(
             bgColor: Color(0xFF00FF00),
             transition: [transitionFast], // hover 是 fast
           ),
-          onTap: const ElStyle(
+          onTap: const Style(
             bgColor: Color(0xFF0000FF),
             // 没声明 transitions
           ),
@@ -3540,7 +3540,7 @@ void main() {
           // active 没声明 transitions → 不能跳过 active 直接走 base，应回退到次高优先级 hover.transitions
           expect(
             result.changedMask.fields.toSet(),
-            contains(ElTransitionField.bgColor),
+            contains(TransitionField.bgColor),
             reason: 'active 未声明 transitions → 回退到 hover.transitions=fast → 立即生效',
           );
           expect(driver.activeFields, isEmpty);
@@ -3551,11 +3551,11 @@ void main() {
 
       test('disabled > active > hover：onDisabled.transitions 应胜出', () {
         // disabled.depth=4 > active.depth=1 > hover.depth=0
-        final style = ElStyle(
+        final style = Style(
           bgColor: red,
-          onHover: const ElStyle(bgColor: Color(0xFFFFFF00), transition: [transitionSlow]),
-          onTap: const ElStyle(bgColor: Color(0xFF00FFFF), transition: [transitionSlow]),
-          onDisabled: const ElStyle(
+          onHover: const Style(bgColor: Color(0xFFFFFF00), transition: [transitionSlow]),
+          onTap: const Style(bgColor: Color(0xFF00FFFF), transition: [transitionSlow]),
+          onDisabled: const Style(
             bgColor: Color(0xFFFF00FF),
             transition: [transitionFast], // 仅 disabled 是 fast
           ),
@@ -3566,7 +3566,7 @@ void main() {
           activeStates: [ViewState.hovered, ViewState.pressed, ViewState.disabled],
         );
         try {
-          expect(result.changedMask.fields.toSet(), contains(ElTransitionField.bgColor));
+          expect(result.changedMask.fields.toSet(), contains(TransitionField.bgColor));
           expect(driver.activeFields, isEmpty);
         } finally {
           cleanup(driver);
@@ -3576,17 +3576,17 @@ void main() {
 
     group('fallback 到 base', () {
       test('所有变体都未声明 transitions → 用 base', () {
-        final style = ElStyle(
+        final style = Style(
           bgColor: red,
-          onHover: const ElStyle(bgColor: Color(0xFF0000FF)),
-          onTap: const ElStyle(bgColor: Color(0xFF00FF00)),
+          onHover: const Style(bgColor: Color(0xFF0000FF)),
+          onTap: const Style(bgColor: Color(0xFF00FF00)),
           transition: const [transitionFast], // base 是 fast
         );
         final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.hovered, ViewState.pressed]);
         try {
           expect(
             result.changedMask.fields.toSet(),
-            contains(ElTransitionField.bgColor),
+            contains(TransitionField.bgColor),
             reason: '所有变体均未声明 transitions → base.transitions=fast → 立即生效',
           );
           expect(driver.activeFields, isEmpty);
@@ -3596,15 +3596,15 @@ void main() {
       });
 
       test('未命中任何变体 → 用 base', () {
-        final style = ElStyle(
+        final style = Style(
           bgColor: red,
-          onTap: ElStyle(bgColor: blue, transition: const [transitionFast]),
+          onTap: Style(bgColor: blue, transition: const [transitionFast]),
           transition: const [transitionSlow],
         );
         // 不命中 active：cascade 没改 bgColor → 啥也不发生
         final (:result, :driver) = tickWith(style: style, activeStates: const []);
         try {
-          expect(result.changedMask.fields.toSet(), isNot(contains(ElTransitionField.bgColor)));
+          expect(result.changedMask.fields.toSet(), isNot(contains(TransitionField.bgColor)));
           expect(driver.activeFields, isEmpty);
         } finally {
           cleanup(driver);
@@ -3616,13 +3616,13 @@ void main() {
 
     group('0 duration short-circuit', () {
       test('transitions=[all(0)] 字段立即生效，不启动 driver 动画', () {
-        final style = ElStyle(
+        final style = Style(
           bgColor: red,
-          onTap: ElStyle(bgColor: blue, transition: const [transitionFast]),
+          onTap: Style(bgColor: blue, transition: const [transitionFast]),
         );
         final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.pressed]);
         try {
-          expect(result.changedMask.fields.toSet(), contains(ElTransitionField.bgColor));
+          expect(result.changedMask.fields.toSet(), contains(TransitionField.bgColor));
           expect(driver.activeFields, isEmpty, reason: '0-duration short-circuit：不应启动 0 时长的 placeholder 动画');
         } finally {
           cleanup(driver);
@@ -3630,17 +3630,17 @@ void main() {
       });
 
       test('对照：transitions=[all(默认 250ms)] 启动动画', () {
-        final style = ElStyle(
+        final style = Style(
           bgColor: red,
-          onTap: ElStyle(
+          onTap: Style(
             bgColor: blue,
             transition: const [transitionSlow], // 250ms
           ),
         );
         final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.pressed]);
         try {
-          expect(driver.activeFields, contains(ElTransitionField.bgColor));
-          expect(result.changedMask.fields.toSet(), isNot(contains(ElTransitionField.bgColor)));
+          expect(driver.activeFields, contains(TransitionField.bgColor));
+          expect(result.changedMask.fields.toSet(), isNot(contains(TransitionField.bgColor)));
         } finally {
           cleanup(driver);
         }
@@ -3649,7 +3649,7 @@ void main() {
 
     group('回归：oldCommitted 用作初始 ResolvedStyle 时不死锁 cascade', () {
       // 防御 _effectiveTransitions 内 closure 不被 walker.walk 内多次 visit 时
-      // 误覆盖；同时验证返回值是 ElResolvedStyle 而不会 throw。
+      // 误覆盖；同时验证返回值是 ResolvedStyle 而不会 throw。
     });
   });
 }

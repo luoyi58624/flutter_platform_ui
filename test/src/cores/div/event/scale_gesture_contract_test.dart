@@ -13,11 +13,11 @@ void main() {
   group('Pointer pan zoom', () {
     testWidgets('start / update / end each fire', (tester) async {
       final phases = <String>[];
-      ElPanZoomEventDetails? updateEvent;
-      ElPointerEventDetails? endEvent;
+      PanZoomEventDetails? updateEvent;
+      PointerEventDetails? endEvent;
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(
             onPointerPanZoomStart: (_) => phases.add('pointerPanZoomStart'),
@@ -52,7 +52,7 @@ void main() {
       final deltas = <Offset>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
           event: .new(onPointerPanZoomUpdate: (e) => deltas.add(e.delta)),
         ),
@@ -73,12 +73,12 @@ void main() {
       final childPhases = <String>[];
       final parentPhases = <String>[];
 
-      host.rootDispatcher.event = ElEvent(
+      host.rootDispatcher.event = Event(
         onPointerPanZoomStart: (_) => parentPhases.add('pointerPanZoomStart'),
         onPointerPanZoomUpdate: (_) => parentPhases.add('pointerPanZoomUpdate'),
         onPointerPanZoomEnd: (_) => parentPhases.add('pointerPanZoomEnd'),
       );
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onPointerPanZoomStart: (event) {
           childPhases.add('pointerPanZoomStart');
           event.stopPropagation();
@@ -109,12 +109,12 @@ void main() {
     final childPhases = <String>[];
     final parentPhases = <String>[];
 
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onScaleStart: (_) => parentPhases.add('scaleStart'),
       onScaleUpdate: (_) => parentPhases.add('scaleUpdate'),
       onScaleEnd: (_) => parentPhases.add('scaleEnd'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onScaleStart: (event) {
         childPhases.add('scaleStart');
         event.stopPropagation();
@@ -151,13 +151,13 @@ void main() {
     addTearDown(host.dispose);
     final calls = <String>[];
     String? stop;
-    ElEvent listener(String name) {
-      void record(String label, ElEventDetails event) {
+    Event listener(String name) {
+      void record(String label, EventDetails event) {
         calls.add('$name.$label');
         if (name == 'child' && stop == label) event.stopPropagation();
       }
 
-      return ElEvent(
+      return Event(
         onScaleStart: (e) => record('scaleStart', e),
         onScaleUpdate: (e) => record('scaleUpdate', e),
         onRotationUpdate: (e) => record('rotationUpdate', e),
@@ -198,7 +198,7 @@ void main() {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final calls = <String>[];
-      host.leafDispatcher.event = ElEvent(
+      host.leafDispatcher.event = Event(
         onScaleStart: (_) => calls.add('child.scaleStart'),
         onScaleEnd: (event) {
           calls.add('child.scaleEnd');
@@ -206,7 +206,7 @@ void main() {
         },
         onScaleCancel: (_) => calls.add('child.scaleCancel'),
       );
-      host.rootDispatcher.event = ElEvent(
+      host.rootDispatcher.event = Event(
         onScaleStart: (_) => calls.add('parent.scaleStart'),
         onScaleEnd: (_) => calls.add('parent.scaleEnd'),
         onScaleCancel: (_) => calls.add('parent.scaleCancel'),
@@ -226,14 +226,14 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 2);
     addTearDown(host.dispose);
     final phases = <String>[];
-    host.rootDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(
       onScaleStart: (_) => phases.add('scaleStart'),
       onScaleUpdate: (_) => phases.add('scaleUpdate'),
       onRotationUpdate: (_) => phases.add('rotationUpdate'),
       onScaleCancel: (_) => phases.add('scaleCancel'),
       onScaleEnd: (_) => phases.add('scaleEnd'),
     );
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onScaleStart: (event) => event.stopPropagation(),
       onScaleEnd: (_) => phases.add('scaleEnd'),
     );
@@ -251,19 +251,19 @@ void main() {
     final host = DispatcherTestHost.chain(depth: 3);
     addTearDown(host.dispose);
     final calls = <String>[];
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onScaleStart: (_) => calls.add('child.start'),
       onScaleUpdate: (_) => calls.add('child.update'),
       onScaleEnd: (_) => calls.add('child.end'),
     );
-    host.dispatchers[1].event = ElEvent(
+    host.dispatchers[1].event = Event(
       onScaleStart: (event) {
         calls.add('middle.start');
         event.stopPropagation();
         host.dispatchers[1].event = null;
       },
     );
-    host.rootDispatcher.event = ElEvent(onScaleStart: (_) => calls.add('parent.start'));
+    host.rootDispatcher.event = Event(onScaleStart: (_) => calls.add('parent.start'));
     host.dispatch(PointerDownEvent(pointer: 56, position: Offset(50, 50)));
     host.dispatch(PointerMoveEvent(pointer: 56, position: Offset(100, 50), delta: Offset(50, 0)));
     host.dispatch(PointerMoveEvent(pointer: 56, position: Offset(150, 50), delta: Offset(50, 0)));
@@ -278,8 +278,8 @@ void main() {
     final parentCancels = <int>[];
     var scaleStarts = 0;
 
-    host.rootDispatcher.event = ElEvent(onTapDown: (_) {}, onTapCancel: (event) => parentCancels.add(event!.pointer));
-    host.leafDispatcher.event = ElEvent(
+    host.rootDispatcher.event = Event(onTapDown: (_) {}, onTapCancel: (event) => parentCancels.add(event!.pointer));
+    host.leafDispatcher.event = Event(
       onTapDown: (_) {},
       onTapCancel: (event) => childCancels.add(event!.pointer),
       onScaleStart: (_) => scaleStarts++,
@@ -306,7 +306,7 @@ void main() {
     final host = DispatcherTestHost.chain(size: const Size(400, 400));
     addTearDown(host.dispose);
     final originalEvents = <String, Object?>{};
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onScaleStart: (event) => originalEvents['scaleStart'] = event.originalEvent,
       onScaleUpdate: (event) => originalEvents['scaleUpdate'] = event.originalEvent,
       onRotationUpdate: (event) => originalEvents['rotationUpdate'] = event.originalEvent,
@@ -346,8 +346,8 @@ void main() {
     final host = DispatcherTestHost.chain();
     addTearDown(host.dispose);
     final originalEvents = <String, Object?>{};
-    host.leafDispatcher.event = ElEvent(
-      config: ElEventConfig(dragStartDistance: 3),
+    host.leafDispatcher.event = Event(
+      config: EventConfig(dragStartDistance: 3),
       onDragStart: (event) => originalEvents['dragStart'] = event.originalEvent,
       onDragCancel: (event) => originalEvents['dragCancel'] = event,
       onScaleStart: (event) => originalEvents['scaleStart'] = event.originalEvent,
@@ -373,7 +373,7 @@ void main() {
     addTearDown(host.dispose);
     var pointerMoves = 0;
     var scaleStarts = 0;
-    host.leafDispatcher.event = ElEvent(
+    host.leafDispatcher.event = Event(
       onPointerMove: (_) => pointerMoves++,
       onScaleStart: (_) => scaleStarts++,
       onScaleUpdate: (_) {},

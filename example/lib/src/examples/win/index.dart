@@ -54,20 +54,20 @@ class _Win10SystemState extends State<Win10System> {
 
   Widget _tile(_Entry entry) => ElBoxSelectable(
     value: entry,
-    selectedStyle: const ElStyle(
+    selectedStyle: const Style(
       bgColor: Color(0x6062b2eb),
-      border: ElBorder.all(borderColor: Color(0x99cdeaff)),
+      border: Border.all(borderColor: Color(0x99cdeaff)),
     ),
-    style: const ElStyle(width: 74, border: ElBorder.all(borderColor: Color(0x00000000))),
-    child: ElView(
+    style: const Style(width: 74, border: Border.all(borderColor: Color(0x00000000))),
+    child: Div(
       key: ValueKey('desktop-${entry.name}'),
-      style: const ElStyle(
+      style: const Style(
         width: '100%',
         padding: EdgeInsets.only(top: 3, bottom: 2),
-        onHover: ElStyle(bgColor: Color(0x27bfe3ff)),
-        onFocusVisible: ElStyle(bgColor: Color(0x44bfe3ff)),
+        onHover: Style(bgColor: Color(0x27bfe3ff)),
+        onFocusVisible: Style(bgColor: Color(0x44bfe3ff)),
       ),
-      event: ElEvent(
+      event: Event(
         onTap: (e) {
           if (e.keyEvent != null) _open(entry);
         },
@@ -92,8 +92,8 @@ class _Win10SystemState extends State<Win10System> {
                 ),
             ],
           ),
-          ElView(
-            style: const ElStyle(
+          Div(
+            style: const Style(
               width: '100%',
               maxLines: 2,
               textOverflow: TextOverflow.ellipsis,

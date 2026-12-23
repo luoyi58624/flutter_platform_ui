@@ -8,10 +8,10 @@ void main() {
   setUp(() => controller = WinWindowController());
   tearDown(() => controller.dispose());
 
-  WinWindow open(String id, [Widget child = const ElView()]) => controller.open(
+  WinWindow open(String id, [Widget child = const Div()]) => controller.open(
     id: id,
     title: id,
-    icon: const ElView(style: ElStyle(width: 16)),
+    icon: const Div(style: Style(width: 16)),
     child: child,
   );
 
@@ -43,10 +43,10 @@ void main() {
         Builder(
           builder: (context) {
             builds++;
-            return ElView(
+            return Div(
               key: ValueKey('body-$i'),
-              event: ElEvent(onTap: (_) => taps++),
-              style: const ElStyle(bgColor: Color(0xffffffff)),
+              event: Event(onTap: (_) => taps++),
+              style: const Style(bgColor: Color(0xffffffff)),
             );
           },
         ),
@@ -56,7 +56,7 @@ void main() {
     final front = controller.active!;
     final before = front.bounds;
     final count = builds;
-    final bodies = [for (var i = 0; i < 16; i++) tester.renderObject<ElRenderView>(key('body-$i'))];
+    final bodies = [for (var i = 0; i < 16; i++) tester.renderObject<RenderDiv>(key('body-$i'))];
     final layouts = [for (final body in bodies) body.debugLayoutCount];
     controller.addListener(() => notifications++);
     final pointer = await begin(tester, 'title-15');
@@ -176,11 +176,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 600);
     addTearDown(tester.view.reset);
-    open('a', const ElView(key: ValueKey('first')));
-    final b = open('b', const ElView(key: ValueKey('second')));
+    open('a', const Div(key: ValueKey('first')));
+    final b = open('b', const Div(key: ValueKey('second')));
     await mount(tester);
-    final first = tester.renderObject<ElRenderView>(key('first'));
-    final second = tester.renderObject<ElRenderView>(key('second'));
+    final first = tester.renderObject<RenderDiv>(key('first'));
+    final second = tester.renderObject<RenderDiv>(key('second'));
     final before = first.debugLayoutCount;
     final other = second.debugLayoutCount;
     b.setBounds(const Rect.fromLTWH(100, 100, 420, 280));
@@ -210,7 +210,7 @@ void main() {
       'a',
       Focus(
         focusNode: node,
-        child: const ElView(key: ValueKey('field')),
+        child: const Div(key: ValueKey('field')),
       ),
     );
     await mount(tester);

@@ -152,7 +152,7 @@ class _OverlayState extends State<_Overlay> {
       },
       builder: (context, opacity, _) {
         Widget place(BuildContext context, MagnifierInfo? shown) {
-          if (shown == null) return const ElView();
+          if (shown == null) return const Div();
           final (rect, sample) = selectionLensGeometry(context, shown, lens.size, opacity);
           final anchor = host.local(rect.center);
           final offset = sample - rect.center;
@@ -278,7 +278,7 @@ class _HandleInputState extends State<_HandleInput> {
   Offset? down;
   int? pointer;
   bool dragging = false;
-  bool accepts(ElGestureDetails event) => widget.spec.devices?.contains(event.pointerEvent?.kind) ?? true;
+  bool accepts(GestureDetails event) => widget.spec.devices?.contains(event.pointerEvent?.kind) ?? true;
 
   void finish() {
     down = null;
@@ -293,16 +293,16 @@ class _HandleInputState extends State<_HandleInput> {
   Widget build(BuildContext context) {
     final hit = widget.hit;
     final v = widget.visual;
-    return ElView(
-      style: ElStyle(
+    return Div(
+      style: Style(
         width: hit.width,
         height: hit.height,
         bgColor: const Color(0x00000000),
         pointerEvents: .auto,
         alignment: Alignment.center,
       ),
-      event: ElEvent(
-        config: ElEventConfig(dragStartDistance: 6, dragDevices: widget.spec.devices),
+      event: Event(
+        config: EventConfig(dragStartDistance: 6, dragDevices: widget.spec.devices),
         onPointerDown: (event) {
           if (!accepts(event) || pointer != null) return;
           pointer = event.pointer;
@@ -336,8 +336,8 @@ class _HandleInputState extends State<_HandleInput> {
                 if (accepts(event)) widget.session.toggleToolbar();
               },
       ),
-      child: ElView(
-        style: ElStyle(width: v.size.width, height: v.size.height),
+      child: Div(
+        style: Style(width: v.size.width, height: v.size.height),
         child: Stack(
           alignment: .topLeft,
           fit: .expand,

@@ -181,7 +181,7 @@ class _BoxSelectionState extends State<ElBoxSelection>
 
   bool _owns(PointerEvent? event) => event != null && event.pointer == _pointer;
 
-  void _down(ElTapEventDetails event) {
+  void _down(TapEventDetails event) {
     final pointer = event.originalEvent;
     if (!widget.enabled ||
         pointer is! PointerDownEvent ||
@@ -208,7 +208,7 @@ class _BoxSelectionState extends State<ElBoxSelection>
     _additive = HardwareKeyboard.instance.isShiftPressed;
   }
 
-  void _tapUp(ElTapEventDetails event) {
+  void _tapUp(TapEventDetails event) {
     if (!_owns(event.pointerEvent) || _dragging) return;
     final value = _downValue;
     if (value == null) {
@@ -221,7 +221,7 @@ class _BoxSelectionState extends State<ElBoxSelection>
     _finish();
   }
 
-  void _dragStart(ElDragEventDetails event) {
+  void _dragStart(DragEventDetails event) {
     if (!_owns(event.pointerEvent) || _dragging || !widget.enabled) return;
     event.eagerGesture(cancelSelfTap: true);
     _base = _toggle || _additive ? _controller.selectedValues.toSet() : const {};
@@ -294,7 +294,7 @@ class _BoxSelectionState extends State<ElBoxSelection>
     _region?.marquee = null;
   }
 
-  void _key(ElKeyEventDetails event) {
+  void _key(KeyEventDetails event) {
     if (!widget.enabled) return;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       _finish();
@@ -326,11 +326,11 @@ class _BoxSelectionState extends State<ElBoxSelection>
         controller: _controller,
         child: _BoxRegionWidget(
           owner: this,
-          child: ElView(
-            style: const ElStyle(bgColor: Color(0x00000000)),
+          child: Div(
+            style: const Style(bgColor: Color(0x00000000)),
             focusNode: _focus,
-            event: ElEvent(
-              config: ElEventConfig(
+            event: Event(
+              config: EventConfig(
                 dragStartDistance: widget.dragThreshold,
                 dragDevices: const {PointerDeviceKind.mouse},
               ),

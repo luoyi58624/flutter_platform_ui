@@ -1,14 +1,14 @@
-# ElView 外部文本解析与自动翻译实施计划
+# Div 外部文本解析与自动翻译实施计划
 
 **状态**　引擎和[独立示例](../../../../../../../../element_plus/examples/translation_example/README.md)已落地。原方案基于 `f87de3d8`；当前契约见 [README](README.md#eltextresolver)。显示替换按浏览器的端点规则处理，区别于业务内容换绑。第 7.3 节为真机 Profile 验收方案，并非实测数据。
 
 ## 1. 决策摘要
 
-给使用 `el_flutter` 的应用提供一个全局文本解析入口。应用在入口处注册外部解析器，现有 `ElView(child: 'Submit')` 和 `ElText('Submit')` 无需改写。翻译插件可以独立发包，框架不依赖翻译服务、网络库或模型 SDK。这里的“外部”指在应用进程内通过公开 API 安装的插件，无法接管没有接入该版本框架的第三方应用。
+给使用 `el_flutter` 的应用提供一个全局文本解析入口。应用在入口处注册外部解析器，现有 `Div(child: 'Submit')` 和 `ElText('Submit')` 无需改写。翻译插件可以独立发包，框架不依赖翻译服务、网络库或模型 SDK。这里的“外部”指在应用进程内通过公开 API 安装的插件，无法接管没有接入该版本框架的第三方应用。
 
 | 问题 | 建议决策 |
 | --- | --- |
-| 公开什么 | 在 `package:base_ui/base_ui.dart` 仅新增 `ElTextResolver`。用静态 `instance` 安装、替换、关闭，用实例方法 `resolve` 获取可监听的显示文本 |
+| 公开什么 | 在 `package:base_ui/base_ui.dart` 仅新增 `TextResolver`。用静态 `instance` 安装、替换、关闭，用实例方法 `resolve` 获取可监听的显示文本 |
 | 拦截哪里 | 在 `TextEngine` 接收载荷之后、生成显示内容之前。保留业务原文，统一更新排版、选择、命中与默认语义 |
 | 首版支持谁 | 非空字符串和符合条件的单个叶子 `TextSpan`，包括普通 `ElText`。复杂混排、图标、编辑器输入保持现状 |
 | 是否破坏现有 API | 预计为向后兼容的新增能力。未安装时不要求迁移。开启后会改变显示、复制、选区、默认朗读及几何尺寸，须由应用主动选择 |
@@ -23,10 +23,10 @@
 
 | 现有入口 | 当前行为 | 对设计的约束 |
 | --- | --- | --- |
-| `views.dart:15` | 导出 `ElTextPainter`，没有将 `TextEngine` 作为用户接口导出 | 直接暴露引擎会扩大维护范围。新增类型用 `show` 单独导出 |
+| `views.dart:15` | 导出 `TextPainter`，没有将 `TextEngine` 作为用户接口导出 | 直接暴露引擎会扩大维护范围。新增类型用 `show` 单独导出 |
 | `src/widgets/base/text.dart:96–100` | 普通 `ElText` 生成带样式和 locale 的根 `TextSpan`。富文本以 children 嵌套 | 只拦截 `String` 会漏掉常规组件。叶子 span 必须保留声明的样式 |
 | `src/views/view/text/painter.dart:34–65` | `fontWeightResolver` 在 `setText` 同步解析字重 | 可复用注册方式。异步翻译会改变字符与偏移，不能在 painter 内单独替换 |
-| `src/views/editable/rendering/{line,placeholder}.dart` | 编辑器行、探测与占位也使用 `ElTextPainter` | 保持共享 painter 的现有职责，避免干扰编辑器的输入、光标和组合区 |
+| `src/views/editable/rendering/{line,placeholder}.dart` | 编辑器行、探测与占位也使用 `TextPainter` | 保持共享 painter 的现有职责，避免干扰编辑器的输入、光标和组合区 |
 | `src/views/view/element/element.dart:218–226` 和 `text/engine.dart:253–264` | 满足条件时通过 `tryUpdatePayload` 原地换字，结构变化交给 Element | 保留源值监听与原有快速路径，译文变化不能触发子树重建 |
 | `src/views/view/text/engine.dart:273–304` | 原始载荷判等，解析 `_content`、`_plain`，非空字符串可直接写 `_painter.text` | 直接赋值会绕过 `setText`。译文回调必须绕开原文的相等性早退 |
 | 同文件 `_keyFor`、`_configure`、`layoutContent`、`_probe` | 按配置键复用样式与测量副本。字重策略已纳入键 | 显示值是内容变化。不能只改缓存键，也不能在测量和绘制时发请求 |
@@ -41,11 +41,11 @@
 建议把注册点和解析契约放在同一个类型里，保持调用方式接近全局字重策略。以下是拟议签名，`_TextResolution` 表示库内调度实现。
 
 ```dart
-abstract interface class ElTextResolver {
+abstract interface class TextResolver {
   /// 当前 isolate 的显示文本策略。置空后恢复原始声明。
-  static ElTextResolver? get instance => _TextResolution.current;
+  static TextResolver? get instance => _TextResolution.current;
 
-  static set instance(ElTextResolver? value) {
+  static set instance(TextResolver? value) {
     _TextResolution.replace(value);
   }
 
@@ -70,7 +70,7 @@ abstract interface class ElTextResolver {
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart';
 
-final class DemoResolver implements ElTextResolver {
+final class DemoResolver implements TextResolver {
   final submit = ValueNotifier<String>('Submit');
 
   @override
@@ -82,17 +82,17 @@ final demo = DemoResolver();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  ElTextResolver.instance = demo;
+  TextResolver.instance = demo;
   runApp(const MyApp()); // 沿用应用自己的根组件
 }
 
 // 以下调用来自示例页的按钮回调或测试。
 void completeTranslation() => demo.submit.value = '提交';
 void showBilingual() => demo.submit.value = 'Submit\n提交';
-void restoreOriginals() => ElTextResolver.instance = null;
+void restoreOriginals() => TextResolver.instance = null;
 ```
 
-业务端仍写 `ElView(child: 'Submit')` 或 `ElText('Submit')`。两者共用一个结果源，各自保留字体、颜色和布局约束。双语在此仅是两行普通文本，复制会包含两行。原组件若设置 `maxLines: 1`、固定高度或省略号，第二行可能不可见。框架不擅自放宽约束。
+业务端仍写 `Div(child: 'Submit')` 或 `ElText('Submit')`。两者共用一个结果源，各自保留字体、颜色和布局约束。双语在此仅是两行普通文本，复制会包含两行。原组件若设置 `maxLines: 1`、固定高度或省略号，第二行可能不可见。框架不擅自放宽约束。
 
 ### 3.3 首版覆盖规则
 
@@ -103,7 +103,7 @@ void restoreOriginals() => ElTextResolver.instance = null;
 | `ElText('…')` | 按上面的叶子规则处理。只改变样式时用最新样式组合已有结果，不重复发起请求 |
 | `ElText.rich`、嵌套 span、带交互的 span、`WidgetSpan`、`Iterable` | 复合载荷整体跳过，不拆段、不扁平化。行内真实子 Widget 若自行创建独立的 `TextEngine`，仍按各自输入判断 |
 | `null`、空原文、`IconData`、数字、任意对象的 `toString()` | 不交给 resolver，沿用原有处理。不得将图标码点或任意业务对象序列化后外发 |
-| Flutter `Text`、`RichText`、独立 `TextPainter`、编辑器行及占位绘制 | 不经过该入口。普通 Widget 子树中独立出现的 ElView 仍可参与 |
+| Flutter `Text`、`RichText`、独立 `TextPainter`、编辑器行及占位绘制 | 不经过该入口。普通 Widget 子树中独立出现的 Div 仍可参与 |
 | 显式 `label` / `attributedLabel` | 保留声明，不自动翻译显式朗读名。默认语义跟随显示内容。显式标签并不保证视觉文字不会被解析 |
 
 首版输入只有字符串，无法区分相同单词在按钮和段落中的含义，也无法根据所属页面、可见区域或业务数据来源做可靠授权。需要上下文的应用优先使用现有国际化资源。不要为了自动翻译把 `BuildContext`、RenderObject 或全部样式暴露给插件。
@@ -144,7 +144,7 @@ void restoreOriginals() => ElTextResolver.instance = null;
 目标是默认未启用时不要求每个文本节点注册一个永久全局监听，同时允许在运行中首次启用并刷新从未重建的静态文字。
 
 - 启动期在绑定初始化之后、`runApp` 前注册。新节点挂载时直接解析当前策略。没有存量节点时无需等待网络或做树扫描。
-- 运行中改变 `instance` 时立即更新目标策略和代次，使旧回调失效。使用 `scheduleFrameCallback` 或项目等效的帧前调度，在安全阶段合并同一帧的多次替换。只有低频的全局策略变更才从当前 binding 的所有 `renderViews` 遍历 `visitChildren`，对 `ElRenderView.content is TextEngine` 的现存节点以最新原文刷新。不要在 setter 中递归修改正在布局的树。
+- 运行中改变 `instance` 时立即更新目标策略和代次，使旧回调失效。使用 `scheduleFrameCallback` 或项目等效的帧前调度，在安全阶段合并同一帧的多次替换。只有低频的全局策略变更才从当前 binding 的所有 `renderViews` 遍历 `visitChildren`，对 `RenderDiv.content is TextEngine` 的现存节点以最新原文刷新。不要在 setter 中递归修改正在布局的树。
 - 先收集目标、再逐个核验宿主仍挂载且仍持有该引擎。禁止在遍历中改树。已关联目标代次的同一绑定不重复订阅。关闭时只需还原仍受接管影响的显示值，未命中节点不应触发布局。
 - 日常结果通知只把当前绑定加入去重队列，同一帧只请求一个刷新回调。处理时读取最后的 `value`。先处理策略切换，再检查局部待办。处理过程中产生的新通知留给下一批，空闲时不保留持续帧回调。
 - 从 Flutter 标准渲染根不可达的自建离屏树不保证立即热切换。重新 attach 时必须补齐。验证多窗口、停放节点和已挂载空宿主后补内容的场景，不能只测首次启动。
@@ -154,7 +154,7 @@ void restoreOriginals() => ElTextResolver.instance = null;
 
 | 时机 | 必做操作 |
 | --- | --- |
-| `TextEngine.create` / 首次 `setPayload` | 先检查 host 是否已 attached。`render/view.dart:311–332` 允许已挂载空宿主直接新增内容，此时不能等待下一次 attach |
+| `TextEngine.create` / 首次 `setPayload` | 先检查 host 是否已 attached。`render/div.dart:311–332` 允许已挂载空宿主直接新增内容，此时不能等待下一次 attach |
 | 主机尚未挂载 | 保存声明并按原文提供必要测量，不建立远程订阅。attach 时读当前值，有缓存则在首次正式布局前应用 |
 | `attach`、GlobalKey 换父 | 幂等绑定，读取最新值和当前策略。不能依赖 detached 期间有通知到达。保留原选区归属与环境更新 |
 | 源文本 A → B → A | 每次真实换源都使旧绑定失效。用当前绑定对象身份、解析器代次和宿主状态验证回调，不能只比较字符串 |
@@ -194,7 +194,7 @@ void restoreOriginals() => ElTextResolver.instance = null;
 
 | 维度 | 未安装或已完成关闭 | 主动启用后 |
 | --- | --- | --- |
-| 源码与组件 | 不改 `ElView`、`ElStyle`、`ElText`、按钮构造、`ViewContent` 接口或已有字重回调。不新增生成字段 | 仅在应用入口引用新类型。插件需声明包含该类型的最低框架版本 |
+| 源码与组件 | 不改 `Div`、`Style`、`ElText`、按钮构造、`ViewContent` 接口或已有字重回调。不新增生成字段 | 仅在应用入口引用新类型。插件需声明包含该类型的最低框架版本 |
 | 公共导出 | 新增名字可能与用户其他库同名。编译示例和聚合导出，冲突可用前缀或 `show` 限定 | 不导出 `TextEngine`、内部绑定或调度器 |
 | 内容与交互 | 原始 payload、复制、短路与原生选择逻辑保持现状；叶子判等补查 locale 和 spellOut | 视觉、复制与默认语义跟随当前文本。端点所在文本整串替换时，只有该端点归零。业务值和回调参数仍是原文 |
 | 布局与滚动 | 基准计数不退化 | 译文可能换行、截断、改变固有尺寸与列表高度。父布局可被连带触发，固定高度可能容纳不下双语 |
@@ -202,7 +202,7 @@ void restoreOriginals() => ElTextResolver.instance = null;
 | 数据与依赖 | 无网络、额外服务配置或权限 | 只有所装插件决定数据传输。全局字符串级接口不具备页面级访问控制 |
 | 测试与隔离 | 未使用时行为相同 | 文字查找、语义断言、截图金图、复制测试可能需要按目标语言断言。测试结束必须复位全局状态并排空队列 |
 
-恢复原文时用 `ElTextResolver.instance = null`，等待一次安全刷新与布局，检查所有订阅清零。恢复原文不会自动恢复先前撤销的选区、精确滚动位置或删除插件持久化缓存。紧急回滚可移除应用入口注册，旧业务组件无需回退。若必须修改既有公开签名或要求逐个组件标注，应退回重新决策。
+恢复原文时用 `TextResolver.instance = null`，等待一次安全刷新与布局，检查所有订阅清零。恢复原文不会自动恢复先前撤销的选区、精确滚动位置或删除插件持久化缓存。紧急回滚可移除应用入口注册，旧业务组件无需回退。若必须修改既有公开签名或要求逐个组件标注，应退回重新决策。
 
 ## 7. 性能模型与验收预算
 
@@ -258,7 +258,7 @@ void restoreOriginals() => ElTextResolver.instance = null;
 | Recycler 停放、复用、长短译文来回切换 | 固定外壳复用，实际高度能增能减。检查首项偏移、重叠、空洞及不可见请求量 |
 | 多窗口、策略同帧切换、重复启动销毁页面 | 所有标准根应用最终策略。切换不重复遍历，引用和监听计数回到预期值 |
 
-**示例页**　在现有示例工程的文本分组增加独立演示。左侧或上方提供本地词典、延迟回包、失败、乱序、双语、恢复原文按钮。正文同时显示 `ElView`、普通 `ElText`、重复按钮、显式语义、含链接的富文本、编辑框和可复用变高列表。显示请求数、订阅数、实际提交数，不展示原文日志。演示页退出时恢复此前的解析器，不能把全局开关留给其他示例。
+**示例页**　在现有示例工程的文本分组增加独立演示。左侧或上方提供本地词典、延迟回包、失败、乱序、双语、恢复原文按钮。正文同时显示 `Div`、普通 `ElText`、重复按钮、显式语义、含链接的富文本、编辑框和可复用变高列表。显示请求数、订阅数、实际提交数，不展示原文日志。演示页退出时恢复此前的解析器，不能把全局开关留给其他示例。
 
 **回归命令**　在 `packages/el_flutter` 目录执行。以下是实施后的建议命令，第一组会覆盖新加的同目录用例。若耗时较长，拆成单文件或独立组运行。
 
@@ -281,7 +281,7 @@ flutter test test/views/scroll/sliver/list/recycler_test.dart test/views/scroll/
 | --- | --- | --- |
 | 0　锁定基线 | 现有 text、selection、recycler 测试与示例 | 记录关闭态计数、Profile 基线、公开导出和现有失败。先写可复现的契约测试 |
 | 1　拆分源与显示提交 | `text/engine.dart` | 提取共用提交逻辑，暂不接插件。等值、换字、图标切换、混排和语义回归通过 |
-| 2　接入同步与异步显示值 | `text/resolver.dart`、`text/engine.dart`、`packages/el_ui/lib/views.dart` | 建议与 `selection.dart` 一样使用手写 part 共享库私有实现，只导出 `ElTextResolver`。本地词典、字符串和叶子 span、共享订阅及生命周期测试通过 |
+| 2　接入同步与异步显示值 | `text/resolver.dart`、`text/engine.dart`、`packages/el_ui/lib/views.dart` | 建议与 `selection.dart` 一样使用手写 part 共享库私有实现，只导出 `TextResolver`。本地词典、字符串和叶子 span、共享订阅及生命周期测试通过 |
 | 3　补齐运行中切换 | 同一解析模块及选择、语义、滚动测试 | 首次热开启、关闭、多个根、乱序、停放与变高验证通过。审查全局遍历和回包峰值 |
 | 4　示例与发布 | 示例文本分组、`text/README.md`、变更说明 | 提交可复现演示、兼容性说明、实测数据和遗留问题。未启用的调用无迁移需求 |
 | 5　可选远程插件 | 独立 package 或应用侧实现 | 确定服务商、授权、配额、缓存与错误策略后再接入。引擎包不依赖该插件 |

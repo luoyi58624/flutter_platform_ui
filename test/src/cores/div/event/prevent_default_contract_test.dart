@@ -15,13 +15,13 @@ void main() {
       addTearDown(focusNode.dispose);
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onPointerDown: (event) => observations.add('ancestor:${event.defaultPrevented}')),
-          child: ElView(
+          event: Event(onPointerDown: (event) => observations.add('ancestor:${event.defaultPrevented}')),
+          child: Div(
             style: eventTestDefaultStyle,
             focusNode: focusNode,
-            event: ElEvent(
+            event: Event(
               onPointerDown: (event) {
                 observations.add('child:${event.defaultPrevented}');
                 event.preventDefault();
@@ -47,9 +47,9 @@ void main() {
       final phases = <String, bool>{};
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(
+          event: Event(
             onPointerDown: (event) {
               event.preventDefault();
               phases['pointerDown'] = event.defaultPrevented;
@@ -66,16 +66,16 @@ void main() {
       expect(phases, <String, bool>{'pointerDown': true, 'tapDown': false, 'tap': false});
     });
 
-    testWidgets('plain ElView Tap prevention does not stop propagation', (tester) async {
+    testWidgets('plain Div Tap prevention does not stop propagation', (tester) async {
       final observations = <String>[];
       await pumpEventView(
         tester,
-        ElView(
+        Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(onTap: (event) => observations.add('ancestor:${event.defaultPrevented}')),
-          child: ElView(
+          event: Event(onTap: (event) => observations.add('ancestor:${event.defaultPrevented}')),
+          child: Div(
             style: eventTestDefaultStyle,
-            event: ElEvent(
+            event: Event(
               onTap: (event) {
                 observations.add('child:${event.defaultPrevented}');
                 event.preventDefault();
@@ -93,7 +93,7 @@ void main() {
   });
 
   test('preventDefault does not consume delta or stop propagation', () {
-    final event = ElDragEventDetails(
+    final event = DragEventDetails(
       originalEvent: PointerMoveEvent(),
       globalPosition: Offset.zero,
       localPosition: Offset.zero,
@@ -113,9 +113,9 @@ void main() {
     bool? platformDefaultAllowed;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
-        event: ElEvent(onPointerSignal: (event) => event.preventDefault()),
+        event: Event(onPointerSignal: (event) => event.preventDefault()),
       ),
     );
 
@@ -132,9 +132,9 @@ void main() {
     platformDefaultAllowed = null;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
-        event: ElEvent(onPointerSignal: (_) {}),
+        event: Event(onPointerSignal: (_) {}),
       ),
     );
     await tester.sendEventToBinding(
@@ -155,19 +155,19 @@ void main() {
     var ancestorPointerUps = 0;
     await pumpEventView(
       tester,
-      ElView(
+      Div(
         style: eventTestDefaultStyle,
-        event: ElEvent(
+        event: Event(
           onLongPress: (event) {
             ancestorLongPresses++;
             event.preventDefault();
           },
           onPointerUp: (_) => ancestorPointerUps++,
         ),
-        child: ElView(
+        child: Div(
           style: eventTestDefaultStyle,
-          event: ElEvent(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+          event: Event(
+            config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
             onLongPress: (_) => childLongPresses++,
             onTap: (_) => childTaps++,
           ),

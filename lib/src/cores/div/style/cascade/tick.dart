@@ -16,19 +16,19 @@ import 'spec.dart';
 /// cascade tick 一帧的输出。
 typedef CascadeTickResult = ({
   /// cascade 出的目标快照（不含动画中间值）。
-  ElResolvedStyle newTarget,
+  ResolvedStyle newTarget,
 
   /// 本帧实际生效的 committed。
   ///
   /// - 未启动动画的字段：取 newTarget 值
   /// - 已启动动画的字段：保持 oldCommitted 值（driver 在 onTick 时单独更新）
-  ElResolvedStyle newCommitted,
+  ResolvedStyle newCommitted,
 
   /// 本帧相对 oldCommitted 改变的字段（不含正在动画的字段）。
   FieldMask changedMask,
 });
 
-/// cascade tick 入口。把 ElStyle + 父 ElResolvedStyle + state → 新 target
+/// cascade tick 入口。把 Style + 父 ResolvedStyle + state → 新 target
 /// + 同步字段动画。
 class CascadeTick {
   const CascadeTick._();
@@ -37,15 +37,15 @@ class CascadeTick {
   /// 它们从 null 变非 null 需要 `markNeedsCompositingBitsUpdate`（层结构变化，
   /// 与 layout/paint 脏位不同，新建 render 不天然携带）。
   static final FieldMask _mountCompositingBoxBits = FieldMask.or(
-    FieldMask.bit(ElTransitionField.backdropFilter.index),
-    FieldMask.bit(ElTransitionField.filter.index),
+    FieldMask.bit(TransitionField.backdropFilter.index),
+    FieldMask.bit(TransitionField.filter.index),
   );
 
   /// 执行一次 cascade + sync animations。
   static CascadeTickResult tick({
-    required ElStyle? style,
-    required ElResolvedStyle? parent,
-    required ElResolvedStyle oldCommitted,
+    required Style? style,
+    required ResolvedStyle? parent,
+    required ResolvedStyle oldCommitted,
     required int state,
     required StyleAnimationDriver? driver,
     Duration? forceTransitionDuration,
@@ -97,7 +97,7 @@ class CascadeTick {
         forceTransitionDuration != null ||
         forceTransitionCurve != null ||
         keyframeAnimationMask.isNotEmpty;
-    if (!animate && identical(oldCommitted, ElResolvedStyle.initial)) {
+    if (!animate && identical(oldCommitted, ResolvedStyle.initial)) {
       // 初次布局自带脏位，仅补滤镜合成与继承消费者实际需要的差异。
       iterMask = FieldMask.or(
         FieldMask.andNot(iterMask, boxGroupMask),
@@ -107,7 +107,7 @@ class CascadeTick {
         iterMask = FieldMask.andNot(iterMask, FieldMask.or(inheritedTextGroupMask, inheritedBoxGroupMask));
       }
     }
-    final transitions = animate ? _effectiveTransitions(style: style, state: state) : const <ElTransition>[];
+    final transitions = animate ? _effectiveTransitions(style: style, state: state) : const <Transition>[];
 
     for (final field in iterMask.fields) {
       final spec = FieldSpecs.of(field);
@@ -149,7 +149,7 @@ class CascadeTick {
         continue;
       }
 
-      ElTransition? transition;
+      Transition? transition;
       for (var i = transitions.length - 1; i >= 0; i--) {
         if (transitions[i].covers(field)) {
           transition = transitions[i];
@@ -180,7 +180,7 @@ class CascadeTick {
         );
         driver.startAnimation(animation);
         final pinsAutoLengthSnapshot =
-            currentVal == null && (field == ElTransitionField.width || field == ElTransitionField.height);
+            currentVal == null && (field == TransitionField.width || field == TransitionField.height);
         spec.write(
           builder ??= ResolvedStyleBuilder.fromExisting(newTarget),
           pinsAutoLengthSnapshot ? animation.currentValue() : currentVal,
@@ -201,12 +201,12 @@ class CascadeTick {
 
   /// 动画 tick 时批量更新所有字段 — 单次 builder + 单次 build。
   ///
-  /// N 个活跃动画只需 1 个 ElResolvedBox 拷贝（vs 旧逐字段 N 次拷贝）。返回的
+  /// N 个活跃动画只需 1 个 ResolvedBox 拷贝（vs 旧逐字段 N 次拷贝）。返回的
   /// [changedMask] 不含未实际变化的字段（diff-safe）。全部等值时不分配
   /// builder（lazy alloc）。
-  static (ElResolvedStyle, FieldMask) writeFieldsFromAnimation({
-    required ElResolvedStyle oldCommitted,
-    required Map<ElTransitionField, Object?> fieldValues,
+  static (ResolvedStyle, FieldMask) writeFieldsFromAnimation({
+    required ResolvedStyle oldCommitted,
+    required Map<TransitionField, Object?> fieldValues,
   }) {
     ResolvedStyleBuilder? builder;
     var changed = FieldMask.empty;
@@ -225,23 +225,23 @@ class CascadeTick {
   static bool _valuesEqual(Object? a, Object? b) => identical(a, b) || a == b;
 
   /// 按 cascade 优先级算 effective transitions。
-  static List<ElTransition> _effectiveTransitions({required ElStyle? style, required int state}) =>
-      _effectiveVariantList(style: style, state: state, read: _readTransitions) ?? const <ElTransition>[];
+  static List<Transition> _effectiveTransitions({required Style? style, required int state}) =>
+      _effectiveVariantList(style: style, state: state, read: _readTransitions) ?? const <Transition>[];
 
   /// 按 cascade 优先级算 effective animations（CSS `animation-*` longhand
   /// 覆盖语义，取值链与 [_effectiveTransitions] 完全同构：变体声明的表整表
   /// 替换 base 表）。keyframe runner 每次 cascade 用它对齐声明。
-  static List<ElAnimation> effectiveAnimations({required ElStyle? style, required int state}) =>
-      _effectiveVariantList(style: style, state: state, read: _readAnimations) ?? const <ElAnimation>[];
+  static List<Animation> effectiveAnimations({required Style? style, required int state}) =>
+      _effectiveVariantList(style: style, state: state, read: _readAnimations) ?? const <Animation>[];
 
-  static List<ElTransition>? _readTransitions(ElStyle s) => s.transition;
-  static List<ElAnimation>? _readAnimations(ElStyle s) => s.animation;
+  static List<Transition>? _readTransitions(Style s) => s.transition;
+  static List<Animation>? _readAnimations(Style s) => s.animation;
 
   /// longhand 列表字段（transition / animation）的统一变体覆盖链。
   static List<T>? _effectiveVariantList<T>({
-    required ElStyle? style,
+    required Style? style,
     required int state,
-    required List<T>? Function(ElStyle) read,
+    required List<T>? Function(Style) read,
   }) {
     if (style == null) return null;
 
@@ -255,10 +255,10 @@ class CascadeTick {
   }
 
   /// 找到覆盖某字段的**effective** transition（含变体 longhand 覆盖语义）。
-  static ElTransition? firstCoveringTransition({
-    required ElStyle? style,
+  static Transition? firstCoveringTransition({
+    required Style? style,
     required int state,
-    required ElTransitionField field,
+    required TransitionField field,
   }) {
     final transitions = _effectiveTransitions(style: style, state: state);
     for (var i = transitions.length - 1; i >= 0; i--) {

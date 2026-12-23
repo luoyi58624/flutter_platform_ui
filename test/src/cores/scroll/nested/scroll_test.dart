@@ -13,7 +13,7 @@ void main() {
       child: Builder(
         builder: (context) {
           node = nestedScrollNodeOf(context)!;
-          return const ElView();
+          return const Div();
         },
       ),
     );
@@ -24,7 +24,7 @@ void main() {
     expect(node, same(original));
     expect(node.parent, same(next));
     expect(node.detached, isFalse);
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
     expect(node.detached, isTrue);
   });
 }

@@ -13,19 +13,19 @@ import '../support/selection.dart';
 ///
 /// 字体为测试默认等宽字体，字号 20、行高 1：每个字 20×20。
 
-const _style = ElStyle(fontSize: 20, lineHeight: 1);
+const _style = Style(fontSize: 20, lineHeight: 1);
 
 Widget _app(Widget child) => ElTestApp(
   home: Directionality(
     textDirection: TextDirection.ltr,
-    child: ElView(
-      style: ElStyle(alignment: Alignment.topLeft),
+    child: Div(
+      style: Style(alignment: Alignment.topLeft),
       child: child,
     ),
   ),
 );
 
-Widget _text(Key key, String text, {ElStyle style = _style}) => ElView(key: key, style: style, child: text);
+Widget _text(Key key, String text, {Style style = _style}) => Div(key: key, style: style, child: text);
 
 Widget _column(List<Widget> children) =>
     Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: children);
@@ -205,10 +205,10 @@ void main() {
       _app(
         ElDocsSelection(
           controller: controller,
-          child: ElView(
-            style: ElStyle(width: 400, height: 300),
-            child: ElView(
-              style: ElStyle(alignment: Alignment.topLeft),
+          child: Div(
+            style: Style(width: 400, height: 300),
+            child: Div(
+              style: Style(alignment: Alignment.topLeft),
               child: _column([_text(_a, 'alpha one'), _text(_b, 'bravo two'), _text(_c, 'charlie three')]),
             ),
           ),
@@ -244,10 +244,10 @@ void main() {
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
-            ElView(
+            Div(
               key: button,
-              style: const ElStyle(fontSize: 20, lineHeight: 1, userSelect: ElUserSelect.none),
-              event: ElEvent(onTap: (_) => taps++),
+              style: const Style(fontSize: 20, lineHeight: 1, userSelect: UserSelect.none),
+              event: Event(onTap: (_) => taps++),
               child: 'press me',
             ),
             _text(_c, 'charlie three'),
@@ -278,8 +278,8 @@ void main() {
     addTearDown(scoped.dispose);
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: const ElStyle(userSelect: ElUserSelect.none),
+        Div(
+          style: const Style(userSelect: UserSelect.none),
           child: ElDocsSelection(controller: scoped, child: _text(own, 'own text')),
         ),
       ),
@@ -303,9 +303,9 @@ void main() {
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
-            ElView(
+            Div(
               key: scope,
-              style: const ElStyle(userSelect: ElUserSelect.all),
+              style: const Style(userSelect: UserSelect.all),
               child: _column([_text(atom, 'atomic token'), _text(tail, 'second part')]),
             ),
             _text(_c, 'charlie three'),
@@ -447,8 +447,8 @@ void main() {
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 200),
+        Div(
+          style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
             child: ElScroll(
@@ -501,8 +501,8 @@ void main() {
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 200),
+        Div(
+          style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: controller,
             child: ElScroll(
@@ -612,8 +612,8 @@ void main() {
       addTearDown(inset.dispose);
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 400, height: 200),
+          Div(
+            style: Style(width: 400, height: 200),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(
@@ -621,15 +621,15 @@ void main() {
                 children: [
                   ValueListenableBuilder<double>(
                     valueListenable: inset,
-                    builder: (context, top, child) => ElView(
-                      style: ElStyle(padding: EdgeInsets.only(top: top)),
+                    builder: (context, top, child) => Div(
+                      style: Style(padding: EdgeInsets.only(top: top)),
                       child: child,
                     ),
                     child: _column([
                       _text(firstKey, first),
-                      const ElView(style: ElStyle(height: 60)),
+                      const Div(style: Style(height: 60)),
                       _text(secondKey, 'second document node'),
-                      const ElView(style: ElStyle(height: 500)),
+                      const Div(style: Style(height: 500)),
                     ]),
                   ),
                 ],
@@ -664,13 +664,13 @@ void main() {
             builder: (context, setState) {
               rebuild = setState;
               return _column([
-                ElView(
-                  style: ElStyle(width: 320, height: 80),
-                  child: ElDocsSelection(controller: left, child: moveRight ? const ElView() : text()),
+                Div(
+                  style: Style(width: 320, height: 80),
+                  child: ElDocsSelection(controller: left, child: moveRight ? const Div() : text()),
                 ),
-                ElView(
-                  style: ElStyle(width: 320, height: 80),
-                  child: ElDocsSelection(controller: right, child: moveRight ? text() : const ElView()),
+                Div(
+                  style: Style(width: 320, height: 80),
+                  child: ElDocsSelection(controller: right, child: moveRight ? text() : const Div()),
                 ),
               ]);
             },
@@ -690,7 +690,7 @@ void main() {
       right.selectAll();
       await tester.pump();
       expect(right.text, 'moving text');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
       expect(right.text, isNull);
       await tester.pump();
       expect(tester.takeException(), isNull);

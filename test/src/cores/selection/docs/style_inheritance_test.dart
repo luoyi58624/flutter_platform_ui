@@ -25,15 +25,15 @@ const _localBackground = Color(0xff426054);
 const _localForeground = Color(0xffca96f0);
 const _windows = TargetPlatformVariant({TargetPlatform.windows});
 
-Widget _host(Widget child, {ElStyle? selection}) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+Widget _host(Widget child, {Style? selection}) => ElTestApp(
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: RepaintBoundary(
       key: _capture,
-      child: ElView(
-        style: ElStyle(bgColor: _surface),
-        child: ElView(
-          style: ElStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor, onSelection: selection),
+      child: Div(
+        style: Style(bgColor: _surface),
+        child: Div(
+          style: Style(fontFamily: 'Ahem', fontSize: 20, color: _plainColor, onSelection: selection),
           child: child,
         ),
       ),
@@ -41,11 +41,11 @@ Widget _host(Widget child, {ElStyle? selection}) => ElTestApp(
   ),
 );
 
-Widget _row(Key key, Widget child) => ElView(
+Widget _row(Key key, Widget child) => Div(
   key: key,
-  style: ElStyle(width: 190, height: 48),
-  child: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+  style: Style(width: 190, height: 48),
+  child: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: child,
   ),
 );
@@ -101,8 +101,8 @@ class _Palette extends ElComponents {
   const _Palette() : super(theme: const {});
 
   @override
-  ElStyle Function(BuildContext) get selectionStyleBuilder =>
-      (_) => const ElStyle(bgColor: _desktopBackground, color: _desktopForeground);
+  Style Function(BuildContext) get selectionStyleBuilder =>
+      (_) => const Style(bgColor: _desktopBackground, color: _desktopForeground);
 }
 
 void main() {
@@ -125,7 +125,7 @@ void main() {
                     style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
                   ),
                 ),
-                _row(_view, const ElView(child: 'GG HH')),
+                _row(_view, const Div(child: 'GG HH')),
                 _row(_rich, _richText('AA BB')),
                 _row(_local, _richText('CC DD')),
               ],
@@ -157,26 +157,26 @@ void main() {
 
   testWidgets('祖先修改 onSelection 后更新已选颜色，后代保留逐项覆盖', (tester) async {
     final document = ElSelectionController();
-    final palette = ValueNotifier(const ElStyle(bgColor: _ancestorBackground, color: _ancestorForeground));
+    final palette = ValueNotifier(const Style(bgColor: _ancestorBackground, color: _ancestorForeground));
     addTearDown(document.dispose);
     addTearDown(palette.dispose);
     late TextStyle inherited;
     await tester.pumpWidget(
-      ValueListenableBuilder<ElStyle>(
+      ValueListenableBuilder<Style>(
         valueListenable: palette,
         builder: (context, selection, child) => _host(child!, selection: selection),
         child: ElDocsSelection(
           controller: document,
           child: Builder(
             builder: (context) {
-              inherited = ElView.of(context).selectionStyle;
+              inherited = Div.of(context).selectionStyle;
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _row(
                     _plain,
-                    const ElView(
-                      style: ElStyle(onSelection: ElStyle(bgColor: _localBackground)),
+                    const Div(
+                      style: Style(onSelection: Style(bgColor: _localBackground)),
                       child: ElText(
                         'EE FF',
                         style: TextStyle(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
@@ -185,16 +185,16 @@ void main() {
                   ),
                   _row(
                     _view,
-                    const ElView(
-                      style: ElStyle(onSelection: ElStyle(color: _localForeground)),
+                    const Div(
+                      style: Style(onSelection: Style(color: _localForeground)),
                       child: 'GG HH',
                     ),
                   ),
                   _row(_rich, _richText('AA BB')),
                   _row(
                     _local,
-                    ElView(
-                      style: const ElStyle(onSelection: ElStyle(color: _localForeground)),
+                    Div(
+                      style: const Style(onSelection: Style(color: _localForeground)),
                       child: _richText('CC DD'),
                     ),
                   ),
@@ -218,7 +218,7 @@ void main() {
     expect(selected[_rich], containsAll([_ancestorBackground, _ancestorForeground]));
     expect(selected[_local], containsAll([_ancestorBackground, _localForeground]));
 
-    palette.value = const ElStyle(bgColor: _updatedBackground, color: _updatedForeground);
+    palette.value = const Style(bgColor: _updatedBackground, color: _updatedForeground);
     await tester.pumpAndSettle();
 
     expect(document.text, 'EE FF\nGG HH\nAA BB\nCC DD');

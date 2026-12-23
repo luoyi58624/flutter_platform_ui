@@ -23,7 +23,7 @@ class _Components extends ElComponents {
     expect(ElComponentProvider.of(context), same(this));
     return (
       size: const Size(72, 32),
-      build: ({required focalPointOffset, required opacity}) => const ElView(key: _presetKey),
+      build: ({required focalPointOffset, required opacity}) => const Div(key: _presetKey),
     );
   };
 }
@@ -41,21 +41,21 @@ Widget _document({ElComponents? components, Widget child = _content}) => Widgets
   home: ElComponentProvider(components: components ?? const TestComponents(), child: child),
 );
 
-const _content = ElView(
-  style: ElStyle(alignment: Alignment.topLeft),
-  child: ElView(
-    style: ElStyle(padding: EdgeInsets.all(80)),
+const _content = Div(
+  style: Style(alignment: Alignment.topLeft),
+  child: Div(
+    style: Style(padding: EdgeInsets.all(80)),
     child: ElDocsSelection(
-      child: ElView(
-        style: ElStyle(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
+      child: Div(
+        style: Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
         child: 'hello world again',
       ),
     ),
   ),
 );
 
-const _editor = ElView(
-  style: ElStyle(padding: EdgeInsets.all(80), fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
+const _editor = Div(
+  style: Style(padding: EdgeInsets.all(80), fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
   child: ElEditableView(initialText: 'hello world again', scrollbars: false),
 );
 
@@ -130,7 +130,7 @@ void main() {
     expect(tester.getRect(toolbar).width, closeTo(size.width, .01));
     pending.complete({'lookup': 'Lookup'});
     await tester.pumpAndSettle();
-    expect(find.byWidgetPredicate((w) => w is ElView && w.child == 'Lookup'), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Lookup'), findsNothing);
     expect(tester.getSize(toolbar), size);
     final session = tester.widget<SelectionHost>(find.byType(SelectionHost)).session!;
     session.hideToolbar();
@@ -144,7 +144,7 @@ void main() {
     session.showChrome();
     await tester.pumpAndSettle();
     expect(queries, 1);
-    await tester.tap(find.byWidgetPredicate((w) => w is ElView && w.child == 'Lookup'));
+    await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == 'Lookup'));
     await tester.pumpAndSettle();
     expect(editor.text, 'HELLO world again');
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
@@ -167,7 +167,7 @@ void main() {
             );
             expect(rect, const Rect.fromLTWH(190, 170, 100, 50));
             expect(sample, const Offset(400, 310));
-            return const ElView(style: ElStyle(width: 0, height: 0));
+            return const Div(style: Style(width: 0, height: 0));
           },
         ),
       ),

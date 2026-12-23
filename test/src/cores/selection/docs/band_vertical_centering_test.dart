@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
+import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
@@ -25,23 +26,23 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        child: Div(
+          style: Style(alignment: Alignment.topLeft),
           child: child,
         ),
       ),
     );
   }
 
-  ElRenderView textRender(WidgetTester tester, Key key) {
-    final host = tester.renderObject<ElRenderView>(find.byKey(key));
+  RenderDiv textRender(WidgetTester tester, Key key) {
+    final host = tester.renderObject<RenderDiv>(find.byKey(key));
     expect((host.content is TextEngine), isTrue);
     return host;
   }
 
   /// 无行高倍数时的自然 ascent/descent（字形墨迹相对 baseline 的范围）。
   ({double ascent, double descent}) naturalMetrics(String text, double fontSize) {
-    final painter = TextPainter(
+    final painter = flutter.TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(fontSize: fontSize),
@@ -78,7 +79,7 @@ void main() {
       await tester.pumpWidget(
         app(
           const ElDocsSelection(
-            child: ElView(key: key, style: ElStyle(fontSize: 16, lineHeight: 1.5), child: 'alpha'),
+            child: Div(key: key, style: Style(fontSize: 16, lineHeight: 1.5), child: 'alpha'),
           ),
         ),
       );
@@ -100,7 +101,7 @@ void main() {
       await tester.pumpWidget(
         app(
           const ElDocsSelection(
-            child: ElView(key: key, child: '中文选区'),
+            child: Div(key: key, child: '中文选区'),
           ),
         ),
       );
@@ -118,7 +119,7 @@ void main() {
       await tester.pumpWidget(
         app(
           const ElDocsSelection(
-            child: ElView(key: key, style: ElStyle(fontSize: 20, lineHeight: 2.0), child: 'tall'),
+            child: Div(key: key, style: Style(fontSize: 20, lineHeight: 2.0), child: 'tall'),
           ),
         ),
       );
@@ -133,18 +134,18 @@ void main() {
       );
     });
 
-    testWidgets('rich inline 路径（嵌套 inline ElView）：上下留白对称', (tester) async {
+    testWidgets('rich inline 路径（嵌套 inline Div）：上下留白对称', (tester) async {
       const key = Key('rich');
       await tester.pumpWidget(
         app(
           const ElDocsSelection(
-            child: ElView(
+            child: Div(
               key: key,
-              style: ElStyle(fontSize: 16, lineHeight: 1.5),
+              style: Style(fontSize: 16, lineHeight: 1.5),
               child: [
                 'pre ',
-                ElView(
-                  style: ElStyle(fontWeight: .w700),
+                Div(
+                  style: Style(fontWeight: .w700),
                   child: 'bold',
                 ),
                 ' post',
@@ -168,13 +169,9 @@ void main() {
       await tester.pumpWidget(
         app(
           const ElDocsSelection(
-            child: ElView(
+            child: Div(
               key: key,
-              style: ElStyle(
-                fontSize: 16,
-                lineHeight: 2.0,
-                textOptions: ElTextOptions(leadingDistribution: .proportional),
-              ),
+              style: Style(fontSize: 16, lineHeight: 2.0, textOptions: TextOptions(leadingDistribution: .proportional)),
               child: 'opt-out',
             ),
           ),

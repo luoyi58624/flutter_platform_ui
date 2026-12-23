@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/view_test_api.dart';
 
-class _IntrinsicView extends ElRenderView {
+class _IntrinsicView extends RenderDiv {
   final calls = List<int>.filled(4, 0);
 
   @override

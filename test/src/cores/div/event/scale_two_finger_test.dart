@@ -26,7 +26,7 @@ void main() {
     final rotations = <double>[];
     final pointerCounts = <int>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onScaleStart: (e) {
           phases.add('scaleStart');
           pointerCounts.add(e.pointerCount);
@@ -79,7 +79,7 @@ void main() {
     final updateRotations = <double>[];
     final rotationPhaseRotations = <double>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onScaleStart: (_) {},
         onScaleUpdate: (e) => updateRotations.add(e.rotation),
         onRotationUpdate: (e) => rotationPhaseRotations.add(e.rotation),
@@ -113,7 +113,7 @@ void main() {
     final entry = BoxHitTestEntry(box, Offset.zero);
     final rotations = <double>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(onScaleStart: (_) {}, onScaleUpdate: (event) => rotations.add(event.rotation));
+      ..event = Event(onScaleStart: (_) {}, onScaleUpdate: (event) => rotations.add(event.rotation));
     addTearDown(dispatcher.dispose);
 
     dispatcher.dispatchTestPointer(const PointerDownEvent(pointer: 1, position: Offset(200, 200)), entry);
@@ -140,7 +140,7 @@ void main() {
     final deltas = <Offset>[];
     final phases = <String>[];
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onScaleStart: (_) => phases.add('scaleStart'),
         onScaleUpdate: (e) {
           phases.add('scaleUpdate');
@@ -184,7 +184,7 @@ void main() {
     final entry = BoxHitTestEntry(box, Offset.zero);
     Velocity? endVelocity;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(onScaleStart: (_) {}, onScaleUpdate: (_) {}, onScaleEnd: (e) => endVelocity = e.velocity);
+      ..event = Event(onScaleStart: (_) {}, onScaleUpdate: (_) {}, onScaleEnd: (e) => endVelocity = e.velocity);
     addTearDown(dispatcher.dispose);
 
     dispatcher.dispatchTestPointer(
@@ -273,7 +273,7 @@ void main() {
     final entry = BoxHitTestEntry(box, Offset.zero);
     Velocity? endVelocity;
     final dispatcher = EventDispatcher(box)
-      ..event = ElEvent(onScaleStart: (_) {}, onScaleUpdate: (_) {}, onScaleEnd: (e) => endVelocity = e.velocity);
+      ..event = Event(onScaleStart: (_) {}, onScaleUpdate: (_) {}, onScaleEnd: (e) => endVelocity = e.velocity);
     addTearDown(dispatcher.dispose);
 
     dispatcher.dispatchTestPointer(
@@ -362,15 +362,15 @@ void main() {
         textDirection: TextDirection.ltr,
         child: TestFrame(
           alignment: Alignment.topLeft,
-          child: ElView(
-            style: const ElStyle(width: 400, height: 400),
-            event: ElEvent(
+          child: Div(
+            style: const Style(width: 400, height: 400),
+            event: Event(
               onVerticalDragStart: (_) => parentDragStarts++,
               onVerticalDragUpdate: (_) => parentDragUpdates++,
             ),
-            child: ElView(
-              style: const ElStyle(width: 400, height: 400),
-              event: ElEvent(onScaleStart: (_) => childScaleStarts++, onScaleUpdate: (e) => lastScale = e.scale),
+            child: Div(
+              style: const Style(width: 400, height: 400),
+              event: Event(onScaleStart: (_) => childScaleStarts++, onScaleUpdate: (e) => lastScale = e.scale),
             ),
           ),
         ),
@@ -408,15 +408,15 @@ void main() {
         textDirection: TextDirection.ltr,
         child: TestFrame(
           alignment: Alignment.topLeft,
-          child: ElView(
-            style: const ElStyle(width: 400, height: 400),
-            event: ElEvent(
+          child: Div(
+            style: const Style(width: 400, height: 400),
+            event: Event(
               onVerticalDragStart: (_) => parentDragStarts++,
               onVerticalDragUpdate: (_) => parentDragUpdates++,
             ),
-            child: ElView(
-              style: const ElStyle(width: 400, height: 400),
-              event: ElEvent(onScaleStart: (e) => scaleStartCounts.add(e.pointerCount), onScaleUpdate: (_) {}),
+            child: Div(
+              style: const Style(width: 400, height: 400),
+              event: Event(onScaleStart: (e) => scaleStartCounts.add(e.pointerCount), onScaleUpdate: (_) {}),
             ),
           ),
         ),
@@ -450,7 +450,7 @@ void main() {
   var velocity = double.nan;
   Offset? focal;
   final dispatcher = EventDispatcher(box)
-    ..event = ElEvent(
+    ..event = Event(
       onScaleStart: (_) {},
       onScaleUpdate: (_) {},
       onScaleEnd: (event) {

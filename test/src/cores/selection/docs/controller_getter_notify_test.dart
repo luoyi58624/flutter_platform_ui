@@ -84,7 +84,7 @@ void main() {
           children: [
             ElDocsSelection(
               controller: controller,
-              child: ElView(child: 'alpha beta'),
+              child: Div(child: 'alpha beta'),
             ),
             ListenableBuilder(listenable: controller, builder: (_, _) => ElText(controller.text ?? 'empty')),
           ],
@@ -114,7 +114,7 @@ void main() {
       ElTestApp(
         home: ElDocsSelection(
           controller: controller,
-          child: const ElView(child: 'alpha beta'),
+          child: const Div(child: 'alpha beta'),
         ),
       ),
     );
@@ -138,7 +138,7 @@ void main() {
       ElTestApp(
         home: ElDocsSelection(
           controller: controller,
-          child: ElView(child: 'alpha'),
+          child: Div(child: 'alpha'),
         ),
       ),
     );
@@ -146,7 +146,7 @@ void main() {
     await tester.pump();
     expect(controller.text, 'alpha');
     controller.dispose();
-    await tester.pumpWidget(ElTestApp(home: ElView(style: ElStyle(width: 0, height: 0))));
+    await tester.pumpWidget(ElTestApp(home: Div(style: Style(width: 0, height: 0))));
     await tester.pump();
     expect(tester.takeException(), isNull);
   });

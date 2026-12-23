@@ -22,8 +22,8 @@ void main() {
   }) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: const ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: const Style(alignment: Alignment.topLeft),
         child: SizedBox(
           width: viewportWidth,
           height: 400,
@@ -110,7 +110,7 @@ void main() {
     expect(ring(tester).value, closeTo(0.404, 0.015));
     expect(ring(tester).style?.borderRadius, BorderRadius.zero);
     expect(ring(tester).foregroundPainter, isNotNull);
-    expect(find.byWidgetPredicate((w) => w is ElView && w.style?.opacity == 0.3), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Div && w.style?.opacity == 0.3), findsOneWidget);
 
     // 原始拉距 240 → 阻尼后 120：dragPercent=1，extraOS=56 → tension 段
     // travel = -40 + 64 + 64*((0.875/4)-(0.875/4)²)*2*2 = 67.75；armed 后
@@ -120,7 +120,7 @@ void main() {
     expect(tester.getTopLeft(spinnerFinder).dy, closeTo(67.75, 2.5));
     expect(ring(tester).value, closeTo(0.8, 0.01));
     expect(startTurns(tester), closeTo(0.4168, 0.01));
-    expect(find.byWidgetPredicate((w) => w is ElView && w.style?.opacity == 0.3), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is Div && w.style?.opacity == 0.3), findsNothing);
 
     // 松手：armed → refreshing，200ms 停靠到 travel = 64 - 40 = 24。
     await gesture.up();
@@ -141,7 +141,7 @@ void main() {
     expect(tester.getSize(find.byType(ElProgressView)), const Size.square(20));
 
     // 完成：finishing = 卡片钉在停靠位原地缩小（中心不动、scale < 1），不上滑。
-    // 缩小用几何断言（topLeft 向 center 收拢的比例即有效 scale）：ElView 的
+    // 缩小用几何断言（topLeft 向 center 收拢的比例即有效 scale）：Div 的
     // paint transform 不进 RenderBox.getTransformTo 的合成矩阵。
     // 曲线是缓起缓收（easeInOutSine）：40ms 时仍近满尺寸（突然消失回归），
     // 110ms 时已明显缩小，150ms 后移除。
@@ -248,7 +248,7 @@ void main() {
     expect(spinnerFinder, findsOneWidget);
     expect(ring(tester).value, 0);
     expect(ring(tester).foregroundPainter, isNull);
-    expect(find.byWidgetPredicate((w) => w is ElView && w.style?.opacity == 0.3), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Div && w.style?.opacity == 0.3), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 300));
     expect(spinnerFinder, findsNothing);

@@ -44,22 +44,22 @@ void main() {
     );
   }
 
-  ElView focusBox(FocusNode node, {Key? key}) {
-    return ElView(
+  Div focusBox(FocusNode node, {Key? key}) {
+    return Div(
       key: key,
       focusNode: node,
-      style: const ElStyle(
+      style: const Style(
         width: 80,
         height: 36,
         bgColor: base,
-        onFocus: ElStyle(bgColor: focusBg),
-        onFocusVisible: ElStyle(bgColor: ringBg),
+        onFocus: Style(bgColor: focusBg),
+        onFocusVisible: Style(bgColor: ringBg),
       ),
     );
   }
 
   Color? bgOf(WidgetTester tester, Key key) =>
-      tester.renderObject<ElRenderView>(find.byKey(key)).committedResolvedStyle.box.bgColor;
+      tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle.box.bgColor;
 
   Future<void> pressKey(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
@@ -96,7 +96,7 @@ void main() {
       tester,
       Wrap(
         children: [
-          for (var i = 0; i < 100; i++) ElView(style: ElStyle(width: 1, height: 1)),
+          for (var i = 0; i < 100; i++) Div(style: Style(width: 1, height: 1)),
           focusBox(node, key: key),
         ],
       ),
@@ -464,7 +464,7 @@ void main() {
     expect(bgOf(tester, k1), base, reason: '失焦两位全清，回 base');
   });
 
-  testWidgets('ElView.of 能观察 onFocusVisible 位翻转', (tester) async {
+  testWidgets('Div.of 能观察 onFocusVisible 位翻转', (tester) async {
     const key = ValueKey('listen');
     final node = FocusNode(debugLabel: 'listen');
     addTearDown(node.dispose);
@@ -472,18 +472,18 @@ void main() {
 
     await pump(
       tester,
-      ElView(
+      Div(
         key: key,
         focusNode: node,
-        style: const ElStyle(
+        style: const Style(
           width: 80,
           height: 36,
           bgColor: base,
-          onFocusVisible: ElStyle(bgColor: ringBg),
+          onFocusVisible: Style(bgColor: ringBg),
         ),
         child: Builder(
           builder: (context) {
-            lastFocusVisible = ElView.of(context).hasFocusVisible;
+            lastFocusVisible = Div.of(context).hasFocusVisible;
             return const TestBox(width: 0, height: 0);
           },
         ),

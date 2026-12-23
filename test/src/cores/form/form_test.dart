@@ -8,25 +8,25 @@ void main() {
     textDirection: TextDirection.ltr,
     child: TestFrame(child: child),
   );
-  Finder text(String value) => find.byWidgetPredicate((w) => w is ElView && w.child == value);
+  Finder text(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
   testWidgets('独立使用：三个 token 按属性让位于实例，错误悬挂且退场不改变行高', (tester) async {
     Widget scene(String? error) => host(
-      ElView(
-        style: const ElStyle(
+      Div(
+        style: const Style(
           vars: {
-            ElForm.$itemStyle: ElStyle(margin: EdgeInsets.only(bottom: 19), width: 400),
-            ElForm.$itemLabelStyle: ElStyle(width: 72, fontSize: 15),
-            ElForm.$itemErrorStyle: ElStyle(color: Color(0xff123456), fontSize: 14, padding: EdgeInsets.only(top: 3)),
+            ElForm.$itemStyle: Style(margin: EdgeInsets.only(bottom: 19), width: 400),
+            ElForm.$itemLabelStyle: Style(width: 72, fontSize: 15),
+            ElForm.$itemErrorStyle: Style(color: Color(0xff123456), fontSize: 14, padding: EdgeInsets.only(top: 3)),
           },
         ),
         child: ElFormItem(
           label: '姓名',
           required: true,
           error: error,
-          style: const ElStyle(width: 260),
-          labelStyle: const ElStyle(fontSize: 16),
-          errorStyle: const ElStyle(fontSize: 12),
+          style: const Style(width: 260),
+          labelStyle: const Style(fontSize: 16),
+          errorStyle: const Style(fontSize: 12),
           child: const TestBox(height: 32),
         ),
       ),
@@ -35,14 +35,14 @@ void main() {
     await tester.pumpAndSettle();
     final item = find.byType(ElFormItem);
     expect(tester.getSize(item), const Size(260, 51));
-    final label = find.byWidgetPredicate((w) => w is ElView && w.child is Row);
+    final label = find.byWidgetPredicate((w) => w is Div && w.child is Row);
     expect(tester.getSize(label).width, 72);
     expect(tester.getTopRight(text('姓名')).dx, tester.getTopRight(label).dx);
-    expect(tester.widget<ElView>(label).style?.fontSize, 16);
-    final errorStyle = tester.widget<ElView>(text('不能为空')).style!;
+    expect(tester.widget<Div>(label).style?.fontSize, 16);
+    final errorStyle = tester.widget<Div>(text('不能为空')).style!;
     expect(errorStyle.fontSize, 12);
     expect(errorStyle.color, const Color(0xff123456));
-    final star = tester.widget<ElView>(text('*')).style!;
+    final star = tester.widget<Div>(text('*')).style!;
     expect(star.color, errorStyle.color);
     expect(star.padding, isNull);
     await tester.pumpWidget(scene(null));
@@ -63,7 +63,7 @@ void main() {
     );
     Widget scene(String suffix) => host(ElForm(key: key, model: data, labelSuffix: suffix, child: item));
     await tester.pumpWidget(scene('：'));
-    final label = tester.widget<ElView>(text('外层：'));
+    final label = tester.widget<Div>(text('外层：'));
     expect(key.currentState!.fields, isEmpty);
     key.currentState!.setField('other', 1);
     await tester.pump();

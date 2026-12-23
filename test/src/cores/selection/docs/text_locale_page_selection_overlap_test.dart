@@ -3,17 +3,18 @@ import 'dart:ui' as ui;
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine, TextStyleAdapter;
 import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
+import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';
 
-/// TextLocalePage 同构布局：多语种独立 ElView 竖排、无 spacing、lineHeight 1.25。
+/// TextLocalePage 同构布局：多语种独立 Div 竖排、无 spacing、lineHeight 1.25。
 ///
 /// 示例页 `examples/ui_example/.../text_locale` 全选时，相邻语言行选区带
 /// 出现齿状垂直重叠。既有 adjacent-block 回归用 fontSize 20/24 + lineHeight 1.5，
 /// 盖不住本页口径。
 ///
-/// 断言走绘制实际使用的 [ElRenderView.adjustedSelectionPaintRectsForTest]
+/// 断言走绘制实际使用的 [RenderDiv.adjustedSelectionPaintRectsForTest]
 ///（节点 clamp + root 邻接对齐）。
 
 void main() {
@@ -21,8 +22,8 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        child: Div(
+          style: Style(alignment: Alignment.topLeft),
           child: child,
         ),
       ),
@@ -45,11 +46,11 @@ void main() {
     ('तेज़ भूरी लोमड़ी सुस्त कुत्ते के ऊपर कूदती है।', null),
   ];
 
-  List<(Key key, ElRenderView render, List<Rect> paintRects)> collectLineRenders(WidgetTester tester) {
-    final out = <(Key, ElRenderView, List<Rect>)>[];
+  List<(Key key, RenderDiv render, List<Rect> paintRects)> collectLineRenders(WidgetTester tester) {
+    final out = <(Key, RenderDiv, List<Rect>)>[];
     for (var i = 0; i < languageLines.length; i++) {
       final key = ValueKey<String>('locale-line-$i');
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect((render.content is TextEngine), isTrue);
       final rects =
           (selectionParticipantOf(render)?.adjustedSelectionPaintRectsForRange(
@@ -62,7 +63,7 @@ void main() {
     return out;
   }
 
-  void expectNoCrossLinePaintOverlap(List<(Key key, ElRenderView render, List<Rect> paintRects)> lines) {
+  void expectNoCrossLinePaintOverlap(List<(Key key, RenderDiv render, List<Rect> paintRects)> lines) {
     for (var i = 0; i < lines.length - 1; i++) {
       final (_, upper, upperRects) = lines[i];
       final (_, lower, lowerRects) = lines[i + 1];
@@ -85,13 +86,13 @@ void main() {
     }
   }
 
-  void expectPaintRectsInsideNode(List<(Key key, ElRenderView render, List<Rect> paintRects)> lines) {
+  void expectPaintRectsInsideNode(List<(Key key, RenderDiv render, List<Rect> paintRects)> lines) {
     for (final (key, render, rects) in lines) {
       final size = render.size;
       final participant = selectionParticipantOf(render)!;
       var breakWidth = 0.0;
       if (participant.selectionIncludesTrailingBreak) {
-        final probe = TextPainter(
+        final probe = flutter.TextPainter(
           text: TextSpan(
             text: ' ',
             style: TextStyleAdapter.fromInheritedText(render.committedResolvedStyle.inheritedText),
@@ -129,21 +130,21 @@ void main() {
     final controller = ElSelectionController();
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 420),
+        Div(
+          style: Style(width: 420),
           child: ElDocsSelection(
             controller: controller,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var i = 0; i < languageLines.length; i++)
-                  ElView(
+                  Div(
                     key: ValueKey<String>('locale-line-$i'),
-                    style: ElStyle(
+                    style: Style(
                       color: const Color(0xff111827),
                       lineHeight: 1.25,
                       direction: languageLines[i].$2,
-                      textOptions: ElTextOptions(locale: null),
+                      textOptions: TextOptions(locale: null),
                     ),
                     child: languageLines[i].$1,
                   ),
@@ -170,12 +171,12 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 420),
+        Div(
+          style: Style(width: 420),
           child: ElDocsSelection(
             controller: controller,
-            child: ElView(
-              style: const ElStyle(
+            child: Div(
+              style: const Style(
                 padding: .all(12),
                 borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
                 bgColor: Color(0xFFFFFFFF),
@@ -186,28 +187,28 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,
                 children: [
-                  const ElView(
+                  const Div(
                     key: Key('locale-title'),
                     child: '默认 locale: null',
-                    style: ElStyle(color: Color(0xff0f172a), fontWeight: .w700, lineHeight: 1.25),
+                    style: Style(color: Color(0xff0f172a), fontWeight: .w700, lineHeight: 1.25),
                   ),
-                  const ElView(
+                  const Div(
                     key: Key('locale-desc'),
                     child: '不从 Localizations 读取 locale，交给平台或 Web fallback 自己选择字体。',
-                    style: ElStyle(color: Color(0xff64748b), lineHeight: 1.3),
+                    style: Style(color: Color(0xff64748b), lineHeight: 1.3),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       for (var i = 0; i < languageLines.length; i++)
-                        ElView(
+                        Div(
                           key: ValueKey<String>('locale-line-$i'),
-                          style: ElStyle(
+                          style: Style(
                             color: const Color(0xff111827),
                             lineHeight: 1.25,
                             direction: languageLines[i].$2,
-                            textOptions: ElTextOptions(locale: const Locale('zh', 'CN')),
+                            textOptions: TextOptions(locale: const Locale('zh', 'CN')),
                           ),
                           child: languageLines[i].$1,
                         ),

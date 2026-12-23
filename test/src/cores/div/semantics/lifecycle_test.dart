@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,9 +37,9 @@ void main() {
     semanticsEnabled: false,
     (tester) async {
       Widget tree(String value) => _host(
-        ElView(
+        Div(
           key: _target,
-          semantics: ElSemantics(container: true, label: value, value: value),
+          semantics: Semantics(container: true, label: value, value: value),
           child: 'visual',
         ),
       );
@@ -84,14 +85,14 @@ void main() {
     testWidgets('hidden subtree disappears and restores without stale actions: $mode', (tester) async {
       var taps = 0;
       Widget tree(bool hidden) {
-        Widget child = ElView(
+        Widget child = Div(
           key: _target,
-          semantics: ElSemantics(container: true, label: 'visible', onTap: () => taps++),
-          style: const ElStyle(width: 100, height: 40),
+          semantics: Semantics(container: true, label: 'visible', onTap: () => taps++),
+          style: const Style(width: 100, height: 40),
         );
         child = switch (mode) {
-          'exclude' => ElView(
-            semantics: ElSemantics(exclude: hidden),
+          'exclude' => Div(
+            semantics: Semantics(exclude: hidden),
             child: child,
           ),
           'offstage' => Offstage(offstage: hidden, child: child),
@@ -126,25 +127,25 @@ void main() {
 
   testWidgets('merge, split, exclude and recovery publish exactly the intended names', (tester) async {
     Widget tree(String mode) => _host(
-      ElView(
+      Div(
         key: _parent,
-        semantics: ElSemantics(
+        semantics: Semantics(
           container: true,
           explicitChildNodes: mode != 'merge',
           mergeDescendants: mode == 'merge',
           exclude: mode == 'exclude',
           label: 'group',
         ),
-        style: const ElStyle(width: 200, height: 100),
+        style: const Style(width: 200, height: 100),
         child: Row(
           children: [
-            ElView(
-              semantics: ElSemantics(container: true, label: 'first'),
-              style: const ElStyle(width: 70, height: 40),
+            Div(
+              semantics: Semantics(container: true, label: 'first'),
+              style: const Style(width: 70, height: 40),
             ),
-            ElView(
-              semantics: ElSemantics(container: true, label: 'second'),
-              style: const ElStyle(width: 70, height: 40),
+            Div(
+              semantics: Semantics(container: true, label: 'second'),
+              style: const Style(width: 70, height: 40),
             ),
           ],
         ),
@@ -174,7 +175,7 @@ void main() {
           children: [
             for (var i = 0; i < 3; i++)
               if (official)
-                Semantics(
+                FlutterSemantics(
                   key: ValueKey('item-$i'),
                   container: true,
                   label: 'item-$i',
@@ -182,23 +183,23 @@ void main() {
                   child: const TestBox(width: 60, height: 40),
                 )
               else
-                ElView(
+                Div(
                   key: ValueKey('item-$i'),
-                  semantics: ElSemantics(
+                  semantics: Semantics(
                     container: container,
                     properties: SemanticsProperties(
                       label: 'item-$i',
                       sortKey: OrdinalSortKey((reverse ? 2 - i : i).toDouble()),
                     ),
                   ),
-                  style: const ElStyle(width: 60, height: 40),
+                  style: const Style(width: 60, height: 40),
                 ),
           ],
         );
         return _host(
           official
-              ? Semantics(key: _parent, container: true, explicitChildNodes: true, child: row)
-              : ElView(key: _parent, semantics: ElSemantics(container: true, explicitChildNodes: true), child: row),
+              ? FlutterSemantics(key: _parent, container: true, explicitChildNodes: true, child: row)
+              : Div(key: _parent, semantics: Semantics(container: true, explicitChildNodes: true), child: row),
         );
       }
 
@@ -220,29 +221,33 @@ void main() {
           child: Stack(
             children: [
               if (official)
-                Semantics(container: true, label: 'behind', child: const TestBox(width: 100, height: 60))
+                FlutterSemantics(container: true, label: 'behind', child: const TestBox(width: 100, height: 60))
               else
-                ElView(
-                  semantics: ElSemantics(container: true, label: 'behind'),
-                  style: const ElStyle(width: 100, height: 60),
+                Div(
+                  semantics: Semantics(container: true, label: 'behind'),
+                  style: const Style(width: 100, height: 60),
                 ),
               if (official)
                 BlockSemantics(
                   blocking: blocked,
-                  child: Semantics(container: true, label: 'front', child: const TestBox(width: 100, height: 60)),
+                  child: FlutterSemantics(
+                    container: true,
+                    label: 'front',
+                    child: const TestBox(width: 100, height: 60),
+                  ),
                 )
               else
-                ElView(
-                  semantics: ElSemantics(container: container, label: 'front', blockPreviousSemantics: blocked),
-                  style: const ElStyle(width: 100, height: 60),
+                Div(
+                  semantics: Semantics(container: container, label: 'front', blockPreviousSemantics: blocked),
+                  style: const Style(width: 100, height: 60),
                 ),
             ],
           ),
         );
         return _host(
           official
-              ? Semantics(container: true, explicitChildNodes: true, child: content)
-              : ElView(semantics: ElSemantics(container: true, explicitChildNodes: true), child: content),
+              ? FlutterSemantics(container: true, explicitChildNodes: true, child: content)
+              : Div(semantics: Semantics(container: true, explicitChildNodes: true), child: content),
         );
       }
 
@@ -268,24 +273,24 @@ void main() {
         const contentKey = ValueKey('blocking-content');
         var taps = 0;
         Widget tree(bool blocked) => _host(
-          ElView(
-            semantics: ElSemantics(container: true, explicitChildNodes: true),
+          Div(
+            semantics: Semantics(container: true, explicitChildNodes: true),
             child: Stack(
               children: [
-                ElView(style: const ElStyle(width: 100, height: 60), child: 'behind'),
-                ElView(
+                Div(style: const Style(width: 100, height: 60), child: 'behind'),
+                Div(
                   key: _target,
-                  semantics: ElSemantics(
+                  semantics: Semantics(
                     container: container,
                     blockPreviousSemantics: blocked,
                     button: true,
                     onTap: () => taps++,
                   ),
-                  style: const ElStyle(width: 100, height: 60),
+                  style: const Style(width: 100, height: 60),
                   child: stateful
                       ? StatefulBuilder(
                           key: contentKey,
-                          builder: (context, setState) => const ElView(child: 'front'),
+                          builder: (context, setState) => const Div(child: 'front'),
                         )
                       : 'front',
                 ),
@@ -327,15 +332,15 @@ void main() {
   testWidgets('ValueListenable content switches scalar, rich text, widget and empty without ghosts', (tester) async {
     final source = ValueNotifier<Object?>('initial😀');
     addTearDown(source.dispose);
-    final view = ElView(key: _target, semantics: ElSemantics(container: true, explicitChildNodes: true), child: source);
+    final view = Div(key: _target, semantics: Semantics(container: true, explicitChildNodes: true), child: source);
     await tester.pumpWidget(_host(view));
     for (final (content, expected) in <(Object?, List<String>)>[
       ('initial😀', ['initial😀']),
       (42, ['42']),
       (const TextSpan(text: 'rich😀'), ['rich😀']),
       (
-        ElView(
-          semantics: ElSemantics(container: true, label: 'widget-child'),
+        Div(
+          semantics: Semantics(container: true, label: 'widget-child'),
           child: 'visual',
         ),
         ['widget-child'],
@@ -360,7 +365,7 @@ void main() {
     addTearDown(first.dispose);
     addTearDown(second.dispose);
     Widget tree(ValueNotifier<String> source) =>
-        _host(ElView(key: _target, semantics: ElSemantics(container: true), child: source));
+        _host(Div(key: _target, semantics: Semantics(container: true), child: source));
     await tester.pumpWidget(tree(first));
     expect(_labels(binding), ['first']);
     await tester.pumpWidget(tree(second));
@@ -381,20 +386,20 @@ void main() {
   testWidgets('GlobalKey reparent changes ancestry and geometry without duplicating the subtree', (tester) async {
     final key = GlobalKey();
     Widget tree(bool right) {
-      final child = ElView(
+      final child = Div(
         key: key,
-        semantics: ElSemantics(container: true, label: 'moving'),
-        style: const ElStyle(width: 60, height: 30),
+        semantics: Semantics(container: true, label: 'moving'),
+        style: const Style(width: 60, height: 30),
       );
       return _host(
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < 2; i++)
-              ElView(
+              Div(
                 key: ValueKey('parent-$i'),
-                semantics: ElSemantics(container: true, explicitChildNodes: true, label: 'parent-$i'),
-                style: ElStyle(width: 150, height: 80, padding: EdgeInsets.all(i == 0 ? 8 : 20)),
+                semantics: Semantics(container: true, explicitChildNodes: true, label: 'parent-$i'),
+                style: Style(width: 150, height: 80, padding: EdgeInsets.all(i == 0 ? 8 : 20)),
                 child: right == (i == 1) ? child : const TestBox(width: 0, height: 0),
               ),
           ],
@@ -426,21 +431,21 @@ void main() {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ElView(
+          Div(
             key: _target,
             focusNode: first,
             disabled: disabled,
-            semantics: ElSemantics(
+            semantics: Semantics(
               container: true,
               properties: SemanticsProperties(label: 'first', focused: override),
             ),
-            style: const ElStyle(width: 80, height: 40),
+            style: const Style(width: 80, height: 40),
           ),
-          ElView(
+          Div(
             key: _parent,
             focusNode: second,
-            semantics: ElSemantics(container: true, label: 'second'),
-            style: const ElStyle(width: 80, height: 40),
+            semantics: Semantics(container: true, label: 'second'),
+            style: const Style(width: 80, height: 40),
           ),
         ],
       ),

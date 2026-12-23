@@ -18,7 +18,7 @@ void main() {
             controller: selection,
             child: Column(
               children: [
-                if (mixed) ElView(key: ValueKey('outside'), child: 'outside'),
+                if (mixed) Div(key: ValueKey('outside'), child: 'outside'),
                 Expanded(
                   child: ElScroll.sliver(
                     controller: scroll,
@@ -26,7 +26,7 @@ void main() {
                       MountedSliver(
                         itemCount: 500,
                         itemBuilder: (context, index) =>
-                            ElView(key: ValueKey(index), style: ElStyle(height: 40), child: 'row $index'),
+                            Div(key: ValueKey(index), style: Style(height: 40), child: 'row $index'),
                       ),
                     ],
                   ),
@@ -39,22 +39,22 @@ void main() {
       await tester.pumpAndSettle();
       selection.selectAll();
       await tester.pumpAndSettle();
-      List<ElRenderView> mounted() {
+      List<RenderDiv> mounted() {
         final rows = tester.allRenderObjects
-            .whereType<ElRenderView>()
+            .whereType<RenderDiv>()
             .toSet()
             .where(
               (row) => (row.content is TextEngine) && (selectionParticipantOf(row)?.hasEnabledSelectionRoot ?? false),
             )
             .toList();
-        String text(ElRenderView row) => selectionParticipantOf(row)!
+        String text(RenderDiv row) => selectionParticipantOf(row)!
             .selectionTextForRange(TextRange(start: 0, end: (selectionParticipantOf(row)?.selectionTextLength ?? 0)));
-        int order(ElRenderView row) => text(row) == 'outside' ? -1 : int.parse(text(row).substring(4));
+        int order(RenderDiv row) => text(row) == 'outside' ? -1 : int.parse(text(row).substring(4));
         rows.sort((a, b) => order(a).compareTo(order(b)));
         return rows;
       }
 
-      String? textOf(Iterable<ElRenderView> rows) {
+      String? textOf(Iterable<RenderDiv> rows) {
         final content = rows
             .map(
               (row) => selectionParticipantOf(row)!.selectionTextForRange(
@@ -89,7 +89,7 @@ void main() {
       selection.clear();
       await tester.pump();
       expect(selection.text, isNull);
-      await tester.pumpWidget(ElView());
+      await tester.pumpWidget(Div());
     });
   }
 }

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide TextPainter;
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,9 +39,9 @@ void main() {
     final boundaryKey = GlobalKey();
     final viewKey = GlobalKey();
     const family = 'ElOpacityFont';
-    final previous = ElTextPainter.fontWeightResolver;
-    addTearDown(() => ElTextPainter.fontWeightResolver = previous);
-    ElTextPainter.fontWeightResolver = (_) => 680;
+    final previous = TextPainter.fontWeightResolver;
+    addTearDown(() => TextPainter.fontWeightResolver = previous);
+    TextPainter.fontWeightResolver = (_) => 680;
     await tester.runAsync(() async {
       // 可变字体在 Impeller 3.5x 下能复现字形边缘超出透明层的情况。
       final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
@@ -63,9 +63,9 @@ void main() {
               key: boundaryKey,
               child: TestInsets(
                 padding: .all(4),
-                child: ElView(
+                child: Div(
                   key: viewKey,
-                  style: ElStyle(fontFamily: family, fontSize: 14, fontWeight: .w600, opacity: opacity),
+                  style: Style(fontFamily: family, fontSize: 14, fontWeight: .w600, opacity: opacity),
                   child: 'Variants',
                 ),
               ),
@@ -77,7 +77,7 @@ void main() {
     }
 
     final opaque = await paint(null);
-    final render = tester.renderObject<ElRenderView>(find.byKey(viewKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(viewKey));
     final layouts = render.debugLayoutCount;
     final translucent = await paint(.72);
     expect(render.debugLayoutCount, layouts);
@@ -95,7 +95,7 @@ void main() {
   testWidgets('切换字色透明度、装饰和内容时只应用一次 opacity', (tester) async {
     final key = GlobalKey();
     final color = Color(0x80336699);
-    Future<ElRenderView> pump({
+    Future<RenderDiv> pump({
       Object child = 'Colors',
       double opacity = .5,
       Color? bgColor,
@@ -108,16 +108,16 @@ void main() {
             alignment: .topLeft,
             child: ElDocsSelection(
               enabled: selectable,
-              child: ElView(
+              child: Div(
                 key: key,
-                style: ElStyle(color: color, opacity: opacity, bgColor: bgColor),
+                style: Style(color: color, opacity: opacity, bgColor: bgColor),
                 child: child,
               ),
             ),
           ),
         ),
       );
-      return tester.renderObject<ElRenderView>(find.byKey(key));
+      return tester.renderObject<RenderDiv>(find.byKey(key));
     }
 
     final render = await pump();
@@ -158,7 +158,7 @@ void main() {
     (double.infinity, 255),
   ];
 
-  for (final filter in <ElFilter?>[null, ElFilter()]) {
+  for (final filter in <Filter?>[null, Filter()]) {
     for (final (opacity, alpha) in cases) {
       testWidgets('opacity=$opacity，filter=${filter != null}：位移后的像素与最终 alpha 一致', (tester) async {
         final boundaryKey = GlobalKey();
@@ -173,19 +173,19 @@ void main() {
                 child: TestBox(
                   width: 8,
                   height: 8,
-                  child: ElView(
-                    style: ElStyle(bgColor: background),
+                  child: Div(
+                    style: Style(bgColor: background),
                     child: TestFrame(
                       alignment: Alignment.topLeft,
-                      child: ElView(
+                      child: Div(
                         key: viewKey,
-                        style: ElStyle(
+                        style: Style(
                           width: 4,
                           height: 4,
                           bgColor: foreground,
                           opacity: opacity,
                           filter: filter,
-                          transform: ElTransform.translateX(2),
+                          transform: Transform.translateX(2),
                         ),
                       ),
                     ),
@@ -195,7 +195,7 @@ void main() {
             ),
           ),
         );
-        final render = tester.renderObject<ElRenderView>(find.byKey(viewKey));
+        final render = tester.renderObject<RenderDiv>(find.byKey(viewKey));
         final partial = alpha > 0 && alpha < 255;
         expect(render.alwaysNeedsCompositing, filter != null || partial);
         expect(render.isRepaintBoundary, filter == null && partial);
@@ -220,15 +220,15 @@ void main() {
           textDirection: TextDirection.ltr,
           child: TestFrame(
             alignment: Alignment.topLeft,
-            child: ElView(
+            child: Div(
               key: key,
-              style: ElStyle(opacity: opacity),
+              style: Style(opacity: opacity),
               child: TestBox(width: 4, height: 4),
             ),
           ),
         ),
       );
-      final render = tester.renderObject<ElRenderView>(find.byKey(key));
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(render.paintControllerForTest, isNull, reason: 'opacity=$opacity');
       expect(render.isRepaintBoundary, isFalse);
     }

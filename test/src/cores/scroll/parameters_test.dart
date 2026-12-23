@@ -15,10 +15,10 @@ void main() {
       return position.physics.shouldAcceptUserOffset(position);
     }
 
-    const short = [ElView(style: ElStyle(height: 40))];
+    const short = [Div(style: Style(height: 40))];
     expect(await accepts(ElScroll(children: short)), isFalse);
     expect(await accepts(ElScroll(primary: true, children: short)), isTrue);
-    expect(await accepts(ElScroll(children: const [ElView(style: ElStyle(height: 1200))])), isTrue);
+    expect(await accepts(ElScroll(children: const [Div(style: Style(height: 1200))])), isTrue);
   });
 
   testWidgets('默认 children 直接用盒布局，保留重绘边界、语义索引和间距', (tester) async {
@@ -27,8 +27,8 @@ void main() {
         ElScroll(
           spacing: 8,
           children: [
-            ElView(style: ElStyle(height: 20), child: ElText('a')),
-            ElView(style: ElStyle(height: 20), child: ElText('b')),
+            Div(style: Style(height: 20), child: ElText('a')),
+            Div(style: Style(height: 20), child: ElText('b')),
           ],
         ),
       ),
@@ -54,10 +54,10 @@ void main() {
           itemCount: 1000,
           itemBuilder: (_, i) {
             builds++;
-            return ElView(style: ElStyle(height: 50));
+            return Div(style: Style(height: 50));
           },
         );
-        await tester.pumpWidget(ElView(style: ElStyle(width: 0, height: 0)));
+        await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
         await tester.pumpWidget(
           _host(
             omitted
@@ -103,8 +103,8 @@ void main() {
             semanticChildCount: 2,
             hitTestBehavior: HitTestBehavior.translucent,
             children: [
-              ElView(style: ElStyle(height: 900)),
-              ElView(style: ElStyle(height: 900)),
+              Div(style: Style(height: 900)),
+              Div(style: Style(height: 900)),
             ],
           ),
         ),
@@ -131,10 +131,10 @@ void main() {
           anchor: .5,
           paintOrder: SliverPaintOrder.lastIsTop,
           slivers: [
-            SliverToBoxAdapter(child: ElView(style: ElStyle(height: 100))),
+            SliverToBoxAdapter(child: Div(style: Style(height: 100))),
             SliverToBoxAdapter(
               key: center,
-              child: ElView(style: ElStyle(height: 100)),
+              child: Div(style: Style(height: 100)),
             ),
           ],
         ),
@@ -157,10 +157,10 @@ void main() {
           Stack(
             children: [
               Positioned.fill(
-                child: ElView(
-                  event: ElEvent(onTap: (_) => taps++),
-                  child: ElView(
-                    style: ElStyle(width: '100%', height: '100%'),
+                child: Div(
+                  event: Event(onTap: (_) => taps++),
+                  child: Div(
+                    style: Style(width: '100%', height: '100%'),
                   ),
                 ),
               ),

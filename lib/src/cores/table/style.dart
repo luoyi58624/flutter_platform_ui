@@ -1,7 +1,9 @@
+import 'package:flutter/painting.dart' show BoxShadow;
+
 import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
 
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElBorder, ElBorderSide, ElStyle;
+import '../div/index.dart' show Border, BorderSide, Style;
 
 part 'style.g.dart';
 
@@ -22,7 +24,7 @@ part 'style.g.dart';
 ///
 /// 约定：
 ///
-/// - 外观一律用 [ElStyle] 表达；业务选中外观由表格自行叠加普通样式，
+/// - 外观一律用 [Style] 表达；业务选中外观由表格自行叠加普通样式，
 ///   不要再造表格自己的样式类型。
 /// - 全部字段 `final`：基于预设用 [copyWith] 微调，不要靠继承覆写 getter。
 /// - [copyWith] 省略参数时保留原值，可空字段传 `null` 时清空，尺寸字段接受 `num`。
@@ -45,80 +47,80 @@ class ElTableStyle with _$ElTableStyle {
     this.controlHitSize = 28,
     // 外框与网格线
     this.border = false,
-    this.frame = const ElStyle(border: ElBorder.all(borderColor: Color(0xffd8dce1))),
+    this.frame = const Style(border: Border.all(borderColor: Color(0xffd8dce1))),
     this.gridLines = true,
     this.horizontalGridLines,
     this.verticalGridLines,
     this.rowDivider,
     this.columnDivider,
     // 结构面
-    this.table = const ElStyle(),
-    this.header = const ElStyle(
+    this.table = const Style(),
+    this.header = const Style(
       bgColor: Color(0xfff6f7f8),
       color: Color(0xff3f4650),
       fontWeight: FontWeight.w600,
-      border: ElBorder.only(borderBottom: ElBorderSide(borderColor: Color(0xffd8dce1))),
+      border: Border.only(borderBottom: BorderSide(borderColor: Color(0xffd8dce1))),
     ),
-    this.row = const ElStyle(
-      border: ElBorder.only(borderBottom: ElBorderSide(borderColor: Color(0xffe3e6ea))),
-      onHover: ElStyle(bgColor: Color(0xfff2f4f6)),
+    this.row = const Style(
+      border: Border.only(borderBottom: BorderSide(borderColor: Color(0xffe3e6ea))),
+      onHover: Style(bgColor: Color(0xfff2f4f6)),
     ),
     this.stripe = false,
-    this.stripeRow = const ElStyle(bgColor: Color(0xfffafbfc)),
+    this.stripeRow = const Style(bgColor: Color(0xfffafbfc)),
     this.highlightCurrentRow = true,
-    this.currentRow = const ElStyle(bgColor: Color(0xffe8edf3)),
-    this.expanded = const ElStyle(
+    this.currentRow = const Style(bgColor: Color(0xffe8edf3)),
+    this.expanded = const Style(
       padding: .symmetric(horizontal: 12, vertical: 12),
       bgColor: Color(0xfffafbfc),
       color: Color(0xff3f4650),
-      border: ElBorder.only(borderBottom: ElBorderSide(borderColor: Color(0xffe3e6ea))),
-      onDark: ElStyle(
+      border: Border.only(borderBottom: BorderSide(borderColor: Color(0xffe3e6ea))),
+      onDark: Style(
         bgColor: Color(0xff20242b),
         color: Color(0xffe5e7eb),
-        border: ElBorder.only(borderBottom: ElBorderSide(borderColor: Color(0xff3a4049))),
+        border: Border.only(borderBottom: BorderSide(borderColor: Color(0xff3a4049))),
       ),
     ),
-    this.cell = const ElStyle(),
+    this.cell = const Style(),
     this._headerCell,
     this._draggingHeaderCell,
     this._groupHeader,
-    this.summary = const ElStyle(
+    this.summary = const Style(
       fontWeight: FontWeight.w600,
-      border: ElBorder.only(borderTop: ElBorderSide(borderColor: Color(0xffd8dce1))),
+      border: Border.only(borderTop: BorderSide(borderColor: Color(0xffd8dce1))),
     ),
     // 非数据态
-    this.empty = const ElStyle(alignment: .center, color: Color(0xff727984)),
+    this.empty = const Style(alignment: .center, color: Color(0xff727984)),
     this.emptyHeight,
-    this.loading = const ElStyle(alignment: .center, color: Color(0xff727984)),
-    this.loadError = const ElStyle(alignment: .center, color: Color(0xffd03050)),
+    this.loading = const Style(alignment: .center, color: Color(0xff727984)),
+    this.loadError = const Style(alignment: .center, color: Color(0xffd03050)),
     // 固定列
     this.fixedDividerColor,
     this.fixedDividerWidth = 1,
     this.fixedColumnShadow,
     // 行内控件
-    this.selection = const ElStyle(
+    this.selection = const Style(
       width: 14,
       height: 14,
       alignment: .center,
       bgColor: Color(0xffffffff),
-      border: ElBorder.all(borderColor: Color(0xffaeb4bd)),
+      border: Border.all(borderColor: Color(0xffaeb4bd)),
       borderRadius: .all(Radius.circular(2)),
     ),
-    this.selectionActive = const ElStyle(
+    this.selectionActive = const Style(
       bgColor: Color(0xff374151),
-      border: ElBorder.all(borderColor: Color(0xff374151)),
+      border: Border.all(borderColor: Color(0xff374151)),
     ),
-    this.sort = const ElStyle(width: 20, height: 10, alignment: .center, color: Color(0xffaeb4bd)),
-    this.sortActive = const ElStyle(color: Color(0xff374151)),
-    this.expand = const ElStyle(
+    this.sort = const Style(width: 20, height: 10, alignment: .center, color: Color(0xffaeb4bd)),
+    this.sortActive = const Style(color: Color(0xff374151)),
+    this.expand = const Style(
       width: 28,
       height: 28,
       alignment: .center,
       color: Color(0xff727984),
       cursor: SystemMouseCursors.click,
     ),
-    this.resize = const ElStyle(cursor: SystemMouseCursors.resizeColumn),
-    this.rowResize = const ElStyle(cursor: SystemMouseCursors.resizeRow),
+    this.resize = const Style(cursor: SystemMouseCursors.resizeColumn),
+    this.rowResize = const Style(cursor: SystemMouseCursors.resizeRow),
   }) : assert(height == null || height > 0, 'height 必须是正数。');
 
   // ───────────────────────────── 尺寸与密度 (9) ─────────────────────────────
@@ -164,7 +166,7 @@ class ElTableStyle with _$ElTableStyle {
   final bool border;
 
   /// 表格外框样式（边框线 / 圆角 / 阴影 / 裁切），仅在 [border] 为 true 时绘制。
-  final ElStyle frame;
+  final Style frame;
 
   /// 横纵网格线总开关；方向开关未声明时跟随此值。
   final bool gridLines;
@@ -183,74 +185,74 @@ class ElTableStyle with _$ElTableStyle {
 
   /// 横向网格线样式，叠加到每个数据行与展开详情上；null 表示沿用 [row] 与
   /// [expanded] 自带的下边框。
-  final ElStyle? rowDivider;
+  final Style? rowDivider;
 
   /// 纵向网格线样式，叠加到每个表头与数据单元格左侧；null 表示不绘制。
-  final ElStyle? columnDivider;
+  final Style? columnDivider;
 
   // ────────────────────────────── 结构面 (13) ──────────────────────────────
 
   /// 表格根节点样式。
-  final ElStyle table;
+  final Style table;
 
   /// 表头样式。
-  final ElStyle header;
+  final Style header;
 
-  /// 数据行样式，悬停和暗色外观可使用 ElStyle 状态变体。
-  final ElStyle row;
+  /// 数据行样式，悬停和暗色外观可使用 Style 状态变体。
+  final Style row;
 
   /// 是否为交替数据行绘制斑马纹。
   final bool stripe;
 
   /// 斑马纹行样式；[stripe] 为 true 时叠加在奇数展示序号的数据行上。
-  final ElStyle stripeRow;
+  final Style stripeRow;
 
   /// 是否绘制当前行高亮；哪一行是当前行仍由 controller 决定。
   final bool highlightCurrentRow;
 
   /// 当前行高亮时叠加的普通样式；null 表示沿用 [row]。
-  final ElStyle? currentRow;
+  final Style? currentRow;
 
   /// 展开详情区域样式。
-  final ElStyle expanded;
+  final Style expanded;
 
   /// 数据单元格样式。
-  final ElStyle cell;
+  final Style cell;
 
   /// 表头单元格样式；未声明时沿用 [cell]。
-  ElStyle get headerCell => _headerCell ?? cell;
+  Style get headerCell => _headerCell ?? cell;
 
   /// 拖动换序中的表头表面；未声明时复用表头行背景，确保透明单元格移动后仍有实体底色。
-  ElStyle get draggingHeaderCell => _draggingHeaderCell ?? header;
+  Style get draggingHeaderCell => _draggingHeaderCell ?? header;
 
   /// 多级表头中的分组单元格样式；未声明时沿用普通表头外观。
-  ElStyle get groupHeader => _groupHeader ?? header;
+  Style get groupHeader => _groupHeader ?? header;
 
   /// 固定在底部的合计行样式。
-  final ElStyle summary;
+  final Style summary;
 
   /// 派生样式的显式声明；null 表示沿用上面注释里写明的来源样式。
-  final ElStyle? _headerCell;
+  final Style? _headerCell;
 
   /// 见 [draggingHeaderCell]。
-  final ElStyle? _draggingHeaderCell;
+  final Style? _draggingHeaderCell;
 
   /// 见 [groupHeader]。
-  final ElStyle? _groupHeader;
+  final Style? _groupHeader;
 
   // ──────────────────────────── 非数据态 (4) ────────────────────────────
 
   /// 空数据区域样式。
-  final ElStyle empty;
+  final Style empty;
 
   /// 空数据区域高度；null 表示使用两倍最小行高。
   final double? emptyHeight;
 
   /// 加载态外观（蒙层 / 指示条底色与文字）；加载状态本身归业务层，这里只声明外观。
-  final ElStyle loading;
+  final Style loading;
 
   /// 加载失败态外观；同 [loading]，只声明外观。
-  final ElStyle loadError;
+  final Style loadError;
 
   // ────────────────────────────── 固定列 (3) ──────────────────────────────
 
@@ -266,23 +268,23 @@ class ElTableStyle with _$ElTableStyle {
   // ────────────────────────────── 行内控件 (7) ──────────────────────────────
 
   /// 选择控件样式。
-  final ElStyle selection;
+  final Style selection;
 
   /// 选择控件选中或半选时叠加的普通样式。
-  final ElStyle selectionActive;
+  final Style selectionActive;
 
   /// 排序控件样式。
-  final ElStyle sort;
+  final Style sort;
 
   /// 排序方向激活时叠加的普通样式。
-  final ElStyle sortActive;
+  final Style sortActive;
 
   /// 展开控件样式。
-  final ElStyle expand;
+  final Style expand;
 
   /// 尺寸调整手柄样式。
-  final ElStyle resize;
+  final Style resize;
 
   /// 行高调整手柄样式。
-  final ElStyle rowResize;
+  final Style rowResize;
 }

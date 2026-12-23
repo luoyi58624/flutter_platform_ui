@@ -7,8 +7,8 @@ import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: child,
   ),
 );
@@ -57,33 +57,33 @@ void main() {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ElView(key: ValueKey(label), child: label),
-          ElView(
+          Div(key: ValueKey(label), child: label),
+          Div(
             key: ValueKey(expanded),
-            event: ElEvent(onTap: (_) => expanded.value = !expanded.value),
-            style: const ElStyle(height: 32, userSelect: .none),
+            event: Event(onTap: (_) => expanded.value = !expanded.value),
+            style: const Style(height: 32, userSelect: .none),
             child: 'show source',
           ),
           ValueListenableBuilder(
             valueListenable: expanded,
-            builder: (context, value, child) => ElView(
-              style: ElStyle(clipBehavior: .hardEdge),
+            builder: (context, value, child) => Div(
+              style: Style(clipBehavior: .hardEdge),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: value ? 1 : 0),
                 duration: const Duration(milliseconds: 250),
-                builder: (_, factor, child) => ElView(
-                  style: ElStyle(alignment: .topLeft, heightFactor: factor),
+                builder: (_, factor, child) => Div(
+                  style: Style(alignment: .topLeft, heightFactor: factor),
                   child: child,
                 ),
-                child: value ? child : const ElView(),
+                child: value ? child : const Div(),
               ),
             ),
-            child: ElView(
-              style: ElStyle(padding: const EdgeInsets.only(left: 45)),
-              child: ElView(
-                style: ElStyle(height: 128),
+            child: Div(
+              style: Style(padding: const EdgeInsets.only(left: 45)),
+              child: Div(
+                style: Style(height: 128),
                 child: ElDocsSelection(
-                  child: ElView(key: ValueKey(code), child: code),
+                  child: Div(key: ValueKey(code), child: code),
                 ),
               ),
             ),
@@ -94,8 +94,8 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 200),
+        Div(
+          style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: page,
             child: ElScroll(
@@ -103,8 +103,8 @@ void main() {
               children: [
                 section('first heading', first, firstCode),
                 section('second heading', second, secondCode),
-                const ElView(key: ValueKey('last heading'), child: 'last heading'),
-                const ElView(style: ElStyle(height: 360)),
+                const Div(key: ValueKey('last heading'), child: 'last heading'),
+                const Div(style: Style(height: 360)),
               ],
             ),
           ),
@@ -152,36 +152,35 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 400, height: 200),
+        Div(
+          style: Style(width: 400, height: 200),
           child: ElDocsSelection(
             controller: page,
             onSelectionChanged: changes.add,
             child: ElScroll(
               controller: scroll,
               children: [
-                const ElView(key: heading, child: 'start text'),
-                const ElView(style: ElStyle(height: 45)),
-                ElView(
+                const Div(key: heading, child: 'start text'),
+                const Div(style: Style(height: 45)),
+                Div(
                   key: toggle,
-                  event: ElEvent(onTap: (_) => expanded.value = !expanded.value),
-                  style: const ElStyle(height: 32, userSelect: .none),
+                  event: Event(onTap: (_) => expanded.value = !expanded.value),
+                  style: const Style(height: 32, userSelect: .none),
                   child: 'show source',
                 ),
                 ValueListenableBuilder(
                   valueListenable: expanded,
-                  builder: (context, value, child) =>
-                      value ? child! : const ElView(style: ElStyle(width: 0, height: 0)),
-                  child: ElView(
-                    style: ElStyle(height: 128),
+                  builder: (context, value, child) => value ? child! : const Div(style: Style(width: 0, height: 0)),
+                  child: Div(
+                    style: Style(height: 128),
                     child: ElDocsSelection(
-                      child: ElView(key: ValueKey(code), child: code),
+                      child: Div(key: ValueKey(code), child: code),
                     ),
                   ),
                 ),
-                const ElView(key: nextHeading, child: 'finish text'),
-                const ElView(style: ElStyle(height: 360)),
-                const ElView(child: 'outside text'),
+                const Div(key: nextHeading, child: 'finish text'),
+                const Div(style: Style(height: 360)),
+                const Div(child: 'outside text'),
               ],
             ),
           ),
@@ -246,11 +245,11 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(key: pageKey, child: 'page text'),
+              const Div(key: pageKey, child: 'page text'),
               ValueListenableBuilder(
                 valueListenable: enabled,
                 builder: (context, value, child) => ElDocsSelection(controller: inner, enabled: value, child: child!),
-                child: const ElView(child: 'nested text'),
+                child: const Div(child: 'nested text'),
               ),
             ],
           ),
@@ -299,13 +298,13 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(key: ValueKey('page text'), child: 'page text'),
+              const Div(key: ValueKey('page text'), child: 'page text'),
               ElDocsSelection(
                 controller: section,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const ElView(key: ValueKey('section head'), child: 'section head'),
+                    const Div(key: ValueKey('section head'), child: 'section head'),
                     ValueListenableBuilder(
                       valueListenable: enabled,
                       builder: (context, value, child) => ElDocsSelection(
@@ -317,16 +316,16 @@ void main() {
                       child: const Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ElView(key: ValueKey('inner first'), child: 'inner first'),
-                          ElView(key: ValueKey('inner second'), child: 'inner second'),
+                          Div(key: ValueKey('inner first'), child: 'inner first'),
+                          Div(key: ValueKey('inner second'), child: 'inner second'),
                         ],
                       ),
                     ),
-                    const ElView(child: 'section tail'),
+                    const Div(child: 'section tail'),
                   ],
                 ),
               ),
-              const ElView(key: ValueKey('page tail'), child: 'page tail'),
+              const Div(key: ValueKey('page tail'), child: 'page tail'),
             ],
           ),
         ),
@@ -399,7 +398,7 @@ void main() {
       key: GlobalKey(),
       controller: inner,
       onSelectionChanged: changes.add,
-      child: const ElView(child: 'moving text'),
+      child: const Div(child: 'moving text'),
     );
 
     Widget document(ElSelectionController controller, String label, {required bool containsInner}) => ElDocsSelection(
@@ -407,9 +406,9 @@ void main() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ElView(child: '$label head'),
+          Div(child: '$label head'),
           if (containsInner) nested,
-          ElView(child: '$label tail'),
+          Div(child: '$label tail'),
         ],
       ),
     );
@@ -455,7 +454,7 @@ void main() {
           controller: page,
           child: ElPopup(
             key: popup,
-            child: const ElView(child: 'page text'),
+            child: const Div(child: 'page text'),
             builder: (context) => const ElText('popup text'),
           ),
         ),

@@ -14,7 +14,7 @@ Widget _host(Widget child) => Directionality(
   ),
 );
 
-ElRenderView _render(WidgetTester tester, Key key) => tester.renderObject<ElRenderView>(find.byKey(key));
+RenderDiv _render(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
 TextStyle _plainStyle(WidgetTester tester, Key key) =>
     ((_render(tester, key).content as TextEngine?)?.painterForTest.text)!.style!;
@@ -49,15 +49,15 @@ void main() {
   test('M2 更多菜单的 Roboto 和未指定字体的正文按相同字重映射，显式轴优先', () {
     final weights = AndroidSystemFontWeight.getNativeWeights();
     const menu = TextStyle(fontFamily: 'Roboto', fontWeight: .w500, fontSize: 16, letterSpacing: 0.15);
-    expect(ElTextPainter.defaultFontWeightResolver(menu), weights[500]);
-    expect(ElTextPainter.defaultFontWeightResolver(const TextStyle(fontWeight: .w500)), weights[500]);
-    expect(ElTextPainter.defaultFontWeightResolver(const TextStyle()), weights[400]);
+    expect(TextPainter.defaultFontWeightResolver(menu), weights[500]);
+    expect(TextPainter.defaultFontWeightResolver(const TextStyle(fontWeight: .w500)), weights[500]);
+    expect(TextPainter.defaultFontWeightResolver(const TextStyle()), weights[400]);
     final explicit = menu.copyWith(fontVariations: [FontVariation.weight(520)]);
-    expect(ElTextPainter.defaultFontWeightResolver(explicit), weights[500]);
-    final previous = ElTextPainter.fontWeightResolver;
-    addTearDown(() => ElTextPainter.fontWeightResolver = previous);
-    ElTextPainter.fontWeightResolver = (_) => 670;
-    final painter = ElTextPainter(
+    expect(TextPainter.defaultFontWeightResolver(explicit), weights[500]);
+    final previous = TextPainter.fontWeightResolver;
+    addTearDown(() => TextPainter.fontWeightResolver = previous);
+    TextPainter.fontWeightResolver = (_) => 670;
+    final painter = TextPainter(
       text: TextSpan(text: 'M2 UI', style: explicit),
       textDirection: .ltr,
     );
@@ -68,49 +68,49 @@ void main() {
   });
 
   test('默认字重策略无需应用初始化，可直接替换、关闭和恢复', () {
-    final previous = ElTextPainter.fontWeightResolver;
-    addTearDown(() => ElTextPainter.fontWeightResolver = previous);
-    expect(previous, ElTextPainter.defaultFontWeightResolver);
+    final previous = TextPainter.fontWeightResolver;
+    addTearDown(() => TextPainter.fontWeightResolver = previous);
+    expect(previous, TextPainter.defaultFontWeightResolver);
     const span = TextSpan(
       text: '系统字体',
       style: TextStyle(fontWeight: .w500),
     );
-    final painter = ElTextPainter(text: span, textDirection: .ltr);
+    final painter = TextPainter(text: span, textDirection: .ltr);
     addTearDown(painter.dispose);
     // 桌面测试宿主没有 Android 映射，原始段落不应增加包装层。
     expect(painter.text, same(span));
-    ElTextPainter.fontWeightResolver = (style) => style.fontWeight!.value + 15.0;
+    TextPainter.fontWeightResolver = (style) => style.fontWeight!.value + 15.0;
     painter.setText(span);
     expect(_wght(painter.text!.style!), 515);
-    ElTextPainter.fontWeightResolver = null;
+    TextPainter.fontWeightResolver = null;
     painter.setText(span);
     expect(painter.text, same(span));
-    ElTextPainter.fontWeightResolver = ElTextPainter.defaultFontWeightResolver;
+    TextPainter.fontWeightResolver = TextPainter.defaultFontWeightResolver;
     painter.setText(span);
     expect(painter.text, same(span));
   });
 
   test('没有回调或回调返回 null 时，排版器直接使用原文', () {
-    final previous = ElTextPainter.fontWeightResolver;
-    addTearDown(() => ElTextPainter.fontWeightResolver = previous);
+    final previous = TextPainter.fontWeightResolver;
+    addTearDown(() => TextPainter.fontWeightResolver = previous);
     final span = TextSpan(
       text: 'hello',
       style: TextStyle(fontWeight: .w700),
     );
-    final painter = ElTextPainter(textDirection: .ltr);
+    final painter = TextPainter(textDirection: .ltr);
     addTearDown(painter.dispose);
 
-    ElTextPainter.fontWeightResolver = null;
+    TextPainter.fontWeightResolver = null;
     painter.setText(span);
     expect(painter.text, same(span));
-    ElTextPainter.fontWeightResolver = (_) => null;
+    TextPainter.fontWeightResolver = (_) => null;
     painter.setText(span);
     expect(painter.text, same(span));
   });
 
   test('回调只提供段落默认 wght，原文、fontWeight 和子段显式样式保留', () {
-    final previous = ElTextPainter.fontWeightResolver;
-    addTearDown(() => ElTextPainter.fontWeightResolver = previous);
+    final previous = TextPainter.fontWeightResolver;
+    addTearDown(() => TextPainter.fontWeightResolver = previous);
     var calls = 0;
     final span = TextSpan(
       text: 'hello',
@@ -126,12 +126,12 @@ void main() {
         ),
       ],
     );
-    ElTextPainter.fontWeightResolver = (style) {
+    TextPainter.fontWeightResolver = (style) {
       calls++;
       expect(style.fontWeight, FontWeight.w700);
       return 500.5;
     };
-    final painter = ElTextPainter(text: span, textDirection: .ltr);
+    final painter = TextPainter(text: span, textDirection: .ltr);
     addTearDown(painter.dispose);
     final defaults = painter.text! as TextSpan;
     expect(calls, 1);
@@ -147,10 +147,10 @@ void main() {
   });
 
   testWidgets('连续换字复用默认字重，保留正文显式字体轴', (tester) async {
-    final previous = ElTextPainter.fontWeightResolver;
-    addTearDown(() => ElTextPainter.fontWeightResolver = previous);
+    final previous = TextPainter.fontWeightResolver;
+    addTearDown(() => TextPainter.fontWeightResolver = previous);
     var calls = 0;
-    ElTextPainter.fontWeightResolver = (_) {
+    TextPainter.fontWeightResolver = (_) {
       calls++;
       return 670;
     };
@@ -161,8 +161,8 @@ void main() {
       null,
     ]) {
       final key = UniqueKey();
-      final style = ElStyle(fontVariationSettings: axes);
-      Widget scene(String text) => _host(ElView(key: key, style: style, child: text));
+      final style = Style(fontVariationSettings: axes);
+      Widget scene(String text) => _host(Div(key: key, style: style, child: text));
 
       await tester.pumpWidget(scene('初始'));
       final engine = _render(tester, key).content as TextEngine;
@@ -188,15 +188,15 @@ void main() {
       final axes = [FontVariation('wght', weight), FontVariation('wdth', 90)];
       await tester.pumpWidget(
         _host(
-          ElView(
-            style: ElStyle(fontVariationSettings: axes),
+          Div(
+            style: Style(fontVariationSettings: axes),
             child: Column(
               mainAxisSize: .min,
               children: [
                 for (var i = 0; i < FontWeight.values.length; i++)
-                  ElView(
+                  Div(
                     key: keys[i],
-                    style: ElStyle(fontWeight: FontWeight.values[i]),
+                    style: Style(fontWeight: FontWeight.values[i]),
                     child: '字重 ${FontWeight.values[i].value}',
                   ),
               ],
@@ -220,23 +220,23 @@ void main() {
     final deep = UniqueKey();
     await tester.pumpWidget(
       _host(
-        ElView(
-          style: ElStyle(fontVariationSettings: [FontVariation('wght', 590.5)]),
+        Div(
+          style: Style(fontVariationSettings: [FontVariation('wght', 590.5)]),
           child: Column(
             mainAxisSize: .min,
             children: [
-              ElView(key: normal, child: '正文'),
-              ElView(
-                style: ElStyle(fontWeight: .w500),
-                child: ElView(
-                  style: ElStyle(fontSize: 18),
+              Div(key: normal, child: '正文'),
+              Div(
+                style: Style(fontWeight: .w500),
+                child: Div(
+                  style: Style(fontSize: 18),
                   child: Column(
                     mainAxisSize: .min,
                     children: [
-                      ElView(key: title, child: '标题'),
-                      ElView(
+                      Div(key: title, child: '标题'),
+                      Div(
                         key: deep,
-                        style: ElStyle(fontWeight: .w600),
+                        style: Style(fontWeight: .w600),
                         child: '更粗',
                       ),
                     ],
@@ -263,11 +263,11 @@ void main() {
     final leaf = Builder(
       builder: (context) {
         builds++;
-        return ElView(
+        return Div(
           key: key,
-          style: ElStyle(
+          style: Style(
             fontWeight: .w500,
-            onHover: ElStyle(fontWeight: .w700),
+            onHover: Style(fontWeight: .w700),
           ),
           child: '动态字重',
         );
@@ -278,8 +278,8 @@ void main() {
         ValueListenableBuilder<double?>(
           valueListenable: value,
           child: leaf,
-          builder: (context, weight, child) => ElView(
-            style: ElStyle(fontVariationSettings: weight == null ? null : [FontVariation('wght', weight)]),
+          builder: (context, weight, child) => Div(
+            style: Style(fontVariationSettings: weight == null ? null : [FontVariation('wght', weight)]),
             child: child,
           ),
         ),
@@ -309,9 +309,9 @@ void main() {
     final key = UniqueKey();
     await tester.pumpWidget(
       _host(
-        ElView(
+        Div(
           key: key,
-          style: ElStyle(fontWeight: .w500, fontVariationSettings: [FontVariation('wght', 590)]),
+          style: Style(fontWeight: .w500, fontVariationSettings: [FontVariation('wght', 590)]),
           child: TextSpan(
             text: '根',
             children: [
@@ -368,9 +368,9 @@ void main() {
     addTearDown(recognizer.dispose);
     await tester.pumpWidget(
       _host(
-        ElView(
+        Div(
           key: key,
-          style: ElStyle(fontVariationSettings: [FontVariation('wght', 590)]),
+          style: Style(fontVariationSettings: [FontVariation('wght', 590)]),
           child: TextSpan(
             text: '点击',
             style: TextStyle(fontWeight: .w500),
@@ -395,9 +395,9 @@ void main() {
     var downs = 0;
     await tester.pumpWidget(
       _host(
-        ElView(
+        Div(
           key: key,
-          style: ElStyle(fontVariationSettings: [FontVariation('wght', 590)]),
+          style: Style(fontVariationSettings: [FontVariation('wght', 590)]),
           child: _RecordingSpan(() => downs++),
         ),
       ),
@@ -416,14 +416,14 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            ElView(
+            Div(
               key: icon,
-              style: ElStyle(fontWeight: .w500, fontVariationSettings: [FontVariation('wght', 590)]),
+              style: Style(fontWeight: .w500, fontVariationSettings: [FontVariation('wght', 590)]),
               child: IconData(0xe000, fontFamily: 'test-icons'),
             ),
-            ElView(
+            Div(
               key: text,
-              style: ElStyle(fontWeight: .w500, fontVariationSettings: [FontVariation('wdth', 90)]),
+              style: Style(fontWeight: .w500, fontVariationSettings: [FontVariation('wdth', 90)]),
               child: '普通文字',
             ),
           ],

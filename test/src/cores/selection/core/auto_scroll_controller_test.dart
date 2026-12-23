@@ -98,36 +98,36 @@ class _ScrollFixtureState extends State<_ScrollFixture>
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
-        child: ElView(
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
+        child: Div(
           key: outerViewportKey,
-          style: ElStyle(width: 200, height: 260),
+          style: Style(width: 200, height: 260),
           child: ElScroll(
             controller: outer,
             children: [
               Column(
                 children: [
-                  const ElView(style: ElStyle(height: 20)),
-                  ElView(
+                  const Div(style: Style(height: 20)),
+                  Div(
                     key: viewportKey,
-                    style: ElStyle(width: 200, height: 200),
+                    style: Style(width: 200, height: 200),
                     child: ElScroll(
                       controller: vertical,
                       reverse: widget.reverse,
                       children: [
-                        ElView(
-                          style: ElStyle(width: 200, height: 1600),
+                        Div(
+                          style: Style(width: 200, height: 1600),
                           child: ElScroll(
                             controller: horizontal,
                             scrollDirection: Axis.horizontal,
-                            children: [ElView(key: contentKey, style: ElStyle(width: 1600, height: 1600))],
+                            children: [Div(key: contentKey, style: Style(width: 1600, height: 1600))],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const ElView(style: ElStyle(height: 1200)),
+                  const Div(style: Style(height: 1200)),
                 ],
               ),
             ],
@@ -158,7 +158,7 @@ void main() {
     expect(state.vertical.offset, closeTo(28.8, 0.001));
     expect(state.horizontal.offset, closeTo(28.8, 0.001));
     expect(state.syncCount, 2);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
   testWidgets('同轴先滚内层，到边界后按目标策略接力祖先', (tester) async {
@@ -184,7 +184,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
     expect(state.outer.offset, 0);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
   testWidgets('边缘按正文矩形计算，不把固定区域算进滚动视口', (tester) async {
@@ -203,7 +203,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
     expect(state.vertical.offset, 0);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
   testWidgets('反向滚动从实际 ScrollPosition 读取方向', (tester) async {
@@ -216,7 +216,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
     expect(state.vertical.offset, greaterThan(0));
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
   testWidgets('拖选视口按下 Shift 后滚轮切换为横向滚动', (tester) async {
@@ -239,7 +239,7 @@ void main() {
     } finally {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     }
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
   testWidgets('detach 暂停并保留指针，取消和销毁清理监听与旧布局回调', (tester) async {
@@ -283,6 +283,6 @@ void main() {
     expect(state.vertical.listenerCount, verticalListeners);
     expect(state.horizontal.listenerCount, horizontalListeners);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+    await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 }

@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/el_test_app.dart';
 import '../support/selection.dart';
 
-const _style = ElStyle(fontSize: 20, lineHeight: 1);
+const _style = Style(fontSize: 20, lineHeight: 1);
 const _a = 'Alpha', _b = 'Hello world', _c = 'Charlie';
 
 /// 由测试逐条提交译文，真实走帧前调度、重排、选区和复制链路。
-class _Words implements ElTextResolver {
+class _Words implements TextResolver {
   final _entries = <String, ValueNotifier<String>>{};
 
   @override
@@ -21,7 +21,7 @@ class _Words implements ElTextResolver {
 
 class _Document {
   _Document(this.tester) {
-    ElTextResolver.instance = words;
+    TextResolver.instance = words;
     addTearDown(selection.dispose);
   }
 
@@ -30,7 +30,7 @@ class _Document {
   final words = _Words();
   final probe = SelectionProbeControls();
 
-  static Widget _line(String source) => ElView(key: ValueKey(source), style: _style, child: source);
+  static Widget _line(String source) => Div(key: ValueKey(source), style: _style, child: source);
 
   Future<void> mount({ScrollController? scroll}) {
     final child = scroll == null
@@ -39,8 +39,8 @@ class _Document {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [_line(_a), _line(_b), _line(_c)],
           )
-        : ElView(
-            style: ElStyle(width: 400, height: 200),
+        : Div(
+            style: Style(width: 400, height: 200),
             child: ElScroll.sliver(
               controller: scroll,
               scrollCacheExtent: const ScrollCacheExtent.pixels(0),
@@ -57,8 +57,8 @@ class _Document {
           );
     return tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        home: Div(
+          style: Style(alignment: Alignment.topLeft),
           child: withSelectionProbe(probe, ElDocsSelection(controller: selection, child: child)),
         ),
       ),
@@ -77,8 +77,8 @@ void main() {
       try {
         await run(tester, doc);
       } finally {
-        ElTextResolver.instance = null;
-        await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+        TextResolver.instance = null;
+        await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
       }
     });
   }
@@ -110,7 +110,7 @@ void main() {
       await tester.pump();
       expect(doc.range(_c), isNull);
       expect(doc.selection.text, 'First\n👋🏼');
-      ElTextResolver.instance = null;
+      TextResolver.instance = null;
       await tester.pump();
       expect(doc.selection.text, 'Alpha\nHello world');
     });
@@ -126,10 +126,10 @@ void main() {
     doc.words[_c] = '';
     await tester.pump();
     expect(doc.selection.text, '第一段\nHello world');
-    ElTextResolver.instance = _Words()..[_c] = '🌍\n終わり';
+    TextResolver.instance = _Words()..[_c] = '🌍\n終わり';
     await tester.pump();
     expect(doc.selection.text, 'Alpha\nHello world\n🌍\n終わり');
-    ElTextResolver.instance = null;
+    TextResolver.instance = null;
     await tester.pump();
     expect(doc.selection.text, 'Alpha\nHello world\nCharlie');
   });
@@ -143,8 +143,8 @@ void main() {
           controller: doc.selection,
           child: Column(
             children: [
-              ElView(key: const ValueKey(_a), style: _style, child: source),
-              const ElView(style: _style, child: _b),
+              Div(key: const ValueKey(_a), style: _style, child: source),
+              const Div(style: _style, child: _b),
             ],
           ),
         ),
@@ -168,15 +168,15 @@ void main() {
       ElTestApp(
         home: ElDocsSelection(
           controller: doc.selection,
-          child: const ElView(
+          child: const Div(
             key: ValueKey(_a),
-            style: ElStyle(fontSize: 20, lineHeight: 1, textBackgroundColor: Color(0xFFFEF08A)),
+            style: Style(fontSize: 20, lineHeight: 1, textBackgroundColor: Color(0xFFFEF08A)),
             child: _a,
           ),
         ),
       ),
     );
-    final engine = tester.renderObject<ElRenderView>(doc.line(_a)).content as TextEngine;
+    final engine = tester.renderObject<RenderDiv>(doc.line(_a)).content as TextEngine;
     doc.selection.selectAll();
     await tester.pump();
     final full = engine.debugSelectionUnclippedOverlayCount;
@@ -259,7 +259,7 @@ void main() {
     await tester.pump();
     expect(doc.line('row-2'), findsNothing);
     expect(doc.selection.text, contains('translated'));
-    ElTextResolver.instance = null;
+    TextResolver.instance = null;
     await tester.pump();
     await doc.selection.copy();
     expect(clipboard(), contains('row-1\nrow-2\nrow-3'));
@@ -285,7 +285,7 @@ void main() {
       ..['row-2'] = '駅'
       ..['row-3'] = '橋'
       ..['row-4'] = '通り';
-    ElTextResolver.instance = next;
+    TextResolver.instance = next;
     await tester.pump();
     expect(doc.selection.text, 'row-2\nrow-3');
     scroll.jumpTo(0);

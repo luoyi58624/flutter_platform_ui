@@ -16,16 +16,16 @@ Widget _app(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
-    child: ElView(
-      style: ElStyle(alignment: Alignment.center),
-      child: ElView(style: ElStyle(width: 300, height: 400), child: child),
+    child: Div(
+      style: Style(alignment: Alignment.center),
+      child: Div(style: Style(width: 300, height: 400), child: child),
     ),
   ),
 );
 
 Widget _box(double extent, {Axis axis = Axis.vertical, Widget? child}) => SliverToBoxAdapter(
-  child: ElView(
-    style: ElStyle(width: axis == Axis.horizontal ? extent : null, height: axis == Axis.vertical ? extent : null),
+  child: Div(
+    style: Style(width: axis == Axis.horizontal ? extent : null, height: axis == Axis.vertical ? extent : null),
     child: child,
   ),
 );
@@ -152,9 +152,9 @@ void main() {
             padding: EdgeInsets.all(10),
             spacing: 20,
             children: [
-              ElView(key: first, style: ElStyle(height: 300)),
-              ElView(key: second, style: ElStyle(height: 300)),
-              ElView(style: ElStyle(height: 300)),
+              Div(key: first, style: Style(height: 300)),
+              Div(key: second, style: Style(height: 300)),
+              Div(style: Style(height: 300)),
             ],
           ),
         ),

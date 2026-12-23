@@ -23,26 +23,26 @@ void main() {
     return ElTestApp(
       home: ElScroll(
         children: [
-          ElView(
-            style: const ElStyle(padding: .all(12)),
+          Div(
+            style: const Style(padding: .all(12)),
             child: Column(
               crossAxisAlignment: .start,
               spacing: 8,
               children: [
-                const ElView(
-                  style: ElStyle(fontWeight: .w600),
+                const Div(
+                  style: Style(fontWeight: .w600),
                   child: '文本拖选',
                 ),
-                const ElView(style: ElStyle(fontSize: 12), child: '把这段文字拖选，观察选区是否在中途断开。'),
-                ElView(
-                  style: const ElStyle(height: 140),
+                const Div(style: Style(fontSize: 12), child: '把这段文字拖选，观察选区是否在中途断开。'),
+                Div(
+                  style: const Style(height: 140),
                   child: KeyedSubtree(
                     key: ValueKey(generation),
                     child: RepaintBoundary(
                       key: stage,
                       child: ElDocsSelection(
                         controller: selection,
-                        child: const ElView(key: textKey, child: stageText),
+                        child: const Div(key: textKey, child: stageText),
                       ),
                     ),
                   ),
@@ -58,7 +58,7 @@ void main() {
   /// 把正文 offset 换算成屏幕坐标（从正文自己的 key 取 render，不全局扫文本节点——
   /// 壳里还有标题、提示两个带文字的 render）。
   Offset Function(int) textPosGetter(WidgetTester tester) {
-    final render = tester.renderObject<ElRenderView>(find.byKey(textKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(textKey));
     return (int offset) {
       final participant = selectionParticipantOf(render)!;
       final line = participant.selectionLineGeometryAt(offset)!;
@@ -75,7 +75,7 @@ void main() {
     var paintedFrames = 0;
     return () {
       if (selectionRoot(tester).resolveSelectionInfo() == null) return paintedFrames;
-      final render = tester.renderObject<ElRenderView>(find.byKey(textKey));
+      final render = tester.renderObject<RenderDiv>(find.byKey(textKey));
       final participant = selectionParticipantOf(render)!;
       expect(participant.currentSelectionRange?.isCollapsed, isFalse, reason: '当前帧必须保有正文的官方范围');
       expect(render, paints..rect(color: participant.effectiveSelectionBgColor), reason: '当前帧正文必须实际画出选中背景');

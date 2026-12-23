@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../official_widgets.dart';
-import '../../div/index.dart' show ElView, ElStyle, ElEvent;
+import '../../div/index.dart' show Div, Style, Event;
 import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
 import '../viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
 
@@ -80,7 +80,7 @@ class TwoAxisScroll extends StatefulWidget {
   /// 在两个滚动偏移共用的视口外包装固定布局，含义同 ElScroll.viewportDecorator。
   ///
   /// 包装处位于 Sliver 横向平移之外，固定装饰不会随正文滚动。
-  /// 包装内容自动接入滚动语义；固定装饰可用 [Semantics] 的 tagForChildren
+  /// 包装内容自动接入滚动语义；固定装饰可用 Flutter 原生 Semantics 的 tagForChildren
   /// 添加 [RenderViewport.excludeFromScrolling]，标记层保持默认的 `container: false`。
   final Widget Function(BuildContext context, Widget viewport)? viewportDecorator;
 
@@ -150,7 +150,7 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     final decorator = widget.viewportDecorator;
     return decorator == null
         ? viewport
-        : Semantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
+        : FlutterSemantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
   }
 
   /// 滚轮信号先交给位移更大的方向，另一个方向兜底；Shift 换轴由滚动位置自己解析。
@@ -191,8 +191,8 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
         if (widget.viewportBuilder != null) {
           content = _ScrollAxisPort(position: vertical, dragDevices: behavior.dragDevices, child: content);
         }
-        content = ElView(
-          event: ElEvent(
+        content = Div(
+          event: Event(
             onPointerSignal: (e) => _handlePointerSignal(e.pointerEvent as PointerSignalEvent, vertical, horizontal),
             behavior: .deferToChild,
           ),
@@ -211,8 +211,8 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     if (placed) scroll = NotificationListener<Notification>(onNotification: _relayToScrollbar, child: scroll);
     // 两条滚动条都由这里安装，内部的官方 Scrollable 不再按滚动配置各自再装一条。
     scroll = ScrollConfiguration(behavior: behavior.copyWith(scrollbars: false), child: scroll);
-    scroll = ElView(
-      event: ElEvent(
+    scroll = Div(
+      event: Event(
         onPointerDown: (event) => _down(event.pointer, event.globalPosition),
         onPointerUp: (event) => _up(event.pointer),
         onPointerCancel: (event) => _cancel(event.pointer),
@@ -282,14 +282,14 @@ class TwoAxisScrollbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_TwoAxisScrollScope>();
-    if (scope == null || !scope.enabled) return const ElView(style: ElStyle(width: 0, height: 0));
+    if (scope == null || !scope.enabled) return const Div(style: Style(width: 0, height: 0));
     final vertical = axis == Axis.vertical;
     final (link, controller) = vertical ? scope.vertical : scope.horizontal;
     final bar = ScrollConfiguration.of(context).buildScrollbar(
       context,
-      ElView(
+      Div(
         key: link.key,
-        style: ElStyle(width: '100%', height: '100%'),
+        style: Style(width: '100%', height: '100%'),
       ),
       vertical
           ? ScrollableDetails.vertical(controller: controller)

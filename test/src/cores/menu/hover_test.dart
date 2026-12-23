@@ -42,15 +42,15 @@ Widget _host({
 }) => WidgetsApp(
   color: Color(0xffffffff),
   builder: (_, _) => Overlay.wrap(
-    child: ElView(
-      style: ElStyle(alignment: left ? Alignment.centerRight : Alignment.centerLeft),
+    child: Div(
+      style: Style(alignment: left ? Alignment.centerRight : Alignment.centerLeft),
       child: ElMenu(
         items: items,
         hoverIntent: intent,
         style: ElMenuStyle(
-          style: ElStyle(width: 140),
-          itemStyle: ElStyle(minHeight: 30, alignment: Alignment.centerLeft),
-          dividerStyle: ElStyle(height: 8),
+          style: Style(width: 140),
+          itemStyle: Style(minHeight: 30, alignment: Alignment.centerLeft),
+          dividerStyle: Style(height: 8),
           submenuOffset: Offset(gap, 0),
         ),
       ),
@@ -244,7 +244,7 @@ void main() {
     expect(_label('图标'), findsNothing);
     await tester.pumpWidget(_host());
     await tester.move(mouse, '排序', 149);
-    await tester.pumpWidget(ElView());
+    await tester.pumpWidget(Div());
     await tester.waitMs(300);
     expect(tester.takeException(), isNull);
   });

@@ -23,7 +23,7 @@ class BenchmarkProbe {
   /// [ResolvedStyleBuilder.build] 入口计数。
   static int builderBuildCount = 0;
 
-  /// [ElRenderView.performLayout] 入口计数。
+  /// [RenderDiv.performLayout] 入口计数。
   static int performLayoutCount = 0;
 
   /// [InheritancePropagator.propagate] 入口计数。
@@ -94,7 +94,7 @@ class BenchmarkProbe {
   /// 主 TextPainter 的实际配置次数，不包含独立 dry 或选区覆盖层 painter。
   static int textPainterConfigureCount = 0;
 
-  /// `ElViewElement._forgottenChildren` 集合分配累计。
+  /// `DivElement._forgottenChildren` 集合分配累计。
   ///
   /// 仅富文本多子路径需要；单 child / 纯文本 / 裸行稳态该值应恒为 0。
   static int forgottenChildrenAllocCount = 0;

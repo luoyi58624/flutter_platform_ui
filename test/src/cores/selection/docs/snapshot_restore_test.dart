@@ -24,10 +24,10 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
-          child: ElView(
-            style: ElStyle(width: 320, height: 180),
+        child: Div(
+          style: Style(alignment: Alignment.topLeft),
+          child: Div(
+            style: Style(width: 320, height: 180),
             child: ElDocsSelection(
               controller: controller,
               onSelectionChanged: changes.add,
@@ -36,17 +36,17 @@ void main() {
                 children: [
                   ValueListenableBuilder<double>(
                     valueListenable: inset,
-                    builder: (context, top, child) => ElView(
-                      style: ElStyle(padding: EdgeInsets.only(top: top)),
+                    builder: (context, top, child) => Div(
+                      style: Style(padding: EdgeInsets.only(top: top)),
                       child: child,
                     ),
                     child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ElView(child: first),
-                        ElView(style: ElStyle(height: 80)),
-                        ElView(child: 'second document node'),
-                        ElView(style: ElStyle(height: 500)),
+                        Div(child: first),
+                        Div(style: Style(height: 80)),
+                        Div(child: 'second document node'),
+                        Div(style: Style(height: 500)),
                       ],
                     ),
                   ),

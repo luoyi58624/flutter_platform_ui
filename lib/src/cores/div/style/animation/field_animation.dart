@@ -22,7 +22,7 @@ class FieldAnimation {
   });
 
   /// 字段。
-  final ElTransitionField field;
+  final TransitionField field;
 
   /// 起点声明，来自已提交的归一化样式；长度字段的 null 表示 auto。
   ///
@@ -34,7 +34,7 @@ class FieldAnimation {
   /// 终点值（同 [from] 注释）。
   final Object? to;
 
-  /// 是否由 ElThemeMode 强制启动，供后代继承同一帧的主题采样。
+  /// 是否由 ThemeModeProvider 强制启动，供后代继承同一帧的主题采样。
   final bool isThemeMode;
 
   /// 时长。
@@ -47,12 +47,12 @@ class FieldAnimation {
   final Duration delay;
 
   /// auto 长度的一次真实 used-size，等价 CSS calc-size 的 null↔px 连续过渡。
-  ElDimension? _autoLengthSnapshot;
+  Dimension? _autoLengthSnapshot;
 
   /// 只把声明为 null（auto）的 lerp 端点替换为一次性布局快照。
   ///
   /// 真实 layout 可延后补入；显式端点与原始声明不变，完成态仍返回原始 [to]。
-  void replaceNullLerpEndpoint(ElDimension snapshot) {
+  void replaceNullLerpEndpoint(Dimension snapshot) {
     _autoLengthSnapshot = snapshot;
   }
 

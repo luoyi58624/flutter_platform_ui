@@ -16,23 +16,23 @@ List<String> _paragraphs(int count) => [
 ];
 
 Widget _host(ElSelectionController selection, List<String> paragraphs, {ScrollController? scroll}) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
-    child: ElView(
-      style: ElStyle(width: 420, height: 560),
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
+    child: Div(
+      style: Style(width: 420, height: 560),
       child: ElDocsSelection(
         controller: selection,
         child: ElScroll(
           controller: scroll,
           children: [
-            ElView(
-              style: ElStyle(padding: const EdgeInsets.all(32)),
+            Div(
+              style: Style(padding: const EdgeInsets.all(32)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < paragraphs.length; i++)
-                    ElView(
-                      style: ElStyle(padding: EdgeInsets.only(bottom: i.isOdd ? 24 : 8)),
+                    Div(
+                      style: Style(padding: EdgeInsets.only(bottom: i.isOdd ? 24 : 8)),
                       child: ElText(paragraphs[i], style: _textStyle),
                     ),
                 ],
@@ -250,10 +250,10 @@ void main() {
       var builds = 0;
       await tester.pumpWidget(
         ElTestApp(
-          home: ElView(
-            style: ElStyle(alignment: Alignment.topLeft),
-            child: ElView(
-              style: ElStyle(width: 420),
+          home: Div(
+            style: Style(alignment: Alignment.topLeft),
+            child: Div(
+              style: Style(width: 420),
               child: ElDocsSelection(
                 controller: selection,
                 // 选区一变就重建，ElText 每次构建都会生成等值的新 TextSpan。

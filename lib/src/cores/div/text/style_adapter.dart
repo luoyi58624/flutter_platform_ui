@@ -6,10 +6,10 @@ import '../style/style.dart';
 
 import '../style/resolved/style.dart';
 
-/// ElStyle 与 Flutter 文本样式之间的转换。
+/// Style 与 Flutter 文本样式之间的转换。
 abstract final class TextStyleAdapter {
   /// 将组件实际声明转换为稀疏文本样式。
-  static TextStyle fromStyle(ElStyle? s) => TextStyle(
+  static TextStyle fromStyle(Style? s) => TextStyle(
     color: s?.color,
     fontSize: s?.fontSize,
     fontWeight: s?.fontWeight,
@@ -32,7 +32,7 @@ abstract final class TextStyleAdapter {
   );
 
   /// 合并常用继承样式与当前文本的局部配置。
-  static TextStyle fromInheritedText(ElInheritedText s, {ElTextOptions? options}) => TextStyle(
+  static TextStyle fromInheritedText(InheritedText s, {TextOptions? options}) => TextStyle(
     color: s.color,
     fontSize: s.fontSize,
     fontWeight: s.fontWeight,

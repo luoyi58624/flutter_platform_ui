@@ -1,19 +1,19 @@
-# ElView rendering
+# Div rendering
 
 ## Entry points
 
-[ElRenderView](view.dart) owns one RenderBox, its committed style, box geometry, paint resources and input state. Trace configuration from [ElView](../view.dart) through [ElViewElement](../element/element.dart). Trace an actual frame from `_commitResolved` to the invalidated pipeline stages. `_targetResolved` is the cascade destination. Layout, paint, hit testing and inheritance read `committedResolvedStyle`, which can be an intermediate animation sample.
+[RenderDiv](div.dart) owns one RenderBox, its committed style, box geometry, paint resources and input state. Trace configuration from [Div](../div.dart) through [DivElement](../element/element.dart). Trace an actual frame from `_commitResolved` to the invalidated pipeline stages. `_targetResolved` is the cascade destination. Layout, paint, hit testing and inheritance read `committedResolvedStyle`, which can be an intermediate animation sample.
 
 | Source | Responsibility |
 | --- | --- |
 | [element_host.dart](element_host.dart) | `RenderElementHost` exposes widget, ticker mode and pointer focus operations. Direct render-object use can lack a host. |
-| [view.dart](view.dart) | Configuration, state bits, logical ancestry, animation callbacks, layout, painting, hits, semantics and lifetime. |
+| [div.dart](div.dart) | Configuration, state bits, logical ancestry, animation callbacks, layout, painting, hits, semantics and lifetime. |
 | [../style/internal/content.dart](../style/internal/content.dart) | `ViewContent` routes text and font glyphs to the [text engine](../text/README.md) and explicit vector icon payloads to [IconEngine](../icon/engine.dart). Switching modules releases the old element binding before replacing its render content. |
 | [box_insets.dart](box_insets.dart), [layout_reference.dart](layout_reference.dart) | `_BoxLayout` solves the box model. `_LayoutReferenceBox` tracks per-axis percentage references and their consumers. |
 | [_intrinsics.dart](_intrinsics.dart), [content_sizes.dart](content_sizes.dart) | Intrinsic dimension queries and paired min/max content measurements. |
 | [paint_controller.dart](paint_controller.dart), [box_painter.dart](box_painter.dart) | `_PaintController` selects operations and owns reusable resources. `ViewBoxPainter` resolves geometry, transforms and decoration drawing. |
 | [hit_bounds.dart](hit_bounds.dart), [scroll_cursor_freeze.dart](scroll_cursor_freeze.dart) | Overflow bounds, proxy hit tests and cursor stability during scrolling. |
-| [observer.dart](observer.dart) | `ElViewRenderObserver` exposes committed appearance, semantics, style changes and selected interaction state to other render objects. |
+| [observer.dart](observer.dart) | `DivRenderObserver` exposes committed appearance, semantics, style changes and selected interaction state to other render objects. |
 
 ## Configuration and lifetime
 
@@ -40,7 +40,7 @@
 
 ## Paint and compositing
 
-- `paint` caches the zero-operation case by `ElResolvedBox` identity in `_zeroPaintOpsFor`. Radius alone needs no decoration pass. Allocate a controller on demand. `classifyPaintOps` selects the bit set. A plain solid background uses one rectangle before content. On changes, retire stale image painters, filter handles and dash caches.
+- `paint` caches the zero-operation case by `ResolvedBox` identity in `_zeroPaintOpsFor`. Radius alone needs no decoration pass. Allocate a controller on demand. `classifyPaintOps` selects the bit set. A plain solid background uses one rectangle before content. On changes, retire stale image painters, filter handles and dash caches.
 - **Wrappers, outside in.** `filter` → effective transform → local opacity if required → `clipPath` → `_emitBoxOps`. A custom path clips the entire decorated box. Acquire the current canvas inside each painting callback.
 - **Box order.** Backdrop filter → outset shadows → background color → image → gradient → inset shadows → content → border → outline. The backdrop's composited clip applies only to the filter, reusing the enclosing clip for a custom path. Non-opaque backgrounds require clipping outset shadows out of the box interior. `clipBehavior` wraps only content. Rounded decoration alone does not clip descendants.
 - **Opacity.** Plain, unadorned text without a selection participant folds alpha into the foreground color when opacity is the only paint operation. This avoids clipping glyph edges to the engine’s estimated layer bounds. Other hosts with alpha 1–254 and no filters use a retained `OpacityLayer`. Changing between these paths invalidates compositing bits. With filters present the controller applies opacity locally. Each path applies alpha exactly once.
@@ -49,7 +49,7 @@
 
 1. `hitTest` handles the [drag barrier](../event/drag_pointer_lock.dart), rejects nonpositive opacity, then calls `addWithPaintTransform`. Keep the effective matrix consistent with paint and `applyPaintTransform`. Inside the box, test the custom path first or the enabled rounded clip. Outside, only overflow can reach descendants.
 2. `OverflowHitBounds.hitBoundsPre` caches the local union of self and eligible transformed child bounds, limited by clips. `hitTestBounds` includes the host transform for its parent. Dirty the cache on layout and transform/clip damage. `OverflowHitProxyRegistry` bridges intervening render boxes only for participating `OverflowHitTestHost` ancestors and checks geometry, clips and paint order.
-3. Disabled hosts skip children. Inherited `pointerEvents.none` probes for a re-enabled El descendant before admitting its path. Test children before self. Translucent blank space can add an entry while returning false. `handleEvent` hands eligible hits to the [event system](../event/README.md). Hover-only styling can work without a dispatcher.
+3. Disabled hosts skip children. Inherited `pointerEvents.none` probes for a re-enabled Div descendant before admitting its path. Test children before self. Translucent blank space can add an entry while returning false. `handleEvent` hands eligible hits to the [event system](../event/README.md). Hover-only styling can work without a dispatcher.
 4. [RenderViewSemanticsFrame](../semantics/frame.dart) uses visual box geometry, excludes margin and offsets the child relative to that box. When debugging accessibility, check focus, semantic container boundaries and blocking of sibling semantics separately from pointer hit behavior.
 
 ## Regression tests

@@ -27,16 +27,16 @@ void main() {
     return ElTestApp(
       home: Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
+        child: Div(
+          style: Style(alignment: Alignment.topLeft),
           child: child,
         ),
       ),
     );
   }
 
-  ElRenderView textRender(WidgetTester tester, Finder finder) {
-    final host = tester.renderObject<ElRenderView>(finder);
+  RenderDiv textRender(WidgetTester tester, Finder finder) {
+    final host = tester.renderObject<RenderDiv>(finder);
     expect((host.content is TextEngine), isTrue);
     return host;
   }
@@ -46,14 +46,14 @@ void main() {
     const key = Key('multi');
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 140),
+        Div(
+          style: Style(width: 140),
           child: // 强制 3+ 行
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               key: key,
-              style: ElStyle(fontSize: 16, lineHeight: 1.5),
+              style: Style(fontSize: 16, lineHeight: 1.5),
               child: 'This is a very long text that will definitely wrap across multiple lines.',
             ),
           ),
@@ -88,21 +88,21 @@ void main() {
     }
   });
 
-  testWidgets('半透明选区：相邻 ElView 块之间选区矩形不重叠（已有回归）', (tester) async {
+  testWidgets('半透明选区：相邻 Div 块之间选区矩形不重叠（已有回归）', (tester) async {
     final controller = ElSelectionController();
     const firstKey = Key('first');
     const secondKey = Key('second');
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 260),
+        Div(
+          style: Style(width: 260),
           child: ElDocsSelection(
             controller: controller,
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(key: firstKey, style: ElStyle(fontSize: 20), child: 'First block'),
-                ElView(key: secondKey, style: ElStyle(fontSize: 20), child: 'Second block'),
+                Div(key: firstKey, style: Style(fontSize: 20), child: 'First block'),
+                Div(key: secondKey, style: Style(fontSize: 20), child: 'Second block'),
               ],
             ),
           ),
@@ -131,28 +131,28 @@ void main() {
       for (final secondRect in secondRects) {
         final secondInFirst = MatrixUtils.transformRect(transform, secondRect);
         final overlap = firstRect.intersect(secondInFirst);
-        expect(overlap.width <= 0 || overlap.height <= 0, isTrue, reason: '不同 ElView 块的选区矩形不得重叠（半透明色会叠加成深色带）');
+        expect(overlap.width <= 0 || overlap.height <= 0, isTrue, reason: '不同 Div 块的选区矩形不得重叠（半透明色会叠加成深色带）');
       }
     }
   });
 
-  testWidgets('半透明选区：rich inline 嵌套 ElView 的多行选区矩形不重叠', (tester) async {
+  testWidgets('半透明选区：rich inline 嵌套 Div 的多行选区矩形不重叠', (tester) async {
     final controller = ElSelectionController();
     const key = Key('rich');
     await tester.pumpWidget(
       app(
-        ElView(
-          style: ElStyle(width: 140),
+        Div(
+          style: Style(width: 140),
           child: // 强制多行
           ElDocsSelection(
             controller: controller,
-            child: const ElView(
+            child: const Div(
               key: key,
-              style: ElStyle(fontSize: 16, lineHeight: 1.5),
+              style: Style(fontSize: 16, lineHeight: 1.5),
               child: [
                 'Start text ',
-                ElView(
-                  style: ElStyle(fontWeight: .w700),
+                Div(
+                  style: Style(fontWeight: .w700),
                   child: 'bold inline',
                 ),
                 ' more text that wraps to next line.',

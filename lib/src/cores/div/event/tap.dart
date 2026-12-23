@@ -16,7 +16,7 @@ abstract final class _TapSlop {
 }
 
 extension _TapEvents on EventDispatcher {
-  ElTapEventDetails _tapDetails(PointerEvent input, {int? buttons, int count = 0}) => ElTapEventDetails(
+  TapEventDetails _tapDetails(PointerEvent input, {int? buttons, int count = 0}) => TapEventDetails(
     originalEvent: input,
     globalPosition: input.position,
     localPosition: _local(input.position),
@@ -25,7 +25,7 @@ extension _TapEvents on EventDispatcher {
     pointerCount: activePointerCount,
   );
 
-  ElLongPressEventDetails _longPressDetails(PointerEvent down) => ElLongPressEventDetails(
+  LongPressEventDetails _longPressDetails(PointerEvent down) => LongPressEventDetails(
     originalEvent: down,
     globalPosition: down.position,
     localPosition: _local(down.position),
@@ -337,7 +337,7 @@ final class _RouteTaps {
   void fire(PointerUpEvent up) {
     final down = route.down;
     // 松手后的竞技场裁决或连击延迟可能晚于路线清理，点击必须自行保留按下来源。
-    ElTapEventDetails details(EventDispatcher host, PointerEvent input, {int count = 0}) =>
+    TapEventDetails details(EventDispatcher host, PointerEvent input, {int count = 0}) =>
         host._tapDetails(input, buttons: down.buttons, count: count)..bindEagerSource(host, down);
     final hosts = eligible.where((host) => host._live).toList();
     eligible = [];
@@ -395,7 +395,7 @@ final class _RouteTaps {
       _scheduleLongPress(deadline);
       return;
     }
-    final details = <ElLongPressEventDetails>[];
+    final details = <LongPressEventDetails>[];
     final stop = _Route._bubble(
       owners,
       (event) => event.onLongPress,

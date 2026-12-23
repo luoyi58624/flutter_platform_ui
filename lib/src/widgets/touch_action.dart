@@ -6,8 +6,8 @@ import 'package:flutter/rendering.dart' show RenderProxyBox, RendererBinding;
 import 'package:flutter/scheduler.dart';
 
 import '../cores/div/event/event.dart';
-import '../cores/div/index.dart' show ElView;
-import '../cores/div/render/view.dart';
+import '../cores/div/index.dart' show Div;
+import '../cores/div/render/div.dart';
 import '../official_widgets.dart';
 import '../utils/haptics.dart';
 
@@ -16,8 +16,8 @@ import '../utils/haptics.dart';
 /// ElTouchActionScope(
 ///   child: Row(
 ///     children: [
-///       ElTouchAction(child: ElView(event: ElEvent(onTap: (_) => cancel()), child: '取消')),
-///       ElTouchAction(child: ElView(event: ElEvent(onTap: (_) => confirm()), child: '确认')),
+///       ElTouchAction(child: Div(event: Event(onTap: (_) => cancel()), child: '取消')),
+///       ElTouchAction(child: Div(event: Event(onTap: (_) => confirm()), child: '确认')),
 ///     ],
 ///   ),
 /// );
@@ -66,15 +66,15 @@ class _RenderTouchAction extends RenderProxyBox {
   bool enabled;
 
   // 读取实际宿主而不是构造时的配置，保留波纹等包装附加的事件。
-  ElRenderView? get _view {
+  RenderDiv? get _view {
     RenderBox? node = child;
-    while (node is RenderProxyBox && node is! ElRenderView) {
+    while (node is RenderProxyBox && node is! RenderDiv) {
       node = node.child;
     }
-    return node is ElRenderView ? node : null;
+    return node is RenderDiv ? node : null;
   }
 
-  ElEventHandler<ElTapEventDetails>? get onTap {
+  EventHandler<TapEventDetails>? get onTap {
     final view = _view;
     return !enabled || view == null || view.disabled ? null : view.event?.onTap;
   }
@@ -88,7 +88,7 @@ class _RenderTouchAction extends RenderProxyBox {
     final view = _view;
     if (!attached || view == null) return;
     onTap?.call(
-      ElTapEventDetails(
+      TapEventDetails(
         originalEvent: event.original ?? event,
         globalPosition: event.position,
         localPosition: view.globalToLocal(event.position),
@@ -229,8 +229,8 @@ class _TouchActionState extends State<ElTouchActionScope> with SingleTickerProvi
   @override
   Widget build(BuildContext context) => _TouchActionRegion(
     owner: this,
-    child: ElView(
-      event: ElEvent(
+    child: Div(
+      event: Event(
         behavior: .deferToChild,
         onPointerDown: (e) => _gesture.addPointer(e.pointerEvent as PointerDownEvent),
       ),

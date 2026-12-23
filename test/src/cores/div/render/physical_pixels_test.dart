@@ -1,11 +1,12 @@
 import 'dart:ui' show ImageByteFormat;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/painting.dart' as flutter show BoxShadow;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final box = find.byType(ElView);
+  final box = find.byType(Div);
 
   Widget host(Widget child) => Directionality(
     textDirection: .ltr,
@@ -17,21 +18,21 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final rect = Rect.fromLTWH(0, 0, 40, 24);
     final radius = Radius.circular(4);
-    final outline = ElOutline(outlineWidth: 4, outlineOffset: 2);
+    final outline = Outline(outlineWidth: 4, outlineOffset: 2);
     final child = CustomPaint(size: Size.infinite);
     for (final enabled in [null, true, false]) {
       await tester.pumpWidget(
         host(
-          ElView(
-            style: ElStyle(
-              options: ElStyleOptions(physicalPixels: enabled),
+          Div(
+            style: Style(
+              options: StyleOptions(physicalPixels: enabled),
               width: rect.width,
               height: rect.height,
               padding: EdgeInsets.all(2),
               borderRadius: BorderRadius.all(radius),
-              border: ElBorder.all(borderWidth: 2),
+              border: Border.all(borderWidth: 2),
               outline: outline,
-              boxShadow: [BoxShadow(offset: Offset(4, 6), spreadRadius: -2)],
+              boxShadow: [flutter.BoxShadow(offset: Offset(4, 6), spreadRadius: -2)],
             ),
             child: child,
           ),
@@ -61,13 +62,13 @@ void main() {
     final tree = host(
       RepaintBoundary(
         key: key,
-        child: const ElView(
-          style: ElStyle(
+        child: const Div(
+          style: Style(
             width: 40,
             height: 24,
-            options: ElStyleOptions(physicalPixels: true),
+            options: StyleOptions(physicalPixels: true),
             bgColor: Color(0xffffffff),
-            border: ElBorder.only(borderLeft: ElBorderSide(borderWidth: 2)),
+            border: Border.only(borderLeft: BorderSide(borderWidth: 2)),
           ),
         ),
       ),

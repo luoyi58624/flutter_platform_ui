@@ -15,9 +15,9 @@ import '../../selection/support/el_test_app.dart';
 import '../support/selection_probe.dart';
 
 Widget _host(Widget child) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.center),
-    child: ElView(style: const ElStyle(width: 320, height: 120, fontSize: 16), child: child),
+  home: Div(
+    style: Style(alignment: Alignment.center),
+    child: Div(style: const Style(width: 320, height: 120, fontSize: 16), child: child),
   ),
 );
 
@@ -81,7 +81,7 @@ void main() {
     await _control(tester, LogicalKeyboardKey.keyA);
     await _control(tester, LogicalKeyboardKey.keyC);
     expect(copied(), 'reloaded text');
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('只读编辑器复制保留组合字符和逻辑换行', (tester) async {
@@ -99,7 +99,7 @@ void main() {
     await _control(tester, LogicalKeyboardKey.keyA);
     await _control(tester, LogicalKeyboardKey.keyC);
     expect(copied(), text);
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('滚动只读长文后切回可编辑，点击已滚动的正文能正常定位光标', (tester) async {
@@ -115,18 +115,18 @@ void main() {
     const head = ValueKey('page head');
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: Alignment.topLeft),
-          child: ElView(
-            style: const ElStyle(fontSize: 20),
+        home: Div(
+          style: Style(alignment: Alignment.topLeft),
+          child: Div(
+            style: const Style(fontSize: 20),
             child: ElDocsSelection(
               controller: outer,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ElView(key: head, child: 'outer head one'),
-                  ElView(
-                    style: ElStyle(width: 340, height: 116),
+                  const Div(key: head, child: 'outer head one'),
+                  Div(
+                    style: Style(width: 340, height: 116),
                     child: ValueListenableBuilder(
                       valueListenable: readOnly,
                       builder: (context, value, child) =>
@@ -179,7 +179,7 @@ void main() {
     expect(focus.hasFocus, isTrue);
     expect(editor.selection.isCollapsed, isTrue);
     expect(editor.selection.extentOffset, inInclusiveRange(start, end));
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('只读时关闭触摸菜单和句柄仍可以长按选中文字', (tester) async {
@@ -207,7 +207,7 @@ void main() {
     final toolbar = find.byKey(const ValueKey('selection-toolbar-visual'));
     final handles = find.byKey(const ValueKey('selection-handle-visual'));
     expect((toolbar: toolbar.evaluate().length, handles: handles.evaluate().length), (toolbar: 0, handles: 0));
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('嵌套只读编辑器的控件开关即时生效，外层仍按自身配置显示', (tester) async {
@@ -230,7 +230,7 @@ void main() {
           controller: document,
           child: Column(
             children: [
-              const ElView(key: pageText, child: 'page text'),
+              const Div(key: pageText, child: 'page text'),
               Expanded(
                 child: ValueListenableBuilder(
                   valueListenable: controls,
@@ -276,7 +276,7 @@ void main() {
     expect(document.text, 'page');
     expect(toolbar, findsOneWidget);
     expect(handles, findsNWidgets(2));
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('可编辑切换为只读后撤下旧编辑选区的高亮', (tester) async {
@@ -303,7 +303,7 @@ void main() {
     expect(line.scope.documentSelection, isNull);
     final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
     expect(layout, isNot(paints..path(color: line.scope.config.selectionColor)));
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('只读编辑器三击空行后，高亮与复制都包含这个换行符', (tester) async {
@@ -338,7 +338,7 @@ void main() {
       ),
     );
     expect(blank, isNot(paints..rect(color: blank.scope.config.selectionColor)));
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   for (final radius in [0.0, 4.0]) {
@@ -352,21 +352,21 @@ void main() {
       const boundaryKey = ValueKey('selection-image');
       await tester.pumpWidget(
         ElTestApp(
-          home: ElView(
-            style: ElStyle(alignment: Alignment.topLeft),
+          home: Div(
+            style: Style(alignment: Alignment.topLeft),
             child: RepaintBoundary(
               key: boundaryKey,
-              child: ElView(
-                style: ElStyle(bgColor: Color(0xFFFFFFFF)),
-                child: ElView(
-                  style: ElStyle(padding: const EdgeInsets.only(top: 4.25, left: 2.5)),
-                  child: ElView(
-                    style: const ElStyle(
+              child: Div(
+                style: Style(bgColor: Color(0xFFFFFFFF)),
+                child: Div(
+                  style: Style(padding: const EdgeInsets.only(top: 4.25, left: 2.5)),
+                  child: Div(
+                    style: const Style(
                       width: 170,
                       height: 145,
                       fontSize: 13.7,
                       color: Color(0x00000000),
-                      onSelection: ElStyle(bgColor: Color(0x804060A0)),
+                      onSelection: Style(bgColor: Color(0x804060A0)),
                     ),
                     child: ElDocsSelection(
                       controller: document,
@@ -415,7 +415,7 @@ void main() {
           image.dispose();
         }
       });
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
   }
 }

@@ -16,8 +16,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -46,15 +46,12 @@ void main() {
         _app(
           ElDocsSelection(
             controller: controller,
-            child: const ElView(key: textKey, child: text),
+            child: const Div(key: textKey, child: text),
           ),
         ),
       );
 
-      final participant = tester.allRenderObjects
-          .whereType<ElRenderView>()
-          .where((r) => (r.content is TextEngine))
-          .first;
+      final participant = tester.allRenderObjects.whereType<RenderDiv>().where((r) => (r.content is TextEngine)).first;
       Offset caretQueryPos(int offset) {
         final line = selectionParticipantOf(participant)!.selectionLineGeometryAt(offset)!;
         final caret = selectionParticipantOf(participant)!.selectionCaretGeometryAt(offset)!;
@@ -110,19 +107,19 @@ void main() {
       addTearDown(scroll.dispose);
 
       final rows = List<Widget>.generate(30, (index) {
-        return ElView(
-          style: ElStyle(height: 36),
-          child: ElView(
-            style: ElStyle(alignment: Alignment.centerLeft),
-            child: ElView(child: 'row $index word text', key: ValueKey('row-$index')),
+        return Div(
+          style: Style(height: 36),
+          child: Div(
+            style: Style(alignment: Alignment.centerLeft),
+            child: Div(child: 'row $index word text', key: ValueKey('row-$index')),
           ),
         );
       });
 
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 240, height: 240),
+          Div(
+            style: Style(width: 240, height: 240),
             child: ElDocsSelection(
               controller: controller,
               child: ElScroll(controller: scroll, physics: ClampingScrollPhysics(), children: rows),

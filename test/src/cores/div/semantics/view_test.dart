@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsInputType, Tristate;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,14 +27,14 @@ void _registerTransformGeometryTests(ElSemanticsTestBinding binding) {
         tester.view.devicePixelRatio = ratio;
         tester.view.physicalSize = Size(600 * ratio, 400 * ratio);
         addTearDown(tester.view.reset);
-        final leaf = ElView(
+        final leaf = Div(
           key: ValueKey('transform-leaf'),
-          semantics: ElSemantics(container: true, mergeDescendants: true, button: true, onTap: () {}),
-          style: ElStyle(width: 40, height: 24),
+          semantics: Semantics(container: true, mergeDescendants: true, button: true, onTap: () {}),
+          style: Style(width: 40, height: 24),
           child: '操作',
         );
-        Widget host(ElTransform? transform, Alignment alignment) {
-          final style = ElStyle(
+        Widget host(Transform? transform, Alignment alignment) {
+          final style = Style(
             width: 200,
             height: 160,
             padding: .all(30),
@@ -42,21 +43,21 @@ void _registerTransformGeometryTests(ElSemanticsTestBinding binding) {
           );
           return Directionality(
             textDirection: .ltr,
-            child: ElView(
-              style: ElStyle(alignment: .topLeft, padding: .all(80)),
+            child: Div(
+              style: Style(alignment: .topLeft, padding: .all(80)),
               child: container
-                  ? ElView(semantics: ElSemantics(container: true, explicitChildNodes: true), style: style, child: leaf)
-                  : ElView(style: style, child: leaf),
+                  ? Div(semantics: Semantics(container: true, explicitChildNodes: true), style: style, child: leaf)
+                  : Div(style: style, child: leaf),
             ),
           );
         }
 
         int? id;
-        for (final spec in <(ElTransform?, Alignment)>[
+        for (final spec in <(Transform?, Alignment)>[
           (null, .topLeft),
-          (ElTransform.translate(16, 8), .topLeft),
-          (ElTransform.scale(1.2), .topLeft),
-          (ElTransform.scale(1.2), .bottomRight),
+          (Transform.translate(16, 8), .topLeft),
+          (Transform.scale(1.2), .topLeft),
+          (Transform.scale(1.2), .bottomRight),
           (null, .bottomRight),
         ]) {
           await tester.pumpWidget(host(spec.$1, spec.$2));
@@ -77,31 +78,31 @@ void _registerTransformGeometryTests(ElSemanticsTestBinding binding) {
         tester.view.devicePixelRatio = ratio;
         tester.view.physicalSize = Size(600 * ratio, 400 * ratio);
         addTearDown(tester.view.reset);
-        final leaf = ElView(
+        final leaf = Div(
           key: ValueKey('animated-leaf'),
           child: '动画内容',
-          style: ElStyle(width: 80, height: 30),
-          semantics: ElSemantics(container: true),
+          style: Style(width: 80, height: 30),
+          semantics: Semantics(container: true),
         );
         Widget host({bool shifted = true}) => Directionality(
           textDirection: .ltr,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft, padding: .all(80)),
-            child: ElView(
-              semantics: ElSemantics(container: true, explicitChildNodes: true),
-              style: ElStyle(
+          child: Div(
+            style: Style(alignment: .topLeft, padding: .all(80)),
+            child: Div(
+              semantics: Semantics(container: true, explicitChildNodes: true),
+              style: Style(
                 width: 240,
                 height: 180,
                 padding: .all(30),
                 transform: mode == 'transition' && shifted ? .translate(0, 8) : null,
-                starting: mode == 'starting' ? ElStyle(transform: .translate(0, 8)) : null,
+                starting: mode == 'starting' ? Style(transform: .translate(0, 8)) : null,
                 transition: [.field(.transform, Duration(milliseconds: 200), Curves.linear)],
                 animation: mode == 'keyframe'
                     ? [
-                        ElAnimation(
+                        Animation(
                           keyframes: {
-                            0: ElStyle(transform: .translate(0, 8)),
-                            100: ElStyle(transform: .translate(0, 0)),
+                            0: Style(transform: .translate(0, 8)),
+                            100: Style(transform: .translate(0, 0)),
                           },
                           animationDuration: Duration(milliseconds: 200),
                           animationTimingFunction: Curves.linear,
@@ -133,12 +134,12 @@ void _registerTransformGeometryTests(ElSemanticsTestBinding binding) {
   }
 
   testWidgets('纯颜色更新不提交无关语义批次', (tester) async {
-    final child = ElView(child: '固定内容');
+    final child = Div(child: '固定内容');
     Widget host(Color color) => Directionality(
       textDirection: .ltr,
-      child: ElView(
-        semantics: ElSemantics(container: true, explicitChildNodes: true),
-        style: ElStyle(bgColor: color),
+      child: Div(
+        semantics: Semantics(container: true, explicitChildNodes: true),
+        style: Style(bgColor: color),
         child: child,
       ),
     );
@@ -150,27 +151,27 @@ void _registerTransformGeometryTests(ElSemanticsTestBinding binding) {
 }
 
 void _registerGeometryTests(ElSemanticsTestBinding binding) {
-  testWidgets('ElStyle 变换、尺寸和内边距更新同步后代语义几何', (tester) async {
+  testWidgets('Style 变换、尺寸和内边距更新同步后代语义几何', (tester) async {
     tester.view.devicePixelRatio = 1.75;
     tester.view.physicalSize = Size(600 * 1.75, 400 * 1.75);
     addTearDown(tester.view.reset);
     Widget host(double shift, double scale, double width, double padding) => Directionality(
       textDirection: .ltr,
-      child: ElView(
-        style: ElStyle(alignment: .topLeft),
-        child: ElView(
-          style: ElStyle(
+      child: Div(
+        style: Style(alignment: .topLeft),
+        child: Div(
+          style: Style(
             width: width,
             height: 120,
             padding: .all(padding),
             alignment: .topLeft,
-            transform: ElTransform.matrix(scale, 0, 0, scale, shift, 20),
+            transform: Transform.matrix(scale, 0, 0, scale, shift, 20),
             transformOrigin: .topLeft,
           ),
-          child: ElView(
+          child: Div(
             key: ValueKey('styled-child'),
-            style: ElStyle(width: 60, height: 40),
-            semantics: ElSemantics(container: true, label: 'styled-child'),
+            style: Style(width: 60, height: 40),
+            semantics: Semantics(container: true, label: 'styled-child'),
           ),
         ),
       ),
@@ -190,17 +191,17 @@ void _registerGeometryTests(ElSemanticsTestBinding binding) {
       addTearDown(tester.view.reset);
       final key = GlobalKey();
       Widget host(double shift, double scale, {bool wrapped = false}) {
-        final child = ElView(
+        final child = Div(
           key: key,
-          style: ElStyle(width: 120, height: 60, padding: .all(8)),
-          semantics: ElSemantics(container: true, label: 'geometry-target'),
+          style: Style(width: 120, height: 60, padding: .all(8)),
+          semantics: Semantics(container: true, label: 'geometry-target'),
         );
         return Directionality(
           textDirection: .ltr,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
-            child: ElView(
-              style: ElStyle(transform: ElTransform.matrix(scale, 0, 0, scale, shift, 30, origin: .topLeft)),
+          child: Div(
+            style: Style(alignment: .topLeft),
+            child: Div(
+              style: Style(transform: Transform.matrix(scale, 0, 0, scale, shift, 30, origin: .topLeft)),
               child: wrapped ? RepaintBoundary(child: child) : child,
             ),
           ),
@@ -216,7 +217,7 @@ void _registerGeometryTests(ElSemanticsTestBinding binding) {
         expect(binding.hitTestSemantics(center)?.label, 'geometry-target');
         expect(tester.element(find.byKey(key)), same(element));
       }
-      await tester.pumpWidget(Directionality(textDirection: .ltr, child: ElView()));
+      await tester.pumpWidget(Directionality(textDirection: .ltr, child: Div()));
       expect(binding.reachableNodes.where((node) => node.label == 'geometry-target'), isEmpty);
     });
   }
@@ -232,13 +233,13 @@ void _registerGeometryTests(ElSemanticsTestBinding binding) {
       child: Row(
         children: [
           if (visible)
-            ElView(
+            Div(
               key: ValueKey('first'),
               focusNode: first,
-              style: ElStyle(width: 100, height: 50),
-              semantics: ElSemantics(label: 'first', button: true, onTap: () => taps++),
+              style: Style(width: 100, height: 50),
+              semantics: Semantics(label: 'first', button: true, onTap: () => taps++),
             ),
-          ElView(key: ValueKey('second'), focusNode: second, style: ElStyle(width: 100, height: 50), child: 'second'),
+          Div(key: ValueKey('second'), focusNode: second, style: Style(width: 100, height: 50), child: 'second'),
         ],
       ),
     );
@@ -267,9 +268,9 @@ void _registerGeometryTests(ElSemanticsTestBinding binding) {
   testWidgets('排除和恢复子树后提交内容与初次构建一致', (tester) async {
     Widget host(bool exclude) => Directionality(
       textDirection: .ltr,
-      child: ElView(
-        semantics: ElSemantics(exclude: exclude),
-        child: ElView(key: ValueKey('leaf'), style: ElStyle(width: 100, height: 50), child: 'visible-leaf'),
+      child: Div(
+        semantics: Semantics(exclude: exclude),
+        child: Div(key: ValueKey('leaf'), style: Style(width: 100, height: 50), child: 'visible-leaf'),
       ),
     );
     await tester.pumpWidget(host(false));
@@ -291,16 +292,16 @@ void _registerBasicTests() {
     ),
   );
 
-  testWidgets('ElView exposes explicit semantics role label hint and actions', (tester) async {
+  testWidgets('Div exposes explicit semantics role label hint and actions', (tester) async {
     const hostKey = ValueKey<String>('semantic-button');
     var taps = 0;
     var longPresses = 0;
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
+          semantics: Semantics(
             label: 'Save',
             hint: 'Stores current changes',
             button: true,
@@ -339,14 +340,14 @@ void _registerBasicTests() {
     }
   });
 
-  testWidgets('ElView exposes disabled and checked semantics state', (tester) async {
+  testWidgets('Div exposes disabled and checked semantics state', (tester) async {
     const hostKey = ValueKey<String>('semantic-checkbox');
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(label: 'Accept terms', enabled: false, checked: true),
+          semantics: Semantics(label: 'Accept terms', enabled: false, checked: true),
           child: 'Accept',
         ),
       ),
@@ -363,14 +364,14 @@ void _registerBasicTests() {
     }
   });
 
-  testWidgets('ElView forwards Flutter structural semantics role', (tester) async {
+  testWidgets('Div forwards Flutter structural semantics role', (tester) async {
     const hostKey = ValueKey<String>('semantic-dialog');
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(label: 'Confirm', role: .dialog),
+          semantics: Semantics(label: 'Confirm', role: .dialog),
           child: 'Confirm',
         ),
       ),
@@ -386,10 +387,10 @@ void _registerBasicTests() {
     }
   });
 
-  testWidgets('ElSemantics without label keeps default text label from child', (tester) async {
+  testWidgets('Semantics without label keeps default text label from child', (tester) async {
     const hostKey = ValueKey<String>('semantic-text-default');
 
-    await tester.pumpWidget(shell(ElView(key: hostKey, semantics: ElSemantics(button: true), child: 'Buy now')));
+    await tester.pumpWidget(shell(Div(key: hostKey, semantics: Semantics(button: true), child: 'Buy now')));
 
     final semantics = tester.ensureSemantics();
     try {
@@ -404,9 +405,9 @@ void _registerBasicTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(properties: SemanticsProperties(label: 'Spoken')),
+          semantics: Semantics(properties: SemanticsProperties(label: 'Spoken')),
           child: 'painted',
         ),
       ),
@@ -425,11 +426,9 @@ void _registerBasicTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
-            properties: SemanticsProperties(attributedLabel: AttributedString('Attributed spoken')),
-          ),
+          semantics: Semantics(properties: SemanticsProperties(attributedLabel: AttributedString('Attributed spoken'))),
           child: 'painted',
         ),
       ),
@@ -449,9 +448,9 @@ void _registerBasicTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(properties: SemanticsProperties(label: 'field', focused: true)),
+          semantics: Semantics(properties: SemanticsProperties(label: 'field', focused: true)),
           child: 'field',
         ),
       ),
@@ -470,7 +469,7 @@ void _registerBasicTests() {
 
   test('convenience params and properties are mutually exclusive', () {
     expect(
-      () => ElSemantics(
+      () => Semantics(
         label: 'x',
         properties: SemanticsProperties(hint: 'y'),
       ),
@@ -490,17 +489,17 @@ void _registerTreeTests() {
   testWidgets('exclude drops own text and child semantics from the tree', (tester) async {
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: ElStyle(),
+        Div(
+          style: Style(),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ElView(
-                semantics: ElSemantics(exclude: true),
-                child: Semantics(label: 'hidden widget child', child: TestBox(width: 10, height: 10)),
+              Div(
+                semantics: Semantics(exclude: true),
+                child: FlutterSemantics(label: 'hidden widget child', child: TestBox(width: 10, height: 10)),
               ),
-              ElView(semantics: ElSemantics(exclude: true), child: 'hidden text'),
-              ElView(child: 'visible text'),
+              Div(semantics: Semantics(exclude: true), child: 'hidden text'),
+              Div(child: 'visible text'),
             ],
           ),
         ),
@@ -533,23 +532,23 @@ void _registerTreeTests() {
             blocker
               ..descendantsAreFocusable = !excluded
               ..descendantsAreTraversable = !excluded;
-            return ElView(
+            return Div(
               semantics: excluded
-                  ? ElSemantics(container: true, blockUserActions: true)
-                  : ElSemantics(
+                  ? Semantics(container: true, blockUserActions: true)
+                  : Semantics(
                       container: true,
                       properties: const SemanticsProperties(role: SemanticsRole.status, label: 'dynamic semantic root'),
                     ),
-              child: ElView(
-                semantics: excluded ? ElSemantics(exclude: true) : null,
+              child: Div(
+                semantics: excluded ? Semantics(exclude: true) : null,
                 focusNode: blocker,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    ElView(
+                    Div(
                       focusNode: action,
-                      style: const ElStyle(width: 80, height: 32),
-                      semantics: ElSemantics(container: true, mergeDescendants: true, button: true),
+                      style: const Style(width: 80, height: 32),
+                      semantics: Semantics(container: true, mergeDescendants: true, button: true),
                       child: 'dynamic semantic child',
                     ),
                   ],
@@ -577,10 +576,10 @@ void _registerTreeTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(container: true),
-          child: ElView(child: 'inner text'),
+          semantics: Semantics(container: true),
+          child: Div(child: 'inner text'),
         ),
       ),
     );
@@ -601,19 +600,19 @@ void _registerTreeTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(container: true, explicitChildNodes: true),
-          style: ElStyle(),
+          semantics: Semantics(container: true, explicitChildNodes: true),
+          style: Style(),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ElView(
-                semantics: ElSemantics(label: 'first'),
+              Div(
+                semantics: Semantics(label: 'first'),
                 child: TestBox(width: 10, height: 10),
               ),
-              ElView(
-                semantics: ElSemantics(label: 'second'),
+              Div(
+                semantics: Semantics(label: 'second'),
                 child: TestBox(width: 10, height: 10),
               ),
             ],
@@ -643,16 +642,16 @@ void _registerTreeTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(mergeDescendants: true, button: true, onTap: () => taps++),
-          style: ElStyle(),
+          semantics: Semantics(mergeDescendants: true, button: true, onTap: () => taps++),
+          style: Style(),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ElView(child: 'icon glyph'),
-              ElView(
-                semantics: ElSemantics(properties: SemanticsProperties(checked: true)),
+              Div(child: 'icon glyph'),
+              Div(
+                semantics: Semantics(properties: SemanticsProperties(checked: true)),
                 child: 'Accept',
               ),
             ],
@@ -685,13 +684,13 @@ void _registerTreeTests() {
   testWidgets('blockPreviousSemantics drops earlier painted siblings', (tester) async {
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: ElStyle(),
+        Div(
+          style: Style(),
           child: Stack(
             children: [
-              ElView(child: 'behind content'),
-              ElView(
-                semantics: ElSemantics(blockPreviousSemantics: true, label: 'modal scrim'),
+              Div(child: 'behind content'),
+              Div(
+                semantics: Semantics(blockPreviousSemantics: true, label: 'modal scrim'),
                 child: TestBox(width: double.infinity, height: double.infinity),
               ),
             ],
@@ -715,9 +714,9 @@ void _registerTreeTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(blockUserActions: true, label: 'locked', onTap: () => taps++),
+          semantics: Semantics(blockUserActions: true, label: 'locked', onTap: () => taps++),
           child: 'locked',
         ),
       ),
@@ -739,9 +738,9 @@ void _registerTreeTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(indexInParent: 4, label: 'row item'),
+          semantics: Semantics(indexInParent: 4, label: 'row item'),
           child: 'row item',
         ),
       ),
@@ -761,21 +760,21 @@ void _registerTreeTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(container: true, explicitChildNodes: true),
-          style: ElStyle(),
+          semantics: Semantics(container: true, explicitChildNodes: true),
+          style: Style(),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ElView(
-                semantics: ElSemantics(
+              Div(
+                semantics: Semantics(
                   properties: SemanticsProperties(label: 'painted first', sortKey: OrdinalSortKey(2)),
                 ),
                 child: TestBox(width: 10, height: 10),
               ),
-              ElView(
-                semantics: ElSemantics(
+              Div(
+                semantics: Semantics(
                   properties: SemanticsProperties(label: 'painted second', sortKey: OrdinalSortKey(1)),
                 ),
                 child: TestBox(width: 10, height: 10),
@@ -805,9 +804,9 @@ void _registerTreeTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(container: true, localeForSubtree: Locale('ja', 'JP'), label: 'こんにちは'),
+          semantics: Semantics(container: true, localeForSubtree: Locale('ja', 'JP'), label: 'こんにちは'),
           child: 'こんにちは',
         ),
       ),
@@ -838,9 +837,9 @@ void _registerPropertyTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
+          semantics: Semantics(
             properties: SemanticsProperties(
               label: 'Password',
               value: 'secret',
@@ -892,9 +891,9 @@ void _registerPropertyTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
+          semantics: Semantics(
             properties: SemanticsProperties(
               label: 'Volume',
               value: '50',
@@ -945,22 +944,22 @@ void _registerPropertyTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
-          style: ElStyle(),
+        Div(
+          style: Style(),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ElView(
+              Div(
                 key: routeKey,
-                semantics: ElSemantics(explicitChildNodes: true, properties: SemanticsProperties(scopesRoute: true)),
-                child: ElView(
-                  semantics: ElSemantics(properties: SemanticsProperties(label: 'Dialog title', namesRoute: true)),
+                semantics: Semantics(explicitChildNodes: true, properties: SemanticsProperties(scopesRoute: true)),
+                child: Div(
+                  semantics: Semantics(properties: SemanticsProperties(label: 'Dialog title', namesRoute: true)),
                   child: 'Dialog title',
                 ),
               ),
-              ElView(
+              Div(
                 key: liveKey,
-                semantics: ElSemantics(properties: SemanticsProperties(label: 'status', liveRegion: true)),
+                semantics: Semantics(properties: SemanticsProperties(label: 'status', liveRegion: true)),
                 child: 'status',
               ),
             ],
@@ -990,9 +989,9 @@ void _registerPropertyTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
+          semantics: Semantics(
             properties: SemanticsProperties(
               label: 'Email',
               textField: true,
@@ -1037,9 +1036,9 @@ void _registerPropertyTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
+          semantics: Semantics(
             properties: SemanticsProperties(
               label: 'panel',
               expanded: false,
@@ -1115,9 +1114,9 @@ void _registerPropertyTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
+          semantics: Semantics(
             properties: SemanticsProperties(
               label: 'mail',
               customSemanticsActions: <CustomSemanticsAction, VoidCallback>{archive: () => archived++},
@@ -1150,9 +1149,9 @@ void _registerPropertyTests() {
 
     await tester.pumpWidget(
       shell(
-        ElView(
+        Div(
           key: hostKey,
-          semantics: ElSemantics(
+          semantics: Semantics(
             properties: SemanticsProperties(
               label: 'Docs',
               header: true,
@@ -1179,14 +1178,14 @@ void _registerPropertyTests() {
   });
 }
 
-// GlobalKey 重挂带文本子树 × 语义激活 —— ElRenderView owner 绑定回归。
+// GlobalKey 重挂带文本子树 × 语义激活 —— RenderDiv owner 绑定回归。
 //
 // 真机现场（Android 预测性返回，路由过渡包装变化触发 GlobalKey retake）：
-// 子树整体 move 只走 detach→attach，ElRenderView ↔ ElRenderView 的 parent
+// 子树整体 move 只走 detach→attach，RenderDiv ↔ RenderDiv 的 parent
 // 链不断；Flutter 3.44 `RenderObject.attach` 在语义激活时急切触发
 // markNeedsSemanticsUpdate → describeSemanticsConfiguration。attach 级联
-// 自顶向下：父 ElRenderView attach 时读 _textChild.semanticsTextLabel →
-// committedResolvedStyle，此刻 ElRenderView 尚未 attach。若 detach 曾无条件清
+// 自顶向下：父 RenderDiv attach 时读 _textChild.semanticsTextLabel →
+// committedResolvedStyle，此刻 RenderDiv 尚未 attach。若 detach 曾无条件清
 // _ownerView，这里就炸 "committedResolvedStyle requires attached owner"，随后
 // attach 级联中断 → 回声 "'child._parent == this': is not true"。
 //
@@ -1199,13 +1198,13 @@ void _registerReattachTests() {
     final subtreeKey = GlobalKey();
     const textKey = ValueKey<String>('inner-text');
 
-    // 嵌套 ElView，内层持文本载荷（挂 ElRenderView）——
+    // 嵌套 Div，内层持文本载荷（挂 RenderDiv）——
     // 外层 attach 期的语义重算会经 _textChild.semanticsTextLabel 读
     // committedResolvedStyle。
-    Widget subtree() => ElView(
+    Widget subtree() => Div(
       key: subtreeKey,
-      style: ElStyle(padding: EdgeInsets.all(8)),
-      child: ElView(key: textKey, style: ElStyle(fontSize: 14), child: 'hello semantics'),
+      style: Style(padding: EdgeInsets.all(8)),
+      child: Div(key: textKey, style: Style(fontSize: 14), child: 'hello semantics'),
     );
 
     Widget host({required bool wrapped}) => ElTestApp(
@@ -1224,13 +1223,13 @@ void _registerReattachTests() {
       await tester.pumpWidget(host(wrapped: false));
       expect(tester.takeException(), isNull);
 
-      // 关键前置：文本宿主 ElRenderView 的语义 config 缓存必须为空（真机上
+      // 关键前置：文本宿主 RenderDiv 的语义 config 缓存必须为空（真机上
       // 来自路由过渡期的语义失效——markNeedsUpdate/clearSemantics 均会清缓存；
       // 框架在语义 owner 重连、BlockSemantics 变化等场景递归调 clearSemantics）。
       // 随后 GlobalKey retake 整体 move：detach→attach（RTV.parent 链不断），
       // Flutter 3.44 `RenderObject.attach` 评估 `configProvider.effective` 时
       // 惰性重跑 describeSemanticsConfiguration → 读 _textChild
-      // .semanticsTextLabel → committedResolvedStyle，此刻 ElRenderView 尚未
+      // .semanticsTextLabel → committedResolvedStyle，此刻 RenderDiv 尚未
       // attach。旧代码 detach 无条件清 _ownerView → 抛
       // "committedResolvedStyle requires attached owner"。
       tester.renderObject(find.byKey(textKey)).clearSemantics();
@@ -1240,7 +1239,7 @@ void _registerReattachTests() {
       await tester.pumpWidget(host(wrapped: false));
       expect(tester.takeException(), isNull, reason: '重挂 #2 不应抛 owner 断言');
 
-      // 树健康：文本语义仍在（ElView 文本走自绘，find.text 不可见，
+      // 树健康：文本语义仍在（Div 文本走自绘，find.text 不可见，
       // 经 semantics label 断言）。
       await tester.pump();
       final node = tester.getSemantics(find.byKey(textKey));
@@ -1257,9 +1256,9 @@ void _registerReattachTests() {
     Widget host({required bool showText}) => ElTestApp(
       home: TestFrame(
         alignment: .topLeft,
-        child: ElView(
+        child: Div(
           key: hostKey,
-          style: ElStyle(padding: EdgeInsets.all(8)),
+          style: Style(padding: EdgeInsets.all(8)),
           child: showText ? 'transient text' : null,
         ),
       ),

@@ -40,16 +40,16 @@ void main() {
       ElTestApp(
         home: Directionality(
           textDirection: .ltr,
-          child: ElView(
-            style: ElStyle(alignment: .topLeft),
-            child: ElView(
-              style: ElStyle(width: 320, height: 200),
+          child: Div(
+            style: Style(alignment: .topLeft),
+            child: Div(
+              style: Style(width: 320, height: 200),
               child: SelectionChromeSlotHost(
                 child: Column(
                   children: [
-                    ElView(
+                    Div(
                       key: scrollKey,
-                      style: ElStyle(height: 16),
+                      style: Style(height: 16),
                       child: ElScroll(
                         controller: controller,
                         children: [
@@ -70,17 +70,17 @@ void main() {
                             hideHandleBehindMagnifier: true,
 
                             controller: selection,
-                            child: ElView(
+                            child: Div(
                               key: _scrollTextKey,
-                              style: ElStyle(width: 260, height: 16, fontSize: 12, lineHeight: 1.5),
+                              style: Style(width: 260, height: 16, fontSize: 12, lineHeight: 1.5),
                               child: 'alpha beta gamma',
                             ),
                           ),
-                          ElView(style: ElStyle(height: 900)),
+                          Div(style: Style(height: 900)),
                         ],
                       ),
                     ),
-                    Expanded(child: ElView(style: ElStyle(width: 0, height: 0))),
+                    Expanded(child: Div(style: Style(width: 0, height: 0))),
                   ],
                 ),
               ),
@@ -145,8 +145,8 @@ void main() {
           child: StatefulBuilder(
             builder: (context, setState) {
               update = setState;
-              return ElView(
-                style: ElStyle(alignment: .topLeft),
+              return Div(
+                style: Style(alignment: .topLeft),
                 child: ElDocsSelection(
                   longPressDelay: Duration(milliseconds: 10),
                   longPressSelection: .paragraph,
@@ -158,9 +158,9 @@ void main() {
                   hideHandleBehindMagnifier: true,
 
                   controller: controller,
-                  child: ElView(
+                  child: Div(
                     key: _scrollTextKey,
-                    style: ElStyle(width: 260, height: 40, fontSize: 12),
+                    style: Style(width: 260, height: 40, fontSize: 12),
                     child: 'alpha beta gamma',
                   ),
                 ),

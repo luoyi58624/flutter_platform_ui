@@ -6,8 +6,8 @@ void main() {
   Widget host(Widget child) => WidgetsApp(
     color: Color(0xffffffff),
     builder: (_, _) => Overlay.wrap(
-      child: ElView(
-        style: ElStyle(alignment: .center),
+      child: Div(
+        style: Style(alignment: .center),
         child: child,
       ),
     ),
@@ -17,8 +17,8 @@ void main() {
 
   testWidgets('子菜单按分支覆盖样式，以自身内边距对齐首行，不影响同级菜单', (tester) async {
     const style = ElMenuStyle(
-      style: ElStyle(width: 248, fontSize: 13, padding: EdgeInsets.all(5)),
-      itemStyle: ElStyle(height: 26, alignment: Alignment.centerLeft),
+      style: Style(width: 248, fontSize: 13, padding: EdgeInsets.all(5)),
+      itemStyle: Style(height: 26, alignment: Alignment.centerLeft),
       leadingGap: 10,
       submenuOffset: Offset(4, 0),
     );
@@ -30,7 +30,7 @@ void main() {
             ElMenuItem(
               title: '打开方式',
               submenuStyle: ElMenuStyle(
-                style: ElStyle(width: 180, fontSize: 12, padding: EdgeInsets.all(8)),
+                style: Style(width: 180, fontSize: 12, padding: EdgeInsets.all(8)),
                 leadingPolicy: .none,
               ),
               children: [
@@ -67,7 +67,7 @@ void main() {
   });
 
   testWidgets('面板显式宽度撑满内容区，切换回 auto 或仅设上下限时按内容定宽', (tester) async {
-    Future<void> check(ElStyle style, double width) async {
+    Future<void> check(Style style, double width) async {
       await tester.pumpWidget(
         host(
           SizedBox(
@@ -88,12 +88,12 @@ void main() {
       expect(tester.getSize(find.byType(ElScroll)).width, width - 10);
     }
 
-    await check(const ElStyle(width: 248), 248);
-    await check(const ElStyle(maxWidth: 248), 70);
-    await check(const ElStyle(width: '50%'), 200);
-    await check(const ElStyle(width: 'auto'), 70);
-    await check(const ElStyle(minWidth: 120), 120);
-    await check(const ElStyle(maxWidth: 50), 50);
+    await check(const Style(width: 248), 248);
+    await check(const Style(maxWidth: 248), 70);
+    await check(const Style(width: '50%'), 200);
+    await check(const Style(width: 'auto'), 70);
+    await check(const Style(minWidth: 120), 120);
+    await check(const Style(maxWidth: 50), 50);
   });
 
   testWidgets('定宽菜单跳过标题固有宽度测量，窄面板仍为标题保留 24', (tester) async {
@@ -103,8 +103,8 @@ void main() {
       host(
         ElMenu(
           style: const ElMenuStyle(
-            style: ElStyle(width: 120, padding: EdgeInsets.all(5)),
-            itemStyle: ElStyle(padding: EdgeInsets.symmetric(horizontal: 10)),
+            style: Style(width: 120, padding: EdgeInsets.all(5)),
+            itemStyle: Style(padding: EdgeInsets.symmetric(horizontal: 10)),
             minShortcutWidth: 100,
           ),
           items: [ElMenuItem(title: title, shortcut: ElShortcut.copy, trailing: '›')],
@@ -112,7 +112,7 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byWidget(title)).width, 24);
-    final shortcut = find.byWidgetPredicate((w) => w is ElView && w.child == ElShortcut.copy.label);
+    final shortcut = find.byWidgetPredicate((w) => w is Div && w.child == ElShortcut.copy.label);
     expect(tester.getSize(shortcut).width, 50);
   });
 
@@ -162,7 +162,7 @@ void main() {
               ),
             ],
           ),
-          child: ElView(style: ElStyle(width: 80, height: 30)),
+          child: Div(style: Style(width: 80, height: 30)),
         ),
       ),
     );

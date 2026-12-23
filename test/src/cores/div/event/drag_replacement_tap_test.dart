@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElCancelEventHandler, ElEvent, ElEventConfig, ElEventHandler;
+import 'package:base_ui/base_ui.dart' show CancelEventHandler, Event, EventConfig, EventHandler;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
@@ -168,7 +168,7 @@ void main() {
     final entry = BoxHitTestEntry(box, Offset.zero);
     final phases = <String>[];
 
-    final dispatcher = EventDispatcher(box)..event = ElEvent(onTap: (_) => phases.add('old:tap'));
+    final dispatcher = EventDispatcher(box)..event = Event(onTap: (_) => phases.add('old:tap'));
     addTearDown(dispatcher.dispose);
 
     _dispatch(dispatcher, entry, _touchDown(pointer: 1));
@@ -393,7 +393,7 @@ void main() {
         phases,
         onDragStart: (_) {
           phases.add('old:dragStart');
-          dispatcher.event = ElEvent(onTap: (_) => phases.add('replacement:tap'));
+          dispatcher.event = Event(onTap: (_) => phases.add('replacement:tap'));
         },
       );
     addTearDown(dispatcher.dispose);
@@ -627,19 +627,19 @@ void main() {
   });
 }
 
-ElEvent _dragEvent(
+Event _dragEvent(
   String prefix,
   List<String> phases, {
-  ElEventHandler? onTap,
-  ElEventHandler? onPointerMove,
-  ElEventHandler? onPointerUp,
-  ElCancelEventHandler? onPointerCancel,
-  ElEventHandler? onDragStart,
+  EventHandler? onTap,
+  EventHandler? onPointerMove,
+  EventHandler? onPointerUp,
+  CancelEventHandler? onPointerCancel,
+  EventHandler? onDragStart,
   double dragStartDistance = 12,
   bool includeLongPress = true,
 }) {
-  return ElEvent(
-    config: ElEventConfig(longPressDelay: const Duration(milliseconds: 30), dragStartDistance: dragStartDistance),
+  return Event(
+    config: EventConfig(longPressDelay: const Duration(milliseconds: 30), dragStartDistance: dragStartDistance),
 
     onPointerMove: onPointerMove,
     onPointerUp: onPointerUp,

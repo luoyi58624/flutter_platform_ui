@@ -25,8 +25,8 @@ const _headKey = ValueKey('head');
 const _tailKey = ValueKey('tail');
 
 Widget _host(Widget child) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: child,
   ),
 );
@@ -38,10 +38,10 @@ Widget _editor(
   bool obscure = false,
   double height = 40,
   bool selectionExtendToLineEnd = false,
-}) => ElView(
-  style: ElStyle(width: 300, height: height),
-  child: ElView(
-    style: ElStyle(fontSize: 10, color: Color(0xff000000)),
+}) => Div(
+  style: Style(width: 300, height: height),
+  child: Div(
+    style: Style(fontSize: 10, color: Color(0xff000000)),
     child: readOnly && !obscure
         ? controller.editor(
             readOnly: readOnly,
@@ -67,9 +67,9 @@ Widget _document(ElSelectionController outer, Widget editor) => ElDocsSelection(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const ElView(key: _headKey, child: 'head text'),
+      const Div(key: _headKey, child: 'head text'),
       editor,
-      const ElView(key: _tailKey, child: 'tail text'),
+      const Div(key: _tailKey, child: 'tail text'),
     ],
   ),
 );
@@ -146,7 +146,7 @@ void main() {
         Column(
           children: [
             _editor(editor, readOnly: false, focusNode: focus),
-            const ElView(style: ElStyle(height: 300)),
+            const Div(style: Style(height: 300)),
             _editor(other, readOnly: false, focusNode: otherFocus),
           ],
         ),
@@ -157,7 +157,7 @@ void main() {
     editor.selectAll();
     await tester.pump();
     final selection = editor.selection;
-    final menu = find.byWidgetPredicate((w) => w is ElView && w.semantics?.properties.role == SemanticsRole.menu);
+    final menu = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.role == SemanticsRole.menu);
     Future<void> open() async {
       await tester.tapAt(
         _editorAt(tester, const Offset(16, 5)),
@@ -194,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(menu, findsNothing);
     expect(otherFocus.hasFocus, isTrue);
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('文档随返回转场同帧重挂时保留两个编辑器的范围，实际移除时注销', (tester) async {
@@ -213,9 +213,9 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
-            return ElView(
+            return Div(
               key: ValueKey(generation),
-              style: ElStyle(transform: ElTransform.translate(48.0 * generation, 0)),
+              style: Style(transform: Transform.translate(48.0 * generation, 0)),
               child: ElDocsSelection(
                 key: stage,
                 controller: outer,
@@ -224,7 +224,7 @@ void main() {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (showEditors) _editor(readOnly),
-                    const ElView(key: _headKey, child: 'head text'),
+                    const Div(key: _headKey, child: 'head text'),
                     if (showEditors) _editor(editable, readOnly: false),
                   ],
                 ),
@@ -290,7 +290,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
       expect(_scope(tester).documentSelection, isNull);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('端点所在行滚出视口并被回收后照常全选、复制、拖选', (tester) async {
@@ -319,7 +319,7 @@ void main() {
       final range = _scope(tester).documentSelection!;
       expect(range.end - range.start, 4, reason: '在当前可见行重新拖选');
       expect(range.start, greaterThan(0));
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('单独使用：在正文里拖选建立文档选区，不改写编辑器选区', (tester) async {
@@ -333,7 +333,7 @@ void main() {
       expect(editable.selection.isCollapsed, isTrue);
       await _pressCommand(tester, LogicalKeyboardKey.keyC);
       expect(clipboard(), 'line-one\nline');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('只读不能写：按键与粘贴都不改变正文', (tester) async {
@@ -354,7 +354,7 @@ void main() {
       await tester.pump();
       expect(editable.text, 'fixed');
       expect(tester.testTextInput.hasAnyClients, isFalse);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('并入外层文档：外层起手拖入只读编辑器，选中部分正文', (tester) async {
@@ -369,7 +369,7 @@ void main() {
       expect(outer.text, 'head text\nline-one\nline');
       expect(_scope(tester).documentSelection, const TextRange(start: 0, end: 13));
       expect(editable.selection.isCollapsed, isTrue);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('并入外层文档：编辑器内起手由外层处理，可以拖出到外层内容', (tester) async {
@@ -386,7 +386,7 @@ void main() {
       expect(outer.text, 'two\ntail text');
       expect(_scope(tester).documentSelection, const TextRange(start: 14, end: 17));
       expect(focusNode.hasFocus, isTrue, reason: '按在编辑器上，焦点留在编辑器');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('并入外层文档：编辑器持焦时 Ctrl+A 只选中编辑器全文，Ctrl+C 复制全文，Esc 清除', (tester) async {
@@ -416,7 +416,7 @@ void main() {
       await _mouseClicks(tester, tester.getCenter(find.byKey(_headKey)), 1);
       await _pressCommand(tester, LogicalKeyboardKey.keyA);
       expect(outer.text, 'head text\n$text\ntail text');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('并入外层文档：双击选词、三击选整行', (tester) async {
@@ -431,7 +431,7 @@ void main() {
       await _mouseClicks(tester, _editorAt(tester, const Offset(15, 15)), 3);
       expect(outer.text, 'line-two');
       expect(_scope(tester).documentSelection, const TextRange(start: 9, end: 17));
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     for (final clicks in [1, 2, 3]) {
@@ -493,7 +493,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 150));
         expect(scroll.offset, stopped);
         expect(editable.selection.isCollapsed, isTrue);
-        await tester.pumpWidget(const ElView());
+        await tester.pumpWidget(const Div());
       });
     }
 
@@ -522,7 +522,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 550));
       await _mouseDrag(tester, origin, end);
       expect(outer.hasSelection, isTrue);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('按词拖选时替换同长度源码，后续移动不会把旧词边界套给新内容', (tester) async {
@@ -549,7 +549,7 @@ void main() {
       await tester.pump();
       expect(_scope(tester).documentSelection, isNull);
       expect(outer.text, isNull);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('Shift 点击从上次单击的位置扩选并可反向越过它', (tester) async {
@@ -567,7 +567,7 @@ void main() {
       await _mouseClicks(tester, at(1), 1);
       expect(outer.text, 'lpha ');
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('只读密码编辑器的复制内容是等长掩码', (tester) async {
@@ -582,7 +582,7 @@ void main() {
       expect(outer.text, isNot(contains('secret')));
       await outer.copy();
       expect(clipboard(), isNot(contains('secret')));
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('正文被替换后撤下文档选区', (tester) async {
@@ -601,7 +601,7 @@ void main() {
       expect(_scope(tester).documentSelection, isNull);
       expect(outer.text, isNot(contains('line-')));
       expect(outer.text, isNot(contains('replaced')));
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('切换只读与可编辑后，正文保持参与外层文档全选', (tester) async {
@@ -636,7 +636,7 @@ void main() {
       outer.selectAll();
       await tester.pump();
       expect(outer.text, 'head text\nline-one\nline-two\ntail text');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
   });
 
@@ -667,7 +667,7 @@ void main() {
       expect(editable.value, inputValue);
       expect(editable.hasActiveImeComposition, isTrue);
       expect(focus.hasFocus, isTrue);
-      await tester.pumpWidget(const ElView(style: ElStyle(width: 0, height: 0)));
+      await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
     });
 
     testWidgets('编辑器内起手拖出编辑器只改编辑器自己的选区，外层文档不受影响', (tester) async {
@@ -692,7 +692,7 @@ void main() {
       expect(outer.hasSelection, isFalse, reason: '内部出不去');
       expect(_scope(tester).documentSelection, isNull);
       await mouse.up();
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('可编辑正文上触摸滚动保留文档选区，长按选词接管选区', (tester) async {
@@ -704,15 +704,15 @@ void main() {
       addTearDown(scroll.dispose);
       await tester.pumpWidget(
         _host(
-          ElView(
-            style: ElStyle(height: 160),
+          Div(
+            style: Style(height: 160),
             child: ElScroll(
               controller: scroll,
               children: [
                 Column(
                   children: [
                     _document(outer, _editor(editable, readOnly: false, height: 120)),
-                    const ElView(style: ElStyle(height: 400)),
+                    const Div(style: Style(height: 400)),
                   ],
                 ),
               ],
@@ -743,7 +743,7 @@ void main() {
       expect(outer.text, isNull);
       expect(editable.selection.textInside(editable.text), 'alpha');
       await hold.up();
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('从两侧拖到输入框内部停在边界，跨过才选中整个当前值', (tester) async {
@@ -789,7 +789,7 @@ void main() {
         await _pressCommand(tester, LogicalKeyboardKey.keyC);
         expect(clipboard(), ['head text', if (value.isNotEmpty) value, 'tail text'].join('\n'));
       }
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('可编辑的密码正文不参与外层文档全选', (tester) async {
@@ -804,7 +804,7 @@ void main() {
       expect(_scope(tester).documentSelection, isNull);
       await _mouseDrag(tester, _editorAt(tester, const Offset(4, 5)), _editorAt(tester, const Offset(65, 5)));
       expect(outer.text, isNull, reason: '密码框接管本地拖选后也要撤下页面高亮');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('另一个浮层的可编辑正文不会加入锚点所在的文档', (tester) async {
@@ -819,11 +819,11 @@ void main() {
             controller: outer,
             child: OverlayPortal(
               controller: overlay,
-              overlayChildBuilder: (context) => ElView(
-                style: ElStyle(alignment: Alignment.bottomLeft),
+              overlayChildBuilder: (context) => Div(
+                style: Style(alignment: Alignment.bottomLeft),
                 child: _editor(editable, readOnly: false),
               ),
-              child: const ElView(child: 'page text'),
+              child: const Div(child: 'page text'),
             ),
           ),
         ),
@@ -835,7 +835,7 @@ void main() {
       await tester.pump();
       expect(outer.text, 'page text');
       expect(_scope(tester).documentSelection, isNull);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('右键命中外层文档高亮时，编辑器保留自己的光标、文档负责复制', (tester) async {
@@ -866,7 +866,7 @@ void main() {
       expect(find.byType(ElMenu), findsOneWidget);
       await _pressCommand(tester, LogicalKeyboardKey.keyC);
       expect(clipboard(), outer.text);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
   });
 
@@ -903,7 +903,7 @@ void main() {
       expect(newline.rects.single.left, closeTo(40, 0.01));
       expect(newline.rects.single.right, lines[0].size.width);
       expect(lines[0].selectionBands(const TextSelection.collapsed(offset: 2)), isNull);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('编辑选区在正文下方画成一条连续路径，行本身不再逐行铺底', (tester) async {
@@ -944,7 +944,7 @@ void main() {
       for (final line in lines) {
         expect(line, isNot(paints..rect(color: color)), reason: '编辑选区不再由行逐行拼接');
       }
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('编辑器自成绘制边界：光标闪烁只重绘光标叠层，选区变化才重绘色带', (tester) async {
@@ -975,7 +975,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500), EnginePhase.layout);
       expect(layout.debugNeedsPaint, isFalse);
       await tester.pump();
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
   });
 
@@ -1005,7 +1005,7 @@ void main() {
       expect(participantRange(tester, _editors), TextRange(start: 0, end: text.length));
       await _pressCommand(tester, LogicalKeyboardKey.keyC);
       expect(clipboard(), 'head text\n$text\ntail text');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('输入框：文档有选区时在框内点击确认后清除文档选区，仅按下不清除', (tester) async {
@@ -1037,7 +1037,7 @@ void main() {
       expect(participantRange(tester, find.byKey(_headKey)), isNull);
       expect(focus.hasFocus, isTrue);
       expect(editable.selection.isCollapsed, isTrue);
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
 
     testWidgets('文档拖过输入框：整体高亮并复制整个当前值；密码框跳过', (tester) async {
@@ -1059,10 +1059,10 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ElView(key: _headKey, child: 'head text'),
+                const Div(key: _headKey, child: 'head text'),
                 KeyedSubtree(key: inputKey, child: _editor(input, readOnly: false)),
                 KeyedSubtree(key: secretKey, child: _editor(secret, readOnly: false, obscure: true)),
-                const ElView(key: _tailKey, child: 'tail text'),
+                const Div(key: _tailKey, child: 'tail text'),
               ],
             ),
           ),
@@ -1084,7 +1084,7 @@ void main() {
       }
       expect(clipboard(), isNot(contains('secret')));
       expect(input.selection, localSelection, reason: '文档范围与输入框本地范围互不改写，页面拖选不能覆盖原有编辑选区');
-      await tester.pumpWidget(const ElView());
+      await tester.pumpWidget(const Div());
     });
   });
 }

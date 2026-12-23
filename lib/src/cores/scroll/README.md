@@ -5,8 +5,8 @@
 例如，在弹窗里限制正文的最大高度。父级允许收缩时，短内容只占实际高度，内容加上内边距超过 320 才需要滚动：
 
 ```dart
-ElView(
-  style: const ElStyle(maxHeight: 320),
+Div(
+  style: const Style(maxHeight: 320),
   child: ElScroll.single(
     padding: const EdgeInsets.all(16),
     child: Column(mainAxisSize: .min, children: fields),
@@ -178,7 +178,7 @@ ElSliverList.recycler(
 - 回收容器不干预子组件的状态过渡，换绑后的属性更新遵循组件自身的动画行为。
 - 事件回调在触发时读取 `index.value`；输入内容、展开状态和异步任务按业务记录保存。
 - `itemType` 区分不能互换结构的类型；`maxRecycledItems` 限制所有类型合计的空闲槽位，不含当前缓存窗口。
-- 把稳定的 `ValueListenable` 直接作为 `ElView.child`，纯文本换绑不经过 Widget 更新。
+- 把稳定的 `ValueListenable` 直接作为 `Div.child`，纯文本换绑不经过 Widget 更新。
 
 ## 文件分工
 

@@ -9,7 +9,7 @@ final controller = ElSelectionController();
 ElDocsSelection(
   controller: controller,
   onSelectionChanged: (text) => print(text ?? '选区清空'),
-  child: Column(children: [ElView(child: '第一段'), ElView(child: '第二段')]),
+  child: Column(children: [Div(child: '第一段'), Div(child: '第二段')]),
 );
 ```
 
@@ -21,15 +21,15 @@ ElDocsSelection(
 | controller.selectAll / clear / copy | 全选当前作用域、清除、复制纯文本 |
 | controller.addListener | 选区文本变化通知，解绑时移除 |
 
-`ElView` 文本、`ElText`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `ElDocsSelection`。
+`Div` 文本、`ElText`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `ElDocsSelection`。
 
 同一弹层里嵌套的 ElDocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
 
-在应用根部的 `ElStyle.onSelection` 声明 `bgColor` 和 `color`，正文和编辑器逐项继承选区颜色。`platform_ui` 的桌面预设底色为 `#3367D1`，字色为白色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
+在应用根部的 `Style.onSelection` 声明 `bgColor` 和 `color`，正文和编辑器逐项继承选区颜色。`platform_ui` 的桌面预设底色为 `#3367D1`，字色为白色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
 
 文档选中的显式换行或段落边界与编辑器一样，在行末补一个当前字体空格宽的窄色块；空行同样可见。RTL 文本向左延伸，不铺满整行，也不改动文字布局或复制结果。
 
-`ElTextResolver` 替换显示文本时，复制和高亮跟随译文。普通拖选参照浏览器对同一文本节点整串换字的处理：落在该节点内的端点分别移到偏移 0，其他端点不动。两端重合则高亮消失；跨段时，中间段的译文仍完整选中。全选命令作用于整个范围，译文变长也不会被旧长度截断。普通业务换字仍保留原选区偏移、按新长度裁剪。
+`TextResolver` 替换显示文本时，复制和高亮跟随译文。普通拖选参照浏览器对同一文本节点整串换字的处理：落在该节点内的端点分别移到偏移 0，其他端点不动。两端重合则高亮消失；跨段时，中间段的译文仍完整选中。全选命令作用于整个范围，译文变长也不会被旧长度截断。普通业务换字仍保留原选区偏移、按新长度裁剪。
 
 只读的 `ElEditableView` 作为一个整体参与文档选择，拖选可以从源码跨到相邻正文，复制可包含已经滚出视口的行。页面拖过普通输入框或全选时，高亮并复制整个当前输入值。在输入框内起手可以选择和复制部分文字。鼠标按住拖出 Web 应用后，页面会继续滚动，松开即停止。
 
@@ -110,8 +110,8 @@ class ReadingComponents extends ElComponents {
 
   @override
   ElFloatingToolbarBuilder get floatingToolbarBuilder =>
-      (context, items, {required isAbove}) => ElView(
-        style: const ElStyle(bgColor: Color(0xff242424), userSelect: .none),
+      (context, items, {required isAbove}) => Div(
+        style: const Style(bgColor: Color(0xff242424), userSelect: .none),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -129,7 +129,7 @@ class ReadingComponents extends ElComponents {
     return Button(
       disabled: run == null,
       onTap: run == null ? null : (_) => run(),
-      style: ElStyle(
+      style: Style(
         padding: const EdgeInsets.all(12),
         color: const Color(0xffffffff),
         opacity: run == null ? .4 : 1,
@@ -155,8 +155,8 @@ Widget readingPage(Widget page) => ElComponentProvider(
 
 ```dart
 final controller = ElBoxSelectionController();
-ElView(
-  style: ElStyle(width: 320, height: 240),
+Div(
+  style: Style(width: 320, height: 240),
   child: ElBoxSelection(
     controller: controller,
     onSelectionChanged: (change) => print('选中 ${change.selectedCount} 项'),
@@ -164,8 +164,8 @@ ElView(
       for (final id in ['a', 'b', 'c'])
         ElBoxSelectable(
           value: id,
-          style: ElStyle(padding: EdgeInsets.all(12)),
-          selectedStyle: ElStyle(bgColor: Color(0x553b82f6)),
+          style: Style(padding: EdgeInsets.all(12)),
+          selectedStyle: Style(bgColor: Color(0x553b82f6)),
           child: ElText(id),
         ),
     ]),

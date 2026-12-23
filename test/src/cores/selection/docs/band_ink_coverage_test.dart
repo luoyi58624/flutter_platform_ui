@@ -16,7 +16,7 @@ import '../support/el_test_app.dart';
 /// 字符 advance 边界（跨字形从中间切开，与 Chrome 一致）。
 
 void main() {
-  Future<ElRenderView> pumpText(
+  Future<RenderDiv> pumpText(
     WidgetTester tester, {
     required double lineHeight,
     double fontSize = 56,
@@ -24,11 +24,11 @@ void main() {
   }) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: ElView(
-          style: ElStyle(alignment: .topLeft),
+        home: Div(
+          style: Style(alignment: .topLeft),
           child: ElDocsSelection(
-            child: ElView(
-              style: ElStyle(fontSize: fontSize, lineHeight: lineHeight),
+            child: Div(
+              style: Style(fontSize: fontSize, lineHeight: lineHeight),
               child: child ?? 'My py Components',
             ),
           ),
@@ -36,7 +36,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    return tester.allRenderObjects.whereType<ElRenderView>().firstWhere((r) => (r.content as TextEngine?) != null);
+    return tester.allRenderObjects.whereType<RenderDiv>().firstWhere((r) => (r.content as TextEngine?) != null);
   }
 
   testWidgets('lineHeight 0.8（墨迹出行盒）：带 = 行盒 ∪ 内容区，垂直盖住墨迹且放行出节点盒', (tester) async {
@@ -110,8 +110,8 @@ void main() {
       lineHeight: 0.8,
       child: const [
         'My ',
-        ElView(
-          style: ElStyle(color: Color(0xff61afef)),
+        Div(
+          style: Style(color: Color(0xff61afef)),
           child: 'py',
         ),
         ' Components',

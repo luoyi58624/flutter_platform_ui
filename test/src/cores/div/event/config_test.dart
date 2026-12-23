@@ -3,7 +3,7 @@ import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  tearDown(() => ElEvent.defaultConfig = const ElEventConfig());
+  tearDown(() => Event.defaultConfig = const EventConfig());
 
   testWidgets('长按按设备筛选，未匹配时保留同一节点的点击', (tester) async {
     final calls = <String>[];
@@ -11,9 +11,9 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: ElView(
-            event: ElEvent(
-              config: ElEventConfig(longPressDevices: devices),
+          child: Div(
+            event: Event(
+              config: EventConfig(longPressDevices: devices),
               onLongPress: (_) => calls.add('longPress'),
               onTap: (_) => calls.add('tap'),
             ),
@@ -28,7 +28,7 @@ void main() {
 
     await hold(.mouse);
     expect(calls, ['longPress'], reason: '默认保留鼠标长按');
-    ElEvent.defaultConfig = const ElEventConfig(longPressDevices: {.touch});
+    Event.defaultConfig = const EventConfig(longPressDevices: {.touch});
     await hold(.mouse);
     await hold(.touch);
     await hold(.mouse, devices: {.mouse});
@@ -41,14 +41,14 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          event: ElEvent(
-            config: const ElEventConfig(longPressDelay: Duration(milliseconds: 100)),
+        child: Div(
+          event: Event(
+            config: const EventConfig(longPressDelay: Duration(milliseconds: 100)),
             onLongPress: (_) => calls.add('parent'),
           ),
-          child: ElView(
-            event: ElEvent(
-              config: const ElEventConfig(longPressDevices: {.touch}, longPressDelay: Duration.zero),
+          child: Div(
+            event: Event(
+              config: const EventConfig(longPressDevices: {.touch}, longPressDelay: Duration.zero),
               onLongPress: (_) => calls.add('child'),
               onTap: (_) => calls.add('tap'),
             ),
@@ -66,21 +66,18 @@ void main() {
 
   testWidgets('移动取消较早的长按后，余下候选仍按最初按下时间识别，相同延迟一起冒泡', (tester) async {
     final calls = <String>[];
-    const outer = ElEventConfig(longPressDelay: Duration(milliseconds: 150));
-    ElEvent.defaultConfig = const ElEventConfig(longPressCancelDistance: 3);
+    const outer = EventConfig(longPressDelay: Duration(milliseconds: 150));
+    Event.defaultConfig = const EventConfig(longPressCancelDistance: 3);
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          event: ElEvent(config: outer.copyWith(longPressCancelDistance: 10), onLongPress: (_) => calls.add('outer')),
-          child: ElView(
-            event: ElEvent(
-              config: outer.copyWith(longPressCancelDistance: 10),
-              onLongPress: (_) => calls.add('middle'),
-            ),
-            child: ElView(
-              event: ElEvent(
-                config: const ElEventConfig(longPressDelay: Duration(milliseconds: 50)),
+        child: Div(
+          event: Event(config: outer.copyWith(longPressCancelDistance: 10), onLongPress: (_) => calls.add('outer')),
+          child: Div(
+            event: Event(config: outer.copyWith(longPressCancelDistance: 10), onLongPress: (_) => calls.add('middle')),
+            child: Div(
+              event: Event(
+                config: const EventConfig(longPressDelay: Duration(milliseconds: 50)),
                 onLongPress: (_) => calls.add('inner'),
               ),
             ),
@@ -98,7 +95,7 @@ void main() {
   });
 
   testWidgets('局部非 null 配置覆盖全局，未设置的配置逐字段回退', (tester) async {
-    ElEvent.defaultConfig = const ElEventConfig(
+    Event.defaultConfig = const EventConfig(
       doubleTapInterval: Duration(milliseconds: 80),
       dragDevices: {PointerDeviceKind.mouse},
     );
@@ -107,21 +104,21 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: const ElStyle(width: 200, height: 200),
-          event: ElEvent(
-            config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 200)),
+        child: Div(
+          style: const Style(width: 200, height: 200),
+          event: Event(
+            config: const EventConfig(doubleTapInterval: Duration(milliseconds: 200)),
             onDoubleTap: (_) => doubles++,
             onDragStart: (_) => drags++,
           ),
         ),
       ),
     );
-    await tester.tap(find.byType(ElView));
+    await tester.tap(find.byType(Div));
     await tester.pump(const Duration(milliseconds: 120));
-    await tester.tap(find.byType(ElView));
+    await tester.tap(find.byType(Div));
     expect(doubles, 1);
-    final gesture = await tester.startGesture(tester.getCenter(find.byType(ElView)));
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(Div)));
     await gesture.moveBy(const Offset(60, 0));
     await gesture.up();
     expect(drags, 0, reason: '局部没有 dragDevices，应继承全局的鼠标白名单');
@@ -132,10 +129,10 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: const ElStyle(width: 200, height: 200),
-          event: ElEvent(
-            config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 40)),
+        child: Div(
+          style: const Style(width: 200, height: 200),
+          event: Event(
+            config: const EventConfig(doubleTapInterval: Duration(milliseconds: 40)),
             onTap: (_) => taps++,
             onDoubleTap: (_) {},
           ),
@@ -143,7 +140,7 @@ void main() {
       ),
     );
     try {
-      await tester.tap(find.byType(ElView));
+      await tester.tap(find.byType(Div));
       expect(taps, 0);
       await tester.pump(const Duration(milliseconds: 39));
       expect(taps, 0);
@@ -161,38 +158,38 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: const ElStyle(width: 200, height: 200),
-          event: ElEvent(
-            config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 40)),
+        child: Div(
+          style: const Style(width: 200, height: 200),
+          event: Event(
+            config: const EventConfig(doubleTapInterval: Duration(milliseconds: 40)),
             onTap: (_) => taps++,
             onDoubleTap: (_) => doubles++,
           ),
         ),
       ),
     );
-    await tester.tap(find.byType(ElView));
+    await tester.tap(find.byType(Div));
     await tester.pump(const Duration(milliseconds: 20));
-    await tester.tap(find.byType(ElView));
+    await tester.tap(find.byType(Div));
     await tester.pumpAndSettle();
     expect((taps, doubles), (0, 1));
   }, timeout: const Timeout(Duration(seconds: 1)));
 
   testWidgets('ignoreDoubleTapDelay 全局配置在调用时读取', (tester) async {
     var taps = 0;
-    final event = ElEvent(
-      config: const ElEventConfig(doubleTapInterval: Duration(milliseconds: 40)),
+    final event = Event(
+      config: const EventConfig(doubleTapInterval: Duration(milliseconds: 40)),
       onTap: (_) => taps++,
       onDoubleTap: (_) {},
     );
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(style: const ElStyle(width: 200, height: 200), event: event),
+        child: Div(style: const Style(width: 200, height: 200), event: event),
       ),
     );
-    ElEvent.defaultConfig = const ElEventConfig(ignoreDoubleTapDelay: true);
-    await tester.tap(find.byType(ElView));
+    Event.defaultConfig = const EventConfig(ignoreDoubleTapDelay: true);
+    await tester.tap(find.byType(Div));
     expect(taps, 1);
     await tester.pump(const Duration(milliseconds: 40));
   }, timeout: const Timeout(Duration(seconds: 1)));
@@ -202,13 +199,13 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(
-          style: const ElStyle(width: 80, height: 80),
-          event: ElEvent(onTap: (_) => events.add('tap'), onDoubleTap: (_) => events.add('double')),
+        child: Div(
+          style: const Style(width: 80, height: 80),
+          event: Event(onTap: (_) => events.add('tap'), onDoubleTap: (_) => events.add('double')),
         ),
       ),
     );
-    final target = find.byType(ElView);
+    final target = find.byType(Div);
     await tester.tap(target);
     expect(events, isEmpty);
     await tester.pump(const Duration(milliseconds: 350));
@@ -221,21 +218,21 @@ void main() {
     expect(events, ['double']);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
-  testWidgets('已有 ElEvent 在读取时使用最新 defaultConfig，显式 false 不回退', (tester) async {
+  testWidgets('已有 Event 在读取时使用最新 defaultConfig，显式 false 不回退', (tester) async {
     var taps = 0;
-    final event = ElEvent(
-      config: const ElEventConfig(ignoreDoubleTapDelay: false),
+    final event = Event(
+      config: const EventConfig(ignoreDoubleTapDelay: false),
       onTap: (_) => taps++,
       onDoubleTap: (_) {},
     );
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ElView(style: const ElStyle(width: 200, height: 200), event: event),
+        child: Div(style: const Style(width: 200, height: 200), event: event),
       ),
     );
-    ElEvent.defaultConfig = const ElEventConfig(ignoreDoubleTapDelay: true, dragDevices: {});
-    await tester.tap(find.byType(ElView));
+    Event.defaultConfig = const EventConfig(ignoreDoubleTapDelay: true, dragDevices: {});
+    await tester.tap(find.byType(Div));
     expect(taps, 0);
     await tester.pump(const Duration(milliseconds: 350));
     expect(taps, 1);

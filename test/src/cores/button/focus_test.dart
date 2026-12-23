@@ -16,7 +16,7 @@ void main() {
     var presses = 0;
     await tester.pumpWidget(
       ElTestApp(
-        home: ElKeepFocus(
+        home: KeepFocus(
           child: Column(
             children: [
               ElEditableView(focusNode: first, autofocus: true, maxLine: 1),

@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart' show ElEvent, ElEventConfig;
+import 'package:base_ui/base_ui.dart' show Event, EventConfig;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
@@ -15,10 +15,10 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onTapUp: (event) {
           phases.add('old:tapUp');
-          dispatcher.event = ElEvent(onTap: (_) => phases.add('new:tap'));
+          dispatcher.event = Event(onTap: (_) => phases.add('new:tap'));
         },
         onTap: (_) => phases.add('old:tap'),
       );
@@ -39,10 +39,10 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerUp: (event) {
           phases.add('old:pointerUp');
-          dispatcher.event = ElEvent(onTapUp: (_) => phases.add('new:tapUp'), onTap: (_) => phases.add('new:tap'));
+          dispatcher.event = Event(onTapUp: (_) => phases.add('new:tapUp'), onTap: (_) => phases.add('new:tap'));
         },
         onTapUp: (_) => phases.add('old:tapUp'),
         onTap: (_) => phases.add('old:tap'),
@@ -63,12 +63,12 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onPointerMove: (event) {
           phases.add('old:pointerMove');
-          dispatcher.event = ElEvent(
-            config: ElEventConfig(dragStartDistance: 3),
+          dispatcher.event = Event(
+            config: EventConfig(dragStartDistance: 3),
             onDragStart: (_) => phases.add('new:dragStart'),
             onTap: (_) => phases.add('new:tap'),
           );
@@ -101,10 +101,10 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerCancel: (event) {
           phases.add('old:pointerCancel');
-          dispatcher.event = ElEvent(onTapCancel: (_) => phases.add('new:tapCancel'));
+          dispatcher.event = Event(onTapCancel: (_) => phases.add('new:tapCancel'));
         },
         onTapCancel: (_) => phases.add('old:tapCancel'),
       );
@@ -124,10 +124,10 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onTapCancel: (event) {
           phases.add('old:tapCancel');
-          dispatcher.event = ElEvent(onPointerPanZoomEnd: (_) => phases.add('new:pointerPanZoomEnd'));
+          dispatcher.event = Event(onPointerPanZoomEnd: (_) => phases.add('new:pointerPanZoomEnd'));
         },
         onPointerPanZoomStart: (_) => phases.add('old:pointerPanZoomStart'),
         onPointerPanZoomEnd: (_) => phases.add('old:pointerPanZoomEnd'),
@@ -150,12 +150,12 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onTapCancel: (event) {
           phases.add('old:tapCancel');
-          dispatcher.event = ElEvent(
-            config: ElEventConfig(dragStartDistance: 3),
+          dispatcher.event = Event(
+            config: EventConfig(dragStartDistance: 3),
             onDragStart: (_) => phases.add('new:dragStart'),
           );
         },
@@ -187,12 +187,12 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+      ..event = Event(
+        config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
         onPointerDown: (event) {
           phases.add('old:pointerDown');
-          dispatcher.event = ElEvent(
-            config: ElEventConfig(longPressDelay: Duration(milliseconds: 20)),
+          dispatcher.event = Event(
+            config: EventConfig(longPressDelay: Duration(milliseconds: 20)),
             onLongPress: (_) => phases.add('new:longPress'),
           );
         },
@@ -213,12 +213,12 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
-        config: ElEventConfig(dragStartDistance: 3),
+      ..event = Event(
+        config: EventConfig(dragStartDistance: 3),
         onDragStart: (_) => phases.add('old:dragStart'),
         onDragCancel: (event) {
           phases.add('old:dragCancel');
-          dispatcher.event = ElEvent(onScaleStart: (_) => phases.add('new:scaleStart'));
+          dispatcher.event = Event(onScaleStart: (_) => phases.add('new:scaleStart'));
         },
         onScaleStart: (_) => phases.add('old:scaleStart'),
       );
@@ -252,11 +252,11 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onForwardTapDown: (_) => phases.add('old:forwardTapDown'),
         onForwardTapUp: (event) {
           phases.add('old:forwardTapUp');
-          dispatcher.event = ElEvent(onForwardTap: (_) => phases.add('new:forwardTap'));
+          dispatcher.event = Event(onForwardTap: (_) => phases.add('new:forwardTap'));
         },
         onForwardTap: (_) => phases.add('old:forwardTap'),
       );
@@ -286,11 +286,11 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onSecondaryTapDown: (_) => phases.add('old:secondaryTapDown'),
         onSecondaryTapUp: (event) {
           phases.add('old:secondaryTapUp');
-          dispatcher.event = ElEvent(onSecondaryTap: (_) => phases.add('new:secondaryTap'));
+          dispatcher.event = Event(onSecondaryTap: (_) => phases.add('new:secondaryTap'));
         },
         onSecondaryTap: (_) => phases.add('old:secondaryTap'),
       );
@@ -322,11 +322,11 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onTertiaryTapDown: (_) => phases.add('old:tertiaryTapDown'),
         onTertiaryTapUp: (event) {
           phases.add('old:tertiaryTapUp');
-          dispatcher.event = ElEvent(onTertiaryTap: (_) => phases.add('new:tertiaryTap'));
+          dispatcher.event = Event(onTertiaryTap: (_) => phases.add('new:tertiaryTap'));
         },
         onTertiaryTap: (_) => phases.add('old:tertiaryTap'),
       );
@@ -357,11 +357,11 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onScaleStart: (_) => phases.add('old:scaleStart'),
         onScaleUpdate: (event) {
           phases.add('old:scaleUpdate');
-          dispatcher.event = ElEvent(onRotationUpdate: (_) => phases.add('new:rotationUpdate'));
+          dispatcher.event = Event(onRotationUpdate: (_) => phases.add('new:rotationUpdate'));
         },
         onRotationUpdate: (_) => phases.add('old:rotationUpdate'),
       );
@@ -388,14 +388,14 @@ void main() {
         if (identical(target, pair.parent)) return globalPosition;
         return target.globalToLocal(globalPosition);
       }
-      ..event = ElEvent(
+      ..event = Event(
         onPointerMove: (event) {
           childMoves++;
           event.consumeDelta(const Offset(4, 0));
         },
       );
     final parentDispatcher = EventDispatcher(pair.parent)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerMove: (event) {
           parentMoves++;
         },
@@ -425,10 +425,10 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerPanZoomStart: (event) {
           phases.add('old:pointerPanZoomStart');
-          dispatcher.event = ElEvent(
+          dispatcher.event = Event(
             onPointerPanZoomStart: (_) => phases.add('new:pointerPanZoomStart'),
             onPointerPanZoomUpdate: (_) => phases.add('new:pointerPanZoomUpdate'),
           );
@@ -453,10 +453,10 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerPanZoomUpdate: (event) {
           phases.add('old:pointerPanZoomUpdate');
-          dispatcher.event = ElEvent(onPointerPanZoomUpdate: (_) => phases.add('new:pointerPanZoomUpdate'));
+          dispatcher.event = Event(onPointerPanZoomUpdate: (_) => phases.add('new:pointerPanZoomUpdate'));
         },
       );
     addTearDown(dispatcher.dispose);
@@ -478,10 +478,10 @@ void main() {
     late final EventDispatcher dispatcher;
     final phases = <String>[];
     dispatcher = EventDispatcher(box)
-      ..event = ElEvent(
+      ..event = Event(
         onPointerPanZoomEnd: (event) {
           phases.add('old:pointerPanZoomEnd');
-          dispatcher.event = ElEvent(onPointerPanZoomEnd: (_) => phases.add('new:pointerPanZoomEnd'));
+          dispatcher.event = Event(onPointerPanZoomEnd: (_) => phases.add('new:pointerPanZoomEnd'));
         },
       );
     addTearDown(dispatcher.dispose);

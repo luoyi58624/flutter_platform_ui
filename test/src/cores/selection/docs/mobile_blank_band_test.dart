@@ -9,26 +9,26 @@ const _top = ValueKey('upper-line');
 const _bottom = ValueKey('lower-line');
 const _upperText = '一二三四五六七八九十';
 const _lowerText = '甲乙丙丁戊己庚辛壬癸';
-const _style = ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
+const _style = Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
 const _platforms = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
 
 Widget _host(ElSelectionController controller) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
-    child: ElView(
-      style: ElStyle(padding: const EdgeInsets.all(80)),
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
+    child: Div(
+      style: Style(padding: const EdgeInsets.all(80)),
       child: withSelectionProbe(
         SelectionProbeControls(),
         ElDocsSelection(
           controller: controller,
-          child: const ElView(
-            style: ElStyle(width: 360, height: 320),
+          child: const Div(
+            style: Style(width: 360, height: 320),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ElView(key: _top, style: _style, child: _upperText),
-                ElView(style: ElStyle(height: 80)),
-                ElView(key: _bottom, style: _style, child: _lowerText),
+                Div(key: _top, style: _style, child: _upperText),
+                Div(style: Style(height: 80)),
+                Div(key: _bottom, style: _style, child: _lowerText),
               ],
             ),
           ),

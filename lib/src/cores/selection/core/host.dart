@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -12,7 +13,7 @@ import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 
 import '../../../components/index.dart';
 import '../../../official_widgets.dart';
-import '../../div/index.dart';
+import '../../div/index.dart' hide Animation;
 import '../../image/index.dart' show ElImageView;
 import '../../magnifier/index.dart' show ElMagnifier;
 import '../../menu/index.dart';
@@ -61,7 +62,7 @@ class const SelectionHost({
     contextMenu: true,
   ),
   final Listenable? actionsListenable,
-  final ValueListenable<ElTransition?>? transitionListenable,
+  final ValueListenable<Transition?>? transitionListenable,
   final Object? tapRegionGroupId,
   final ValueChanged<bool>? onContextMenuChanged,
   final ValueChanged<({double start, double end})>? onHandleExtentsChanged,
@@ -110,7 +111,7 @@ class _SelectionHostState extends State<SelectionHost> {
       session.toolbarVisible &&
       session.dragInfoListenable.value == null &&
       !session.scrollActivityListenable.value;
-  ElTransition? get transition => widget.transitionListenable?.value;
+  Transition? get transition => widget.transitionListenable?.value;
   bool _permitted = true, _popped = false, _inTree = true, _pending = false, _usingOverlay = false;
   Listenable? _events;
   Timer? _exit;
@@ -297,7 +298,7 @@ class _SelectionHostState extends State<SelectionHost> {
   Widget _buildMenu(BuildContext context) => _themed((context) {
     final commands = _menu;
     final builder = menu;
-    if (commands == null || builder == null) return const ElView(style: ElStyle(width: 0, height: 0));
+    if (commands == null || builder == null) return const Div(style: Style(width: 0, height: 0));
     final above = ElPopup.watch(context)?.geometry?.direction == AxisDirection.up;
     return builder(context, commands.labels(context), isAbove: above);
   });
@@ -307,14 +308,14 @@ class _SelectionHostState extends State<SelectionHost> {
       (_bodyKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(global);
 
   Widget _chrome(BuildContext context) {
-    if (!_allowed) return const ElView(style: ElStyle(width: 0, height: 0));
+    if (!_allowed) return const Div(style: Style(width: 0, height: 0));
     return TapRegion(
       groupId: _group,
       child: _themed(
         (context) => RepaintBoundary(
           child: ValueListenableBuilder<int>(
             valueListenable: _feedbackChanges,
-            builder: (context, _, _) => _allowed ? _Overlay(this, key: ObjectKey(session)) : const ElView(),
+            builder: (context, _, _) => _allowed ? _Overlay(this, key: ObjectKey(session)) : const Div(),
           ),
         ),
       ),

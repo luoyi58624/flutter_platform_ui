@@ -35,10 +35,10 @@ void main() {
               Positioned(
                 left: 40,
                 top: 30,
-                child: ElView(
+                child: Div(
                   key: _box,
-                  semantics: ElSemantics(container: true, explicitChildNodes: true, label: 'box'),
-                  style: ElStyle(
+                  semantics: Semantics(container: true, explicitChildNodes: true, label: 'box'),
+                  style: Style(
                     width: 120,
                     height: 80,
                     margin: EdgeInsets.fromLTRB(margin, 12, 14, 16),
@@ -46,10 +46,10 @@ void main() {
                     direction: direction,
                     alignment: AlignmentDirectional.topStart,
                   ),
-                  child: ElView(
+                  child: Div(
                     key: _leaf,
-                    semantics: ElSemantics(container: true, label: 'leaf'),
-                    style: const ElStyle(width: 30, height: 20),
+                    semantics: Semantics(container: true, label: 'leaf'),
+                    style: const Style(width: 30, height: 20),
                   ),
                 ),
               ),
@@ -60,7 +60,7 @@ void main() {
           await tester.pumpWidget(tree(margin));
           final box = binding.expectSubmittedFields(tester, find.byKey(_box), {#label: 'box'});
           final leaf = binding.expectSubmittedFields(tester, find.byKey(_leaf), {#label: 'leaf'});
-          // 预期来自盒模型合同；getRect(ElView) 还包含 margin，不能直接当可见盒。
+          // 预期来自盒模型合同；getRect(Div) 还包含 margin，不能直接当可见盒。
           final expectedBox = Rect.fromLTWH(40 + margin, 42, 120, 80);
           final expectedLeaf = Rect.fromLTWH(expectedBox.left + (direction == .ltr ? 8 : 80), 48, 30, 20);
           expectSemanticsRect(binding.submittedRect(box.id), physicalSemanticsRect(tester, expectedBox));
@@ -86,21 +86,21 @@ void main() {
               Positioned(
                 left: 30,
                 top: 40,
-                child: ElView(
-                  style: ElStyle(transform: ElTransform.scale(scale), transformOrigin: Alignment.topLeft),
-                  child: ElView(
-                    semantics: container ? ElSemantics(container: true, explicitChildNodes: true) : null,
-                    style: ElStyle(
+                child: Div(
+                  style: Style(transform: Transform.scale(scale), transformOrigin: Alignment.topLeft),
+                  child: Div(
+                    semantics: container ? Semantics(container: true, explicitChildNodes: true) : null,
+                    style: Style(
                       width: 180,
                       height: 120,
                       padding: const EdgeInsets.all(10),
-                      transform: ElTransform.translate(shift, 7),
+                      transform: Transform.translate(shift, 7),
                       transformOrigin: Alignment.topLeft,
                     ),
-                    child: ElView(
+                    child: Div(
                       key: _leaf,
-                      semantics: ElSemantics(container: true, label: 'leaf'),
-                      style: const ElStyle(width: 40, height: 20),
+                      semantics: Semantics(container: true, label: 'leaf'),
+                      style: const Style(width: 40, height: 20),
                     ),
                   ),
                 ),
@@ -134,27 +134,27 @@ void main() {
               child: TestBox(
                 width: 100,
                 height: 80,
-                child: ElView(
-                  style: ElStyle(clipBehavior: .hardEdge),
+                child: Div(
+                  style: Style(clipBehavior: .hardEdge),
                   child: OverflowBox(
                     alignment: Alignment.topLeft,
                     minWidth: 160,
                     maxWidth: 160,
                     minHeight: 100,
                     maxHeight: 100,
-                    child: ElView(
-                      style: ElStyle(
+                    child: Div(
+                      style: Style(
                         width: 160,
                         height: 100,
-                        transform: ElTransform.translate(shift, 0),
+                        transform: Transform.translate(shift, 0),
                         transformOrigin: Alignment.topLeft,
                       ),
                       child: TestFrame(
                         alignment: Alignment.topLeft,
-                        child: ElView(
+                        child: Div(
                           key: _leaf,
-                          semantics: ElSemantics(container: true, label: 'clipped'),
-                          style: const ElStyle(width: 60, height: 40),
+                          semantics: Semantics(container: true, label: 'clipped'),
+                          style: const Style(width: 60, height: 40),
                         ),
                       ),
                     ),
@@ -187,10 +187,10 @@ void main() {
       Widget layer(String name, bool excluded) => Positioned(
         left: 50,
         top: 50,
-        child: ElView(
+        child: Div(
           key: ValueKey(name),
-          semantics: ElSemantics(container: true, label: name, exclude: excluded),
-          style: const ElStyle(width: 120, height: 80),
+          semantics: Semantics(container: true, label: name, exclude: excluded),
+          style: const Style(width: 120, height: 80),
         ),
       );
       Widget tree(bool reverse, bool excludeFront) => Directionality(

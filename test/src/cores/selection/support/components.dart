@@ -23,9 +23,9 @@ class TestComponents extends ElComponents {
   })
   get handleBuilder =>
       (context, {required direction, required stemLength, required color}) => (
-        child: ElView(
+        child: Div(
           key: const ValueKey('selection-handle-visual'),
-          style: ElStyle(bgColor: color),
+          style: Style(bgColor: color),
         ),
         size: const Size(20, 20),
         anchor: const Offset(10, 0),
@@ -37,13 +37,13 @@ class TestComponents extends ElComponents {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final item in items)
-            ElView(
-              style: const ElStyle(userSelect: .none),
-              event: ElEvent(onTap: (_) => item.onPressed?.call()),
-              semantics: ElSemantics(container: true, mergeDescendants: true, button: true, onTap: item.onPressed),
-              child: ElView(
-                style: ElStyle(width: 40, height: 32),
-                child: ElView(
+            Div(
+              style: const Style(userSelect: .none),
+              event: Event(onTap: (_) => item.onPressed?.call()),
+              semantics: Semantics(container: true, mergeDescendants: true, button: true, onTap: item.onPressed),
+              child: Div(
+                style: Style(width: 40, height: 32),
+                child: Div(
                   child: switch (item.title) {
                     'Copy' => '复制',
                     'Cut' => '剪切',

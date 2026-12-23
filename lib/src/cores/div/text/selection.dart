@@ -23,7 +23,7 @@ final class _TextSelectionAdapter extends SelectionContent {
       box: host,
       contentOf: () => this,
       styleOf: () => host.style,
-      participatesOf: () => _engine.rawChild != null && host.style?.userSelect != ElUserSelect.none,
+      participatesOf: () => _engine.rawChild != null && host.style?.userSelect != UserSelect.none,
       lastHitCursorOf: () => _showsSelectableTextCursor && _engine._lastHitIncludedTextContent,
       textDirectionOf: () => host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
       fallbackWidthOf: () => host.boxSize.width,
@@ -122,7 +122,7 @@ final class _TextSelectionAdapter extends SelectionContent {
       parent = parent!.parent;
     }
     // WidgetSpan 的直属文字属于同一段落，段尾由父段落统一表达。
-    return parent is! ElRenderView || parent.content is! TextEngine;
+    return parent is! RenderDiv || parent.content is! TextEngine;
   }
 
   /// 保留内联占位符与零宽字符偏移的原文字素边界。
@@ -316,7 +316,7 @@ final class _TextSelectionAdapter extends SelectionContent {
     return [for (final offset in offsets) ?_breakRect(offset, width, painter)];
   }
 
-  Rect? _breakRect(int offset, double width, TextPainter painter) {
+  Rect? _breakRect(int offset, double width, flutter.TextPainter painter) {
     final position = TextPosition(offset: offset);
     final caret = painter.getOffsetForCaret(position, Rect.zero);
     final height = painter.getFullHeightForCaret(position, Rect.zero);
@@ -377,7 +377,7 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   bool get _showsSelectableTextCursor =>
       (_participant?.hasEnabledSelectionRoot ?? false) &&
-      _engine._host!.style?.userSelect != ElUserSelect.none &&
+      _engine._host!.style?.userSelect != UserSelect.none &&
       selectionTextLength > 0;
 
   OnSelectionPaint _resolveSelectionPaint() => _engine._host?.resolveSelectionPaint() ?? OnSelectionPaint.empty;

@@ -1,6 +1,7 @@
 import 'dart:async' show Timer;
 import 'dart:math' as math;
 
+import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -10,15 +11,7 @@ import 'package:flutter/services.dart';
 import '../../official_widgets.dart';
 import '../../utils/haptics.dart' show ElTouchHaptics;
 import '../div/index.dart'
-    show
-        ElEvent,
-        ElEventConfig,
-        ElGestureDetails,
-        ElKeyEventDetails,
-        ElPointerEventDetails,
-        ElSemantics,
-        ElStyle,
-        ElView;
+    show Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style, Div;
 import '../selection/core/boundary.dart' show SelectionBarrier;
 import 'geometry.dart' show ElPopupGeometry;
 import 'hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
@@ -509,11 +502,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
     // 纯手动指针弹窗由宿主处理手势，不增加触发器布局、语义或命中层。
     if (widget._pointer && widget.triggers.isEmpty) return portal;
     // 让 OverlayPortal 的语义锚点独立于触发器，避免合并时丢失弹层的遍历父节点。
-    return ElView(
-      semantics: ElSemantics(container: true, explicitChildNodes: true),
-      event: _triggerEvent(),
-      child: portal,
-    );
+    return Div(semantics: Semantics(container: true, explicitChildNodes: true), event: _triggerEvent(), child: portal);
   }
 
   Widget _layoutPanel(BuildContext context, _Panel panel, Rect target, Rect viewport) {
@@ -594,13 +583,13 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
         );
       }
     }
-    return ElView(
-      style: ElStyle(pointerEvents: interactive ? .auto : .none),
+    return Div(
+      style: Style(pointerEvents: interactive ? .auto : .none),
       child: ExcludeFocus(
         excluding: !active || (!_open && _pointer?._holdingFocus != true),
-        child: ElView(
+        child: Div(
           key: panel.key,
-          semantics: ElSemantics(exclude: !interactive),
+          semantics: Semantics(exclude: !interactive),
           event: interactive ? _panelEvent(dismiss) : null,
           child: content,
         ),

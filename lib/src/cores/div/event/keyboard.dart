@@ -15,7 +15,7 @@ extension _KeyboardEvents on EventDispatcher {
   }
 
   /// 重复限流只为实际订阅的键盘输入建立记录，释放或失焦后回收。
-  void _deliverKey(ElKeyEventDetails details) {
+  void _deliverKey(KeyEventDetails details) {
     final input = details.originalEvent;
     final handler = switch (input) {
       KeyDownEvent() => _event?.onKeyDown,
@@ -50,14 +50,14 @@ extension _KeyboardEvents on EventDispatcher {
   }
 
   /// 沿渲染祖先链冒泡，用于键盘与焦点。
-  void _bubbleUp(ElEventDetails details, {bool? focused}) {
+  void _bubbleUp(EventDetails details, {bool? focused}) {
     for (RenderObject? render = _render; render != null; render = render.parent) {
       final target = render == _render ? this : EventDispatcher._hosts[render];
       if (target == null || target != this && (!render.attached || !target._live)) continue;
-      if (details is ElKeyEventDetails) {
+      if (details is KeyEventDetails) {
         target._deliverKey(details);
         if (target != this) target._pruneKeyboard();
-      } else if (details is ElFocusEventDetails) {
+      } else if (details is FocusEventDetails) {
         if (target != this) details.localPosition = target._local(details.globalPosition, details);
         if (focused == false) target._keyboard?.repeats?.clear();
         target._pruneKeyboard();
@@ -76,7 +76,7 @@ extension _KeyboardEvents on EventDispatcher {
   /// 沿当前渲染祖先链派发焦点变化。
   void _notifyFocusChanged(
     bool focused, {
-    ElFocusReason reason = .programmatic,
+    FocusReason reason = .programmatic,
     Offset? globalPosition,
     Offset? localPosition,
   }) {
@@ -84,7 +84,7 @@ extension _KeyboardEvents on EventDispatcher {
     if (!focused) _releaseKeys();
     if (globalPosition != null) _position = globalPosition;
     _bubbleUp(
-      ElFocusEventDetails(
+      FocusEventDetails(
         globalPosition: _position,
         localPosition: localPosition ?? _focusPosition ?? _local(_position),
         focusReason: reason,
@@ -104,7 +104,7 @@ extension _KeyboardEvents on EventDispatcher {
   }
 
   /// 先配对按压，再冒泡原始按键，最后才决定是否派发默认点击。
-  ElKeyEventDetails? _notifyKeyEvent(KeyEvent event) {
+  KeyEventDetails? _notifyKeyEvent(KeyEvent event) {
     if (!_live || !_render.attached) return null;
     final key = event.physicalKey;
     var tap = _keyboard?.held?[key];
@@ -129,7 +129,7 @@ extension _KeyboardEvents on EventDispatcher {
       _endKeyTap(tap, event);
     }
     if (!_live || !_render.attached) return null;
-    final details = ElKeyEventDetails(event);
+    final details = KeyEventDetails(event);
     _bubbleUp(details);
     if (cancelledSpace) details.preventDefault();
     // 回调内失焦、禁用或换掉激活策略后，旧按压不能再完成点击。
@@ -142,7 +142,7 @@ extension _KeyboardEvents on EventDispatcher {
 
   /// Enter 首按激活；空格按下时保留默认动作的否决结果，配对抬起时才激活。
   /// 两者都消费按住期间的重复键，但不会把重复键转换为点击。
-  void _activateKey(_KeyTap tap, ElKeyEventDetails details) {
+  void _activateKey(_KeyTap tap, KeyEventDetails details) {
     final event = details.originalEvent;
     if (event is KeyUpEvent && !tap.onRelease) return;
     if (identical(event, tap.down)) tap.prevented = details.defaultPrevented;
@@ -153,7 +153,7 @@ extension _KeyboardEvents on EventDispatcher {
     _Route._bubble(
       tap.targets,
       (e) => e.onTap,
-      (host) => ElTapEventDetails(
+      (host) => TapEventDetails(
         originalEvent: event,
         globalPosition: _position,
         localPosition: host._local(_position),
@@ -163,8 +163,8 @@ extension _KeyboardEvents on EventDispatcher {
     );
   }
 
-  ElTapEventDetails _keyTap(KeyEvent event) =>
-      ElTapEventDetails(originalEvent: event, globalPosition: _position, localPosition: _local(_position));
+  TapEventDetails _keyTap(KeyEvent event) =>
+      TapEventDetails(originalEvent: event, globalPosition: _position, localPosition: _local(_position));
 
   /// 键盘按压与原始按键分别冒泡。先记录当前节点，回调同步失焦时只取消已到达的部分。
   void _startKeyTap(_KeyTap tap) {

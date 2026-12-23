@@ -146,11 +146,11 @@ class _ExpandFrameState extends State<_ExpandFrame> {
     final remaining = reduced ? 0.0 : 1 - progress.value;
     final blocked = transition is PopupLayoutTiming ? !animation.isCompleted : progress.value < .9;
     final shift = delta * remaining;
-    return ElView(
-      style: ElStyle(
+    return Div(
+      style: Style(
         pointerEvents: blocked ? .none : .auto,
         opacity: progress.value,
-        transform: ElTransform.matrix(
+        transform: Transform.matrix(
           1 - (1 - start.width) * remaining,
           0,
           0,

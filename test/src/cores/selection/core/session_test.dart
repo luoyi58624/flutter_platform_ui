@@ -57,11 +57,11 @@ class _Backend implements SelectionBackend {
   void clearSelection() {}
 }
 
-ElPointerEventDetails _pointer(PointerEvent event) =>
-    ElPointerEventDetails(originalEvent: event, globalPosition: event.position, localPosition: event.localPosition);
+PointerEventDetails _pointer(PointerEvent event) =>
+    PointerEventDetails(originalEvent: event, globalPosition: event.position, localPosition: event.localPosition);
 
-ElTapEventDetails _tap(PointerEvent event) =>
-    ElTapEventDetails(originalEvent: event, globalPosition: event.position, localPosition: event.localPosition);
+TapEventDetails _tap(PointerEvent event) =>
+    TapEventDetails(originalEvent: event, globalPosition: event.position, localPosition: event.localPosition);
 
 void _startDrag(SelectionSession session) {
   const down = PointerDownEvent(
@@ -73,7 +73,7 @@ void _startDrag(SelectionSession session) {
   session.events.onPointerDown!(_pointer(down));
   session.events.onTapDown!(_tap(down));
   session.events.onDragStart!(
-    ElDragEventDetails(
+    DragEventDetails(
       globalPosition: const Offset(30, 10),
       localPosition: const Offset(30, 10),
       originalEvent: const PointerMoveEvent(
@@ -133,7 +133,7 @@ void main() {
           session.hideChrome();
           expect(session.mobileChromeListenable.value, false);
           expect(session.toolbarVisibleListenable.value, false);
-          return const ElView();
+          return const Div();
         },
       ),
     );
@@ -155,7 +155,7 @@ void main() {
           session.showChrome();
           session.contextMenuOpen = true;
           session.contentChanged();
-          return const ElView();
+          return const Div();
         },
       ),
     );

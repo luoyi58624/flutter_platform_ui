@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/div/render/view.dart' show ViewRenderTestAccess;
+import 'package:base_ui/src/cores/div/render/div.dart' show ViewRenderTestAccess;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';
@@ -13,14 +13,14 @@ Widget _host(Widget child, {bool enabled = true, bool forceFrames = false}) => D
   ),
 );
 
-Widget _loop(Key key) => ElView(
+Widget _loop(Key key) => Div(
   key: key,
-  style: ElStyle(
+  style: Style(
     width: 20,
     height: 20,
     animation: [
-      ElAnimation(
-        keyframes: {0: ElStyle(opacity: 0.2), 100: ElStyle(opacity: 0.8)},
+      Animation(
+        keyframes: {0: Style(opacity: 0.2), 100: Style(opacity: 0.8)},
         animationDuration: Duration(seconds: 1),
         animationIterationCount: double.infinity,
         animationTimingFunction: Curves.linear,
@@ -46,11 +46,11 @@ void main() {
     await tester.pumpWidget(_host(child));
     await tester.pump(Duration(milliseconds: 80));
     expect(tester.binding.transientCallbackCount, 1);
-    expect(tester.renderObject<ElRenderView>(find.byKey(key)).committedResolvedStyle.box.opacity, greaterThan(0.2));
+    expect(tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle.box.opacity, greaterThan(0.2));
     await tester.pumpWidget(TestBox());
   });
 
-  testWidgets('El 无限关键帧隐藏后持续静止且不需要重建原有 ElView', (tester) async {
+  testWidgets('El 无限关键帧隐藏后持续静止且不需要重建原有 Div', (tester) async {
     final child = _loop(GlobalKey());
     await tester.pumpWidget(_host(child));
     await tester.pump(Duration(milliseconds: 20));
@@ -66,20 +66,20 @@ void main() {
 
   testWidgets('El 有限过渡静音期间时间流逝，恢复首帧提交最终值', (tester) async {
     final key = GlobalKey();
-    Widget view(double opacity) => ElView(
+    Widget view(double opacity) => Div(
       key: key,
-      style: ElStyle(
+      style: Style(
         width: 20,
         height: 20,
         opacity: opacity,
-        transition: [ElTransition.all(Duration(milliseconds: 200), Curves.linear)],
+        transition: [Transition.all(Duration(milliseconds: 200), Curves.linear)],
       ),
     );
     await tester.pumpWidget(_host(view(1)));
     final changed = view(0.2);
     await tester.pumpWidget(_host(changed));
     await tester.pump(Duration(milliseconds: 40));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.hasActiveAnimationsForTest, isTrue);
     await tester.pumpWidget(_host(changed, enabled: false));
     await tester.pump(Duration(seconds: 1));
@@ -105,7 +105,7 @@ void main() {
     );
     await tester.pumpWidget(tree(true));
     await tester.pump(Duration(milliseconds: 20));
-    final render = tester.renderObject<ElRenderView>(find.byKey(key));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
     await tester.pumpWidget(tree(false));
     await tester.pump(Duration(milliseconds: 20));
     expect(tester.renderObject(find.byKey(key)), same(render));
@@ -130,7 +130,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpWidget(tree(ElView(style: ElStyle(width: 20, height: 20))));
+    await tester.pumpWidget(tree(Div(style: Style(width: 20, height: 20))));
     expect(_hasListeners(notifier), isFalse);
     await tester.pumpWidget(tree(_loop(GlobalKey())));
     expect(_hasListeners(notifier), isTrue);

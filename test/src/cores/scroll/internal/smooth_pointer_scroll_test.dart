@@ -20,7 +20,7 @@ void main() {
           controller: controller,
           viewportBuilder: (_, offset) => Viewport(
             offset: offset,
-            slivers: [const SliverToBoxAdapter(child: ElView(style: ElStyle(height: 2000)))],
+            slivers: [const SliverToBoxAdapter(child: Div(style: Style(height: 2000)))],
           ),
         ),
       ),

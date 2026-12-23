@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/el_test_app.dart';
 
 Widget _host(ElSelectionController selection, ValueNotifier<List<Widget>> children) => ElTestApp(
-  home: ElView(
-    style: ElStyle(alignment: Alignment.topLeft),
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
     child: ElDocsSelection(
       controller: selection,
       child: ValueListenableBuilder<List<Widget>>(
@@ -21,12 +21,12 @@ void main() {
   testWidgets('全选后展开和重新展开，选区补入两个端点之间的只读代码', (tester) async {
     const codeText = 'one\ntwo';
     final selection = ElSelectionController();
-    final before = ElView(key: ValueKey('before'), child: 'before');
-    final after = ElView(key: ValueKey('after'), child: 'after');
-    final preview = ElView(
+    final before = Div(key: ValueKey('before'), child: 'before');
+    final after = Div(key: ValueKey('after'), child: 'after');
+    final preview = Div(
       key: const ValueKey('preview'),
-      style: ElStyle(width: 200, height: 60),
-      child: ElView(child: codeText),
+      style: Style(width: 200, height: 60),
+      child: Div(child: codeText),
     );
     final children = ValueNotifier<List<Widget>>([before, after]);
     addTearDown(selection.dispose);
@@ -48,7 +48,7 @@ void main() {
     children.value = [before, preview, after];
     await tester.pumpAndSettle();
     expect(selection.text, 'before\n$codeText\nafter');
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
   });
 
   testWidgets('嵌套全选后只补入原选区两端之间的新成员', (tester) async {
@@ -97,9 +97,9 @@ void main() {
         key: const ValueKey('section'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          ElView(
+          Div(
             key: firstKey,
-            style: ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem'),
+            style: Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem'),
             child: 'first',
           ),
           if (!appendToParagraph) const ElText('body'),
@@ -107,14 +107,14 @@ void main() {
             valueListenable: expanded,
             builder: (_, show, _) {
               if (appendToParagraph) return ElText(show ? 'body\n\nextra details' : 'body');
-              return show ? const ElText('extra details') : const ElView(style: ElStyle(width: 0, height: 0));
+              return show ? const ElText('extra details') : const Div(style: Style(width: 0, height: 0));
             },
           ),
         ],
       );
-      final last = ElView(
+      final last = Div(
         key: lastKey,
-        style: ElStyle(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem'),
+        style: Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem'),
         child: 'latest',
       );
       final children = ValueNotifier<List<Widget>>([section, last]);
@@ -199,8 +199,8 @@ void main() {
 
   testWidgets('替换节点只移除其旧选区，仍挂载的相邻节点保持选中', (tester) async {
     final selection = ElSelectionController();
-    final keep = ElView(key: ValueKey('keep'), child: 'keep');
-    final children = ValueNotifier<List<Widget>>([ElView(key: ValueKey('old'), child: 'old'), keep]);
+    final keep = Div(key: ValueKey('keep'), child: 'keep');
+    final children = ValueNotifier<List<Widget>>([Div(key: ValueKey('old'), child: 'old'), keep]);
     addTearDown(selection.dispose);
     addTearDown(children.dispose);
     await tester.pumpWidget(_host(selection, children));
@@ -209,7 +209,7 @@ void main() {
     await tester.pump();
     expect(selection.text, 'old\nkeep');
 
-    children.value = [ElView(key: ValueKey('new'), child: 'new'), keep];
+    children.value = [Div(key: ValueKey('new'), child: 'new'), keep];
     await tester.pumpAndSettle();
     expect(selection.text, 'keep');
     expect(selection.hasSelection, isTrue);
@@ -217,7 +217,7 @@ void main() {
 
   testWidgets('全部销毁后清空快照，新挂载节点不继承历史全选', (tester) async {
     final selection = ElSelectionController();
-    final children = ValueNotifier<List<Widget>>([ElView(key: ValueKey('old'), child: 'old')]);
+    final children = ValueNotifier<List<Widget>>([Div(key: ValueKey('old'), child: 'old')]);
     addTearDown(selection.dispose);
     addTearDown(children.dispose);
     await tester.pumpWidget(_host(selection, children));
@@ -229,7 +229,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selection.text, isNull);
 
-    children.value = [ElView(key: ValueKey('new'), child: 'new')];
+    children.value = [Div(key: ValueKey('new'), child: 'new')];
     await tester.pumpAndSettle();
     expect(selection.text, isNull);
     selection.selectAll();

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/view_test_api.dart';
 
-class _DamageHost extends ElRenderView {
+class _DamageHost extends RenderDiv {
   int layouts = 0;
   int paints = 0;
 
@@ -22,7 +22,7 @@ class _DamageHost extends ElRenderView {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('字段行为与实际 damage 路由', () {
-    for (final (field, layouts, paints, inherited) in <(ElTransitionField, int, int, bool)>[
+    for (final (field, layouts, paints, inherited) in <(TransitionField, int, int, bool)>[
       (.color, 0, 1, true),
       (.fontSize, 1, 0, true),
       (.cursor, 0, 0, true),

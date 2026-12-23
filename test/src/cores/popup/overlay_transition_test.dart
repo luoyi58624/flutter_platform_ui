@@ -9,7 +9,7 @@ void main() {
         duration: const Duration(milliseconds: 100),
         builder: (_, controller) {
           expect(controller.isCompleted, isTrue);
-          return const ElView();
+          return const Div();
         },
       ),
     );
@@ -25,7 +25,7 @@ void main() {
         reverseDuration: Duration(milliseconds: reverseMs),
         builder: (_, controller) {
           animation = controller;
-          return const ElView();
+          return const Div();
         },
       ),
     );
@@ -43,7 +43,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(animation.value, closeTo(.75, .001));
-    await tester.pumpWidget(const ElView());
+    await tester.pumpWidget(const Div());
     await closing;
     expect(second.remaining, Duration.zero);
   });

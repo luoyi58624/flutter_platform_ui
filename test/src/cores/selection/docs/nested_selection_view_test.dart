@@ -21,8 +21,8 @@ Widget _app(Widget child) {
   return ElTestApp(
     home: Directionality(
       textDirection: TextDirection.ltr,
-      child: ElView(
-        style: ElStyle(alignment: Alignment.topLeft),
+      child: Div(
+        style: Style(alignment: Alignment.topLeft),
         child: child,
       ),
     ),
@@ -47,7 +47,7 @@ Widget _nested({
     controller: inner,
     enabled: innerEnabled,
     onSelectionChanged: onInnerSelectionChanged,
-    child: const ElView(child: 'bravo two', key: _innerKey),
+    child: const Div(child: 'bravo two', key: _innerKey),
   );
   return ElDocsSelection(
     enabled: outerEnabled,
@@ -56,9 +56,9 @@ Widget _nested({
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const ElView(child: 'alpha one', key: _outerTopKey),
+        const Div(child: 'alpha one', key: _outerTopKey),
         wrapInner?.call(innerRoot) ?? innerRoot,
-        const ElView(child: 'charlie three', key: _outerBottomKey),
+        const Div(child: 'charlie three', key: _outerBottomKey),
       ],
     ),
   );
@@ -72,7 +72,7 @@ List<RenderSelectionView> _roots(WidgetTester tester) {
 
 /// 按 key 取文本参与者的当前选区 range。
 TextRange? _rangeOf(WidgetTester tester, Key key) {
-  final render = tester.renderObject<ElRenderView>(find.byKey(key));
+  final render = tester.renderObject<RenderDiv>(find.byKey(key));
   return selectionParticipantOf(render)?.currentSelectionRange;
 }
 
@@ -355,8 +355,8 @@ void main() {
         _nested(
           outer: outer,
           inner: inner,
-          wrapInner: (child) => ElView(
-            style: ElStyle(width: 200, height: 30),
+          wrapInner: (child) => Div(
+            style: Style(width: 200, height: 30),
             child: ElTestOverlay(child: child),
           ),
         ),
@@ -387,21 +387,21 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(child: 'alpha one', key: _outerTopKey),
+              const Div(child: 'alpha one', key: _outerTopKey),
               ElDocsSelection(
                 controller: inner,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const ElView(child: 'bravo two', key: _innerKey),
+                    const Div(child: 'bravo two', key: _innerKey),
                     ElDocsSelection(
                       controller: deep,
-                      child: const ElView(child: 'delta four', key: _deepKey),
+                      child: const Div(child: 'delta four', key: _deepKey),
                     ),
                   ],
                 ),
               ),
-              const ElView(child: 'charlie three', key: _outerBottomKey),
+              const Div(child: 'charlie three', key: _outerBottomKey),
             ],
           ),
         ),
@@ -444,7 +444,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
-            return _nested(outer: outer, inner: inner, wrapInner: (child) => showInner ? child : const ElView());
+            return _nested(outer: outer, inner: inner, wrapInner: (child) => showInner ? child : const Div());
           },
         ),
       ),
@@ -508,13 +508,13 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(child: 'alpha one', key: _outerTopKey),
+              const Div(child: 'alpha one', key: _outerTopKey),
               ElDocsSelection(
                 controller: inner,
                 onSelectionChanged: innerChanges.add,
-                child: const ElView(child: 'bravo two', key: _innerKey),
+                child: const Div(child: 'bravo two', key: _innerKey),
               ),
-              const ElView(child: 'charlie three', key: _outerBottomKey),
+              const Div(child: 'charlie three', key: _outerBottomKey),
             ],
           ),
         ),
@@ -624,11 +624,11 @@ void main() {
       addTearDown(outer.dispose);
       addTearDown(inner.dispose);
       addTearDown(scroll.dispose);
-      const style = ElStyle(fontSize: 20, lineHeight: 1);
+      const style = Style(fontSize: 20, lineHeight: 1);
       await tester.pumpWidget(
         _app(
-          ElView(
-            style: ElStyle(width: 400, height: 200),
+          Div(
+            style: Style(width: 400, height: 200),
             child: ElDocsSelection(
               verticalAutoScrollBeltExtent: outerBelt,
 
@@ -636,7 +636,7 @@ void main() {
               child: ElScroll(
                 controller: scroll,
                 children: [
-                  const ElView(key: _outerTopKey, style: style, child: 'alpha one'),
+                  const Div(key: _outerTopKey, style: style, child: 'alpha one'),
                   ElDocsSelection(
                     verticalAutoScrollBeltExtent: innerBelt,
 
@@ -645,11 +645,11 @@ void main() {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (var i = 0; i < 4; i++) ElView(key: ValueKey('inner-$i'), style: style, child: 'inner-$i'),
+                        for (var i = 0; i < 4; i++) Div(key: ValueKey('inner-$i'), style: style, child: 'inner-$i'),
                       ],
                     ),
                   ),
-                  for (var i = 0; i < 40; i++) ElView(style: style, child: 'tail-$i'),
+                  for (var i = 0; i < 40; i++) Div(style: style, child: 'tail-$i'),
                 ],
               ),
             ),
@@ -682,7 +682,7 @@ void main() {
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     addTearDown(scroll.dispose);
-    const style = ElStyle(fontSize: 20, lineHeight: 1);
+    const style = Style(fontSize: 20, lineHeight: 1);
     await tester.pumpWidget(
       _app(
         ElDocsSelection(
@@ -691,9 +691,9 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ElView(key: _outerTopKey, style: style, child: 'alpha one'),
-              ElView(
-                style: ElStyle(width: 300, height: 100),
+              const Div(key: _outerTopKey, style: style, child: 'alpha one'),
+              Div(
+                style: Style(width: 300, height: 100),
                 child: ElDocsSelection(
                   controller: inner,
                   child: ElScroll.sliver(
@@ -701,13 +701,13 @@ void main() {
                     slivers: [
                       ElSliverList.builder(
                         itemCount: 50,
-                        itemBuilder: (_, i) => ElView(key: ValueKey('item-$i'), style: style, child: 'item-$i'),
+                        itemBuilder: (_, i) => Div(key: ValueKey('item-$i'), style: style, child: 'item-$i'),
                       ),
                     ],
                   ),
                 ),
               ),
-              const ElView(key: _outerBottomKey, style: style, child: 'charlie three'),
+              const Div(key: _outerBottomKey, style: style, child: 'charlie three'),
             ],
           ),
         ),
@@ -751,7 +751,7 @@ void main() {
     const toc1 = Key('toc-1');
     const toc2 = Key('toc-2');
     const copyButton = Key('copy-button');
-    const body = ElStyle(fontSize: 20, lineHeight: 1);
+    const body = Style(fontSize: 20, lineHeight: 1);
     final clipboard = mockClipboard(tester);
     final page = ElSelectionController();
     final preview = ElSelectionController();
@@ -761,8 +761,8 @@ void main() {
     var copies = 0;
     await tester.pumpWidget(
       _app(
-        ElView(
-          style: ElStyle(width: 640, height: 400),
+        Div(
+          style: Style(width: 640, height: 400),
           child: ElDocsSelection(
             controller: page,
             child: Row(
@@ -774,19 +774,19 @@ void main() {
                       ElSliverList(
                         stretch: true,
                         children: [
-                          const ElView(key: intro, style: body, child: 'intro text'),
+                          const Div(key: intro, style: body, child: 'intro text'),
                           // 代码预览：自带文档根，只读代码视图 + 不可选的复制按钮。
                           ElDocsSelection(
                             controller: preview,
                             child: Stack(
                               children: [
-                                ElView(
-                                  style: ElStyle(padding: const EdgeInsets.only(top: 22)),
-                                  child: ElView(
-                                    style: ElStyle(height: 100),
-                                    child: ElView(
+                                Div(
+                                  style: Style(padding: const EdgeInsets.only(top: 22)),
+                                  child: Div(
+                                    style: Style(height: 100),
+                                    child: Div(
                                       key: const ValueKey('source'),
-                                      style: const ElStyle(fontFamily: 'Ahem', fontSize: 10, lineHeight: 1),
+                                      style: const Style(fontFamily: 'Ahem', fontSize: 10, lineHeight: 1),
                                       child: code,
                                     ),
                                   ),
@@ -794,30 +794,30 @@ void main() {
                                 Positioned(
                                   top: 2,
                                   right: 8,
-                                  child: ElView(
+                                  child: Div(
                                     key: copyButton,
-                                    style: const ElStyle(fontSize: 10, lineHeight: 1, userSelect: ElUserSelect.none),
-                                    event: ElEvent(onTap: (_) => copies++),
+                                    style: const Style(fontSize: 10, lineHeight: 1, userSelect: UserSelect.none),
+                                    event: Event(onTap: (_) => copies++),
                                     child: '复制代码',
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const ElView(key: next, style: body, child: 'next paragraph'),
+                          const Div(key: next, style: body, child: 'next paragraph'),
                         ],
                       ),
                     ],
                   ),
                 ),
-                ElView(
-                  style: ElStyle(width: 160),
+                Div(
+                  style: Style(width: 160),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
-                      ElView(key: toc1, style: body, child: 'toc one'),
-                      ElView(key: toc2, style: body, child: 'toc two'),
+                      Div(key: toc1, style: body, child: 'toc one'),
+                      Div(key: toc2, style: body, child: 'toc two'),
                     ],
                   ),
                 ),

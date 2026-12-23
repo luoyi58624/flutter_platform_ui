@@ -92,7 +92,7 @@ void main() {
     expect(events, isEmpty);
     popup.currentState!.open(position: const Offset(100, 100));
     await tester.pumpAndSettle();
-    expect(find.byWidgetPredicate((w) => w is ElView && w.child == (apple ? '⌘C' : 'Ctrl+C')), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == (apple ? '⌘C' : 'Ctrl+C')), findsOneWidget);
     await chord(tester, other, LogicalKeyboardKey.keyC);
     await chord(tester, modifier, LogicalKeyboardKey.keyX);
     expect(events, ['打开']);

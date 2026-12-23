@@ -5,28 +5,28 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const taskbar = Key('taskbar');
   const window = Key('window');
-  const fill = ElStyle(width: '100%', height: '100%');
-  final background = find.byWidgetPredicate((w) => w is ElView && w.style?.bgColor == const Color(0xff0078d7));
+  const fill = Style(width: '100%', height: '100%');
+  final background = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == const Color(0xff0078d7));
 
   Widget desktop() => Directionality(
     textDirection: TextDirection.ltr,
     child: Win10Layout(
       wallpaper: null,
-      taskbar: const ElView(key: taskbar, style: fill),
+      taskbar: const Div(key: taskbar, style: fill),
       windows: const [
         Positioned.fill(
-          child: ElView(
+          child: Div(
             key: window,
-            style: ElStyle(pointerEvents: .none),
+            style: Style(pointerEvents: .none),
           ),
         ),
       ],
       desktop: Win10DesktopGrid(
         trailing: const [
-          ElView(key: ValueKey(9), style: fill),
-          ElView(key: ValueKey(10), style: fill),
+          Div(key: ValueKey(9), style: fill),
+          Div(key: ValueKey(10), style: fill),
         ],
-        children: List.generate(9, (i) => ElView(key: ValueKey(i), style: fill)),
+        children: List.generate(9, (i) => Div(key: ValueKey(i), style: fill)),
       ),
     ),
   );
@@ -35,10 +35,10 @@ void main() {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
-        child: Win10Layout(desktop: ElView(), taskbar: ElView()),
+        child: Win10Layout(desktop: Div(), taskbar: Div()),
       ),
     );
-    final image = tester.widget<ElView>(background).style!.backgroundImage!;
+    final image = tester.widget<Div>(background).style!.backgroundImage!;
     expect(image.image, const AssetImage('assets/desktop.jpg'));
     expect(image.fit, BoxFit.cover);
     expect(tester.getSize(background), tester.getSize(find.byType(Win10Layout)));
@@ -69,7 +69,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 250);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(desktop());
-    expect(tester.widget<ElView>(background).style!.backgroundImage, isNull);
+    expect(tester.widget<Div>(background).style!.backgroundImage, isNull);
     expect(tester.getTopLeft(find.byKey(const ValueKey(9))), const Offset(304, 104));
     final last = find.byKey(const ValueKey(10));
     expect(tester.getTopLeft(last).dx, 380);
