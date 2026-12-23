@@ -53,6 +53,9 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
   Div get _view => widget as Div;
   RenderDiv get _renderView => renderObject as RenderDiv;
 
+  /// 提交给渲染节点的样式。派生组件可在挂载和更新时合并自身声明与环境值。
+  Style? get widgetStyle => _view.style;
+
   @override
   BuildContext get context => this;
 

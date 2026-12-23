@@ -83,7 +83,7 @@ class Div extends RenderObjectWidget {
   RenderObjectElement createElement() => DivElement(this);
 
   // 只为使用物理单位的盒子订阅缩放变化，跨屏时即使样式是 const 也能重绘。
-  void _syncPhysicalPixels(BuildContext context, RenderDiv render) {
+  void _syncPhysicalPixels(BuildContext context, RenderDiv render, Style? style) {
     if (style?.options?.physicalPixels == true) {
       render.syncDecorationPixelRatio(MediaQuery.maybeDevicePixelRatioOf(context));
     }
@@ -92,8 +92,9 @@ class Div extends RenderObjectWidget {
   @override
   RenderDiv createRenderObject(BuildContext context) {
     final element = context as DivElement;
+    final style = element.widgetStyle;
     final render = RenderDiv(style: style, event: event, semantics: semantics, disabled: disabled, selected: selected);
-    _syncPhysicalPixels(context, render);
+    _syncPhysicalPixels(context, render, style);
     // 首次级联留到 attach，此处只记录样式变体实际订阅的明暗与断点位。
     render.syncEnvironmentStates(EnvironmentStates.read(element, style));
     render.bindElementHost(element);
@@ -105,7 +106,8 @@ class Div extends RenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderDiv renderObject) {
     final element = context as DivElement;
     BuildDependencyPhase.withOrigin(element, () {
-      _syncPhysicalPixels(context, renderObject);
+      final style = element.widgetStyle;
+      _syncPhysicalPixels(context, renderObject, style);
       renderObject.updateWidgetConfiguration(
         styleParent: StyleDependencyScope.maybeHostOf(element),
         style: style,

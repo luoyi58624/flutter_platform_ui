@@ -5,6 +5,7 @@ import '../../../official_widgets.dart' show WidgetSpan;
 import '../style/style.dart';
 
 import '../style/resolved/style.dart';
+import 'icon_span.dart' show FontIconSpan;
 
 /// Style 与 Flutter 文本样式之间的转换。
 abstract final class TextStyleAdapter {
@@ -60,9 +61,12 @@ abstract final class TextStyleAdapter {
     TextStyle parent, {
     bool bold = false,
     TextStyle? spacing,
+    InheritedBox? icons,
     Color? selected,
     bool overlay = false,
   }) {
+    // 图标不继承正文的粗体、行高和字距；选区覆盖层复用已解析的图标。
+    if (span is FontIconSpan) return icons == null ? span : span.resolve(icons);
     var style = parent.merge(span.style);
     if (bold) style = style.copyWith(fontWeight: FontWeight.bold);
     final textSpacing = spacing != null && span.runtimeType == TextSpan ? spacing : null;
@@ -76,7 +80,10 @@ abstract final class TextStyleAdapter {
       text: span.text,
       style: output,
       children: span.children
-          ?.map((child) => resolveSpan(child, style, spacing: textSpacing, selected: selected, overlay: overlay))
+          ?.map(
+            (child) =>
+                resolveSpan(child, style, spacing: textSpacing, icons: icons, selected: selected, overlay: overlay),
+          )
           .toList(),
       recognizer: span.recognizer,
       mouseCursor: span.mouseCursor,

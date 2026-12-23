@@ -1,20 +1,23 @@
 import '../../official_widgets.dart';
 
+import '../div/element/element.dart' show DivElement;
 import '../div/icon/engine.dart' show VectorIconData;
 import '../div/index.dart' show Div;
 import '../div/style/style.dart' show Style, TextOptions;
+import '../div/text/icon_span.dart' show FontIconSpan;
 import 'loader.dart' show IconLoader;
 
 part 'platform_icon.dart';
 
 /// 字体图标、[Icon.iconify] 名称图标或 [Icon.svg] 内联矢量图标。
 ///
-/// 图标占用居中的正方形，尺寸和颜色通过 iconSize / iconColor 独立继承。
+/// 独立图标占用居中的正方形，尺寸和颜色通过 iconSize / iconColor 独立继承。
+/// 混排时普通字体图标直接参与文字基线排版，矢量图标与文字中线对齐。
 /// 默认不随系统文字缩放。旋转动画可由 `LoadingWidget` 提供。
-class Icon extends StatelessWidget {
+class Icon extends Div {
   /// 绘制字体图标，例如 `Icon(Icons.home)`。传 null 仅保留尺寸。
   const Icon(
-    this.child, {
+    IconData? child, {
     super.key,
     this.size,
     this.color,
@@ -25,7 +28,7 @@ class Icon extends StatelessWidget {
     this.fontWeight,
     this.textDirection,
     this.applyTextScaling = false,
-    this.style,
+    super.style,
   }) : name = null,
        svgSource = null,
        loader = null,
@@ -36,7 +39,8 @@ class Icon extends StatelessWidget {
        assert(fill == null || (fill >= 0 && fill <= 1)),
        assert(weight == null || (weight > 0 && weight < double.infinity)),
        assert(grade == null || (grade > double.negativeInfinity && grade < double.infinity)),
-       assert(opticalSize == null || (opticalSize > 0 && opticalSize < double.infinity));
+       assert(opticalSize == null || (opticalSize > 0 && opticalSize < double.infinity)),
+       super(child: child);
 
   /// 按 `图标集:图标名` 加载图标，例如 `const Icon.iconify('mdi:home')`。
   /// 未指定 [loader] 时，优先复用 el_gen:icons 打包的同名图标。
@@ -48,12 +52,11 @@ class Icon extends StatelessWidget {
     this.textDirection,
     this.matchTextDirection = false,
     this.applyTextScaling = false,
-    this.style,
+    super.style,
     this.placeholder,
     this.error,
     this.loader,
   }) : svgSource = null,
-       child = null,
        fill = null,
        weight = null,
        grade = null,
@@ -71,12 +74,11 @@ class Icon extends StatelessWidget {
     this.textDirection,
     this.matchTextDirection = false,
     this.applyTextScaling = false,
-    this.style,
+    super.style,
     this.placeholder,
     this.error,
   }) : name = null,
        loader = null,
-       child = null,
        fill = null,
        weight = null,
        grade = null,
@@ -85,7 +87,8 @@ class Icon extends StatelessWidget {
        assert(size == null || (size >= 0 && size < double.infinity));
 
   /// 字体字形，仅默认构造使用。
-  final IconData? child;
+  @override
+  IconData? get child => super.child as IconData?;
 
   /// Iconify 名称，仅 [Icon.iconify] 使用。
   final String? name;
@@ -134,53 +137,91 @@ class Icon extends StatelessWidget {
   /// 是否随系统文字缩放，同时调整字形和占位，默认关闭。
   final bool applyTextScaling;
 
-  /// 附加样式（hover 变体等，merge 在图标通道之上）
-  final Style? style;
+  /// 字体图标的可变轴不继承正文设置。
+  List<FontVariation> get _variations => [
+    if (fill != null) FontVariation('FILL', fill!),
+    if (weight != null) FontVariation('wght', weight!),
+    if (grade != null) FontVariation('GRAD', grade!),
+    if (opticalSize != null) FontVariation('opsz', opticalSize!),
+  ];
 
   @override
-  Widget build(BuildContext context) {
-    final scaler = applyTextScaling
-        ? MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling
-        : TextScaler.noScaling;
-    final source = name ?? svgSource;
-    if (source != null) {
-      final resolved = Style(
-        iconSize: size,
-        iconColor: color,
-        alignment: .center,
-        widthFactor: 1,
-        heightFactor: 1,
-        direction: textDirection,
-      ).merge(style);
-      return Div(
-        style: resolved,
-        child: VectorIconData(
-          svgSource != null ? IconLoader.svg(source.trim()) : IconLoader.iconify(source.trim(), loader: loader),
-          pixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? View.maybeOf(context)?.devicePixelRatio ?? 1,
-          matchTextDirection: matchTextDirection,
-          fallbackDirection: matchTextDirection ? Directionality.maybeOf(context) : null,
-          scaler: resolved.textOptions?.textScaler ?? scaler,
-          placeholder: placeholder,
-          error: error,
-        ),
+  RenderObjectElement createElement() => _IconElement(this);
+}
+
+/// 仅供混排内核调用。镜像、节点身份和盒模型不能由单个字体字形表达。
+extension InlineIcon on Icon {
+  /// 无法压成单个字形时保留完整的 Div 节点。
+  FontIconSpan? toFontSpan() {
+    final glyph = child;
+    if (glyph == null || key != null || glyph.matchTextDirection) return null;
+    final s = style;
+    if (s != null) {
+      final glyphStyle = Style(
+        iconSize: s.iconSize,
+        iconColor: s.iconColor,
+        fontWeight: s.fontWeight,
+        fontVariationSettings: s.fontVariationSettings,
+        textShadow: s.textShadow,
       );
+      if (s != glyphStyle) return null;
     }
-    return Div(
-      style: Style(
-        iconSize: size,
-        iconColor: color,
-        alignment: .center,
-        direction: textDirection,
-        fontWeight: fontWeight ?? .normal,
-        textOptions: TextOptions(textScaler: scaler),
-        fontVariationSettings: [
-          if (fill != null) FontVariation('FILL', fill!),
-          if (weight != null) FontVariation('wght', weight!),
-          if (grade != null) FontVariation('GRAD', grade!),
-          if (opticalSize != null) FontVariation('opsz', opticalSize!),
-        ],
-      ).merge(style),
-      child: child ?? const IconData(0x20),
+    return FontIconSpan(
+      glyph,
+      size: s?.iconSize ?? size,
+      color: s?.iconColor ?? color,
+      weight: s?.fontWeight ?? fontWeight,
+      variations: s?.fontVariationSettings ?? _variations,
+      shadows: s?.textShadow,
+      scaler: applyTextScaling ? null : TextScaler.noScaling,
+    );
+  }
+}
+
+/// 直接向 Div 提交图标样式和载荷，不再为每个图标额外挂载一层 Widget。
+class _IconElement extends DivElement {
+  _IconElement(Icon super.widget);
+
+  Icon get _icon => widget as Icon;
+
+  @override
+  Style get widgetStyle {
+    final icon = _icon;
+    final vector = icon.name != null || icon.svgSource != null;
+    final scaler = icon.applyTextScaling ? MediaQuery.maybeTextScalerOf(this) : null;
+    return Style(
+      iconSize: icon.size,
+      iconColor: icon.color,
+      alignment: .center,
+      widthFactor: vector ? 1 : null,
+      heightFactor: vector ? 1 : null,
+      direction: icon.textDirection,
+      fontWeight: vector ? null : icon.fontWeight ?? .normal,
+      fontVariationSettings: vector ? null : icon._variations,
+      textOptions: TextOptions(textScaler: scaler ?? TextScaler.noScaling),
+    ).merge(icon.style);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 像素比、系统缩放与阅读方向是矢量载荷的一部分。
+    if (_icon.svgSource != null || _icon.name != null) markContentNeedsBuild();
+  }
+
+  @override
+  Object resolveContent(Object? child) {
+    final icon = _icon;
+    final source = icon.name ?? icon.svgSource;
+    if (source == null) return child ?? const IconData(0x20);
+    return VectorIconData(
+      icon.svgSource != null ? IconLoader.svg(source.trim()) : IconLoader.iconify(source.trim(), loader: icon.loader),
+      pixelRatio: MediaQuery.maybeDevicePixelRatioOf(this) ?? View.maybeOf(this)?.devicePixelRatio ?? 1,
+      matchTextDirection: icon.matchTextDirection,
+      fallbackDirection: icon.matchTextDirection ? Directionality.maybeOf(this) : null,
+      scaler: renderView.style?.textOptions?.textScaler ?? TextScaler.noScaling,
+      placeholder: icon.placeholder,
+      error: icon.error,
     );
   }
 }

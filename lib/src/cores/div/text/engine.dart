@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
 
 import '../../../official_widgets.dart' show IconData, Widget, WidgetSpan;
+import '../../icon/index.dart' show Icon, InlineIcon;
 
 import 'package:collection/collection.dart';
 
@@ -28,12 +29,23 @@ import '../render/content_sizes.dart';
 import '../render/div.dart' show RenderDiv, ViewStateRenderAccess;
 import '../div.dart' show Div;
 import 'binding.dart';
+import 'icon_span.dart' show FontIconSpan;
 import 'painter.dart';
 import 'style_adapter.dart';
 export 'style_adapter.dart' show TextStyleAdapter;
 
 part 'resolver.dart';
 part 'selection.dart';
+
+/// 独立字形提供真实基线，矢量图标按中线排版。两者都自行处理缩放。
+class _IconPlaceholder extends WidgetSpan {
+  _IconPlaceholder(Icon icon)
+    : super(
+        child: icon,
+        alignment: icon.child == null ? .middle : .baseline,
+        baseline: icon.child == null ? null : .alphabetic,
+      );
+}
 
 /// 内联子项的位置、缩放和省略状态，供宿主绘制变换共用。
 class ViewTextParentData extends ContainerBoxParentData<RenderBox> {
@@ -77,7 +89,7 @@ typedef TextPaintInput = ({
   TextHeightBehavior? textHeightBehavior,
 });
 
-/// 宽容输入直接归一为 span；Widget 始终是真实占位子项。
+/// 将混排内容归一为片段，只为需要独立节点的组件保留占位。
 class TextContent {
   TextContent._(this.span, this.spans);
   final InlineSpan span;
@@ -88,13 +100,14 @@ class TextContent {
 
   static InlineSpan _convert(Object? item) => switch (item) {
     InlineSpan span => span,
+    Icon icon => icon.toFontSpan() ?? _IconPlaceholder(icon),
+    IconData icon => icon.matchTextDirection ? _IconPlaceholder(Icon(icon)) : FontIconSpan(icon),
     // 内联文本按真实基线对齐，bottom 会把子行盒再叠加一次父行 descent。
     Widget widget => WidgetSpan(
       alignment: widget is Div ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
       baseline: widget is Div ? TextBaseline.alphabetic : null,
       child: widget,
     ),
-    IconData icon => WidgetSpan(child: Div(child: icon)),
     Iterable items => TextSpan(children: inlineChildren(items)),
     _ => TextSpan(text: item?.toString() ?? ''),
   };
@@ -419,7 +432,15 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     if (_icon) {
       painter.text = TextSpan(text: String.fromCharCode((rawChild as IconData).codePoint), style: style);
     } else {
-      painter.setText(TextStyleAdapter.resolveSpan(_content!.span, style, bold: accessibility.bold, spacing: spacing));
+      painter.setText(
+        TextStyleAdapter.resolveSpan(
+          _content!.span,
+          style,
+          bold: accessibility.bold,
+          spacing: spacing,
+          icons: input.style.inheritedBox,
+        ),
+      );
     }
     return painter
       ..textAlign = _icon ? TextAlign.center : input.style.inheritedText.textAlign ?? TextAlign.start
@@ -454,7 +475,11 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     for (var i = 0; i < _content!.spans.length; i++) {
       final span = _content!.spans[i];
       final child = children[i];
-      final scale = fonts[i] == 0 ? 0.0 : painter.textScaler.scale(fonts[i]) / fonts[i];
+      final scale = switch (span) {
+        _IconPlaceholder() => 1.0,
+        _ when fonts[i] == 0 => 0.0,
+        _ => painter.textScaler.scale(fonts[i]) / fonts[i],
+      };
       final constraints = available.loosen() / (scale == 0 ? 1 : scale);
       final size = dry ? child.getDryLayout(constraints) : (child..layout(constraints, parentUsesSize: true)).size;
       if (!dry) (child.parentData! as ViewTextParentData).scale = scale;
