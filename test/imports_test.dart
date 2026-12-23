@@ -20,7 +20,11 @@ void main() {
     }
   });
 
-  test('源码、示例和测试统一通过仓库的组件入口导入 Widget', () {
+  test('Widget 统一走组件入口，原生同名类型须用 as 和 show 显式导入', () {
+    final native = RegExp(
+      r'''^\s*import\s+['"]package:flutter/widgets\.dart['"]\s+as\s+\w+\s+show\s+\w+(?:\s*,\s*\w+)*\s*;''',
+      multiLine: true,
+    );
     final direct = RegExp(
       r'''^\s*(import|export)\s+['"]package:flutter/(?:widgets\.dart|material\.dart|cupertino\.dart|src/widgets/)''',
       multiLine: true,
@@ -29,7 +33,7 @@ void main() {
     for (final folder in ['lib', 'test', 'example/lib', 'example/test']) {
       for (final file in _sources(folder)) {
         if (file.path.replaceAll('\\', '/') == 'lib/src/official_widgets.dart') continue;
-        if (direct.hasMatch(file.readAsStringSync())) violations.add(file.path);
+        if (direct.hasMatch(file.readAsStringSync().replaceAll(native, ''))) violations.add(file.path);
       }
     }
     expect(violations, isEmpty);

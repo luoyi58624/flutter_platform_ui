@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../../official_widgets.dart';
 import '../../div/index.dart' show Div, Style, Event;
@@ -150,7 +151,7 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     final decorator = widget.viewportDecorator;
     return decorator == null
         ? viewport
-        : FlutterSemantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
+        : flutter.Semantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
   }
 
   /// 滚轮信号先交给位移更大的方向，另一个方向兜底；Shift 换轴由滚动位置自己解析。

@@ -1,8 +1,8 @@
 import 'dart:ui' show SemanticsInputType, Tristate;
 
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart' as flutter show Semantics;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -496,7 +496,7 @@ void _registerTreeTests() {
             children: [
               Div(
                 semantics: Semantics(exclude: true),
-                child: FlutterSemantics(label: 'hidden widget child', child: TestBox(width: 10, height: 10)),
+                child: flutter.Semantics(label: 'hidden widget child', child: TestBox(width: 10, height: 10)),
               ),
               Div(semantics: Semantics(exclude: true), child: 'hidden text'),
               Div(child: 'visible text'),

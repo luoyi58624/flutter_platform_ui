@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../components/index.dart' show ElComponentProvider;
 import '../../official_widgets.dart';
@@ -377,7 +378,7 @@ class _HostScrollView extends ScrollView {
     final decorator = scroll.viewportDecorator;
     final decorated = decorator == null
         ? viewport
-        : FlutterSemantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
+        : flutter.Semantics(tagForChildren: RenderViewport.useTwoPaneSemantics, child: decorator(context, viewport));
     final content = Div(
       event: Event(
         behavior: hitTestBehavior,

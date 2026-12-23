@@ -1,7 +1,5 @@
 library;
 
-import 'package:flutter/widgets.dart' as widgets show Semantics;
-
 export 'package:flutter/widgets.dart'
     hide
         // 同名的声明和绘制类型由 div 模块提供。
@@ -65,6 +63,3 @@ export 'package:flutter/widgets.dart'
         NestedScrollView,
         SliverList,
         SliverGrid;
-
-/// 仅供内部为原生滚动视口添加语义标记，不作为 Div 的语义声明导出。
-typedef FlutterSemantics = widgets.Semantics;

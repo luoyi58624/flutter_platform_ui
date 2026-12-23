@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart' as flutter show Semantics;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -175,7 +175,7 @@ void main() {
           children: [
             for (var i = 0; i < 3; i++)
               if (official)
-                FlutterSemantics(
+                flutter.Semantics(
                   key: ValueKey('item-$i'),
                   container: true,
                   label: 'item-$i',
@@ -198,7 +198,7 @@ void main() {
         );
         return _host(
           official
-              ? FlutterSemantics(key: _parent, container: true, explicitChildNodes: true, child: row)
+              ? flutter.Semantics(key: _parent, container: true, explicitChildNodes: true, child: row)
               : Div(key: _parent, semantics: Semantics(container: true, explicitChildNodes: true), child: row),
         );
       }
@@ -221,7 +221,7 @@ void main() {
           child: Stack(
             children: [
               if (official)
-                FlutterSemantics(container: true, label: 'behind', child: const TestBox(width: 100, height: 60))
+                flutter.Semantics(container: true, label: 'behind', child: const TestBox(width: 100, height: 60))
               else
                 Div(
                   semantics: Semantics(container: true, label: 'behind'),
@@ -230,7 +230,7 @@ void main() {
               if (official)
                 BlockSemantics(
                   blocking: blocked,
-                  child: FlutterSemantics(
+                  child: flutter.Semantics(
                     container: true,
                     label: 'front',
                     child: const TestBox(width: 100, height: 60),
@@ -246,7 +246,7 @@ void main() {
         );
         return _host(
           official
-              ? FlutterSemantics(container: true, explicitChildNodes: true, child: content)
+              ? flutter.Semantics(container: true, explicitChildNodes: true, child: content)
               : Div(semantics: Semantics(container: true, explicitChildNodes: true), child: content),
         );
       }

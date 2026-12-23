@@ -1,6 +1,6 @@
 library;
 
-export 'src/official_widgets.dart' hide FlutterSemantics;
+export 'src/official_widgets.dart';
 
 export 'src/commons/models/label.dart' show ElLabelModel;
 export 'src/commons/models/menu.dart' show ElMenuModel, ElMenuModelExt, ElOption;

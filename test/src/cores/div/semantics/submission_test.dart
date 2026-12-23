@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart' as flutter show Semantics;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -168,7 +168,7 @@ void main() {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              FlutterSemantics.fromProperties(
+              flutter.Semantics.fromProperties(
                 key: _reference,
                 container: true,
                 properties: spec.properties,
@@ -209,7 +209,7 @@ void main() {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              FlutterSemantics.fromProperties(
+              flutter.Semantics.fromProperties(
                 key: _reference,
                 container: true,
                 properties: spec.properties,

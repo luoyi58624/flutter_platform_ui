@@ -1,7 +1,7 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/official_widgets.dart' show FlutterSemantics;
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/semantics.dart' show SemanticsNode;
+import 'package:flutter/widgets.dart' as flutter show Semantics;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';
@@ -177,7 +177,7 @@ class _LifecycleItemState extends State<_LifecycleItem> with SingleTickerProvide
       focusNode: focus,
       child: ValueListenableBuilder<int>(
         valueListenable: widget.index,
-        builder: (_, value, _) => FlutterSemantics(
+        builder: (_, value, _) => flutter.Semantics(
           label: '生命周期 $value',
           button: true,
           excludeSemantics: true,
