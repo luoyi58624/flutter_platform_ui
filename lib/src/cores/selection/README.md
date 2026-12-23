@@ -76,7 +76,11 @@ DocsSelection(
 
 ## 独立使用反馈控件
 
-从 `package:base_ui/base_ui.dart` 导入控件。工具条和放大镜也可以独立使用。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
+从 `package:base_ui/base_ui.dart` 导入控件。工具条和放大镜也可以独立使用。
+
+独立的 `Magnifier`、文档拖选和编辑器拖选共用 `Components.magnifierBuilder`。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
+
+下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
 
 ```dart
 final lens = GlobalKey<MagnifierState>();

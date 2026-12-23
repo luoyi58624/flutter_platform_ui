@@ -16,16 +16,18 @@ MagnifierInfo _info({Offset gesture = const Offset(250, 310)}) => MagnifierInfo(
 
 class _Components extends Components {
   @override
-  ({Size size, Widget Function({required Offset focalPointOffset, required double opacity}) build}) Function(
-    BuildContext,
-  )
-  get magnifierBuilder => (context) {
+  MagnifierBuilder get magnifierBuilder => (context) {
     expect(ComponentProvider.of(context), same(this));
     return (
       size: const Size(72, 32),
       build: ({required focalPointOffset, required opacity}) => const Div(key: _presetKey),
     );
   };
+}
+
+class _NoMagnifier extends Components {
+  @override
+  MagnifierBuilder? get magnifierBuilder => null;
 }
 
 const _presetKey = ValueKey('preset-magnifier');
@@ -186,6 +188,9 @@ void main() {
     await tester.pumpWidget(_document(components: const Components()));
     await tester.pumpAndSettle();
     expect(find.byKey(_presetKey), findsNothing);
+    expect(find.byType(RawMagnifier), findsOneWidget);
+    await tester.pumpWidget(_document(components: _NoMagnifier()));
+    await tester.pumpAndSettle();
     expect(find.byType(RawMagnifier), findsNothing);
     await tester.pumpWidget(_document(components: _Components()));
     await tester.pumpAndSettle();
@@ -196,6 +201,20 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('编辑器长按拖选时使用默认平台镜框，松手后收起', (tester) async {
+      await tester.pumpWidget(_document(components: const Components(), child: _editor));
+      final point = tester.getTopLeft(find.byType(Editable)) + const Offset(130, 10);
+      final gesture = await tester.startGesture(point);
+      await tester.pump(const Duration(milliseconds: 600));
+      await gesture.moveBy(const Offset(24, 0));
+      await tester.pumpAndSettle();
+      final lens = tester.widget<RawMagnifier>(find.byType(RawMagnifier));
+      expect(lens.size, platform == TargetPlatform.iOS ? const Size(80, 47.5) : const Size(100, 48));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(RawMagnifier), findsNothing);
+    }, variant: TargetPlatformVariant.only(platform));
+
     testWidgets('平台采样点和进场位置由宿主计算', (tester) async {
       await tester.pumpWidget(_document());
       final context = tester.element(find.byType(DocsSelection));

@@ -11,7 +11,7 @@ class _OverlayState extends State<_Overlay> {
   ({double start, double end})? _extents;
   // 缓存当前左右两只句柄和一个镜框。移动只改变投影，控件不依赖端点位置。
   final _handles = <SelectionHandleSide, _HandleInput>{};
-  ({Size size, Widget Function({required Offset focalPointOffset, required double opacity}) build})? _visual;
+  MagnifierSpec? _visual;
   Magnifier? _magnifier;
   Components? _components;
   Rect? _lensRect;
@@ -136,12 +136,7 @@ class _OverlayState extends State<_Overlay> {
     );
   }
 
-  Widget _lens(
-    ({Size size, Widget Function({required Offset focalPointOffset, required double opacity}) build}) lens,
-    MagnifierInfo last,
-    MagnifierInfo? info,
-    SelectionDragInfo? drag,
-  ) {
+  Widget _lens(MagnifierSpec lens, MagnifierInfo last, MagnifierInfo? info, SelectionDragInfo? drag) {
     final transition = host.transition;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: info == null ? 0 : 1),

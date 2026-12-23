@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import '../commons/theme.dart' show ThemeType;
 import '../commons/token.dart' show Tokens;
 import '../cores/index.dart';
+import '../cores/magnifier/magnifier_android.dart' show buildAndroidMagnifier;
+import '../cores/magnifier/magnifier_ios.dart' show buildIosMagnifier;
 import '../official_widgets.dart';
 
 /// 选区句柄连接在选区上的位置。
@@ -168,8 +170,12 @@ class Components {
   /// 选区句柄，见 [HandleBuilder]。
   HandleBuilder? get handleBuilder => null;
 
-  /// 放大镜镜框，见 [MagnifierBuilder]。
-  MagnifierBuilder? get magnifierBuilder => null;
+  /// 选区和独立 [Magnifier] 共用的镜框。移动端默认启用，覆写为 null 可关闭。
+  MagnifierBuilder? get magnifierBuilder => switch (defaultTargetPlatform) {
+    .iOS => buildIosMagnifier,
+    .android || .fuchsia => buildAndroidMagnifier,
+    _ => null,
+  };
 
   /// 选区浮动工具条，见 [FloatingToolbarBuilder]。
   FloatingToolbarBuilder? get floatingToolbarBuilder =>
