@@ -3,20 +3,20 @@ import 'package:flutter/animation.dart' show Animation;
 import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Style, Transform;
-import '../menu/index.dart' show ElMenu, ElMenuItem, ElMenuStyle;
-import '../popup/hover_intent.dart' show ElHoverIntent;
-import '../popup/index.dart' show ElPopup, ElPopupState, ElPopupTrigger;
-import '../popup/transition/index.dart' show ElPopupTransition;
+import '../menu/index.dart' show Menu, MenuItem, MenuStyle;
+import '../popup/hover_intent.dart' show HoverIntent;
+import '../popup/index.dart' show Popup, PopupState, PopupTrigger;
+import '../popup/transition/index.dart' show PopupTransition;
 
 /// 解析右键菜单的弹出过渡；返回 null 时不应用动画。
-typedef ElContextMenuTransitionBuilder = ElPopupTransition? Function(BuildContext context);
+typedef ContextMenuTransitionBuilder = PopupTransition? Function(BuildContext context);
 
 /// 跟随指针位置打开的菜单，默认响应鼠标右键、触屏或触控笔长按。
-class const ElContextMenu({
+class const ContextMenu({
   super.key,
 
   /// 通过此键调用 open(position: ...) 或 close()。
-  final GlobalKey<ElPopupState>? popupKey,
+  final GlobalKey<PopupState>? popupKey,
 
   /// 相对指针的偏移。水平和垂直方向独立翻转，正值沿展开方向移动，负值反向。
   final Offset offset = Offset.zero,
@@ -25,10 +25,10 @@ class const ElContextMenu({
   final EdgeInsets viewportPadding = EdgeInsets.zero,
 
   /// 覆盖默认触发方式。传空集合时只响应手动打开。
-  final Set<ElPopupTrigger>? triggers,
+  final Set<PopupTrigger>? triggers,
 
   /// 覆盖组件预设和 [defaultTransitionBuilder] 的过渡。
-  final ElPopupTransition? transition,
+  final PopupTransition? transition,
 
   /// 面板实际打开或关闭时通知，换坐标不重复通知。
   final ValueChanged<bool>? onOpenChanged,
@@ -36,17 +36,17 @@ class const ElContextMenu({
   /// 包裹内容的外壳，例如卡片。外壳不参与内容过渡。
   final TransitionBuilder? popupBuilder,
 
-  /// 自定义面板内容，优先于 [menus]。可通过 [ElPopup.of] 关闭面板。
+  /// 自定义面板内容，优先于 [menus]。可通过 [Popup.of] 关闭面板。
   final WidgetBuilder? builder,
 
   /// 按显示顺序排列的菜单项。没有自定义 [builder] 时，空列表不打开菜单。
-  final List<ElMenuItem>? menus,
+  final List<MenuItem>? menus,
 
   /// 逐字段覆盖当前平台的菜单面板样式。
-  final ElMenuStyle? style,
+  final MenuStyle? style,
 
   /// 仅控制各层子菜单的悬停展开，不改变根菜单的右键或长按触发方式。
-  final ElHoverIntent hoverIntent = ElMenu.defaultHoverIntent,
+  final HoverIntent hoverIntent = Menu.defaultHoverIntent,
 
   /// 接收触发事件的区域。
   required final Widget child,
@@ -54,7 +54,7 @@ class const ElContextMenu({
   /// 默认从指针落点缩放淡入，桌面端立即关闭，移动端淡出。设为 null 可关闭默认动画。
   ///
   /// 建议在 runApp 前配置。单个菜单的 [transition] 和组件预设可覆盖此值。
-  static ElContextMenuTransitionBuilder? defaultTransitionBuilder = (context) => ComponentProvider.of(context).isDesktop
+  static ContextMenuTransitionBuilder? defaultTransitionBuilder = (context) => ComponentProvider.of(context).isDesktop
       ? const _DesktopContextMenuTransition()
       : const _MobileContextMenuTransition();
 
@@ -64,7 +64,7 @@ class const ElContextMenu({
       opacity: opacity,
       transform: Transform.scale(scale),
       transformOrigin:
-          ElPopup.watch(context)?.geometry?.origin ?? AlignmentDirectional.topStart.resolve(Directionality.of(context)),
+          Popup.watch(context)?.geometry?.origin ?? AlignmentDirectional.topStart.resolve(Directionality.of(context)),
     ),
     child: child,
   );
@@ -72,7 +72,7 @@ class const ElContextMenu({
   @override
   Widget build(BuildContext context) {
     final components = ComponentProvider.of(context);
-    return ElPopup.pointer(
+    return Popup.pointer(
       key: popupKey,
       offset: offset,
       viewportPadding: viewportPadding,
@@ -92,30 +92,30 @@ class const ElContextMenu({
     if (items == null || items.isEmpty) {
       return const Div(style: Style(width: 0, height: 0));
     }
-    return ElMenu(
+    return Menu(
       items: items,
       hoverIntent: hoverIntent,
       viewportPadding: viewportPadding,
-      style: ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const ElMenuStyle(),
-      onClose: ElPopup.of(context).close,
+      style: ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const MenuStyle(),
+      onClose: Popup.of(context).close,
     );
   }
 }
 
 /// 桌面端轻微放大并淡入，关闭时立即移除面板。
-class _DesktopContextMenuTransition extends ElPopupTransition {
+class _DesktopContextMenuTransition extends PopupTransition {
   const _DesktopContextMenuTransition()
     : super(duration: const Duration(milliseconds: 130), reverseDuration: Duration.zero);
 
   @override
   Widget build(BuildContext context, Animation<double> animation, Widget child) {
     final progress = Curves.easeOut.transform(animation.value);
-    return ElContextMenu._frame(context, child, scale: .97 + .03 * progress, opacity: progress);
+    return ContextMenu._frame(context, child, scale: .97 + .03 * progress, opacity: progress);
   }
 }
 
 /// 移动端 190ms 完成淡入，260ms 完成缩放；退场只淡出。
-class _MobileContextMenuTransition extends ElPopupTransition {
+class _MobileContextMenuTransition extends PopupTransition {
   const _MobileContextMenuTransition()
     : super(duration: const Duration(milliseconds: 260), reverseDuration: const Duration(milliseconds: 200));
 
@@ -146,7 +146,7 @@ class _MobileContextMenuFrameState extends State<_MobileContextMenuFrame> {
     final animation = widget.animation;
     if (animation.isForwardOrCompleted) _progress = animation.value;
     final fade = _progress == 0 ? 0.0 : Curves.ease.transform((animation.value / _progress).clamp(0.0, 1.0));
-    return ElContextMenu._frame(
+    return ContextMenu._frame(
       context,
       widget.child,
       scale: _scale.transform(_progress),

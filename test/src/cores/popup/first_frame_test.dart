@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
 
-class _GeometryProbe extends ElPopupTransition {
+class _GeometryProbe extends PopupTransition {
   const _GeometryProbe([this.onGeometry]) : super(duration: Duration.zero);
 
-  final ValueChanged<ElPopupGeometry?>? onGeometry;
+  final ValueChanged<PopupGeometry?>? onGeometry;
 
   @override
   Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) {
-    final geometry = ElPopup.watch(context)?.geometry;
+    final geometry = Popup.watch(context)?.geometry;
     onGeometry?.call(geometry);
     return ScaleTransition(
       scale: const AlwaysStoppedAnimation(1),
@@ -23,9 +23,9 @@ class _GeometryProbe extends ElPopupTransition {
 
 void main() {
   testWidgets('十二种外侧定位按目标的角点或边中点起步，翻转和镜像后按实际落点计算', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
-    ElPopupGeometry? geometry;
-    Future<void> check(ElPopupPlacement placement, Alignment point, {Offset at = const Offset(350, 260)}) async {
+    final popup = GlobalKey<PopupState>();
+    PopupGeometry? geometry;
+    Future<void> check(PopupPlacement placement, Alignment point, {Offset at = const Offset(350, 260)}) async {
       await tester.pumpWidget(
         ElTestApp(
           home: Stack(
@@ -33,7 +33,7 @@ void main() {
               Positioned(
                 left: at.dx,
                 top: at.dy,
-                child: ElPopup(
+                child: Popup(
                   key: popup,
                   placement: placement,
                   transition: _GeometryProbe((value) => geometry = value),
@@ -70,7 +70,7 @@ void main() {
   });
 
   testWidgets('首次可见帧已经包含实际方向和动画原点，下一帧不补建内容', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     var builds = 0;
     await tester.pumpWidget(
       ElTestApp(
@@ -79,14 +79,14 @@ void main() {
             Positioned(
               left: 8,
               top: 260,
-              child: ElPopup(
+              child: Popup(
                 key: popup,
                 placement: .left,
                 offset: const Offset(8, 0),
                 transition: const _GeometryProbe(),
                 builder: (context) {
                   builds++;
-                  final side = ElPopup.watch(context)?.geometry?.direction?.name ?? 'pending';
+                  final side = Popup.watch(context)?.geometry?.direction?.name ?? 'pending';
                   return Div(
                     style: Style(width: 180, height: 100),
                     child: Div(child: 'Actual: $side'),
@@ -112,14 +112,14 @@ void main() {
   });
 
   testWidgets('覆盖、居中及自定义选中行的动画原点取最终面板内的目标中心', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
-    ElPopupGeometry? geometry;
-    Future<void> show(ElPopupPlacement placement, {double? rowCenter}) async {
+    final popup = GlobalKey<PopupState>();
+    PopupGeometry? geometry;
+    Future<void> show(PopupPlacement placement, {double? rowCenter}) async {
       await tester.pumpWidget(
         ElTestApp(
           home: Div(
             style: Style(alignment: Alignment.center),
-            child: ElPopup(
+            child: Popup(
               key: popup,
               placement: placement,
               overlapTarget: true,
@@ -150,15 +150,15 @@ void main() {
   });
 
   testWidgets('气泡第一帧绘制就包含箭头，而不是下一帧才补上', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(
+          child: Popup(
             key: popup,
             offset: const Offset(0, 12),
-            builder: (_) => const ElPopupBubble(
+            builder: (_) => const PopupBubble(
               color: Color(0xff226688),
               radius: BorderRadius.all(Radius.circular(8)),
               child: Div(style: Style(width: 180, height: 80)),
@@ -171,7 +171,7 @@ void main() {
     popup.currentState!.open();
     await tester.pump();
     final paint = tester.widget<CustomPaint>(
-      find.descendant(of: find.byType(ElPopupBubble), matching: find.byType(CustomPaint)),
+      find.descendant(of: find.byType(PopupBubble), matching: find.byType(CustomPaint)),
     );
     // 检查首帧真正交给绘制层的数据，而不是第二次 pump 后的 State。
     final painter = paint.painter as dynamic;

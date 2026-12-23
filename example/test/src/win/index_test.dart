@@ -14,7 +14,7 @@ void main() {
     expect(find.byType(Overlay), findsOneWidget);
     await tester.tapAt(const Offset(24, 580), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     await tester.tap(find.bySemanticsLabel('开始'));
     await tester.pumpAndSettle();
     final menu = find.byKey(const ValueKey('win-start'));
@@ -47,7 +47,7 @@ void main() {
     expect(windows.active, browser);
     await tester.tapAt(browser.bounds.center, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     await task('Google Chrome');
     expect(browser.minimized, isTrue);
     expect(windows.active, folder);
@@ -64,7 +64,7 @@ void main() {
     expect(windows.windows.any((w) => w.bounds.inflate(5).contains(desktopPoint)), isFalse);
     await tester.tapAt(desktopPoint, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
   }, variant: windows);
 
   testWidgets('连续反向框选 120 帧只变更命中项，图标不重排，远处图层复用', (tester) async {

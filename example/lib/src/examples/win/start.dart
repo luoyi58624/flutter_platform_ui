@@ -103,11 +103,11 @@ class _StartMenuState extends State<_StartMenu> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _row('显示桌面', _glyph('M3 4h18v13H3zM12 17v4M7 21h10'), () {
-                      ElPopup.of(context).close();
+                      Popup.of(context).close();
                       widget.windows.toggleDesktop();
                     }),
                     _row('关闭所有窗口', _glyph('M5 5l14 14M5 19L19 5'), () {
-                      ElPopup.of(context).close();
+                      Popup.of(context).close();
                       for (final window in widget.windows.windows.toList()) {
                         window.close();
                       }

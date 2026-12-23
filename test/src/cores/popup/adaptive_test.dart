@@ -9,19 +9,19 @@ const _center = Rect.fromLTWH(350, 260, 100, 40);
 const _natural = Size(180, 100);
 
 // 手写预期坐标，避免把被测定位算法复制成测试中的另一个实现。
-const _centerCases = <ElPopupPlacement, (Rect, Offset)>{
-  ElPopupPlacement.top: (Rect.fromLTWH(310, 152, 180, 100), Offset(90, 100)),
-  ElPopupPlacement.topStart: (Rect.fromLTWH(350, 152, 180, 100), Offset(50, 100)),
-  ElPopupPlacement.topEnd: (Rect.fromLTWH(270, 152, 180, 100), Offset(130, 100)),
-  ElPopupPlacement.bottom: (Rect.fromLTWH(310, 308, 180, 100), Offset(90, 0)),
-  ElPopupPlacement.bottomStart: (Rect.fromLTWH(350, 308, 180, 100), Offset(50, 0)),
-  ElPopupPlacement.bottomEnd: (Rect.fromLTWH(270, 308, 180, 100), Offset(130, 0)),
-  ElPopupPlacement.left: (Rect.fromLTWH(162, 230, 180, 100), Offset(180, 50)),
-  ElPopupPlacement.leftStart: (Rect.fromLTWH(162, 260, 180, 100), Offset(180, 20)),
-  ElPopupPlacement.leftEnd: (Rect.fromLTWH(162, 200, 180, 100), Offset(180, 80)),
-  ElPopupPlacement.right: (Rect.fromLTWH(458, 230, 180, 100), Offset(0, 50)),
-  ElPopupPlacement.rightStart: (Rect.fromLTWH(458, 260, 180, 100), Offset(0, 20)),
-  ElPopupPlacement.rightEnd: (Rect.fromLTWH(458, 200, 180, 100), Offset(0, 80)),
+const _centerCases = <PopupPlacement, (Rect, Offset)>{
+  PopupPlacement.top: (Rect.fromLTWH(310, 152, 180, 100), Offset(90, 100)),
+  PopupPlacement.topStart: (Rect.fromLTWH(350, 152, 180, 100), Offset(50, 100)),
+  PopupPlacement.topEnd: (Rect.fromLTWH(270, 152, 180, 100), Offset(130, 100)),
+  PopupPlacement.bottom: (Rect.fromLTWH(310, 308, 180, 100), Offset(90, 0)),
+  PopupPlacement.bottomStart: (Rect.fromLTWH(350, 308, 180, 100), Offset(50, 0)),
+  PopupPlacement.bottomEnd: (Rect.fromLTWH(270, 308, 180, 100), Offset(130, 0)),
+  PopupPlacement.left: (Rect.fromLTWH(162, 230, 180, 100), Offset(180, 50)),
+  PopupPlacement.leftStart: (Rect.fromLTWH(162, 260, 180, 100), Offset(180, 20)),
+  PopupPlacement.leftEnd: (Rect.fromLTWH(162, 200, 180, 100), Offset(180, 80)),
+  PopupPlacement.right: (Rect.fromLTWH(458, 230, 180, 100), Offset(0, 50)),
+  PopupPlacement.rightStart: (Rect.fromLTWH(458, 260, 180, 100), Offset(0, 20)),
+  PopupPlacement.rightEnd: (Rect.fromLTWH(458, 200, 180, 100), Offset(0, 80)),
 };
 
 void _screen(WidgetTester tester, {Size size = const Size(800, 600), double dpr = 1}) {
@@ -38,10 +38,10 @@ void _rect(Rect actual, Rect expected, {String? reason}) {
   expect(actual.bottom, closeTo(expected.bottom, .001), reason: reason);
 }
 
-Future<ElPopupGeometry> _pump(
+Future<PopupGeometry> _pump(
   WidgetTester tester,
-  GlobalKey<ElPopupState> popup, {
-  ElPopupPlacement placement = ElPopupPlacement.bottom,
+  GlobalKey<PopupState> popup, {
+  PopupPlacement placement = PopupPlacement.bottom,
   Rect target = _center,
   Size panel = _natural,
   TextDirection textDirection = TextDirection.ltr,
@@ -63,7 +63,7 @@ Future<ElPopupGeometry> _pump(
         children: [
           Positioned.fromRect(
             rect: target,
-            child: ElPopup(
+            child: Popup(
               key: popup,
               placement: placement,
               offset:
@@ -105,8 +105,8 @@ Future<ElPopupGeometry> _pump(
 void main() {
   testWidgets('覆盖模式从目标同名边展开，保留十二种对齐且不使用外侧间距', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
-    const origins = <ElPopupPlacement, Offset>{
+    final popup = GlobalKey<PopupState>();
+    const origins = <PopupPlacement, Offset>{
       .top: Offset(310, 200),
       .topStart: Offset(350, 200),
       .topEnd: Offset(270, 200),
@@ -131,9 +131,9 @@ void main() {
 
   testWidgets('展开时切换覆盖和边距，翻转与最终坐标使用相同边界', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     const target = Rect.fromLTWH(700, 492, 80, 40);
-    Future<ElPopupGeometry> show({bool overlap = true, double bottom = 8}) => _pump(
+    Future<PopupGeometry> show({bool overlap = true, double bottom = 8}) => _pump(
       tester,
       popup,
       target: target,
@@ -152,7 +152,7 @@ void main() {
 
   testWidgets('额外边距叠加安全区和键盘，极限边距不会产生负尺寸', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final full = await _pump(
       tester,
       popup,
@@ -168,7 +168,7 @@ void main() {
 
   testWidgets('center 覆盖锚点，靠近四角只平移，切换方位恢复外侧定位', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     for (final (target, origin) in [
       (_center, const Offset(310, 230)),
       (const Rect.fromLTWH(0, 0, 48, 48), const Offset(8, 8)),
@@ -181,17 +181,17 @@ void main() {
     }
     await _pump(tester, popup, placement: .center);
     _rect((await _pump(tester, popup)).panelRect, const Offset(310, 308) & _natural);
-    expect(ElPopupPlacement.center.flipped, ElPopupPlacement.center);
-    expect(ElPopupPlacement.center.crossFlipped, ElPopupPlacement.center);
+    expect(PopupPlacement.center.flipped, PopupPlacement.center);
+    expect(PopupPlacement.center.crossFlipped, PopupPlacement.center);
   });
 
   testWidgets('十二方位连续缩放和移动只在主轴翻转，完全滚出后仍按锚点位移跟随', (tester) async {
     _screen(tester);
-    for (final placement in ElPopupPlacement.values) {
-      final popup = GlobalKey<ElPopupState>();
+    for (final placement in PopupPlacement.values) {
+      final popup = GlobalKey<PopupState>();
       for (final size in [const Size(800, 600), const Size(380, 220), const Size(620, 360)]) {
         tester.view.physicalSize = size;
-        ElPopupGeometry? last;
+        PopupGeometry? last;
         for (final point in [
           const Offset(8, 8),
           Offset(size.width / 2 - 50, size.height / 2 - 20),
@@ -225,7 +225,7 @@ void main() {
     testWidgets('十二方位的面板、锚点与箭头坐标精确，DPR=$dpr', (tester) async {
       _screen(tester, dpr: dpr);
       for (final entry in _centerCases.entries) {
-        final geometry = await _pump(tester, GlobalKey<ElPopupState>(), placement: entry.key);
+        final geometry = await _pump(tester, GlobalKey<PopupState>(), placement: entry.key);
         _rect(geometry.anchorRect, _center, reason: entry.key.name);
         _rect(geometry.panelRect, entry.value.$1, reason: entry.key.name);
         expect(geometry.direction, entry.key.side, reason: entry.key.name);
@@ -243,7 +243,7 @@ void main() {
         AxisDirection.left => const Rect.fromLTWH(12, 260, 100, 40),
         AxisDirection.right => const Rect.fromLTWH(688, 260, 100, 40),
       };
-      final result = await _pump(tester, GlobalKey<ElPopupState>(), placement: placement, target: target);
+      final result = await _pump(tester, GlobalKey<PopupState>(), placement: placement, target: target);
       expect(result.direction, placement.flipped.side, reason: placement.name);
       expect(result.panelRect.size, _natural, reason: placement.name);
       final gap = switch (result.direction!) {
@@ -258,7 +258,7 @@ void main() {
 
   testWidgets('面板内容变大可翻转，缩小后沿用实际展开边，直到定位条件改变', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     const target = Rect.fromLTWH(350, 420, 100, 40);
     final small = await _pump(tester, popup, target: target);
     expect(small.direction, AxisDirection.down);
@@ -275,7 +275,7 @@ void main() {
   testWidgets('恰好放下不翻转，少四分之一像素就翻转，恢复空间后返回首选侧', (tester) async {
     _screen(tester);
     for (final placement in _centerCases.keys) {
-      final popup = GlobalKey<ElPopupState>();
+      final popup = GlobalKey<PopupState>();
       final (target, step) = switch (placement.side) {
         AxisDirection.up => (const Rect.fromLTWH(350, 116, 100, 40), const Offset(0, -.25)),
         AxisDirection.down => (const Rect.fromLTWH(350, 444, 100, 40), const Offset(0, .25)),
@@ -296,10 +296,10 @@ void main() {
 
   testWidgets('十二方位起止对齐越界时先镜像对齐，居中无法镜像时才钳制', (tester) async {
     _screen(tester);
-    for (final placement in ElPopupPlacement.values) {
+    for (final placement in PopupPlacement.values) {
       final vertical = axisDirectionToAxis(placement.side) == Axis.vertical;
       final target = vertical ? const Rect.fromLTWH(700, 260, 80, 40) : const Rect.fromLTWH(350, 530, 100, 40);
-      final result = await _pump(tester, GlobalKey<ElPopupState>(), placement: placement, target: target);
+      final result = await _pump(tester, GlobalKey<PopupState>(), placement: placement, target: target);
       expect(result.direction, placement == .center ? null : placement.side, reason: placement.name);
       // 居中超边界时贴近安全边；起止对齐应保持目标末端，而不是直接贴窗口边。
       final alignment = vertical ? placement.align.x : placement.align.y;
@@ -310,7 +310,7 @@ void main() {
 
   testWidgets('打开时切换方位立即重新定位，RTL 下仍按物理边对齐', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final start = await _pump(tester, popup, placement: .bottomStart, textDirection: .rtl);
     expect(start.panelRect.left, _center.left);
     final end = await _pump(tester, popup, placement: .bottomEnd, textDirection: .rtl);
@@ -322,7 +322,7 @@ void main() {
 
   testWidgets('键盘出现和消失时同一打开面板在安全区内翻转并精确恢复', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     const target = Rect.fromLTWH(350, 300, 100, 40);
     final original = await _pump(tester, popup, target: target);
     _rect(original.panelRect, const Rect.fromLTWH(310, 348, 180, 100));
@@ -341,14 +341,14 @@ void main() {
 
   testWidgets('面板偏移与交叉轴偏移叠加，锚点仍为目标原始位置', (tester) async {
     _screen(tester);
-    final result = await _pump(tester, GlobalKey<ElPopupState>(), offset: const Offset(20, -10), crossOffset: 24);
+    final result = await _pump(tester, GlobalKey<PopupState>(), offset: const Offset(20, -10), crossOffset: 24);
     _rect(result.anchorRect, _center);
     _rect(result.panelRect, const Rect.fromLTWH(354, 290, 180, 100));
   });
 
   testWidgets('连续亚像素滚动每帧精确跟随，报告坐标与实际渲染一致且内容不重建', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     var builds = 0;
@@ -364,11 +364,11 @@ void main() {
                   Positioned(
                     left: 200,
                     top: 220,
-                    child: ElPopup(
+                    child: Popup(
                       key: popup,
                       offset: const Offset(0, 8),
                       builder: (context) {
-                        expect(ElPopup.of(context), same(popup.currentState));
+                        expect(Popup.of(context), same(popup.currentState));
                         builds++;
                         return const Div(key: _panelKey, style: Style(width: 180, height: 100));
                       },
@@ -399,7 +399,7 @@ void main() {
 
   testWidgets('最小同宽保持内容自然宽度，窗口不足时受可用区域约束', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final minimum = await _pump(tester, popup, panel: const Size(60, 100), matchMinWidth: true);
     expect(minimum.panelRect.width, 100);
     final natural = await _pump(tester, popup, matchMinWidth: true);
@@ -416,8 +416,8 @@ void main() {
     _screen(tester);
     for (final size in [const Size(80, 60), const Size(12, 10)]) {
       tester.view.physicalSize = size;
-      for (final placement in ElPopupPlacement.values) {
-        final result = await _pump(tester, GlobalKey<ElPopupState>(), placement: placement, target: Offset.zero & size);
+      for (final placement in PopupPlacement.values) {
+        final result = await _pump(tester, GlobalKey<PopupState>(), placement: placement, target: Offset.zero & size);
         final expected = size.width > 16
             ? const Rect.fromLTWH(8, 8, 64, 44)
             : Rect.fromCenter(center: size.center(Offset.zero), width: 0, height: 0);
@@ -431,8 +431,8 @@ void main() {
     _screen(tester);
     final result = await _pump(
       tester,
-      GlobalKey<ElPopupState>(),
-      placement: ElPopupPlacement.left,
+      GlobalKey<PopupState>(),
+      placement: PopupPlacement.left,
       target: const Rect.fromLTWH(280, 240, 160, 120),
       panel: const Size(600, 400),
     );
@@ -448,7 +448,7 @@ void main() {
     for (final placement in _centerCases.keys) {
       final result = await _pump(
         tester,
-        GlobalKey<ElPopupState>(),
+        GlobalKey<PopupState>(),
         placement: placement,
         target: const Rect.fromLTWH(280, 240, 160, 120),
         panel: const Size(600, 400),
@@ -479,14 +479,14 @@ void main() {
   testWidgets('向左、上、下展开但放不下时，也只能平移而不能挤压内容', (tester) async {
     _screen(tester);
     const cases = [
-      (ElPopupPlacement.right, Rect.fromLTWH(360, 240, 160, 120), AxisDirection.left, Rect.fromLTWH(8, 100, 600, 400)),
-      (ElPopupPlacement.top, Rect.fromLTWH(280, 180, 160, 120), AxisDirection.down, Rect.fromLTWH(60, 192, 600, 400)),
-      (ElPopupPlacement.bottom, Rect.fromLTWH(280, 300, 160, 120), AxisDirection.up, Rect.fromLTWH(60, 8, 600, 400)),
+      (PopupPlacement.right, Rect.fromLTWH(360, 240, 160, 120), AxisDirection.left, Rect.fromLTWH(8, 100, 600, 400)),
+      (PopupPlacement.top, Rect.fromLTWH(280, 180, 160, 120), AxisDirection.down, Rect.fromLTWH(60, 192, 600, 400)),
+      (PopupPlacement.bottom, Rect.fromLTWH(280, 300, 160, 120), AxisDirection.up, Rect.fromLTWH(60, 8, 600, 400)),
     ];
     for (final (placement, target, side, expected) in cases) {
       final result = await _pump(
         tester,
-        GlobalKey<ElPopupState>(),
+        GlobalKey<PopupState>(),
         placement: placement,
         target: target,
         panel: const Size(600, 400),
@@ -498,7 +498,7 @@ void main() {
 
   testWidgets('只有面板超出整个 Overlay 可用范围时才限制对应尺寸', (tester) async {
     _screen(tester);
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final larger = await _pump(tester, popup, panel: const Size(900, 700));
     _rect(larger.panelRect, const Rect.fromLTWH(8, 8, 784, 584));
     final tall = await _pump(tester, popup, panel: const Size(600, 700));
@@ -509,15 +509,15 @@ void main() {
 
   testWidgets('主轴空间不足时只能在对侧偏移，不能跳到第三种方向', (tester) async {
     _screen(tester);
-    for (final placement in [ElPopupPlacement.left, ElPopupPlacement.right]) {
-      final result = await _pump(tester, GlobalKey<ElPopupState>(), placement: placement, panel: const Size(600, 80));
+    for (final placement in [PopupPlacement.left, PopupPlacement.right]) {
+      final result = await _pump(tester, GlobalKey<PopupState>(), placement: placement, panel: const Size(600, 80));
       expect(result.direction, placement.side);
       expect(result.panelRect.size, const Size(600, 80));
     }
     final result = await _pump(
       tester,
-      GlobalKey<ElPopupState>(),
-      placement: ElPopupPlacement.top,
+      GlobalKey<PopupState>(),
+      placement: PopupPlacement.top,
       panel: const Size(120, 400),
     );
     expect(result.direction, AxisDirection.down);

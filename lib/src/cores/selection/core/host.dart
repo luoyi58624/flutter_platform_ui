@@ -18,7 +18,7 @@ import '../../image/index.dart' show Image;
 import '../../magnifier/index.dart' show ElMagnifier;
 import '../../menu/index.dart';
 import '../../popup/geometry.dart';
-import '../../popup/index.dart' show ElPopup, ElPopupState;
+import '../../popup/index.dart' show Popup, PopupState;
 import 'core.dart';
 import 'magnifier_motion.dart';
 import 'session.dart';
@@ -76,14 +76,14 @@ class _SelectionHostState extends State<SelectionHost> {
   final _portal = OverlayPortalController();
   final _link = LayerLink();
   final _feedbackChanges = ValueNotifier<int>(0);
-  final _popupKey = GlobalKey<ElPopupState>();
+  final _popupKey = GlobalKey<PopupState>();
   final _bodyKey = GlobalKey();
   Object get _group => widget.tapRegionGroupId ?? _bodyKey;
   SelectionSession get session => widget.session!;
   late Components _defaults;
   SelectionFeedback? get look => widget.feedback?.call();
   Components get components => look?.components ?? _defaults;
-  Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove})? get menu =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove})? get menu =>
       !widget.visibility.contextMenu || look?.menu == false ? null : components.contextMenuContentBuilder;
   bool get _allowed =>
       mounted &&
@@ -96,7 +96,7 @@ class _SelectionHostState extends State<SelectionHost> {
       session.backend.enabled;
   bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
   bool get _showByDefault => mobileSelectionPlatform || session.backend.supportsCaret;
-  Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove})? get toolbar =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove})? get toolbar =>
       widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
   ({Widget child, Size size, Offset anchor})? Function(
     BuildContext, {
@@ -299,7 +299,7 @@ class _SelectionHostState extends State<SelectionHost> {
     final commands = _menu;
     final builder = menu;
     if (commands == null || builder == null) return const Div(style: Style(width: 0, height: 0));
-    final above = ElPopup.watch(context)?.geometry?.direction == AxisDirection.up;
+    final above = Popup.watch(context)?.geometry?.direction == AxisDirection.up;
     return builder(context, commands.labels(context), isAbove: above);
   });
 
@@ -335,7 +335,7 @@ class _SelectionHostState extends State<SelectionHost> {
           _refresh();
         }
       },
-      child: ElContextMenu(
+      child: ContextMenu(
         popupKey: _popupKey,
         triggers: const {},
         onOpenChanged: _menuVisibilityChanged,

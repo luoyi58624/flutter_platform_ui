@@ -9,7 +9,7 @@ import '../icon/index.dart' show Icon;
 part 'style.g.dart';
 
 /// 同一层菜单中，缺少内容的行如何为该列留白。
-enum ElMenuSlotPolicy {
+enum MenuSlotPolicy {
   /// 始终保留该列。
   always,
 
@@ -20,11 +20,11 @@ enum ElMenuSlotPolicy {
   none,
 }
 
-/// 菜单面板及所有子菜单共享的样式。未指定的列策略默认为 [ElMenuSlotPolicy.auto]。
+/// 菜单面板及所有子菜单共享的样式。未指定的列策略默认为 [MenuSlotPolicy.auto]。
 @ElModelGenerator.copy()
 @immutable
-class ElMenuStyle with _$ElMenuStyle {
-  const ElMenuStyle({
+class MenuStyle with _$MenuStyle {
+  const MenuStyle({
     this.style,
     this.itemStyle,
     this.dividerStyle,
@@ -77,17 +77,17 @@ class ElMenuStyle with _$ElMenuStyle {
   /// 快捷键列最小宽度，包含 [shortcutGap]。
   final double? minShortcutWidth;
 
-  /// 前缀列占位策略。默认 [ElMenuSlotPolicy.auto]：本层有任一项带前缀时，
+  /// 前缀列占位策略。默认 [MenuSlotPolicy.auto]：本层有任一项带前缀时，
   /// 其余项也预留前缀宽度和 [leadingGap]，使标题对齐。
-  final ElMenuSlotPolicy? leadingPolicy;
+  final MenuSlotPolicy? leadingPolicy;
 
-  /// 后缀列占位策略。默认 [ElMenuSlotPolicy.auto]：本层有任一项带后缀或子菜单时，
+  /// 后缀列占位策略。默认 [MenuSlotPolicy.auto]：本层有任一项带后缀或子菜单时，
   /// 其余项也为后缀或子菜单箭头预留宽度。
-  final ElMenuSlotPolicy? trailingPolicy;
+  final MenuSlotPolicy? trailingPolicy;
 
-  /// 快捷键列占位策略。默认 [ElMenuSlotPolicy.auto]：本层有任一项带快捷键时，
-  /// 其余项也预留相同的列宽；设为 [ElMenuSlotPolicy.none] 可让无快捷键的标题使用这部分空间。
-  final ElMenuSlotPolicy? shortcutPolicy;
+  /// 快捷键列占位策略。默认 [MenuSlotPolicy.auto]：本层有任一项带快捷键时，
+  /// 其余项也预留相同的列宽；设为 [MenuSlotPolicy.none] 可让无快捷键的标题使用这部分空间。
+  final MenuSlotPolicy? shortcutPolicy;
 
   /// 子菜单相对父行的偏移，水平负值表示向内覆盖父菜单边缘。
   final Offset? submenuOffset;
@@ -102,7 +102,7 @@ class ElMenuStyle with _$ElMenuStyle {
   );
 
   /// 桌面菜单的默认外观。面板按内容定宽，示例可单独覆盖宽度和字体。
-  static const defaultDesktopStyle = ElMenuStyle(
+  static const defaultDesktopStyle = MenuStyle(
     style: Style(
       padding: EdgeInsets.all(5),
       borderRadius: BorderRadius.all(Radius.circular(8)),

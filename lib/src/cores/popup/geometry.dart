@@ -4,8 +4,8 @@ import '../../official_widgets.dart';
 
 /// 弹窗在根 Overlay 中的最终定位，布局、气泡和动画共享同一份结果。
 @immutable
-final class ElPopupGeometry {
-  const ElPopupGeometry({
+final class PopupGeometry {
+  const PopupGeometry({
     required this.anchorRect,
     required this.panelRect,
     required this.direction,
@@ -63,7 +63,7 @@ final class ElPopupGeometry {
 
   @override
   bool operator ==(Object other) =>
-      other is ElPopupGeometry &&
+      other is PopupGeometry &&
       anchorRect == other.anchorRect &&
       panelRect == other.panelRect &&
       direction == other.direction &&

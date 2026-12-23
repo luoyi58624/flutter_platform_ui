@@ -83,8 +83,8 @@ final lens = GlobalKey<ElMagnifierState>();
 final mirror = ElMagnifier(key: lens, focalPointOffset: Offset(0, 42));
 final actions = ElFloatingToolbar(
   items: [
-    ElMenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),
-    ElMenuItem(title: '复位', onPressed: () => lens.currentState?.sampleAt(Offset.zero)),
+    MenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),
+    MenuItem(title: '复位', onPressed: () => lens.currentState?.sampleAt(Offset.zero)),
   ],
 );
 ```
@@ -93,9 +93,9 @@ final actions = ElFloatingToolbar(
 
 ## 定制文档与编辑器的选区浮层
 
-选区宿主负责选择平台、定位和关闭浮层。移动端覆写 `floatingToolbarBuilder`。桌面右键菜单默认使用 `ElMenu`，与普通菜单共用 `menuStyleBuilder` 和键盘操作。剪切、复制、粘贴、全选的快捷键由菜单项的 `ElShortcut` 同时提供提示和匹配，不需要另外注册。
+选区宿主负责选择平台、定位和关闭浮层。移动端覆写 `floatingToolbarBuilder`。桌面右键菜单默认使用 `Menu`，与普通菜单共用 `menuStyleBuilder` 和键盘操作。剪切、复制、粘贴、全选的快捷键由菜单项的 `Shortcut` 同时提供提示和匹配，不需要另外注册。
 
-只调整外观时覆写 `menuStyleBuilder` 即可。完全替换 `contextMenuContentBuilder` 时，构建器只返回内容，不需要再插入 Overlay；若不使用 `ElMenu`，自定义面板需自行处理键盘操作。
+只调整外观时覆写 `menuStyleBuilder` 即可。完全替换 `contextMenuContentBuilder` 时，构建器只返回内容，不需要再插入 Overlay；若不使用 `Menu`，自定义面板需自行处理键盘操作。
 
 `isAbove` 描述工具条**已经位于**选区的哪一侧，不能用它移动工具条。复用默认工具条时直接返回 `ElFloatingToolbar(items: items, isAbove: isAbove)`。自己实现更多菜单时，`true` 优先向上展开，`false` 优先向下展开，空间不足再换方向，尽量不遮住选区。
 
@@ -124,7 +124,7 @@ class ReadingComponents extends Components {
         ),
       );
 
-  Widget _action(ElMenuItem item) {
+  Widget _action(MenuItem item) {
     final run = item.disabled ? null : item.onPressed;
     return Button(
       disabled: run == null,

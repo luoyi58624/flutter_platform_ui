@@ -13,20 +13,20 @@ void main() {
   );
 
   testWidgets('移动端默认缩放淡入、淡出，可替换或关闭默认动画', (tester) async {
-    final original = ElContextMenu.defaultTransitionBuilder;
-    addTearDown(() => ElContextMenu.defaultTransitionBuilder = original);
-    Future<ElPopupTransition?> transition() async {
-      await tester.pumpWidget(app(home: ElContextMenu(child: const Div())));
-      return tester.widget<ElPopup>(find.byType(ElPopup)).transition;
+    final original = ContextMenu.defaultTransitionBuilder;
+    addTearDown(() => ContextMenu.defaultTransitionBuilder = original);
+    Future<PopupTransition?> transition() async {
+      await tester.pumpWidget(app(home: ContextMenu(child: const Div())));
+      return tester.widget<Popup>(find.byType(Popup)).transition;
     }
 
     final initial = await transition();
     expect(initial?.duration, const Duration(milliseconds: 260));
     expect(initial?.reverseDuration, const Duration(milliseconds: 200));
-    final slide = ElPopupTransition.slide();
-    ElContextMenu.defaultTransitionBuilder = (_) => slide;
+    final slide = PopupTransition.slide();
+    ContextMenu.defaultTransitionBuilder = (_) => slide;
     expect(await transition(), same(slide));
-    ElContextMenu.defaultTransitionBuilder = null;
+    ContextMenu.defaultTransitionBuilder = null;
     expect(await transition(), isNull);
   }, variant: mobile);
 
@@ -36,10 +36,10 @@ void main() {
   final finder = find.byKey(panel);
 
   testWidgets('桌面端从指针位置轻微放大，进场中和进场后关闭都不留退场帧', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       app(
-        home: ElContextMenu(popupKey: key, builder: (_) => box, child: trigger),
+        home: ContextMenu(popupKey: key, builder: (_) => box, child: trigger),
       ),
     );
     final popup = key.currentState!;
@@ -68,15 +68,15 @@ void main() {
   testWidgets('点击命令后焦点随菜单淡出，退场中不再响应键盘，移除才归还焦点', (tester) async {
     final previous = FocusNode();
     addTearDown(previous.dispose);
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     var calls = 0;
     await tester.pumpWidget(
       app(
-        home: ElContextMenu(
+        home: ContextMenu(
           popupKey: key,
           menus: [
-            ElMenuItem(title: '打开', onPressed: () => calls++),
-            const ElMenuItem(title: '其他'),
+            MenuItem(title: '打开', onPressed: () => calls++),
+            const MenuItem(title: '其他'),
           ],
           child: Focus(focusNode: previous, autofocus: true, child: trigger),
         ),
@@ -105,7 +105,7 @@ void main() {
     expect(row.hasPrimaryFocus, isTrue);
     expect(calls, 1);
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     expect(previous.hasPrimaryFocus, isTrue);
   }, variant: mobile);
 
@@ -113,12 +113,12 @@ void main() {
     final previous = FocusNode(), other = FocusNode();
     addTearDown(previous.dispose);
     addTearDown(other.dispose);
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       app(
-        home: ElContextMenu(
+        home: ContextMenu(
           popupKey: key,
-          menus: const [ElMenuItem(title: '打开')],
+          menus: const [MenuItem(title: '打开')],
           child: Column(
             children: [
               Focus(focusNode: previous, autofocus: true, child: trigger),
@@ -152,11 +152,11 @@ void main() {
   }, variant: mobile);
 
   testWidgets('移动端指针按两轴翻转，缩放固定在靠近触发点的角，原始坐标不含偏移', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     const shift = Offset(2, 3);
     await tester.pumpWidget(
       app(
-        home: ElContextMenu(popupKey: key, offset: shift, builder: (_) => box, child: trigger),
+        home: ContextMenu(popupKey: key, offset: shift, builder: (_) => box, child: trigger),
       ),
     );
     for (final (point, origin) in const [
@@ -169,8 +169,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
       final context = tester.element(finder);
-      final geometry = ElPopup.of(context).geometry!;
-      expect(ElPopup.of(context).position, point);
+      final geometry = Popup.of(context).geometry!;
+      expect(Popup.of(context).position, point);
       expect(geometry.origin, origin);
       expect(geometry.anchorRect, point & Size.zero);
       final frame = Rect.fromPoints(tester.getTopLeft(finder), tester.getBottomRight(finder));
@@ -185,10 +185,10 @@ void main() {
   }, variant: mobile);
 
   testWidgets('等比缩放中途关闭停在当前尺寸，退场只改变透明度', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       app(
-        home: ElContextMenu(popupKey: key, builder: (_) => box, child: trigger),
+        home: ContextMenu(popupKey: key, builder: (_) => box, child: trigger),
       ),
     );
     final popup = key.currentState!;

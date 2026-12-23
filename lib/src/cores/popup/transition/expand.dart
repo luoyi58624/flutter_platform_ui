@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-class _Expand extends ElPopupTransition {
+class _Expand extends PopupTransition {
   const _Expand({
     super.duration = const Duration(milliseconds: 225),
     super.reverseDuration = const Duration(milliseconds: 125),
@@ -17,11 +17,11 @@ class _Expand extends ElPopupTransition {
   Widget buildContent(BuildContext context, Animation<double> animation, Widget child) =>
       _ExpandContent(transition: this, animation: animation, child: child);
 
-  (Alignment, Offset) anchor(BuildContext context, ElPopupGeometry? geometry) {
+  (Alignment, Offset) anchor(BuildContext context, PopupGeometry? geometry) {
     final panel = geometry?.panelRect ?? Rect.zero;
     final anchor = geometry?.anchorRect ?? Rect.zero;
     // 实际原点已考虑翻转和边界避让。外侧补齐间距，覆盖时从目标中心移至面板中心。
-    final overlap = geometry?.direction == null || ElPopup.of(context).widget.overlapTarget;
+    final overlap = geometry?.direction == null || Popup.of(context).widget.overlapTarget;
     final origin = overlap ? Alignment.center : geometry!.origin;
     final pivot = origin.withinRect(panel);
     final target = overlap
@@ -30,7 +30,7 @@ class _Expand extends ElPopupTransition {
     return (origin, target - pivot);
   }
 
-  Size startScale(ElPopupGeometry? geometry) {
+  Size startScale(PopupGeometry? geometry) {
     final horizontal = switch (geometry?.direction) {
       AxisDirection.left || AxisDirection.right => true,
       _ => false,
@@ -70,7 +70,7 @@ class _ExpandContentState extends State<_ExpandContent> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
-    final geometry = ElPopup.watch(context)?.geometry;
+    final geometry = Popup.watch(context)?.geometry;
     final transition = widget.transition;
     final timing = switch (transition) {
       final PopupLayoutTiming measured => measured.timings(
@@ -139,7 +139,7 @@ class _ExpandFrameState extends State<_ExpandFrame> {
   Widget build(BuildContext context) {
     final transition = widget.transition;
     final animation = widget.animation;
-    final geometry = ElPopup.watch(context)?.geometry;
+    final geometry = Popup.watch(context)?.geometry;
     final reduced = transition is PopupLayoutTiming && MediaQuery.disableAnimationsOf(context);
     final start = transition.startScale(geometry);
     final (origin, delta) = transition.anchor(context, geometry);

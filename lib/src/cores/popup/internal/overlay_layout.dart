@@ -1,7 +1,7 @@
 part of '../index.dart';
 
 /// 根据目标矩形和面板尺寸定位浮层，在安全区域内额外预留边距。
-class _OverlayLayout extends AbstractLayoutBuilder<ElPopupGeometry?> {
+class _OverlayLayout extends AbstractLayoutBuilder<PopupGeometry?> {
   /// 指针定位可传入零尺寸的 [target]，其余规则与元素定位一致。
   const _OverlayLayout({
     super.key,
@@ -24,7 +24,7 @@ class _OverlayLayout extends AbstractLayoutBuilder<ElPopupGeometry?> {
 
   /// 测量和最终呈现在同一次布局中构建，几何不会延迟到下一帧。
   @override
-  final Widget Function(BuildContext, ElPopupGeometry?) builder;
+  final Widget Function(BuildContext, PopupGeometry?) builder;
 
   /// 首选展开方向。
   final AxisDirection direction;
@@ -81,10 +81,10 @@ class _OverlayLayout extends AbstractLayoutBuilder<ElPopupGeometry?> {
   final bool followTarget;
 
   /// 布局完成时报告实际方向、矩形和箭头落点。
-  final ValueChanged<ElPopupGeometry> onResolved;
+  final ValueChanged<PopupGeometry> onResolved;
 
   @override
-  RenderAbstractLayoutBuilderMixin<ElPopupGeometry?, RenderBox> createRenderObject(BuildContext context) =>
+  RenderAbstractLayoutBuilderMixin<PopupGeometry?, RenderBox> createRenderObject(BuildContext context) =>
       _RenderOverlayLayout(this);
 
   @override
@@ -94,16 +94,16 @@ class _OverlayLayout extends AbstractLayoutBuilder<ElPopupGeometry?> {
 }
 
 class _RenderOverlayLayout extends RenderShiftedBox
-    with RenderObjectWithLayoutCallbackMixin, RenderAbstractLayoutBuilderMixin<ElPopupGeometry?, RenderBox> {
+    with RenderObjectWithLayoutCallbackMixin, RenderAbstractLayoutBuilderMixin<PopupGeometry?, RenderBox> {
   _RenderOverlayLayout(this._configuration) : super(null);
 
   _OverlayLayout _configuration;
-  ElPopupGeometry? _anchorReference;
-  ElPopupGeometry? _layoutGeometry;
+  PopupGeometry? _anchorReference;
+  PopupGeometry? _layoutGeometry;
   AxisDirection? _lastSide;
 
   @override
-  ElPopupGeometry? get layoutInfo => _layoutGeometry;
+  PopupGeometry? get layoutInfo => _layoutGeometry;
 
   set configuration(_OverlayLayout value) {
     final old = _configuration;
@@ -269,7 +269,7 @@ class _RenderOverlayLayout extends RenderShiftedBox
             AxisDirection.left => Alignment(-1, crossAlign),
             AxisDirection.right => Alignment(1, crossAlign),
           };
-    final geometry = ElPopupGeometry(
+    final geometry = PopupGeometry(
       direction: directional ? side : null,
       anchorRect: target,
       panelRect: offset & childSize,

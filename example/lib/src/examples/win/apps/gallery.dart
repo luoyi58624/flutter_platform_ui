@@ -54,17 +54,16 @@ class _GalleryState extends State<_Gallery> {
             _action('+', () => setState(() => _progress = math.min(100, _progress + 10))),
           ],
         ),
-        _label('ElContextMenu   右键菜单', bold: true),
-        ElContextMenu(
+        _label('ContextMenu   右键菜单', bold: true),
+        ContextMenu(
           menus: [
-            ElMenuItem(
+            MenuItem(
               title: '主题色',
               children: [
-                for (final name in _colors.keys)
-                  ElMenuItem(title: name, onPressed: () => setState(() => _choice = name)),
+                for (final name in _colors.keys) MenuItem(title: name, onPressed: () => setState(() => _choice = name)),
               ],
             ),
-            ElMenuItem(title: '进度归零', onPressed: () => setState(() => _progress = 0)),
+            MenuItem(title: '进度归零', onPressed: () => setState(() => _progress = 0)),
           ],
           child: Div(
             style: const Style(height: 72, alignment: .center, bgColor: _paper),

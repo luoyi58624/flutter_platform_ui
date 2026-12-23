@@ -1,7 +1,7 @@
 part of 'index.dart';
 
 /// 实际尺寸确定后才可计算时长，仅供弹窗布局宿主调用。
-abstract interface class PopupLayoutTiming implements ElPopupTransition {
+abstract interface class PopupLayoutTiming implements PopupTransition {
   ({Duration enter, Duration leave}) timings(Size panel, MediaQueryData media);
 }
 
@@ -21,7 +21,7 @@ class _Connected extends _Expand implements PopupLayoutTiming {
   }
 
   @override
-  Size startScale(ElPopupGeometry? geometry) {
+  Size startScale(PopupGeometry? geometry) {
     if (geometry == null || geometry.panelRect.isEmpty) return const Size.square(1);
     final x = geometry.anchorRect.width / geometry.panelRect.width;
     final y = geometry.anchorRect.height / geometry.panelRect.height;
@@ -31,7 +31,7 @@ class _Connected extends _Expand implements PopupLayoutTiming {
   }
 
   @override
-  (Alignment, Offset) anchor(BuildContext context, ElPopupGeometry? geometry) {
+  (Alignment, Offset) anchor(BuildContext context, PopupGeometry? geometry) {
     if (geometry == null) return (Alignment.center, Offset.zero);
     final target = geometry.targetOrigin;
     // 锚点和面板使用相对的两条边。沿用镜像后的对齐档，边界平移也不会丢失起点。

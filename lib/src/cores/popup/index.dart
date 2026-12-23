@@ -13,11 +13,11 @@ import '../../utils/haptics.dart' show TouchHaptics;
 import '../div/index.dart'
     show Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style, Div;
 import '../selection/core/boundary.dart' show SelectionBarrier;
-import 'geometry.dart' show ElPopupGeometry;
-import 'hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
-import 'long_press_intent.dart' show ElLongPressIntent;
+import 'geometry.dart' show PopupGeometry;
+import 'hover_intent.dart' show HoverIntent, HoverIntentMachine;
+import 'long_press_intent.dart' show LongPressIntent;
 import 'menu_scope.dart';
-import 'transition/index.dart' show ElPopupTransition, PopupLayoutTiming;
+import 'transition/index.dart' show PopupTransition, PopupLayoutTiming;
 
 part './internal/back.dart';
 part './internal/overlay_layout.dart';
@@ -25,7 +25,7 @@ part './internal/pointer.dart';
 part './internal/trigger.dart';
 
 /// 元素与指针弹窗共用的自动触发方式。
-enum ElPopupTrigger {
+enum PopupTrigger {
   /// 主指针按下。
   pointerDown,
 
@@ -43,7 +43,7 @@ enum ElPopupTrigger {
 }
 
 /// 元素弹窗可选的关闭时机，不改变当前焦点。
-enum ElPopupDismiss {
+enum PopupDismiss {
   /// 按下面板以外的区域，包括触发元素。
   outsidePress,
 
@@ -55,7 +55,7 @@ enum ElPopupDismiss {
 ///
 /// 不带后缀表示居中。Start / End 按物理边对齐，不随 RTL 翻转。
 /// 下拉菜单需要跟随文字方向时使用 [bottomLeading]。
-enum ElPopupPlacement {
+enum PopupPlacement {
   /// 锚上方，水平居中。
   top,
 
@@ -96,7 +96,7 @@ enum ElPopupPlacement {
   center;
 
   /// 在目标下方沿文字起始边对齐，LTR 取 [bottomStart]，RTL 取 [bottomEnd]。
-  static ElPopupPlacement bottomLeading(BuildContext context) =>
+  static PopupPlacement bottomLeading(BuildContext context) =>
       Directionality.of(context) == TextDirection.rtl ? bottomEnd : bottomStart;
 
   /// 主轴所在边。center 没有展开边，沿用 down 的水平交叉轴约定。
@@ -115,7 +115,7 @@ enum ElPopupPlacement {
   };
 
   /// 主轴翻到对侧后的方位，交叉轴档保持。
-  ElPopupPlacement get flipped => switch (this) {
+  PopupPlacement get flipped => switch (this) {
     center => center,
     top => bottom,
     topStart => bottomStart,
@@ -132,7 +132,7 @@ enum ElPopupPlacement {
   };
 
   /// 交叉轴起止对调后的方位，居中档保持。
-  ElPopupPlacement get crossFlipped => switch (this) {
+  PopupPlacement get crossFlipped => switch (this) {
     topStart => topEnd,
     topEnd => topStart,
     bottomStart => bottomEnd,
@@ -148,18 +148,18 @@ enum ElPopupPlacement {
 /// 无外观的弹窗，共用内容构建、开闭和进退场。
 ///
 /// 默认跟随元素，pointer 构造在指针坐标处展示。后代通过 [of] 获取状态，通过 [watch] 订阅所在面板。
-class ElPopup extends StatefulWidget {
+class Popup extends StatefulWidget {
   /// 跟随 [child] 定位。默认手动开闭，可通过 [triggers] 启用自动触发。
-  const ElPopup({
+  const Popup({
     super.key,
     required this.child,
     this.popupBuilder,
     required this.builder,
     this.triggers = const {},
-    this.hoverIntent = const ElHoverIntent(),
-    this.longPressIntent = const ElLongPressIntent(),
+    this.hoverIntent = const HoverIntent(),
+    this.longPressIntent = const LongPressIntent(),
     this.dismissOn = const {},
-    this.placement = ElPopupPlacement.bottom,
+    this.placement = PopupPlacement.bottom,
     this.overlapTarget = false,
     this.viewportPadding = const EdgeInsets.all(8),
     this.matchMinWidth = false,
@@ -173,14 +173,14 @@ class ElPopup extends StatefulWidget {
   }) : _pointer = false;
 
   /// 根据触发时的全局坐标定位，不读取或跟随 child 的位置和尺寸。
-  const ElPopup.pointer({
+  const Popup.pointer({
     super.key,
     required this.child,
     this.popupBuilder,
     required this.builder,
-    this.triggers = const {ElPopupTrigger.click},
-    this.hoverIntent = const ElHoverIntent(),
-    this.longPressIntent = const ElLongPressIntent(),
+    this.triggers = const {PopupTrigger.click},
+    this.hoverIntent = const HoverIntent(),
+    this.longPressIntent = const LongPressIntent(),
     this.offset = Offset.zero,
     this.viewportPadding = EdgeInsets.zero,
     this.preventBack = false,
@@ -189,7 +189,7 @@ class ElPopup extends StatefulWidget {
     this.transition,
   }) : _pointer = true,
        dismissOn = const {},
-       placement = ElPopupPlacement.bottom,
+       placement = PopupPlacement.bottom,
        overlapTarget = false,
        matchMinWidth = false,
        crossOffset = 0,
@@ -206,11 +206,11 @@ class ElPopup extends StatefulWidget {
   /// 构建外壳，例如卡片或气泡。外壳只参与整体过渡，省略时直接展示内容。
   final Widget Function(BuildContext context, Widget child)? popupBuilder;
 
-  /// 构建外壳内的内容，整个子树共用一次 [ElPopupTransition.buildContent]。
+  /// 构建外壳内的内容，整个子树共用一次 [PopupTransition.buildContent]。
   final WidgetBuilder builder;
 
   /// 元素弹窗的首选方位，默认在目标下方居中。空间不足时沿同一轴翻到对侧。
-  final ElPopupPlacement placement;
+  final PopupPlacement placement;
 
   /// 从目标的同名边开始展开，例如 bottomEnd 将面板右上角对齐目标右上角。
   /// 保留空间判断与翻转。center 始终居中覆盖，[positionBuilder] 优先。
@@ -234,17 +234,17 @@ class ElPopup extends StatefulWidget {
   final Offset Function(Rect target, Size panel)? positionBuilder;
 
   /// 自动触发方式。元素模式默认为空，指针模式默认点击。空集合仅允许手动打开。
-  final Set<ElPopupTrigger> triggers;
+  final Set<PopupTrigger> triggers;
 
-  /// [triggers] 包含 [ElPopupTrigger.hover] 时的开闭延迟与安全区域。
+  /// [triggers] 包含 [PopupTrigger.hover] 时的开闭延迟与安全区域。
   /// 元素模式将目标与面板之间的间隙纳入安全区域，指针模式只检测面板。
-  final ElHoverIntent hoverIntent;
+  final HoverIntent hoverIntent;
 
-  /// [triggers] 包含 [ElPopupTrigger.longPress] 时的输入设备、识别条件和自动关闭行为。
-  final ElLongPressIntent longPressIntent;
+  /// [triggers] 包含 [PopupTrigger.longPress] 时的输入设备、识别条件和自动关闭行为。
+  final LongPressIntent longPressIntent;
 
   /// 元素模式额外的关闭时机。指针模式使用菜单自身的关闭规则。
-  final Set<ElPopupDismiss> dismissOn;
+  final Set<PopupDismiss> dismissOn;
 
   /// 打开前确认；指针模式提供全局位置，元素模式为 null。返回 false 取消打开。
   final bool Function(Offset? position)? onOpening;
@@ -253,42 +253,42 @@ class ElPopup extends StatefulWidget {
   final ValueChanged<bool>? onOpenChanged;
 
   /// 进退场动画和时长由同一个过渡对象提供。省略时立即显示或关闭。
-  final ElPopupTransition? transition;
+  final PopupTransition? transition;
 
   /// 从面板内容或过渡读取所属弹窗。触发器通过 GlobalKey 操作自己的弹窗。
-  static ElPopupState of(BuildContext context) {
+  static PopupState of(BuildContext context) {
     final state = maybeOf(context);
-    assert(state != null, '当前 context 不在 ElPopup 的面板内。');
+    assert(state != null, '当前 context 不在 Popup 的面板内。');
     return state!;
   }
 
   /// 仅查找包裹当前内容的最近面板；不在面板中时返回 null。
-  static ElPopupState? maybeOf(BuildContext context) => context.getInheritedWidgetOfExactType<_PopupScope>()?.state;
+  static PopupState? maybeOf(BuildContext context) => context.getInheritedWidgetOfExactType<_PopupScope>()?.state;
 
   /// 在 build 中订阅当前内容所在的面板，面板外返回 null。
   /// 连续右键时退场面板保留自己的位置、定位和动画。动画进度由调用方监听。
-  static ({ElPopupGeometry? geometry, Offset? position, Animation<double> animation})? watch(BuildContext context) {
+  static ({PopupGeometry? geometry, Offset? position, Animation<double> animation})? watch(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_PopupScope>();
     return scope == null ? null : (geometry: scope.geometry, position: scope.position, animation: scope.animation);
   }
 
   @override
-  ElPopupState createState() => ElPopupState();
+  PopupState createState() => PopupState();
 }
 
-/// 控制弹窗并读取当前活动面板的快照。需要跟随布局变化时使用 [ElPopup.watch]。
-class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
+/// 控制弹窗并读取当前活动面板的快照。需要跟随布局变化时使用 [Popup.watch]。
+class PopupState extends State<Popup> with TickerProviderStateMixin {
   final _portal = OverlayPortalController();
   final _panels = <_Panel>[];
-  final _children = <ElPopupState>{};
+  final _children = <PopupState>{};
   _Panel? _active;
   _PointerBehavior? _pointer;
-  ElHoverIntentMachine? _hover;
+  HoverIntentMachine? _hover;
   Timer? _showTimer;
   int? _releasePointer;
   int? _outsidePointer;
-  ElPopupTrigger? _openedBy;
-  ElPopupState? _parent;
+  PopupTrigger? _openedBy;
+  PopupState? _parent;
   bool _open = false;
   _PopupBackStack? _backStack;
   int _openOrder = 0;
@@ -300,7 +300,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
   Offset? get position => _active?.position;
 
   /// 活动面板最近一次布局结果；尚未布局或没有面板时为 null。
-  ElPopupGeometry? get geometry => _active?.geometry;
+  PopupGeometry? get geometry => _active?.geometry;
 
   /// 活动面板的只读进退场动画；面板移除后为 null。
   Animation<double>? get animation => _active?.animation.view;
@@ -313,7 +313,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
     if (!mounted) return;
     if (widget._pointer && position == null) throw ArgumentError.notNull('position');
     if (!widget._pointer && position != null) {
-      throw ArgumentError('元素模式不接收 position，请使用 ElPopup.pointer。');
+      throw ArgumentError('元素模式不接收 position，请使用 Popup.pointer。');
     }
     if (_open && (!widget._pointer || _active?.position == position)) return;
     if (widget.onOpening?.call(position) == false || _pointer?.beforeOpen() == false) return;
@@ -399,7 +399,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
   }
 
   @override
-  void didUpdateWidget(ElPopup oldWidget) {
+  void didUpdateWidget(Popup oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget._pointer != widget._pointer) {
       // 命名构造切换不会换 State，必须先释放旧模式的监听、计时器和浮层。
@@ -454,7 +454,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
       _backStack?.remove(this);
       _backStack = route == null ? null : _PopupBackStack.add(route, this);
     }
-    final parent = ElPopup.maybeOf(context);
+    final parent = Popup.maybeOf(context);
     if (_parent != parent) {
       _parent?._children.remove(this);
       _parent = parent;
@@ -474,7 +474,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
             overlayChildBuilder: (context) => LayoutBuilder(
               builder: (context, constraints) {
                 final overlay = Overlay.of(context, rootOverlay: true).context.findRenderObject()! as RenderBox;
-                final viewport = ElPopupGeometry.viewport(constraints.biggest, MediaQuery.of(context));
+                final viewport = PopupGeometry.viewport(constraints.biggest, MediaQuery.of(context));
                 return Stack(
                   fit: StackFit.expand,
                   children: [
@@ -490,7 +490,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
             controller: _portal,
             overlayLocation: OverlayChildLocation.rootOverlay,
             overlayChildBuilder: (context, info) {
-              final viewport = ElPopupGeometry.viewport(info.overlaySize, MediaQuery.of(context));
+              final viewport = PopupGeometry.viewport(info.overlaySize, MediaQuery.of(context));
               final target = MatrixUtils.transformRect(info.childPaintTransform, Offset.zero & info.childSize);
               return Stack(
                 fit: StackFit.expand,
@@ -568,7 +568,7 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
       content = _pointer!.panel(panel, interactive, content);
     } else {
       content = SelectionBarrier(child: content);
-      if (config.dismissOn.contains(ElPopupDismiss.outsidePress)) {
+      if (config.dismissOn.contains(PopupDismiss.outsidePress)) {
         // 面板空白处或 IgnorePointer 内容同样属于弹窗内部。
         content = TapRegion(
           groupId: this,
@@ -613,15 +613,15 @@ class ElPopupState extends State<ElPopup> with TickerProviderStateMixin {
 
 class _Panel {
   _Panel(this.configuration, this.position, this.animation);
-  ElPopup configuration;
+  Popup configuration;
   Offset? position;
   Rect? target;
-  ElPopupGeometry? geometry;
+  PopupGeometry? geometry;
   final AnimationController animation;
   final key = GlobalKey();
   Widget? content;
 
-  void resolve(ElPopupGeometry next, MediaQueryData? media) {
+  void resolve(PopupGeometry next, MediaQueryData? media) {
     final first = geometry == null;
     geometry = next;
     final transition = configuration.transition;
@@ -644,9 +644,9 @@ class _PopupScope extends InheritedWidget {
     required super.child,
   });
 
-  final ElPopupGeometry? geometry;
+  final PopupGeometry? geometry;
   final Offset? position;
-  final ElPopupState state;
+  final PopupState state;
   final Animation<double> animation;
   @override
   bool updateShouldNotify(_PopupScope oldWidget) => geometry != oldWidget.geometry || position != oldWidget.position;

@@ -73,7 +73,7 @@ void main() {
     debugOnRebuildDirtyWidget = (element, built) {
       final widget = element.widget;
       if (widget.key == const ValueKey('selection-handle-visual') ||
-          widget is ElContextMenu ||
+          widget is ContextMenu ||
           widget is ElDocsSelection ||
           widget is SelectionHost) {
         rebuilds.add(widget);

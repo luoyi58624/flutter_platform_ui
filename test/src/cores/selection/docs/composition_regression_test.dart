@@ -445,14 +445,14 @@ void main() {
 
   testWidgets('页面全选不纳入锚定浮层里未单独声明选区的 Text', (tester) async {
     final page = ElSelectionController();
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     addTearDown(page.dispose);
 
     await tester.pumpWidget(
       _app(
         ElDocsSelection(
           controller: page,
-          child: ElPopup(
+          child: Popup(
             key: popup,
             child: const Div(child: 'page text'),
             builder: (context) => const Text('popup text'),

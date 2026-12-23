@@ -2,52 +2,52 @@ import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Components extends Components {
-  final transition = ElPopupTransition.slide();
+  final transition = PopupTransition.slide();
 
   @override
-  ElPopupTransition? Function(BuildContext) get contextMenuTransitionBuilder => (context) {
+  PopupTransition? Function(BuildContext) get contextMenuTransitionBuilder => (context) {
     expect(ComponentProvider.of(context), same(this));
-    expect(ElPopup.maybeOf(context), isNull);
+    expect(Popup.maybeOf(context), isNull);
     return transition;
   };
 
   @override
-  ElMenuStyle Function(BuildContext) get menuStyleBuilder => (context) {
+  MenuStyle Function(BuildContext) get menuStyleBuilder => (context) {
     expect(ComponentProvider.of(context), same(this));
-    expect(ElPopup.maybeOf(context), isNotNull);
-    return ElMenuStyle(itemStyle: Style(minHeight: 52));
+    expect(Popup.maybeOf(context), isNotNull);
+    return MenuStyle(itemStyle: Style(minHeight: 52));
   };
 }
 
 void main() {
   testWidgets('触发区构建过渡，弹层构建菜单样式，局部过渡优先', (tester) async {
     final components = _Components();
-    Future<ElPopup> popup([ElPopupTransition? transition]) async {
+    Future<Popup> popup([PopupTransition? transition]) async {
       await tester.pumpWidget(
         WidgetsApp(
           color: Color(0xffffffff),
           builder: (_, _) => ComponentProvider(
             components: components,
             child: Overlay.wrap(
-              child: ElContextMenu(
+              child: ContextMenu(
                 transition: transition,
-                menus: [ElMenuItem(title: '复制')],
+                menus: [MenuItem(title: '复制')],
                 child: Div(style: Style(bgColor: Color(0xffffffff))),
               ),
             ),
           ),
         ),
       );
-      return tester.widget<ElPopup>(find.byType(ElPopup));
+      return tester.widget<Popup>(find.byType(Popup));
     }
 
     final preset = await popup();
     expect(preset.transition, same(components.transition));
-    expect(preset.triggers, {ElPopupTrigger.rightClick, ElPopupTrigger.longPress});
-    final local = ElPopupTransition.expand();
+    expect(preset.triggers, {PopupTrigger.rightClick, PopupTrigger.longPress});
+    final local = PopupTransition.expand();
     expect((await popup(local)).transition, same(local));
     await tester.longPressAt(Offset(120, 100));
     await tester.pumpAndSettle();
-    expect(tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle?.minHeight, 52);
+    expect(tester.widget<Menu>(find.byType(Menu)).style.itemStyle?.minHeight, 52);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

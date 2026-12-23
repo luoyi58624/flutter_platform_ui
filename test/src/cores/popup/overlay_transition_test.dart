@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('未登记的弹层直接展示终态', (tester) async {
     await tester.pumpWidget(
-      ElOverlayTransition(
+      OverlayTransition(
         duration: const Duration(milliseconds: 100),
         builder: (_, controller) {
           expect(controller.isCompleted, isTrue);
@@ -20,7 +20,7 @@ void main() {
     final second = OverlayTransitions();
     late AnimationController animation;
     Widget overlay(OverlayTransitions owner, int reverseMs) => owner.wrap(
-      ElOverlayTransition(
+      OverlayTransition(
         duration: const Duration(milliseconds: 100),
         reverseDuration: Duration(milliseconds: reverseMs),
         builder: (_, controller) {

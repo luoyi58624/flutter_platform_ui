@@ -1,17 +1,17 @@
-# ElPopup
+# Popup
 
-从 `package:el_flutter/views.dart` 导入 `ElPopup`、`ElPopupState`、`ElPopupTransition`、`ElPopupPlacement`、`ElPopupGeometry`、`ElPopupTrigger`、`ElPopupDismiss`、`ElHoverIntent`、`ElLongPressIntent`。
+从 `package:el_flutter/views.dart` 导入 `Popup`、`PopupState`、`PopupTransition`、`PopupPlacement`、`PopupGeometry`、`PopupTrigger`、`PopupDismiss`、`HoverIntent`、`LongPressIntent`。
 
 ## 统一内容与操作入口
 
 ```dart
-ElPopup(child: target, builder: buildContent);
-ElPopup.pointer(child: target, builder: buildContent);
+Popup(child: target, builder: buildContent);
+Popup.pointer(child: target, builder: buildContent);
 ```
 
 两种构造都用 `builder` 构建内容，可选的 `popupBuilder: (context, child) => ElCard(child: child)` 只负责包裹外壳。组件没有默认外观，不读取菜单模型，也不接管条目动作。
 
-只有面板内容和过渡可以通过 `ElPopup.of(context)` 获取所属的 ElPopupState；`maybeOf` 在面板外返回 null。触发器通过 `GlobalKey<ElPopupState>` 操作自己的弹窗。嵌套时，内层触发器仍属于外层面板。
+只有面板内容和过渡可以通过 `Popup.of(context)` 获取所属的 PopupState；`maybeOf` 在面板外返回 null。触发器通过 `GlobalKey<PopupState>` 操作自己的弹窗。嵌套时，内层触发器仍属于外层面板。
 
 - `open()`：元素模式打开或在退场中继续当前动画。
 - `open(position: globalPosition)`：指针模式必须提供全局坐标；换坐标时旧内容固定原处退场，新内容从头进入。
@@ -32,25 +32,25 @@ ElPopup.pointer(child: target, builder: buildContent);
 两种构造默认无动画。通过 `transition` 指定过渡，时长由过渡管理。关闭立即停止交互，面板保留到退场完成。
 
 ```dart
-ElPopup(transition: const .expand(), child: target, builder: buildContent);
-ElPopup.pointer(transition: const .slide(), child: target, builder: buildContent);
+Popup(transition: const .expand(), child: target, builder: buildContent);
+Popup.pointer(transition: const .slide(), child: target, builder: buildContent);
 ```
 
 - `.slide()`：从靠近目标的一侧滑入，方向随实际定位翻转。
 - `.connected()`：从锚点按两轴尺寸比例平移、缩放并淡入，内容延后出现。进退场基准为 225ms / 125ms，大面板按占屏比例延长；减少动态效果时只做淡入淡出。
 - `.expand()`：只沿实际展开方向缩放，交叉轴不变；居中或指针模式按纵向展开。
 
-`ElPopup.of(context)` 返回 State，可直接读取活动面板的 `position`、`geometry` 和 `animation`，不订阅定位变化。连续右键时，退场面板需通过 `ElPopup.watch(context)` 读取自身数据。
+`Popup.of(context)` 返回 State，可直接读取活动面板的 `position`、`geometry` 和 `animation`，不订阅定位变化。连续右键时，退场面板需通过 `Popup.watch(context)` 读取自身数据。
 
-自定义过渡继承 `ElPopupTransition`，实现 `build(context, animation, child)`。需要分层时覆写 `buildContent(context, animation, child)`。从外到内依次为 `build → popupBuilder → buildContent → builder`。省略外壳时，内容过渡作用于整个 `builder` 结果。两层过渡共用当前面板的动画，不会逐帧重建两个业务 builder。
+自定义过渡继承 `PopupTransition`，实现 `build(context, animation, child)`。需要分层时覆写 `buildContent(context, animation, child)`。从外到内依次为 `build → popupBuilder → buildContent → builder`。省略外壳时，内容过渡作用于整个 `builder` 结果。两层过渡共用当前面板的动画，不会逐帧重建两个业务 builder。
 
-面板后代用 `ElPopup.watch(context)?.animation` 读取本面板的动画，可直接交给 `FadeTransition` 等组件。指针更换位置时，新旧面板共享 State，但各自拥有独立的动画。
+面板后代用 `Popup.watch(context)?.animation` 读取本面板的动画，可直接交给 `FadeTransition` 等组件。指针更换位置时，新旧面板共享 State，但各自拥有独立的动画。
 
-`ElPopup.watch(context)?.geometry` 在面板或 `ElPopupTransition.build` 中订阅最终定位。首次测量或作用域外返回 null。指针面板以零尺寸矩形为目标，按翻转结果确定动画原点。不要用结果反向改变本次面板尺寸。直接读取 `geometry.anchorRect` 和 `geometry.panelRect` 即可获取边界。
+`Popup.watch(context)?.geometry` 在面板或 `PopupTransition.build` 中订阅最终定位。首次测量或作用域外返回 null。指针面板以零尺寸矩形为目标，按翻转结果确定动画原点。不要用结果反向改变本次面板尺寸。直接读取 `geometry.anchorRect` 和 `geometry.panelRect` 即可获取边界。
 
 - `anchorRect` 和 `panelRect` 使用根 Overlay 坐标，包含偏移和边界避让的结果。
 - `direction` 为翻转后实际采用的主轴方向，居中和 `positionBuilder` 自定义定位没有固定展开边，返回 null。
-- `ElPopupGeometry` 是按值比较的不可变类，不再是 record。`targetOrigin` 是目标矩形内的对齐点；`arrowTarget` 是目标中心在面板边缘的局部落点，无方向时取面板中心。
+- `PopupGeometry` 是按值比较的不可变类，不再是 record。`targetOrigin` 是目标矩形内的对齐点；`arrowTarget` 是目标中心在面板边缘的局部落点，无方向时取面板中心。
 - `origin` 是目标对齐点投影到面板后的局部 Alignment，可直接传给 `ScaleTransition.alignment`。外侧定位按照实际展开边取点，例如 `.leftStart`、`.left`、`.leftEnd` 分别取目标左上角、左边中点、左下角；翻转、镜像后随实际方位变化。覆盖、居中和自定义定位仍投影目标中心。箭头指向不受动画原点影响。
 
 ## 自动触发
@@ -60,10 +60,10 @@ ElPopup.pointer(transition: const .slide(), child: target, builder: buildContent
 两种构造共用 `hoverIntent` 和 `longPressIntent`。只配置行为不会启用触发器。长按默认响应手指和触控笔。在同一台 Windows 触屏电脑上，鼠标可悬停显示提示，按住再松开仍可点击按钮，手指则可长按显示提示。
 
 ```dart
-ElPopup(
+Popup(
   triggers: const {.hover, .longPress},
-  hoverIntent: const ElHoverIntent(openDelay: Duration(milliseconds: 500)),
-  longPressIntent: const ElLongPressIntent(
+  hoverIntent: const HoverIntent(openDelay: Duration(milliseconds: 500)),
+  longPressIntent: const LongPressIntent(
     showDuration: Duration(seconds: 3),
     haptics: true,
   ),
@@ -75,7 +75,7 @@ ElPopup(
 );
 ```
 
-### 悬停 ElHoverIntent
+### 悬停 HoverIntent
 
 | 参数 | 默认值 | 作用 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ ElPopup(
 | `safePolygon` | `true` | 跨过目标到面板的间隙时延长关闭等待，指针模式只检测面板 |
 | `safePolygonPadding` | 0 | 计算安全区域前向外扩展的逻辑像素数 |
 
-### 长按 ElLongPressIntent
+### 长按 LongPressIntent
 
 | 参数 | 默认值 | 作用 |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ ElPopup(
 
 ## 元素模式
 
-默认构造根据 child 的布局位置展示并跟随元素，不接管焦点。`placement` 使用 `ElPopupPlacement` 指定首选方位，默认 `.bottom` 在目标下方居中。上下展开时 Start / End 对应左边和右边，左右展开时对应顶边和底边。所有方位都按物理边对齐。
+默认构造根据 child 的布局位置展示并跟随元素，不接管焦点。`placement` 使用 `PopupPlacement` 指定首选方位，默认 `.bottom` 在目标下方居中。上下展开时 Start / End 对应左边和右边，左右展开时对应顶边和底边。所有方位都按物理边对齐。
 
 `overlapTarget` 默认关闭。开启时保留十二方位的交叉轴对齐和主轴翻转，从目标内部开始展开。例如 `.bottomEnd` 让面板右上角对齐目标右上角。
 
@@ -127,11 +127,11 @@ ElPopup(
 
 ## 指针模式
 
-pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新坐标。用 `ElPopup.watch(context)?.position` 读取本面板触发时的全局坐标，退场中的旧面板仍保留自己的坐标。
+pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新坐标。用 `Popup.watch(context)?.position` 读取本面板触发时的全局坐标，退场中的旧面板仍保留自己的坐标。
 
 使用普通 OverlayPortal 和独立的点定位布局：优先右下，水平方向和垂直方向分别避让，最终钳进扣除安全区及键盘遮挡后的可用视口。只按内容取宽，不匹配触发区域。
 
-`ElPopup.pointer` 和 `ElContextMenu` 默认紧贴指针。`offset` 的两个分量独立跟随展开方向，正值向外，负值反向。例如 `Offset(6, 0)` 在向左展开时左移 6，向右展开时右移 6，垂直位置不变。`viewportPadding` 单独控制菜单与可用视口四边的最小间距。
+`Popup.pointer` 和 `ContextMenu` 默认紧贴指针。`offset` 的两个分量独立跟随展开方向，正值向外，负值反向。例如 `Offset(6, 0)` 在向左展开时左移 6，向右展开时右移 6，垂直位置不变。`viewportPadding` 单独控制菜单与可用视口四边的最小间距。
 
 事件复用 Div / Event，遵守 preventDefault，接管后停止传播。打开事件不会把自身关闭。在菜单或子弹窗内按下、使用滚轮或触控板滚动时保持打开。在菜单外按下、使用滚轮或开始触控板滚动时关闭。Esc 仍可关闭菜单。复用唯一活动菜单链及焦点恢复机制。
 
@@ -141,10 +141,10 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 
 ## 公共辅助能力
 
-- arrow.dart：ElPopupBubble，内部读取布局结果绘制箭头，不向后代暴露定位 API。
-- hover_intent.dart：ElHoverIntent 与独立的悬停意图状态机。
-- long_press_intent.dart 提供 ElLongPressIntent，长按识别由 Event 负责。
-- transition/：ElPopupTransition 与各个内置实现。
-- overlay_transition.dart：模态、提示服务已有的共享动画，不参与 ElPopup 生命周期。
+- arrow.dart：PopupBubble，内部读取布局结果绘制箭头，不向后代暴露定位 API。
+- hover_intent.dart：HoverIntent 与独立的悬停意图状态机。
+- long_press_intent.dart 提供 LongPressIntent，长按识别由 Event 负责。
+- transition/：PopupTransition 与各个内置实现。
+- overlay_transition.dart：模态、提示服务已有的共享动画，不参与 Popup 生命周期。
 
 弹窗测试位于 `test/views/popup/`，其中 `trigger_test.dart` 覆盖元素触发，`menu_test.dart` 覆盖指针菜单。

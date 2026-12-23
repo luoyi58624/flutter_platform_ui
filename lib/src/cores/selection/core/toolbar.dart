@@ -47,25 +47,25 @@ class _Commands {
     }
   }
 
-  List<ElMenuItem> labels(BuildContext context, {List<_ProcessTextEntry> catalog = const [], bool enabled = true}) {
+  List<MenuItem> labels(BuildContext context, {List<_ProcessTextEntry> catalog = const [], bool enabled = true}) {
     final labels =
         Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations) ?? const DefaultWidgetsLocalizations();
-    ElMenuItem standard(ContextMenuButtonType type) {
+    MenuItem standard(ContextMenuButtonType type) {
       final run = enabled ? items[type] : null;
       final (label, shortcut) = switch (type) {
-        .copy => (labels.copyButtonLabel, ElShortcut.copy),
-        .cut => (labels.cutButtonLabel, ElShortcut.cut),
-        .paste => (labels.pasteButtonLabel, ElShortcut.paste),
-        _ => (labels.selectAllButtonLabel, ElShortcut.selectAll),
+        .copy => (labels.copyButtonLabel, Shortcut.copy),
+        .cut => (labels.cutButtonLabel, Shortcut.cut),
+        .paste => (labels.pasteButtonLabel, Shortcut.paste),
+        _ => (labels.selectAllButtonLabel, Shortcut.selectAll),
       };
-      return ElMenuItem(title: label, shortcut: toolbar ? null : shortcut, disabled: run == null, onPressed: run);
+      return MenuItem(title: label, shortcut: toolbar ? null : shortcut, disabled: run == null, onPressed: run);
     }
 
     if (!toolbar) return List.unmodifiable(items.keys.map(standard));
     final value = text;
     final link = value == null ? null : _webUri(value.trim());
     final extra = value != null && value.trim().isNotEmpty;
-    ElMenuItem command(String label, VoidCallback run, [Widget? icon]) => ElMenuItem(
+    MenuItem command(String label, VoidCallback run, [Widget? icon]) => MenuItem(
       title: label,
       leading: icon,
       disabled: !enabled,
@@ -246,7 +246,7 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
           Offset(mid, math.max(start.globalBottom.dy, end.globalBottom.dy)),
         );
     final media = MediaQuery.of(context);
-    var viewport = ElPopupGeometry.viewport(media.size, media);
+    var viewport = PopupGeometry.viewport(media.size, media);
     if (points.dockViewport case final dock?) {
       viewport = viewport.intersect(dock);
       if (viewport.isEmpty) return const Div();

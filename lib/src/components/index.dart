@@ -20,7 +20,7 @@ enum HandleDirection {
 /// 构建右键菜单内容；`isAbove` 表示弹层位于触发点上方。
 typedef ContextMenuContentBuilder = Widget Function(
   BuildContext context,
-  List<ElMenuItem> items, {
+  List<MenuItem> items, {
   required bool isAbove,
 });
 
@@ -148,17 +148,17 @@ class Components {
 
   // 菜单
 
-  /// 菜单样式，见 [ElMenuStyleBuilder]。
-  ElMenuStyleBuilder? get menuStyleBuilder =>
-      (context) => ElMenuStyle.defaultDesktopStyle;
+  /// 菜单样式，见 [MenuStyleBuilder]。
+  MenuStyleBuilder? get menuStyleBuilder =>
+      (context) => MenuStyle.defaultDesktopStyle;
 
   /// 右键菜单的弹出过渡，返回 null 将不应用动画
-  ElContextMenuTransitionBuilder? get contextMenuTransitionBuilder => ElContextMenu.defaultTransitionBuilder;
+  ContextMenuTransitionBuilder? get contextMenuTransitionBuilder => ContextMenu.defaultTransitionBuilder;
 
-  /// 选区右键菜单默认复用 [ElMenu] 的样式、键盘导航和快捷键；返回 null 可禁用。
+  /// 选区右键菜单默认复用 [Menu] 的样式、键盘导航和快捷键；返回 null 可禁用。
   ContextMenuContentBuilder? get contextMenuContentBuilder =>
       (context, items, {required isAbove}) =>
-          ElMenu(items: items, style: menuStyleBuilder?.call(context) ?? const ElMenuStyle());
+          Menu(items: items, style: menuStyleBuilder?.call(context) ?? const MenuStyle());
 
   // 选区
 

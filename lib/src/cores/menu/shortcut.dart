@@ -5,11 +5,11 @@ import '../../official_widgets.dart' show SingleActivator;
 
 /// 菜单快捷键。可直接作为 Flutter 的 [SingleActivator] 使用，不响应长按重复事件。
 ///
-/// 例如 `const ElShortcut(LogicalKeyboardKey.keyS, primary: true, shift: true)`
+/// 例如 `const Shortcut(LogicalKeyboardKey.keyS, primary: true, shift: true)`
 /// 在 macOS 上显示并匹配 ⇧⌘S，在 Windows 上显示并匹配 Ctrl+Shift+S。
-class ElShortcut extends SingleActivator {
+class Shortcut extends SingleActivator {
   /// [trigger] 是主键。显式修饰键与 [primary] 合并，不会自动把 Control 替换成 Command。
-  const ElShortcut(super.trigger, {this.primary = false, super.control, super.alt, super.shift, super.meta})
+  const Shortcut(super.trigger, {this.primary = false, super.control, super.alt, super.shift, super.meta})
     : super(includeRepeats: false);
 
   /// 使用平台的主要命令键：macOS、iOS 为 Command，其余平台为 Control。
@@ -73,25 +73,25 @@ class ElShortcut extends SingleActivator {
   };
 
   /// 复制。
-  static const copy = ElShortcut(LogicalKeyboardKey.keyC, primary: true);
+  static const copy = Shortcut(LogicalKeyboardKey.keyC, primary: true);
 
   /// 剪切。
-  static const cut = ElShortcut(LogicalKeyboardKey.keyX, primary: true);
+  static const cut = Shortcut(LogicalKeyboardKey.keyX, primary: true);
 
   /// 粘贴。
-  static const paste = ElShortcut(LogicalKeyboardKey.keyV, primary: true);
+  static const paste = Shortcut(LogicalKeyboardKey.keyV, primary: true);
 
   /// 全选。
-  static const selectAll = ElShortcut(LogicalKeyboardKey.keyA, primary: true);
+  static const selectAll = Shortcut(LogicalKeyboardKey.keyA, primary: true);
 
   /// 撤销。
-  static const undo = ElShortcut(LogicalKeyboardKey.keyZ, primary: true);
+  static const undo = Shortcut(LogicalKeyboardKey.keyZ, primary: true);
 
   /// 重做。Windows 使用 Ctrl+Y，其他平台使用主命令键加 Shift+Z。
-  static ElShortcut get redo => defaultTargetPlatform == TargetPlatform.windows
-      ? const ElShortcut(LogicalKeyboardKey.keyY, primary: true)
-      : const ElShortcut(LogicalKeyboardKey.keyZ, primary: true, shift: true);
+  static Shortcut get redo => defaultTargetPlatform == TargetPlatform.windows
+      ? const Shortcut(LogicalKeyboardKey.keyY, primary: true)
+      : const Shortcut(LogicalKeyboardKey.keyZ, primary: true, shift: true);
 
   /// 保存。
-  static const save = ElShortcut(LogicalKeyboardKey.keyS, primary: true);
+  static const save = Shortcut(LogicalKeyboardKey.keyS, primary: true);
 }

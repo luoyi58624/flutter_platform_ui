@@ -42,9 +42,9 @@ void main() {
                     style: const Style(maxWidth: 248),
                     child: ElFloatingToolbar(
                       items: [
-                        ElMenuItem(title: 'Copy', onPressed: () => actions.add(-1)),
+                        MenuItem(title: 'Copy', onPressed: () => actions.add(-1)),
                         for (int i = 0; i < count; i++)
-                          ElMenuItem(title: 'System action long $i', onPressed: () => actions.add(i)),
+                          MenuItem(title: 'System action long $i', onPressed: () => actions.add(i)),
                       ],
                     ),
                   ),
@@ -144,7 +144,7 @@ void main() {
   }, variant: android);
 
   testWidgets('独立工具条嵌在弹窗内，连续两次点旁边才逐级收起', (tester) async {
-    final parent = GlobalKey<ElPopupState>();
+    final parent = GlobalKey<PopupState>();
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
@@ -152,13 +152,13 @@ void main() {
           child: Div(
             style: const Style(alignment: .center),
             event: Event(onTap: (_) => outside++),
-            child: ElPopup(
+            child: Popup(
               key: parent,
               dismissOn: const {.outsidePress},
               builder: (_) => Div(
                 style: const Style(maxWidth: 180),
                 child: ElFloatingToolbar(
-                  items: List.generate(5, (i) => ElMenuItem(title: 'action $i', onPressed: () => actions.add(i))),
+                  items: List.generate(5, (i) => MenuItem(title: 'action $i', onPressed: () => actions.add(i))),
                 ),
               ),
               child: const Div(style: Style(width: 60, height: 32)),

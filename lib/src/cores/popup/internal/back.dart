@@ -9,19 +9,19 @@ class _PopupBackStack extends PopEntry<Object?> {
   static int sequence = 0;
 
   final ModalRoute<Object?> route;
-  final _popups = <ElPopupState>{};
+  final _popups = <PopupState>{};
 
   @override
   final ValueNotifier<bool> canPopNotifier = ValueNotifier(false);
 
-  static _PopupBackStack add(ModalRoute<Object?> route, ElPopupState popup) {
+  static _PopupBackStack add(ModalRoute<Object?> route, PopupState popup) {
     final stack = _stacks[route] ??= _PopupBackStack(route);
     if (stack._popups.isEmpty) route.registerPopEntry(stack);
     stack._popups.add(popup);
     return stack;
   }
 
-  void remove(ElPopupState popup) {
+  void remove(PopupState popup) {
     _popups.remove(popup);
     if (_popups.isNotEmpty) return;
     route.unregisterPopEntry(this);
@@ -32,7 +32,7 @@ class _PopupBackStack extends PopEntry<Object?> {
   @override
   void onPopInvokedWithResult(bool didPop, Object? result) {
     if (didPop) return;
-    ElPopupState? top;
+    PopupState? top;
     for (final popup in _popups) {
       if (popup.isOpen && (top == null || popup._openOrder > top._openOrder)) top = popup;
     }

@@ -8,20 +8,20 @@ import '../div/support/el_test_app.dart';
 void main() {
   const target = Div(style: Style(width: 120, height: 40));
   const panel = Div(style: Style(width: 80, height: 30));
-  const intent = ElHoverIntent(openDelay: Duration(milliseconds: 200), closeDelay: Duration(milliseconds: 80));
+  const intent = HoverIntent(openDelay: Duration(milliseconds: 200), closeDelay: Duration(milliseconds: 80));
 
   Widget host({
-    required GlobalKey<ElPopupState> key,
-    Set<ElPopupTrigger> triggers = const {.hover},
-    Set<ElPopupDismiss> dismissOn = const {},
-    ElHoverIntent hoverIntent = intent,
-    ElLongPressIntent longPressIntent = const ElLongPressIntent(),
+    required GlobalKey<PopupState> key,
+    Set<PopupTrigger> triggers = const {.hover},
+    Set<PopupDismiss> dismissOn = const {},
+    HoverIntent hoverIntent = intent,
+    LongPressIntent longPressIntent = const LongPressIntent(),
     Widget child = target,
     bool Function(Offset?)? onOpening,
   }) => ElTestApp(
     home: Div(
       style: Style(alignment: Alignment.center),
-      child: ElPopup(
+      child: Popup(
         key: key,
         triggers: triggers,
         dismissOn: dismissOn,
@@ -37,7 +37,7 @@ void main() {
   );
 
   testWidgets('悬停按元素定位，跨过间隙移入面板保持打开，离开后延迟关闭', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     final openings = <Offset?>[];
     await tester.pumpWidget(
       host(
@@ -78,7 +78,7 @@ void main() {
   });
 
   testWidgets('掠过、手动关闭、修改悬停配置、移除触发和卸载均取消待打开任务', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(host(key: key));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
@@ -86,7 +86,7 @@ void main() {
     for (final cancel in <Future<void> Function()>[
       () => mouse.moveTo(Offset.zero),
       () async => key.currentState!.close(),
-      () => tester.pumpWidget(host(key: key, hoverIntent: const ElHoverIntent())),
+      () => tester.pumpWidget(host(key: key, hoverIntent: const HoverIntent())),
       () => tester.pumpWidget(host(key: key, triggers: const {})),
       () => tester.pumpWidget(const Div(style: Style(width: 0, height: 0))),
     ]) {
@@ -102,7 +102,7 @@ void main() {
   });
 
   testWidgets('点击触发器支持 Tab 聚焦和 Enter 激活，与长按配置共存', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(host(key: key, triggers: const {.click, .longPress}, dismissOn: const {.escape}));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
@@ -118,21 +118,21 @@ void main() {
   });
 
   testWidgets('元素模式默认手动，按下、点击、右键和触摸长按均可选择开启', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(key: key, builder: (_) => panel, child: target),
+          child: Popup(key: key, builder: (_) => panel, child: target),
         ),
       ),
     );
-    expect(tester.widget<ElPopup>(find.byKey(key)).triggers, isEmpty);
+    expect(tester.widget<Popup>(find.byKey(key)).triggers, isEmpty);
     for (final trigger in [
-      ElPopupTrigger.pointerDown,
-      ElPopupTrigger.click,
-      ElPopupTrigger.rightClick,
-      ElPopupTrigger.longPress,
+      PopupTrigger.pointerDown,
+      PopupTrigger.click,
+      PopupTrigger.rightClick,
+      PopupTrigger.longPress,
     ]) {
       await tester.pumpWidget(host(key: key, triggers: {trigger}));
       final gesture = await tester.startGesture(
@@ -161,7 +161,7 @@ void main() {
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(
+          child: Popup(
             triggers: const {.click},
             dismissOn: const {.outsidePress},
             transition: const .slide(duration: Duration(milliseconds: 200)),
@@ -188,7 +188,7 @@ void main() {
   });
 
   testWidgets('元素触发遵守子视图对悬停和点击的 preventDefault', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
         key: key,
@@ -213,11 +213,11 @@ void main() {
   });
 
   testWidgets('悬停只在移动超出容差后重新等待，成功打开才开始计算显示时间', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
         key: key,
-        hoverIntent: const ElHoverIntent(
+        hoverIntent: const HoverIntent(
           openDelay: Duration(milliseconds: 100),
           moveTolerance: 5,
           showDuration: Duration(milliseconds: 200),
@@ -242,13 +242,13 @@ void main() {
   });
 
   testWidgets('悬停设备过滤、面板不可续留和按下关闭分别生效', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     final mouse = await tester.createGesture(kind: .mouse);
     await mouse.addPointer(location: Offset.zero);
     await tester.pumpWidget(
       host(
         key: key,
-        hoverIntent: const ElHoverIntent(devices: {.stylus}),
+        hoverIntent: const HoverIntent(devices: {.stylus}),
       ),
     );
     final point = tester.getCenter(find.byWidget(target));
@@ -256,13 +256,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(key.currentState!.isOpen, isFalse);
     await mouse.moveTo(Offset.zero);
-    await tester.pumpWidget(host(key: key, hoverIntent: const ElHoverIntent(enterable: false)));
+    await tester.pumpWidget(host(key: key, hoverIntent: const HoverIntent(enterable: false)));
     await mouse.moveTo(point);
     await tester.pump(const Duration(milliseconds: 150));
     await mouse.moveTo(tester.getCenter(find.byWidget(panel)));
     await tester.pump(const Duration(milliseconds: 100));
     expect(key.currentState!.isOpen, isFalse);
-    await tester.pumpWidget(host(key: key, hoverIntent: const ElHoverIntent(closeOnExit: false, closeOnPress: true)));
+    await tester.pumpWidget(host(key: key, hoverIntent: const HoverIntent(closeOnExit: false, closeOnPress: true)));
     await mouse.moveTo(point);
     await tester.pump(const Duration(milliseconds: 150));
     await mouse.moveTo(Offset.zero);
@@ -276,10 +276,10 @@ void main() {
   });
 
   testWidgets('安全区域留白只在关闭等待期间延长跨越间隙的时间', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     final mouse = await tester.createGesture(kind: .mouse);
     await mouse.addPointer(location: Offset.zero);
-    await tester.pumpWidget(host(key: key, hoverIntent: const ElHoverIntent(safePolygonPadding: 12)));
+    await tester.pumpWidget(host(key: key, hoverIntent: const HoverIntent(safePolygonPadding: 12)));
     final rect = tester.getRect(find.byWidget(target));
     await mouse.moveTo(rect.center);
     await tester.pump(const Duration(milliseconds: 150));
@@ -295,12 +295,12 @@ void main() {
   });
 
   testWidgets('长按以触发指针松手为计时起点，忽略其他手指，取消时立即关闭', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
         key: key,
         triggers: const {.longPress},
-        longPressIntent: const ElLongPressIntent(
+        longPressIntent: const LongPressIntent(
           openDelay: Duration(milliseconds: 80),
           showDuration: Duration(milliseconds: 100),
           startTimerOnRelease: true,
@@ -329,14 +329,14 @@ void main() {
   });
 
   testWidgets('长按容差和拒绝打开都保留子节点点击', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     var taps = 0;
     var attempts = 0;
     await tester.pumpWidget(
       host(
         key: key,
         triggers: const {.longPress},
-        longPressIntent: const ElLongPressIntent(cancelDistance: 4),
+        longPressIntent: const LongPressIntent(cancelDistance: 4),
         child: Div(
           event: Event(onTap: (_) => taps++),
           child: target,
@@ -360,12 +360,12 @@ void main() {
   });
 
   testWidgets('允许长按面板按时关闭，移入和按下面板均不取消计时', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
         key: key,
         triggers: const {.hover, .longPress},
-        longPressIntent: const ElLongPressIntent(
+        longPressIntent: const LongPressIntent(
           showDuration: Duration(seconds: 1),
           keepOpenOnHover: false,
           keepOpenOnPress: false,
@@ -385,14 +385,14 @@ void main() {
   });
 
   testWidgets('子元素和弹窗长按延迟不同时，先达到延迟的一方认领，不提前触发另一方', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     var presses = 0;
     for (final delay in [50, 150]) {
       await tester.pumpWidget(
         host(
           key: key,
           triggers: const {.longPress},
-          longPressIntent: ElLongPressIntent(openDelay: Duration(milliseconds: delay)),
+          longPressIntent: LongPressIntent(openDelay: Duration(milliseconds: delay)),
           child: Div(
             event: Event(
               config: const EventConfig(longPressDelay: Duration(milliseconds: 100)),
@@ -415,11 +415,11 @@ void main() {
   });
 
   testWidgets('重新构建保留等值配置的计时，移除触发取消等待松手，手动重开不继承旧计时', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     Widget timed({bool enabled = true}) => host(
       key: key,
       triggers: enabled ? const {.longPress} : const {},
-      longPressIntent: ElLongPressIntent(
+      longPressIntent: LongPressIntent(
         devices: {.touch, .stylus},
         startTimerOnRelease: true,
         showDuration: const Duration(milliseconds: 100),
@@ -451,15 +451,15 @@ void main() {
   });
 
   testWidgets('长按仅对本次打开计时，按下面板取消倒计时，外部按下仍可关闭', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(
+          child: Popup(
             key: key,
             triggers: const {.longPress},
-            longPressIntent: const ElLongPressIntent(showDuration: Duration(seconds: 1)),
+            longPressIntent: const LongPressIntent(showDuration: Duration(seconds: 1)),
             dismissOn: const {.outsidePress},
             builder: (_) => panel,
             child: target,

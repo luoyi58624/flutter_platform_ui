@@ -5,15 +5,15 @@ import 'package:flutter/painting.dart' show BoxShadow;
 
 import '../../official_widgets.dart';
 
-import 'geometry.dart' show ElPopupGeometry;
-import 'index.dart' show ElPopup;
+import 'geometry.dart' show PopupGeometry;
+import 'index.dart' show Popup;
 
 /// 气泡面板：圆角面板与指向目标的箭头合成同一条轮廓后一次填充，衔接处没有拼接缝；阴影沿同一轮廓绘制。
 ///
 /// 面板本身不再绘制背景与阴影，由气泡统一承担；未解算方位或不显示箭头时只画圆角面板。
-class ElPopupBubble extends StatelessWidget {
+class PopupBubble extends StatelessWidget {
   /// 箭头在交叉轴上与面板两端保持 inset，避免压到圆角。
-  const ElPopupBubble({
+  const PopupBubble({
     super.key,
     required this.color,
     required this.radius,
@@ -52,7 +52,7 @@ class ElPopupBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     painter: _BubblePainter(
-      arrow && arrowDirection == null ? ElPopup.watch(context)?.geometry : null,
+      arrow && arrowDirection == null ? Popup.watch(context)?.geometry : null,
       arrow ? arrowDirection : null,
       color,
       radius,
@@ -77,7 +77,7 @@ class _BubblePainter extends CustomPainter {
     this.devicePixelRatio,
   );
 
-  final ElPopupGeometry? geometry;
+  final PopupGeometry? geometry;
   final AxisDirection? arrowDirection;
   final Color color;
   final BorderRadius radius;

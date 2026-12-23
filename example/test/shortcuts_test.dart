@@ -35,12 +35,12 @@ void main() {
 
   Future<void> back(WidgetTester tester, String previous) async {
     expect(label('快捷键测试'), findsOneWidget);
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     await tester.tap(find.byKey(const ValueKey('back')));
     await tester.pumpAndSettle();
     expect(label(previous), findsOneWidget);
     expect(label('快捷键测试'), findsNothing);
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
   }
 
   testWidgets('全局按键和首页按钮打开同一测试页，重复按键不会叠加页面', (tester) async {
@@ -83,12 +83,12 @@ void main() {
     await showMenu(tester);
     await tester.tap(label('拷贝'));
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
 
     await showMenu(tester);
     expect(label('拷贝'), findsOneWidget);
     await shortcut(tester, key: .keyC);
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
   }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS}));
 
   testWidgets('Ctrl+Alt+方向键支持多级历史，返回后进入新页面清空前进记录', (tester) async {
@@ -128,12 +128,12 @@ void main() {
     await tester.tap(label('右键菜单'));
     await tester.pumpAndSettle();
     await showMenu(tester);
-    ElMenuItem forward() => tester.widget<ElMenu>(find.byType(ElMenu)).items.firstWhere((item) => item.title == '前进');
+    MenuItem forward() => tester.widget<Menu>(find.byType(Menu)).items.firstWhere((item) => item.title == '前进');
     expect(label(AppShortcuts.backKey.label), findsOneWidget);
     expect(label(AppShortcuts.forwardKey.label), findsOneWidget);
     expect(forward().disabled, isTrue);
     await navigate(tester, .arrowRight);
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
     await tester.tap(label('打开测试页面'));
     await tester.pumpAndSettle();
     await back(tester, '右键菜单');

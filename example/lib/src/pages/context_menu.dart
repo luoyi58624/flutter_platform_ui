@@ -12,13 +12,13 @@ class ContextMenuPage extends StatelessWidget {
   final AppShortcuts shortcuts;
 
   static const _items = [
-    ElMenuItem(title: '打开', shortcut: ElShortcut(LogicalKeyboardKey.keyO, primary: true)),
-    ElMenuItem(
+    MenuItem(title: '打开', shortcut: Shortcut(LogicalKeyboardKey.keyO, primary: true)),
+    MenuItem(
       title: '打开方式',
-      submenuStyle: ElMenuStyle(style: Style(width: 180, fontSize: 12), leadingPolicy: .none),
+      submenuStyle: MenuStyle(style: Style(width: 180, fontSize: 12), leadingPolicy: .none),
       children: [
-        ElMenuItem(title: '预览（默认）', leading: _AppIcon(Color(0xff79b1ed), '览')),
-        ElMenuItem(
+        MenuItem(title: '预览（默认）', leading: _AppIcon(Color(0xff79b1ed), '览')),
+        MenuItem(
           title: 'Sketch',
           leading: _AppIcon(
             Color(0xfff4b13e),
@@ -28,7 +28,7 @@ class ContextMenuPage extends StatelessWidget {
             ),
           ),
         ),
-        ElMenuItem(
+        MenuItem(
           title: 'Visual Studio Code',
           leading: _AppIcon(
             Color(0xff3c86b9),
@@ -39,30 +39,30 @@ class ContextMenuPage extends StatelessWidget {
             ),
           ),
         ),
-        ElMenuItem.divider(),
-        ElMenuItem(title: '其他…'),
+        MenuItem.divider(),
+        MenuItem(title: '其他…'),
       ],
     ),
-    ElMenuItem.divider(),
-    ElMenuItem(title: '移到废纸篓', shortcut: ElShortcut(LogicalKeyboardKey.backspace, primary: true)),
-    ElMenuItem.divider(),
-    ElMenuItem(title: '显示简介', shortcut: ElShortcut(LogicalKeyboardKey.keyI, primary: true)),
-    ElMenuItem(title: '重新命名'),
-    ElMenuItem(title: '压缩“设计稿”'),
-    ElMenuItem(title: '制作替身', shortcut: ElShortcut(LogicalKeyboardKey.keyA, control: true, meta: true)),
-    ElMenuItem(title: '快速查看', shortcut: ElShortcut(LogicalKeyboardKey.space)),
-    ElMenuItem.divider(),
-    ElMenuItem(title: '拷贝', shortcut: ElShortcut.copy),
-    ElMenuItem(title: '共享…'),
-    ElMenuItem.divider(),
-    ElMenuItem(
+    MenuItem.divider(),
+    MenuItem(title: '移到废纸篓', shortcut: Shortcut(LogicalKeyboardKey.backspace, primary: true)),
+    MenuItem.divider(),
+    MenuItem(title: '显示简介', shortcut: Shortcut(LogicalKeyboardKey.keyI, primary: true)),
+    MenuItem(title: '重新命名'),
+    MenuItem(title: '压缩“设计稿”'),
+    MenuItem(title: '制作替身', shortcut: Shortcut(LogicalKeyboardKey.keyA, control: true, meta: true)),
+    MenuItem(title: '快速查看', shortcut: Shortcut(LogicalKeyboardKey.space)),
+    MenuItem.divider(),
+    MenuItem(title: '拷贝', shortcut: Shortcut.copy),
+    MenuItem(title: '共享…'),
+    MenuItem.divider(),
+    MenuItem(
       title: Div(
         style: Style(height: 22, alignment: Alignment.centerLeft, fontSize: 12, color: Color(0xff92929a)),
         child: '标签',
       ),
       disabled: true,
     ),
-    ElMenuItem(title: _Tags(), disabled: true),
+    MenuItem(title: _Tags(), disabled: true),
   ];
 
   @override
@@ -72,30 +72,30 @@ class ContextMenuPage extends StatelessWidget {
       title: '右键菜单',
       child: ListenableBuilder(
         listenable: history,
-        builder: (_, child) => ElContextMenu(
+        builder: (_, child) => ContextMenu(
           menus: [
-            ElMenuItem(
+            MenuItem(
               title: '后退',
               shortcut: AppShortcuts.backKey,
               disabled: !history.canGoBack,
               onPressed: history.goBack,
             ),
-            ElMenuItem(
+            MenuItem(
               title: '前进',
               shortcut: AppShortcuts.forwardKey,
               disabled: !history.canGoForward,
               onPressed: history.goForward,
             ),
-            ElMenuItem(title: '打开测试页面', shortcut: AppShortcuts.openTestKey, onPressed: shortcuts.openTestPage),
-            const ElMenuItem.divider(),
+            MenuItem(title: '打开测试页面', shortcut: AppShortcuts.openTestKey, onPressed: shortcuts.openTestPage),
+            const MenuItem.divider(),
             ..._items,
           ],
-          style: const ElMenuStyle(
+          style: const MenuStyle(
             style: Style(width: 248, fontFamily: 'Segoe UI'),
             itemStyle: Style(onDisabled: Style(minHeight: 26, color: Color(0xff92929a))),
           ),
           // 给鼠标留出跨过两层菜单间隙的时间。
-          hoverIntent: const ElHoverIntent(
+          hoverIntent: const HoverIntent(
             openDelay: Duration(milliseconds: 100),
             closeDelay: Duration(milliseconds: 240),
           ),

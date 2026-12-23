@@ -6,27 +6,27 @@ import 'dart:math' as math;
 
 import '../../../official_widgets.dart';
 
-import '../geometry.dart' show ElPopupGeometry;
-import '../index.dart' show ElPopup;
+import '../geometry.dart' show PopupGeometry;
+import '../index.dart' show Popup;
 
 part 'connected.dart';
 part 'expand.dart';
 part 'slide.dart';
 
-/// 元素和指针弹窗共用的过渡。实例只存配置，各面板的进度由 [ElPopup] 独立驱动。
+/// 元素和指针弹窗共用的过渡。实例只存配置，各面板的进度由 [Popup] 独立驱动。
 @immutable
-abstract class ElPopupTransition {
+abstract class PopupTransition {
   /// 继承后实现 [build]；自定义过渡未指定退场时长时沿用进场时长。
-  const ElPopupTransition({this.duration = const Duration(milliseconds: 150), this._reverseDuration});
+  const PopupTransition({this.duration = const Duration(milliseconds: 150), this._reverseDuration});
 
   /// 从触发器的锚点平移并按两轴尺寸比例展开，时长随面板占屏比例调整。
-  const factory ElPopupTransition.connected() = _Connected;
+  const factory PopupTransition.connected() = _Connected;
 
   /// 按翻转后的实际方向单轴展开，保持交叉轴尺寸。居中或无定位信息时纵向展开。
-  const factory ElPopupTransition.expand({Duration duration, Duration? reverseDuration, double? begin}) = _Expand;
+  const factory PopupTransition.expand({Duration duration, Duration? reverseDuration, double? begin}) = _Expand;
 
   /// 从靠近目标的一侧滑入并淡入，偏移量 [distance] 使用逻辑像素。
-  const factory ElPopupTransition.slide({Duration duration, Duration? reverseDuration, double distance, Curve curve}) =
+  const factory PopupTransition.slide({Duration duration, Duration? reverseDuration, double distance, Curve curve}) =
       _Slide;
 
   /// 进场时长。
@@ -37,7 +37,7 @@ abstract class ElPopupTransition {
   /// 退场时长。
   Duration get reverseDuration => _reverseDuration ?? duration;
 
-  /// 包装这一层面板。按需使用 [ElPopup.of] 操作弹窗，[ElPopup.watch] 读取实际定位。
+  /// 包装这一层面板。按需使用 [Popup.of] 操作弹窗，[Popup.watch] 读取实际定位。
   /// [animation] 属于当前面板；切换指针位置时，退场和进场面板不共用进度。
   Widget build(BuildContext context, Animation<double> animation, Widget child);
 

@@ -11,13 +11,13 @@ void main() {
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(ElTestApp(navigatorKey: navigator));
     for (final preventBack in [false, true]) {
-      final key = GlobalKey<ElPopupState>();
+      final key = GlobalKey<PopupState>();
       final events = <bool>[];
       navigator.currentState!.push<void>(
         PageRouteBuilder(
           pageBuilder: (_, _, _) => Div(
             style: Style(alignment: Alignment.center),
-            child: ElPopup(
+            child: Popup(
               key: key,
               preventBack: preventBack,
               transition: const .slide(duration: Duration(milliseconds: 300)),
@@ -48,22 +48,22 @@ void main() {
   });
 
   testWidgets('同帧逆序打开按展示顺序返回，指针换位置不多占一层', (tester) async {
-    final first = GlobalKey<ElPopupState>();
-    final second = GlobalKey<ElPopupState>();
+    final first = GlobalKey<PopupState>();
+    final second = GlobalKey<PopupState>();
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       ElTestApp(
         navigatorKey: navigator,
         home: Column(
           children: [
-            ElPopup.pointer(
+            Popup.pointer(
               key: first,
               preventBack: true,
               transition: const .slide(duration: Duration(milliseconds: 160)),
               builder: (_) => panel,
               child: target,
             ),
-            ElPopup(key: second, preventBack: true, builder: (_) => panel, child: target),
+            Popup(key: second, preventBack: true, builder: (_) => panel, child: target),
           ],
         ),
       ),
@@ -85,17 +85,17 @@ void main() {
   });
 
   testWidgets('嵌套弹窗只关闭最内层；关闭拦截或卸载时释放路由', (tester) async {
-    final outer = GlobalKey<ElPopupState>();
-    final inner = GlobalKey<ElPopupState>();
+    final outer = GlobalKey<PopupState>();
+    final inner = GlobalKey<PopupState>();
     final navigator = GlobalKey<NavigatorState>();
     Widget host(bool preventBack) => ElTestApp(
       navigatorKey: navigator,
       home: Div(
         style: Style(alignment: Alignment.center),
-        child: ElPopup(
+        child: Popup(
           key: outer,
           preventBack: preventBack,
-          builder: (_) => ElPopup(key: inner, preventBack: true, builder: (_) => panel, child: target),
+          builder: (_) => Popup(key: inner, preventBack: true, builder: (_) => panel, child: target),
           child: target,
         ),
       ),

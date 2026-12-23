@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart' show internal;
 import '../../official_widgets.dart';
 
 /// 路由和提示服务使用的进退场动画；未接入服务的动画登记时直接显示终态。
-class ElOverlayTransition extends StatefulWidget {
+class OverlayTransition extends StatefulWidget {
   /// 时长与曲线由品牌决定，builder 按进度构建外观。
-  const ElOverlayTransition({super.key, required this.duration, this.reverseDuration, required this.builder});
+  const OverlayTransition({super.key, required this.duration, this.reverseDuration, required this.builder});
 
   /// 进场时长。
   final Duration duration;
@@ -17,10 +17,10 @@ class ElOverlayTransition extends StatefulWidget {
   final Widget Function(BuildContext context, AnimationController animation) builder;
 
   @override
-  State<ElOverlayTransition> createState() => _ElOverlayTransitionState();
+  State<OverlayTransition> createState() => _OverlayTransitionState();
 }
 
-class _ElOverlayTransitionState extends State<ElOverlayTransition> with SingleTickerProviderStateMixin {
+class _OverlayTransitionState extends State<OverlayTransition> with SingleTickerProviderStateMixin {
   OverlayTransitions? _transitions;
   late final _controller = AnimationController(
     vsync: this,
@@ -45,7 +45,7 @@ class _ElOverlayTransitionState extends State<ElOverlayTransition> with SingleTi
   }
 
   @override
-  void didUpdateWidget(ElOverlayTransition oldWidget) {
+  void didUpdateWidget(OverlayTransition oldWidget) {
     super.didUpdateWidget(oldWidget);
     _controller
       ..duration = widget.duration
@@ -68,7 +68,7 @@ class _ElOverlayTransitionState extends State<ElOverlayTransition> with SingleTi
 final class OverlayTransitions {
   final _controllers = <AnimationController>{};
 
-  /// 让内容中的 ElOverlayTransition 登记到这里。
+  /// 让内容中的 OverlayTransition 登记到这里。
   Widget wrap(Widget child) => _Scope(transitions: this, child: child);
 
   /// 从当前进度退场到底还需的最长时长，拖动关闭等已归零的动画不再占用时间。

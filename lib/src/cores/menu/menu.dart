@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyE
 
 import '../../official_widgets.dart';
 import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
-import '../popup/hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
+import '../popup/hover_intent.dart' show HoverIntent, HoverIntentMachine;
 import '../popup/index.dart';
 import '../scroll/index.dart' show Scroll;
 import '../text/index.dart' show Text;
@@ -15,12 +15,12 @@ import 'shortcut.dart';
 import 'style.dart';
 
 /// 解析菜单样式；返回 null 时由菜单自行决定样式。
-typedef ElMenuStyleBuilder = ElMenuStyle Function(BuildContext context);
+typedef MenuStyleBuilder = MenuStyle Function(BuildContext context);
 
 /// 命令菜单项，可以执行命令、展开子菜单或显示分割线。
 @immutable
-class ElMenuItem {
-  const ElMenuItem({
+class MenuItem {
+  const MenuItem({
     this.title,
     this.leading,
     this.shortcut,
@@ -32,7 +32,7 @@ class ElMenuItem {
   }) : _divider = false;
 
   /// 创建分割线
-  const ElMenuItem.divider()
+  const MenuItem.divider()
     : _divider = true,
       title = null,
       leading = null,
@@ -53,10 +53,10 @@ class ElMenuItem {
   /// 定义前缀，支持 [IconData]、[Widget]
   final Object? leading;
 
-  /// 叶子命令的快捷键，例如 [ElShortcut.copy]。菜单持焦时从当前层向父层匹配，
+  /// 叶子命令的快捷键，例如 [Shortcut.copy]。菜单持焦时从当前层向父层匹配，
   /// 同层按列表顺序取首个匹配项。禁用项不执行，也不向外传递该组合键。
   /// 命中可用项时与点击一样请求关闭菜单，即使未设置 [onPressed]。不会注册全局快捷键。
-  final ElShortcut? shortcut;
+  final Shortcut? shortcut;
 
   /// 桌面菜单末尾的图标，支持 [IconData] 或 [Widget]。
   /// 未指定且 [children] 非空时显示子菜单箭头。
@@ -69,26 +69,26 @@ class ElMenuItem {
   final VoidCallback? onPressed;
 
   /// 桌面端悬停、点击或按右方向键时展开的下一层菜单。
-  final List<ElMenuItem> children;
+  final List<MenuItem> children;
 
   /// 仅覆盖此项展开的子菜单样式。未声明的字段沿用父菜单，不影响当前行或同级分支。
-  /// 例如 `ElMenuStyle(style: Style(width: 180))` 只改变子面板宽度。
-  final ElMenuStyle? submenuStyle;
+  /// 例如 `MenuStyle(style: Style(width: 180))` 只改变子面板宽度。
+  final MenuStyle? submenuStyle;
 }
 
 /// 可直接嵌入页面或作为弹窗内容的命令菜单。根面板由调用方定位，子菜单由面板管理。
-class ElMenu extends StatefulWidget {
-  const ElMenu({
+class Menu extends StatefulWidget {
+  const Menu({
     super.key,
     required this.items,
-    this.style = const ElMenuStyle(),
+    this.style = const MenuStyle(),
     this.hoverIntent = defaultHoverIntent,
     this.onClose,
     this.viewportPadding = EdgeInsets.zero,
     this.autofocus = true,
   }) : _parent = null;
 
-  ElMenu._submenu(ElMenuItem item, _MenuState parent)
+  Menu._submenu(MenuItem item, _MenuState parent)
     : _parent = parent,
       items = item.children,
       style = parent.widget.style.merge(item.submenuStyle),
@@ -98,16 +98,16 @@ class ElMenu extends StatefulWidget {
       autofocus = false;
 
   /// 按显示顺序排列的菜单项，空列表不构建面板。
-  final List<ElMenuItem> items;
+  final List<MenuItem> items;
 
-  /// 本层外观。子菜单默认继承，可通过 [ElMenuItem.submenuStyle] 覆盖。
-  final ElMenuStyle style;
+  /// 本层外观。子菜单默认继承，可通过 [MenuItem.submenuStyle] 覆盖。
+  final MenuStyle style;
 
   /// 默认悬停 150 毫秒展开子菜单，移出整条菜单时立即收起子菜单。
-  static const defaultHoverIntent = ElHoverIntent(closeDelay: Duration.zero);
+  static const defaultHoverIntent = HoverIntent(closeDelay: Duration.zero);
 
   /// 各层子菜单的悬停策略。焦点和同级切换立即生效，点击与键盘展开不等待。
-  final ElHoverIntent hoverIntent;
+  final HoverIntent hoverIntent;
 
   /// 选择叶子项时先请求关闭根面板，再调用菜单项的 onPressed。
   /// 在根面板按 Esc 也会请求关闭。省略时面板可常驻页面。
@@ -122,19 +122,19 @@ class ElMenu extends StatefulWidget {
   final _MenuState? _parent;
 
   @override
-  State<ElMenu> createState() => _MenuState();
+  State<Menu> createState() => _MenuState();
 }
 
 /// 每层共享一个子菜单入口，末级只构建列表。
-class _MenuState extends State<ElMenu> {
-  late final _popup = GlobalKey<ElPopupState>();
+class _MenuState extends State<Menu> {
+  late final _popup = GlobalKey<PopupState>();
   FocusScopeNode? _nextScope;
   ({int index, FocusNode anchor, double dy})? _open;
-  ({int index, ElHoverIntentMachine intent})? _hover;
+  ({int index, HoverIntentMachine intent})? _hover;
   Timer? _expiry;
   int? _dismissedPointer;
 
-  ElMenuStyle get _style => widget.style;
+  MenuStyle get _style => widget.style;
   _MenuState get _root => widget._parent?._root ?? this;
 
   static const _defaultItem = Style(
@@ -144,7 +144,7 @@ class _MenuState extends State<ElMenu> {
     onDisabled: Style(opacity: 0.5),
   );
 
-  bool _reserve(ElMenuSlotPolicy? policy, bool Function(ElMenuItem) present) => switch (policy) {
+  bool _reserve(MenuSlotPolicy? policy, bool Function(MenuItem) present) => switch (policy) {
     .always => true,
     .none => false,
     _ => widget.items.any(present),
@@ -179,7 +179,7 @@ class _MenuState extends State<ElMenu> {
       textOverflow: .ellipsis,
     ).merge(style.shortcutStyle);
 
-    Widget content(ElMenuItem item) {
+    Widget content(MenuItem item) {
       final icon = item.trailing ?? (item.children.isEmpty ? null : style.submenuIcon ?? '›');
       final hasLeading = leading || item.leading != null;
       final hasTrailing = trailing || icon != null;
@@ -242,7 +242,7 @@ class _MenuState extends State<ElMenu> {
   }
 
   @override
-  void didUpdateWidget(ElMenu oldWidget) {
+  void didUpdateWidget(Menu oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.hoverIntent != oldWidget.hoverIntent) _cancelHover();
     if (widget.items != oldWidget.items) _close();
@@ -256,7 +256,7 @@ class _MenuState extends State<ElMenu> {
   }
 
   /// 点击、语义激活和快捷键共用命令出口；关闭请求先于业务回调。
-  void _invoke(ElMenuItem item) {
+  void _invoke(MenuItem item) {
     _cancelHover();
     _root._close(restoreFocus: widget.onClose == null);
     widget.onClose?.call();
@@ -270,7 +270,7 @@ class _MenuState extends State<ElMenu> {
   }
 
   Future<void> _show(int index, BuildContext row, {bool enter = false}) async {
-    if (!row.mounted || ElPopup.maybeOf(context)?.isOpen == false) return;
+    if (!row.mounted || Popup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
       // 通过行本身取锚点，语义点击时该行可能还没有焦点。
       final anchor = (row.findRenderObject() as RenderDiv).eventFocus!.node;
@@ -296,7 +296,7 @@ class _MenuState extends State<ElMenu> {
         if (shortcut == null || shortcut.trigger != event.logicalKey || item.children.isNotEmpty) continue;
         if (!shortcut.accepts(event, HardwareKeyboard.instance)) continue;
         // 禁用命令仍占用组合键，避免穿透到父菜单或底层编辑器。
-        if (!item.disabled && ElPopup.maybeOf(context)?.isOpen != false) {
+        if (!item.disabled && Popup.maybeOf(context)?.isOpen != false) {
           _invoke(item);
         }
         return true;
@@ -338,7 +338,7 @@ class _MenuState extends State<ElMenu> {
     final expanded = _open?.index == index;
     Widget row([BuildContext? anchor]) {
       void activate({bool enter = true}) {
-        if (item.disabled || ElPopup.maybeOf(context)?.isOpen == false) return;
+        if (item.disabled || Popup.maybeOf(context)?.isOpen == false) return;
         if (anchor != null) {
           _cancelHover();
           _show(index, anchor, enter: enter);
@@ -390,7 +390,7 @@ class _MenuState extends State<ElMenu> {
                   if (!_acceptsHover(e)) return;
                   if (_hover?.index == index && _open == null) _cancelHover();
                   // 退场停止命中也会合成移出事件，此时让面板移除时统一归还焦点。
-                  if (e.hasPrimaryFocus && ElPopup.maybeOf(context)?.isOpen != false) e.unfocus();
+                  if (e.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) e.unfocus();
                 },
                 onKeyDown: (e) {
                   // 这两类按键会在行内消费，必须先匹配组合键（例如 Ctrl+Enter）。
@@ -436,8 +436,8 @@ class _MenuState extends State<ElMenu> {
     );
     // 子面板位于独立的浮层，点击它仍属于根面板的内部操作。
     final root = _root;
-    final host = ElPopup.maybeOf(root.context);
-    if (host == null || (root != this && host.widget.dismissOn.contains(ElPopupDismiss.outsidePress))) {
+    final host = Popup.maybeOf(root.context);
+    if (host == null || (root != this && host.widget.dismissOn.contains(PopupDismiss.outsidePress))) {
       panel = TapRegion(
         groupId: host ?? root,
         behavior: HitTestBehavior.opaque,
@@ -446,8 +446,8 @@ class _MenuState extends State<ElMenu> {
       );
     }
     if (!widget.items.any((item) => !item.disabled && item.children.isNotEmpty)) return panel;
-    final left = ElPopup.watch(context)?.geometry?.direction == AxisDirection.left;
-    return ElPopup(
+    final left = Popup.watch(context)?.geometry?.direction == AxisDirection.left;
+    return Popup(
       key: _popup,
       placement: left ? .leftStart : .rightStart,
       offset: _style.submenuOffset ?? Offset.zero,
@@ -460,7 +460,7 @@ class _MenuState extends State<ElMenu> {
           setState(() => _open = null);
         }
       },
-      builder: (_) => ElMenu._submenu(widget.items[_open!.index], this),
+      builder: (_) => Menu._submenu(widget.items[_open!.index], this),
       child: panel,
     );
   }
@@ -498,7 +498,7 @@ extension _MenuHover on _MenuState {
       final node = (row.findRenderObject() as RenderDiv).eventFocus?.node;
       // 零延迟时焦点请求还在本次事件的微任务队列中。
       if ((config.openDelay > Duration.zero && node?.hasPrimaryFocus != true) ||
-          ElPopup.maybeOf(_root.context)?.isOpen == false) {
+          Popup.maybeOf(_root.context)?.isOpen == false) {
         _cancelHover();
         return;
       }
@@ -506,7 +506,7 @@ extension _MenuHover on _MenuState {
       if (config.showDuration case final duration?) _expiry = Timer(duration, _close);
     }
 
-    final intent = ElHoverIntentMachine(
+    final intent = HoverIntentMachine(
       config: config,
       requestOpen: open,
       requestClose: _close,

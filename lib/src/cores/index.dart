@@ -17,14 +17,14 @@ export 'menu/index.dart';
 
 export 'page_view/index.dart' show PageView;
 
-export 'popup/arrow.dart' show ElPopupBubble;
-export 'popup/geometry.dart' show ElPopupGeometry;
-export 'popup/hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
-export 'popup/index.dart' show ElPopup, ElPopupState, ElPopupTrigger, ElPopupDismiss, ElPopupPlacement;
-export 'popup/long_press_intent.dart' show ElLongPressIntent;
+export 'popup/arrow.dart' show PopupBubble;
+export 'popup/geometry.dart' show PopupGeometry;
+export 'popup/hover_intent.dart' show HoverIntent, HoverIntentMachine;
+export 'popup/index.dart' show Popup, PopupState, PopupTrigger, PopupDismiss, PopupPlacement;
+export 'popup/long_press_intent.dart' show LongPressIntent;
 export 'popup/menu_scope.dart' show MenuScope;
-export 'popup/overlay_transition.dart' show ElOverlayTransition;
-export 'popup/transition/index.dart' show ElPopupTransition;
+export 'popup/overlay_transition.dart' show OverlayTransition;
+export 'popup/transition/index.dart' show PopupTransition;
 
 export 'preview/index.dart' show PreviewController, Preview;
 

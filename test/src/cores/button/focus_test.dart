@@ -57,7 +57,7 @@ void main() {
   });
 
   testWidgets('点击同组浮层按钮保持输入焦点，点击区域外仍会失焦', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final editor = FocusNode();
     addTearDown(editor.dispose);
     var presses = 0;
@@ -65,7 +65,7 @@ void main() {
       ElTestApp(
         home: Center(
           child: KeepFocusScope(
-            child: ElPopup(
+            child: Popup(
               key: popup,
               popupBuilder: (context, child) =>
                   TapRegion(groupId: KeepFocusScope.groupOf(context), behavior: .translucent, child: child),

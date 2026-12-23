@@ -18,7 +18,7 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.up();
     await tester.pumpAndSettle();
-    final focusColor = tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle!.onFocus!.bgColor!;
+    final focusColor = tester.widget<Menu>(find.byType(Menu)).style.itemStyle!.onFocus!.bgColor!;
     Finder row(String title) => find.ancestor(
       of: find.byWidgetPredicate((w) => w is Div && w.child == title),
       matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.role == SemanticsRole.menuItem),
@@ -34,15 +34,15 @@ void main() {
     }
 
     await move('查看', 12);
-    await tester.pump(ElMenu.defaultHoverIntent.openDelay);
+    await tester.pump(Menu.defaultHoverIntent.openDelay);
     await move('小图标', 40);
     await move('排序方式', 10);
     expect(row('小图标'), findsNothing);
-    await tester.pump(ElMenu.defaultHoverIntent.openDelay);
+    await tester.pump(Menu.defaultHoverIntent.openDelay);
     await move('修改日期', 40);
     await move('新建', 26);
     expect(row('修改日期'), findsNothing);
-    await tester.pump(ElMenu.defaultHoverIntent.openDelay);
+    await tester.pump(Menu.defaultHoverIntent.openDelay);
     await move('文件夹', 16);
     await tester.tapAt(point, kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
@@ -53,16 +53,16 @@ void main() {
   testWidgets('紧凑菜单与标准菜单均可展开并选择子菜单', (tester) async {
     await tester.pumpWidget(winTestApp());
     final toggle = find.bySemanticsLabel('使用紧凑菜单');
-    expect(find.byType(ElContextMenu), findsOneWidget);
+    expect(find.byType(ContextMenu), findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.byType(ElContextMenu), findsNothing);
+    expect(find.byType(ContextMenu), findsNothing);
 
     await tester.tapAt(const Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
     Finder title(String text) => find.byWidgetPredicate((w) => w is Text && w.data == text);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Ctrl+Z'), findsOneWidget);
-    expect(tester.widget<ElMenu>(find.byType(ElMenu)).style.itemStyle?.minHeight, 20);
+    expect(tester.widget<Menu>(find.byType(Menu)).style.itemStyle?.minHeight, 20);
     await tester.tapAt(tester.getCenter(title('粘贴')));
     await tester.pumpAndSettle();
     expect(title('排序方式'), findsOneWidget);
@@ -76,7 +76,7 @@ void main() {
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.byType(ElContextMenu), findsOneWidget);
+    expect(find.byType(ContextMenu), findsOneWidget);
     await tester.tapAt(const Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('排序方式'));
@@ -90,8 +90,8 @@ void main() {
 
   testWidgets('Windows 示例菜单的十个前缀均能从资源包加载', (tester) async {
     await tester.pumpWidget(winTestApp());
-    final menu = find.byType(ElContextMenu);
-    final items = tester.widget<ElContextMenu>(menu).menus!;
+    final menu = find.byType(ContextMenu);
+    final items = tester.widget<ContextMenu>(menu).menus!;
     final icons = items.map((item) => item.leading).whereType<Image>();
     expect(icons, hasLength(10));
     await tester.runAsync(() async {
@@ -106,7 +106,7 @@ void main() {
     });
     await tester.tapAt(Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    final images = find.descendant(of: find.byType(ElMenu), matching: find.byType(Image));
+    final images = find.descendant(of: find.byType(Menu), matching: find.byType(Image));
     expect(images, findsNWidgets(10));
     for (final image in tester.renderObjectList<RenderImage>(images)) {
       expect(image.image, isNotNull);

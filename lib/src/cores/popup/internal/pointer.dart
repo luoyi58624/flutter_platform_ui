@@ -3,7 +3,7 @@ part of '../index.dart';
 // 仅指针模式接管菜单链、焦点和全局关闭路由。
 class _PointerBehavior {
   _PointerBehavior(this.owner);
-  final ElPopupState owner;
+  final PopupState owner;
   final _focus = FocusScopeNode();
   final _branch = MenuBranch();
   late final _dismiss = MenuPointerDismiss(owner.close, _focusOutside);

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
 
-class _Probe extends ElPopupTransition {
+class _Probe extends PopupTransition {
   const _Probe(this.onBuild, {this.onContent}) : super(duration: const Duration(milliseconds: 200));
 
   final void Function(BuildContext, flutter.Animation<double>) onBuild;
@@ -29,8 +29,8 @@ void main() {
   const box = Div(key: panel, style: Style(width: 180, height: 100));
   final finder = find.byKey(panel);
 
-  Future<ElPopupState> open(WidgetTester tester, ElPopupTransition transition) async {
-    final key = GlobalKey<ElPopupState>();
+  Future<PopupState> open(WidgetTester tester, PopupTransition transition) async {
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       ElTestApp(
         home: Stack(
@@ -38,7 +38,7 @@ void main() {
             Positioned(
               top: 530,
               left: 350,
-              child: ElPopup(key: key, transition: transition, builder: (_) => box, child: trigger),
+              child: Popup(key: key, transition: transition, builder: (_) => box, child: trigger),
             ),
           ],
         ),
@@ -50,33 +50,33 @@ void main() {
   }
 
   testWidgets('自定义过渡通过 context 读取弹窗和翻转后的定位', (tester) async {
-    ElPopupState? owner;
+    PopupState? owner;
     AxisDirection? direction;
     final popup = await open(
       tester,
       _Probe((context, animation) {
-        owner = ElPopup.of(context);
-        direction = ElPopup.watch(context)?.geometry?.direction;
+        owner = Popup.of(context);
+        direction = Popup.watch(context)?.geometry?.direction;
       }),
     );
-    expect(ElPopup.of(tester.element(finder)).position, isNull);
+    expect(Popup.of(tester.element(finder)).position, isNull);
     expect(owner, same(popup));
     expect(direction, AxisDirection.up);
   });
 
   testWidgets('外壳在两层过渡之间，动画逐帧更新但不重建外壳和正文', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     var shells = 0;
     var contents = 0;
     flutter.Animation<double>? outer;
     double? progress;
     await tester.pumpWidget(
       ElTestApp(
-        home: ElPopup(
+        home: Popup(
           key: key,
           transition: _Probe(
             (context, animation) {
-              expect(ElPopup.of(context), same(key.currentState));
+              expect(Popup.of(context), same(key.currentState));
               expect(Directionality.of(context), TextDirection.ltr);
               outer = animation;
             },
@@ -87,7 +87,7 @@ void main() {
             },
           ),
           popupBuilder: (context, child) {
-            expect(ElPopup.of(context), same(key.currentState));
+            expect(Popup.of(context), same(key.currentState));
             shells++;
             return Directionality(textDirection: .rtl, child: child);
           },
@@ -113,17 +113,17 @@ void main() {
   });
 
   testWidgets('指针换位置时两层共用 State，退场与进场进度独立', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     final frames = <flutter.Animation<double>>{};
     final contentFrames = <Offset, double>{};
     await tester.pumpWidget(
       ElTestApp(
-        home: ElPopup.pointer(
+        home: Popup.pointer(
           key: key,
           transition: _Probe(
             (context, animation) {
-              expect(ElPopup.of(context), same(key.currentState));
-              final panel = ElPopup.watch(context)!;
+              expect(Popup.of(context), same(key.currentState));
+              final panel = Popup.watch(context)!;
               final point = panel.position;
               expect(point, isNotNull);
               if (panel.geometry case final geometry?) {
@@ -133,7 +133,7 @@ void main() {
             },
             onContent: (context, animation) {
               expect(Directionality.of(context), TextDirection.rtl);
-              contentFrames[ElPopup.watch(context)!.position!] = animation.value;
+              contentFrames[Popup.watch(context)!.position!] = animation.value;
             },
           ),
           popupBuilder: (_, child) => Directionality(textDirection: .rtl, child: child),
@@ -153,7 +153,7 @@ void main() {
     expect(active.position, const Offset(300, 300));
     expect(active.geometry!.anchorRect, active.position! & Size.zero);
     expect(active.animation!.value, .25);
-    final panels = finder.evaluate().map((element) => ElPopup.watch(element)!);
+    final panels = finder.evaluate().map((element) => Popup.watch(element)!);
     expect(panels.map((panel) => panel.position), const [Offset(100, 100), Offset(300, 300)]);
     expect(frames, hasLength(2));
     expect(panels.map((panel) => panel.animation.value), [.75, .25]);
@@ -172,7 +172,7 @@ void main() {
   testWidgets('滑入根据实际方向偏移，退场采用独立时长', (tester) async {
     final popup = await open(
       tester,
-      const ElPopupTransition.slide(
+      const PopupTransition.slide(
         distance: 20,
         curve: Curves.linear,
         duration: Duration(milliseconds: 200),
@@ -190,7 +190,7 @@ void main() {
   });
 
   testWidgets('展开过渡只改变主轴，翻转后保持靠近目标的一边固定', (tester) async {
-    await open(tester, const ElPopupTransition.expand(begin: .2));
+    await open(tester, const PopupTransition.expand(begin: .2));
     final rect = Rect.fromPoints(tester.getTopLeft(finder), tester.getBottomRight(finder));
     expect(rect.width, closeTo(180, .001));
     expect(rect.height, closeTo(20, .001));
@@ -201,14 +201,14 @@ void main() {
 
   testWidgets('连接过渡按面板占屏比例调速，减弱动态效果时仅淡入淡出', (tester) async {
     for (final reduced in [false, true]) {
-      final key = GlobalKey<ElPopupState>();
+      final key = GlobalKey<PopupState>();
       await tester.pumpWidget(
         ElTestApp(
           home: MediaQuery(
             data: MediaQueryData(size: const Size(800, 600), disableAnimations: reduced),
             child: Div(
               style: Style(alignment: Alignment.center),
-              child: ElPopup(
+              child: Popup(
                 key: key,
                 transition: const .connected(),
                 builder: (_) => const Div(key: panel, style: Style(width: 400, height: 240)),

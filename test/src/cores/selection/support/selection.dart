@@ -174,10 +174,10 @@ Key probeHandleKey(TextSelectionHandleType type) => ValueKey<String>('probe-hand
 const probeToolbarKey = ValueKey<String>('probe-toolbar');
 
 class SelectionProbeControls extends TestComponents {
-  final _items = <ElMenuItem>[];
+  final _items = <MenuItem>[];
   final _builds = ValueNotifier(0);
-  List<ElMenuItem>? get toolbarItems => _items.isEmpty ? null : _items;
-  set toolbarItems(List<ElMenuItem>? value) {
+  List<MenuItem>? get toolbarItems => _items.isEmpty ? null : _items;
+  set toolbarItems(List<MenuItem>? value) {
     _items.clear();
     if (value != null) _items.addAll(value);
   }
@@ -188,7 +188,7 @@ class SelectionProbeControls extends TestComponents {
   ContextMenuContentBuilder get contextMenuContentBuilder => (context, items, {required isAbove}) {
     toolbarItems = items;
     _builds.value++;
-    return ElMenu(key: probeToolbarKey, items: items);
+    return Menu(key: probeToolbarKey, items: items);
   };
 
   bool invoke(ContextMenuButtonType type) {
@@ -217,7 +217,7 @@ class SelectionProbeControls extends TestComponents {
   };
 
   @override
-  Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
       (context, items, {required isAbove}) {
         toolbarItems = items;
         _builds.value++;

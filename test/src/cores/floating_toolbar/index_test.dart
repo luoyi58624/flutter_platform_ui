@@ -19,7 +19,7 @@ void main() {
                 child: ElFloatingToolbar(
                   items: List.generate(
                     5,
-                    (i) => ElMenuItem(title: '$i', disabled: i == 0, onPressed: () => selected = i),
+                    (i) => MenuItem(title: '$i', disabled: i == 0, onPressed: () => selected = i),
                   ),
                 ),
               ),
@@ -56,7 +56,7 @@ void main() {
             child: Div(
               style: const Style(width: 186),
               child: ElFloatingToolbar(
-                items: List.generate(6, (i) => ElMenuItem(title: '按钮$i', onPressed: () => selected = i)),
+                items: List.generate(6, (i) => MenuItem(title: '按钮$i', onPressed: () => selected = i)),
               ),
             ),
           ),

@@ -123,7 +123,7 @@ class _Backend implements SelectionBackend {
 class _ActionButton extends StatelessWidget {
   const _ActionButton(this.item);
 
-  final ElMenuItem item;
+  final MenuItem item;
 
   @override
   Widget build(BuildContext context) => Div(
@@ -138,7 +138,7 @@ class _ActionButton extends StatelessWidget {
 class _Appearance extends Components {
   _Appearance({this.hideHandles = false, this.hideToolbar = false, this.hideMenu = false});
   final bool hideHandles, hideToolbar, hideMenu;
-  final List<ElMenuItem> lastItems = [];
+  final List<MenuItem> lastItems = [];
 
   @override
   get handleBuilder => hideHandles
@@ -157,7 +157,7 @@ class _Appearance extends Components {
   @override
   get contextMenuContentBuilder => hideMenu ? null : _menu;
 
-  Widget _menu(BuildContext context, List<ElMenuItem> items, {required bool isAbove}) {
+  Widget _menu(BuildContext context, List<MenuItem> items, {required bool isAbove}) {
     lastItems
       ..clear()
       ..addAll(items);
@@ -171,7 +171,7 @@ class _Appearance extends Components {
       lastItems.firstWhere((item) => _name(item) == type.name).onPressed!;
 }
 
-String _name(ElMenuItem item) => switch (item.title) {
+String _name(MenuItem item) => switch (item.title) {
   'Copy' => 'copy',
   'Cut' => 'cut',
   'Paste' => 'paste',

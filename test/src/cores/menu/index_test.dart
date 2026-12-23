@@ -16,7 +16,7 @@ void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
 
   testWidgets('子菜单按分支覆盖样式，以自身内边距对齐首行，不影响同级菜单', (tester) async {
-    const style = ElMenuStyle(
+    const style = MenuStyle(
       style: Style(width: 248, fontSize: 13, padding: EdgeInsets.all(5)),
       itemStyle: Style(height: 26, alignment: Alignment.centerLeft),
       leadingGap: 10,
@@ -24,23 +24,23 @@ void main() {
     );
     await tester.pumpWidget(
       host(
-        const ElMenu(
+        const Menu(
           style: style,
           items: [
-            ElMenuItem(
+            MenuItem(
               title: '打开方式',
-              submenuStyle: ElMenuStyle(
+              submenuStyle: MenuStyle(
                 style: Style(width: 180, fontSize: 12, padding: EdgeInsets.all(8)),
                 leadingPolicy: .none,
               ),
               children: [
-                ElMenuItem(title: '预览', leading: SizedBox.square(dimension: 16)),
-                ElMenuItem(title: '其他'),
+                MenuItem(title: '预览', leading: SizedBox.square(dimension: 16)),
+                MenuItem(title: '其他'),
               ],
             ),
-            ElMenuItem(
+            MenuItem(
               title: '共享',
-              children: [ElMenuItem(title: '邮件')],
+              children: [MenuItem(title: '邮件')],
             ),
           ],
         ),
@@ -48,7 +48,7 @@ void main() {
     );
     await tester.tap(label('打开方式'));
     await tester.pumpAndSettle();
-    final panels = find.byType(ElMenu);
+    final panels = find.byType(Menu);
     final root = tester.getRect(panels.first);
     final sub = tester.getRect(panels.last);
     expect(root.width, 248);
@@ -57,13 +57,13 @@ void main() {
     expect(sub.top + 8, root.top + 5);
     expect(tester.getTopLeft(label('其他')).dx, sub.left + 8);
     expect(tester.getTopLeft(label('预览')).dx, sub.left + 8 + 16 + 10);
-    expect(tester.widget<ElMenu>(panels.last).style.style?.fontSize, 12);
+    expect(tester.widget<Menu>(panels.last).style.style?.fontSize, 12);
 
     await tester.tap(label('共享'));
     await tester.pumpAndSettle();
     expect(label('邮件'), findsOneWidget);
     expect(tester.getSize(panels.last).width, 248);
-    expect(tester.widget<ElMenu>(panels.last).style, style);
+    expect(tester.widget<Menu>(panels.last).style, style);
   });
 
   testWidgets('面板显式宽度撑满内容区，切换回 auto 或仅设上下限时按内容定宽', (tester) async {
@@ -73,18 +73,18 @@ void main() {
           SizedBox(
             width: 400,
             child: Center(
-              child: ElMenu(
-                style: ElMenuStyle(style: style.copyWith(padding: const EdgeInsets.all(5))),
+              child: Menu(
+                style: MenuStyle(style: style.copyWith(padding: const EdgeInsets.all(5))),
                 items: const [
-                  ElMenuItem(title: SizedBox(width: 60, height: 16)),
-                  ElMenuItem.divider(),
+                  MenuItem(title: SizedBox(width: 60, height: 16)),
+                  MenuItem.divider(),
                 ],
               ),
             ),
           ),
         ),
       );
-      expect(tester.getSize(find.byType(ElMenu)).width, width);
+      expect(tester.getSize(find.byType(Menu)).width, width);
       expect(tester.getSize(find.byType(Scroll)).width, width - 10);
     }
 
@@ -101,18 +101,18 @@ void main() {
     final title = LayoutBuilder(builder: (_, _) => const SizedBox(height: 16));
     await tester.pumpWidget(
       host(
-        ElMenu(
-          style: const ElMenuStyle(
+        Menu(
+          style: const MenuStyle(
             style: Style(width: 120, padding: EdgeInsets.all(5)),
             itemStyle: Style(padding: EdgeInsets.symmetric(horizontal: 10)),
             minShortcutWidth: 100,
           ),
-          items: [ElMenuItem(title: title, shortcut: ElShortcut.copy, trailing: '›')],
+          items: [MenuItem(title: title, shortcut: Shortcut.copy, trailing: '›')],
         ),
       ),
     );
     expect(tester.getSize(find.byWidget(title)).width, 24);
-    final shortcut = find.byWidgetPredicate((w) => w is Div && w.child == ElShortcut.copy.label);
+    final shortcut = find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label);
     expect(tester.getSize(shortcut).width, 50);
   });
 
@@ -120,11 +120,11 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       host(
-        ElMenu(
+        Menu(
           items: [
-            ElMenuItem(
+            MenuItem(
               title: '文件',
-              children: [ElMenuItem(title: '打开', onPressed: () => calls++)],
+              children: [MenuItem(title: '打开', onPressed: () => calls++)],
             ),
           ],
         ),
@@ -137,28 +137,28 @@ void main() {
     expect(calls, 1);
     expect(label('文件'), findsOneWidget);
     expect(label('打开'), findsNothing);
-    await tester.pumpWidget(host(ElMenu(items: [])));
+    await tester.pumpWidget(host(Menu(items: [])));
     expect(find.byType(Text), findsNothing);
   });
 
   testWidgets('锚点弹窗中的子项先请求关闭再执行命令，点击子面板属于内部操作', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final events = <String>[];
     await tester.pumpWidget(
       host(
-        ElPopup(
+        Popup(
           key: popup,
           placement: .bottomStart,
           dismissOn: {.outsidePress},
-          builder: (context) => ElMenu(
+          builder: (context) => Menu(
             onClose: () {
               events.add('请求关闭');
-              ElPopup.of(context).close();
+              Popup.of(context).close();
             },
             items: [
-              ElMenuItem(
+              MenuItem(
                 title: '文件',
-                children: [ElMenuItem(title: '打开', onPressed: () => events.add('命令'))],
+                children: [MenuItem(title: '打开', onPressed: () => events.add('命令'))],
               ),
             ],
           ),
@@ -176,7 +176,7 @@ void main() {
     await pointer.up();
     await tester.pumpAndSettle();
     expect(events, ['请求关闭', '命令']);
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
   });
 
   testWidgets('左右键优先处理子菜单，未处理的方向交还外层，Esc 只请求关闭一次', (tester) async {
@@ -189,14 +189,14 @@ void main() {
             if (event is KeyDownEvent) keys.add(event.logicalKey);
             return KeyEventResult.handled;
           },
-          child: ElMenu(
+          child: Menu(
             onClose: () => closed++,
             items: [
-              ElMenuItem(
+              MenuItem(
                 title: '文件',
-                children: [ElMenuItem(title: '打开')],
+                children: [MenuItem(title: '打开')],
               ),
-              ElMenuItem(title: '编辑'),
+              MenuItem(title: '编辑'),
             ],
           ),
         ),

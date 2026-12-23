@@ -6,14 +6,14 @@ import '../div/support/el_test_app.dart';
 const _panel = ValueKey('panel');
 
 /// 目标位于列表顶部 100 处，滚动列表即可移动目标。
-Widget _scrollHost(ScrollController controller, GlobalKey<ElPopupState> popup, WidgetBuilder builder) => ElTestApp(
+Widget _scrollHost(ScrollController controller, GlobalKey<PopupState> popup, WidgetBuilder builder) => ElTestApp(
   home: Scroll(
     controller: controller,
     children: [
       const Div(style: Style(height: 100)),
       Div(
         style: Style(alignment: Alignment.topLeft),
-        child: ElPopup(
+        child: Popup(
           key: popup,
           builder: builder,
           child: const Div(style: Style(width: 120, height: 28)),
@@ -26,7 +26,7 @@ Widget _scrollHost(ScrollController controller, GlobalKey<ElPopupState> popup, W
 
 void main() {
   testWidgets('父级重建时沿用同一个 builder 也刷新内容', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final controller = ScrollController();
     addTearDown(controller.dispose);
     var height = 40.0;
@@ -47,14 +47,14 @@ void main() {
   });
 
   testWidgets('浮层内部独立刷新尺寸时同帧重新测量，几何与实际渲染一致', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final size = ValueNotifier(const Size(80, 40));
     addTearDown(size.dispose);
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(
+          child: Popup(
             key: popup,
             builder: (_) => ValueListenableBuilder<Size>(
               valueListenable: size,

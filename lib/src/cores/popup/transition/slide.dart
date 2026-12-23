@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-class _Slide extends ElPopupTransition {
+class _Slide extends PopupTransition {
   const _Slide({
     super.duration = const Duration(milliseconds: 180),
     super.reverseDuration,
@@ -13,7 +13,7 @@ class _Slide extends ElPopupTransition {
 
   @override
   Widget build(BuildContext context, Animation<double> animation, Widget child) {
-    final direction = ElPopup.watch(context)?.geometry?.direction ?? AxisDirection.down;
+    final direction = Popup.watch(context)?.geometry?.direction ?? AxisDirection.down;
     final t = curve.transform(animation.value);
     final d = (1 - t) * distance;
     final offset = switch (direction) {

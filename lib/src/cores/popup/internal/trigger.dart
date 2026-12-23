@@ -1,7 +1,7 @@
 part of '../index.dart';
 
 /// 触发事件由两种定位模式共用，只有指针模式需要记录打开坐标。
-extension _PopupTriggers on ElPopupState {
+extension _PopupTriggers on PopupState {
   void _onKeyDown(KeyEventDetails event) {
     if (!event.defaultPrevented && event.logicalKey == LogicalKeyboardKey.escape) close();
   }
@@ -34,7 +34,7 @@ extension _PopupTriggers on ElPopupState {
     _hover = null;
   }
 
-  ElHoverIntentMachine get _intent => _hover ??= ElHoverIntentMachine(
+  HoverIntentMachine get _intent => _hover ??= HoverIntentMachine(
     config: widget.hoverIntent,
     requestOpen: () {
       if (isOpen) return;
@@ -112,12 +112,12 @@ extension _PopupTriggers on ElPopupState {
   Event? _triggerEvent() {
     final triggers = widget.triggers;
     final pointer = _pointer;
-    final escape = widget.dismissOn.contains(ElPopupDismiss.escape);
+    final escape = widget.dismissOn.contains(PopupDismiss.escape);
     if (pointer == null && triggers.isEmpty && !escape) return null;
-    final hover = triggers.contains(ElPopupTrigger.hover);
-    final click = triggers.contains(ElPopupTrigger.click);
-    final press = triggers.contains(ElPopupTrigger.pointerDown);
-    final longPress = triggers.contains(ElPopupTrigger.longPress);
+    final hover = triggers.contains(PopupTrigger.hover);
+    final click = triggers.contains(PopupTrigger.click);
+    final press = triggers.contains(PopupTrigger.pointerDown);
+    final longPress = triggers.contains(PopupTrigger.longPress);
     final intent = widget.longPressIntent;
     final trackRelease = pointer != null || (longPress && intent.startTimerOnRelease && intent.showDuration != null);
     return Event(
@@ -143,7 +143,7 @@ extension _PopupTriggers on ElPopupState {
       onPointerUp: trackRelease ? (event) => _onRelease(event.pointerEvent) : null,
       onPointerCancel: trackRelease ? _onRelease : null,
       onTap: click ? _trigger : null,
-      onSecondaryTapDown: triggers.contains(ElPopupTrigger.rightClick) ? _trigger : null,
+      onSecondaryTapDown: triggers.contains(PopupTrigger.rightClick) ? _trigger : null,
       onLongPress: longPress ? (event) => _trigger(event, longPress: true) : null,
       onPointerEnter: hover ? _hoverEnter : null,
       onPointerHover: hover && (pointer != null || widget.hoverIntent.moveTolerance != null) ? _hoverMove : null,
@@ -152,8 +152,8 @@ extension _PopupTriggers on ElPopupState {
   }
 
   Event? _panelEvent(MenuPointerDismiss? dismiss) {
-    final hover = widget.triggers.contains(ElPopupTrigger.hover) && widget.hoverIntent.enterable;
-    final escape = widget.dismissOn.contains(ElPopupDismiss.escape);
+    final hover = widget.triggers.contains(PopupTrigger.hover) && widget.hoverIntent.enterable;
+    final escape = widget.dismissOn.contains(PopupDismiss.escape);
     final timed = _openedBy == .longPress && widget.longPressIntent.showDuration != null;
     final keepOnHover = timed && widget.longPressIntent.keepOpenOnHover;
     final keepOnPress = timed && widget.longPressIntent.keepOpenOnPress;

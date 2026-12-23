@@ -863,7 +863,7 @@ void main() {
       expect(focus.hasFocus, isFalse);
       expect(editable.selection, const TextSelection.collapsed(offset: 15));
       expect(outer.text, 'head text\nline-one\nline-two\ntail text');
-      expect(find.byType(ElMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
       await _pressCommand(tester, LogicalKeyboardKey.keyC);
       expect(clipboard(), outer.text);
       await tester.pumpWidget(const Div());

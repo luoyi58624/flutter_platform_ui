@@ -3,8 +3,8 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
 /// 弹窗的长按识别与打开后的行为。仅在启用长按触发时生效。
 @immutable
-class ElLongPressIntent {
-  const ElLongPressIntent({
+class LongPressIntent {
+  const LongPressIntent({
     this.devices = const {.touch, .stylus},
     this.openDelay,
     this.cancelDistance,
@@ -42,7 +42,7 @@ class ElLongPressIntent {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ElLongPressIntent &&
+      other is LongPressIntent &&
           setEquals(devices, other.devices) &&
           openDelay == other.openDelay &&
           cancelDistance == other.cancelDistance &&

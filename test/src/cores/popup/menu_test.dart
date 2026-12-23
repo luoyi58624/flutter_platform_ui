@@ -7,20 +7,20 @@ const panel = ValueKey('panel');
 const target = ValueKey('target');
 
 Widget host({
-  required GlobalKey<ElPopupState> key,
-  Set<ElPopupTrigger> triggers = const {},
-  ElPopupTransition? transition,
+  required GlobalKey<PopupState> key,
+  Set<PopupTrigger> triggers = const {},
+  PopupTransition? transition,
   WidgetBuilder? builder,
   Widget? child,
-  ElHoverIntent hoverIntent = const ElHoverIntent(),
-  ElLongPressIntent longPressIntent = const ElLongPressIntent(),
+  HoverIntent hoverIntent = const HoverIntent(),
+  LongPressIntent longPressIntent = const LongPressIntent(),
 }) => WidgetsApp(
   color: const Color(0xffffffff),
   pageRouteBuilder: <T>(settings, builder) =>
       PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
   home: Div(
     style: Style(alignment: Alignment.topLeft),
-    child: ElPopup.pointer(
+    child: Popup.pointer(
       key: key,
       triggers: triggers,
       transition: transition,
@@ -34,8 +34,8 @@ Widget host({
 
 void main() {
   testWidgets('子视图 preventDefault 可以阻止菜单的默认触发', (tester) async {
-    for (final trigger in [ElPopupTrigger.click, ElPopupTrigger.pointerDown, ElPopupTrigger.rightClick]) {
-      final key = GlobalKey<ElPopupState>();
+    for (final trigger in [PopupTrigger.click, PopupTrigger.pointerDown, PopupTrigger.rightClick]) {
+      final key = GlobalKey<PopupState>();
       await tester.pumpWidget(
         host(
           key: key,
@@ -53,7 +53,7 @@ void main() {
       final gesture = await tester.startGesture(
         const Offset(40, 30),
         kind: PointerDeviceKind.mouse,
-        buttons: trigger == ElPopupTrigger.rightClick ? kSecondaryMouseButton : kPrimaryMouseButton,
+        buttons: trigger == PopupTrigger.rightClick ? kSecondaryMouseButton : kPrimaryMouseButton,
       );
       await tester.pump();
       await gesture.up();
@@ -63,8 +63,8 @@ void main() {
   });
 
   testWidgets('嵌套右键触发只打开内层菜单，不被外层重复处理', (tester) async {
-    final outer = GlobalKey<ElPopupState>();
-    final inner = GlobalKey<ElPopupState>();
+    final outer = GlobalKey<PopupState>();
+    final inner = GlobalKey<PopupState>();
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
@@ -72,13 +72,13 @@ void main() {
             PageRouteBuilder<T>(pageBuilder: (context, _, _) => builder(context)),
         home: Div(
           style: Style(alignment: Alignment.topLeft),
-          child: ElPopup.pointer(
+          child: Popup.pointer(
             key: outer,
-            triggers: const {ElPopupTrigger.rightClick},
+            triggers: const {PopupTrigger.rightClick},
             builder: (_) => const Div(style: Style(width: 120, height: 80)),
-            child: ElPopup.pointer(
+            child: Popup.pointer(
               key: inner,
-              triggers: const {ElPopupTrigger.rightClick},
+              triggers: const {PopupTrigger.rightClick},
               builder: (_) => const Div(key: panel, style: Style(width: 120, height: 80)),
               child: const Div(style: Style(width: 200, height: 100)),
             ),
@@ -99,16 +99,16 @@ void main() {
   });
 
   testWidgets('点击、按下、右键在指针位置打开，打开事件不关闭自身', (tester) async {
-    for (final trigger in [ElPopupTrigger.click, ElPopupTrigger.pointerDown, ElPopupTrigger.rightClick]) {
-      final key = GlobalKey<ElPopupState>();
+    for (final trigger in [PopupTrigger.click, PopupTrigger.pointerDown, PopupTrigger.rightClick]) {
+      final key = GlobalKey<PopupState>();
       await tester.pumpWidget(host(key: key, triggers: {trigger}));
       final gesture = await tester.startGesture(
         const Offset(40, 30),
         kind: PointerDeviceKind.mouse,
-        buttons: trigger == ElPopupTrigger.rightClick ? kSecondaryMouseButton : kPrimaryMouseButton,
+        buttons: trigger == PopupTrigger.rightClick ? kSecondaryMouseButton : kPrimaryMouseButton,
       );
       await tester.pump();
-      expect(key.currentState!.isOpen, trigger != ElPopupTrigger.click);
+      expect(key.currentState!.isOpen, trigger != PopupTrigger.click);
       await gesture.up();
       await tester.pump();
       expect(tester.getTopLeft(find.byKey(panel)), const Offset(40, 30));
@@ -118,8 +118,8 @@ void main() {
   });
 
   testWidgets('悬停延迟读取最新位置，离开取消等待', (tester) async {
-    final key = GlobalKey<ElPopupState>();
-    await tester.pumpWidget(host(key: key, triggers: {ElPopupTrigger.hover}));
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(host(key: key, triggers: {PopupTrigger.hover}));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: const Offset(300, 300));
     await mouse.moveTo(const Offset(20, 20));
@@ -138,7 +138,7 @@ void main() {
   });
 
   testWidgets('固定坐标，边缘翻转，超大内容限制在视口内', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(host(key: key));
     key.currentState!.open(position: const Offset(790, 590));
     await tester.pump();
@@ -157,7 +157,7 @@ void main() {
   });
 
   testWidgets('动画包住内容，关闭立即失去交互，退场结束销毁', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
         key: key,
@@ -177,7 +177,7 @@ void main() {
   });
 
   testWidgets('不接管选中关闭，内容自行调用 of 关闭', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     var calls = 0;
     var shouldClose = false;
     await tester.pumpWidget(
@@ -187,7 +187,7 @@ void main() {
           event: Event(
             onTap: (_) {
               calls++;
-              if (shouldClose) ElPopup.of(context).close();
+              if (shouldClose) Popup.of(context).close();
             },
           ),
           child: const Div(
@@ -214,12 +214,12 @@ void main() {
   });
 
   testWidgets('指针模式支持指定鼠标长按、移动容差和松手即关闭', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
         key: key,
         triggers: const {.longPress},
-        longPressIntent: const ElLongPressIntent(
+        longPressIntent: const LongPressIntent(
           devices: {.mouse},
           openDelay: Duration(milliseconds: 120),
           cancelDistance: 40,
@@ -242,8 +242,8 @@ void main() {
   });
 
   testWidgets('长按在延迟后打开，提前释放和鼠标长按不打开', (tester) async {
-    final key = GlobalKey<ElPopupState>();
-    await tester.pumpWidget(host(key: key, triggers: {ElPopupTrigger.longPress}));
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(host(key: key, triggers: {PopupTrigger.longPress}));
     final short = await tester.startGesture(const Offset(40, 30));
     await tester.pump(const Duration(milliseconds: 100));
     await short.up();
@@ -263,7 +263,7 @@ void main() {
   });
 
   testWidgets('空 triggers 不自动打开，toggle 与 Esc 可以开闭', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(host(key: key));
     await tester.tapAt(const Offset(40, 30));
     await tester.pump();
@@ -283,7 +283,7 @@ void main() {
   });
 
   testWidgets('触发区域移动后菜单仍停在原坐标，不匹配目标宽度', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     var shift = 0.0;
     late StateSetter update;
     await tester.pumpWidget(
@@ -298,7 +298,7 @@ void main() {
               style: Style(alignment: Alignment.topLeft),
               child: Div(
                 style: Style(padding: EdgeInsets.only(left: shift)),
-                child: ElPopup.pointer(
+                child: Popup.pointer(
                   key: key,
                   triggers: const {},
                   builder: (_) => const Div(key: panel, style: Style(width: 120, height: 80)),
@@ -318,8 +318,8 @@ void main() {
   });
 
   testWidgets('唯一活动菜单，卸载旧菜单不破坏新菜单的全局关闭', (tester) async {
-    final first = GlobalKey<ElPopupState>();
-    final second = GlobalKey<ElPopupState>();
+    final first = GlobalKey<PopupState>();
+    final second = GlobalKey<PopupState>();
     var showFirst = true;
     late StateSetter update;
     await tester.pumpWidget(
@@ -333,12 +333,12 @@ void main() {
             return Column(
               children: [
                 if (showFirst)
-                  ElPopup.pointer(
+                  Popup.pointer(
                     key: first,
                     builder: (_) => const Div(style: Style(width: 120, height: 80)),
                     child: const Div(style: Style(width: 100, height: 50)),
                   ),
-                ElPopup.pointer(
+                Popup.pointer(
                   key: second,
                   builder: (_) => const Div(key: panel, style: Style(width: 120, height: 80)),
                   child: const Div(style: Style(width: 100, height: 50)),
@@ -365,12 +365,12 @@ void main() {
   });
 
   testWidgets('退场中重开更新坐标并恢复交互，卸载取消所有计时器', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
         key: key,
         transition: const .slide(duration: Duration(milliseconds: 100)),
-        triggers: {ElPopupTrigger.hover},
+        triggers: {PopupTrigger.hover},
       ),
     );
     key.currentState!.open(position: const Offset(300, 200));

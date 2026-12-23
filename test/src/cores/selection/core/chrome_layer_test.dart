@@ -27,7 +27,7 @@ class _ToolbarControls extends _TestControls {
   const _ToolbarControls();
 
   @override
-  Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
       (context, items, {required isAbove}) {
         return ElTestPortal(
           child: Builder(
@@ -56,7 +56,7 @@ class _WideToolbarControls extends _TestControls {
   final VoidCallback onTap;
 
   @override
-  Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
       (context, items, {required isAbove}) {
         return Div(
           key: _toolbarButtonKey,

@@ -34,7 +34,7 @@ class _Session extends SelectionSession {
 }
 
 void main() {
-  testWidgets('桌面选区共用 ElMenu，执行后关闭，取消后旧命令失效', (tester) async {
+  testWidgets('桌面选区共用 Menu，执行后关闭，取消后旧命令失效', (tester) async {
     final session = _Session();
     addTearDown(session.dispose);
     final events = <String>[];
@@ -63,16 +63,16 @@ void main() {
     await tester.pumpAndSettle();
     session.open(1);
     await tester.pumpAndSettle();
-    final menu = tester.widget<ElMenu>(find.byType(ElMenu));
-    expect(menu.style, ElMenuStyle.defaultDesktopStyle);
+    final menu = tester.widget<Menu>(find.byType(Menu));
+    expect(menu.style, MenuStyle.defaultDesktopStyle);
     expect(menu.items.map((e) => e.title), ['Cut', 'Copy', 'Select all']);
     expect(menu.items.first.disabled, isTrue);
-    expect(menu.items[1].shortcut, ElShortcut.copy);
+    expect(menu.items[1].shortcut, Shortcut.copy);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Ctrl+C'), findsOneWidget);
     await tester.tap(find.byWidgetPredicate((w) => w is Text && w.data == 'Copy'));
     await tester.pumpAndSettle();
     expect(events, ['open', 'copy', 'close']);
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
 
     session.open(2);
     await tester.pumpAndSettle();
@@ -91,6 +91,6 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
     expect(events.sublist(6), ['all', 'close']);
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }

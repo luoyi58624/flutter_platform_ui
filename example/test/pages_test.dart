@@ -40,19 +40,19 @@ void main() {
     const point = Offset(120, 110);
     await tester.tapAt(point, kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     await tester.tapAt(point, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.moveTo(tester.getCenter(label('打开方式')));
-    await tester.pump(tester.widget<ElMenu>(find.byType(ElMenu)).hoverIntent.openDelay);
+    await tester.pump(tester.widget<Menu>(find.byType(Menu)).hoverIntent.openDelay);
     await tester.pumpAndSettle();
     expect(label('Visual Studio Code'), findsOneWidget);
     await tester.tap(label('Sketch'));
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('跨段拖选同步字数，全文选择包含离屏段落但不包含导航栏', (tester) async {

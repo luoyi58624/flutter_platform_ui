@@ -8,8 +8,8 @@ import 'package:base_ui/base_ui.dart';
 /// 构建移动端选区工具条的内容。通过 [Components.floatingToolbarBuilder] 替换。
 ///
 /// 选区宿主负责显示、定位和关闭浮层，构建器只需返回工具条，不必创建 Overlay。
-/// `items` 已包含本地化标题和选区命令。自定义按钮时，若 [ElMenuItem.disabled]
-/// 为 true 或 [ElMenuItem.onPressed] 为空，应禁用按钮；否则点击时调用该回调。
+/// `items` 已包含本地化标题和选区命令。自定义按钮时，若 [MenuItem.disabled]
+/// 为 true 或 [MenuItem.onPressed] 为空，应禁用按钮；否则点击时调用该回调。
 ///
 /// `isAbove` 是宿主的定位结果，不是定位指令。复用默认工具条时请原样传递：
 /// ```dart
@@ -18,18 +18,14 @@ import 'package:base_ui/base_ui.dart';
 ///     (context, items, {required isAbove}) =>
 ///         ElFloatingToolbar(items: items, isAbove: isAbove);
 /// ```
-typedef ElFloatingToolbarBuilder = Widget Function(
-  BuildContext context,
-  List<ElMenuItem> items, {
-  required bool isAbove,
-});
+typedef ElFloatingToolbarBuilder = Widget Function(BuildContext context, List<MenuItem> items, {required bool isAbove});
 
 /// 移动端选区工具条。选区宿主决定何时显示，放不下的命令收入更多菜单。
 class ElFloatingToolbar extends StatefulWidget {
   const ElFloatingToolbar({super.key, required this.items, this.isAbove = true});
 
   /// 按展示顺序排列的选区命令。
-  final List<ElMenuItem> items;
+  final List<MenuItem> items;
 
   /// 工具条是否位于选区上方。此值不移动工具条本身。
   ///
@@ -90,7 +86,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
     );
 
     Widget action(
-      ElMenuItem item,
+      MenuItem item,
       double width, {
       bool inList = false,
       bool more = false,
@@ -206,7 +202,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
           children: [
             ...buttons,
             action(
-              ElMenuItem(
+              MenuItem(
                 title: zh ? (open ? '收起更多操作' : '更多操作') : (open ? 'Hide more actions' : 'More actions'),
                 onPressed: () => _more.currentState?.show(),
               ),
@@ -224,7 +220,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
   }
 
   /// 按主栏的文字、图标与间距测量每项宽度。
-  static List<double> _measure(BuildContext context, List<ElMenuItem> items) {
+  static List<double> _measure(BuildContext context, List<MenuItem> items) {
     final painter = flutter.TextPainter(
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
@@ -246,7 +242,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
     }
   }
 
-  static List<Object> _parts(ElMenuItem item) => [?item.leading, ?item.title, ?item.shortcut?.label, ?item.trailing];
+  static List<Object> _parts(MenuItem item) => [?item.leading, ?item.title, ?item.shortcut?.label, ?item.trailing];
 }
 
 class const _MoreDots(final Color color) extends CustomPainter {
@@ -398,7 +394,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
       builder: (context, constraints) {
         final box = overlay.context.findRenderObject();
         final anchor = _anchor.currentContext?.findRenderObject();
-        final safe = ElPopupGeometry.viewport(constraints.biggest, media).deflate(8);
+        final safe = PopupGeometry.viewport(constraints.biggest, media).deflate(8);
         if (safe.isEmpty || box is! RenderBox || anchor is! RenderBox || !anchor.hasSize) return const Div();
 
         // 主栏的外壳不参加缩放。中途反向也沿用原始的三点中心和最终边界。

@@ -88,7 +88,7 @@ class HomePage extends StatelessWidget {
                   ),
                   const _Entry(
                     title: '右键菜单',
-                    component: 'ElContextMenu',
+                    component: 'ContextMenu',
                     route: '/context-menu',
                     color: Color(0xff7952c6),
                     path: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z M7 8h10 M7 12h10 M7 16h6',

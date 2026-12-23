@@ -6,16 +6,16 @@ part of 'style.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
+mixin _$MenuStyle implements ElMergeModel<MenuStyle> {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElMenuStyle || runtimeType != other.runtimeType) {
+    if (other is! MenuStyle || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElMenuStyle;
+    final $self = this as MenuStyle;
     return $self.style == other.style &&
         $self.itemStyle == other.itemStyle &&
         $self.dividerStyle == other.dividerStyle &&
@@ -34,7 +34,7 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
 
   @override
   int get hashCode {
-    final $self = this as ElMenuStyle;
+    final $self = this as MenuStyle;
     return Object.hash(
       runtimeType,
       $self.style.hashCode,
@@ -54,7 +54,7 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
     );
   }
 
-  ElMenuStyle copyWith({
+  MenuStyle copyWith({
     Object? style = $absent,
     Object? itemStyle = $absent,
     Object? dividerStyle = $absent,
@@ -70,8 +70,8 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
     Object? submenuOffset = $absent,
     Object? submenuIcon = $absent,
   }) {
-    final $self = this as ElMenuStyle;
-    return ElMenuStyle(
+    final $self = this as MenuStyle;
+    return MenuStyle(
       style: identical(style, $absent) ? $self.style : style as Style?,
       itemStyle: identical(itemStyle, $absent) ? $self.itemStyle : itemStyle as Style?,
       dividerStyle: identical(dividerStyle, $absent) ? $self.dividerStyle : dividerStyle as Style?,
@@ -83,17 +83,17 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
       minShortcutWidth: identical(minShortcutWidth, $absent)
           ? $self.minShortcutWidth
           : (minShortcutWidth as num?)?.toDouble(),
-      leadingPolicy: identical(leadingPolicy, $absent) ? $self.leadingPolicy : leadingPolicy as ElMenuSlotPolicy?,
-      trailingPolicy: identical(trailingPolicy, $absent) ? $self.trailingPolicy : trailingPolicy as ElMenuSlotPolicy?,
-      shortcutPolicy: identical(shortcutPolicy, $absent) ? $self.shortcutPolicy : shortcutPolicy as ElMenuSlotPolicy?,
+      leadingPolicy: identical(leadingPolicy, $absent) ? $self.leadingPolicy : leadingPolicy as MenuSlotPolicy?,
+      trailingPolicy: identical(trailingPolicy, $absent) ? $self.trailingPolicy : trailingPolicy as MenuSlotPolicy?,
+      shortcutPolicy: identical(shortcutPolicy, $absent) ? $self.shortcutPolicy : shortcutPolicy as MenuSlotPolicy?,
       submenuOffset: identical(submenuOffset, $absent) ? $self.submenuOffset : submenuOffset as Offset?,
       submenuIcon: identical(submenuIcon, $absent) ? $self.submenuIcon : submenuIcon,
     );
   }
 
   @override
-  ElMenuStyle merge(ElMenuStyle? other) {
-    final $self = this as ElMenuStyle;
+  MenuStyle merge(MenuStyle? other) {
+    final $self = this as MenuStyle;
     if (other == null) return $self;
     final $style = other.style;
     final $itemStyle = other.itemStyle;
@@ -102,7 +102,7 @@ mixin _$ElMenuStyle implements ElMergeModel<ElMenuStyle> {
     final $trailingStyle = other.trailingStyle;
     final $shortcutStyle = other.shortcutStyle;
 
-    return ElMenuStyle(
+    return MenuStyle(
       style: $self.style == null ? $style : ($style == null ? $self.style : $self.style!.merge($style)),
       itemStyle: $self.itemStyle == null
           ? $itemStyle

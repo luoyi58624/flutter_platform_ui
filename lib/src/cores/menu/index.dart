@@ -1,6 +1,6 @@
 library;
 
-export 'menu.dart' show ElMenu, ElMenuItem, ElMenuStyleBuilder;
-export 'shortcut.dart' show ElShortcut;
-export 'style.dart' show ElMenuStyle, ElMenuSlotPolicy;
-export 'context_menu.dart' show ElContextMenu, ElContextMenuTransitionBuilder;
+export 'menu.dart' show Menu, MenuItem, MenuStyleBuilder;
+export 'shortcut.dart' show Shortcut;
+export 'style.dart' show MenuStyle, MenuSlotPolicy;
+export 'context_menu.dart' show ContextMenu, ContextMenuTransitionBuilder;

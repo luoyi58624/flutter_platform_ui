@@ -14,14 +14,14 @@ class _HomePageState extends State<HomePage> {
   bool _compact = false;
 
   Widget _wrapDesktop(Widget desktop) {
-    if (!_compact) return ElContextMenu(menus: contextMenus, child: desktop);
-    return ElPopup.pointer(
+    if (!_compact) return ContextMenu(menus: contextMenus, child: desktop);
+    return Popup.pointer(
       triggers: const {.rightClick},
-      builder: (context) => ElMenu(
+      builder: (context) => Menu(
         items: contextMenus,
         style: ComponentProvider.of(context).menuStyleBuilder!(context)
-            .merge(const ElMenuStyle(itemStyle: Style(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0)),
-        onClose: ElPopup.of(context).close,
+            .merge(const MenuStyle(itemStyle: Style(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0)),
+        onClose: Popup.of(context).close,
       ),
       child: desktop,
     );

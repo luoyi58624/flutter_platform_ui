@@ -5,12 +5,12 @@ import '../div/support/el_test_app.dart';
 
 void main() {
   testWidgets('默认方位在目标下方居中', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(
+          child: Popup(
             key: popup,
             builder: (_) => const Div(style: Style(width: 180, height: 100)),
             child: const Div(style: Style(width: 80, height: 30)),
@@ -25,13 +25,13 @@ void main() {
   });
 
   testWidgets('定位回调可读取已布局的后代尺寸和变换', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     final panelKey = GlobalKey(), rowKey = GlobalKey();
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(
+          child: Popup(
             key: popup,
             positionBuilder: (anchor, panelSize) {
               final panel = panelKey.currentContext!.findRenderObject()! as RenderBox;
@@ -71,9 +71,9 @@ void main() {
       expect(panel.bottom, lessThanOrEqualTo(size.height - 8 + .001));
     }
 
-    for (final placement in ElPopupPlacement.values) {
+    for (final placement in PopupPlacement.values) {
       tester.view.physicalSize = const Size(800, 600);
-      final popup = GlobalKey<ElPopupState>();
+      final popup = GlobalKey<PopupState>();
       final scroll = ScrollController();
       await tester.pumpWidget(
         ElTestApp(
@@ -88,7 +88,7 @@ void main() {
                       Positioned(
                         left: constraints.maxWidth * .45,
                         top: 380,
-                        child: ElPopup(
+                        child: Popup(
                           key: popup,
                           placement: placement,
                           offset: switch (placement) {
@@ -140,14 +140,14 @@ void main() {
   });
 
   testWidgets('定位回调取得实测面板尺寸，尺寸改变后重新计算位置', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     Rect? target;
     Size? measured;
     Future<void> pump(double height) => tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup(
+          child: Popup(
             key: popup,
             matchMinWidth: true,
             positionBuilder: (anchor, panel) {
@@ -173,12 +173,12 @@ void main() {
   });
 
   testWidgets('自定义位置钳进安全区，普通浮层继续按首选侧翻转', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.bottomRight),
-          child: ElPopup(
+          child: Popup(
             key: popup,
             positionBuilder: (_, _) => const Offset(-100, 10000),
             builder: (_) => const Div(style: Style(width: 180, height: 100)),
@@ -196,7 +196,7 @@ void main() {
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.bottomRight),
-          child: ElPopup(
+          child: Popup(
             key: popup,
             matchMinWidth: true,
             builder: (_) => const Div(style: Style(height: 100)),

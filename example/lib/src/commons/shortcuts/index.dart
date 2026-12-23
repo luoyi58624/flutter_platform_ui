@@ -6,13 +6,13 @@ import 'history.dart';
 /// 每个示例应用持有一份快捷键配置，不依赖菜单是否挂载。
 class AppShortcuts {
   /// Windows、Linux 使用 Ctrl+P，macOS 使用 ⌘P。菜单和按钮也用它生成提示。
-  static const openTestKey = ElShortcut(LogicalKeyboardKey.keyP, primary: true);
+  static const openTestKey = Shortcut(LogicalKeyboardKey.keyP, primary: true);
 
   /// 在所有平台上使用 Ctrl+Alt+← 后退。
-  static const backKey = ElShortcut(LogicalKeyboardKey.arrowLeft, control: true, alt: true);
+  static const backKey = Shortcut(LogicalKeyboardKey.arrowLeft, control: true, alt: true);
 
   /// 在所有平台上使用 Ctrl+Alt+→ 前进。
-  static const forwardKey = ElShortcut(LogicalKeyboardKey.arrowRight, control: true, alt: true);
+  static const forwardKey = Shortcut(LogicalKeyboardKey.arrowRight, control: true, alt: true);
 
   /// 测试页的命名路由。
   static const testRoute = '/shortcut-test';

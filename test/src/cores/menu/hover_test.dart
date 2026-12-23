@@ -4,26 +4,26 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 const _items = [
-  ElMenuItem(
+  MenuItem(
     title: '查看',
     children: [
-      ElMenuItem(
+      MenuItem(
         title: '图标',
-        children: [ElMenuItem(title: '大图标')],
+        children: [MenuItem(title: '大图标')],
       ),
-      ElMenuItem(title: '列表'),
+      MenuItem(title: '列表'),
     ],
   ),
-  ElMenuItem(
+  MenuItem(
     title: '排序',
-    children: [ElMenuItem(title: '日期')],
+    children: [MenuItem(title: '日期')],
   ),
-  ElMenuItem(title: '刷新'),
-  ElMenuItem.divider(),
-  ElMenuItem(
+  MenuItem(title: '刷新'),
+  MenuItem.divider(),
+  MenuItem(
     title: '禁用',
     disabled: true,
-    children: [ElMenuItem(title: '隐藏')],
+    children: [MenuItem(title: '隐藏')],
   ),
 ];
 
@@ -35,8 +35,8 @@ void _expectFocus(String title) {
 }
 
 Widget _host({
-  ElHoverIntent intent = ElMenu.defaultHoverIntent,
-  List<ElMenuItem> items = _items,
+  HoverIntent intent = Menu.defaultHoverIntent,
+  List<MenuItem> items = _items,
   double gap = 0,
   bool left = false,
 }) => WidgetsApp(
@@ -44,10 +44,10 @@ Widget _host({
   builder: (_, _) => Overlay.wrap(
     child: Div(
       style: Style(alignment: left ? Alignment.centerRight : Alignment.centerLeft),
-      child: ElMenu(
+      child: Menu(
         items: items,
         hoverIntent: intent,
-        style: ElMenuStyle(
+        style: MenuStyle(
           style: Style(width: 140),
           itemStyle: Style(minHeight: 30, alignment: Alignment.centerLeft),
           dividerStyle: Style(height: 8),
@@ -59,11 +59,7 @@ Widget _host({
 );
 
 extension on WidgetTester {
-  Future<TestGesture> mouse({
-    ElHoverIntent intent = ElMenu.defaultHoverIntent,
-    double gap = 0,
-    bool left = false,
-  }) async {
+  Future<TestGesture> mouse({HoverIntent intent = Menu.defaultHoverIntent, double gap = 0, bool left = false}) async {
     await pumpWidget(_host(intent: intent, gap: gap, left: left));
     await pumpAndSettle();
     final mouse = await createGesture(kind: PointerDeviceKind.mouse);
@@ -124,10 +120,10 @@ void main() {
     final mouse = await tester.mouse();
     for (var i = 0; i < 30; i++) {
       await tester.move(mouse, i.isEven ? '查看' : '排序', 40);
-      expect(find.byType(ElMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
     }
     await tester.waitMs(109);
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
     await tester.waitMs(1);
     expect(_label('日期'), findsOneWidget);
     expect(_label('图标'), findsNothing);
@@ -143,7 +139,7 @@ void main() {
   });
 
   testWidgets('移动容差累计计算，超过起点距离才重新计时', (tester) async {
-    final mouse = await tester.mouse(intent: ElHoverIntent(openDelay: Duration(milliseconds: 80), moveTolerance: 5));
+    final mouse = await tester.mouse(intent: HoverIntent(openDelay: Duration(milliseconds: 80), moveTolerance: 5));
     final origin = tester.getCenter(_label('查看'));
     await tester.move(mouse, '查看', 60);
     await mouse.moveTo(origin + Offset(4, 0));
@@ -157,7 +153,7 @@ void main() {
   });
 
   testWidgets('禁用鼠标悬停时仍然可以点击展开', (tester) async {
-    final mouse = await tester.mouse(intent: ElHoverIntent(devices: {}));
+    final mouse = await tester.mouse(intent: HoverIntent(devices: {}));
     await tester.move(mouse, '查看', 500);
     expect(_label('图标'), findsNothing);
     await mouse.down(tester.getCenter(_label('查看')));
@@ -232,14 +228,14 @@ void main() {
   testWidgets('修改配置、移除候选行和销毁面板会撤销等待', (tester) async {
     final mouse = await tester.mouse();
     await tester.move(mouse, '查看', 130);
-    await tester.pumpWidget(_host(intent: ElHoverIntent(openDelay: Duration.zero)));
+    await tester.pumpWidget(_host(intent: HoverIntent(openDelay: Duration.zero)));
     await tester.waitMs(200);
     expect(_label('图标'), findsNothing);
     await tester.move(mouse, '排序');
     expect(_label('日期'), findsOneWidget);
     await tester.pumpWidget(_host());
     await tester.move(mouse, '查看', 80);
-    await tester.pumpWidget(_host(items: [ElMenuItem(title: '替换')]));
+    await tester.pumpWidget(_host(items: [MenuItem(title: '替换')]));
     await tester.waitMs(200);
     expect(_label('图标'), findsNothing);
     await tester.pumpWidget(_host());
@@ -251,7 +247,7 @@ void main() {
 
   testWidgets('关闭后释放显示时限，下一次点击展开不受旧时限影响', (tester) async {
     final mouse = await tester.mouse(
-      intent: ElHoverIntent(openDelay: Duration(milliseconds: 40), showDuration: Duration(milliseconds: 80)),
+      intent: HoverIntent(openDelay: Duration(milliseconds: 40), showDuration: Duration(milliseconds: 80)),
     );
     await tester.move(mouse, '查看', 40);
     await tester.waitMs(79);
@@ -267,7 +263,7 @@ void main() {
   });
 
   testWidgets('closeOnPress 只关闭悬停展开的分支，同一次松开不会重开', (tester) async {
-    final mouse = await tester.mouse(intent: ElHoverIntent(closeOnPress: true));
+    final mouse = await tester.mouse(intent: HoverIntent(closeOnPress: true));
     final point = tester.getCenter(_label('查看'));
     await tester.move(mouse, '查看', 150);
     expect(_label('图标'), findsOneWidget);
@@ -284,7 +280,7 @@ void main() {
   });
 
   testWidgets('禁止移出关闭时，未到期的等待仍取消，已展开的分支保留到同级切换', (tester) async {
-    final mouse = await tester.mouse(intent: ElHoverIntent(closeOnExit: false));
+    final mouse = await tester.mouse(intent: HoverIntent(closeOnExit: false));
     await tester.move(mouse, '查看', 120);
     await mouse.moveTo(Offset(400, 10));
     await tester.waitMs(300);
@@ -298,7 +294,7 @@ void main() {
   });
 
   testWidgets('enterable 关闭时进入子面板也按关闭延迟计时', (tester) async {
-    final mouse = await tester.mouse(intent: ElHoverIntent(enterable: false));
+    final mouse = await tester.mouse(intent: HoverIntent(enterable: false));
     await tester.move(mouse, '查看', 150);
     await tester.move(mouse, '列表', 99);
     expect(_label('图标'), findsOneWidget);
@@ -307,9 +303,9 @@ void main() {
   });
 
   testWidgets('禁用安全多边形时，经过间隙不会延长关闭时间', (tester) async {
-    final mouse = await tester.mouse(intent: ElHoverIntent(safePolygon: false), gap: 24);
+    final mouse = await tester.mouse(intent: HoverIntent(safePolygon: false), gap: 24);
     await tester.move(mouse, '查看', 150);
-    final edge = tester.getRect(find.byType(ElMenu).first).right;
+    final edge = tester.getRect(find.byType(Menu).first).right;
     final y = tester.getCenter(_label('查看')).dy;
     await mouse.moveTo(Offset(edge + 4, y));
     await tester.waitMs(60);
@@ -321,12 +317,12 @@ void main() {
   for (final left in [false, true]) {
     testWidgets('向${left ? '左' : '右'}穿过间隙进入子菜单，取消关闭，切换同级仍立即收起', (tester) async {
       final mouse = await tester.mouse(
-        intent: ElHoverIntent(closeDelay: Duration(milliseconds: 80)),
+        intent: HoverIntent(closeDelay: Duration(milliseconds: 80)),
         gap: 24,
         left: left,
       );
       await tester.move(mouse, '查看', 150);
-      final rect = tester.getRect(find.byType(ElMenu).first);
+      final rect = tester.getRect(find.byType(Menu).first);
       final edge = left ? rect.left : rect.right;
       final y = tester.getCenter(_label('查看')).dy;
       for (final dx in [4, 10, 16]) {

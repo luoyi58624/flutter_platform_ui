@@ -6,9 +6,9 @@ import 'package:flutter/gestures.dart';
 
 /// 悬停打开、停留与离开触发区域时的行为。
 @immutable
-class ElHoverIntent {
+class HoverIntent {
   /// 创建配置。
-  const ElHoverIntent({
+  const HoverIntent({
     this.openDelay = const Duration(milliseconds: 150),
     this.closeDelay = const Duration(milliseconds: 100),
     this.devices,
@@ -56,7 +56,7 @@ class ElHoverIntent {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! ElHoverIntent) return false;
+    if (other is! HoverIntent) return false;
     return openDelay == other.openDelay &&
         closeDelay == other.closeDelay &&
         setEquals(devices, other.devices) &&
@@ -88,10 +88,10 @@ class ElHoverIntent {
 ///
 /// 输入：触发器 / 弹层的 enter、exit；关闭倒计时窗口内经全局 hover 路由做
 /// 安全多边形判定。输出：`requestOpen` / `requestClose` 回调。
-class ElHoverIntentMachine {
+class HoverIntentMachine {
   /// 创建。[rectsOf] 返回当前意图区矩形集（触发器 + 弹层内容，全局坐标；
   /// 空 = 无法判定，多边形失效按普通倒计时走）。
-  ElHoverIntentMachine({
+  HoverIntentMachine({
     required this.config,
     required this.requestOpen,
     required this.requestClose,
@@ -99,7 +99,7 @@ class ElHoverIntentMachine {
   });
 
   /// 配置。
-  final ElHoverIntent config;
+  final HoverIntent config;
 
   /// 开启请求（openDelay 计满）。
   final VoidCallback requestOpen;

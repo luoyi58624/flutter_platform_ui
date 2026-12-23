@@ -50,7 +50,7 @@ class _Taskbar extends StatelessWidget {
     child: icon,
   );
 
-  Widget _picker({required bool search}) => ElPopup(
+  Widget _picker({required bool search}) => Popup(
     placement: .topStart,
     triggers: const {.click},
     dismissOn: const {.outsidePress, .escape},
@@ -59,7 +59,7 @@ class _Taskbar extends StatelessWidget {
       search: search,
       entries: search ? _Entry.values : windows.windows.map((w) => w.id).whereType<_Entry>().toList(),
       onOpen: (app) {
-        ElPopup.of(context).close();
+        Popup.of(context).close();
         onOpen(app);
       },
     ),
@@ -68,7 +68,7 @@ class _Taskbar extends StatelessWidget {
         : _button('任务视图', _glyph('M2 2v20M2 6h15v12H2M17 3v3m0 12v3m4-14v10', 18)),
   );
 
-  Widget get _start => ElPopup(
+  Widget get _start => Popup(
     placement: .topStart,
     triggers: const {.click},
     dismissOn: const {.outsidePress, .escape},
@@ -76,7 +76,7 @@ class _Taskbar extends StatelessWidget {
     builder: (context) => _StartMenu(
       windows: windows,
       onOpen: (entry) {
-        ElPopup.of(context).close();
+        Popup.of(context).close();
         onOpen(entry);
       },
     ),

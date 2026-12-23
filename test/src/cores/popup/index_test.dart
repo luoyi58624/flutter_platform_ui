@@ -10,7 +10,7 @@ const panel = ValueKey('popup-panel');
 void main() {
   testWidgets('元素和指针分开配置退场时长，已打开的面板响应配置更新', (tester) async {
     for (final pointer in [false, true]) {
-      final key = GlobalKey<ElPopupState>();
+      final key = GlobalKey<PopupState>();
       const duration = Duration(milliseconds: 100);
       const child = Div(style: Style(width: 80, height: 40));
       Widget content(BuildContext context) => const Div(key: panel, style: Style(width: 100, height: 60));
@@ -18,16 +18,16 @@ void main() {
         home: Div(
           style: Style(alignment: Alignment.center),
           child: pointer
-              ? ElPopup.pointer(
+              ? Popup.pointer(
                   key: key,
-                  transition: ElPopupTransition.slide(duration: duration, reverseDuration: reverse),
+                  transition: PopupTransition.slide(duration: duration, reverseDuration: reverse),
                   viewportPadding: const EdgeInsets.only(left: 24, top: 30),
                   builder: content,
                   child: child,
                 )
-              : ElPopup(
+              : Popup(
                   key: key,
-                  transition: ElPopupTransition.slide(duration: duration, reverseDuration: reverse),
+                  transition: PopupTransition.slide(duration: duration, reverseDuration: reverse),
                   builder: content,
                   child: child,
                 ),
@@ -53,20 +53,20 @@ void main() {
 
   testWidgets('元素和指针弹窗仅在面板中提供 State，目标通过 key 操作', (tester) async {
     for (final pointer in [false, true]) {
-      final key = GlobalKey<ElPopupState>();
-      ElPopupState? fromPanel;
+      final key = GlobalKey<PopupState>();
+      PopupState? fromPanel;
       Widget content(BuildContext context) {
-        fromPanel = ElPopup.of(context);
+        fromPanel = Popup.of(context);
         return Div(
-          event: Event(onTap: (_) => ElPopup.of(context).close()),
+          event: Event(onTap: (_) => Popup.of(context).close()),
           child: const Div(key: panel, style: Style(width: 100, height: 60)),
         );
       }
 
       final child = Builder(
         builder: (context) {
-          expect(ElPopup.maybeOf(context), isNull);
-          expect(ElPopup.watch(context)?.animation, isNull);
+          expect(Popup.maybeOf(context), isNull);
+          expect(Popup.watch(context)?.animation, isNull);
           return const Div(style: Style(width: 100, height: 30));
         },
       );
@@ -75,15 +75,15 @@ void main() {
           home: Div(
             style: Style(alignment: Alignment.center),
             child: pointer
-                ? ElPopup.pointer(key: key, triggers: const {}, builder: content, child: child)
-                : ElPopup(key: key, builder: content, child: child),
+                ? Popup.pointer(key: key, triggers: const {}, builder: content, child: child)
+                : Popup(key: key, builder: content, child: child),
           ),
         ),
       );
       key.currentState!.open(position: pointer ? const Offset(200, 200) : null);
       await tester.pump();
       expect(fromPanel, same(key.currentState));
-      expect(ElPopup.of(tester.element(find.byKey(panel))).animation, isNotNull);
+      expect(Popup.of(tester.element(find.byKey(panel))).animation, isNotNull);
       await tester.tapAt(tester.getCenter(find.byKey(panel)));
       await tester.pump();
       expect(key.currentState!.isOpen, isFalse);
@@ -92,20 +92,20 @@ void main() {
   });
 
   testWidgets('混合嵌套时 of 返回最近弹窗，关闭子层不关闭根层，根关闭释放子层', (tester) async {
-    final root = GlobalKey<ElPopupState>(), nested = GlobalKey<ElPopupState>();
-    ElPopupState? nearest;
+    final root = GlobalKey<PopupState>(), nested = GlobalKey<PopupState>();
+    PopupState? nearest;
     var calls = 0;
     await tester.pumpWidget(
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: ElPopup.pointer(
+          child: Popup.pointer(
             key: root,
             triggers: const {},
-            builder: (_) => ElPopup(
+            builder: (_) => Popup(
               key: nested,
               builder: (context) {
-                nearest = ElPopup.of(context);
+                nearest = Popup.of(context);
                 return Div(
                   event: Event(onTap: (_) => calls++),
                   child: const Div(key: panel, style: Style(width: 80, height: 40)),
@@ -141,18 +141,18 @@ void main() {
   });
 
   testWidgets('同一个 key 切换构造时清除旧模式的浮层、计时器和外部关闭监听', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     Widget host(bool pointer) => ElTestApp(
       home: Div(
         style: Style(alignment: Alignment.topLeft),
         child: pointer
-            ? ElPopup.pointer(
+            ? Popup.pointer(
                 key: key,
-                triggers: const {ElPopupTrigger.hover},
+                triggers: const {PopupTrigger.hover},
                 builder: (_) => const Div(key: panel, style: Style(width: 80, height: 40)),
                 child: const Div(style: Style(width: 100, height: 30)),
               )
-            : ElPopup(
+            : Popup(
                 key: key,
                 builder: (_) => const Div(key: panel, style: Style(width: 80, height: 40)),
                 child: const Div(style: Style(width: 100, height: 30)),
@@ -186,12 +186,12 @@ void main() {
   });
 
   testWidgets('指针坐标改变时旧内容在原处退场，新内容从头进入且只执行当前面板动作', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     var version = 0, calls = 0;
     Widget host() {
       final current = version;
       return ElTestApp(
-        home: ElPopup.pointer(
+        home: Popup.pointer(
           key: key,
           triggers: const {},
           transition: const .slide(distance: 0, duration: Duration(milliseconds: 100)),
@@ -224,10 +224,10 @@ void main() {
   });
 
   testWidgets('打开的子弹窗重挂到另一父层后，关闭关系跟随新父层', (tester) async {
-    final first = GlobalKey<ElPopupState>(), second = GlobalKey<ElPopupState>(), child = GlobalKey<ElPopupState>();
+    final first = GlobalKey<PopupState>(), second = GlobalKey<PopupState>(), child = GlobalKey<PopupState>();
     late StateSetter update;
     var inSecond = false;
-    final content = ElPopup(
+    final content = Popup(
       key: child,
       builder: (_) => const Div(key: panel, style: Style(width: 80, height: 40)),
       child: const Div(style: Style(width: 100, height: 30)),
@@ -241,7 +241,7 @@ void main() {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 for (final entry in [(first, false), (second, true)])
-                  ElPopup(
+                  Popup(
                     key: entry.$1,
                     builder: (_) =>
                         Div(style: Style(width: 180, height: 80), child: inSecond == entry.$2 ? content : const Div()),
@@ -273,10 +273,10 @@ void main() {
   });
 
   testWidgets('指针模式主动打开必须提供坐标，缺失时不创建浮层', (tester) async {
-    final key = GlobalKey<ElPopupState>();
+    final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       ElTestApp(
-        home: ElPopup.pointer(
+        home: Popup.pointer(
           key: key,
           triggers: const {},
           builder: (_) => const Div(key: panel, style: Style(width: 80, height: 40)),
@@ -290,12 +290,12 @@ void main() {
   });
 
   testWidgets('触控板在指针弹窗内开始滚动时保持打开，在外部开始滚动时关闭', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
       WidgetsApp(
         color: Color(0xffffffff),
         builder: (context, child) => Overlay.wrap(
-          child: ElPopup.pointer(
+          child: Popup.pointer(
             key: popup,
             builder: (_) => Div(style: Style(width: 100, height: 100)),
             child: Div(
@@ -319,13 +319,13 @@ void main() {
   });
 
   testWidgets('指针弹窗按两轴的展开方向偏移，锚点始终是原始指针坐标', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     const panel = ValueKey('panel');
     Future<void> mount(Offset offset) => tester.pumpWidget(
       WidgetsApp(
         color: Color(0xffffffff),
         builder: (context, child) => Overlay.wrap(
-          child: ElPopup.pointer(
+          child: Popup.pointer(
             key: popup,
             offset: offset,
             builder: (_) => Div(key: panel, style: Style(width: 100, height: 50)),
@@ -360,14 +360,14 @@ void main() {
   });
 
   testWidgets('元素弹窗翻到左侧时仅反转水平偏移', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
       WidgetsApp(
         color: Color(0xffffffff),
         builder: (context, child) => Overlay.wrap(
           child: Div(
             style: Style(alignment: Alignment.centerRight),
-            child: ElPopup(
+            child: Popup(
               key: popup,
               placement: .rightStart,
               offset: Offset(6, 4),
@@ -386,14 +386,14 @@ void main() {
   });
 
   testWidgets('右键弹层始终挂在独立的语义锚点下，关闭后不残留节点', (tester) async {
-    final popup = GlobalKey<ElPopupState>();
+    final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
       WidgetsApp(
         color: Color(0xffffffff),
         builder: (context, child) => Overlay.wrap(
-          child: ElPopup.pointer(
+          child: Popup.pointer(
             key: popup,
-            triggers: {ElPopupTrigger.rightClick},
+            triggers: {PopupTrigger.rightClick},
             builder: (_) => Text('菜单内容'),
             child: Div(
               style: Style(bgColor: Color(0xffffffff), alignment: .center),

@@ -18,70 +18,70 @@ void main() {
 
   testWidgets('方向、空格和删除类键使用符号，修饰键沿用当前平台的写法', (tester) async {
     final apple = defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
-    expect(ElShortcut(.backspace, primary: true).label, apple ? '⌘⌫' : 'Ctrl+⌫');
-    expect(ElShortcut(.delete).label, '⌦');
-    expect(ElShortcut(.space).label, '␣');
-    expect(ElShortcut(.space, control: true).label, apple ? '⌃␣' : 'Ctrl+␣');
-    expect(ElShortcut.copy.label, apple ? '⌘C' : 'Ctrl+C');
-    expect(ElShortcut.paste.label, apple ? '⌘V' : 'Ctrl+V');
-    expect(ElShortcut(.arrowLeft, control: true, alt: true).label, apple ? '⌃⌥←' : 'Ctrl+Alt+←');
-    expect(ElShortcut(.arrowRight, control: true, alt: true).label, apple ? '⌃⌥→' : 'Ctrl+Alt+→');
-    expect(ElShortcut(.arrowUp).label, '↑');
-    expect(ElShortcut(.arrowDown).label, '↓');
+    expect(Shortcut(.backspace, primary: true).label, apple ? '⌘⌫' : 'Ctrl+⌫');
+    expect(Shortcut(.delete).label, '⌦');
+    expect(Shortcut(.space).label, '␣');
+    expect(Shortcut(.space, control: true).label, apple ? '⌃␣' : 'Ctrl+␣');
+    expect(Shortcut.copy.label, apple ? '⌘C' : 'Ctrl+C');
+    expect(Shortcut.paste.label, apple ? '⌘V' : 'Ctrl+V');
+    expect(Shortcut(.arrowLeft, control: true, alt: true).label, apple ? '⌃⌥←' : 'Ctrl+Alt+←');
+    expect(Shortcut(.arrowRight, control: true, alt: true).label, apple ? '⌃⌥→' : 'Ctrl+Alt+→');
+    expect(Shortcut(.arrowUp).label, '↑');
+    expect(Shortcut(.arrowDown).label, '↓');
   }, variant: TargetPlatformVariant.all());
 
   testWidgets('非 Apple 平台其余特殊键保留键帽名称或常用缩写', (tester) async {
-    expect(ElShortcut(.enter).label, 'Enter');
-    expect(ElShortcut(.numpadEnter).label, 'Num Enter');
-    expect(ElShortcut(.escape).label, 'Esc');
-    expect(ElShortcut(.tab).label, 'Tab');
-    expect(ElShortcut(.home).label, 'Home');
-    expect(ElShortcut(.end).label, 'End');
-    expect(ElShortcut(.pageUp).label, 'PgUp');
-    expect(ElShortcut(.pageDown).label, 'PgDn');
-    expect(ElShortcut(.insert).label, 'Ins');
-    expect(ElShortcut(.clear).label, 'Clear');
-    expect(ElShortcut(.capsLock).label, 'Caps Lock');
-    expect(ElShortcut(.numLock).label, 'Num Lock');
-    expect(ElShortcut(.scrollLock).label, 'ScrLk');
-    expect(ElShortcut(.printScreen).label, 'PrtSc');
-    expect(ElShortcut(.pause).label, 'Pause');
-    expect(ElShortcut(.contextMenu).label, 'Menu');
-    expect(ElShortcut(.f12).label, 'F12');
+    expect(Shortcut(.enter).label, 'Enter');
+    expect(Shortcut(.numpadEnter).label, 'Num Enter');
+    expect(Shortcut(.escape).label, 'Esc');
+    expect(Shortcut(.tab).label, 'Tab');
+    expect(Shortcut(.home).label, 'Home');
+    expect(Shortcut(.end).label, 'End');
+    expect(Shortcut(.pageUp).label, 'PgUp');
+    expect(Shortcut(.pageDown).label, 'PgDn');
+    expect(Shortcut(.insert).label, 'Ins');
+    expect(Shortcut(.clear).label, 'Clear');
+    expect(Shortcut(.capsLock).label, 'Caps Lock');
+    expect(Shortcut(.numLock).label, 'Num Lock');
+    expect(Shortcut(.scrollLock).label, 'ScrLk');
+    expect(Shortcut(.printScreen).label, 'PrtSc');
+    expect(Shortcut(.pause).label, 'Pause');
+    expect(Shortcut(.contextMenu).label, 'Menu');
+    expect(Shortcut(.f12).label, 'F12');
   }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.linux}));
 
   testWidgets('Apple 菜单使用键盘符号，按 Control、Option、Shift、Command 排列修饰键', (tester) async {
-    expect(ElShortcut(.keyA, control: true, alt: true, shift: true, meta: true).label, '⌃⌥⇧⌘A');
-    expect(ElShortcut(.enter, primary: true).label, '⌘↩');
-    expect(ElShortcut(.numpadEnter).label, '⌤');
-    expect(ElShortcut(.escape).label, '⎋');
-    expect(ElShortcut(.tab).label, '⇥');
-    expect(ElShortcut(.home).label, '↖');
-    expect(ElShortcut(.end).label, '↘');
-    expect(ElShortcut(.pageUp).label, '⇞');
-    expect(ElShortcut(.pageDown).label, '⇟');
-    expect(ElShortcut(.clear).label, '⌧');
-    expect(ElShortcut(.capsLock).label, '⇪');
-    expect(ElShortcut(.printScreen).label, 'PrtSc');
+    expect(Shortcut(.keyA, control: true, alt: true, shift: true, meta: true).label, '⌃⌥⇧⌘A');
+    expect(Shortcut(.enter, primary: true).label, '⌘↩');
+    expect(Shortcut(.numpadEnter).label, '⌤');
+    expect(Shortcut(.escape).label, '⎋');
+    expect(Shortcut(.tab).label, '⇥');
+    expect(Shortcut(.home).label, '↖');
+    expect(Shortcut(.end).label, '↘');
+    expect(Shortcut(.pageUp).label, '⇞');
+    expect(Shortcut(.pageDown).label, '⇟');
+    expect(Shortcut(.clear).label, '⌧');
+    expect(Shortcut(.capsLock).label, '⇪');
+    expect(Shortcut(.printScreen).label, 'PrtSc');
   }, variant: const TargetPlatformVariant({TargetPlatform.macOS, TargetPlatform.iOS}));
 
   testWidgets('平台提示与实际命令键一致，右键菜单只在打开时执行一次', (tester) async {
     final apple = defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
     final modifier = apple ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
     final other = apple ? LogicalKeyboardKey.controlLeft : LogicalKeyboardKey.metaLeft;
-    const saveAs = ElShortcut(LogicalKeyboardKey.keyS, primary: true, shift: true);
+    const saveAs = Shortcut(LogicalKeyboardKey.keyS, primary: true, shift: true);
     expect(saveAs.label, apple ? '⇧⌘S' : 'Ctrl+Shift+S');
-    expect(ElShortcut.undo.label, apple ? '⌘Z' : 'Ctrl+Z');
-    expect(ElShortcut.redo.label, apple ? '⇧⌘Z' : 'Ctrl+Y');
-    final popup = GlobalKey<ElPopupState>();
+    expect(Shortcut.undo.label, apple ? '⌘Z' : 'Ctrl+Z');
+    expect(Shortcut.redo.label, apple ? '⇧⌘Z' : 'Ctrl+Y');
+    final popup = GlobalKey<PopupState>();
     final events = <String>[];
     await tester.pumpWidget(
       host(
-        ElContextMenu(
+        ContextMenu(
           popupKey: popup,
           menus: [
-            ElMenuItem(title: '复制', shortcut: ElShortcut.copy, onPressed: () => events.add('复制')),
-            ElMenuItem(title: '剪切', shortcut: ElShortcut.cut, disabled: true, onPressed: () => events.add('剪切')),
+            MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => events.add('复制')),
+            MenuItem(title: '剪切', shortcut: Shortcut.cut, disabled: true, onPressed: () => events.add('剪切')),
           ],
           onOpenChanged: (open) => events.add(open ? '打开' : '关闭'),
           child: const SizedBox(width: 100, height: 100),
@@ -97,7 +97,7 @@ void main() {
     await chord(tester, modifier, LogicalKeyboardKey.keyX);
     expect(events, ['打开']);
     await chord(tester, modifier, LogicalKeyboardKey.keyC);
-    expect(find.byType(ElMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     expect(events, ['打开', '关闭', '复制']);
     await chord(tester, modifier, LogicalKeyboardKey.keyC);
     expect(events, hasLength(3));
@@ -105,16 +105,16 @@ void main() {
 
   testWidgets('持焦面板精确匹配修饰键，长按不重复，未匹配的按键交给外层', (tester) async {
     final events = <String>[];
-    const saveAs = ElShortcut(LogicalKeyboardKey.keyS, primary: true, shift: true);
+    const saveAs = Shortcut(LogicalKeyboardKey.keyS, primary: true, shift: true);
     await tester.pumpWidget(
       host(
         CallbackShortcuts(
-          bindings: {ElShortcut.save: () => events.add('外层保存'), ElShortcut.cut: () => events.add('外层剪切')},
-          child: ElMenu(
+          bindings: {Shortcut.save: () => events.add('外层保存'), Shortcut.cut: () => events.add('外层剪切')},
+          child: Menu(
             onClose: () => events.add('关闭'),
             items: [
-              ElMenuItem(title: '另存为', shortcut: saveAs, onPressed: () => events.add('另存为')),
-              const ElMenuItem(title: '剪切', shortcut: ElShortcut.cut, disabled: true),
+              MenuItem(title: '另存为', shortcut: saveAs, onPressed: () => events.add('另存为')),
+              const MenuItem(title: '剪切', shortcut: Shortcut.cut, disabled: true),
             ],
           ),
         ),
@@ -137,20 +137,20 @@ void main() {
     final events = <String>[];
     await tester.pumpWidget(
       host(
-        ElMenu(
+        Menu(
           items: [
-            const ElMenuItem(
+            const MenuItem(
               title: '文件',
-              children: [ElMenuItem(title: '打开')],
+              children: [MenuItem(title: '打开')],
             ),
-            ElMenuItem(
+            MenuItem(
               title: '提交',
-              shortcut: const ElShortcut(LogicalKeyboardKey.enter, control: true),
+              shortcut: const Shortcut(LogicalKeyboardKey.enter, control: true),
               onPressed: () => events.add('提交'),
             ),
-            ElMenuItem(
+            MenuItem(
               title: '下一页',
-              shortcut: const ElShortcut(LogicalKeyboardKey.arrowRight, control: true),
+              shortcut: const Shortcut(LogicalKeyboardKey.arrowRight, control: true),
               onPressed: () => events.add('下一页'),
             ),
           ],
@@ -163,25 +163,25 @@ void main() {
     await chord(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.enter);
     await chord(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.arrowRight);
     expect(events, ['提交', '下一页']);
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.byType(ElMenu), findsNWidgets(2));
+    expect(find.byType(Menu), findsNWidgets(2));
   });
 
   testWidgets('持焦的子菜单快捷键优先，未命中时可执行父菜单命令', (tester) async {
     final events = <String>[];
     await tester.pumpWidget(
       host(
-        ElMenu(
+        Menu(
           items: [
-            ElMenuItem(
+            MenuItem(
               title: '文件',
-              children: [ElMenuItem(title: '另存', shortcut: ElShortcut.save, onPressed: () => events.add('子层'))],
+              children: [MenuItem(title: '另存', shortcut: Shortcut.save, onPressed: () => events.add('子层'))],
             ),
-            ElMenuItem(title: '保存', shortcut: ElShortcut.save, onPressed: () => events.add('父层')),
-            ElMenuItem(title: '复制', shortcut: ElShortcut.copy, onPressed: () => events.add('复制')),
-            const ElMenuItem(title: '粘贴', shortcut: ElShortcut.paste),
+            MenuItem(title: '保存', shortcut: Shortcut.save, onPressed: () => events.add('父层')),
+            MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => events.add('复制')),
+            const MenuItem(title: '粘贴', shortcut: Shortcut.paste),
           ],
         ),
       ),
@@ -190,7 +190,7 @@ void main() {
     Future<void> open() async {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
-      expect(find.byType(ElMenu), findsNWidgets(2));
+      expect(find.byType(Menu), findsNWidgets(2));
     }
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -198,14 +198,14 @@ void main() {
     await open();
     await chord(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyS);
     expect(events, ['子层']);
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
     await open();
     await chord(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyC);
     expect(events, ['子层', '复制']);
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
     await open();
     await chord(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyV);
     expect(events, ['子层', '复制']);
-    expect(find.byType(ElMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }
