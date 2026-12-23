@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/painting.dart' show BoxShadow;
 
+import '../../extensions/axis.dart' show AxisDirectionExt;
 import '../../official_widgets.dart';
 
 import 'geometry.dart' show PopupGeometry;
@@ -90,9 +91,9 @@ class _BubblePainter extends CustomPainter {
     final panel = radius.toRRect(Offset.zero & size).scaleRadii();
     final body = Path()..addRRect(panel);
     final geometry = this.geometry;
-    final side = arrowDirection == null ? geometry?.direction : flipAxisDirection(arrowDirection!);
+    final side = arrowDirection?.flipped ?? geometry?.direction;
     if (side == null || extent <= 0) return body;
-    final vertical = axisDirectionToAxis(side) == Axis.vertical;
+    final vertical = side.isVertical;
     final length = vertical ? size.width : size.height;
     final target = geometry == null
         ? length / 2

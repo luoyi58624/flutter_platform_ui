@@ -3,6 +3,17 @@ import 'package:el_dart/extensions.dart' show ElDartDoubleExt;
 
 /// 提供颜色编码、感知亮度、混色与明暗调整。
 extension ColorExt on Color {
+  static final _hexDigits = RegExp(r'^[0-9a-fA-F]+$');
+
+  /// 解析 [toHex] 输出的 RRGGBB 或 AARRGGBB，允许省略前缀 `#`。
+  /// 六位颜色默认为不透明；格式不合法时返回 null。
+  static Color? tryParseHex(String value) {
+    final hex = value.startsWith('#') ? value.substring(1) : value;
+    if ((hex.length != 6 && hex.length != 8) || !_hexDigits.hasMatch(hex)) return null;
+    final argb = int.parse(hex, radix: 16);
+    return Color(hex.length == 6 ? 0xff000000 | argb : argb);
+  }
+
   /// 判断一个颜色是否是暗色，171 表示常用 warning 色的感知亮度，这个值可以覆盖 Element UI 默认的主题系统
   bool get isDark => hsp <= 171;
 

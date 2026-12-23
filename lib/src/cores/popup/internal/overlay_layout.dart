@@ -50,10 +50,7 @@ class _OverlayLayout extends AbstractLayoutBuilder<PopupGeometry?> {
     final rect = padding.deflateRect(safeArea);
     if (rect.width >= 0 && rect.height >= 0) return rect;
     return Rect.fromCenter(
-      center: Offset(
-        rect.center.dx.clamp(safeArea.left, safeArea.right),
-        rect.center.dy.clamp(safeArea.top, safeArea.bottom),
-      ),
+      center: rect.center.clampToRect(safeArea),
       width: math.max(0, rect.width),
       height: math.max(0, rect.height),
     );
@@ -150,16 +147,14 @@ class _RenderOverlayLayout extends RenderShiftedBox
     AxisDirection.right => viewport.right - _edge(side),
   };
 
-  bool _vertical(AxisDirection side) => axisDirectionToAxis(side) == Axis.vertical;
-
   AxisDirection _chooseSide(Size panel, Rect viewport) {
     if (_configuration.pointer) {
       return _space(.down, viewport) >= panel.height ? .down : .up;
     }
     // 仅内容尺寸变化时优先沿用实际展开边，避免过滤后变短又跳回首选侧。
     final preferred = _lastSide ?? _configuration.direction;
-    final opposite = flipAxisDirection(preferred);
-    final vertical = _vertical(preferred);
+    final opposite = preferred.flipped;
+    final vertical = preferred.isVertical;
     final extent = vertical ? panel.height : panel.width;
     final preferredSpace = _space(preferred, viewport);
     final oppositeSpace = _space(opposite, viewport);
@@ -183,7 +178,7 @@ class _RenderOverlayLayout extends RenderShiftedBox
       return right + panelExtent <= viewportEnd ? (right, -1.0) : (_edge(AxisDirection.left) - panelExtent, 1.0);
     }
     final offset = _configuration.panelOffset;
-    anchorStart += _vertical(_configuration.direction) ? offset.dx : offset.dy;
+    anchorStart += _configuration.direction.isVertical ? offset.dx : offset.dy;
     final available = anchorExtent - panelExtent;
     final preferred = anchorStart + available * (1 + alignment) / 2;
     if (preferred >= viewportStart && preferred + panelExtent <= viewportEnd) return (preferred, alignment);
@@ -231,7 +226,7 @@ class _RenderOverlayLayout extends RenderShiftedBox
         : follow
         ? _anchorReference!.direction!
         : _chooseSide(panel.size, viewport);
-    final vertical = _vertical(side);
+    final vertical = side.isVertical;
     final childSize = panel.size;
     final (cross, crossAlign) = vertical
         ? _crossPosition(target.left, target.width, childSize.width, alignment.x, viewport.left, viewport.right)
@@ -246,7 +241,7 @@ class _RenderOverlayLayout extends RenderShiftedBox
           AxisDirection.left => Offset(_edge(side) - childSize.width, cross),
           AxisDirection.right => Offset(_edge(side), cross),
         };
-    final crossOffset = _vertical(_configuration.direction)
+    final crossOffset = _configuration.direction.isVertical
         ? Offset(_configuration.crossOffset, 0)
         : Offset(0, _configuration.crossOffset);
     final shifted = position + crossOffset;

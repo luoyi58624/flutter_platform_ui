@@ -24,17 +24,12 @@ class _Expand extends PopupTransition {
     final overlap = geometry?.direction == null || Popup.of(context).widget.overlapTarget;
     final origin = overlap ? Alignment.center : geometry!.origin;
     final pivot = origin.withinRect(panel);
-    final target = overlap
-        ? anchor.center
-        : Offset(pivot.dx.clamp(anchor.left, anchor.right), pivot.dy.clamp(anchor.top, anchor.bottom));
+    final target = overlap ? anchor.center : pivot.clampToRect(anchor);
     return (origin, target - pivot);
   }
 
   Size startScale(PopupGeometry? geometry) {
-    final horizontal = switch (geometry?.direction) {
-      AxisDirection.left || AxisDirection.right => true,
-      _ => false,
-    };
+    final horizontal = geometry?.direction?.isHorizontal ?? false;
     final target = geometry?.anchorRect.size ?? Size.zero;
     final panel = geometry?.panelRect.size ?? Size.zero;
     final initial =

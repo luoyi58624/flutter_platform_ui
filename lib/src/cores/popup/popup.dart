@@ -8,6 +8,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../extensions/axis.dart' show AxisDirectionExt;
+import '../../extensions/geometry.dart' show OffsetExt;
 import '../../official_widgets.dart';
 import '../../utils/haptics.dart' show TouchHaptics;
 import '../div/index.dart'

@@ -4,6 +4,8 @@ import '../../div/index.dart' show Div, Style, Transform;
 
 import 'dart:math' as math;
 
+import '../../../extensions/axis.dart' show AxisDirectionExt;
+import '../../../extensions/geometry.dart' show OffsetExt;
 import '../../../official_widgets.dart';
 
 import '../geometry.dart' show PopupGeometry;

@@ -11,7 +11,10 @@ export 'src/components/token.dart' show Tokens, TokenExt;
 
 export 'src/cores/index.dart';
 
+export 'src/extensions/axis.dart' show AxisExt, AxisDirectionExt;
+export 'src/extensions/brightness.dart' show BrightnessExt;
 export 'src/extensions/color.dart' show ColorExt;
+export 'src/extensions/geometry.dart' show OffsetExt, SizeExt;
 export 'src/extensions/style.dart' show StyleTapExt, StyleLoadingExt;
 
 export 'src/utils/haptics.dart' show TouchHaptics;
