@@ -248,6 +248,12 @@ class DragEventDetails({
 
   /// 本次指针是否仍有兼容当前拖拽轴向、可以接手位移的外层拖拽消费者。
   bool get hasAncestorDragConsumer => _ancestorDragResolver?.call(this) ?? false;
+
+  /// 组件在拖拽按下阶段按输入设备确定本次起拖容差，不覆盖显式事件配置。
+  void setDragStartDistance(double distance) {
+    assert(distance.isFinite && distance >= 0);
+    _dragStartDistance = distance;
+  }
 }
 
 /// 缩放、旋转手势的位置和位移均以触点焦点为准。
@@ -336,10 +342,4 @@ extension DragDetailsAccess on DragEventDetails {
 
   /// 读取组件为本次拖拽指定的设备容差，不覆盖显式事件配置。
   double? get dragStartDistance => _dragStartDistance;
-
-  /// 组件在拖拽按下阶段按输入设备确定本次起拖容差。
-  void setDragStartDistance(double distance) {
-    assert(distance.isFinite && distance >= 0);
-    _dragStartDistance = distance;
-  }
 }

@@ -21,5 +21,6 @@ export 'scroll/index.dart';
 export 'selection/index.dart';
 export 'selection_handle/index.dart'
     show SelectionHandle, SelectionHandleStyle, SelectionHandleDirection, SelectionHandleSpec;
+export 'stack/index.dart' show ElStackView, ElPositioned, ElStackItem;
 export 'table/index.dart';
 export 'tree/index.dart';
