@@ -543,11 +543,15 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
       details.preserveFocus();
       return;
     }
-    if (!_policy.useNativeContextMenu &&
-        (backend.supportsCaret || backend.isPositionSelected(details.globalPosition))) {
-      details.stopPropagation();
-    }
+    final handlesMenu = backend.supportsCaret || hit.menuOnSelection;
+    if (!_policy.useNativeContextMenu && handlesMenu) details.stopPropagation();
     onActivate?.call(SelectionActivation.contextMenu, hit, details.pointerEvent?.kind);
+    // 文档与浏览器一致：按下时在选区外才清空，抬起只负责打开菜单。
+    if (!handlesMenu) {
+      _secondaryHit = null;
+      if (!backend.isCollapsed) clearSelection();
+      return;
+    }
     if (backend.supportsCaret && !backend.isPositionSelected(details.globalPosition)) {
       final anchor = backend.prepareSelection(hit, SelectionUnit.character, extendFromAnchor: false);
       if (anchor != null) backend.applySelection(anchor, details.globalPosition, initial: true, tap: true);
@@ -562,19 +566,17 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     if (hit != null && hit.selectable && (hit.menuAllowed ?? _policy.enableContextMenu)) {
       if (hit.menuSource != null) {
         final current = backend.hitTest(details.globalPosition, secondary: true);
-        if (current?.menuAllowed != true || current?.menuSource != hit.menuSource) return;
+        if (current == null || current.menuAllowed != true || current.menuSource != hit.menuSource) return;
+        if (!backend.supportsCaret && !current.menuOnSelection) return;
       }
-      if (backend.supportsCaret || backend.isPositionSelected(details.globalPosition)) {
-        _menuRequest.value = SelectionMenuRequest(
-          id: ++_menuSerial,
-          globalPosition: details.globalPosition,
-          kind: kind,
-          source: hit.menuSource,
-        );
-        details.stopPropagation();
-        return;
-      }
-      clearSelection();
+      _menuRequest.value = SelectionMenuRequest(
+        id: ++_menuSerial,
+        globalPosition: details.globalPosition,
+        kind: kind,
+        source: hit.menuSource,
+      );
+      details.stopPropagation();
+      return;
     }
     // 未接管右键时，宿主根据当前位置决定是否提供自定义菜单。
     _menuRequest.value = SelectionMenuRequest(

@@ -4,6 +4,75 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/el_test_app.dart';
 
 void main() {
+  testWidgets('同帧增删提示栏替换文档时，选区控制器和标题监听切换到新文档', (tester) async {
+    final controller = ElSelectionController();
+    addTearDown(controller.dispose);
+    final changes = <String?>[];
+    controller.addListener(() => changes.add(controller.text));
+
+    // 模拟示例页热重载：标题和控制器保留，正文从直接挂载改为包在提示栏下。
+    Widget page({required bool banner}) {
+      final article = ElDocsSelection(controller: controller, child: ElText(banner ? '新正文' : '原正文'));
+      return ElTestApp(
+        home: Column(
+          children: [
+            ListenableBuilder(listenable: controller, builder: (_, _) => ElText(controller.text ?? '未选中')),
+            Expanded(
+              child: banner
+                  ? Column(
+                      children: [
+                        ElText('提示'),
+                        Expanded(child: article),
+                      ],
+                    )
+                  : article,
+            ),
+          ],
+        ),
+      );
+    }
+
+    await tester.pumpWidget(page(banner: false));
+    controller.selectAll();
+    await tester.pump();
+    expect(controller.text, '原正文');
+
+    await tester.pumpWidget(page(banner: true));
+    expect(tester.takeException(), isNull);
+    await tester.pump();
+    expect(controller.text, isNull, reason: '替换文档不继承旧选区');
+    controller.selectAll();
+    await tester.pump();
+    expect(controller.text, '新正文', reason: '旧文档销毁不能解绑新文档');
+    expect(changes, ['原正文', null, '新正文']);
+
+    controller.clear();
+    await tester.pumpWidget(page(banner: false));
+    expect(tester.takeException(), isNull);
+    controller.selectAll();
+    expect(controller.text, '原正文');
+  });
+
+  testWidgets('两个同时挂载的文档仍不能共用一个选区控制器', (tester) async {
+    final controller = ElSelectionController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Column(
+          children: [
+            Expanded(
+              child: ElDocsSelection(controller: controller, child: ElText('甲')),
+            ),
+            Expanded(
+              child: ElDocsSelection(controller: controller, child: ElText('乙')),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isA<StateError>().having((e) => e.message, 'message', contains('只能绑定一个文档选区')));
+  });
+
   testWidgets('控制器读取可用于监听构建，读取本身不会重复通知', (tester) async {
     final controller = ElSelectionController();
     addTearDown(controller.dispose);

@@ -3,6 +3,7 @@ library;
 export 'button/index.dart';
 export 'div/index.dart';
 export 'editable/index.dart';
+export 'floating_toolbar/index.dart';
 
 export 'form/index.dart';
 

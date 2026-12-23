@@ -19,6 +19,9 @@ class const SelectionHit({
   final bool clearOnConfirmedTap = false,
   final bool? menuAllowed,
   final Object? menuSource,
+
+  /// 文档右键是否落在逻辑选区内，包含没有绘制高亮的段间空白。
+  final bool menuOnSelection = false,
 });
 
 /// 两种内容只实现范围、位置和几何，不创建路由、滚动任务或附属层。

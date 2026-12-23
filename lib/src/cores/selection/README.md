@@ -76,15 +76,12 @@ ElDocsSelection(
 
 ## 独立使用反馈控件
 
-从 `package:platform_ui/platform_ui.dart` 导入控件并在根部安装 `ElComponentProvider(components: const ElPlatformComponents(), child: app)`。三个控件都可脱离文档和编辑器使用。以下例子中的按钮只是普通命令。`sampleAt` 的偏移以镜框中心为原点。
+从 `package:base_ui/base_ui.dart` 导入控件。工具条和放大镜也可以独立使用。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
 
 ```dart
 final lens = GlobalKey<ElMagnifierState>();
-final bar = GlobalKey<ElFloatingToolbarState>();
-final grip = ElSelectionHandle(direction: .right, color: Color(0xff409eff));
 final mirror = ElMagnifier(key: lens, focalPointOffset: Offset(0, 42));
 final actions = ElFloatingToolbar(
-  key: bar,
   items: [
     ElMenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),
     ElMenuItem(title: '复位', onPressed: () => lens.currentState?.sampleAt(Offset.zero)),
@@ -92,27 +89,65 @@ final actions = ElFloatingToolbar(
 );
 ```
 
-父级可通过 `grip.visual.size` 和 `grip.visual.anchor` 对齐图形。Android 使用浅色或深色圆角面板，溢出项通过三点按钮展开。`showMore()`、`hideMore()` 操作这个菜单。iOS 使用 `showPage(index)` 翻页。桌面可横向滚动。
+工具条自动把放不下的操作收入三点菜单。面板的展开和收起由工具条自己管理，不需要传入 Key。
 
-## 定制文档与编辑器的外观
+## 定制文档与编辑器的选区浮层
+
+选区宿主负责选择平台、定位和关闭浮层。移动端覆写 `floatingToolbarBuilder`。桌面右键菜单默认使用 `ElMenu`，与普通菜单共用 `menuStyleBuilder` 和键盘操作。剪切、复制、粘贴、全选的快捷键由菜单项的 `ElShortcut` 同时提供提示和匹配，不需要另外注册。
+
+只调整外观时覆写 `menuStyleBuilder` 即可。完全替换 `contextMenuContentBuilder` 时，构建器只返回内容，不需要再插入 Overlay；若不使用 `ElMenu`，自定义面板需自行处理键盘操作。
+
+`isAbove` 描述工具条**已经位于**选区的哪一侧，不能用它移动工具条。复用默认工具条时直接返回 `ElFloatingToolbar(items: items, isAbove: isAbove)`。自己实现更多菜单时，`true` 优先向上展开，`false` 优先向下展开，空间不足再换方向，尽量不遮住选区。
+
+例如，下面用深色横向滚动条替换三点菜单。它没有二级面板，因此不需要根据 `isAbove` 调整方向。已有组件预设时，把 getter 加到现有预设中即可。
 
 ```dart
-class ReadingComponents extends ElPlatformComponents {
-  @override
-  get magnifierBuilder => null;
+import 'package:base_ui/base_ui.dart';
+import 'package:flutter/widgets.dart' show SingleChildScrollView;
+
+class ReadingComponents extends ElComponents {
+  const ReadingComponents();
 
   @override
-  Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
-      (context, items, {required isAbove}) => ElFloatingToolbar(items: items, isAbove: isAbove);
+  ElFloatingToolbarBuilder get floatingToolbarBuilder =>
+      (context, items, {required isAbove}) => ElView(
+        style: const ElStyle(bgColor: Color(0xff242424), userSelect: .none),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final item in items)
+                if (!item.isDivider) _action(item),
+            ],
+          ),
+        ),
+      );
+
+  Widget _action(ElMenuItem item) {
+    final run = item.disabled ? null : item.onPressed;
+    return Button(
+      disabled: run == null,
+      onTap: run == null ? null : (_) => run(),
+      style: ElStyle(
+        padding: const EdgeInsets.all(12),
+        color: const Color(0xffffffff),
+        opacity: run == null ? .4 : 1,
+      ),
+      child: ElText('${item.title}'),
+    );
+  }
 }
 
-ElComponentProvider(
-  components: ReadingComponents(),
+Widget readingPage(Widget page) => ElComponentProvider(
+  components: const ReadingComponents(),
   child: ElDocsSelection(child: page),
 );
 ```
 
-`handleBuilder` 可返回控件、尺寸和锚点，也可以针对一个方向返回 `null`。`magnifierBuilder` 声明镜框尺寸和按偏移采样的构建函数。`floatingToolbarBuilder` 和 `contextMenuContentBuilder` 接收普通 `ElMenuItem`。返回空槽位会停用相应反馈，保留高亮和复制能力。
+`items` 已按展示顺序提供本地化标题和命令。使用 `item.onPressed` 执行操作，不要根据标题判断是复制还是粘贴。即使有回调，也要遵守 `item.disabled`。
+
+`handleBuilder` 可返回控件、尺寸和锚点，也可以针对一个方向返回 `null`。`magnifierBuilder` 声明镜框尺寸和按偏移采样的构建函数。让相应的 builder getter 返回 `null` 可停用该反馈，保留高亮和复制能力。
 
 按钮文案来自 `WidgetsLocalizations`。示例使用 SDK 的多语言代理。Android 的系统文字处理动作由宿主提供，应用图标是可选能力，参考 [示例接入](../../../../example/android/app/src/main/kotlin/com/example/example/MainActivity.kt)。
 

@@ -24,7 +24,7 @@ void main() {
     expect(Localizations.localeOf(tester.element(body)).languageCode, 'zh');
     await tester.longPressAt(tester.getTopLeft(body) + const Offset(28, 9));
     await tester.pumpAndSettle();
-    final toolbar = tester.widget<ElMenu>(find.byType(ElMenu));
+    final toolbar = tester.widget<ElFloatingToolbar>(find.byType(ElFloatingToolbar));
     expect(toolbar.items.map((item) => item.title), ['复制', '分享', '全选', '小布助手']);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

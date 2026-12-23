@@ -35,6 +35,30 @@ class SelectionResolver(final RenderSelectionView root, final SelectionRegistry 
     return _descend(local) ?? _nearest(local);
   }
 
+  /// 右键点在段间留白时，保留横坐标并投影到下一段首行，不沿用拖选的上一段末尾。
+  /// 整篇正文上方或下方的空白则投影到首行或末行。
+  SelectionPointHit? resolveForContextMenu(Offset global) {
+    final point = resolve(global);
+    if (point == null || point.vertical == 0) return point;
+    var target = point.participant;
+    var local = point.local;
+    if (point.vertical > 0) {
+      final index = registry.indexOf(target);
+      final next = index < 0 ? null : registry.ordered.elementAtOrNull(index + 1);
+      if (next != null && next.attached && next.hasSize) {
+        final position = next.box.globalToLocal(global);
+        if (position.dy < (next.selectionHitTestBounds?.top ?? 0)) {
+          target = next;
+          local = position;
+        }
+      }
+    }
+    final bounds = target.selectionHitTestBounds ?? (Offset.zero & target.size);
+    if (bounds.isEmpty) return point;
+    final inset = math.min(_edgeTolerance, bounds.height / 2);
+    return _leaf(target, Offset(local.dx, local.dy.clamp(bounds.top + inset, bounds.bottom - inset)));
+  }
+
   /// 空白点解析：从根出发，每层只看「子树内含成员」的直接子节点。
   ///
   /// - 有子盒包含指针 → 进入（重叠时取绘制顺序最上层）；

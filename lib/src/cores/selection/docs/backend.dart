@@ -80,15 +80,21 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
   SelectionHit? hitTest(Offset global, {bool secondary = false}) {
     if (!attached || !enabled) return null;
     final source = root._hitSource(global);
+    // 滑块和轨道命中前景画布时，不能把这次按下当作正文空白点击。正文命中的是画布的后代。
+    if (source is RenderCustomPaint && source.foregroundPainter is ScrollbarPainter) return null;
     final hit = _DocumentHit(global, SelectionAutoScrollController.scrollAncestorsOf(source ?? root));
     if (secondary) {
-      if (root._isInSelectionIsland(source) && !isPositionSelected(global)) return null;
+      // 输入框只在真实文档高亮上让出右键，不能把其余区域投影到附近正文。
+      final island = root._isInSelectionIsland(source);
+      final selected = island ? isPositionSelected(global) : _menuOnSelection(global);
+      if (island && !selected) return null;
       final scope = root._nestedRootAt(source) ?? root;
       return SelectionHit(
         value: hit,
         source: source,
         menuAllowed: scope.session.policy.enableContextMenu,
         menuSource: scope._sourceId,
+        menuOnSelection: selected,
       );
     } else if (!root._canStart(source)) {
       return root._isInSelectionIsland(source)
@@ -96,6 +102,15 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
           : null;
     }
     return SelectionHit(value: hit, source: source);
+  }
+
+  /// 右键按文本插入位置判断，首尾端点都属于选区；左键仍按实际绘制区域判断。
+  bool _menuOnSelection(Offset global) {
+    if (!document.hasSelection) return false;
+    final point = _resolver.resolveForContextMenu(global);
+    if (point == null) return false;
+    final range = document.rangeOf(point.participant);
+    return range != null && point.offset >= range.start && point.offset <= range.end;
   }
 
   @override

@@ -47,13 +47,6 @@ typedef ElMagnifierSpec = ({Size size, ElMagnifierFrameBuilder build});
 /// 构建放大镜镜框。
 typedef ElMagnifierBuilder = ElMagnifierSpec Function(BuildContext context);
 
-/// 构建选区浮动工具条；`isAbove` 表示工具条位于选区上方。
-typedef ElFloatingToolbarBuilder = Widget Function(
-  BuildContext context,
-  List<ElMenuItem> items, {
-  required bool isAbove,
-});
-
 /// 为品牌注入组件实现。可以局部嵌套，但不要用它做局部主题覆写：每个 [ElComponents] 都代表一套整体实现，
 /// 不会与祖先属性合并。
 ///
@@ -179,7 +172,8 @@ class ElComponents {
   ElMagnifierBuilder? get magnifierBuilder => null;
 
   /// 选区浮动工具条，见 [ElFloatingToolbarBuilder]。
-  ElFloatingToolbarBuilder? get floatingToolbarBuilder => null;
+  ElFloatingToolbarBuilder? get floatingToolbarBuilder =>
+      (context, items, {required isAbove}) => ElFloatingToolbar(items: items, isAbove: isAbove);
 
   /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
   ElRefresherBuilder get refresherBuilder => (context) {

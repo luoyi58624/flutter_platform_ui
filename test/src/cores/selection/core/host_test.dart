@@ -64,6 +64,7 @@ void main() {
     session.open(1);
     await tester.pumpAndSettle();
     final menu = tester.widget<ElMenu>(find.byType(ElMenu));
+    expect(menu.style, ElMenuStyle.defaultDesktopStyle);
     expect(menu.items.map((e) => e.title), ['Cut', 'Copy', 'Select all']);
     expect(menu.items.first.disabled, isTrue);
     expect(menu.items[1].shortcut, ElShortcut.copy);

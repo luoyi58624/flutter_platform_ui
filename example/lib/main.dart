@@ -37,7 +37,7 @@ class MainApp extends StatelessWidget {
   }
 }
 
-/// 示例直接复用基础菜单展示右键命令和选区操作。
+/// 自定义桌面右键菜单与选区配色，移动端沿用默认选区工具条。
 class MyComponents extends ElComponents {
   const MyComponents();
 
@@ -64,9 +64,6 @@ class MyComponents extends ElComponents {
       (_) => const ElStyle(bgColor: Color(0xff3367d1), color: Color(0xffffffff));
 
   @override
-  ElFloatingToolbarBuilder get floatingToolbarBuilder =>
+  ElContextMenuContentBuilder get contextMenuContentBuilder =>
       (_, items, {required isAbove}) => ElMenu(items: items, style: _menu, autofocus: false);
-
-  @override
-  ElContextMenuContentBuilder get contextMenuContentBuilder => floatingToolbarBuilder;
 }

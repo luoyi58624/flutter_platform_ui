@@ -40,9 +40,10 @@ class ElSelectionController extends ChangeNotifier {
 
   bool get _hasObservers => hasListeners;
 
+  /// 旧文档离树后要到帧末才销毁；只有它仍挂在渲染树上时，才算重复绑定。
   void _bindDelegate(SelectionControllerDelegate delegate) {
     if (identical(_delegate, delegate)) return;
-    if (_delegate != null) throw StateError('一个 ElSelectionController 只能绑定一个文档选区。');
+    if (_delegate?.attached == true) throw StateError('一个 ElSelectionController 只能绑定一个文档选区。');
     _delegate = delegate;
     _updateSelection(delegate.selectionInfo);
   }
@@ -57,7 +58,8 @@ class ElSelectionController extends ChangeNotifier {
     if (_text == value) return;
     _text = value;
     if (_disposed) return;
-    if (!_resolving) {
+    // 换绑可能发生在构建期间，此时不能同步通知已构建的标题栏等监听者。
+    if (!_resolving && SchedulerBinding.instance.schedulerPhase != .persistentCallbacks) {
       notifyListeners();
       return;
     }
@@ -79,6 +81,9 @@ class ElSelectionController extends ChangeNotifier {
 
 /// 文档视图与控制器之间的内部协议。
 abstract interface class SelectionControllerDelegate {
+  /// 文档是否仍挂在渲染树上。
+  bool get attached;
+
   String? get selectionInfo;
   String? resolveSelectionInfo();
   void selectAllSelection();
