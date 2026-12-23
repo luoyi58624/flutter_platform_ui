@@ -8,7 +8,9 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyE
 import '../../components/index.dart' show ComponentProvider;
 import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
-import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
+import '../../widgets/touch_action.dart' show TouchAction, TouchActionScope;
+import '../div/index.dart'
+    show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div, ThemeModeProvider;
 import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState;
 import '../scroll/index.dart' show Scroll;
 import '../text/index.dart' show Text;
@@ -78,6 +80,9 @@ class MenuItem {
 }
 
 /// 可直接嵌入页面或作为弹窗内容的命令菜单。根面板由调用方定位，子菜单由面板管理。
+///
+/// 触屏下可从一行按住滑到另一行，松手执行，移出后松手取消。
+/// 列表可滚动时，直接拖动只滚动；长按后滑选，靠近边缘可自动滚动。
 class Menu extends StatefulWidget {
   const Menu({
     super.key,
@@ -135,6 +140,7 @@ class Menu extends StatefulWidget {
 /// 每层共享一个子菜单入口，末级只构建列表。
 class _MenuState extends State<Menu> {
   late final _popup = GlobalKey<PopupState>();
+  ScrollController? _touchScroll;
   FocusScopeNode? _nextScope;
   ({int index, FocusNode anchor, double dy})? _open;
   ({int index, HoverIntentMachine intent})? _hover;
@@ -143,12 +149,20 @@ class _MenuState extends State<Menu> {
 
   MenuStyle get _style => widget.style;
   _MenuState get _root => widget._parent?._root ?? this;
+  bool get _touch => !ComponentProvider.of(context).isDesktop;
 
   static const _defaultItem = Style(
     alignment: AlignmentDirectional.centerStart,
     onFocus: Style(bgColor: Color(0x18000000)),
     onSelected: Style(bgColor: Color(0x18000000)),
     onDisabled: Style(opacity: 0.5),
+  );
+
+  // 未提供面板预设的独立 Menu 也只在触摸按下时反馈，不用焦点和展开状态着色。
+  static const _touchItem = Style(
+    alignment: AlignmentDirectional.centerStart,
+    onTap: MobileActionStyle.pressed,
+    onDisabled: Style(opacity: MobileActionStyle.disabledOpacity),
   );
 
   /// 每层只检查一次整列是否有内容，只有 none 需要逐行决定是否占位。
@@ -178,7 +192,8 @@ class _MenuState extends State<Menu> {
     final leadingWidth = _slotWidth(style.leadingStyle);
     final trailingWidth = _slotWidth(style.trailingStyle);
     final leadingGap = style.leadingGap ?? 0;
-    final itemStyle = style.itemStyle ?? _defaultItem;
+    final touch = _touch;
+    final itemStyle = style.itemStyle ?? (touch ? _touchItem : _defaultItem);
     final insets = (itemStyle.padding?.horizontal ?? 0) + (itemStyle.margin?.horizontal ?? 0);
     final shortcutStyle = Style(
       padding: EdgeInsetsDirectional.only(start: style.shortcutGap ?? 0),
@@ -228,9 +243,55 @@ class _MenuState extends State<Menu> {
       );
     }
 
+    // 触屏面板把上下留白划给首尾行。滑到圆角附近松手时仍能命中首尾命令。
+    final padding = touch ? style.style?.padding?.resolve(Directionality.of(context)) : null;
+    final top = padding?.top ?? 0.0;
+    final bottom = padding?.bottom ?? 0.0;
+    final panel = top == 0 && bottom == 0
+        ? style.style
+        : style.style!.copyWith(padding: padding!.copyWith(top: 0, bottom: 0));
+
+    Widget buildRow(int index) {
+      final item = items[index];
+      final before = index == 0 ? top : 0.0;
+      final after = index == items.length - 1 ? bottom : 0.0;
+      if (item.isDivider) {
+        final line = style.dividerStyle ?? const Style(height: 1, bgColor: Color(0x20000000));
+        return Div(style: _extendEdge(line, before, after));
+      }
+      final rowStyle = _extendEdge(itemStyle, before, after);
+      final row = _buildItem(index, rowStyle, content(item), touch: touch);
+      // 包在锚点 Builder 外面，保持子菜单定位读取到行本身的 RenderDiv。
+      return touch && !item.disabled ? TouchAction(child: row) : row;
+    }
+
+    final controller = touch ? (_touchScroll ??= ScrollController(keepScrollOffset: false)) : null;
+    Widget list = Scroll.sliver(
+      controller: controller,
+      shrinkWrap: true,
+      primary: false,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [for (var i = 0; i < items.length; i++) buildRow(i)],
+          ),
+        ),
+      ],
+    );
+    if (controller != null) {
+      list = TouchActionScope(
+        scrollController: controller,
+        child: CustomPaint(
+          foregroundPainter: _Thumb(controller, ThemeModeProvider.isDark(context), Directionality.of(context) == .rtl),
+          child: list,
+        ),
+      );
+    }
     return Div(
       semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menu),
-      style: style.style,
+      style: panel,
       event: Event(
         onPointerEnter: (_) {
           if (widget.hoverIntent.enterable) widget._parent?._hover?.intent.pointerEntered(open: false);
@@ -240,26 +301,20 @@ class _MenuState extends State<Menu> {
       child: _MenuLayout(
         fillWidth: Dimension.parse(style.style?.width) != null,
         minShortcutWidth: style.minShortcutWidth ?? 0,
-        child: Scroll.sliver(
-          shrinkWrap: true,
-          primary: false,
-          slivers: [
-            SliverToBoxAdapter(
-              child: Column(
-                mainAxisSize: .min,
-                crossAxisAlignment: .stretch,
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    if (items[i].isDivider)
-                      Div(style: style.dividerStyle ?? const Style(height: 1, bgColor: Color(0x20000000)))
-                    else
-                      _buildItem(i, itemStyle, content(items[i])),
-                ],
-              ),
-            ),
-          ],
-        ),
+        child: list,
       ),
+    );
+  }
+
+  /// 把面板留白计入首尾行的命中区域和固定尺寸，保留百分比等相对尺寸的声明。
+  static Style _extendEdge(Style style, double top, double bottom) {
+    if (top == 0 && bottom == 0) return style;
+    final inset = EdgeInsets.only(top: top, bottom: bottom);
+    Object? extend(Object? length) => length is num ? length + inset.vertical : length;
+    return style.copyWith(
+      padding: style.padding?.add(inset) ?? inset,
+      minHeight: extend(style.minHeight),
+      height: extend(style.height),
     );
   }
 
@@ -273,6 +328,7 @@ class _MenuState extends State<Menu> {
   @override
   void dispose() {
     _cancelHover();
+    _touchScroll?.dispose();
     _nextScope?.dispose();
     super.dispose();
   }
@@ -296,10 +352,12 @@ class _MenuState extends State<Menu> {
     if (_open?.index != index) {
       // 通过行本身取锚点，语义点击时该行可能还没有焦点。
       final anchor = (row.findRenderObject() as RenderDiv).eventFocus!.node;
-      // 子面板的第一行与父菜单的触发行对齐，扣除的是子面板自身的内边距。
-      final padding = widget.items[index].submenuStyle?.style?.padding ?? _style.style?.padding;
-      final dy =
-          anchor.rect.top - anchor.nearestScope!.rect.top - (padding?.resolve(Directionality.of(context)).top ?? 0);
+      // 触屏首行的命中框包含顶部留白。按行内容而非扩展后的命中框对齐子面板。
+      final direction = Directionality.of(context);
+      final padding = _style.style?.padding;
+      final parentTop = index == 0 && _touch ? padding?.resolve(direction).top ?? 0 : 0;
+      final childTop = (widget.items[index].submenuStyle?.style?.padding ?? padding)?.resolve(direction).top ?? 0;
+      final dy = anchor.rect.top - anchor.nearestScope!.rect.top + parentTop - childTop;
       _nextScope ??= FocusScopeNode();
       setState(() => _open = (index: index, anchor: anchor, dy: dy));
       _popup.currentState!.open();
@@ -354,7 +412,7 @@ class _MenuState extends State<Menu> {
     return .handled;
   }
 
-  Widget _buildItem(int index, Style itemStyle, Widget content) {
+  Widget _buildItem(int index, Style itemStyle, Widget content, {required bool touch}) {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
     final expanded = _open?.index == index;
@@ -384,7 +442,9 @@ class _MenuState extends State<Menu> {
         event: item.disabled
             ? null
             : Event(
-                config: const EventConfig(keyboardActivation: .enter),
+                config: touch
+                    ? const EventConfig(keyboardActivation: .enter, delayTouchUp: Duration.zero)
+                    : const EventConfig(keyboardActivation: .enter),
                 onTap: (e) {
                   if (e.keyEvent == null && _dismissedPointer == e.pointer) return;
                   activate(enter: e.keyEvent != null);
@@ -694,4 +754,28 @@ class _RenderMenuCell extends RenderConstrainedBox {
     _layout.cells.remove(this);
     super.detach();
   }
+}
+
+/// 触屏列表的滚动位置指示条。内容无需滚动时不绘制。
+class _Thumb extends CustomPainter {
+  _Thumb(this.scroll, this.dark, this.rtl) : super(repaint: scroll);
+  final ScrollController scroll;
+  final bool dark, rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (scroll.positions.length != 1 || !scroll.position.hasContentDimensions) return;
+    final max = scroll.position.maxScrollExtent;
+    if (max <= 0) return;
+    final h = size.height * size.height / (size.height + max);
+    final y = (size.height - h) * (scroll.offset / max).clamp(0, 1);
+    final rect = Rect.fromLTWH(rtl ? 2 : size.width - 5, y, 3, h);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+      Paint()..color = dark ? const Color(0x66ffffff) : const Color(0x66000000),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Thumb old) => scroll != old.scroll || dark != old.dark || rtl != old.rtl;
 }

@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +27,16 @@ class _Components extends Components {
 }
 
 void main() {
+  Finder label(String title) => find.byWidgetPredicate((w) => w is Text && w.data == title);
+
+  Color? background(WidgetTester tester, String title) {
+    final row = find.ancestor(
+      of: label(title),
+      matching: find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null),
+    );
+    return tester.renderObject<RenderDiv>(row.first).committedResolvedStyle.box.bgColor;
+  }
+
   Future<Menu> openMenu(
     WidgetTester tester, {
     required List<MenuItem> items,
@@ -85,7 +96,7 @@ void main() {
     );
     final menu = find.byType(Menu);
     expect(panel.style, MenuStyle.defaultMobileStyle);
-    expect(tester.getSize(menu).height, 48 * 2 + 12);
+    expect(tester.getSize(menu).height, 42 * 2 + 8);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label), findsNothing);
 
     final modifier = Shortcut.copy.meta ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
@@ -96,6 +107,117 @@ void main() {
     expect(copied, isTrue);
     expect(menu, findsNothing);
   }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.fuchsia}));
+
+  testWidgets('触屏只高亮当前按压行，滑出、取消或停在禁用行都不执行', (tester) async {
+    final calls = <String>[];
+    await openMenu(
+      tester,
+      items: [
+        MenuItem(title: '搜索', onPressed: () => calls.add('搜索')),
+        MenuItem(title: '翻译', onPressed: () => calls.add('翻译')),
+        MenuItem.divider(),
+        MenuItem(title: '分享', disabled: true, onPressed: () => calls.add('分享')),
+      ],
+    );
+    await tester.sendKeyEvent(.arrowDown);
+    await tester.pumpAndSettle();
+    expect(background(tester, '搜索'), isNull);
+    final first = tester.getCenter(label('搜索'));
+    final second = tester.getCenter(label('翻译'));
+    final gesture = await tester.startGesture(first);
+    await tester.pump();
+    final pressed = background(tester, '搜索');
+    expect(pressed, isNotNull);
+    await gesture.moveTo(second);
+    await tester.pump();
+    expect(background(tester, '搜索'), isNull);
+    expect(background(tester, '翻译'), pressed);
+    await gesture.moveTo(tester.getRect(find.byType(Menu)).topCenter - Offset(0, 10));
+    await tester.pump();
+    expect(background(tester, '翻译'), isNull);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    final canceled = await tester.startGesture(first);
+    await canceled.moveTo(second);
+    await canceled.cancel();
+    await tester.pumpAndSettle();
+    final disabled = await tester.startGesture(first);
+    await disabled.moveTo(second);
+    await disabled.moveTo(tester.getCenter(label('分享')));
+    await disabled.up();
+    await tester.pumpAndSettle();
+    expect(calls, isEmpty);
+    expect(find.byType(Menu), findsOneWidget);
+
+    final select = await tester.startGesture(first);
+    await select.moveTo(second);
+    expect(calls, isEmpty);
+    await select.up();
+    await tester.pumpAndSettle();
+    expect(calls, ['翻译']);
+    expect(find.byType(Menu), findsNothing);
+  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+
+  testWidgets('长菜单普通拖动只滚动，长按滑到边缘持续滚动并执行松手位置的命令', (tester) async {
+    final calls = <int>[];
+    await openMenu(
+      tester,
+      items: List.generate(30, (i) => MenuItem(title: '操作$i', onPressed: () => calls.add(i))),
+    );
+    final panel = tester.getRect(find.byType(Menu));
+    final position = tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    await tester.dragFrom(panel.center, Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+    expect(calls, isEmpty);
+    position.jumpTo(0);
+    await tester.pumpAndSettle();
+    final drag = await tester.startGesture(panel.center);
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 10));
+    final edge = panel.bottomCenter - Offset(0, 8);
+    await drag.moveTo(edge);
+    await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+    expect(position.pixels, greaterThan(42));
+    expect(calls, isEmpty);
+    final selected = ((edge.dy - panel.top - 4 + position.pixels) / 42).floor();
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(calls, [selected]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('滑到父命令只在松手时展开，子菜单可以继续滑选', (tester) async {
+    final events = <String>[];
+    await openMenu(
+      tester,
+      items: [
+        MenuItem(title: '打开', onPressed: () => events.add('打开')),
+        MenuItem(
+          title: '打开方式',
+          children: [
+            MenuItem(title: '预览', onPressed: () => events.add('预览')),
+            MenuItem(title: '编辑器', onPressed: () => events.add('编辑器')),
+          ],
+        ),
+      ],
+    );
+    final parent = await tester.startGesture(tester.getCenter(label('打开')));
+    await parent.moveTo(tester.getCenter(label('打开方式')));
+    await tester.pump();
+    expect(find.byType(Menu), findsOneWidget);
+    await parent.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(Menu), findsNWidgets(2));
+    expect(background(tester, '打开方式'), isNull);
+    final child = await tester.startGesture(tester.getCenter(label('预览')));
+    await child.moveTo(tester.getCenter(label('编辑器')));
+    await child.up();
+    await tester.pumpAndSettle();
+    expect(events, ['编辑器']);
+    expect(find.byType(Menu), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('触屏菜单可局部恢复快捷键，子菜单继承行高和提示策略', (tester) async {
     await openMenu(
@@ -108,12 +230,13 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.byWidgetPredicate((w) => w is Text && w.data == '编辑'));
+    await tester.tap(label('编辑'));
     await tester.pumpAndSettle();
     final menus = find.byType(Menu);
     expect(menus, findsNWidgets(2));
-    expect(tester.widget<Menu>(menus.last).style.style?.fontSize, 16);
-    expect(tester.getSize(menus.last).height, 52 + 12);
+    expect(background(tester, '编辑'), isNull);
+    expect(tester.widget<Menu>(menus.last).style.style?.fontSize, 14);
+    expect(tester.getSize(menus.last).height, 52 + 8);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 

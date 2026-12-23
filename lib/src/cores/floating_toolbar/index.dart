@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:flutter/painting.dart' as flutter show BoxShadow, TextPainter;
+import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 
 import 'package:base_ui/base_ui.dart';
+
+import '../menu/style.dart' show MobileActionStyle;
 
 /// 构建移动端选区工具条的内容。通过 [Components.floatingToolbarBuilder] 替换。
 ///
@@ -20,7 +22,8 @@ import 'package:base_ui/base_ui.dart';
 /// ```
 typedef FloatingToolbarBuilder = Widget Function(BuildContext context, List<MenuItem> items, {required bool isAbove});
 
-/// 移动端选区工具条。选区宿主决定何时显示，放不下的命令收入更多菜单。
+/// 移动端选区工具条。选区宿主决定何时显示，放不下的命令使用触屏 [Menu]，
+/// 展开时保留主栏和当前选区焦点。
 class FloatingToolbar extends StatefulWidget {
   const FloatingToolbar({super.key, required this.items, this.isAbove = true});
 
@@ -39,12 +42,8 @@ class FloatingToolbar extends StatefulWidget {
 
 /// 控制选区工具条的更多操作面板。
 class _FloatingToolbarState extends State<FloatingToolbar> {
-  static const _label = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
-  static const _shadow = Style(
-    borderRadius: BorderRadius.all(Radius.circular(10)),
-    boxShadow: [flutter.BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 20, spreadRadius: -2)],
-  );
-  static const _row = 42.0;
+  static const _label = TextStyle(fontSize: MobileActionStyle.fontSize, fontWeight: MobileActionStyle.weight);
+  static const _row = MobileActionStyle.rowHeight;
   static const _moreWidth = 44.0;
 
   final _more = GlobalKey<_OverflowState>();
@@ -65,42 +64,13 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         room -= widths[count++];
       }
     }
-    final dark = MediaQuery.maybePlatformBrightnessOf(context) == Brightness.dark;
-    final ink = dark ? const Color(0xffe8eaed) : const Color(0xff222222);
-    final surface = Style(
-      userSelect: .none,
-      color: ink,
-      iconColor: ink,
-      iconSize: 20,
-      fontSize: 14,
-      fontWeight: .w600,
-      bgColor: dark ? const Color(0xe82c2c2c) : const Color(0xeafdfdfd),
-      clipBehavior: .antiAlias,
-      borderRadius: _shadow.borderRadius,
-      backdropFilter: const Filter(blur: 13),
-    );
-    // 阴影绘制在背景模糊的裁剪范围外。
-    Widget panel(Widget child) => Div(
-      style: _shadow,
-      child: Div(style: surface, child: child),
-    );
+    final dark = ThemeModeProvider.isDark(context);
+    final ink = dark ? MobileActionStyle.darkInk : MobileActionStyle.ink;
+    Widget panel(Widget child) => Div(style: MobileActionStyle.toolbar, child: child);
 
-    Widget action(
-      MenuItem item,
-      double width, {
-      bool inList = false,
-      bool more = false,
-      double top = 0,
-      double bottom = 0,
-    }) {
+    Widget action(MenuItem item, double width, {bool more = false}) {
       if (item.isDivider) {
-        return Div(
-          style: Style(
-            width: inList ? width : 1,
-            height: inList ? 1 + top + bottom : 20,
-            bgColor: ink.withValues(alpha: .18),
-          ),
-        );
+        return Div(style: Style(width: 1, height: 20, bgColor: ink.withValues(alpha: .18)));
       }
       final run = item.disabled ? null : item.onPressed;
       void invoke() {
@@ -108,8 +78,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         final overflow = _more.currentState;
         if (overflow != null && overflow.isOpen) {
           overflow.hide();
-          if (inList) run();
-        } else if (!inList) {
+        } else {
           run();
         }
       }
@@ -119,13 +88,13 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         child: Div(
           style: Style(
             width: width,
-            height: _row + top + bottom,
+            height: _row,
             borderRadius: more ? BorderRadius.circular(_row / 2) : null,
-            alignment: inList ? AlignmentDirectional.centerStart : Alignment.center,
-            padding: more ? EdgeInsets.zero : EdgeInsets.fromLTRB(12, top, 12, bottom),
-            opacity: run == null ? .36 : 1,
+            alignment: Alignment.center,
+            padding: more ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 12),
+            opacity: run == null ? MobileActionStyle.disabledOpacity : 1,
             onHover: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
-            onTap: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .14 : .1)),
+            onTap: run == null ? null : MobileActionStyle.pressed,
           ),
           event: run == null
               ? null
@@ -186,15 +155,22 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
     }
 
     final moreWidth = math.min(limit, _moreWidth);
-    final rest = items.skip(count).toList(growable: false);
+    // 工具条的无回调项不可执行；独立 Menu 则允许无回调命令只负责关闭面板。
+    final rest = [
+      for (final item in items.skip(count))
+        if (item.isDivider || item.disabled || item.onPressed != null)
+          item
+        else
+          MenuItem(title: item.title, leading: item.leading, trailing: item.trailing, disabled: true),
+    ];
     final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
     return _Overflow(
       key: _more,
       enabled: items.any((item) => !item.disabled && item.onPressed != null),
       isAbove: widget.isAbove,
       moreWidth: moreWidth,
-      width: widths.skip(count).reduce(math.max).clamp(156.0, 210.0),
-      height: rest.fold<double>(8, (height, item) => height + (item.isDivider ? 1 : _row)),
+      width: widths.skip(count).reduce(math.max).clamp(MobileActionStyle.minWidth, MobileActionStyle.maxWidth),
+      height: rest.fold<double>(2 * MobileActionStyle.edge, (height, item) => height + (item.isDivider ? 1 : _row)),
       surface: panel,
       row: (open) => TouchActionScope(
         child: Row(
@@ -212,10 +188,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
           ],
         ),
       ),
-      actions: (width) => [
-        for (final (i, item) in rest.indexed)
-          action(item, width, inList: true, top: i == 0 ? 4 : 0, bottom: i == rest.length - 1 ? 4 : 0),
-      ],
+      items: rest,
     );
   }
 
@@ -268,7 +241,7 @@ class const _Overflow({
   required final double height,
   required final Widget Function(Widget) surface,
   required final Widget Function(bool open) row,
-  required final List<Widget> Function(double width) actions,
+  required final List<MenuItem> items,
 }) extends StatefulWidget {
   @override
   State<_Overflow> createState() => _OverflowState();
@@ -280,7 +253,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
   final _portal = OverlayPortalController();
   final _link = LayerLink();
   final _anchor = GlobalKey();
-  final _scroll = ScrollController(keepScrollOffset: false);
+  Key? _menuKey;
   late final _motion = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 190),
@@ -313,7 +286,8 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
 
   void show() {
     if (_expanded || !widget.enabled) return;
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    // 在退场中途重新打开时也从列表顶部开始。
+    _menuKey = UniqueKey();
     setState(() => _expanded = true);
     FocusManager.instance.addEarlyKeyEventHandler(_escape);
     HardwareKeyboard.instance.addHandler(_withoutFocus);
@@ -354,7 +328,6 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
     if (_expanded) _unsubscribe();
     _progress.dispose();
     _motion.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -425,17 +398,12 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
           2 * ((more.dy - top) / height).clamp(0.0, 1.0) - 1,
         );
 
-        final list = TouchActionScope(
-          scrollController: _scroll,
-          child: Scroll(controller: _scroll, primary: false, children: widget.actions(width)),
-        );
-        final panel = widget.surface(
-          height == widget.height
-              ? list
-              : CustomPaint(
-                  foregroundPainter: _Thumb(_scroll, media.platformBrightness == Brightness.dark, rtl),
-                  child: list,
-                ),
+        final panel = Menu(
+          key: _menuKey,
+          autofocus: false,
+          items: widget.items,
+          style: MenuStyle.defaultMobileStyle,
+          onClose: hide,
         );
         return Div(
           style: Style(pointerEvents: isOpen ? .auto : .none, userSelect: .none),
@@ -483,27 +451,4 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
       },
     );
   }
-}
-
-class _Thumb extends CustomPainter {
-  _Thumb(this.scroll, this.dark, this.rtl) : super(repaint: scroll);
-  final ScrollController scroll;
-  final bool dark, rtl;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (scroll.positions.length != 1 || !scroll.position.hasContentDimensions) return;
-    final max = scroll.position.maxScrollExtent;
-    if (max <= 0) return;
-    final h = size.height * size.height / (size.height + max);
-    final y = (size.height - h) * (scroll.offset / max).clamp(0, 1);
-    final rect = Rect.fromLTWH(rtl ? 2 : size.width - 5, y, 3, h);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(2)),
-      Paint()..color = dark ? const Color(0x66ffffff) : const Color(0x66000000),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Thumb old) => scroll != old.scroll || dark != old.dark || rtl != old.rtl;
 }

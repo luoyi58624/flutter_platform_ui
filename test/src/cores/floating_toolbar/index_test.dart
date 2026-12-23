@@ -75,6 +75,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('floating-toolbar-more')));
     await tester.pumpAndSettle();
     expect(panel, findsOneWidget);
+    final menu = tester.widget<Menu>(find.descendant(of: panel, matching: find.byType(Menu)));
+    expect(menu.style, MenuStyle.defaultMobileStyle);
+    expect(menu.autofocus, isFalse);
     await tester.tap(find.elText('按钮5'));
     await tester.pumpAndSettle();
     expect(selected, 5);

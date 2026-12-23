@@ -153,48 +153,66 @@ class MenuStyle with _$MenuStyle {
     shortcutPolicy: .none,
   );
 
-  static const _mobileHighlight = Style(bgColor: Color(0x20808088));
-
-  /// 移动端菜单按内容定宽，行高至少为 48。外接键盘仍可使用快捷键，
-  /// 需要同时显示按键提示时，可将 [shortcutPolicy] 覆盖为 [MenuSlotPolicy.auto]。
+  /// 移动端与浮动工具条的更多菜单共用面板和按压反馈。
+  /// 默认隐藏按键提示，但仍接受外接键盘；可用 [MenuSlotPolicy.auto] 恢复提示。
   static const defaultMobileStyle = MenuStyle(
-    style: Style(
-      minWidth: 196,
-      maxWidth: 320,
-      padding: EdgeInsets.all(6),
-      borderRadius: BorderRadius.all(Radius.circular(16)),
-      bgColor: Color(0xfffcfcfe),
-      color: Color(0xff202124),
-      iconColor: Color(0xff55565c),
-      fontSize: 16,
-      iconSize: 20,
-      boxShadow: [
-        BoxShadow(offset: Offset(0, 2), blurRadius: 5, color: Color(0x12000000)),
-        BoxShadow(offset: Offset(0, 10), blurRadius: 26, spreadRadius: -4, color: Color(0x33000000)),
-      ],
-      onDark: Style(bgColor: Color(0xff2c2c30), color: Color(0xfff5f5f7), iconColor: Color(0xffc6c6cb)),
-    ),
+    style: MobileActionStyle.panel,
     itemStyle: Style(
-      minHeight: 48,
+      minHeight: MobileActionStyle.rowHeight,
       alignment: AlignmentDirectional.centerStart,
       padding: EdgeInsets.symmetric(horizontal: 12),
-      borderRadius: BorderRadius.all(Radius.circular(10)),
-      onFocus: _mobileHighlight,
-      onSelected: _mobileHighlight,
-      onTap: Style(bgColor: Color(0x38808088)),
-      onDisabled: Style(opacity: .42),
+      onTap: MobileActionStyle.pressed,
+      onDisabled: Style(opacity: MobileActionStyle.disabledOpacity),
     ),
     dividerStyle: Style(
       height: 1,
-      margin: EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-      bgColor: Color(0x33808088),
+      bgColor: Color.fromRGBO(34, 34, 34, .18),
+      onDark: Style(bgColor: Color.fromRGBO(232, 234, 237, .18)),
     ),
     leadingStyle: Style(width: 20, alignment: Alignment.center),
     trailingStyle: Style(width: 20, alignment: Alignment.center),
-    leadingGap: 12,
+    leadingGap: 8,
     shortcutPolicy: .hidden,
     shortcutGap: 12,
     shortcutStyle: Style(fontSize: 13),
     submenuIcon: Icon.svg(_chevron, size: 14, matchTextDirection: true),
   );
+}
+
+/// 仅在包内共享。横向工具条与纵向菜单使用相同的字形、背景和触摸反馈。
+abstract final class MobileActionStyle {
+  static const rowHeight = 42.0;
+  static const edge = 4.0;
+  static const minWidth = 156.0;
+  static const maxWidth = 210.0;
+  static const disabledOpacity = .36;
+  static const ink = Color(0xff222222);
+  static const darkInk = Color(0xffe8eaed);
+  static const fontSize = 14.0;
+  static const weight = FontWeight.w600;
+  static const pressed = Style(
+    bgColor: Color.fromRGBO(34, 34, 34, .1),
+    onDark: Style(bgColor: Color.fromRGBO(232, 234, 237, .14)),
+  );
+
+  static const panel = Style(
+    minWidth: minWidth,
+    maxWidth: maxWidth,
+    padding: EdgeInsets.symmetric(vertical: edge),
+    userSelect: .none,
+    color: ink,
+    iconColor: ink,
+    iconSize: 20,
+    fontSize: fontSize,
+    fontWeight: weight,
+    bgColor: Color(0xeafdfdfd),
+    onDark: Style(bgColor: Color(0xe82c2c2c), color: darkInk, iconColor: darkInk),
+    clipBehavior: .antiAlias,
+    borderRadius: BorderRadius.all(Radius.circular(10)),
+    backdropFilter: Filter(blur: 13),
+    boxShadow: [BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 20, spreadRadius: -2)],
+  );
+
+  /// 横向工具条按按钮总宽排版，不受纵向菜单宽度范围和首尾留白限制。
+  static final toolbar = panel.copyWith(minWidth: null, maxWidth: null, padding: null);
 }
