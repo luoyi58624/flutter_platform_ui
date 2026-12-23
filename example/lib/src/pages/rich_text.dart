@@ -2,6 +2,10 @@ import 'package:base_ui/base_ui.dart';
 
 import 'example_page.dart';
 
+const _copies = 10;
+const _blue = Color(0xff245bca);
+const _muted = Style(fontSize: 14, color: Color(0xff65738b));
+
 /// 用骑行指南演示多层样式继承、行内组件、可展开段落和跨段选区。
 class RichTextPage extends StatefulWidget {
   const RichTextPage({super.key});
@@ -11,16 +15,7 @@ class RichTextPage extends StatefulWidget {
 }
 
 class _RichTextPageState extends State<RichTextPage> {
-  static const _blue = Color(0xff245bca);
-  static const _green = Color(0xff08735a);
-  static const _bold = Style(fontWeight: .bold);
-  static const _accent = Style(color: _blue, fontWeight: .w600);
-  static const _muted = Style(fontSize: 14, color: Color(0xff65738b));
-  static const _highlight = Style(fontWeight: .bold, textBackgroundColor: Color(0xffffedb4));
-  static const _heading = Style(fontSize: 20, fontWeight: .bold, margin: EdgeInsets.only(top: 14));
-  static const _body = Style(fontSize: 17, lineHeight: 1.8);
   final _selection = SelectionController();
-  bool _expanded = false;
 
   @override
   void dispose() {
@@ -55,7 +50,7 @@ class _RichTextPageState extends State<RichTextPage> {
         ),
       ],
     ),
-    // 整篇正文共用一个选区。普通滚动视图保留离屏段落，标题栏不参与复制。
+    // 刻意不用懒加载：首帧挂载并排版全部文章，便于观察大量富文本的开销。
     child: DocsSelection(
       controller: _selection,
       child: Scroll.single(
@@ -64,17 +59,15 @@ class _RichTextPageState extends State<RichTextPage> {
           child: SizedBox(
             width: 640,
             child: Div(
-              style: _body,
+              style: const Style(fontSize: 17, lineHeight: 1.8),
               child: Column(
                 crossAxisAlignment: .stretch,
-                spacing: 10,
+                spacing: 32,
                 children: [
-                  ..._notice,
-                  ..._registration,
-                  const Text('路线与补给', style: _heading),
-                  _route(),
-                  if (_expanded) ..._itinerary(),
-                  ..._guide,
+                  for (var i = 1; i <= _copies; i++) ...[
+                    if (i > 1) const Div(style: Style(height: 1, bgColor: Color(0xffdce3ef))),
+                    _RideArticle(i),
+                  ],
                 ],
               ),
             ),
@@ -83,13 +76,49 @@ class _RichTextPageState extends State<RichTextPage> {
       ),
     ),
   );
+}
+
+/// 每篇文章独立维护清单和路线，操作时不重建其余文章。
+class _RideArticle extends StatefulWidget {
+  const _RideArticle(this.number);
+
+  final int number;
+
+  @override
+  State<_RideArticle> createState() => _RideArticleState();
+}
+
+class _RideArticleState extends State<_RideArticle> {
+  static const _green = Color(0xff08735a);
+  static const _bold = Style(fontWeight: .bold);
+  static const _accent = Style(color: _blue, fontWeight: .w600);
+  static const _highlight = Style(fontWeight: .bold, textBackgroundColor: Color(0xffffedb4));
+  static const _heading = Style(fontSize: 20, fontWeight: .bold, margin: EdgeInsets.only(top: 14));
+  final _packed = <String>{};
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    spacing: 10,
+    children: [
+      Text([
+        '周末骑行',
+        const Text('  /  东湖环线', style: Style(fontSize: 19, color: _blue)),
+        Text('  ${widget.number}/$_copies', style: _muted),
+      ], style: const Style(fontSize: 28, fontWeight: .bold, lineHeight: 1.4)),
+      ..._notice,
+      _checklist(),
+      ..._registration,
+      const Text('路线与补给', style: _heading),
+      _route(),
+      if (_expanded) ..._itinerary(),
+      ..._guide,
+    ],
+  );
 
   // 地点整体加粗，内层的「北门」只改颜色，仍与前后文字共用一个段落。
   static const _notice = [
-    Text([
-      '周末骑行',
-      Text('  /  东湖环线', style: Style(fontSize: 19, color: _blue)),
-    ], style: Style(fontSize: 28, fontWeight: .bold, lineHeight: 1.4)),
     Text([
       '绕湖一圈，不赶速度。我们会穿过清晨的水杉林，在湖心亭等第一班渡船靠岸，再沿着旧堤骑回起点。',
       Text(
@@ -100,13 +129,28 @@ class _RichTextPageState extends State<RichTextPage> {
     Text('集合与出发', style: _heading),
     Text([
       '本周六在',
-      Text(['东湖绿道', Text('北门', style: Style(color: _blue))], style: _bold),
+      Text([
+        Icon.svg(
+          '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" '
+          'd="M12 23S3 14 3 10a9 9 0 1 1 18 0c0 4-9 13-9 13ZM12 6a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></svg>',
+          size: 18,
+          color: _blue,
+        ),
+        '东湖绿道',
+        Text('北门', style: Style(color: _blue)),
+      ], style: _bold),
       '集合。出发时间由 ',
       Text(
         '08:00',
         style: Style(color: Color(0xff8792a6), textDecorationLine: .lineThrough),
       ),
       ' 调整为 ',
+      Icon.svg(
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+        '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>',
+        size: 18,
+        color: Color(0xffb3680a),
+      ),
       Text('08:30', style: _highlight),
       '，请提前十分钟到达。',
     ], key: ValueKey('ride-notice')),
@@ -118,6 +162,54 @@ class _RichTextPageState extends State<RichTextPage> {
       '。看到蓝色风车后右转，签到桌就在自行车架旁。租车的朋友请先取车，再到签到桌领取号码贴。',
     ]),
   ];
+
+  /// 文字直接嵌套；用 WidgetSpan 将进度条和图标按钮对齐到文字中线。
+  Widget _checklist() {
+    const items = ['头盔', '水壶', '外套'];
+    return Text([
+      '随身装备 ',
+      WidgetSpan(
+        alignment: .middle,
+        child: Progress(
+          value: _packed.length.toDouble(),
+          max: items.length.toDouble(),
+          color: _green,
+          trackColor: const Color(0xffdce8e5),
+          style: const Style(width: 84, height: 7, borderRadius: BorderRadius.all(Radius.circular(4))),
+        ),
+      ),
+      Text(' ${_packed.length}/${items.length}', style: _muted),
+      '\n',
+      for (final item in items) ...[if (item != items.first) '  ', _equipment(item)],
+    ]);
+  }
+
+  /// 图标按钮独立命中，物品名称仍是段落里的可选文字。
+  Text _equipment(String item) {
+    final packed = _packed.contains(item);
+    return Text([
+      WidgetSpan(
+        alignment: .middle,
+        child: Button(
+          semanticLabel: packed ? '取消勾选$item' : '勾选$item',
+          style: Style(
+            width: 28,
+            height: 28,
+            margin: const EdgeInsets.only(right: 4),
+            iconSize: 16,
+            iconColor: const Color(0xffffffff),
+            bgColor: packed ? _green : const Color(0xffedf3ff),
+            border: Border.all(borderColor: packed ? _green : const Color(0xffbdcde5)),
+            borderRadius: const BorderRadius.all(Radius.circular(7)),
+            onFocusVisible: const Style(border: Border.all(borderColor: _blue, borderWidth: 2)),
+          ),
+          onTap: (_) => setState(() => packed ? _packed.remove(item) : _packed.add(item)),
+          child: packed ? ComponentProvider.of(context).icons?.check : null,
+        ),
+      ),
+      item,
+    ], style: packed ? const Style(color: _green, textDecorationLine: .lineThrough) : _bold);
+  }
 
   static const _registration = [
     Text('名额与费用', style: _heading),
