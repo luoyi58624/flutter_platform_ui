@@ -3,9 +3,9 @@ import '../../official_widgets.dart' show Offset, ValueChanged;
 import 'item.dart';
 
 /// 树的用户交互回调；直接调用控制器命令不会触发这些事件。
-class ElTreeEvent {
+class TreeEvent {
   /// 创建树交互回调。
-  const ElTreeEvent({this.onSelected, this.onExpansionChanged, this.onNodeTap, this.onNodeSecondaryTap});
+  const TreeEvent({this.onSelected, this.onExpansionChanged, this.onNodeTap, this.onNodeSecondaryTap});
 
   /// 用户切换选中节点。
   final ValueChanged<TreeItem>? onSelected;

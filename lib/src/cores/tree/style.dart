@@ -11,9 +11,9 @@ part 'style.g.dart';
 
 @ElModelGenerator.copy(generateEquality: false, merge: false, useAbsent: true)
 @immutable
-class ElTreeStyle with _$ElTreeStyle {
+class TreeStyle with _$TreeStyle {
   /// 创建树样式；行高固定，用于按行直接定位虚拟视口。
-  const ElTreeStyle({
+  const TreeStyle({
     this.height,
     this.rowHeight = 32,
     this.indent = 24,

@@ -14,35 +14,35 @@ import 'item.dart';
 import 'style.dart';
 import 'width.dart';
 
-export 'controller.dart' show ElTreeController;
-export 'event.dart' show ElTreeEvent;
+export 'controller.dart' show TreeController;
+export 'event.dart' show TreeEvent;
 export 'item.dart' show TreeItem;
-export 'style.dart' show ElTreeStyle;
+export 'style.dart' show TreeStyle;
 
 /// 双轴滚动的虚拟树，按固定行高挂载视口附近的展开节点。
 ///
 /// [controller] 持有数据与状态，[style] 决定尺寸和外观，[event] 接收用户交互。
 /// 默认仅提供布局和展开指示，不注入主题色、悬停、选中或焦点装饰。
 /// 控制器由调用方持有，卸载树之后再释放。
-class ElTreeView extends StatefulWidget {
+class Tree extends StatefulWidget {
   /// 创建树视图。
-  const ElTreeView({
+  const Tree({
     super.key,
     required this.controller,
-    this.style = const ElTreeStyle(),
-    this.event = const ElTreeEvent(),
+    this.style = const TreeStyle(),
+    this.event = const TreeEvent(),
     this.builder,
     this.expandOnTap = false,
   });
 
   /// 数据、展开、单选和两个方向的滚动位置。
-  final ElTreeController controller;
+  final TreeController controller;
 
   /// 行高、缩进、树与行的外观。
-  final ElTreeStyle style;
+  final TreeStyle style;
 
   /// 用户交互回调。
-  final ElTreeEvent event;
+  final TreeEvent event;
 
   /// 在节点行的样式上下文中构建内容；返回 null 时使用节点 label。
   final Widget? Function(BuildContext context, TreeItem node)? builder;
@@ -51,17 +51,17 @@ class ElTreeView extends StatefulWidget {
   final bool expandOnTap;
 
   @override
-  State<ElTreeView> createState() => _TreeViewState();
+  State<Tree> createState() => _TreeViewState();
 }
 
-class _TreeViewState extends State<ElTreeView> {
+class _TreeViewState extends State<Tree> {
   final _widths = TreeWidths();
-  final _focus = FocusNode(debugLabel: 'ElTreeView');
+  final _focus = FocusNode(debugLabel: 'Tree');
   List<({TreeItem node, int depth})>? _rows;
   List<TreeItem>? _items;
   bool _clampScheduled = false;
 
-  ElTreeController get _controller => widget.controller;
+  TreeController get _controller => widget.controller;
   FocusNode get _focusNode => _controller.focusNode ?? _focus;
 
   @override
@@ -77,7 +77,7 @@ class _TreeViewState extends State<ElTreeView> {
   }
 
   @override
-  void didUpdateWidget(ElTreeView oldWidget) {
+  void didUpdateWidget(Tree oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != _controller) {
       oldWidget.controller.removeListener(_changed);
@@ -98,7 +98,7 @@ class _TreeViewState extends State<ElTreeView> {
   }
 
   /// 行样式声明省略或裁剪时，行内容限制在视口宽度内截断。
-  static bool _fits(ElTreeStyle style) {
+  static bool _fits(TreeStyle style) {
     final overflow = style.row.textOverflow ?? style.tree.textOverflow;
     return overflow != null && overflow != TextOverflow.visible;
   }
@@ -106,7 +106,7 @@ class _TreeViewState extends State<ElTreeView> {
   /// 只改颜色等绘制属性时保留已测宽度，焦点或主题切换不会让横向范围先缩回视口再长出。
   ///
   /// 挂载中的行随样式更新重新测量；这里只决定滚出视口的旧宽度是否仍然可信。
-  static bool _affectsWidth(ElTreeStyle a, ElTreeStyle b) {
+  static bool _affectsWidth(TreeStyle a, TreeStyle b) {
     if (a.indent != b.indent || a.rowPadding != b.rowPadding || a.expand != b.expand || _fits(a) != _fits(b)) {
       return true;
     }
@@ -262,7 +262,7 @@ class _TreeViewState extends State<ElTreeView> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (!constraints.hasBoundedWidth) {
-            throw FlutterError('ElTreeView 需要有界宽度，请通过 Style.width 或 Expanded 限定视口。');
+            throw FlutterError('Tree 需要有界宽度，请通过 Style.width 或 Expanded 限定视口。');
           }
           // 与表格一样按内容取高；有限高度下仍只挂载视口附近的行。
           return Div(

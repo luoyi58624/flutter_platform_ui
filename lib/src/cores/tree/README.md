@@ -1,10 +1,10 @@
-# ElTreeView
+# Tree
 
 无主题依赖的双轴虚拟树，从 `package:base_ui/base_ui.dart` 导入。`controller`、`style`、`event` 分别处理状态、外观与交互，`builder` 定制节点内容。
 
-- `ElTreeController` 持有节点、选择、展开、滚动位置、焦点。
-- `ElTreeStyle` 声明尺寸和各结构面的样式，支持 `copyWith`。
-- `ElTreeEvent` 接收用户交互；直接操作控制器只通知监听者，不触发用户事件。
+- `TreeController` 持有节点、选择、展开、滚动位置、焦点。
+- `TreeStyle` 声明尺寸和各结构面的样式，支持 `copyWith`。
+- `TreeEvent` 接收用户交互；直接操作控制器只通知监听者，不触发用户事件。
 
 默认只提供行高、缩进、内容间距和展开指示，不预设背景、边框、悬停、选中或焦点装饰。文字与展开指示继承所在视图的文字颜色；展开控件还可通过 `style.expand` 单独配置。
 
@@ -13,7 +13,7 @@
 ```dart
 import 'package:base_ui/base_ui.dart';
 
-final controller = ElTreeController(
+final controller = TreeController(
   items: const [
     TreeItem(
       value: 'src',
@@ -24,16 +24,16 @@ final controller = ElTreeController(
   expandedKeys: ['src'],
 );
 
-ElTreeView(
+Tree(
   controller: controller,
-  style: const ElTreeStyle(height: 320),
-  event: ElTreeEvent(onSelected: (node) => debugPrint('${node.value}')),
+  style: const TreeStyle(height: 320),
+  event: TreeEvent(onSelected: (node) => debugPrint('${node.value}')),
 );
 ```
 
 控制器在 State 中长期持有，卸载树后释放；外部 `focusNode` 由调用方释放。
 
-需要外观时直接传入样式，例如 `ElTreeStyle(row: Style(onSelected: Style(bgColor: Color(0xffeeeeee))))`。焦点装饰放在 `tree.onFocusVisible`，展开指示样式放在 `expand`，行内边距通过 `rowPadding` 调整。
+需要外观时直接传入样式，例如 `TreeStyle(row: Style(onSelected: Style(bgColor: Color(0xffeeeeee))))`。焦点装饰放在 `tree.onFocusVisible`，展开指示样式放在 `expand`，行内边距通过 `rowPadding` 调整。
 
 展开指示是指向阅读方向的折线箭头，展开时用 150ms 转向下方。箭头边长取 `expand.iconSize`（默认 12），颜色继承展开控件的文字色，可用 `expand.color` 单独指定。
 
@@ -41,7 +41,7 @@ ElTreeView(
 
 ## 数据与交互
 
-节点使用 [TreeItem](item.dart)。`value` 必填，并且必须在整棵树中唯一；`label` 是默认行内容，`leading` 支持 IconData 或 Widget。`children` 默认为空列表，表示叶子节点。点击回调通过 `ElTreeEvent.onNodeTap` 接入。
+节点使用 [TreeItem](item.dart)。`value` 必填，并且必须在整棵树中唯一；`label` 是默认行内容，`leading` 支持 IconData 或 Widget。`children` 默认为空列表，表示叶子节点。点击回调通过 `TreeEvent.onNodeTap` 接入。
 
 使用新列表替换 `controller.items`，不要直接修改已交付节点的 `children`。替换后按 `value` 保留选择，仍有子节点的分支保留展开状态。重复值和循环引用会导致赋值失败，不影响原有数据。
 
@@ -49,7 +49,7 @@ ElTreeView(
 
 单击整行选择并激活节点；箭头只切换展开；默认双击分支切换展开。移动封装启用 `expandOnTap`，激活分支时直接切换展开并关闭行双击识别，快速两次点按会分别执行。右键在选中后通过 `onNodeSecondaryTap` 回传全局坐标。整棵树共用一个焦点：上下键选择、左右键在父子间导航或展开收起，Home / End 定位首尾，Enter / 空格激活。RTL 下左右键含义对调。语义暴露选择、展开状态和对应动作。
 
-`ElTreeView.builder(context, node)` 在所在行的样式上下文中执行；返回 null 时使用节点 label。内容按自然宽度测量，不能在内部的横向无界约束中使用 `Expanded`。
+`Tree.builder(context, node)` 在所在行的样式上下文中执行；返回 null 时使用节点 label。内容按自然宽度测量，不能在内部的横向无界约束中使用 `Expanded`。
 
 ## 尺寸与虚拟化
 

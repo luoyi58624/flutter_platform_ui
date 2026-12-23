@@ -6,8 +6,8 @@ part of 'style.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElTreeStyle {
-  ElTreeStyle copyWith({
+mixin _$TreeStyle {
+  TreeStyle copyWith({
     Object? height = $absent,
     Object? rowHeight = $absent,
     Object? indent = $absent,
@@ -16,8 +16,8 @@ mixin _$ElTreeStyle {
     Object? row = $absent,
     Object? expand = $absent,
   }) {
-    final $self = this as ElTreeStyle;
-    return ElTreeStyle(
+    final $self = this as TreeStyle;
+    return TreeStyle(
       height: identical(height, $absent) ? $self.height : (height as num?)?.toDouble(),
       rowHeight: identical(rowHeight, $absent) ? $self.rowHeight : (rowHeight! as num).toDouble(),
       indent: identical(indent, $absent) ? $self.indent : (indent! as num).toDouble(),

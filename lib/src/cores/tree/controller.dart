@@ -7,9 +7,9 @@ import '../../official_widgets.dart' show FocusNode, ScrollController;
 import 'item.dart';
 
 /// 树的数据、展开和单选状态。每个节点的 [TreeItem.value] 必须在整棵树中唯一。
-class ElTreeController extends ChangeNotifier {
+class TreeController extends ChangeNotifier {
   /// 创建树控制器；初始展开值和选中值按节点的 [TreeItem.value] 匹配。
-  ElTreeController({
+  TreeController({
     List<TreeItem> items = const [],
     Iterable<Object> expandedKeys = const [],
     Object? selectedKey,

@@ -21,7 +21,7 @@ Widget _host(Widget child) => Directionality(
 
 void main() {
   testWidgets('桌面两条滚动条固定在视口边缘且可以独立拖动', (tester) async {
-    final controller = ElTreeController(
+    final controller = TreeController(
       items: List.generate(100, (i) => TreeItem(value: i, label: 'node $i')),
     );
     addTearDown(controller.dispose);
@@ -29,7 +29,7 @@ void main() {
       _host(
         ScrollConfiguration(
           behavior: const _DesktopScrollBehavior(),
-          child: ElTreeView(controller: controller, builder: (_, _) => const TestBox(width: 700)),
+          child: Tree(controller: controller, builder: (_, _) => const TestBox(width: 700)),
         ),
       ),
     );
@@ -38,7 +38,7 @@ void main() {
       tester.widgetList<CustomPaint>(find.byType(CustomPaint)).where((p) => p.foregroundPainter is ScrollbarPainter),
       hasLength(2),
     );
-    final viewport = tester.getRect(find.byType(ElTreeView));
+    final viewport = tester.getRect(find.byType(Tree));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(Offset(viewport.center.dx, viewport.bottom - 5));
