@@ -106,6 +106,7 @@ abstract class _MenuInteraction {
 
       return Div(
         disabled: item.disabled,
+        autofocus: widget.autofocus && item.autofocus && !item.disabled,
         selected: expanded && highlight,
         style: style,
         semantics: Semantics(

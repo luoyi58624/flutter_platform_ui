@@ -12,6 +12,7 @@ class MenuItem {
     this.shortcut,
     this.trailing,
     this.disabled = false,
+    this.autofocus = false,
     this.onPressed,
     this.children = const [],
     this.submenuStyle,
@@ -25,6 +26,7 @@ class MenuItem {
       shortcut = null,
       trailing = null,
       disabled = false,
+      autofocus = false,
       onPressed = null,
       submenuStyle = null,
       children = const [];
@@ -50,6 +52,10 @@ class MenuItem {
 
   /// 禁用菜单
   final bool disabled;
+
+  /// 菜单请求焦点时，优先聚焦此项。可用于从选择器的当前值开始键盘导航。
+  /// 同一面板只应标记一个可用项；禁用项、子菜单以及关闭自动聚焦的菜单会忽略此值。
+  final bool autofocus;
 
   /// 激活叶子项时，在请求关闭菜单前调用。父项只展开子菜单。
   final VoidCallback? onPressed;

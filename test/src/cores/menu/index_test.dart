@@ -23,6 +23,27 @@ void main() {
 
   Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
 
+  testWidgets('自动聚焦从指定项开始，方向键跳过禁用项', (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      host(
+        Menu(
+          items: [
+            MenuItem(title: '甲', onPressed: () => calls.add('甲')),
+            MenuItem(title: '乙', autofocus: true, onPressed: () => calls.add('乙')),
+            const MenuItem(title: '丙', disabled: true),
+            MenuItem(title: '丁', onPressed: () => calls.add('丁')),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(calls, ['乙', '丁']);
+  });
+
   testWidgets('切到触屏时取消桌面端尚未到期的悬停展开', (tester) async {
     const menu = Menu(
       items: [
