@@ -15,22 +15,25 @@ class const BottomTabBarItem({
   final bool enabled = true,
 });
 
-/// 等宽排列的受控底部导航栏，内容位于底部安全区上方。
+/// 等宽排列的受控底部导航栏，在安全区内按整行裁剪，允许反馈跨越相邻导航项。
 class const BottomTabBar({
   super.key,
 
   /// 栏的样式。默认行高 56，数值高度不含底部安全区。
   final Style? style,
 
-  /// 各导航项的样式，支持 [Style.onSelected] 和 [Style.onDisabled]。
+  /// 各导航项的样式，支持 [Style.onSelected] 和 [Style.onDisabled]。图标未指定颜色时跟随文字色。
   final Style? itemStyle,
 
   /// 标签样式，与所在导航项共享选中和禁用状态。
   final Style? labelStyle,
 
-  /// 装饰已配置好点击、键盘和语义的整项，例如为 [Div] 添加波纹。
-  /// 不必重复绑定 [onChanged]，也不要在这里添加 [Expanded]。
-  final Widget Function(Div item)? wrapItem,
+  /// 图标与标签之间的垂直间距。
+  final double spacing = 2,
+
+  /// 装饰已配置好交互和语义的整项，例如为 [Div] 添加波纹。
+  /// [Div.style] 已合并当前环境、选中和禁用样式，无需重新绑定 [onChanged]。
+  final Widget Function(Div item)? itemBuilder,
 
   /// 当前选中项的下标，由调用方维护。
   required final int selectedIndex,
@@ -56,7 +59,8 @@ class const BottomTabBar({
     final effectiveItemStyle = Style(
       alignment: .center,
       userSelect: .none,
-      onSelected: Style(color: primary, iconColor: primary),
+      clipBehavior: .none,
+      onSelected: Style(color: primary),
       onDisabled: const Style(opacity: .36),
     ).merge(itemStyle);
     final effectiveLabelStyle = const Style(
@@ -65,25 +69,35 @@ class const BottomTabBar({
       softWrap: false,
       textOverflow: .ellipsis,
     ).merge(labelStyle);
-    return Row(
-      crossAxisAlignment: .stretch,
-      children: [
-        for (final (index, item) in children.indexed)
-          Expanded(child: _buildItem(index, item, effectiveItemStyle, effectiveLabelStyle)),
-      ],
+    return Div(
+      style: const Style(clipBehavior: .hardEdge),
+      child: Row(
+        crossAxisAlignment: .stretch,
+        children: [
+          for (final (index, item) in children.indexed)
+            Expanded(child: _buildItem(context, index, item, effectiveItemStyle, effectiveLabelStyle)),
+        ],
+      ),
     );
   }
 
-  Widget _buildItem(int index, BottomTabBarItem item, Style itemStyle, Style labelStyle) {
+  Widget _buildItem(BuildContext context, int index, BottomTabBarItem item, Style itemStyle, Style labelStyle) {
     final selected = index == selectedIndex;
     final icon = selected ? item.selectedIcon ?? item.icon : item.icon;
+    final style = itemStyle.resolveEnvironment(context, selected: selected, disabled: !item.enabled);
     void activate() => onChanged(index);
 
     final button = Div(
-      style: itemStyle,
+      style: style.iconColor == null && style.color != null ? style.copyWith(iconColor: style.color) : style,
       selected: selected,
       disabled: !item.enabled,
-      event: item.enabled ? Button.wrapEvent(onTap: (_) => activate()) : null,
+      event: item.enabled
+          ? Button.wrapEvent(
+              onTap: (event) {
+                if (!event.defaultPrevented) activate();
+              },
+            )
+          : null,
       semantics: Semantics(
         container: true,
         mergeDescendants: true,
@@ -94,7 +108,7 @@ class const BottomTabBar({
       ),
       child: Column(
         mainAxisSize: .min,
-        spacing: 2,
+        spacing: spacing,
         children: [
           if (icon != null) Div(child: icon),
           if (item.label != null)
@@ -102,6 +116,6 @@ class const BottomTabBar({
         ],
       ),
     );
-    return wrapItem?.call(button) ?? button;
+    return itemBuilder?.call(button) ?? button;
   }
 }

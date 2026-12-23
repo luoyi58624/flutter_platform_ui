@@ -33,6 +33,10 @@ void main() {
     await tester.pumpWidget(page(0));
     final rect = tester.getRect(find.byType(BottomTabBar));
     expect(rect.height, 68);
+    final row = find.byWidgetPredicate((w) => w is Div && w.child is Row);
+    expect(tester.getRect(row), rect.topLeft & Size(rect.width, 48));
+    expect(tester.widget<Div>(row).style?.clipBehavior, Clip.hardEdge);
+    expect(tester.widgetList<Div>(buttons).map((item) => item.style?.clipBehavior), everyElement(Clip.none));
     expect(tester.getSize(buttons.first), Size(rect.width / 3, 48));
     expect(tester.getBottomLeft(buttons.last).dy, rect.bottom - 20);
     expect(find.byWidget(selectedIcon), findsOneWidget);
@@ -75,9 +79,13 @@ void main() {
     expect(fontSize('我的'), 12);
   });
 
-  testWidgets('装饰整项时保留选中、禁用和点击语义', (tester) async {
+  testWidgets('itemBuilder 收到当前状态的配色，图标默认跟随文字色', (tester) async {
     const selectedKey = ValueKey('selected');
+    const active = Color(0xff243abc);
+    const inactive = Color(0xff626262);
+    const disabledIcon = Color(0xffcccccc);
     final changes = <int>[];
+    final styles = <Style>[];
     await tester.pumpWidget(
       ElTestApp(
         home: Scaffold(
@@ -85,15 +93,54 @@ void main() {
             selectedIndex: 0,
             children: items,
             onChanged: changes.add,
-            wrapItem: (item) => item.selected ? KeyedSubtree(key: selectedKey, child: item) : item,
+            spacing: 5,
+            itemStyle: const Style(
+              color: inactive,
+              onSelected: Style(color: active),
+              onDisabled: Style(iconColor: disabledIcon),
+            ),
+            itemBuilder: (item) {
+              styles.add(item.style!);
+              return item.selected ? KeyedSubtree(key: selectedKey, child: item) : item;
+            },
           ),
         ),
       ),
     );
     expect(find.descendant(of: find.byKey(selectedKey), matching: buttons), findsOneWidget);
+    expect(styles.map((style) => style.color), [active, inactive, inactive]);
+    expect(styles.map((style) => style.iconColor), [active, disabledIcon, inactive]);
+    final label = find.byWidgetPredicate((w) => w is Div && w.child == '首页');
+    expect(tester.getTopLeft(label).dy - tester.getBottomLeft(find.byWidget(selectedIcon)).dy, 5);
     expect(tester.widget<Div>(buttons.at(1)).disabled, isTrue);
     await tester.tap(buttons.last);
     expect(changes, [2]);
+  });
+
+  testWidgets('子内容阻止默认动作时不切换导航项', (tester) async {
+    final changes = <int>[];
+    final child = Div(
+      event: Event(onTap: (event) => event.preventDefault()),
+      child: const SizedBox.square(dimension: 24),
+    );
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Scaffold(
+          footer: BottomTabBar(
+            selectedIndex: 0,
+            children: [
+              items.first,
+              BottomTabBarItem(icon: child, label: null),
+            ],
+            onChanged: changes.add,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byWidget(child));
+    expect(changes, isEmpty);
+    await tester.tapAt(tester.getTopLeft(buttons.last) + const Offset(4, 4));
+    expect(changes, [1]);
   });
 
   testWidgets('键盘跳过禁用项，Enter 和空格复用按钮的激活规则', (tester) async {
