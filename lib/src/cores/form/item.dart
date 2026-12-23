@@ -21,13 +21,13 @@ class const FormItem({
   /// 非 null 时优先于表单校验结果，空串隐藏错误。
   final String? error,
 
-  /// 实例样式覆盖 [Form.$itemStyle] 中的同名属性。
+  /// 表单项整体样式，可通过下边距为错误提示留出空间。
   final Style? style,
 
-  /// 标签样式，覆盖 [Form.$itemLabelStyle]。
+  /// 标签样式，显式设置的宽度和对齐方式优先于标签布局配置。
   final Style? labelStyle,
 
-  /// 提示样式，覆盖 [Form.$itemErrorStyle]。必填标记只复用其颜色。
+  /// 错误提示样式。必填标记只复用其颜色。
   final Style? errorStyle,
   required final Widget child,
 }) extends StatefulWidget {
@@ -55,16 +55,11 @@ class _FormItemState extends State<FormItem> {
         widget.error ?? (prop == null ? null : Form.maybeOf(context, listen: true, prop: prop)?.errorMessages[prop]);
     final position = widget.labelPosition ?? form?.labelPosition ?? FormLabelPosition.right;
     final horizontal = widget.label != null && position != .top;
-    final vars = Div.maybeOf(context);
-    Style? resolve(String token, Style? local) => vars?.getVar<Style>(token)?.merge(local) ?? local;
-
-    final errorStyle = resolve(Form.$itemErrorStyle, widget.errorStyle);
-    final labelStyle = resolve(Form.$itemLabelStyle, widget.labelStyle);
     final required = widget.required ?? (prop != null && form?.rules?[prop]?.any((r) => r is RequiredFormRule) == true);
     return _FormItemScope(
       item: widget,
       child: Div(
-        style: resolve(Form.$itemStyle, widget.style),
+        style: widget.style,
         child: Flex(
           direction: horizontal ? .horizontal : .vertical,
           mainAxisSize: .min,
@@ -76,13 +71,13 @@ class _FormItemState extends State<FormItem> {
                   width: horizontal ? widget.labelWidth ?? form?.labelWidth : null,
                   heightFactor: 1,
                   alignment: position == .right ? Alignment.centerRight : Alignment.centerLeft,
-                ).merge(labelStyle),
+                ).merge(widget.labelStyle),
                 child: Row(
                   mainAxisSize: .min,
                   children: [
                     if (required)
                       Div(
-                        style: Style(color: errorStyle?.color),
+                        style: Style(color: widget.errorStyle?.color),
                         child: '*',
                       ),
                     Flexible(child: Div(child: '$label${form?.labelSuffix ?? ''}')),
@@ -96,7 +91,7 @@ class _FormItemState extends State<FormItem> {
                 fit: .passthrough,
                 children: [
                   widget.child,
-                  ElPositioned(top: '100%', left: 0, right: 0, child: _buildError(error, errorStyle)),
+                  ElPositioned(top: '100%', left: 0, right: 0, child: _buildError(error)),
                 ],
               ),
             ),
@@ -106,7 +101,7 @@ class _FormItemState extends State<FormItem> {
     );
   }
 
-  Widget _buildError(String? error, Style? style) {
+  Widget _buildError(String? error) {
     final visible = error?.isNotEmpty == true;
     if (visible) _lastError = error;
     if (_lastError == null) return const Div(style: Style(width: 0, height: 0));
@@ -114,7 +109,7 @@ class _FormItemState extends State<FormItem> {
       tween: Tween(begin: 0, end: visible ? 1 : 0),
       duration: const Duration(milliseconds: 300),
       curve: const Cubic(.23, 1, .32, 1),
-      child: Div(style: style, child: _lastError),
+      child: Div(style: widget.errorStyle, child: _lastError),
       builder: (context, value, child) {
         if (!visible && value == 0) return const Div(style: Style(width: 0, height: 0));
         return Div(

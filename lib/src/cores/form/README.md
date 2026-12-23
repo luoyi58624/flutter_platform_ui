@@ -97,20 +97,20 @@ RangeFormRule(min: 2, max: 20, message: '长度为 2～20');
 
 ## 表单项样式
 
-表单项不依赖组件预设。通过祖先 `Div` 的变量统一配置样式，实例的 `style`、`labelStyle` 和 `errorStyle` 按属性覆盖对应变量。错误悬挂在控件下方，不占布局高度，可用表单项下边距留出提示空间。必填标记只复用错误颜色。
+直接在 `FormItem` 上用 `style`、`labelStyle` 和 `errorStyle` 设置整行、标签和错误提示的样式。错误提示显示在控件下方，不占布局高度，可用表单项下边距留出空间。必填标记只复用错误提示的颜色。
 
 ```dart
-Div(
-  style: const Style(vars: {
-    Form.$itemStyle: Style(margin: EdgeInsets.only(bottom: 20)),
-    Form.$itemLabelStyle: Style(fontSize: 14),
-    Form.$itemErrorStyle: Style(fontSize: 12, color: Color(0xffc62828)),
-  }),
-  child: Form(
-    model: data,
-    child: const FormItem(prop: 'count', label: '数量', child: CounterField()),
+Form(
+  model: data,
+  child: const FormItem(
+    prop: 'count',
+    label: '数量',
+    style: Style(margin: EdgeInsets.only(bottom: 20)),
+    labelStyle: Style(fontSize: 14),
+    errorStyle: Style(fontSize: 12, color: Color(0xffc62828)),
+    child: CounterField(),
   ),
-)
+);
 ```
 
 ## 自定义通用字段

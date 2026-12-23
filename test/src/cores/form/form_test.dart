@@ -10,25 +10,17 @@ void main() {
   );
   Finder text(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
-  testWidgets('独立使用：三个 token 按属性让位于实例，错误悬挂且退场不改变行高', (tester) async {
+  testWidgets('独立使用：直接设置整行、标签和错误样式，错误退场不改变行高', (tester) async {
     Widget scene(String? error) => host(
-      Div(
-        style: const Style(
-          vars: {
-            Form.$itemStyle: Style(margin: EdgeInsets.only(bottom: 19), width: 400),
-            Form.$itemLabelStyle: Style(width: 72, fontSize: 15),
-            Form.$itemErrorStyle: Style(color: Color(0xff123456), fontSize: 14, padding: EdgeInsets.only(top: 3)),
-          },
-        ),
-        child: FormItem(
-          label: '姓名',
-          required: true,
-          error: error,
-          style: const Style(width: 260),
-          labelStyle: const Style(fontSize: 16),
-          errorStyle: const Style(fontSize: 12),
-          child: const TestBox(height: 32),
-        ),
+      FormItem(
+        label: '姓名',
+        labelWidth: 80,
+        required: true,
+        error: error,
+        style: const Style(width: 260, margin: EdgeInsets.only(bottom: 19)),
+        labelStyle: const Style(width: 72, fontSize: 16),
+        errorStyle: const Style(color: Color(0xff123456), fontSize: 12, padding: EdgeInsets.only(top: 3)),
+        child: const TestBox(height: 32),
       ),
     );
     await tester.pumpWidget(scene('不能为空'));
@@ -42,6 +34,7 @@ void main() {
     final errorStyle = tester.widget<Div>(text('不能为空')).style!;
     expect(errorStyle.fontSize, 12);
     expect(errorStyle.color, const Color(0xff123456));
+    expect(errorStyle.padding, const EdgeInsets.only(top: 3));
     final star = tester.widget<Div>(text('*')).style!;
     expect(star.color, errorStyle.color);
     expect(star.padding, isNull);

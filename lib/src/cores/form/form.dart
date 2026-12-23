@@ -60,15 +60,6 @@ class Form extends StatefulWidget {
     return result!;
   }
 
-  /// 表单项样式 token，可用于覆写默认外观
-  static const $itemStyle = '--el-form-item-style';
-
-  /// 自定义 label 样式 token
-  static const $itemLabelStyle = '--el-form-item-label-style';
-
-  /// 自定义 error 样式 token
-  static const $itemErrorStyle = '--el-form-item-error-style';
-
   @override
   State<Form> createState() => FormState();
 }
