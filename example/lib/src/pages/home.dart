@@ -108,6 +108,13 @@ class HomePage extends StatelessWidget {
                     path: 'M3 5h10 M3 10h7 M3 15h10 M3 20h7 M19 4v16 M16 7l3-3 3 3 M16 17l3 3 3-3',
                   ),
                   const _Entry(
+                    title: '富文本',
+                    component: 'Text',
+                    route: '/rich-text',
+                    color: Color(0xffaa426b),
+                    path: 'M4 8V4h12v4 M10 4v13 M7 17h6 M4 21h16 M16 17l3-8 3 8 M17 15h4',
+                  ),
+                  const _Entry(
                     title: '编辑器',
                     component: 'Editable',
                     route: '/editor',
