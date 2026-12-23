@@ -104,6 +104,36 @@ void main() {
     expect(taps, 3);
   });
 
+  testWidgets('外部装饰只为行本身提供按下反馈，不和行内控件重复响应', (tester) async {
+    var presses = 0, taps = 0;
+    await tester.pumpWidget(
+      host(
+        ListTile(
+          title: '分享',
+          trailing: Button(onTap: (_) {}, child: '更多'),
+          onTap: (_) => taps++,
+          itemBuilder: (item) => Padding(
+            padding: const EdgeInsets.all(4),
+            child: Div(
+              semantics: item.semantics,
+              event: item.event!.copyWith(
+                onTapDown: (event) {
+                  item.event!.onTapDown!(event);
+                  if (!event.defaultPrevented) presses++;
+                },
+              ),
+              child: item.child,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(Button));
+    expect((presses, taps), (0, 0));
+    await tester.tap(find.byType(ListTile));
+    expect((presses, taps), (1, 1));
+  });
+
   testWidgets('支持读屏点击，禁用后仍保留选中语义但不再激活', (tester) async {
     var taps = 0;
     Widget tile(bool disabled) => host(ListTile(title: '选中', selected: true, disabled: disabled, onTap: (_) => taps++));

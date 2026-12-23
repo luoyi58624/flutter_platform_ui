@@ -22,6 +22,7 @@ class const ListTile({
   final Style? style,
 
   /// 装饰已配置好事件和语义的整行，例如给 [Div] 添加波纹。
+  /// 装饰器应先转发原按下回调，若事件已被阻止则跳过反馈，避免和行内控件重复响应。
   final Widget Function(Div item)? itemBuilder,
 
   /// 前缀、正文、后缀之间的水平间距。默认沿用 [ListGroup.spacing]，独立使用时为零。
@@ -41,17 +42,6 @@ class const ListTile({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    if (onTap != null && TouchActionScope.contains(context)) {
-      return TouchAction(
-        enabled: !disabled,
-        child: Builder(builder: _buildSurface),
-      );
-    }
-    return _buildSurface(context);
-  }
-
-  /// 让命中检查以本行的 Div 为边界，不把行本身当成内部按钮。
-  Widget _buildSurface(BuildContext context) {
     final group = context.dependOnInheritedWidgetOfExactType<_ListScope>()?.group;
     final width = leadingWidth ?? group?.leadingWidth;
     final row = Row(
@@ -79,33 +69,41 @@ class const ListTile({
     );
     final interactive = onTap != null;
     final tap = disabled ? null : onTap;
+    final semantics = Semantics(
+      container: true,
+      button: interactive ? true : null,
+      selected: selected ? true : null,
+      enabled: interactive ? !disabled : null,
+      onTap: tap == null
+          ? null
+          : () => tap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
+    );
     final item = Div(
       style: group?.itemStyle?.merge(style) ?? style,
       selected: selected,
       disabled: disabled,
+      semantics: semantics,
       event: tap == null
           ? null
-          : Button.wrapEvent(
+          : Event(
+              config: const EventConfig(keyboardActivation: .button),
+              onTapDown: itemBuilder == null
+                  ? null
+                  : (event) {
+                      if (_hitsControl(context, event, semantics)) event.preventDefault();
+                    },
               onTap: (event) {
-                if (!event.defaultPrevented && !_hitsControl(context, event)) tap(event);
+                if (!event.defaultPrevented && !_hitsControl(context, event, semantics)) tap(event);
               },
             ),
-      semantics: Semantics(
-        container: true,
-        button: interactive ? true : null,
-        selected: selected ? true : null,
-        enabled: interactive ? !disabled : null,
-        onTap: tap == null
-            ? null
-            : () => tap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
-      ),
       child: group == null ? row : _ListScope(child: row),
     );
-    return itemBuilder?.call(item) ?? item;
+    final result = itemBuilder?.call(item) ?? item;
+    return interactive && TouchActionScope.contains(context) ? TouchAction(enabled: !disabled, child: result) : result;
   }
 
   /// 向外冒泡的点击不能再次激活整行。键盘看主焦点，指针只检查行内命中的控件。
-  static bool _hitsControl(BuildContext context, TapEventDetails event) {
+  static bool _hitsControl(BuildContext context, TapEventDetails event, Semantics row) {
     if (event.keyEvent != null) return !event.hasPrimaryFocus;
     final root = context.findRenderObject();
     if (event.pointerEvent == null || root is! RenderBox || !root.hasSize) return false;
@@ -113,10 +111,11 @@ class const ListTile({
     root.hitTest(hits, position: root.globalToLocal(event.globalPosition));
     for (final hit in hits.path) {
       final target = hit.target;
-      if (target == root) break;
       final props =
           DivRenderObserver.from(target)?.semantics ??
           (target is RenderSemanticsAnnotations ? target.properties : null);
+      // 外部装饰或滑选可能在行外再包一层，命中路径到本行的语义节点为止。
+      if (identical(props, row.properties)) break;
       if (props != null &&
           (props.button == true ||
               props.link == true ||
