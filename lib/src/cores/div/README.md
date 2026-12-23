@@ -134,6 +134,27 @@ Div(
 字号、颜色、字重和对齐方式等沿 `Div` 继承。显式 `TextStyle` 只覆盖已声明的字段；
 `inherit: false` 时不合并祖先文字样式。换行、省略和最大行数请在当前文本上指定。
 
+### 嵌套文字
+
+在 `Text` 中直接嵌套 `Text`，不需要手写 `TextSpan`：
+
+```dart
+const Text([
+  '合计 ',
+  Text([
+    Text(42, style: TextStyle(color: Color(0xffc23426))),
+    ' 元',
+  ], style: TextStyle(fontWeight: .bold)),
+  '，含运费',
+]);
+```
+
+这里「42 元」加粗，只有「42」变红。整段一起换行、选中和复制；对齐、换行和最大行数由最外层
+`Text` 决定。列表也可以混入 `Text.rich`、`InlineSpan` 和普通组件。普通组件及自行监听
+`ValueListenable` 的内层 `Text` 保留为独立的行内组件。需要独立排版时可显式使用 `WidgetSpan`。
+
+### 读取文字与选区样式
+
 在后代组件中，`Div.of(context).textStyle` 读取当前级联后的正文样式，
 `Div.of(context).selectionStyle` 读取选区的 `backgroundColor` 和 `color`。
 选区两种颜色分别沿祖先的 `Style.onSelection` 继承，后代可以单独覆盖其中一种。
