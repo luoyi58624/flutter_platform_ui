@@ -5,6 +5,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
+import '../../components/index.dart' show ComponentProvider;
 import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div;
@@ -14,7 +15,7 @@ import '../text/index.dart' show Text;
 import 'shortcut.dart';
 import 'style.dart';
 
-/// 解析菜单样式；返回 null 时由菜单自行决定样式。
+/// 解析菜单样式，供右键或长按菜单及选区命令菜单复用。
 typedef MenuStyleBuilder = MenuStyle Function(BuildContext context);
 
 /// 命令菜单项，可以执行命令、展开子菜单或显示分割线。
@@ -58,7 +59,7 @@ class MenuItem {
   /// 命中可用项时与点击一样请求关闭菜单，即使未设置 [onPressed]。不会注册全局快捷键。
   final Shortcut? shortcut;
 
-  /// 桌面菜单末尾的图标，支持 [IconData] 或 [Widget]。
+  /// 菜单末尾的图标，支持 [IconData] 或 [Widget]。
   /// 未指定且 [children] 非空时显示子菜单箭头。
   final Object? trailing;
 
@@ -68,7 +69,7 @@ class MenuItem {
   /// 激活叶子项时，在请求关闭菜单后调用。父项只展开子菜单。
   final VoidCallback? onPressed;
 
-  /// 桌面端悬停、点击或按右方向键时展开的下一层菜单。
+  /// 点击、悬停或按右方向键时展开的下一层菜单。
   final List<MenuItem> children;
 
   /// 仅覆盖此项展开的子菜单样式。未声明的字段沿用父菜单，不影响当前行或同级分支。
@@ -102,6 +103,12 @@ class Menu extends StatefulWidget {
 
   /// 本层外观。子菜单默认继承，可通过 [MenuItem.submenuStyle] 覆盖。
   final MenuStyle style;
+
+  /// 菜单预设按当前组件作用域选择桌面或触屏样式。设为 null 时不应用默认预设。
+  ///
+  /// 建议在 runApp 前配置。组件预设可替换此构建器，单个菜单仍可逐字段覆盖样式。
+  static MenuStyleBuilder? defaultStyleBuilder = (context) =>
+      ComponentProvider.of(context).isDesktop ? MenuStyle.defaultDesktopStyle : MenuStyle.defaultMobileStyle;
 
   /// 默认悬停 150 毫秒展开子菜单，移出整条菜单时立即收起子菜单。
   static const defaultHoverIntent = HoverIntent(closeDelay: Duration.zero);
@@ -144,11 +151,12 @@ class _MenuState extends State<Menu> {
     onDisabled: Style(opacity: 0.5),
   );
 
-  bool _reserve(MenuSlotPolicy? policy, bool Function(MenuItem) present) => switch (policy) {
-    .always => true,
-    .none => false,
-    _ => widget.items.any(present),
-  };
+  /// 每层只检查一次整列是否有内容，只有 none 需要逐行决定是否占位。
+  bool Function(MenuItem) _showSlot(MenuSlotPolicy? policy, bool Function(MenuItem) present) {
+    if (policy == .none) return present;
+    final visible = policy == .always || (policy != .hidden && widget.items.any(present));
+    return (_) => visible;
+  }
 
   double _slotWidth(Style? style) => Style.resolveLength(style?.width, double.infinity) ?? style?.iconSize ?? 16;
 
@@ -164,9 +172,9 @@ class _MenuState extends State<Menu> {
   Widget _buildPanel() {
     final items = widget.items;
     final style = _style;
-    final leading = _reserve(style.leadingPolicy, (item) => item.leading != null);
-    final trailing = _reserve(style.trailingPolicy, (item) => item.trailing != null || item.children.isNotEmpty);
-    final shortcut = _reserve(style.shortcutPolicy, (item) => item.shortcut != null);
+    final showLeading = _showSlot(style.leadingPolicy, (item) => item.leading != null);
+    final showTrailing = _showSlot(style.trailingPolicy, (item) => item.trailing != null || item.children.isNotEmpty);
+    final showShortcut = _showSlot(style.shortcutPolicy, (item) => item.shortcut != null);
     final leadingWidth = _slotWidth(style.leadingStyle);
     final trailingWidth = _slotWidth(style.trailingStyle);
     final leadingGap = style.leadingGap ?? 0;
@@ -198,9 +206,10 @@ class _MenuState extends State<Menu> {
 
     Widget content(MenuItem item) {
       final icon = item.trailing ?? (item.children.isEmpty ? null : style.submenuIcon ?? '›');
-      final hasLeading = leading || item.leading != null;
-      final hasTrailing = trailing || icon != null;
-      final shortcutLabel = item.shortcut?.label;
+      final hasLeading = showLeading(item);
+      final hasTrailing = showTrailing(item);
+      final hasShortcut = showShortcut(item);
+      final shortcutLabel = hasShortcut ? item.shortcut?.label : null;
       return Row(
         children: [
           if (hasLeading) ...[
@@ -213,8 +222,7 @@ class _MenuState extends State<Menu> {
               child: Text(item.title, maxLines: 1, overflow: .ellipsis),
             ),
           ),
-          if (shortcut || shortcutLabel != null)
-            _MenuCell(shortcut: true, child: shortcutLabel == null ? null : shortcutText(shortcutLabel)),
+          if (hasShortcut) _MenuCell(shortcut: true, child: shortcutLabel == null ? null : shortcutText(shortcutLabel)),
           if (hasTrailing) _slot(icon, style.trailingStyle, trailingWidth),
         ],
       );

@@ -8,7 +8,7 @@ import '../icon/index.dart' show Icon;
 
 part 'style.g.dart';
 
-/// 同一层菜单中，缺少内容的行如何为该列留白。
+/// 同一层菜单中，前缀、后缀和快捷键列的显示与占位策略。
 enum MenuSlotPolicy {
   /// 始终保留该列。
   always,
@@ -18,6 +18,9 @@ enum MenuSlotPolicy {
 
   /// 只在有内容的行显示该列。
   none,
+
+  /// 整列隐藏，即使有内容也不构建、不占位。
+  hidden,
 }
 
 /// 菜单面板及所有子菜单共享的样式。未指定的列策略默认为 [MenuSlotPolicy.auto]。
@@ -88,6 +91,7 @@ class MenuStyle with _$MenuStyle {
 
   /// 快捷键列占位策略。默认 [MenuSlotPolicy.auto]：本层有任一项带快捷键时，
   /// 其余项也预留相同的列宽；设为 [MenuSlotPolicy.none] 可让无快捷键的标题使用这部分空间。
+  /// [MenuSlotPolicy.hidden] 只隐藏提示，不影响外接键盘触发命令。
   final MenuSlotPolicy? shortcutPolicy;
 
   /// 子菜单相对父行的偏移，水平负值表示向内覆盖父菜单边缘。
@@ -95,6 +99,10 @@ class MenuStyle with _$MenuStyle {
 
   /// 有子菜单且未设置后缀时使用的图标。
   final Object? submenuIcon;
+
+  static const _chevron =
+      '<svg viewBox="0 0 12 12"><path d="M4.5 2 8 6 4.5 10" fill="none" stroke="currentColor" '
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   static const _desktopHighlight = Style(
     bgColor: Color(0xff087bf5),
@@ -138,14 +146,55 @@ class MenuStyle with _$MenuStyle {
     shortcutStyle: Style(fontSize: 12, letterSpacing: .4),
     trailingStyle: Style(width: 11),
     submenuOffset: Offset(4, 0),
-    submenuIcon: Icon.svg(
-      '<svg viewBox="0 0 12 12"><path d="M4.5 2 8 6 4.5 10" fill="none" stroke="currentColor" '
-      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      size: 11,
-    ),
+    submenuIcon: Icon.svg(_chevron, size: 11),
     leadingGap: 10,
     shortcutGap: 10,
     trailingPolicy: .none,
     shortcutPolicy: .none,
+  );
+
+  static const _mobileHighlight = Style(bgColor: Color(0x20808088));
+
+  /// 移动端菜单按内容定宽，行高至少为 48。外接键盘仍可使用快捷键，
+  /// 需要同时显示按键提示时，可将 [shortcutPolicy] 覆盖为 [MenuSlotPolicy.auto]。
+  static const defaultMobileStyle = MenuStyle(
+    style: Style(
+      minWidth: 196,
+      maxWidth: 320,
+      padding: EdgeInsets.all(6),
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+      bgColor: Color(0xfffcfcfe),
+      color: Color(0xff202124),
+      iconColor: Color(0xff55565c),
+      fontSize: 16,
+      iconSize: 20,
+      boxShadow: [
+        BoxShadow(offset: Offset(0, 2), blurRadius: 5, color: Color(0x12000000)),
+        BoxShadow(offset: Offset(0, 10), blurRadius: 26, spreadRadius: -4, color: Color(0x33000000)),
+      ],
+      onDark: Style(bgColor: Color(0xff2c2c30), color: Color(0xfff5f5f7), iconColor: Color(0xffc6c6cb)),
+    ),
+    itemStyle: Style(
+      minHeight: 48,
+      alignment: AlignmentDirectional.centerStart,
+      padding: EdgeInsets.symmetric(horizontal: 12),
+      borderRadius: BorderRadius.all(Radius.circular(10)),
+      onFocus: _mobileHighlight,
+      onSelected: _mobileHighlight,
+      onTap: Style(bgColor: Color(0x38808088)),
+      onDisabled: Style(opacity: .42),
+    ),
+    dividerStyle: Style(
+      height: 1,
+      margin: EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+      bgColor: Color(0x33808088),
+    ),
+    leadingStyle: Style(width: 20, alignment: Alignment.center),
+    trailingStyle: Style(width: 20, alignment: Alignment.center),
+    leadingGap: 12,
+    shortcutPolicy: .hidden,
+    shortcutGap: 12,
+    shortcutStyle: Style(fontSize: 13),
+    submenuIcon: Icon.svg(_chevron, size: 14, matchTextDirection: true),
   );
 }

@@ -19,8 +19,9 @@ class _HomePageState extends State<HomePage> {
       triggers: const {.rightClick},
       builder: (context) => Menu(
         items: contextMenus,
-        style: ComponentProvider.of(context).menuStyleBuilder!(context)
-            .merge(const MenuStyle(itemStyle: Style(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0)),
+        style: (ComponentProvider.of(context).menuStyleBuilder?.call(context) ?? const MenuStyle()).merge(
+          const MenuStyle(itemStyle: Style(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0),
+        ),
         onClose: Popup.of(context).close,
       ),
       child: desktop,

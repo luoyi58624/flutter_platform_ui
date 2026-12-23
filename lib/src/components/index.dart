@@ -135,9 +135,8 @@ class Components {
 
   // 菜单
 
-  /// 菜单样式，见 [MenuStyleBuilder]。
-  MenuStyleBuilder? get menuStyleBuilder =>
-      (context) => MenuStyle.defaultDesktopStyle;
+  /// 菜单样式，默认使用 [Menu.defaultStyleBuilder]；返回 null 时仅使用局部样式。
+  MenuStyleBuilder? get menuStyleBuilder => Menu.defaultStyleBuilder;
 
   /// 右键菜单的弹出过渡，返回 null 将不应用动画
   ContextMenuTransitionBuilder? get contextMenuTransitionBuilder => ContextMenu.defaultTransitionBuilder;

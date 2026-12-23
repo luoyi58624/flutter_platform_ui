@@ -96,6 +96,29 @@ void main() {
     await check(const Style(maxWidth: 50), 50);
   });
 
+  testWidgets('hidden 不构建有内容的列，也不为间距和最小快捷键宽度留白', (tester) async {
+    final title = SizedBox(width: 60, height: 16);
+    final leading = SizedBox.square(dimension: 16);
+    final trailing = SizedBox.square(dimension: 16);
+    await tester.pumpWidget(
+      host(
+        Menu(
+          style: MenuStyle(
+            leadingPolicy: .hidden,
+            trailingPolicy: .hidden,
+            shortcutPolicy: .hidden,
+            leadingGap: 10,
+            minShortcutWidth: 100,
+          ),
+          items: [MenuItem(title: title, leading: leading, trailing: trailing, shortcut: Shortcut.copy)],
+        ),
+      ),
+    );
+    expect(find.byWidget(leading), findsNothing);
+    expect(find.byWidget(trailing), findsNothing);
+    expect(tester.getSize(find.byType(Menu)).width, 60);
+  });
+
   testWidgets('定宽菜单跳过标题固有宽度测量，窄面板仍为标题保留 24', (tester) async {
     // LayoutBuilder 不支持固有尺寸查询，定宽菜单应直接以快捷键列之外的剩余宽度布局它。
     final title = LayoutBuilder(builder: (_, _) => const SizedBox(height: 16));

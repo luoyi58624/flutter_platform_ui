@@ -141,6 +141,8 @@ void main() {
       host(
         ContextMenu(
           popupKey: popup,
+          // iOS 默认隐藏按键提示，这里显式启用以同时验证符号和实际按键。
+          style: const MenuStyle(shortcutPolicy: .auto),
           menus: [
             MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => events.add('复制')),
             MenuItem(title: '剪切', shortcut: Shortcut.cut, disabled: true, onPressed: () => events.add('剪切')),

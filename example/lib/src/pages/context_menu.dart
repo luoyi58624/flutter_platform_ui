@@ -4,45 +4,41 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import '../commons/shortcuts/index.dart';
 import 'example_page.dart';
 
-/// 在指针落点打开经典 macOS 风格的文件菜单。
+/// 同一份文件命令，桌面右键打开紧凑菜单，移动端长按打开触屏菜单。
 class ContextMenuPage extends StatelessWidget {
   const ContextMenuPage({super.key, required this.shortcuts});
 
   /// 菜单与应用级快捷键共用导航命令和可用状态。
   final AppShortcuts shortcuts;
 
-  static const _items = [
-    MenuItem(title: '打开', shortcut: Shortcut(LogicalKeyboardKey.keyO, primary: true)),
+  static const _apps = [
+    MenuItem(title: '预览（默认）', leading: _AppIcon(Color(0xff79b1ed), '览')),
     MenuItem(
-      title: '打开方式',
-      submenuStyle: MenuStyle(style: Style(width: 180, fontSize: 12), leadingPolicy: .none),
-      children: [
-        MenuItem(title: '预览（默认）', leading: _AppIcon(Color(0xff79b1ed), '览')),
-        MenuItem(
-          title: 'Sketch',
-          leading: _AppIcon(
-            Color(0xfff4b13e),
-            Icon.svg(
-              '<svg viewBox="0 0 16 16"><path d="M8 5.5 10.5 8 8 10.5 5.5 8Z" fill="none" stroke="#fff9d3"/></svg>',
-              size: 16,
-            ),
-          ),
+      title: 'Sketch',
+      leading: _AppIcon(
+        Color(0xfff4b13e),
+        Icon.svg(
+          '<svg viewBox="0 0 16 16"><path d="M8 5.5 10.5 8 8 10.5 5.5 8Z" fill="none" stroke="#fff9d3"/></svg>',
+          size: 16,
         ),
-        MenuItem(
-          title: 'Visual Studio Code',
-          leading: _AppIcon(
-            Color(0xff3c86b9),
-            Icon.svg(
-              '<svg viewBox="0 0 16 16"><path d="M6.5 4 4.5 8 6.5 12 M9.5 4 11.5 8 9.5 12" '
-              'fill="none" stroke="#fff" stroke-width="1.5"/></svg>',
-              size: 16,
-            ),
-          ),
-        ),
-        MenuItem.divider(),
-        MenuItem(title: '其他…'),
-      ],
+      ),
     ),
+    MenuItem(
+      title: 'Visual Studio Code',
+      leading: _AppIcon(
+        Color(0xff3c86b9),
+        Icon.svg(
+          '<svg viewBox="0 0 16 16"><path d="M6.5 4 4.5 8 6.5 12 M9.5 4 11.5 8 9.5 12" '
+          'fill="none" stroke="#fff" stroke-width="1.5"/></svg>',
+          size: 16,
+        ),
+      ),
+    ),
+    MenuItem.divider(),
+    MenuItem(title: '其他…'),
+  ];
+
+  static const _items = [
     MenuItem.divider(),
     MenuItem(title: '移到废纸篓', shortcut: Shortcut(LogicalKeyboardKey.backspace, primary: true)),
     MenuItem.divider(),
@@ -68,6 +64,7 @@ class ContextMenuPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final history = shortcuts.history;
+    final desktop = ComponentProvider.of(context).isDesktop;
     return ExamplePage(
       title: '右键菜单',
       child: ListenableBuilder(
@@ -88,12 +85,22 @@ class ContextMenuPage extends StatelessWidget {
             ),
             MenuItem(title: '打开测试页面', shortcut: AppShortcuts.openTestKey, onPressed: shortcuts.openTestPage),
             const MenuItem.divider(),
+            const MenuItem(title: '打开', shortcut: Shortcut(LogicalKeyboardKey.keyO, primary: true)),
+            MenuItem(
+              title: '打开方式',
+              submenuStyle: desktop
+                  ? const MenuStyle(style: Style(width: 180, fontSize: 12), leadingPolicy: .none)
+                  : null,
+              children: _apps,
+            ),
             ..._items,
           ],
-          style: const MenuStyle(
-            style: Style(width: 248, fontFamily: 'Segoe UI'),
-            itemStyle: Style(onDisabled: Style(minHeight: 26, color: Color(0xff92929a))),
-          ),
+          style: desktop
+              ? const MenuStyle(
+                  style: Style(width: 248, fontFamily: 'Segoe UI'),
+                  itemStyle: Style(onDisabled: Style(minHeight: 26, color: Color(0xff92929a))),
+                )
+              : null,
           // 给鼠标留出跨过两层菜单间隙的时间。
           hoverIntent: const HoverIntent(
             openDelay: Duration(milliseconds: 100),

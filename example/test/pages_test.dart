@@ -55,6 +55,28 @@ void main() {
     expect(find.byType(Menu), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
+  testWidgets('手机长按文件菜单，子菜单沿用触屏样式并能在窄屏内选择', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(320, 640);
+    addTearDown(tester.view.reset);
+    await open(tester, '右键菜单');
+    await tester.longPressAt(Offset(280, 120));
+    await tester.pumpAndSettle();
+    final panels = find.byType(Menu);
+    expect(tester.widget<Menu>(panels).style, MenuStyle.defaultMobileStyle);
+    expect(label(Shortcut.copy.label), findsNothing);
+    await tester.tap(label('打开方式'));
+    await tester.pumpAndSettle();
+    expect(panels, findsNWidgets(2));
+    expect(tester.widget<Menu>(panels.last).style, MenuStyle.defaultMobileStyle);
+    final rect = tester.getRect(panels.last);
+    expect(rect.left, greaterThanOrEqualTo(12));
+    expect(rect.right, lessThanOrEqualTo(308));
+    await tester.tap(label('Sketch'));
+    await tester.pumpAndSettle();
+    expect(panels, findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets('跨段拖选同步字数，全文选择包含离屏段落但不包含导航栏', (tester) async {
     final article = await tester.runAsync(SelectionPage.loadArticle);
     await open(tester, '长文本选中');
