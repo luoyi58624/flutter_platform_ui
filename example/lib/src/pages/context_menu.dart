@@ -35,6 +35,26 @@ class ContextMenuPage extends StatelessWidget {
       ),
     ),
     MenuItem.divider(),
+    MenuItem(
+      title: '更多应用',
+      children: [
+        MenuItem(
+          title: '设计工具',
+          children: [
+            MenuItem(title: 'Figma', leading: _AppIcon(Color(0xff8655d8), 'F')),
+            MenuItem(title: 'Adobe XD', leading: _AppIcon(Color(0xffa52a83), 'Xd')),
+          ],
+        ),
+        MenuItem(
+          title: '浏览器',
+          children: [
+            MenuItem(title: 'Safari', leading: _AppIcon(Color(0xff3285df), 'S')),
+            MenuItem(title: 'Chrome', leading: _AppIcon(Color(0xff329766), 'C')),
+            MenuItem(title: 'Firefox', leading: _AppIcon(Color(0xffed7425), 'F')),
+          ],
+        ),
+      ],
+    ),
     MenuItem(title: '其他…'),
   ];
 
@@ -101,7 +121,7 @@ class ContextMenuPage extends StatelessWidget {
                   itemStyle: Style(onDisabled: Style(minHeight: 26, color: Color(0xff92929a))),
                 )
               : null,
-          // 给鼠标留出跨过两层菜单间隙的时间。
+          // 给鼠标留出跨过相邻面板间隙的时间。
           hoverIntent: const HoverIntent(
             openDelay: Duration(milliseconds: 100),
             closeDelay: Duration(milliseconds: 240),

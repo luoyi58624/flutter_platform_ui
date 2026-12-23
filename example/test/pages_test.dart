@@ -35,7 +35,10 @@ void main() {
     expect(label('Base UI'), findsOneWidget);
   });
 
-  testWidgets('菜单页仅在触发后显示菜单，选择子菜单项后关闭', (tester) async {
+  testWidgets('菜单页右键后悬停展开四级菜单，选择应用后关闭整组', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1100, 720);
+    addTearDown(tester.view.reset);
     await open(tester, '右键菜单');
     const point = Offset(120, 110);
     await tester.tapAt(point, kind: PointerDeviceKind.mouse);
@@ -46,11 +49,15 @@ void main() {
     expect(find.byType(Menu), findsOneWidget);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
-    await mouse.moveTo(tester.getCenter(label('打开方式')));
-    await tester.pump(tester.widget<Menu>(find.byType(Menu)).hoverIntent.openDelay);
-    await tester.pumpAndSettle();
+    final delay = tester.widget<Menu>(find.byType(Menu)).hoverIntent.openDelay;
+    for (final title in ['打开方式', '更多应用', '设计工具']) {
+      await mouse.moveTo(tester.getCenter(label(title)));
+      await tester.pump(delay);
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(Menu), findsNWidgets(4));
     expect(label('Visual Studio Code'), findsOneWidget);
-    await tester.tap(label('Sketch'));
+    await tester.tap(label('Figma'));
     await tester.pumpAndSettle();
     expect(find.byType(Menu), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
@@ -77,14 +84,26 @@ void main() {
     expect(tester.getCenter(label('打开方式')).dy, lessThan(tester.getCenter(label('Sketch')).dy));
     expect(rect.left, greaterThanOrEqualTo(12));
     expect(rect.right, lessThanOrEqualTo(308));
+    for (final title in ['更多应用', '设计工具']) {
+      await tester.tap(label(title));
+      await tester.pumpAndSettle();
+    }
+    expect(panels, findsNWidgets(4));
+    expect(label('Figma').hitTestable(), findsOneWidget);
+    for (final title in ['设计工具', '更多应用']) {
+      await tester.tap(label(title));
+      await tester.pumpAndSettle();
+    }
+    expect(panels, findsNWidgets(2));
+    expect(tester.getRect(panels.last), rect);
     await tester.tap(label('打开方式'));
     await tester.pumpAndSettle();
     expect(panels, findsOneWidget);
     expect(tester.getRect(panels), original);
-    await tester.tap(label('打开方式'));
-    await tester.pumpAndSettle();
-    await tester.tap(label('Sketch'));
-    await tester.pumpAndSettle();
+    for (final title in ['打开方式', '更多应用', '浏览器', 'Safari']) {
+      await tester.tap(label(title));
+      await tester.pumpAndSettle();
+    }
     expect(panels, findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
