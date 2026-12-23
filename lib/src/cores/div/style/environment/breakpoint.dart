@@ -1,4 +1,4 @@
-import '../../official_widgets.dart';
+import '../../../../official_widgets.dart';
 
 /// 按宽度提供响应式断点，只在所读档位的判断结果变化时通知消费者。
 ///

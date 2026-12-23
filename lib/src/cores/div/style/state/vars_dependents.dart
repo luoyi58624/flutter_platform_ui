@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil;
+import 'package:flutter/foundation.dart' show internal;
 
 import '../../../../official_widgets.dart' show Element;
 
@@ -8,6 +9,7 @@ import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';
 
 /// build 侧变量依赖的注册与派发，由 render 在首次读取时懒建。
+@internal
 class VarsBuildDependents implements BuildDependencySource {
   /// 以当前已提交变量表为初始派发基准创建。
   VarsBuildDependents(this._vars);

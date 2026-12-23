@@ -1,5 +1,4 @@
-import 'package:flutter/foundation.dart' show protected;
-import 'package:flutter/rendering.dart';
+part of 'view.dart';
 
 /// 在布局子节点前提供内容区尺寸，供无界轴上的百分比长度读取最近祖先参照。
 ///
@@ -9,7 +8,7 @@ import 'package:flutter/rendering.dart';
 /// - 提供者仅在 performLayout 排 children 之前登记；dry layout / intrinsic
 ///   遍历读到的是**上一真实布局帧**的值，不做登记，不影响正确性（percent
 ///   在 intrinsic 通道本就退化为 undefined）。
-mixin LayoutReferenceBox on RenderBox {
+mixin _LayoutReferenceBox on RenderBox {
   static const _widthAxis = 1;
   static const _heightAxis = 2;
 
@@ -18,16 +17,13 @@ mixin LayoutReferenceBox on RenderBox {
   int _changedReferenceAxes = 0;
 
   /// 当前布局是否使用祖先宽度参照。
-  @protected
-  bool get dependsOnAncestorReferenceWidth;
+  bool get _dependsOnAncestorReferenceWidth;
 
   /// 当前布局是否使用祖先高度参照。
-  @protected
-  bool get dependsOnAncestorReferenceHeight;
+  bool get _dependsOnAncestorReferenceHeight;
 
   /// 更新参照并返回是否变化，调用方可在首次布局时跳过后代通知。
-  @protected
-  bool setLayoutReference(double? width, double? height) {
+  bool _setLayoutReference(double? width, double? height) {
     _changedReferenceAxes =
         (_referenceWidth == width ? 0 : _widthAxis) | (_referenceHeight == height ? 0 : _heightAxis);
     _referenceWidth = width;
@@ -36,15 +32,14 @@ mixin LayoutReferenceBox on RenderBox {
   }
 
   /// 只唤醒依赖变化轴的后代，遇到该轴的近层参照时停止向下传播。
-  @protected
-  void markSubtreeNeedsLayoutForReference() {
+  void _markSubtreeNeedsLayoutForReference() {
     var axes = _changedReferenceAxes;
     if (axes == 0) return;
     void visit(RenderObject node) {
       final inheritedAxes = axes;
-      if (node is LayoutReferenceBox) {
-        if ((axes & _widthAxis != 0 && node.dependsOnAncestorReferenceWidth) ||
-            (axes & _heightAxis != 0 && node.dependsOnAncestorReferenceHeight)) {
+      if (node is _LayoutReferenceBox) {
+        if ((axes & _widthAxis != 0 && node._dependsOnAncestorReferenceWidth) ||
+            (axes & _heightAxis != 0 && node._dependsOnAncestorReferenceHeight)) {
           node.markNeedsLayout();
         }
         // 近层提供者若也依赖祖先，会在自己的布局中继续发布参照变化。
@@ -66,7 +61,7 @@ mixin LayoutReferenceBox on RenderBox {
   /// 兜底不变）。
   static double? ancestorReferenceWidth(RenderObject? node) {
     for (var n = node?.parent; n != null; n = n.parent) {
-      if (n is LayoutReferenceBox) {
+      if (n is _LayoutReferenceBox) {
         final w = n._referenceWidth;
         if (w != null) return w;
       }
@@ -77,7 +72,7 @@ mixin LayoutReferenceBox on RenderBox {
   /// 沿 parent 链爬到最近提供**高度参照**的祖先。
   static double? ancestorReferenceHeight(RenderObject? node) {
     for (var n = node?.parent; n != null; n = n.parent) {
-      if (n is LayoutReferenceBox) {
+      if (n is _LayoutReferenceBox) {
         final h = n._referenceHeight;
         if (h != null) return h;
       }

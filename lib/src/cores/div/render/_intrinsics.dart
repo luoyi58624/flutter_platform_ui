@@ -3,7 +3,7 @@ part of 'view.dart';
 /// 按盒模型推导自然尺寸；查询缓存与失效由 RenderBox.get*Intrinsic* 统一管理。
 extension _ViewIntrinsics on ElRenderView {
   double _measureIntrinsic(double input, {required bool width, required bool isMin}) {
-    final margin = BoxInsets.marginInsets(_committedResolved);
+    final margin = _BoxInsets.marginInsets(_committedResolved);
     return _intrinsicAxis(width, input - (width ? margin.vertical : margin.horizontal), isMin: isMin) +
         (width ? margin.horizontal : margin.vertical);
   }
@@ -11,7 +11,7 @@ extension _ViewIntrinsics on ElRenderView {
   double _intrinsicAxis(bool width, double cross, {required bool isMin}) {
     final box = _committedResolved.box;
     final explicit = (width ? box.width : box.height)?.resolve(double.infinity);
-    double clamp(double value) => BoxInsets.clampDimension(
+    double clamp(double value) => _BoxInsets.clampDimension(
       value,
       (width ? box.minWidth : box.minHeight)?.resolve(double.infinity) ?? 0,
       (width ? box.maxWidth : box.maxHeight)?.resolve(double.infinity) ?? double.infinity,
@@ -30,7 +30,7 @@ extension _ViewIntrinsics on ElRenderView {
       if (!width) return clamp(_intrinsicAxis(true, double.infinity, isMin: isMin) / ratio);
     }
     // intrinsic 没有包含块宽度，百分比 padding 按 0 解析。
-    final insets = _paddingConsumer == null ? BoxInsets.outerInsets(_committedResolved) : EdgeInsets.zero;
+    final insets = _paddingConsumer == null ? _BoxInsets.outerInsets(_committedResolved) : EdgeInsets.zero;
     final natural = width
         ? _intrinsicContentWidth(isMin: isMin) + insets.horizontal
         : _intrinsicChildHeight((cross - insets.horizontal).clamp(0.0, double.infinity), isMin: isMin) +

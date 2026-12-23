@@ -25,11 +25,11 @@ import '../style/style.dart';
 import '../style/resolved/style.dart';
 import '../render/content_sizes.dart';
 import '../render/view.dart' show ElRenderView, ViewStateRenderAccess;
-import '../index.dart' show ElView;
+import '../view.dart' show ElView;
 import 'binding.dart';
 import 'painter.dart';
 import 'style_adapter.dart';
-export 'style_adapter.dart';
+export 'style_adapter.dart' show TextStyleAdapter;
 
 part 'resolver.dart';
 part 'selection.dart';

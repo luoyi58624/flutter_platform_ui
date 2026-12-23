@@ -6,7 +6,7 @@
 
 | Step | Code | Output |
 | --- | --- | --- |
-| 1. Collect | [ElViewElement](../element/element.dart), [EnvironmentStates.read](internal/responsive.dart), `updateWidgetConfiguration` | Style parent, declaration, controlled and environment bits. Input and focus can change interaction bits independently. |
+| 1. Collect | [ElViewElement](../element/element.dart), [EnvironmentStates.read](environment/responsive.dart), `updateWidgetConfiguration` | Style parent, declaration, controlled and environment bits. Input and focus can change interaction bits independently. |
 | 2. Index | [StyleSpec](cascade/spec.dart), [fieldSpecs](internal/field_spec.dart) | Sparse field values, declaration mask, ordered variants and flags for possible animation or variable overrides. |
 | 3. Resolve | `_reresolve → _syncKeyframeRunner` → [CascadeTick.tick](cascade/tick.dart) → [StyleResolver.resolve](cascade/resolver.dart) | Align keyframe tracks before diffing. Resolve from the parent's committed snapshot and the current state. |
 | 4. Diff | [ResolvedStyleBuilder](resolved/builder.dart), `CascadeTick.tick` | `newTarget`, `newCommitted` and `changedMask`. Hold animated fields at the current sample while immediate fields take effect. |
@@ -17,7 +17,7 @@
 
 - [ViewState](state/state.dart) uses integer bits for conditions. [FieldMask](internal/bit_mask.dart) uses two 30-bit segments indexed by `ElTransitionField` for properties. Keep the two index spaces separate. `StyleSpec.of` caches non-null declarations and `declaredMask` by object identity via `Expando`. Treat declarations and nested collections as immutable.
 - `_scan` flattens the variant tree breadth first. A path matches when `(stateBits & conditions) == conditions`. Apply base first, then every matching branch. Later writes win per field. Deeper branches follow all shallower ones. Within a depth preserve parent order, then `selfVariantEntries` order.
-- **Sibling order, low to high.** `xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`. A matching `onHover.onTap` can override a top-level `onDisabled` for a shared field. The disabled input gate still applies. Environment subscriptions cover only referenced dark and [breakpoint](../breakpoint.dart) states, including nested ones. Multiple breakpoint bits can match.
+- **Sibling order, low to high.** `xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`. A matching `onHover.onTap` can override a top-level `onDisabled` for a shared field. The disabled input gate still applies. Environment subscriptions cover only referenced dark and [breakpoint](environment/breakpoint.dart) states, including nested ones. Multiple breakpoint bits can match.
 - **Special declarations.** `transition` and `animation` each take the last non-null list as a whole. `[]` clears that list. For a field, the last covering transition wins. `vars` merge by key. `onSelection` and `starting` have separate consumers. `validateConfiguration` rejects `options` and `textOptions` anywhere except the base, including nested states, breakpoints, selection, starting and keyframes.
 
 ## Resolved storage
@@ -51,7 +51,7 @@
 
 ## Build dependencies and change points
 
-[ElView.of(context)](../style_context.dart) subscribes on read. [StyleDependencyScope](dependency_scope.dart) resolves the host and removes subscriptions when readers leave or move.
+[ElView.of(context)](context.dart) subscribes on read. [StyleDependencyScope](dependency_scope.dart) resolves the host and removes subscriptions when readers leave or move.
 
 | Read | Subscription |
 | --- | --- |

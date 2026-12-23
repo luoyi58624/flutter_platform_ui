@@ -13,7 +13,7 @@ import 'package:el_annotation/el_annotation.dart'
 
 import 'cascade/resolver.dart' show StyleResolver;
 import 'cascade/spec.dart' show StyleSpec;
-import 'internal/responsive.dart' show EnvironmentStates;
+import 'environment/responsive.dart' show EnvironmentStates;
 import 'state/state.dart' show ViewState;
 import 'dimension.dart' show ElDimension;
 import '../text/style_adapter.dart' show TextStyleAdapter;
@@ -278,7 +278,7 @@ class ElStyle with _$ElStyle {
   /// 裁剪路径（CSS `clip-path`，由 Flutter 的 CustomClipper 提供形状）。Paint-only。
   final CustomClipper<Path>? clipPath;
 
-  /// 盒阴影列表。Paint-only。
+  /// 盒阴影列表。外阴影只显示在盒外，不会透过半透明背景；内阴影用 `ElBoxShadow(inset: true)`。
   final List<BoxShadow>? boxShadow;
 
   /// 最小宽度约束。形态同 [width]（数值或百分比）。
@@ -328,7 +328,7 @@ class ElStyle with _$ElStyle {
   /// 自身滤镜（CSS `filter`）。Paint-only。
   final ElFilter? filter;
 
-  /// backdrop filter（毛玻璃 / 背景模糊，CSS `backdrop-filter`）。Paint-only。
+  /// 背景滤镜（CSS `backdrop-filter`）。只在盒内显示滤镜效果，不裁剪外阴影、轮廓或子项。
   final ElFilter? backdropFilter;
 
   /// 响应式：处于极小布局（<=320）时生效。

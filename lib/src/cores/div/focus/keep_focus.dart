@@ -1,4 +1,6 @@
-import '../../official_widgets.dart';
+import 'package:flutter/foundation.dart' show internal;
+
+import '../../../official_widgets.dart';
 
 /// 在区域内点击空白或按压 El 控件时，保持当前输入框的焦点和输入法连接。
 ///
@@ -23,6 +25,7 @@ class ElKeepFocus extends StatelessWidget {
 }
 
 /// 区域与编辑根共享分组，编辑根额外标记自己的焦点节点。
+@internal
 class KeepFocusScope extends InheritedWidget {
   const KeepFocusScope({super.key, required this.groupId, this.editor, required super.child});
 

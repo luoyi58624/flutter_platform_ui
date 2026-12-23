@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/div/render/view.dart' show ViewRenderTestAccess;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';

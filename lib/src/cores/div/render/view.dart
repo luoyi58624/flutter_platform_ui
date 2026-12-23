@@ -13,21 +13,13 @@ import 'package:flutter/services.dart'
 
 import '../../../official_widgets.dart' show Element, TickerModeData;
 
-import '../foucs/util.dart' show ElFocusReason;
-import '../style/internal/benchmark_probe.dart';
-import '../style/internal/bit_mask.dart';
-import 'layout_reference.dart';
-
 import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
-
 import '../event/dispatcher.dart';
 import '../event/drag_pointer_lock.dart';
-
 import '../event/event.dart';
-
-import '../semantics/render_semantics.dart';
-import '../semantics.dart';
 import '../semantics/frame.dart';
+import '../semantics/render_semantics.dart';
+import '../semantics/semantics.dart';
 import '../style/animation/driver.dart';
 import '../style/animation/field_animation.dart';
 import '../style/animation/keyframe_runner.dart';
@@ -36,40 +28,42 @@ import '../style/cascade/spec.dart';
 import '../style/cascade/tick.dart';
 import '../style/damage.dart';
 import '../style/dimension.dart';
+import '../style/environment/responsive.dart' show environmentStateMask;
+import '../style/environment/theme_mode.dart' show ElThemeModeData;
 import '../style/inheritance/inheritable_node.dart';
+import '../style/internal/benchmark_probe.dart';
+import '../style/internal/bit_mask.dart';
+import '../style/internal/content.dart';
 import '../style/internal/field_spec.dart';
-import '../style/internal/responsive.dart' show environmentStateMask;
-import '../theme_mode.dart' show ElThemeModeData;
 import '../style/resolved/inherited_vars.dart';
 import '../style/resolved/style.dart';
-import '../style/state/vars_dependents.dart';
 import '../style/state/state.dart';
-
+import '../style/state/vars_dependents.dart';
 import '../style/style.dart';
-
 import '../text/style_adapter.dart' show TextStyleAdapter;
-import '../style/internal/content.dart';
 import 'box_painter.dart';
 import 'element_host.dart';
 import 'hit_bounds.dart';
 import 'scroll_cursor_freeze.dart';
 
-part 'box_insets.dart';
 part '_intrinsics.dart';
+part 'box_insets.dart';
+part 'layout_reference.dart';
 part 'paint_controller.dart';
 
 /// overlay 桥接与编辑器绘制继承共用的按需级联通知器。
-class CascadeBridgeChanges extends ChangeNotifier {
+@internal
+final class CascadeBridgeChanges extends ChangeNotifier {
   /// 发布源级联变化。
-  @internal
-  void publish() => notifyListeners();
+  void _publish() => notifyListeners();
 
   /// 最近一次视觉几何变化的版本，供按需消费者区分更新来源。
-  int geometryRevision = 0;
+  int get geometryRevision => _geometryRevision;
+  int _geometryRevision = 0;
 
   /// 发布变换或裁剪变化，不为无消费者的节点创建通知器。
-  void publishGeometry() {
-    geometryRevision++;
+  void _publishGeometry() {
+    _geometryRevision++;
     notifyListeners();
   }
 }
@@ -81,7 +75,7 @@ class ElRenderView extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
         RenderBoxContainerDefaultsMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
-        LayoutReferenceBox,
+        _LayoutReferenceBox,
         OverflowHitBounds
     implements InheritableNode, MouseTrackerAnnotation, EventDispatcherHost, EventFocusHost {
   /// 创建供**自定义 RenderObject 宿主**直接持有的节点（render 层正门）。
@@ -141,7 +135,7 @@ class ElRenderView extends RenderBox
     }
     _parentResolved = _inheritedParent?.committedResolvedStyle;
     _reresolve();
-    _cascadeBridgeChanges?.publish();
+    _cascadeBridgeChanges?._publish();
   }
 
   /// 构造 + attach 期间 false（CSS：首次出现不过渡）；attach 末置 true，detach 置回 false。
@@ -170,10 +164,7 @@ class ElRenderView extends RenderBox
   /// 级联变化通知器；只有 overlay 桥接或编辑器绘制消费者存在时才创建。
   CascadeBridgeChanges? _cascadeBridgeChanges;
 
-  /// 订阅 committed 继承值与状态变化。
-  CascadeBridgeChanges ensureCascadeBridgeChanges() => _cascadeBridgeChanges ??= CascadeBridgeChanges();
-
-  /// ：首次 attach 标志。构造完成后初值 true；attach 里
+  /// 首次 attach 标志。构造完成后初值 true；attach 里
   /// 首次触发时被置 false（无论是否走快路径都翻），确保 detach + re-attach
   /// （reparent）走祖先 resolved identity 的判定分支。
   bool _isFirstAttach = true;
@@ -298,9 +289,9 @@ class ElRenderView extends RenderBox
   bool debugValidateChild(RenderObject child) => child is RenderBox;
 
   /// paint 编排协作体（backgroundImage 生命周期 + backdrop layer + paint 编排）。
-  PaintController? _paintControllerOrNull;
+  _PaintController? _paintControllerOrNull;
 
-  PaintController get _paintController => _paintControllerOrNull ??= PaintController(this);
+  _PaintController get _paintController => _paintControllerOrNull ??= _PaintController(this);
 
   /// 仅更新盒装饰的单位换算，不触发样式级联或布局。
   @internal
@@ -392,7 +383,7 @@ class ElRenderView extends RenderBox
   }
 
   /// 绘制按需内容模块或普通子项。
-  void paintContent(PaintingContext context, Offset offset) {
+  void _paintContent(PaintingContext context, Offset offset) {
     final content = _content;
     if (content != null) {
       content.paint(context, offset);
@@ -496,7 +487,7 @@ class ElRenderView extends RenderBox
     if (oldStyle?.textOptions != value?.textOptions) _notifyTextStyleBuildDependents();
     _notifySelectionStyleChanged();
     // 声明变化也通知直接消费者，不限于已解析字段的变化。
-    _cascadeBridgeChanges?.publish();
+    _cascadeBridgeChanges?._publish();
   }
 
   /// 样式更新后清理已移除的悬停和按压变体状态，焦点状态由 Element 同步节点时维护。
@@ -511,17 +502,6 @@ class ElRenderView extends RenderBox
         ~focusStates;
     _stateBits &= ~stale;
   }
-
-  /// 绘制控制器的无头测试诊断入口，读取本身不创建控制器。
-  @visibleForTesting
-  PaintController? get paintControllerForTest => _paintControllerOrNull;
-
-  /// 当前 target style。
-  ElResolvedStyle get targetStyleForTest => _targetResolved;
-
-  /// 是否有任何字段动画在跑（测试）。颜色过渡与其他字段同走 driver 通道
-  /// （4b paint-lerp 已拆），本钩子对一切字段过渡有效。
-  bool get hasActiveAnimationsForTest => _hasActiveAnimations;
 
   /// 查找最近的指定祖先，环境继承与依赖通知共用同一条父链遍历。
   T? _findAncestor<T>() {
@@ -576,7 +556,7 @@ class ElRenderView extends RenderBox
   ElEvent? get event => _eventDispatcher?.event;
 
   /// 事件配置推送（element / 宿主共用）：非 null 懒建 dispatcher 并绑定；
-  /// 置 null 后可经 [releaseEventDispatcherIfUnused] 回收。
+  /// 置 null 后由内部焦点宿主按需回收派发器。
   set event(ElEvent? value) {
     final current = _eventDispatcher?.event;
     if (identical(current, value)) return;
@@ -724,13 +704,6 @@ class ElRenderView extends RenderBox
   bool _needsDispatcherForVariants() {
     if (_hasTapStateListener) return true;
     return (StyleSpec.variantStatesMaskOf(_style) & _dispatcherStateGate) != 0;
-  }
-
-  /// event 与状态变体都不再需要 dispatcher 时释放之，回到零开销快路径。
-  void releaseEventDispatcherIfUnused() {
-    final dispatcher = _eventDispatcher;
-    if (dispatcher == null || dispatcher.event != null || _needsDispatcherForVariants()) return;
-    _disposeEventDispatcher();
   }
 
   void _disposeEventDispatcher() {
@@ -934,7 +907,7 @@ class ElRenderView extends RenderBox
       // cursor 只继承、不改变像素；静止鼠标仍需在下一帧读取新的样式光标。
       if (oldInheritedBox.cursor != value.inheritedBox.cursor) owner?.requestVisualUpdate();
       if (oldCommitted.inheritedValuesDiffer(value)) {
-        _cascadeBridgeChanges?.publish();
+        _cascadeBridgeChanges?._publish();
       }
       if (!identical(oldCommitted.inheritedText, value.inheritedText)) _notifyTextStyleBuildDependents();
       if (!identical(oldVars, value.inheritedVars)) {
@@ -982,7 +955,7 @@ class ElRenderView extends RenderBox
     }
   }
 
-  void _publishVisualGeometryChanged() => _cascadeBridgeChanges?.publishGeometry();
+  void _publishVisualGeometryChanged() => _cascadeBridgeChanges?._publishGeometry();
 
   // --- InheritableNode -----------------------------------------------------
 
@@ -1179,7 +1152,7 @@ class ElRenderView extends RenderBox
 
   /// 已按方向解析的 padding；移交与否都返回样式声明的值。
   /// 组件实现层可据此计算调整尺寸时的内容边界。
-  EdgeInsets get resolvedPadding => BoxInsets.outerInsets(_committedResolved);
+  EdgeInsets get resolvedPadding => _BoxInsets.outerInsets(_committedResolved);
 
   // 移交的 padding 变了：子内容的约束不变，需要直接标记接收方及边缘槽位重排。
   void _syncConsumedPadding() {
@@ -1200,18 +1173,18 @@ class ElRenderView extends RenderBox
   }
 
   void _applyLayoutReference(double? width, double? height, {bool notify = true}) {
-    if (setLayoutReference(width, height) && notify) markSubtreeNeedsLayoutForReference();
+    if (_setLayoutReference(width, height) && notify) _markSubtreeNeedsLayoutForReference();
   }
 
   @override
-  bool get dependsOnAncestorReferenceWidth {
+  bool get _dependsOnAncestorReferenceWidth {
     if (!hasSize || constraints.hasBoundedWidth) return false;
     final box = _committedResolved.box;
     return _usesRelativeLength(box.width) || _usesRelativeLength(box.minWidth) || _usesRelativeLength(box.maxWidth);
   }
 
   @override
-  bool get dependsOnAncestorReferenceHeight {
+  bool get _dependsOnAncestorReferenceHeight {
     if (!hasSize || constraints.hasBoundedHeight) return false;
     final box = _committedResolved.box;
     return _usesRelativeLength(box.height) || _usesRelativeLength(box.minHeight) || _usesRelativeLength(box.maxHeight);
@@ -1342,16 +1315,16 @@ class ElRenderView extends RenderBox
     return childOffset + childBaseline;
   }
 
-  /// 无界 boxMaxW 时爬 [LayoutReferenceBox] 链取参照供百分比 resolve；有界
+  /// 无界 boxMaxW 时爬 [_LayoutReferenceBox] 链取参照供百分比 resolve；有界
   /// 直接透传。返回 ∞ → resolve 折回 null → 上游按 auto 兜底，行为不变。
   ///
   /// 爬链只在该轴无界时发生（有界短路），单次 O(树深)、一帧至多两回
   /// （resolve + resolveNodeSize），不做缓存。
   double _availableWidthFor(double boxMaxW) =>
-      boxMaxW.isFinite ? boxMaxW : (LayoutReferenceBox.ancestorReferenceWidth(this) ?? double.infinity);
+      boxMaxW.isFinite ? boxMaxW : (_LayoutReferenceBox.ancestorReferenceWidth(this) ?? double.infinity);
 
   double _availableHeightFor(double boxMaxH) =>
-      boxMaxH.isFinite ? boxMaxH : (LayoutReferenceBox.ancestorReferenceHeight(this) ?? double.infinity);
+      boxMaxH.isFinite ? boxMaxH : (_LayoutReferenceBox.ancestorReferenceHeight(this) ?? double.infinity);
 
   /// 视觉盒相对包含 margin 的节点原点。
   Offset _boxOrigin = Offset.zero;
@@ -1393,7 +1366,7 @@ class ElRenderView extends RenderBox
     // 单独的 OpacityLayer 按字形估算边界分配离屏区域，可能截掉实际光栅化后的边缘。
     // 只在没有其他绘制操作时交给内容处理，背景与文字等叠加仍须整体合成。
     if (_content?.canPaintOpacity(style.inheritedText) == true &&
-        PaintController.classifyPaintOps(box) == PaintController._opOpacity) {
+        _PaintController.classifyPaintOps(box) == _PaintController._opOpacity) {
       return (content: alpha, layer: 255);
     }
     return (content: 255, layer: alpha);
@@ -1422,13 +1395,9 @@ class ElRenderView extends RenderBox
     return layer;
   }
 
-  /// 测试观察：当前普通半透明盒持有的复合层；非该形态时为 null。
-  @visibleForTesting
-  OpacityLayer? get compositedOpacityLayerForTest => layer is OpacityLayer ? layer! as OpacityLayer : null;
-
   /// 零绘制 op 直通缓存键：该 box 已判定为「无任何盒装饰 op」。
   ///
-  /// 键 = 最终解析 box 的 identity（与 [PaintController] 内部 op 位缓存同一
+  /// 键 = 最终解析 box 的 identity（与 [_PaintController] 内部 op 位缓存同一
   /// 不变量：identity 变 ⇔ 值变）。仅在控制器**尚未分配**时使用——虚拟滚动
   /// 的纯文本 / 裸容器行走此路径，整个生命周期不为 paint 编排付一次分配。
   ElResolvedBox? _zeroPaintOpsFor;
@@ -1499,16 +1468,16 @@ class ElRenderView extends RenderBox
       return;
     }
     // 控制器未分配：先零成本判定零 op（identical 命中即直通），只有真出现
-    // 盒装饰 op 才落地 PaintController。资源正确性不受影响——backgroundImage /
+    // 盒装饰 op 才落地 _PaintController。资源正确性不受影响——backgroundImage /
     // backdrop layer 等跨 frame 资源只可能在控制器存在后产生。
     final box = committedResolvedStyle.box;
     if (identical(box, _zeroPaintOpsFor)) {
-      paintContent(context, offset);
+      _paintContent(context, offset);
       return;
     }
-    if (PaintController.classifyPaintOps(box) == 0) {
+    if (_PaintController.classifyPaintOps(box) == 0) {
       _zeroPaintOpsFor = box;
-      paintContent(context, offset);
+      _paintContent(context, offset);
       return;
     }
     _zeroPaintOpsFor = null;
@@ -1906,7 +1875,7 @@ class ElRenderView extends RenderBox
   void _publishState() {
     if (_deferredCascadeRequested != null) return;
     _stateSource?.updateNodeStateBits(_stateBits);
-    _cascadeBridgeChanges?.publish();
+    _cascadeBridgeChanges?._publish();
     _notifySelectionStyleChanged();
   }
 
@@ -1942,8 +1911,53 @@ class ElRenderView extends RenderBox
   }
 }
 
+/// 仅供渲染测试显式导入。不要通过模块入口导出测试探针或可变的绘制控制器。
+@visibleForTesting
+extension ViewRenderTestAccess on ElRenderView {
+  /// 仅读取当前缓存的标识和计数，不触发控制器创建。
+  ({
+    Object? bgImagePainter,
+    DecorationImage? bgImagePainterFor,
+    Object? borderDashCacheForTest,
+    int paintShapeClassifyCountForTest,
+  })?
+  get paintControllerForTest {
+    final controller = _paintControllerOrNull;
+    if (controller == null) return null;
+    return (
+      bgImagePainter: controller._bgImagePainter,
+      bgImagePainterFor: controller._bgImagePainterFor,
+      borderDashCacheForTest: controller._borderDash,
+      paintShapeClassifyCountForTest: controller._paintShapeClassifyCount,
+    );
+  }
+
+  /// 级联的目标样式，不是过渡过程中的采样值。
+  ElResolvedStyle get targetStyleForTest => _targetResolved;
+
+  /// 当前有无正在运行的样式动画。
+  bool get hasActiveAnimationsForTest => _hasActiveAnimations;
+
+  /// 普通半透明盒持有的合成层。
+  OpacityLayer? get compositedOpacityLayerForTest {
+    final layer = debugLayer;
+    return layer is OpacityLayer ? layer : null;
+  }
+}
+
 /// 连接视图渲染状态与组件实现，供主题桥等组件使用。
+@internal
 extension ViewStateRenderAccess on ElRenderView {
+  /// 订阅 committed 继承值与状态变化。
+  CascadeBridgeChanges ensureCascadeBridgeChanges() => _cascadeBridgeChanges ??= CascadeBridgeChanges();
+
+  /// event 与状态变体都不再需要 dispatcher 时释放之，回到零开销快路径。
+  void releaseEventDispatcherIfUnused() {
+    final dispatcher = _eventDispatcher;
+    if (dispatcher == null || dispatcher.event != null || _needsDispatcherForVariants()) return;
+    _disposeEventDispatcher();
+  }
+
   /// 内容实际需要混入前景的 alpha。合成层处理时保持原色，不改写继承样式。
   int contentAlpha(ElResolvedStyle style) => _resolveOpacity(style).content;
 
@@ -1976,12 +1990,13 @@ extension ViewStateRenderAccess on ElRenderView {
   /// 官方主题桥重放指定明暗轴时沿用实际级联父链，包含 Portal 的逻辑祖先。
   ElRenderView? get internalStyleParent => _styleParent ?? _findAncestor<ElRenderView>();
 
-  /// 继承与当前激活变体合并后的变量表，读取本身不登记依赖。
-  Map<Object, Object> get internalVars => _committedResolved.inheritedVars.map;
-
-  /// 首次读取变量时才创建旧实现的按键依赖登记器。
-  VarsBuildDependents ensureVarsBuildDependents() =>
-      _varsBuildDeps ??= VarsBuildDependents(_committedResolved.inheritedVars.map);
+  /// 按键登记订阅，未定义的变量也要订阅，以便首次赋值后通知读者。
+  Object? readVariableForBuild(Element reader, Object key) {
+    final vars = _committedResolved.inheritedVars.map;
+    final dependencies = _varsBuildDeps ??= VarsBuildDependents(vars);
+    dependencies.register(reader, key);
+    return vars[key];
+  }
 
   /// 离树清理状态订阅，不为仅变量读取者创建状态源。
   void removeStateBuildDependent(Element dependent) => _stateSource?.removeBuildDependent(dependent);

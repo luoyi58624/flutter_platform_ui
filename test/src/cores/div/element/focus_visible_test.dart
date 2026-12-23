@@ -168,9 +168,11 @@ void main() {
 
     await pumpViews(moved: false);
     final element = tester.element(find.byKey(key));
-    ElFocusUtil.markReason(node, ElFocusReason.keyboard);
+    // 通过真实的键盘导航状态建立焦点环，不直接写入内部焦点来源。
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.f10);
     node.requestFocus();
     await tester.pump();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.f10);
     expect(bgOf(tester, key), ringBg);
 
     await pumpViews(moved: true);

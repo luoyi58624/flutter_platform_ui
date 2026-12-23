@@ -1,6 +1,6 @@
-import '../../official_widgets.dart';
-
-import 'index.dart';
+import '../../../official_widgets.dart';
+import '../view.dart' show ElView;
+import 'event.dart' show ElEvent, ElEventDetails;
 
 /// 在 onTapDown 中阻止子树的主键点击向外冒泡，保留拖拽、悬停与键盘事件。
 ///

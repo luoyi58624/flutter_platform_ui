@@ -1,36 +1,34 @@
 import 'package:flutter/foundation.dart' show ValueListenable, internal;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerDownEvent, PointerEvent;
 import 'package:flutter/rendering.dart' show RenderErrorBox;
+import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
 
 import '../../../official_widgets.dart';
-
-import '../style/internal/benchmark_probe.dart' show BenchmarkProbe;
-
-import '../foucs/util.dart' show ElFocusReason, ElFocusUtil;
-import '../event/event.dart' show ElEventDetails, ElGestureDetails, EventFocusTarget;
-
-import '../keep_focus.dart' show KeepFocusScope;
-import '../style/internal/content.dart';
-
+import '../event/event.dart' show ElEventDetails, ElFocusReason, ElGestureDetails, EventFocusTarget;
+import '../focus/keep_focus.dart' show KeepFocusScope;
 import '../render/element_host.dart';
 import '../render/view.dart';
 import '../semantics/frame.dart';
-import '../semantics.dart' show declaresSiblingBlocking;
-import '../style/style.dart' show ElStyle;
+import '../semantics/semantics.dart' show declaresSiblingBlocking;
 import '../style/cascade/spec.dart';
-import '../style/state/state.dart';
 import '../style/dependency_scope.dart';
-import '../index.dart' show ElView;
+import '../style/internal/benchmark_probe.dart' show BenchmarkProbe;
+import '../style/internal/content.dart';
+import '../style/state/state.dart';
+import '../style/style.dart' show ElStyle;
+import '../view.dart' show ElView;
 import 'content_binding.dart';
 
-part 'focus.dart';
-part 'focus_indicator.dart';
+part '../focus/binding.dart';
+part '../focus/indicator.dart';
+part '../focus/origin.dart';
 
 /// ElView 的 Element：负责渲染树挂载、样式/事件推送与最小焦点集成。
 ///
 /// 焦点只做三件事：把节点挂到最近的 Flutter [Focus]（无则根 scope）、把
 /// 三态（focus / focusWithin / focusVisible）同步给渲染层、转发指针聚焦与
 /// 键盘回调。Tab/方向键遍历、焦点恢复、区域归属一律交给 Flutter。
+@internal
 class ElViewElement extends RenderObjectElement implements ContentElementHost, RenderElementHost {
   /// 为 [ElView] 创建元素，并按声明管理内容、样式依赖与焦点。
   ElViewElement(ElView super.widget);
@@ -50,7 +48,7 @@ class ElViewElement extends RenderObjectElement implements ContentElementHost, R
   bool _deactivated = false;
 
   /// 元素是否处于活动树；失活后不能再做祖先查找，延迟回调须先检查。挂载过程中视为活动。
-  bool get isActiveInTree => !_deactivated;
+  bool get _isActiveInTree => !_deactivated;
 
   ElView get _view => widget as ElView;
   ElRenderView get _renderView => renderObject as ElRenderView;

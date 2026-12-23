@@ -3535,6 +3535,57 @@ void _shadowExtensionTests() {
   ];
 
   group('分层阴影', () {
+    testWidgets('背景滤镜只裁背景，外阴影不被裁掉也不透进半透明盒子', (tester) async {
+      const key = ValueKey('backdrop-shadow');
+      Future<ByteData> raster({BorderRadius? radius, CustomClipper<Path>? clipPath}) async {
+        await tester.pumpWidget(
+          _viewport(
+            RepaintBoundary(
+              key: key,
+              child: ElView(
+                style: const ElStyle(width: 100, height: 100, bgColor: Color(0xffffffff), alignment: Alignment.center),
+                child: ElView(
+                  style: ElStyle(
+                    width: 60,
+                    height: 60,
+                    borderRadius: radius,
+                    clipPath: clipPath,
+                    backdropFilter: const ElFilter(invert: 1),
+                    bgColor: const Color(0x80ffffff),
+                    boxShadow: const [BoxShadow(color: Color(0xffff0000), offset: Offset(0, 8))],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+        return (await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          try {
+            return await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          } finally {
+            image.dispose();
+          }
+        }))!;
+      }
+
+      var pixels = await raster(radius: BorderRadius.circular(12));
+      int pixel(int x, int y) => pixels.getUint32((y * 100 + x) * 4);
+      expect(pixel(50, 84), 0xff0000ff, reason: '盒外可见红色投影');
+      expect(pixel(50, 50), 0x808080ff, reason: '反色后的黑底只叠加半透明白色');
+      expect(pixel(21, 21), 0xffffffff, reason: '圆角外不应用背景滤镜');
+
+      pixels = await raster(clipPath: const ShapeBorderClipper(shape: CircleBorder()));
+      expect(pixel(50, 84), 0xffffffff, reason: '显式 clipPath 仍裁剪整盒');
+      expect(pixel(50, 50), 0x808080ff);
+
+      pixels = await raster();
+      expect(pixel(50, 84), 0xff0000ff);
+      expect(pixel(50, 50), 0x808080ff);
+      expect(pixel(21, 21), 0x808080ff, reason: '切换为直角后不残留圆形裁剪');
+    });
+
     test('复制、缩放与插值保留内阴影，外层只绘制普通盒阴影', () {
       const inner = ElBoxShadow(inset: true, blurRadius: 4, offset: Offset(0, 2));
       final outer = inner.copyWith(inset: false);

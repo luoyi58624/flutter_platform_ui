@@ -6,15 +6,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
-import '../foucs/util.dart' show ElFocusReason;
 import '../style/internal/benchmark_probe.dart';
-
 import 'browser_context_menu.dart' if (dart.library.js_interop) 'browser_context_menu_web.dart';
-
-import 'event.dart';
-
 import 'drag_pointer_lock.dart';
-
+import 'event.dart';
 import 'shape.dart';
 
 part 'tap.dart';

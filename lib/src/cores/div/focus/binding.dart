@@ -1,4 +1,4 @@
-part of 'element.dart';
+part of '../element/element.dart';
 
 /// 焦点来源判定与焦点对象的创建、更换、释放。
 extension _FocusSources on ElViewElement {
@@ -60,7 +60,7 @@ extension _FocusSources on ElViewElement {
     if (_didAutofocus ||
         !_view.autofocus ||
         focus == null ||
-        !isActiveInTree ||
+        !_isActiveInTree ||
         _renderView.disabled ||
         !focus.node.canRequestFocus) {
       return;
@@ -172,7 +172,7 @@ final class _ViewFocus implements EventFocusTarget {
     final disabled = _render.disabled;
     _applyNodeState(interactive: interactive, disabled: disabled);
     if (disabled && node.hasFocus) {
-      ElFocusUtil.markReason(node, ElFocusReason.lifecycle);
+      _FocusOrigin.markReason(node, ElFocusReason.lifecycle);
       node.unfocus();
     }
     acceptsPointer = interactive && !disabled;
@@ -303,7 +303,7 @@ final class _ViewFocus implements EventFocusTarget {
     _pendingGlobalPosition = globalPosition;
     _pendingLocalPosition = localPosition;
     _render.rememberFocusEventPosition(globalPosition, localPosition);
-    ElFocusUtil.markReason(node, ElFocusReason.pointer);
+    _FocusOrigin.markReason(node, ElFocusReason.pointer);
     node.requestFocus();
     if (alreadyPrimary) syncRender(force: true);
   }
@@ -365,7 +365,7 @@ final class _ViewFocus implements EventFocusTarget {
   void _handleFocusChange() => syncRender();
 
   bool get _canSyncRender {
-    if (!element.mounted || !element.isActiveInTree || !_render.attached) return false;
+    if (!element.mounted || !element._isActiveInTree || !_render.attached) return false;
     var disposed = false;
     assert(() {
       disposed = _render.debugDisposed == true;
@@ -394,13 +394,13 @@ final class _ViewFocus implements EventFocusTarget {
       _pendingLocalPosition = null;
       // force 视觉同步可能发生在 requestFocus 已排队、但目标尚未成为 primary
       // 的同一次 pointer down 内；此时不能提前消费目标节点的 reason。
-      final markedReason = primary ? ElFocusUtil.takeReason(node) : null;
+      final markedReason = primary ? _FocusOrigin.takeReason(node) : null;
       // 没有显式 reason 时，靠「导航键仍按下」把 Flutter 的遍历/快捷键换焦
       // 归因为 keyboard；其余无来源的焦点变化是程序化恢复。
       final reason =
           markedReason ??
           (primaryChanged
-              ? (ElFocusUtil.keyboardNavigationInFlight ? ElFocusReason.keyboard : ElFocusReason.programmatic)
+              ? (_FocusOrigin.keyboardNavigationInFlight ? ElFocusReason.keyboard : ElFocusReason.programmatic)
               : ElFocusReason.lifecycle);
       // focus-visible 只认「本次聚焦来源」，不看全局 highlightMode（桌面恒为
       // traditional）。已有环位在 force 重同步时保留，指针/触摸才收起。
@@ -430,7 +430,7 @@ final class _ViewFocus implements EventFocusTarget {
   /// 摘下节点并把渲染层退回零焦点状态；[reparentDescendants] 为 false 时不再上提后代（卸载）。
   void dispose({bool reparentDescendants = true}) {
     if (node.hasFocus) {
-      ElFocusUtil.markReason(node, ElFocusReason.lifecycle);
+      _FocusOrigin.markReason(node, ElFocusReason.lifecycle);
       // 与 Flutter FocusAttachment.detach 同口径：节点销毁时把焦点交回该 scope
       // 里上一个持焦项；默认的 scope disposition 会清空整条焦点历史，弹层内容
       // 卸载后焦点只能停在 scope 上，无法自然回落。

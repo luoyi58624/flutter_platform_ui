@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart' show internal;
 
-import '../../official_widgets.dart';
-
-import 'render/view.dart' show ViewStateRenderAccess;
-import 'style/dependency_scope.dart' show StyleDependencyScope;
-import 'style/state/state.dart';
-
-import 'style/style.dart';
+import '../../../official_widgets.dart';
+import '../render/view.dart' show ViewStateRenderAccess;
+import 'dependency_scope.dart' show StyleDependencyScope;
+import 'state/state.dart' show ViewState;
+import 'style.dart' show ElStyle;
 
 /// 由 `ElView.of(context)` 获取的只读样式上下文，按读取的状态与变量订阅变化。
 final class ElStyleContext {
@@ -30,8 +28,7 @@ final class ElStyleContext {
   T? getVar<T extends Object>(Object key) {
     final access = StyleDependencyScope.maybeHostOf(_context);
     if (access == null) return null;
-    access.ensureVarsBuildDependents().register(_context as Element, key);
-    final value = access.internalVars[key];
+    final value = access.readVariableForBuild(_context as Element, key);
     if (value == null) return null;
     if (value is T) return value;
     if (T == double && value is int) return value.toDouble() as T;

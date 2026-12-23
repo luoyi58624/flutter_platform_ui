@@ -2,9 +2,15 @@
 
 盒模型、文本、样式、事件和语义的基础宿主。导入 `package:base_ui/base_ui.dart`。
 
-视图及其渲染、文本、事件和样式实现归属本目录，内容模块、位图与探针位于 `style/internal/`。元素 `ElViewElement`、渲染对象 `ElRenderView`、解析结果 `ElResolvedStyle` 及其字段类型、长度值 `ElDimension` 从 `views.dart` 公开导出；其余内部实现由调用方直接导入所属库，不经 `internal.dart` 转导。
+## 公开入口与内部实现
 
-[ElView](index.dart) · [样式声明](style/style.dart) · [事件声明](event/event.dart) · [semantics.dart](semantics.dart) · [style_context.dart](style_context.dart)
+[模块入口](index.dart) 只写 `export … show`。它是本模块公开名称的唯一清单，经过 [cores](../index.dart)
+转导到 [base_ui.dart](../../../base_ui.dart)。**不根据类名前缀判断是否公开**。新增声明或扩展不会自动成为包 API。
+
+- [视图](view.dart) 声明 Widget，业务侧用 `ElView.of(context)` 读取[样式上下文](style/context.dart)，不直接管理样式依赖。
+- [样式](style/style.dart)、[环境](style/environment/)、[事件](event/event.dart)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。焦点事件通过 `ElFocusReason` 报告来源，来源标记由 Element 维护。
+- 自绘组件通过 [ElViewRenderObserver](render/observer.dart) 观察样式和交互。需要读取渲染结果时使用 `ElRenderView.committedResolvedStyle`。
+- Element、布局参照、变量订阅、绘制控制器和测试探针属于实现细节。同库使用的实现以 `_` 开头；跨库协作直接导入定义文件，不通过公开入口转发。测试专用的渲染扩展只在测试中导入。
 
 ## 内容与盒模型
 
@@ -269,7 +275,7 @@ ElView(
 
 ## 主题与断点作用域
 
-[theme_mode.dart](theme_mode.dart) · [breakpoint.dart](breakpoint.dart)
+[theme_mode.dart](style/environment/theme_mode.dart) · [breakpoint.dart](style/environment/breakpoint.dart)
 
 ```dart
 ElThemeMode(
@@ -538,7 +544,7 @@ flowchart TD
     I --> J[DamageRouter]
     J --> K[Layout / Paint / Semantics]
     J --> L[InheritancePropagator]
-    B --> M[PaintController / TextEngine / EventDispatcher]
+    B --> M[_PaintController / TextEngine / EventDispatcher]
     I --> M
 ```
 
@@ -702,7 +708,7 @@ if (FieldMask.and(changedMask, paintAffectingMask).isNotEmpty) {
 
 ### 7.1 OP 位图与零装饰直通
 
-`PaintController.classifyPaintOps()` 将最终盒装饰转换为背景、圆角、边框、阴影、渐变、滤镜等绘制 OP 位。解析 Box 引用不变时复用分类结果。`ElRenderView.paint()` 对无装饰 Box 保存 `_zeroPaintOpsFor`，命中后直接绘制内容，无需创建 PaintController。
+`_PaintController.classifyPaintOps()` 将最终盒装饰转换为背景、圆角、边框、阴影、渐变、滤镜等绘制 OP 位。解析 Box 引用不变时复用分类结果。`ElRenderView.paint()` 对无装饰 Box 保存 `_zeroPaintOpsFor`，命中后直接绘制内容，无需创建 `_PaintController`。
 
 ### 7.2 纯色矩形快速路径
 
@@ -731,11 +737,11 @@ if (bits == _opBg) {
 
 ## 8. 按需分配、交互与焦点
 
-**源码：** `render/view.dart`、`element/focus.dart`、`element/focus_indicator.dart`、`event/dispatcher.dart`、`event/pointer_route.dart`、`render/hit_bounds.dart`。
+**源码：** `render/view.dart`、`focus/binding.dart`、`focus/indicator.dart`、`event/dispatcher.dart`、`event/pointer_route.dart`、`render/hit_bounds.dart`。
 
 | 对象或资源 | 分配或登记时机 |
 | --- | --- |
-| PaintController | 有实际盒装饰绘制需求 |
+| `_PaintController` | 有实际盒装饰绘制需求 |
 | TextEngine / 文本协作体 | 需要内部文本或图标等内容处理 |
 | EventDispatcher | 存在相应事件或状态需求 |
 | StyleAnimationDriver | 通过过渡需求门控 |

@@ -10,9 +10,10 @@ import 'package:flutter/services.dart';
 import '../../components/index.dart' show ElComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart';
-import '../div/keep_focus.dart' show KeepFocusScope;
+import '../div/focus/keep_focus.dart' show KeepFocusScope;
 import '../div/render/view.dart' show ElRenderView, ViewStateRenderAccess;
 import '../div/style/cascade/tick.dart' show CascadeTick;
+import '../div/style/dependency_scope.dart' show StyleDependencyScope;
 import '../scroll/index.dart' show ElScroll, ElSliverList, ElSliverRecyclerController;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 import '../selection/core/core.dart'

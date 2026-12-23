@@ -1,4 +1,4 @@
-part of 'element.dart';
+part of '../element/element.dart';
 
 /// 焦点环的全局登记：按视图分桶记录亮环节点，指针按下或切到触摸模式时统一收环。
 abstract final class _FocusRing {
@@ -13,7 +13,7 @@ abstract final class _FocusRing {
   /// 焦点事件与 focused / focusWithin 语义与本判定无关。
   static bool visibleForReason(ElFocusReason reason) => switch (reason) {
     ElFocusReason.keyboard => true,
-    ElFocusReason.programmatic => ElFocusUtil.keyboardNavigationInFlight,
+    ElFocusReason.programmatic => _FocusOrigin.keyboardNavigationInFlight,
     ElFocusReason.pointer => false,
     ElFocusReason.lifecycle => false,
   };

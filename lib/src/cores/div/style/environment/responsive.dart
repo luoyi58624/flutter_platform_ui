@@ -1,14 +1,13 @@
 import '../../../../official_widgets.dart' show BuildContext;
 
-import '../../breakpoint.dart' show ElBreakpoint;
-import '../style.dart';
-import '../../theme_mode.dart' show ElThemeMode;
 import '../cascade/spec.dart' show StyleSpec;
-import '../state/state.dart';
+import '../state/state.dart' show ViewState;
+import '../style.dart' show ElStyle;
+import 'breakpoint.dart' show ElBreakpoint;
+import 'theme_mode.dart' show ElThemeMode;
 
 /// 响应式状态掩码，随枚举位次生成，避免与交互状态串位。
-
-final int responsiveStateMask =
+final int _responsiveStateMask =
     (1 << ViewState.xs.index) |
     (1 << ViewState.sm.index) |
     (1 << ViewState.md.index) |
@@ -16,7 +15,7 @@ final int responsiveStateMask =
     (1 << ViewState.xl.index);
 
 /// 由主题与断点作用域提供的状态位。
-final int environmentStateMask = (1 << ViewState.dark.index) | responsiveStateMask;
+final int environmentStateMask = (1 << ViewState.dark.index) | _responsiveStateMask;
 
 /// 明暗与断点等环境状态位的读取入口。
 abstract final class EnvironmentStates {

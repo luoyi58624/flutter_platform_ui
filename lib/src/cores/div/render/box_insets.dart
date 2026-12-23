@@ -1,9 +1,7 @@
 part of 'view.dart';
 
 /// 盒内外边距与 intrinsic 测量共用的几何规则。
-class BoxInsets {
-  const BoxInsets._();
-
+abstract final class _BoxInsets {
   /// padding 不含边框，边框只参与绘制。
   static EdgeInsets outerInsets(ElResolvedStyle style) =>
       style.box.padding?.resolve(style.inheritedBox.direction ?? TextDirection.ltr) ?? EdgeInsets.zero;
@@ -42,8 +40,8 @@ class _BoxLayout {
     bool ignorePadding = false,
   }) {
     final box = resolved.box;
-    final margin = BoxInsets.marginInsets(resolved);
-    final padding = ignorePadding ? EdgeInsets.zero : BoxInsets.outerInsets(resolved);
+    final margin = _BoxInsets.marginInsets(resolved);
+    final padding = ignorePadding ? EdgeInsets.zero : _BoxInsets.outerInsets(resolved);
     final constraints = margin == EdgeInsets.zero ? parent : parent.deflate(margin);
     final aw = availableWidth(constraints.maxWidth);
     final ah = availableHeight(constraints.maxHeight);

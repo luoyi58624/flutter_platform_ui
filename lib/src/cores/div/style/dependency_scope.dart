@@ -1,14 +1,18 @@
+import 'package:flutter/foundation.dart' show internal;
+
 import '../../../official_widgets.dart';
 
 import '../render/view.dart' show ElRenderView, ViewStateRenderAccess;
 
 /// build 依赖源在读者离树时释放对应登记。
+@internal
 abstract interface class BuildDependencySource {
   /// 移除读者，不要求源值再次变化。
   void removeBuildDependent(Element dependent);
 }
 
 /// 借框架生命周期清理样式订阅，不参与文本排版或渲染。
+@internal
 class StyleDependencyScope extends InheritedTheme {
   const StyleDependencyScope({super.key, required this.host, required super.child});
 

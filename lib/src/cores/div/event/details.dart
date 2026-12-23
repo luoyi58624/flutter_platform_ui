@@ -282,6 +282,9 @@ class ElKeyEventDetails(@override final KeyEvent originalEvent) extends ElEventD
   Duration get timeStamp => originalEvent.timeStamp;
 }
 
+/// [ElFocusEventDetails.focusReason] 表示焦点变化的来源。
+enum ElFocusReason { programmatic, pointer, keyboard, lifecycle }
+
 /// 焦点变化及触发该变化的来源。
 class ElFocusEventDetails({
   required super.globalPosition,

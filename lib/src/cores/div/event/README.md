@@ -15,7 +15,7 @@ One `EventDispatcher` per participating render host. One `_Route` per active poi
 | [tap.dart](tap.dart) | Route-local tap candidates and long-press deadlines. Host-local press feedback and multi-tap history. |
 | [drag.dart](drag.dart) | Route-local candidates, axis lock and fling recovery. One active `_Drag` per host. |
 | [scale.dart](scale.dart) | Each route tracks members. Each host combines pointer positions in `_ScaleState.points`. |
-| [keyboard.dart](keyboard.dart) | Key repeat, activation-key pairing and focus bubbling. FocusNode integration lives in [../element/focus.dart](../element/focus.dart). |
+| [keyboard.dart](keyboard.dart) | Key repeat, activation-key pairing and focus bubbling. FocusNode integration lives in [../focus/binding.dart](../focus/binding.dart). |
 
 ## Pointer execution order
 
@@ -35,7 +35,7 @@ One `EventDispatcher` per participating render host. One `_Route` per active poi
 | PointerDown / PanZoomStart | Exclude them from the entire pointer sequence. |
 | PointerMove / PanZoomUpdate | Skip this input and its derived updates. Future moves can resume. Never add skipped displacement back at release. |
 | PointerUp | Drop hosts that missed Up and cancel their participating interactions. |
-| TapDown / other button Down | Block that button's remaining tap phases, including long press and outer feedback for the primary button. Preserve raw and drag participation. [ElStopPropagation](../stop_propagation.dart) uses primary TapDown. |
+| TapDown / other button Down | Block that button's remaining tap phases, including long press and outer feedback for the primary button. Preserve raw and drag participation. [ElStopPropagation](stop_propagation.dart) uses primary TapDown. |
 | TapUp / Tap | Stopped Up cancels remaining eligible outer taps. Stopped Tap only cuts the current final traversal. |
 | DoubleTapDown / TripleTapDown | Suppress the matching outer multi-tap completion for this round. |
 | DragDown / DragStart | Block outer drag candidates for this pointer, including re-registration. Stopped Start also cancels already driven outer drags. |

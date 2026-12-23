@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ClipOp;
 
 import 'package:flutter/rendering.dart';
 
@@ -19,13 +20,14 @@ class ViewBoxPainter {
   static RRect resolveContentRRect(Rect outer, BorderRadius? radius) =>
       radius == null ? RRect.fromRectAndCorners(outer) : radius.toRRect(outer);
 
-  /// 按原声明顺序绘制盒内或盒外阴影，只有实际内阴影才保存并裁剪 Canvas。
+  /// 按原声明顺序绘制盒内或盒外阴影。[excludeInterior] 让外阴影避开非实色背景下的盒内区域。
   /// 正 offset 向同方向移动内阴影的孔，因此阴影留在相反内边缘。
   static void paintShadows(
     Canvas canvas, {
     required RRect outerRRect,
     required List<BoxShadow> shadows,
     required bool inset,
+    bool excludeInterior = false,
     double scale = 1,
   }) {
     var clipped = false;
@@ -37,7 +39,23 @@ class ViewBoxPainter {
       if (paint.color.a == 0) continue;
       final shape = _shadowRRect(base, shadow, inset: inset);
       if (!inset) {
-        if (!shape.isEmpty) canvas.drawRRect(shape, paint);
+        if (shape.isEmpty) continue;
+        if (excludeInterior && !clipped) {
+          // 全部外阴影共享一次反向裁剪，挖掉原盒而非偏移、扩散后的阴影形状。
+          canvas.save();
+          if (contentRRectHasRadius(base)) {
+            canvas.clipPath(
+              Path()
+                ..fillType = PathFillType.evenOdd
+                ..addRect(Rect.largest)
+                ..addRRect(base),
+            );
+          } else {
+            canvas.clipRect(base.outerRect, clipOp: ClipOp.difference);
+          }
+          clipped = true;
+        }
+        canvas.drawRRect(shape, paint);
         continue;
       }
       if (!clipped) {

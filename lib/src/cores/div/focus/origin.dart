@@ -1,49 +1,7 @@
-import 'package:flutter/rendering.dart' show RenderOffstage;
-import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
+part of '../element/element.dart';
 
-import '../../../official_widgets.dart';
-
-/// 焦点变化的来源。
-enum ElFocusReason { programmatic, pointer, keyboard, lifecycle }
-
-/// UI 内部共用的焦点请求、可见性检查与焦点原因传递工具。
-class ElFocusUtil {
-  ElFocusUtil._();
-
-  /// 请求焦点、立即提交挂起的焦点变更，并把目标滚动到可见区域。
-  ///
-  /// 同步提交后，菜单等调用方才能立即读取本次请求后的焦点状态。
-  static void requestFocus(FocusNode node) {
-    node.requestFocus();
-    FocusManager.instance.applyFocusChangesIfNeeded();
-    final focusContext = node.context;
-    if (focusContext == null) return;
-    final renderObject = focusContext.findRenderObject();
-    if (renderObject == null) return;
-    renderObject.showOnScreen(duration: Duration.zero);
-  }
-
-  /// 检查节点能否请求焦点且仍位于已挂载、非 Offstage 的渲染分支。
-  static bool isVisible(FocusNode node) {
-    if (!node.canRequestFocus) return false;
-    final context = node.context;
-    if (context == null || !context.mounted) return false;
-    var active = true;
-    assert(() {
-      if (context is Element) active = context.debugIsActive;
-      return true;
-    }());
-    if (!active) return false;
-    final renderObject = context.findRenderObject();
-    if (renderObject == null || !renderObject.attached) return false;
-    RenderObject? current = renderObject;
-    while (current != null) {
-      if (current is RenderOffstage && current.offstage) return false;
-      current = current.parent;
-    }
-    return true;
-  }
-
+/// 记录单次焦点请求的来源，供 Element 和焦点环共享，不向业务层开放标记接口。
+abstract final class _FocusOrigin {
   /// 会发起「键盘导航」的按键：遍历键 + F10（菜单栏键盘模式）。
   ///
   /// 只认这些键，才符合 CSS `:focus-visible`：Tab / Shift+Tab / 方向键 / Home /

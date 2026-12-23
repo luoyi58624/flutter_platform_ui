@@ -1,9 +1,9 @@
 part of 'view.dart';
 
 /// 按样式编排盒装饰绘制，并管理图片订阅和合成图层的生命周期。
-class PaintController {
+class _PaintController {
   /// 创建。
-  PaintController(this._host) {
+  _PaintController(this._host) {
     assert(() {
       BenchmarkProbe.paintControllerInstantiateCount++;
       return true;
@@ -46,17 +46,8 @@ class PaintController {
   DecorationImagePainter? _bgImagePainter;
   DecorationImage? _bgImagePainterFor;
 
-  /// 测试观察：当前 backgroundImage painter 持有的 image 引用（identity 用于不变量验证）。
-  DecorationImage? get bgImagePainterFor => _bgImagePainterFor;
-
-  /// 测试观察：当前 backgroundImage painter 实例（identity 用于跨 frame 复用验证）。
-  Object? get bgImagePainter => _bgImagePainter;
-
   /// 统一虚线 / 点线边框的几何缓存；只有声明这类边框的节点才持有，形态迁出即释放。
   DashPathCache? _borderDash;
-
-  /// 测试观察：当前持有的虚线边框几何缓存。
-  Object? get borderDashCacheForTest => _borderDash;
 
   /// dispose 资源（host.dispose 内调）。
   void dispose() {
@@ -108,7 +99,7 @@ class PaintController {
 
   /// 测试观察：op 位分类真正重扫字段的次数（identity 缓存命中不计入）。
   /// 仅 debug（assert 开）模式下有效。
-  int paintShapeClassifyCountForTest = 0;
+  int _paintShapeClassifyCount = 0;
 
   /// 最终解析 box → 绘制 op 位。纯结构函数，宿主的零 op 直通路径也用它
   /// 判定「该不该为 paint 编排分配控制器」。
@@ -162,14 +153,14 @@ class PaintController {
       // 虚线几何缓存随边框形态走：同样只在 box 换代时判定，稳态绘制不付成本。
       _borderDash = _usesDashedUniformBorder(box.border) ? (_borderDash ?? DashPathCache()) : null;
       assert(() {
-        paintShapeClassifyCountForTest++;
+        _paintShapeClassifyCount++;
         return true;
       }());
     }
 
     // 没有盒绘制操作，或唯一的透明度已混入内容前景色，直接绘制内容。
     if (bits == 0 || (bits == _opOpacity && _host.contentAlpha(resolved) < 255)) {
-      _host.paintContent(context, offset);
+      _host._paintContent(context, offset);
       return;
     }
 
@@ -183,7 +174,7 @@ class PaintController {
     // 并按本次绘制的输入构建几何。
     if (bits == _opBg) {
       context.canvas.drawRect(outerRect, _solidColorPaint..color = box.bgColor!);
-      _host.paintContent(context, offset);
+      _host._paintContent(context, offset);
       return;
     }
 
@@ -210,8 +201,7 @@ class PaintController {
       return;
     }
 
-    // 包裹层路径：filter（最外）→ backdropFilter → transform / opacity →
-    // clipper → 盒装饰。只有声明这些字段的节点才走到这里，包裹成本随声明走。
+    // 包裹层路径：filter（最外）→ transform / opacity → clipper → 背景滤镜和盒装饰。
     // 内层盒装饰与直发路径共用 [_emitBoxOps]。
     void paintAll(PaintingContext ctx, Offset off) {
       if (alpha == 0) return;
@@ -237,36 +227,6 @@ class PaintController {
       }
     }
 
-    void paintWithBackdrop(PaintingContext ctx, Offset off) {
-      final backdrop = (bits & _opBackdrop) != 0 ? box.backdropFilter!.resolveToImageFilter() : null;
-      if (backdrop == null) {
-        paintAll(ctx, off);
-        return;
-      }
-      final backdropHandle = _backdropLayerHandle ??= LayerHandle<BackdropFilterLayer>();
-      backdropHandle.layer ??= BackdropFilterLayer(filter: backdrop);
-      backdropHandle.layer!.filter = backdrop;
-      // 背景滤镜的采样必须由合成裁剪层约束，不能只裁 canvas。
-      final size = _host._paintBoxSize;
-      final bounds = Offset.zero & size;
-      final radius = ViewBoxPainter.effectiveBorderRadius(
-        box,
-        textDirection: _host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
-      );
-      final Object clip = box.clipPath?.getClip(size) ?? radius?.toRRect(bounds) ?? bounds;
-      final clipHandle = _backdropClipLayerHandle ??= LayerHandle<ContainerLayer>();
-      clipHandle.layer = _pushClip(
-        ctx,
-        off,
-        bounds,
-        clip,
-        (innerCtx, innerOff) => innerCtx.pushLayer(backdropHandle.layer!, paintAll, innerOff),
-        compositing: true,
-        behavior: clip is Rect ? Clip.hardEdge : Clip.antiAlias,
-        oldLayer: clipHandle.layer,
-      );
-    }
-
     final selfFilter = (bits & _opFilter) != 0 ? box.filter!.resolveToImageFilter() : null;
     if (selfFilter != null) {
       // CSS filter 语义：作用于节点全部视觉（含 shadow / outline / children），
@@ -274,9 +234,9 @@ class PaintController {
       final handle = _filterLayerHandle ??= LayerHandle<ImageFilterLayer>();
       handle.layer ??= ImageFilterLayer(imageFilter: selfFilter);
       handle.layer!.imageFilter = selfFilter;
-      context.pushLayer(handle.layer!, paintWithBackdrop, boxOffset);
+      context.pushLayer(handle.layer!, paintAll, boxOffset);
     } else {
-      paintWithBackdrop(context, boxOffset);
+      paintAll(context, boxOffset);
     }
   }
 
@@ -302,7 +262,34 @@ class PaintController {
     });
   }
 
-  /// 盒装饰十步发射 —— 严格对齐 CSS Backgrounds & Borders L3 §3.10：
+  /// 裁剪只限制背景滤镜的输出。盒装饰与内容在其后独立绘制，允许外阴影、轮廓和子项溢出。
+  void _paintBackdrop(PaintingContext context, ElResolvedBox box, _BoxGeometry geometry) {
+    final filter = box.backdropFilter!.resolveToImageFilter();
+    if (filter == null) return;
+    final handle = _backdropLayerHandle ??= LayerHandle<BackdropFilterLayer>();
+    final layer = handle.layer ??= BackdropFilterLayer(filter: filter);
+    layer.filter = filter;
+    // 显式 clipPath 已通过 _emitWithClipper 为整盒建立合成裁剪层。
+    if (box.clipPath != null) {
+      _backdropClipLayerHandle?.layer = null;
+      context.addLayer(layer);
+      return;
+    }
+    final clipHandle = _backdropClipLayerHandle ??= LayerHandle<ContainerLayer>();
+    final rounded = ViewBoxPainter.contentRRectHasRadius(geometry.contentRRect);
+    clipHandle.layer = _pushClip(
+      context,
+      Offset.zero,
+      geometry.outer,
+      rounded ? geometry.contentRRect : geometry.outer,
+      (ctx, _) => ctx.addLayer(layer),
+      compositing: true,
+      behavior: rounded ? Clip.antiAlias : Clip.hardEdge,
+      oldLayer: clipHandle.layer,
+    );
+  }
+
+  /// 背景滤镜之后的盒装饰绘制顺序：
   /// 1. **shadows (outset)** — 沿 outer RRect 偏移 + spread
   /// 2. **bgColor** — CSS 强制最底
   /// 3. **backgroundImage** — DecorationImage，在 content RRect 内
@@ -313,6 +300,7 @@ class PaintController {
   /// 9. **border** — 沿盒边缘中心线直绘，**不被 #6 clip 裁**
   /// 10. **outline** — 轮廓最后绘制，同不被 #6 裁；customClipper 会裁
   void _emitBoxOps(PaintingContext context, Offset childOffset, int bits, ElResolvedBox box, _BoxGeometry geometry) {
+    if ((bits & _opBackdrop) != 0) _paintBackdrop(context, box, geometry);
     final scale = (bits & (_opShadow | _opBorder | _opOutline)) == 0 ? 1.0 : _decorationScale;
     if ((bits & _opShadow) != 0) {
       ViewBoxPainter.paintShadows(
@@ -320,6 +308,7 @@ class PaintController {
         outerRRect: geometry.contentRRect,
         shadows: box.boxShadow!,
         inset: false,
+        excludeInterior: box.bgColor?.a != 1,
         scale: scale,
       );
     }
@@ -370,12 +359,12 @@ class PaintController {
         (geometry.radius != null && geometry.radius != BorderRadius.zero)
             ? geometry.contentRRect
             : geometry.contentRRect.outerRect,
-        (ctx, _) => _host.paintContent(ctx, childOffset),
+        (ctx, _) => _host._paintContent(ctx, childOffset),
         compositing: _host.needsCompositing,
         behavior: box.clipBehavior!,
       );
     } else {
-      _host.paintContent(context, childOffset);
+      _host._paintContent(context, childOffset);
     }
     if ((bits & _opBorder) != 0) {
       ViewBoxPainter.paintBorder(

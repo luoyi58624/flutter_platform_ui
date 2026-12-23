@@ -9,6 +9,17 @@ Iterable<File> _sources(String path) =>
         .where((file) => file.path.endsWith('.dart'));
 
 void main() {
+  test('视图和编辑器入口只通过 show 列出公开名称，不依赖命名前缀', () {
+    final directive = RegExp(r'''^export\s+['"][^'"]+['"]\s+show\s+\w+(?:\s*,\s*\w+)*$''');
+    for (final module in ['div', 'editable']) {
+      final file = File('lib/src/cores/$module/index.dart');
+      final source = file.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
+      final statements = source.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty && s != 'library');
+      expect(statements, isNotEmpty, reason: file.path);
+      expect(statements, everyElement(matches(directive)), reason: file.path);
+    }
+  });
+
   test('源码、示例和测试统一通过仓库的组件入口导入 Widget', () {
     final direct = RegExp(
       r'''^\s*(import|export)\s+['"]package:flutter/(?:widgets\.dart|material\.dart|cupertino\.dart|src/widgets/)''',

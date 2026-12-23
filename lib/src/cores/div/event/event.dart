@@ -8,7 +8,6 @@ import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElFieldGenerator, ElMergeModel, ElModelGenerator;
 
 import 'shape.dart';
-import '../foucs/util.dart' show ElFocusReason;
 
 part 'event.g.dart';
 part 'details.dart';

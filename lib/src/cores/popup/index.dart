@@ -9,10 +9,16 @@ import 'package:flutter/services.dart';
 
 import '../../official_widgets.dart';
 import '../../utils/haptics.dart' show ElTouchHaptics;
-import '../div/event/event.dart'
-    show ElEvent, ElEventConfig, ElKeyEventDetails, ElGestureDetails, ElPointerEventDetails;
-import '../div/index.dart' show ElView, ElStyle;
-import '../div/semantics.dart' show ElSemantics;
+import '../div/index.dart'
+    show
+        ElEvent,
+        ElEventConfig,
+        ElGestureDetails,
+        ElKeyEventDetails,
+        ElPointerEventDetails,
+        ElSemantics,
+        ElStyle,
+        ElView;
 import '../selection/core/boundary.dart' show SelectionBarrier;
 import 'geometry.dart' show ElPopupGeometry;
 import 'hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;

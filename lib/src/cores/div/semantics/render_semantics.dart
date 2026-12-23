@@ -2,7 +2,7 @@ import 'dart:ui' show TextDirection;
 
 import 'package:flutter/rendering.dart' show RenderSemanticsAnnotations, SemanticsConfiguration;
 
-import '../semantics.dart';
+import 'semantics.dart';
 
 /// ElView 语义配置：复用官方属性与动作映射，叠加焦点和语义树策略。
 abstract final class ViewSemanticsConfiguration {
