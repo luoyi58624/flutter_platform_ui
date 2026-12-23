@@ -3,9 +3,22 @@
 `ElEditableView` 是无默认外观、可以直接挂载的可编辑视图；公开的 `ElEditableViewState`
 持有正文、选区、组字和撤销历史，通过 `GlobalKey` 调用编辑操作。
 `initialText` 只在首次创建 State 时读取，后续重建不会覆盖正在编辑的内容。
-`index.dart` 是库入口，`view.dart` 与 `state.dart` 通过 `part` 共享实现。
 
-外部可直接使用 `ElEditableView`，也可以通过子类覆写 `createDocument` 以支持分段存储。输入规则和光标样式从本目录的 `index.dart` 公开。
+## 公开入口
+
+业务代码导入 `package:base_ui/base_ui.dart`。本目录的 [index.dart](index.dart) 只用 `export … show` 列出公开名称：
+
+| 来源 | 公开 API |
+| --- | --- |
+| [view.dart](view.dart) | `ElEditableView`、`ElEditableViewState`、`EditableInputRules` |
+| [caret/style.dart](caret/style.dart) | `ElCaretStyle`、`ElCaretBlink` |
+| [input/ime_window.dart](input/ime_window.dart) | `editableImeMaxCodeUnits` |
+| [rendering/inline.dart](rendering/inline.dart) | `EditableInlineRules` |
+| [rendering/line.dart](rendering/line.dart) | `EditableSpanBuilder` |
+
+文档、缓冲区和渲染对象不从入口导出。库内的编辑器可以覆写 `createDocument` 接入分段存储。
+
+## 视图与交互
 
 根视图解析 padding 后固定移交给正文，不提供切换间距归属的覆写开关。`resolveContentPadding` 只调整正文留白。单行不装配滚动条；多行滚动条统一包在整个编辑根外层，正文 padding、附属槽位和清除按钮都不能缩小轨道。根保留主题、状态与过渡解析，布局与 intrinsic 不再在滚动层外内缩。
 
@@ -48,18 +61,20 @@ Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，�
 
 | 目录 | 职责 | 文件 |
 | --- | --- | --- |
-| `document/` | 文档接口、文本修改、选区存储、组字和撤销历史 | `document.dart`、`edit_buffer.dart` |
-| `input/` | 键盘、指针、平台输入法、输入几何及编辑命令 | `keyboard.dart`、`pointer.dart`、`ime.dart`、`geometry.dart`、`actions.dart` |
-| `selection/` | 接入公共选择会话、内容导航及外层文档选择 | `backend.dart`、`navigation.dart`、`selection.dart` |
+| 根目录 | 公开入口、组件声明、状态生命周期与视图组装 | `index.dart`、`view.dart`、`state.dart` |
+| `document/` | 文档接口、平铺存储、文本修改、选区存储、组字和撤销历史 | `document.dart`、`flat_document.dart`、`edit_buffer.dart` |
+| `input/` | 键盘、指针、平台输入法、同步窗口、输入几何及编辑命令 | `keyboard.dart`、`pointer.dart`、`ime.dart`、`ime_window.dart`、`geometry.dart`、`actions.dart` |
+| `selection/` | 接入公共选择会话、内容导航及外层文档选择 | `backend.dart`、`navigation.dart`、`participant.dart` |
 | `rendering/` | 行排版、视口布局、行内组件、占位文字、连续选区色带与正文语义适配 | `line.dart`、`layout.dart`、`inline.dart`、`inline_line.dart`、`placeholder.dart`、`semantics.dart` |
-| `caret/` | 光标闪烁与位置动画 | `blink.dart`、`motion.dart` |
+| `caret/` | 光标样式、闪烁计时、位置动画与叠层绘制 | `style.dart`、`blink.dart`、`motion.dart`、`overlay.dart` |
 
 ## 库与状态归属
 
-- 根目录的 `index.dart` 声明库依赖与输入规则，Widget 和 State 分别放在对应 part 中。输入交互、光标、
-  选区后端及布局等 `part` 归属该入口，通过 `part of '../index.dart'` 共享库内私有成员。
-- `rendering/inline_line.dart` 仍是同目录 `line.dart` 的 `part`。
-  文档、行布局、内容导航等独立库通过明确的相对导入引用。
+- `view.dart` 是组件实现库。只有需要共享 State 私有成员的实现才归入该库，包括 `state.dart`、
+  输入交互、光标动画与绘制、选区后端和语义适配。不要把实现文件挂到 `index.dart`。
+- 其余实现按职责独立导入。例如 `input/ime_window.dart` 只需读取 `EditBuffer`，
+  `rendering/layout.dart` 通过共享排版状态和回调与视图协作，不反向依赖 State。
+  `rendering/inline_line.dart` 归属 `line.dart`，`caret/style.g.dart` 归属 `style.dart`。
 - 本地编辑选区由 `EditBuffer` 保存；外层文档选择经
   `EditableDocumentParticipant` 投影到 `EditableScope.documentSelection`。
 - 选择手势、自动滚动和附属控件复用 `../selection/` 的公共设施。

@@ -1,7 +1,53 @@
-part of '../index.dart';
+part of '../view.dart';
 
 /// 辅助技术复用输入事务和导航规则，不直接修改模型或维护第二份选区。
-extension _EditableSemanticsActions on ElEditableViewState {
+extension _EditableSemantics on ElEditableViewState {
+  String? get _semanticValue {
+    if (_obscured) return obscuringCharacter! * _buffer.length;
+    final limit = semanticValueLimit;
+    return limit == null || _buffer.length <= limit ? _buffer.text : null;
+  }
+
+  ElSemantics _editorSemantics(String? value) {
+    final editable = !disabled && !readOnly;
+    final selectable = !disabled && _interactive;
+    return ElSemantics(
+      properties: SemanticsProperties(
+        textField: true,
+        enabled: !disabled,
+        focused: _semanticFocused,
+        multiline: !_buffer.singleLine,
+        readOnly: disabled || readOnly,
+        obscured: _obscured,
+
+        value: value,
+        maxValueLength: _buffer.maxLength,
+        currentValueLength: _buffer.length,
+        onTap: disabled ? null : (readOnly ? requestEditorFocus : () => _requestKeyboard(requireCaret: true)),
+        onSetText: editable ? _semanticSetText : null,
+        onSetSelection: selectable ? _semanticSetSelection : null,
+        onMoveCursorForwardByCharacter: selectable ? _semanticForwardCharacter : null,
+        onMoveCursorBackwardByCharacter: selectable ? _semanticBackwardCharacter : null,
+        onMoveCursorForwardByWord: selectable ? _semanticForwardWord : null,
+        onMoveCursorBackwardByWord: selectable ? _semanticBackwardWord : null,
+      ),
+    );
+  }
+
+  void _updateEditorSemantics() {
+    if (!_active) return;
+    if (_editorKey.currentContext?.findRenderObject() case final ElRenderView box when box.attached) {
+      final previous = box.semantics?.properties;
+      final value = _semanticValue;
+      if (previous?.value != value ||
+          previous?.focused != _semanticFocused ||
+          previous?.maxValueLength != _buffer.maxLength ||
+          previous?.currentValueLength != _buffer.length) {
+        box.semantics = _editorSemantics(value);
+      }
+    }
+  }
+
   bool? get _semanticFocused => !disabled && _focusNode.canRequestFocus ? _focusNode.hasFocus : null;
 
   void _semanticSetText(String text) {

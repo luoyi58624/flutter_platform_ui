@@ -1,4 +1,67 @@
-part of 'index.dart';
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import '../../components/index.dart' show ElComponentProvider;
+import '../../official_widgets.dart';
+import '../div/index.dart';
+import '../div/keep_focus.dart' show KeepFocusScope;
+import '../div/render/view.dart' show ElRenderView, ViewStateRenderAccess;
+import '../div/style/cascade/tick.dart' show CascadeTick;
+import '../scroll/index.dart' show ElScroll, ElSliverList, ElSliverRecyclerController;
+import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
+import '../selection/core/core.dart'
+    show
+        SelectionActions,
+        SelectionBoundary,
+        SelectionEndpointsInfo,
+        SelectionHandleEndpoint,
+        SelectionHandleSide,
+        SelectionIsland,
+        SelectionLineGeometry,
+        SelectionMagnifierFocus,
+        SelectionScrollTarget,
+        SelectionTextBoundary,
+        resolveSelectionColors,
+        ElSelectionAutoScrollConfig,
+        touchLongPressDelay,
+        selectionGestureCanStartFrom;
+import '../selection/core/geometry.dart';
+import '../selection/core/host.dart';
+import '../selection/core/session.dart';
+import '../selection/docs/index.dart' show ElDocsSelection, RenderSelectionView;
+
+import 'caret/blink.dart';
+import 'caret/style.dart';
+import 'document/document.dart';
+import 'document/edit_buffer.dart';
+import 'document/flat_document.dart';
+import 'input/ime_window.dart';
+import 'rendering/inline.dart';
+import 'rendering/layout.dart';
+import 'rendering/line.dart';
+import 'rendering/placeholder.dart';
+import 'selection/navigation.dart';
+
+// 仅需要共享编辑状态私有成员的实现与视图同库。
+part 'state.dart';
+part 'caret/motion.dart';
+part 'caret/overlay.dart';
+part 'input/actions.dart';
+part 'input/geometry.dart';
+part 'input/ime.dart';
+part 'input/keyboard.dart';
+part 'input/pointer.dart';
+part 'rendering/semantics.dart';
+part 'selection/backend.dart';
+
+/// 用户输入规则，只作用于用户输入。
+typedef EditableInputRules = ({int? maxLength, List<TextInputFormatter> inputFormatters});
 
 /// 无默认外观的可编辑视图，可直接使用，也可继承 Widget 与 State 扩展。
 class ElEditableView extends StatefulWidget {

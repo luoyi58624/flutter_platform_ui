@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
 import 'package:base_ui/src/cores/editable/rendering/line.dart';
 import 'package:base_ui/src/cores/editable/rendering/placeholder.dart'
     show EditablePlaceholder, RenderEditablePlaceholder;
@@ -300,9 +301,7 @@ void main() {
     expect(tester.testTextInput.hasAnyClients, isFalse);
     final line = tester.renderObject<RenderEditableLine>(find.byType(EditableLine).first);
     expect(line.scope.documentSelection, isNull);
-    final layout = tester.allRenderObjects.firstWhere(
-      (render) => render.runtimeType.toString() == '_RenderEditableLayout',
-    );
+    final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
     expect(layout, isNot(paints..path(color: line.scope.config.selectionColor)));
     await tester.pumpWidget(const ElView());
   });
@@ -328,9 +327,7 @@ void main() {
 
     await _control(tester, LogicalKeyboardKey.keyC);
     expect(copied(), '\n');
-    final layout = tester.allRenderObjects.firstWhere(
-      (render) => render.runtimeType.toString() == '_RenderEditableLayout',
-    ) as RenderBox;
+    final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
     final marker = blank.selectionBands(blank.scope.visibleSelection)!.rects.single;
     expect(
       layout,

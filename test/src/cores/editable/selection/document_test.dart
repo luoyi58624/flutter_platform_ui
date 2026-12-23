@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:base_ui/base_ui.dart';
 
+import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
 import 'package:base_ui/src/cores/editable/rendering/line.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
@@ -919,9 +920,7 @@ void main() {
       await tester.pump();
 
       final lines = _lines(tester);
-      final layout = tester.allRenderObjects.firstWhere(
-        (object) => object.runtimeType.toString() == '_RenderEditableLayout',
-      ) as RenderBox;
+      final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
       final color = lines.first.scope.config.selectionColor;
       Offset at(RenderEditableLine line, Offset local) => layout.globalToLocal(line.localToGlobal(local));
       final row = lines.first.size.height;
@@ -957,9 +956,7 @@ void main() {
       focusNode.requestFocus();
       editable.setSelection(const TextSelection.collapsed(offset: 1));
       await tester.pump();
-      final layout = tester.allRenderObjects.firstWhere(
-        (object) => object.runtimeType.toString() == '_RenderEditableLayout',
-      );
+      final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
       expect(layout.isRepaintBoundary, isTrue);
       final lines = _lines(tester);
       final caret = editable.state.debugCaretLayer!;

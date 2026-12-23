@@ -1,4 +1,4 @@
-part of '../index.dart';
+part of '../view.dart';
 
 /// 本地位置包含内容身份与修订号，不能把旧偏移恢复到另一份正文。
 final class _EditableSelectionPosition {
@@ -278,13 +278,13 @@ final class _EditableSelectionBackend implements SelectionBackend {
     SelectionScrollTarget.controller(
       controller: state._vertical,
       renderBox: () => state._editableLayout,
-      viewportRect: (box) => (box as _RenderEditableLayout).viewportRect,
+      viewportRect: (box) => (box as RenderEditableLayout).viewportRect,
     ),
     if (!state.softWrap)
       SelectionScrollTarget.controller(
         controller: state._horizontal,
         renderBox: () => state._editableLayout,
-        viewportRect: (box) => (box as _RenderEditableLayout).viewportRect,
+        viewportRect: (box) => (box as RenderEditableLayout).viewportRect,
       ),
   ];
 
@@ -300,7 +300,7 @@ final class _EditableSelectionBackend implements SelectionBackend {
     if ((phase == SchedulerPhase.idle || phase == SchedulerPhase.postFrameCallbacks) &&
         layout != null &&
         state._scopeOrNull != null &&
-        identical(layout._scope.buffer, _buffer) &&
+        layout.usesBuffer(_buffer) &&
         state._geometryDocRevision == _buffer.docRevision) {
       // 纯范围变化不改变排版，立即让公共层拿到同一批端点与角色。
       publishGeometry();

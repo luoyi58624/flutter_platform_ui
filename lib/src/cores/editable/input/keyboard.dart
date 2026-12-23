@@ -1,4 +1,4 @@
-part of '../index.dart';
+part of '../view.dart';
 
 typedef _Boundary = TextPosition Function(TextPosition position, bool forward);
 

@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
 import 'package:base_ui/src/cores/editable/rendering/line.dart' show EditableLine, RenderEditableLine;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
@@ -96,9 +97,7 @@ void main() {
       focus.dispose();
     });
     final line = await _mount(tester, controller, focusNode: focus);
-    final layout = tester.allRenderObjects.firstWhere(
-      (render) => render.runtimeType.toString() == '_RenderEditableLayout',
-    );
+    final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
     final selectionPaint = (paints..path(color: line.scope.config.selectionColor)) as Matcher;
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
 
@@ -165,9 +164,7 @@ void main() {
       focus.dispose();
     });
     final line = await _mount(tester, controller, focusNode: focus, retainSelectionOnBlur: true);
-    final layout = tester.allRenderObjects.firstWhere(
-      (render) => render.runtimeType.toString() == '_RenderEditableLayout',
-    );
+    final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
     final selectionPaint = paints..path(color: line.scope.config.selectionColor);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     final word = _at(controller, 2);

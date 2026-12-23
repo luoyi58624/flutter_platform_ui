@@ -1,4 +1,4 @@
-part of 'index.dart';
+part of 'view.dart';
 
 /// 两套编辑器共用的 State 基类：持有 [EditBuffer]，处理光标、选区、输入法、键盘、指针和滚动。
 ///
@@ -197,12 +197,12 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   bool get documentAtomic => !readOnly;
 
   /// 同步给平台输入法的全文范围，缺省取选区与组字附近的窗口：所在行上下各一行，
-  /// 最多 32 行、[editableImeMaxCodeUnits] 个字符，边界不切开字素。
+  /// 以 32 行、[editableImeMaxCodeUnits] 个 UTF-16 码元为预算，边界不切开组字或字素。
   ///
   /// 连接期间正文、选区或组字变化后都会调用，范围或内容变化时内核重新下发平台状态。
   /// 覆写时返回的范围必须包含选区活动端与进行中的组字，边界落在字素边界上。
   @protected
-  TextRange imeWindow() => _ime.selectionWindow();
+  TextRange imeWindow() => _buffer.imeSelectionWindow();
 
   /// 语义值的长度上限，正文更长时不提供语义值；null 表示不限。
   ///
@@ -510,7 +510,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   bool _focused = false;
   double _lastBottomViewInset = 0;
-  late final _CaretBlink _caretBlink = _CaretBlink(vsync: this, hold: () => _caretHeld);
+  late final CaretBlinkController _caretBlink = CaretBlinkController(vsync: this, hold: () => _caretHeld);
 
   // 叠层的重绘信号：选区、可见性、样式或行几何变化时通知，闪烁另由不透明度通知。
   final _CaretRepaint _caretRepaint = _CaretRepaint();
@@ -946,113 +946,6 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   static bool _isResumed(AppLifecycleState? state) => state == null || state == AppLifecycleState.resumed;
 
-  // 任何输入、移动光标或按下指针后光标先保持常亮 resumeDelay，再按亮灭时长闪烁。
-  void _restartBlink() {
-    _caretBlink.restart(run: _blinkShouldRun);
-    _caretRepaint.notify();
-  }
-
-  // 拖光标水滴与鼠标拖选时光标常亮；浮层被关闭后计时照常推进，自动恢复闪烁。
-  bool get _caretHeld =>
-      (_selectionSession.isHandleDragInProgress && _buffer.selection.isCollapsed) || _desktopMouseSelecting;
-
-  bool get _desktopMouseSelecting =>
-      _desktopPointerBehavior &&
-      _selectionSession.isPointerDragging &&
-      _selectionSession.activePointerKind == PointerDeviceKind.mouse;
-
-  bool get _desktopPointerBehavior => _selectionSession.policy.placeCaretOutsideRangeOnMouseDown;
-
-  // 手势结束后保留活动端，触摸选区继续使用原有的句柄与工具条。
-  bool get _desktopRangeCaret =>
-      _desktopMouseSelecting ||
-      (_desktopPointerBehavior && !_selectionSession.mobileChrome && _selectionSession.activePointerKind == null);
-
-  /// 静止的光标此刻是否可以绘制：已持焦且可编辑、样式可见且不透明、没有选区或允许在选区中显示。
-  ///
-  /// 触摸选区（句柄与工具条）不经过 [_desktopRangeCaret]，因此一律不显示。
-  bool get _caretPaintable {
-    final caret = _caret;
-    if (caret == null || readOnly || !_focused || !caret.visible || caret.color.a <= 0) return false;
-    return _buffer.selection.isCollapsed || (caret.showInSelection && _desktopRangeCaret);
-  }
-
-  /// 是否需要闪烁计时：光标可绘制、没有跳动动画、闪烁开启，且 ticker 与应用都处于活动状态。
-  bool get _blinkShouldRun =>
-      _caretPaintable && _caretMotion == null && _caret!.blink.enabled && _tickerEnabled && _appResumed;
-
-  // 条件变化时按需开始或停止计时，已在计时则保持相位；同时请叠层重绘。
-  void _syncCaretVisibility() {
-    if (_disposed) return;
-    _caretBlink.update(run: _blinkShouldRun);
-    _caretRepaint.notify();
-  }
-
-  void _configureBlink(_ResolvedCaret caret) {
-    if (!_caretBlink.configure(caret.blink)) return;
-    if (_caretBlink.active) _restartBlink();
-  }
-
-  /// 换上新解析的光标样式；值相等时什么都不做，不重绘、不重新计时。
-  void _applyCaret(_ResolvedCaret caret) {
-    if (caret == _caret) return;
-    _caret = caret;
-    _configureBlink(caret);
-    _syncCaretVisibility();
-  }
-
-  ElTransition? _editorTransition(ElTransitionField field) {
-    final source = _styleSource;
-    return CascadeTick.firstCoveringTransition(
-      style: source?.style,
-      state: source?.internalStateBits ?? 0,
-      field: field,
-    );
-  }
-
-  _ResolvedCaret _resolveCaret(TextStyle text) => _resolveCaretStyle(
-    defaultCaretStyle.merge(caretStyle),
-    text.color ?? text.foreground?.color ?? _defaultCaretColor,
-    _editorTransition(ElTransitionField.transform),
-  );
-
-  /// 叠层绘制光标：静止、闪烁、渐变与跳动都在这里。
-  ///
-  /// 位置在绘制时按行的变换现算，滚动与重排的当帧即可跟上；越出视口的部分被裁掉。
-  /// height、offset、radius 只作用于这里，几何查询仍用逻辑矩形。
-  void _paintCaret(Canvas canvas, Size size) {
-    final caret = _caret;
-    final layout = _editableLayout;
-    if (caret == null || layout == null) return;
-    final motion = _caretMotion;
-    Rect? logical;
-    if (motion != null) {
-      logical = _animatedCaret.value ?? motion.from;
-    } else if (_caretPaintable) {
-      final selection = _buffer.selection;
-      final hit = _caretIn(selection.extentOffset, selection.affinity);
-      if (hit != null) logical = _transformCaret(hit, layout).shift(-layout.viewportRect.topLeft);
-    }
-    if (logical == null || !logical.isFinite) return;
-    final opacity = motion != null || _desktopMouseSelecting ? 1.0 : _caretBlink.opacity.value;
-    final alpha = caret.color.a * opacity.clamp(0.0, 1.0);
-    if (alpha <= 0) return;
-    var rect = logical;
-    final height = caret.height;
-    if (height != null && height < rect.height) {
-      rect = Rect.fromLTWH(rect.left, rect.center.dy - height / 2, rect.width, height);
-    }
-    rect = rect.shift(caret.offset);
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size)
-      ..drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(caret.radius)),
-        Paint()..color = caret.color.withValues(alpha: alpha),
-      )
-      ..restore();
-  }
-
   void _scheduleReveal() {
     if (_revealScheduled || _selectionSession.isSelectionDragActive) return;
     _revealScheduled = true;
@@ -1119,6 +1012,15 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   }
 
   // --- 样式级联 ---------------------------------------------------------
+
+  ElTransition? _editorTransition(ElTransitionField field) {
+    final source = _styleSource;
+    return CascadeTick.firstCoveringTransition(
+      style: source?.style,
+      state: source?.internalStateBits ?? 0,
+      field: field,
+    );
+  }
 
   void _unbindInherited() {
     _styleSource?.ensureCascadeBridgeChanges().removeListener(_handleInheritedChanged);
@@ -1204,10 +1106,10 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     return render is RenderBox && render.hasSize ? render : null;
   }
 
-  _RenderEditableLayout? get _editableLayout {
+  RenderEditableLayout? get _editableLayout {
     if (!_active) return null;
     final render = _layoutKey.currentContext?.findRenderObject();
-    return render is _RenderEditableLayout && render.attached && render.hasSize ? render : null;
+    return render is RenderEditableLayout && render.attached && render.hasSize ? render : null;
   }
 
   Rect? get _textViewportGlobal {
@@ -1234,87 +1136,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   Rect _transformCaret(({RenderEditableLine render, Rect rect}) caret, RenderObject? target) =>
       MatrixUtils.transformRect(caret.render.getTransformTo(target), caret.rect);
 
-  // --- 平台动作 ---------------------------------------------------------
-
-  TextInputAction get _inputAction =>
-      (inputConfiguration ?? defaultInputConfiguration)?.inputAction ??
-      (_buffer.singleLine ? TextInputAction.done : TextInputAction.newline);
-
-  void _performAction(TextInputAction action) {
-    // 多行文本的换行已经由输入法作为文字插入。
-    if (action == TextInputAction.newline && !_buffer.singleLine) return;
-    _buffer.finishImeComposition();
-    onAction(action);
-    if (!mounted) return;
-    didPerformAction(action);
-    if (!mounted) return;
-    switch (action) {
-      case TextInputAction.done || TextInputAction.go || TextInputAction.search || TextInputAction.send:
-        _focusNode.unfocus();
-      case TextInputAction.next:
-        _focusNode.nextFocus();
-      case TextInputAction.previous:
-        _focusNode.previousFocus();
-      default:
-        break;
-    }
-  }
-
-  /// 只读时按下即持焦，选择交给文档选区。
-  ElEvent get _readOnlyEvents => ElEvent(onTapDown: (_) => _focusNode.requestFocus());
-
-  void _replaceSelection(String text) {
-    final selection = _alignInlineSelection(_buffer.selection);
-    _buffer.applyInput(selection.start, selection.end, text);
-  }
-
   // --- 构建 -------------------------------------------------------------
-
-  String? get _semanticValue {
-    if (_obscured) return obscuringCharacter! * _buffer.length;
-    final limit = semanticValueLimit;
-    return limit == null || _buffer.length <= limit ? _buffer.text : null;
-  }
-
-  ElSemantics _editorSemantics(String? value) {
-    final editable = !disabled && !readOnly;
-    final selectable = !disabled && _interactive;
-    return ElSemantics(
-      properties: SemanticsProperties(
-        textField: true,
-        enabled: !disabled,
-        focused: _semanticFocused,
-        multiline: !_buffer.singleLine,
-        readOnly: disabled || readOnly,
-        obscured: _obscured,
-
-        value: value,
-        maxValueLength: _buffer.maxLength,
-        currentValueLength: _buffer.length,
-        onTap: disabled ? null : (readOnly ? requestEditorFocus : () => _requestKeyboard(requireCaret: true)),
-        onSetText: editable ? _semanticSetText : null,
-        onSetSelection: selectable ? _semanticSetSelection : null,
-        onMoveCursorForwardByCharacter: selectable ? _semanticForwardCharacter : null,
-        onMoveCursorBackwardByCharacter: selectable ? _semanticBackwardCharacter : null,
-        onMoveCursorForwardByWord: selectable ? _semanticForwardWord : null,
-        onMoveCursorBackwardByWord: selectable ? _semanticBackwardWord : null,
-      ),
-    );
-  }
-
-  void _updateEditorSemantics() {
-    if (!_active) return;
-    if (_editorKey.currentContext?.findRenderObject() case final ElRenderView box when box.attached) {
-      final previous = box.semantics?.properties;
-      final value = _semanticValue;
-      if (previous?.value != value ||
-          previous?.focused != _semanticFocused ||
-          previous?.maxValueLength != _buffer.maxLength ||
-          previous?.currentValueLength != _buffer.length) {
-        box.semantics = _editorSemantics(value);
-      }
-    }
-  }
 
   Widget? _lines;
   (EditableScope, int, bool)? _linesKey;
@@ -1374,8 +1196,8 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     _syncHandleColor(selectionHandleColor ?? config.caretColor);
 
     final lineSliver = _linesSliver(scope);
-    final lines = _EditableContentPadding(scope: scope, sliver: lineSliver);
-    Widget decorateViewport(BuildContext context, Widget viewport) => _EditableLayout(
+    final lines = EditableContentPadding(scope: scope, sliver: lineSliver);
+    Widget decorateViewport(BuildContext context, Widget viewport) => EditableLayout(
       key: _layoutKey,
       scope: scope,
       minLine: widget.minLine,
@@ -1577,21 +1399,6 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
         child: host,
       ),
     );
-  }
-}
-
-/// 光标叠层的重绘信号；行在卸载途中仍可能报告变化，释放后的通知直接忽略。
-class _CaretRepaint extends ChangeNotifier {
-  bool _disposed = false;
-
-  void notify() {
-    if (!_disposed) notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
   }
 }
 

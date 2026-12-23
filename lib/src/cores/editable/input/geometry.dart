@@ -1,8 +1,8 @@
-part of '../index.dart';
+part of '../view.dart';
 
 extension _InputGeometry on ElEditableViewState {
   /// 原生层只覆盖真实正文视口，并避开与正文相交的实际滚动条轨道。
-  Rect _platformInputRect(_RenderEditableLayout viewport) {
+  Rect _platformInputRect(RenderEditableLayout viewport) {
     var rect = viewport.viewportRect;
     if (_buffer.singleLine || !scrollbars) return rect;
     for (final axis in Axis.values) {

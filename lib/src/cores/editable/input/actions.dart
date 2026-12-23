@@ -1,7 +1,36 @@
-part of '../index.dart';
+part of '../view.dart';
 
 /// 编辑命令保留输入事务；菜单、工具条和关闭行为由公共宿主统一处理。
 extension _Actions on ElEditableViewState {
+  TextInputAction get _inputAction =>
+      (inputConfiguration ?? defaultInputConfiguration)?.inputAction ??
+      (_buffer.singleLine ? TextInputAction.done : TextInputAction.newline);
+
+  void _performAction(TextInputAction action) {
+    // 多行文本的换行已经由输入法作为文字插入。
+    if (action == TextInputAction.newline && !_buffer.singleLine) return;
+    _buffer.finishImeComposition();
+    onAction(action);
+    if (!mounted) return;
+    didPerformAction(action);
+    if (!mounted) return;
+    switch (action) {
+      case TextInputAction.done || TextInputAction.go || TextInputAction.search || TextInputAction.send:
+        _focusNode.unfocus();
+      case TextInputAction.next:
+        _focusNode.nextFocus();
+      case TextInputAction.previous:
+        _focusNode.previousFocus();
+      default:
+        break;
+    }
+  }
+
+  void _replaceSelection(String text) {
+    final selection = _alignInlineSelection(_buffer.selection);
+    _buffer.applyInput(selection.start, selection.end, text);
+  }
+
   SelectionActions _selectionActions({required bool toolbar}) {
     final buffer = _buffer;
     final revision = buffer.docRevision;

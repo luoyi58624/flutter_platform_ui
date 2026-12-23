@@ -1,10 +1,22 @@
-part of '../index.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+
+import '../../../official_widgets.dart';
+import '../../div/index.dart' show ElStyle, ElView;
+import '../../div/render/view.dart' show ElRenderView;
+import '../../scroll/viewport.dart' show ScrollViewport;
+import '../../selection/core/core.dart' show SelectionParticipant, SelectionParticipantHost;
+import '../../selection/core/selection_path.dart' show roundedSelectionPath;
+import '../document/edit_buffer.dart' show EditBuffer;
+import '../selection/participant.dart';
+import 'line.dart';
 
 enum _EditableSlot { viewport, placeholder, caretMotion }
 
 /// 在 Scrollable 内、平台滚动条占位之后测量正文视口、占位文字和光标叠层。
-class _EditableLayout extends MultiChildRenderObjectWidget {
-  _EditableLayout({
+class EditableLayout extends MultiChildRenderObjectWidget {
+  EditableLayout({
     super.key,
     required this.scope,
     required this.minLine,
@@ -65,11 +77,11 @@ class _EditableLayout extends MultiChildRenderObjectWidget {
   /// 正文是否作为成员参与所在文档；可编辑的密码框或禁用交互时不参与。
   final bool documentMember;
 
-  /// 参与文档时是否整体作为一个原子位置，见 [ElEditableViewState.documentAtomic]。
+  /// 参与文档选区时，是否将正文整体视为一个原子位置。
   final bool documentAtomic;
 
   @override
-  _RenderEditableLayout createRenderObject(BuildContext context) => _RenderEditableLayout(
+  RenderEditableLayout createRenderObject(BuildContext context) => RenderEditableLayout(
     scope,
     minLine,
     maxLine,
@@ -84,7 +96,7 @@ class _EditableLayout extends MultiChildRenderObjectWidget {
   );
 
   @override
-  void updateRenderObject(BuildContext context, _RenderEditableLayout renderObject) => renderObject.update(
+  void updateRenderObject(BuildContext context, RenderEditableLayout renderObject) => renderObject.update(
     scope,
     minLine,
     maxLine,
@@ -117,16 +129,16 @@ class _EditableLayoutChild extends ParentDataWidget<_EditableLayoutParentData> {
   }
 
   @override
-  Type get debugTypicalAncestorWidgetClass => _EditableLayout;
+  Type get debugTypicalAncestorWidgetClass => EditableLayout;
 }
 
 /// 测量正文视口与占位文字，在正文下方绘制连续色带，正文整体参与文档选区。
-class _RenderEditableLayout extends RenderBox
+class RenderEditableLayout extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EditableLayoutParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _EditableLayoutParentData>
     implements SelectionParticipantHost {
-  _RenderEditableLayout(
+  RenderEditableLayout(
     this._scope,
     this._minLine,
     this._maxLine,
@@ -152,6 +164,9 @@ class _RenderEditableLayout extends RenderBox
 
   @override
   SelectionParticipant get selectionParticipant => _document;
+
+  /// 换文档的过渡帧中，选区后端不能复用旧缓冲区的排版几何。
+  bool usesBuffer(EditBuffer buffer) => identical(_scope.buffer, buffer);
 
   /// 文档选区在全文中的范围，没有选中文字时为 null。
   TextRange? get documentRange => _document.documentRange;
@@ -623,21 +638,21 @@ class _RenderEditableLayout extends RenderBox
 }
 
 /// 正文行列表外的内容内边距：取共享状态里布局节点写入的值，变化时自行重排，不必重建行列表。
-class _EditableContentPadding extends SingleChildRenderObjectWidget {
-  const _EditableContentPadding({required this.scope, required Widget sliver}) : super(child: sliver);
+class EditableContentPadding extends SingleChildRenderObjectWidget {
+  const EditableContentPadding({super.key, required this.scope, required Widget sliver}) : super(child: sliver);
 
   final EditableScope scope;
 
   @override
-  _RenderEditableContentPadding createRenderObject(BuildContext context) => _RenderEditableContentPadding(scope);
+  RenderEditableContentPadding createRenderObject(BuildContext context) => RenderEditableContentPadding(scope);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderEditableContentPadding renderObject) =>
+  void updateRenderObject(BuildContext context, RenderEditableContentPadding renderObject) =>
       renderObject.scope = scope;
 }
 
-class _RenderEditableContentPadding extends RenderSliverEdgeInsetsPadding {
-  _RenderEditableContentPadding(this._scope);
+class RenderEditableContentPadding extends RenderSliverEdgeInsetsPadding {
+  RenderEditableContentPadding(this._scope);
 
   EditableScope _scope;
 

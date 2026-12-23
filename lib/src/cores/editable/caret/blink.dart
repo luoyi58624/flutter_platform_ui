@@ -1,74 +1,28 @@
-part of '../index.dart';
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../official_widgets.dart';
 
 /// 已解析的闪烁节奏，字段全部填满。
-typedef _ResolvedBlink = ({bool enabled, Duration on, Duration off, Duration resume, Duration fade, Curve fadeCurve});
-
-/// 已解析的光标样式，字段全部填满；记录按值比较，值相等的声明不会触发重绘。
-typedef _ResolvedCaret = ({
-  bool visible,
-  Color color,
-  double width,
-  double? height,
-  double radius,
-  Offset offset,
-  bool showInSelection,
-  _ResolvedBlink blink,
-  bool animatePlacement,
-  Duration motionDuration,
-  Curve motionCurve,
-  Duration motionDelay,
-});
-
-/// 组件缺省值之外仍未声明的字段，取与旧实现一致的值。
-const _defaultCaretWidth = 1.5;
-const _defaultBlinkOn = Duration(milliseconds: 500);
-const _defaultBlinkOff = Duration(milliseconds: 500);
-const _defaultBlinkResume = Duration(milliseconds: 500);
-const _defaultCaretMotion = Duration(milliseconds: 80);
-
-// Duration 在常量构造函数里无法断言，取值时再校验：亮灭时长必须为正，其余负值按 0 处理。
-Duration _phase(Duration? value, Duration fallback, String name) {
-  if (value == null) return fallback;
-  assert(value > Duration.zero, 'ElCaretBlink.$name 必须大于 0');
-  return value > Duration.zero ? value : const Duration(milliseconds: 1);
-}
-
-Duration _nonNegative(Duration? value, Duration fallback) {
-  final result = value ?? fallback;
-  return result < Duration.zero ? Duration.zero : result;
-}
-
-_ResolvedCaret _resolveCaretStyle(ElCaretStyle style, Color fallbackColor, ElTransition? transition) {
-  final blink = style.blink;
-  return (
-    visible: style.visible ?? true,
-    color: style.color ?? fallbackColor,
-    width: style.width ?? _defaultCaretWidth,
-    height: style.height,
-    radius: style.radius ?? 0,
-    offset: style.offset ?? Offset.zero,
-    showInSelection: style.showInSelection ?? true,
-    blink: (
-      enabled: blink?.enabled ?? true,
-      on: _phase(blink?.onDuration, _defaultBlinkOn, 'onDuration'),
-      off: _phase(blink?.offDuration, _defaultBlinkOff, 'offDuration'),
-      resume: _nonNegative(blink?.resumeDelay, _defaultBlinkResume),
-      fade: _nonNegative(blink?.fadeDuration, Duration.zero),
-      fadeCurve: blink?.fadeCurve ?? Curves.linear,
-    ),
-    animatePlacement: transition != null,
-    motionDuration: _nonNegative(style.motionDuration, transition?.duration ?? _defaultCaretMotion),
-    motionCurve: style.motionCurve ?? transition?.curve ?? Curves.ease,
-    motionDelay: style.motionDuration == null ? _nonNegative(transition?.delay, Duration.zero) : Duration.zero,
-  );
-}
+typedef ResolvedBlink = ({bool enabled, Duration on, Duration off, Duration resume, Duration fade, Curve fadeCurve});
 
 /// 光标闪烁：一个 Timer 推进亮灭阶段，渐变时另用一个 AnimationController。
 ///
 /// 只对外提供不透明度，阶段之间没有动画帧；硬切换时整个保持期都不占用 ticker。
 /// 是否该计时由编辑器判断（焦点、可见、选区、TickerMode、应用前后台），这里只负责节奏。
-class _CaretBlink {
-  _CaretBlink({required this.vsync, required this.hold});
+final class CaretBlinkController {
+  CaretBlinkController({required this.vsync, required this.hold});
+
+  /// 未指定闪烁样式时的节奏。
+  static const ResolvedBlink defaults = (
+    enabled: true,
+    on: Duration(milliseconds: 500),
+    off: Duration(milliseconds: 500),
+    resume: Duration(milliseconds: 500),
+    fade: Duration.zero,
+    fadeCurve: Curves.linear,
+  );
 
   final TickerProvider vsync;
 
@@ -76,14 +30,7 @@ class _CaretBlink {
   final bool Function() hold;
 
   final ValueNotifier<double> _opacity = ValueNotifier(1);
-  _ResolvedBlink _config = (
-    enabled: true,
-    on: _defaultBlinkOn,
-    off: _defaultBlinkOff,
-    resume: _defaultBlinkResume,
-    fade: Duration.zero,
-    fadeCurve: Curves.linear,
-  );
+  ResolvedBlink _config = defaults;
   Timer? _timer;
   AnimationController? _fade;
   bool _on = true;
@@ -95,7 +42,7 @@ class _CaretBlink {
   bool get active => _timer != null;
 
   /// 更新节奏，返回是否变化；变化后由调用方决定是否重新开始。
-  bool configure(_ResolvedBlink config) {
+  bool configure(ResolvedBlink config) {
     if (config == _config) return false;
     _config = config;
     return true;

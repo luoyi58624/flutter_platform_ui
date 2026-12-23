@@ -77,7 +77,7 @@ print(controller.selectedValues);
 - `box/`：独立对象集合、矩形查询、对象样式和选框绘制。
 - `core/`：共同选择会话、附属层宿主、滚动驱动、动作模型、几何裁剪与禁选边界。
 - `../../components/index.dart` 定义外观契约。`platform_ui` 的句柄、放大镜和工具条只接收外观值或普通命令，独立使用时无需选区根。
-- 编辑内核 `../editable/` 的 `selection/backend.dart`、`selection/navigation.dart`、`input/actions.dart`、`selection/selection.dart`：连续文本范围适配、共用内容导航、编辑命令及整篇外部文档桥接。入口位于 `index.dart`，State 实现位于 `state.dart`，参与及绘制归属见[编辑视图](../editable/README.md#库与状态归属)。
+- 编辑内核 `../editable/` 的 `selection/backend.dart`、`selection/navigation.dart`、`input/actions.dart`、`selection/participant.dart`：连续文本范围适配、共用内容导航、编辑命令及整篇外部文档桥接。入口位于 `index.dart`，State 实现位于 `state.dart`，参与及绘制归属见[编辑视图](../editable/README.md#库与状态归属)。
 
 内部协议不添加 `El` 前缀，也不通过公开入口转导出。框选只依赖共享滚动和边界，不依赖文档内核或移动端附属层。
 

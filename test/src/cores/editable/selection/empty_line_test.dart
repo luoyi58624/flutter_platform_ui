@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
 import 'package:base_ui/src/cores/editable/rendering/line.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -48,9 +49,7 @@ List<RenderEditableLine> _lines(WidgetTester tester) =>
     tester.renderObjectList<RenderEditableLine>(find.byType(EditableLine)).toList()
       ..sort((a, b) => a.index.compareTo(b.index));
 
-RenderBox _layout(WidgetTester tester) =>
-    tester.allRenderObjects.firstWhere((render) => render.runtimeType.toString() == '_RenderEditableLayout')
-        as RenderBox;
+RenderBox _layout(WidgetTester tester) => tester.allRenderObjects.whereType<RenderEditableLayout>().first;
 
 Offset _at(RenderEditableLine line, int offset) =>
     line.localToGlobal(line.lineLayout.caretRect(offset, TextAffinity.downstream, 0).center + const Offset(0.5, 0));

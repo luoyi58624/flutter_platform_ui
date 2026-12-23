@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
 import 'package:base_ui/src/cores/editable/rendering/line.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -116,9 +117,7 @@ void main() {
           selectionRadius: 1000,
         );
         final line = _lines(tester).first;
-        final layout = tester.allRenderObjects.firstWhere(
-          (render) => render.runtimeType.toString() == '_RenderEditableLayout',
-        ) as RenderBox;
+        final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
         final box = line.selectionBands(editor.selection)!.rects.first;
         expect(
           layout,
@@ -154,9 +153,7 @@ void main() {
   testWidgets('圆角沿连续选区外轮廓绘制，行间没有圆角缺口', (tester) async {
     await _pump(tester, selectionRadius: 4);
     final lines = _lines(tester);
-    final layout = tester.allRenderObjects.firstWhere(
-      (render) => render.runtimeType.toString() == '_RenderEditableLayout',
-    ) as RenderBox;
+    final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
     Offset at(int row, Offset p) => layout.globalToLocal(lines[row].localToGlobal(p));
     final rowHeight = lines.first.size.height;
     expect(

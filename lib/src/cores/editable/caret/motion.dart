@@ -1,4 +1,4 @@
-part of '../index.dart';
+part of '../view.dart';
 
 extension _CaretMotion on ElEditableViewState {
   void _animateStyledCaret(TextSelection selection) {
@@ -43,7 +43,7 @@ extension _CaretMotion on ElEditableViewState {
     animation.forward(from: 0);
   }
 
-  Rect? _caretInViewport(_RenderEditableLayout layout, TextSelection selection) {
+  Rect? _caretInViewport(RenderEditableLayout layout, TextSelection selection) {
     final caret = _caretIn(selection.extentOffset, selection.affinity);
     if (caret == null) return null;
     final rect = _transformCaret(caret, layout);
@@ -69,19 +69,4 @@ extension _CaretMotion on ElEditableViewState {
     _animatedCaret.value = null;
     _syncCaretVisibility();
   }
-}
-
-// 光标叠层：静止、闪烁、渐变与跳动的光标都由它绘制，正文行不再画光标，闪烁只重绘这一层。
-//
-// 绘制时直接读编辑器的状态；[repaint] 合并了不透明度、光标重绘信号、跳动位置与两个滚动控制器。
-class _EditableCaretPainter extends CustomPainter {
-  _EditableCaretPainter(this.state, Listenable repaint) : super(repaint: repaint);
-
-  final ElEditableViewState<ElEditableView> state;
-
-  @override
-  void paint(Canvas canvas, Size size) => state._paintCaret(canvas, size);
-
-  @override
-  bool shouldRepaint(_EditableCaretPainter oldDelegate) => !identical(state, oldDelegate.state);
 }
