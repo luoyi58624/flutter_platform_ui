@@ -1,6 +1,6 @@
 part of '../view.dart';
 
-extension _CaretMotion on ElEditableViewState {
+extension _CaretMotion on EditableState {
   void _animateStyledCaret(TextSelection selection) {
     if (_caret?.animatePlacement == true) _animateCaret(selection);
   }

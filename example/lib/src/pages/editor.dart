@@ -2,7 +2,7 @@ import 'package:base_ui/base_ui.dart';
 
 import 'example_page.dart';
 
-/// 全页编辑器。正文、选区和撤销历史都由 ElEditableView 管理，工具栏只调用公开操作。
+/// 全页编辑器。正文、选区和撤销历史都由 Editable 管理，工具栏只调用公开操作。
 class EditorPage extends StatefulWidget {
   const EditorPage({super.key});
 
@@ -11,9 +11,9 @@ class EditorPage extends StatefulWidget {
 }
 
 class _EditorPageState extends State<EditorPage> {
-  final _key = GlobalKey<ElEditableViewState>();
+  final _key = GlobalKey<EditableState>();
   final _focus = FocusNode();
-  ElEditableViewState? _editor;
+  EditableState? _editor;
   bool _softWrap = true;
 
   @override
@@ -70,14 +70,14 @@ class _EditorPageState extends State<EditorPage> {
               ),
               // 不限制行数，正文占满剩余高度；长文在框内滚动，工具栏始终可见。
               Expanded(
-                child: ElEditableView(
+                child: Editable(
                   key: _key,
                   focusNode: _focus,
                   softWrap: _softWrap,
                   initialText: '周末计划\n\n早上沿河骑车，午后去旧书店。\n出门前记得带上相机。',
                   placeholder: '在这里输入或粘贴文字…',
                   placeholderStyle: const Style(color: Color(0xff8290a6)),
-                  caretStyle: const ElCaretStyle(color: Color(0xff2861dd), width: 2),
+                  caretStyle: const CaretStyle(color: Color(0xff2861dd), width: 2),
                   viewStyle: const Style(
                     fontSize: 16,
                     lineHeight: 1.7,
@@ -95,7 +95,7 @@ class _EditorPageState extends State<EditorPage> {
     );
   }
 
-  Widget _toolbar(ElEditableViewState editor) {
+  Widget _toolbar(EditableState editor) {
     Widget action(String label, VoidCallback command, {bool disabled = false}) => Button(
       disabled: disabled,
       style: const Style(

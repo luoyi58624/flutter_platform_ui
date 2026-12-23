@@ -107,7 +107,7 @@ Future<void> _pressCommand(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.pump();
 }
 
-Finder get _editors => find.byWidgetPredicate((widget) => widget is ElEditableView);
+Finder get _editors => find.byWidgetPredicate((widget) => widget is Editable);
 
 Offset _editorAt(WidgetTester tester, Offset local) => tester.getTopLeft(_editors.first) + local;
 

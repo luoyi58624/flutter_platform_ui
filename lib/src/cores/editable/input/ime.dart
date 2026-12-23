@@ -2,13 +2,13 @@ part of '../view.dart';
 
 /// 平台输入法连接。
 ///
-/// 同步范围由 [ElEditableViewState.imeWindow] 决定：缺省是选区附近若干行组成的窗口，而不是全文，
+/// 同步范围由 [EditableState.imeWindow] 决定：缺省是选区附近若干行组成的窗口，而不是全文，
 /// 大文档里移动光标或选区时，每次同步的数据量与文档规模无关；短文本的编辑器可以改为同步全文。
 /// 窗口内的偏移加上 [_windowStart] 即全文偏移，全文同步时 [_windowStart] 为 0。
 final class _Ime with TextInputClient, DeltaTextInputClient implements AutofillClient {
   _Ime(this.state);
 
-  final ElEditableViewState state;
+  final EditableState state;
   TextInputConnection? _connection;
   TextEditingValue _remote = TextEditingValue.empty;
   int _windowStart = 0;

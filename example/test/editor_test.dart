@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
-  final editor = find.byType(ElEditableView);
+  final editor = find.byType(Editable);
 
   Future<void> tap(WidgetTester tester, String text) async {
     await tester.ensureVisible(label(text));
@@ -20,7 +20,7 @@ void main() {
 
   testWidgets('工具栏操作当前选区，插入、清空和切换换行不丢失编辑历史', (tester) async {
     await open(tester);
-    final state = tester.state<ElEditableViewState>(editor);
+    final state = tester.state<EditableState>(editor);
     final original = state.text;
     expect(tester.widget<Button>(label('撤销')).disabled, isTrue);
     await tap(tester, '全选');
@@ -34,7 +34,7 @@ void main() {
     await tap(tester, '重做');
     expect(state.text, date);
     await tap(tester, '关闭换行');
-    expect(tester.widget<ElEditableView>(editor).softWrap, isFalse);
+    expect(tester.widget<Editable>(editor).softWrap, isFalse);
     await tap(tester, '清空');
     expect(state.text, isEmpty);
     expect(tester.widget<Button>(label('清空')).disabled, isTrue);
@@ -64,7 +64,7 @@ void main() {
     tester.view.viewInsets = FakeViewPadding(bottom: 280);
     await tester.pumpAndSettle();
     expect(tester.getSize(editor).height, before.height + 80 - 280);
-    final state = tester.state<ElEditableViewState>(editor);
+    final state = tester.state<EditableState>(editor);
     state.insertText('\n长文' * 60);
     await tester.pumpAndSettle();
     expect(state.scrollController.position.maxScrollExtent, greaterThan(0));

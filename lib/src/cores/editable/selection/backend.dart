@@ -40,7 +40,7 @@ final class _EditableHandleAnchor {
 final class _EditableSelectionBackend implements SelectionBackend {
   _EditableSelectionBackend(this.state);
 
-  final ElEditableViewState state;
+  final EditableState state;
   final _endpoints = ValueNotifier<SelectionEndpointsInfo?>(null);
   Matrix4? _globalToChromeTransform;
 

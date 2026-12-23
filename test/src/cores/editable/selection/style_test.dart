@@ -65,7 +65,7 @@ void main() {
           text: text,
           style: EditingStyle(
             viewStyle: Style(direction: direction),
-            caretStyle: const ElCaretStyle(width: 4),
+            caretStyle: const CaretStyle(width: 4),
           ),
         );
         editor.setSelection(TextSelection(baseOffset: onlyNewline ? 2 : 0, extentOffset: 3));

@@ -1,7 +1,7 @@
 part of '../view.dart';
 
 /// 编辑器只接入焦点、键盘显示与内容归属；选择手势全部由公共 Session 处理。
-extension _Pointer on ElEditableViewState {
+extension _Pointer on EditableState {
   /// 只读时按下即持焦，选择交给文档选区。
   Event get _readOnlyEvents => Event(onTapDown: (_) => _focusNode.requestFocus());
 

@@ -7,7 +7,7 @@ part 'style.g.dart';
 /// 光标外观。所有字段可空，null 表示沿用组件的缺省值；用 [merge] 叠加多层声明。
 ///
 /// 缺省值：显示；颜色跟随正文文字色；宽 1.5；高度等于所在视觉行的基准行距；直角；不偏移；
-/// 键盘移动光标时以 80ms、[Curves.ease] 跳到目标位置；闪烁见 [ElCaretBlink]。
+/// 键盘移动光标时以 80ms、[Curves.ease] 跳到目标位置；闪烁见 [CaretBlink]。
 /// 鼠标与键盘扩选时是否显示光标由组件决定：`ElRawInput` 不显示，`ElEditor` 显示。
 ///
 /// 以下情况光标总是不绘制，也不计时：失焦、只读、触摸选区（Android、iOS 的句柄选区）。
@@ -17,9 +17,9 @@ part 'style.g.dart';
 
 @ElModelGenerator.copy(useAbsent: false, generateEquality: true)
 @immutable
-class ElCaretStyle with _$ElCaretStyle {
+class CaretStyle with _$CaretStyle {
   /// 创建光标外观。
-  const ElCaretStyle({
+  const CaretStyle({
     this.visible,
     this.color,
     this.width,
@@ -35,7 +35,7 @@ class ElCaretStyle with _$ElCaretStyle {
        assert(radius == null || radius >= 0, 'radius 不能为负');
 
   /// 不绘制光标、不计时，行尾仍按 [width] 预留光标宽度。
-  static const hidden = ElCaretStyle(visible: false);
+  static const hidden = CaretStyle(visible: false);
 
   /// 是否绘制光标；为 false 时不闪烁，但 [width] 仍参与排版，行尾照常留位。
   final bool? visible;
@@ -65,7 +65,7 @@ class ElCaretStyle with _$ElCaretStyle {
 
   /// 闪烁节奏，与组件的缺省值逐字段合并。
   @ElFieldGenerator(useMerge: true)
-  final ElCaretBlink? blink;
+  final CaretBlink? blink;
 
   /// 光标移动动画时长，缺省沿用编辑根的 transform 过渡。
   /// [Duration.zero]（或负值）表示直接落到目标位置。
@@ -81,9 +81,9 @@ class ElCaretStyle with _$ElCaretStyle {
 /// 拖动光标水滴与鼠标拖选期间保持常亮。不提供闪烁回调。
 @ElModelGenerator.copy(useAbsent: false, generateEquality: true)
 @immutable
-class ElCaretBlink with _$ElCaretBlink {
+class CaretBlink with _$CaretBlink {
   /// 创建闪烁节奏。
-  const ElCaretBlink({
+  const CaretBlink({
     this.enabled,
     this.onDuration,
     this.offDuration,
@@ -93,7 +93,7 @@ class ElCaretBlink with _$ElCaretBlink {
   });
 
   /// 不闪烁，光标常亮。
-  static const none = ElCaretBlink(enabled: false);
+  static const none = CaretBlink(enabled: false);
 
   /// 是否闪烁；为 false 时光标常亮。
   final bool? enabled;

@@ -6,7 +6,7 @@ typedef _Boundary = TextPosition Function(TextPosition position, bool forward);
 ///
 /// 修饰键按平台取：苹果系用 Command 作命令键、Option 按词、Command 加方向到行首尾和文首尾；
 /// 其他平台用 Ctrl 作命令键并按词，Home 和 End 到行首尾。
-extension _Keyboard on ElEditableViewState {
+extension _Keyboard on EditableState {
   // 按键由焦点宿主的 Event 送达，不依赖焦点树的父子关系：外部传入的焦点节点可能挂在别处。
   // 只有真正消费的按键才阻止默认动作并停止冒泡，外层文档选区不会再响应同一次全选或复制。
   void _handleKey(EventDetails e) {

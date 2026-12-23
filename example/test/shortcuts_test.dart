@@ -163,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(label('插入日期'));
     await tester.pumpAndSettle();
-    final editor = tester.state<ElEditableViewState>(find.byType(ElEditableView));
+    final editor = tester.state<EditableState>(find.byType(Editable));
     expect(editor.focused, isTrue);
     final before = editor.text;
     await shortcut(tester);

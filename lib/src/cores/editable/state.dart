@@ -5,8 +5,7 @@ part of 'view.dart';
 /// 子类通过 getter 与受保护钩子提供差异：文档实现、输入规则、换行与滚动轴、自然高度、
 /// 掩码与行装配、文档选区的参与方式以及编辑后的通知。公开操作（选区、替换、撤销、几何查询）
 /// 由本类实现，通过 GlobalKey 拿到子类 State 的调用方只会用到它们。
-class ElEditableViewState<W extends ElEditableView> extends State<W>
-    with WidgetsBindingObserver, TickerProviderStateMixin {
+class EditableState<W extends Editable> extends State<W> with WidgetsBindingObserver, TickerProviderStateMixin {
   static const _defaultCaretColor = Color(0xff000000);
 
   // --- 钩子 -------------------------------------------------------------
@@ -29,7 +28,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
 
   /// 光标外观，与宿主的缺省光标声明合并。
   @protected
-  ElCaretStyle? get caretStyle => widget.caretStyle;
+  CaretStyle? get caretStyle => widget.caretStyle;
 
   /// 点击外部失焦的分组。未指定时优先沿用最近的 [KeepFocusScope]，区域外的编辑器各自成组。
   @protected
@@ -142,11 +141,11 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   @protected
   FocusNode? get focusNode => widget.focusNode;
 
-  /// 组件的光标缺省值，[caretStyle] 合并在其上；仍未声明的字段取 [ElCaretStyle] 文档中的缺省值。
+  /// 组件的光标缺省值，[caretStyle] 合并在其上；仍未声明的字段取 [CaretStyle] 文档中的缺省值。
   ///
   /// 缺省在选区中隐藏光标，编辑器等子类可开启活动端光标。
   @protected
-  ElCaretStyle get defaultCaretStyle => const ElCaretStyle(showInSelection: false);
+  CaretStyle get defaultCaretStyle => const CaretStyle(showInSelection: false);
 
   /// 组件的输入法配置缺省值，[inputConfiguration] 优先于它；
   /// 为 null 时按单行/多行使用文本或换行键盘。数字框等子类可以换成自己的键盘。
@@ -1402,7 +1401,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   }
 }
 
-/// [ElEditableViewState.linePitch]：值直接读共享状态，通知推迟到帧尾，避免监听者在布局中重建。
+/// [EditableState.linePitch]：值直接读共享状态，通知推迟到帧尾，避免监听者在布局中重建。
 class _LinePitch extends ChangeNotifier implements ValueListenable<double> {
   _LinePitch(this._read);
 

@@ -17,11 +17,11 @@ typedef _ResolvedCaret = ({
 });
 
 /// 把编辑状态和样式转换为光标叠层的可见性、闪烁与绘制指令。
-extension _CaretOverlay on ElEditableViewState {
+extension _CaretOverlay on EditableState {
   // Duration 在常量构造函数里无法断言，取值时再校验：亮灭时长必须为正，其余负值按 0 处理。
   static Duration _phase(Duration? value, Duration fallback, String name) {
     if (value == null) return fallback;
-    assert(value > Duration.zero, 'ElCaretBlink.$name 必须大于 0');
+    assert(value > Duration.zero, 'CaretBlink.$name 必须大于 0');
     return value > Duration.zero ? value : const Duration(milliseconds: 1);
   }
 
@@ -33,7 +33,7 @@ extension _CaretOverlay on ElEditableViewState {
   /// 合并宿主样式，再用正文颜色和编辑根的过渡补全光标配置。
   _ResolvedCaret _resolveCaret(TextStyle text) {
     final style = defaultCaretStyle.merge(caretStyle);
-    final fallbackColor = text.color ?? text.foreground?.color ?? ElEditableViewState._defaultCaretColor;
+    final fallbackColor = text.color ?? text.foreground?.color ?? EditableState._defaultCaretColor;
     final transition = _editorTransition(TransitionField.transform);
     const defaults = CaretBlinkController.defaults;
     final blink = style.blink;
@@ -174,7 +174,7 @@ class _CaretRepaint extends ChangeNotifier {
 class _EditableCaretPainter extends CustomPainter {
   _EditableCaretPainter(this.state, Listenable repaint) : super(repaint: repaint);
 
-  final ElEditableViewState<ElEditableView> state;
+  final EditableState<Editable> state;
 
   @override
   void paint(Canvas canvas, Size size) => state._paintCaret(canvas, size);

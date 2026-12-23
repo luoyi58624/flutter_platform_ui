@@ -6,16 +6,16 @@ part of 'style.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElCaretStyle implements ElMergeModel<ElCaretStyle> {
+mixin _$CaretStyle implements ElMergeModel<CaretStyle> {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElCaretStyle || runtimeType != other.runtimeType) {
+    if (other is! CaretStyle || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElCaretStyle;
+    final $self = this as CaretStyle;
     return $self.visible == other.visible &&
         $self.color == other.color &&
         $self.width == other.width &&
@@ -30,7 +30,7 @@ mixin _$ElCaretStyle implements ElMergeModel<ElCaretStyle> {
 
   @override
   int get hashCode {
-    final $self = this as ElCaretStyle;
+    final $self = this as CaretStyle;
     return Object.hash(
       runtimeType,
       $self.visible.hashCode,
@@ -46,7 +46,7 @@ mixin _$ElCaretStyle implements ElMergeModel<ElCaretStyle> {
     );
   }
 
-  ElCaretStyle copyWith({
+  CaretStyle copyWith({
     bool? visible,
     Color? color,
     double? width,
@@ -54,12 +54,12 @@ mixin _$ElCaretStyle implements ElMergeModel<ElCaretStyle> {
     double? radius,
     Offset? offset,
     bool? showInSelection,
-    ElCaretBlink? blink,
+    CaretBlink? blink,
     Duration? motionDuration,
     Curve? motionCurve,
   }) {
-    final $self = this as ElCaretStyle;
-    return ElCaretStyle(
+    final $self = this as CaretStyle;
+    return CaretStyle(
       visible: visible ?? $self.visible,
       color: color ?? $self.color,
       width: width ?? $self.width,
@@ -74,12 +74,12 @@ mixin _$ElCaretStyle implements ElMergeModel<ElCaretStyle> {
   }
 
   @override
-  ElCaretStyle merge(ElCaretStyle? other) {
-    final $self = this as ElCaretStyle;
+  CaretStyle merge(CaretStyle? other) {
+    final $self = this as CaretStyle;
     if (other == null) return $self;
     final $blink = other.blink;
 
-    return ElCaretStyle(
+    return CaretStyle(
       visible: other.visible ?? $self.visible,
       color: other.color ?? $self.color,
       width: other.width ?? $self.width,
@@ -94,16 +94,16 @@ mixin _$ElCaretStyle implements ElMergeModel<ElCaretStyle> {
   }
 }
 
-mixin _$ElCaretBlink implements ElMergeModel<ElCaretBlink> {
+mixin _$CaretBlink implements ElMergeModel<CaretBlink> {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! ElCaretBlink || runtimeType != other.runtimeType) {
+    if (other is! CaretBlink || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as ElCaretBlink;
+    final $self = this as CaretBlink;
     return $self.enabled == other.enabled &&
         $self.onDuration == other.onDuration &&
         $self.offDuration == other.offDuration &&
@@ -114,7 +114,7 @@ mixin _$ElCaretBlink implements ElMergeModel<ElCaretBlink> {
 
   @override
   int get hashCode {
-    final $self = this as ElCaretBlink;
+    final $self = this as CaretBlink;
     return Object.hash(
       runtimeType,
       $self.enabled.hashCode,
@@ -126,7 +126,7 @@ mixin _$ElCaretBlink implements ElMergeModel<ElCaretBlink> {
     );
   }
 
-  ElCaretBlink copyWith({
+  CaretBlink copyWith({
     bool? enabled,
     Duration? onDuration,
     Duration? offDuration,
@@ -134,8 +134,8 @@ mixin _$ElCaretBlink implements ElMergeModel<ElCaretBlink> {
     Duration? fadeDuration,
     Curve? fadeCurve,
   }) {
-    final $self = this as ElCaretBlink;
-    return ElCaretBlink(
+    final $self = this as CaretBlink;
+    return CaretBlink(
       enabled: enabled ?? $self.enabled,
       onDuration: onDuration ?? $self.onDuration,
       offDuration: offDuration ?? $self.offDuration,
@@ -146,11 +146,11 @@ mixin _$ElCaretBlink implements ElMergeModel<ElCaretBlink> {
   }
 
   @override
-  ElCaretBlink merge(ElCaretBlink? other) {
-    final $self = this as ElCaretBlink;
+  CaretBlink merge(CaretBlink? other) {
+    final $self = this as CaretBlink;
     if (other == null) return $self;
 
-    return ElCaretBlink(
+    return CaretBlink(
       enabled: other.enabled ?? $self.enabled,
       onDuration: other.onDuration ?? $self.onDuration,
       offDuration: other.offDuration ?? $self.offDuration,

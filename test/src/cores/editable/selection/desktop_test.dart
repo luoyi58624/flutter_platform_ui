@@ -37,7 +37,7 @@ Future<RenderEditableLine> _mount(
                   retainSelectionOnBlur: retainSelectionOnBlur,
 
                   focusNode: focusNode,
-                  style: EditingStyle(caretStyle: ElCaretStyle(color: _caretColor)),
+                  style: EditingStyle(caretStyle: CaretStyle(color: _caretColor)),
                 ),
               ),
             ),

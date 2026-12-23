@@ -56,7 +56,7 @@ const _content = Div(
 
 const _editor = Div(
   style: Style(padding: EdgeInsets.all(80), fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
-  child: ElEditableView(initialText: 'hello world again', scrollbars: false),
+  child: Editable(initialText: 'hello world again', scrollbars: false),
 );
 
 void main() {
@@ -112,8 +112,8 @@ void main() {
       messenger.setMockMethodCallHandler(SystemChannels.processText, null);
     });
     await tester.pumpWidget(_document(child: _editor));
-    final root = find.byType(ElEditableView);
-    final editor = tester.state<ElEditableViewState>(root);
+    final root = find.byType(Editable);
+    final editor = tester.state<EditableState>(root);
     final toolbar = find.byKey(const ValueKey('selection-toolbar-visual'));
     await tester.longPressAt(tester.getTopLeft(root) + const Offset(130, 10));
     await tester.pump();

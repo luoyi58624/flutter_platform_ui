@@ -64,9 +64,9 @@ part 'selection/backend.dart';
 typedef EditableInputRules = ({int? maxLength, List<TextInputFormatter> inputFormatters});
 
 /// 无默认外观的可编辑视图，可直接使用，也可继承 Widget 与 State 扩展。
-class ElEditableView extends StatefulWidget {
+class Editable extends StatefulWidget {
   /// 创建编辑视图；不附带边框、背景、清除按钮或其他输入框外壳。
-  const ElEditableView({
+  const Editable({
     super.key,
     this.initialText = '',
     this.inputRules = (maxLength: null, inputFormatters: const []),
@@ -139,7 +139,7 @@ class ElEditableView extends StatefulWidget {
   final Style? placeholderStyle;
 
   /// 光标外观、闪烁和移动动画。
-  final ElCaretStyle? caretStyle;
+  final CaretStyle? caretStyle;
 
   /// 外部焦点节点；省略时由视图管理，传入时由调用方释放。
   final FocusNode? focusNode;
@@ -225,7 +225,7 @@ class ElEditableView extends StatefulWidget {
 
   /// 按行装配文字呈现，返回的纯文本必须与原文一致。
   ///
-  /// 文字未变而高亮变化时，由子类调用 [ElEditableViewState.markSpansChanged]。
+  /// 文字未变而高亮变化时，由子类调用 [EditableState.markSpansChanged]。
   final EditableSpanBuilder? spanBuilder;
 
   /// 按逻辑行原文匹配行内组件；复制、选区与撤销仍使用原文坐标。
@@ -261,5 +261,5 @@ class ElEditableView extends StatefulWidget {
   final ValueChanged<TextInputAction>? onAction;
 
   @override
-  ElEditableViewState createState() => ElEditableViewState();
+  EditableState createState() => EditableState();
 }

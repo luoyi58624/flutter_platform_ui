@@ -1,7 +1,7 @@
 part of '../view.dart';
 
 /// 编辑命令保留输入事务；菜单、工具条和关闭行为由公共宿主统一处理。
-extension _Actions on ElEditableViewState {
+extension _Actions on EditableState {
   TextInputAction get _inputAction =>
       (inputConfiguration ?? defaultInputConfiguration)?.inputAction ??
       (_buffer.singleLine ? TextInputAction.done : TextInputAction.newline);

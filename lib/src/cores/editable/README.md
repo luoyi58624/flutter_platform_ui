@@ -1,6 +1,6 @@
 # 可编辑视图
 
-`ElEditableView` 是无默认外观、可以直接挂载的可编辑视图；公开的 `ElEditableViewState`
+`Editable` 是无默认外观、可以直接挂载的可编辑视图；公开的 `EditableState`
 持有正文、选区、组字和撤销历史，通过 `GlobalKey` 调用编辑操作。
 `initialText` 只在首次创建 State 时读取，后续重建不会覆盖正在编辑的内容。
 
@@ -10,8 +10,8 @@
 
 | 来源 | 公开 API |
 | --- | --- |
-| [view.dart](view.dart) | `ElEditableView`、`ElEditableViewState`、`EditableInputRules` |
-| [caret/style.dart](caret/style.dart) | `ElCaretStyle`、`ElCaretBlink` |
+| [view.dart](view.dart) | `Editable`、`EditableState`、`EditableInputRules` |
+| [caret/style.dart](caret/style.dart) | `CaretStyle`、`CaretBlink` |
 | [input/ime_window.dart](input/ime_window.dart) | `editableImeMaxCodeUnits` |
 | [rendering/inline.dart](rendering/inline.dart) | `EditableInlineRules` |
 | [rendering/line.dart](rendering/line.dart) | `EditableSpanBuilder` |

@@ -17,7 +17,7 @@ class EditingStyle {
 
   final Style? viewStyle;
   final Style? placeholderStyle;
-  final ElCaretStyle? caretStyle;
+  final CaretStyle? caretStyle;
   final bool softWrap;
   final double cacheExtent;
   final ScrollController? scrollController;
@@ -26,7 +26,7 @@ class EditingStyle {
 }
 
 /// 文档编辑器从起点开始，输入框按内核默认值从末尾开始。
-class CoreEditor extends ElEditableView {
+class CoreEditor extends Editable {
   const CoreEditor({
     super.key,
     required super.initialText,
@@ -49,14 +49,14 @@ class CoreEditor extends ElEditableView {
     super.enabledSelectionHandles,
   });
   @override
-  ElEditableViewState createState() => _EditorState();
+  EditableState createState() => _EditorState();
 }
 
-class _EditorState extends ElEditableViewState<CoreEditor> {
+class _EditorState extends EditableState<CoreEditor> {
   @override
   TextSelection initialSelection(EditableDocument document) => const TextSelection.collapsed(offset: 0);
   @override
-  ElCaretStyle get defaultCaretStyle => const ElCaretStyle(showInSelection: true);
+  CaretStyle get defaultCaretStyle => const CaretStyle(showInSelection: true);
 }
 
 class EditorProbe {
@@ -65,10 +65,10 @@ class EditorProbe {
   final String _initial;
   final bool singleLine;
   final ScrollController? scrollController, horizontalScrollController;
-  final key = GlobalKey<ElEditableViewState>();
+  final key = GlobalKey<EditableState>();
   EditBuffer? _lastBuffer;
-  ElEditableViewState? get maybeState => key.currentState;
-  ElEditableViewState get state => key.currentState!;
+  EditableState? get maybeState => key.currentState;
+  EditableState get state => key.currentState!;
   EditBuffer get buffer => maybeState == null ? _lastBuffer! : (_lastBuffer = state.debugBuffer);
 
   Widget editor({
@@ -133,7 +133,7 @@ class EditorProbe {
     bool enabledSelectionHandles = true,
     bool enabledMagnifier = true,
     bool enabledSelectionToolbar = true,
-  }) => ElEditableView(
+  }) => Editable(
     key: key,
     initialText: _initial,
     focusNode: focusNode,

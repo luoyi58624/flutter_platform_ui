@@ -1,7 +1,7 @@
 part of '../view.dart';
 
 /// 辅助技术复用输入事务和导航规则，不直接修改模型或维护第二份选区。
-extension _EditableSemantics on ElEditableViewState {
+extension _EditableSemantics on EditableState {
   String? get _semanticValue {
     if (_obscured) return obscuringCharacter! * _buffer.length;
     final limit = semanticValueLimit;
@@ -90,7 +90,7 @@ extension _EditableSemantics on ElEditableViewState {
 class _EditableBodySemantics extends SingleChildRenderObjectWidget {
   const _EditableBodySemantics({required this.state, required super.child});
 
-  final ElEditableViewState state;
+  final EditableState state;
 
   @override
   _RenderEditableBodySemantics createRenderObject(BuildContext context) => _RenderEditableBodySemantics(state);
@@ -104,7 +104,7 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
     sync();
   }
 
-  final ElEditableViewState state;
+  final EditableState state;
   ScrollController _vertical;
   ScrollController? _horizontal;
 

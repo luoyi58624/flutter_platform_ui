@@ -14,7 +14,7 @@ Future<EditorProbe> _mount(
   final probe = EditorProbe(text: '甲乙丙', singleLine: singleLine);
   const style = EditingStyle(
     viewStyle: Style(fontSize: 20, lineHeight: 1, padding: EdgeInsets.all(12)),
-    caretStyle: ElCaretStyle.hidden,
+    caretStyle: CaretStyle.hidden,
   );
   await tester.pumpWidget(
     ElTestApp(

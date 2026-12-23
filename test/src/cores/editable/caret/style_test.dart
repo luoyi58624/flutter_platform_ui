@@ -26,7 +26,7 @@ class _Harness {
   final EditorProbe probe;
   final FocusNode focus = FocusNode();
 
-  ElEditableViewState<ElEditableView> get state => probe.state;
+  EditableState<Editable> get state => probe.state;
 
   Widget build(EditingStyle style, {bool readOnly = false, Color? selectionHandleColor}) => switch (kind) {
     _Kind.input => probe.editableText(
@@ -82,7 +82,7 @@ Future<_Harness> _mount(
   WidgetTester tester,
   _Kind kind, {
   String text = 'abcdef',
-  ElCaretStyle caret = const ElCaretStyle(),
+  CaretStyle caret = const CaretStyle(),
   EditingStyle? style,
   bool focus = true,
   double width = 300,
@@ -128,7 +128,7 @@ void main() {
   for (final kind in _Kind.values) {
     group('$kind', () {
       testWidgets('1 外观：叠层以 rrect 绘制，行尾按宽度留位，caretGeometry 取同一宽度', (tester) async {
-        final harness = await _mount(tester, kind, caret: const ElCaretStyle(color: _red, width: 3, radius: 1.5));
+        final harness = await _mount(tester, kind, caret: const CaretStyle(color: _red, width: 3, radius: 1.5));
         await _restart(tester, harness, 3);
         final carets = paintedCarets(harness.probe);
         expect(carets, hasLength(1));
@@ -148,7 +148,7 @@ void main() {
       });
 
       testWidgets('2 offset 只影响绘制，caretGeometry 与输入法光标矩形不变', (tester) async {
-        final harness = await _mount(tester, kind, caret: const ElCaretStyle(offset: Offset(0, 2)));
+        final harness = await _mount(tester, kind, caret: const CaretStyle(offset: Offset(0, 2)));
         await _restart(tester, harness, 2);
         await tester.pump();
         final logical = harness.logicalCaret;
@@ -172,8 +172,8 @@ void main() {
         final harness = await _mount(
           tester,
           kind,
-          caret: const ElCaretStyle(
-            blink: ElCaretBlink(
+          caret: const CaretStyle(
+            blink: CaretBlink(
               onDuration: Duration(milliseconds: 300),
               offDuration: Duration(milliseconds: 200),
               resumeDelay: Duration(milliseconds: 300),
@@ -216,9 +216,9 @@ void main() {
         final harness = await _mount(
           tester,
           kind,
-          caret: const ElCaretStyle(
+          caret: const CaretStyle(
             motionDuration: Duration.zero,
-            blink: ElCaretBlink(resumeDelay: Duration(milliseconds: 1000)),
+            blink: CaretBlink(resumeDelay: Duration(milliseconds: 1000)),
           ),
         );
         await _restart(tester, harness, 0);
@@ -253,8 +253,8 @@ void main() {
         expect(harness.state.debugBlinkActive, isTrue);
       });
 
-      testWidgets('5 ElCaretBlink.none 时始终亮、不计时', (tester) async {
-        final harness = await _mount(tester, kind, caret: const ElCaretStyle(blink: ElCaretBlink.none));
+      testWidgets('5 CaretBlink.none 时始终亮、不计时', (tester) async {
+        final harness = await _mount(tester, kind, caret: const CaretStyle(blink: CaretBlink.none));
         await _restart(tester, harness, 1);
         for (var i = 0; i < 20; i++) {
           await tester.pump(_ms * 250);
@@ -267,9 +267,9 @@ void main() {
         final harness = await _mount(
           tester,
           kind,
-          caret: const ElCaretStyle(
+          caret: const CaretStyle(
             color: _red,
-            blink: ElCaretBlink(fadeDuration: Duration(milliseconds: 200)),
+            blink: CaretBlink(fadeDuration: Duration(milliseconds: 200)),
           ),
         );
         await _restart(tester, harness, 1);
@@ -300,7 +300,7 @@ void main() {
           tester,
           kind,
           disableAnimations: true,
-          caret: const ElCaretStyle(blink: ElCaretBlink(fadeDuration: Duration(milliseconds: 200))),
+          caret: const CaretStyle(blink: CaretBlink(fadeDuration: Duration(milliseconds: 200))),
         );
         await _restart(tester, harness, 3);
         await tester.pump(_ms * 500);
@@ -369,7 +369,7 @@ void main() {
       });
 
       testWidgets('11 高度：缺省取行距，给值时居中且不超过行距，caretGeometry 始终整行', (tester) async {
-        Future<_Harness> mount(ElCaretStyle caret) => _mount(
+        Future<_Harness> mount(CaretStyle caret) => _mount(
           tester,
           kind,
           style: EditingStyle(
@@ -377,14 +377,14 @@ void main() {
             caretStyle: caret,
           ),
         );
-        var harness = await mount(const ElCaretStyle());
+        var harness = await mount(const CaretStyle());
         await _restart(tester, harness, 1);
         final logical = harness.logicalCaret;
         expect(logical.height, closeTo(harness.state.linePitch.value, 0.01));
         expectCaretPainted(harness.probe, logical);
 
         await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
-        harness = await mount(const ElCaretStyle(height: 10));
+        harness = await mount(const CaretStyle(height: 10));
         await _restart(tester, harness, 1);
         final full = harness.logicalCaret;
         final painted = paintedCaret(harness.probe)!.rrect.outerRect;
@@ -394,7 +394,7 @@ void main() {
         expect(harness.probe.caretGeometry.value!.height, closeTo(full.height, 0.01), reason: '逻辑矩形不变');
 
         await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
-        harness = await mount(const ElCaretStyle(height: 1000));
+        harness = await mount(const CaretStyle(height: 1000));
         await _restart(tester, harness, 1);
         expectCaretPainted(harness.probe, harness.logicalCaret, reason: '超过行距时限制为行距');
       });
@@ -410,8 +410,8 @@ void main() {
             tester,
             kind,
             caret: duration == const Duration(milliseconds: 80)
-                ? const ElCaretStyle()
-                : ElCaretStyle(motionDuration: duration),
+                ? const CaretStyle()
+                : CaretStyle(motionDuration: duration),
           );
           await _restart(tester, harness, 5);
           await tester.pump(_ms * 100);
@@ -441,7 +441,7 @@ void main() {
           kind,
           style: const EditingStyle(
             viewStyle: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
-            caretStyle: ElCaretStyle(blink: ElCaretBlink.none),
+            caretStyle: CaretStyle(blink: CaretBlink.none),
           ),
         );
         await _restart(tester, harness, 5);
@@ -480,7 +480,7 @@ void main() {
             });
             const style = EditingStyle(
               viewStyle: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
-              caretStyle: ElCaretStyle(blink: ElCaretBlink.none),
+              caretStyle: CaretStyle(blink: CaretBlink.none),
             );
             await tester.pumpWidget(
               _host(
@@ -545,7 +545,7 @@ void main() {
       }
 
       testWidgets('13 hidden：不绘制、不计时，宽度照常预留，句柄色仍取 selectionHandleColor ?? color', (tester) async {
-        final harness = await _mount(tester, kind, caret: ElCaretStyle.hidden.copyWith(width: 4, color: _red));
+        final harness = await _mount(tester, kind, caret: CaretStyle.hidden.copyWith(width: 4, color: _red));
         await _restart(tester, harness, 1);
         for (var i = 0; i < 3; i++) {
           expectNoCaretPainted(harness.probe);
@@ -561,7 +561,7 @@ void main() {
         await tester.pumpWidget(
           _host(
             harness.build(
-              EditingStyle(caretStyle: ElCaretStyle.hidden.copyWith(color: _red)),
+              EditingStyle(caretStyle: CaretStyle.hidden.copyWith(color: _red)),
               selectionHandleColor: _blue,
             ),
           ),
@@ -569,7 +569,7 @@ void main() {
         await tester.pump();
         expect(_handleColor(tester), _blue);
 
-        await tester.pumpWidget(_host(harness.build(const EditingStyle(caretStyle: ElCaretStyle.hidden))));
+        await tester.pumpWidget(_host(harness.build(const EditingStyle(caretStyle: CaretStyle.hidden))));
         await tester.pump();
         await tester.pump();
         expect(_handleColor(tester), _black, reason: '未声明颜色时跟随文字色');
@@ -578,7 +578,7 @@ void main() {
 
       testWidgets('14 相等性：值相等的新实例不重排也不重绘，只改 radius 只重绘叠层', (tester) async {
         EditingStyle style({double radius = 0}) => EditingStyle(
-          caretStyle: ElCaretStyle(color: Color(_red.toARGB32()), width: 2, radius: radius),
+          caretStyle: CaretStyle(color: Color(_red.toARGB32()), width: 2, radius: radius),
         );
         final harness = _Harness(kind, 'abcdef');
         addTearDown(() async {
@@ -621,7 +621,7 @@ void main() {
             maxLine: 1,
             style: EditingStyle(
               viewStyle: Style(padding: EdgeInsets.symmetric(vertical: 6), lineHeight: 20 / 14),
-              caretStyle: ElCaretStyle(height: height),
+              caretStyle: CaretStyle(height: height),
             ),
           ),
           height: 40,
@@ -653,11 +653,11 @@ void main() {
       });
       await tester.pumpWidget(
         _host(
-          ElEditableView(
+          Editable(
             key: probe.key,
             focusNode: focus,
             initialText: 'abcdef',
-            caretStyle: const ElCaretStyle(blink: ElCaretBlink.none),
+            caretStyle: const CaretStyle(blink: CaretBlink.none),
           ),
         ),
       );
@@ -683,7 +683,7 @@ void main() {
           tester,
           kind,
           text: text,
-          caret: const ElCaretStyle(blink: ElCaretBlink.none),
+          caret: const CaretStyle(blink: CaretBlink.none),
         );
         await _restart(tester, harness, 7);
         final origin = caretLayer(harness.probe).localToGlobal(harness.logicalCaret.center);
@@ -725,10 +725,10 @@ void main() {
     }
 
     for (final (kind, caret, shown) in [
-      (_Kind.input, const ElCaretStyle(), false),
-      (_Kind.editor, const ElCaretStyle(), true),
-      (_Kind.input, const ElCaretStyle(showInSelection: true), true),
-      (_Kind.editor, const ElCaretStyle(showInSelection: false), false),
+      (_Kind.input, const CaretStyle(), false),
+      (_Kind.editor, const CaretStyle(), true),
+      (_Kind.input, const CaretStyle(showInSelection: true), true),
+      (_Kind.editor, const CaretStyle(showInSelection: false), false),
     ]) {
       testWidgets('Windows $kind showInSelection=${caret.showInSelection}：Shift+→ 扩选与鼠标拖选 ${shown ? '显示' : '不显示'}', (
         tester,
@@ -806,7 +806,7 @@ void main() {
             tester,
             kind,
             text: 'alpha beta gamma',
-            caret: const ElCaretStyle(showInSelection: true),
+            caret: const CaretStyle(showInSelection: true),
           );
           final line = harness.line(tester);
           Offset at(int offset) =>
@@ -844,9 +844,9 @@ void main() {
     testWidgets('组件层 BehaviorInput 将光标样式传入编辑区', (tester) async {
       await tester.pumpWidget(
         host(
-          ElEditableView(
+          Editable(
             initialText: '光标',
-            caretStyle: const ElCaretStyle(color: _red, width: 4),
+            caretStyle: const CaretStyle(color: _red, width: 4),
           ),
         ),
       );
