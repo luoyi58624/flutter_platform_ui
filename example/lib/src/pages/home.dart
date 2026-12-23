@@ -114,6 +114,15 @@ class HomePage extends StatelessWidget {
                     color: Color(0xff2756ae),
                     path: 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8 M9 15l1-4 9-9 3 3-9 9-4 1z M17 4l3 3',
                   ),
+                  const _Entry(
+                    title: '输入框',
+                    component: 'Input · InputNumber',
+                    route: '/input',
+                    color: Color(0xff087a92),
+                    path:
+                        'M9 5H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h4 M16 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3 '
+                        'M10 3h5 M12.5 3v18 M10 21h5 M5 12h4',
+                  ),
                 ],
               ),
             ),

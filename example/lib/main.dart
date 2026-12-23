@@ -6,6 +6,7 @@ import 'src/pages/button.dart';
 import 'src/pages/context_menu.dart';
 import 'src/pages/editor.dart';
 import 'src/pages/home.dart';
+import 'src/pages/input.dart';
 import 'src/pages/selection.dart';
 import 'src/pages/shortcut_test.dart';
 
@@ -61,6 +62,7 @@ class _MainAppState extends State<MainApp> {
           '/button': (_) => const ButtonPage(),
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
           '/editor': (_) => const EditorPage(),
+          '/input': (_) => const InputPage(),
           '/selection': (_) => const SelectionPage(),
           '/virtual-selection': (_) => const SelectionPage(virtual: true),
         },
