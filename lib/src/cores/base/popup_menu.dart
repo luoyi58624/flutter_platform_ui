@@ -1,9 +1,13 @@
 import 'package:flutter/animation.dart' show Animation;
 
+import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Style, Transform;
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle;
 import '../popup/index.dart' show HoverIntent, Popup, PopupPlacement, PopupState, PopupTransition, PopupTrigger;
+
+/// 在触发区域解析弹出菜单的过渡，返回 null 时不应用动画。
+typedef PopupMenuTransitionBuilder = PopupTransition? Function(BuildContext context);
 
 /// 锚定到 [child] 的弹出菜单。默认点击打开，选择命令、按 Escape 或点击面板外部时关闭。
 ///
@@ -32,8 +36,8 @@ class const PopupMenu({
   /// 面板实际打开或关闭时通知。
   final ValueChanged<bool>? onOpenChanged,
 
-  /// 默认从靠近目标的一侧缩放淡入，关闭时原地淡出。传 null 关闭过渡。
-  final PopupTransition? transition = const _PopupMenuTransition(),
+  /// 覆盖组件预设和 [defaultTransitionBuilder] 的过渡。为 null 时沿用预设。
+  final PopupTransition? transition,
 
   /// 在菜单外包裹卡片等外壳。外壳只参与整体过渡，不参与内容的延迟淡入。
   final Widget Function(BuildContext context, Widget child)? popupBuilder,
@@ -56,6 +60,11 @@ class const PopupMenu({
   /// 触发区域，同时也是面板的定位目标。
   required final Widget child,
 }) extends StatelessWidget {
+  /// 默认从靠近目标的一侧缩放淡入，关闭时原地淡出。设为 null 可关闭默认动画。
+  ///
+  /// 建议在 runApp 前配置。单个菜单的 [transition] 和组件预设可覆盖此值。
+  static PopupMenuTransitionBuilder? defaultTransitionBuilder = (_) => const _PopupMenuTransition();
+
   List<MenuItem> get _items => getMenus?.call() ?? menus ?? const [];
 
   @override
@@ -70,7 +79,7 @@ class const PopupMenu({
     dismissOn: const {.outsidePress, .escape},
     onOpening: (_) => builder != null || _items.isNotEmpty,
     onOpenChanged: onOpenChanged,
-    transition: transition,
+    transition: transition ?? ComponentProvider.of(context).popupMenuTransitionBuilder?.call(context),
     popupBuilder: popupBuilder,
     builder:
         builder ??

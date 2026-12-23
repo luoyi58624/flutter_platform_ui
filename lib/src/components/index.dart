@@ -99,7 +99,10 @@ class Components {
   /// 普通菜单和选区右键菜单共用的样式，返回 null 时仅使用局部样式。
   MenuStyleBuilder? get menuStyleBuilder => Menu.defaultStyleBuilder;
 
-  /// 右键菜单的弹出过渡，返回 null 将不应用动画
+  /// 锚定到元素的 [PopupMenu] 过渡，覆写为 null 可关闭默认动画。
+  PopupMenuTransitionBuilder? get popupMenuTransitionBuilder => PopupMenu.defaultTransitionBuilder;
+
+  /// 右键菜单的弹出过渡，覆写为 null 可关闭默认动画。
   ContextMenuTransitionBuilder? get contextMenuTransitionBuilder => ContextMenu.defaultTransitionBuilder;
 
   // 选区

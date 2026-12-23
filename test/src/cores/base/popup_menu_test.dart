@@ -12,11 +12,53 @@ class _Components extends Components {
   };
 }
 
+class _TransitionComponents extends Components {
+  const _TransitionComponents(this.popupMenuTransitionBuilder);
+
+  @override
+  final PopupMenuTransitionBuilder? popupMenuTransitionBuilder;
+}
+
 void main() {
   const target = Div(style: Style(width: 60, height: 40, bgColor: Color(0xffeeeeee)));
   final trigger = find.byWidget(target);
   final panel = find.byType(Menu);
   Finder label(String title) => find.byWidgetPredicate((widget) => widget is Text && widget.data == title);
+
+  testWidgets('弹出菜单过渡按实例、局部预设、全局默认的顺序解析，允许关闭动画', (tester) async {
+    final original = PopupMenu.defaultTransitionBuilder;
+    addTearDown(() => PopupMenu.defaultTransitionBuilder = original);
+    Future<PopupTransition?> resolve({Components components = const Components(), PopupTransition? transition}) async {
+      await tester.pumpWidget(
+        ElTestApp(
+          home: ComponentProvider(
+            components: components,
+            child: PopupMenu(transition: transition, child: target),
+          ),
+        ),
+      );
+      return tester.widget<Popup>(find.byType(Popup)).transition;
+    }
+
+    expect((await resolve())?.duration, const Duration(milliseconds: 300));
+    const global = PopupTransition.slide();
+    const local = PopupTransition.expand();
+    PopupMenu.defaultTransitionBuilder = (_) => global;
+    expect(await resolve(), same(global));
+    var calls = 0;
+    final preset = _TransitionComponents((context) {
+      calls++;
+      expect(context.widget, isA<PopupMenu>());
+      return local;
+    });
+    expect(await resolve(components: preset), same(local));
+    expect(await resolve(components: preset, transition: global), same(global));
+    expect(calls, 1);
+    expect(await resolve(components: const _TransitionComponents(null)), isNull);
+    expect(await resolve(components: _TransitionComponents((_) => null)), isNull);
+    PopupMenu.defaultTransitionBuilder = null;
+    expect(await resolve(), isNull);
+  });
 
   testWidgets('点击在目标下方打开，合并预设和局部样式，先执行命令再关闭', (tester) async {
     final key = GlobalKey<PopupState>();
@@ -63,7 +105,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
-          child: PopupMenu(popupKey: key, transition: null, getMenus: () => items, child: target),
+          child: PopupMenu(popupKey: key, getMenus: () => items, child: target),
         ),
       ),
     );
