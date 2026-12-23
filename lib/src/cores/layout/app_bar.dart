@@ -1,5 +1,13 @@
 part of 'index.dart';
 
+/// 构建顶栏返回按钮。全屏对话框的 [close] 为 true，应显示关闭图标。
+/// 直接把 [onTap] 传给按钮即可，路由退出由 [AppBar] 处理。
+typedef BackButtonBuilder = Widget Function(
+  BuildContext context, {
+  required bool close,
+  required EventHandler<TapEventDetails> onTap,
+});
+
 /// 处理顶部安全区、系统图标明暗和正文滚动状态，不规定导航内容的布局。
 ///
 /// 常规导航布局可用 [buildToolbar]，也可将任意组件直接传给 [child]：
@@ -27,21 +35,30 @@ class const AppBar({
   /// 位于状态栏下方的内容。
   required final Widget child,
 }) extends StatefulWidget {
-  /// 组装带标题语义的单行工具栏。显式 [leading] 优先，否则可由 [navigationBuilder]
-  /// 为可退出的路由提供按钮；全屏对话框的 close 为 true，按钮外观由调用方决定。
+  /// 组装带标题语义的单行工具栏。显式 [leading] 优先；未指定且 [automaticallyImplyLeading]
+  /// 为 true 时，仅在可退出的路由上使用当前组件预设的 [BackButtonBuilder]。
   static Widget buildToolbar(
     BuildContext context, {
     Widget? leading,
+    bool automaticallyImplyLeading = true,
     Object? title,
     List<Widget> actions = const [],
     bool centerTitle = false,
     double middleSpacing = NavigationToolbar.kMiddleSpacing,
-    Widget Function(bool close, VoidCallback onTap)? navigationBuilder,
   }) {
-    if (leading == null && navigationBuilder != null) {
+    if (leading == null && automaticallyImplyLeading) {
       final route = ModalRoute.of(context);
       if (route != null && route.impliesAppBarDismissal) {
-        leading = navigationBuilder(route is PageRoute && route.fullscreenDialog, () => Navigator.maybePop(context));
+        // 在顶栏内部构建，让自定义按钮能读取局部配色和样式变量。
+        leading = Builder(
+          builder: (context) => ComponentProvider.of(context).backButtonBuilder(
+            context,
+            close: route is PageRoute && route.fullscreenDialog,
+            onTap: (event) {
+              if (!event.defaultPrevented) Navigator.maybePop(context);
+            },
+          ),
+        );
       }
     }
     return NavigationToolbar(

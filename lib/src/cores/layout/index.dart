@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme, IconThemeData;
 
+import '../../components/index.dart' show ComponentProvider;
 import '../../components/token.dart' show TokenExt, Tokens;
 import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../base/button.dart' show Button;
 import '../base/card.dart' show Card;
-import '../div/index.dart' show Div, Semantics, Style;
+import '../div/index.dart' show Div, EventHandler, Semantics, Style, TapEventDetails;
 import '../div/style/context.dart' show StyleContextAccess;
 
 export 'scaffold.dart' show Scaffold, ScaffoldScope, ScaffoldState;

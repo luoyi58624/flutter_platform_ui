@@ -3,6 +3,13 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme;
 import 'package:flutter_test/flutter_test.dart';
 
+class _Components extends Components {
+  const _Components(this.backButtonBuilder);
+
+  @override
+  final BackButtonBuilder backButtonBuilder;
+}
+
 void main() {
   const content = SizedBox(height: 36);
   const padding = EdgeInsets.only(top: 24, bottom: 12);
@@ -119,15 +126,10 @@ void main() {
   testWidgets('工具栏仅为可退出路由生成导航按钮，全屏对话框使用关闭动作', (tester) async {
     final nav = GlobalKey<NavigatorState>();
     const leading = SizedBox.square(dimension: 32);
-    Widget buildPage(BuildContext context, {Widget? prefix}) => Scaffold(
+    Widget buildPage(BuildContext context, {Widget? prefix, bool automatic = true}) => Scaffold(
       appBar: AppBar(
         style: const Style(height: 56),
-        child: AppBar.buildToolbar(
-          context,
-          leading: prefix,
-          title: '标题',
-          navigationBuilder: (close, onTap) => Button(onTap: (_) => onTap(), child: close ? '关闭' : '返回'),
-        ),
+        child: AppBar.buildToolbar(context, leading: prefix, title: '标题', automaticallyImplyLeading: automatic),
       ),
     );
     await tester.pumpWidget(
@@ -146,7 +148,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final button = find.byType(Button);
-      expect(tester.widget<Button>(button).child, close ? '关闭' : '返回');
+      expect(tester.widget<Button>(button).semanticLabel, close ? '关闭' : '返回');
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(nav.currentState!.canPop(), isFalse);
@@ -155,6 +157,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byWidget(leading), findsOneWidget);
     expect(find.byType(Button), findsNothing);
+    nav.currentState!.push(
+      PageRouteBuilder<void>(pageBuilder: (context, _, _) => buildPage(context, automatic: false)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byWidget(leading), findsNothing);
+    expect(find.byType(Button), findsNothing);
+  });
+
+  testWidgets('返回按钮使用顶栏内最近的预设及配色，阻止默认动作时不退出页面', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    const ink = Color(0xff114488);
+    var prevent = true;
+    final components = _Components((context, {required close, required onTap}) {
+      expect(Div.of(context).currentColor, ink);
+      return Button(
+        child: close ? '关闭对话框' : '返回上页',
+        onTap: (event) {
+          if (prevent) event.preventDefault();
+          onTap(event);
+        },
+      );
+    });
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        navigatorKey: nav,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        home: const SizedBox.shrink(),
+      ),
+    );
+    nav.currentState!.push(
+      PageRouteBuilder<void>(
+        fullscreenDialog: true,
+        pageBuilder: (context, _, _) => ComponentProvider(
+          components: components,
+          child: Scaffold(
+            appBar: AppBar(
+              style: const Style(height: 56, color: ink),
+              child: AppBar.buildToolbar(context),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final button = find.byType(Button);
+    expect(tester.widget<Button>(button).child, '关闭对话框');
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(nav.currentState!.canPop(), isTrue);
+    prevent = false;
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(nav.currentState!.canPop(), isFalse);
   });
 
   testWidgets('按顶栏 style 的明暗变体计算栏高、安全区和状态栏图标明暗', (tester) async {

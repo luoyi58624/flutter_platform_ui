@@ -83,6 +83,17 @@ class Components {
   /// 默认按 [isDesktop] 选择图标集。可覆写此属性以固定预设或提供自定义图标。
   PlatformIcons? get icons => isDesktop ? const .desktop() : const .mobile();
 
+  /// [AppBar.buildToolbar] 自动生成的返回或关闭按钮。品牌预设只需替换外观并转发 onTap。
+  BackButtonBuilder get backButtonBuilder => (context, {required close, required onTap}) {
+    final label = close ? '关闭' : '返回';
+    return Button(
+      style: const Style(width: 48, height: '100%', cursor: SystemMouseCursors.click),
+      semanticLabel: label,
+      onTap: onTap,
+      child: (close ? icons?.close : icons?.back) ?? label,
+    );
+  };
+
   // 菜单
 
   /// 普通菜单和选区右键菜单共用的样式，返回 null 时仅使用局部样式。
