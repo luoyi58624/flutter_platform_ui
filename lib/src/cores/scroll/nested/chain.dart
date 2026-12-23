@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_initializing_formals — 命名参数映射私有字段。
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
+
 import '../../../official_widgets.dart' show Axis, ScrollMetrics;
 
 import 'delta_source.dart';

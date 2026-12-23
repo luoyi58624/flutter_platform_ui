@@ -1,18 +1,18 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+
 import '../../../official_widgets.dart';
 
-import '../internal/sliver/builder.dart';
-import '../internal/sliver/eager.dart';
-import '../internal/sliver/extent_index.dart';
-import '../internal/sliver/layout.dart';
-import '../internal/sliver/recycler.dart';
-import '../internal/sliver/render.dart' show ElSliverRecyclerController, RenderNaturalSliver;
+import 'internal/builder.dart';
+import 'internal/eager.dart';
+import 'internal/extent_index.dart';
+import 'internal/layout.dart';
+import 'internal/recycler.dart';
+import 'internal/render.dart' show ElSliverRecyclerController, RenderNaturalSliver;
 
-export '../internal/sliver/render.dart' show ElSliverRecyclerController;
+export 'internal/render.dart' show ElSliverRecyclerController;
 
 /// 自然尺寸列表，支持全量常驻、按需构建、复用以及按需分隔符。
 abstract class ElSliverList extends Widget {
@@ -131,17 +131,17 @@ class _BuilderList extends BuilderSliver implements ElSliverList {
     this.addRepaintBoundaries = true,
     this.addSemanticIndexes = true,
   }) : assert(itemCount >= 0),
-        super(
-        childCount: itemCount,
-        delegate: SliverChildBuilderDelegate(
-          itemBuilder,
-          childCount: itemCount,
-          findChildIndexCallback: findChildIndexCallback,
-          addAutomaticKeepAlives: addAutomaticKeepAlives,
-          addRepaintBoundaries: addRepaintBoundaries,
-          addSemanticIndexes: addSemanticIndexes,
-        ),
-      );
+       super(
+         childCount: itemCount,
+         delegate: SliverChildBuilderDelegate(
+           itemBuilder,
+           childCount: itemCount,
+           findChildIndexCallback: findChildIndexCallback,
+           addAutomaticKeepAlives: addAutomaticKeepAlives,
+           addRepaintBoundaries: addRepaintBoundaries,
+           addSemanticIndexes: addSemanticIndexes,
+         ),
+       );
 
   @override
   final int itemCount;
@@ -174,25 +174,25 @@ class _SeparatedList extends BuilderSliver implements ElSliverList {
     this.addRepaintBoundaries = true,
     this.addSemanticIndexes = true,
   }) : assert(itemCount >= 0),
-        super(
-        childCount: math.max(0, itemCount * 2 - 1),
-        // 条目与分隔符分开估算尺寸。
-        itemType: _isItem,
-        delegate: SliverChildBuilderDelegate(
-              (context, index) => index.isEven ? itemBuilder(context, index ~/ 2) : separatorBuilder(context, index ~/ 2),
-          childCount: math.max(0, itemCount * 2 - 1),
-          findChildIndexCallback: findItemIndexCallback == null
-              ? null
-              : (key) {
-            final index = findItemIndexCallback(key);
-            return index == null ? null : index * 2;
-          },
-          addAutomaticKeepAlives: addAutomaticKeepAlives,
-          addRepaintBoundaries: addRepaintBoundaries,
-          addSemanticIndexes: addSemanticIndexes,
-          semanticIndexCallback: (_, index) => index.isEven ? index ~/ 2 : null,
-        ),
-      );
+       super(
+         childCount: math.max(0, itemCount * 2 - 1),
+         // 条目与分隔符分开估算尺寸。
+         itemType: _isItem,
+         delegate: SliverChildBuilderDelegate(
+           (context, index) => index.isEven ? itemBuilder(context, index ~/ 2) : separatorBuilder(context, index ~/ 2),
+           childCount: math.max(0, itemCount * 2 - 1),
+           findChildIndexCallback: findItemIndexCallback == null
+               ? null
+               : (key) {
+                   final index = findItemIndexCallback(key);
+                   return index == null ? null : index * 2;
+                 },
+           addAutomaticKeepAlives: addAutomaticKeepAlives,
+           addRepaintBoundaries: addRepaintBoundaries,
+           addSemanticIndexes: addSemanticIndexes,
+           semanticIndexCallback: (_, index) => index.isEven ? index ~/ 2 : null,
+         ),
+       );
 
   static Object? _isItem(int index) => index.isEven;
 
@@ -255,7 +255,6 @@ class _RecyclerList extends RecyclerSliver implements ElSliverList {
   @override
   SliverLayoutSpec get spec => _ListSpec(spacing, center, stretch);
 }
-
 
 class _ListSpec extends SliverLayoutSpec {
   const _ListSpec(this.spacing, this.center, this.stretch) : assert(spacing >= 0 && spacing < double.infinity);

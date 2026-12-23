@@ -2,13 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+
 import '../../../official_widgets.dart';
 
-import '../internal/sliver/builder.dart';
-import '../internal/sliver/eager.dart';
-import '../internal/sliver/extent_index.dart';
-import '../internal/sliver/layout.dart';
-import '../internal/sliver/recycler.dart';
+import 'internal/builder.dart';
+import 'internal/eager.dart';
+import 'internal/extent_index.dart';
+import 'internal/layout.dart';
+import 'internal/recycler.dart';
 
 /// 自然尺寸网格：默认每行以最高条目确定行高，指定 [mainAxisExtent] 或 [aspectRatio] 后改为固定格尺寸。
 ///

@@ -8,7 +8,7 @@ import 'package:flutter/scheduler.dart';
 import '../../../official_widgets.dart';
 import '../../div/index.dart' show ElView, ElStyle, ElEvent;
 import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ElScrollHostPosition;
-import 'viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
+import '../viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
 
 /// 用横纵两个滚动偏移构建唯一视口。
 typedef TwoAxisViewportBuilder = Widget Function(

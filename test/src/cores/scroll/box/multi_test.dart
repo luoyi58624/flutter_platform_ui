@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/scroll/internal/viewport.dart' show BoxScrollViewport, ScrollViewport;
+import 'package:base_ui/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport;
 import 'package:base_ui/src/cores/selection/core/boundary.dart' show SelectionItemVisibility;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +70,7 @@ void main() {
           ElView(style: ElStyle(width: 40, height: 40)),
         ],
       );
-      final viewport = find.byType(BoxScrollViewport);
+      final viewport = find.byType(MultiScrollViewport);
       await tester.pumpWidget(
         _host(
           ElView(
@@ -114,7 +114,7 @@ void main() {
             ),
           ),
         );
-        final viewport = tester.renderObject<ScrollViewport>(find.byType(BoxScrollViewport));
+        final viewport = tester.renderObject<ScrollViewport>(find.byType(MultiScrollViewport));
         final visible = viewport as SelectionItemVisibility;
         final target = find.byKey(ValueKey(10));
         final box = tester.renderObject<RenderBox>(target);
@@ -155,7 +155,7 @@ void main() {
           ),
         ),
       );
-      final viewport = tester.renderObject<RenderBox>(find.byType(BoxScrollViewport));
+      final viewport = tester.renderObject<RenderBox>(find.byType(MultiScrollViewport));
       expect(viewport, isA<RenderAbstractViewport>());
       expect(viewport, isNot(isA<RenderViewportBase>()));
       expect(tester.allRenderObjects.whereType<RenderSliver>(), isEmpty);

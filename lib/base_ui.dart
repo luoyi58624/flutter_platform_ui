@@ -21,8 +21,7 @@ export 'src/components/index.dart'
         ElMagnifierFrameBuilder,
         ElMagnifierSpec,
         ElMagnifierBuilder,
-        ElFloatingToolbarBuilder,
-        ElRefresherBuilder;
+        ElFloatingToolbarBuilder;
 
 export 'src/cores/index.dart';
 

@@ -15,7 +15,7 @@ import '../div/render/view.dart' show ElRenderView, ViewStateRenderAccess;
 import '../div/style/cascade/tick.dart' show CascadeTick;
 import '../scroll/index.dart' show ElScroll, ElSliverList, ElSliverRecyclerController;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
-import '../scroll/internal/viewport.dart' show ScrollViewport;
+import '../scroll/viewport.dart' show ScrollViewport;
 import '../selection/core/core.dart'
     show
         SelectionActions,

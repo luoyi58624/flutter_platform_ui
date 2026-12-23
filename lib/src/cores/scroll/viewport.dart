@@ -4,14 +4,34 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import '../../../official_widgets.dart';
 
-import '../../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
+import '../../official_widgets.dart';
 
-import '../position.dart' show ElScrollHostPosition;
-import '../refresh/index.dart' show RefreshViewport, RenderBoxRefresh, ScrollRefresh;
+import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
 
-part 'box_viewport.dart';
+import 'position.dart' show ElScrollHostPosition;
+
+part 'box/base.dart';
+part 'box/single.dart';
+part 'box/multi.dart';
+part 'sliver/viewport.dart';
+
+/// 刷新间隙变化时只更新视口布局，不重新测量常驻项。
+abstract interface class RefreshViewport {
+  void markNeedsRefreshLayout();
+}
+
+/// 盒视口只读取刷新节点的布局与绘制信息，不参与刷新状态管理。
+abstract interface class RenderBoxRefresh implements RenderBox {
+  /// 刷新指示器为正文让出的滚动距离。
+  double get gap;
+
+  /// 当前是否绘制指示器。
+  bool get active;
+
+  /// 让位式先画指示器再画正文，悬浮式最后画指示器。
+  bool get movesContent;
+}
 
 /// 跨 [ScrollPosition] 换绑存活的滚动偏移监听通道。
 ///
@@ -167,164 +187,5 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     if (applied.abs() <= precisionErrorTolerance) return 0;
     position.jumpTo(target);
     return applied;
-  }
-}
-
-mixin _SliverViewportMixin<P extends ContainerParentDataMixin<RenderSliver>>
-    on RenderViewportBase<P>, _ScrollViewportMixin {
-  double? _laidOutPixels;
-
-  @override
-  set offset(ViewportOffset value) {
-    final previous = offset;
-    if (identical(previous, value)) return;
-    super.offset = value;
-    _offsetChanged(previous);
-  }
-
-  @override
-  void performLayout() {
-    do {
-      super.performLayout();
-      _laidOutPixels = offset.hasPixels ? offset.pixels : null;
-    } while (_syncSelection());
-  }
-
-  /// Sliver 的位置在布局时确定，布局前按最新偏移补偿选区和拖放坐标。
-  @override
-  void applyPaintTransform(RenderObject child, Matrix4 transform) {
-    super.applyPaintTransform(child, transform);
-    final laidOut = _laidOutPixels;
-    if (laidOut == null || !offset.hasPixels) return;
-    final shift = laidOut - offset.pixels;
-    if (shift == 0) return;
-    switch (axisDirection) {
-      case AxisDirection.down:
-        transform.translateByDouble(0, shift, 0, 1);
-      case AxisDirection.up:
-        transform.translateByDouble(0, -shift, 0, 1);
-      case AxisDirection.right:
-        transform.translateByDouble(shift, 0, 0, 1);
-      case AxisDirection.left:
-        transform.translateByDouble(-shift, 0, 0, 1);
-    }
-  }
-}
-
-/// ElScroll 使用的官方视口，附带选区与拖放需要的滚动能力。
-class ElRenderViewport extends RenderViewport
-    with _ScrollViewportMixin, _SliverViewportMixin<SliverPhysicalContainerParentData> {
-  /// 创建视口。
-  ElRenderViewport({
-    super.anchor,
-    super.axisDirection,
-    required super.crossAxisDirection,
-    required super.offset,
-    super.scrollCacheExtent,
-    super.clipBehavior,
-    super.paintOrder,
-  });
-}
-
-/// shrinkWrap 时使用的官方视口，能力同 [ElRenderViewport]。
-class ElRenderShrinkWrappingViewport extends RenderShrinkWrappingViewport
-    with _ScrollViewportMixin, _SliverViewportMixin<SliverLogicalContainerParentData> {
-  /// 创建视口。
-  ElRenderShrinkWrappingViewport({
-    super.axisDirection,
-    required super.crossAxisDirection,
-    required super.offset,
-    super.scrollCacheExtent,
-    super.clipBehavior,
-    super.paintOrder,
-  });
-}
-
-/// 创建 [ElRenderViewport] 的官方 Viewport。
-class ElViewport extends Viewport {
-  /// 创建视口。
-  ElViewport({
-    super.center,
-    super.anchor,
-    this.dragDevices,
-    this.hitTestBehavior = HitTestBehavior.opaque,
-    super.key,
-    super.axisDirection,
-    required super.offset,
-    super.scrollCacheExtent,
-    super.clipBehavior,
-    super.paintOrder,
-    super.slivers,
-  });
-
-  /// 可发起拖动的设备，缺省读取环境滚动配置。
-  final Set<PointerDeviceKind>? dragDevices;
-
-  /// 空白视口的命中行为。
-  final HitTestBehavior hitTestBehavior;
-
-  @override
-  RenderViewport createRenderObject(BuildContext context) =>
-      ElRenderViewport(
-          anchor: anchor,
-          axisDirection: axisDirection,
-          crossAxisDirection: crossAxisDirection ?? Viewport.getDefaultCrossAxisDirection(context, axisDirection),
-          offset: offset,
-          scrollCacheExtent: scrollCacheExtent,
-          clipBehavior: clipBehavior,
-          paintOrder: paintOrder,
-        )
-        ..dragDevices = dragDevices ?? ScrollConfiguration.of(context).dragDevices
-        ..acceptsEmptyHit = hitTestBehavior == HitTestBehavior.opaque;
-
-  @override
-  void updateRenderObject(BuildContext context, RenderViewport renderObject) {
-    super.updateRenderObject(context, renderObject);
-    (renderObject as ElRenderViewport)
-      ..dragDevices = dragDevices ?? ScrollConfiguration.of(context).dragDevices
-      ..acceptsEmptyHit = hitTestBehavior == HitTestBehavior.opaque;
-  }
-}
-
-/// 创建 [ElRenderShrinkWrappingViewport] 的官方 ShrinkWrappingViewport。
-class ElShrinkWrappingViewport extends ShrinkWrappingViewport {
-  /// 创建视口。
-  const ElShrinkWrappingViewport({
-    this.dragDevices,
-    this.hitTestBehavior = HitTestBehavior.opaque,
-    super.key,
-    super.axisDirection,
-    required super.offset,
-    super.scrollCacheExtent,
-    super.clipBehavior,
-    super.paintOrder,
-    super.slivers,
-  });
-
-  /// 可发起拖动的设备，缺省读取环境滚动配置。
-  final Set<PointerDeviceKind>? dragDevices;
-
-  /// 空白视口的命中行为。
-  final HitTestBehavior hitTestBehavior;
-
-  @override
-  RenderShrinkWrappingViewport createRenderObject(BuildContext context) =>
-      ElRenderShrinkWrappingViewport(
-          axisDirection: axisDirection,
-          crossAxisDirection: crossAxisDirection ?? Viewport.getDefaultCrossAxisDirection(context, axisDirection),
-          offset: offset,
-          scrollCacheExtent: scrollCacheExtent,
-          clipBehavior: clipBehavior,
-          paintOrder: paintOrder,
-        )
-        ..dragDevices = dragDevices ?? ScrollConfiguration.of(context).dragDevices
-        ..acceptsEmptyHit = hitTestBehavior == HitTestBehavior.opaque;
-
-  @override
-  void updateRenderObject(BuildContext context, RenderShrinkWrappingViewport renderObject) {
-    super.updateRenderObject(context, renderObject);
-    (renderObject as ElRenderShrinkWrappingViewport)
-      ..dragDevices = dragDevices ?? ScrollConfiguration.of(context).dragDevices
-      ..acceptsEmptyHit = hitTestBehavior == HitTestBehavior.opaque;
   }
 }

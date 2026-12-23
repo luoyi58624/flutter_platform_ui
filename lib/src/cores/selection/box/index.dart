@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 
 import '../../../official_widgets.dart';
 import '../../div/index.dart';
-import '../../scroll/internal/viewport.dart' show ScrollViewport;
+import '../../scroll/viewport.dart' show ScrollViewport;
 import '../core/auto_scroll.dart';
 import '../core/boundary.dart';
 

@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent, SemanticsAction;
 import '../../official_widgets.dart';
 import '../div/index.dart' show ElEvent, ElView;
 import '../scroll/internal/drag_relay.dart' show ChainedDrag, RelayDrag, openDrag, registerDragOpener;
-import '../scroll/internal/viewport.dart' show ElViewport;
+import '../scroll/viewport.dart' show ElViewport;
 
 /// 使用官方手势、控制器和分页物理的分页视图。
 ///

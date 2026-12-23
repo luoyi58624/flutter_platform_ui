@@ -186,7 +186,7 @@ void restoreOriginals() => ElTextResolver.instance = null;
 4. **释放。** 缓存按条目数和估算字节数设上限，闲置项按 LRU 或 TTL 淘汰。活跃条目不会因淘汰而失去监听。任务完成且无人订阅后才可回收。账号变更要隔离队列、持久化缓存与迟到回包。
 5. **错误。** 超时、限流、空响应、格式错误使用原文或同配置下的最后有效结果。限制重试并退避。原文为空的跳过与服务空响应分开处理。引擎对同步解析或读取异常做局部回退、清理并通过脱敏错误渠道报告，不能中断其余节点。失败不允许在每次 layout 中重试。
 
-**可见性限制。** 本仓库 `scroll/internal/sliver/render.dart` 中停放子树仍可能保持挂载。attach、存在监听、出现在屏幕上是三个不同条件。首版只能承诺对已挂载候选进行处理，缓存区与停放节点可能消耗配额。若产品必须只翻译可见内容，另行设计 Sliver 活跃窗口信号并验证复用时机，不在每个文本节点上逐帧调用 `localToGlobal`。
+**可见性限制。** 本仓库 `scroll/sliver/internal/render.dart` 中停放子树仍可能保持挂载。attach、存在监听、出现在屏幕上是三个不同条件。首版只能承诺对已挂载候选进行处理，缓存区与停放节点可能消耗配额。若产品必须只翻译可见内容，另行设计 Sliver 活跃窗口信号并验证复用时机，不在每个文本节点上逐帧调用 `localToGlobal`。
 
 ## 6. 是否存在破坏式更新
 
@@ -268,8 +268,8 @@ flutter test test/widgets/base/text_test.dart test/views/view/render/opacity_tes
 flutter test test/views/view/semantics_test.dart test/views/view/semantics
 flutter test test/views/editable/rendering/layout_test.dart test/views/editable/selection
 flutter test test/views/selection/docs
-flutter test test/views/scroll/internal/sliver/recycler_text_test.dart
-flutter test test/views/scroll/internal/sliver/recycler_parked_layout_test.dart
+flutter test test/src/cores/scroll/sliver/internal/recycler_text_test.dart
+flutter test test/src/cores/scroll/sliver/internal/recycler_parked_layout_test.dart
 flutter test test/views/scroll/sliver/list/recycler_test.dart test/views/scroll/sliver/grid/recycler_grid_test.dart
 ```
 

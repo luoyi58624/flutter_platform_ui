@@ -1,6 +1,6 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/scroll/internal/sliver/builder.dart';
-import 'package:base_ui/src/cores/scroll/internal/sliver/layout.dart';
+import 'package:base_ui/src/cores/scroll/sliver/internal/builder.dart';
+import 'package:base_ui/src/cores/scroll/sliver/internal/layout.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 

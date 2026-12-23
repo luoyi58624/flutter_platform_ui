@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../scroll/internal/viewport.dart' show ScrollViewport;
+import '../../scroll/viewport.dart' show ScrollViewport;
 
 /// 将内容的本地视口投影到全局并与所有祖先裁剪求交；布局未就绪时返回空值。
 Rect? selectionVisibleViewport(RenderBox source, Rect localViewport) {

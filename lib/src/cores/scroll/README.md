@@ -1,18 +1,37 @@
 # 滚动宿主与共用策略
 
-`ElScroll` 的两种构造共用 Flutter 的 `Scrollable`。默认构造用自定义 `RenderBox` 排列普通子项，`ElScroll.sliver` 用 Flutter 的 Sliver 视口组合列表、网格等内容。两种构造都可通过 `onRefresh` 开启下拉刷新。
+`ElScroll` 的三种构造共用 Flutter 的 `Scrollable`。单个正文用 `ElScroll.single`，多个常驻子项用 `ElScroll`，长列表、网格或固定头部用 `ElScroll.sliver`。三种构造都可通过 `onRefresh` 开启下拉刷新。
 
-从 `package:base_ui/base_ui.dart` 导入滚动视图、`ElRefresher` 和 `ElRefreshController`。列表启用刷新后优先使用传入的 `refresher`，省略时需安装提供 `refresherBuilder` 的预设。构建器只接收当前视口内的 `BuildContext`，可通过 `Scrollable.of(context)` 读取本层滚动位置。`platform_ui` 的 `ElPlatformComponents` 按列表的滚动平台选择，Android 和 Fuchsia 使用 `ElAndroidRefresher`，iOS 和桌面端使用 `ElIosRefresher`，不受 M2 等外观预设影响。需要主动刷新时，将控制器传给 `refreshController`。
+例如，在弹窗里限制正文的最大高度。父级允许收缩时，短内容只占实际高度，内容加上内边距超过 320 才需要滚动：
+
+```dart
+ElView(
+  style: const ElStyle(maxHeight: 320),
+  child: ElScroll.single(
+    padding: const EdgeInsets.all(16),
+    child: Column(mainAxisSize: .min, children: fields),
+  ),
+)
+```
+
+`ElScroll.single` 解除正文的主轴约束，保留交叉轴约束。父级指定固定尺寸时，视口仍服从该尺寸。纵向滚动时不要在正文的 `Column` 中用 `Expanded` 分配剩余高度，因为正文没有有限的高度上限。横向滚动则设置 `scrollDirection: Axis.horizontal`。
+
+从 `package:base_ui/base_ui.dart` 导入滚动组件。设置 `onRefresh` 即可启用刷新，无需安装额外预设。`ElComponents.refresherBuilder` 默认按当前列表的滚动平台选择：Android 和 Fuchsia 使用悬浮式 `ElAndroidRefresher`，其他平台使用让位式 `ElIosRefresher`。传入 `refresher` 可覆盖单个列表的选择。自定义构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
+
+需要主动刷新时，将 `ElRefreshController` 传给 `refreshController`。控制器只转发 `show()` 和 `close()`，任务与动画由列表持有。刷新期间更换控制器不会重启任务，新控制器调用 `show()` 会得到同一个 Future。
 
 | 路径 | 职责 |
 | --- | --- |
-| [`index.dart`](index.dart) | `ElScroll` 宿主与外部控制器适配 |
-| [`internal/box_viewport.dart`](internal/box_viewport.dart) | 普通子项的盒布局、可见范围、命中与定位 |
-| [`internal/viewport.dart`](internal/viewport.dart) | Sliver 视口与两种视口共用的选区和拖放支持 |
+| [`index.dart`](index.dart) | 滚动组件的公共导出 |
+| [`scroll.dart`](scroll.dart) | `ElScroll` 宿主、视口分发与 `ElRefreshController` |
+| [`box/base.dart`](box/base.dart) | 盒视口共用的滚动范围、刷新间隙、裁剪和目标定位 |
+| [`box/single.dart`](box/single.dart) | 单正文视口的自适应布局、固有尺寸与绘制偏移 |
+| [`box/multi.dart`](box/multi.dart) | 对所有子项进行布局，只绘制与可视窗口相交的子项 |
+| [`viewport.dart`](viewport.dart) | 两类视口共用的滚动监听、选区、拖放能力与刷新布局接口 |
+| [`sliver/viewport.dart`](sliver/viewport.dart) | 普通和收缩 Sliver 视口 |
 | [`refresh/refresher.dart`](refresh/refresher.dart) | `ElRefresher` 刷新配置、`ElRefreshSnapshot` 快照及 `ElRefreshIndicatorStatus` 状态 |
-| [`refresh/index.dart`](refresh/index.dart) | 共用指示器 `ScrollRefresh` 和适配 Sliver 的 `SliverRefresh` |
-| [`refresh/controller.dart`](refresh/controller.dart) | `ElRefreshController`、下拉刷新状态和回位动画 |
-| [`refresh/internal.dart`](refresh/internal.dart) | 挂载指示器、绑定滚动位置和控制器、布局与裁剪 |
+| [`refresh/android.dart`](refresh/android.dart)、[`refresh/ios.dart`](refresh/ios.dart) | 两种默认刷新器 |
+| [`refresh/internal.dart`](refresh/internal.dart) | 刷新状态、回位动画、指示器挂载、布局与裁剪 |
 | [`position.dart`](position.dart) | 协作链位移分配、惯性过链、滚轮接收者锁 |
 | [`internal/drag_relay.dart`](internal/drag_relay.dart) | `ElScroll` 与 `ElPageView` 共用的起手选层、Drag 代理与分页协作链 |
 | `nested/` | `ElNestedScroll`、协作协议与输入来源 |
@@ -33,7 +52,7 @@ Android 滚动条使用官方 `Scrollbar`，iOS 使用官方 `CupertinoScrollbar
 
 只有 `ElScroll.sliver` 提供 `shrinkWrap` 和 `scrollCacheExtent`。预布局范围默认在视口前后各增加 250 逻辑像素，也可使用视口倍数。需要自定义重绘边界或语义索引时，在对应的 Sliver 上设置 `addRepaintBoundaries` 和 `addSemanticIndexes`。
 
-默认构造从滚动方向的起点排列正文。刷新器的 `movesContent` 为真时先绘制指示器，再绘制正文，悬浮式指示器则绘制在正文上方。只有 `ElScroll.sliver` 提供 `center`、`anchor` 和 `paintOrder`。两种构造都沿用 Flutter `ScrollView` 的键盘、恢复和语义处理，并支持平滑滚轮与嵌套滚动接力。
+默认构造从滚动方向的起点排列正文。刷新器的 `movesContent` 为真时先绘制指示器，再绘制正文，悬浮式指示器则绘制在正文上方。只有 `ElScroll.sliver` 提供 `center`、`anchor` 和 `paintOrder`。三种构造都沿用 Flutter `ScrollView` 的键盘、恢复和语义处理，并支持平滑滚轮与嵌套滚动接力。
 
 ## 协作方
 
@@ -163,23 +182,23 @@ ElSliverList.recycler(
 
 ## 文件分工
 
-[`sliver/`](sliver) 下的三个文件各自保存组件声明与布局实现。三种组件在 [`internal/sliver/`](internal/sliver) 下共用渲染和条目复用设施，文档选区也通过共享渲染器追踪条目。
+[`sliver/`](sliver) 下的列表、网格与瀑布流各自保存组件声明与布局实现。三种组件在 [`sliver/internal/`](sliver/internal) 下共用渲染和条目复用设施，文档选区也通过共享渲染器追踪条目。
 
 | 路径 | 职责 |
 | --- | --- |
 | `sliver/list.dart` | 一维排列算法 |
 | `sliver/grid.dart` | 自然行高与固定格尺寸算法 |
 | `sliver/masonry.dart` | 最短列放置算法 |
-| `internal/sliver/layout.dart` | `SliverLayout` 布局算法接口、`SliverLayoutSpec` 规格值对象、`SliverTracks` 列数解析 |
-| `internal/sliver/extent_index.dart` | 实测尺寸、类型估值、前缀和与偏移反查 |
-| `internal/sliver/render.dart` | `RenderNaturalSliver`：统一布局循环、锚点、定位、绘制、命中、语义 |
-| `internal/sliver/child_source.dart` | `SliverChildSource`：渲染器取子项的接口 |
-| `internal/sliver/eager.dart`、`builder.dart`、`recycler.dart` | 三种生命周期各自的 Widget 基类与 Element |
-| `internal/sliver/slots.dart` | builder 与 recycler 共用的槽位登记 |
-| `internal/sliver/controller.dart` | `ElSliverRecyclerController` 直接驱动列表的渲染器 |
+| `sliver/internal/layout.dart` | `SliverLayout` 布局算法接口、`SliverLayoutSpec` 规格值对象、`SliverTracks` 列数解析 |
+| `sliver/internal/extent_index.dart` | 实测尺寸、类型估值、前缀和与偏移反查 |
+| `sliver/internal/render.dart` | `RenderNaturalSliver`：统一布局循环、锚点、定位、绘制、命中、语义 |
+| `sliver/internal/child_source.dart` | `SliverChildSource`：渲染器取子项的接口 |
+| `sliver/internal/eager.dart`、`builder.dart`、`recycler.dart` | 三种生命周期各自的 Widget 基类与 Element |
+| `sliver/internal/slots.dart` | builder 与 recycler 共用的槽位登记 |
+| `sliver/internal/controller.dart` | `ElSliverRecyclerController` 直接驱动列表的渲染器 |
 
 布局算法只管几何，不认识 Element；子项来源只管子项怎么来、怎么走，不认识几何。新增一种布局只需实现 `SliverLayout`，三种生命周期自动可用。
 
 从 `package:base_ui/base_ui.dart` 导入 `ElSliverList`、`ElSliverGrid`、`ElSliverMasonry` 和 `ElSliverRecyclerController`。
 
-相关测试分为[公开 Sliver 组件测试](../../../../test/src/cores/scroll/sliver/)和[共享实现测试](../../../../test/src/cores/scroll/internal/sliver/)。
+相关测试分为[公开 Sliver 组件测试](../../../../test/src/cores/scroll/sliver/)和[共享实现测试](../../../../test/src/cores/scroll/sliver/internal/)。

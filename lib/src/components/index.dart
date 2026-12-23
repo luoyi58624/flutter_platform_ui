@@ -1,11 +1,6 @@
 import '../commons/theme.dart' show ElThemeType;
 import '../commons/token.dart' show ElTokens;
-import '../cores/div/index.dart' show ElStyle, ElView;
-import '../cores/icon/index.dart' show ElPlatformIcons;
-import '../cores/menu/item.dart' show ElMenuItem;
-import '../cores/menu/style.dart' show ElMenuStyle;
-import '../cores/popup/transition/index.dart' show ElPopupTransition;
-import '../cores/scroll/refresh/refresher.dart' show ElRefresher;
+import '../cores/index.dart';
 import '../official_widgets.dart';
 
 /// 选区句柄连接在选区上的位置。
@@ -62,9 +57,6 @@ typedef ElFloatingToolbarBuilder = Widget Function(
   List<ElMenuItem> items, {
   required bool isAbove,
 });
-
-/// 构建下拉刷新指示器。
-typedef ElRefresherBuilder = ElRefresher Function(BuildContext context);
 
 /// 为品牌注入组件实现。可以局部嵌套，但不要用它做局部主题覆写：每个 [ElComponents] 都代表一套整体实现，
 /// 不会与祖先属性合并。
@@ -184,8 +176,12 @@ class ElComponents {
   /// 选区浮动工具条，见 [ElFloatingToolbarBuilder]。
   ElFloatingToolbarBuilder? get floatingToolbarBuilder => null;
 
-  // 滚动
-
-  /// 下拉刷新指示器，见 [ElRefresherBuilder]。
-  ElRefresherBuilder? get refresherBuilder => null;
+  /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
+  ElRefresherBuilder get refresherBuilder => (context) {
+    final behavior = Scrollable.maybeOf(context)?.widget.scrollBehavior ?? ScrollConfiguration.of(context);
+    return switch (behavior.getPlatform(context)) {
+      .android || .fuchsia => const ElAndroidRefresher(),
+      _ => const ElIosRefresher(),
+    };
+  };
 }

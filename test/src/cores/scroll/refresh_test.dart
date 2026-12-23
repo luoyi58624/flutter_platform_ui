@@ -57,6 +57,42 @@ Widget _page({
 }
 
 void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('默认刷新器按平台布局，换绑控制器不重启任务', (tester) async {
+      final first = ElRefreshController();
+      final next = ElRefreshController();
+      final task = Completer<void>();
+      var calls = 0;
+      const row = ValueKey('content');
+      Widget page(ElRefreshController controller) => Directionality(
+        textDirection: .ltr,
+        child: ElScroll(
+          refreshController: controller,
+          onRefresh: () {
+            calls++;
+            return task.future;
+          },
+          children: const [SizedBox(key: row, height: 900)],
+        ),
+      );
+
+      await tester.pumpWidget(page(first));
+      final request = first.show();
+      await tester.pump();
+      await tester.pumpWidget(page(next));
+      await first.show();
+      expect(next.show(), same(request));
+      expect(calls, 1);
+      await tester.pump(const Duration(seconds: 1));
+      final gap = platform == TargetPlatform.android ? 0.0 : const ElIosRefresher().refreshingExtent;
+      expect(tester.getTopLeft(find.byKey(row)).dy, closeTo(gap, .01));
+      task.complete();
+      await tester.pumpAndSettle();
+      await request;
+      expect(tester.getTopLeft(find.byKey(row)).dy, 0);
+    }, variant: TargetPlatformVariant.only(platform));
+  }
+
   for (final sliver in [false, true]) {
     for (final movesContent in [false, true]) {
       testWidgets('刷新停靠与回位 sliver=$sliver movesContent=$movesContent', (tester) async {

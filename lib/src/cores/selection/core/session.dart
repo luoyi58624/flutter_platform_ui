@@ -8,7 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../div/event/event.dart';
-import '../../scroll/internal/viewport.dart' show ScrollViewport;
+import '../../scroll/viewport.dart' show ScrollViewport;
 import 'backend.dart';
 import 'core.dart';
 import 'mouse_capture.dart' if (dart.library.js_interop) 'mouse_capture_web.dart';

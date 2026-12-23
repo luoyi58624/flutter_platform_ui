@@ -10,7 +10,7 @@ import '../../../official_widgets.dart';
 import 'auto_scroll_config.dart' show ElSelectionAutoScrollConfig;
 export 'auto_scroll_config.dart' show ElSelectionAutoScrollConfig;
 
-import '../../scroll/internal/viewport.dart' show ScrollViewport;
+import '../../scroll/viewport.dart' show ScrollViewport;
 
 const double _autoScrollEpsilon = 0.1;
 
