@@ -1,6 +1,5 @@
 import '../commons/theme.dart' show ElThemeType;
 import '../commons/token.dart' show ElTokens;
-import '../cores/button/index.dart' show ElButton, ElIconButton, ElButtonStyle;
 import '../cores/div/index.dart' show ElStyle, ElView;
 import '../cores/icon/index.dart' show ElPlatformIcons;
 import '../cores/menu/item.dart' show ElMenuItem;
@@ -20,20 +19,6 @@ enum ElHandleDirection {
   /// 选区右侧（终点）手柄。
   right,
 }
-
-/// 解析按钮样式；返回 null 时回落到中性默认样式。
-typedef ElButtonStyleBuilder = ElButtonStyle Function(BuildContext context, ElButton button);
-
-/// 解析图标按钮样式；返回 null 时回落到中性默认样式。
-typedef ElIconButtonStyleBuilder = ElStyle Function(BuildContext context, ElIconButton button);
-
-/// 解析按钮组样式。`icon` 表示纯图标按钮组，`selectable` 表示可选中，`selected` 表示当前已选中。
-typedef ElButtonGroupStyleBuilder = ElStyle Function(
-  BuildContext context, {
-  required bool icon,
-  required bool selectable,
-  required bool selected,
-});
 
 /// 解析菜单样式；返回 null 时由菜单自行决定样式。
 typedef ElMenuStyleBuilder = ElMenuStyle Function(BuildContext context);
@@ -173,17 +158,6 @@ class ElComponents {
 
   /// 通用图标集，未提供时各组件使用内置图标。
   ElPlatformIcons? get icons => null;
-
-  // 按钮
-
-  /// 按钮样式，见 [ElButtonStyleBuilder]。
-  ElButtonStyleBuilder? get buttonStyleBuilder => null;
-
-  /// 图标按钮样式，见 [ElIconButtonStyleBuilder]。
-  ElIconButtonStyleBuilder? get iconButtonStyleBuilder => null;
-
-  /// 按钮组样式，见 [ElButtonGroupStyleBuilder]。
-  ElButtonGroupStyleBuilder? get buttonGroupStyleBuilder => null;
 
   // 菜单
 

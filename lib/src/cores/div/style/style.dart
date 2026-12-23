@@ -1096,6 +1096,8 @@ class ElAnimation {
   final Map<int, ElStyle> keyframes;
 
   /// 单次迭代时长（CSS `animation-duration`）。
+  /// 非正值时不循环：有限动画在延迟后直接进入结束态，仍遵循填充模式；
+  /// 无限动画不施加关键帧样式，也不请求动画帧。
   final Duration animationDuration;
 
   /// 逐段缓动（CSS `animation-timing-function`，默认 ease）。

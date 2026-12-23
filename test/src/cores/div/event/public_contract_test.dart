@@ -77,7 +77,11 @@ void main() {
       void tap(ElEventDetails _) {}
       void blur(ElEventDetails _) {}
       final event = ElEvent(
-        config: const ElEventConfig(tapCancelDistance: 12, dragDevices: {PointerDeviceKind.mouse}),
+        config: const ElEventConfig(
+          keyboardActivation: .enter,
+          tapCancelDistance: 12,
+          dragDevices: {PointerDeviceKind.mouse},
+        ),
         onTap: tap,
         cursor: SystemMouseCursors.click,
       );
@@ -89,6 +93,7 @@ void main() {
       );
 
       expect(merged.config!.tapCancelDistance, 12);
+      expect(merged.config!.keyboardActivation, ElKeyboardActivation.enter);
       expect(merged.config!.ignoreDoubleTapDelay, isTrue);
       expect(merged.config!.dragDevices, {PointerDeviceKind.touch});
       expect(identical(merged.onTap, tap), isTrue);
@@ -279,6 +284,9 @@ void main() {
         ),
         'delayTouchUp': event.copyWith(
           config: (event.config ?? const ElEventConfig()).copyWith(delayTouchUp: Duration(milliseconds: 200)),
+        ),
+        'keyboardActivation': event.copyWith(
+          config: (event.config ?? const ElEventConfig()).copyWith(keyboardActivation: ElKeyboardActivation.button),
         ),
         'keyRepeatInterval': event.copyWith(
           config: (event.config ?? const ElEventConfig()).copyWith(keyRepeatInterval: Duration(milliseconds: 200)),

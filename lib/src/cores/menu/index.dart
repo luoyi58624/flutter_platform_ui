@@ -6,7 +6,8 @@ import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox
 import 'package:flutter/services.dart' show KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
 import '../../official_widgets.dart';
-import '../div/index.dart' show ElEvent, ElPointerEventDetails, ElRenderView, ElSemantics, ElStyle, ElView;
+import '../div/index.dart'
+    show ElEvent, ElEventConfig, ElPointerEventDetails, ElRenderView, ElSemantics, ElStyle, ElView;
 import '../popup/hover_intent.dart' show ElHoverIntent, ElHoverIntentMachine;
 import '../popup/index.dart';
 import '../scroll/index.dart' show ElScroll;
@@ -281,6 +282,7 @@ class _MenuState extends State<ElMenu> {
         event: item.disabled
             ? null
             : ElEvent(
+                config: const ElEventConfig(keyboardActivation: .enter),
                 onTap: (e) {
                   if (e.keyEvent == null && _dismissedPointer == e.pointer) return;
                   activate(enter: e.keyEvent != null);

@@ -252,11 +252,18 @@ ElView(
 
 禁用由 `ElView(disabled: true)` 声明，直接驱动 `ElStyle.onDisabled`，与 `selected` 一样由视图持有。修改或移除 `event` 不改变禁用状态；只有禁用样式的节点无需创建事件派发器。进入禁用时结束自身及后代进行中的交互、清除自身悬停和按压反馈，并限制焦点获取。组件的读屏状态由 `ElSemantics` 声明，文档选区颜色使用 `ElStyle.onSelection`。
 
-拥有主焦点的 ElView 会在 Enter、小键盘 Enter 或空格按下时进入 `onTap` 状态，按键释放后退出。Esc、失焦、禁用和卸载会清理键盘反馈。键盘与指针共用按压态，单个输入释放不会清掉另一输入仍保持的反馈。
+普通 `ElView` 默认不会把按键转换为按压或点击。通过 `ElEventConfig.keyboardActivation` 选择策略：
 
-当主焦点视图声明了 `onTap` 时，按下 Enter 或小键盘 Enter 会在 `onKeyDown` 冒泡结束后触发一次 `onTap`，长按和松开不会重复点击。点击沿按压路径冒泡。若已自行处理 Enter，可在 `onKeyDown` 中调用 `event.preventDefault()` 取消默认点击。空格仍只提供按压反馈。
+| 策略 | 点击时机 |
+| --- | --- |
+| `.none` | 不模拟键盘点击，只派发原始按键 |
+| `.enter` | Enter 或小键盘 Enter 首次按下 |
+| `.space` | 空格在同一视图按下并松开 |
+| `.button` | 同时支持 Enter 和空格，`Button` 默认使用此策略 |
 
-键盘回调沿当前渲染祖先链冒泡，`originalEvent` 保留 Flutter `KeyEvent`。重复按键按 Flutter 的节奏派发，未声明 `onKeyRepeat` 时回退到 `onKeyDown`。主焦点节点的激活键仍可通过 `onTapDown`、`onTapUp` 和 `onTapCancel` 驱动反馈。
+同时声明 `onTap` 和非 `.none` 的激活策略即可参与 Tab 遍历。只有主焦点节点持有按压态；激活键按下、抬起和取消分别派发 `onTapDown`、`onTapUp` 和 `onTapCancel`。Esc、失焦、禁用、卸载或切换策略都会取消在途按压。键盘与指针共用按压态，单个输入释放不会清掉另一输入仍保持的反馈。
+
+原始按键沿渲染祖先链冒泡，`originalEvent` 保留 Flutter `KeyEvent`。冒泡结束后才沿按压路径派发点击。在 `onKeyDown` 中调用 `event.preventDefault()` 可取消本次点击，空格也可在 `onKeyUp` 中取消。长按不会重复点击；需要连发时显式声明 `onKeyRepeat`，通过 `keyRepeatInterval` 为每个物理键独立限流（默认 100ms，`Duration.zero` 不限流）。
 
 `ElThemeMode` 作用域控制 onDark；当前段落的文字语言提示通过 `style.textOptions.locale` 声明。
 
@@ -437,7 +444,7 @@ ElView(
 ElCard(
   onPressed: openDetail,
   child: ElStopPropagation(
-    child: ElButton(onPressed: toggleFavorite, child: '收藏'),
+    child: Button(onTap: (_) => toggleFavorite(), child: '收藏'),
   ),
 );
 ```

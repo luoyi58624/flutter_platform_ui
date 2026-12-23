@@ -27,6 +27,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
         $self.tapCancelDistance == other.tapCancelDistance &&
         $self.delayTouchDown == other.delayTouchDown &&
         $self.delayTouchUp == other.delayTouchUp &&
+        $self.keyboardActivation == other.keyboardActivation &&
         $self.keyRepeatInterval == other.keyRepeatInterval &&
         $self.dragStartDistance == other.dragStartDistance &&
         $ElGenUtil.valueEquals($self.dragDevices, other.dragDevices);
@@ -45,6 +46,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
       $self.tapCancelDistance.hashCode,
       $self.delayTouchDown.hashCode,
       $self.delayTouchUp.hashCode,
+      $self.keyboardActivation.hashCode,
       $self.keyRepeatInterval.hashCode,
       $self.dragStartDistance.hashCode,
       $ElGenUtil.valueHash($self.dragDevices),
@@ -60,6 +62,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
     Object? tapCancelDistance = $absent,
     Object? delayTouchDown = $absent,
     Object? delayTouchUp = $absent,
+    Object? keyboardActivation = $absent,
     Object? keyRepeatInterval = $absent,
     Object? dragStartDistance = $absent,
     Object? dragDevices = $absent,
@@ -90,6 +93,9 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
       delayTouchUp: identical(delayTouchUp, $absent)
           ? $self.delayTouchUp
           : delayTouchUp as Duration?,
+      keyboardActivation: identical(keyboardActivation, $absent)
+          ? $self.keyboardActivation
+          : keyboardActivation as ElKeyboardActivation?,
       keyRepeatInterval: identical(keyRepeatInterval, $absent)
           ? $self.keyRepeatInterval
           : keyRepeatInterval as Duration?,
@@ -118,6 +124,7 @@ mixin _$ElEventConfig implements ElMergeModel<ElEventConfig> {
       tapCancelDistance: other.tapCancelDistance ?? $self.tapCancelDistance,
       delayTouchDown: other.delayTouchDown ?? $self.delayTouchDown,
       delayTouchUp: other.delayTouchUp ?? $self.delayTouchUp,
+      keyboardActivation: other.keyboardActivation ?? $self.keyboardActivation,
       keyRepeatInterval: other.keyRepeatInterval ?? $self.keyRepeatInterval,
       dragStartDistance: other.dragStartDistance ?? $self.dragStartDistance,
       dragDevices: other.dragDevices ?? $self.dragDevices,

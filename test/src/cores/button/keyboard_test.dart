@@ -6,7 +6,7 @@ import '../../../support/layout.dart';
 import '../div/support/el_test_app.dart';
 
 void main() {
-  final key = ValueKey('key-repeat');
+  final key = ValueKey('button-keyboard');
 
   FocusNode focusNode() {
     final node = FocusNode();
@@ -20,22 +20,20 @@ void main() {
     ),
   );
 
-  Widget button(FocusNode node, VoidCallback onPressed, {ElEvent? event, bool disabled = false}) => ElButton(
+  Widget button(FocusNode node, VoidCallback tap, {ElEvent? event, bool disabled = false}) => Button(
     key: key,
     focusNode: node,
-    onPressed: onPressed,
+    onTap: (_) => tap(),
     disabled: disabled,
     event: event,
-    style: ElButtonStyle(
-      style: ElStyle(
-        width: 120,
-        height: 60,
-        transition: const [],
-        bgColor: Color(0xFF2196F3),
-        onTap: ElStyle(bgColor: Color(0xFFF44336)),
-      ),
+    style: ElStyle(
+      width: 120,
+      height: 60,
+      transition: const [],
+      bgColor: Color(0xFF2196F3),
+      onTap: ElStyle(bgColor: Color(0xFFF44336)),
     ),
-    child: '重复触发',
+    child: '确认',
   );
 
   Future<void> focus(WidgetTester tester, FocusNode node) async {
@@ -44,13 +42,10 @@ void main() {
     expect(node.hasPrimaryFocus, isTrue);
   }
 
-  final surface = find.descendant(
-    of: find.byKey(key),
-    matching: find.byWidgetPredicate((widget) => widget is ElView && widget.semantics?.properties.button == true),
-  );
+  final surface = find.byKey(key);
   Color? colorOf(WidgetTester tester) => tester.renderObject<ElRenderView>(surface).committedResolvedStyle.box.bgColor;
 
-  testWidgets('默认首按立即触发，100ms 内重复事件被丢弃且保持消费状态，松开实时恢复', (tester) async {
+  testWidgets('Enter 首按立即点击，长按期间持续消费重复键但不连点，松开恢复样式', (tester) async {
     final node = focusNode();
     var taps = 0;
     await host(tester, button(node, () => taps++));
@@ -61,20 +56,13 @@ void main() {
     expect(colorOf(tester), Color(0xFFF44336));
     expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter), isTrue);
     expect(taps, 1);
-    await tester.pump(Duration(milliseconds: 99));
+    await tester.pump(Duration(milliseconds: 500));
     expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter), isTrue);
     expect(taps, 1);
-    await tester.pump(Duration(milliseconds: 1));
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-    expect(taps, 2);
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-    expect(taps, 2);
-    await tester.pump(Duration(milliseconds: 500));
-    expect(taps, 2, reason: '跳过的事件不排队，也不会自行补发');
     expect(colorOf(tester), Color(0xFFF44336));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
     await tester.pump();
-    expect(taps, 2);
+    expect(taps, 1);
     expect(colorOf(tester), Color(0xFF2196F3));
   });
 
@@ -101,7 +89,7 @@ void main() {
     expect(taps, 2);
   });
 
-  testWidgets('只接管重复键也会停用整组默认键盘激活，指针仍可点击', (tester) async {
+  testWidgets('单独订阅 onKeyRepeat 不会接管默认键盘激活，也不影响指针点击', (tester) async {
     final node = focusNode();
     var taps = 0;
     var repeats = 0;
@@ -111,13 +99,18 @@ void main() {
     await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    expect((repeats, taps), (1, 0));
+    expect((repeats, taps), (1, 2));
     await tester.tap(surface);
-    expect(taps, 1);
+    expect(taps, 3);
   });
 
-  for (final interval in [Duration(milliseconds: 40), Duration(milliseconds: 200)]) {
-    testWidgets('自定义重复间隔按边界生效：$interval', (tester) async {
+  for (final (mode, enter, space) in [
+    (ElKeyboardActivation.none, false, false),
+    (ElKeyboardActivation.enter, true, false),
+    (ElKeyboardActivation.space, false, true),
+    (ElKeyboardActivation.button, true, true),
+  ]) {
+    testWidgets('按钮可显式覆盖激活策略：$mode，不影响指针点击', (tester) async {
       final node = focusNode();
       var taps = 0;
       await host(
@@ -125,30 +118,33 @@ void main() {
         button(
           node,
           () => taps++,
-          event: ElEvent(config: ElEventConfig(keyRepeatInterval: interval)),
+          event: ElEvent(config: ElEventConfig(keyboardActivation: mode)),
         ),
       );
       await focus(tester, node);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
-      await tester.pump(interval - Duration(milliseconds: 1));
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-      expect(taps, 1);
-      await tester.pump(Duration(milliseconds: 1));
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-      expect(taps, 2);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+      expect(taps, enter ? 2 : 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      expect(taps, (enter ? 2 : 0) + (space ? 1 : 0));
+      await tester.tap(surface);
+      expect(taps, (enter ? 2 : 0) + (space ? 1 : 0) + 1);
     });
   }
 
-  testWidgets('零间隔不限制连续重复，普通点击与新的按下也不等待', (tester) async {
+  testWidgets('零间隔只影响显式订阅的重复回调，不会重复触发默认点击', (tester) async {
     final node = focusNode();
     var taps = 0;
+    var repeats = 0;
     await host(
       tester,
       button(
         node,
         () => taps++,
-        event: ElEvent(config: ElEventConfig(keyRepeatInterval: Duration.zero)),
+        event: ElEvent(
+          config: const ElEventConfig(keyRepeatInterval: Duration.zero),
+          onKeyRepeat: (_) => repeats++,
+        ),
       ),
     );
     await focus(tester, node);
@@ -156,10 +152,10 @@ void main() {
     for (var index = 0; index < 4; index++) {
       await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
     }
-    expect(taps, 5);
+    expect((taps, repeats), (1, 4));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
-    expect(taps, 6);
+    expect(taps, 2);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
   });
 
@@ -177,53 +173,51 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
   });
 
-  testWidgets('同构重建不重置窗口，后续执行最新回调且按当前配置判断间隔', (tester) async {
+  testWidgets('按住空格时替换点击回调并增加按键监听，松开时只执行最新回调', (tester) async {
     final node = focusNode();
     var taps = 0;
+    var ups = 0;
     await host(tester, button(node, () => taps++));
     await focus(tester, node);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
-    await tester.pump(Duration(milliseconds: 30));
-    await host(tester, button(node, () => taps += 10));
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-    expect(taps, 1);
-    await tester.pump(Duration(milliseconds: 10));
-    await host(
-      tester,
-      button(
-        node,
-        () => taps += 10,
-        event: ElEvent(config: ElEventConfig(keyRepeatInterval: Duration(milliseconds: 40))),
-      ),
-    );
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-    expect(taps, 11);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    await host(tester, button(node, () => taps += 10, event: ElEvent(onKeyUp: (_) => ups++)));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    expect((taps, ups), (10, 1));
   });
 
-  for (final reset in ['escape', 'blur', 'disabled', 'unmount']) {
-    testWidgets('$reset 后清理旧窗口，不遗留重复触发限制', (tester) async {
+  for (final reset in ['escape', 'blur', 'disabled', 'unmount', 'policy']) {
+    testWidgets('$reset 后取消空格，重新聚焦后重复键和旧抬起均不会点击', (tester) async {
       final node = focusNode();
       var taps = 0;
       await host(tester, button(node, () => taps++));
       await focus(tester, node);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
-      await tester.pump(Duration(milliseconds: 20));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+      await tester.pump();
       if (reset == 'escape') {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       } else if (reset == 'blur') {
         node.unfocus();
         await tester.pump();
+      } else if (reset == 'policy') {
+        await host(
+          tester,
+          button(
+            node,
+            () => taps++,
+            event: const ElEvent(config: ElEventConfig(keyboardActivation: .enter)),
+          ),
+        );
+        await host(tester, button(node, () => taps++));
       } else {
         await host(tester, reset == 'disabled' ? button(node, () => taps++, disabled: true) : TestBox());
         await host(tester, button(node, () => taps++));
       }
       await focus(tester, node);
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-      expect(taps, 2);
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-      expect(taps, 2);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.space);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+      expect(taps, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      expect(taps, 1);
     });
   }
 }

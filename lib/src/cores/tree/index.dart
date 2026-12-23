@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart' show SemanticsProperties;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import '../../commons/models/menu.dart' show ElMenuModel;
 import '../../official_widgets.dart';
@@ -222,7 +222,7 @@ class _TreeViewState extends State<ElTreeView> {
         if (parent != null) target = _controller.visibleIndexOf(parent.value!);
       }
     } else if ((key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) && current != null) {
-      _activate(current);
+      if (event.originalEvent is KeyDownEvent) _activate(current);
     } else {
       return;
     }
@@ -257,7 +257,7 @@ class _TreeViewState extends State<ElTreeView> {
     final fit = _fits(style);
     return ElView(
       focusNode: _focusNode,
-      event: ElEvent(onKeyDown: _handleKey),
+      event: ElEvent(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
       semantics: ElSemantics(container: true, explicitChildNodes: true),
       style: style.tree.merge(style.height == null ? null : ElStyle(height: style.height)),
       child: LayoutBuilder(

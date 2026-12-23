@@ -31,7 +31,7 @@ void main() {
     );
     ElViewElement element(WidgetTester tester, Key key) => tester.element(find.byKey(key)) as ElViewElement;
 
-    testWidgets('自动聚焦不添加按钮语义，声明 onTap 后可按 Enter 点击', (tester) async {
+    testWidgets('自动聚焦不添加按钮语义，选择 enter 策略后仅按 Enter 点击', (tester) async {
       const key = ValueKey('autofocus-view');
       var taps = 0;
       await tester.pumpWidget(
@@ -40,7 +40,10 @@ void main() {
             key: key,
             autofocus: true,
             style: const ElStyle(width: 100, height: 40),
-            event: ElEvent(onTap: (_) => taps++),
+            event: ElEvent(
+              config: const ElEventConfig(keyboardActivation: .enter),
+              onTap: (_) => taps++,
+            ),
             child: '区域',
           ),
         ),

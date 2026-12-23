@@ -621,6 +621,7 @@ void main() {
           leading: const TestBox(key: ValueKey('prefix'), width: 16, height: 16),
         ),
         const ElMenuModel(value: 'icon', label: 'icon', leading: icon),
+        const ElMenuModel(value: 'last', label: 'last'),
       ],
     );
     addTearDown(controller.dispose);
@@ -639,9 +640,18 @@ void main() {
     await tester.pump();
     expect(controller.selectedKey, 'plain');
     expect(calls, ['select plain', 'tap plain']);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(calls, ['select plain', 'tap plain', 'tap plain']);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    expect(controller.selectedKey, 'icon');
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    expect(controller.selectedKey, 'last');
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 

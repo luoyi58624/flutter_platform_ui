@@ -1943,7 +1943,7 @@ class ElRenderView extends RenderBox
   }
 }
 
-/// 连接视图渲染状态与组件实现，供主题桥、按钮组等组件使用。
+/// 连接视图渲染状态与组件实现，供主题桥等组件使用。
 extension ViewStateRenderAccess on ElRenderView {
   /// 内容实际需要混入前景的 alpha。合成层处理时保持原色，不改写继承样式。
   int contentAlpha(ElResolvedStyle style) => _resolveOpacity(style).content;

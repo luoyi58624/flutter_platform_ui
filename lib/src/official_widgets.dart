@@ -4,12 +4,9 @@ export 'package:flutter/widgets.dart'
     hide
         // 盒模型与对齐
         Container,
-        SizedBox,
         ConstrainedBox,
-        Padding,
         ColoredBox,
         DecoratedBox,
-        Center,
         Align,
         AspectRatio,
         // 绘制与裁剪

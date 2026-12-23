@@ -6,34 +6,25 @@ import '../../../support/layout.dart';
 import 'support.dart';
 
 void main() {
-  testWidgets('指针、键盘和语义动作都先执行 onTap，允许取消 onPressed', (tester) async {
+  testWidgets('指针、键盘和读屏统一使用 event.onTap，缺省才使用简写', (tester) async {
     final calls = <String>[];
-    var cancel = true;
-    await tester.pumpWidget(
-      buttons(
-        ElButton(
-          autofocus: true,
-          event: ElEvent(
-            onTap: (event) {
-              calls.add('tap');
-              if (cancel) event.preventDefault();
-            },
+    for (final explicit in [true, false]) {
+      await tester.pumpWidget(
+        buttons(
+          Button(
+            autofocus: true,
+            event: ElEvent(onTap: explicit ? (_) => calls.add('event') : null),
+            onTap: (_) => calls.add('tap'),
+            child: '执行',
           ),
-          onPressed: () => calls.add('press'),
-          child: '执行',
         ),
-      ),
-    );
-    await tester.pump();
-    for (final prevent in [true, false]) {
-      cancel = prevent;
+      );
+      await tester.pump();
       await tester.tap(buttonSurface);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       tester.widget<ElView>(buttonSurface).semantics!.properties.onTap!();
-      expect(calls, [
-        for (var i = 0; i < 4; i++) ...['tap', if (!prevent) 'press'],
-      ]);
+      expect(calls, List.filled(4, explicit ? 'event' : 'tap'));
       calls.clear();
     }
   });
@@ -44,7 +35,7 @@ void main() {
       buttons(
         ElView(
           event: ElEvent(onKeyDown: (e) => e.preventDefault()),
-          child: ElButton(autofocus: true, onPressed: () => calls++, child: '执行'),
+          child: Button(autofocus: true, onTap: (_) => calls++, child: '执行'),
         ),
       ),
     );
@@ -55,99 +46,73 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('不安装预设也能使用按钮，加载只替换前缀，正文保持挂载', (tester) async {
+  testWidgets('禁用期间保留正文，不响应点击或读屏激活，恢复后可再次点击', (tester) async {
     var calls = 0;
     const label = TestBox(width: 28, height: 16);
-    Future<void> show({bool loading = false, bool disabled = false}) => tester.pumpWidget(
+    Future<void> show({bool disabled = false}) => tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ElButton(
-          loading: loading,
-          disabled: disabled,
-          leading: const IconData(0xe001),
-          trailing: '→',
-          onPressed: () => calls++,
-          child: label,
-        ),
+        child: Button(disabled: disabled, onTap: (_) => calls++, child: label),
       ),
     );
     await show();
     final element = tester.element(find.byWidget(label));
     await tester.tap(buttonSurface);
-    await show(loading: true);
-    expect(find.byType(ElProgressView), findsOneWidget);
-    expect(find.byType(ElIcon), findsNothing);
-    expect(tester.element(find.byWidget(label)), same(element));
-    await tester.tap(buttonSurface);
     await show(disabled: true);
-    expect(find.byType(ElProgressView), findsNothing);
-    expect(find.byType(ElIcon), findsOneWidget);
+    final semantics = tester.widget<Button>(buttonSurface).semantics!.properties;
+    expect(semantics.button, isTrue);
+    expect(semantics.enabled, isFalse);
+    expect(semantics.onTap, isNull);
     expect(tester.element(find.byWidget(label)), same(element));
     await tester.tap(buttonSurface);
     expect(calls, 1);
+    await show();
+    expect(tester.element(find.byWidget(label)), same(element));
+    await tester.tap(buttonSurface);
+    expect(calls, 2);
   });
 
-  testWidgets('图标按钮切换品牌和加载状态时保留焦点与语义，激活使用最新回调', (tester) async {
+  testWidgets('切换样式时保留图标正文、焦点与语义，激活使用最新回调', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
     final calls = <int>[];
-    Future<void> show(int value, {bool loading = false, bool disabled = false}) => tester.pumpWidget(
+    const icon = IconData(0xe001);
+    Future<void> show(int value, {bool disabled = false}) => tester.pumpWidget(
       buttons(
-        ElIconButton(
-          icon: const IconData(0xe001),
-          semanticLabel: '展开',
-          focusNode: node,
-          autofocus: true,
-          loading: loading,
-          disabled: disabled,
-          onPressed: () => calls.add(value),
+        Center(
+          child: Button(
+            style: ElStyle(minHeight: value.isOdd ? 24 : 44),
+            semanticLabel: '展开',
+            focusNode: node,
+            autofocus: true,
+            disabled: disabled,
+            onTap: (_) => calls.add(value),
+            child: icon,
+          ),
         ),
-        components: ButtonComponents(value.isOdd),
       ),
     );
     await show(1);
     await tester.pump();
+    expect(tester.widget<Button>(buttonSurface).child, icon);
+    expect(tester.getSize(buttonSurface).height, 24);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await show(2, loading: true);
+    await show(2);
     expect(node.hasPrimaryFocus, isTrue);
-    expect(find.byType(ElProgressView), findsOneWidget);
+    expect(tester.widget<Button>(buttonSurface).child, icon);
+    expect(tester.getSize(buttonSurface).height, 44);
     final semantics = tester.widget<ElView>(buttonSurface).semantics!.properties;
     expect(semantics.label, '展开');
-    expect(semantics.enabled, isFalse);
-    expect(semantics.onTap, isNull);
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await tester.tap(buttonSurface);
+    expect(semantics.enabled, isTrue);
+    semantics.onTap!();
     await show(3);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await show(4);
     await tester.tap(buttonSurface);
     await show(5, disabled: true);
     await tester.tap(buttonSurface);
-    expect(calls, [1, 3, 4]);
+    expect(calls, [1, 2, 3, 4]);
     expect(node.canRequestFocus, isFalse);
-  });
-
-  testWidgets('组内按钮支持空格取消与回车激活，禁用项不提供语义点击', (tester) async {
-    final calls = <int>[];
-    await tester.pumpWidget(
-      buttons(
-        ElButtonGroup<int>(
-          onChanged: calls.add,
-          children: const [
-            ElOption(label: '左'),
-            ElOption(label: '右', disabled: true),
-          ],
-        ),
-      ),
-    );
-    await tester.tap(buttonSurface.first, kind: .mouse);
-    await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
-    expect(calls, [0]);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    expect(calls, [0, 0]);
-    expect(tester.widget<ElView>(buttonSurface.last).semantics!.properties.onTap, isNull);
+    expect(tester.widget<ElView>(buttonSurface).semantics!.properties.onTap, isNull);
   });
 }

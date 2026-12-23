@@ -8,7 +8,7 @@ import 'loader.dart' show IconLoader;
 /// 字体图标、[ElIcon.iconify] 名称图标或 [ElIcon.svg] 内联矢量图标。
 ///
 /// 图标占用居中的正方形，尺寸和颜色通过 iconSize / iconColor 独立继承。
-/// 默认不随系统文字缩放。旋转动画可由 `ElLoading` 提供。
+/// 默认不随系统文字缩放。旋转动画可由 `LoadingWidget` 提供。
 class ElIcon extends StatelessWidget {
   /// 绘制字体图标，例如 `ElIcon(Icons.home)`。传 null 仅保留尺寸。
   const ElIcon(

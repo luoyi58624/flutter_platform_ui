@@ -156,6 +156,35 @@ void main() {
     expect(doubles, 0);
   });
 
+  testWidgets('未启用键盘激活且未监听重复时，按键只派发原始事件且不分配键盘状态', (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    final calls = <String>[];
+    await pumpEventView(
+      tester,
+      ElView(
+        focusNode: node,
+        style: eventTestDefaultStyle,
+        event: ElEvent(
+          onTap: (_) => calls.add('tap'),
+          onKeyDown: (_) => calls.add('down'),
+          onKeyUp: (_) => calls.add('up'),
+        ),
+      ),
+    );
+    node.requestFocus();
+    await tester.pump();
+    for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+      await tester.sendKeyDownEvent(key);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.sendKeyRepeatEvent(key);
+      await tester.sendKeyUpEvent(key);
+    }
+    expect(calls, ['down', 'up', 'down', 'up']);
+    expect(BenchmarkProbe.eventKeyboardStateInstantiateCount, 0);
+    expect(EventDispatcher.debugRetainingHostCount, 0);
+  });
+
   testWidgets('按钮键盘激活按需分配状态，切回普通点击后释放', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
@@ -166,12 +195,8 @@ void main() {
         focusNode: node,
         style: eventTestDefaultStyle,
         event: ElEvent(
+          config: const ElEventConfig(keyboardActivation: .button),
           onTap: (_) => taps++,
-          onKeyDown: (event) {
-            if (event.logicalKey != LogicalKeyboardKey.enter) return;
-            taps++;
-            event.preventDefault();
-          },
         ),
       ),
     );

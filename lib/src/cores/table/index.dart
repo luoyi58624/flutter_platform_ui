@@ -15,7 +15,7 @@ import '../div/index.dart'
         ElBorder,
         ElBorderSide,
         ElEvent,
-        ElEventDetails,
+        ElEventConfig,
         ElKeyEventDetails,
         ElSemantics,
         ElStyle,

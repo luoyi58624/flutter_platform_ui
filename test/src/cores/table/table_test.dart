@@ -1,5 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
@@ -63,6 +64,32 @@ void main() {
     await tester.pump();
     expect(controller.rowHeights.values, contains(greaterThan(40)));
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
+  }, timeout: Timeout(Duration(seconds: 1)));
+
+  testWidgets('表格选择框通过 Enter 首按和空格松开切换，长按不重复切换', (tester) async {
+    final controller = ElTableController(
+      rowKey: 'id',
+      data: const [
+        {'id': 1},
+      ],
+      columns: const [ElTableColumn(type: ElTableColumnType.checkbox)],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(ElTableView(controller: controller)));
+    await tester.tapAt(_checkboxCenters(tester).last, kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    expect(controller.selectedRowKeys, {1});
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    expect(controller.selectedRowKeys, isEmpty);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    expect(controller.selectedRowKeys, isEmpty);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    expect(controller.selectedRowKeys, isEmpty);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    expect(controller.selectedRowKeys, {1});
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));
 

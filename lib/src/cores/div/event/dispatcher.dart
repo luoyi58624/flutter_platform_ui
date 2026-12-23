@@ -201,10 +201,16 @@ class EventDispatcher {
       if (!accepted || drag.route._ended) _endDrag(drag.route.last, null);
     }
     if (revision != _revision || _disposed) return;
-    if (value != null && (old?.hasKeyboardCallback ?? false) != value.hasKeyboardCallback) {
-      // 键盘能力变更后应重新按键，避免松开时完成上一份声明里的按压。
+    if (_keyboard != null &&
+        value != null &&
+        (old?.keyboardActivation != value.keyboardActivation || (old?.onTap == null) != (value.onTap == null))) {
+      // 策略或点击能力变更后需重新按下；替换闭包和监听原始按键不打断现有按压。
       _releaseKeys();
       if (revision != _revision || _disposed) return;
+    }
+    if (_keyboard?.repeats != null && value?.onKeyRepeat == null) {
+      _keyboard!.repeats = null;
+      _pruneKeyboard();
     }
     if (reshaped) {
       for (final route in routes) {

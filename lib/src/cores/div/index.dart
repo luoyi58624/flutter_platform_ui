@@ -25,6 +25,7 @@ export 'event/event.dart'
     show
         ElEvent,
         ElEventConfig,
+        ElKeyboardActivation,
         ElEventDetails,
         ElPositionedEventDetails,
         ElGestureDetails,
@@ -123,7 +124,7 @@ class ElView extends RenderObjectWidget {
   /// 向最近的 [FocusScope] 登记自动聚焦，作用域已有焦点时不抢焦点。
   ///
   /// 每次挂载到作用域只登记一次；禁用期间不登记，恢复启用后再参与。
-  /// 自动聚焦不会添加按钮语义。持有主焦点且声明了 [ElEvent.onTap] 时，可按 Enter 点击。
+  /// 自动聚焦不会添加按钮语义。键盘点击需通过 [ElEventConfig.keyboardActivation] 声明。
   final bool autofocus;
 
   /// 是否禁用，驱动 [ElStyle.onDisabled]，并阻止指针交互与焦点获取。

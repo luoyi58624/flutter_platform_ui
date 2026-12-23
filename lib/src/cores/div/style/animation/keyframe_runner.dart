@@ -30,9 +30,15 @@ class _KeyframeClock {
   /// 本 clock 覆盖的字段位图。
   late final FieldMask fieldMask = FieldSpecs.maskOf(tracks.keys);
 
-  /// 是否还需要推进时钟（无限循环 / 未播完 / delay 未结束；paused 不需要）。
+  /// 非正时长没有播放阶段。无限循环没有末帧，有限动画也只有填充时才可能生效。
+  bool get _inert =>
+      anim.animationDuration <= Duration.zero &&
+      (anim.animationIterationCount.isInfinite || anim.animationFillMode == ElAnimationFillMode.none);
+
+  /// 有限动画即使没有播放阶段，也可能需要在延迟结束时切换填充样式。
   bool get needsTicking {
-    if (anim.animationPlayState) return false;
+    if (anim.animationPlayState || _inert) return false;
+    if (anim.animationDuration <= Duration.zero) return elapsed < anim.animationDelay;
     if (anim.animationIterationCount.isInfinite) return true;
     final total = anim.animationDelay + anim.animationDuration * anim.animationIterationCount;
     return elapsed < total;
@@ -40,6 +46,7 @@ class _KeyframeClock {
 
   /// 本帧施加的方向进度；delay 与结束区间按 fill 决定，null 表示回落声明值。
   double? sampleProgress() {
+    if (_inert) return null;
     final delay = anim.animationDelay;
     if (elapsed < delay) {
       return switch (anim.animationFillMode) {
@@ -49,18 +56,15 @@ class _KeyframeClock {
     }
     final durationUs = anim.animationDuration.inMicroseconds;
     final count = anim.animationIterationCount;
-    // duration 0 或 count 0 → active 相位不存在，直接结束态。
-    final activeUs = durationUs * count;
     final tUs = (elapsed - delay).inMicroseconds;
-    if (durationUs == 0 || count == 0 || (!count.isInfinite && tUs >= activeUs)) {
-      final end = _endProgress();
+    if (durationUs <= 0 || count == 0 || (count.isFinite && tUs >= durationUs * count)) {
       return switch (anim.animationFillMode) {
-        ElAnimationFillMode.forwards || ElAnimationFillMode.both => end,
+        ElAnimationFillMode.forwards || ElAnimationFillMode.both => _endProgress(),
         _ => null,
       };
     }
     var iter = tUs ~/ durationUs;
-    // 有限次数下钳制到最后一次迭代（tUs == activeUs 边界已被上方拦截）。
+    // 有限次数下钳制到最后一次迭代。
     if (!count.isInfinite) {
       final maxIter = (count == count.floorToDouble()) ? count.toInt() - 1 : count.floor();
       if (iter > maxIter) iter = maxIter;
@@ -127,11 +131,13 @@ class KeyframeRunner {
     _clock?.tickerMode = value;
   }
 
-  /// 当前全部时钟覆盖的字段位图 ∪ 上次施加位图（cascade 钉住掩码：正在动或
+  /// 当前生效的字段位图 ∪ 上次施加位图（cascade 钉住掩码：正在动或
   /// 刚摘除还没回写的字段都不许被普通 cascade 接管）。
   FieldMask get activeFieldsMask {
     var m = _lastAppliedMask;
     for (final clock in _clocks) {
+      // 无播放阶段时只让当前填充占用字段，正常动画无需在级联前重复采样。
+      if (clock.anim.animationDuration <= Duration.zero && clock.sampleProgress() == null) continue;
       m = FieldMask.or(m, clock.fieldMask);
     }
     return m;

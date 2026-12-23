@@ -280,12 +280,6 @@ class ElKeyEventDetails(@override final KeyEvent originalEvent) extends ElEventD
   PhysicalKeyboardKey get physicalKey => originalEvent.physicalKey;
   String? get character => originalEvent.character;
   Duration get timeStamp => originalEvent.timeStamp;
-
-  bool _keyboardTapMatched = false;
-
-  /// 当前节点是否记录了匹配的按下事件。Escape 按下时表示有待取消的空格按压。
-  /// 按键冒泡到祖先时不携带这份记录。
-  bool get keyboardTapMatched => _keyboardTapMatched;
 }
 
 /// 焦点变化及触发该变化的来源。
@@ -326,10 +320,6 @@ extension GestureDetailsAccess on ElGestureDetails {
   }
 
   bool get focusPreserved => _focusPreserved;
-}
-
-extension KeyDetailsAccess on ElKeyEventDetails {
-  void setKeyboardTapMatched(bool value) => _keyboardTapMatched = value;
 }
 
 extension MotionDetailsAccess on ElMotionEventDetails {

@@ -18,6 +18,21 @@ typedef ElEventHandler<T extends ElEventDetails> = void Function(T event);
 /// 拖拽与缩放取消时传递导致取消的 Flutter 原始指针输入。
 typedef ElCancelEventHandler = void Function(PointerEvent event);
 
+/// 主焦点视图将哪些按键转换为按压反馈和点击。长按重复不产生额外点击。
+enum ElKeyboardActivation {
+  /// 只派发原始按键，不模拟点击。
+  none,
+
+  /// Enter 或小键盘 Enter 首次按下时点击。
+  enter,
+
+  /// 空格按下后，在同一视图松开时点击。
+  space,
+
+  /// 同时支持 [enter] 和 [space]。
+  button,
+}
+
 /// ElEvent 的可选交互配置；null 逐字段回退全局配置及内置默认值。
 @ElModelGenerator.copy()
 class const ElEventConfig({
@@ -50,7 +65,10 @@ class const ElEventConfig({
   /// 按压反馈的最短保持时间，默认 100ms，快速轻点也能看到反馈。
   final Duration? delayTouchUp,
 
-  /// 同一按键重复事件的最小间隔，默认 100ms；Duration.zero 表示不限流。
+  /// 键盘激活策略，默认 [ElKeyboardActivation.none]。不影响原始按键回调。
+  final ElKeyboardActivation? keyboardActivation,
+
+  /// 同一按键 [ElEvent.onKeyRepeat] 的最小间隔，默认 100ms；Duration.zero 表示不限流。
   final Duration? keyRepeatInterval,
 
   /// 起拖距离，默认 null，使用设备及拖拽轴向对应的默认容差。
@@ -111,8 +129,8 @@ class const ElEvent({
   /// 主键点击候选收到配对释放，或激活键抬起。最终点击由 [onTap] 确认。
   final ElEventHandler<ElTapEventDetails>? onTapUp,
 
-  /// 主键点击或主焦点视图首次按下 Enter（含小键盘）时触发。
-  /// 在 [onKeyDown] 中调用 [ElEventDetails.preventDefault] 可取消本次键盘点击。
+  /// 主键点击或 [ElEventConfig.keyboardActivation] 指定的键盘激活。
+  /// 在按键冒泡时调用 [ElEventDetails.preventDefault] 可取消默认点击。
   final ElEventHandler<ElTapEventDetails>? onTap,
 
   /// 连击计数达到二时回调。
@@ -223,10 +241,10 @@ class const ElEvent({
   /// 旋转更新回调。
   final ElEventHandler<ElScaleEventDetails>? onRotationUpdate,
 
-  /// 键盘按下回调。
+  /// 键盘首次按下回调。长按重复请单独声明 [onKeyRepeat]。
   final ElEventHandler<ElKeyEventDetails>? onKeyDown,
 
-  /// 键盘重复按下回调。
+  /// 键盘重复按下回调，按 [ElEventConfig.keyRepeatInterval] 限流。
   final ElEventHandler<ElKeyEventDetails>? onKeyRepeat,
 
   /// 键盘抬起回调。
@@ -263,8 +281,10 @@ class const ElEvent({
       onTripleTapDown != null ||
       onLongPress != null;
 
-  /// 是否包含键盘回调。
-  bool get hasKeyboardCallback => onKeyDown != null || onKeyRepeat != null || onKeyUp != null;
+  /// 焦点管理与按键派发共用的有效激活策略。
+  @internal
+  ElKeyboardActivation get keyboardActivation =>
+      config?.keyboardActivation ?? defaultConfig.keyboardActivation ?? ElKeyboardActivation.none;
 
   /// 是否声明了业务回调。
   bool get hasAnyCallback => shape.isNotEmpty;

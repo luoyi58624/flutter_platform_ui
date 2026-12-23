@@ -193,7 +193,7 @@ class _TableViewState extends State<ElTableView> {
     if (style.height != null) root = root.merge(ElStyle(height: style.height));
     return ElView(
       focusNode: focusNode,
-      event: focusNode == null ? null : ElEvent(onKeyDown: _handleKey),
+      event: focusNode == null ? null : ElEvent(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
       style: root,
       child: child,
     );

@@ -27,8 +27,11 @@ extension _FocusSources on ElViewElement {
       (StyleSpec.variantStatesMaskOf(_view.style) & _focusableVariantMask) != 0 ||
       _isKeyboardControl;
 
-  /// 可点且声明了键盘回调的控件（按钮、开关、链接等）。
-  bool get _isKeyboardControl => _view.event?.onTap != null && (_view.event?.hasKeyboardCallback ?? false);
+  /// 可点击且启用键盘激活的控件参与焦点遍历。监听冒泡的按键不创建额外焦点。
+  bool get _isKeyboardControl {
+    final event = _view.event;
+    return event != null && event.onTap != null && event.keyboardActivation != .none;
+  }
 
   /// 按当前声明同步焦点：没有来源时不创建，来源全部撤掉时释放并退回零焦点状态。
   void _syncFocus() {
@@ -244,7 +247,7 @@ final class _ViewFocus implements EventFocusTarget {
     _keyHandlerWrapped = false;
   }
 
-  /// 回调调用 `preventDefault()` 或 Enter 已触发点击时消费按键。
+  /// 回调调用 `preventDefault()` 或事件层认领了激活键时消费按键。
   /// 其余按键交还 Flutter，保留默认的 Tab 和方向键遍历。
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (!element.mounted || !identical(element._focus, this)) return KeyEventResult.ignored;

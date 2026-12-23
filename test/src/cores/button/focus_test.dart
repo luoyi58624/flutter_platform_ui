@@ -21,14 +21,14 @@ void main() {
             children: [
               ElEditableView(focusNode: first, autofocus: true, maxLine: 1),
               ElEditableView(focusNode: second, maxLine: 1),
-              ElButton(focusNode: button, onPressed: () => presses++, child: '插入'),
+              Button(focusNode: button, onTap: (_) => presses++, child: '插入'),
             ],
           ),
         ),
       ),
     );
     await tester.pump();
-    final action = find.byType(ElButton);
+    final action = find.byType(Button);
     await tester.tap(action);
     await tester.pump();
     expect(presses, 1);

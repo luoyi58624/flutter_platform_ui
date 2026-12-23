@@ -1,5 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -12,6 +13,7 @@ void main() {
   Widget host({
     required GlobalKey<ElPopupState> key,
     Set<ElPopupTrigger> triggers = const {.hover},
+    Set<ElPopupDismiss> dismissOn = const {},
     ElHoverIntent hoverIntent = intent,
     ElLongPressIntent longPressIntent = const ElLongPressIntent(),
     Widget child = target,
@@ -22,6 +24,7 @@ void main() {
       child: ElPopup(
         key: key,
         triggers: triggers,
+        dismissOn: dismissOn,
         hoverIntent: hoverIntent,
         longPressIntent: longPressIntent,
         placement: .top,
@@ -96,6 +99,22 @@ void main() {
       expect(find.byWidget(panel), findsNothing);
     }
     await mouse.removePointer();
+  });
+
+  testWidgets('点击触发器支持 Tab 聚焦和 Enter 激活，与长按配置共存', (tester) async {
+    final key = GlobalKey<ElPopupState>();
+    await tester.pumpWidget(host(key: key, triggers: const {.click, .longPress}, dismissOn: const {.escape}));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(key.currentState!.isOpen, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(key.currentState!.isOpen, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(key.currentState!.isOpen, isFalse);
   });
 
   testWidgets('元素模式默认手动，按下、点击、右键和触摸长按均可选择开启', (tester) async {

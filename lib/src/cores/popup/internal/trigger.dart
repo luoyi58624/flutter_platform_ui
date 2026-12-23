@@ -114,6 +114,7 @@ extension _PopupTriggers on ElPopupState {
     final escape = widget.dismissOn.contains(ElPopupDismiss.escape);
     if (pointer == null && triggers.isEmpty && !escape) return null;
     final hover = triggers.contains(ElPopupTrigger.hover);
+    final click = triggers.contains(ElPopupTrigger.click);
     final press = triggers.contains(ElPopupTrigger.pointerDown);
     final longPress = triggers.contains(ElPopupTrigger.longPress);
     final intent = widget.longPressIntent;
@@ -121,10 +122,13 @@ extension _PopupTriggers on ElPopupState {
     return ElEvent(
       config: longPress
           ? ElEventConfig(
+              keyboardActivation: click ? .enter : null,
               longPressDevices: intent.devices,
               longPressDelay: intent.openDelay,
               longPressCancelDistance: intent.cancelDistance,
             )
+          : click
+          ? const ElEventConfig(keyboardActivation: .enter)
           : null,
       onKeyDown: escape ? _onKeyDown : null,
       onPointerDown: pointer != null || press || hover
@@ -137,7 +141,7 @@ extension _PopupTriggers on ElPopupState {
           : null,
       onPointerUp: trackRelease ? (event) => _onRelease(event.pointerEvent) : null,
       onPointerCancel: trackRelease ? _onRelease : null,
-      onTap: triggers.contains(ElPopupTrigger.click) ? _trigger : null,
+      onTap: click ? _trigger : null,
       onSecondaryTapDown: triggers.contains(ElPopupTrigger.rightClick) ? _trigger : null,
       onLongPress: longPress ? (event) => _trigger(event, longPress: true) : null,
       onPointerEnter: hover ? _hoverEnter : null,
