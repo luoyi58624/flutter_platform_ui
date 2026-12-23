@@ -65,7 +65,7 @@ void main() {
     expect(menus, findsNothing);
   }, variant: phones);
 
-  testWidgets('靠近右下角时向上展开并遵守边距，点边距只返回一层', (tester) async {
+  testWidgets('靠近右下角时向上展开，露出父菜单末行并遵守边距', (tester) async {
     await open(tester, const [
       MenuItem(title: '打开'),
       MenuItem(
@@ -78,11 +78,12 @@ void main() {
         ],
       ),
     ], at: const Offset(788, 588));
-    final trigger = tester.getRect(row('更多'));
     await tester.tap(label('更多'));
     await tester.pumpAndSettle();
     final child = tester.getRect(menus.last);
-    expect(child.bottom, closeTo(trigger.bottom, .01));
+    final trigger = tester.getRect(row('更多'));
+    expect(child.top, lessThan(tester.getTopLeft(row('打开')).dy));
+    expect(trigger.bottom - child.bottom, closeTo(42, .01));
     expect(child.right, closeTo(788, .01));
     await tester.tapAt(const Offset(795, 595));
     await tester.pumpAndSettle();
@@ -90,6 +91,33 @@ void main() {
     await tester.tapAt(const Offset(795, 595));
     await tester.pumpAndSettle();
     expect(menus, findsNothing);
+  }, variant: phones);
+
+  testWidgets('首行展开超长子菜单时给父层留出一行，只在子菜单内滚动', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 480);
+    addTearDown(tester.view.reset);
+    await open(tester, [
+      MenuItem(
+        title: '打开方式',
+        children: [for (var i = 0; i < 24; i++) MenuItem(title: '应用 $i')],
+      ),
+      const MenuItem(title: '删除'),
+    ], at: const Offset(12, 12));
+    await tester.tap(label('打开方式'));
+    await tester.pumpAndSettle();
+    final child = tester.getRect(menus.last);
+    final parent = tester.getRect(row('打开方式'));
+    expect(child.top - parent.top, closeTo(42, .01));
+    expect(child.bottom, closeTo(468, .01));
+    final before = tester.getTopLeft(label('应用 0'));
+    await tester.drag(find.byType(Scroll).last, const Offset(0, -160));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(label('应用 0')).dy, lessThan(before.dy));
+    expect(tester.getRect(row('打开方式')), parent);
+    await tester.tapAt(parent.center);
+    await tester.pumpAndSettle();
+    expect(menus, findsOneWidget);
   }, variant: phones);
 
   testWidgets('多层菜单按外部、系统返回和 Esc 均只退出最上层', (tester) async {
@@ -106,6 +134,7 @@ void main() {
     ]);
     await tester.tap(label('打开方式'));
     await tester.pumpAndSettle();
+    expect(tester.getRect(menus.last).contains(tester.getCenter(label('打开方式'))), isFalse);
     for (final back in [
       () => tester.tapAt(const Offset(20, 20)),
       tester.binding.handlePopRoute,
@@ -114,6 +143,7 @@ void main() {
       await tester.tap(label('其他'));
       await tester.pumpAndSettle();
       expect(menus, findsNWidgets(3));
+      expect(tester.getRect(menus.last).contains(tester.getCenter(label('其他'))), isFalse);
       await back();
       await tester.pumpAndSettle();
       expect(menus, findsNWidgets(2));
