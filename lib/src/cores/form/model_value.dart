@@ -4,14 +4,14 @@ import '../../widgets/model_value.dart';
 import 'index.dart' show ElForm, ElFormState;
 import 'item.dart' show ElFormItem;
 
-/// 表单值 mixin：组件保持普通 [ElModelValue] 基类，混入本 mixin 后即可接入表单。
+/// 表单值 mixin：组件保持普通 [ModelValue] 基类，混入本 mixin 后即可接入表单。
 ///
-/// 必须排在 [ElModelValueMixin] 之后。表单接管时：
+/// 必须排在 [ModelValueMixin] 之后。表单接管时：
 ///
 /// - 初始值取自 `ElFormState.formData[prop]`，在 `initState` 里就确定，自己持有状态的组件（例如编辑器）首帧即可显示；
 /// - 用户改值经 [setValue] 成功写回 Map（[ElFormState.setField]）后，再更新字段状态并通知 onChanged；
 /// - 表单数据被外部改动（`reset`、`setField`）后经 [receiveValue] 同步进组件，不触发 onChanged。
-mixin ElFormModelValueMixin<T extends ElModelValue<D>, D> on State<T>, ElModelValueMixin<T, D> {
+mixin ElFormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueMixin<T, D> {
   /// 当前绑定的表单。使用自身值通道时为 null。
   ElFormState? get formState => _form;
   ElFormState? _form;

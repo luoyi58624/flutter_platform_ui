@@ -1,4 +1,4 @@
-import '../../components/index.dart' show ElComponentProvider, ElMagnifierBuilder;
+import '../../components/index.dart' show ComponentProvider, MagnifierBuilder;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Style;
 
@@ -8,7 +8,7 @@ class ElMagnifier extends StatefulWidget {
     : assert(opacity >= 0 && opacity <= 1);
   final Offset focalPointOffset;
   final double opacity;
-  final ElMagnifierBuilder? builder;
+  final MagnifierBuilder? builder;
 
   @override
   ElMagnifierState createState() => ElMagnifierState();
@@ -31,7 +31,7 @@ class ElMagnifierState extends State<ElMagnifier> {
 
   @override
   Widget build(BuildContext context) {
-    final builder = widget.builder ?? ElComponentProvider.of(context).magnifierBuilder;
+    final builder = widget.builder ?? ComponentProvider.of(context).magnifierBuilder;
     if (builder == null) return const Div();
     final lens = builder(context);
     return Div(

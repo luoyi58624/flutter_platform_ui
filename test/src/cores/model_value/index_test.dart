@@ -276,7 +276,7 @@ class _Model<T> extends ValueNotifier<T> {
 
 Widget _app(Widget child) => Directionality(textDirection: .ltr, child: child);
 
-class _Counter extends ElModelValue<int> {
+class _Counter extends ModelValue<int> {
   const _Counter({super.key, super.value, super.modelValue, super.onChanged, this.log, this.renderedValues});
 
   final List<String>? log;
@@ -286,7 +286,7 @@ class _Counter extends ElModelValue<int> {
   State<_Counter> createState() => _CounterState();
 }
 
-class _CounterState extends State<_Counter> with ElModelValueMixin<_Counter, int> {
+class _CounterState extends State<_Counter> with ModelValueMixin<_Counter, int> {
   @override
   int get defaultValue => 0;
 
@@ -306,14 +306,14 @@ class _CounterState extends State<_Counter> with ElModelValueMixin<_Counter, int
   }
 }
 
-class _Nullable extends ElModelValue<int?> {
+class _Nullable extends ModelValue<int?> {
   const _Nullable();
 
   @override
   State<_Nullable> createState() => _NullableState();
 }
 
-class _NullableState extends State<_Nullable> with ElModelValueMixin<_Nullable, int?> {
+class _NullableState extends State<_Nullable> with ModelValueMixin<_Nullable, int?> {
   @override
   Widget build(BuildContext context) => Text('$value');
 }

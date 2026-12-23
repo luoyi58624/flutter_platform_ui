@@ -13,7 +13,7 @@
 | 指针接近滚动边界 | [SelectionAutoScrollController](core/auto_scroll.dart) | 按轴选择滚动目标，在布局后用当前指针重新命中 |
 | 句柄热区、抓取点、换边、放大镜跟随 | [交互会话](core/interaction.dart) 和 [反馈定位](core/overlay.dart) | 按住的是同一只物理句柄，跨过固定端时交换逻辑方向 |
 | 绑定命令、显示浮层、失效处理 | [SelectionHost](core/host.dart) 和 [工具栏命令](core/toolbar.dart) | 范围、文档或弹层变化后，旧按钮与异步返回值失效 |
-| 平台外观 | [ElComponents 外观契约](../../components/index.dart)，实现位于 `platform_ui` | 只接收方向、颜色、尺寸、相对采样偏移、透明度或普通菜单项 |
+| 平台外观 | [Components 外观契约](../../components/index.dart)，实现位于 `platform_ui` | 只接收方向、颜色、尺寸、相对采样偏移、透明度或普通菜单项 |
 
 统一的行为对象和配置作用域已经删除。文档属性和编辑器各自的参数在按下时形成内部交互参数。组件预设可以随主题切换。关闭所有反馈仍保留命中、选词、高亮、滚动、复制和控制器。对象框选继续管理对象集合，只借用滚动与边界。
 

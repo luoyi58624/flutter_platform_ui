@@ -15,7 +15,7 @@ Future<({EditorProbe editor, ElSelectionController document})> _pumpEditor(
   WidgetTester tester, {
   required String text,
   bool readOnly = false,
-  ElComponents? controls,
+  Components? controls,
 }) async {
   // CoreEditor 加载后光标在开头。
   final editor = EditorProbe(text: text);
@@ -85,7 +85,7 @@ class _HandleProbeControls extends TestComponents {
   @override
   ({Widget child, Size size, Offset anchor})? Function(
     BuildContext, {
-    required ElHandleDirection direction,
+    required HandleDirection direction,
     required Color color,
     required double stemLength,
   })

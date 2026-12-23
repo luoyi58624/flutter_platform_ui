@@ -135,7 +135,7 @@ class _ActionButton extends StatelessWidget {
   );
 }
 
-class _Appearance extends ElComponents {
+class _Appearance extends Components {
   _Appearance({this.hideHandles = false, this.hideToolbar = false, this.hideMenu = false});
   final bool hideHandles, hideToolbar, hideMenu;
   final List<ElMenuItem> lastItems = [];

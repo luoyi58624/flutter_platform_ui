@@ -42,7 +42,7 @@ class ElAndroidRefresher extends ElRefresher {
     return _RefreshIndicator(
       snapshot: snapshot,
       distanceToTrigger: distanceToTrigger,
-      color: color ?? Div.of(context).getVar<Color>(ElThemeType.primary) ?? const Color(0xff409eff),
+      color: color ?? Div.of(context).getVar<Color>(ThemeType.primary) ?? const Color(0xff409eff),
       bgColor: bgColor ?? const Color(0xfffafafa),
     );
   }

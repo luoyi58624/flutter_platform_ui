@@ -1,6 +1,6 @@
 import 'package:base_ui/base_ui.dart';
 
-class TestComponents extends ElComponents {
+class TestComponents extends Components {
   const TestComponents();
 
   @override
@@ -17,7 +17,7 @@ class TestComponents extends ElComponents {
   @override
   ({Widget child, Size size, Offset anchor})? Function(
     BuildContext, {
-    required ElHandleDirection direction,
+    required HandleDirection direction,
     required Color color,
     required double stemLength,
   })

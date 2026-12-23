@@ -1,5 +1,5 @@
 import '../cores/div/index.dart' show Style, Div;
-import '../extensions/style.dart' show ElStyleLoadingExt;
+import '../extensions/style.dart' show StyleLoadingExt;
 import '../official_widgets.dart';
 
 /// 让子组件绕自身中心匀速旋转，不改变布局尺寸。

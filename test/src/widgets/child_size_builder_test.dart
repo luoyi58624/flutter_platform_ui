@@ -13,7 +13,7 @@ void main() {
           focusNode: next,
           child: Div(style: Style(width: 10, height: 10)),
         ),
-        ElChildSizeBuilder(
+        ChildSizeBuilder(
           child: Div(
             focusNode: old,
             child: Div(style: Style(width: 20, height: 20)),
@@ -39,7 +39,7 @@ void main() {
     addTearDown(node.dispose);
     Widget build(bool show) => Div(
       style: Style(alignment: Alignment.center),
-      child: ElChildSizeBuilder(
+      child: ChildSizeBuilder(
         child: Div(
           focusNode: node,
           child: Div(style: Style(width: 20, height: 20)),
@@ -66,7 +66,7 @@ void main() {
             focusNode: node,
             child: Div(style: Style(width: 10, height: 10)),
           ),
-        ElChildSizeBuilder(
+        ChildSizeBuilder(
           key: ValueKey('measure'),
           child: Div(
             style: Style(width: show ? 20 : 30, height: show ? 20 : 30),
@@ -92,7 +92,7 @@ void main() {
     addTearDown(node.dispose);
     Widget build(double size) => Div(
       style: Style(alignment: Alignment.center),
-      child: ElChildSizeBuilder(
+      child: ChildSizeBuilder(
         child: Focus(
           focusNode: node,
           child: Div(

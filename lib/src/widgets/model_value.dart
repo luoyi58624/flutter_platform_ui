@@ -1,7 +1,7 @@
 import '../official_widgets.dart';
 
 /// 支持双向绑定的组件类型
-enum ElModelValueType {
+enum ModelValueType {
   /// 支持单个数据的双向绑定
   single,
 
@@ -15,17 +15,17 @@ enum ElModelValueType {
 /// - [modelValue]：外部 `ValueNotifier`，组件与它双向同步；
 /// - [onChanged]：报告用户操作，以及 [modelValue] 被外部改动。
 ///
-/// [value] 与 [modelValue] 二选一，都不传时组件从 [ElModelValueMixin.defaultValue] 开始。
+/// [value] 与 [modelValue] 二选一，都不传时组件从 [ModelValueMixin.defaultValue] 开始。
 ///
 /// ```dart
-/// class MySwitch extends ElModelValue<bool> {
+/// class MySwitch extends ModelValue<bool> {
 ///   const MySwitch({super.key, super.value, super.modelValue, super.onChanged});
 ///
 ///   @override
 ///   State<MySwitch> createState() => _MySwitchState();
 /// }
 ///
-/// class _MySwitchState extends State<MySwitch> with ElModelValueMixin<MySwitch, bool> {
+/// class _MySwitchState extends State<MySwitch> with ModelValueMixin<MySwitch, bool> {
 ///   @override
 ///   bool get defaultValue => false;
 ///
@@ -33,8 +33,8 @@ enum ElModelValueType {
 ///   Widget build(BuildContext context) => Switch(value: value, onChanged: setValue);
 /// }
 /// ```
-abstract class ElModelValue<D> extends StatefulWidget {
-  const ElModelValue({super.key, this.value, this.modelValue, this.onChanged})
+abstract class ModelValue<D> extends StatefulWidget {
+  const ModelValue({super.key, this.value, this.modelValue, this.onChanged})
     : assert(value == null || modelValue == null, 'value 与 modelValue 互斥，二选一');
 
   /// 普通值。与上一次传入的不同时写进组件，不触发 [onChanged]。
@@ -49,16 +49,16 @@ abstract class ElModelValue<D> extends StatefulWidget {
   final ValueChanged<D>? onChanged;
 }
 
-/// [ElModelValue] 的状态实现，混入组件的 [State]，不接管 `build`。
+/// [ModelValue] 的状态实现，混入组件的 [State]，不接管 `build`。
 ///
 /// 用 [value] 读取当前值，用 [setValue] 报告用户操作。
-mixin ElModelValueMixin<T extends ElModelValue<D>, D> on State<T> {
+mixin ModelValueMixin<T extends ModelValue<D>, D> on State<T> {
   late D _value;
 
   /// 当前值。
   D get value => _value;
 
-  /// 没有传入 [ElModelValue.value] 和 [ElModelValue.modelValue] 时的初始值。
+  /// 没有传入 [ModelValue.value] 和 [ModelValue.modelValue] 时的初始值。
   ///
   /// 可空类型 `D` 默认为 `null`；不可空类型必须覆写，否则未传值时抛出错误。
   @protected
@@ -67,7 +67,7 @@ mixin ElModelValueMixin<T extends ElModelValue<D>, D> on State<T> {
     throw FlutterError('$runtimeType 未传 value 或 modelValue，需要覆写 defaultValue 提供初始值。');
   }
 
-  /// 组件创建时的初始值：依次取 [ElModelValue.modelValue]、[ElModelValue.value]、[defaultValue]。
+  /// 组件创建时的初始值：依次取 [ModelValue.modelValue]、[ModelValue.value]、[defaultValue]。
   ///
   /// 在 `initState` 里读取，供表单等外部数据源覆写；组件自己的缺省值请覆写 [defaultValue]。
   @protected
@@ -86,7 +86,7 @@ mixin ElModelValueMixin<T extends ElModelValue<D>, D> on State<T> {
   @protected
   void notifyChanged(D next) => widget.onChanged?.call(next);
 
-  /// 用户改值：更新组件，写回 [ElModelValue.modelValue]，调用 [ElModelValue.onChanged]。
+  /// 用户改值：更新组件，写回 [ModelValue.modelValue]，调用 [ModelValue.onChanged]。
   void setValue(D next) {
     if (next == _value) return;
     commitValue(next);
@@ -104,7 +104,7 @@ mixin ElModelValueMixin<T extends ElModelValue<D>, D> on State<T> {
     widget.modelValue?.value = next;
   }
 
-  /// 外部数据源写入（例如表单重置）：更新组件，不写回模型，不调用 [ElModelValue.onChanged]。
+  /// 外部数据源写入（例如表单重置）：更新组件，不写回模型，不调用 [ModelValue.onChanged]。
   @protected
   void receiveValue(D next) {
     if (next != _value) _update(next);

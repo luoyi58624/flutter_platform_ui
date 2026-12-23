@@ -4,7 +4,7 @@ import '../cores/div/index.dart' show Animation, Style, Transition;
 import '../official_widgets.dart' show Curve, Curves;
 
 /// 为视图样式添加按压反馈。
-extension ElStyleTapExt on Style {
+extension StyleTapExt on Style {
   /// 将按压透明度设为 [opacity]，默认立即淡化并用 200ms 恢复。
   ///
   /// 保留显式字段过渡，仅有 [Transition.all] 时追加淡化过渡。
@@ -68,7 +68,7 @@ extension ElStyleTapExt on Style {
 }
 
 /// 为视图样式添加循环旋转动画。
-extension ElStyleLoadingExt on Style {
+extension StyleLoadingExt on Style {
   // 共享只读关键帧，以引用区分本扩展的旋转与调用方自定义的动画。
   static final _frames = Map<int, Style>.unmodifiable({
     0: Style(transform: .rotate(0)),

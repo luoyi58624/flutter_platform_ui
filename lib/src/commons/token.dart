@@ -1,5 +1,5 @@
-class ElTokens {
-  ElTokens._();
+class Tokens {
+  Tokens._();
 
   /// 白色基准，默认纯白。
   static const white = #white;

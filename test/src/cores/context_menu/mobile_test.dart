@@ -1,19 +1,19 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Components extends ElComponents {
+class _Components extends Components {
   final transition = ElPopupTransition.slide();
 
   @override
   ElPopupTransition? Function(BuildContext) get contextMenuTransitionBuilder => (context) {
-    expect(ElComponentProvider.of(context), same(this));
+    expect(ComponentProvider.of(context), same(this));
     expect(ElPopup.maybeOf(context), isNull);
     return transition;
   };
 
   @override
   ElMenuStyle Function(BuildContext) get menuStyleBuilder => (context) {
-    expect(ElComponentProvider.of(context), same(this));
+    expect(ComponentProvider.of(context), same(this));
     expect(ElPopup.maybeOf(context), isNotNull);
     return ElMenuStyle(itemStyle: Style(minHeight: 52));
   };
@@ -26,7 +26,7 @@ void main() {
       await tester.pumpWidget(
         WidgetsApp(
           color: Color(0xffffffff),
-          builder: (_, _) => ElComponentProvider(
+          builder: (_, _) => ComponentProvider(
             components: components,
             child: Overlay.wrap(
               child: ElContextMenu(

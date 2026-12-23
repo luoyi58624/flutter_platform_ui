@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-/// 当前组件预设的通用图标，通过 `ElComponentProvider.of(context).icons` 读取。
+/// 当前组件预设的通用图标，通过 `ComponentProvider.of(context).icons` 读取。
 ///
 /// 返回 `IconData` 或 `Icon`，可直接传给按钮或 `Div.child`，无需再包装。
 abstract class PlatformIcons {

@@ -185,7 +185,7 @@ class SelectionProbeControls extends TestComponents {
   int get toolbarBuilds => _builds.value;
 
   @override
-  ElContextMenuContentBuilder get contextMenuContentBuilder => (context, items, {required isAbove}) {
+  ContextMenuContentBuilder get contextMenuContentBuilder => (context, items, {required isAbove}) {
     toolbarItems = items;
     _builds.value++;
     return ElMenu(key: probeToolbarKey, items: items);
@@ -202,7 +202,7 @@ class SelectionProbeControls extends TestComponents {
   @override
   ({Widget child, Size size, Offset anchor})? Function(
     BuildContext, {
-    required ElHandleDirection direction,
+    required HandleDirection direction,
     required Color color,
     required double stemLength,
   })
@@ -225,5 +225,5 @@ class SelectionProbeControls extends TestComponents {
       };
 }
 
-Widget withSelectionProbe(ElComponents? controls, Widget child) =>
-    ElComponentProvider(components: controls ?? const TestComponents(), child: child);
+Widget withSelectionProbe(Components? controls, Widget child) =>
+    ComponentProvider(components: controls ?? const TestComponents(), child: child);

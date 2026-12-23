@@ -2,28 +2,28 @@ library;
 
 export 'src/official_widgets.dart';
 
-export 'src/commons/models/label.dart' show ElLabelModel;
-export 'src/commons/models/option.dart' show ElOption;
-export 'src/commons/theme.dart' show ElThemeType, ElLevelType, ElComponentVariant;
-export 'src/commons/token.dart' show ElTokens;
+export 'src/commons/models/label.dart' show LabelModel;
+export 'src/commons/models/option.dart' show Option;
+export 'src/commons/theme.dart' show ThemeType, LevelType, ComponentVariant;
+export 'src/commons/token.dart' show Tokens;
 
 export 'src/components/index.dart'
     show
-        ElComponents,
-        ElComponentProvider,
-        ElHandleDirection,
-        ElContextMenuContentBuilder,
-        ElSelectionStyleBuilder,
-        ElHandleSpec,
-        ElHandleBuilder,
-        ElMagnifierFrameBuilder,
-        ElMagnifierSpec,
-        ElMagnifierBuilder;
+        Components,
+        ComponentProvider,
+        HandleDirection,
+        ContextMenuContentBuilder,
+        SelectionStyleBuilder,
+        HandleSpec,
+        HandleBuilder,
+        MagnifierFrameBuilder,
+        MagnifierSpec,
+        MagnifierBuilder;
 
 export 'src/cores/index.dart';
 
-export 'src/extensions/style.dart' show ElStyleTapExt, ElStyleLoadingExt;
+export 'src/extensions/style.dart' show StyleTapExt, StyleLoadingExt;
 
-export 'src/utils/haptics.dart' show ElTouchHaptics;
+export 'src/utils/haptics.dart' show TouchHaptics;
 
 export 'src/widgets/index.dart';

@@ -99,7 +99,7 @@ extension _PopupTriggers on ElPopupState {
     if (!longPress || !isOpen || previous == _active) return;
     _openedBy = .longPress;
     final intent = widget.longPressIntent;
-    if (intent.haptics) ElTouchHaptics.activate(event.pointerEvent);
+    if (intent.haptics) TouchHaptics.activate(event.pointerEvent);
     final duration = intent.showDuration;
     if (duration == null) return;
     if (intent.startTimerOnRelease) {

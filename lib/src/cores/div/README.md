@@ -36,7 +36,7 @@ Div(
 ### 图标与文本
 
 `Div(child: Icons.home)` 直接按 `IconData` 排版字体图标，继承 `iconSize`、`iconColor`。`Div(child: 'mdi:home')` 只显示文字，不解析图标名，也不会联网。
-使用 [Icon](../icon/README.md) 的 `Icon.iconify('mdi:home')` 加载名称图标，或用 `Icon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [Icon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `Div` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。安装平台预设后，`ElComponentProvider.of(context).icons?.close` 返回 `IconData` 或 `Icon`，可直接作为 `child`，不需要再包一层。
+使用 [Icon](../icon/README.md) 的 `Icon.iconify('mdi:home')` 加载名称图标，或用 `Icon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [Icon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `Div` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。安装平台预设后，`ComponentProvider.of(context).icons?.close` 返回 `IconData` 或 `Icon`，可直接作为 `child`，不需要再包一层。
 
 ### 动态文本
 

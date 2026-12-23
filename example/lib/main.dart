@@ -43,7 +43,7 @@ class _MainAppState extends State<MainApp> {
           'Segoe UI Symbol',
         ],
       ),
-      child: ElComponentProvider(
+      child: ComponentProvider(
         components: const MyComponents(),
         child: WidgetsApp(
           color: const Color(0xffffffff),
@@ -79,10 +79,10 @@ class _MainAppState extends State<MainApp> {
 }
 
 /// 示例只覆盖选区配色，菜单和移动端工具条沿用组件库默认样式。
-class MyComponents extends ElComponents {
+class MyComponents extends Components {
   const MyComponents();
 
   @override
-  ElSelectionStyleBuilder get selectionStyleBuilder =>
+  SelectionStyleBuilder get selectionStyleBuilder =>
       (_) => const Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff));
 }

@@ -7,8 +7,8 @@ void main() {
   testWidgets('默认紧贴内容，即使安装了主题也不注入按钮外观', (tester) async {
     await tester.pumpWidget(
       buttons(
-        ElComponentProvider(
-          components: ElComponents(),
+        ComponentProvider(
+          components: Components(),
           child: Center(child: Button(disabled: true, child: SizedBox(width: 23, height: 12))),
         ),
       ),

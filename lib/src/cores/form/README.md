@@ -47,7 +47,7 @@ form.setField('count', 2);
 
 ## 字段绑定
 
-表单字段通过 `ElFormItem(prop: ...)` 提供上下文。字段组件继承普通 `ElModelValue<D>`，State 同时混入 `ElModelValueMixin` 与 `ElFormModelValueMixin`：
+表单字段通过 `ElFormItem(prop: ...)` 提供上下文。字段组件继承普通 `ModelValue<D>`，State 同时混入 `ModelValueMixin` 与 `ElFormModelValueMixin`：
 
 - 在 `ElFormItem` 内且没有自传 `value` / `modelValue` 时，值从 `ElForm.model[prop]` 读取，`setValue` 写回表单；
 - 提供非 null 的 `value` 或 `modelValue` 时使用自身的双向绑定。首次挂载跳过表单查找和订阅，从表单切到显式值时注销字段并清理引用。
@@ -118,7 +118,7 @@ Div(
 ```dart
 import 'package:base_ui/base_ui.dart';
 
-class CounterField extends ElModelValue<int> {
+class CounterField extends ModelValue<int> {
   const CounterField({super.key, super.value, super.modelValue, super.onChanged});
 
   @override
@@ -126,7 +126,7 @@ class CounterField extends ElModelValue<int> {
 }
 
 class _CounterFieldState extends State<CounterField>
-    with ElModelValueMixin<CounterField, int>, ElFormModelValueMixin<CounterField, int> {
+    with ModelValueMixin<CounterField, int>, ElFormModelValueMixin<CounterField, int> {
   @override
   int get defaultValue => 0;
 

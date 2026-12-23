@@ -10,7 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../../components/index.dart' show ElComponentProvider;
+import '../../../components/index.dart' show ComponentProvider;
 import '../../../official_widgets.dart';
 import '../../div/event/dispatcher.dart';
 import '../../div/event/event.dart';
@@ -154,7 +154,7 @@ class _SelectionViewState extends State<ElDocsSelection> {
   Widget build(BuildContext context) {
     final enabled = widget.enabled && !SelectionTextBoundary.blocks(context);
     final layer = Overlay.maybeOf(context);
-    final components = ElComponentProvider.of(context);
+    final components = ComponentProvider.of(context);
     final colors = resolveSelectionColors(context);
     final look = (
       context: context,

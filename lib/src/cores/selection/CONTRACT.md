@@ -12,7 +12,7 @@
 
 ## 交互与反馈
 
-手势参数随 `ElDocsSelection` 或编辑器进入 `SelectionSession`。同一轮手势复用按下时的参数。显示、命中和定位由 `SelectionHost` 控制，普通控件通过 `ElComponents` 替换。用法见 [README](README.md)。
+手势参数随 `ElDocsSelection` 或编辑器进入 `SelectionSession`。同一轮手势复用按下时的参数。显示、命中和定位由 `SelectionHost` 控制，普通控件通过 `Components` 替换。用法见 [README](README.md)。
 
 移动端默认提供句柄、放大镜和工具条。桌面右键使用 `ElMenu`。控件槽位为空时移除相应的热区和动画，禁用工具条后不读取系统扩展命令。可见性和权限独立，原有命令在范围、文档身份或面板变化后失效。
 

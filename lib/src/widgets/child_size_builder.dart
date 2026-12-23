@@ -7,9 +7,9 @@ import '../cores/div/index.dart' show Div, Style;
 import '../official_widgets.dart';
 
 /// 同一帧测量内容并构建外层结构，测量和显示复用同一个内容实例。
-class ElChildSizeBuilder extends RenderObjectWidget {
+class ChildSizeBuilder extends RenderObjectWidget {
   /// 创建尺寸构建器，builder 的 child 参数用于放置已测量的内容。
-  const ElChildSizeBuilder({super.key, required this.child, required this.builder, this.constraints});
+  const ChildSizeBuilder({super.key, required this.child, required this.builder, this.constraints});
 
   /// 需要测量的内容，其 State 在测量和显示之间保留。
   final Widget child;
@@ -37,7 +37,7 @@ class _SizeBuilderElement extends RenderObjectElement {
   _SizeBuilderElement(super.widget);
 
   @override
-  ElChildSizeBuilder get widget => super.widget as ElChildSizeBuilder;
+  ChildSizeBuilder get widget => super.widget as ChildSizeBuilder;
 
   @override
   _RenderSizeBuilder get renderObject => super.renderObject as _RenderSizeBuilder;
@@ -98,7 +98,7 @@ class _SizeBuilderElement extends RenderObjectElement {
   }
 
   @override
-  void update(ElChildSizeBuilder newWidget) {
+  void update(ChildSizeBuilder newWidget) {
     super.update(newWidget);
     _needsBuild = true;
     _scheduleBuild();
@@ -174,7 +174,7 @@ class _SizeBuilderElement extends RenderObjectElement {
         exception: error,
         stack: stack,
         library: 'flutter_base',
-        context: ErrorDescription('构建 ElChildSizeBuilder 内容时'),
+        context: ErrorDescription('构建 ChildSizeBuilder 内容时'),
       );
       FlutterError.reportError(details);
       result = ErrorWidget.builder(details);

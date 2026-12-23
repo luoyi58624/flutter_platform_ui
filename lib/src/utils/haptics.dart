@@ -3,7 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 /// 移动控件共用的系统触感入口，事件去重且滑选限频。
-class ElTouchHaptics {
+class TouchHaptics {
   /// 是否启用组件触感；系统设置仍由原生反馈接口处理。
   static bool enabled = true;
 

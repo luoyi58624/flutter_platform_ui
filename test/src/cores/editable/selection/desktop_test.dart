@@ -19,7 +19,7 @@ Future<RenderEditableLine> _mount(
   bool retainSelectionOnBlur = false,
 }) async {
   await tester.pumpWidget(
-    ElComponentProvider(
+    ComponentProvider(
       components: const TestComponents(),
       child: WidgetsApp(
         locale: const Locale('zh'),

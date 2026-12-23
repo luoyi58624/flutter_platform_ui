@@ -97,7 +97,7 @@ Widget _richText(String text) => Text(
   ),
 );
 
-class _Palette extends ElComponents {
+class _Palette extends Components {
   const _Palette() : super(theme: const {});
 
   @override
@@ -111,7 +111,7 @@ void main() {
     addTearDown(document.dispose);
     await tester.pumpWidget(
       _host(
-        ElComponentProvider(
+        ComponentProvider(
           components: const _Palette(),
           child: ElDocsSelection(
             controller: document,

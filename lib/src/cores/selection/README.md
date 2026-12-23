@@ -72,7 +72,7 @@ ElDocsSelection(
 | `clearOnTapOutside`、`clearOnEsc` | 默认允许点按外部或按 Esc 清空 |
 | `showHandles`、`showToolbar`、`showMagnifier`、`contextMenuEnabled` | 允许相应反馈。Web 不挂载移动端浮层 |
 
-嵌套文档由实际收录内容的外层根解释拖选。浮层读取起手位置所属根的 `ElComponents` 和显示开关。每轮按下时固定该次手势参数，过程中可切换外观。
+嵌套文档由实际收录内容的外层根解释拖选。浮层读取起手位置所属根的 `Components` 和显示开关。每轮按下时固定该次手势参数，过程中可切换外观。
 
 ## 独立使用反馈控件
 
@@ -105,7 +105,7 @@ final actions = ElFloatingToolbar(
 import 'package:base_ui/base_ui.dart';
 import 'package:flutter/widgets.dart' show SingleChildScrollView;
 
-class ReadingComponents extends ElComponents {
+class ReadingComponents extends Components {
   const ReadingComponents();
 
   @override
@@ -139,7 +139,7 @@ class ReadingComponents extends ElComponents {
   }
 }
 
-Widget readingPage(Widget page) => ElComponentProvider(
+Widget readingPage(Widget page) => ComponentProvider(
   components: const ReadingComponents(),
   child: ElDocsSelection(child: page),
 );

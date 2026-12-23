@@ -3,7 +3,7 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import '../../official_widgets.dart';
 
-import '../../commons/token.dart' show ElTokens;
+import '../../commons/token.dart' show Tokens;
 import '../div/index.dart' show Event, Semantics, Style, TextOptions, Div;
 import '../div/text/engine.dart' show TextContent;
 
@@ -98,7 +98,7 @@ class Text extends StatelessWidget {
       // 文字参与命中，点击、拖动继续交给外层事件处理。
       event: const Event(behavior: .translucent),
       style: Style(
-        vars: color == null ? null : {ElTokens.currentColor: color},
+        vars: color == null ? null : {Tokens.currentColor: color},
         textOptions: TextOptions(
           locale: locale ?? Localizations.maybeLocaleOf(context),
           textScaler: textScaler ?? (scaleFactor == null ? null : TextScaler.linear(scaleFactor)),

@@ -1,6 +1,6 @@
 import 'package:flutter/animation.dart' show Animation;
 
-import '../../components/index.dart' show ElComponentProvider;
+import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Style, Transform;
 import '../menu/index.dart' show ElMenu, ElMenuItem, ElMenuStyle;
@@ -54,8 +54,7 @@ class const ElContextMenu({
   /// 默认从指针落点缩放淡入，桌面端立即关闭，移动端淡出。设为 null 可关闭默认动画。
   ///
   /// 建议在 runApp 前配置。单个菜单的 [transition] 和组件预设可覆盖此值。
-  static ElContextMenuTransitionBuilder? defaultTransitionBuilder = (context) =>
-      ElComponentProvider.of(context).isDesktop
+  static ElContextMenuTransitionBuilder? defaultTransitionBuilder = (context) => ComponentProvider.of(context).isDesktop
       ? const _DesktopContextMenuTransition()
       : const _MobileContextMenuTransition();
 
@@ -72,7 +71,7 @@ class const ElContextMenu({
 
   @override
   Widget build(BuildContext context) {
-    final components = ElComponentProvider.of(context);
+    final components = ComponentProvider.of(context);
     return ElPopup.pointer(
       key: popupKey,
       offset: offset,
@@ -97,8 +96,7 @@ class const ElContextMenu({
       items: items,
       hoverIntent: hoverIntent,
       viewportPadding: viewportPadding,
-      style:
-          ElComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const ElMenuStyle(),
+      style: ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const ElMenuStyle(),
       onClose: ElPopup.of(context).close,
     );
   }

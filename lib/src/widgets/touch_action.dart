@@ -13,19 +13,19 @@ import '../utils/haptics.dart';
 
 /// 让同一组操作支持按住滑选，松手时执行当前项。
 /// ```dart
-/// ElTouchActionScope(
+/// TouchActionScope(
 ///   child: Row(
 ///     children: [
-///       ElTouchAction(child: Div(event: Event(onTap: (_) => cancel()), child: '取消')),
-///       ElTouchAction(child: Div(event: Event(onTap: (_) => confirm()), child: '确认')),
+///       TouchAction(child: Div(event: Event(onTap: (_) => cancel()), child: '取消')),
+///       TouchAction(child: Div(event: Event(onTap: (_) => confirm()), child: '确认')),
 ///     ],
 ///   ),
 /// );
 /// ```
 
-class ElTouchActionScope extends StatefulWidget {
-  /// 为子树内显式加入的 [ElTouchAction] 启用滑选。
-  const ElTouchActionScope({super.key, required this.child, this.scrollController});
+class TouchActionScope extends StatefulWidget {
+  /// 为子树内显式加入的 [TouchAction] 启用滑选。
+  const TouchActionScope({super.key, required this.child, this.scrollController});
 
   /// 包含可滑选操作的内容。
   final Widget child;
@@ -37,13 +37,13 @@ class ElTouchActionScope extends StatefulWidget {
   static bool contains(BuildContext context) => _TouchActionRegion.of(context) != null;
 
   @override
-  State<ElTouchActionScope> createState() => _TouchActionState();
+  State<TouchActionScope> createState() => _TouchActionState();
 }
 
 /// 将一个可点击视图加入最近的触摸操作组，也支持透明包装。
-class ElTouchAction extends SingleChildRenderObjectWidget {
+class TouchAction extends SingleChildRenderObjectWidget {
   /// 滑入时使用子节点的 `style.onTap`，松手时调用该节点的 `event.onTap`。
-  const ElTouchAction({super.key, required super.child, this.enabled = true});
+  const TouchAction({super.key, required super.child, this.enabled = true});
 
   /// 此操作能否通过滑选激活。
   final bool enabled;
@@ -111,8 +111,8 @@ class _TouchActionRegion extends InheritedWidget {
   bool updateShouldNotify(_TouchActionRegion oldWidget) => oldWidget.owner != owner;
 }
 
-class _TouchActionState extends State<ElTouchActionScope> with SingleTickerProviderStateMixin {
-  final _haptics = ElTouchHaptics();
+class _TouchActionState extends State<TouchActionScope> with SingleTickerProviderStateMixin {
+  final _haptics = TouchHaptics();
   late final _gesture = _TouchActionGesture(this);
   Ticker? _ticker;
   _RenderTouchAction? _target;

@@ -21,15 +21,15 @@ const Icon(null, size: 20); // 仅占位
 
 ## 平台图标
 
-通过 `ElComponentProvider.of(context).icons` 读取当前组件预设的返回、关闭、搜索等图标。
+通过 `ComponentProvider.of(context).icons` 读取当前组件预设的返回、关闭、搜索等图标。
 
 ```dart
 import 'package:base_ui/base_ui.dart';
 
-Div closeIcon(BuildContext context) => Div(child: ElComponentProvider.of(context).icons?.close);
+Div closeIcon(BuildContext context) => Div(child: ComponentProvider.of(context).icons?.close);
 ```
 
-[PlatformIcons](platform_icon.dart) 定义各操作的含义。`ElComponents.icons` 默认按 `isDesktop` 选择图标集，也可以直接指定 `const PlatformIcons.desktop()`（Fluent 16px 线框图标）或 `const PlatformIcons.mobile()`（[Ionicons](https://ionic.io/ionicons)）。两套预设都返回 `const Icon.iconify`，可以直接传给 [Div](../div/README.md#图标与文本)。实际显示尺寸由 `Style.iconSize` 控制。
+[PlatformIcons](platform_icon.dart) 定义各操作的含义。`Components.icons` 默认按 `isDesktop` 选择图标集，也可以直接指定 `const PlatformIcons.desktop()`（Fluent 16px 线框图标）或 `const PlatformIcons.mobile()`（[Ionicons](https://ionic.io/ionicons)）。两套预设都返回 `const Icon.iconify`，可以直接传给 [Div](../div/README.md#图标与文本)。实际显示尺寸由 `Style.iconSize` 控制。
 
 当前 `el_gen 0.0.9` 只会自动扫描旧版 `el_ui` 的预设。使用 `base_ui` 时，未打包的图标首次显示需要联网加载。
 

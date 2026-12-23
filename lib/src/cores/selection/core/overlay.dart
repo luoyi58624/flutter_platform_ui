@@ -13,7 +13,7 @@ class _OverlayState extends State<_Overlay> {
   final _handles = <SelectionHandleSide, _HandleInput>{};
   ({Size size, Widget Function({required Offset focalPointOffset, required double opacity}) build})? _visual;
   ElMagnifier? _magnifier;
-  ElComponents? _components;
+  Components? _components;
   Rect? _lensRect;
 
   @override
@@ -90,8 +90,8 @@ class _OverlayState extends State<_Overlay> {
       if (builder == null) return null;
       final left = (point.side == .start) != (point.textDirection == .rtl);
       final direction = points!.isCollapsed
-          ? ElHandleDirection.center
-          : (left ? ElHandleDirection.left : ElHandleDirection.right);
+          ? HandleDirection.center
+          : (left ? HandleDirection.left : HandleDirection.right);
       final color = point.handleColor ?? host.widget.handleColor;
       final spec = (direction: direction, color: color, stem: point.lineHeight, devices: host.look?.devices);
       final old = _handles[point.side];
@@ -266,7 +266,7 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
 class const _HandleInput(
   final SelectionSession session,
   final SelectionHandleSide side,
-  final ({ElHandleDirection direction, Color color, double stem, Set<PointerDeviceKind>? devices}) spec,
+  final ({HandleDirection direction, Color color, double stem, Set<PointerDeviceKind>? devices}) spec,
   final ({Widget child, Size size, Offset anchor}) visual,
   final Rect hit,
 ) extends StatefulWidget {

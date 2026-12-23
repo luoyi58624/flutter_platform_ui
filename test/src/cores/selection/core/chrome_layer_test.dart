@@ -80,7 +80,7 @@ class _MagnifierComponents extends _TestControls {
 }
 
 Widget _selectionWithControls({
-  required ElComponents controls,
+  required Components controls,
   required Widget child,
   bool showMagnifier = false,
   bool showToolbar = true,

@@ -16,7 +16,7 @@ Div(
 
 `ElScroll.single` 解除正文的主轴约束，保留交叉轴约束。父级指定固定尺寸时，视口仍服从该尺寸。纵向滚动时不要在正文的 `Column` 中用 `Expanded` 分配剩余高度，因为正文没有有限的高度上限。横向滚动则设置 `scrollDirection: Axis.horizontal`。
 
-从 `package:base_ui/base_ui.dart` 导入滚动组件。设置 `onRefresh` 即可启用刷新，无需安装额外预设。`ElComponents.refresherBuilder` 默认按当前列表的滚动平台选择：Android 和 Fuchsia 使用悬浮式 `ElAndroidRefresher`，其他平台使用让位式 `ElIosRefresher`。传入 `refresher` 可覆盖单个列表的选择。自定义构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
+从 `package:base_ui/base_ui.dart` 导入滚动组件。设置 `onRefresh` 即可启用刷新，无需安装额外预设。`Components.refresherBuilder` 默认按当前列表的滚动平台选择：Android 和 Fuchsia 使用悬浮式 `ElAndroidRefresher`，其他平台使用让位式 `ElIosRefresher`。传入 `refresher` 可覆盖单个列表的选择。自定义构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
 
 需要主动刷新时，将 `ElRefreshController` 传给 `refreshController`。控制器只转发 `show()` 和 `close()`，任务与动画由列表持有。刷新期间更换控制器不会重启任务，新控制器调用 `show()` 会得到同一个 Future。
 

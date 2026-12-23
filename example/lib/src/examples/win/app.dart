@@ -19,7 +19,7 @@ class _HomePageState extends State<HomePage> {
       triggers: const {.rightClick},
       builder: (context) => ElMenu(
         items: contextMenus,
-        style: ElComponentProvider.of(context).menuStyleBuilder!(context)
+        style: ComponentProvider.of(context).menuStyleBuilder!(context)
             .merge(const ElMenuStyle(itemStyle: Style(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0)),
         onClose: ElPopup.of(context).close,
       ),

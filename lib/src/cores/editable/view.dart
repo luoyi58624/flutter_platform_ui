@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../components/index.dart' show ElComponentProvider;
+import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart';
 import '../div/render/div.dart' show RenderDiv, ViewStateRenderAccess;

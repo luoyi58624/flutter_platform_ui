@@ -10,5 +10,5 @@ class ElTestApp extends host.ElTestApp {
 
   @override
   Widget build(BuildContext context) =>
-      ElComponentProvider(components: const TestComponents(), child: super.build(context));
+      ComponentProvider(components: const TestComponents(), child: super.build(context));
 }

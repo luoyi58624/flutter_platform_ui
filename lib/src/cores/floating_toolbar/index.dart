@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyE
 
 import 'package:base_ui/base_ui.dart';
 
-/// 构建移动端选区工具条的内容。通过 [ElComponents.floatingToolbarBuilder] 替换。
+/// 构建移动端选区工具条的内容。通过 [Components.floatingToolbarBuilder] 替换。
 ///
 /// 选区宿主负责显示、定位和关闭浮层，构建器只需返回工具条，不必创建 Overlay。
 /// `items` 已包含本地化标题和选区命令。自定义按钮时，若 [ElMenuItem.disabled]
@@ -118,7 +118,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
         }
       }
 
-      return ElTouchAction(
+      return TouchAction(
         enabled: run != null,
         child: Div(
           style: Style(
@@ -183,7 +183,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
     final buttons = [for (var i = 0; i < count; i++) action(items[i], widths[i])];
     if (count == items.length) {
       return panel(
-        ElTouchActionScope(
+        TouchActionScope(
           child: Row(mainAxisSize: .min, children: buttons),
         ),
       );
@@ -200,7 +200,7 @@ class _ElFloatingToolbarState extends State<ElFloatingToolbar> {
       width: widths.skip(count).reduce(math.max).clamp(156.0, 210.0),
       height: rest.fold<double>(8, (height, item) => height + (item.isDivider ? 1 : _row)),
       surface: panel,
-      row: (open) => ElTouchActionScope(
+      row: (open) => TouchActionScope(
         child: Row(
           mainAxisSize: .min,
           children: [
@@ -429,7 +429,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
           2 * ((more.dy - top) / height).clamp(0.0, 1.0) - 1,
         );
 
-        final list = ElTouchActionScope(
+        final list = TouchActionScope(
           scrollController: _scroll,
           child: ElScroll(controller: _scroll, primary: false, children: widget.actions(width)),
         );

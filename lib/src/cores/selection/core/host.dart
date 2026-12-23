@@ -35,7 +35,7 @@ bool get mobileSelectionPlatform => _android || _ios;
 /// 只在 Widget 层解析。context 来自起手根，用于将该根主题带入浮层。
 typedef SelectionFeedback = ({
   BuildContext context,
-  ElComponents components,
+  Components components,
   bool? handles,
   bool? toolbar,
   bool magnifier,
@@ -80,9 +80,9 @@ class _SelectionHostState extends State<SelectionHost> {
   final _bodyKey = GlobalKey();
   Object get _group => widget.tapRegionGroupId ?? _bodyKey;
   SelectionSession get session => widget.session!;
-  late ElComponents _defaults;
+  late Components _defaults;
   SelectionFeedback? get look => widget.feedback?.call();
-  ElComponents get components => look?.components ?? _defaults;
+  Components get components => look?.components ?? _defaults;
   Widget Function(BuildContext, List<ElMenuItem>, {required bool isAbove})? get menu =>
       !widget.visibility.contextMenu || look?.menu == false ? null : components.contextMenuContentBuilder;
   bool get _allowed =>
@@ -100,7 +100,7 @@ class _SelectionHostState extends State<SelectionHost> {
       widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
   ({Widget child, Size size, Offset anchor})? Function(
     BuildContext, {
-    required ElHandleDirection direction,
+    required HandleDirection direction,
     required Color color,
     required double stemLength,
   })?
@@ -149,7 +149,7 @@ class _SelectionHostState extends State<SelectionHost> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _defaults = ElComponentProvider.of(context);
+    _defaults = ComponentProvider.of(context);
     _permitted = SelectionChromeSlotHost.allows(context);
     _usingOverlay = Overlay.maybeOf(context) != null;
     _invalidate();

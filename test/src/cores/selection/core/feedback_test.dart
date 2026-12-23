@@ -14,13 +14,13 @@ MagnifierInfo _info({Offset gesture = const Offset(250, 310)}) => MagnifierInfo(
   fieldBounds: const Rect.fromLTWH(20, 100, 760, 400),
 );
 
-class _Components extends ElComponents {
+class _Components extends Components {
   @override
   ({Size size, Widget Function({required Offset focalPointOffset, required double opacity}) build}) Function(
     BuildContext,
   )
   get magnifierBuilder => (context) {
-    expect(ElComponentProvider.of(context), same(this));
+    expect(ComponentProvider.of(context), same(this));
     return (
       size: const Size(72, 32),
       build: ({required focalPointOffset, required opacity}) => const Div(key: _presetKey),
@@ -30,7 +30,7 @@ class _Components extends ElComponents {
 
 const _presetKey = ValueKey('preset-magnifier');
 
-Widget _document({ElComponents? components, Widget child = _content}) => WidgetsApp(
+Widget _document({Components? components, Widget child = _content}) => WidgetsApp(
   color: const Color(0xFFFFFFFF),
   debugShowCheckedModeBanner: false,
   pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
@@ -38,7 +38,7 @@ Widget _document({ElComponents? components, Widget child = _content}) => Widgets
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => builder(context),
   ),
-  home: ElComponentProvider(components: components ?? const TestComponents(), child: child),
+  home: ComponentProvider(components: components ?? const TestComponents(), child: child),
 );
 
 const _content = Div(
@@ -183,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(_presetKey), findsOneWidget);
     expect(find.byType(RawMagnifier), findsNothing);
-    await tester.pumpWidget(_document(components: const ElComponents()));
+    await tester.pumpWidget(_document(components: const Components()));
     await tester.pumpAndSettle();
     expect(find.byKey(_presetKey), findsNothing);
     expect(find.byType(RawMagnifier), findsNothing);

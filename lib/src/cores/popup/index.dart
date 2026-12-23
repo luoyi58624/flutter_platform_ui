@@ -9,7 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../official_widgets.dart';
-import '../../utils/haptics.dart' show ElTouchHaptics;
+import '../../utils/haptics.dart' show TouchHaptics;
 import '../div/index.dart'
     show Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style, Div;
 import '../selection/core/boundary.dart' show SelectionBarrier;

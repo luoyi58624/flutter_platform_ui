@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart' as flutter show Semantics;
 
-import '../../components/index.dart' show ElComponentProvider;
+import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Div, Event;
 import 'nested/chain.dart' show ElNestedScrollParent;
@@ -308,7 +308,7 @@ class _HostScrollView extends ScrollView {
     return _ScrollRefresh(
       onRefresh: onRefresh,
       controller: scroll.refreshController,
-      refresherBuilder: (context) => scroll.refresher ?? ElComponentProvider.of(context).refresherBuilder(context),
+      refresherBuilder: (context) => scroll.refresher ?? ComponentProvider.of(context).refresherBuilder(context),
     );
   }
 

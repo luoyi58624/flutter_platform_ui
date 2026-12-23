@@ -16,7 +16,7 @@ enum ElFormLabelPosition { left, right, top }
 
 /// 表单容器：一个 Map 接管字段数据，负责统一校验、重置、清理错误。
 ///
-/// 数据就地读写，不交换 Map 实例。实现 [ElModelValue] 并混入 [ElFormModelValueMixin] 的组件放进
+/// 数据就地读写，不交换 Map 实例。实现 [ModelValue] 并混入 [ElFormModelValueMixin] 的组件放进
 /// [ElFormItem] 后注册字段，并从该 Map 读取和写回值。
 class ElForm extends StatefulWidget {
   const ElForm({

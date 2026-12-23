@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../../components/index.dart' show ElComponentProvider;
+import '../../../components/index.dart' show ComponentProvider;
 import '../../../official_widgets.dart';
 import '../../div/index.dart';
 import '../../div/render/div.dart';
@@ -28,7 +28,7 @@ part 'island.dart';
 /// 文档和编辑器读取同一份祖先样式，缺省时使用预设配色。
 ({Color background, Color? foreground}) resolveSelectionColors(BuildContext context) {
   final inherited = Div.maybeOf(context)?.selectionStyle;
-  final defaults = ElComponentProvider.of(context).selectionStyleBuilder?.call(context);
+  final defaults = ComponentProvider.of(context).selectionStyleBuilder?.call(context);
   final background = inherited?.backgroundColor;
   return (
     background: background ?? defaults?.bgColor ?? const Color(0x553B82F6),

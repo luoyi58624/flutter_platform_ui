@@ -143,14 +143,14 @@ void main() {
   });
 }
 
-class _Field extends ElModelValue<String> {
+class _Field extends ModelValue<String> {
   const _Field();
 
   @override
   State<_Field> createState() => _FieldState();
 }
 
-class _FieldState extends State<_Field> with ElModelValueMixin<_Field, String>, ElFormModelValueMixin<_Field, String> {
+class _FieldState extends State<_Field> with ModelValueMixin<_Field, String>, ElFormModelValueMixin<_Field, String> {
   @override
   String get defaultValue => '';
 

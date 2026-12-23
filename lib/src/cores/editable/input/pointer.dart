@@ -31,7 +31,7 @@ extension _Pointer on ElEditableViewState {
   SelectionSessionPolicy _selectionPolicy(BuildContext context) {
     ElSelectionAutoScrollConfig curve(ElSelectionAutoScrollConfig value) =>
         value.withBeltExtents(vertical: verticalAutoScrollBeltExtent, horizontal: horizontalAutoScrollBeltExtent);
-    final menu = ElComponentProvider.of(context).contextMenuContentBuilder;
+    final menu = ComponentProvider.of(context).contextMenuContentBuilder;
     return SelectionSessionPolicy(
       dragThreshold: 10,
       tapCancelDistance: 10,

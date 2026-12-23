@@ -134,7 +134,7 @@ class Style with _$Style {
   static TextStyle toTextStyle(Style? style) => TextStyleAdapter.fromStyle(style);
 
   /// 后代可读取的变量。按 key 继承，同类型的 [ElMergeModel] 逐字段合并，其余值由当前层及命中变体覆盖。
-  /// 标准基础色使用 `ElTokens.white` 等常量，语义色直接使用 `ElThemeType` 枚举值。
+  /// 标准基础色使用 `Tokens.white` 等常量，语义色直接使用 `ThemeType` 枚举值。
   /// 变量值按运行时类型和自身相等性比较，声明后请勿原地修改表或值。
   @ElFieldGenerator(useMerge: true, equality: ElFieldEquality.typedMap)
   final Map<Object, Object>? vars;
