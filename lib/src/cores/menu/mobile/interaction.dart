@@ -47,8 +47,7 @@ class _MobileMenu extends _MenuInteraction {
     final item = openedItem;
     final flight = _flight;
     final transition = _MobileSubmenu(
-      row: open?.row ?? Rect.zero,
-      progress: flight?.progress ?? kAlwaysDismissedAnimation,
+      flight: flight,
       width: item?.submenuStyle?.style?.width,
       group: group,
       padding: widget.viewportPadding,
@@ -148,8 +147,25 @@ class _MobileMenu extends _MenuInteraction {
     final current = _flight;
     if (current != null && current.branch.index == branch.index && current.progress.parent == animation) return;
     _endFlight();
-    _flight = _MobileFlight(branch, header, animation);
+    final alignment = widget._incoming?.alignment ?? _resolveAlignment();
+    _flight = _MobileFlight(branch, header, animation, alignment);
     _flight!.progress.addListener(_onFlight);
+  }
+
+  /// 按根菜单在安全区内的实际落点三等分可移动范围，不依赖弹窗翻转前的触点。
+  /// 只在展开时取一次，避免缩放或子菜单宽度变化导致中途换边。
+  Alignment _resolveAlignment() {
+    final overlay = Overlay.of(context, rootOverlay: true).context.findRenderObject()! as RenderBox;
+    final panel = context.findRenderObject()! as RenderBox;
+    final bounds = MatrixUtils.transformRect(panel.getTransformTo(overlay), Offset.zero & panel.size);
+    final safe = PopupGeometry.viewport(overlay.size, MediaQuery.of(context));
+    final viewport = widget.viewportPadding.deflateRect(safe);
+    final travel = viewport.width - bounds.width;
+    if (travel <= 0) return Alignment.topCenter;
+    final fraction = (bounds.left - viewport.left) / travel;
+    if (fraction < 1 / 3) return Alignment.topLeft;
+    if (fraction > 2 / 3) return Alignment.topRight;
+    return Alignment.topCenter;
   }
 
   void _endFlight() {

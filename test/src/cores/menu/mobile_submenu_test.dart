@@ -31,6 +31,65 @@ void main() {
     return popup.currentState!;
   }
 
+  // 在 360 宽的屏幕上，258 处的触点会让 156 宽的菜单向左翻转，最终正好居中。
+  for (final (side, x, anchor) in [
+    ('左侧', 62.0, Alignment.topLeft),
+    ('居中', 258.0, Alignment.topCenter),
+    ('右侧', 298.0, Alignment.topRight),
+  ]) {
+    testWidgets('$side菜单按面板位置缩放，变宽的子菜单展开和收回始终对齐同一锚点', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 720);
+      addTearDown(tester.view.reset);
+      await open(tester, const [
+        MenuItem(title: '打开'),
+        MenuItem(
+          title: '更多',
+          submenuStyle: MenuStyle(style: Style(width: 210)),
+          children: [
+            MenuItem(
+              title: '其他',
+              submenuStyle: MenuStyle(style: Style(width: 180)),
+              children: [MenuItem(title: '选择应用')],
+            ),
+          ],
+        ),
+      ], at: Offset(x, 80));
+      final parent = tester.getRect(row('打开'));
+      final fixed = anchor.withinRect(parent).dx;
+      if (anchor == Alignment.topCenter) expect(fixed, closeTo(180, .01));
+
+      void checkAlignment() {
+        final scaled = tester.getRect(row('打开'));
+        final child = tester.getRect(menus.last);
+        expect(scaled.width, lessThan(parent.width));
+        expect(anchor.withinRect(scaled).dx, closeTo(fixed, .01));
+        expect(anchor.withinRect(child).dx, closeTo(fixed, .01));
+      }
+
+      await tester.tap(label('更多'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      checkAlignment();
+      await tester.pumpAndSettle();
+      expect(tester.getSize(menus.last).width, 210);
+      checkAlignment();
+      // 二级菜单变宽后若重新分档，两侧都会被判为居中。第三级仍应沿用根菜单的锚点。
+      await tester.tap(label('其他'));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(menus.last).width, 180);
+      checkAlignment();
+      await tester.tap(label('其他'));
+      await tester.pumpAndSettle();
+      await tester.tap(label('更多'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      checkAlignment();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(row('打开')), parent);
+    }, variant: phones);
+  }
+
   testWidgets('执行深层子命令时整组保持尺寸淡出，不先回退父菜单，也不再接受输入', (tester) async {
     var calls = 0;
     final popup = await open(tester, [
@@ -91,7 +150,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 140));
     final scaled = tester.getRect(row('打开'));
     final child = tester.getRect(menus.last);
-    expect(scaled.left, greaterThan(parent.left));
+    expect(scaled.width, lessThan(parent.width));
     await tester.tap(label('预览'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
@@ -124,17 +183,17 @@ void main() {
     ]);
     final trigger = tester.getRect(row('打开方式'));
     final title = tester.element(label('打开方式'));
-    final parent = tester.getTopLeft(row('打开'));
+    final parent = tester.getRect(row('打开'));
     await tester.tap(label('打开方式'));
     await tester.pump();
     expect(tester.getRect(menus.last), trigger);
     expect(tester.element(label('打开方式')), same(title));
     await tester.pump(const Duration(milliseconds: 80));
-    final halfway = tester.getTopLeft(row('打开'));
+    final halfway = tester.getRect(row('打开'));
     final opening = tester.getRect(menus.last);
-    expect(halfway.dx, greaterThan(parent.dx));
+    expect(halfway.width, lessThan(parent.width));
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(row('打开')).dx, greaterThan(halfway.dx));
+    expect(tester.getRect(row('打开')).width, lessThan(halfway.width));
     final child = tester.getRect(menus.last);
     expect(opening.height, inExclusiveRange(trigger.height, child.height));
     expect(opening.top, inExclusiveRange(child.top, trigger.top));
@@ -149,7 +208,7 @@ void main() {
     expect(calls, 0);
     expect(menus, findsOneWidget);
     expect(tester.element(label('打开方式')), same(title));
-    expect(tester.getTopLeft(row('打开')), parent);
+    expect(tester.getRect(row('打开')), parent);
     await tester.tap(label('打开'));
     await tester.pumpAndSettle();
     expect(calls, 1);

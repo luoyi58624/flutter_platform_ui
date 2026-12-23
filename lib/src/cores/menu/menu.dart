@@ -23,7 +23,8 @@ import '../div/index.dart'
         Style,
         Div,
         ThemeModeProvider;
-import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState, PopupTransition;
+import '../popup/index.dart'
+    show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupGeometry, PopupState, PopupTransition;
 import '../popup/transition/index.dart' show PopupExitFollower;
 import '../scroll/index.dart' show Scroll;
 import 'appearance/shared.dart' show MenuDivider, MobileActionStyle;
