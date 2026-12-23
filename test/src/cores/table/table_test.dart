@@ -36,7 +36,7 @@ List<Offset> _checkboxCenters(WidgetTester tester) {
 
 void main() {
   testWidgets('表头排序和行高拖动保留原表格行为，无需国际化宿主', (tester) async {
-    final controller = ElTableController(
+    final controller = TableController(
       rowKey: 'id',
       rowResizable: true,
       data: const [
@@ -44,13 +44,13 @@ void main() {
         {'id': 2, 'name': 'Alice'},
       ],
       columns: const [
-        ElTableColumn(type: ElTableColumnType.index),
-        ElTableColumn(title: 'Name', prop: 'name', sort: true),
+        TableColumn(type: TableColumnType.index),
+        TableColumn(title: 'Name', prop: 'name', sort: true),
       ],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(ElTableView(controller: controller)));
-    expect(Localizations.maybeLocaleOf(tester.element(find.byType(ElTableView))), isNull);
+    await tester.pumpWidget(_host(Table(controller: controller)));
+    expect(Localizations.maybeLocaleOf(tester.element(find.byType(Table))), isNull);
     await tester.tapAt(tester.getCenter(_text('Name')));
     await tester.pump();
     expect(controller.sortedRows(controller.data).first['name'], 'Alice');
@@ -68,15 +68,15 @@ void main() {
   }, timeout: Timeout(Duration(seconds: 1)));
 
   testWidgets('表格选择框通过 Enter 首按和空格松开切换，长按不重复切换', (tester) async {
-    final controller = ElTableController(
+    final controller = TableController(
       rowKey: 'id',
       data: const [
         {'id': 1},
       ],
-      columns: const [ElTableColumn(type: ElTableColumnType.checkbox)],
+      columns: const [TableColumn(type: TableColumnType.checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(ElTableView(controller: controller)));
+    await tester.pumpWidget(_host(Table(controller: controller)));
     await tester.tapAt(_checkboxCenters(tester).last, kind: PointerDeviceKind.mouse);
     await tester.pump();
     expect(controller.selectedRowKeys, {1});
@@ -94,16 +94,16 @@ void main() {
   }, timeout: Timeout(Duration(seconds: 1)));
 
   testWidgets('选择列的全选和单选可在无国际化作用域下使用', (tester) async {
-    final controller = ElTableController(
+    final controller = TableController(
       rowKey: 'id',
       data: const [
         {'id': 1},
         {'id': 2},
       ],
-      columns: const [ElTableColumn(type: ElTableColumnType.checkbox)],
+      columns: const [TableColumn(type: TableColumnType.checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(ElTableView(controller: controller)));
+    await tester.pumpWidget(_host(Table(controller: controller)));
     final checkboxes = _checkboxCenters(tester);
     expect(checkboxes, hasLength(3));
     await tester.tapAt(checkboxes[0]);

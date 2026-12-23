@@ -28,13 +28,13 @@ part 'style.g.dart';
 ///   不要再造表格自己的样式类型。
 /// - 全部字段 `final`：基于预设用 [copyWith] 微调，不要靠继承覆写 getter。
 /// - [copyWith] 省略参数时保留原值，可空字段传 `null` 时清空，尺寸字段接受 `num`。
-/// - `const ElTableStyle()` 即默认皮肤，各项默认值与历史默认外观逐项一致。
+/// - `const TableStyle()` 即默认皮肤，各项默认值与历史默认外观逐项一致。
 
 @ElModelGenerator.copy(generateEquality: false, merge: false, useAbsent: true)
 @immutable
-class ElTableStyle with _$ElTableStyle {
+class TableStyle with _$TableStyle {
   /// 创建表格皮肤；缺省参数即默认皮肤。
-  const ElTableStyle({
+  const TableStyle({
     // 尺寸与密度
     this.height,
     this.rowHeight = 40,

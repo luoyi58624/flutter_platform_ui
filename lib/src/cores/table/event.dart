@@ -9,15 +9,15 @@ part 'event.g.dart';
 /// 一次用户选择变化；完整选择集合通过 controller 惰性读取，单行交互不扫描全量数据。
 
 @immutable
-class ElTableSelectionChange {
+class TableSelectionChange {
   /// 创建选择变化上下文。
-  const ElTableSelectionChange({required this.controller, this.row, this.selected});
+  const TableSelectionChange({required this.controller, this.row, this.selected});
 
   /// 当前表格控制器。
-  final ElTableController controller;
+  final TableController controller;
 
   /// 单行切换时的展示行；表头全选或取消全选时为 null。
-  final ElTableRowContext? row;
+  final TableRowContext? row;
 
   /// 单行切换后的状态；批量变化时为 null。
   final bool? selected;
@@ -26,7 +26,7 @@ class ElTableSelectionChange {
   Set<Object> get selectedRowKeys => controller.selectedRowKeys;
 
   /// 按原始数据顺序惰性生成完整选中行；只有业务读取时才付出扫描成本。
-  List<ElTableRow> get selectedRows => controller.selectedRows;
+  List<TableRow> get selectedRows => controller.selectedRows;
 }
 
 /// 表格用户交互事件监听器集合，程序直接调用 controller API 不触发这些回调。
@@ -35,9 +35,9 @@ class ElTableSelectionChange {
 /// 声明 [onRowDoubleTap] / [onRowSecondaryTap] 后，对应操作在派发回调前先把该行设为当前行。
 @ElModelGenerator.copy(generateEquality: false)
 @immutable
-class ElTableEvent with _$ElTableEvent {
+class TableEvent with _$TableEvent {
   /// 创建表格事件监听器集合。
-  const ElTableEvent({
+  const TableEvent({
     this.onSort,
     this.onClearSort,
     this.onSelectionChanged,
@@ -53,31 +53,31 @@ class ElTableEvent with _$ElTableEvent {
   });
 
   /// 用户提交排序时触发。
-  final ValueChanged<ElTableSort>? onSort;
+  final ValueChanged<TableSort>? onSort;
 
   /// 用户清除排序时触发。
   final VoidCallback? onClearSort;
 
   /// 用户选择变化时触发；上下文本身不扫描完整数据。
-  final ValueChanged<ElTableSelectionChange>? onSelectionChanged;
+  final ValueChanged<TableSelectionChange>? onSelectionChanged;
 
   /// 用户切换当前行时触发；声明本回调也会启用普通数据行的点击命中。
-  final ValueChanged<ElTableRow?>? onCurrentChanged;
+  final ValueChanged<TableRow?>? onCurrentChanged;
 
   /// 用户展开或收起数据行时触发。
-  final void Function(ElTableRow row, bool expanded)? onExpansionChanged;
+  final void Function(TableRow row, bool expanded)? onExpansionChanged;
 
   /// 用户单击数据行时触发；上下文包含排序后的展示序号，声明后也会同步 currentRow。
-  final ValueChanged<ElTableRowContext>? onRowTap;
+  final ValueChanged<TableRowContext>? onRowTap;
 
   /// 用户双击数据行时触发；底层在派发前先把该行设为当前行。
-  final ValueChanged<ElTableRowContext>? onRowDoubleTap;
+  final ValueChanged<TableRowContext>? onRowDoubleTap;
 
   /// 用户右键数据行时触发；底层在派发前先把该行设为当前行。
-  final void Function(ElTableRowContext row, Offset globalPosition)? onRowSecondaryTap;
+  final void Function(TableRowContext row, Offset globalPosition)? onRowSecondaryTap;
 
   /// 用户单击数据单元格时触发。
-  final ValueChanged<ElTableCell>? onCellTap;
+  final ValueChanged<TableCell>? onCellTap;
 
   /// 用户完成表头拖拽换序时触发，参数是完整顶层列顺序快照。
   final ValueChanged<List<Object>>? onColumnOrderChanged;

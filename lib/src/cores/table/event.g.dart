@@ -6,8 +6,8 @@ part of 'event.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElTableEvent implements ElMergeModel<ElTableEvent> {
-  ElTableEvent copyWith({
+mixin _$TableEvent implements ElMergeModel<TableEvent> {
+  TableEvent copyWith({
     Object? onSort = $absent,
     Object? onClearSort = $absent,
     Object? onSelectionChanged = $absent,
@@ -21,27 +21,27 @@ mixin _$ElTableEvent implements ElMergeModel<ElTableEvent> {
     Object? onColumnWidthsChanged = $absent,
     Object? onRowHeightsChanged = $absent,
   }) {
-    final $self = this as ElTableEvent;
-    return ElTableEvent(
-      onSort: identical(onSort, $absent) ? $self.onSort : onSort as void Function(ElTableSort)?,
+    final $self = this as TableEvent;
+    return TableEvent(
+      onSort: identical(onSort, $absent) ? $self.onSort : onSort as void Function(TableSort)?,
       onClearSort: identical(onClearSort, $absent) ? $self.onClearSort : onClearSort as void Function()?,
       onSelectionChanged: identical(onSelectionChanged, $absent)
           ? $self.onSelectionChanged
-          : onSelectionChanged as void Function(ElTableSelectionChange)?,
+          : onSelectionChanged as void Function(TableSelectionChange)?,
       onCurrentChanged: identical(onCurrentChanged, $absent)
           ? $self.onCurrentChanged
           : onCurrentChanged as void Function(Map<String, Object?>?)?,
       onExpansionChanged: identical(onExpansionChanged, $absent)
           ? $self.onExpansionChanged
           : onExpansionChanged as void Function(Map<String, Object?>, bool)?,
-      onRowTap: identical(onRowTap, $absent) ? $self.onRowTap : onRowTap as void Function(ElTableRowContext)?,
+      onRowTap: identical(onRowTap, $absent) ? $self.onRowTap : onRowTap as void Function(TableRowContext)?,
       onRowDoubleTap: identical(onRowDoubleTap, $absent)
           ? $self.onRowDoubleTap
-          : onRowDoubleTap as void Function(ElTableRowContext)?,
+          : onRowDoubleTap as void Function(TableRowContext)?,
       onRowSecondaryTap: identical(onRowSecondaryTap, $absent)
           ? $self.onRowSecondaryTap
-          : onRowSecondaryTap as void Function(ElTableRowContext, Offset)?,
-      onCellTap: identical(onCellTap, $absent) ? $self.onCellTap : onCellTap as void Function(ElTableCell)?,
+          : onRowSecondaryTap as void Function(TableRowContext, Offset)?,
+      onCellTap: identical(onCellTap, $absent) ? $self.onCellTap : onCellTap as void Function(TableCell)?,
       onColumnOrderChanged: identical(onColumnOrderChanged, $absent)
           ? $self.onColumnOrderChanged
           : onColumnOrderChanged as void Function(List<Object>)?,
@@ -55,11 +55,11 @@ mixin _$ElTableEvent implements ElMergeModel<ElTableEvent> {
   }
 
   @override
-  ElTableEvent merge(ElTableEvent? other) {
-    final $self = this as ElTableEvent;
+  TableEvent merge(TableEvent? other) {
+    final $self = this as TableEvent;
     if (other == null) return $self;
 
-    return ElTableEvent(
+    return TableEvent(
       onSort: other.onSort ?? $self.onSort,
       onClearSort: other.onClearSort ?? $self.onClearSort,
       onSelectionChanged: other.onSelectionChanged ?? $self.onSelectionChanged,

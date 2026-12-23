@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-// 表格内置的小控件：选择框、展开箭头与排序方向指示。外观全部来自 ElTableStyle。
+// 表格内置的小控件：选择框、展开箭头与排序方向指示。外观全部来自 TableStyle。
 
 /// 行内控件独占点击；排序表头仍允许点击冒泡，拖拽换序由表头单独提供。
 Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
@@ -14,7 +14,7 @@ Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
 
 /// 行选择框与表头全选框。
 Widget _tableCheckbox(
-  ElTableStyle style, {
+  TableStyle style, {
   required Style hitStyle,
   required bool checked,
   required bool indeterminate,

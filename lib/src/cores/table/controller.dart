@@ -3,28 +3,28 @@
 part of 'index.dart';
 
 /// 展示顺序：固定行在前且不参与排序，其余数据行按当前排序排列。
-typedef _TableDisplay = ({List<ElTableRow> pinned, List<ElTableRow> body});
+typedef _TableDisplay = ({List<TableRow> pinned, List<TableRow> body});
 
 /// 表格数据、列配置、运行状态与命令的唯一宿主。
 ///
-/// ElTableView 只负责把这里的状态画出来；除外观（ElTableStyle）和用户事件（ElTableEvent）以外，
+/// Table 只负责把这里的状态画出来；除外观（TableStyle）和用户事件（TableEvent）以外，
 /// 表格的一切配置都在本控制器上。
-class ElTableController extends ChangeNotifier {
+class TableController extends ChangeNotifier {
   /// 创建控制器；所有配置都可在创建后通过 setter 或 [update] 替换。
-  ElTableController({
+  TableController({
     String? id,
     bool cacheEnabled = false,
-    Iterable<ElTableRow> data = const [],
-    Iterable<ElTableColumn> columns = const [],
+    Iterable<TableRow> data = const [],
+    Iterable<TableColumn> columns = const [],
     String? rowKey,
     Map<Object, double> columnWidths = const {},
     Map<Object, double> rowHeights = const {},
     bool showHeader = true,
-    ElTableEmptyBuilder? emptyBuilder,
+    TableEmptyBuilder? emptyBuilder,
     Iterable<Object> pinnedRowKeys = const [],
-    ElTableSummaryCellBuilder? summaryBuilder,
-    ElTableRowStyleBuilder? rowStyleBuilder,
-    ElTableHeaderCellBuilder? headerCellBuilder,
+    TableSummaryCellBuilder? summaryBuilder,
+    TableRowStyleBuilder? rowStyleBuilder,
+    TableHeaderCellBuilder? headerCellBuilder,
     bool rowResizable = false,
     bool columnReorderable = false,
     bool localSort = true,
@@ -58,8 +58,8 @@ class ElTableController extends ChangeNotifier {
   String? _id;
   bool _cacheEnabled;
   int _cacheReadyGeneration = 0;
-  List<ElTableRow> _data;
-  List<ElTableColumn> _columns;
+  List<TableRow> _data;
+  List<TableColumn> _columns;
   String? _rowKey;
   Object? _sortColumnKey;
   bool? _sortAscending;
@@ -69,11 +69,11 @@ class ElTableController extends ChangeNotifier {
   Map<Object, double> _columnWidths;
   Map<Object, double> _rowHeights;
   bool _showHeader;
-  ElTableEmptyBuilder? _emptyBuilder;
+  TableEmptyBuilder? _emptyBuilder;
   final Set<Object> _pinnedRowKeys;
-  ElTableSummaryCellBuilder? _summaryBuilder;
-  ElTableRowStyleBuilder? _rowStyleBuilder;
-  ElTableHeaderCellBuilder? _headerCellBuilder;
+  TableSummaryCellBuilder? _summaryBuilder;
+  TableRowStyleBuilder? _rowStyleBuilder;
+  TableHeaderCellBuilder? _headerCellBuilder;
   bool _rowResizable;
   bool _columnReorderable;
   bool _localSort;
@@ -81,17 +81,17 @@ class ElTableController extends ChangeNotifier {
   FocusNode? _focusNode;
 
   late _TablePathReader? _rowKeyReader;
-  Map<Object, ElTableRow>? _rowsByKey;
-  List<ElTableRow>? _selectedRowsCache;
-  final Map<ElTableRowPredicate?, _TableSelectionAggregate> _selectionAggregates =
-      HashMap<ElTableRowPredicate?, _TableSelectionAggregate>.identity();
-  late List<ElTableColumn> _visibleColumns;
-  late List<List<ElTableColumn>> _visibleColumnPaths;
+  Map<Object, TableRow>? _rowsByKey;
+  List<TableRow>? _selectedRowsCache;
+  final Map<TableRowPredicate?, _TableSelectionAggregate> _selectionAggregates =
+      HashMap<TableRowPredicate?, _TableSelectionAggregate>.identity();
+  late List<TableColumn> _visibleColumns;
+  late List<List<TableColumn>> _visibleColumnPaths;
   late List<_TableColumnPlan> _visibleColumnPlans;
-  late Map<ElTableColumn, _TableColumnPlan> _plansByColumn;
+  late Map<TableColumn, _TableColumnPlan> _plansByColumn;
   _TableDisplay? _display;
   Map<Object, int>? _displayIndex;
-  ({List<ElTableRow> rows, _TableColumnPlan plan, _TableSortOrders orders})? _sortCache;
+  ({List<TableRow> rows, _TableColumnPlan plan, _TableSortOrders orders})? _sortCache;
 
   /// 列配置每变化一次递增，进行中的表头换序据此作废。
   int _columnRevision = 0;
@@ -153,12 +153,12 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 当前数据的不可变视图；传入的 List 只包裹不复制，调用方应把它视为只读快照。
-  List<ElTableRow> get data => _data;
+  List<TableRow> get data => _data;
 
   /// 替换完整数据，不隐式清除排序、选择与展开状态；List 只包裹不复制。
   ///
   /// 当前行不在新数据里时，改为指向它原先展示位置上的那一行。
-  set data(Iterable<ElTableRow> value) {
+  set data(Iterable<TableRow> value) {
     final next = _freezeData(value);
     if (listEquals(_data, next)) return;
     _validateRows(next, rowKey: _rowKey, reader: _rowKeyReader);
@@ -182,8 +182,8 @@ class ElTableController extends ChangeNotifier {
 
   _TableDisplay _projectRows() {
     if (_pinnedRowKeys.isEmpty) return (pinned: const [], body: _sorted(_data));
-    final pinned = <ElTableRow>[];
-    final body = <ElTableRow>[];
+    final pinned = <TableRow>[];
+    final body = <TableRow>[];
     for (final row in _data) {
       (_pinnedRowKeys.contains(rowKeyOf(row)) ? pinned : body).add(row);
     }
@@ -201,7 +201,7 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 按当前排序返回 [rows] 的展示顺序；同一份数据切换方向时复用上一次排序的结果。
-  List<ElTableRow> _sorted(List<ElTableRow> rows) {
+  List<TableRow> _sorted(List<TableRow> rows) {
     final plan = _sortPlan;
     if (plan == null || rows.length < 2) return rows;
     var cache = _sortCache;
@@ -212,7 +212,7 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 展示顺序里第 [index] 行，固定行排在前面。
-  ElTableRow _displayRowAt(int index) {
+  TableRow _displayRowAt(int index) {
     final rows = _displayRows;
     return index < rows.pinned.length ? rows.pinned[index] : rows.body[index - rows.pinned.length];
   }
@@ -246,10 +246,10 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 当前列配置的不可变视图，声明顺序就是表格解析顺序。
-  List<ElTableColumn> get columns => _columns;
+  List<TableColumn> get columns => _columns;
 
   /// 替换完整列配置，controller 会冻结子列与标签选项以避免外部可变列表串改。
-  set columns(Iterable<ElTableColumn> value) {
+  set columns(Iterable<TableColumn> value) {
     final next = _prepareColumns(value);
     if (listEquals(_columns, next)) return;
     _columns = next;
@@ -257,7 +257,7 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 当前可见叶子列快照，多级表头会展开为参与数据区域布局的列。
-  List<ElTableColumn> get visibleColumns => _visibleColumns;
+  List<TableColumn> get visibleColumns => _visibleColumns;
 
   /// 当前顶层列或分组的显示顺序；拖拽表头与缓存都使用这组稳定身份。
   List<Object> get columnOrderKeys => List<Object>.unmodifiable([
@@ -290,12 +290,12 @@ class ElTableController extends ChangeNotifier {
     if (siblings.length < 2) return false;
     final resolvedTarget = targetIndex.clamp(0, siblings.length - 1);
     if (path.last == resolvedTarget) return false;
-    final reordered = List<ElTableColumn>.of(siblings);
+    final reordered = List<TableColumn>.of(siblings);
     reordered.insert(resolvedTarget, reordered.removeAt(path.last));
     _columns = _replaceColumnAt(
       _columns,
       parentPath,
-      (column) => _copyColumn(column, children: List<ElTableColumn>.unmodifiable(reordered)),
+      (column) => _copyColumn(column, children: List<TableColumn>.unmodifiable(reordered)),
     );
     _commitColumnConfiguration();
     return true;
@@ -306,10 +306,10 @@ class ElTableController extends ChangeNotifier {
     if (_columns.length < 2) return false;
     final resolvedTarget = targetIndex.clamp(0, _columns.length - 1);
     if (sourceIndex == resolvedTarget) return false;
-    final next = List<ElTableColumn>.of(_columns);
+    final next = List<TableColumn>.of(_columns);
     final column = next.removeAt(sourceIndex);
     next.insert(resolvedTarget, column);
-    _columns = List<ElTableColumn>.unmodifiable(next);
+    _columns = List<TableColumn>.unmodifiable(next);
     _commitColumnConfiguration();
     return true;
   }
@@ -324,10 +324,10 @@ class ElTableController extends ChangeNotifier {
       if (!requested.contains(key)) requested.add(key);
     }
     final currentKeys = columnOrderKeys;
-    final byKey = <Object, ElTableColumn>{
+    final byKey = <Object, TableColumn>{
       for (var index = 0; index < _columns.length; index++) currentKeys[index]: _columns[index],
     };
-    final next = <ElTableColumn>[];
+    final next = <TableColumn>[];
     for (final key in requested) {
       final column = byKey.remove(key);
       if (column != null) next.add(column);
@@ -338,7 +338,7 @@ class ElTableController extends ChangeNotifier {
     }
     final ordered = _applyNestedColumnOrder(next, requested);
     if (listEquals(ordered, _columns)) return false;
-    _columns = List<ElTableColumn>.unmodifiable(ordered);
+    _columns = List<TableColumn>.unmodifiable(ordered);
     _commitColumnConfiguration();
     return true;
   }
@@ -349,10 +349,10 @@ class ElTableController extends ChangeNotifier {
     var changed = false;
     var leafIndex = 0;
 
-    ElTableColumn visit(ElTableColumn column) {
+    TableColumn visit(TableColumn column) {
       final index = leafIndex;
       if (column.children.isEmpty) leafIndex++;
-      final children = <ElTableColumn>[for (final child in column.children) visit(child)];
+      final children = <TableColumn>[for (final child in column.children) visit(child)];
       final key = _declaredColumnKeyOf(column, index);
       if (key == columnKey) {
         found = true;
@@ -363,9 +363,9 @@ class ElTableController extends ChangeNotifier {
       return _copyColumn(column, children: children);
     }
 
-    final next = <ElTableColumn>[for (final column in _columns) visit(column)];
+    final next = <TableColumn>[for (final column in _columns) visit(column)];
     if (!found || !changed) return false;
-    _columns = List<ElTableColumn>.unmodifiable(next);
+    _columns = List<TableColumn>.unmodifiable(next);
     _commitColumnConfiguration();
     return true;
   }
@@ -381,7 +381,7 @@ class ElTableController extends ChangeNotifier {
   /// 固定方向只按**叶子列**分带（渲染层读的就是叶子列的 `fixed`），所以分组列的身份
   /// 不算固定列身份、返回 false；分组内的叶子列支持嵌套身份 `父身份/本级身份`
   /// 与它自己的声明 key，写法与 [moveColumnTo] 一致。
-  bool setColumnFixed(Object columnKey, ElTableColumnFixed? fixed) {
+  bool setColumnFixed(Object columnKey, TableColumnFixed? fixed) {
     final path = _columnPathOf(columnKey);
     if (path == null) return false;
     final column = _columnAt(_columns, path)!;
@@ -399,7 +399,7 @@ class ElTableController extends ChangeNotifier {
     if (_rowKey != value) _replaceRowKey(value, _data);
   }
 
-  void _replaceRowKey(String? value, List<ElTableRow> rows) {
+  void _replaceRowKey(String? value, List<TableRow> rows) {
     final reader = value == null ? null : _TablePathReader(value);
     _validateRows(rows, rowKey: value, reader: reader);
     _rowKey = value;
@@ -409,9 +409,9 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 当前排序状态；null 表示未排序。
-  ElTableSort? get sortState => _sortColumnKey == null || _sortAscending == null
+  TableSort? get sortState => _sortColumnKey == null || _sortAscending == null
       ? null
-      : ElTableSort(columnKey: _sortColumnKey!, ascending: _sortAscending!);
+      : TableSort(columnKey: _sortColumnKey!, ascending: _sortAscending!);
 
   /// 当前排序列身份；null 表示未排序。
   Object? get sortColumnKey => _sortColumnKey;
@@ -438,13 +438,13 @@ class ElTableController extends ChangeNotifier {
   set selectedRowKeys(Iterable<Object> keys) => _replaceSelection(Set<Object>.of(keys));
 
   /// 当前选中行快照。
-  List<ElTableRow> get selectedRows => _selectedRowsCache ??= List<ElTableRow>.unmodifiable([
+  List<TableRow> get selectedRows => _selectedRowsCache ??= List<TableRow>.unmodifiable([
     for (final row in _data)
       if (_selectedRowKeys.contains(rowKeyOf(row))) row,
   ]);
 
   /// 直接替换选中行。
-  set selectedRows(Iterable<ElTableRow> rows) => _setSelectedRows(rows);
+  set selectedRows(Iterable<TableRow> rows) => _setSelectedRows(rows);
 
   /// 当前行 key；null 表示没有当前行。
   Object? get currentRowKey => _currentRowKey;
@@ -457,10 +457,10 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 当前行；null 表示没有当前行。
-  ElTableRow? get currentRow => _currentRowKey == null ? null : rowByKey(_currentRowKey!);
+  TableRow? get currentRow => _currentRowKey == null ? null : rowByKey(_currentRowKey!);
 
   /// 设置当前行，null 用于清除。
-  set currentRow(ElTableRow? row) {
+  set currentRow(TableRow? row) {
     currentRowKey = row == null ? null : rowKeyOf(row);
   }
 
@@ -471,13 +471,13 @@ class ElTableController extends ChangeNotifier {
   set expandedRowKeys(Iterable<Object> keys) => _replaceSet(_expandedRowKeys, Set<Object>.of(keys));
 
   /// 当前展开行快照。
-  List<ElTableRow> get expandedRows => List<ElTableRow>.unmodifiable([
+  List<TableRow> get expandedRows => List<TableRow>.unmodifiable([
     for (final row in _data)
       if (_expandedRowKeys.contains(rowKeyOf(row))) row,
   ]);
 
   /// 直接替换展开行。
-  set expandedRows(Iterable<ElTableRow> rows) => _setExpandedRows(rows);
+  set expandedRows(Iterable<TableRow> rows) => _setExpandedRows(rows);
 
   /// 普通列的宽度覆盖状态，key 通常来自 [columnKeyOf]；内置列忽略对应记录。
   Map<Object, double> get columnWidths => UnmodifiableMapView<Object, double>(_columnWidths);
@@ -513,11 +513,11 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 无数据内容构建器；适合读取 context 或 controller 的动态空状态。
-  /// 空态外观（底色 / 高度 / 对齐）由 `ElTableStyle.empty` 与 `emptyHeight` 决定。
-  ElTableEmptyBuilder? get emptyBuilder => _emptyBuilder;
+  /// 空态外观（底色 / 高度 / 对齐）由 `TableStyle.empty` 与 `emptyHeight` 决定。
+  TableEmptyBuilder? get emptyBuilder => _emptyBuilder;
 
   /// 更新无数据内容构建器，允许显式设为 null 清空。
-  set emptyBuilder(ElTableEmptyBuilder? value) {
+  set emptyBuilder(TableEmptyBuilder? value) {
     if (identical(_emptyBuilder, value)) return;
     _emptyBuilder = value;
     notifyListeners();
@@ -538,20 +538,20 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 固定在表格底部的合计行构建器。
-  ElTableSummaryCellBuilder? get summaryBuilder => _summaryBuilder;
+  TableSummaryCellBuilder? get summaryBuilder => _summaryBuilder;
 
   /// 更新合计行构建器，允许显式设为 null 移除合计行。
-  set summaryBuilder(ElTableSummaryCellBuilder? value) {
+  set summaryBuilder(TableSummaryCellBuilder? value) {
     if (identical(_summaryBuilder, value)) return;
     _summaryBuilder = value;
     notifyListeners();
   }
 
   /// 按展示行叠加样式的构建器，可实现斑马纹、业务状态色等策略。
-  ElTableRowStyleBuilder? get rowStyleBuilder => _rowStyleBuilder;
+  TableRowStyleBuilder? get rowStyleBuilder => _rowStyleBuilder;
 
   /// 更新展示行样式构建器。
-  set rowStyleBuilder(ElTableRowStyleBuilder? value) {
+  set rowStyleBuilder(TableRowStyleBuilder? value) {
     if (identical(_rowStyleBuilder, value)) return;
     _rowStyleBuilder = value;
     notifyListeners();
@@ -579,10 +579,10 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 完整表头单元格构建器；普通调用只配置列，组件库皮肤可用它接管分组与叶子表头。
-  ElTableHeaderCellBuilder? get headerCellBuilder => _headerCellBuilder;
+  TableHeaderCellBuilder? get headerCellBuilder => _headerCellBuilder;
 
   /// 更新完整表头单元格构建器，允许显式设为 null 恢复默认表头。
-  set headerCellBuilder(ElTableHeaderCellBuilder? value) {
+  set headerCellBuilder(TableHeaderCellBuilder? value) {
     if (identical(_headerCellBuilder, value)) return;
     _headerCellBuilder = value;
     notifyListeners();
@@ -610,17 +610,17 @@ class ElTableController extends ChangeNotifier {
 
   /// 一次性替换多项表格配置并只通知一次；参数传 null 表示保持现状。
   void update({
-    Iterable<ElTableRow>? data,
-    Iterable<ElTableColumn>? columns,
+    Iterable<TableRow>? data,
+    Iterable<TableColumn>? columns,
     String? rowKey,
     Map<Object, double>? columnWidths,
     Map<Object, double>? rowHeights,
     bool? showHeader,
-    ElTableEmptyBuilder? emptyBuilder,
+    TableEmptyBuilder? emptyBuilder,
     Iterable<Object>? pinnedRowKeys,
-    ElTableSummaryCellBuilder? summaryBuilder,
-    ElTableRowStyleBuilder? rowStyleBuilder,
-    ElTableHeaderCellBuilder? headerCellBuilder,
+    TableSummaryCellBuilder? summaryBuilder,
+    TableRowStyleBuilder? rowStyleBuilder,
+    TableHeaderCellBuilder? headerCellBuilder,
     bool? rowResizable,
     bool? columnReorderable,
     bool? localSort,
@@ -657,19 +657,19 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 解析业务行的稳定身份。
-  Object rowKeyOf(ElTableRow row) => _rowKeyOf(row, _rowKey, _rowKeyReader);
+  Object rowKeyOf(TableRow row) => _rowKeyOf(row, _rowKey, _rowKeyReader);
 
   /// 按稳定身份查找当前数据行。
-  ElTableRow? rowByKey(Object key) => (_rowsByKey ??= _buildRowIndex())[key];
+  TableRow? rowByKey(Object key) => (_rowsByKey ??= _buildRowIndex())[key];
 
   /// 解析列的稳定身份；显式 key 优先，其次是字段，最后才用声明位置兜底。
-  Object columnKeyOf(ElTableColumn column, int index) {
+  Object columnKeyOf(TableColumn column, int index) {
     final plan = _plansByColumn[column];
     if (plan != null && plan.index == index) return plan.key;
     return _columnKeyCandidate(column, index);
   }
 
-  Object _columnKeyCandidate(ElTableColumn column, int index) {
+  Object _columnKeyCandidate(TableColumn column, int index) {
     final key = column.key;
     if (key != null) return key;
     final field = column.prop;
@@ -680,24 +680,24 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 读取单元格原始值，按 prop 点路径读取。
-  Object? valueOf(ElTableRow row, ElTableColumn column) =>
+  Object? valueOf(TableRow row, TableColumn column) =>
       (_plansByColumn[column] ?? _TableColumnPlan(column, -1, _columnKeyCandidate(column, -1))).valueOf(row);
 
   /// 解析列宽：普通列读取声明的 width；内置列由表格统一定宽，其中序号列按最大序号的实测宽度加单元格内边距。
-  double? columnWidthOf(ElTableColumn column) => switch (column.type) {
+  double? columnWidthOf(TableColumn column) => switch (column.type) {
     null => column.width,
-    ElTableColumnType.index => _indexWidthOf(column.index is int ? column.index! as int : 1),
+    TableColumnType.index => _indexWidthOf(column.index is int ? column.index! as int : 1),
     _ => _TableColumnPlan.controlWidth,
   };
 
   /// 解析普通列最小宽度；内置列忽略 minWidth 并返回 null。
-  double? columnMinWidthOf(ElTableColumn column) => column.type == null ? column.minWidth : null;
+  double? columnMinWidthOf(TableColumn column) => column.type == null ? column.minWidth : null;
 
   /// 解析数据单元格对齐方式；内置列默认居中。
-  TextAlign? columnAlignOf(ElTableColumn column) => column.align ?? (column.type == null ? null : TextAlign.center);
+  TextAlign? columnAlignOf(TableColumn column) => column.align ?? (column.type == null ? null : TextAlign.center);
 
   /// 解析列是否允许拖拽调整宽度；内置列始终不允许，普通列未声明时返回 null 表示跟随皮肤。
-  bool? columnResizableOf(ElTableColumn column) => column.type == null ? column.resizable : false;
+  bool? columnResizableOf(TableColumn column) => column.type == null ? column.resizable : false;
 
   // 序号列测宽用的文字环境与单元格左右内边距，由表格视图按生效样式同步；
   // 未挂载视图时按文本初值、零内边距估算。
@@ -732,14 +732,14 @@ class ElTableController extends ChangeNotifier {
     );
   }
 
-  /// 按当前 [sortState] 对任意数据快照执行与 [ElTableView] 相同的稳定排序。
+  /// 按当前 [sortState] 对任意数据快照执行与 [Table] 相同的稳定排序。
   ///
   /// 未开启 [localSort]、尚未排序或排序列不可见时保持输入顺序。分页等上层组件
   /// 应先调用本方法排序完整数据，再截取当前页，避免只排序可见页。
-  List<ElTableRow> sortedRows(Iterable<ElTableRow> rows) {
-    final source = List<ElTableRow>.of(rows, growable: false);
+  List<TableRow> sortedRows(Iterable<TableRow> rows) {
+    final source = List<TableRow>.of(rows, growable: false);
     final plan = _sortPlan;
-    if (plan == null || source.length < 2) return List<ElTableRow>.unmodifiable(source);
+    if (plan == null || source.length < 2) return List<TableRow>.unmodifiable(source);
     final orders = _sortTableRows(source, plan);
     return _sortAscending! ? orders.ascending : orders.descending;
   }
@@ -767,24 +767,24 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 判断指定数据行是否已选择。
-  bool isSelected(ElTableRow row) => _selectedRowKeys.contains(rowKeyOf(row));
+  bool isSelected(TableRow row) => _selectedRowKeys.contains(rowKeyOf(row));
 
   /// 判断指定数据行在指定选择列下是否可选；列未声明规则时默认可选。
-  bool isSelectable(ElTableRow row, [ElTableColumn? column]) => column?.selectable?.call(row) ?? true;
+  bool isSelectable(TableRow row, [TableColumn? column]) => column?.selectable?.call(row) ?? true;
 
   /// 统计当前数据在指定规则下的表头三态选择状态。
-  ElTableSelectionState selectionState({ElTableRowPredicate? where}) {
+  TableSelectionState selectionState({TableRowPredicate? where}) {
     final aggregate = _selectionAggregate(where);
-    if (aggregate.selectableCount == 0 || aggregate.selectedCount == 0) return ElTableSelectionState.none;
-    if (aggregate.selectedCount == aggregate.selectableCount) return ElTableSelectionState.all;
-    return ElTableSelectionState.partial;
+    if (aggregate.selectableCount == 0 || aggregate.selectedCount == 0) return TableSelectionState.none;
+    if (aggregate.selectedCount == aggregate.selectableCount) return TableSelectionState.all;
+    return TableSelectionState.partial;
   }
 
   /// 判断当前数据是否至少包含一行符合指定选择规则的数据。
-  bool hasSelectableRows({ElTableRowPredicate? where}) => _selectionAggregate(where).selectableCount > 0;
+  bool hasSelectableRows({TableRowPredicate? where}) => _selectionAggregate(where).selectableCount > 0;
 
   /// 选择指定行。
-  void select(ElTableRow row) {
+  void select(TableRow row) {
     if (_selectedRowKeys.add(rowKeyOf(row))) {
       _selectionChanged(row, 1);
       notifyListeners();
@@ -792,7 +792,7 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 取消选择指定行。
-  void unselect(ElTableRow row) {
+  void unselect(TableRow row) {
     if (_selectedRowKeys.remove(rowKeyOf(row))) {
       _selectionChanged(row, -1);
       notifyListeners();
@@ -800,7 +800,7 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 切换指定行的选择状态。
-  void toggleSelection(ElTableRow row) {
+  void toggleSelection(TableRow row) {
     final key = rowKeyOf(row);
     final removed = _selectedRowKeys.remove(key);
     if (!removed) _selectedRowKeys.add(key);
@@ -809,7 +809,7 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 选择当前数据中符合条件的全部行。
-  void selectAll({ElTableRowPredicate? where}) {
+  void selectAll({TableRowPredicate? where}) {
     final next = <Object>{..._selectedRowKeys};
     for (final row in _data) {
       if (where?.call(row) ?? true) next.add(rowKeyOf(row));
@@ -818,7 +818,7 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 取消选择当前数据中符合条件的全部行；不传 where 时等价于清空选择。
-  void unselectAll({ElTableRowPredicate? where}) {
+  void unselectAll({TableRowPredicate? where}) {
     if (where == null) {
       clearSelection();
       return;
@@ -831,8 +831,8 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 按表头三态切换当前数据的全选：全选态则取消，否则选中全部可选行。
-  void toggleAllSelection({ElTableRowPredicate? where}) {
-    if (selectionState(where: where) == ElTableSelectionState.all) {
+  void toggleAllSelection({TableRowPredicate? where}) {
+    if (selectionState(where: where) == TableSelectionState.all) {
       unselectAll(where: where);
     } else {
       selectAll(where: where);
@@ -843,24 +843,24 @@ class ElTableController extends ChangeNotifier {
   void clearSelection() => _replaceSelection(const <Object>{});
 
   /// 展开指定数据行。
-  void expand(ElTableRow row) {
+  void expand(TableRow row) {
     if (_expandedRowKeys.add(rowKeyOf(row))) notifyListeners();
   }
 
   /// 收起指定数据行。
-  void collapse(ElTableRow row) {
+  void collapse(TableRow row) {
     if (_expandedRowKeys.remove(rowKeyOf(row))) notifyListeners();
   }
 
   /// 切换指定数据行的展开状态。
-  void toggleExpansion(ElTableRow row) {
+  void toggleExpansion(TableRow row) {
     final key = rowKeyOf(row);
     if (!_expandedRowKeys.remove(key)) _expandedRowKeys.add(key);
     notifyListeners();
   }
 
   /// 判断指定数据行是否展开。
-  bool isExpanded(ElTableRow row) => _expandedRowKeys.contains(rowKeyOf(row));
+  bool isExpanded(TableRow row) => _expandedRowKeys.contains(rowKeyOf(row));
 
   /// 收起全部展开行。
   void collapseAll() => _replaceSet(_expandedRowKeys, const <Object>{});
@@ -918,11 +918,11 @@ class ElTableController extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<({ElTableColumn column, Object key, int topLevelIndex})> _declaredColumnEntries() {
-    final result = <({ElTableColumn column, Object key, int topLevelIndex})>[];
+  List<({TableColumn column, Object key, int topLevelIndex})> _declaredColumnEntries() {
+    final result = <({TableColumn column, Object key, int topLevelIndex})>[];
     var leafIndex = 0;
 
-    void visit(ElTableColumn column, int topLevelIndex) {
+    void visit(TableColumn column, int topLevelIndex) {
       final index = leafIndex;
       if (column.children.isEmpty) leafIndex++;
       result.add((column: column, key: _declaredColumnKeyOf(column, index), topLevelIndex: topLevelIndex));
@@ -937,13 +937,13 @@ class ElTableController extends ChangeNotifier {
     return result;
   }
 
-  Object _declaredColumnKeyOf(ElTableColumn column, int index) {
+  Object _declaredColumnKeyOf(TableColumn column, int index) {
     final plan = _plansByColumn[column];
     if (plan != null) return plan.key;
     return _columnKeyCandidate(column, index);
   }
 
-  Object _topLevelColumnKeyOf(ElTableColumn column, int index) {
+  Object _topLevelColumnKeyOf(TableColumn column, int index) {
     final explicit = column.key;
     if (explicit != null) return explicit;
     final field = column.prop;
@@ -960,7 +960,7 @@ class ElTableController extends ChangeNotifier {
     return -1;
   }
 
-  int _topLevelIndexOfColumn(ElTableColumn column) {
+  int _topLevelIndexOfColumn(TableColumn column) {
     for (final entry in _declaredColumnEntries()) {
       if (identical(entry.column, column)) return entry.topLevelIndex;
     }
@@ -969,10 +969,10 @@ class ElTableController extends ChangeNotifier {
 
   /// 分组内列的嵌套身份：父身份 + 本级身份，层级之间用 `/` 连接。
   ///
-  /// 本级身份与顶层身份同源（[ElTableColumn.key] → [ElTableColumn.prop] → 稳定 token →
+  /// 本级身份与顶层身份同源（[TableColumn.key] → [TableColumn.prop] → 稳定 token →
   /// 声明位置兜底），所以 `info/age` 这种写法在 [moveColumnTo] / [setColumnOrder] /
   /// [setColumnFixed] 里都是有效身份；带显式 key / prop 的身份不随位置变化。
-  String _nestedColumnIdentity(ElTableColumn column, int index, String? parentKey) {
+  String _nestedColumnIdentity(TableColumn column, int index, String? parentKey) {
     final own = '${_topLevelColumnKeyOf(column, index)}';
     return parentKey == null ? own : '$parentKey/$own';
   }
@@ -983,7 +983,7 @@ class ElTableController extends ChangeNotifier {
   ///  · 顶层 key 取 [columnOrderKeys] 的口径，保证原有顶层语义逐字不变；
   ///  · 声明 key 与 [setColumnVisible] / [columnKeyOf] 同源（含位置兜底）；
   ///  · 嵌套身份见 [_nestedColumnIdentity]。
-  List<int>? _columnPathOf(Object columnKey, [List<ElTableColumn>? columns]) {
+  List<int>? _columnPathOf(Object columnKey, [List<TableColumn>? columns]) {
     final root = columns ?? _columns;
     for (var index = 0; index < root.length; index++) {
       if (_topLevelColumnKeyOf(root[index], index) == columnKey) return <int>[index];
@@ -999,12 +999,12 @@ class ElTableController extends ChangeNotifier {
   /// 先序深度优先查找第一个满足 [matches] 的列；`declaredIndex` 是声明序叶子下标
   /// （与 [_declaredColumnEntries] 同一口径），`nestedKey` 是 [_nestedColumnIdentity]。
   List<int>? _findColumnPath(
-    List<ElTableColumn> columns,
-    bool Function(ElTableColumn column, int declaredIndex, String nestedKey) matches,
+    List<TableColumn> columns,
+    bool Function(TableColumn column, int declaredIndex, String nestedKey) matches,
   ) {
     var leafIndex = 0;
 
-    List<int>? visit(List<ElTableColumn> siblings, List<int> parentPath, String? parentKey) {
+    List<int>? visit(List<TableColumn> siblings, List<int> parentPath, String? parentKey) {
       for (var index = 0; index < siblings.length; index++) {
         final column = siblings[index];
         final declaredIndex = leafIndex;
@@ -1022,9 +1022,9 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 路径上的列；路径越界时返回 null。
-  static ElTableColumn? _columnAt(List<ElTableColumn> columns, List<int> path) {
-    ElTableColumn? column;
-    List<ElTableColumn> siblings = columns;
+  static TableColumn? _columnAt(List<TableColumn> columns, List<int> path) {
+    TableColumn? column;
+    List<TableColumn> siblings = columns;
     for (final index in path) {
       if (index < 0 || index >= siblings.length) return null;
       column = siblings[index];
@@ -1034,22 +1034,22 @@ class ElTableController extends ChangeNotifier {
   }
 
   /// 用 [replace] 改写路径末端那一列，沿路重建祖先并冻结新增的 children；返回新的根列表。
-  static List<ElTableColumn> _replaceColumnAt(
-    List<ElTableColumn> columns,
+  static List<TableColumn> _replaceColumnAt(
+    List<TableColumn> columns,
     List<int> path,
-    ElTableColumn Function(ElTableColumn column) replace,
+    TableColumn Function(TableColumn column) replace,
   ) {
     var updated = replace(_columnAt(columns, path)!);
     for (var depth = path.length - 2; depth >= 0; depth--) {
       final parentPath = path.sublist(0, depth + 1);
       final parent = _columnAt(columns, parentPath)!;
-      final children = List<ElTableColumn>.of(parent.children);
+      final children = List<TableColumn>.of(parent.children);
       children[path[depth + 1]] = updated;
-      updated = _copyColumn(parent, children: List<ElTableColumn>.unmodifiable(children));
+      updated = _copyColumn(parent, children: List<TableColumn>.unmodifiable(children));
     }
-    final roots = List<ElTableColumn>.of(columns);
+    final roots = List<TableColumn>.of(columns);
     roots[path.first] = updated;
-    return List<ElTableColumn>.unmodifiable(roots);
+    return List<TableColumn>.unmodifiable(roots);
   }
 
   /// 分组内换序：请求里的分组内身份在它所在的那组 children 里排到最前，其余保持原相对顺序。
@@ -1057,7 +1057,7 @@ class ElTableController extends ChangeNotifier {
   /// 顶层身份已由 [setColumnOrder] 的顶层换序处理，这里只处理 `path.length >= 2` 的身份；
   /// 同一组收到的多个身份合到一次重排里，重排只替换该分组的 children、不改变任何列表长度，
   /// 因此先算好的路径全程有效（父路径按值比较，不能用 List 当 map key）。
-  List<ElTableColumn> _applyNestedColumnOrder(List<ElTableColumn> columns, List<Object> requested) {
+  List<TableColumn> _applyNestedColumnOrder(List<TableColumn> columns, List<Object> requested) {
     final parents = <List<int>>[];
     final grouped = <List<int>>[];
     for (final key in requested) {
@@ -1083,7 +1083,7 @@ class ElTableController extends ChangeNotifier {
     for (var slot = 0; slot < parents.length; slot++) {
       final indices = grouped[slot];
       final siblings = _columnAt(result, parents[slot])!.children;
-      final reordered = <ElTableColumn>[
+      final reordered = <TableColumn>[
         for (final index in indices)
           if (index < siblings.length) siblings[index],
         for (var index = 0; index < siblings.length; index++)
@@ -1092,7 +1092,7 @@ class ElTableController extends ChangeNotifier {
       result = _replaceColumnAt(
         result,
         parents[slot],
-        (column) => _copyColumn(column, children: List<ElTableColumn>.unmodifiable(reordered)),
+        (column) => _copyColumn(column, children: List<TableColumn>.unmodifiable(reordered)),
       );
     }
     return result;
@@ -1149,7 +1149,7 @@ class ElTableController extends ChangeNotifier {
     return changed;
   }
 
-  List<ElTableColumn> _prepareColumns(Iterable<ElTableColumn> columns) {
+  List<TableColumn> _prepareColumns(Iterable<TableColumn> columns) {
     final copied = _copyColumns(columns);
     final currentId = _id;
     if (!_cacheEnabled || currentId == null) return copied;
@@ -1159,12 +1159,12 @@ class ElTableController extends ChangeNotifier {
 
   /// 把缓存负载应用到列树上：显隐与固定方向按列 token 逐列覆盖，顶层顺序按 token 重排。
   ///
-  /// token 是缓存的列身份（[ElTableColumn.key] → prop → title），固定方向只按叶子列分带，
+  /// token 是缓存的列身份（[TableColumn.key] → prop → title），固定方向只按叶子列分带，
   /// 所以分组列不参与；缓存里没有该列记录时保留声明值——旧负载没有 `fixed` 字段时
   /// 就是这个分支，等价于「全部未固定」，不能当成缓存损坏。
-  List<ElTableColumn> _applyCachedColumns(List<ElTableColumn> columns, _TableCachedState state) {
-    ElTableColumn apply(ElTableColumn column) {
-      final children = <ElTableColumn>[for (final child in column.children) apply(child)];
+  List<TableColumn> _applyCachedColumns(List<TableColumn> columns, _TableCachedState state) {
+    TableColumn apply(TableColumn column) {
+      final children = <TableColumn>[for (final child in column.children) apply(child)];
       final token = _tableColumnToken(column);
       final cachedFixed = column.children.isEmpty && token != null ? state.fixed[token] : null;
       return _copyColumn(
@@ -1172,17 +1172,17 @@ class ElTableController extends ChangeNotifier {
         visible: token == null ? column.visible : state.visibility[token] ?? column.visible,
         fixed: cachedFixed,
         replaceFixed: cachedFixed != null,
-        children: List<ElTableColumn>.unmodifiable(children),
+        children: List<TableColumn>.unmodifiable(children),
       );
     }
 
-    final prepared = <ElTableColumn>[for (final column in columns) apply(column)];
-    final byToken = <String, ElTableColumn>{};
+    final prepared = <TableColumn>[for (final column in columns) apply(column)];
+    final byToken = <String, TableColumn>{};
     for (final column in prepared) {
       final token = _tableColumnToken(column);
       if (token != null) byToken.putIfAbsent(token, () => column);
     }
-    final ordered = <ElTableColumn>[];
+    final ordered = <TableColumn>[];
     for (final token in state.order) {
       final column = byToken.remove(token);
       if (column != null) ordered.add(column);
@@ -1191,7 +1191,7 @@ class ElTableController extends ChangeNotifier {
       final token = _tableColumnToken(column);
       if (token == null || byToken.remove(token) != null) ordered.add(column);
     }
-    return List<ElTableColumn>.unmodifiable(ordered);
+    return List<TableColumn>.unmodifiable(ordered);
   }
 
   ({Map<String, Object> tokenToKey, Map<Object, String> keyToToken}) _persistentColumnMaps() {
@@ -1227,7 +1227,7 @@ class ElTableController extends ChangeNotifier {
       if (token != null) widths[token] = entry.value;
     }
     // 只存已固定的叶子列：固定方向按叶子列分带，没有记录即「未固定」。
-    final fixed = <String, ElTableColumnFixed>{};
+    final fixed = <String, TableColumnFixed>{};
     for (final entry in _declaredColumnEntries()) {
       if (entry.column.children.isNotEmpty) continue;
       final token = _tableColumnToken(entry.column);
@@ -1241,7 +1241,7 @@ class ElTableController extends ChangeNotifier {
         order: List<String>.unmodifiable(order),
         visibility: Map<String, bool>.unmodifiable(visibility),
         widths: Map<String, double>.unmodifiable(widths),
-        fixed: Map<String, ElTableColumnFixed>.unmodifiable(fixed),
+        fixed: Map<String, TableColumnFixed>.unmodifiable(fixed),
         sortKey: sortToken,
         sortAscending: sortToken == null ? null : _sortAscending,
       ).toMap(),
@@ -1254,8 +1254,8 @@ class ElTableController extends ChangeNotifier {
   /// 把列配置展开成可见叶子列，并为每个叶子列确定唯一身份。
   void _rebuildColumnPlans() {
     final grouped = _columns.any((column) => column.visible && column.children.isNotEmpty);
-    final paths = <List<ElTableColumn>>[];
-    final List<ElTableColumn> leaves;
+    final paths = <List<TableColumn>>[];
+    final List<TableColumn> leaves;
     if (grouped) {
       _collectVisibleColumnPaths(_columns, const [], paths);
       leaves = [for (final path in paths) path.last];
@@ -1266,7 +1266,7 @@ class ElTableController extends ChangeNotifier {
       ];
     }
     final plans = <_TableColumnPlan>[];
-    final byColumn = HashMap<ElTableColumn, _TableColumnPlan>.identity();
+    final byColumn = HashMap<TableColumn, _TableColumnPlan>.identity();
     final usedKeys = <Object>{};
     for (var index = 0; index < leaves.length; index++) {
       final column = leaves[index];
@@ -1283,19 +1283,19 @@ class ElTableController extends ChangeNotifier {
       plans.add(plan);
       byColumn[column] = plan;
     }
-    _visibleColumns = List<ElTableColumn>.unmodifiable(leaves);
-    _visibleColumnPaths = List<List<ElTableColumn>>.unmodifiable([
-      for (final path in paths) List<ElTableColumn>.unmodifiable(path),
+    _visibleColumns = List<TableColumn>.unmodifiable(leaves);
+    _visibleColumnPaths = List<List<TableColumn>>.unmodifiable([
+      for (final path in paths) List<TableColumn>.unmodifiable(path),
     ]);
     _visibleColumnPlans = List<_TableColumnPlan>.unmodifiable(plans);
     _plansByColumn = byColumn;
   }
 
-  void _setSelectedRows(Iterable<ElTableRow> rows) {
+  void _setSelectedRows(Iterable<TableRow> rows) {
     _replaceSelection({for (final row in rows) rowKeyOf(row)});
   }
 
-  void _setExpandedRows(Iterable<ElTableRow> rows) {
+  void _setExpandedRows(Iterable<TableRow> rows) {
     _replaceSet(_expandedRowKeys, {for (final row in rows) rowKeyOf(row)});
   }
 
@@ -1317,7 +1317,7 @@ class ElTableController extends ChangeNotifier {
     notifyListeners();
   }
 
-  _TableSelectionAggregate _selectionAggregate(ElTableRowPredicate? where) {
+  _TableSelectionAggregate _selectionAggregate(TableRowPredicate? where) {
     final cached = _selectionAggregates[where];
     if (cached != null) return cached;
     var selectableCount = 0;
@@ -1332,7 +1332,7 @@ class ElTableController extends ChangeNotifier {
     return aggregate;
   }
 
-  void _selectionChanged(ElTableRow row, int delta) {
+  void _selectionChanged(TableRow row, int delta) {
     _selectedRowsCache = null;
     for (final entry in _selectionAggregates.entries) {
       if (entry.key?.call(row) ?? true) entry.value.selectedCount += delta;
@@ -1341,7 +1341,7 @@ class ElTableController extends ChangeNotifier {
 
   void _attach(_TableViewState view) {
     if (_view != null && !identical(_view, view)) {
-      throw FlutterError('一个 ElTableController 不能同时挂载到多个 ElTableView。');
+      throw FlutterError('一个 TableController 不能同时挂载到多个 Table。');
     }
     _view = view;
   }
@@ -1352,33 +1352,33 @@ class ElTableController extends ChangeNotifier {
 
   @override
   void dispose() {
-    assert(_view == null, 'ElTableController.dispose 前必须先从 ElTableView 卸载。');
+    assert(_view == null, 'TableController.dispose 前必须先从 Table 卸载。');
     _cacheReadyGeneration++;
     super.dispose();
   }
 
-  static List<ElTableColumn> _copyColumns(Iterable<ElTableColumn> columns) =>
-      List<ElTableColumn>.unmodifiable(columns.map(_copyColumn));
+  static List<TableColumn> _copyColumns(Iterable<TableColumn> columns) =>
+      List<TableColumn>.unmodifiable(columns.map(_copyColumn));
 
   static String? _normalizeTableId(String? value) {
     final normalized = value?.trim();
     return normalized == null || normalized.isEmpty ? null : normalized;
   }
 
-  static List<ElTableRow> _freezeData(Iterable<ElTableRow> data) =>
-      data is List<ElTableRow> ? UnmodifiableListView<ElTableRow>(data) : List<ElTableRow>.unmodifiable(data);
+  static List<TableRow> _freezeData(Iterable<TableRow> data) =>
+      data is List<TableRow> ? UnmodifiableListView<TableRow>(data) : List<TableRow>.unmodifiable(data);
 
   /// 复制列配置：覆盖显隐、子列与固定方向，其余字段原样保留。
   ///
   /// [replaceFixed] 为 true 时用 [fixed] 覆盖固定方向（传 null 即取消固定），
   /// 为 false 时保留列上原有的固定方向——恢复缓存时靠它区分「缓存里有值」与「缓存没提」。
-  static ElTableColumn _copyColumn(
-    ElTableColumn column, {
+  static TableColumn _copyColumn(
+    TableColumn column, {
     bool? visible,
-    ElTableColumnFixed? fixed,
+    TableColumnFixed? fixed,
     bool replaceFixed = false,
-    List<ElTableColumn>? children,
-  }) => ElTableColumn(
+    List<TableColumn>? children,
+  }) => TableColumn(
     key: column.key,
     type: column.type,
     prop: column.prop,
@@ -1405,18 +1405,18 @@ class ElTableController extends ChangeNotifier {
     slotBuilder: column.slotBuilder,
     formatter: column.formatter,
     sorter: column.sorter,
-    tagOptions: column.tagOptions == null ? null : List<ElTableTagOption>.unmodifiable(column.tagOptions!),
+    tagOptions: column.tagOptions == null ? null : List<TableTagOption>.unmodifiable(column.tagOptions!),
     children: children ?? _copyColumns(column.children),
   );
 
   static void _collectVisibleColumnPaths(
-    List<ElTableColumn> columns,
-    List<ElTableColumn> ancestors,
-    List<List<ElTableColumn>> result,
+    List<TableColumn> columns,
+    List<TableColumn> ancestors,
+    List<List<TableColumn>> result,
   ) {
     for (final column in columns) {
       if (!column.visible) continue;
-      final path = <ElTableColumn>[...ancestors, column];
+      final path = <TableColumn>[...ancestors, column];
       if (column.children.isEmpty) {
         result.add(path);
       } else {
@@ -1440,12 +1440,12 @@ class ElTableController extends ChangeNotifier {
     }
   }
 
-  static void _validateRows(List<ElTableRow> rows, {required String? rowKey, required _TablePathReader? reader}) {
+  static void _validateRows(List<TableRow> rows, {required String? rowKey, required _TablePathReader? reader}) {
     if (rows.isNotEmpty) _rowKeyOf(rows.first, rowKey, reader);
   }
 
-  Map<Object, ElTableRow> _buildRowIndex() {
-    final result = <Object, ElTableRow>{};
+  Map<Object, TableRow> _buildRowIndex() {
+    final result = <Object, TableRow>{};
     for (final row in _data) {
       final key = rowKeyOf(row);
       if (result.containsKey(key)) throw ArgumentError.value(key, 'data', '行键必须唯一。');
@@ -1454,7 +1454,7 @@ class ElTableController extends ChangeNotifier {
     return result;
   }
 
-  static Object _rowKeyOf(ElTableRow row, String? rowKey, _TablePathReader? reader) {
+  static Object _rowKeyOf(TableRow row, String? rowKey, _TablePathReader? reader) {
     if (reader != null) {
       final key = reader.read(row);
       if (key != null) return key;
@@ -1507,7 +1507,7 @@ class _TableColumnPlan {
 
   static bool _isDirect(String? field) => field != null && field.isNotEmpty && !field.contains('.');
 
-  final ElTableColumn column;
+  final TableColumn column;
 
   /// 可见叶子列在声明顺序里的下标。
   final int index;
@@ -1518,7 +1518,7 @@ class _TableColumnPlan {
   final String? _field;
   final _TablePathReader? _reader;
 
-  ElTableColumnType? get type => column.type;
+  TableColumnType? get type => column.type;
 
   /// 内置列统一居中、定宽、不可调宽。
   bool get builtIn => column.type != null;
@@ -1532,14 +1532,14 @@ class _TableColumnPlan {
 
   /// 序号可以直接按数字绘制：没有接管内容的 slotBuilder，起始值缺省或是整数。
   bool get plainOrdinal =>
-      type == ElTableColumnType.index && column.slotBuilder == null && (column.index == null || column.index is int);
+      type == TableColumnType.index && column.slotBuilder == null && (column.index == null || column.index is int);
 
-  Object? valueOf(ElTableRow row) => _field == null ? _reader?.read(row) : row[_field];
+  Object? valueOf(TableRow row) => _field == null ? _reader?.read(row) : row[_field];
 
-  ElTableHeaderCell headerOf(ElTableController controller) =>
-      ElTableHeaderCell(controller: controller, column: column, columnKey: key, columnIndex: index);
+  TableHeaderCell headerOf(TableController controller) =>
+      TableHeaderCell(controller: controller, column: column, columnKey: key, columnIndex: index);
 
-  ElTableCell cellOf(ElTableController controller, ElTableRow row, Object rowKey, int rowIndex) => ElTableCell(
+  TableCell cellOf(TableController controller, TableRow row, Object rowKey, int rowIndex) => TableCell(
     controller: controller,
     row: row,
     rowKey: rowKey,

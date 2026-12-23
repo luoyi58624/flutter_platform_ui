@@ -91,7 +91,7 @@ class _TableCachedState {
   final Map<String, double> widths;
 
   /// 已固定列的固定方向快照：列 token → `left` / `right`；未固定的列不出现。
-  final Map<String, ElTableColumnFixed> fixed;
+  final Map<String, TableColumnFixed> fixed;
   final String? sortKey;
   final bool? sortAscending;
 
@@ -127,7 +127,7 @@ class _TableCachedState {
     });
     // 版本兼容：旧负载没有 fixed 字段时按「全部未固定」处理，不能因为缺字段就当缓存损坏；
     // 字段存在但内容不合法时同样只忽略这一条，不影响顺序 / 显隐 / 列宽的恢复。
-    final fixed = <String, ElTableColumnFixed>{};
+    final fixed = <String, TableColumnFixed>{};
     final fixedRaw = raw['fixed'];
     if (fixedRaw is Map) {
       fixedRaw.forEach((key, value) {
@@ -141,7 +141,7 @@ class _TableCachedState {
       order: List<String>.unmodifiable(order),
       visibility: Map<String, bool>.unmodifiable(visibility),
       widths: Map<String, double>.unmodifiable(widths),
-      fixed: Map<String, ElTableColumnFixed>.unmodifiable(fixed),
+      fixed: Map<String, TableColumnFixed>.unmodifiable(fixed),
       sortKey: sortKey is String ? sortKey : null,
       sortAscending: sortAscending is bool ? sortAscending : null,
     );
@@ -149,13 +149,13 @@ class _TableCachedState {
 }
 
 /// 固定方向的缓存取值（枚举名），与解析端 [_tableFixedFromToken] 成对。
-String _tableFixedToken(ElTableColumnFixed value) => value.name;
+String _tableFixedToken(TableColumnFixed value) => value.name;
 
 /// 缓存取值 → 固定方向；不认识的值返回 null（该列按未固定处理）。
-ElTableColumnFixed? _tableFixedFromToken(Object? value) =>
-    value is String ? ElTableColumnFixed.values.asNameMap()[value] : null;
+TableColumnFixed? _tableFixedFromToken(Object? value) =>
+    value is String ? TableColumnFixed.values.asNameMap()[value] : null;
 
-String? _tableColumnToken(ElTableColumn column) {
+String? _tableColumnToken(TableColumn column) {
   final key = column.key;
   if (key != null) return _tableValueToken('key', key);
   final field = column.prop;

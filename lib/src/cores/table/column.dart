@@ -3,41 +3,41 @@ import 'package:flutter/foundation.dart' show immutable, listEquals;
 import '../../official_widgets.dart';
 import '../div/index.dart' show Style;
 
-import 'index.dart' show ElTableController;
+import 'index.dart' show TableController;
 
 /// 表格行数据统一使用 Map，动态表头和运行时加列都按字段名读取。
 
-typedef ElTableRow = Map<String, Object?>;
+typedef TableRow = Map<String, Object?>;
 
 /// 判断业务行是否允许参与某个列类型行为，例如 selection 或 expand。
-typedef ElTableRowPredicate = bool Function(ElTableRow row);
+typedef TableRowPredicate = bool Function(TableRow row);
 
 /// 格式化单元格展示值，返回值会交给上层渲染策略处理。
-typedef ElTableCellFormatter = Object? Function(Object? value, ElTableCell cell);
+typedef TableCellFormatter = Object? Function(Object? value, TableCell cell);
 
 /// 自定义表头渲染，适合列类型或上层组件库替换默认表头内容。
-typedef ElTableHeaderBuilder = Object? Function(BuildContext context, ElTableHeaderCell header);
+typedef TableHeaderBuilder = Object? Function(BuildContext context, TableHeaderCell header);
 
 /// 自定义完整表头单元格；可直接复用默认单元格，也可接管分组内容与排序交互。
-typedef ElTableHeaderCellBuilder = Widget Function(BuildContext context, ElTableHeaderCellScope header);
+typedef TableHeaderCellBuilder = Widget Function(BuildContext context, TableHeaderCellScope header);
 
 /// 自定义单元格渲染，适合列级 slotBuilder 或列类型按业务行、列和值生成内容。
-typedef ElTableCellBuilder = Object? Function(BuildContext context, ElTableCell cell);
+typedef TableCellBuilder = Object? Function(BuildContext context, TableCell cell);
 
 /// 按单元格上下文返回附加样式；null 表示只使用表格皮肤与列类型给的默认单元格样式。
-typedef ElTableCellStyleBuilder = Style? Function(ElTableCell cell);
+typedef TableCellStyleBuilder = Style? Function(TableCell cell);
 
 /// 构建整表空状态内容；返回值按 Div.child 的宽容口径渲染。
-typedef ElTableEmptyBuilder = Object? Function(BuildContext context, ElTableController controller);
+typedef TableEmptyBuilder = Object? Function(BuildContext context, TableController controller);
 
 /// 按展示行返回附加样式；null 表示只使用表格皮肤中的默认行样式。
-typedef ElTableRowStyleBuilder = Style? Function(ElTableRowContext row);
+typedef TableRowStyleBuilder = Style? Function(TableRowContext row);
 
 /// 构建合计行的单元格内容；每个可见叶子列调用一次。
-typedef ElTableSummaryCellBuilder = Object? Function(BuildContext context, ElTableSummaryCell cell);
+typedef TableSummaryCellBuilder = Object? Function(BuildContext context, TableSummaryCell cell);
 
 /// 列固定方向，底层表格用同一份滚动真值把列投影到左侧或右侧。
-enum ElTableColumnFixed {
+enum TableColumnFixed {
   /// 固定在左侧。
   left,
 
@@ -48,36 +48,36 @@ enum ElTableColumnFixed {
 /// 内置列类型；不设类型（null）时按普通数据列渲染。
 ///
 /// 只有这三个内置值，用户不再自定义列类型；用户写法与枚举一致：
-/// `ElTableColumn(type: ElTableColumnType.checkbox)` / `type: .checkbox`。
+/// `TableColumn(type: TableColumnType.checkbox)` / `type: .checkbox`。
 ///
 /// 这里没有写成 `enum`：`Enum.index` 是枚举自带的实例成员（序号），
 /// 枚举值再取名叫 `index` 会与之同名冲突（`conflicting_static_and_instance`），
 /// 所以用「私有构造 + 三个 const 值」表达同一个封闭集合。
 @immutable
-final class ElTableColumnType {
-  const ElTableColumnType._(this.name);
+final class TableColumnType {
+  const TableColumnType._(this.name);
 
   /// 行号列：从 1 起显示展示序号，列宽按行数位数在底层自适应。
-  static const ElTableColumnType index = ElTableColumnType._('index');
+  static const TableColumnType index = TableColumnType._('index');
 
   /// 行选择列：表头三态 + 行复选框。
-  static const ElTableColumnType checkbox = ElTableColumnType._('checkbox');
+  static const TableColumnType checkbox = TableColumnType._('checkbox');
 
   /// 展开列：行详情展开/收起。
-  static const ElTableColumnType expanded = ElTableColumnType._('expanded');
+  static const TableColumnType expanded = TableColumnType._('expanded');
 
   /// 全部内置列类型，声明顺序即此处顺序。
-  static const List<ElTableColumnType> values = <ElTableColumnType>[index, checkbox, expanded];
+  static const List<TableColumnType> values = <TableColumnType>[index, checkbox, expanded];
 
   /// 类型标识，与 [values] 中的成员一一对应，也用于调试输出。
   final String name;
 
   @override
-  String toString() => 'ElTableColumnType.$name';
+  String toString() => 'TableColumnType.$name';
 }
 
 /// 多选表头的聚合状态。
-enum ElTableSelectionState {
+enum TableSelectionState {
   /// 没有任何可选行被选中。
   none,
 
@@ -90,11 +90,11 @@ enum ElTableSelectionState {
 
 /// 排序状态对象，事件层用它避免散落的列键和方向参数。
 @immutable
-class ElTableSort {
+class TableSort {
   /// 创建排序状态。
-  const ElTableSort({required this.columnKey, required this.ascending});
+  const TableSort({required this.columnKey, required this.ascending});
 
-  /// 排序列身份，通常来自 [ElTableColumn.key] 或 [ElTableColumn.prop]。
+  /// 排序列身份，通常来自 [TableColumn.key] 或 [TableColumn.prop]。
   final Object columnKey;
 
   /// true 表示升序，false 表示降序。
@@ -102,7 +102,7 @@ class ElTableSort {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is ElTableSort && other.columnKey == columnKey && other.ascending == ascending;
+      identical(this, other) || other is TableSort && other.columnKey == columnKey && other.ascending == ascending;
 
   @override
   int get hashCode => Object.hash(columnKey, ascending);
@@ -110,9 +110,9 @@ class ElTableSort {
 
 /// 标签列常用的值到展示配置映射，底层只保存配置不绑定具体视觉组件。
 @immutable
-class ElTableTagOption {
+class TableTagOption {
   /// 创建标签映射项。
-  const ElTableTagOption({required this.value, this.label, this.type, this.color, this.style, this.meta});
+  const TableTagOption({required this.value, this.label, this.type, this.color, this.style, this.meta});
 
   /// 与单元格原始值匹配的业务值。
   final Object? value;
@@ -135,7 +135,7 @@ class ElTableTagOption {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ElTableTagOption &&
+      other is TableTagOption &&
           other.value == value &&
           other.label == label &&
           other.type == type &&
@@ -149,9 +149,9 @@ class ElTableTagOption {
 
 /// 表格列配置对象；扩展靠 [type]、[slotBuilder]、[formatter] 与 [children] 完成。
 @immutable
-final class ElTableColumn {
+final class TableColumn {
   /// 创建列配置；不提供命名构造，避免把业务列类型锁死在底层包里。
-  const ElTableColumn({
+  const TableColumn({
     this.key,
     this.type,
     this.prop,
@@ -188,7 +188,7 @@ final class ElTableColumn {
   final Object? key;
 
   /// 内置列类型；null 表示普通数据列，按 prop / slotBuilder / formatter 渲染。
-  final ElTableColumnType? type;
+  final TableColumnType? type;
 
   /// 单元格取值字段，默认 Map 行会按它读取值。
   final String? prop;
@@ -206,7 +206,7 @@ final class ElTableColumn {
   final double? flex;
 
   /// 固定列方向；null 表示参与普通横向滚动区域。
-  final ElTableColumnFixed? fixed;
+  final TableColumnFixed? fixed;
 
   /// 是否参与表格可见列解析。
   final bool visible;
@@ -234,45 +234,45 @@ final class ElTableColumn {
 
   /// 按行动态生成的数据单元格附加样式，适合热力色、告警色等数据驱动外观；
   /// 这是列级单元格外观的唯一入口（列类型默认样式 → 本构建器 → 单元格实际样式）。
-  final ElTableCellStyleBuilder? cellStyleBuilder;
+  final TableCellStyleBuilder? cellStyleBuilder;
 
   /// 当前列表头单元格叠加到表格默认表头单元格样式之上的样式。
   final Style? headerStyle;
 
   /// 当前列表头内容构建器；优先于列类型的 headerBuilder 与 title。
-  final ElTableHeaderBuilder? headerBuilder;
+  final TableHeaderBuilder? headerBuilder;
 
   /// 普通列是否允许拖拽调宽，null 时跟随表格默认策略；内置列始终不可调宽。
   final bool? resizable;
 
   /// 当前行是否允许被本列选择；null 表示允许。
-  final ElTableRowPredicate? selectable;
+  final TableRowPredicate? selectable;
 
   /// 当前行是否允许被本列展开；null 表示允许。
-  final ElTableRowPredicate? expandable;
+  final TableRowPredicate? expandable;
 
   /// 序号列配置，允许上层决定起始值、偏移或展示规则。
   final Object? index;
 
   /// 单元格渲染函数；普通列用它接管单元格，expand 列用它构建展开详情，箭头仍由内置类型渲染。
-  final ElTableCellBuilder? slotBuilder;
+  final TableCellBuilder? slotBuilder;
 
   /// 单元格格式化函数，通常在默认数据列渲染前执行。
-  final ElTableCellFormatter? formatter;
+  final TableCellFormatter? formatter;
 
   /// 当前列的本地行比较器，本地排序优先使用它。
-  final Comparator<ElTableRow>? sorter;
+  final Comparator<TableRow>? sorter;
 
   /// 标签列选项，底层不绑定具体 Tag 组件。
-  final List<ElTableTagOption>? tagOptions;
+  final List<TableTagOption>? tagOptions;
 
   /// 子列配置，用于多级表头；布局时叶子列参与数据区域。
-  final List<ElTableColumn> children;
+  final List<TableColumn> children;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ElTableColumn &&
+      other is TableColumn &&
           other.key == key &&
           other.type == type &&
           other.prop == prop &&
@@ -330,16 +330,16 @@ final class ElTableColumn {
     slotBuilder,
     formatter,
     sorter,
-    Object.hashAll(tagOptions ?? const <ElTableTagOption>[]),
+    Object.hashAll(tagOptions ?? const <TableTagOption>[]),
     Object.hashAll(children),
   ]);
 }
 
 /// 表头单元格上下文，列类型通过它拿到 controller、列、位置和列身份。
 @immutable
-class ElTableHeaderCell {
+class TableHeaderCell {
   /// 创建表头单元格上下文。
-  const ElTableHeaderCell({
+  const TableHeaderCell({
     required this.controller,
     required this.column,
     required this.columnKey,
@@ -347,10 +347,10 @@ class ElTableHeaderCell {
   });
 
   /// 所属表格控制器。
-  final ElTableController controller;
+  final TableController controller;
 
   /// 当前列配置。
-  final ElTableColumn column;
+  final TableColumn column;
 
   /// 当前列稳定身份。
   final Object columnKey;
@@ -361,9 +361,9 @@ class ElTableHeaderCell {
 
 /// 完整表头单元格上下文，给上层皮肤保留默认实现、分组信息与排序命令。
 @immutable
-class ElTableHeaderCellScope {
+class TableHeaderCellScope {
   /// 创建完整表头单元格上下文。
-  const ElTableHeaderCellScope({
+  const TableHeaderCellScope({
     required this.header,
     required this.content,
     required this.defaultCell,
@@ -378,7 +378,7 @@ class ElTableHeaderCellScope {
   });
 
   /// 当前列、稳定身份与展示位置。
-  final ElTableHeaderCell header;
+  final TableHeaderCell header;
 
   /// 已解析的表头内容，不含默认排序指示图形。
   final Widget content;
@@ -413,9 +413,9 @@ class ElTableHeaderCellScope {
 
 /// 单元格上下文，列类型和事件通过它拿到行、列、位置和值。
 @immutable
-class ElTableCell {
+class TableCell {
   /// 创建单元格上下文。
-  const ElTableCell({
+  const TableCell({
     required this.controller,
     required this.row,
     required this.rowKey,
@@ -427,10 +427,10 @@ class ElTableCell {
   });
 
   /// 所属表格控制器。
-  final ElTableController controller;
+  final TableController controller;
 
   /// 原始业务行。
-  final ElTableRow row;
+  final TableRow row;
 
   /// 当前行稳定身份。
   final Object rowKey;
@@ -439,7 +439,7 @@ class ElTableCell {
   final int rowIndex;
 
   /// 当前列配置。
-  final ElTableColumn column;
+  final TableColumn column;
 
   /// 当前列稳定身份。
   final Object columnKey;
@@ -453,15 +453,15 @@ class ElTableCell {
 
 /// 展示行上下文，行事件与行样式通过它共享稳定身份和排序后的展示序号。
 @immutable
-class ElTableRowContext {
+class TableRowContext {
   /// 创建展示行上下文。
-  const ElTableRowContext({required this.controller, required this.row, required this.rowKey, required this.rowIndex});
+  const TableRowContext({required this.controller, required this.row, required this.rowKey, required this.rowIndex});
 
   /// 所属表格控制器。
-  final ElTableController controller;
+  final TableController controller;
 
   /// 原始业务行。
-  final ElTableRow row;
+  final TableRow row;
 
   /// 当前行稳定身份。
   final Object rowKey;
@@ -472,9 +472,9 @@ class ElTableRowContext {
 
 /// 合计单元格上下文，汇总函数可访问列身份与原始全量数据。
 @immutable
-class ElTableSummaryCell {
+class TableSummaryCell {
   /// 创建合计单元格上下文。
-  const ElTableSummaryCell({
+  const TableSummaryCell({
     required this.controller,
     required this.column,
     required this.columnKey,
@@ -483,10 +483,10 @@ class ElTableSummaryCell {
   });
 
   /// 所属表格控制器。
-  final ElTableController controller;
+  final TableController controller;
 
   /// 当前可见叶子列。
-  final ElTableColumn column;
+  final TableColumn column;
 
   /// 当前列稳定身份。
   final Object columnKey;
@@ -495,5 +495,5 @@ class ElTableSummaryCell {
   final int columnIndex;
 
   /// controller 中未经固定行拆分与本地排序的完整数据。
-  final List<ElTableRow> data;
+  final List<TableRow> data;
 }

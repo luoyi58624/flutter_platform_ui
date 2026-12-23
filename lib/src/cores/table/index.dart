@@ -34,29 +34,29 @@ import 'style.dart';
 
 export 'column.dart'
     show
-        ElTableColumn,
-        ElTableColumnType,
-        ElTableRow,
-        ElTableRowPredicate,
-        ElTableCellFormatter,
-        ElTableHeaderBuilder,
-        ElTableHeaderCellBuilder,
-        ElTableCellBuilder,
-        ElTableCellStyleBuilder,
-        ElTableEmptyBuilder,
-        ElTableRowStyleBuilder,
-        ElTableSummaryCellBuilder,
-        ElTableColumnFixed,
-        ElTableSelectionState,
-        ElTableSort,
-        ElTableTagOption,
-        ElTableHeaderCell,
-        ElTableHeaderCellScope,
-        ElTableCell,
-        ElTableRowContext,
-        ElTableSummaryCell;
-export 'style.dart' show ElTableStyle;
-export 'event.dart' show ElTableEvent, ElTableSelectionChange;
+        TableColumn,
+        TableColumnType,
+        TableRow,
+        TableRowPredicate,
+        TableCellFormatter,
+        TableHeaderBuilder,
+        TableHeaderCellBuilder,
+        TableCellBuilder,
+        TableCellStyleBuilder,
+        TableEmptyBuilder,
+        TableRowStyleBuilder,
+        TableSummaryCellBuilder,
+        TableColumnFixed,
+        TableSelectionState,
+        TableSort,
+        TableTagOption,
+        TableHeaderCell,
+        TableHeaderCellScope,
+        TableCell,
+        TableRowContext,
+        TableSummaryCell;
+export 'style.dart' show TableStyle;
+export 'event.dart' show TableEvent, TableSelectionChange;
 
 part 'cache.dart';
 part 'cells.dart';
@@ -68,14 +68,14 @@ part 'viewport.dart';
 // 表格库的分工：
 //
 // - column.dart   列配置与各类上下文（独立库，公共入口整文件导出）
-// - table_controller    数据、列、运行状态与命令（ElTableController）
-// - table_style         外观（ElTableStyle）
-// - table_event         用户交互事件（ElTableEvent）
-// - table_view          装配：把 controller 状态投影成表头行 / 数据行 / 合计行（ElTableView）
+// - table_controller    数据、列、运行状态与命令（TableController）
+// - table_style         外观（TableStyle）
+// - table_event         用户交互事件（TableEvent）
+// - table_view          装配：把 controller 状态投影成表头行 / 数据行 / 合计行（Table）
 // - table_cells         表头与数据单元格、内置控件的构建
 // - table_viewport      唯一的双轴视口：纵向只挂载视口内的行，行内横向只挂载视口内的列
 // - table_sort / table_cache  稳定排序与配置持久化
 
 /// 序号列自定义值生成器，适合分页偏移或业务序号。
 
-typedef _TableIndexBuilder = Object? Function(ElTableCell cell);
+typedef _TableIndexBuilder = Object? Function(TableCell cell);

@@ -6,8 +6,8 @@ part of 'style.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$ElTableStyle {
-  ElTableStyle copyWith({
+mixin _$TableStyle {
+  TableStyle copyWith({
     Object? height = $absent,
     Object? rowHeight = $absent,
     Object? autoRowHeight = $absent,
@@ -52,8 +52,8 @@ mixin _$ElTableStyle {
     Object? resize = $absent,
     Object? rowResize = $absent,
   }) {
-    final $self = this as ElTableStyle;
-    return ElTableStyle(
+    final $self = this as TableStyle;
+    return TableStyle(
       height: identical(height, $absent) ? $self.height : (height as num?)?.toDouble(),
       rowHeight: identical(rowHeight, $absent) ? $self.rowHeight : (rowHeight! as num).toDouble(),
       autoRowHeight: identical(autoRowHeight, $absent) ? $self.autoRowHeight : autoRowHeight! as bool,

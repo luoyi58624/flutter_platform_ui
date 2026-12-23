@@ -1,4 +1,4 @@
-# ElTableView
+# Table
 
 行内操作由应用通过 `Div` 和 `Event` 组合。
 
@@ -6,9 +6,9 @@
 
 | API | 职责 |
 | --- | --- |
-| ElTableController | 数据、列、选择 / 排序 / 展开等运行状态与全部命令，也承载表头、空态、合计等内容构建器 |
-| ElTableStyle | 外观与尺寸，包括表格高度、行高、网格线和各结构面的样式 |
-| ElTableView | 把前两者画出来，只接收 `controller`、`style`、`event` 三个参数；`event` 是 ElTableEvent，接收用户交互 |
+| TableController | 数据、列、选择 / 排序 / 展开等运行状态与全部命令，也承载表头、空态、合计等内容构建器 |
+| TableStyle | 外观与尺寸，包括表格高度、行高、网格线和各结构面的样式 |
+| Table | 把前两者画出来，只接收 `controller`、`style`、`event` 三个参数；`event` 是 TableEvent，接收用户交互 |
 
 外部控制器长期持有，先卸载表格再 dispose。
 
@@ -19,24 +19,24 @@
 ## 数据、列与单元格
 
 ```dart
-final controller = ElTableController(
+final controller = TableController(
   rowKey: 'id',
   data: [{'id': 1, 'name': 'Alice', 'score': 95}],
   columns: [
-    ElTableColumn(type: ElTableColumnType.index, title: '序号'),
-    ElTableColumn(prop: 'name', title: '姓名', width: 140, fixed: ElTableColumnFixed.left),
-    ElTableColumn(
+    TableColumn(type: TableColumnType.index, title: '序号'),
+    TableColumn(prop: 'name', title: '姓名', width: 140, fixed: TableColumnFixed.left),
+    TableColumn(
       prop: 'score', title: '得分', sort: true,
       formatter: (value, cell) => '$value 分',
       cellStyleBuilder: (cell) => const Style(color: Color(0xff2196f3)),
     ),
-    ElTableColumn(
+    TableColumn(
       key: 'actions', title: '操作',
       slotBuilder: (_, cell) => Div(event: Event(onTap: (_) {}), child: '查看 ${cell.row['name']}'),
     ),
   ],
 );
-ElTableView(controller: controller, style: const ElTableStyle(height: 320));
+Table(controller: controller, style: const TableStyle(height: 320));
 ```
 
 | 列配置 | 说明 |
@@ -51,27 +51,27 @@ ElTableView(controller: controller, style: const ElTableStyle(height: 320));
 
 rowKey 需要对应唯一稳定值；需要选择、展开、重排数据时不要用临时下标作为业务身份。
 
-`ElTableStyle.height` 给定表格高度，表头、固定行与合计行钉在两端，数据行在中间滚动。不传时按内容高度排版：父级给了高度上限就最多占到上限、超出部分滚动；父级高度无界（例如放在纵向滚动容器里）时全部数据行依次排开，此时不做行虚拟化。
+`TableStyle.height` 给定表格高度，表头、固定行与合计行钉在两端，数据行在中间滚动。不传时按内容高度排版：父级给了高度上限就最多占到上限、超出部分滚动；父级高度无界（例如放在纵向滚动容器里）时全部数据行依次排开，此时不做行虚拟化。
 
 ## 选择、当前行与展开
 
 ```dart
-final controller = ElTableController(
+final controller = TableController(
   rowKey: 'id',
   data: [{'id': 1, 'name': 'Alice'}],
   columns: [
-    ElTableColumn(type: ElTableColumnType.checkbox, selectable: (row) => row['id'] != 0),
-    ElTableColumn(
-      type: ElTableColumnType.expanded,
+    TableColumn(type: TableColumnType.checkbox, selectable: (row) => row['id'] != 0),
+    TableColumn(
+      type: TableColumnType.expanded,
       slotBuilder: (_, cell) => Text('详情：${cell.row['name']}'),
     ),
-    ElTableColumn(prop: 'name', title: '姓名'),
+    TableColumn(prop: 'name', title: '姓名'),
   ],
 );
-ElTableView(
+Table(
   controller: controller,
-  style: const ElTableStyle(height: 240),
-  event: ElTableEvent(
+  style: const TableStyle(height: 240),
+  event: TableEvent(
     onSelectionChanged: (_) => debugPrint('${controller.selectedRowKeys}'),
     onExpansionChanged: (row, expanded) => debugPrint('$expanded'),
     onRowTap: (row) => debugPrint('${row.rowKey}'),
@@ -90,22 +90,22 @@ Div(event: Event(onTap: (_) => controller.selectAll()), child: '全选');
 | expand / collapse / toggleExpansion / collapseAll | 展开操作；expandedRowKeys / expandedRows 读写集合 |
 | scrollTo(rowKey) | 把业务行滚到数据区域顶部，返回是否成功 |
 
-checkbox 列的 selectable、expanded 列的 expandable 控制每行是否允许操作。ElTableEvent 里都是用户交互事件；程序化操作后监听 controller 获取变化。onCurrentChanged、onRowDoubleTap、onRowSecondaryTap、onCellTap 分别接当前行、双击、右键和单元格事件。
+checkbox 列的 selectable、expanded 列的 expandable 控制每行是否允许操作。TableEvent 里都是用户交互事件；程序化操作后监听 controller 获取变化。onCurrentChanged、onRowDoubleTap、onRowSecondaryTap、onCellTap 分别接当前行、双击、右键和单元格事件。
 
 给 `controller.focusNode` 一个焦点节点后，表格进入键盘遍历：方向键、Home / End、翻页键按展示顺序移动当前行并把它滚进视口。
 
 ## 排序与远程数据
 
 ```dart
-final controller = ElTableController(
+final controller = TableController(
   rowKey: 'id', localSort: false,
   data: [{'id': 1, 'name': 'Alice'}],
-  columns: [ElTableColumn(prop: 'name', title: '姓名', sort: true, sortField: 'user_name')],
+  columns: [TableColumn(prop: 'name', title: '姓名', sort: true, sortField: 'user_name')],
 );
-ElTableView(
+Table(
   controller: controller,
-  style: const ElTableStyle(height: 240),
-  event: ElTableEvent(
+  style: const TableStyle(height: 240),
+  event: TableEvent(
     onSort: (sort) {
       // 用 sort.columnKey / ascending 请求服务端，再替换 controller.data。
     },
@@ -119,16 +119,16 @@ ElTableView(
 ## 配置更新与尺寸持久化
 
 ```dart
-final controller = ElTableController(
+final controller = TableController(
   id: 'users', cacheEnabled: true, rowKey: 'id',
   data: [{'id': 1, 'name': 'Alice'}],
-  columns: [ElTableColumn(prop: 'name', title: '姓名', resizable: true)],
+  columns: [TableColumn(prop: 'name', title: '姓名', resizable: true)],
   columnReorderable: true,
 );
 controller.data = [...controller.data, {'id': 2, 'name': 'Bob'}];
 controller.setColumnWidth('name', 180);
 controller.setRowHeight(1, 48);
-ElTableView(controller: controller, style: const ElTableStyle(height: 320));
+Table(controller: controller, style: const TableStyle(height: 320));
 ```
 
 - data、columns 用新集合替换，或用 update 批量更新；不要直接修改只读配置集合。
@@ -136,9 +136,9 @@ ElTableView(controller: controller, style: const ElTableStyle(height: 320));
 - setColumnWidth / resetColumnWidth / clearColumnWidths；setRowHeight / resetRowHeight / clearRowHeights 管理尺寸，rowResizable 开启行高拖动，columnReorderable 开启表头拖拽换序。
 - showHeader、emptyBuilder、pinnedRowKeys、summaryBuilder、rowStyleBuilder、headerCellBuilder 分别控制表头、空态、固定行、合计、行样式与完整表头单元格。
 - id + cacheEnabled 启用配置缓存，使用项目 ElStorage 配置；clearCachedConfiguration 清除当前表缓存。
-- 用户拖动事件为 ElTableEvent 的 onColumnOrderChanged / onColumnWidthsChanged / onRowHeightsChanged，都在拖动结束时触发一次。
+- 用户拖动事件为 TableEvent 的 onColumnOrderChanged / onColumnWidthsChanged / onRowHeightsChanged，都在拖动结束时触发一次。
 
-通过 `ElTableView.style` 传入 `ElTableStyle` 配置外观，也可以在自己的 Widget 中按主题构建样式后传入；基于一份预设做局部调整用 `copyWith`，例如 `style.copyWith(height: 320, stripe: true)`。`autoRowHeight` 让数据行按单元格内容自动增高，开启后每个可见行会挂载全部列。
+通过 `Table.style` 传入 `TableStyle` 配置外观，也可以在自己的 Widget 中按主题构建样式后传入；基于一份预设做局部调整用 `copyWith`，例如 `style.copyWith(height: 320, stripe: true)`。`autoRowHeight` 让数据行按单元格内容自动增高，开启后每个可见行会挂载全部列。
 
 ## 相关测试
 

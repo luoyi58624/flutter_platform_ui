@@ -1,10 +1,10 @@
 part of 'index.dart';
 
 /// 一次排序同时得出稳定的升序与降序：等值行在两个方向上都保持输入顺序。
-typedef _TableSortOrders = ({List<ElTableRow> ascending, List<ElTableRow> descending});
+typedef _TableSortOrders = ({List<TableRow> ascending, List<TableRow> descending});
 
 /// 按 [plan] 对 [rows] 排序；列声明了 sorter 就用它比较整行，否则比较单元格值。
-_TableSortOrders _sortTableRows(List<ElTableRow> rows, _TableColumnPlan plan) {
+_TableSortOrders _sortTableRows(List<TableRow> rows, _TableColumnPlan plan) {
   final sorter = plan.column.sorter;
   // 单元格值只读取一次，比较过程中不再反复取值。
   final values = sorter == null ? [for (final row in rows) plan.valueOf(row)] : const <Object?>[];
@@ -19,7 +19,7 @@ _TableSortOrders _sortTableRows(List<ElTableRow> rows, _TableColumnPlan plan) {
   final ascending = [for (final index in order) rows[index]];
 
   // 降序只翻转值组的先后，组内仍是输入顺序。
-  final descending = <ElTableRow>[];
+  final descending = <TableRow>[];
   var end = order.length;
   while (end > 0) {
     var start = end - 1;
