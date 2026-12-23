@@ -1,33 +1,28 @@
 part of '../popup.dart';
 
-// 仅指针模式接管菜单链、焦点和全局关闭路由。
+/// 仅指针模式接管焦点和全局关闭路由。父子关系由 PopupState 统一维护。
 class _PointerBehavior {
   _PointerBehavior(this.owner);
   final PopupState owner;
   final _focus = FocusScopeNode();
-  final _branch = MenuBranch();
-  late final _dismiss = MenuPointerDismiss(owner.close, _focusOutside);
-  MenuScope? parent;
+  late final _dismiss = _PointerDismiss(owner.close, _focusOutside);
   FocusNode? _previousFocus;
   bool _holdingFocus = false;
   PointerDownEvent? _down;
   Offset _hoverPoint = Offset.zero;
 
-  MenuPointerDismiss get _pointerDismiss => parent?.pointerDismiss ?? _dismiss;
-
   bool beforeOpen() {
     if (!owner.isOpen) {
-      _previousFocus = MenuPointerDismiss.focusOutside;
+      _previousFocus = _PointerDismiss.focusOutside;
+      final parent = owner._pointerParent;
       if (parent == null) {
         if (!_dismiss.activate()) return false;
       } else {
-        parent!.branch
-          ..activate(owner.close)
-          ..attach(_dismissNow);
+        parent._closePointerBranches();
       }
     }
     _stopHoldingFocus();
-    if (_down case final event?) _pointerDismiss.markInside(event);
+    if (_down case final event?) owner._pointerDismiss?.markInside(event);
     return true;
   }
 
@@ -37,8 +32,6 @@ class _PointerBehavior {
 
   void afterClose() {
     _dismiss.stopListening();
-    _branch.dismissChildren();
-    parent?.branch.remove(owner.close);
     // 保留当前行的焦点样式，但必须在按键送达焦点行之前拦截，避免再次执行命令。
     if (_focus.hasFocus && !_holdingFocus) {
       _holdingFocus = true;
@@ -62,35 +55,20 @@ class _PointerBehavior {
     _previousFocus = null;
   }
 
-  void _dismissNow() => owner.close(immediate: true);
   FocusNode? _focusOutside() => _focus.hasFocus ? _previousFocus : FocusManager.instance.primaryFocus;
-  void _closeChain() {
-    owner.close();
-    parent?.close();
-  }
 
   Widget panel(_Panel panel, bool enabled, Widget child) {
     // 同一焦点域只属于当前面板，旧坐标退场中的面板不再持有交互资源。
     if (panel != owner._active) return child;
-    return MenuScope(
-      groupId: parent?.groupId ?? owner,
-      close: _closeChain,
-      branch: _branch,
-      pointerDismiss: _pointerDismiss,
-      child: CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): owner.close},
-        child: FocusScope(node: _focus, autofocus: enabled, descendantsAreTraversable: enabled, child: child),
-      ),
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): owner.close},
+      child: FocusScope(node: _focus, autofocus: enabled, descendantsAreTraversable: enabled, child: child),
     );
   }
 
   void dispose() {
     _stopHoldingFocus();
     _dismiss.deactivate();
-    parent?.branch
-      ?..remove(owner.close)
-      ..detach(_dismissNow);
-    _branch.dismissChildren();
     _focus.dispose();
   }
 }

@@ -16,12 +16,12 @@ import '../selection/core/boundary.dart' show SelectionBarrier;
 import 'geometry.dart' show PopupGeometry;
 import 'hover_intent.dart' show HoverIntent, HoverIntentMachine;
 import 'long_press_intent.dart' show LongPressIntent;
-import 'menu_scope.dart';
 import 'transition/index.dart' show PopupExitFollower, PopupTransition, PopupLayoutTiming;
 
 part './internal/back.dart';
 part './internal/overlay_layout.dart';
 part './internal/pointer.dart';
+part './internal/pointer_scope.dart';
 part './internal/trigger.dart';
 
 /// 元素与指针弹窗共用的自动触发方式。
@@ -173,6 +173,9 @@ class Popup extends StatefulWidget {
   }) : _pointer = false;
 
   /// 根据触发时的全局坐标定位，不读取或跟随 child 的位置和尺寸。
+  ///
+  /// 同一时刻只保留一组活动的指针弹窗。同级指针弹窗互斥，嵌套的元素弹窗
+  /// 不参与互斥，但面板内的按下和滚动仍算整组内部操作。
   const Popup.pointer({
     super.key,
     required this.child,
@@ -243,7 +246,7 @@ class Popup extends StatefulWidget {
   /// [triggers] 包含 [PopupTrigger.longPress] 时的输入设备、识别条件和自动关闭行为。
   final LongPressIntent longPressIntent;
 
-  /// 元素模式额外的关闭时机。指针模式使用菜单自身的关闭规则。
+  /// 元素模式额外的关闭时机。指针模式在整组面板外按下或滚动时关闭。
   final Set<PopupDismiss> dismissOn;
 
   /// 打开前确认；指针模式提供全局位置，元素模式为 null。返回 false 取消打开。
@@ -486,8 +489,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
       _parent = parent;
       if (_panels.isNotEmpty) _parent?._children.add(this);
     }
-    _pointer?.parent = MenuScope.maybeOf(context);
-    // 仅刷新打开的面板。退场保留原内容，避免关闭回调清空菜单数据时焦点行提前卸载。
+    // 仅刷新打开的面板。退场保留原内容，避免关闭回调清空数据时焦点控件提前卸载。
     final active = _active;
     if (_open && active != null) {
       active.content = null;
@@ -551,12 +553,12 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
       positionBuilder: config.positionBuilder,
       followTarget: !config._pointer && panel.target == null && config.positionBuilder == null,
       onResolved: (geometry) => panel.resolve(geometry, media),
-      builder: (context, geometry) => _PopupScope(
+      builder: (_, geometry) => _PopupScope(
         state: this,
         animation: panel.animation.view,
         geometry: geometry,
         position: panel.position,
-        child: _content(context, panel),
+        child: _content(panel),
       ),
     );
   }
@@ -583,12 +585,11 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     );
   }
 
-  Widget _content(BuildContext context, _Panel panel) {
+  Widget _content(_Panel panel) {
     final active = panel == _active;
     final interactive = active && _open;
     if (active) panel.configuration = widget;
     final config = panel.configuration;
-    final dismiss = _pointer?._pointerDismiss ?? MenuScope.maybeOf(context)?.pointerDismiss;
     Widget content = panel.content ??= _buildPanel(panel);
     if (config._pointer) {
       content = _pointer!.panel(panel, interactive, content);
@@ -619,7 +620,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
         child: Div(
           key: panel.key,
           semantics: Semantics(exclude: !interactive),
-          event: interactive ? _panelEvent(dismiss) : null,
+          event: interactive ? _panelEvent(_pointerDismiss) : null,
           child: content,
         ),
       ),

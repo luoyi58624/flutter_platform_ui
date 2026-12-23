@@ -151,7 +151,7 @@ extension _PopupTriggers on PopupState {
     );
   }
 
-  Event? _panelEvent(MenuPointerDismiss? dismiss) {
+  Event? _panelEvent(_PointerDismiss? dismiss) {
     final hover = widget.triggers.contains(PopupTrigger.hover) && widget.hoverIntent.enterable;
     final escape = widget.dismissOn.contains(PopupDismiss.escape);
     final timed = _openedBy == .longPress && widget.longPressIntent.showDuration != null;
@@ -160,7 +160,7 @@ extension _PopupTriggers on PopupState {
     if (!hover && !keepOnHover && !keepOnPress && !escape && dismiss == null) return null;
     return Event(
       onKeyDown: escape ? _onKeyDown : null,
-      // 菜单与子弹窗共享命中记录，滚动仍由面板内的滚动组件处理。
+      // 指针弹窗与所有子层共享命中记录，滚动仍由面板内的滚动组件处理。
       onPointerDown: dismiss == null && !keepOnPress
           ? null
           : (event) {

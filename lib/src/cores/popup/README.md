@@ -1,6 +1,6 @@
 # Popup
 
-从 `package:el_flutter/views.dart` 导入 `Popup`、`PopupState`、`PopupTransition`、`PopupPlacement`、`PopupGeometry`、`PopupTrigger`、`PopupDismiss`、`HoverIntent`、`LongPressIntent`。
+从 `package:base_ui/base_ui.dart` 导入 `Popup`、`PopupState`、`PopupTransition`、`PopupPlacement`、`PopupGeometry`、`PopupTrigger`、`PopupDismiss`、`HoverIntent`、`LongPressIntent`。
 
 ## 统一内容与操作入口
 
@@ -19,7 +19,7 @@ Popup.pointer(child: target, builder: buildContent);
 - `toggle(position: ...)`：打开时需要满足所属模式的坐标要求，关闭时无需坐标。
 - `isOpen`：退场开始即为 false，不代表内容已经完成移除。
 
-需要关闭整组菜单时，由菜单逻辑持有根层入口；of 始终表示最近一层。
+嵌套时，`Popup.of(context).close()` 只关闭最近一层及其子层。原先调用 `MenuScope` 的 `close` 关闭整组的代码，改为给根弹窗设置 `GlobalKey<PopupState>`，再调用 `rootKey.currentState?.close()`。只需要关闭回调时，也可以在根面板的 `builder` 中取得 `Popup.of(context).close` 并传给后代。
 
 ## 系统返回
 
@@ -133,9 +133,13 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 
 `Popup.pointer` 和 `ContextMenu` 默认紧贴指针。`offset` 的两个分量独立跟随展开方向，正值向外，负值反向。例如 `Offset(6, 0)` 在向左展开时左移 6，向右展开时右移 6，垂直位置不变。`viewportPadding` 单独控制菜单与可用视口四边的最小间距。
 
-事件复用 Div / Event，遵守 preventDefault，接管后停止传播。打开事件不会把自身关闭。在菜单或子弹窗内按下、使用滚轮或触控板滚动时保持打开。在菜单外按下、使用滚轮或开始触控板滚动时关闭。Esc 仍可关闭菜单。复用唯一活动菜单链及焦点恢复机制。
+事件复用 Div / Event，遵守 preventDefault，接管后停止传播。打开事件不会把自身关闭。
 
-关闭时立即停止交互，当前菜单项的焦点高亮随面板一起退场。面板移除时，只有焦点仍在菜单内才归还给原控件；退场期间已聚焦的其他控件不会被打断。
+同一时刻只保留一组活动的指针弹窗。共享最近一个指针祖先的弹窗互斥，即使中间隔着普通元素弹窗，打开新分支也只收起旧的指针分支，不关闭中间的元素弹窗。
+
+整组共用一次外部事件监听。在任意一层面板内按下、使用滚轮或触控板滚动均保持打开；在外部执行上述操作则关闭根层。Esc 关闭当前指针弹窗。
+
+关闭时立即停止交互，焦点高亮随面板一起退场。面板移除时，只有焦点仍在面板内才归还给原控件；退场期间已聚焦的其他控件不会被打断。
 
 元素模式不创建指针模式的焦点域或全局关闭路由。两种模式都在首次需要悬停时创建状态机。同一 key 切换构造时先销毁旧模式的面板及资源。
 
