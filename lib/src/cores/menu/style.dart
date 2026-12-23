@@ -94,7 +94,8 @@ class MenuStyle with _$MenuStyle {
   /// [MenuSlotPolicy.hidden] 只隐藏提示，不影响外接键盘触发命令。
   final MenuSlotPolicy? shortcutPolicy;
 
-  /// 子菜单相对父行的偏移，水平负值表示向内覆盖父菜单边缘。
+  /// 桌面级联子菜单相对父行的偏移，水平负值表示向内覆盖父菜单边缘。
+  /// 触屏子菜单居中覆盖触发行，不使用该偏移。
   final Offset? submenuOffset;
 
   /// 有子菜单且未设置后缀时使用的图标。

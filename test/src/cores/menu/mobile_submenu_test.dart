@@ -1,0 +1,191 @@
+import 'package:base_ui/base_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const phones = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
+  final menus = find.byType(Menu);
+  Finder label(String title) => find.byWidgetPredicate((w) => w is Text && w.data == title);
+  Finder row(String title) => find
+      .ancestor(of: label(title), matching: find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null))
+      .first;
+
+  Future<void> open(WidgetTester tester, List<MenuItem> items, {Offset at = const Offset(100, 80)}) async {
+    final popup = GlobalKey<PopupState>();
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        home: ContextMenu(
+          popupKey: popup,
+          menus: items,
+          viewportPadding: const EdgeInsets.all(12),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    popup.currentState!.open(position: at);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('子菜单从触发行向下覆盖，父菜单同步后退，点击露出的父项只返回', (tester) async {
+    var calls = 0;
+    await open(tester, [
+      MenuItem(title: '打开', onPressed: () => calls++),
+      const MenuItem(
+        title: '打开方式',
+        children: [
+          MenuItem(title: '预览'),
+          MenuItem(title: '编辑器'),
+        ],
+      ),
+    ]);
+    final trigger = tester.getRect(row('打开方式'));
+    final parent = tester.getTopLeft(row('打开'));
+    await tester.tap(label('打开方式'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    final halfway = tester.getTopLeft(row('打开'));
+    expect(halfway.dx, greaterThan(parent.dx));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(row('打开')).dx, greaterThan(halfway.dx));
+    final child = tester.getRect(menus.last);
+    expect(child.top, closeTo(trigger.top, .01));
+    expect(child.center.dx, closeTo(trigger.center.dx, .01));
+    await tester.tapAt(tester.getCenter(label('打开')));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    expect(menus, findsOneWidget);
+    expect(tester.getTopLeft(row('打开')), parent);
+    await tester.tap(label('打开'));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(menus, findsNothing);
+  }, variant: phones);
+
+  testWidgets('靠近右下角时向上展开并遵守边距，点边距只返回一层', (tester) async {
+    await open(tester, const [
+      MenuItem(title: '打开'),
+      MenuItem(
+        title: '更多',
+        submenuStyle: MenuStyle(style: Style(width: 210)),
+        children: [
+          MenuItem(title: '预览'),
+          MenuItem(title: '编辑器'),
+          MenuItem(title: '其他'),
+        ],
+      ),
+    ], at: const Offset(788, 588));
+    final trigger = tester.getRect(row('更多'));
+    await tester.tap(label('更多'));
+    await tester.pumpAndSettle();
+    final child = tester.getRect(menus.last);
+    expect(child.bottom, closeTo(trigger.bottom, .01));
+    expect(child.right, closeTo(788, .01));
+    await tester.tapAt(const Offset(795, 595));
+    await tester.pumpAndSettle();
+    expect(menus, findsOneWidget);
+    await tester.tapAt(const Offset(795, 595));
+    await tester.pumpAndSettle();
+    expect(menus, findsNothing);
+  }, variant: phones);
+
+  testWidgets('多层菜单按外部、系统返回和 Esc 均只退出最上层', (tester) async {
+    await open(tester, const [
+      MenuItem(
+        title: '打开方式',
+        children: [
+          MenuItem(
+            title: '其他',
+            children: [MenuItem(title: '选择应用')],
+          ),
+        ],
+      ),
+    ]);
+    await tester.tap(label('打开方式'));
+    await tester.pumpAndSettle();
+    for (final back in [
+      () => tester.tapAt(const Offset(20, 20)),
+      tester.binding.handlePopRoute,
+      () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+    ]) {
+      await tester.tap(label('其他'));
+      await tester.pumpAndSettle();
+      expect(menus, findsNWidgets(3));
+      await back();
+      await tester.pumpAndSettle();
+      expect(menus, findsNWidgets(2));
+      expect(label('选择应用'), findsNothing);
+    }
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(menus, findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('触屏设备外接鼠标移入分支不自动展开，按回车仍能进入子菜单', (tester) async {
+    await open(tester, const [
+      MenuItem(
+        title: '更多',
+        children: [MenuItem(title: '选项')],
+      ),
+    ]);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(label('更多')));
+    await tester.pump(Menu.defaultHoverIntent.openDelay);
+    await tester.pumpAndSettle();
+    expect(menus, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(label('选项'), findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('长列表返回后保留原滚动位置', (tester) async {
+    await open(tester, [
+      for (var i = 0; i < 20; i++) MenuItem(title: '命令 $i'),
+      const MenuItem(
+        title: '更多',
+        children: [MenuItem(title: '选项')],
+      ),
+    ]);
+    await tester.drag(find.byType(Scroll), const Offset(0, -420));
+    await tester.pumpAndSettle();
+    final before = tester.getCenter(label('更多'));
+    await tester.tap(label('更多'));
+    await tester.pumpAndSettle();
+    expect(label('选项'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(menus, findsOneWidget);
+    expect(tester.getCenter(label('更多')), before);
+  }, variant: phones);
+
+  testWidgets('子菜单禁用项不会触发返回，减少动态效果时开合立即完成', (tester) async {
+    tester.binding.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await open(tester, const [
+      MenuItem(
+        title: '更多',
+        children: [
+          MenuItem(title: '不可用', disabled: true),
+          MenuItem(title: '其他'),
+        ],
+      ),
+    ]);
+    final before = tester.getTopLeft(row('更多'));
+    await tester.tap(label('更多'));
+    await tester.pump();
+    expect(tester.getTopLeft(row('更多')).dx, greaterThan(before.dx));
+    await tester.tapAt(tester.getCenter(label('不可用')));
+    await tester.pumpAndSettle();
+    expect(menus, findsNWidgets(2));
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump();
+    expect(menus, findsOneWidget);
+    expect(tester.getTopLeft(row('更多')), before);
+  }, variant: phones);
+}

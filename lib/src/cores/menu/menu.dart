@@ -2,6 +2,7 @@ import 'dart:async' show Timer;
 import 'dart:math' show max, min;
 import 'dart:ui' show SemanticsRole;
 
+import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
@@ -11,12 +12,24 @@ import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
 import '../../widgets/touch_action.dart' show TouchAction, TouchActionScope;
 import '../div/index.dart'
-    show Dimension, Event, EventConfig, PointerEventDetails, RenderDiv, Semantics, Style, Div, ThemeModeProvider;
-import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState;
+    show
+        Dimension,
+        Event,
+        EventConfig,
+        PointerEventDetails,
+        RenderDiv,
+        Semantics,
+        Style,
+        Div,
+        ThemeModeProvider,
+        Transform;
+import '../popup/index.dart' show HoverIntent, HoverIntentMachine, Popup, PopupDismiss, PopupState, PopupTransition;
 import '../scroll/index.dart' show Scroll;
 import '../text/index.dart' show Text;
 import 'shortcut.dart';
 import 'style.dart';
+
+part 'mobile_submenu.dart';
 
 /// 解析菜单样式，供右键或长按菜单及选区命令菜单复用。
 typedef MenuStyleBuilder = MenuStyle Function(BuildContext context);
@@ -93,6 +106,7 @@ class MenuItem {
 ///
 /// 触屏下可从一行按住滑到另一行，松手执行，移出后松手取消。
 /// 列表可滚动时，直接拖动只滚动；长按后滑选，靠近边缘可自动滚动。
+/// 触屏子菜单从触发行向上或向下展开，点子菜单外逐层返回；桌面子菜单向两侧级联。
 class Menu extends StatefulWidget {
   const Menu({
     super.key,
@@ -152,7 +166,7 @@ class _MenuState extends State<Menu> {
   late final _popup = GlobalKey<PopupState>();
   ScrollController? _touchScroll;
   FocusScopeNode? _nextScope;
-  ({int index, FocusNode anchor, double dy})? _open;
+  ({int index, FocusNode anchor, Rect row})? _open;
   ({int index, HoverIntentMachine intent})? _hover;
   Timer? _expiry;
   int? _dismissedPointer;
@@ -302,12 +316,14 @@ class _MenuState extends State<Menu> {
     return Div(
       semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menu),
       style: panel,
-      event: Event(
-        onPointerEnter: (_) {
-          if (widget.hoverIntent.enterable) widget._parent?._hover?.intent.pointerEntered(open: false);
-        },
-        onPointerExit: (e) => _leavePanel(e.globalPosition),
-      ),
+      event: touch
+          ? null
+          : Event(
+              onPointerEnter: (_) {
+                if (widget.hoverIntent.enterable) widget._parent?._hover?.intent.pointerEntered(open: false);
+              },
+              onPointerExit: (e) => _leavePanel(e.globalPosition),
+            ),
       child: _MenuLayout(
         fillWidth: Dimension.parse(style.style?.width) != null,
         minShortcutWidth: style.minShortcutWidth ?? 0,
@@ -361,18 +377,17 @@ class _MenuState extends State<Menu> {
     if (!row.mounted || Popup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
       // 通过行本身取锚点，语义点击时该行可能还没有焦点。
-      final anchor = (row.findRenderObject() as RenderDiv).eventFocus!.node;
-      // 触屏首行的命中框包含顶部留白。按行内容而非扩展后的命中框对齐子面板。
-      final direction = Directionality.of(context);
-      final padding = _style.style?.padding;
-      final parentTop = index == 0 && _touch ? padding?.resolve(direction).top ?? 0 : 0;
-      final childTop = (widget.items[index].submenuStyle?.style?.padding ?? padding)?.resolve(direction).top ?? 0;
-      final dy = anchor.rect.top - anchor.nearestScope!.rect.top + parentTop - childTop;
+      final render = row.findRenderObject() as RenderDiv;
+      final anchor = render.eventFocus!.node;
+      // 使用面板内坐标，保留列表滚动距离，不把外层的进场缩放重复计入锚点。
+      final panel = anchor.nearestScope!.context!.findRenderObject()!;
+      final rect = render.localToGlobal(Offset.zero, ancestor: panel) & render.size;
       _nextScope ??= FocusScopeNode();
-      setState(() => _open = (index: index, anchor: anchor, dy: dy));
+      setState(() => _open = (index: index, anchor: anchor, row: rect));
       _popup.currentState!.open();
     }
-    if (!enter) return;
+    // 触屏只让最上层接收键盘返回，不依赖焦点绘制按压态。
+    if (!enter && (!_touch || !_root.widget.autofocus)) return;
     await WidgetsBinding.instance.endOfFrame;
     if (mounted && _open?.index == index) _nextScope?.traversalDescendants.firstOrNull?.requestFocus();
   }
@@ -503,7 +518,7 @@ class _MenuState extends State<Menu> {
       );
     }
 
-    if (item.disabled && _open != null) {
+    if (!touch && item.disabled && _open != null) {
       return Div(
         event: Event(
           onPointerEnter: (e) {
@@ -538,21 +553,45 @@ class _MenuState extends State<Menu> {
       );
     }
     if (!widget.items.any((item) => !item.disabled && item.children.isNotEmpty)) return panel;
+    final open = _open;
+    final item = open == null ? null : widget.items[open.index];
+    Widget submenu(BuildContext context) => Menu._submenu(item!, this);
+    void onOpenChanged(bool visible) {
+      if (visible) return;
+      _cancelHover();
+      setState(() => _open = null);
+    }
+
+    if (_touch) {
+      final transition = _MobileSubmenu(
+        row: open?.row ?? Rect.zero,
+        group: host ?? root,
+        padding: widget.viewportPadding,
+        reducedMotion: MediaQuery.maybeDisableAnimationsOf(context) == true,
+      );
+      return Popup(
+        key: _popup,
+        placement: .center,
+        viewportPadding: EdgeInsets.zero, // 返回区覆盖安全视口，面板内缩由过渡层处理。
+        preventBack: true,
+        transition: transition,
+        onOpenChanged: onOpenChanged,
+        builder: submenu,
+        child: transition.buildParent(_popup.currentState?.animation, panel),
+      );
+    }
+
     final left = Popup.watch(context)?.geometry?.direction == AxisDirection.left;
+    final padding = item?.submenuStyle?.style?.padding ?? _style.style?.padding;
     return Popup(
       key: _popup,
       placement: left ? .leftStart : .rightStart,
       offset: _style.submenuOffset ?? Offset.zero,
-      crossOffset: _open?.dy ?? 0,
+      crossOffset: open == null ? 0 : open.row.top - (padding?.resolve(Directionality.of(context)).top ?? 0),
       viewportPadding: widget.viewportPadding,
       preventBack: true,
-      onOpenChanged: (open) {
-        if (!open) {
-          _cancelHover();
-          setState(() => _open = null);
-        }
-      },
-      builder: (_) => Menu._submenu(widget.items[_open!.index], this),
+      onOpenChanged: onOpenChanged,
+      builder: submenu,
       child: panel,
     );
   }
@@ -571,6 +610,11 @@ extension _MenuHover on _MenuState {
 
   void _enterRow(int index, BuildContext? anchor, PointerEventDetails event) {
     if (!_acceptsHover(event) || event.buttons != 0) return;
+    // 触屏设备的外接鼠标仍可移交键盘焦点，但不会悬停展开或切换分支。
+    if (_touch) {
+      if (_open == null) event.requestFocus();
+      return;
+    }
     if (_open?.index != index && _towardChild(event.globalPosition, event.delta)) return;
     event.requestFocus();
     if (_open?.index == index) {

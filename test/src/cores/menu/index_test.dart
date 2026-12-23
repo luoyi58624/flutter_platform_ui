@@ -64,7 +64,7 @@ void main() {
     expect(label('邮件'), findsOneWidget);
     expect(tester.getSize(panels.last).width, 248);
     expect(tester.widget<Menu>(panels.last).style, style);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('面板显式宽度撑满内容区，切换回 auto 或仅设上下限时按内容定宽', (tester) async {
     Future<void> check(Style style, double width) async {

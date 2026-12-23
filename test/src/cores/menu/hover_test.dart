@@ -3,6 +3,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
+class _DesktopComponents extends Components {
+  @override
+  bool get isDesktop => true;
+}
+
 const _items = [
   MenuItem(
     title: '查看',
@@ -41,17 +46,20 @@ Widget _host({
   bool left = false,
 }) => WidgetsApp(
   color: Color(0xffffffff),
-  builder: (_, _) => Overlay.wrap(
-    child: Div(
-      style: Style(alignment: left ? Alignment.centerRight : Alignment.centerLeft),
-      child: Menu(
-        items: items,
-        hoverIntent: intent,
-        style: MenuStyle(
-          style: Style(width: 140),
-          itemStyle: Style(minHeight: 30, alignment: Alignment.centerLeft),
-          dividerStyle: Style(height: 8),
-          submenuOffset: Offset(gap, 0),
+  builder: (_, _) => ComponentProvider(
+    components: _DesktopComponents(),
+    child: Overlay.wrap(
+      child: Div(
+        style: Style(alignment: left ? Alignment.centerRight : Alignment.centerLeft),
+        child: Menu(
+          items: items,
+          hoverIntent: intent,
+          style: MenuStyle(
+            style: Style(width: 140),
+            itemStyle: Style(minHeight: 30, alignment: Alignment.centerLeft),
+            dividerStyle: Style(height: 8),
+            submenuOffset: Offset(gap, 0),
+          ),
         ),
       ),
     ),
