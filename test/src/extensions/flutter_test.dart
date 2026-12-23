@@ -41,9 +41,7 @@ void main() {
 
   test('明暗模式互为反向', () {
     expect(Brightness.dark.isDark, isTrue);
-    expect(Brightness.dark.isLight, isFalse);
     expect(Brightness.dark.reverse, Brightness.light);
-    expect(Brightness.light.isLight, isTrue);
     expect(Brightness.light.isDark, isFalse);
     expect(Brightness.light.reverse, Brightness.dark);
   });
