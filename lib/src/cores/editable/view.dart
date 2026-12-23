@@ -10,7 +10,6 @@ import 'package:flutter/services.dart';
 import '../../components/index.dart' show ElComponentProvider;
 import '../../official_widgets.dart';
 import '../div/index.dart';
-import '../div/focus/keep_focus.dart' show KeepFocusScope;
 import '../div/render/div.dart' show RenderDiv, ViewStateRenderAccess;
 import '../div/style/cascade/tick.dart' show CascadeTick;
 import '../div/style/dependency_scope.dart' show StyleDependencyScope;

@@ -16,7 +16,7 @@ void main() {
     var presses = 0;
     await tester.pumpWidget(
       ElTestApp(
-        home: KeepFocus(
+        home: KeepFocusScope(
           child: Column(
             children: [
               ElEditableView(focusNode: first, autofocus: true, maxLine: 1),
@@ -54,5 +54,39 @@ void main() {
     await tester.tap(action, kind: PointerDeviceKind.mouse);
     await tester.pump();
     expect(button.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('点击同组浮层按钮保持输入焦点，点击区域外仍会失焦', (tester) async {
+    final popup = GlobalKey<ElPopupState>();
+    final editor = FocusNode();
+    addTearDown(editor.dispose);
+    var presses = 0;
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: KeepFocusScope(
+            child: ElPopup(
+              key: popup,
+              popupBuilder: (context, child) =>
+                  TapRegion(groupId: KeepFocusScope.groupOf(context), behavior: .translucent, child: child),
+              builder: (_) => Button(onTap: (_) => presses++, child: '插入'),
+              child: SizedBox(width: 240, child: ElEditableView(focusNode: editor, autofocus: true, maxLine: 1)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    popup.currentState!.open();
+    await tester.pump();
+    await tester.tap(find.byType(Button));
+    await tester.pump();
+    expect(presses, 1);
+    expect(editor.hasPrimaryFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tapAt(Offset(10, 10));
+    await tester.pump();
+    expect(editor.hasFocus, isFalse);
   });
 }

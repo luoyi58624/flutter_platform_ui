@@ -54,7 +54,7 @@ export 'event/event.dart'
         EventHandler,
         CancelEventHandler;
 export 'event/stop_propagation.dart' show StopPropagation;
-export 'focus/keep_focus.dart' show KeepFocus;
+export 'focus/keep_focus.dart' show KeepFocusScope;
 export 'semantics/semantics.dart' show Semantics, SemanticsExt;
 
 // 文本解析与绘制

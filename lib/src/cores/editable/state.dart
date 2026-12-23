@@ -31,7 +31,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   @protected
   ElCaretStyle? get caretStyle => widget.caretStyle;
 
-  /// 点击外部失焦的分组。未指定时优先沿用最近的 KeepFocus，区域外的编辑器各自成组。
+  /// 点击外部失焦的分组。未指定时优先沿用最近的 [KeepFocusScope]，区域外的编辑器各自成组。
   @protected
   Object? get tapRegionGroupId => widget.tapRegionGroupId;
 
@@ -610,7 +610,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _keepFocusGroup = context.dependOnInheritedWidgetOfExactType<KeepFocusScope>()?.groupId;
+    _keepFocusGroup = KeepFocusScope.groupOf(context);
     if (_caret case final caret?) _configureBlink(caret);
     final tickerEnabled = TickerMode.valuesOf(context).enabled;
     if (tickerEnabled != _tickerEnabled) {
@@ -1329,7 +1329,7 @@ class ElEditableViewState<W extends ElEditableView> extends State<W>
     // 固定正文身份，模式切换时继续沿用已有行与滚动宿主。
     Widget editorRoot = KeyedSubtree(key: _editorKey, child: buildView(context, content));
     if (_keepFocusGroup case final group?) {
-      editorRoot = KeepFocusScope(groupId: group, editor: _focusNode, child: editorRoot);
+      editorRoot = KeepFocusScope.wrapEditor(groupId: group, editor: _focusNode, child: editorRoot);
     }
     return _buildInteractionHost(editorRoot, policy, handleColor);
   }

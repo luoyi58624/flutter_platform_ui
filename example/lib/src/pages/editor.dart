@@ -54,7 +54,7 @@ class _EditorPageState extends State<EditorPage> {
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
         // 点击工具栏不打断正文的选区和输入法连接。
-        child: KeepFocus(
+        child: KeepFocusScope(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
