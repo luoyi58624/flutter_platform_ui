@@ -5,6 +5,7 @@ export 'base/card.dart' show Card;
 export 'base/context_menu.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'base/divider.dart' show Divider;
 export 'base/dropdown.dart' show Dropdown, DropdownTransitionBuilder;
+export 'base/group_box.dart' show GroupBox;
 export 'base/popup_menu.dart' show PopupMenu, PopupMenuTransitionBuilder, PopupMenuItemsBuilder;
 export 'base/switch.dart' show Switch, SwitchBuilder;
 export 'base/text.dart' show Text;
