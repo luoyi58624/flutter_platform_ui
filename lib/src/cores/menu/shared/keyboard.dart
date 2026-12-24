@@ -2,6 +2,8 @@ part of '../menu.dart';
 
 /// 键盘操作两端共用。外接键盘也能进入触屏子菜单，但焦点不会改变按压反馈。
 extension _MenuKeyboard on _MenuState {
+  KeyEventResult _unhandledKey(KeyEvent event) => _root.widget.onUnhandledKey?.call(event) ?? .ignored;
+
   /// 子菜单在独立浮层中，不能依赖焦点树把未命中的按键转发给父菜单。
   bool _handleShortcut(KeyEvent event) {
     if (event is! KeyDownEvent || event.synthesized) return false;
@@ -26,7 +28,7 @@ extension _MenuKeyboard on _MenuState {
     switch (event.logicalKey) {
       case LogicalKeyboardKey.tab:
         _interaction.cancelHover();
-        return .ignored; // Tab 和 Shift+Tab 仍由原有的焦点遍历策略处理。
+        return _unhandledKey(event); // 未安装菜单栏时保留原有的焦点遍历策略。
       case LogicalKeyboardKey.arrowDown:
         _interaction.cancelHover();
         scope.nextFocus();
@@ -42,10 +44,10 @@ extension _MenuKeyboard on _MenuState {
         } else if (event.logicalKey == LogicalKeyboardKey.escape && widget.onClose != null) {
           widget.onClose!();
         } else {
-          return .ignored;
+          return _unhandledKey(event);
         }
       default:
-        return .ignored;
+        return _unhandledKey(event);
     }
     return .handled;
   }

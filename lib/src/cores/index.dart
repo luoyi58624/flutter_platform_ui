@@ -17,6 +17,7 @@ export 'base/picker_field.dart' show PickerField, PickerFieldState, PickerSessio
 export 'base/divider.dart' show Divider;
 export 'base/dropdown.dart' show Dropdown, DropdownTransitionBuilder;
 export 'base/group_box.dart' show GroupBox;
+export 'base/menu_bar.dart' show MenuBar, MenuBarState, MenuBarItemState;
 export 'base/popup_menu.dart' show PopupMenu, PopupMenuTransitionBuilder, PopupMenuItemsBuilder;
 export 'base/picker.dart' show Picker, PickerState, PickerOption, PickerOptionState, PickerResolution;
 export 'base/switch.dart' show Switch, SwitchBuilder;

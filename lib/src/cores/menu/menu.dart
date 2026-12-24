@@ -65,6 +65,7 @@ class Menu extends StatefulWidget {
     this.itemBuilder,
     this.backIcon,
     this.touchSelection = true,
+    this.onUnhandledKey,
   }) : _parent = null,
        _incoming = null;
 
@@ -103,7 +104,8 @@ class Menu extends StatefulWidget {
       itemStyleBuilder = parent.widget.itemStyleBuilder,
       itemBuilder = parent.widget.itemBuilder,
       backIcon = parent.widget.backIcon,
-      touchSelection = parent.widget.touchSelection;
+      touchSelection = parent.widget.touchSelection,
+      onUnhandledKey = parent.widget.onUnhandledKey;
 
   /// 按显示顺序排列的菜单项，空列表不构建面板。
   final List<MenuItem> items;
@@ -153,6 +155,10 @@ class Menu extends StatefulWidget {
 
   /// 触屏是否支持按住滑选；关闭后仍可普通点击、滚动及使用键盘。
   final bool touchSelection;
+
+  /// 本逻辑菜单及其级联层均未处理的按键。宿主可补充菜单栏切换/Tab 退出等行为，
+  /// 已匹配的命令、子菜单收起和行内激活不重复通知。不传时保持原有焦点冒泡。
+  final KeyEventResult Function(KeyEvent event)? onUnhandledKey;
 
   bool get _hasBranches => items.any((item) => !item.disabled && item.children.isNotEmpty);
 
