@@ -11,6 +11,8 @@ export 'base/text.dart' show Text;
 export 'base/tooltip.dart' show Tooltip;
 export 'checkbox/index.dart';
 export 'div/index.dart';
+export 'dialog/dialog.dart' show Dialog;
+export 'dialog/actions.dart' show DialogActions, DialogActionsState, DialogActionsBuilder, DialogActionCallback;
 export 'drawer/index.dart';
 export 'editable/index.dart';
 export 'floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder;
