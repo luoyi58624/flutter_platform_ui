@@ -58,6 +58,32 @@ void main() {
     expect(key.currentState!.isOpen, isFalse);
   });
 
+  testWidgets('已有控件持焦时，自定义内容也接管 Escape，关闭归还原焦点', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: PopupMenu(
+            popupKey: key,
+            builder: (_) => SizedBox(width: 100, height: 60),
+            child: Focus(focusNode: focus, autofocus: true, child: target),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isFalse);
+    expect(focus.hasPrimaryFocus, isTrue);
+  });
+
   testWidgets('弹出菜单过渡按实例、局部预设、全局默认的顺序解析，允许关闭动画', (tester) async {
     final original = PopupMenu.defaultTransitionBuilder;
     addTearDown(() => PopupMenu.defaultTransitionBuilder = original);

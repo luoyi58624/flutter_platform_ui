@@ -1,4 +1,5 @@
 import 'package:flutter/animation.dart' show Animation;
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
@@ -87,19 +88,61 @@ class const PopupMenu({
     onOpenChanged: onOpenChanged,
     transition: transition ?? ComponentProvider.of(context).popupMenuTransitionBuilder?.call(context),
     popupBuilder: popupBuilder,
-    builder:
-        builder ??
-        (context) =>
-            menuBuilder?.call(context, _items) ??
-            Menu.popup(
-              context,
-              items: _items,
-              style: style,
-              hoverIntent: hoverIntent,
-              viewportPadding: viewportPadding,
-            ),
+    builder: (context) => _PopupMenuFocus(
+      child: Builder(
+        builder:
+            builder ??
+            (context) =>
+                menuBuilder?.call(context, _items) ??
+                Menu.popup(
+                  context,
+                  items: _items,
+                  style: style,
+                  hoverIntent: hoverIntent,
+                  viewportPadding: viewportPadding,
+                ),
+      ),
+    ),
     child: child,
   );
+}
+
+/// 命令菜单需要接管键盘；不同于保留编辑焦点的 Dropdown，显式进入新作用域。
+class const _PopupMenuFocus({required final Widget child}) extends StatefulWidget {
+  @override
+  State<_PopupMenuFocus> createState() => _PopupMenuFocusState();
+}
+
+class _PopupMenuFocusState extends State<_PopupMenuFocus> {
+  final _scope = FocusScopeNode(debugLabel: 'PopupMenu');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && Popup.of(context).isOpen) _scope.requestFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => FocusScope(
+    node: _scope,
+    autofocus: true,
+    onKeyEvent: (_, event) {
+      if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+        Popup.of(context).close();
+        return .handled;
+      }
+      return .ignored;
+    },
+    child: widget.child,
+  );
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
 }
 
 /// 两端共用同一套动画，内容比外壳稍晚显现。
