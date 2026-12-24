@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show FlexParentData, RenderFlex;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
@@ -150,7 +151,7 @@ class ButtonGroup<T> extends StatelessWidget {
   /// 多选的用户交互下限和上限。
   final int? min, max;
 
-  /// 排列与键盘导航方向；横向箭头服从 RTL。
+  /// 排列与键盘导航方向。横向按最高项对齐，竖向按最宽项对齐；横向箭头服从 RTL。
   final Axis axis;
 
   /// 横向等分可用宽度；纵向各项铺满可用宽度。无界时按内容收缩。

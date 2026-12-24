@@ -19,6 +19,86 @@ void main() {
     ButtonGroupItem(value: 'c', child: 'C'),
   ];
 
+  testWidgets('按实际内容对齐交叉轴，无需向自定义子项查询固有尺寸', (tester) async {
+    var calls = 0;
+    final group = find.byType(ButtonGroup<int>);
+    for (final axis in Axis.values) {
+      for (final block in [false, true]) {
+        await tester.pumpWidget(
+          host(
+            ButtonGroup<int>(
+              axis: axis,
+              block: block,
+              items: [
+                ButtonGroupItem(value: 1, child: 'A', onPressed: () => calls++),
+                ButtonGroupItem(
+                  value: 2,
+                  child: LayoutBuilder(builder: (_, _) => const SizedBox(width: 96, height: 60)),
+                ),
+              ],
+            ),
+            direction: .rtl,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final first = tester.getRect(row('A'));
+        final outer = tester.getRect(group);
+        if (axis == .horizontal) {
+          expect(first.height, 60);
+          expect(first.top, outer.top);
+          expect(first.right, outer.right);
+          if (block) expect(first.width, outer.width / 2);
+        } else {
+          expect(first.left, outer.left);
+          expect(first.right, outer.right);
+          expect(first.width, block ? tester.view.physicalSize.width / tester.view.devicePixelRatio : 96);
+        }
+        await tester.tapAt(first.topLeft + const Offset(2, 2));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(calls, 4);
+  });
+
+  testWidgets('短项内容单独变大或缩小时，整组跟随调整交叉轴尺寸', (tester) async {
+    final extent = ValueNotifier(18.0);
+    addTearDown(extent.dispose);
+    final group = find.byType(ButtonGroup<int>);
+    // 纵向 block 的宽度始终由父级决定，其余模式按内容调整。
+    for (final (axis, block) in [(Axis.horizontal, false), (Axis.horizontal, true), (Axis.vertical, false)]) {
+      await tester.pumpWidget(
+        host(
+          ButtonGroup<int>(
+            axis: axis,
+            block: block,
+            items: [
+              ButtonGroupItem(value: 0, child: const SizedBox.square(dimension: 56)),
+              ButtonGroupItem(
+                value: 1,
+                child: ValueListenableBuilder<double>(
+                  valueListenable: extent,
+                  builder: (_, value, _) => SizedBox.square(dimension: value),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      double crossExtent() {
+        final size = tester.getSize(group);
+        return axis == .horizontal ? size.height : size.width;
+      }
+
+      expect(crossExtent(), 56);
+      extent.value = 80;
+      await tester.pump();
+      expect(crossExtent(), 80);
+      extent.value = 18;
+      await tester.pump();
+      expect(crossExtent(), 56);
+    }
+  });
+
   testWidgets('单选复用模型，方向键仅移焦并跳过禁用，空格抬起才提交，读屏操作相同', (tester) async {
     final model = ValueNotifier<String?>('a');
     addTearDown(model.dispose);

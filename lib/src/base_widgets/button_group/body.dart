@@ -171,25 +171,56 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
           // Flex 和外壳身份不随横竖模式改变，保留正文与已附着的焦点节点。
           return SizedBox(
             width: fill ? constraints.maxWidth : null,
-            child: IntrinsicWidth(
-              child: Flex(
-                direction: group.axis,
-                mainAxisSize: expand ? .max : .min,
-                crossAxisAlignment: group.axis == .vertical ? .stretch : .center,
-                children: [
-                  for (var i = 0; i < group.items.length; i++)
-                    Flexible(
-                      key: ValueKey(group.items[i].value),
-                      flex: expand ? 1 : 0,
-                      fit: expand ? .tight : .loose,
-                      child: item(i),
-                    ),
-                ],
-              ),
+            child: _GroupFlex(
+              direction: group.axis,
+              mainAxisSize: expand ? .max : .min,
+              children: [
+                for (var i = 0; i < group.items.length; i++)
+                  Flexible(
+                    key: ValueKey(group.items[i].value),
+                    flex: expand ? 1 : 0,
+                    fit: expand ? .tight : .loose,
+                    child: item(i),
+                  ),
+              ],
             ),
           );
         },
       ),
     );
+  }
+}
+
+/// 保留 Flex 的主轴分配和阅读方向，只将各项的交叉轴边界对齐。
+class _GroupFlex extends Flex {
+  const _GroupFlex({required super.direction, required super.mainAxisSize, required super.children});
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _RenderGroupFlex(
+    direction: direction,
+    mainAxisSize: mainAxisSize,
+    textDirection: getEffectiveTextDirection(context),
+  );
+}
+
+class _RenderGroupFlex extends RenderFlex {
+  _RenderGroupFlex({required super.direction, required super.mainAxisSize, required super.textDirection});
+
+  /// 用实际布局尺寸对齐描边和热区，不向 LayoutBuilder 等自定义内容查询固有尺寸。
+  /// 只抬高较小项的交叉轴下限，避免紧约束截断子项后续的尺寸变化通知。
+  @override
+  void performLayout() {
+    super.performLayout();
+    final horizontal = direction == Axis.horizontal;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (horizontal ? child.size.height == size.height : child.size.width == size.width) continue;
+      final bounds = child.constraints;
+      child.layout(
+        horizontal ? bounds.copyWith(minHeight: size.height) : bounds.copyWith(minWidth: size.width),
+        parentUsesSize: true,
+      );
+      final data = child.parentData! as FlexParentData;
+      data.offset = horizontal ? Offset(data.offset.dx, 0) : Offset(0, data.offset.dy);
+    }
   }
 }
