@@ -63,18 +63,36 @@ class _LazyElement extends RenderObjectElement {
     renderObject.markNeedsLayout();
   }
 
-  /// 把挂载集对齐到 [wanted]：多余的卸载，缺少的构建，配置更新过的重建。
+  /// 把挂载集对齐到 [wanted]。同一业务 Key 在新挂载集里移位时复用原元素，
+  /// 排序、固定行和列重排不会把仍可见的编辑器当成另一个下标重新挂载。
   void sync(Iterable<int> wanted) {
     owner!.buildScope(this, () {
       final keep = wanted.toSet();
-      for (final index in _children.keys.where((index) => !keep.contains(index)).toList()) {
-        updateChild(_children.remove(index), null, index);
-      }
       final host = widget as _LazyHost;
+      final previous = Map<int, Element>.of(_children);
+      final keyed = <Key, Element>{
+        for (final child in previous.values)
+          if (child.widget.key != null) child.widget.key!: child,
+      };
+      final claimed = <Element>{};
+      final pending = <int, (Element?, Widget)>{};
       for (final index in keep) {
-        final current = _children[index];
-        if (current != null && !_stale) continue;
-        final next = updateChild(current, host.buildSlot(this, index), index);
+        final child = !_stale && previous[index] != null ? previous[index]!.widget : host.buildSlot(this, index);
+        if (child == null) continue;
+        final candidate = child.key == null ? previous[index] : keyed[child.key];
+        final current = candidate != null && Widget.canUpdate(candidate.widget, child) && claimed.add(candidate)
+            ? candidate
+            : null;
+        pending[index] = (current, child);
+      }
+      for (final entry in previous.entries) {
+        if (!claimed.contains(entry.value)) updateChild(entry.value, null, entry.key);
+      }
+      _children.clear();
+      for (final entry in pending.entries) {
+        final index = entry.key;
+        final (current, child) = entry.value;
+        final next = updateChild(current, child, index);
         if (next == null) {
           _children.remove(index);
         } else {
