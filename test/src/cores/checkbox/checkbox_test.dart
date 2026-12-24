@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
@@ -6,6 +7,33 @@ import '../div/support/el_test_app.dart';
 void main() {
   final checkbox = find.byType(Checkbox);
   const size = Style(width: 28, height: 28);
+
+  testWidgets('装饰与外部焦点不会替换半选和键盘入口', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final changes = <bool>[];
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: Checkbox(
+            focusNode: focus,
+            style: size,
+            indeterminate: true,
+            onChanged: changes.add,
+            itemBuilder: (item) => Padding(padding: EdgeInsets.all(4), child: item),
+          ),
+        ),
+      ),
+    );
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(changes, [true]);
+    expect(focus.hasPrimaryFocus, isTrue);
+    final item = find.descendant(of: checkbox, matching: find.byType(Div)).first;
+    expect(tester.renderObject<RenderDiv>(item).semantics!.properties.mixed, isTrue);
+  });
 
   testWidgets('半选时向外观和读屏传递混合态，无论底层值如何都只确认一次', (tester) async {
     final model = ValueNotifier(false);

@@ -25,6 +25,12 @@ class const Checkbox({
   /// 交互区域的样式，支持 [Style.onSelected] 等状态变体。
   final Style? style,
 
+  /// 由调用方管理的焦点节点。
+  final FocusNode? focusNode,
+
+  /// 装饰已配置交互和语义的视图，必须保留传入视图的点击与键盘逻辑。
+  final Widget Function(Div item)? itemBuilder,
+
   /// 优先于组件预设的 checkboxBuilder。两者均未提供时只绘制 [style]。
   final CheckboxBuilder? builder,
 }) extends ModelValue<bool> {
@@ -47,7 +53,8 @@ class _CheckboxState extends ToggleState<Checkbox> {
   Widget build(BuildContext context) {
     final checked = widget.indeterminate ? null : value;
     final builder = widget.builder ?? ComponentProvider.of(context).checkboxBuilder;
-    return buildToggle(
+    final item = buildToggle(
+      focusNode: widget.focusNode,
       style: widget.style,
       disabled: widget.disabled,
       semantics: Semantics(
@@ -61,5 +68,6 @@ class _CheckboxState extends ToggleState<Checkbox> {
       ),
       builder: builder == null ? null : (context) => builder(context, checked),
     );
+    return widget.itemBuilder?.call(item) ?? item;
   }
 }
