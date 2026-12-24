@@ -218,17 +218,17 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
     // 时钟直接通知绘制，不逐帧 build/layout；缓冲层也不额外创建 Widget。
     final visual = RepaintBoundary(
       child: CustomPaint(
+        // Div 指定的是外框尺寸；画布没有自然尺寸，需主动申请可用宽度和轨道高度。
+        size: circle ? Size.square(_size) : Size.fromHeight(_height),
         painter: _ProgressPainter(widget, _clock, _fill, _buffer, _indeterminate, _borderRadius),
         foregroundPainter: widget.foregroundPainter,
       ),
     );
     final result = Div(
       style: Style(width: circle ? _size : '100%', height: circle ? _size : null).merge(widget.style),
+      // Row 等无界环境没有可供条形填满的宽度，此时保留零宽而不是申请无限宽。
       child: content == null
-          ? Div(
-              style: Style(width: '100%', height: circle ? _size : _height),
-              child: visual,
-            )
+          ? (circle ? visual : LimitedBox(maxWidth: 0, child: visual))
           : circle
           ? Stack(
               fit: StackFit.expand,
@@ -245,12 +245,7 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
             )
           : Row(
               children: [
-                Expanded(
-                  child: Div(
-                    style: Style(height: _height),
-                    child: visual,
-                  ),
-                ),
+                Expanded(child: visual),
                 const Div(style: Style(width: 12)),
                 content,
               ],
@@ -308,9 +303,7 @@ class _ProgressPainter extends CustomPainter {
         canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * buffered, false, _paint);
       }
       if (indeterminate || ratio > 0) {
-        _paint
-          ..color = view.color
-          ..shader = view.fillGradient?.createShader(rect);
+        _setFill(rect, view.color, view.fillGradient);
         var start = -math.pi / 2;
         var sweep = math.pi * 2 * (indeterminate ? .28 : ratio);
         if (indeterminate) {
@@ -357,16 +350,20 @@ class _ProgressPainter extends CustomPainter {
         : (length * size.width + view.fillEndOffset).clamp(0.0, size.width);
     if (width <= 0) return;
     final rect = Rect.fromLTWH(start * size.width, 0, width, size.height);
-    final gradient = fill ? view.fillGradient : null;
-    _paint
-      ..color = color
-      ..shader = gradient?.createShader(rect);
+    _setFill(rect, color, fill ? view.fillGradient : null);
     canvas.drawRRect(_shape(rect), _paint);
     _paint.shader = null;
     final border = fill ? view.fillBorder : null;
     if (border != null) {
       ViewBoxPainter.paintBorder(canvas, rect: rect, border: border, borderRadius: _radius(rect));
     }
+  }
+
+  /// Paint 的透明度会乘到着色器上。使用渐变时只保留渐变自身的透明度。
+  void _setFill(Rect rect, Color color, Gradient? gradient) {
+    _paint
+      ..color = gradient == null ? color : const Color(0xffffffff)
+      ..shader = gradient?.createShader(rect);
   }
 
   BorderRadius _radius(Rect rect) => borderRadius ?? BorderRadius.circular(rect.height / 2);

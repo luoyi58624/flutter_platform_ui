@@ -13,6 +13,10 @@ import 'style/state/build_dependency_phase.dart' show BuildDependencyPhase;
 import 'style/style.dart' show Style;
 
 /// Div：盒模型 + 样式 + 事件节点。
+///
+/// [Style.width] 和 [Style.height] 指定的是盒子自身的尺寸，默认只限制子组件的最大尺寸，
+/// 不会像 [SizedBox] 一样强制子组件撑满。没有自然尺寸的 [CustomPaint] 需要显式设置
+/// [CustomPaint.size]，或在有界的内容区用 [SizedBox.expand] 包裹。
 class Div extends RenderObjectWidget {
   /// 创建单子视图，基础光标由 [event] 配置。
   const Div({

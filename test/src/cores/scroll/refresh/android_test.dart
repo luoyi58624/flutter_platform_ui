@@ -139,6 +139,8 @@ void main() {
     expect(ring(tester).strokeWidth, 2.5);
     expect(ring(tester).style?.borderRadius, BorderRadius.zero);
     expect(tester.getSize(find.byType(Progress)), const Size.square(20));
+    final canvas = find.descendant(of: find.byType(Progress), matching: find.byType(CustomPaint));
+    expect(tester.getSize(canvas), const Size.square(20));
 
     // 完成：finishing = 卡片钉在停靠位原地缩小（中心不动、scale < 1），不上滑。
     // 缩小用几何断言（topLeft 向 center 收拢的比例即有效 scale）：Div 的
