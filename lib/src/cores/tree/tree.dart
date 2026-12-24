@@ -140,6 +140,7 @@ class _TreeViewState extends State<Tree> {
   }
 
   void _select(TreeItem node) {
+    if (node.disabled) return;
     _focusNode.requestFocus();
     if (_controller.selectedKey == node.value) return;
     _controller.selectedKey = node.value;
@@ -147,13 +148,14 @@ class _TreeViewState extends State<Tree> {
   }
 
   void _activate(TreeItem node) {
+    if (node.disabled) return;
     _select(node);
     if (widget.expandOnTap) _expand(node, !_controller.isExpanded(node.value));
     widget.event.onNodeTap?.call(node);
   }
 
   void _expand(TreeItem node, bool expanded) {
-    if (node.children.isEmpty || _controller.isExpanded(node.value) == expanded) return;
+    if (node.disabled || node.children.isEmpty || _controller.isExpanded(node.value) == expanded) return;
     _focusNode.requestFocus();
     if (expanded) {
       _controller.expand(node.value);
@@ -191,29 +193,39 @@ class _TreeViewState extends State<Tree> {
       ancestor = _controller.parentOf(ancestor.value);
     }
     final current = index == null ? null : rows[index].node;
+    int? available(int start, int step) {
+      for (var i = start; i >= 0 && i < rows.length; i += step) {
+        if (!rows[i].node.disabled) return i;
+      }
+      return null;
+    }
+
     int? target;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final expandKey = rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
     final collapseKey = rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
     if (key == LogicalKeyboardKey.arrowDown) {
-      target = math.min((index ?? -1) + 1, rows.length - 1);
+      target = available(math.min((index ?? -1) + 1, rows.length - 1), 1);
     } else if (key == LogicalKeyboardKey.arrowUp) {
-      target = math.max((index ?? 1) - 1, 0);
+      target = available(math.max((index ?? 1) - 1, 0), -1);
     } else if (key == LogicalKeyboardKey.home) {
-      target = 0;
+      target = available(0, 1);
     } else if (key == LogicalKeyboardKey.end) {
-      target = rows.length - 1;
+      target = available(rows.length - 1, -1);
     } else if (key == expandKey && current != null) {
       if (!_controller.isExpanded(current.value)) {
         _expand(current, true);
-      } else if (current.children.isNotEmpty) {
-        target = index! + 1;
+      } else if (!current.disabled && current.children.isNotEmpty) {
+        target = available(index! + 1, 1);
       }
     } else if (key == collapseKey && current != null) {
       if (_controller.isExpanded(current.value)) {
         _expand(current, false);
       } else {
-        final parent = _controller.parentOf(current.value);
+        var parent = _controller.parentOf(current.value);
+        while (parent != null && parent.disabled) {
+          parent = _controller.parentOf(parent.value);
+        }
         if (parent != null) target = _controller.visibleIndexOf(parent.value);
       }
     } else if ((key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) && current != null) {
@@ -302,6 +314,7 @@ class _TreeViewState extends State<Tree> {
     return Div(
       key: ValueKey<Object>(key),
       selected: selected,
+      disabled: node.disabled,
       style: style,
       event: Event(
         onTap: (_) => _activate(node),
@@ -316,11 +329,19 @@ class _TreeViewState extends State<Tree> {
       semantics: Semantics(
         container: true,
         properties: SemanticsProperties(
+          label:
+              node.semanticLabel ??
+              switch (node.label) {
+                String label => label,
+                num label => '$label',
+                _ => null,
+              },
+          enabled: !node.disabled,
           selected: selected,
           expanded: branch ? expanded : null,
-          onTap: () => _activate(node),
-          onExpand: branch && !expanded ? () => _expand(node, true) : null,
-          onCollapse: expanded ? () => _expand(node, false) : null,
+          onTap: node.disabled ? null : () => _activate(node),
+          onExpand: !node.disabled && branch && !expanded ? () => _expand(node, true) : null,
+          onCollapse: !node.disabled && expanded ? () => _expand(node, false) : null,
         ),
       ),
       child: ExcludeSemantics(
@@ -337,12 +358,13 @@ class _TreeViewState extends State<Tree> {
             children: [
               branch
                   ? Div(
+                      disabled: node.disabled,
                       semantics: Semantics(
                         container: true,
                         mergeDescendants: true,
                         button: true,
-                        enabled: true,
-                        onTap: toggle,
+                        enabled: !node.disabled,
+                        onTap: node.disabled ? null : toggle,
                       ),
                       event: Event(
                         onTapDown: (event) => event.stopPropagation(),
