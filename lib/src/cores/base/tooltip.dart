@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show Animation, Semantics;
+import 'package:flutter/widgets.dart' as flutter show Animation, Semantics;
 
 import '../../components/index.dart' show ComponentProvider;
 import '../../official_widgets.dart';
@@ -51,7 +51,7 @@ class const Tooltip({
     transition: transition,
     popupBuilder: popupBuilder ?? _buildBubble,
     builder: (_) => Div(child: message),
-    child: message is String ? Semantics(tooltip: message as String, child: child) : child,
+    child: message is String ? flutter.Semantics(tooltip: message as String, child: child) : child,
   );
 
   /// 有箭头时由 PopupBubble 一次绘制整个轮廓，避免半透明底色叠加。
@@ -104,6 +104,6 @@ class _TooltipTransition extends PopupTransition {
   const _TooltipTransition();
 
   @override
-  Widget build(BuildContext context, Animation<double> animation, Widget child) =>
+  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) =>
       FadeTransition(opacity: animation, child: child);
 }

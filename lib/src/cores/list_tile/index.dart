@@ -1,5 +1,5 @@
 import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderSemanticsAnnotations;
-import 'package:flutter/widgets.dart' show IgnorePointer;
+import 'package:flutter/widgets.dart' as flutter show IgnorePointer;
 
 import '../../official_widgets.dart';
 import '../../widgets/touch_action.dart' show TouchAction, TouchActionScope;
