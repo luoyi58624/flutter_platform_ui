@@ -66,6 +66,12 @@ class _ComponentScope extends InheritedTheme {
 class Components {
   const Components();
 
+  /// 普通菜单行的品牌装饰，例如波纹；基础菜单继续持有事件和焦点。
+  MenuItemBuilder? get menuItemBuilder => null;
+
+  /// 菜单项、分组标题及分隔线的品牌默认样式。
+  MenuItemStyleBuilder? get menuItemStyleBuilder => null;
+
   /// 预设的根样式。默认通过 [Style.vars] 声明基础颜色，在 [Style.onDark] 中仅覆盖变化的键。
   ///
   /// 品牌预设可用 `super.style.merge(...)` 保留中性配色，或返回完整的自定义样式。

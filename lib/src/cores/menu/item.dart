@@ -1,4 +1,5 @@
 import '../../official_widgets.dart' show IconData, VoidCallback, Widget, immutable;
+import '../div/index.dart' show Style;
 
 import 'shortcut.dart';
 import 'style.dart';
@@ -12,20 +13,39 @@ class MenuItem {
     this.shortcut,
     this.trailing,
     this.disabled = false,
+    this.selected = false,
+    this.style,
     this.autofocus = false,
     this.onPressed,
     this.children = const [],
     this.submenuStyle,
-  }) : _divider = false;
+  }) : _divider = false,
+       _group = false;
 
   /// 创建分割线
-  const MenuItem.divider()
+  const MenuItem.divider({this.style})
     : _divider = true,
+      _group = false,
       title = null,
       leading = null,
       shortcut = null,
       trailing = null,
       disabled = false,
+      selected = false,
+      autofocus = false,
+      onPressed = null,
+      submenuStyle = null,
+      children = const [];
+
+  /// 不参与键盘导航、快捷键或触屏滑选的分组标题。
+  const MenuItem.group({required this.title, this.style})
+    : _group = true,
+      _divider = false,
+      leading = null,
+      shortcut = null,
+      trailing = null,
+      disabled = false,
+      selected = false,
       autofocus = false,
       onPressed = null,
       submenuStyle = null,
@@ -34,6 +54,10 @@ class MenuItem {
   /// 是否为分割线
   bool get isDivider => _divider;
   final bool _divider;
+
+  /// 是否为只读分组标题。
+  bool get isGroup => _group;
+  final bool _group;
 
   /// 定义菜单标题，默认渲染文本
   final Object? title;
@@ -52,6 +76,12 @@ class MenuItem {
 
   /// 禁用菜单
   final bool disabled;
+
+  /// 业务选中状态，与子菜单是否展开相互独立。
+  final bool selected;
+
+  /// 本行、分组标题或分隔线的实例样式，最后覆盖菜单共享样式。
+  final Style? style;
 
   /// 菜单请求焦点时，优先聚焦此项。可用于从选择器的当前值开始键盘导航。
   /// 同一面板只应标记一个可用项；禁用项、子菜单以及关闭自动聚焦的菜单会忽略此值。

@@ -87,7 +87,7 @@ class _MobileMenu extends _MenuInteraction {
         index,
         style,
         body,
-        onOpen: (branch, animation) => _startFlight(branch, _header(style, body), animation),
+        onOpen: (branch, animation) => _startFlight(branch, _header(item, style, body), animation),
       ),
     );
   }
@@ -119,24 +119,28 @@ class _MobileMenu extends _MenuInteraction {
   }
 
   /// 复用父行的内容子树，不复制标题、图标或自定义组件。首行不占用子命令的键盘焦点。
-  Widget _header(Style style, Widget content) {
+  Widget _header(MenuItem item, Style style, Widget content) {
     void back() => menu._close(restoreFocus: true);
     return ExcludeFocus(
       child: TouchAction(
-        child: Div(
-          style: style,
-          semantics: Semantics(
-            container: true,
-            mergeDescendants: true,
-            role: SemanticsRole.menuItem,
-            expanded: true,
-            onTap: back,
+        child: _decorate(
+          item,
+          Div(
+            style: style,
+            selected: item.selected,
+            semantics: Semantics(
+              container: true,
+              mergeDescendants: true,
+              role: SemanticsRole.menuItem,
+              expanded: true,
+              onTap: back,
+            ),
+            event: Event(
+              config: const EventConfig(delayTouchUp: Duration.zero),
+              onTap: (_) => back(),
+            ),
+            child: content,
           ),
-          event: Event(
-            config: const EventConfig(delayTouchUp: Duration.zero),
-            onTap: (_) => back(),
-          ),
-          child: content,
         ),
       ),
     );

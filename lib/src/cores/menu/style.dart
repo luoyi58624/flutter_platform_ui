@@ -35,19 +35,23 @@ class MenuStyle with _$MenuStyle {
     this.style,
     this.itemStyle,
     this.dividerStyle,
+    this.groupStyle,
     this.leadingStyle,
     this.trailingStyle,
     this.shortcutStyle,
     this.leadingGap,
     this.shortcutGap,
+    this.trailingGap,
     this.minShortcutWidth,
     this.leadingPolicy,
     this.trailingPolicy,
     this.shortcutPolicy,
     this.submenuOffset,
     this.submenuIcon,
+    this.selectedIcon,
   }) : assert(leadingGap == null || leadingGap >= 0),
        assert(shortcutGap == null || shortcutGap >= 0),
+       assert(trailingGap == null || trailingGap >= 0),
        assert(minShortcutWidth == null || minShortcutWidth >= 0);
 
   /// 面板外观及可继承的文字样式。
@@ -62,6 +66,10 @@ class MenuStyle with _$MenuStyle {
   /// 分割线样式。未指定背景色时使用当前作用域的 `Tokens.dividerColor`。
   @ElFieldGenerator(useMerge: true)
   final Style? dividerStyle;
+
+  /// 只读分组标题的样式，不参与行焦点或按压反馈。
+  @ElFieldGenerator(useMerge: true)
+  final Style? groupStyle;
 
   /// 前缀槽样式。使用固定宽度，省略时取图标大小，默认 16。
   @ElFieldGenerator(useMerge: true)
@@ -81,6 +89,9 @@ class MenuStyle with _$MenuStyle {
 
   /// 标题和快捷键之间的最小间距。
   final double? shortcutGap;
+
+  /// 标题或快捷键与后缀槽之间的最小间距，默认 0。
+  final double? trailingGap;
 
   /// 快捷键列最小宽度，包含 [shortcutGap]。
   final double? minShortcutWidth;
@@ -104,6 +115,9 @@ class MenuStyle with _$MenuStyle {
 
   /// 有子菜单且未设置后缀时使用的图标。留空时读取当前组件预设的 `PlatformIcons.submenu`。
   final Object? submenuIcon;
+
+  /// 业务选中项未显式指定前缀时显示的标记；留空不自动添加标记。
+  final Object? selectedIcon;
 
   /// 桌面菜单预设。面板按内容定宽，支持悬停、键盘焦点和级联展开状态。
   static const defaultDesktopStyle = _DesktopStyle.preset;

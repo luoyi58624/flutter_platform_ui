@@ -4,7 +4,11 @@ part of '../menu.dart';
 class _MenuRows {
   _MenuRows(this.style, List<MenuItem> items, {required bool mobile})
     : itemStyle = style.itemStyle ?? (mobile ? _touchItem : _defaultItem),
-      showLeading = _showSlot(items, style.leadingPolicy, (item) => item.leading != null),
+      showLeading = _showSlot(
+        items,
+        style.leadingPolicy,
+        (item) => item.leading != null || item.selected && style.selectedIcon != null,
+      ),
       showTrailing = _showSlot(
         items,
         style.trailingPolicy,
@@ -13,6 +17,7 @@ class _MenuRows {
       showShortcut = _showSlot(items, style.shortcutPolicy, (item) => item.shortcut != null),
       leadingWidth = _slotWidth(style.leadingStyle),
       trailingWidth = _slotWidth(style.trailingStyle),
+      trailingGap = style.trailingGap ?? 0,
       _submenuStyle = Style(iconSize: mobile ? 14 : 11).merge(style.trailingStyle),
       leadingGap = style.leadingGap ?? 0,
       shortcutStyle = Style(
@@ -27,8 +32,7 @@ class _MenuRows {
   final Style shortcutStyle;
   final Style _submenuStyle;
   final bool Function(MenuItem) showLeading, showTrailing, showShortcut;
-  final double leadingWidth, trailingWidth, leadingGap;
-  late final double insets = (itemStyle.padding?.horizontal ?? 0) + (itemStyle.margin?.horizontal ?? 0);
+  final double leadingWidth, trailingWidth, leadingGap, trailingGap;
 
   static const _defaultItem = Style(
     alignment: AlignmentDirectional.centerStart,
@@ -90,25 +94,27 @@ class _MenuRows {
     return _slot(ComponentProvider.of(context).icons?.submenu, _submenuStyle, trailingWidth);
   }
 
-  Widget build(BuildContext context, MenuItem item) {
+  Widget build(BuildContext context, MenuItem item, Style rowStyle) {
     final hasLeading = showLeading(item);
     final hasTrailing = showTrailing(item);
     final hasShortcut = showShortcut(item);
     final shortcutLabel = hasShortcut ? item.shortcut?.label : null;
+    final insets = (rowStyle.padding?.horizontal ?? 0) + (rowStyle.margin?.horizontal ?? 0);
     return Row(
       children: [
         if (hasLeading) ...[
-          _slot(item.leading, style.leadingStyle, leadingWidth),
+          _slot(item.leading ?? (item.selected ? style.selectedIcon : null), style.leadingStyle, leadingWidth),
           Div(style: Style(width: leadingGap)),
         ],
         Expanded(
           child: _MenuCell(
-            fixed: insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth : 0),
+            fixed:
+                insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth + trailingGap : 0),
             child: Text(item.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
           ),
         ),
         if (hasShortcut) _MenuCell(shortcut: true, child: shortcutLabel == null ? null : shortcutText(shortcutLabel)),
-        if (hasTrailing) _trailing(context, item),
+        if (hasTrailing) ...[Div(style: Style(width: trailingGap)), _trailing(context, item)],
       ],
     );
   }

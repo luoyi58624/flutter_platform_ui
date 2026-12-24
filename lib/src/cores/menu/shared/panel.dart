@@ -25,6 +25,16 @@ abstract class _MenuInteraction {
   Widget buildItem(int index, Style style, Widget content);
   Event rowEvent(int index, BuildContext? anchor, _Activate activate);
 
+  /// 品牌默认、面板共享和实例三层依次合并；不让装饰器重新定义盒模型。
+  Style? _itemStyle(MenuItem item, Style? shared) {
+    final builder = widget.itemStyleBuilder ?? ComponentProvider.of(context).menuItemStyleBuilder;
+    final preset = builder?.call(context, item);
+    return (preset?.merge(shared) ?? shared)?.merge(item.style) ?? item.style;
+  }
+
+  Widget _decorate(MenuItem item, Div row) =>
+      (widget.itemBuilder ?? ComponentProvider.of(context).menuItemBuilder)?.call(context, item, row) ?? row;
+
   bool _acceptsHover(PointerEventDetails event) =>
       !event.defaultPrevented && (widget.hoverIntent.devices?.contains(event.pointerEvent.kind) ?? true);
 
@@ -49,14 +59,26 @@ abstract class _MenuInteraction {
       final after = index == items.length - 1 ? bottom : 0.0;
       if (item.isDivider) {
         // 分割线不需要扩大命中区，面板留白不能加在线条的背景上。
-        final line = Divider.line(style: widget.style.dividerStyle);
+        final line = Divider.line(style: _itemStyle(item, widget.style.dividerStyle));
         if (before == 0 && after == 0) return line;
         return Padding(
           padding: EdgeInsets.only(top: before, bottom: after),
           child: line,
         );
       }
-      return buildItem(index, _extendEdge(rows.itemStyle, before, after), rows.build(context, item));
+      if (item.isGroup) {
+        final style = _extendEdge(_itemStyle(item, widget.style.groupStyle) ?? const Style(), before, after);
+        return Div(
+          semantics: Semantics(header: true),
+          style: style,
+          child: _MenuCell(
+            fixed: (style.padding?.horizontal ?? 0) + (style.margin?.horizontal ?? 0),
+            child: Text(item.title),
+          ),
+        );
+      }
+      final style = _itemStyle(item, rows.itemStyle)!;
+      return buildItem(index, _extendEdge(style, before, after), rows.build(context, item, style));
     }
 
     return Scroll.sliver(
@@ -109,21 +131,25 @@ abstract class _MenuInteraction {
         }
       }
 
-      return Div(
-        disabled: item.disabled,
-        autofocus: widget.autofocus && item.autofocus && !item.disabled,
-        selected: expanded && highlight,
-        style: style,
-        semantics: Semantics(
-          container: true,
-          mergeDescendants: true,
-          role: SemanticsRole.menuItem,
-          enabled: !item.disabled,
-          expanded: branch ? expanded : null,
-          onTap: item.disabled ? null : activate,
+      return _decorate(
+        item,
+        Div(
+          disabled: item.disabled,
+          autofocus: widget.autofocus && item.autofocus && !item.disabled,
+          selected: item.selected || expanded && highlight,
+          style: style,
+          semantics: Semantics(
+            container: true,
+            mergeDescendants: true,
+            role: SemanticsRole.menuItem,
+            enabled: !item.disabled,
+            expanded: branch ? expanded : null,
+            selected: item.selected ? true : null,
+            onTap: item.disabled ? null : activate,
+          ),
+          event: item.disabled ? null : rowEvent(index, anchor, activate),
+          child: content,
         ),
-        event: item.disabled ? null : rowEvent(index, anchor, activate),
-        child: content,
       );
     }
 

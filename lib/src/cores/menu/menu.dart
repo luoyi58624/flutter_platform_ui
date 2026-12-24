@@ -40,6 +40,13 @@ part 'shared/keyboard.dart';
 part 'shared/layout.dart';
 part 'shared/panel.dart';
 
+/// 为每项提供品牌默认样式，菜单共享样式和 MenuItem.style 仍可逐字段覆盖。
+typedef MenuItemStyleBuilder = Style? Function(BuildContext context, MenuItem item);
+
+/// 装饰基础行（例如添加波纹），不得改变行根的盒模型、事件或焦点边界。
+/// 分组标题和分隔线不经过装饰器，触屏子菜单的返回首行也使用同一装饰器。
+typedef MenuItemBuilder = Widget Function(BuildContext context, MenuItem item, Div row);
+
 /// 可直接嵌入页面或作为弹窗内容的命令菜单。根面板由调用方定位，子菜单由面板管理。
 ///
 /// 触屏下可从一行按住滑到另一行，松手执行，移出后松手取消。
@@ -54,6 +61,8 @@ class Menu extends StatefulWidget {
     this.onClose,
     this.viewportPadding = EdgeInsets.zero,
     this.autofocus = true,
+    this.itemStyleBuilder,
+    this.itemBuilder,
   }) : _parent = null,
        _incoming = null;
 
@@ -65,12 +74,16 @@ class Menu extends StatefulWidget {
     MenuStyle? style,
     HoverIntent hoverIntent = defaultHoverIntent,
     EdgeInsets viewportPadding = EdgeInsets.zero,
+    MenuItemStyleBuilder? itemStyleBuilder,
+    MenuItemBuilder? itemBuilder,
   }) => Menu(
     items: items,
     hoverIntent: hoverIntent,
     viewportPadding: viewportPadding,
     style: ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const MenuStyle(),
     onClose: Popup.of(context).close,
+    itemStyleBuilder: itemStyleBuilder,
+    itemBuilder: itemBuilder,
   );
 
   Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
@@ -80,7 +93,9 @@ class Menu extends StatefulWidget {
       hoverIntent = parent.widget.hoverIntent,
       onClose = parent.widget.onClose,
       viewportPadding = parent.widget.viewportPadding,
-      autofocus = false;
+      autofocus = false,
+      itemStyleBuilder = parent.widget.itemStyleBuilder,
+      itemBuilder = parent.widget.itemBuilder;
 
   /// 按显示顺序排列的菜单项，空列表不构建面板。
   final List<MenuItem> items;
@@ -117,6 +132,12 @@ class Menu extends StatefulWidget {
 
   /// 是否在首次展示时让菜单接收键盘导航。
   final bool autofocus;
+
+  /// 每行的品牌默认外观，省略时读取组件预设；不会替换基础交互。
+  final MenuItemStyleBuilder? itemStyleBuilder;
+
+  /// 在事件和语义完成后装饰普通行；省略时读取组件预设。
+  final MenuItemBuilder? itemBuilder;
 
   bool get _hasBranches => items.any((item) => !item.disabled && item.children.isNotEmpty);
 
