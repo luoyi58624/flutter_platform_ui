@@ -41,7 +41,7 @@ abstract final class Notice {
     final entry = OverlayEntry(
       builder: (_) => Positioned.fill(
         child: flutter.IgnorePointer(
-          ignoring: ignorePointer,
+          ignoring: ignorePointer || notice.isClosing,
           child: RepaintBoundary(
             child: themes.wrap(
               Directionality(
@@ -104,6 +104,8 @@ final class NoticeController {
     if (_entry?.mounted != true) {
       _remove();
     } else {
+      // 退场仍可见但不能再触发旧内容的业务动作。
+      _entry!.markNeedsBuild();
       _transitions.reverse().then((_) => _remove());
     }
     return closed;

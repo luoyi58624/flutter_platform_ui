@@ -119,4 +119,32 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('退场中的旧通知立即暂停操作，不重复触发业务回调', (tester) async {
+    final context = await mount(tester);
+    var taps = 0;
+    final notice = Notice.show(
+      context,
+      duration: Duration.zero,
+      builder: (_, _) => OverlayTransition(
+        duration: Duration(milliseconds: 100),
+        builder: (_, animation) => Center(
+          child: FadeTransition(
+            opacity: animation,
+            child: Button(style: Style(width: 100, height: 100), onTap: (_) => taps++, child: '操作'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final button = find.byType(Button);
+    await tester.tap(button);
+    expect(taps, 1);
+    final closing = notice.close();
+    await tester.pump();
+    await tester.tapAt(tester.getCenter(button));
+    expect(taps, 1);
+    await tester.pumpAndSettle();
+    await closing;
+  });
 }
