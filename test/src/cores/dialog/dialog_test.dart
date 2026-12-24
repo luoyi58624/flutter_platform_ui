@@ -159,4 +159,25 @@ void main() {
     expect(await result, 9);
     expect(origin.hasFocus, isTrue);
   });
+
+  testWidgets('调用点的局部 RTL 随对话框跨路由，方向性留白和对齐按同一方向解析', (tester) async {
+    await tester.pumpWidget(
+      const ElTestApp(
+        home: Directionality(textDirection: .rtl, child: home),
+      ),
+    );
+    final context = tester.element(find.byWidget(home));
+    final result = Dialog.show<void>(
+      context,
+      alignment: AlignmentDirectional.centerStart,
+      insetPadding: EdgeInsetsDirectional.only(start: 20, end: 10),
+      builder: (_) => panel,
+    );
+    await tester.pumpAndSettle();
+    expect(Directionality.of(tester.element(sheet)), TextDirection.rtl);
+    expect(tester.getTopLeft(sheet), Offset(540, 250));
+    Navigator.of(context).pop();
+    await tester.pumpAndSettle();
+    await result;
+  });
 }

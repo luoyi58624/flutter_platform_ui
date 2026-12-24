@@ -8,7 +8,7 @@ import '../modal/barrier.dart' show ModalScrim;
 abstract final class Dialog {
   /// 在最近的导航器展示 [builder]，显式 `Navigator.pop(context, result)` 返回业务结果。
   ///
-  /// 自动捕获调用处主题、闭环管理焦点，并避开安全区和软键盘。
+  /// 自动捕获调用处主题与排版方向、闭环管理焦点，并避开安全区和软键盘。
   /// [dismissible] 只控制遮罩及系统返回，显式 pop 始终可用；遮罩关闭也尊重子树 PopScope。
   /// [ignoreModalPointer] 仅允许面板外的指针穿透，不改变模态焦点和返回键行为。
   /// [barrierLabel] 可传入本地化的关闭说明，默认使用 `Dismiss`。
@@ -32,6 +32,7 @@ abstract final class Dialog {
     return navigator.push(
       _DialogRoute<T>(
         themes: InheritedTheme.capture(from: context, to: navigator.context),
+        textDirection: Directionality.of(context),
         builder: builder,
         barrierDismissible: dismissible,
         barrierColor: modalColor,
@@ -53,6 +54,7 @@ abstract final class Dialog {
 class _DialogRoute<T> extends PopupRoute<T> {
   _DialogRoute({
     required this.themes,
+    required this.textDirection,
     required this.builder,
     required this.barrierDismissible,
     required this.barrierColor,
@@ -68,6 +70,7 @@ class _DialogRoute<T> extends PopupRoute<T> {
   }) : super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
 
   final CapturedThemes themes;
+  final TextDirection textDirection;
   final WidgetBuilder builder;
   final bool ignoreModalPointer;
   final AlignmentGeometry alignment;
@@ -110,22 +113,25 @@ class _DialogRoute<T> extends PopupRoute<T> {
     flutter.Animation<double> animation,
     flutter.Animation<double> secondaryAnimation,
   ) => themes.wrap(
-    PopScope<T>(
-      canPop: barrierDismissible,
-      child: flutter.Semantics(
-        scopesRoute: true,
-        explicitChildNodes: true,
-        child: SafeArea(
-          child: Padding(
-            padding: MediaQuery.viewInsetsOf(context) + insetPadding.resolve(Directionality.of(context)),
-            child: flutter.Align(
-              alignment: alignment,
-              child: flutter.ConstrainedBox(
-                constraints: constraints,
-                // 始终隔开面板命中区域，透明面板的空白处也不能点穿。
-                child: Div(
-                  style: const Style(bgColor: Color(0x00000000)),
-                  child: KeepFocusScope(child: Builder(builder: builder)),
+    Directionality(
+      textDirection: textDirection,
+      child: PopScope<T>(
+        canPop: barrierDismissible,
+        child: flutter.Semantics(
+          scopesRoute: true,
+          explicitChildNodes: true,
+          child: SafeArea(
+            child: Padding(
+              padding: MediaQuery.viewInsetsOf(context) + insetPadding.resolve(textDirection),
+              child: flutter.Align(
+                alignment: alignment,
+                child: flutter.ConstrainedBox(
+                  constraints: constraints,
+                  // 始终隔开面板命中区域，透明面板的空白处也不能点穿。
+                  child: Div(
+                    style: const Style(bgColor: Color(0x00000000)),
+                    child: KeepFocusScope(child: Builder(builder: builder)),
+                  ),
                 ),
               ),
             ),
