@@ -18,6 +18,15 @@ class const DialogActions({
   final DialogActionCallback? onConfirm,
   final DialogActionCallback? onCancel,
 }) extends StatefulWidget {
+  /// 从正文子树触发同一套操作（例如输入法完成键）。
+  ///
+  /// 这是事件调用入口，不订阅状态；构建加载外观请使用 builder 的 actions 参数。
+  static DialogActionsState of(BuildContext context) {
+    final state = context.findAncestorStateOfType<DialogActionsState>();
+    assert(state != null, 'DialogActions.of 需要 DialogActions 祖先');
+    return state!;
+  }
+
   @override
   DialogActionsState createState() => DialogActionsState();
 }

@@ -22,7 +22,12 @@ void main() {
         key: key,
         onConfirm: onConfirm,
         onCancel: onCancel,
-        builder: (_, actions) => SizedBox(width: 100, height: 100),
+        builder: (_, actions) => Builder(
+          builder: (context) {
+            expect(DialogActions.of(context), same(actions));
+            return SizedBox(width: 100, height: 100);
+          },
+        ),
       ),
     );
     await tester.pumpAndSettle();
