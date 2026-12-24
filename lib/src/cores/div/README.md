@@ -505,7 +505,7 @@ Div(
 
 需要释放监听、清理临时状态的组件应同时处理 End 和 Cancel，把提交逻辑留在 End。独占手势可在 Down 或 Start 截断。嵌套右键菜单在内层 `onSecondaryTapDown` 接管，避免外层菜单先打开。`preventDefault()` 只拒绝默认动作，`eagerGesture()` 用于认领指针。
 
-子控件的点击默认向外冒泡。需要独立操作时，用 `StopPropagation` 包裹子控件。
+子控件的点击默认向外冒泡。需要独立操作时，用 `StopPropagation` 包裹子控件。下例的 `Button` 需另行从 `package:base_ui/base_widgets.dart` 导入。
 
 ```dart
 Div(

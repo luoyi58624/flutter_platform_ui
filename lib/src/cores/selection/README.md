@@ -116,7 +116,7 @@ final actions = FloatingToolbar(
 
 ```dart
 import 'package:base_ui/base_ui.dart';
-import 'package:flutter/widgets.dart' show SingleChildScrollView;
+import 'package:base_ui/base_widgets.dart' show Button;
 
 class ReadingComponents extends Components {
   const ReadingComponents();
@@ -125,7 +125,8 @@ class ReadingComponents extends Components {
   FloatingToolbarBuilder get floatingToolbarBuilder =>
       (context, items, {required isAbove}) => Div(
         style: const Style(bgColor: Color(0xff242424), userSelect: .none),
-        child: SingleChildScrollView(
+        child: Scroll.single(
+          primary: false,
           scrollDirection: Axis.horizontal,
           child: Row(
             mainAxisSize: MainAxisSize.min,
