@@ -19,6 +19,7 @@ export 'base/switch.dart' show Switch, SwitchBuilder;
 export 'base/text.dart' show Text;
 export 'base/tooltip.dart' show Tooltip;
 export 'base/tabs.dart' show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder;
+export 'base/select.dart' show Select, SelectState, SelectOption, SelectOptionState, SelectTriggerBuilder;
 export 'checkbox/index.dart';
 export 'div/index.dart';
 export 'dialog/dialog.dart' show Dialog;
