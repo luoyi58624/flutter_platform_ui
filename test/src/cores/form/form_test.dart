@@ -10,6 +10,29 @@ void main() {
   );
   Finder text(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
+  testWidgets('外观配置订阅者仅在标签配置变化时重建，不订阅普通字段写入', (tester) async {
+    final key = GlobalKey<FormState>();
+    final data = <String, dynamic>{};
+    var builds = 0;
+    final reader = Builder(
+      builder: (context) {
+        builds++;
+        return Div(child: Form.configurationOf(context)!.widget.labelPosition.name);
+      },
+    );
+    Widget scene(FormLabelPosition position) =>
+        host(Form(key: key, model: data, labelPosition: position, child: reader));
+    await tester.pumpWidget(scene(.top));
+    expect(text('top'), findsOneWidget);
+    expect(builds, 1);
+    key.currentState!.setField('other', 1);
+    await tester.pump();
+    expect(builds, 1);
+    await tester.pumpWidget(scene(.left));
+    expect(text('left'), findsOneWidget);
+    expect(builds, 2);
+  });
+
   testWidgets('独立使用：直接设置整行、标签和错误样式，错误退场不改变行高', (tester) async {
     Widget scene(String? error) => host(
       FormItem(

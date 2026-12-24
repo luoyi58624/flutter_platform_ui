@@ -48,8 +48,8 @@ class Form extends StatefulWidget {
     return scope?.state;
   }
 
-  /// 表单项只依赖父级传入的标签配置和规则，编辑其他字段无需重建标签。
-  @internal
+  /// 订阅表单的标签配置和规则，不订阅字段数据或校验结果。
+  /// 品牌表单项可据此调整标签外观，编辑其他字段时不会重复重建标签。
   static FormState? configurationOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FormScope>(aspect: #configuration)?.state;
 
