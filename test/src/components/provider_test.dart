@@ -16,6 +16,27 @@ class _Brand extends Components {
 }
 
 void main() {
+  testWidgets('maybeOf 区分未安装与显式中性预设，嵌套时订阅最近一层', (tester) async {
+    final seen = <Components?>[];
+    final reader = Builder(
+      builder: (context) {
+        seen.add(ComponentProvider.maybeOf(context));
+        expect(ComponentProvider.of(context), same(seen.last ?? const Components()));
+        return const SizedBox.shrink();
+      },
+    );
+    await tester.pumpWidget(reader);
+    for (final preset in const [Components(), _Brand()]) {
+      await tester.pumpWidget(
+        ComponentProvider(
+          components: const _Brand(),
+          child: ComponentProvider(components: preset, child: reader),
+        ),
+      );
+    }
+    expect(seen, const [null, Components(), _Brand()]);
+  });
+
   testWidgets('合并预设和应用样式后再映射根颜色，暗色与选区按字段覆盖', (tester) async {
     const ink = Color(0xff112233);
     const icon = Color(0xff445566);

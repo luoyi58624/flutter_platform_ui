@@ -19,9 +19,12 @@ class ComponentProvider extends StatelessWidget {
   /// 使用本层预设的子树。
   final Widget child;
 
+  /// 读取最近的组件预设，未安装时返回 null。上层组件可据此提供自己的缺省外观。
+  static Components? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ComponentScope>()?.components;
+
   /// 读取最近的组件预设，未安装时回落到无品牌的中性缺省值。
-  static Components of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_ComponentScope>()?.components ?? const Components();
+  static Components of(BuildContext context) => maybeOf(context) ?? const Components();
 
   /// 合并后再用对应层的主题变量补齐根节点颜色。显式颜色只改变绘制，不反写变量。
   static Style _rootStyle(Style source) {
