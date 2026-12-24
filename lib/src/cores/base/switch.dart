@@ -28,6 +28,10 @@ class const Switch({
   /// 优先于组件预设的 switchBuilder，未提供时只绘制 [style]。
   final SwitchBuilder? builder,
 
+  /// 装饰已配置交互和语义的开关，例如让波纹跟随滑块。
+  /// 异步等待时语义 enabled 为 false，装饰器应跳过新的按压反馈。
+  final Widget Function(Div item)? itemBuilder,
+
   /// 用户请求切换时接收目标值；返回 Future 时先加载，成功后才提交值。
   ///
   /// 同步返回时立即提交；抛出异常或 Future 失败时保留原值并报告错误。
@@ -134,7 +138,7 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
   Widget build(BuildContext context) {
     final builder = widget.builder ?? ComponentProvider.of(context).switchBuilder;
     final active = !widget.disabled && !loading;
-    return buildToggle(
+    final item = buildToggle(
       focusNode: widget.focusNode,
       style: widget.style,
       disabled: widget.disabled,
@@ -147,5 +151,6 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
       ),
       builder: builder == null ? null : (context) => builder(context, loading),
     );
+    return widget.itemBuilder?.call(item) ?? item;
   }
 }

@@ -18,6 +18,7 @@ void main() {
     final pending = Completer<void>();
     final calls = <bool>[];
     late (bool, bool) state;
+    Div? decorated;
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
@@ -25,6 +26,10 @@ void main() {
             modelValue: model,
             focusNode: focus,
             style: style,
+            itemBuilder: (item) {
+              decorated = item;
+              return item;
+            },
             onChanged: (next) {
               calls.add(next);
               return pending.future;
@@ -42,6 +47,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
     expect(state, (false, true));
+    expect(decorated!.semantics!.properties.enabled, isFalse);
+    expect(decorated!.semantics!.properties.onTap, isNull);
     expect(model.value, isFalse);
     expect(focus.hasPrimaryFocus, isTrue);
     await tester.tap(control);
@@ -51,6 +58,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
     expect(state, (true, false));
+    expect(decorated!.semantics!.properties.enabled, isTrue);
     expect(calls, [true]);
   });
 
