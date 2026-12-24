@@ -50,6 +50,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.disabled = false,
     this.autofocus = false,
     this.style,
+    this.semantics,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -77,6 +78,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.disabled = false,
     this.autofocus = false,
     this.style,
+    this.semantics,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -102,6 +104,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.disabled = false,
     this.autofocus = false,
     this.style,
+    this.semantics,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -159,6 +162,9 @@ class ButtonGroup<T> extends StatelessWidget {
 
   /// 分组容器样式。
   final Style? style;
+
+  /// 分组容器语义；默认保留各项独立节点，页签等组合组件可指定容器角色。
+  final Semantics? semantics;
 
   /// 每项共享样式，优先于 itemStyleBuilder，低于各项 style。
   final Style? itemStyle;
@@ -386,7 +392,7 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
 
     return Div(
       style: group.defaultStyle(context)?.merge(group.style) ?? group.style,
-      semantics: Semantics(container: true, explicitChildNodes: true),
+      semantics: group.semantics ?? Semantics(container: true, explicitChildNodes: true),
       child: LayoutBuilder(
         builder: (_, constraints) {
           final fill = group.block && constraints.hasBoundedWidth;

@@ -18,6 +18,7 @@ export 'base/popup_menu.dart' show PopupMenu, PopupMenuTransitionBuilder, PopupM
 export 'base/switch.dart' show Switch, SwitchBuilder;
 export 'base/text.dart' show Text;
 export 'base/tooltip.dart' show Tooltip;
+export 'base/tabs.dart' show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder;
 export 'checkbox/index.dart';
 export 'div/index.dart';
 export 'dialog/dialog.dart' show Dialog;
