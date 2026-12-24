@@ -1827,10 +1827,9 @@ void main() {
         expect(span, isNotNull);
         final children = span!.children!;
         expect(children, hasLength(2));
-        expect(children[1], isA<WidgetSpan>());
-        // 图标 run 现在由 WidgetSpan 内的独立 Div 绘制，仍校验实际 glyph 的全部样式。
-        final icon = tester.renderObject<RenderDiv>(find.byWidget((children[1] as WidgetSpan).child));
-        final iconSpan = (icon.content as TextEngine?)!.painterForTest.text! as TextSpan;
+        // 非方向字体图标已直接进入段落字形，不增加行内 Widget；图标通道的全部样式仍需保留。
+        expect(children[1], isA<TextSpan>());
+        final iconSpan = children[1] as TextSpan;
         expect(iconSpan.text, String.fromCharCode(0xe716));
         expect(iconSpan.style!.fontSize, 22);
         expect(iconSpan.style!.color, const Color(0xff67c23a));
