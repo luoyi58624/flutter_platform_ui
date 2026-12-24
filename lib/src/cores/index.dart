@@ -12,6 +12,7 @@ export 'base/button_group.dart'
 export 'base/card.dart' show Card;
 export 'base/context_menu.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'base/date_picker.dart' show DatePicker, DatePickerState;
+export 'base/time_picker.dart' show TimePicker, TimePickerState, TimePickerResolution;
 export 'base/picker_field.dart' show PickerField, PickerFieldState, PickerSession;
 export 'base/divider.dart' show Divider;
 export 'base/dropdown.dart' show Dropdown, DropdownTransitionBuilder;

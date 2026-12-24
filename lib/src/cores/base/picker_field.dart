@@ -127,7 +127,10 @@ class PickerFieldState<T extends Object> extends State<PickerField<T>>
 
   /// 主焦点由外部或字段持有；不因对话框重建更换。
   FocusNode get triggerFocusNode => widget.focusNode ?? _focus;
-  bool get enabled => !widget.disabled && !widget.readOnly;
+
+  /// 当前约束是否至少存在一个候选，空范围与显式禁用一样不建立激活入口。
+  bool get hasCandidates => widget.resolve(value) != null;
+  bool get enabled => !widget.disabled && !widget.readOnly && hasCandidates;
   bool get isOpen => _session?.active ?? false;
   String? get validationError => formError;
   String get displayText => value == null ? widget.placeholder : widget.format(widget.resolve(value) ?? value!);
@@ -169,14 +172,14 @@ class PickerFieldState<T extends Object> extends State<PickerField<T>>
   Widget buildTrigger(BuildContext context, {Style? style, Object? child}) => Div(
     focusNode: triggerFocusNode,
     autofocus: widget.autofocus,
-    disabled: widget.disabled,
+    disabled: widget.disabled || !hasCandidates,
     style: style ?? widget.style,
     event: Button.wrapEvent(onTap: (_) => open()),
     semantics: Semantics(
       container: true,
       mergeDescendants: true,
       button: true,
-      enabled: !widget.disabled,
+      enabled: !widget.disabled && hasCandidates,
       label: widget.semanticLabel,
       value: displayText,
       onTap: enabled ? () => open() : null,
