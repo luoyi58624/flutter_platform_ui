@@ -20,6 +20,13 @@ class const Radio({
   /// 作用于交互区域，可通过 [Style.onSelected] 等变体定制外观。
   final Style? style,
 
+  /// 由调用方持有的焦点节点。
+  final FocusNode? focusNode,
+
+  /// 装饰已配置交互和语义的视图，例如让波纹只在标记处扩散。
+  /// 必须保留传入视图，不要另建点击或键盘状态机。
+  final Widget Function(Div item)? itemBuilder,
+
   /// 在交互区域内构建标记，可用 [Div.of] 读取选中、悬停和按压状态。
   /// 未指定时使用组件预设的 radioBuilder，无预设时只绘制 [style]。
   final WidgetBuilder? builder,
@@ -35,15 +42,19 @@ class _RadioState extends ToggleState<Radio> {
   }
 
   @override
-  Widget build(BuildContext context) => buildToggle(
-    style: widget.style,
-    disabled: widget.disabled,
-    semantics: Semantics(
-      mergeDescendants: true,
-      enabled: !widget.disabled,
-      toggled: value,
-      onTap: widget.disabled ? null : toggle,
-    ),
-    builder: widget.builder ?? ComponentProvider.of(context).radioBuilder,
-  );
+  Widget build(BuildContext context) {
+    final item = buildToggle(
+      focusNode: widget.focusNode,
+      style: widget.style,
+      disabled: widget.disabled,
+      semantics: Semantics(
+        mergeDescendants: true,
+        enabled: !widget.disabled,
+        toggled: value,
+        onTap: widget.disabled ? null : toggle,
+      ),
+      builder: widget.builder ?? ComponentProvider.of(context).radioBuilder,
+    );
+    return widget.itemBuilder?.call(item) ?? item;
+  }
 }

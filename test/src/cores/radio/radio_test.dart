@@ -14,6 +14,39 @@ void main() {
   final radio = find.byType(Radio);
   const size = Style(width: 32, height: 32);
 
+  testWidgets('装饰回调保留点击、焦点和语义入口', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final values = <bool>[];
+    Div? decorated;
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: Radio(
+            focusNode: focus,
+            style: size,
+            onChanged: values.add,
+            itemBuilder: (item) {
+              decorated = item;
+              return Padding(padding: EdgeInsets.all(4), child: item);
+            },
+          ),
+        ),
+      ),
+    );
+    expect(decorated!.semantics!.properties.toggled, isFalse);
+    await tester.tap(radio);
+    await tester.pump();
+    expect(values, [true]);
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(values, [true, false]);
+    expect(decorated!.semantics!.properties.toggled, isFalse);
+  });
+
   testWidgets('预设读取自身选中态，局部 builder 优先，禁用仍显示外部模型', (tester) async {
     final model = ValueNotifier(false);
     addTearDown(model.dispose);
