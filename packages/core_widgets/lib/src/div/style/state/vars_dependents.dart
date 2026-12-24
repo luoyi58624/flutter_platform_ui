@@ -3,7 +3,7 @@ import 'dart:collection';
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil;
 import 'package:flutter/foundation.dart' show internal;
 
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart' show Element;
 
 import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/scheduler.dart';
 
-import 'package:flutter/widgets.dart';
+import '../../../official_widgets.dart';
 
 /// 向后代注入明暗与主题切换的统一过渡。
 ///
