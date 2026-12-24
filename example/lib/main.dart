@@ -12,6 +12,7 @@ import 'src/pages/radio.dart';
 import 'src/pages/rich_text.dart';
 import 'src/pages/selection.dart';
 import 'src/pages/shortcut_test.dart';
+import 'src/pages/slider.dart';
 import 'src/pages/switch.dart';
 import 'src/pages/tag.dart';
 
@@ -72,6 +73,7 @@ class _MainAppState extends State<MainApp> {
           '/radio': (_) => const RadioPage(),
           '/rich-text': (_) => const RichTextPage(),
           '/selection': (_) => const SelectionPage(),
+          '/slider': (_) => const SliderPage(),
           '/switch': (_) => const SwitchPage(),
           '/tag': (_) => const TagPage(),
           '/virtual-selection': (_) => const SelectionPage(virtual: true),

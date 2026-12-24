@@ -152,6 +152,13 @@ class HomePage extends StatelessWidget {
                     path: 'M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6Z M19 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
                   ),
                   const _Entry(
+                    title: '滑块',
+                    component: 'Slider · Slider.range',
+                    route: '/slider',
+                    color: Color(0xff6542bc),
+                    path: 'M3 7h3m6 0h9M3 17h9m6 0h3 M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+                  ),
+                  const _Entry(
                     title: '标签',
                     component: 'Tag · TagGroup',
                     route: '/tag',

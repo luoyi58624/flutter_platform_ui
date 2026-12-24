@@ -102,6 +102,9 @@ class Components {
   /// [Radio] 的默认标记，在交互区域内用 [Div.of] 读取状态。返回 null 时不提供外观。
   WidgetBuilder? get radioBuilder => null;
 
+  /// [Slider] 的轨道、滑块和数值浮层。未提供时只保留布局与交互。
+  SliderBuilder? get sliderBuilder => null;
+
   /// [Switch] 的轨道和滑块，异步切换期间可显示加载提示。
   SwitchBuilder? get switchBuilder => null;
 
