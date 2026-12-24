@@ -5,13 +5,13 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 
 import '../../components/index.dart' show ComponentProvider;
+import '../../cores/base/button.dart' show Button;
 import '../../cores/div/index.dart';
 import '../../cores/form/index.dart';
 import '../../cores/popup/index.dart';
 import '../../cores/scroll/index.dart';
 import '../../official_widgets.dart';
 import '../../widgets/touch_action.dart';
-import '../button.dart';
 import '../checkbox/index.dart';
 import '../input/index.dart';
 import '../radio/index.dart';

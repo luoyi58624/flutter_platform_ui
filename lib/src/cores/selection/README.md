@@ -116,7 +116,6 @@ final actions = FloatingToolbar(
 
 ```dart
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart' show Button;
 
 class ReadingComponents extends Components {
   const ReadingComponents();

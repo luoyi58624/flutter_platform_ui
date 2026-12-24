@@ -4,14 +4,13 @@
 
 | 入口 | 使用者 | 内容 |
 | --- | --- | --- |
-| `package:base_ui/base_ui.dart` | 应用、组件库 | 视图、样式、事件、文本、编辑器、滚动、选区、弹层和菜单内核，以及 `Scaffold`、`Form`、`Progress` 等核心能力 |
-| `package:base_ui/base_widgets.dart` | 控件封装层、直接使用无样式控件的应用 | 按钮与按钮组、表单控件、输入框、页签、选择器、顶栏与底栏、抽屉、对话框、表格、树和配套模型 |
+| `package:base_ui/base_ui.dart` | 应用、组件库 | 视图、样式、事件、文本、编辑器、滚动、选区、弹层和菜单内核，以及 `Button`、`Card`、`Scaffold`、`Form`、`Progress` 等核心能力 |
+| `package:base_ui/base_widgets.dart` | 控件封装层、直接使用无样式控件的应用 | 按钮组、表单控件、输入框、页签、选择器、顶栏与底栏、抽屉、对话框、表格、树和配套模型 |
 
 ## 封装一个控件
 
 ```dart
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart' show Button;
 
 class SaveButton extends StatelessWidget {
   const SaveButton({super.key, required this.onSave});
@@ -36,7 +35,7 @@ export 'package:base_ui/base_widgets.dart' show ButtonGroupItem, CheckboxGroup, 
 
 ## 从原单一入口迁移
 
-- 原来直接使用 `Button`、`Switch`、`Radio`、`Checkbox`、`Input`、`Dialog` 等控件的代码，保留核心导入，另行导入 `base_widgets.dart`。
+- 原来直接使用 `ButtonGroup`、`Switch`、`Radio`、`Checkbox`、`Input`、`Dialog` 等控件的代码，保留核心导入，另行导入 `base_widgets.dart`。
 - 使用上层组件库的应用只需核心和对应的品牌入口，无需导入基础控件或访问 `lib/src`。
 - `Components` 只注入核心需要的配色、平台图标、菜单、选区工具条、放大镜、选区句柄和刷新器等能力。
   顶栏返回按钮改由 `AppBar.buildToolbar(backButtonBuilder: ...)` 提供，抽屉和标签使用实例样式，表单控件使用自身的 `builder`。

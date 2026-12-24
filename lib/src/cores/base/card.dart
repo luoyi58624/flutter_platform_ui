@@ -1,5 +1,5 @@
-import '../components/token.dart' show Tokens;
-import '../cores/div/index.dart';
+import '../../components/token.dart' show Tokens;
+import '../div/index.dart';
 
 /// 无预设外观的卡片，正文和内部控件保留各自的语义节点。
 ///

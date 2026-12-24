@@ -2,12 +2,12 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
+import '../../cores/base/button.dart' show Button;
 import '../../cores/div/index.dart';
 import '../../cores/menu/index.dart';
 import '../../cores/popup/index.dart';
 import '../../cores/scroll/index.dart';
 import '../../official_widgets.dart';
-import '../button.dart';
 
 part 'keyboard.dart';
 

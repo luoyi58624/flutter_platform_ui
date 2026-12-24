@@ -1,9 +1,8 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/layout.dart';
+import '../../../../support/layout.dart';
 import 'support.dart';
 
 void main() {

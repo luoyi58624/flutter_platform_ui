@@ -44,11 +44,14 @@ void main() {
     final widgets = File('lib/base_widgets.dart').readAsStringSync();
     final exports = RegExp(r"^export '([^']+)'", multiLine: true).allMatches(widgets).map((m) => m[1]!);
     expect(exports, everyElement(startsWith('src/base_widgets/')));
-    for (final name in ['Button', 'Checkbox', 'Dialog', 'Input', 'Radio', 'Switch', 'Tabs', 'Table', 'Tree']) {
+    expect(exports, contains('src/base_widgets/button_group/button_group.dart'));
+    for (final name in ['Checkbox', 'Dialog', 'Input', 'Radio', 'Switch', 'Tabs', 'Table', 'Tree']) {
       final module = name.toLowerCase();
       expect(exports.any((path) => path.endsWith('/$module.dart') || path.contains('/$module/')), isTrue, reason: name);
     }
     final cores = File('lib/src/cores/index.dart').readAsStringSync();
+    expect(cores, contains("export 'base/button.dart' show Button;"));
+    expect(cores, contains("export 'base/card.dart' show Card;"));
     expect(cores, contains('show Scaffold,'));
     expect(cores, contains('show Progress,'));
   });

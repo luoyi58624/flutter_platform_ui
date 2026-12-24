@@ -4,7 +4,6 @@
 /// 需要的模型和分组，不要将整套基础控件暴露给应用。
 library;
 
-export 'src/base_widgets/button.dart' show Button;
 export 'src/base_widgets/button_group/button_group.dart'
     show
         ButtonGroup,
@@ -13,7 +12,6 @@ export 'src/base_widgets/button_group/button_group.dart'
         ButtonGroupItemState,
         ButtonGroupItemBuilder,
         ButtonGroupItemStyleBuilder;
-export 'src/base_widgets/card.dart' show Card;
 export 'src/base_widgets/checkbox/index.dart';
 export 'src/base_widgets/dialog/actions.dart'
     show DialogActions, DialogActionsState, DialogActionsBuilder, DialogActionCallback;

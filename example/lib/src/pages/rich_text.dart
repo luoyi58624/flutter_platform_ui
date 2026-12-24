@@ -1,5 +1,4 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 
 import 'example_page.dart';
 

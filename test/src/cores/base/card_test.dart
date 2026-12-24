@@ -1,9 +1,8 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../cores/div/support/semantics.dart';
+import '../div/support/semantics.dart';
 
 void main() {
   final binding = ElSemanticsTestBinding();

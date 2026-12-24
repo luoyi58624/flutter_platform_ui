@@ -2,9 +2,9 @@ import 'package:flutter/rendering.dart' show FlexParentData, RenderFlex;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
+import '../../cores/base/button.dart' show Button;
 import '../../cores/div/index.dart';
 import '../../official_widgets.dart';
-import '../button.dart';
 import '../checkbox/index.dart';
 import '../radio/index.dart';
 

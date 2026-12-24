@@ -3,12 +3,12 @@ import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconThem
 
 import '../../components/index.dart' show ComponentProvider;
 import '../../components/token.dart' show TokenExt, Tokens;
+import '../../cores/base/button.dart' show Button;
+import '../../cores/base/card.dart' show Card;
 import '../../cores/div/index.dart' show Div, EventHandler, Semantics, Style, TapEventDetails;
 import '../../cores/div/style/context.dart' show StyleContextAccess;
 import '../../extensions/color.dart' show ColorExt;
 import '../../official_widgets.dart';
-import '../button.dart' show Button;
-import '../card.dart' show Card;
 
 part 'app_bar.dart';
 part 'bottom_tab_bar.dart';
