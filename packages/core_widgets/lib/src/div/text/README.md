@@ -1,0 +1,80 @@
+# 文本内核
+
+本目录承载 `Div` 自绘文本与行内组件，普通 Widget 子树仍由 Element 管理。
+
+| 文件 | 职责 |
+| --- | --- |
+| `engine.dart` | 内容载荷、环境与样式、排版测量、子项布局、命中、语义及绘制顺序 |
+| `resolver.dart` | 可选的显示策略、结果订阅、帧前合并和运行时切换 |
+| `selection.dart` | 文档选区参与者、范围与边界查询、文本快照、端点几何、选中绘制和缓存 |
+| `binding.dart` | 文本环境监听与行内 Widget 的 Element 绑定 |
+| `painter.dart` | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
+| `style_adapter.dart` | 文本样式转换、Span 样式合并及与编辑器共用的选中覆盖层样式 |
+
+## TextResolver
+
+安装一次，全局生效。现有 `Div(child: 'Submit')` 和 `Text('Submit')` 不必改写。
+
+```dart
+import 'package:base_ui/base_ui.dart';
+import 'package:flutter/foundation.dart';
+
+final class Dictionary implements TextResolver {
+  final submit = ValueNotifier('Submit');
+
+  @override
+  ValueListenable<String>? resolve(String source) => source == 'Submit' ? submit : null;
+}
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  final dictionary = Dictionary();
+  TextResolver.instance = dictionary;
+  runApp(const Directionality(textDirection: TextDirection.ltr, child: Div(child: 'Submit')));
+  // 也可以在异步任务完成后更新同一个结果源。
+  dictionary.submit.value = '提交';
+}
+```
+
+- **声明与显示分开。** `resolve` 仅接收源字符串，返回 null 表示跳过，空串是合法的显示值。相同源可以共享结果。
+  同一帧的多次通知只提交末值，不改业务数据、不重建 Widget；排版、选择、复制、命中和默认语义使用显示值，
+  显式朗读名不改写。换行或截断仍由原组件的约束决定。
+- **范围。** 支持非空字符串和普通无子项、无识别器、无进入/退出回调、无独立语义标签或逐字朗读的
+  `TextSpan`。图标、数字、任意对象、混排、`Text.rich`、原生 Flutter 文本和编辑器正文直接跳过。
+  行内独立的 Div 仍按自身声明判断。
+- **生命周期。** 插件同步返回缓存或占位结果，不在解析中阻塞、改全局策略或通知其他节点。
+  应用切换语言时替换实例，关闭时赋 `TextResolver.instance = null`。切换会在帧前遍历标准渲染根；
+  自建离屏树重挂时再校准。插件拥有监听源，要等最后一名监听者离开再释放，并防止旧请求写回新结果。
+- **选区。** 显示值整串替换时，落在该文本内的选区端点分别回到 0，跨越的中间段保持选中；
+  全选覆盖完整新内容。离屏快照和拖选见[文档选择](../../selection/README.md)。
+- **隐私。** 作用域是整个 isolate，不限可见区域，也无法仅凭字符串判断来源。引擎不联网；
+  使用远程插件前应明确授权、限制允许发送的内容。参见[离线和 Google 翻译示例](../../../../../../../../element_plus/examples/translation_example/README.md)。
+
+## TextPainter
+
+文本引擎、编辑器行与占位文字共用 `TextPainter`，它在 `TextPainter` 之上补充三项能力：
+
+- `fontWeightResolver`：每次 `setText` 按根样式的数字字重查询 Android 系统映射。缺档时保留原文，原文显式指定的 `wght` 通过样式继承覆盖默认值。可直接替换回调、赋 `null` 关闭，或赋回 `TextPainter.defaultFontWeightResolver` 恢复。策略变化后需重新提交原始文本。
+- `selectionOverlay` / `paintWithSelection`：选中字色覆盖层复制全部段落参数、占位尺寸和
+  上次排版约束，只替换前景色并清除文字背景。文本、段落参数、占位尺寸或约束变化时自动作废，
+  字色不变则复用。绘制顺序为选区外正文、选区背景、选区内覆盖层。
+- `measurer` / `syncMeasurer`：常驻测量副本，供 dry layout、固有尺寸与空格宽度探测复用，
+  不改动正式排版；参数未变时沿用副本上次的排版缓存，主排版失效时同步作废副本，包含字体延迟加载。
+
+`selection.dart` 是 `engine.dart` 的手写 `part`，其私有适配对象持有
+选择参与者、行带与选区矩形缓存。内容查询读取所属引擎的
+显示文本和当前排版结果；不在文档选择作用域内时，继续按需创建选择参与者。
+
+`TextEngine` 保留原有选择查询接口并委托给适配对象。原文、样式或布局变化时，
+由引擎通知适配对象清理缓存；引擎释放时一并释放参与者与排版器，覆盖层和测量副本随排版器释放。
+配置键未变时，dry layout 与固有尺寸直接复制正式排版器已解析的文本，不再重新合并样式。
+
+绘制时，引擎管理溢出裁剪、渐隐与真实行内 Widget；适配对象在该裁剪范围内
+通过 `paintWithSelection` 绘制文本、选区背景和选中覆盖层，渐变文字经由其单层绘制回调实现。
+选择手势、自动滚动、句柄和菜单仍由 `internal/views/selection/` 的公共运行时负责。
+
+选区背景使用直角色带，背景色与选中文字色读取继承后的 `Style.onSelection`。
+
+选中的真实换行与跨成员的段落换行补一个正文空格宽的色块，空行也保留窄标记。
+段落换行由文档发布独立绘制标记，范围相同而该标记变化时仍重绘并更新矩形缓存。
+标记不改变文本布局、字符偏移或复制内容，与正文选区背景一起绘制。

@@ -1,0 +1,57 @@
+# Div rendering
+
+## Entry points
+
+[RenderDiv](div.dart) owns one RenderBox, its committed style, box geometry, paint resources and input state. Trace configuration from [Div](../div.dart) through [DivElement](../element/element.dart). Trace an actual frame from `_commitResolved` to the invalidated pipeline stages. `_targetResolved` is the cascade destination. Layout, paint, hit testing and inheritance read `committedResolvedStyle`, which can be an intermediate animation sample.
+
+| Source | Responsibility |
+| --- | --- |
+| [element_host.dart](element_host.dart) | `RenderElementHost` exposes widget, ticker mode and pointer focus operations. Direct render-object use can lack a host. |
+| [div.dart](div.dart) | Configuration, state bits, logical ancestry, animation callbacks, layout, painting, hits, semantics and lifetime. |
+| [../style/internal/content.dart](../style/internal/content.dart) | `ViewContent` routes text and font glyphs to the [text engine](../text/README.md) and explicit vector icon payloads to [IconEngine](../icon/engine.dart). Switching modules releases the old element binding before replacing its render content. |
+| [box_insets.dart](box_insets.dart), [layout_reference.dart](layout_reference.dart) | `_BoxLayout` solves the box model. `_LayoutReferenceBox` tracks per-axis percentage references and their consumers. |
+| [_intrinsics.dart](_intrinsics.dart), [content_sizes.dart](content_sizes.dart) | Intrinsic dimension queries and paired min/max content measurements. |
+| [paint_controller.dart](paint_controller.dart), [box_painter.dart](box_painter.dart) | `_PaintController` selects operations and owns reusable resources. `ViewBoxPainter` resolves geometry, transforms and decoration drawing. |
+| [hit_bounds.dart](hit_bounds.dart), [scroll_cursor_freeze.dart](scroll_cursor_freeze.dart) | Overflow bounds, proxy hit tests and cursor stability during scrolling. |
+| [observer.dart](observer.dart) | `DivRenderObserver` exposes committed appearance, semantics, style changes and selected interaction state to other render objects. |
+
+## Configuration and lifetime
+
+1. **Content.** With `_content == null`, `_singleWidgetChild` is `firstChild`. Otherwise `updateContent` uses `ViewContent.create` and delegates measurement, positioning, paint, hit tests, transforms, cursor and semantics. Container mixins support inline render children. Treating them as independently laid-out siblings breaks text flow. The element can update a listenable payload through `tryUpdatePayload` and falls back to a rebuild when the binding cannot reuse it.
+2. **Attach.** Attach the dispatcher if present. Resolve the logical `_styleParent` or nearest `InheritableNode`, read its committed snapshot, cascade with transitions gated off, listen to the clipper and attach content. Enable transitions afterward. Only first attach runs `_maybeStartEnterTransitions`. A logical parent different from the nearest render-view ancestor tracks this host in `_styleChildren`.
+3. **Update.** `updateWidgetConfiguration` seeds selected and environment bits, applies disabled state while the old event callbacks still own cleanup, then sets style parent → style → event → semantics. Controlled changes use `_deferredCascadeRequested` to resolve the completed configuration and publish state together. Value-equal event declarations can still carry new closures.
+4. **Commit.** `_reresolve` runs the [style cascade](../style/README.md) and stores the target. `_commitResolved` installs the current snapshot, synchronizes opacity and cursor updates, notifies inherited, text and variable readers, calls `ViewContent.styleCommit` and updates clipper listening. Filter changes refresh compositing bits. `DamageRouter.route` handles field-based invalidation. A variables-only commit can have an empty field mask.
+5. **Detach.** Unlink cross-tree ancestry, detach the dispatcher with `preserveEvent: true`, detach content, cancel transitions, clear pending auto measurements, reset keyframes and unlisten from the clipper. Reattach resolves again without replaying entry transitions. `dispose` releases retained resources and registrations.
+
+## Geometry and layout
+
+| Quantity | Local meaning |
+| --- | --- |
+| `size` | Parent-constrained outer footprint including margin. |
+| `boxOrigin`, `boxSize` | Visual box at `margin.topLeft`. Size includes padding and excludes margin. Border and outline consume no layout space. |
+| `contentOrigin` | `boxOrigin + effectivePadding.topLeft`. Event coordinates use this origin. Alignment can move the widget child further. |
+| Child offset | Final position in `BoxParentData` or content-managed inline offsets. Use these for painting, baseline queries and coordinate conversion. |
+
+1. `performLayout` dirties hit bounds and synchronizes delegated padding. `delegatePadding` transfers padding consumption to a descendant. The host omits it from layout and intrinsics while the consumer reads `resolvedPadding`. Changes invalidate the consumer's layout. `releasePadding` checks consumer identity.
+2. `_prepareLayout → _BoxLayout.resolve` deflates margin, resolves dimensions, min/max and aspect ratio, then subtracts padding for child constraints. The axis maximum caps a conflicting minimum. An explicit extent can limit the child while leaving it free to shrink. Alignment loosens widget constraints.
+3. Percent and mixed pixel/percentage lengths use a bounded axis maximum. On an unbounded axis, look up the nearest finite ancestor reference for that axis. An explicit or tight extent minus padding can supply one. An unavailable reference leaves the length unresolved. Publish references before real child layout. When one changes, invalidate dependent consumers up to intervening providers. Dry layout and dry baseline queries must leave published references intact.
+4. `_layoutContent` measures the child or engine. `resolveSize` prefers explicit dimensions, then valid factors times natural size including padding. A used factor suppresses final aspect-ratio inference. Clamp the box, compute its inner area, reposition the aligned widget child, constrain the outer footprint, then call `finishLayout` for specialized content. Intrinsic queries can bypass child measurement when explicit sizes or ratio already decide the answer.
+5. **Auto transitions.** Only width and height take snapshots. An auto start uses the current `_boxSize`. An auto destination defers measurement to `_resolvePendingAutoLengthSnapshots` in real layout. Measure pending axes together with `_targetResolved`, updated children and current constraints. Restore committed references and lay out the visible sample. The target probe must never become the final child geometry.
+
+## Paint and compositing
+
+- `paint` caches the zero-operation case by `ResolvedBox` identity in `_zeroPaintOpsFor`. Radius alone needs no decoration pass. Allocate a controller on demand. `classifyPaintOps` selects the bit set. A plain solid background uses one rectangle before content. On changes, retire stale image painters, filter handles and dash caches.
+- **Wrappers, outside in.** `filter` → effective transform → local opacity if required → `clipPath` → `_emitBoxOps`. A custom path clips the entire decorated box. Acquire the current canvas inside each painting callback.
+- **Box order.** Backdrop filter → outset shadows → background color → image → gradient → inset shadows → content → border → outline. The backdrop's composited clip applies only to the filter, reusing the enclosing clip for a custom path. Non-opaque backgrounds require clipping outset shadows out of the box interior. `clipBehavior` wraps only content. Rounded decoration alone does not clip descendants.
+- **Opacity.** Plain, unadorned text without a selection participant folds alpha into the foreground color when opacity is the only paint operation. This avoids clipping glyph edges to the engine’s estimated layer bounds. Other hosts with alpha 1–254 and no filters use a retained `OpacityLayer`. Changing between these paths invalidates compositing bits. With filters present the controller applies opacity locally. Each path applies alpha exactly once.
+
+## Hit testing and semantics
+
+1. `hitTest` handles the [drag barrier](../event/drag_pointer_lock.dart), rejects nonpositive opacity, then calls `addWithPaintTransform`. Keep the effective matrix consistent with paint and `applyPaintTransform`. Inside the box, test the custom path first or the enabled rounded clip. Outside, only overflow can reach descendants.
+2. `OverflowHitBounds.hitBoundsPre` caches the local union of self and eligible transformed child bounds, limited by clips. `hitTestBounds` includes the host transform for its parent. Dirty the cache on layout and transform/clip damage. `OverflowHitProxyRegistry` bridges intervening render boxes only for participating `OverflowHitTestHost` ancestors and checks geometry, clips and paint order.
+3. Disabled hosts skip children. Inherited `pointerEvents.none` probes for a re-enabled Div descendant before admitting its path. Test children before self. Translucent blank space can add an entry while returning false. `handleEvent` hands eligible hits to the [event system](../event/README.md). Hover-only styling can work without a dispatcher.
+4. [RenderViewSemanticsFrame](../semantics/frame.dart) uses visual box geometry, excludes margin and offsets the child relative to that box. When debugging accessibility, check focus, semantic container boundaries and blocking of sibling semantics separately from pointer hit behavior.
+
+## Regression tests
+
+[Render tests](../../../../../test/src/cores/div/render/) use `*_test.dart`. Start with `layout`, `layout_reference` and `intrinsics_cache` for measurement, `opacity` and `outline` for decoration, `pixel_snap`, `transform_direction` and `render` for coordinate and host behavior. Cross-check animated dimensions in [style_test.dart](../../../../../test/src/cores/div/style/style_test.dart) and real pointer paths in [event tests](../../../../../test/src/cores/div/event/).
