@@ -8,6 +8,56 @@ void main() {
   final tags = find.byType(Tag);
   Widget host(Widget child) => ElTestApp(home: Center(child: child));
 
+  testWidgets('自定义外观保留分组门禁、关闭按钮隔离和原始事件取消', (tester) async {
+    final model = ValueNotifier<List<String>>(['甲']);
+    addTearDown(model.dispose);
+    var presses = 0;
+    var prevent = true;
+    await tester.pumpWidget(
+      host(
+        TagGroup<String>(
+          modelValue: model,
+          child: Tag(
+            label: '甲',
+            closable: true,
+            onPressed: () => presses++,
+            event: Event(
+              onTap: (event) {
+                if (prevent) event.preventDefault();
+              },
+            ),
+            builder: (context, state) => state.buildItem(
+              context,
+              style: Style(minHeight: 48),
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  Div(child: '内容'),
+                  state.buildCloseButton(child: '关', style: Style(width: 32, height: 32), semanticLabel: '删除'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == '内容'));
+    expect(model.value, ['甲']);
+    expect(presses, 0);
+    prevent = false;
+    await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == '内容'));
+    await tester.pump();
+    expect(model.value, isEmpty);
+    expect(presses, 1);
+    final close = find.byType(Button);
+    final pointer = await tester.startGesture(tester.getCenter(close));
+    await tester.pump();
+    await pointer.up();
+    await tester.pump();
+    expect(presses, 1);
+    expect(find.bySemanticsLabel('删除'), findsOneWidget);
+  });
+
   testWidgets('独立切换可取消默认动作，键盘激活先选中再通知', (tester) async {
     final focus = FocusNode();
     final model = ValueNotifier(false);
