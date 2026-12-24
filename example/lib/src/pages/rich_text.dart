@@ -2,7 +2,7 @@ import 'package:base_ui/base_ui.dart';
 
 import 'example_page.dart';
 
-const _copies = 10;
+const _copies = 1;
 const _blue = Color(0xff245bca);
 const _muted = Style(fontSize: 14, color: Color(0xff65738b));
 

@@ -45,8 +45,8 @@ extension TokenExt on StyleContext {
   static const lightColors = <Object, Color>{
     Tokens.white: Color(0xffffffff),
     Tokens.black: Color(0xff000000),
-    Tokens.bgColor: Color(0xffffffff),
-    Tokens.cardColor: Color(0xffeeeeee),
+    Tokens.bgColor: Color(0xffeeeeee),
+    Tokens.cardColor: Color(0xffffffff),
     Tokens.textColor: Color(0xff242424),
     Tokens.iconColor: Color(0xff242424),
     Tokens.dividerColor: Color(0x18000000),

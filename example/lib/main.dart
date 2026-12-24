@@ -96,6 +96,9 @@ class _MainAppState extends State<MainApp> {
 class MyComponents extends Components {
   const MyComponents();
 
+  // @override
+  // bool get isDesktop => false;
+
   @override
   Style get style => super.style.merge(
     const Style(
