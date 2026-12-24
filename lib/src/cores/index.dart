@@ -1,6 +1,14 @@
 library;
 
 export 'base/button.dart' show Button;
+export 'base/button_group.dart'
+    show
+        ButtonGroup,
+        ButtonGroupSelection,
+        ButtonGroupItem,
+        ButtonGroupItemState,
+        ButtonGroupItemBuilder,
+        ButtonGroupItemStyleBuilder;
 export 'base/card.dart' show Card;
 export 'base/context_menu.dart' show ContextMenu, ContextMenuTransitionBuilder;
 export 'base/divider.dart' show Divider;
