@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show PointerDownEvent;
 
-import '../../../official_widgets.dart' show Offset, TickerModeData, Widget;
+import 'package:flutter/widgets.dart';
 
 import '../event/event.dart' show EventFocusHost;
 

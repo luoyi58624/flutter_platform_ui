@@ -1,4 +1,4 @@
-import '../../../official_widgets.dart';
+import 'package:flutter/widgets.dart';
 
 import '../style/internal/benchmark_probe.dart';
 import '../element/content_binding.dart';

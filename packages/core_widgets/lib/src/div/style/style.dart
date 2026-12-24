@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' as flutter show Border, BorderSide, BorderStyle, LinearGradient;
 import 'package:flutter/rendering.dart';
 
-import '../../../official_widgets.dart' show BuildContext;
+import 'package:flutter/widgets.dart';
 
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElMergeModel, ElModelGenerator, ElFieldGenerator, ElFieldEquality;

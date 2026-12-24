@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 
-import '../../../official_widgets.dart';
+import 'package:flutter/widgets.dart';
 
 import '../render/div.dart';
 import '../render/hit_bounds.dart';

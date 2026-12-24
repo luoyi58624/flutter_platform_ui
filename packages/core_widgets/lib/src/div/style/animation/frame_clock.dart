@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/scheduler.dart';
 
-import '../../../../official_widgets.dart' show TickerModeData;
+import 'package:flutter/widgets.dart';
 
 /// 过渡与关键帧共用的帧时钟，只在首次播放时创建 Ticker。
 @internal

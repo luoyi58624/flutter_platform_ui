@@ -11,7 +11,7 @@ import 'package:flutter/services.dart'
         PointerExitEventListener,
         MouseTrackerAnnotation;
 
-import '../../../official_widgets.dart' show Element, TickerModeData;
+import 'package:flutter/widgets.dart';
 
 import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
 import '../event/dispatcher.dart';

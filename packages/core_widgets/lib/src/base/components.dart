@@ -107,14 +107,15 @@ class Components {
 
   /// 选区浮动工具条，见 [FloatingToolbarBuilder]。
   FloatingToolbarBuilder? get floatingToolbarBuilder =>
-      (context, items, {required isAbove}) => FloatingToolbar(items: items, isAbove: isAbove);
+          (context, items, {required isAbove}) => FloatingToolbar(items: items, isAbove: isAbove);
 
   /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
   RefresherBuilder get refresherBuilder => (context) {
     final behavior = Scrollable.maybeOf(context)?.widget.scrollBehavior ?? ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
-      .android || .fuchsia => const AndroidRefresher(),
+          .android || .fuchsia => const AndroidRefresher(),
       _ => const IosRefresher(),
     };
   };
 }
+

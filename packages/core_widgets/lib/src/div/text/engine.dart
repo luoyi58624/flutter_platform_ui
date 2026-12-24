@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart' hide TextPainter;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
 
-import '../../../official_widgets.dart' show IconData, Widget, WidgetSpan;
+import 'package:flutter/widgets.dart';
 import '../../icon/index.dart' show Icon, InlineIcon;
 
 import 'package:collection/collection.dart';

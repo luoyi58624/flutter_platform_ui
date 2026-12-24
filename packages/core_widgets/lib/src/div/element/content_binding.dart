@@ -1,4 +1,4 @@
-import '../../../official_widgets.dart';
+import 'package:flutter/widgets.dart';
 
 import '../render/div.dart';
 

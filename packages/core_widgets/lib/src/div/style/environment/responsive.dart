@@ -1,4 +1,4 @@
-import '../../../../official_widgets.dart' show BuildContext;
+import 'package:flutter/widgets.dart';
 
 import '../cascade/spec.dart' show StyleSpec;
 import '../state/state.dart' show ViewState;
