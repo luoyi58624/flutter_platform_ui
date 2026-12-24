@@ -34,6 +34,26 @@ void main() {
     expect(await result, 7);
   });
 
+  testWidgets('退出按当前方向取反向曲线，中途关闭也不沿用进入曲线', (tester) async {
+    final context = await mount(tester);
+    for (final interrupt in [false, true]) {
+      final result = Dialog.show<void>(context, builder: (_) => panel);
+      await tester.pump();
+      if (interrupt) {
+        await tester.pump(Duration(milliseconds: 75));
+      } else {
+        await tester.pumpAndSettle();
+      }
+      Navigator.of(context).pop();
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: interrupt ? 30 : 75));
+      final fade = tester.widget<FadeTransition>(find.ancestor(of: sheet, matching: find.byType(FadeTransition)).first);
+      expect(fade.opacity.value, closeTo(interrupt ? .09 : .25, .001));
+      await tester.pumpAndSettle();
+      await result;
+    }
+  });
+
   testWidgets('遮罩和返回键尊重父子 PopScope，显式 pop 始终可用', (tester) async {
     final context = await mount(tester);
     for (final parent in [true, false]) {

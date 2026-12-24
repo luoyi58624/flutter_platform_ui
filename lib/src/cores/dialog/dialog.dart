@@ -135,19 +135,15 @@ class _DialogRoute<T> extends PopupRoute<T> {
     ),
   );
 
-  late final _fade = CurvedAnimation(parent: animation!, curve: curve, reverseCurve: reverseCurve);
-
   @override
   Widget buildTransitions(
     BuildContext context,
     flutter.Animation<double> animation,
     flutter.Animation<double> secondaryAnimation,
     Widget child,
-  ) => FadeTransition(opacity: _fade, child: child);
-
-  @override
-  void dispose() {
-    _fade.dispose();
-    super.dispose();
-  }
+  ) => FadeTransition(
+    // 不使用会保留初始方向的 CurvedAnimation，中途关闭也立即切换退出曲线。
+    opacity: animation.drive(CurveTween(curve: animation.status == .reverse ? reverseCurve : curve)),
+    child: child,
+  );
 }
