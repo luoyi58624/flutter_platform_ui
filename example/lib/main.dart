@@ -9,6 +9,7 @@ import 'src/pages/drawer.dart';
 import 'src/pages/editor.dart';
 import 'src/pages/home.dart';
 import 'src/pages/input.dart';
+import 'src/pages/large_editor.dart';
 import 'src/pages/radio.dart';
 import 'src/pages/rich_text.dart';
 import 'src/pages/selection.dart';
@@ -72,6 +73,7 @@ class _MainAppState extends State<MainApp> {
           '/drawer': (_) => const DrawerPage(),
           '/editor': (_) => const EditorPage(),
           '/input': (_) => const InputPage(),
+          '/large-editor': (_) => const LargeEditorPage(),
           '/radio': (_) => const RadioPage(),
           '/rich-text': (_) => const RichTextPage(),
           '/selection': (_) => const SelectionPage(),

@@ -129,6 +129,13 @@ class HomePage extends StatelessWidget {
                     path: 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8 M9 15l1-4 9-9 3 3-9 9-4 1z M17 4l3 3',
                   ),
                   const _Entry(
+                    title: '大文本编辑器',
+                    component: 'SegmentEditable · SegmentDocument',
+                    route: '/large-editor',
+                    color: Color(0xff2756ae),
+                    path: 'M4 5h16 M4 10h10 M4 15h16 M4 20h7 M17 15l3 3 3-3',
+                  ),
+                  const _Entry(
                     title: '输入框',
                     component: 'Input · InputNumber',
                     route: '/input',
