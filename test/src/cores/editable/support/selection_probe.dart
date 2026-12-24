@@ -1,6 +1,4 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/editable/document/document.dart' show EditableDocument;
-import 'package:base_ui/src/cores/editable/document/edit_buffer.dart' show EditBuffer;
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 class EditingStyle {

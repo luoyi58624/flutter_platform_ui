@@ -1,0 +1,44 @@
+import 'dart:async' show unawaited;
+import 'dart:collection';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:el_storage/el_storage.dart' show ElStorage, ElStorageGroup;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+
+import '../../components/index.dart' show ComponentProvider;
+import '../../official_widgets.dart';
+import '../../cores/div/index.dart'
+    show Event, EventConfig, KeyEventDetails, Semantics, Style, Transform, Transition, TransitionField, Div;
+import '../../cores/scroll/internal/two_axis_scroll.dart' show TwoAxisScroll, TwoAxisScrollbar;
+import '../../cores/stack/index.dart' show ElPositioned, ElStackView;
+
+import 'column.dart';
+import 'event.dart';
+// 保留与实际 Style 绘制一致的文字测量，不另复制样式适配器。
+import 'gutter.dart' show OrdinalGutterHost, RenderOrdinalGutter;
+import 'style.dart';
+
+part 'cache.dart';
+part 'cells.dart';
+part 'controller.dart';
+part 'sort.dart';
+part 'view.dart';
+part 'viewport.dart';
+
+// 表格库的分工：
+//
+// - column.dart   列配置与各类上下文，公开名称由 index.dart 列出
+// - table_controller    数据、列、运行状态与命令（TableController）
+// - table_style         外观（TableStyle）
+// - table_event         用户交互事件（TableEvent）
+// - table_view          装配：把 controller 状态投影成表头行 / 数据行 / 合计行（Table）
+// - table_cells         表头与数据单元格、内置控件的构建
+// - table_viewport      唯一的双轴视口：纵向只挂载视口内的行，行内横向只挂载视口内的列
+// - table_sort / table_cache  稳定排序与配置持久化
+
+/// 序号列自定义值生成器，适合分页偏移或业务序号。
+typedef _TableIndexBuilder = Object? Function(TableCell cell);

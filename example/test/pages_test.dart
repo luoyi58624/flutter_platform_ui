@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart';
+import 'package:base_ui/base_widgets.dart';
 import 'package:example/main.dart';
 import 'package:example/src/pages/selection.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent, kSecondaryMouseButton;

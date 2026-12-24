@@ -87,57 +87,14 @@ class Components {
   /// Windows、macOS 和 Linux 默认使用桌面预设。
   bool get isDesktop => PlatformFamily.current == .desktop;
 
-  // 图标
-
   /// 默认按 [isDesktop] 选择图标集。可覆写此属性以固定预设或提供自定义图标。
   PlatformIcons? get icons => isDesktop ? const .desktop() : const .mobile();
-
-  /// [AppBar.buildToolbar] 自动生成的返回或关闭按钮。默认只显示图标，读屏名称由品牌预设提供。
-  BackButtonBuilder get backButtonBuilder => (context, {required close, required onTap}) {
-    final icons = this.icons;
-    if (icons == null) return const SizedBox.shrink();
-    return Button(
-      style: const Style(width: 48, height: '100%', cursor: SystemMouseCursors.click),
-      onTap: onTap,
-      child: close ? icons.close : icons.back,
-    );
-  };
-
-  // 表单
-
-  /// [Checkbox] 的默认标记，半选时传入 null。返回 null 时不提供外观。
-  CheckboxBuilder? get checkboxBuilder => null;
-
-  /// [Radio] 的默认标记，在交互区域内用 [Div.of] 读取状态。返回 null 时不提供外观。
-  WidgetBuilder? get radioBuilder => null;
-
-  /// [Slider] 的轨道、滑块和数值浮层。未提供时只保留布局与交互。
-  SliderBuilder? get sliderBuilder => null;
-
-  /// [Switch] 的轨道和滑块，异步切换期间可显示加载提示。
-  SwitchBuilder? get switchBuilder => null;
-
-  /// [Tag] 的预设样式，实例上的 [Tag.style] 优先。
-  TagStyleBuilder? get tagStyleBuilder => null;
-
-  /// [Drawer] 的面板样式与默认尺寸，不接管路由和滚动手势。
-  DrawerStyleBuilder? get drawerStyleBuilder => null;
-
-  // 菜单与下拉面板
 
   /// 普通菜单和选区右键菜单共用的样式，返回 null 时仅使用局部样式。
   MenuStyleBuilder? get menuStyleBuilder => Menu.defaultStyleBuilder;
 
-  /// [Dropdown] 的面板过渡，覆写为 null 可关闭默认动画。
-  DropdownTransitionBuilder? get dropdownTransitionBuilder => Dropdown.defaultTransitionBuilder;
-
-  /// 锚定到元素的 [PopupMenu] 过渡，覆写为 null 可关闭默认动画。
-  PopupMenuTransitionBuilder? get popupMenuTransitionBuilder => PopupMenu.defaultTransitionBuilder;
-
   /// 右键菜单的弹出过渡，覆写为 null 可关闭默认动画。
   ContextMenuTransitionBuilder? get contextMenuTransitionBuilder => ContextMenu.defaultTransitionBuilder;
-
-  // 选区
 
   /// 选区和独立 [SelectionHandle] 共用的句柄样式。移动端默认启用，覆写为 null 可关闭。
   SelectionHandleStyle? get selectionHandleStyle => SelectionHandle.defaultStyle;

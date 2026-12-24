@@ -1,5 +1,4 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/stack/index.dart' show ElPositioned, ElStackView;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 

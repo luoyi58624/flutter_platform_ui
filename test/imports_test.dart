@@ -9,19 +9,48 @@ Iterable<File> _sources(String path) =>
         .where((file) => file.path.endsWith('.dart'));
 
 void main() {
-  test('核心组件整库转导的入口只通过 show 列出公开名称，不依赖命名前缀', () {
+  test('核心和无样式组件整库转导的入口都通过 show 列出公开名称', () {
     final directive = RegExp(r'''^export\s+['"][^'"]+['"]\s+show\s+\w+(?:\s*,\s*\w+)*$''');
-    final cores = File('lib/src/cores/index.dart').readAsStringSync();
     // 上层已用 show 限定名称的库允许同时包含实现，其余入口必须自行限定导出。
-    final modules = RegExp(r"export '([a-z_]+)/index\.dart';").allMatches(cores).map((match) => match[1]!);
-    expect(modules, containsAll(['div', 'editable', 'form', 'menu', 'popup', 'scroll', 'selection', 'table', 'tree']));
-    for (final module in modules) {
-      final file = File('lib/src/cores/$module/index.dart');
-      final source = file.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
-      final statements = source.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty && s != 'library');
-      expect(statements, isNotEmpty, reason: file.path);
-      expect(statements, everyElement(matches(directive)), reason: file.path);
+    void check(String entry, List<String> requiredModules) {
+      final file = File(entry);
+      final modules = RegExp(r"export '([\w/]+)/index\.dart';")
+          .allMatches(file.readAsStringSync())
+          .map((match) => match[1]!);
+      expect(modules.map((path) => path.split('/').last), containsAll(requiredModules));
+      for (final module in modules) {
+        final index = File('${file.parent.path}/$module/index.dart');
+        final source = index.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
+        final statements = source.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty && s != 'library');
+        expect(statements, isNotEmpty, reason: index.path);
+        expect(statements, everyElement(matches(directive)), reason: index.path);
+      }
     }
+
+    check('lib/src/cores/index.dart', ['div', 'editable', 'form', 'menu', 'popup', 'scroll', 'selection']);
+    check('lib/base_widgets.dart', ['checkbox', 'drawer', 'input', 'radio', 'slider', 'table', 'tag', 'tree']);
+  });
+
+  test('核心不得反向依赖或转导无样式组件，两个入口可以同时导入', () {
+    final dependency = RegExp(
+      r'''^\s*(?:import|export|part)\s+['"](?:[^'"]*/)?base_widgets(?:\.dart|/)''',
+      multiLine: true,
+    );
+    for (final file in _sources('lib')) {
+      final path = file.path.replaceAll('\\', '/');
+      if (path == 'lib/base_widgets.dart' || path.startsWith('lib/src/base_widgets/')) continue;
+      expect(file.readAsStringSync(), isNot(matches(dependency)), reason: path);
+    }
+    final widgets = File('lib/base_widgets.dart').readAsStringSync();
+    final exports = RegExp(r"^export '([^']+)'", multiLine: true).allMatches(widgets).map((m) => m[1]!);
+    expect(exports, everyElement(startsWith('src/base_widgets/')));
+    for (final name in ['Button', 'Checkbox', 'Dialog', 'Input', 'Radio', 'Switch', 'Tabs', 'Table', 'Tree']) {
+      final module = name.toLowerCase();
+      expect(exports.any((path) => path.endsWith('/$module.dart') || path.contains('/$module/')), isTrue, reason: name);
+    }
+    final cores = File('lib/src/cores/index.dart').readAsStringSync();
+    expect(cores, contains('show Scaffold,'));
+    expect(cores, contains('show Progress,'));
   });
 
   test('Widget 统一走组件入口，原生同名类型须用 as 和 show 显式导入', () {

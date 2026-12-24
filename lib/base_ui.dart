@@ -1,3 +1,4 @@
+/// 核心视图、布局、事件、表单与交互能力。无样式控件请另行导入 `base_widgets.dart`。
 library;
 
 export 'src/official_widgets.dart';
