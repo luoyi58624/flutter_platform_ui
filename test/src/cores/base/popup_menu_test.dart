@@ -25,6 +25,39 @@ void main() {
   final panel = find.byType(Menu);
   Finder label(String title) => find.byWidgetPredicate((widget) => widget is Text && widget.data == title);
 
+  testWidgets('品牌数据构建器不绕过空菜单门禁，动态数据仍在打开时读取', (tester) async {
+    var items = <MenuItem>[];
+    final key = GlobalKey<PopupState>();
+    var builds = 0;
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: PopupMenu(
+            popupKey: key,
+            getMenus: () => items,
+            menuBuilder: (context, data) {
+              builds++;
+              return Menu(items: data, onClose: Popup.of(context).close);
+            },
+            child: target,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isFalse);
+    expect(builds, 0);
+    items = [MenuItem(title: '动态命令')];
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(label('动态命令'), findsOneWidget);
+    expect(builds, greaterThan(0));
+    await tester.tap(label('动态命令'));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isFalse);
+  });
+
   testWidgets('弹出菜单过渡按实例、局部预设、全局默认的顺序解析，允许关闭动画', (tester) async {
     final original = PopupMenu.defaultTransitionBuilder;
     addTearDown(() => PopupMenu.defaultTransitionBuilder = original);

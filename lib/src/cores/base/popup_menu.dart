@@ -9,6 +9,9 @@ import '../popup/index.dart' show HoverIntent, Popup, PopupPlacement, PopupState
 /// 在触发区域解析弹出菜单的过渡，返回 null 时不应用动画。
 typedef PopupMenuTransitionBuilder = PopupTransition? Function(BuildContext context);
 
+/// 收到已读取的菜单数据，在不绕过空列表门禁的前提下组合品牌菜单。
+typedef PopupMenuItemsBuilder = Widget Function(BuildContext context, List<MenuItem> items);
+
 /// 锚定到 [child] 的弹出菜单。默认点击打开，选择命令、按 Escape 或点击面板外部时关闭。
 ///
 /// 普通菜单传入 [menus]，命令执行后自动关闭。自定义内容使用 [builder]，自行决定关闭时机。
@@ -44,6 +47,9 @@ class const PopupMenu({
 
   /// 自定义面板内容，优先于 [menus] 和 [getMenus]。在面板内调用 `Popup.of(context).close()` 关闭。
   final WidgetBuilder? builder,
+
+  /// 自定义数据菜单的呈现，优先级低于 builder；仍保留空列表不打开的约束。
+  final PopupMenuItemsBuilder? menuBuilder,
 
   /// 按显示顺序排列的菜单项。没有自定义 [builder] 时，空列表不打开菜单。
   final List<MenuItem>? menus,
@@ -83,13 +89,15 @@ class const PopupMenu({
     popupBuilder: popupBuilder,
     builder:
         builder ??
-        (context) => Menu.popup(
-          context,
-          items: _items,
-          style: style,
-          hoverIntent: hoverIntent,
-          viewportPadding: viewportPadding,
-        ),
+        (context) =>
+            menuBuilder?.call(context, _items) ??
+            Menu.popup(
+              context,
+              items: _items,
+              style: style,
+              hoverIntent: hoverIntent,
+              viewportPadding: viewportPadding,
+            ),
     child: child,
   );
 }
