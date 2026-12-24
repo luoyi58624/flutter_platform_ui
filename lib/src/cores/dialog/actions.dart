@@ -54,7 +54,7 @@ class DialogActionsState extends State<DialogActions> {
   /// 记录原路由；异步返回后绝不误关后来覆盖的路由或已销毁页面的下一页。
   Future<void> _run(bool confirm) async {
     if (!mounted || busy) return;
-    final route = ModalRoute.of<bool>(context);
+    final route = ModalRoute.of(context);
     if (route == null || !route.isCurrent) return;
     setState(() {
       _confirming = confirm;
@@ -75,5 +75,5 @@ class DialogActionsState extends State<DialogActions> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<bool>(canPop: !busy, child: widget.builder(context, this));
+  Widget build(BuildContext context) => PopScope<Object?>(canPop: !busy, child: widget.builder(context, this));
 }

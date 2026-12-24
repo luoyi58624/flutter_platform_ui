@@ -86,6 +86,18 @@ void main() {
     expect(await result, isFalse);
   });
 
+  testWidgets('调用处省略路由泛型仍能共享操作和返回布尔结果', (tester) async {
+    await tester.pumpWidget(const ElTestApp(home: home));
+    final result = Dialog.show(
+      tester.element(find.byWidget(home)),
+      builder: (_) => DialogActions(key: key, builder: (_, _) => SizedBox(width: 100, height: 100)),
+    );
+    await tester.pumpAndSettle();
+    await key.currentState!.confirm();
+    await tester.pumpAndSettle();
+    expect(await result, isTrue);
+  });
+
   testWidgets('强制关闭或叠加另一条路由后异步完成，不误关新路由且不更新销毁状态', (tester) async {
     for (final force in [true, false]) {
       final pending = Completer<bool>();
