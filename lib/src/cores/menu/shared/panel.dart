@@ -26,9 +26,9 @@ abstract class _MenuInteraction {
   Event rowEvent(int index, BuildContext? anchor, _Activate activate);
 
   /// 品牌默认、面板共享和实例三层依次合并；不让装饰器重新定义盒模型。
-  Style? _itemStyle(MenuItem item, Style? shared) {
-    final builder = widget.itemStyleBuilder ?? ComponentProvider.of(context).menuItemStyleBuilder;
-    final preset = builder?.call(context, item);
+  Style? _itemStyle(MenuItem item, Style? shared, BuildContext source) {
+    final builder = widget.itemStyleBuilder ?? ComponentProvider.of(source).menuItemStyleBuilder;
+    final preset = builder?.call(source, item);
     return (preset?.merge(shared) ?? shared)?.merge(item.style) ?? item.style;
   }
 
@@ -53,13 +53,13 @@ abstract class _MenuInteraction {
   /// 两端使用同一列和滚动布局。触屏可把面板上、下留白并入首尾命中区。
   Widget list(_MenuRows rows, {ScrollController? controller, double top = 0, double bottom = 0}) {
     final items = widget.items;
-    Widget buildRow(int index) {
+    Widget buildRow(BuildContext context, int index) {
       final item = items[index];
       final before = index == 0 ? top : 0.0;
       final after = index == items.length - 1 ? bottom : 0.0;
       if (item.isDivider) {
         // 分割线不需要扩大命中区，面板留白不能加在线条的背景上。
-        final line = Divider.line(style: _itemStyle(item, widget.style.dividerStyle));
+        final line = Divider.line(style: _itemStyle(item, widget.style.dividerStyle, context));
         if (before == 0 && after == 0) return line;
         return Padding(
           padding: EdgeInsets.only(top: before, bottom: after),
@@ -67,7 +67,7 @@ abstract class _MenuInteraction {
         );
       }
       if (item.isGroup) {
-        final style = _extendEdge(_itemStyle(item, widget.style.groupStyle) ?? const Style(), before, after);
+        final style = _extendEdge(_itemStyle(item, widget.style.groupStyle, context) ?? const Style(), before, after);
         return Div(
           semantics: Semantics(header: true),
           style: style,
@@ -77,23 +77,26 @@ abstract class _MenuInteraction {
           ),
         );
       }
-      final style = _itemStyle(item, rows.itemStyle)!;
+      final style = _itemStyle(item, rows.itemStyle, context)!;
       return buildItem(index, _extendEdge(style, before, after), rows.build(context, item, style));
     }
 
-    return Scroll.sliver(
-      controller: controller,
-      shrinkWrap: true,
-      primary: false,
-      slivers: [
-        SliverToBoxAdapter(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [for (var i = 0; i < items.length; i++) buildRow(i)],
+    // 等面板 Div 提供配色和局部变量后再解析行，不能读取面板外的页面样式。
+    return Builder(
+      builder: (context) => Scroll.sliver(
+        controller: controller,
+        shrinkWrap: true,
+        primary: false,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [for (var i = 0; i < items.length; i++) buildRow(context, i)],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

@@ -82,7 +82,13 @@ void main() {
     await tester.pumpWidget(
       host([
         MenuItem.group(title: '编辑'),
-        MenuItem(title: '复制', selected: true, autofocus: true, shortcut: Shortcut.copy, onPressed: () => log.add('copy')),
+        MenuItem(
+          title: '复制',
+          selected: true,
+          autofocus: true,
+          shortcut: Shortcut.copy,
+          onPressed: () => log.add('copy'),
+        ),
         MenuItem(title: '不可用', disabled: true),
         MenuItem(title: '粘贴', onPressed: () => log.add('paste')),
       ], close: () => log.add('close')),
@@ -129,5 +135,23 @@ void main() {
     expect(tester.getSize(find.byType(Menu)).width, greaterThan(20));
     expect(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.header == true), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null), findsNothing);
+  });
+
+  testWidgets('行外观构建器读取面板内部的配色，而不是页面外部的变量', (tester) async {
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: Menu(
+            items: [MenuItem(title: '局部配色')],
+            style: MenuStyle(
+              style: Style(width: 180, vars: {#rowInk: Color(0xffabcdef)}),
+              itemStyle: Style(),
+            ),
+            itemStyleBuilder: (context, _) => Style(color: Div.of(context).getVar<Color>(#rowInk)),
+          ),
+        ),
+      ),
+    );
+    expect(tester.widget<Div>(row('局部配色')).style!.color, Color(0xffabcdef));
   });
 }
