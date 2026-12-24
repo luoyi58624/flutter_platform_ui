@@ -39,13 +39,17 @@ class TimePicker extends PickerField<Duration> {
     super.focusNode,
     super.placeholder,
     super.semanticLabel,
+    super.confirmText,
+    super.cancelText,
     super.style,
-  }) : assert(hourStep > 0 && hourStep <= 24),
-       assert(minuteStep > 0 && minuteStep <= 60),
-       assert(secondStep > 0 && secondStep <= 60),
-       assert(min == null || min >= Duration.zero && min < Duration(days: 1)),
+  }) : assert(min == null || min >= Duration.zero && min < Duration(days: 1)),
        assert(max == null || max >= Duration.zero && max < Duration(days: 1)),
-       assert(min == null || max == null || min <= max);
+       assert(min == null || max == null || min <= max) {
+    // 这些步长直接用作循环增量与除数，发布模式也不能接受零或负数。
+    RangeError.checkValueInInterval(hourStep, 1, 24, 'hourStep');
+    RangeError.checkValueInInterval(minuteStep, 1, 60, 'minuteStep');
+    RangeError.checkValueInInterval(secondStep, 1, 60, 'secondStep');
+  }
 
   /// 含端点的当天时间范围。没有合法步长刻度时 resolve 返回 null，不能打开。
   final Duration? min, max;
@@ -80,23 +84,24 @@ class TimePicker extends PickerField<Duration> {
       if (minutes.isNotEmpty) minuteColumns[hour] = minutes;
     }
     if (minuteColumns.isEmpty) return null;
-    final seconds = (requested?.inSeconds ?? _lower).clamp(_lower, _upper);
+    // 候选为整秒，但不能先截掉请求的亚秒部分，否则刚越过中点的请求会被舍向较早一侧。
+    const unit = Duration.microsecondsPerSecond;
+    final micros = (requested?.inMicroseconds ?? _lower * unit).clamp(_lower * unit, _upper * unit);
+    final step = secondStep * unit;
     var best = 0;
-    var distance = double.infinity;
-    // 每个合法时/分前缀只比较相邻两个秒刻度，不为每秒建立候选对象。
+    var distance = Duration.microsecondsPerDay;
+    // 对每个合法的时分前缀，先算出最近的秒刻度；严格越过中点才进到下一格。
     for (final entry in minuteColumns.entries) {
       for (final minute in entry.value) {
         final range = _seconds(entry.key, minute)!;
         final prefix = entry.key * 3600 + minute * 60;
-        final wanted = (seconds - prefix).clamp(range.first, range.last);
-        final before = (wanted ~/ secondStep * secondStep).clamp(range.first, range.last);
-        for (final second in [before, math.min(range.last, before + secondStep)]) {
-          final candidate = prefix + second;
-          final gap = (candidate - seconds).abs();
-          if (gap < distance) {
-            best = candidate;
-            distance = gap.toDouble();
-          }
+        final offset = micros - prefix * unit;
+        final nearest = (offset + step ~/ 2 - 1) ~/ step * secondStep;
+        final candidate = prefix + nearest.clamp(range.first, range.last);
+        final gap = (candidate * unit - micros).abs();
+        if (gap < distance) {
+          best = candidate;
+          distance = gap;
         }
       }
     }

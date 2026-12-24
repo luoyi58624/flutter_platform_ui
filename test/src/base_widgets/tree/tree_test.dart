@@ -298,6 +298,37 @@ void main() {
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
+  testWidgets('进入已展开节点时只定位到可用的直接子节点，不越过禁用分支选中孙节点或兄弟', (tester) async {
+    final focus = FocusNode();
+    final controller = TreeController(
+      items: [
+        TreeItem(
+          value: 'root',
+          label: '根',
+          children: [
+            TreeItem(value: 'off', label: '禁用', disabled: true, children: [_node('grandchild')]),
+          ],
+        ),
+        _node('sibling'),
+      ],
+      selectedKey: 'root',
+      expandedKeys: ['root', 'off'],
+    )..focusNode = focus;
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    await _pump(tester, controller);
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(controller.selectedKey, 'root');
+    controller.collapse('off');
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(controller.selectedKey, 'root');
+  });
+
   testWidgets('方向键展开与父子导航，End 揭示虚拟尾行且保留焦点', (tester) async {
     final controller = TreeController(
       items: [

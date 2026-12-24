@@ -17,6 +17,8 @@ class DatePicker extends PickerField<DateTime> {
     super.focusNode,
     super.placeholder,
     super.semanticLabel,
+    super.confirmText,
+    super.cancelText,
     super.style,
   }) : assert(min == null || max == null || !day(min).isAfter(day(max)), '日期上下界不能倒置');
 

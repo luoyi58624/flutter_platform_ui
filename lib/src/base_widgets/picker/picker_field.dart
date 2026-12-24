@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 
+import '../../components/token.dart' show TokenExt;
 import '../../cores/div/index.dart';
 import '../../cores/form/index.dart' show FormModelValueMixin;
 import '../../official_widgets.dart';
@@ -67,14 +68,26 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
     this.focusNode,
     this.placeholder = '',
     this.semanticLabel,
+    this.confirmText = 'OK',
+    this.cancelText = 'Cancel',
     this.style,
   });
 
   /// 禁用不获取焦点；只读可聚焦，但不打开或修改。
-  final bool disabled, readOnly, autofocus;
+  final bool disabled, readOnly;
+
+  /// 初次挂载时是否请求焦点；外部节点由传入方释放。
+  final bool autofocus;
   final FocusNode? focusNode;
+
+  /// 空值时显示的文字和触发器的读屏名称。
   final String placeholder;
   final String? semanticLabel;
+
+  /// 默认面板的操作文案。自定义 [showPicker] 可改用品牌自己的本地化资源。
+  final String confirmText, cancelText;
+
+  /// 字段触发器样式，不参与草稿对话框的布局。
   final Style? style;
 
   /// 解析一个合法值；无候选时返回 null，不打开对话框。
@@ -99,7 +112,7 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
         constraints: BoxConstraints(maxWidth: 328),
         builder: (context) => DialogActions(
           builder: (context, actions) => Div(
-            style: Style(padding: .all(16), bgColor: Color(0xffffffff)),
+            style: Style(padding: .all(16), bgColor: Div.maybeOf(context)?.cardColor),
             child: Column(
               mainAxisSize: .min,
               children: [
@@ -107,8 +120,8 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
                 Row(
                   mainAxisAlignment: .end,
                   children: [
-                    Button(onTap: (_) => actions.cancel(), child: 'Cancel'),
-                    Button(onTap: (_) => actions.confirm(), child: 'OK'),
+                    Button(onTap: (_) => actions.cancel(), child: cancelText),
+                    Button(onTap: (_) => actions.confirm(), child: confirmText),
                   ],
                 ),
               ],

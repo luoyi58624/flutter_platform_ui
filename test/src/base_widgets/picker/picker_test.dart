@@ -47,6 +47,32 @@ void main() {
     );
   });
 
+  testWidgets('空模型点击唯一的回退项也会提交，重复选择同一父项保留已有子路径', (tester) async {
+    final model = ValueNotifier(<int>[]);
+    addTearDown(model.dispose);
+    final changes = <List<int>>[];
+    await tester.pumpWidget(host(Picker<int>(modelValue: model, options: [options.first], onChanged: changes.add)));
+    await tester.pumpAndSettle();
+    expect(model.value, isEmpty);
+    await tester.tap(row(0, 1));
+    await tester.pumpAndSettle();
+    expect(model.value, [1, 10]);
+    await tester.tap(row(1, 10));
+    await tester.pumpAndSettle();
+    expect(changes, [
+      [1, 10],
+    ]);
+
+    model.value = [2, 22];
+    await tester.pumpWidget(host(Picker<int>(modelValue: model, options: options, onChanged: changes.add)));
+    await tester.pumpAndSettle();
+    final count = changes.length;
+    await tester.tap(row(0, 2));
+    await tester.pumpAndSettle();
+    expect(model.value, [2, 22]);
+    expect(changes, hasLength(count));
+  });
+
   testWidgets('级联用户选择只提交一次，禁用/旧行回调门禁，键盘跨列及表单重置', (tester) async {
     final key = GlobalKey<PickerState<int>>();
     final form = GlobalKey<FormState>();

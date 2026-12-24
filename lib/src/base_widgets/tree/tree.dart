@@ -217,7 +217,9 @@ class _TreeViewState extends State<Tree> {
       if (!_controller.isExpanded(current.value)) {
         _expand(current, true);
       } else if (!current.disabled && current.children.isNotEmpty) {
-        target = available(index! + 1, 1);
+        // 展开键只进入直接子节点。按可见行向后查找会越过禁用分支，误选孙节点或兄弟。
+        final child = current.children.where((node) => !node.disabled).firstOrNull;
+        if (child != null) target = _controller.visibleIndexOf(child.value);
       }
     } else if (key == collapseKey && current != null) {
       if (_controller.isExpanded(current.value)) {

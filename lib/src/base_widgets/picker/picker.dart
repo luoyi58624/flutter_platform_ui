@@ -12,10 +12,19 @@ import '../../widgets/model_value.dart';
 /// 级联选择节点。同一列的业务值须唯一，children 表示选择此项后显示的下一列。
 @immutable
 class const PickerOption<T extends Object>({
+  /// 同列内唯一的业务值。
   required final T value,
+
+  /// 默认显示业务值，也可传入自定义内容。
   final Object? label,
+
+  /// 禁用项不参与用户选择和无效值回退。
   final bool disabled = false,
+
+  /// [label] 是自定义组件时的读屏名称。
   final String? semanticLabel,
+
+  /// 级联模式下，选中本项后展示的下一列。
   final List<PickerOption<T>> children = const [],
 }) {
   /// 自定义内容的读屏名称；普通文字默认直接使用 label。
@@ -37,11 +46,20 @@ class PickerResolution<T extends Object> {
 /// 选项的只读外观状态；品牌层不接管选择或焦点。
 @immutable
 class const PickerOptionState<T extends Object>({
+  /// 当前行的业务数据。
   required final PickerOption<T> option,
+
+  /// 从零开始的列号和列内索引。
   required final int column,
   required final int index,
+
+  /// 是否为当前列解析后的选中项，可能是未提交的回退值。
   required final bool selected,
+
+  /// 当前行是否禁止交互，包含只读状态。
   required final bool disabled,
+
+  /// 所在列具有键盘焦点且当前行选中。
   required final bool focused,
 });
 
@@ -77,6 +95,8 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
 
   /// 禁用不可聚焦；只读可阅读但不能修改。
   final bool disabled, readOnly;
+
+  /// 初次挂载时请求第一列的焦点。
   final bool autofocus;
 
   /// 可视行数与最小行高；大字号至少保持 scale(24)+24。
@@ -117,20 +137,12 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
     return PickerResolution(columns: result, selected: selected);
   }
 
-  /// 标题和选项的品牌外观扩展点。
-  Style buildLabelStyle(BuildContext context) =>
-      Style(minHeight: 32, alignment: .center, fontSize: 12).merge(labelStyle);
-  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) => Style(
-    alignment: .center,
-    fontSize: 16,
-    lineHeight: 1.5,
-    userSelect: .none,
-    textOverflow: .ellipsis,
-    maxLines: 1,
-    bgColor: option.selected ? const Color(0x18000000) : null,
-    onHover: Style(bgColor: Color(0x10000000)),
-    onDisabled: Style(opacity: .38),
-  ).merge(itemStyle);
+  /// 默认只安排标题布局，文字样式沿用上层设置。
+  Style buildLabelStyle(BuildContext context) => const Style(minHeight: 32, alignment: .center).merge(labelStyle);
+
+  /// 行的选中和禁用状态由基础层传给 [Div]，配色由 [itemStyle] 或包装层提供。
+  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) =>
+      const Style(alignment: .center, userSelect: .none, textOverflow: .ellipsis, maxLines: 1).merge(itemStyle);
 
   /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。
   Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row;
@@ -159,7 +171,11 @@ class PickerState<T extends Object> extends State<Picker<T>>
     final current = resolved;
     if (column < 0 || column >= current.columns.length || column >= current.selected.length) return;
     if (!current.columns[column].any((o) => !o.disabled && o.value == next)) return;
-    if (current.selected[column] == next) return;
+    // 界面的回退项未必已写入模型。再次点同一父项时保留有效子路径，不能重新选第一个子项。
+    if (current.selected[column] == next) {
+      if (!listEquals(value, current.selected)) setValue(current.selected);
+      return;
+    }
     final requested = widget.columns != null
         ? (List<T>.of(current.selected)..[column] = next)
         : <T>[...current.selected.take(column), next];

@@ -44,7 +44,19 @@ void main() {
       TimePicker(showSeconds: true, min: Duration(microseconds: 1), max: Duration(milliseconds: 999)).resolve(null),
       isNull,
     );
-    expect(() => TimePicker(minuteStep: 0), throwsAssertionError);
+  });
+
+  test('步长在非断言模式也受限，最近刻度按微秒比较，中点选择较早值', () {
+    expect(() => TimePicker(hourStep: 0), throwsRangeError);
+    expect(() => TimePicker(minuteStep: -1), throwsRangeError);
+    expect(() => TimePicker(secondStep: 61), throwsRangeError);
+    final picker = TimePicker();
+    expect(picker.resolve(const Duration(seconds: 30)), Duration.zero);
+    expect(picker.resolve(const Duration(seconds: 30, microseconds: 1)), const Duration(minutes: 1));
+    final seconds = TimePicker(showSeconds: true, secondStep: 7);
+    expect(seconds.resolve(const Duration(milliseconds: 3500)), Duration.zero);
+    expect(seconds.resolve(const Duration(milliseconds: 3501)), const Duration(seconds: 7));
+    expect(seconds.resolve(const Duration(seconds: 58, microseconds: 1)), const Duration(minutes: 1));
   });
 
   testWidgets('时分秒草稿确认才提交，表单空值重置，约束变化取消会话，空候选不可激活', (tester) async {

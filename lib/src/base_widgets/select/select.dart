@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 
+import '../../components/index.dart' show ComponentProvider;
 import '../../cores/div/index.dart';
 import '../../cores/form/index.dart';
 import '../../cores/popup/index.dart';
@@ -18,10 +19,19 @@ import '../radio/index.dart';
 /// 选择器的扁平候选项。业务值必须唯一且非空，空值留给单选清除操作。
 @immutable
 class const SelectOption<T extends Object>({
+  /// 候选列表内唯一的业务值。
   required final T value,
+
+  /// 显示文字或自定义内容，缺省显示 [value]。
   final Object? label,
+
+  /// 选项前缀，优先于默认选中标记。
   final Object? leading,
+
+  /// 选项尾部的辅助内容。
   final Object? trailing,
+
+  /// 禁用时仍显示已有选择，但不能通过键盘、指针或读屏提交此项。
   final bool disabled = false,
 
   /// 自定义 label 为 Widget 时，用它提供过滤和读屏文字。
@@ -34,10 +44,19 @@ class const SelectOption<T extends Object>({
 /// 候选的业务选择与键盘高亮彼此独立；禁用还包含多选数量限制。
 @immutable
 class const SelectOptionState<T extends Object>({
+  /// 当前候选。
   required final SelectOption<T> option,
+
+  /// 过滤后的行号。
   required final int index,
+
+  /// 业务模型是否已包含该值。
   required final bool selected,
+
+  /// 正在由键盘或指针定位的候选，不代表已选择。
   required final bool active,
+
+  /// 合并只读、禁用及数量限制后的交互状态。
   required final bool disabled,
 });
 
@@ -55,6 +74,7 @@ class Select<T extends Object> extends StatefulWidget {
     this.onChanged,
     this.searchable = false,
     this.clearable = false,
+    this.clearLabel = 'Clear',
     this.disabled = false,
     this.readOnly = false,
     this.focusNode,
@@ -95,6 +115,7 @@ class Select<T extends Object> extends StatefulWidget {
     this.max,
     this.searchable = false,
     this.clearable = false,
+    this.clearLabel = 'Clear',
     this.disabled = false,
     this.readOnly = false,
     this.focusNode,
@@ -151,11 +172,16 @@ class Select<T extends Object> extends StatefulWidget {
   /// 显示独立清除按钮，清除不会打开或切换弹层。
   final bool clearable;
 
+  /// 清除按钮的读屏名称，未配置平台图标时也作为按钮文字。
+  final String clearLabel;
+
   /// 禁用不能聚焦；只读可以聚焦但不可打开或改值。
   final bool disabled, readOnly;
 
   /// 外部焦点由调用方释放，未传时由选择器持有。
   final FocusNode? focusNode;
+
+  /// 初次显示时请求触发器或搜索框的焦点。
   final bool autofocus;
 
   /// 空值显示文案和组合框读屏名称。
@@ -167,6 +193,8 @@ class Select<T extends Object> extends StatefulWidget {
 
   /// 默认按候选 text 忽略大小写包含匹配。
   final bool Function(SelectOption<T> option, String query)? filter;
+
+  /// 自定义触发器，使用 [SelectState] 的同一套值、搜索和焦点管理。
   final SelectTriggerBuilder<T>? triggerBuilder;
 
   /// 触发器、面板和选项的局部外观。
@@ -180,9 +208,17 @@ class Select<T extends Object> extends StatefulWidget {
 
   /// 默认与触发器等宽，显式宽度仍被安全视口钳制。
   final double? menuWidth;
+
+  /// 面板相对触发器的位置，默认沿阅读起始侧向下展开。
   final PopupPlacement? placement;
+
+  /// 面板进退场动画，不影响选中值。
   final PopupTransition? transition;
+
+  /// 用户修改搜索内容时通知；候选或模型刷新导致的回填不会触发。
   final ValueChanged<String>? onQueryChanged;
+
+  /// 面板打开或关闭时通知。
   final ValueChanged<bool>? onOpenChanged;
 
   /// 品牌层只替换触发器，不复制值、搜索或键盘状态机。
@@ -193,21 +229,14 @@ class Select<T extends Object> extends StatefulWidget {
   Widget buildPanel(BuildContext context, Widget child) => Div(style: panelStyle, child: child);
 
   /// 行外观与行装饰独立于基础激活入口。
-  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) => Style(
-    padding: .symmetric(horizontal: 12),
-    alignment: AlignmentDirectional.centerStart,
-    fontSize: 16,
-    lineHeight: 1.5,
-    userSelect: .none,
-    bgColor: option.active ? const Color(0x18000000) : null,
-    onHover: Style(bgColor: Color(0x10000000)),
-    onTap: Style(bgColor: Color(0x20000000)),
-    onDisabled: Style(opacity: .38),
-  ).merge(optionStyle);
+  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) =>
+      const Style(alignment: AlignmentDirectional.centerStart, userSelect: .none).merge(optionStyle);
+
+  /// 装饰已经包含选择、键盘和语义的行，不要再创建激活入口。
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;
 
   /// 业务选中标记，默认放在对齐的前缀槽内，品牌可换成图标。
-  Object selectedMark(BuildContext context) => '✓';
+  Object? selectedMark(BuildContext context) => ComponentProvider.of(context).icons?.check;
 
   @override
   SelectState<T> createState() => SelectState<T>();
@@ -233,6 +262,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
   VoidCallback? _clearMulti;
   bool Function(T)? _limited;
   List<T>? _lastValues;
+  late Map<T, SelectOption<T>> _optionsByValue;
+  late bool _hasLeading;
   List<SelectOption<T>> _visible = const [];
   String _query = '', _typeahead = '';
   Timer? _typing;
@@ -242,28 +273,51 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 由选择器或调用方持有的同一主焦点。
   FocusNode get triggerFocusNode => widget.focusNode ?? _ownFocus;
+
+  /// 当前面板是否打开。
   bool get isOpen => _open;
+
+  /// 当前是否允许用户修改选择或打开面板。
   bool get enabled => !widget.disabled && !widget.readOnly;
+
+  /// 是否应显示清除入口。
   bool get canClear => enabled && widget.clearable && values.isNotEmpty;
+
+  /// 按模型顺序返回当前选择的不可变快照。
   List<T> get values => List<T>.unmodifiable(_read?.call() ?? const []);
+
+  /// 单选值，多选时为第一个值。
   T? get value => values.firstOrNull;
-  SelectOption<T>? get selectedOption => widget.options.where((o) => o.value == value).firstOrNull;
+
+  /// 当前单选项。外部值可能先于异步候选到达，此时返回 null。
+  SelectOption<T>? get selectedOption => _optionsByValue[value];
+
+  /// 按候选顺序返回已选且仍在当前列表中的选项。
   List<SelectOption<T>> get selectedOptions {
     final selected = values.toSet();
     return widget.options.where((o) => selected.contains(o.value)).toList(growable: false);
   }
 
-  String get displayText =>
-      values.map((v) => widget.options.where((o) => o.value == v).firstOrNull?.text ?? '$v').join(', ');
+  /// 按业务值顺序显示选中项；尚未加载的候选临时使用业务值。
+  String get displayText => values.map((v) => _optionsByValue[v]?.text ?? '$v').join(', ');
+
+  /// 当前搜索草稿，和关闭时显示的业务标签相互独立。
   String get query => _query;
+
+  /// 当前表单项的校验消息。
   String? get validationError => _error;
+
+  /// 过滤后的不可变候选列表。
   List<SelectOption<T>> get visibleOptions => _visible;
+
+  /// 等待确认的键盘或指针候选，没有可用项时为 null。
   SelectOption<T>? get activeOption => _active >= 0 && _active < _visible.length ? _visible[_active] : null;
 
   @override
   void initState() {
     super.initState();
     _attachedFocus = triggerFocusNode..addListener(_focusChanged);
+    _indexOptions();
     _filter();
   }
 
@@ -283,6 +337,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
       _attachedFocus.removeListener(_focusChanged);
       _attachedFocus = triggerFocusNode..addListener(_focusChanged);
     }
+    if (!identical(oldWidget.options, widget.options)) _indexOptions();
     _filter();
     if (!enabled) close();
     _queuePanel();
@@ -292,14 +347,20 @@ class SelectState<T extends Object> extends State<Select<T>> {
   bool isOptionDisabled(SelectOption<T> option) =>
       !enabled || option.disabled || (_limited?.call(option.value) ?? false);
 
+  /// 只在候选快照更换时建索引，避免每个选中值和每个可见行重复扫描所有候选。
+  void _indexOptions() {
+    _optionsByValue = {for (final option in widget.options) option.value: option};
+    assert(_optionsByValue.length == widget.options.length, 'SelectOption.value 必须唯一');
+    _hasLeading = widget.options.any((option) => option.leading != null);
+  }
+
   /// 过滤保留仍可用的候选高亮，不把过滤结果自动提交为选中值。
   void _filter() {
-    assert(widget.options.map((o) => o.value).toSet().length == widget.options.length, 'SelectOption.value 必须唯一');
     final previous = activeOption?.value;
+    final query = _query.toLowerCase();
     _visible = List.unmodifiable(
       widget.options.where(
-        (o) =>
-            _query.isEmpty || (widget.filter?.call(o, _query) ?? o.text.toLowerCase().contains(_query.toLowerCase())),
+        (o) => query.isEmpty || (widget.filter?.call(o, _query) ?? o.text.toLowerCase().contains(query)),
       ),
     );
     _active = _visible.indexWhere((o) => o.value == previous && !isOptionDisabled(o));
@@ -353,7 +414,10 @@ class SelectState<T extends Object> extends State<Select<T>> {
     _popup.currentState?.open();
   }
 
+  /// 关闭候选面板，放弃未提交的查询。
   void close() => _popup.currentState?.close();
+
+  /// 切换面板的开闭状态。
   void toggle() => _open ? close() : open();
 
   void _opened(bool open) {
@@ -388,7 +452,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   /// 选择候选时重新检查当前快照，失效、禁用或退场中的旧行不能执行。
   void choose(T next) {
     if (!mounted || !_open) return;
-    final current = widget.options.where((o) => o.value == next).firstOrNull;
+    final current = _optionsByValue[next];
     if (current == null || isOptionDisabled(current)) return;
     if (widget.multiple) {
       _toggle?.call(next);
@@ -400,6 +464,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     _refresh();
   }
 
+  /// 提交正在定位的候选，不会自动选中禁用项。
   void chooseActive() {
     final active = activeOption;
     if (active != null) choose(active.value);
@@ -514,49 +579,53 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   /// 无品牌默认触发器；品牌构建器可替换卡面，但应使用同一状态入口。
-  Widget buildDefaultTrigger(BuildContext context) => Div(
-    focusNode: widget.searchable ? null : triggerFocusNode,
-    autofocus: !widget.searchable && widget.autofocus,
-    disabled: widget.disabled,
-    style: Style(width: '100%', minWidth: 120, minHeight: 40, padding: .symmetric(horizontal: 8)).merge(widget.style),
-    event: widget.searchable ? null : Event(onTap: (_) => toggle(), onKeyDown: _key, onKeyUp: _key),
-    child: Row(
-      children: [
-        Expanded(
-          child: widget.searchable
-              ? Input(
-                  key: searchInputKey,
-                  modelValue: queryModel,
-                  focusNode: triggerFocusNode,
-                  autofocus: widget.autofocus,
-                  readOnly: widget.readOnly,
-                  disabled: widget.disabled,
-                  placeholder: widget.placeholder,
-                  onPressed: (_) => open(),
-                  onChanged: setQuery,
-                  onKeyEvent: handleKey,
-                  onSubmitted: (_) => chooseActive(),
-                )
-              : ExcludeSemantics(child: Div(child: displayText.isEmpty ? widget.placeholder : displayText)),
-        ),
-        if (canClear)
-          Div(
-            key: const ValueKey('select-clear'),
-            style: Style(width: 40, height: 40, alignment: .center),
-            semantics: Semantics(button: true, label: 'Clear', onTap: clear),
-            event: Button.wrapEvent(
-              event: Event(onTapDown: (e) => e.stopPropagation()),
-              onTap: (e) {
-                e.stopPropagation();
-                clear();
-              },
-            ),
-            child: '×',
+  Widget buildDefaultTrigger(BuildContext context) {
+    final icons = ComponentProvider.of(context).icons;
+    return Div(
+      focusNode: widget.searchable ? null : triggerFocusNode,
+      autofocus: !widget.searchable && widget.autofocus,
+      disabled: widget.disabled,
+      style: Style(width: '100%', minWidth: 120, minHeight: 40, padding: .symmetric(horizontal: 8)).merge(widget.style),
+      event: widget.searchable ? null : Event(onTap: (_) => toggle(), onKeyDown: _key, onKeyUp: _key),
+      child: Row(
+        children: [
+          Expanded(
+            child: widget.searchable
+                ? Input(
+                    key: searchInputKey,
+                    modelValue: queryModel,
+                    focusNode: triggerFocusNode,
+                    autofocus: widget.autofocus,
+                    readOnly: widget.readOnly,
+                    disabled: widget.disabled,
+                    placeholder: widget.placeholder,
+                    onPressed: (_) => open(),
+                    onChanged: setQuery,
+                    onKeyEvent: handleKey,
+                    onSubmitted: (_) => chooseActive(),
+                  )
+                : ExcludeSemantics(child: Div(child: displayText.isEmpty ? widget.placeholder : displayText)),
           ),
-        ExcludeSemantics(child: Div(child: _open ? '▴' : '▾')),
-      ],
-    ),
-  );
+          if (canClear)
+            Div(
+              key: const ValueKey('select-clear'),
+              style: Style(width: 40, height: 40, alignment: .center),
+              semantics: Semantics(button: true, label: widget.clearLabel, onTap: clear),
+              event: Button.wrapEvent(
+                event: Event(onTapDown: (e) => e.stopPropagation()),
+                onTap: (e) {
+                  e.stopPropagation();
+                  clear();
+                },
+              ),
+              child: icons?.close ?? widget.clearLabel,
+            ),
+          if (icons != null) ExcludeSemantics(child: Div(child: _open ? icons.collapse : icons.expand)),
+        ],
+      ),
+    );
+  }
+
   void _key(KeyEventDetails event) {
     if (handleKey(triggerFocusNode, event.originalEvent) == .handled) {
       event.preventDefault();
@@ -568,6 +637,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
     valueListenable: _revision,
     builder: (context, _, _) {
       final extent = _extent(context);
+      final selected = values.toSet();
+      final showLeading = widget.multiple || selected.isNotEmpty || _hasLeading;
       return LayoutBuilder(
         builder: (context, constraints) {
           final width = (widget.menuWidth ?? math.max(120.0, constraints.minWidth)).clamp(
@@ -601,7 +672,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
                                   final state = SelectOptionState<T>(
                                     option: option,
                                     index: index,
-                                    selected: values.contains(option.value),
+                                    selected: selected.contains(option.value),
                                     active: index == _active,
                                     disabled: isOptionDisabled(option),
                                   );
@@ -633,9 +704,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
                                       child: Row(
                                         spacing: 12,
                                         children: [
-                                          if (widget.multiple ||
-                                              values.isNotEmpty ||
-                                              widget.options.any((o) => o.leading != null))
+                                          if (showLeading)
                                             Div(
                                               style: Style(width: 24, height: 24, iconSize: 24, alignment: .center),
                                               child:
@@ -677,9 +746,13 @@ class SelectState<T extends Object> extends State<Select<T>> {
         item?.error ??
         (item?.prop == null ? null : Form.maybeOf(context, listen: true, prop: item!.prop)?.errorMessages[item.prop]);
     final next = values;
+    // 候选可以晚于业务值加载。关闭时用最新标签回填；打开时保留用户的查询和输入法组字。
+    if (!_open && widget.searchable && searchInputKey.currentState?.isComposing != true) {
+      final text = displayText;
+      if (queryModel.value != text) _setText(text);
+    }
     if (!listEquals(next, _lastValues)) {
       _lastValues = next;
-      _setText(displayText);
       if (!_open || activeOption == null || isOptionDisabled(activeOption!)) _resetActive();
       _queuePanel();
     }

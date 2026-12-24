@@ -5,6 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../cores/div/support/el_test_app.dart';
 
+class _Icons extends Components {
+  @override
+  PlatformIcons get icons => const PlatformIcons.mobile();
+}
+
 void main() {
   const options = [
     SelectOption(value: 'a', label: 'Alpha'),
@@ -45,6 +50,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(changes, ['c', null, 'a']);
     expect(key.currentState!.displayText, 'Alpha');
+  });
+
+  testWidgets('基础选择器使用作用域图标与局部读屏名，不自行叠加品牌行底色', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    const icons = PlatformIcons.mobile();
+    Finder icon(Object data) => find.byWidgetPredicate((w) => w is Div && w.child == data);
+    await tester.pumpWidget(
+      host(
+        ComponentProvider(
+          components: _Icons(),
+          child: Select(key: key, value: 'a', options: options, clearable: true, clearLabel: '清空目的地'),
+        ),
+      ),
+    );
+    expect(icon(icons.expand), findsOneWidget);
+    expect(tester.widget<Div>(icon(icons.close)).semantics!.properties.label, '清空目的地');
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(icon(icons.collapse), findsOneWidget);
+    expect(icon(icons.check), findsOneWidget);
+    final style = tester.widget<Div>(option('a')).style!;
+    expect(style.bgColor, isNull);
+    expect(style.onTap, isNull);
+    expect(style.onHover, isNull);
+  });
+
+  testWidgets('异步载入标签同步已关闭的搜索框，打开时保留查询，关闭后显示新标签', (tester) async {
+    final key = GlobalKey<SelectState<int>>();
+    final queries = <String>[];
+    Widget scene(String? label) => host(
+      Select<int>(
+        key: key,
+        value: 1,
+        searchable: true,
+        options: [if (label != null) SelectOption(value: 1, label: label)],
+        onQueryChanged: queries.add,
+      ),
+    );
+    await tester.pumpWidget(scene(null));
+    await tester.pumpAndSettle();
+    final state = key.currentState!;
+    final input = state.searchInputKey.currentState!;
+    expect(input.text, '1');
+    await tester.pumpWidget(scene('上海'));
+    await tester.pumpAndSettle();
+    expect(input.text, '上海');
+    expect(state.isOpen, isFalse);
+    expect(queries, isEmpty);
+
+    state.setQuery('上');
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(scene('上海市'));
+    await tester.pumpAndSettle();
+    expect(input.text, '上');
+    expect(state.visibleOptions.single.text, '上海市');
+    state.close();
+    await tester.pumpAndSettle();
+    expect(input.text, '上海市');
+    expect(queries, ['上']);
   });
 
   testWidgets('搜索不提交业务值，组字按键不选项，键盘候选与点击保留输入法焦点', (tester) async {

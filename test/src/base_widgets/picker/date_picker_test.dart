@@ -25,6 +25,8 @@ void main() {
             prop: 'date',
             child: DatePicker(
               key: key,
+              confirmText: '确认日期',
+              cancelText: '放弃修改',
               min: DateTime(2024, 1, 1, 15),
               max: DateTime(2024, 4, 2, 1),
               onChanged: changes.add,
@@ -41,7 +43,7 @@ void main() {
       picker.choose(1, 2);
       await tester.pumpAndSettle();
       expect(changes, isEmpty);
-      await tester.tap(button(confirm ? 'OK' : 'Cancel'));
+      await tester.tap(button(confirm ? '确认日期' : '放弃修改'));
       await tester.pumpAndSettle();
       expect(await result, confirm ? DateTime(2024, 2, 29) : null);
     }
