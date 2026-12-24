@@ -49,7 +49,7 @@ extension _SliderLayout on SliderState {
     return AnimatedBuilder(
       animation: _motion,
       builder: (context, _) {
-        final display = Offset.lerp(_from, end, Curves.easeOut.transform(_motion.value))!;
+        final display = Offset.lerp(_from, end, _skin.settleCurve.transform(_motion.value))!;
         _displayValues = single ? [display.dx] : ([display.dx, display.dy]..sort());
         final start = single ? widget.min : _displayValues.first;
         final stop = _displayValues.last;

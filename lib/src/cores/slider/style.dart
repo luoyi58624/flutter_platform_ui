@@ -16,6 +16,9 @@ class const SliderStyle({
   /// 定位和松手吸附的过渡时间；设为零则立即跟随数值。
   final Duration settleDuration = const Duration(milliseconds: 120),
 
+  /// 定位和松手吸附的过渡曲线，不改变手势预览或提交值。
+  final Curve settleCurve = Curves.easeOut,
+
   /// 从底到顶依次铺满轨道、缓冲段和选中段。区间模式只填充两端点之间。
   final Widget? rail,
   final Widget? buffer,

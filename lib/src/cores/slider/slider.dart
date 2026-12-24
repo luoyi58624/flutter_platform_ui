@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerDeviceKind, kPrimaryButton;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyRepeatEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show IgnorePointer, Semantics, Transform;
 
@@ -361,6 +362,15 @@ class SliderState<D> extends State<Slider<D>>
         .auto => isThumbPressed(index) || isThumbFocused(index) || isThumbHovered(index),
       };
 
+  /// 当前端点是否应显示数值提示。外观可据此驱动独立浮层的进退场。
+  bool showValueLabel(int index) {
+    RangeError.checkValidIndex(index, previewValues);
+    return _showValueLabel(index);
+  }
+
+  /// 端点当前预览值的格式化文本，与读屏和内联标签保持一致。
+  String valueText(int index) => _valueText(index, previewValues[index]);
+
   /// 浮层和读屏共用数值格式；拖动期间浮层使用吸附后的预览值。
   String _valueText(int index, double value) =>
       widget.valueLabelFormat?.call(value, index) ??
@@ -425,9 +435,22 @@ class SliderState<D> extends State<Slider<D>>
     super.dispose();
   }
 
-  // 焦点通知可能晚于组件卸载。
+  bool _refreshScheduled = false;
+
+  /// 焦点节点在重建时换绑会同步失焦。等当前帧结束再刷新，避免让正在重建的宿主重新变脏。
+  /// 延迟通知还可能晚于卸载，因此调度和执行时都检查 mounted。
   void _refresh() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      if (_refreshScheduled) return;
+      _refreshScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _refreshScheduled = false;
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
   }
 
   @override
