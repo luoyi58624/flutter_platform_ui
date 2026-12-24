@@ -25,6 +25,7 @@ export 'layout/index.dart'
 export 'list_tile/index.dart' show ListGroup, ListTile;
 export 'magnifier/index.dart' show Magnifier, MagnifierState, MagnifierStyle;
 export 'menu/index.dart';
+export 'notice/notice.dart' show Notice, NoticeController, NoticeBuilder;
 export 'page_view/index.dart' show PageView;
 export 'popup/index.dart';
 export 'preview/index.dart' show PreviewController, Preview;
