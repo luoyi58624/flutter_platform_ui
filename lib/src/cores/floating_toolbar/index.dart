@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/painting.dart' as flutter show TextPainter, TextStyle;
+import 'package:flutter/rendering.dart' show RenderFlex;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 
 import 'package:base_ui/base_ui.dart';
@@ -71,40 +71,25 @@ class FloatingToolbar extends StatefulWidget {
 
 /// 控制选区工具条的更多操作面板。
 class _FloatingToolbarState extends State<FloatingToolbar> {
-  static const _label = flutter.TextStyle(fontSize: MobileActionStyle.fontSize, fontWeight: MobileActionStyle.weight);
   static const _row = MobileActionStyle.rowHeight;
   static const _moreWidth = 44.0;
 
+  final _probe = GlobalKey();
   final _more = GlobalKey<_OverflowState>();
   bool get _touch => widget.interaction == .touch;
 
   @override
-  Widget build(BuildContext context) => widget.items.isEmpty ? const Div() : LayoutBuilder(builder: _buildBar);
-
-  /// 按可用宽度排列命令，空间不足时为更多按钮预留位置。
-  Widget _buildBar(BuildContext context, BoxConstraints constraints) {
+  Widget build(BuildContext context) {
     final items = widget.items;
+    if (items.isEmpty) return const Div();
     final panelStyle = MobileActionStyle.toolbar.merge(widget.style).resolveEnvironment(context);
     final actionStyle = widget.actionStyle?.resolveEnvironment(context);
-    final labelStyle = (Div.maybeOf(context)?.textStyle ?? const flutter.TextStyle())
-        .merge(_label)
-        .merge(Style.toTextStyle(panelStyle))
-        .merge(actionStyle == null ? null : Style.toTextStyle(actionStyle));
-    final widths = _measure(context, items, labelStyle);
-    final limit = math.max(0.0, constraints.maxWidth - (panelStyle.padding?.horizontal ?? 0));
-    var count = items.length;
-    if (widths.fold<double>(0, (a, b) => a + b) > limit) {
-      var room = limit - _moreWidth;
-      count = 0;
-      while (count < widths.length && widths[count] <= room) {
-        room -= widths[count++];
-      }
-    }
     final dark = ThemeModeProvider.isDark(context);
     final ink = dark ? MobileActionStyle.darkInk : MobileActionStyle.ink;
     Widget panel(Widget child) => Div(style: panelStyle, child: child);
 
-    Widget action(MenuItem item, double width, {bool more = false}) {
+    Widget action(MenuItem item, {double? moreWidth, bool measuring = false}) {
+      final more = moreWidth != null;
       if (item.isDivider) {
         return const Divider.line(style: Style(width: 1, height: 20));
       }
@@ -119,18 +104,39 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         }
       }
 
+      final style = Style(
+        width: moreWidth,
+        widthFactor: more ? null : 1,
+        height: _row,
+        borderRadius: _touch ? (more ? BorderRadius.circular(_row / 2) : null) : panelStyle.borderRadius,
+        alignment: Alignment.center,
+        padding: more ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 12),
+        opacity: run == null ? MobileActionStyle.disabledOpacity : 1,
+        onHover: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
+        onTap: run == null ? null : MobileActionStyle.pressed,
+      ).merge(actionStyle);
+      final content = more
+          ? Div(
+              key: const ValueKey('floating-toolbar-more'),
+              style: Style(width: 18, height: 18, iconSize: 18, iconColor: ink, alignment: .center),
+              child: ComponentProvider.of(context).icons?.more,
+            )
+          : Row(
+              mainAxisSize: .min,
+              spacing: 8,
+              children: [
+                for (final part in _parts(item))
+                  if (part is String)
+                    Text(part, style: const Style(maxLines: 1, softWrap: false))
+                  else
+                    // 自定义图标只挂载一次，测量时保留同尺寸的空位。
+                    Div(style: const Style(width: 20, height: 20), child: measuring ? null : part),
+              ],
+            );
+      if (measuring) return Div(disabled: run == null, style: style, child: content);
       final button = Div(
         disabled: run == null,
-        style: Style(
-          width: width,
-          height: _row,
-          borderRadius: _touch ? (more ? BorderRadius.circular(_row / 2) : null) : panelStyle.borderRadius,
-          alignment: Alignment.center,
-          padding: more ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 12),
-          opacity: run == null ? MobileActionStyle.disabledOpacity : 1,
-          onHover: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
-          onTap: run == null ? null : MobileActionStyle.pressed,
-        ).merge(actionStyle),
+        style: style,
         event: run == null
             ? null
             : Event(
@@ -146,29 +152,44 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
           label: more ? item.title as String : null,
           onTap: run == null ? null : invoke,
         ),
-        child: more
-            ? Div(
-                key: const ValueKey('floating-toolbar-more'),
-                style: Style(width: 18, height: 18, iconSize: 18, iconColor: ink, alignment: .center),
-                child: ComponentProvider.of(context).icons?.more,
-              )
-            : Row(
-                mainAxisSize: .min,
-                spacing: 8,
-                children: [
-                  for (final part in _parts(item))
-                    if (part is String)
-                      Flexible(
-                        child: Text(part, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
-                      )
-                    else
-                      Div(style: const Style(width: 20, height: 20), child: part),
-                ],
-              ),
+        child: content,
       );
       return _touch ? TouchAction(enabled: run != null, child: button) : button;
     }
 
+    // 测量行拿到面板扣除内边距后的约束，非弹性子项仍按自然宽度排版。
+    // 只用各项的实际宽度判断收纳，不回写按钮宽度。
+    return ChildSizeBuilder(
+      child: panel(
+        Row(key: _probe, mainAxisSize: .min, children: [for (final item in items) action(item, measuring: true)]),
+      ),
+      builder: (_, _) {
+        final row = _probe.currentContext!.findRenderObject()! as RenderFlex;
+        final widths = [
+          for (var child = row.firstChild; child != null; child = row.childAfter(child)) child.size.width,
+        ];
+        return _arrange(context, row.constraints.maxWidth, widths, panel, action);
+      },
+    );
+  }
+
+  /// 整行放不下时才为更多按钮预留热区，不挤压最后一个可见命令。
+  Widget _arrange(
+    BuildContext context,
+    double limit,
+    List<double> widths,
+    Widget Function(Widget) panel,
+    Widget Function(MenuItem, {double? moreWidth}) action,
+  ) {
+    final items = widget.items;
+    var count = items.length;
+    if (widths.fold<double>(0, (a, b) => a + b) > limit) {
+      var room = limit - _moreWidth;
+      count = 0;
+      while (count < widths.length && widths[count] <= room) {
+        room -= widths[count++];
+      }
+    }
     if (count < items.length && Overlay.maybeOf(context) == null) {
       return panel(
         Div(
@@ -177,13 +198,13 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
             primary: false,
             scrollDirection: .horizontal,
             slivers: [
-              SliverList(children: [for (var i = 0; i < items.length; i++) action(items[i], widths[i])]),
+              SliverList(children: [for (final item in items) action(item)]),
             ],
           ),
         ),
       );
     }
-    final buttons = [for (var i = 0; i < count; i++) action(items[i], widths[i])];
+    final buttons = [for (final item in items.take(count)) action(item)];
     if (count == items.length) {
       final row = Row(mainAxisSize: .min, children: buttons);
       return panel(_touch ? TouchActionScope(child: row) : row);
@@ -235,8 +256,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
                   }
                 },
               ),
-              moreWidth,
-              more: true,
+              moreWidth: moreWidth,
             ),
           ],
         );
@@ -244,29 +264,6 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
       },
       items: rest,
     );
-  }
-
-  /// 按主栏的文字、图标与间距测量每项宽度。
-  static List<double> _measure(BuildContext context, List<MenuItem> items, flutter.TextStyle labelStyle) {
-    final painter = flutter.TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
-      maxLines: 1,
-    );
-    try {
-      return items.map((item) {
-        if (item.isDivider) return 1.0;
-        final parts = _parts(item);
-        painter.text = TextSpan(text: parts.whereType<String>().join(), style: labelStyle);
-        painter.layout();
-        return 24.0 +
-            painter.width.ceilToDouble() +
-            20 * parts.where((part) => part is! String).length +
-            math.max(0, parts.length - 1) * 8;
-      }).toList();
-    } finally {
-      painter.dispose();
-    }
   }
 
   static List<Object> _parts(MenuItem item) => [?item.leading, ?item.title, ?item.shortcut?.label, ?item.trailing];

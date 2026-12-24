@@ -2,6 +2,7 @@ import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_test_app.dart';
+import '../div/support/view_test_api.dart' show TextEngine;
 
 void main() {
   final more = find.byKey(ValueKey('floating-toolbar-more'));
@@ -43,6 +44,108 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('系统字距变化时按整项收纳，主栏不截断文字', (tester) async {
+    const labels = ['Cut', 'Copy', 'Share', 'Paste'];
+    final calls = <String>[];
+    Widget toolbar(double spacing) => ElTestApp(
+      home: MediaQuery(
+        data: MediaQueryData(letterSpacingOverride: spacing),
+        child: Center(
+          child: Div(
+            style: Style(maxWidth: 350),
+            child: FloatingToolbar(
+              items: [for (final name in labels) MenuItem(title: name, onPressed: () => calls.add(name))],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(toolbar(0));
+    expect(more, findsNothing);
+    await tester.pumpWidget(toolbar(4));
+    for (final name in labels.take(3)) {
+      final view = tester.renderObject<RenderDiv>(label(name));
+      expect((view.content as TextEngine).textOverflows, isFalse, reason: name);
+    }
+    expect(label('Paste'), findsNothing);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    await tester.tap(label('Paste'));
+    await tester.pumpAndSettle();
+    expect(calls, ['Paste']);
+    await tester.pumpWidget(toolbar(0));
+    expect(more, findsNothing);
+    expect(label('Paste'), findsOneWidget);
+  });
+
+  testWidgets('标题和短后缀各取自然宽度，计入自定义内边距', (tester) async {
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: FloatingToolbar(
+            actionStyle: Style(padding: .symmetric(horizontal: 20)),
+            items: [MenuItem(title: 'Select all', trailing: 'A', onPressed: () {})],
+          ),
+        ),
+      ),
+    );
+    final title = tester.renderObject<RenderDiv>(label('Select all'));
+    expect((title.content as TextEngine).textOverflows, isFalse);
+    expect(tester.getSize(bar).width, 40 + title.size.width + 8 + tester.getSize(label('A')).width);
+  });
+
+  testWidgets('面板自身的宽度限制和内边距也参与收纳，自定义图标只挂载一次', (tester) async {
+    final icon = GlobalKey();
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: FloatingToolbar(
+            style: Style(maxWidth: 210, padding: .symmetric(horizontal: 12)),
+            items: [
+              MenuItem(
+                leading: SizedBox(key: icon),
+                title: 'Copy',
+                onPressed: () {},
+              ),
+              MenuItem(title: 'Paste', onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(icon, skipOffstage: false), findsOneWidget);
+    expect(label('Copy'), findsOneWidget);
+    expect(label('Paste'), findsNothing);
+    expect(more, findsOneWidget);
+    expect(tester.getSize(bar).width, lessThanOrEqualTo(210));
+  });
+
+  testWidgets('没有 Overlay 时允许横向滚动，不压缩命令宽度', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Center(
+          child: SizedBox(
+            width: 120,
+            child: FloatingToolbar(
+              items: [
+                MenuItem(title: 'Select all', onPressed: () {}),
+                MenuItem(title: 'Copy', onPressed: () {}),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(more, findsNothing);
+    expect(tester.getSize(label('Select all')).width, greaterThan(120));
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    scroll.position.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(label('Copy').hitTestable(), findsOneWidget);
+  });
 
   testWidgets('自定义字号同时参与主栏宽度测量与绘制，锚点模式主栏不缩放且外部点击穿透', (tester) async {
     var outside = 0;
