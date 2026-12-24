@@ -1327,9 +1327,9 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     final content = Builder(builder: (context) => buildContent(context, buildEditable(context)));
     // 固定正文身份，模式切换时继续沿用已有行与滚动宿主。
     Widget editorRoot = KeyedSubtree(key: _editorKey, child: buildView(context, content));
-    if (_keepFocusGroup case final group?) {
-      editorRoot = KeepFocusScope.wrapEditor(groupId: group, editor: _focusNode, child: editorRoot);
-    }
+    // 内嵌清除、密码等按钮本来就在编辑器区域内，无需调用方再额外安装 KeepFocusScope。
+    // 使用最终 tapRegion 分组，显式分组和外层共享区域仍遵循原来的优先级。
+    editorRoot = KeepFocusScope.wrapEditor(groupId: _tapRegionGroup, editor: _focusNode, child: editorRoot);
     return _buildInteractionHost(editorRoot, policy, handleColor);
   }
 

@@ -17,6 +17,52 @@ void main() {
   final input = find.byType(Input);
   final number = find.byType(InputNumber);
 
+  testWidgets('编辑器内嵌按钮保持主焦点，阻止正文定位后选区不变，键盘仍可遍历', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final key = GlobalKey<EditableState>();
+    var taps = 0;
+    await show(
+      tester,
+      Editable(
+        key: key,
+        focusNode: focus,
+        initialText: 'secret',
+        maxLine: 1,
+        viewStyle: Style(height: 44),
+        contentBuilder: (_, editable) => Row(
+          children: [
+            Expanded(child: editable),
+            Button(
+              style: Style(width: 44, height: 44),
+              event: Event(onTapDown: (event) => event.stopPropagation()),
+              onTap: (event) {
+                event.stopPropagation();
+                taps++;
+              },
+              child: '眼睛',
+            ),
+          ],
+        ),
+      ),
+    );
+    focus.requestFocus();
+    await tester.pump();
+    key.currentState!.setSelection(TextSelection(baseOffset: 1, extentOffset: 4));
+    await tester.pump();
+    final selected = key.currentState!.selection;
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    await tester.tap(find.byType(Button));
+    await tester.pump();
+    expect(taps, 1);
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(key.currentState!.selection, selected);
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isFalse);
+  });
+
   testWidgets('两种输入框与裸 Editable 外观一致，只使用外部传入的样式', (tester) async {
     final root = find.byWidgetPredicate((widget) => widget is Div && widget.focusNode != null);
     for (final style in [null, Style(padding: EdgeInsets.all(12), color: Color(0xff336699))]) {
