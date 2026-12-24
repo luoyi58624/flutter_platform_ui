@@ -90,9 +90,10 @@ void main() {
 
   testWidgets('RTL/竖向导航、Home/End，按业务值重排保留焦点，命令仅激活一次', (tester) async {
     var calls = 0;
-    Widget scene(List<int> order, Axis axis) => host(
+    Widget scene(List<int> order, Axis axis, {bool block = false}) => host(
       ButtonGroup<int>(
         axis: axis,
+        block: block,
         autofocus: true,
         items: [for (final i in order) ButtonGroupItem(value: i, child: '$i', onPressed: () => calls++)],
       ),
@@ -104,15 +105,17 @@ void main() {
     await tester.pump();
     final node = tester.widget<Div>(row('2')).focusNode!;
     expect(node.hasPrimaryFocus, true);
-    await tester.pumpWidget(scene([3, 2, 1], .vertical));
+    await tester.pumpWidget(scene([2, 3, 1], .vertical));
     expect(tester.widget<Div>(row('2')).focusNode, same(node));
     expect(node.hasPrimaryFocus, true);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
-    expect(tester.widget<Div>(row('1')).focusNode!.hasPrimaryFocus, true);
+    expect(tester.widget<Div>(row('3')).focusNode!.hasPrimaryFocus, true);
     await tester.sendKeyEvent(LogicalKeyboardKey.home);
     await tester.pump();
-    expect(tester.widget<Div>(row('3')).focusNode!.hasPrimaryFocus, true);
+    expect(tester.widget<Div>(row('2')).focusNode!.hasPrimaryFocus, true);
+    await tester.pumpWidget(scene([2, 3, 1], .horizontal, block: true));
+    expect(node.hasPrimaryFocus, true);
     await tester.sendKeyEvent(LogicalKeyboardKey.end);
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

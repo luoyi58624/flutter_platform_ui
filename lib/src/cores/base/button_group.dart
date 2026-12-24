@@ -402,7 +402,12 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
                 crossAxisAlignment: group.axis == .vertical ? .stretch : .center,
                 children: [
                   for (var i = 0; i < group.items.length; i++)
-                    if (expand) Expanded(child: item(i)) else item(i),
+                    Flexible(
+                      key: ValueKey(group.items[i].value),
+                      flex: expand ? 1 : 0,
+                      fit: expand ? .tight : .loose,
+                      child: item(i),
+                    ),
                 ],
               ),
             ),
