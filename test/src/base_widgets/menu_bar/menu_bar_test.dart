@@ -6,11 +6,45 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../cores/div/support/el_test_app.dart';
 
+class _MenuPreset extends Components {
+  @override
+  MenuStyleBuilder get menuStyleBuilder =>
+      (_) => const MenuStyle(style: Style(bgColor: Color(0xff331144), width: 180));
+}
+
 void main() {
   Widget host(Widget child) => ElTestApp(
     home: Center(child: SizedBox(width: 320, child: child)),
   );
   Finder root(String name) => find.byWidgetPredicate((w) => w is Div && w.key == ValueKey<Object>(name));
+
+  testWidgets('顶层菜单沿用核心菜单预设，菜单栏与分支样式按层覆盖', (tester) async {
+    final key = GlobalKey<MenuBarState>();
+    await tester.pumpWidget(
+      host(
+        ComponentProvider(
+          components: _MenuPreset(),
+          child: MenuBar(
+            key: key,
+            menuStyle: const MenuStyle(style: Style(width: 200, minHeight: 52)),
+            items: [
+              MenuItem(
+                title: '文件',
+                submenuStyle: const MenuStyle(style: Style(width: 220)),
+                children: [MenuItem(title: '保存')],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    key.currentState!.open('文件');
+    await tester.pumpAndSettle();
+    final style = tester.widget<Menu>(find.byType(Menu)).style.style!;
+    expect(style.bgColor, const Color(0xff331144));
+    expect(style.minHeight, 52);
+    expect(style.width, 220);
+  });
 
   testWidgets('单 Tab 入口/左右跳禁用/首尾，点击切换不重开，上下进入面板与 Escape/Tab 退出', (tester) async {
     final key = GlobalKey<MenuBarState>();

@@ -23,6 +23,35 @@ void main() {
 
   Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
 
+  testWidgets('行外装饰可以添加渲染节点，语义激活仍使用行内真实焦点与锚点', (tester) async {
+    for (final desktop in [true, false]) {
+      await tester.pumpWidget(
+        host(
+          ComponentProvider(
+            components: _MenuComponents(desktop),
+            child: Menu(
+              items: [
+                MenuItem(
+                  title: '文件',
+                  children: [MenuItem(title: '保存')],
+                ),
+              ],
+              itemBuilder: (_, _, row) => RepaintBoundary(child: row),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded == false);
+      tester.widget<Div>(row).semantics!.properties.onTap!();
+      await tester.pumpAndSettle();
+      expect(find.byType(Menu), findsNWidgets(2));
+      expect(label('保存'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('触屏菜单首尾留白不改变分割线厚度，仅指定颜色时仍有一像素线高', (tester) async {
     await tester.pumpWidget(
       host(

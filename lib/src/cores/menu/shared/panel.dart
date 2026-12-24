@@ -23,13 +23,23 @@ abstract class _MenuInteraction {
   Widget buildPanel();
   Widget buildSubmenu(Widget panel, Object group);
   Widget buildItem(int index, Style style, Widget content);
-  Event rowEvent(int index, BuildContext? anchor, _Activate activate);
+  Event rowEvent(int index, bool branch, _Activate activate);
+
+  // 只给可展开的行绑定稳定的键。品牌可在 Div 外包裹任意布局或绘制节点。
+  final _anchors = <int, GlobalKey>{};
+
+  /// 悬停计时器和语义点击都可能晚于行卸载，应在激活时再取实际行的渲染对象。
+  RenderDiv? _anchor(int index) {
+    final render = _anchors[index]?.currentContext?.findRenderObject();
+    return render is RenderDiv && render.attached ? render : null;
+  }
 
   /// 品牌默认、面板共享和实例三层依次合并；不让装饰器重新定义盒模型。
-  Style? _itemStyle(MenuItem item, Style? shared, BuildContext source) {
+  Style? _itemStyle(MenuItem item, Style? shared, BuildContext source, {Style? fallback}) {
     final builder = widget.itemStyleBuilder ?? ComponentProvider.of(source).menuItemStyleBuilder;
     final preset = builder?.call(source, item);
-    return (preset?.merge(shared) ?? shared)?.merge(item.style) ?? item.style;
+    final base = preset?.merge(shared) ?? shared ?? fallback;
+    return base?.merge(item.style) ?? item.style;
   }
 
   Widget _decorate(MenuItem item, Div row) =>
@@ -77,7 +87,7 @@ abstract class _MenuInteraction {
           ),
         );
       }
-      final style = _itemStyle(item, rows.itemStyle, context)!;
+      final style = _itemStyle(item, widget.style.itemStyle, context, fallback: rows.fallbackItemStyle)!;
       return buildItem(index, _extendEdge(style, before, after), rows.build(context, item, style));
     }
 
@@ -123,39 +133,36 @@ abstract class _MenuInteraction {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
     final expanded = open?.index == index;
-    Widget build([BuildContext? anchor]) {
-      void activate({bool enter = true}) {
-        if (item.disabled || Popup.maybeOf(context)?.isOpen == false) return;
-        if (anchor == null) {
-          menu._invoke(item);
-        } else {
-          cancelPending();
-          menu._show(index, anchor, enter: enter, onOpen: onOpen);
-        }
+    void activate({bool enter = true}) {
+      if (item.disabled || !menu.mounted || Popup.maybeOf(context)?.isOpen == false) return;
+      if (!branch) {
+        menu._invoke(item);
+      } else {
+        cancelPending();
+        menu._show(index, enter: enter, onOpen: onOpen);
       }
-
-      return _decorate(
-        item,
-        Div(
-          disabled: item.disabled,
-          autofocus: widget.autofocus && item.autofocus && !item.disabled,
-          selected: item.selected || expanded && highlight,
-          style: style,
-          semantics: Semantics(
-            container: true,
-            mergeDescendants: true,
-            role: SemanticsRole.menuItem,
-            enabled: !item.disabled,
-            expanded: branch ? expanded : null,
-            selected: item.selected ? true : null,
-            onTap: item.disabled ? null : activate,
-          ),
-          event: item.disabled ? null : rowEvent(index, anchor, activate),
-          child: content,
-        ),
-      );
     }
 
-    return branch && !item.disabled ? Builder(builder: build) : build();
+    return _decorate(
+      item,
+      Div(
+        key: branch && !item.disabled ? _anchors.putIfAbsent(index, GlobalKey.new) : null,
+        disabled: item.disabled,
+        autofocus: widget.autofocus && item.autofocus && !item.disabled,
+        selected: item.selected || expanded && highlight,
+        style: style,
+        semantics: Semantics(
+          container: true,
+          mergeDescendants: true,
+          role: SemanticsRole.menuItem,
+          enabled: !item.disabled,
+          expanded: branch ? expanded : null,
+          selected: item.selected ? true : null,
+          onTap: item.disabled ? null : activate,
+        ),
+        event: item.disabled ? null : rowEvent(index, branch, activate),
+        child: content,
+      ),
+    );
   }
 }

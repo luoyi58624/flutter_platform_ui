@@ -5,7 +5,7 @@ class _MenuRows {
   /// 只在移交给前景的返回首行中声明，不影响同一面板的子命令。
   static const backIconKey = #baseUiMenuBackIcon;
   _MenuRows(this.style, List<MenuItem> items, {required bool mobile})
-    : itemStyle = style.itemStyle ?? (mobile ? _touchItem : _defaultItem),
+    : fallbackItemStyle = mobile ? _touchItem : _defaultItem,
       showLeading = _showSlot(
         items,
         style.leadingPolicy,
@@ -30,7 +30,9 @@ class _MenuRows {
       ).merge(style.shortcutStyle);
 
   final MenuStyle style;
-  final Style itemStyle;
+
+  /// 仅当面板和品牌都未提供行样式时使用，不能覆盖波纹等品牌反馈。
+  final Style fallbackItemStyle;
   final Style shortcutStyle;
   final Style _submenuStyle;
   final bool Function(MenuItem) showLeading, showTrailing, showShortcut;

@@ -85,7 +85,7 @@ class Menu extends StatefulWidget {
     items: items,
     hoverIntent: hoverIntent,
     viewportPadding: viewportPadding,
-    style: ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const MenuStyle(),
+    style: resolveStyle(context, style),
     onClose: Popup.of(context).close,
     itemStyleBuilder: itemStyleBuilder,
     itemBuilder: itemBuilder,
@@ -118,6 +118,10 @@ class Menu extends StatefulWidget {
   /// 建议在 runApp 前配置。组件预设可替换此构建器，单个菜单仍可逐字段覆盖样式。
   static MenuStyleBuilder? defaultStyleBuilder = (context) =>
       ComponentProvider.of(context).isDesktop ? MenuStyle.defaultDesktopStyle : MenuStyle.defaultMobileStyle;
+
+  /// 合并菜单预设与局部样式，供锚定弹层和菜单栏等自管关闭、键盘逻辑的入口共用。
+  static MenuStyle resolveStyle(BuildContext context, MenuStyle? style) =>
+      ComponentProvider.of(context).menuStyleBuilder?.call(context).merge(style) ?? style ?? const MenuStyle();
 
   /// 桌面默认连续悬停 400 毫秒展开，连续失焦 400 毫秒收起。
   static const defaultHoverIntent = HoverIntent(
@@ -198,7 +202,13 @@ class _MenuState extends State<Menu> {
   void didUpdateWidget(Menu oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.hoverIntent != oldWidget.hoverIntent) _interaction.cancelPending();
-    if (widget.items != oldWidget.items) _close();
+    if (widget.items != oldWidget.items) {
+      _interaction._anchors.removeWhere(
+        (index, _) =>
+            index >= widget.items.length || widget.items[index].disabled || widget.items[index].children.isEmpty,
+      );
+      _close();
+    }
   }
 
   @override
@@ -248,11 +258,11 @@ class _MenuState extends State<Menu> {
   }
 
   /// 两端都从真实行取得锚点。展开成功后，触屏交互可将原行交给子面板。
-  void _show(int index, BuildContext row, {bool enter = false, void Function(_Branch, Animation<double>)? onOpen}) {
-    if (!row.mounted || Popup.maybeOf(context)?.isOpen == false) return;
+  void _show(int index, {bool enter = false, void Function(_Branch, Animation<double>)? onOpen}) {
+    final render = _interaction._anchor(index);
+    if (render == null || Popup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
-      // 通过行本身取锚点，语义点击时该行可能还没有焦点。
-      final render = row.findRenderObject() as RenderDiv;
+      // 语义点击时该行可能还没有焦点，不能从当前主焦点反推锚点。
       final anchor = render.eventFocus!.node;
       // 使用面板内坐标，保留列表滚动距离，不把外层的进场缩放重复计入锚点。
       final panel = anchor.nearestScope!.context!.findRenderObject()!;

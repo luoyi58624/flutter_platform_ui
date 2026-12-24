@@ -12,9 +12,16 @@ import '../button.dart';
 /// 顶层菜单项的只读外观状态，展开状态与业务 selected 状态互不混淆。
 @immutable
 class const MenuBarItemState({
+  /// 当前顶层命令或分支。
   required final MenuItem item,
+
+  /// 忽略分组和分隔线后的顺序。
   required final int index,
+
+  /// 此项的子面板是否正在显示。
   required final bool expanded,
+
+  /// 合并菜单栏和命令本身的禁用状态。
   required final bool disabled,
 });
 
@@ -37,26 +44,34 @@ class MenuBar extends StatefulWidget {
 
   /// 顶层普通命令或分支，分组和分隔线会被忽略。
   final List<MenuItem> items;
-  final bool disabled, autofocus;
+
+  /// 整体禁用时关闭所有子面板，并停止处理命令快捷键。
+  final bool disabled;
+
+  /// 初次挂载时将焦点放到首个可用项。
+  final bool autofocus;
+
+  /// 菜单栏自身的布局和各顶层项共享的外观。
   final Style? style, itemStyle;
+
+  /// 子面板共享样式，分支的 [MenuItem.submenuStyle] 可再按字段覆盖。
   final MenuStyle? menuStyle;
 
   /// 默认用 title（无标题时用数据对象）保持重排身份；标题重复或动态本地化时应提供稳定业务键。
   final Object Function(MenuItem item)? itemKey;
+
+  /// 弹出面板到视口边缘的最小距离。
   final EdgeInsets viewportPadding;
+
+  /// 级联菜单的悬停设备和展开、收起延时。
   final HoverIntent hoverIntent;
+
+  /// 顶级分支面板的进退场动画，默认无过渡。
   final PopupTransition? transition;
 
   /// 品牌行样式，实例 itemStyle 和 MenuItem.style 最后合并。
-  Style buildItemStyle(BuildContext context, MenuBarItemState item) => Style(
-    minHeight: 40,
-    padding: .symmetric(horizontal: 12),
-    alignment: .center,
-    userSelect: .none,
-    onHover: Style(bgColor: Color(0x10000000)),
-    onFocusVisible: Style(bgColor: Color(0x20000000)),
-    onDisabled: Style(opacity: .38),
-  );
+  Style buildItemStyle(BuildContext context, MenuBarItemState item) =>
+      Style(minHeight: 40, padding: .symmetric(horizontal: 12), alignment: .center, userSelect: .none);
 
   /// 装饰已建立焦点/交互/语义的顶层行，不添加重复激活入口。
   Widget decorateItem(BuildContext context, MenuBarItemState item, Div row) => row;
@@ -69,7 +84,7 @@ class MenuBar extends StatefulWidget {
     KeyEventResult Function(KeyEvent) onUnhandledKey,
   ) => Menu(
     items: item.children,
-    style: (menuStyle ?? const MenuStyle()).merge(item.submenuStyle),
+    style: Menu.resolveStyle(context, menuStyle).merge(item.submenuStyle),
     onClose: close,
     onUnhandledKey: onUnhandledKey,
     hoverIntent: hoverIntent,

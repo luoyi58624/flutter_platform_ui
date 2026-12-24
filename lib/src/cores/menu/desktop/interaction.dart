@@ -47,15 +47,15 @@ class _DesktopMenu extends _MenuInteraction {
   Widget buildItem(int index, Style style, Widget content) => row(index, style, content, highlight: _closing == null);
 
   @override
-  Event rowEvent(int index, BuildContext? anchor, _Activate activate) => Event(
+  Event rowEvent(int index, bool branch, _Activate activate) => Event(
     config: const EventConfig(keyboardActivation: .enter),
-    onKeyDown: (e) => menu._onRowKey(e, anchor != null, activate),
+    onKeyDown: (e) => menu._onRowKey(e, branch, activate),
     onTap: (e) => activate(enter: e.keyEvent != null),
     onPointerDown: (_) => cancelHover(),
-    onFocus: (e) => _focusRow(index, anchor, fromPointer: e.focusReason == .pointer),
+    onFocus: (e) => _focusRow(index, branch, fromPointer: e.focusReason == .pointer),
     onBlur: (_) => _blurRow(index),
     // 面板弹到静止指针下也会产生 enter。只有实际悬停输入才可接管键盘焦点。
-    onPointerHover: (e) => _hoverRow(index, anchor, e),
+    onPointerHover: (e) => _hoverRow(index, branch, e),
     onPointerExit: (e) {
       // 退场停止命中也会合成移出事件，此时让面板移除时统一归还焦点。
       if (!_acceptsHover(e) || Popup.maybeOf(context)?.isOpen == false) return;
@@ -82,15 +82,15 @@ class _DesktopMenu extends _MenuInteraction {
   }
 
   /// 先登记悬停候选，等异步聚焦生效后再计时。已由键盘聚焦的行不会再收到 focus。
-  void _hoverRow(int index, BuildContext? anchor, PointerEventDetails event) {
+  void _hoverRow(int index, bool branch, PointerEventDetails event) {
     if (!_acceptsHover(event) || event.buttons != 0 || event.pointerEvent.synthesized) return;
     if (_hoverTarget == index && _opening != null) return;
     final focused = event.hasPrimaryFocus;
     if (!focused && open?.index != index && _towardChild(event.globalPosition, event.delta)) return;
     cancelHover();
-    if (anchor != null && open?.index != index) {
+    if (branch && open?.index != index) {
       _hoverTarget = index;
-      if (focused) _waitToOpen(index, anchor);
+      if (focused) _waitToOpen(index);
     }
     if (!focused) event.requestFocus();
   }
@@ -146,7 +146,7 @@ class _DesktopMenu extends _MenuInteraction {
   }
 
   /// 各种来源的焦点都维护分支，但按下、键盘导航和程序恢复焦点不等于悬停。
-  void _focusRow(int index, BuildContext? anchor, {required bool fromPointer}) {
+  void _focusRow(int index, bool branch, {required bool fromPointer}) {
     _retainAncestors();
     if (!fromPointer || _hoverTarget != index) cancelHover();
     if (open?.index == index) {
@@ -156,17 +156,17 @@ class _DesktopMenu extends _MenuInteraction {
 
     // 如果焦点来自子孙面板，原来的父行不会再次收到 blur，仍须处理本层换焦。
     _waitToClose();
-    if (_hoverTarget == index && anchor != null) _waitToOpen(index, anchor);
+    if (_hoverTarget == index && branch) _waitToOpen(index);
   }
 
   /// 同一行内移动不重置等待；实际展开前重新确认面板和焦点仍然有效。
-  void _waitToOpen(int index, BuildContext anchor) {
+  void _waitToOpen(int index) {
     void show() {
-      if (!menu.mounted || !anchor.mounted || Popup.maybeOf(menu._root.context)?.isOpen == false) return cancelHover();
-      final node = (anchor.findRenderObject() as RenderDiv).eventFocus?.node;
+      if (!menu.mounted || Popup.maybeOf(menu._root.context)?.isOpen == false) return cancelHover();
+      final node = _anchor(index)?.eventFocus?.node;
       if (node?.hasPrimaryFocus != true) return cancelHover();
       cancelPending();
-      menu._show(index, anchor);
+      menu._show(index);
     }
 
     final delay = widget.hoverIntent.openDelay;
