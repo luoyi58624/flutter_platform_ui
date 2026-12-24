@@ -34,6 +34,18 @@ void main() {
     expect(next.hasPrimaryFocus, isTrue);
   });
 
+  testWidgets('仅测量的内容不在可见树中，显式查找隐藏节点时仍可访问', (tester) async {
+    const key = ValueKey('content');
+    await tester.pumpWidget(
+      ChildSizeBuilder(
+        child: const SizedBox(key: key, width: 20, height: 10),
+        builder: (size, _) => SizedBox.fromSize(size: size),
+      ),
+    );
+    expect(find.byKey(key), findsNothing);
+    expect(find.byKey(key, skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('只用于测量的隐藏 child 不保留焦点', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);

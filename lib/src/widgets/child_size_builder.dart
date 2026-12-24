@@ -150,6 +150,12 @@ class _SizeBuilderElement extends RenderObjectElement {
     if (_result != null) visitor(_result!);
   }
 
+  /// 测量区只参与布局；与绘制、命中和语义一致，可见树只遍历构建结果。
+  @override
+  void debugVisitOnstageChildren(ElementVisitor visitor) {
+    if (_result != null) visitor(_result!);
+  }
+
   @override
   void forgetChild(Element child) {
     if (child == _probe) _probe = null;
