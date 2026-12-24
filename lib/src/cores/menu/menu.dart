@@ -63,6 +63,7 @@ class Menu extends StatefulWidget {
     this.autofocus = true,
     this.itemStyleBuilder,
     this.itemBuilder,
+    this.backIcon,
   }) : _parent = null,
        _incoming = null;
 
@@ -76,6 +77,7 @@ class Menu extends StatefulWidget {
     EdgeInsets viewportPadding = EdgeInsets.zero,
     MenuItemStyleBuilder? itemStyleBuilder,
     MenuItemBuilder? itemBuilder,
+    Object? backIcon,
   }) => Menu(
     items: items,
     hoverIntent: hoverIntent,
@@ -84,6 +86,7 @@ class Menu extends StatefulWidget {
     onClose: Popup.of(context).close,
     itemStyleBuilder: itemStyleBuilder,
     itemBuilder: itemBuilder,
+    backIcon: backIcon,
   );
 
   Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
@@ -95,7 +98,8 @@ class Menu extends StatefulWidget {
       viewportPadding = parent.widget.viewportPadding,
       autofocus = false,
       itemStyleBuilder = parent.widget.itemStyleBuilder,
-      itemBuilder = parent.widget.itemBuilder;
+      itemBuilder = parent.widget.itemBuilder,
+      backIcon = parent.widget.backIcon;
 
   /// 按显示顺序排列的菜单项，空列表不构建面板。
   final List<MenuItem> items;
@@ -138,6 +142,10 @@ class Menu extends StatefulWidget {
 
   /// 在事件和语义完成后装饰普通行；省略时读取组件预设。
   final MenuItemBuilder? itemBuilder;
+
+  /// 触屏返回首行的前缀。省略时读取组件预设；均为空则保留父行原有图标。
+  /// 替换可见图标时仍保留原槽位的元素与状态，不复制父行内容。
+  final Object? backIcon;
 
   bool get _hasBranches => items.any((item) => !item.disabled && item.children.isNotEmpty);
 

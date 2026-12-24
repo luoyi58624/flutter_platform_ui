@@ -72,6 +72,9 @@ class Components {
   /// 菜单项、分组标题及分隔线的品牌默认样式。
   MenuItemStyleBuilder? get menuItemStyleBuilder => null;
 
+  /// 触屏子菜单返回首行的图标；为空时保留父行原样。
+  Object? get menuBackIcon => null;
+
   /// 预设的根样式。默认通过 [Style.vars] 声明基础颜色，在 [Style.onDark] 中仅覆盖变化的键。
   ///
   /// 品牌预设可用 `super.style.merge(...)` 保留中性配色，或返回完整的自定义样式。

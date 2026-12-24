@@ -45,6 +45,7 @@ class _RenderMenuLayout extends RenderProxyBox {
     var shortcut = 0.0;
     var fixed = 0.0;
     for (final cell in cells) {
+      if (!cell.enabled) continue;
       if (cell.shortcut) {
         final width = cell.child?.getMaxIntrinsicWidth(double.infinity) ?? 0;
         shortcut = max(shortcut, max(_minShortcutWidth, width.ceilToDouble()));
@@ -71,25 +72,38 @@ class _RenderMenuLayout extends RenderProxyBox {
 }
 
 class _MenuCell extends SingleChildRenderObjectWidget {
-  const _MenuCell({this.shortcut = false, this.fixed = 0, required super.child});
+  const _MenuCell({this.shortcut = false, this.fixed = 0, this.enabled = true, required super.child});
 
   final bool shortcut;
   final double fixed;
 
+  /// 返回首行隐藏的快捷键保留 State，但不再参与本层菜单的列宽测量。
+  final bool enabled;
+
   @override
-  _RenderMenuCell createRenderObject(BuildContext context) => _RenderMenuCell(shortcut, fixed);
+  _RenderMenuCell createRenderObject(BuildContext context) => _RenderMenuCell(shortcut, fixed, enabled);
 
   @override
   void updateRenderObject(BuildContext context, _RenderMenuCell renderObject) {
-    renderObject.fixed = fixed;
+    renderObject
+      ..fixed = fixed
+      ..enabled = enabled;
   }
 }
 
 class _RenderMenuCell extends RenderConstrainedBox {
-  _RenderMenuCell(this.shortcut, this._fixed) : super(additionalConstraints: const BoxConstraints());
+  _RenderMenuCell(this.shortcut, this._fixed, this._enabled) : super(additionalConstraints: const BoxConstraints());
 
   final bool shortcut;
   late _RenderMenuLayout _layout;
+
+  bool _enabled;
+  bool get enabled => _enabled;
+  set enabled(bool value) {
+    if (_enabled == value) return;
+    _enabled = value;
+    if (attached) _layout.markNeedsLayout();
+  }
 
   double _fixed;
   double get fixed => _fixed;

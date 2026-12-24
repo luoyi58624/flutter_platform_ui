@@ -2,6 +2,8 @@ part of '../menu.dart';
 
 /// 每次构建只解析一次列宽、占位策略和行样式。此处不处理焦点、手势或浮层。
 class _MenuRows {
+  /// 只在移交给前景的返回首行中声明，不影响同一面板的子命令。
+  static const backIconKey = #baseUiMenuBackIcon;
   _MenuRows(this.style, List<MenuItem> items, {required bool mobile})
     : itemStyle = style.itemStyle ?? (mobile ? _touchItem : _defaultItem),
       showLeading = _showSlot(
@@ -94,28 +96,71 @@ class _MenuRows {
     return _slot(ComponentProvider.of(context).icons?.submenu, _submenuStyle, trailingWidth);
   }
 
-  Widget build(BuildContext context, MenuItem item, Style rowStyle) {
-    final hasLeading = showLeading(item);
-    final hasTrailing = showTrailing(item);
-    final hasShortcut = showShortcut(item);
-    final shortcutLabel = hasShortcut ? item.shortcut?.label : null;
-    final insets = (rowStyle.padding?.horizontal ?? 0) + (rowStyle.margin?.horizontal ?? 0);
-    return Row(
-      children: [
-        if (hasLeading) ...[
-          _slot(item.leading ?? (item.selected ? style.selectedIcon : null), style.leadingStyle, leadingWidth),
-          Div(style: Style(width: leadingGap)),
-        ],
-        Expanded(
-          child: _MenuCell(
-            fixed:
-                insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth + trailingGap : 0),
-            child: Text(item.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+  Widget build(BuildContext context, MenuItem item, Style rowStyle) => Builder(
+    builder: (context) {
+      final back = Div.of(context).getVar<Object>(backIconKey);
+      final normalLeading = showLeading(item);
+      final normalTrailing = showTrailing(item);
+      final normalShortcut = showShortcut(item);
+      final hasLeading = back != null || normalLeading;
+      final hasTrailing = back == null && normalTrailing;
+      final hasShortcut = back == null && normalShortcut;
+      final insets = (rowStyle.padding?.horizontal ?? 0) + (rowStyle.margin?.horizontal ?? 0);
+      return Row(
+        children: [
+          if (hasLeading) ...[
+            IndexedStack(
+              key: const ValueKey('menu-leading'),
+              index: back == null ? 0 : 1,
+              alignment: Alignment.center,
+              children: [
+                _slot(
+                  normalLeading ? item.leading ?? (item.selected ? style.selectedIcon : null) : null,
+                  style.leadingStyle,
+                  leadingWidth,
+                ),
+                _slot(back, style.leadingStyle, leadingWidth),
+              ],
+            ),
+            Div(
+              key: const ValueKey('menu-leading-gap'),
+              style: Style(width: leadingGap),
+            ),
+          ],
+          Expanded(
+            key: const ValueKey('menu-title'),
+            child: _MenuCell(
+              fixed:
+                  insets +
+                  (hasLeading ? leadingWidth + leadingGap : 0) +
+                  (hasTrailing ? trailingWidth + trailingGap : 0),
+              child: Text(item.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+            ),
           ),
-        ),
-        if (hasShortcut) _MenuCell(shortcut: true, child: shortcutLabel == null ? null : shortcutText(shortcutLabel)),
-        if (hasTrailing) ...[Div(style: Style(width: trailingGap)), _trailing(context, item)],
-      ],
-    );
-  }
+          if (normalShortcut)
+            Offstage(
+              key: const ValueKey('menu-shortcut'),
+              offstage: !hasShortcut,
+              child: _MenuCell(
+                enabled: hasShortcut,
+                shortcut: true,
+                child: item.shortcut == null ? null : shortcutText(item.shortcut!.label),
+              ),
+            ),
+          if (normalTrailing)
+            Offstage(
+              key: const ValueKey('menu-trailing'),
+              offstage: !hasTrailing,
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  Div(style: Style(width: trailingGap)),
+                  _trailing(context, item),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }

@@ -126,7 +126,12 @@ class _MobileMenu extends _MenuInteraction {
         child: _decorate(
           item,
           Div(
-            style: style,
+            style: style.copyWith(
+              vars: {
+                ...?style.vars,
+                _MenuRows.backIconKey: ?widget.backIcon ?? ComponentProvider.of(context).menuBackIcon,
+              },
+            ),
             selected: item.selected,
             semantics: Semantics(
               container: true,
