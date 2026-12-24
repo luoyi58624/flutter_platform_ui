@@ -15,7 +15,7 @@ export 'dialog/dialog.dart' show Dialog;
 export 'dialog/actions.dart' show DialogActions, DialogActionsState, DialogActionsBuilder, DialogActionCallback;
 export 'drawer/index.dart';
 export 'editable/index.dart';
-export 'floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder;
+export 'floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
 export 'form/index.dart';
 export 'icon/index.dart' show Icon, PlatformIcons;
 export 'image/index.dart' show Image, ImageLoadInfo;

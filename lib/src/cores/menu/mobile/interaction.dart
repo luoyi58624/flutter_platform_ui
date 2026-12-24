@@ -69,7 +69,10 @@ class _MobileMenu extends _MenuInteraction {
   Widget buildItem(int index, Style style, Widget content) {
     final item = widget.items[index];
     if (item.disabled) return row(index, style, content);
-    if (item.children.isEmpty) return TouchAction(child: row(index, style, content));
+    if (item.children.isEmpty) {
+      final leaf = row(index, style, content);
+      return widget.touchSelection ? TouchAction(child: leaf) : leaf;
+    }
 
     final branch = _flight?.branch;
     // 内容移到前景后保持原行的尺寸和焦点节点，不让列表跳动。
@@ -82,19 +85,18 @@ class _MobileMenu extends _MenuInteraction {
           )
         : KeyedSubtree(key: _rowKeys.putIfAbsent(index, GlobalKey.new), child: content);
     // 包在锚点 Builder 外面，保持子菜单定位读取到行本身的 RenderDiv。
-    return TouchAction(
-      child: row(
-        index,
-        style,
-        body,
-        onOpen: (branch, animation) => _startFlight(branch, _header(item, style, body), animation),
-      ),
+    final parent = row(
+      index,
+      style,
+      body,
+      onOpen: (branch, animation) => _startFlight(branch, _header(item, style, body), animation),
     );
+    return widget.touchSelection ? TouchAction(child: parent) : parent;
   }
 
   @override
   Event rowEvent(int index, BuildContext? anchor, _Activate activate) => Event(
-    config: const EventConfig(keyboardActivation: .enter, delayTouchUp: Duration.zero),
+    config: EventConfig(keyboardActivation: .enter, delayTouchUp: widget.touchSelection ? Duration.zero : null),
     onKeyDown: (e) => menu._onRowKey(e, anchor != null, activate),
     onTap: (e) => activate(enter: e.keyEvent != null || menu._root.widget.autofocus),
     onFocus: (_) {
@@ -121,34 +123,28 @@ class _MobileMenu extends _MenuInteraction {
   /// 复用父行的内容子树，不复制标题、图标或自定义组件。首行不占用子命令的键盘焦点。
   Widget _header(MenuItem item, Style style, Widget content) {
     void back() => menu._close(restoreFocus: true);
-    return ExcludeFocus(
-      child: TouchAction(
-        child: _decorate(
-          item,
-          Div(
-            style: style.copyWith(
-              vars: {
-                ...?style.vars,
-                _MenuRows.backIconKey: ?widget.backIcon ?? ComponentProvider.of(context).menuBackIcon,
-              },
-            ),
-            selected: item.selected,
-            semantics: Semantics(
-              container: true,
-              mergeDescendants: true,
-              role: SemanticsRole.menuItem,
-              expanded: true,
-              onTap: back,
-            ),
-            event: Event(
-              config: const EventConfig(delayTouchUp: Duration.zero),
-              onTap: (_) => back(),
-            ),
-            child: content,
-          ),
+    final header = _decorate(
+      item,
+      Div(
+        style: style.copyWith(
+          vars: {...?style.vars, _MenuRows.backIconKey: ?widget.backIcon ?? ComponentProvider.of(context).menuBackIcon},
         ),
+        selected: item.selected,
+        semantics: Semantics(
+          container: true,
+          mergeDescendants: true,
+          role: SemanticsRole.menuItem,
+          expanded: true,
+          onTap: back,
+        ),
+        event: Event(
+          config: const EventConfig(delayTouchUp: Duration.zero),
+          onTap: (_) => back(),
+        ),
+        child: content,
       ),
     );
+    return ExcludeFocus(child: widget.touchSelection ? TouchAction(child: header) : header);
   }
 
   /// 收起中途再次打开时，沿用前景中的原行，不能把占位盒当作新的标题。

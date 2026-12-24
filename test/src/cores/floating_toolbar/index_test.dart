@@ -76,7 +76,7 @@ void main() {
       await tester.pumpWidget(toolbar(132));
       expect(find.elText('4'), findsNothing);
       expect(tester.getCenter(more).dx < tester.getCenter(find.elText('0')).dx, rtl);
-      await tester.tap(find.elText('0'));
+      await tester.tapAt(tester.getCenter(find.elText('0')));
       expect(selected, isNull);
       await tester.tap(more);
       await tester.pumpAndSettle();

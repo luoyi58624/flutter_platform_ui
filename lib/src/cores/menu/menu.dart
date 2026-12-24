@@ -64,6 +64,7 @@ class Menu extends StatefulWidget {
     this.itemStyleBuilder,
     this.itemBuilder,
     this.backIcon,
+    this.touchSelection = true,
   }) : _parent = null,
        _incoming = null;
 
@@ -78,6 +79,7 @@ class Menu extends StatefulWidget {
     MenuItemStyleBuilder? itemStyleBuilder,
     MenuItemBuilder? itemBuilder,
     Object? backIcon,
+    bool touchSelection = true,
   }) => Menu(
     items: items,
     hoverIntent: hoverIntent,
@@ -87,6 +89,7 @@ class Menu extends StatefulWidget {
     itemStyleBuilder: itemStyleBuilder,
     itemBuilder: itemBuilder,
     backIcon: backIcon,
+    touchSelection: touchSelection,
   );
 
   Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
@@ -99,7 +102,8 @@ class Menu extends StatefulWidget {
       autofocus = false,
       itemStyleBuilder = parent.widget.itemStyleBuilder,
       itemBuilder = parent.widget.itemBuilder,
-      backIcon = parent.widget.backIcon;
+      backIcon = parent.widget.backIcon,
+      touchSelection = parent.widget.touchSelection;
 
   /// 按显示顺序排列的菜单项，空列表不构建面板。
   final List<MenuItem> items;
@@ -146,6 +150,9 @@ class Menu extends StatefulWidget {
   /// 触屏返回首行的前缀。省略时读取组件预设；均为空则保留父行原有图标。
   /// 替换可见图标时仍保留原槽位的元素与状态，不复制父行内容。
   final Object? backIcon;
+
+  /// 触屏是否支持按住滑选；关闭后仍可普通点击、滚动及使用键盘。
+  final bool touchSelection;
 
   bool get _hasBranches => items.any((item) => !item.disabled && item.children.isNotEmpty);
 
