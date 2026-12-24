@@ -6,6 +6,8 @@ import '../../official_widgets.dart';
 import '../../widgets/model_value.dart';
 import '../button_group/button_group.dart';
 
+part 'strip.dart';
+
 /// 页签和正文以唯一业务值关联；正文默认在首次访问时挂载并保留状态。
 @immutable
 class const TabItem<T>({
@@ -112,8 +114,9 @@ class Tabs<T> extends ModelValue<T?> {
 class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
   final _visited = <T>{};
   final _anchors = <T, GlobalKey>{};
+  // 页签栏只同步当前可见的选择，不让内部单选组接管祖先表单，也不把回退值当作用户提交。
   late final _stripModel = ValueNotifier<T?>(effectiveValue);
-  bool _syncing = false, _revealScheduled = false;
+  bool _revealScheduled = false;
   T? _revealValue;
   double? _width;
 
@@ -125,18 +128,8 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
 
   @override
   void didChangeValue(T? previous) {
-    _syncStrip();
+    _stripModel.value = effectiveValue;
     _reveal(effectiveValue);
-  }
-
-  /// 显式的内部模型避免组内 RadioGroup 意外接管祖先表单字段。
-  void _syncStrip() {
-    _syncing = true;
-    try {
-      _stripModel.value = effectiveValue;
-    } finally {
-      _syncing = false;
-    }
   }
 
   @override
@@ -145,12 +138,13 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
     final values = widget.tabs.map((t) => t.value).toSet();
     _visited.retainAll(values);
     _anchors.removeWhere((value, _) => !values.contains(value));
-    _syncStrip();
+    _stripModel.value = effectiveValue;
     _reveal(effectiveValue);
   }
 
-  void _choose(T? next) {
-    if (_syncing || widget.disabled || !widget.tabs.any((t) => t.value == next && !t.disabled)) return;
+  /// 即使点击的是已显示的回退项，也应提交这次明确的选择。
+  void _choose(T next) {
+    if (!mounted || widget.disabled || !widget.tabs.any((t) => t.value == next && !t.disabled)) return;
     setValue(next);
   }
 
@@ -196,126 +190,36 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
         builder: (_, bounds) => Column(
           mainAxisSize: .min,
           crossAxisAlignment: bounds.hasBoundedWidth ? .stretch : .start,
-          children: [
-            Div(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  if (widget.tabs.isEmpty) return const SizedBox.shrink();
-                  if (_width != constraints.maxWidth) {
-                    _width = constraints.maxWidth;
-                    _reveal(active);
-                  }
-                  final wide =
-                      constraints.hasBoundedWidth && constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
-                  return Scroll.single(
-                    primary: false,
-                    scrollDirection: .horizontal,
-                    child: SizedBox(
-                      width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
-                      child: ButtonGroup<T>.single(
-                        semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
-                        block: wide,
-                        modelValue: _stripModel,
-                        onChanged: _choose,
-                        disabled: widget.disabled,
-                        autofocus: widget.autofocus,
-                        items: [
-                          for (final tab in widget.tabs)
-                            ButtonGroupItem(
-                              value: tab.value,
-                              child: tab.label,
-                              disabled: tab.disabled,
-                              semanticLabel: tab.semanticLabel,
-                            ),
-                        ],
-                        itemStyleBuilder: (context, state) {
-                          final tab = TabItemState<T>(
-                            item: widget.tabs[state.index],
-                            index: state.index,
-                            selected: state.selected,
-                            disabled: state.disabled,
-                          );
-                          return Style(
-                                minWidth: widget.minTabWidth,
-                                maxWidth: widget.maxTabWidth,
-                                minHeight: widget.minTabHeight,
-                                alignment: .center,
-                                userSelect: .none,
-                              )
-                              .merge(widget.tabStyleBuilder?.call(context, tab))
-                              .merge(widget.tabStyle)
-                              .merge(tab.item.style);
-                        },
-                        itemBuilder: (context, state, row) {
-                          final tab = TabItemState<T>(
-                            item: widget.tabs[state.index],
-                            index: state.index,
-                            selected: state.selected,
-                            disabled: state.disabled,
-                          );
-                          final button = Div(
-                            key: row.key,
-                            style: row.style,
-                            focusNode: row.focusNode,
-                            autofocus: row.autofocus,
-                            selected: row.selected,
-                            disabled: row.disabled,
-                            semantics: Semantics(
-                              container: true,
-                              mergeDescendants: true,
-                              role: .tab,
-                              selected: row.selected,
-                              enabled: !row.disabled,
-                              label: tab.item.semanticLabel,
-                              onTap: row.semantics!.properties.onTap,
-                            ),
-                            event: row.event!.copyWith(
-                              onFocus: (event) {
-                                row.event!.onFocus?.call(event);
-                                _reveal(tab.item.value);
-                              },
-                            ),
-                            child: row.child,
-                          );
-                          return KeyedSubtree(
-                            key: _anchors.putIfAbsent(tab.item.value, GlobalKey.new),
-                            child: widget.tabBuilder?.call(context, tab, button) ?? button,
-                          );
-                        },
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Div(
-              style: widget.contentStyle,
-              child: Stack(
-                fit: .passthrough,
-                children: [
-                  for (final tab in widget.tabs)
-                    if (tab.child != null && (tab == selected || widget.keepAlive && _visited.contains(tab.value)))
-                      Offstage(
-                        key: ValueKey(tab.value),
-                        offstage: tab != selected,
-                        child: TickerMode(
-                          enabled: tab == selected,
-                          child: ExcludeFocus(
-                            excluding: tab != selected,
-                            child: Div(
-                              semantics: Semantics(container: true, explicitChildNodes: true, role: .tabPanel),
-                              child: tab.child,
-                            ),
-                          ),
-                        ),
-                      ),
-                  if (selected?.child == null) const SizedBox.shrink(),
-                ],
-              ),
-            ),
-          ],
+          children: [_buildStrip(active), _buildPanels(selected)],
         ),
       ),
     );
   }
+
+  /// 隐藏页只保留访问过的内容，暂停计时并排除焦点，不复制页签的业务状态。
+  Widget _buildPanels(TabItem<T>? selected) => Div(
+    style: widget.contentStyle,
+    child: Stack(
+      fit: .passthrough,
+      children: [
+        for (final tab in widget.tabs)
+          if (tab.child != null && (tab == selected || widget.keepAlive && _visited.contains(tab.value)))
+            Offstage(
+              key: ValueKey(tab.value),
+              offstage: tab != selected,
+              child: TickerMode(
+                enabled: tab == selected,
+                child: ExcludeFocus(
+                  excluding: tab != selected,
+                  child: Div(
+                    semantics: Semantics(container: true, explicitChildNodes: true, role: .tabPanel),
+                    child: tab.child,
+                  ),
+                ),
+              ),
+            ),
+        if (selected?.child == null) const SizedBox.shrink(),
+      ],
+    ),
+  );
 }

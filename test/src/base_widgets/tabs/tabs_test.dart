@@ -107,6 +107,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('无效外部值只在用户显式激活回退项后写回，重复点击不产生重复通知', (tester) async {
+    final model = ValueNotifier<int?>(99);
+    final changed = <int?>[];
+    addTearDown(model.dispose);
+    await tester.pumpWidget(
+      host(
+        Tabs<int>(
+          modelValue: model,
+          onChanged: changed.add,
+          tabs: const [
+            TabItem(value: 1, label: 'A'),
+            TabItem(value: 2, label: 'B'),
+          ],
+        ),
+      ),
+    );
+    expect(model.value, 99);
+    expect(tester.widget<Div>(row('A')).selected, isTrue);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(row('A'));
+      await tester.pumpAndSettle();
+    }
+    expect(model.value, 1);
+    expect(changed, [1]);
+    await tester.tap(row('B'));
+    await tester.pumpAndSettle();
+    expect(changed, [1, 2]);
+  });
+
   testWidgets('窄屏键盘揭示末项，RTL/宽度切换保留焦点且移焦不改变选择', (tester) async {
     Widget scene(double width) => host(
       Tabs<int>(

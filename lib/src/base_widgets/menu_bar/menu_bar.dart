@@ -9,6 +9,8 @@ import '../../cores/scroll/index.dart';
 import '../../official_widgets.dart';
 import '../button.dart';
 
+part 'keyboard.dart';
+
 /// 顶层菜单项的只读外观状态，展开状态与业务 selected 状态互不混淆。
 @immutable
 class const MenuBarItemState({
@@ -164,99 +166,6 @@ class MenuBarState extends State<MenuBar> {
       if (render != null && scroll != null) scroll.position.ensureVisible(render, alignment: .5);
       setState(() {});
     });
-  }
-
-  /// 菜单栏快捷键只在栏或其面板持焦时匹配；禁用祖先仍占用组合键但不执行命令。
-  bool _shortcut(KeyEvent event) {
-    if (widget.disabled || event is! KeyDownEvent || event.synthesized) return false;
-    bool visit(List<MenuItem> items, bool disabled) {
-      for (final item in items) {
-        if (item.isGroup || item.isDivider) continue;
-        if (item.children.isNotEmpty) {
-          if (visit(item.children, disabled || item.disabled)) return true;
-        } else if (item.shortcut?.accepts(event, HardwareKeyboard.instance) == true) {
-          if (!disabled && !item.disabled) {
-            final previous = FocusManager.instance.primaryFocus;
-            try {
-              item.onPressed?.call();
-            } finally {
-              FocusManager.instance.applyFocusChangesIfNeeded();
-              if (mounted) close(restoreFocus: previous == FocusManager.instance.primaryFocus);
-            }
-          }
-          return true;
-        }
-      }
-      return false;
-    }
-
-    return visit(widget.items, false);
-  }
-
-  KeyEventResult _menuKey(KeyEvent event) {
-    if (event is KeyUpEvent) return .ignored;
-    if (_shortcut(event)) return .handled;
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.tab) {
-      final entry = _active ?? _entry;
-      close(restoreFocus: false);
-      final node = _nodes[entry];
-      node?.requestFocus();
-      FocusManager.instance.applyFocusChangesIfNeeded();
-      if (HardwareKeyboard.instance.isShiftPressed) {
-        node?.previousFocus();
-      } else {
-        node?.nextFocus();
-      }
-      return .handled;
-    }
-    if (HardwareKeyboard.instance.isControlPressed ||
-        HardwareKeyboard.instance.isMetaPressed ||
-        HardwareKeyboard.instance.isAltPressed ||
-        HardwareKeyboard.instance.isShiftPressed) {
-      return .ignored;
-    }
-    final enabled = _enabled;
-    if (enabled.isEmpty) return .ignored;
-    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.arrowRight) {
-      final direction = (key == LogicalKeyboardKey.arrowRight ? 1 : -1) * (Directionality.of(context) == .rtl ? -1 : 1);
-      final next = enabled[(enabled.indexOf(_active ?? _entry ?? enabled.first) + direction) % enabled.length];
-      if (_active != null && _item(next)!.children.isNotEmpty) {
-        open(next);
-      } else {
-        close(restoreFocus: false);
-        focusItem(next);
-      }
-      return .handled;
-    }
-    return .ignored;
-  }
-
-  void _rootKey(KeyEventDetails event, Object key) {
-    if (event.defaultPrevented) return;
-    if (_shortcut(event.originalEvent)) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-    final logical = event.logicalKey;
-    if (HardwareKeyboard.instance.isControlPressed ||
-        HardwareKeyboard.instance.isMetaPressed ||
-        HardwareKeyboard.instance.isAltPressed ||
-        HardwareKeyboard.instance.isShiftPressed) {
-      return;
-    }
-    if (logical == LogicalKeyboardKey.arrowDown || logical == LogicalKeyboardKey.arrowUp) {
-      open(key, last: logical == LogicalKeyboardKey.arrowUp);
-    } else if (logical == LogicalKeyboardKey.home || logical == LogicalKeyboardKey.end) {
-      if (_enabled.isNotEmpty) focusItem(logical == LogicalKeyboardKey.home ? _enabled.first : _enabled.last);
-    } else if (logical == LogicalKeyboardKey.escape) {
-      close();
-    } else if (_menuKey(event.originalEvent) != .handled) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
   }
 
   void _activate(Object key) {
