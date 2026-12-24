@@ -5,6 +5,7 @@ import 'src/commons/shortcuts/index.dart';
 import 'src/pages/button.dart';
 import 'src/pages/checkbox.dart';
 import 'src/pages/context_menu.dart';
+import 'src/pages/drawer.dart';
 import 'src/pages/editor.dart';
 import 'src/pages/home.dart';
 import 'src/pages/input.dart';
@@ -68,6 +69,7 @@ class _MainAppState extends State<MainApp> {
           '/button': (_) => const ButtonPage(),
           '/checkbox': (_) => const CheckboxPage(),
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
+          '/drawer': (_) => const DrawerPage(),
           '/editor': (_) => const EditorPage(),
           '/input': (_) => const InputPage(),
           '/radio': (_) => const RadioPage(),

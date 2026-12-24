@@ -111,6 +111,9 @@ class Components {
   /// [Tag] 的预设样式，实例上的 [Tag.style] 优先。
   TagStyleBuilder? get tagStyleBuilder => null;
 
+  /// [Drawer] 的面板样式与默认尺寸，不接管路由和滚动手势。
+  DrawerStyleBuilder? get drawerStyleBuilder => null;
+
   // 菜单与下拉面板
 
   /// 普通菜单和选区右键菜单共用的样式，返回 null 时仅使用局部样式。

@@ -94,6 +94,13 @@ class HomePage extends StatelessWidget {
                     path: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z M7 8h10 M7 12h10 M7 16h6',
                   ),
                   const _Entry(
+                    title: '抽屉',
+                    component: 'Drawer.show',
+                    route: '/drawer',
+                    color: Color(0xff176f8a),
+                    path: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M14 4v16 M17 10v4',
+                  ),
+                  const _Entry(
                     title: '长文本选中',
                     component: 'DocsSelection',
                     route: '/selection',
