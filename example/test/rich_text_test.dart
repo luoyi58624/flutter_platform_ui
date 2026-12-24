@@ -1,6 +1,7 @@
 import 'package:base_ui/base_ui.dart';
 import 'package:base_ui/base_widgets.dart';
 import 'package:example/main.dart';
+import 'package:example/src/pages/rich_text.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
@@ -10,19 +11,33 @@ void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final notice = find.byKey(const ValueKey('ride-notice'));
 
-  Future<void> open(WidgetTester tester) async {
+  // 单独装载十篇文章，保留真实的主题、导航和快捷键环境，不改变首页入口的篇数。
+  Future<void> openLongDocument(WidgetTester tester) async {
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(label('富文本')))
+        .push(PageRouteBuilder<void>(pageBuilder: (_, _, _) => const RichTextPage(copies: 10)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('首页默认打开单篇富文本，点击返回回到首页', (tester) async {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
     await tester.ensureVisible(label('富文本'));
     await tester.tap(label('富文本'));
     await tester.pumpAndSettle();
-  }
+    expect(notice, findsOneWidget);
+    expect(tester.getSemantics(notice).label, message);
+    await tester.tap(find.byKey(const ValueKey('back')));
+    await tester.pumpAndSettle();
+    expect(label('Base UI'), findsOneWidget);
+  });
 
   testWidgets('富文本示例保留完整段落，只有行内链接切换路线', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
     addTearDown(tester.view.reset);
-    await open(tester);
+    await openLongDocument(tester);
     expect(notice, findsNWidgets(10));
     expect(tester.getTopLeft(notice.last).dy, greaterThan(640));
     expect(tester.getSemantics(notice.first).label, message);
@@ -60,7 +75,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
     addTearDown(tester.view.reset);
-    await open(tester);
+    await openLongDocument(tester);
     Finder action(String name) => find.byWidgetPredicate((w) => w is Button && w.semanticLabel == name);
     final bars = find.byType(Progress);
     expect(bars, findsNWidgets(10));
@@ -88,7 +103,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
     addTearDown(tester.view.reset);
-    await open(tester);
+    await openLongDocument(tester);
     final selection = tester.widget<DocsSelection>(find.byType(DocsSelection)).controller!;
     Future<String> selectAll() async {
       await tester.tap(label('全选'));
@@ -124,7 +139,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(960, 2200);
     addTearDown(tester.view.reset);
-    await open(tester);
+    await openLongDocument(tester);
     String? copied;
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {

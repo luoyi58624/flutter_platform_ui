@@ -3,13 +3,15 @@ import 'package:base_ui/base_widgets.dart';
 
 import 'example_page.dart';
 
-const _copies = 1;
 const _blue = Color(0xff245bca);
 const _muted = Style(fontSize: 14, color: Color(0xff65738b));
 
 /// 用骑行指南演示多层样式继承、行内组件、可展开段落和跨段选区。
 class RichTextPage extends StatefulWidget {
-  const RichTextPage({super.key});
+  const RichTextPage({super.key, this.copies = 1}) : assert(copies > 0);
+
+  /// 首帧同时排版的文章数。日常只展示一篇，长文场景可增加篇数。
+  final int copies;
 
   @override
   State<RichTextPage> createState() => _RichTextPageState();
@@ -65,9 +67,9 @@ class _RichTextPageState extends State<RichTextPage> {
                 crossAxisAlignment: .stretch,
                 spacing: 32,
                 children: [
-                  for (var i = 1; i <= _copies; i++) ...[
+                  for (var i = 1; i <= widget.copies; i++) ...[
                     if (i > 1) const Div(style: Style(height: 1, bgColor: Color(0xffdce3ef))),
-                    _RideArticle(i),
+                    _RideArticle(i, widget.copies),
                   ],
                 ],
               ),
@@ -81,9 +83,10 @@ class _RichTextPageState extends State<RichTextPage> {
 
 /// 每篇文章独立维护清单和路线，操作时不重建其余文章。
 class _RideArticle extends StatefulWidget {
-  const _RideArticle(this.number);
+  const _RideArticle(this.number, this.total);
 
   final int number;
+  final int total;
 
   @override
   State<_RideArticle> createState() => _RideArticleState();
@@ -106,7 +109,7 @@ class _RideArticleState extends State<_RideArticle> {
       Text([
         '周末骑行',
         const Text('  /  东湖环线', style: Style(fontSize: 19, color: _blue)),
-        Text('  ${widget.number}/$_copies', style: _muted),
+        Text('  ${widget.number}/${widget.total}', style: _muted),
       ], style: const Style(fontSize: 28, fontWeight: .bold, lineHeight: 1.4)),
       ..._notice,
       _checklist(),
