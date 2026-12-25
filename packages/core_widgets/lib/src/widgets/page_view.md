@@ -23,7 +23,7 @@ Div(
 
 嵌套 `PageView` 同样只在新手势从边缘向外开始时让出。构建时固定接入的官方方向识别器胜出后，按起手方向和当时的边界只判断一次，把后续输入交给本层或祖先的官方 `Drag`，分页物理保持不变。子滚动仍优先参与手势竞争，移动事件中不修改识别器集合。主指针决定起手状态，第二根手指不加入当前分页手势，避免祖先再次 hold 已交接的位置。外部控制器可挂接多个分页，边界判断只读取当前视图自己的位置。
 
-`PageView` 与 `Scroll` 共用拖动选层规则。从起手的一层向外，交给第一个在拖动方向仍有行程的同轴祖先。中间层也贴边时继续向外，整条链都贴边时由最外层按自身物理处理。显式禁止用户滚动的祖先不参与。 [drag_relay.dart](../scroll/internal/drag_relay.dart)
+`PageView` 与 `Scroll` 共用拖动选层规则。从起手的一层向外，交给第一个在拖动方向仍有行程的同轴祖先。中间层也贴边时继续向外，整条链都贴边时由最外层按自身物理处理。显式禁止用户滚动的祖先不参与。 [drag_relay.dart](../cores/scroll/internal/drag_relay.dart)
 
 分页的拖动经过上方 `NestedScroll` 的协作方：每段位移按「协作方 pre → 分页 → 协作方 post」分配，松手速度先过协作方，因此可与折叠头、滑动关闭的面板衔接。内层接力过来的拖动同样经过分页上方的协作方。官方分页位置不可重写，位移在交给官方 `Drag` 之前分配，释放后的吸附惯性不过协作链。
 
@@ -31,4 +31,4 @@ Div(
 
 ## 相关测试
 
-[分页与滚动接力](../../../../test/src/cores/page_view/page_view_test.dart) · [辅助功能](../../../../test/src/cores/page_view/semantics_test.dart)
+[分页与滚动接力](../../../test/src/widgets/page_view_test.dart) · [辅助功能](../../../test/src/widgets/page_view_semantics_test.dart)

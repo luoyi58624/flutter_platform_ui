@@ -5,11 +5,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox, RendererBinding;
 import 'package:flutter/scheduler.dart';
 
-import '../../../flutter_widgets.dart';
-import '../../foundation/haptics.dart';
-import '../div/event/event.dart';
-import '../div/index.dart' show Div;
-import '../div/render/div.dart';
+import '../../flutter_widgets.dart';
+import '../foundation/haptics.dart';
+import '../cores/div/event/event.dart';
+import '../cores/div/index.dart' show Div;
+import '../cores/div/render/div.dart';
 
 /// 让同一组操作支持按住滑选，松手时执行当前项。
 /// ```dart

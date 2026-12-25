@@ -4,8 +4,8 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/layout.dart';
-import '../div/support/semantics.dart';
+import '../../support/layout.dart';
+import '../cores/div/support/semantics.dart';
 
 const _size = Size(300, 200);
 

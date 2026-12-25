@@ -1,10 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent, SemanticsAction;
 
-import '../../../flutter_widgets.dart';
-import '../div/index.dart' show Event, Div;
-import '../scroll/internal/drag_relay.dart' show ChainedDrag, RelayDrag, openDrag, registerDragOpener;
-import '../scroll/viewport.dart' show ElViewport;
+import '../../flutter_widgets.dart';
+import '../cores/div/index.dart' show Event, Div;
+import '../cores/scroll/internal/drag_relay.dart' show ChainedDrag, RelayDrag, openDrag, registerDragOpener;
+import '../cores/scroll/viewport.dart' show ElViewport;
 
 /// 使用官方手势、控制器和分页物理的分页视图。
 ///

@@ -2,7 +2,7 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/layout.dart';
+import '../../support/layout.dart';
 
 // 原始动作与断言来自旧仓库 nested_test.dart:3418 和 official_nested_scroll_test.dart。
 // 只把外层宿主换成 PageView，保留途中锁定、新起手让位、反拖及惯性契约。

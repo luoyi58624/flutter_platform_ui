@@ -16,6 +16,10 @@ packages/core_widgets/lib/
     │   ├── haptics.dart                # 触觉反馈能力和节流
     │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
     ├── extensions/{axis,brightness,color,geometry}.dart
+    ├── widgets/                        # 单文件组件平铺，不设组件子目录
+    │   ├── page_view.dart              # 分页和滚动链协作
+    │   ├── text.dart                   # Text 对 Div 文本能力的轻量封装
+    │   └── touch_action.dart           # 触屏按压、滑选与命中协调
     └── cores/
         ├── div/
         │   ├── div.dart
@@ -27,12 +31,9 @@ packages/core_widgets/lib/
         │   ├── semantics/              # 语义树
         │   ├── text/                   # 排版、字形、绘制、选区参与
         │   └── icon/                   # 图标引擎、缓存与资源
-        ├── text/                       # Text 对 Div 文本能力的轻量封装
         ├── icon/                       # Icon、InlineIcon、IconLoader；不含图标集
         ├── image/                      # 图片渲染、加载、条件导入、选区参与
         ├── stack/                      # ElStackView、ElPositioned、绘制顺序
-        ├── child_size_builder/          # 测量与可见内容隔离
-        ├── touch_action/               # 触屏按压、滑选与命中协调
         ├── scroll/
         │   ├── scroll.dart             # 盒、Sliver、组合入口
         │   ├── position.dart
@@ -41,7 +42,6 @@ packages/core_widgets/lib/
         │   ├── sliver/                 # List、Grid、Masonry、回收与范围索引
         │   ├── two_axis/               # 对外提供稳定双轴布局能力
         │   └── refresh/                # Refresher、快照、触发与回弹，不含指示器皮肤
-        ├── page_view/                  # 分页和滚动链协作
         ├── popup/                      # 元素与指针锚定、翻转、触发、嵌套关闭及过渡协议
         ├── selection/
         │   ├── core/                   # 会话、参与者、边界、自动滚动、浮层宿主
@@ -72,7 +72,7 @@ flowchart TB
   Media --> Sel
   Stack["Stack"] --> Div
   Stack --> Sel
-  Aux["TouchAction / ChildSizeBuilder"] --> Div
+  Aux["TouchAction"] --> Div
   Sel --> Hooks["反馈协议与定位"]
 ```
 
@@ -82,7 +82,7 @@ flowchart TB
 
 - `Editable` 使用 `CascadeTick`、`TwoAxisScroll`、`SelectionHost`、`SelectionSession` 和渲染几何；`Input` 则继承 `Editable` / `EditableState` 并叠加表单和值绑定。将边界切在这两者之间，避免暴露内核会话。
 - `ElRenderImage` 实现选区参与和事件宿主；`PageView` 直接使用拖动中继与视口。留在 Core 比对外公开这组私有实现更稳妥。图片缓存策略可替换，但本轮不重写。
-- `Icon` 与 Div 行内排版互相协作；`Stack` 参与选区绘制顺序；`TouchAction` 依赖事件分发和 RenderDiv。`ChildSizeBuilder` 虽是 Widget，职责是通用测量，不是有品牌的控件。
+- `Icon` 与 Div 行内排版互相协作；`Stack` 参与选区绘制顺序；`TouchAction` 依赖事件分发和 RenderDiv。工具条的按钮测量由 Material 工具条内部完成。
 - `Preview` 目前使用公开的 Div、Transform 和 Stack 即可组合；不因需要手势就进 Core。`Progress` 当前使用内部 `ViewBoxPainter`，先解开绘制依赖再放入 Base。
 
 ## 2. base_ui：无品牌、可独立使用的基础组件
@@ -213,8 +213,8 @@ flowchart LR
 | `K/src/base/context_menu.dart` | 1 | Base overlays/context_menu；移出预设查找与品牌动画 |
 | `K/src/base/divider.dart` | 1 | Base primitives/divider；替换 Token 默认色 |
 | `K/src/base/model_value.dart` | 1 | Base foundation；和表单、输入共用 |
-| `K/src/base/text.dart` | 1 | Core cores/text；保留文本引擎适配 |
-| `K/src/base/touch_action.dart` | 1 | Core cores/touch_action；公开必要的 Scope |
+| `K/src/base/text.dart` | 1 | Core widgets/text.dart；保留文本引擎适配 |
+| `K/src/base/touch_action.dart` | 1 | Core widgets/touch_action.dart；公开必要的 Scope |
 | `K/src/cores/div/` | 79 | Core 原位；保持代码生成、事件、文本与选区协作 |
 | `K/src/cores/floating_toolbar/` | 1 | Material selection/floating_toolbar；拆掉对私有菜单外观的 import |
 | `K/src/cores/form/` | 5 | Base forms/form |
@@ -237,11 +237,11 @@ flowchart LR
 | `R/src/cores/editable/` | 26 | Core cores/editable；整个库及各 part、生成文件一起迁 |
 | `R/src/cores/image/` | 7 | Core cores/image；保留 IO/stub 条件分支 |
 | `R/src/cores/layout/` | 1 | Base navigation/scaffold |
-| `R/src/cores/page_view/` | 1 | Core cores/page_view |
+| `R/src/cores/page_view/` | 1 | Core widgets/page_view.dart |
 | `R/src/cores/preview/` | 1 | Base data/preview |
 | `R/src/extensions/` | 1 | Base foundation/style_extensions；只保留显式使用的效果 |
 | `R/src/utils/` | 1 | Core foundation/haptics |
-| `R/src/widgets/` | 6 | ChildSizeBuilder 进 Core；Badge、LoadingWidget、Skeleton、Watermark 进 Base；index 按包重组 |
+| `R/src/widgets/` | 6 | 移除通用尺寸构建器；Badge、LoadingWidget、Skeleton、Watermark 进 Base；index 按包重组 |
 | `R/src/base_widgets/button_group/` | 2 | Base forms/button_group |
 | `R/src/base_widgets/checkbox/` | 3 | Base forms/checkbox，含 CheckboxGroup |
 | `R/src/base_widgets/dialog/` | 2 | Base overlays/dialog，含 actions |

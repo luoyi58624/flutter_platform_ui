@@ -48,17 +48,19 @@ void main() {
   testWidgets('系统字距变化时按整项收纳，主栏不截断文字', (tester) async {
     const labels = ['Cut', 'Copy', 'Share', 'Paste'];
     final calls = <String>[];
+    // 复用同一个工具条实例，验证仅系统排版设置变化也能触发重新收纳。
+    final content = Center(
+      child: Div(
+        style: Style(maxWidth: 350),
+        child: FloatingToolbar(
+          items: [for (final name in labels) MenuItem(title: name, onPressed: () => calls.add(name))],
+        ),
+      ),
+    );
     Widget toolbar(double spacing) => ElTestApp(
       home: MediaQuery(
         data: MediaQueryData(letterSpacingOverride: spacing),
-        child: Center(
-          child: Div(
-            style: Style(maxWidth: 350),
-            child: FloatingToolbar(
-              items: [for (final name in labels) MenuItem(title: name, onPressed: () => calls.add(name))],
-            ),
-          ),
-        ),
+        child: content,
       ),
     );
 

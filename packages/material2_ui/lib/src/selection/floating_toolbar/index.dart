@@ -164,19 +164,37 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
       return _touch ? TouchAction(enabled: run != null, child: button) : button;
     }
 
-    // 测量行拿到面板扣除内边距后的约束，非弹性子项仍按自然宽度排版。
-    // 只用各项的实际宽度判断收纳，不回写按钮宽度。
-    return ChildSizeBuilder(
-      child: panel(
-        Row(key: _probe, mainAxisSize: .min, children: [for (final item in items) action(item, measuring: true)]),
-      ),
-      builder: (_, _) {
-        final row = _probe.currentContext!.findRenderObject()! as RenderFlex;
-        final widths = [
-          for (var child = row.firstChild; child != null; child = row.childAfter(child)) child.size.width,
-        ];
-        return _arrange(context, row.constraints.maxWidth, widths, panel, action);
-      },
+    // 两行按顺序参与同一次布局。测量行保留面板内宽，但不撑大工具条，也不参与交互。
+    // 不能用 Offstage：它会截断子树的布局失效，系统字距变化时可能读到上一帧的宽度。
+    return IndexedStack(
+      index: 1,
+      alignment: .topLeft,
+      clipBehavior: .none,
+      children: [
+        TickerMode(
+          enabled: false,
+          child: Div(
+            style: const Style(widthFactor: 0, heightFactor: 0),
+            child: panel(
+              Row(key: _probe, mainAxisSize: .min, children: [for (final item in items) action(item, measuring: true)]),
+            ),
+          ),
+        ),
+        LayoutBuilder(
+          builder: (context, _) {
+            // 约束不变时，系统文字设置也能改变按钮宽度。只订阅影响排版的字段。
+            MediaQuery.maybeTextScalerOf(context);
+            MediaQuery.boldTextOf(context);
+            MediaQuery.maybeLetterSpacingOverrideOf(context);
+            MediaQuery.maybeWordSpacingOverrideOf(context);
+            final row = _probe.currentContext!.findRenderObject()! as RenderFlex;
+            final widths = [
+              for (var child = row.firstChild; child != null; child = row.childAfter(child)) child.size.width,
+            ];
+            return _arrange(context, row.constraints.maxWidth, widths, panel, action);
+          },
+        ),
+      ],
     );
   }
 

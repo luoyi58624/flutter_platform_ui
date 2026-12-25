@@ -2,8 +2,8 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderIgnorePointer;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/layout.dart';
-import '../div/support/el_test_app.dart';
+import '../../support/layout.dart';
+import '../cores/div/support/el_test_app.dart';
 
 Future<void> _pump(
   WidgetTester tester,
