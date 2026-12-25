@@ -85,11 +85,13 @@ class _FormItemState extends State<FormItem> {
             // 切换标签方向不替换控件子树，保留焦点和字段注册。
             Expanded(
               flex: horizontal ? 1 : 0,
-              child: ElStackView(
+              child: Stack(
                 fit: .passthrough,
+                // 错误提示位于字段下方，不占用字段本身的高度。
+                clipBehavior: .none,
                 children: [
                   widget.child,
-                  ElPositioned(top: '100%', left: 0, right: 0, child: _buildError(error)),
+                  Positioned(top: '100%', left: 0, right: 0, child: _buildError(error)),
                 ],
               ),
             ),

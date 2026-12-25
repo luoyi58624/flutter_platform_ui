@@ -39,15 +39,14 @@ abstract final class Notice {
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
     final direction = Directionality.of(context);
     final entry = OverlayEntry(
-      builder: (_) => Positioned.fill(
-        child: flutter.IgnorePointer(
-          ignoring: ignorePointer || notice.isClosing,
-          child: RepaintBoundary(
-            child: themes.wrap(
-              Directionality(
-                textDirection: direction,
-                child: _NoticeHost(notice: notice, builder: builder),
-              ),
+      // Overlay 会为未定位的条目提供铺满约束，无需 Stack 的定位数据。
+      builder: (_) => flutter.IgnorePointer(
+        ignoring: ignorePointer || notice.isClosing,
+        child: RepaintBoundary(
+          child: themes.wrap(
+            Directionality(
+              textDirection: direction,
+              child: _NoticeHost(notice: notice, builder: builder),
             ),
           ),
         ),

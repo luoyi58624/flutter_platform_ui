@@ -1,6 +1,7 @@
 import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' as flutter show Positioned;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
@@ -285,7 +286,7 @@ void main() {
 
     final overlay = Overlay.of(pageContext);
     final peer = OverlayEntry(
-      builder: (_) => Positioned(left: 600, top: 400, child: Div(style: Style(width: 20, height: 20))),
+      builder: (_) => flutter.Positioned(left: 600, top: 400, child: Div(style: Style(width: 20, height: 20))),
     );
     overlay.insert(peer);
     await tester.pump();

@@ -14,6 +14,8 @@ import '../../../../flutter_widgets.dart';
 import '../../../foundation/platform.dart' show PlatformFamily;
 import '../../../foundation/viewport_bounds.dart';
 import '../../div/index.dart' hide Animation;
+import '../../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
+import '../../stack/index.dart' show Stack, Positioned;
 import '../feedback/global_config.dart';
 import '../feedback/handle_style.dart';
 import '../feedback/magnifier_style.dart';

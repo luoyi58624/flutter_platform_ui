@@ -263,7 +263,7 @@ class Style with _$Style {
 
   /// 单 child 在节点内容区内的对齐（Flutter `Container.alignment` 语义）。
   /// 子对齐。null = 贴左上（不显式撑满父）。
-  /// 多子对齐请用外层 Flutter `Row` / `Column` / `Stack`。
+  /// 多子对齐请用外层 `Row` / `Column` / `Stack`。
   final AlignmentGeometry? alignment;
 
   /// 边框。**仅绘制，永不参与布局**（2026-07-04 用户裁决——同 [outline]，

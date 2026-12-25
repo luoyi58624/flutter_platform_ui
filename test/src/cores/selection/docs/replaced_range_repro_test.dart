@@ -1,5 +1,6 @@
 import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/widgets.dart' as flutter show Positioned, Stack;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
@@ -20,15 +21,15 @@ void main() {
           controller: controller,
           child: ValueListenableBuilder<int>(
             valueListenable: layer,
-            builder: (context, zIndex, _) => ElStackView(
+            builder: (context, zIndex, _) => Stack(
               children: [
-                ElPositioned(
+                Positioned(
                   top: 0,
                   left: 0,
                   zIndex: zIndex,
                   child: Div(child: 'first'),
                 ),
-                ElPositioned(top: 0, left: 0, zIndex: 5, child: Div(child: 'second')),
+                Positioned(top: 0, left: 0, zIndex: 5, child: Div(child: 'second')),
               ],
             ),
           ),
@@ -125,14 +126,14 @@ class _BoundaryHarness extends StatelessWidget {
 
   final bool nativeStack;
 
-  Widget _stack(List<Widget> children) => nativeStack ? Stack(children: children) : ElStackView(children: children);
+  Widget _stack(List<Widget> children) => nativeStack ? flutter.Stack(children: children) : Stack(children: children);
 
   @override
   Widget build(BuildContext context) => ElTestApp(
     home: Div(
       style: Style(width: 640, height: 360),
       child: _stack([
-        Positioned.fill(
+        flutter.Positioned.fill(
           child: Div(
             style: Style(padding: const EdgeInsets.only(top: 80)),
             child: DocsSelection(
@@ -148,14 +149,14 @@ class _BoundaryHarness extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
+        flutter.Positioned(
           left: 0,
           top: 36,
           width: 640,
           height: 18,
           child: const Div(key: _headerKey, child: 'Navigation Header'),
         ),
-        Positioned(
+        flutter.Positioned(
           left: 0,
           top: 0,
           width: 640,

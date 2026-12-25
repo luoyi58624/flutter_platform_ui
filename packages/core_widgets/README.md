@@ -8,6 +8,7 @@
 ## 模块
 
 - [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
+- [Stack 与 Positioned](lib/src/cores/stack/index.dart)：内核层叠布局，支持百分比定位和 `zIndex`。`Positioned.relative` 保留自然占位，`Positioned.fill` 贴住四边。默认 `Clip.hardEdge`，需要越界绘制和命中时显式设置 `clipBehavior: Clip.none`。
 - [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、刷新状态和控制器。平台刷新外观在上层。
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
 - [Selection](lib/src/cores/selection/README.md)：选区交互、复制、几何、命令有效期及四个可选反馈回调。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。

@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:collection/collection.dart' show IdentityEquality, ListEquality;
 
+/// 自行裁决子树命中的边界。外层溢出代理不可跳过它直接命中内部节点。
+abstract interface class OverflowHitTestBoundary {}
+
 /// 被官方 RenderBox 夹层打断时接管深层溢出命中的 host 协议。
 abstract interface class OverflowHitTestHost {
   /// 注册跨越官方 RenderBox 夹层的最近 Div 命中子树。
@@ -507,6 +510,8 @@ mixin OverflowHitBounds on RenderBox {
           break;
         }
         if (!crossedOfficialNode) proxyCandidate = node;
+      } else if (node is OverflowHitTestBoundary) {
+        break;
       } else {
         crossedOfficialNode = true;
       }

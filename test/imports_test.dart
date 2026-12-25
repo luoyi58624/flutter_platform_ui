@@ -34,6 +34,8 @@ void main() {
   };
 
   test('widgets 入口包含内核，Material 复用同一套独立组件', () {
+    expect((widgets.Stack, widgets.Positioned), (core.Stack, core.Positioned));
+    expect((material.Stack, material.Positioned), (core.Stack, core.Positioned));
     expect((widgets.Div, widgets.Scroll, widgets.Style), (core.Div, core.Scroll, core.Style));
     expect(
       (material.Icon, material.Text, material.PageView, material.TouchAction, material.TouchActionScope),

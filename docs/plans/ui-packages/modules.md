@@ -36,7 +36,7 @@ packages/core_widgets/lib/
         │   ├── text/                   # 排版、字形、绘制、选区参与
         │   └── icon/                   # 图标引擎、缓存与资源
         ├── image/                      # 图片渲染、加载、条件导入、选区参与
-        ├── stack/                      # ElStackView、ElPositioned、绘制顺序
+        ├── stack/index.dart            # Stack、Positioned 和私有层序缓存
         ├── scroll/
         │   ├── scroll.dart             # 盒、Sliver、组合入口
         │   ├── position.dart
@@ -73,8 +73,11 @@ flowchart TB
   Icon["Icon"] --> Div
   Media["Text / Image"] --> Div
   Media --> Sel
+  Media -->|Image 占位与错误层| Stack
+  Popup["Popup"] --> Stack
   Stack["Stack"] --> Div
-  Stack --> Sel
+  Stack -->|绘制顺序协议| Sel
+  Sel -->|选区宿主与反馈层| Stack
   Aux["TouchAction"] --> Div
   Sel --> Hooks["反馈协议与定位"]
 ```
@@ -85,7 +88,8 @@ flowchart TB
 
 - `Editable` 使用 `CascadeTick`、`TwoAxisScroll`、`SelectionHost`、`SelectionSession` 和渲染几何；`Input` 则继承 `Editable` / `EditableState` 并叠加表单和值绑定。将边界切在这两者之间，避免暴露内核会话。
 - `ElRenderImage` 实现选区参与和事件宿主；`PageView` 直接使用拖动中继与视口。留在 Core 比对外公开这组私有实现更稳妥。图片缓存策略可替换，但本轮不重写。
-- `Icon` 与 Div 行内排版互相协作；`Stack` 参与选区绘制顺序；`TouchAction` 依赖事件分发和 RenderDiv。工具条的按钮测量由 Material 工具条内部完成。
+- `Image`、`Popup` 和 `Selection` 都使用内核的 `Stack`，由 `cores.dart` 仅导出 `Stack` 和 `Positioned`。过滤入口隐藏 Flutter 同名组件，`widgets.dart` 通过内核入口转导。
+- `Icon` 与 Div 行内排版互相协作；`TouchAction` 依赖事件分发和 RenderDiv。工具条的按钮测量由 Material 工具条内部完成。
 - `Preview` 目前使用公开的 Div、Transform 和 Stack 即可组合；不因需要手势就进 Core。`Progress` 使用公开的 `DivBorderPainter`，不依赖内部 `DivBoxPainter`。
 
 ## 2. base_ui：无品牌、可独立使用的基础组件

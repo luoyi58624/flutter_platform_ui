@@ -212,7 +212,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
                 _engine.recognizer.addPointerPanZoom(details.originalEvent as PointerPanZoomStartEvent),
             onPointerSignal: (details) => _engine.pointerSignal(details.originalEvent as PointerSignalEvent),
           ),
-          child: ElStackView(
+          child: Stack(
             fit: StackFit.expand,
             children: [
               for (final index in _engine.mounted)

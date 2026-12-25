@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/src/cores/stack/index.dart';
+import 'package:core_widgets/src/cores/div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import 'package:flutter/rendering.dart'
-    show RenderTransform, RenderClipPath, RenderClipRRect, RenderClipRect, RenderProxyBox;
+    show BoxHitTestResult, RenderTransform, RenderClipPath, RenderClipRRect, RenderClipRect, RenderProxyBox;
+import 'package:flutter/widgets.dart' as flutter show Stack;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
+import 'diagnostics.dart';
 
 Widget _app(Widget child) {
   return Directionality(
@@ -44,7 +46,7 @@ Widget _officialOverflowBranch(
   );
 }
 
-/// 模拟无法通知 ElStackView 的外部渲染节点，走按需验证的命中分支。
+/// 模拟无法通知 Stack 的外部渲染节点，走按需验证的命中分支。
 class const _Shift(final Offset offset, {required super.child}) extends SingleChildRenderObjectWidget {
   Matrix4 get matrix => Matrix4.translationValues(offset.dx, offset.dy, 0);
   @override
@@ -59,6 +61,12 @@ class const _ForeignClip(final RenderProxyBox Function() create, {required super
     extends SingleChildRenderObjectWidget {
   @override
   RenderProxyBox createRenderObject(BuildContext context) => create();
+}
+
+/// 模拟选区反馈层：子项布局仍在，但当前帧不接受任何指针。
+class _ClosedGate extends RenderProxyBox implements OverflowHitTestBoundary {
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => false;
 }
 
 class _RoundClip extends CustomClipper<RRect> {
@@ -98,7 +106,7 @@ class _TransformFixtureState extends State<_TransformFixture> {
 
   @override
   Widget build(BuildContext context) {
-    return ElStackView(children: [_officialOverflowBranch(_target('target', widget.log), offset: offset)]);
+    return Stack(children: [_officialOverflowBranch(_target('target', widget.log), offset: offset)]);
   }
 }
 
@@ -119,9 +127,9 @@ class _ReorderFixtureState extends State<_ReorderFixture> {
   @override
   Widget build(BuildContext context) {
     final tags = reversed ? const <String>['top', 'bottom'] : const <String>['bottom', 'top'];
-    return ElStackView(
+    return Stack(
       children: <Widget>[
-        Stack(
+        flutter.Stack(
           clipBehavior: Clip.none,
           children: <Widget>[
             for (final tag in tags)
@@ -142,7 +150,7 @@ void main() {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
-          ElStackView(
+          Stack(
             children: [
               _officialOverflowBranch(
                 _target('target', log),
@@ -163,7 +171,7 @@ void main() {
     final log = <String>[];
     await tester.pumpWidget(
       _app(
-        ElStackView(
+        Stack(
           children: [
             _officialOverflowBranch(
               Div(
@@ -183,19 +191,35 @@ void main() {
     expect(log, ['transformed']);
   });
 
-  testWidgets('纯 El 直连且无溢出时不注册代理', (tester) async {
+  testWidgets('Div 直连且无溢出时不注册代理', (tester) async {
     await tester.pumpWidget(
-      _app(ElStackView(children: [ElPositioned(left: 10, top: 10, child: _target('normal', <String>[]))])),
+      _app(Stack(children: [Positioned(left: 10, top: 10, child: _target('normal', <String>[]))])),
     );
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     expect(stack.debugOverflowHitProxyCount, 0);
+  });
+
+  testWidgets('代理不绕过子树命中边界；上层拒绝后由下层接收点击', (tester) async {
+    final log = <String>[];
+    await tester.pumpWidget(
+      _app(
+        Stack(
+          children: [
+            _target('lower', log),
+            _ForeignClip(_ClosedGate.new, child: _target('hidden', log)),
+          ],
+        ),
+      ),
+    );
+    await tester.tapAt(Offset(10, 10));
+    expect(log, ['lower']);
   });
 
   testWidgets('动态 transform 后下一次命中使用新 geometry', (tester) async {
     final key = GlobalKey<_TransformFixtureState>();
     final log = <String>[];
     await tester.pumpWidget(_app(_TransformFixture(key: key, log: log)));
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     final geometryVersion = stack.debugOverflowHitGeometryVersion;
 
     await tester.tapAt(const Offset(110, 110));
@@ -237,10 +261,10 @@ void main() {
         TestBox(
           width: 140,
           height: 140,
-          child: ElStackView(
+          child: Stack(
             children: [
-              ElPositioned.fill(child: _target('underlay', log)),
-              ElPositioned(
+              Positioned.fill(child: _target('underlay', log)),
+              Positioned(
                 left: 0,
                 top: 0,
                 width: 100,
@@ -266,10 +290,10 @@ void main() {
           TestBox(
             width: 100,
             height: 100,
-            child: ElStackView(
+            child: Stack(
               children: [
-                ElPositioned.fill(child: _target('underlay', log)),
-                ElPositioned.fill(
+                Positioned.fill(child: _target('underlay', log)),
+                Positioned.fill(
                   zIndex: 1,
                   child: clip(
                     TestBox(
@@ -302,10 +326,10 @@ void main() {
         TestBox(
           width: 140,
           height: 140,
-          child: ElStackView(
+          child: Stack(
             children: [
-              ElPositioned.fill(child: _target('underlay', log)),
-              ElPositioned(left: 0, top: 0, zIndex: 5, child: _officialOverflowBranch(_target('top', log))),
+              Positioned.fill(child: _target('underlay', log)),
+              Positioned(left: 0, top: 0, zIndex: 5, child: _officialOverflowBranch(_target('top', log))),
             ],
           ),
         ),
@@ -323,10 +347,10 @@ void main() {
         TestBox(
           width: 140,
           height: 140,
-          child: ElStackView(
+          child: Stack(
             children: [
-              ElPositioned.fill(child: _target('underlay', log)),
-              ElPositioned(
+              Positioned.fill(child: _target('underlay', log)),
+              Positioned(
                 left: 0,
                 top: 0,
                 zIndex: 5,
@@ -349,10 +373,10 @@ void main() {
         TestBox(
           width: 140,
           height: 140,
-          child: ElStackView(
+          child: Stack(
             children: [
-              ElPositioned.fill(child: _target('underlay', log)),
-              ElPositioned(
+              Positioned.fill(child: _target('underlay', log)),
+              Positioned(
                 left: 0,
                 top: 0,
                 zIndex: 5,

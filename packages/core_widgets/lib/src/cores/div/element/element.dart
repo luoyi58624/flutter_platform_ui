@@ -312,7 +312,7 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
     if (child is! ParentDataWidget) return true;
     throw FlutterError(
       'Div.child 不接受 Flutter ParentDataWidget (${child.runtimeType})。\n'
-      'Positioned、Expanded、Flexible、Spacer 等只能直接放在对应的 Flutter Stack 或 Flex 中；\n'
+      'Positioned 应直接放在配套的 Stack 中，Expanded、Flexible、Spacer 应直接放在 Flex 中；\n'
       'Div 只保留单 child 盒布局；多子布局请直接使用 Flutter 官方布局组件。',
     );
   }

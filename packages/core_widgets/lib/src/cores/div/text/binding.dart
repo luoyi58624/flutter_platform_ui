@@ -36,7 +36,7 @@ class TextElementBinding implements ContentElementBinding {
       if (child is! ParentDataWidget) return true;
       throw FlutterError(
         'Div 的内联内容不接受 Flutter ParentDataWidget (${child.runtimeType})。\n'
-        'Positioned、Expanded、Flexible、Spacer 等必须放在对应的 Flutter Stack 或 Flex 中。',
+        'Positioned 应直接放在配套的 Stack 中，Expanded、Flexible、Spacer 应直接放在 Flex 中。',
       );
     }());
     return StyleDependencyScope(

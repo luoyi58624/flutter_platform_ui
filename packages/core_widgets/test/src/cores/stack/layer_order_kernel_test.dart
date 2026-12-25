@@ -1,9 +1,9 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/src/cores/stack/index.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
+import 'diagnostics.dart';
 
 Widget _app(Widget child) {
   return Directionality(
@@ -82,9 +82,9 @@ class _OrderFixtureState extends State<_OrderFixture> {
 
   @override
   Widget build(BuildContext context) {
-    return ElStackView(
+    return Stack(
       children: [
-        ElPositioned(
+        Positioned(
           key: const ValueKey('first-positioned'),
           left: 0,
           top: 0,
@@ -92,14 +92,14 @@ class _OrderFixtureState extends State<_OrderFixture> {
           child: _LayerProbe('first', widget.paintLog, key: const ValueKey('first')),
         ),
         if (showMiddle)
-          ElPositioned(
+          Positioned(
             key: const ValueKey('middle-positioned'),
             left: 0,
             top: 0,
             zIndex: 2,
             child: _LayerProbe('middle', widget.paintLog, key: const ValueKey('middle')),
           ),
-        ElPositioned(
+        Positioned(
           key: const ValueKey('last-positioned'),
           left: 0,
           top: 0,
@@ -115,24 +115,16 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       final paints = <String>[];
-      await tester.pumpWidget(
-        _app(
-          ElStackView(
-            children: [
-              _LayerProbe('first', paints, key: const ValueKey('first')),
-              _LayerProbe('last', paints, key: const ValueKey('last')),
-            ],
-          ),
-        ),
-      );
-      final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+      final a = _LayerProbe('first', paints, key: const ValueKey('first'));
+      final b = _LayerProbe('last', paints, key: const ValueKey('last'));
+      await tester.pumpWidget(_app(Stack(children: [a, b])));
+      final stack = tester.renderObject<RenderBox>(find.byType(Stack));
       final first = tester.renderObject<_RenderLayerProbe>(find.byKey(const ValueKey('first')));
       final last = tester.renderObject<_RenderLayerProbe>(find.byKey(const ValueKey('last')));
       final element = tester.element(find.byKey(const ValueKey('first')));
       final layouts = first.layoutCount + last.layoutCount;
       paints.clear();
-      stack.setChildStackSourceOrder(first, 2);
-      await tester.pump();
+      await tester.pumpWidget(_app(Stack(children: [b, a])));
       expect(paints, ['last', 'first']);
       final hit = BoxHitTestResult();
       expect(stack.hitTest(hit, position: const Offset(10, 10)), isTrue);
@@ -147,18 +139,20 @@ void main() {
     }
   });
 
-  testWidgets('强制层序刷新隐藏 child 后真实命中不穿过负层', (tester) async {
+  testWidgets('只有一个子项时切换成负层级，真实命中不穿过负层', (tester) async {
     final paints = <String>[];
-    await tester.pumpWidget(
-      _app(ElStackView(children: [_LayerProbe('single', paints, key: const ValueKey('single'))])),
+    final probe = _LayerProbe('single', paints);
+    Widget build(int z) => _app(
+      Stack(
+        children: [Positioned(zIndex: z, child: probe)],
+      ),
     );
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
-    final child = tester.renderObject<_RenderLayerProbe>(find.byKey(const ValueKey('single')));
+    await tester.pumpWidget(build(0));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
+    final child = tester.renderObject<_RenderLayerProbe>(find.byWidget(probe));
     final layouts = child.layoutCount;
-    (child.parentData! as ElStackParentData).zIndex = -1;
-    stack.markNeedsPaintOrder();
     paints.clear();
-    await tester.pump();
+    await tester.pumpWidget(build(-1));
     expect(paints, isEmpty);
     expect(stack.hitTest(BoxHitTestResult(), position: const Offset(10, 10)), isFalse);
     expect(child.layoutCount, layouts);
@@ -170,17 +164,17 @@ void main() {
     await tester.pumpWidget(_app(_OrderFixture(key: key, paintLog: paints)));
     key.currentState!.setFirstZ(5);
     await tester.pump();
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     final first = tester.renderObject<_RenderLayerProbe>(find.byKey(const ValueKey('first')));
     final element = tester.element(find.byKey(const ValueKey('first')));
-    final order = stack.explicitStackPaintOrder;
+    final order = stack.debugChildrenInPaintOrder;
     final resolves = stack.debugLayerOrderRebuildCount;
     final layouts = first.layoutCount;
     paints.clear();
     for (var frame = 0; frame < 120; frame++) {
       key.currentState!.setFirstZ(6 + frame);
       await tester.pump(const Duration(microseconds: 8333));
-      expect(stack.explicitStackPaintOrder, same(order));
+      expect(stack.debugChildrenInPaintOrder, order);
     }
     expect(stack.debugLayerOrderRebuildCount, resolves);
     expect(first.layoutCount, layouts);
@@ -193,7 +187,7 @@ void main() {
     final paintLog = <String>[];
     await tester.pumpWidget(_app(_OrderFixture(key: fixtureKey, paintLog: paintLog)));
 
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     final first = tester.renderObject<_RenderLayerProbe>(find.byKey(const ValueKey('first')));
     final element = tester.element(find.byKey(const ValueKey('first')));
     final layoutCount = first.layoutCount;
@@ -215,7 +209,7 @@ void main() {
     final fixtureKey = GlobalKey<_OrderFixtureState>();
     final paintLog = <String>[];
     await tester.pumpWidget(_app(_OrderFixture(key: fixtureKey, paintLog: paintLog)));
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     final before = stack.debugLayerOrderRebuildCount;
 
     fixtureKey.currentState!
@@ -236,7 +230,7 @@ void main() {
     final fixtureKey = GlobalKey<_OrderFixtureState>();
     final paintLog = <String>[];
     await tester.pumpWidget(_app(_OrderFixture(key: fixtureKey, paintLog: paintLog)));
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     var before = stack.debugLayerOrderRebuildCount;
 
     fixtureKey.currentState!.setShowMiddle(false);
@@ -259,7 +253,7 @@ void main() {
     final fixtureKey = GlobalKey<_OrderFixtureState>();
     final paintLog = <String>[];
     await tester.pumpWidget(_app(_OrderFixture(key: fixtureKey, paintLog: paintLog)));
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     expect(stack.debugUsesDefaultLayerOrder, isFalse, reason: 'middle 的 zIndex=2 会启用显式排序');
 
     fixtureKey.currentState!
@@ -275,7 +269,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final paintLog = <String>[];
     await tester.pumpWidget(_app(_OrderFixture(paintLog: paintLog)));
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
 
     expect(paintLog, ['first', 'last', 'middle']);
     final semanticOrder = <String>[];
@@ -290,9 +284,9 @@ void main() {
     final paintLog = <String>[];
     await tester.pumpWidget(
       _app(
-        ElStackView(
+        Stack(
           children: [
-            ElPositioned(
+            Positioned(
               left: 0,
               top: 0,
               zIndex: -1,
@@ -303,7 +297,7 @@ void main() {
       ),
     );
 
-    final stack = tester.renderObject<RenderStackView>(find.byType(ElStackView));
+    final stack = tester.renderObject<RenderBox>(find.byType(Stack));
     final hidden = tester.renderObject<_RenderLayerProbe>(find.byKey(const ValueKey('hidden')));
     expect(hidden.layoutCount, 1, reason: '负层只隐藏呈现，不销毁或跳过布局');
     expect(paintLog, isEmpty);

@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart' as flutter show Positioned, Stack;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
@@ -12,8 +13,8 @@ void main() {
         controller.dispose();
       });
       final children = <Widget>[
-        Positioned(left: 0, right: 0, top: 0, height: 56, child: Div(child: '导航文字')),
-        Positioned.fill(
+        flutter.Positioned(left: 0, right: 0, top: 0, height: 56, child: Div(child: '导航文字')),
+        flutter.Positioned.fill(
           child: Div(
             style: Style(padding: EdgeInsets.only(top: 80)),
             child: Column(
@@ -33,7 +34,7 @@ void main() {
           textDirection: .ltr,
           child: DocsSelection(
             controller: controller,
-            child: nativeStack ? Stack(children: children) : ElStackView(children: children),
+            child: nativeStack ? flutter.Stack(children: children) : Stack(children: children),
           ),
         ),
       );

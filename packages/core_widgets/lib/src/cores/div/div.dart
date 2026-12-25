@@ -38,8 +38,8 @@ class Div extends RenderObjectWidget {
   /// 独立图标与文字之间切换会重新同步缩放。只监听顶层来源，销毁由调用方负责。
   ///
   /// 不能把 Flutter [ParentDataWidget] 直接作为本节点的 child 或 Iterable
-  /// 元素，例如 [Positioned]、[Expanded]、[Flexible]、[Spacer]。这些组件只
-  /// 能由对应的 Flutter `Stack` / `Flex` 消费。开发模式会对此类错误抛出断言。
+  /// 元素。`Positioned` 应直接放在配套的 `Stack` 中，[Expanded]、[Flexible]、
+  /// [Spacer] 则应放在 [Flex] 中。开发模式会对此类错误抛出断言。
   final Object? child;
 
   /// 基础样式与状态变体，非常用文本配置通过 [Style.textOptions] 声明。

@@ -5,40 +5,36 @@ import '../div/render/hit_bounds.dart';
 import '../div/style/dimension.dart';
 import '../selection/core/core.dart' show SelectionPaintOrderChildren;
 
-part 'layer_order.dart';
-part 'stacking_box.dart';
-
-/// 层叠布局。相比官方 `Stack` 多两件事：
+/// 将子组件叠放在同一盒子中，支持百分比定位、独立层级和溢出命中。
 ///
-/// 1. **[ElPositioned.zIndex]/[ElStackItem.zIndex]** —— 绘制/命中顺序与
-///    [children] 数组顺序解耦。
-///    官方 Stack 改层级只能挪数组位置，一挪就动 Element 复用（无 key 丢 State）；
-///    zIndex 让数组顺序保持稳定，只排绘制顺序。
-/// 2. **溢出命中**（[OverflowHitBounds]）—— `clipBehavior: .none` 时溢出本盒的
-///    子仍然点得到（CSS `overflow: visible` 语义）。官方 Stack 按 `size.contains`
-///    剪枝且不外传子溢出，是溢出命中协议的链断点。
+/// 普通子项和 [Positioned.relative] 一起决定自然尺寸，再按 [alignment] 对齐。
+/// [Positioned] 声明任一边或宽高时，按已确定的盒子尺寸定位，不参与定尺。
+/// [Positioned.zIndex] 只改变当前 Stack 的绘制与命中顺序，不必重排 children。
 ///
-/// 定位子可用自带的 [ElPositioned]，也可直接用官方 `Positioned` /
-/// `Positioned.fill` / `PositionedDirectional`——[ElStackParentData] 继承
-/// `StackParentData`，官方 `ParentDataWidget` 的类型校验（`parentData is T`）
-/// 天然通过。想要 zIndex 才需要换成 [ElPositioned]，两者可在同一个
-/// [ElStackView] 里混用。
+/// ```dart
+/// Stack(
+///   clipBehavior: Clip.none,
+///   children: [
+///     Positioned.relative(offset: Offset(0, 4), child: Div(child: '正文')),
+///     Positioned(top: '100%', right: 0, zIndex: 1, child: Div(child: '提示')),
+///   ],
+/// )
+/// ```
 ///
-/// 反向不成立：[ElPositioned] 放进官方 `Stack` 会断言失败（`StackParentData`
-/// 不是 [ElStackParentData]），这是刻意的——那里的 zIndex 不会被消费。
-class ElStackView extends MultiChildRenderObjectWidget {
+/// 也可接收 Flutter 原生的 `Positioned` 和 `PositionedDirectional`（层级为 0）。
+/// 反过来，在原生 Stack 或 Overlay 中请使用 Flutter 自己的定位组件。
+class Stack extends MultiChildRenderObjectWidget {
   /// 创建层叠布局。
-  const ElStackView({
+  const Stack({
     super.key,
     this.alignment = AlignmentDirectional.topStart,
     this.textDirection,
     this.fit = StackFit.loose,
-    this.clipBehavior = Clip.none,
+    this.clipBehavior = Clip.hardEdge,
     super.children,
   });
 
-  /// 非定位子的对齐方式，同时作为定位子单轴缺边（如只写 left 没写 right）时的
-  /// 该轴对齐基准。
+  /// 非定位子项的对齐方式。定位子项在某个轴上未指定任何边时，也按此方式对齐。
   final AlignmentGeometry alignment;
 
   /// 文本方向；null 时取最近 `Directionality`。
@@ -47,14 +43,13 @@ class ElStackView extends MultiChildRenderObjectWidget {
   /// 非定位子的约束口径（loose / expand / passthrough），同官方 `StackFit`。
   final StackFit fit;
 
-  /// 裁剪行为。**默认 [Clip.none]**（对齐 CSS `overflow: visible`，也与
-  /// Div 一致；官方 Stack 默认 hardEdge）。裁剪即封口：非 none 时子的溢出
-  /// 既画不出来，也不外传命中边界。
+  /// 默认 [Clip.hardEdge]：直接子项越出布局边界时，裁剪绘制和命中范围。
+  /// 要让越界的角标、提示等内容仍可见、可点击，请显式传入 [Clip.none]。
   final Clip clipBehavior;
 
   @override
-  RenderStackView createRenderObject(BuildContext context) {
-    return RenderStackView(
+  RenderBox createRenderObject(BuildContext context) {
+    return _RenderStack(
       alignment: alignment,
       textDirection: textDirection ?? Directionality.maybeOf(context),
       fit: fit,
@@ -63,8 +58,8 @@ class ElStackView extends MultiChildRenderObjectWidget {
   }
 
   @override
-  void updateRenderObject(BuildContext context, RenderStackView renderObject) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderBox renderObject) {
+    (renderObject as _RenderStack)
       ..alignment = alignment
       ..textDirection = textDirection ?? Directionality.maybeOf(context)
       ..fit = fit
@@ -72,78 +67,13 @@ class ElStackView extends MultiChildRenderObjectWidget {
   }
 }
 
-/// [ElStackView] 中保留自然槽位的 relative layer item。
+/// 在 [Stack] 中设置子项的位置和层级。只设置 [zIndex] 时保留自然占位。
 ///
-/// child 仍按普通非定位子参与 Stack 定尺和 [ElStackView.alignment]，最后再把
-/// [offset] 加到 paint/hit/semantics 共用几何上；因此偏移不会改变兄弟布局。
-/// 只需要 zIndex 而不需要偏移时也应使用本类。
-class ElStackItem extends ParentDataWidget<ElStackParentData> {
-  /// 创建保留自然槽位的 relative layer item。
-  const ElStackItem({super.key, this.offset = Offset.zero, this.zIndex = 0, required super.child});
-
-  /// 相对自然落点的物理像素偏移。
-  final Offset offset;
-
-  /// 当前 Stack stacking context 内的层级；负值保留布局但隐藏呈现与语义。
-  final int zIndex;
-
-  @override
-  void applyParentData(RenderObject renderObject) {
-    assert(renderObject.parentData is ElStackParentData);
-    final parentData = renderObject.parentData! as ElStackParentData;
-    final oldZIndex = parentData.zIndex;
-    var needsLayout = parentData._clearAbsolutePositioning();
-    var needsPaintOrder = false;
-    if (parentData.relativeOffset != offset) {
-      parentData.relativeOffset = offset;
-      needsLayout = true;
-    }
-    if (parentData.zIndex != zIndex) {
-      parentData.zIndex = zIndex;
-      needsPaintOrder = true;
-    }
-
-    final parent = renderObject.parent;
-    if (needsLayout) {
-      parent?.markNeedsLayout();
-    }
-    if (needsPaintOrder && parent is RenderStackingBox && renderObject is RenderBox) {
-      parent.markChildStackOrderChanged(renderObject, oldZIndex: oldZIndex);
-    }
-  }
-
-  @override
-  Type get debugTypicalAncestorWidgetClass => ElStackView;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<Offset>('offset', offset, defaultValue: Offset.zero));
-    properties.add(IntProperty('zIndex', zIndex, defaultValue: 0));
-  }
-}
-
-/// [ElStackView] 与滚动视口的原生定位成员，支持百分比尺寸和 [zIndex]。
-///
-/// 六个定位参数全部可选：只写 [zIndex] 也合法（子按 [ElStackView.alignment]
-/// 摆放，仅调层级），省得为"只想调层级"再造第二个 widget。
-///
-/// 定位值走 [Dimension]，接 `num` / 百分比字符串：
-///
-/// ```dart
-/// ElPositioned(top: '100%', child: menu)      // 贴在宿主正下方（下拉菜单）
-/// ElPositioned(left: '50%', top: 8, child: badge)
-/// ```
-///
-/// 百分比参考轴同 CSS：[left]/[right]/[width] 对宿主宽度，
-/// [top]/[bottom]/[height] 对宿主高度。折算发生在宿主尺寸定下来之后，
-/// 故百分比恒有有限参考值。
-/// 在 `Scroll` 中参考的是整个视口盒，定位不贡献正文行高；只写
-/// [zIndex] 则仍在滚动流内。滚动条与业务成员共享层序，默认层级为 10。
-class ElPositioned extends ParentDataWidget<ElStackParentData> {
-  /// 创建定位子。水平三值（[left]/[right]/[width]）与垂直三值
-  /// （[top]/[bottom]/[height]）各自最多写两个。
-  const ElPositioned({
+/// 位置和尺寸可传数字、百分比字符串或 [Dimension]。水平方向相对 Stack 的宽度，
+/// 垂直方向相对高度；每个方向的两条边和尺寸最多指定其中两项。
+class Positioned extends ParentDataWidget<_StackParentData> {
+  /// 相对 Stack 的边缘定位；未指定边的轴按 [Stack.alignment] 对齐。
+  const Positioned({
     super.key,
     this.left,
     this.top,
@@ -153,11 +83,24 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
     this.height,
     this.zIndex = 0,
     required super.child,
-  }) : assert(left == null || right == null || width == null),
+  }) : offset = Offset.zero,
+       assert(left == null || right == null || width == null),
        assert(top == null || bottom == null || height == null);
 
-  /// 填满父盒（四边贴 0）。
-  const ElPositioned.fill({
+  /// 按 [rect] 相对于 Stack 左上角的位置和尺寸布局。
+  Positioned.fromRect({Key? key, required Rect rect, int zIndex = 0, required Widget child})
+    : this(
+        key: key,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        zIndex: zIndex,
+        child: child,
+      );
+
+  /// 默认贴住四边。可调整边距，或将某条边设为 null 以解除该边约束。
+  const Positioned.fill({
     super.key,
     this.left = 0.0,
     this.top = 0.0,
@@ -165,8 +108,21 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
     this.bottom = 0.0,
     this.zIndex = 0,
     required super.child,
-  }) : width = null,
+  }) : offset = Offset.zero,
+       width = null,
        height = null;
+
+  /// 保留自然占位，在对齐后偏移绘制、命中和语义位置，不改变 Stack 的自然尺寸。
+  const Positioned.relative({super.key, this.offset = Offset.zero, this.zIndex = 0, required super.child})
+    : left = null,
+      top = null,
+      right = null,
+      bottom = null,
+      width = null,
+      height = null;
+
+  /// 相对自然对齐位置的偏移，单位为逻辑像素。
+  final Offset offset;
 
   /// 左边距。承载 `num | '50%' | Dimension`。
   final Object? left;
@@ -180,83 +136,35 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
   /// 下边距。承载 `num | '50%' | Dimension`。
   final Object? bottom;
 
-  /// 宽度。承载 `num | '50%' | Dimension`；[left] 与 [right] 同时非 null 时忽略。
+  /// 宽度。承载 `num | '50%' | Dimension`。
   final Object? width;
 
-  /// 高度。承载 `num | '50%' | Dimension`；[top] 与 [bottom] 同时非 null 时忽略。
+  /// 高度。承载 `num | '50%' | Dimension`。
   final Object? height;
 
   /// 层级。大者后绘制（盖在上面），命中按绘制逆序优先；负值保留布局与
   /// Element/RenderObject identity，但不绘制、不命中、不进入语义。
   ///
-  /// 同值子保持 [ElStackView.children] 的数组顺序（排序按 `(zIndex, 下标)`
+  /// 同值子保持 [Stack.children] 的数组顺序（排序按 `(zIndex, 下标)`
   /// 二元组，全序，与 `List.sort` 是否稳定无关）。
   final int zIndex;
 
   @override
   void applyParentData(RenderObject renderObject) {
-    assert(renderObject.parentData is ElStackParentData);
-    final parentData = renderObject.parentData! as ElStackParentData;
-    final oldZIndex = parentData.zIndex;
-    var needsLayout = false;
-    var needsPaintOrder = false;
-
-    // 六个方向统一归一化为 Dimension 存进 parentData，真正折算成像素推迟到
-    // performLayout（那时宿主尺寸已定，百分比才有参考值）。此处只 parse 一次，
-    // 不在布局热路径反复解析字符串。
-    parentData.dimOwned = true;
-    if (parentData.relativeOffset != Offset.zero) {
-      parentData.relativeOffset = Offset.zero;
-      needsLayout = true;
-    }
-    final leftDim = Dimension.parse(left);
-    final topDim = Dimension.parse(top);
-    final rightDim = Dimension.parse(right);
-    final bottomDim = Dimension.parse(bottom);
-    final widthDim = Dimension.parse(width);
-    final heightDim = Dimension.parse(height);
-
-    if (parentData.leftDim != leftDim) {
-      parentData.leftDim = leftDim;
-      needsLayout = true;
-    }
-    if (parentData.topDim != topDim) {
-      parentData.topDim = topDim;
-      needsLayout = true;
-    }
-    if (parentData.rightDim != rightDim) {
-      parentData.rightDim = rightDim;
-      needsLayout = true;
-    }
-    if (parentData.bottomDim != bottomDim) {
-      parentData.bottomDim = bottomDim;
-      needsLayout = true;
-    }
-    if (parentData.widthDim != widthDim) {
-      parentData.widthDim = widthDim;
-      needsLayout = true;
-    }
-    if (parentData.heightDim != heightDim) {
-      parentData.heightDim = heightDim;
-      needsLayout = true;
-    }
-    // zIndex 不影响布局：只重排绘制/命中顺序 + 重绘。
-    if (parentData.zIndex != zIndex) {
-      parentData.zIndex = zIndex;
-      needsPaintOrder = true;
-    }
-
+    final data = renderObject.parentData! as _StackParentData;
     final parent = renderObject.parent;
-    if (needsLayout) {
-      parent?.markNeedsLayout();
-    }
-    if (needsPaintOrder && parent is RenderStackingBox && renderObject is RenderBox) {
-      parent.markChildStackOrderChanged(renderObject, oldZIndex: oldZIndex);
+    if (data.updatePosition(this)) parent?.markNeedsLayout();
+
+    final oldZIndex = data.zIndex;
+    if (oldZIndex == zIndex) return;
+    data.zIndex = zIndex;
+    if (parent is _RenderStack) {
+      parent._updateLayer(renderObject as RenderBox, oldZIndex);
     }
   }
 
   @override
-  Type get debugTypicalAncestorWidgetClass => ElStackView;
+  Type get debugTypicalAncestorWidgetClass => Stack;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -267,134 +175,78 @@ class ElPositioned extends ParentDataWidget<ElStackParentData> {
     properties.add(DiagnosticsProperty<Object>('bottom', bottom, defaultValue: null));
     properties.add(DiagnosticsProperty<Object>('width', width, defaultValue: null));
     properties.add(DiagnosticsProperty<Object>('height', height, defaultValue: null));
+    properties.add(DiagnosticsProperty<Offset>('offset', offset, defaultValue: Offset.zero));
     properties.add(IntProperty('zIndex', zIndex, defaultValue: 0));
   }
 }
 
-/// [ElStackView] 的子 parentData。
-///
-/// **继承 `StackParentData` 是兼容官方 `Positioned` 的全部机制**：
-/// `ParentDataWidget.debugIsValidRenderObject` 只做 `parentData is T` 判定，
-/// 子类实例天然满足 `is StackParentData`，官方 `applyParentData` 写六个定位
-/// 字段即可正常工作（[zIndex] 保持默认 0、[dimOwned] 保持 false）。
-///
-/// 两套定位字段的分工：
-/// - 继承来的 `left/top/right/bottom/width/height`（`double?`）是**像素结果**，
-///   官方 `Positioned` 直接写它，`ElPositioned` 则由 `performLayout` 折算后写入；
-///   `RenderStack.layoutPositionedChild` 只读这一套。
-/// - `*Dim`（[Dimension]）是 `ElPositioned` 的**声明值**，可含百分比。
-class ElStackParentData extends StackParentData {
-  /// 同一 stacking context 内的显式层级。负值保留布局，但退出绘制、命中和语义。
+/// 原生 Positioned 直接写入 StackParentData 的像素字段；自定义声明保留到父盒定尺后再解析。
+final class _StackParentData extends StackParentData {
   int zIndex = 0;
-
-  /// 同一层级内的激活顺序。滚动吸顶交接用它抬高当前项。
-  int activationOrder = 0;
-
-  /// 同一层级、同一激活序下的稳定挂载顺序。
   int mountOrder = 0;
-
-  /// relative item 相对自然槽位的最终偏移。
   Offset relativeOffset = Offset.zero;
+  bool overflows = false;
 
-  /// 本子的定位是否由 [ElPositioned] 托管（走 `*Dim` 声明值折算）。
-  /// 官方 `Positioned` 恒 false，直接用继承来的像素字段。
-  bool dimOwned = false;
+  /// 仅绝对定位子持有声明。不能用上次布局留下的像素值判断本次是否参与定尺。
+  ({Dimension? left, Dimension? top, Dimension? right, Dimension? bottom, Dimension? width, Dimension? height})?
+  _dimensions;
 
-  /// 左边距声明值。
-  Dimension? leftDim;
+  bool get isPositionedForLayout => _dimensions != null || isPositioned;
 
-  /// 上边距声明值。
-  Dimension? topDim;
-
-  /// 右边距声明值。
-  Dimension? rightDim;
-
-  /// 下边距声明值。
-  Dimension? bottomDim;
-
-  /// 宽度声明值。
-  Dimension? widthDim;
-
-  /// 高度声明值。
-  Dimension? heightDim;
-
-  /// 是否为定位子。
-  ///
-  /// [dimOwned] 时必须看**声明值**而非像素字段：像素字段要等
-  /// `performLayout` 折算才写，而定位判定发生在折算之前（定尺第一遍）。
-  bool get isPositionedForLayout {
-    if (!dimOwned) return isPositioned;
-    return leftDim != null ||
-        topDim != null ||
-        rightDim != null ||
-        bottomDim != null ||
-        widthDim != null ||
-        heightDim != null;
+  /// 同一节点可在三种构造间切换；撤销绝对定位时也要清掉上一帧折算的边距和尺寸。
+  bool updatePosition(Positioned widget) {
+    final edges = (
+      left: Dimension.parse(widget.left),
+      top: Dimension.parse(widget.top),
+      right: Dimension.parse(widget.right),
+      bottom: Dimension.parse(widget.bottom),
+      width: Dimension.parse(widget.width),
+      height: Dimension.parse(widget.height),
+    );
+    final positioned =
+        edges.left != null ||
+        edges.top != null ||
+        edges.right != null ||
+        edges.bottom != null ||
+        edges.width != null ||
+        edges.height != null;
+    final next = positioned ? edges : null;
+    if (_dimensions == next && relativeOffset == widget.offset && (positioned || !isPositioned)) return false;
+    _dimensions = next;
+    relativeOffset = widget.offset;
+    if (!positioned) left = top = right = bottom = width = height = null;
+    return true;
   }
 
-  /// 把声明值按宿主尺寸折算进像素字段。仅 [dimOwned] 的子需要。
-  ///
-  /// 参考轴同 CSS：水平三值对宽度，垂直三值对高度。
-  void resolveDimensions(Size hostSize) {
-    if (!dimOwned) return;
-    left = leftDim?.resolve(hostSize.width);
-    top = topDim?.resolve(hostSize.height);
-    right = rightDim?.resolve(hostSize.width);
-    bottom = bottomDim?.resolve(hostSize.height);
-    width = widthDim?.resolve(hostSize.width);
-    height = heightDim?.resolve(hostSize.height);
-  }
-
-  bool _clearAbsolutePositioning() {
-    final changed =
-        dimOwned ||
-        leftDim != null ||
-        topDim != null ||
-        rightDim != null ||
-        bottomDim != null ||
-        widthDim != null ||
-        heightDim != null ||
-        left != null ||
-        top != null ||
-        right != null ||
-        bottom != null ||
-        width != null ||
-        height != null;
-    dimOwned = false;
-    leftDim = null;
-    topDim = null;
-    rightDim = null;
-    bottomDim = null;
-    widthDim = null;
-    heightDim = null;
-    left = null;
-    top = null;
-    right = null;
-    bottom = null;
-    width = null;
-    height = null;
-    return changed;
+  /// 必须每次布局重新折算百分比；原生定位的像素值不做处理。
+  void resolveDimensions(Size size) {
+    final edges = _dimensions;
+    if (edges == null) return;
+    left = edges.left?.resolve(size.width);
+    right = edges.right?.resolve(size.width);
+    width = edges.width?.resolve(size.width);
+    top = edges.top?.resolve(size.height);
+    bottom = edges.bottom?.resolve(size.height);
+    height = edges.height?.resolve(size.height);
   }
 
   @override
   String toString() => zIndex == 0 ? super.toString() : 'zIndex=$zIndex; ${super.toString()}';
 }
 
-/// [ElStackView] 的 render。
-///
-/// 布局算法与官方 `RenderStack` 一致（复用 `RenderStack.layoutPositionedChild`
-/// 与 `StackParentData.positionedChildConstraints`），差异只在三处：
-/// zIndex 绘制序、溢出命中协议、clip 默认 none。
-class RenderStackView extends RenderStackingBox<ElStackParentData> implements SelectionPaintOrderChildren {
-  /// 创建 render。
-  RenderStackView({
-    AlignmentGeometry alignment = AlignmentDirectional.topStart,
-    TextDirection? textDirection,
-    StackFit fit = StackFit.loose,
-    Clip clipBehavior = Clip.none,
-  }) : this._(alignment, textDirection, fit, clipBehavior);
-
-  RenderStackView._(this._alignment, this._textDirection, this._fit, this._clipBehavior);
+/// 共享 Flutter 的绝对定位算法，并让绘制、选区、语义和命中使用相同的层序。
+final class _RenderStack extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _StackParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _StackParentData>,
+        OverflowHitBounds
+    implements OverflowHitTestHost, SelectionPaintOrderChildren {
+  _RenderStack({
+    required this._alignment,
+    required this._textDirection,
+    required this._fit,
+    required this._clipBehavior,
+  });
 
   /// 非定位子对齐 + 定位子缺边轴的对齐基准。
   AlignmentGeometry get alignment => _alignment;
@@ -439,14 +291,127 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
   Alignment? _resolvedAlignment;
   Alignment get _alignmentValue => _resolvedAlignment ??= alignment.resolve(textDirection);
 
-  /// 是否有子越出本盒（paint 期是否需要真裁剪）。
-  bool _hasVisualOverflow = false;
+  final _order = _LayerOrderCache();
+  late final _overflowHitProxies = OverflowHitProxyRegistry(this);
+  bool _orderDirty = false;
+  int _unorderedEdges = 0;
+  int _hiddenCount = 0;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _StackParentData) child.parentData = _StackParentData();
+  }
+
+  /// 结构变更可能改变同层的先后顺序，合并到下次实际读取层序时再统一编号。
+  void _invalidateStructure() {
+    _order.invalidate();
+    _orderDirty = true;
+  }
+
+  @override
+  void insert(RenderBox child, {RenderBox? after}) {
+    super.insert(child, after: after);
+    _invalidateStructure();
+  }
+
+  @override
+  void remove(RenderBox child) {
+    super.remove(child);
+    _invalidateStructure();
+  }
+
+  @override
+  void move(RenderBox child, {RenderBox? after}) {
+    if (identical((child.parentData! as _StackParentData).previousSibling, after)) return;
+    super.move(child, after: after);
+    _invalidateStructure();
+  }
+
+  @override
+  void removeAll() {
+    super.removeAll();
+    _invalidateStructure();
+  }
+
+  /// 只统计相邻逆序对。没有逆序时直接沿 sibling 链绘制，不分配排序列表。
+  List<RenderBox>? get _explicitPaintOrder {
+    if (_orderDirty) {
+      _orderDirty = false;
+      _unorderedEdges = _hiddenCount = 0;
+      var index = 0;
+      var child = firstChild;
+      int? previous;
+      while (child != null) {
+        final data = child.parentData! as _StackParentData;
+        data.mountOrder = index++;
+        if (previous != null && previous > data.zIndex) _unorderedEdges++;
+        if (data.zIndex < 0) _hiddenCount++;
+        previous = data.zIndex;
+        child = data.nextSibling;
+      }
+    }
+    return _unorderedEdges == 0 ? null : _order.resolve(firstChild);
+  }
+
+  /// 只有相邻两条边可能变化。没有越过其他成员且可见性不变时，沿用快照且不请求重绘。
+  void _updateLayer(RenderBox child, int oldZIndex) {
+    final data = child.parentData! as _StackParentData;
+    final visibilityChanged = (oldZIndex < 0) != (data.zIndex < 0);
+    // 布局后可能尚未读取过层序，裁剪范围不能依赖排序缓存的初始化时机。
+    if (visibilityChanged && data.overflows) _visibleOverflowCount += data.zIndex < 0 ? -1 : 1;
+    if (_orderDirty) return;
+    final previous = (data.previousSibling?.parentData as _StackParentData?)?.zIndex;
+    final next = (data.nextSibling?.parentData as _StackParentData?)?.zIndex;
+    int edges(int z) => (previous != null && previous > z ? 1 : 0) + (next != null && z > next ? 1 : 0);
+    final wasOrdered = _unorderedEdges == 0;
+    _unorderedEdges += edges(data.zIndex) - edges(oldZIndex);
+    if (visibilityChanged) _hiddenCount += data.zIndex < 0 ? 1 : -1;
+
+    final retained = wasOrdered ? _unorderedEdges == 0 : _unorderedEdges != 0 && _order.canRetainOrderFor(child);
+    if (!retained) {
+      if (_unorderedEdges == 0) {
+        _order.invalidate();
+      } else {
+        _order.invalidateChild(child);
+      }
+    } else if (!visibilityChanged) {
+      return;
+    }
+    markNeedsPaint();
+    markHitBoundsDirty();
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  void registerOverflowHitTestProxy(RenderBox candidate) {
+    _overflowHitProxies.register(candidate);
+    markHitBoundsDirty();
+  }
+
+  @override
+  void unregisterOverflowHitTestProxy(RenderBox candidate) {
+    _overflowHitProxies.unregister(candidate);
+    markHitBoundsDirty();
+  }
+
+  @override
+  void markOverflowHitTestProxyDirty(RenderBox candidate) {
+    _overflowHitProxies.markDirty(candidate);
+    markHitBoundsDirty();
+  }
+
+  @override
+  void visitOverflowHitTestProxyBounds(void Function(Rect bounds) visitor) => _overflowHitProxies.visitBounds(visitor);
+
+  /// 换层不触发布局。记录可见的越界子项数，避免隐藏子项重新出现时漏裁剪。
+  int _visibleOverflowCount = 0;
+  bool get _hasVisualOverflow => _visibleOverflowCount > 0;
 
   final LayerHandle<ClipRectLayer> _clipRectLayer = LayerHandle<ClipRectLayer>();
 
   @override
   void performLayout() {
-    _hasVisualOverflow = false;
+    _visibleOverflowCount = 0;
     markHitBoundsDirty();
 
     final constraints = this.constraints;
@@ -469,7 +434,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     // 声明此刻还没折算成像素，不能看像素字段。
     var child = firstChild;
     while (child != null) {
-      final pd = child.parentData! as ElStackParentData;
+      final pd = child.parentData! as _StackParentData;
       if (!pd.isPositionedForLayout) {
         hasNonPositionedChildren = true;
         child.layout(nonPositionedConstraints, parentUsesSize: true);
@@ -488,23 +453,17 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     // 再交给官方算法（它只读像素字段）。
     child = firstChild;
     while (child != null) {
-      final pd = child.parentData! as ElStackParentData;
+      final pd = child.parentData! as _StackParentData;
       if (!pd.isPositionedForLayout) {
         pd.offset = _alignmentValue.alongOffset(size - child.size as Offset) + pd.relativeOffset;
-        if (pd.zIndex >= 0) {
-          final childRect = pd.offset & child.size;
-          _hasVisualOverflow =
-              childRect.left < 0 ||
-              childRect.top < 0 ||
-              childRect.right > size.width ||
-              childRect.bottom > size.height ||
-              _hasVisualOverflow;
-        }
+        final childRect = pd.offset & child.size;
+        pd.overflows =
+            childRect.left < 0 || childRect.top < 0 || childRect.right > size.width || childRect.bottom > size.height;
       } else {
         pd.resolveDimensions(size);
-        final overflows = RenderStack.layoutPositionedChild(child, pd, size, _alignmentValue);
-        if (pd.zIndex >= 0) _hasVisualOverflow = overflows || _hasVisualOverflow;
+        pd.overflows = RenderStack.layoutPositionedChild(child, pd, size, _alignmentValue);
       }
+      if (pd.zIndex >= 0 && pd.overflows) _visibleOverflowCount++;
       child = pd.nextSibling;
     }
   }
@@ -524,7 +483,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     var height = constraints.minHeight;
     var child = firstChild;
     while (child != null) {
-      final pd = child.parentData! as ElStackParentData;
+      final pd = child.parentData! as _StackParentData;
       if (!pd.isPositionedForLayout) {
         hasNonPositionedChildren = true;
         final childSize = child.getDryLayout(nonPositionedConstraints);
@@ -552,7 +511,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
   void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
     var child = firstChild;
     while (child != null) {
-      final pd = child.parentData! as ElStackParentData;
+      final pd = child.parentData! as _StackParentData;
       if (pd.zIndex >= 0) visitor(child, pd.offset);
       child = pd.nextSibling;
     }
@@ -581,7 +540,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final ordered = _explicitPaintOrder;
-    if (ordered == null && !hasHiddenStackChildren && !_overflowHitProxies.hasCandidates) {
+    if (ordered == null && _hiddenCount == 0 && !_overflowHitProxies.hasCandidates) {
       return defaultHitTestChildren(result, position: position);
     }
 
@@ -589,7 +548,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     var child = ordered == null ? lastChild : ordered[orderedIndex];
     while (child != null) {
       final currentChild = child;
-      final pd = currentChild.parentData! as ElStackParentData;
+      final pd = currentChild.parentData! as _StackParentData;
       if (pd.zIndex < 0) {
         if (ordered == null) {
           child = pd.previousSibling;
@@ -632,13 +591,13 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     if (ordered == null) {
       var child = firstChild;
       while (child != null) {
-        final pd = child.parentData! as ElStackParentData;
+        final pd = child.parentData! as _StackParentData;
         if (pd.zIndex >= 0) visitor(child);
         child = pd.nextSibling;
       }
     } else {
       for (final child in ordered) {
-        if (isStackChildVisible(child)) visitor(child);
+        if (paintsChild(child)) visitor(child);
       }
     }
   }
@@ -666,14 +625,14 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     if (ordered == null) {
       var child = firstChild;
       while (child != null) {
-        final pd = child.parentData! as ElStackParentData;
+        final pd = child.parentData! as _StackParentData;
         if (pd.zIndex >= 0) context.paintChild(child, pd.offset + offset);
         child = pd.nextSibling;
       }
       return;
     }
     for (final child in ordered) {
-      final pd = child.parentData! as ElStackParentData;
+      final pd = child.parentData! as _StackParentData;
       if (pd.zIndex < 0) continue;
       context.paintChild(child, pd.offset + offset);
     }
@@ -682,7 +641,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
   @override
   bool paintsChild(RenderBox child) {
     assert(identical(child.parent, this));
-    return isStackChildVisible(child);
+    return (child.parentData! as _StackParentData).zIndex >= 0;
   }
 
   @override
@@ -693,7 +652,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    final pd = child.parentData! as ElStackParentData;
+    final pd = child.parentData! as _StackParentData;
     transform.translateByDouble(pd.offset.dx, pd.offset.dy, 0.0, 1.0);
   }
 
@@ -731,7 +690,7 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     var extent = 0.0;
     var child = firstChild;
     while (child != null) {
-      final pd = child.parentData! as ElStackParentData;
+      final pd = child.parentData! as _StackParentData;
       if (!pd.isPositionedForLayout) {
         final value = measure(child);
         extent = extent < value ? value : extent;
@@ -747,6 +706,143 @@ class RenderStackView extends RenderStackingBox<ElStackParentData> implements Se
     properties.add(DiagnosticsProperty<AlignmentGeometry>('alignment', alignment));
     properties.add(EnumProperty<TextDirection>('textDirection', textDirection, defaultValue: null));
     properties.add(EnumProperty<StackFit>('fit', fit));
-    properties.add(EnumProperty<Clip>('clipBehavior', clipBehavior, defaultValue: Clip.none));
+    properties.add(IntProperty('zIndexInversions', _unorderedEdges));
+    properties.add(IntProperty('layerOrderRebuilds', _order.debugRebuildCount));
+    properties.add(IntProperty('layerComparisons', _order.debugComparisons));
+    properties.add(IntProperty('overflowHitProxies', _overflowHitProxies.candidateCount));
+    properties.add(IntProperty('overflowHitGeometryVersion', _overflowHitProxies.geometryVersion));
+    properties.add(EnumProperty<Clip>('clipBehavior', clipBehavior, defaultValue: Clip.hardEdge));
+  }
+}
+
+/// 显式层序的惰性缓存。相同 zIndex 按当前 children 顺序排列，与排序算法的稳定性无关。
+final class _LayerOrderCache {
+  int debugRebuildCount = 0;
+  int debugComparisons = 0;
+
+  int _compare(RenderBox a, RenderBox b) {
+    assert(++debugComparisons > 0);
+    final left = a.parentData! as _StackParentData;
+    final right = b.parentData! as _StackParentData;
+    final z = left.zIndex.compareTo(right.zIndex);
+    return z != 0 ? z : left.mountOrder.compareTo(right.mountOrder);
+  }
+
+  List<RenderBox>? _orderedChildren;
+  Map<RenderBox, int>? _orderedIndices;
+  bool _resolved = false;
+  RenderBox? _dirtyChild;
+  bool _multipleDirtyChildren = false;
+  RenderBox? _recentChild;
+  int? _recentIndex;
+
+  /// 标记结构或层级元数据已经变化。
+  void invalidate() {
+    _resolved = false;
+    _orderedChildren = null;
+    _orderedIndices = null;
+    _dirtyChild = null;
+    _multipleDirtyChildren = false;
+    _recentChild = null;
+    _recentIndex = null;
+  }
+
+  /// 仅一个成员的元数据变化时保留列表，首次读取再重插或合批排序。
+  void invalidateChild(RenderBox child) {
+    if (_orderedChildren == null) {
+      invalidate();
+      return;
+    }
+    if (_resolved) {
+      _dirtyChild = child;
+      _multipleDirtyChildren = false;
+    } else if (!identical(_dirtyChild, child)) {
+      _multipleDirtyChildren = true;
+    }
+    _resolved = false;
+  }
+
+  void _repairChild(List<RenderBox> ordered, RenderBox child) {
+    final index = _indexOf(ordered, child);
+    assert(index != null, '单成员修复不能与结构增删混用');
+    ordered.removeAt(index!);
+    var low = 0;
+    var high = ordered.length;
+    while (low < high) {
+      final middle = (low + high) >> 1;
+      if (_compare(ordered[middle], child) <= 0) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    ordered.insert(low, child);
+    _orderedIndices = null;
+    _recentChild = child;
+    _recentIndex = low;
+  }
+
+  int? _indexOf(List<RenderBox> ordered, RenderBox child) {
+    if (identical(_recentChild, child)) return _recentIndex;
+    // 连续调整同一成员不必每次分配整张索引表；切换目标后再按需建立。
+    if (_recentChild == null && _orderedIndices == null) {
+      final index = ordered.indexWhere((candidate) => identical(candidate, child));
+      if (index < 0) return null;
+      _recentChild = child;
+      return _recentIndex = index;
+    }
+    final indices = _orderedIndices ??= Map<RenderBox, int>.identity();
+    if (indices.isEmpty) {
+      for (var index = 0; index < ordered.length; index++) {
+        indices[ordered[index]] = index;
+      }
+    }
+    _recentChild = child;
+    return _recentIndex = indices[child];
+  }
+
+  /// 单项元数据更新后，其相邻排序关系是否仍满足当前显式快照。
+  ///
+  /// 连续更新同一成员复用最近位置，切换目标才惰性建立 identity → index 表；
+  /// 普通有序宿主不调用此方法，不分配索引表。
+  bool canRetainOrderFor(RenderBox child) {
+    final ordered = _orderedChildren;
+    if (!_resolved || ordered == null) return false;
+    final index = _indexOf(ordered, child);
+    if (index == null) return false;
+    return (index == 0 || _compare(ordered[index - 1], child) <= 0) &&
+        (index + 1 == ordered.length || _compare(child, ordered[index + 1]) <= 0);
+  }
+
+  /// 同一帧只有一个脏成员时做二分重插；多个变更合并为一次排序。
+  List<RenderBox> resolve(RenderBox? firstChild) {
+    if (_resolved) return _orderedChildren!;
+    _resolved = true;
+    assert(++debugRebuildCount > 0);
+
+    final retained = _orderedChildren;
+    if (retained != null) {
+      final dirtyChild = _dirtyChild;
+      if (!_multipleDirtyChildren && dirtyChild != null) {
+        _repairChild(retained, dirtyChild);
+      } else {
+        retained.sort(_compare);
+        _orderedIndices = null;
+        _recentChild = null;
+        _recentIndex = null;
+      }
+      _dirtyChild = null;
+      _multipleDirtyChildren = false;
+      return retained;
+    }
+
+    final ordered = <RenderBox>[];
+    var child = firstChild;
+    while (child != null) {
+      ordered.add(child);
+      child = (child.parentData! as _StackParentData).nextSibling;
+    }
+    ordered.sort(_compare);
+    return _orderedChildren = ordered;
   }
 }

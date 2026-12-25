@@ -8,7 +8,7 @@ export 'src/cores/image/index.dart' show Image, ImageLoadInfo;
 export 'src/cores/popup/index.dart';
 export 'src/cores/scroll/index.dart';
 export 'src/cores/selection/index.dart';
-export 'src/cores/stack/index.dart' show ElStackView, ElPositioned, ElStackItem;
+export 'src/cores/stack/index.dart' show Stack, Positioned;
 
 export 'flutter_widgets.dart';
 export 'src/foundation/platform.dart' show PlatformFamily;

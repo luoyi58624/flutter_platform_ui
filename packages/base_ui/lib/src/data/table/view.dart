@@ -512,11 +512,11 @@ class _TableViewState extends State<Table> {
             ),
           );
     if (!plan.builtIn && (column.resizable ?? style.columnResizable)) {
-      cell = ElStackView(
+      cell = Stack(
         fit: StackFit.passthrough,
         children: [
           cell,
-          ElPositioned(
+          Positioned(
             top: 0,
             right: 0,
             bottom: 0,
@@ -534,7 +534,7 @@ class _TableViewState extends State<Table> {
     final sortWidth = style.sort.width;
     final inset = (sortWidth is num ? sortWidth.toDouble() : 20.0) + 6;
     final leftAligned = align != TextAlign.center && align != TextAlign.right && align != TextAlign.end;
-    return ElStackView(
+    return Stack(
       fit: StackFit.expand,
       children: [
         Div(
@@ -544,7 +544,7 @@ class _TableViewState extends State<Table> {
           ),
           child: content is Widget ? content : Div(child: content),
         ),
-        ElPositioned(
+        Positioned(
           left: 0,
           top: 0,
           bottom: 0,
@@ -578,11 +578,11 @@ class _TableViewState extends State<Table> {
       builder: (_, column) => _dataCell(style, rowContext, _plans[column]),
     );
     if (controller.rowResizable) {
-      line = ElStackView(
+      line = Stack(
         fit: StackFit.passthrough,
         children: [
           line,
-          ElPositioned(
+          Positioned(
             left: 0,
             right: 0,
             bottom: 0,

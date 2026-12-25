@@ -18,7 +18,8 @@ class const _Position(
   void updateRenderObject(BuildContext context, _RenderPosition renderObject) => renderObject.update(this);
 }
 
-class _RenderPosition extends RenderProxyBox {
+/// 合成时才知道反馈层是否可见及实际落点。所有命中必须经过本层的可见性和手柄热区判断。
+class _RenderPosition extends RenderProxyBox implements OverflowHitTestBoundary {
   _RenderPosition(this.spec);
   _Position spec;
   void update(_Position value) {

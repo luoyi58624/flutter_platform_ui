@@ -37,6 +37,9 @@ void main() {
       key.currentState!.open(position: pointer ? Offset.zero : null);
       await tester.pump();
       await tester.pump(duration);
+      final stack = tester.element(find.byKey(panel)).findAncestorWidgetOfExactType<Stack>();
+      expect(stack?.fit, StackFit.expand, reason: '元素和指针两种锚点均使用内核 Stack');
+      expect(stack?.clipBehavior, Clip.hardEdge);
       if (pointer) {
         expect(tester.getTopLeft(find.byKey(panel)), const Offset(24, 30));
       }

@@ -14,7 +14,9 @@ import '../../extensions/geometry.dart' show OffsetExt;
 import '../../foundation/haptics.dart' show TouchHaptics;
 import '../div/index.dart'
     show Div, Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style;
+import '../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import '../selection/index.dart' show SelectionBarrier;
+import '../stack/index.dart' show Stack;
 import 'geometry.dart' show PopupGeometry;
 import 'hover_intent.dart' show HoverIntent, HoverIntentMachine;
 import 'long_press_intent.dart' show LongPressIntent;

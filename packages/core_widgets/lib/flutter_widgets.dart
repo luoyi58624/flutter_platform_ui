@@ -13,6 +13,8 @@ export 'package:flutter/widgets.dart'
         TextPainter,
         // 盒模型与对齐
         Container,
+        Stack,
+        Positioned,
         ConstrainedBox,
         ColoredBox,
         DecoratedBox,
