@@ -1,6 +1,5 @@
 library;
 
-export 'components.dart' show ScrollComponents;
 export 'scroll.dart' show Scroll, RefreshController;
 
 export 'scrollbar/scrollbar.dart' show Scrollbar, ScrollbarBuilder, ScrollbarTrackTap, NoScrollbar;

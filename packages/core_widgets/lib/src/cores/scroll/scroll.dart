@@ -165,13 +165,13 @@ class Scroll extends StatefulWidget {
   /// 外部控制器经内部适配器共享同一个真实位置，保留初始偏移、滚动命令及位置保存配置。
   final ScrollController? controller;
 
-  /// 当前列表的滚动条。缺省时读取预设；[NoScrollbar] 显式关闭。
+  /// 当前列表的滚动条。默认按平台选择，可通过 [ComponentProvider] 替换或用 [NoScrollbar] 关闭。
   final Scrollbar? scrollbar;
 
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 显式刷新器优先于预设。缺少刷新器或 [onRefresh] 时不启用下拉刷新。
+  /// 传入 [onRefresh] 后默认使用平台刷新器。显式指定的刷新器优先于组件预设。
   final Refresher? refresher;
 
   /// 用于程序化触发刷新或收起刷新指示器。

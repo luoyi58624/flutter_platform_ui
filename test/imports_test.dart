@@ -70,7 +70,7 @@ void main() {
       (core.AndroidScrollbar, core.IosScrollbar, core.DesktopScrollbar),
     );
     expect(const material.M2Scrollbar(), same(const core.ThemedScrollbar()));
-    expect(const material.M2Components(), isA<core.ScrollComponents>());
+    expect(const material.M2Components(), isA<core.Components>());
   });
 
   test('Widgets、Base 和 Material 转导 Core 的同一套进度类型', () {

@@ -32,16 +32,13 @@ void main() {
     expect(const IosScrollbar(thickness: 10).activeThickness, 10);
   });
 
-  testWidgets('仅靠核心预设即可按当前列表的平台安装滚动条', (tester) async {
+  testWidgets('不注入 Provider 也按当前列表的平台安装滚动条', (tester) async {
     for (final platform in TargetPlatform.values) {
       await mount(
         tester,
-        ComponentProvider(
-          components: const ScrollComponents(),
-          child: Scroll.single(
-            scrollBehavior: const ScrollBehavior().copyWith(platform: platform),
-            child: const SizedBox(height: 1000),
-          ),
+        Scroll.single(
+          scrollBehavior: const ScrollBehavior().copyWith(platform: platform),
+          child: const SizedBox(height: 1000),
         ),
       );
       final expected = switch (platform) {
@@ -187,7 +184,7 @@ void main() {
     expect(painter(tester).hitTestOnlyThumbInteractive(const Offset(237, 10), .mouse), isTrue);
   });
 
-  testWidgets('无预设默认不装；禁用交互和仅拖动模式不吞掉正文点击', (tester) async {
+  testWidgets('可单独关闭默认滚动条；禁用交互和仅拖动模式不吞掉正文点击', (tester) async {
     var clicks = 0;
     Future<void> show(Scrollbar? bar) => mount(
       tester,
@@ -202,6 +199,8 @@ void main() {
       ),
     );
     await show(null);
+    expect(bars, findsOneWidget);
+    await show(const NoScrollbar());
     expect(bars, findsNothing);
     await show(const Scrollbar(alwaysVisible: true, interactive: false));
     final thumb = tester.getTopRight(bars) + const Offset(-3, 10);

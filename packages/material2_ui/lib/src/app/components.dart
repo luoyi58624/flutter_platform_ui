@@ -6,8 +6,8 @@ import '../selection/menus.dart';
 
 /// Material 2 为内核提供的可选组件。继承后覆写单项即可替换实现或返回 null 关闭。
 ///
-/// 复用核心的 [ScrollComponents]，并为选区提供菜单、句柄和放大镜。
-class M2Components extends ScrollComponents {
+/// 沿用 [Components] 的平台滚动条和刷新器，并为选区提供菜单、句柄和放大镜。
+class M2Components extends Components {
   const M2Components();
 
   @override

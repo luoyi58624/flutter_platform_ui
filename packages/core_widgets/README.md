@@ -28,9 +28,9 @@ import 'package:core_widgets/cores.dart';
 const document = DocsSelection(child: Div(child: '选中这里'));
 ```
 
-通过 [ComponentProvider](lib/src/cores/component/provider.dart) 为子树提供 [Components](lib/src/cores/component/components.dart)。未安装时 `ComponentProvider.of(context)` 返回 `const Components()`，菜单、浮动工具栏、句柄、放大镜、滚动条和刷新器六项均为 null。最近的预设整份生效，不按字段回退；实例开关优先。没有反馈时仍可选中、复制和滚动。
+未安装 [ComponentProvider](lib/src/cores/component/provider.dart) 时，`ComponentProvider.of(context)` 返回 [`const Components()`](lib/src/cores/component/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。菜单、浮动工具栏、句柄和放大镜默认均为 null，不影响选中和复制。
 
-仅需要平台滚动条和刷新器时，使用 [`ScrollComponents`](lib/src/cores/scroll/README.md#平台预设)，不依赖上层组件库。列表传入 `onRefresh` 才启用下拉刷新。
+要替换或关闭某一项，继承 `Components` 并覆写对应的 getter，再通过 `ComponentProvider` 注入子树。最近的预设整份生效；返回 null 就关闭该项，不回退到外层。实例配置优先。
 
 [test/testing.dart](test/testing.dart) 仅供工作区回归使用，不从组件入口转导。
 

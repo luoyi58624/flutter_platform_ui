@@ -64,7 +64,7 @@ flowchart TD
 - 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件位于 `packages/core_widgets/lib/src/base_widgets/`，仅通过公开入口使用内核，内核不反向依赖它们。
 - 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
-- `ComponentProvider` 只向子树提供可选的选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。没有预设时，选区和滚动本身仍可使用。
+- `ComponentProvider` 只向子树提供可选的选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。未安装 Provider 时使用 `const Components()`，默认提供平台滚动条和刷新器，不提供选区外观。
 
 ## 3. 公开面和定制方式
 
@@ -102,7 +102,7 @@ flowchart LR
 | `Popup` / 选区浮层 | Core 提供无外观的 Popup；选区保留独立宿主，两者共享 ViewportBounds。Base 继续转导原 Popup API，并提供气泡面板和通知过渡。 |
 | `ContextMenu` / 选区右键菜单 | 通用触发器和菜单行为在 Base；将选区命令映射成菜单项、决定样式和过渡的是 Material。 |
 | `FloatingToolbar` / 句柄 / 放大镜 | 具体成品全部在 Material。Core 只保留几何契约、拖动和采样计算；不保留平台画笔或品牌默认值。 |
-| `Scroll` / 滚动条 / 下拉刷新 | 宿主、控制器、平台实现与选择策略均在 Core。`M2Components` 继承 `ScrollComponents`，实例参数优先于预设。下拉刷新还需传入 `onRefresh`。 |
+| `Scroll` / 滚动条 / 下拉刷新 | 宿主、控制器、平台实现与选择策略均在 Core。`M2Components` 沿用 `Components` 的滚动默认值，实例参数优先于预设。下拉刷新还需传入 `onRefresh`。 |
 | `Icon` / `PlatformIcons` | 字形、SVG、行内排版和平台图标集在 Core；Material 选择图标传给 Base 的实例插槽。 |
 
 ## 5. 开工前决策

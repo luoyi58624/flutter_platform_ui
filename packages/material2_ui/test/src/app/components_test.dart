@@ -116,9 +116,15 @@ void main() {
     await task;
     expect(count, 1);
     await mount(const Components());
+    expect(bars, findsOneWidget);
+    final coreTask = refresh.show();
+    await tester.pumpAndSettle();
+    await coreTask;
+    expect(count, 2);
+    await mount(const _WithoutScrollChrome());
     await refresh.show();
     expect(bars, findsNothing);
-    expect(count, 1);
+    expect(count, 2);
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('单个容器可覆盖滚动条；编辑器只在外层安装一次，关闭时双轴均不安装', (tester) async {
@@ -132,7 +138,7 @@ void main() {
     expect(bars, findsNothing);
     await mount(
       const ComponentProvider(
-        components: Components(),
+        components: _WithoutScrollChrome(),
         child: Scroll.sliver(scrollbar: M2Scrollbar(), slivers: []),
       ),
     );

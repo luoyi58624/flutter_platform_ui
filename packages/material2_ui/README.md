@@ -46,7 +46,7 @@ Widget reader(Widget child) => ComponentProvider(
 
 ## 滚动条与下拉刷新
 
-`Material2Root` 默认提供 `M2Components`，它继承核心的 [`ScrollComponents`](../core_widgets/lib/src/cores/scroll/README.md#平台预设)。列表有滚动范围时自动使用平台悬浮条；再传入 `onRefresh` 即可启用下拉刷新，不需要手动指定 `scrollbar` 或 `refresher`。
+`M2Components` 直接继承 `Components` 的[平台滚动条和刷新器](../core_widgets/lib/src/cores/scroll/README.md#平台预设)。即使没有 `Material2Root`，列表有滚动范围时也会使用平台悬浮条，传入 `onRefresh` 即可启用下拉刷新。
 
 ```dart
 Scroll(onRefresh: reload, children: rows)

@@ -29,7 +29,7 @@ enum ScrollbarTrackTap {
 /// 滚动容器的悬浮滚动条，不额外占用布局空间。
 ///
 /// 将同一份配置传给多个 Scroll 也不会共享状态。每个方向使用宿主已有的滚动位置，
-/// 无可滚动范围时不绘制、不拦截输入。未指定配置且没有组件预设时不安装滚动条。
+/// 无可滚动范围时不绘制、不拦截输入。默认按平台选择样式，传入 [NoScrollbar] 可关闭。
 @immutable
 class Scrollbar {
   const Scrollbar({
@@ -116,7 +116,7 @@ class Scrollbar {
   }
 }
 
-/// 在已注入滚动条的子树内关闭单个容器的滚动条。
+/// 关闭单个容器的滚动条，不影响子树中其他滚动容器。
 class NoScrollbar extends Scrollbar {
   const NoScrollbar();
 

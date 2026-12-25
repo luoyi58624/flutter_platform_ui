@@ -9,7 +9,7 @@ class _NoToolbar extends M2Components {
 }
 
 void main() {
-  testWidgets('根预设、子树覆写与空预设互不影响，显式 null 不回退', (tester) async {
+  testWidgets('根预设、子树覆写与核心预设互不影响，显式 null 不回退', (tester) async {
     final seen = <Components>[];
     Widget read() => Builder(
       builder: (context) {
@@ -38,6 +38,8 @@ void main() {
     expect(m2.magnifierStyle, isNotNull);
     expect(m2.scrollbarBuilder, isNotNull);
     expect(m2.refresherBuilder, isNotNull);
+    expect(m2.scrollbarBuilder, seen.first.scrollbarBuilder);
+    expect(m2.refresherBuilder, seen.first.refresherBuilder);
     expect(seen[2].floatingToolbarBuilder, isNull);
     expect(seen[2].contextMenuBuilder, m2.contextMenuBuilder);
     expect(seen.last.selectionHandleStyle, isNull);

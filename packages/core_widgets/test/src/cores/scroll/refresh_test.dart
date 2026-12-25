@@ -58,24 +58,21 @@ Widget _page({
 
 void main() {
   for (final platform in TargetPlatform.values) {
-    testWidgets('默认刷新器按平台布局，换绑控制器不重启任务', (tester) async {
+    testWidgets('不注入 Provider 时仅传 onRefresh 即可按平台刷新，换绑控制器不重启任务', (tester) async {
       final first = RefreshController();
       final next = RefreshController();
       final task = Completer<void>();
       var calls = 0;
       const row = ValueKey('content');
-      Widget page(RefreshController controller) => ComponentProvider(
-        components: const ScrollComponents(),
-        child: Directionality(
-          textDirection: .ltr,
-          child: Scroll(
-            refreshController: controller,
-            onRefresh: () {
-              calls++;
-              return task.future;
-            },
-            children: const [SizedBox(key: row, height: 900)],
-          ),
+      Widget page(RefreshController controller) => Directionality(
+        textDirection: .ltr,
+        child: Scroll(
+          refreshController: controller,
+          onRefresh: () {
+            calls++;
+            return task.future;
+          },
+          children: const [SizedBox(key: row, height: 900)],
         ),
       );
 

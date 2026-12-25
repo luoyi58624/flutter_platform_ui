@@ -14,7 +14,7 @@ class ComponentProvider extends InheritedTheme {
   static Components? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComponentProvider>()?.components;
 
-  /// 订阅最近的预设；未安装时所有可选成员均为 null。
+  /// 订阅最近的预设；未安装时使用 [Components] 的默认实现。
   static Components of(BuildContext context) => maybeOf(context) ?? const Components();
 
   @override

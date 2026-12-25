@@ -18,16 +18,13 @@ Div(
 
 ## 平台预设
 
-只导入 `package:core_widgets/cores.dart` 就能为子树启用平台滚动条和下拉刷新器：
+只导入 `package:core_widgets/cores.dart` 即可。没有 `ComponentProvider` 时，`Scroll` 也会使用 `const Components()` 的平台滚动条；传入 `onRefresh` 就启用下拉刷新：
 
 ```dart
-ComponentProvider(
-  components: const ScrollComponents(),
-  child: Scroll(onRefresh: reload, children: rows),
-)
+Scroll(onRefresh: reload, children: rows)
 ```
 
-`ScrollComponents` 按当前列表的滚动行为选择实现，不提供选区反馈。`M2Components` 继承这套预设。未注入预设或使用 `const Components()` 时，两项都不自动安装。
+`Components` 按当前列表的滚动行为选择实现。`M2Components` 直接继承这些默认值。要关闭子树中的某一项，可覆写 `scrollbarBuilder` 或 `refresherBuilder` 返回 null，再通过 `ComponentProvider` 注入。
 
 | 平台 | 滚动条 | 下拉刷新器 |
 | --- | --- | --- |
@@ -57,7 +54,7 @@ Scroll(
 )
 ```
 
-- 显式的 `scrollbar` 优先于最近的 `Components.scrollbarBuilder`。两者都没有时不安装；在已有预设的局部使用 `const NoScrollbar()` 可单独关闭。双轴容器与多行编辑器也可指定 `scrollbars: false`。
+- 显式的 `scrollbar` 优先于最近的 `Components.scrollbarBuilder`。单个列表用 `scrollbar: const NoScrollbar()` 关闭。双轴容器与多行编辑器也可指定 `scrollbars: false`。
 - 默认滚动或悬停时出现，离开后延迟淡出。设置 `alwaysVisible: true` 后只要有可滚动范围就常驻。设置 `interactive: false` 只显示进度，不拦截正文输入。
 - 点击轨道默认向该方向翻动 80% 视口（`.page`）；`.jump` 让滑块中心对齐点击处并可接着拖动；`.none` 只允许拖动滑块。滑块直接移动所属轴，不会接力给外层列表或拉出刷新器。
 - `ScrollBehavior` 仍控制输入、物理和越界效果；宿主只关闭本层的系统自动滚动条。普通 Flutter 列表不受影响。
@@ -68,7 +65,7 @@ Scroll(
 | --- | --- |
 | [`index.dart`](index.dart) | 滚动组件的公共导出 |
 | [`scroll.dart`](scroll.dart) | `Scroll` 宿主、视口分发与 `RefreshController` |
-| [`components.dart`](components.dart) | `ScrollComponents` 平台选择与可选注入 |
+| [`components.dart`](components.dart) | [`Components`](../component/components.dart) 默认采用的滚动条和刷新器选择策略 |
 | [`scrollbar/scrollbar.dart`](scrollbar/scrollbar.dart) | 悬浮滚动条配置、轨道点击方式和禁用策略 |
 | [`scrollbar/themed.dart`](scrollbar/themed.dart)、[`android.dart`](scrollbar/android.dart)、[`ios.dart`](scrollbar/ios.dart)、[`desktop.dart`](scrollbar/desktop.dart) | 主题色与三种平台滚动条 |
 | [`scrollbar/view.dart`](scrollbar/view.dart)、[`painter.dart`](scrollbar/painter.dart)、[`drag.dart`](scrollbar/drag.dart) | 每轴显隐和指针事件、绘制与命中、滑块拖动活动 |
