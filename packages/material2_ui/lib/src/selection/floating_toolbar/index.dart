@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:base_widgets/base_widgets.dart';
+import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;

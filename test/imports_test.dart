@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:base_widgets/base_widgets.dart' as base;
+import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/cores.dart' as core;
 import 'package:core_widgets/extensions.dart' as ext;
 import 'package:core_widgets/widgets.dart' as widgets;
@@ -15,18 +15,16 @@ Iterable<File> _sources(String path) =>
 
 void main() {
   const publicEntries = {
-    'core_widgets': {'extensions.dart', 'cores.dart', 'widgets.dart'},
-    'base_widgets': {'base_widgets.dart'},
+    'core_widgets': {'extensions.dart', 'cores.dart', 'widgets.dart', 'base_widgets.dart'},
     'material2_ui': {'material2_ui.dart'},
   };
 
   const graph = {
     'core_widgets': <String>{},
-    'base_widgets': {'core_widgets'},
-    'material2_ui': {'core_widgets', 'base_widgets'},
+    'material2_ui': {'core_widgets'},
     'benchmarks': {'core_widgets', 'material2_ui'},
     'example': {'material2_ui'},
-    'flutter_platform_ui': {'core_widgets', 'base_widgets', 'material2_ui'},
+    'flutter_platform_ui': {'core_widgets', 'material2_ui'},
   };
 
   String path(String name) => switch (name) {
@@ -188,6 +186,12 @@ void main() {
 
   test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
     final errors = <String>[];
+    final coreLib = Directory('packages/core_widgets/lib').absolute.uri;
+    final baseEntry = coreLib.resolve('base_widgets.dart');
+    final baseDir = coreLib.resolve('src/base_widgets/').path;
+    final coreEntries = publicEntries['core_widgets']!.map(coreLib.resolve).toSet();
+    bool isBase(Uri file) => file == baseEntry || file.path.startsWith(baseDir);
+
     for (final MapEntry(key: name, value: allowed) in graph.entries) {
       if (name == 'flutter_platform_ui' || name == 'benchmarks') continue;
       final lib = Directory('${path(name)}/lib');
@@ -197,19 +201,29 @@ void main() {
       }
       for (final file in _sources(lib.path)) {
         final source = file.readAsStringSync();
-        if (name == 'core_widgets' || name == 'base_widgets') {
+        final inBase = isBase(file.absolute.uri);
+        if (name == 'core_widgets') {
           final code = source.replaceAll(RegExp(r'//[^\n]*'), '');
           if (RegExp(r'\b(ComponentProvider|Components|Tokens|Material2Ui|PlatformIcons)\b').hasMatch(code)) {
             errors.add('${file.path}: 底层不应读取外观预设');
           }
-          if (name == 'core_widgets' && RegExp(r'\b(class|typedef)\s+(Button|Card)\b').hasMatch(code)) {
-            errors.add('${file.path}: Button 和 Card 由 Base 提供，Core 不定义同名组件');
+          if (!inBase && RegExp(r'\b(class|typedef)\s+(Button|Card)\b').hasMatch(code)) {
+            errors.add('${file.path}: Button 和 Card 只在基础组件层定义');
           }
         }
         for (final line in directive.allMatches(source)) {
           for (final match in quoted.allMatches(line[0]!)) {
             final target = Uri.parse(match[1]!);
             if (target.scheme == 'dart') continue;
+            // 同包后仍保持单向依赖：Base 只能经公开入口使用内核，内核和 widgets 不依赖 Base。
+            if (name == 'core_widgets' && (target.scheme.isEmpty || target.path.startsWith('core_widgets/'))) {
+              final local = target.scheme.isEmpty
+                  ? file.absolute.uri.resolveUri(target)
+                  : coreLib.resolve(target.path.substring('core_widgets/'.length));
+              if (inBase != isBase(local) && (!inBase || !coreEntries.contains(local))) {
+                errors.add('${file.path} → $target');
+              }
+            }
             if (target.scheme != 'package') {
               if (!file.absolute.uri.resolveUri(target).toString().startsWith(lib.absolute.uri.toString())) {
                 errors.add('${file.path} → $target');
@@ -236,8 +250,8 @@ void main() {
   });
 
   test('聚合入口公开的模块自行限定名称，避免渲染内部类型泄漏', () {
-    for (final entry in ['core_widgets/lib/cores.dart', 'base_widgets/lib/base_widgets.dart']) {
-      final lib = File('packages/$entry');
+    for (final entry in ['cores.dart', 'base_widgets.dart']) {
+      final lib = File('packages/core_widgets/lib/$entry');
       final modules = RegExp(r"export '([\w/]+)/index\.dart';").allMatches(lib.readAsStringSync());
       expect(modules, isNotEmpty);
       for (final module in modules) {
@@ -259,13 +273,20 @@ void main() {
       multiLine: true,
     );
     final violations = <String>[];
-    for (final folder in ['packages/base_widgets', 'packages/material2_ui', 'example', '.']) {
-      for (final sub in ['lib', 'test']) {
-        if (folder == '.' && sub == 'lib') continue;
-        for (final file in _sources('$folder/$sub')) {
-          if (direct.hasMatch(file.readAsStringSync().replaceAll(native, ''))) violations.add(file.path);
-        }
-      }
+    final sources = [
+      File('packages/core_widgets/lib/base_widgets.dart'),
+      ..._sources('packages/core_widgets/lib/src/base_widgets'),
+      File('packages/core_widgets/test/base_widgets_test.dart'),
+      ..._sources('packages/core_widgets/test/src/base_widgets'),
+      ..._sources('packages/core_widgets/test/support'),
+      for (final folder in ['packages/material2_ui', 'example']) ...[
+        ..._sources('$folder/lib'),
+        ..._sources('$folder/test'),
+      ],
+      ..._sources('test'),
+    ];
+    for (final file in sources) {
+      if (direct.hasMatch(file.readAsStringSync().replaceAll(native, ''))) violations.add(file.path);
     }
     expect(violations, isEmpty);
   });

@@ -4,12 +4,14 @@
 
 ## 实施记录
 
+**当前结构**：基础组件已合入 `core_widgets/lib/src/base_widgets/`，独立入口为 `package:core_widgets/base_widgets.dart`。组件测试随迁至 `core_widgets/test/src/base_widgets/`，表格存储等依赖由 `core_widgets` 声明。下表和原计划中的三包依赖关系记录首次拆包时的状态。
+
 `refactor` 分支：`f5a83c4` 分离包身份与依赖，`750e927` 迁入生产模块及示例，`7133010` 迁移测试和架构门禁。`6927dc9` 仅作为盘点基线，不是可构建的旧版本。下文勾选代表已落实的责任，并不表示按原顺序逐条提交。未勾选项见下列差异。
 
 | 工程 | 测试文件 | 全量用例 | 墙钟时间 |
 | --- | ---: | ---: | ---: |
 | core_widgets | 121 | 2,203 | 89.91 s |
-| 基础组件包（现为 `base_widgets`） | 53 | 325 | 61.05 s |
+| 基础组件包（当时独立） | 53 | 325 | 61.05 s |
 | material2_ui | 14 | 112 | 38.33 s |
 | example | 18 | 58 | 54.23 s |
 | flutter_platform_ui | 106 | 717 | 94.97 s |

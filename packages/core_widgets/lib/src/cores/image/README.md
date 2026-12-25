@@ -19,4 +19,4 @@ Image(
 - `placeholder / error` 提供加载和错误内容。`onLoad` 接收 `ImageLoadInfo` 的宽高，`onError` 接收实际错误对象。
 - `alt` 是图片语义和文档选区的文本来源。交互通过 `event`，禁用通过 `disabled` 独立声明，外层形状和装饰通过 `style`。
 
-单独预览、翻页和缩放可组合 [Preview](../../../../../base_widgets/lib/src/data/preview.md)。
+单独预览、翻页和缩放可组合 [Preview](../../base_widgets/data/preview.md)。

@@ -1,4 +1,4 @@
-import 'package:base_widgets/base_widgets.dart' as base show Card;
+import 'package:core_widgets/base_widgets.dart' as base show Card;
 import 'package:core_widgets/cores.dart';
 
 import '../../theme/token.dart';

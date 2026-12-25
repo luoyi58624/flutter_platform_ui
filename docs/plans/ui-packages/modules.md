@@ -103,9 +103,9 @@ flowchart TB
 ## 2. base_widgets：无品牌、可独立使用的基础组件
 
 ```text
-packages/base_widgets/lib/
+packages/core_widgets/lib/
 ├── base_widgets.dart
-└── src/
+└── src/base_widgets/
     ├── foundation/
     │   ├── models/{label,option}.dart
     │   └── toggle.dart                 # 复用的布尔值状态，内部

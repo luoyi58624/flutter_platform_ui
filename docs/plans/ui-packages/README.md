@@ -1,22 +1,22 @@
-# Flutter UI 三层拆包计划
+# Flutter UI 三层架构
 
-**状态：已落实三层包结构。** 盘点基线为 `6927dc9`。下文保留当时的分层理由；以[实施记录](migration.md)和[当前使用说明](../../../README.md)为准。
+**状态：三个职责层、两个组件包。** Core 与 Base 共用 `core_widgets` 包，各自提供独立入口；Material 使用 `material2_ui` 包。原拆包基线为 `6927dc9`，详见[实施记录](migration.md)和[当前使用说明](../../../README.md)。
 
 | 文档 | 回答的问题 |
 | --- | --- |
-| 本页 | 三个包如何协作、谁拥有公开 API、哪些依赖不允许出现？ |
+| 本页 | 三个层次如何协作、谁拥有公开 API、哪些依赖不允许出现？ |
 | [模块目录与逐项归属](modules.md) | 现有每组源码移到哪里？哪些文件不能整目录搬走？ |
 | [选区全局协议与交互边界](selection.md) | 如何只用 `(context, state)` 构建菜单，保留文档和编辑器行为？ |
 | [迁移顺序与验收清单](migration.md) | 先做什么、如何切换同名包、每一步如何验证和停止？ |
 
 ## 1. 要得到的结果
 
-**应用只需要了解 `material2_ui`；另一个设计系统只需要了解 `base_widgets` 和 `core_widgets`；单独使用渲染内核不需要安装任何设计系统。**
+**应用只需依赖 `material2_ui`；另一个设计系统只需依赖 `core_widgets`，按需导入内核和基础组件。单独使用渲染内核不需要安装任何设计系统。**
 
 | 层 | 服务对象 | 负责 | 不负责 |
 | --- | --- | --- | --- |
-| `core_widgets` | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、Popup 浮层、选择、编辑、文本与图像参与、选区协议 | 按钮、表单、对话框、菜单、品牌配色和平台外观 |
-| `base_widgets` | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
+| Core（`cores.dart`、`widgets.dart`） | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、Popup 浮层、选择、编辑、文本与图像参与、选区协议 | 按钮、表单、对话框、菜单、品牌配色和平台外观 |
+| Base（`base_widgets.dart`） | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
 | `material2_ui` | 使用组件的应用开发者 | 成品组件、主题、图标、交互外观、四项选区反馈、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
@@ -28,10 +28,12 @@
 ```mermaid
 flowchart TD
   Example["example / 应用"] --> Material["material2_ui · 成品组件"]
-  Other["其他 UI 库（未来可选）"] --> Base["base_widgets · 无品牌基础组件"]
+  subgraph core_widgets
+    Base["base_widgets.dart · 无品牌基础组件"] --> Core["cores.dart / widgets.dart · 视图内核与独立组件"]
+  end
+  Other["其他 UI 库（未来可选）"] --> Base
   Material --> Base
-  Material --> Core["core_widgets · 视图内核"]
-  Base --> Core
+  Material --> Core
   Other --> Core
   Core --> Flutter["Flutter SDK / 必要的底层依赖"]
   Material -.->|显式安装四个回调| Config["SelectionGlobalConfig（定义在 core_widgets）"]
@@ -44,14 +46,12 @@ flowchart TD
 ├── docs/plans/ui-packages/            # 本计划和后续决策记录
 ├── packages/
 │   ├── core_widgets/
-│   │   ├── lib/{extensions.dart,cores.dart,widgets.dart,flutter_widgets.dart,src/}
-│   │   ├── test/                      # 渲染、交互、协议、无品牌独立运行
+│   │   ├── lib/{extensions.dart,cores.dart,widgets.dart,flutter_widgets.dart,base_widgets.dart}
+│   │   ├── lib/src/{extensions,foundation,cores,widgets,base_widgets}/
+│   │   ├── test/                      # 渲染、交互、协议、基础组件契约和组合
 │   │   │   └── testing.dart           # 跨包回归测试探针
 │   │   └── pubspec.yaml
-│   ├── base_widgets/
-│   │   ├── lib/{base_widgets.dart,src/}
-│   │   ├── test/                      # 无 Provider 的组件契约和组合
-│   │   └── pubspec.yaml
+│   ├── benchmarks/                    # 独立性能测试包，不参与运行时依赖
 │   └── material2_ui/
 │       ├── lib/{material2_ui.dart,src/}
 │       ├── test/                      # 成品外观、主题、命令及安装
@@ -61,7 +61,7 @@ flowchart TD
     └── test/
 ```
 
-- 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件使用唯一的 `packages/base_widgets`。
+- 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件位于 `packages/core_widgets/lib/src/base_widgets/`，仅通过公开入口使用内核，内核不反向依赖它们。
 - 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
 - 不引入共同的 `Components`、`CoreComponents` 或全局样式注册表。`SelectionGlobalConfig` 是针对选区宿主的四个扩展点，不是整个组件库的服务定位器。
@@ -74,7 +74,7 @@ flowchart TD
 | `package:core_widgets/cores.dart` | 转导 `extensions.dart`，提供视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
 | `package:core_widgets/widgets.dart` | 转导 `cores.dart`，另提供 ModelValue、Icon、PageView、Text、TouchAction 和 TouchActionScope | 无需同时导入两个入口 |
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
-| `package:base_widgets/base_widgets.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
+| `package:core_widgets/base_widgets.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
 
 **类型只有一个定义。** 例如 Material 的 `Button` 继承 `base_widgets.Button`，应用看到的是前者；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由包入口限定公开名称，测试从包外视角验证可导入性。

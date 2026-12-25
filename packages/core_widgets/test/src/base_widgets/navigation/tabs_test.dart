@@ -1,0 +1,216 @@
+import 'dart:ui' show SemanticsRole;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/ui.dart';
+import '../../../support/el_test_app.dart';
+
+void main() {
+  Finder row(String label) =>
+      find.byWidgetPredicate((w) => w is Div && w.child == label && w.semantics?.properties.role == SemanticsRole.tab);
+  Widget host(Widget child, {double width = 320, TextDirection direction = .ltr}) => ElTestApp(
+    home: Directionality(
+      textDirection: direction,
+      child: Center(
+        child: SizedBox(width: width, child: child),
+      ),
+    ),
+  );
+
+  testWidgets('首次可用页签默认选中，正文惰性保留且隐藏页不持焦或运行动画', (tester) async {
+    final first = GlobalKey<InputState>();
+    final second = GlobalKey<InputState>();
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(
+      host(
+        Tabs<int>(
+          tabs: [
+            TabItem(value: 0, label: 'Disabled', disabled: true),
+            TabItem(
+              value: 1,
+              label: 'A',
+              child: Input(key: first, value: 'draft', focusNode: focus),
+            ),
+            TabItem(
+              value: 2,
+              label: 'B',
+              child: Input(key: second),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(tester.widget<Div>(row('A')).selected, true);
+    expect(second.currentState, isNull);
+    final editor = first.currentState!;
+    focus.requestFocus();
+    editor.insertText(' edited');
+    await tester.pumpAndSettle();
+    await tester.tap(row('B'));
+    await tester.pumpAndSettle();
+    expect(first.currentState, same(editor));
+    expect(focus.hasPrimaryFocus, false);
+    expect(TickerMode.valuesOf(first.currentContext!).enabled, false);
+    expect(find.byWidgetPredicate((w) => w is Input), findsOneWidget);
+    await tester.tap(row('A'));
+    await tester.pumpAndSettle();
+    expect(first.currentState!.text, 'draft edited');
+    expect(TickerMode.valuesOf(first.currentContext!).enabled, true);
+  });
+
+  testWidgets('外部模型不重复通知，不存在值和删除当前页只显示回退，不回写或绑定表单', (tester) async {
+    final model = ValueNotifier<String?>('missing');
+    addTearDown(model.dispose);
+    final changes = <String?>[];
+    final form = GlobalKey<FormState>();
+    Widget scene(List<String> values) => host(
+      Form(
+        key: form,
+        model: {'unrelated': 'original'},
+        child: FormItem(
+          prop: 'unrelated',
+          child: Tabs<String>(
+            modelValue: model,
+            onChanged: changes.add,
+            tabs: [
+              for (final v in values)
+                TabItem(
+                  value: v,
+                  label: v,
+                  child: Div(child: 'page $v'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(scene(['a', 'b']));
+    expect(tester.widget<Div>(row('a')).selected, true);
+    expect(model.value, 'missing');
+    expect(changes, isEmpty);
+    expect(form.currentState!.fields, isEmpty);
+    model.value = 'b';
+    await tester.pumpAndSettle();
+    expect(changes, ['b']);
+    expect(tester.widget<Div>(row('b')).selected, true);
+    await tester.pumpWidget(scene(['a']));
+    await tester.pumpAndSettle();
+    expect(model.value, 'b');
+    expect(changes, ['b']);
+    expect(tester.widget<Div>(row('a')).selected, true);
+    await tester.pumpWidget(scene([]));
+    await tester.pumpAndSettle();
+    expect(find.byType(Tabs<String>), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('无效外部值只在用户显式激活回退项后写回，重复点击不产生重复通知', (tester) async {
+    final model = ValueNotifier<int?>(99);
+    final changed = <int?>[];
+    addTearDown(model.dispose);
+    await tester.pumpWidget(
+      host(
+        Tabs<int>(
+          modelValue: model,
+          onChanged: changed.add,
+          tabs: const [
+            TabItem(value: 1, label: 'A'),
+            TabItem(value: 2, label: 'B'),
+          ],
+        ),
+      ),
+    );
+    expect(model.value, 99);
+    expect(tester.widget<Div>(row('A')).selected, isTrue);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(row('A'));
+      await tester.pumpAndSettle();
+    }
+    expect(model.value, 1);
+    expect(changed, [1]);
+    await tester.tap(row('B'));
+    await tester.pumpAndSettle();
+    expect(changed, [1, 2]);
+  });
+
+  testWidgets('窄屏键盘揭示末项，RTL/宽度切换保留焦点且移焦不改变选择', (tester) async {
+    Widget scene(double width) => host(
+      Tabs<int>(
+        autofocus: true,
+        minTabWidth: 90,
+        tabs: [
+          for (var i = 0; i < 6; i++)
+            TabItem(
+              value: i,
+              label: 'Tab $i',
+              disabled: i == 4,
+              child: Div(child: 'page $i'),
+            ),
+        ],
+      ),
+      width: width,
+      direction: .rtl,
+    );
+    await tester.pumpWidget(scene(600));
+    await tester.pumpAndSettle();
+    final node = tester.widget<Div>(row('Tab 0')).focusNode!;
+    await tester.pumpWidget(scene(240));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(row('Tab 0')).focusNode, same(node));
+    expect(node.hasPrimaryFocus, true);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(row('Tab 5')).focusNode!.hasPrimaryFocus, true);
+    expect(row('Tab 5').hitTestable(), findsOneWidget);
+    expect(tester.widget<Div>(row('Tab 0')).selected, true);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(row('Tab 5')).selected, true);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(row('Tab 3')).focusNode!.hasPrimaryFocus, true);
+  });
+
+  testWidgets('关闭保留策略后旧正文释放，禁用页签没有读屏激活动作', (tester) async {
+    final first = GlobalKey<InputState>();
+    await tester.pumpWidget(
+      host(
+        Tabs<int>(
+          keepAlive: false,
+          tabs: [
+            TabItem(
+              value: 1,
+              label: 'A',
+              child: Input(key: first),
+            ),
+            TabItem(value: 2, label: 'B', child: SizedBox(height: 20)),
+            TabItem(value: 3, label: 'C', disabled: true),
+          ],
+        ),
+      ),
+    );
+    expect(first.currentState, isNotNull);
+    await tester.tap(row('B'));
+    await tester.pumpAndSettle();
+    expect(first.currentState, isNull);
+    expect(tester.widget<Div>(row('C')).semantics!.properties.onTap, isNull);
+  });
+
+  testWidgets('无界宽度按页签自然宽度收缩，不要求强制占满', (tester) async {
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: UnconstrainedBox(
+            child: Tabs<int>(
+              tabs: [TabItem(value: 1, label: 'A', child: SizedBox(width: 40, height: 20))],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(row('A')).width, 80);
+    expect(tester.takeException(), isNull);
+  });
+}

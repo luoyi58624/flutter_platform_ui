@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:base_widgets/base_widgets.dart' show Progress;
+import 'package:core_widgets/base_widgets.dart' show Progress;
 import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/painting.dart' as flutter show BoxShadow;

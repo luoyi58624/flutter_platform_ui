@@ -2,7 +2,7 @@
 library;
 
 export 'package:core_widgets/widgets.dart' hide Scroll;
-export 'package:base_widgets/base_widgets.dart'
+export 'package:core_widgets/base_widgets.dart'
     show
         AppBar,
         BackButtonBuilder,

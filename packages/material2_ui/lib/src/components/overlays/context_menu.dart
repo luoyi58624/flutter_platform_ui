@@ -1,4 +1,4 @@
-import 'package:base_widgets/base_widgets.dart' as base;
+import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/cores.dart' show PopupTransition;
 
 import '../../theme/icons.dart';
