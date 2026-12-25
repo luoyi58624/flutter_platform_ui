@@ -9,11 +9,12 @@ import 'package:flutter/services.dart';
 
 import '../../../flutter_widgets.dart';
 import '../../foundation/shortcut/shortcut.dart' show Shortcut;
+import '../component/index.dart';
 import '../div/index.dart';
 import '../div/render/div.dart' show RenderDiv, RenderDivStateAccess;
 import '../div/style/cascade/tick.dart' show CascadeTick;
 import '../div/style/dependency_scope.dart' show StyleDependencyScope;
-import '../scroll/index.dart' show Scroll, SliverList, SliverRecyclerController;
+import '../scroll/index.dart' show NoScrollbar, Scroll, SliverList, SliverRecyclerController;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 import '../selection/core/core.dart'
     show

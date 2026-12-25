@@ -2,13 +2,14 @@ import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  tearDown(SelectionGlobalConfig.reset);
-
   testWidgets('内核不安装品牌组件也能布局、全选和清空文档', (tester) async {
-    expect(SelectionGlobalConfig.contextMenuBuilder, isNull);
-    expect(SelectionGlobalConfig.floatingToolbarBuilder, isNull);
-    expect(SelectionGlobalConfig.handleStyleResolver, isNull);
-    expect(SelectionGlobalConfig.magnifierStyleResolver, isNull);
+    const components = Components();
+    expect(components.contextMenuBuilder, isNull);
+    expect(components.floatingToolbarBuilder, isNull);
+    expect(components.selectionHandleStyle, isNull);
+    expect(components.magnifierStyle, isNull);
+    expect(components.scrollbarBuilder, isNull);
+    expect(components.refresherBuilder, isNull);
     final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -21,6 +22,9 @@ void main() {
       ),
     );
     await tester.pump();
+    final context = tester.element(find.byType(DocsSelection));
+    expect(ComponentProvider.maybeOf(context), isNull);
+    expect(ComponentProvider.of(context), same(components));
     controller.selectAll();
     await tester.pump();
     expect(controller.text, 'core');

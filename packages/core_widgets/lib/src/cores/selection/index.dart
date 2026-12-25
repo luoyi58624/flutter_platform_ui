@@ -7,7 +7,7 @@ export 'docs/index.dart' show SelectionController, DocsSelection;
 
 export 'core/boundary.dart' show SelectionBarrier;
 export 'core/host.dart' show SelectionMenuPositioned;
-export 'feedback/global_config.dart' show SelectionGlobalConfig, SelectionMenuBuilder;
-export 'feedback/menu_state.dart' show SelectionMenuType, SelectionMenuState, SelectionMenuGeometry;
+export 'feedback/menu_state.dart'
+    show SelectionMenuBuilder, SelectionMenuType, SelectionMenuState, SelectionMenuGeometry;
 export 'feedback/handle_style.dart' show SelectionHandleStyle, SelectionHandleDirection, SelectionHandleSpec;
 export 'feedback/magnifier_style.dart' show MagnifierStyle;

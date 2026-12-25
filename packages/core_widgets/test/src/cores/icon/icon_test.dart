@@ -5,7 +5,7 @@ import 'package:core_widgets/src/cores/div/icon/engine.dart' show IconEngine;
 import 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../cores/div/support/el_test_app.dart';
+import '../div/support/el_test_app.dart';
 
 void main() {
   const glyph = IconData(0x41, fontFamily: 'Ahem');

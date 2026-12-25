@@ -87,7 +87,7 @@ const SelectionHandle(direction: .right, style: MaterialSelectionHandleStyle.ios
 
 独立句柄只绘制图形。选区负责拖动和至少 44 × 44 的触摸热区。单个文档用 `showHandles: false` 关闭句柄，编辑器用 `enabledSelectionHandles: false`。
 
-独立的 `Magnifier` 默认采用平台镜框。安装 `Material2Ui` 后，文档拖选和编辑器拖选通过 `SelectionGlobalConfig.magnifierStyleResolver` 复用相同外观。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
+独立的 `Magnifier` 默认采用平台镜框。使用 `M2Components` 后，文档拖选和编辑器拖选通过 `magnifierStyle` 复用相同外观。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
 
 独立使用时可以用 `style` 指定 `const MaterialMagnifierStyle.android()` 或 `const MaterialMagnifierStyle.ios()`，不受平台预设限制。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
 
@@ -106,14 +106,16 @@ final actions = FloatingToolbar(
 
 ## 定制文档与编辑器的选区浮层
 
-文档和编辑器共用 `SelectionGlobalConfig`。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不要求继承指定组件，也不需要自己创建第二个 Overlay。
+文档和编辑器读取最近的 `ComponentProvider`。跨文档选区使用起手位置的预设。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
 
-在 `runApp` 之前设置。Core 默认不安装反馈；如果需要 Material 2 默认值，先调用 `Material2Ui.install()`，再覆盖某一项。以下示例的按钮和菜单来自 `package:material2_ui/material2_ui.dart`：
+Core 默认不安装反馈。需要 Material 2 默认值时继承 `M2Components`，通过 `Material2Root(components: const ReadingComponents(), child: app)` 安装。以下示例使用 `package:material2_ui/material2_ui.dart`：
 
 ```dart
-SelectionGlobalConfig.contextMenuBuilder = (context, state) {
-  // 可以直接返回任意 Widget，这里复用宿主的锚点和视口避让。
-  return SelectionMenuPositioned(
+class ReadingComponents extends M2Components {
+  const ReadingComponents();
+
+  @override
+  SelectionMenuBuilder? get contextMenuBuilder => (context, state) => SelectionMenuPositioned(
     state: state,
     builder: (context, placement) => Button(
       disabled: !state.canCopy,
@@ -124,21 +126,22 @@ SelectionGlobalConfig.contextMenuBuilder = (context, state) {
       child: '复制',
     ),
   );
-};
 
-SelectionGlobalConfig.floatingToolbarBuilder = (context, state) =>
-    MaterialSelectionMenus.toolbarWith(
-      state,
-      builder: (_, items, {required isAbove}) =>
-          FloatingToolbar(items: items, isAbove: isAbove),
-    );
+  @override
+  SelectionMenuBuilder? get floatingToolbarBuilder => (context, state) =>
+      MaterialSelectionMenus.toolbarWith(
+        state,
+        builder: (_, items, {required isAbove}) =>
+            FloatingToolbar(items: items, isAbove: isAbove),
+      );
+}
 ```
 
 直接返回 `Center`、`Stack` 等 Widget 可以完全自定义布局。`state.geometry` 提供锚点、视口和句柄避让量。`close()` 只关闭本轮菜单，`clearSelection()` 才清空选区。等待异步操作后先检查 `state.isActive`，不要跨选区缓存命令。`canPaste` 仅表示允许尝试粘贴。
 
 关闭右键菜单可以设置单个文档的 `contextMenuEnabled: false` 或编辑器的 `enabledContextMenu: false`。两个回调可以独立置空，不影响普通 `ContextMenu`。`isAbove` 表示已计算出的工具条方向，不是定位输入。
 
-设置 `SelectionGlobalConfig.handleStyleResolver = (_) => const ReadingHandles();` 即可自定义句柄。`anchor` 是句柄中与文本端点底部重合的位置，`stemLength` 是当前行高。下面只显示选区两端的方形句柄，不显示光标句柄：
+在预设中覆写 `SelectionHandleStyle? get selectionHandleStyle => const ReadingHandles();` 即可自定义句柄。`anchor` 是句柄中与文本端点底部重合的位置，`stemLength` 是当前行高。下面只显示选区两端的方形句柄，不显示光标句柄：
 
 ```dart
 class ReadingHandles extends SelectionHandleStyle {
@@ -161,9 +164,9 @@ class ReadingHandles extends SelectionHandleStyle {
 }
 ```
 
-将 `SelectionGlobalConfig.handleStyleResolver` 或 `SelectionGlobalConfig.magnifierStyleResolver` 设为 `null` 可停用相应反馈，保留高亮和复制能力。
+让 `selectionHandleStyle` 或 `magnifierStyle` 返回 `null` 可停用相应反馈，保留高亮和复制能力。
 
-自定义镜框时继承 `MagnifierStyle`，并设置 `SelectionGlobalConfig.magnifierStyleResolver = (_) => const ReadingLens();`。选区先用 `size` 计算位置和遮挡，再把相对采样点和动画透明度交给 `build`。不需要自行插入浮层或跟踪手指。
+自定义镜框时继承 `MagnifierStyle`，并覆写 `MagnifierStyle? get magnifierStyle => const ReadingLens();`。选区先用 `size` 计算位置和遮挡，再把相对采样点和动画透明度交给 `build`。不需要自行插入浮层或跟踪手指。
 
 ```dart
 class ReadingLens extends MagnifierStyle {

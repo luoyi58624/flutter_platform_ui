@@ -13,10 +13,10 @@ import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, IgnorePoin
 import '../../../../flutter_widgets.dart';
 import '../../../foundation/platform.dart' show PlatformFamily;
 import '../../../foundation/viewport_bounds.dart';
+import '../../component/index.dart';
 import '../../div/index.dart' hide Animation;
 import '../../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import '../../stack/index.dart' show Stack, Positioned;
-import '../feedback/global_config.dart';
 import '../feedback/handle_style.dart';
 import '../feedback/magnifier_style.dart';
 import '../feedback/menu_state.dart';
@@ -36,8 +36,7 @@ bool get mobileSelectionPlatform => PlatformFamily.current != .desktop;
 /// 只在 Widget 层解析。context 来自起手根，用于将该根主题带入浮层。
 typedef SelectionFeedback = ({
   BuildContext context,
-  SelectionHandleStyle? handleStyle,
-  MagnifierStyle? lensStyle,
+  Components components,
   bool? handles,
   bool? toolbar,
   bool magnifier,
@@ -81,11 +80,12 @@ class _SelectionHostState extends State<SelectionHost> {
   final _bodyKey = GlobalKey();
   Object get _group => widget.tapRegionGroupId ?? _bodyKey;
   SelectionSession get session => widget.session!;
-  SelectionHandleStyle? _handleStyle;
-  MagnifierStyle? _lensStyle;
+  Components _components = const Components();
   SelectionFeedback? get look => widget.feedback?.call();
+  // 文档可跨多个作用域共用宿主。先选起手根，再读取成员，不能用外层实现补齐 null。
+  Components get components => look?.components ?? _components;
   bool get _menuEnabled =>
-      widget.visibility.contextMenu && look?.menu != false && SelectionGlobalConfig.contextMenuBuilder != null;
+      widget.visibility.contextMenu && look?.menu != false && components.contextMenuBuilder != null;
   bool get _allowed =>
       mounted &&
       _inTree &&
@@ -98,13 +98,11 @@ class _SelectionHostState extends State<SelectionHost> {
   bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
   bool get _showByDefault => mobileSelectionPlatform || session.backend.supportsCaret;
   MagnifierStyle? get magnifierStyle =>
-      widget.visibility.magnifier && look?.magnifier != false ? (look == null ? _lensStyle : look!.lensStyle) : null;
-  SelectionMenuBuilder? get toolbar => widget.visibility.toolbar && (look?.toolbar ?? _showByDefault)
-      ? SelectionGlobalConfig.floatingToolbarBuilder
-      : null;
-  SelectionHandleStyle? get handleStyle => widget.visibility.handles && (look?.handles ?? _showByDefault)
-      ? (look == null ? _handleStyle : look!.handleStyle)
-      : null;
+      widget.visibility.magnifier && look?.magnifier != false ? components.magnifierStyle : null;
+  SelectionMenuBuilder? get toolbar =>
+      widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
+  SelectionHandleStyle? get handleStyle =>
+      widget.visibility.handles && (look?.handles ?? _showByDefault) ? components.selectionHandleStyle : null;
   bool get _toolbarVisible =>
       _mobile &&
       toolbar != null &&
@@ -149,8 +147,7 @@ class _SelectionHostState extends State<SelectionHost> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _handleStyle = SelectionGlobalConfig.handleStyleResolver?.call(context);
-    _lensStyle = SelectionGlobalConfig.magnifierStyleResolver?.call(context);
+    _components = ComponentProvider.of(context);
     _permitted = SelectionChromeSlotHost.allows(context);
     _usingOverlay = Overlay.maybeOf(context) != null;
     _invalidate();

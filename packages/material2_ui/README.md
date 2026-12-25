@@ -6,7 +6,6 @@
 import 'package:material2_ui/material2_ui.dart';
 
 void main() {
-  Material2Ui.install();
   runApp(WidgetsApp(
     color: const Color(0xffffffff),
     builder: (_, _) => Material2Root(
@@ -16,10 +15,31 @@ void main() {
 }
 ```
 
-- `Material2Root` 用普通 Div 提供基础色和局部变量，支持 `theme` 与 `style`，不会注册组件。
-- Button、Card、Input、ContextMenu、PopupMenu、Dropdown、Scroll 复用下层行为并设置默认值。Popup 从 Core 转导，Form、Menu 等从 Base 转导。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
-- `Material2Ui.install()` 只填尚未设置的四项选区实现。安装后可置空个别回调；重复安装不会覆盖。`uninstall()` 仅移除仍由本包提供的默认实现。
+- `Material2Root` 用 Div 提供基础色和局部变量，支持 `theme` 与 `style`。组件预设优先采用 `components` 参数，其次沿用外层预设，根部缺省为 `const M2Components()`。
+- Button、Card、Input、ContextMenu、PopupMenu、Dropdown 复用下层行为并设置默认值。Scroll 和 Popup 从 Core 转导，Form、Menu 等从 Base 转导。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
+- 不想改变应用样式时，直接使用 `ComponentProvider(components: const M2Components(), child: app)`。不需要在启动或测试前后注册、重置全局回调。
 - `MaterialSelectionMenus.items(context, state)` 提供标准命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - `MaterialSelectionHandleStyle.android/ios` 与 `MaterialMagnifierStyle.android/ios` 提供平台外观。`Scroll` 的显式刷新器优先于平台默认值。
 
 系统分享、打开外部链接和 Android 文本处理只在本层发起；可用性取决于目标平台与宿主插件。
+
+## 局部关闭可选能力
+
+```dart
+class ReaderComponents extends M2Components {
+  const ReaderComponents();
+
+  @override
+  MagnifierStyle? get magnifierStyle => null;
+
+  @override
+  ScrollbarBuilder? get scrollbarBuilder => null;
+}
+
+Widget reader(Widget child) => ComponentProvider(
+  components: const ReaderComponents(),
+  child: child,
+);
+```
+
+这样只关闭该子树的放大镜和默认滚动条，其他实现仍由 M2 提供。单个列表还可指定 `scrollbar: const M2Scrollbar()`。

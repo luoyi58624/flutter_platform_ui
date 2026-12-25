@@ -112,7 +112,11 @@ void main() {
     );
     final scrollable = tester.widget<Scrollable>(find.byType(Scrollable));
     expect(controller.hasClients, isTrue);
-    expect(scrollable.scrollBehavior, same(behavior));
+    expect(scrollable.scrollBehavior!.dragDevices, behavior.dragDevices);
+    expect(
+      scrollable.scrollBehavior!.getPlatform(tester.element(find.byType(Scrollable))),
+      behavior.getPlatform(tester.element(find.byType(Scrollable))),
+    );
     expect(scrollable.dragStartBehavior, DragStartBehavior.down);
     expect(scrollable.restorationId, 'scroll-position');
     expect(scrollable.semanticChildCount, 2);

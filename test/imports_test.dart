@@ -46,6 +46,14 @@ void main() {
   });
 
   test('widgets 入口包含内核，Material 复用同一套独立组件', () {
+    expect(
+      (material.Scroll, material.Components, material.ComponentProvider),
+      (core.Scroll, core.Components, core.ComponentProvider),
+    );
+    expect(
+      (material.Icon, material.ThemeType, material.Tokens, material.PlatformIcons),
+      (core.Icon, core.ThemeType, core.Tokens, core.PlatformIcons),
+    );
     expect((widgets.Stack, widgets.Positioned), (core.Stack, core.Positioned));
     expect((material.Stack, material.Positioned), (core.Stack, core.Positioned));
     expect((widgets.Div, widgets.Scroll, widgets.Style), (core.Div, core.Scroll, core.Style));
@@ -168,7 +176,7 @@ void main() {
   test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
     const prefix = 'package:core_widgets/';
     final lib = Directory('packages/core_widgets/lib').absolute.uri;
-    final iconWidget = lib.resolve('src/widgets/icon.dart');
+    final iconWidget = lib.resolve('src/cores/icon/icon.dart');
     final visited = <Uri>{};
 
     // 按引用文件解析相对路径，允许内核自己的 div/icon/，同时防止通过聚合入口绕回组件。
@@ -179,7 +187,6 @@ void main() {
         final path = match[1]!;
         final target = path.startsWith(prefix) ? lib.resolve(path.substring(prefix.length)) : file.resolve(path);
         if (target.scheme != 'file') continue;
-        if (target == iconWidget) fail('$file → $target');
         visit(target);
       }
     }
@@ -188,7 +195,11 @@ void main() {
     final widgetDir = lib.resolve('src/widgets/').path;
     expect(visited.where((file) => file.path.startsWith(widgetDir)), isEmpty);
     expect(visited, isNot(contains(lib.resolve('widgets.dart'))));
+    expect(visited, contains(iconWidget));
+    visited.clear();
     visit(lib.resolve('src/widgets/text.dart'));
+    expect(visited, isNot(contains(iconWidget)));
+    expect(visited, isNot(contains(lib.resolve('src/cores/icon/loader.dart'))));
   });
 
   test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
@@ -211,8 +222,8 @@ void main() {
         final inBase = isBase(file.absolute.uri);
         if (name == 'core_widgets') {
           final code = source.replaceAll(RegExp(r'//[^\n]*'), '');
-          if (RegExp(r'\b(ComponentProvider|Components|Tokens|Material2Ui|PlatformIcons)\b').hasMatch(code)) {
-            errors.add('${file.path}: 底层不应读取外观预设');
+          if (RegExp(r'\b(SelectionGlobalConfig|Material2Ui|M2Components|Material2Root)\b').hasMatch(code)) {
+            errors.add('${file.path}: 底层不应读取静态或品牌预设');
           }
           if (!inBase && RegExp(r'\b(class|typedef)\s+(Button|Card)\b').hasMatch(code)) {
             errors.add('${file.path}: Button 和 Card 只在基础组件层定义');

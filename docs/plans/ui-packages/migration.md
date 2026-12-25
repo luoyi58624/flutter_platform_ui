@@ -4,6 +4,8 @@
 
 ## 实施记录
 
+**后续变更**：拆包时的静态选区注册已由 `ComponentProvider` 和 `M2Components` 替代。主题变量与平台图标均已归入 Core，见[现行架构](README.md)。
+
 **当前结构**：基础组件已合入 `core_widgets/lib/src/base_widgets/`，独立入口为 `package:core_widgets/base_widgets.dart`。组件测试随迁至 `core_widgets/test/src/base_widgets/`，表格存储等依赖由 `core_widgets` 声明。下表和原计划中的三包依赖关系记录首次拆包时的状态。
 
 `refactor` 分支：`f5a83c4` 分离包身份与依赖，`750e927` 迁入生产模块及示例，`7133010` 迁移测试和架构门禁。`6927dc9` 仅作为盘点基线，不是可构建的旧版本。下文勾选代表已落实的责任，并不表示按原顺序逐条提交。未勾选项见下列差异。

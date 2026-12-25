@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' show MenuItem, MenuStyle;
 import 'package:core_widgets/cores.dart';
 
-import '../../theme/token.dart';
 import 'shared.dart';
 
 part 'desktop.dart';

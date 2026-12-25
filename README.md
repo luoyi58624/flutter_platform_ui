@@ -7,8 +7,8 @@ Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不
 | 应用开发 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | 成品入口、主题、平台图标、菜单过渡、四项选区反馈和刷新器 |
 | 实现另一套设计 | [`package:core_widgets/base_widgets.dart`](packages/core_widgets/lib/src/base_widgets/README.md) | Button、Card、Form、Input、Menu、PopupBubble、导航和数据控件 |
 | 仅使用扩展 | [`package:core_widgets/extensions.dart`](packages/core_widgets/lib/extensions.dart) | 轴向、明暗、颜色、坐标、尺寸和样式扩展 |
-| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | Div、事件、Stack、Positioned、Scroll、Popup、Image、Editable 和选区协议 |
-| 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | 包含内核和 ModelValue、Icon、PageView、Text、TouchAction |
+| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | ComponentProvider、Icon、Div、事件、Stack、Positioned、Scroll、Popup、Image、Editable 和选区协议 |
+| 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | 包含内核和 ModelValue、PageView、Text、TouchAction |
 
 ```text
 example → material2_ui → core_widgets
@@ -22,7 +22,6 @@ example → material2_ui → core_widgets
 import 'package:material2_ui/material2_ui.dart';
 
 void main() {
-  Material2Ui.install();
   runApp(WidgetsApp(
     color: const Color(0xffffffff),
     builder: (_, _) => const Material2Root(
@@ -41,15 +40,15 @@ class OverlayHost extends StatelessWidget {
 }
 ```
 
-已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。只用内核时不必调用安装方法。
+已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。`Material2Root` 默认提供 `M2Components`。只需要组件实现、不需要根样式时，用 `ComponentProvider(components: const M2Components(), child: app)`。
 [自定义右键菜单与工具条](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)只需要 `context` 和 `state`。
 
 ## 旧代码如何迁移
 
 - 移除 `pubspec.yaml` 中的 `base_widgets` 依赖，改为依赖 `core_widgets`（路径 `packages/core_widgets`）。基础组件统一从 `package:core_widgets/base_widgets.dart` 导入。
 - `cores.dart` 和 `widgets.dart` 不转导基础组件。需要无样式的 `Button`、`Card` 等时显式导入 `base_widgets.dart`；使用 Material 成品的应用无需修改导入。
-- `Components`、`ComponentProvider` 不再参与构建。局部配色使用 `Div.style`；组件用实例参数提供图标、样式、过渡和 builder。
-- `SelectionGlobalConfig` 只管理选区。普通菜单与下拉面板不是全局可变配置。应用可在安装后单独替换或关闭某个反馈。
+- 删除启动时的 `Material2Ui.install()` 和 `SelectionGlobalConfig` 静态赋值。继承 `M2Components` 覆写需要的 getter，传给 `Material2Root(components: ...)`。最近的预设整份生效，返回 null 只关闭对应功能。
+- 单个列表的 `scrollbar`、`refresher` 优先于预设。仅用内核时，除 `onRefresh` 外还需显式传入刷新器或提供预设。未注入反馈不影响选区高亮、复制和正常滚动。
 - 测试探针集中在 [core_widgets/test/testing.dart](packages/core_widgets/test/testing.dart)，根工程的回归测试通过 [test/support/ui.dart](test/support/ui.dart) 使用。不要跨包导入 `lib/src`。
 
 ## 开发与验证

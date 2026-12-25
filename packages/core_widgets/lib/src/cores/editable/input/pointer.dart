@@ -41,7 +41,11 @@ extension _Pointer on EditableState {
       clearOnTapOutside: false,
       clearOnEsc: false,
       longPressHaptics: mobileSelectionPlatform,
-      enableContextMenu: _interactive && enabledContextMenu && !_useNativeContextMenu,
+      enableContextMenu:
+          _interactive &&
+          enabledContextMenu &&
+          !_useNativeContextMenu &&
+          ComponentProvider.of(context).contextMenuBuilder != null,
       useNativeContextMenu: _useNativeContextMenu,
       enableInteractiveSelection: _interactive,
       placeCaretOutsideRangeOnMouseDown: !mobileSelectionPlatform,

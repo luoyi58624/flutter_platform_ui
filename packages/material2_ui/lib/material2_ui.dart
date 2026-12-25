@@ -1,7 +1,7 @@
 /// 面向应用的 Material 2 控件、视图与选区反馈。
 library;
 
-export 'package:core_widgets/widgets.dart' hide Scroll;
+export 'package:core_widgets/widgets.dart';
 export 'package:core_widgets/base_widgets.dart'
     show
         AppBar,
@@ -142,18 +142,15 @@ export 'package:core_widgets/base_widgets.dart'
 
 export 'src/components/forms/input.dart' show Input;
 export 'src/components/overlays/dropdown.dart' show Dropdown;
-export 'src/theme/theme.dart' show ThemeType, LevelType, ComponentVariant;
-export 'src/theme/token.dart' show Tokens, TokenExt;
-export 'src/theme/icons.dart' show PlatformIcons;
 export 'src/selection/floating_toolbar/index.dart'
     show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
 export 'src/selection/magnifier/index.dart' show Magnifier, MagnifierState, MaterialMagnifierStyle;
 export 'src/selection/handles/index.dart' show SelectionHandle, MaterialSelectionHandleStyle;
 export 'src/scroll/refresh/ios.dart' show IosRefresher;
 export 'src/scroll/refresh/android.dart' show AndroidRefresher;
-export 'src/app/setup.dart' show Material2Ui;
+export 'src/app/components.dart' show M2Components;
 export 'src/app/root.dart' show Material2Root;
-export 'src/scroll/scroll.dart' show Scroll;
+export 'src/scroll/scrollbar.dart' show M2Scrollbar;
 export 'src/components/basic/button.dart' show Button;
 export 'src/components/basic/card.dart' show Card;
 export 'src/components/overlays/context_menu.dart' show ContextMenu, PopupMenu;

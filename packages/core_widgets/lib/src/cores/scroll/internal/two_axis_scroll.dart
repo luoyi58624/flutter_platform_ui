@@ -7,8 +7,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../../../flutter_widgets.dart';
+import '../../component/index.dart';
 import '../../div/index.dart' show Div, Style, Event;
 import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
+import '../scrollbar.dart';
 import '../viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
 
 /// 用横纵两个滚动偏移构建唯一视口。
@@ -33,6 +35,7 @@ class TwoAxisScroll extends StatefulWidget {
     this.verticalController,
     this.physics,
     this.scrollbars = true,
+    this.scrollbar,
     this.viewportPlacesScrollbars = false,
     this.viewportDecorator,
     required TwoAxisViewportBuilder this.viewportBuilder,
@@ -48,6 +51,7 @@ class TwoAxisScroll extends StatefulWidget {
     this.verticalController,
     this.physics,
     this.scrollbars = true,
+    this.scrollbar,
     required double Function(double viewportWidth) this.contentWidth,
     this.widthListenable,
     this.scrollCacheExtent,
@@ -65,8 +69,11 @@ class TwoAxisScroll extends StatefulWidget {
   /// 两个方向共用的滚动物理，缺省读取环境 ScrollConfiguration。
   final ScrollPhysics? physics;
 
-  /// 是否在视口边缘安装两条平台滚动条。
+  /// 是否允许安装滚动条，关闭时不读取组件预设。
   final bool scrollbars;
+
+  /// 两个方向共用的滚动条策略，未指定时使用最近的组件预设。
+  final Scrollbar? scrollbar;
 
   /// 两条滚动条是否交给视口自己摆放。
   ///
@@ -108,6 +115,7 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
   final _verticalPointers = ScrollHostPointers();
   final _verticalBar = _ScrollbarLink();
   final _horizontalBar = _ScrollbarLink();
+  final _viewKey = GlobalKey();
 
   @override
   void initState() {
@@ -180,8 +188,12 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
   Widget build(BuildContext context) {
     final behavior = ScrollConfiguration.of(context);
     final physics = ScrollHostPhysics(parent: widget.physics);
+    final bar = widget.scrollbars
+        ? widget.scrollbar ?? ComponentProvider.of(context).scrollbarBuilder?.call(context)
+        : null;
     final placed = widget.viewportBuilder != null && widget.viewportPlacesScrollbars;
     Widget scroll = TwoDimensionalScrollable(
+      key: _viewKey,
       horizontalDetails: ScrollableDetails.horizontal(controller: _horizontal, physics: physics),
       verticalDetails: ScrollableDetails.vertical(controller: _vertical, physics: physics),
       viewportBuilder: (context, verticalOffset, horizontalOffset) {
@@ -202,14 +214,16 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
         content = _TwoAxisScrollScope(
           vertical: (_verticalBar, _vertical),
           horizontal: (_horizontalBar, _horizontal),
-          enabled: widget.scrollbars && placed,
+          scrollbar: placed ? bar : null,
           // 视口里的内容继续使用外面的滚动配置。
           child: ScrollConfiguration(behavior: behavior, child: content),
         );
         return content;
       },
     );
-    if (placed) scroll = NotificationListener<Notification>(onNotification: _relayToScrollbar, child: scroll);
+    if (placed && bar != null) {
+      scroll = NotificationListener<Notification>(onNotification: _relayToScrollbar, child: scroll);
+    }
     // 两条滚动条都由这里安装，内部的官方 Scrollable 不再按滚动配置各自再装一条。
     scroll = ScrollConfiguration(behavior: behavior.copyWith(scrollbars: false), child: scroll);
     scroll = Div(
@@ -223,11 +237,10 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
       ),
       child: scroll,
     );
-    if (!widget.scrollbars || placed) return scroll;
+    if (bar == null || placed) return scroll;
     // 两个方向的滚动通知都从视口外发出，层数相同，滚动条按方向区分。
-    // 滚动条由当前 ScrollConfiguration 的 buildScrollbar 按平台提供。
-    scroll = behavior.buildScrollbar(context, scroll, ScrollableDetails.vertical(controller: _vertical));
-    return behavior.buildScrollbar(context, scroll, ScrollableDetails.horizontal(controller: _horizontal));
+    scroll = bar.build(context, scroll, ScrollableDetails.vertical(controller: _vertical));
+    return bar.build(context, scroll, ScrollableDetails.horizontal(controller: _horizontal));
   }
 
   void _down(int pointer, Offset position) {
@@ -256,17 +269,17 @@ class _TwoAxisScrollScope extends InheritedWidget {
   const _TwoAxisScrollScope({
     required this.vertical,
     required this.horizontal,
-    required this.enabled,
+    required this.scrollbar,
     required super.child,
   });
 
   final (_ScrollbarLink, ScrollController) vertical;
   final (_ScrollbarLink, ScrollController) horizontal;
-  final bool enabled;
+  final Scrollbar? scrollbar;
 
   @override
   bool updateShouldNotify(_TwoAxisScrollScope oldWidget) =>
-      enabled != oldWidget.enabled || vertical != oldWidget.vertical || horizontal != oldWidget.horizontal;
+      scrollbar != oldWidget.scrollbar || vertical != oldWidget.vertical || horizontal != oldWidget.horizontal;
 }
 
 /// 由视口摆放的滚动条，见 [TwoAxisScroll.viewportPlacesScrollbars]。
@@ -283,10 +296,13 @@ class TwoAxisScrollbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_TwoAxisScrollScope>();
-    if (scope == null || !scope.enabled) return const Div(style: Style(width: 0, height: 0));
+    final scrollbar = scope?.scrollbar;
+    if (scope == null || scrollbar == null || scrollbar is NoScrollbar) {
+      return const Div(style: Style(width: 0, height: 0));
+    }
     final vertical = axis == Axis.vertical;
     final (link, controller) = vertical ? scope.vertical : scope.horizontal;
-    final bar = ScrollConfiguration.of(context).buildScrollbar(
+    final bar = scrollbar.build(
       context,
       Div(
         key: link.key,

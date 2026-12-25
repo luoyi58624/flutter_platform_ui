@@ -1,5 +1,5 @@
-import 'package:core_widgets/cores.dart';
-
+import '../../../flutter_widgets.dart' show Color;
+import '../div/style/context.dart' show StyleContext;
 import 'theme.dart' show ThemeType;
 
 /// 组件预设和局部 Style.vars 共用的变量键。语义色直接以 [ThemeType] 为键。

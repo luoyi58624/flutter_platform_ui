@@ -1,6 +1,6 @@
 # 滚动宿主与共用策略
 
-`Scroll` 的三种构造共用 Flutter 的 `Scrollable`。单个正文用 `Scroll.single`，多个常驻子项用 `Scroll`，长列表、网格或固定头部用 `Scroll.sliver`。三种构造都可通过 `onRefresh` 开启下拉刷新。
+`Scroll` 的三种构造共用 Flutter 的 `Scrollable`。单个正文用 `Scroll.single`，多个常驻子项用 `Scroll`，长列表、网格或固定头部用 `Scroll.sliver`。三种构造都支持 `scrollbar`、`refresher` 和 `onRefresh`。
 
 例如，在弹窗里限制正文的最大高度。父级允许收缩时，短内容只占实际高度，内容加上内边距超过 320 才需要滚动：
 
@@ -16,7 +16,7 @@ Div(
 
 `Scroll.single` 解除正文的主轴约束，保留交叉轴约束。父级指定固定尺寸时，视口仍服从该尺寸。纵向滚动时不要在正文的 `Column` 中用 `Expanded` 分配剩余高度，因为正文没有有限的高度上限。横向滚动则设置 `scrollDirection: Axis.horizontal`。
 
-内核导入 `package:core_widgets/cores.dart`。示例中如需 `Text` 或 `PageView`，改用 `package:core_widgets/widgets.dart` 即可。设置 `onRefresh` 即可启用刷新，不要求安装设计系统。应用导入 `package:material2_ui/material2_ui.dart` 时，成品 `Scroll` 默认按列表的滚动平台选择刷新器：Android 和 Fuchsia 使用悬浮式 `AndroidRefresher`，其他平台使用让位式 `IosRefresher`。传入 `refresher` 可覆盖单个列表的选择。自定义构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
+只有同时提供 `onRefresh` 和刷新器才启用刷新。单个列表显式传入的 `refresher` 优先，否则读取 `ComponentProvider.of(context).refresherBuilder`。仅导入 `package:core_widgets/cores.dart` 时可显式传入 `const Refresher()`。使用 `M2Components` 时，Android 和 Fuchsia 默认使用悬浮式 `AndroidRefresher`，其他平台使用让位式 `IosRefresher`。构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
 
 需要主动刷新时，将 `RefreshController` 传给 `refreshController`。控制器只转发 `show()` 和 `close()`，任务与动画由列表持有。刷新期间更换控制器不会重启任务，新控制器调用 `show()` 会得到同一个 Future。
 
@@ -38,7 +38,7 @@ Div(
 | [`internal/smooth_pointer_scroll.dart`](internal/smooth_pointer_scroll.dart) | 平滑滚轮动画、连续输入与触控板判定 |
 | [`sliver/list.dart`](sliver/list.dart)、[`sliver/grid.dart`](sliver/grid.dart)、[`sliver/masonry.dart`](sliver/masonry.dart) | 列表、网格与瀑布流 |
 
-`Scroll` 将 `scrollBehavior` 传给 Flutter 的 `ScrollView`。滚动条由当前的 `ScrollBehavior` 提供；自定义滚动条时可用 `ScrollConfiguration.of(context).copyWith(scrollbars: false)` 关闭默认滚动条。
+`Scroll` 与 `TwoAxisScroll` 优先采用实例的 `scrollbar`，否则使用最近预设的 `scrollbarBuilder`。未提供时不安装滚动条；可用 `scrollbar: const NoScrollbar()` 单独关闭。双轴容器和多行编辑器也支持 `scrollbars: false`。输入、物理和越界效果仍由 `ScrollBehavior` 控制，宿主仅关闭本层自动安装的系统滚动条。
 
 `Scroll` 通过标准 `ScrollController` 适配器共享真实滚动位置。虚拟列表与网格使用 `SliverList` 和 `SliverGrid`。双轴内容不嵌套两个滚动容器：包内的 `TwoAxisScroll` 让一个视口同时读取横纵两个滚动位置，表格用它按两个方向各自只挂载可见内容，编辑器用 `TwoAxisScroll.sliver` 让纵向 Sliver 按内容宽度排版、横向只平移画面。
 
@@ -66,7 +66,7 @@ Div(
 
 ## 刷新距离
 
-内核默认使用 `const Refresher()`，指示器悬浮在正文上方。下拉时箭头朝下，达到 72 逻辑像素时翻转朝上，回拉到阈值以内会翻回。松手时仍达到阈值才触发刷新，等待任务期间显示旋转圆弧，结束后自动收起。Material 的 `Scroll` 可显式传入 `refresher: const Refresher()` 使用这套外观，见[下拉刷新示例](../../../../../../example/lib/src/pages/refresh.dart)。示例通过当前列表的 `scrollBehavior.dragDevices` 额外允许鼠标拖动，不改变全局滚动配置。
+显式传入 `refresher: const Refresher()` 时，指示器悬浮在正文上方。下拉时箭头朝下，达到 72 逻辑像素时翻转朝上，回拉到阈值以内会翻回。松手时仍达到阈值才触发刷新，等待任务期间显示旋转圆弧，结束后自动收起。见[下拉刷新示例](../../../../../../example/lib/src/pages/refresh.dart)。示例通过当前列表的 `scrollBehavior.dragDevices` 额外允许鼠标拖动，不改变全局滚动配置。
 
 每种 `Refresher` 独立声明触发距离 `triggerExtent`、刷新停靠距离 `refreshingExtent` 和最大拉距 `maxPullExtent`，宿主不根据指示器 Widget 的尺寸推断阈值。第三方指示器可继承 `Refresher` 并覆写 `buildIndicator`，以 `snapshot.progress` 和 `snapshot.status` 驱动视觉。需要正文让位时显式调用 `super(movesContent: true)`。
 

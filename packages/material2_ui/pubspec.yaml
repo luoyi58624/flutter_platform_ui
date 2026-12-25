@@ -12,7 +12,6 @@ dependencies:
     sdk: flutter
   core_widgets:
     path: ../core_widgets
-  el_annotation: ^0.0.1
   url_launcher: ^6.3.3
 
 dev_dependencies:

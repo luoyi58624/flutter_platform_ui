@@ -1246,6 +1246,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     final Widget scroll = softWrap
         ? Scroll.sliver(
             controller: _vertical,
+            // 外层负责整个编辑区域的滚动条。
+            scrollbar: const NoScrollbar(),
             physics: scrollPhysics,
             scrollCacheExtent: cache,
             shrinkWrap: config.inlineRules.isNotEmpty,
@@ -1336,18 +1338,16 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Widget _buildInteractionHost(Widget editorRoot, SelectionSessionPolicy policy, Color handleColor) {
     // 多行滚动条固定覆盖整个根视图；正文、附属槽位和 padding 都在它里面。
     // 外层普通指针供默认滚动条继承，正文命中时仍由内部文本光标接管。
-    if (!_buffer.singleLine && scrollbars) {
-      final behavior = ScrollConfiguration.of(context);
-      final vertical = behavior.buildScrollbar(context, editorRoot, ScrollableDetails.vertical(controller: _vertical));
+    final bar = !_buffer.singleLine && scrollbars
+        ? ComponentProvider.of(context).scrollbarBuilder?.call(context)
+        : null;
+    if (bar != null) {
+      final vertical = bar.build(context, editorRoot, ScrollableDetails.vertical(controller: _vertical));
       Widget bars = identical(vertical, editorRoot)
           ? editorRoot
           : KeyedSubtree(key: _verticalScrollbarKey, child: vertical);
       if (!softWrap) {
-        final horizontal = behavior.buildScrollbar(
-          context,
-          bars,
-          ScrollableDetails.horizontal(controller: _horizontal),
-        );
+        final horizontal = bar.build(context, bars, ScrollableDetails.horizontal(controller: _horizontal));
         if (!identical(horizontal, bars)) bars = KeyedSubtree(key: _horizontalScrollbarKey, child: horizontal);
       }
       // Painter 命中轨道后才由外层提供普通指针；未命中时正文仍采用文本光标。

@@ -11,6 +11,22 @@ class _DesktopScrollBehavior extends ScrollBehavior {
   TargetPlatform getPlatform(BuildContext context) => TargetPlatform.windows;
 }
 
+class _DesktopScrollbar extends Scrollbar {
+  const _DesktopScrollbar();
+
+  @override
+  Widget build(BuildContext context, Widget child, ScrollableDetails details) =>
+      ScrollConfiguration.of(context).buildScrollbar(context, child, details);
+}
+
+class _DesktopComponents extends Components {
+  const _DesktopComponents();
+
+  @override
+  ScrollbarBuilder get scrollbarBuilder =>
+      (_) => const _DesktopScrollbar();
+}
+
 Widget _host(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
   child: ScrollConfiguration(
@@ -29,7 +45,10 @@ void main() {
       _host(
         ScrollConfiguration(
           behavior: const _DesktopScrollBehavior(),
-          child: Tree(controller: controller, builder: (_, _) => const TestBox(width: 700)),
+          child: ComponentProvider(
+            components: const _DesktopComponents(),
+            child: Tree(controller: controller, builder: (_, _) => const TestBox(width: 700)),
+          ),
         ),
       ),
     );

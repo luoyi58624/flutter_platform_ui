@@ -7,8 +7,6 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
 
 import '../../components/overlays/menu_style.dart';
 import '../../components/overlays/shared.dart';
-import '../../theme/icons.dart';
-import '../../theme/token.dart';
 
 /// 构建移动端选区工具条的内容。用于定制选区工具条的按钮布局。
 ///

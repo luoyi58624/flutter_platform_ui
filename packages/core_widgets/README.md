@@ -4,7 +4,7 @@
 
 - `package:core_widgets/extensions.dart`：只导出轴向、明暗、颜色、坐标、尺寸和样式扩展，不转导 Flutter 类型或组件。
 - `package:core_widgets/cores.dart`：使用内核、基础类型、扩展和过滤后的 Flutter 组件。
-- `package:core_widgets/widgets.dart`：包含上述全部 API，另提供 `ModelValue`、`Icon`、`PageView`、`Text`、`TouchAction` 和 `TouchActionScope`。
+- `package:core_widgets/widgets.dart`：包含上述全部 API，另提供 `ModelValue`、`PageView`、`Text`、`TouchAction` 和 `TouchActionScope`。
 - [`package:core_widgets/base_widgets.dart`](lib/src/base_widgets/README.md)：独立导出无品牌的 Button、Card、Form、Menu、Table 等基础组件。上面三个入口不转导它们；需要 `Style`、`Div` 等类型时再导入 `cores.dart` 或 `widgets.dart`。
 
 ## 模块
@@ -19,7 +19,8 @@
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
 - [Selection](lib/src/cores/selection/README.md)：选区交互、复制、几何、命令有效期及四个可选反馈回调。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
 - [ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 用于组件双向绑定。
-- `src/widgets/` 平铺独立组件：[Icon](lib/src/widgets/icon.dart) 支持字体图标、Iconify 和内联 SVG，[PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
+- [Icon](lib/src/cores/icon/icon.dart) 支持字体图标、Iconify 和内联 SVG。[PlatformIcons](lib/src/cores/icon/icons.dart) 提供桌面和移动图标集，均可从 `cores.dart` 导入。
+- [PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
 
 ```dart
 import 'package:core_widgets/cores.dart';
@@ -27,7 +28,7 @@ import 'package:core_widgets/cores.dart';
 const document = DocsSelection(child: Div(child: '选中这里'));
 ```
 
-`SelectionGlobalConfig` 出厂四项全为空。缺少反馈不关闭文本选择；局部禁用开关优先。静态配置不会主动重建已挂载的组件，建议在应用启动前配置。
+通过 [ComponentProvider](lib/src/cores/component/provider.dart) 为子树提供 [Components](lib/src/cores/component/components.dart)。未安装时 `ComponentProvider.of(context)` 返回 `const Components()`，菜单、浮动工具栏、句柄、放大镜、滚动条和刷新器六项均为 null。最近的预设整份生效，不按字段回退；实例开关优先。没有反馈时仍可选中、复制和滚动。
 [test/testing.dart](test/testing.dart) 仅供工作区回归使用，不从组件入口转导。
 
 ## 快捷键

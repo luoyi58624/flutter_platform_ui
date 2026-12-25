@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base;
-import 'package:core_widgets/cores.dart' show PopupTransition;
+import 'package:core_widgets/cores.dart' show PlatformIcons, PopupTransition;
 
-import '../../theme/icons.dart';
 import 'menu_style.dart';
 import 'transitions.dart';
 

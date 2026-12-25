@@ -20,7 +20,6 @@ import 'src/pages/switch.dart';
 import 'src/pages/tag.dart';
 
 void main() {
-  Material2Ui.install();
   runApp(const MainApp());
 }
 
@@ -43,6 +42,7 @@ class _MainAppState extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     return Material2Root(
+      components: const M2Components(),
       style: const Style(
         onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
         fontFamilyFallback: [

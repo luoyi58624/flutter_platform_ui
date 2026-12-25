@@ -2,6 +2,8 @@
 
 [架构总览](README.md) · [模块归属](modules.md) · [迁移顺序](migration.md)
 
+> **历史方案**：下文记录拆包时的静态配置设计。现在用 `ComponentProvider` 按子树提供选区反馈，见[当前选区 API](../../../packages/core_widgets/lib/src/cores/selection/README.md)。
+
 ## 1. 只共享能力，不共享菜单组件
 
 `DocsSelection` 与 `Editable` 都会走 `SelectionHost`，编辑器还存在直接建立宿主的路径。因此全局入口属于选区公共层，不挂在某一个 Widget 上。`BoxSelection` 继续只做对象框选，不自动获得文本菜单。

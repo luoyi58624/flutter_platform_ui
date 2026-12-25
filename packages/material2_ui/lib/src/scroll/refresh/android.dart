@@ -4,8 +4,6 @@ import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/painting.dart' as flutter show BoxShadow;
 
-import '../../theme/theme.dart' show ThemeType;
-
 /// 将手指拉距换算为卡片行程。
 const double _kDragRate = 0.5;
 

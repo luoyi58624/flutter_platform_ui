@@ -10,7 +10,6 @@ import 'package:flutter/services.dart';
 import '../../div/event/event.dart';
 import '../../scroll/viewport.dart' show ScrollViewport;
 import 'backend.dart';
-import '../feedback/global_config.dart';
 import 'core.dart';
 import 'mouse_capture.dart' if (dart.library.js_interop) 'mouse_capture_web.dart';
 
@@ -540,8 +539,8 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
       return;
     }
     // 自绘菜单在抬起时出现，但外层弹窗可能在按下时就打开，命中可处理区域后先截断右键。
-    if (!_policy.useNativeContextMenu &&
-        (SelectionGlobalConfig.contextMenuBuilder == null || !(hit.menuAllowed ?? _policy.enableContextMenu))) {
+    if (!_policy.useNativeContextMenu && !(hit.menuAllowed ?? _policy.enableContextMenu)) {
+      _secondaryHit = null;
       details.preserveFocus();
       return;
     }

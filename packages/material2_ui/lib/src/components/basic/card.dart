@@ -1,8 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base show Card;
 import 'package:core_widgets/cores.dart';
 
-import '../../theme/token.dart';
-
 /// 卡片只在成品层传递正文所在容器的背景色。
 class Card extends base.Card {
   /// 沿用基础卡片的焦点、选中、禁用和区域语义，仅处理背景色传递。

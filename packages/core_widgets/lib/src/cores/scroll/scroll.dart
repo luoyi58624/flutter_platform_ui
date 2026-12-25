@@ -9,11 +9,13 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../../flutter_widgets.dart';
+import '../component/index.dart';
 import '../div/index.dart' show Div, Event;
 import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
 import 'refresh/refresher.dart';
+import 'scrollbar.dart';
 import 'viewport.dart'
     show
         MultiScrollViewport,
@@ -36,7 +38,7 @@ part 'refresh/internal.dart';
 /// 释放后的惯性同样留在本层。整条链都贴边时由最外层按自身物理处理。
 /// 鼠标滚轮连续输入时保留接收者，停顿满 500ms 才重新命中；移出接收区域立即交接。
 /// 需要折叠头这类先于正文消费位移的效果时，用 NestedScroll 包住本组件。
-/// 三种构造都可通过 [onRefresh] 开启下拉刷新。
+/// 三种构造都支持 [scrollbar] 和 [refresher]，未指定时读取 [ComponentProvider]。
 class Scroll extends StatefulWidget {
   /// 对所有子项进行布局，只绘制与可视窗口相交的子项。
   ///
@@ -46,6 +48,7 @@ class Scroll extends StatefulWidget {
     super.key,
     required List<Widget> this.children,
     this.controller,
+    this.scrollbar,
     this.onRefresh,
     this.refresher,
     this.refreshController,
@@ -83,6 +86,7 @@ class Scroll extends StatefulWidget {
     super.key,
     this.child,
     this.controller,
+    this.scrollbar,
     this.onRefresh,
     this.refresher,
     this.refreshController,
@@ -117,6 +121,7 @@ class Scroll extends StatefulWidget {
     required List<Widget> this.slivers,
     this.center,
     this.controller,
+    this.scrollbar,
     this.onRefresh,
     this.refresher,
     this.refreshController,
@@ -160,14 +165,14 @@ class Scroll extends StatefulWidget {
   /// 外部控制器经内部适配器共享同一个真实位置，保留初始偏移、滚动命令及位置保存配置。
   final ScrollController? controller;
 
+  /// 当前列表的滚动条。缺省时读取预设；[NoScrollbar] 显式关闭。
+  final Scrollbar? scrollbar;
+
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 开启刷新时使用的指示器。显式指定的指示器优先于当前滚动组件的默认策略。
+  /// 显式刷新器优先于预设。缺少刷新器或 [onRefresh] 时不启用下拉刷新。
   final Refresher? refresher;
-
-  /// 在视口内构建缺省刷新器。上层滚动组件可按 ScrollBehavior 选择外观。
-  Refresher buildDefaultRefresher(BuildContext context) => const Refresher();
 
   /// 用于程序化触发刷新或收起刷新指示器。
   final RefreshController? refreshController;
@@ -239,17 +244,39 @@ class Scroll extends StatefulWidget {
   @override
   State<Scroll> createState() => _ScrollState();
 
-  Widget _buildScrollView(BuildContext context, ScrollHostController activeController, ScrollHostPointers pointers) {
+  Widget _buildScrollView(
+    BuildContext context,
+    ScrollHostController activeController,
+    ScrollHostPointers pointers,
+    Key viewKey,
+  ) {
     final effectivePrimary =
         primary ?? (controller == null && PrimaryScrollController.shouldInherit(context, scrollDirection));
     final userController = effectivePrimary ? PrimaryScrollController.maybeOf(context) : controller;
     activeController.bind(userController);
 
+    final behavior = scrollBehavior ?? ScrollConfiguration.of(context);
+    final bar = scrollbar ?? ComponentProvider.of(context).scrollbarBuilder?.call(context);
     Widget scrollable = _HostScrollView(
+      key: viewKey,
       scroll: this,
       controller: activeController,
+      // 只关本层自动安装的滚动条，不改变嵌套列表的配置。
+      scrollBehavior: behavior.copyWith(scrollbars: false),
+      refresherBuilder: onRefresh != null && refresher == null ? ComponentProvider.of(context).refresherBuilder : null,
       physics: ScrollHostPhysics(parent: physics ?? (primary == true ? const AlwaysScrollableScrollPhysics() : null)),
     );
+    if (bar != null) {
+      scrollable = bar.build(
+        context,
+        scrollable,
+        ScrollableDetails(
+          direction: getAxisDirectionFromAxisReverseAndDirectionality(context, scrollDirection, reverse),
+          controller: activeController,
+          decorationClipBehavior: clipBehavior,
+        ),
+      );
+    }
     if (effectivePrimary && userController != null) {
       scrollable = PrimaryScrollController.none(child: scrollable);
     }
@@ -270,9 +297,11 @@ class Scroll extends StatefulWidget {
 class _ScrollState extends State<Scroll> {
   final _host = ScrollHostController();
   final _pointers = ScrollHostPointers();
+  // 切换预设时滚动条可能增减包装层，保留正文、位置与刷新会话。
+  final _viewKey = GlobalKey();
 
   @override
-  Widget build(BuildContext context) => widget._buildScrollView(context, _host, _pointers);
+  Widget build(BuildContext context) => widget._buildScrollView(context, _host, _pointers, _viewKey);
 
   @override
   void dispose() {
@@ -283,34 +312,42 @@ class _ScrollState extends State<Scroll> {
 
 // 让官方 ScrollView 负责键盘、恢复、语义和滚动配置，只替换视口与位置接入。
 class _HostScrollView extends ScrollView {
-  _HostScrollView({required this.scroll, required super.controller, required super.physics})
-    : super(
-        primary: false,
-        scrollDirection: scroll.scrollDirection,
-        reverse: scroll.reverse,
-        shrinkWrap: scroll.shrinkWrap,
-        scrollCacheExtent: scroll.scrollCacheExtent,
-        clipBehavior: scroll.clipBehavior,
-        scrollBehavior: scroll.scrollBehavior,
-        dragStartBehavior: scroll.dragStartBehavior,
-        keyboardDismissBehavior: scroll.keyboardDismissBehavior,
-        restorationId: scroll.restorationId,
-        semanticChildCount: scroll.semanticChildCount ?? scroll.children?.length,
-        hitTestBehavior: scroll.hitTestBehavior,
-        anchor: scroll.anchor,
-        center: scroll.center,
-        paintOrder: scroll.paintOrder,
-      );
+  _HostScrollView({
+    required super.key,
+    required this.scroll,
+    required this.refresherBuilder,
+    required super.controller,
+    required super.physics,
+    required super.scrollBehavior,
+  }) : super(
+         primary: false,
+         scrollDirection: scroll.scrollDirection,
+         reverse: scroll.reverse,
+         shrinkWrap: scroll.shrinkWrap,
+         scrollCacheExtent: scroll.scrollCacheExtent,
+         clipBehavior: scroll.clipBehavior,
+         dragStartBehavior: scroll.dragStartBehavior,
+         keyboardDismissBehavior: scroll.keyboardDismissBehavior,
+         restorationId: scroll.restorationId,
+         semanticChildCount: scroll.semanticChildCount ?? scroll.children?.length,
+         hitTestBehavior: scroll.hitTestBehavior,
+         anchor: scroll.anchor,
+         center: scroll.center,
+         paintOrder: scroll.paintOrder,
+       );
 
   final Scroll scroll;
+  final RefresherBuilder? refresherBuilder;
 
   _ScrollRefresh? get _refresh {
     final onRefresh = scroll.onRefresh;
-    if (onRefresh == null) return null;
+    final explicit = scroll.refresher;
+    final builder = refresherBuilder;
+    if (onRefresh == null || (explicit == null && builder == null)) return null;
     return _ScrollRefresh(
       onRefresh: onRefresh,
       controller: scroll.refreshController,
-      refresherBuilder: (context) => scroll.refresher ?? scroll.buildDefaultRefresher(context),
+      refresherBuilder: explicit == null ? builder! : (_) => explicit,
     );
   }
 

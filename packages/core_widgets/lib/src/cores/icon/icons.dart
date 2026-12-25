@@ -1,6 +1,7 @@
-import 'package:core_widgets/widgets.dart';
+import '../../foundation/platform.dart' show PlatformFamily;
+import 'icon.dart' show Icon;
 
-/// Material 2 的通用图标集。
+/// 桌面端和移动端共用的平台图标集。
 ///
 /// 返回 `IconData` 或 `Icon`，可直接传给按钮或 `Div.child`，无需再包装。
 /// 基础控件的内置标记使用内联 SVG，跟随所在控件的 iconSize 和 iconColor，不依赖网络。

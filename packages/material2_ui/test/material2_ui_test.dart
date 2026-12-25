@@ -1,28 +1,47 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-void main() {
-  tearDown(() {
-    Material2Ui.uninstall();
-    SelectionGlobalConfig.reset();
-  });
+class _NoToolbar extends M2Components {
+  const _NoToolbar();
 
-  test('导入不注册；安装保留已有实现，重复调用不覆盖显式关闭的菜单', () {
-    expect(SelectionGlobalConfig.contextMenuBuilder, isNull);
-    Widget custom(BuildContext context, SelectionMenuState state) => Div();
-    SelectionGlobalConfig.contextMenuBuilder = custom;
-    Material2Ui.install();
-    expect(SelectionGlobalConfig.contextMenuBuilder, same(custom));
-    expect(SelectionGlobalConfig.floatingToolbarBuilder, isNotNull);
-    expect(SelectionGlobalConfig.handleStyleResolver, isNotNull);
-    expect(SelectionGlobalConfig.magnifierStyleResolver, isNotNull);
-    SelectionGlobalConfig.floatingToolbarBuilder = null;
-    Material2Ui.install();
-    expect(SelectionGlobalConfig.floatingToolbarBuilder, isNull);
-    Material2Ui.uninstall();
-    expect(SelectionGlobalConfig.contextMenuBuilder, same(custom));
-    expect(SelectionGlobalConfig.handleStyleResolver, isNull);
-  });
+  @override
+  SelectionMenuBuilder? get floatingToolbarBuilder => null;
+}
+
+void main() {
+  testWidgets('根预设、子树覆写与空预设互不影响，显式 null 不回退', (tester) async {
+    final seen = <Components>[];
+    Widget read() => Builder(
+      builder: (context) {
+        seen.add(ComponentProvider.of(context));
+        return const SizedBox.shrink();
+      },
+    );
+    await tester.pumpWidget(
+      Column(
+        children: [
+          read(),
+          Material2Root(child: read()),
+          Material2Root(components: const _NoToolbar(), child: read()),
+          ComponentProvider(
+            components: const Components(),
+            child: Material2Root(child: read()),
+          ),
+        ],
+      ),
+    );
+    expect(seen, const [Components(), M2Components(), _NoToolbar(), Components()]);
+    final m2 = seen[1];
+    expect(m2.contextMenuBuilder, MaterialSelectionMenus.contextMenu);
+    expect(m2.floatingToolbarBuilder, MaterialSelectionMenus.toolbar);
+    expect(m2.selectionHandleStyle, isNotNull);
+    expect(m2.magnifierStyle, isNotNull);
+    expect(m2.scrollbarBuilder, isNotNull);
+    expect(m2.refresherBuilder, isNotNull);
+    expect(seen[2].floatingToolbarBuilder, isNull);
+    expect(seen[2].contextMenuBuilder, m2.contextMenuBuilder);
+    expect(seen.last.selectionHandleStyle, isNull);
+  }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('成品入口提供输入框预设，局部样式和多行配置直接送到底层', (tester) async {
     const local = Style(padding: EdgeInsets.all(7));

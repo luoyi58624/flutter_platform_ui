@@ -15,15 +15,15 @@
 
 | 层 | 服务对象 | 负责 | 不负责 |
 | --- | --- | --- | --- |
-| Core（`cores.dart`、`widgets.dart`） | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、Popup 浮层、选择、编辑、文本与图像参与、选区协议 | 按钮、表单、对话框、菜单、品牌配色和平台外观 |
+| Core（`cores.dart`、`widgets.dart`） | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、Popup 浮层、选择、编辑、文本与图像参与、组件预设、主题变量与图标 | 按钮、表单、对话框、菜单和平台反馈实现 |
 | Base（`base_widgets.dart`） | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
-| `material2_ui` | 使用组件的应用开发者 | 成品组件、主题、图标、交互外观、四项选区反馈、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
+| `material2_ui` | 使用组件的应用开发者 | 成品组件、根样式、四项选区反馈、滚动条、刷新器、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
 
 ## 2. 依赖图与仓库布局
 
-实线表示编译期依赖，虚线表示应用启动时的配置写入。**内核只调用自己定义的协议，不导入回调的实现包。**
+实线表示编译期依赖，虚线表示按子树提供的组件实现。**内核只调用自己定义的协议，不导入实现包。**
 
 ```mermaid
 flowchart TD
@@ -36,7 +36,7 @@ flowchart TD
   Material --> Core
   Other --> Core
   Core --> Flutter["Flutter SDK / 必要的底层依赖"]
-  Material -.->|显式安装四个回调| Config["SelectionGlobalConfig（定义在 core_widgets）"]
+  Material -.->|提供 M2Components| Config["ComponentProvider（定义在 core_widgets）"]
   Core --- Config
 ```
 
@@ -64,15 +64,15 @@ flowchart TD
 - 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件位于 `packages/core_widgets/lib/src/base_widgets/`，仅通过公开入口使用内核，内核不反向依赖它们。
 - 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
-- 不引入共同的 `Components`、`CoreComponents` 或全局样式注册表。`SelectionGlobalConfig` 是针对选区宿主的四个扩展点，不是整个组件库的服务定位器。
+- `ComponentProvider` 只向子树提供可选的选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。没有预设时，选区和滚动本身仍可使用。
 
 ## 3. 公开面和定制方式
 
 | 入口 | 目标公开面 | 限制 |
 | --- | --- | --- |
 | `package:core_widgets/extensions.dart` | 轴向、明暗、颜色、坐标、尺寸和样式扩展 | 只导出扩展，不转导被扩展的类型 |
-| `package:core_widgets/cores.dart` | 转导 `extensions.dart`，提供视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
-| `package:core_widgets/widgets.dart` | 转导 `cores.dart`，另提供 ModelValue、Icon、PageView、Text、TouchAction 和 TouchActionScope | 无需同时导入两个入口 |
+| `package:core_widgets/cores.dart` | 转导 `extensions.dart`，提供组件预设、Icon、视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
+| `package:core_widgets/widgets.dart` | 转导 `cores.dart`，另提供 ModelValue、PageView、Text、TouchAction 和 TouchActionScope | 无需同时导入两个入口 |
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:core_widgets/base_widgets.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
@@ -88,11 +88,11 @@ flowchart LR
   D --> F["Element / RenderObject"]
 ```
 
-1. **基础组件自己执行行为。** 例如基础按钮持有禁用、键盘激活和读屏操作，外层不再套第二个点击识别器。表单、分组和弹层可以有局部状态作用域；禁止的是用 Provider 分发组件实现或外观，不是禁止 Flutter 的焦点、媒体、方向和状态继承。
+1. **基础组件自己执行行为。** 例如基础按钮持有禁用、键盘激活和读屏操作，外层不再套第二个点击识别器。表单、分组和弹层可以有局部状态作用域；基础控件不依赖预设来决定自身外观。
 2. **品牌层显式传参。** 默认布局约束 → Material 组件默认值 → 调用者的实例覆盖；状态变体由同一套样式规则解析。`style`、`builder`、图标插槽、`transition` 和装饰回调只在需要时开放。样式合并不应改变权限、可用性或抢占事件。
-3. **样式和行为分开迁移。** `Style.vars`、`Style.onSelection`、响应式和暗色机制留在 Core；品牌颜色表、语义配色、大小档位、图标映射移到 Material。Base 不通过 `TokenExt` 或全局静态配置偷偷恢复旧的样式注入。必要的中性布局常量留在组件内。
+3. **样式和行为分开。** `Style.vars`、`Style.onSelection`、响应式和暗色机制留在 Core。主题类型和颜色变量在 `cores/component/`，图标与平台映射在 `cores/icon/`。Material 在根部应用默认样式，Base 不依赖全局样式注册。
 4. **不要求每个控件都有一层空包装。** Material 有外观或交互差异才封装；纯行为类型按需转导。应用只需导入品牌入口。
-5. **兼容入口有期限。** 旧的根组件入口已移除。确有需要才保留只转导新实现的短期入口，列出弃用窗口；不恢复 `ComponentProvider`，不让底层为了兼容而依赖上层。
+5. **兼容入口有期限。** 旧的根组件入口已移除。确有需要才保留只转导新实现的短期入口，列出弃用窗口；不让底层为了兼容而依赖上层。
 
 ## 4. 最容易放错的边界
 
@@ -102,8 +102,8 @@ flowchart LR
 | `Popup` / 选区浮层 | Core 提供无外观的 Popup；选区保留独立宿主，两者共享 ViewportBounds。Base 继续转导原 Popup API，并提供气泡面板和通知过渡。 |
 | `ContextMenu` / 选区右键菜单 | 通用触发器和菜单行为在 Base；将选区命令映射成菜单项、决定样式和过渡的是 Material。 |
 | `FloatingToolbar` / 句柄 / 放大镜 | 具体成品全部在 Material。Core 只保留几何契约、拖动和采样计算；不保留平台画笔或品牌默认值。 |
-| `Progress` / 下拉刷新 | Progress、刷新状态机和默认 `Refresher` 在 Core；Base 转导进度类型；平台刷新器与主题色在 Material。 |
-| `Icon` / `PlatformIcons` | 字形、SVG、行内排版在 Core；返回、更多、展开等图标含义和具体资源由 Material 提供给 Base 的实例插槽。 |
+| `Scroll` / 滚动条 / 下拉刷新 | 宿主、控制器和刷新状态机在 Core；具体滚动条和平台刷新器由实例参数或组件预设提供。下拉刷新还需传入 `onRefresh`。 |
+| `Icon` / `PlatformIcons` | 字形、SVG、行内排版和平台图标集在 Core；Material 选择图标传给 Base 的实例插槽。 |
 
 ## 5. 开工前决策
 

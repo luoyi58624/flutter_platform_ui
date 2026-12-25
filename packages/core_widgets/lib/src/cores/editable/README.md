@@ -82,6 +82,6 @@ Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，�
   圆角轮廓工具保留在 `../selection/core/selection_path.dart`，由内核
   `selectionRadius` getter 控制，缺省为 0；不从 `Style` 读取。绘制不管理选择会话。
 
-`enabledSelectionHandles`、`enabledMagnifier`、`enabledSelectionToolbar` 和 `enabledContextMenu` 分别控制反馈。反馈由 `SelectionGlobalConfig` 的可选回调构建，见 [共用反馈控件](../selection/README.md#独立使用反馈控件)。
+`enabledSelectionHandles`、`enabledMagnifier`、`enabledSelectionToolbar` 和 `enabledContextMenu` 分别控制反馈。反馈由最近的 `ComponentProvider` 提供，见 [共用反馈控件](../selection/README.md#独立使用反馈控件)。
 
 对应测试位于 [编辑器测试](../../../../../../test/src/cores/editable/) 的 `selection`、`input` 和 `caret` 目录。

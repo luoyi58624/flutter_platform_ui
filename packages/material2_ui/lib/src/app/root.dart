@@ -1,10 +1,13 @@
 import 'package:core_widgets/cores.dart';
 
-import '../theme/token.dart';
+import 'components.dart';
 
-/// 提供根样式和基础颜色。仅使用 Div 的样式继承，不负责安装选区或分派组件。
+/// 提供根样式和组件预设。未指定时沿用祖先的预设，最外层默认使用 [M2Components]。
 class Material2Root extends StatelessWidget {
-  const Material2Root({super.key, this.style, this.theme, required this.child});
+  const Material2Root({super.key, this.style, this.theme, this.components, required this.child});
+
+  /// 覆写整份组件预设。传入 const Components() 可只保留根样式。
+  final Components? components;
 
   /// 局部覆盖默认值，暗色和选区样式按照 Style.merge 合并。
   final Style? style;
@@ -30,5 +33,8 @@ class Material2Root extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Div(style: _colors(_base.merge(theme).merge(style)), child: child);
+  Widget build(BuildContext context) => ComponentProvider(
+    components: components ?? ComponentProvider.maybeOf(context) ?? const M2Components(),
+    child: Div(style: _colors(_base.merge(theme).merge(style)), child: child),
+  );
 }

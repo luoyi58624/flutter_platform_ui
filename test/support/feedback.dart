@@ -12,33 +12,48 @@ class FeedbackProbe {
       (_) => MaterialMenuStyle.resolve();
 }
 
-class ProbeScope extends InheritedTheme {
-  const ProbeScope({super.key, required this.components, required super.child});
+class ProbeScope extends StatelessWidget {
+  const ProbeScope({super.key, required this.components, required this.child});
   final FeedbackProbe components;
+  final Widget child;
 
-  static FeedbackProbe of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ProbeScope>()?.components ?? const FeedbackProbe();
-
-  @override
-  bool updateShouldNotify(ProbeScope oldWidget) => components != oldWidget.components;
+  static FeedbackProbe of(BuildContext context) => (ComponentProvider.of(context) as _ProbeComponents).probe;
 
   @override
-  Widget wrap(BuildContext context, Widget child) => ProbeScope(components: components, child: child);
+  Widget build(BuildContext context) => ComponentProvider(components: _ProbeComponents(components), child: child);
+}
 
-  static void install() {
-    SelectionGlobalConfig.handleStyleResolver = (context) => of(context).selectionHandleStyle;
-    SelectionGlobalConfig.magnifierStyleResolver = (context) => of(context).magnifierStyle;
-    SelectionGlobalConfig.floatingToolbarBuilder = (context, state) {
-      final builder = of(context).floatingToolbarBuilder;
-      return builder == null ? const SizedBox.shrink() : MaterialSelectionMenus.toolbarWith(state, builder: builder);
-    };
-    SelectionGlobalConfig.contextMenuBuilder = (context, state) => SelectionMenuPositioned(
-      state: state,
-      builder: (context, placement) => Menu(
-        items: MaterialSelectionMenus.items(context, state),
-        style: of(context).menuStyleBuilder?.call(context) ?? const MenuStyle(),
-        onClose: state.close,
-      ),
-    );
+/// 旧探针定制的是 M2 菜单行；通过真实的组件作用域适配选区菜单契约。
+class _ProbeComponents extends M2Components {
+  const _ProbeComponents(this.probe);
+  final FeedbackProbe probe;
+
+  @override
+  bool operator ==(Object other) => other is _ProbeComponents && probe == other.probe;
+
+  @override
+  int get hashCode => probe.hashCode;
+
+  @override
+  SelectionHandleStyle? get selectionHandleStyle => probe.selectionHandleStyle;
+
+  @override
+  MagnifierStyle? get magnifierStyle => probe.magnifierStyle;
+
+  @override
+  SelectionMenuBuilder? get floatingToolbarBuilder {
+    final builder = probe.floatingToolbarBuilder;
+    return builder == null ? null : (context, state) => MaterialSelectionMenus.toolbarWith(state, builder: builder);
   }
+
+  @override
+  SelectionMenuBuilder get contextMenuBuilder =>
+      (context, state) => SelectionMenuPositioned(
+        state: state,
+        builder: (context, placement) => Menu(
+          items: MaterialSelectionMenus.items(context, state),
+          style: probe.menuStyleBuilder?.call(context) ?? const MenuStyle(),
+          onClose: state.close,
+        ),
+      );
 }

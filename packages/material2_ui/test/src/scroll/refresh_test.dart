@@ -64,15 +64,18 @@ void main() {
       final task = Completer<void>();
       var calls = 0;
       const row = ValueKey('content');
-      Widget page(RefreshController controller) => Directionality(
-        textDirection: .ltr,
-        child: Scroll(
-          refreshController: controller,
-          onRefresh: () {
-            calls++;
-            return task.future;
-          },
-          children: const [SizedBox(key: row, height: 900)],
+      Widget page(RefreshController controller) => ComponentProvider(
+        components: const M2Components(),
+        child: Directionality(
+          textDirection: .ltr,
+          child: Scroll(
+            refreshController: controller,
+            onRefresh: () {
+              calls++;
+              return task.future;
+            },
+            children: const [SizedBox(key: row, height: 900)],
+          ),
         ),
       );
 

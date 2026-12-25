@@ -29,8 +29,7 @@ class _Commands implements SelectionMenuState {
   late final Widget content = Builder(
     key: ObjectKey(this),
     builder: (context) =>
-        (toolbar ? host.toolbar : SelectionGlobalConfig.contextMenuBuilder)?.call(context, this) ??
-        const SizedBox.shrink(),
+        (toolbar ? host.toolbar : host.components.contextMenuBuilder)?.call(context, this) ?? const SizedBox.shrink(),
   );
 
   /// 仅更新锚点时复用本轮菜单，不让系统命令、正文或菜单内容重建。

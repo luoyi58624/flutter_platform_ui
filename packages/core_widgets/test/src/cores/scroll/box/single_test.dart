@@ -175,12 +175,13 @@ void main() {
     expect(controller.position.maxScrollExtent, 0);
   });
 
-  testWidgets('默认刷新器到 72 时箭头翻转，回拉恢复，松手才开始旋转且正文不让位', (tester) async {
+  testWidgets('显式箭头刷新器到 72 时翻转，回拉恢复，松手才开始旋转且正文不让位', (tester) async {
     var calls = 0;
     final task = Completer<void>();
     await tester.pumpWidget(
       host(
         Scroll.single(
+          refresher: const Refresher(),
           onRefresh: () {
             calls++;
             return task.future;
