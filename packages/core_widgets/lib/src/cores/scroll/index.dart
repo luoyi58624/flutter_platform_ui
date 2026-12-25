@@ -1,7 +1,7 @@
 library;
 
 export 'scroll.dart' show Scroll, RefreshController;
-export 'scrollbar.dart' show Scrollbar, ScrollbarBuilder, NoScrollbar;
+export 'scrollbar.dart' show Scrollbar, ScrollbarBuilder, ScrollbarTrackTap, NoScrollbar;
 
 export 'internal/two_axis_scroll.dart' show TwoAxisScroll, TwoAxisScrollbar;
 export 'position.dart' show ScrollHostPosition;

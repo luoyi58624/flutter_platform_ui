@@ -20,10 +20,37 @@ Div(
 
 需要主动刷新时，将 `RefreshController` 传给 `refreshController`。控制器只转发 `show()` 和 `close()`，任务与动画由列表持有。刷新期间更换控制器不会重启任务，新控制器调用 `show()` 会得到同一个 Future。
 
+## 滚动条
+
+`scrollbar` 和 `refresher` 一样是列表的配置，不需要额外包裹 Widget 或创建控制器。下面的例子只依赖 `package:core_widgets/cores.dart`：
+
+```dart
+Scroll(
+  scrollbar: const Scrollbar(
+    alwaysVisible: true,
+    thickness: 6,
+    activeThickness: 9,
+    trackTap: .jump,
+  ),
+  refresher: const Refresher(),
+  onRefresh: reload,
+  children: rows,
+)
+```
+
+- 显式的 `scrollbar` 优先于最近的 `Components.scrollbarBuilder`。两者都没有时不安装；在已有预设的局部使用 `const NoScrollbar()` 可单独关闭。双轴容器与多行编辑器也可指定 `scrollbars: false`。
+- 默认滚动或悬停时出现，离开后延迟淡出。设置 `alwaysVisible: true` 后只要有可滚动范围就常驻。设置 `interactive: false` 只显示进度，不拦截正文输入。
+- 点击轨道默认向该方向翻动 80% 视口（`.page`）；`.jump` 让滑块中心对齐点击处并可接着拖动；`.none` 只允许拖动滑块。滑块直接移动所属轴，不会接力给外层列表或拉出刷新器。
+- `ScrollBehavior` 仍控制输入、物理和越界效果；宿主只关闭本层的系统自动滚动条。普通 Flutter 列表不受影响。
+
+## 实现位置
+
 | 路径 | 职责 |
 | --- | --- |
 | [`index.dart`](index.dart) | 滚动组件的公共导出 |
 | [`scroll.dart`](scroll.dart) | `Scroll` 宿主、视口分发与 `RefreshController` |
+| [`scrollbar.dart`](scrollbar.dart) | 悬浮滚动条配置、轨道点击方式和禁用策略 |
+| [`scrollbar/view.dart`](scrollbar/view.dart)、[`painter.dart`](scrollbar/painter.dart)、[`drag.dart`](scrollbar/drag.dart) | 每轴显隐和指针事件、绘制与命中、滑块拖动活动 |
 | [`box/base.dart`](box/base.dart) | 盒视口共用的滚动范围、刷新间隙、裁剪和目标定位 |
 | [`box/single.dart`](box/single.dart) | 单正文视口的自适应布局、固有尺寸与绘制偏移 |
 | [`box/multi.dart`](box/multi.dart) | 对所有子项进行布局，只绘制与可视窗口相交的子项 |
@@ -37,8 +64,6 @@ Div(
 | `nested/` | `NestedScroll`、协作协议与输入来源 |
 | [`internal/smooth_pointer_scroll.dart`](internal/smooth_pointer_scroll.dart) | 平滑滚轮动画、连续输入与触控板判定 |
 | [`sliver/list.dart`](sliver/list.dart)、[`sliver/grid.dart`](sliver/grid.dart)、[`sliver/masonry.dart`](sliver/masonry.dart) | 列表、网格与瀑布流 |
-
-`Scroll` 与 `TwoAxisScroll` 优先采用实例的 `scrollbar`，否则使用最近预设的 `scrollbarBuilder`。未提供时不安装滚动条；可用 `scrollbar: const NoScrollbar()` 单独关闭。双轴容器和多行编辑器也支持 `scrollbars: false`。输入、物理和越界效果仍由 `ScrollBehavior` 控制，宿主仅关闭本层自动安装的系统滚动条。
 
 `Scroll` 通过标准 `ScrollController` 适配器共享真实滚动位置。虚拟列表与网格使用 `SliverList` 和 `SliverGrid`。双轴内容不嵌套两个滚动容器：包内的 `TwoAxisScroll` 让一个视口同时读取横纵两个滚动位置，表格用它按两个方向各自只挂载可见内容，编辑器用 `TwoAxisScroll.sliver` 让纵向 Sliver 按内容宽度排版、横向只平移画面。
 

@@ -31,7 +31,26 @@ class M2Components extends Components {
   @override
   RefresherBuilder? get refresherBuilder => _refresher;
 
-  static Scrollbar _scrollbar(BuildContext context) => const M2Scrollbar();
+  /// 桌面悬停加宽；Android 只提示滚动进度，iOS 可拖动但不拦截轨道上的正文。
+  static Scrollbar _scrollbar(BuildContext context) {
+    // 此时宿主尚未构建 Scrollable，向上查找会误用外层嵌套列表的行为。
+    final host = context.widget;
+    final local = host is Scroll ? host.scrollBehavior : null;
+    final behavior = local ?? ScrollConfiguration.of(context);
+    return switch (behavior.getPlatform(context)) {
+      .android || .fuchsia => const M2Scrollbar(thickness: 4, radius: 0, interactive: false),
+      .iOS => const M2Scrollbar(
+        thickness: 3,
+        activeThickness: 8,
+        minThumbLength: 36,
+        mainAxisMargin: 3,
+        crossAxisMargin: 3,
+        trackTap: .none,
+        fadeDelay: Duration(milliseconds: 1200),
+      ),
+      _ => const M2Scrollbar(activeThickness: 8),
+    };
+  }
 
   /// 刷新器在视口中构建，优先使用当前列表指定的滚动平台。
   static Refresher _refresher(BuildContext context) {

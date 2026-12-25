@@ -17,6 +17,22 @@ void main() {
   final list = find.byType(Scroll);
   final scrollable = find.descendant(of: list, matching: find.byType(Scrollable));
 
+  testWidgets('点击示例轨道并拖回顶部，正文位置同步但不会触发刷新', (tester) async {
+    await open(tester);
+    final position = tester.state<ScrollableState>(scrollable).position;
+    final bounds = tester.getRect(list);
+    final track = bounds.centerRight - const Offset(6, 0);
+    final mouse = await tester.startGesture(track, kind: .mouse);
+    await tester.pump();
+    expect(position.pixels, closeTo(position.maxScrollExtent / 2, .1));
+    await mouse.moveTo(bounds.topRight - const Offset(6, 100));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+    await tester.pump(const Duration(seconds: 1));
+    expect(label('已刷新 0 次'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   for (final (kind, platform) in [
     (PointerDeviceKind.touch, TargetPlatform.android),
     (PointerDeviceKind.mouse, TargetPlatform.windows),
