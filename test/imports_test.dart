@@ -24,7 +24,7 @@ void main() {
     'core_widgets': <String>{},
     'base_widgets': {'core_widgets'},
     'material2_ui': {'core_widgets', 'base_widgets'},
-    'benchmarks': {'core_widgets', 'base_widgets', 'material2_ui'},
+    'benchmarks': {'core_widgets', 'material2_ui'},
     'example': {'material2_ui'},
     'flutter_platform_ui': {'core_widgets', 'base_widgets', 'material2_ui'},
   };
