@@ -4,6 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/ui.dart';
 import '../../../support/el_test_app.dart';
 
+/// 从公开入口覆写编辑器根节点，验证样式和构建钩子能一起使用。
+class _CustomEditable extends Editable {
+  const _CustomEditable({required super.style});
+
+  @override
+  _CustomEditableState createState() => _CustomEditableState();
+}
+
+class _CustomEditableState extends EditableState<_CustomEditable> {
+  late Div root;
+
+  @override
+  Div buildDiv(BuildContext context, Widget content) => root = super.buildDiv(context, content);
+}
+
 void main() {
   Future<void> show(WidgetTester tester, Widget child) async {
     await tester.pumpWidget(
@@ -17,6 +32,15 @@ void main() {
   final input = find.byType(Input);
   final number = find.byType(InputNumber);
 
+  testWidgets('自定义编辑器通过 buildDiv 构建根节点，重建时更新 style', (tester) async {
+    for (final color in [Color(0xff336699), Color(0xff996633)]) {
+      await show(tester, _CustomEditable(style: Style(color: color)));
+      final state = tester.state<_CustomEditableState>(find.byType(_CustomEditable));
+      expect(find.byWidget(state.root), findsOneWidget);
+      expect(state.root.style?.color, color);
+    }
+  });
+
   testWidgets('编辑器内嵌按钮保持主焦点，阻止正文定位后选区不变，键盘仍可遍历', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
@@ -29,7 +53,7 @@ void main() {
         focusNode: focus,
         initialText: 'secret',
         maxLine: 1,
-        viewStyle: Style(height: 44),
+        style: Style(height: 44),
         contentBuilder: (_, editable) => Row(
           children: [
             Expanded(child: editable),
@@ -66,9 +90,9 @@ void main() {
   testWidgets('两种输入框与裸 Editable 外观一致，只使用外部传入的样式', (tester) async {
     final root = find.byWidgetPredicate((widget) => widget is Div && widget.focusNode != null);
     for (final style in [null, Style(padding: EdgeInsets.all(12), color: Color(0xff336699))]) {
-      await show(tester, Editable(maxLine: 1, viewStyle: style));
+      await show(tester, Editable(maxLine: 1, style: style));
       final expected = tester.widget<Div>(root).style;
-      for (final field in [Input(viewStyle: style), InputNumber(viewStyle: style)]) {
+      for (final field in [Input(style: style), InputNumber(style: style)]) {
         await show(tester, field);
         expect(tester.widget<Div>(root).style, expected);
         expect(find.byType(Button), findsNothing);

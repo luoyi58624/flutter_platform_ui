@@ -78,7 +78,7 @@ class _EditorPageState extends State<EditorPage> {
                   placeholder: '在这里输入或粘贴文字…',
                   placeholderStyle: const Style(color: Color(0xff8290a6)),
                   caretStyle: const CaretStyle(color: Color(0xff2861dd), width: 2),
-                  viewStyle: const Style(
+                  style: const Style(
                     fontSize: 16,
                     lineHeight: 1.7,
                     padding: EdgeInsets.all(16),

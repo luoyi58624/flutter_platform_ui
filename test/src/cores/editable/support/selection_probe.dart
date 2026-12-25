@@ -4,7 +4,7 @@ import '../../../../support/ui.dart';
 
 class EditingStyle {
   const EditingStyle({
-    this.viewStyle,
+    this.style,
     this.placeholderStyle,
     this.caretStyle,
     this.softWrap = true,
@@ -14,7 +14,7 @@ class EditingStyle {
     this.spanBuilder,
   });
 
-  final Style? viewStyle;
+  final Style? style;
   final Style? placeholderStyle;
   final CaretStyle? caretStyle;
   final bool softWrap;
@@ -33,7 +33,7 @@ class CoreEditor extends Editable {
     super.placeholder,
     super.readOnly,
     super.retainSelectionOnBlur,
-    super.viewStyle,
+    super.style,
     super.placeholderStyle,
     super.caretStyle,
     super.softWrap,
@@ -103,7 +103,7 @@ class EditorProbe {
       placeholder: placeholder,
       readOnly: readOnly,
       retainSelectionOnBlur: retainSelectionOnBlur,
-      viewStyle: style.viewStyle,
+      style: style.style,
       placeholderStyle: style.placeholderStyle,
       caretStyle: style.caretStyle,
       softWrap: softWrap,
@@ -138,7 +138,7 @@ class EditorProbe {
     focusNode: focusNode,
     readOnly: readOnly,
     retainSelectionOnBlur: retainSelectionOnBlur,
-    viewStyle: style.viewStyle,
+    style: style.style,
     placeholderStyle: style.placeholderStyle,
     caretStyle: style.caretStyle,
     minLine: minLine,

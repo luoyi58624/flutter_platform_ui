@@ -372,7 +372,7 @@ void main() {
           tester,
           kind,
           style: EditingStyle(
-            viewStyle: Style(lineHeight: 20 / 14),
+            style: Style(lineHeight: 20 / 14),
             caretStyle: caret,
           ),
         );
@@ -439,7 +439,7 @@ void main() {
           tester,
           kind,
           style: const EditingStyle(
-            viewStyle: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
+            style: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
             caretStyle: CaretStyle(blink: CaretBlink.none),
           ),
         );
@@ -478,7 +478,7 @@ void main() {
               other.focus.dispose();
             });
             const style = EditingStyle(
-              viewStyle: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
+              style: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
               caretStyle: CaretStyle(blink: CaretBlink.none),
             );
             await tester.pumpWidget(
@@ -619,7 +619,7 @@ void main() {
             focusNode: harness.focus,
             maxLine: 1,
             style: EditingStyle(
-              viewStyle: Style(padding: EdgeInsets.symmetric(vertical: 6), lineHeight: 20 / 14),
+              style: Style(padding: EdgeInsets.symmetric(vertical: 6), lineHeight: 20 / 14),
               caretStyle: CaretStyle(height: height),
             ),
           ),

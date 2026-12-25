@@ -1,5 +1,6 @@
 ## 未发布
 
+- **破坏性变更**：`Editable`、`Input`、`Input.textarea` 和 `InputNumber` 的 `viewStyle` 改名为 `style`。自定义 `EditableState` 子类请同步更新 `style` getter，并将 `buildView` 改为 `buildDiv`。
 - `Popup` 内核和过渡协议迁入 `core_widgets`，原有 Base 和 Material 导入保持兼容。`PopupBubble`、`OverlayTransition` 仍由 Base 提供。
 - **破坏性变更**：根工程更名为 `flutter_platform_ui`。应用改用 `material2_ui`；原子控件位于 `base_ui`，视图和交互内核位于 `core_widgets`。
 - 移除组件及外观 Provider。选区通过 `SelectionGlobalConfig` 定制，成品默认实现由 `Material2Ui.install()` 安装。详见 [入口迁移](README.md#旧代码如何迁移)。

@@ -13,7 +13,7 @@ Future<EditorProbe> _mount(
 }) async {
   final probe = EditorProbe(text: '甲乙丙', singleLine: singleLine);
   const style = EditingStyle(
-    viewStyle: Style(fontSize: 20, lineHeight: 1, padding: EdgeInsets.all(12)),
+    style: Style(fontSize: 20, lineHeight: 1, padding: EdgeInsets.all(12)),
     caretStyle: CaretStyle.hidden,
   );
   await tester.pumpWidget(

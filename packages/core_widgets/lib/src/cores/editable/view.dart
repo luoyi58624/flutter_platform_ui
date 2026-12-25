@@ -68,7 +68,7 @@ class Editable extends StatefulWidget {
     super.key,
     this.initialText = '',
     this.inputRules = (maxLength: null, inputFormatters: const []),
-    this.viewStyle,
+    this.style,
     this.placeholder,
     this.trailingText,
     this.placeholderStyle,
@@ -124,8 +124,8 @@ class Editable extends StatefulWidget {
   /// 长度和格式化规则，不限制程序改值；单行模式由 [maxLine] 决定。
   final EditableInputRules inputRules;
 
-  /// 编辑根的普通视图样式；padding 由正文消费，选区颜色沿用样式级联。
-  final Style? viewStyle;
+  /// 编辑器根 [Div] 的样式。正文使用其中的内边距，选区颜色沿用样式级联。
+  final Style? style;
 
   /// 正文为空时的可见占位文字，不进入正文、选区与复制结果。
   final String? placeholder;

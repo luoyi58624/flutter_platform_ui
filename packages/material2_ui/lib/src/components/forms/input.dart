@@ -2,7 +2,7 @@ import 'package:base_ui/base_ui.dart' as base show Input;
 import 'package:core_widgets/cores.dart';
 
 /// Material 2 文本框。输入法、选区、校验和双向绑定均由基础输入组件管理。
-/// 显式提供 viewStyle 或 placeholderStyle 时使用调用方的样式。
+/// 显式提供 [style] 或 [placeholderStyle] 时使用调用方的样式。
 class Input extends base.Input {
   /// 单行输入，支持密码遮蔽。
   const Input({
@@ -12,7 +12,7 @@ class Input extends base.Input {
     super.onChanged,
     super.placeholder,
     super.placeholderStyle = _hint,
-    super.viewStyle = _frame,
+    super.style = _frame,
     super.caretStyle,
     super.focusNode,
     super.readOnly,
@@ -46,7 +46,7 @@ class Input extends base.Input {
     super.onChanged,
     super.placeholder,
     super.placeholderStyle = _hint,
-    super.viewStyle = _frame,
+    super.style = _frame,
     super.caretStyle,
     super.focusNode,
     super.readOnly,

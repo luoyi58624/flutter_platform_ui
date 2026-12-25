@@ -20,7 +20,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 编辑根视图的外观；padding 固定由正文消费，不缩小滚动条的范围。
   @protected
-  Style? get viewStyle => widget.viewStyle;
+  Style? get style => widget.style;
 
   /// 占位文字外观，未声明字段沿用正文。
   @protected
@@ -1028,7 +1028,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 段落方向与对齐不属于 TextStyle，需要单独跟随已提交的段落样式。
   ///
-  /// [context] 位于编辑器根 Div 之内，样式源就是编辑器自己的视图，`style.style` 与祖先级联都由它合并。
+  /// [context] 位于编辑器根 Div 之内，根节点将 [style] 与祖先的样式合并。
   void _bindInherited(BuildContext context) {
     final source = StyleDependencyScope.maybeHostOf(context);
     if (identical(source, _styleSource)) return;
@@ -1049,11 +1049,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 正文样式取自编辑器根 Div 的级联结果。
   ///
-  /// textOptions 只作用于声明它的视图、不向后代继承；`style.style` 没有声明时，
+  /// textOptions 只作用于声明它的视图、不向后代继承；[style] 没有声明时，
   /// 行高分布与基线沿用外层视图的声明，与正文直接读外层视图时一致。
   TextStyle _bodyTextStyle(BuildContext context) {
     final text = Div.of(context).textStyle;
-    if (viewStyle?.textOptions != null) return text;
+    if (style?.textOptions != null) return text;
     final outer = StyleDependencyScope.maybeHostOf(this.context)?.style?.textOptions;
     if (outer == null || (outer.leadingDistribution == null && outer.textBaseline == null)) return text;
     return text.copyWith(
@@ -1163,7 +1163,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 外层构建时对光标色的最佳估计：已解析过就用上一次的结果，首帧按声明与外层视图的文字色推断。
   Color _estimatedCaretColor(BuildContext context) {
     if (_scopeOrNull case final scope?) return scope.config.caretColor;
-    return viewStyle?.color ??
+    return style?.color ??
         StyleDependencyScope.maybeHostOf(context)?.committedResolvedStyle.inheritedText.color ??
         _defaultCaretColor;
   }
@@ -1290,14 +1290,14 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Widget buildContent(BuildContext context, Widget editable) =>
       widget.contentBuilder?.call(context, editable) ?? editable;
 
-  /// 构建承载样式、焦点、事件和语义的编辑根。
+  /// 构建承载 [style]、焦点、事件和语义的根 [Div]。
   ///
   /// [content] 在根视图下挂载后构建，正文和附属布局由此读取实际的根样式。
   @protected
-  Div buildView(BuildContext context, Widget content) {
+  Div buildDiv(BuildContext context, Widget content) {
     return Div(
       focusNode: _focusNode,
-      // 透明命中面保证正文内的空白同样可以定位光标；调用方的 viewStyle 合并在其上。
+      // 透明命中面保证正文内的空白同样可以定位光标；调用方的 style 合并在其上。
       // 输入宿主可把已解析的 padding 交给 editor，保留根的状态与过渡解析。
       style: Style(
         bgColor: const Color(0x00000000),
@@ -1305,7 +1305,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         direction:
             StyleDependencyScope.maybeHostOf(context)?.committedResolvedStyle.inheritedBox.direction ??
             Directionality.of(context),
-      ).merge(viewStyle),
+      ).merge(style),
       disabled: disabled,
       event: _events(),
       semantics: _editorSemantics(_semanticValue),
@@ -1326,7 +1326,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         selectionHandleColor ?? defaultCaretStyle.merge(caretStyle).color ?? _estimatedCaretColor(context);
     final content = Builder(builder: (context) => buildContent(context, buildEditable(context)));
     // 固定正文身份，模式切换时继续沿用已有行与滚动宿主。
-    Widget editorRoot = KeyedSubtree(key: _editorKey, child: buildView(context, content));
+    Widget editorRoot = KeyedSubtree(key: _editorKey, child: buildDiv(context, content));
     // 内嵌清除、密码等按钮本来就在编辑器区域内，无需调用方再额外安装 KeepFocusScope。
     // 使用最终 tapRegion 分组，显式分组和外层共享区域仍遵循原来的优先级。
     editorRoot = KeepFocusScope.wrapEditor(groupId: _tapRegionGroup, editor: _focusNode, child: editorRoot);

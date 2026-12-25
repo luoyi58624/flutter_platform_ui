@@ -19,7 +19,7 @@ void main() {
           title: 'Name',
           width: 140,
           slotBuilder: (_, cell) =>
-              cell.rowKey == 1 ? Input(value: 'draft', focusNode: focus, viewStyle: Style(height: 28)) : cell.value,
+              cell.rowKey == 1 ? Input(value: 'draft', focusNode: focus, style: Style(height: 28)) : cell.value,
         ),
       ],
     );

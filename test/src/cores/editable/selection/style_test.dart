@@ -26,7 +26,7 @@ Future<EditorProbe> _pump(
             selectionExtendToLineEnd: selectionExtendToLineEnd,
             selectionRadius: selectionRadius,
             style: EditingStyle(
-              viewStyle: const Style(fontSize: 16).merge(style.viewStyle),
+              style: const Style(fontSize: 16).merge(style.style),
               placeholderStyle: style.placeholderStyle,
               caretStyle: style.caretStyle,
             ),
@@ -63,7 +63,7 @@ void main() {
           tester,
           text: text,
           style: EditingStyle(
-            viewStyle: Style(direction: direction),
+            style: Style(direction: direction),
             caretStyle: const CaretStyle(width: 4),
           ),
         );
@@ -112,7 +112,7 @@ void main() {
         final editor = await _pump(
           tester,
           text: 'abc אבגד\nאב\nxyz אב',
-          style: EditingStyle(viewStyle: Style(direction: direction)),
+          style: EditingStyle(style: Style(direction: direction)),
           selectionExtendToLineEnd: extend,
           selectionRadius: 1000,
         );
@@ -181,7 +181,7 @@ void main() {
               retainSelectionOnBlur: true,
               selectionExtendToLineEnd: true,
               selectionRadius: 6,
-              style: const EditingStyle(viewStyle: Style(fontSize: 16)),
+              style: const EditingStyle(style: Style(fontSize: 16)),
             ),
           ),
         ),

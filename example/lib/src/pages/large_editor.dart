@@ -81,7 +81,7 @@ class _LargeEditorPageState extends State<LargeEditorPage> {
                 key: _editorKey,
                 focusNode: _focus,
                 initialText: _source,
-                viewStyle: const Style(
+                style: const Style(
                   fontSize: 15,
                   lineHeight: 1.7,
                   padding: EdgeInsets.all(16),
@@ -101,7 +101,7 @@ class _LargeEditorPageState extends State<LargeEditorPage> {
 /// 只用继承接入分段存储：其余构造参数、样式与交互仍交给 [Editable]。
 class SegmentEditable extends Editable {
   /// 创建使用分段文档的编辑视图。
-  const SegmentEditable({super.key, required super.initialText, super.focusNode, super.viewStyle});
+  const SegmentEditable({super.key, required super.initialText, super.focusNode, super.style});
 
   @override
   EditableState createState() => _SegmentEditableState();

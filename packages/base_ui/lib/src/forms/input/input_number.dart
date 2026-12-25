@@ -27,7 +27,7 @@ class const InputNumber({
   super.onAction,
   super.placeholder,
   super.inputConfiguration,
-  super.viewStyle,
+  super.style,
   super.placeholderStyle,
   super.caretStyle,
   super.scrollController,

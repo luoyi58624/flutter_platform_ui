@@ -7,7 +7,7 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
     this.value,
     this.modelValue,
     this.onChanged,
-    super.viewStyle,
+    super.style,
     super.minLine,
     super.maxLine,
     super.placeholder,
