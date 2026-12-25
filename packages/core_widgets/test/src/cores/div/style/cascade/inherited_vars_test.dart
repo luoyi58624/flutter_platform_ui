@@ -18,6 +18,26 @@ class _Pair implements ElMergeModel<_Pair> {
 void main() {
   Map<Object, Object> wide() => {for (var i = 0; i < 160; i++) i: i};
 
+  test('单键局部声明与多键合并交替，父表和兄弟保持独立，新增与覆盖保持原顺序', () {
+    for (final width in [8, 9, 13, 30, 50]) {
+      final theme = <Object, Object>{for (var i = 0; i < width; i++) i: i};
+      final parent = InheritedVars.empty.merge(theme);
+      expect(parent.map, same(theme));
+      expect(parent.merge({0: 0}), same(parent));
+      final row = parent.merge({#local: 1});
+      final sibling = parent.merge({#local: 2});
+      final child = row.merge({0: 0.0}).merge({1: -1, #extra: 3});
+      final expected = <Object, Object>{...theme, #local: 1, 0: 0.0, 1: -1, #extra: 3};
+      expect(child, InheritedVars(expected));
+      expect(child.map.keys, orderedEquals(expected.keys));
+      expect(child.map[0], isA<double>());
+      expect(row.map[0], isA<int>());
+      expect(row.map[#local], 1);
+      expect(sibling.map[#local], 2);
+      expect(parent.map.containsKey(#local), isFalse);
+    }
+  });
+
   test('两边各覆盖八键能抵消十六个差异，第十七个差异不能被吞掉', () {
     final base = InheritedVars(wide());
     final a = base.merge({for (var i = 0; i < 8; i++) i: -1});

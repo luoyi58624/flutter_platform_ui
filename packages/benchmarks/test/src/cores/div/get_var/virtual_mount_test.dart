@@ -29,7 +29,7 @@ void main() {
   }, semanticsEnabled: false);
 }
 
-enum _Load { empty, inherit, ofOnly, one, ten, local }
+enum _Load { empty, inherit, ofOnly, one, ten, local, localTen }
 
 /// 统计 RenderDiv 真正的创建次数，而不是假定每次 itemBuilder 都是新行。
 class _Row extends Div {
@@ -59,10 +59,12 @@ class _ListCase {
   int _builds = 0;
   int _sum = 0;
 
-  /// 同一份行样式与 Builder，仅 local 每行额外声明一个局部变量。
+  bool get _hasLocal => load == _Load.local || load == _Load.localTen;
+
+  /// 纯继承行复用同一份行样式。局部组每行另声明一键，分别测只读局部和混读父表。
   Widget _item(BuildContext context, int index) => _Row(
     this,
-    style: load == _Load.local ? Style(height: 60, vars: {#local: index + 1}) : const Style(height: 60),
+    style: _hasLocal ? Style(height: 60, vars: {#local: index + 1}) : const Style(height: 60),
     child: Builder(
       builder: (context) {
         _builds++;
@@ -79,8 +81,13 @@ class _ListCase {
             for (var i = 0; i < 10; i++) {
               _sum += Div.of(context).getVar<int>(keys[i])!;
             }
-          case _Load.local:
+          case _Load.local || _Load.localTen:
             _sum += Div.of(context).getVar<int>(#local)! - index;
+            if (load == _Load.localTen) {
+              for (var i = 1; i < 10; i++) {
+                _sum += Div.of(context).getVar<int>(keys[i])!;
+              }
+            }
         }
         return const SizedBox.shrink();
       },
@@ -120,7 +127,7 @@ class _ListCase {
     expect(_builds, mounts);
     final sum = switch (load) {
       _Load.one || _Load.local => 1,
-      _Load.ten => 55,
+      _Load.ten || _Load.localTen => 55,
       _ => 0,
     };
     expect(_sum, sum * mounts);
@@ -128,7 +135,9 @@ class _ListCase {
     expect(BenchmarkProbe.buildDependencyIndexes, 0);
     expect(BenchmarkProbe.varChildWalks, 0);
     expect(BenchmarkProbe.varTableChecks, 0);
-    if (load != _Load.local) expect(BenchmarkProbe.varBaseCopies, 0);
+    // 首屏局部声明至多规范化一次父表，滚动时继续复用同一份基表。
+    final budget = _hasLocal && identical(samples, _first) ? keys.length : 0;
+    expect(BenchmarkProbe.varBaseCopies, lessThanOrEqualTo(budget));
     if (record) samples.add(watch.elapsedMicroseconds, mounts);
   }
 

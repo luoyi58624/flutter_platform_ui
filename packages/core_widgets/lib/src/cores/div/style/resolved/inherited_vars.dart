@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../internal/benchmark_probe.dart';
 
-/// 级联继承的不可变变量快照。无声明借用原表，宽表的小范围修改共享基表。
+/// 级联继承的不可变变量快照。无声明借用原表，行级单键与宽表小覆盖可共享基表。
 @immutable
 class InheritedVars {
   /// 创建变量表，调用方保证传入后不再修改。
@@ -17,12 +17,12 @@ class InheritedVars {
   /// 按键合并后的有效变量，只读；不保证是可写的普通 Map。
   final Map<Object, Object> map;
 
-  // 小表继续直接合并。覆盖层只留一层，限制读放大与历史快照的保留。
+  // 覆盖层只留一层，限制读放大与历史快照的保留。
   static const _wide = 64;
   static const _limit = 8;
   static final _memos = Expando<_VarMemo>();
 
-  // 只在宽表需要合并或重复比较时分配，构造常量和小表不增加字段。
+  // 只在共享基表或重复比较宽表时分配，纯继承首挂不增加字段。
   _VarMemo get _memo => _memos[this] ??= _VarMemo();
 
   /// 合并当前层声明，无声明或所有键值已存在时直接借用当前表。
@@ -30,7 +30,9 @@ class InheritedVars {
     if (local == null || local.isEmpty) return this;
     if (map.isEmpty) return InheritedVars(local);
     if (_subsumes(map, local)) return this;
-    if (map.length >= _wide && local.length <= _limit) {
+    // 卡片等逐行只写一键时共享父表；父表本身不超过覆盖容量时仍直接合并。
+    final share = map.length >= _wide || (local.length == 1 && map.length > _limit);
+    if (share && local.length <= _limit) {
       final parent = map;
       final layer = parent is _Overlay ? parent : null;
       if ((layer?.own.length ?? 0) + local.length <= _limit) {
