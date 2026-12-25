@@ -1,7 +1,5 @@
 import '../../../flutter_widgets.dart';
-import '../scroll/components.dart' show ScrollDefaults;
-import '../scroll/refresh/refresher.dart';
-import '../scroll/scrollbar/scrollbar.dart';
+import '../scroll/index.dart';
 import '../selection/feedback/handle_style.dart';
 import '../selection/feedback/magnifier_style.dart';
 import '../selection/feedback/menu_state.dart';
@@ -26,9 +24,24 @@ class Components {
   /// 拖选放大镜的外观。
   MagnifierStyle? get magnifierStyle => null;
 
-  /// 滚动容器未显式指定滚动条时，默认按当前平台选择外观和交互。
-  ScrollbarBuilder? get scrollbarBuilder => ScrollDefaults.scrollbar;
+  /// 列表未指定滚动条时，按当前滚动行为的平台选择默认滚动条。
+  ScrollbarBuilder? get scrollbarBuilder => (context) {
+    // 此时本层 Scrollable 尚未构建，向上查找会拿到外层列表的行为。
+    final host = context.widget;
+    final behavior = (host is Scroll ? host.scrollBehavior : null) ?? ScrollConfiguration.of(context);
+    return switch (behavior.getPlatform(context)) {
+      .android || .fuchsia => const AndroidScrollbar(),
+      .iOS => const IosScrollbar(),
+      _ => const DesktopScrollbar(),
+    };
+  };
 
-  /// 列表提供 onRefresh 且未显式指定刷新器时，默认使用当前平台的刷新器。
-  RefresherBuilder? get refresherBuilder => ScrollDefaults.refresher;
+  /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
+  RefresherBuilder? get refresherBuilder => (context) {
+    final behavior = Scrollable.maybeOf(context)?.widget.scrollBehavior ?? ScrollConfiguration.of(context);
+    return switch (behavior.getPlatform(context)) {
+      .android || .fuchsia => const AndroidRefresher(),
+      _ => const IosRefresher(),
+    };
+  };
 }

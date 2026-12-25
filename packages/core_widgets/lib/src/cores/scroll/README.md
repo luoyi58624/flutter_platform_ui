@@ -65,7 +65,7 @@ Scroll(
 | --- | --- |
 | [`index.dart`](index.dart) | 滚动组件的公共导出 |
 | [`scroll.dart`](scroll.dart) | `Scroll` 宿主、视口分发与 `RefreshController` |
-| [`components.dart`](components.dart) | [`Components`](../component/components.dart) 默认采用的滚动条和刷新器选择策略 |
+| [`../component/components.dart`](../component/components.dart) | `Components` 按平台选择默认滚动条和刷新器 |
 | [`scrollbar/scrollbar.dart`](scrollbar/scrollbar.dart) | 悬浮滚动条配置、轨道点击方式和禁用策略 |
 | [`scrollbar/themed.dart`](scrollbar/themed.dart)、[`android.dart`](scrollbar/android.dart)、[`ios.dart`](scrollbar/ios.dart)、[`desktop.dart`](scrollbar/desktop.dart) | 主题色与三种平台滚动条 |
 | [`scrollbar/view.dart`](scrollbar/view.dart)、[`painter.dart`](scrollbar/painter.dart)、[`drag.dart`](scrollbar/drag.dart) | 每轴显隐和指针事件、绘制与命中、滑块拖动活动 |
