@@ -9,6 +9,9 @@ abstract interface class ContentElementHost {
   /// 当前内容所在的盒模型宿主。
   RenderDiv get renderDiv;
 
+  /// 为实际挂载的 Widget（含行内内容）提供所在 Div 的焦点挂点。
+  Widget wrapFocusChild(Widget child);
+
   /// 异步内容仅在需要挂载或撤下占位子树时请求构建。
   void markContentNeedsBuild();
 

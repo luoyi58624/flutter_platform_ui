@@ -9,7 +9,7 @@
 从包入口导入时，`Animation`、`Border`、`BorderSide`、`BorderStyle`、`BoxShadow`、`LinearGradient`、`Semantics`、`TextPainter` 和 `Transform` 都是本模块的类型。需要 Flutter 同名类型时，请为 Flutter 库指定前缀，例如 `import 'package:flutter/painting.dart' as flutter;`。
 
 - [视图](div.dart) 声明 Widget，业务侧用 `Div.of(context)` 读取[样式上下文](style/context.dart)，不直接管理样式依赖。
-- [样式](style/style.dart)、[环境](style/environment/)、[事件](event/event.dart)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。焦点事件通过 `FocusReason` 报告来源，来源标记由 Element 维护。
+- [样式](style/style.dart)、[环境](style/environment/)、[事件](event/event.dart)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
 - 自绘组件通过 [DivRenderObserver](render/observer.dart) 观察样式和交互。需要读取渲染结果时使用 `RenderDiv.committedResolvedStyle`。
 - Element、布局参照、变量订阅、绘制控制器和测试探针属于实现细节。同库使用的实现以 `_` 开头；跨库协作直接导入定义文件，不通过公开入口转发。测试专用的渲染扩展只在测试中导入。
 
@@ -526,7 +526,7 @@ Web 上，命中路径中的 `onSecondaryTapDown`、`onSecondaryTapUp` 或 `onSe
 
 `longPressCancelDistance` 控制长按识别前允许偏离按下位置的距离，默认使用 `kTouchSlop`。移出容差后即使移回也不会恢复长按，点击仍按 `tapCancelDistance` 判断。嵌套节点显式设置不同的 `longPressDelay` 时，最先满足延迟的候选优先。延迟相同或外层未指定延迟时，长按仍由内向外冒泡。
 
-声明 `onFocus` 或 `onFocusVisible` 样式后，Div 会自动管理焦点节点。也可以传入自己的 `focusNode`，由调用方负责释放。仅声明 `onFocusWithin` 的容器只跟踪后代焦点。
+声明 `onFocus`、`onFocusVisible` 样式、自动聚焦或支持键盘激活的点击行为时，Div 按需创建焦点节点。显式传入的 `focusNode` 仍由调用方释放。仅声明 `onFocusWithin` 的容器跟踪后代而不加入遍历；只监听冒泡的按键不会创建焦点节点。原生 `Focus` 后代也会计入 `focusWithin`，中间的 `FocusScope` 和 `ExcludeFocus` 仍然生效。
 
 ```dart
 Div(
@@ -542,6 +542,22 @@ Div(
 在同步回调中，`e.hasPrimaryFocus` 表示当前接收事件的视图自身持有主焦点，`e.hasFocus` 也包含后代持焦的情况。事件冒泡时，两者随接收者切换。`e.nextFocus()` 和 `e.previousFocus()` 按 Flutter 的遍历策略移动焦点。没有焦点节点或回调已结束时，查询和遍历返回 `false`，请求和释放焦点不生效。Flutter 异步提交焦点变更，可在 `onFocus` 和 `onBlur` 中观察结果。
 
 `autofocus: true` 向最近的 Flutter FocusScope 登记一次。作用域已有焦点时不抢焦点，多个节点按登记顺序处理，初始禁用时延后到启用再登记，移入新作用域时重新登记。自动聚焦本身不会触发点击或添加按钮语义。
+
+**跨组件换焦。** 从 `package:core_widgets/cores.dart` 导入 `FocusUtil`。同一次显式换焦的 `onBlur` 和 `onFocus` 共享 `FocusReason`，不需要手动写入或消费标记。原生键盘遍历根据仍按下的导航键推断来源；异步操作应在发起时记下来源并显式传递。
+
+```dart
+// 方向键展开菜单后，等目标挂载再交接；此时按键可能已松开。
+if (FocusUtil.canRestoreFocus(item)) {
+  FocusUtil.requestFocus(item, reason: .keyboard, ensureVisible: true);
+}
+
+// 关闭浮层并沿 Flutter 的作用域历史恢复焦点。
+FocusUtil.unfocus(item, reason: .lifecycle, disposition: .previouslyFocusedChild);
+```
+
+默认沿用 Flutter 的异步提交，不强制滚动。仅在确实需要立即读取结果时使用 `immediate: true`；构建、布局、绘制期间仍异步提交。`canRestoreFocus` 排除禁用、未挂载和 Offstage 节点，不要求已在视口内。`ensureVisible` 也可单独调用。
+
+**键盘指示。** 只有键盘来源点亮 `onFocusVisible`。指针按下会收起所在 View 的指示，不会主动移走主焦点。Div 子树读取 `Div.of(context).hasFocusVisible`；使用原生 `Focus` 的状态对象可持有 `FocusVisibility(node)`，按 `ValueListenable<bool>` 订阅。换绑或卸载时释放观察器，节点仍由原宿主管理。
 
 `Semantics` 声明标签、角色、状态和动作。静态声明可以直接放在 `const Div` 中，例如 `const Div(semantics: Semantics(label: '提交', button: true), child: '提交')`。便利参数与完整的 `properties` 互斥，后者也支持常量。动态状态和闭包按普通构造传入即可。
 
@@ -800,7 +816,7 @@ if (bits == _opBg) {
 
 ## 8. 按需分配、交互与焦点
 
-**源码：** `render/div.dart`、`focus/binding.dart`、`focus/indicator.dart`、`event/dispatcher.dart`、`event/pointer_route.dart`、`render/hit_bounds.dart`。
+**源码：** `render/div.dart`、`focus/binding.dart`、`../../foundation/focus/indicator.dart`、`event/dispatcher.dart`、`event/pointer_route.dart`、`render/hit_bounds.dart`。
 
 | 对象或资源 | 分配或登记时机 |
 | --- | --- |

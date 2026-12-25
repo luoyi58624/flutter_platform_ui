@@ -51,8 +51,11 @@ class _PointerBehavior {
   void onPanelRemoved() {
     _stopHoldingFocus();
     _dismiss.deactivate();
-    if (_focus.hasFocus && _previousFocus?.context != null) _previousFocus!.requestFocus();
+    final previous = _previousFocus;
     _previousFocus = null;
+    if (_focus.hasFocus && previous != null && FocusUtil.canRestoreFocus(previous)) {
+      FocusUtil.requestFocus(previous, reason: .lifecycle);
+    }
   }
 
   FocusNode? _focusOutside() => _focus.hasFocus ? _previousFocus : FocusManager.instance.primaryFocus;

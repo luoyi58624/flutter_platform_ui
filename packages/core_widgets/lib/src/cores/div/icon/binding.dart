@@ -7,18 +7,20 @@ final class _IconBinding implements ContentElementBinding {
   final ContentElementHost _host;
   final IconEngine _engine;
   Element? _child;
+  Widget? _mountedFallback;
 
   void syncFallback() {
-    if ((_child?.widget as StyleDependencyScope?)?.child != _engine._fallback) _host.markContentNeedsBuild();
+    if (_mountedFallback != _engine._fallback) _host.markContentNeedsBuild();
   }
 
   @override
   void update() {
     final child = _engine._fallback;
+    _mountedFallback = child;
     if (child == null && _child == null) return;
     _child = _host.updateContentChild(
       _child,
-      child == null ? null : StyleDependencyScope(host: _host.renderDiv, child: child),
+      child == null ? null : StyleDependencyScope(host: _host.renderDiv, child: _host.wrapFocusChild(child)),
       null,
     );
   }
@@ -33,6 +35,7 @@ final class _IconBinding implements ContentElementBinding {
   bool forgetChild(Element child) {
     if (child != _child) return false;
     _child = null;
+    _mountedFallback = null;
     return true;
   }
 
@@ -40,5 +43,6 @@ final class _IconBinding implements ContentElementBinding {
   void dispose({bool unmounting = false}) {
     if (!unmounting && _child != null) _host.updateContentChild(_child, null, null);
     _child = null;
+    _mountedFallback = null;
   }
 }

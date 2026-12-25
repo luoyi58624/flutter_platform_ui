@@ -1,3 +1,5 @@
+import '../../../../foundation/focus/focus.dart' show FocusRing;
+
 /// benchmark 观测探针。
 ///
 /// 用于 benchmark 场景下统计核心热路径的调用次数（cascade tick / builder.build /
@@ -51,13 +53,13 @@ class BenchmarkProbe {
   static int focusStateInstantiateCount = 0;
 
   /// 焦点环全局高亮模式监听的登记次数。
-  static int focusHighlightListenerAddCount = 0;
+  static int get focusHighlightListenerAddCount => FocusRing.debugListenerAdds;
 
   /// 焦点环全局高亮模式监听的注销次数。
-  static int focusHighlightListenerRemoveCount = 0;
+  static int get focusHighlightListenerRemoveCount => FocusRing.debugListenerRemoves;
 
   /// 亮环或迁桶时查询 Flutter View 的次数。
-  static int focusViewIdResolveCount = 0;
+  static int get focusViewIdResolveCount => FocusRing.debugViewLookups;
 
   /// 事件分发器的实际分配次数。
   static int eventDispatcherInstantiateCount = 0;
@@ -117,9 +119,9 @@ class BenchmarkProbe {
     intrinsicsCacheInstantiateCount = 0;
     paintControllerInstantiateCount = 0;
     focusStateInstantiateCount = 0;
-    focusHighlightListenerAddCount = 0;
-    focusHighlightListenerRemoveCount = 0;
-    focusViewIdResolveCount = 0;
+    FocusRing.debugListenerAdds = 0;
+    FocusRing.debugListenerRemoves = 0;
+    FocusRing.debugViewLookups = 0;
     eventDispatcherInstantiateCount = 0;
     eventPressStateInstantiateCount = 0;
     eventTapSequenceInstantiateCount = 0;

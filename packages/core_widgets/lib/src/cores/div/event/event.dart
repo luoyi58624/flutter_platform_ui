@@ -5,7 +5,10 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerPanZoomUpd
 import 'package:flutter/services.dart';
 
 import '../../../../flutter_widgets.dart';
+import '../../../foundation/focus/reason.dart';
 import 'shape.dart';
+
+export '../../../foundation/focus/reason.dart' show FocusReason;
 
 part 'event.g.dart';
 part 'details.dart';

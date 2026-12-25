@@ -68,45 +68,6 @@ extension _FocusSources on DivElement {
     FocusScope.of(this).autofocus(focus.node);
     _didAutofocus = true;
   }
-
-  /// 最近祖先焦点节点：Div 节点优先，其次 Flutter Focus，最后根 scope。
-  ///
-  /// Div 节点优先级最高，嵌套视图的 focusWithin / 后代持焦判断才成立；Flutter
-  /// Focus 只在没有 Div 祖先（或祖先没有焦点对象）时兜底。
-  FocusNode _nearestFocusParent({required bool createDependency}) {
-    FocusNode? ancestorNode;
-    visitAncestorElements((ancestor) {
-      final focus = ancestor is DivElement ? ancestor._focus : null;
-      if (focus == null) return true;
-      ancestorNode = focus.node;
-      return false;
-    });
-    return ancestorNode ??
-        Focus.maybeOf(this, scopeOk: true, createDependency: createDependency) ??
-        FocusManager.instance.rootScope;
-  }
-
-  /// 本节点的焦点挂点更换或消失后，把仍挂在本节点上的后代重新挂到最近的祖先。
-  ///
-  /// 拥有焦点对象的后代是子树挂点：reparent 一次即剪枝返回，更深的节点挂在
-  /// 它身上，不受本节点变化影响。
-  void _reparentDescendantFocus() {
-    void walk(Element element) {
-      if (element is DivElement && element.mounted) {
-        final focus = element._focus;
-        if (focus != null) {
-          focus
-            ..reparent()
-            ..syncRender(force: true);
-          return;
-        }
-        // 没有焦点对象的后代没有挂点，继续下钻找声明者。
-      }
-      element.visitChildren(walk);
-    }
-
-    visitChildren(walk);
-  }
 }
 
 /// 一个视图的焦点集成：节点挂接、三态同步、指针聚焦、键盘转发与焦点环登记。
@@ -134,18 +95,15 @@ final class _DivFocus implements EventFocusTarget {
 
   late final FocusAttachment _attachment;
 
-  // 字段级持有，保证节点上的安装/还原、全局收环路由的登记/注销是同一实例。
+  // 字段级持有，保证节点上的安装/还原是同一实例。
   late final FocusOnKeyEventCallback _keyEventHandler = _handleKeyEvent;
-  late final VoidCallback _ringRetractor = _retractRing;
 
   FocusOnKeyEventCallback? _previousOnKeyEvent;
   bool _keyHandlerWrapped = false;
   bool _hadPrimaryFocus = false;
   bool _hadFocusWithin = false;
 
-  // 焦点环实际登记的 View 桶，未亮环时为空。
-  int? _ringBucket;
-  bool get _ringOn => _ringBucket != null;
+  FocusRing? _ring;
 
   /// 外部节点的禁用兜底状态：禁用时压住 canRequestFocus，恢复时写回原值。
   bool _disabledByDiv = false;
@@ -172,8 +130,7 @@ final class _DivFocus implements EventFocusTarget {
     final disabled = _render.disabled;
     _applyNodeState(interactive: interactive, disabled: disabled);
     if (disabled && node.hasFocus) {
-      _FocusOrigin.markReason(node, FocusReason.lifecycle);
-      node.unfocus();
+      FocusUtil.unfocus(node, reason: .lifecycle);
     }
     acceptsPointer = interactive && !disabled;
     _render.setFocusSemantics(
@@ -182,13 +139,8 @@ final class _DivFocus implements EventFocusTarget {
       focused: node.hasPrimaryFocus,
     );
     _syncKeyEventHandler();
-    // reparent 是 O(祖先深度) 的走查：仅在节点身份变化时主动挂一次；祖先
-    // 焦点挂点变化由 didChangeDependencies 兜底。
-    if (nodeChanged) {
-      reparent();
-      // 新节点替换旧节点：后代此前挂到了更上层，需要重新挂回本节点。
-      element._reparentDescendantFocus();
-    }
+    // 后代由 Focus 的继承关系自动重挂，不再越过原生焦点边界扫描整棵子树。
+    if (nodeChanged) reparent();
     syncRender(force: true);
   }
 
@@ -294,8 +246,13 @@ final class _DivFocus implements EventFocusTarget {
     if (event is GestureDetails && event.pointerEvent != null) {
       _requestPointerFocus(event.globalPosition, event.localPosition);
     } else {
-      node.requestFocus();
+      FocusUtil.requestFocus(node);
     }
+  }
+
+  @override
+  void unfocusFromEvent(EventDetails event) {
+    FocusUtil.unfocus(node, reason: event is GestureDetails && event.pointerEvent != null ? .pointer : null);
   }
 
   void _requestPointerFocus(Offset globalPosition, Offset localPosition) {
@@ -303,59 +260,37 @@ final class _DivFocus implements EventFocusTarget {
     _pendingGlobalPosition = globalPosition;
     _pendingLocalPosition = localPosition;
     _render.rememberFocusEventPosition(globalPosition, localPosition);
-    _FocusOrigin.markReason(node, FocusReason.pointer);
-    node.requestFocus();
+    FocusUtil.requestFocus(node, reason: .pointer);
     if (alreadyPrimary) syncRender(force: true);
   }
 
   // --- 挂接 -------------------------------------------------------------
 
   /// 沿真实 Element 祖先链把节点挂到最近的焦点挂点。
-  void reparent({bool createDependency = false}) {
+  void reparent({bool activated = false}) {
     // stale attachment 防御：GlobalKey re-parent 中 deactivate/activate 之间
     // 可能有一帧 element 未 mounted 就走到这里（didChangeDependencies /
     // 上层 activate 触发）——此时 reparent 会挂到 stale parent。跳过等
     // activate 里的正规路径重来。
-    if (!element.mounted) return;
-    _attachment.reparent(parent: element._nearestFocusParent(createDependency: createDependency));
+    if (!element.mounted || !element._isActiveInTree) return;
+    _attachment.reparent();
+    // 原生 Focus 的持焦变化也会通知依赖；只有重挂时才需要迁移已点亮的环。
+    if (activated) _ring?.updateView(element);
   }
 
-  /// 祖先依赖变化：所属 View 可能更换，祖先焦点挂点也可能变化。
-  void dependenciesChanged() {
-    if (_ringOn) _syncRingBucket();
-    reparent(createDependency: true);
-  }
-
-  // --- 焦点环 -----------------------------------------------------------
-
-  void _syncRingBucket() {
-    assert(() {
-      BenchmarkProbe.focusViewIdResolveCount++;
-      return true;
-    }());
-    final previous = _ringBucket;
-    final bucket = View.maybeOf(element)?.viewId ?? _FocusRing._globalViewId;
-    if (previous == bucket) return;
-    _ringBucket = bucket;
-    // 跨 View 重挂时先登记新桶，避免最后一个环搬迁时重新安装全局监听。
-    _FocusRing.register(_ringRetractor, viewId: bucket);
-    if (previous != null) _FocusRing.unregister(_ringRetractor, viewId: previous);
-  }
-
+  /// 焦点环只在键盘聚焦时登记，收起后不再持有全局路由。
   void _setRing(bool on) {
     if (on) {
-      if (!_ringOn) _syncRingBucket();
-      return;
+      _ring ??= FocusRing(element, _retractRing);
+    } else {
+      _ring?.dispose();
+      _ring = null;
     }
-    final bucket = _ringBucket;
-    if (bucket == null) return;
-    _ringBucket = null;
-    _FocusRing.unregister(_ringRetractor, viewId: bucket);
   }
 
   /// 指针按下（全局）或触摸形态出现时收起焦点环；焦点本身不动。
   void _retractRing() {
-    if (!_ringOn) return;
+    if (_ring == null) return;
     _setRing(false);
     if (node.hasPrimaryFocus) syncRender(force: true);
   }
@@ -379,7 +314,6 @@ final class _DivFocus implements EventFocusTarget {
     if (!_canSyncRender) return;
     final interactive = element._interactiveFocus;
     final primary = node.hasPrimaryFocus;
-    final within = node.hasFocus;
     _render.setFocusSemantics(
       includeSemantics: interactive,
       focusable: interactive && node.canRequestFocus && !_render.disabled,
@@ -392,33 +326,30 @@ final class _DivFocus implements EventFocusTarget {
       final localPosition = primary ? _pendingLocalPosition : null;
       _pendingGlobalPosition = null;
       _pendingLocalPosition = null;
-      // force 视觉同步可能发生在 requestFocus 已排队、但目标尚未成为 primary
-      // 的同一次 pointer down 内；此时不能提前消费目标节点的 reason。
-      final markedReason = primary ? _FocusOrigin.takeReason(node) : null;
-      // 没有显式 reason 时，靠「导航键仍按下」把 Flutter 的遍历/快捷键换焦
-      // 归因为 keyboard；其余无来源的焦点变化是程序化恢复。
-      final reason =
-          markedReason ??
-          (primaryChanged
-              ? (_FocusOrigin.keyboardNavigationInFlight ? FocusReason.keyboard : FocusReason.programmatic)
-              : FocusReason.lifecycle);
+      // 一次转移的失焦、获焦通知顺序不固定，两端均读取同一份来源。
+      final markedReason = FocusOrigin.reasonFor(node);
+      final reason = markedReason ?? (primaryChanged ? FocusOrigin.inferred : FocusReason.lifecycle);
       // focus-visible 只认「本次聚焦来源」，不看全局 highlightMode（桌面恒为
       // traditional）。已有环位在 force 重同步时保留，指针/触摸才收起。
       if (!primary) {
         _setRing(false);
-      } else if (markedReason != null) {
-        _setRing(_FocusRing.visibleForReason(markedReason));
-      } else if (primaryChanged) {
-        _setRing(_FocusRing.visibleForReason(reason));
+      } else if (markedReason != null || primaryChanged) {
+        _setRing(reason == FocusReason.keyboard);
       }
       _render.setFocus(
         primary,
         reason: reason,
-        focusVisible: primary && _ringOn,
+        focusVisible: primary && _ring != null,
         globalPosition: globalPosition,
         localPosition: localPosition,
       );
     }
+    syncWithin(force: force);
+  }
+
+  /// 子树重挂或实际换焦后，根据 Flutter 当前焦点路径刷新 focusWithin。
+  void syncWithin({bool force = false}) {
+    final within = node.hasFocus;
     if (force || within != _hadFocusWithin) {
       _hadFocusWithin = within;
       _render.setFocusWithin(within);
@@ -427,14 +358,13 @@ final class _DivFocus implements EventFocusTarget {
 
   // --- 释放 -------------------------------------------------------------
 
-  /// 摘下节点并把渲染层退回零焦点状态；[reparentDescendants] 为 false 时不再上提后代（卸载）。
-  void dispose({bool reparentDescendants = true}) {
-    if (node.hasFocus) {
-      _FocusOrigin.markReason(node, FocusReason.lifecycle);
+  /// 摘下节点并把渲染层退回零焦点状态，后代归属由 Flutter 的挂点更新。
+  void dispose() {
+    if (node.hasPrimaryFocus) {
       // 与 Flutter FocusAttachment.detach 同口径：节点销毁时把焦点交回该 scope
       // 里上一个持焦项；默认的 scope disposition 会清空整条焦点历史，弹层内容
       // 卸载后焦点只能停在 scope 上，无法自然回落。
-      node.unfocus(disposition: UnfocusDisposition.previouslyFocusedChild);
+      FocusUtil.unfocus(node, reason: .lifecycle, disposition: .previouslyFocusedChild);
     }
     acceptsPointer = false;
     _render.releaseEventDispatcherIfUnused();
@@ -458,7 +388,5 @@ final class _DivFocus implements EventFocusTarget {
     }
     if (ownsNode) node.dispose();
     if (identical(element._focus, this)) element._focus = null;
-    // 挂点消失：把仍挂在本节点上的后代上提，避免焦点节点留在孤立父节点下。
-    if (reparentDescendants) element._reparentDescendantFocus();
   }
 }

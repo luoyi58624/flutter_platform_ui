@@ -1,22 +1,93 @@
-part of '../element/element.dart';
+part of 'focus.dart';
+
+/// 原生 Focus 控件的键盘焦点指示。仅观察 [node]，不会改变其挂接或释放节点。
+///
+/// 在节点换绑或宿主卸载时调用 [dispose]。Div 的子组件直接读取
+/// `Div.of(context).hasFocusVisible`，不需要重复监听。
+final class FocusVisibility extends ChangeNotifier implements ValueListenable<bool> {
+  /// 监听主焦点的变化。已经持焦的节点没有可追溯的历史来源，默认不亮环。
+  FocusVisibility(this.node) : _primary = node.hasPrimaryFocus {
+    node.addListener(_sync);
+  }
+
+  /// 由宿主持有的焦点节点。
+  final FocusNode node;
+  bool _primary;
+  FocusRing? _ring;
+
+  /// 仅在本次主焦点来自键盘导航、且尚未被指针收环时为真。
+  @override
+  bool get value => _ring != null;
+
+  void _sync() {
+    if (_primary == node.hasPrimaryFocus) return;
+    _primary = node.hasPrimaryFocus;
+    if (!_primary) {
+      _retract();
+      return;
+    }
+    final context = node.context;
+    if (context == null || !context.mounted) return;
+    final reason = FocusOrigin.reasonFor(node) ?? FocusOrigin.inferred;
+    if (reason == FocusReason.keyboard) {
+      _ring = FocusRing(context, _retract);
+      notifyListeners();
+    }
+  }
+
+  void _retract() {
+    if (_ring == null) return;
+    _ring!.dispose();
+    _ring = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    node.removeListener(_sync);
+    _ring?.dispose();
+    _ring = null;
+    super.dispose();
+  }
+}
 
 /// 焦点环的全局登记：按视图分桶记录亮环节点，指针按下或切到触摸模式时统一收环。
-abstract final class _FocusRing {
-  /// 本次**新获得**的焦点是否应点亮焦点指示（CSS `:focus-visible` 口径）。
-  ///
-  /// - [FocusReason.keyboard]：组件显式声明本次换焦来自键盘导航；
-  /// - [FocusReason.programmatic]：仅当导航键仍在按下（F10 打开菜单、组件在
-  ///   方向键回调里 requestFocus）；autofocus、窗口恢复、普通文字输入不点亮；
-  /// - [FocusReason.pointer] / [FocusReason.lifecycle]：不点亮。
-  ///
-  /// 该判定只决定 `focusVisible` 这一位；[FocusReason] 本身照旧同步给渲染层，
-  /// 焦点事件与 focused / focusWithin 语义与本判定无关。
-  static bool visibleForReason(FocusReason reason) => switch (reason) {
-    FocusReason.keyboard => true,
-    FocusReason.programmatic => _FocusOrigin.keyboardNavigationInFlight,
-    FocusReason.pointer => false,
-    FocusReason.lifecycle => false,
-  };
+@internal
+final class FocusRing {
+  /// 只有亮环节点才持有登记，收环和卸载时必须释放。
+  FocusRing(BuildContext context, this._retractOwner) {
+    updateView(context);
+  }
+
+  final VoidCallback _retractOwner;
+  int? _bucket;
+
+  // 仅在断言中递增，便于验证无焦点节点的常态开销。
+  static int debugListenerAdds = 0;
+  static int debugListenerRemoves = 0;
+  static int debugViewLookups = 0;
+
+  /// 跨 View 重挂时先登记新桶，避免最后一个环搬迁时重新安装全局监听。
+  void updateView(BuildContext context) {
+    assert(() {
+      debugViewLookups++;
+      return true;
+    }());
+    final previous = _bucket;
+    final bucket = View.maybeOf(context)?.viewId ?? _globalViewId;
+    if (previous == bucket) return;
+    _bucket = bucket;
+    _register(_retractOwner, viewId: bucket);
+    if (previous != null) _unregister(_retractOwner, viewId: previous);
+  }
+
+  /// 从当前 View 的指针路由中撤销登记。
+  void dispose() {
+    final bucket = _bucket;
+    if (bucket == null) return;
+    _bucket = null;
+    _unregister(_retractOwner, viewId: bucket);
+  }
 
   /// 取不到 [View.viewId] 时的兜底桶：登记在这里的视图，任何 View 的指针按下都收环。
   ///
@@ -35,21 +106,21 @@ abstract final class _FocusRing {
   static FocusManager? _focusManager;
 
   /// 视图点亮焦点环时登记；同一回调重复登记无副作用（幂等）。
-  static void register(VoidCallback retract, {required int viewId}) {
+  static void _register(VoidCallback retract, {required int viewId}) {
     final owners = _owners.putIfAbsent(viewId, () => <VoidCallback>{});
     if (!owners.add(retract)) return;
     if (_ownerCount++ == 0) {
       GestureBinding.instance.pointerRouter.addGlobalRoute(_handleGlobalPointer);
       _focusManager = FocusManager.instance..addHighlightModeListener(_handleHighlightModeChanged);
       assert(() {
-        BenchmarkProbe.focusHighlightListenerAddCount++;
+        debugListenerAdds++;
         return true;
       }());
     }
   }
 
   /// 视图收环/卸载时注销；最后一个持有者离开即移除全局路由。
-  static void unregister(VoidCallback retract, {required int viewId}) {
+  static void _unregister(VoidCallback retract, {required int viewId}) {
     final owners = _owners[viewId];
     if (owners == null || !owners.remove(retract)) return;
     if (owners.isEmpty) _owners.remove(viewId);
@@ -59,7 +130,7 @@ abstract final class _FocusRing {
       _focusManager!.removeHighlightModeListener(_handleHighlightModeChanged);
       _focusManager = null;
       assert(() {
-        BenchmarkProbe.focusHighlightListenerRemoveCount++;
+        debugListenerRemoves++;
         return true;
       }());
     }

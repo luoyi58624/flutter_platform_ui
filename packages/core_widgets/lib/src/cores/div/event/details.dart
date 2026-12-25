@@ -33,7 +33,7 @@ sealed class EventDetails {
   void requestFocus() => _focus?.requestFromEvent(this);
 
   /// 释放当前回调所属视图的焦点。
-  void unfocus() => _focus?.node.unfocus();
+  void unfocus() => _focus?.unfocusFromEvent(this);
 
   /// 按 Flutter 遍历策略移到下一个焦点，无法移动时返回 false。
   bool nextFocus() => _focus?.node.nextFocus() ?? false;
@@ -288,9 +288,6 @@ class KeyEventDetails(@override final KeyEvent originalEvent) extends EventDetai
   Duration get timeStamp => originalEvent.timeStamp;
 }
 
-/// [FocusEventDetails.focusReason] 表示焦点变化的来源。
-enum FocusReason { programmatic, pointer, keyboard, lifecycle }
-
 /// 焦点变化及触发该变化的来源。
 class FocusEventDetails({
   required super.globalPosition,
@@ -308,6 +305,7 @@ abstract interface class EventFocusHost {
 abstract interface class EventFocusTarget {
   FocusNode get node;
   void requestFromEvent(EventDetails event);
+  void unfocusFromEvent(EventDetails event);
 }
 
 /// 派发期间绑定宿主，回调结束后解除绑定。

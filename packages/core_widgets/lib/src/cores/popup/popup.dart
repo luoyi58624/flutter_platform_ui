@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import '../../../flutter_widgets.dart';
 import '../../extensions/axis.dart' show AxisDirectionExt;
 import '../../extensions/geometry.dart' show OffsetExt;
+import '../../foundation/focus/focus.dart' show FocusUtil;
 import '../../foundation/haptics.dart' show TouchHaptics;
 import '../div/index.dart'
     show Div, Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style;

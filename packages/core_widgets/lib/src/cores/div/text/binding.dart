@@ -42,7 +42,7 @@ class TextElementBinding implements ContentElementBinding {
     return StyleDependencyScope(
       key: child.key == null ? null : ValueKey(child.key),
       host: _host.renderDiv,
-      child: child,
+      child: _host.wrapFocusChild(child),
     );
   }
 

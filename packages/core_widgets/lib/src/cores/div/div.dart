@@ -53,8 +53,8 @@ class Div extends RenderObjectWidget {
   /// 语义配置。用于向读屏等辅助技术暴露 label / role / state / action。
   final Semantics? semantics;
 
-  /// 焦点节点，由调用方持有。传 null 时，自动聚焦、焦点样式或键盘回调
-  /// 按需创建并持有内部节点。
+  /// 焦点节点，由调用方持有。自动聚焦、焦点样式或启用键盘激活的点击控件
+  /// 按需创建内部节点。仅监听冒泡的按键不会添加遍历落点。
   final FocusNode? focusNode;
 
   /// 向最近的 [FocusScope] 登记自动聚焦，作用域已有焦点时不抢焦点。

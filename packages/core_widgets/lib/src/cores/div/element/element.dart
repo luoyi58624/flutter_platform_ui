@@ -1,10 +1,9 @@
 import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
-import 'package:flutter/gestures.dart' show GestureBinding, PointerDownEvent, PointerEvent;
 import 'package:flutter/rendering.dart' show RenderErrorBox;
-import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
-import '../event/event.dart' show EventDetails, FocusReason, GestureDetails, EventFocusTarget;
+import '../../../foundation/focus/focus.dart';
+import '../event/event.dart' show EventDetails, GestureDetails, EventFocusTarget;
 import '../focus/keep_focus.dart' show KeepFocusScope;
 import '../render/element_host.dart';
 import '../render/div.dart';
@@ -20,8 +19,6 @@ import '../div.dart' show Div;
 import 'content_binding.dart';
 
 part '../focus/binding.dart';
-part '../focus/indicator.dart';
-part '../focus/origin.dart';
 
 /// Div 的 Element：负责渲染树挂载、样式/事件推送与最小焦点集成。
 ///
@@ -34,6 +31,8 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
   DivElement(Div super.widget);
 
   Element? _child;
+  // 只为实际的 Widget 子树分配。动态增减 Focus 时复用样式宿主，避免销毁输入状态或 OverlayPortal。
+  late final _contentKey = GlobalKey();
   ContentElementBinding? _contentBinding;
   ValueListenable<Object?>? _childListenable;
   bool _childNeedsUpdate = false;
@@ -60,6 +59,23 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
 
   @override
   RenderDiv get renderDiv => renderObject as RenderDiv;
+
+  /// 焦点节点已挂在 DivElement 上，不能再次 attach。通过不参与遍历和语义的
+  /// Flutter Focus 向后代提供挂点，让原生 FocusScope / ExcludeFocus 保持原有顺序。
+  @override
+  Widget wrapFocusChild(Widget child) {
+    final focus = _focus;
+    if (focus == null) return child;
+    return Focus(
+      parentNode: focus.node,
+      canRequestFocus: false,
+      skipTraversal: true,
+      descendantsAreFocusable: !renderDiv.disabled,
+      descendantsAreTraversable: !renderDiv.disabled,
+      includeSemantics: false,
+      child: child,
+    );
+  }
 
   @override
   void markContentNeedsBuild() {
@@ -124,7 +140,7 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
   void didChangeDependencies() {
     super.didChangeDependencies();
     renderDiv.setStyleParent(StyleDependencyScope.maybeHostOf(this));
-    _focus?.dependenciesChanged();
+    _focus?.reparent();
     _syncAutofocus();
   }
 
@@ -147,7 +163,7 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
     _syncChildListenable(_div.child);
     _childNeedsUpdate = _childNeedsUpdate || _childListenable != null;
     markNeedsBuild();
-    _focus?.reparent();
+    _focus?.reparent(activated: true);
     _syncAutofocus();
   }
 
@@ -155,8 +171,8 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
   void unmount() {
     _unsubscribeChildListenable();
     _childNeedsUpdate = false;
-    // 卸载时元素已失活：只摘节点、收环位与全局登记，不再回写渲染层，也不上提后代。
-    _focus?.dispose(reparentDescendants: false);
+    // 元素已失活，摘除焦点挂点与全局登记，不再回写渲染层。
+    _focus?.dispose();
     super.unmount();
     // 外部保留旧 Element 时也应释放内容模块持有的子树引用。
     _child = null;
@@ -251,6 +267,8 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
     _updatingContent = true;
     try {
       _rebuildChildrenAndPayload(resolveContent(child));
+      // 已持焦的子树换父时主焦点没变，Flutter 不会另发焦点通知。
+      _focus?.syncWithin();
     } finally {
       _updatingContent = false;
     }
@@ -291,7 +309,9 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
       renderDiv.updateContent(null);
       _child = updateChild(
         _child,
-        child == null ? null : StyleDependencyScope(host: renderDiv, child: child as Widget),
+        child == null
+            ? null
+            : wrapFocusChild(StyleDependencyScope(key: _contentKey, host: renderDiv, child: child as Widget)),
         null,
       );
       return;
