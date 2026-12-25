@@ -125,7 +125,7 @@ extension _SliderInteraction on SliderState {
       }
       return;
     }
-    _focusFor(_downIndex).requestFocus();
+    FocusUtil.requestFocus(_focusFor(_downIndex), reason: .pointer);
     _active = true;
     _dragging = dragging;
     beginChange(_downIndex);
@@ -165,7 +165,7 @@ extension _SliderInteraction on SliderState {
     if (oldIndex != _activeThumb) {
       // 交换端点后，动画起点也要跟着原来的滑块走。
       if (_touchDrag) _from = Offset(_from.dy, _from.dx);
-      _focusFor(_activeThumb).requestFocus();
+      FocusUtil.requestFocus(_focusFor(_activeThumb), reason: .pointer);
     }
   }
 
@@ -188,7 +188,7 @@ extension _SliderInteraction on SliderState {
   void _adjust(int index, double next) {
     final hadFocus = _focusFor(index).hasPrimaryFocus;
     if (adjust(index, next) && hadFocus && _activeThumb != index) {
-      _focusFor(_activeThumb).requestFocus();
+      FocusUtil.requestFocus(_focusFor(_activeThumb));
     }
   }
 

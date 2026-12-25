@@ -306,6 +306,8 @@ class SliderState<D> extends State<Slider<D>>
   FocusNode? _ownedFocus;
   final _control = GlobalKey();
   FocusNode? _endFocus;
+  FocusVisibility? _startVisibility;
+  FocusVisibility? _endVisibility;
   double? _hoverAxis;
   void Function(PointerEvent)? _pointerRoute;
   late final _motion = AnimationController(vsync: this, value: 1);
@@ -333,13 +335,12 @@ class SliderState<D> extends State<Slider<D>>
   bool isThumbPressed(int index) => !disabled && (_active || (_pointerDown && _tapping)) && _activeThumb == index;
 
   /// 指定端点是否需要显示键盘焦点指示。
-  bool isThumbFocused(int index) =>
-      !disabled &&
-      (widget.isRange
-          ? !_active &&
-                _focusFor(index).hasPrimaryFocus &&
-                FocusManager.instance.highlightMode == FocusHighlightMode.traditional
-          : _focusVisible);
+  bool isThumbFocused(int index) {
+    if (disabled) return false;
+    if (!widget.isRange) return _focusVisible;
+    final visibility = index == 0 ? _startVisibility : _endVisibility;
+    return !_active && visibility!.value;
+  }
 
   /// 指针是否悬停在指定端点上，而不是仅停留在轨道内。
   bool isThumbHovered(int index) {
@@ -373,6 +374,22 @@ class SliderState<D> extends State<Slider<D>>
       widget.valueLabelFormat?.call(value, index) ??
       (value == value.truncateToDouble() ? value.toStringAsFixed(0) : value.toString());
 
+  /// 单值滑块读取外层 Div 的状态；区间端点各自持有原生 Focus，独立观察来源。
+  FocusVisibility? _bindThumb(FocusVisibility? old, int index) {
+    final node = widget.isRange ? _focusFor(index) : null;
+    if (identical(old?.node, node)) return old;
+    old?.dispose();
+    if (node == null) return null;
+    return FocusVisibility(node)..addListener(_refresh);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _startVisibility = _bindThumb(null, 0);
+    _endVisibility = _bindThumb(null, 1);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -385,6 +402,10 @@ class SliderState<D> extends State<Slider<D>>
 
   @override
   void didUpdateWidget(covariant Slider<D> oldWidget) {
+    if (widget.isRange != oldWidget.isRange || !identical(widget.focusNode, oldWidget.focusNode)) {
+      _startVisibility = _bindThumb(_startVisibility, 0);
+      _endVisibility = _bindThumb(_endVisibility, 1);
+    }
     final scaleChanged =
         widget.min != oldWidget.min ||
         widget.max != oldWidget.max ||
@@ -427,6 +448,8 @@ class SliderState<D> extends State<Slider<D>>
   @override
   void dispose() {
     _motion.dispose();
+    _startVisibility?.dispose();
+    _endVisibility?.dispose();
     _ownedFocus?.dispose();
     _endFocus?.dispose();
     super.dispose();

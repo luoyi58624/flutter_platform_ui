@@ -97,7 +97,13 @@ class _MobileMenu extends _MenuInteraction {
   Event rowEvent(int index, bool branch, _Activate activate) => Event(
     config: EventConfig(keyboardActivation: .enter, delayTouchUp: widget.touchSelection ? Duration.zero : null),
     onKeyDown: (e) => menu._onRowKey(e, branch, activate),
-    onTap: (e) => activate(enter: e.keyEvent != null || menu._root.widget.autofocus),
+    onTap: (e) => activate(
+      enter: e.keyEvent != null
+          ? .keyboard
+          : menu._root.widget.autofocus
+          ? .pointer
+          : null,
+    ),
     onFocus: (_) {
       if (open != null && open?.index != index) menu._close();
     },

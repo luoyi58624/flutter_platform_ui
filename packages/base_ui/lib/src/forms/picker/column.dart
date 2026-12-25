@@ -37,16 +37,6 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
   late final _scroll = ScrollController(initialScrollOffset: _offset, keepScrollOffset: false);
   bool _refreshQueued = false;
 
-  @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addHighlightModeListener(_highlightChanged);
-  }
-
-  void _highlightChanged(FocusHighlightMode mode) {
-    if (widget.focusNode.hasFocus) _refresh();
-  }
-
   /// 在帧末检查当前项；仍在视口中时保留手动滚动位置，避免每次重建跳回中间。
   void _refresh() {
     if (_refreshQueued) return;
@@ -77,13 +67,12 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_highlightChanged);
     _scroll.dispose();
     super.dispose();
   }
 
   /// 虚拟行只消费当前列的快照。点击前复核最新候选，避免级联切换后提交旧行。
-  Widget _buildOption(BuildContext context, int index) {
+  Widget _buildOption(BuildContext context, int index, bool focusVisible) {
     final picker = widget.picker;
     final option = widget.options[index];
     final selected = option.value == widget.selected;
@@ -94,14 +83,14 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
       index: index,
       selected: selected,
       disabled: disabled,
-      focused: selected && widget.focusNode.hasFocus && FocusManager.instance.highlightMode == .traditional,
+      focused: selected && focusVisible,
     );
-    void choose() {
+    void choose({FocusReason reason = FocusReason.programmatic}) {
       // 退场和级联替换后的旧行不能再次聚焦或修改新列。
       if (!mounted || !widget.enabled || !widget.options.any((o) => !o.disabled && o.value == option.value)) {
         return;
       }
-      widget.focusNode.requestFocus();
+      FocusUtil.requestFocus(widget.focusNode, reason: reason);
       widget.choose(option.value);
     }
 
@@ -110,7 +99,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
       selected: selected,
       disabled: disabled,
       style: picker.buildOptionStyle(context, state),
-      event: disabled ? null : Event(onTap: (_) => choose()),
+      event: disabled ? null : Event(onTap: (_) => choose(reason: .pointer)),
       semantics: Semantics(
         container: true,
         mergeDescendants: true,
@@ -144,24 +133,30 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
             onBlur: (_) => _refresh(),
           ),
           semantics: Semantics(container: true, explicitChildNodes: true),
-          child: SizedBox(
-            height: widget.extent * picker.visibleItemCount,
-            child: ExcludeFocus(
-              child: Scroll.sliver(
-                primary: false,
-                controller: _scroll,
-                slivers: [
-                  SliverFixedExtentList.builder(
-                    itemExtent: widget.extent,
-                    itemCount: widget.options.length,
-                    itemBuilder: _buildOption,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          // 在列级 Div 下订阅一次，不让虚拟行各自监听全局输入模式。
+          child: Builder(builder: _buildOptions),
         ),
       ],
+    );
+  }
+
+  Widget _buildOptions(BuildContext context) {
+    final visible = Div.of(context).hasFocusVisible;
+    return SizedBox(
+      height: widget.extent * widget.picker.visibleItemCount,
+      child: ExcludeFocus(
+        child: Scroll.sliver(
+          primary: false,
+          controller: _scroll,
+          slivers: [
+            SliverFixedExtentList.builder(
+              itemExtent: widget.extent,
+              itemCount: widget.options.length,
+              itemBuilder: (context, index) => _buildOption(context, index, visible),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

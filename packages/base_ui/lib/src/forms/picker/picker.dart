@@ -162,7 +162,10 @@ class PickerState<T extends Object> extends State<Picker<T>>
   PickerResolution<T> get resolved => widget.resolve(value);
 
   /// 聚焦指定可用列。每列只有一个键盘遍历入口，不因虚拟行回收而丢失焦点。
-  void focusColumn(int column) => _focus[column]?.requestFocus();
+  void focusColumn(int column) {
+    final node = _focus[column];
+    if (node != null) FocusUtil.requestFocus(node);
+  }
 
   /// 提交本列并联动下游；父列改变时放弃旧子路径，重新选取有效的首项。
   void choose(int column, T next) {

@@ -328,6 +328,7 @@ void main() {
   });
 
   testWidgets('左右键优先处理子菜单，未处理的方向交还外层，Esc 只请求关闭一次', (tester) async {
+    const ring = Color(0xff357aff);
     final keys = <LogicalKeyboardKey>[];
     var closed = 0;
     await tester.pumpWidget(
@@ -342,7 +343,12 @@ void main() {
             items: [
               MenuItem(
                 title: '文件',
-                children: [MenuItem(title: '打开')],
+                children: [
+                  MenuItem(
+                    title: '打开',
+                    style: const Style(onFocusVisible: Style(bgColor: ring)),
+                  ),
+                ],
               ),
               MenuItem(title: '编辑'),
             ],
@@ -359,6 +365,8 @@ void main() {
     await key(LogicalKeyboardKey.arrowDown);
     await key(LogicalKeyboardKey.arrowRight);
     expect(label('打开'), findsOneWidget);
+    final focused = FocusManager.instance.primaryFocus!.context!.findRenderObject()! as RenderDiv;
+    expect(focused.committedResolvedStyle.box.bgColor, ring);
     await key(LogicalKeyboardKey.arrowLeft);
     expect(label('打开'), findsNothing);
     expect(keys, isEmpty);

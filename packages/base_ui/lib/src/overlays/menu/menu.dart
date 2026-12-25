@@ -224,7 +224,8 @@ class _MenuState extends State<Menu> {
 
   void _close({bool restoreFocus = false}) {
     _interaction.cancelPending();
-    if (restoreFocus) _open?.anchor.requestFocus();
+    final anchor = _open?.anchor;
+    if (restoreFocus && anchor != null && FocusUtil.canRestoreFocus(anchor)) FocusUtil.requestFocus(anchor);
     if (_open != null) _popup.currentState?.close();
   }
 
@@ -240,7 +241,7 @@ class _MenuState extends State<Menu> {
   }
 
   /// 两端都从真实行取得锚点。展开成功后，触屏交互可将原行交给子面板。
-  void _show(int index, {bool enter = false, void Function(_Branch, Animation<double>)? onOpen}) {
+  void _show(int index, {FocusReason? enter, void Function(_Branch, Animation<double>)? onOpen}) {
     final render = _interaction._anchor(index);
     if (render == null || Popup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
@@ -255,13 +256,15 @@ class _MenuState extends State<Menu> {
       final popup = _popup.currentState!..open();
       if (popup.isOpen) onOpen?.call(branch, popup.animation!);
     }
-    if (enter) _focusChild(index);
+    if (enter != null) _focusChild(index, enter);
   }
 
   /// 等浮层挂载后才进入新焦点域，快速切换时不把焦点交给旧分支。
-  Future<void> _focusChild(int index) async {
+  Future<void> _focusChild(int index, FocusReason reason) async {
     await WidgetsBinding.instance.endOfFrame;
-    if (mounted && _open?.index == index) _nextScope?.traversalDescendants.firstOrNull?.requestFocus();
+    if (!mounted || _open?.index != index) return;
+    final first = _nextScope?.traversalDescendants.firstOrNull;
+    if (first != null) FocusUtil.requestFocus(first, reason: reason);
   }
 
   @override

@@ -37,6 +37,42 @@ void main() {
     expect(style.width, 220);
   });
 
+  testWidgets('菜单栏跨帧进入首项保留键盘来源，鼠标展开同一项不亮环', (tester) async {
+    const ring = Color(0xff357aff);
+    await tester.pumpWidget(
+      host(
+        MenuBar(
+          autofocus: true,
+          items: [
+            MenuItem(
+              title: 'File',
+              children: [
+                MenuItem(
+                  title: 'New',
+                  style: const Style(onFocusVisible: Style(bgColor: ring)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Color? background() => (FocusManager.instance.primaryFocus!.context!.findRenderObject()! as RenderDiv)
+        .committedResolvedStyle
+        .box
+        .bgColor;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(background(), ring);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(root('File'), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus, isNot(same(tester.widget<Div>(root('File')).focusNode)));
+    expect(background(), isNot(ring));
+  }, variant: TargetPlatformVariant({TargetPlatform.windows}));
+
   testWidgets('单 Tab 入口/左右跳禁用/首尾，点击切换不重开，上下进入面板与 Escape/Tab 退出', (tester) async {
     final key = GlobalKey<MenuBarState>();
     final after = FocusNode();

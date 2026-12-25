@@ -117,12 +117,14 @@ class MenuBarState extends State<MenuBar> {
   void focusItem(Object key) {
     if (!mounted || !_enabled.contains(key)) return;
     _entry = key;
-    _nodes[key]?.requestFocus();
+    final node = _nodes[key];
+    if (node != null) FocusUtil.requestFocus(node);
     _refresh();
   }
 
   /// 打开唯一的分支，并在面板挂载后移焦首项或末项。空分支/禁用项不打开。
-  void open(Object key, {bool last = false}) {
+  /// [reason] 在打开时确定，不在面板挂载后重新猜测按键状态。
+  void open(Object key, {bool last = false, FocusReason reason = FocusReason.programmatic}) {
     if (!mounted || !_enabled.contains(key) || _item(key)!.children.isEmpty) return;
     if (_active != key) {
       close(restoreFocus: false);
@@ -133,10 +135,11 @@ class MenuBarState extends State<MenuBar> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _active != key) return;
       final scope = _scopes[key];
-      scope?.requestFocus();
+      if (scope == null) return;
       // descendants 为后序，末尾可能是 Menu 自身的作用域，而不是最后一条命令。
-      final candidates = scope?.traversalDescendants.where((node) => node is! FocusScopeNode).toList() ?? <FocusNode>[];
-      if (candidates.isNotEmpty) (last ? candidates.last : candidates.first).requestFocus();
+      final candidates = scope.traversalDescendants.where((node) => node is! FocusScopeNode);
+      final target = last ? candidates.lastOrNull : candidates.firstOrNull;
+      FocusUtil.requestFocus(target ?? scope, reason: reason);
     });
   }
 
@@ -146,7 +149,10 @@ class MenuBarState extends State<MenuBar> {
     if (key == null) return;
     _active = null;
     _popups[key]?.currentState?.close();
-    if (restoreFocus && mounted) _nodes[key]?.requestFocus();
+    final node = _nodes[key];
+    if (restoreFocus && mounted && node != null && FocusUtil.canRestoreFocus(node)) {
+      FocusUtil.requestFocus(node);
+    }
     _refresh();
   }
 
@@ -164,14 +170,14 @@ class MenuBarState extends State<MenuBar> {
     });
   }
 
-  void _activate(Object key) {
+  void _activate(Object key, {FocusReason reason = FocusReason.programmatic}) {
     if (!mounted || !_enabled.contains(key)) return;
     final item = _item(key)!;
     if (item.children.isNotEmpty) {
       if (_active == key) {
         close();
       } else {
-        open(key);
+        open(key, reason: reason);
       }
     } else {
       close(restoreFocus: false);
@@ -248,7 +254,7 @@ class MenuBarState extends State<MenuBar> {
           heightFactor: 1,
         ).merge(widget.buildItemStyle(context, data)).merge(widget.itemStyle).merge(item.style),
         event: Button.wrapEvent(
-          onTap: (_) => _activate(key),
+          onTap: (event) => _activate(key, reason: event.keyEvent != null ? .keyboard : .pointer),
           event: Event(
             onKeyDown: (e) => _rootKey(e, key),
             onKeyRepeat: (e) => _rootKey(e, key),
@@ -257,7 +263,9 @@ class MenuBarState extends State<MenuBar> {
               _refresh();
             },
             onPointerHover: (_) {
-              if (_active != null && _active != key && !data.disabled && item.children.isNotEmpty) open(key);
+              if (_active != null && _active != key && !data.disabled && item.children.isNotEmpty) {
+                open(key, reason: .pointer);
+              }
             },
           ),
         ),

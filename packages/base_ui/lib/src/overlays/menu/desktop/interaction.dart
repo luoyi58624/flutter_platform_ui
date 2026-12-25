@@ -50,7 +50,7 @@ class _DesktopMenu extends _MenuInteraction {
   Event rowEvent(int index, bool branch, _Activate activate) => Event(
     config: const EventConfig(keyboardActivation: .enter),
     onKeyDown: (e) => menu._onRowKey(e, branch, activate),
-    onTap: (e) => activate(enter: e.keyEvent != null),
+    onTap: (e) => activate(enter: e.keyEvent != null ? .keyboard : null),
     onPointerDown: (_) => cancelHover(),
     onFocus: (e) => _focusRow(index, branch, fromPointer: e.focusReason == .pointer),
     onBlur: (_) => _blurRow(index),
@@ -124,7 +124,9 @@ class _DesktopMenu extends _MenuInteraction {
     if (event is PointerHoverEvent && _crossingToChild(event)) return;
     _stopTrackingGap();
     final anchor = open?.anchor;
-    if (anchor != null && anchor.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) anchor.unfocus();
+    if (anchor != null && anchor.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) {
+      FocusUtil.unfocus(anchor, reason: .pointer);
+    }
   }
 
   void _stopTrackingGap() {

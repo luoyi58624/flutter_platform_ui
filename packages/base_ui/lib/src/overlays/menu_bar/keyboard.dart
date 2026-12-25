@@ -39,8 +39,7 @@ extension _MenuBarKeyboard on MenuBarState {
       final entry = _active ?? _entry;
       close(restoreFocus: false);
       final node = _nodes[entry];
-      node?.requestFocus();
-      FocusManager.instance.applyFocusChangesIfNeeded();
+      if (node != null) FocusUtil.requestFocus(node, reason: .keyboard, immediate: true);
       if (HardwareKeyboard.instance.isShiftPressed) {
         node?.previousFocus();
       } else {
@@ -60,7 +59,7 @@ extension _MenuBarKeyboard on MenuBarState {
       final direction = (key == LogicalKeyboardKey.arrowRight ? 1 : -1) * (Directionality.of(context) == .rtl ? -1 : 1);
       final next = enabled[(enabled.indexOf(_active ?? _entry ?? enabled.first) + direction) % enabled.length];
       if (_active != null && _item(next)!.children.isNotEmpty) {
-        open(next);
+        open(next, reason: .keyboard);
       } else {
         close(restoreFocus: false);
         focusItem(next);
@@ -85,7 +84,7 @@ extension _MenuBarKeyboard on MenuBarState {
       return;
     }
     if (logical == LogicalKeyboardKey.arrowDown || logical == LogicalKeyboardKey.arrowUp) {
-      open(key, last: logical == LogicalKeyboardKey.arrowUp);
+      open(key, last: logical == LogicalKeyboardKey.arrowUp, reason: .keyboard);
     } else if (logical == LogicalKeyboardKey.home || logical == LogicalKeyboardKey.end) {
       if (_enabled.isNotEmpty) focusItem(logical == LogicalKeyboardKey.home ? _enabled.first : _enabled.last);
     } else if (logical == LogicalKeyboardKey.escape) {

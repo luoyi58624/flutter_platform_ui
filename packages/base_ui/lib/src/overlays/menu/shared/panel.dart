@@ -1,6 +1,7 @@
 part of '../menu.dart';
 
-typedef _Activate = void Function({bool enter});
+/// 非空时在挂载后按本次输入来源进入子面板；悬停展开不转移焦点。
+typedef _Activate = void Function({FocusReason? enter});
 
 /// 每个面板只持有一种交互实现。命令、焦点和分支归 Menu 管理，平台只决定输入和呈现方式。
 abstract class _MenuInteraction {
@@ -132,7 +133,7 @@ abstract class _MenuInteraction {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
     final expanded = open?.index == index;
-    void activate({bool enter = true}) {
+    void activate({FocusReason? enter = FocusReason.programmatic}) {
       if (item.disabled || !menu.mounted || Popup.maybeOf(context)?.isOpen == false) return;
       if (!branch) {
         menu._invoke(item);

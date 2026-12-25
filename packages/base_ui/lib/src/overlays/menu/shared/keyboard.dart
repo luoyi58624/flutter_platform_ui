@@ -53,7 +53,7 @@ extension _MenuKeyboard on _MenuState {
   }
 
   /// 这两类按键会在行内消费，必须先匹配组合键（例如 Ctrl+Enter）。
-  void _onRowKey(KeyEventDetails event, bool branch, VoidCallback activate) {
+  void _onRowKey(KeyEventDetails event, bool branch, _Activate activate) {
     final key = event.logicalKey;
     final expand = branch && key == LogicalKeyboardKey.arrowRight;
     final enter = key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter;
@@ -62,7 +62,7 @@ extension _MenuKeyboard on _MenuState {
       event.preventDefault();
     } else if (expand) {
       event.preventDefault();
-      activate();
+      activate(enter: .keyboard);
     }
   }
 }

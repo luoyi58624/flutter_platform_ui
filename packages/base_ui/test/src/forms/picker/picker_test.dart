@@ -1,8 +1,17 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/ui.dart';
 import '../../../support/el_test_app.dart';
+
+class _FocusPicker extends Picker<int> {
+  const _FocusPicker({required super.options});
+
+  @override
+  Widget decorateOption(BuildContext context, PickerOptionState<int> option, Div row) =>
+      option.focused ? KeyedSubtree(key: ValueKey('lit-${option.column}'), child: row) : row;
+}
 
 void main() {
   final options = [
@@ -26,6 +35,21 @@ void main() {
     home: Center(child: SizedBox(width: 320, child: child)),
   );
   Finder row(int column, int value) => find.byKey(ValueKey((column, value)));
+
+  testWidgets('选项只响应列的键盘焦点指示，鼠标点击不误亮并能收起同列焦点环', (tester) async {
+    await tester.pumpWidget(host(_FocusPicker(options: options)));
+    await tester.tap(row(0, 1), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('lit-0')), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('lit-1')), findsOneWidget);
+    final column = FocusManager.instance.primaryFocus;
+    await tester.tap(row(1, 10), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus, same(column));
+    expect(find.byKey(const ValueKey('lit-1')), findsNothing);
+  });
 
   test('解析无效路径与全禁用/空列不回写，不允许相同列值重复或级联环', () {
     final input = <int>[3, 99];

@@ -22,6 +22,37 @@ void main() {
         ),
       );
 
+  testWidgets('区间滑块只为键盘落点亮环，鼠标收环不失焦，换绑后不再监听旧节点', (tester) async {
+    final key = GlobalKey<SliderState<List<double>>>();
+    final start = FocusNode(), next = FocusNode();
+    addTearDown(start.dispose);
+    addTearDown(next.dispose);
+    Widget slider(FocusNode node) => Slider<List<double>>.range(key: key, focusNode: node, value: const [20, 60]);
+    await show(tester, slider(start));
+    final state = key.currentState!;
+    await tester.tap(first, kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(start.hasPrimaryFocus, isTrue);
+    expect(state.isThumbFocused(0), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(state.isThumbFocused(0), isFalse);
+    expect(state.isThumbFocused(1), isTrue);
+    FocusUtil.requestFocus(start, reason: .keyboard);
+    await tester.pumpAndSettle();
+    expect(state.isThumbFocused(0), isTrue);
+    expect(state.isThumbFocused(1), isFalse);
+    await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(start.hasPrimaryFocus, isTrue);
+    expect(state.isThumbFocused(0), isFalse);
+    await show(tester, slider(next));
+    FocusUtil.requestFocus(next, reason: .keyboard);
+    await tester.pumpAndSettle();
+    expect(next.hasPrimaryFocus, isTrue);
+    expect(state.isThumbFocused(0), isTrue);
+  });
+
   testWidgets('单值拖动先预览，取消不提交，松手只通知一次', (tester) async {
     final model = ValueNotifier(20.0);
     addTearDown(model.dispose);
