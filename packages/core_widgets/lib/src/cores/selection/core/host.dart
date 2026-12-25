@@ -1,0 +1,349 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/animation.dart' show Animation;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart'
+    show DefaultProcessTextService, SystemChannels, MethodChannel, PlatformException, MissingPluginException;
+import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
+
+import '../../../commons/platform.dart' show PlatformFamily;
+import '../../../components/index.dart';
+import '../../official_widgets.dart';
+import '../../base/context_menu.dart' show ContextMenu;
+import '../../div/index.dart' hide Animation;
+import '../../image/index.dart' show Image;
+import '../../magnifier/index.dart' show Magnifier, MagnifierStyle;
+import '../../menu/index.dart' show MenuItem, Shortcut;
+import '../../popup/geometry.dart';
+import '../../popup/index.dart' show PopupState;
+import '../../selection_handle/index.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
+import 'core.dart';
+import 'magnifier_motion.dart';
+import 'session.dart';
+import 'transition.dart';
+
+part 'chrome.dart';
+part 'overlay.dart';
+part 'toolbar.dart';
+
+bool get _ios => PlatformFamily.current == .ios;
+bool get _android => PlatformFamily.current == .android;
+bool get mobileSelectionPlatform => PlatformFamily.current != .desktop;
+
+/// 只在 Widget 层解析。context 来自起手根，用于将该根主题带入浮层。
+typedef SelectionFeedback = ({
+  BuildContext context,
+  Components components,
+  bool? handles,
+  bool? toolbar,
+  bool magnifier,
+  bool menu,
+  bool? dragged,
+  bool? scrolling,
+  bool? behind,
+  Set<PointerDeviceKind>? devices,
+});
+
+class const SelectionHost({
+  super.key,
+  required final SelectionSession? session,
+  required final Color handleColor,
+  required final SelectionActions Function({required bool toolbar}) actions,
+  required final Widget child,
+  final bool enabled = true,
+  final SelectionFeedback? Function()? feedback,
+  final ValueListenable<Object?>? sourceChanges,
+  final ({bool handles, bool magnifier, bool toolbar, bool contextMenu}) visibility = (
+    handles: true,
+    magnifier: true,
+    toolbar: true,
+    contextMenu: true,
+  ),
+  final Listenable? actionsListenable,
+  final ValueListenable<Transition?>? transitionListenable,
+  final Object? tapRegionGroupId,
+  final ValueChanged<bool>? onContextMenuChanged,
+  final ValueChanged<({double start, double end})>? onHandleExtentsChanged,
+  final Offset Function(Offset)? globalToLocal,
+}) extends StatefulWidget {
+  @override
+  State<SelectionHost> createState() => _SelectionHostState();
+}
+
+class _SelectionHostState extends State<SelectionHost> {
+  final _portal = OverlayPortalController();
+  final _link = LayerLink();
+  final _feedbackChanges = ValueNotifier<int>(0);
+  final _popupKey = GlobalKey<PopupState>();
+  final _bodyKey = GlobalKey();
+  Object get _group => widget.tapRegionGroupId ?? _bodyKey;
+  SelectionSession get session => widget.session!;
+  late Components _defaults;
+  SelectionFeedback? get look => widget.feedback?.call();
+  Components get components => look?.components ?? _defaults;
+  bool get _menuEnabled => widget.visibility.contextMenu && look?.menu != false;
+  bool get _allowed =>
+      mounted &&
+      _inTree &&
+      _permitted &&
+      widget.enabled &&
+      !_popped &&
+      widget.session != null &&
+      session.attached &&
+      session.backend.enabled;
+  bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
+  bool get _showByDefault => mobileSelectionPlatform || session.backend.supportsCaret;
+  MagnifierStyle? get magnifierStyle =>
+      widget.visibility.magnifier && look?.magnifier != false ? components.magnifierStyle : null;
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove})? get toolbar =>
+      widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
+  SelectionHandleStyle? get handleStyle =>
+      widget.visibility.handles && (look?.handles ?? _showByDefault) ? components.selectionHandleStyle : null;
+  bool get _toolbarVisible =>
+      _mobile &&
+      toolbar != null &&
+      session.toolbarVisible &&
+      session.dragInfoListenable.value == null &&
+      !session.scrollActivityListenable.value;
+  Transition? get transition => widget.transitionListenable?.value;
+  bool _permitted = true, _popped = false, _inTree = true, _pending = false, _usingOverlay = false;
+  Listenable? _events;
+  Timer? _exit;
+  int _revision = 0, _lastMenu = 0, _opening = 0;
+  _Commands? _menu, _toolbar;
+  SelectionSession? _menuSession;
+  ValueChanged<bool>? _menuChanged;
+  SelectionFeedback? _previous;
+
+  void _bind(SelectionHost? old) {
+    _events?.removeListener(_refresh);
+    old?.actionsListenable?.removeListener(_invalidate);
+    final s = widget.session;
+    _events = Listenable.merge([
+      s,
+      s?.mobileChromeListenable,
+      s?.endpointsListenable,
+      s?.toolbarVisibleListenable,
+      s?.dragInfoListenable,
+      s?.scrollActivityListenable,
+      s?.menuRequestListenable,
+      widget.sourceChanges,
+      widget.transitionListenable,
+    ])..addListener(_refresh);
+    widget.actionsListenable?.addListener(_invalidate);
+    _refresh();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _bind(null);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _defaults = ComponentProvider.of(context);
+    _permitted = SelectionChromeSlotHost.allows(context);
+    _usingOverlay = Overlay.maybeOf(context) != null;
+    _invalidate();
+  }
+
+  @override
+  void didUpdateWidget(SelectionHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.session != widget.session || !widget.enabled) {
+      _lastMenu = 0;
+      _invalidate();
+      _closeMenu();
+    }
+    _bind(oldWidget);
+  }
+
+  @override
+  void deactivate() {
+    _inTree = false;
+    _revision++;
+    _closeMenu();
+    _exit?.cancel();
+    _exit = null;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _inTree = true;
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _events?.removeListener(_refresh);
+    widget.actionsListenable?.removeListener(_invalidate);
+    _exit?.cancel();
+    _feedbackChanges.dispose();
+    super.dispose();
+  }
+
+  void _invalidate() {
+    _revision++;
+    _toolbar = null;
+    _refresh();
+  }
+
+  void _refresh() {
+    if (!_inTree || !mounted) return;
+    // build 期间旧的编辑器布局可能已经移出树。只读会话信号，几何检查留到帧末。
+    final s = widget.session;
+    if (s == null || !s.toolbarVisible || s.dragInfoListenable.value != null || s.scrollActivityListenable.value) {
+      _toolbar = null;
+    }
+    if (_pending) return;
+    _pending = true;
+    void apply() {
+      _pending = false;
+      if (!mounted || !_inTree) return;
+      final sourceChanged = _previous != look;
+      if (sourceChanged) {
+        _previous = look;
+        _revision++;
+        _toolbar = null;
+      }
+      if (_menu != null && (!_menu!.valid || !session.contextMenuOpen)) _closeMenu();
+      if (_allowed && session.isHandleDragInProgress && handleStyle == null) session.endHandleDrag();
+      final active = _mobile && (handleStyle != null || toolbar != null || magnifierStyle != null);
+      if (!_allowed || _mobile) {
+        _exit?.cancel();
+        _exit = null;
+      } else if (_portal.isShowing && _exit == null) {
+        final duration = transition?.totalDuration ?? (_ios ? Duration.zero : const Duration(milliseconds: 110));
+        if (duration > Duration.zero) {
+          _exit = Timer(duration, () {
+            _exit = null;
+            if (mounted && _inTree && !_mobile && _portal.isShowing) {
+              _portal.hide();
+              _refresh();
+            }
+          });
+        }
+      }
+      final visible = active || _exit != null;
+      if (!visible && _wasVisible) widget.onHandleExtentsChanged?.call((start: 0, end: 0));
+      if (_usingOverlay && _portal.isShowing != visible) _portal.toggle();
+      // 位移只更新浮层。不要为每个指针事件重新构建正文、焦点和菜单。
+      if (visible && _wasVisible && !sourceChanged) _feedbackChanges.value++;
+      if (visible != _wasVisible || sourceChanged && visible) setState(() => _wasVisible = visible);
+      if (_allowed) _openRequestedMenu();
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => apply());
+    } else {
+      scheduleMicrotask(apply);
+    }
+  }
+
+  bool _wasVisible = false;
+
+  void _openRequestedMenu() {
+    final request = session.menuRequestListenable.value;
+    if (request == null || request.id == _lastMenu) return;
+    if (request.source != null && request.source != widget.sourceChanges?.value) return;
+    _lastMenu = request.id;
+    _closeMenu();
+    if (!request.selection || !_menuEnabled) return;
+    _menu = _Commands(this, false);
+    _menuSession = session;
+    _popupKey.currentState?.open(position: request.globalPosition);
+    if (_popupKey.currentState?.isOpen != true) _clearMenu();
+  }
+
+  void _menuVisibilityChanged(bool open) {
+    if (!open) return _clearMenu();
+    _menuChanged = widget.onContextMenuChanged;
+    _menuSession?.contextMenuOpen = true;
+    _menuChanged?.call(true);
+  }
+
+  void _clearMenu() {
+    _menu = null;
+    _menuSession?.contextMenuOpen = false;
+    _menuSession = null;
+    _menuChanged?.call(false);
+    _menuChanged = null;
+  }
+
+  void _closeMenu() {
+    _clearMenu();
+    if (_inTree && _popupKey.currentState?.isOpen == true) _popupKey.currentState?.close(immediate: true);
+  }
+
+  Widget _themed(WidgetBuilder builder) {
+    final source = look?.context;
+    final child = Builder(builder: builder);
+    return source != null && source.mounted ? InheritedTheme.captureAll(source, child) : child;
+  }
+
+  Offset local(Offset global) =>
+      widget.globalToLocal?.call(global) ??
+      (_bodyKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(global);
+
+  Widget _chrome(BuildContext context) {
+    if (!_allowed) return const Div(style: Style(width: 0, height: 0));
+    return TapRegion(
+      groupId: _group,
+      child: _themed(
+        (context) => RepaintBoundary(
+          child: ValueListenableBuilder<int>(
+            valueListenable: _feedbackChanges,
+            builder: (context, _, _) => _allowed ? _Overlay(this, key: ObjectKey(session)) : const Div(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = CompositedTransformTarget(
+      link: _link,
+      child: TapRegion(key: _bodyKey, groupId: _group, child: widget.child),
+    );
+    return PopScope<Object?>(
+      onPopInvokedWithResult: (popped, _) {
+        if (popped) {
+          _popped = true;
+          _refresh();
+        }
+      },
+      child: ContextMenu(
+        popupKey: _popupKey,
+        triggers: const {},
+        onOpenChanged: _menuVisibilityChanged,
+        popupBuilder: (context, child) => _themed((_) => TapRegion(groupId: _group, child: child)),
+        getMenus: () => _menu?.menuItems ?? const [],
+        child: _usingOverlay
+            ? OverlayPortal(
+                controller: _portal,
+                overlayLocation: OverlayChildLocation.rootOverlay,
+                overlayChildBuilder: _chrome,
+                child: body,
+              )
+            : Stack(
+                fit: StackFit.passthrough,
+                clipBehavior: Clip.none,
+                children: [
+                  body,
+                  if (_wasVisible) Positioned.fill(child: _chrome(context)),
+                ],
+              ),
+      ),
+    );
+  }
+}

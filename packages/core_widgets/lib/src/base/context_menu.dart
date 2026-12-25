@@ -1,7 +1,7 @@
 import 'package:flutter/animation.dart' show Animation;
 
 import '../../components/index.dart' show ComponentProvider;
-import '../../official_widgets.dart';
+import '../official_widgets.dart';
 import '../div/index.dart' show Div, Style, Transform;
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle;
 import '../popup/index.dart' show HoverIntent, Popup, PopupState, PopupTransition, PopupTrigger;

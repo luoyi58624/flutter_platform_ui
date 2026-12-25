@@ -1,5 +1,5 @@
 import '../../components/token.dart' show TokenExt;
-import '../../official_widgets.dart';
+import '../official_widgets.dart';
 import '../div/index.dart' show Div, Style;
 import '../div/style/context.dart' show StyleContextAccess;
 

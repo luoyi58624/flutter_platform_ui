@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../official_widgets.dart';
+import '../official_widgets.dart';
 import '../div/element/element.dart' show DivElement;
 import '../div/index.dart' show Div, Event, Semantics, Style, TextOptions;
 import '../div/style/cascade/spec.dart' show StyleSpec;

@@ -5,9 +5,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox, RendererBinding;
 import 'package:flutter/scheduler.dart';
 
-import '../cores/div/event/event.dart';
-import '../cores/div/index.dart' show Div;
-import '../cores/div/render/div.dart';
+import '../div/event/event.dart';
+import '../div/index.dart' show Div;
+import '../div/render/div.dart';
 import '../official_widgets.dart';
 import '../utils/haptics.dart';
 
