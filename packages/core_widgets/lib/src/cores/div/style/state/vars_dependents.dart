@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:typed_data';
 
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil;
 import 'package:flutter/foundation.dart' show internal;
@@ -6,6 +7,9 @@ import 'package:flutter/foundation.dart' show internal;
 import '../../../../../flutter_widgets.dart' show Element;
 import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';
+import 'var_bucket.dart';
+
+part 'var_index.dart';
 
 /// build 侧变量依赖的注册与派发，由 render 在首次读取时懒建。
 @internal
@@ -13,77 +17,126 @@ class VarsBuildDependents implements BuildDependencySource {
   /// 以当前已提交变量表为初始派发基准创建。
   VarsBuildDependents(this._vars);
 
-  /// Element → 当前订阅的变量键；只有本源通知重建时才开始重新收集。
-  final Map<Element, Set<Object>> _dependents = <Element, Set<Object>>{};
+  // 每行一个 Div 时通常只有一个读者。单读者不分配编号表，单键直接存引用。
+  Element? _only;
+  Object? _first;
+  Set<Object>? _more;
+  _VarIndex? _index;
 
   /// 最近一次提交的变量表。
   Map<Object, Object> _vars;
 
-  /// 各延期读者关心的变量键与已见值，用于合并一帧内的多次提交。
+  /// 延期跨越多次提交，按 Element 而非可复用槽号记录首次已见的值。
   Map<Element, Map<Object, Object?>>? _pending;
-
   bool _disposed = false;
 
-  /// 合并实际读取的键，普通回调不能撤销构建已建立的订阅。
+  /// 合并实际读取的键。回调补读只能增加新键，不能覆盖已延期键的原始基线。
   void register(Element reader, Object aspect) {
     if (_disposed) return;
-    // 不能把回调读到的新值当成界面已经更新；既有键保留首次延期通知的基线。
-    // 延期期间首次订阅的键以读取时的当前值为基线，避免制造额外通知。
     _pending?[reader]?.putIfAbsent(aspect, () => _vars[aspect]);
-    var aspects = _dependents[reader];
-    if (aspects == null) {
-      StyleDependencyScope.dependOnBuildSource(reader, this);
-      _dependents[reader] = aspects = HashSet<Object>();
+    var index = _index;
+    if (index == null) {
+      final only = _only;
+      if (only == null) {
+        StyleDependencyScope.dependOnBuildSource(reader, this);
+        _only = reader;
+        _first = aspect;
+        return;
+      }
+      if (identical(only, reader)) {
+        if (_first == null) {
+          _first = aspect;
+        } else if (_first != aspect) {
+          (_more ??= HashSet<Object>()).add(aspect);
+        }
+        return;
+      }
+      // 首个读者可能刚被通知、尚未重新读取，此时只迁移空登记。
+      index = _index = _VarIndex()..attach(only);
+      if (_first != null) index.register(only, _first!, this);
+      for (final key in _more ?? const <Object>{}) {
+        index.register(only, key, this);
+      }
+      _only = null;
+      _first = null;
+      _more = null;
     }
-    aspects.add(aspect);
+    index.register(reader, aspect, this);
   }
 
   /// 读者离树时立即移除强引用，重挂后的首次读取会重新登记。
   @override
   void removeBuildDependent(Element dependent) {
-    _dependents.remove(dependent);
+    if (identical(_only, dependent)) {
+      _only = null;
+      _first = null;
+      _more = null;
+    } else {
+      final index = _index;
+      if (index != null) {
+        index.remove(dependent);
+        if (index.isEmpty) _index = null;
+      }
+    }
     _pending?.remove(dependent);
   }
 
-  /// 接收 render 提交的变量表，仅通知读取值发生变化的后代。
+  /// 上游已完成级联；未订阅的键无需比较，但每次都要提交新表以便后续补读。
   void notifyCommit(Map<Object, Object> vars) {
-    if (_disposed) return;
+    if (_disposed || identical(_vars, vars)) return;
     final previous = _vars;
-    if ($ElGenUtil.typedMapEquals(previous, vars)) return;
     _vars = vars;
-
-    List<Element>? dead;
-    _dependents.forEach((element, aspects) {
-      if (!element.mounted) {
-        (dead ??= <Element>[]).add(element);
-        return;
-      }
-      if (!_aspectsChanged(previous, vars, aspects)) return;
-      if (BuildDependencyPhase.canMarkDependent(element)) {
-        final pendingBaseline = _pending?.remove(element);
-        if (pendingBaseline == null || _aspectsChanged(pendingBaseline, vars, aspects)) {
-          _requestBuild(element, aspects);
-        }
-      } else {
-        final pending = _pending ??= _scheduleFlush();
-        pending.putIfAbsent(element, () => {for (final aspect in aspects) aspect: previous[aspect]});
-      }
-    });
-    dead?.forEach(removeBuildDependent);
+    final index = _index;
+    if (index != null) {
+      index.notify(previous, vars, this);
+      return;
+    }
+    final first = _first;
+    if (first == null) return;
+    if (!$ElGenUtil.typedValueEquals(previous[first], vars[first]) ||
+        (_more?.any((key) => !$ElGenUtil.typedValueEquals(previous[key], vars[key])) ?? false)) {
+      _dispatch(_only!, previous, null);
+    }
   }
 
-  void _requestBuild(Element reader, Set<Object> aspects) {
-    // 仅在实际通知重建前清本源足迹，随后读取重新登记；已 dirty 的读者同样有待执行构建。
-    // 不依赖 dirty 判断构建阶段，LayoutBuilder 由自身 markNeedsBuild 安排布局构建。
-    // 外部原因触发的构建不可观测，弃用键首次变化允许多一次校准，之后不再保留。
-    aspects.clear();
+  /// 命中只代表本次提交有变化。延期后若值回到各自基线，保留依赖而不重建。
+  void _dispatch(Element element, Map<Object, Object> previous, _VarReader? slot) {
+    if (_disposed) return;
+    if (!element.mounted) {
+      removeBuildDependent(element);
+    } else if (BuildDependencyPhase.canMarkDependent(element)) {
+      final baseline = _pending?.remove(element);
+      if (baseline == null || _changed(baseline)) _requestBuild(element, slot);
+    } else {
+      final pending = _pending ??= _scheduleFlush();
+      pending.putIfAbsent(
+        element,
+        () => slot != null
+            ? _index!.snapshot(slot, previous)
+            : {_first!: previous[_first], for (final key in _more ?? const <Object>{}) key: previous[key]},
+      );
+    }
+  }
+
+  void _requestBuild(Element reader, _VarReader? slot) {
+    // 仅在实际通知前清本源足迹。已 dirty 或 LayoutBuilder 仍要重新收集。
+    if (slot == null) {
+      _first = null;
+      _more = null;
+    } else {
+      _index!.clear(slot);
+    }
     reader.markNeedsBuild();
   }
 
   /// render 销毁时释放读者与待派发内容，之后所有入口不再生效。
   void dispose() {
     _disposed = true;
-    _dependents.clear();
+    _vars = const {};
+    _only = null;
+    _first = null;
+    _more = null;
+    _index = null;
     _pending = null;
   }
 
@@ -93,19 +146,18 @@ class VarsBuildDependents implements BuildDependencySource {
       _pending = null;
       if (pending == null) return;
       for (final MapEntry(key: element, value: baseline) in pending.entries) {
-        final aspects = _dependents[element];
-        if (aspects != null && element.mounted && _aspectsChanged(baseline, _vars, aspects)) {
-          _requestBuild(element, aspects);
+        final slot = _index?._readers[element];
+        if ((slot != null || identical(element, _only)) && element.mounted && _changed(baseline)) {
+          _requestBuild(element, slot);
         }
       }
     });
     return {};
   }
 
-  /// 直接按键比较新旧值，不解析键名或变量别名。
-  static bool _aspectsChanged(Map<Object, Object?> old, Map<Object, Object> next, Set<Object> dependencies) {
-    for (final key in dependencies) {
-      if (!$ElGenUtil.typedValueEquals(old[key], next[key])) return true;
+  bool _changed(Map<Object, Object?> baseline) {
+    for (final entry in baseline.entries) {
+      if (!$ElGenUtil.typedValueEquals(entry.value, _vars[entry.key])) return true;
     }
     return false;
   }

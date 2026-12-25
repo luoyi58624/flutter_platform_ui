@@ -17,6 +17,9 @@ class HeapProbe extends HttpOverrides {
     '_Uint32List',
     'VarsBuildDependents',
     '_VarKeys',
+    '_VarReader',
+    '_VarIndex',
+    'VarBucket',
   };
 
   /// 先请求 GC，再取同一份分配概况中的存活字节与实例数。不是进程 RSS 或累计分配量。

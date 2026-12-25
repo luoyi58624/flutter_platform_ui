@@ -56,7 +56,7 @@
 | Read | Subscription |
 | --- | --- |
 | State getters | `DivStateSource` unions requested bits per reader within a frame. The first read in a later frame resets that reader's mask. Notify on intersecting bit changes. |
-| `getVar<T>(key)` | [VarsBuildDependents](state/vars_dependents.dart) tracks keys even for missing or mistyped values. Deferred notifications compare against the original baseline. Clear collected keys before a source-driven rebuild so reads can collect them again. |
+| `getVar<T>(key)` | [VarsBuildDependents](state/vars_dependents.dart) tracks missing and mistyped values too. A single reader uses direct storage; the [shared index](state/var_index.dart) unions changed [key buckets](state/var_bucket.dart) per commit. Deferred readers retain their original baseline. Clear keys only before a source-driven rebuild. |
 | `textStyle` | Committed inherited text plus local `textOptions`. Watch both inputs. |
 | `selectionStyle` | Walk logical ancestors for foreground and background independently. Subscribe to the hosts visited during lookup. |
 

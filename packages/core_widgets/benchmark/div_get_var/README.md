@@ -1,5 +1,7 @@
 # Div.getVar：大量订阅的成本与优化决策
 
+> **现行实现见 [自适应索引与 Flutter 官方注入对照](INDEX.md)**。下文保留最初的基线与单槽原型实验，`single_slot.patch` 只适用于历史版本，不应叠加到现行代码。
+
 2026-12-25 · 内核基线 `24c2ab4` · Windows x64 (19044)，Ryzen 7 5800H，Flutter 3.50.3 / Dart 3.14.3。
 [基准入口](div_get_var_test.dart) · [堆采样](heap.dart) · [逐组结果](measurements.jsonl) · [仅供隔离复测的原型](single_slot.patch)
 

@@ -11,7 +11,8 @@ import 'heap.dart';
 void main() {
   // 不用 dart-define：切规模、顺序时复用同一份 Flutter 测试编译缓存。
   final group = Platform.environment['VAR_CASE'] ?? 'shared';
-  final count = int.parse(Platform.environment['VAR_N'] ?? '1000');
+  final matrix = group == 'matrix' || group == 'heapMatrix';
+  final count = int.parse(Platform.environment['VAR_N'] ?? (matrix ? '100' : '1000'));
   final reverse = Platform.environment['VAR_MODE'] == 'reverse';
 
   testWidgets('Div.getVar / $group / $count / reverse=$reverse', (tester) async {
@@ -19,8 +20,8 @@ void main() {
     final bench = _Benchmark(tester, count, rows: group == 'rows' || group == 'heapRows');
     await _Benchmark(tester, 64, rows: bench.rows)._warmUp();
     switch (group) {
-      case 'heap' || 'heapRows':
-        await bench.memory();
+      case 'heap' || 'heapRows' || 'heapMatrix':
+        await bench.memory(matrix: matrix);
       case 'reads':
         await bench.reads(reverse);
       case 'mount':
@@ -39,6 +40,7 @@ void main() {
         final loads = switch (group) {
           'shared' => [_Load.none, _Load.cold, _Load.sparse, _Load.hot],
           'wide' => [_Load.repeat, _Load.wideCold, _Load.wideHot, _Load.missing],
+          'matrix' => [_Load.matrixCold, _Load.matrixSparse, _Load.matrixHot, _Load.matrixAll],
           'rows' => [_Load.none, _Load.missing, _Load.hot],
           _ => throw ArgumentError.value(group, 'VAR_CASE'),
         };
@@ -50,10 +52,25 @@ void main() {
   }, semanticsEnabled: false);
 }
 
-enum _Load { none, cold, sparse, hot, repeat, wideCold, wideHot, missing, distinct }
+enum _Load {
+  none,
+  cold,
+  sparse,
+  hot,
+  repeat,
+  wideCold,
+  wideHot,
+  missing,
+  distinct,
+  matrixCold,
+  matrixSparse,
+  matrixHot,
+  matrixAll,
+}
 
-/// 固定 13 个 Symbol 键。只有首键在 1、2 之间切换，避免把表宽和键顺序当作订阅开销。
+/// 固定 13 个 Symbol 键。默认只切换首键；matrixAll 同时切换前 10 键。
 class _Tree {
+  static const matrixWidth = 10;
   static const keys = [
     #textColor,
     #dividerColor,
@@ -70,7 +87,8 @@ class _Tree {
     #error,
   ];
 
-  static Style style(int value) => Style(vars: {for (final k in keys) k: k == #textColor ? value : 0});
+  static Style style(int value, {int changed = 1}) =>
+      Style(vars: {for (var i = 0; i < keys.length; i++) keys[i]: i < changed ? value : 0});
 
   static Widget root(Style style, Widget child) => Directionality(
     textDirection: TextDirection.ltr,
@@ -117,6 +135,13 @@ class _Reader extends StatelessWidget {
         case _Load.wideCold || _Load.wideHot:
           final start = load == _Load.wideHot ? 0 : 1;
           for (var i = start; i < start + 8; i++) {
+            work.sum += style.getVar<int>(_Tree.keys[i])!;
+          }
+        case _Load.matrixCold || _Load.matrixSparse || _Load.matrixHot || _Load.matrixAll:
+          // 每人固定 10 个不同键。无关组跳过首键，稀疏组每 100 人只有一人读取首键。
+          final skipFirst = load == _Load.matrixCold || (load == _Load.matrixSparse && index % 100 != 0);
+          final start = skipFirst ? 1 : 0;
+          for (var i = start; i < start + _Tree.matrixWidth; i++) {
             work.sum += style.getVar<int>(_Tree.keys[i])!;
           }
         case _Load.none:
@@ -176,19 +201,21 @@ class _Benchmark {
 
   /// 同一棵子树、不同提交入口。帧外 setter 的采样不包含 pump；帧内则测完整 pumpWidget。
   Future<void> updates(_Load load, {int? catalogKey}) async {
+    final changed = load == _Load.matrixAll ? _Tree.matrixWidth : 1;
     Style table(int value) => catalogKey == null
-        ? _Tree.style(value)
+        ? _Tree.style(value, changed: changed)
         : Style(vars: {for (var i = 0; i < count; i++) i: i == catalogKey ? value : 0});
-    final low = catalogKey == null ? first : table(1);
-    final high = catalogKey == null ? second : table(2);
+    final standard = catalogKey == null && changed == 1;
+    final low = standard ? first : table(1);
+    final high = standard ? second : table(2);
     final child = _children(load);
     final hits = switch (load) {
-      _Load.hot || _Load.wideHot || _Load.repeat => count,
-      _Load.sparse => (count + 99) ~/ 100,
+      _Load.hot || _Load.wideHot || _Load.repeat || _Load.matrixHot || _Load.matrixAll => count,
+      _Load.sparse || _Load.matrixSparse => (count + 99) ~/ 100,
       _Load.distinct => 1,
       _ => 0,
     };
-    final unit = load == _Load.repeat ? 8 : 1;
+    final unit = load == _Load.repeat ? 8 : changed;
     await tester.pumpWidget(_Tree.root(low, child));
     _check(count, hits * unit);
     final host = tester.renderObject<RenderDiv>(find.byType(Div).first);
@@ -353,7 +380,7 @@ class _Benchmark {
   }
 
   /// 原位切换同一批 Element 的读取行为，去除 Widget、RenderObject 和弱引用自身的基线。
-  Future<void> memory() async {
+  Future<void> memory({required bool matrix}) async {
     final heap = HeapProbe();
     final readers = work.readers = List.filled(count, null);
     Future<void> snapshot(String stage) async {
@@ -377,12 +404,11 @@ class _Benchmark {
     for (final load in [
       _Load.none,
       _Load.none,
-      rows ? _Load.missing : _Load.hot,
-      if (!rows) ...[_Load.repeat, _Load.wideHot],
+      if (matrix) _Load.matrixHot else if (rows) _Load.missing else ...[_Load.hot, _Load.repeat, _Load.wideHot],
     ]) {
       await tester.pumpWidget(_Tree.root(first, _children(load)));
       _check(count, switch (load) {
-        _Load.hot || _Load.wideHot => count,
+        _Load.hot || _Load.wideHot || _Load.matrixHot => count,
         _Load.repeat => 8 * count,
         _ => 0,
       });

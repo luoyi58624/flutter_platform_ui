@@ -48,19 +48,28 @@ class _DependencyElement extends InheritedElement {
       if (getDependencies(dependent) == null) super.updateDependencies(dependent, aspect);
       return;
     }
-    final sources = getDependencies(dependent) as Set<BuildDependencySource>? ?? <BuildDependencySource>{};
-    sources.add(aspect);
-    setDependencies(dependent, sources);
+    // 单源读者不需要再分配 Set；混读变量、文本或选区样式时才升级。
+    final sources = getDependencies(dependent);
+    if (sources == null) {
+      setDependencies(dependent, aspect);
+    } else if (sources is BuildDependencySource) {
+      if (sources != aspect) setDependencies(dependent, <BuildDependencySource>{sources, aspect});
+    } else {
+      (sources as Set<BuildDependencySource>).add(aspect);
+    }
   }
 
   @override
   void removeDependent(Element dependent) {
-    final sources = getDependencies(dependent) as Set<BuildDependencySource>?;
+    final sources = getDependencies(dependent);
     super.removeDependent(dependent);
     (widget as StyleDependencyScope).host.removeStateBuildDependent(dependent);
-    if (sources == null) return;
-    for (final source in sources) {
-      source.removeBuildDependent(dependent);
+    if (sources is BuildDependencySource) {
+      sources.removeBuildDependent(dependent);
+    } else if (sources is Set<BuildDependencySource>) {
+      for (final source in sources) {
+        source.removeBuildDependent(dependent);
+      }
     }
   }
 }
