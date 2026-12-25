@@ -33,6 +33,20 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('外部焦点节点可聚焦卡片，不增加按钮语义或点击动作', (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(host(Card(focusNode: node, child: '订单详情')));
+
+    node.requestFocus();
+    await tester.pumpAndSettle();
+    expect(node.hasPrimaryFocus, isTrue);
+    expect(
+      tester.getSemantics(find.byType(Card)),
+      isSemantics(label: '订单详情', isFocusable: true, isFocused: true, isButton: false, hasTapAction: false),
+    );
+  });
+
   testWidgets('卡片不合并正文和内部按钮，读屏可独立激活按钮', (tester) async {
     var copies = 0;
     await tester.pumpWidget(

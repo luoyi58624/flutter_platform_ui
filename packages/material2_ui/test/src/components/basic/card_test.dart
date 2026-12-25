@@ -83,6 +83,16 @@ void main() {
     expect(tester.renderObject<RenderDiv>(find.byType(Card)).committedResolvedStyle.box.bgColor, blue);
   });
 
+  test('传递卡片背景色时保留外部焦点节点', () {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    final card = Card(
+      focusNode: node,
+      style: const Style(bgColor: blue),
+    );
+    expect(card.focusNode, same(node));
+  });
+
   test('只处理直接声明的背景色，不复制无底色样式或改写状态变体', () {
     const hover = Style(bgColor: red);
     const style = Style(onHover: hover);
