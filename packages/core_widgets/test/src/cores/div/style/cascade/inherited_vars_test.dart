@@ -18,6 +18,58 @@ class _Pair implements ElMergeModel<_Pair> {
 void main() {
   Map<Object, Object> wide() => {for (var i = 0; i < 160; i++) i: i};
 
+  test('两边各覆盖八键能抵消十六个差异，第十七个差异不能被吞掉', () {
+    final base = InheritedVars(wide());
+    final a = base.merge({for (var i = 0; i < 8; i++) i: -1});
+    for (final n in [16, 17, 16]) {
+      final other = InheritedVars({...wide(), for (var i = 0; i < n; i++) i: -1});
+      final b = other.merge({for (var i = 8; i < 16; i++) i: i});
+      expect(a == b, n == 16);
+      expect(b == a, n == 16);
+      expect(b.stabilize(a), same(n == 16 ? a : b));
+      final sibling = other.merge({for (var i = 8; i < 16; i++) i: i.toDouble()});
+      expect(a, isNot(sibling));
+      expect(b, isNot(sibling));
+    }
+  });
+
+  test('基表增删键后覆盖可以恢复等值，未被覆盖的新增、缺失和类型变化仍可见', () {
+    final parent = InheritedVars(wide());
+    final changed = InheritedVars(
+      wide()
+        ..remove(159)
+        ..[200] = 200,
+    );
+    final a = parent.merge({200: 200});
+    final b = changed.merge({159: 159});
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a, isNot(changed.merge({159: 159.0})));
+    expect(a, isNot(changed.merge({201: 201})));
+    expect(a, isNot(parent.merge({201: 201})));
+    expect(a, b);
+  });
+
+  test('随机兄弟覆盖交错比较，与逐键全量对照一致', () {
+    final random = Random(17);
+    final parents = List.generate(6, (i) => InheritedVars({...wide(), i: i.toDouble()}));
+    for (var i = 0; i < 240; i++) {
+      final x = random.nextInt(parents.length);
+      final y = random.nextInt(parents.length);
+      final first = parents[x].merge({x: x, 200: i});
+      final second = parents[y].merge({y: i.isEven ? y : y.toDouble(), 200: i});
+      for (final candidate in [
+        second,
+        parents[y],
+        first.merge({200: i.toDouble()}),
+      ]) {
+        final expected = $ElGenUtil.typedMapEquals(first.map, candidate.map);
+        expect(first == candidate, expected);
+        expect(candidate == first, expected);
+      }
+    }
+  });
+
   test('宽表连续多层小覆盖，每层与旧版整表合并的值、顺序和哈希一致', () {
     final random = Random(0x7121);
     var expected = wide();

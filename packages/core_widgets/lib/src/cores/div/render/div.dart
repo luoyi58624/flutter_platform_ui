@@ -860,10 +860,11 @@ class RenderDiv extends RenderBox
     final driver = needsDriver ? _ensureAnimDriver() : null;
     // keyframe 声明对齐（cascade 前：钉住掩码要参与本轮 tick）。
     final keyframeMask = _syncKeyframeRunner();
+    final previous = _committedResolved;
     final result = CascadeTick.tick(
       style: _style,
       parent: _parentResolved,
-      oldCommitted: _committedResolved,
+      oldCommitted: previous,
       state: _stateBits,
       driver: driver,
       forceTransitionDuration: theme?.duration,
@@ -877,6 +878,7 @@ class RenderDiv extends RenderBox
     _commitResolved(
       result.newCommitted,
       result.changedMask,
+      checkedVars: previous.inheritedVars,
       themeAnimationMask: theme?.duration == Duration.zero ? result.changedMask : inheritedThemeAnimationMask,
     );
     // 同步施加当前关键帧采样：committed 不带着裸基值过帧（mount 即首帧生效）。
@@ -904,7 +906,13 @@ class RenderDiv extends RenderBox
     _commitResolved(next, changedMask, themeAnimationMask: themeAnimationMask);
   }
 
-  void _commitResolved(ResolvedStyle value, FieldMask changedMask, {FieldMask themeAnimationMask = FieldMask.empty}) {
+  /// 完整级联已稳定化等值变量，纯继承也已判等。只复用同一旧表的结论，重入换表后重新检查。
+  void _commitResolved(
+    ResolvedStyle value,
+    FieldMask changedMask, {
+    FieldMask themeAnimationMask = FieldMask.empty,
+    InheritedVars? checkedVars,
+  }) {
     if (!identical(_committedResolved, value)) {
       final oldCommitted = _committedResolved;
       final oldInheritedBox = oldCommitted.inheritedBox;
@@ -918,7 +926,7 @@ class RenderDiv extends RenderBox
       }
       if (!identical(oldCommitted.inheritedText, value.inheritedText)) _notifyTextStyleBuildDependents();
       if (!identical(oldVars, value.inheritedVars)) {
-        if (oldVars != value.inheritedVars) {
+        if (identical(oldVars, checkedVars) || oldVars != value.inheritedVars) {
           assert(++BenchmarkProbe.varHostChanges > 0);
           visitInheritableChildren((child) => child.reresolveVarsFromInheritance(value));
         }
@@ -1027,10 +1035,10 @@ class RenderDiv extends RenderBox
     if (identical(target, committed)) {
       final next = committed.copyWith(inheritedVars: newVars);
       _targetResolved = next;
-      _commitResolved(next, FieldMask.empty);
+      _commitResolved(next, FieldMask.empty, checkedVars: oldVars);
     } else {
       _targetResolved = target.copyWith(inheritedVars: newVars);
-      _commitResolved(committed.copyWith(inheritedVars: newVars), FieldMask.empty);
+      _commitResolved(committed.copyWith(inheritedVars: newVars), FieldMask.empty, checkedVars: oldVars);
     }
   }
 
