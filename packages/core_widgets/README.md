@@ -2,6 +2,7 @@
 
 按需选择一个入口，无需安装主题或上层包：
 
+- `package:core_widgets/extensions.dart`：只导出轴向、明暗、颜色、坐标、尺寸和样式扩展，不转导 Flutter 类型或组件。
 - `package:core_widgets/cores.dart`：使用内核、基础类型、扩展和过滤后的 Flutter 组件。
 - `package:core_widgets/widgets.dart`：包含上述全部 API，另提供 `Button`、`Card`、`ModelValue`、`Icon`、`PageView`、`Text`、`TouchAction` 和 `TouchActionScope`。
 

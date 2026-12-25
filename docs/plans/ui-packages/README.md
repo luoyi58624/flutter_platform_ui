@@ -69,7 +69,8 @@ flowchart TD
 
 | 入口 | 目标公开面 | 限制 |
 | --- | --- | --- |
-| `package:core_widgets/cores.dart` | 经过筛选的视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
+| `package:core_widgets/extensions.dart` | 轴向、明暗、颜色、坐标、尺寸和样式扩展 | 只导出扩展，不转导被扩展的类型 |
+| `package:core_widgets/cores.dart` | 转导 `extensions.dart`，提供视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
 | `package:core_widgets/widgets.dart` | 转导 `cores.dart`，另提供 Button、Card、ModelValue、Icon、PageView、Text、TouchAction 和 TouchActionScope | 无需同时导入两个入口 |
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:base_ui/base_ui.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |

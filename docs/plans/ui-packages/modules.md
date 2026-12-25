@@ -8,7 +8,8 @@
 
 ```text
 packages/core_widgets/lib/
-├── cores.dart                          # 内核入口，按模块收口
+├── extensions.dart                     # 只导出通用扩展
+├── cores.dart                          # 内核入口，按模块收口并转导扩展
 ├── widgets.dart                        # 转导内核和独立组件
 ├── flutter_widgets.dart                # Flutter widgets 同名过滤
 └── src/

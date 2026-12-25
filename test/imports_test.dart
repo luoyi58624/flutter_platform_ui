@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:base_ui/base_ui.dart' as base;
 import 'package:core_widgets/cores.dart' as core;
+import 'package:core_widgets/extensions.dart' as ext;
 import 'package:core_widgets/widgets.dart' as widgets;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart' as material;
@@ -14,7 +15,7 @@ Iterable<File> _sources(String path) =>
 
 void main() {
   const publicEntries = {
-    'core_widgets': {'cores.dart', 'widgets.dart'},
+    'core_widgets': {'extensions.dart', 'cores.dart', 'widgets.dart'},
     'base_ui': {'base_ui.dart'},
     'material2_ui': {'material2_ui.dart'},
   };
@@ -32,6 +33,18 @@ void main() {
     'example' => 'example',
     _ => 'packages/$name',
   };
+
+  test('extensions 入口独立公开通用扩展，原有入口继续转导', () {
+    expect(ext.AxisExt(core.Axis.horizontal).isHorizontal, isTrue);
+    expect(ext.AxisDirectionExt(core.AxisDirection.left).flipped, core.AxisDirection.right);
+    expect(ext.BrightnessExt(core.Brightness.dark).reverse, core.Brightness.light);
+    expect(ext.ColorExt.tryParseHex('#123456'), core.ColorExt.tryParseHex('#123456'));
+    const offset = core.Offset(2, 3);
+    expect(ext.SizeExt(ext.OffsetExt(offset).toSize).toOffset, offset);
+    const style = core.Style();
+    expect(ext.StyleTapExt(style).withTapFade(), base.StyleTapExt(style).withTapFade());
+    expect(ext.StyleLoadingExt(style).withLoading(), widgets.StyleLoadingExt(style).withLoading());
+  });
 
   test('widgets 入口包含内核，Material 复用同一套独立组件', () {
     expect((widgets.Stack, widgets.Positioned), (core.Stack, core.Positioned));

@@ -10,13 +10,9 @@ export 'src/cores/scroll/index.dart';
 export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart';
 
+export 'extensions.dart';
 export 'flutter_widgets.dart';
 export 'src/foundation/focus/focus.dart' show FocusReason, FocusUtil, FocusVisibility;
 export 'src/foundation/platform.dart' show PlatformFamily;
 export 'src/foundation/haptics.dart' show TouchHaptics;
 export 'src/foundation/viewport_bounds.dart' show ViewportBounds;
-export 'src/extensions/axis.dart' show AxisExt, AxisDirectionExt;
-export 'src/extensions/brightness.dart' show BrightnessExt;
-export 'src/extensions/color.dart' show ColorExt;
-export 'src/extensions/geometry.dart' show OffsetExt, SizeExt;
-export 'src/extensions/style.dart' show StyleLoadingExt, StyleTapExt;

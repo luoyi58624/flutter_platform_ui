@@ -54,6 +54,7 @@ export 'src/basic/watermark/index.dart' show Watermark;
 
 // 保留按钮、卡片、双向绑定、浮层和样式扩展入口，兼容既有调用方。
 export 'package:core_widgets/widgets.dart' show Button, Card, ModelValue, ModelValueMixin, ModelValueType;
+export 'package:core_widgets/extensions.dart' show StyleLoadingExt, StyleTapExt;
 export 'package:core_widgets/cores.dart'
     show
         HoverIntent,
@@ -65,6 +66,4 @@ export 'package:core_widgets/cores.dart'
         PopupPlacement,
         PopupState,
         PopupTransition,
-        PopupTrigger,
-        StyleLoadingExt,
-        StyleTapExt;
+        PopupTrigger;
