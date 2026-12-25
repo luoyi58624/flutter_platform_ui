@@ -150,11 +150,11 @@ flowchart BT
 | Table、Tree、Select、Tag、导航栏 | 布局、排序、展开、选择、关闭和导航 | 排序、展开、选中、清除、返回等插槽；无图标时保留可操作目标与语义 |
 | Progress、Loading、Skeleton | 进度值、动画时钟、布局和中性绘制 | 颜色、形状、尺寸、速度；不读取 `ThemeType.primary` |
 
-## 3. material_ui：面向用户的成品层
+## 3. material2_ui：面向用户的成品层
 
 ```text
-packages/material_ui/lib/
-├── material_ui.dart
+packages/material2_ui/lib/
+├── material2_ui.dart
 └── src/
     ├── app/
     │   ├── setup.dart                  # 显式安装选区协议，不靠 import 副作用

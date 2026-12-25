@@ -11,8 +11,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  base_ui:
-    path: ..
+  material2_ui:
+    path: ../packages/material2_ui
 
 dev_dependencies:
   flutter_test:

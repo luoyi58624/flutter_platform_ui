@@ -11,13 +11,13 @@
 
 ## 1. 要得到的结果
 
-**应用只需要了解 `material_ui`；另一个设计系统只需要了解 `base_ui` 和 `core_widgets`；单独使用渲染内核不需要安装任何设计系统。**
+**应用只需要了解 `material2_ui`；另一个设计系统只需要了解 `base_ui` 和 `core_widgets`；单独使用渲染内核不需要安装任何设计系统。**
 
 | 层 | 服务对象 | 负责 | 不负责 |
 | --- | --- | --- | --- |
 | `core_widgets` | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、选择、编辑、文本与图像参与、选区协议 | 按钮、表单、弹窗、菜单、品牌配色和平台外观 |
 | `base_ui` | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、Popup、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
-| `material_ui` | 使用组件的应用开发者 | 成品组件、主题、图标、交互外观、四项选区反馈、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
+| `material2_ui` | 使用组件的应用开发者 | 成品组件、主题、图标、交互外观、四项选区反馈、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
 
@@ -27,7 +27,7 @@
 
 ```mermaid
 flowchart TD
-  Example["example / 应用"] --> Material["material_ui · 成品组件"]
+  Example["example / 应用"] --> Material["material2_ui · 成品组件"]
   Other["其他 UI 库（未来可选）"] --> Base["base_ui · 无品牌基础组件"]
   Material --> Base
   Material --> Core["core_widgets · 视图内核"]
@@ -40,7 +40,7 @@ flowchart TD
 
 ```text
 仓库根目录/                            # 最终只做工程管理，不再发布同名 base_ui
-├── pubspec.yaml                       # 暂定 ui_workspace，publish_to: none
+├── pubspec.yaml                       # flutter_platform_ui，publish_to: none
 ├── docs/plans/ui-packages/            # 本计划和后续决策记录
 ├── packages/
 │   ├── core_widgets/
@@ -51,8 +51,8 @@ flowchart TD
 │   │   ├── lib/{base_ui.dart,src/}
 │   │   ├── test/                      # 无 Provider 的组件契约和组合
 │   │   └── pubspec.yaml
-│   └── material_ui/
-│       ├── lib/{material_ui.dart,src/}
+│   └── material2_ui/
+│       ├── lib/{material2_ui.dart,src/}
 │       ├── test/                      # 成品外观、主题、命令及安装
 │       └── pubspec.yaml
 └── example/                           # 用户侧端到端用法，保留现有平台工程与资源
@@ -61,7 +61,7 @@ flowchart TD
 ```
 
 - 根目录现在与 `packages/base_ui` 都叫 `base_ui`。保留目录名不等于保留同名包；先分离依赖图，再考虑是否采用 Pub workspace。禁止在同一依赖解析中放入两个 `base_ui`。
-- 目标名按 `material_ui` 定。基线只有模板包 `packages/material2_ui`，优先原地改名并同步入口、测试和依赖，不同时维持两个没有版本策略的品牌包。
+- 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
 - 不引入共同的 `Components`、`CoreComponents` 或全局样式注册表。`SelectionGlobalConfig` 是针对选区宿主的四个扩展点，不是整个组件库的服务定位器。
 
@@ -72,13 +72,13 @@ flowchart TD
 | `package:core_widgets/core_widgets.dart` | 经过筛选的视图、事件、样式、滚动、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:base_ui/base_ui.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
-| `package:material_ui/material_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
+| `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
 
 **类型只有一个定义。** 例如 Material 的 `Button` 组合 `base.Button`，应用看到的是前者；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由模块 `index.dart` 限定后再进包入口，测试从包外视角验证可导入性。
 
 ```mermaid
 flowchart LR
-  User["应用 Button"] --> MB["material_ui.Button"]
+  User["应用 Button"] --> MB["material2_ui.Button"]
   Theme["品牌颜色、密度、图标、动效"] --> MB
   MB -->|实例参数 style / slots / builder| BB["base_ui.Button"]
   BB -->|一次点击处理、焦点、语义| D["core_widgets.Div"]
@@ -105,6 +105,6 @@ flowchart LR
 ## 5. 开工前决策
 
 - **本轮已给定**：三层职责、Menu/Popup 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
-- **本计划推荐**：Editable、Image、PageView 随内核；Preview、Progress、ModelValue 归 Base；核心包裸用时四个视觉扩展为空；改名复用 `material2_ui` 模板。
+- **本计划推荐**：Editable、Image、PageView 随内核；Preview、Progress、ModelValue 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
 - **切换前确认**：仓库外是否已有旧入口消费者、是否需要兼容期、包是否准备发布、是否另有独立 Material 2 产品。未确认前不删除旧入口、不发布、不建立第二条品牌分支。
 - **本轮非目标**：重写 Div、选区或滚动物理算法；重做样式 DSL；追求所有平台视觉一致；同时完成全部 Material 外观。第一批功能以[迁移计划](migration.md)中的垂直样例为准。
