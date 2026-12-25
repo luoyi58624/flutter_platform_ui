@@ -68,8 +68,8 @@ void main() {
     expect(more, findsNothing);
     await tester.pumpWidget(toolbar(4));
     for (final name in labels.take(3)) {
-      final view = tester.renderObject<RenderDiv>(label(name));
-      expect((view.content as TextEngine).textOverflows, isFalse, reason: name);
+      final renderDiv = tester.renderObject<RenderDiv>(label(name));
+      expect((renderDiv.content as TextEngine).textOverflows, isFalse, reason: name);
     }
     expect(label('Paste'), findsNothing);
     await tester.tap(more);

@@ -332,8 +332,8 @@ void main() {
   testWidgets('ValueListenable content switches scalar, rich text, widget and empty without ghosts', (tester) async {
     final source = ValueNotifier<Object?>('initial😀');
     addTearDown(source.dispose);
-    final view = Div(key: _target, semantics: Semantics(container: true, explicitChildNodes: true), child: source);
-    await tester.pumpWidget(_host(view));
+    final div = Div(key: _target, semantics: Semantics(container: true, explicitChildNodes: true), child: source);
+    await tester.pumpWidget(_host(div));
     for (final (content, expected) in <(Object?, List<String>)>[
       ('initial😀', ['initial😀']),
       (42, ['42']),

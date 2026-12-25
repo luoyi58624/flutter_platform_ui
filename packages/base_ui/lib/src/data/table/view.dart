@@ -595,7 +595,7 @@ class _TableViewState extends State<Table> {
     final itemKey = ValueKey<Object>(key);
     final detailPlan = _detailPlan;
     final expanded = detailPlan != null && controller.isExpanded(row);
-    final rowView = Div(style: rowStyle, event: _rowEvent(rowContext), child: line);
+    final rowDiv = Div(style: rowStyle, event: _rowEvent(rowContext), child: line);
     // 保持行外壳不随详情开关变化，避免正文的编辑状态与焦点被重新挂载。
     // 展开详情与行等宽，行内横向滚动时它留在原位。
     return Column(
@@ -603,7 +603,7 @@ class _TableViewState extends State<Table> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        rowView,
+        rowDiv,
         if (expanded)
           Div(
             style: _expandedStyle,

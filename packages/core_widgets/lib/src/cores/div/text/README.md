@@ -82,7 +82,7 @@ void main() {
 
 绘制时，引擎管理溢出裁剪、渐隐与真实行内 Widget；适配对象在该裁剪范围内
 通过 `paintWithSelection` 绘制文本、选区背景和选中覆盖层，渐变文字经由其单层绘制回调实现。
-选择手势、自动滚动、句柄和菜单仍由 `internal/views/selection/` 的公共运行时负责。
+选择手势、自动滚动、句柄和菜单仍由 [选区模块](../../selection/README.md) 的公共运行时负责。
 
 选区背景使用直角色带，背景色与选中文字色读取继承后的 `Style.onSelection`。
 

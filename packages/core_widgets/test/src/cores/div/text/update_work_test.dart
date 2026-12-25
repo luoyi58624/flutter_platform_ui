@@ -6,7 +6,7 @@ import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 void main() {
   testWidgets('普通换字保留文本环境，继承变化与图标切换仍同步', (tester) async {
@@ -47,18 +47,18 @@ void main() {
 
   testWidgets('稳定文本环境在 GlobalKey 换父后使用新缩放与粗体', (tester) async {
     final key = GlobalKey();
-    final view = Div(key: key, style: Style(fontSize: 10), child: 'reparent');
+    final div = Div(key: key, style: Style(fontSize: 10), child: 'reparent');
     Widget scene(bool moved) => Directionality(
       textDirection: .ltr,
       child: Row(
         children: [
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(1)),
-            child: moved ? TestBox() : view,
+            child: moved ? TestBox() : div,
           ),
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(2), boldText: true),
-            child: moved ? view : TestBox(),
+            child: moved ? div : TestBox(),
           ),
         ],
       ),

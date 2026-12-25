@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../support/dispatcher_test_host.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 import '../support/widget_test_host.dart';
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
       final phases = <String>[];
       PanZoomEventDetails? updateEvent;
       PointerEventDetails? endEvent;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -49,7 +49,7 @@ void main() {
 
     testWidgets('update delta is per-event panDelta instead of cumulative pan', (tester) async {
       final deltas = <Offset>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,

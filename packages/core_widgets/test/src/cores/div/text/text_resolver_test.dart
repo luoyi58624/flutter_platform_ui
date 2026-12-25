@@ -314,7 +314,7 @@ void main() {
     TextResolver.instance = resolver;
     final axes = [FontVariation.weight(520), const FontVariation('wdth', 90)];
     Widget tree(bool moved) {
-      final view = Div(
+      final div = Div(
         key: id,
         style: Style(fontVariationSettings: axes, fontSize: moved ? 16 : 14),
         child: 'River',
@@ -323,10 +323,10 @@ void main() {
         textDirection: .ltr,
         child: Row(
           children: [
-            MediaQuery(data: const MediaQueryData(), child: moved ? const TestBox() : view),
+            MediaQuery(data: const MediaQueryData(), child: moved ? const TestBox() : div),
             MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-              child: moved ? view : const TestBox(),
+              child: moved ? div : const TestBox(),
             ),
           ],
         ),

@@ -258,7 +258,7 @@ class _IconElement extends DivElement {
       pixelRatio: MediaQuery.maybeDevicePixelRatioOf(this) ?? View.maybeOf(this)?.devicePixelRatio ?? 1,
       matchTextDirection: icon.matchTextDirection,
       fallbackDirection: icon.matchTextDirection ? Directionality.maybeOf(this) : null,
-      scaler: renderView.style?.textOptions?.textScaler ?? TextScaler.noScaling,
+      scaler: renderDiv.style?.textOptions?.textScaler ?? TextScaler.noScaling,
       placeholder: icon.placeholder,
       error: icon.error,
     );

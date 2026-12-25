@@ -16,7 +16,7 @@ void main() {
     ),
   );
 
-  Widget view({bool? snap, Transform? transform, EdgeInsets? margin, Event? event, Semantics? semantics}) => Div(
+  Widget buildDiv({bool? snap, Transform? transform, EdgeInsets? margin, Event? event, Semantics? semantics}) => Div(
     style: Style(
       width: 24,
       height: 16,
@@ -34,12 +34,12 @@ void main() {
     testWidgets('缩放 $ratio 下对齐物理像素，保持布局尺寸，关闭后还原', (tester) async {
       tester.view.devicePixelRatio = ratio;
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(host(view()));
+      await tester.pumpWidget(host(buildDiv()));
       expect(tester.getTopLeft(content), position);
       final render = tester.renderObject<RenderDiv>(box);
       final layouts = render.debugLayoutCount;
       final size = render.size;
-      await tester.pumpWidget(host(view(snap: true)));
+      await tester.pumpWidget(host(buildDiv(snap: true)));
       final expected = Offset((position.dx * ratio).round() / ratio, (position.dy * ratio).round() / ratio);
       expect(tester.getTopLeft(content), offsetMoreOrLessEquals(expected));
       expect(render.size, size);
@@ -52,7 +52,7 @@ void main() {
           return rect.size == size && (rect.topLeft + position - expected).distance < 1e-8;
         }),
       );
-      await tester.pumpWidget(host(view(snap: false)));
+      await tester.pumpWidget(host(buildDiv(snap: false)));
       expect(tester.getTopLeft(content), position);
       expect(render.debugLayoutCount, layouts);
     });
@@ -150,7 +150,7 @@ void main() {
     final taps = <Offset>[];
     await tester.pumpWidget(
       host(
-        view(
+        buildDiv(
           snap: true,
           event: Event(onTap: (e) => taps.add(e.localPosition)),
           semantics: Semantics(container: true, label: '对齐'),
@@ -176,7 +176,7 @@ void main() {
     final target = ScaleTransition(
       scale: AlwaysStoppedAnimation(1.5),
       alignment: Alignment.topLeft,
-      child: view(snap: true, transform: Transform.translate(.25, .5), margin: EdgeInsets.all(1.3)),
+      child: buildDiv(snap: true, transform: Transform.translate(.25, .5), margin: EdgeInsets.all(1.3)),
     );
     for (final point in [position, Offset(4.8, 12.55)]) {
       await tester.pumpWidget(host(target, origin: point));
@@ -193,9 +193,9 @@ void main() {
       Widget rotated(bool snap) => ancestor
           ? RotationTransition(
               turns: AlwaysStoppedAnimation(.05),
-              child: view(snap: snap),
+              child: buildDiv(snap: snap),
             )
-          : view(snap: snap, transform: Transform.rotate(.3));
+          : buildDiv(snap: snap, transform: Transform.rotate(.3));
       await tester.pumpWidget(host(rotated(false)));
       final original = tester.getTopLeft(content);
       await tester.pumpWidget(host(rotated(true)));

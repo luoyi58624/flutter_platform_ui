@@ -8,12 +8,12 @@ import '../../../../support/layout.dart';
 
 Style get eventTestDefaultStyle => const Style(width: 100, height: 100, bgColor: Color(0xFF00FF00));
 
-/// 把 [view] 挂到最小可命中布局，供真实 Div wiring 合同复用。
-Future<void> pumpEventView(WidgetTester tester, Div view) async {
+/// 把 [div] 挂到最小可命中布局，供真实 Div wiring 合同复用。
+Future<void> pumpEventDiv(WidgetTester tester, Div div) async {
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
-      child: TestFrame(alignment: Alignment.topLeft, child: view),
+      child: TestFrame(alignment: Alignment.topLeft, child: div),
     ),
   );
 }

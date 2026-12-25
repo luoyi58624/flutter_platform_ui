@@ -34,7 +34,7 @@ class const BoxSelectable({
     return _BoxItemWidget(
       owner: scope.owner,
       value: value,
-      child: _BoxItemView(
+      child: _BoxItemDiv(
         controller: scope.controller,
         value: value,
         normalStyle: style,
@@ -45,14 +45,8 @@ class const BoxSelectable({
   }
 }
 
-class _BoxItemView extends Div {
-  const _BoxItemView({
-    required this.controller,
-    required this.value,
-    this.normalStyle,
-    this.selectedStyle,
-    super.child,
-  });
+class _BoxItemDiv extends Div {
+  const _BoxItemDiv({required this.controller, required this.value, this.normalStyle, this.selectedStyle, super.child});
   final BoxSelectionController controller;
   final Object value;
   final Style? normalStyle;
@@ -89,7 +83,7 @@ class _BoxItemRender extends RenderProxyBox {
     final selected = regionOwner._controller.isSelected(value);
     if (_selected == selected) return;
     _selected = selected;
-    if (child case final RenderDiv view) view.style = resolveStyle?.call();
+    if (child case final RenderDiv renderDiv) renderDiv.style = resolveStyle?.call();
   }
 
   void rebind(_BoxSelectionState next, Object nextValue) {

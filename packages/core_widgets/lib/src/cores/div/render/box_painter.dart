@@ -10,8 +10,8 @@ import '../style/resolved/style.dart';
 import '../style/style.dart';
 
 /// 盒模型 paint 工具集 —— 阴影 / 背景 / 边框 / 裁剪几何辅助。
-class ViewBoxPainter {
-  const ViewBoxPainter._();
+class DivBoxPainter {
+  const DivBoxPainter._();
 
   /// 按文字方向解析原生圆角，自定义裁剪存在时圆角让位。
   static BorderRadius? effectiveBorderRadius(ResolvedBox box, {TextDirection textDirection = TextDirection.ltr}) =>
@@ -497,7 +497,7 @@ class ViewBoxPainter {
 /// 统一虚线 / 点线边框的单槽几何缓存，由绘制控制器按需持有。
 ///
 /// 键是绘制坐标下的闭合中心线轮廓（[Rect] / [RRect]）与分段参数，正好是
-/// [ViewBoxPainter.dashPath] 的全部输入：尺寸、位置、圆角、文字方向、边宽、
+/// [DivBoxPainter.dashPath] 的全部输入：尺寸、位置、圆角、文字方向、边宽、
 /// 摆位与线型都已折算进去，颜色不参与。纯颜色过渡或原位重绘复用同一条
 /// Path；几何变化时重建并替换旧值，持有量恒为一条。
 final class DashPathCache {
@@ -523,7 +523,7 @@ final class DashPathCache {
     _shape = shape;
     _on = on;
     _off = off;
-    return _path = ViewBoxPainter.dashPath(ViewBoxPainter._closedOutline(shape), on: on, off: off);
+    return _path = DivBoxPainter.dashPath(DivBoxPainter._closedOutline(shape), on: on, off: off);
   }
 }
 
@@ -531,5 +531,5 @@ final class DashPathCache {
 abstract final class DivBorderPainter {
   /// 在指定矩形上绘制静态边框，适用于自绘进度条等局部装饰。
   static void paint(Canvas canvas, {required Rect rect, required Border border, BorderRadius? borderRadius}) =>
-      ViewBoxPainter.paintBorder(canvas, rect: rect, border: border, borderRadius: borderRadius);
+      DivBoxPainter.paintBorder(canvas, rect: rect, border: border, borderRadius: borderRadius);
 }

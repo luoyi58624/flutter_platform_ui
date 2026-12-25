@@ -2,7 +2,7 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart' show RenderDiv, EventDispatcher;
+import '../support/div_test_api.dart' show RenderDiv, EventDispatcher;
 import '../support/widget_test_host.dart';
 
 void main() {
@@ -11,7 +11,7 @@ void main() {
     final outer = UniqueKey();
     const normal = Color(0xFF00FF00);
     const pressed = Color(0xFFFF0000);
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         key: outer,

@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart' show RenderSemanticsAnnotations, Semanti
 import 'semantics.dart';
 
 /// Div 语义配置：复用官方属性与动作映射，叠加焦点和语义树策略。
-abstract final class ViewSemanticsConfiguration {
+abstract final class DivSemanticsConfiguration {
   // 只缓存实际使用的显式声明；适配对象不加入渲染树，动作始终绑定原 properties。
   static final _annotations = Expando<RenderSemanticsAnnotations>('Div semantics');
 

@@ -3,7 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 Widget _host(Widget child, {bool bold = false, Size size = Size.zero}) => Directionality(
   textDirection: .ltr,
@@ -61,13 +61,13 @@ void main() {
   });
 
   testWidgets('显式 wght 与系统粗体组合时，输出样式与 Text 一致', (tester) async {
-    final viewKey = UniqueKey();
+    final divKey = UniqueKey();
     final textKey = UniqueKey();
     final axes = [FontVariation('wght', 590), FontVariation('wdth', 90)];
     final tree = Column(
       children: [
         Div(
-          key: viewKey,
+          key: divKey,
           style: Style(fontWeight: .w300, fontVariationSettings: axes),
           child: '显式字重',
         ),
@@ -80,7 +80,7 @@ void main() {
     );
     for (final bold in [false, true, false]) {
       await tester.pumpWidget(_host(tree, bold: bold));
-      final actual = _plain(tester, viewKey).style!;
+      final actual = _plain(tester, divKey).style!;
       final expected = _plain(tester, textKey).style!;
       expect(actual.fontWeight, bold ? FontWeight.bold : FontWeight.w300);
       expect(actual.fontWeight, expected.fontWeight);

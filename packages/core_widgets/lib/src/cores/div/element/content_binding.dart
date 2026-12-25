@@ -7,7 +7,7 @@ abstract interface class ContentElementHost {
   BuildContext get context;
 
   /// 当前内容所在的盒模型宿主。
-  RenderDiv get renderView;
+  RenderDiv get renderDiv;
 
   /// 异步内容仅在需要挂载或撤下占位子树时请求构建。
   void markContentNeedsBuild();

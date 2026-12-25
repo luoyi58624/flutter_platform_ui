@@ -1,5 +1,5 @@
 import 'package:core_widgets/core_widgets.dart';
-import 'package:core_widgets/src/cores/div/render/div.dart' show ViewRenderTestAccess;
+import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivTestAccess;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';

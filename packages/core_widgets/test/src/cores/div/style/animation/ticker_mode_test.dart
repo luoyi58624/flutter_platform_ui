@@ -1,5 +1,5 @@
 import 'package:core_widgets/core_widgets.dart';
-import 'package:core_widgets/src/cores/div/render/div.dart' show ViewRenderTestAccess;
+import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivTestAccess;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';
@@ -66,7 +66,7 @@ void main() {
 
   testWidgets('El 有限过渡静音期间时间流逝，恢复首帧提交最终值', (tester) async {
     final key = GlobalKey();
-    Widget view(double opacity) => Div(
+    Widget buildDiv(double opacity) => Div(
       key: key,
       style: Style(
         width: 20,
@@ -75,8 +75,8 @@ void main() {
         transition: [Transition.all(Duration(milliseconds: 200), Curves.linear)],
       ),
     );
-    await tester.pumpWidget(_host(view(1)));
-    final changed = view(0.2);
+    await tester.pumpWidget(_host(buildDiv(1)));
+    final changed = buildDiv(0.2);
     await tester.pumpWidget(_host(changed));
     await tester.pump(Duration(milliseconds: 40));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));

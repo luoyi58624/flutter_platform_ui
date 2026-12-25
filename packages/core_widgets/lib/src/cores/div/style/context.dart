@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../flutter_widgets.dart';
-import '../render/div.dart' show ViewStateRenderAccess;
+import '../render/div.dart' show RenderDivStateAccess;
 import 'dependency_scope.dart' show StyleDependencyScope;
 import 'environment/theme_mode.dart' show ThemeModeProvider;
-import 'state/state.dart' show ViewState;
+import 'state/state.dart' show DivState;
 import 'style.dart' show Style;
 
 /// 由 `Div.of(context)` 获取的只读样式上下文，按读取的状态与变量订阅变化。
@@ -42,27 +42,27 @@ final class StyleContext {
   }
 
   /// 鼠标是否悬停，读取时订阅 [Style.onHover] 对应的状态。
-  bool get hasHover => _has(ViewState.hovered);
+  bool get hasHover => _has(DivState.hovered);
 
   /// 是否处于指针或键盘按压反馈状态，读取时订阅 [Style.onTap] 对应的状态。
-  bool get hasTap => _has(ViewState.pressed);
+  bool get hasTap => _has(DivState.pressed);
 
   /// 自身是否拥有焦点，读取时订阅 [Style.onFocus] 对应的状态。
-  bool get hasFocus => _has(ViewState.focused);
+  bool get hasFocus => _has(DivState.focused);
 
   /// 自身或后代是否拥有焦点，读取时订阅 [Style.onFocusWithin] 对应的状态。
-  bool get hasFocusWithin => _has(ViewState.focusWithin);
+  bool get hasFocusWithin => _has(DivState.focusWithin);
 
   /// 是否显示键盘导航焦点，读取时订阅 [Style.onFocusVisible] 对应的状态。
-  bool get hasFocusVisible => _has(ViewState.focusVisible);
+  bool get hasFocusVisible => _has(DivState.focusVisible);
 
   /// 是否选中，读取并订阅 [Style.onSelected] 对应的状态位。
-  bool get isSelected => _has(ViewState.selected);
+  bool get isSelected => _has(DivState.selected);
 
   /// 是否禁用，读取时订阅 [Style.onDisabled] 对应的状态。
-  bool get isDisabled => _has(ViewState.disabled);
+  bool get isDisabled => _has(DivState.disabled);
 
-  bool _has(ViewState state) {
+  bool _has(DivState state) {
     final access = StyleDependencyScope.maybeHostOf(_context);
     if (access == null) return false;
     final mask = 1 << state.index;

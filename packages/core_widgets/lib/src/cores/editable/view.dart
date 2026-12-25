@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../../../flutter_widgets.dart';
 import '../div/index.dart';
-import '../div/render/div.dart' show RenderDiv, ViewStateRenderAccess;
+import '../div/render/div.dart' show RenderDiv, RenderDivStateAccess;
 import '../div/style/cascade/tick.dart' show CascadeTick;
 import '../div/style/dependency_scope.dart' show StyleDependencyScope;
 import '../scroll/index.dart' show Scroll, SliverList, SliverRecyclerController;

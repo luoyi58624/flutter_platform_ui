@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../../../flutter_widgets.dart' show Element;
-import '../../render/div.dart' show ViewStateRenderAccess;
+import '../../render/div.dart' show RenderDivStateAccess;
 import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';
 
 /// 引擎与组件渲染共用的状态位序。
-enum ViewState {
+enum DivState {
   /// 鼠标悬停。
   hovered,
 
@@ -55,7 +55,7 @@ typedef _StateListenerEntry = ({VoidCallback listener, int mask});
 
 /// 引擎内部的按位订阅，仅保存状态位和失效通知，不创建快照或变更对象。
 @internal
-final class ViewStateSource {
+final class DivStateSource {
   int _bits = 0;
   final List<_StateListenerEntry> _listeners = [];
 
@@ -84,7 +84,7 @@ final class ViewStateSource {
   bool get hasListeners => _listeners.isNotEmpty || (_buildDependents?.isNotEmpty ?? false);
 
   /// 是否存在关心指定状态的监听者（含 build 依赖）。
-  bool hasListenerFor(ViewState state) {
+  bool hasListenerFor(DivState state) {
     final mask = 1 << state.index;
     return _hasListenerForMask(mask);
   }
@@ -129,7 +129,7 @@ final class ViewStateSource {
   }
 
   /// 添加状态监听器。
-  void addListener(VoidCallback listener, {Set<ViewState>? states}) {
+  void addListener(VoidCallback listener, {Set<DivState>? states}) {
     final hadListeners = hasListeners;
     _listeners.add((
       listener: listener,
@@ -146,7 +146,7 @@ final class ViewStateSource {
     if (hadListeners != hasListeners) onListenerPresenceChanged?.call();
   }
 
-  /// 使用 render 层 [ViewState] bit 值同步状态。
+  /// 使用 render 层 [DivState] bit 值同步状态。
   void updateNodeStateBits(int nextBits) {
     if (nextBits == _bits) return;
 

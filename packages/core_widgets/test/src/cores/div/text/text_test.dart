@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 Widget _app(Widget child) => ElTestApp(
   home: TestFrame(alignment: Alignment.topLeft, child: child),
@@ -141,11 +141,11 @@ void main() {
         final origin = child.localToGlobal(Offset.zero);
         expect((child.localToGlobal(Offset(12, 0)) - origin).dx, closeTo(24, .01));
         final before = (render.content as TextEngine?)!.painterForTest.text;
-        final offset = (child.parentData as ViewTextParentData).offset;
+        final offset = (child.parentData as DivTextParentData).offset;
         final dry = render.getDryLayout(render.constraints);
         expect(dry, render.size);
         expect((render.content as TextEngine?)!.painterForTest.text, same(before));
-        expect((child.parentData as ViewTextParentData).offset, offset);
+        expect((child.parentData as DivTextParentData).offset, offset);
         expect(tester.takeException(), isNull);
       });
     }
@@ -498,7 +498,7 @@ void main() {
   group('文字绘制失效', () {
     Widget shell(Widget child) => ElTestApp(home: ElTestScaffold(body: child));
 
-    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
+    RenderDiv renderDivOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     group('T21 paint-only 文本失效路由（纯字符串子）', () {
       testWidgets('父字面 color 翻转 → 子 painter 换色但 layout 计数不增', (tester) async {
@@ -514,7 +514,7 @@ void main() {
 
         await tester.pumpWidget(build(const Color(0xff000000)));
         await tester.pump();
-        final child = viewOf(tester, childKey);
+        final child = renderDivOf(tester, childKey);
         final baselineLayoutCount = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
         final baselineDebugLayout = child.debugLayoutCount;
 
@@ -549,7 +549,7 @@ void main() {
 
         await tester.pumpWidget(build(14));
         await tester.pump();
-        final child = viewOf(tester, childKey);
+        final child = renderDivOf(tester, childKey);
         final baselineLayoutCount = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
 
         await tester.pumpWidget(build(24));
@@ -580,7 +580,7 @@ void main() {
 
         await tester.pumpWidget(build(const Color(0xff000000)));
         await tester.pump();
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         await tester.pumpWidget(build(const Color(0xff2563eb)));
         await tester.pump();
         final atStartLayoutCount = (((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
@@ -628,7 +628,7 @@ void main() {
 
         await tester.pumpWidget(build(const Color(0xff000000)));
         await tester.pump();
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         final fc = (render.content as TextEngine?)!;
         final baselineRelayout = fc.stringPainterLayoutCountForTest;
         final baselineDebugLayout = render.debugLayoutCount;

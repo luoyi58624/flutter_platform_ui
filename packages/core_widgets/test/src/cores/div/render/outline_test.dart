@@ -11,7 +11,7 @@ const _color = Color(0xff3366ff);
 /// 记录真正交给 Canvas 的几何，避免只检查声明参数。
 List<(Object, Paint)> _draws(Outline outline, {BorderRadius? radius}) {
   final canvas = TestRecordingCanvas();
-  ViewBoxPainter.paintOutline(canvas, outerRect: _box, outline: outline, borderRadius: radius);
+  DivBoxPainter.paintOutline(canvas, outerRect: _box, outline: outline, borderRadius: radius);
   return [
     for (final call in canvas.invocations)
       if ({#drawRect, #drawRRect}.contains(call.invocation.memberName))
@@ -126,7 +126,7 @@ void main() {
 
   testWidgets('居中轮廓增宽时向两侧扩散，布局尺寸保持不变', (tester) async {
     const key = ValueKey('outline');
-    Widget view(double width) => Directionality(
+    Widget buildDiv(double width) => Directionality(
       textDirection: TextDirection.ltr,
       child: TestFrame(
         alignment: Alignment.topLeft,
@@ -142,8 +142,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpWidget(view(2));
-    await tester.pumpWidget(view(10));
+    await tester.pumpWidget(buildDiv(2));
+    await tester.pumpWidget(buildDiv(10));
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.getSize(find.byKey(key)), const Size(100, 60));
     expect(

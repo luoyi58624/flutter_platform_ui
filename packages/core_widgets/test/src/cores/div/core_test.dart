@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../support/layout.dart';
 import 'support/el_test_app.dart';
-import 'support/view_test_api.dart';
+import 'support/div_test_api.dart';
 
 const _instant = [Transition.all(Duration.zero)];
 
@@ -33,7 +33,7 @@ void main() {
     DivElement element(WidgetTester tester, Key key) => tester.element(find.byKey(key)) as DivElement;
 
     testWidgets('自动聚焦不添加按钮语义，选择 enter 策略后仅按 Enter 点击', (tester) async {
-      const key = ValueKey('autofocus-view');
+      const key = ValueKey('autofocus-div');
       var taps = 0;
       await tester.pumpWidget(
         host(
@@ -163,36 +163,36 @@ void main() {
   });
 
   test('状态监听固定登记时的筛选范围，空集合接收全部状态', () {
-    final source = ViewStateSource();
-    final selected = {ViewState.focused};
-    final empty = <ViewState>{};
+    final source = DivStateSource();
+    final selected = {DivState.focused};
+    final empty = <DivState>{};
     var allCalls = 0, emptyCalls = 0, selectedCalls = 0;
     source.addListener(() => allCalls++);
     source.addListener(() => emptyCalls++, states: empty);
     source.addListener(() => selectedCalls++, states: selected);
     selected
       ..clear()
-      ..add(ViewState.hovered);
-    empty.add(ViewState.focused);
-    source.updateNodeStateBits(1 << ViewState.hovered.index);
+      ..add(DivState.hovered);
+    empty.add(DivState.focused);
+    source.updateNodeStateBits(1 << DivState.hovered.index);
     expect((allCalls, emptyCalls, selectedCalls), (1, 1, 0));
-    source.updateNodeStateBits((1 << ViewState.hovered.index) | (1 << ViewState.focused.index));
+    source.updateNodeStateBits((1 << DivState.hovered.index) | (1 << DivState.focused.index));
     expect((allCalls, emptyCalls, selectedCalls), (2, 2, 1));
   });
 
   test('状态监听支持用重复读取的实例方法退订', () {
-    final source = ViewStateSource();
+    final source = DivStateSource();
     final listener = _StateListenerProbe();
     source.addListener(listener.changed);
     expect(source.hasListeners, isTrue);
     source.removeListener(listener.changed);
     expect(source.hasListeners, isFalse);
-    source.updateNodeStateBits(1 << ViewState.hovered.index);
+    source.updateNodeStateBits(1 << DivState.hovered.index);
     expect(listener.calls, 0);
   });
 
   testWidgets('Div.of 读取交互状态的实时变化', (tester) async {
-    late StyleContext view;
+    late StyleContext styleContext;
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
@@ -200,7 +200,7 @@ void main() {
           selected: true,
           child: Builder(
             builder: (context) {
-              view = Div.of(context);
+              styleContext = Div.of(context);
               return TestBox(width: 20, height: 20);
             },
           ),
@@ -209,26 +209,38 @@ void main() {
     );
     final render = tester.renderObject<RenderDiv>(find.byType(Div));
     expect(
-      (view.hasHover, view.hasTap, view.hasFocus, view.hasFocusWithin, view.hasFocusVisible),
+      (
+        styleContext.hasHover,
+        styleContext.hasTap,
+        styleContext.hasFocus,
+        styleContext.hasFocusWithin,
+        styleContext.hasFocusVisible,
+      ),
       (false, false, false, false, false),
     );
-    expect(view.isSelected, isTrue);
-    expect(view.isDisabled, isFalse);
+    expect(styleContext.isSelected, isTrue);
+    expect(styleContext.isDisabled, isFalse);
     render.setHover(true);
-    expect((view.hasHover, view.hasTap), (true, false));
+    expect((styleContext.hasHover, styleContext.hasTap), (true, false));
     render.setTap(true);
-    expect((view.hasHover, view.hasTap), (true, true));
+    expect((styleContext.hasHover, styleContext.hasTap), (true, true));
     render.setFocusWithin(true);
-    expect((view.hasFocus, view.hasFocusWithin, view.hasFocusVisible), (false, true, false));
+    expect((styleContext.hasFocus, styleContext.hasFocusWithin, styleContext.hasFocusVisible), (false, true, false));
     render.setFocus(true);
-    expect((view.hasFocus, view.hasFocusWithin, view.hasFocusVisible), (true, true, false));
+    expect((styleContext.hasFocus, styleContext.hasFocusWithin, styleContext.hasFocusVisible), (true, true, false));
     render.setFocus(true, focusVisible: true);
     expect(
-      (view.hasHover, view.hasTap, view.hasFocus, view.hasFocusWithin, view.hasFocusVisible),
+      (
+        styleContext.hasHover,
+        styleContext.hasTap,
+        styleContext.hasFocus,
+        styleContext.hasFocusWithin,
+        styleContext.hasFocusVisible,
+      ),
       (true, true, true, true, true),
     );
     render.disabled = true;
-    expect((view.isDisabled, view.hasHover, view.hasTap), (true, false, false));
+    expect((styleContext.isDisabled, styleContext.hasHover, styleContext.hasTap), (true, false, false));
   });
 
   testWidgets('Div.of 订阅正文和分别继承的选区颜色，并注入文档选择根', (tester) async {
@@ -238,9 +250,9 @@ void main() {
       style: const Style(onSelection: Style(color: Color(0xFFFFFFFF))),
       child: Builder(
         builder: (context) {
-          final view = Div.of(context);
-          body = view.textStyle;
-          selection = view.selectionStyle;
+          final styleContext = Div.of(context);
+          body = styleContext.textStyle;
+          selection = styleContext.selectionStyle;
           return const TestBox(width: 20, height: 20);
         },
       ),
@@ -302,8 +314,8 @@ void main() {
       ),
     );
     final render = tester.renderObject<RenderDiv>(find.byType(Div));
-    expect(render.internalStateHas(ViewState.xl), isTrue);
-    expect(render.internalStateHas(ViewState.focusVisible), isFalse);
+    expect(render.internalStateHas(DivState.xl), isTrue);
+    expect(render.internalStateHas(DivState.focusVisible), isFalse);
     expect(render.committedResolvedStyle.box.bgColor, Color(0xff445566));
   });
 
@@ -694,14 +706,14 @@ void main() {
       );
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final source = render.stateSource;
-      expect(source.hasListenerFor(ViewState.hovered), isTrue);
+      expect(source.hasListenerFor(DivState.hovered), isTrue);
       rebuild(() => showReader = false);
       await tester.pump();
       expect(render.stateSource, same(source));
       expect(source.hasListeners, isFalse);
-      expect(source.hasListenerFor(ViewState.hovered), isFalse);
+      expect(source.hasListenerFor(DivState.hovered), isFalse);
       render.setTap(true);
-      expect(render.internalStateHas(ViewState.pressed), isTrue);
+      expect(render.internalStateHas(DivState.pressed), isTrue);
     });
 
     testWidgets('Div.maybeOf：Div 子树之外返回 null', (tester) async {
@@ -763,8 +775,8 @@ void main() {
         await tester.pump();
         expect(readerKey.currentContext, same(readerElement));
         expect(hover, isFalse);
-        expect(first.stateSource.hasListenerFor(ViewState.hovered), isFalse);
-        expect(second.stateSource.hasListenerFor(ViewState.hovered), isTrue);
+        expect(first.stateSource.hasListenerFor(DivState.hovered), isFalse);
+        expect(second.stateSource.hasListenerFor(DivState.hovered), isTrue);
 
         final buildsAfterMove = builds;
         first.setHover(false);
@@ -786,7 +798,7 @@ void main() {
       ),
     );
 
-    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
+    RenderDiv renderDivOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Future<void> pumpExample(WidgetTester tester, Widget child) async {
       await tester.pumpWidget(shell(child));
@@ -794,7 +806,7 @@ void main() {
     }
 
     Future<void> hover(WidgetTester tester, Key key) async {
-      viewOf(tester, key).setHover(true);
+      renderDivOf(tester, key).setHover(true);
       await tester.pump();
     }
 
@@ -862,19 +874,19 @@ void main() {
         );
 
         await hover(tester, hoverKey);
-        viewOf(tester, activeKey).setTap(true);
-        viewOf(tester, focusKey).setFocus(true);
-        viewOf(tester, focusWithinKey).setFocusWithin(true);
-        viewOf(tester, disabledKey).disabled = true;
-        viewOf(tester, darkKey).setDark(true);
+        renderDivOf(tester, activeKey).setTap(true);
+        renderDivOf(tester, focusKey).setFocus(true);
+        renderDivOf(tester, focusWithinKey).setFocusWithin(true);
+        renderDivOf(tester, disabledKey).disabled = true;
+        renderDivOf(tester, darkKey).setDark(true);
         await tester.pump();
 
-        expect(viewOf(tester, hoverKey).committedResolvedStyle.box.bgColor, const Color(0xFF3B82F6));
-        expect(viewOf(tester, activeKey).committedResolvedStyle.box.bgColor, const Color(0xFFCBD5E1));
-        expect(viewOf(tester, focusKey).committedResolvedStyle.box.outline!.outlineWidth, 2.5);
-        expect(viewOf(tester, focusWithinKey).committedResolvedStyle.box.bgColor, const Color(0xFF3B82F6));
-        expect(viewOf(tester, disabledKey).committedResolvedStyle.box.opacity, 0.4);
-        expect(viewOf(tester, darkKey).committedResolvedStyle.box.bgColor, _darkSurface);
+        expect(renderDivOf(tester, hoverKey).committedResolvedStyle.box.bgColor, const Color(0xFF3B82F6));
+        expect(renderDivOf(tester, activeKey).committedResolvedStyle.box.bgColor, const Color(0xFFCBD5E1));
+        expect(renderDivOf(tester, focusKey).committedResolvedStyle.box.outline!.outlineWidth, 2.5);
+        expect(renderDivOf(tester, focusWithinKey).committedResolvedStyle.box.bgColor, const Color(0xFF3B82F6));
+        expect(renderDivOf(tester, disabledKey).committedResolvedStyle.box.opacity, 0.4);
+        expect(renderDivOf(tester, darkKey).committedResolvedStyle.box.bgColor, _darkSurface);
       });
     });
   });
@@ -1116,9 +1128,9 @@ void main() {
   group('受控选中与视图禁用', () {
     RenderDiv renderOf(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Div));
 
-    Widget selectionHost(Div view) => Directionality(
+    Widget selectionHost(Div div) => Directionality(
       textDirection: TextDirection.ltr,
-      child: TestFrame(alignment: Alignment.topLeft, child: view),
+      child: TestFrame(alignment: Alignment.topLeft, child: div),
     );
 
     testWidgets('selected 首帧生效，单独更新时复用 Render 且无需事件派发器', (tester) async {
@@ -1540,7 +1552,7 @@ void main() {
       expect(s['paintControllerInstantiateCount'], 0, reason: '无盒装饰不得建 PaintController');
       expect(s['textLayerInstantiateCount'], 0, reason: '无文本载荷不得建 TextEngine');
       expect(s['intrinsicsCacheInstantiateCount'], 0, reason: '无 intrinsic 上游不得建 IntrinsicsCache');
-      expect(s['stateSourceInstantiateCount'], 0, reason: '无 listener/group 不得建 ViewStateSource');
+      expect(s['stateSourceInstantiateCount'], 0, reason: '无 listener/group 不得建 DivStateSource');
       expect(s['animDriverInstantiateCount'], 0, reason: '无 transitions 不得建 driver');
       expect(s['focusStateInstantiateCount'], 0, reason: '不可聚焦节点不得建焦点状态');
       expect(s['forgottenChildrenAllocCount'], 0, reason: '非多子路径不得建 _forgottenChildren');
@@ -1816,8 +1828,8 @@ void main() {
       );
     }
 
-    group('T28 — EmptyView 零税基线', () {
-      testWidgets('EmptyView × 10：5 计数器全 0', (tester) async {
+    group('T28 — EmptyDiv 零税基线', () {
+      testWidgets('EmptyDiv × 10：5 计数器全 0', (tester) async {
         BenchmarkProbe.reset();
         await tester.pumpWidget(shell(Wrap(children: List<Widget>.generate(10, (i) => Div()))));
         final snap = BenchmarkProbe.snapshot();
@@ -1990,7 +2002,7 @@ void main() {
     });
 
     group('T28 — 空守卫等价性', () {
-      testWidgets('EmptyView markNeedsLayout 循环：不摸活 intrinsics', (tester) async {
+      testWidgets('EmptyDiv markNeedsLayout 循环：不摸活 intrinsics', (tester) async {
         Key key = UniqueKey();
         await tester.pumpWidget(shell(Div(key: key)));
         BenchmarkProbe.reset();

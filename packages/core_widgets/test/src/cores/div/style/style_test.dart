@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 Widget _semanticsFreeApp(Widget child) => ElTestApp(
   home: ElTestScaffold(
@@ -1041,7 +1041,7 @@ void main() {
       FieldSpecs.of(TransitionField.borderRadius).write(builder, radius);
       final box = builder.build().box;
       expect(identical(box.borderRadius, radius), isTrue);
-      final rtl = ViewBoxPainter.effectiveBorderRadius(box, textDirection: TextDirection.rtl)!;
+      final rtl = DivBoxPainter.effectiveBorderRadius(box, textDirection: TextDirection.rtl)!;
       expect(rtl.topRight, Radius.circular(4));
       expect(rtl.bottomLeft, Radius.circular(12));
       expect(rtl.topLeft, Radius.zero);

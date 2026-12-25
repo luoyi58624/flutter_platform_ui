@@ -2,7 +2,7 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 void main() {
   testWidgets('通知直接换字，保留 Element、Render 和 painter，且不触发 Widget 更新', (tester) async {
@@ -11,14 +11,14 @@ void main() {
     final semantics = tester.ensureSemantics();
     final key = GlobalKey();
     final counts = _UpdateCounts();
-    final view = _ObservedView(
+    final div = _ObservedDiv(
       key: key,
       counts: counts,
       style: Style(width: 240, fontSize: 14),
       semantics: Semantics(container: true),
       child: source,
     );
-    await tester.pumpWidget(_scene(view));
+    await tester.pumpWidget(_scene(div));
     final element = tester.element(find.byKey(key));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
@@ -57,7 +57,7 @@ void main() {
     final key = GlobalKey();
     final counts = _UpdateCounts();
     Widget scene(Object? child) =>
-        _scene(_ObservedView(key: key, counts: counts, style: Style(width: 240, fontSize: 14), child: child));
+        _scene(_ObservedDiv(key: key, counts: counts, style: Style(width: 240, fontSize: 14), child: child));
 
     await tester.pumpWidget(scene(first));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
@@ -102,11 +102,11 @@ void main() {
     addTearDown(source.dispose);
     final key = GlobalKey();
     final counts = _UpdateCounts();
-    final view = _ObservedView(key: key, counts: counts, style: Style(width: 240, fontSize: 14), child: source);
-    await tester.pumpWidget(_scene(view));
+    final div = _ObservedDiv(key: key, counts: counts, style: Style(width: 240, fontSize: 14), child: source);
+    await tester.pumpWidget(_scene(div));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect((render.content as TextEngine?), isNull);
-    await tester.pumpWidget(_scene(view, scale: 2));
+    await tester.pumpWidget(_scene(div, scale: 2));
     counts.reset();
 
     source.value = 42;
@@ -145,7 +145,7 @@ void main() {
           crossAxisAlignment: .start,
           children: [
             Div(key: staticKey, style: style, child: icon),
-            _ObservedView(key: dynamicKey, counts: counts, style: style, child: source),
+            _ObservedDiv(key: dynamicKey, counts: counts, style: style, child: source),
           ],
         ),
         scale: 2,
@@ -223,12 +223,12 @@ void main() {
     addTearDown(source.dispose);
     final key = GlobalKey();
     final counts = _UpdateCounts();
-    final view = _ObservedView(key: key, counts: counts, style: Style(width: 180, fontSize: 14), child: source);
+    final div = _ObservedDiv(key: key, counts: counts, style: Style(width: 180, fontSize: 14), child: source);
     Widget scene(bool moved) => _scene(
       Row(
         children: [
-          TestBox(width: 200, child: moved ? null : view),
-          TestBox(width: 200, child: moved ? view : null),
+          TestBox(width: 200, child: moved ? null : div),
+          TestBox(width: 200, child: moved ? div : null),
         ],
       ),
     );
@@ -256,17 +256,17 @@ void main() {
   testWidgets('纯盒即使声明高级文本样式也不订阅文本环境', (tester) async {
     final key = GlobalKey();
     final counts = _UpdateCounts();
-    final view = _ObservedView(
+    final div = _ObservedDiv(
       key: key,
       counts: counts,
       style: Style(width: 80, height: 40, textOptions: TextOptions(locale: Locale('ja')), wordSpacing: 2),
       child: TestBox(width: 20, height: 20),
     );
-    await tester.pumpWidget(_scene(view));
+    await tester.pumpWidget(_scene(div));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final layouts = render.debugLayoutCount;
     counts.reset();
-    await tester.pumpWidget(_scene(view, scale: 2, bold: true));
+    await tester.pumpWidget(_scene(div, scale: 2, bold: true));
     await tester.binding.handleSystemMessage({'type': 'fontsChange'});
     await tester.pump();
     expect(render.content, isNull);
@@ -281,13 +281,13 @@ void main() {
       addTearDown(source.dispose);
       final key = GlobalKey();
       final counts = _UpdateCounts();
-      final view = _ObservedView(
+      final div = _ObservedDiv(
         key: key,
         counts: counts,
         style: Style(width: 160, height: 40, fontSize: 10),
         child: source,
       );
-      await tester.pumpWidget(_scene(view));
+      await tester.pumpWidget(_scene(div));
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final previous = render.content;
       expect(previous, isA<TextEngine>());
@@ -297,7 +297,7 @@ void main() {
       expect(selectionParticipantOf(render), isNull);
       final layouts = render.debugLayoutCount;
       counts.reset();
-      await tester.pumpWidget(_scene(view, scale: 2, bold: true));
+      await tester.pumpWidget(_scene(div, scale: 2, bold: true));
       await tester.binding.handleSystemMessage({'type': 'fontsChange'});
       await tester.pump();
       expect(render.content, isNull);
@@ -338,10 +338,10 @@ class _UpdateCounts {
   }
 }
 
-class _ObservedView extends Div {
+class _ObservedDiv extends Div {
   // 观测节点按测试约定不使用 const 构造。
   // ignore: prefer_const_constructors_in_immutables
-  _ObservedView({required this.counts, super.key, super.child, super.style, super.semantics});
+  _ObservedDiv({required this.counts, super.key, super.child, super.style, super.semantics});
 
   final _UpdateCounts counts;
 

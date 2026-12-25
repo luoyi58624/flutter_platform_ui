@@ -13,7 +13,7 @@ void main() {
   group('Tap (primary)', () {
     testWidgets('fires tapDown → tapUp → tap in order', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -108,7 +108,7 @@ void main() {
       final phases = <String>[];
       Object? originalEvent;
       int? tapCount;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -142,7 +142,7 @@ void main() {
 
     testWidgets('fires onDoubleTap on two rapid taps', (tester) async {
       var doubles = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -158,7 +158,7 @@ void main() {
 
     testWidgets('two slow taps do not register as doubleTap', (tester) async {
       var doubles = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -181,7 +181,7 @@ void main() {
     ]) {
       testWidgets('${kind.name} taps $distance px apart give $expected doubleTap', (tester) async {
         var doubles = 0;
-        await pumpEventView(
+        await pumpEventDiv(
           tester,
           Div(
             style: eventTestDefaultStyle,
@@ -260,7 +260,7 @@ void main() {
   group('LongPress', () {
     testWidgets('fires onLongPress when held', (tester) async {
       var presses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -274,7 +274,7 @@ void main() {
 
     testWidgets('quick tap does not fire onLongPress', (tester) async {
       var presses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -289,7 +289,7 @@ void main() {
     testWidgets('honors custom longPressDelay and suppresses tap', (tester) async {
       var presses = 0;
       var taps = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -314,7 +314,7 @@ void main() {
       var presses = 0;
       var taps = 0;
       var ancestorUps = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -347,7 +347,7 @@ void main() {
   group('Secondary tap', () {
     testWidgets('right click triggers down + up + tap phases', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -367,7 +367,7 @@ void main() {
 
     testWidgets('right click never enters the primary longPress chain', (tester) async {
       var longPresses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -392,7 +392,7 @@ void main() {
       tester,
     ) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -421,7 +421,7 @@ void main() {
   group('Tertiary tap', () {
     testWidgets('middle click triggers down + up + tap phases', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -441,7 +441,7 @@ void main() {
 
     testWidgets('middle click never enters the primary longPress chain', (tester) async {
       var longPresses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -466,7 +466,7 @@ void main() {
   group('Forward / Back side buttons', () {
     testWidgets('forward button triggers down + up + tap phases', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -484,7 +484,7 @@ void main() {
 
     testWidgets('back button triggers down + up + tap phases', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -503,7 +503,7 @@ void main() {
     testWidgets('side buttons never enter the primary longPress chain', (tester) async {
       Future<void> expectNoLongPress(int button, EventHandler downHandler) async {
         var longPresses = 0;
-        await pumpEventView(
+        await pumpEventDiv(
           tester,
           Div(
             style: eventTestDefaultStyle,
@@ -533,7 +533,7 @@ void main() {
   group('Cancel', () {
     testWidgets('moving pointer far away after down fires onTapCancel', (tester) async {
       var cancels = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -552,7 +552,7 @@ void main() {
 
   group('isTapPressed 显式关闭触摸保留时立即恢复', () {
     testWidgets('initial isTapPressed is false', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -565,7 +565,7 @@ void main() {
 
     testWidgets('PointerDown flips isTapPressed true, PointerUp 立即 false', (tester) async {
       // 显式关闭轻触保留后仍支持立即进入、立即退出。
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -590,7 +590,7 @@ void main() {
       Duration? tapTime;
       // 使用测试虚拟时钟验证同步派发，避免并行负载影响墙钟耗时。
       late DateTime startedAt;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -614,7 +614,7 @@ void main() {
       var tapUps = 0;
       Duration? upTime;
       late DateTime startedAt;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -635,7 +635,7 @@ void main() {
 
     testWidgets('rapid double tap: every press flips isTapPressed true / false', (tester) async {
       // 关闭轻触保留时，每次按下与抬起都立即翻转。
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -670,7 +670,7 @@ void main() {
     testWidgets('single tap fires onTap immediately on PointerUp', (tester) async {
       Duration? tapTime;
       late DateTime startedAt;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -695,7 +695,7 @@ void main() {
     testWidgets('double tap fires onDoubleTap and onTap (twice)', (tester) async {
       var taps = 0;
       var doubles = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -719,7 +719,7 @@ void main() {
   group('ignoreDoubleTapDelay = false (default behaviour)', () {
     testWidgets('single tap is delayed by doubleTapInterval', (tester) async {
       var tapFired = false;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -742,7 +742,7 @@ void main() {
     testWidgets('double tap suppresses pending onTap', (tester) async {
       var taps = 0;
       var doubles = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -766,7 +766,7 @@ void main() {
       var tapUps = 0;
       Duration? upTime;
       late DateTime startedAt;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -793,7 +793,7 @@ void main() {
     testWidgets('no onDoubleTap declared → ignoreDoubleTapDelay is ignored, onTap fires immediately', (tester) async {
       Duration? tapTime;
       late DateTime startedAt;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -815,7 +815,7 @@ void main() {
     testWidgets('longPress fires; onTap does NOT', (tester) async {
       var taps = 0;
       var presses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -837,7 +837,7 @@ void main() {
     testWidgets('longPress fires; onTapUp still fires on release', (tester) async {
       var tapUps = 0;
       var presses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -869,7 +869,7 @@ void main() {
       var parentTaps = 0;
       var parentDragStarts = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: const Style(width: 100, height: 100),
@@ -924,7 +924,7 @@ void main() {
     testWidgets('movement beyond drag threshold before longPressDelay makes drag win', (tester) async {
       var longPresses = 0;
       var dragStarts = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -954,7 +954,7 @@ void main() {
     testWidgets('longPress also cancels pending deferred onTap', (tester) async {
       var taps = 0;
       var presses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -979,7 +979,7 @@ void main() {
     testWidgets('quick tap (no long press) still fires onTap normally', (tester) async {
       var taps = 0;
       var presses = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -996,7 +996,7 @@ void main() {
   testWidgets('TAP-5A: deferred child Tap does not delay or replay its ancestor Tap', (tester) async {
     var outerTaps = 0;
     var innerTaps = 0;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,
@@ -1020,7 +1020,7 @@ void main() {
   testWidgets('TAP-5B: deferred child Tap cannot retroactively stop its ancestor Tap', (tester) async {
     var outerTaps = 0;
     var innerTaps = 0;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,
@@ -1051,7 +1051,7 @@ void main() {
     var innerTaps = 0;
     var outerDoubleTaps = 0;
     var innerDoubleTaps = 0;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,
@@ -1084,7 +1084,7 @@ void main() {
     var innerTaps = 0;
     var outerTripleTaps = 0;
     var innerTripleTaps = 0;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,

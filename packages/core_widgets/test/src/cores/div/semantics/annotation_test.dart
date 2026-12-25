@@ -15,7 +15,7 @@ SemanticsConfiguration _configuration(
   final config = SemanticsConfiguration();
   // 模拟宿主先调用内容模块；排除语义时连内容描述也跳过。
   final properties = semantics?.properties;
-  if (!ViewSemanticsConfiguration.excludesChildren(semantics) &&
+  if (!DivSemanticsConfiguration.excludesChildren(semantics) &&
       label != null &&
       properties?.label == null &&
       properties?.attributedLabel == null) {
@@ -24,7 +24,7 @@ SemanticsConfiguration _configuration(
       ..textDirection = properties?.textDirection ?? direction
       ..isSemanticBoundary = true;
   }
-  ViewSemanticsConfiguration.apply(
+  DivSemanticsConfiguration.apply(
     config,
     semantics: semantics,
     textDirection: direction,

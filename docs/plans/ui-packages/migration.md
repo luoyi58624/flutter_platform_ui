@@ -135,7 +135,7 @@ flowchart TD
 | Popup 引用 `selection/core/boundary.dart` 的 SelectionBarrier | 公开选区阻断 Widget 或等价稳定能力；添加跨弹层拖选不能越界的测试 | 公开整套会话，或去掉边界 |
 | Selection 引用 PopupGeometry.viewport | 把安全区和键盘裁剪抽成纯几何能力供两者复用 | Core import Base.Popup |
 | Divider、Scaffold、Drawer、AppBar 读取 `StyleContextAccess` | 用实例参数、已有公开样式 API 和上层显式配色 | 为读 Token 暴露内部依赖追踪器 |
-| Progress 用 `ViewBoxPainter.paintBorder` | 优先以公开绘制能力或局部边框实现替代；确需共享时仅公开边框绘制契约 | 转导整个 Div 内部 painter |
+| Progress 绘制边框 | Base 通过公开的 `DivBorderPainter.paint` 绘制边框 | 转导内部的 `DivBoxPainter` |
 | FloatingToolbar 读取 Menu 的 MobileActionStyle | 将共用视觉常量搬到 Material，Base 提供独立菜单行为和样式参数 | Material import Base 的私有 appearance |
 | PlatformIcons 是 Icon 的 part | 拆为上层独立库，通过公开 Icon 构造；复查各基础组件的图标插槽 | 内核持有整份品牌图标集 |
 | `_InputBaseState` 继承 EditableState | 核对可覆写方法、可见参数类型和生命周期；用包外子类编译测试守护 | 复制编辑器或导出私有选区类 |

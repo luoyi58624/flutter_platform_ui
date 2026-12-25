@@ -15,7 +15,7 @@ import 'cascade/resolver.dart' show StyleResolver;
 import 'cascade/spec.dart' show StyleSpec;
 import 'dimension.dart' show Dimension;
 import 'environment/responsive.dart' show EnvironmentStates;
-import 'state/state.dart' show ViewState;
+import 'state/state.dart' show DivState;
 
 part 'style.g.dart';
 
@@ -120,8 +120,8 @@ class Style with _$Style {
   /// 按 Div 的级联顺序解析主题与断点。向外部控件传递样式时可同时指定选中和禁用状态。
   Style resolveEnvironment(BuildContext context, {bool selected = false, bool disabled = false}) {
     var states = EnvironmentStates.read(context, this);
-    if (selected) states |= 1 << ViewState.selected.index;
-    if (disabled) states |= 1 << ViewState.disabled.index;
+    if (selected) states |= 1 << DivState.selected.index;
+    if (disabled) states |= 1 << DivState.disabled.index;
     return StyleSpec.activeVariantsOf(this, states).fold(this, (style, variant) => style.merge(variant));
   }
 

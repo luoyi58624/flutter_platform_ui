@@ -244,7 +244,7 @@ void main() {
 
   testWidgets('ROUTE-COORD-1: localPosition matches the tapped offset inside the target', (tester) async {
     TapEventDetails? captured;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,
@@ -508,7 +508,7 @@ void main() {
       final childPhases = <String>[];
       final parentPhases = <String>[];
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: const Style(width: 100, height: 100),
@@ -545,7 +545,7 @@ void main() {
       final childPhases = <String>[];
       final parentPhases = <String>[];
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: const Style(width: 100, height: 100),
@@ -588,7 +588,7 @@ void main() {
         final childPhases = <String>[];
         final parentPhases = <String>[];
 
-        await pumpEventView(
+        await pumpEventDiv(
           tester,
           Div(
             style: const Style(width: 100, height: 100),
@@ -634,7 +634,7 @@ void main() {
       var parentPointerDowns = 0;
       final parentPhases = <String>[];
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: const Style(width: 100, height: 100),
@@ -679,7 +679,7 @@ void main() {
   group('Pointer events', () {
     testWidgets('down / move / up each fire with raw event', (tester) async {
       final captured = <String, Object?>{};
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -701,7 +701,7 @@ void main() {
 
     testWidgets('move callback exposes non-zero delta', (tester) async {
       Offset? delta;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -721,7 +721,7 @@ void main() {
   group('Pointer signal', () {
     testWidgets('wheel scroll triggers onPointerSignal', (tester) async {
       var signals = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -741,7 +741,7 @@ void main() {
   group('Mouse Enter / Exit', () {
     testWidgets('hover into Div fires onPointerEnter', (tester) async {
       var enters = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -759,7 +759,7 @@ void main() {
 
     testWidgets('hover out of Div fires onPointerExit', (tester) async {
       var exits = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -1085,7 +1085,7 @@ void main() {
       var childTaps = 0;
       var parentTaps = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: const Style(width: 100, height: 100),
@@ -1108,7 +1108,7 @@ void main() {
       var childTaps = 0;
       var parentTaps = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: const Style(width: 100, height: 100),

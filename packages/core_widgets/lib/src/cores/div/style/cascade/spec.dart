@@ -117,20 +117,20 @@ final class StyleSpec {
 }
 
 /// 状态优先级从低到高；所有变体扫描与属性级联共用此表。
-final List<(Style? Function(Style), ViewState)> selfVariantEntries = [
-  ((s) => s.xs, ViewState.xs),
-  ((s) => s.sm, ViewState.sm),
-  ((s) => s.md, ViewState.md),
-  ((s) => s.lg, ViewState.lg),
-  ((s) => s.xl, ViewState.xl),
-  ((s) => s.onHover, ViewState.hovered),
-  ((s) => s.onTap, ViewState.pressed),
-  ((s) => s.onFocusWithin, ViewState.focusWithin),
-  ((s) => s.onFocus, ViewState.focused),
-  ((s) => s.onFocusVisible, ViewState.focusVisible),
-  ((s) => s.onSelected, ViewState.selected),
-  ((s) => s.onDark, ViewState.dark),
-  ((s) => s.onDisabled, ViewState.disabled),
+final List<(Style? Function(Style), DivState)> selfVariantEntries = [
+  ((s) => s.xs, DivState.xs),
+  ((s) => s.sm, DivState.sm),
+  ((s) => s.md, DivState.md),
+  ((s) => s.lg, DivState.lg),
+  ((s) => s.xl, DivState.xl),
+  ((s) => s.onHover, DivState.hovered),
+  ((s) => s.onTap, DivState.pressed),
+  ((s) => s.onFocusWithin, DivState.focusWithin),
+  ((s) => s.onFocus, DivState.focused),
+  ((s) => s.onFocusVisible, DivState.focusVisible),
+  ((s) => s.onSelected, DivState.selected),
+  ((s) => s.onDark, DivState.dark),
+  ((s) => s.onDisabled, DivState.disabled),
 ];
 
 class _VariantScan {

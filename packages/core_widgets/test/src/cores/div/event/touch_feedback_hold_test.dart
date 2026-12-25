@@ -144,7 +144,7 @@ void main() {
 
   testWidgets('纯 onTap 样式无需事件声明也能保留轻触，滚动接管立即清理', (tester) async {
     final key = UniqueKey();
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: Style(width: 200, height: 200),

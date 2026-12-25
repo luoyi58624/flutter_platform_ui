@@ -23,10 +23,10 @@ extension _SliderLayout on SliderState {
   }
 
   Widget _layout(BuildContext context, BoxConstraints constraints) {
-    final view = Div.of(context);
-    _tapping = view.hasTap;
-    _focusVisible = view.hasFocusVisible;
-    if (!view.hasHover) _hoverAxis = null;
+    final styleContext = Div.of(context);
+    _tapping = styleContext.hasTap;
+    _focusVisible = styleContext.hasFocusVisible;
+    if (!styleContext.hasHover) _hoverAxis = null;
 
     final single = !widget.isRange;
     final main = _vertical ? constraints.maxHeight : constraints.maxWidth;

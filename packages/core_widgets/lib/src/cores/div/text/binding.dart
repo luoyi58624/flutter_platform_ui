@@ -41,7 +41,7 @@ class TextElementBinding implements ContentElementBinding {
     }());
     return StyleDependencyScope(
       key: child.key == null ? null : ValueKey(child.key),
-      host: _host.renderView,
+      host: _host.renderDiv,
       child: child,
     );
   }
@@ -106,7 +106,7 @@ class _TextEnvironmentElement extends Element {
 
   // 环境与文本共用宿主，仅为上下文和检查器提供观测入口，不承担渲染对象的挂卸。
   @override
-  RenderObject? get renderObject => mounted ? (widget as _TextEnvironment).host.renderView : null;
+  RenderObject? get renderObject => mounted ? (widget as _TextEnvironment).host.renderDiv : null;
 
   @override
   Element? get renderObjectAttachingChild => null;

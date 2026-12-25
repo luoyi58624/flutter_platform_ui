@@ -1186,10 +1186,10 @@ void _registerPropertyTests() {
 // markNeedsSemanticsUpdate → describeSemanticsConfiguration。attach 级联
 // 自顶向下：父 RenderDiv attach 时读 _textChild.semanticsTextLabel →
 // committedResolvedStyle，此刻 RenderDiv 尚未 attach。若 detach 曾无条件清
-// _ownerView，这里就炸 "committedResolvedStyle requires attached owner"，随后
+// 宿主绑定，这里就炸 "committedResolvedStyle requires attached owner"，随后
 // attach 级联中断 → 回声 "'child._parent == this': is not true"。
 //
-// 修复：detach 只在 parent == null（真正被 dropChild 移除）时清 _ownerView，
+// 修复：detach 只在 parent == null（真正被 dropChild 移除）时清 宿主绑定，
 // 纯 move 保留绑定。
 
 void _registerReattachTests() {
@@ -1230,7 +1230,7 @@ void _registerReattachTests() {
       // Flutter 3.44 `RenderObject.attach` 评估 `configProvider.effective` 时
       // 惰性重跑 describeSemanticsConfiguration → 读 _textChild
       // .semanticsTextLabel → committedResolvedStyle，此刻 RenderDiv 尚未
-      // attach。旧代码 detach 无条件清 _ownerView → 抛
+      // attach。旧代码 detach 无条件清 宿主绑定 → 抛
       // "committedResolvedStyle requires attached owner"。
       tester.renderObject(find.byKey(textKey)).clearSemantics();
       await tester.pumpWidget(host(wrapped: true));
@@ -1251,7 +1251,7 @@ void _registerReattachTests() {
 
   testWidgets('真正移除文本子树后 owner 绑定清空，重新挂载可重绑', (tester) async {
     // 覆盖 detach 收窄后的另一半：dropChild 路径（parent 置 null）仍要清绑定，
-    // 新宿主 attach 时经 _bindOwnerView 重绑。
+    // 新宿主 attach 时经 重新绑定宿主。
     const hostKey = ValueKey<String>('transient-host');
     Widget host({required bool showText}) => ElTestApp(
       home: TestFrame(

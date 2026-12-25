@@ -66,7 +66,7 @@ class _RenderTouchAction extends RenderProxyBox {
   bool enabled;
 
   // 读取实际宿主而不是构造时的配置，保留波纹等包装附加的事件。
-  RenderDiv? get _view {
+  RenderDiv? get _renderDiv {
     RenderBox? node = child;
     while (node is RenderProxyBox && node is! RenderDiv) {
       node = node.child;
@@ -75,23 +75,23 @@ class _RenderTouchAction extends RenderProxyBox {
   }
 
   EventHandler<TapEventDetails>? get onTap {
-    final view = _view;
-    return !enabled || view == null || view.disabled ? null : view.event?.onTap;
+    final renderDiv = _renderDiv;
+    return !enabled || renderDiv == null || renderDiv.disabled ? null : renderDiv.event?.onTap;
   }
 
   void press(bool value) {
-    final view = _view;
-    if (attached && view != null) view.setTap(value);
+    final renderDiv = _renderDiv;
+    if (attached && renderDiv != null) renderDiv.setTap(value);
   }
 
   void activate(PointerUpEvent event) {
-    final view = _view;
-    if (!attached || view == null) return;
+    final renderDiv = _renderDiv;
+    if (!attached || renderDiv == null) return;
     onTap?.call(
       TapEventDetails(
         originalEvent: event.original ?? event,
         globalPosition: event.position,
-        localPosition: view.globalToLocal(event.position),
+        localPosition: renderDiv.globalToLocal(event.position),
         buttons: kPrimaryButton,
         tapCount: 1,
       ),

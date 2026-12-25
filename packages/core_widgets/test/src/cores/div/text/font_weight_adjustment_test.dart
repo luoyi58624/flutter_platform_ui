@@ -5,7 +5,7 @@ import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 Widget _host(Widget child) => Directionality(
   textDirection: .ltr,

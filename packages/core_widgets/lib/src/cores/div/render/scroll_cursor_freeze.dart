@@ -7,9 +7,9 @@ const Duration elScrollCursorFreezeDuration = Duration(milliseconds: 160);
 
 /// 滚动导致内容在静止鼠标下方移动时，暂时阻止子节点改写系统光标。
 ///
-/// 住在 view/render 层而非 scroll 域：它是纯 RenderObject 级跨切面工具（不引用
+/// 位于 div/render 层而非 scroll 域：它是纯 RenderObject 级跨切面工具（不引用
 /// 任何滚动类型），核心盒模型的 cursor/validForMouseTracker 与选区渲染都要读它，
-/// 放在 scroll 深处会让 view 核心反向依赖滚动域。
+/// 放在 scroll 深处会让 Div 核心反向依赖滚动域。
 final class ScrollCursorFreeze {
   ScrollCursorFreeze._();
 

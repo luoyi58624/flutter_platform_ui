@@ -8,7 +8,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 Future<({int width, ByteData bytes})> _rasterize(WidgetTester tester, GlobalKey key, {double pixelRatio = 1}) async {
   late final ({int width, ByteData bytes}) result;
@@ -37,7 +37,7 @@ Color _pixel(({int width, ByteData bytes}) raster, int x, int y) {
 void main() {
   testWidgets('半透明小标题保留字形上下边缘，不改变布局', (tester) async {
     final boundaryKey = GlobalKey();
-    final viewKey = GlobalKey();
+    final divKey = GlobalKey();
     const family = 'ElOpacityFont';
     final previous = TextPainter.fontWeightResolver;
     addTearDown(() => TextPainter.fontWeightResolver = previous);
@@ -64,7 +64,7 @@ void main() {
               child: TestInsets(
                 padding: .all(4),
                 child: Div(
-                  key: viewKey,
+                  key: divKey,
                   style: Style(fontFamily: family, fontSize: 14, fontWeight: .w600, opacity: opacity),
                   child: 'Variants',
                 ),
@@ -77,7 +77,7 @@ void main() {
     }
 
     final opaque = await paint(null);
-    final render = tester.renderObject<RenderDiv>(find.byKey(viewKey));
+    final render = tester.renderObject<RenderDiv>(find.byKey(divKey));
     final layouts = render.debugLayoutCount;
     final translucent = await paint(.72);
     expect(render.debugLayoutCount, layouts);
@@ -162,7 +162,7 @@ void main() {
     for (final (opacity, alpha) in cases) {
       testWidgets('opacity=$opacity，filter=${filter != null}：位移后的像素与最终 alpha 一致', (tester) async {
         final boundaryKey = GlobalKey();
-        final viewKey = GlobalKey();
+        final divKey = GlobalKey();
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
@@ -178,7 +178,7 @@ void main() {
                     child: TestFrame(
                       alignment: Alignment.topLeft,
                       child: Div(
-                        key: viewKey,
+                        key: divKey,
                         style: Style(
                           width: 4,
                           height: 4,
@@ -195,7 +195,7 @@ void main() {
             ),
           ),
         );
-        final render = tester.renderObject<RenderDiv>(find.byKey(viewKey));
+        final render = tester.renderObject<RenderDiv>(find.byKey(divKey));
         final partial = alpha > 0 && alpha < 255;
         expect(render.alwaysNeedsCompositing, filter != null || partial);
         expect(render.isRepaintBoundary, filter == null && partial);

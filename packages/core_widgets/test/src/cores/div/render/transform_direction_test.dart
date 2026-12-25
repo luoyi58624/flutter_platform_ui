@@ -12,7 +12,7 @@ void main() {
       for (final composited in [true, false]) {
         testWidgets('方向原点：$direction，styleOrigin=$styleOrigin，composited=$composited', (tester) async {
           final boundaryKey = GlobalKey();
-          final viewKey = GlobalKey();
+          final divKey = GlobalKey();
           const red = Color(0xffff0000), blue = Color(0xff0000ff);
           const origin = AlignmentDirectional.topStart;
           await tester.pumpWidget(
@@ -30,7 +30,7 @@ void main() {
                       child: TestInsets(
                         padding: const EdgeInsets.all(2),
                         child: Div(
-                          key: viewKey,
+                          key: divKey,
                           style: Style(
                             width: 4,
                             height: 4,
@@ -51,7 +51,7 @@ void main() {
               ),
             ),
           );
-          final render = tester.renderObject<RenderDiv>(find.byKey(viewKey));
+          final render = tester.renderObject<RenderDiv>(find.byKey(divKey));
           final rtl = direction == TextDirection.rtl;
           expect(render.hitTest(BoxHitTestResult(), position: const Offset(1, 1)), !rtl);
           expect(render.hitTest(BoxHitTestResult(), position: const Offset(3, 1)), rtl);

@@ -5,25 +5,25 @@ import '../render/div.dart';
 import '../render/hit_bounds.dart';
 
 /// 将容器语义放在可见盒原点，避免 Windows 重复叠加父矩形的外边距。
-class ViewSemanticsFrame extends SingleChildRenderObjectWidget {
-  const ViewSemanticsFrame({super.key, required this.host, this.mergeScalarSemantics = false, required super.child});
+class DivSemanticsFrame extends SingleChildRenderObjectWidget {
+  const DivSemanticsFrame({super.key, required this.host, this.mergeScalarSemantics = false, required super.child});
 
   final RenderDiv host;
   final bool mergeScalarSemantics;
 
   @override
-  RenderViewSemanticsFrame createRenderObject(BuildContext context) =>
-      RenderViewSemanticsFrame(host)..mergeScalarSemantics = mergeScalarSemantics;
+  RenderDivSemanticsFrame createRenderObject(BuildContext context) =>
+      RenderDivSemanticsFrame(host)..mergeScalarSemantics = mergeScalarSemantics;
 
   @override
-  void updateRenderObject(BuildContext context, RenderViewSemanticsFrame renderObject) {
+  void updateRenderObject(BuildContext context, RenderDivSemanticsFrame renderObject) {
     renderObject.mergeScalarSemantics = mergeScalarSemantics;
   }
 }
 
 /// 布局仍按内容测量，语义边界和后代变换共用可见盒坐标系。
-class RenderViewSemanticsFrame extends RenderShiftedBox with OverflowHitBounds {
-  RenderViewSemanticsFrame(this.host) : super(null);
+class RenderDivSemanticsFrame extends RenderShiftedBox with OverflowHitBounds {
+  RenderDivSemanticsFrame(this.host) : super(null);
 
   final RenderDiv host;
   Size _boxSize = Size.zero;

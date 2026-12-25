@@ -36,22 +36,22 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
-    final view = find.byType(Div);
+    final divFinder = find.byType(Div);
     const local = Offset(12, 17);
-    final point = tester.getTopLeft(view) + local;
+    final point = tester.getTopLeft(divFinder) + local;
     await mouse.moveTo(point);
     await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.context, tester.element(view));
+    expect(FocusManager.instance.primaryFocus?.context, tester.element(divFinder));
     expect(focus.focusReason, FocusReason.pointer);
     expect(focus.globalPosition, point);
     expect(focus.localPosition, local);
     expect(enter.hasFocus, isFalse);
     enter.unfocus();
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.context, tester.element(view));
+    expect(FocusManager.instance.primaryFocus?.context, tester.element(divFinder));
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.context, isNot(tester.element(view)));
+    expect(FocusManager.instance.primaryFocus?.context, isNot(tester.element(divFinder)));
   });
 
   testWidgets('按键冒泡时读写当前接收者的焦点', (tester) async {
@@ -103,13 +103,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final views = find.byType(Div);
+    final divFinder = find.byType(Div);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.context, tester.element(views.last));
+    expect(FocusManager.instance.primaryFocus?.context, tester.element(divFinder.last));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.context, tester.element(views.first));
+    expect(FocusManager.instance.primaryFocus?.context, tester.element(divFinder.first));
     expect(moved, [true, true]);
   });
 

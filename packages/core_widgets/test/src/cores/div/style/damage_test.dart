@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 class _DamageHost extends RenderDiv {
   int layouts = 0;

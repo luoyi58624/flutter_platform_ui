@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
-
-import '../render/div.dart' show RenderDiv, ViewStateRenderAccess;
+import '../render/div.dart' show RenderDiv, RenderDivStateAccess;
 
 /// build 依赖源在读者离树时释放对应登记。
 @internal

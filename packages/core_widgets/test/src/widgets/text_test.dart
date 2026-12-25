@@ -8,8 +8,8 @@ void main() {
   Widget host(Text child) => Directionality(textDirection: .ltr, child: child);
 
   TextPainter painter(WidgetTester tester) {
-    final view = tester.renderObject<RenderDiv>(find.byType(Text));
-    return (view.content as TextEngine).painterForTest;
+    final renderDiv = tester.renderObject<RenderDiv>(find.byType(Text));
+    return (renderDiv.content as TextEngine).painterForTest;
   }
 
   testWidgets('文字继承外层 Div 的选中字色，自身 Style 控制盒模型和段落', (tester) async {
@@ -201,8 +201,8 @@ void main() {
         home: DocsSelection(controller: controller, child: body),
       ),
     );
-    final view = tester.renderObject<RenderDiv>(find.byWidget(body));
-    final content = view.content! as TextEngine;
+    final renderDiv = tester.renderObject<RenderDiv>(find.byWidget(body));
+    final content = renderDiv.content! as TextEngine;
     expect(content.structure.span.toPlainText(), '前中\uFFFC后。');
     expect(content.structure.spans.single.child, same(badge));
     expect(find.byWidget(badge), findsOneWidget);
@@ -218,8 +218,8 @@ void main() {
     await tester.pumpWidget(host(Text(['共', total])));
     count.value = 2;
     await tester.pump();
-    final view = tester.renderObject<RenderDiv>(find.byWidget(live));
-    expect((view.content as TextEngine).painterForTest.text!.toPlainText(), '2');
+    final renderDiv = tester.renderObject<RenderDiv>(find.byWidget(live));
+    expect((renderDiv.content as TextEngine).painterForTest.text!.toPlainText(), '2');
     await tester.pumpWidget(host(const Text('空')));
     count.value = 3;
     await tester.pump();

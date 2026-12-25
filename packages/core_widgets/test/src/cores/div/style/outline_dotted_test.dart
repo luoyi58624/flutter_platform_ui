@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:core_widgets/core_widgets.dart' show BorderAlign, BorderStyle, Outline;
-import 'package:core_widgets/src/cores/div/render/box_painter.dart' show ViewBoxPainter;
+import 'package:core_widgets/src/cores/div/render/box_painter.dart' show DivBoxPainter;
 import 'package:flutter/painting.dart' as flutter show LinearGradient;
 import 'package:flutter/painting.dart' hide BorderStyle;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +13,7 @@ const _height = 48;
 
 Future<Uint8List> _pixels(WidgetTester tester, Outline outline, {BorderRadius? radius}) async {
   final recorder = ui.PictureRecorder();
-  ViewBoxPainter.paintOutline(
+  DivBoxPainter.paintOutline(
     ui.Canvas(recorder),
     outerRect: const Rect.fromLTWH(12, 12, 72, 24),
     outline: outline,

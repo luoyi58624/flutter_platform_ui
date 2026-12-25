@@ -2,7 +2,7 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';
-import '../../support/view_test_api.dart';
+import '../../support/div_test_api.dart';
 
 void main() {
   testWidgets('普通读者离树时立即释放祖先状态订阅', (tester) async {

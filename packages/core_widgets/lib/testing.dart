@@ -3,7 +3,7 @@
 library;
 
 export 'src/cores/div/style/internal/benchmark_probe.dart' show BenchmarkProbe;
-export 'src/cores/div/style/state/state.dart' show ViewState;
+export 'src/cores/div/style/state/state.dart' show DivState;
 export 'src/cores/div/text/engine.dart' show TextEngine, TextStyleAdapter;
 export 'src/cores/editable/document/edit_buffer.dart' show EditBuffer;
 export 'src/cores/editable/document/flat_document.dart' show FlatDocument;

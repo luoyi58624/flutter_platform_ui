@@ -612,12 +612,12 @@ void main() {
       onTap: (_) => phases.add('tap'),
     );
     Widget tree(bool left) {
-      final view = Div(key: key, event: event, child: _box());
+      final div = Div(key: key, event: event, child: _box());
       return _shell(
         Stack(
           children: [
-            KeyedSubtree(key: ValueKey('left'), child: left ? view : _box()),
-            KeyedSubtree(key: ValueKey('right'), child: left ? _box() : view),
+            KeyedSubtree(key: ValueKey('left'), child: left ? div : _box()),
+            KeyedSubtree(key: ValueKey('right'), child: left ? _box() : div),
           ],
         ),
       );
@@ -645,13 +645,13 @@ void main() {
       onTap: (_) => phases.add('tap'),
     );
     Widget tree(bool left) {
-      final view = Div(key: key, event: event, child: _box());
+      final div = Div(key: key, event: event, child: _box());
       return _shell(
         Row(
           mainAxisSize: .min,
           children: [
-            KeyedSubtree(key: ValueKey('left'), child: left ? view : _box()),
-            KeyedSubtree(key: ValueKey('right'), child: left ? _box() : view),
+            KeyedSubtree(key: ValueKey('left'), child: left ? div : _box()),
+            KeyedSubtree(key: ValueKey('right'), child: left ? _box() : div),
           ],
         ),
       );

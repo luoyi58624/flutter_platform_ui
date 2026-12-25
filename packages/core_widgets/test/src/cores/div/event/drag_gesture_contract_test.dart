@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../support/dispatcher_test_host.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 import '../support/widget_test_host.dart';
 
 void main() {
@@ -39,7 +39,7 @@ void main() {
       // 进入 accepted（仅 fire onStart，无 onUpdate），第 2 个 moveBy 在 accepted
       // state 触发 onUpdate。这是 onlyAcceptDragOnThreshold=true 后的精确语义。
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -64,7 +64,7 @@ void main() {
     testWidgets('onDragUpdate exposes non-zero delta and growing dragOffset', (tester) async {
       final deltas = <Offset>[];
       final offsets = <Offset>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -92,7 +92,7 @@ void main() {
 
     testWidgets('onDragStart exposes direction inferred after threshold', (tester) async {
       final directions = <AxisDirection?>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -115,7 +115,7 @@ void main() {
 
     testWidgets('onDragEnd carries non-zero velocity for fast drag', (tester) async {
       Velocity? captured;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -130,7 +130,7 @@ void main() {
 
     testWidgets('slow dragEnd below native min fling velocity reports zero velocity', (tester) async {
       Velocity? captured;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -152,7 +152,7 @@ void main() {
 
     testWidgets('free drag dragEnd primaryVelocity is null', (tester) async {
       DragEventDetails? captured;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -172,7 +172,7 @@ void main() {
       // bug 1（轴向拖拽未生效）回归：启用垂直拖拽后，
       // 纯水平拖不应被识别。
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -190,7 +190,7 @@ void main() {
 
     testWidgets('onVerticalDrag* 时垂直拖正常触发完整阶段', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -254,7 +254,7 @@ void main() {
 
     testWidgets('onVerticalDrag* reports primaryVelocity and removes cross-axis velocity', (tester) async {
       DragEventDetails? captured;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -277,7 +277,7 @@ void main() {
 
     testWidgets('onVerticalDrag* removes cross-axis dragUpdate delta', (tester) async {
       final updates = <DragEventDetails>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -306,7 +306,7 @@ void main() {
       final verticalPhases = <String>[];
       final updates = <DragEventDetails>[];
       Axis? startAxis;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -351,7 +351,7 @@ void main() {
 
     testWidgets('默认双轴判定以 45° 对半分且边界优先横向', (tester) async {
       final starts = <(Axis, AxisDirection?)>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -393,7 +393,7 @@ void main() {
 
     testWidgets('默认单轴组按累计 45° 意图等待并允许转向后激活', (tester) async {
       final verticalStarts = <AxisDirection?>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -415,7 +415,7 @@ void main() {
       await tester.pump();
 
       final horizontalStarts = <AxisDirection?>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -439,7 +439,7 @@ void main() {
 
     testWidgets('单轴未过启动距离的轻扫救援同样遵守默认 45° 意图', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -471,7 +471,7 @@ void main() {
     testWidgets('双轴组同挂:胜出水平轴启动阈为 pan slop,垂直仍 hit slop', (tester) async {
       final horizontalPhases = <String>[];
       final verticalPhases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -518,7 +518,7 @@ void main() {
 
     testWidgets('单水平轴组:启动阈仍为 hit slop,不受双轴水平差异化影响', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -544,7 +544,7 @@ void main() {
       // bug 1（dragStartDistance 未生效）回归：gestureSettings.touchSlop=200
       // 让拖拽状态在 200px 之内不接受拖动。
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -753,7 +753,7 @@ void main() {
           if (event.globalPosition.dx == 60) event.stopPropagation();
         }
 
-        await pumpEventView(
+        await pumpEventDiv(
           tester,
           Div(
             style: eventTestDefaultStyle,

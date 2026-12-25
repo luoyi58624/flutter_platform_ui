@@ -143,16 +143,16 @@ void main() {
     final node = FocusNode();
     addTearDown(node.dispose);
     final taps = <LogicalKeyboardKey>[];
-    Widget view([EventConfig? config]) => Div(
+    Widget buildDiv([EventConfig? config]) => Div(
       focusNode: node,
       event: Event(config: config, onTap: (e) => taps.add(e.keyEvent!.logicalKey)),
     );
-    await host(tester, view());
+    await host(tester, buildDiv());
     await focus(tester, node);
     Event.defaultConfig = const EventConfig(keyboardActivation: .space);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await host(tester, view(const EventConfig(keyboardActivation: .none)));
+    await host(tester, buildDiv(const EventConfig(keyboardActivation: .none)));
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(taps, [LogicalKeyboardKey.space]);
   });
@@ -277,19 +277,19 @@ void main() {
   testWidgets('按住时重建并替换事件闭包，释放仍退出按压态', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    Widget view(String label) => Div(
+    Widget buildDiv(String label) => Div(
       key: key,
       focusNode: node,
       style: style(),
       event: Event(config: activation, onKeyDown: (_) {}),
       child: label,
     );
-    await host(tester, view('之前'));
+    await host(tester, buildDiv('之前'));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(colorOf(tester), pressed);
-    await host(tester, view('之后'));
+    await host(tester, buildDiv('之后'));
     expect(colorOf(tester), pressed);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
     await tester.pump();
@@ -344,22 +344,23 @@ void main() {
   testWidgets('按住时禁用或卸载会清除反馈，不向下一次挂载泄漏', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    Widget view(bool disabled) => Div(key: key, focusNode: node, style: style(), event: feedback, disabled: disabled);
-    await host(tester, view(false));
+    Widget buildDiv(bool disabled) =>
+        Div(key: key, focusNode: node, style: style(), event: feedback, disabled: disabled);
+    await host(tester, buildDiv(false));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(colorOf(tester), pressed);
-    await host(tester, view(true));
+    await host(tester, buildDiv(true));
     expect(colorOf(tester), base);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
-    await host(tester, view(false));
+    await host(tester, buildDiv(false));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     await host(tester, TestBox());
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
-    await host(tester, view(false));
+    await host(tester, buildDiv(false));
     expect(colorOf(tester), base);
     expect(tester.takeException(), isNull);
   });
@@ -562,7 +563,7 @@ void main() {
       addTearDown(node.dispose);
       final phases = <String>[];
       final cancellations = <PointerEvent?>[];
-      Widget view(bool disabled) => Div(
+      Widget buildDiv(bool disabled) => Div(
         key: key,
         focusNode: node,
         style: style(),
@@ -578,7 +579,7 @@ void main() {
           },
         ),
       );
-      await host(tester, view(false));
+      await host(tester, buildDiv(false));
       await focus(tester, node);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
       if (cancel == 'escape') {
@@ -587,7 +588,7 @@ void main() {
         node.unfocus();
         await tester.pump();
       } else {
-        await host(tester, cancel == 'disabled' ? view(true) : TestBox());
+        await host(tester, cancel == 'disabled' ? buildDiv(true) : TestBox());
       }
       await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
       await tester.pump();

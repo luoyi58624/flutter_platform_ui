@@ -67,7 +67,7 @@ final class CascadeBridgeChanges extends ChangeNotifier {
   }
 }
 
-class _ViewParentData extends ContainerBoxParentData<RenderBox> {}
+class _DivParentData extends ContainerBoxParentData<RenderBox> {}
 
 /// Div 的渲染对象 —— 盒模型 + 样式 cascade + 事件。
 class RenderDiv extends RenderBox
@@ -88,8 +88,8 @@ class RenderDiv extends RenderBox
   }) {
     _style = style;
     // 构造期写入调用方控制的状态，首次级联就能命中对应变体。
-    if (disabled) _stateSet(ViewState.disabled, true);
-    if (selected) _stateSet(ViewState.selected, true);
+    if (disabled) _stateSet(DivState.disabled, true);
+    if (selected) _stateSet(DivState.selected, true);
     if (event != null) {
       _ensureEventDispatcher().event = event;
       _ensureDispatcherIfNeededForVariants();
@@ -151,9 +151,9 @@ class RenderDiv extends RenderBox
   /// 级联、事件与读取订阅共用的状态位，避免为每个节点另建包装对象。
   int _stateBits = 0;
 
-  bool _stateHas(ViewState s) => (_stateBits & (1 << s.index)) != 0;
+  bool _stateHas(DivState s) => (_stateBits & (1 << s.index)) != 0;
 
-  void _stateSet(ViewState s, bool v) {
+  void _stateSet(DivState s, bool v) {
     final mask = 1 << s.index;
     _stateBits = v ? (_stateBits | mask) : (_stateBits & ~mask);
   }
@@ -168,7 +168,7 @@ class RenderDiv extends RenderBox
   /// （reparent）走祖先 resolved identity 的判定分支。
   bool _isFirstAttach = true;
 
-  ViewStateSource? _stateSource;
+  DivStateSource? _stateSource;
   VarsBuildDependents? _varsBuildDeps;
   VarsBuildDependents? _textStyleBuildDeps;
   VarsBuildDependents? _selectionBuildDeps;
@@ -304,10 +304,10 @@ class RenderDiv extends RenderBox
     markNeedsPaint();
   }
 
-  ViewContent? _content;
+  DivContent? _content;
 
   /// 当前按需内容模块；空盒与普通 Widget 子树不创建模块。
-  ViewContent? get content => _content;
+  DivContent? get content => _content;
 
   /// 当前 Element 声明，供内容和事件模块关联来源节点。
   Object? get ownerNode => _host?.widget;
@@ -315,14 +315,14 @@ class RenderDiv extends RenderBox
   /// 更新独立内容载荷，结构切换前由 Element 撤下旧子树。
   void updateContent(Object? payload) {
     final current = _content;
-    if (current != null && payload != null && ViewContent.canUpdate(current, payload)) {
+    if (current != null && payload != null && DivContent.canUpdate(current, payload)) {
       current.setPayload(payload);
       return;
     }
     if (current == null && payload == null) return;
     _content = null;
     current?.dispose();
-    if (payload != null) _content = ViewContent.create(this, payload);
+    if (payload != null) _content = DivContent.create(this, payload);
     if (current != null || _committedResolved.box.opacity != null) markNeedsCompositingBitsUpdate();
     markNeedsLayout();
     markNeedsSemanticsUpdate();
@@ -427,14 +427,14 @@ class RenderDiv extends RenderBox
     required ThemeModeData? themeSwitch,
   }) {
     if (themeSwitch != null) _markThemeTransition(themeSwitch);
-    final selectedChanged = _stateHas(ViewState.selected) != selected;
+    final selectedChanged = _stateHas(DivState.selected) != selected;
     final disabledChanged = this.disabled != disabled;
     final environmentChanged = (_stateBits & environmentStateMask) ^ environmentStates;
     final finishDeferredCascade =
         (selectedChanged || disabledChanged || environmentChanged != 0) && _deferredCascadeRequested == null;
     final previousTextOptions = finishDeferredCascade ? _style?.textOptions : null;
     if (finishDeferredCascade) _deferredCascadeRequested = false;
-    if (selectedChanged) _stateSet(ViewState.selected, selected);
+    if (selectedChanged) _stateSet(DivState.selected, selected);
     // 环境位先于样式写入，新增的变体与当前明暗、断点在同一次级联中生效。
     _stateBits ^= environmentChanged;
     if (!finishDeferredCascade && (StyleSpec.variantStatesMaskOf(style) & environmentChanged) != 0) {
@@ -451,7 +451,7 @@ class RenderDiv extends RenderBox
       if (finishDeferredCascade) {
         final cascadeRequested = _deferredCascadeRequested!;
         _deferredCascadeRequested = null;
-        final controlled = (1 << ViewState.selected.index) | (1 << ViewState.disabled.index) | environmentChanged;
+        final controlled = (1 << DivState.selected.index) | (1 << DivState.disabled.index) | environmentChanged;
         if (cascadeRequested || (StyleSpec.variantStatesMaskOf(_style) & controlled) != 0) {
           _reresolve();
         }
@@ -496,7 +496,7 @@ class RenderDiv extends RenderBox
   void _clearStaleVariantStates(Style? oldStyle, Style? newStyle) {
     // 焦点节点稍后由 Element 同步，保留旧焦点位才能在撤掉入口时送出失焦并清理键盘按压。
     final focusStates =
-        (1 << ViewState.focused.index) | (1 << ViewState.focusVisible.index) | (1 << ViewState.focusWithin.index);
+        (1 << DivState.focused.index) | (1 << DivState.focusVisible.index) | (1 << DivState.focusWithin.index);
     final stale =
         StyleSpec.variantStatesMaskOf(oldStyle) &
         ~StyleSpec.variantStatesMaskOf(newStyle) &
@@ -535,14 +535,14 @@ class RenderDiv extends RenderBox
   /// 首次订阅时创建状态源并同步当前状态位；
   /// 构造函数期做的三件事）。挂 hook 必须在 add/removeListener 之前——hook 就
   /// 是 add/remove 到"从无到有 / 从有到无"临界点触发；不挂就漏 dispatcher 联动。
-  ViewStateSource _ensureStateSource() {
+  DivStateSource _ensureStateSource() {
     final existing = _stateSource;
     if (existing != null) return existing;
     assert(() {
       BenchmarkProbe.stateSourceInstantiateCount++;
       return true;
     }());
-    final source = ViewStateSource();
+    final source = DivStateSource();
     source.onListenerPresenceChanged = _ensureDispatcherIfNeededForVariants;
     source.updateNodeStateBits(_stateBits);
     _stateSource = source;
@@ -694,13 +694,13 @@ class RenderDiv extends RenderBox
   /// 需要 dispatcher 的状态：tap 来自按压反馈，focus 系列沿 dispatcher 父链通知。
   /// hover 由 MouseTracker 的进出回调直接维护，纯悬停节点不创建 dispatcher。
   static final int _dispatcherStateGate =
-      (1 << ViewState.pressed.index) |
-      (1 << ViewState.focused.index) |
-      (1 << ViewState.focusVisible.index) |
-      (1 << ViewState.focusWithin.index);
+      (1 << DivState.pressed.index) |
+      (1 << DivState.focused.index) |
+      (1 << DivState.focusVisible.index) |
+      (1 << DivState.focusWithin.index);
 
   /// 由交互维护的状态；选中位由调用方声明，保留到调用方更新。
-  static final int _interactionStateGate = _dispatcherStateGate | (1 << ViewState.hovered.index);
+  static final int _interactionStateGate = _dispatcherStateGate | (1 << DivState.hovered.index);
 
   /// 是否有状态变体或订阅需要 dispatcher 接收 pointer/focus 信号。
   bool _needsDispatcherForVariants() {
@@ -714,22 +714,22 @@ class RenderDiv extends RenderBox
     _markPaintForDispatcherPresenceChange();
   }
 
-  bool get _hasHoverStateListener => _stateSource?.hasListenerFor(ViewState.hovered) ?? false;
+  bool get _hasHoverStateListener => _stateSource?.hasListenerFor(DivState.hovered) ?? false;
 
-  bool get _hasTapStateListener => _stateSource?.hasListenerFor(ViewState.pressed) ?? false;
+  bool get _hasTapStateListener => _stateSource?.hasListenerFor(DivState.pressed) ?? false;
 
   // --- 状态变体 setter -----------------------------------------------------
 
   /// 设置 hover 状态。
-  void setHover(bool v) => _setVisualState(ViewState.hovered, v);
+  void setHover(bool v) => _setVisualState(DivState.hovered, v);
 
   /// 设置 tap 按压状态。
-  void setTap(bool v) => _setVisualState(ViewState.pressed, v);
+  void setTap(bool v) => _setVisualState(DivState.pressed, v);
 
-  void _setVisualState(ViewState state, bool value) {
+  void _setVisualState(DivState state, bool value) {
     if (_stateHas(state) == value) return;
     // 在发布前保存入口，监听者同步命中查询也能避免 hover 位移抖动。
-    if (state == ViewState.hovered) _hoverEntryBounds = value ? _boxRect : null;
+    if (state == DivState.hovered) _hoverEntryBounds = value ? _boxRect : null;
     _stateSet(state, value);
     _publishState();
     _reresolve();
@@ -737,7 +737,7 @@ class RenderDiv extends RenderBox
 
   /// 设置自身明暗状态，供直接持有节点的宿主使用；[Div] 由主题作用域驱动。
   void setDark(bool v) {
-    final dark = 1 << ViewState.dark.index;
+    final dark = 1 << DivState.dark.index;
     syncEnvironmentStates((_stateBits & environmentStateMask & ~dark) | (v ? dark : 0));
   }
 
@@ -782,8 +782,8 @@ class RenderDiv extends RenderBox
     bool focusVisible = false,
   }) {
     final visible = v && focusVisible;
-    final stateChanged = _stateHas(ViewState.focused) != v;
-    final visibleChanged = _stateHas(ViewState.focusVisible) != visible;
+    final stateChanged = _stateHas(DivState.focused) != v;
+    final visibleChanged = _stateHas(DivState.focusVisible) != visible;
     final semanticsChanged = _focusedForSemantics != v;
     if (!stateChanged && !visibleChanged) {
       if (_includeFocusSemantics && semanticsChanged) {
@@ -792,8 +792,8 @@ class RenderDiv extends RenderBox
       }
       return;
     }
-    if (stateChanged) _stateSet(ViewState.focused, v);
-    if (visibleChanged) _stateSet(ViewState.focusVisible, visible);
+    if (stateChanged) _stateSet(DivState.focused, v);
+    if (visibleChanged) _stateSet(DivState.focusVisible, visible);
     _publishState();
     _reresolve();
     if (stateChanged) {
@@ -811,25 +811,25 @@ class RenderDiv extends RenderBox
   }
 
   /// 设置自身或后代拥有焦点状态。仅驱动视觉变体。
-  void setFocusWithin(bool v) => _setVisualState(ViewState.focusWithin, v);
+  void setFocusWithin(bool v) => _setVisualState(DivState.focusWithin, v);
 
   // --- 视图禁用状态与样式级联同步 -------------------------------------------
 
   /// 是否禁用，直接读取视图状态位。
   @override
-  bool get disabled => _stateHas(ViewState.disabled);
+  bool get disabled => _stateHas(DivState.disabled);
 
   /// 同步禁用状态，同时结束子树输入并刷新禁用样式。
   set disabled(bool value) {
-    if (_stateHas(ViewState.disabled) == value) return;
-    _stateSet(ViewState.disabled, value);
+    if (_stateHas(DivState.disabled) == value) return;
+    _stateSet(DivState.disabled, value);
     // 禁用同时结束按压与瞬时状态，解除后不能恢复旧 hover/tap。
     if (value) {
       EventDispatcher.terminateActivePointerSequencesIn(this);
       // 进入禁用：丢弃 pointer 驱动的瞬时交互态，避免解除禁用后残留旧 hover/tap
       // （这些状态后续不会再被 onEnter/onExit/dispatcher 清除——已被门禁）。
-      _stateSet(ViewState.hovered, false);
-      _stateSet(ViewState.pressed, false);
+      _stateSet(DivState.hovered, false);
+      _stateSet(DivState.pressed, false);
     }
     _publishState();
     // disabled 翻转可能顺带清 hover/tap（上方门禁分支）；
@@ -1055,8 +1055,8 @@ class RenderDiv extends RenderBox
     final content = _content;
     if (content != null) {
       content.setupParentData(child);
-    } else if (child.parentData is! _ViewParentData) {
-      child.parentData = _ViewParentData();
+    } else if (child.parentData is! _DivParentData) {
+      child.parentData = _DivParentData();
     }
   }
 
@@ -1302,7 +1302,7 @@ class RenderDiv extends RenderBox
     size = constraints.constrain(metrics.addMargin(_boxSize));
     _content?.finishLayout(Size(contentWidth, contentHeight));
     final frame = firstChild;
-    if (frame is RenderViewSemanticsFrame) {
+    if (frame is RenderDivSemanticsFrame) {
       final data = frame.parentData! as BoxParentData;
       frame.updateGeometry(_paintBoxSize, data.offset - _boxOrigin);
       data.offset = _boxOrigin;
@@ -1377,7 +1377,7 @@ class RenderDiv extends RenderBox
     final box = style.box;
     const none = (content: 255, layer: 255);
     if (box.opacity == null || box.filter != null || box.backdropFilter != null) return none;
-    final alpha = ViewBoxPainter.opacityAlpha(box.opacity);
+    final alpha = DivBoxPainter.opacityAlpha(box.opacity);
     if (alpha == 0 || alpha == 255) return none;
     // 单独的 OpacityLayer 按字形估算边界分配离屏区域，可能截掉实际光栅化后的边缘。
     // 只在没有其他绘制操作时交给内容处理，背景与文字等叠加仍须整体合成。
@@ -1466,7 +1466,7 @@ class RenderDiv extends RenderBox
     if (_pixelSnap == snap) return;
     _pixelSnap = snap;
     final frame = firstChild;
-    if (frame is RenderViewSemanticsFrame) frame.updateGeometry(_paintBoxSize);
+    if (frame is RenderDivSemanticsFrame) frame.updateGeometry(_paintBoxSize);
     markHitBoundsDirty();
     markNeedsSemanticsUpdate();
   }
@@ -1505,7 +1505,7 @@ class RenderDiv extends RenderBox
   /// paint / hit-test / applyPaintTransform 必须共用同一套矩阵，避免视觉位置、
   /// 事件坐标和 global/local 坐标链出现分裂。
   Matrix4? _boxTransform() =>
-      ViewBoxPainter.resolveEffectiveTransform(offset: _boxOrigin, size: _boxSize, resolved: _committedResolved);
+      DivBoxPainter.resolveEffectiveTransform(offset: _boxOrigin, size: _boxSize, resolved: _committedResolved);
 
   Matrix4? _effectivePaintTransform() {
     final box = _boxTransform();
@@ -1539,11 +1539,11 @@ class RenderDiv extends RenderBox
     if (clipper != null) return clipper.getApproximateClipRect(_paintBoxSize).shift(_boxOrigin);
     final clip = box.clipBehavior;
     if (clip == null || clip == Clip.none) return null;
-    final radius = ViewBoxPainter.effectiveBorderRadius(
+    final radius = DivBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _committedResolved.inheritedBox.direction ?? TextDirection.ltr,
     );
-    return ViewBoxPainter.resolveContentRRect(outer, radius).outerRect;
+    return DivBoxPainter.resolveContentRRect(outer, radius).outerRect;
   }
 
   @override
@@ -1656,7 +1656,7 @@ class RenderDiv extends RenderBox
     // enter → 位移 → exit → 回位 → enter 的抖动环。
     final hoverEntryBounds = _hoverEntryBounds;
     return hoverEntryBounds != null &&
-        _stateHas(ViewState.hovered) &&
+        _stateHas(DivState.hovered) &&
         SchedulerBinding.instance.schedulerPhase == SchedulerPhase.postFrameCallbacks &&
         hoverEntryBounds.contains(position);
   }
@@ -1666,12 +1666,12 @@ class RenderDiv extends RenderBox
     final clip = box.clipBehavior;
     if (clip == null || clip == Clip.none) return true;
     final outer = _boxRect;
-    final radius = ViewBoxPainter.effectiveBorderRadius(
+    final radius = DivBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _committedResolved.inheritedBox.direction ?? TextDirection.ltr,
     );
     if (radius == null || radius == BorderRadius.zero) return true;
-    final contentRRect = ViewBoxPainter.resolveContentRRect(outer, radius);
+    final contentRRect = DivBoxPainter.resolveContentRRect(outer, radius);
     return contentRRect.contains(position);
   }
 
@@ -1712,7 +1712,7 @@ class RenderDiv extends RenderBox
 
   bool get _hasUserPointerExit => _eventDispatcher?.event?.onPointerExit != null;
 
-  bool get _hasHoverVariant => (StyleSpec.variantStatesMaskOf(_style) & (1 << ViewState.hovered.index)) != 0;
+  bool get _hasHoverVariant => (StyleSpec.variantStatesMaskOf(_style) & (1 << DivState.hovered.index)) != 0;
 
   bool _needsPointerBoundary(bool entering) =>
       (entering ? _hasUserPointerEnter : _hasUserPointerExit) || _hasHoverVariant || _hasHoverStateListener;
@@ -1761,9 +1761,9 @@ class RenderDiv extends RenderBox
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    if (firstChild is RenderViewSemanticsFrame) {
+    if (firstChild is RenderDivSemanticsFrame) {
       // 阻断必须位于内容语义边界之外，更新才能使先绘制的兄弟重新参与计算。
-      if (!ViewSemanticsConfiguration.excludesChildren(_semantics)) {
+      if (!DivSemanticsConfiguration.excludesChildren(_semantics)) {
         config.isBlockingSemanticsOfPreviouslyPaintedNodes = _semantics?.blockPreviousSemantics ?? false;
       }
       return;
@@ -1774,8 +1774,8 @@ class RenderDiv extends RenderBox
   /// 内部容器坐标宿主复用本视图的语义、动作与焦点配置。
   @internal
   void describeContainerSemantics(SemanticsConfiguration config) {
-    if (!ViewSemanticsConfiguration.excludesChildren(_semantics)) _content?.describeSemantics(config);
-    ViewSemanticsConfiguration.apply(
+    if (!DivSemanticsConfiguration.excludesChildren(_semantics)) _content?.describeSemantics(config);
+    DivSemanticsConfiguration.apply(
       config,
       semantics: _semantics,
       textDirection: _committedResolved.inheritedBox.direction,
@@ -1788,7 +1788,7 @@ class RenderDiv extends RenderBox
 
   @override
   void visitChildrenForSemantics(RenderObjectVisitor visitor) {
-    if (ViewSemanticsConfiguration.excludesChildren(_semantics)) return;
+    if (DivSemanticsConfiguration.excludesChildren(_semantics)) return;
     super.visitChildrenForSemantics(visitor);
   }
 
@@ -1796,13 +1796,13 @@ class RenderDiv extends RenderBox
   void markNeedsSemanticsUpdate() {
     super.markNeedsSemanticsUpdate();
     final frame = firstChild;
-    if (frame is RenderViewSemanticsFrame) frame.markNeedsSemanticsUpdate();
+    if (frame is RenderDivSemanticsFrame) frame.markNeedsSemanticsUpdate();
   }
 
   @override
   SemanticsNode? get debugSemantics {
     final frame = firstChild;
-    return frame is RenderViewSemanticsFrame ? frame.debugSemantics : super.debugSemantics;
+    return frame is RenderDivSemanticsFrame ? frame.debugSemantics : super.debugSemantics;
   }
 
   // --- Lifecycle -----------------------------------------------------------
@@ -1929,7 +1929,7 @@ class RenderDiv extends RenderBox
 
 /// 仅供渲染测试显式导入。不要通过模块入口导出测试探针或可变的绘制控制器。
 @visibleForTesting
-extension ViewRenderTestAccess on RenderDiv {
+extension RenderDivTestAccess on RenderDiv {
   /// 仅读取当前缓存的标识和计数，不触发控制器创建。
   ({
     Object? bgImagePainter,
@@ -1963,7 +1963,7 @@ extension ViewRenderTestAccess on RenderDiv {
 
 /// 连接视图渲染状态与组件实现，供主题桥等组件使用。
 @internal
-extension ViewStateRenderAccess on RenderDiv {
+extension RenderDivStateAccess on RenderDiv {
   /// 订阅 committed 继承值与状态变化。
   CascadeBridgeChanges ensureCascadeBridgeChanges() => _cascadeBridgeChanges ??= CascadeBridgeChanges();
 
@@ -2021,8 +2021,8 @@ extension ViewStateRenderAccess on RenderDiv {
   int get internalStateBits => _stateBits;
 
   /// 读取指定状态，不登记 Widget 依赖。
-  bool internalStateHas(ViewState state) => _stateHas(state);
+  bool internalStateHas(DivState state) => _stateHas(state);
 
   /// 首次订阅时才创建内部状态源。
-  ViewStateSource get stateSource => _ensureStateSource();
+  DivStateSource get stateSource => _ensureStateSource();
 }

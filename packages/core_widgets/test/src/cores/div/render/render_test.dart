@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 import 'paint_recording.dart';
 
 Widget _viewport(Widget child) => MediaQuery(
@@ -208,7 +208,7 @@ void main() {
       ),
     );
 
-    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
+    RenderDiv renderDivOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Future<void> pumpExample(WidgetTester tester, Widget child) async {
       await tester.pumpWidget(shell(child));
@@ -216,7 +216,7 @@ void main() {
     }
 
     Future<void> hover(WidgetTester tester, Key key) async {
-      viewOf(tester, key).setHover(true);
+      renderDivOf(tester, key).setHover(true);
       await tester.pump();
     }
 
@@ -330,23 +330,25 @@ void main() {
         }
 
         expect(
-          viewOf(tester, radiusKey).committedResolvedStyle.box.borderRadius?.resolve(TextDirection.ltr).topLeft.x,
+          renderDivOf(tester, radiusKey).committedResolvedStyle.box.borderRadius?.resolve(TextDirection.ltr).topLeft.x,
           16,
         );
         expect(
-          viewOf(tester, roundKey).committedResolvedStyle.box.borderRadius?.resolve(TextDirection.ltr).topLeft.x,
+          renderDivOf(tester, roundKey).committedResolvedStyle.box.borderRadius?.resolve(TextDirection.ltr).topLeft.x,
           20,
         );
-        expect(viewOf(tester, circleKey).committedResolvedStyle.box.clipPath, isA<ShapeBorderClipper>());
-        expect(viewOf(tester, borderKey).committedResolvedStyle.box.border!.borderTop.borderWidth, 2);
-        expect(viewOf(tester, borderBottomKey).committedResolvedStyle.box.border!.borderBottom.borderWidth, 2);
+        expect(renderDivOf(tester, circleKey).committedResolvedStyle.box.clipPath, isA<ShapeBorderClipper>());
+        expect(renderDivOf(tester, borderKey).committedResolvedStyle.box.border!.borderTop.borderWidth, 2);
+        expect(renderDivOf(tester, borderBottomKey).committedResolvedStyle.box.border!.borderBottom.borderWidth, 2);
         expect(
-          (viewOf(tester, shadowKey).committedResolvedStyle.box.boxShadow as List<flutter.BoxShadow>).single.blurRadius,
+          (renderDivOf(tester, shadowKey).committedResolvedStyle.box.boxShadow as List<flutter.BoxShadow>)
+              .single
+              .blurRadius,
           20,
         );
-        expect(viewOf(tester, multiShadowKey).committedResolvedStyle.box.boxShadow, hasLength(2));
-        expect(viewOf(tester, clipKey).committedResolvedStyle.box.clipBehavior, Clip.hardEdge);
-        expect(viewOf(tester, outlineKey).committedResolvedStyle.box.outline!.outlineOffset, 3);
+        expect(renderDivOf(tester, multiShadowKey).committedResolvedStyle.box.boxShadow, hasLength(2));
+        expect(renderDivOf(tester, clipKey).committedResolvedStyle.box.clipBehavior, Clip.hardEdge);
+        expect(renderDivOf(tester, outlineKey).committedResolvedStyle.box.outline!.outlineOffset, 3);
       });
 
       testWidgets('zero-width border with radius is not painted as a Flutter hairline border', (tester) async {
@@ -386,7 +388,7 @@ void main() {
           ),
         );
 
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         render.setHover(true);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 1));
@@ -417,7 +419,7 @@ void main() {
           ),
         );
 
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         render.setHover(true);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 1));
@@ -485,7 +487,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 1));
 
         expect(tester.takeException(), isNull);
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         expect(render.committedResolvedStyle.box.border!.borderBottom, BorderSide.none);
       });
     });
@@ -597,17 +599,17 @@ void main() {
           await hover(tester, key);
         }
 
-        final linear = viewOf(tester, linearKey).committedResolvedStyle.box.gradient! as flutter.LinearGradient;
-        final radial = viewOf(tester, radialKey).committedResolvedStyle.box.gradient! as RadialGradient;
-        final sweep = viewOf(tester, sweepKey).committedResolvedStyle.box.gradient! as SweepGradient;
+        final linear = renderDivOf(tester, linearKey).committedResolvedStyle.box.gradient! as flutter.LinearGradient;
+        final radial = renderDivOf(tester, radialKey).committedResolvedStyle.box.gradient! as RadialGradient;
+        final sweep = renderDivOf(tester, sweepKey).committedResolvedStyle.box.gradient! as SweepGradient;
 
         expect(linear.begin, Alignment.topLeft);
         expect(radial.focal, const Alignment(-0.3, -0.3));
         expect(sweep.startAngle, 0.5);
-        expect(viewOf(tester, bgToGradientKey).committedResolvedStyle.box.gradient, isA<flutter.LinearGradient>());
-        expect(viewOf(tester, backdropKey).committedResolvedStyle.box.backdropFilter, isNotNull);
-        expect(viewOf(tester, backdropKey).committedResolvedStyle.box.bgColor, const Color(0x66ffffff));
-        expect(viewOf(tester, bgImageKey).committedResolvedStyle.box.backgroundImage, same(imageB));
+        expect(renderDivOf(tester, bgToGradientKey).committedResolvedStyle.box.gradient, isA<flutter.LinearGradient>());
+        expect(renderDivOf(tester, backdropKey).committedResolvedStyle.box.backdropFilter, isNotNull);
+        expect(renderDivOf(tester, backdropKey).committedResolvedStyle.box.bgColor, const Color(0x66ffffff));
+        expect(renderDivOf(tester, bgImageKey).committedResolvedStyle.box.backgroundImage, same(imageB));
       });
     });
   });
@@ -1826,7 +1828,7 @@ void main() {
         BoxShadow(color: Color(0xFF2196F3), inset: true),
       ];
       final canvas = TestRecordingCanvas();
-      ViewBoxPainter.paintShadows(canvas, outerRRect: bounds, shadows: shadows, inset: true);
+      DivBoxPainter.paintShadows(canvas, outerRRect: bounds, shadows: shadows, inset: true);
       expect(canvas.invocations.map((call) => call.invocation.memberName), [
         #save,
         #clipRRect,
@@ -1842,13 +1844,13 @@ void main() {
         [isSameColorAs(Color(0xFFF44336)), isSameColorAs(Color(0xFF2196F3))],
       );
       final outer = TestRecordingCanvas();
-      ViewBoxPainter.paintShadows(outer, outerRRect: bounds, shadows: shadows, inset: false);
+      DivBoxPainter.paintShadows(outer, outerRRect: bounds, shadows: shadows, inset: false);
       expect(outer.invocations.map((call) => call.invocation.memberName), [#drawRRect]);
     });
 
     test('没有内阴影时不保存或裁剪 Canvas', () {
       final canvas = TestRecordingCanvas();
-      ViewBoxPainter.paintShadows(
+      DivBoxPainter.paintShadows(
         canvas,
         outerRRect: RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, 80, 60), Radius.circular(8)),
         shadows: [flutter.BoxShadow(color: Color(0xFF4CAF50))],
@@ -3129,7 +3131,7 @@ void main() {
   });
 
   group('变换命中', () {
-    List<RenderDiv> renderViews(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
+    List<RenderDiv> renderDivs(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
     bool hitRender(RenderDiv render, Offset localPosition) {
       final result = BoxHitTestResult();
@@ -3149,7 +3151,7 @@ void main() {
         ),
       );
 
-      final box = renderViews(tester).single;
+      final box = renderDivs(tester).single;
 
       expect(hitRender(box, const Offset(10, 20)), isFalse);
       expect(hitRender(box, const Offset(30, 20)), isTrue);
@@ -3174,7 +3176,7 @@ void main() {
         ),
       );
 
-      final box = renderViews(tester).single;
+      final box = renderDivs(tester).single;
 
       expect(hitRender(box, const Offset(60, 20)), isTrue);
       expect(hitRender(box, const Offset(85, 20)), isFalse);
@@ -3190,9 +3192,9 @@ void main() {
         ),
       );
 
-      final views = renderViews(tester);
-      final parent = views.first;
-      final child = views.last;
+      final divs = renderDivs(tester);
+      final parent = divs.first;
+      final child = divs.last;
 
       final parentOrigin = parent.localToGlobal(Offset.zero);
       expect(child.localToGlobal(Offset.zero), parentOrigin + const Offset(30, 0));
@@ -3218,7 +3220,7 @@ void main() {
         ),
       );
 
-      final box = renderViews(tester).single;
+      final box = renderDivs(tester).single;
 
       // 旋转后 visual 中心约在 (-10, 20)
       expect(hitRender(box, const Offset(-10, 20)), isTrue, reason: '旋转后视觉中心应命中');
@@ -3246,9 +3248,9 @@ void main() {
         ),
       );
 
-      final views = renderViews(tester);
-      final grandparent = views[0];
-      final grandchild = views[2];
+      final divs = renderDivs(tester);
+      final grandparent = divs[0];
+      final grandchild = divs[2];
       final gpOrigin = grandparent.localToGlobal(Offset.zero);
 
       // 孙子在父 base 坐标系的 (0, 0)；父 translate(20, 0) 把孙子起点推到 (20, 0)；
@@ -3277,7 +3279,7 @@ void main() {
           ),
         ),
       );
-      final box = renderViews(tester).single;
+      final box = renderDivs(tester).single;
       expect(hitRender(box, const Offset(20, 20)), isTrue);
       expect(hitRender(box, const Offset(41, 20)), isFalse);
     });
@@ -3297,7 +3299,7 @@ void main() {
           ),
         ),
       );
-      final box = renderViews(tester).single;
+      final box = renderDivs(tester).single;
       // 退化矩阵投影后所有点都收缩为 origin (0,0)，命中行为按 Flutter 框架约定
       // （invert 失败 → addWithPaintTransform 返回 false）。
       expect(hitRender(box, const Offset(20, 20)), isFalse, reason: '退化矩阵应安全不命中，不抛错');
@@ -3503,7 +3505,7 @@ void main() {
 void _shadowExtensionTests() {
   TestRecordingCanvas record(List<flutter.BoxShadow> values, {RRect? shape, bool inset = false}) {
     final canvas = TestRecordingCanvas();
-    ViewBoxPainter.paintShadows(
+    DivBoxPainter.paintShadows(
       canvas,
       outerRRect: shape ?? BorderRadius.circular(12).toRRect(Rect.fromLTWH(0, 0, 100, 80)),
       shadows: values,
@@ -3631,7 +3633,7 @@ void _shadowExtensionTests() {
         final previousShadows = debugDisableShadows;
         try {
           debugDisableShadows = false;
-          ViewBoxPainter.paintShadows(
+          DivBoxPainter.paintShadows(
             canvas,
             outerRRect: BorderRadius.circular(12).toRRect(Rect.fromLTWH(80, 80, 80, 80)),
             shadows: shadow,
@@ -3675,7 +3677,7 @@ void _shadowExtensionTests() {
 
     testWidgets('背景与圆角变体不改变阴影颜色，也不重建内容或重新布局', (tester) async {
       var builds = 0;
-      final key = ValueKey('fixed-shadow-view');
+      final key = ValueKey('fixed-shadow-div');
       final style = Style(
         width: 100,
         height: 80,

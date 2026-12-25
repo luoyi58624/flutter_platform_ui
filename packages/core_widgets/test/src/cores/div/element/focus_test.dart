@@ -502,7 +502,7 @@ void main() {
       Div bound() => focusBox(
         node,
         key: key,
-        event: Event(onKeyDown: (_) => log.add('view')),
+        event: Event(onKeyDown: (_) => log.add('div')),
       );
 
       await pump(tester, bound());
@@ -522,7 +522,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       // 按下、抬起各经过一次外层；旧挂接留在链里的转发已失效，只有当前挂接派发回调。
-      expect(log, <String>['outer', 'view', 'outer']);
+      expect(log, <String>['outer', 'div', 'outer']);
     });
   });
 

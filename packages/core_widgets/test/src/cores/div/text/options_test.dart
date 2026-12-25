@@ -2,7 +2,7 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 ResolvedStyle _resolve(Style? style, {ResolvedStyle? parent, int state = 0}) =>
     StyleResolver.resolve(style: style, parent: parent, state: state);
@@ -59,7 +59,7 @@ void main() {
       ),
     );
     for (final active in [false, true]) {
-      final parent = _resolve(base, state: active ? 1 << ViewState.hovered.index : 0);
+      final parent = _resolve(base, state: active ? 1 << DivState.hovered.index : 0);
       final child = _resolve(null, parent: parent).inheritedText;
       final expected = active ? base.onHover! : base;
       expect(child.fontFamilyFallback, expected.fontFamilyFallback);

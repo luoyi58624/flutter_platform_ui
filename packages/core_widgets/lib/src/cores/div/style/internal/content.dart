@@ -10,13 +10,13 @@ import '../style.dart';
 import 'bit_mask.dart';
 
 /// 按需内容模块与盒模型宿主之间的渲染、子树和生命周期边界。
-abstract interface class ViewContent {
+abstract interface class DivContent {
   /// 创建实际载荷需要的内容模块，普通 Widget 子树由 Element 管理。
-  static ViewContent? create(RenderDiv host, Object? payload) =>
+  static DivContent? create(RenderDiv host, Object? payload) =>
       payload is VectorIconData ? IconEngine(host, payload) : TextEngine.create(host, payload);
 
   /// 字体图标仍为文本字形，只有显式矢量载荷切换内容模块。普通字符串始终是文本。
-  static bool canUpdate(ViewContent current, Object? payload) => (current is IconEngine) == (payload is VectorIconData);
+  static bool canUpdate(DivContent current, Object? payload) => (current is IconEngine) == (payload is VectorIconData);
 
   /// 为需要独立语义坐标的复合载荷创建等价子视图。
   static Widget? semanticsChild(Object payload, Style? style) => TextEngine.semanticsChild(payload, style);

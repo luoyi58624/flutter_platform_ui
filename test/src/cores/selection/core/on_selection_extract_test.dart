@@ -9,7 +9,7 @@ import '../../../../support/ui.dart';
 import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-int _bit(ViewState s) => 1 << s.index;
+int _bit(DivState s) => 1 << s.index;
 
 void main() {
   group('extractOnSelectionPaint', () {
@@ -36,7 +36,7 @@ void main() {
       final light = extractOnSelectionPaint(style);
       expect(light.bgColor, const Color(0xFF111111));
 
-      final dark = extractOnSelectionPaint(style, stateBits: _bit(ViewState.dark));
+      final dark = extractOnSelectionPaint(style, stateBits: _bit(DivState.dark));
       expect(dark.bgColor, const Color(0xFF333333), reason: 'dark 变体覆盖 base 的 bgColor');
       expect(dark.color, const Color(0xFF222222), reason: '变体未声明的槽保留 base 值（字段级合并）');
     });
@@ -46,7 +46,7 @@ void main() {
         onHover: Style(onSelection: Style(bgColor: Color(0xFF444444))),
         onDark: Style(onSelection: Style(bgColor: Color(0xFF555555))),
       );
-      final result = extractOnSelectionPaint(style, stateBits: _bit(ViewState.hovered) | _bit(ViewState.dark));
+      final result = extractOnSelectionPaint(style, stateBits: _bit(DivState.hovered) | _bit(DivState.dark));
       expect(result.bgColor, const Color(0xFF555555));
     });
 
@@ -84,9 +84,9 @@ void main() {
       final a = memo.resolve(style);
       expect(memo.resolve(style), same(a));
 
-      final dark = memo.resolve(style, stateBits: _bit(ViewState.dark));
+      final dark = memo.resolve(style, stateBits: _bit(DivState.dark));
       expect(dark.bgColor, const Color(0xFF222222));
-      expect(memo.resolve(style, stateBits: _bit(ViewState.dark)), same(dark));
+      expect(memo.resolve(style, stateBits: _bit(DivState.dark)), same(dark));
     });
 
     test('style identity 变化重算（值等不共享）', () {

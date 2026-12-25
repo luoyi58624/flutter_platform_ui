@@ -5,7 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 void main() {
   setUp(() {
@@ -62,13 +62,13 @@ void main() {
 
     await mouse.moveTo(rightCenter);
     await tester.pump();
-    expect(leftRender.internalStateHas(ViewState.hovered), isFalse);
-    expect(rightRender.internalStateHas(ViewState.hovered), isTrue);
+    expect(leftRender.internalStateHas(DivState.hovered), isFalse);
+    expect(rightRender.internalStateHas(DivState.hovered), isTrue);
 
     await mouse.moveTo(leftCenter);
     await tester.pump();
-    expect(leftRender.internalStateHas(ViewState.hovered), isTrue);
-    expect(rightRender.internalStateHas(ViewState.hovered), isFalse);
+    expect(leftRender.internalStateHas(DivState.hovered), isTrue);
+    expect(rightRender.internalStateHas(DivState.hovered), isFalse);
     await mouse.up();
   });
 
@@ -116,7 +116,7 @@ void main() {
     // 对照组：无拖拽时 hover 探针工作正常。
     await mouse.moveTo(rightCenter);
     await tester.pump();
-    expect(rightRender.internalStateHas(ViewState.hovered), isTrue, reason: '探针自证：hover 正常可翻转');
+    expect(rightRender.internalStateHas(DivState.hovered), isTrue, reason: '探针自证：hover 正常可翻转');
 
     // 起手：移到左侧按下并越阈，Drag 回调明确 eager，但只收缩当前 pointer 序列。
     await mouse.moveTo(leftCenter);
@@ -131,17 +131,17 @@ void main() {
     await mouse.moveTo(rightCenter);
     await tester.pump();
     expect(rightEnters, 2, reason: '对照阶段进入一次，eager 拖拽中再次进入一次');
-    expect(rightRender.internalStateHas(ViewState.hovered), isTrue, reason: 'eager 拖拽不得破坏真实 hover');
+    expect(rightRender.internalStateHas(DivState.hovered), isTrue, reason: 'eager 拖拽不得破坏真实 hover');
 
     await mouse.moveTo(leftCenter);
     await tester.pump();
     expect(rightExits, 2, reason: '对照阶段退出一次，eager 拖拽中再次退出一次');
-    expect(rightRender.internalStateHas(ViewState.hovered), isFalse);
+    expect(rightRender.internalStateHas(DivState.hovered), isFalse);
 
     await mouse.moveTo(rightCenter);
     await tester.pump();
     expect(rightEnters, 3);
-    expect(rightRender.internalStateHas(ViewState.hovered), isTrue);
+    expect(rightRender.internalStateHas(DivState.hovered), isTrue);
 
     // eager 归属仅限原 pointer，新的 pointer 仍可独立命中。
     final touch = await tester.createGesture(kind: PointerDeviceKind.touch, pointer: 77);
@@ -154,7 +154,7 @@ void main() {
     await mouse.up();
     await tester.pump();
     expect(DragPointerLock.isActive, isFalse);
-    expect(rightRender.internalStateHas(ViewState.hovered), isTrue);
+    expect(rightRender.internalStateHas(DivState.hovered), isTrue);
   });
 
   testWidgets('LOCK-2: touch 拖拽不上锁', (tester) async {

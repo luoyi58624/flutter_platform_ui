@@ -11,7 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../../support/layout.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 class _NoChromeBehavior extends ScrollBehavior {
   const _NoChromeBehavior();

@@ -14,7 +14,7 @@ import '../../selection/core/core.dart';
 import '../div.dart' show Div;
 import '../element/content_binding.dart';
 import '../render/content_sizes.dart';
-import '../render/div.dart' show RenderDiv, ViewStateRenderAccess;
+import '../render/div.dart' show RenderDiv, RenderDivStateAccess;
 import '../style/internal/benchmark_probe.dart';
 import '../style/internal/bit_mask.dart';
 import '../style/internal/content.dart';
@@ -33,7 +33,7 @@ part 'resolver.dart';
 part 'selection.dart';
 
 /// 内联子项的位置、缩放和省略状态，供宿主绘制变换共用。
-class ViewTextParentData extends ContainerBoxParentData<RenderBox> {
+class DivTextParentData extends ContainerBoxParentData<RenderBox> {
   /// WidgetSpan 按所在文本字号缩放。
   double scale = 1;
 
@@ -122,7 +122,7 @@ class TextContent {
 }
 
 /// 自持 TextPainter 的文本内核，仅扩展样式继承与现有选区协议。
-class TextEngine extends SelectionContent implements ViewContent, LazySelectionParticipantHost {
+class TextEngine extends SelectionContent implements DivContent, LazySelectionParticipantHost {
   /// 只为自绘载荷创建文本内核，Widget 子树始终交给 Element。
   static TextEngine? create(RenderDiv host, Object? payload) {
     if (payload == null) return null;
@@ -478,7 +478,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
       };
       final constraints = available.loosen() / (scale == 0 ? 1 : scale);
       final size = dry ? child.getDryLayout(constraints) : (child..layout(constraints, parentUsesSize: true)).size;
-      if (!dry) (child.parentData! as ViewTextParentData).scale = scale;
+      if (!dry) (child.parentData! as DivTextParentData).scale = scale;
       final baseline = span.alignment == PlaceholderAlignment.baseline
           ? (dry ? child.getDryBaseline(constraints, span.baseline!) : child.getDistanceToBaseline(span.baseline!)) ??
                 size.height
@@ -510,7 +510,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     final boxes = _painter.inlinePlaceholderBoxes ?? const <TextBox>[];
     final children = _children();
     for (var i = 0; i < children.length; i++) {
-      final data = children[i].parentData! as ViewTextParentData;
+      final data = children[i].parentData! as DivTextParentData;
       data.visible = i < boxes.length;
       data.offset = data.visible ? Offset(boxes[i].left, boxes[i].top) : Offset.zero;
     }
@@ -647,7 +647,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
       selectionTextColor: selectionTextColor,
     );
     for (final child in _children()) {
-      final data = child.parentData! as ViewTextParentData;
+      final data = child.parentData! as DivTextParentData;
       if (!data.visible || data.scale == 0) continue;
       context.pushTransform(
         _host!.needsCompositing,
@@ -677,7 +677,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
     if (_constraints == null) return false;
     final local = position - textPaintOrigin;
     for (final child in _children().reversed) {
-      final data = child.parentData! as ViewTextParentData;
+      final data = child.parentData! as DivTextParentData;
       if (!data.visible || data.scale == 0) continue;
       if (result.addWithPaintTransform(
         transform: Matrix4.translationValues(
@@ -772,7 +772,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
 
   @override
   void setupParentData(RenderObject child) {
-    if (child.parentData is! ViewTextParentData) child.parentData = ViewTextParentData();
+    if (child.parentData is! DivTextParentData) child.parentData = DivTextParentData();
   }
 
   @override
@@ -858,14 +858,14 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
   @override
   void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
     for (final child in _children()) {
-      final data = child.parentData! as ViewTextParentData;
+      final data = child.parentData! as DivTextParentData;
       if (data.visible && data.scale != 0) visitor(child, textPaintOrigin + data.offset);
     }
   }
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    final data = child.parentData! as ViewTextParentData;
+    final data = child.parentData! as DivTextParentData;
     final origin = textPaintOrigin + data.offset;
     transform.translateByDouble(origin.dx, origin.dy, 0.0, 1.0);
     transform.scaleByDouble(data.scale, data.scale, 1.0, 1.0);

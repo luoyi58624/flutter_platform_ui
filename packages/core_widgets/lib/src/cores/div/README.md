@@ -45,12 +45,12 @@ Div(
 
 ```dart
 final title = ValueNotifier<String>('原来的标题');
-final view = Div(
+final div = Div(
   style: Style(fontSize: 16),
   child: title,
 );
 
-// view 可以保持同一个实例；换字直接更新现有渲染对象。
+// div 可以保持同一个实例；换字直接更新现有渲染对象。
 title.value = '更新后的标题';
 ```
 
@@ -560,7 +560,7 @@ Div 并不是将多个 Flutter Widget 简单包装成一个便捷组件，而是
 
 **静态审计结论：** Div 已经形成完整的性能优化体系。最关键的成果是低复杂度场景有快速路径、未启用功能按需分配、状态变化按实际声明触发级联、动画直接提交渲染层，以及变化字段按影响范围选择失效通道。
 
-这些机制能够解释为什么一个功能丰富的通用 View，在纯色矩形场景仍可能具有接近 `SizedBox + ColoredBox` 的执行成本。
+这些机制能够解释为什么一个功能丰富的通用 Div，在纯色矩形场景仍可能具有接近 `SizedBox + ColoredBox` 的执行成本。
 
 ### 1.1 审计范围与规模
 
@@ -836,7 +836,7 @@ Div 支持字符串、图标及富文本等内容载荷，能够在内部引擎�
 例如 `element/element.dart` 的直接更新入口使用：
 
 ```dart
-_renderView.content?.tryUpdatePayload(value) ?? false
+renderDiv.content?.tryUpdatePayload(value) ?? false
 ```
 
 这一设计对于实时状态文字、计数器、桌面列表具有潜在优势，但文字变化仍可能需要重新排版与绘制，不能解释为无成本更新。

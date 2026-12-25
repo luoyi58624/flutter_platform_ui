@@ -119,7 +119,7 @@ class _PaintController {
     if (clip != null && clip != Clip.none) bits |= _opClip;
     if (box.clipPath != null) bits |= _opClipper;
     if (box.transform != null) bits |= _opTransform;
-    if (box.opacity != null && ViewBoxPainter.opacityAlpha(box.opacity) < 255) bits |= _opOpacity;
+    if (box.opacity != null && DivBoxPainter.opacityAlpha(box.opacity) < 255) bits |= _opOpacity;
     if (box.backdropFilter != null && !box.backdropFilter!.isIdentity) bits |= _opBackdrop;
     if (box.filter != null && !box.filter!.isIdentity) bits |= _opFilter;
     if ((bits & ~_opRadius) == 0) return 0;
@@ -178,21 +178,21 @@ class _PaintController {
       return;
     }
 
-    final radius = ViewBoxPainter.effectiveBorderRadius(
+    final radius = DivBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
     );
     final geometry = (
       outer: outerRect,
       radius: radius,
-      contentRRect: ViewBoxPainter.resolveContentRRect(outerRect, radius),
+      contentRRect: DivBoxPainter.resolveContentRRect(outerRect, radius),
     );
 
     // 半透明节点由宿主 OpacityLayer 统一复合时，本层不再重复包 opacity。
     // 同时把 opacity 位从 wrap 判定剔除，让纯 opacity 节点回到直发路径。
     final alpha = _host._usesCompositedOpacity || (bits & _opOpacity) == 0
         ? 255
-        : ViewBoxPainter.opacityAlpha(box.opacity);
+        : DivBoxPainter.opacityAlpha(box.opacity);
     final wrapBits = alpha == 255 ? bits & ~_opOpacity : bits;
 
     // 无包裹层字段：盒装饰逐位直发，零闭包零 layer。
@@ -217,7 +217,7 @@ class _PaintController {
         }
       }
 
-      final transform = ViewBoxPainter.resolveEffectiveTransform(offset: off, size: _host.boxSize, resolved: resolved);
+      final transform = DivBoxPainter.resolveEffectiveTransform(offset: off, size: _host.boxSize, resolved: resolved);
       // 完整矩阵已含围绕 box 原点的平移；传零偏移避免再次平移，
       // 装饰仍经 emitBox 使用节点原始 offset。
       if (transform == null) {
@@ -270,7 +270,7 @@ class _PaintController {
       return;
     }
     final clipHandle = _backdropClipLayerHandle ??= LayerHandle<ContainerLayer>();
-    final rounded = ViewBoxPainter.contentRRectHasRadius(geometry.contentRRect);
+    final rounded = DivBoxPainter.contentRRectHasRadius(geometry.contentRRect);
     clipHandle.layer = _pushClip(
       context,
       Offset.zero,
@@ -297,7 +297,7 @@ class _PaintController {
     if ((bits & _opBackdrop) != 0) _paintBackdrop(context, box, geometry);
     final scale = (bits & (_opShadow | _opBorder | _opOutline)) == 0 ? 1.0 : _decorationScale;
     if ((bits & _opShadow) != 0) {
-      ViewBoxPainter.paintShadows(
+      DivBoxPainter.paintShadows(
         context.canvas,
         outerRRect: geometry.contentRRect,
         shadows: box.boxShadow!,
@@ -319,9 +319,7 @@ class _PaintController {
         painter.paint(
           context.canvas,
           geometry.contentRRect.outerRect,
-          ViewBoxPainter.contentRRectHasRadius(geometry.contentRRect)
-              ? (Path()..addRRect(geometry.contentRRect))
-              : null,
+          DivBoxPainter.contentRRectHasRadius(geometry.contentRRect) ? (Path()..addRRect(geometry.contentRRect)) : null,
           ImageConfiguration(
             size: geometry.outer.size,
             textDirection: _host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
@@ -337,7 +335,7 @@ class _PaintController {
     }
     // 内阴影在背景之后、子内容之前绘制。
     if ((bits & _opShadow) != 0) {
-      ViewBoxPainter.paintShadows(
+      DivBoxPainter.paintShadows(
         context.canvas,
         outerRRect: geometry.contentRRect,
         shadows: box.boxShadow!,
@@ -361,7 +359,7 @@ class _PaintController {
       _host._paintContent(context, childOffset);
     }
     if ((bits & _opBorder) != 0) {
-      ViewBoxPainter.paintBorder(
+      DivBoxPainter.paintBorder(
         context.canvas,
         rect: geometry.contentRRect.outerRect,
         border: box.border!,
@@ -371,7 +369,7 @@ class _PaintController {
       );
     }
     if ((bits & _opOutline) != 0) {
-      ViewBoxPainter.paintOutline(
+      DivBoxPainter.paintOutline(
         context.canvas,
         outerRect: geometry.contentRRect.outerRect,
         outline: box.outline!,

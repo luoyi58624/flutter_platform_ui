@@ -122,7 +122,7 @@ void main() {
   });
 
   testWidgets('声明 dark 的视图按作用域时长和曲线过渡', (tester) async {
-    const key = ValueKey('view');
+    const key = ValueKey('div');
     var brightness = Brightness.light;
     late StateSetter update;
     await tester.pumpWidget(

@@ -13,7 +13,7 @@ void main() {
       final observations = <String>[];
       final focusNode = FocusNode();
       addTearDown(focusNode.dispose);
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -45,7 +45,7 @@ void main() {
 
     testWidgets('PointerDown prevention does not cross into Tap phases', (tester) async {
       final phases = <String, bool>{};
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -68,7 +68,7 @@ void main() {
 
     testWidgets('plain Div Tap prevention does not stop propagation', (tester) async {
       final observations = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -111,7 +111,7 @@ void main() {
 
   testWidgets('PointerSignal prevention controls the platform default response', (tester) async {
     bool? platformDefaultAllowed;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,
@@ -130,7 +130,7 @@ void main() {
     expect(platformDefaultAllowed, isFalse);
 
     platformDefaultAllowed = null;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,
@@ -153,7 +153,7 @@ void main() {
     var ancestorLongPresses = 0;
     var childTaps = 0;
     var ancestorPointerUps = 0;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,

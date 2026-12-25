@@ -3,7 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../support/dispatcher_test_host.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 import '../support/widget_test_host.dart';
 
 /// 测试自持的按压样式延迟。
@@ -242,7 +242,7 @@ void main() {
     final key = UniqueKey();
     final controller = ScrollController();
     addTearDown(controller.dispose);
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: Style(width: 200, height: 200),

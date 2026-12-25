@@ -18,7 +18,7 @@ final class _IconBinding implements ContentElementBinding {
     if (child == null && _child == null) return;
     _child = _host.updateContentChild(
       _child,
-      child == null ? null : StyleDependencyScope(host: _host.renderView, child: child),
+      child == null ? null : StyleDependencyScope(host: _host.renderDiv, child: child),
       null,
     );
   }

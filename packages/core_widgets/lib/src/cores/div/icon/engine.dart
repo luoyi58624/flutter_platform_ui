@@ -41,7 +41,7 @@ final class VectorIconData {
 }
 
 /// Div 的矢量图标内容模块。尺寸只依赖样式和约束，资源就绪通常只需要重绘。
-final class IconEngine implements ViewContent {
+final class IconEngine implements DivContent {
   IconEngine(this._host, this._data) {
     _load();
   }

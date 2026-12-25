@@ -3,7 +3,7 @@ import '../internal/field_spec.dart';
 import '../resolved/builder.dart';
 import '../resolved/inherited_vars.dart';
 import '../resolved/style.dart';
-import '../state/state.dart' show ViewState;
+import '../state/state.dart' show DivState;
 
 import '../style.dart';
 
@@ -47,6 +47,6 @@ class StyleResolver {
 
   /// 声明树是否通过焦点变体显式要求当前节点可聚焦。
   static bool hasFocusableVariantOf(Style? style) =>
-      (StyleSpec.variantStatesMaskOf(style) & ((1 << ViewState.focused.index) | (1 << ViewState.focusVisible.index))) !=
+      (StyleSpec.variantStatesMaskOf(style) & ((1 << DivState.focused.index) | (1 << DivState.focusVisible.index))) !=
       0;
 }

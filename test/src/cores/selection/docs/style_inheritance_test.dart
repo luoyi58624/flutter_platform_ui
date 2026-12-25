@@ -9,7 +9,7 @@ import '../support/el_test_app.dart';
 
 const _capture = ValueKey('selection-capture');
 const _plain = ValueKey('plain');
-const _view = ValueKey('view');
+const _div = ValueKey('div');
 const _rich = ValueKey('rich');
 const _local = ValueKey('local');
 const _desktopBackground = Color(0xff3367d1);
@@ -127,7 +127,7 @@ void main() {
                     style: Style(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
                   ),
                 ),
-                _row(_view, const Div(child: 'GG HH')),
+                _row(_div, const Div(child: 'GG HH')),
                 _row(_rich, _richText('AA BB')),
                 _row(_local, _richText('CC DD')),
               ],
@@ -137,9 +137,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    const keys = [_plain, _view, _rich, _local];
+    const keys = [_plain, _div, _rich, _local];
     final before = await _paintedColors(tester, keys);
-    for (final key in [_plain, _view]) {
+    for (final key in [_plain, _div]) {
       expect(before[key], contains(_plainColor));
     }
     for (final key in [_rich, _local]) {
@@ -186,7 +186,7 @@ void main() {
                     ),
                   ),
                   _row(
-                    _view,
+                    _div,
                     const Div(
                       style: Style(onSelection: Style(color: _localForeground)),
                       child: 'GG HH',
@@ -213,10 +213,10 @@ void main() {
     document.selectAll();
     await tester.pumpAndSettle();
 
-    const keys = [_plain, _view, _rich, _local];
+    const keys = [_plain, _div, _rich, _local];
     final selected = await _paintedColors(tester, keys);
     expect(selected[_plain], containsAll([_localBackground, _ancestorForeground]));
-    expect(selected[_view], containsAll([_ancestorBackground, _localForeground]));
+    expect(selected[_div], containsAll([_ancestorBackground, _localForeground]));
     expect(selected[_rich], containsAll([_ancestorBackground, _ancestorForeground]));
     expect(selected[_local], containsAll([_ancestorBackground, _localForeground]));
 
@@ -228,7 +228,7 @@ void main() {
     expect(inherited.color, _updatedForeground);
     final updated = await _paintedColors(tester, keys);
     expect(updated[_plain], containsAll([_localBackground, _updatedForeground]));
-    expect(updated[_view], containsAll([_updatedBackground, _localForeground]));
+    expect(updated[_div], containsAll([_updatedBackground, _localForeground]));
     expect(updated[_rich], containsAll([_updatedBackground, _updatedForeground]));
     expect(updated[_local], containsAll([_updatedBackground, _localForeground]));
   }, variant: _windows);

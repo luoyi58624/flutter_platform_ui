@@ -4,7 +4,7 @@
 
 ## 1. 决策摘要
 
-给使用 `el_flutter` 的应用提供一个全局文本解析入口。应用在入口处注册外部解析器，现有 `Div(child: 'Submit')` 和 `Text('Submit')` 无需改写。翻译插件可以独立发包，框架不依赖翻译服务、网络库或模型 SDK。这里的“外部”指在应用进程内通过公开 API 安装的插件，无法接管没有接入该版本框架的第三方应用。
+给使用 `core_widgets` 的应用提供一个全局文本解析入口。应用在入口处注册外部解析器，现有 `Div(child: 'Submit')` 和 `Text('Submit')` 无需改写。翻译插件可以独立发包，框架不依赖翻译服务、网络库或模型 SDK。这里的“外部”指在应用进程内通过公开 API 安装的插件，无法接管没有接入该版本框架的第三方应用。
 
 | 问题 | 建议决策 |
 | --- | --- |
@@ -19,18 +19,18 @@
 
 ## 2. 源码依据与拦截位置
 
-下列路径相对于 `packages/el_flutter/lib/`。定位以符号为准，行号是本次核对时的位置。
+下列路径相对于 `packages/core_widgets/lib/`，定位以符号为准。
 
 | 现有入口 | 当前行为 | 对设计的约束 |
 | --- | --- | --- |
-| `views.dart:15` | 导出 `TextPainter`，没有将 `TextEngine` 作为用户接口导出 | 直接暴露引擎会扩大维护范围。新增类型用 `show` 单独导出 |
-| `src/widgets/base/text.dart:96–100` | 普通 `Text` 生成带样式和 locale 的根 `TextSpan`。富文本以 children 嵌套 | 只拦截 `String` 会漏掉常规组件。叶子 span 必须保留声明的样式 |
-| `src/views/view/text/painter.dart:34–65` | `fontWeightResolver` 在 `setText` 同步解析字重 | 可复用注册方式。异步翻译会改变字符与偏移，不能在 painter 内单独替换 |
-| `src/views/editable/rendering/{line,placeholder}.dart` | 编辑器行、探测与占位也使用 `TextPainter` | 保持共享 painter 的现有职责，避免干扰编辑器的输入、光标和组合区 |
-| `src/views/view/element/element.dart:218–226` 和 `text/engine.dart:253–264` | 满足条件时通过 `tryUpdatePayload` 原地换字，结构变化交给 Element | 保留源值监听与原有快速路径，译文变化不能触发子树重建 |
-| `src/views/view/text/engine.dart:273–304` | 原始载荷判等，解析 `_content`、`_plain`，非空字符串可直接写 `_painter.text` | 直接赋值会绕过 `setText`。译文回调必须绕开原文的相等性早退 |
+| `src/cores/div/index.dart` | 导出 `TextPainter`，没有将 `TextEngine` 作为用户接口导出 | 直接暴露引擎会扩大维护范围。新增类型用 `show` 单独导出 |
+| `src/widgets/text.dart` | 普通 `Text` 生成带样式和 locale 的根 `TextSpan`。富文本以 children 嵌套 | 只拦截 `String` 会漏掉常规组件。叶子 span 必须保留声明的样式 |
+| `src/cores/div/text/painter.dart` | `fontWeightResolver` 在 `setText` 同步解析字重 | 可复用注册方式。异步翻译会改变字符与偏移，不能在 painter 内单独替换 |
+| `src/cores/editable/rendering/{line,placeholder}.dart` | 编辑器行、探测与占位也使用 `TextPainter` | 保持共享 painter 的现有职责，避免干扰编辑器的输入、光标和组合区 |
+| `src/cores/div/element/element.dart` 和 `src/cores/div/text/engine.dart` | 满足条件时通过 `tryUpdatePayload` 原地换字，结构变化交给 Element | 保留源值监听与原有快速路径，译文变化不能触发子树重建 |
+| `src/cores/div/text/engine.dart` | 原始载荷判等，解析 `_content`、`_plain`，非空字符串可直接写 `_painter.text` | 直接赋值会绕过 `setText`。译文回调必须绕开原文的相等性早退 |
 | 同文件 `_keyFor`、`_configure`、`layoutContent`、`_probe` | 按配置键复用样式与测量副本。字重策略已纳入键 | 显示值是内容变化。不能只改缓存键，也不能在测量和绘制时发请求 |
-| 同文件 `hitTestContent`、`describeSemantics` 及 `text/selection.dart` | 命中按字形偏移查询 `_content.span`，默认语义取 span，选区和复制读 `_plain` | 所有消费者须看到同一份显示内容。仅替换画布文字会造成偏移和复制错误 |
+| 同文件 `hitTestContent`、`describeSemantics` 及 `src/cores/div/text/selection.dart` | 命中按字形偏移查询 `_content.span`，默认语义取 span，选区和复制读 `_plain` | 所有消费者须看到同一份显示内容。仅替换画布文字会造成偏移和复制错误 |
 
 以 `Hello World` 变成 `你好世界` 为例。完成刷新后，`engine.payload` 仍为原始的 11 个 UTF-16 码元，选择长度应为 4，全选复制应返回“你好世界”。关闭插件后长度恢复为 11。显式设置的辅助功能名称始终优先。
 
@@ -163,7 +163,7 @@ void restoreOriginals() => TextResolver.instance = null;
 | `dispose`、切到 Widget、载荷清空、创建中途异常 | 独立、幂等清理监听和排队任务。内容替换可能直接 dispose，不能依赖一定先执行 detach。仍释放原有字体、选择与 painter 资源 |
 | 变更解析器或关闭 | 旧结果立即失去提交资格。以原文重算，禁止将中文译文再次送入英文或日文插件。解除最后一名监听前不销毁共享结果 |
 
-结果源可能被不同节点共享。节点解绑只取消自己的监听。先完成旧绑定失效，再注册新绑定并读取它的最新值。回调只能排队，避免注册时同步通知引发重入。挂载过程中 `ViewContent.create` 可能尚未返回给宿主，`host.content` 身份检查应在异步提交时执行，不能误拒绝初始同步值。
+结果源可能被不同节点共享。节点解绑只取消自己的监听。先完成旧绑定失效，再注册新绑定并读取它的最新值。回调只能排队，避免注册时同步通知引发重入。挂载过程中 `DivContent.create` 可能尚未返回给宿主，`host.content` 身份检查应在异步提交时执行，不能误拒绝初始同步值。
 
 插件也要维护请求版本。例如同一缓存项刷新两次，后发请求先完成时，旧结果不得再次写入该共享对象。引擎身份校验无法修复插件把过期内容写进仍有效对象的错误。
 
@@ -194,7 +194,7 @@ void restoreOriginals() => TextResolver.instance = null;
 
 | 维度 | 未安装或已完成关闭 | 主动启用后 |
 | --- | --- | --- |
-| 源码与组件 | 不改 `Div`、`Style`、`Text`、按钮构造、`ViewContent` 接口或已有字重回调。不新增生成字段 | 仅在应用入口引用新类型。插件需声明包含该类型的最低框架版本 |
+| 源码与组件 | 不改 `Div`、`Style`、`Text`、按钮构造、`DivContent` 接口或已有字重回调。不新增生成字段 | 仅在应用入口引用新类型。插件需声明包含该类型的最低框架版本 |
 | 公共导出 | 新增名字可能与用户其他库同名。编译示例和聚合导出，冲突可用前缀或 `show` 限定 | 不导出 `TextEngine`、内部绑定或调度器 |
 | 内容与交互 | 原始 payload、复制、短路与原生选择逻辑保持现状；叶子判等补查 locale 和 spellOut | 视觉、复制与默认语义跟随当前文本。端点所在文本整串替换时，只有该端点归零。业务值和回调参数仍是原文 |
 | 布局与滚动 | 基准计数不退化 | 译文可能换行、截断、改变固有尺寸与列表高度。父布局可被连带触发，固定高度可能容纳不下双语 |
@@ -283,7 +283,7 @@ flutter test test/src/cores/selection/docs
 | --- | --- | --- |
 | 0　锁定基线 | 现有 text、selection、recycler 测试与示例 | 记录关闭态计数、Profile 基线、公开导出和现有失败。先写可复现的契约测试 |
 | 1　拆分源与显示提交 | `text/engine.dart` | 提取共用提交逻辑，暂不接插件。等值、换字、图标切换、混排和语义回归通过 |
-| 2　接入同步与异步显示值 | `text/resolver.dart`、`text/engine.dart`、`packages/el_ui/lib/views.dart` | 建议与 `selection.dart` 一样使用手写 part 共享库私有实现，只导出 `TextResolver`。本地词典、字符串和叶子 span、共享订阅及生命周期测试通过 |
+| 2　接入同步与异步显示值 | `text/resolver.dart`、`text/engine.dart`、`packages/core_widgets/lib/src/cores/div/index.dart` | 建议与 `selection.dart` 一样使用手写 part 共享库私有实现，只导出 `TextResolver`。本地词典、字符串和叶子 span、共享订阅及生命周期测试通过 |
 | 3　补齐运行中切换 | 同一解析模块及选择、语义、滚动测试 | 首次热开启、关闭、多个根、乱序、停放与变高验证通过。审查全局遍历和回包峰值 |
 | 4　示例与发布 | 示例文本分组、`text/README.md`、变更说明 | 提交可复现演示、兼容性说明、实测数据和遗留问题。未启用的调用无迁移需求 |
 | 5　可选远程插件 | 独立 package 或应用侧实现 | 确定服务商、授权、配额、缓存与错误策略后再接入。引擎包不依赖该插件 |

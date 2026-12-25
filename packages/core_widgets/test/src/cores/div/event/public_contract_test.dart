@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
 import '../support/el_test_app.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 import '../support/widget_test_host.dart';
 
 void main() {
@@ -396,7 +396,7 @@ void main() {
   group('preventDefault', () {
     testWidgets('preventDefault toggles defaultPrevented for caller to read', (tester) async {
       bool? sawPrevented;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -419,7 +419,7 @@ void main() {
     Object? originalEvent;
     int? buttons;
     Offset? position;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,
@@ -488,7 +488,7 @@ void main() {
   group('TapEventDetails.tapCount', () {
     testWidgets('single onTap reports tapCount 1', (tester) async {
       int? captured;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -502,7 +502,7 @@ void main() {
 
     testWidgets('onDoubleTap reports tapCount 2', (tester) async {
       int? captured;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -520,7 +520,7 @@ void main() {
       Object? originalEvent;
       int? buttons;
       int? tapCount;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -565,7 +565,7 @@ void main() {
     testWidgets('TapDown and TapUp always report tapCount 0', (tester) async {
       final downCounts = <int>[];
       final upCounts = <int>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -584,7 +584,7 @@ void main() {
 
   group('MouseTracker public surface', () {
     testWidgets('onEnter/onExit are null without matching callbacks', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -599,13 +599,13 @@ void main() {
     });
 
     testWidgets('validForMouseTracker is false without event', (tester) async {
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle));
       final box = tester.renderObject(find.byType(Div)) as MouseTrackerAnnotation;
       expect(box.validForMouseTracker, isFalse);
     });
 
     testWidgets('onPointerEnter makes MouseTracker annotation valid', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -617,7 +617,7 @@ void main() {
     });
 
     testWidgets('onPointerExit makes MouseTracker annotation valid', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,

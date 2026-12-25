@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../../support/layout.dart';
 import '../../support/el_finders.dart' show ElTextFinders;
 import '../../support/el_test_app.dart';
-import '../../support/view_test_api.dart';
+import '../../support/div_test_api.dart';
 
 enum _VariableKey { primary }
 
@@ -585,8 +585,7 @@ void main() {
   });
 
   group('挂载继承链', () {
-    List<RenderDiv> allRenderViews(WidgetTester tester) =>
-        tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
+    List<RenderDiv> allRenderDivs(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
     group('attach 时建立继承链路', () {
       testWidgets('父 color → 子未声明 → 子拿父 color', (tester) async {
@@ -599,10 +598,10 @@ void main() {
           ),
         );
 
-        final views = allRenderViews(tester);
-        expect(views, hasLength(2));
-        final outer = views.first;
-        final inner = views.last;
+        final divs = allRenderDivs(tester);
+        expect(divs, hasLength(2));
+        final outer = divs.first;
+        final inner = divs.last;
         expect(outer.committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
         expect(
           inner.committedResolvedStyle.inheritedText.color,
@@ -624,14 +623,14 @@ void main() {
           ),
         );
 
-        final views = allRenderViews(tester);
-        expect(views, hasLength(2));
+        final divs = allRenderDivs(tester);
+        expect(divs, hasLength(2));
         expect(
-          views.last.committedResolvedStyle.inheritedText.color,
+          divs.last.committedResolvedStyle.inheritedText.color,
           const Color(0xFFFF0000),
           reason: '穿过非 RenderDiv 中间节点，attach 反查父链不中断',
         );
-        expect(views.last.committedResolvedStyle.inheritedText.fontSize, 18);
+        expect(divs.last.committedResolvedStyle.inheritedText.fontSize, 18);
       });
 
       testWidgets('子显式 color：截断祖先 color', (tester) async {
@@ -647,8 +646,8 @@ void main() {
           ),
         );
 
-        final views = allRenderViews(tester);
-        expect(views.last.committedResolvedStyle.inheritedText.color, const Color(0xFF00FF00));
+        final divs = allRenderDivs(tester);
+        expect(divs.last.committedResolvedStyle.inheritedText.color, const Color(0xFF00FF00));
       });
 
       testWidgets('多继承字段同时下传', (tester) async {
@@ -667,7 +666,7 @@ void main() {
           ),
         );
 
-        final inner = allRenderViews(tester).last;
+        final inner = allRenderDivs(tester).last;
         final text = inner.committedResolvedStyle.inheritedText;
         expect(text.color, const Color(0xFFFF0000));
         expect(text.fontSize, 22);
@@ -694,7 +693,7 @@ void main() {
           ),
         );
 
-        final text = allRenderViews(tester).last.committedResolvedStyle.inheritedText;
+        final text = allRenderDivs(tester).last.committedResolvedStyle.inheritedText;
         expect(text.color, const Color(0xFFFF0000));
         expect(text.fontSize, 22);
         expect(text.textDecorationLine, isNull);
@@ -714,9 +713,9 @@ void main() {
           ),
         );
 
-        final views = allRenderViews(tester);
-        final outerText = views.first.committedResolvedStyle.inheritedText;
-        final innerText = views.last.committedResolvedStyle.inheritedText;
+        final divs = allRenderDivs(tester);
+        final outerText = divs.first.committedResolvedStyle.inheritedText;
+        final innerText = divs.last.committedResolvedStyle.inheritedText;
         expect(
           identical(outerText, innerText),
           isTrue,
@@ -746,7 +745,7 @@ void main() {
         );
         await tester.pump();
 
-        final inner = allRenderViews(tester).last;
+        final inner = allRenderDivs(tester).last;
         expect(
           inner.committedResolvedStyle.inheritedText.color,
           const Color(0xFF0000FF),
@@ -780,7 +779,7 @@ void main() {
         );
         await tester.pump();
 
-        final inner = allRenderViews(tester).last;
+        final inner = allRenderDivs(tester).last;
         expect(
           inner.committedResolvedStyle.inheritedText.color,
           const Color(0xFF00FF00),
@@ -801,11 +800,11 @@ void main() {
           ),
         );
 
-        final outer = allRenderViews(tester).first;
+        final outer = allRenderDivs(tester).first;
         outer.setHover(true);
         await tester.pump();
 
-        final inner = allRenderViews(tester).last;
+        final inner = allRenderDivs(tester).last;
         expect(
           inner.committedResolvedStyle.inheritedText.color,
           const Color(0xFF0000FF),
@@ -830,9 +829,9 @@ void main() {
           ),
         );
 
-        var views = allRenderViews(tester);
-        expect(views[2].committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
-        expect(views[2].committedResolvedStyle.inheritedText.fontSize, 20);
+        var divs = allRenderDivs(tester);
+        expect(divs[2].committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
+        expect(divs[2].committedResolvedStyle.inheritedText.fontSize, 20);
 
         await tester.pumpWidget(
           const ElTestApp(
@@ -847,10 +846,10 @@ void main() {
         );
         await tester.pump();
 
-        views = allRenderViews(tester);
-        expect(views[2].committedResolvedStyle.inheritedText.color, const Color(0xFF0000FF));
+        divs = allRenderDivs(tester);
+        expect(divs[2].committedResolvedStyle.inheritedText.color, const Color(0xFF0000FF));
         expect(
-          views[2].committedResolvedStyle.inheritedText.fontSize,
+          divs[2].committedResolvedStyle.inheritedText.fontSize,
           20,
           reason: 'leaf 应继承直接父节点的新 committed style，保留直接父显式 fontSize',
         );
@@ -868,9 +867,9 @@ void main() {
           ),
         );
 
-        final views = allRenderViews(tester);
-        final outer = views.first;
-        final inner = views.last;
+        final divs = allRenderDivs(tester);
+        final outer = divs.first;
+        final inner = divs.last;
         final outerBefore = outer.debugLayoutCount;
         final innerBefore = inner.debugLayoutCount;
         final textBefore = (((inner.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
@@ -909,9 +908,9 @@ void main() {
           ),
         );
 
-        final views = allRenderViews(tester);
-        final outer = views.first;
-        final inner = views.last;
+        final divs = allRenderDivs(tester);
+        final outer = divs.first;
+        final inner = divs.last;
         final outerLayoutsBefore = outer.debugLayoutCount;
         final innerLayoutsBefore = inner.debugLayoutCount;
 
@@ -948,12 +947,12 @@ void main() {
           ),
         );
 
-        final views = allRenderViews(tester);
-        expect(views, hasLength(3));
-        expect(views[0].committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
-        expect(views[1].committedResolvedStyle.inheritedText.color, const Color(0xFF00FF00));
+        final divs = allRenderDivs(tester);
+        expect(divs, hasLength(3));
+        expect(divs[0].committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
+        expect(divs[1].committedResolvedStyle.inheritedText.color, const Color(0xFF00FF00));
         expect(
-          views[2].committedResolvedStyle.inheritedText.color,
+          divs[2].committedResolvedStyle.inheritedText.color,
           const Color(0xFF00FF00),
           reason: 'leaf 继承 parent.color (绿)，被 parent 截断从 grandparent (红) 的传播',
         );
@@ -972,7 +971,7 @@ void main() {
           ),
         );
 
-        final leafBefore = allRenderViews(tester)[2].committedResolvedStyle.inheritedText.color;
+        final leafBefore = allRenderDivs(tester)[2].committedResolvedStyle.inheritedText.color;
 
         await tester.pumpWidget(
           const ElTestApp(
@@ -987,7 +986,7 @@ void main() {
         );
         await tester.pump();
 
-        final leafAfter = allRenderViews(tester)[2].committedResolvedStyle.inheritedText.color;
+        final leafAfter = allRenderDivs(tester)[2].committedResolvedStyle.inheritedText.color;
         expect(leafAfter, leafBefore, reason: 'grandparent.color 变化被中间子截断 → leaf 应不变');
       });
     });
@@ -1064,8 +1063,7 @@ void main() {
   });
 
   group('挂载级联', () {
-    List<RenderDiv> allRenderViews(WidgetTester tester) =>
-        tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
+    List<RenderDiv> allRenderDivs(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
     Widget wrap(Widget child) => MediaQuery(
       data: const MediaQueryData(size: Size(1000, 800)),
@@ -1075,7 +1073,7 @@ void main() {
       ),
     );
 
-    testWidgets('探针：EmptyView-100 首挂每个节点只级联一次', (tester) async {
+    testWidgets('探针：EmptyDiv-100 首挂每个节点只级联一次', (tester) async {
       tester.view.physicalSize = const Size(720, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -1124,7 +1122,7 @@ void main() {
       BenchmarkProbe.reset();
       await tester.pumpWidget(wrap(tree()));
       expect(BenchmarkProbe.cascadeTickCount, 101);
-      final children = allRenderViews(tester).skip(1).map((view) => view.committedResolvedStyle);
+      final children = allRenderDivs(tester).skip(1).map((renderDiv) => renderDiv.committedResolvedStyle);
       expect(children.length, 100);
       for (final child in children) {
         expect(child.box.bgColor, Color(0xFF3F51B5));
@@ -1266,7 +1264,7 @@ void main() {
     );
 
     Widget target({required bool disabled, bool enabled = true, Brightness? brightness}) {
-      final view = Div(
+      final div = Div(
         key: targetKey,
         disabled: disabled && enabled,
         style: Style(
@@ -1278,10 +1276,10 @@ void main() {
         ),
       );
       return brightness == null
-          ? view
+          ? div
           : ThemeModeProvider(
               data: ThemeModeData(brightness: brightness),
-              child: view,
+              child: div,
             );
     }
 
@@ -2013,7 +2011,7 @@ void main() {
         expect(identical(r1.inheritedText, parent.inheritedText), isTrue);
 
         // 激活 hover：写入新 color，identical 断
-        final hoverState = (1 << ViewState.hovered.index);
+        final hoverState = (1 << DivState.hovered.index);
         final r2 = StyleResolver.resolve(
           style: const Style(onHover: Style(color: Color(0xFF00FF00))),
           parent: parent,
@@ -2060,7 +2058,7 @@ void main() {
       });
 
       test('selfVariant (hover) 覆盖 base', () {
-        final state = (1 << ViewState.hovered.index);
+        final state = (1 << DivState.hovered.index);
         final r = StyleResolver.resolve(
           style: const Style(
             color: Color(0xFF000000),
@@ -2085,7 +2083,7 @@ void main() {
       });
 
       test('disabled 优先级最高（在 selfVariants 内排最后）', () {
-        final state = ((1 << ViewState.hovered.index) | (1 << ViewState.disabled.index));
+        final state = ((1 << DivState.hovered.index) | (1 << DivState.disabled.index));
         final r = StyleResolver.resolve(
           style: const Style(
             color: Color(0xFF000000),
@@ -2102,8 +2100,8 @@ void main() {
         );
       });
 
-      test('多 selfVariant 同字段时按 ViewState 顺序，后者胜', () {
-        final state = ((1 << ViewState.hovered.index) | (1 << ViewState.focused.index));
+      test('多 selfVariant 同字段时按 DivState 顺序，后者胜', () {
+        final state = ((1 << DivState.hovered.index) | (1 << DivState.focused.index));
         final r = StyleResolver.resolve(
           style: const Style(
             color: Color(0xFF000000),
@@ -2165,7 +2163,7 @@ void main() {
         expect(off.inheritedText.color, const Color(0xFF0000FF));
 
         // hover 激活 → variant 值
-        final mask = (1 << ViewState.hovered.index);
+        final mask = (1 << DivState.hovered.index);
         final on = applyAndBuild(style: style, state: mask);
         expect(on.inheritedText.color, const Color(0xFFFF0000));
       });
@@ -2385,8 +2383,8 @@ void main() {
       final initial = tester.renderObjectList<RenderDiv>(leaves).toList();
       expect(initial, hasLength(60));
       for (var i = 0; i < 60; i++) {
-        final view = initial[i];
-        final color = view.committedResolvedStyle.box.bgColor;
+        final renderDiv = initial[i];
+        final color = renderDiv.committedResolvedStyle.box.bgColor;
         expect(color, i.isEven ? Color(0xFF4CAF50) : Color(0xFFF44336), reason: 'i=$i initial active=false');
       }
 
@@ -2394,8 +2392,8 @@ void main() {
       await tester.pumpWidget(build(active: true));
       final after = tester.renderObjectList<RenderDiv>(leaves).toList();
       for (var i = 0; i < 60; i++) {
-        final view = after[i];
-        final color = view.committedResolvedStyle.box.bgColor;
+        final renderDiv = after[i];
+        final color = renderDiv.committedResolvedStyle.box.bgColor;
         expect(color, i.isEven ? Color(0xFFF44336) : Color(0xFF4CAF50), reason: 'i=$i flipped active=true');
       }
     });
@@ -2419,8 +2417,8 @@ void main() {
       );
 
       await tester.pumpWidget(build(baseColor: Color(0xFFF44336)));
-      final view = tester.renderObject<RenderBox>(find.byType(Div));
-      hoverableRender = view as ElRenderBox;
+      final renderDiv = tester.renderObject<RenderBox>(find.byType(Div));
+      hoverableRender = renderDiv as ElRenderBox;
       // 触发 hover state
       hoverableRender.setHover(true);
       await tester.pump();
@@ -2449,10 +2447,9 @@ void main() {
   group('继承借用', () {
     Widget shell(Widget child) => ElTestApp(home: ElTestScaffold(body: child));
 
-    List<RenderDiv> allRenderViews(WidgetTester tester) =>
-        tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
+    List<RenderDiv> allRenderDivs(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
 
-    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
+    RenderDiv renderDivOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     group('T22 深链共享恢复', () {
       testWidgets('root color 翻转 → 4 层无声明子的 inheritedText 与 root identical，叶子色更新', (tester) async {
@@ -2488,14 +2485,14 @@ void main() {
 
         // 初始 attach 已让子从父借用同一份 inheritedText（root 无非继承字段
         // → fromInheritedParent 直接返回 parent 实例）。
-        final root0 = viewOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final root0 = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
         expect(
-          identical(viewOf(tester, l1Key).committedResolvedStyle.inheritedText, root0),
+          identical(renderDivOf(tester, l1Key).committedResolvedStyle.inheritedText, root0),
           isTrue,
           reason: 'attach 阶段 l1 应借用 root 的 inheritedText',
         );
         expect(
-          identical(viewOf(tester, leafKey).committedResolvedStyle.inheritedText, root0),
+          identical(renderDivOf(tester, leafKey).committedResolvedStyle.inheritedText, root0),
           isTrue,
           reason: 'attach 阶段 leaf 也应借用同一实例（identical 链保持到叶）',
         );
@@ -2504,12 +2501,12 @@ void main() {
         await tester.pumpWidget(build(const Color(0xffff0000)));
         await tester.pump();
 
-        final root1 = viewOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final root1 = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
         expect(root1.color, const Color(0xffff0000));
 
         // 5 层无声明子（l1..l4 + leaf）应全部借用 root1 的新 inheritedText。
         for (final k in const [l1Key, l2Key, l3Key, l4Key, leafKey]) {
-          final childText = viewOf(tester, k).committedResolvedStyle.inheritedText;
+          final childText = renderDivOf(tester, k).committedResolvedStyle.inheritedText;
           expect(identical(childText, root1), isTrue, reason: '$k 应借用 root 新 inheritedText（借用恢复）');
         }
       });
@@ -2539,16 +2536,16 @@ void main() {
         await tester.pumpWidget(build(const Color(0xffff0000)));
         await tester.pump();
 
-        final mid = viewOf(tester, midKey);
+        final mid = renderDivOf(tester, midKey);
         final midText = mid.committedResolvedStyle.inheritedText;
         expect(midText.color, const Color(0xffff0000), reason: 'mid 未声明 color → 拿新父 color');
         expect(midText.fontSize, 22, reason: 'mid 自有 fontSize=22 必须保留');
 
-        final rootText = viewOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final rootText = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
         expect(identical(midText, rootText), isFalse, reason: 'mid 声明 fontSize（不等父）→ 组 identity 断开、不能借用');
 
         // leaf 未声明任何继承字段 + mid 值形成新组 → leaf 应借用 mid 的新组
-        final leafText = viewOf(tester, leafKey).committedResolvedStyle.inheritedText;
+        final leafText = renderDivOf(tester, leafKey).committedResolvedStyle.inheritedText;
         expect(identical(leafText, midText), isTrue, reason: 'leaf 借用 mid → identical mid 新组（借用恢复沿 mid 继续）');
       });
     });
@@ -2574,9 +2571,9 @@ void main() {
         await tester.pumpWidget(build(const Color(0xff000000), 16));
         await tester.pump();
 
-        final child = viewOf(tester, childKey);
+        final child = renderDivOf(tester, childKey);
         final childText0 = child.committedResolvedStyle.inheritedText;
-        final rootText0 = viewOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final rootText0 = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
 
         // buffer flush 等值短路：identity 借用可能保住。
         expect(identical(childText0, rootText0), isTrue, reason: '子写 fontSize=16 与父等值 → flush 等值短路，identical 借用保留');
@@ -2614,7 +2611,7 @@ void main() {
         await tester.pumpWidget(build(const Color(0xff000000)));
         await tester.pump();
 
-        final child = viewOf(tester, childKey);
+        final child = renderDivOf(tester, childKey);
         final childText0 = child.committedResolvedStyle.inheritedText;
         expect(childText0.textDecorationLine, isNull, reason: '父 decoration 是非继承字段，子应保持 null / initial');
 
@@ -2646,8 +2643,8 @@ void main() {
         await tester.pumpWidget(build(TextDirection.rtl));
         await tester.pump();
 
-        final rootBox = viewOf(tester, rootKey).committedResolvedStyle.inheritedBox;
-        final childBox = viewOf(tester, childKey).committedResolvedStyle.inheritedBox;
+        final rootBox = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedBox;
+        final childBox = renderDivOf(tester, childKey).committedResolvedStyle.inheritedBox;
         expect(rootBox.direction, TextDirection.rtl);
         expect(identical(childBox, rootBox), isTrue, reason: 'inheritedBox 组借用恢复：子共享父新组实例');
       });
@@ -2669,7 +2666,7 @@ void main() {
         await tester.pumpWidget(build(const Color(0xff000000)));
         await tester.pump();
 
-        final child = viewOf(tester, childKey);
+        final child = renderDivOf(tester, childKey);
         final baselineLayout = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
 
         await tester.pumpWidget(build(const Color(0xffff0000)));
@@ -2744,9 +2741,9 @@ void main() {
       });
     });
 
-    test('allRenderViews 工具函数 sanity', () {
+    test('allRenderDivs 工具函数 sanity', () {
       // 只做形式引用，避免未使用 lint。
-      expect(allRenderViews, isNotNull);
+      expect(allRenderDivs, isNotNull);
     });
   });
 
@@ -2804,7 +2801,7 @@ void main() {
   });
 
   group('嵌套状态', () {
-    int stateOf(List<ViewState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
+    int stateOf(List<DivState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
     ResolvedStyle resolve(Style? style, {int? state, ResolvedStyle? parent}) {
       return StyleResolver.resolve(style: style, parent: parent, state: state ?? 0);
@@ -2823,7 +2820,7 @@ void main() {
               onTap: Style(bgColor: bgNested),
             ),
           ),
-          state: stateOf([ViewState.hovered]),
+          state: stateOf([DivState.hovered]),
         );
         expect(r.box.bgColor, bgHover, reason: '仅 hover 命中顶层 onHover.bgColor，嵌套 onTap 未激活');
       });
@@ -2838,7 +2835,7 @@ void main() {
             ),
             onTap: Style(bgColor: bgActive),
           ),
-          state: stateOf([ViewState.pressed]),
+          state: stateOf([DivState.pressed]),
         );
         expect(r.box.bgColor, bgActive, reason: '仅 active：顶层 onTap 生效，嵌套链因 hover 未激活被剪枝');
       });
@@ -2853,7 +2850,7 @@ void main() {
             ),
             onTap: Style(bgColor: bgActive),
           ),
-          state: stateOf([ViewState.hovered, ViewState.pressed]),
+          state: stateOf([DivState.hovered, DivState.pressed]),
         );
         expect(r.box.bgColor, bgNested, reason: 'hover+active 同时激活，链长 2 压过链长 1 顶层');
       });
@@ -2868,7 +2865,7 @@ void main() {
             onTap: Style(bgColor: topActive),
             onHover: Style(onTap: Style(bgColor: nested)),
           ),
-          state: stateOf([ViewState.hovered, ViewState.pressed]),
+          state: stateOf([DivState.hovered, DivState.pressed]),
         );
         expect(r.box.bgColor, nested, reason: '链长 2 特异性 > 顶层链长 1');
       });
@@ -2887,7 +2884,7 @@ void main() {
               onTap: Style(bgColor: darkActive),
             ),
           ),
-          state: stateOf([ViewState.dark, ViewState.hovered]),
+          state: stateOf([DivState.dark, DivState.hovered]),
         );
         expect(r.box.bgColor, darkHover);
       });
@@ -2901,7 +2898,7 @@ void main() {
               onTap: Style(bgColor: darkActive),
             ),
           ),
-          state: stateOf([ViewState.dark, ViewState.pressed]),
+          state: stateOf([DivState.dark, DivState.pressed]),
         );
         expect(r.box.bgColor, darkActive);
       });
@@ -2915,7 +2912,7 @@ void main() {
               onTap: Style(bgColor: darkActive),
             ),
           ),
-          state: stateOf([ViewState.dark, ViewState.hovered, ViewState.pressed]),
+          state: stateOf([DivState.dark, DivState.hovered, DivState.pressed]),
         );
         expect(r.box.bgColor, darkActive, reason: '同链长（都为 2），DFS pathOrder onHover 先、onTap 后 → active 胜出');
       });
@@ -2930,10 +2927,10 @@ void main() {
           ),
         );
         // dark+hover 缺 active
-        final a = resolve(style, state: stateOf([ViewState.dark, ViewState.hovered]));
+        final a = resolve(style, state: stateOf([DivState.dark, DivState.hovered]));
         expect(a.box.bgColor, isNull, reason: 'active 未激活 → 三层链剪枝');
         // 全齐
-        final b = resolve(style, state: stateOf([ViewState.dark, ViewState.hovered, ViewState.pressed]));
+        final b = resolve(style, state: stateOf([DivState.dark, DivState.hovered, DivState.pressed]));
         expect(b.box.bgColor, deep, reason: '三态齐活 → 链长 3 生效');
       });
     });
@@ -2947,7 +2944,7 @@ void main() {
             bgColor: Color(0xFF000000),
             onHover: Style(bgColor: Color(0xFFFF0000)),
           ),
-          state: stateOf([ViewState.hovered]),
+          state: stateOf([DivState.hovered]),
         );
         expect(active.box.bgColor, const Color(0xFFFF0000));
         final inactive = resolve(
@@ -2964,9 +2961,9 @@ void main() {
       test('单层变体仅在状态命中时进入级联', () {
         const s = Style(onHover: Style(bgColor: Color(0xFF111111)));
         // mask 至少包含 hover 位（顶层声明）
-        expect(StyleSpec.variantStatesMaskOf(s) & (1 << ViewState.hovered.index), isNot(0));
+        expect(StyleSpec.variantStatesMaskOf(s) & (1 << DivState.hovered.index), isNot(0));
         expect(StyleSpec.activeVariantsOf(s, 0), isEmpty);
-        expect(StyleSpec.activeVariantsOf(s, stateOf([ViewState.hovered])), [same(s.onHover)]);
+        expect(StyleSpec.activeVariantsOf(s, stateOf([DivState.hovered])), [same(s.onHover)]);
       });
 
       test('嵌套条件必须全部命中，mask 涵盖各层状态', () {
@@ -2976,10 +2973,10 @@ void main() {
           ),
         );
         final m = StyleSpec.variantStatesMaskOf(s);
-        expect(m & (1 << ViewState.dark.index), isNot(0));
-        expect(m & (1 << ViewState.hovered.index), isNot(0));
-        expect(m & (1 << ViewState.pressed.index), isNot(0));
-        expect(StyleSpec.activeVariantsOf(s, stateOf([ViewState.hovered, ViewState.pressed])), isEmpty);
+        expect(m & (1 << DivState.dark.index), isNot(0));
+        expect(m & (1 << DivState.hovered.index), isNot(0));
+        expect(m & (1 << DivState.pressed.index), isNot(0));
+        expect(StyleSpec.activeVariantsOf(s, stateOf([DivState.hovered, DivState.pressed])), isEmpty);
         expect(StyleSpec.activeVariantsOf(s, m), [
           same(s.onDark),
           same(s.onDark!.onHover),
@@ -3006,7 +3003,7 @@ void main() {
         final style = Style(onHover: hover, onTap: tap, onDark: dark);
         final active = StyleSpec.activeVariantsOf(
           style,
-          stateOf([ViewState.hovered, ViewState.pressed, ViewState.dark, ViewState.disabled]),
+          stateOf([DivState.hovered, DivState.pressed, DivState.dark, DivState.disabled]),
         );
         expect(active, [
           same(hover),
@@ -3026,83 +3023,83 @@ void main() {
   });
 
   group('响应式状态', () {
-    int bitFor(ViewState s) => 1 << s.index;
+    int bitFor(DivState s) => 1 << s.index;
 
-    // 断点命中位左移到 ViewState 的 xs..xl，与 Div 读取环境状态的换算一致。
+    // 断点命中位左移到 DivState 的 xs..xl，与 Div 读取环境状态的换算一致。
     int computeResponsiveBits(double width, [BreakpointData data = const BreakpointData()]) =>
-        data.match(width) << ViewState.xs.index;
+        data.match(width) << DivState.xs.index;
 
     group('断点命中位上界边界', () {
       test('宽度 0 —— 落在全部上界之内，xs..xl 全命中', () {
         final bits = computeResponsiveBits(0);
-        expect(bits & bitFor(ViewState.xs), isNonZero);
-        expect(bits & bitFor(ViewState.sm), isNonZero);
-        expect(bits & bitFor(ViewState.md), isNonZero);
-        expect(bits & bitFor(ViewState.lg), isNonZero);
-        expect(bits & bitFor(ViewState.xl), isNonZero);
+        expect(bits & bitFor(DivState.xs), isNonZero);
+        expect(bits & bitFor(DivState.sm), isNonZero);
+        expect(bits & bitFor(DivState.md), isNonZero);
+        expect(bits & bitFor(DivState.lg), isNonZero);
+        expect(bits & bitFor(DivState.xl), isNonZero);
       });
 
       test('320 恰在 xs 上界（<=）→ xs 仍命中', () {
         final bits = computeResponsiveBits(320);
-        expect(bits & bitFor(ViewState.xs), isNonZero);
-        expect(bits & bitFor(ViewState.sm), isNonZero);
+        expect(bits & bitFor(DivState.xs), isNonZero);
+        expect(bits & bitFor(DivState.sm), isNonZero);
       });
 
       test('321 恰过 xs=320 上界 → xs 掉档，sm..xl 命中', () {
         final bits = computeResponsiveBits(321);
-        expect(bits & bitFor(ViewState.xs), 0);
-        expect(bits & bitFor(ViewState.sm), isNonZero);
-        expect(bits & bitFor(ViewState.md), isNonZero);
-        expect(bits & bitFor(ViewState.lg), isNonZero);
-        expect(bits & bitFor(ViewState.xl), isNonZero);
+        expect(bits & bitFor(DivState.xs), 0);
+        expect(bits & bitFor(DivState.sm), isNonZero);
+        expect(bits & bitFor(DivState.md), isNonZero);
+        expect(bits & bitFor(DivState.lg), isNonZero);
+        expect(bits & bitFor(DivState.xl), isNonZero);
       });
 
       test('800 → md+lg+xl（不再是移动端）', () {
         final bits = computeResponsiveBits(800);
-        expect(bits & bitFor(ViewState.xs), 0);
-        expect(bits & bitFor(ViewState.sm), 0);
-        expect(bits & bitFor(ViewState.md), isNonZero);
-        expect(bits & bitFor(ViewState.lg), isNonZero);
-        expect(bits & bitFor(ViewState.xl), isNonZero);
+        expect(bits & bitFor(DivState.xs), 0);
+        expect(bits & bitFor(DivState.sm), 0);
+        expect(bits & bitFor(DivState.md), isNonZero);
+        expect(bits & bitFor(DivState.lg), isNonZero);
+        expect(bits & bitFor(DivState.xl), isNonZero);
       });
 
       test('1300 → lg+xl', () {
         final bits = computeResponsiveBits(1300);
-        expect(bits & bitFor(ViewState.md), 0);
-        expect(bits & bitFor(ViewState.lg), isNonZero);
-        expect(bits & bitFor(ViewState.xl), isNonZero);
+        expect(bits & bitFor(DivState.md), 0);
+        expect(bits & bitFor(DivState.lg), isNonZero);
+        expect(bits & bitFor(DivState.xl), isNonZero);
       });
 
       test('2200 —— 过 lg 上界、在 xl 上界内 → 仅 xl', () {
         final bits = computeResponsiveBits(2200);
-        expect(bits & bitFor(ViewState.lg), 0);
-        expect(bits & bitFor(ViewState.xl), isNonZero);
+        expect(bits & bitFor(DivState.lg), 0);
+        expect(bits & bitFor(DivState.xl), isNonZero);
       });
 
       test('3000 —— 超过 xl 上界 2560 → 全 5 档均为 false（超大布局）', () {
         final bits = computeResponsiveBits(3000);
-        expect(bits & bitFor(ViewState.xs), 0);
-        expect(bits & bitFor(ViewState.sm), 0);
-        expect(bits & bitFor(ViewState.md), 0);
-        expect(bits & bitFor(ViewState.lg), 0);
-        expect(bits & bitFor(ViewState.xl), 0);
+        expect(bits & bitFor(DivState.xs), 0);
+        expect(bits & bitFor(DivState.sm), 0);
+        expect(bits & bitFor(DivState.md), 0);
+        expect(bits & bitFor(DivState.lg), 0);
+        expect(bits & bitFor(DivState.xl), 0);
       });
 
       test('自定义断点覆盖 default（sm=700）→ 650 处于 sm 上界内', () {
         final bits = computeResponsiveBits(650, const BreakpointData(sm: 700));
         // 650 <= sm(700) → sm 位置位；650 > xs(320) → xs 位不置位。
-        expect(bits & bitFor(ViewState.sm), isNonZero);
-        expect(bits & bitFor(ViewState.xs), 0);
+        expect(bits & bitFor(DivState.sm), isNonZero);
+        expect(bits & bitFor(DivState.xs), 0);
       });
 
       test('自定义断点覆盖 default（sm=700）→ 720 过 sm 上界，sm 掉档', () {
         final bits = computeResponsiveBits(720, const BreakpointData(sm: 700));
-        expect(bits & bitFor(ViewState.sm), 0);
-        expect(bits & bitFor(ViewState.md), isNonZero);
+        expect(bits & bitFor(DivState.sm), 0);
+        expect(bits & bitFor(DivState.md), isNonZero);
       });
     });
 
-    int stateOf(List<ViewState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
+    int stateOf(List<DivState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
     ResolvedStyle resolve(Style? style, {int? state}) {
       return StyleResolver.resolve(style: style, parent: null, state: state ?? 0);
@@ -3120,7 +3117,7 @@ void main() {
             bgColor: bg,
             sm: Style(bgColor: bgSm),
           ),
-          state: stateOf([ViewState.sm, ViewState.md, ViewState.lg, ViewState.xl]),
+          state: stateOf([DivState.sm, DivState.md, DivState.lg, DivState.xl]),
         );
         expect(r.box.bgColor, bgSm);
       });
@@ -3132,7 +3129,7 @@ void main() {
             sm: Style(bgColor: bgSm),
             md: Style(bgColor: bgMd),
           ),
-          state: stateOf([ViewState.xs, ViewState.sm, ViewState.md, ViewState.lg, ViewState.xl]),
+          state: stateOf([DivState.xs, DivState.sm, DivState.md, DivState.lg, DivState.xl]),
         );
         expect(r.box.bgColor, bgMd, reason: '档序升序 emit，后写覆前');
       });
@@ -3143,7 +3140,7 @@ void main() {
             bgColor: bg,
             md: Style(bgColor: bgMd),
           ),
-          state: stateOf([ViewState.lg, ViewState.xl]),
+          state: stateOf([DivState.lg, DivState.xl]),
         );
         expect(r.box.bgColor, bg);
       });
@@ -3155,7 +3152,7 @@ void main() {
             md: Style(bgColor: bgMd),
             onHover: Style(bgColor: bgHover),
           ),
-          state: stateOf([ViewState.md, ViewState.lg, ViewState.xl, ViewState.hovered]),
+          state: stateOf([DivState.md, DivState.lg, DivState.xl, DivState.hovered]),
         );
         expect(r.box.bgColor, bgHover, reason: '交互变体优先级高于响应式');
       });
@@ -3170,7 +3167,7 @@ void main() {
               onHover: Style(bgColor: bgNested),
             ),
           ),
-          state: stateOf([ViewState.md, ViewState.lg, ViewState.xl, ViewState.hovered]),
+          state: stateOf([DivState.md, DivState.lg, DivState.xl, DivState.hovered]),
         );
         expect(r.box.bgColor, bgNested);
       });
@@ -3185,7 +3182,7 @@ void main() {
               onHover: Style(bgColor: bgNested),
             ),
           ),
-          state: stateOf([ViewState.md, ViewState.lg, ViewState.xl]),
+          state: stateOf([DivState.md, DivState.lg, DivState.xl]),
         );
         expect(r.box.bgColor, bgMd);
       });
@@ -3200,7 +3197,7 @@ void main() {
               md: Style(bgColor: bgNested),
             ),
           ),
-          state: stateOf([ViewState.md, ViewState.lg, ViewState.xl, ViewState.hovered]),
+          state: stateOf([DivState.md, DivState.lg, DivState.xl, DivState.hovered]),
         );
         expect(r.box.bgColor, bgNested);
       });
@@ -3325,8 +3322,8 @@ void main() {
         const style = Style(
           onHover: Style(width: 120, onTap: Style(color: Color(0xFFFF0000))),
         );
-        final hoverBits = 1 << ViewState.hovered.index;
-        final activeBits = 1 << ViewState.pressed.index;
+        final hoverBits = 1 << DivState.hovered.index;
+        final activeBits = 1 << DivState.pressed.index;
         final colorBit = FieldMask.bit(TransitionField.color.index);
         final widthBit = FieldMask.bit(TransitionField.width.index);
 
@@ -3353,12 +3350,12 @@ void main() {
 
     const transitionSlow = Transition.all();
 
-    int stateWith(List<ViewState> states) => states.fold(0, (bits, state) => bits | (1 << state.index));
+    int stateWith(List<DivState> states) => states.fold(0, (bits, state) => bits | (1 << state.index));
 
     ({CascadeTickResult result, StyleAnimationDriver driver}) tickWith({
       required Style style,
-      required List<ViewState> activeStates,
-      List<ViewState>? oldActiveStates,
+      required List<DivState> activeStates,
+      List<DivState>? oldActiveStates,
     }) {
       final oldCommitted = StyleResolver.resolve(
         style: style,
@@ -3385,10 +3382,10 @@ void main() {
     group('单个状态变体的 transitions 覆盖根 (7 状态全覆盖)', () {
       // 每个状态都构造同样的场景：根样式使用慢过渡，状态变体使用快过渡，
       // 命中变体时 bgColor red→blue 应立即生效（不启动动画）。
-      final cases = <(String, ViewState, Style Function())>[
+      final cases = <(String, DivState, Style Function())>[
         (
           'onHover',
-          ViewState.hovered,
+          DivState.hovered,
           () => const Style(
             bgColor: Color(0xFFFF0000),
             onHover: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
@@ -3397,7 +3394,7 @@ void main() {
         ),
         (
           'onTap',
-          ViewState.pressed,
+          DivState.pressed,
           () => const Style(
             bgColor: Color(0xFFFF0000),
             onTap: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
@@ -3406,7 +3403,7 @@ void main() {
         ),
         (
           'onFocus',
-          ViewState.focused,
+          DivState.focused,
           () => const Style(
             bgColor: Color(0xFFFF0000),
             onFocus: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
@@ -3415,7 +3412,7 @@ void main() {
         ),
         (
           'onFocusWithin',
-          ViewState.focusWithin,
+          DivState.focusWithin,
           () => const Style(
             bgColor: Color(0xFFFF0000),
             onFocusWithin: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
@@ -3424,7 +3421,7 @@ void main() {
         ),
         (
           'onDisabled',
-          ViewState.disabled,
+          DivState.disabled,
           () => const Style(
             bgColor: Color(0xFFFF0000),
             onDisabled: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
@@ -3433,7 +3430,7 @@ void main() {
         ),
         (
           'onFocusVisible',
-          ViewState.focusVisible,
+          DivState.focusVisible,
           () => const Style(
             bgColor: Color(0xFFFF0000),
             onFocusVisible: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
@@ -3442,7 +3439,7 @@ void main() {
         ),
         (
           'onDark',
-          ViewState.dark,
+          DivState.dark,
           () => const Style(
             bgColor: Color(0xFFFF0000),
             onDark: Style(bgColor: Color(0xFF0000FF), transition: [transitionFast]),
@@ -3470,13 +3467,13 @@ void main() {
           // 同样的 variant 但去掉 transitions，根仍是 slow（250ms）
           final style = Style(
             bgColor: red,
-            onHover: state == ViewState.hovered ? const Style(bgColor: Color(0xFF0000FF)) : null,
-            onTap: state == ViewState.pressed ? const Style(bgColor: Color(0xFF0000FF)) : null,
-            onFocus: state == ViewState.focused ? const Style(bgColor: Color(0xFF0000FF)) : null,
-            onFocusWithin: state == ViewState.focusWithin ? const Style(bgColor: Color(0xFF0000FF)) : null,
-            onDisabled: state == ViewState.disabled ? const Style(bgColor: Color(0xFF0000FF)) : null,
-            onFocusVisible: state == ViewState.focusVisible ? const Style(bgColor: Color(0xFF0000FF)) : null,
-            onDark: state == ViewState.dark ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onHover: state == DivState.hovered ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onTap: state == DivState.pressed ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onFocus: state == DivState.focused ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onFocusWithin: state == DivState.focusWithin ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onDisabled: state == DivState.disabled ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onFocusVisible: state == DivState.focusVisible ? const Style(bgColor: Color(0xFF0000FF)) : null,
+            onDark: state == DivState.dark ? const Style(bgColor: Color(0xFF0000FF)) : null,
             transition: const [transitionSlow],
           );
           final (:result, :driver) = tickWith(style: style, activeStates: [state]);
@@ -3512,7 +3509,7 @@ void main() {
           ),
           transition: const [transitionSlow],
         );
-        final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.hovered, ViewState.pressed]);
+        final (:result, :driver) = tickWith(style: style, activeStates: [DivState.hovered, DivState.pressed]);
         try {
           // active.bgColor=blue 是高优先级；transitions 也是 active 的（fast）→ 立即生效
           expect(result.changedMask.fields.toSet(), contains(TransitionField.bgColor));
@@ -3535,7 +3532,7 @@ void main() {
           ),
           transition: const [transitionSlow], // 根 slow
         );
-        final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.hovered, ViewState.pressed]);
+        final (:result, :driver) = tickWith(style: style, activeStates: [DivState.hovered, DivState.pressed]);
         try {
           // active 没声明 transitions → 不能跳过 active 直接走 base，应回退到次高优先级 hover.transitions
           expect(
@@ -3563,7 +3560,7 @@ void main() {
         );
         final (:result, :driver) = tickWith(
           style: style,
-          activeStates: [ViewState.hovered, ViewState.pressed, ViewState.disabled],
+          activeStates: [DivState.hovered, DivState.pressed, DivState.disabled],
         );
         try {
           expect(result.changedMask.fields.toSet(), contains(TransitionField.bgColor));
@@ -3582,7 +3579,7 @@ void main() {
           onTap: const Style(bgColor: Color(0xFF00FF00)),
           transition: const [transitionFast], // base 是 fast
         );
-        final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.hovered, ViewState.pressed]);
+        final (:result, :driver) = tickWith(style: style, activeStates: [DivState.hovered, DivState.pressed]);
         try {
           expect(
             result.changedMask.fields.toSet(),
@@ -3620,7 +3617,7 @@ void main() {
           bgColor: red,
           onTap: Style(bgColor: blue, transition: const [transitionFast]),
         );
-        final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.pressed]);
+        final (:result, :driver) = tickWith(style: style, activeStates: [DivState.pressed]);
         try {
           expect(result.changedMask.fields.toSet(), contains(TransitionField.bgColor));
           expect(driver.activeFields, isEmpty, reason: '0-duration short-circuit：不应启动 0 时长的 placeholder 动画');
@@ -3637,7 +3634,7 @@ void main() {
             transition: const [transitionSlow], // 250ms
           ),
         );
-        final (:result, :driver) = tickWith(style: style, activeStates: [ViewState.pressed]);
+        final (:result, :driver) = tickWith(style: style, activeStates: [DivState.pressed]);
         try {
           expect(driver.activeFields, contains(TransitionField.bgColor));
           expect(result.changedMask.fields.toSet(), isNot(contains(TransitionField.bgColor)));

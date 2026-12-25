@@ -2,7 +2,7 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../support/layout.dart';
-import 'support/view_test_api.dart';
+import 'support/div_test_api.dart';
 
 void main() {
   testWidgets('纯禁用样式直接使用视图状态，不创建事件派发器', (tester) async {
@@ -25,18 +25,18 @@ void main() {
     await tester.pumpWidget(tree(true));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
-    expect(render.internalStateHas(ViewState.selected), isTrue);
+    expect(render.internalStateHas(DivState.selected), isTrue);
     expect(EventDispatcher.of(render), isNull);
 
     await tester.pumpWidget(tree(false));
     expect(tester.renderObject(find.byKey(key)), same(render));
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF000000));
-    expect(render.internalStateHas(ViewState.selected), isTrue);
+    expect(render.internalStateHas(DivState.selected), isTrue);
     expect(EventDispatcher.of(render), isNull);
   });
 
   testWidgets('移除事件配置不会解除视图禁用或退出禁用样式', (tester) async {
-    const key = ValueKey('disabled-view');
+    const key = ValueKey('disabled-div');
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,

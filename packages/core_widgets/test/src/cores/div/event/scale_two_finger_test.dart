@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 void main() {
   setUp(EventDispatcher.debugReset);

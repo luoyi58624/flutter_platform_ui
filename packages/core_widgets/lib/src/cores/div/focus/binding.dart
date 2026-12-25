@@ -4,17 +4,17 @@ part of '../element/element.dart';
 extension _FocusSources on DivElement {
   /// 样式里出现 onFocus / onFocusVisible：这是要被聚焦的节点，而不是只给后代
   /// 高亮的壳。
-  static final int _focusableVariantMask = (1 << ViewState.focused.index) | (1 << ViewState.focusVisible.index);
+  static final int _focusableVariantMask = (1 << DivState.focused.index) | (1 << DivState.focusVisible.index);
 
   /// onFocusWithin：只要记录“自身或后代持焦”，不参与指针认领。
-  static final int _focusVariantMask = _focusableVariantMask | (1 << ViewState.focusWithin.index);
+  static final int _focusVariantMask = _focusableVariantMask | (1 << DivState.focusWithin.index);
 
   /// 需要焦点对象的来源：自动聚焦、显式节点、样式焦点变体（含嵌套在 onDark 等变体内的
   /// 声明，用 mask 判定）、可点且可键盘激活的控件。都没有时不创建。
   bool get _needsFocus =>
-      _view.autofocus ||
-      _view.focusNode != null ||
-      (StyleSpec.variantStatesMaskOf(_view.style) & _focusVariantMask) != 0 ||
+      _div.autofocus ||
+      _div.focusNode != null ||
+      (StyleSpec.variantStatesMaskOf(_div.style) & _focusVariantMask) != 0 ||
       _isKeyboardControl;
 
   /// 该节点是否要被用户聚焦（可点击认领、暴露语义）。
@@ -22,14 +22,14 @@ extension _FocusSources on DivElement {
   /// 只看自动聚焦、显式节点、onFocus / onFocusVisible 变体和键盘控件：只有 onFocusWithin
   /// 变体的壳节点只做“后代持焦”的高亮，不制造聚焦落点。
   bool get _interactiveFocus =>
-      _view.autofocus ||
-      _view.focusNode != null ||
-      (StyleSpec.variantStatesMaskOf(_view.style) & _focusableVariantMask) != 0 ||
+      _div.autofocus ||
+      _div.focusNode != null ||
+      (StyleSpec.variantStatesMaskOf(_div.style) & _focusableVariantMask) != 0 ||
       _isKeyboardControl;
 
   /// 可点击且启用键盘激活的控件参与焦点遍历。监听冒泡的按键不创建额外焦点。
   bool get _isKeyboardControl {
-    final event = _view.event;
+    final event = _div.event;
     return event != null && event.onTap != null && event.keyboardActivation != .none;
   }
 
@@ -39,14 +39,14 @@ extension _FocusSources on DivElement {
     if (!_needsFocus) {
       if (focus == null) return;
       focus.dispose();
-      _renderView.setFocusSemantics(includeSemantics: false, focusable: false);
+      renderDiv.setFocusSemantics(includeSemantics: false, focusable: false);
       return;
     }
-    final desired = _view.focusNode;
+    final desired = _div.focusNode;
     // 三种替换场景：首次创建、调用方换节点、调用方摘掉节点回落到内部节点。
     if (focus == null || (desired != null && !identical(desired, focus.node)) || (desired == null && !focus.ownsNode)) {
       focus?.dispose();
-      focus = _focus = _ViewFocus(this, desired);
+      focus = _focus = _DivFocus(this, desired);
       focus.sync(nodeChanged: true);
     } else {
       focus.sync(nodeChanged: false);
@@ -58,10 +58,10 @@ extension _FocusSources on DivElement {
   void _syncAutofocus() {
     final focus = _focus;
     if (_didAutofocus ||
-        !_view.autofocus ||
+        !_div.autofocus ||
         focus == null ||
         !_isActiveInTree ||
-        _renderView.disabled ||
+        renderDiv.disabled ||
         !focus.node.canRequestFocus) {
       return;
     }
@@ -113,8 +113,8 @@ extension _FocusSources on DivElement {
 ///
 /// 生命周期等于一个焦点节点的挂接期：视图声明焦点来源时创建，换节点时整体更换，
 /// 来源撤掉或卸载时释放，因此没有焦点来源的视图不持有任何焦点状态。
-final class _ViewFocus implements EventFocusTarget {
-  _ViewFocus(this.element, FocusNode? external)
+final class _DivFocus implements EventFocusTarget {
+  _DivFocus(this.element, FocusNode? external)
     : node = external ?? FocusNode(debugLabel: 'Div'),
       ownsNode = external == null {
     assert(() {
@@ -148,7 +148,7 @@ final class _ViewFocus implements EventFocusTarget {
   bool get _ringOn => _ringBucket != null;
 
   /// 外部节点的禁用兜底状态：禁用时压住 canRequestFocus，恢复时写回原值。
-  bool _disabledByView = false;
+  bool _disabledByDiv = false;
   bool _canRequestFocusBeforeDisable = false;
 
   /// 当前是否接受指针聚焦：可聚焦且未禁用，随声明同步。
@@ -164,7 +164,7 @@ final class _ViewFocus implements EventFocusTarget {
   static Duration? _pointerDownTime;
   static bool _pointerDownClaimed = false;
 
-  RenderDiv get _render => element._renderView;
+  RenderDiv get _render => element.renderDiv;
 
   /// 把视图当前的声明同步到节点与渲染层；[nodeChanged] 表示节点刚换过身份。
   void sync({required bool nodeChanged}) {
@@ -205,12 +205,12 @@ final class _ViewFocus implements EventFocusTarget {
         ..descendantsAreTraversable = !disabled;
       return;
     }
-    if (disabled && !_disabledByView) {
-      _disabledByView = true;
+    if (disabled && !_disabledByDiv) {
+      _disabledByDiv = true;
       _canRequestFocusBeforeDisable = node.canRequestFocus;
       node.canRequestFocus = false;
-    } else if (!disabled && _disabledByView) {
-      _disabledByView = false;
+    } else if (!disabled && _disabledByDiv) {
+      _disabledByDiv = false;
       if (_canRequestFocusBeforeDisable) node.canRequestFocus = true;
       _canRequestFocusBeforeDisable = false;
     }
@@ -450,9 +450,9 @@ final class _ViewFocus implements EventFocusTarget {
     _restoreKeyEventHandler();
     node.removeListener(_handleFocusChange);
     _attachment.detach();
-    if (!ownsNode && _disabledByView) {
+    if (!ownsNode && _disabledByDiv) {
       // 禁用只临时借用外部节点的焦点资格；卸载后也要归还，不能让下个宿主继承禁用。
-      _disabledByView = false;
+      _disabledByDiv = false;
       node.canRequestFocus = _canRequestFocusBeforeDisable;
       _canRequestFocusBeforeDisable = false;
     }

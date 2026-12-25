@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 
 Widget _alignedScaffoldApp(Widget child) => ElTestApp(
   home: ElTestScaffold(
@@ -47,7 +47,7 @@ void main() {
       ),
     );
 
-    RenderDiv viewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
+    RenderDiv renderDivOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     Future<void> pumpExample(WidgetTester tester, Widget child) async {
       await tester.pumpWidget(shell(child));
@@ -55,7 +55,7 @@ void main() {
     }
 
     Future<void> hover(WidgetTester tester, Key key) async {
-      viewOf(tester, key).setHover(true);
+      renderDivOf(tester, key).setHover(true);
       await tester.pump();
     }
 
@@ -87,7 +87,7 @@ void main() {
           ),
         );
 
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         expect(render.size, const Size(150, 48));
         expect(render.committedResolvedStyle.box.width, const Dimension.pixels(150));
         expect(render.committedResolvedStyle.box.padding, const EdgeInsets.symmetric(horizontal: 14));
@@ -119,7 +119,7 @@ void main() {
           ),
         );
 
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         expect(render.size, const Size(400, 48), reason: 'alignment: center makes auto width fill the available width');
         expect(render.committedResolvedStyle.box.width, isNull);
 
@@ -147,7 +147,7 @@ void main() {
           ),
         );
 
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         expect(render.size, const Size(200, 48));
         expect(render.committedResolvedStyle.box.width, const Dimension.percent(50));
 
@@ -175,7 +175,7 @@ void main() {
           ),
         );
 
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         expect(render.size, const Size(100, 48));
         expect(render.boxOrigin, Offset.zero);
         expect(hit(render, const Offset(1, 1)), isTrue);
@@ -205,7 +205,7 @@ void main() {
           ),
         );
 
-        final render = viewOf(tester, key);
+        final render = renderDivOf(tester, key);
         expect(
           render.size,
           const Size(400, 600),
@@ -273,20 +273,23 @@ void main() {
           await hover(tester, key);
         }
 
-        expect(viewOf(tester, scaleKey).committedResolvedStyle.box.transform, const Transform.scale(1.2));
-        expect(viewOf(tester, scaleXKey).committedResolvedStyle.box.transform, const Transform.scaleX(1.35));
-        expect(viewOf(tester, rotateKey).committedResolvedStyle.box.transform, Transform.rotate(math.pi / 12));
-        expect(viewOf(tester, rotateOriginKey).committedResolvedStyle.box.transform!.origin, Alignment.topLeft);
-        expect(viewOf(tester, translateKey).committedResolvedStyle.box.transform, const Transform.translate(12, -8));
-        expect(viewOf(tester, opacityKey).committedResolvedStyle.box.opacity, 0.4);
+        expect(renderDivOf(tester, scaleKey).committedResolvedStyle.box.transform, const Transform.scale(1.2));
+        expect(renderDivOf(tester, scaleXKey).committedResolvedStyle.box.transform, const Transform.scaleX(1.35));
+        expect(renderDivOf(tester, rotateKey).committedResolvedStyle.box.transform, Transform.rotate(math.pi / 12));
+        expect(renderDivOf(tester, rotateOriginKey).committedResolvedStyle.box.transform!.origin, Alignment.topLeft);
         expect(
-          (viewOf(tester, elevateKey).committedResolvedStyle.box.boxShadow as List<flutter.BoxShadow>)
+          renderDivOf(tester, translateKey).committedResolvedStyle.box.transform,
+          const Transform.translate(12, -8),
+        );
+        expect(renderDivOf(tester, opacityKey).committedResolvedStyle.box.opacity, 0.4);
+        expect(
+          (renderDivOf(tester, elevateKey).committedResolvedStyle.box.boxShadow as List<flutter.BoxShadow>)
               .single
               .blurRadius,
           24,
         );
-        expect(viewOf(tester, aspectKey).committedResolvedStyle.box.aspectRatio, 2.0);
-        expect(viewOf(tester, skewKey).committedResolvedStyle.box.transform, Transform.skewX(math.pi / 18));
+        expect(renderDivOf(tester, aspectKey).committedResolvedStyle.box.aspectRatio, 2.0);
+        expect(renderDivOf(tester, skewKey).committedResolvedStyle.box.transform, Transform.skewX(math.pi / 18));
       });
     });
   });
@@ -1481,7 +1484,7 @@ void main() {
   group('布局参考约束', () {
     TestWidgetsFlutterBinding.ensureInitialized();
 
-    RenderDiv renderViewOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
+    RenderDiv renderDivOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     testWidgets('链上无提供者时百分比退回 auto：UnconstrainedBox 直接包 100% 宽 Div', (tester) async {
       const targetKey = ValueKey('no-reference');
@@ -1504,7 +1507,7 @@ void main() {
 
       // 根 RenderView 不是 LayoutReferenceBox 提供者，UnconstrainedBox 又把
       // width 约束打成 ∞ → percent 折回 null → 退 auto，宽 = 内容宽（含 padding）。
-      final render = renderViewOf(tester, targetKey);
+      final render = renderDivOf(tester, targetKey);
       expect(render.size.width, 80.0);
     });
   });

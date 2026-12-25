@@ -15,7 +15,7 @@
 
 ## Cascade precedence
 
-- [ViewState](state/state.dart) uses integer bits for conditions. [FieldMask](internal/bit_mask.dart) uses two 30-bit segments indexed by `TransitionField` for properties. Keep the two index spaces separate. `StyleSpec.of` caches non-null declarations and `declaredMask` by object identity via `Expando`. Treat declarations and nested collections as immutable.
+- [DivState](state/state.dart) uses integer bits for conditions. [FieldMask](internal/bit_mask.dart) uses two 30-bit segments indexed by `TransitionField` for properties. Keep the two index spaces separate. `StyleSpec.of` caches non-null declarations and `declaredMask` by object identity via `Expando`. Treat declarations and nested collections as immutable.
 - `_scan` flattens the variant tree breadth first. A path matches when `(stateBits & conditions) == conditions`. Apply base first, then every matching branch. Later writes win per field. Deeper branches follow all shallower ones. Within a depth preserve parent order, then `selfVariantEntries` order.
 - **Sibling order, low to high.** `xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`. A matching `onHover.onTap` can override a top-level `onDisabled` for a shared field. The disabled input gate still applies. Environment subscriptions cover only referenced dark and [breakpoint](environment/breakpoint.dart) states, including nested ones. Multiple breakpoint bits can match.
 - **Special declarations.** `transition` and `animation` each take the last non-null list as a whole. `[]` clears that list. For a field, the last covering transition wins. `vars` merge by key. `onSelection` and `starting` have separate consumers. `validateConfiguration` rejects `options` and `textOptions` anywhere except the base, including nested states, breakpoints, selection, starting and keyframes.
@@ -55,7 +55,7 @@
 
 | Read | Subscription |
 | --- | --- |
-| State getters | `ViewStateSource` unions requested bits per reader within a frame. The first read in a later frame resets that reader's mask. Notify on intersecting bit changes. |
+| State getters | `DivStateSource` unions requested bits per reader within a frame. The first read in a later frame resets that reader's mask. Notify on intersecting bit changes. |
 | `getVar<T>(key)` | [VarsBuildDependents](state/vars_dependents.dart) tracks keys even for missing or mistyped values. Deferred notifications compare against the original baseline. Clear collected keys before a source-driven rebuild so reads can collect them again. |
 | `textStyle` | Committed inherited text plus local `textOptions`. Watch both inputs. |
 | `selectionStyle` | Walk logical ancestors for foreground and background independently. Subscribe to the hosts visited during lookup. |

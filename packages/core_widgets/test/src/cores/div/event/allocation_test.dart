@@ -18,12 +18,12 @@ void main() {
   for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
     testWidgets('仅 onTap 挂载与点击不分配无关状态：$kind', (tester) async {
       final counts = <int>[];
-      Div view() => Div(
+      Div buildDiv() => Div(
         style: eventTestDefaultStyle,
         event: Event(onTap: (event) => counts.add(event.tapCount)),
       );
 
-      await pumpEventView(tester, view());
+      await pumpEventDiv(tester, buildDiv());
       final render = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventDispatcher.of(render)!;
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, 1);
@@ -45,7 +45,7 @@ void main() {
       expect(dispatcher.debugRetainedStates, isEmpty);
       _expectNoOptionalAllocations();
 
-      await pumpEventView(tester, view());
+      await pumpEventDiv(tester, buildDiv());
       expect(EventDispatcher.of(tester.renderObject<RenderBox>(find.byType(Div))), same(dispatcher));
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, 1);
       expect(BenchmarkProbe.eventPressStateInstantiateCount, 1);
@@ -160,7 +160,7 @@ void main() {
     final node = FocusNode();
     addTearDown(node.dispose);
     final calls = <String>[];
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         focusNode: node,
@@ -189,7 +189,7 @@ void main() {
     final node = FocusNode();
     addTearDown(node.dispose);
     var taps = 0;
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         focusNode: node,
@@ -214,7 +214,7 @@ void main() {
     expect(taps, 1);
     expect(dispatcher.isTapPressed, isFalse);
 
-    await pumpEventView(
+    await pumpEventDiv(
       tester,
       Div(
         style: eventTestDefaultStyle,

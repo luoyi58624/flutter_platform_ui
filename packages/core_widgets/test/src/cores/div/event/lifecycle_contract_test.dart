@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
-import '../support/view_test_api.dart';
+import '../support/div_test_api.dart';
 import '../support/widget_test_host.dart';
 
 void main() {
@@ -14,20 +14,20 @@ void main() {
 
   group('Div wires event to render dispatcher', () {
     testWidgets('without event the dispatcher is not allocated', (tester) async {
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle));
       final box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
     });
 
     testWidgets('with event the dispatcher holds the reference', (tester) async {
       final event = Event(onTap: (_) {});
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle, event: event));
       final box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box)!.event, same(event));
     });
 
     testWidgets('event=null in rebuild releases dispatcher', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -36,7 +36,7 @@ void main() {
       );
       var box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNotNull);
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle));
       box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
     });
@@ -45,12 +45,12 @@ void main() {
       var taps = 0;
       final event = Event(onTap: (_) => taps++);
 
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle, event: event));
       await tester.tap(find.byType(Div));
       await tester.pump();
       expect(taps, 1);
 
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event.copyWith(onTap: null)));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle, event: event.copyWith(onTap: null)));
       await tester.tap(find.byType(Div));
       await tester.pump();
 
@@ -58,7 +58,7 @@ void main() {
     });
 
     testWidgets('removing state variants releases idle dispatcher', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         const Div(
           style: Style(width: 100, height: 100, onTap: Style(bgColor: Color(0xFFFF0000))),
@@ -67,7 +67,7 @@ void main() {
       var box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNotNull);
 
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle));
 
       box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
@@ -76,7 +76,7 @@ void main() {
     testWidgets('removing focus-only entry releases idle dispatcher', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);
-      await pumpEventView(tester, Div(style: const Style(width: 100, height: 100), focusNode: node));
+      await pumpEventDiv(tester, Div(style: const Style(width: 100, height: 100), focusNode: node));
       var box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
 
@@ -86,14 +86,14 @@ void main() {
       box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNotNull);
 
-      await pumpEventView(tester, const Div(style: Style(width: 100, height: 100)));
+      await pumpEventDiv(tester, const Div(style: Style(width: 100, height: 100)));
 
       box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventDispatcher.of(box), isNull);
     });
 
     testWidgets('unmounting widget disposes dispatcher', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -109,10 +109,10 @@ void main() {
   group('Style and event independence', () {
     testWidgets('updating style preserves dispatcher and event', (tester) async {
       final event = Event(onTap: (_) {});
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle, event: event));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle, event: event));
       var box = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventDispatcher.of(box);
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: const Style(width: 200, height: 100, bgColor: Color(0xFF0000FF)),
@@ -140,7 +140,7 @@ void main() {
       const plainStyle = Style(width: 100, height: 100, bgColor: plainColor);
 
       var useHoverStyle = true;
-      late StateSetter setViewState;
+      late StateSetter setDivState;
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
@@ -148,7 +148,7 @@ void main() {
             alignment: Alignment.topLeft,
             child: StatefulBuilder(
               builder: (context, setState) {
-                setViewState = setState;
+                setDivState = setState;
                 return Div(style: useHoverStyle ? hoverStyle : plainStyle);
               },
             ),
@@ -166,12 +166,12 @@ void main() {
       await tester.pump();
       expect(bgColor(), hoverColor);
 
-      setViewState(() => useHoverStyle = false);
+      setDivState(() => useHoverStyle = false);
       await tester.pump();
       expect(bgColor(), plainColor);
       await mouse.moveTo(const Offset(500, 500));
       await tester.pump();
-      setViewState(() => useHoverStyle = true);
+      setDivState(() => useHoverStyle = true);
       await tester.pump();
       expect(bgColor(), idleColor, reason: '移除 hover 变体时必须同步清掉旧状态');
     });
@@ -269,7 +269,7 @@ void main() {
 
   group('Lazy lifecycle', () {
     testWidgets('updating event keeps the same dispatcher instance', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -278,7 +278,7 @@ void main() {
       );
       var box = tester.renderObject<RenderBox>(find.byType(Div));
       final first = EventDispatcher.of(box);
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -291,7 +291,7 @@ void main() {
 
     testWidgets('removing tap handler stops tap firing', (tester) async {
       var taps = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -302,7 +302,7 @@ void main() {
       await tester.pump();
       expect(taps, 1);
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -316,7 +316,7 @@ void main() {
 
     testWidgets('removing drag handlers stops drag firing', (tester) async {
       var starts = 0;
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -327,7 +327,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(starts, 1);
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -343,7 +343,7 @@ void main() {
       var oldTaps = 0;
       var newTaps = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -354,7 +354,7 @@ void main() {
       await tester.pump();
       expect(oldTaps, 0);
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -372,7 +372,7 @@ void main() {
       void tap(EventDetails event) => taps++;
       void doubleTap(EventDetails event) {}
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -383,7 +383,7 @@ void main() {
       await tester.pump();
       expect(taps, 0);
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -400,7 +400,7 @@ void main() {
       void oldTap(EventDetails event) {}
       void newTap(EventDetails event) {}
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -410,7 +410,7 @@ void main() {
       await tester.tap(find.byType(Div));
       await tester.pump(const Duration(milliseconds: 40));
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -428,7 +428,7 @@ void main() {
     testWidgets('structural event replacement resets consecutive tap window', (tester) async {
       var doubleTaps = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -439,7 +439,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 40));
 
       // onTapDown 从无到有 → shape 变化 → 结构替换丢弃离散 pending（连击窗口）。
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -455,7 +455,7 @@ void main() {
     testWidgets('drag-only event replacement keeps consecutive tap window', (tester) async {
       var doubleTaps = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -465,7 +465,7 @@ void main() {
       await tester.tap(find.byType(Div));
       await tester.pump(const Duration(milliseconds: 40));
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -664,7 +664,7 @@ void main() {
     testWidgets('removing event cancels pending deferred tap', (tester) async {
       var taps = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -675,7 +675,7 @@ void main() {
       await tester.pump();
       expect(taps, 0);
 
-      await pumpEventView(tester, Div(style: eventTestDefaultStyle));
+      await pumpEventDiv(tester, Div(style: eventTestDefaultStyle));
       await tester.pump(const Duration(milliseconds: 350));
 
       expect(taps, 0);
@@ -901,7 +901,7 @@ void main() {
 
   group('Div interaction-state wiring', () {
     testWidgets('onTap style alone participates in hit testing', (tester) async {
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         const Div(
           style: Style(
@@ -1001,7 +1001,7 @@ void main() {
       addTearDown(node.dispose);
       var focusCount = 0;
 
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
@@ -1082,7 +1082,7 @@ void main() {
 
     testWidgets('仅监听点击的祖先不阻止后代开始拖拽', (tester) async {
       final phases = <String>[];
-      await pumpEventView(
+      await pumpEventDiv(
         tester,
         Div(
           key: ValueKey('outer'),

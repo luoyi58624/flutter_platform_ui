@@ -59,7 +59,7 @@ class _TextItemState extends State<_TextItem> {
   @override
   Widget build(BuildContext context) {
     widget.trace.builds++;
-    return _TextView(widget.trace, height: widget.fixedHeight ? 80 : null);
+    return _TextDiv(widget.trace, height: widget.fixedHeight ? 80 : null);
   }
 
   @override
@@ -70,8 +70,8 @@ class _TextItemState extends State<_TextItem> {
   }
 }
 
-class _TextView extends Div {
-  _TextView(this.trace, {double? height})
+class _TextDiv extends Div {
+  _TextDiv(this.trace, {double? height})
     : super(
         key: trace.key,
         child: trace.text,
