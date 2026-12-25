@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart';
-import 'package:base_ui/src/cores/selection/core/session.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 class _Backend implements SelectionBackend {
   final geometry = ValueNotifier<SelectionEndpointsInfo?>(null);

@@ -1,7 +1,6 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
@@ -38,7 +37,10 @@ void main() {
     await tester.pump();
     final other = find.byWidgetPredicate((w) => w is Tag && w.label == '摄影');
     expect(tester.state<TagState>(other).disabled, isTrue);
-    final close = find.descendant(of: find.byType(Tag), matching: find.byType(Button));
+    final close = find.descendant(
+      of: find.byType(Tag),
+      matching: find.byWidgetPredicate((w) => w is Div && w.child == '×'),
+    );
     await tester.tap(close.first);
     await tester.pumpAndSettle();
     expect(label('杭州'), findsNothing);

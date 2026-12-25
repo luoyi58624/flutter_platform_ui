@@ -1,16 +1,9 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/ui.dart';
 import '../../cores/div/support/el_test_app.dart';
-
-class _MenuPreset extends Components {
-  @override
-  MenuStyleBuilder get menuStyleBuilder =>
-      (_) => const MenuStyle(style: Style(bgColor: Color(0xff331144), width: 180));
-}
 
 void main() {
   Widget host(Widget child) => ElTestApp(
@@ -18,23 +11,21 @@ void main() {
   );
   Finder root(String name) => find.byWidgetPredicate((w) => w is Div && w.key == ValueKey<Object>(name));
 
-  testWidgets('顶层菜单沿用核心菜单预设，菜单栏与分支样式按层覆盖', (tester) async {
+  testWidgets('顶层菜单显式合并预设，菜单栏与分支样式按层覆盖', (tester) async {
     final key = GlobalKey<MenuBarState>();
     await tester.pumpWidget(
       host(
-        ComponentProvider(
-          components: _MenuPreset(),
-          child: MenuBar(
-            key: key,
-            menuStyle: const MenuStyle(style: Style(width: 200, minHeight: 52)),
-            items: [
-              MenuItem(
-                title: '文件',
-                submenuStyle: const MenuStyle(style: Style(width: 220)),
-                children: [MenuItem(title: '保存')],
-              ),
-            ],
-          ),
+        MenuBar(
+          key: key,
+          menuStyle: const MenuStyle(style: Style(bgColor: Color(0xff331144), width: 180))
+              .merge(const MenuStyle(style: Style(width: 200, minHeight: 52))),
+          items: [
+            MenuItem(
+              title: '文件',
+              submenuStyle: const MenuStyle(style: Style(width: 220)),
+              children: [MenuItem(title: '保存')],
+            ),
+          ],
         ),
       ),
     );

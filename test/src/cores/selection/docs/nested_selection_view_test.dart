@@ -1,11 +1,10 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionIsland, selectionParticipantOf;
-import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 import '../support/overlay.dart';
 import '../support/selection.dart';
@@ -34,11 +33,12 @@ const _innerKey = Key('inner-text');
 const _outerBottomKey = Key('outer-bottom-text');
 const _deepKey = Key('deep-text');
 
-class _InnerComponents extends Components {
+class _InnerComponents extends FeedbackProbe {
   const _InnerComponents();
 
   @override
-  MenuStyleBuilder get menuStyleBuilder => (_) => const MenuStyle(shortcutGap: 31);
+  MenuStyleBuilder get menuStyleBuilder =>
+      (_) => const MenuStyle(shortcutGap: 31);
 }
 
 /// 外层（全局）+ 内层（组件自带）双包裹结构。
@@ -479,7 +479,7 @@ void main() {
         _nested(
           outer: outer,
           inner: inner,
-          wrapInner: (child) => ComponentProvider(components: const _InnerComponents(), child: child),
+          wrapInner: (child) => ProbeScope(components: const _InnerComponents(), child: child),
         ),
       ),
     );
@@ -499,7 +499,7 @@ void main() {
     outer.selectAll();
     await tester.pump();
     await mouseSecondaryClick(tester, tester.getCenter(find.byKey(_outerTopKey)));
-    expect(tester.widget<Menu>(find.byType(Menu)).style, MenuStyle.defaultDesktopStyle);
+    expect(tester.widget<Menu>(find.byType(Menu)).style, MaterialMenuStyle.desktop);
     await _pressCommand(tester, LogicalKeyboardKey.keyA);
     expect(find.byType(Menu), findsNothing);
     expect(outer.text, 'alpha one\nbravo two\ncharlie three');

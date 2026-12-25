@@ -1,5 +1,4 @@
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:core_widgets/testing.dart';
 
 // 选区覆盖文本背景（CSS highlight painting 对齐）—— 集成侧。
 //
@@ -12,7 +11,8 @@ import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
 // overlay 样式剥背景与选中字色一并验证。
 import 'dart:ui' as ui;
 
-import 'package:base_ui/base_ui.dart';
+import '../../../../support/ui.dart';
+
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 

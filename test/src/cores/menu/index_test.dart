@@ -1,14 +1,8 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-class _MenuComponents extends Components {
-  const _MenuComponents(this.isDesktop);
-
-  @override
-  final bool isDesktop;
-}
+import '../../../support/ui.dart';
 
 void main() {
   Widget host(Widget child) => WidgetsApp(
@@ -27,17 +21,15 @@ void main() {
     for (final desktop in [true, false]) {
       await tester.pumpWidget(
         host(
-          ComponentProvider(
-            components: _MenuComponents(desktop),
-            child: Menu(
-              items: [
-                MenuItem(
-                  title: '文件',
-                  children: [MenuItem(title: '保存')],
-                ),
-              ],
-              itemBuilder: (_, _, row) => RepaintBoundary(child: row),
-            ),
+          Menu(
+            desktop: desktop,
+            items: [
+              MenuItem(
+                title: '文件',
+                children: [MenuItem(title: '保存')],
+              ),
+            ],
+            itemBuilder: (_, _, row) => RepaintBoundary(child: row),
           ),
         ),
       );
@@ -55,20 +47,18 @@ void main() {
   testWidgets('触屏菜单首尾留白不改变分割线厚度，仅指定颜色时仍有一像素线高', (tester) async {
     await tester.pumpWidget(
       host(
-        ComponentProvider(
-          components: _MenuComponents(false),
-          child: Menu(
-            style: MenuStyle(
-              style: Style(width: 120, padding: EdgeInsets.only(top: 4, bottom: 6)),
-              itemStyle: Style(height: 42),
-              dividerStyle: Style(bgColor: Color(0xff123456)),
-            ),
-            items: [
-              MenuItem.divider(),
-              MenuItem(title: '复制'),
-              MenuItem.divider(),
-            ],
+        Menu(
+          desktop: false,
+          style: MenuStyle(
+            style: Style(width: 120, padding: EdgeInsets.only(top: 4, bottom: 6)),
+            itemStyle: Style(height: 42),
+            dividerStyle: Style(bgColor: Color(0xff123456)),
           ),
+          items: [
+            MenuItem.divider(),
+            MenuItem(title: '复制'),
+            MenuItem.divider(),
+          ],
         ),
       ),
     );
@@ -102,7 +92,8 @@ void main() {
   });
 
   testWidgets('切到触屏时取消桌面端尚未到期的悬停展开', (tester) async {
-    const menu = Menu(
+    Menu menu(bool desktop) => Menu(
+      desktop: desktop,
       items: [
         MenuItem(
           title: '更多',
@@ -110,7 +101,7 @@ void main() {
         ),
       ],
     );
-    Widget page(bool desktop) => host(ComponentProvider(components: _MenuComponents(desktop), child: menu));
+    Widget page(bool desktop) => host(menu(desktop));
     await tester.pumpWidget(page(true));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
@@ -123,7 +114,8 @@ void main() {
 
   testWidgets('切换交互预设时卸载旧分支，级联与原位展开不会相互继承', (tester) async {
     final key = GlobalKey();
-    final menu = Menu(
+    Menu menu(bool desktop) => Menu(
+      desktop: desktop,
       key: key,
       style: const MenuStyle(style: Style(width: 160), itemStyle: Style(height: 42)),
       items: const [
@@ -135,7 +127,7 @@ void main() {
     );
     final panels = find.byType(Menu);
     for (final desktop in [true, false, true]) {
-      await tester.pumpWidget(host(ComponentProvider(components: _MenuComponents(desktop), child: menu)));
+      await tester.pumpWidget(host(menu(desktop)));
       await tester.pumpAndSettle();
       expect(panels, findsOneWidget);
       final root = tester.getRect(panels);

@@ -1,7 +1,6 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   testWidgets('单选框示例：点文字和圆点都能切换，分组互斥且不影响独立项', (tester) async {

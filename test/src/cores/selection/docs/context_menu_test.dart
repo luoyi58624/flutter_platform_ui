@@ -1,7 +1,7 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../support/el_test_app.dart';
 import '../support/selection.dart';

@@ -1,8 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart';
-import 'package:base_ui/src/cores/selection/core/session.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart' show GestureBinding, PointerCancelEvent, PointerMoveEvent, PointerUpEvent;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 class _RecordingHost extends Fake implements SelectionBackend {
   final endpointQueries = <Offset>[];

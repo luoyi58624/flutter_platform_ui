@@ -1,10 +1,9 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
-import 'package:base_ui/src/cores/editable/rendering/line.dart' show EditableLine, RenderEditableLine;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../../selection/support/components.dart';
 import '../support/caret_paint.dart';
 import '../support/selection_probe.dart';
@@ -19,7 +18,7 @@ Future<RenderEditableLine> _mount(
   bool retainSelectionOnBlur = false,
 }) async {
   await tester.pumpWidget(
-    ComponentProvider(
+    ProbeScope(
       components: const TestComponents(),
       child: WidgetsApp(
         locale: const Locale('zh'),

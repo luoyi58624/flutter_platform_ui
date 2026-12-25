@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
+import '../../../../support/ui.dart';
 import '../support/components.dart';
 import '../support/el_test_app.dart';
 import '../support/portal.dart';
@@ -83,7 +83,7 @@ class _ProbeStyle extends MagnifierStyle {
 }
 
 Widget _selectionWithControls({
-  required Components controls,
+  required FeedbackProbe controls,
   required Widget child,
   bool showMagnifier = false,
   bool showToolbar = true,

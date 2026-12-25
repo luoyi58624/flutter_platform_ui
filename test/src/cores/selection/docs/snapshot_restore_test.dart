@@ -1,7 +1,7 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/selection.dart';
 
 Offset _position(SelectionParticipant member, int offset) {

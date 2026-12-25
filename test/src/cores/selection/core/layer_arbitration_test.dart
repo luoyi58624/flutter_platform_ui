@@ -1,7 +1,7 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 import '../support/overlay.dart';
 import '../support/portal.dart';

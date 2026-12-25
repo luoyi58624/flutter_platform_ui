@@ -1,15 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme;
 import 'package:flutter_test/flutter_test.dart';
 
-class _NoIcons extends Components {
-  const _NoIcons();
-
-  @override
-  PlatformIcons? get icons => null;
-}
+import '../../../support/ui.dart';
 
 void main() {
   const content = SizedBox(height: 36);
@@ -73,8 +66,8 @@ void main() {
       tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value.statusBarIconBrightness,
       Brightness.light,
     );
-    expect(Div.of(context).currentBgColor, background);
-    expect(Div.of(context).currentColor, ink);
+    expect(tester.widget<Card>(find.byType(Card)).style!.bgColor, background);
+    expect(Div.of(context).textStyle.color, ink);
     expect(flutter.DefaultTextStyle.of(context).style.color, ink);
     expect(flutter.IconTheme.of(context).color, ink);
     expect(flutter.IconTheme.of(context).size, 22);
@@ -95,7 +88,9 @@ void main() {
     final body = Scroll(reverse: true, controller: controller, children: const [SizedBox(height: 1800)]);
     const normal = Style(bgColor: Color(0xffffffff));
     const under = Style(bgColor: Color(0xff181818));
-    Color background() => Div.of(tester.element(find.byWidget(content))).currentBgColor;
+    Color? background() =>
+        tester.widget<Card>(find.byType(Card)).style!.bgColor ??
+        tester.widget<Scaffold>(find.byType(Scaffold)).style?.bgColor;
     await tester.pumpWidget(
       page(
         const AppBar(scrolledUnderStyle: under, child: content),
@@ -149,8 +144,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final button = find.byType(Button);
-      final icons = ComponentProvider.of(tester.element(button)).icons!;
-      expect(tester.widget<Button>(button).child, close ? icons.close : icons.back);
+      expect(tester.widget<Button>(button).child, close ? '×' : '←');
       expect(tester.widget<Button>(button).semanticLabel, isNull);
       await tester.tap(button);
       await tester.pumpAndSettle();
@@ -167,9 +161,7 @@ void main() {
     expect(find.byWidget(leading), findsNothing);
     expect(find.byType(Button), findsNothing);
     nav.currentState!.push(
-      PageRouteBuilder<void>(
-        pageBuilder: (context, _, _) => ComponentProvider(components: const _NoIcons(), child: buildPage(context)),
-      ),
+      PageRouteBuilder<void>(pageBuilder: (context, _, _) => buildPage(context, automatic: false)),
     );
     await tester.pumpAndSettle();
     expect(find.byType(Button), findsNothing);
@@ -180,7 +172,7 @@ void main() {
     const ink = Color(0xff114488);
     var prevent = true;
     Widget backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
-      expect(Div.of(context).currentColor, ink);
+      expect(Div.of(context).textStyle.color, ink);
       return Button(
         child: close ? '关闭对话框' : '返回上页',
         onTap: (event) {
@@ -237,7 +229,7 @@ void main() {
       await tester.pumpWidget(page(bar, brightness: brightness));
       final isDark = brightness == Brightness.dark;
       expect(tester.getSize(find.byType(AppBar)).height, (isDark ? 48 : 44) + 24);
-      expect(Div.of(tester.element(find.byWidget(content))).currentBgColor, isDark ? dark : light);
+      expect(tester.widget<Card>(find.byType(Card)).style!.bgColor, isDark ? dark : light);
       final overlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value;
       expect(overlay.statusBarIconBrightness, isDark ? Brightness.light : Brightness.dark);
       expect(overlay.statusBarBrightness, brightness);

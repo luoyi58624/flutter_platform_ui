@@ -1,10 +1,10 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/box/index.dart' show SelectionRectIndex;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
+import '../../../../support/ui.dart';
 
 Widget _host(Widget child) => Directionality(
   textDirection: .ltr,

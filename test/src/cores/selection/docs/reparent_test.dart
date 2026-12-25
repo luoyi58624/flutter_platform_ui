@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../../div/support/reparent.dart';
-import '../../div/support/view_test_api.dart';
 import '../support/el_test_app.dart';
 
 /// 重挂（临时离树、同帧 attach 回来）不得结算选区的在途指针交互。

@@ -1,14 +1,13 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import 'support.dart';
 
 void main() {
   testWidgets('默认紧贴内容，即使安装了主题也不注入按钮外观', (tester) async {
     await tester.pumpWidget(
       buttons(
-        ComponentProvider(
-          components: Components(),
+        Material2Root(
           child: Center(child: Button(disabled: true, child: SizedBox(width: 23, height: 12))),
         ),
       ),

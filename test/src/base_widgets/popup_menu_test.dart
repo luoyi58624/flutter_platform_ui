@@ -1,17 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/ui.dart';
 import '../cores/div/support/el_test_app.dart';
-
-class _Components extends Components {
-  @override
-  MenuStyleBuilder get menuStyleBuilder => (context) {
-    expect(Popup.maybeOf(context), isNotNull);
-    return const MenuStyle(itemStyle: Style(minHeight: 46));
-  };
-}
 
 void main() {
   const target = Div(style: Style(width: 60, height: 40, bgColor: Color(0xffeeeeee)));
@@ -78,9 +69,7 @@ void main() {
     expect(focus.hasPrimaryFocus, isTrue);
   });
 
-  testWidgets('弹出菜单过渡按实例、全局默认的顺序解析，允许关闭动画', (tester) async {
-    final original = PopupMenu.defaultTransitionBuilder;
-    addTearDown(() => PopupMenu.defaultTransitionBuilder = original);
+  testWidgets('弹出菜单过渡只读取实例，显式清空后停用动画', (tester) async {
     Future<PopupTransition?> resolve({PopupTransition? transition}) async {
       await tester.pumpWidget(
         ElTestApp(
@@ -90,21 +79,9 @@ void main() {
       return tester.widget<Popup>(find.byType(Popup)).transition;
     }
 
-    expect((await resolve())?.duration, const Duration(milliseconds: 300));
-    const global = PopupTransition.slide();
-    const local = PopupTransition.expand();
-    var calls = 0;
-    PopupMenu.defaultTransitionBuilder = (context) {
-      calls++;
-      expect(context.widget, isA<PopupMenu>());
-      return global;
-    };
-    expect(await resolve(), same(global));
-    expect(await resolve(transition: local), same(local));
-    expect(calls, 1);
-    PopupMenu.defaultTransitionBuilder = (_) => null;
     expect(await resolve(), isNull);
-    PopupMenu.defaultTransitionBuilder = null;
+    const local = PopupTransition.expand();
+    expect(await resolve(transition: local), same(local));
     expect(await resolve(), isNull);
   });
 
@@ -113,24 +90,21 @@ void main() {
     final events = <String>[];
     await tester.pumpWidget(
       ElTestApp(
-        home: ComponentProvider(
-          components: _Components(),
-          child: Center(
-            child: PopupMenu(
-              popupKey: key,
-              style: const MenuStyle(style: Style(width: 180)),
-              onOpenChanged: (open) => events.add(open ? '打开' : '关闭'),
-              menus: [
-                MenuItem(
-                  title: '复制',
-                  onPressed: () {
-                    expect(key.currentState!.isOpen, isTrue);
-                    events.add('复制');
-                  },
-                ),
-              ],
-              child: target,
-            ),
+        home: Center(
+          child: PopupMenu(
+            popupKey: key,
+            style: const MenuStyle(itemStyle: Style(minHeight: 46)).merge(const MenuStyle(style: Style(width: 180))),
+            onOpenChanged: (open) => events.add(open ? '打开' : '关闭'),
+            menus: [
+              MenuItem(
+                title: '复制',
+                onPressed: () {
+                  expect(key.currentState!.isOpen, isTrue);
+                  events.add('复制');
+                },
+              ),
+            ],
+            child: target,
           ),
         ),
       ),
@@ -218,7 +192,12 @@ void main() {
       ElTestApp(
         home: Div(
           style: const Style(alignment: .bottomCenter),
-          child: PopupMenu(popupKey: key, builder: (_) => content, child: target),
+          child: PopupMenu(
+            popupKey: key,
+            transition: MaterialMenuTransitions.popupMenu,
+            builder: (_) => content,
+            child: target,
+          ),
         ),
       ),
     );

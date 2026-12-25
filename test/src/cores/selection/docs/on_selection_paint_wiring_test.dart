@@ -1,4 +1,5 @@
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
+import 'package:core_widgets/testing.dart';
+
 // selection 伪类 per-participant 着色接线（Phase 2a）：
 //
 // - 文本宿主：声明节点用自己的色，未声明邻段回退 root 默认 → 混排双色
@@ -9,9 +10,10 @@ import 'package:base_ui/src/cores/selection/core/core.dart' show selectionPartic
 import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
-import 'package:base_ui/base_ui.dart';
+
+import '../../../../support/ui.dart';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:base_ui/src/cores/image/render/image.dart';
 
 import '../support/el_test_app.dart';
 

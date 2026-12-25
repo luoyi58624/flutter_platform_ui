@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/editable/rendering/line.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../../div/support/el_test_app.dart';
 import '../support/selection_probe.dart';
 

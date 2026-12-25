@@ -1,10 +1,9 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
-import 'package:base_ui/src/cores/selection/docs/index.dart' show RenderSelectionView;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import 'components.dart' show TestComponents, TestHandleStyle;
 
 /// 文档选区行为测试的共享手势、几何与观测工具。
@@ -190,5 +189,5 @@ class SelectionProbeControls extends TestComponents {
       };
 }
 
-Widget withSelectionProbe(Components? controls, Widget child) =>
-    ComponentProvider(components: controls ?? const TestComponents(), child: child);
+Widget withSelectionProbe(FeedbackProbe? controls, Widget child) =>
+    ProbeScope(components: controls ?? const TestComponents(), child: child);

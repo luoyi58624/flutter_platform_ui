@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart' show SelectionHandleGeometry, selectionHandleVisualKey;
-import 'package:base_ui/src/cores/selection/core/host.dart' show SelectionHost, selectionLensGeometry;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show MethodChannel, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../support/components.dart';
 import '../support/selection.dart' show mockClipboard;
@@ -18,7 +17,7 @@ MagnifierInfo _info({Offset gesture = const Offset(250, 310)}) => MagnifierInfo(
   fieldBounds: const Rect.fromLTWH(20, 100, 760, 400),
 );
 
-class _Components extends Components {
+class _Components extends FeedbackProbe {
   @override
   late final MagnifierStyle magnifierStyle = _PresetStyle(this);
 }
@@ -26,26 +25,26 @@ class _Components extends Components {
 class _PresetStyle extends MagnifierStyle {
   const _PresetStyle(this.components);
 
-  final Components components;
+  final FeedbackProbe components;
 
   @override
   Size get size => const Size(72, 32);
 
   @override
   Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) {
-    expect(ComponentProvider.of(context), same(components));
+    expect(ProbeScope.of(context), same(components));
     return const Div(key: _presetKey);
   }
 }
 
-class _NoMagnifier extends Components {
+class _NoMagnifier extends FeedbackProbe {
   @override
   MagnifierStyle? get magnifierStyle => null;
 }
 
 const _presetKey = ValueKey('preset-magnifier');
 
-Widget _document({Components? components, Widget child = _content}) => WidgetsApp(
+Widget _document({FeedbackProbe? components, Widget child = _content}) => WidgetsApp(
   color: const Color(0xFFFFFFFF),
   debugShowCheckedModeBanner: false,
   pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
@@ -53,7 +52,7 @@ Widget _document({Components? components, Widget child = _content}) => WidgetsAp
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => builder(context),
   ),
-  home: ComponentProvider(components: components ?? const TestComponents(), child: child),
+  home: ProbeScope(components: components ?? const TestComponents(), child: child),
 );
 
 const _content = Div(
@@ -81,7 +80,7 @@ void main() {
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(SystemChannels.processText, (_) async => <String, String>{});
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.processText, null));
-      await tester.pumpWidget(_document(components: const Components(), child: editable ? _editor : _content));
+      await tester.pumpWidget(_document(components: const FeedbackProbe(), child: editable ? _editor : _content));
       final root = find.byType(editable ? Editable : DocsSelection);
       await tester.longPressAt(tester.getTopLeft(root) + const Offset(130, 10));
       await tester.pumpAndSettle();
@@ -117,7 +116,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await gesture.moveBy(const Offset(24, 0));
     await tester.pumpAndSettle();
-    final before = tester.getCenter(find.byType(Magnifier));
+    final before = tester.getCenter(find.byType(RawMagnifier));
     final rebuilds = <Widget>[];
     final previous = debugOnRebuildDirtyWidget;
     debugOnRebuildDirtyWidget = (element, built) {
@@ -137,7 +136,7 @@ void main() {
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    expect(tester.getCenter(find.byType(Magnifier)).dx - before.dx, closeTo(96, 1));
+    expect(tester.getCenter(find.byType(RawMagnifier)).dx - before.dx, closeTo(96, 1));
     expect(rebuilds, isEmpty);
     await gesture.cancel();
     await tester.pumpAndSettle();
@@ -234,7 +233,7 @@ void main() {
     expect(find.byKey(_presetKey), findsOneWidget);
     expect(tester.getSize(find.byKey(_presetKey)), const Size(72, 32));
     expect(find.byType(RawMagnifier), findsNothing);
-    await tester.pumpWidget(_document(components: const Components()));
+    await tester.pumpWidget(_document(components: const FeedbackProbe()));
     await tester.pumpAndSettle();
     expect(find.byKey(_presetKey), findsNothing);
     expect(find.byType(RawMagnifier), findsOneWidget);
@@ -251,7 +250,7 @@ void main() {
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     testWidgets('编辑器长按拖选时使用默认平台镜框，松手后收起', (tester) async {
-      await tester.pumpWidget(_document(components: const Components(), child: _editor));
+      await tester.pumpWidget(_document(components: const FeedbackProbe(), child: _editor));
       final point = tester.getTopLeft(find.byType(Editable)) + const Offset(130, 10);
       final gesture = await tester.startGesture(point);
       await tester.pump(const Duration(milliseconds: 600));

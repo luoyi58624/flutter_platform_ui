@@ -1,46 +1,29 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/ui.dart';
 import '../cores/div/support/el_test_app.dart';
-
-class _PlatformComponents extends Components {
-  const _PlatformComponents({required this.isDesktop});
-
-  @override
-  final bool isDesktop;
-}
 
 void main() {
   const target = Div(style: Style(width: 160, height: 40, bgColor: Color(0xffeeeeee)));
   final trigger = find.byWidget(target);
 
-  testWidgets('桌面端默认无动画，移动端从目标展开，实例可覆盖全局注册', (tester) async {
-    final original = Dropdown.defaultTransitionBuilder;
-    addTearDown(() => Dropdown.defaultTransitionBuilder = original);
-    Future<PopupTransition?> resolve(Components components, {PopupTransition? transition}) async {
+  testWidgets('默认不加动画，独立实例可替换和关闭过渡', (tester) async {
+    Future<PopupTransition?> resolve([PopupTransition? transition]) async {
       await tester.pumpWidget(
         ElTestApp(
-          home: ComponentProvider(
-            components: components,
-            child: Dropdown(transition: transition, builder: (_) => const SizedBox(), child: target),
-          ),
+          home: Dropdown(transition: transition, builder: (_) => const SizedBox(), child: target),
         ),
       );
       return tester.widget<Popup>(find.byType(Popup)).transition;
     }
 
-    const mobile = _PlatformComponents(isDesktop: false);
-    expect(await resolve(const _PlatformComponents(isDesktop: true)), isNull);
-    expect(await resolve(mobile), same(const PopupTransition.connected()));
-    const global = PopupTransition.slide();
+    expect(await resolve(), isNull);
+    const slide = PopupTransition.slide();
     const local = PopupTransition.expand();
-    Dropdown.defaultTransitionBuilder = (_) => global;
-    expect(await resolve(mobile), same(global));
-    expect(await resolve(mobile, transition: local), same(local));
-    Dropdown.defaultTransitionBuilder = null;
-    expect(await resolve(mobile), isNull);
+    expect(await resolve(slide), same(slide));
+    expect(await resolve(local), same(local));
+    expect(await resolve(), isNull);
   });
 
   testWidgets('点击按需构建，默认不窄于目标，面板内操作不自动关闭，Escape 收起', (tester) async {

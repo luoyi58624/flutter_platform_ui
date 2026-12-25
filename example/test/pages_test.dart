@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:example/main.dart';
 import 'package:example/src/pages/selection.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent, kSecondaryMouseButton;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   const virtualHint = '全选只会选中当前可见的段落。继续滚动时，新出现的段落也会被选中。';
@@ -70,14 +70,14 @@ void main() {
     await tester.longPressAt(Offset(280, 120));
     await tester.pumpAndSettle();
     final panels = find.byType(Menu);
-    expect(tester.widget<Menu>(panels).style, MenuStyle.defaultMobileStyle);
+    expect(tester.widget<Menu>(panels).style, MaterialMenuStyle.mobile);
     expect(label(Shortcut.copy.label), findsNothing);
     final original = tester.getRect(panels);
     final opener = tester.element(label('打开方式'));
     await tester.tap(label('打开方式'));
     await tester.pumpAndSettle();
     expect(panels, findsNWidgets(2));
-    expect(tester.widget<Menu>(panels.last).style, MenuStyle.defaultMobileStyle);
+    expect(tester.widget<Menu>(panels.last).style, MaterialMenuStyle.mobile);
     final rect = tester.getRect(panels.last);
     expect(rect.width, original.width);
     expect(tester.element(label('打开方式')), same(opener));

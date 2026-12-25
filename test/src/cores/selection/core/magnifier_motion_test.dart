@@ -1,7 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/magnifier_motion.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 MagnifierInfo _info(double x, double y, {double width = 100}) => MagnifierInfo(
   globalGesturePosition: Offset(x, y),

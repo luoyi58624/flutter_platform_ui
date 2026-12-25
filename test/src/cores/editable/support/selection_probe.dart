@@ -1,5 +1,6 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
+
+import '../../../../support/ui.dart';
 
 class EditingStyle {
   const EditingStyle({

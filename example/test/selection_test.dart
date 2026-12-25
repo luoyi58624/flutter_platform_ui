@@ -1,8 +1,8 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:example/main.dart';
 import 'package:example/src/pages/selection.dart';
 import 'package:flutter/services.dart' show MethodChannel, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   testWidgets('中文系统中示例使用本地化的命令和系统动作', (tester) async {

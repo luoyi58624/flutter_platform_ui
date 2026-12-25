@@ -1,5 +1,6 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart';
+
+import '../../../../support/ui.dart';
 
 /// 为业务测试提供官方 OverlayPortal 浮层，保留原位正文。
 class ElTestPortal extends StatefulWidget {

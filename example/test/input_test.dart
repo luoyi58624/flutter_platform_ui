@@ -1,7 +1,6 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   testWidgets('输入框示例自适应换行，人数和预算修改后刷新合计', (tester) async {

@@ -1,10 +1,9 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
+import '../../../support/ui.dart';
 
 // 不安装 Localizations，验证基础表格能直接作为视图使用。
 
@@ -36,8 +35,15 @@ List<Offset> _checkboxCenters(WidgetTester tester) {
 }
 
 void main() {
+  final icons = PlatformIcons.current;
+  final tableIcons = (
+    check: icons.check,
+    remove: icons.remove,
+    expand: icons.tableExpand,
+    ascending: icons.sortAscending,
+    descending: icons.sortDescending,
+  );
   testWidgets('展开列和升降序标记使用当前平台的图标', (tester) async {
-    final icons = const Components().icons!;
     final controller = TableController(
       rowKey: 'id',
       data: const [
@@ -49,7 +55,7 @@ void main() {
       ],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller)));
+    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
     expect(find.byWidget(icons.tableExpand as Icon), findsOneWidget);
     for (final indicator in [icons.sortAscending, icons.sortDescending]) {
       await tester.tapAt(tester.getCenter(_text('Name')));
@@ -73,7 +79,7 @@ void main() {
       ],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller)));
+    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
     expect(Localizations.maybeLocaleOf(tester.element(find.byType(Table))), isNull);
     await tester.tapAt(tester.getCenter(_text('Name')));
     await tester.pump();
@@ -100,7 +106,7 @@ void main() {
       columns: const [TableColumn(type: TableColumnType.checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller)));
+    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
     await tester.tapAt(_checkboxCenters(tester).last, kind: PointerDeviceKind.mouse);
     await tester.pump();
     expect(controller.selectedRowKeys, {1});
@@ -127,7 +133,7 @@ void main() {
       columns: const [TableColumn(type: TableColumnType.checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller)));
+    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
     final checkboxes = _checkboxCenters(tester);
     expect(checkboxes, hasLength(3));
     await tester.tapAt(checkboxes[0]);
@@ -136,7 +142,6 @@ void main() {
     await tester.tapAt(checkboxes[1]);
     await tester.pump();
     expect(controller.selectedRowKeys, {2});
-    final icons = const Components().icons!;
     expect(find.byWidget(icons.check as Icon), findsOneWidget);
     expect(find.byWidget(icons.remove as Icon), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -1,7 +1,8 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/ui.dart';
 
 void main() {
   Widget host(Widget child) => WidgetsApp(
@@ -25,7 +26,7 @@ void main() {
     await tester.pumpWidget(
       host(
         Menu(
-          style: MenuStyle.defaultDesktopStyle,
+          style: MaterialMenuStyle.desktop,
           items: [
             MenuItem(title: '拷贝', shortcut: Shortcut.copy),
             MenuItem(title: '粘贴', shortcut: Shortcut.paste),
@@ -34,7 +35,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final muted = MenuStyle.defaultDesktopStyle.style!.color!.withValues(alpha: .54);
+    final muted = MaterialMenuStyle.desktop.style!.color!.withValues(alpha: .54);
     expect(shortcutStyle(tester, Shortcut.copy).inheritedText.color, muted);
     await tester.sendKeyEvent(.arrowDown);
     await tester.pumpAndSettle();
@@ -52,7 +53,7 @@ void main() {
       await tester.pumpWidget(
         host(
           Menu(
-            style: MenuStyle.defaultDesktopStyle.merge(
+            style: MaterialMenuStyle.desktop.merge(
               MenuStyle(
                 style: Style(color: color),
                 shortcutStyle: shortcut,

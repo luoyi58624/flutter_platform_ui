@@ -1,10 +1,12 @@
 // handle 拖拽中宿主 detach/dispose 强制结束 magnifier 拖动会话的回归：
 // per-pointer route 必须随宿主卸载摘除，抬手事件不得回调已 dispose 的 render。
-import 'package:base_ui/base_ui.dart';
+import '../../../../support/ui.dart';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
+import 'package:core_widgets/testing.dart';
+
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

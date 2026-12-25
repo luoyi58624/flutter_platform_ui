@@ -1,7 +1,7 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 /// 压缩行高下选中带的墨迹覆盖（vp_home hero y/p 尾巴事故，2026-07-31）：

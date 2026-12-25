@@ -1,11 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine, TextStyleAdapter;
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 /// TextLocalePage 同构布局：多语种独立 Div 竖排、无 spacing、lineHeight 1.25。

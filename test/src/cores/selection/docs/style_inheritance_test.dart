@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:base_ui/base_ui.dart';
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/painting.dart' as flutter show TextStyle;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 const _capture = ValueKey('selection-capture');
@@ -98,7 +98,7 @@ Widget _richText(String text) => Text(
   ),
 );
 
-class _Palette extends Components {
+class _Palette extends FeedbackProbe {
   const _Palette();
 
   @override
@@ -113,8 +113,8 @@ void main() {
     addTearDown(document.dispose);
     await tester.pumpWidget(
       _host(
-        ComponentProvider(
-          components: const _Palette(),
+        Div(
+          style: const _Palette().style,
           child: DocsSelection(
             controller: document,
             child: Column(

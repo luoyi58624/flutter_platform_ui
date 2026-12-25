@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart';
+import '../../../../support/ui.dart';
 
 /// 固定句柄几何，按需给各方向加定位键并记录锚点。
 class TestHandleStyle extends SelectionHandleStyle {
@@ -34,11 +34,11 @@ class TestHandleStyle extends SelectionHandleStyle {
   }
 }
 
-class TestComponents extends Components {
+class TestComponents extends FeedbackProbe {
   const TestComponents();
 
   @override
-  MagnifierStyle get magnifierStyle => const MagnifierStyle.android();
+  MagnifierStyle get magnifierStyle => const MaterialMagnifierStyle.android();
 
   @override
   SelectionHandleStyle get selectionHandleStyle => const TestHandleStyle();

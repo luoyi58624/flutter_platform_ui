@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 // 只检查 TextSpan 选区的覆盖层缓存，不以无头测试推断设备帧耗时。

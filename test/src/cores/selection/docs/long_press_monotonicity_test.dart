@@ -1,8 +1,10 @@
 // 长按触发前后逐帧采样选区、端点和 dragInfo，锁定逻辑状态只单向进入选中态。
-import 'package:base_ui/base_ui.dart';
+import '../../../../support/ui.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
+import 'package:core_widgets/testing.dart';
+
 import '../support/el_test_app.dart';
 
 void main() {

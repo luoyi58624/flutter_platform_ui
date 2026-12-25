@@ -1,6 +1,7 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 Widget _host(
   BoxSelectionController controller, {

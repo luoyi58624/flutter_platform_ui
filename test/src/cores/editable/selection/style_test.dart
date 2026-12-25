@@ -1,9 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
-import 'package:base_ui/src/cores/editable/rendering/line.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../../selection/support/el_test_app.dart';
 import '../support/selection_probe.dart';
 

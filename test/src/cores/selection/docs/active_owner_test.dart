@@ -1,8 +1,8 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/selection.dart';
 
 const _textStyle = Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');

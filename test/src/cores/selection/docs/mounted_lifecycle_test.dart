@@ -1,7 +1,7 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 Widget _host(SelectionController selection, ValueNotifier<List<Widget>> children) => ElTestApp(

@@ -1,30 +1,7 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-
-class _DesktopComponents extends Components {
-  @override
-  bool get isDesktop => true;
-}
-
-class _Components extends Components {
-  final transition = PopupTransition.slide();
-
-  @override
-  PopupTransition? Function(BuildContext) get contextMenuTransitionBuilder => (context) {
-    expect(ComponentProvider.of(context), same(this));
-    expect(Popup.maybeOf(context), isNull);
-    return transition;
-  };
-
-  @override
-  MenuStyle Function(BuildContext) get menuStyleBuilder => (context) {
-    expect(ComponentProvider.of(context), same(this));
-    expect(Popup.maybeOf(context), isNotNull);
-    return MenuStyle(itemStyle: Style(minHeight: 52));
-  };
-}
+import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   Finder label(String title) => find.byWidgetPredicate((w) => w is Text && w.data == title);
@@ -40,7 +17,6 @@ void main() {
   Future<Menu> openMenu(
     WidgetTester tester, {
     required List<MenuItem> items,
-    Components components = const Components(),
     Style? rootStyle,
     MenuStyle? style,
   }) async {
@@ -48,8 +24,7 @@ void main() {
       WidgetsApp(
         key: UniqueKey(),
         color: Color(0xffffffff),
-        builder: (_, _) => ComponentProvider(
-          components: components,
+        builder: (_, _) => Material2Root(
           style: rootStyle,
           child: Overlay.wrap(
             child: ContextMenu(
@@ -93,25 +68,13 @@ void main() {
     }
   });
 
-  testWidgets('默认样式读取当前组件作用域，可在全局替换或关闭，局部样式始终优先', (tester) async {
-    final original = Menu.defaultStyleBuilder;
-    addTearDown(() => Menu.defaultStyleBuilder = original);
+  testWidgets('成品菜单合并平台样式和实例覆盖，不串到下一次展示', (tester) async {
     final items = [MenuItem(title: '编辑')];
-    final desktop = await openMenu(tester, items: items, components: _DesktopComponents());
-    expect(desktop.style, MenuStyle.defaultDesktopStyle);
-
-    Menu.defaultStyleBuilder = (context) {
-      expect(Popup.maybeOf(context), isNotNull);
-      return MenuStyle(style: Style(fontSize: 18), itemStyle: Style(minHeight: 44));
-    };
     final local = MenuStyle(itemStyle: Style(minHeight: 52));
     final custom = await openMenu(tester, items: items, style: local);
-    expect(custom.style.style?.fontSize, 18);
+    expect(custom.style.style?.fontWeight, MaterialMenuStyle.mobile.style?.fontWeight);
     expect(custom.style.itemStyle?.minHeight, 52);
-
-    Menu.defaultStyleBuilder = null;
-    expect((await openMenu(tester, items: items, style: local)).style, local);
-    expect((await openMenu(tester, items: items)).style, const MenuStyle());
+    expect((await openMenu(tester, items: items)).style, MaterialMenuStyle.mobile);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('触屏菜单保留禁用行高度，快捷键不占位但可通过外接键盘执行', (tester) async {
@@ -124,7 +87,7 @@ void main() {
       ],
     );
     final menu = find.byType(Menu);
-    expect(panel.style, MenuStyle.defaultMobileStyle);
+    expect(panel.style, MaterialMenuStyle.mobile);
     expect(panel.style.style?.fontWeight, FontWeight.w500);
     expect(tester.getSize(menu).height, 42 * 2 + 8);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label), findsNothing);
@@ -304,20 +267,18 @@ void main() {
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('触发区构建过渡，弹层构建菜单样式，局部过渡优先', (tester) async {
-    final components = _Components();
+  testWidgets('触发区按实例选择过渡和面板样式，保留默认触发方式', (tester) async {
+    final slide = PopupTransition.slide();
     Future<Popup> popup([PopupTransition? transition]) async {
       await tester.pumpWidget(
         WidgetsApp(
           color: Color(0xffffffff),
-          builder: (_, _) => ComponentProvider(
-            components: components,
-            child: Overlay.wrap(
-              child: ContextMenu(
-                transition: transition,
-                menus: [MenuItem(title: '复制')],
-                child: Div(style: Style(bgColor: Color(0xffffffff))),
-              ),
+          builder: (_, _) => Overlay.wrap(
+            child: ContextMenu(
+              transition: transition ?? slide,
+              style: const MenuStyle(itemStyle: Style(minHeight: 52)),
+              menus: [MenuItem(title: '复制')],
+              child: Div(style: Style(bgColor: Color(0xffffffff))),
             ),
           ),
         ),
@@ -326,7 +287,7 @@ void main() {
     }
 
     final preset = await popup();
-    expect(preset.transition, same(components.transition));
+    expect(preset.transition, same(slide));
     expect(preset.triggers, {PopupTrigger.rightClick, PopupTrigger.longPress});
     final local = PopupTransition.expand();
     expect((await popup(local)).transition, same(local));

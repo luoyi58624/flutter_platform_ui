@@ -9,83 +9,115 @@ Iterable<File> _sources(String path) =>
         .where((file) => file.path.endsWith('.dart'));
 
 void main() {
-  test('核心和无样式组件整库转导的入口都通过 show 列出公开名称', () {
-    final directive = RegExp(r'''^export\s+['"][^'"]+['"]\s+show\s+\w+(?:\s*,\s*\w+)*$''');
-    // 上层已用 show 限定名称的库允许同时包含实现，其余入口必须自行限定导出。
-    void check(String entry, List<String> requiredModules) {
-      final file = File(entry);
-      final modules = RegExp(r"export '([\w/]+)/index\.dart';")
-          .allMatches(file.readAsStringSync())
-          .map((match) => match[1]!);
-      expect(modules.map((path) => path.split('/').last), containsAll(requiredModules));
-      for (final module in modules) {
-        final index = File('${file.parent.path}/$module/index.dart');
-        final source = index.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
-        final statements = source.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty && s != 'library');
-        expect(statements, isNotEmpty, reason: index.path);
-        expect(statements, everyElement(matches(directive)), reason: index.path);
+  const graph = {
+    'core_widgets': <String>{},
+    'base_ui': {'core_widgets'},
+    'material2_ui': {'core_widgets', 'base_ui'},
+    'example': {'material2_ui'},
+    'flutter_platform_ui': {'core_widgets', 'base_ui', 'material2_ui'},
+  };
+
+  String path(String name) => switch (name) {
+    'flutter_platform_ui' => '.',
+    'example' => 'example',
+    _ => 'packages/$name',
+  };
+
+  test('工程名唯一，pubspec 的本地依赖只指向当前工作区的下层', () {
+    for (final MapEntry(key: name, value: allowed) in graph.entries) {
+      final spec = File('${path(name)}/pubspec.yaml');
+      final source = spec.readAsStringSync();
+      expect(RegExp(r'^name: (\w+)', multiLine: true).firstMatch(source)?[1], name);
+      final deps = RegExp(r'^  (\w+):\s*\n    path: (\S+)', multiLine: true).allMatches(source);
+      expect(deps.map((m) => m[1]), unorderedEquals(allowed), reason: name);
+      for (final dep in deps) {
+        expect(
+          spec.absolute.uri.resolve('${dep[2]}/'),
+          Directory(path(dep[1]!)).absolute.uri.normalizePath(),
+          reason: name,
+        );
+      }
+      for (final blocked in graph.keys.where((dep) => !allowed.contains(dep))) {
+        expect(source, isNot(matches(RegExp('^  $blocked:', multiLine: true))), reason: name);
       }
     }
-
-    check('lib/src/cores/index.dart', ['div', 'editable', 'form', 'menu', 'popup', 'scroll', 'selection']);
-    check('lib/base_widgets.dart', ['checkbox', 'drawer', 'input', 'radio', 'slider', 'table', 'tag', 'tree']);
   });
 
-  test('核心不得反向依赖或转导无样式组件，两个入口可以同时导入', () {
-    final dependency = RegExp(
-      r'''^\s*(?:import|export|part)\s+['"](?:[^'"]*/)?base_widgets(?:\.dart|/)''',
-      multiLine: true,
-    );
-    for (final file in _sources('lib')) {
-      final path = file.path.replaceAll('\\', '/');
-      if (path == 'lib/base_widgets.dart' || path.startsWith('lib/src/base_widgets/')) continue;
-      expect(file.readAsStringSync(), isNot(matches(dependency)), reason: path);
+  test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
+    final directive = RegExp(r'^(?:import|export|part)\s+[^;]+;', multiLine: true);
+    final quoted = RegExp(r'''['"]([^'"]+)['"]''');
+    final errors = <String>[];
+    for (final MapEntry(key: name, value: allowed) in graph.entries) {
+      if (name == 'flutter_platform_ui') continue;
+      final lib = Directory('${path(name)}/lib');
+      if (name != 'example') expect(File('${lib.path}/$name.dart').existsSync(), isTrue);
+      for (final file in _sources(lib.path)) {
+        final source = file.readAsStringSync();
+        if (name == 'core_widgets' || name == 'base_ui') {
+          final code = source.replaceAll(RegExp(r'//[^\n]*'), '');
+          if (RegExp(r'\b(ComponentProvider|Components|Tokens|Material2Ui|PlatformIcons)\b').hasMatch(code)) {
+            errors.add('${file.path}: 底层不应读取外观预设');
+          }
+        }
+        for (final line in directive.allMatches(source)) {
+          for (final match in quoted.allMatches(line[0]!)) {
+            final target = Uri.parse(match[1]!);
+            if (target.scheme == 'dart') continue;
+            if (target.scheme != 'package') {
+              if (!file.absolute.uri.resolveUri(target).toString().startsWith(lib.absolute.uri.toString())) {
+                errors.add('${file.path} → $target');
+              }
+              continue;
+            }
+            final pkg = target.pathSegments.first;
+            if (graph.containsKey(pkg) && pkg != name && (!allowed.contains(pkg) || target.path != '$pkg/$pkg.dart')) {
+              errors.add('${file.path} → $target');
+            }
+            if (target.path == 'flutter/material.dart' ||
+                target.path == 'flutter/cupertino.dart' ||
+                target.path.startsWith('flutter/src/') ||
+                (pkg == 'url_launcher' && name != 'material2_ui')) {
+              errors.add('${file.path} → $target');
+            }
+          }
+        }
+      }
     }
-    final widgets = File('lib/base_widgets.dart').readAsStringSync();
-    final exports = RegExp(r"^export '([^']+)'", multiLine: true).allMatches(widgets).map((m) => m[1]!);
-    expect(exports, everyElement(startsWith('src/base_widgets/')));
-    expect(exports, contains('src/base_widgets/button_group/button_group.dart'));
-    for (final name in ['Checkbox', 'Dialog', 'Input', 'Radio', 'Switch', 'Tabs', 'Table', 'Tree']) {
-      final module = name.toLowerCase();
-      expect(exports.any((path) => path.endsWith('/$module.dart') || path.contains('/$module/')), isTrue, reason: name);
-    }
-    final cores = File('lib/src/cores/index.dart').readAsStringSync();
-    expect(cores, contains("export 'base/button.dart' show Button;"));
-    expect(cores, contains("export 'base/card.dart' show Card;"));
-    expect(cores, contains('show Scaffold,'));
-    expect(cores, contains('show Progress,'));
+    expect(errors, isEmpty);
   });
 
-  test('Widget 统一走组件入口，原生同名类型须用 as 和 show 显式导入', () {
-    final native = RegExp(
-      r'''^\s*import\s+['"]package:flutter/widgets\.dart['"]\s+as\s+\w+\s+show\s+\w+(?:\s*,\s*\w+)*\s*;''',
-      multiLine: true,
-    );
+  test('聚合入口公开的模块自行限定名称，避免渲染内部类型泄漏', () {
+    for (final name in ['core_widgets', 'base_ui']) {
+      final lib = File('packages/$name/lib/$name.dart');
+      final modules = RegExp(r"export '([\w/]+)/index\.dart';").allMatches(lib.readAsStringSync());
+      expect(modules, isNotEmpty);
+      for (final module in modules) {
+        final index = File('${lib.parent.path}/${module[1]}/index.dart');
+        final source = index.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
+        final exports = RegExp(r'^export\s+[^;]+;', multiLine: true).allMatches(source);
+        expect(exports, isNotEmpty, reason: index.path);
+        for (final directive in exports) {
+          expect(directive[0], contains(RegExp(r'\bshow\s+\w+')), reason: index.path);
+        }
+      }
+    }
+  });
+
+  test('基础组件与应用统一使用过滤后的 Widget，原生重名类型显式加前缀', () {
+    final native = RegExp(r'''import\s+['"]package:flutter/widgets\.dart['"]\s+as\s+\w+\s+show\s+[\w,\s]+;''');
     final direct = RegExp(
-      r'''^\s*(import|export)\s+['"]package:flutter/(?:widgets\.dart|material\.dart|cupertino\.dart|src/widgets/)''',
+      r'''^(import|export)\s+['"]package:flutter/(?:widgets\.dart|material\.dart|cupertino\.dart|src/widgets/)''',
       multiLine: true,
     );
     final violations = <String>[];
-    for (final folder in ['lib', 'test', 'example/lib', 'example/test']) {
-      for (final file in _sources(folder)) {
-        if (file.path.replaceAll('\\', '/') == 'lib/src/official_widgets.dart') continue;
-        if (direct.hasMatch(file.readAsStringSync().replaceAll(native, ''))) violations.add(file.path);
+    for (final folder in ['packages/base_ui', 'packages/material2_ui', 'example', '.']) {
+      for (final sub in ['lib', 'test']) {
+        if (folder == '.' && sub == 'lib') continue;
+        for (final file in _sources('$folder/$sub')) {
+          if (direct.hasMatch(file.readAsStringSync().replaceAll(native, ''))) violations.add(file.path);
+        }
       }
     }
     expect(violations, isEmpty);
-  });
-
-  test('组件契约不依赖外观包，也不按运行平台选择实现', () {
-    for (final file in _sources('lib')) {
-      final source = file.readAsStringSync();
-      expect(source, isNot(contains('package:platform_ui/')), reason: file.path);
-      if (file.path.replaceAll('\\', '/').startsWith('lib/src/components/')) {
-        expect(
-          source,
-          isNot(matches(RegExp(r'defaultTargetPlatform|TargetPlatform\.|Platform\.is'))),
-          reason: file.path,
-        );
-      }
-    }
   });
 }

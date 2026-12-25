@@ -1,11 +1,14 @@
-import '../../div/support/view_test_api.dart';
+import 'package:core_widgets/testing.dart';
+
 // 选区岛（嵌套选区作用域）行为锁——对齐浏览器 <input> 分工：
 // - 内不出岛：岛内起手（鼠标拖拽 / 触摸长按）外层选区 down 即弃权，不 arm；
 // - 外可进岛：岛内文本仍是外层参与者，从岛外扫进来照常选中/复制；
 // - 点击成立后清外层已有选区；
 
 import 'package:flutter/gestures.dart';
-import 'package:base_ui/base_ui.dart';
+
+import '../../../../support/ui.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/el_test_app.dart';

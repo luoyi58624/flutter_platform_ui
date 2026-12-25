@@ -1,9 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart';
-import 'package:base_ui/src/cores/selection/core/host.dart';
-import 'package:base_ui/src/cores/selection/core/session.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 class _Backend extends Fake implements SelectionBackend {
   @override
@@ -12,6 +11,8 @@ class _Backend extends Fake implements SelectionBackend {
   final attached = true;
   @override
   final enabled = true;
+  @override
+  final supportsCaret = false;
   @override
   final endpointsListenable = ValueNotifier<SelectionEndpointsInfo?>(null);
 }
@@ -39,8 +40,8 @@ void main() {
     addTearDown(session.dispose);
     final events = <String>[];
     await tester.pumpWidget(
-      ComponentProvider(
-        components: const Components(),
+      ProbeScope(
+        components: const FeedbackProbe(),
         child: WidgetsApp(
           color: Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
@@ -64,7 +65,7 @@ void main() {
     session.open(1);
     await tester.pumpAndSettle();
     final menu = tester.widget<Menu>(find.byType(Menu));
-    expect(menu.style, MenuStyle.defaultDesktopStyle);
+    expect(menu.style, MaterialMenuStyle.desktop);
     expect(menu.items.map((e) => e.title), ['Cut', 'Copy', 'Select all']);
     expect(menu.items.first.disabled, isTrue);
     expect(menu.items[1].shortcut, Shortcut.copy);

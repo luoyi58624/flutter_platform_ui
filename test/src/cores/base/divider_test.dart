@@ -1,5 +1,6 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/ui.dart';
 
 void main() {
   testWidgets('横竖分割线扣除缩进、内容与间距后两段等长，显式颜色优先', (tester) async {
@@ -34,7 +35,7 @@ void main() {
     }
   });
 
-  testWidgets('不依赖祖先 Div 也能按主题取默认分割线颜色', (tester) async {
+  testWidgets('独立分割线不因祖先的主题切换改变默认颜色', (tester) async {
     for (final brightness in Brightness.values) {
       await tester.pumpWidget(
         ThemeModeProvider(
@@ -44,8 +45,7 @@ void main() {
       );
       final line = find.byType(Divider);
       expect(tester.getSize(line).height, 1);
-      final colors = brightness.isDark ? TokenExt.darkColors : TokenExt.lightColors;
-      expect(tester.renderObject<RenderDiv>(line).committedResolvedStyle.box.bgColor, colors[Tokens.dividerColor]);
+      expect(tester.renderObject<RenderDiv>(line).committedResolvedStyle.box.bgColor, const Color(0x33000000));
     }
   });
 }

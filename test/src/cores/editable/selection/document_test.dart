@@ -1,14 +1,12 @@
 import 'dart:ui' show SemanticsRole;
 
-import 'package:base_ui/base_ui.dart';
-
-import 'package:base_ui/src/cores/editable/rendering/layout.dart' show RenderEditableLayout;
-import 'package:base_ui/src/cores/editable/rendering/line.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../../selection/support/el_test_app.dart';
 import '../../selection/support/selection.dart' show participantRange;
 import '../support/selection_probe.dart';

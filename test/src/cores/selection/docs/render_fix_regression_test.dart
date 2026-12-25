@@ -4,7 +4,8 @@
 // 2. DocsSelection.enabled 运行时翻转后重绑子树参与者：false→true 让禁用期
 //    挂载的内容可被本 root 选中；SelectionIsland.enabled 关闭时注销手势岛。
 
-import 'package:base_ui/base_ui.dart';
+import '../../../../support/ui.dart';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

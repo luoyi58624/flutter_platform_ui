@@ -1,9 +1,10 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/auto_scroll.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 class _TrackedScrollController extends ScrollController {
   int listenerCount = 0;

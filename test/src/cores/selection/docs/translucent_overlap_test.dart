@@ -1,10 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 /// 半透明选区矩形重叠回归：相邻行选区带的垂直交叠在半透明背景下形成深色重叠带。

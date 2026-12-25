@@ -1,17 +1,11 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/ui.dart';
 import '../div/support/el_test_app.dart';
 
 /// 模拟品牌只提供样式与行装饰，不触碰菜单自己的状态或事件。
-class _Preset extends Components {
-  const _Preset({this.desktop = true});
-  final bool desktop;
-  @override
-  bool get isDesktop => desktop;
-
-  @override
+class _Preset {
   MenuItemStyleBuilder get menuItemStyleBuilder =>
       (_, item) => item.isGroup
       ? Style(minHeight: 32, padding: .symmetric(horizontal: 10), fontSize: 12)
@@ -23,7 +17,6 @@ class _Preset extends Components {
           onSelected: Style(bgColor: Color(0xff123456)),
         );
 
-  @override
   MenuItemBuilder get menuItemBuilder => (_, item, row) {
     assert(!item.isDivider && !item.isGroup);
     return KeyedSubtree(key: ValueKey('decorated:${item.title}'), child: row);
@@ -40,19 +33,19 @@ void main() {
       .first;
 
   Widget host(List<MenuItem> items, {bool desktop = true, MenuStyle? style, VoidCallback? close}) => ElTestApp(
-    home: ComponentProvider(
-      components: _Preset(desktop: desktop),
-      child: Center(
-        child: Menu(
-          items: items,
-          onClose: close,
-          style:
-              style ??
-              MenuStyle(
-                style: Style(width: 224, padding: .symmetric(vertical: 8)),
-                itemStyle: Style(),
-              ),
-        ),
+    home: Center(
+      child: Menu(
+        desktop: desktop,
+        itemBuilder: _Preset().menuItemBuilder,
+        itemStyleBuilder: _Preset().menuItemStyleBuilder,
+        items: items,
+        onClose: close,
+        style:
+            style ??
+            MenuStyle(
+              style: Style(width: 224, padding: .symmetric(vertical: 8)),
+              itemStyle: Style(),
+            ),
       ),
     ),
   );

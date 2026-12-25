@@ -1,15 +1,7 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/ui.dart';
 import '../../cores/div/support/el_test_app.dart';
-
-class _Preset extends Components {
-  const _Preset();
-
-  @override
-  bool get isDesktop => true;
-}
 
 void main() {
   const panel = SizedBox.expand(key: ValueKey('panel'));
@@ -19,20 +11,17 @@ void main() {
   Future<BuildContext> mount(WidgetTester tester, {VoidCallback? onTap}) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: ComponentProvider(
-          components: const _Preset(),
-          child: Div(
-            style: const Style(vars: {#drawerWidth: 225.0}),
-            event: Event(onTap: (_) => onTap?.call()),
-            child: SizedBox.expand(key: origin),
-          ),
+        home: Div(
+          style: const Style(vars: {#drawerWidth: 225.0}),
+          event: Event(onTap: (_) => onTap?.call()),
+          child: SizedBox.expand(key: origin),
         ),
       ),
     );
     return origin.currentContext!;
   }
 
-  testWidgets('打开位置的组件和变量跨路由保留，实例样式决定尺寸和底色，pop 返回值', (tester) async {
+  testWidgets('打开位置的变量跨路由保留，实例样式决定尺寸和底色，pop 返回值', (tester) async {
     final context = await mount(tester);
     for (final override in [false, true]) {
       final result = Drawer.show<int>(
@@ -43,10 +32,17 @@ void main() {
         child: panel,
       );
       await tester.pumpAndSettle();
-      expect(ComponentProvider.of(tester.element(sheet)), isA<_Preset>());
       expect(Div.of(tester.element(sheet)).getVar<double>(#drawerWidth), 225);
       expect(tester.getSize(sheet), Size(override ? 320 : 225, 600));
-      expect(Div.of(tester.element(sheet)).currentBgColor, Color(override ? 0xff56789a : 0xff123456));
+      expect(
+        find.ancestor(
+          of: sheet,
+          matching: find.byWidgetPredicate(
+            (w) => w is Div && w.style?.bgColor == Color(override ? 0xff56789a : 0xff123456),
+          ),
+        ),
+        findsOneWidget,
+      );
       await tester.tapAt(tester.getCenter(sheet));
       await tester.pumpAndSettle();
       expect(sheet, findsOneWidget);

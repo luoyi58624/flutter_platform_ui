@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/core.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 /// 回归：虚拟滚动 + 全选时，半透明选区带在**相邻 item 之间**叠出深色横带

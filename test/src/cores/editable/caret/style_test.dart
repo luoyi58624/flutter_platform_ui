@@ -1,12 +1,11 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/editable/rendering/line.dart' show EditableLine, RenderEditableLine;
-import 'package:base_ui/src/cores/selection/core/host.dart' show SelectionHost;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
+import '../../../../support/ui.dart';
 import '../../selection/support/el_test_app.dart';
 import '../support/caret_paint.dart';
 import '../support/selection_probe.dart';

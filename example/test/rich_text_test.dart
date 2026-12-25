@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:example/main.dart';
 import 'package:example/src/pages/rich_text.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   const message = '本周六在东湖绿道北门集合。出发时间由 08:00 调整为 08:30，请提前十分钟到达。';

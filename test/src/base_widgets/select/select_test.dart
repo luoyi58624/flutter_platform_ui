@@ -1,14 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/ui.dart';
 import '../../cores/div/support/el_test_app.dart';
-
-class _Icons extends Components {
-  @override
-  PlatformIcons get icons => const PlatformIcons.mobile();
-}
 
 void main() {
   const options = [
@@ -52,15 +46,19 @@ void main() {
     expect(key.currentState!.displayText, 'Alpha');
   });
 
-  testWidgets('基础选择器使用作用域图标与局部读屏名，不自行叠加品牌行底色', (tester) async {
+  testWidgets('基础选择器使用实例图标与局部读屏名，不自行叠加品牌行底色', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     const icons = PlatformIcons.mobile();
     Finder icon(Object data) => find.byWidgetPredicate((w) => w is Div && w.child == data);
     await tester.pumpWidget(
       host(
-        ComponentProvider(
-          components: _Icons(),
-          child: Select(key: key, value: 'a', options: options, clearable: true, clearLabel: '清空目的地'),
+        Select(
+          icons: (check: icons.check, close: icons.close, expand: icons.expand, collapse: icons.collapse),
+          key: key,
+          value: 'a',
+          options: options,
+          clearable: true,
+          clearLabel: '清空目的地',
         ),
       ),
     );

@@ -5,11 +5,13 @@
 // 词，但当前实现会保留一个从原 anchor 到当前 focus 的超大跨度选区，导致
 // 放大镜焦点 / 复制内容异常偏移。本测试复现这一现象。
 
-import 'package:base_ui/base_ui.dart';
+import '../../../../support/ui.dart';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
+import 'package:core_widgets/testing.dart';
+
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

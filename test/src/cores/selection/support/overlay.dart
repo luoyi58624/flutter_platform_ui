@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart';
+import '../../../../support/ui.dart';
 
 /// 用官方 Overlay 承载测试页面，更新时保留同一个页面 entry。
 class ElTestOverlay extends StatefulWidget {

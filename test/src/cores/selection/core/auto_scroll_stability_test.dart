@@ -1,7 +1,8 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/selection/core/auto_scroll.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 /// 只用一个足够长的空滚动面，隔离文字布局成本，验证公共驱动的时间与同步契约。
 

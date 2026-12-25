@@ -1,9 +1,7 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:example/main.dart' show MyComponents;
 import 'package:example/src/examples/win/app.dart' as win;
+import 'package:material2_ui/material2_ui.dart';
 
-Widget winTestApp() => ComponentProvider(
-  components: const MyComponents(),
+Widget winTestApp() => Material2Root(
   child: Directionality(
     textDirection: .ltr,
     child: TapRegionSurface(child: Overlay.wrap(child: win.HomePage())),

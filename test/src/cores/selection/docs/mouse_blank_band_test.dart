@@ -1,9 +1,9 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show BoxShadow;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart' show SelectionParticipant, selectionParticipantsOf;
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 import '../support/selection.dart' show selectionRoots;
 

@@ -1,13 +1,7 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/ui.dart';
 import '../div/support/el_test_app.dart';
-
-class _Mobile extends Components {
-  const _Mobile();
-  @override
-  bool get isDesktop => false;
-}
 
 /// 用挂载次数验证父行移交及图标切换没有重建业务 State。
 class _Kept extends StatefulWidget {
@@ -38,22 +32,20 @@ void main() {
     final trailing = _Kept('后', () => mounts[2]++);
     await tester.pumpWidget(
       ElTestApp(
-        home: ComponentProvider(
-          components: _Mobile(),
-          child: Center(
-            child: Menu(
-              backIcon: back,
-              style: MenuStyle(style: Style(width: 220), itemStyle: Style(minHeight: 48)),
-              items: [
-                MenuItem(
-                  title: title,
-                  leading: leading,
-                  trailing: trailing,
-                  shortcut: Shortcut.copy,
-                  children: [MenuItem(title: '子项')],
-                ),
-              ],
-            ),
+        home: Center(
+          child: Menu(
+            desktop: false,
+            backIcon: back,
+            style: MenuStyle(style: Style(width: 220), itemStyle: Style(minHeight: 48)),
+            items: [
+              MenuItem(
+                title: title,
+                leading: leading,
+                trailing: trailing,
+                shortcut: Shortcut.copy,
+                children: [MenuItem(title: '子项')],
+              ),
+            ],
           ),
         ),
       ),

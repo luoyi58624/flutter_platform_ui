@@ -1,5 +1,6 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/ui.dart';
 
 void main() {
   Widget host(Widget child) => Directionality(
@@ -55,19 +56,11 @@ void main() {
     expect(TickerMode.valuesOf(tester.element(body)).enabled, isTrue);
   });
 
-  testWidgets('骨架屏按局部背景色生成占位，限制行数并支持头像', (tester) async {
+  testWidgets('骨架屏按实例颜色生成占位，限制行数并支持头像', (tester) async {
     final rows = find.byWidgetPredicate((w) => w is Div && w.style?.height == 13);
     for (final (count, expected) in <(num, int)>[(2.9, 2), (double.nan, 3), (-1, 1), (double.infinity, 10)]) {
       final bg = Color(expected.isEven ? 0xffeeeeee : 0xff333333);
-      await tester.pumpWidget(
-        host(
-          Skeleton(
-            rows: count,
-            avatar: true,
-            style: Style(vars: {Tokens.currentBgColor: bg}),
-          ),
-        ),
-      );
+      await tester.pumpWidget(host(Skeleton(rows: count, avatar: true, color: bg.deepen(8))));
       expect(rows, findsNWidgets(expected));
       expect(tester.widget<Div>(rows.first).style!.bgColor, bg.deepen(8));
       expect(find.byWidgetPredicate((w) => w is Div && w.style?.height == 42), findsOneWidget);

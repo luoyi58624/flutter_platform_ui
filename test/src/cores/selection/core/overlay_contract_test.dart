@@ -1,10 +1,9 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/src/cores/div/text/engine.dart' show TextEngine;
-import 'package:base_ui/src/cores/selection/core/core.dart' show selectionParticipantOf;
+import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 /// 选中文字换色 overlay 的绘制契约（连续大文本选中性能，2026-08-01 用户报告）：

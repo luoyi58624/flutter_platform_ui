@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/view_test_api.dart';
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 /// 精确复现 _textAlignDemo 的选区重叠问题
