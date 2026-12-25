@@ -5,6 +5,27 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import 'package:el_annotation/el_annotation.dart' show $absent;
 
+/// 便利参数本身就是结构比较键，无需先构建 Flutter 属性。
+typedef _SemanticsFields = ({
+  String? label,
+  String? hint,
+  String? value,
+  SemanticsRole? role,
+  bool? button,
+  bool? link,
+  Uri? linkUrl,
+  bool? image,
+  bool? header,
+  bool? enabled,
+  bool? selected,
+  bool? checked,
+  bool? toggled,
+  bool? expanded,
+  TextDirection? textDirection,
+  VoidCallback? onTap,
+  VoidCallback? onLongPress,
+});
+
 /// Div 的语义属性与语义树边界策略。
 @immutable
 final class Semantics {
@@ -12,9 +33,9 @@ final class Semantics {
   ///
   /// 便利参数（`label`、`button`、`onTap` 等）是 [properties] 的简写形态，
   /// 两者**互斥**：简单场景用便利参数，完整能力直接传 [SemanticsProperties]。
-  /// 便利构造参与 `==` 的逐字段结构比较——build 内联 `Semantics(label: ...)`
-  /// 每次 rebuild 都是新实例，靠结构等值挡住 render 侧无谓的语义树失效。
-  Semantics({
+  /// 静态声明可写为 `const Semantics(label: '提交', button: true)`。
+  /// 动态便利参数逐字段比较，避免内容相同的声明触发语义树更新。
+  const Semantics({
     this.container = false,
     this.explicitChildNodes = false,
     this.exclude = false,
@@ -64,29 +85,29 @@ final class Semantics {
                  onLongPress == null),
          'properties 与便利参数互斥：完整能力用 properties，简单场景用便利参数。',
        ),
-       properties =
-           properties ??
-           SemanticsProperties(
-             label: label,
-             hint: hint,
-             value: value,
-             role: role,
-             button: button,
-             link: link,
-             linkUrl: linkUrl,
-             image: image,
-             header: header,
-             enabled: enabled,
-             selected: selected,
-             checked: checked,
-             toggled: toggled,
-             expanded: expanded,
-             textDirection: textDirection,
-             onTap: onTap,
-             onLongPress: onLongPress,
-           ) {
-    _propertyKey = properties == null ? _keyOf(this.properties) : null;
-  }
+       assert(linkUrl == null || link == true, '设置 linkUrl 时必须同时设置 link: true。'),
+       _properties = properties,
+       _fields = properties == null
+           ? (
+               label: label,
+               hint: hint,
+               value: value,
+               role: role,
+               button: button,
+               link: link,
+               linkUrl: linkUrl,
+               image: image,
+               header: header,
+               enabled: enabled,
+               selected: selected,
+               checked: checked,
+               toggled: toggled,
+               expanded: expanded,
+               textDirection: textDirection,
+               onTap: onTap,
+               onLongPress: onLongPress,
+             )
+           : null;
 
   /// 建立独立语义节点；Div 的容器边界覆盖可见盒，不包含外边距。
   final bool container;
@@ -117,11 +138,32 @@ final class Semantics {
   /// 覆写子树的语言环境。
   final Locale? localeForSubtree;
 
-  /// Flutter 的完整节点语义属性。
-  final SemanticsProperties properties;
+  final SemanticsProperties? _properties;
+  final _SemanticsFields? _fields;
+  static final _resolved = Expando<SemanticsProperties>('Div semantics properties');
 
-  // 构造结束前派生便利比较键，和完整 properties 的哈希共用一份字段定义。
-  late final Object? _propertyKey;
+  /// Flutter 的完整节点语义属性。显式属性原样返回，便利参数仅在首次读取时转换。
+  SemanticsProperties get properties => _properties ?? (_resolved[this] ??= _buildProperties(_fields!));
+
+  static SemanticsProperties _buildProperties(_SemanticsFields fields) => SemanticsProperties(
+    label: fields.label,
+    hint: fields.hint,
+    value: fields.value,
+    role: fields.role,
+    button: fields.button,
+    link: fields.link,
+    linkUrl: fields.linkUrl,
+    image: fields.image,
+    header: fields.header,
+    enabled: fields.enabled,
+    selected: fields.selected,
+    checked: fields.checked,
+    toggled: fields.toggled,
+    expanded: fields.expanded,
+    textDirection: fields.textDirection,
+    onTap: fields.onTap,
+    onLongPress: fields.onLongPress,
+  );
 
   Object get _strategyKey => (
     container,
@@ -136,33 +178,36 @@ final class Semantics {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Semantics &&
-          _strategyKey == other._strategyKey &&
-          (identical(properties, other.properties) || (_propertyKey != null && _propertyKey == other._propertyKey));
+      identical(this, other) || other is Semantics && _strategyKey == other._strategyKey && _sameProperties(other);
+
+  /// 仅显式复用便利声明已生成的属性时，两种声明才能相等；比较本身不触发转换。
+  bool _sameProperties(Semantics other) {
+    if (_fields != null && other._fields != null) return _fields == other._fields;
+    return identical(_properties ?? _resolved[this], other._properties ?? _resolved[other]);
+  }
 
   @override
-  int get hashCode => Object.hash(_strategyKey, _propertyKey ?? _keyOf(properties));
+  int get hashCode => Object.hash(_strategyKey, _fields ?? _keyOf(_properties!));
 
   // 完整声明也使用同一组字段生成哈希，兼容复用便利声明的 properties 对象。
-  static Object _keyOf(SemanticsProperties p) => (
-    p.label,
-    p.hint,
-    p.value,
-    p.role,
-    p.button,
-    p.link,
-    p.linkUrl,
-    p.image,
-    p.header,
-    p.enabled,
-    p.selected,
-    p.checked,
-    p.toggled,
-    p.expanded,
-    p.textDirection,
-    p.onTap,
-    p.onLongPress,
+  static _SemanticsFields _keyOf(SemanticsProperties p) => (
+    label: p.label,
+    hint: p.hint,
+    value: p.value,
+    role: p.role,
+    button: p.button,
+    link: p.link,
+    linkUrl: p.linkUrl,
+    image: p.image,
+    header: p.header,
+    enabled: p.enabled,
+    selected: p.selected,
+    checked: p.checked,
+    toggled: p.toggled,
+    expanded: p.expanded,
+    textDirection: p.textDirection,
+    onTap: p.onTap,
+    onLongPress: p.onLongPress,
   );
 }
 

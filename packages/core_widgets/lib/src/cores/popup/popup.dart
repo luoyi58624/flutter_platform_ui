@@ -540,7 +540,11 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     // 纯手动指针弹窗由宿主处理手势，不增加触发器布局、语义或命中层。
     if (widget._pointer && widget.triggers.isEmpty) return portal;
     // 让 OverlayPortal 的语义锚点独立于触发器，避免合并时丢失弹层的遍历父节点。
-    return Div(semantics: Semantics(container: true, explicitChildNodes: true), event: _triggerEvent(), child: portal);
+    return Div(
+      semantics: const Semantics(container: true, explicitChildNodes: true),
+      event: _triggerEvent(),
+      child: portal,
+    );
   }
 
   Widget _layoutPanel(BuildContext context, _Panel panel, Rect target, Rect viewport) {

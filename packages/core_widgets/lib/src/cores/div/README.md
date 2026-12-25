@@ -543,7 +543,9 @@ Div(
 
 `autofocus: true` 向最近的 Flutter FocusScope 登记一次。作用域已有焦点时不抢焦点，多个节点按登记顺序处理，初始禁用时延后到启用再登记，移入新作用域时重新登记。自动聚焦本身不会触发点击或添加按钮语义。
 
-Semantics 声明 label、role、状态和动作。`Semantics(container: true, explicitChildNodes: true)` 可建立保留后代节点的区域容器。
+`Semantics` 声明标签、角色、状态和动作。静态声明可以直接放在 `const Div` 中，例如 `const Div(semantics: Semantics(label: '提交', button: true), child: '提交')`。便利参数与完整的 `properties` 互斥，后者也支持常量。动态状态和闭包按普通构造传入即可。
+
+`const Semantics(container: true, explicitChildNodes: true)` 可建立保留后代节点的区域容器。
 
 模态内容用 `Semantics(blockPreviousSemantics: blocked)` 动态屏蔽同一边界内先绘制的兄弟语义。关闭时也显式传入 `false`，使阻断宿主与内容边界保持稳定，切换不会重挂子组件；普通语义声明沿用原有渲染结构。
 
