@@ -43,10 +43,13 @@ void main() {
     );
   });
 
-  test('Base 兼容入口转导无样式按钮和双向绑定，Material 只替换按钮外观', () {
+  test('Base 转导 Core 的按钮、卡片和双向绑定，Material 在基础组件上提供外观', () {
     expect(base.Button, widgets.Button);
     expect(material.Button, isNot(widgets.Button));
     expect(material.Button(), isA<widgets.Button>());
+    expect(base.Card, widgets.Card);
+    expect(material.Card, isNot(widgets.Card));
+    expect(material.Card(), isA<widgets.Card>());
     final binding = (widgets.ModelValue, widgets.ModelValueMixin, widgets.ModelValueType);
     expect((base.ModelValue, base.ModelValueMixin, base.ModelValueType), binding);
     expect((material.ModelValue, material.ModelValueMixin, material.ModelValueType), binding);

@@ -45,7 +45,6 @@ export 'src/overlays/context_menu/index.dart' show ContextMenu;
 export 'src/overlays/menu/index.dart';
 export 'src/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/overlays/popup_bubble.dart' show PopupBubble;
-export 'src/basic/card/index.dart' show Card;
 export 'src/basic/divider/index.dart' show Divider;
 export 'src/basic/progress/index.dart' show Progress, ProgressMotion, ProgressShape, ProgressValue;
 export 'src/basic/badge/index.dart' show Badge;
@@ -53,8 +52,8 @@ export 'src/basic/loading/index.dart' show LoadingWidget;
 export 'src/basic/skeleton/index.dart' show Skeleton;
 export 'src/basic/watermark/index.dart' show Watermark;
 
-// 保留按钮、双向绑定、浮层和样式扩展入口，兼容既有调用方。
-export 'package:core_widgets/widgets.dart' show Button, ModelValue, ModelValueMixin, ModelValueType;
+// 保留按钮、卡片、双向绑定、浮层和样式扩展入口，兼容既有调用方。
+export 'package:core_widgets/widgets.dart' show Button, Card, ModelValue, ModelValueMixin, ModelValueType;
 export 'package:core_widgets/cores.dart'
     show
         HoverIntent,

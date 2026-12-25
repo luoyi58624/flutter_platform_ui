@@ -2,7 +2,6 @@ import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme, IconThemeData;
 
-import '../../basic/card/index.dart' show Card;
 import '../scaffold/index.dart' show Scaffold;
 
 part 'app_bar.dart';

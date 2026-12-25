@@ -1,10 +1,10 @@
-import 'package:base_ui/base_ui.dart' as base;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart' as core show Card;
 
 import '../../theme/token.dart';
 
 /// 卡片只在成品层传递正文所在容器的背景色。
-class Card extends base.Card {
+class Card extends core.Card {
   Card({super.key, super.event, super.child, Style? style}) : super(style: _resolve(style));
 
   static Style? _resolve(Style? style) => switch (style) {

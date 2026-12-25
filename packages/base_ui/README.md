@@ -22,14 +22,14 @@ class SaveButton extends StatelessWidget {
 
 | 目录 | 职责 |
 | --- | --- |
-| `basic` | Card、Divider、Progress、Tag、Badge、Skeleton 等 |
+| `basic` | Divider、Progress、Tag、Badge、Skeleton 等 |
 | `forms` | [Form](lib/src/forms/form/README.md)、Input、Select、Picker、Slider、开关和选择组 |
 | `overlays` | PopupBubble、OverlayTransition、Menu、ContextMenu、Dropdown、弹窗和通知 |
 | `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |
 | `data` | ListTile、Preview、[Table](lib/src/data/table/README.md)、[Tree](lib/src/data/tree/README.md) |
 | `foundation` | 布尔控件状态、选项和标签 |
 
-[Button](../core_widgets/lib/src/widgets/button.dart)、[ModelValue](../core_widgets/lib/src/widgets/model_value.dart) 和 [Popup](../core_widgets/lib/src/cores/popup/README.md) 由 Core 实现，Base 继续转导原有类型。表单绑定 `FormModelValueMixin` 仍由 Base 提供。
+[Button](../core_widgets/lib/src/widgets/button.dart)、[Card](../core_widgets/lib/src/widgets/card.dart)、[ModelValue](../core_widgets/lib/src/widgets/model_value.dart) 和 [Popup](../core_widgets/lib/src/cores/popup/README.md) 由 Core 实现，Base 继续转导原有类型。表单绑定 `FormModelValueMixin` 仍由 Base 提供。
 
 [Style 扩展](../core_widgets/lib/src/extensions/style.dart) 由 Core 提供，Base 继续转导 `withTapFade`、`withTapScale` 和 `withLoading` 所在的扩展。
 
