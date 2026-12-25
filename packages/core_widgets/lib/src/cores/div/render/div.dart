@@ -919,6 +919,7 @@ class RenderDiv extends RenderBox
       if (!identical(oldCommitted.inheritedText, value.inheritedText)) _notifyTextStyleBuildDependents();
       if (!identical(oldVars, value.inheritedVars)) {
         if (oldVars != value.inheritedVars) {
+          assert(++BenchmarkProbe.varHostChanges > 0);
           visitInheritableChildren((child) => child.reresolveVarsFromInheritance(value));
         }
         _varsBuildDeps?.notifyCommit(value.inheritedVars.map);
@@ -1009,6 +1010,7 @@ class RenderDiv extends RenderBox
   @override
   void reresolveVarsFromInheritance(ResolvedStyle? newParentResolved) {
     if (!attached) return;
+    assert(++BenchmarkProbe.varHostVisits > 0);
     if (!identical(_parentResolved, newParentResolved)) {
       _parentResolved = newParentResolved;
     }

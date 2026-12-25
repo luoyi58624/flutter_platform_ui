@@ -31,6 +31,18 @@ class BenchmarkProbe {
   /// [InheritancePropagator.propagate] 入口计数。
   static int propagateCount = 0;
 
+  /// 收到父表通知的已挂载 Div 数，不含提交起点。
+  static int varHostVisits = 0;
+
+  /// 变量表实际触发下游传播的宿主数，包含提交起点。
+  static int varHostChanges = 0;
+
+  /// 进入逐键表比较的次数，不等价于遍历的键总数。
+  static int varTableChecks = 0;
+
+  /// 合并时复制的基表条目数，不包含局部写入或订阅。
+  static int varBaseCopies = 0;
+
   /// 状态订阅对象的实际分配次数。
   static int stateSourceInstantiateCount = 0;
 
@@ -113,6 +125,10 @@ class BenchmarkProbe {
     builderBuildCount = 0;
     performLayoutCount = 0;
     propagateCount = 0;
+    varHostVisits = 0;
+    varHostChanges = 0;
+    varTableChecks = 0;
+    varBaseCopies = 0;
     stateSourceInstantiateCount = 0;
     animDriverInstantiateCount = 0;
     textLayerInstantiateCount = 0;
@@ -146,6 +162,10 @@ class BenchmarkProbe {
       'builderBuildCount': builderBuildCount,
       'performLayoutCount': performLayoutCount,
       'propagateCount': propagateCount,
+      'varHostVisits': varHostVisits,
+      'varHostChanges': varHostChanges,
+      'varTableChecks': varTableChecks,
+      'varBaseCopies': varBaseCopies,
       'stateSourceInstantiateCount': stateSourceInstantiateCount,
       'animDriverInstantiateCount': animDriverInstantiateCount,
       'textLayerInstantiateCount': textLayerInstantiateCount,

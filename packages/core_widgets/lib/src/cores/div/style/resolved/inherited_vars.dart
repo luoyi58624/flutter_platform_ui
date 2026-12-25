@@ -1,6 +1,8 @@
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil, ElMergeModel;
 import 'package:flutter/foundation.dart';
 
+import '../internal/benchmark_probe.dart';
+
 /// 级联继承的变量表；合并、共享与同值稳定化沿用旧样式系统。
 @immutable
 class InheritedVars {
@@ -17,6 +19,7 @@ class InheritedVars {
   InheritedVars merge(Map<Object, Object>? local) {
     if (local == null || local.isEmpty) return this;
     if (_subsumes(map, local)) return this;
+    assert((BenchmarkProbe.varBaseCopies += map.length) >= 0);
     return InheritedVars($ElGenUtil.mergeMapValues(map, local, ElMergeModel.mergeValue));
   }
 
@@ -34,8 +37,12 @@ class InheritedVars {
   }
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is InheritedVars && $ElGenUtil.typedMapEquals(map, other.map);
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! InheritedVars) return false;
+    assert(++BenchmarkProbe.varTableChecks > 0);
+    return $ElGenUtil.typedMapEquals(map, other.map);
+  }
 
   @override
   int get hashCode => _varsHashCache[this] ??= $ElGenUtil.typedMapHash(map);
