@@ -22,9 +22,17 @@ class StyleDependencyScope extends InheritedTheme {
   static RenderDiv? maybeHostOf(BuildContext context) =>
       (context.getElementForInheritedWidgetOfExactType<StyleDependencyScope>()?.widget as StyleDependencyScope?)?.host;
 
-  /// 登记退订关系，值变化仍由原来的样式源通知。
-  static void dependOnBuildSource(Element dependent, BuildDependencySource source) {
-    final scope = dependent.getElementForInheritedWidgetOfExactType<StyleDependencyScope>();
+  /// 同一次读取复用找到的作用域登记退订关系，不跨读取或换父缓存。
+  static Object? readVariable(BuildContext context, Object key) {
+    final scope = context.getElementForInheritedWidgetOfExactType<StyleDependencyScope>();
+    if (scope == null) return null;
+    final host = (scope.widget as StyleDependencyScope).host;
+    return host.readVariableForBuild(context as Element, key, scope);
+  }
+
+  /// 已知作用域时直接登记；文本、选区等独立来源仍按读者所在位置查找。
+  static void dependOnBuildSource(Element dependent, BuildDependencySource source, InheritedElement? scope) {
+    scope ??= dependent.getElementForInheritedWidgetOfExactType<StyleDependencyScope>();
     if (scope != null) dependent.dependOnInheritedElement(scope, aspect: source);
   }
 

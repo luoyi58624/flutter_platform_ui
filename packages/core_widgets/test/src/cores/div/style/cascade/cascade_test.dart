@@ -119,7 +119,8 @@ void main() {
                 Builder(
                   builder: (context) {
                     contextBuilds++;
-                    Div.of(context);
+                    expect(identical(Div.of(context), context), isTrue);
+                    expect(identical(Div.maybeOf(context), context), isTrue);
                     return TestBox();
                   },
                 ),
@@ -543,18 +544,22 @@ void main() {
     testWidgets('captureAll 保留跨 Overlay 的逻辑变量祖先及其后续变化', (tester) async {
       final key = GlobalKey();
       late BuildContext sourceContext;
+      final content = ValueNotifier<Widget?>(
+        Builder(
+          builder: (context) {
+            sourceContext = context;
+            return TestBox();
+          },
+        ),
+      );
+      addTearDown(content.dispose);
       Color? primary;
       await tester.pumpWidget(
         ElTestApp(
           home: Div(
             key: key,
             style: Style(vars: {'primary': Color(0xFFF44336)}),
-            child: Builder(
-              builder: (context) {
-                sourceContext = context;
-                return TestBox();
-              },
-            ),
+            child: content,
           ),
         ),
       );
@@ -574,7 +579,12 @@ void main() {
       await tester.pump();
       expect(primary, Color(0xFFF44336));
 
-      tester.renderObject<RenderDiv>(find.byKey(key)).style = Style(vars: {'primary': Color(0xFF2196F3)});
+      // 清掉物理子树后只剩 Overlay 的逻辑后代，仍应收到变量更新。
+      content.value = null;
+      await tester.pump();
+      final source = tester.renderObject<RenderDiv>(find.byKey(key));
+      expect(source.firstChild, isNull);
+      source.style = Style(vars: {'primary': Color(0xFF2196F3)});
       await tester.pump();
       expect(primary, Color(0xFF2196F3));
       entry.remove();

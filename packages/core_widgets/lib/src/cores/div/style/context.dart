@@ -8,12 +8,11 @@ import 'environment/theme_mode.dart' show ThemeModeProvider;
 import 'state/state.dart' show DivState;
 import 'style.dart' show Style;
 
-/// 由 `Div.of(context)` 获取的只读样式上下文，按读取的状态与变量订阅变化。
-final class StyleContext {
-  StyleContext._(this._context);
-
-  final BuildContext _context;
-
+/// `Div.of(context)` 返回的只读样式视图，按读取的状态与变量订阅变化。
+///
+/// 运行时仍是原 [BuildContext]，不分配包装对象，也不缓存可能随换父改变的宿主。
+/// 请通过 [StyleContext] 静态类型访问成员，而不是通过 `dynamic` 调用。
+extension type StyleContext._(BuildContext _context) {
   /// 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。
   bool get isDark => ThemeModeProvider.isDark(_context);
 
@@ -32,9 +31,7 @@ final class StyleContext {
   ///
   /// 按 [double] 读取时允许 [int]，其他类型不匹配时抛出 [TypeError]。
   T? getVar<T extends Object>(Object key) {
-    final access = StyleDependencyScope.maybeHostOf(_context);
-    if (access == null) return null;
-    final value = access.readVariableForBuild(_context as Element, key);
+    final value = StyleDependencyScope.readVariable(_context, key);
     if (value == null) return null;
     if (value is T) return value;
     if (T == double && value is int) return value.toDouble() as T;
@@ -84,7 +81,7 @@ final class _VarTypeError extends TypeError {
 
 /// 视图内部读取样式上下文的入口，不从公共入口导出。
 abstract final class StyleContextAccess {
-  /// 创建按需订阅状态位与变量的上下文。
+  /// 将现有上下文视为样式读取入口，不查找宿主或登记依赖。
   @internal
   static StyleContext read(BuildContext context) => StyleContext._(context);
 

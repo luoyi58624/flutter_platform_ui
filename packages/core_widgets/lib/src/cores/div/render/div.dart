@@ -11,7 +11,7 @@ import 'package:flutter/services.dart'
         PointerExitEventListener,
         MouseTrackerAnnotation;
 
-import '../../../../flutter_widgets.dart' show Element, TickerModeData, FocusNode;
+import '../../../../flutter_widgets.dart' show Element, FocusNode, InheritedElement, TickerModeData;
 import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
 import '../event/dispatcher.dart';
 import '../event/drag_pointer_lock.dart';
@@ -928,8 +928,10 @@ class RenderDiv extends RenderBox
       if (!identical(oldVars, value.inheritedVars)) {
         if (identical(oldVars, checkedVars) || oldVars != value.inheritedVars) {
           assert(++BenchmarkProbe.varHostChanges > 0);
-          assert(++BenchmarkProbe.varChildWalks > 0);
-          visitInheritableChildren((child) => child.reresolveVarsFromInheritance(value));
+          // 常规首挂先 attach 再装子树。Portal 另有逻辑子节点，子类也可能自管后代遍历。
+          if (firstChild != null || (_styleChildren?.isNotEmpty ?? false) || runtimeType != RenderDiv) {
+            _propagateVars(value);
+          }
         }
         _varsBuildDeps?.notifyCommit(value.inheritedVars.map);
       }
@@ -1014,6 +1016,12 @@ class RenderDiv extends RenderBox
 
   @override
   void visitInheritableChildren(void Function(InheritableNode child) visitor) => _visitNearestDescendants(visitor);
+
+  /// 仅在已有后代时创建捕获新样式的遍历回调。
+  void _propagateVars(ResolvedStyle value) {
+    assert(++BenchmarkProbe.varChildWalks > 0);
+    visitInheritableChildren((child) => child.reresolveVarsFromInheritance(value));
+  }
 
   /// 沿用旧变量继承通道，从新父表重建并在有效值相等时截断传播。
   @override
@@ -2018,11 +2026,11 @@ extension RenderDivStateAccess on RenderDiv {
   RenderDiv? get internalStyleParent => _styleParent ?? _findAncestor<RenderDiv>();
 
   /// 按键登记订阅，未定义的变量也要订阅，以便首次赋值后通知读者。
-  Object? readVariableForBuild(Element reader, Object key) {
+  Object? readVariableForBuild(Element reader, Object key, InheritedElement scope) {
     final vars = _committedResolved.inheritedVars.map;
     assert(_varsBuildDeps != null || ++BenchmarkProbe.varSources > 0);
     final dependencies = _varsBuildDeps ??= VarsBuildDependents(vars);
-    dependencies.register(reader, key);
+    dependencies.register(reader, key, scope);
     return vars[key];
   }
 

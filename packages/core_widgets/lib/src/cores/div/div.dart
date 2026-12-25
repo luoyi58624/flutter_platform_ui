@@ -77,7 +77,9 @@ class Div extends RenderObjectWidget {
   /// 是否选中，由调用方控制并驱动 [Style.onSelected] 样式。
   final bool selected;
 
-  /// 最近 Div 的只读样式上下文，读取状态或变量时自动订阅对应变化。
+  /// 将 [context] 视为只读样式上下文，调用本身不订阅、不创建包装对象。
+  ///
+  /// 仅调试模式检查祖先是否存在 [Div]。读取状态或变量时才订阅对应变化。
   static StyleContext of(BuildContext context) {
     assert(StyleContextAccess.isAvailable(context), 'No Div found in context.');
     return StyleContextAccess.read(context);

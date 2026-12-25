@@ -55,10 +55,10 @@ final class _VarIndex {
     }
   }
 
-  void register(Element element, Object key, VarsBuildDependents source) {
+  void register(Element element, Object key, VarsBuildDependents source, [InheritedElement? scope]) {
     var reader = _readers[element];
     if (reader == null) {
-      StyleDependencyScope.dependOnBuildSource(element, source);
+      StyleDependencyScope.dependOnBuildSource(element, source, scope);
       attach(element);
       reader = _readers[element]!;
     }

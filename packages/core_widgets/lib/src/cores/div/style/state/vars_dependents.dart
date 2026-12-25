@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil;
 import 'package:flutter/foundation.dart' show internal;
 
-import '../../../../../flutter_widgets.dart' show Element;
+import '../../../../../flutter_widgets.dart' show Element, InheritedElement;
 import '../dependency_scope.dart';
 import '../internal/benchmark_probe.dart';
 import 'build_dependency_phase.dart';
@@ -32,14 +32,14 @@ class VarsBuildDependents implements BuildDependencySource {
   bool _disposed = false;
 
   /// 合并实际读取的键。回调补读只能增加新键，不能覆盖已延期键的原始基线。
-  void register(Element reader, Object aspect) {
+  void register(Element reader, Object aspect, [InheritedElement? scope]) {
     if (_disposed) return;
     _pending?[reader]?.putIfAbsent(aspect, () => _vars[aspect]);
     var index = _index;
     if (index == null) {
       final only = _only;
       if (only == null) {
-        StyleDependencyScope.dependOnBuildSource(reader, this);
+        StyleDependencyScope.dependOnBuildSource(reader, this, scope);
         _only = reader;
         _first = aspect;
         return;
@@ -63,7 +63,7 @@ class VarsBuildDependents implements BuildDependencySource {
       _first = null;
       _more = null;
     }
-    index.register(reader, aspect, this);
+    index.register(reader, aspect, this, scope);
   }
 
   /// 读者离树时立即移除强引用，重挂后的首次读取会重新登记。

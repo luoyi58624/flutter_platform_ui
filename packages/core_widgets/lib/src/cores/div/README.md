@@ -428,6 +428,8 @@ final config = parent.merge(child).vars![EventConfig] as EventConfig;
 
 后代通过 `Div.of(context).getVar<EventConfig>(EventConfig)` 读取并订阅该键。有效值变化才通知当前读取者，未定义时返回 null。按 `double` 读取时允许 `int`，其他类型不匹配时抛出 `TypeError`，不会使用默认值。仅调用 `Div.of(context)` 不登记依赖。声明后的 Map 应保持不变，通过新样式更新变量。
 
+`StyleContext` 是 `BuildContext` 的扩展类型，不创建额外包装对象，也不缓存宿主。仅 Debug 下 `Div.of` 检查祖先是否存在；需要处理无宿主的场景请用 `Div.maybeOf`。保留 `StyleContext` 静态类型即可使用原有 getter、方法和扩展。运行时身份和类型是原始 context，不要依赖独立对象身份、`is StyleContext` 来判断有没有宿主或通过 `dynamic` 读样式。
+
 普通回调读取不会撤销已有构建订阅；变量源通知重建时重新收集依赖，如果组件先因其他原因重建并停止读取某个变量，该变量首次变化可能多触发一次校准构建，随后不再保留已弃用的键。
 
 ## 过渡与入场

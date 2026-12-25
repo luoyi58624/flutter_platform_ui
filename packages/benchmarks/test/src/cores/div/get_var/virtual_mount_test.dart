@@ -126,6 +126,7 @@ class _ListCase {
     expect(_sum, sum * mounts);
     expect(BenchmarkProbe.varSources, sum == 0 ? 0 : mounts);
     expect(BenchmarkProbe.buildDependencyIndexes, 0);
+    expect(BenchmarkProbe.varChildWalks, 0);
     expect(BenchmarkProbe.varTableChecks, 0);
     if (load != _Load.local) expect(BenchmarkProbe.varBaseCopies, 0);
     if (record) samples.add(watch.elapsedMicroseconds, mounts);

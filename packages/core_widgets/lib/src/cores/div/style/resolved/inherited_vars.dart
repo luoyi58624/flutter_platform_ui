@@ -28,6 +28,7 @@ class InheritedVars {
   /// 合并当前层声明，无声明或所有键值已存在时直接借用当前表。
   InheritedVars merge(Map<Object, Object>? local) {
     if (local == null || local.isEmpty) return this;
+    if (map.isEmpty) return InheritedVars(local);
     if (_subsumes(map, local)) return this;
     if (map.length >= _wide && local.length <= _limit) {
       final parent = map;
