@@ -62,7 +62,6 @@ void main() {
   test('Div 和 Text 的传递依赖不包含上层 Icon 组件和加载器', () {
     const prefix = 'package:core_widgets/';
     final lib = Directory('packages/core_widgets/lib').absolute.uri;
-    final icons = lib.resolve('src/cores/icon/').toString();
     final iconWidget = lib.resolve('src/widgets/icon.dart');
     final visited = <Uri>{};
 
@@ -74,7 +73,7 @@ void main() {
         final path = match[1]!;
         final target = path.startsWith(prefix) ? lib.resolve(path.substring(prefix.length)) : file.resolve(path);
         if (target.scheme != 'file') continue;
-        if (target == iconWidget || target.toString().startsWith(icons)) fail('$file → $target');
+        if (target == iconWidget) fail('$file → $target');
         visit(target);
       }
     }

@@ -17,6 +17,7 @@ packages/core_widgets/lib/
     │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
     ├── extensions/{axis,brightness,color,geometry}.dart
     ├── widgets/                        # 单文件组件平铺，不设组件子目录
+    │   ├── icon.dart                   # Icon 与私有矢量加载器，不含图标集
     │   ├── page_view.dart              # 分页和滚动链协作
     │   ├── text.dart                   # Text 对 Div 文本能力的轻量封装
     │   └── touch_action.dart           # 触屏按压、滑选与命中协调
@@ -31,7 +32,6 @@ packages/core_widgets/lib/
         │   ├── semantics/              # 语义树
         │   ├── text/                   # 排版、字形、绘制、选区参与
         │   └── icon/                   # 图标引擎、缓存与资源
-        ├── icon/                       # Icon、InlineIcon、IconLoader；不含图标集
         ├── image/                      # 图片渲染、加载、条件导入、选区参与
         ├── stack/                      # ElStackView、ElPositioned、绘制顺序
         ├── scroll/
@@ -67,7 +67,7 @@ flowchart TB
   Edit --> Scroll
   Edit --> Div
   Page["PageView"] --> Scroll
-  Icon["Icon"] <--> Div
+  Icon["Icon"] --> Div
   Media["Text / Image"] --> Div
   Media --> Sel
   Stack["Stack"] --> Div
@@ -218,7 +218,7 @@ flowchart LR
 | `K/src/cores/div/` | 79 | Core 原位；保持代码生成、事件、文本与选区协作 |
 | `K/src/cores/floating_toolbar/` | 1 | Material selection/floating_toolbar；拆掉对私有菜单外观的 import |
 | `K/src/cores/form/` | 5 | Base forms/form |
-| `K/src/cores/icon/` | 3 | Core 留 Icon/加载器；`platform_icon.dart` 拆出 part 到 Material theme/icons |
+| `K/src/cores/icon/` | 3 | Core widgets/icon.dart 合并 Icon 与私有加载器；`platform_icon.dart` 拆出 part 到 Material theme/icons |
 | `K/src/cores/magnifier/` | 2 | Core 留抽象尺寸与 build；独立组件、平台工厂及画笔进 Material |
 | `K/src/cores/menu/` | 16 | Base overlays/menu；`appearance/` 按行为/视觉拆分，品牌部分进 Material |
 | `K/src/cores/popup/` | 16 | Core popup；气泡与提示服务过渡归 Base overlays，品牌默认动效归 Material |

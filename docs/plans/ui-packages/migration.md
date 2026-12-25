@@ -78,7 +78,7 @@ flowchart TD
 ### P2 · 补全内核参与者与跨包接口
 
 - [x] 迁入 Editable、Image、PageView，保持 .g.dart、part、条件导入与模块文档完整。验证输入法组合区、只读编辑器跨文档选择、图片替代文本以及分页和嵌套滚动。
-- [x] 在 Core 的 `src/widgets/` 平铺 Text、PageView 和 TouchAction；工具条自行测量按钮。收口 Icon、Stack，让 `PlatformIcons` 的 part 离开 Icon 库，检查 SVG 与混排行内图标回归。
+- [x] 在 Core 的 `src/widgets/` 平铺 Icon、PageView、Text 和 TouchAction，图标加载器为 Icon 库私有；工具条自行测量按钮。收口 Icon、Stack，让 `PlatformIcons` 的 part 离开 Icon 库，检查 SVG 与混排行内图标回归。
 - [x] 逐项解决下表中的跨包私有依赖，保留最小公共协议和包外使用测试；不开放 `internal.dart` 万能出口。
 
 **通过条件**：编辑器不依赖 Form/Input；Base 能按公开 API 实现输入框、Popup 和双轴内容。Core 的测试夹具不依赖上层实现。

@@ -116,10 +116,10 @@ flutter:
 
 ## 绘制与缓存
 
-`Icon` 将字符串图标转换成内部矢量载荷，不改变 `Div` 对普通字符串的解释。[IconEngine](../div/icon/engine.dart) 按继承的图标尺寸预留空间，等比居中绘制。只有显式传入的 `placeholder` 或 `error` 在需要时才会挂载为子组件。默认情况下，图标就绪只请求重绘，不重建子树。
+`Icon` 将字符串图标转换成内部矢量载荷，不改变 `Div` 对普通字符串的解释。[IconEngine](../cores/div/icon/engine.dart) 按继承的图标尺寸预留空间，等比居中绘制。只有显式传入的 `placeholder` 或 `error` 在需要时才会挂载为子组件。默认情况下，图标就绪只请求重绘，不重建子树。
 
-- [Icon 加载器](loader.dart) 负责名称校验、后端选择、查包、下载和请求合并。`Div` 不依赖 Iconify，只通过 [VectorIconSource](../div/icon/resource.dart) 获取通用矢量资源。包内的 `vec` 可直接解码，原始 SVG 先由 `vector_graphics_compiler` 编码，再由 `vector_graphics` 解码成绘制指令。
-- [绘制缓存](../div/icon/cache.dart) 最多保留 128 条记录。同一单色图标在不同尺寸和颜色下复用同一张 `Picture`，仅在绘制时着色。混色图标按 `currentColor` 区分，换色时保留上一帧，固定颜色不受影响。
+- [Icon 加载器](icon.dart) 负责名称校验、后端选择、查包、下载和请求合并。`Div` 不依赖 Iconify，只通过 [VectorIconSource](../cores/div/icon/resource.dart) 获取通用矢量资源。包内的 `vec` 可直接解码，原始 SVG 先由 `vector_graphics_compiler` 编码，再由 `vector_graphics` 解码成绘制指令。
+- [绘制缓存](../cores/div/icon/cache.dart) 最多保留 128 条记录。同一单色图标在不同尺寸和颜色下复用同一张 `Picture`，仅在绘制时着色。混色图标按 `currentColor` 区分，换色时保留上一帧，固定颜色不受影响。
 - 单色图标第一次按某个尺寸绘制时直接画矢量。相同物理尺寸（布局尺寸 × 屏幕像素比）再次出现时，复用一张 `ui.Image` 透明度蒙版，直接在 `drawImageRect` 时着色。悬停换色、RTL 镜像和同名图标共用蒙版，不再逐个创建离屏图层。
 - 每张 `Picture` 最多记录 3 个最近使用的尺寸。长边超过 128 物理像素、固定色或混色图标始终按矢量绘制。淘汰尺寸时释放对应蒙版；淘汰整条记录时，等最后一个宿主释放引用后再销毁 `Picture` 和剩余蒙版。
 

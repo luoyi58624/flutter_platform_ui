@@ -3,7 +3,6 @@ library;
 
 export 'src/cores/div/index.dart';
 export 'src/cores/editable/index.dart';
-export 'src/cores/icon/index.dart' show Icon;
 export 'src/cores/image/index.dart' show Image, ImageLoadInfo;
 export 'src/cores/popup/index.dart';
 export 'src/cores/scroll/index.dart';
@@ -11,7 +10,7 @@ export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart' show ElStackView, ElPositioned, ElStackItem;
 
 export 'flutter_widgets.dart';
-export 'src/cores/icon/loader.dart' show IconLoader;
+export 'src/widgets/icon.dart' show Icon;
 export 'src/widgets/page_view.dart' show PageView;
 export 'src/widgets/text.dart' show Text;
 export 'src/widgets/touch_action.dart' show TouchAction, TouchActionScope;

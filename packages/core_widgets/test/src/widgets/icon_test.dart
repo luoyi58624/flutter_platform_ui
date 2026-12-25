@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:core_widgets/core_widgets.dart';
 import 'package:core_widgets/src/cores/div/icon/engine.dart' show IconEngine;
 import 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../div/support/el_test_app.dart';
+import '../cores/div/support/el_test_app.dart';
 
 void main() {
   const glyph = IconData(0x41, fontFamily: 'Ahem');
@@ -18,6 +20,31 @@ void main() {
   );
 
   TextEngine engine(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Text)).content as TextEngine;
+
+  testWidgets('Iconify 合并同名并发请求，重新挂载后复用自定义加载器的缓存', (tester) async {
+    final response = Completer<String>();
+    final requests = <String>[];
+    Future<String> load(String name) {
+      requests.add(name);
+      return response.future;
+    }
+
+    final small = Icon.iconify(' test:shared ', size: 16, loader: load);
+    final large = Icon.iconify('test:shared', size: 32, loader: load);
+    await tester.pumpWidget(host(Row(children: [small, large])));
+    expect(requests, ['test:shared']);
+    response.complete(source);
+    await tester.pump();
+
+    IconEngine iconEngine(Icon icon) => tester.renderObject<RenderDiv>(find.byWidget(icon)).content as IconEngine;
+    final picture = iconEngine(small).pictureForTest;
+    expect(picture, isNotNull);
+    expect(iconEngine(large).pictureForTest, same(picture));
+    await tester.pumpWidget(host(const SizedBox.shrink()));
+    await tester.pumpWidget(host(small));
+    expect(iconEngine(small).pictureForTest, same(picture));
+    expect(requests, ['test:shared']);
+  });
 
   testWidgets('Div 只在混排时展开普通字形，保留带 key 的图标、空占位和显式 WidgetSpan', (tester) async {
     final glyphIcon = Icon(glyph, size: 16);
