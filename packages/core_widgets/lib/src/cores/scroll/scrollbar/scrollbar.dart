@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
-import 'position.dart' show ScrollHostPosition;
+import '../position.dart' show ScrollHostPosition;
 
-part 'scrollbar/painter.dart';
-part 'scrollbar/view.dart';
-part 'scrollbar/drag.dart';
+part 'painter.dart';
+part 'view.dart';
+part 'drag.dart';
 
 /// 在滚动宿主的环境中选择滚动条实现。
 typedef ScrollbarBuilder = Scrollbar Function(BuildContext context);

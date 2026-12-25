@@ -14,7 +14,7 @@
 - [焦点](lib/src/foundation/focus/focus.dart)：`FocusUtil` 负责带来源的聚焦、失焦、恢复检查和按需滚动。`FocusVisibility` 让原生 Focus 控件使用与 Div 相同的键盘焦点指示。
 - [快捷键](lib/src/foundation/shortcut/shortcut.dart)：`Shortcut` 提供跨平台命令键、精确匹配及按键文案，不注册全局监听。菜单、编辑器和选区各自决定命令作用域。
 - [Stack](lib/src/cores/stack/stack.dart) 与 [Positioned](lib/src/cores/stack/positioned.dart)：内核层叠布局，支持百分比定位和 `zIndex`。`Positioned.relative` 保留自然占位，`Positioned.fill` 贴住四边。默认 `Clip.hardEdge`，需要越界绘制和命中时显式设置 `clipBehavior: Clip.none`。
-- [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、刷新状态和控制器。平台刷新外观在上层。
+- [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、平台滚动条、下拉刷新器和控制器。
 - [Progress](lib/src/cores/progress/README.md)：条形与环形进度、缓冲层和加载动画。默认刷新器使用 `Progress.circle`。
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
 - [Selection](lib/src/cores/selection/README.md)：选区交互、复制、几何、命令有效期及四个可选反馈回调。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
@@ -29,6 +29,9 @@ const document = DocsSelection(child: Div(child: '选中这里'));
 ```
 
 通过 [ComponentProvider](lib/src/cores/component/provider.dart) 为子树提供 [Components](lib/src/cores/component/components.dart)。未安装时 `ComponentProvider.of(context)` 返回 `const Components()`，菜单、浮动工具栏、句柄、放大镜、滚动条和刷新器六项均为 null。最近的预设整份生效，不按字段回退；实例开关优先。没有反馈时仍可选中、复制和滚动。
+
+仅需要平台滚动条和刷新器时，使用 [`ScrollComponents`](lib/src/cores/scroll/README.md#平台预设)，不依赖上层组件库。列表传入 `onRefresh` 才启用下拉刷新。
+
 [test/testing.dart](test/testing.dart) 仅供工作区回归使用，不从组件入口转导。
 
 ## 快捷键

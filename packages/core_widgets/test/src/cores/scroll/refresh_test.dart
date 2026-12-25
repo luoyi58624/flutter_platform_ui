@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 class _Refresher extends Refresher {
   _Refresher({required super.movesContent});
@@ -65,7 +65,7 @@ void main() {
       var calls = 0;
       const row = ValueKey('content');
       Widget page(RefreshController controller) => ComponentProvider(
-        components: const M2Components(),
+        components: const ScrollComponents(),
         child: Directionality(
           textDirection: .ltr,
           child: Scroll(

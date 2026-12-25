@@ -146,11 +146,8 @@ export 'src/selection/floating_toolbar/index.dart'
     show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
 export 'src/selection/magnifier/index.dart' show Magnifier, MagnifierState, MaterialMagnifierStyle;
 export 'src/selection/handles/index.dart' show SelectionHandle, MaterialSelectionHandleStyle;
-export 'src/scroll/refresh/ios.dart' show IosRefresher;
-export 'src/scroll/refresh/android.dart' show AndroidRefresher;
-export 'src/app/components.dart' show M2Components;
+export 'src/app/components.dart' show M2Components, M2Scrollbar;
 export 'src/app/root.dart' show Material2Root;
-export 'src/scroll/scrollbar.dart' show M2Scrollbar;
 export 'src/components/basic/button.dart' show Button;
 export 'src/components/basic/card.dart' show Card;
 export 'src/components/overlays/context_menu.dart' show ContextMenu, PopupMenu;

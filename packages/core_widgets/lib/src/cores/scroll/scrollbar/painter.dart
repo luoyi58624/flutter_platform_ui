@@ -1,4 +1,4 @@
-part of '../scrollbar.dart';
+part of 'scrollbar.dart';
 
 /// 保留官方画笔的几何与命中协议，供选区、输入法和表格的独立条带共用。
 class _TrackPainter extends ScrollbarPainter {

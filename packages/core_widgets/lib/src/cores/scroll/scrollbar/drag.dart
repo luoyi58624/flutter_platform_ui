@@ -1,4 +1,4 @@
-part of '../scrollbar.dart';
+part of 'scrollbar.dart';
 
 /// 一次按住滑块只创建一个滚动活动。直接定位宿主，不走正文手势的嵌套接力、
 /// 回弹阻尼和松手惯性，也不对每次移动调用 jumpTo 反复派发开始和结束通知。

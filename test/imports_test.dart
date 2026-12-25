@@ -63,6 +63,16 @@ void main() {
     );
   });
 
+  test('Material 复用核心的平台刷新器和滚动条，兼容原来的滚动条入口', () {
+    expect((material.AndroidRefresher, material.IosRefresher), (core.AndroidRefresher, core.IosRefresher));
+    expect(
+      (material.AndroidScrollbar, material.IosScrollbar, material.DesktopScrollbar),
+      (core.AndroidScrollbar, core.IosScrollbar, core.DesktopScrollbar),
+    );
+    expect(const material.M2Scrollbar(), same(const core.ThemedScrollbar()));
+    expect(const material.M2Components(), isA<core.ScrollComponents>());
+  });
+
   test('Widgets、Base 和 Material 转导 Core 的同一套进度类型', () {
     final types = (core.Progress, core.ProgressMotion, core.ProgressShape, core.ProgressValue);
     expect((widgets.Progress, widgets.ProgressMotion, widgets.ProgressShape, widgets.ProgressValue), types);

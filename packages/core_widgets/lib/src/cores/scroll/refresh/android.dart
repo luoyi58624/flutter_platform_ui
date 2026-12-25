@@ -1,8 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/painting.dart' as flutter show BoxShadow;
+
+import '../../../../flutter_widgets.dart';
+import '../../component/theme.dart' show ThemeType;
+import '../../div/index.dart' show Div, Style, Transform;
+import '../../progress/index.dart' show Progress;
+import 'refresher.dart';
 
 /// 将手指拉距换算为卡片行程。
 const double _kDragRate = 0.5;

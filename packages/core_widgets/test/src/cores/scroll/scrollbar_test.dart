@@ -25,6 +25,35 @@ void main() {
     await tester.pump();
   }
 
+  test('平台滚动条的默认交互厚度不会小于自定义的常态厚度', () {
+    expect(const DesktopScrollbar().activeThickness, 8);
+    expect(const IosScrollbar().activeThickness, 8);
+    expect(const DesktopScrollbar(thickness: 10).activeThickness, 10);
+    expect(const IosScrollbar(thickness: 10).activeThickness, 10);
+  });
+
+  testWidgets('仅靠核心预设即可按当前列表的平台安装滚动条', (tester) async {
+    for (final platform in TargetPlatform.values) {
+      await mount(
+        tester,
+        ComponentProvider(
+          components: const ScrollComponents(),
+          child: Scroll.single(
+            scrollBehavior: const ScrollBehavior().copyWith(platform: platform),
+            child: const SizedBox(height: 1000),
+          ),
+        ),
+      );
+      final expected = switch (platform) {
+        .android || .fuchsia => const AndroidScrollbar(),
+        .iOS => const IosScrollbar(),
+        .windows || .macOS || .linux => const DesktopScrollbar(),
+      };
+      expect(painter(tester).thickness, expected.thickness, reason: platform.name);
+      expect(painter(tester).ignorePointer, !expected.interactive, reason: platform.name);
+    }
+  });
+
   testWidgets('按住时使用同一个活动，拖至两端和取消都不触发越界刷新', (tester) async {
     final controller = ScrollController();
     addTearDown(controller.dispose);

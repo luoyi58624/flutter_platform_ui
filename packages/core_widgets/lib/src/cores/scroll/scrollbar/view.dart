@@ -1,4 +1,4 @@
-part of '../scrollbar.dart';
+part of 'scrollbar.dart';
 
 /// 每个轴独立维护显隐、悬停和拖动，正文不随滑块刷新而重建。
 class _ScrollbarView extends StatefulWidget {

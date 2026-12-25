@@ -42,11 +42,11 @@ Widget reader(Widget child) => ComponentProvider(
 );
 ```
 
-这样只关闭该子树的放大镜和默认滚动条，其他实现仍由 M2 提供。单个列表还可指定 `scrollbar: const M2Scrollbar()`。
+这样只关闭该子树的放大镜和默认滚动条，其他实现不变。原有的 `M2Scrollbar` 是核心 `ThemedScrollbar` 的别名。
 
 ## 滚动条与下拉刷新
 
-`Material2Root` 默认提供 `M2Components`。列表有滚动范围时自动使用平台悬浮条；再传入 `onRefresh` 即可启用下拉刷新，不需要手动指定 `scrollbar` 或 `refresher`。
+`Material2Root` 默认提供 `M2Components`，它继承核心的 [`ScrollComponents`](../core_widgets/lib/src/cores/scroll/README.md#平台预设)。列表有滚动范围时自动使用平台悬浮条；再传入 `onRefresh` 即可启用下拉刷新，不需要手动指定 `scrollbar` 或 `refresher`。
 
 ```dart
 Scroll(onRefresh: reload, children: rows)
@@ -58,7 +58,7 @@ Windows、macOS 和 Linux 可悬停加宽、拖动滑块、点击轨道翻页；
 
 ```dart
 Scroll.sliver(
-  scrollbar: const M2Scrollbar(alwaysVisible: true, trackTap: .jump),
+  scrollbar: const ThemedScrollbar(alwaysVisible: true, trackTap: .jump),
   slivers: slivers,
 )
 ```

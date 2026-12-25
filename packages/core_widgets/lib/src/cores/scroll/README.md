@@ -16,7 +16,26 @@ Div(
 
 `Scroll.single` 解除正文的主轴约束，保留交叉轴约束。父级指定固定尺寸时，视口仍服从该尺寸。纵向滚动时不要在正文的 `Column` 中用 `Expanded` 分配剩余高度，因为正文没有有限的高度上限。横向滚动则设置 `scrollDirection: Axis.horizontal`。
 
-只有同时提供 `onRefresh` 和刷新器才启用刷新。单个列表显式传入的 `refresher` 优先，否则读取 `ComponentProvider.of(context).refresherBuilder`。仅导入 `package:core_widgets/cores.dart` 时可显式传入 `const Refresher()`。使用 `M2Components` 时，Android 和 Fuchsia 默认使用悬浮式 `AndroidRefresher`，其他平台使用让位式 `IosRefresher`。构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
+## 平台预设
+
+只导入 `package:core_widgets/cores.dart` 就能为子树启用平台滚动条和下拉刷新器：
+
+```dart
+ComponentProvider(
+  components: const ScrollComponents(),
+  child: Scroll(onRefresh: reload, children: rows),
+)
+```
+
+`ScrollComponents` 按当前列表的滚动行为选择实现，不提供选区反馈。`M2Components` 继承这套预设。未注入预设或使用 `const Components()` 时，两项都不自动安装。
+
+| 平台 | 滚动条 | 下拉刷新器 |
+| --- | --- | --- |
+| Android、Fuchsia | `AndroidScrollbar`，只显示进度 | `AndroidRefresher`，悬浮在正文上方 |
+| iOS | `IosScrollbar`，可拖动，轨道点击交给正文 | `IosRefresher`，正文让位 |
+| Windows、macOS、Linux | `DesktopScrollbar`，悬停加宽、可拖动、点击轨道翻页 | `IosRefresher`，正文让位 |
+
+只有同时提供 `onRefresh` 和刷新器才启用刷新。单个列表显式传入的 `refresher` 优先，否则读取 `ComponentProvider.of(context).refresherBuilder`。构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
 
 需要主动刷新时，将 `RefreshController` 传给 `refreshController`。控制器只转发 `show()` 和 `close()`，任务与动画由列表持有。刷新期间更换控制器不会重启任务，新控制器调用 `show()` 会得到同一个 Future。
 
@@ -49,7 +68,9 @@ Scroll(
 | --- | --- |
 | [`index.dart`](index.dart) | 滚动组件的公共导出 |
 | [`scroll.dart`](scroll.dart) | `Scroll` 宿主、视口分发与 `RefreshController` |
-| [`scrollbar.dart`](scrollbar.dart) | 悬浮滚动条配置、轨道点击方式和禁用策略 |
+| [`components.dart`](components.dart) | `ScrollComponents` 平台选择与可选注入 |
+| [`scrollbar/scrollbar.dart`](scrollbar/scrollbar.dart) | 悬浮滚动条配置、轨道点击方式和禁用策略 |
+| [`scrollbar/themed.dart`](scrollbar/themed.dart)、[`android.dart`](scrollbar/android.dart)、[`ios.dart`](scrollbar/ios.dart)、[`desktop.dart`](scrollbar/desktop.dart) | 主题色与三种平台滚动条 |
 | [`scrollbar/view.dart`](scrollbar/view.dart)、[`painter.dart`](scrollbar/painter.dart)、[`drag.dart`](scrollbar/drag.dart) | 每轴显隐和指针事件、绘制与命中、滑块拖动活动 |
 | [`box/base.dart`](box/base.dart) | 盒视口共用的滚动范围、刷新间隙、裁剪和目标定位 |
 | [`box/single.dart`](box/single.dart) | 单正文视口的自适应布局、固有尺寸与绘制偏移 |
@@ -57,7 +78,7 @@ Scroll(
 | [`viewport.dart`](viewport.dart) | 两类视口共用的滚动监听、选区、拖放能力与刷新布局接口 |
 | [`sliver/viewport.dart`](sliver/viewport.dart) | 普通和收缩 Sliver 视口 |
 | [`refresh/refresher.dart`](refresh/refresher.dart) | `Refresher` 刷新配置、`RefreshSnapshot` 快照及 `RefreshIndicatorStatus` 状态 |
-| [`refresh/android.dart`](../../../../../material2_ui/lib/src/scroll/refresh/android.dart)、[`refresh/ios.dart`](../../../../../material2_ui/lib/src/scroll/refresh/ios.dart) | 两种默认刷新器 |
+| [`refresh/android.dart`](refresh/android.dart)、[`refresh/ios.dart`](refresh/ios.dart) | 两种平台刷新器 |
 | [`refresh/internal.dart`](refresh/internal.dart) | 刷新状态、回位动画、指示器挂载、布局与裁剪 |
 | [`position.dart`](position.dart) | 协作链位移分配、惯性过链、滚轮接收者锁 |
 | [`internal/drag_relay.dart`](internal/drag_relay.dart) | `Scroll` 与 `PageView` 共用的起手选层、Drag 代理与分页协作链 |
@@ -93,7 +114,7 @@ Scroll(
 
 显式传入 `refresher: const Refresher()` 时，指示器悬浮在正文上方。下拉时箭头朝下，达到 72 逻辑像素时翻转朝上，回拉到阈值以内会翻回。松手时仍达到阈值才触发刷新，等待任务期间显示旋转圆弧，结束后自动收起。
 
-[下拉刷新示例](../../../../../../example/lib/src/pages/refresh.dart)只提供 `onRefresh`，由 `M2Components` 按平台选择刷新器和滚动条。示例通过当前列表的 `scrollBehavior.dragDevices` 额外允许鼠标拖动，不改变全局滚动配置。
+[下拉刷新示例](../../../../../../example/lib/src/pages/refresh.dart)只提供 `onRefresh`，复用 `M2Components` 继承的核心平台预设。示例通过当前列表的 `scrollBehavior.dragDevices` 额外允许鼠标拖动，不改变全局滚动配置。
 
 每种 `Refresher` 独立声明触发距离 `triggerExtent`、刷新停靠距离 `refreshingExtent` 和最大拉距 `maxPullExtent`，宿主不根据指示器 Widget 的尺寸推断阈值。第三方指示器可继承 `Refresher` 并覆写 `buildIndicator`，以 `snapshot.progress` 和 `snapshot.status` 驱动视觉。需要正文让位时显式调用 `super(movesContent: true)`。
 

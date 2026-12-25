@@ -15,7 +15,7 @@ import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
 import 'refresh/refresher.dart';
-import 'scrollbar.dart';
+import 'scrollbar/scrollbar.dart';
 import 'viewport.dart'
     show
         MultiScrollViewport,

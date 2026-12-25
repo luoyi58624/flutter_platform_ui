@@ -1,8 +1,10 @@
-import 'package:core_widgets/cores.dart';
+import '../../../../flutter_widgets.dart' show BuildContext, Color;
+import '../../div/style/environment/theme_mode.dart' show ThemeModeProvider;
+import 'scrollbar.dart';
 
-/// Material 2 悬浮滚动条，与宿主共享控制器，不占用正文尺寸。
-class M2Scrollbar extends Scrollbar {
-  const M2Scrollbar({
+/// 跟随子树明暗主题的悬浮滚动条。显式设置的颜色优先于各状态的主题色。
+class ThemedScrollbar extends Scrollbar {
+  const ThemedScrollbar({
     super.alwaysVisible,
     super.interactive,
     super.trackTap,

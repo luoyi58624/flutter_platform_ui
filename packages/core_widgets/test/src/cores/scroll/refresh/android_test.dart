@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 /// Material 2 风格下拉刷新专项测试（对齐官方 androidx SwipeRefreshLayout）：
 /// - moveSpinner 位移公式（视口外滑入 / 线性段 / 弹弓张力段 / 停靠位）

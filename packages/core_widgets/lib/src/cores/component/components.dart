@@ -1,6 +1,6 @@
 import '../../../flutter_widgets.dart';
 import '../scroll/refresh/refresher.dart';
-import '../scroll/scrollbar.dart';
+import '../scroll/scrollbar/scrollbar.dart';
 import '../selection/feedback/handle_style.dart';
 import '../selection/feedback/magnifier_style.dart';
 import '../selection/feedback/menu_state.dart';

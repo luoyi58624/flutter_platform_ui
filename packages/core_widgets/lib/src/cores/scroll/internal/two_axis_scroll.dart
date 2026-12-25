@@ -10,7 +10,7 @@ import '../../../../flutter_widgets.dart';
 import '../../component/index.dart';
 import '../../div/index.dart' show Div, Style, Event;
 import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
-import '../scrollbar.dart';
+import '../scrollbar/scrollbar.dart';
 import '../viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
 
 /// 用横纵两个滚动偏移构建唯一视口。
