@@ -5,8 +5,18 @@ import '../../theme/token.dart';
 
 /// 卡片只在成品层传递正文所在容器的背景色。
 class Card extends core.Card {
-  /// [focusNode] 交给基础卡片管理焦点，不改变卡片的区域语义。
-  Card({super.key, super.event, super.focusNode, super.child, Style? style}) : super(style: _resolve(style));
+  /// 沿用基础卡片的焦点、选中、禁用和区域语义，仅处理背景色传递。
+  Card({
+    super.key,
+    super.event,
+    super.disabled,
+    super.selected,
+    super.autofocus,
+    super.focusNode,
+    super.semanticLabel,
+    super.child,
+    Style? style,
+  }) : super(style: _resolve(style));
 
   static Style? _resolve(Style? style) => switch (style) {
     Style(bgColor: final color?) => style.copyWith(vars: {Tokens.currentBgColor: color, ...?style.vars}),

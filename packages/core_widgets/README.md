@@ -12,7 +12,8 @@
 - [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、刷新状态和控制器。平台刷新外观在上层。
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
 - [Selection](lib/src/cores/selection/README.md)：选区交互、复制、几何、命令有效期及四个可选反馈回调。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
-- [Button](lib/src/widgets/button.dart) 提供无预设样式的按钮，统一指针、键盘和读屏激活。[Card](lib/src/widgets/card.dart) 将内容划为独立的语义区域，保留内部控件各自的读屏操作。[ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 用于组件双向绑定。
+- [Button](lib/src/widgets/button.dart) 提供无预设样式的按钮，统一指针、键盘和读屏激活。[ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 用于组件双向绑定。
+- [Card](lib/src/widgets/card.dart) 将内容划为独立的语义区域，可用 `semanticLabel` 命名，保留正文和内部控件。省略 `selected` 表示普通区域，显式传入布尔值才声明选中状态。`disabled` 禁用交互但保留可读内容；`autofocus`、`focusNode` 和 `event` 沿用 Div 的行为，不自动添加按钮语义。
 - `src/widgets/` 平铺独立组件：[Icon](lib/src/widgets/icon.dart) 支持字体图标、Iconify 和内联 SVG，[PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
 
 ```dart

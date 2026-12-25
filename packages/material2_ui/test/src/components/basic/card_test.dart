@@ -83,14 +83,23 @@ void main() {
     expect(tester.renderObject<RenderDiv>(find.byType(Card)).committedResolvedStyle.box.bgColor, blue);
   });
 
-  test('传递卡片背景色时保留外部焦点节点', () {
+  test('传递卡片背景色时保留焦点、禁用、选中及区域语义', () {
     final node = FocusNode();
     addTearDown(node.dispose);
     final card = Card(
       focusNode: node,
+      autofocus: true,
+      disabled: true,
+      selected: false,
+      semanticLabel: '订单详情',
       style: const Style(bgColor: blue),
     );
     expect(card.focusNode, same(node));
+    expect(card.autofocus, isTrue);
+    expect(card.disabled, isTrue);
+    expect(card.semantics.properties.selected, isFalse);
+    expect(card.semantics.properties.label, '订单详情');
+    expect(card.style!.vars, {Tokens.currentBgColor: blue});
   });
 
   test('只处理直接声明的背景色，不复制无底色样式或改写状态变体', () {
