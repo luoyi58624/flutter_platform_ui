@@ -45,6 +45,7 @@ packages/core_widgets/lib/
         │       ├── stack.dart          # 布局、裁剪、绘制、命中和语义
         │       ├── parent_data.dart    # 子项的定位数据与百分比解析
         │       └── layer_order.dart    # 绘制顺序和增量排序缓存
+        ├── progress/                   # 进度 API、动画状态和条形 / 圆环绘制
         ├── scroll/
         │   ├── scroll.dart             # 盒、Sliver、组合入口
         │   ├── position.dart
@@ -52,7 +53,7 @@ packages/core_widgets/lib/
         │   ├── {box,nested,internal}/  # 视口、链式滚动、拖动中继
         │   ├── sliver/                 # List、Grid、Masonry、回收与范围索引
         │   ├── two_axis/               # 对外提供稳定双轴布局能力
-        │   └── refresh/                # Refresher、快照、触发与回弹，不含指示器皮肤
+        │   └── refresh/                # Refresher、快照、触发与回弹，默认加载复用 Progress.circle
         ├── popup/                      # 元素与指针锚定、翻转、触发、嵌套关闭及过渡协议
         ├── selection/
         │   ├── core/                   # 会话、参与者、边界、自动滚动、浮层宿主
@@ -72,6 +73,9 @@ packages/core_widgets/lib/
 flowchart TB
   Div["Div / 文本引擎"] <-->|选区参与与高亮| Sel["Selection core"]
   Scroll["Scroll / Sliver"] --> Div
+  Scroll -->|默认刷新器| Progress["Progress"]
+  Progress --> Div
+  Progress --> Stack
   Scroll <-->|视口、回收、自动滚动| Sel
   Doc["DocsSelection / BoxSelection"] --> Sel
   Edit["Editable"] --> Sel
@@ -98,7 +102,7 @@ flowchart TB
 - `ElRenderImage` 实现选区参与和事件宿主；`PageView` 直接使用拖动中继与视口。留在 Core 比对外公开这组私有实现更稳妥。图片缓存策略可替换，但本轮不重写。
 - `Image`、`Popup` 和 `Selection` 都使用内核的 `Stack`，由 `cores.dart` 仅导出 `Stack` 和 `Positioned`。过滤入口隐藏 Flutter 同名组件，`widgets.dart` 通过内核入口转导。
 - `Icon` 与 Div 行内排版互相协作；`TouchAction` 依赖事件分发和 RenderDiv。工具条的按钮测量由 Material 工具条内部完成。
-- `Preview` 目前使用公开的 Div、Transform 和 Stack 即可组合；不因需要手势就进 Core。`Progress` 使用公开的 `DivBorderPainter`，不依赖内部 `DivBoxPainter`。
+- `Preview` 目前使用公开的 Div、Transform 和 Stack 即可组合；不因需要手势就进 Core。`Progress` 是默认刷新器与平台刷新器共用的绘制能力，由 Core 实现，Base 兼容转导。
 
 ## 2. base_widgets：无品牌、可独立使用的基础组件
 
@@ -112,7 +116,7 @@ packages/core_widgets/lib/
     ├── basic/
     │   ├── button.dart                 # 无样式按钮、键盘激活和语义
     │   ├── card.dart                   # 无样式卡片，保留子组件的语义节点
-    │   ├── {badge,divider,group_box,loading,progress,skeleton,watermark}.dart
+    │   ├── {badge,divider,group_box,loading,skeleton,watermark}.dart
     │   └── tag/
     ├── forms/
     │   ├── form/                       # Form、FormItem、规则、字段桥接
@@ -170,7 +174,7 @@ flowchart BT
 | Menu、ContextMenu | 桌面键盘与子菜单、触屏滑选、命令分发、禁用和快捷键 | `style`、`itemBuilder`、`itemStyleBuilder`、返回/子菜单图标、过渡；传到子菜单 |
 | Dropdown、Tooltip、Drawer、Dialog | 触发策略、遮罩、关闭、导航、可达性 | 内容、图标、颜色、尺寸、动画；删除对全局过渡预设的隐式依赖 |
 | Table、Tree、Select、Tag、导航栏 | 布局、排序、展开、选择、关闭和导航 | 排序、展开、选中、清除、返回等插槽；无图标时保留可操作目标与语义 |
-| Progress、Loading、Skeleton | 进度值、动画时钟、布局和中性绘制 | 颜色、形状、尺寸、速度；不读取 `ThemeType.primary` |
+| Loading、Skeleton | 动画时钟、布局和中性绘制 | 颜色、形状、尺寸、速度；不读取 `ThemeType.primary` |
 
 ## 3. material2_ui：面向用户的成品层
 
@@ -186,7 +190,7 @@ packages/material2_ui/lib/
     │   ├── {theme,variants,density}.dart
     │   └── icons/                      # 品牌图标映射和资源
     ├── components/
-    │   ├── basic/                 # Button、Card、Tag、Progress 等成品
+    │   ├── basic/                 # Button、Card、Tag 等成品
     │   ├── forms/                      # Form、Input、选择与校验外观
     │   ├── overlays/                   # 通用 Popup、Menu、ContextMenu、Dialog 等外观
     │   ├── navigation/                 # Scaffold、AppBar、Tabs 等
@@ -215,7 +219,7 @@ flowchart LR
   UIMenu --> Base["Base.Menu"]
   Base --> Popup["Core.Popup"]
   Components["Material 成品控件"] --> Atoms["Base 基础组件"]
-  Refresh["平台刷新器"] --> Progress["Base.Progress"]
+  Refresh["Android 刷新器"] --> Progress["Core.Progress"]
   Lens --> Contract["Core 的几何和绘制契约"]
 ```
 
@@ -242,7 +246,7 @@ flowchart LR
 | `K/src/cores/magnifier/` | 2 | Core 留抽象尺寸与 build；独立组件、平台工厂及画笔进 Material |
 | `K/src/cores/menu/` | 16 | Base overlays/menu；`appearance/` 按行为/视觉拆分，品牌部分进 Material |
 | `K/src/cores/popup/` | 16 | Core popup；气泡与提示服务过渡归 Base overlays，品牌默认动效归 Material |
-| `K/src/cores/progress/` | 1 | Base basic/progress；先解决内部 painter 依赖 |
+| `K/src/cores/progress/` | 1 | Core；拆分组件声明、状态和绘制，由 Base 转导 |
 | `K/src/cores/scroll/` | 30 | Core 原位；refresh/android.dart、ios.dart 上移 Material，双轴能力收口 |
 | `K/src/cores/selection/` | 35 | Core 原位；拆出菜单、绘制契约与品牌命令，见[协议](selection.md) |
 | `K/src/cores/selection_handle/` | 2 | Core 留方向、规格和抽象样式；独立组件及绘制进 Material |

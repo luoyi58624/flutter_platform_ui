@@ -1,9 +1,8 @@
 import 'dart:ui' as ui;
 
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/ui.dart';
 
 void main() {
   const boundary = ValueKey('progress');
@@ -66,5 +65,39 @@ void main() {
     );
     expect(tester.getSize(canvas), const Size.square(100));
     expect(await pixels(tester, [(94, 50)]), [0xff0000ff]);
+  });
+
+  testWidgets('不确定圆环逐帧通知绘制，切回确定值后停表并更新中央读数', (tester) async {
+    late ProgressValue reading;
+    Widget circle(double? value) => host(
+      Progress.circle(
+        color: red,
+        value: value,
+        max: 80,
+        duration: Duration.zero,
+        style: ring,
+        contentBuilder: (_, data) {
+          reading = data;
+          return const SizedBox.square(dimension: 10);
+        },
+      ),
+    );
+    await tester.pumpWidget(circle(null));
+    expect(reading.value, isNull);
+    final painter = tester.widget<CustomPaint>(canvas).painter!;
+    var frames = 0;
+    void onPaint() => frames++;
+    painter.addListener(onPaint);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    painter.removeListener(onPaint);
+    expect(frames, greaterThanOrEqualTo(2));
+    expect(tester.widget<CustomPaint>(canvas).painter, same(painter));
+
+    await tester.pumpWidget(circle(20));
+    expect(reading.value, 20);
+    expect(reading.percentage, 25);
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 }

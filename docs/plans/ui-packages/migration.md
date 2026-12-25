@@ -88,6 +88,7 @@ flowchart TD
 ### P3 · Base 首批独立组件
 
 - [x] 建立 `base_widgets.dart` 白名单，兼容转导 Core 的 ModelValue。优先接通 Button、Card、Divider、Form、FormItem、验证规则、Progress，随后接入分组和开关。
+- [x] 后续调整：将 Progress 移回 Core 的 `src/cores/progress/`，默认刷新器与 Android 刷新器复用 `Progress.circle`；Base 继续转导进度相关类型。
 - [x] 从 Card、Divider 等去掉 Token 和 StyleContextAccess 的隐式品牌读取。补必要实例参数，保留布局、禁用、焦点、语义、分组和表单作用域。
 - [ ] 每个组件均在无 `ComponentProvider` 的最小 Flutter 宿主下测试，同时挂载两份不同样式的实例，验证没有跨实例样式污染。
 
@@ -137,7 +138,7 @@ flowchart TD
 | Popup 引用 `selection/core/boundary.dart` 的 SelectionBarrier | 公开选区阻断 Widget 或等价稳定能力；添加跨弹层拖选不能越界的测试 | 公开整套会话，或去掉边界 |
 | Selection 引用 PopupGeometry.viewport | 把安全区和键盘裁剪抽成纯几何能力供两者复用 | Core import Base.Popup |
 | Divider、Scaffold、Drawer、AppBar 读取 `StyleContextAccess` | 用实例参数、已有公开样式 API 和上层显式配色 | 为读 Token 暴露内部依赖追踪器 |
-| Progress 绘制边框 | Base 通过公开的 `DivBorderPainter.paint` 绘制边框 | 转导内部的 `DivBoxPainter` |
+| Progress 绘制边框 | Core 的 Progress 通过 `DivBorderPainter.paint` 绘制边框，Base 仅转导 | 转导内部的 `DivBoxPainter` |
 | FloatingToolbar 读取 Menu 的 MobileActionStyle | 将共用视觉常量搬到 Material，Base 提供独立菜单行为和样式参数 | Material import Base 的私有 appearance |
 | PlatformIcons 是 Icon 的 part | 拆为上层独立库，通过公开 Icon 构造；复查各基础组件的图标插槽 | 内核持有整份品牌图标集 |
 | `_InputBaseState` 继承 EditableState | 核对可覆写方法、可见参数类型和生命周期；用包外子类编译测试守护 | 复制编辑器或导出私有选区类 |
@@ -171,7 +172,8 @@ flowchart TD
 | `test/src/cores/magnifier`、`selection_handle`、`floating_toolbar`、`scroll/refresh/{android,ios}_test.dart` | Material `selection/` 与 `scroll/refresh/` | 独立组件、尺寸、平台差异、超长工具条收纳、动画和主题色 |
 | `test/src/cores/popup` | Core；气泡与提示服务过渡归 Base | 锚点与指针定位、首次布局、触发、弹层返回和嵌套退场 |
 | `test/src/cores/base/button`、`model_value` | Base `basic/`、Core `widgets/` | 按钮激活、焦点、键盘在 Base，双向绑定在 Core；按钮外观跨包测试在根工程 |
-| `test/src/cores/base` 其余、`form`、`menu`、`layout`、`preview`、`progress`、`test/src/base_widgets` | Base；品牌相关另测 | 键盘、禁用、触屏滑选、表单、响应式、数据控件行为 |
+| `test/src/cores/progress` | Core | 条形、圆环、缓冲、渐变及不确定进度动画 |
+| `test/src/cores/base` 其余、`form`、`menu`、`layout`、`preview`、`test/src/base_widgets` | Base；品牌相关另测 | 键盘、禁用、触屏滑选、表单、响应式、数据控件行为 |
 | `test/src/commons`、`extensions`、`widgets`、`support` | 随被测 API 分散 | 共享夹具不跨包引用私有实现；按钮测量随浮动工具条验证，展示组件进 Base |
 | `test/src/components/provider_test.dart`、`test/imports_test.dart` | Material `app/root_test.dart` 与根架构检查 | 迁移原主题/嵌套语义，替换旧目录假设，保留同名冲突检查 |
 | `example/test` | example | 仅用户侧入口启动、页面跳转、编辑与选区、表单交互、大文本样例 |

@@ -51,13 +51,12 @@ export 'src/base_widgets/overlays/menu/index.dart';
 export 'src/base_widgets/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/base_widgets/overlays/popup_bubble.dart' show PopupBubble;
 export 'src/base_widgets/basic/divider.dart' show Divider;
-export 'src/base_widgets/basic/progress.dart' show Progress, ProgressMotion, ProgressShape, ProgressValue;
 export 'src/base_widgets/basic/badge.dart' show Badge;
 export 'src/base_widgets/basic/loading.dart' show LoadingWidget;
 export 'src/base_widgets/basic/skeleton.dart' show Skeleton;
 export 'src/base_widgets/basic/watermark.dart' show Watermark;
 
-// 保留双向绑定、快捷键、浮层和样式扩展入口，兼容既有调用方。
+// 保留双向绑定、快捷键、浮层、进度和样式扩展入口，兼容既有调用方。
 export 'widgets.dart' show ModelValue, ModelValueMixin, ModelValueType;
 export 'extensions.dart' show StyleLoadingExt, StyleTapExt;
 export 'cores.dart'
@@ -72,4 +71,8 @@ export 'cores.dart'
         PopupState,
         PopupTransition,
         PopupTrigger,
+        Progress,
+        ProgressMotion,
+        ProgressShape,
+        ProgressValue,
         Shortcut;

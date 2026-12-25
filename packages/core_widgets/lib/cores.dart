@@ -6,6 +6,7 @@ export 'src/cores/div/index.dart';
 export 'src/cores/editable/index.dart';
 export 'src/cores/image/index.dart' show Image, ImageLoadInfo;
 export 'src/cores/popup/index.dart';
+export 'src/cores/progress/index.dart';
 export 'src/cores/scroll/index.dart';
 export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart';

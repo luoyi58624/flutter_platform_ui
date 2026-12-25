@@ -102,12 +102,12 @@ flowchart LR
 | `Popup` / 选区浮层 | Core 提供无外观的 Popup；选区保留独立宿主，两者共享 ViewportBounds。Base 继续转导原 Popup API，并提供气泡面板和通知过渡。 |
 | `ContextMenu` / 选区右键菜单 | 通用触发器和菜单行为在 Base；将选区命令映射成菜单项、决定样式和过渡的是 Material。 |
 | `FloatingToolbar` / 句柄 / 放大镜 | 具体成品全部在 Material。Core 只保留几何契约、拖动和采样计算；不保留平台画笔或品牌默认值。 |
-| `Progress` / 下拉刷新 | Progress 在 Base；刷新状态机和显式 `Refresher` 契约在 Core；平台刷新器与主题色在 Material。 |
+| `Progress` / 下拉刷新 | Progress、刷新状态机和默认 `Refresher` 在 Core；Base 转导进度类型；平台刷新器与主题色在 Material。 |
 | `Icon` / `PlatformIcons` | 字形、SVG、行内排版在 Core；返回、更多、展开等图标含义和具体资源由 Material 提供给 Base 的实例插槽。 |
 
 ## 5. 开工前决策
 
 - **本轮已给定**：三层职责、Popup 归 Core、Menu 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
-- **本计划推荐**：Editable、Image、PageView 随内核；ModelValue 归 Core widgets；Button、Card、Preview、Progress 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
+- **本计划推荐**：Editable、Image、PageView、Progress 随内核；ModelValue 归 Core widgets；Button、Card、Preview 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
 - **发布前确认**：外部消费者和发布策略尚未核查。当前按仓库内直接切换执行，不发布兼容包。
 - **本轮非目标**：重写 Div、选区或滚动物理算法；重做样式 DSL；追求所有平台视觉一致；同时完成全部 Material 外观。第一批功能以[迁移计划](migration.md)中的垂直样例为准。

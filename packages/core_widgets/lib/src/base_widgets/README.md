@@ -24,7 +24,7 @@ class SaveButton extends StatelessWidget {
 
 | 目录 | 职责 |
 | --- | --- |
-| `basic` | [Button](basic/button.dart)、[Card](basic/card.dart)、Divider、[Progress](basic/progress.md)、Tag、Badge、Skeleton 等 |
+| `basic` | [Button](basic/button.dart)、[Card](basic/card.dart)、Divider、Tag、Badge、Skeleton 等 |
 | `forms` | [Form](forms/form/README.md)、Input、Select、Picker、Slider、开关和选择组 |
 | `overlays` | PopupBubble、OverlayTransition、Menu、ContextMenu、Dropdown、弹窗和通知 |
 | `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |
@@ -33,7 +33,7 @@ class SaveButton extends StatelessWidget {
 
 `Button` 和 `Card` 都直接继承 `Div`，不预设品牌外观。按钮统一处理指针、键盘和读屏激活。卡片用 `semanticLabel` 命名区域，正文和内部控件保留各自的语义。省略 `selected` 表示普通区域，显式传入布尔值才声明选中状态。`disabled` 禁用交互但保留可读内容；`autofocus`、`focusNode` 和 `event` 沿用 Div 的行为，不自动添加按钮语义。
 
-[ModelValue](../widgets/model_value.dart) 和 [Popup](../cores/popup/README.md) 由 Core 实现，Base 继续转导原有类型。表单绑定 `FormModelValueMixin` 仍由 Base 提供。
+[ModelValue](../widgets/model_value.dart)、[Popup](../cores/popup/README.md) 和 [Progress](../cores/progress/README.md) 由 Core 实现，Base 继续转导原有类型。表单绑定 `FormModelValueMixin` 仍由 Base 提供。
 
 [Style 扩展](../extensions/style.dart) 由 Core 提供，Base 继续转导 `withTapFade`、`withTapScale` 和 `withLoading` 所在的扩展。
 

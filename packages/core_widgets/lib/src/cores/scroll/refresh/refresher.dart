@@ -3,8 +3,8 @@ import 'dart:math' show max, pi;
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../flutter_widgets.dart';
-import '../../../extensions/style.dart' show StyleLoadingExt;
 import '../../div/index.dart' show Div, Style;
+import '../../progress/index.dart' show Progress;
 
 /// 在当前列表的视口内选择刷新器，可通过 Scrollable.of(context) 读取本层滚动位置。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
@@ -88,8 +88,7 @@ class Refresher {
   /// 刷新完成后在停靠位停留多久再收起，用来展示完成态的文案或图标。
   Duration get finishDelay => Duration.zero;
 
-  static const _iconSize = Size.square(32);
-  static final _spin = const Style().withLoading(duration: const Duration(milliseconds: 800));
+  static const _diameter = 32.0;
 
   /// 构建指示器。箭头方向跟随当前状态，回拉到阈值以内时恢复原方向。
   ///
@@ -102,7 +101,7 @@ class Refresher {
       .up => 2,
       _ => 0,
     };
-    final inset = max(0.0, (refreshingExtent - _iconSize.height) / 2);
+    final inset = max(0.0, (refreshingExtent - _diameter) / 2);
     return RotatedBox(
       quarterTurns: turns,
       child: ValueListenableBuilder<RefreshSnapshot>(
@@ -117,14 +116,23 @@ class Refresher {
               padding: .only(top: inset * value.progress),
             ),
             child: Div(
-              style: spinning
-                  ? _spin.copyWith(opacity: value.progress)
-                  : Style(
-                      opacity: value.progress,
-                      transform: .rotate(status == .armed ? pi : 0),
-                      transition: const [.field(.transform, Duration(milliseconds: 150), Curves.easeOut)],
+              style: Style(
+                width: _diameter,
+                height: _diameter,
+                alignment: Alignment.center,
+                borderRadius: .circular(_diameter / 2),
+                bgColor: const Color(0xe6222933),
+                opacity: value.progress,
+              ),
+              child: spinning
+                  ? const Progress.circle(color: Color(0xffffffff), strokeWidth: 2, style: Style(width: 18, height: 18))
+                  : Div(
+                      style: Style(
+                        transform: .rotate(status == .armed ? pi : 0),
+                        transition: const [.field(.transform, Duration(milliseconds: 150), Curves.easeOut)],
+                      ),
+                      child: const CustomPaint(size: Size.square(_diameter), painter: _RefreshArrowPainter()),
                     ),
-              child: CustomPaint(size: _iconSize, painter: _RefreshIconPainter(spinning)),
             ),
           );
         },
@@ -133,36 +141,28 @@ class Refresher {
   }
 }
 
-/// 只绘制图形，翻转和旋转交给外层 Div，避免依赖字体或平台图标。
-final class _RefreshIconPainter extends CustomPainter {
-  const _RefreshIconPainter(this.spinning);
-
-  final bool spinning;
+/// 只绘制静态箭头，翻转交给外层 Div，加载动画由 Progress.circle 提供。
+final class _RefreshArrowPainter extends CustomPainter {
+  const _RefreshArrowPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-    final paint = Paint()..color = const Color(0xe6222933);
-    canvas.drawCircle(center, size.shortestSide / 2, paint);
-    paint
+    final paint = Paint()
       ..color = const Color(0xffffffff)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    if (spinning) {
-      canvas.drawArc(Rect.fromCircle(center: center, radius: 8), -pi / 2, 1.5 * pi, false, paint);
-    } else {
-      final arrow = Path()
-        ..moveTo(center.dx, center.dy - 7)
-        ..lineTo(center.dx, center.dy + 7)
-        ..moveTo(center.dx - 6, center.dy + 1)
-        ..lineTo(center.dx, center.dy + 7)
-        ..lineTo(center.dx + 6, center.dy + 1);
-      canvas.drawPath(arrow, paint);
-    }
+    final arrow = Path()
+      ..moveTo(center.dx, center.dy - 7)
+      ..lineTo(center.dx, center.dy + 7)
+      ..moveTo(center.dx - 6, center.dy + 1)
+      ..lineTo(center.dx, center.dy + 7)
+      ..lineTo(center.dx + 6, center.dy + 1);
+    canvas.drawPath(arrow, paint);
   }
 
   @override
-  bool shouldRepaint(_RefreshIconPainter oldDelegate) => oldDelegate.spinning != spinning;
+  bool shouldRepaint(_RefreshArrowPainter oldDelegate) => false;
 }

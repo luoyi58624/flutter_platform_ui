@@ -1,6 +1,18 @@
 # Progress
 
-从 `package:core_widgets/base_widgets.dart` 导入，使用 `Progress` 或 `Progress.circle` 绘制条形、环形进度。组件只负责视觉展示，不包含点击、拖动、播放计时或值绑定。
+从 `package:core_widgets/cores.dart` 导入，使用 `Progress` 或 `Progress.circle` 绘制条形、环形进度。`widgets.dart`、`base_widgets.dart` 和 `material2_ui.dart` 转导同一组类型。组件只负责视觉展示，不包含点击、拖动、播放计时或值绑定。
+
+不传 `value` 即可播放加载动画。例如，默认下拉刷新器松手后显示的圆环：
+
+```dart
+const Progress.circle(
+  color: Color(0xffffffff),
+  strokeWidth: 2,
+  style: Style(width: 18, height: 18),
+);
+```
+
+传入完成量和缓冲量可展示确定进度：
 
 ```dart
 Progress(
@@ -34,6 +46,10 @@ Progress(
 );
 ```
 
-进度和缓冲共用一个动画时钟，`duration` 默认 200ms，传 `Duration.zero` 可立即更新并停止已有过渡，供滑块等跟手场景使用。条形高度可通过 `style.height` 设置，默认 6。不确定条形由 `motion` 决定运动方式：`sweep`（默认）让色块从起点外滑入、终点滑出，一圈 1400ms；`bounce` 让三成宽的色块在槽内往返，单程 1600ms。圆环一圈 1000ms。动画直接触发 `CustomPainter` 重绘，不逐帧创建 Widget、painter 或执行布局。`RepaintBoundary` 隔离绘制，`TickerMode` 暂停离屏帧调度。确定进度稳定后不持续请求帧。
+进度和缓冲共用一个动画时钟，`duration` 默认 200ms，传 `Duration.zero` 可立即更新并停止已有过渡，供滑块等跟手场景使用。条形高度可通过 `style.height` 设置，默认 6。不确定条形由 `motion` 决定运动方式：`sweep`（默认）让两段色条依次伸缩，每轮 1800ms；`bounce` 让三成宽的色块在槽内往返，单程 1600ms。圆环的伸缩与旋转分别按 1333ms 和 2222ms 的周期计算。动画直接触发 `CustomPainter` 重绘，不逐帧创建 Widget、painter 或执行布局。`RepaintBoundary` 隔离绘制，`TickerMode` 暂停帧调度。确定进度稳定后不持续请求帧。
 
-原 `widgets.dart` 的 `ElProgress`、`ElProgressStatus` 不再导出；调用处改用 `Progress` 并显式提供颜色。
+## 文件分工
+
+- [progress.dart](progress.dart)：组件构造、形状、运动方式和归一化读数。
+- [state.dart](state.dart)：数值归一化、动画时钟、布局和内容插槽。
+- [painter.dart](painter.dart)：轨道、缓冲层、完成层和不确定进度绘制。

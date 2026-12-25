@@ -55,6 +55,13 @@ void main() {
     );
   });
 
+  test('Widgets、Base 和 Material 转导 Core 的同一套进度类型', () {
+    final types = (core.Progress, core.ProgressMotion, core.ProgressShape, core.ProgressValue);
+    expect((widgets.Progress, widgets.ProgressMotion, widgets.ProgressShape, widgets.ProgressValue), types);
+    expect((base.Progress, base.ProgressMotion, base.ProgressShape, base.ProgressValue), types);
+    expect((material.Progress, material.ProgressMotion, material.ProgressShape, material.ProgressValue), types);
+  });
+
   test('Base 提供按钮和卡片，Material 继承基础组件并设置外观', () {
     expect(base.Button(), isA<core.Div>());
     expect(const base.Card(), isA<core.Div>());
