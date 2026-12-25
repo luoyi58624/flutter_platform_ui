@@ -49,6 +49,8 @@
 4. An active variant can intercept an inherited theme field. Retain the latest parent snapshot, stop the intercepted sample before grandchildren and recompute when the variant lifts.
 5. **Variables bypass field masks.** A changed map triggers `reresolveVarsFromInheritance` even with an empty `changedMask`. Patch both target and committed variable groups when possible. Variant variable declarations require a full cascade. Equality stops redundant propagation.
 
+[InheritedVars](resolved/inherited_vars.dart) assumes immutable keys, values and declarations. A wide table with few overrides shares a normalized base and stores already merged values in a single read-only overlay. More overrides fall back to a flat map. Sibling comparisons reuse the base differences, but must still check both overlays. The render commit can reuse a previous equality decision only for the exact same input snapshot. This does not change which readers subscribe or when they can rebuild.
+
 ## Build dependencies and change points
 
 [Div.of(context)](context.dart) subscribes on read. [StyleDependencyScope](dependency_scope.dart) resolves the host and removes subscriptions when readers leave or move.

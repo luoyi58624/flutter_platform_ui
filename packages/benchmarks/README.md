@@ -18,6 +18,7 @@ flutter test --no-pub --concurrency=1 -r expanded
 | 场景 | 测试入口 |
 |---|---|
 | Div 变量读取、更新、挂载、堆增量 | [div_get_var_test.dart](test/src/cores/div/get_var/div_get_var_test.dart) |
+| Div 多宿主变量传播、局部覆盖与堆增量 | [propagation_test.dart](test/src/cores/div/get_var/propagation_test.dart) · [优化对照与复现](test/src/cores/div/get_var/PROPAGATION.md) |
 | Div 与 InheritedWidget、InheritedModel 同树对照 | [injection_test.dart](test/src/cores/div/get_var/injection_test.dart) |
 | Div 批量挂载分配、空视图基线 | [mount_allocation_test.dart](test/src/cores/div/mount_allocation_test.dart) |
 | 样式首挂级联与深链传播 | [cascade_work_test.dart](test/src/cores/div/style/cascade/cascade_work_test.dart) |
@@ -28,7 +29,7 @@ flutter test --no-pub --concurrency=1 -r expanded
 
 ## 单独运行
 
-默认套件不会穷举参数组合，也不开 VM Service。两个 getVar 入口共用环境变量，但可选值不同；指定参数时只跑对应文件。以下命令均在本包目录执行。
+默认套件不会穷举参数组合，也不开 VM Service。三个 getVar 入口共用环境变量，但可选值不同；指定参数时只跑对应文件。以下命令均在本包目录执行。
 
 ```powershell
 # 只测滚动

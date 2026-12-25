@@ -1,7 +1,11 @@
+import 'dart:collection';
+
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil, ElMergeModel;
 import 'package:flutter/foundation.dart';
 
-/// 级联继承的变量表；合并、共享与同值稳定化沿用旧样式系统。
+import '../internal/benchmark_probe.dart';
+
+/// 级联继承的不可变变量快照。无声明借用原表，宽表的小范围修改共享基表。
 @immutable
 class InheritedVars {
   /// 创建变量表，调用方保证传入后不再修改。
@@ -10,13 +14,38 @@ class InheritedVars {
   /// 根节点与无声明子树共享的空表。
   static const InheritedVars empty = InheritedVars();
 
-  /// 按键合并后的有效变量。
+  /// 按键合并后的有效变量，只读；不保证是可写的普通 Map。
   final Map<Object, Object> map;
+
+  // 小表继续直接合并。覆盖层只留一层，限制读放大与历史快照的保留。
+  static const _wide = 64;
+  static const _limit = 8;
+  static final _memos = Expando<_VarMemo>();
+
+  // 只在宽表需要合并或重复比较时分配，构造常量和小表不增加字段。
+  _VarMemo get _memo => _memos[this] ??= _VarMemo();
 
   /// 合并当前层声明，无声明或所有键值已存在时直接借用当前表。
   InheritedVars merge(Map<Object, Object>? local) {
     if (local == null || local.isEmpty) return this;
     if (_subsumes(map, local)) return this;
+    if (map.length >= _wide && local.length <= _limit) {
+      final parent = map;
+      final layer = parent is _Overlay ? parent : null;
+      if ((layer?.own.length ?? 0) + local.length <= _limit) {
+        final base = layer?.base ?? (_memo.base ??= _VarBase(parent));
+        final own = <Object, Object>{...?layer?.own};
+        var length = layer?.length ?? base.values.length;
+        for (final entry in local.entries) {
+          // 原表可能有自定义键比较器；模型的合并输入始终取本层写入之前的值。
+          final old = parent[entry.key];
+          if (!own.containsKey(entry.key) && !base.values.containsKey(entry.key)) length++;
+          own[entry.key] = old == null ? entry.value : ElMergeModel.mergeValue(old, entry.value);
+        }
+        return InheritedVars(_Overlay(base, own, length));
+      }
+    }
+    assert((BenchmarkProbe.varBaseCopies += map.length) >= 0);
     return InheritedVars($ElGenUtil.mergeMapValues(map, local, ElMergeModel.mergeValue));
   }
 
@@ -34,11 +63,103 @@ class InheritedVars {
   }
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is InheritedVars && $ElGenUtil.typedMapEquals(map, other.map);
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! InheritedVars) return false;
+    final a = map;
+    final b = other.map;
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    if (a is _Overlay && b is _Overlay) return a.sameValues(b);
+    // 纯继承时，同一对不可变快照会被每个子宿主再次比较。
+    final memo = a.length >= _wide ? _memo : null;
+    if (memo != null && identical(memo.differentFrom, other._memo.token)) return false;
+    assert(++BenchmarkProbe.varTableChecks > 0);
+    final equal = $ElGenUtil.typedMapEquals(a, b);
+    if (memo != null && !equal) memo.differentFrom = other._memo.token;
+    return equal;
+  }
 
   @override
   int get hashCode => _varsHashCache[this] ??= $ElGenUtil.typedMapHash(map);
 }
 
 final Expando<int> _varsHashCache = Expando<int>('elInheritedVarsHash');
+
+/// 令牌只用身份判等，不反向持有快照，连续提交不会串起历史版本。
+final class _VarMemo {
+  final token = Object();
+  Object? differentFrom;
+  _VarBase? base;
+}
+
+/// 同一父快照的所有稀疏覆盖共用一份标准键语义的基表，等价于旧合并的 Map.of。
+final class _VarBase {
+  _VarBase(Map<Object, Object> parent) : values = Map<Object, Object>.of(parent) {
+    assert((BenchmarkProbe.varBaseCopies += parent.length) >= 0);
+  }
+
+  final Map<Object, Object> values;
+  final _token = Object();
+  Object? _previous;
+  List<Object> _keys = const [];
+
+  /// 只记录本表相对另一表不同的键。两侧覆盖合计最多 16 键，多一个就一定不等。
+  /// 只保存本表拥有的键，另一份旧基表释放后无需主动清理。
+  List<Object> differences(_VarBase other) {
+    if (identical(this, other)) return const [];
+    if (identical(_previous, other._token)) return _keys;
+    assert(++BenchmarkProbe.varTableChecks > 0);
+    final keys = <Object>[];
+    for (final entry in values.entries) {
+      if (!$ElGenUtil.typedValueEquals(entry.value, other.values[entry.key])) {
+        keys.add(entry.key);
+        if (keys.length > 2 * InheritedVars._limit) break;
+      }
+    }
+    _previous = other._token;
+    return _keys = keys;
+  }
+}
+
+/// 有效值优先查覆盖层。覆盖不改变原键顺序，新键按局部声明顺序追加。
+final class _Overlay extends UnmodifiableMapBase<Object, Object> {
+  _Overlay(this.base, this.own, this.length);
+
+  final _VarBase base;
+  final Map<Object, Object> own;
+
+  @override
+  final int length;
+
+  @override
+  Object? operator [](Object? key) => own[key] ?? base.values[key];
+
+  @override
+  bool containsKey(Object? key) => own.containsKey(key) || base.values.containsKey(key);
+
+  @override
+  Iterable<Object> get keys sync* {
+    yield* base.values.keys;
+    for (final key in own.keys) {
+      if (!base.values.containsKey(key)) yield key;
+    }
+  }
+
+  /// 已知两张有效表等长，只需证明左边每项在右边都有同类型的相等值。
+  /// 除两侧局部键外，其余差异必然出现在基表差异中，不依赖哈希无碰撞。
+  bool sameValues(_Overlay other) {
+    final changes = base.differences(other.base);
+    if (changes.length > own.length + other.own.length) return false;
+    for (final key in changes) {
+      if (!$ElGenUtil.typedValueEquals(this[key], other[key])) return false;
+    }
+    for (final entry in own.entries) {
+      if (!$ElGenUtil.typedValueEquals(entry.value, other[entry.key])) return false;
+    }
+    for (final entry in other.own.entries) {
+      if (!$ElGenUtil.typedValueEquals(this[entry.key], entry.value)) return false;
+    }
+    return true;
+  }
+}
