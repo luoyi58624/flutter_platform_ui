@@ -16,7 +16,7 @@ packages/core_widgets/lib/
     │   ├── platform.dart               # 平台分组只用于行为差异
     │   ├── haptics.dart                # 触觉反馈能力和节流
     │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
-    ├── extensions/{axis,brightness,color,geometry}.dart
+    ├── extensions/{axis,brightness,color,geometry,style}.dart
     ├── widgets/                        # 单文件组件平铺，不设组件子目录
     │   ├── button.dart                 # 无样式按钮、键盘激活和语义
     │   ├── icon.dart                   # Icon 与私有矢量加载器，不含图标集
@@ -96,8 +96,7 @@ packages/base_ui/lib/
 └── src/
     ├── foundation/
     │   ├── models/{label,option}.dart
-    │   ├── toggle.dart                 # 复用的布尔值状态，内部
-    │   └── style_extensions.dart       # 显式按压、加载动效工具
+    │   └── toggle.dart                 # 复用的布尔值状态，内部
     ├── basic/
     │   ├── {card,divider,group_box}/
     │   ├── {badge,tag,progress,loading}/
@@ -241,7 +240,7 @@ flowchart LR
 | `R/src/cores/layout/` | 1 | Base navigation/scaffold |
 | `R/src/cores/page_view/` | 1 | Core widgets/page_view.dart |
 | `R/src/cores/preview/` | 1 | Base data/preview |
-| `R/src/extensions/` | 1 | Base foundation/style_extensions；只保留显式使用的效果 |
+| `R/src/extensions/` | 1 | Core extensions/style；显式按压和加载动效，Base 兼容转导 |
 | `R/src/utils/` | 1 | Core foundation/haptics |
 | `R/src/widgets/` | 6 | 移除通用尺寸构建器；Badge、LoadingWidget、Skeleton、Watermark 进 Base；index 按包重组 |
 | `R/src/base_widgets/button_group/` | 2 | Base forms/button_group |

@@ -3,6 +3,27 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/ui.dart';
 
 void main() {
+  testWidgets('外层按钮按压缩放时，内层内容仍按设定周期旋转', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Button(
+          style: Style().withTapScale(scale: 0.5),
+          onTap: (_) {},
+          child: LoadingWidget(duration: Duration(seconds: 1), child: SizedBox(width: 40, height: 20)),
+        ),
+      ),
+    );
+    final content = find.byType(SizedBox);
+    final press = await tester.startGesture(tester.getCenter(content), kind: .mouse);
+    await tester.pump();
+    await tester.pump(Duration(milliseconds: 250));
+    // 40 像素的上边缩短一半，同时顺时针转过四分之一圈。
+    expect(tester.getTopRight(content) - tester.getTopLeft(content), offsetMoreOrLessEquals(Offset(0, 20)));
+    await press.up();
+    await tester.pumpWidget(SizedBox());
+  });
+
   testWidgets('转满一圈后继续匀速旋转，暂停和恢复保留角度', (tester) async {
     Future<void> show(bool enabled) => tester.pumpWidget(
       Center(

@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
 
-import '../../foundation/style_extensions.dart' show StyleLoadingExt;
-
 /// 让子组件绕自身中心匀速旋转，不改变布局尺寸。
 ///
 /// 按压缩放和旋转分层设置，避免同时改变同一节点的变换：

@@ -1,6 +1,8 @@
 import 'dart:math' show pi;
 
-import 'package:core_widgets/cores.dart';
+import 'package:flutter/animation.dart' show Curve, Curves;
+
+import '../cores/div/style/style.dart' show Animation, Style, Transition;
 
 /// 为视图样式添加按压反馈。
 extension StyleTapExt on Style {

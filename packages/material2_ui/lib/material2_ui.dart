@@ -96,8 +96,6 @@ export 'package:base_ui/base_ui.dart'
         SliderState,
         SliderStyle,
         SliderValueLabelDisplay,
-        StyleLoadingExt,
-        StyleTapExt,
         Switch,
         SwitchBuilder,
         TabBuilder,

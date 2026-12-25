@@ -1,6 +1,5 @@
+import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../support/ui.dart';
 
 void main() {
   test('重复设置旋转只更新原位置，保留其他动画且不修改原样式', () {
@@ -34,26 +33,5 @@ void main() {
       expect(style.transition!.lastWhere((item) => item.covers(.opacity)).duration, Duration(milliseconds: 200));
       expect(tap.transition!.lastWhere((item) => item.covers(.transform)), same(scale));
     }
-  });
-
-  testWidgets('外层按钮按压缩放时，内层内容仍按设定周期旋转', (tester) async {
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: .ltr,
-        child: Button(
-          style: Style().withTapScale(scale: 0.5),
-          onTap: (_) {},
-          child: LoadingWidget(duration: Duration(seconds: 1), child: SizedBox(width: 40, height: 20)),
-        ),
-      ),
-    );
-    final content = find.byType(SizedBox);
-    final press = await tester.startGesture(tester.getCenter(content), kind: .mouse);
-    await tester.pump();
-    await tester.pump(Duration(milliseconds: 250));
-    // 40 像素的上边缩短一半，同时顺时针转过四分之一圈。
-    expect(tester.getTopRight(content) - tester.getTopLeft(content), offsetMoreOrLessEquals(Offset(0, 20)));
-    await press.up();
-    await tester.pumpWidget(SizedBox());
   });
 }

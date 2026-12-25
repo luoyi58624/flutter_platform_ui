@@ -38,7 +38,6 @@ export 'src/data/tree/index.dart';
 
 export 'src/foundation/models/label.dart' show LabelModel;
 export 'src/foundation/models/option.dart' show Option;
-export 'src/foundation/style_extensions.dart' show StyleTapExt, StyleLoadingExt;
 export 'src/forms/form/index.dart';
 export 'src/data/preview/index.dart' show Preview, PreviewController;
 export 'src/navigation/scaffold/index.dart' show Scaffold, ScaffoldScope, ScaffoldState;
@@ -54,7 +53,7 @@ export 'src/basic/loading/index.dart' show LoadingWidget;
 export 'src/basic/skeleton/index.dart' show Skeleton;
 export 'src/basic/watermark/index.dart' show Watermark;
 
-// 保留按钮、双向绑定和浮层入口，兼容只导入 base_ui 的调用方。
+// 保留按钮、双向绑定、浮层和样式扩展入口，兼容既有调用方。
 export 'package:core_widgets/widgets.dart' show Button, ModelValue, ModelValueMixin, ModelValueType;
 export 'package:core_widgets/cores.dart'
     show
@@ -67,4 +66,6 @@ export 'package:core_widgets/cores.dart'
         PopupPlacement,
         PopupState,
         PopupTransition,
-        PopupTrigger;
+        PopupTrigger,
+        StyleLoadingExt,
+        StyleTapExt;
