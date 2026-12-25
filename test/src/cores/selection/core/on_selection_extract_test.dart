@@ -6,7 +6,6 @@
 
 import '../../../../support/ui.dart';
 
-import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 int _bit(DivState s) => 1 << s.index;

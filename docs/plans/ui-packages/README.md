@@ -44,8 +44,9 @@ flowchart TD
 ├── docs/plans/ui-packages/            # 本计划和后续决策记录
 ├── packages/
 │   ├── core_widgets/
-│   │   ├── lib/{cores.dart,widgets.dart,flutter_widgets.dart,testing.dart,src/}
+│   │   ├── lib/{extensions.dart,cores.dart,widgets.dart,flutter_widgets.dart,src/}
 │   │   ├── test/                      # 渲染、交互、协议、无品牌独立运行
+│   │   │   └── testing.dart           # 跨包回归测试探针
 │   │   └── pubspec.yaml
 │   ├── base_widgets/
 │   │   ├── lib/{base_widgets.dart,src/}

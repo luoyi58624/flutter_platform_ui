@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/testing.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 

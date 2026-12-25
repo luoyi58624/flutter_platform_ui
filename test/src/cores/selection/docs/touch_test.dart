@@ -1,4 +1,3 @@
-import 'package:core_widgets/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';

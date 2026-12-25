@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:core_widgets/testing.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show MethodChannel, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';

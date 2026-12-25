@@ -1,4 +1,3 @@
-import 'package:core_widgets/testing.dart';
 import 'package:flutter/gestures.dart' show GestureBinding, PointerCancelEvent, PointerMoveEvent, PointerUpEvent;
 import 'package:flutter_test/flutter_test.dart';
 

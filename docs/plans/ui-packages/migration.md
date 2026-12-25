@@ -20,7 +20,7 @@
 
 - **后续调整**：P1e、P4 记录的是首次拆包。此后 Popup 内核及其测试归入 Core，Base 兼容转导原有类型，保留 PopupBubble 和 OverlayTransition。菜单通过 Core 公开的 PopupExitFollower 跟随祖先退场。
 - 根 `lib/` 已清空，`test/` 保留跨包回归。三包与 example 使用相对 path，不依赖根包反向转导。仓库外消费者没有扫描，未发布兼容包。
-- Core 的 `testing.dart` 只白名单导出跨包回归需要的类型，不由生产入口转导。`test/imports_test.dart` 检查本地依赖、入口、条件导入、part 以及品牌反向依赖。
+- Core 的 `test/testing.dart` 只白名单导出跨包回归需要的类型，不由生产入口转导。`test/imports_test.dart` 检查本地依赖、入口、条件导入、part 以及品牌反向依赖。
 - Base 通过实例入参定制。Button、ContextMenu 等有多实例隔离测试，未对每个家族额外建立双实例矩阵。菜单行实际参数为 `itemBuilder` 和 `itemStyleBuilder`。
 - Material 2 提供 Button、Card、Input、Dropdown、ContextMenu、PopupMenu、Scroll 等封装。Form、通用 Popup、Menu、数据及其他行为组件直接转导，避免复刻状态、焦点和控制器；不代表所有组件均有独立 Material 皮肤。
 - 端到端链路由三包测试、跨包测试与 example 共同覆盖，不集中在一个 Material 测试文件。Android 系统动作和 iOS 外观有模拟测试，未做移动真机、Web 浏览器和桌面发布包验证。

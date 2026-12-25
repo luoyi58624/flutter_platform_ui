@@ -1,5 +1,3 @@
-import 'package:core_widgets/testing.dart';
-
 // selection 伪类 per-participant 着色接线（Phase 2a）：
 //
 // - 文本宿主：声明节点用自己的色，未声明邻段回退 root 默认 → 混排双色

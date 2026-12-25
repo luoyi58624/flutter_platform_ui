@@ -1,8 +1,7 @@
-import 'package:core_widgets/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/ui.dart' show editableImeMaxCodeUnits;
+import '../../../../support/ui.dart' show EditBuffer, FlatDocument, ImeWindow, editableImeMaxCodeUnits;
 
 void main() {
   test('跨行反向选区只同步活动端附近的行，不改变真实选区', () {

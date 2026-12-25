@@ -3,8 +3,6 @@ import '../../../../support/ui.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:core_widgets/testing.dart';
-
 import '../support/el_test_app.dart';
 
 void main() {

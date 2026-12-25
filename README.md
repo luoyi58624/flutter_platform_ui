@@ -51,7 +51,7 @@ class OverlayHost extends StatelessWidget {
 - 基础组件依赖名改为 `base_widgets`，路径指向 `packages/base_widgets`，入口为 `package:base_widgets/base_widgets.dart`。根工程不提供兼容转导。应用使用成品入口；自建 UI 库按需同时导入 Core 和 Base 的公开入口。
 - `Components`、`ComponentProvider` 不再参与构建。局部配色使用 `Div.style`；组件用实例参数提供图标、样式、过渡和 builder。
 - `SelectionGlobalConfig` 只管理选区。普通菜单与下拉面板不是全局可变配置。应用可在安装后单独替换或关闭某个反馈。
-- 测试探针集中在 `core_widgets/testing.dart`，不属于应用 API。不要跨包导入 `lib/src`。
+- 测试探针集中在 [core_widgets/test/testing.dart](packages/core_widgets/test/testing.dart)，根工程的回归测试通过 [test/support/ui.dart](test/support/ui.dart) 使用。不要跨包导入 `lib/src`。
 
 ## 开发与验证
 

@@ -26,7 +26,7 @@ const document = DocsSelection(child: Div(child: '选中这里'));
 ```
 
 `SelectionGlobalConfig` 出厂四项全为空。缺少反馈不关闭文本选择；局部禁用开关优先。静态配置不会主动重建已挂载的组件，建议在应用启动前配置。
-`testing.dart` 仅供工作区回归使用，不从组件入口转导。
+[test/testing.dart](test/testing.dart) 仅供工作区回归使用，不从组件入口转导。
 
 ## 快捷键
 

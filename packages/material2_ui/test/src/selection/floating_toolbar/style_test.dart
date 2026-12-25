@@ -1,7 +1,7 @@
-import 'package:core_widgets/testing.dart' show TextEngine;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
+import '../../../../../core_widgets/test/testing.dart' show TextEngine;
 import '../../../support/el_test_app.dart';
 
 void main() {

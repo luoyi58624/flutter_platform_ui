@@ -1,5 +1,3 @@
-import 'package:core_widgets/testing.dart';
-
 // DocsSelection.enabled 开关 + eager 淘汰后的选区会话清理集成验证。
 
 import 'package:flutter/gestures.dart';

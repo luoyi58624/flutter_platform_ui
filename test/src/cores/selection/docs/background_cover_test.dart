@@ -1,5 +1,3 @@
-import 'package:core_widgets/testing.dart';
-
 // 选区覆盖文本背景（CSS highlight painting 对齐）—— 集成侧。
 //
 // 不变量：
