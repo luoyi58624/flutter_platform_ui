@@ -9,7 +9,7 @@
 ## 模块
 
 - [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
-  - [getVar 订阅基准与优化报告](benchmark/div_get_var/README.md)：重建范围、变量表规模、GC 后堆增量与隔离原型对照。
+  - [getVar 订阅基准与优化报告](../benchmarks/test/src/cores/div/get_var/INDEX.md)：重建范围、变量表规模、GC 后堆增量与 Flutter 官方注入对照。
 - [焦点](lib/src/foundation/focus/focus.dart)：`FocusUtil` 负责带来源的聚焦、失焦、恢复检查和按需滚动。`FocusVisibility` 让原生 Focus 控件使用与 Div 相同的键盘焦点指示。
 - [快捷键](lib/src/foundation/shortcut/shortcut.dart)：`Shortcut` 提供跨平台命令键、精确匹配及按键文案，不注册全局监听。菜单、编辑器和选区各自决定命令作用域。
 - [Stack](lib/src/cores/stack/stack.dart) 与 [Positioned](lib/src/cores/stack/positioned.dart)：内核层叠布局，支持百分比定位和 `zIndex`。`Positioned.relative` 保留自然占位，`Positioned.fill` 贴住四边。默认 `Clip.hardEdge`，需要越界绘制和命中时显式设置 `clipBehavior: Clip.none`。

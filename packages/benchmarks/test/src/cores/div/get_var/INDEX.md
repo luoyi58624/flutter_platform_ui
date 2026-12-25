@@ -10,9 +10,9 @@
 
 100 个 Element 都读同样 10 键，逻辑关系仍是 1,000 条。旧版是 **100 个读者各有自己的键集合**，不是变量各维护 100 个 Element。新版在同一个多读者宿主中：
 
-- [反向记录](../../lib/src/cores/div/style/state/var_index.dart)用一个局部槽号代表一位读者。首批 30 个活跃键用一个整数掩码记录退订信息，额外键用单桶引用或集合，30 不是上限。只登记一个读者的宿主直接存人和首键，第二个键才建附加集合；第二个读者到来再建共享索引。生命周期登记单源直存，混读文本、选区等多个源时再升级。
-- [正向桶](../../lib/src/cores/div/style/state/var_bucket.dart)只存槽号。1 人直接存整数，2–8 人短数组；以后按覆盖跨度在非零块表与连续位图间转换。降到 4 人再回短数组，避免边界振荡。连续编号的 100 人 × 10 键，稠密位数据仅需 10 × 4 × 4 = 160 字节，**这不是总内存**。还要算 Flutter 的继承依赖、映射、槽表、对象头和反向记录。
-- [提交](../../lib/src/cores/div/style/state/vars_dependents.dart)以级联后的最终表为准。每个活跃键至多比较一次（延期读者的基线复查另计）。单键直接枚举；多键按块 OR 后收集快照；有一个变化键覆盖全员即可提前结束。全命中且都能当场通知、无延期时整批清旧桶，否则逐人判断。通知只清本源，下一次构建重新收集。外部构建停读仍允许旧键触发一次校准。
+- [反向记录](../../../../../../core_widgets/lib/src/cores/div/style/state/var_index.dart)用一个局部槽号代表一位读者。首批 30 个活跃键用一个整数掩码记录退订信息，额外键用单桶引用或集合，30 不是上限。只登记一个读者的宿主直接存人和首键，第二个键才建附加集合；第二个读者到来再建共享索引。生命周期登记单源直存，混读文本、选区等多个源时再升级。
+- [正向桶](../../../../../../core_widgets/lib/src/cores/div/style/state/var_bucket.dart)只存槽号。1 人直接存整数，2–8 人短数组；以后按覆盖跨度在非零块表与连续位图间转换。降到 4 人再回短数组，避免边界振荡。连续编号的 100 人 × 10 键，稠密位数据仅需 10 × 4 × 4 = 160 字节，**这不是总内存**。还要算 Flutter 的继承依赖、映射、槽表、对象头和反向记录。
+- [提交](../../../../../../core_widgets/lib/src/cores/div/style/state/vars_dependents.dart)以级联后的最终表为准。每个活跃键至多比较一次（延期读者的基线复查另计）。单键直接枚举；多键按块 OR 后收集快照；有一个变化键覆盖全员即可提前结束。全命中且都能当场通知、无延期时整批清旧桶，否则逐人判断。通知只清本源，下一次构建重新收集。外部构建停读仍允许旧键触发一次校准。
 - 延期按 Element 保留首次已见值；回调新读键只补基线，回到旧值不重建。离树先退订再复用槽。槽表达到 128 个槽且实际读者缩至四分之一时重新编号，最后一人退场释放索引。销毁源同时释放最后一张变量表。
 - 记活跃键数为 U，读者数为 R，关系数为 E。旧版未命中通常检查 E 条关系；新版未命中检查 U 个键。命中另付桶遍历、去重、命中者的退订与重建成本。多桶合并会临时分配按槽位计的位图。上游样式解析与变量表合并没有变，**不是端到端 O(变化键数)**。每个人都读不同键时 U 接近 R；超过掩码范围的离散关系仍可能使用集合。
 
@@ -86,24 +86,24 @@
 
 ## 5. 验证与复测
 
-正确性用固定种子全扫描参考模型逐次核对 markNeedsBuild，避免只看已被 Flutter 合并的 build。覆盖位 31/32、63/64、高位稀疏块、溢出键、同键重读、缺失与数值类型、动态切换、压缩与复用、延期回滚、混合样式源、离树清理。见 [桶测试](../../test/src/cores/div/style/state/var_bucket_test.dart)、[派发测试](../../test/src/cores/div/style/state/vars_dispatch_test.dart)、[组件测试](../../test/src/cores/div/style/cascade/vars_index_test.dart)。
+正确性用固定种子全扫描参考模型逐次核对 markNeedsBuild，避免只看已被 Flutter 合并的 build。覆盖位 31/32、63/64、高位稀疏块、溢出键、同键重读、缺失与数值类型、动态切换、压缩与复用、延期回滚、混合样式源、离树清理。见 [桶测试](../../../../../../core_widgets/test/src/cores/div/style/state/var_bucket_test.dart)、[派发测试](../../../../../../core_widgets/test/src/cores/div/style/state/vars_dispatch_test.dart)、[组件测试](../../../../../../core_widgets/test/src/cores/div/style/cascade/vars_index_test.dart)。
 
-在 `packages/core_widgets` 下、依赖已解析后运行。复测旧版时，将本次 benchmark 目录复制到独立的 `9b8efbd` 源码副本，不复制 lib。无头 flutter_tester Debug/JIT，关闭语义，单并发。时间组不启用 VM Service，小树预热后每负载舍弃 7 次、保留 21 次，P95 是第二大值。挂载组交替顺序，预热 3 次后保留 11 次。每个堆组一个独立进程。进程调度、共享主机负载与 JIT 使毫秒以下样本有明显波动；不要把这些值当硬性 CI 阈值。
+在 `packages/benchmarks` 下执行 `flutter pub get` 后运行。复测旧版时，将 `packages/benchmarks` 的受版本控制文件复制到独立的 `9b8efbd` 源码副本同一路径，重新解析依赖，仅运行本目录的两个入口，不替换任何生产源码。无头 flutter_tester Debug/JIT，关闭语义，单并发。时间组不启用 VM Service，小树预热后每负载舍弃 7 次、保留 21 次，P95 是第二大值。挂载组交替顺序，预热 3 次后保留 11 次。每个堆组一个独立进程。进程调度、共享主机负载与 JIT 使毫秒以下样本有明显波动；不要把这些值当硬性 CI 阈值。
 
 ```powershell
 # 同树：VAR_MODE = div / widget / model；VAR_REVERSE = 0 / 1
 $env:VAR_N = '1000'; $env:VAR_CASE = 'inject'; $env:VAR_MODE = 'div'; $env:VAR_REVERSE = '0'
-flutter test --no-pub --no-test-assets --concurrency=1 -r expanded benchmark/div_get_var/injection_test.dart
+flutter test --no-pub --no-test-assets --concurrency=1 -r expanded test/src/cores/div/get_var/injection_test.dart
 # 文字组：VAR_CASE = injectTiles, VAR_N = 120
 $env:VAR_CASE = 'heapInject'; $env:VAR_N = '5000'
-flutter test --no-pub --no-test-assets --concurrency=1 --enable-vmservice -r expanded benchmark/div_get_var/injection_test.dart
+flutter test --no-pub --no-test-assets --concurrency=1 --enable-vmservice -r expanded test/src/cores/div/get_var/injection_test.dart
 
 # Div 分项：VAR_CASE = matrix / shared / mount / catalog；VAR_MODE = default / reverse
 $env:VAR_CASE = 'matrix'; $env:VAR_N = '100'; $env:VAR_MODE = 'default'
-flutter test --no-pub --no-test-assets --concurrency=1 -r expanded benchmark/div_get_var/div_get_var_test.dart
+flutter test --no-pub --no-test-assets --concurrency=1 -r expanded test/src/cores/div/get_var/div_get_var_test.dart
 # 堆：heapMatrix / heapRows
 $env:VAR_CASE = 'heapMatrix'
-flutter test --no-pub --no-test-assets --concurrency=1 --enable-vmservice -r expanded benchmark/div_get_var/div_get_var_test.dart
+flutter test --no-pub --no-test-assets --concurrency=1 --enable-vmservice -r expanded test/src/cores/div/get_var/div_get_var_test.dart
 ```
 
 [分组记录](index_results.jsonl)中 impl 为 baseline / index / widget / model，group 对应 VAR_CASE，reverse 表示负载顺序，时间为微秒。记录保留每组的样本量、P50/P95 或分阶段堆数据，不是每一帧的原始跟踪。

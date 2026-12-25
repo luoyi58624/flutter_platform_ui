@@ -1,0 +1,58 @@
+# Flutter Platform UI 性能基准
+
+这是仓库内独立的 Flutter 测试包，不发布、不提供运行时 API。组件包不反向依赖它。性能测试放在这里，普通功能、缓存语义、资源生命周期等回归测试仍跟随各自源码。
+
+## 运行
+
+在仓库根目录打开一个新的 PowerShell，执行：
+
+```powershell
+cd packages/benchmarks
+flutter pub get
+dart analyze .
+flutter test --no-pub --concurrency=1 -r expanded
+```
+
+这样会串行执行所有测试文件的默认场景。计时使用真实 Widget 和 RenderObject，构建数、布局数、标记次数等可重复的工作量作为断言；不要用 Debug/JIT 单次墙钟时间作为设备帧率或 CI 门槛。
+
+| 场景 | 测试入口 |
+|---|---|
+| Div 变量读取、更新、挂载、堆增量 | [div_get_var_test.dart](test/src/cores/div/get_var/div_get_var_test.dart) |
+| Div 与 InheritedWidget、InheritedModel 同树对照 | [injection_test.dart](test/src/cores/div/get_var/injection_test.dart) |
+| Div 批量挂载分配、空视图基线 | [mount_allocation_test.dart](test/src/cores/div/mount_allocation_test.dart) |
+| 样式首挂级联与深链传播 | [cascade_work_test.dart](test/src/cores/div/style/cascade/cascade_work_test.dart) |
+| 连续换字与选区覆盖层绘制 | [text_work_test.dart](test/src/cores/div/text/text_work_test.dart) |
+| 列表、网格 builder 与原生 Sliver 对照 | [builder_performance_test.dart](test/src/cores/scroll/sliver/internal/builder_performance_test.dart) |
+| 长文选区查找、聚合、范围通知 | [perf_guard_test.dart](test/src/cores/selection/docs/perf_guard_test.dart) |
+| Windows 跨行拖选绘制次数 | [overlay_contract_test.dart](test/src/cores/selection/core/overlay_contract_test.dart) |
+
+## 单独运行
+
+默认套件不会穷举参数组合，也不开 VM Service。两个 getVar 入口共用环境变量，但可选值不同；指定参数时只跑对应文件。以下命令均在本包目录执行。
+
+```powershell
+# 只测滚动
+flutter test --no-pub --concurrency=1 -r expanded test/src/cores/scroll
+
+# 100 个组件 × 每人读取 10 个键，先计时，再独立启动 VM Service 测堆
+$oldCase, $oldN, $oldMode = $env:VAR_CASE, $env:VAR_N, $env:VAR_MODE
+try {
+  $env:VAR_N = '100'
+  $env:VAR_MODE = 'default'
+  $env:VAR_CASE = 'matrix'
+  flutter test --no-pub --concurrency=1 -r expanded test/src/cores/div/get_var/div_get_var_test.dart
+  $env:VAR_CASE = 'heapMatrix'
+  flutter test --no-pub --concurrency=1 -r expanded --enable-vmservice test/src/cores/div/get_var/div_get_var_test.dart
+} finally {
+  $env:VAR_CASE, $env:VAR_N, $env:VAR_MODE = $oldCase, $oldN, $oldMode
+}
+```
+
+[现行索引与官方注入对照](test/src/cores/div/get_var/INDEX.md) · [分组记录](test/src/cores/div/get_var/index_results.jsonl) · [历史基线及其他参数](test/src/cores/div/get_var/README.md)
+
+## 新增基准
+
+- 测试文件按被测模块放在 `test/src/...`，结尾用 `_test.dart`。同一模块需要多份入口和数据时可再建一层场景目录，例如 `div/get_var/`。
+- 优先通过被测包的公开入口搭建场景。跨包测试探针和宿主通过 [test/support](test/support/) 复用，不直接导入其他包的 `lib/src`，也不要导入其他测试文件的 `main`。
+- 预热、计时、断言分开；对照组保持输入、组件规模和缓存条件一致。堆采样与计时分进程执行，报告中注明环境、样本量和局限。
+- 根工程的 [架构测试](../../test/imports_test.dart) 检查工程依赖方向、测试目录及散落的计时基准。

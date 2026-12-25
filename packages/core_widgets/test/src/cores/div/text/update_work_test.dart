@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
@@ -7,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
 import '../support/div_test_api.dart';
+import '../support/text_work.dart';
 
 void main() {
   testWidgets('普通换字保留文本环境，继承变化与图标切换仍同步', (tester) async {
@@ -18,7 +17,7 @@ void main() {
       if (element.widget.runtimeType.toString() == '_TextEnvironment') environmentBuilds++;
     };
     addTearDown(() => debugOnRebuildDirtyWidget = previous);
-    await tester.pumpWidget(_scene(key, text: 'first'));
+    await tester.pumpWidget(TextWork.scene(key, text: 'first'));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = render.content as TextEngine;
     final painter = engine.painterForTest;
@@ -26,20 +25,20 @@ void main() {
     final configuration = tester.widget(environment);
     environmentBuilds = 0;
     for (final text in ['first', 'second', 'third']) {
-      await tester.pumpWidget(_scene(key, text: text));
+      await tester.pumpWidget(TextWork.scene(key, text: text));
       expect(painter.text!.toPlainText(), text);
       expect(tester.widget(environment), same(configuration));
     }
     expect(environmentBuilds, 0, reason: '文字和相同样式更新不需要重新读取媒体参数及选区注册中心。');
-    await tester.pumpWidget(_scene(key, text: 'scaled', scale: 2, bold: true));
+    await tester.pumpWidget(TextWork.scene(key, text: 'scaled', scale: 2, bold: true));
     expect(engine.painterForTest, same(painter));
     expect(painter.textScaler.scale(10), 20);
     expect(painter.text!.style!.fontWeight, FontWeight.bold);
     expect(environmentBuilds, greaterThan(0), reason: '环境节点自身仍正常订阅 InheritedWidget。');
-    await tester.pumpWidget(_scene(key, text: IconData(0x41), scale: 2, bold: true));
+    await tester.pumpWidget(TextWork.scene(key, text: IconData(0x41), scale: 2, bold: true));
     expect(tester.widget(environment), isNot(same(configuration)));
     expect(painter.textScaler.scale(10), 10, reason: '图标不能沿用普通文字的缩放。');
-    await tester.pumpWidget(_scene(key, text: 'restored', scale: 2, bold: true));
+    await tester.pumpWidget(TextWork.scene(key, text: 'restored', scale: 2, bold: true));
     expect(painter.textScaler.scale(10), 20);
     expect(painter.text!.style!.fontWeight, FontWeight.bold);
     expect(tester.takeException(), isNull);
@@ -85,33 +84,9 @@ void main() {
     expect(mixed.spans.single.child, same(embedded));
   });
 
-  testWidgets('已挂载非空字符串换字保留文字通知但不重复扫描选区归属', (tester) async {
-    final key = GlobalKey();
-    await tester.pumpWidget(_scene(key));
-    final host = tester.renderObject<RenderDiv>(find.byKey(key));
-    final engine = _ObservedEngine()..bindHost(host: host);
-    addTearDown(engine.dispose);
-    engine.setPayload('Item - 999');
-    engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
-    engine.syncCalls = 0;
-    final painter = engine.painterForTest;
-    BenchmarkProbe.reset();
-    for (var index = 1000; index < 1024; index++) {
-      engine.setPayload('Item - $index');
-      engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
-      expect(engine.painterForTest, same(painter));
-      expect(engine.selectionTextLength, 'Item - $index'.length);
-      expect(engine.selectionTextForRange(TextRange(start: 0, end: engine.selectionTextLength)), 'Item - $index');
-    }
-    debugPrint('TEXT_UPDATE_WORK ${jsonEncode({'updates': 24, 'selection_ownership_syncs': engine.syncCalls})}');
-    expect(engine.syncCalls, 0);
-    final configurations = _count('textPainterConfigureCount');
-    if (configurations != null) expect(configurations, 0);
-  });
-
   testWidgets('同宽和跨位数换字保留已解析样式，真实布局仍发生但不全量配置', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key, text: 'Item - 998'));
+    await tester.pumpWidget(TextWork.scene(key, text: 'Item - 998'));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
@@ -121,7 +96,7 @@ void main() {
       final layouts = render.debugLayoutCount;
       final previousSpan = painter.text;
       BenchmarkProbe.reset();
-      await tester.pumpWidget(_scene(key, text: value));
+      await tester.pumpWidget(TextWork.scene(key, text: value));
       expect((render.content as TextEngine?), same(engine));
       expect(engine.painterForTest, same(painter));
       expect(painter.text, isNot(same(previousSpan)));
@@ -141,17 +116,17 @@ void main() {
   });
 
   final updates = <String, Widget Function(Key, String)>{
-    'color': (key, text) => _scene(key, text: text, color: Color(0xff0055aa)),
-    'fontSize': (key, text) => _scene(key, text: text, fontSize: 21),
-    'locale': (key, text) => _scene(key, text: text, locale: Locale('ja')),
-    'scaler': (key, text) => _scene(key, text: text, scale: 1.5),
-    'bold': (key, text) => _scene(key, text: text, bold: true),
-    'direction': (key, text) => _scene(key, text: text, rtl: true),
+    'color': (key, text) => TextWork.scene(key, text: text, color: Color(0xff0055aa)),
+    'fontSize': (key, text) => TextWork.scene(key, text: text, fontSize: 21),
+    'locale': (key, text) => TextWork.scene(key, text: text, locale: Locale('ja')),
+    'scaler': (key, text) => TextWork.scene(key, text: text, scale: 1.5),
+    'bold': (key, text) => TextWork.scene(key, text: text, bold: true),
+    'direction': (key, text) => TextWork.scene(key, text: text, rtl: true),
   };
   for (final update in updates.entries) {
     testWidgets('同帧换字及 ${update.key} 变化不能沿用过期主配置', (tester) async {
       final key = GlobalKey();
-      await tester.pumpWidget(_scene(key, text: 'original'));
+      await tester.pumpWidget(TextWork.scene(key, text: 'original'));
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final engine = (render.content as TextEngine?)!;
       final painter = engine.painterForTest;
@@ -183,12 +158,12 @@ void main() {
 
   testWidgets('换字保留旧键后，下一次布局仍按新输入重新配置', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key));
+    await tester.pumpWidget(TextWork.scene(key));
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = TextEngine()..bindHost(host: host);
     addTearDown(engine.dispose);
     engine.setPayload('first');
-    engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
+    engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
     BenchmarkProbe.reset();
     engine.setPayload('second');
     engine.layoutContent(BoxConstraints(maxWidth: 240), (
@@ -212,7 +187,7 @@ void main() {
 
   testWidgets('空文本、富文本、占位子项与图标转换回退完整配置', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key, text: 'first'));
+    await tester.pumpWidget(TextWork.scene(key, text: 'first'));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
@@ -232,7 +207,7 @@ void main() {
       'restored',
     ]) {
       BenchmarkProbe.reset();
-      await tester.pumpWidget(_scene(key, text: value));
+      await tester.pumpWidget(TextWork.scene(key, text: value));
       expect((render.content as TextEngine?), same(engine));
       expect(engine.painterForTest, same(painter));
       if (value is String) {
@@ -254,14 +229,14 @@ void main() {
 
   testWidgets('等值富文本重建沿用已解析内容，不重新排版；内容不同仍完整更新', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key));
+    await tester.pumpWidget(TextWork.scene(key));
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
-    final engine = _ObservedEngine()..bindHost(host: host);
+    final engine = ObservedTextEngine()..bindHost(host: host);
     addTearDown(engine.dispose);
     // Text 每次构建都会新建一个等值的 TextSpan。
     TextSpan span(String text) => TextSpan(text: text, style: const flutter.TextStyle(fontSize: 19));
     engine.setPayload(span('rich'));
-    engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
+    engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
     await tester.pump();
     expect(host.debugNeedsLayout, isFalse);
 
@@ -270,7 +245,7 @@ void main() {
     engine.setPayload(equal);
     expect(engine.payload, same(equal), reason: '仍保留最新声明的载荷');
     expect(host.debugNeedsLayout, isFalse, reason: '等值内容不重新排版');
-    engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
+    engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
     final configurations = _count('textPainterConfigureCount');
     if (configurations != null) expect(configurations, 0);
 
@@ -278,14 +253,14 @@ void main() {
     expect(host.debugNeedsLayout, isTrue, reason: '内容不同仍完整更新');
     expect(engine.selectionTextForRange(TextRange(start: 0, end: engine.selectionTextLength)), 'changed');
     engine.setPayload(TextSpan(text: 'changed', style: const flutter.TextStyle(fontSize: 20)));
-    engine.layoutContent(BoxConstraints(maxWidth: 240), _input(host));
+    engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
     expect(engine.painterForTest.text!.style!.fontSize, 20, reason: '样式不同同样视为换内容');
   });
 
   testWidgets('首次内容、空值与富文本资格变化仍重新确认选区归属', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key));
-    final engine = _ObservedEngine()..bindHost(host: tester.renderObject<RenderDiv>(find.byKey(key)));
+    await tester.pumpWidget(TextWork.scene(key));
+    final engine = ObservedTextEngine()..bindHost(host: tester.renderObject<RenderDiv>(find.byKey(key)));
     addTearDown(engine.dispose);
     for (final value in <Object?>['first', '', 'again', TextSpan(text: 'rich'), 'plain', null]) {
       engine.syncCalls = 0;
@@ -297,7 +272,7 @@ void main() {
   testWidgets('主文字布局后绘制不重复配置 painter，普通重画不重新排版', (tester) async {
     final key = GlobalKey();
     BenchmarkProbe.reset();
-    await tester.pumpWidget(_scene(key, text: 'Item - 999'));
+    await tester.pumpWidget(TextWork.scene(key, text: 'Item - 999'));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
@@ -316,12 +291,12 @@ void main() {
 
   testWidgets('只改颜色刷新 painter，不能被 reposition 的新 input 掩盖', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key, text: 'unchanged', color: Color(0xffaa1100)));
+    await tester.pumpWidget(TextWork.scene(key, text: 'unchanged', color: Color(0xffaa1100)));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final layouts = render.debugLayoutCount;
     BenchmarkProbe.reset();
-    await tester.pumpWidget(_scene(key, text: 'unchanged', color: Color(0xff0055aa)));
+    await tester.pumpWidget(TextWork.scene(key, text: 'unchanged', color: Color(0xff0055aa)));
     expect(render.debugLayoutCount, layouts);
     expect(engine.painterForTest.text!.style!.color, Color(0xff0055aa));
     final count = _count('textPainterConfigureCount');
@@ -333,18 +308,20 @@ void main() {
 
   testWidgets('主配置缓存正确响应字号、缩放、方向、locale 与系统粗体', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key, text: 'locale changes'));
+    await tester.pumpWidget(TextWork.scene(key, text: 'locale changes'));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
-    await tester.pumpWidget(_scene(key, text: 'locale changes', fontSize: 21, scale: 1.5, rtl: true, bold: true));
+    await tester.pumpWidget(
+      TextWork.scene(key, text: 'locale changes', fontSize: 21, scale: 1.5, rtl: true, bold: true),
+    );
     expect(engine.painterForTest, same(painter));
     expect(painter.text!.style!.fontSize, 21);
     expect(painter.text!.style!.fontWeight, FontWeight.bold);
     expect(painter.textDirection, TextDirection.rtl);
     expect(painter.textScaler.scale(10), 15);
     expect(painter.locale, Locale('zh', 'CN'));
-    await tester.pumpWidget(_scene(key, text: 'restored', fontSize: 14));
+    await tester.pumpWidget(TextWork.scene(key, text: 'restored', fontSize: 14));
     expect(painter.text!.toPlainText(), 'restored');
     expect(painter.text!.style!.fontSize, 14);
     expect(painter.textDirection, TextDirection.ltr);
@@ -355,7 +332,7 @@ void main() {
 
   testWidgets('dry painter 的另一套配置不污染主排版缓存', (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(_scene(key, text: 'Item - 1000'));
+    await tester.pumpWidget(TextWork.scene(key, text: 'Item - 1000'));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final engine = (render.content as TextEngine?)!;
     final painter = engine.painterForTest;
@@ -441,56 +418,3 @@ void main() {
 }
 
 int? _count(String name) => BenchmarkProbe.snapshot()[name];
-
-TextPaintInput _input(RenderDiv host) => (
-  style: host.committedResolvedStyle,
-  textDirection: host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
-  textScaler: TextScaler.noScaling,
-  locale: null,
-  contentOrigin: Offset.zero,
-  accessibility: defaultTextAccessibility,
-  strutStyle: null,
-  textWidthBasis: TextWidthBasis.parent,
-  textHeightBehavior: null,
-);
-
-Widget _scene(
-  Key key, {
-  Object? text,
-  Color color = const Color(0xff333333),
-  double fontSize = 14,
-  double scale = 1,
-  bool rtl = false,
-  bool bold = false,
-  Locale? locale,
-}) => Directionality(
-  textDirection: .ltr,
-  child: MediaQuery(
-    data: MediaQueryData(textScaler: TextScaler.linear(scale), boldText: bold),
-    child: TestFrame(
-      alignment: .topLeft,
-      child: Div(
-        key: key,
-        style: Style(
-          width: 240,
-          height: 60,
-          color: color,
-          fontSize: fontSize,
-          direction: rtl ? .rtl : .ltr,
-          textOptions: TextOptions(locale: locale ?? (rtl ? Locale('zh', 'CN') : Locale('en', 'US'))),
-        ),
-        child: text,
-      ),
-    ),
-  ),
-);
-
-class _ObservedEngine extends TextEngine {
-  int syncCalls = 0;
-
-  @override
-  void syncSelectionParticipation() {
-    syncCalls++;
-    super.syncSelectionParticipation();
-  }
-}

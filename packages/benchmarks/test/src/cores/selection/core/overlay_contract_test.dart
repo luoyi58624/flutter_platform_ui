@@ -2,8 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/ui.dart';
-import '../support/el_test_app.dart';
+import '../../../../support/selection.dart';
 
 /// 选中文字换色 overlay 的绘制契约（连续大文本选中性能，2026-08-01 用户报告）：
 ///

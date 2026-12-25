@@ -24,6 +24,7 @@ void main() {
     'core_widgets': <String>{},
     'base_widgets': {'core_widgets'},
     'material2_ui': {'core_widgets', 'base_widgets'},
+    'benchmarks': {'core_widgets', 'base_widgets', 'material2_ui'},
     'example': {'material2_ui'},
     'flutter_platform_ui': {'core_widgets', 'base_widgets', 'material2_ui'},
   };
@@ -113,7 +114,7 @@ void main() {
     final misplaced = <String>[];
     for (final name in graph.keys) {
       final workspace = name == 'flutter_platform_ui';
-      final owners = workspace ? graph[name]! : {name};
+      final owners = workspace || name == 'benchmarks' ? graph[name]! : {name};
       final tests = Directory('${path(name)}/test').absolute;
       for (final file in _sources(tests.path)) {
         if (!file.path.endsWith('_test.dart')) continue;
@@ -127,6 +128,11 @@ void main() {
         } else {
           final module = relative.substring(0, slash);
           if (owners.any((owner) => Directory('${path(owner)}/lib/$module').existsSync())) continue;
+          // 基准可在被测模块下加一层场景目录，同处存放对照组、报告和数据。
+          if (name == 'benchmarks' && module.contains('/')) {
+            final parent = module.substring(0, module.lastIndexOf('/'));
+            if (owners.any((owner) => Directory('${path(owner)}/lib/$parent').existsSync())) continue;
+          }
         }
         misplaced.add('${path(name)}/test/$relative');
       }
@@ -136,6 +142,23 @@ void main() {
 
   final directive = RegExp(r'^\s*(?:import|export|part)\s+[^;]+;', multiLine: true);
   final quoted = RegExp(r'''['"]([^'"]+)['"]''');
+
+  test('性能基准集中在 benchmarks，其他包不再单独计时或维护 benchmark 目录', () {
+    final misplaced = <String>[];
+    final timed = RegExp(r'\bStopwatch\s*\(');
+    final named = RegExp(r'(^|_)(benchmark|performance|perf_guard)_test\.dart$');
+    for (final name in graph.keys.where((name) => name != 'benchmarks')) {
+      final folder = path(name);
+      final legacy = Directory('$folder/benchmark');
+      if (legacy.existsSync()) misplaced.addAll(_sources(legacy.path).map((file) => file.path));
+      for (final file in _sources('$folder/test')) {
+        final filename = file.uri.pathSegments.last;
+        if (!filename.endsWith('_test.dart')) continue;
+        if (named.hasMatch(filename) || timed.hasMatch(file.readAsStringSync())) misplaced.add(file.path);
+      }
+    }
+    expect(misplaced, isEmpty, reason: '请把独立性能测试放到 packages/benchmarks/test 下');
+  });
 
   test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
     const prefix = 'package:core_widgets/';
@@ -166,7 +189,7 @@ void main() {
   test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
     final errors = <String>[];
     for (final MapEntry(key: name, value: allowed) in graph.entries) {
-      if (name == 'flutter_platform_ui') continue;
+      if (name == 'flutter_platform_ui' || name == 'benchmarks') continue;
       final lib = Directory('${path(name)}/lib');
       for (final entry in publicEntries[name] ?? const <String>{}) {
         final file = File('${lib.path}/$entry');

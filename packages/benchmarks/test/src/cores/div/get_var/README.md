@@ -60,8 +60,8 @@
 
 ### 多宿主和带文字的真实更新
 
-- [菜单行](../../../base_widgets/lib/src/overlays/menu/rows.dart)会查询通常缺失的 `#baseWidgetsMenuBackIcon`。`rows` 在根下给 1,000 个读者各包一个 Div，模拟该拓扑，不引入整套菜单交互。无订阅、订阅缺失键且不命中、单键全命中的 frame P50 依次为 **0.506–0.708、0.642–0.867、1.668–2.682 ms**。前两者均 0 读者重建，但仍有子宿主传播。补声明缺失键后 1,000 个读者都收到了值。
-- `theme` 按 [Material2 的 currentBgColor 回退](../../../material2_ui/lib/src/theme/token.dart)先查缺失局部色，再查背景色。120 个 72×24、带文字的 Div 切换明暗背景，校验最终 120 个 RenderDiv 的颜色。逐项读取与面板统一读取的 frame P50：正序 **4.920 vs 3.729 ms**，反序 **3.313 vs 3.975 ms**。两种方案均创建 120 个新 Div；面板把读取函数执行数从 120 减至 1，却需要重建 Wrap 及其 children。**方向随顺序翻转，不支持把所有读取无条件上移。** 静态色对照 0.350–0.461 ms，不换色，不能当作等价优化。
+- [菜单行](../../../../../../base_widgets/lib/src/overlays/menu/rows.dart)会查询通常缺失的 `#baseWidgetsMenuBackIcon`。`rows` 在根下给 1,000 个读者各包一个 Div，模拟该拓扑，不引入整套菜单交互。无订阅、订阅缺失键且不命中、单键全命中的 frame P50 依次为 **0.506–0.708、0.642–0.867、1.668–2.682 ms**。前两者均 0 读者重建，但仍有子宿主传播。补声明缺失键后 1,000 个读者都收到了值。
+- `theme` 按 [Material2 的 currentBgColor 回退](../../../../../../material2_ui/lib/src/theme/token.dart)先查缺失局部色，再查背景色。120 个 72×24、带文字的 Div 切换明暗背景，校验最终 120 个 RenderDiv 的颜色。逐项读取与面板统一读取的 frame P50：正序 **4.920 vs 3.729 ms**，反序 **3.313 vs 3.975 ms**。两种方案均创建 120 个新 Div；面板把读取函数执行数从 120 减至 1，却需要重建 Wrap 及其 children。**方向随顺序翻转，不支持把所有读取无条件上移。** 静态色对照 0.350–0.461 ms，不换色，不能当作等价优化。
 
 ## 2. 读取、挂载与卸载
 
@@ -99,10 +99,10 @@
 
 ## 4. 热路径与成本模型
 
-1. [Div.of](../../lib/src/cores/div/div.dart) 只创建上下文，Debug 额外断言。每次 [getVar](../../lib/src/cores/div/style/context.dart) 都从当前 Element 的继承表取最近宿主；[readVariableForBuild](../../lib/src/cores/div/render/div.dart) 懒建变量依赖源，**先登记再查值**，之后才检查类型、处理 int 到 double 的兼容。缺失、类型错误也会建立依赖。常规散列下单次查表和重复登记平均 O(1)，不是每次从根沿树线性查找。
-2. [VarsBuildDependents.register](../../lib/src/cores/div/style/state/vars_dependents.dart) 保存 Element → 键集合。[StyleDependencyScope](../../lib/src/cores/div/style/dependency_scope.dart) 额外登记退订关系，Element 离树即移除。相同键去重，不同源可以并存。外部重建停止读键并不会立即清除历史键；源下一次实际通知前才清键，允许一次校准。清空后的空登记仍可能在表里，直至读者离树。
-3. 由 [Style 比较](../../lib/src/cores/div/style/style.g.dart)、[InheritedVars 合并与稳定化](../../lib/src/cores/div/style/resolved/inherited_vars.dart)、[RenderDiv 提交和传播](../../lib/src/cores/div/render/div.dart) 到 `notifyCommit`，多处可能比较有效表。相等实例、同值表和局部遮蔽可以截断；变量变化也可能经过普通 Render 节点、进入后代 Div 重新合并，**没有订阅者也不保证零开销**。变量值比较区分运行时类型，不能只比较 `==`。
-4. 对一个有效表变化的宿主，令 K 为表宽，R 为仍登记的读者数，E 为所有读者的去重键数之和，H 为命中人数，D 为到本次更新起点的物理祖先距离上界。在正常哈希、键值比较为常数的假设下，`notifyCommit` 最坏扫描成本 **O(K + R + E)**，每人命中首个变化键即可短路。构建期 [canMarkDependent](../../lib/src/cores/div/style/state/build_dependency_phase.dart) 还可能增加 **O(H × D)**。这不含 Flutter 重建、布局、绘制和到达其他宿主的传播；多宿主需要分别累加。稳定登记的空间为 O(R + E)，另有变量表、空闲容量与框架登记成本。
+1. [Div.of](../../../../../../core_widgets/lib/src/cores/div/div.dart) 只创建上下文，Debug 额外断言。每次 [getVar](../../../../../../core_widgets/lib/src/cores/div/style/context.dart) 都从当前 Element 的继承表取最近宿主；[readVariableForBuild](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 懒建变量依赖源，**先登记再查值**，之后才检查类型、处理 int 到 double 的兼容。缺失、类型错误也会建立依赖。常规散列下单次查表和重复登记平均 O(1)，不是每次从根沿树线性查找。
+2. [VarsBuildDependents.register](../../../../../../core_widgets/lib/src/cores/div/style/state/vars_dependents.dart) 保存 Element → 键集合。[StyleDependencyScope](../../../../../../core_widgets/lib/src/cores/div/style/dependency_scope.dart) 额外登记退订关系，Element 离树即移除。相同键去重，不同源可以并存。外部重建停止读键并不会立即清除历史键；源下一次实际通知前才清键，允许一次校准。清空后的空登记仍可能在表里，直至读者离树。
+3. 由 [Style 比较](../../../../../../core_widgets/lib/src/cores/div/style/style.g.dart)、[InheritedVars 合并与稳定化](../../../../../../core_widgets/lib/src/cores/div/style/resolved/inherited_vars.dart)、[RenderDiv 提交和传播](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 到 `notifyCommit`，多处可能比较有效表。相等实例、同值表和局部遮蔽可以截断；变量变化也可能经过普通 Render 节点、进入后代 Div 重新合并，**没有订阅者也不保证零开销**。变量值比较区分运行时类型，不能只比较 `==`。
+4. 对一个有效表变化的宿主，令 K 为表宽，R 为仍登记的读者数，E 为所有读者的去重键数之和，H 为命中人数，D 为到本次更新起点的物理祖先距离上界。在正常哈希、键值比较为常数的假设下，`notifyCommit` 最坏扫描成本 **O(K + R + E)**，每人命中首个变化键即可短路。构建期 [canMarkDependent](../../../../../../core_widgets/lib/src/cores/div/style/state/build_dependency_phase.dart) 还可能增加 **O(H × D)**。这不含 Flutter 重建、布局、绘制和到达其他宿主的传播；多宿主需要分别累加。稳定登记的空间为 O(R + E)，另有变量表、空闲容量与框架登记成本。
 5. 跨 Overlay 等不能立即标脏的读者会延期，按读者保存原键值基准，瞬时空间与待通知读者的订阅边数有关。本基准测物理后代常规路径，未测延期峰值。任何改动都要保留同帧恢复原值时取消通知、回调补读及重挂清理语义。
 
 ## 5. 隔离原型：单键与单源延迟建集合
@@ -118,7 +118,7 @@
 | 5,000 人 8 键无关 frame P50 | 1.799–2.446 ms | 2.431–4.944 ms | 正序明显变慢，反序接近 |
 | 5,000 人 8 键命中 frame P50 | 15.414–15.950 ms | 15.964–16.494 ms | 两轮略慢 |
 
-单键时原型每人少一个键 HashSet 和一个来源 Set，多一个 `_VarKeys`。在 5,000 人组中，受跟踪集合和依赖类的差分从约 676 B/人降至 324 B/人，与整堆信号相符。时间对照中连无订阅组也有波动，不能把差距全部归因于原型。基线和原型均通过[现有 16 项变量依赖用例](../../test/src/cores/div/style/cascade/vars_dependency_collection_test.dart)，但原型影响文本和选区样式共享的依赖代码，尚不具备上线验证覆盖。
+单键时原型每人少一个键 HashSet 和一个来源 Set，多一个 `_VarKeys`。在 5,000 人组中，受跟踪集合和依赖类的差分从约 676 B/人降至 324 B/人，与整堆信号相符。时间对照中连无订阅组也有波动，不能把差距全部归因于原型。基线和原型均通过[现有 16 项变量依赖用例](../../../../../../core_widgets/test/src/cores/div/style/cascade/vars_dependency_collection_test.dart)，但原型影响文本和选区样式共享的依赖代码，尚不具备上线验证覆盖。
 
 ### 建议顺序与验收
 
@@ -133,7 +133,7 @@
 
 ## 6. 如何复测
 
-在依赖已就绪的 `packages/core_widgets` 下，每次只选一组。PowerShell 示例：
+在依赖已就绪的 `packages/benchmarks` 下，每次只选一组。PowerShell 示例：
 
 ```powershell
 # 只在当前进程设置，退出后恢复原值。
@@ -144,7 +144,7 @@ try {
   $env:VAR_MODE = 'default'  # 另一轮改成 reverse
   $flags = @('--no-pub', '--no-test-assets', '--concurrency=1', '-r', 'expanded')
   if ($env:VAR_CASE -in 'heap', 'heapRows') { $flags += '--enable-vmservice' }
-  flutter test @flags benchmark/div_get_var/div_get_var_test.dart
+  flutter test @flags test/src/cores/div/get_var/div_get_var_test.dart
 } finally {
   $env:VAR_CASE, $env:VAR_N, $env:VAR_MODE = $oldCase, $oldN, $oldMode
 }
@@ -163,6 +163,6 @@ try {
 
 每行 `GETVAR` 后是 JSON。[结果文件](measurements.jsonl)汇总 31 次独立运行的 142 条分组记录，保留每次的统计量和堆检查点，不是每帧原始轨迹。为便于检索，另加 `run / variant / group / reverse`。时间组 a/b 为正反序，堆组 a/b 是相同阶段顺序的独立进程重复；带 p 前缀为原型。正文时间表用 a/b 配对，`finalshared` 是恢复基线后的额外冒烟检查，未混入配对。读取和挂载组内部已经交替顺序。堆样本只在同一个 run 内做阶段差，再比较差分。
 
-**复测原型**：使用单独准备的干净副本，将本目录放到相同位置，确认 Div 内核与 `24c2ab4` 一致。先跑基线，再仅在该副本的仓库根执行 `git apply --check packages/core_widgets/benchmark/div_get_var/single_slot.patch` 和 `git apply packages/core_widgets/benchmark/div_get_var/single_slot.patch`，回到包目录重复相同组和 [依赖语义测试](../../test/src/cores/div/style/cascade/vars_dependency_collection_test.dart)。不要在有未提交工作的主目录直接套用。
+**复测原型**：使用单独准备的干净副本，放入 `packages/benchmarks` 的包配置和本目录，仅运行本目录的入口。确认 Div 内核与 `24c2ab4` 一致。先跑基线，再仅在该副本的仓库根执行 `git apply --check packages/benchmarks/test/src/cores/div/get_var/single_slot.patch` 和 `git apply packages/benchmarks/test/src/cores/div/get_var/single_slot.patch`，回到 `packages/benchmarks` 重复相同组，在 `packages/core_widgets` 运行 [依赖语义测试](../../../../../../core_widgets/test/src/cores/div/style/cascade/vars_dependency_collection_test.dart)。不要在有未提交工作的主目录直接套用。
 
 **运行边界**：使用运行时环境变量是为了复用同一测试编译缓存。本机更改 `--dart-define` 后 Flutter 选择了不同的初始化 dill，重新冷编译，切换规模时没有必要这样做。本次 10 秒限制按单次命令计；启动锁/冷编译超时和过长的挂载试跑均未计入结果。缩短大树挂载组后单次通过。复测时若启动或负载超限，先区分启动等待、编译与测试体，缩小单组规模，不要把启动时间记为组件耗时。

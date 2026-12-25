@@ -55,6 +55,8 @@ class OverlayHost extends StatelessWidget {
 
 ## 开发与验证
 
+性能基准集中在 [packages/benchmarks](packages/benchmarks/README.md)，与普通回归测试分开运行。新增长耗时、堆内存、滚动对照或批量工作量测试时，请放到该包的 `test/src` 下，按被测模块归档。
+
 各工程用相对 path 依赖，分别解析依赖。首次启动或移动目录后，在仓库根使用 PowerShell：
 
 ```powershell
@@ -67,6 +69,16 @@ foreach ($project in 'packages/core_widgets', 'packages/base_widgets', 'packages
   } finally {
     Pop-Location
   }
+}
+
+# 性能测试单独串行执行，避免不同基准争抢 CPU。
+Push-Location packages/benchmarks
+try {
+  flutter pub get
+  dart analyze .
+  flutter test --no-pub --concurrency=1 -r expanded
+} finally {
+  Pop-Location
 }
 ```
 

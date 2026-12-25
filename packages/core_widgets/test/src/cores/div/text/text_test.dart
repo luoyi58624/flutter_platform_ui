@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemChannels;
@@ -942,71 +941,6 @@ void main() {
 
       expectAtomFillsGap(tester, render, blockAtomKey, 0);
       expectAtomFillsGap(tester, render, widgetAtomKey, 1);
-    });
-  });
-
-  group('选区覆盖形状', () {
-    testWidgets('多行部分选中：N 次裁剪重绘只对应 ≤1 次 overlay shape', (tester) async {
-      tester.view.physicalSize = const Size(300, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final controller = SelectionController();
-      await tester.pumpWidget(
-        ElTestApp(
-          home: TestFrame(
-            alignment: Alignment.topLeft,
-            child: TestBox(
-              width: 200,
-              child: DocsSelection(
-                controller: controller,
-                child: const Div(
-                  style: Style(
-                    fontSize: 14,
-                    onSelection: Style(bgColor: Color(0x553b82f6), color: Color(0xffffffff)),
-                  ),
-                  child: 'aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt',
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final render = tester.renderObject<RenderDiv>(find.byType(Div).first);
-      final size = render.size;
-
-      // 鼠标拖选：从第一行中段拖到倒数第二行中段 —— 部分选中（非全选），跨多行，
-      // 于是走逐 rect clip 分支。
-      final start = render.localToGlobal(Offset(size.width * 0.4, 8));
-      final end = render.localToGlobal(Offset(size.width * 0.6, size.height - 12));
-      final mouse = await tester.startGesture(start, kind: PointerDeviceKind.mouse);
-      await tester.pump();
-      await mouse.moveTo(end);
-      await tester.pump();
-      await mouse.up();
-      await tester.pump();
-
-      final sel = controller.text;
-      expect(sel, isNotNull, reason: '拖选后必须有选区');
-
-      // 计一帧：重绘时逐 rect 裁剪的次数 vs overlay 真 shape 次数。
-      final clipBefore = (((render.content as TextEngine?)?.debugSelectionClipRectOverlayCount) ?? 0);
-      BenchmarkProbe.reset();
-      render.markNeedsPaint();
-      await tester.pump();
-      final clips = (((render.content as TextEngine?)?.debugSelectionClipRectOverlayCount) ?? 0) - clipBefore;
-      final shapes = BenchmarkProbe.selectionOverlayLayoutCount;
-
-      // ignore: avoid_print
-      print('[选中 overlay] 本帧裁剪重绘=$clips  overlay shape=$shapes');
-      expect(clips, 1, reason: '部分选中走并集 path 一次裁剪重绘（不再是逐行 N 次）');
-      expect(shapes, lessThanOrEqualTo(1), reason: 'overlay 与 rect 无关：裁剪重绘只该 shape ≤1 次');
-
-      controller.clear();
-      await tester.pump();
     });
   });
 
