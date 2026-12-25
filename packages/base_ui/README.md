@@ -22,13 +22,15 @@ class SaveButton extends StatelessWidget {
 
 | 目录 | 职责 |
 | --- | --- |
-| `primitives` | Button、Card、Divider、Progress、Tag、Badge、Skeleton 等 |
+| `primitives` | Card、Divider、Progress、Tag、Badge、Skeleton 等 |
 | `forms` | [Form](lib/src/forms/form/README.md)、Input、Select、Picker、Slider、开关和选择组 |
 | `overlays` | PopupBubble、OverlayTransition、Menu、ContextMenu、Dropdown、弹窗和通知 |
 | `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |
 | `data` | ListTile、Preview、[Table](lib/src/data/table/README.md)、[Tree](lib/src/data/tree/README.md) |
-| `foundation` | 模型值、选项、标签和显式使用的样式扩展 |
+| `foundation` | 布尔控件状态、选项、标签和显式使用的样式扩展 |
 
-[Popup](../core_widgets/lib/src/cores/popup/README.md) 由 Core 实现，Base 继续转导原有类型。气泡面板使用 `PopupBubble`，通知等服务使用独立的 `OverlayTransition`。
+[Button](../core_widgets/lib/src/widgets/button.dart)、[ModelValue](../core_widgets/lib/src/widgets/model_value.dart) 和 [Popup](../core_widgets/lib/src/cores/popup/README.md) 由 Core 实现，Base 继续转导原有类型。表单绑定 `FormModelValueMixin` 仍由 Base 提供。
+
+气泡面板使用 `PopupBubble`，通知等服务使用独立的 `OverlayTransition`。
 
 自定义菜单行使用 `Menu.itemBuilder` 装饰已有行，让基础层保留焦点、键盘处理和子菜单锚点。`desktop` 只控制该实例及其子菜单。普通弹层通过 `transition` 设置过渡；不传不附加品牌动画。

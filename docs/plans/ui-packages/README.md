@@ -70,18 +70,18 @@ flowchart TD
 | 入口 | 目标公开面 | 限制 |
 | --- | --- | --- |
 | `package:core_widgets/cores.dart` | 经过筛选的视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
-| `package:core_widgets/widgets.dart` | 转导 `cores.dart`，另提供 Icon、PageView、Text、TouchAction 和 TouchActionScope | 无需同时导入两个入口 |
+| `package:core_widgets/widgets.dart` | 转导 `cores.dart`，另提供 Button、ModelValue、Icon、PageView、Text、TouchAction 和 TouchActionScope | 无需同时导入两个入口 |
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:base_ui/base_ui.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
 
-**类型只有一个定义。** 例如 Material 的 `Button` 组合 `base.Button`，应用看到的是前者；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由模块 `index.dart` 限定后再进包入口，测试从包外视角验证可导入性。
+**类型只有一个定义。** 例如 Material 的 `Button` 继承 `core_widgets.Button`，应用看到的是前者；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由模块 `index.dart` 限定后再进包入口，测试从包外视角验证可导入性。
 
 ```mermaid
 flowchart LR
   User["应用 Button"] --> MB["material2_ui.Button"]
   Theme["品牌颜色、密度、图标、动效"] --> MB
-  MB -->|实例参数 style / slots / builder| BB["base_ui.Button"]
+  MB -->|继承并提供默认样式| BB["core_widgets.Button"]
   BB -->|一次点击处理、焦点、语义| D["core_widgets.Div"]
   D --> F["Element / RenderObject"]
 ```
@@ -106,6 +106,6 @@ flowchart LR
 ## 5. 开工前决策
 
 - **本轮已给定**：三层职责、Popup 归 Core、Menu 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
-- **本计划推荐**：Editable、Image、PageView 随内核；Preview、Progress、ModelValue 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
+- **本计划推荐**：Editable、Image、PageView 随内核；Button、ModelValue 归 Core widgets；Preview、Progress 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
 - **发布前确认**：外部消费者和发布策略尚未核查。当前按仓库内直接切换执行，不发布兼容包。
 - **本轮非目标**：重写 Div、选区或滚动物理算法；重做样式 DSL；追求所有平台视觉一致；同时完成全部 Material 外观。第一批功能以[迁移计划](migration.md)中的垂直样例为准。

@@ -1,10 +1,8 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../../foundation/model_value.dart';
 import '../../overlays/dialog/actions.dart';
 import '../../overlays/dialog/dialog.dart';
-import '../../primitives/button/index.dart' show Button;
 import '../form/index.dart' show FormModelValueMixin;
 
 /// 对话框内独立于业务值的选择草稿。只有基础字段收到确认结果后才提交。

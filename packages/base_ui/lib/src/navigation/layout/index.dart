@@ -1,8 +1,7 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme, IconThemeData;
 
-import '../../primitives/button/index.dart' show Button;
 import '../../primitives/card/index.dart' show Card;
 import '../scaffold/index.dart' show Scaffold;
 

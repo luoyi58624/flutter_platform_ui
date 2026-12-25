@@ -1,6 +1,4 @@
-import 'package:core_widgets/cores.dart';
-
-import 'model_value.dart' show ModelValue, ModelValueMixin;
+import 'package:core_widgets/widgets.dart';
 
 /// 布尔控件共用的绑定和交互；具体控件决定如何切换及提供读屏语义。
 abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with ModelValueMixin<T, bool> {

@@ -1,6 +1,5 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 
-import '../../foundation/model_value.dart' show ModelValue;
 import '../../foundation/toggle.dart';
 
 /// 独立的布尔控件，默认未选中。点击或松开空格切换，不自动接入分组或表单。

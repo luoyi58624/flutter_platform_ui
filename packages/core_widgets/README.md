@@ -3,7 +3,7 @@
 按需选择一个入口，无需安装主题或上层包：
 
 - `package:core_widgets/cores.dart`：使用内核、基础类型、扩展和过滤后的 Flutter 组件。
-- `package:core_widgets/widgets.dart`：包含上述全部 API，另提供 `Icon`、`PageView`、`Text`、`TouchAction` 和 `TouchActionScope`。
+- `package:core_widgets/widgets.dart`：包含上述全部 API，另提供 `Button`、`ModelValue`、`Icon`、`PageView`、`Text`、`TouchAction` 和 `TouchActionScope`。
 
 ## 模块
 
@@ -11,6 +11,7 @@
 - [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、刷新状态和控制器。平台刷新外观在上层。
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
 - [Selection](lib/src/cores/selection/README.md)：选区交互、复制、几何、命令有效期及四个可选反馈回调。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
+- [Button](lib/src/widgets/button.dart) 提供无预设样式的按钮，统一指针、键盘和读屏激活。[ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 用于组件双向绑定。
 - `src/widgets/` 平铺独立组件：[Icon](lib/src/widgets/icon.dart) 支持字体图标、Iconify 和内联 SVG，[PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
 
 ```dart

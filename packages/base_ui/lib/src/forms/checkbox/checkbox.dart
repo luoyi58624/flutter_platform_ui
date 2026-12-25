@@ -1,7 +1,6 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../foundation/model_value.dart' show ModelValue;
 import '../../foundation/toggle.dart';
 
 /// 构建复选标记。checked 为 null 表示半选，可通过 [Div.of] 读取交互状态。

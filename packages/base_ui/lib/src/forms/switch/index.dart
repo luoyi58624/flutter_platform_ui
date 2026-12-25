@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 
-import '../../foundation/model_value.dart' show ModelValue;
 import '../../foundation/toggle.dart';
 import '../form/index.dart' show FormModelValueMixin;
 

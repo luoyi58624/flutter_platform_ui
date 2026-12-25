@@ -1,6 +1,5 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 
-import '../../foundation/model_value.dart';
 import 'form.dart' show Form, FormState;
 import 'item.dart' show FormItem;
 

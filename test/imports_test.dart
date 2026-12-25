@@ -41,6 +41,15 @@ void main() {
     );
   });
 
+  test('Base 兼容入口转导无样式按钮和双向绑定，Material 只替换按钮外观', () {
+    expect(base.Button, widgets.Button);
+    expect(material.Button, isNot(widgets.Button));
+    expect(material.Button(), isA<widgets.Button>());
+    final binding = (widgets.ModelValue, widgets.ModelValueMixin, widgets.ModelValueType);
+    expect((base.ModelValue, base.ModelValueMixin, base.ModelValueType), binding);
+    expect((material.ModelValue, material.ModelValueMixin, material.ModelValueType), binding);
+  });
+
   test('Base 兼容入口和 Material 成品入口复用 Core 的同一套 Popup 类型', () {
     expect((base.Popup, base.PopupState, base.PopupTransition), (core.Popup, core.PopupState, core.PopupTransition));
     expect(

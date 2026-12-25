@@ -2,7 +2,9 @@
 library;
 
 export 'cores.dart';
+export 'src/widgets/button.dart' show Button;
 export 'src/widgets/icon.dart' show Icon;
+export 'src/widgets/model_value.dart' show ModelValue, ModelValueMixin, ModelValueType;
 export 'src/widgets/page_view.dart' show PageView;
 export 'src/widgets/text.dart' show Text;
 export 'src/widgets/touch_action.dart' show TouchAction, TouchActionScope;

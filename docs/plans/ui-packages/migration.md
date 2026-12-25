@@ -85,7 +85,7 @@ flowchart TD
 
 ### P3 · Base 首批独立组件
 
-- [x] 建立 `base_ui.dart` 白名单。优先接通 ModelValue、Button、Card、Divider、Form、FormItem、验证规则、Progress，随后接入分组和开关。
+- [x] 建立 `base_ui.dart` 白名单，兼容转导 Core 的 ModelValue 和 Button。优先接通 Card、Divider、Form、FormItem、验证规则、Progress，随后接入分组和开关。
 - [x] 从 Card、Divider 等去掉 Token 和 StyleContextAccess 的隐式品牌读取。补必要实例参数，保留布局、禁用、焦点、语义、分组和表单作用域。
 - [ ] 每个组件均在无 `ComponentProvider` 的最小 Flutter 宿主下测试，同时挂载两份不同样式的实例，验证没有跨实例样式污染。
 
@@ -168,12 +168,13 @@ flowchart TD
 | `test/src/cores/selection/core`、`docs`、`box`、`editable` | Core + Material 分拆 | Core 用测试替身验证协议；真实画笔、命令和外观在 Material 测。保留旧的来源切换、权限和时序断言 |
 | `test/src/cores/magnifier`、`selection_handle`、`floating_toolbar`、`scroll/refresh/{android,ios}_test.dart` | Material `selection/` 与 `scroll/refresh/` | 独立组件、尺寸、平台差异、超长工具条收纳、动画和主题色 |
 | `test/src/cores/popup` | Core；气泡与提示服务过渡归 Base | 锚点与指针定位、首次布局、触发、弹层返回和嵌套退场 |
-| `test/src/cores/base` 其余、`form`、`model_value`、`menu`、`layout`、`preview`、`progress`、`test/src/base_widgets` | Base；品牌相关另测 | 键盘、禁用、触屏滑选、表单、响应式、数据控件行为 |
+| `test/src/cores/base/button`、`model_value` | Core widgets | 按钮激活、焦点、键盘与双向绑定；按钮外观跨包测试在根工程 |
+| `test/src/cores/base` 其余、`form`、`menu`、`layout`、`preview`、`progress`、`test/src/base_widgets` | Base；品牌相关另测 | 键盘、禁用、触屏滑选、表单、响应式、数据控件行为 |
 | `test/src/commons`、`extensions`、`widgets`、`support` | 随被测 API 分散 | 共享夹具不跨包引用私有实现；按钮测量随浮动工具条验证，展示组件进 Base |
 | `test/src/components/provider_test.dart`、`test/imports_test.dart` | Material `app/root_test.dart` 与根架构检查 | 迁移原主题/嵌套语义，替换旧目录假设，保留同名冲突检查 |
 | `example/test` | example | 仅用户侧入口启动、页面跳转、编辑与选区、表单交互、大文本样例 |
 
-首批优先选取现有小用例：`selection/core/host_lifecycle_test.dart` 的旧命令失效、`feedback_test.dart` 的连续拖动、`primitives/button/keyboard_test.dart`、`forms/form/form_test.dart`、`cores/popup/position_test.dart`、`overlays/menu/shortcut_test.dart`、`example/test/src/pages/selection_test.dart`。按测试名称缩小范围，不一次启动所有目录。
+首批优先选取现有小用例：`selection/core/host_lifecycle_test.dart` 的旧命令失效、`feedback_test.dart` 的连续拖动、`widgets/button_keyboard_test.dart`、`forms/form/form_test.dart`、`cores/popup/position_test.dart`、`overlays/menu/shortcut_test.dart`、`example/test/src/pages/selection_test.dart`。按测试名称缩小范围，不一次启动所有目录。
 
 **选区专项验收**：四项全空与分别启用；右键相同坐标重复打开；外层菜单和原生菜单不被无实现的选区吞掉；内外文档与只读编辑器切换；光标折叠、RTL、拖动移除句柄；滚动和变换只更新投影；安全区、键盘、离屏停靠；菜单关闭不误清选区；替换编辑对象/卸载后旧命令和异步结果失效；系统动作超时、无插件、无权限；安装一次、重复安装和测试恢复隔离。
 

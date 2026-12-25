@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
-import '../../foundation/model_value.dart';
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'column.dart';

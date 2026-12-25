@@ -1,6 +1,5 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 
-import '../../foundation/model_value.dart' show ModelValue, ModelValueMixin;
 import '../form/index.dart' show FormModelValueMixin;
 
 /// 绑定单选值，选项和布局由调用方组合。自定义选项通过 [RadioGroup.of] 读写分组值。

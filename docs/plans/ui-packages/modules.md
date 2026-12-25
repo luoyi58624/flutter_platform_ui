@@ -18,7 +18,9 @@ packages/core_widgets/lib/
     │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
     ├── extensions/{axis,brightness,color,geometry}.dart
     ├── widgets/                        # 单文件组件平铺，不设组件子目录
+    │   ├── button.dart                 # 无样式按钮、键盘激活和语义
     │   ├── icon.dart                   # Icon 与私有矢量加载器，不含图标集
+    │   ├── model_value.dart            # 受控/非受控值和通知
     │   ├── page_view.dart              # 分页和滚动链协作
     │   ├── text.dart                   # Text 对 Div 文本能力的轻量封装
     │   └── touch_action.dart           # 触屏按压、滑选与命中协调
@@ -93,12 +95,11 @@ packages/base_ui/lib/
 ├── base_ui.dart
 └── src/
     ├── foundation/
-    │   ├── model_value.dart            # 受控/非受控值和通知
     │   ├── models/{label,option}.dart
     │   ├── toggle.dart                 # 复用的布尔值状态，内部
     │   └── style_extensions.dart       # 显式按压、加载动效工具
     ├── primitives/
-    │   ├── {button,card,divider,group_box}/
+    │   ├── {card,divider,group_box}/
     │   ├── {badge,tag,progress,loading}/
     │   └── {skeleton,watermark}/
     ├── forms/
@@ -132,7 +133,7 @@ flowchart BT
   Overlay["Dropdown / Tooltip / Select"] --> Popup
   Field["Input / InputNumber"] --> Edit["Core.Editable"]
   Field --> Form["Form / FormItem"]
-  Controls["Checkbox / Radio / Switch / Slider / Picker"] --> Value["ModelValue"]
+  Controls["Checkbox / Radio / Switch / Slider / Picker"] --> Value["Core.ModelValue"]
   Form --> Value
   Data["Table / Tree"] --> Axes["Core 双轴滚动"]
   Menu --> Primitive["Divider 等基础能力（按需）"]
@@ -213,7 +214,7 @@ flowchart LR
 | `K/src/extensions/` | 4 | Core；`color.dart` 的 el_dart 直接依赖要声明或移除 |
 | `K/src/base/context_menu.dart` | 1 | Base overlays/context_menu；移出预设查找与品牌动画 |
 | `K/src/base/divider.dart` | 1 | Base primitives/divider；替换 Token 默认色 |
-| `K/src/base/model_value.dart` | 1 | Base foundation；和表单、输入共用 |
+| `K/src/base/model_value.dart` | 1 | Core widgets/model_value.dart；和表单、输入共用 |
 | `K/src/base/text.dart` | 1 | Core widgets/text.dart；保留文本引擎适配 |
 | `K/src/base/touch_action.dart` | 1 | Core widgets/touch_action.dart；公开必要的 Scope |
 | `K/src/cores/div/` | 79 | Core 原位；保持代码生成、事件、文本与选区协作 |
@@ -234,7 +235,7 @@ flowchart LR
 | `R/src/commons/models/` | 2 | Base foundation/models；LabelModel、Option |
 | `R/src/components/` | 3 | 取消 Components/ComponentProvider；ThemeType、LevelType、ComponentVariant、Tokens 与颜色表移入 Material |
 | `R/src/cores/index.dart` | 1 | 用各包白名单替代，不照抄旧聚合出口 |
-| `R/src/cores/base/` | 2 | Base primitives/button、card |
+| `R/src/cores/base/` | 2 | Core widgets/button.dart、Base primitives/card |
 | `R/src/cores/editable/` | 26 | Core cores/editable；整个库及各 part、生成文件一起迁 |
 | `R/src/cores/image/` | 7 | Core cores/image；保留 IO/stub 条件分支 |
 | `R/src/cores/layout/` | 1 | Base navigation/scaffold |

@@ -1,11 +1,13 @@
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/layout.dart';
-import '../../../support/ui.dart';
-import 'support.dart';
+import '../../support/layout.dart';
 
 void main() {
+  final buttonSurface = find.byType(Button);
+  Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
+
   testWidgets('指针、键盘和读屏统一使用 event.onTap，缺省才使用简写', (tester) async {
     final calls = <String>[];
     for (final explicit in [true, false]) {

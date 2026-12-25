@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 
 import '../../forms/button_group/button_group.dart';
-import '../../foundation/model_value.dart';
 
 part 'strip.dart';
 

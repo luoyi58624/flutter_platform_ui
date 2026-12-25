@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart';
+import '../../flutter_widgets.dart';
 
 /// 支持双向绑定的组件类型
 enum ModelValueType {
@@ -30,7 +30,10 @@ enum ModelValueType {
 ///   bool get defaultValue => false;
 ///
 ///   @override
-///   Widget build(BuildContext context) => Switch(value: value, onChanged: setValue);
+///   Widget build(BuildContext context) => Button(
+///     onTap: (_) => setValue(!value),
+///     child: value ? '开启' : '关闭',
+///   );
 /// }
 /// ```
 abstract class ModelValue<D> extends StatefulWidget {

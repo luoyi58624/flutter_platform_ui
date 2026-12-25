@@ -1,9 +1,9 @@
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/layout.dart';
-import '../../../support/ui.dart';
-import '../../../support/el_test_app.dart';
+import '../../support/layout.dart';
+import '../cores/div/support/el_test_app.dart';
 
 void main() {
   final key = ValueKey('button-keyboard');

@@ -1,8 +1,8 @@
-import 'package:base_ui/base_ui.dart' as base;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart' as core show Button;
 
 /// Material 2 按钮。沿用基础按钮的事件、禁用、键盘和语义，不叠加第二套手势。
-class Button extends base.Button {
+class Button extends core.Button {
   Button({
     super.key,
     super.event,
@@ -17,10 +17,10 @@ class Button extends base.Button {
   }) : super(style: _default.merge(style));
 
   /// 复用基础按钮的键盘和点击处理。
-  static const wrapEvent = base.Button.wrapEvent;
+  static const wrapEvent = core.Button.wrapEvent;
 
   /// 将同一动作同步给读屏服务。
-  static const wrapSemantics = base.Button.wrapSemantics;
+  static const wrapSemantics = core.Button.wrapSemantics;
 
   static const _default = Style(
     minHeight: 36,

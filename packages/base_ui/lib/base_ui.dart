@@ -39,7 +39,6 @@ export 'src/data/tree/index.dart';
 export 'src/foundation/models/label.dart' show LabelModel;
 export 'src/foundation/models/option.dart' show Option;
 export 'src/foundation/style_extensions.dart' show StyleTapExt, StyleLoadingExt;
-export 'src/foundation/model_value.dart' show ModelValue, ModelValueMixin, ModelValueType;
 export 'src/forms/form/index.dart';
 export 'src/data/preview/index.dart' show Preview, PreviewController;
 export 'src/navigation/scaffold/index.dart' show Scaffold, ScaffoldScope, ScaffoldState;
@@ -47,7 +46,6 @@ export 'src/overlays/context_menu/index.dart' show ContextMenu;
 export 'src/overlays/menu/index.dart';
 export 'src/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/overlays/popup_bubble.dart' show PopupBubble;
-export 'src/primitives/button/index.dart' show Button;
 export 'src/primitives/card/index.dart' show Card;
 export 'src/primitives/divider/index.dart' show Divider;
 export 'src/primitives/progress/index.dart' show Progress, ProgressMotion, ProgressShape, ProgressValue;
@@ -56,7 +54,8 @@ export 'src/primitives/loading/index.dart' show LoadingWidget;
 export 'src/primitives/skeleton/index.dart' show Skeleton;
 export 'src/primitives/watermark/index.dart' show Watermark;
 
-// 保留原有浮层入口，兼容只导入 base_ui 的调用方。
+// 保留按钮、双向绑定和浮层入口，兼容只导入 base_ui 的调用方。
+export 'package:core_widgets/widgets.dart' show Button, ModelValue, ModelValueMixin, ModelValueType;
 export 'package:core_widgets/cores.dart'
     show
         HoverIntent,

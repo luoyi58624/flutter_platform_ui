@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 
-import '../../foundation/model_value.dart' show ModelValue, ModelValueMixin;
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'editable.dart';

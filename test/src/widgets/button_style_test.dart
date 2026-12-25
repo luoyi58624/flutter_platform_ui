@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
-import 'support.dart';
+import '../../support/ui.dart';
 
 void main() {
+  final buttonSurface = find.byType(Button);
+  Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
+
   testWidgets('默认紧贴内容，即使安装了主题也不注入按钮外观', (tester) async {
     await tester.pumpWidget(
       buttons(

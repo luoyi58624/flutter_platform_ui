@@ -1,6 +1,5 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 
-import '../../foundation/model_value.dart' show ModelValue, ModelValueMixin;
 import '../form/index.dart' show FormModelValueMixin;
 
 /// 绑定多选值并限制选中数量，子项的布局由调用方组合。

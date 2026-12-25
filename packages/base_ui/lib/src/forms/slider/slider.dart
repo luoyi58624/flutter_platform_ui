@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerDeviceKind, kPrimaryButton;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
@@ -8,7 +8,6 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyRepeatEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show IgnorePointer, Semantics, Transform;
 
-import '../../foundation/model_value.dart' show ModelValue, ModelValueMixin;
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'interaction.dart';

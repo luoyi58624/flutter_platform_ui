@@ -1,9 +1,9 @@
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
-import '../../../support/el_test_app.dart';
+import '../cores/div/support/el_test_app.dart';
 
 void main() {
   testWidgets('区域内点击按钮不打断输入，输入框切换、Tab 和主动失焦仍然有效', (tester) async {

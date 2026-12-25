@@ -1,7 +1,7 @@
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/ui.dart';
-import '../../support/el_finders.dart' show ElTextFinders;
+import '../cores/div/support/el_finders.dart' show ElTextFinders;
 
 void main() {
   testWidgets('value：用户操作报告一次；父级传入新值同一帧显示，不触发 onChanged', (tester) async {
