@@ -15,11 +15,13 @@ class _ScrollbarView extends StatefulWidget {
 
 class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProviderStateMixin {
   late final _opacity = AnimationController(vsync: this, value: _config.alwaysVisible ? 1 : 0);
-  late final _painter = _TrackPainter(fadeoutOpacityAnimation: _opacity);
+  final _fade = CurveTween(curve: Curves.linear);
+  late final _painter = _TrackPainter(fadeoutOpacityAnimation: _opacity.drive(_fade));
   final _claim = EagerGestureRecognizer();
   Timer? _timer;
   _ThumbDrag? _drag;
   bool _hovered = false;
+  bool _thumbHovered = false;
   bool _scrolling = false;
   late Color _normalColor, _hoverColor, _dragColor;
 
@@ -47,7 +49,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     super.didUpdateWidget(oldWidget);
     final replaced = widget.controller != oldWidget.controller || widget.direction != oldWidget.direction;
     if (replaced || !_config.interactive) {
-      _hovered = false;
+      _hovered = _thumbHovered = false;
       _endAfterLayout();
     }
     if (replaced) _scrolling = false;
@@ -81,7 +83,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void _sync([ScrollMetrics? metrics]) {
     _painter.sync(metrics ?? _position, _config);
     if (!_painter.canScroll) {
-      _hovered = false;
+      _hovered = _thumbHovered = false;
       _scrolling = false;
       _endAfterLayout();
       _style();
@@ -119,21 +121,29 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   }
 
   void _style() {
-    final active = _hovered || _drag != null;
+    final active = _thumbHovered || _drag != null;
     _painter
       ..thickness = active ? _config.activeThickness ?? _config.thickness : _config.thickness
       ..color = _drag != null
           ? _dragColor
-          : _hovered
+          : _thumbHovered
           ? _hoverColor
           : _normalColor;
   }
 
-  void _hover(bool value) {
-    if (value == _hovered) return;
+  /// 悬停轨道可唤出滑块；直接定位模式只在指针进入滑块后高亮。
+  void _hover(bool value, {bool thumb = false}) {
+    if (value == _hovered && thumb == _thumbHovered) return;
     _hovered = value;
+    _thumbHovered = thumb;
     _style();
     value ? _show() : _hideLater();
+  }
+
+  void _onHover(PointerHoverEvent event) {
+    final point = event.localPosition;
+    final over = _painter.hitTestInteractive(point, event.kind, forHover: true);
+    _hover(over, thumb: over && (_config.trackTap != .jump || _painter.hitTestOnlyThumbInteractive(point, event.kind)));
   }
 
   void _onDown(PointerDownEvent event) {
@@ -171,7 +181,8 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void _onUp(PointerEvent event) {
     if (event.pointer != _drag?.pointer) return;
     // 按住期间没有 Hover 事件，拖出轨道但仍停在视口内时也要恢复常态。
-    _hover(event is PointerUpEvent && event.kind == .mouse && _painter.hitTest(event.localPosition));
+    final over = event is PointerUpEvent && event.kind == .mouse && _painter.hitTest(event.localPosition);
+    _hover(over, thumb: over && (_config.trackTap != .jump || _thumbHovered));
     _drag?.finish();
   }
 
@@ -188,6 +199,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _hoverColor = _config.resolveThumbColor(context, hovered: true, dragging: false);
     _dragColor = _config.resolveThumbColor(context, hovered: true, dragging: true);
     _opacity.duration = _config.fadeDuration;
+    _fade.curve = _config.fadeCurve;
     _painter
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr
       ..ignorePointer = !_config.interactive
@@ -210,7 +222,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
           onPointerSignal: _onSignal,
           child: MouseRegion(
             hitTestBehavior: HitTestBehavior.deferToChild,
-            onHover: (event) => _hover(_painter.hitTestInteractive(event.localPosition, event.kind, forHover: true)),
+            onHover: _onHover,
             onExit: (_) => _hover(false),
             child: CustomPaint(
               foregroundPainter: _painter,

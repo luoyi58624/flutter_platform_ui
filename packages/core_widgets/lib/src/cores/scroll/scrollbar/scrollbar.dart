@@ -100,6 +100,9 @@ class Scrollbar {
   /// 淡入和淡出各自的时长。
   final Duration fadeDuration;
 
+  /// 滑块显隐曲线，平台样式可按需覆写。
+  Curve get fadeCurve => Curves.linear;
+
   /// 根据子树主题及交互状态决定滑块颜色。
   Color resolveThumbColor(BuildContext context, {required bool hovered, required bool dragging}) {
     if (dragging) return dragColor ?? hoverColor ?? thumbColor ?? const Color(0xaa777777);

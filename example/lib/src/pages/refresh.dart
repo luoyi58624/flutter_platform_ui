@@ -20,7 +20,7 @@ class _RefreshPageState extends State<RefreshPage> {
     ('Scroll.single', '在有限的空间里滚动一整段正文。'),
     ('Scroll.sliver', '将标题、列表和网格放在同一个滚动区域。'),
     ('Refresher', '指定 onRefresh 后，列表自动使用平台默认的刷新指示器。'),
-    ('Scrollbar', '滚动时显示当前位置，桌面端可拖动滑块或点击轨道翻页。'),
+    ('Scrollbar', '桌面端按下轨道直接定位，按住不放就能继续拖动滑块。'),
     ('RefreshController', '调用 show() 可主动触发一次刷新。'),
     ('ScrollController', '读取滚动位置，也可以让列表回到顶部。'),
     ('SliverList.builder', '按需构建可见区域和缓存区里的列表项。'),

@@ -30,7 +30,7 @@ Scroll(onRefresh: reload, children: rows)
 | --- | --- | --- |
 | Android、Fuchsia | `AndroidScrollbar`，只显示进度 | `AndroidRefresher`，悬浮在正文上方 |
 | iOS | `IosScrollbar`，可拖动，轨道点击交给正文 | `IosRefresher`，正文让位 |
-| Windows、macOS、Linux | `DesktopScrollbar`，悬停加宽、可拖动、点击轨道翻页 | `IosRefresher`，正文让位 |
+| Windows、macOS、Linux | `DesktopScrollbar`，悬停轨道显示，悬停滑块加深，按下轨道定位后可继续拖动 | `IosRefresher`，正文让位 |
 
 只有同时提供 `onRefresh` 和刷新器才启用刷新。单个列表显式传入的 `refresher` 优先，否则读取 `ComponentProvider.of(context).refresherBuilder`。构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
 
@@ -56,7 +56,7 @@ Scroll(
 
 - 显式的 `scrollbar` 优先于最近的 `Components.scrollbarBuilder`。单个列表用 `scrollbar: const NoScrollbar()` 关闭。双轴容器与多行编辑器也可指定 `scrollbars: false`。
 - 默认滚动或悬停时出现，离开后延迟淡出。设置 `alwaysVisible: true` 后只要有可滚动范围就常驻。设置 `interactive: false` 只显示进度，不拦截正文输入。
-- 点击轨道默认向该方向翻动 80% 视口（`.page`）；`.jump` 让滑块中心对齐点击处并可接着拖动；`.none` 只允许拖动滑块。滑块直接移动所属轴，不会接力给外层列表或拉出刷新器。
+- 桌面预设为 `.jump`：按下轨道即让滑块中心对齐指针，可按住继续拖动。6 像素宽的滑块居中显示在 10 像素轨道内，两侧留白也可抓取。显式传入 `const Scrollbar()` 时为 `.page`，按点击方向翻动 80% 视口；`.none` 只允许拖动滑块。拖动不会接力给外层列表或拉出刷新器。
 - `ScrollBehavior` 仍控制输入、物理和越界效果；宿主只关闭本层的系统自动滚动条。普通 Flutter 列表不受影响。
 
 ## 实现位置

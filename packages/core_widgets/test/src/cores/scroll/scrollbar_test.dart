@@ -25,11 +25,57 @@ void main() {
     await tester.pump();
   }
 
-  test('平台滚动条的默认交互厚度不会小于自定义的常态厚度', () {
-    expect(const DesktopScrollbar().activeThickness, 8);
+  test('iOS 拖动时加宽，但不会小于自定义的常态厚度', () {
     expect(const IosScrollbar().activeThickness, 8);
-    expect(const DesktopScrollbar(thickness: 10).activeThickness, 10);
     expect(const IosScrollbar(thickness: 10).activeThickness, 10);
+  });
+
+  testWidgets('桌面轨道唤出固定宽度的滑块，滑块两侧留白也能原位抓取', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await mount(tester, Scroll.single(controller: controller, child: const SizedBox(height: 3000)));
+    final bar = painter(tester);
+    final edge = tester.getTopRight(bars);
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(bars));
+    await mouse.moveTo(edge + const Offset(-5, 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(bar.fadeoutOpacityAnimation.value, closeTo(Curves.fastOutSlowIn.transform(1 / 3), .001));
+    await tester.pumpAndSettle();
+    expect((bar.thickness, bar.crossAxisMargin, bar.minLength), (6, 2, 36));
+    expect(bar.color, const Color(0x72000000));
+    expect(bar.hitTestOnlyThumbInteractive(const Offset(229, 10), .mouse), isFalse);
+    expect(bar.hitTestOnlyThumbInteractive(const Offset(231, 10), .mouse), isTrue);
+    expect(bar.hitTestOnlyThumbInteractive(const Offset(239, 10), .mouse), isTrue);
+    final grab = edge + const Offset(-1, 30);
+    await mouse.moveTo(grab);
+    await tester.pump();
+    expect((bar.thickness, bar.color), (6, const Color(0x99000000)));
+    await mouse.down(grab);
+    expect(controller.offset, 0, reason: '按住滑块右侧留白不应当做轨道跳转');
+    await mouse.moveBy(const Offset(0, 41));
+    await tester.pump();
+    expect(controller.offset, closeTo(700, .01));
+    await mouse.up();
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('桌面显式指定翻页时，轨道点击仍滚动八成视口', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await mount(
+      tester,
+      Scroll.single(
+        controller: controller,
+        scrollbar: const DesktopScrollbar(alwaysVisible: true, trackTap: .page),
+        child: const SizedBox(height: 3000),
+      ),
+    );
+    await tester.tapAt(tester.getRect(bars).centerRight - const Offset(5, 0), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(controller.offset, closeTo(160, .01));
   });
 
   testWidgets('不注入 Provider 也按当前列表的平台安装滚动条', (tester) async {

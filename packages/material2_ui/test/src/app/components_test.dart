@@ -42,14 +42,15 @@ void main() {
       final bar = tester.widget<CustomPaint>(bars).foregroundPainter! as ScrollbarPainter;
       expect(bar.thickness, width);
       expect(bar.ignorePointer, passive);
-      expect(bar.color, const Color(0x66000000));
+      final desktop = platform == .windows || platform == .macOS || platform == .linux;
+      expect(bar.color, desktop ? const Color(0x72000000) : const Color(0x66000000));
       scroll.jumpTo(100);
       await tester.pumpAndSettle();
       expect(bar.fadeoutOpacityAnimation.value, 1);
       final end = tester.getSize(bars).bottomRight(Offset.zero) - Offset(width / 2 + bar.crossAxisMargin, 15);
       expect(bar.hitTest(end), !passive && platform != .iOS);
       await mount(.dark);
-      expect(bar.color, const Color(0x80ffffff));
+      expect(bar.color, desktop ? const Color(0x8bffffff) : const Color(0x80ffffff));
       expect(scroll.offset, 100);
     }, variant: TargetPlatformVariant.only(platform));
   }

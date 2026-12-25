@@ -52,13 +52,13 @@ Widget reader(Widget child) => ComponentProvider(
 Scroll(onRefresh: reload, children: rows)
 ```
 
-Windows、macOS 和 Linux 可悬停加宽、拖动滑块、点击轨道翻页；Android 和 Fuchsia 只显示滚动进度；iOS 可拖动滑块，点击轨道仍交给正文。Web 跟随浏览器对应的平台。默认接入不代表常驻显示，停止滚动且鼠标离开后滑块会淡出。
+Windows、macOS 和 Linux 悬停轨道显示滑块，悬停滑块时颜色加深。按下轨道直接定位，保持按下可继续拖动。Android 和 Fuchsia 只显示滚动进度；iOS 可拖动滑块，点击轨道仍交给正文。Web 跟随浏览器对应的平台。停止滚动且鼠标离开后滑块会淡出。
 
-单个列表可以独立定制，例如常驻显示、点击轨道定位，或用 `const NoScrollbar()` 关闭：
+单个列表可以独立定制，例如常驻显示、点击轨道翻页，或用 `const NoScrollbar()` 关闭：
 
 ```dart
 Scroll.sliver(
-  scrollbar: const ThemedScrollbar(alwaysVisible: true, trackTap: .jump),
+  scrollbar: const DesktopScrollbar(alwaysVisible: true, trackTap: .page),
   slivers: slivers,
 )
 ```

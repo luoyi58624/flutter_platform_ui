@@ -22,12 +22,12 @@ void main() {
   ScrollbarPainter painter(WidgetTester tester) =>
       tester.widget<CustomPaint>(bar).foregroundPainter! as ScrollbarPainter;
 
-  testWidgets('桌面默认滚动条悬停显示，点击轨道翻页再拖回顶部不会触发刷新', (tester) async {
+  testWidgets('桌面默认滚动条悬停显示，按下轨道直接定位，同一次按压拖回顶部不会触发刷新', (tester) async {
     await open(tester);
     final position = tester.state<ScrollableState>(scrollable).position;
     final bounds = tester.getRect(bar);
     final thumb = painter(tester);
-    final track = bounds.centerRight - Offset(thumb.thickness / 2, 0);
+    final track = bounds.centerRight - Offset(thumb.thickness / 2 + thumb.crossAxisMargin, 0);
     final mouse = await tester.createGesture(kind: .mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: bounds.center);
@@ -35,12 +35,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(thumb.fadeoutOpacityAnimation.value, 1);
     await mouse.down(track);
-    await mouse.up();
-    await tester.pumpAndSettle();
-    expect(position.pixels, closeTo(position.viewportDimension * .8, .1));
-    final handle = bounds.topRight + Offset(-thumb.thickness / 2, thumb.getThumbScrollOffset() + 5);
-    await mouse.moveTo(handle);
-    await mouse.down(handle);
+    expect(position.pixels, closeTo(position.maxScrollExtent / 2, .1));
+    await mouse.moveBy(const Offset(0, 50));
+    await tester.pump();
+    expect(position.pixels, greaterThan(position.maxScrollExtent / 2));
     await mouse.moveTo(bounds.topRight - const Offset(3, 100));
     await mouse.up();
     await tester.pumpAndSettle();

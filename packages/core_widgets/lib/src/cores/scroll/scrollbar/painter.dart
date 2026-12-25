@@ -6,10 +6,11 @@ class _TrackPainter extends ScrollbarPainter {
 
   bool thumbOnly = false;
   bool _ready = false;
-  double _range = 0;
+  ScrollMetrics? _metrics;
   double _extent = 0;
 
-  bool get canScroll => _range > 0;
+  bool get canScroll => _metrics != null;
+  double get _range => _metrics!.maxScrollExtent - _metrics!.minScrollExtent;
 
   /// 只接受当前宿主的完整指标；短视口也要给滑块留下移动空间。
   void sync(ScrollMetrics? metrics, Scrollbar config) {
@@ -24,27 +25,27 @@ class _TrackPainter extends ScrollbarPainter {
       return;
     }
     final wasEmpty = !canScroll;
-    _range = range;
     _extent = extent;
     minLength = math.min(config.minThumbLength, extent * .75);
     minOverscrollLength = math.min(minLength, 8);
     // 通知自带快照。只有首次挂载或热切换拿到的是可变的滚动位置。
-    update(metrics is ScrollPosition ? metrics.copyWith() : metrics, metrics.axisDirection);
+    _metrics = metrics is ScrollPosition ? metrics.copyWith() : metrics;
+    update(_metrics!, metrics.axisDirection);
     // 溢出消失后又恢复到相同指标时，官方画笔会跳过相同快照。
     if (wasEmpty) notifyListeners();
   }
 
   void _clear() {
-    if (_range == 0) return;
+    if (!canScroll) return;
     _ready = false;
-    _range = 0;
+    _metrics = null;
     notifyListeners();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     _ready = false;
-    if (_range == 0 || size.isEmpty) return;
+    if (!canScroll || size.isEmpty) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     super.paint(canvas, size);
@@ -62,7 +63,7 @@ class _TrackPainter extends ScrollbarPainter {
   double get thumbLength => math.max(0, _extent - travel);
 
   /// 负起点、反向列表和 RTL 与屏幕上的滑块统一使用从左/上算起的距离。
-  double thumbStart(ScrollPosition position) {
+  double thumbStart(ScrollMetrics position) {
     final fraction = ((position.pixels - position.minScrollExtent) / _range).clamp(0.0, 1.0);
     return mainAxisMargin + (axisDirectionIsReversed(position.axisDirection) ? 1 - fraction : fraction) * travel;
   }
@@ -82,6 +83,14 @@ class _TrackPainter extends ScrollbarPainter {
   }
 
   @override
-  bool hitTestOnlyThumbInteractive(Offset position, PointerDeviceKind kind) =>
-      _ready && super.hitTestOnlyThumbInteractive(position, kind);
+  bool hitTestOnlyThumbInteractive(Offset position, PointerDeviceKind kind) {
+    if (!_ready) return false;
+    if (super.hitTestOnlyThumbInteractive(position, kind)) return true;
+    // 轨道内的两侧留白也是滑块抓取区，按住边缘不能被误判为点击轨道并跳转。
+    if (thumbOnly || crossAxisMargin == 0 || super.hitTest(position) != true) return false;
+    final metrics = _metrics!;
+    final main = metrics.axis == Axis.vertical ? position.dy : position.dx;
+    final start = thumbStart(metrics);
+    return main >= start && main < start + thumbLength;
+  }
 }

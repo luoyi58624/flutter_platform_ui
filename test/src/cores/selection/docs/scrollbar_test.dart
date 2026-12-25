@@ -86,11 +86,11 @@ void main() {
       expect(selection.text, expected, reason: '按下轨道也不应清空选区');
       await mouse.up();
       await tester.pumpAndSettle();
-      expect(scroll.offset, greaterThan(0), reason: '点击轨道仍可翻页');
+      expect(scroll.offset, greaterThan(0), reason: '点击轨道仍可定位');
       expect(selection.text, expected);
 
       await tester.pump(kSelectionClickGap);
-      final blank = track - Offset(painter.thickness, 0);
+      final blank = track - Offset(painter.thickness / 2 + painter.crossAxisMargin + 1, 0);
       await mouse.moveTo(blank);
       await mouse.down(blank);
       await mouse.up();
