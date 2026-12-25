@@ -13,7 +13,7 @@ class SwitchPage extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: ListGroup(
         itemStyle: const Style(minHeight: 60),
-        divider: const Divider.line(),
+        divider: const Divider(),
         children: [
           ListTile(
             title: '消息提醒',

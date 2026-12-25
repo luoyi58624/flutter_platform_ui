@@ -17,7 +17,7 @@ class RadioPage extends StatelessWidget {
         children: [
           Text('独立使用', style: Style(fontWeight: .w600)),
           _Choice('记住我的选择'),
-          Divider.line(),
+          Divider(),
           Text('分组单选 · 布局密度', style: Style(fontWeight: .w600)),
           RadioGroup<String>(
             value: '标准',

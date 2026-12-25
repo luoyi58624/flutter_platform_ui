@@ -3,7 +3,7 @@ part of 'index.dart';
 /// 纵向排列列表项，不绘制卡面，也不添加首尾留白。
 ///
 /// 通过 [itemStyle] 统一行高、留白和交互样式。需要分割线时可传入
-/// `divider: const Divider.line()`，或用 `Padding` 包裹分割线来自定义缩进。
+/// `divider: const Divider()`，或用 `Padding` 包裹分割线来自定义缩进。
 class const ListGroup({
   super.key,
 

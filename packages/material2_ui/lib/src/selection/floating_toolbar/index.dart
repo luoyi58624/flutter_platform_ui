@@ -98,7 +98,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
     Widget action(MenuItem item, {double? moreWidth, bool measuring = false}) {
       final more = moreWidth != null;
       if (item.isDivider) {
-        return Divider.line(style: Style(width: 1, height: 20, bgColor: Div.of(context).dividerColor));
+        return Divider(vertical: true, style: const Style(height: 20), color: Div.of(context).dividerColor);
       }
       final run = item.disabled ? null : item.onPressed;
       void invoke() {

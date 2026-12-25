@@ -39,7 +39,7 @@ class _SliderPageState extends State<SliderPage> {
             valueLabelFormat: (v, _) => '${v.round()}%',
             builder: _appearance,
           ),
-          const Divider.line(),
+          const Divider(),
           const Text('播放速度 · 仅选择刻度'),
           Slider<double>(
             value: 1,
@@ -54,7 +54,7 @@ class _SliderPageState extends State<SliderPage> {
             valueLabelDisplay: .off,
             builder: _appearance,
           ),
-          const Divider.line(),
+          const Divider(),
           Text('截取片段 · ${_clip.first.round()}–${_clip.last.round()} 秒'),
           Slider<List<double>>.range(
             value: _clip,
@@ -66,7 +66,7 @@ class _SliderPageState extends State<SliderPage> {
             builder: _appearance,
           ),
           const Text('拖动时预览，松开后更新区间。', style: Style(fontSize: 13, color: Color(0xff64748b))),
-          const Divider.line(),
+          const Divider(),
           const Text('音量 · 相对拖动'),
           Slider<double>(value: 60, relativeDrag: true, step: 1, builder: _appearance),
           Slider<double>(value: 60, disabled: true, builder: _appearance),

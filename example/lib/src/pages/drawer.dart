@@ -64,7 +64,7 @@ class _DrawerPageState extends State<DrawerPage> {
                   child: '取消',
                 ),
               ),
-              const Divider.line(),
+              const Divider(),
               Expanded(
                 child: Scroll(
                   primary: false,
@@ -100,7 +100,7 @@ class _DrawerPageState extends State<DrawerPage> {
           Text('当前城市 · $_city', style: const Style(fontSize: 18, fontWeight: .w600)),
           ListGroup(
             itemStyle: _row,
-            divider: const Divider.line(),
+            divider: const Divider(),
             children: [
               for (final edge in AxisDirection.values)
                 ListTile(
@@ -118,7 +118,7 @@ class _DrawerPageState extends State<DrawerPage> {
           const Text('先滚动列表，再拉回顶部，不松手继续下拉。'),
           ListGroup(
             itemStyle: _row,
-            divider: const Divider.line(),
+            divider: const Divider(),
             children: [
               for (final mode in DrawerScrollMode.values)
                 ListTile(

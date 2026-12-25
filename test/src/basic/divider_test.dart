@@ -3,6 +3,58 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/ui.dart';
 
 void main() {
+  testWidgets('默认只有分割线自身，不额外占位或构建子树', (tester) async {
+    const Div divider = Divider();
+    await tester.pumpWidget(Center(child: SizedBox(width: 120, child: divider)));
+    final line = find.byWidget(divider);
+    expect(tester.getSize(line), Size(120, 1));
+    expect(tester.renderObject<RenderDiv>(line).childCount, 0);
+
+    await tester.pumpWidget(Center(child: SizedBox(height: 80, child: Divider(vertical: true, thickness: 2))));
+    expect(tester.getSize(find.byType(Divider)), Size(2, 80));
+  });
+
+  testWidgets('只在显式设置 size 时预留空间，缩进不改变线条粗细', (tester) async {
+    for (final size in <double?>[null, 24]) {
+      await tester.pumpWidget(
+        Center(
+          child: SizedBox(width: 120, child: Divider(size: size, thickness: 2, indent: 10)),
+        ),
+      );
+      final divider = find.byType(Divider);
+      final line = find.byType(Div);
+      expect(tester.getSize(divider), Size(120, size ?? 2));
+      expect(tester.getSize(line), Size(100, 2));
+      expect(tester.getCenter(line), tester.getCenter(divider));
+    }
+  });
+
+  testWidgets('不指定 size 时按内容撑开，横竖方向的内容均居中', (tester) async {
+    final slot = SizedBox(width: 12, height: 8);
+    for (final vertical in [false, true]) {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .rtl,
+          child: Center(
+            child: SizedBox(
+              width: vertical ? null : 120,
+              height: vertical ? 120 : null,
+              child: Divider(vertical: vertical, indent: null, gap: null, child: slot),
+            ),
+          ),
+        ),
+      );
+      final divider = find.byType(Divider);
+      expect(tester.getSize(divider), vertical ? Size(12, 120) : Size(120, 8));
+      expect(tester.getCenter(find.byWidget(slot)), tester.getCenter(divider));
+      final lines = find.byWidgetPredicate((widget) => widget is Div && widget.style?.bgColor != null);
+      expect(lines, findsNWidgets(2));
+      for (final line in [lines.first, lines.last]) {
+        expect(tester.getSize(line), vertical ? Size(1, 56) : Size(54, 1));
+      }
+    }
+  });
+
   testWidgets('横竖分割线扣除缩进、内容与间距后两段等长，显式颜色优先', (tester) async {
     final color = Color(0xff336699);
     final slot = SizedBox.square(dimension: 8);
@@ -40,7 +92,7 @@ void main() {
       await tester.pumpWidget(
         ThemeModeProvider(
           data: ThemeModeData(brightness: brightness),
-          child: Center(child: Divider.line()),
+          child: Center(child: Divider()),
         ),
       );
       final line = find.byType(Divider);

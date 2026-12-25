@@ -69,7 +69,7 @@ abstract class _MenuInteraction {
       final after = index == items.length - 1 ? bottom : 0.0;
       if (item.isDivider) {
         // 分割线不需要扩大命中区，面板留白不能加在线条的背景上。
-        final line = Divider.line(style: _itemStyle(item, widget.style.dividerStyle, context));
+        final line = Divider(style: _itemStyle(item, widget.style.dividerStyle, context));
         if (before == 0 && after == 0) return line;
         return Padding(
           padding: EdgeInsets.only(top: before, bottom: after),

@@ -46,7 +46,7 @@ void main() {
               spacing: 4,
               divider: const Padding(
                 padding: EdgeInsetsDirectional.only(start: 36, end: 8),
-                child: Divider.line(style: Style(height: 2)),
+                child: Divider(thickness: 2),
               ),
               children: [
                 ListTile(title: title, leading: const SizedBox.square(dimension: 16), onTap: (_) => taps++),

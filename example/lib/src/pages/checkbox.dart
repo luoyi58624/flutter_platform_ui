@@ -19,7 +19,7 @@ class CheckboxPage extends StatelessWidget {
         children: [
           const Text('独立使用', style: Style(fontWeight: .w600)),
           _choice('自动保存'),
-          const Divider.line(),
+          const Divider(),
           const Text('分组多选 · 同步内容', style: Style(fontWeight: .w600)),
           CheckboxGroup<String>(
             value: const ['文档'],
