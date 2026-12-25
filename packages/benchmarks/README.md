@@ -50,6 +50,10 @@ try {
 
 [现行索引与官方注入对照](test/src/cores/div/get_var/INDEX.md) · [分组记录](test/src/cores/div/get_var/index_results.jsonl) · [历史基线及其他参数](test/src/cores/div/get_var/README.md)
 
+## 浏览器对照（手动）
+
+[CSS 变量离线探针](test/src/cores/div/get_var/browser/probe.html)用 100 个叶子对照样式解析次数与实际背景变化数，不由 `flutter test` 启动。见[源码分析与复现命令](../../docs/plans/div-css-var/README.md)、[Chrome 结果](test/src/cores/div/get_var/browser/summary.json)和 [Trace 解析器](test/src/cores/div/get_var/browser/read_trace.ps1)。浏览器解析计数与 Flutter 构建次数不是同一个指标。
+
 ## 新增基准
 
 - 测试文件按被测模块放在 `test/src/...`，结尾用 `_test.dart`。同一模块需要多份入口和数据时可再建一层场景目录，例如 `div/get_var/`。
