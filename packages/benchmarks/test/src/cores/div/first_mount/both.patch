@@ -1,0 +1,61 @@
+diff --git a/packages/core_widgets/lib/src/cores/div/render/div.dart b/packages/core_widgets/lib/src/cores/div/render/div.dart
+--- a/packages/core_widgets/lib/src/cores/div/render/div.dart
++++ b/packages/core_widgets/lib/src/cores/div/render/div.dart
+@@ -169,4 +169,11 @@ class RenderDiv extends RenderBox
+   bool _isFirstAttach = true;
+
++  /// 实验：已完成首挂的默认快照不能与初始哨兵同一实例。
++  static final _bareCommitted = ResolvedStyle(
++    inheritedText: InheritedText.initial,
++    inheritedBox: InheritedBox.initial,
++    box: ResolvedBox.initial,
++  );
++
+   DivStateSource? _stateSource;
+   VarsBuildDependents? _varsBuildDeps;
+@@ -1297,4 +1304,22 @@ class RenderDiv extends RenderBox
+     markHitBoundsDirty();
+     _syncConsumedPadding();
++    // 实验：只针对首挂无内容、无装饰的叶子，不替代通用盒模型。
++    if (identical(_committedResolved, _bareCommitted) &&
++        !hasSize &&
++        firstChild == null &&
++        _content == null &&
++        _paddingConsumer == null &&
++        _pendingAutoLengthSnapshotMask.isEmpty) {
++      final c = constraints;
++      _applyLayoutReference(
++        c.hasTightWidth && c.hasBoundedWidth ? c.maxWidth : null,
++        c.hasTightHeight && c.hasBoundedHeight ? c.maxHeight : null,
++        notify: false,
++      );
++      _boxOrigin = _contentOrigin = Offset.zero;
++      _boxSize = c.smallest;
++      size = _boxSize;
++      return;
++    }
+     final metrics = _prepareLayout(_committedResolved, constraints);
+     if (_pendingAutoLengthSnapshotMask.isNotEmpty) _resolvePendingAutoLengthSnapshots(metrics);
+@@ -1840,5 +1865,21 @@ class RenderDiv extends RenderBox
+     // 明暗与断点位已由 Element 在挂载前写入，首挂只级联一次；
+     // 重挂时重建动画时钟并回落目标值，不能保留摘树前的过渡采样。
+-    _reresolve();
++    if (firstAttach &&
++        runtimeType == RenderDiv &&
++        _style == null &&
++        _parentResolved == null &&
++        _stateBits == 0 &&
++        _pendingThemeTransition == null &&
++        _animDriver == null &&
++        _keyframeRunner == null &&
++        _deferredCascadeRequested == null &&
++        _content == null &&
++        firstChild == null &&
++        identical(_committedResolved, ResolvedStyle.initial) &&
++        identical(_targetResolved, ResolvedStyle.initial)) {
++      _targetResolved = _committedResolved = _bareCommitted;
++    } else {
++      _reresolve();
++    }
+     _listenToClipper(_committedResolved.box.clipPath);
+     _content?.attach();
