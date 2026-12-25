@@ -1,6 +1,10 @@
+import 'dart:math' show max, pi;
+
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../flutter_widgets.dart';
+import '../../../extensions/style.dart' show StyleLoadingExt;
+import '../../div/index.dart' show Div, Style;
 
 /// 在当前列表的视口内选择刷新器，可通过 Scrollable.of(context) 读取本层滚动位置。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
@@ -56,7 +60,7 @@ class RefreshSnapshot {
 
 /// 一份不可变的下拉刷新配置：声明距离策略并构建指示器。
 ///
-/// 默认只触发刷新，不移动正文，也不显示指示器。子类可覆写 [buildIndicator] 提供外观。
+/// 默认悬浮显示箭头，达到阈值后翻转，松手刷新时显示旋转圆弧。
 /// 配置可以复用，每个启用刷新的 Scroll 持有自己的状态与指示器子树。
 class Refresher {
   /// 创建刷新配置。需要为指示器让出空间时，设置 [movesContent] 为 true。
@@ -84,8 +88,81 @@ class Refresher {
   /// 刷新完成后在停靠位停留多久再收起，用来展示完成态的文案或图标。
   Duration get finishDelay => Duration.zero;
 
-  /// 构建指示器。
+  static const _iconSize = Size.square(32);
+  static final _spin = const Style().withLoading(duration: const Duration(milliseconds: 800));
+
+  /// 构建指示器。箭头方向跟随当前状态，回拉到阈值以内时恢复原方向。
   ///
   /// 返回的节点铺满视口且不参与命中，需要自行对齐到滚动起点一侧。
-  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) => const SizedBox.shrink();
+  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
+    // 统一按顶部下拉绘制，横向滚动时连同停靠位置一起转到起点一侧。
+    final turns = switch (Scrollable.maybeOf(context)?.axisDirection) {
+      .right => -1,
+      .left => 1,
+      .up => 2,
+      _ => 0,
+    };
+    final inset = max(0.0, (refreshingExtent - _iconSize.height) / 2);
+    return RotatedBox(
+      quarterTurns: turns,
+      child: ValueListenableBuilder<RefreshSnapshot>(
+        valueListenable: snapshot,
+        builder: (_, value, _) {
+          final status = value.status;
+          if (status == null) return const SizedBox.shrink();
+          final spinning = status == .refresh || status == .done;
+          return Div(
+            style: Style(
+              alignment: Alignment.topCenter,
+              padding: .only(top: inset * value.progress),
+            ),
+            child: Div(
+              style: spinning
+                  ? _spin.copyWith(opacity: value.progress)
+                  : Style(
+                      opacity: value.progress,
+                      transform: .rotate(status == .armed ? pi : 0),
+                      transition: const [.field(.transform, Duration(milliseconds: 150), Curves.easeOut)],
+                    ),
+              child: CustomPaint(size: _iconSize, painter: _RefreshIconPainter(spinning)),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// 只绘制图形，翻转和旋转交给外层 Div，避免依赖字体或平台图标。
+final class _RefreshIconPainter extends CustomPainter {
+  const _RefreshIconPainter(this.spinning);
+
+  final bool spinning;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final paint = Paint()..color = const Color(0xe6222933);
+    canvas.drawCircle(center, size.shortestSide / 2, paint);
+    paint
+      ..color = const Color(0xffffffff)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (spinning) {
+      canvas.drawArc(Rect.fromCircle(center: center, radius: 8), -pi / 2, 1.5 * pi, false, paint);
+    } else {
+      final arrow = Path()
+        ..moveTo(center.dx, center.dy - 7)
+        ..lineTo(center.dx, center.dy + 7)
+        ..moveTo(center.dx - 6, center.dy + 1)
+        ..lineTo(center.dx, center.dy + 7)
+        ..lineTo(center.dx + 6, center.dy + 1);
+      canvas.drawPath(arrow, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RefreshIconPainter oldDelegate) => oldDelegate.spinning != spinning;
 }

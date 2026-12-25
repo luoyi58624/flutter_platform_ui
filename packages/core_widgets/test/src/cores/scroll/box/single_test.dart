@@ -175,7 +175,7 @@ void main() {
     expect(controller.position.maxScrollExtent, 0);
   });
 
-  testWidgets('默认刷新器下拉 72 后松手触发，正文不让位', (tester) async {
+  testWidgets('默认刷新器到 72 时箭头翻转，回拉恢复，松手才开始旋转且正文不让位', (tester) async {
     var calls = 0;
     final task = Completer<void>();
     await tester.pumpWidget(
@@ -189,18 +189,44 @@ void main() {
         ),
       ),
     );
+    final icon = find.descendant(of: viewport, matching: find.byType(CustomPaint));
+    // 同一个向下箭头由外层变换翻转，直接检查绘制坐标而不是读取内部状态。
+    Offset direction() {
+      final box = tester.renderObject<RenderBox>(icon);
+      final center = box.size.center(Offset.zero);
+      return box.localToGlobal(center + const Offset(0, 1)) - box.localToGlobal(center);
+    }
+
+    expect(icon, findsNothing);
     final gesture = await tester.startGesture(tester.getCenter(body));
-    await gesture.moveBy(const Offset(0, 30)); // 识别拖动后才开始计算拉距。
-    await gesture.moveBy(const Offset(0, 72));
-    await tester.pump();
+    await gesture.moveBy(const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(direction().dy, closeTo(1, .01));
+    await gesture.moveBy(const Offset(0, 12));
+    await tester.pumpAndSettle();
+    expect(direction().dy, closeTo(-1, .01));
+    expect(tester.getSize(icon), const Size.square(32));
+    expect(tester.getCenter(icon), const Offset(80, 36));
+    await gesture.moveBy(const Offset(0, -12));
+    await tester.pumpAndSettle();
+    expect(direction().dy, closeTo(1, .01));
+    await gesture.moveBy(const Offset(0, 12));
+    await tester.pumpAndSettle();
+    expect(direction().dy, closeTo(-1, .01));
     expect(calls, 0);
     expect(tester.getTopLeft(body).dy, 0);
     await gesture.up();
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
     expect(calls, 1);
     expect(tester.getTopLeft(body).dy, 0);
+    final before = direction();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect((direction() - before).distance, greaterThan(.5));
     task.complete();
     await tester.pumpAndSettle();
+    expect(icon, findsNothing);
+    expect(calls, 1);
   });
 
   testWidgets('单正文刷新独立占位，收起后恢复滚动范围', (tester) async {

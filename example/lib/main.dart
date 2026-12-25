@@ -11,6 +11,7 @@ import 'src/pages/home.dart';
 import 'src/pages/input.dart';
 import 'src/pages/large_editor.dart';
 import 'src/pages/radio.dart';
+import 'src/pages/refresh.dart';
 import 'src/pages/rich_text.dart';
 import 'src/pages/selection.dart';
 import 'src/pages/shortcut_test.dart';
@@ -76,6 +77,7 @@ class _MainAppState extends State<MainApp> {
           '/input': (_) => const InputPage(),
           '/large-editor': (_) => const LargeEditorPage(),
           '/radio': (_) => const RadioPage(),
+          '/refresh': (_) => const RefreshPage(),
           '/rich-text': (_) => const RichTextPage(),
           '/selection': (_) => const SelectionPage(),
           '/slider': (_) => const SliderPage(),

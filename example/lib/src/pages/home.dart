@@ -115,6 +115,13 @@ class HomePage extends StatelessWidget {
                     path: 'M3 5h10 M3 10h7 M3 15h10 M3 20h7 M19 4v16 M16 7l3-3 3 3 M16 17l3 3 3-3',
                   ),
                   const _Entry(
+                    title: '下拉刷新',
+                    component: 'Scroll · Refresher',
+                    route: '/refresh',
+                    color: Color(0xff2861dd),
+                    path: 'M12 3v12 M7 10l5 5 5-5 M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+                  ),
+                  const _Entry(
                     title: '富文本',
                     component: 'Text',
                     route: '/rich-text',
