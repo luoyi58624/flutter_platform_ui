@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/view_test_api.dart';
 
-Widget _host(Widget child, {double extent = 20}) => Directionality(
-  textDirection: .ltr,
+Widget _host(Widget child, {double extent = 20, TextDirection direction = .ltr}) => Directionality(
+  textDirection: direction,
   child: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(2)),
     child: Div(
@@ -15,6 +15,33 @@ Widget _host(Widget child, {double extent = 20}) => Directionality(
 );
 
 void main() {
+  testWidgets('混排方向字形由 Div 自绘，按基线占位且只在 RTL 下镜像', (tester) async {
+    final arrow = IconData(0x41, fontFamily: 'Ahem', matchTextDirection: true);
+    final color = Color(0xff123456);
+    final body = Div(
+      style: Style(iconColor: color, fontWeight: .bold, fontVariationSettings: [FontVariation.weight(700)]),
+      child: ['a', arrow, 'b'],
+    );
+    for (final direction in [TextDirection.ltr, TextDirection.rtl, TextDirection.ltr]) {
+      await tester.pumpWidget(_host(body, direction: direction));
+      final paragraph = tester.renderObject<RenderDiv>(find.byWidget(body)).content as TextEngine;
+      final span = paragraph.structure.spans.single;
+      expect(span.alignment, PlaceholderAlignment.baseline);
+      expect(span.baseline, TextBaseline.alphabetic);
+      expect(paragraph.painterForTest.inlinePlaceholderBoxes!.single.toRect().size, Size.square(20));
+      final render = tester.renderObject<RenderDiv>(find.byWidget(span.child));
+      final glyph = render.content as TextEngine;
+      expect(glyph.rawChild, same(arrow));
+      final style = glyph.painterForTest.text!.style!;
+      expect(style.color, color);
+      expect(style.fontWeight, FontWeight.normal);
+      expect(style.fontVariations, isEmpty);
+      final mirror = paints..scale(x: -1, y: 1);
+      expect(render, direction == TextDirection.rtl ? mirror : isNot(mirror));
+      expect(find.byType(Icon), findsNothing);
+    }
+  });
+
   testWidgets('混排的独立图标使用正方形布局，不受文本字号和缩放影响', (tester) async {
     final key = GlobalKey();
     final icon = IconData(0x41, fontFamily: 'Ahem');

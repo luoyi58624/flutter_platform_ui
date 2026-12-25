@@ -5,11 +5,22 @@
 | 文件 | 职责 |
 | --- | --- |
 | `engine.dart` | 内容载荷、环境与样式、排版测量、子项布局、命中、语义及绘制顺序 |
+| [inline.dart](inline.dart) | 组件提供行内片段的内部协议、自行处理缩放的组件占位 |
+| [icon_span.dart](icon_span.dart) | 字体图标的字形、样式继承与复制偏移 |
 | `resolver.dart` | 可选的显示策略、结果订阅、帧前合并和运行时切换 |
 | `selection.dart` | 文档选区参与者、范围与边界查询、文本快照、端点几何、选中绘制和缓存 |
 | `binding.dart` | 文本环境监听与行内 Widget 的 Element 绑定 |
 | `painter.dart` | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
 | `style_adapter.dart` | 文本样式转换、Span 样式合并及与编辑器共用的选中覆盖层样式 |
+
+## 行内组件
+
+混排时，`TextContent` 通过内部协议 `InlineSpanProvider` 获取片段，不导入具体组件或加载器。
+`Icon` 将普通字体图标转换为 `FontIconSpan`；需要保留节点时返回 `SelfScaledWidgetSpan`，
+字体图标按基线对齐，矢量图标和空占位按中线对齐。显式传入的普通 `WidgetSpan` 仍按段落字号缩放。
+
+混排中的 Flutter `IconData` 由内核处理：普通字形写入段落，需要方向镜像的字形用独立
+`Div` 按阅读方向绘制。单个 `Div(child: widget)` 不经过混排协议，仍原样挂载组件。
 
 ## TextResolver
 

@@ -6,7 +6,7 @@ import '../cores/div/element/element.dart' show DivElement;
 import '../cores/div/index.dart' show Div, Event, Semantics, Style, TextOptions;
 import '../cores/div/style/cascade/spec.dart' show StyleSpec;
 import '../cores/div/text/engine.dart' show TextContent;
-import '../cores/icon/index.dart' show Icon;
+import '../cores/div/text/inline.dart' show InlineSpanProvider;
 
 /// 使用 [Div] 直接排版的文字。段落设置写在 [Style]，高级排版参数写在 [TextOptions]。
 /// 焦点、禁用和选中状态由外层控件管理。
@@ -72,7 +72,9 @@ class _TextElement extends DivElement {
 
   @override
   Object? resolveContent(Object? child) {
-    if ((widget as Text).textSpan != null || child is Text || child is Icon || child is Iterable) return _span(child);
+    if ((widget as Text).textSpan != null || child is Text || child is InlineSpanProvider || child is Iterable) {
+      return _span(child);
+    }
     return child;
   }
 

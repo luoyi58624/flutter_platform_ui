@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart' show internal;
+
 import '../../../flutter_widgets.dart';
 import '../div/element/element.dart' show DivElement;
 import '../div/icon/engine.dart' show VectorIconData;
 import '../div/index.dart' show Div;
 import '../div/style/style.dart' show Style, TextOptions;
 import '../div/text/icon_span.dart' show FontIconSpan;
+import '../div/text/inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
 import 'loader.dart' show IconLoader;
 
 /// 字体图标、[Icon.iconify] 名称图标或 [Icon.svg] 内联矢量图标。
@@ -11,7 +14,7 @@ import 'loader.dart' show IconLoader;
 /// 独立图标占用居中的正方形，尺寸和颜色通过 iconSize / iconColor 独立继承。
 /// 混排时普通字体图标直接参与文字基线排版，矢量图标与文字中线对齐。
 /// 默认不随系统文字缩放。旋转动画可由 `LoadingWidget` 提供。
-class Icon extends Div {
+class Icon extends Div implements InlineSpanProvider {
   /// 绘制字体图标，例如 `Icon(Icons.home)`。传 null 仅保留尺寸。
   const Icon(
     IconData? child, {
@@ -144,14 +147,14 @@ class Icon extends Div {
 
   @override
   RenderObjectElement createElement() => _IconElement(this);
-}
 
-/// 仅供混排内核调用。镜像、节点身份和盒模型不能由单个字体字形表达。
-extension InlineIcon on Icon {
-  /// 无法压成单个字形时保留完整的 Div 节点。
-  FontIconSpan? toFontSpan() {
+  /// 普通字形直接写入段落；矢量与空占位按中线对齐，需保留节点的字形提供真实基线。
+  @internal
+  @override
+  InlineSpan toInlineSpan() {
     final glyph = child;
-    if (glyph == null || key != null || glyph.matchTextDirection) return null;
+    if (glyph == null) return SelfScaledWidgetSpan.middle(this);
+    if (key != null || glyph.matchTextDirection) return SelfScaledWidgetSpan.baseline(this);
     final s = style;
     if (s != null) {
       final glyphStyle = Style(
@@ -161,7 +164,7 @@ extension InlineIcon on Icon {
         fontVariationSettings: s.fontVariationSettings,
         textShadow: s.textShadow,
       );
-      if (s != glyphStyle) return null;
+      if (s != glyphStyle) return SelfScaledWidgetSpan.baseline(this);
     }
     return FontIconSpan(
       glyph,

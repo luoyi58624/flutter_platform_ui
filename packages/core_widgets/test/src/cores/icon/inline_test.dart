@@ -19,6 +19,32 @@ void main() {
 
   TextEngine engine(WidgetTester tester) => tester.renderObject<RenderDiv>(find.byType(Text)).content as TextEngine;
 
+  testWidgets('Div 只在混排时展开普通字形，保留带 key 的图标、空占位和显式 WidgetSpan', (tester) async {
+    final glyphIcon = Icon(glyph, size: 16);
+    final keyed = Icon(glyph, size: 16, key: UniqueKey());
+    final empty = Icon(null, size: 16);
+    final box = SizedBox.square(dimension: 16);
+    final body = Div(
+      child: [
+        glyphIcon,
+        keyed,
+        empty,
+        WidgetSpan(child: box),
+      ],
+    );
+    await tester.pumpWidget(host(body, scale: 2));
+    final text = tester.renderObject<RenderDiv>(find.byWidget(body)).content as TextEngine;
+    expect(find.byWidget(glyphIcon), findsNothing);
+    expect(text.structure.spans.map((span) => span.child), [keyed, empty, box]);
+    expect(text.structure.spans.first.alignment, PlaceholderAlignment.baseline);
+    expect(text.structure.spans[1].alignment, PlaceholderAlignment.middle);
+    final boxes = text.painterForTest.inlinePlaceholderBoxes!;
+    expect(boxes.map((box) => box.toRect().width), [16, 16, 32]);
+
+    await tester.pumpWidget(host(Div(child: glyphIcon)));
+    expect(find.byWidget(glyphIcon), findsOneWidget);
+  });
+
   testWidgets('直接嵌套的 Icon 在字体和矢量之间切换，只有矢量挂载行内子节点', (tester) async {
     for (final vector in [false, true, false]) {
       await tester.pumpWidget(host(Text(vector ? Icon.svg(source, size: 18) : Icon(glyph, size: 18))));

@@ -10,7 +10,6 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
 
 import '../../../../flutter_widgets.dart' show IconData, Widget, WidgetSpan;
-import '../../icon/index.dart' show Icon, InlineIcon;
 import '../../selection/core/core.dart';
 import '../div.dart' show Div;
 import '../element/content_binding.dart';
@@ -24,6 +23,7 @@ import '../style/resolved/style.dart';
 import '../style/style.dart';
 import 'binding.dart';
 import 'icon_span.dart' show FontIconSpan;
+import 'inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
 import 'painter.dart';
 import 'style_adapter.dart';
 
@@ -31,16 +31,6 @@ export 'style_adapter.dart' show TextStyleAdapter;
 
 part 'resolver.dart';
 part 'selection.dart';
-
-/// 独立字形提供真实基线，矢量图标按中线排版。两者都自行处理缩放。
-class _IconPlaceholder extends WidgetSpan {
-  _IconPlaceholder(Icon icon)
-    : super(
-        child: icon,
-        alignment: icon.child == null ? .middle : .baseline,
-        baseline: icon.child == null ? null : .alphabetic,
-      );
-}
 
 /// 内联子项的位置、缩放和省略状态，供宿主绘制变换共用。
 class ViewTextParentData extends ContainerBoxParentData<RenderBox> {
@@ -93,10 +83,21 @@ class TextContent {
   /// 混排内容共用相同的占位、基线和空值规则。
   static List<InlineSpan> inlineChildren(Iterable items) => items.where((item) => item != null).map(_convert).toList();
 
+  /// 方向字形需要独立画布做 RTL 镜像。保留图标尺寸和颜色继承，隔离正文的字重与可变轴。
+  static const _directionalGlyphStyle = Style(
+    alignment: .center,
+    fontWeight: .normal,
+    fontVariationSettings: [],
+    textOptions: TextOptions(textScaler: TextScaler.noScaling),
+  );
+
   static InlineSpan _convert(Object? item) => switch (item) {
     InlineSpan span => span,
-    Icon icon => icon.toFontSpan() ?? _IconPlaceholder(icon),
-    IconData icon => icon.matchTextDirection ? _IconPlaceholder(Icon(icon)) : FontIconSpan(icon),
+    InlineSpanProvider provider => provider.toInlineSpan(),
+    IconData icon when icon.matchTextDirection => SelfScaledWidgetSpan.baseline(
+      Div(style: _directionalGlyphStyle, child: icon),
+    ),
+    IconData icon => FontIconSpan(icon),
     // 内联文本按真实基线对齐，bottom 会把子行盒再叠加一次父行 descent。
     Widget widget => WidgetSpan(
       alignment: widget is Div ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
@@ -471,7 +472,7 @@ class TextEngine extends SelectionContent implements ViewContent, LazySelectionP
       final span = _content!.spans[i];
       final child = children[i];
       final scale = switch (span) {
-        _IconPlaceholder() => 1.0,
+        SelfScaledWidgetSpan() => 1.0,
         _ when fonts[i] == 0 => 0.0,
         _ => painter.textScaler.scale(fonts[i]) / fonts[i],
       };

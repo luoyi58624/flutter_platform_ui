@@ -56,9 +56,34 @@ void main() {
     }
   });
 
+  final directive = RegExp(r'^\s*(?:import|export|part)\s+[^;]+;', multiLine: true);
+  final quoted = RegExp(r'''['"]([^'"]+)['"]''');
+
+  test('Div 和 Text 的传递依赖不包含上层 Icon 组件和加载器', () {
+    const prefix = 'package:core_widgets/';
+    final lib = Directory('packages/core_widgets/lib').absolute.uri;
+    final icons = lib.resolve('src/cores/icon/').toString();
+    final iconWidget = lib.resolve('src/widgets/icon.dart');
+    final visited = <Uri>{};
+
+    // 按引用文件解析相对路径，允许内核自己的 div/icon/，同时防止通过聚合入口绕回组件。
+    void visit(Uri file) {
+      if (!visited.add(file)) return;
+      final lines = directive.allMatches(File.fromUri(file).readAsStringSync());
+      for (final match in lines.expand((line) => quoted.allMatches(line[0]!))) {
+        final path = match[1]!;
+        final target = path.startsWith(prefix) ? lib.resolve(path.substring(prefix.length)) : file.resolve(path);
+        if (target.scheme != 'file') continue;
+        if (target == iconWidget || target.toString().startsWith(icons)) fail('$file → $target');
+        visit(target);
+      }
+    }
+
+    visit(lib.resolve('src/cores/div/index.dart'));
+    visit(lib.resolve('src/widgets/text.dart'));
+  });
+
   test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
-    final directive = RegExp(r'^(?:import|export|part)\s+[^;]+;', multiLine: true);
-    final quoted = RegExp(r'''['"]([^'"]+)['"]''');
     final errors = <String>[];
     for (final MapEntry(key: name, value: allowed) in graph.entries) {
       if (name == 'flutter_platform_ui') continue;
