@@ -1,3 +1,3 @@
 ## 0.0.1
 
-* TODO: Describe initial release.
+- 收纳独立基础组件、表单、Menu、Popup 和数据控件，移除品牌样式注入。

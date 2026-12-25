@@ -16,7 +16,7 @@ Div(
 
 `Scroll.single` 解除正文的主轴约束，保留交叉轴约束。父级指定固定尺寸时，视口仍服从该尺寸。纵向滚动时不要在正文的 `Column` 中用 `Expanded` 分配剩余高度，因为正文没有有限的高度上限。横向滚动则设置 `scrollDirection: Axis.horizontal`。
 
-从 `package:base_ui/base_ui.dart` 导入滚动组件。设置 `onRefresh` 即可启用刷新，无需安装额外预设。`Components.refresherBuilder` 默认按当前列表的滚动平台选择：Android 和 Fuchsia 使用悬浮式 `AndroidRefresher`，其他平台使用让位式 `IosRefresher`。传入 `refresher` 可覆盖单个列表的选择。自定义构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
+内核导入 `package:core_widgets/core_widgets.dart`。设置 `onRefresh` 即可启用刷新，不要求安装设计系统。应用导入 `package:material2_ui/material2_ui.dart` 时，成品 `Scroll` 默认按列表的滚动平台选择刷新器：Android 和 Fuchsia 使用悬浮式 `AndroidRefresher`，其他平台使用让位式 `IosRefresher`。传入 `refresher` 可覆盖单个列表的选择。自定义构建器可通过 `Scrollable.of(context)` 读取本层滚动位置。
 
 需要主动刷新时，将 `RefreshController` 传给 `refreshController`。控制器只转发 `show()` 和 `close()`，任务与动画由列表持有。刷新期间更换控制器不会重启任务，新控制器调用 `show()` 会得到同一个 Future。
 
@@ -30,7 +30,7 @@ Div(
 | [`viewport.dart`](viewport.dart) | 两类视口共用的滚动监听、选区、拖放能力与刷新布局接口 |
 | [`sliver/viewport.dart`](sliver/viewport.dart) | 普通和收缩 Sliver 视口 |
 | [`refresh/refresher.dart`](refresh/refresher.dart) | `Refresher` 刷新配置、`RefreshSnapshot` 快照及 `RefreshIndicatorStatus` 状态 |
-| [`refresh/android.dart`](refresh/android.dart)、[`refresh/ios.dart`](refresh/ios.dart) | 两种默认刷新器 |
+| [`refresh/android.dart`](../../../../../material2_ui/lib/src/scroll/refresh/android.dart)、[`refresh/ios.dart`](../../../../../material2_ui/lib/src/scroll/refresh/ios.dart) | 两种默认刷新器 |
 | [`refresh/internal.dart`](refresh/internal.dart) | 刷新状态、回位动画、指示器挂载、布局与裁剪 |
 | [`position.dart`](position.dart) | 协作链位移分配、惯性过链、滚轮接收者锁 |
 | [`internal/drag_relay.dart`](internal/drag_relay.dart) | `Scroll` 与 `PageView` 共用的起手选层、Drag 代理与分页协作链 |
@@ -74,7 +74,7 @@ iOS 默认触发距离为 60 逻辑像素：顶部间距 16、指示器半径 14
 
 # 列表、网格、瀑布流与导航头 Sliver
 
-从 `package:base_ui/base_ui.dart` 导入 `SliverList`、`SliverGrid`、`SliverMasonry`。把这些组件放入 `Scroll.sliver` 或官方 `CustomScrollView.slivers`，可与其他 Sliver 混排。方向、反向、滚动物理和缓存范围由外层滚动容器配置，内边距使用 `SliverPadding`。
+从 `package:core_widgets/core_widgets.dart` 导入 `SliverList`、`SliverGrid`、`SliverMasonry`。把这些组件放入 `Scroll.sliver` 或官方 `CustomScrollView.slivers`，可与其他 Sliver 混排。方向、反向、滚动物理和缓存范围由外层滚动容器配置，内边距使用 `SliverPadding`。
 
 ## 三种布局 × 三种生命周期
 
@@ -195,6 +195,6 @@ SliverList.recycler(
 
 布局算法只管几何，不认识 Element；子项来源只管子项怎么来、怎么走，不认识几何。新增一种布局只需实现 `SliverLayout`，三种生命周期自动可用。
 
-从 `package:base_ui/base_ui.dart` 导入 `SliverList`、`SliverGrid`、`SliverMasonry` 和 `SliverRecyclerController`。
+从 `package:core_widgets/core_widgets.dart` 导入 `SliverList`、`SliverGrid`、`SliverMasonry` 和 `SliverRecyclerController`。
 
 相关测试分为[公开 Sliver 组件测试](../../../../test/src/cores/scroll/sliver/)和[共享实现测试](../../../../test/src/cores/scroll/sliver/internal/)。

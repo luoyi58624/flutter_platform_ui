@@ -2,7 +2,7 @@
 
 行内操作由应用通过 `Div` 和 `Event` 组合。
 
-从 `package:base_ui/base_widgets.dart` 导入表格，布局和样式继续使用 `package:base_ui/base_ui.dart`。表格提供三个主 API。
+从 `package:base_ui/base_ui.dart` 导入表格，布局和样式使用 `package:core_widgets/core_widgets.dart`。表格提供三个主 API。
 
 | API | 职责 |
 | --- | --- |
@@ -142,4 +142,4 @@ Table(controller: controller, style: const TableStyle(height: 320));
 
 ## 相关测试
 
-[排序、行高和选择](../../../../test/src/base_widgets/table/table_test.dart)
+[排序、行高和选择](../../../../../../test/src/base_widgets/table/table_test.dart)

@@ -1,11 +1,10 @@
 # Div
 
-盒模型、文本、样式、事件和语义的基础宿主。导入 `package:base_ui/base_ui.dart`。
+盒模型、文本、样式、事件和语义的基础宿主。导入 `package:core_widgets/core_widgets.dart`。
 
 ## 公开入口与内部实现
 
-[模块入口](index.dart) 只写 `export … show`。它是本模块公开名称的唯一清单，经过 [cores](../index.dart)
-转导到 [base_ui.dart](../../../base_ui.dart)。**不根据类名前缀判断是否公开**。新增声明或扩展不会自动成为包 API。
+[模块入口](index.dart) 只写 `export … show`。它是本模块公开名称的唯一清单，直接转导到 [core_widgets.dart](../../../core_widgets.dart)。**不根据类名前缀判断是否公开**。新增声明或扩展不会自动成为包 API。
 
 从包入口导入时，`Animation`、`Border`、`BorderSide`、`BorderStyle`、`BoxShadow`、`LinearGradient`、`Semantics`、`TextPainter` 和 `Transform` 都是本模块的类型。需要 Flutter 同名类型时，请为 Flutter 库指定前缀，例如 `import 'package:flutter/painting.dart' as flutter;`。
 
@@ -36,7 +35,7 @@ Div(
 ### 图标与文本
 
 `Div(child: Icons.home)` 直接按 `IconData` 排版字体图标，继承 `iconSize`、`iconColor`。`Div(child: 'mdi:home')` 只显示文字，不解析图标名，也不会联网。
-使用 [Icon](../icon/README.md) 的 `Icon.iconify('mdi:home')` 加载名称图标，或用 `Icon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [Icon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `Div` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。安装平台预设后，`ComponentProvider.of(context).icons?.close` 返回 `IconData` 或 `Icon`，可直接作为 `child`，不需要再包一层。
+使用 [Icon](../icon/README.md) 的 `Icon.iconify('mdi:home')` 加载名称图标，或用 `Icon.svg(source)` 绘制内联 SVG。查包、下载和后端选择都在 [Icon 加载器](../icon/loader.dart) 中；[IconEngine](icon/engine.dart) 仅接收通用的 [VectorIconSource](icon/resource.dart)。引擎与文本模块共用 `Div` 的布局、样式和绘制流程，默认绘制 `ui.Picture`，重复绘制的小尺寸单色图标则[共享透明度蒙版](../icon/README.md#绘制与缓存)。导入 `material2_ui` 后，`PlatformIcons.current.close` 返回 `IconData` 或 `Icon`，可直接作为 `child`，不需要再包一层。
 
 ### 动态文本
 
@@ -143,7 +142,7 @@ const Text(
 ```
 
 迁移时将 `TextStyle.height` 改为 `Style.lineHeight`，不要写成盒子的 `height`。
-`base_ui` 不再转导 Flutter 的 `TextStyle`。需要为原生 `TextSpan` 等指定样式时，可使用
+`core_widgets` 不再转导 Flutter 的 `TextStyle`。需要为原生 `TextSpan` 等指定样式时，可使用
 `Style.toTextStyle(style)`，也可显式导入 `import 'package:flutter/painting.dart' as flutter show TextStyle;`。
 
 ### 嵌套文字
@@ -373,11 +372,10 @@ expect(render.committedResolvedStyle.box.bgColor, color);
 
 ### 组件主题
 
-`Components.style` 声明预设，`ComponentProvider.style` 仅覆盖本次安装的根样式。两者按 `Style.merge` 合并后交给同一个根 `Div`。只想调整局部颜色时直接使用 `Div(style: ...)`，不必替换组件预设。
+Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例使用 `package:material2_ui/material2_ui.dart` 的语义色和 `Material2Root`。它按 `Style.merge` 合并 `theme` 和 `style` 后交给根 Div。
 
 ```dart
-ComponentProvider(
-  components: const Components(),
+Material2Root(
   style: const Style(
     vars: {ThemeType.primary: Color(0xff1677ff), Tokens.textColor: Color(0xff242424)},
     onDark: Style(vars: {Tokens.textColor: Color(0xffeeeeee)}),
@@ -390,7 +388,7 @@ ComponentProvider(
 );
 ```
 
-- 品牌预设可覆写 `Style get style => super.style.merge(...)`。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
+- 品牌预设可通过 `Material2Root(theme: ..., child: ...)` 传入。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
 - 根节点用 `Tokens.textColor`、`Tokens.iconColor`、`Tokens.bgColor` 补齐对应层的 `color`、`iconColor`、`bgColor`。同层显式颜色优先，不反向改写主题变量。
 - 后代通过 `Div.of(context)` 读取当前作用域的值，而不是直接查预设的变量表。`primary`、`dividerColor`、`getThemeColor(type)` 等只订阅所需的键；有 `Div` 但没有组件预设时，缺省颜色使用中性配色。
 - 卡片等容器可用 `vars` 向内部提供 `Tokens.currentColor` 和 `Tokens.currentBgColor`。`currentColor`、`currentBgColor` 缺省时分别跟随 `textColor`、`bgColor`，不会把局部表面色当成全局颜色。

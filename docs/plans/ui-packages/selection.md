@@ -25,7 +25,7 @@ flowchart TD
 
 图中虚线表示执行回调，不是 Dart import。Core 可以在没有 Base、Material、Provider 的情况下编译、挂载、选中、滚动和复制。视觉反馈没有实现时不创建相应节点。Bare Core 的移动端不会凭空出现工具条，完整体验由成品入口安装。
 
-## 2. 静态 API 草案
+## 2. 静态 API
 
 文件：`packages/core_widgets/lib/src/cores/selection/feedback/`。仅在 `selection/index.dart` 和包主入口公开必要契约。下列代码表达目标接口，不是本次实现。
 
@@ -122,7 +122,11 @@ abstract interface class SelectionMenuState {
 SelectionGlobalConfig.contextMenuBuilder = (context, state) {
   return SelectionMenuPositioned(
     state: state,
-    builder: (context, placement) => SelectionContextMenu(state: state),
+    builder: (context, placement) => Menu(
+      style: MaterialMenuStyle.resolve(),
+      items: MaterialSelectionMenus.items(context, state),
+      onClose: state.close,
+    ),
   );
 };
 
@@ -130,7 +134,7 @@ SelectionGlobalConfig.floatingToolbarBuilder = (context, state) {
   return SelectionMenuPositioned(
     state: state,
     builder: (context, placement) => FloatingToolbar(
-      state: state,
+      items: MaterialSelectionMenus.items(context, state),
       isAbove: placement.isAbove,
     ),
   );
@@ -166,11 +170,11 @@ stateDiagram-v2
 1. 保留 `SelectionMenuRequest.id`、来源、绑定身份、版本和 opening 序号。即使两次右键位于同一点也必须是两次展示；旧回调不能关掉新菜单。保持编辑器 `onContextMenuChanged` 的开关通知一一对应。
 2. 仅位置变化更新投影或几何监听，不重新构建正文和稳定句柄。手柄缓存至少比较样式、方向、颜色、行高和设备；镜框缓存比较样式、偏移和透明度。依赖变化或来源变化及时失效，不再比较 `Components` 实例。Resolver 优先返回稳定对象，禁止在拖动每帧执行异步查询。
 3. 解析条件是宿主允许、实例开关、平台/原生策略和已安装实现的交集。无右键实现时，按下和抬起两阶段都不得吞掉外部菜单或浏览器原生操作；不能只让 Builder 返回空 Widget。句柄移除要终止在途拖动、清除热区并回报正确尺寸。
-4. `material2_ui` 提供显式启动入口（暂名 `MaterialUi.install()`），在 `runApp` 前统一安装四项默认实现。首次只填未设置项；之后重复调用直接返回，应用在安装后覆写或显式置空。禁止 Widget.build 中反复注册；只做 import 不改变全局状态。测试在 Material 层同时恢复安装标记和四个旧值，Core 的 reset 不反向修改品牌层。
+4. `material2_ui` 提供显式启动入口（`Material2Ui.install()`），在 `runApp` 前统一安装四项默认实现。首次只填未设置项；之后重复调用直接返回，应用在安装后覆写或显式置空。禁止 Widget.build 中反复注册；只做 import 不改变全局状态。测试在 Material 层同时恢复安装标记和四个旧值，Core 的 reset 不反向修改品牌层。
 5. 静态字段是同一 isolate 共享的启动配置，不承诺动态替换立即刷新旧宿主。多窗口/多品牌需要差异时，注册一次、根据起手来源上下文解析；子树不得在进入/退出页面时改全局。保留 `showHandles`、`showToolbar`、`showMagnifier`、`contextMenuEnabled` 及编辑器对应开关。
 6. 系统扩展查询属于 Material 的有状态菜单：沿用每次打开一次、超时先展示常规命令、迟到结果不挤动当前布局的策略。未开放工具条时不访问插件。不要用关闭后仍有效的菜单 State 执行异步文本替换。
 
-## 6. 需要拆开的现存耦合
+## 6. 迁移前的耦合与拆分依据
 
 | 基线位置（相对于 selection/） | 目标 |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Tree
 
-无主题依赖的双轴虚拟树，从 `package:base_ui/base_widgets.dart` 导入。`controller`、`style`、`event` 分别处理状态、外观与交互，`builder` 定制节点内容。
+无主题依赖的双轴虚拟树，从 `package:base_ui/base_ui.dart` 导入。`controller`、`style`、`event` 分别处理状态、外观与交互，`builder` 定制节点内容。
 
 - `TreeController` 持有节点、选择、展开、滚动位置、焦点。
 - `TreeStyle` 声明尺寸和各结构面的样式，支持 `copyWith`。
@@ -11,8 +11,8 @@
 ## 用法
 
 ```dart
+import 'package:core_widgets/core_widgets.dart';
 import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
 
 final controller = TreeController(
   items: const [

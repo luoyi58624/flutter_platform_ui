@@ -1,44 +1,70 @@
-# base_ui
+# flutter_platform_ui
 
-`base_ui` 为 Flutter 应用和上层组件库提供两套按职责划分的入口。两者可以同时导入，互不转导。
+Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不发布组件，也不再提供根 `lib/` 入口。
 
-| 入口 | 使用者 | 内容 |
+| 用途 | 导入 | 主要内容 |
 | --- | --- | --- |
-| `package:base_ui/base_ui.dart` | 应用、组件库 | 视图、样式、事件、文本、编辑器、滚动、选区、弹层和菜单内核，以及 `Button`、`Card`、`Scaffold`、`Form`、`Progress` 等核心能力 |
-| `package:base_ui/base_widgets.dart` | 控件封装层、直接使用无样式控件的应用 | 按钮组、表单控件、输入框、页签、选择器、顶栏与底栏、抽屉、对话框、表格、树和配套模型 |
+| 应用开发 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | 成品入口、主题、平台图标、菜单过渡、四项选区反馈和刷新器 |
+| 实现另一套设计 | [`package:base_ui/base_ui.dart`](packages/base_ui/README.md) | Button、Card、Form、Input、Menu、Popup、导航和数据控件 |
+| 自定义绘制和交互 | [`package:core_widgets/core_widgets.dart`](packages/core_widgets/README.md) | Div、事件、布局、Scroll、Text、Image、Editable 和选区协议 |
 
-## 封装一个控件
+```text
+example → material2_ui → base_ui → core_widgets
+                 └────────────────→ core_widgets
+```
+
+## 应用入口
+
+应用的 `pubspec.yaml` 只需指向 `packages/material2_ui`。见 [示例入口](example/lib/main.dart)。
 
 ```dart
-import 'package:base_ui/base_ui.dart';
+import 'package:material2_ui/material2_ui.dart';
 
-class SaveButton extends StatelessWidget {
-  const SaveButton({super.key, required this.onSave});
+void main() {
+  Material2Ui.install();
+  runApp(WidgetsApp(
+    color: const Color(0xffffffff),
+    builder: (_, _) => const Material2Root(
+      child: OverlayHost(),
+    ),
+  ));
+}
 
-  final VoidCallback onSave;
+class OverlayHost extends StatelessWidget {
+  const OverlayHost({super.key});
 
   @override
-  Widget build(BuildContext context) => Button(
-    style: const Style(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-    onTap: (_) => onSave(),
-    child: '保存',
+  Widget build(BuildContext context) => Overlay.wrap(
+    child: const Center(child: DocsSelection(child: Text('选择这段文字'))),
   );
 }
 ```
 
-默认外观由封装层通过实例的 `style`、`builder` 或装饰回调提供。保留基础控件的事件、焦点和语义，
-不要再套一个接管点击的控件。上层入口只公开自己的实现，以及调用方确实需要的模型和公共分组，例如：
+已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。只用内核时不必调用安装方法。
+[自定义右键菜单与工具条](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)只需要 `context` 和 `state`。
 
-```dart
-export 'package:base_ui/base_widgets.dart' show ButtonGroupItem, CheckboxGroup, RadioGroup, SelectOption, TabItem;
+## 旧代码如何迁移
+
+- 原根 `base_ui.dart` 与 `base_widgets.dart` 不再提供兼容转导。应用使用成品入口；自建 UI 库按需同时导入 Core 和 Base 的公开入口。
+- `Components`、`ComponentProvider` 不再参与构建。局部配色使用 `Div.style`；组件用实例参数提供图标、样式、过渡和 builder。
+- `SelectionGlobalConfig` 只管理选区。普通菜单与下拉面板不是全局可变配置。应用可在安装后单独替换或关闭某个反馈。
+- 测试探针集中在 `core_widgets/testing.dart`，不属于应用 API。不要跨包导入 `lib/src`。
+
+## 开发与验证
+
+各工程用相对 path 依赖，分别解析依赖。首次启动或移动目录后，在仓库根使用 PowerShell：
+
+```powershell
+foreach ($project in 'packages/core_widgets', 'packages/base_ui', 'packages/material2_ui', 'example', '.') {
+  Push-Location $project
+  try {
+    flutter pub get
+    dart analyze .
+    flutter test --no-pub
+  } finally {
+    Pop-Location
+  }
+}
 ```
 
-## 从原单一入口迁移
-
-- 原来直接使用 `ButtonGroup`、`Switch`、`Radio`、`Checkbox`、`Input`、`Dialog` 等控件的代码，保留核心导入，另行导入 `base_widgets.dart`。
-- 使用上层组件库的应用只需核心和对应的品牌入口，无需导入基础控件或访问 `lib/src`。
-- `Components` 只注入核心需要的配色、平台图标、菜单、选区工具条、放大镜、选区句柄和刷新器等能力。
-  顶栏返回按钮改由 `AppBar.buildToolbar(backButtonBuilder: ...)` 提供，抽屉和标签使用实例样式，表单控件使用自身的 `builder`。
-  `Dropdown` 和 `PopupMenu` 优先采用实例 `transition`，否则使用各自的 `defaultTransitionBuilder`。
-
-其他说明：[表单](lib/src/cores/form/README.md) · [抽屉](lib/src/base_widgets/drawer/README.md) · [表格](lib/src/base_widgets/table/README.md) · [树](lib/src/base_widgets/tree/README.md)
+[架构与包边界](docs/plans/ui-packages/README.md) · [迁移记录](docs/plans/ui-packages/migration.md) · [表单](packages/base_ui/lib/src/forms/form/README.md) · [表格](packages/base_ui/lib/src/data/table/README.md) · [树](packages/base_ui/lib/src/data/tree/README.md)

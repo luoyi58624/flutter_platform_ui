@@ -1,39 +1,16 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# core_widgets
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+导入 `package:core_widgets/core_widgets.dart`。无需安装主题或任何上层包。
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
-
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
+- [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
+- [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、刷新状态和控制器。平台刷新外观在上层。
+- [Selection](lib/src/cores/selection/README.md)：选区交互、复制、几何、命令有效期及四个可选反馈回调。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
 
 ```dart
-const like = 'sample';
+import 'package:core_widgets/core_widgets.dart';
+
+const document = DocsSelection(child: Div(child: '选中这里'));
 ```
 
-## Additional information
-
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+`SelectionGlobalConfig` 出厂四项全为空。缺少反馈不关闭文本选择；局部禁用开关优先。静态配置不会主动重建已挂载的组件，建议在应用启动前配置。
+`testing.dart` 仅供工作区回归使用，不从组件入口转导。

@@ -16,7 +16,7 @@
 安装一次，全局生效。现有 `Div(child: 'Submit')` 和 `Text('Submit')` 不必改写。
 
 ```dart
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/foundation.dart';
 
 final class Dictionary implements TextResolver {

@@ -1,6 +1,6 @@
 # Flutter UI 三层拆包计划
 
-**状态：设计稿，尚未实施。** 以 `6927dc9` 为盘点基线；下文目录、API 与安装方式均为目标，不是当前可用示例。本文是后续各阶段的入口，不替代各包的使用文档。
+**状态：已落实三层包结构。** 盘点基线为 `6927dc9`。下文保留当时的分层理由；以[实施记录](migration.md)和[当前使用说明](../../../README.md)为准。
 
 | 文档 | 回答的问题 |
 | --- | --- |
@@ -44,7 +44,7 @@ flowchart TD
 ├── docs/plans/ui-packages/            # 本计划和后续决策记录
 ├── packages/
 │   ├── core_widgets/
-│   │   ├── lib/{core_widgets.dart,flutter_widgets.dart,src/}
+│   │   ├── lib/{core_widgets.dart,flutter_widgets.dart,testing.dart,src/}
 │   │   ├── test/                      # 渲染、交互、协议、无品牌独立运行
 │   │   └── pubspec.yaml
 │   ├── base_ui/
@@ -60,7 +60,7 @@ flowchart TD
     └── test/
 ```
 
-- 根目录现在与 `packages/base_ui` 都叫 `base_ui`。保留目录名不等于保留同名包；先分离依赖图，再考虑是否采用 Pub workspace。禁止在同一依赖解析中放入两个 `base_ui`。
+- 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件使用唯一的 `packages/base_ui`。
 - 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
 - 不引入共同的 `Components`、`CoreComponents` 或全局样式注册表。`SelectionGlobalConfig` 是针对选区宿主的四个扩展点，不是整个组件库的服务定位器。
@@ -106,5 +106,5 @@ flowchart LR
 
 - **本轮已给定**：三层职责、Menu/Popup 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
 - **本计划推荐**：Editable、Image、PageView 随内核；Preview、Progress、ModelValue 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
-- **切换前确认**：仓库外是否已有旧入口消费者、是否需要兼容期、包是否准备发布、是否另有独立 Material 2 产品。未确认前不删除旧入口、不发布、不建立第二条品牌分支。
+- **发布前确认**：外部消费者和发布策略尚未核查。当前按仓库内直接切换执行，不发布兼容包。
 - **本轮非目标**：重写 Div、选区或滚动物理算法；重做样式 DSL；追求所有平台视觉一致；同时完成全部 Material 外观。第一批功能以[迁移计划](migration.md)中的垂直样例为准。

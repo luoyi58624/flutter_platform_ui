@@ -2,7 +2,28 @@
 
 [架构总览](README.md) · [模块归属](modules.md) · [选区协议](selection.md)
 
-**以下复选框代表实施任务，当前均未执行。** 以能够独立编译和验证的一组能力为交付单位，不按“把同名目录一次搬完”分批。每个阶段记录实际提交、测试命令、耗时、未解决项。测试路径下文以基线为准，随实现迁入对应包后从包目录执行。
+## 实施记录
+
+`refactor` 分支：`f5a83c4` 分离包身份与依赖，`750e927` 迁入生产模块及示例，`7133010` 迁移测试和架构门禁。`6927dc9` 仅作为盘点基线，不是可构建的旧版本。下文勾选代表已落实的责任，并不表示按原顺序逐条提交。未勾选项见下列差异。
+
+| 工程 | 测试文件 | 全量用例 | 墙钟时间 |
+| --- | ---: | ---: | ---: |
+| core_widgets | 121 | 2,203 | 89.91 s |
+| base_ui | 53 | 325 | 61.05 s |
+| material2_ui | 14 | 112 | 38.33 s |
+| example | 18 | 58 | 54.23 s |
+| flutter_platform_ui | 106 | 717 | 94.97 s |
+
+五个工程独立执行 `dart pub get --offline`、`dart analyze` 和 `flutter test --no-pub --reporter=expanded`，合计 **3,415 项通过**。时长为并行运行时每个工程的耗时，不是单项测试耗时。冷启动的部分子集在 10 秒内未加载完成，已停止。预热后右键菜单、焦点和工具条子集 46 项用时 8.34 秒，架构与嵌套回归 40 项用时 6.23 秒，两个独立入口子集分别用时 4.45 和 4.72 秒。
+
+### 与原方案的差异和后续验证
+
+- 根 `lib/` 已清空，`test/` 保留跨包回归。三包与 example 使用相对 path，不依赖根包反向转导。仓库外消费者没有扫描，未发布兼容包。
+- Core 的 `testing.dart` 只白名单导出跨包回归需要的类型，不由生产入口转导。`test/imports_test.dart` 检查本地依赖、入口、条件导入、part 以及品牌反向依赖。
+- Base 通过实例入参定制。Button、ContextMenu 等有多实例隔离测试，未对每个家族额外建立双实例矩阵。菜单行实际参数为 `itemBuilder` 和 `itemStyleBuilder`。
+- Material 2 提供 Button、Card、Input、Dropdown、ContextMenu、PopupMenu、Scroll 等封装。Form、通用 Popup、Menu、数据及其他行为组件直接转导，避免复刻状态、焦点和控制器；不代表所有组件均有独立 Material 皮肤。
+- 端到端链路由三包测试、跨包测试与 example 共同覆盖，不集中在一个 Material 测试文件。Android 系统动作和 iOS 外观有模拟测试，未做移动真机、Web 浏览器和桌面发布包验证。
+- 生成文件随所属库迁移并参与分析及编译，未重新运行代码生成器。项目使用已有依赖缓存，未验证从零下载环境。
 
 ## 1. 起点与依赖顺序
 
@@ -34,9 +55,9 @@ flowchart TD
 ### P0 · 固定包身份和可核对的基线
 
 - [ ] 记录当前分支和已有工作区差异，保存迁移前的外部入口、使用者、现有失败和受影响测试清单。优先调查仓库外是否依赖根包路径和 `base_widgets.dart`。
-- [ ] 保留 packages/material2_ui，直接替换模板。根工程命名为 flutter_platform_ui。
-- [ ] 在新包各自目录解析依赖。过渡期根旧包和新 Base 不在同一依赖图；根改名后不再有同名包；各包独立解析。新包 path 仅指向下层；在 P7 才切换正式 example。
-- [ ] 逐包用真实入口冒烟测试替换 Calculator 测试。保护旧测试，迁移契约时标注替代用例，不能靠清空测试目录获得绿色结果。
+- [x] 保留 packages/material2_ui，直接替换模板。根工程命名为 flutter_platform_ui。
+- [x] 在新包各自目录解析依赖。过渡期根旧包和新 Base 不在同一依赖图；根改名后不再有同名包；各包独立解析。新包 path 仅指向下层；在 P7 才切换正式 example。
+- [x] 逐包用真实入口冒烟测试替换 Calculator 测试。保护旧测试，迁移契约时标注替代用例，不能靠清空测试目录获得绿色结果。
 
 **通过条件**：三个目标包身份唯一，各自依赖来源明确；旧根包现状已记录，新增失败有归属。P0 不以旧根已经恢复编译为前提。
 
@@ -44,64 +65,64 @@ flowchart TD
 
 这是一组有相互依赖的修改，建议在隔离分支连续完成。先落协议再迁调用，不把中间尚不能独立使用的快照当成可交付版本。
 
-- [ ] **P1a 入口与依赖。** 建立 `core_widgets.dart`，核对 `flutter_widgets.dart` 的 hide 名称和别名；按实际库逐处修正 import/export/part、Web/IO 条件导入。下沉 PlatformFamily、必要的 Haptics、安全视口计算和通用扩展。
-- [ ] **P1b 协议。** 提取 SelectionGlobalConfig、菜单能力、句柄与镜框契约。用无品牌测试替身验证四项全空、单项启用和实例开关。不要把当前 `SelectionHandleStyle.android()` 等指向具体实现的工厂带入 Core。
-- [ ] **P1c 宿主。** 按[选区方案](selection.md)拆 `host.dart`、`toolbar.dart`、`overlay.dart`。替换 ContextMenu 包裹和 PopupState 控制；处理右键按下/抬起、嵌套来源、失效命令、点击组、定位、句柄移除和镜框遮挡。
-- [ ] **P1d 滚动。** 移除 Scroll 对组件预设的读取，保留 `onRefresh`、`refresher`、控制器和快照。建议 Core 无显式刷新器时采用只保留触发、回弹和语义的中性策略，确保已有 `onRefresh` 不静默失效；Material 的 Scroll 封装按实例优先、否则按平台构造刷新器。无 `onRefresh` 不构建指示器。核对所有支持刷新的构造路径，补显式刷新器、无默认外观、手势取消和控制器触发四组回归。
-- [ ] **P1e 物理拆出。** 把 Form、ModelValue、Divider、Progress、Popup、Menu、通用 ContextMenu 按归属移到 Base；把工具条、平台图标、刷新器、句柄和镜框具体实现保留到 Material 目标位置。先保全实现、测试和历史，再适配新包；不让旧实现滞留在 Core 的 lib 下。未接通的新上层不能宣称已通过。
-- [ ] **P1f 核心门禁。** Core 单独解析并分析整个 lib，覆盖实际入口与所有残留文件。通过 Div/Scroll/Selection 的最小用例及无品牌交互测试；检查无 Core → Base / Material / 旧根导入。
+- [x] **P1a 入口与依赖。** 建立 `core_widgets.dart`，核对 `flutter_widgets.dart` 的 hide 名称和别名；按实际库逐处修正 import/export/part、Web/IO 条件导入。下沉 PlatformFamily、必要的 Haptics、安全视口计算和通用扩展。
+- [x] **P1b 协议。** 提取 SelectionGlobalConfig、菜单能力、句柄与镜框契约。用无品牌测试替身验证四项全空、单项启用和实例开关。不要把当前 `SelectionHandleStyle.android()` 等指向具体实现的工厂带入 Core。
+- [x] **P1c 宿主。** 按[选区方案](selection.md)拆 `host.dart`、`toolbar.dart`、`overlay.dart`。替换 ContextMenu 包裹和 PopupState 控制；处理右键按下/抬起、嵌套来源、失效命令、点击组、定位、句柄移除和镜框遮挡。
+- [x] **P1d 滚动。** 移除 Scroll 对组件预设的读取，保留 `onRefresh`、`refresher`、控制器和快照。建议 Core 无显式刷新器时采用只保留触发、回弹和语义的中性策略，确保已有 `onRefresh` 不静默失效；Material 的 Scroll 封装按实例优先、否则按平台构造刷新器。无 `onRefresh` 不构建指示器。核对所有支持刷新的构造路径，补显式刷新器、无默认外观、手势取消和控制器触发四组回归。
+- [x] **P1e 物理拆出。** 把 Form、ModelValue、Divider、Progress、Popup、Menu、通用 ContextMenu 按归属移到 Base；把工具条、平台图标、刷新器、句柄和镜框具体实现保留到 Material 目标位置。先保全实现、测试和历史，再适配新包；不让旧实现滞留在 Core 的 lib 下。未接通的新上层不能宣称已通过。
+- [x] **P1f 核心门禁。** Core 单独解析并分析整个 lib，覆盖实际入口与所有残留文件。通过 Div/Scroll/Selection 的最小用例及无品牌交互测试；检查无 Core → Base / Material / 旧根导入。
 
 **通过条件**：仅依赖 Core 能构建、布局、滚动、选中文字、复制；不配置品牌不会崩溃、拦截原生菜单或留下热区。不能通过只导出少量文件掩盖坏 import。
 
 ### P2 · 补全内核参与者与跨包接口
 
-- [ ] 迁入 Editable、Image、PageView，保持 .g.dart、part、条件导入与模块文档完整。验证输入法组合区、只读编辑器跨文档选择、图片替代文本以及分页和嵌套滚动。
-- [ ] 迁入 ChildSizeBuilder，收口 Text、Icon、Stack 和 TouchAction。让 `PlatformIcons` 的 part 离开 Icon 库，检查 SVG 与混排行内图标回归。
-- [ ] 逐项解决下表中的跨包私有依赖，保留最小公共协议和包外使用测试；不开放 `internal.dart` 万能出口。
+- [x] 迁入 Editable、Image、PageView，保持 .g.dart、part、条件导入与模块文档完整。验证输入法组合区、只读编辑器跨文档选择、图片替代文本以及分页和嵌套滚动。
+- [x] 迁入 ChildSizeBuilder，收口 Text、Icon、Stack 和 TouchAction。让 `PlatformIcons` 的 part 离开 Icon 库，检查 SVG 与混排行内图标回归。
+- [x] 逐项解决下表中的跨包私有依赖，保留最小公共协议和包外使用测试；不开放 `internal.dart` 万能出口。
 
 **通过条件**：编辑器不依赖 Form/Input；Base 能按公开 API 实现输入框、Popup 和双轴内容。Core 的测试夹具不依赖上层实现。
 
 ### P3 · Base 首批独立组件
 
-- [ ] 建立 `base_ui.dart` 白名单。优先接通 ModelValue、Button、Card、Divider、Form、FormItem、验证规则、Progress，随后接入分组和开关。
-- [ ] 从 Card、Divider 等去掉 Token 和 StyleContextAccess 的隐式品牌读取。补必要实例参数，保留布局、禁用、焦点、语义、分组和表单作用域。
+- [x] 建立 `base_ui.dart` 白名单。优先接通 ModelValue、Button、Card、Divider、Form、FormItem、验证规则、Progress，随后接入分组和开关。
+- [x] 从 Card、Divider 等去掉 Token 和 StyleContextAccess 的隐式品牌读取。补必要实例参数，保留布局、禁用、焦点、语义、分组和表单作用域。
 - [ ] 每个组件均在无 `ComponentProvider` 的最小 Flutter 宿主下测试，同时挂载两份不同样式的实例，验证没有跨实例样式污染。
 
 **通过条件**：不安装 Material 也能按键激活 Button、使用 Form 注册/校验字段、使用显式样式；按钮的鼠标、键盘和语义触发不重复执行。
 
 ### P4 · Base 弹层与菜单
 
-- [ ] 按 `Popup → Menu → ContextMenu / PopupMenu / Dropdown / MenuBar` 顺序接入，保留上级 Popup 无需导入下级 Menu 的方向。保留边界翻转、返回键、焦点恢复、选区隔离和子层关闭顺序。
-- [ ] `Menu` 的 `menuItemBuilder`、`menuItemStyleBuilder`、面板样式、子菜单/返回图标改成实例能力并传递给子菜单。区分触屏/桌面交互和平台皮肤，Style 只接受显式值与中性布局默认值。
-- [ ] 拆分通用过渡协议和品牌默认动画。ContextMenu、Dropdown、PopupMenu 不再经全局 defaultTransitionBuilder 或 Provider 自动选择品牌外观。对原有类静态入口制定弃用策略。
-- [ ] 迁入 Tooltip、Dialog、Drawer、Notice 等，验证弹层不抢编辑器焦点，遮罩不会穿透或吞掉合法点击。
+- [x] 按 `Popup → Menu → ContextMenu / PopupMenu / Dropdown / MenuBar` 顺序接入，保留上级 Popup 无需导入下级 Menu 的方向。保留边界翻转、返回键、焦点恢复、选区隔离和子层关闭顺序。
+- [x] `Menu` 的 `menuItemBuilder`、`menuItemStyleBuilder`、面板样式、子菜单/返回图标改成实例能力并传递给子菜单。区分触屏/桌面交互和平台皮肤，Style 只接受显式值与中性布局默认值。
+- [x] 拆分通用过渡协议和品牌默认动画。ContextMenu、Dropdown、PopupMenu 不再经全局 defaultTransitionBuilder 或 Provider 自动选择品牌外观。对原有类静态入口制定弃用策略。
+- [x] 迁入 Tooltip、Dialog、Drawer、Notice 等，验证弹层不抢编辑器焦点，遮罩不会穿透或吞掉合法点击。
 
 **通过条件**：Base 能单独展示普通 Popup、右键菜单、键盘子菜单和触屏菜单；不安装 SelectionGlobalConfig 也能使用这些通用组件。
 
-### P5 · Material 第一条用户路径
+### P5 · Material 2 第一条用户路径
 
-- [ ] 明确品牌令牌、字号、色阶、图标和动效；先封装 Button、Card、Form、Input、通用菜单和 Popup。入口只公开用户需要的最终类型。
-- [ ] 完成右键菜单、浮动工具条、句柄、放大镜及显式安装。链接、分享、Android 文本处理动作与图标查询在此包实现。系统服务不可用时仍展示标准菜单。
-- [ ] 将平台刷新器接到成品滚动入口。Android 的主题色和 Progress 走上层组合；iOS 使用上层暗色策略。显式传入的自定义刷新器始终优先。
+- [x] 明确品牌令牌、字号、色阶、图标和动效；先封装 Button、Card、Form、Input、通用菜单和 Popup。入口只公开用户需要的最终类型。
+- [x] 完成右键菜单、浮动工具条、句柄、放大镜及显式安装。链接、分享、Android 文本处理动作与图标查询在此包实现。系统服务不可用时仍展示标准菜单。
+- [x] 将平台刷新器接到成品滚动入口。Android 的主题色和 Progress 走上层组合；iOS 使用上层暗色策略。显式传入的自定义刷新器始终优先。
 - [ ] 在 Material 包测试中跑通首条路径，再迁正式 example；不要为了提前演示让主应用同时依赖两个同名 Base。
 
 **通过条件**：测试应用只导入 `package:material2_ui/material2_ui.dart` 与必要 SDK 类型，即可使用成品组件和四项反馈；不出现双弹层、重复打开或重复点击。
 
 ### P6 · 批量迁入剩余家族
 
-- [ ] 输入与选择：InputNumber、Checkbox、Radio、Switch、Slider、Select、Picker、ButtonGroup。保留不可用态、校验和受控/非受控行为。
-- [ ] 导航与展示：Scaffold、AppBar、BottomTabBar、Tabs、ListTile、GroupBox、Tag、Badge、Skeleton、LoadingWidget、Watermark、Preview。
+- [x] 输入与选择：InputNumber、Checkbox、Radio、Switch、Slider、Select、Picker、ButtonGroup。保留不可用态、校验和受控/非受控行为。
+- [x] 导航与展示：Scaffold、AppBar、BottomTabBar、Tabs、ListTile、GroupBox、Tag、Badge、Skeleton、LoadingWidget、Watermark、Preview。
 - [ ] 数据密集组件：Table 与 Tree 最后迁，验证双轴联动、列宽、排序、行身份、展开收起、回收和存储。生成文件按所属包配置单独验证。
-- [ ] 对照[全量迁移表](modules.md)逐项核销；每组同时注明 Base 可独立运行的测试、Material 实现或直接转导的理由。
+- [x] 对照[全量迁移表](modules.md)逐项核销；每组同时注明 Base 可独立运行的测试、Material 实现或直接转导的理由。
 
 **通过条件**：每个模块有唯一所有者，未迁能力有明确阻塞项，不以两个包复制同一套实现过渡到下一阶段。
 
 ### P7 · 切换消费者并清理
 
 - [ ] 再次扫描旧 import、包名、导出和外部消费者。更新 example 的 pubspec、main、pages、桌面演示和测试；移除 `MyComponents` 启动路径，改为显式安装。品牌示例不导入底层 src；内核专用探针移到所属包测试。
-- [ ] 核对根工程为仅管理工程的非发布包，处理旧 lib、test、README、分析规则与生成配置。只有各包名称唯一且独立验证通过后，才决定是否启用统一 workspace。旧消费者需要缓冲时，在目标包提供有期限的兼容入口。
-- [ ] 新测试覆盖旧测试责任后，再移除 Calculator 模板、过期 Provider 实现与陈旧入口。删除前列出路径，复查并行修改。不得移除全量检查来适应新目录。
-- [ ] 更新三包 README、CHANGELOG、示例和公开导入对照。按 Core → Base → Material → example 顺序进行各包分析和全量无头测试；记录无法验证的真实平台项，不把冒烟通过写成全量通过。
+- [x] 核对根工程为仅管理工程的非发布包，处理旧 lib、test、README、分析规则与生成配置。只有各包名称唯一且独立验证通过后，才决定是否启用统一 workspace。旧消费者需要缓冲时，在目标包提供有期限的兼容入口。
+- [x] 新测试覆盖旧测试责任后，再移除 Calculator 模板、过期 Provider 实现与陈旧入口。删除前列出路径，复查并行修改。不得移除全量检查来适应新目录。
+- [x] 更新三包 README、CHANGELOG、示例和公开导入对照。按 Core → Base → Material → example 顺序进行各包分析和全量无头测试；记录无法验证的真实平台项，不把冒烟通过写成全量通过。
 
 **通过条件**：新环境能仅依靠仓库声明恢复依赖，旧目录不再是隐性编译来源；没有跨包 src、重名包、旧品牌注入或未对账测试。
 

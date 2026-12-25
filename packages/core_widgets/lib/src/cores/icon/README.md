@@ -1,6 +1,6 @@
 # Icon
 
-从 `package:base_ui/base_ui.dart` 导入。按资源来源选择构造函数：
+从 `package:core_widgets/core_widgets.dart` 导入。按资源来源选择构造函数：
 
 ```dart
 const Icon(Icons.home);
@@ -21,17 +21,15 @@ const Icon(null, size: 20); // 仅占位
 
 ## 平台图标
 
-通过 `ComponentProvider.of(context).icons` 读取当前组件预设的返回、关闭、搜索等图标。
+图标绘制由 Core 提供；图标集由上层自行选择。应用导入 `package:material2_ui/material2_ui.dart` 后可使用 `PlatformIcons.current`，或显式构造 `const PlatformIcons.desktop()`、`const PlatformIcons.mobile()`。
 
 ```dart
-import 'package:base_ui/base_ui.dart';
-
-Div closeIcon(BuildContext context) => Div(child: ComponentProvider.of(context).icons?.close);
+final icons = PlatformIcons.current;
+final closeIcon = Div(child: icons.close);
+final treeArrow = icons.treeExpand;
 ```
 
-[PlatformIcons](platform_icon.dart) 定义各操作的含义。`Components.icons` 默认按 `isDesktop` 选择图标集，也可以直接指定 `const PlatformIcons.desktop()` 或 `const PlatformIcons.mobile()`。导航等通用操作分别采用 Fluent 16px 线框图标和 [Ionicons](https://ionic.io/ionicons)。预设可返回 `IconData` 或 `Icon`，可直接传给 [Div](../div/README.md#图标与文本)，用 `Style.iconSize` 和 `Style.iconColor` 调整外观。
-
-底层控件默认用内联 SVG，不需要访问 Iconify：
+以下是成品图标集与控件的对应关系。基础组件通过实例接收图标，不读取全局预设。
 
 | 控件 | 读取的图标 |
 | --- | --- |
@@ -40,7 +38,7 @@ Div closeIcon(BuildContext context) => Div(child: ComponentProvider.of(context).
 | Tree | `treeExpand`，收起时指向阅读方向，展开时由控件旋转。 |
 | Table | `tableExpand`、`sortAscending`、`sortDescending`、`check`（选中）和 `remove`（减号，部分选中）。 |
 
-当前 `el_gen 0.0.9` 只会自动扫描旧版 `el_ui` 的预设。使用 `base_ui` 时，未打包的 Iconify 名称图标首次显示需要联网加载。
+当前 `el_gen 0.0.9` 只会自动扫描旧版 `el_ui` 的预设。使用 `core_widgets` 时，未打包的 Iconify 名称图标首次显示需要联网加载。
 
 ## 尺寸和配色
 
@@ -118,10 +116,10 @@ flutter:
 
 ## 绘制与缓存
 
-`Icon` 将字符串图标转换成内部矢量载荷，不改变 `Div` 对普通字符串的解释。[IconEngine](../../../views/view/icon/engine.dart) 按继承的图标尺寸预留空间，等比居中绘制。只有显式传入的 `placeholder` 或 `error` 在需要时才会挂载为子组件。默认情况下，图标就绪只请求重绘，不重建子树。
+`Icon` 将字符串图标转换成内部矢量载荷，不改变 `Div` 对普通字符串的解释。[IconEngine](../div/icon/engine.dart) 按继承的图标尺寸预留空间，等比居中绘制。只有显式传入的 `placeholder` 或 `error` 在需要时才会挂载为子组件。默认情况下，图标就绪只请求重绘，不重建子树。
 
-- [Icon 加载器](loader.dart) 负责名称校验、后端选择、查包、下载和请求合并。`Div` 不依赖 Iconify，只通过 [VectorIconSource](../../../views/view/icon/resource.dart) 获取通用矢量资源。包内的 `vec` 可直接解码，原始 SVG 先由 `vector_graphics_compiler` 编码，再由 `vector_graphics` 解码成绘制指令。
-- [绘制缓存](../../../views/view/icon/cache.dart) 最多保留 128 条记录。同一单色图标在不同尺寸和颜色下复用同一张 `Picture`，仅在绘制时着色。混色图标按 `currentColor` 区分，换色时保留上一帧，固定颜色不受影响。
+- [Icon 加载器](loader.dart) 负责名称校验、后端选择、查包、下载和请求合并。`Div` 不依赖 Iconify，只通过 [VectorIconSource](../div/icon/resource.dart) 获取通用矢量资源。包内的 `vec` 可直接解码，原始 SVG 先由 `vector_graphics_compiler` 编码，再由 `vector_graphics` 解码成绘制指令。
+- [绘制缓存](../div/icon/cache.dart) 最多保留 128 条记录。同一单色图标在不同尺寸和颜色下复用同一张 `Picture`，仅在绘制时着色。混色图标按 `currentColor` 区分，换色时保留上一帧，固定颜色不受影响。
 - 单色图标第一次按某个尺寸绘制时直接画矢量。相同物理尺寸（布局尺寸 × 屏幕像素比）再次出现时，复用一张 `ui.Image` 透明度蒙版，直接在 `drawImageRect` 时着色。悬停换色、RTL 镜像和同名图标共用蒙版，不再逐个创建离屏图层。
 - 每张 `Picture` 最多记录 3 个最近使用的尺寸。长边超过 128 物理像素、固定色或混色图标始终按矢量绘制。淘汰尺寸时释放对应蒙版；淘汰整条记录时，等最后一个宿主释放引用后再销毁 `Picture` 和剩余蒙版。
 

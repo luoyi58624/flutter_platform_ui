@@ -1,39 +1,32 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# base_ui
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
-
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
-
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
+独立的无品牌基础组件。无需组件 Provider 或全局样式注册，样式、图标、装饰、动画均在实例上提供。要使用 `Widget`、`Style` 等底层类型，可同时导入内核。
 
 ```dart
-const like = 'sample';
+import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/core_widgets.dart';
+
+class SaveButton extends StatelessWidget {
+  const SaveButton({super.key, required this.onSave});
+
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) => Button(
+    style: const Style(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+    onTap: (_) => onSave(),
+    child: '保存',
+  );
+}
 ```
 
-## Additional information
+| 目录 | 职责 |
+| --- | --- |
+| `primitives` | Button、Card、Divider、Progress、Tag、Badge、Skeleton 等 |
+| `forms` | [Form](lib/src/forms/form/README.md)、Input、Select、Picker、Slider、开关和选择组 |
+| `overlays` | [Popup](lib/src/overlays/popup/README.md)、Menu、ContextMenu、Dropdown、弹窗和通知 |
+| `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |
+| `data` | ListTile、Preview、[Table](lib/src/data/table/README.md)、[Tree](lib/src/data/tree/README.md) |
+| `foundation` | 模型值、选项、标签和显式使用的样式扩展 |
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+自定义菜单行使用 `Menu.itemBuilder` 装饰已有行，让基础层保留焦点、键盘处理和子菜单锚点。`desktop` 只控制该实例及其子菜单。普通弹层通过 `transition` 设置过渡；不传不附加品牌动画。

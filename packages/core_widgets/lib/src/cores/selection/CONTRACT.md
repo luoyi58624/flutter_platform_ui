@@ -1,6 +1,6 @@
 # 选区系统
 
-[选区入口](index.dart) 和 [编辑器入口](../editable/index.dart) 分别控制可见类型，由 `lib/base_ui.dart` 统一转导出。成员协议、会话和浮层宿主仅供库内使用。
+[选区入口](index.dart) 和 [编辑器入口](../editable/index.dart) 分别控制可见类型，由 `lib/core_widgets.dart` 统一转导出。成员协议、会话和浮层宿主仅供库内使用。
 
 | 类型 | 用途 |
 | --- | --- |
@@ -12,7 +12,7 @@
 
 ## 交互与反馈
 
-手势参数随 `DocsSelection` 或编辑器进入 `SelectionSession`。同一轮手势复用按下时的参数。显示、命中和定位由 `SelectionHost` 控制，普通控件通过 `Components` 替换。用法见 [README](README.md)。
+手势参数随 `DocsSelection` 或编辑器进入 `SelectionSession`。同一轮手势复用按下时的参数。显示、命中和定位由 `SelectionHost` 控制，反馈通过 `SelectionGlobalConfig` 的四项可选回调替换。用法见 [README](README.md)。
 
 移动端默认提供句柄、放大镜和工具条。桌面右键使用 `Menu`。控件槽位为空时移除相应的热区和动画，禁用工具条后不读取系统扩展命令。可见性和权限独立，原有命令在范围、文档身份或面板变化后失效。
 
@@ -76,7 +76,7 @@ print(controller.selectedValues);
 - `docs/`：文档视图、纯文本控制器、成员登记和文档序、取点、端点模型及文档内容适配。
 - `box/`：独立对象集合、矩形查询、对象样式和选框绘制。
 - `core/`：共同选择会话、附属层宿主、滚动驱动、动作模型、几何裁剪与禁选边界。
-- `../../components/index.dart` 定义外观契约。`platform_ui` 的句柄、放大镜和工具条只接收外观值或普通命令，独立使用时无需选区根。
+- `feedback/global_config.dart` 定义外观契约。`material2_ui` 的句柄、放大镜和工具条只接收外观值或普通命令，独立使用时无需选区根。
 - 编辑内核 `../editable/` 的 `selection/backend.dart`、`selection/navigation.dart`、`input/actions.dart`、`selection/participant.dart`：连续文本范围适配、共用内容导航、编辑命令及整篇外部文档桥接。入口位于 `index.dart`，State 实现位于 `state.dart`，参与及绘制归属见[编辑视图](../editable/README.md#库与状态归属)。
 
 内部协议不添加 `El` 前缀，也不通过公开入口转导出。框选只依赖共享滚动和边界，不依赖文档内核或移动端附属层。
