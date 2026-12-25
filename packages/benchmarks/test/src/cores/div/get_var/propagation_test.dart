@@ -133,6 +133,11 @@ class _Propagation {
       }
     }
     if (!warmup) {
+      // 默认套件只锁定确定性的工作量。显式选择 propagation 可用同一入口复测旧实现。
+      if (width >= 64 && Platform.environment['VAR_CASE'] == null) {
+        expect(BenchmarkProbe.varTableChecks, lessThanOrEqualTo(2));
+        expect(BenchmarkProbe.varBaseCopies, lessThanOrEqualTo(width));
+      }
       _emit({
         'shape': shape.name,
         'visits': visits,
@@ -167,6 +172,10 @@ class _Propagation {
     Future<int> sample() async => (await tester.runAsync(probe.collect))!['heapBytes']! as int;
     await update(true);
     await update(false);
+    // 预热的父表可能已经持有共享副本。换成未合并过的新表，避免把这部分成本扣掉。
+    await tester.pumpWidget(_root(_rootStyle(2), child));
+    _check(0, 0);
+    expect(tester.renderObjectList<RenderDiv>(find.byType(Div)).skip(1), orderedEquals(hosts));
     await sample();
     final control = await sample();
     await update(true);
