@@ -32,7 +32,8 @@ class Button extends base.Button {
     borderRadius: BorderRadius.all(Radius.circular(4)),
     cursor: SystemMouseCursors.click,
     onHover: Style(bgColor: Color(0x10000000)),
-    onFocus: Style(bgColor: Color(0x18000000)),
+    // 点击后仍会持焦，焦点提示不能覆盖按钮的常态、悬停或按压背景。
+    onFocusVisible: Style(border: Border.all(borderColor: Color(0xff3f51b5), borderWidth: 2)),
     onTap: Style(bgColor: Color(0x22000000)),
     onDisabled: Style(opacity: .38),
   );

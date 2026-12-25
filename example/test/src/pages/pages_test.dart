@@ -35,6 +35,31 @@ void main() {
     expect(label('Base UI'), findsOneWidget);
   });
 
+  testWidgets('按钮示例连续点击加一后仍显示按压和悬停色，移开恢复蓝底', (tester) async {
+    await open(tester, '按钮');
+    final add = label('加一');
+    final center = tester.getCenter(add);
+    Color? background() => tester.renderObject<RenderDiv>(add).committedResolvedStyle.box.bgColor;
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(center);
+    await tester.pumpAndSettle();
+    expect(background(), const Color(0xff174fcd));
+    for (var count = 1; count <= 2; count++) {
+      await mouse.down(center);
+      await tester.pumpAndSettle();
+      expect(background(), const Color(0xff133fa4));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(label('$count'), findsOneWidget);
+      expect(background(), const Color(0xff174fcd));
+    }
+    await mouse.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
+    expect(background(), const Color(0xff2861dd));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   testWidgets('菜单页右键后悬停展开四级菜单，选择应用后关闭整组', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1100, 720);
