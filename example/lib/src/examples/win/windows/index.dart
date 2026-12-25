@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/rendering.dart' hide Border, BoxShadow;
+import 'package:material2_ui/material2_ui.dart';
 
 part 'controller.dart';
 part 'frame.dart';

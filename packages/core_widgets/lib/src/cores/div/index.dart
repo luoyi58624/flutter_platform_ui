@@ -66,3 +66,4 @@ export 'render/div.dart' show RenderDiv;
 export 'render/observer.dart' show DivRenderObserver, DivStyleBinding;
 export 'style/resolved/style.dart' show ResolvedBox, ResolvedStyle, InheritedBox, InheritedText;
 export 'style/resolved/inherited_vars.dart' show InheritedVars;
+export 'render/box_painter.dart' show DivBorderPainter;

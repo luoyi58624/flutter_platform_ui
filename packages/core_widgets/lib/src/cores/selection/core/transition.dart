@@ -1,4 +1,4 @@
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 import '../../div/style/style.dart' show Transition;
 
 /// 选区控件在自己的显示和退场路径上使用同一份根样式时序。

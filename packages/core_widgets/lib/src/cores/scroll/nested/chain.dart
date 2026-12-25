@@ -2,7 +2,7 @@
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 
-import '../../official_widgets.dart' show Axis, ScrollMetrics;
+import '../../../../flutter_widgets.dart' show Axis, ScrollMetrics;
 
 import 'delta_source.dart';
 

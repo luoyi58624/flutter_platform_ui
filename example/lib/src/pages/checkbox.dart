@@ -1,5 +1,4 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 import 'example_page.dart';
 
@@ -60,7 +59,7 @@ class CheckboxPage extends StatelessWidget {
       onFocusVisible: Style(outline: Outline(outlineWidth: 2, outlineColor: Color(0xff2861dd))),
     ),
     builder: (context, checked) {
-      final icons = ComponentProvider.of(context).icons;
+      final icons = PlatformIcons.current;
       return Row(
         mainAxisSize: .min,
         spacing: 8,
@@ -77,8 +76,8 @@ class CheckboxPage extends StatelessWidget {
               iconColor: const Color(0xffffffff),
             ),
             child: switch (checked) {
-              true => icons?.check,
-              null => icons?.remove,
+              true => icons.check,
+              null => icons.remove,
               false => null,
             },
           ),

@@ -1,4 +1,4 @@
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 import '../div.dart' show Div;
 import 'dispatcher.dart' show EventDispatcher;
 import 'event.dart' show Event, EventDetails;

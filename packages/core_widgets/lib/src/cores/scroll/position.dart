@@ -6,13 +6,12 @@ import 'package:flutter/gestures.dart'
     show Drag, GestureBinding, PointerDeviceKind, PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/services.dart' show HardwareKeyboard;
 
-import '../official_widgets.dart';
-
-import 'nested/scroll.dart' show nestedScrollNodeOf;
-import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
-import 'nested/delta_source.dart' show ScrollDeltaSource;
+import '../../../flutter_widgets.dart';
 import 'internal/drag_relay.dart' show RelayDrag;
 import 'internal/smooth_pointer_scroll.dart' show SmoothPointerScrollController;
+import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
+import 'nested/delta_source.dart' show ScrollDeltaSource;
+import 'nested/scroll.dart' show nestedScrollNodeOf;
 
 /// Scroll 的滚动位置：只在官方的拖动、松手、惯性三个入口上加逻辑，其余沿用官方实现。
 ///

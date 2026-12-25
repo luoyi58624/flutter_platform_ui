@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show internal;
 
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 
 /// 在区域内点击空白或按压 Div 控件时，保持当前输入框的焦点和输入法连接。
 ///

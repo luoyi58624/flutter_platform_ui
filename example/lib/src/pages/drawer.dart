@@ -1,5 +1,4 @@
-import 'package:base_ui/base_ui.dart';
-import 'package:base_ui/base_widgets.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 import 'example_page.dart';
 
@@ -75,7 +74,7 @@ class _DrawerPageState extends State<DrawerPage> {
                         title: city,
                         style: _row,
                         selected: city == _city,
-                        trailing: city == _city ? ComponentProvider.of(context).icons?.check : null,
+                        trailing: city == _city ? PlatformIcons.current.check : null,
                         onTap: (_) => Navigator.of(context).pop(city),
                       ),
                   ],

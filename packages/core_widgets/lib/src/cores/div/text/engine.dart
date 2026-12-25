@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show FlutterErrorDetails, ValueListenable;
 import 'package:flutter/gestures.dart' show HitTestEntry, HitTestTarget;
 import 'package:flutter/painting.dart' as flutter show TextPainter;
@@ -8,30 +9,24 @@ import 'package:flutter/rendering.dart' hide TextPainter;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
 
-import '../../official_widgets.dart' show IconData, Widget, WidgetSpan;
+import '../../../../flutter_widgets.dart' show IconData, Widget, WidgetSpan;
 import '../../icon/index.dart' show Icon, InlineIcon;
-
-import 'package:collection/collection.dart';
-
-import '../style/internal/benchmark_probe.dart';
-import '../style/internal/bit_mask.dart';
-
 import '../../selection/core/core.dart';
-
-import '../style/internal/content.dart';
+import '../div.dart' show Div;
 import '../element/content_binding.dart';
-import '../style/internal/field_spec.dart';
-
-import '../style/style.dart';
-
-import '../style/resolved/style.dart';
 import '../render/content_sizes.dart';
 import '../render/div.dart' show RenderDiv, ViewStateRenderAccess;
-import '../div.dart' show Div;
+import '../style/internal/benchmark_probe.dart';
+import '../style/internal/bit_mask.dart';
+import '../style/internal/content.dart';
+import '../style/internal/field_spec.dart';
+import '../style/resolved/style.dart';
+import '../style/style.dart';
 import 'binding.dart';
 import 'icon_span.dart' show FontIconSpan;
 import 'painter.dart';
 import 'style_adapter.dart';
+
 export 'style_adapter.dart' show TextStyleAdapter;
 
 part 'resolver.dart';

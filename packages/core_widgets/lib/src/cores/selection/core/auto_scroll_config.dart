@@ -1,4 +1,4 @@
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 
 /// 边缘滚动曲线。每帧位移以 60 Hz 为基准，横向可指定独立的感应带。
 @immutable

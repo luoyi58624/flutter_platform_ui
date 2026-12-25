@@ -10,8 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../../components/index.dart' show ComponentProvider;
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 import '../../div/event/dispatcher.dart';
 import '../../div/event/event.dart';
 import '../../div/render/scroll_cursor_freeze.dart';
@@ -19,6 +18,7 @@ import '../../div/text/engine.dart' show CjkRun;
 import '../../scroll/sliver/internal/render.dart' show RenderNaturalSliver, SliverSelectionObserver;
 import '../../scroll/viewport.dart' show ScrollViewport;
 import '../core/core.dart';
+import '../feedback/global_config.dart';
 import '../core/geometry.dart';
 import '../core/host.dart';
 import '../core/session.dart';
@@ -154,11 +154,11 @@ class _SelectionViewState extends State<DocsSelection> {
   Widget build(BuildContext context) {
     final enabled = widget.enabled && !SelectionTextBoundary.blocks(context);
     final layer = Overlay.maybeOf(context);
-    final components = ComponentProvider.of(context);
     final colors = resolveSelectionColors(context);
     final look = (
       context: context,
-      components: components,
+      handleStyle: SelectionGlobalConfig.handleStyleResolver?.call(context),
+      lensStyle: SelectionGlobalConfig.magnifierStyleResolver?.call(context),
       handles: widget.showHandles,
       toolbar: widget.showToolbar,
       magnifier: widget.showMagnifier,

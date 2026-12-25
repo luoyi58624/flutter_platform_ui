@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 import '../render/div.dart' show ViewStateRenderAccess;
 import 'dependency_scope.dart' show StyleDependencyScope;
 import 'environment/theme_mode.dart' show ThemeModeProvider;

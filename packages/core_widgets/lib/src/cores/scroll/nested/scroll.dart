@@ -1,5 +1,4 @@
-import '../../official_widgets.dart';
-
+import '../../../../flutter_widgets.dart';
 import 'chain.dart' show NestedScrollParent, NestedScrollNode;
 
 /// 让 [parent] 参与子树内 Scroll 的拖动与惯性分配，用于折叠头、联动页头等效果。

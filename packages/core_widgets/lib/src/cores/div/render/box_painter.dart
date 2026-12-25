@@ -4,10 +4,9 @@ import 'dart:ui' show ClipOp;
 import 'package:flutter/painting.dart' as flutter show BoxShadow;
 import 'package:flutter/rendering.dart' hide Border, BorderSide, BorderStyle, BoxShadow;
 
+import '../style/box_shadow.dart' show BoxShadow;
 import '../style/internal/benchmark_probe.dart';
 import '../style/resolved/style.dart';
-
-import '../style/box_shadow.dart' show BoxShadow;
 import '../style/style.dart';
 
 /// 盒模型 paint 工具集 —— 阴影 / 背景 / 边框 / 裁剪几何辅助。
@@ -526,4 +525,11 @@ final class DashPathCache {
     _off = off;
     return _path = ViewBoxPainter.dashPath(ViewBoxPainter._closedOutline(shape), on: on, off: off);
   }
+}
+
+/// 使用与 Div 一致的圆角、边框位置和描边规则，不暴露渲染缓存。
+abstract final class DivBorderPainter {
+  /// 在指定矩形上绘制静态边框，适用于自绘进度条等局部装饰。
+  static void paint(Canvas canvas, {required Rect rect, required Border border, BorderRadius? borderRadius}) =>
+      ViewBoxPainter.paintBorder(canvas, rect: rect, border: border, borderRadius: borderRadius);
 }

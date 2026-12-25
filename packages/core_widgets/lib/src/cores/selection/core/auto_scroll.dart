@@ -5,9 +5,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard;
 
-import '../../official_widgets.dart';
-
+import '../../../../flutter_widgets.dart';
 import 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
+
 export 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
 
 import '../../scroll/viewport.dart' show ScrollViewport;

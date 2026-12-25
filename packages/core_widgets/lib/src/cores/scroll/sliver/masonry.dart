@@ -4,8 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../official_widgets.dart';
-
+import '../../../../flutter_widgets.dart';
 import 'internal/builder.dart';
 import 'internal/eager.dart';
 import 'internal/extent_index.dart';

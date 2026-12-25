@@ -1,5 +1,5 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material2_ui/material2_ui.dart';
 
 import 'src/commons/shortcuts/index.dart';
 import 'src/pages/button.dart';
@@ -19,6 +19,7 @@ import 'src/pages/switch.dart';
 import 'src/pages/tag.dart';
 
 void main() {
+  Material2Ui.install();
   runApp(const MainApp());
 }
 
@@ -40,9 +41,9 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ComponentProvider(
-      components: const MyComponents(),
+    return Material2Root(
       style: const Style(
+        onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
         fontFamilyFallback: [
           // '.AppleSystemUIFont',
           // 'PingFang SC',
@@ -92,19 +93,4 @@ class _MainAppState extends State<MainApp> {
       ),
     );
   }
-}
-
-/// 保留中性主题变量，只覆盖文档和编辑器的选区配色。
-class MyComponents extends Components {
-  const MyComponents();
-
-  // @override
-  // bool get isDesktop => false;
-
-  @override
-  Style get style => super.style.merge(
-    const Style(
-      onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
-    ),
-  );
 }

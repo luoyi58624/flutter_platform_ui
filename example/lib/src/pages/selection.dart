@@ -1,8 +1,8 @@
 import 'dart:convert' show LineSplitter;
 import 'dart:math' show max;
 
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:material2_ui/material2_ui.dart';
 
 import 'example_page.dart';
 

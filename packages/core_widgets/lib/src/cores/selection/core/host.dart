@@ -7,21 +7,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart'
-    show DefaultProcessTextService, SystemChannels, MethodChannel, PlatformException, MissingPluginException;
-import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
+import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, IgnorePointer;
 
-import '../../../commons/platform.dart' show PlatformFamily;
-import '../../../components/index.dart';
-import '../../official_widgets.dart';
-import '../../base/context_menu.dart' show ContextMenu;
+import '../../../../flutter_widgets.dart';
+import '../../../foundation/platform.dart' show PlatformFamily;
+import '../../../foundation/viewport_bounds.dart';
 import '../../div/index.dart' hide Animation;
-import '../../image/index.dart' show Image;
-import '../../magnifier/index.dart' show Magnifier, MagnifierStyle;
-import '../../menu/index.dart' show MenuItem, Shortcut;
-import '../../popup/geometry.dart';
-import '../../popup/index.dart' show PopupState;
-import '../../selection_handle/index.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
+import '../feedback/global_config.dart';
+import '../feedback/handle_style.dart';
+import '../feedback/magnifier_style.dart';
+import '../feedback/menu_state.dart';
 import 'core.dart';
 import 'magnifier_motion.dart';
 import 'session.dart';
@@ -38,7 +34,8 @@ bool get mobileSelectionPlatform => PlatformFamily.current != .desktop;
 /// 只在 Widget 层解析。context 来自起手根，用于将该根主题带入浮层。
 typedef SelectionFeedback = ({
   BuildContext context,
-  Components components,
+  SelectionHandleStyle? handleStyle,
+  MagnifierStyle? lensStyle,
   bool? handles,
   bool? toolbar,
   bool magnifier,
@@ -79,14 +76,14 @@ class _SelectionHostState extends State<SelectionHost> {
   final _portal = OverlayPortalController();
   final _link = LayerLink();
   final _feedbackChanges = ValueNotifier<int>(0);
-  final _popupKey = GlobalKey<PopupState>();
   final _bodyKey = GlobalKey();
   Object get _group => widget.tapRegionGroupId ?? _bodyKey;
   SelectionSession get session => widget.session!;
-  late Components _defaults;
+  SelectionHandleStyle? _handleStyle;
+  MagnifierStyle? _lensStyle;
   SelectionFeedback? get look => widget.feedback?.call();
-  Components get components => look?.components ?? _defaults;
-  bool get _menuEnabled => widget.visibility.contextMenu && look?.menu != false;
+  bool get _menuEnabled =>
+      widget.visibility.contextMenu && look?.menu != false && SelectionGlobalConfig.contextMenuBuilder != null;
   bool get _allowed =>
       mounted &&
       _inTree &&
@@ -99,11 +96,13 @@ class _SelectionHostState extends State<SelectionHost> {
   bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
   bool get _showByDefault => mobileSelectionPlatform || session.backend.supportsCaret;
   MagnifierStyle? get magnifierStyle =>
-      widget.visibility.magnifier && look?.magnifier != false ? components.magnifierStyle : null;
-  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove})? get toolbar =>
-      widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
-  SelectionHandleStyle? get handleStyle =>
-      widget.visibility.handles && (look?.handles ?? _showByDefault) ? components.selectionHandleStyle : null;
+      widget.visibility.magnifier && look?.magnifier != false ? (look == null ? _lensStyle : look!.lensStyle) : null;
+  SelectionMenuBuilder? get toolbar => widget.visibility.toolbar && (look?.toolbar ?? _showByDefault)
+      ? SelectionGlobalConfig.floatingToolbarBuilder
+      : null;
+  SelectionHandleStyle? get handleStyle => widget.visibility.handles && (look?.handles ?? _showByDefault)
+      ? (look == null ? _handleStyle : look!.handleStyle)
+      : null;
   bool get _toolbarVisible =>
       _mobile &&
       toolbar != null &&
@@ -114,7 +113,7 @@ class _SelectionHostState extends State<SelectionHost> {
   bool _permitted = true, _popped = false, _inTree = true, _pending = false, _usingOverlay = false;
   Listenable? _events;
   Timer? _exit;
-  int _revision = 0, _lastMenu = 0, _opening = 0;
+  int _revision = 0, _lastMenu = 0;
   _Commands? _menu, _toolbar;
   SelectionSession? _menuSession;
   ValueChanged<bool>? _menuChanged;
@@ -148,7 +147,8 @@ class _SelectionHostState extends State<SelectionHost> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _defaults = ComponentProvider.of(context);
+    _handleStyle = SelectionGlobalConfig.handleStyleResolver?.call(context);
+    _lensStyle = SelectionGlobalConfig.magnifierStyleResolver?.call(context);
     _permitted = SelectionChromeSlotHost.allows(context);
     _usingOverlay = Overlay.maybeOf(context) != null;
     _invalidate();
@@ -217,8 +217,9 @@ class _SelectionHostState extends State<SelectionHost> {
       }
       if (_menu != null && (!_menu!.valid || !session.contextMenuOpen)) _closeMenu();
       if (_allowed && session.isHandleDragInProgress && handleStyle == null) session.endHandleDrag();
-      final active = _mobile && (handleStyle != null || toolbar != null || magnifierStyle != null);
-      if (!_allowed || _mobile) {
+      if (_allowed) _openRequestedMenu();
+      final active = _menu != null || _mobile && (handleStyle != null || toolbar != null || magnifierStyle != null);
+      if (!_allowed || active || _mobile) {
         _exit?.cancel();
         _exit = null;
       } else if (_portal.isShowing && _exit == null) {
@@ -226,7 +227,7 @@ class _SelectionHostState extends State<SelectionHost> {
         if (duration > Duration.zero) {
           _exit = Timer(duration, () {
             _exit = null;
-            if (mounted && _inTree && !_mobile && _portal.isShowing) {
+            if (mounted && _inTree && _menu == null && !_mobile && _portal.isShowing) {
               _portal.hide();
               _refresh();
             }
@@ -238,8 +239,13 @@ class _SelectionHostState extends State<SelectionHost> {
       if (_usingOverlay && _portal.isShowing != visible) _portal.toggle();
       // 位移只更新浮层。不要为每个指针事件重新构建正文、焦点和菜单。
       if (visible && _wasVisible && !sourceChanged) _feedbackChanges.value++;
-      if (visible != _wasVisible || sourceChanged && visible) setState(() => _wasVisible = visible);
-      if (_allowed) _openRequestedMenu();
+      // PopScope 也依赖本轮菜单状态。切换菜单和工具条时，浮层可能保持可见。
+      if (visible != _wasVisible || sourceChanged && visible || _blockingPop != (_menu != null)) {
+        setState(() {
+          _wasVisible = visible;
+          _blockingPop = _menu != null;
+        });
+      }
     }
 
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
@@ -249,7 +255,7 @@ class _SelectionHostState extends State<SelectionHost> {
     }
   }
 
-  bool _wasVisible = false;
+  bool _wasVisible = false, _blockingPop = false;
 
   void _openRequestedMenu() {
     final request = session.menuRequestListenable.value;
@@ -258,30 +264,19 @@ class _SelectionHostState extends State<SelectionHost> {
     _lastMenu = request.id;
     _closeMenu();
     if (!request.selection || !_menuEnabled) return;
-    _menu = _Commands(this, false);
+    _menu = _Commands(this, false, pointer: request.globalPosition);
     _menuSession = session;
-    _popupKey.currentState?.open(position: request.globalPosition);
-    if (_popupKey.currentState?.isOpen != true) _clearMenu();
-  }
-
-  void _menuVisibilityChanged(bool open) {
-    if (!open) return _clearMenu();
     _menuChanged = widget.onContextMenuChanged;
     _menuSession?.contextMenuOpen = true;
     _menuChanged?.call(true);
   }
 
-  void _clearMenu() {
+  void _closeMenu() {
     _menu = null;
     _menuSession?.contextMenuOpen = false;
     _menuSession = null;
     _menuChanged?.call(false);
     _menuChanged = null;
-  }
-
-  void _closeMenu() {
-    _clearMenu();
-    if (_inTree && _popupKey.currentState?.isOpen == true) _popupKey.currentState?.close(immediate: true);
   }
 
   Widget _themed(WidgetBuilder builder) {
@@ -316,34 +311,29 @@ class _SelectionHostState extends State<SelectionHost> {
       child: TapRegion(key: _bodyKey, groupId: _group, child: widget.child),
     );
     return PopScope<Object?>(
+      canPop: !_blockingPop,
       onPopInvokedWithResult: (popped, _) {
+        if (!popped) _menu?.close();
         if (popped) {
           _popped = true;
           _refresh();
         }
       },
-      child: ContextMenu(
-        popupKey: _popupKey,
-        triggers: const {},
-        onOpenChanged: _menuVisibilityChanged,
-        popupBuilder: (context, child) => _themed((_) => TapRegion(groupId: _group, child: child)),
-        getMenus: () => _menu?.menuItems ?? const [],
-        child: _usingOverlay
-            ? OverlayPortal(
-                controller: _portal,
-                overlayLocation: OverlayChildLocation.rootOverlay,
-                overlayChildBuilder: _chrome,
-                child: body,
-              )
-            : Stack(
-                fit: StackFit.passthrough,
-                clipBehavior: Clip.none,
-                children: [
-                  body,
-                  if (_wasVisible) Positioned.fill(child: _chrome(context)),
-                ],
-              ),
-      ),
+      child: _usingOverlay
+          ? OverlayPortal(
+              controller: _portal,
+              overlayLocation: OverlayChildLocation.rootOverlay,
+              overlayChildBuilder: _chrome,
+              child: body,
+            )
+          : Stack(
+              fit: StackFit.passthrough,
+              clipBehavior: Clip.none,
+              children: [
+                body,
+                if (_wasVisible) Positioned.fill(child: _chrome(context)),
+              ],
+            ),
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:base_ui/base_ui.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 /// 壁纸覆盖整个屏幕，桌面和窗口共享任务栏上方的工作区。
 class Win10Layout extends StatelessWidget {

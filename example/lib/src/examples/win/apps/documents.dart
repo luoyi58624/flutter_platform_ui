@@ -11,7 +11,10 @@ class _Editor extends StatefulWidget {
 class _EditorState extends State<_Editor> {
   static const _files = <_Entry, (String, String)>{
     .document: ('说明.txt', '欢迎使用 Win10 桌面\n\n双击图标打开应用，单击任务栏按钮最小化或恢复。\n拖动标题栏到屏幕边缘可分屏。\n\n在 el_example 中可以体验 base_ui 组件。'),
-    .code: ('main.dart', "import 'package:base_ui/base_ui.dart';\n\nvoid main() {\n  runApp(const MainApp());\n}"),
+    .code: (
+      'main.dart',
+      "import 'package:material2_ui/material2_ui.dart';\n\nvoid main() {\n  runApp(const MainApp());\n}",
+    ),
     .studio: ('Program.cs', 'using System;\n\nConsole.WriteLine("Hello, Windows!");'),
     .webstorm: (
       'index.html',

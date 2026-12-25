@@ -1,8 +1,7 @@
-import '../../official_widgets.dart';
-
-import '../style/internal/benchmark_probe.dart';
+import '../../../../flutter_widgets.dart';
 import '../element/content_binding.dart';
 import '../style/dependency_scope.dart';
+import '../style/internal/benchmark_probe.dart';
 import 'engine.dart';
 
 /// 文本启用时持有环境绑定与内联子树，退出时统一释放。

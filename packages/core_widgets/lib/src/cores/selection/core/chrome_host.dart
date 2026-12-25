@@ -1,4 +1,4 @@
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 
 /// 弹层退场期间阻止后代重新显示操作控件。
 class SelectionChromeSlotHost extends StatelessWidget {

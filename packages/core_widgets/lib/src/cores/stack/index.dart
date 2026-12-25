@@ -1,11 +1,9 @@
 import 'package:flutter/rendering.dart';
 
-import '../official_widgets.dart';
-
-import '../selection/core/core.dart' show SelectionPaintOrderChildren;
-
+import '../../../flutter_widgets.dart';
 import '../div/render/hit_bounds.dart';
 import '../div/style/dimension.dart';
+import '../selection/core/core.dart' show SelectionPaintOrderChildren;
 
 part 'layer_order.dart';
 part 'stacking_box.dart';

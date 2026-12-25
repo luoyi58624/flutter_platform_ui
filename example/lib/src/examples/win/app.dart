@@ -1,5 +1,5 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:example/src/commons/menu.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 import 'index.dart';
 
@@ -19,7 +19,7 @@ class _HomePageState extends State<HomePage> {
       triggers: const {.rightClick},
       builder: (context) => Menu(
         items: contextMenus,
-        style: (ComponentProvider.of(context).menuStyleBuilder?.call(context) ?? const MenuStyle()).merge(
+        style: MaterialMenuStyle.resolve().merge(
           const MenuStyle(itemStyle: Style(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0),
         ),
         onClose: Popup.of(context).close,

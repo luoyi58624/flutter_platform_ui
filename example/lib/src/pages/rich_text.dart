@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 import 'example_page.dart';
 
@@ -207,7 +207,7 @@ class _RideArticleState extends State<_RideArticle> {
             onFocusVisible: const Style(border: Border.all(borderColor: _blue, borderWidth: 2)),
           ),
           onTap: (_) => setState(() => packed ? _packed.remove(item) : _packed.add(item)),
-          child: packed ? ComponentProvider.of(context).icons?.check : null,
+          child: packed ? PlatformIcons.current.check : null,
         ),
       ),
       item,

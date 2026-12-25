@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show Listenable, VoidCallback;
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../official_widgets.dart' show BuildContext, Element;
+import '../../../../flutter_widgets.dart' show BuildContext, Element;
 import '../style/dependency_scope.dart' show StyleDependencyScope;
 import '../style/state/vars_dependents.dart' show VarsBuildDependents;
 import '../style/style.dart' show Border;

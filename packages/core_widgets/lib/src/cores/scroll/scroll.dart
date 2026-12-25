@@ -8,8 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart' as flutter show Semantics;
 
-import '../base/components.dart' show ComponentProvider;
-import '../official_widgets.dart';
+import '../../../flutter_widgets.dart';
 import '../div/index.dart' show Div, Event;
 import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
@@ -164,8 +163,11 @@ class Scroll extends StatefulWidget {
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 开启刷新时使用的指示器。省略时由组件预设提供。
+  /// 开启刷新时使用的指示器。显式指定的指示器优先于当前滚动组件的默认策略。
   final Refresher? refresher;
+
+  /// 在视口内构建缺省刷新器。上层滚动组件可按 ScrollBehavior 选择外观。
+  Refresher buildDefaultRefresher(BuildContext context) => const _PlainRefresher();
 
   /// 用于程序化触发刷新或收起刷新指示器。
   final RefreshController? refreshController;
@@ -308,7 +310,7 @@ class _HostScrollView extends ScrollView {
     return _ScrollRefresh(
       onRefresh: onRefresh,
       controller: scroll.refreshController,
-      refresherBuilder: (context) => scroll.refresher ?? ComponentProvider.of(context).refresherBuilder(context),
+      refresherBuilder: (context) => scroll.refresher ?? scroll.buildDefaultRefresher(context),
     );
   }
 

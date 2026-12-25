@@ -2,7 +2,7 @@ import 'dart:ui' as ui show ParagraphBuilder;
 
 import 'package:flutter/rendering.dart';
 
-import '../../official_widgets.dart' show IconData;
+import '../../../../flutter_widgets.dart' show IconData;
 import '../style/resolved/style.dart' show InheritedBox;
 
 /// 行内字形直接写入段落。字号和颜色延迟到排版时解析，跟随宿主的图标通道。

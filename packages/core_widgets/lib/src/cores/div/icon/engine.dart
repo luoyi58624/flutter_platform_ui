@@ -4,15 +4,14 @@ import 'dart:ui' show Picture;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../official_widgets.dart' show Element, ElementVisitor, Widget;
-
+import '../../../../flutter_widgets.dart' show Element, ElementVisitor, Widget;
 import '../element/content_binding.dart';
 import '../render/div.dart';
-import '../style/style.dart';
 import '../style/dependency_scope.dart';
 import '../style/internal/bit_mask.dart';
 import '../style/internal/content.dart';
 import '../style/resolved/style.dart';
+import '../style/style.dart';
 import 'resource.dart';
 
 part 'binding.dart';

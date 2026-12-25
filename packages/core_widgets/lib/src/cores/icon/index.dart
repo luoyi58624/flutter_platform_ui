@@ -1,13 +1,10 @@
-import '../official_widgets.dart';
-
+import '../../../flutter_widgets.dart';
 import '../div/element/element.dart' show DivElement;
 import '../div/icon/engine.dart' show VectorIconData;
 import '../div/index.dart' show Div;
 import '../div/style/style.dart' show Style, TextOptions;
 import '../div/text/icon_span.dart' show FontIconSpan;
 import 'loader.dart' show IconLoader;
-
-part 'platform_icon.dart';
 
 /// 字体图标、[Icon.iconify] 名称图标或 [Icon.svg] 内联矢量图标。
 ///

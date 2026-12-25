@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 /// 示例页的返回导航和独立内容区，避免标题栏被纳入选区或菜单触发区。
 class ExamplePage extends StatelessWidget {

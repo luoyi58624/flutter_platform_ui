@@ -5,10 +5,8 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 
-import '../official_widgets.dart';
-
+import '../../../flutter_widgets.dart';
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
-
 import 'position.dart' show ScrollHostPosition;
 
 part 'box/base.dart';

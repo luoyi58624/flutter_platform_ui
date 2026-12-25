@@ -1,23 +1,21 @@
 import 'dart:math' as math;
-import 'dart:ui';
 import 'dart:ui' as ui show Gradient, lerpDouble;
+import 'dart:ui';
 
+import 'package:el_annotation/el_annotation.dart'
+    show $absent, $ElGenUtil, ElMergeModel, ElModelGenerator, ElFieldGenerator, ElFieldEquality;
 import 'package:flutter/animation.dart' show Curve, Curves;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' as flutter show Border, BorderSide, BorderStyle, LinearGradient;
 import 'package:flutter/rendering.dart';
 
-import '../../official_widgets.dart' show BuildContext;
-
-import 'package:el_annotation/el_annotation.dart'
-    show $absent, $ElGenUtil, ElMergeModel, ElModelGenerator, ElFieldGenerator, ElFieldEquality;
-
+import '../../../../flutter_widgets.dart' show BuildContext;
+import '../text/style_adapter.dart' show TextStyleAdapter;
 import 'cascade/resolver.dart' show StyleResolver;
 import 'cascade/spec.dart' show StyleSpec;
+import 'dimension.dart' show Dimension;
 import 'environment/responsive.dart' show EnvironmentStates;
 import 'state/state.dart' show ViewState;
-import 'dimension.dart' show Dimension;
-import '../text/style_adapter.dart' show TextStyleAdapter;
 
 part 'style.g.dart';
 
@@ -134,7 +132,7 @@ class Style with _$Style {
   static TextStyle toTextStyle(Style? style) => TextStyleAdapter.fromStyle(style);
 
   /// 后代可读取的变量。按 key 继承，同类型的 [ElMergeModel] 逐字段合并，其余值由当前层及命中变体覆盖。
-  /// 标准基础色使用 `Tokens.white` 等常量，语义色直接使用 `ThemeType` 枚举值。
+  /// 可用常量或枚举作为键，在上层组件中约定变量的语义。
   /// 变量值按运行时类型和自身相等性比较，声明后请勿原地修改表或值。
   @ElFieldGenerator(useMerge: true, equality: ElFieldEquality.typedMap)
   final Map<Object, Object>? vars;

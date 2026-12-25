@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show Drag, DragEndDetails, DragStartDetails, DragUpdateDetails, Velocity;
 
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 
 import '../nested/scroll.dart' show nestedScrollNodeOf;
 import '../nested/chain.dart' show NestedScrollChain;

@@ -1,4 +1,4 @@
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 import '../../div/style/style.dart' show Transition;
 import 'transition.dart';
 

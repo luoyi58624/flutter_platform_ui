@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 
 /// 截断外层文档的渲染边界，内部文档仍可显式建立自己的选区。
 abstract interface class SelectionBoundary {}

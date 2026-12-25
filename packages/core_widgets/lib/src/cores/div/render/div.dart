@@ -11,8 +11,7 @@ import 'package:flutter/services.dart'
         PointerExitEventListener,
         MouseTrackerAnnotation;
 
-import '../../official_widgets.dart' show Element, TickerModeData;
-
+import '../../../../flutter_widgets.dart' show Element, TickerModeData, FocusNode;
 import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
 import '../event/dispatcher.dart';
 import '../event/drag_pointer_lock.dart';
@@ -181,6 +180,9 @@ class RenderDiv extends RenderBox
   /// 绑定所属 Element，创建渲染对象时调用一次。
   @internal
   void bindElementHost(RenderElementHost host) => _host = host;
+
+  /// 获取当前节点实际持有的焦点。菜单可据此恢复焦点，无需访问内部事件宿主。
+  FocusNode? get eventFocusNode => _host?.eventFocus?.node;
 
   @internal
   @override

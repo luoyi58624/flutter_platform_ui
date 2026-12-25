@@ -1,8 +1,7 @@
 import 'package:flutter/gestures.dart'
     show kBackMouseButton, kForwardMouseButton, kPrimaryButton, kSecondaryButton, kTertiaryButton;
 
-import '../../official_widgets.dart' show Axis;
-
+import '../../../../flutter_widgets.dart' show Axis;
 import 'event.dart' show Event;
 
 /// 只描述声明了哪些回调，用于比较新旧监听和筛选手势候选。

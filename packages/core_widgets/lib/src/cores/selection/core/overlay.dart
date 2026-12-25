@@ -11,14 +11,14 @@ class _OverlayState extends State<_Overlay> {
   ({double start, double end})? _extents;
   // 缓存当前左右两只句柄和一个镜框。移动只改变投影，控件不依赖端点位置。
   final _handles = <SelectionHandleSide, _HandleInput>{};
-  Magnifier? _magnifier;
-  Components? _components;
+  SelectionHandleStyle? _handleStyle;
   Rect? _lensRect;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _components = null;
+    _handleStyle = null;
+    _handles.clear();
   }
 
   void _occlusion(Rect? rect) {
@@ -56,10 +56,40 @@ class _OverlayState extends State<_Overlay> {
   Widget build(BuildContext context) {
     final points = session.endpointsListenable.value;
     final drag = session.dragInfoListenable.value;
-    if (_components != host.components) {
-      _components = host.components;
+    final menu = host._menu;
+    if (menu != null && menu.isActive) {
+      final media = MediaQuery.of(context);
+      final anchor = menu.pointer! & Size.zero;
+      final viewport = ViewportBounds.available(media.size, media);
+      menu.updateGeometry((anchor: anchor, viewport: viewport, handleHeight: 0.0));
+      return TapRegion(
+        onTapOutside: (_) => menu.close(),
+        child: _MenuLayout(
+          state: menu,
+          above: false,
+          position: (child) => _Position(
+            host._link,
+            (matrix, size, clip) {
+              final point = MatrixUtils.transformPoint(matrix, host.local(anchor.topLeft));
+              final dx = point.dx + size.width > viewport.right ? point.dx - size.width : point.dx;
+              final dy = point.dy + size.height > viewport.bottom ? point.dy - size.height : point.dy;
+              return Offset(
+                dx.clamp(viewport.left, math.max(viewport.left, viewport.right - size.width)),
+                dy.clamp(viewport.top, math.max(viewport.top, viewport.bottom - size.height)),
+              );
+            },
+            child: flutter.ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: viewport.width, maxHeight: viewport.height),
+              child: child,
+            ),
+          ),
+          child: _MenuFocus(key: ObjectKey(menu), onDismiss: menu.close, child: menu.content),
+        ),
+      );
+    }
+    if (_handleStyle != host.handleStyle) {
+      _handleStyle = host.handleStyle;
       _handles.clear();
-      _magnifier = null;
     }
     final lens = drag != null || _lastLens != null ? host.magnifierStyle : null;
     final focus = lens == null || !host._mobile || drag == null ? null : session.magnifierLineGeometry();
@@ -145,14 +175,15 @@ class _OverlayState extends State<_Overlay> {
           final (rect, sample) = selectionLensGeometry(context, shown, style.size, opacity);
           final anchor = host.local(rect.center);
           final offset = sample - rect.center;
-          if (_magnifier?.style != style || _magnifier?.focalPointOffset != offset || _magnifier?.opacity != opacity) {
-            _magnifier = Magnifier(style: style, focalPointOffset: offset, opacity: opacity);
-          }
+          final lens = SizedBox.fromSize(
+            size: style.size,
+            child: style.build(context, focalPointOffset: offset, opacity: opacity),
+          );
           final mirror = _Position(
             host._link,
             (matrix, size, clip) => _place(matrix, anchor, -size.center(Offset.zero), size, clip),
             accepts: (_) => false,
-            child: _magnifier!,
+            child: lens,
           );
           _occlusion(rect);
           return mirror;
@@ -239,7 +270,7 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
   final y = line.center.dy;
   final centerY = _ios ? y + math.max(0.0, finger.dy - y) / 10 - 49.75 + 26 * (1 - opacity) : y - 42;
   final media = MediaQuery.of(context);
-  final view = PopupGeometry.viewport(media.size, media);
+  final view = ViewportBounds.available(media.size, media);
   final margin = _ios ? 10.0 : 0.0;
   final left = math.max(view.left, margin);
   final right = math.max(left, math.min(view.right, media.size.width - margin) - size.width);
@@ -333,4 +364,56 @@ class _HandleInputState extends State<_HandleInput> {
       ),
     );
   }
+}
+
+/// 提供独立键盘焦点域，不能让编辑器在菜单打开时继续接收快捷键。
+/// 已经跳到其他控件的焦点不回收。
+class _MenuFocus extends StatefulWidget {
+  const _MenuFocus({super.key, required this.onDismiss, required this.child});
+
+  final VoidCallback onDismiss;
+
+  final Widget child;
+
+  @override
+  State<_MenuFocus> createState() => _MenuFocusState();
+}
+
+class _MenuFocusState extends State<_MenuFocus> {
+  final _focus = FocusScopeNode(debugLabel: 'Selection menu');
+  final _previous = FocusManager.instance.primaryFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_focus.hasFocus && FocusManager.instance.primaryFocus == _previous) _focus.requestFocus();
+    });
+  }
+
+  @override
+  void deactivate() {
+    if (_focus.hasFocus && _previous?.context != null) _previous!.requestFocus();
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FocusScope(
+    node: _focus,
+    autofocus: true,
+    onKeyEvent: (_, event) {
+      if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+        widget.onDismiss();
+        return .handled;
+      }
+      return .ignored;
+    },
+    child: widget.child,
+  );
 }

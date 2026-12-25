@@ -1,10 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../../official_widgets.dart' show Element;
-
-import '../dependency_scope.dart';
+import '../../../../../flutter_widgets.dart' show Element;
 import '../../render/div.dart' show ViewStateRenderAccess;
+import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';
 
 /// 引擎与组件渲染共用的状态位序。

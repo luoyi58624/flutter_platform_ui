@@ -1,5 +1,5 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:material2_ui/material2_ui.dart';
 
 import '../commons/shortcuts/index.dart';
 import 'example_page.dart';
@@ -84,7 +84,7 @@ class ContextMenuPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final history = shortcuts.history;
-    final desktop = ComponentProvider.of(context).isDesktop;
+    final desktop = PlatformFamily.current == .desktop;
     return ExamplePage(
       title: '右键菜单',
       child: ListenableBuilder(

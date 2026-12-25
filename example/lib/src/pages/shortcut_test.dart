@@ -1,4 +1,4 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:material2_ui/material2_ui.dart';
 
 import '../commons/shortcuts/index.dart';
 import 'example_page.dart';

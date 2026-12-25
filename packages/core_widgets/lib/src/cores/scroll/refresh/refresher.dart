@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../../official_widgets.dart';
+import '../../../../flutter_widgets.dart';
 
 /// 在当前列表的视口内选择刷新器，可通过 Scrollable.of(context) 读取本层滚动位置。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
