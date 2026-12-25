@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show internal;
 
 import '../../../../../flutter_widgets.dart' show Element;
 import '../dependency_scope.dart';
+import '../internal/benchmark_probe.dart';
 import 'build_dependency_phase.dart';
 import 'var_bucket.dart';
 
@@ -52,6 +53,7 @@ class VarsBuildDependents implements BuildDependencySource {
         return;
       }
       // 首个读者可能刚被通知、尚未重新读取，此时只迁移空登记。
+      assert(++BenchmarkProbe.buildDependencyIndexes > 0);
       index = _index = _VarIndex()..attach(only);
       if (_first != null) index.register(only, _first!, this);
       for (final key in _more ?? const <Object>{}) {

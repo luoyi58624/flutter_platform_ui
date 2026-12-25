@@ -928,6 +928,7 @@ class RenderDiv extends RenderBox
       if (!identical(oldVars, value.inheritedVars)) {
         if (identical(oldVars, checkedVars) || oldVars != value.inheritedVars) {
           assert(++BenchmarkProbe.varHostChanges > 0);
+          assert(++BenchmarkProbe.varChildWalks > 0);
           visitInheritableChildren((child) => child.reresolveVarsFromInheritance(value));
         }
         _varsBuildDeps?.notifyCommit(value.inheritedVars.map);
@@ -2019,6 +2020,7 @@ extension RenderDivStateAccess on RenderDiv {
   /// 按键登记订阅，未定义的变量也要订阅，以便首次赋值后通知读者。
   Object? readVariableForBuild(Element reader, Object key) {
     final vars = _committedResolved.inheritedVars.map;
+    assert(_varsBuildDeps != null || ++BenchmarkProbe.varSources > 0);
     final dependencies = _varsBuildDeps ??= VarsBuildDependents(vars);
     dependencies.register(reader, key);
     return vars[key];

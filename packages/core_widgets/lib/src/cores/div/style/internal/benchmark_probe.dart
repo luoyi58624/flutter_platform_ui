@@ -37,6 +37,15 @@ class BenchmarkProbe {
   /// 变量表实际触发下游传播的宿主数，包含提交起点。
   static int varHostChanges = 0;
 
+  /// 为变量变化发起的后代遍历次数，包含空遍历。
+  static int varChildWalks = 0;
+
+  /// 首次读取变量时创建的依赖源数，不包含文本与选区。
+  static int varSources = 0;
+
+  /// 共享依赖源升级为多读者索引的次数，含文本与选区共用的登记机制。
+  static int buildDependencyIndexes = 0;
+
   /// 进入逐键表比较的次数，不等价于遍历的键总数。
   static int varTableChecks = 0;
 
@@ -127,6 +136,9 @@ class BenchmarkProbe {
     propagateCount = 0;
     varHostVisits = 0;
     varHostChanges = 0;
+    varChildWalks = 0;
+    varSources = 0;
+    buildDependencyIndexes = 0;
     varTableChecks = 0;
     varBaseCopies = 0;
     stateSourceInstantiateCount = 0;
@@ -164,6 +176,9 @@ class BenchmarkProbe {
       'propagateCount': propagateCount,
       'varHostVisits': varHostVisits,
       'varHostChanges': varHostChanges,
+      'varChildWalks': varChildWalks,
+      'varSources': varSources,
+      'buildDependencyIndexes': buildDependencyIndexes,
       'varTableChecks': varTableChecks,
       'varBaseCopies': varBaseCopies,
       'stateSourceInstantiateCount': stateSourceInstantiateCount,
