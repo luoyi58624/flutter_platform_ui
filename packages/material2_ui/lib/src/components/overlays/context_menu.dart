@@ -1,4 +1,5 @@
 import 'package:base_ui/base_ui.dart' as base;
+import 'package:core_widgets/core_widgets.dart' show PopupTransition;
 
 import '../../theme/icons.dart';
 import 'menu_style.dart';
@@ -22,7 +23,7 @@ class ContextMenu extends base.ContextMenu {
     base.MenuItemStyleBuilder? itemStyleBuilder,
     Object? backIcon,
     base.MenuStyle? style,
-    base.PopupTransition? transition,
+    PopupTransition? transition,
     required super.child,
   }) : super(
          itemStyleBuilder: itemStyleBuilder ?? MaterialMenuStyle.itemStyle,
@@ -52,7 +53,7 @@ class PopupMenu extends base.PopupMenu {
     super.getMenus,
     super.hoverIntent,
     base.MenuStyle? style,
-    base.PopupTransition? transition,
+    PopupTransition? transition,
     required super.child,
   }) : super(
          style: MaterialMenuStyle.resolve(style),

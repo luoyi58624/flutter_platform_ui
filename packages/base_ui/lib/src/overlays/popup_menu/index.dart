@@ -2,7 +2,6 @@ import 'package:core_widgets/core_widgets.dart' hide Animation;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle, MenuItemStyleBuilder;
-import '../popup/index.dart' show HoverIntent, Popup, PopupPlacement, PopupState, PopupTransition, PopupTrigger;
 
 /// 收到已读取的菜单数据，在不绕过空列表门禁的前提下组合品牌菜单。
 typedef PopupMenuItemsBuilder = Widget Function(BuildContext context, List<MenuItem> items);

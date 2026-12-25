@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
 
+import '../../../../flutter_widgets.dart';
+import '../../../extensions/axis.dart' show AxisDirectionExt;
+import '../../../extensions/geometry.dart' show OffsetExt;
+import '../../div/index.dart' show Div, Style, Transform;
 import '../geometry.dart' show PopupGeometry;
 import '../popup.dart' show Popup;
 
@@ -10,8 +13,9 @@ part 'connected.dart';
 part 'expand.dart';
 part 'slide.dart';
 
-/// 仅供包内层叠面板使用。自身关闭时正常反向播放；祖先关闭时定格当前布局，
-/// 由最外层的退场动画统一控制各独立浮层的透明度。
+/// 让嵌套面板跟随祖先弹窗退场的可选过渡协议。
+///
+/// 自身关闭时正常反向播放；祖先关闭时定格当前布局，由最外层的退场动画控制透明度。
 abstract interface class PopupExitFollower implements PopupTransition {
   /// 将父面板从当前位置开始的退场进度映射为透明度，初值应为 1。
   Animation<double> followExit(Animation<double> parent);

@@ -1,6 +1,6 @@
+import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
 import '../div/support/el_test_app.dart';
 
 void main() {

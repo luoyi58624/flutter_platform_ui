@@ -9,8 +9,6 @@ import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
 import '../../primitives/divider/index.dart' show Divider;
-import '../popup/index.dart' show HoverIntent, Popup, PopupDismiss, PopupGeometry, PopupState, PopupTransition;
-import '../popup/transition/index.dart' show PopupExitFollower;
 import 'item.dart';
 import 'style.dart';
 

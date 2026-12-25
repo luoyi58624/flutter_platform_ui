@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:base_ui/base_ui.dart' as base;
+import 'package:core_widgets/core_widgets.dart' as core;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart' as material;
 
 Iterable<File> _sources(String path) =>
     Directory(path)
@@ -22,6 +25,16 @@ void main() {
     'example' => 'example',
     _ => 'packages/$name',
   };
+
+  test('Base 兼容入口和 Material 成品入口复用 Core 的同一套 Popup 类型', () {
+    expect((base.Popup, base.PopupState, base.PopupTransition), (core.Popup, core.PopupState, core.PopupTransition));
+    expect(
+      (material.Popup, material.PopupState, material.PopupTransition),
+      (core.Popup, core.PopupState, core.PopupTransition),
+    );
+    expect(material.PopupBubble, base.PopupBubble);
+    expect(material.OverlayTransition, base.OverlayTransition);
+  });
 
   test('工程名唯一，pubspec 的本地依赖只指向当前工作区的下层', () {
     for (final MapEntry(key: name, value: allowed) in graph.entries) {

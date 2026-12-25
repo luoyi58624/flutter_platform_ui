@@ -1,6 +1,6 @@
 # Popup
 
-从 `package:base_ui/base_ui.dart` 导入 `Popup`、`PopupState`、`PopupTransition`、`PopupPlacement`、`PopupGeometry`、`PopupTrigger`、`PopupDismiss`、`HoverIntent`、`LongPressIntent`。
+从 `package:core_widgets/core_widgets.dart` 导入 `Popup`、`PopupState`、`PopupTransition`、`PopupPlacement`、`PopupGeometry`、`PopupTrigger`、`PopupDismiss`、`HoverIntent`、`LongPressIntent`。仅使用浮层不需要安装 Base 或品牌包。
 
 ## 统一内容与操作入口
 
@@ -145,10 +145,8 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 
 ## 公共辅助能力
 
-- arrow.dart：PopupBubble，内部读取布局结果绘制箭头，不向后代暴露定位 API。
 - hover_intent.dart：HoverIntent 与独立的悬停意图状态机。
 - long_press_intent.dart 提供 LongPressIntent，长按识别由 Event 负责。
-- transition/：PopupTransition 与各个内置实现。
-- overlay_transition.dart：模态、提示服务已有的共享动画，不参与 Popup 生命周期。
+- transition/：PopupTransition 与各个内置实现。嵌套面板的自定义过渡可实现 `PopupExitFollower`，在祖先关闭时跟随其退场进度淡出。
 
-参见[弹窗测试](../../../../test/src/cores/popup/)和[菜单测试](../../../../test/src/cores/menu/)。
+参见[弹窗测试](../../../../test/src/cores/popup/)。带箭头的 `PopupBubble` 和提示服务的 `OverlayTransition` 由 [Base](../../../../../base_ui/README.md) 提供。

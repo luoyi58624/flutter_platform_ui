@@ -3,7 +3,7 @@ import 'dart:async' show Completer, Timer, scheduleMicrotask;
 import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/widgets.dart' as flutter show IgnorePointer;
 
-import '../popup/overlay_transition.dart' show OverlayTransitions;
+import '../overlay_transition.dart' show OverlayTransitions;
 
 /// 非模态通知内容，可用 OverlayTransition 声明进退场，不需要管理 OverlayEntry。
 typedef NoticeBuilder = Widget Function(BuildContext context, NoticeController notice);

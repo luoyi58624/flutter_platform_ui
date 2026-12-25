@@ -15,8 +15,8 @@
 
 | 层 | 服务对象 | 负责 | 不负责 |
 | --- | --- | --- | --- |
-| `core_widgets` | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、选择、编辑、文本与图像参与、选区协议 | 按钮、表单、弹窗、菜单、品牌配色和平台外观 |
-| `base_ui` | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、Popup、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
+| `core_widgets` | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、Popup 浮层、选择、编辑、文本与图像参与、选区协议 | 按钮、表单、对话框、菜单、品牌配色和平台外观 |
+| `base_ui` | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
 | `material2_ui` | 使用组件的应用开发者 | 成品组件、主题、图标、交互外观、四项选区反馈、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
@@ -69,7 +69,7 @@ flowchart TD
 
 | 入口 | 目标公开面 | 限制 |
 | --- | --- | --- |
-| `package:core_widgets/core_widgets.dart` | 经过筛选的视图、事件、样式、滚动、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
+| `package:core_widgets/core_widgets.dart` | 经过筛选的视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:base_ui/base_ui.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
@@ -96,7 +96,7 @@ flowchart LR
 | 组合 | 决定 |
 | --- | --- |
 | `Editable` / `Input` | 文本编辑引擎进 Core；值绑定、校验、输入控件进 Base；输入框外观进 Material。不能为留住 Editable 的目录而公开渲染树私有实现。 |
-| `Popup` / 选区浮层 | 通用弹窗在 Base。Core 只负责选区的浮层挂载、命中关系和锚点计算；不复刻一套通用 Popup。 |
+| `Popup` / 选区浮层 | Core 提供无外观的 Popup；选区保留独立宿主，两者共享 ViewportBounds。Base 继续转导原 Popup API，并提供气泡面板和通知过渡。 |
 | `ContextMenu` / 选区右键菜单 | 通用触发器和菜单行为在 Base；将选区命令映射成菜单项、决定样式和过渡的是 Material。 |
 | `FloatingToolbar` / 句柄 / 放大镜 | 具体成品全部在 Material。Core 只保留几何契约、拖动和采样计算；不保留平台画笔或品牌默认值。 |
 | `Progress` / 下拉刷新 | Progress 在 Base；刷新状态机和显式 `Refresher` 契约在 Core；平台刷新器与主题色在 Material。 |
@@ -104,7 +104,7 @@ flowchart LR
 
 ## 5. 开工前决策
 
-- **本轮已给定**：三层职责、Menu/Popup 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
+- **本轮已给定**：三层职责、Popup 归 Core、Menu 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
 - **本计划推荐**：Editable、Image、PageView 随内核；Preview、Progress、ModelValue 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
 - **发布前确认**：外部消费者和发布策略尚未核查。当前按仓库内直接切换执行，不发布兼容包。
 - **本轮非目标**：重写 Div、选区或滚动物理算法；重做样式 DSL；追求所有平台视觉一致；同时完成全部 Material 外观。第一批功能以[迁移计划](migration.md)中的垂直样例为准。

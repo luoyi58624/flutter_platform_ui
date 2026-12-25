@@ -5,7 +5,6 @@ import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyE
 
 import '../../primitives/button/index.dart' show Button;
 import '../menu/index.dart';
-import '../popup/index.dart';
 
 part 'keyboard.dart';
 

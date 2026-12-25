@@ -1,8 +1,7 @@
+import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/ui.dart';
 
 const panel = ValueKey('panel');
 const target = ValueKey('target');

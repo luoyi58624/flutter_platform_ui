@@ -1,4 +1,3 @@
-import 'package:base_ui/base_ui.dart';
 import 'package:core_widgets/core_widgets.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
 

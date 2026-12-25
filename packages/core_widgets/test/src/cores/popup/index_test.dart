@@ -1,8 +1,8 @@
+import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
 import '../div/support/el_test_app.dart';
 
 const panel = ValueKey('popup-panel');

@@ -42,6 +42,7 @@ packages/core_widgets/lib/
         │   ├── two_axis/               # 对外提供稳定双轴布局能力
         │   └── refresh/                # Refresher、快照、触发与回弹，不含指示器皮肤
         ├── page_view/                  # 分页和滚动链协作
+        ├── popup/                      # 元素与指针锚定、翻转、触发、嵌套关闭及过渡协议
         ├── selection/
         │   ├── core/                   # 会话、参与者、边界、自动滚动、浮层宿主
         │   ├── feedback/               # 全局配置、菜单状态、句柄/镜框协议与定位
@@ -106,7 +107,8 @@ packages/base_ui/lib/
     │   ├── select/
     │   └── picker/                     # Picker、PickerField、日期/时间与会话
     ├── overlays/
-    │   ├── popup/                      # 锚定、翻转、关闭、HoverIntent、过渡接口
+    │   ├── popup_bubble.dart           # 气泡轮廓、箭头与阴影
+    │   ├── overlay_transition.dart     # 提示服务的动画登记与退场
     │   ├── menu/                       # Menu、MenuItem、Shortcut、子菜单及行插槽
     │   ├── {context_menu,popup_menu,dropdown,menu_bar}/
     │   ├── {tooltip,dialog,drawer,notice}/
@@ -123,7 +125,7 @@ packages/base_ui/lib/
 
 ```mermaid
 flowchart BT
-  Menu["Menu / MenuItem / Shortcut"] --> Popup["Popup"]
+  Menu["Menu / MenuItem / Shortcut"] --> Popup["Core.Popup"]
   Context["ContextMenu / PopupMenu / MenuBar"] --> Menu
   Context --> Popup
   Overlay["Dropdown / Tooltip / Select"] --> Popup
@@ -144,7 +146,7 @@ flowchart BT
 | --- | --- | --- |
 | Button、Card、Divider | 约束、事件、禁用、语义和子内容 | `style`、内容、显式颜色、装饰；Card 不再写品牌背景 Token |
 | Form、Input、分组 | 表单注册、校验、受控值、焦点与编辑同步 | 标签、错误、辅助区、边框、状态 Builder |
-| Popup | 锚点、可用视口、翻转、关闭原因、焦点返还、子层关系 | transition、面板、箭头、阴影；不自动读取任何菜单配置 |
+| PopupBubble | 按 Core.Popup 的定位结果绘制面板与箭头 | 圆角、颜色、箭头、阴影 |
 | Menu、ContextMenu | 桌面键盘与子菜单、触屏滑选、命令分发、禁用和快捷键 | `style`、`itemBuilder`、`itemStyleBuilder`、返回/子菜单图标、过渡；传到子菜单 |
 | Dropdown、Tooltip、Drawer、Dialog | 触发策略、遮罩、关闭、导航、可达性 | 内容、图标、颜色、尺寸、动画；删除对全局过渡预设的隐式依赖 |
 | Table、Tree、Select、Tag、导航栏 | 布局、排序、展开、选择、关闭和导航 | 排序、展开、选中、清除、返回等插槽；无图标时保留可操作目标与语义 |
@@ -190,7 +192,8 @@ flowchart LR
   Cmd --> System["分享、链接、ProcessText"]
   Right --> UIMenu["Material 通用菜单外观"]
   Floating --> UIMenu
-  UIMenu --> Base["Base.Menu / Popup（按需）"]
+  UIMenu --> Base["Base.Menu"]
+  Base --> Popup["Core.Popup"]
   Components["Material 成品控件"] --> Atoms["Base 基础组件"]
   Refresh["平台刷新器"] --> Progress["Base.Progress"]
   Lens --> Contract["Core 的几何和绘制契约"]
@@ -218,7 +221,7 @@ flowchart LR
 | `K/src/cores/icon/` | 3 | Core 留 Icon/加载器；`platform_icon.dart` 拆出 part 到 Material theme/icons |
 | `K/src/cores/magnifier/` | 2 | Core 留抽象尺寸与 build；独立组件、平台工厂及画笔进 Material |
 | `K/src/cores/menu/` | 16 | Base overlays/menu；`appearance/` 按行为/视觉拆分，品牌部分进 Material |
-| `K/src/cores/popup/` | 16 | Base overlays/popup；抽离通用视口计算，品牌曲线与装饰上移 |
+| `K/src/cores/popup/` | 16 | Core popup；气泡与提示服务过渡归 Base overlays，品牌默认动效归 Material |
 | `K/src/cores/progress/` | 1 | Base primitives/progress；先解决内部 painter 依赖 |
 | `K/src/cores/scroll/` | 30 | Core 原位；refresh/android.dart、ios.dart 上移 Material，双轴能力收口 |
 | `K/src/cores/selection/` | 35 | Core 原位；拆出菜单、绘制契约与品牌命令，见[协议](selection.md) |

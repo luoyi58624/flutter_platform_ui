@@ -17,7 +17,7 @@ void main() {
 ```
 
 - `Material2Root` 用普通 Div 提供基础色和局部变量，支持 `theme` 与 `style`，不会注册组件。
-- Button、Card、Input、ContextMenu、PopupMenu、Dropdown、Scroll 复用下层行为并设置默认值。Form、Popup、Menu 和其他不需要第二套状态机的控件从基础包按名称转导。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
+- Button、Card、Input、ContextMenu、PopupMenu、Dropdown、Scroll 复用下层行为并设置默认值。Popup 从 Core 转导，Form、Menu 等从 Base 转导。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
 - `Material2Ui.install()` 只填尚未设置的四项选区实现。安装后可置空个别回调；重复安装不会覆盖。`uninstall()` 仅移除仍由本包提供的默认实现。
 - `MaterialSelectionMenus.items(context, state)` 提供标准命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - `MaterialSelectionHandleStyle.android/ios` 与 `MaterialMagnifierStyle.android/ios` 提供平台外观。`Scroll` 的显式刷新器优先于平台默认值。

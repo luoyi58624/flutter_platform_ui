@@ -1,4 +1,4 @@
-import 'package:base_ui/src/overlays/popup/overlay_transition.dart';
+import 'package:base_ui/src/overlays/overlay_transition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/ui.dart';

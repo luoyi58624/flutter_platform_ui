@@ -1,7 +1,6 @@
 import 'dart:async' show Timer;
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart';
@@ -9,6 +8,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../../flutter_widgets.dart';
+import '../../extensions/axis.dart' show AxisDirectionExt;
+import '../../extensions/geometry.dart' show OffsetExt;
+import '../../foundation/haptics.dart' show TouchHaptics;
+import '../div/index.dart'
+    show Div, Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style;
+import '../selection/index.dart' show SelectionBarrier;
 import 'geometry.dart' show PopupGeometry;
 import 'hover_intent.dart' show HoverIntent, HoverIntentMachine;
 import 'long_press_intent.dart' show LongPressIntent;

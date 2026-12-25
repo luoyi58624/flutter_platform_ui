@@ -5,8 +5,8 @@ Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不
 | 用途 | 导入 | 主要内容 |
 | --- | --- | --- |
 | 应用开发 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | 成品入口、主题、平台图标、菜单过渡、四项选区反馈和刷新器 |
-| 实现另一套设计 | [`package:base_ui/base_ui.dart`](packages/base_ui/README.md) | Button、Card、Form、Input、Menu、Popup、导航和数据控件 |
-| 自定义绘制和交互 | [`package:core_widgets/core_widgets.dart`](packages/core_widgets/README.md) | Div、事件、布局、Scroll、Text、Image、Editable 和选区协议 |
+| 实现另一套设计 | [`package:base_ui/base_ui.dart`](packages/base_ui/README.md) | Button、Card、Form、Input、Menu、PopupBubble、导航和数据控件 |
+| 自定义绘制和交互 | [`package:core_widgets/core_widgets.dart`](packages/core_widgets/README.md) | Div、事件、布局、Scroll、Popup、Text、Image、Editable 和选区协议 |
 
 ```text
 example → material2_ui → base_ui → core_widgets

@@ -4,9 +4,6 @@ import 'package:core_widgets/core_widgets.dart' hide BoxShadow;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/painting.dart' show BoxShadow;
 
-import 'geometry.dart' show PopupGeometry;
-import 'popup.dart' show Popup;
-
 /// 气泡面板：圆角面板与指向目标的箭头合成同一条轮廓后一次填充，衔接处没有拼接缝；阴影沿同一轮廓绘制。
 ///
 /// 面板本身不再绘制背景与阴影，由气泡统一承担；未解算方位或不显示箭头时只画圆角面板。

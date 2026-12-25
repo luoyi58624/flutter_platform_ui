@@ -141,7 +141,7 @@ SelectionGlobalConfig.floatingToolbarBuilder = (context, state) {
 };
 ```
 
-`SelectionContextMenu`、`FloatingToolbar` 是目标品牌组件示意。自定义实现可直接返回底部操作面板、翻译卡片等，不使用 `SelectionMenuPositioned`。不要把整个全屏区域纳入正文点击组，只有实际可交互内容属于该组；空白处按菜单策略允许正文点击或执行关闭，不留透明热区。若更多菜单使用 Base.Popup，新子层须继承点击组、主题和关闭关系，不能抢走编辑器焦点。
+`SelectionContextMenu`、`FloatingToolbar` 是目标品牌组件示意。自定义实现可直接返回底部操作面板、翻译卡片等，不使用 `SelectionMenuPositioned`。不要把整个全屏区域纳入正文点击组，只有实际可交互内容属于该组；空白处按菜单策略允许正文点击或执行关闭，不留透明热区。若更多菜单使用 Core.Popup，新子层须继承点击组、主题和关闭关系，不能抢走编辑器焦点。
 
 | 内核负责 | 顶层负责 |
 | --- | --- |
@@ -181,7 +181,7 @@ stateDiagram-v2
 | `docs/index.dart`、`core/host.dart` 的 `SelectionFeedback.components` | 保留起手根 context 和局部开关，移除整份组件预设，保留嵌套来源切换 |
 | `core/host.dart` 的 `GlobalKey<PopupState>`、`ContextMenu` | 改为请求驱动的选区浮层；同步菜单开关、焦点组、原生菜单和关闭 |
 | `core/toolbar.dart` 的 `_Commands`、`labels` | 有效性和安全动作留 Core；菜单项、快捷键、扩展命令进 Material |
-| `core/toolbar.dart`、`core/overlay.dart` 引用 `PopupGeometry.viewport` | 仅抽取安全区和键盘计算，Base.Popup 同样使用公开纯函数或值类型，Popup 翻转状态留 Base |
+| `core/toolbar.dart`、`core/overlay.dart` 引用 `PopupGeometry.viewport` | 选区与 Core.Popup 共享 ViewportBounds 的安全区和键盘计算，翻转状态仅由 Popup 持有 |
 | `core/overlay.dart` 直接构造 Magnifier | 根据 style.size 先布局，再用 style.build 构建内容；不依赖具体 Widget |
 | `../floating_toolbar/index.dart` 依赖 `MobileActionStyle` | 自有视觉共享常量放 Material；需要的中性菜单能力由 Base 公共入口提供 |
 

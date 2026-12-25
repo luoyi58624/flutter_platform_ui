@@ -1,7 +1,7 @@
+import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
 import '../div/support/el_test_app.dart';
 
 /// 两个同级指针弹窗，其中一个隔着普通弹窗；第一项还可以打开下一层。

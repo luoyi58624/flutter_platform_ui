@@ -45,7 +45,8 @@ export 'src/data/preview/index.dart' show Preview, PreviewController;
 export 'src/navigation/scaffold/index.dart' show Scaffold, ScaffoldScope, ScaffoldState;
 export 'src/overlays/context_menu/index.dart' show ContextMenu;
 export 'src/overlays/menu/index.dart';
-export 'src/overlays/popup/index.dart';
+export 'src/overlays/overlay_transition.dart' show OverlayTransition;
+export 'src/overlays/popup_bubble.dart' show PopupBubble;
 export 'src/primitives/button/index.dart' show Button;
 export 'src/primitives/card/index.dart' show Card;
 export 'src/primitives/divider/index.dart' show Divider;
@@ -54,3 +55,17 @@ export 'src/primitives/badge/index.dart' show Badge;
 export 'src/primitives/loading/index.dart' show LoadingWidget;
 export 'src/primitives/skeleton/index.dart' show Skeleton;
 export 'src/primitives/watermark/index.dart' show Watermark;
+
+// 保留原有浮层入口，兼容只导入 base_ui 的调用方。
+export 'package:core_widgets/core_widgets.dart'
+    show
+        HoverIntent,
+        HoverIntentMachine,
+        LongPressIntent,
+        Popup,
+        PopupDismiss,
+        PopupGeometry,
+        PopupPlacement,
+        PopupState,
+        PopupTransition,
+        PopupTrigger;

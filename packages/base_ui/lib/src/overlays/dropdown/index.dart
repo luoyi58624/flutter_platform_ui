@@ -1,7 +1,5 @@
 import 'package:core_widgets/core_widgets.dart';
 
-import '../popup/index.dart' show Popup, PopupPlacement, PopupState, PopupTransition, PopupTrigger;
-
 /// 附着在输入框、选择器或按钮上的下拉面板，不管理选项和选中值。
 ///
 /// 点击面板内的按钮不会自动关闭下拉，也不会打断输入。选中候选项后可在 [builder]

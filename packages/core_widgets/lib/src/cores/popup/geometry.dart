@@ -1,4 +1,5 @@
-import 'package:core_widgets/core_widgets.dart';
+import '../../../flutter_widgets.dart';
+import '../../foundation/viewport_bounds.dart' show ViewportBounds;
 
 /// 弹窗在根 Overlay 中的最终定位，布局、气泡和动画共享同一份结果。
 @immutable

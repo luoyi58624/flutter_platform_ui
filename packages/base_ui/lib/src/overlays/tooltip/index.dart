@@ -1,7 +1,7 @@
 import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/widgets.dart' as flutter show Animation, Semantics;
 
-import '../popup/index.dart' show Popup, PopupBubble, PopupPlacement, PopupState, PopupTransition, PopupTrigger;
+import '../popup_bubble.dart' show PopupBubble;
 
 /// 悬停或长按 [child] 显示提示，默认在目标上方，空间不足时自动翻转。
 class const Tooltip({

@@ -18,6 +18,7 @@
 
 ### 与原方案的差异和后续验证
 
+- **后续调整**：P1e、P4 记录的是首次拆包。此后 Popup 内核及其测试归入 Core，Base 兼容转导原有类型，保留 PopupBubble 和 OverlayTransition。菜单通过 Core 公开的 PopupExitFollower 跟随祖先退场。
 - 根 `lib/` 已清空，`test/` 保留跨包回归。三包与 example 使用相对 path，不依赖根包反向转导。仓库外消费者没有扫描，未发布兼容包。
 - Core 的 `testing.dart` 只白名单导出跨包回归需要的类型，不由生产入口转导。`test/imports_test.dart` 检查本地依赖、入口、条件导入、part 以及品牌反向依赖。
 - Base 通过实例入参定制。Button、ContextMenu 等有多实例隔离测试，未对每个家族额外建立双实例矩阵。菜单行实际参数为 `itemBuilder` 和 `itemStyleBuilder`。
@@ -164,7 +165,8 @@ flowchart TD
 | `test/src/cores/div`、`scroll`、`stack`、`page_view`、`icon`、`base/text_test.dart` | Core | 样式失效、键盘焦点、语义、嵌套拖动、虚拟化、行内内容；刷新平台皮肤测试另归 Material |
 | `test/src/cores/selection/core`、`docs`、`box`、`editable` | Core + Material 分拆 | Core 用测试替身验证协议；真实画笔、命令和外观在 Material 测。保留旧的来源切换、权限和时序断言 |
 | `test/src/cores/magnifier`、`selection_handle`、`floating_toolbar`、`scroll/refresh/{android,ios}_test.dart` | Material | 独立组件、尺寸、平台差异、超长工具条收纳、动画和主题色 |
-| `test/src/cores/base` 其余、`form`、`model_value`、`menu`、`popup`、`layout`、`preview`、`progress`、`test/src/base_widgets` | Base；品牌相关另测 | 键盘、禁用、弹层返回、触屏滑选、表单、响应式、数据控件行为 |
+| `test/src/cores/popup` | Core；气泡与提示服务过渡归 Base | 锚点与指针定位、首次布局、触发、弹层返回和嵌套退场 |
+| `test/src/cores/base` 其余、`form`、`model_value`、`menu`、`layout`、`preview`、`progress`、`test/src/base_widgets` | Base；品牌相关另测 | 键盘、禁用、触屏滑选、表单、响应式、数据控件行为 |
 | `test/src/commons`、`extensions`、`widgets`、`support` | 随被测 API 分散 | 共享夹具不跨包引用私有实现；ChildSizeBuilder 进入 Core，展示组件进 Base |
 | `test/src/components/provider_test.dart`、`test/imports_test.dart` | 新三层边界与 Material 安装测试 | 迁移原主题/嵌套语义，替换旧目录假设，保留同名冲突检查 |
 | `example/test` | example | 仅用户侧入口启动、页面跳转、编辑与选区、表单交互、大文本样例 |

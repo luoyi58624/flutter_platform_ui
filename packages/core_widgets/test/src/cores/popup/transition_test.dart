@@ -1,7 +1,7 @@
+import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/animation.dart' as flutter show Animation;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
 import '../div/support/el_test_app.dart';
 
 class _Probe extends PopupTransition {

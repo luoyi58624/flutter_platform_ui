@@ -1,7 +1,6 @@
 import 'package:core_widgets/core_widgets.dart' hide Animation;
 
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle, MenuItemBuilder, MenuItemStyleBuilder;
-import '../popup/index.dart' show HoverIntent, Popup, PopupState, PopupTransition, PopupTrigger;
 
 /// 跟随指针位置打开的菜单，默认响应鼠标右键、触屏或触控笔长按。
 class const ContextMenu({

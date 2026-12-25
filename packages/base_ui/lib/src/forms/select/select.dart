@@ -5,7 +5,6 @@ import 'package:core_widgets/core_widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 
-import '../../overlays/popup/index.dart';
 import '../../primitives/button/index.dart' show Button;
 import '../checkbox/index.dart';
 import '../form/index.dart';
