@@ -15,7 +15,7 @@ export 'src/overlays/dialog/actions.dart'
 export 'src/overlays/dialog/dialog.dart' show Dialog;
 export 'src/overlays/drawer/index.dart';
 export 'src/overlays/dropdown/index.dart' show Dropdown;
-export 'src/primitives/group_box/index.dart' show GroupBox;
+export 'src/basic/group_box/index.dart' show GroupBox;
 export 'src/forms/input/index.dart';
 export 'src/navigation/layout/index.dart' show AppBar, BackButtonBuilder, BottomTabBar, BottomTabBarItem;
 export 'src/data/list_tile/index.dart' show ListGroup, ListTile;
@@ -32,7 +32,7 @@ export 'src/forms/slider/index.dart';
 export 'src/forms/switch/index.dart' show Switch, SwitchBuilder;
 export 'src/data/table/index.dart';
 export 'src/navigation/tabs/tabs.dart' show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder;
-export 'src/primitives/tag/index.dart';
+export 'src/basic/tag/index.dart';
 export 'src/overlays/tooltip/index.dart' show Tooltip;
 export 'src/data/tree/index.dart';
 
@@ -46,13 +46,13 @@ export 'src/overlays/context_menu/index.dart' show ContextMenu;
 export 'src/overlays/menu/index.dart';
 export 'src/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/overlays/popup_bubble.dart' show PopupBubble;
-export 'src/primitives/card/index.dart' show Card;
-export 'src/primitives/divider/index.dart' show Divider;
-export 'src/primitives/progress/index.dart' show Progress, ProgressMotion, ProgressShape, ProgressValue;
-export 'src/primitives/badge/index.dart' show Badge;
-export 'src/primitives/loading/index.dart' show LoadingWidget;
-export 'src/primitives/skeleton/index.dart' show Skeleton;
-export 'src/primitives/watermark/index.dart' show Watermark;
+export 'src/basic/card/index.dart' show Card;
+export 'src/basic/divider/index.dart' show Divider;
+export 'src/basic/progress/index.dart' show Progress, ProgressMotion, ProgressShape, ProgressValue;
+export 'src/basic/badge/index.dart' show Badge;
+export 'src/basic/loading/index.dart' show LoadingWidget;
+export 'src/basic/skeleton/index.dart' show Skeleton;
+export 'src/basic/watermark/index.dart' show Watermark;
 
 // 保留按钮、双向绑定和浮层入口，兼容只导入 base_ui 的调用方。
 export 'package:core_widgets/widgets.dart' show Button, ModelValue, ModelValueMixin, ModelValueType;

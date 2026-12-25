@@ -22,7 +22,7 @@ class SaveButton extends StatelessWidget {
 
 | 目录 | 职责 |
 | --- | --- |
-| `primitives` | Card、Divider、Progress、Tag、Badge、Skeleton 等 |
+| `basic` | Card、Divider、Progress、Tag、Badge、Skeleton 等 |
 | `forms` | [Form](lib/src/forms/form/README.md)、Input、Select、Picker、Slider、开关和选择组 |
 | `overlays` | PopupBubble、OverlayTransition、Menu、ContextMenu、Dropdown、弹窗和通知 |
 | `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |

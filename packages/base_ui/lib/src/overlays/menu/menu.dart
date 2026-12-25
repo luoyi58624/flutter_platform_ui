@@ -8,7 +8,7 @@ import 'package:flutter/gestures.dart' show GestureBinding, PointerEvent, Pointe
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../primitives/divider/index.dart' show Divider;
+import '../../basic/divider/index.dart' show Divider;
 import 'item.dart';
 import 'style.dart';
 

@@ -98,7 +98,7 @@ packages/base_ui/lib/
     │   ├── models/{label,option}.dart
     │   ├── toggle.dart                 # 复用的布尔值状态，内部
     │   └── style_extensions.dart       # 显式按压、加载动效工具
-    ├── primitives/
+    ├── basic/
     │   ├── {card,divider,group_box}/
     │   ├── {badge,tag,progress,loading}/
     │   └── {skeleton,watermark}/
@@ -168,7 +168,7 @@ packages/material2_ui/lib/
     │   ├── {theme,variants,density}.dart
     │   └── icons/                      # 品牌图标映射和资源
     ├── components/
-    │   ├── primitives/                 # Button、Card、Tag、Progress 等成品
+    │   ├── basic/                 # Button、Card、Tag、Progress 等成品
     │   ├── forms/                      # Form、Input、选择与校验外观
     │   ├── overlays/                   # 通用 Popup、Menu、ContextMenu、Dialog 等外观
     │   ├── navigation/                 # Scaffold、AppBar、Tabs 等
@@ -213,7 +213,7 @@ flowchart LR
 | `K/flutter_widgets.dart` | 1 | Core 保留，统一修正旧 `official_widgets.dart` 引用 |
 | `K/src/extensions/` | 4 | Core；`color.dart` 的 el_dart 直接依赖要声明或移除 |
 | `K/src/base/context_menu.dart` | 1 | Base overlays/context_menu；移出预设查找与品牌动画 |
-| `K/src/base/divider.dart` | 1 | Base primitives/divider；替换 Token 默认色 |
+| `K/src/base/divider.dart` | 1 | Base basic/divider；替换 Token 默认色 |
 | `K/src/base/model_value.dart` | 1 | Core widgets/model_value.dart；和表单、输入共用 |
 | `K/src/base/text.dart` | 1 | Core widgets/text.dart；保留文本引擎适配 |
 | `K/src/base/touch_action.dart` | 1 | Core widgets/touch_action.dart；公开必要的 Scope |
@@ -224,7 +224,7 @@ flowchart LR
 | `K/src/cores/magnifier/` | 2 | Core 留抽象尺寸与 build；独立组件、平台工厂及画笔进 Material |
 | `K/src/cores/menu/` | 16 | Base overlays/menu；`appearance/` 按行为/视觉拆分，品牌部分进 Material |
 | `K/src/cores/popup/` | 16 | Core popup；气泡与提示服务过渡归 Base overlays，品牌默认动效归 Material |
-| `K/src/cores/progress/` | 1 | Base primitives/progress；先解决内部 painter 依赖 |
+| `K/src/cores/progress/` | 1 | Base basic/progress；先解决内部 painter 依赖 |
 | `K/src/cores/scroll/` | 30 | Core 原位；refresh/android.dart、ios.dart 上移 Material，双轴能力收口 |
 | `K/src/cores/selection/` | 35 | Core 原位；拆出菜单、绘制契约与品牌命令，见[协议](selection.md) |
 | `K/src/cores/selection_handle/` | 2 | Core 留方向、规格和抽象样式；独立组件及绘制进 Material |
@@ -235,7 +235,7 @@ flowchart LR
 | `R/src/commons/models/` | 2 | Base foundation/models；LabelModel、Option |
 | `R/src/components/` | 3 | 取消 Components/ComponentProvider；ThemeType、LevelType、ComponentVariant、Tokens 与颜色表移入 Material |
 | `R/src/cores/index.dart` | 1 | 用各包白名单替代，不照抄旧聚合出口 |
-| `R/src/cores/base/` | 2 | Core widgets/button.dart、Base primitives/card |
+| `R/src/cores/base/` | 2 | Core widgets/button.dart、Base basic/card |
 | `R/src/cores/editable/` | 26 | Core cores/editable；整个库及各 part、生成文件一起迁 |
 | `R/src/cores/image/` | 7 | Core cores/image；保留 IO/stub 条件分支 |
 | `R/src/cores/layout/` | 1 | Base navigation/scaffold |
@@ -249,7 +249,7 @@ flowchart LR
 | `R/src/base_widgets/dialog/` | 2 | Base overlays/dialog，含 actions |
 | `R/src/base_widgets/drawer/` | 5 | Base overlays/drawer，含交互和路由 |
 | `R/src/base_widgets/dropdown.dart` | 1 | Base overlays/dropdown |
-| `R/src/base_widgets/group_box.dart` | 1 | Base primitives/group_box |
+| `R/src/base_widgets/group_box.dart` | 1 | Base basic/group_box |
 | `R/src/base_widgets/input/` | 4 | Base forms/input，含数字输入 |
 | `R/src/base_widgets/layout/` | 3 | Base navigation/app_bar、bottom_tab_bar；先处理共享 part |
 | `R/src/base_widgets/list_tile/` | 3 | Base data/list_tile，含分组 |
@@ -264,7 +264,7 @@ flowchart LR
 | `R/src/base_widgets/switch.dart` | 1 | Base forms/switch |
 | `R/src/base_widgets/table/` | 14 | Base data/table；存储依赖和生成代码随库迁移 |
 | `R/src/base_widgets/tabs/` | 2 | Base navigation/tabs |
-| `R/src/base_widgets/tag/` | 3 | Base primitives/tag，含 TagGroup |
+| `R/src/base_widgets/tag/` | 3 | Base basic/tag，含 TagGroup |
 | `R/src/base_widgets/toggle.dart` | 1 | Base foundation/toggle，内部状态复用 |
 | `R/src/base_widgets/tooltip.dart` | 1 | Base overlays/tooltip |
 | `R/src/base_widgets/tree/` | 8 | Base data/tree；使用稳定双轴入口 |
