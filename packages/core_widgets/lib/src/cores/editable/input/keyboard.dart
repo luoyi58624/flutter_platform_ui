@@ -2,7 +2,7 @@ part of '../view.dart';
 
 typedef _Boundary = TextPosition Function(TextPosition position, bool forward);
 
-/// 键盘交互：内核自己的按键表和各编辑动作，不经过官方快捷键与动作表。
+/// 键盘交互：标准命令复用 [Shortcut]，编辑器自行处理光标导航、连续删除和输入法。
 ///
 /// 修饰键按平台取：苹果系用 Command 作命令键、Option 按词、Command 加方向到行首尾和文首尾；
 /// 其他平台用 Ctrl 作命令键并按词，Home 和 End 到行首尾。
@@ -36,11 +36,12 @@ extension _Keyboard on EditableState {
       }
       return KeyEventResult.handled;
     }
-    return _runKey(key) ? KeyEventResult.handled : KeyEventResult.ignored;
+    return _runKey(event) ? KeyEventResult.handled : KeyEventResult.ignored;
   }
 
   /// 处理一次按下或重复的按键，返回是否已消费。
-  bool _runKey(LogicalKeyboardKey key) {
+  bool _runKey(KeyEvent event) {
+    final key = event.logicalKey;
     final keyboard = HardwareKeyboard.instance;
     final shift = keyboard.isShiftPressed;
     final ctrl = keyboard.isControlPressed, alt = keyboard.isAltPressed, meta = keyboard.isMetaPressed;
@@ -99,23 +100,40 @@ extension _Keyboard on EditableState {
         }
       case LogicalKeyboardKey.insert when !apple && (command || plain && shift):
         shift ? _paste() : _copy(cut: false);
-      case LogicalKeyboardKey.keyA when command && !shift:
-        if (_interactive) _buffer.selectAll();
-      case LogicalKeyboardKey.keyC when command && !shift:
-        _copy(cut: false);
-      case LogicalKeyboardKey.keyX when command && !shift:
-        _copy(cut: true);
-      case LogicalKeyboardKey.keyV when command:
-        _paste();
-      case LogicalKeyboardKey.keyZ when command:
-        if (!readOnly) shift ? _buffer.redo() : _buffer.undo();
-      case LogicalKeyboardKey.keyY when command && !shift && !apple:
-        if (!readOnly) _buffer.redo();
       default:
-        return false;
+        return _runShortcut(event);
     }
     return true;
   }
+
+  /// 按平台匹配标准命令。额外支持的粘贴、重做组合只在编辑器内有效，
+  /// 不改变菜单展示的主快捷键，也不抢占外层的其他组合键。
+  bool _runShortcut(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
+    if (Shortcut.selectAll.matches(event)) {
+      if (_interactive) _buffer.selectAll();
+    } else if (Shortcut.copy.matches(event)) {
+      _copy(cut: false);
+    } else if (Shortcut.cut.matches(event)) {
+      _copy(cut: true);
+    } else if (Shortcut.paste.matches(event) || const Shortcut(.keyV, primary: true, shift: true).matches(event)) {
+      _paste();
+    } else if (Shortcut.undo.matches(event)) {
+      if (!readOnly) _buffer.undo();
+    } else if (Shortcut.redo.matches(event) || _alternateRedo?.matches(event) == true) {
+      if (!readOnly) _buffer.redo();
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /// 非 Apple 编辑器在平台主组合之外，同时兼容 Ctrl+Y 和 Ctrl+Shift+Z。
+  Shortcut? get _alternateRedo => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.iOS => null,
+    TargetPlatform.windows => const Shortcut(.keyZ, control: true, shift: true),
+    _ => const Shortcut(.keyY, control: true),
+  };
 
   /// macOS 把没被消费的 Ctrl 组合键换成标准 selector 经输入通道送回，这里接住常用的几个。
   void _runSelector(String name) {

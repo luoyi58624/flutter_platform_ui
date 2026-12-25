@@ -362,8 +362,7 @@ class RenderSelectionView extends RenderProxyBox
   void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) => _dispatcher.handleEvent(event, entry);
 
   // 嵌套根的内容归外层，自己只保留键盘作用域。
-  Event get _events =>
-      _host != null ? const Event() : session.events.copyWith(onKeyDown: _keyDown, onKeyRepeat: _keyDown);
+  Event get _events => _host != null ? const Event() : session.events.copyWith(onKeyDown: _keyDown);
 
   RenderObject? _hitSource(Offset global) {
     if (!attached || !hasSize) return null;
@@ -422,13 +421,11 @@ class RenderSelectionView extends RenderProxyBox
     return false;
   }
 
-  KeyEventResult handleRootKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return KeyEventResult.ignored;
-    return _handleKey(event.logicalKey) ? KeyEventResult.handled : KeyEventResult.ignored;
-  }
+  KeyEventResult handleRootKeyEvent(KeyEvent event) =>
+      _handleKey(event) ? KeyEventResult.handled : KeyEventResult.ignored;
 
   void _keyDown(KeyEventDetails event) {
-    if (!_handleKey(event.logicalKey)) return;
+    if (!_handleKey(event.originalEvent)) return;
     event.preventDefault();
     event.stopPropagation();
   }
@@ -437,26 +434,24 @@ class RenderSelectionView extends RenderProxyBox
   ///
   /// 焦点落在嵌套根内的控件上（例如只读编辑器）时，按键会先冒泡到外层文档，
   /// 同样按焦点所在的最深嵌套根限定全选范围。
-  bool _handleKey(LogicalKeyboardKey? key) {
-    if (!attached || !_enabled) return false;
+  bool _handleKey(KeyEvent event) {
+    if (event is! KeyDownEvent || !attached || !_enabled) return false;
     final primary = FocusManager.instance.primaryFocus;
     final focused = primary?.context?.findRenderObject();
     // OverlayPortal 保留逻辑焦点链，浮层内容的渲染树已离开下方文档。
     if (primary != rootFocusNode && focused != null && !_isAncestorOrSelf(this, focused)) return false;
     final host = _host;
-    if (host != null) return host._handleScopedKey(key, scope: this);
-    return _handleScopedKey(key, scope: _nestedRootAt(focused));
+    if (host != null) return host._handleScopedKey(event, scope: this);
+    return _handleScopedKey(event, scope: _nestedRootAt(focused));
   }
 
-  bool _handleScopedKey(LogicalKeyboardKey? key, {required RenderSelectionView? scope}) {
+  bool _handleScopedKey(KeyEvent event, {required RenderSelectionView? scope}) {
     if (!attached || !_enabled) return false;
-    final keyboard = HardwareKeyboard.instance;
-    final command = keyboard.isControlPressed || keyboard.isMetaPressed;
-    if (key == LogicalKeyboardKey.escape && session.policy.clearOnEsc && !session.contextMenuOpen) {
+    if (Shortcut.escape.matches(event) && session.policy.clearOnEsc && !session.contextMenuOpen) {
       clearSelection();
-    } else if (command && key == LogicalKeyboardKey.keyA) {
+    } else if (Shortcut.selectAll.matches(event)) {
       _selectAll(scope);
-    } else if (command && key == LogicalKeyboardKey.keyC && resolveSelectionInfo() != null) {
+    } else if (Shortcut.copy.matches(event) && resolveSelectionInfo() != null) {
       unawaited(copySelection());
     } else {
       return false;

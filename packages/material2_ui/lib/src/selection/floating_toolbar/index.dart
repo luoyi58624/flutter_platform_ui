@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:base_ui/base_ui.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
-import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
 
 import '../../components/overlays/menu_style.dart';
 import '../../components/overlays/shared.dart';
@@ -352,7 +352,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
   bool get isOpen => _expanded && widget.enabled;
 
   KeyEventResult _escape(KeyEvent event) {
-    if (!isOpen || event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.escape) {
+    if (!isOpen || !Shortcut.escape.matches(event)) {
       return KeyEventResult.ignored;
     }
     hide();

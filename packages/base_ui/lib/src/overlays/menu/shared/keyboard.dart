@@ -9,9 +9,7 @@ extension _MenuKeyboard on _MenuState {
     if (event is! KeyDownEvent || event.synthesized) return false;
     for (_MenuState? menu = this; menu != null; menu = menu.widget._parent) {
       for (final item in menu.widget.items) {
-        final shortcut = item.shortcut;
-        if (shortcut == null || shortcut.trigger != event.logicalKey || item.children.isNotEmpty) continue;
-        if (!shortcut.accepts(event, HardwareKeyboard.instance)) continue;
+        if (item.children.isNotEmpty || item.shortcut?.matches(event) != true) continue;
         // 禁用命令仍占用组合键，避免穿透到父菜单或底层编辑器。
         if (!item.disabled && Popup.maybeOf(context)?.isOpen != false) {
           _invoke(item);
@@ -36,7 +34,7 @@ extension _MenuKeyboard on _MenuState {
         _interaction.cancelHover();
         scope.previousFocus();
       case LogicalKeyboardKey.arrowLeft:
-      case LogicalKeyboardKey.escape:
+      case LogicalKeyboardKey.escape when Shortcut.escape.matches(event):
         _interaction.cancelPending();
         final owner = _open == null ? widget._parent : this;
         if (owner != null) {

@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 
-import 'shortcut.dart';
 import 'style.dart';
 
 /// 命令菜单项，可以执行命令、展开子菜单或显示分割线。

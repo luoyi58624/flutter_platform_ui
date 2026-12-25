@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../flutter_widgets.dart';
+import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../div/event/dispatcher.dart';
 import '../../div/event/event.dart';
 import '../../div/render/scroll_cursor_freeze.dart';

@@ -63,6 +63,11 @@ void main() {
     key.currentState!.open();
     await tester.pumpAndSettle();
     expect(focus.hasPrimaryFocus, isFalse);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(key.currentState!.isOpen, isFalse);

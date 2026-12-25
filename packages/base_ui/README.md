@@ -36,3 +36,5 @@ class SaveButton extends StatelessWidget {
 气泡面板使用 `PopupBubble`，通知等服务使用独立的 `OverlayTransition`。
 
 自定义菜单行使用 `Menu.itemBuilder` 装饰已有行，让基础层保留焦点、键盘处理和子菜单锚点。`desktop` 只控制该实例及其子菜单。普通弹层通过 `transition` 设置过渡；不传不附加品牌动画。
+
+`MenuItem.shortcut` 使用由 Base 转导的 [Core Shortcut](../core_widgets/lib/src/foundation/shortcut/shortcut.dart)。菜单持焦时先匹配当前面板，再查父级；菜单栏可匹配整个命令树。设置菜单项不会注册应用级快捷键，菜单关闭后仍需生效的命令应由应用单独绑定。

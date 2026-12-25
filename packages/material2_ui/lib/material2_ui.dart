@@ -88,7 +88,6 @@ export 'package:base_ui/base_ui.dart'
         SelectOptionState,
         SelectState,
         SelectTriggerBuilder,
-        Shortcut,
         Skeleton,
         Slider,
         SliderBuilder,

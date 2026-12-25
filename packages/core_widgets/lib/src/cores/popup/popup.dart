@@ -6,13 +6,13 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 
 import '../../../flutter_widgets.dart';
 import '../../extensions/axis.dart' show AxisDirectionExt;
 import '../../extensions/geometry.dart' show OffsetExt;
 import '../../foundation/focus/focus.dart' show FocusUtil;
 import '../../foundation/haptics.dart' show TouchHaptics;
+import '../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../div/index.dart'
     show Div, Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style;
 import '../div/render/hit_bounds.dart' show OverflowHitTestBoundary;

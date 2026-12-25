@@ -14,6 +14,8 @@ packages/core_widgets/lib/
 ├── flutter_widgets.dart                # Flutter widgets 同名过滤
 └── src/
     ├── foundation/
+    │   ├── focus/                      # 焦点操作、来源、键盘指示和恢复检查
+    │   ├── shortcut/                   # Shortcut、平台命令键、预设、精确匹配和提示文案
     │   ├── platform.dart               # 平台分组只用于行为差异
     │   ├── haptics.dart                # 触觉反馈能力和节流
     │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
@@ -33,7 +35,7 @@ packages/core_widgets/lib/
         │   ├── render/                 # 布局、绘制、命中、尺寸与观察
         │   ├── style/                  # 级联、变量、继承、环境、动画、失效
         │   ├── event/                  # 分发、指针、键盘、手势、Web 适配
-        │   ├── focus/                  # 焦点来源、保持和提示机制
+        │   ├── focus/                  # Div 焦点挂接、状态同步和保持策略
         │   ├── semantics/              # 语义树
         │   ├── text/                   # 排版、字形、绘制、选区参与
         │   └── icon/                   # 图标引擎、缓存与资源
@@ -122,7 +124,7 @@ packages/base_ui/lib/
     ├── overlays/
     │   ├── popup_bubble.dart           # 气泡轮廓、箭头与阴影
     │   ├── overlay_transition.dart     # 提示服务的动画登记与退场
-    │   ├── menu/                       # Menu、MenuItem、Shortcut、子菜单及行插槽
+    │   ├── menu/                       # Menu、MenuItem、局部快捷键分发、子菜单及行插槽
     │   ├── {context_menu,popup_menu,dropdown,menu_bar}/
     │   ├── {tooltip,dialog,drawer,notice}/
     │   └── modal/                      # 遮罩、阻断、焦点约束等内部复用
@@ -138,7 +140,11 @@ packages/base_ui/lib/
 
 ```mermaid
 flowchart BT
-  Menu["Menu / MenuItem / Shortcut"] --> Popup["Core.Popup"]
+  Menu["Menu / MenuItem"] --> Popup["Core.Popup"]
+  Menu --> Shortcut["Core.Shortcut"]
+  Popup --> Shortcut
+  Edit --> Shortcut
+  Selection["Core.Selection"] --> Shortcut
   Context["ContextMenu / PopupMenu / MenuBar"] --> Menu
   Context --> Popup
   Overlay["Dropdown / Tooltip / Select"] --> Popup

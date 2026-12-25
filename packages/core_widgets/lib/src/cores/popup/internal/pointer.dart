@@ -64,7 +64,7 @@ class _PointerBehavior {
     // 同一焦点域只属于当前面板，旧坐标退场中的面板不再持有交互资源。
     if (panel != owner._active) return child;
     return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): owner.close},
+      bindings: {Shortcut.escape: owner.close},
       child: FocusScope(node: _focus, autofocus: enabled, descendantsAreTraversable: enabled, child: child),
     );
   }

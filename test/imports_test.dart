@@ -68,6 +68,14 @@ void main() {
     expect((material.ModelValue, material.ModelValueMixin, material.ModelValueType), binding);
   });
 
+  test('Core、Widgets、Base 和 Material 转导同一份快捷键类型及预设', () {
+    expect(widgets.Shortcut, core.Shortcut);
+    expect(base.Shortcut, core.Shortcut);
+    expect(material.Shortcut, core.Shortcut);
+    const item = base.MenuItem(title: '复制', shortcut: core.Shortcut.copy);
+    expect(item.shortcut, same(material.Shortcut.copy));
+  });
+
   test('Base 兼容入口和 Material 成品入口复用 Core 的同一套 Popup 类型', () {
     expect((base.Popup, base.PopupState, base.PopupTransition), (core.Popup, core.PopupState, core.PopupTransition));
     expect(

@@ -52,7 +52,7 @@ export 'src/basic/loading/index.dart' show LoadingWidget;
 export 'src/basic/skeleton/index.dart' show Skeleton;
 export 'src/basic/watermark/index.dart' show Watermark;
 
-// 保留按钮、卡片、双向绑定、浮层和样式扩展入口，兼容既有调用方。
+// 保留按钮、卡片、双向绑定、快捷键、浮层和样式扩展入口，兼容既有调用方。
 export 'package:core_widgets/widgets.dart' show Button, Card, ModelValue, ModelValueMixin, ModelValueType;
 export 'package:core_widgets/extensions.dart' show StyleLoadingExt, StyleTapExt;
 export 'package:core_widgets/cores.dart'
@@ -66,4 +66,5 @@ export 'package:core_widgets/cores.dart'
         PopupPlacement,
         PopupState,
         PopupTransition,
-        PopupTrigger;
+        PopupTrigger,
+        Shortcut;

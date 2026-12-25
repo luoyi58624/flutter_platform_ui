@@ -1,5 +1,4 @@
 import 'package:core_widgets/cores.dart' hide Animation;
-import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle, MenuItemStyleBuilder;
 
@@ -125,7 +124,7 @@ class _PopupMenuFocusState extends State<_PopupMenuFocus> {
     node: _scope,
     autofocus: true,
     onKeyEvent: (_, event) {
-      if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+      if (Shortcut.escape.matches(event)) {
         Popup.of(context).close();
         return .handled;
       }

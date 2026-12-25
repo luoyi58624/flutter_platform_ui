@@ -1,4 +1,5 @@
 import 'package:core_widgets/testing.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,46 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
   }
+
+  testWidgets('文档只响应平台主命令键，额外的 Shift 和非平台修饰键交还外层', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    const textKey = ValueKey('doc-keys');
+    final apple = defaultTargetPlatform == TargetPlatform.macOS;
+    final outer = <String>[];
+    await tester.pumpWidget(
+      app(
+        CallbackShortcuts(
+          bindings: {
+            Shortcut(.keyA, control: apple, meta: !apple): () => outer.add('other'),
+            const Shortcut(.keyA, primary: true, shift: true): () => outer.add('shift'),
+            Shortcut.selectAll: () => outer.add('all'),
+          },
+          child: DocsSelection(
+            controller: controller,
+            child: const Div(key: textKey, child: 'select me'),
+          ),
+        ),
+      ),
+    );
+    await mouseTapAt(tester, tester.getCenter(find.byKey(textKey)));
+    final primary = apple ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
+    final other = apple ? LogicalKeyboardKey.controlLeft : LogicalKeyboardKey.metaLeft;
+    await tester.sendKeyDownEvent(other);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(other);
+    expect(controller.text, isNull);
+    await tester.sendKeyDownEvent(primary);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(controller.text, isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(primary);
+    await tester.pump();
+    expect(controller.text, 'select me');
+    expect(outer, ['other', 'shift']);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS}));
 
   testWidgets('选区根未持焦时 Ctrl+A 不响应', (tester) async {
     final controller = SelectionController();

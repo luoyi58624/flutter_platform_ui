@@ -3,7 +3,7 @@ part of '../popup.dart';
 /// 触发事件由两种定位模式共用，只有指针模式需要记录打开坐标。
 extension _PopupTriggers on PopupState {
   void _onKeyDown(KeyEventDetails event) {
-    if (!event.defaultPrevented && event.logicalKey == LogicalKeyboardKey.escape) close();
+    if (!event.defaultPrevented && Shortcut.escape.matches(event.originalEvent)) close();
   }
 
   /// 一次打开只持有一个显示计时器。松手计时也只接受最初的指针。

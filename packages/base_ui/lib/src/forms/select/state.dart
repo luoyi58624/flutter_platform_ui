@@ -272,7 +272,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
       }
       return .ignored;
     }
-    if (key == LogicalKeyboardKey.escape) {
+    if (Shortcut.escape.matches(event)) {
       _space = false;
       if (_open) {
         close();

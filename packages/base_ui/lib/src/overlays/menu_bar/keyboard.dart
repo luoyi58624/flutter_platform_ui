@@ -10,7 +10,7 @@ extension _MenuBarKeyboard on MenuBarState {
         if (item.isGroup || item.isDivider) continue;
         if (item.children.isNotEmpty) {
           if (visit(item.children, disabled || item.disabled)) return true;
-        } else if (item.shortcut?.accepts(event, HardwareKeyboard.instance) == true) {
+        } else if (item.shortcut?.matches(event) == true) {
           if (!disabled && !item.disabled) {
             final previous = FocusManager.instance.primaryFocus;
             try {
@@ -87,7 +87,7 @@ extension _MenuBarKeyboard on MenuBarState {
       open(key, last: logical == LogicalKeyboardKey.arrowUp, reason: .keyboard);
     } else if (logical == LogicalKeyboardKey.home || logical == LogicalKeyboardKey.end) {
       if (_enabled.isNotEmpty) focusItem(logical == LogicalKeyboardKey.home ? _enabled.first : _enabled.last);
-    } else if (logical == LogicalKeyboardKey.escape) {
+    } else if (Shortcut.escape.matches(event.originalEvent)) {
       close();
     } else if (_navigate(event.originalEvent) != .handled) {
       return;

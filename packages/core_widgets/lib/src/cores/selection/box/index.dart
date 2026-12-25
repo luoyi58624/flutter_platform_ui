@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../flutter_widgets.dart';
+import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../div/index.dart';
 import '../../scroll/viewport.dart' show ScrollViewport;
 import '../core/auto_scroll.dart';
@@ -296,20 +297,18 @@ class _BoxSelectionState extends State<BoxSelection>
 
   void _key(KeyEventDetails event) {
     if (!widget.enabled) return;
-    if (event.logicalKey == LogicalKeyboardKey.escape) {
+    if (Shortcut.escape.matches(event.originalEvent)) {
       _finish();
       _controller.clear();
-      event
-        ..preventDefault()
-        ..stopPropagation();
-    } else if (event.logicalKey == LogicalKeyboardKey.keyA &&
-        (HardwareKeyboard.instance.isControlPressed || HardwareKeyboard.instance.isMetaPressed)) {
+    } else if (Shortcut.selectAll.matches(event.originalEvent)) {
       _finish();
       _controller.selectAll();
-      event
-        ..preventDefault()
-        ..stopPropagation();
+    } else {
+      return;
     }
+    event
+      ..preventDefault()
+      ..stopPropagation();
   }
 
   @override

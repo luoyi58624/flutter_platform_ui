@@ -338,6 +338,23 @@ void main() {
     expect(view.committedResolvedStyle.box.border?.borderTop.borderWidth, 3);
   });
 
+  testWidgets('框选只接受精确的全选组合，Ctrl+Shift+A 不改变当前选择', (tester) async {
+    final controller = BoxSelectionController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(_cards(controller)));
+    await tester.tap(find.byKey(const ValueKey(0)), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(controller.selectedValues, {0});
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(controller.selectedValues, {0, 1, 2, 3, 4, 5, 6, 7});
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   testWidgets('点击替换、Ctrl 切换、Shift 加选与 Esc 清空', (tester) async {
     final controller = BoxSelectionController();
     addTearDown(controller.dispose);

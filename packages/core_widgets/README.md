@@ -10,6 +10,7 @@
 
 - [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
 - [焦点](lib/src/foundation/focus/focus.dart)：`FocusUtil` 负责带来源的聚焦、失焦、恢复检查和按需滚动。`FocusVisibility` 让原生 Focus 控件使用与 Div 相同的键盘焦点指示。
+- [快捷键](lib/src/foundation/shortcut/shortcut.dart)：`Shortcut` 提供跨平台命令键、精确匹配及按键文案，不注册全局监听。菜单、编辑器和选区各自决定命令作用域。
 - [Stack](lib/src/cores/stack/stack.dart) 与 [Positioned](lib/src/cores/stack/positioned.dart)：内核层叠布局，支持百分比定位和 `zIndex`。`Positioned.relative` 保留自然占位，`Positioned.fill` 贴住四边。默认 `Clip.hardEdge`，需要越界绘制和命中时显式设置 `clipBehavior: Clip.none`。
 - [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、刷新状态和控制器。平台刷新外观在上层。
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
@@ -26,3 +27,22 @@ const document = DocsSelection(child: Div(child: '选中这里'));
 
 `SelectionGlobalConfig` 出厂四项全为空。缺少反馈不关闭文本选择；局部禁用开关优先。静态配置不会主动重建已挂载的组件，建议在应用启动前配置。
 `testing.dart` 仅供工作区回归使用，不从组件入口转导。
+
+## 快捷键
+
+用同一个快捷键生成提示并绑定操作，无需导入菜单组件：
+
+```dart
+import 'package:core_widgets/cores.dart';
+
+const saveAs = Shortcut(.keyS, primary: true, shift: true);
+
+Widget bindSaveAs(Widget editor, VoidCallback saveDocumentAs) => CallbackShortcuts(
+  bindings: {saveAs: saveDocumentAs},
+  child: editor,
+);
+```
+
+`saveAs.label` 在 Windows 显示 `Ctrl+Shift+S`，在 macOS 显示 `⇧⌘S`。
+已有按键回调可直接使用 `saveAs.matches(event)`；在 Div 的 `onKeyDown` 中传入 `event.originalEvent`。
+仅匹配完整修饰键和首次真实按下。应用级绑定可在导航器外包裹 `CallbackShortcuts`，由内层持焦控件先处理。
