@@ -2,7 +2,7 @@ import 'package:material2_ui/material2_ui.dart';
 
 import 'example_page.dart';
 
-/// 在同一个列表上演示常驻滚动条和下拉刷新，每次刷新后在顶部插入一条记录。
+/// 使用 M2 预设的滚动条和下拉刷新器，每次刷新后在顶部插入一条记录。
 class RefreshPage extends StatefulWidget {
   const RefreshPage({super.key});
 
@@ -19,8 +19,8 @@ class _RefreshPageState extends State<RefreshPage> {
     ('Scroll', '排列一组常驻子项，适合设置页和短列表。'),
     ('Scroll.single', '在有限的空间里滚动一整段正文。'),
     ('Scroll.sliver', '将标题、列表和网格放在同一个滚动区域。'),
-    ('Refresher', '下拉时显示箭头，达到触发距离后箭头翻转。'),
-    ('Scrollbar', '拖动右侧滑块定位内容，点击轨道可跳到对应位置。'),
+    ('Refresher', '指定 onRefresh 后，列表自动使用平台默认的刷新指示器。'),
+    ('Scrollbar', '滚动时显示当前位置，桌面端可拖动滑块或点击轨道翻页。'),
     ('RefreshController', '调用 show() 可主动触发一次刷新。'),
     ('ScrollController', '读取滚动位置，也可以让列表回到顶部。'),
     ('SliverList.builder', '按需构建可见区域和缓存区里的列表项。'),
@@ -81,20 +81,8 @@ class _RefreshPageState extends State<RefreshPage> {
       ),
       child: Scroll(
         physics: _bounce ? const BouncingScrollPhysics() : const ClampingScrollPhysics(),
-        scrollbar: const M2Scrollbar(
-          alwaysVisible: true,
-          trackTap: .jump,
-          thickness: 6,
-          activeThickness: 9,
-          crossAxisMargin: 3,
-          mainAxisMargin: 4,
-          thumbColor: Color(0x802861dd),
-          hoverColor: Color(0xb32861dd),
-          dragColor: Color(0xff2756ae),
-        ),
-        refresher: const Refresher(),
         onRefresh: _refresh,
-        // 仅为示例开启鼠标拖动，桌面端也能体验翻转和回拉取消。
+        // 仅为示例开启鼠标拖动，桌面端也能下拉刷新和回拉取消。
         scrollBehavior: behavior.copyWith(dragDevices: {...behavior.dragDevices, .mouse}),
         padding: const EdgeInsets.all(20),
         spacing: 12,
@@ -107,7 +95,7 @@ class _RefreshPageState extends State<RefreshPage> {
               color: Color(0xff2756ae),
               lineHeight: 1.5,
             ),
-            child: '下拉至箭头朝上，松手刷新，回拉可取消。拖动右侧蓝色滑块或点击轨道可以快速定位。滑到底部后，切换「边界回弹」再向上拖动，比较两种手感。',
+            child: '在列表顶部下拉，达到触发距离后松手刷新，回拉可取消。滚动时观察右侧滑块。滑到底部后，切换「边界回弹」再向上拖动，比较两种手感。',
           ),
           ListTile(
             style: const Style(padding: EdgeInsets.all(8)),

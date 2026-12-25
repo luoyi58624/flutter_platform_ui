@@ -57,7 +57,7 @@ Widget _page({
 }
 
 void main() {
-  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+  for (final platform in TargetPlatform.values) {
     testWidgets('默认刷新器按平台布局，换绑控制器不重启任务', (tester) async {
       final first = RefreshController();
       final next = RefreshController();
@@ -87,7 +87,10 @@ void main() {
       expect(next.show(), same(request));
       expect(calls, 1);
       await tester.pump(const Duration(seconds: 1));
-      final gap = platform == TargetPlatform.android ? 0.0 : const IosRefresher().refreshingExtent;
+      final gap = switch (platform) {
+        .android || .fuchsia => 0.0,
+        .iOS || .macOS || .linux || .windows => const IosRefresher().refreshingExtent,
+      };
       expect(tester.getTopLeft(find.byKey(row)).dy, closeTo(gap, .01));
       task.complete();
       await tester.pumpAndSettle();

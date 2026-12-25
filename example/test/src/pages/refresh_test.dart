@@ -1,5 +1,4 @@
 import 'package:example/main.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
@@ -16,65 +15,88 @@ void main() {
 
   final list = find.byType(Scroll);
   final scrollable = find.descendant(of: list, matching: find.byType(Scrollable));
+  final bar = find.descendant(
+    of: list,
+    matching: find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter is ScrollbarPainter),
+  );
+  ScrollbarPainter painter(WidgetTester tester) =>
+      tester.widget<CustomPaint>(bar).foregroundPainter! as ScrollbarPainter;
 
-  testWidgets('点击示例轨道并拖回顶部，正文位置同步但不会触发刷新', (tester) async {
+  testWidgets('桌面默认滚动条悬停显示，点击轨道翻页再拖回顶部不会触发刷新', (tester) async {
     await open(tester);
     final position = tester.state<ScrollableState>(scrollable).position;
-    final bounds = tester.getRect(list);
-    final track = bounds.centerRight - const Offset(6, 0);
-    final mouse = await tester.startGesture(track, kind: .mouse);
-    await tester.pump();
-    expect(position.pixels, closeTo(position.maxScrollExtent / 2, .1));
-    await mouse.moveTo(bounds.topRight - const Offset(6, 100));
+    final bounds = tester.getRect(bar);
+    final thumb = painter(tester);
+    final track = bounds.centerRight - Offset(thumb.thickness / 2, 0);
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: bounds.center);
+    await mouse.moveTo(track);
+    await tester.pumpAndSettle();
+    expect(thumb.fadeoutOpacityAnimation.value, 1);
+    await mouse.down(track);
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(position.pixels, closeTo(position.viewportDimension * .8, .1));
+    final handle = bounds.topRight + Offset(-thumb.thickness / 2, thumb.getThumbScrollOffset() + 5);
+    await mouse.moveTo(handle);
+    await mouse.down(handle);
+    await mouse.moveTo(bounds.topRight - const Offset(3, 100));
     await mouse.up();
     await tester.pumpAndSettle();
     expect(position.pixels, 0);
     await tester.pump(const Duration(seconds: 1));
     expect(label('已刷新 0 次'), findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: TargetPlatformVariant.desktop());
 
-  for (final (kind, platform) in [
-    (PointerDeviceKind.touch, TargetPlatform.android),
-    (PointerDeviceKind.mouse, TargetPlatform.windows),
-  ]) {
-    testWidgets('首页打开下拉刷新，回拉取消，松手刷新后新增记录：${kind.name}', (tester) async {
-      await open(tester);
-      expect(tester.widget<Scroll>(list).refresher, same(const Refresher()));
-      final position = tester.state<ScrollableState>(scrollable).position;
-      expect(position.maxScrollExtent, greaterThan(position.viewportDimension));
-      position.jumpTo(300);
-      await tester.pump();
-      final drag = await tester.startGesture(tester.getCenter(list), kind: kind);
-      addTearDown(drag.removePointer);
-      await drag.moveBy(const Offset(0, 120));
-      await drag.up();
-      await tester.pumpAndSettle();
-      expect(position.pixels, inExclusiveRange(0, 300));
-      expect(label('已刷新 0 次'), findsOneWidget);
+  testWidgets('下拉刷新默认接入平台滚动条和刷新器，回拉取消，松手后新增记录', (tester) async {
+    await open(tester);
+    final scroll = tester.widget<Scroll>(list);
+    expect(scroll.scrollbar, isNull, reason: '示例不应覆盖平台滚动条');
+    expect(scroll.refresher, isNull, reason: '示例不应覆盖平台刷新器');
+    expect(bar, findsOneWidget);
+    final thumb = painter(tester);
+    expect(thumb.fadeoutOpacityAnimation.value, 0);
+    final position = tester.state<ScrollableState>(scrollable).position;
+    expect(position.maxScrollExtent, greaterThan(position.viewportDimension));
+    position.jumpTo(300);
+    await tester.pumpAndSettle();
+    expect(thumb.fadeoutOpacityAnimation.value, 1);
+    final drag = await tester.startGesture(
+      tester.getCenter(list),
+      kind: PlatformFamily.current == .desktop ? .mouse : .touch,
+    );
+    addTearDown(drag.removePointer);
+    await drag.moveBy(const Offset(0, 120));
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(position.pixels, inExclusiveRange(0, 300));
+    expect(label('已刷新 0 次'), findsOneWidget);
 
-      position.jumpTo(0);
-      await tester.pump();
-      await drag.down(tester.getCenter(list));
-      await drag.moveBy(const Offset(0, 120));
-      await tester.pumpAndSettle();
-      await drag.moveBy(const Offset(0, -80));
-      await drag.up();
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 1));
-      expect(label('已刷新 0 次'), findsOneWidget);
+    position.jumpTo(0);
+    await tester.pump();
+    await drag.down(tester.getCenter(list));
+    // 覆盖 Android 的 128 像素触发行程及让位式刷新器的下拉阻尼。
+    // 让位式指示器达标后会持续旋转，松手之前不能等待动画全部结束。
+    await drag.moveBy(const Offset(0, 180));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, -140));
+    await drag.up();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(label('已刷新 0 次'), findsOneWidget);
 
-      await drag.down(tester.getCenter(list));
-      await drag.moveBy(const Offset(0, 120));
-      await tester.pumpAndSettle();
-      await drag.up();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(label('已刷新 0 次'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      expect(label('已刷新 1 次'), findsOneWidget);
-      expect(tester.getTopLeft(label('第 1 次刷新')).dy, lessThan(tester.getTopLeft(label('首次加载')).dy));
-    }, variant: TargetPlatformVariant.only(platform));
-  }
+    await drag.down(tester.getCenter(list));
+    await drag.moveBy(const Offset(0, 180));
+    await tester.pump();
+    await drag.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(label('已刷新 0 次'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(label('已刷新 1 次'), findsOneWidget);
+    expect(tester.getTopLeft(label('第 1 次刷新')).dy, lessThan(tester.getTopLeft(label('首次加载')).dy));
+  }, variant: TargetPlatformVariant.all());
 
   testWidgets('桌面端在原位置切换滚动物理，只有开启回弹才允许拖出底部', (tester) async {
     await open(tester);

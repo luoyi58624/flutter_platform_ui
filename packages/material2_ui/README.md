@@ -44,9 +44,15 @@ Widget reader(Widget child) => ComponentProvider(
 
 这样只关闭该子树的放大镜和默认滚动条，其他实现仍由 M2 提供。单个列表还可指定 `scrollbar: const M2Scrollbar()`。
 
-## 滚动条
+## 滚动条与下拉刷新
 
-`M2Components` 默认提供跟随明暗主题的悬浮条。桌面端悬停加宽，点击轨道翻页；Android 和 Fuchsia 只显示滚动进度；iOS 可拖动滑块，点击轨道仍交给正文。
+`Material2Root` 默认提供 `M2Components`。列表有滚动范围时自动使用平台悬浮条；再传入 `onRefresh` 即可启用下拉刷新，不需要手动指定 `scrollbar` 或 `refresher`。
+
+```dart
+Scroll(onRefresh: reload, children: rows)
+```
+
+Windows、macOS 和 Linux 可悬停加宽、拖动滑块、点击轨道翻页；Android 和 Fuchsia 只显示滚动进度；iOS 可拖动滑块，点击轨道仍交给正文。Web 跟随浏览器对应的平台。默认接入不代表常驻显示，停止滚动且鼠标离开后滑块会淡出。
 
 单个列表可以独立定制，例如常驻显示、点击轨道定位，或用 `const NoScrollbar()` 关闭：
 

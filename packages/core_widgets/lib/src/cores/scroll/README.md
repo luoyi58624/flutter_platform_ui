@@ -91,7 +91,9 @@ Scroll(
 
 ## 刷新距离
 
-显式传入 `refresher: const Refresher()` 时，指示器悬浮在正文上方。下拉时箭头朝下，达到 72 逻辑像素时翻转朝上，回拉到阈值以内会翻回。松手时仍达到阈值才触发刷新，等待任务期间显示旋转圆弧，结束后自动收起。见[下拉刷新示例](../../../../../../example/lib/src/pages/refresh.dart)。示例通过当前列表的 `scrollBehavior.dragDevices` 额外允许鼠标拖动，不改变全局滚动配置。
+显式传入 `refresher: const Refresher()` 时，指示器悬浮在正文上方。下拉时箭头朝下，达到 72 逻辑像素时翻转朝上，回拉到阈值以内会翻回。松手时仍达到阈值才触发刷新，等待任务期间显示旋转圆弧，结束后自动收起。
+
+[下拉刷新示例](../../../../../../example/lib/src/pages/refresh.dart)只提供 `onRefresh`，由 `M2Components` 按平台选择刷新器和滚动条。示例通过当前列表的 `scrollBehavior.dragDevices` 额外允许鼠标拖动，不改变全局滚动配置。
 
 每种 `Refresher` 独立声明触发距离 `triggerExtent`、刷新停靠距离 `refreshingExtent` 和最大拉距 `maxPullExtent`，宿主不根据指示器 Widget 的尺寸推断阈值。第三方指示器可继承 `Refresher` 并覆写 `buildIndicator`，以 `snapshot.progress` 和 `snapshot.status` 驱动视觉。需要正文让位时显式调用 `super(movesContent: true)`。
 

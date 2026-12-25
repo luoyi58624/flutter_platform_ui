@@ -19,7 +19,10 @@ void main() {
 
   for (final (platform, width, passive) in [
     (TargetPlatform.windows, 6.0, false),
+    (TargetPlatform.macOS, 6.0, false),
+    (TargetPlatform.linux, 6.0, false),
     (TargetPlatform.android, 4.0, true),
+    (TargetPlatform.fuchsia, 4.0, true),
     (TargetPlatform.iOS, 3.0, false),
   ]) {
     testWidgets('滚动条按平台选择尺寸和交互，切换明暗不丢失偏移', (tester) async {
@@ -44,7 +47,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(bar.fadeoutOpacityAnimation.value, 1);
       final end = tester.getSize(bars).bottomRight(Offset.zero) - Offset(width / 2 + bar.crossAxisMargin, 15);
-      expect(bar.hitTest(end), platform == .windows);
+      expect(bar.hitTest(end), !passive && platform != .iOS);
       await mount(.dark);
       expect(bar.color, const Color(0x80ffffff));
       expect(scroll.offset, 100);
