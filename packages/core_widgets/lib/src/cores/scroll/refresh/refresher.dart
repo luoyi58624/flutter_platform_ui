@@ -56,18 +56,19 @@ class RefreshSnapshot {
 
 /// 一份不可变的下拉刷新配置：声明距离策略并构建指示器。
 ///
+/// 默认只触发刷新，不移动正文，也不显示指示器。子类可覆写 [buildIndicator] 提供外观。
 /// 配置可以复用，每个启用刷新的 Scroll 持有自己的状态与指示器子树。
-abstract class Refresher {
-  /// 创建刷新配置。
-  const Refresher({this.movesContent = true});
+class Refresher {
+  /// 创建刷新配置。需要为指示器让出空间时，设置 [movesContent] 为 true。
+  const Refresher({this.movesContent = false});
 
   /// 下拉时内容是否让出刷新间隙。
   ///
   /// true 时指示器画在间隙里、位于内容之下，回位由弹簧驱动；false 时指示器悬浮在内容之上，内容不动。
   final bool movesContent;
 
-  /// 松手触发刷新的拉出阈值，不大于 0 时不响应下拉。
-  double get triggerExtent;
+  /// 松手触发刷新的拉出阈值，默认 72 逻辑像素，不大于 0 时不响应下拉。
+  double get triggerExtent => 72;
 
   /// 刷新进行期间保留的拉出距离。
   double get refreshingExtent => triggerExtent;
@@ -86,5 +87,5 @@ abstract class Refresher {
   /// 构建指示器。
   ///
   /// 返回的节点铺满视口且不参与命中，需要自行对齐到滚动起点一侧。
-  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot);
+  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) => const SizedBox.shrink();
 }

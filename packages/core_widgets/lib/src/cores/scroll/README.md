@@ -66,7 +66,9 @@ Div(
 
 ## 刷新距离
 
-每种 `Refresher` 独立声明触发距离 `triggerExtent`、刷新停靠距离 `refreshingExtent` 和最大拉距 `maxPullExtent`，宿主不根据指示器 Widget 的尺寸推断阈值。第三方指示器通过继承 `Refresher` 接入，并以 `snapshot.progress` 和 `snapshot.status` 驱动视觉。
+内核默认使用 `const Refresher()`：下拉达到 72 逻辑像素后松手触发刷新，不移动正文，也不显示指示器。在 Material 的 `Scroll` 上显式传入 `refresher: const Refresher()` 也可使用这一行为。
+
+每种 `Refresher` 独立声明触发距离 `triggerExtent`、刷新停靠距离 `refreshingExtent` 和最大拉距 `maxPullExtent`，宿主不根据指示器 Widget 的尺寸推断阈值。第三方指示器可继承 `Refresher` 并覆写 `buildIndicator`，以 `snapshot.progress` 和 `snapshot.status` 驱动视觉。需要正文让位时显式调用 `super(movesContent: true)`。
 
 `movesContent` 决定指示器的位置。内容让位时，指示器画在间隙里，回位由宿主的弹簧驱动。悬浮时，指示器盖在内容之上，停靠与收起由宿主按固定补间驱动。需要展示完成态时覆写 `finishDelay`。省略 `onRefresh` 时不会挂载刷新器。
 

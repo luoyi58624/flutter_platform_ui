@@ -167,7 +167,7 @@ class Scroll extends StatefulWidget {
   final Refresher? refresher;
 
   /// 在视口内构建缺省刷新器。上层滚动组件可按 ScrollBehavior 选择外观。
-  Refresher buildDefaultRefresher(BuildContext context) => const _PlainRefresher();
+  Refresher buildDefaultRefresher(BuildContext context) => const Refresher();
 
   /// 用于程序化触发刷新或收起刷新指示器。
   final RefreshController? refreshController;

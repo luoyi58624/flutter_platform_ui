@@ -452,14 +452,3 @@ class _RenderSliverRefresh extends RenderSliverSingleBoxAdapter {
     };
   }
 }
-
-/// 裸内核仍可触发刷新与回弹，指示器和主题由上层通过 Scroll.refresher 指定。
-final class _PlainRefresher extends Refresher {
-  const _PlainRefresher() : super(movesContent: false);
-
-  @override
-  double get triggerExtent => 72;
-
-  @override
-  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) => const SizedBox.shrink();
-}

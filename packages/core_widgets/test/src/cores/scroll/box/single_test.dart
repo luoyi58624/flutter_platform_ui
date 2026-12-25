@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show SingleScrollViewport;
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -176,6 +175,34 @@ void main() {
     expect(controller.position.maxScrollExtent, 0);
   });
 
+  testWidgets('默认刷新器下拉 72 后松手触发，正文不让位', (tester) async {
+    var calls = 0;
+    final task = Completer<void>();
+    await tester.pumpWidget(
+      host(
+        Scroll.single(
+          onRefresh: () {
+            calls++;
+            return task.future;
+          },
+          child: const SizedBox(key: key, width: 160, height: 200),
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(tester.getCenter(body));
+    await gesture.moveBy(const Offset(0, 30)); // 识别拖动后才开始计算拉距。
+    await gesture.moveBy(const Offset(0, 72));
+    await tester.pump();
+    expect(calls, 0);
+    expect(tester.getTopLeft(body).dy, 0);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(tester.getTopLeft(body).dy, 0);
+    task.complete();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('单正文刷新独立占位，收起后恢复滚动范围', (tester) async {
     final refresh = RefreshController();
     final task = Completer<void>();
@@ -188,7 +215,7 @@ void main() {
             controller: controller,
             onRefresh: () => task.future,
             refreshController: refresh,
-            refresher: const _TestRefresher(),
+            refresher: const Refresher(movesContent: true),
             child: const SizedBox(key: key, height: 300),
           ),
         ),
@@ -197,20 +224,12 @@ void main() {
     final result = refresh.show();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(tester.getTopLeft(body).dy, closeTo(60, .01));
-    expect(controller.position.maxScrollExtent, closeTo(260, .01));
+    expect(tester.getTopLeft(body).dy, closeTo(72, .01));
+    expect(controller.position.maxScrollExtent, closeTo(272, .01));
     task.complete();
     await tester.pumpAndSettle();
     await result;
     expect(tester.getTopLeft(body).dy, 0);
     expect(controller.position.maxScrollExtent, closeTo(200, .01));
   });
-}
-
-class _TestRefresher extends Refresher {
-  const _TestRefresher();
-  @override
-  double get triggerExtent => 60;
-  @override
-  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) => const SizedBox.shrink();
 }
