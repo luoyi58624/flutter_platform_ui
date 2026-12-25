@@ -160,18 +160,20 @@ flowchart TD
 
 ## 5. 测试迁移与回归场景
 
+现行目录按被测源码归档：`lib/src/<模块>/` 对应同一工程的 `test/src/<模块>/`。单文件组件不再创建同名测试目录，例如 `widgets/page_view.dart` 的交互用例放在 `widgets/page_view_pointer_test.dart`。入口测试直接放在 `test/`，共享夹具放在 `test/support/` 或所属模块的 `support/`。确需同时使用多层组件的用例留在根工程，沿用被测模块的相对目录。`test/imports_test.dart` 会检查目录是否存在。
+
 | 基线测试位置 | 目标 | 不可丢失的断言 |
 | --- | --- | --- |
-| `test/src/cores/div`、`scroll`、`stack`、`page_view`、`icon`、`base/text_test.dart` | Core | 样式失效、键盘焦点、语义、嵌套拖动、虚拟化、行内内容；刷新平台皮肤测试另归 Material |
+| `test/src/cores/div`、`scroll`、`stack`、`page_view`、`icon`、`base/text_test.dart` | Core `cores/` 与 `widgets/` | 样式失效、键盘焦点、语义、嵌套拖动、虚拟化、行内内容；刷新平台皮肤测试另归 Material |
 | `test/src/cores/selection/core`、`docs`、`box`、`editable` | Core + Material 分拆 | Core 用测试替身验证协议；真实画笔、命令和外观在 Material 测。保留旧的来源切换、权限和时序断言 |
-| `test/src/cores/magnifier`、`selection_handle`、`floating_toolbar`、`scroll/refresh/{android,ios}_test.dart` | Material | 独立组件、尺寸、平台差异、超长工具条收纳、动画和主题色 |
+| `test/src/cores/magnifier`、`selection_handle`、`floating_toolbar`、`scroll/refresh/{android,ios}_test.dart` | Material `selection/` 与 `scroll/refresh/` | 独立组件、尺寸、平台差异、超长工具条收纳、动画和主题色 |
 | `test/src/cores/popup` | Core；气泡与提示服务过渡归 Base | 锚点与指针定位、首次布局、触发、弹层返回和嵌套退场 |
 | `test/src/cores/base` 其余、`form`、`model_value`、`menu`、`layout`、`preview`、`progress`、`test/src/base_widgets` | Base；品牌相关另测 | 键盘、禁用、触屏滑选、表单、响应式、数据控件行为 |
 | `test/src/commons`、`extensions`、`widgets`、`support` | 随被测 API 分散 | 共享夹具不跨包引用私有实现；按钮测量随浮动工具条验证，展示组件进 Base |
-| `test/src/components/provider_test.dart`、`test/imports_test.dart` | 新三层边界与 Material 安装测试 | 迁移原主题/嵌套语义，替换旧目录假设，保留同名冲突检查 |
+| `test/src/components/provider_test.dart`、`test/imports_test.dart` | Material `app/root_test.dart` 与根架构检查 | 迁移原主题/嵌套语义，替换旧目录假设，保留同名冲突检查 |
 | `example/test` | example | 仅用户侧入口启动、页面跳转、编辑与选区、表单交互、大文本样例 |
 
-首批优先选取现有小用例：`selection/core/host_lifecycle_test.dart` 的旧命令失效、`feedback_test.dart` 的连续拖动、`base/button/keyboard_test.dart`、`form/form_test.dart`、`popup/position_test.dart`、`menu/shortcut_test.dart`、`example/test/selection_test.dart`。按测试名称缩小范围，不一次启动所有目录。
+首批优先选取现有小用例：`selection/core/host_lifecycle_test.dart` 的旧命令失效、`feedback_test.dart` 的连续拖动、`primitives/button/keyboard_test.dart`、`forms/form/form_test.dart`、`cores/popup/position_test.dart`、`overlays/menu/shortcut_test.dart`、`example/test/src/pages/selection_test.dart`。按测试名称缩小范围，不一次启动所有目录。
 
 **选区专项验收**：四项全空与分别启用；右键相同坐标重复打开；外层菜单和原生菜单不被无实现的选区吞掉；内外文档与只读编辑器切换；光标折叠、RTL、拖动移除句柄；滚动和变换只更新投影；安全区、键盘、离屏停靠；菜单关闭不误清选区；替换编辑对象/卸载后旧命令和异步结果失效；系统动作超时、无插件、无权限；安装一次、重复安装和测试恢复隔离。
 

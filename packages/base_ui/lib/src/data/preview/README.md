@@ -50,4 +50,4 @@ controller.resetTransform();
 
 ## 相关测试
 
-[预览手势和控制器](../../../../test/src/cores/preview/view_test.dart)
+[预览手势和控制器](../../../../test/src/data/preview/view_test.dart)

@@ -241,7 +241,7 @@ void restoreOriginals() => TextResolver.instance = null;
 
 ## 8. 测试矩阵与可操作示例
 
-建议新增 `test/views/view/text/text_resolver_test.dart` 和独立的可控假解析器。若列表或选区用例需要真实宿主，放入对应现有测试目录。每个用例清理全局策略和延迟回调，测试不访问网络。
+建议新增 `test/src/cores/div/text/text_resolver_test.dart` 和独立的可控假解析器。若列表或选区用例需要真实宿主，放入对应现有测试目录。每个用例清理全局策略和延迟回调，测试不访问网络。
 
 | 用例 | 验收结果 |
 | --- | --- |
@@ -260,17 +260,19 @@ void restoreOriginals() => TextResolver.instance = null;
 
 **示例页**　在现有示例工程的文本分组增加独立演示。左侧或上方提供本地词典、延迟回包、失败、乱序、双语、恢复原文按钮。正文同时显示 `Div`、普通 `Text`、重复按钮、显式语义、含链接的富文本、编辑框和可复用变高列表。显示请求数、订阅数、实际提交数，不展示原文日志。演示页退出时恢复此前的解析器，不能把全局开关留给其他示例。
 
-**回归命令**　在 `packages/el_flutter` 目录执行。以下是实施后的建议命令，第一组会覆盖新加的同目录用例。若耗时较长，拆成单文件或独立组运行。
+**回归命令**　在 `packages/core_widgets` 目录执行。编辑器与文档选区的跨包回归在仓库根目录执行。以下是实施后的建议命令，第一组会覆盖新加的同目录用例。若耗时较长，拆成单文件或独立组运行。
 
 ```sh
-flutter test test/views/view/text
-flutter test test/widgets/base/text_test.dart test/views/view/render/opacity_test.dart
-flutter test test/views/view/semantics_test.dart test/views/view/semantics
-flutter test test/views/editable/rendering/layout_test.dart test/views/editable/selection
-flutter test test/views/selection/docs
+flutter test test/src/cores/div/text
+flutter test test/src/widgets/text_test.dart test/src/cores/div/render/opacity_test.dart
+flutter test test/src/cores/div/semantics_test.dart test/src/cores/div/semantics
 flutter test test/src/cores/scroll/sliver/internal/recycler_text_test.dart
 flutter test test/src/cores/scroll/sliver/internal/recycler_parked_layout_test.dart
-flutter test test/views/scroll/sliver/list/recycler_test.dart test/views/scroll/sliver/grid/recycler_grid_test.dart
+flutter test test/src/cores/scroll/sliver/list_recycler_test.dart test/src/cores/scroll/sliver/grid_recycler_test.dart
+
+# 在仓库根目录运行
+flutter test test/src/cores/editable/selection
+flutter test test/src/cores/selection/docs
 ```
 
 底层改动合并前还需跑包级静态检查、完整测试和示例编译。现有 `font_weight_adjustment_test.dart`、`font_intrinsics_test.dart`、`hit_test_stale_layout_test.dart` 和 `update_work_test.dart` 均保留原断言。不能降低旧断言来让新功能通过。

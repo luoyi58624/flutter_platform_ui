@@ -62,4 +62,4 @@ Tree(
 
 `row`（或 `tree`）声明 `textOverflow` 为省略、渐隐或裁剪时，标签限制在行的剩余宽度内按该方式截断，树不再随长标签横向滚动，适合窄屏。每行仍保留缩进和展开控件，并至少保留 48 的标签宽度；深层节点放不下时，才产生刚好露出这一段的横向范围。自定义内容在这种模式下收到有界宽度。
 
-[树视图测试](../../../../test/src/base_widgets/tree/tree_test.dart)和[桌面滚动条测试](../../../../test/src/base_widgets/tree/scrollbar_test.dart)覆盖万节点虚拟化、双轴滚动、滚动条、范围缩小、状态保留、样式注入、RTL、键盘和语义热重载。
+[树视图测试](../../../../test/src/data/tree/tree_test.dart)和[桌面滚动条测试](../../../../test/src/data/tree/scrollbar_test.dart)覆盖万节点虚拟化、双轴滚动、滚动条、范围缩小、状态保留、样式注入、RTL、键盘和语义热重载。

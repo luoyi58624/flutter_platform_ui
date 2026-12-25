@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart' show RenderImage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-import 'src/win/test_app.dart';
+import 'src/examples/win/test_app.dart';
 
 void main() {
   testWidgets('在 Windows 示例中逐帧移动鼠标，跨行进入子菜单并返回切换分支', (tester) async {

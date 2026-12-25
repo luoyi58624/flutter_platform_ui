@@ -1,0 +1,220 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/semantics.dart' show SemanticsAction;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/ui.dart';
+import '../../../support/el_test_app.dart';
+
+void main() {
+  final first = find.byKey(const ValueKey('slider-thumb-0'));
+  final last = find.byKey(const ValueKey('slider-thumb-1'));
+
+  Future<void> show(WidgetTester tester, Widget slider, {TextDirection direction = .ltr, bool vertical = false}) =>
+      tester.pumpWidget(
+        ElTestApp(
+          home: Center(
+            child: Directionality(
+              textDirection: direction,
+              child: SizedBox(width: vertical ? 44 : 220, height: vertical ? 220 : null, child: slider),
+            ),
+          ),
+        ),
+      );
+
+  testWidgets('单值拖动先预览，取消不提交，松手只通知一次', (tester) async {
+    final model = ValueNotifier(20.0);
+    addTearDown(model.dispose);
+    final changes = <double>[], ends = <double>[];
+    final key = GlobalKey<SliderState<double>>();
+    await show(
+      tester,
+      Slider<double>(
+        key: key,
+        modelValue: model,
+        step: 10,
+        commitOnEnd: true,
+        onChanged: changes.add,
+        onChangeEnd: ends.add,
+        builder: (_, state) => SliderStyle(valueLabelBuilder: (_, _, text) => Text(text, key: ValueKey(text))),
+      ),
+    );
+    final start = tester.getCenter(first);
+    for (final cancel in [true, false]) {
+      final drag = await tester.startGesture(start);
+      await drag.moveBy(const Offset(25, 0));
+      await drag.moveBy(const Offset(90, 0));
+      await tester.pump();
+      expect(key.currentState!.previewValue, 80);
+      expect(find.byKey(const ValueKey('80')), findsOneWidget);
+      expect(model.value, 20);
+      expect(changes, isEmpty);
+      if (cancel) {
+        await drag.cancel();
+      } else {
+        await drag.up();
+      }
+      await tester.pumpAndSettle();
+      expect(model.value, cancel ? 20 : 80);
+      expect(changes, cancel ? isEmpty : [80]);
+      expect(ends, changes);
+      expect(key.currentState!.changing, isFalse);
+    }
+  });
+
+  testWidgets('区间跨过另一端后持续拖动同一滑块，禁止交换时停在交点', (tester) async {
+    for (final locked in [false, true]) {
+      final key = GlobalKey<SliderState<List<double>>>();
+      await show(tester, Slider<List<double>>.range(key: key, value: const [20, 60], step: 10, disableSwap: locked));
+      final drag = await tester.startGesture(tester.getCenter(first), kind: PointerDeviceKind.mouse);
+      await drag.moveBy(const Offset(25, 0));
+      await drag.moveBy(const Offset(57, 0));
+      await tester.pump();
+      expect(key.currentState!.value, [60, 60]);
+      expect(key.currentState!.activeThumbIndex, locked ? 0 : 1);
+      await drag.moveBy(const Offset(38, 0));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(key.currentState!.value, locked ? [60, 60] : [60, 80]);
+      expect(tester.getCenter(last).dx - tester.getCenter(first).dx, locked ? 0 : 40);
+    }
+  });
+
+  testWidgets('父级指定更大的厚度时，轨道、选中段和两个端点仍然共线', (tester) async {
+    const fill = ValueKey('fill');
+    for (final vertical in [false, true]) {
+      await tester.pumpWidget(
+        ElTestApp(
+          home: Center(
+            child: Directionality(
+              textDirection: .rtl,
+              child: SizedBox(
+                width: vertical ? 80 : 220,
+                height: vertical ? 220 : 80,
+                child: Slider<List<double>>.range(
+                  value: const [20, 80],
+                  orientation: vertical ? .vertical : .horizontal,
+                  builder: (_, _) => const SliderStyle(fill: SizedBox(key: fill)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final segment = tester.getRect(find.byKey(fill));
+      expect(tester.getCenter(first), vertical ? segment.bottomCenter : segment.centerRight);
+      expect(tester.getCenter(last), vertical ? segment.topCenter : segment.centerLeft);
+    }
+  });
+
+  testWidgets('RTL 下轨道与键盘方向都反转，末档不足一步仍能回到上一档', (tester) async {
+    final key = GlobalKey<SliderState<double>>();
+    await show(tester, Slider<double>(key: key, max: 1, step: .3, marks: true), direction: .rtl);
+    expect(key.currentState!.marks.map((mark) => mark.value), [0, .3, .6, .9, 1]);
+    final rect = tester.getRect(find.byKey(key));
+    expect(tester.getCenter(first).dx, rect.right - 10);
+    await tester.tapAt(rect.centerLeft + const Offset(10, 0));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.value, 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    expect(key.currentState!.value, .9);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    expect(key.currentState!.value, 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    expect(key.currentState!.value, 0);
+  });
+
+  testWidgets('竖直方向从下往上，显式刻度过滤、排序和去重，读屏按刻度调节', (tester) async {
+    final key = GlobalKey<SliderState<double>>();
+    await show(
+      tester,
+      Slider<double>(
+        key: key,
+        orientation: .vertical,
+        valueLabelFormat: (value, _) => '${value.round()}°',
+        marks: const [
+          SliderMark(value: 80),
+          SliderMark(value: 20),
+          SliderMark(value: 20),
+          SliderMark(value: -1),
+          SliderMark(value: 50),
+        ],
+      ),
+      vertical: true,
+    );
+    expect(key.currentState!.marks.map((m) => m.value), [20, 50, 80]);
+    final rect = tester.getRect(find.byKey(key));
+    expect(tester.getCenter(first).dy, rect.bottom - 50);
+    await tester.tapAt(rect.topCenter + const Offset(0, 10));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.value, 80);
+    final node = tester.getSemantics(find.byKey(key));
+    expect(node.getSemanticsData().value, '80°');
+    expect(node.getSemanticsData().decreasedValue, '50°');
+    node.owner!.performAction(node.id, SemanticsAction.decrease);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.value, 50);
+    expect(tester.getCenter(first), rect.center);
+  });
+
+  testWidgets('相对拖动不跳到落点，第二个触点取消预览', (tester) async {
+    final key = GlobalKey<SliderState<double>>();
+    await show(tester, Slider<double>(key: key, value: 10, relativeDrag: true, commitOnEnd: true));
+    final drag = await tester.startGesture(tester.getCenter(find.byKey(key)));
+    await drag.moveBy(const Offset(25, 0));
+    await drag.moveBy(const Offset(40, 0));
+    await tester.pump();
+    expect(key.currentState!.previewValue, inInclusiveRange(30, 43));
+    final second = await tester.startGesture(const Offset(30, 30));
+    await drag.up();
+    await second.up();
+    await tester.pumpAndSettle();
+    expect(key.currentState!.changing, isFalse);
+    expect(key.currentState!.value, 10);
+  });
+
+  testWidgets('表单回填整数区间，交互写回浮点数，重置不再触发回调', (tester) async {
+    final model = <String, dynamic>{
+      'range': [91, 8],
+    };
+    final changes = <List<double>>[];
+    final key = GlobalKey<SliderState<List<double>>>();
+    final form = GlobalKey<FormState>();
+    await show(
+      tester,
+      Form(
+        key: form,
+        model: model,
+        child: FormItem(
+          prop: 'range',
+          child: Slider<List<double>>.range(key: key, step: 5, onChanged: changes.add),
+        ),
+      ),
+    );
+    expect(key.currentState!.value, [10, 90]);
+    key.currentState!.adjust(0, 33);
+    expect(model['range'], [35, 90]);
+    form.currentState!.reset();
+    await tester.pumpAndSettle();
+    expect(key.currentState!.value, [10, 90]);
+    expect(changes, [
+      [35, 90],
+    ]);
+  });
+
+  testWidgets('禁用、空刻度与零长度区间都不能交互', (tester) async {
+    for (final slider in const [
+      Slider<double>(disabled: true),
+      Slider<double>(marks: <SliderMark>[]),
+      Slider<double>(max: 0),
+    ]) {
+      await show(tester, slider);
+      final state = tester.state<SliderState<double>>(find.byWidget(slider));
+      await tester.tap(find.byWidget(slider), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(state.adjust(0, 50), isFalse);
+      expect(state.value, 0);
+      expect(state.changing, isFalse);
+    }
+  });
+}

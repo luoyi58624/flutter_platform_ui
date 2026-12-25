@@ -58,12 +58,12 @@
 
 `FloatingToolbar` 不区分平台。更多面板在根浮层内按三点中心展开，主栏同步缩小至 90%，只淡化按钮。展开用时 190 毫秒，收起用时 180 毫秒，支持中途反向和关闭动画。长列表在键盘和安全区内独立滚动，长按后可滑选。
 
-面板和透明点击区域沿用主栏所在的 `TapRegion` 分组。点击主栏、正文或空白处只收回面板，下一次点击才交给下层。文档与编辑器保留焦点和选区，嵌套在普通弹窗中也逐层关闭。见[更多面板测试](../../../../../material2_ui/test/src/cores/floating_toolbar/overflow_test.dart)。
+面板和透明点击区域沿用主栏所在的 `TapRegion` 分组。点击主栏、正文或空白处只收回面板，下一次点击才交给下层。文档与编辑器保留焦点和选区，嵌套在普通弹窗中也逐层关闭。见[更多面板测试](../../../../../material2_ui/test/src/selection/floating_toolbar/overflow_test.dart)。
 
 ## 回归验证
 
 - [反馈与复制](../../../../../../test/src/cores/selection/core/feedback_test.dart) 检查关闭控件、拖动重建、两种正文共用平台外观和系统命令的有效期。
 - [浮层投影](../../../../../../test/src/cores/selection/core/chrome_layer_test.dart) 覆盖嵌套、裁剪、缩放、滚动和离树。
 - [虚拟滚动与命中](../../../../../../test/src/cores/selection/docs) 验证回收、方向切换、Unicode 边界和复制顺序。
-- [浮动工具条](../../../../../material2_ui/test/src/cores/floating_toolbar/index_test.dart) 验证方向、可用宽度变化与溢出操作。
+- [浮动工具条](../../../../../material2_ui/test/src/selection/floating_toolbar/index_test.dart) 验证方向、可用宽度变化与溢出操作。
 - [编辑器](../../../../../../test/src/cores/editable) 验证本地与外层范围、光标绘制、长按、布局变化和滚动。

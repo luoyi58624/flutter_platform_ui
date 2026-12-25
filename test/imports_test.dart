@@ -56,6 +56,31 @@ void main() {
     }
   });
 
+  test('测试目录跟随源码，跨包回归按被测模块归档', () {
+    final misplaced = <String>[];
+    for (final name in graph.keys) {
+      final workspace = name == 'flutter_platform_ui';
+      final owners = workspace ? graph[name]! : {name};
+      final tests = Directory('${path(name)}/test').absolute;
+      for (final file in _sources(tests.path)) {
+        if (!file.path.endsWith('_test.dart')) continue;
+        final relative = file.absolute.uri.path.substring(tests.uri.path.length);
+        final slash = relative.lastIndexOf('/');
+        if (slash < 0) {
+          // 包入口和示例入口可直接放在 test/，根工程另有工作区级架构检查。
+          if (workspace || File('${path(name)}/lib/${relative.replaceFirst('_test.dart', '.dart')}').existsSync()) {
+            continue;
+          }
+        } else {
+          final module = relative.substring(0, slash);
+          if (owners.any((owner) => Directory('${path(owner)}/lib/$module').existsSync())) continue;
+        }
+        misplaced.add('${path(name)}/test/$relative');
+      }
+    }
+    expect(misplaced, isEmpty, reason: '请将测试移动到对应 lib/ 模块的同名 test/ 目录');
+  });
+
   final directive = RegExp(r'^\s*(?:import|export|part)\s+[^;]+;', multiLine: true);
   final quoted = RegExp(r'''['"]([^'"]+)['"]''');
 
