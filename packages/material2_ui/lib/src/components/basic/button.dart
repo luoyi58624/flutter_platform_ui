@@ -3,8 +3,10 @@ import 'package:core_widgets/cores.dart';
 
 /// Material 2 按钮。沿用基础按钮的事件、禁用、键盘和语义，不叠加第二套手势。
 class Button extends base.Button {
-  Button({
+  /// 使用 Material 默认外观，显式传入的 [style] 优先。
+  const Button({
     super.key,
+    super.style,
     super.event,
     super.onTap,
     super.disabled,
@@ -13,8 +15,10 @@ class Button extends base.Button {
     super.focusNode,
     super.semanticLabel,
     super.child,
-    Style? style,
-  }) : super(style: _default.merge(style));
+  });
+
+  @override
+  Style get defaultStyle => _default;
 
   /// 复用基础按钮的键盘和点击处理。
   static const wrapEvent = base.Button.wrapEvent;

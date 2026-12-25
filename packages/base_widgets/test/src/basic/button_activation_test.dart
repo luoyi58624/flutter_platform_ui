@@ -4,9 +4,74 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/layout.dart';
 import '../../support/ui.dart';
 
+/// 静态方法可用于常量声明，记录各激活路径实际调用的回调。
+class _Actions {
+  static final calls = <String>[];
+
+  static void tap(TapEventDetails _) => calls.add('tap');
+  static void explicit(TapEventDetails _) => calls.add('event');
+}
+
 void main() {
   final buttonSurface = find.byType(Button);
   Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
+
+  test('常量按钮复用基础布局和语义，无点击时保留原事件', () {
+    const plain = Button(child: '查看');
+    const event = Event(config: EventConfig(keyboardActivation: .none));
+    const other = Button(event: event, child: '详情');
+    const block = Button(block: true, disabled: true, onTap: _Actions.tap);
+    expect(plain.style, same(other.style));
+    expect(plain.style.widthFactor, 1);
+    expect(plain.semantics, same(other.semantics));
+    expect(plain.event, isNull);
+    expect(other.event, same(event));
+    expect(block.style.width, '100%');
+    expect(block.semantics.properties.enabled, isFalse);
+    expect(block.semantics.properties.onTap, isNull);
+  });
+
+  testWidgets('常量按钮复用派生配置，静态回调和显式事件分别响应点击、键盘和读屏', (tester) async {
+    addTearDown(_Actions.calls.clear);
+    const button = Button(
+      autofocus: true,
+      block: true,
+      style: Style(width: 96),
+      semanticLabel: '保存',
+      onTap: _Actions.tap,
+      child: '保存',
+    );
+    expect(button.style, same(button.style));
+    expect(button.style.width, 96);
+    expect(button.event, same(button.event));
+    expect(button.event!.config!.keyboardActivation, KeyboardActivation.button);
+    expect(button.semantics, same(button.semantics));
+    expect(button.semantics.properties.label, '保存');
+    await tester.pumpWidget(buttons(button));
+    await tester.pump();
+    await tester.tap(buttonSurface);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    button.semantics.properties.onTap!();
+    expect(_Actions.calls, ['tap', 'tap', 'tap']);
+
+    const explicit = Button(
+      autofocus: true,
+      event: Event(
+        config: EventConfig(keyboardActivation: .space),
+        onTap: _Actions.explicit,
+      ),
+      onTap: _Actions.tap,
+      child: '确认',
+    );
+    await tester.pumpWidget(buttons(explicit));
+    await tester.pump();
+    await tester.tap(buttonSurface);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(_Actions.calls, ['tap', 'tap', 'tap', 'event']);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    explicit.semantics.properties.onTap!();
+    expect(_Actions.calls, ['tap', 'tap', 'tap', 'event', 'event', 'event']);
+  });
 
   testWidgets('指针、键盘和读屏统一使用 event.onTap，缺省才使用简写', (tester) async {
     final calls = <String>[];
@@ -61,7 +126,7 @@ void main() {
     final element = tester.element(find.byWidget(label));
     await tester.tap(buttonSurface);
     await show(disabled: true);
-    final semantics = tester.widget<Button>(buttonSurface).semantics!.properties;
+    final semantics = tester.widget<Button>(buttonSurface).semantics.properties;
     expect(semantics.button, isTrue);
     expect(semantics.enabled, isFalse);
     expect(semantics.onTap, isNull);
