@@ -149,4 +149,4 @@ pointer 构造不测量或跟随 child，hover 延迟结束时使用指针最新
 - long_press_intent.dart 提供 LongPressIntent，长按识别由 Event 负责。
 - transition/：PopupTransition 与各个内置实现。嵌套面板的自定义过渡可实现 `PopupExitFollower`，在祖先关闭时跟随其退场进度淡出。
 
-参见[弹窗测试](../../../../test/src/cores/popup/)。带箭头的 `PopupBubble` 和提示服务的 `OverlayTransition` 由 [Base](../../../../../base_ui/README.md) 提供。
+参见[弹窗测试](../../../../test/src/cores/popup/)。带箭头的 `PopupBubble` 和提示服务的 `OverlayTransition` 由 [Base](../../../../../base_widgets/README.md) 提供。

@@ -5,13 +5,13 @@ Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不
 | 用途 | 导入 | 主要内容 |
 | --- | --- | --- |
 | 应用开发 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | 成品入口、主题、平台图标、菜单过渡、四项选区反馈和刷新器 |
-| 实现另一套设计 | [`package:base_ui/base_ui.dart`](packages/base_ui/README.md) | Button、Card、Form、Input、Menu、PopupBubble、导航和数据控件 |
+| 实现另一套设计 | [`package:base_widgets/base_widgets.dart`](packages/base_widgets/README.md) | Button、Card、Form、Input、Menu、PopupBubble、导航和数据控件 |
 | 仅使用扩展 | [`package:core_widgets/extensions.dart`](packages/core_widgets/lib/extensions.dart) | 轴向、明暗、颜色、坐标、尺寸和样式扩展 |
 | 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | Div、事件、Stack、Positioned、Scroll、Popup、Image、Editable 和选区协议 |
 | 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | 包含内核和 Button、Card、ModelValue、Icon、PageView、Text、TouchAction |
 
 ```text
-example → material2_ui → base_ui → core_widgets
+example → material2_ui → base_widgets → core_widgets
                  └────────────────→ core_widgets
 ```
 
@@ -47,7 +47,7 @@ class OverlayHost extends StatelessWidget {
 
 ## 旧代码如何迁移
 
-- 原根 `base_ui.dart` 与 `base_widgets.dart` 不再提供兼容转导。应用使用成品入口；自建 UI 库按需同时导入 Core 和 Base 的公开入口。
+- 基础组件依赖名改为 `base_widgets`，路径指向 `packages/base_widgets`，入口为 `package:base_widgets/base_widgets.dart`。根工程不提供兼容转导。应用使用成品入口；自建 UI 库按需同时导入 Core 和 Base 的公开入口。
 - `Components`、`ComponentProvider` 不再参与构建。局部配色使用 `Div.style`；组件用实例参数提供图标、样式、过渡和 builder。
 - `SelectionGlobalConfig` 只管理选区。普通菜单与下拉面板不是全局可变配置。应用可在安装后单独替换或关闭某个反馈。
 - 测试探针集中在 `core_widgets/testing.dart`，不属于应用 API。不要跨包导入 `lib/src`。
@@ -57,7 +57,7 @@ class OverlayHost extends StatelessWidget {
 各工程用相对 path 依赖，分别解析依赖。首次启动或移动目录后，在仓库根使用 PowerShell：
 
 ```powershell
-foreach ($project in 'packages/core_widgets', 'packages/base_ui', 'packages/material2_ui', 'example', '.') {
+foreach ($project in 'packages/core_widgets', 'packages/base_widgets', 'packages/material2_ui', 'example', '.') {
   Push-Location $project
   try {
     flutter pub get
@@ -69,4 +69,4 @@ foreach ($project in 'packages/core_widgets', 'packages/base_ui', 'packages/mate
 }
 ```
 
-[架构与包边界](docs/plans/ui-packages/README.md) · [迁移记录](docs/plans/ui-packages/migration.md) · [表单](packages/base_ui/lib/src/forms/form/README.md) · [表格](packages/base_ui/lib/src/data/table/README.md) · [树](packages/base_ui/lib/src/data/tree/README.md)
+[架构与包边界](docs/plans/ui-packages/README.md) · [迁移记录](docs/plans/ui-packages/migration.md) · [表单](packages/base_widgets/lib/src/forms/form/README.md) · [表格](packages/base_widgets/lib/src/data/table/README.md) · [树](packages/base_widgets/lib/src/data/tree/README.md)

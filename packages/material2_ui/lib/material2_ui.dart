@@ -2,7 +2,7 @@
 library;
 
 export 'package:core_widgets/widgets.dart' hide Button, Card, Scroll;
-export 'package:base_ui/base_ui.dart'
+export 'package:base_widgets/base_widgets.dart'
     show
         AppBar,
         BackButtonBuilder,

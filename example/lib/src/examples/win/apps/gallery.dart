@@ -1,6 +1,6 @@
 part of '../index.dart';
 
-/// 用当前 base_ui 组件构建展厅，演示区与窗口共享真实的焦点、弹层和手势。
+/// 用当前 base_widgets 组件构建展厅，演示区与窗口共享真实的焦点、弹层和手势。
 class _Gallery extends StatefulWidget {
   const _Gallery();
   @override
@@ -25,7 +25,7 @@ class _GalleryState extends State<_Gallery> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 6,
             children: [
-              _label('base_ui   /   组件展厅', size: 22, color: const Color(0xffffffff), bold: true, lines: 2),
+              _label('base_widgets   /   组件展厅', size: 22, color: const Color(0xffffffff), bold: true, lines: 2),
               _label('Windows · Flutter', color: const Color(0xffe1f1ff)),
             ],
           ),
@@ -92,13 +92,13 @@ class _LibraryPageState extends State<_LibraryPage> {
   Widget build(BuildContext context) => _workspace(
     [
       _action('新标签页', () => setState(() => _project = false), active: !_project),
-      _action('base_ui', () => setState(() => _project = true), active: _project),
+      _action('base_widgets', () => setState(() => _project = true), active: _project),
       _action('组件展厅', () => widget.apps.open(.flutter)),
     ],
     _project
         ? Scroll(
             children: [
-              _heading('base_ui  /  example', detail: 'Flutter  ·  Windows 桌面示例'),
+              _heading('base_widgets  /  example', detail: 'Flutter  ·  Windows 桌面示例'),
               for (final (file, app) in const [
                 ('main.dart', _Entry.code),
                 ('README.md', _Entry.document),

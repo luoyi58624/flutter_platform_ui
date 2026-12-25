@@ -280,7 +280,7 @@ class _StoreState extends State<_Store> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: 5,
                   children: [
-                    _label('探索 base_ui', size: 24, bold: true, color: const Color(0xffffffff)),
+                    _label('探索 base_widgets', size: 24, bold: true, color: const Color(0xffffffff)),
                     _label('打开交互式组件展厅   →', color: const Color(0xffffffff)),
                   ],
                 ),

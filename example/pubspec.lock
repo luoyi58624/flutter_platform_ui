@@ -25,10 +25,10 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
-  base_ui:
+  base_widgets:
     dependency: transitive
     description:
-      path: "../packages/base_ui"
+      path: "../packages/base_widgets"
       relative: true
     source: path
     version: "0.0.1"

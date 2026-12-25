@@ -12,8 +12,8 @@ dependencies:
     sdk: flutter
   core_widgets:
     path: packages/core_widgets
-  base_ui:
-    path: packages/base_ui
+  base_widgets:
+    path: packages/base_widgets
   material2_ui:
     path: packages/material2_ui
 

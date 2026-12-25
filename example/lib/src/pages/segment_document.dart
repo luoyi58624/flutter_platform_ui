@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-// 示例自带的分段文档实现，只依赖 base_ui 公开的 EditableDocument 接口。
+// 示例自带的分段文档实现，只依赖 material2_ui 公开的 EditableDocument 接口。
 import 'package:material2_ui/material2_ui.dart';
 
 /// 分段树文档，供大文本编辑器使用。

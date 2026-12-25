@@ -102,40 +102,41 @@ flowchart TB
 - `Icon` 与 Div 行内排版互相协作；`TouchAction` 依赖事件分发和 RenderDiv。工具条的按钮测量由 Material 工具条内部完成。
 - `Preview` 目前使用公开的 Div、Transform 和 Stack 即可组合；不因需要手势就进 Core。`Progress` 使用公开的 `DivBorderPainter`，不依赖内部 `DivBoxPainter`。
 
-## 2. base_ui：无品牌、可独立使用的基础组件
+## 2. base_widgets：无品牌、可独立使用的基础组件
 
 ```text
-packages/base_ui/lib/
-├── base_ui.dart
+packages/base_widgets/lib/
+├── base_widgets.dart
 └── src/
     ├── foundation/
     │   ├── models/{label,option}.dart
     │   └── toggle.dart                 # 复用的布尔值状态，内部
     ├── basic/
-    │   ├── {divider,group_box}/
-    │   ├── {badge,tag,progress,loading}/
-    │   └── {skeleton,watermark}/
+    │   ├── {badge,divider,group_box,loading,progress,skeleton,watermark}.dart
+    │   └── tag/
     ├── forms/
     │   ├── form/                       # Form、FormItem、规则、字段桥接
     │   ├── input/                      # Input、InputNumber、Editable 适配
-    │   ├── {button_group,checkbox,radio,switch,slider}/
+    │   ├── {button_group,checkbox,radio,slider}/
+    │   ├── switch.dart
     │   ├── select/
     │   └── picker/                     # Picker、PickerField、日期/时间与会话
     ├── overlays/
     │   ├── popup_bubble.dart           # 气泡轮廓、箭头与阴影
     │   ├── overlay_transition.dart     # 提示服务的动画登记与退场
     │   ├── menu/                       # Menu、MenuItem、局部快捷键分发、子菜单及行插槽
-    │   ├── {context_menu,popup_menu,dropdown,menu_bar}/
-    │   ├── {tooltip,dialog,drawer,notice}/
-    │   └── modal/                      # 遮罩、阻断、焦点约束等内部复用
+    │   ├── {context_menu,dropdown,notice,popup_menu,tooltip}.dart
+    │   ├── {dialog,drawer,menu_bar}/
+    │   └── modal_barrier.dart          # 对话框和抽屉复用的内部遮罩
     ├── navigation/
-    │   ├── {scaffold,app_bar,bottom_tab_bar}/
+    │   ├── scaffold.dart
+    │   ├── layout/                     # AppBar、BottomTabBar
     │   └── tabs/
     └── data/
         ├── list_tile/                  # ListTile、ListGroup
         ├── table/                      # 列、单元格、排序、缓存与双轴视口
         ├── tree/                       # 节点、展开、宽度和控制器
-        └── preview/                    # 内容预览、缩放和平移
+        └── preview.dart                # 内容预览、缩放和平移
 ```
 
 ```mermaid
@@ -246,7 +247,7 @@ flowchart LR
 | `K/src/cores/selection/` | 35 | Core 原位；拆出菜单、绘制契约与品牌命令，见[协议](selection.md) |
 | `K/src/cores/selection_handle/` | 2 | Core 留方向、规格和抽象样式；独立组件及绘制进 Material |
 | `K/src/cores/stack/` | 3 | Core 原位 |
-| `R/base_ui.dart` | 1 | 重新按包所有权导出；应用入口迁到 Material |
+| 原根 UI 聚合入口 | 1 | 重新按包所有权导出；应用入口迁到 Material |
 | `R/base_widgets.dart` | 1 | 并入 Base 公开面；有外部依赖时保留同包过渡入口 |
 | `R/src/commons/platform.dart` | 1 | Core foundation；平台分组不绑定皮肤 |
 | `R/src/commons/models/` | 2 | Base foundation/models；LabelModel、Option |
@@ -271,7 +272,7 @@ flowchart LR
 | `R/src/base_widgets/layout/` | 3 | Base navigation/app_bar、bottom_tab_bar；先处理共享 part |
 | `R/src/base_widgets/list_tile/` | 3 | Base data/list_tile，含分组 |
 | `R/src/base_widgets/menu_bar/` | 2 | Base overlays/menu_bar，含键盘导航 |
-| `R/src/base_widgets/modal/` | 1 | Base overlays/modal，内部遮罩 |
+| `R/src/base_widgets/modal/` | 1 | Base overlays/modal_barrier.dart，内部遮罩 |
 | `R/src/base_widgets/notice/` | 1 | Base overlays/notice |
 | `R/src/base_widgets/picker/` | 5 | Base forms/picker |
 | `R/src/base_widgets/popup_menu.dart` | 1 | Base overlays/popup_menu |

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:base_ui/base_ui.dart' as base;
+import 'package:base_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/cores.dart' as core;
 import 'package:core_widgets/extensions.dart' as ext;
 import 'package:core_widgets/widgets.dart' as widgets;
@@ -16,16 +16,16 @@ Iterable<File> _sources(String path) =>
 void main() {
   const publicEntries = {
     'core_widgets': {'extensions.dart', 'cores.dart', 'widgets.dart'},
-    'base_ui': {'base_ui.dart'},
+    'base_widgets': {'base_widgets.dart'},
     'material2_ui': {'material2_ui.dart'},
   };
 
   const graph = {
     'core_widgets': <String>{},
-    'base_ui': {'core_widgets'},
-    'material2_ui': {'core_widgets', 'base_ui'},
+    'base_widgets': {'core_widgets'},
+    'material2_ui': {'core_widgets', 'base_widgets'},
     'example': {'material2_ui'},
-    'flutter_platform_ui': {'core_widgets', 'base_ui', 'material2_ui'},
+    'flutter_platform_ui': {'core_widgets', 'base_widgets', 'material2_ui'},
   };
 
   String path(String name) => switch (name) {
@@ -171,7 +171,7 @@ void main() {
       }
       for (final file in _sources(lib.path)) {
         final source = file.readAsStringSync();
-        if (name == 'core_widgets' || name == 'base_ui') {
+        if (name == 'core_widgets' || name == 'base_widgets') {
           final code = source.replaceAll(RegExp(r'//[^\n]*'), '');
           if (RegExp(r'\b(ComponentProvider|Components|Tokens|Material2Ui|PlatformIcons)\b').hasMatch(code)) {
             errors.add('${file.path}: 底层不应读取外观预设');
@@ -207,7 +207,7 @@ void main() {
   });
 
   test('聚合入口公开的模块自行限定名称，避免渲染内部类型泄漏', () {
-    for (final entry in ['core_widgets/lib/cores.dart', 'base_ui/lib/base_ui.dart']) {
+    for (final entry in ['core_widgets/lib/cores.dart', 'base_widgets/lib/base_widgets.dart']) {
       final lib = File('packages/$entry');
       final modules = RegExp(r"export '([\w/]+)/index\.dart';").allMatches(lib.readAsStringSync());
       expect(modules, isNotEmpty);
@@ -230,7 +230,7 @@ void main() {
       multiLine: true,
     );
     final violations = <String>[];
-    for (final folder in ['packages/base_ui', 'packages/material2_ui', 'example', '.']) {
+    for (final folder in ['packages/base_widgets', 'packages/material2_ui', 'example', '.']) {
       for (final sub in ['lib', 'test']) {
         if (folder == '.' && sub == 'lib') continue;
         for (final file in _sources('$folder/$sub')) {

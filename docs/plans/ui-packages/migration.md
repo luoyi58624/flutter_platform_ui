@@ -9,7 +9,7 @@
 | 工程 | 测试文件 | 全量用例 | 墙钟时间 |
 | --- | ---: | ---: | ---: |
 | core_widgets | 121 | 2,203 | 89.91 s |
-| base_ui | 53 | 325 | 61.05 s |
+| 基础组件包（现为 `base_widgets`） | 53 | 325 | 61.05 s |
 | material2_ui | 14 | 112 | 38.33 s |
 | example | 18 | 58 | 54.23 s |
 | flutter_platform_ui | 106 | 717 | 94.97 s |
@@ -30,9 +30,9 @@
 
 基线 `6927dc9` 是迁移中间态，不是已知通过测试的版本：
 
-- 根 `pubspec.yaml` 与 `packages/base_ui/pubspec.yaml` 的 name 都是 `base_ui`。`example` 指向根包。两个新模板 `base_ui`、`material2_ui` 仍有 Calculator 和模板测试，Core 测试也仍在调用 Calculator。
+- 当时根工程和基础组件包的 `pubspec.yaml` 使用了相同的包名。`example` 指向根包。基础组件和 Material 两个新模板仍有 Calculator 和模板测试，Core 测试也仍在调用 Calculator。
 - `packages/core_widgets/lib/cores.dart` 只有 library 声明。旧入口和组件内仍引用已移动的 `official_widgets.dart`、`components/index.dart`、`../base/...` 等；不能把目录已存在当作迁移完成。
-- `core_widgets` 中两个默认刷新器与浮动工具条直接 import `package:base_ui/base_ui.dart`；`SelectionHost` 直接使用具体菜单、弹层、图像和 url_launcher。**不能靠给 Core 增加 Base 依赖来修复。**
+- `core_widgets` 中两个默认刷新器与浮动工具条直接导入当时的基础组件入口；`SelectionHost` 直接使用具体菜单、弹层、图像和 url_launcher。**不能靠给 Core 增加 Base 依赖来修复。**
 - 根 `test/imports_test.dart` 固化了旧的双入口和目录假设。需要以新规则替换，而非删除架构检查。基线跟踪根 `test` 下 290 个、`example/test` 下 18 个 `*_test.dart` 文件；这是文件盘点，不是用例通过数。
 
 ```mermaid
@@ -85,7 +85,7 @@ flowchart TD
 
 ### P3 · Base 首批独立组件
 
-- [x] 建立 `base_ui.dart` 白名单，兼容转导 Core 的 ModelValue 和 Button。优先接通 Card、Divider、Form、FormItem、验证规则、Progress，随后接入分组和开关。
+- [x] 建立 `base_widgets.dart` 白名单，兼容转导 Core 的 ModelValue 和 Button。优先接通 Card、Divider、Form、FormItem、验证规则、Progress，随后接入分组和开关。
 - [x] 从 Card、Divider 等去掉 Token 和 StyleContextAccess 的隐式品牌读取。补必要实例参数，保留布局、禁用、焦点、语义、分组和表单作用域。
 - [ ] 每个组件均在无 `ComponentProvider` 的最小 Flutter 宿主下测试，同时挂载两份不同样式的实例，验证没有跨实例样式污染。
 
@@ -146,7 +146,7 @@ flowchart TD
 | --- | --- |
 | Core | Flutter、collection、el_annotation、字体与矢量库、web；Image 使用 http，ColorExt 使用 el_dart，直接使用就直接声明。检查现有指向兄弟仓库的 el_flutter path 是否确有用途；无用途则移除，有用途先明确可复现来源。 |
 | Base | Flutter、core_widgets；按实际使用补 el_annotation、equatable、el_storage 等；Table 存储不要引入 Core。 |
-| Material | Flutter、base_ui、core_widgets；url_launcher 只在此层。平台通道用可替换服务或测试替身，插件缺失不影响基础操作。 |
+| Material | Flutter、base_widgets、core_widgets；url_launcher 只在此层。平台通道用可替换服务或测试替身，插件缺失不影响基础操作。 |
 | 测试/生成 | flutter_test 随包；使用生成器的包单独配置 build_runner、el_gen。关注 Div 的 event/style/resolved、Editable caret、Menu、Table、Tree。不得手工拼接生成文件。 |
 
 依赖以实际 import 为准，不从旧 pubspec 整份复制。分别验证生产依赖、开发依赖、条件导入和生成文件；不得靠传递依赖、残留 package_config 或本机全局路径“恰好能跑”。
@@ -174,7 +174,7 @@ flowchart TD
 | `test/src/components/provider_test.dart`、`test/imports_test.dart` | Material `app/root_test.dart` 与根架构检查 | 迁移原主题/嵌套语义，替换旧目录假设，保留同名冲突检查 |
 | `example/test` | example | 仅用户侧入口启动、页面跳转、编辑与选区、表单交互、大文本样例 |
 
-首批优先选取现有小用例：`selection/core/host_lifecycle_test.dart` 的旧命令失效、`feedback_test.dart` 的连续拖动、`widgets/button_keyboard_test.dart`、`forms/form/form_test.dart`、`cores/popup/position_test.dart`、`overlays/menu/shortcut_test.dart`、`example/test/src/pages/selection_test.dart`。按测试名称缩小范围，不一次启动所有目录。
+首批优先选取现有小用例：`selection/core/host_lifecycle_test.dart` 的旧命令失效、`feedback_test.dart` 的连续拖动、`widgets/button_keyboard_test.dart`、`forms/form_test.dart`、`cores/popup/position_test.dart`、`overlays/menu/shortcut_test.dart`、`example/test/src/pages/selection_test.dart`。按测试名称缩小范围，不一次启动所有目录。
 
 **选区专项验收**：四项全空与分别启用；右键相同坐标重复打开；外层菜单和原生菜单不被无实现的选区吞掉；内外文档与只读编辑器切换；光标折叠、RTL、拖动移除句柄；滚动和变换只更新投影；安全区、键盘、离屏停靠；菜单关闭不误清选区；替换编辑对象/卸载后旧命令和异步结果失效；系统动作超时、无插件、无权限；安装一次、重复安装和测试恢复隔离。
 

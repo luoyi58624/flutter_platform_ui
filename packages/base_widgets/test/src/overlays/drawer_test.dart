@@ -1,0 +1,226 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/ui.dart';
+import '../../support/el_test_app.dart';
+
+void main() {
+  const panel = SizedBox.expand(key: ValueKey('panel'));
+  final sheet = find.byWidget(panel);
+  final origin = GlobalKey();
+
+  Future<BuildContext> mount(WidgetTester tester, {VoidCallback? onTap}) async {
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Div(
+          style: const Style(vars: {#drawerWidth: 225.0}),
+          event: Event(onTap: (_) => onTap?.call()),
+          child: SizedBox.expand(key: origin),
+        ),
+      ),
+    );
+    return origin.currentContext!;
+  }
+
+  testWidgets('打开位置的变量跨路由保留，实例样式决定尺寸和底色，pop 返回值', (tester) async {
+    final context = await mount(tester);
+    for (final override in [false, true]) {
+      final result = Drawer.show<int>(
+        context,
+        style: override
+            ? const Style(width: '40%', bgColor: Color(0xff56789a))
+            : const Style(width: 225, bgColor: Color(0xff123456)),
+        child: panel,
+      );
+      await tester.pumpAndSettle();
+      expect(Div.of(tester.element(sheet)).getVar<double>(#drawerWidth), 225);
+      expect(tester.getSize(sheet), Size(override ? 320 : 225, 600));
+      expect(
+        find.ancestor(
+          of: sheet,
+          matching: find.byWidgetPredicate(
+            (w) => w is Div && w.style?.bgColor == Color(override ? 0xff56789a : 0xff123456),
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tapAt(tester.getCenter(sheet));
+      await tester.pumpAndSettle();
+      expect(sheet, findsOneWidget);
+      Navigator.of(tester.element(sheet)).pop(42);
+      await tester.pumpAndSettle();
+      expect(await result, 42);
+    }
+  });
+
+  testWidgets('四边按物理方向停靠，取消拖动回弹，向外拖过半程关闭', (tester) async {
+    const home = SizedBox.expand(key: ValueKey('home'));
+    await tester.pumpWidget(const ElTestApp(home: home));
+    final context = tester.element(find.byWidget(home));
+    for (final edge in AxisDirection.values) {
+      final result = Drawer.show<void>(
+        context,
+        placement: edge,
+        style: edge.isHorizontal ? const Style(width: '25%') : const Style(height: '50%'),
+        child: panel,
+      );
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(sheet);
+      expect(rect, switch (edge) {
+        .left => const Rect.fromLTWH(0, 0, 200, 600),
+        .right => const Rect.fromLTWH(600, 0, 200, 600),
+        .up => const Rect.fromLTWH(0, 0, 800, 300),
+        .down => const Rect.fromLTWH(0, 300, 800, 300),
+      });
+      final direction = Offset(edge.toAlignment.x, edge.toAlignment.y);
+      for (final cancel in [true, false]) {
+        final drag = await tester.startGesture(rect.center);
+        await drag.moveBy(direction * 30);
+        await drag.moveBy(direction * 170);
+        await tester.pump();
+        expect((tester.getCenter(sheet) - rect.center).distance, greaterThan(150));
+        if (cancel) {
+          await drag.cancel();
+          await tester.pumpAndSettle();
+          expect(tester.getRect(sheet), rect);
+        } else {
+          await drag.up();
+          await tester.pumpAndSettle();
+          expect(sheet, findsNothing);
+        }
+      }
+      await result;
+    }
+  });
+
+  testWidgets('不可关闭时阻止遮罩、系统返回和拖动，显式 pop 仍然有效', (tester) async {
+    final context = await mount(tester);
+    final result = Drawer.show<String>(context, style: const Style(width: 225), dismissible: false, child: panel);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(100, 100));
+    await tester.binding.handlePopRoute();
+    await tester.dragFrom(tester.getCenter(sheet), const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(sheet, findsOneWidget);
+    Navigator.of(context).pop('ok');
+    await tester.pumpAndSettle();
+    expect(await result, 'ok');
+  });
+
+  testWidgets('遮罩可独立穿透，穿透时只允许面板内起拖', (tester) async {
+    var taps = 0;
+    final context = await mount(tester, onTap: () => taps++);
+    for (final pass in [true, false]) {
+      final before = taps;
+      final result = Drawer.show<int>(context, style: const Style(width: 225), ignoreModalPointer: pass, child: panel);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(100, 100));
+      await tester.pumpAndSettle();
+      expect(taps - before, pass ? 1 : 0, reason: 'pass = $pass');
+      if (pass) {
+        await tester.dragFrom(const Offset(100, 100), const Offset(200, 0));
+        await tester.pumpAndSettle();
+        expect(sheet, findsOneWidget);
+        await tester.dragFrom(tester.getCenter(sheet), const Offset(200, 0));
+        await tester.pumpAndSettle();
+      }
+      expect(sheet, findsNothing);
+      expect(await result, isNull);
+    }
+  });
+
+  for (final mode in DrawerScrollMode.values) {
+    testWidgets('同一根手指在抽屉与列表之间交接位移：${mode.name}', (tester) async {
+      const home = SizedBox.expand(key: ValueKey('home'));
+      await tester.pumpWidget(const ElTestApp(home: home));
+      final controller = ScrollController(initialScrollOffset: 20);
+      addTearDown(controller.dispose);
+      Drawer.show<void>(
+        tester.element(find.byWidget(home)),
+        placement: .down,
+        nestedScrollMode: mode,
+        style: const Style(height: 300),
+        child: Scroll(
+          controller: controller,
+          physics: const ClampingScrollPhysics(),
+          children: const [SizedBox(height: 1200)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final list = find.byType(Scroll);
+      Future<void> move(TestGesture gesture, double delta, double displacement, double offset) async {
+        await gesture.moveBy(Offset(0, delta));
+        await tester.pump();
+        expect(tester.getTopLeft(list).dy, closeTo(300 + displacement, .01), reason: '拖动 $delta 后的面板位置');
+        expect(controller.offset, closeTo(offset, .01), reason: '拖动 $delta 后的列表位置');
+      }
+
+      // 列表先到顶，只有双向连续模式才把本次拖动的余量交给抽屉。
+      var drag = await tester.startGesture(tester.getCenter(list));
+      await move(drag, 25, 0, 20); // 第一笔越过识别阈值，不补偿起手位移。
+      await move(drag, 50, mode == .continuous ? 30 : 0, 0);
+      await drag.cancel();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(list).dy, 300);
+
+      // 从顶部重新起手，先拖动抽屉，再上推超过全开位置并折返。
+      drag = await tester.startGesture(tester.getCenter(list));
+      await move(drag, 25, 0, 0);
+      await move(drag, 40, 40, 0);
+      await move(drag, -70, 0, mode == .locked ? 0 : 30);
+      await move(drag, 50, switch (mode) {
+        .locked => 50,
+        .continuous => 20,
+        .expandThenScroll => 0,
+      }, 0);
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(list).dy, 300);
+    });
+  }
+
+  testWidgets('右侧抽屉中的反向横向列表在最大偏移处起拖，向右移动面板', (tester) async {
+    final context = await mount(tester);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    Drawer.show<void>(
+      context,
+      child: Scroll(
+        scrollDirection: .horizontal,
+        reverse: true,
+        controller: controller,
+        physics: const ClampingScrollPhysics(),
+        children: const [SizedBox(width: 1200)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find.byType(Scroll);
+    final start = tester.getTopLeft(list);
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    final drag = await tester.startGesture(tester.getCenter(list));
+    await drag.moveBy(const Offset(25, 0));
+    await drag.moveBy(const Offset(60, 0));
+    await tester.pump();
+    expect(tester.getTopLeft(list).dx, closeTo(start.dx + 60, .01));
+    expect(controller.offset, controller.position.maxScrollExtent);
+    await drag.cancel();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(list), start);
+  });
+
+  testWidgets('键盘弹出后重新计算抽屉百分比高度', (tester) async {
+    const home = SizedBox.expand(key: ValueKey('home'));
+    await tester.pumpWidget(const ElTestApp(home: home));
+    Drawer.show<void>(
+      tester.element(find.byWidget(home)),
+      placement: .down,
+      style: const Style(height: '50%'),
+      child: panel,
+    );
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = FakeViewPadding(bottom: 200 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(sheet), const Rect.fromLTWH(0, 200, 800, 200));
+  });
+}

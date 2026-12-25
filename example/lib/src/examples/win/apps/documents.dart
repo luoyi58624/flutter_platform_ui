@@ -10,7 +10,10 @@ class _Editor extends StatefulWidget {
 
 class _EditorState extends State<_Editor> {
   static const _files = <_Entry, (String, String)>{
-    .document: ('说明.txt', '欢迎使用 Win10 桌面\n\n双击图标打开应用，单击任务栏按钮最小化或恢复。\n拖动标题栏到屏幕边缘可分屏。\n\n在 el_example 中可以体验 base_ui 组件。'),
+    .document: (
+      '说明.txt',
+      '欢迎使用 Win10 桌面\n\n双击图标打开应用，单击任务栏按钮最小化或恢复。\n拖动标题栏到屏幕边缘可分屏。\n\n在 el_example 中可以体验 base_widgets 组件。',
+    ),
     .code: (
       'main.dart',
       "import 'package:material2_ui/material2_ui.dart';\n\nvoid main() {\n  runApp(const MainApp());\n}",
@@ -18,7 +21,7 @@ class _EditorState extends State<_Editor> {
     .studio: ('Program.cs', 'using System;\n\nConsole.WriteLine("Hello, Windows!");'),
     .webstorm: (
       'index.html',
-      '<!doctype html>\n<html lang="zh-CN">\n  <title>base_ui</title>\n  <h1>Hello, Web</h1>\n</html>',
+      '<!doctype html>\n<html lang="zh-CN">\n  <title>base_widgets</title>\n  <h1>Hello, Web</h1>\n</html>',
     ),
     .word: ('文档 1', '工作计划\n\n一、项目进展\n\n二、下一步安排\n'),
     .mail: ('新邮件 · 本地草稿', '收件人：\n主题：\n\n'),
@@ -158,7 +161,11 @@ class _Slides extends StatefulWidget {
 
 class _SlidesState extends State<_Slides> {
   int _index = 0;
-  static const _pages = [('base_ui', '使用 Flutter 构建桌面交互'), ('窗口管理', '拖动 · 分屏 · 焦点恢复'), ('桌面交互', '框选 · 右键菜单 · 键盘导航')];
+  static const _pages = [
+    ('base_widgets', '使用 Flutter 构建桌面交互'),
+    ('窗口管理', '拖动 · 分屏 · 焦点恢复'),
+    ('桌面交互', '框选 · 右键菜单 · 键盘导航'),
+  ];
   @override
   Widget build(BuildContext context) => _workspace(
     [
