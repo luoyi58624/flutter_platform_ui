@@ -1,0 +1,110 @@
+# Flutter UI 三层拆包计划
+
+**状态：设计稿，尚未实施。** 以 `6927dc9` 为盘点基线；下文目录、API 与安装方式均为目标，不是当前可用示例。本文是后续各阶段的入口，不替代各包的使用文档。
+
+| 文档 | 回答的问题 |
+| --- | --- |
+| 本页 | 三个包如何协作、谁拥有公开 API、哪些依赖不允许出现？ |
+| [模块目录与逐项归属](modules.md) | 现有每组源码移到哪里？哪些文件不能整目录搬走？ |
+| [选区全局协议与交互边界](selection.md) | 如何只用 `(context, state)` 构建菜单，保留文档和编辑器行为？ |
+| [迁移顺序与验收清单](migration.md) | 先做什么、如何切换同名包、每一步如何验证和停止？ |
+
+## 1. 要得到的结果
+
+**应用只需要了解 `material_ui`；另一个设计系统只需要了解 `base_ui` 和 `core_widgets`；单独使用渲染内核不需要安装任何设计系统。**
+
+| 层 | 服务对象 | 负责 | 不负责 |
+| --- | --- | --- | --- |
+| `core_widgets` | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、选择、编辑、文本与图像参与、选区协议 | 按钮、表单、弹窗、菜单、品牌配色和平台外观 |
+| `base_ui` | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、Popup、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
+| `material_ui` | 使用组件的应用开发者 | 成品组件、主题、图标、交互外观、四项选区反馈、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
+
+这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
+
+## 2. 依赖图与仓库布局
+
+实线表示编译期依赖，虚线表示应用启动时的配置写入。**内核只调用自己定义的协议，不导入回调的实现包。**
+
+```mermaid
+flowchart TD
+  Example["example / 应用"] --> Material["material_ui · 成品组件"]
+  Other["其他 UI 库（未来可选）"] --> Base["base_ui · 无品牌基础组件"]
+  Material --> Base
+  Material --> Core["core_widgets · 视图内核"]
+  Base --> Core
+  Other --> Core
+  Core --> Flutter["Flutter SDK / 必要的底层依赖"]
+  Material -.->|显式安装四个回调| Config["SelectionGlobalConfig（定义在 core_widgets）"]
+  Core --- Config
+```
+
+```text
+仓库根目录/                            # 最终只做工程管理，不再发布同名 base_ui
+├── pubspec.yaml                       # 暂定 ui_workspace，publish_to: none
+├── docs/plans/ui-packages/            # 本计划和后续决策记录
+├── packages/
+│   ├── core_widgets/
+│   │   ├── lib/{core_widgets.dart,flutter_widgets.dart,src/}
+│   │   ├── test/                      # 渲染、交互、协议、无品牌独立运行
+│   │   └── pubspec.yaml
+│   ├── base_ui/
+│   │   ├── lib/{base_ui.dart,src/}
+│   │   ├── test/                      # 无 Provider 的组件契约和组合
+│   │   └── pubspec.yaml
+│   └── material_ui/
+│       ├── lib/{material_ui.dart,src/}
+│       ├── test/                      # 成品外观、主题、命令及安装
+│       └── pubspec.yaml
+└── example/                           # 用户侧端到端用法，保留现有平台工程与资源
+    ├── lib/{main.dart,src/}
+    └── test/
+```
+
+- 根目录现在与 `packages/base_ui` 都叫 `base_ui`。保留目录名不等于保留同名包；先分离依赖图，再考虑是否采用 Pub workspace。禁止在同一依赖解析中放入两个 `base_ui`。
+- 目标名按 `material_ui` 定。基线只有模板包 `packages/material2_ui`，优先原地改名并同步入口、测试和依赖，不同时维持两个没有版本策略的品牌包。
+- 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
+- 不引入共同的 `Components`、`CoreComponents` 或全局样式注册表。`SelectionGlobalConfig` 是针对选区宿主的四个扩展点，不是整个组件库的服务定位器。
+
+## 3. 公开面和定制方式
+
+| 入口 | 目标公开面 | 限制 |
+| --- | --- | --- |
+| `package:core_widgets/core_widgets.dart` | 经过筛选的视图、事件、样式、滚动、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
+| `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
+| `package:base_ui/base_ui.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
+| `package:material_ui/material_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
+
+**类型只有一个定义。** 例如 Material 的 `Button` 组合 `base.Button`，应用看到的是前者；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由模块 `index.dart` 限定后再进包入口，测试从包外视角验证可导入性。
+
+```mermaid
+flowchart LR
+  User["应用 Button"] --> MB["material_ui.Button"]
+  Theme["品牌颜色、密度、图标、动效"] --> MB
+  MB -->|实例参数 style / slots / builder| BB["base_ui.Button"]
+  BB -->|一次点击处理、焦点、语义| D["core_widgets.Div"]
+  D --> F["Element / RenderObject"]
+```
+
+1. **基础组件自己执行行为。** 例如基础按钮持有禁用、键盘激活和读屏操作，外层不再套第二个点击识别器。表单、分组和弹层可以有局部状态作用域；禁止的是用 Provider 分发组件实现或外观，不是禁止 Flutter 的焦点、媒体、方向和状态继承。
+2. **品牌层显式传参。** 默认布局约束 → Material 组件默认值 → 调用者的实例覆盖；状态变体由同一套样式规则解析。`style`、`builder`、图标插槽、`transition` 和装饰回调只在需要时开放。样式合并不应改变权限、可用性或抢占事件。
+3. **样式和行为分开迁移。** `Style.vars`、`Style.onSelection`、响应式和暗色机制留在 Core；品牌颜色表、语义配色、大小档位、图标映射移到 Material。Base 不通过 `TokenExt` 或全局静态配置偷偷恢复旧的样式注入。必要的中性布局常量留在组件内。
+4. **不要求每个控件都有一层空包装。** Material 有外观或交互差异才封装；纯行为类型按需转导。用户侧不需要手工拼 `base_widgets.dart`、`base_ui.dart` 和品牌入口。
+5. **兼容入口有期限。** 当前根 `lib/base_widgets.dart`、`lib/base_ui.dart`、Core 的 `cores.dart` 先盘点消费者。确有需要才保留只转导新实现的短期入口，列出弃用窗口；不恢复 `ComponentProvider`，不让底层为了兼容而依赖上层。
+
+## 4. 最容易放错的边界
+
+| 组合 | 决定 |
+| --- | --- |
+| `Editable` / `Input` | 文本编辑引擎进 Core；值绑定、校验、输入控件进 Base；输入框外观进 Material。不能为留住 Editable 的目录而公开渲染树私有实现。 |
+| `Popup` / 选区浮层 | 通用弹窗在 Base。Core 只负责选区的浮层挂载、命中关系和锚点计算；不复刻一套通用 Popup。 |
+| `ContextMenu` / 选区右键菜单 | 通用触发器和菜单行为在 Base；将选区命令映射成菜单项、决定样式和过渡的是 Material。 |
+| `FloatingToolbar` / 句柄 / 放大镜 | 具体成品全部在 Material。Core 只保留几何契约、拖动和采样计算；不保留平台画笔或品牌默认值。 |
+| `Progress` / 下拉刷新 | Progress 在 Base；刷新状态机和显式 `Refresher` 契约在 Core；平台刷新器与主题色在 Material。 |
+| `Icon` / `PlatformIcons` | 字形、SVG、行内排版在 Core；返回、更多、展开等图标含义和具体资源由 Material 提供给 Base 的实例插槽。 |
+
+## 5. 开工前决策
+
+- **本轮已给定**：三层职责、Menu/Popup 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
+- **本计划推荐**：Editable、Image、PageView 随内核；Preview、Progress、ModelValue 归 Base；核心包裸用时四个视觉扩展为空；改名复用 `material2_ui` 模板。
+- **切换前确认**：仓库外是否已有旧入口消费者、是否需要兼容期、包是否准备发布、是否另有独立 Material 2 产品。未确认前不删除旧入口、不发布、不建立第二条品牌分支。
+- **本轮非目标**：重写 Div、选区或滚动物理算法；重做样式 DSL；追求所有平台视觉一致；同时完成全部 Material 外观。第一批功能以[迁移计划](migration.md)中的垂直样例为准。

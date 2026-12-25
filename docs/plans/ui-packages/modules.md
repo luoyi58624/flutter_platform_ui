@@ -1,0 +1,267 @@
+# 模块目录与逐项归属
+
+[架构总览](README.md) · [选区协议](selection.md) · [迁移顺序](migration.md)
+
+以下是**目标结构**。目录按行为归属，不按文件最早出现的位置分包。树里的花括号表示并列模块，省略模块内部的测试、生成文件和 `index.dart`。先搬完整 Dart library 及其 part，再决定是否细拆；不为凑目录创建空文件。
+
+## 1. core_widgets：视图内核
+
+```text
+packages/core_widgets/lib/
+├── core_widgets.dart                   # 主入口，按模块收口
+├── flutter_widgets.dart                # Flutter widgets 同名过滤
+└── src/
+    ├── foundation/
+    │   ├── platform.dart               # 平台分组只用于行为差异
+    │   ├── haptics.dart                # 触觉反馈能力和节流
+    │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
+    ├── extensions/{axis,brightness,color,geometry}.dart
+    └── cores/
+        ├── div/
+        │   ├── div.dart
+        │   ├── element/                # 内容绑定、Element
+        │   ├── render/                 # 布局、绘制、命中、尺寸与观察
+        │   ├── style/                  # 级联、变量、继承、环境、动画、失效
+        │   ├── event/                  # 分发、指针、键盘、手势、Web 适配
+        │   ├── focus/                  # 焦点来源、保持和提示机制
+        │   ├── semantics/              # 语义树
+        │   ├── text/                   # 排版、字形、绘制、选区参与
+        │   └── icon/                   # 图标引擎、缓存与资源
+        ├── text/                       # Text 对 Div 文本能力的轻量封装
+        ├── icon/                       # Icon、InlineIcon、IconLoader；不含图标集
+        ├── image/                      # 图片渲染、加载、条件导入、选区参与
+        ├── stack/                      # ElStackView、ElPositioned、绘制顺序
+        ├── child_size_builder/          # 测量与可见内容隔离
+        ├── touch_action/               # 触屏按压、滑选与命中协调
+        ├── scroll/
+        │   ├── scroll.dart             # 盒、Sliver、组合入口
+        │   ├── position.dart
+        │   ├── viewport.dart
+        │   ├── {box,nested,internal}/  # 视口、链式滚动、拖动中继
+        │   ├── sliver/                 # List、Grid、Masonry、回收与范围索引
+        │   ├── two_axis/               # 对外提供稳定双轴布局能力
+        │   └── refresh/                # Refresher、快照、触发与回弹，不含指示器皮肤
+        ├── page_view/                  # 分页和滚动链协作
+        ├── selection/
+        │   ├── core/                   # 会话、参与者、边界、自动滚动、浮层宿主
+        │   ├── feedback/               # 全局配置、菜单状态、句柄/镜框协议与定位
+        │   ├── docs/                   # DocsSelection、SelectionController
+        │   └── box/                    # BoxSelection、BoxSelectable、控制器
+        └── editable/
+            ├── {view,state}.dart
+            ├── document/               # 文档、编辑缓冲、差分
+            ├── input/                  # IME、键盘、指针与动作
+            ├── rendering/              # 行、内联内容、占位和语义
+            ├── selection/              # 编辑器选区后端
+            └── caret/                  # 光标几何、闪烁、样式契约
+```
+
+```mermaid
+flowchart TB
+  Div["Div / 文本引擎"] <-->|选区参与与高亮| Sel["Selection core"]
+  Scroll["Scroll / Sliver"] --> Div
+  Scroll <-->|视口、回收、自动滚动| Sel
+  Doc["DocsSelection / BoxSelection"] --> Sel
+  Edit["Editable"] --> Sel
+  Edit --> Scroll
+  Edit --> Div
+  Page["PageView"] --> Scroll
+  Icon["Icon"] <--> Div
+  Media["Text / Image"] --> Div
+  Media --> Sel
+  Stack["Stack"] --> Div
+  Stack --> Sel
+  Aux["TouchAction / ChildSizeBuilder"] --> Div
+  Sel --> Hooks["反馈协议与定位"]
+```
+
+图中双向线是当前同包协作关系，不是允许互相依赖的两个 package。先保持文本参与、绘制通知和虚拟条目生命周期不变。以后若要减少内部回路，优先拆出窄协议，不把实现上移。
+
+**为什么不只留 Div、Scroll、Selection？**
+
+- `Editable` 使用 `CascadeTick`、`TwoAxisScroll`、`SelectionHost`、`SelectionSession` 和渲染几何；`Input` 则继承 `Editable` / `EditableState` 并叠加表单和值绑定。将边界切在这两者之间，避免暴露内核会话。
+- `ElRenderImage` 实现选区参与和事件宿主；`PageView` 直接使用拖动中继与视口。留在 Core 比对外公开这组私有实现更稳妥。图片缓存策略可替换，但本轮不重写。
+- `Icon` 与 Div 行内排版互相协作；`Stack` 参与选区绘制顺序；`TouchAction` 依赖事件分发和 RenderDiv。`ChildSizeBuilder` 虽是 Widget，职责是通用测量，不是有品牌的控件。
+- `Preview` 目前使用公开的 Div、Transform 和 Stack 即可组合；不因需要手势就进 Core。`Progress` 当前使用内部 `ViewBoxPainter`，先解开绘制依赖再放入 Base。
+
+## 2. base_ui：无品牌、可独立使用的基础组件
+
+```text
+packages/base_ui/lib/
+├── base_ui.dart
+└── src/
+    ├── foundation/
+    │   ├── model_value.dart            # 受控/非受控值和通知
+    │   ├── models/{label,option}.dart
+    │   ├── toggle.dart                 # 复用的布尔值状态，内部
+    │   └── style_extensions.dart       # 显式按压、加载动效工具
+    ├── primitives/
+    │   ├── {button,card,divider,group_box}/
+    │   ├── {badge,tag,progress,loading}/
+    │   └── {skeleton,watermark}/
+    ├── forms/
+    │   ├── form/                       # Form、FormItem、规则、字段桥接
+    │   ├── input/                      # Input、InputNumber、Editable 适配
+    │   ├── {button_group,checkbox,radio,switch,slider}/
+    │   ├── select/
+    │   └── picker/                     # Picker、PickerField、日期/时间与会话
+    ├── overlays/
+    │   ├── popup/                      # 锚定、翻转、关闭、HoverIntent、过渡接口
+    │   ├── menu/                       # Menu、MenuItem、Shortcut、子菜单及行插槽
+    │   ├── {context_menu,popup_menu,dropdown,menu_bar}/
+    │   ├── {tooltip,dialog,drawer,notice}/
+    │   └── modal/                      # 遮罩、阻断、焦点约束等内部复用
+    ├── navigation/
+    │   ├── {scaffold,app_bar,bottom_tab_bar}/
+    │   └── tabs/
+    └── data/
+        ├── list_tile/                  # ListTile、ListGroup
+        ├── table/                      # 列、单元格、排序、缓存与双轴视口
+        ├── tree/                       # 节点、展开、宽度和控制器
+        └── preview/                    # 内容预览、缩放和平移
+```
+
+```mermaid
+flowchart BT
+  Menu["Menu / MenuItem / Shortcut"] --> Popup["Popup"]
+  Context["ContextMenu / PopupMenu / MenuBar"] --> Menu
+  Context --> Popup
+  Overlay["Dropdown / Tooltip / Select"] --> Popup
+  Field["Input / InputNumber"] --> Edit["Core.Editable"]
+  Field --> Form["Form / FormItem"]
+  Controls["Checkbox / Radio / Switch / Slider / Picker"] --> Value["ModelValue"]
+  Form --> Value
+  Data["Table / Tree"] --> Axes["Core 双轴滚动"]
+  Menu --> Primitive["Divider 等基础能力（按需）"]
+  Navigation["导航、对话框、抽屉"] --> Primitive
+  Popup --> Core["Core 视图、事件、选区边界"]
+  Primitive --> Core
+```
+
+本图表示主要依赖方向，不要求同一组组件全部互相导入。例如普通 Button 不得导入 Form、Popup 或 Menu；Popup 不知道 Menu 的存在。复用行为用明确的实例参数和局部协议，不为每个控件建立全局配置。
+
+| 组件族 | Base 必须保留 | Material 通过哪些入口定制 |
+| --- | --- | --- |
+| Button、Card、Divider | 约束、事件、禁用、语义和子内容 | `style`、内容、显式颜色、装饰；Card 不再写品牌背景 Token |
+| Form、Input、分组 | 表单注册、校验、受控值、焦点与编辑同步 | 标签、错误、辅助区、边框、状态 Builder |
+| Popup | 锚点、可用视口、翻转、关闭原因、焦点返还、子层关系 | transition、面板、箭头、阴影；不自动读取任何菜单配置 |
+| Menu、ContextMenu | 桌面键盘与子菜单、触屏滑选、命令分发、禁用和快捷键 | `style`、`itemBuilder`、`itemStyleBuilder`、返回/子菜单图标、过渡；传到子菜单 |
+| Dropdown、Tooltip、Drawer、Dialog | 触发策略、遮罩、关闭、导航、可达性 | 内容、图标、颜色、尺寸、动画；删除对全局过渡预设的隐式依赖 |
+| Table、Tree、Select、Tag、导航栏 | 布局、排序、展开、选择、关闭和导航 | 排序、展开、选中、清除、返回等插槽；无图标时保留可操作目标与语义 |
+| Progress、Loading、Skeleton | 进度值、动画时钟、布局和中性绘制 | 颜色、形状、尺寸、速度；不读取 `ThemeType.primary` |
+
+## 3. material_ui：面向用户的成品层
+
+```text
+packages/material_ui/lib/
+├── material_ui.dart
+└── src/
+    ├── app/
+    │   ├── setup.dart                  # 显式安装选区协议，不靠 import 副作用
+    │   └── root.dart                   # 可选应用外壳、根 Style、环境桥接
+    ├── theme/
+    │   ├── {tokens,colors,typography,motion}.dart
+    │   ├── {theme,variants,density}.dart
+    │   └── icons/                      # 品牌图标映射和资源
+    ├── components/
+    │   ├── primitives/                 # Button、Card、Tag、Progress 等成品
+    │   ├── forms/                      # Form、Input、选择与校验外观
+    │   ├── overlays/                   # 通用 Popup、Menu、ContextMenu、Dialog 等外观
+    │   ├── navigation/                 # Scaffold、AppBar、Tabs 等
+    │   └── data/                       # Table、Tree、Preview 等
+    ├── selection/
+    │   ├── context_menu.dart           # 选区右键菜单；复用成品菜单内容
+    │   ├── floating_toolbar/           # 工具条、测量、收纳、更多面板、动画
+    │   ├── handles/                    # 句柄样式、画笔、独立 SelectionHandle
+    │   ├── magnifier/                  # 镜框、RawMagnifier、独立 Magnifier
+    │   └── commands/                   # 文案、快捷键、分享、链接、系统文本处理
+    ├── scroll/refresh/                 # AndroidRefresher、IosRefresher 与默认选择
+    └── platform/                       # 条件导入、平台服务、可选能力降级
+```
+
+```mermaid
+flowchart LR
+  Setup["显式安装"] --> Hooks["Core.SelectionGlobalConfig"]
+  Setup --> Right["选区右键菜单"]
+  Setup --> Floating["选区浮动工具条"]
+  Setup --> Lens["镜框与句柄实现"]
+  Right --> Cmd["选区命令适配"]
+  Floating --> Cmd
+  Cmd --> System["分享、链接、ProcessText"]
+  Right --> UIMenu["Material 通用菜单外观"]
+  Floating --> UIMenu
+  UIMenu --> Base["Base.Menu / Popup（按需）"]
+  Components["Material 成品控件"] --> Atoms["Base 基础组件"]
+  Refresh["平台刷新器"] --> Progress["Base.Progress"]
+  Lens --> Contract["Core 的几何和绘制契约"]
+```
+
+`components/overlays/context_menu` 是通用右键菜单。`selection/context_menu.dart` 只做选区动作和外观适配，不重复注册右键手势。Material 可以独立决定局部主题如何解析，但传给 Base 的必须是实例参数。不得从 Base 回查最上层主题对象。
+
+## 4. 基线源码迁移总表
+
+以下按 `git ls-files` 下的 Dart 文件分组，含生成文件。`K/` = `packages/core_widgets/lib/`（204 个），`R/` = 仓库根 `lib/`（131 个）。目录行覆盖全部后代，单文件行只覆盖该文件；共 **335 个**，不计两个 Calculator 模板入口。数字用于核对源文件是否遗漏，不要求目的文件数量不变。
+
+| 当前路径 | 数量 | 目标 / 操作 |
+| --- | ---: | --- |
+| `K/cores.dart` | 1 | Core 主入口改为 `core_widgets.dart`；旧入口按消费者决定是否暂转导 |
+| `K/flutter_widgets.dart` | 1 | Core 保留，统一修正旧 `official_widgets.dart` 引用 |
+| `K/src/extensions/` | 4 | Core；`color.dart` 的 el_dart 直接依赖要声明或移除 |
+| `K/src/base/context_menu.dart` | 1 | Base overlays/context_menu；移出预设查找与品牌动画 |
+| `K/src/base/divider.dart` | 1 | Base primitives/divider；替换 Token 默认色 |
+| `K/src/base/model_value.dart` | 1 | Base foundation；和表单、输入共用 |
+| `K/src/base/text.dart` | 1 | Core cores/text；保留文本引擎适配 |
+| `K/src/base/touch_action.dart` | 1 | Core cores/touch_action；公开必要的 Scope |
+| `K/src/cores/div/` | 79 | Core 原位；保持代码生成、事件、文本与选区协作 |
+| `K/src/cores/floating_toolbar/` | 1 | Material selection/floating_toolbar；拆掉对私有菜单外观的 import |
+| `K/src/cores/form/` | 5 | Base forms/form |
+| `K/src/cores/icon/` | 3 | Core 留 Icon/加载器；`platform_icon.dart` 拆出 part 到 Material theme/icons |
+| `K/src/cores/magnifier/` | 2 | Core 留抽象尺寸与 build；独立组件、平台工厂及画笔进 Material |
+| `K/src/cores/menu/` | 16 | Base overlays/menu；`appearance/` 按行为/视觉拆分，品牌部分进 Material |
+| `K/src/cores/popup/` | 16 | Base overlays/popup；抽离通用视口计算，品牌曲线与装饰上移 |
+| `K/src/cores/progress/` | 1 | Base primitives/progress；先解决内部 painter 依赖 |
+| `K/src/cores/scroll/` | 30 | Core 原位；refresh/android.dart、ios.dart 上移 Material，双轴能力收口 |
+| `K/src/cores/selection/` | 35 | Core 原位；拆出菜单、绘制契约与品牌命令，见[协议](selection.md) |
+| `K/src/cores/selection_handle/` | 2 | Core 留方向、规格和抽象样式；独立组件及绘制进 Material |
+| `K/src/cores/stack/` | 3 | Core 原位 |
+| `R/base_ui.dart` | 1 | 重新按包所有权导出；应用入口迁到 Material |
+| `R/base_widgets.dart` | 1 | 并入 Base 公开面；有外部依赖时保留同包过渡入口 |
+| `R/src/commons/platform.dart` | 1 | Core foundation；平台分组不绑定皮肤 |
+| `R/src/commons/models/` | 2 | Base foundation/models；LabelModel、Option |
+| `R/src/components/` | 3 | 取消 Components/ComponentProvider；ThemeType、LevelType、ComponentVariant、Tokens 与颜色表移入 Material |
+| `R/src/cores/index.dart` | 1 | 用各包白名单替代，不照抄旧聚合出口 |
+| `R/src/cores/base/` | 2 | Base primitives/button、card |
+| `R/src/cores/editable/` | 26 | Core cores/editable；整个库及各 part、生成文件一起迁 |
+| `R/src/cores/image/` | 7 | Core cores/image；保留 IO/stub 条件分支 |
+| `R/src/cores/layout/` | 1 | Base navigation/scaffold |
+| `R/src/cores/page_view/` | 1 | Core cores/page_view |
+| `R/src/cores/preview/` | 1 | Base data/preview |
+| `R/src/extensions/` | 1 | Base foundation/style_extensions；只保留显式使用的效果 |
+| `R/src/utils/` | 1 | Core foundation/haptics |
+| `R/src/widgets/` | 6 | ChildSizeBuilder 进 Core；Badge、LoadingWidget、Skeleton、Watermark 进 Base；index 按包重组 |
+| `R/src/base_widgets/button_group/` | 2 | Base forms/button_group |
+| `R/src/base_widgets/checkbox/` | 3 | Base forms/checkbox，含 CheckboxGroup |
+| `R/src/base_widgets/dialog/` | 2 | Base overlays/dialog，含 actions |
+| `R/src/base_widgets/drawer/` | 5 | Base overlays/drawer，含交互和路由 |
+| `R/src/base_widgets/dropdown.dart` | 1 | Base overlays/dropdown |
+| `R/src/base_widgets/group_box.dart` | 1 | Base primitives/group_box |
+| `R/src/base_widgets/input/` | 4 | Base forms/input，含数字输入 |
+| `R/src/base_widgets/layout/` | 3 | Base navigation/app_bar、bottom_tab_bar；先处理共享 part |
+| `R/src/base_widgets/list_tile/` | 3 | Base data/list_tile，含分组 |
+| `R/src/base_widgets/menu_bar/` | 2 | Base overlays/menu_bar，含键盘导航 |
+| `R/src/base_widgets/modal/` | 1 | Base overlays/modal，内部遮罩 |
+| `R/src/base_widgets/notice/` | 1 | Base overlays/notice |
+| `R/src/base_widgets/picker/` | 5 | Base forms/picker |
+| `R/src/base_widgets/popup_menu.dart` | 1 | Base overlays/popup_menu |
+| `R/src/base_widgets/radio/` | 3 | Base forms/radio，含 RadioGroup |
+| `R/src/base_widgets/select/` | 3 | Base forms/select，含面板与状态 |
+| `R/src/base_widgets/slider/` | 6 | Base forms/slider，区分交互与皮肤 |
+| `R/src/base_widgets/switch.dart` | 1 | Base forms/switch |
+| `R/src/base_widgets/table/` | 14 | Base data/table；存储依赖和生成代码随库迁移 |
+| `R/src/base_widgets/tabs/` | 2 | Base navigation/tabs |
+| `R/src/base_widgets/tag/` | 3 | Base primitives/tag，含 TagGroup |
+| `R/src/base_widgets/toggle.dart` | 1 | Base foundation/toggle，内部状态复用 |
+| `R/src/base_widgets/tooltip.dart` | 1 | Base overlays/tooltip |
+| `R/src/base_widgets/tree/` | 8 | Base data/tree；使用稳定双轴入口 |
+
+非 Dart 资产同样跟随所有者：模块 README、选区 CONTRACT、编辑器调查报告和生成配置随对应实现移动；历史方案保留其历史语境。`example/assets`、平台工程和演示专用桌面壳不移入公共包。
