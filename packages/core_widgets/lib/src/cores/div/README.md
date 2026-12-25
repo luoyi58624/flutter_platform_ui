@@ -301,7 +301,7 @@ Div(
 | `.none` | 不模拟键盘点击，只派发原始按键 |
 | `.enter` | Enter 或小键盘 Enter 首次按下 |
 | `.space` | 空格在同一视图按下并松开 |
-| `.button` | 同时支持 Enter 和空格，`Button` 默认使用此策略 |
+| `.button` | 同时支持 Enter 和空格，基础组件包的 `Button` 默认使用此策略 |
 
 同时声明 `onTap` 和非 `.none` 的激活策略即可参与 Tab 遍历。只有主焦点节点持有按压态；激活键按下、抬起和取消分别派发 `onTapDown`、`onTapUp` 和 `onTapCancel`。Esc、失焦、禁用、卸载或切换策略都会取消在途按压。键盘与指针共用按压态，单个输入释放不会清掉另一输入仍保持的反馈。
 
@@ -511,7 +511,7 @@ Div(
 Div(
   event: Event(onTap: (_) => openDetail()),
   child: StopPropagation(
-    child: Button(onTap: (_) => toggleFavorite(), child: '收藏'),
+    child: Div(event: Event(onTap: (_) => toggleFavorite()), child: '收藏'),
   ),
 );
 ```

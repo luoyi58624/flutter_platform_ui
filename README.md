@@ -8,7 +8,7 @@ Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不
 | 实现另一套设计 | [`package:base_widgets/base_widgets.dart`](packages/base_widgets/README.md) | Button、Card、Form、Input、Menu、PopupBubble、导航和数据控件 |
 | 仅使用扩展 | [`package:core_widgets/extensions.dart`](packages/core_widgets/lib/extensions.dart) | 轴向、明暗、颜色、坐标、尺寸和样式扩展 |
 | 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | Div、事件、Stack、Positioned、Scroll、Popup、Image、Editable 和选区协议 |
-| 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | 包含内核和 Button、Card、ModelValue、Icon、PageView、Text、TouchAction |
+| 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | 包含内核和 ModelValue、Icon、PageView、Text、TouchAction |
 
 ```text
 example → material2_ui → base_widgets → core_widgets
@@ -47,6 +47,7 @@ class OverlayHost extends StatelessWidget {
 
 ## 旧代码如何迁移
 
+- `Button` 和 `Card` 的无样式版本从 `package:base_widgets/base_widgets.dart` 导入，Core 不再导出它们。使用 Material 成品的应用无需修改导入。
 - 基础组件依赖名改为 `base_widgets`，路径指向 `packages/base_widgets`，入口为 `package:base_widgets/base_widgets.dart`。根工程不提供兼容转导。应用使用成品入口；自建 UI 库按需同时导入 Core 和 Base 的公开入口。
 - `Components`、`ComponentProvider` 不再参与构建。局部配色使用 `Div.style`；组件用实例参数提供图标、样式、过渡和 builder。
 - `SelectionGlobalConfig` 只管理选区。普通菜单与下拉面板不是全局可变配置。应用可在安装后单独替换或关闭某个反馈。

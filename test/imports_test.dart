@@ -56,13 +56,16 @@ void main() {
     );
   });
 
-  test('Base 转导 Core 的按钮、卡片和双向绑定，Material 在基础组件上提供外观', () {
-    expect(base.Button, widgets.Button);
-    expect(material.Button, isNot(widgets.Button));
-    expect(material.Button(), isA<widgets.Button>());
-    expect(base.Card, widgets.Card);
-    expect(material.Card, isNot(widgets.Card));
-    expect(material.Card(), isA<widgets.Card>());
+  test('Base 提供按钮和卡片，Material 继承基础组件并设置外观', () {
+    expect(base.Button(), isA<core.Div>());
+    expect(const base.Card(), isA<core.Div>());
+    expect(material.Button, isNot(base.Button));
+    expect(material.Button(), isA<base.Button>());
+    expect(material.Card, isNot(base.Card));
+    expect(material.Card(), isA<base.Card>());
+  });
+
+  test('Base 和 Material 转导 Core 的双向绑定', () {
     final binding = (widgets.ModelValue, widgets.ModelValueMixin, widgets.ModelValueType);
     expect((base.ModelValue, base.ModelValueMixin, base.ModelValueType), binding);
     expect((material.ModelValue, material.ModelValueMixin, material.ModelValueType), binding);
@@ -175,6 +178,9 @@ void main() {
           final code = source.replaceAll(RegExp(r'//[^\n]*'), '');
           if (RegExp(r'\b(ComponentProvider|Components|Tokens|Material2Ui|PlatformIcons)\b').hasMatch(code)) {
             errors.add('${file.path}: 底层不应读取外观预设');
+          }
+          if (name == 'core_widgets' && RegExp(r'\b(class|typedef)\s+(Button|Card)\b').hasMatch(code)) {
+            errors.add('${file.path}: Button 和 Card 由 Base 提供，Core 不定义同名组件');
           }
         }
         for (final line in directive.allMatches(source)) {

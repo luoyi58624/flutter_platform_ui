@@ -2,6 +2,7 @@ import 'package:core_widgets/widgets.dart';
 
 import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupScope;
 import '../../forms/form/index.dart' show FormModelValueMixin;
+import '../button.dart' show Button;
 import 'tag_group.dart' show TagGroup;
 
 /// 组合标签外观。用 [TagState.buildItem] 与 [TagState.buildCloseButton] 保留基础交互入口。

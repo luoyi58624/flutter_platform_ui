@@ -30,8 +30,8 @@ enum ModelValueType {
 ///   bool get defaultValue => false;
 ///
 ///   @override
-///   Widget build(BuildContext context) => Button(
-///     onTap: (_) => setValue(!value),
+///   Widget build(BuildContext context) => Div(
+///     event: Event(onTap: (_) => setValue(!value)),
 ///     child: value ? '开启' : '关闭',
 ///   );
 /// }

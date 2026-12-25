@@ -21,8 +21,6 @@ packages/core_widgets/lib/
     │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
     ├── extensions/{axis,brightness,color,geometry,style}.dart
     ├── widgets/                        # 单文件组件平铺，不设组件子目录
-    │   ├── button.dart                 # 无样式按钮、键盘激活和语义
-    │   ├── card.dart                   # 无样式卡片，保留子组件的语义节点
     │   ├── icon.dart                   # Icon 与私有矢量加载器，不含图标集
     │   ├── model_value.dart            # 受控/非受控值和通知
     │   ├── page_view.dart              # 分页和滚动链协作
@@ -112,6 +110,8 @@ packages/base_widgets/lib/
     │   ├── models/{label,option}.dart
     │   └── toggle.dart                 # 复用的布尔值状态，内部
     ├── basic/
+    │   ├── button.dart                 # 无样式按钮、键盘激活和语义
+    │   ├── card.dart                   # 无样式卡片，保留子组件的语义节点
     │   ├── {badge,divider,group_box,loading,progress,skeleton,watermark}.dart
     │   └── tag/
     ├── forms/
@@ -253,7 +253,7 @@ flowchart LR
 | `R/src/commons/models/` | 2 | Base foundation/models；LabelModel、Option |
 | `R/src/components/` | 3 | 取消 Components/ComponentProvider；ThemeType、LevelType、ComponentVariant、Tokens 与颜色表移入 Material |
 | `R/src/cores/index.dart` | 1 | 用各包白名单替代，不照抄旧聚合出口 |
-| `R/src/cores/base/` | 2 | Core widgets/button.dart、widgets/card.dart |
+| `R/src/cores/base/` | 2 | Base basic/button.dart、basic/card.dart |
 | `R/src/cores/editable/` | 26 | Core cores/editable；整个库及各 part、生成文件一起迁 |
 | `R/src/cores/image/` | 7 | Core cores/image；保留 IO/stub 条件分支 |
 | `R/src/cores/layout/` | 1 | Base navigation/scaffold |

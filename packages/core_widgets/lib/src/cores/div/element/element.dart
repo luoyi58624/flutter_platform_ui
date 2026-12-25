@@ -15,7 +15,7 @@ import '../style/internal/benchmark_probe.dart' show BenchmarkProbe;
 import '../style/internal/content.dart';
 import '../style/state/state.dart';
 import '../style/style.dart' show Style;
-import '../div.dart' show Div;
+import '../div.dart' show Div, DivContentAccess;
 import 'content_binding.dart';
 
 part '../focus/binding.dart';
@@ -260,7 +260,7 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
 
   /// 子类在顶层监听值解包后转换混排结构。普通标量的原地更新不经过这里。
   @protected
-  Object? resolveContent(Object? child) => child;
+  Object? resolveContent(Object? child) => _div.resolveChild(child);
 
   void _updateContent(Object? child) {
     _childNeedsUpdate = false;

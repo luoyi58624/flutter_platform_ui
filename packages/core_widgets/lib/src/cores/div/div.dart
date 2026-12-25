@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
 import 'package:flutter/widgets.dart' hide Semantics;
 
 import 'element/element.dart' show DivElement;
@@ -41,6 +41,12 @@ class Div extends RenderObjectWidget {
   /// 元素。`Positioned` 应直接放在配套的 `Stack` 中，[Expanded]、[Flexible]、
   /// [Spacer] 则应放在 [Flex] 中。开发模式会对此类错误抛出断言。
   final Object? child;
+
+  /// 子类可在顶层 [ValueListenable] 解包后，为内容添加语义或焦点边界。
+  ///
+  /// 默认保留原内容。此方法只参与子树构建，不处理普通文本的原地更新。
+  @protected
+  Object? resolveContent(Object? child) => child;
 
   /// 基础样式与状态变体，非常用文本配置通过 [Style.textOptions] 声明。
   final Style? style;
@@ -124,4 +130,10 @@ class Div extends RenderObjectWidget {
       );
     });
   }
+}
+
+/// 仅供内核在内容解包后调用子类的受保护方法，不随 [Div] 对外导出。
+@internal
+extension DivContentAccess on Div {
+  Object? resolveChild(Object? value) => resolveContent(value);
 }

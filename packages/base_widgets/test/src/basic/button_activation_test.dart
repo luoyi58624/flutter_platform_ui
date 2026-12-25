@@ -1,8 +1,8 @@
-import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/layout.dart';
+import '../../support/ui.dart';
 
 void main() {
   final buttonSurface = find.byType(Button);

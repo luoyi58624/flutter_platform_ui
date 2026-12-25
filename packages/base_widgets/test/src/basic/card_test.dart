@@ -1,8 +1,8 @@
-import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../cores/div/support/semantics.dart';
+import '../../support/semantics.dart';
+import '../../support/ui.dart';
 
 void main() {
   final binding = ElSemanticsTestBinding();
@@ -25,6 +25,24 @@ void main() {
 
     await tester.pumpWidget(host(const Card(semanticLabel: '订单状态', child: '订单状态')));
     expect(binding.reachableNodes.where((node) => node.label == '订单状态'), hasLength(1));
+  });
+
+  testWidgets('监听内容在文本和控件间切换时，区域名称和正文语义始终分开', (tester) async {
+    final content = ValueNotifier<Object?>('待发货');
+    addTearDown(content.dispose);
+    await tester.pumpWidget(host(Card(semanticLabel: '订单状态', child: content)));
+    expect(tester.getSemantics(find.byType(Card)).label, '订单状态');
+    expect(binding.reachableNodes.where((node) => node.label == '待发货'), hasLength(1));
+
+    content.value = Button(onTap: (_) {}, child: '查看物流');
+    await tester.pump();
+    expect(tester.getSemantics(find.byType(Button)).label, '查看物流');
+
+    content.value = '已签收';
+    await tester.pump();
+    expect(tester.getSemantics(find.byType(Card)).label, '订单状态');
+    expect(binding.reachableNodes.where((node) => node.label == '已签收'), hasLength(1));
+    expect(find.byType(Button), findsNothing);
   });
 
   testWidgets('普通、未选中、选中三种声明同步样式和语义，不添加点击动作', (tester) async {

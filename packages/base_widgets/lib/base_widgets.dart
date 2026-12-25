@@ -1,6 +1,8 @@
 /// 可独立使用的组件与行为模型。样式、图标和装饰通过实例参数传入。
 library;
 
+export 'src/basic/button.dart' show Button;
+export 'src/basic/card.dart' show Card;
 export 'src/forms/button_group/button_group.dart'
     show
         ButtonGroup,
@@ -52,8 +54,8 @@ export 'src/basic/loading.dart' show LoadingWidget;
 export 'src/basic/skeleton.dart' show Skeleton;
 export 'src/basic/watermark.dart' show Watermark;
 
-// 保留按钮、卡片、双向绑定、快捷键、浮层和样式扩展入口，兼容既有调用方。
-export 'package:core_widgets/widgets.dart' show Button, Card, ModelValue, ModelValueMixin, ModelValueType;
+// 保留双向绑定、快捷键、浮层和样式扩展入口，兼容既有调用方。
+export 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin, ModelValueType;
 export 'package:core_widgets/extensions.dart' show StyleLoadingExt, StyleTapExt;
 export 'package:core_widgets/cores.dart'
     show

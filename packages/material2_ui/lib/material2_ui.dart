@@ -1,7 +1,7 @@
 /// 面向应用的 Material 2 控件、视图与选区反馈。
 library;
 
-export 'package:core_widgets/widgets.dart' hide Button, Card, Scroll;
+export 'package:core_widgets/widgets.dart' hide Scroll;
 export 'package:base_widgets/base_widgets.dart'
     show
         AppBar,

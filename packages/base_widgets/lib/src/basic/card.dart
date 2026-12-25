@@ -1,6 +1,4 @@
-import '../../flutter_widgets.dart' show ExcludeFocus, InlineSpan, RenderObjectElement, Widget;
-import '../cores/div/element/element.dart' show DivElement;
-import '../cores/div/index.dart' show Div, Semantics, Style;
+import 'package:core_widgets/cores.dart';
 
 /// 无预设外观的卡片，正文和内部控件保留各自的语义节点。
 class Card extends Div {
@@ -46,27 +44,19 @@ class Card extends Div {
     );
   }
 
-  @override
-  RenderObjectElement createElement() => _CardElement(this);
-}
-
-class _CardElement extends DivElement {
-  _CardElement(Card super.widget);
-
   /// 显式区域名称不能覆盖正文。只有声明了禁用状态的卡片才为子控件建立焦点边界。
   @override
   Object? resolveContent(Object? child) {
     if (child == null) return null;
-    final card = widget as Card;
-    final separateLabel = card.semanticLabel != null && card.semanticLabel != card.child;
-    if (!separateLabel && card._semanticEnabled == null) return child;
+    final separateLabel = semanticLabel != null && semanticLabel != this.child;
+    if (!separateLabel && _semanticEnabled == null) return child;
     if (child is! Widget && (separateLabel || child is Iterable || child is InlineSpan)) {
       child = Div(
-        style: Style(textOptions: card.style?.textOptions),
+        style: Style(textOptions: style?.textOptions),
         child: child,
       );
     }
-    if (card._semanticEnabled == null || child is! Widget) return child;
-    return ExcludeFocus(excluding: card.disabled, child: child);
+    if (_semanticEnabled == null || child is! Widget) return child;
+    return ExcludeFocus(excluding: disabled, child: child);
   }
 }

@@ -108,7 +108,7 @@ final actions = FloatingToolbar(
 
 文档和编辑器共用 `SelectionGlobalConfig`。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不要求继承指定组件，也不需要自己创建第二个 Overlay。
 
-在 `runApp` 之前设置。Core 默认不安装反馈；如果需要 Material 2 默认值，先调用 `Material2Ui.install()`，再覆盖某一项。例：
+在 `runApp` 之前设置。Core 默认不安装反馈；如果需要 Material 2 默认值，先调用 `Material2Ui.install()`，再覆盖某一项。以下示例的按钮和菜单来自 `package:material2_ui/material2_ui.dart`：
 
 ```dart
 SelectionGlobalConfig.contextMenuBuilder = (context, state) {

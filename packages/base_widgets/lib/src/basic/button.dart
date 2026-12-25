@@ -1,5 +1,4 @@
-import '../../flutter_widgets.dart';
-import '../cores/div/index.dart' show Div, Event, EventConfig, EventHandler, Semantics, Style, TapEventDetails;
+import 'package:core_widgets/cores.dart';
 
 /// 无预设外观的按钮。直接使用 [Div] 的布局、内容和焦点机制。
 ///
