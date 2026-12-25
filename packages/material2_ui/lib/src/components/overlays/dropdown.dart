@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart' as base show Dropdown;
-import 'package:core_widgets/core_widgets.dart' show PlatformFamily, PopupTransition;
+import 'package:core_widgets/cores.dart' show PlatformFamily, PopupTransition;
 
 /// 锚定下拉面板。桌面默认立即显示，触屏从目标展开；仅改变过渡，不接管焦点。
 class Dropdown extends base.Dropdown {

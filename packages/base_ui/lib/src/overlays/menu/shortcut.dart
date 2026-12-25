@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 

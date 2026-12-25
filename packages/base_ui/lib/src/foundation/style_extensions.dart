@@ -1,6 +1,6 @@
 import 'dart:math' show pi;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// 为视图样式添加按压反馈。
 extension StyleTapExt on Style {

@@ -57,7 +57,7 @@ export 'src/primitives/skeleton/index.dart' show Skeleton;
 export 'src/primitives/watermark/index.dart' show Watermark;
 
 // 保留原有浮层入口，兼容只导入 base_ui 的调用方。
-export 'package:core_widgets/core_widgets.dart'
+export 'package:core_widgets/cores.dart'
     show
         HoverIntent,
         HoverIntentMachine,

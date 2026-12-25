@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' hide BoxShadow;
+import 'package:core_widgets/cores.dart' hide BoxShadow;
 import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
 import 'package:flutter/painting.dart' show BoxShadow;
 

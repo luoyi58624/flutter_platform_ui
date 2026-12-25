@@ -1,7 +1,7 @@
 // 测试需要读取作用域的依赖登记。
 // ignore_for_file: invalid_use_of_protected_member
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show DiagnosticPropertiesBuilder;
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart' hide BoxShadow;
+import 'package:core_widgets/cores.dart' hide BoxShadow;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/painting.dart' show BoxShadow;
 

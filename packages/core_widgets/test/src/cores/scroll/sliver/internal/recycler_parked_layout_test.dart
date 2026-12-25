@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show RenderSliver, ScrollCacheExtent;
 import 'package:flutter_test/flutter_test.dart';

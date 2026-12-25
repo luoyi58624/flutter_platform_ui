@@ -6,7 +6,7 @@
 // - true = **距离口径**：超过 tapCancelDistance 永久取消最终 tap，移回不复活。
 // - 两种口径都只取消激活资格；物理 PointerUp 仍兑现 tapUp。
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 

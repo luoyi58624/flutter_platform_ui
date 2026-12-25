@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:base_ui/base_ui.dart';
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, Uint8List;
 import 'package:flutter/services.dart'
     show DefaultProcessTextService, MethodChannel, MissingPluginException, PlatformException, SystemChannels;

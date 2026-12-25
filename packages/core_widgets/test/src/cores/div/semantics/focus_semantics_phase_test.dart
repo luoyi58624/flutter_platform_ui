@@ -1,6 +1,6 @@
 import 'dart:ui' show SemanticsFlags;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/reparent.dart';

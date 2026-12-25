@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart' hide Animation;
+import 'package:core_widgets/cores.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
 
 /// 进度展示方式。

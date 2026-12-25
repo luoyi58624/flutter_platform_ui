@@ -6,7 +6,7 @@
 
 ## 公开入口
 
-业务代码导入 `package:core_widgets/core_widgets.dart`。本目录的 [index.dart](index.dart) 只用 `export … show` 列出公开名称：
+业务代码导入 `package:core_widgets/cores.dart`。本目录的 [index.dart](index.dart) 只用 `export … show` 列出公开名称：
 
 | 来源 | 公开 API |
 | --- | --- |

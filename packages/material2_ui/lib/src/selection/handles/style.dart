@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// Material 2 的平台预设；内核仅依赖抽象的 [SelectionHandleStyle]。
 abstract class MaterialSelectionHandleStyle extends SelectionHandleStyle {

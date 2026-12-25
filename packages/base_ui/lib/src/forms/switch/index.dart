@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 import '../../foundation/model_value.dart' show ModelValue;
 import '../../foundation/toggle.dart';

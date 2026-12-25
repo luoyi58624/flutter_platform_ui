@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';

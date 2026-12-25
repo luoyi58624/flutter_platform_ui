@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// 支持双向绑定的组件类型
 enum ModelValueType {

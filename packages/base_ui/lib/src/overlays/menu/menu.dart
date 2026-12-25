@@ -2,7 +2,7 @@ import 'dart:async' show Timer;
 import 'dart:math' show max, min;
 import 'dart:ui' show SemanticsRole;
 
-import 'package:core_widgets/core_widgets.dart' hide Animation;
+import 'package:core_widgets/widgets.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerEvent, PointerHoverEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;

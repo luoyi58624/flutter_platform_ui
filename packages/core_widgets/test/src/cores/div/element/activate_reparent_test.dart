@@ -9,7 +9,7 @@
 //
 // 本测直接模拟最小等价路径：带 GlobalKey 的嵌套焦点子树整体换父。
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';

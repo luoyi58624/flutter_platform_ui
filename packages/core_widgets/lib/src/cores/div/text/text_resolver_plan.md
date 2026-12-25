@@ -8,7 +8,7 @@
 
 | 问题 | 建议决策 |
 | --- | --- |
-| 公开什么 | 在 `package:core_widgets/core_widgets.dart` 仅新增 `TextResolver`。用静态 `instance` 安装、替换、关闭，用实例方法 `resolve` 获取可监听的显示文本 |
+| 公开什么 | 在 `package:core_widgets/cores.dart` 仅新增 `TextResolver`。用静态 `instance` 安装、替换、关闭，用实例方法 `resolve` 获取可监听的显示文本 |
 | 拦截哪里 | 在 `TextEngine` 接收载荷之后、生成显示内容之前。保留业务原文，统一更新排版、选择、命中与默认语义 |
 | 首版支持谁 | 非空字符串和符合条件的单个叶子 `TextSpan`，包括普通 `Text`。复杂混排、图标、编辑器输入保持现状 |
 | 是否破坏现有 API | 预计为向后兼容的新增能力。未安装时不要求迁移。开启后会改变显示、复制、选区、默认朗读及几何尺寸，须由应用主动选择 |
@@ -67,7 +67,7 @@ abstract interface class TextResolver {
 下面的示例只翻译白名单中的一个词，用手动赋值模拟服务回包。它可以直接验证一次提交、多处共享、切换与还原，不需要 API Key。
 
 ```dart
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 
 final class DemoResolver implements TextResolver {

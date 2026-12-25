@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/core_widgets.dart' show BorderAlign, BorderStyle, Outline;
+import 'package:core_widgets/cores.dart' show BorderAlign, BorderStyle, Outline;
 import 'package:core_widgets/src/cores/div/render/box_painter.dart' show DivBoxPainter;
 import 'package:flutter/painting.dart' as flutter show LinearGradient;
 import 'package:flutter/painting.dart' hide BorderStyle;

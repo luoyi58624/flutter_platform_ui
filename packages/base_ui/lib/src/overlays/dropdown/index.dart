@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// 附着在输入框、选择器或按钮上的下拉面板，不管理选项和选中值。
 ///

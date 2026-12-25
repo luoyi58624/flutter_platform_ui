@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/painting.dart' as flutter show BoxShadow, TextPainter;
 import 'package:flutter/rendering.dart' show BoxHitTestResult, BoxParentData;
 import 'package:flutter_test/flutter_test.dart';

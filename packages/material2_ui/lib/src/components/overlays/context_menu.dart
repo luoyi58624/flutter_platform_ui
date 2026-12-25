@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart' as base;
-import 'package:core_widgets/core_widgets.dart' show PopupTransition;
+import 'package:core_widgets/cores.dart' show PopupTransition;
 
 import '../../theme/icons.dart';
 import 'menu_style.dart';

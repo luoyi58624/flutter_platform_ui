@@ -1,5 +1,5 @@
-import 'package:core_widgets/core_widgets.dart' as core show Scroll;
-import 'package:core_widgets/core_widgets.dart' hide Scroll;
+import 'package:core_widgets/cores.dart' as core show Scroll;
+import 'package:core_widgets/cores.dart' hide Scroll;
 
 import 'refresh/android.dart';
 import 'refresh/ios.dart';

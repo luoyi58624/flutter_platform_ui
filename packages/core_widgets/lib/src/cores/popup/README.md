@@ -1,6 +1,6 @@
 # Popup
 
-从 `package:core_widgets/core_widgets.dart` 导入 `Popup`、`PopupState`、`PopupTransition`、`PopupPlacement`、`PopupGeometry`、`PopupTrigger`、`PopupDismiss`、`HoverIntent`、`LongPressIntent`。仅使用浮层不需要安装 Base 或品牌包。
+从 `package:core_widgets/cores.dart` 导入 `Popup`、`PopupState`、`PopupTransition`、`PopupPlacement`、`PopupGeometry`、`PopupTrigger`、`PopupDismiss`、`HoverIntent`、`LongPressIntent`。仅使用浮层不需要安装 Base 或品牌包。
 
 ## 统一内容与操作入口
 

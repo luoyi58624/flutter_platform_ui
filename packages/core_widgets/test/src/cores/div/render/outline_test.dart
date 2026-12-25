@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/div/render/box_painter.dart';
 import 'package:flutter/painting.dart' as flutter show LinearGradient;
 import 'package:flutter_test/flutter_test.dart';

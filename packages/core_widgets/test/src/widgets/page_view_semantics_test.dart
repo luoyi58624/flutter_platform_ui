@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 

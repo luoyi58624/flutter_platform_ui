@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/rendering.dart' show MatrixUtils, SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 

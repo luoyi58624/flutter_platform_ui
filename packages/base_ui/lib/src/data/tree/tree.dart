@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 

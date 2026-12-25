@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart' as base;
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// Material 2 按钮。沿用基础按钮的事件、禁用、键盘和语义，不叠加第二套手势。
 class Button extends base.Button {

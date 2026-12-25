@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_initializing_formals
 
-import 'package:core_widgets/core_widgets.dart' hide TextPainter;
+import 'package:core_widgets/cores.dart' hide TextPainter;
 
 import 'dart:math' as math;
 

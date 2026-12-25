@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(double width, Widget sliver, {Axis direction = Axis.vertical, double height = 600}) => Directionality(

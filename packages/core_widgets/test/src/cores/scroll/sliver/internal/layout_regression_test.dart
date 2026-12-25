@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/scroll/sliver/internal/builder.dart';
 import 'package:core_widgets/src/cores/scroll/sliver/internal/layout.dart';
 import 'package:flutter/rendering.dart';

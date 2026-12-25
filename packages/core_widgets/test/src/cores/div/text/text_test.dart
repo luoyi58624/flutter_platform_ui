@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';

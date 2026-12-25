@@ -1,4 +1,5 @@
 /// 渲染、布局、交互、浮层、文本编辑与选区协议。不安装任何品牌组件。
+/// 需要 Icon、Text 等独立组件时，直接导入 `package:core_widgets/widgets.dart`。
 library;
 
 export 'src/cores/div/index.dart';
@@ -10,10 +11,6 @@ export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart' show ElStackView, ElPositioned, ElStackItem;
 
 export 'flutter_widgets.dart';
-export 'src/widgets/icon.dart' show Icon;
-export 'src/widgets/page_view.dart' show PageView;
-export 'src/widgets/text.dart' show Text;
-export 'src/widgets/touch_action.dart' show TouchAction, TouchActionScope;
 export 'src/foundation/platform.dart' show PlatformFamily;
 export 'src/foundation/haptics.dart' show TouchHaptics;
 export 'src/foundation/viewport_bounds.dart' show ViewportBounds;

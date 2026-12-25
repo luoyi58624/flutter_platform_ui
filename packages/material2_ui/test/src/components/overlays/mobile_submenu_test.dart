@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' as core show Scroll;
+import 'package:core_widgets/cores.dart' as core show Scroll;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';

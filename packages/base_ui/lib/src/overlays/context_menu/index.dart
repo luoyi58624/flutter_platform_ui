@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' hide Animation;
+import 'package:core_widgets/cores.dart' hide Animation;
 
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle, MenuItemBuilder, MenuItemStyleBuilder;
 

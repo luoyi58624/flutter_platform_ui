@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' hide Animation;
+import 'package:core_widgets/cores.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
 
 /// Material 菜单动画，仅在成品层选择平台预设。

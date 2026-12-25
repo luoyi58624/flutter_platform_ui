@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/widgets.dart' as flutter show Animation, Semantics;
 
 import '../popup_bubble.dart' show PopupBubble;

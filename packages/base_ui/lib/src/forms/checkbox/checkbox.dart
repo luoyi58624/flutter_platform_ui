@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import '../../foundation/model_value.dart' show ModelValue;

@@ -7,7 +7,7 @@
 //   单指起步不独占（让祖先滚动）在 SCALE-6/7 锚定。
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 

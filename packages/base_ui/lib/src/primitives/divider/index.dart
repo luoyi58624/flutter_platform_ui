@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// 水平或竖直分割线，可在中间插入内容。
 class Divider extends StatelessWidget {

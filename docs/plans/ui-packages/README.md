@@ -44,7 +44,7 @@ flowchart TD
 ├── docs/plans/ui-packages/            # 本计划和后续决策记录
 ├── packages/
 │   ├── core_widgets/
-│   │   ├── lib/{core_widgets.dart,flutter_widgets.dart,testing.dart,src/}
+│   │   ├── lib/{cores.dart,widgets.dart,flutter_widgets.dart,testing.dart,src/}
 │   │   ├── test/                      # 渲染、交互、协议、无品牌独立运行
 │   │   └── pubspec.yaml
 │   ├── base_ui/
@@ -69,7 +69,8 @@ flowchart TD
 
 | 入口 | 目标公开面 | 限制 |
 | --- | --- | --- |
-| `package:core_widgets/core_widgets.dart` | 经过筛选的视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
+| `package:core_widgets/cores.dart` | 经过筛选的视图、事件、样式、滚动、浮层、选区、编辑 API | 不公开 `SelectionSession`、`SelectionHost`、渲染缓存、内部拖动中继 |
+| `package:core_widgets/widgets.dart` | 转导 `cores.dart`，另提供 Icon、PageView、Text、TouchAction 和 TouchActionScope | 无需同时导入两个入口 |
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:base_ui/base_ui.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |

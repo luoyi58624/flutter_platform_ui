@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart' as base show Input;
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// Material 2 文本框。输入法、选区、校验和双向绑定均由基础输入组件管理。
 /// 显式提供 viewStyle 或 placeholderStyle 时使用调用方的样式。

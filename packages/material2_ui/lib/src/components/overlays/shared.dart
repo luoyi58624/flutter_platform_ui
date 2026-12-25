@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 /// 横向工具条与纵向菜单使用相同的字形、背景和触摸反馈。
 abstract final class MobileActionStyle {

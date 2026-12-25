@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' show Text;
+import 'package:core_widgets/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 
 /// 在 Text 的声明处查找文字，避免把内部渲染节点重复计入结果。

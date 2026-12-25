@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' show DragEventDetails;
+import 'package:core_widgets/cores.dart' show DragEventDetails;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' hide Animation;
+import 'package:core_widgets/cores.dart' hide Animation;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import '../menu/index.dart' show Menu, MenuItem, MenuStyle, MenuItemStyleBuilder;

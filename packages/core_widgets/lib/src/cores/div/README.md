@@ -1,10 +1,10 @@
 # Div
 
-盒模型、文本、样式、事件和语义的基础宿主。导入 `package:core_widgets/core_widgets.dart`。
+盒模型、文本、样式、事件和语义的基础宿主。导入 `package:core_widgets/cores.dart`。下方使用 `Text`、`Icon` 的示例请改为导入 `package:core_widgets/widgets.dart`。
 
 ## 公开入口与内部实现
 
-[模块入口](index.dart) 只写 `export … show`。它是本模块公开名称的唯一清单，直接转导到 [core_widgets.dart](../../../core_widgets.dart)。**不根据类名前缀判断是否公开**。新增声明或扩展不会自动成为包 API。
+[模块入口](index.dart) 只写 `export … show`。它是本模块公开名称的唯一清单，直接转导到 [cores.dart](../../../cores.dart)。**不根据类名前缀判断是否公开**。新增声明或扩展不会自动成为包 API。
 
 从包入口导入时，`Animation`、`Border`、`BorderSide`、`BorderStyle`、`BoxShadow`、`LinearGradient`、`Semantics`、`TextPainter` 和 `Transform` 都是本模块的类型。需要 Flutter 同名类型时，请为 Flutter 库指定前缀，例如 `import 'package:flutter/painting.dart' as flutter;`。
 

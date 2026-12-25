@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../support/layout.dart';

@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../support/layout.dart';

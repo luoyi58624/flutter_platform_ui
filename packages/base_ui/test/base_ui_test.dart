@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart';
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

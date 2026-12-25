@@ -1,6 +1,6 @@
 import 'dart:async' show Completer, Timer, scheduleMicrotask;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/widgets.dart' as flutter show IgnorePointer;
 
 import '../overlay_transition.dart' show OverlayTransitions;

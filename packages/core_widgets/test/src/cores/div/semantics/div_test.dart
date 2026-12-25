@@ -1,6 +1,6 @@
 import 'dart:ui' show SemanticsInputType, Tristate;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart' as flutter show Semantics;
 import 'package:flutter_test/flutter_test.dart';

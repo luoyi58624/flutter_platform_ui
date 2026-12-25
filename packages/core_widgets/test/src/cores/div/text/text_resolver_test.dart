@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/widgets.dart';
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:flutter/foundation.dart' show ValueListenable;

@@ -4,7 +4,7 @@
 
 ```dart
 import 'package:base_ui/base_ui.dart';
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 class SaveButton extends StatelessWidget {
   const SaveButton({super.key, required this.onSave});

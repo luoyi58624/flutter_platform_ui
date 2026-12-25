@@ -1,6 +1,6 @@
 // 拖拽指针锁（DragPointerLock）：普通 eager / passive / stop-only Drag 不锁，
 // hover 始终按真实指针位置翻转；只有复合 DragProxy 等框架内部强排他操作上锁。
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 

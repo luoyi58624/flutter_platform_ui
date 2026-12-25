@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/div/event/dispatcher.dart';
 import 'package:core_widgets/src/cores/div/event/event.dart' show GestureDetailsAccess;
 import 'package:flutter/gestures.dart';

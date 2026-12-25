@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:base_ui/base_ui.dart' as base;
-import 'package:core_widgets/core_widgets.dart' as core;
+import 'package:core_widgets/cores.dart' as core;
+import 'package:core_widgets/widgets.dart' as widgets;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart' as material;
 
@@ -12,6 +13,12 @@ Iterable<File> _sources(String path) =>
         .where((file) => file.path.endsWith('.dart'));
 
 void main() {
+  const publicEntries = {
+    'core_widgets': {'cores.dart', 'widgets.dart'},
+    'base_ui': {'base_ui.dart'},
+    'material2_ui': {'material2_ui.dart'},
+  };
+
   const graph = {
     'core_widgets': <String>{},
     'base_ui': {'core_widgets'},
@@ -25,6 +32,14 @@ void main() {
     'example' => 'example',
     _ => 'packages/$name',
   };
+
+  test('widgets 入口包含内核，Material 复用同一套独立组件', () {
+    expect((widgets.Div, widgets.Scroll, widgets.Style), (core.Div, core.Scroll, core.Style));
+    expect(
+      (material.Icon, material.Text, material.PageView, material.TouchAction, material.TouchActionScope),
+      (widgets.Icon, widgets.Text, widgets.PageView, widgets.TouchAction, widgets.TouchActionScope),
+    );
+  });
 
   test('Base 兼容入口和 Material 成品入口复用 Core 的同一套 Popup 类型', () {
     expect((base.Popup, base.PopupState, base.PopupTransition), (core.Popup, core.PopupState, core.PopupTransition));
@@ -84,7 +99,7 @@ void main() {
   final directive = RegExp(r'^\s*(?:import|export|part)\s+[^;]+;', multiLine: true);
   final quoted = RegExp(r'''['"]([^'"]+)['"]''');
 
-  test('Div 和 Text 的传递依赖不包含上层 Icon 组件和加载器', () {
+  test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
     const prefix = 'package:core_widgets/';
     final lib = Directory('packages/core_widgets/lib').absolute.uri;
     final iconWidget = lib.resolve('src/widgets/icon.dart');
@@ -103,7 +118,10 @@ void main() {
       }
     }
 
-    visit(lib.resolve('src/cores/div/index.dart'));
+    visit(lib.resolve('cores.dart'));
+    final widgetDir = lib.resolve('src/widgets/').path;
+    expect(visited.where((file) => file.path.startsWith(widgetDir)), isEmpty);
+    expect(visited, isNot(contains(lib.resolve('widgets.dart'))));
     visit(lib.resolve('src/widgets/text.dart'));
   });
 
@@ -112,7 +130,10 @@ void main() {
     for (final MapEntry(key: name, value: allowed) in graph.entries) {
       if (name == 'flutter_platform_ui') continue;
       final lib = Directory('${path(name)}/lib');
-      if (name != 'example') expect(File('${lib.path}/$name.dart').existsSync(), isTrue);
+      for (final entry in publicEntries[name] ?? const <String>{}) {
+        final file = File('${lib.path}/$entry');
+        expect(file.existsSync(), isTrue, reason: file.path);
+      }
       for (final file in _sources(lib.path)) {
         final source = file.readAsStringSync();
         if (name == 'core_widgets' || name == 'base_ui') {
@@ -132,7 +153,9 @@ void main() {
               continue;
             }
             final pkg = target.pathSegments.first;
-            if (graph.containsKey(pkg) && pkg != name && (!allowed.contains(pkg) || target.path != '$pkg/$pkg.dart')) {
+            if (graph.containsKey(pkg) &&
+                pkg != name &&
+                (!allowed.contains(pkg) || !publicEntries[pkg]!.any((entry) => target.path == '$pkg/$entry'))) {
               errors.add('${file.path} → $target');
             }
             if (target.path == 'flutter/material.dart' ||
@@ -149,8 +172,8 @@ void main() {
   });
 
   test('聚合入口公开的模块自行限定名称，避免渲染内部类型泄漏', () {
-    for (final name in ['core_widgets', 'base_ui']) {
-      final lib = File('packages/$name/lib/$name.dart');
+    for (final entry in ['core_widgets/lib/cores.dart', 'base_ui/lib/base_ui.dart']) {
+      final lib = File('packages/$entry');
       final modules = RegExp(r"export '([\w/]+)/index\.dart';").allMatches(lib.readAsStringSync());
       expect(modules, isNotEmpty);
       for (final module in modules) {

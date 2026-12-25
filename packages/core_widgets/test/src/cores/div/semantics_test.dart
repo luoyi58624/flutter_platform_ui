@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart' show Semantics;
+import 'package:core_widgets/cores.dart' show Semantics;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter_test/flutter_test.dart';
 

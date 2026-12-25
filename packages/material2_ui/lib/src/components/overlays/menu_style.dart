@@ -1,5 +1,5 @@
 import 'package:base_ui/base_ui.dart' show MenuItem, MenuStyle;
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 import '../../theme/token.dart';
 import 'shared.dart';

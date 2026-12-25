@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport;
 import 'package:core_widgets/src/cores/selection/core/boundary.dart' show SelectionItemVisibility;
 import 'package:flutter/rendering.dart';

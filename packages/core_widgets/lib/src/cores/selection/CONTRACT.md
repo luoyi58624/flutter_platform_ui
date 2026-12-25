@@ -1,6 +1,6 @@
 # 选区系统
 
-[选区入口](index.dart) 和 [编辑器入口](../editable/index.dart) 分别控制可见类型，由 `lib/core_widgets.dart` 统一转导出。成员协议、会话和浮层宿主仅供库内使用。
+[选区入口](index.dart) 和 [编辑器入口](../editable/index.dart) 分别控制可见类型，由 `lib/cores.dart` 统一转导出。成员协议、会话和浮层宿主仅供库内使用。
 
 | 类型 | 用途 |
 | --- | --- |

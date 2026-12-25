@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/stack/index.dart';
 import 'package:flutter/rendering.dart'
     show RenderTransform, RenderClipPath, RenderClipRRect, RenderClipRect, RenderProxyBox;

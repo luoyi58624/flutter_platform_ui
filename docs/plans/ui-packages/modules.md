@@ -8,7 +8,8 @@
 
 ```text
 packages/core_widgets/lib/
-├── core_widgets.dart                   # 主入口，按模块收口
+├── cores.dart                          # 内核入口，按模块收口
+├── widgets.dart                        # 转导内核和独立组件
 ├── flutter_widgets.dart                # Flutter widgets 同名过滤
 └── src/
     ├── foundation/
@@ -207,7 +208,7 @@ flowchart LR
 
 | 当前路径 | 数量 | 目标 / 操作 |
 | --- | ---: | --- |
-| `K/cores.dart` | 1 | Core 主入口改为 `core_widgets.dart`；旧入口按消费者决定是否暂转导 |
+| `K/cores.dart` | 1 | Core 内核入口；独立组件由 `widgets.dart` 导出 |
 | `K/flutter_widgets.dart` | 1 | Core 保留，统一修正旧 `official_widgets.dart` 引用 |
 | `K/src/extensions/` | 4 | Core；`color.dart` 的 el_dart 直接依赖要声明或移除 |
 | `K/src/base/context_menu.dart` | 1 | Base overlays/context_menu；移出预设查找与品牌动画 |

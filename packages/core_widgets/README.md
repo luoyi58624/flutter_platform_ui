@@ -1,6 +1,11 @@
 # core_widgets
 
-导入 `package:core_widgets/core_widgets.dart`。无需安装主题或任何上层包。
+按需选择一个入口，无需安装主题或上层包：
+
+- `package:core_widgets/cores.dart`：使用内核、基础类型、扩展和过滤后的 Flutter 组件。
+- `package:core_widgets/widgets.dart`：包含上述全部 API，另提供 `Icon`、`PageView`、`Text`、`TouchAction` 和 `TouchActionScope`。
+
+## 模块
 
 - [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
 - [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、刷新状态和控制器。平台刷新外观在上层。
@@ -9,7 +14,7 @@
 - `src/widgets/` 平铺独立组件：[Icon](lib/src/widgets/icon.dart) 支持字体图标、Iconify 和内联 SVG，[PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
 
 ```dart
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 
 const document = DocsSelection(child: Div(child: '选中这里'));
 ```

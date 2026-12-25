@@ -1,6 +1,6 @@
 # 文档选择与对象框选
 
-应用只需导入 `package:core_widgets/core_widgets.dart`。文档和框选各有独立的根与控制器。输入框和编辑器通过 [Editable](../editable/README.md) 使用共用交互。
+应用只需导入 `package:core_widgets/widgets.dart`。文档和框选各有独立的根与控制器。输入框和编辑器通过 [Editable](../editable/README.md) 使用共用交互。
 
 ## 文档选择、复制与监听
 

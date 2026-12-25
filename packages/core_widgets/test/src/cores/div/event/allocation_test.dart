@@ -1,4 +1,4 @@
-import 'package:core_widgets/core_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/div/event/dispatcher.dart' show EventDispatcher;
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
