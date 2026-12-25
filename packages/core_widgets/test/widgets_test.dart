@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 class _MenuComponents extends Components {
   const _MenuComponents(this.contextMenuBuilder);
   @override
-  final SelectionMenuBuilder contextMenuBuilder;
+  final SelectionMenuBuilder? contextMenuBuilder;
 }
 
 void main() {
-  testWidgets('只安装右键回调，自定义任意 Widget；旧面板不能控制新一轮选区', (tester) async {
+  testWidgets('右键菜单可自定义、关闭和恢复默认；旧面板不能控制新一轮选区', (tester) async {
     final controller = SelectionController();
     addTearDown(controller.dispose);
     const panel = SizedBox(key: ValueKey('custom'), width: 92, height: 30);
@@ -21,13 +21,13 @@ void main() {
       return const Center(child: panel);
     });
 
-    Future<void> mount({required bool enabled, bool installed = true}) async {
+    Future<void> mount({required bool enabled, Components? preset}) async {
       await tester.pumpWidget(
         WidgetsApp(
           color: const Color(0xff000000),
           builder: (_, _) => Overlay.wrap(
             child: ComponentProvider(
-              components: installed ? components : const Components(),
+              components: preset ?? components,
               child: Center(
                 child: DocsSelection(controller: controller, contextMenuEnabled: enabled, child: body),
               ),
@@ -77,11 +77,18 @@ void main() {
     expect(find.byWidget(panel), findsNothing);
     await open();
     expect(active.isActive, isTrue);
-    await mount(enabled: true, installed: false);
+    await mount(enabled: true, preset: const _MenuComponents(null));
     await tester.pumpAndSettle();
     expect(active.isActive, isFalse);
     await open();
     expect(find.byWidget(panel), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     expect(controller.text, 'core selection');
+
+    await mount(enabled: true, preset: const Components());
+    await open();
+    final items = tester.widget<Menu>(find.byType(Menu)).items;
+    expect(items.map((item) => item.shortcut), [Shortcut.copy, Shortcut.selectAll]);
+    expect(items.every((item) => !item.disabled && item.onPressed != null), isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }

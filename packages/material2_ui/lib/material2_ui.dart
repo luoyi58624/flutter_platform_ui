@@ -44,16 +44,9 @@ export 'package:core_widgets/base_widgets.dart'
         ListGroup,
         ListTile,
         LoadingWidget,
-        Menu,
         MenuBar,
         MenuBarItemState,
         MenuBarState,
-        MenuItem,
-        MenuItemBuilder,
-        MenuItemStyleBuilder,
-        MenuSlotPolicy,
-        MenuStyle,
-        MenuStyleBuilder,
         Notice,
         NoticeBuilder,
         NoticeController,
@@ -142,11 +135,7 @@ export 'package:core_widgets/base_widgets.dart'
 
 export 'src/components/forms/input.dart' show Input;
 export 'src/components/overlays/dropdown.dart' show Dropdown;
-export 'src/selection/floating_toolbar/index.dart'
-    show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
-export 'src/selection/magnifier/index.dart' show Magnifier, MagnifierState, MaterialMagnifierStyle;
-export 'src/selection/handles/index.dart' show SelectionHandle, MaterialSelectionHandleStyle;
-export 'src/app/components.dart' show M2Components, M2Scrollbar;
+export 'src/app/components.dart' show M2Components, M2Scrollbar, MaterialSelectionHandleStyle, MaterialMagnifierStyle;
 export 'src/app/root.dart' show Material2Root;
 export 'src/components/basic/button.dart' show Button;
 export 'src/components/basic/card.dart' show Card;

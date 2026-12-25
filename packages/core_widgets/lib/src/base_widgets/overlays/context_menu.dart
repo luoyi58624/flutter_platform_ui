@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart' hide Animation;
 
-import 'menu/index.dart' show Menu, MenuItem, MenuStyle, MenuItemBuilder, MenuItemStyleBuilder;
-
 /// 跟随指针位置打开的菜单，默认响应鼠标右键、触屏或触控笔长按。
 class const ContextMenu({
   super.key,

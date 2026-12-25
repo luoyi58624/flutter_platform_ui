@@ -76,24 +76,24 @@ DocsSelection(
 
 ## 独立使用反馈控件
 
-从 `package:material2_ui/material2_ui.dart` 导入控件。句柄、工具条和放大镜都可以独立使用。
+导入 `package:core_widgets/cores.dart` 即可独立使用 `SelectionHandle`、`Magnifier`、`Menu` 和 `FloatingToolbar`。
 
 移动端直接使用 `const SelectionHandle()` 即可显示居中句柄。文档和编辑器按文字方向自动选择左右句柄，Android 和 Fuchsia 使用水滴，iOS 使用圆点和竖杆。桌面端默认不显示，独立使用时可以显式指定样式：
 
 ```dart
-const SelectionHandle(direction: .left, style: MaterialSelectionHandleStyle.android());
-const SelectionHandle(direction: .right, style: MaterialSelectionHandleStyle.ios(), stemLength: 24);
+const SelectionHandle(direction: .left, style: SelectionHandleStyle.android());
+const SelectionHandle(direction: .right, style: SelectionHandleStyle.ios(), stemLength: 24);
 ```
 
 独立句柄只绘制图形。选区负责拖动和至少 44 × 44 的触摸热区。单个文档用 `showHandles: false` 关闭句柄，编辑器用 `enabledSelectionHandles: false`。
 
-独立的 `Magnifier` 默认采用平台镜框。使用 `M2Components` 后，文档拖选和编辑器拖选通过 `magnifierStyle` 复用相同外观。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
+独立的 `Magnifier` 默认采用平台镜框。文档和编辑器通过 `Components.magnifierStyle` 复用相同外观。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
 
-独立使用时可以用 `style` 指定 `const MaterialMagnifierStyle.android()` 或 `const MaterialMagnifierStyle.ios()`，不受平台预设限制。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
+独立使用时可以用 `style` 指定 `const MagnifierStyle.android()` 或 `const MagnifierStyle.ios()`，不受平台预设限制。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
 
 ```dart
 final lens = GlobalKey<MagnifierState>();
-final mirror = Magnifier(key: lens, style: const MaterialMagnifierStyle.android(), focalPointOffset: Offset(0, 42));
+final mirror = Magnifier(key: lens, style: const MagnifierStyle.android(), focalPointOffset: Offset(0, 42));
 final actions = FloatingToolbar(
   items: [
     MenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),
@@ -108,11 +108,29 @@ final actions = FloatingToolbar(
 
 文档和编辑器读取最近的 `ComponentProvider`。跨文档选区使用起手位置的预设。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
 
-Core 默认不安装反馈。需要 Material 2 默认值时继承 `M2Components`，通过 `Material2Root(components: const ReadingComponents(), child: app)` 安装。以下示例使用 `package:material2_ui/material2_ui.dart`：
+没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏和移动端的句柄、放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
+
+只需核心功能时，继承 `Components` 并通过 `ComponentProvider` 注入。比如在阅读模式中仅保留标准菜单和工具栏：
 
 ```dart
-class ReadingComponents extends M2Components {
+class ReadingComponents extends Components {
   const ReadingComponents();
+
+  @override
+  SelectionHandleStyle? get selectionHandleStyle => null;
+
+  @override
+  MagnifierStyle? get magnifierStyle => null;
+}
+
+final reader = ComponentProvider(components: const ReadingComponents(), child: document);
+```
+
+需要分享、打开链接和系统文本处理时，使用 `package:material2_ui/material2_ui.dart` 的 `M2Components`。以下示例通过 `Material2Root(components: const AppComponents(), child: app)` 安装：
+
+```dart
+class AppComponents extends M2Components {
+  const AppComponents();
 
   @override
   SelectionMenuBuilder? get contextMenuBuilder => (context, state) => SelectionMenuPositioned(

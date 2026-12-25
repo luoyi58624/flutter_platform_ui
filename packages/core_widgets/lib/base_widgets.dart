@@ -47,7 +47,6 @@ export 'src/base_widgets/forms/form/index.dart';
 export 'src/base_widgets/data/preview.dart' show Preview, PreviewController;
 export 'src/base_widgets/navigation/scaffold.dart' show Scaffold, ScaffoldScope, ScaffoldState;
 export 'src/base_widgets/overlays/context_menu.dart' show ContextMenu;
-export 'src/base_widgets/overlays/menu/index.dart';
 export 'src/base_widgets/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/base_widgets/overlays/popup_bubble.dart' show PopupBubble;
 export 'src/base_widgets/basic/divider.dart' show Divider;
@@ -64,6 +63,13 @@ export 'cores.dart'
         HoverIntent,
         HoverIntentMachine,
         LongPressIntent,
+        Menu,
+        MenuItem,
+        MenuItemBuilder,
+        MenuItemStyleBuilder,
+        MenuSlotPolicy,
+        MenuStyle,
+        MenuStyleBuilder,
         Popup,
         PopupDismiss,
         PopupGeometry,

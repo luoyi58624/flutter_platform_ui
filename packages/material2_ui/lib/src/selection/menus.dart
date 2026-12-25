@@ -1,28 +1,15 @@
 import 'dart:async';
 
-import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, Uint8List;
 import 'package:flutter/services.dart'
     show DefaultProcessTextService, MethodChannel, MissingPluginException, PlatformException, SystemChannels;
 import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 
-import '../components/overlays/menu_style.dart';
-import 'floating_toolbar/index.dart';
-
-/// 将无品牌选区操作转换为 Material 菜单；不再创建第二个右键触发器或 Overlay。
+/// 为核心选区工具栏追加打开链接、分享和系统文本处理操作。
 abstract final class MaterialSelectionMenus {
-  /// 右键菜单保留禁用项和快捷键。关闭只影响当前展示。
-  static Widget contextMenu(BuildContext context, SelectionMenuState state) => SelectionMenuPositioned(
-    state: state,
-    builder: (context, placement) => Menu(
-      items: items(context, state),
-      style: MaterialMenuStyle.resolve(),
-      itemStyleBuilder: MaterialMenuStyle.itemStyle,
-      backIcon: PlatformIcons.current.back,
-      onClose: state.close,
-    ),
-  );
+  /// 右键菜单直接使用核心实现。
+  static SelectionMenuBuilder get contextMenu => SelectionMenus.contextMenu;
 
   /// 浮动菜单只展示可用项，可通过 builder 替换整条工具栏。
   static Widget toolbar(BuildContext context, SelectionMenuState state) => toolbarWith(state);
@@ -31,22 +18,14 @@ abstract final class MaterialSelectionMenus {
   static Widget toolbarWith(SelectionMenuState state, {FloatingToolbarBuilder? builder}) =>
       _ToolbarContent(key: ObjectKey(state), state: state, builder: builder);
 
-  /// 获取已本地化的标准命令，适用于自定义菜单。
+  /// 获取已本地化的命令（不含异步查询的系统文本处理器），适用于自定义菜单。
   static List<MenuItem> items(BuildContext context, SelectionMenuState state) => _items(context, state, const []);
 
   static List<MenuItem> _items(BuildContext context, SelectionMenuState state, List<_ProcessTextEntry> catalog) {
-    final labels =
-        Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations) ?? const DefaultWidgetsLocalizations();
-    final toolbar = state.type == .floatingToolbar;
-    MenuItem standard(String title, Shortcut shortcut, bool enabled, VoidCallback run) => MenuItem(
-      title: title,
-      shortcut: toolbar ? null : shortcut,
-      disabled: !enabled,
-      onPressed: enabled ? run : null,
-    );
-    final selected = toolbar ? state.selectedText : null;
-    final text = selected != null && selected.trim().isNotEmpty ? selected : null;
-    final link = text == null ? null : _PlatformActions.webUri(text.trim());
+    final text = state.type == .floatingToolbar ? state.selectedText : null;
+    if (text == null || text.trim().isEmpty) return SelectionMenus.items(context, state);
+    final link = _PlatformActions.webUri(text.trim());
+    final share = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
     Future<void> external(Future<void> Function() run) async {
       if (!state.isActive) return;
       state.clearSelection();
@@ -60,47 +39,48 @@ abstract final class MaterialSelectionMenus {
       }
     }
 
-    return List.unmodifiable([
-      if (link != null)
-        MenuItem(
-          title: link.host,
-          onPressed: () => external(() async {
-            await launchUrl(link, mode: LaunchMode.externalApplication);
-          }),
-        ),
-      if (toolbar ? state.canCut : state.supportsCut)
-        standard(labels.cutButtonLabel, Shortcut.cut, state.canCut, state.cut),
-      if (!toolbar || state.canCopy) standard(labels.copyButtonLabel, Shortcut.copy, state.canCopy, state.copy),
-      if (text != null &&
-          (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS))
-        MenuItem(
-          title: labels.shareButtonLabel,
-          onPressed: () => external(() => SystemChannels.platform.invokeMethod<void>('Share.invoke', text)),
-        ),
-      if (toolbar ? state.canPaste : state.supportsPaste)
-        standard(labels.pasteButtonLabel, Shortcut.paste, state.canPaste, state.paste),
-      if (!toolbar || state.canSelectAll)
-        standard(labels.selectAllButtonLabel, Shortcut.selectAll, state.canSelectAll, state.selectAll),
-      if (text != null && link == null)
-        for (final entry in catalog)
-          MenuItem(
-            title: entry.label,
-            leading: entry.icon == null ? null : Image.memory(entry.icon!, width: 20, height: 20),
-            onPressed: () async {
-              if (!state.isActive) return;
-              try {
-                final value = await _PlatformActions.service.processTextAction(entry.id, text, !state.canReplace);
-                if (value != null && state.isActive && state.canReplace) state.replace(value);
-              } on PlatformException {
-                // 用户取消或处理器已被移除。
-              } on MissingPluginException {
-                // 宿主未安装处理器。
-              } finally {
-                state.close();
-              }
-            },
-          ),
-    ]);
+    return SelectionMenus.items(
+      context,
+      state,
+      leading: link == null
+          ? null
+          : MenuItem(
+              title: link.host,
+              onPressed: () => external(() async {
+                await launchUrl(link, mode: LaunchMode.externalApplication);
+              }),
+            ),
+      afterCopy: share
+          ? MenuItem(
+              title:
+                  (Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations) ??
+                          const DefaultWidgetsLocalizations())
+                      .shareButtonLabel,
+              onPressed: () => external(() => SystemChannels.platform.invokeMethod<void>('Share.invoke', text)),
+            )
+          : null,
+      trailing: [
+        if (link == null)
+          for (final entry in catalog)
+            MenuItem(
+              title: entry.label,
+              leading: entry.icon == null ? null : Image.memory(entry.icon!, width: 20, height: 20),
+              onPressed: () async {
+                if (!state.isActive) return;
+                try {
+                  final value = await _PlatformActions.service.processTextAction(entry.id, text, !state.canReplace);
+                  if (value != null && state.isActive && state.canReplace) state.replace(value);
+                } on PlatformException {
+                  // 用户取消或处理器已被移除。
+                } on MissingPluginException {
+                  // 宿主未安装处理器。
+                } finally {
+                  state.close();
+                }
+              },
+            ),
+      ],
+    );
   }
 }
 
@@ -155,13 +135,8 @@ class _ToolbarContentState extends State<_ToolbarContent> {
     if (catalog == null) return const SizedBox.shrink();
     if (widget.state.isActive) _shown = MaterialSelectionMenus._items(context, widget.state, catalog);
     final items = _shown;
-    if (items == null || items.isEmpty) return const SizedBox.shrink();
-    return SelectionMenuPositioned(
-      state: widget.state,
-      builder: (context, placement) =>
-          widget.builder?.call(context, items, isAbove: placement.isAbove) ??
-          FloatingToolbar(items: items, isAbove: placement.isAbove),
-    );
+    if (items == null) return const SizedBox.shrink();
+    return SelectionMenus.toolbarWith(widget.state, items: items, builder: widget.builder);
   }
 }
 

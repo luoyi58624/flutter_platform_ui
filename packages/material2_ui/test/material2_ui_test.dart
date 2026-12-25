@@ -43,7 +43,10 @@ void main() {
     }
     expect(seen[2].floatingToolbarBuilder, isNull);
     expect(seen[2].contextMenuBuilder, m2.contextMenuBuilder);
-    expect(seen.last.selectionHandleStyle, isNull);
+    expect(seen.last.selectionHandleStyle, same(m2.selectionHandleStyle));
+    expect(seen.last.magnifierStyle, same(m2.magnifierStyle));
+    expect(seen.last.contextMenuBuilder, m2.contextMenuBuilder);
+    expect(seen.last.floatingToolbarBuilder, SelectionMenus.toolbar);
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('成品入口提供输入框预设，局部样式和多行配置直接送到底层', (tester) async {

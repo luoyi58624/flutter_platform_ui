@@ -4,5 +4,5 @@ library;
 export 'cores.dart';
 export 'src/widgets/model_value.dart' show ModelValue, ModelValueMixin, ModelValueType;
 export 'src/widgets/page_view.dart' show PageView;
-export 'src/widgets/text.dart' show Text;
-export 'src/widgets/touch_action.dart' show TouchAction, TouchActionScope;
+export 'src/cores/text.dart' show Text;
+export 'src/cores/touch_action.dart' show TouchAction, TouchActionScope;

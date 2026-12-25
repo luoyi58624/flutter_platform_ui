@@ -6,7 +6,7 @@ import 'components.dart';
 class Material2Root extends StatelessWidget {
   const Material2Root({super.key, this.style, this.theme, this.components, required this.child});
 
-  /// 覆写整份组件预设。传入 const Components() 保留核心滚动实现，不安装 M2 选区反馈。
+  /// 覆写整份组件预设。传入 const Components() 保留核心选区和滚动组件，不添加平台操作。
   final Components? components;
 
   /// 局部覆盖默认值，暗色和选区样式按照 Style.merge 合并。

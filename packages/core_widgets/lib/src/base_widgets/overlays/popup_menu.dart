@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart' hide Animation;
 
-import 'menu/index.dart' show Menu, MenuItem, MenuStyle, MenuItemStyleBuilder;
-
 /// 收到已读取的菜单数据，在不绕过空列表门禁的前提下组合品牌菜单。
 typedef PopupMenuItemsBuilder = Widget Function(BuildContext context, List<MenuItem> items);
 

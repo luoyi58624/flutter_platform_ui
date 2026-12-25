@@ -5,7 +5,7 @@
 - `package:core_widgets/extensions.dart`：只导出轴向、明暗、颜色、坐标、尺寸和样式扩展，不转导 Flutter 类型或组件。
 - `package:core_widgets/cores.dart`：使用内核、基础类型、扩展和过滤后的 Flutter 组件。
 - `package:core_widgets/widgets.dart`：包含上述全部 API，另提供 `ModelValue`、`PageView`、`Text`、`TouchAction` 和 `TouchActionScope`。
-- [`package:core_widgets/base_widgets.dart`](lib/src/base_widgets/README.md)：独立导出无品牌的 Button、Card、Form、Menu、Table 等基础组件。上面三个入口不转导它们；需要 `Style`、`Div` 等类型时再导入 `cores.dart` 或 `widgets.dart`。
+- [`package:core_widgets/base_widgets.dart`](lib/src/base_widgets/README.md)：独立导出无品牌的 Button、Card、Form、ContextMenu、Table 等基础组件。上面三个入口不转导它们；需要 `Style`、`Div` 等类型时再导入 `cores.dart` 或 `widgets.dart`。
 
 ## 模块
 
@@ -17,7 +17,8 @@
 - [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、平台滚动条、下拉刷新器和控制器。
 - [Progress](lib/src/cores/progress/README.md)：条形与环形进度、缓冲层和加载动画。默认刷新器使用 `Progress.circle`。
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
-- [Selection](lib/src/cores/selection/README.md)：选区交互、复制、几何、命令有效期及四个可选反馈回调。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
+- [Menu](lib/src/cores/menu/index.dart)：桌面级联和触屏滑选菜单。Base 也转导同一组菜单类型。
+- [Selection](lib/src/cores/selection/README.md)：选区交互、命令、右键菜单、浮动工具栏、句柄和放大镜。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
 - [ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 用于组件双向绑定。
 - [Icon](lib/src/cores/icon/icon.dart) 支持字体图标、Iconify 和内联 SVG。[PlatformIcons](lib/src/cores/icon/icons.dart) 提供桌面和移动图标集，均可从 `cores.dart` 导入。
 - [PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
@@ -28,7 +29,7 @@ import 'package:core_widgets/cores.dart';
 const document = DocsSelection(child: Div(child: '选中这里'));
 ```
 
-未安装 [ComponentProvider](lib/src/cores/component/provider.dart) 时，`ComponentProvider.of(context)` 返回 [`const Components()`](lib/src/cores/component/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。菜单、浮动工具栏、句柄和放大镜默认均为 null，不影响选中和复制。
+未安装 [ComponentProvider](lib/src/cores/component/provider.dart) 时，`ComponentProvider.of(context)` 返回 [`const Components()`](lib/src/cores/component/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。文档和编辑器默认使用核心右键菜单和浮动工具栏，移动端另有平台句柄和放大镜。关闭这些反馈不影响选中和复制。
 
 要替换或关闭某一项，继承 `Components` 并覆写对应的 getter，再通过 `ComponentProvider` 注入子树。最近的预设整份生效；返回 null 就关闭该项，不回退到外层。实例配置优先。
 

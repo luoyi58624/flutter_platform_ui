@@ -116,7 +116,10 @@ void main() {
         ],
         style: style,
       );
-      final line = find.descendant(of: find.byType(Menu), matching: find.byType(Divider));
+      final line = find.descendant(
+        of: find.byType(Menu),
+        matching: find.byWidgetPredicate((w) => w is Div && w.style?.height == 1 && w.style?.width == '100%'),
+      );
       return tester.renderObject<RenderDiv>(line).committedResolvedStyle.box.bgColor;
     }
 

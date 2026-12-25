@@ -15,9 +15,9 @@
 
 | 层 | 服务对象 | 负责 | 不负责 |
 | --- | --- | --- | --- |
-| Core（`cores.dart`、`widgets.dart`） | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、平台滚动条和刷新器、Popup 浮层、选择、编辑、文本与图像参与、组件预设、主题变量与图标 | 按钮、表单、对话框、菜单和选区反馈外观 |
-| Base（`base_widgets.dart`） | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、Menu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
-| `material2_ui` | 使用组件的应用开发者 | 成品组件、根样式、四项选区反馈、接入核心滚动预设、平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
+| Core（`cores.dart`、`widgets.dart`） | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、平台滚动条和刷新器、Popup 浮层、Menu、选区反馈、编辑、文本与图像参与、组件预设、主题变量与图标 | 按钮、表单、对话框、平台分享与链接调用 |
+| Base（`base_widgets.dart`） | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、ContextMenu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
+| `material2_ui` | 使用组件的应用开发者 | 成品组件、根样式、菜单过渡、选区平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
 
@@ -64,7 +64,7 @@ flowchart TD
 - 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件位于 `packages/core_widgets/lib/src/base_widgets/`，仅通过公开入口使用内核，内核不反向依赖它们。
 - 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
-- `ComponentProvider` 只向子树提供可选的选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。未安装 Provider 时使用 `const Components()`，默认提供平台滚动条和刷新器，不提供选区外观。
+- `ComponentProvider` 只向子树提供可选的选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。未安装 Provider 时使用 `const Components()`，默认提供平台滚动条、刷新器、选区菜单、工具栏以及移动端的句柄和放大镜。
 
 ## 3. 公开面和定制方式
 
@@ -100,14 +100,14 @@ flowchart LR
 | --- | --- |
 | `Editable` / `Input` | 文本编辑引擎进 Core；值绑定、校验、输入控件进 Base；输入框外观进 Material。不能为留住 Editable 的目录而公开渲染树私有实现。 |
 | `Popup` / 选区浮层 | Core 提供无外观的 Popup；选区保留独立宿主，两者共享 ViewportBounds。Base 继续转导原 Popup API，并提供气泡面板和通知过渡。 |
-| `ContextMenu` / 选区右键菜单 | 通用触发器和菜单行为在 Base；将选区命令映射成菜单项、决定样式和过渡的是 Material。 |
-| `FloatingToolbar` / 句柄 / 放大镜 | 具体成品全部在 Material。Core 只保留几何契约、拖动和采样计算；不保留平台画笔或品牌默认值。 |
+| `ContextMenu` / 选区右键菜单 | 通用触发器在 Base。Menu、平台样式、选区标准命令和定位在 Core。 |
+| `FloatingToolbar` / 句柄 / 放大镜 | 核心提供独立组件及默认外观。Material 仅为选区工具栏添加分享、打开链接和系统文本处理。 |
 | `Scroll` / 滚动条 / 下拉刷新 | 宿主、控制器、平台实现与选择策略均在 Core。`M2Components` 沿用 `Components` 的滚动默认值，实例参数优先于预设。下拉刷新还需传入 `onRefresh`。 |
 | `Icon` / `PlatformIcons` | 字形、SVG、行内排版和平台图标集在 Core；Material 选择图标传给 Base 的实例插槽。 |
 
 ## 5. 开工前决策
 
-- **本轮已给定**：三层职责、Popup 归 Core、Menu 归 Base、Base 不走样式注入、四种选区 UI 归最上层、先计划后实施。
+- **本轮已给定**：三层职责、Popup、Menu 和四种选区 UI 归 Core、Base 不走样式注入、先计划后实施。
 - **本计划推荐**：Editable、Image、PageView、Progress 随内核；ModelValue 归 Core widgets；Button、Card、Preview 归 Base；核心包裸用时四个视觉扩展为空；原位复用 `material2_ui` 模板。
 - **发布前确认**：外部消费者和发布策略尚未核查。当前按仓库内直接切换执行，不发布兼容包。
 - **本轮非目标**：重写 Div、选区或滚动物理算法；重做样式 DSL；追求所有平台视觉一致；同时完成全部 Material 外观。第一批功能以[迁移计划](migration.md)中的垂直样例为准。

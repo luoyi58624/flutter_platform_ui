@@ -10,7 +10,7 @@
 |---|---|
 | 没有继承变量的裸 Div | 0 |
 | [Material2Root](../../../../../../material2_ui/lib/src/app/root.dart) 的 `TokenExt.lightColors` | 7 个基础色 + 6 个 ThemeType = 13。暗色覆盖 5 个同名键，仍是 13。 |
-| [Card 指定背景](../../../../../../material2_ui/lib/src/components/basic/card.dart)、[移动菜单子页](../../../../../../core_widgets/lib/src/base_widgets/overlays/menu/mobile/interaction.dart) | 各自可增加 1 键；同名覆盖不会继续增长。 |
+| [Card 指定背景](../../../../../../material2_ui/lib/src/components/basic/card.dart)、[移动菜单子页](../../../../../../core_widgets/lib/src/cores/menu/mobile/interaction.dart) | 各自可增加 1 键；同名覆盖不会继续增长。 |
 | [根主题测试](../../../../../../material2_ui/test/src/app/root_test.dart) | 同一层补充文字和背景两键，13 + 2 = 15。 |
 
 [示例](../../../../../../../example/lib/main.dart) 使用默认根。以 **0 / 13 / 13+1** 为常用规模，**30 / 50** 为余量，宽表只做压力回归。没有固定上限。注入数量不等于订阅数量：单个读者首次读一键才有变量源，读第二个不同键时才需补充集合；同一宿主出现第二个读者才升级为多读者索引。索引内的 30 位是活跃订阅键的快路径，不是变量表容量。

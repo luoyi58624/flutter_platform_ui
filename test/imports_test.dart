@@ -103,6 +103,15 @@ void main() {
     expect(item.shortcut, same(material.Shortcut.copy));
   });
 
+  test('菜单、工具栏、句柄和放大镜复用核心实现，保留原有样式构造入口', () {
+    expect((base.Menu, base.MenuItem, base.MenuStyle), (core.Menu, core.MenuItem, core.MenuStyle));
+    expect((material.Menu, material.FloatingToolbar), (core.Menu, core.FloatingToolbar));
+    expect((material.SelectionHandle, material.Magnifier), (core.SelectionHandle, core.Magnifier));
+    expect(const material.MaterialSelectionHandleStyle.android(), same(const core.SelectionHandleStyle.android()));
+    expect(const material.MaterialMagnifierStyle.ios(), same(const core.MagnifierStyle.ios()));
+    expect(material.MaterialMenuStyle.mobile, same(core.PlatformMenuStyle.mobile));
+  });
+
   test('Base 兼容入口和 Material 成品入口复用 Core 的同一套 Popup 类型', () {
     expect((base.Popup, base.PopupState, base.PopupTransition), (core.Popup, core.PopupState, core.PopupTransition));
     expect(
@@ -207,7 +216,7 @@ void main() {
     expect(visited, isNot(contains(lib.resolve('widgets.dart'))));
     expect(visited, contains(iconWidget));
     visited.clear();
-    visit(lib.resolve('src/widgets/text.dart'));
+    visit(lib.resolve('src/cores/text.dart'));
     expect(visited, isNot(contains(iconWidget)));
     expect(visited, isNot(contains(lib.resolve('src/cores/icon/loader.dart'))));
   });
