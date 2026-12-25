@@ -37,7 +37,13 @@ packages/core_widgets/lib/
         │   ├── text/                   # 排版、字形、绘制、选区参与
         │   └── icon/                   # 图标引擎、缓存与资源
         ├── image/                      # 图片渲染、加载、条件导入、选区参与
-        ├── stack/index.dart            # Stack、Positioned 和私有层序缓存
+        ├── stack/
+        │   ├── stack.dart              # Stack 组件和私有分文件声明
+        │   ├── positioned.dart         # 绝对定位、填充、相对偏移和层级声明
+        │   └── render/
+        │       ├── stack.dart          # 布局、裁剪、绘制、命中和语义
+        │       ├── parent_data.dart    # 子项的定位数据与百分比解析
+        │       └── layer_order.dart    # 绘制顺序和增量排序缓存
         ├── scroll/
         │   ├── scroll.dart             # 盒、Sliver、组合入口
         │   ├── position.dart
