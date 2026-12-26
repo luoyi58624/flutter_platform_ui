@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/ui.dart';
+import '../../../support/ui.dart';
 
 void main() {
   Widget host(Widget child) => WidgetsApp(
