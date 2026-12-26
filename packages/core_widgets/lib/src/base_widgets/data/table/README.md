@@ -2,7 +2,7 @@
 
 行内操作由应用通过 `Div` 和 `Event` 组合。
 
-从 `package:core_widgets/base_widgets.dart` 导入表格，布局组件使用 `cores.dart`，`TableStyle` 和 `Style` 使用 `style.dart`。表格提供三个主 API。
+从 `package:core_widgets/base_widgets.dart` 导入表格，布局组件使用 `cores.dart`，`Event` 使用 `event.dart`，`TableStyle` 和 `Style` 使用 `style.dart`。表格提供三个主 API。
 
 | API | 职责 |
 | --- | --- |

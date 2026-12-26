@@ -7,7 +7,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../flutter_widgets.dart';
 import '../foundation/haptics.dart';
-import 'div/event/event.dart';
+import '../events/event.dart';
 import 'div/index.dart' show Div;
 import 'div/render/div.dart';
 

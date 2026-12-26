@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show SingleScrollViewport;
 import 'package:core_widgets/style.dart';

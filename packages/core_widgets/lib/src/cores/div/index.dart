@@ -8,27 +8,7 @@ export 'style/resolved/inherited_vars.dart' show InheritedVars;
 export 'style/environment/breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;
 export 'style/environment/theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 
-// 事件、焦点与语义
-export 'event/event.dart'
-    show
-        Event,
-        EventConfig,
-        KeyboardActivation,
-        EventDetails,
-        PositionedEventDetails,
-        GestureDetails,
-        MotionEventDetails,
-        PointerEventDetails,
-        PanZoomEventDetails,
-        TapEventDetails,
-        LongPressEventDetails,
-        DragEventDetails,
-        ScaleEventDetails,
-        KeyEventDetails,
-        FocusEventDetails,
-        EventHandler,
-        CancelEventHandler;
-export 'event/stop_propagation.dart' show StopPropagation;
+// 焦点与语义
 export 'focus/keep_focus.dart' show KeepFocusScope;
 export 'semantics/semantics.dart' show Semantics, SemanticsExt;
 

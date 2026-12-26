@@ -53,13 +53,13 @@ final shown = await rows.jumpToIndex(8500, alignment: .5);
 
 ## 2. 目标架构和依赖方向
 
-下列是目标目录，不是把现存 53 个文件按名字平移。`widgets.dart` 全量转导 `cores.dart`；`base_widgets.dart` 只选转其中少量名称，并非超集。还要沿 `material2_ui.dart` 的转导链反向复核。
+下列是目标目录。事件已迁到 `src/events/`，由 `event.dart` 单独导出；引擎实施顺序以 [EventEngin 专项计划](../event-engin/PLAN.md)为准。
 
 ```text
 packages/core_widgets/lib/src/
-  foundation/input/       binding、每 view 原始输入批次、命中资格、平台应答、时钟
+  events/input/           binding、每 view 原始输入批次、命中资格、平台应答、时钟
   foundation/viewport/    只读可见性、坐标变换、显露目标、选择项身份（不 import 业务）
-  cores/div/event/        Event 声明、分发、指针序列、认领、tap/drag/scale、键盘
+  events/                 Event 声明、分发、指针序列、认领、tap/drag/scale、键盘
   cores/scroll/
     index.dart            仅 show 公开 API；内部 helper 不经聚合口反向导入
     host/                 Scroll、ScrollState、能力安装、Scope、快照、生命周期

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show ValueListenable, internal, protect
 import 'package:flutter/widgets.dart' hide Semantics;
 
 import 'element/element.dart' show DivElement;
-import 'event/event.dart' show Event;
+import '../../events/event.dart' show Event;
 import 'render/div.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
 import 'style/context.dart' show StyleContext;

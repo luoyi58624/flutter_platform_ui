@@ -18,6 +18,17 @@
 | event.g.dart | 391 | 377 | 另列，并检查生成器差异 |
 | **含生成合计** | **3,892** | **3,085** | 不能把手写成本藏入生成代码 |
 
+### 目录迁移后的实测对照
+
+从 `cores/div/event/` 平移到 `src/events/` 后，事件实现仍是 3,501 行手写 + 391 行生成。以下两边都只统计对应目录内的 Dart 文件；不含测试、Markdown、包入口和宿主代码。手写有效行沿用上文的剔除规则。
+
+| 目录 | 手写文件 / 行 | 手写有效行 | 生成文件 / 行 | 总文件 / 行 |
+|---|---:|---:|---:|---:|
+| [src/events](../../../packages/core_widgets/lib/src/events/) | 14 / 3,501 | 2,708 | 1 / 391 | 15 / 3,892 |
+| [src/styles](../../../packages/core_widgets/lib/src/styles/) | 35 / 3,835 | 2,363 | 6 / 1,232 | 41 / 5,067 |
+
+[event.dart](../../../packages/core_widgets/lib/event.dart) 入口另计 23 行，[style.dart](../../../packages/core_widgets/lib/style.dart) 另计 50 行，加上各自入口后总计 3,915 和 5,117 行。`src/cores/div/style/` 另有 4,040 行宿主侧实现，不属于同级 `src/styles/`。仅迁移目录不计为引擎减量；新引擎仍须按下方全口径验收。
+
 复核基线（仓库根 PowerShell，只读）：
 
 ```powershell
@@ -39,7 +50,7 @@ git ls-tree -r --name-only 1a76e1e -- $prefix |
 | 新实现 | 手写物理行目标 | 缩减手段 |
 |---|---:|---|
 | api/ | 620 | 一个 ElEvent 声明、一套详情和能力位，不再封装旧 Event |
-| engin.dart + index.dart | 100 | 只管生命周期、状态读取和公开入口 |
+| engin.dart + lib/event.dart | 100 | 只管生命周期、状态读取和公开入口 |
 | input/ | 180 | 一个输入批次目标，集中 view、登记、桥和平台应答 |
 | pointer/ | 230 | 复用成员表、代次、状态位和统一终态 |
 | relay/ | 160 | 共用接力账与认领事务，不为祖先注册暂停和恢复闭包 |
@@ -59,7 +70,7 @@ git ls-tree -r --name-only 1a76e1e -- $prefix |
 
 ## 2. 先证明双方做的是同一件事
 
-[仓库约束](../../../test/imports_test.dart)要求计时基准集中在 `packages/benchmarks`。计划在 `test/src/cores/event/` 放共享轨迹、期望序列、官方与引擎两套宿主、结果校验与汇总；设备 profile 运行入口也放在同一包。业务包只做确定性测试和访问/分配计数，不放 Stopwatch 性能测试。
+[仓库约束](../../../test/imports_test.dart)要求计时基准集中在 `packages/benchmarks`。计划在 `test/src/events/` 放共享轨迹、期望序列、官方与引擎两套宿主、结果校验与汇总；设备 profile 运行入口也放在同一包。业务包只做确定性测试和访问/分配计数，不放 Stopwatch 性能测试。
 
 | 对照 | 跑什么 | 不得替代 |
 |---|---|---|
@@ -95,7 +106,7 @@ E0 将每条必比轨迹、设备、期望输出和数值容差入库。手势�
 
 ## 4. 不靠计时判断的回归
 
-对照[旧的分配测试](../../../packages/core_widgets/test/src/cores/div/event/allocation_test.dart)，在 `packages/core_widgets/test/src/cores/event/` 拆分以下测试。将原先需要手工 close/sweep 的辅助派发替换为真实新桥，不靠测试自己替引擎收尾。
+对照[旧的分配测试](../../../packages/core_widgets/test/src/events/allocation_test.dart)，在 `packages/core_widgets/test/src/events/` 拆分以下测试。将原先需要手工 close/sweep 的辅助派发替换为真实新桥，不靠测试自己替引擎收尾。
 
 | 测试组 | 必须看到 |
 |---|---|

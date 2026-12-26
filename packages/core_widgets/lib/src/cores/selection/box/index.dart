@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../../events/event.dart';
 import '../../../../flutter_widgets.dart';
 import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../../styles/style/style.dart' show Style;

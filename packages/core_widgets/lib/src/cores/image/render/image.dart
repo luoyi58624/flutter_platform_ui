@@ -8,8 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../div/event/event.dart';
-import '../../div/event/dispatcher.dart';
+import '../../../events/event.dart';
+import '../../../events/dispatcher.dart';
 import '../../../styles/style/style.dart';
 import '../../selection/core/core.dart';
 

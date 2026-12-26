@@ -4,10 +4,10 @@
 
 ## 1. 每个功能一处实现
 
-建议目录相对 `packages/core_widgets/lib/src/cores/event/`。文件按功能放，**不是每个文件都创建一个对象**。相关私有逻辑可用同库 part + extension；不为凑分层添加转发类、注册中心或顶级函数。
+建议目录相对 `packages/core_widgets/lib/src/events/`。文件按功能放，**不是每个文件都创建一个对象**。相关私有逻辑可用同库 part + extension；不为凑分层添加转发类、注册中心或顶级函数。
 
 ```text
-index.dart                   只导出引擎、声明、配置和回调类型
+../../event.dart             包公开入口，显式导出所需类型
 engin.dart                   EventEngin：绑定、更新、状态读取、取消、释放
 api/
   event.dart                 ElEvent、EventConfig、键盘策略
@@ -46,7 +46,7 @@ keyboard/
 
 ## 2. 接住现有 55 个回调，不为未用功能买单
 
-基线：[声明](../../../packages/core_widgets/lib/src/cores/div/event/event.dart)和[五组位图](../../../packages/core_widgets/lib/src/cores/div/event/shape.dart)。保留已对外表达的意图，不要求逐字复刻旧内部类。
+基线：[声明](../../../packages/core_widgets/lib/src/events/event.dart)和[五组位图](../../../packages/core_widgets/lib/src/events/shape.dart)。保留已对外表达的意图，不要求逐字复刻旧内部类。
 
 | 回调组 | 数量 | 何时才创建状态 | 不得发生 |
 |---|---:|---|---|
@@ -97,7 +97,7 @@ Cancel / Removed / 永久离树
 拟定详情方法：`Offset consumeDelta(Offset requested)`、`double consumePrimaryDelta(Axis axis, double requested)`、`Offset consumeAllDelta()`。返回本次真正扣掉的量，以便业务按返回值更新，不用再次推算。只有当前同步派发中的相应移动详情可写入账本；过期调用返回零，调试模式额外报告。对外保留本成员自己的只读快照，不让后续成员消费改写已经交付的详情。
 
 - **同一笔接力**：全局逻辑坐标按 x/y 独立记账，`remainingDelta`、`remainingLocalDelta` 只读。消费必须有限、同向、不过量，局部余额使用相同变换由全局余额推导。例如三层都监听自由拖动 `onDragUpdate`：输入 (12,−40)，内层消费 (8,0)，中层请求 (0,−60) 实际得到 (0,−40)，外层只见 (4,0)。每轴满足原量 = 累计消费 + 未消费，误差 ≤1e−6。禁止内外分别根据原始 delta 再扣一次。
-- **轴向不是自由拖动**：同一指针一旦公开某轴 DragStart，其余轴向监听者只有同轴才能参与；方向变化或 Up 时甩动补偿都不能补启动另一轴。自由拖动仍按自身资格判断。保留[锁轴回归](../../../packages/core_widgets/test/src/cores/div/event/drag_gesture_contract_test.dart)。
+- **轴向不是自由拖动**：同一指针一旦公开某轴 DragStart，其余轴向监听者只有同轴才能参与；方向变化或 Up 时甩动补偿都不能补启动另一轴。自由拖动仍按自身资格判断。保留[锁轴回归](../../../packages/core_widgets/test/src/events/drag_gesture_contract_test.dart)。
 - **起手择主**：有行程才由控件在首个副作用前认领，零消费不夺权。普通协作不必 eager。祖先查询 `hasAncestorDragConsumer` 只看这条路径中仍合格的同轴参与者，可用后缀位图/有效计数，不能重走 Render 树。位移已经交给独占驱动后，失权成员不能靠剩余量重新获得资格。引擎不决定滚动容器的接力政策。
 - **驱动指切换**：主指离开，另一合格同宿主触点可接手；保持同一逻辑拖动，重设局部基准和速度采样，不重复 Start、不产生位移尖峰。没有可接手触点才 End 或 Cancel。显式禁止交棒者、被截断者、已取消者不能被选中。多指升级与交棒分别测试。
 

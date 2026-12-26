@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';

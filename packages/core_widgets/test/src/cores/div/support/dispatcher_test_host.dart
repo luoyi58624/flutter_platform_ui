@@ -1,4 +1,4 @@
-import 'package:core_widgets/src/cores/div/event/dispatcher.dart' show EventDispatcher, EventDispatcherHost;
+import 'package:core_widgets/src/events/dispatcher.dart' show EventDispatcher, EventDispatcherHost;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 

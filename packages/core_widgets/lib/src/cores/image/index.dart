@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import '../../../flutter_widgets.dart';
 import '../../styles/style/style.dart' show Style;
-import '../div/event/event.dart';
+import '../../events/event.dart';
 import '../div/index.dart' show Div;
 import '../stack/index.dart' show Stack, Positioned;
 import 'provider_resolver_stub.dart' if (dart.library.io) 'provider_resolver_io.dart' as image_provider_resolver;

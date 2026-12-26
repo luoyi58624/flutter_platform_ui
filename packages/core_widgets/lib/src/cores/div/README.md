@@ -1,6 +1,6 @@
 # Div
 
-盒模型、文本、样式、事件和语义的基础宿主。`Div`、`Text`、`Icon` 从 `package:core_widgets/cores.dart` 导入，`Style` 等样式声明从 `package:core_widgets/style.dart` 导入。
+盒模型、文本、样式、事件和语义的基础宿主。`Div`、`Text`、`Icon` 从 `package:core_widgets/cores.dart` 导入，`Event` 等事件声明从 `package:core_widgets/event.dart` 导入，`Style` 等样式声明从 `package:core_widgets/style.dart` 导入。
 
 ## 公开入口与内部实现
 
@@ -9,7 +9,7 @@
 从包入口导入时，`Animation`、`Border`、`BorderSide`、`BorderStyle`、`BoxShadow`、`LinearGradient`、`Semantics`、`TextPainter` 和 `Transform` 都是本模块的类型。需要 Flutter 同名类型时，请为 Flutter 库指定前缀，例如 `import 'package:flutter/painting.dart' as flutter;`。
 
 - [视图](div.dart) 声明 Widget，业务侧用 `Div.of(context)` 读取[样式上下文](style/context.dart)，不直接管理样式依赖。
-- [样式](../../styles/style/style.dart)、[环境](style/environment/)、[事件](event/event.dart)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
+- [样式](../../styles/style/style.dart)、[环境](style/environment/)、[事件](../../events/README.md)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
 - 自绘组件通过 [DivRenderObserver](render/observer.dart) 观察样式和交互。需要读取渲染结果时使用 `RenderDiv.committedResolvedStyle`。
 - Element、布局参照、变量订阅、绘制控制器和测试探针属于实现细节。同库使用的实现以 `_` 开头；跨库协作直接导入定义文件，不通过公开入口转发。测试专用的渲染扩展只在测试中导入。
 
@@ -798,7 +798,7 @@ if (bits == _opBg) {
 
 ## 8. 按需分配、交互与焦点
 
-**源码：** `render/div.dart`、`focus/binding.dart`、`../../foundation/focus/indicator.dart`、`event/dispatcher.dart`、`event/pointer_route.dart`、`render/hit_bounds.dart`。
+**源码：** `render/div.dart`、`focus/binding.dart`、`../../foundation/focus/indicator.dart`、`../../events/dispatcher.dart`、`../../events/pointer_route.dart`、`render/hit_bounds.dart`。
 
 | 对象或资源 | 分配或登记时机 |
 | --- | --- |

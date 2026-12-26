@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/cores.dart' as core;
+import 'package:core_widgets/event.dart' as event;
 import 'package:core_widgets/extensions.dart' as ext;
 import 'package:core_widgets/flutter_widgets.dart' as flutter;
 import 'package:core_widgets/foundation.dart' as foundation;
@@ -20,6 +21,7 @@ void main() {
     'core_widgets': {
       'base_widgets.dart',
       'cores.dart',
+      'event.dart',
       'extensions.dart',
       'flutter_widgets.dart',
       'foundation.dart',
@@ -53,6 +55,13 @@ void main() {
     const view = style.Style();
     expect(ext.StyleTapExt(view).withTapFade().onTap?.opacity, 0.2);
     expect(ext.StyleLoadingExt(view).withLoading().animation, hasLength(1));
+  });
+
+  test('事件入口提供交互声明和详情，Div 直接接收该声明', () {
+    void onTap(event.TapEventDetails details) {}
+    final input = event.Event(config: const event.EventConfig(), onTap: onTap);
+    expect(core.Div(event: input).event, same(input));
+    expect(event.StopPropagation(child: core.Div()), isA<core.Div>());
   });
 
   test('基础组件和内核直接使用所属入口的绑定、快捷键与样式', () {
@@ -161,6 +170,7 @@ void main() {
             ? file.parent.uri
             : switch (name) {
                 'material2_ui.dart' => lib.uri.resolve('src/'),
+                'event.dart' => lib.uri.resolve('src/events/'),
                 'style.dart' => lib.uri.resolve('src/styles/'),
                 _ => lib.uri.resolve('src/${name.replaceFirst('.dart', '')}/'),
               };

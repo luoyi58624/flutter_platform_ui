@@ -10,7 +10,8 @@ import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../../flutter_widgets.dart';
 import '../component/index.dart';
-import '../div/index.dart' show Div, Event;
+import '../../events/event.dart' show Event;
+import '../div/index.dart' show Div;
 import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;

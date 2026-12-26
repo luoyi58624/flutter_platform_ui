@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show Codec, ImageFilter;
 
+import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
 import 'package:core_widgets/src/cores/div/style/resolved/builder.dart';

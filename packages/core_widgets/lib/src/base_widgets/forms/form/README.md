@@ -1,6 +1,6 @@
 # Form
 
-从 `package:core_widgets/base_widgets.dart` 导入表单和校验规则，从 `package:core_widgets/widgets.dart` 导入模型值类型。`Form` 用一个就地读写的 Map 管理字段值，`FormItem` 按 `prop` 接入字段并布局标签、控件与校验信息。
+从 `package:core_widgets/base_widgets.dart` 导入表单和校验规则，从 `package:core_widgets/widgets.dart` 导入模型值类型，示例中的 `Event` 从 `package:core_widgets/event.dart` 导入。`Form` 用一个就地读写的 Map 管理字段值，`FormItem` 按 `prop` 接入字段并布局标签、控件与校验信息。
 
 ## 最小用法
 
@@ -118,6 +118,7 @@ Form(
 ```dart
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart';
 

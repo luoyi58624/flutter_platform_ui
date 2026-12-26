@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine;
 import 'package:core_widgets/style.dart';

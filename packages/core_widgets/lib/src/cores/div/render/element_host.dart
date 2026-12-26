@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show PointerDownEvent;
 
 import '../../../../flutter_widgets.dart' show Offset, TickerModeData, Widget;
-import '../event/event.dart' show EventFocusHost;
+import '../../../events/event.dart' show EventFocusHost;
 
 /// 渲染宿主回读所属 Element 的唯一入口。
 ///

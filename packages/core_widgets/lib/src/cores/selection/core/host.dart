@@ -10,6 +10,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, IgnorePointer;
 
+import '../../../events/event.dart';
 import '../../../../flutter_widgets.dart';
 import '../../../foundation/viewport_bounds.dart';
 import '../../../styles/selection/handle/index.dart';

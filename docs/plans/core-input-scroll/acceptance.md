@@ -39,7 +39,7 @@ git grep -n -E 'Scrollable|Scroll(View|Position|Controller|Physics|Activity|Noti
 | navigation/{scaffold,layout/app_bar}、cores/component、material2_ui | 自有观察域与 policy 取代 ScrollNotificationObserver/Scrollable.maybeOf/ScrollConfiguration，保留样式和平台注入 | 最近域、嵌套深度、滚过阴影、平台切换不重启刷新 |
 | div/text、foundation/focus、popup/menu、工具栏、选区区域组 | [事件旁路清单](event.md)，替代 span 识别器、全局 router、TapRegion，不靠官方外部点击维持焦点 | 子字形、占位 Widget、鼠标悬停覆盖、ESC、平台取消、触摸转键盘、语义激活 |
 
-更新 `cores/div/event/README.md`、`cores/scroll/README.md`、`widgets/page_view.md`、Editable/Tree 说明、包入口和示例。历史研究保留基线标记，不把旧结论误写成当前建议。根/核心/M2 的 test/support 与 benchmarks/support 都要检查 MountedSliver、旧控制器和启动壳。
+更新 `events/README.md`、`cores/scroll/README.md`、`widgets/page_view.md`、Editable/Tree 说明、包入口和示例。历史研究保留基线标记，不把旧结论误写成当前建议。根/核心/M2 的 test/support 与 benchmarks/support 都要检查 MountedSliver、旧控制器和启动壳。
 
 ## 2. 边界验收（P0 建立，P8 必须归零）
 
@@ -55,7 +55,7 @@ git grep -n -E 'Scrollable|Scroll(View|Position|Controller|Physics|Activity|Noti
 
 | 场景 | 门槛与依据 |
 |---|---|
-| 仅 raw、仅 Tap、纯样式 | 自有 tap/drag/scale 参与对象分别 0/0/0、1/0/0、0/0/0；无关键盘、双击、速度样本按需分配。50 子节点空闲禁用访问 0，单一活动分支保持原 3 个访问。[allocation_test](../../../packages/core_widgets/test/src/cores/div/event/allocation_test.dart) |
+| 仅 raw、仅 Tap、纯样式 | 自有 tap/drag/scale 参与对象分别 0/0/0、1/0/0、0/0/0；无关键盘、双击、速度样本按需分配。50 子节点空闲禁用访问 0，单一活动分支保持原 3 个访问。[allocation_test](../../../packages/core_widgets/test/src/events/allocation_test.dart) |
 | Event 深链 | 深度 1/10/100，各 1/2/5 指；稳定单指 Move 每宿主 raw ≤1、同一派生相位 ≤1，外部 arena 注册 0。按 10→100 层计，路线检查计数增长 ≤12 倍；无每层全链 contains/indexOf 扫描或逐 Move 复制整条候选表。 |
 | 常驻 | 1,000 项内容与约束不变滚动 32 帧：新增业务 build、child.layout、挂卸载均 0；绘制和命中只访问相交项及必要固定层。虚拟缓存内不跨窗口边界的平移也要 0 新建、0 新测。 |
 | 标准列表/网格 | 按[现有基准](evidence.md)的 400×600、72、250、12+32 帧，32 帧内业务构建/布局 List 各 ≤24，双列 Grid 各 ≤46；独立官方对照 +2 仍需满足。新增自然对自然、固定对固定，禁止调整负载求通过。 |
@@ -78,7 +78,7 @@ git grep -n -E 'Scrollable|Scroll(View|Position|Controller|Physics|Activity|Noti
 
 | 轮 | 入口及新增断言 | 通过后才能继续 |
 |---|---|---|
-| A 事件 | `packages/core_widgets/test/src/cores/div/event/` 的 allocation、ownership_lifecycle、callback_order_contract、propagation_contract、dispatch_reentrancy、drag_velocity、scale_two_finger、scale_scroll；补主副键、长按、变换、迟到 Up、.start/.down、重入换绑、2→3→1 指、PanZoom、禁用与热重挂 | 手动壳不再 close/sweep；外部负控仍有效；已见 Down 终态守恒 |
+| A 事件 | `packages/core_widgets/test/src/events/` 的 allocation、ownership_lifecycle、callback_order_contract、propagation_contract、dispatch_reentrancy、drag_velocity、scale_two_finger、scale_scroll；补主副键、长按、变换、迟到 Up、.start/.down、重入换绑、2→3→1 指、PanZoom、禁用与热重挂 | 手动壳不再 close/sweep；外部负控仍有效；已见 Down 终态守恒 |
 | B 滚动 | `test/src/cores/scroll/` 下 box、nested、internal/wheel_handoff、smooth_pointer_scroll、viewport_decorator、refresh、scrollbar、semantics、parameters；再跑 page_view、page_view_pointer、page_view_reparent、page_view_semantics、touch_action | 四向、RTL、轮锁 499/500 ms、修饰键、嵌套反拖、零速释放、刷新取消、条拖、键盘/恢复与语义不依赖官方 |
 | C 虚拟 | 迁移当前 sliver/ 与 internal/ 用例。小 N 固定种子随机插删/重排/改宽，List/Grid 与朴素全排对比，Masonry 验列内顺序和覆盖；0/1 项、全零、极高、跨段、间距边界、center、短收缩、反向尾贴和远跳取消 | 有界填充、同帧锚、焦点与选区、parked 不命中，通过复杂度计数 |
 | D 真实业务 | 根 `test/src/cores/selection/` 的 nested_layer_matrix、virtual_mounted_selection 等，Editable、桌面预览、抽屉、表格、树、弹层与跨包 M2、普通应用和无头测试两种启动 | 切换内容类型、控制器和预设时无陈旧引用、无业务状态串行；API 负例命中指定错误 |

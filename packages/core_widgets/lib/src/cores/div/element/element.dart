@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart' show RenderErrorBox;
 import 'package:flutter/widgets.dart';
 
 import '../../../foundation/focus/focus.dart';
-import '../event/event.dart' show EventDetails, GestureDetails, EventFocusTarget;
+import '../../../events/event.dart' show EventDetails, GestureDetails, EventFocusTarget;
 import '../focus/keep_focus.dart' show KeepFocusScope;
 import '../render/element_host.dart';
 import '../render/div.dart';

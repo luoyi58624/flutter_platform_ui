@@ -8,6 +8,7 @@
 - `package:core_widgets/foundation.dart`：焦点、快捷键、触觉反馈和视口边界。
 - `package:core_widgets/flutter_widgets.dart`：过滤同名类型后的 Flutter 基础组件与绘制类型。
 - [`package:core_widgets/base_widgets.dart`](lib/src/base_widgets/README.md)：无品牌的 Button、Card、Form、ContextMenu、Table 等基础组件。
+- [`package:core_widgets/event.dart`](lib/event.dart)：[事件声明与传播](lib/src/events/README.md)，包括 `Event`、`EventConfig`、事件详情、回调类型及 `StopPropagation`。使用时与 `cores.dart` 分别导入。
 - [`package:core_widgets/style.dart`](lib/style.dart)：集中导出视图、选区、菜单、光标和基础组件的样式，不转导组件。与 Flutter 同名类型一起使用时，可用 `as style` 前缀。
 
 ## 模块

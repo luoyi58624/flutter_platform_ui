@@ -22,8 +22,8 @@
 
 | 已核实的事实 | 证据与影响 |
 |---|---|
-| 手势识别主要自有，但仲裁非自有 | [pointer_route.dart](../../../packages/core_widgets/lib/src/cores/div/event/pointer_route.dart#L6) 的 `_Route extends GestureArenaMember`，43–64 行原始路由与竞技场分别注册；85–93 行借 `_waitingFor` 等中间 Flutter Scrollable；361–391 行接收胜负。不是每个 Div 都报一次名，raw-only、纯样式通常不报名。 |
-| 去掉一次 add 不够 | [ownership.dart](../../../packages/core_widgets/lib/src/cores/div/event/ownership.dart#L169) 还有 raw eager 补报名、pendingOwner、失败回放；[tap.dart](../../../packages/core_widgets/lib/src/cores/div/event/tap.dart#L296) 在长按专用路径主动让出，`pendingUp` 可在路线关闭后补 Tap。drag.dart:241–262 交棒、scale.dart:216–228 多指预留也查胜负。 |
+| 手势识别主要自有，但仲裁非自有 | [pointer_route.dart](../../../packages/core_widgets/lib/src/events/pointer_route.dart#L6) 的 `_Route extends GestureArenaMember`，43–64 行原始路由与竞技场分别注册；85–93 行借 `_waitingFor` 等中间 Flutter Scrollable；361–391 行接收胜负。不是每个 Div 都报一次名，raw-only、纯样式通常不报名。 |
+| 去掉一次 add 不够 | [ownership.dart](../../../packages/core_widgets/lib/src/events/ownership.dart#L169) 还有 raw eager 补报名、pendingOwner、失败回放；[tap.dart](../../../packages/core_widgets/lib/src/events/tap.dart#L296) 在长按专用路径主动让出，`pendingUp` 可在路线关闭后补 Tap。drag.dart:241–262 交棒、scale.dart:216–228 多指预留也查胜负。 |
 | 显式以外的输入 | [text/engine.dart](../../../packages/core_widgets/lib/src/cores/div/text/engine.dart#L657) 把 span 直接作为命中目标，`style_adapter.dart` 转抄 recognizer；本机 SDK `painting/text_span.dart:272–275` 在 Down 代为报名。PageView、TouchAction、Preview、滚动条另持识别器。[完整旁路](event.md)。 |
 | 三个滚动构造共用官方宿主 | [scroll.dart](../../../packages/core_widgets/lib/src/cores/scroll/scroll.dart) 的 `_HostScrollView extends ScrollView` 依赖其键盘、恢复、语义、默认配置；`buildViewport` 接收官方 offset，即使 single / children 最终用 RenderBox 也没有脱离。 |
 | 自有位置是子类而非独立实现 | [position.dart](../../../packages/core_widgets/lib/src/cores/scroll/position.dart#L23) 继承 ScrollPositionWithSingleContext；内部 Physics、BallisticActivity、Controller 分别继承官方实现；`drag_relay.dart` 沿 ScrollableState 查找任意官方祖先。 |

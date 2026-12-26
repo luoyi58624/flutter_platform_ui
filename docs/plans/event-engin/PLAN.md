@@ -1,6 +1,6 @@
 # EventEngin：任意 RenderBox 的独立事件引擎
 
-**阶段：先定方案，尚未实施。** 以 `1a76e1e` 为基线。本计划替代[上一版事件设计](../core-input-scroll/event.md)的入口与实施顺序；不要求认可或实现上一版 Scroll API。
+**阶段：已完成事件目录和公开入口迁移，EventEngin 尚未实施。** 以 `1a76e1e` 为基线。本计划替代[上一版事件设计](../core-input-scroll/event.md)的入口与实施顺序；不要求认可或实现上一版 Scroll API。
 
 [功能拆分、接力与交互合同](contracts.md) · [官方对照、代码量与验收标准](budget.md) · [此前实际跑过的输入探针](../core-input-scroll/probes.md)
 
@@ -9,7 +9,7 @@
 **只造一个对外引擎类，准确拼作 `EventEngin`。** 它接收一个已有的 `RenderBox` 和一个不可变的 `ElEvent`，不需要 Div、额外 Widget、共同 Render 基类、特定 mixin 或手动拼识别器。每个参与输入的盒子最多一个实例；所有手势功能按声明和实际输入自动开启。
 
 ```dart
-import 'package:core_widgets/cores.dart' show EventEngin, ElEvent;
+import 'package:core_widgets/event.dart' show EventEngin, ElEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
 import 'dart:ui' show Offset;
 
@@ -68,7 +68,7 @@ final card = RenderCard(ElEvent(
 
 ## 2. 公共面：一个实例，两项必填
 
-从 `package:core_widgets/cores.dart` 显式导出，底层文件移到 `lib/src/cores/event/`。遵守 [test/imports_test.dart](../../../test/imports_test.dart) 的目录归属；不另开顶级 event.dart、不经 widgets.dart 或 Div 的 index 跨目录转导、不要求调用方 import src。下面是接口草案，不是当下可用的 Dart API。
+从 [`package:core_widgets/event.dart`](../../../packages/core_widgets/lib/event.dart) 显式导出，底层文件位于 `lib/src/events/`。遵守 [test/imports_test.dart](../../../test/imports_test.dart) 的目录归属；不经 cores.dart、widgets.dart 或 Div 的 index 跨目录转导、不要求调用方 import src。下面是接口草案，不是当下可用的 Dart API。
 
 | 签名 | 合同 |
 |---|---|
@@ -142,6 +142,6 @@ final card = RenderCard(ElEvent(
 
 - `git grep -l -E '\bEvent\b' 1a76e1e -- '*.dart'` 给出 142 个候选文件：core lib 49、core test 73、根 test 11、example lib 8、example test 1。包含注释/导入及可能的同名类型，必须按 Dart 符号迁移，不能全局字符串替换。旧目录是 `cores/div/event/`，不是独立包。修正 `Event.defaultConfig`、生成器、copy/merge、show/hide、内部 src 路径和公开文档。
 - 这不只是类型改名。`eagerGesture` 从 void 变成 bool，独占控件必须在副作用前检查结果；消费函数从 void 改为返回实际用量，移除对剩余位移的外部写入。按调用点检查速度类型、信号应答权限、旧详情缓存、闭包替换和语义激活时的空指针。把这些差异列入破坏性变更清单。
-- `RenderDiv` 移除重复的 pointer/hover/key 传递，保留内容坐标、裁剪、样式失效、禁用遮挡、pointer-events；`ElRenderImage` 保留自身命中；`RenderSelectionView` 保留文档定位。三者都以引擎为唯一输入宿主。当前 [dispatcher_public_api_test](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart) 引用了内部文件而且只测构造，必须增加只导入公开入口的真实输入测试。
+- `RenderDiv` 移除重复的 pointer/hover/key 传递，保留内容坐标、裁剪、样式失效、禁用遮挡、pointer-events；`ElRenderImage` 保留自身命中；`RenderSelectionView` 保留文档定位。三者都以引擎为唯一输入宿主。当前 [dispatcher_public_api_test](../../../packages/core_widgets/test/src/events/dispatcher_public_api_test.dart) 引用了内部文件而且只测构造，必须增加只导入公开入口的真实输入测试。
 - `StopPropagation` 是 Div 组件，留在 Div 一侧，不能让独立事件模块导回 Div。内联文字按字形范围注册到所属盒的子目标，不向 SDK TextSpan 识别器报名。选区、焦点指示、弹层、菜单、滑块的全局观察改为受控订阅。PageView、TouchAction、Preview、滚动条的私有识别器及四处信号裁决逐个替换；仅定义输入与余量合同，**这里不决定滚动容器 API**。
 - [旧代码证据](../core-input-scroll/evidence.md)：保留旧 el `32ef475ec` 的单序列、`2827e50b3` 的同步结清和 `4be9dbe92` 的首个副作用前认领。只借用归档分支 `9733ada70` 的多指事务预检，不移植其竞技场和投票系统。

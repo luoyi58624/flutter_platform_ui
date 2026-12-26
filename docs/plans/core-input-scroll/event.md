@@ -92,7 +92,7 @@ Div(
 
 | 现有路径 | 迁移后 |
 |---|---|
-| div/event/pointer_route.dart | 删除 ArenaMember/Entry、`_accepted/_rejected`、`claim/_resolve/acceptGesture/rejectGesture`、`_registerDrag/_waitingFor/_dragRoutes` 及对应 router 清理；每批末统一调用序列推进。 |
+| events/pointer_route.dart | 删除 ArenaMember/Entry、`_accepted/_rejected`、`claim/_resolve/acceptGesture/rejectGesture`、`_registerDrag/_waitingFor/_dragRoutes` 及对应 router 清理；每批末统一调用序列推进。 |
 | ownership、tap、drag、scale、dispatcher、keyboard | 删等待官方裁决的 pendingOwner 与失败回放、`pendingUp/firePendingUp`、长按让给官方的分支；保留同批延后 raw、双击业务计时和 reentrant revision。交棒/缩放查自有资格；时钟不再从 GestureBinding 取。 |
 | widgets/page_view.dart；cores/touch_action.dart；base_widgets/data/preview.dart；scroll/scrollbar/view.dart | 替换轴向 DragGestureRecognizer、两个 OneSequenceGestureRecognizer、EagerGestureRecognizer。分页走宿主 mixin；滑选保留滚动优先/长按接管；预览仅在能平移或缩放时接管；滑块确实命中且可交互才独占。 |
 | dispatcher.dart、scroll/position.dart、selection/core/auto_scroll.dart、preview.dart | 四个 signal resolver 注册点全部撤掉，只有桥能回应平台。父子轴锁、修饰键与平滑轮不再次消费。 |
