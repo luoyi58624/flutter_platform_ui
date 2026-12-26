@@ -11,7 +11,7 @@ import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, IgnorePointer;
 
 import '../../../../flutter_widgets.dart';
-import '../../../foundation/platform.dart' show PlatformFamily;
+import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../../foundation/viewport_bounds.dart';
 import '../../component/index.dart';
 import '../../div/index.dart' hide Animation;
@@ -29,9 +29,10 @@ part 'chrome.dart';
 part 'overlay.dart';
 part 'toolbar.dart';
 
-bool get _ios => PlatformFamily.current == .ios;
-bool get _android => PlatformFamily.current == .android;
-bool get mobileSelectionPlatform => PlatformFamily.current != .desktop;
+bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+/// Fuchsia 的选区手柄和工具栏沿用 Android 的交互。
+bool get _android => defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.fuchsia;
 
 /// 只在 Widget 层解析。context 来自起手根，用于将该根主题带入浮层。
 typedef SelectionFeedback = ({
@@ -96,7 +97,7 @@ class _SelectionHostState extends State<SelectionHost> {
       session.attached &&
       session.backend.enabled;
   bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
-  bool get _showByDefault => mobileSelectionPlatform || session.backend.supportsCaret;
+  bool get _showByDefault => !defaultTargetPlatform.isDesktop || session.backend.supportsCaret;
   MagnifierStyle? get magnifierStyle =>
       widget.visibility.magnifier && look?.magnifier != false ? components.magnifierStyle : null;
   SelectionMenuBuilder? get toolbar =>

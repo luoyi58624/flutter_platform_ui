@@ -1,5 +1,6 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
 import '../../../flutter_widgets.dart';
-import '../../foundation/platform.dart' show PlatformFamily;
 import '../component/provider.dart' show ComponentProvider;
 import 'style.dart' show SelectionHandleDirection, SelectionHandleStyle;
 
@@ -16,10 +17,10 @@ class SelectionHandle extends StatelessWidget {
   }) : assert(stemLength >= 0);
 
   /// 移动端默认使用平台样式，桌面端可显式指定 [style]。
-  static SelectionHandleStyle? get defaultStyle => switch (PlatformFamily.current) {
-    .android => const SelectionHandleStyle.android(),
-    .ios => const SelectionHandleStyle.ios(),
-    .desktop => null,
+  static SelectionHandleStyle? get defaultStyle => switch (defaultTargetPlatform) {
+    .android || .fuchsia => const SelectionHandleStyle.android(),
+    .iOS => const SelectionHandleStyle.ios(),
+    .windows || .macOS || .linux => null,
   };
 
   /// 句柄的物理方向；默认显示光标下方的居中句柄。

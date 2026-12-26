@@ -1,11 +1,12 @@
 import 'package:core_widgets/cores.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 /// Material 菜单动画，仅在成品层选择平台预设。
 abstract final class MaterialMenuTransitions {
   /// 指针位置弹出的面板。
   static PopupTransition get contextMenu =>
-      PlatformFamily.current == .desktop ? const _DesktopContextMenuTransition() : const _MobileContextMenuTransition();
+      defaultTargetPlatform.isDesktop ? const _DesktopContextMenuTransition() : const _MobileContextMenuTransition();
 
   /// 按钮锚定的菜单。
   static const popupMenu = _PopupMenuTransition();

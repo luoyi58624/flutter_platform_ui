@@ -21,6 +21,5 @@ export 'extensions.dart';
 export 'flutter_widgets.dart';
 export 'src/foundation/focus/focus.dart' show FocusReason, FocusUtil, FocusVisibility;
 export 'src/foundation/shortcut/shortcut.dart' show Shortcut;
-export 'src/foundation/platform.dart' show PlatformFamily;
 export 'src/foundation/haptics.dart' show TouchHaptics;
 export 'src/foundation/viewport_bounds.dart' show ViewportBounds;

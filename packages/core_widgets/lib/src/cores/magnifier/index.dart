@@ -1,5 +1,6 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
 import '../../../flutter_widgets.dart';
-import '../../foundation/platform.dart' show PlatformFamily;
 import '../component/provider.dart' show ComponentProvider;
 import 'style.dart' show MagnifierStyle;
 
@@ -11,10 +12,10 @@ class Magnifier extends StatefulWidget {
     : assert(opacity >= 0 && opacity <= 1);
 
   /// 移动端预设使用对应平台的镜框，桌面端默认不显示。
-  static MagnifierStyle? get defaultStyle => switch (PlatformFamily.current) {
-    .ios => const MagnifierStyle.ios(),
-    .android => const MagnifierStyle.android(),
-    .desktop => null,
+  static MagnifierStyle? get defaultStyle => switch (defaultTargetPlatform) {
+    .iOS => const MagnifierStyle.ios(),
+    .android || .fuchsia => const MagnifierStyle.android(),
+    .windows || .macOS || .linux => null,
   };
 
   /// 采样点相对镜框中心的偏移。

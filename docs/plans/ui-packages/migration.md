@@ -70,7 +70,7 @@ flowchart TD
 
 这是一组有相互依赖的修改，建议在隔离分支连续完成。先落协议再迁调用，不把中间尚不能独立使用的快照当成可交付版本。
 
-- [x] **P1a 入口与依赖。** 建立 `cores.dart` 和 `widgets.dart`，核对 `flutter_widgets.dart` 的 hide 名称和别名；按实际库逐处修正 import/export/part、Web/IO 条件导入。下沉 PlatformFamily、必要的 Haptics、安全视口计算和通用扩展。
+- [x] **P1a 入口与依赖。** 建立 `cores.dart` 和 `widgets.dart`，核对 `flutter_widgets.dart` 的 hide 名称和别名；按实际库逐处修正 import/export/part、Web/IO 条件导入。下沉必要的 Haptics、安全视口计算和通用扩展；桌面端判断使用 `TargetPlatformExt.isDesktop`。
 - [x] **P1b 协议。** 提取 SelectionGlobalConfig、菜单能力、句柄与镜框契约。用无品牌测试替身验证四项全空、单项启用和实例开关。不要把当前 `SelectionHandleStyle.android()` 等指向具体实现的工厂带入 Core。
 - [x] **P1c 宿主。** 按[选区方案](selection.md)拆 `host.dart`、`toolbar.dart`、`overlay.dart`。替换 ContextMenu 包裹和 PopupState 控制；处理右键按下/抬起、嵌套来源、失效命令、点击组、定位、句柄移除和镜框遮挡。
 - [x] **P1d 滚动。** 移除 Scroll 对组件预设的读取，保留 `onRefresh`、`refresher`、控制器和快照。建议 Core 无显式刷新器时采用只保留触发、回弹和语义的中性策略，确保已有 `onRefresh` 不静默失效；Material 的 Scroll 封装按实例优先、否则按平台构造刷新器。无 `onRefresh` 不构建指示器。核对所有支持刷新的构造路径，补显式刷新器、无默认外观、手势取消和控制器触发四组回归。

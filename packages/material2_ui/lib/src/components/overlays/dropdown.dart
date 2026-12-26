@@ -1,5 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base show Dropdown;
-import 'package:core_widgets/cores.dart' show PlatformFamily, PopupTransition;
+import 'package:core_widgets/cores.dart' show PopupTransition, TargetPlatformExt;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 /// 锚定下拉面板。桌面默认立即显示，触屏从目标展开；仅改变过渡，不接管焦点。
 class Dropdown extends base.Dropdown {
@@ -15,5 +16,5 @@ class Dropdown extends base.Dropdown {
     super.popupBuilder,
     required super.builder,
     required super.child,
-  }) : super(transition: transition ?? (PlatformFamily.current == .desktop ? null : const PopupTransition.connected()));
+  }) : super(transition: transition ?? (defaultTargetPlatform.isDesktop ? null : const PopupTransition.connected()));
 }

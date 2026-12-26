@@ -1,4 +1,5 @@
 import 'package:core_widgets/widgets.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupScope;
 import '../../forms/form/index.dart' show FormModelValueMixin;
@@ -224,7 +225,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     var event = widget.event;
     if (active) {
       final config = EventConfig(
-        keyboardActivation: widget.onPressed != null || PlatformFamily.current == .desktop ? .button : .space,
+        keyboardActivation: widget.onPressed != null || defaultTargetPlatform.isDesktop ? .button : .space,
       );
       event = (event ?? const Event()).copyWith(onTap: _press, config: config.merge(event?.config));
     }

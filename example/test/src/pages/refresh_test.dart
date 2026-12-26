@@ -1,4 +1,5 @@
 import 'package:example/main.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
@@ -62,7 +63,7 @@ void main() {
     expect(thumb.fadeoutOpacityAnimation.value, 1);
     final drag = await tester.startGesture(
       tester.getCenter(list),
-      kind: PlatformFamily.current == .desktop ? .mouse : .touch,
+      kind: defaultTargetPlatform.isDesktop ? .mouse : .touch,
     );
     addTearDown(drag.removePointer);
     await drag.moveBy(const Offset(0, 120));

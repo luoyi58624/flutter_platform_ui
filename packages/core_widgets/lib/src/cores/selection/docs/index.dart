@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../flutter_widgets.dart';
+import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../component/index.dart';
 import '../../div/event/dispatcher.dart';
@@ -184,7 +185,7 @@ class _SelectionViewState extends State<DocsSelection> {
       clearOnTapOutside: widget.clearOnTapOutside,
       clearOnEsc: widget.clearOnEsc,
       enableContextMenu: widget.contextMenuEnabled && components.contextMenuBuilder != null,
-      longPressHaptics: widget.longPressHaptics ?? mobileSelectionPlatform,
+      longPressHaptics: widget.longPressHaptics ?? !defaultTargetPlatform.isDesktop,
       handleHaptics: widget.handleHaptics,
       touchAutoScroll: scroll(widget.touchAutoScroll ?? SelectionAutoScrollConfig.touch),
       mouseAutoScroll: scroll(widget.mouseAutoScroll ?? SelectionAutoScrollConfig.documentMouse),

@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/widgets.dart' as flutter show Animation, Semantics;
 
 import 'popup_bubble.dart' show PopupBubble;
@@ -54,7 +55,7 @@ class const Tooltip({
 
   /// 有箭头时由 PopupBubble 一次绘制整个轮廓，避免半透明底色叠加。
   Widget _buildBubble(BuildContext context, Widget child) {
-    final desktop = PlatformFamily.current == .desktop;
+    final desktop = defaultTargetPlatform.isDesktop;
     final panel = (desktop ? _desktop : _mobile(context)).merge(style);
     final showArrow = arrow ?? !desktop;
     if (!showArrow) return Div(style: panel, child: child);

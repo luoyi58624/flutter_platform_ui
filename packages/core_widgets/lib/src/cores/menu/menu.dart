@@ -4,6 +4,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:core_widgets/cores.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerEvent, PointerHoverEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
@@ -167,7 +168,7 @@ class _MenuState extends State<Menu> {
   }
 
   void _syncPlatform() {
-    final desktop = widget.desktop ?? PlatformFamily.current == .desktop;
+    final desktop = widget.desktop ?? defaultTargetPlatform.isDesktop;
     if (_platform != null) {
       if (desktop == (_platform is _DesktopMenu)) return;
       // 交互模式切换时连同旧平台的浮层一起卸载，不能沿用计时器或正在飞行的行。

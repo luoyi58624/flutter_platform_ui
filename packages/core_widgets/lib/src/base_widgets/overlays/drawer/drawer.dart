@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:flutter/foundation.dart' show precisionErrorTolerance;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionErrorTolerance;
 import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart' as flutter show Align, Animation;

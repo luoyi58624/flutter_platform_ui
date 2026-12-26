@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import 'shared.dart';
 
@@ -18,5 +19,5 @@ abstract final class PlatformMenuStyle {
       item.isDivider ? Style(bgColor: Div.of(context).dividerColor) : null;
 
   /// 局部样式按字段覆盖平台默认值。
-  static MenuStyle resolve([MenuStyle? style]) => (PlatformFamily.current == .desktop ? desktop : mobile).merge(style);
+  static MenuStyle resolve([MenuStyle? style]) => (defaultTargetPlatform.isDesktop ? desktop : mobile).merge(style);
 }

@@ -16,10 +16,9 @@ packages/core_widgets/lib/
     ├── foundation/
     │   ├── focus/                      # 焦点操作、来源、键盘指示和恢复检查
     │   ├── shortcut/                   # Shortcut、平台命令键、预设、精确匹配和提示文案
-    │   ├── platform.dart               # 平台分组只用于行为差异
     │   ├── haptics.dart                # 触觉反馈能力和节流
     │   └── viewport_bounds.dart        # 安全区、键盘、可用矩形的纯计算
-    ├── extensions/{axis,brightness,color,geometry,style}.dart
+    ├── extensions/{axis,brightness,color,geometry,style,target_platform}.dart
     ├── widgets/                        # 单文件组件平铺，不设组件子目录
     │   ├── icon.dart                   # Icon 与私有矢量加载器，不含图标集
     │   ├── model_value.dart            # 受控/非受控值和通知
@@ -253,7 +252,7 @@ flowchart LR
 | `K/src/cores/stack/` | 3 | Core 原位 |
 | 原根 UI 聚合入口 | 1 | 重新按包所有权导出；应用入口迁到 Material |
 | `R/base_widgets.dart` | 1 | 并入 Base 公开面；有外部依赖时保留同包过渡入口 |
-| `R/src/commons/platform.dart` | 1 | Core foundation；平台分组不绑定皮肤 |
+| `R/src/commons/platform.dart` | 1 | Core extensions/target_platform；仅扩展原生平台的桌面判断 |
 | `R/src/commons/models/` | 2 | Base foundation/models；LabelModel、Option |
 | `R/src/components/` | 3 | 取消 Components/ComponentProvider；ThemeType、LevelType、ComponentVariant、Tokens 与颜色表移入 Material |
 | `R/src/cores/index.dart` | 1 | 用各包白名单替代，不照抄旧聚合出口 |

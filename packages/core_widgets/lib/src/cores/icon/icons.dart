@@ -1,4 +1,6 @@
-import '../../foundation/platform.dart' show PlatformFamily;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
+import '../../extensions/target_platform.dart' show TargetPlatformExt;
 import 'icon.dart' show Icon;
 
 /// 桌面端和移动端共用的平台图标集。
@@ -10,7 +12,7 @@ abstract class PlatformIcons {
 
   /// 仅由成品组件读取，基础组件接收具体图标。
   static PlatformIcons get current =>
-      PlatformFamily.current == .desktop ? const PlatformIcons.desktop() : const PlatformIcons.mobile();
+      defaultTargetPlatform.isDesktop ? const PlatformIcons.desktop() : const PlatformIcons.mobile();
 
   /// 桌面端预设，导航等通用操作采用 Fluent UI 16px 线框图标。
   const factory PlatformIcons.desktop() = _DesktopPlatformIcons;

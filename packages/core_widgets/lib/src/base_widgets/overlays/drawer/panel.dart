@@ -23,7 +23,7 @@ class const _DrawerPanel({
       child: child,
     );
     Widget content = KeepFocusScope(child: panel);
-    if (PlatformFamily.current != .desktop) {
+    if (!defaultTargetPlatform.isDesktop) {
       // 只有底部抽屉需要限制顶部安全区；其他方向允许面板覆盖状态栏。
       final dark = background.isDark;
       content = SafeArea(

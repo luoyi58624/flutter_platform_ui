@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/widgets.dart';
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerDeviceKind, kPrimaryButton;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
@@ -393,7 +393,7 @@ class SliderState<D> extends State<Slider<D>>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final desktop = PlatformFamily.current == .desktop;
+    final desktop = defaultTargetPlatform.isDesktop;
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
     if (desktop != _desktop || rtl != _rtl) _discardPointer();
     _desktop = desktop;

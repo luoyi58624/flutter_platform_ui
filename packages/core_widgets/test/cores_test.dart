@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 
 class _NoFeedback extends Components {
@@ -21,14 +22,14 @@ void main() {
     expect(components.refresherBuilder, isNotNull);
     expect(components.contextMenuBuilder, SelectionMenus.contextMenu);
     expect(components.floatingToolbarBuilder, SelectionMenus.toolbar);
-    switch (PlatformFamily.current) {
-      case .android:
+    switch (defaultTargetPlatform) {
+      case .android || .fuchsia:
         expect(components.selectionHandleStyle, same(const SelectionHandleStyle.android()));
         expect(components.magnifierStyle, same(const MagnifierStyle.android()));
-      case .ios:
+      case .iOS:
         expect(components.selectionHandleStyle, same(const SelectionHandleStyle.ios()));
         expect(components.magnifierStyle, same(const MagnifierStyle.ios()));
-      case .desktop:
+      case .windows || .macOS || .linux:
         expect(components.selectionHandleStyle, isNull);
         expect(components.magnifierStyle, isNull);
     }

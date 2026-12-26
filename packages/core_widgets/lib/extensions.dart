@@ -7,3 +7,4 @@ export 'src/extensions/brightness.dart' show BrightnessExt;
 export 'src/extensions/color.dart' show ColorExt;
 export 'src/extensions/geometry.dart' show OffsetExt, SizeExt;
 export 'src/extensions/style.dart' show StyleLoadingExt, StyleTapExt;
+export 'src/extensions/target_platform.dart' show TargetPlatformExt;

@@ -29,6 +29,7 @@ extension _Pointer on EditableState {
   }
 
   SelectionSessionPolicy _selectionPolicy() {
+    final desktop = defaultTargetPlatform.isDesktop;
     SelectionAutoScrollConfig curve(SelectionAutoScrollConfig value) =>
         value.withBeltExtents(vertical: verticalAutoScrollBeltExtent, horizontal: horizontalAutoScrollBeltExtent);
     return SelectionSessionPolicy(
@@ -40,7 +41,7 @@ extension _Pointer on EditableState {
       longPressAutoScrollThreshold: 0,
       clearOnTapOutside: false,
       clearOnEsc: false,
-      longPressHaptics: mobileSelectionPlatform,
+      longPressHaptics: !desktop,
       enableContextMenu:
           _interactive &&
           enabledContextMenu &&
@@ -48,8 +49,8 @@ extension _Pointer on EditableState {
           ComponentProvider.of(context).contextMenuBuilder != null,
       useNativeContextMenu: _useNativeContextMenu,
       enableInteractiveSelection: _interactive,
-      placeCaretOutsideRangeOnMouseDown: !mobileSelectionPlatform,
-      touchCaretDrag: !kIsWeb && mobileSelectionPlatform,
+      placeCaretOutsideRangeOnMouseDown: desktop,
+      touchCaretDrag: !kIsWeb && !desktop,
       precisePointerKinds: const {.mouse, .stylus, .invertedStylus},
       touchAutoScroll: curve(SelectionAutoScrollConfig.touch),
       mouseAutoScroll: curve(SelectionAutoScrollConfig.documentMouse),

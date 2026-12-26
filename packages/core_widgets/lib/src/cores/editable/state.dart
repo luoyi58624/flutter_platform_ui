@@ -562,10 +562,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   bool get _canApplyAsyncEdit => mounted && _active && !readOnly && _selectionBackend.enabled;
 
-  bool get _showInputOnFocus => switch (defaultTargetPlatform) {
-    TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => false,
-    _ => true,
-  };
+  bool get _showInputOnFocus => defaultTargetPlatform.isDesktop;
 
   // 右键菜单打开时焦点在菜单上，选区仍要显示，用户才看得到菜单作用的范围。
   bool get _selectionShown =>
@@ -1357,12 +1354,13 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       );
     }
     // 非 Web 的只读正文并入文档选区；Web 保留原生只读输入节点供浏览器复制。
+    final mobile = !defaultTargetPlatform.isDesktop;
     final host = _usesDocumentSelection
         ? DocsSelection(
             enabled: _interactive,
-            showHandles: enabledSelectionHandles && mobileSelectionPlatform,
+            showHandles: enabledSelectionHandles && mobile,
             showMagnifier: enabledMagnifier,
-            showToolbar: enabledSelectionToolbar && mobileSelectionPlatform,
+            showToolbar: enabledSelectionToolbar && mobile,
             contextMenuEnabled: enabledContextMenu,
             verticalAutoScrollBeltExtent: verticalAutoScrollBeltExtent,
             horizontalAutoScrollBeltExtent: horizontalAutoScrollBeltExtent,
