@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
 
-part 'style.g.dart';
+part 'tree.g.dart';
 
 /// 树的尺寸与各结构面的样式，默认不带颜色、边框或状态装饰。
 ///

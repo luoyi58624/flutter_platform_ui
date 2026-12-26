@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(const Center(child: SelectionHandle()));
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     expect(
-      const Components().selectionHandleStyle,
+      const Components().selectionStyle.handleStyle,
       same(ios ? const SelectionHandleStyle.ios() : const SelectionHandleStyle.android()),
     );
     expect(tester.getSize(find.byType(SelectionHandle)), const Size(22, 11 * (math.sqrt2 + 1)));

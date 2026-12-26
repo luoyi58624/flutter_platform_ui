@@ -32,8 +32,8 @@ const _innerKey = Key('inner-text');
 const _outerBottomKey = Key('outer-bottom-text');
 const _deepKey = Key('deep-text');
 
-class _InnerComponents extends FeedbackProbe {
-  const _InnerComponents();
+class _InnerStyle extends SelectionStyleProbe {
+  const _InnerStyle();
 
   @override
   MenuStyleBuilder get menuStyleBuilder =>
@@ -478,7 +478,10 @@ void main() {
         _nested(
           outer: outer,
           inner: inner,
-          wrapInner: (child) => ProbeScope(components: const _InnerComponents(), child: child),
+          wrapInner: (child) => ComponentProvider(
+            components: const M2Components(selectionStyle: _InnerStyle()),
+            child: child,
+          ),
         ),
       ),
     );

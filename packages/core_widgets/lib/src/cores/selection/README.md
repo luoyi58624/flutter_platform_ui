@@ -76,7 +76,7 @@ DocsSelection(
 
 ## 独立使用反馈控件
 
-导入 `package:core_widgets/cores.dart` 即可独立使用 `SelectionHandle`、`Magnifier`、`Menu` 和 `FloatingToolbar`。
+导入 `package:core_widgets/cores.dart` 即可独立使用 `SelectionHandle`、`RawMagnifier`、`Menu` 和 `FloatingToolbar`。
 
 移动端直接使用 `const SelectionHandle()` 即可显示居中句柄。文档和编辑器按文字方向自动选择左右句柄，Android 和 Fuchsia 使用水滴，iOS 使用圆点和竖杆。桌面端默认不显示，独立使用时可以显式指定样式：
 
@@ -87,18 +87,16 @@ const SelectionHandle(direction: .right, style: SelectionHandleStyle.ios(), stem
 
 独立句柄只绘制图形。选区负责拖动和至少 44 × 44 的触摸热区。单个文档用 `showHandles: false` 关闭句柄，编辑器用 `enabledSelectionHandles: false`。
 
-独立的 `Magnifier` 默认采用平台镜框。文档和编辑器通过 `Components.magnifierStyle` 复用相同外观。iOS 默认使用蓝色描边镜框，Android 和 Fuchsia 使用胶囊形镜框，桌面端默认不显示。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
+选区的放大镜使用 Flutter 的 `RawMagnifier`。Android 和 Fuchsia 默认用 `buildAndroidMagnifier` 绘制胶囊形镜框，iOS 用 `buildIosMagnifier` 绘制蓝色描边镜框，桌面端默认关闭。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
 
-独立使用时可以用 `style` 指定 `const MagnifierStyle.android()` 或 `const MagnifierStyle.ios()`，不受平台预设限制。下面的按钮控制放大镜，`sampleAt` 的偏移以镜框中心为原点。
+独立使用时可直接调用平台函数。采样点以镜框中心为原点，移动时更新 `focalPointOffset` 即可。
 
 ```dart
-final lens = GlobalKey<MagnifierState>();
-final mirror = Magnifier(key: lens, style: const MagnifierStyle.android(), focalPointOffset: Offset(0, 42));
-final actions = FloatingToolbar(
-  items: [
-    MenuItem(title: '上移', onPressed: () => lens.currentState?.sampleAt(Offset(0, -20))),
-    MenuItem(title: '复位', onPressed: () => lens.currentState?.sampleAt(Offset.zero)),
-  ],
+final mirror = buildAndroidMagnifier(
+  context,
+  size: const Size(100, 48),
+  focalPointOffset: const Offset(0, 42),
+  opacity: 1,
 );
 ```
 
@@ -106,31 +104,34 @@ final actions = FloatingToolbar(
 
 ## 定制文档与编辑器的选区浮层
 
-文档和编辑器读取最近的 `ComponentProvider`。跨文档选区使用起手位置的预设。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
+文档和编辑器通过 `ComponentProvider.of(context).selectionStyle` 读取[选区样式](../../styles/selection.dart)。跨文档选区使用起手位置的整份样式。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
 
 没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏和移动端的句柄、放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
 
-只需核心功能时，继承 `Components` 并通过 `ComponentProvider` 注入。比如在阅读模式中仅保留标准菜单和工具栏：
+继承 `SelectionStyle` 并传给 `Components` 即可定制子树。比如在阅读模式中仅保留标准菜单和工具栏：
 
 ```dart
-class ReadingComponents extends Components {
-  const ReadingComponents();
+class ReadingStyle extends SelectionStyle {
+  const ReadingStyle();
 
   @override
-  SelectionHandleStyle? get selectionHandleStyle => null;
+  SelectionHandleStyle? get handleStyle => null;
 
   @override
-  MagnifierStyle? get magnifierStyle => null;
+  SelectionMagnifierBuilder? get magnifierBuilder => null;
 }
 
-final reader = ComponentProvider(components: const ReadingComponents(), child: document);
+final reader = ComponentProvider(
+  components: const Components(selectionStyle: ReadingStyle()),
+  child: document,
+);
 ```
 
-需要分享、打开链接和系统文本处理时，使用 `package:material2_ui/material2_ui.dart` 的 `M2Components`。以下示例通过 `Material2Root(components: const AppComponents(), child: app)` 安装：
+需要分享、打开链接和系统文本处理时，继承 `package:material2_ui/material2_ui.dart` 的 `M2SelectionStyle`。以下示例通过 `Material2Root(components: const M2Components(selectionStyle: AppSelectionStyle()), child: app)` 安装：
 
 ```dart
-class AppComponents extends M2Components {
-  const AppComponents();
+class AppSelectionStyle extends M2SelectionStyle {
+  const AppSelectionStyle();
 
   @override
   SelectionMenuBuilder? get contextMenuBuilder => (context, state) => SelectionMenuPositioned(
@@ -159,7 +160,7 @@ class AppComponents extends M2Components {
 
 关闭右键菜单可以设置单个文档的 `contextMenuEnabled: false` 或编辑器的 `enabledContextMenu: false`。两个回调可以独立置空，不影响普通 `ContextMenu`。`isAbove` 表示已计算出的工具条方向，不是定位输入。
 
-在预设中覆写 `SelectionHandleStyle? get selectionHandleStyle => const ReadingHandles();` 即可自定义句柄。`anchor` 是句柄中与文本端点底部重合的位置，`stemLength` 是当前行高。下面只显示选区两端的方形句柄，不显示光标句柄：
+在选区样式中覆写 `SelectionHandleStyle get handleStyle => const ReadingHandles();` 即可自定义句柄。`anchor` 是句柄中与文本端点底部重合的位置，`stemLength` 是当前行高。下面只显示选区两端的方形句柄，不显示光标句柄：
 
 ```dart
 class ReadingHandles extends SelectionHandleStyle {
@@ -182,26 +183,25 @@ class ReadingHandles extends SelectionHandleStyle {
 }
 ```
 
-让 `selectionHandleStyle` 或 `magnifierStyle` 返回 `null` 可停用相应反馈，保留高亮和复制能力。
+让 `handleStyle` 或 `magnifierBuilder` 返回 `null` 可停用相应控件，保留高亮和复制能力。
 
-自定义镜框时继承 `MagnifierStyle`，并覆写 `MagnifierStyle? get magnifierStyle => const ReadingLens();`。选区先用 `size` 计算位置和遮挡，再把相对采样点和动画透明度交给 `build`。不需要自行插入浮层或跟踪手指。
+只改变尺寸时覆写 `magnifierSize` 即可。选区先用这个尺寸计算边界和句柄遮挡，再把相同尺寸、相对最终中心的采样偏移和动画透明度交给 `magnifierBuilder`：
 
 ```dart
-class ReadingLens extends MagnifierStyle {
-  const ReadingLens();
+class LensStyle extends SelectionStyle {
+  const LensStyle();
 
   @override
-  Size get size => const Size(112, 52);
+  Size get magnifierSize => const Size(112, 52);
 
   @override
-  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) {
-    return RawMagnifier(
-      size: size,
-      focalPointOffset: focalPointOffset,
-      magnificationScale: 1.5,
-      decoration: MagnifierDecoration(opacity: opacity, shape: const StadiumBorder()),
-    );
-  }
+  SelectionMagnifierBuilder get magnifierBuilder =>
+      (context, {required size, required focalPointOffset, required opacity}) => RawMagnifier(
+        size: size,
+        focalPointOffset: focalPointOffset,
+        magnificationScale: 1.5,
+        decoration: MagnifierDecoration(opacity: opacity, shape: const StadiumBorder()),
+      );
 }
 ```
 

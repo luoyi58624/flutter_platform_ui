@@ -140,9 +140,9 @@ class _SelectionViewState extends State<DocsSelection> {
   }
 
   // 渲染树只传来源标识。外层宿主在 Widget 层取得起手根的控件和主题。
-  static final _sources = Expando<SelectionFeedback>();
+  static final _sources = Expando<SelectionStyleSource>();
   Object _source = Object();
-  SelectionFeedback? _feedback() => _sources[_render?._currentSource ?? _source];
+  SelectionStyleSource? _styleSource() => _sources[_render?._currentSource ?? _source];
 
   Offset _local(Offset global) {
     final inverse = _render?._endpointInverse;
@@ -157,10 +157,10 @@ class _SelectionViewState extends State<DocsSelection> {
     final enabled = widget.enabled && !SelectionTextBoundary.blocks(context);
     final layer = Overlay.maybeOf(context);
     final colors = resolveSelectionColors(context);
-    final components = ComponentProvider.of(context);
+    final style = ComponentProvider.of(context).selectionStyle;
     final look = (
       context: context,
-      components: components,
+      style: style,
       handles: widget.showHandles,
       toolbar: widget.showToolbar,
       magnifier: widget.showMagnifier,
@@ -184,7 +184,7 @@ class _SelectionViewState extends State<DocsSelection> {
       longPressAutoScrollThreshold: widget.longPressAutoScrollThreshold,
       clearOnTapOutside: widget.clearOnTapOutside,
       clearOnEsc: widget.clearOnEsc,
-      enableContextMenu: widget.contextMenuEnabled && components.contextMenuBuilder != null,
+      enableContextMenu: widget.contextMenuEnabled && style.contextMenuBuilder != null,
       longPressHaptics: widget.longPressHaptics ?? !defaultTargetPlatform.isDesktop,
       handleHaptics: widget.handleHaptics,
       touchAutoScroll: scroll(widget.touchAutoScroll ?? SelectionAutoScrollConfig.touch),
@@ -195,7 +195,7 @@ class _SelectionViewState extends State<DocsSelection> {
       session: _render?.session,
       handleColor: colors.background.withAlpha(255),
       enabled: enabled,
-      feedback: _feedback,
+      styleSource: _styleSource,
       sourceChanges: _render?._sourceChanges,
       actions: _actions,
       actionsListenable: _render?.selectionChanges,

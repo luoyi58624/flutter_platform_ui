@@ -1,5 +1,5 @@
 import '../../../../flutter_widgets.dart';
-import '../../div/style/style.dart' show Transition;
+import '../../../styles/style.dart' show Transition;
 import 'transition.dart';
 
 /// 两种文本宿主共用的位置跟随，在构建放大镜前统一采样与镜框的输入坐标。

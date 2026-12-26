@@ -3,8 +3,8 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryMouseBu
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-class _MenuComponents extends Components {
-  const _MenuComponents(this.contextMenuBuilder);
+class _MenuStyle extends SelectionStyle {
+  const _MenuStyle(this.contextMenuBuilder);
   @override
   final SelectionMenuBuilder? contextMenuBuilder;
 }
@@ -16,18 +16,18 @@ void main() {
     const panel = SizedBox(key: ValueKey('custom'), width: 92, height: 30);
     const body = Text('core selection');
     late SelectionMenuState active;
-    final components = _MenuComponents((context, state) {
+    final style = _MenuStyle((context, state) {
       active = state;
       return const Center(child: panel);
     });
 
-    Future<void> mount({required bool enabled, Components? preset}) async {
+    Future<void> mount({required bool enabled, SelectionStyle? preset}) async {
       await tester.pumpWidget(
         WidgetsApp(
           color: const Color(0xff000000),
           builder: (_, _) => Overlay.wrap(
             child: ComponentProvider(
-              components: preset ?? components,
+              components: Components(selectionStyle: preset ?? style),
               child: Center(
                 child: DocsSelection(controller: controller, contextMenuEnabled: enabled, child: body),
               ),
@@ -77,7 +77,7 @@ void main() {
     expect(find.byWidget(panel), findsNothing);
     await open();
     expect(active.isActive, isTrue);
-    await mount(enabled: true, preset: const _MenuComponents(null));
+    await mount(enabled: true, preset: const _MenuStyle(null));
     await tester.pumpAndSettle();
     expect(active.isActive, isFalse);
     await open();
@@ -85,7 +85,7 @@ void main() {
     expect(find.byType(Menu), findsNothing);
     expect(controller.text, 'core selection');
 
-    await mount(enabled: true, preset: const Components());
+    await mount(enabled: true, preset: const SelectionStyle());
     await open();
     final items = tester.widget<Menu>(find.byType(Menu)).items;
     expect(items.map((item) => item.shortcut), [Shortcut.copy, Shortcut.selectAll]);

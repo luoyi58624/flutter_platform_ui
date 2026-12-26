@@ -1,4 +1,4 @@
-part of 'menu_style.dart';
+part of 'platform.dart';
 
 /// 与浮动工具条的更多菜单共用触屏外观。可用 MenuSlotPolicy.auto 恢复按键提示。
 abstract final class _MobileStyle {

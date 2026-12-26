@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../../flutter_widgets.dart';
 import '../component/provider.dart' show ComponentProvider;
-import 'style.dart' show SelectionHandleDirection, SelectionHandleStyle;
+import '../../styles/selection_handle.dart' show SelectionHandleDirection, SelectionHandleStyle;
 
-export 'style.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
+export '../../styles/selection_handle.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
 
 /// 独立显示选区句柄。只绘制图形，拖动和命中范围由宿主控制。
 class SelectionHandle extends StatelessWidget {
@@ -37,7 +37,7 @@ class SelectionHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appearance = style ?? ComponentProvider.of(context).selectionHandleStyle;
+    final appearance = style ?? ComponentProvider.of(context).selectionStyle.handleStyle;
     final visual = appearance?.build(context, direction: direction, color: color, stemLength: stemLength);
     if (visual == null) return const SizedBox.shrink();
     return SizedBox.fromSize(size: visual.size, child: visual.child);

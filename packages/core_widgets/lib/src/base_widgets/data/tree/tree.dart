@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'controller.dart';
 import 'event.dart';
 import 'item.dart';
-import 'style.dart';
+import '../../../styles/base/tree.dart';
 import 'width.dart';
 
 /// 双轴滚动的虚拟树，按固定行高挂载视口附近的展开节点。

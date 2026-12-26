@@ -4,7 +4,7 @@ import '../../../flutter_widgets.dart';
 import '../div/element/element.dart' show DivElement;
 import '../div/icon/engine.dart' show VectorIconData;
 import '../div/index.dart' show Div;
-import '../div/style/style.dart' show Style, TextOptions;
+import '../../styles/style.dart' show Style, TextOptions;
 import '../div/text/icon_span.dart' show FontIconSpan;
 import '../div/text/inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
 import 'loader.dart' show IconLoader;

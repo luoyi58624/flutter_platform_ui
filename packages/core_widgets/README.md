@@ -9,6 +9,7 @@
 
 ## 模块
 
+- [样式声明](lib/src/styles/)：Div、选区、句柄、菜单和光标的样式由 `cores.dart` 导出；[基础组件样式](lib/src/styles/base/)由 `base_widgets.dart` 导出。布局、级联、动画与交互仍由对应模块负责。
 - [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
   - [getVar 订阅基准与优化报告](../benchmarks/test/src/cores/div/get_var/INDEX.md)：重建范围、变量表规模、GC 后堆增量与 Flutter 官方注入对照。
 - [焦点](lib/src/foundation/focus/focus.dart)：`FocusUtil` 负责带来源的聚焦、失焦、恢复检查和按需滚动。`FocusVisibility` 让原生 Focus 控件使用与 Div 相同的键盘焦点指示。
@@ -31,7 +32,7 @@ const document = DocsSelection(child: Div(child: '选中这里'));
 
 未安装 [ComponentProvider](lib/src/cores/component/provider.dart) 时，`ComponentProvider.of(context)` 返回 [`const Components()`](lib/src/cores/component/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。文档和编辑器默认使用核心右键菜单和浮动工具栏，移动端另有平台句柄和放大镜。关闭这些反馈不影响选中和复制。
 
-要替换或关闭某一项，继承 `Components` 并覆写对应的 getter，再通过 `ComponentProvider` 注入子树。最近的预设整份生效；返回 null 就关闭该项，不回退到外层。实例配置优先。
+定制选区时继承 [SelectionStyle](lib/src/styles/selection.dart)，用 `Components(selectionStyle: ...)` 传入；定制滚动条和刷新器时继承 `Components`。通过 `ComponentProvider` 注入子树后，最近的预设整份生效，返回 null 就关闭该项，不回退到外层。实例配置优先。
 
 [test/testing.dart](test/testing.dart) 仅供工作区回归使用，不从组件入口转导。
 

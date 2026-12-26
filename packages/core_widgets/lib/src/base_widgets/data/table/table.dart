@@ -15,7 +15,7 @@ import 'event.dart';
 
 // 保留与实际 Style 绘制一致的文字测量，不另复制样式适配器。
 import 'gutter.dart' show OrdinalGutterHost, RenderOrdinalGutter;
-import 'style.dart';
+import '../../../styles/base/table.dart';
 
 part 'cache.dart';
 part 'cells.dart';

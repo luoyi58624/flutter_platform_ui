@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../../../flutter_widgets.dart';
+import '../../flutter_widgets.dart';
 
 /// 句柄相对文字的物理方向。选区宿主负责按文本书写方向映射起点和终点。
 enum SelectionHandleDirection {

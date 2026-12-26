@@ -1,4 +1,4 @@
-part of 'menu_style.dart';
+part of 'platform.dart';
 
 /// 桌面级联菜单的默认外观，仅负责预设，不控制菜单如何打开。
 abstract final class _DesktopStyle {

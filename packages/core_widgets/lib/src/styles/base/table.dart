@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' hide BoxShadow;
 import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
 import 'package:flutter/painting.dart' show BoxShadow;
 
-part 'style.g.dart';
+part 'table.g.dart';
 
 /// 表格皮肤：整表外观的唯一声明处，上层组件库注入一个实例即可定制全部外观。
 ///

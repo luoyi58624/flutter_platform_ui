@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElFieldGenerator, ElMergeModel, ElModelGenerator;
 
-part 'style.g.dart';
+part 'menu.g.dart';
 
 /// 在面板内解析菜单样式，供弹出菜单、右键菜单和选区命令菜单复用。
 typedef MenuStyleBuilder = MenuStyle Function(BuildContext context);

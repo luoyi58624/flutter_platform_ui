@@ -6,8 +6,8 @@ import 'package:flutter/rendering.dart' hide Border, BorderSide, BorderStyle, Bo
 
 import '../style/box_shadow.dart' show BoxShadow;
 import '../style/internal/benchmark_probe.dart';
-import '../style/resolved/style.dart';
-import '../style/style.dart';
+import '../../../styles/resolved.dart';
+import '../../../styles/style.dart';
 
 /// 盒模型 paint 工具集 —— 阴影 / 背景 / 边框 / 裁剪几何辅助。
 class DivBoxPainter {

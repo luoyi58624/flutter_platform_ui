@@ -13,13 +13,14 @@ import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, IgnorePoin
 import '../../../../flutter_widgets.dart';
 import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../../foundation/viewport_bounds.dart';
+import '../../../styles/selection.dart';
+import '../../../styles/selection_handle.dart';
 import '../../component/index.dart';
 import '../../div/index.dart' hide Animation;
 import '../../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
-import '../../magnifier/style.dart';
-import '../../selection_handle/style.dart';
 import '../../stack/index.dart' show Stack, Positioned;
-import '../feedback/menu_state.dart';
+import '../style/magnifier/index.dart' show SelectionMagnifierBuilder;
+import '../style/menu_state.dart';
 import 'core.dart';
 import 'magnifier_motion.dart';
 import 'session.dart';
@@ -34,10 +35,10 @@ bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
 /// Fuchsia 的选区手柄和工具栏沿用 Android 的交互。
 bool get _android => defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.fuchsia;
 
-/// 只在 Widget 层解析。context 来自起手根，用于将该根主题带入浮层。
-typedef SelectionFeedback = ({
+/// 起手文档的样式和局部开关。context 只在 Widget 层用于把该根的主题带入浮层。
+typedef SelectionStyleSource = ({
   BuildContext context,
-  Components components,
+  SelectionStyle style,
   bool? handles,
   bool? toolbar,
   bool magnifier,
@@ -55,7 +56,7 @@ class const SelectionHost({
   required final SelectionActions Function({required bool toolbar}) actions,
   required final Widget child,
   final bool enabled = true,
-  final SelectionFeedback? Function()? feedback,
+  final SelectionStyleSource? Function()? styleSource,
   final ValueListenable<Object?>? sourceChanges,
   final ({bool handles, bool magnifier, bool toolbar, bool contextMenu}) visibility = (
     handles: true,
@@ -77,16 +78,15 @@ class const SelectionHost({
 class _SelectionHostState extends State<SelectionHost> {
   final _portal = OverlayPortalController();
   final _link = LayerLink();
-  final _feedbackChanges = ValueNotifier<int>(0);
+  final _overlayChanges = ValueNotifier<int>(0);
   final _bodyKey = GlobalKey();
   Object get _group => widget.tapRegionGroupId ?? _bodyKey;
   SelectionSession get session => widget.session!;
-  Components _components = const Components();
-  SelectionFeedback? get look => widget.feedback?.call();
-  // 文档可跨多个作用域共用宿主。先选起手根，再读取成员，不能用外层实现补齐 null。
-  Components get components => look?.components ?? _components;
-  bool get _menuEnabled =>
-      widget.visibility.contextMenu && look?.menu != false && components.contextMenuBuilder != null;
+  late SelectionStyle _style;
+  SelectionStyleSource? get look => widget.styleSource?.call();
+  // 先选起手文档的整份样式，不能用宿主的样式补齐其中的 null。
+  SelectionStyle get style => look?.style ?? _style;
+  bool get _menuEnabled => widget.visibility.contextMenu && look?.menu != false && style.contextMenuBuilder != null;
   bool get _allowed =>
       mounted &&
       _inTree &&
@@ -98,12 +98,12 @@ class _SelectionHostState extends State<SelectionHost> {
       session.backend.enabled;
   bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
   bool get _showByDefault => !defaultTargetPlatform.isDesktop || session.backend.supportsCaret;
-  MagnifierStyle? get magnifierStyle =>
-      widget.visibility.magnifier && look?.magnifier != false ? components.magnifierStyle : null;
+  SelectionMagnifierBuilder? get magnifierBuilder =>
+      widget.visibility.magnifier && look?.magnifier != false ? style.magnifierBuilder : null;
   SelectionMenuBuilder? get toolbar =>
-      widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? components.floatingToolbarBuilder : null;
+      widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? style.floatingToolbarBuilder : null;
   SelectionHandleStyle? get handleStyle =>
-      widget.visibility.handles && (look?.handles ?? _showByDefault) ? components.selectionHandleStyle : null;
+      widget.visibility.handles && (look?.handles ?? _showByDefault) ? style.handleStyle : null;
   bool get _toolbarVisible =>
       _mobile &&
       toolbar != null &&
@@ -118,7 +118,7 @@ class _SelectionHostState extends State<SelectionHost> {
   _Commands? _menu, _toolbar;
   SelectionSession? _menuSession;
   ValueChanged<bool>? _menuChanged;
-  SelectionFeedback? _previous;
+  SelectionStyleSource? _previous;
 
   void _bind(SelectionHost? old) {
     _events?.removeListener(_refresh);
@@ -148,7 +148,7 @@ class _SelectionHostState extends State<SelectionHost> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _components = ComponentProvider.of(context);
+    _style = ComponentProvider.of(context).selectionStyle;
     _permitted = SelectionChromeSlotHost.allows(context);
     _usingOverlay = Overlay.maybeOf(context) != null;
     _invalidate();
@@ -187,7 +187,7 @@ class _SelectionHostState extends State<SelectionHost> {
     _events?.removeListener(_refresh);
     widget.actionsListenable?.removeListener(_invalidate);
     _exit?.cancel();
-    _feedbackChanges.dispose();
+    _overlayChanges.dispose();
     super.dispose();
   }
 
@@ -218,7 +218,7 @@ class _SelectionHostState extends State<SelectionHost> {
       if (_menu != null && (!_menu!.valid || !session.contextMenuOpen)) _closeMenu();
       if (_allowed && session.isHandleDragInProgress && handleStyle == null) session.endHandleDrag();
       if (_allowed) _openRequestedMenu();
-      final active = _menu != null || _mobile && (handleStyle != null || toolbar != null || magnifierStyle != null);
+      final active = _menu != null || _mobile && (handleStyle != null || toolbar != null || magnifierBuilder != null);
       if (!_allowed || active || _mobile) {
         _exit?.cancel();
         _exit = null;
@@ -238,7 +238,7 @@ class _SelectionHostState extends State<SelectionHost> {
       if (!visible && _wasVisible) widget.onHandleExtentsChanged?.call((start: 0, end: 0));
       if (_usingOverlay && _portal.isShowing != visible) _portal.toggle();
       // 位移只更新浮层。不要为每个指针事件重新构建正文、焦点和菜单。
-      if (visible && _wasVisible && !sourceChanged) _feedbackChanges.value++;
+      if (visible && _wasVisible && !sourceChanged) _overlayChanges.value++;
       // PopScope 也依赖本轮菜单状态。切换菜单和工具条时，浮层可能保持可见。
       if (visible != _wasVisible || sourceChanged && visible || _blockingPop != (_menu != null)) {
         setState(() {
@@ -296,7 +296,7 @@ class _SelectionHostState extends State<SelectionHost> {
       child: _themed(
         (context) => RepaintBoundary(
           child: ValueListenableBuilder<int>(
-            valueListenable: _feedbackChanges,
+            valueListenable: _overlayChanges,
             builder: (context, _, _) => _allowed ? _Overlay(this, key: ObjectKey(session)) : const Div(),
           ),
         ),

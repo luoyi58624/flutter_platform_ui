@@ -9,7 +9,7 @@
 从包入口导入时，`Animation`、`Border`、`BorderSide`、`BorderStyle`、`BoxShadow`、`LinearGradient`、`Semantics`、`TextPainter` 和 `Transform` 都是本模块的类型。需要 Flutter 同名类型时，请为 Flutter 库指定前缀，例如 `import 'package:flutter/painting.dart' as flutter;`。
 
 - [视图](div.dart) 声明 Widget，业务侧用 `Div.of(context)` 读取[样式上下文](style/context.dart)，不直接管理样式依赖。
-- [样式](style/style.dart)、[环境](style/environment/)、[事件](event/event.dart)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
+- [样式](../../styles/style.dart)、[环境](style/environment/)、[事件](event/event.dart)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
 - 自绘组件通过 [DivRenderObserver](render/observer.dart) 观察样式和交互。需要读取渲染结果时使用 `RenderDiv.committedResolvedStyle`。
 - Element、布局参照、变量订阅、绘制控制器和测试探针属于实现细节。同库使用的实现以 `_` 开头；跨库协作直接导入定义文件，不通过公开入口转发。测试专用的渲染扩展只在测试中导入。
 
@@ -107,7 +107,7 @@ const Div(
 
 ### 高级文本配置
 
-`TextOptions` 与 `Style` 定义在同一个文件。 [文本配置声明](style/style.dart) · [内部排版与绘制](text)
+`TextOptions` 与 `Style` 定义在同一个文件。 [文本配置声明](../../styles/style.dart) · [内部排版与绘制](text)
 
 低频字体和段落参数统一放在 `Style.textOptions`：
 
@@ -679,7 +679,7 @@ static StyleSpec of(Style style) => _specs[style] ??= StyleSpec(style);
 
 ## 4. 结构共享与继承传播
 
-**源码：** `style/resolved/builder.dart`、`style/resolved/style.dart`、`style/resolved/inherited_vars.dart`、`style/inheritance/propagator.dart`、`style/state/vars_dependents.dart`、`render/div.dart`。
+**源码：** `style/resolved/builder.dart`、`../../styles/resolved.dart`、`style/resolved/inherited_vars.dart`、`style/inheritance/propagator.dart`、`style/state/vars_dependents.dart`、`render/div.dart`。
 
 ### 4.1 不可变解析快照与懒写缓冲
 
@@ -785,7 +785,7 @@ if (FieldMask.and(changedMask, paintAffectingMask).isNotEmpty) {
 
 ## 7. 绘制快速路径与资源复用
 
-**源码：** `render/paint_controller.dart`、`render/div.dart`、`render/box_painter.dart`、`style/style.dart`。
+**源码：** `render/paint_controller.dart`、`render/div.dart`、`render/box_painter.dart`、`../../styles/style.dart`。
 
 ### 7.1 OP 位图与零装饰直通
 

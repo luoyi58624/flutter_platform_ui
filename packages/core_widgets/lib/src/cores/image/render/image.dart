@@ -10,7 +10,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../div/event/event.dart';
 import '../../div/event/dispatcher.dart';
-import '../../div/style/style.dart';
+import '../../../styles/style.dart';
 import '../../selection/core/core.dart';
 
 import '../sized_image.dart';

@@ -8,7 +8,6 @@ export 'src/cores/editable/index.dart';
 export 'src/cores/floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
 export 'src/cores/icon/index.dart';
 export 'src/cores/image/index.dart' show Image, ImageLoadInfo;
-export 'src/cores/magnifier/index.dart';
 export 'src/cores/menu/index.dart';
 export 'src/cores/popup/index.dart';
 export 'src/cores/progress/index.dart';

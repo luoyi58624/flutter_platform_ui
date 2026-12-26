@@ -9,13 +9,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' as flutter show Border, BorderSide, BorderStyle, LinearGradient;
 import 'package:flutter/rendering.dart';
 
-import '../../../../flutter_widgets.dart' show BuildContext;
-import '../text/style_adapter.dart' show TextStyleAdapter;
-import 'cascade/resolver.dart' show StyleResolver;
-import 'cascade/spec.dart' show StyleSpec;
-import 'dimension.dart' show Dimension;
-import 'environment/responsive.dart' show EnvironmentStates;
-import 'state/state.dart' show DivState;
+import '../../flutter_widgets.dart' show BuildContext;
+import '../cores/div/style/cascade/resolver.dart' show StyleResolver;
+import '../cores/div/style/cascade/spec.dart' show StyleSpec;
+import '../cores/div/style/dimension.dart' show Dimension;
+import '../cores/div/style/environment/responsive.dart' show EnvironmentStates;
+import '../cores/div/style/state/state.dart' show DivState;
+import '../cores/div/text/style_adapter.dart' show TextStyleAdapter;
 
 part 'style.g.dart';
 

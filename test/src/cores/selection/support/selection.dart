@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
-import 'components.dart' show TestComponents, TestHandleStyle;
+import 'components.dart' show TestHandleStyle, TestSelectionStyle;
 
 /// 文档选区行为测试的共享手势、几何与观测工具。
 ///
@@ -171,15 +171,15 @@ Key probeHandleKey(TextSelectionHandleType type) => ValueKey<String>('probe-hand
 /// 移动端工具条的稳定 key。
 const probeToolbarKey = ValueKey<String>('probe-toolbar');
 
-class SelectionProbeControls extends TestComponents {
+class SelectionProbeControls extends TestSelectionStyle {
   final _items = <MenuItem>[];
   List<MenuItem>? get toolbarItems => _items.isEmpty ? null : _items;
 
   @override
-  SelectionHandleStyle get selectionHandleStyle => const TestHandleStyle(keyOf: probeHandleKey);
+  SelectionHandleStyle get handleStyle => const TestHandleStyle(keyOf: probeHandleKey);
 
   @override
-  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get toolbarContentBuilder =>
       (context, items, {required isAbove}) {
         _items
           ..clear()
@@ -188,5 +188,7 @@ class SelectionProbeControls extends TestComponents {
       };
 }
 
-Widget withSelectionProbe(FeedbackProbe? controls, Widget child) =>
-    ProbeScope(components: controls ?? const TestComponents(), child: child);
+Widget withSelectionProbe(SelectionStyle? style, Widget child) => ComponentProvider(
+  components: M2Components(selectionStyle: style ?? const TestSelectionStyle()),
+  child: child,
+);

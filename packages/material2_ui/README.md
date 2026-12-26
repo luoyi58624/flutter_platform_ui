@@ -18,19 +18,23 @@ void main() {
 - `Material2Root` 用 Div 提供基础色和局部变量，支持 `theme` 与 `style`。组件预设优先采用 `components` 参数，其次沿用外层预设，根部缺省为 `const M2Components()`。
 - Button、Card、Input、ContextMenu、PopupMenu、Dropdown 复用下层行为并设置默认值。Scroll、Popup、Menu 和 FloatingToolbar 从 Core 转导，Form 等从 Base 转导。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
 - 不想改变应用样式时，直接使用 `ComponentProvider(components: const M2Components(), child: app)`。不需要在启动或测试前后注册、重置全局回调。
-- `M2Components` 继承核心的右键菜单、句柄和放大镜，只在浮动工具栏中追加分享、打开链接和系统文本处理。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
-- `MaterialSelectionHandleStyle`、`MaterialMagnifierStyle`、`MaterialMenuStyle` 分别是核心 `SelectionHandleStyle`、`MagnifierStyle`、`PlatformMenuStyle` 的兼容别名。`Scroll` 的显式刷新器优先于平台默认值。
+- `M2Components.selectionStyle` 默认使用 `M2SelectionStyle`。它沿用核心的右键菜单、句柄和放大镜，只在浮动工具栏中追加分享、打开链接和系统文本处理。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
+- `MaterialSelectionHandleStyle`、`MaterialMenuStyle` 分别是核心 `SelectionHandleStyle`、`PlatformMenuStyle` 的兼容别名。定制放大镜时，覆写选区样式的 `magnifierSize` 或 `magnifierBuilder`。
 
 系统分享、打开外部链接和 Android 文本处理只在本层发起；可用性取决于目标平台与宿主插件。
 
 ## 局部关闭可选能力
 
 ```dart
-class ReaderComponents extends M2Components {
-  const ReaderComponents();
+class ReaderStyle extends M2SelectionStyle {
+  const ReaderStyle();
 
   @override
-  MagnifierStyle? get magnifierStyle => null;
+  SelectionMagnifierBuilder? get magnifierBuilder => null;
+}
+
+class ReaderComponents extends M2Components {
+  const ReaderComponents() : super(selectionStyle: const ReaderStyle());
 
   @override
   ScrollbarBuilder? get scrollbarBuilder => null;

@@ -98,14 +98,9 @@ Widget _richText(String text) => Text(
   ),
 );
 
-class _Palette extends FeedbackProbe {
-  const _Palette();
-
-  @override
-  Style get style => const Style(
-    onSelection: Style(bgColor: _desktopBackground, color: _desktopForeground),
-  );
-}
+const _palette = Style(
+  onSelection: Style(bgColor: _desktopBackground, color: _desktopForeground),
+);
 
 void main() {
   testWidgets('预设配色同时作用于纯文本和富文本', (tester) async {
@@ -114,7 +109,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         Div(
-          style: const _Palette().style,
+          style: _palette,
           child: DocsSelection(
             controller: document,
             child: Column(

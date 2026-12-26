@@ -103,12 +103,22 @@ void main() {
     expect(item.shortcut, same(material.Shortcut.copy));
   });
 
-  test('菜单、工具栏、句柄和放大镜复用核心实现，保留原有样式构造入口', () {
+  test('各层复用同一份样式，Material 复用核心的选区控件和放大镜构建函数', () {
+    expect(
+      (widgets.Style, widgets.ResolvedStyle, widgets.CaretStyle),
+      (core.Style, core.ResolvedStyle, core.CaretStyle),
+    );
+    expect(
+      (material.SliderStyle, material.TreeStyle, material.TableStyle),
+      (base.SliderStyle, base.TreeStyle, base.TableStyle),
+    );
     expect((base.Menu, base.MenuItem, base.MenuStyle), (core.Menu, core.MenuItem, core.MenuStyle));
     expect((material.Menu, material.FloatingToolbar), (core.Menu, core.FloatingToolbar));
-    expect((material.SelectionHandle, material.Magnifier), (core.SelectionHandle, core.Magnifier));
+    expect((material.SelectionHandle, material.SelectionStyle), (core.SelectionHandle, core.SelectionStyle));
+    const core.SelectionMagnifierBuilder android = material.buildAndroidMagnifier;
+    const material.SelectionMagnifierBuilder ios = core.buildIosMagnifier;
+    expect((android, ios), (core.buildAndroidMagnifier, material.buildIosMagnifier));
     expect(const material.MaterialSelectionHandleStyle.android(), same(const core.SelectionHandleStyle.android()));
-    expect(const material.MaterialMagnifierStyle.ios(), same(const core.MagnifierStyle.ios()));
     expect(material.MaterialMenuStyle.mobile, same(core.PlatformMenuStyle.mobile));
   });
 
@@ -226,8 +236,10 @@ void main() {
     final coreLib = Directory('packages/core_widgets/lib').absolute.uri;
     final baseEntry = coreLib.resolve('base_widgets.dart');
     final baseDir = coreLib.resolve('src/base_widgets/').path;
+    final baseStyles = coreLib.resolve('src/styles/base/').path;
     final coreEntries = publicEntries['core_widgets']!.map(coreLib.resolve).toSet();
-    bool isBase(Uri file) => file == baseEntry || file.path.startsWith(baseDir);
+    // 样式集中存放后，Base 的样式及其生成文件仍受相同的依赖边界约束。
+    bool isBase(Uri file) => file == baseEntry || file.path.startsWith(baseDir) || file.path.startsWith(baseStyles);
 
     for (final MapEntry(key: name, value: allowed) in graph.entries) {
       if (name == 'flutter_platform_ui' || name == 'benchmarks') continue;

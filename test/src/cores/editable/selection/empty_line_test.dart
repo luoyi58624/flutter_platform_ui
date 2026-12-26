@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
-import '../../selection/support/components.dart' show TestComponents, TestHandleStyle;
+import '../../selection/support/components.dart' show TestHandleStyle, TestSelectionStyle;
 import '../../selection/support/el_test_app.dart';
 import '../../selection/support/selection.dart'
     show mockClipboard, mouseClick, mouseDrag, pressCommand, withSelectionProbe;
@@ -13,7 +13,7 @@ Future<({EditorProbe editor, SelectionController document})> _pumpEditor(
   WidgetTester tester, {
   required String text,
   bool readOnly = false,
-  FeedbackProbe? controls,
+  SelectionStyle? controls,
 }) async {
   // CoreEditor 加载后光标在开头。
   final editor = EditorProbe(text: text);
@@ -78,11 +78,11 @@ void _expectNoSelectionPaint(WidgetTester tester) {
 
 Key _handleKey(TextSelectionHandleType type) => ValueKey('empty-line-handle-${type.name}');
 
-class _HandleProbeControls extends TestComponents {
+class _HandleProbeControls extends TestSelectionStyle {
   final anchors = <TextSelectionHandleType, Offset>{};
 
   @override
-  late final SelectionHandleStyle selectionHandleStyle = TestHandleStyle(keyOf: _handleKey, anchors: anchors);
+  late final SelectionHandleStyle handleStyle = TestHandleStyle(keyOf: _handleKey, anchors: anchors);
 }
 
 /// 工具条文案只作为按钮内的可见文字存在，按文字找到所在按钮。

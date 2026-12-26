@@ -1,8 +1,8 @@
 import 'package:el_annotation/el_annotation.dart' show ElFieldGenerator, ElMergeModel, ElModelGenerator;
 
-import '../../../../flutter_widgets.dart';
+import '../../flutter_widgets.dart';
 
-part 'style.g.dart';
+part 'caret.g.dart';
 
 /// 光标外观。所有字段可空，null 表示沿用组件的缺省值；用 [merge] 叠加多层声明。
 ///

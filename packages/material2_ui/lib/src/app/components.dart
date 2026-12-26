@@ -2,11 +2,14 @@ import 'package:core_widgets/cores.dart';
 
 import '../selection/menus.dart';
 
-/// Material 2 为内核提供的可选组件。继承后覆写单项即可替换实现或返回 null 关闭。
-///
-/// 沿用 [Components] 的选区外观和滚动预设，为选区补充平台操作。
+/// 沿用核心滚动预设，默认使用 [M2SelectionStyle]。
 class M2Components extends Components {
-  const M2Components();
+  const M2Components({super.selectionStyle = const M2SelectionStyle()});
+}
+
+/// 只为选区工具栏补充分享、打开链接和系统文本处理，其他样式沿用核心预设。
+class M2SelectionStyle extends SelectionStyle {
+  const M2SelectionStyle();
 
   @override
   SelectionMenuBuilder? get floatingToolbarBuilder => MaterialSelectionMenus.toolbar;
@@ -14,9 +17,6 @@ class M2Components extends Components {
 
 /// 兼容原有的 Material 2 句柄样式名称。
 typedef MaterialSelectionHandleStyle = SelectionHandleStyle;
-
-/// 兼容原有的 Material 2 放大镜样式名称。
-typedef MaterialMagnifierStyle = MagnifierStyle;
 
 /// 保留原有的 Material 2 构造入口，外观和交互由核心的 [ThemedScrollbar] 实现。
 typedef M2Scrollbar = ThemedScrollbar;

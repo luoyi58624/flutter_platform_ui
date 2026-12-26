@@ -1,8 +1,8 @@
 import 'package:flutter/rendering.dart';
 
 import '../../../../flutter_widgets.dart' show WidgetSpan;
-import '../style/resolved/style.dart';
-import '../style/style.dart';
+import '../../../styles/resolved.dart';
+import '../../../styles/style.dart';
 import 'icon_span.dart' show FontIconSpan;
 
 /// Style 与 Flutter 文本样式之间的转换。

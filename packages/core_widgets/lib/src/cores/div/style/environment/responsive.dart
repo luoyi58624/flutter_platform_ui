@@ -1,7 +1,7 @@
 import '../../../../../flutter_widgets.dart' show BuildContext;
 import '../cascade/spec.dart' show StyleSpec;
 import '../state/state.dart' show DivState;
-import '../style.dart' show Style;
+import '../../../../styles/style.dart' show Style;
 import 'breakpoint.dart' show BreakpointProvider;
 import 'theme_mode.dart' show ThemeModeProvider;
 

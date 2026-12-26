@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'style.dart';
+part of 'resolved.dart';
 
 // **************************************************************************
 // _ModelGenerator

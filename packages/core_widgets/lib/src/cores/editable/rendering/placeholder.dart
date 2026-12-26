@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart' hide TextPainter;
 
 import '../../../../flutter_widgets.dart';
-import '../../div/style/style.dart' show Style;
+import '../../../styles/style.dart' show Style;
 import '../../div/text/painter.dart';
 import 'line.dart' show EditableScope;
 

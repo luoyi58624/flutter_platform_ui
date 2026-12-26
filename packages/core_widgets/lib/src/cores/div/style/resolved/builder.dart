@@ -2,13 +2,11 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../internal/benchmark_probe.dart';
+import '../../../../styles/resolved.dart';
+import '../../../../styles/style.dart';
 import '../dimension.dart';
-
-import '../style.dart';
-
+import '../internal/benchmark_probe.dart';
 import 'inherited_vars.dart';
-import 'style.dart';
 
 /// 可变的 ResolvedStyle 构造器。cascade 主算法内部使用。
 class ResolvedStyleBuilder {

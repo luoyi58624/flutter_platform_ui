@@ -10,7 +10,7 @@ import 'style/dependency_scope.dart' show StyleDependencyScope;
 import 'style/environment/responsive.dart' show EnvironmentStates;
 import 'style/environment/theme_mode.dart' show ThemeModeProvider;
 import 'style/state/build_dependency_phase.dart' show BuildDependencyPhase;
-import 'style/style.dart' show Style;
+import '../../styles/style.dart' show Style;
 
 /// Div：盒模型 + 样式 + 事件节点。
 ///

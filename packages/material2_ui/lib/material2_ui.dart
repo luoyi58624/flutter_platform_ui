@@ -135,7 +135,7 @@ export 'package:core_widgets/base_widgets.dart'
 
 export 'src/components/forms/input.dart' show Input;
 export 'src/components/overlays/dropdown.dart' show Dropdown;
-export 'src/app/components.dart' show M2Components, M2Scrollbar, MaterialSelectionHandleStyle, MaterialMagnifierStyle;
+export 'src/app/components.dart' show M2Components, M2SelectionStyle, M2Scrollbar, MaterialSelectionHandleStyle;
 export 'src/app/root.dart' show Material2Root;
 export 'src/components/basic/button.dart' show Button;
 export 'src/components/basic/card.dart' show Card;

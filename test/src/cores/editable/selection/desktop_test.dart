@@ -17,8 +17,8 @@ Future<RenderEditableLine> _mount(
   bool retainSelectionOnBlur = false,
 }) async {
   await tester.pumpWidget(
-    ProbeScope(
-      components: const TestComponents(),
+    ComponentProvider(
+      components: const M2Components(selectionStyle: TestSelectionStyle()),
       child: WidgetsApp(
         locale: const Locale('zh'),
         color: const Color(0xff000000),

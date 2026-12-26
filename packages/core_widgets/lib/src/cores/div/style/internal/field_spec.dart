@@ -8,10 +8,10 @@ import 'package:flutter/services.dart' show MouseCursor;
 import 'bit_mask.dart';
 import '../dimension.dart';
 import '../resolved/builder.dart';
-import '../resolved/style.dart';
+import '../../../../styles/resolved.dart';
 
 import '../box_shadow.dart' show BoxShadow;
-import '../style.dart';
+import '../../../../styles/style.dart';
 
 /// 从已提交样式读取字段。
 typedef FieldReader = Object? Function(ResolvedStyle style);

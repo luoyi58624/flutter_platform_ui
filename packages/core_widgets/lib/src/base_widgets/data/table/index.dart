@@ -24,5 +24,5 @@ export 'column.dart'
         TableCell,
         TableRowContext,
         TableSummaryCell;
-export 'style.dart' show TableStyle;
+export '../../../styles/base/table.dart' show TableStyle;
 export 'event.dart' show TableEvent, TableSelectionChange;

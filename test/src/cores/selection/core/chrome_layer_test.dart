@@ -17,17 +17,17 @@ const _toolbarChildOverlayKey = ValueKey<String>('selection-toolbar-child-overla
 const _dialogPanelKey = ValueKey('business-dialog-panel');
 const _magnifierKey = ValueKey<String>('selection-magnifier');
 
-class _TestControls extends TestComponents {
+class _TestControls extends TestSelectionStyle {
   const _TestControls();
   @override
-  get floatingToolbarBuilder => null;
+  get toolbarContentBuilder => null;
 }
 
 class _ToolbarControls extends _TestControls {
   const _ToolbarControls();
 
   @override
-  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get toolbarContentBuilder =>
       (context, items, {required isAbove}) {
         return ElTestPortal(
           child: Builder(
@@ -56,7 +56,7 @@ class _WideToolbarControls extends _TestControls {
   final VoidCallback onTap;
 
   @override
-  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get floatingToolbarBuilder =>
+  Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get toolbarContentBuilder =>
       (context, items, {required isAbove}) {
         return Div(
           key: _toolbarButtonKey,
@@ -66,29 +66,22 @@ class _WideToolbarControls extends _TestControls {
       };
 }
 
-class _MagnifierComponents extends _TestControls {
+class _MagnifierStyle extends _TestControls {
   @override
-  MagnifierStyle get magnifierStyle => const _ProbeStyle();
-}
-
-class _ProbeStyle extends MagnifierStyle {
-  const _ProbeStyle();
+  Size get magnifierSize => const Size(50, 30);
 
   @override
-  Size get size => const Size(50, 30);
-
-  @override
-  Widget build(BuildContext context, {required Offset focalPointOffset, required double opacity}) =>
-      const Div(key: _magnifierKey);
+  SelectionMagnifierBuilder get magnifierBuilder =>
+      (context, {required size, required focalPointOffset, required opacity}) => const Div(key: _magnifierKey);
 }
 
 Widget _selectionWithControls({
-  required FeedbackProbe controls,
+  required SelectionStyle controls,
   required Widget child,
   bool showMagnifier = false,
   bool showToolbar = true,
 }) => withSelectionProbe(
-  showMagnifier ? _MagnifierComponents() : controls,
+  showMagnifier ? _MagnifierStyle() : controls,
   DocsSelection(
     longPressDelay: const Duration(milliseconds: 10),
     longPressSelection: .paragraph,

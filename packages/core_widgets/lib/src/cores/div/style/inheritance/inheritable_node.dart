@@ -1,5 +1,5 @@
 import '../internal/bit_mask.dart';
-import '../resolved/style.dart';
+import '../../../../styles/resolved.dart';
 
 /// 继承传播目标的抽象接口。
 ///

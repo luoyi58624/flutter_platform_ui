@@ -11,7 +11,7 @@
 | 来源 | 公开 API |
 | --- | --- |
 | [view.dart](view.dart) | `Editable`、`EditableState`、`EditableInputRules` |
-| [caret/style.dart](caret/style.dart) | `CaretStyle`、`CaretBlink` |
+| [styles/caret.dart](../../styles/caret.dart) | `CaretStyle`、`CaretBlink` |
 | [input/ime_window.dart](input/ime_window.dart) | `editableImeMaxCodeUnits` |
 | [rendering/inline.dart](rendering/inline.dart) | `EditableInlineRules` |
 | [rendering/line.dart](rendering/line.dart) | `EditableSpanBuilder` |
@@ -66,7 +66,7 @@ Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，�
 | `input/` | 键盘、指针、平台输入法、同步窗口、输入几何及编辑命令 | `keyboard.dart`、`pointer.dart`、`ime.dart`、`ime_window.dart`、`geometry.dart`、`actions.dart` |
 | `selection/` | 接入公共选择会话、内容导航及外层文档选择 | `backend.dart`、`navigation.dart`、`participant.dart` |
 | `rendering/` | 行排版、视口布局、行内组件、占位文字、连续选区色带与正文语义适配 | `line.dart`、`layout.dart`、`inline.dart`、`inline_line.dart`、`placeholder.dart`、`semantics.dart` |
-| `caret/` | 光标样式、闪烁计时、位置动画与叠层绘制 | `style.dart`、`blink.dart`、`motion.dart`、`overlay.dart` |
+| `caret/` | 光标闪烁计时、位置动画与叠层绘制 | `blink.dart`、`motion.dart`、`overlay.dart` |
 
 ## 库与状态归属
 
@@ -74,7 +74,7 @@ Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，�
   输入交互、光标动画与绘制、选区后端和语义适配。不要把实现文件挂到 `index.dart`。
 - 其余实现按职责独立导入。例如 `input/ime_window.dart` 只需读取 `EditBuffer`，
   `rendering/layout.dart` 通过共享排版状态和回调与视图协作，不反向依赖 State。
-  `rendering/inline_line.dart` 归属 `line.dart`，`caret/style.g.dart` 归属 `style.dart`。
+  `rendering/inline_line.dart` 归属 `line.dart`，`styles/caret.g.dart` 归属 `styles/caret.dart`。
 - 本地编辑选区由 `EditBuffer` 保存；外层文档选择经
   `EditableDocumentParticipant` 投影到 `EditableScope.documentSelection`。
 - 选择手势、自动滚动和附属控件复用 `../selection/` 的公共设施。

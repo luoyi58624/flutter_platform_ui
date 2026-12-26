@@ -2,17 +2,17 @@ import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 
-class _NoFeedback extends Components {
-  const _NoFeedback();
+class _NoControls extends SelectionStyle {
+  const _NoControls();
 
   @override
   SelectionMenuBuilder? get contextMenuBuilder => null;
   @override
   SelectionMenuBuilder? get floatingToolbarBuilder => null;
   @override
-  SelectionHandleStyle? get selectionHandleStyle => null;
+  SelectionHandleStyle? get handleStyle => null;
   @override
-  MagnifierStyle? get magnifierStyle => null;
+  SelectionMagnifierBuilder? get magnifierBuilder => null;
 }
 
 void main() {
@@ -20,18 +20,22 @@ void main() {
     const components = Components();
     expect(components.scrollbarBuilder, isNotNull);
     expect(components.refresherBuilder, isNotNull);
-    expect(components.contextMenuBuilder, SelectionMenus.contextMenu);
-    expect(components.floatingToolbarBuilder, SelectionMenus.toolbar);
+    final style = components.selectionStyle;
+    expect(style, same(const SelectionStyle()));
+    expect(style.contextMenuBuilder, SelectionMenus.contextMenu);
+    expect(style.floatingToolbarBuilder, SelectionMenus.toolbar);
     switch (defaultTargetPlatform) {
       case .android || .fuchsia:
-        expect(components.selectionHandleStyle, same(const SelectionHandleStyle.android()));
-        expect(components.magnifierStyle, same(const MagnifierStyle.android()));
+        expect(style.handleStyle, same(const SelectionHandleStyle.android()));
+        expect(style.magnifierBuilder, buildAndroidMagnifier);
+        expect(style.magnifierSize, const Size(100, 48));
       case .iOS:
-        expect(components.selectionHandleStyle, same(const SelectionHandleStyle.ios()));
-        expect(components.magnifierStyle, same(const MagnifierStyle.ios()));
+        expect(style.handleStyle, same(const SelectionHandleStyle.ios()));
+        expect(style.magnifierBuilder, buildIosMagnifier);
+        expect(style.magnifierSize, const Size(80, 47.5));
       case .windows || .macOS || .linux:
-        expect(components.selectionHandleStyle, isNull);
-        expect(components.magnifierStyle, isNull);
+        expect(style.handleStyle, isNull);
+        expect(style.magnifierBuilder, isNull);
     }
   }, variant: TargetPlatformVariant.all());
 
@@ -52,7 +56,12 @@ void main() {
         WidgetsApp(
           color: const Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
-            child: enabled ? body : ComponentProvider(components: const _NoFeedback(), child: body),
+            child: enabled
+                ? body
+                : ComponentProvider(
+                    components: const Components(selectionStyle: _NoControls()),
+                    child: body,
+                  ),
           ),
         ),
       );
@@ -75,25 +84,21 @@ void main() {
     }, variant: TargetPlatformVariant.only(.android));
   }
 
-  testWidgets('独立控件尊重最近预设的 null，显式样式仍优先', (tester) async {
+  testWidgets('独立句柄沿用选区样式，显式样式仍优先', (tester) async {
     await tester.pumpWidget(
       const ComponentProvider(
-        components: _NoFeedback(),
+        components: Components(selectionStyle: _NoControls()),
         child: Row(
           textDirection: .ltr,
           children: [
             SelectionHandle(),
-            Magnifier(),
             SelectionHandle(style: SelectionHandleStyle.android()),
-            Magnifier(style: MagnifierStyle.android()),
           ],
         ),
       ),
     );
     expect(tester.getSize(find.byType(SelectionHandle).first), Size.zero);
-    expect(tester.getSize(find.byType(Magnifier).first), Size.zero);
     expect(tester.getSize(find.byType(SelectionHandle).last).width, 22);
-    expect(tester.getSize(find.byType(Magnifier).last), const MagnifierStyle.android().size);
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('内核不安装品牌组件也能布局、全选和清空文档', (tester) async {

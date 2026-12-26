@@ -6,9 +6,9 @@ import '../animation/driver.dart';
 import '../animation/field_animation.dart';
 import '../internal/field_spec.dart';
 import '../resolved/builder.dart';
-import '../resolved/style.dart';
+import '../../../../styles/resolved.dart';
 
-import '../style.dart';
+import '../../../../styles/style.dart';
 
 import 'resolver.dart';
 import 'spec.dart';

@@ -47,7 +47,7 @@ class OverlayHost extends StatelessWidget {
 
 - 移除 `pubspec.yaml` 中的 `base_widgets` 依赖，改为依赖 `core_widgets`（路径 `packages/core_widgets`）。基础组件统一从 `package:core_widgets/base_widgets.dart` 导入。
 - `cores.dart` 和 `widgets.dart` 不转导基础组件。需要无样式的 `Button`、`Card` 等时显式导入 `base_widgets.dart`；使用 Material 成品的应用无需修改导入。
-- 删除启动时的 `Material2Ui.install()` 和 `SelectionGlobalConfig` 静态赋值。继承 `M2Components` 覆写需要的 getter，传给 `Material2Root(components: ...)`。最近的预设整份生效，返回 null 只关闭对应功能。
+- 删除启动时的 `Material2Ui.install()` 和 `SelectionGlobalConfig` 静态赋值。选区定制集中在 [SelectionStyle](packages/core_widgets/lib/src/styles/selection.dart)。继承 `M2SelectionStyle` 覆写需要的 getter，通过 `Material2Root(components: M2Components(selectionStyle: ...), child: app)` 注入。最近的预设整份生效，返回 null 只关闭对应功能。
 - 内核的 `Components` 默认提供[平台滚动条和刷新器](packages/core_widgets/lib/src/cores/scroll/README.md#平台预设)，无需额外注入。传入 `onRefresh` 即可下拉刷新。单个列表的 `scrollbar`、`refresher` 优先于预设。
 - 测试探针集中在 [core_widgets/test/testing.dart](packages/core_widgets/test/testing.dart)，根工程的回归测试通过 [test/support/ui.dart](test/support/ui.dart) 使用。不要跨包导入 `lib/src`。
 

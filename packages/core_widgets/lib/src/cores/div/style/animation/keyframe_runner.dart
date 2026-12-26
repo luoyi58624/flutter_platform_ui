@@ -4,8 +4,8 @@ import '../../../../../flutter_widgets.dart' show TickerModeData;
 import '../cascade/spec.dart';
 import '../internal/bit_mask.dart';
 import '../internal/field_spec.dart';
-import '../resolved/style.dart';
-import '../style.dart';
+import '../../../../styles/resolved.dart';
+import '../../../../styles/style.dart';
 import 'frame_clock.dart';
 
 /// 字段轨道上的一个显式停靠点。

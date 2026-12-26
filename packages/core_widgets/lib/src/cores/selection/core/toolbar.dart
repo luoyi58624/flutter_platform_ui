@@ -10,7 +10,7 @@ class _Commands implements SelectionMenuState {
 
   final _SelectionHostState host;
   final SelectionSession session;
-  final SelectionFeedback? source;
+  final SelectionStyleSource? source;
   final Object binding;
   final int revision;
   final bool toolbar;
@@ -29,7 +29,7 @@ class _Commands implements SelectionMenuState {
   late final Widget content = Builder(
     key: ObjectKey(this),
     builder: (context) =>
-        (toolbar ? host.toolbar : host.components.contextMenuBuilder)?.call(context, this) ?? const SizedBox.shrink(),
+        (toolbar ? host.toolbar : host.style.contextMenuBuilder)?.call(context, this) ?? const SizedBox.shrink(),
   );
 
   /// 仅更新锚点时复用本轮菜单，不让系统命令、正文或菜单内容重建。

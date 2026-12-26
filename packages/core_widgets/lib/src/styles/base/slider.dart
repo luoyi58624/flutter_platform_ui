@@ -1,4 +1,4 @@
-part of 'slider.dart';
+part of '../../base_widgets/forms/slider/slider.dart';
 
 /// 为 [Slider] 提供外观。滑块的定位、拖动、焦点和读屏由组件处理。
 typedef SliderBuilder = SliderStyle Function(BuildContext context, SliderState state);

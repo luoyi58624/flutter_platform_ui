@@ -5,12 +5,11 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../style.dart';
+import '../cores/div/style/dimension.dart';
+import '../cores/div/style/resolved/inherited_vars.dart';
+import 'style.dart';
 
-import '../dimension.dart';
-import 'inherited_vars.dart';
-
-part 'style.g.dart';
+part 'resolved.g.dart';
 
 /// 参与级联的常用文本样式。
 

@@ -34,17 +34,14 @@ class TestHandleStyle extends SelectionHandleStyle {
   }
 }
 
-class TestComponents extends FeedbackProbe {
-  const TestComponents();
+class TestSelectionStyle extends SelectionStyleProbe {
+  const TestSelectionStyle();
 
   @override
-  MagnifierStyle get magnifierStyle => const MaterialMagnifierStyle.android();
+  SelectionHandleStyle get handleStyle => const TestHandleStyle();
 
   @override
-  SelectionHandleStyle get selectionHandleStyle => const TestHandleStyle();
-
-  @override
-  get floatingToolbarBuilder =>
+  get toolbarContentBuilder =>
       (context, items, {required isAbove}) => Row(
         key: const ValueKey('selection-toolbar-visual'),
         mainAxisSize: MainAxisSize.min,

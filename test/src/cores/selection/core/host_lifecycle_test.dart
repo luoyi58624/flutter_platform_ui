@@ -152,16 +152,16 @@ class _HandleStyle extends SelectionHandleStyle {
   );
 }
 
-class _Appearance extends FeedbackProbe {
+class _Appearance extends SelectionStyleProbe {
   _Appearance({this.hideHandles = false, this.hideToolbar = false});
   final bool hideHandles, hideToolbar;
   final List<MenuItem> lastItems = [];
 
   @override
-  SelectionHandleStyle? get selectionHandleStyle => hideHandles ? null : const _HandleStyle();
+  SelectionHandleStyle? get handleStyle => hideHandles ? null : const _HandleStyle();
 
   @override
-  get floatingToolbarBuilder => hideToolbar ? null : _toolbar;
+  get toolbarContentBuilder => hideToolbar ? null : _toolbar;
 
   Widget _toolbar(BuildContext context, List<MenuItem> items, {required bool isAbove}) {
     lastItems

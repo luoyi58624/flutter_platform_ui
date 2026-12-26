@@ -2,10 +2,10 @@ import '../internal/bit_mask.dart';
 import '../internal/field_spec.dart';
 import '../resolved/builder.dart';
 import '../resolved/inherited_vars.dart';
-import '../resolved/style.dart';
+import '../../../../styles/resolved.dart';
 import '../state/state.dart' show DivState;
 
-import '../style.dart';
+import '../../../../styles/style.dart';
 
 import 'spec.dart';
 

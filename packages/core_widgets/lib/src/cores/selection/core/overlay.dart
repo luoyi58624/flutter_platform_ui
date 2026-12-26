@@ -9,7 +9,7 @@ class _OverlayState extends State<_Overlay> {
   _SelectionHostState get host => widget.host;
   SelectionSession get session => host.session;
   ({double start, double end})? _extents;
-  // 缓存当前左右两只句柄和一个镜框。移动只改变投影，控件不依赖端点位置。
+  // 句柄只随外观改变而重建，移动时只更新投影。
   final _handles = <SelectionHandleSide, _HandleInput>{};
   SelectionHandleStyle? _handleStyle;
   Rect? _lensRect;
@@ -91,8 +91,8 @@ class _OverlayState extends State<_Overlay> {
       _handleStyle = host.handleStyle;
       _handles.clear();
     }
-    final lens = drag != null || _lastLens != null ? host.magnifierStyle : null;
-    final focus = lens == null || !host._mobile || drag == null ? null : session.magnifierLineGeometry();
+    final magnifierBuilder = drag != null || _lastLens != null ? host.magnifierBuilder : null;
+    final focus = magnifierBuilder == null || !host._mobile || drag == null ? null : session.magnifierLineGeometry();
     MagnifierInfo? info;
     if (drag != null && focus != null && focus.line.lineHeight > 0) {
       final line = focus.line;
@@ -107,7 +107,7 @@ class _OverlayState extends State<_Overlay> {
       }
     }
     if (info != null && _lastLens == null) _motion++;
-    if (lens == null || !_ios && host.transition == null) _lastLens = null;
+    if (magnifierBuilder == null || !_ios && host.transition == null) _lastLens = null;
     if (info != null) _lastLens = info;
     final last = _lastLens;
     final handleStyle = host.handleStyle;
@@ -146,7 +146,7 @@ class _OverlayState extends State<_Overlay> {
     final panel = host.toolbar == null
         ? null
         : _Toolbar(host, host._toolbarVisible ? (host._toolbar ??= _Commands(host, true)) : null, height);
-    final mirror = lens == null || last == null ? null : _lens(lens, last, info, drag);
+    final mirror = magnifierBuilder == null || last == null ? null : _lens(magnifierBuilder, last, info, drag);
     if (mirror == null) _occlusion(null);
     return Stack(
       fit: StackFit.expand,
@@ -160,7 +160,9 @@ class _OverlayState extends State<_Overlay> {
     );
   }
 
-  Widget _lens(MagnifierStyle style, MagnifierInfo last, MagnifierInfo? info, SelectionDragInfo? drag) {
+  /// 按预设尺寸先定位，再根据最终镜框中心计算采样偏移。
+  Widget _lens(SelectionMagnifierBuilder builder, MagnifierInfo last, MagnifierInfo? info, SelectionDragInfo? drag) {
+    final size = host.style.magnifierSize;
     final transition = host.transition;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: info == null ? 0 : 1),
@@ -172,18 +174,14 @@ class _OverlayState extends State<_Overlay> {
       builder: (context, opacity, _) {
         Widget place(BuildContext context, MagnifierInfo? shown) {
           if (shown == null) return const Div();
-          final (rect, sample) = selectionLensGeometry(context, shown, style.size, opacity);
+          final (rect, sample) = selectionLensGeometry(context, shown, size, opacity);
+          final lens = builder(context, size: size, focalPointOffset: sample - rect.center, opacity: opacity);
           final anchor = host.local(rect.center);
-          final offset = sample - rect.center;
-          final lens = SizedBox.fromSize(
-            size: style.size,
-            child: style.build(context, focalPointOffset: offset, opacity: opacity),
-          );
           final mirror = _Position(
             host._link,
             (matrix, size, clip) => _place(matrix, anchor, -size.center(Offset.zero), size, clip),
             accepts: (_) => false,
-            child: lens,
+            child: SizedBox.fromSize(size: size, child: lens),
           );
           _occlusion(rect);
           return mirror;

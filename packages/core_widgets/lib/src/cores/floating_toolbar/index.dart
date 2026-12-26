@@ -4,7 +4,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
 
-import '../menu/appearance/shared.dart';
+import '../../styles/menu/shared.dart';
 import '../text.dart';
 import '../touch_action.dart';
 

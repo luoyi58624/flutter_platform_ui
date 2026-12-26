@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-class _NoToolbar extends M2Components {
+class _NoToolbar extends M2SelectionStyle {
   const _NoToolbar();
 
   @override
@@ -22,7 +22,10 @@ void main() {
         children: [
           read(),
           Material2Root(child: read()),
-          Material2Root(components: const _NoToolbar(), child: read()),
+          Material2Root(
+            components: const M2Components(selectionStyle: _NoToolbar()),
+            child: read(),
+          ),
           ComponentProvider(
             components: const Components(),
             child: Material2Root(child: read()),
@@ -30,23 +33,26 @@ void main() {
         ],
       ),
     );
-    expect(seen, const [Components(), M2Components(), _NoToolbar(), Components()]);
-    final m2 = seen[1];
+    expect(seen, const [Components(), M2Components(), M2Components(selectionStyle: _NoToolbar()), Components()]);
+    final m2 = seen[1].selectionStyle;
+    expect(m2, same(const M2SelectionStyle()));
     expect(m2.contextMenuBuilder, MaterialSelectionMenus.contextMenu);
     expect(m2.floatingToolbarBuilder, MaterialSelectionMenus.toolbar);
-    expect(m2.selectionHandleStyle, isNotNull);
-    expect(m2.magnifierStyle, isNotNull);
+    expect(m2.handleStyle, isNotNull);
     final context = tester.element(find.byType(Column));
     for (final components in seen) {
       expect(components.scrollbarBuilder?.call(context), isA<AndroidScrollbar>());
       expect(components.refresherBuilder?.call(context), isA<AndroidRefresher>());
     }
-    expect(seen[2].floatingToolbarBuilder, isNull);
-    expect(seen[2].contextMenuBuilder, m2.contextMenuBuilder);
-    expect(seen.last.selectionHandleStyle, same(m2.selectionHandleStyle));
-    expect(seen.last.magnifierStyle, same(m2.magnifierStyle));
-    expect(seen.last.contextMenuBuilder, m2.contextMenuBuilder);
-    expect(seen.last.floatingToolbarBuilder, SelectionMenus.toolbar);
+    expect(seen[2].selectionStyle.floatingToolbarBuilder, isNull);
+    expect(seen[2].selectionStyle.contextMenuBuilder, m2.contextMenuBuilder);
+    final core = seen.last.selectionStyle;
+    expect(core.handleStyle, same(m2.handleStyle));
+    expect(core.magnifierSize, m2.magnifierSize);
+    expect(m2.magnifierBuilder, buildAndroidMagnifier);
+    expect(core.magnifierBuilder, m2.magnifierBuilder);
+    expect(core.contextMenuBuilder, m2.contextMenuBuilder);
+    expect(core.floatingToolbarBuilder, SelectionMenus.toolbar);
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('成品入口提供输入框预设，局部样式和多行配置直接送到底层', (tester) async {

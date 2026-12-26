@@ -39,8 +39,8 @@ void main() {
     addTearDown(session.dispose);
     final events = <String>[];
     await tester.pumpWidget(
-      ProbeScope(
-        components: const FeedbackProbe(),
+      ComponentProvider(
+        components: const M2Components(selectionStyle: SelectionStyleProbe()),
         child: WidgetsApp(
           color: Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(

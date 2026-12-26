@@ -2,7 +2,7 @@
 
 ## Execution map
 
-[Style](style.dart) is a sparse declaration. [RenderDiv](../render/div.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
+[Style](../../../styles/style.dart) is a sparse declaration. [RenderDiv](../render/div.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
 
 | Step | Code | Output |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 
 ## Resolved storage
 
-[ResolvedStyle](resolved/style.dart) is immutable. `ResolvedStyleBuilder.fromParent` starts a new node. `fromExisting` patches an existing sample. Per-group buffers allocate on first write and preserve the base reference for equal results. `CascadeTick` skips identical field groups. A nonanimated initial commit can skip already-dirty work while retaining filter compositing bits and needed inheritance changes.
+[ResolvedStyle](../../../styles/resolved.dart) is immutable. `ResolvedStyleBuilder.fromParent` starts a new node. `fromExisting` patches an existing sample. Per-group buffers allocate on first write and preserve the base reference for equal results. `CascadeTick` skips identical field groups. A nonanimated initial commit can skip already-dirty work while retaining filter compositing bits and needed inheritance changes.
 
 | Group | Starting value and exceptions |
 | --- | --- |

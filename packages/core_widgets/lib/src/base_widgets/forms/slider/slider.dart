@@ -13,7 +13,7 @@ import '../form/index.dart' show FormModelValueMixin;
 part 'interaction.dart';
 part 'layout.dart';
 part 'scale.dart';
-part 'style.dart';
+part '../../../styles/base/slider.dart';
 
 /// 数值浮层的显示方式。
 enum SliderValueLabelDisplay { off, auto, on }
