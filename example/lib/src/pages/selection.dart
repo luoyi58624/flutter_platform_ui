@@ -1,7 +1,9 @@
 import 'dart:convert' show LineSplitter;
 import 'dart:math' show max;
 
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'example_page.dart';
@@ -23,7 +25,7 @@ class SelectionPage extends StatefulWidget {
 
 class _SelectionPageState extends State<SelectionPage> {
   final _article = SelectionPage.loadArticle();
-  final _selection = ElSelectionController();
+  final _selection = SelectionController();
 
   @override
   void dispose() {
@@ -38,8 +40,8 @@ class _SelectionPageState extends State<SelectionPage> {
       listenable: _selection,
       builder: (_, _) {
         final text = _selection.text;
-        return ElView(
-          style: const ElStyle(fontSize: 13, color: Color(0xff65738b)),
+        return Div(
+          style: const Style(fontSize: 13, color: Color(0xff65738b)),
           child: text == null ? '拖动或长按选中' : '已选 ${text.length} 个字符',
         );
       },
@@ -49,26 +51,26 @@ class _SelectionPageState extends State<SelectionPage> {
       builder: (context, snapshot) {
         final paragraphs = snapshot.data;
         if (paragraphs == null) {
-          return Center(child: ElText(snapshot.hasError ? '文章加载失败' : '正在加载文章…'));
+          return Center(child: Text(snapshot.hasError ? '文章加载失败' : '正在加载文章…'));
         }
-        final article = ElDocsSelection(
+        final article = DocsSelection(
           controller: _selection,
           child: LayoutBuilder(
             builder: (_, constraints) {
               // 只限制正文的行宽，滚动条和两侧空白的滚轮命中仍覆盖整个视口。
               final padding = EdgeInsets.symmetric(horizontal: max(24, (constraints.maxWidth - 672) / 2), vertical: 36);
               if (!widget.virtual) {
-                return ElScroll(
+                return Scroll(
                   padding: padding,
                   spacing: 20,
                   children: [for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
                 );
               }
-              return ElScroll.sliver(
+              return Scroll.sliver(
                 slivers: [
                   SliverPadding(
                     padding: padding,
-                    sliver: ElSliverList.builder(
+                    sliver: SliverList.builder(
                       itemCount: paragraphs.length,
                       spacing: 20,
                       itemBuilder: (_, index) => _paragraph(index, paragraphs[index]),
@@ -83,8 +85,8 @@ class _SelectionPageState extends State<SelectionPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ElView(
-              style: ElStyle(
+            const Div(
+              style: Style(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 bgColor: Color(0xffedf3ff),
                 color: Color(0xff354d78),
@@ -104,17 +106,17 @@ class _SelectionPageState extends State<SelectionPage> {
   /// 每行原文都是独立的选区节点；选择多段时由选区还原换行。
   Widget _paragraph(int index, String text) {
     if (index == 0) {
-      return ElView(
-        style: const ElStyle(fontSize: 26, fontWeight: .w700),
+      return Div(
+        style: const Style(fontSize: 26, fontWeight: .w700),
         child: text,
       );
     }
     // 这份手记里独占一行的短句是各月的小标题。
-    return ElText(
+    return Text(
       text,
       style: text.length < 24
-          ? const TextStyle(fontSize: 21, fontWeight: .w700)
-          : const TextStyle(fontSize: 16, height: 1.85, color: Color(0xff35435a)),
+          ? const Style(fontSize: 21, fontWeight: .w700)
+          : const Style(fontSize: 16, lineHeight: 1.85, color: Color(0xff35435a)),
     );
   }
 }

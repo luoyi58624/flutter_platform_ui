@@ -29,9 +29,9 @@ class _Programs {
       title: entry.title,
       icon: entry.icon(16),
       size: size,
-      child: ElView(
+      child: Div(
         key: ValueKey('app-${entry.name}'),
-        style: const ElStyle(
+        style: const Style(
           width: '100%',
           height: '100%',
           fontSize: 13,
@@ -83,8 +83,8 @@ const _ink = Color(0xff202020);
 const _muted = Color(0xff626262);
 const _paper = Color(0xfff3f3f3);
 
-Widget _label(String text, {double size = 13, Color color = _ink, bool bold = false, int lines = 1}) => ElView(
-  style: ElStyle(
+Widget _label(String text, {double size = 13, Color color = _ink, bool bold = false, int lines = 1}) => Div(
+  style: Style(
     fontSize: size,
     color: color,
     fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
@@ -94,16 +94,16 @@ Widget _label(String text, {double size = 13, Color color = _ink, bool bold = fa
   child: text,
 );
 
-Widget _action(String title, VoidCallback run, {bool active = false, Key? key}) => ElView(
+Widget _action(String title, VoidCallback run, {bool active = false, Key? key}) => Div(
   key: key,
-  event: ElEvent(onTap: (_) => run()),
-  style: ElStyle(
+  event: Event(onTap: (_) => run()),
+  style: Style(
     height: 32,
     alignment: .center,
     padding: const EdgeInsets.symmetric(horizontal: 10),
     bgColor: active ? _blue : const Color(0xffe8e8e8),
-    onHover: ElStyle(bgColor: active ? const Color(0xff005799) : const Color(0xffd6eaff)),
-    onFocusVisible: const ElStyle(border: ElBorder.all(borderColor: _blue)),
+    onHover: Style(bgColor: active ? const Color(0xff005799) : const Color(0xffd6eaff)),
+    onFocusVisible: const Style(border: Border.all(borderColor: _blue)),
   ),
   child: _label(title, color: active ? const Color(0xffffffff) : _ink),
 );
@@ -112,24 +112,24 @@ Widget _action(String title, VoidCallback run, {bool active = false, Key? key}) 
 Widget _workspace(List<Widget> tools, Widget body) => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
-    ElView(
-      style: const ElStyle(height: 44, bgColor: _paper),
-      child: ElScroll(scrollDirection: Axis.horizontal, padding: const EdgeInsets.all(6), spacing: 4, children: tools),
+    Div(
+      style: const Style(height: 44, bgColor: _paper),
+      child: Scroll(scrollDirection: Axis.horizontal, padding: const EdgeInsets.all(6), spacing: 4, children: tools),
     ),
     Expanded(child: body),
   ],
 );
 
-Widget _appRow(_Entry entry, VoidCallback open, {String? subtitle, Widget? trailing, Key? key}) => ElView(
+Widget _appRow(_Entry entry, VoidCallback open, {String? subtitle, Widget? trailing, Key? key}) => Div(
   key: key,
-  event: ElEvent(onTap: (_) => open()),
-  style: const ElStyle(
+  event: Event(onTap: (_) => open()),
+  style: const Style(
     width: '100%',
     height: 54,
     alignment: .centerLeft,
     padding: EdgeInsets.symmetric(horizontal: 14),
-    onHover: ElStyle(bgColor: Color(0xffe5f3ff)),
-    onFocusVisible: ElStyle(bgColor: Color(0xffcce8ff)),
+    onHover: Style(bgColor: Color(0xffe5f3ff)),
+    onFocusVisible: Style(bgColor: Color(0xffcce8ff)),
   ),
   child: Row(
     spacing: 12,
@@ -150,8 +150,8 @@ Widget _appRow(_Entry entry, VoidCallback open, {String? subtitle, Widget? trail
   ),
 );
 
-Widget _heading(String title, {String? detail}) => ElView(
-  style: const ElStyle(padding: EdgeInsets.fromLTRB(16, 14, 12, 8)),
+Widget _heading(String title, {String? detail}) => Div(
+  style: const Style(padding: EdgeInsets.fromLTRB(16, 14, 12, 8)),
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 4,

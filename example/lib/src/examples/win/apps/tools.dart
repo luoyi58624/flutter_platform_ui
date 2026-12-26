@@ -42,8 +42,8 @@ class _ConsoleState extends State<_Console> {
   }
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: const ElStyle(
+  Widget build(BuildContext context) => Div(
+    style: const Style(
       bgColor: Color(0xff111111),
       fontFamily: 'Consolas',
       padding: EdgeInsets.symmetric(horizontal: 10),
@@ -51,19 +51,19 @@ class _ConsoleState extends State<_Console> {
     child: Column(
       children: [
         Expanded(
-          child: ElScroll(
+          child: Scroll(
             reverse: true,
             children: [
               for (final line in _lines.reversed)
-                ElView(
-                  style: const ElStyle(color: Color(0xffededed), lineHeight: 1.5),
+                Div(
+                  style: const Style(color: Color(0xffededed), lineHeight: 1.5),
                   child: line,
                 ),
             ],
           ),
         ),
-        ElView(
-          style: const ElStyle(height: 34, alignment: .centerLeft),
+        Div(
+          style: const Style(height: 34, alignment: .centerLeft),
           child: Row(
             spacing: 8,
             children: [
@@ -73,7 +73,7 @@ class _ConsoleState extends State<_Console> {
                   controller: _input,
                   focusNode: _focus,
                   autofocus: true,
-                  style: const TextStyle(fontFamily: 'Consolas', fontSize: 14, color: Color(0xffffffff)),
+                  style: const flutter.TextStyle(fontFamily: 'Consolas', fontSize: 14, color: Color(0xffffffff)),
                   cursorColor: const Color(0xffffffff),
                   backgroundCursorColor: _muted,
                   onSubmitted: _submit,
@@ -107,14 +107,14 @@ class _CalendarState extends State<_Calendar> {
         _action('›', () => move(1)),
         _action('今天', () => setState(() => _month = _day = DateTime.now())),
       ],
-      ElScroll(
+      Scroll(
         children: [
           Row(
             children: [
               for (final name in '一二三四五六日'.split(''))
                 Expanded(
-                  child: ElView(
-                    style: const ElStyle(height: 30, alignment: .center),
+                  child: Div(
+                    style: const Style(height: 30, alignment: .center),
                     child: _label(name, color: _muted),
                   ),
                 ),
@@ -134,14 +134,14 @@ class _CalendarState extends State<_Calendar> {
 
   Widget _cell(DateTime date) {
     final chosen = _day.year == date.year && _day.month == date.month && _day.day == date.day;
-    return ElView(
-      style: ElStyle(
+    return Div(
+      style: Style(
         height: 46,
         alignment: .center,
         bgColor: chosen ? _blue : null,
-        onHover: const ElStyle(border: ElBorder.all(borderColor: _blue)),
+        onHover: const Style(border: Border.all(borderColor: _blue)),
       ),
-      event: ElEvent(onTap: (_) => setState(() => _month = _day = date)),
+      event: Event(onTap: (_) => setState(() => _month = _day = date)),
       child: _label(
         '${date.day}',
         color: chosen
@@ -208,19 +208,19 @@ class _CalculatorState extends State<_Calculator> {
   }
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: const ElStyle(bgColor: Color(0xffe3e3e3), padding: EdgeInsets.all(3)),
+  Widget build(BuildContext context) => Div(
+    style: const Style(bgColor: Color(0xffe3e3e3), padding: EdgeInsets.all(3)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 2,
       children: [
         Expanded(
           flex: 2,
-          child: ElView(
-            style: const ElStyle(alignment: .centerRight, padding: EdgeInsets.symmetric(horizontal: 12)),
+          child: Div(
+            style: const Style(alignment: .centerRight, padding: EdgeInsets.symmetric(horizontal: 12)),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: ElText(_display, key: const ValueKey('calculator-result'), style: const TextStyle(fontSize: 36)),
+              child: Text(_display, key: const ValueKey('calculator-result'), style: const Style(fontSize: 36)),
             ),
           ),
         ),
@@ -232,10 +232,10 @@ class _CalculatorState extends State<_Calculator> {
                 for (final key in row.split(''))
                   Expanded(
                     flex: key == '0' ? 2 : 1,
-                    child: ElView(
+                    child: Div(
                       key: ValueKey('calc-$key'),
-                      event: ElEvent(onTap: (_) => setState(() => _press(key))),
-                      style: ElStyle(
+                      event: Event(onTap: (_) => setState(() => _press(key))),
+                      style: Style(
                         height: '100%',
                         alignment: .center,
                         fontSize: 18,
@@ -244,16 +244,16 @@ class _CalculatorState extends State<_Calculator> {
                             : '0123456789.'.contains(key)
                             ? const Color(0xffffffff)
                             : _paper,
-                        onHover: const ElStyle(bgColor: Color(0xffd0e8fc)),
+                        onHover: const Style(bgColor: Color(0xffd0e8fc)),
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: key == '⌫'
-                            ? const ElIcon.svg(
+                            ? const Icon.svg(
                                 '<svg viewBox="0 0 24 24"><path d="M2 12l6-7h14v14H8zM11 9l6 6m0-6-6 6" fill="none" stroke="#202020" stroke-width="1.5"/></svg>',
                                 size: 20,
                               )
-                            : ElText(key),
+                            : Text(key),
                       ),
                     ),
                   ),

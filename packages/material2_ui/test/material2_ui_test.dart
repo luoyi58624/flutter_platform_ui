@@ -1,0 +1,83 @@
+import 'package:core_widgets/base_widgets.dart' show InputState;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
+
+class _NoToolbarComponents extends M2Components {
+  const _NoToolbarComponents();
+
+  @override
+  SelectionStyle get selectionStyle => const _NoToolbar();
+}
+
+class _NoToolbar extends M2SelectionStyle {
+  const _NoToolbar();
+
+  @override
+  SelectionMenuBuilder? get floatingToolbarBuilder => null;
+}
+
+void main() {
+  testWidgets('根预设、子树覆写与核心预设互不影响，显式 null 不回退', (tester) async {
+    final seen = <Components>[];
+    Widget read() => Builder(
+      builder: (context) {
+        seen.add(ComponentProvider.of(context));
+        return const SizedBox.shrink();
+      },
+    );
+    await tester.pumpWidget(
+      Column(
+        children: [
+          read(),
+          Material2Root(child: read()),
+          Material2Root(components: const _NoToolbarComponents(), child: read()),
+          ComponentProvider(
+            components: const Components(),
+            child: Material2Root(child: read()),
+          ),
+        ],
+      ),
+    );
+    expect(seen, const [Components(), M2Components(), _NoToolbarComponents(), Components()]);
+    final m2 = seen[1].selectionStyle;
+    expect(m2, same(const M2SelectionStyle()));
+    expect(m2.contextMenuBuilder, MaterialSelectionMenus.contextMenu);
+    expect(m2.floatingToolbarBuilder, MaterialSelectionMenus.toolbar);
+    expect(m2.handleBuilder, buildAndroidHandle);
+    final context = tester.element(find.byType(Column));
+    for (final components in seen) {
+      expect(components.scrollbarBuilder?.call(context), isA<AndroidScrollbar>());
+      expect(components.refresherBuilder?.call(context), isA<AndroidRefresher>());
+    }
+    expect(seen[2].selectionStyle.floatingToolbarBuilder, isNull);
+    expect(seen[2].selectionStyle.contextMenuBuilder, m2.contextMenuBuilder);
+    final core = seen.last.selectionStyle;
+    expect(core.handleBuilder, m2.handleBuilder);
+    expect(core.magnifierSize, m2.magnifierSize);
+    expect(m2.magnifierBuilder, buildAndroidMagnifier);
+    expect(core.magnifierBuilder, m2.magnifierBuilder);
+    expect(core.contextMenuBuilder, m2.contextMenuBuilder);
+    expect(core.floatingToolbarBuilder, SelectionMenus.toolbar);
+  }, variant: TargetPlatformVariant.only(.android));
+
+  testWidgets('成品入口提供输入框预设，局部样式和多行配置直接送到底层', (tester) async {
+    const local = Style(padding: EdgeInsets.all(7));
+    const field = Input.textarea(style: local, rows: 4);
+    expect(const Input().style?.border, isNotNull);
+    expect(field.style, same(local));
+    expect(field.maxLine, 4);
+    expect(field.minLine, 4);
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xff000000),
+        builder: (_, _) => const Material2Root(
+          child: Center(child: SizedBox(width: 180, child: field)),
+        ),
+      ),
+    );
+    expect(tester.state(find.byWidget(field)), isA<InputState>());
+  });
+}

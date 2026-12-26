@@ -1,0 +1,94 @@
+part of 'tabs.dart';
+
+/// 水平滚动、分组键盘导航与 tab 语义只作用于标签栏，不改变正文生命周期。
+extension _TabsStrip<T> on TabsState<T> {
+  Widget _buildStrip(T? active) => Div(
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        if (widget.tabs.isEmpty) return const SizedBox.shrink();
+        if (_width != constraints.maxWidth) {
+          _width = constraints.maxWidth;
+          _reveal(active);
+        }
+        final wide = constraints.hasBoundedWidth && constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
+        return Scroll.single(
+          primary: false,
+          scrollDirection: .horizontal,
+          child: SizedBox(
+            width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
+            child: ButtonGroup<T>.single(
+              semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
+              block: wide,
+              modelValue: _stripModel,
+              disabled: widget.disabled,
+              autofocus: widget.autofocus,
+              items: [
+                for (final tab in widget.tabs)
+                  ButtonGroupItem(
+                    value: tab.value,
+                    child: tab.label,
+                    disabled: tab.disabled,
+                    semanticLabel: tab.semanticLabel,
+                    onPressed: () => _choose(tab.value),
+                  ),
+              ],
+              itemStyleBuilder: _tabStyle,
+              itemBuilder: _buildTab,
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  TabItemState<T> _tabState(ButtonGroupItemState<T> state) => TabItemState<T>(
+    item: widget.tabs[state.index],
+    index: state.index,
+    selected: state.selected,
+    disabled: state.disabled,
+  );
+
+  Style _tabStyle(BuildContext context, ButtonGroupItemState<T> state) {
+    final tab = _tabState(state);
+    return Style(
+      minWidth: widget.minTabWidth,
+      maxWidth: widget.maxTabWidth,
+      minHeight: widget.minTabHeight,
+      alignment: .center,
+      userSelect: .none,
+    ).merge(widget.tabStyleBuilder?.call(context, tab)).merge(widget.tabStyle).merge(tab.item.style);
+  }
+
+  /// 沿用按钮组提供的焦点、激活回调与样式，只将角色替换为页签并补上滚动揭示。
+  Widget _buildTab(BuildContext context, ButtonGroupItemState<T> state, Div row) {
+    final tab = _tabState(state);
+    final button = Div(
+      key: row.key,
+      style: row.style,
+      focusNode: row.focusNode,
+      autofocus: row.autofocus,
+      selected: row.selected,
+      disabled: row.disabled,
+      semantics: Semantics(
+        container: true,
+        mergeDescendants: true,
+        role: .tab,
+        selected: row.selected,
+        enabled: !row.disabled,
+        label: tab.item.semanticLabel,
+        onTap: row.semantics!.properties.onTap,
+      ),
+      event: row.event!.copyWith(
+        onFocus: (event) {
+          row.event!.onFocus?.call(event);
+          _reveal(tab.item.value);
+        },
+      ),
+      child: row.child,
+    );
+    return KeyedSubtree(
+      key: _anchors.putIfAbsent(tab.item.value, GlobalKey.new),
+      child: widget.tabBuilder?.call(context, tab, button) ?? button,
+    );
+  }
+}

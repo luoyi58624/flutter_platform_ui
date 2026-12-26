@@ -1,13 +1,25 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 
 import 'src/commons/shortcuts/index.dart';
 import 'src/pages/button.dart';
+import 'src/pages/checkbox.dart';
 import 'src/pages/context_menu.dart';
+import 'src/pages/drawer.dart';
 import 'src/pages/editor.dart';
 import 'src/pages/home.dart';
+import 'src/pages/input.dart';
+import 'src/pages/large_editor.dart';
+import 'src/pages/radio.dart';
+import 'src/pages/refresh.dart';
+import 'src/pages/rich_text.dart';
 import 'src/pages/selection.dart';
 import 'src/pages/shortcut_test.dart';
+import 'src/pages/slider.dart';
+import 'src/pages/switch.dart';
+import 'src/pages/tag.dart';
 
 void main() {
   runApp(const MainApp());
@@ -31,8 +43,10 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ElView(
-      style: ElStyle(
+    return ComponentProvider(
+      components: const Components(),
+      style: const Style(
+        onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
         fontFamilyFallback: [
           // '.AppleSystemUIFont',
           // 'PingFang SC',
@@ -43,46 +57,44 @@ class _MainAppState extends State<MainApp> {
           'Segoe UI Symbol',
         ],
       ),
-      child: ElComponentProvider(
-        components: const MyComponents(),
-        child: WidgetsApp(
-          color: const Color(0xffffffff),
-          debugShowCheckedModeBanner: false,
-          supportedLocales: const [
-            Locale('en'),
-            Locale('zh'),
-            Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
-          ],
-          localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
-          navigatorObservers: [_shortcuts.history],
-          builder: _shortcuts.wrap,
-          home: HomePage(onOpenTestPage: _shortcuts.openTestPage),
-          routes: {
-            AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
-            '/button': (_) => const ButtonPage(),
-            '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
-            '/editor': (_) => const EditorPage(),
-            '/selection': (_) => const SelectionPage(),
-            '/virtual-selection': (_) => const SelectionPage(virtual: true),
-          },
-          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-            settings: settings,
-            pageBuilder: (context, _, _) => builder(context),
-            transitionDuration: const Duration(milliseconds: 160),
-            reverseTransitionDuration: const Duration(milliseconds: 120),
-            transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
-          ),
+      child: WidgetsApp(
+        color: const Color(0xffffffff),
+        debugShowCheckedModeBanner: false,
+        supportedLocales: const [
+          Locale('en'),
+          Locale('zh'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+        ],
+        localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
+        navigatorObservers: [_shortcuts.history],
+        builder: _shortcuts.wrap,
+        home: HomePage(onOpenTestPage: _shortcuts.openTestPage),
+        routes: {
+          AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
+          '/button': (_) => const ButtonPage(),
+          '/checkbox': (_) => const CheckboxPage(),
+          '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
+          '/drawer': (_) => const DrawerPage(),
+          '/editor': (_) => const EditorPage(),
+          '/input': (_) => const InputPage(),
+          '/large-editor': (_) => const LargeEditorPage(),
+          '/radio': (_) => const RadioPage(),
+          '/refresh': (_) => const RefreshPage(),
+          '/rich-text': (_) => const RichTextPage(),
+          '/selection': (_) => const SelectionPage(),
+          '/slider': (_) => const SliderPage(),
+          '/switch': (_) => const SwitchPage(),
+          '/tag': (_) => const TagPage(),
+          '/virtual-selection': (_) => const SelectionPage(virtual: true),
+        },
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+          transitionDuration: const Duration(milliseconds: 160),
+          reverseTransitionDuration: const Duration(milliseconds: 120),
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
         ),
       ),
     );
   }
-}
-
-/// 示例只覆盖选区配色，菜单和移动端工具条沿用组件库默认样式。
-class MyComponents extends ElComponents {
-  const MyComponents();
-
-  @override
-  ElSelectionStyleBuilder get selectionStyleBuilder =>
-      (_) => const ElStyle(bgColor: Color(0xff3367d1), color: Color(0xffffffff));
 }

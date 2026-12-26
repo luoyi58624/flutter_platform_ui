@@ -11,8 +11,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  base_ui:
-    path: ..
+  core_widgets:
+    path: ../packages/core_widgets
 
 dev_dependencies:
   flutter_test:

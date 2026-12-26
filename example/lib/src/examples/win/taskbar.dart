@@ -34,26 +34,23 @@ class _Taskbar extends StatelessWidget {
     bool running = false,
     bool active = false,
     double width = 48,
-  }) => Semantics(
-    label: label,
-    button: true,
-    child: ElView(
-      style: ElStyle(
-        width: width,
-        height: Win10Layout.taskbarHeight,
-        alignment: .center,
-        bgColor: active ? const Color(0x32ffffff) : null,
-        border: running
-            ? const ElBorder.only(borderBottom: ElBorderSide(borderWidth: 2, borderColor: Color(0xff76b9ed)))
-            : null,
-        onHover: const ElStyle(bgColor: Color(0x37ffffff)),
-      ),
-      event: onTap == null ? null : ElEvent(onTap: (_) => onTap()),
-      child: icon,
+  }) => Div(
+    semantics: Semantics(label: label, button: true),
+    style: Style(
+      width: width,
+      height: Win10Layout.taskbarHeight,
+      alignment: .center,
+      bgColor: active ? const Color(0x32ffffff) : null,
+      border: running
+          ? const Border.only(borderBottom: BorderSide(borderWidth: 2, borderColor: Color(0xff76b9ed)))
+          : null,
+      onHover: const Style(bgColor: Color(0x37ffffff)),
     ),
+    event: onTap == null ? null : Event(onTap: (_) => onTap()),
+    child: icon,
   );
 
-  Widget _picker({required bool search}) => ElPopup(
+  Widget _picker({required bool search}) => Popup(
     placement: .topStart,
     triggers: const {.click},
     dismissOn: const {.outsidePress, .escape},
@@ -62,7 +59,7 @@ class _Taskbar extends StatelessWidget {
       search: search,
       entries: search ? _Entry.values : windows.windows.map((w) => w.id).whereType<_Entry>().toList(),
       onOpen: (app) {
-        ElPopup.of(context).close();
+        Popup.of(context).close();
         onOpen(app);
       },
     ),
@@ -71,7 +68,7 @@ class _Taskbar extends StatelessWidget {
         : _button('任务视图', _glyph('M2 2v20M2 6h15v12H2M17 3v3m0 12v3m4-14v10', 18)),
   );
 
-  Widget get _start => ElPopup(
+  Widget get _start => Popup(
     placement: .topStart,
     triggers: const {.click},
     dismissOn: const {.outsidePress, .escape},
@@ -79,13 +76,13 @@ class _Taskbar extends StatelessWidget {
     builder: (context) => _StartMenu(
       windows: windows,
       onOpen: (entry) {
-        ElPopup.of(context).close();
+        Popup.of(context).close();
         onOpen(entry);
       },
     ),
     child: _button(
       '开始',
-      const ElIcon.svg(
+      const Icon.svg(
         '<svg viewBox="0 0 20 20"><path fill="white" d="M1 4L8 3V9H1ZM9 3L19 1V9H9ZM1 10H8V17L1 16ZM9 10H19V19L9 17Z"/></svg>',
         size: 16,
       ),
@@ -93,8 +90,8 @@ class _Taskbar extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: const ElStyle(
+  Widget build(BuildContext context) => Div(
+    style: const Style(
       bgColor: Color(0xff101010),
       fontFamily: 'Segoe UI',
       fontFamilyFallback: ['Microsoft YaHei UI', 'Microsoft YaHei'],
@@ -112,7 +109,7 @@ class _Taskbar extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final slot = (constraints.maxWidth / tasks.length).clamp(32.0, 50.0);
-                  return ElScroll(
+                  return Scroll(
                     scrollDirection: Axis.horizontal,
                     children: [
                       for (final entry in tasks)
@@ -138,17 +135,17 @@ class _Taskbar extends StatelessWidget {
                   if (width >= 920) _glyph('M3 7h17v12H3zM7 7V3m5 4V3M20 10h2v6h-2M5 12h9'),
                   _glyph('M3 20a17 17 0 0 1 17-17M8 20A12 12 0 0 1 20 8m-7 12a7 7 0 0 1 7-7m-2 7a2 2 0 0 1 2-2'),
                   _glyph('M2 9h4l6-5v16l-6-5H2zM15 8q4 4 0 8M18 5q7 7 0 14'),
-                  const ElText('英  拼', style: TextStyle(fontSize: 14, color: Color(0xffffffff))),
+                  const Text('英  拼', style: Style(fontSize: 14, color: Color(0xffffffff))),
                 ],
               ),
             if (showClock && width >= 230) const _Clock(),
             if (width >= 460)
-              ElView(
-                style: const ElStyle(padding: EdgeInsets.symmetric(horizontal: 14)),
+              Div(
+                style: const Style(padding: EdgeInsets.symmetric(horizontal: 14)),
                 child: _glyph('M2 3h20v14H11l-5 4v-4H2zM6 8h12M6 12h8'),
               ),
-            const ElView(
-              style: ElStyle(width: 1, height: Win10Layout.taskbarHeight, bgColor: Color(0x44ffffff)),
+            const Div(
+              style: Style(width: 1, height: Win10Layout.taskbarHeight, bgColor: Color(0x44ffffff)),
             ),
             _button('显示桌面', null, width: 6, onTap: windows.toggleDesktop),
           ],
@@ -185,9 +182,9 @@ class _AppPickerState extends State<_AppPicker> {
     final matches = widget.entries.where((app) => app.title.toLowerCase().contains(query)).toList();
     final exact = matches.indexWhere((app) => app.title.toLowerCase() == query);
     if (exact > 0) matches.insert(0, matches.removeAt(exact));
-    return ElView(
+    return Div(
       autofocus: !widget.search,
-      style: ElStyle(
+      style: Style(
         width: 300,
         height: math.min(380.0, 52.0 + 40 * math.max(1, matches.length)),
         bgColor: const Color(0xff202020),
@@ -198,35 +195,37 @@ class _AppPickerState extends State<_AppPicker> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: ElScroll(
+            child: Scroll(
               children: [
                 if (matches.isEmpty)
-                  ElView(
-                    style: const ElStyle(padding: EdgeInsets.all(12)),
+                  Div(
+                    style: const Style(padding: EdgeInsets.all(12)),
                     child: widget.search ? '未找到应用' : '没有打开的窗口',
                   ),
                 for (final entry in matches)
-                  ElView(
-                    event: ElEvent(onTap: (_) => widget.onOpen(entry)),
-                    style: const ElStyle(
+                  Div(
+                    event: Event(onTap: (_) => widget.onOpen(entry)),
+                    style: const Style(
                       height: 40,
                       alignment: .centerLeft,
                       padding: EdgeInsets.symmetric(horizontal: 14),
-                      onHover: ElStyle(bgColor: Color(0x22ffffff)),
+                      onHover: Style(bgColor: Color(0x22ffffff)),
                     ),
                     child: Row(
                       spacing: 12,
                       children: [
                         entry.icon(24),
-                        Expanded(child: ElText(entry.title, maxLines: 1, overflow: .ellipsis)),
+                        Expanded(
+                          child: Text(entry.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+                        ),
                       ],
                     ),
                   ),
               ],
             ),
           ),
-          ElView(
-            style: const ElStyle(
+          Div(
+            style: const Style(
               height: 52,
               padding: EdgeInsets.symmetric(horizontal: 14),
               alignment: .centerLeft,
@@ -236,7 +235,7 @@ class _AppPickerState extends State<_AppPicker> {
                 ? Row(
                     spacing: 10,
                     children: [
-                      const ElText('搜索'),
+                      const Text('搜索'),
                       Expanded(
                         child: EditableText(
                           controller: _query,
@@ -244,7 +243,7 @@ class _AppPickerState extends State<_AppPicker> {
                           autofocus: true,
                           cursorColor: const Color(0xffffffff),
                           backgroundCursorColor: const Color(0xff888888),
-                          style: const TextStyle(fontSize: 14, color: Color(0xffffffff)),
+                          style: const flutter.TextStyle(fontSize: 14, color: Color(0xffffffff)),
                           onChanged: (_) => setState(() {}),
                           onSubmitted: (_) {
                             if (matches.isNotEmpty) widget.onOpen(matches.first);
@@ -253,7 +252,7 @@ class _AppPickerState extends State<_AppPicker> {
                       ),
                     ],
                   )
-                : const ElText('任务视图'),
+                : const Text('任务视图'),
           ),
         ],
       ),
@@ -293,8 +292,8 @@ class _ClockState extends State<_Clock> {
   }
 
   @override
-  Widget build(BuildContext context) => ElView(
-    style: const ElStyle(
+  Widget build(BuildContext context) => Div(
+    style: const Style(
       width: 84,
       alignment: .center,
       textAlign: .center,

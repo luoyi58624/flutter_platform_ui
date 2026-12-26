@@ -1,0 +1,64 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+
+/// 无预设外观的卡片，正文和内部控件保留各自的语义节点。
+class Card extends Div {
+  /// 通过 [style] 指定背景、边框和内边距，默认不添加装饰。
+  /// [event] 只处理交互，[autofocus] 和 [focusNode] 只控制焦点，不添加按钮语义。
+  /// [focusNode] 由调用方持有并释放。[disabled] 禁用交互时仍保留可读内容。
+  /// 动态切换禁用状态时始终传入布尔值，以保持子树的焦点边界稳定。
+  /// 省略 [selected] 表示普通区域，显式传入 false 表示可选择但尚未选中。
+  const Card({
+    super.key,
+    super.style,
+    super.event,
+    bool? disabled,
+    bool? selected,
+    super.autofocus,
+    super.focusNode,
+    this.semanticLabel,
+    super.child,
+  }) : _semanticEnabled = disabled == null ? null : !disabled,
+       _semanticSelected = selected,
+       super(disabled: disabled ?? false, selected: selected ?? false);
+
+  /// 供读屏识别的区域名称，正文和内部控件仍可独立访问。
+  final String? semanticLabel;
+
+  // Div 用布尔值驱动样式；语义还需区分普通区域和显式声明的可用、选中状态。
+  final bool? _semanticEnabled;
+  final bool? _semanticSelected;
+  static const _region = Semantics(container: true, explicitChildNodes: true);
+  static final _regions = Expando<Semantics>('Card semantics');
+
+  /// 普通卡片共享常量边界，有名称或状态的卡片按实例复用语义声明。
+  @override
+  Semantics get semantics {
+    if (semanticLabel == null && _semanticSelected == null && _semanticEnabled == null) return _region;
+    return _regions[this] ??= Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      selected: _semanticSelected,
+      enabled: _semanticEnabled,
+      blockUserActions: disabled,
+    );
+  }
+
+  /// 显式区域名称不能覆盖正文。只有声明了禁用状态的卡片才为子控件建立焦点边界。
+  @override
+  Object? resolveContent(Object? child) {
+    if (child == null) return null;
+    final separateLabel = semanticLabel != null && semanticLabel != this.child;
+    if (!separateLabel && _semanticEnabled == null) return child;
+    if (child is! Widget && (separateLabel || child is Iterable || child is InlineSpan)) {
+      child = Div(
+        style: Style(textOptions: style?.textOptions),
+        child: child,
+      );
+    }
+    if (_semanticEnabled == null || child is! Widget) return child;
+    return ExcludeFocus(excluding: disabled, child: child);
+  }
+}

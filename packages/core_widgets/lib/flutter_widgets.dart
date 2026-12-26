@@ -1,0 +1,78 @@
+/// Flutter 的基础 Widget 和绘制类型，过滤同名的自定义组件。
+library;
+
+export 'package:flutter/widgets.dart'
+    hide
+        // 同名的声明和绘制类型由 div 模块提供。
+        Animation,
+        Border,
+        BorderSide,
+        BorderStyle,
+        BoxShadow,
+        LinearGradient,
+        Semantics,
+        TextPainter,
+        // 盒模型与对齐
+        Container,
+        Stack,
+        Positioned,
+        ConstrainedBox,
+        ColoredBox,
+        DecoratedBox,
+        Align,
+        AspectRatio,
+        // 绘制与裁剪
+        Opacity,
+        Transform,
+        ClipRect,
+        ClipRRect,
+        ClipOval,
+        ClipPath,
+        BackdropFilter,
+        ImageFiltered,
+        ColorFiltered,
+        // 文本、图标与图片
+        Text,
+        TextStyle,
+        RichText,
+        DefaultTextStyle,
+        Icon,
+        IconTheme,
+        IconThemeData,
+        Image,
+        FadeInImage,
+        // 事件与交互
+        GestureDetector,
+        RawGestureDetector,
+        MouseRegion,
+        Listener,
+        KeyboardListener,
+        FocusableActionDetector,
+        IgnorePointer,
+        MagnifierBuilder,
+        // 表单与表格
+        Form,
+        FormState,
+        RadioGroup,
+        Table,
+        TableCell,
+        TableRow,
+        // 隐式动画
+        AnimatedContainer,
+        AnimatedPadding,
+        AnimatedAlign,
+        AnimatedOpacity,
+        AnimatedDefaultTextStyle,
+        AnimatedScale,
+        AnimatedRotation,
+        AnimatedSlide,
+        AnimatedPhysicalModel,
+        // 滚动
+        SingleChildScrollView,
+        ListView,
+        GridView,
+        CustomScrollView,
+        NestedScrollView,
+        PageView,
+        SliverList,
+        SliverGrid;

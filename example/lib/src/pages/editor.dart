@@ -1,8 +1,11 @@
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 import 'example_page.dart';
 
-/// 全页编辑器。正文、选区和撤销历史都由 ElEditableView 管理，工具栏只调用公开操作。
+/// 全页编辑器。正文、选区和撤销历史都由 Editable 管理，工具栏只调用公开操作。
 class EditorPage extends StatefulWidget {
   const EditorPage({super.key});
 
@@ -11,9 +14,9 @@ class EditorPage extends StatefulWidget {
 }
 
 class _EditorPageState extends State<EditorPage> {
-  final _key = GlobalKey<ElEditableViewState>();
+  final _key = GlobalKey<EditableState>();
   final _focus = FocusNode();
-  ElEditableViewState? _editor;
+  EditableState? _editor;
   bool _softWrap = true;
 
   @override
@@ -45,8 +48,8 @@ class _EditorPageState extends State<EditorPage> {
                 final count = selection.isCollapsed
                     ? '共 ${value.text.characters.length} 个字符'
                     : '已选 ${selection.textInside(value.text).characters.length} 个字符';
-                return ElView(
-                  style: const ElStyle(fontSize: 13, color: Color(0xff65738b)),
+                return Div(
+                  style: const Style(fontSize: 13, color: Color(0xff65738b)),
                   child: count,
                 );
               },
@@ -54,7 +57,7 @@ class _EditorPageState extends State<EditorPage> {
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
         // 点击工具栏不打断正文的选区和输入法连接。
-        child: ElKeepFocus(
+        child: KeepFocusScope(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
@@ -63,28 +66,28 @@ class _EditorPageState extends State<EditorPage> {
                 height: 40,
                 child: editor == null
                     ? null
-                    : ElScroll.single(
+                    : Scroll.single(
                         scrollDirection: Axis.horizontal,
                         child: ListenableBuilder(listenable: editor.editingValue, builder: (_, _) => _toolbar(editor)),
                       ),
               ),
               // 不限制行数，正文占满剩余高度；长文在框内滚动，工具栏始终可见。
               Expanded(
-                child: ElEditableView(
+                child: Editable(
                   key: _key,
                   focusNode: _focus,
                   softWrap: _softWrap,
                   initialText: '周末计划\n\n早上沿河骑车，午后去旧书店。\n出门前记得带上相机。',
                   placeholder: '在这里输入或粘贴文字…',
-                  placeholderStyle: const ElStyle(color: Color(0xff8290a6)),
-                  caretStyle: const ElCaretStyle(color: Color(0xff2861dd), width: 2),
-                  viewStyle: const ElStyle(
+                  placeholderStyle: const Style(color: Color(0xff8290a6)),
+                  caretStyle: const CaretStyle(color: Color(0xff2861dd), width: 2),
+                  style: const Style(
                     fontSize: 16,
                     lineHeight: 1.7,
                     padding: EdgeInsets.all(16),
-                    border: ElBorder.all(borderColor: Color(0xffd4dce9)),
+                    border: Border.all(borderColor: Color(0xffd4dce9)),
                     borderRadius: BorderRadius.all(Radius.circular(12)),
-                    onFocus: ElStyle(border: ElBorder.all(borderColor: Color(0xff2861dd))),
+                    onFocus: Style(border: Border.all(borderColor: Color(0xff2861dd))),
                   ),
                 ),
               ),
@@ -95,10 +98,10 @@ class _EditorPageState extends State<EditorPage> {
     );
   }
 
-  Widget _toolbar(ElEditableViewState editor) {
+  Widget _toolbar(EditableState editor) {
     Widget action(String label, VoidCallback command, {bool disabled = false}) => Button(
       disabled: disabled,
-      style: const ElStyle(
+      style: const Style(
         height: 40,
         padding: EdgeInsets.symmetric(horizontal: 14),
         fontSize: 14,
@@ -107,10 +110,10 @@ class _EditorPageState extends State<EditorPage> {
         bgColor: Color(0xffedf3ff),
         borderRadius: BorderRadius.all(Radius.circular(9)),
         cursor: SystemMouseCursors.click,
-        onHover: ElStyle(bgColor: Color(0xffdce9ff)),
-        onTap: ElStyle(bgColor: Color(0xffcbdcff)),
-        onFocusVisible: ElStyle(border: ElBorder.all(borderColor: Color(0xff2861dd))),
-        onDisabled: ElStyle(opacity: .4, cursor: SystemMouseCursors.forbidden),
+        onHover: Style(bgColor: Color(0xffdce9ff)),
+        onTap: Style(bgColor: Color(0xffcbdcff)),
+        onFocusVisible: Style(border: Border.all(borderColor: Color(0xff2861dd))),
+        onDisabled: Style(opacity: .4, cursor: SystemMouseCursors.forbidden),
       ),
       onTap: (_) {
         _focus.requestFocus();

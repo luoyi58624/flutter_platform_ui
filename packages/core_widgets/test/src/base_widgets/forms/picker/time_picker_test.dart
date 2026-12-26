@@ -1,0 +1,117 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/el_test_app.dart';
+
+void main() {
+  test('步长/边界按整秒解析，返回最近合法时刻且同距偏早，空范围无默认值', () {
+    final picker = TimePicker(
+      min: Duration(hours: 9, minutes: 10, seconds: 7),
+      max: Duration(hours: 10, minutes: 30),
+      minuteStep: 10,
+      secondStep: 7,
+      showSeconds: true,
+    );
+    final legal = [
+      for (var h = 9; h <= 10; h++)
+        for (var m = 0; m < 60; m += 10)
+          for (var s = 0; s < 60; s += 7) Duration(hours: h, minutes: m, seconds: s),
+    ].where((d) => d >= picker.min! && d <= picker.max!).toList();
+    for (final requested in [
+      Duration.zero,
+      Duration(hours: 9, minutes: 15),
+      Duration(hours: 9, minutes: 59, seconds: 59),
+      Duration(hours: 10, minutes: 22),
+      Duration(days: 2),
+    ]) {
+      final expected = legal.reduce((a, b) => (a - requested).abs() <= (b - requested).abs() ? a : b);
+      final resolution = picker.resolveParts(requested)!;
+      expect(resolution.duration, expected);
+      for (final (i, n) in resolution.selected.indexed) {
+        expect(resolution.columns[i], contains(n));
+      }
+      expect(() => resolution.selected.add(0), throwsUnsupportedError);
+    }
+    expect(picker.resolve(null), legal.first);
+    expect(TimePicker(minuteStep: 10).resolve(Duration(minutes: 5)), Duration.zero);
+    expect(
+      TimePicker(min: Duration(hours: 9, minutes: 59, seconds: 59), minuteStep: 10).resolve(null),
+      Duration(hours: 10),
+    );
+    expect(TimePicker(min: Duration(hours: 9, seconds: 1), max: Duration(hours: 9, seconds: 2)).resolve(null), isNull);
+    expect(
+      TimePicker(showSeconds: true, min: Duration(microseconds: 1), max: Duration(milliseconds: 999)).resolve(null),
+      isNull,
+    );
+  });
+
+  test('步长在非断言模式也受限，最近刻度按微秒比较，中点选择较早值', () {
+    expect(() => TimePicker(hourStep: 0), throwsRangeError);
+    expect(() => TimePicker(minuteStep: -1), throwsRangeError);
+    expect(() => TimePicker(secondStep: 61), throwsRangeError);
+    final picker = TimePicker();
+    expect(picker.resolve(const Duration(seconds: 30)), Duration.zero);
+    expect(picker.resolve(const Duration(seconds: 30, microseconds: 1)), const Duration(minutes: 1));
+    final seconds = TimePicker(showSeconds: true, secondStep: 7);
+    expect(seconds.resolve(const Duration(milliseconds: 3500)), Duration.zero);
+    expect(seconds.resolve(const Duration(milliseconds: 3501)), const Duration(seconds: 7));
+    expect(seconds.resolve(const Duration(seconds: 58, microseconds: 1)), const Duration(minutes: 1));
+  });
+
+  testWidgets('时分秒草稿确认才提交，表单空值重置，约束变化取消会话，空候选不可激活', (tester) async {
+    final key = GlobalKey<TimePickerState>();
+    final form = GlobalKey<FormState>();
+    final data = <String, dynamic>{'time': null};
+    final changes = <Duration?>[];
+    Widget host({bool empty = false}) => ElTestApp(
+      home: Center(
+        child: SizedBox(
+          width: 320,
+          child: Form(
+            key: form,
+            model: data,
+            child: FormItem(
+              prop: 'time',
+              child: TimePicker(
+                key: key,
+                min: Duration(hours: 9, minutes: 10, seconds: 5),
+                max: empty ? Duration(hours: 9, minutes: 10, seconds: 6) : Duration(hours: 10, minutes: 30),
+                minuteStep: 10,
+                secondStep: 5,
+                showSeconds: !empty,
+                onChanged: changes.add,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
+    await tester.pumpWidget(host());
+    for (final confirm in [false, true]) {
+      final result = key.currentState!.open();
+      await tester.pumpAndSettle();
+      tester.state<PickerState<int>>(find.byType(Picker<int>)).choose(2, 10);
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
+      await tester.tap(button(confirm ? 'OK' : 'Cancel'));
+      await tester.pumpAndSettle();
+      expect(await result, confirm ? Duration(hours: 9, minutes: 10, seconds: 10) : null);
+    }
+    expect(changes, [Duration(hours: 9, minutes: 10, seconds: 10)]);
+    expect(data['time'], changes.single);
+    form.currentState!.reset();
+    await tester.pumpAndSettle();
+    expect(key.currentState!.value, isNull);
+    final old = key.currentState!.open();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(host(empty: true));
+    await tester.pumpAndSettle();
+    expect(await old, isNull);
+    expect(key.currentState!.hasCandidates, false);
+    expect(await key.currentState!.open(), isNull);
+    expect(changes, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -1,0 +1,24 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
+import 'package:core_widgets/extensions.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme, IconThemeData;
+
+import '../../basic/button.dart' show Button;
+import '../../basic/card.dart' show Card;
+import '../scaffold.dart' show Scaffold;
+
+part 'app_bar.dart';
+part 'bottom_tab_bar.dart';
+
+extension on Style {
+  /// 栏高不含安全区。先解析主题和断点，避免 Div 再次用变体中的高度覆盖安全区。
+  Style _withInset(BuildContext context, double inset) {
+    final resolved = resolveEnvironment(context);
+    final height = Style.resolveLength(resolved.height, double.infinity);
+    if (height == null || inset == 0) return resolved;
+    return resolved.copyWith(height: height + inset, xs: null, sm: null, md: null, lg: null, xl: null, onDark: null);
+  }
+}

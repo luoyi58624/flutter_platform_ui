@@ -1,0 +1,232 @@
+import 'dart:ui' as ui;
+
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/el_test_app.dart';
+
+const _capture = ValueKey('selection-capture');
+const _plain = ValueKey('plain');
+const _div = ValueKey('div');
+const _rich = ValueKey('rich');
+const _local = ValueKey('local');
+const _desktopBackground = Color(0xff3367d1);
+const _desktopForeground = Color(0xffffffff);
+const _surface = Color(0xff252932);
+const _plainColor = Color(0xffea4567);
+const _syntaxFirst = Color(0xff22a766);
+const _syntaxLast = Color(0xffee8654);
+const _ancestorBackground = Color(0xff494d9b);
+const _ancestorForeground = Color(0xfff9e078);
+const _updatedBackground = Color(0xff643a7b);
+const _updatedForeground = Color(0xfff8afbf);
+const _localBackground = Color(0xff426054);
+const _localForeground = Color(0xffca96f0);
+const _windows = TargetPlatformVariant({TargetPlatform.windows});
+
+Widget _host(Widget child, {Style? selection}) => ElTestApp(
+  home: Div(
+    style: Style(alignment: Alignment.topLeft),
+    child: RepaintBoundary(
+      key: _capture,
+      child: Div(
+        style: Style(bgColor: _surface),
+        child: Div(
+          style: Style(fontFamily: 'Ahem', fontSize: 20, color: _plainColor, onSelection: selection),
+          child: child,
+        ),
+      ),
+    ),
+  ),
+);
+
+Widget _row(Key key, Widget child) => Div(
+  key: key,
+  style: Style(width: 190, height: 48),
+  child: Div(
+    style: Style(alignment: Alignment.topLeft),
+    child: child,
+  ),
+);
+
+Future<Map<Key, Set<Color>>> _paintedColors(WidgetTester tester, List<Key> keys) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(_capture));
+  final bounds = {for (final key in keys) key: tester.getRect(find.byKey(key))};
+  final globalOrigin = boundary.localToGlobal(Offset.zero);
+  return (await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    try {
+      final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      return bounds.map((key, globalBounds) {
+        final rect = globalBounds.shift(-globalOrigin);
+        final colors = <Color>{};
+        for (var y = rect.top.ceil(); y < rect.bottom.floor(); y++) {
+          for (var x = rect.left.ceil(); x < rect.right.floor(); x++) {
+            final offset = (y * image.width + x) * 4;
+            colors.add(
+              Color.fromARGB(
+                bytes.getUint8(offset + 3),
+                bytes.getUint8(offset),
+                bytes.getUint8(offset + 1),
+                bytes.getUint8(offset + 2),
+              ),
+            );
+          }
+        }
+        return MapEntry(key, colors);
+      });
+    } finally {
+      image.dispose();
+    }
+  }))!;
+}
+
+Widget _richText(String text) => Text(
+  TextSpan(
+    children: [
+      TextSpan(
+        text: text.substring(0, 3),
+        style: const flutter.TextStyle(color: _syntaxFirst),
+      ),
+      TextSpan(
+        text: text.substring(3),
+        style: const flutter.TextStyle(color: _syntaxLast),
+      ),
+    ],
+  ),
+);
+
+const _palette = Style(
+  onSelection: Style(bgColor: _desktopBackground, color: _desktopForeground),
+);
+
+void main() {
+  testWidgets('预设配色同时作用于纯文本和富文本', (tester) async {
+    final document = SelectionController();
+    addTearDown(document.dispose);
+    await tester.pumpWidget(
+      _host(
+        Div(
+          style: _palette,
+          child: DocsSelection(
+            controller: document,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _row(
+                  _plain,
+                  const Text(
+                    'EE FF',
+                    style: Style(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
+                  ),
+                ),
+                _row(_div, const Div(child: 'GG HH')),
+                _row(_rich, _richText('AA BB')),
+                _row(_local, _richText('CC DD')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    const keys = [_plain, _div, _rich, _local];
+    final before = await _paintedColors(tester, keys);
+    for (final key in [_plain, _div]) {
+      expect(before[key], contains(_plainColor));
+    }
+    for (final key in [_rich, _local]) {
+      expect(before[key], containsAll([_syntaxFirst, _syntaxLast]));
+    }
+
+    document.selectAll();
+    await tester.pumpAndSettle();
+
+    expect(document.text, 'EE FF\nGG HH\nAA BB\nCC DD');
+    final selected = await _paintedColors(tester, keys);
+    for (final key in keys) {
+      expect(selected[key], containsAll([_desktopBackground, _desktopForeground]), reason: '$key');
+      expect(selected[key]!.intersection({_plainColor, _syntaxFirst, _syntaxLast}), isEmpty, reason: '$key');
+    }
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('祖先修改 onSelection 后更新已选颜色，后代保留逐项覆盖', (tester) async {
+    final document = SelectionController();
+    final palette = ValueNotifier(const Style(bgColor: _ancestorBackground, color: _ancestorForeground));
+    addTearDown(document.dispose);
+    addTearDown(palette.dispose);
+    late flutter.TextStyle inherited;
+    await tester.pumpWidget(
+      ValueListenableBuilder<Style>(
+        valueListenable: palette,
+        builder: (context, selection, child) => _host(child!, selection: selection),
+        child: DocsSelection(
+          controller: document,
+          child: Builder(
+            builder: (context) {
+              inherited = Div.of(context).selectionStyle;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _row(
+                    _plain,
+                    const Div(
+                      style: Style(onSelection: Style(bgColor: _localBackground)),
+                      child: Text(
+                        'EE FF',
+                        style: Style(fontFamily: 'Ahem', fontSize: 20, color: _plainColor),
+                      ),
+                    ),
+                  ),
+                  _row(
+                    _div,
+                    const Div(
+                      style: Style(onSelection: Style(color: _localForeground)),
+                      child: 'GG HH',
+                    ),
+                  ),
+                  _row(_rich, _richText('AA BB')),
+                  _row(
+                    _local,
+                    Div(
+                      style: const Style(onSelection: Style(color: _localForeground)),
+                      child: _richText('CC DD'),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(inherited.backgroundColor, _ancestorBackground);
+    expect(inherited.color, _ancestorForeground);
+    document.selectAll();
+    await tester.pumpAndSettle();
+
+    const keys = [_plain, _div, _rich, _local];
+    final selected = await _paintedColors(tester, keys);
+    expect(selected[_plain], containsAll([_localBackground, _ancestorForeground]));
+    expect(selected[_div], containsAll([_ancestorBackground, _localForeground]));
+    expect(selected[_rich], containsAll([_ancestorBackground, _ancestorForeground]));
+    expect(selected[_local], containsAll([_ancestorBackground, _localForeground]));
+
+    palette.value = const Style(bgColor: _updatedBackground, color: _updatedForeground);
+    await tester.pumpAndSettle();
+
+    expect(document.text, 'EE FF\nGG HH\nAA BB\nCC DD');
+    expect(inherited.backgroundColor, _updatedBackground);
+    expect(inherited.color, _updatedForeground);
+    final updated = await _paintedColors(tester, keys);
+    expect(updated[_plain], containsAll([_localBackground, _updatedForeground]));
+    expect(updated[_div], containsAll([_updatedBackground, _localForeground]));
+    expect(updated[_rich], containsAll([_updatedBackground, _updatedForeground]));
+    expect(updated[_local], containsAll([_updatedBackground, _localForeground]));
+  }, variant: _windows);
+}

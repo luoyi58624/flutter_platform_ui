@@ -1,0 +1,20 @@
+name: material2_ui
+description: 面向应用的 Material 控件与选区反馈。
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  core_widgets:
+    path: ../core_widgets
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

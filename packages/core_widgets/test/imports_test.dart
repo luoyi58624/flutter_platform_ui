@@ -1,0 +1,280 @@
+import 'dart:io';
+
+import 'package:core_widgets/base_widgets.dart' as base;
+import 'package:core_widgets/cores.dart' as core;
+import 'package:core_widgets/event.dart' as event;
+import 'package:core_widgets/extensions.dart' as ext;
+import 'package:core_widgets/flutter_widgets.dart' as flutter;
+import 'package:core_widgets/foundation.dart' as foundation;
+import 'package:core_widgets/style.dart' as style;
+import 'package:core_widgets/widgets.dart' as widgets;
+import 'package:flutter_test/flutter_test.dart';
+
+Iterable<File> _sources(String path) =>
+    Directory(path)
+        .listSync(recursive: true, followLinks: false)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+
+void main() {
+  const publicEntries = {
+    'base_widgets.dart',
+    'cores.dart',
+    'event.dart',
+    'extensions.dart',
+    'flutter_widgets.dart',
+    'foundation.dart',
+    'style.dart',
+    'widgets.dart',
+  };
+
+  final coreLib = Directory('lib').absolute.uri;
+  final tests = Directory('test').absolute.uri;
+  late final sources = {for (final file in _sources('lib')) file.absolute.uri: file.readAsStringSync()};
+  late final testSources = {for (final file in _sources('test')) file.absolute.uri: file.readAsStringSync()};
+
+  test('扩展从 extensions 引入，可用于 Flutter 类型和 Style', () {
+    expect(ext.AxisExt(flutter.Axis.horizontal).isHorizontal, isTrue);
+    expect(ext.AxisDirectionExt(flutter.AxisDirection.left).flipped, flutter.AxisDirection.right);
+    expect(ext.BrightnessExt(flutter.Brightness.dark).reverse, flutter.Brightness.light);
+    expect(ext.ColorExt.tryParseHex('#123456'), const flutter.Color(0xff123456));
+    const offset = flutter.Offset(2, 3);
+    expect(ext.SizeExt(ext.OffsetExt(offset).toSize).toOffset, offset);
+    const view = style.Style();
+    expect(ext.StyleTapExt(view).withTapFade().onTap?.opacity, 0.2);
+    expect(ext.StyleLoadingExt(view).withLoading().animation, hasLength(1));
+  });
+
+  test('事件入口提供交互声明和详情，Div 直接接收该声明', () {
+    void onTap(event.TapEventDetails details) {}
+    final input = event.Event(config: const event.EventConfig(), onTap: onTap);
+    expect(core.Div(event: input).event, same(input));
+    expect(event.StopPropagation(child: core.Div()), isA<core.Div>());
+  });
+
+  test('基础组件和内核直接使用所属入口的绑定、快捷键与样式', () {
+    expect(const base.Checkbox(), isA<widgets.ModelValue<bool>>());
+    const item = core.MenuItem(title: '复制', shortcut: foundation.Shortcut.copy);
+    expect(item.shortcut, same(foundation.Shortcut.copy));
+    const view = style.Style(opacity: 0.5);
+    const progress = core.Progress(color: flutter.Color(0xff123456), style: view);
+    expect(progress.style, same(view));
+    expect(progress.shape, core.ProgressShape.line);
+    expect(progress.motion, core.ProgressMotion.sweep);
+  });
+
+  test('基础组件直接从 base_widgets 获取', () {
+    expect(base.Button(), isA<core.Div>());
+    expect(const base.Card(), isA<core.Div>());
+    expect(const base.Input(), isA<widgets.ModelValue<String>>());
+    expect(const base.ContextMenu(child: core.Div()).style, isNull);
+  });
+
+  test('内核选区预设使用 style 入口的句柄与放大镜', () {
+    const style.SelectionHandleBuilder androidHandle = style.buildAndroidHandle;
+    const style.SelectionHandleBuilder iosHandle = style.buildIosHandle;
+    const style.SelectionMagnifierBuilder android = style.buildAndroidMagnifier;
+    const style.SelectionMagnifierBuilder ios = style.buildIosMagnifier;
+    final selection = const core.Components().selectionStyle;
+    expect(selection, isA<style.SelectionStyle>());
+    expect((selection.handleBuilder, selection.magnifierBuilder), anyOf((androidHandle, android), (iosHandle, ios)));
+  });
+
+  test('core_widgets 不依赖其他工作区工程', () {
+    final spec = File('pubspec.yaml').readAsStringSync();
+    expect(RegExp(r'^name: (\w+)', multiLine: true).firstMatch(spec)?[1], 'core_widgets');
+    expect(spec, isNot(matches(RegExp(r'^    path:', multiLine: true))));
+  });
+
+  test('组件测试跟随源码目录，包入口和导入检查放在 test 目录', () {
+    final misplaced = <String>[];
+    for (final file in testSources.keys) {
+      final relative = file.path.substring(tests.path.length);
+      if (!relative.endsWith('_test.dart') || relative == 'imports_test.dart') continue;
+      final slash = relative.lastIndexOf('/');
+      if (slash < 0) {
+        if (publicEntries.contains(relative.replaceFirst('_test.dart', '.dart'))) continue;
+      } else if (Directory.fromUri(coreLib.resolve(relative.substring(0, slash))).existsSync()) {
+        continue;
+      }
+      misplaced.add(relative);
+    }
+    expect(misplaced, isEmpty, reason: '请将测试移动到对应 lib/ 模块的同名 test/ 目录');
+  });
+
+  final directive = RegExp(r'^\s*(?:import|export|part)\s+[^;]+;', multiLine: true);
+  final quoted = RegExp(r'''['"]([^'"]+)['"]''');
+
+  test('测试的相对引用不能越过本包 test 目录', () {
+    for (final MapEntry(key: file, value: source) in testSources.entries) {
+      for (final line in directive.allMatches(source)) {
+        for (final match in quoted.allMatches(line[0]!)) {
+          final target = Uri.parse(match[1]!);
+          if (target.scheme.isEmpty) {
+            expect(file.resolveUri(target).path, startsWith(tests.path), reason: '$file → $target');
+          }
+        }
+      }
+    }
+  });
+
+  test('每个入口只导出所属目录的声明，子目录的 index 也不能转导其他目录', () {
+    final exports = RegExp(r'^\s*export\s+[^;]+;', multiLine: true);
+    final entries = sources.keys.where((file) => file.resolve('.') == coreLib);
+    expect(entries.map((file) => file.pathSegments.last), unorderedEquals(publicEntries));
+    for (final MapEntry(key: file, value: source) in sources.entries) {
+      final name = file.pathSegments.last;
+      final entry = file.resolve('.') == coreLib;
+      final owner = !entry
+          ? file.resolve('.')
+          : switch (name) {
+              'event.dart' => coreLib.resolve('src/events/'),
+              'style.dart' => coreLib.resolve('src/styles/'),
+              _ => coreLib.resolve('src/${name.replaceFirst('.dart', '')}/'),
+            };
+      for (final line in exports.allMatches(source)) {
+        for (final match in quoted.allMatches(line[0]!)) {
+          final target = match[1]!;
+          final reason = '$file → $target';
+          if (entry && name == 'flutter_widgets.dart') {
+            expect(target, 'package:flutter/widgets.dart', reason: reason);
+          } else {
+            expect(file.resolve(target).toString(), startsWith(owner.toString()), reason: reason);
+          }
+        }
+      }
+    }
+  });
+
+  test('独立计时基准不混入组件回归测试', () {
+    final misplaced = <String>[];
+    final timed = RegExp(r'\bStopwatch\s*\(');
+    final named = RegExp(r'(^|_)(benchmark|performance|perf_guard)_test\.dart$');
+    if (Directory('benchmark').existsSync()) misplaced.addAll(_sources('benchmark').map((file) => file.path));
+    for (final MapEntry(key: file, value: source) in testSources.entries) {
+      final filename = file.pathSegments.last;
+      if (!filename.endsWith('_test.dart')) continue;
+      if (named.hasMatch(filename) || timed.hasMatch(source)) misplaced.add(file.path);
+    }
+    expect(misplaced, isEmpty, reason: '请把独立性能测试放到 packages/benchmarks/test 下');
+  });
+
+  test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
+    const prefix = 'package:core_widgets/';
+    final iconWidget = coreLib.resolve('src/cores/icon/icon.dart');
+    final visited = <Uri>{};
+
+    // 按引用文件解析相对路径，允许内核自己的 div/icon/，同时防止通过聚合入口绕回组件。
+    void visit(Uri file) {
+      if (!visited.add(file)) return;
+      final lines = directive.allMatches(sources[file]!);
+      for (final match in lines.expand((line) => quoted.allMatches(line[0]!))) {
+        final path = match[1]!;
+        final target = path.startsWith(prefix) ? coreLib.resolve(path.substring(prefix.length)) : file.resolve(path);
+        if (target.scheme != 'file') continue;
+        visit(target);
+      }
+    }
+
+    visit(coreLib.resolve('cores.dart'));
+    final widgetDir = coreLib.resolve('src/widgets/').path;
+    expect(visited.where((file) => file.path.startsWith(widgetDir)), isEmpty);
+    expect(visited, isNot(contains(coreLib.resolve('widgets.dart'))));
+    expect(visited, contains(iconWidget));
+    visited.clear();
+    visit(coreLib.resolve('src/cores/text.dart'));
+    expect(visited, isNot(contains(iconWidget)));
+    expect(visited, isNot(contains(coreLib.resolve('src/cores/icon/loader.dart'))));
+  });
+
+  test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
+    final errors = <String>[];
+    final baseEntry = coreLib.resolve('base_widgets.dart');
+    final styleEntry = coreLib.resolve('style.dart');
+    final styles = coreLib.resolve('src/styles/').path;
+    final baseDir = coreLib.resolve('src/base_widgets/').path;
+    final baseStyles = coreLib.resolve('src/styles/base/').path;
+    final coreEntries = publicEntries.map(coreLib.resolve).toSet();
+    // 样式入口汇总了 Base 的样式，内核不能通过该入口反向依赖基础组件。
+    bool isBase(Uri file) =>
+        file == baseEntry || file == styleEntry || file.path.startsWith(baseDir) || file.path.startsWith(baseStyles);
+
+    for (final MapEntry(key: file, value: source) in sources.entries) {
+      final inBase = isBase(file);
+      final code = source.replaceAll(RegExp(r'//[^\n]*'), '');
+      if (RegExp(r'\bSelectionGlobalConfig\b').hasMatch(code)) {
+        errors.add('$file: 选区不能依赖全局配置');
+      }
+      if (!inBase && RegExp(r'\b(class|typedef)\s+(Button|Card)\b').hasMatch(code)) {
+        errors.add('$file: Button 和 Card 只在基础组件层定义');
+      }
+      for (final line in directive.allMatches(source)) {
+        for (final match in quoted.allMatches(line[0]!)) {
+          final target = Uri.parse(match[1]!);
+          if (target.scheme == 'dart') continue;
+          if (target.scheme == 'package' && target.pathSegments.first != 'core_widgets') {
+            if (target.path == 'flutter/material.dart' ||
+                target.path == 'flutter/cupertino.dart' ||
+                target.path.startsWith('flutter/src/') ||
+                target.pathSegments.first == 'url_launcher') {
+              errors.add('$file → $target');
+            }
+            continue;
+          }
+          // Base 通过公开入口使用内核；内核和 widgets 不反向依赖 Base。
+          final local = target.scheme == 'package'
+              ? coreLib.resolve(target.path.substring('core_widgets/'.length))
+              : file.resolveUri(target);
+          final allowed = file == styleEntry
+              ? local.path.startsWith(styles)
+              : inBase == isBase(local) ||
+                    inBase && coreEntries.contains(local) ||
+                    file.path.startsWith(baseStyles) && local.path.startsWith(styles);
+          if (!local.toString().startsWith(coreLib.toString()) || !allowed) errors.add('$file → $target');
+        }
+      }
+    }
+    expect(errors, isEmpty);
+  });
+
+  test('聚合入口的模块显式限定名称，组件与样式模块不重复导出同一名称', () {
+    for (final entry in ['cores.dart', 'base_widgets.dart']) {
+      final modules = RegExp(r"export '([\w/]+)/index\.dart';").allMatches(sources[coreLib.resolve(entry)]!);
+      expect(modules, isNotEmpty);
+      final names = <String>{};
+      for (final module in modules) {
+        final index = coreLib.resolve('${module[1]}/index.dart');
+        final source = sources[index]!.replaceAll(RegExp(r'//[^\n]*'), '');
+        final exports = RegExp(r'^export\s+[^;]+;', multiLine: true).allMatches(source);
+        expect(exports, isNotEmpty, reason: index.path);
+        for (final directive in exports) {
+          final show = RegExp(r'\bshow\s+([\w\s,]+);').firstMatch(directive[0]!);
+          expect(show, isNotNull, reason: index.path);
+          for (final name in show![1]!.split(',')) {
+            expect(names.add(name.trim()), isTrue, reason: '${index.path} 重复导出 ${name.trim()}');
+          }
+        }
+      }
+    }
+  });
+
+  test('基础组件统一使用过滤后的 Widget，原生重名类型显式加前缀', () {
+    final native = RegExp(r'''import\s+['"]package:flutter/widgets\.dart['"]\s+as\s+\w+\s+show\s+[\w,\s]+;''');
+    final direct = RegExp(
+      r'''^(import|export)\s+['"]package:flutter/(?:widgets\.dart|material\.dart|cupertino\.dart|src/widgets/)''',
+      multiLine: true,
+    );
+    final violations = <String>[];
+    final baseSources = [...sources.entries, ...testSources.entries].where((entry) {
+      final path = entry.key.path;
+      return path.contains('/src/base_widgets/') ||
+          path.endsWith('/base_widgets.dart') ||
+          path.endsWith('/base_widgets_test.dart') ||
+          path.startsWith(tests.resolve('support/').path);
+    });
+    for (final MapEntry(key: file, value: source) in baseSources) {
+      if (direct.hasMatch(source.replaceAll(native, ''))) violations.add(file.path);
+    }
+    expect(violations, isEmpty);
+  });
+}

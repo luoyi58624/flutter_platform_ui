@@ -1,7 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:base_ui/base_ui.dart';
+import 'package:core_widgets/base_widgets.dart' show ContextMenu;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import 'layout/index.dart';
 import 'windows/index.dart';
@@ -27,7 +32,7 @@ class Win10System extends StatefulWidget {
 }
 
 class _Win10SystemState extends State<Win10System> {
-  final _selection = ElBoxSelectionController();
+  final _selection = BoxSelectionController();
   final _desktopKey = GlobalKey();
   final _apps = _Programs();
   WinWindowController get _windows => _apps.windows;
@@ -52,22 +57,22 @@ class _Win10SystemState extends State<Win10System> {
     }
   }
 
-  Widget _tile(_Entry entry) => ElBoxSelectable(
+  Widget _tile(_Entry entry) => BoxSelectable(
     value: entry,
-    selectedStyle: const ElStyle(
+    selectedStyle: const Style(
       bgColor: Color(0x6062b2eb),
-      border: ElBorder.all(borderColor: Color(0x99cdeaff)),
+      border: Border.all(borderColor: Color(0x99cdeaff)),
     ),
-    style: const ElStyle(width: 74, border: ElBorder.all(borderColor: Color(0x00000000))),
-    child: ElView(
+    style: const Style(width: 74, border: Border.all(borderColor: Color(0x00000000))),
+    child: Div(
       key: ValueKey('desktop-${entry.name}'),
-      style: const ElStyle(
+      style: const Style(
         width: '100%',
         padding: EdgeInsets.only(top: 3, bottom: 2),
-        onHover: ElStyle(bgColor: Color(0x27bfe3ff)),
-        onFocusVisible: ElStyle(bgColor: Color(0x44bfe3ff)),
+        onHover: Style(bgColor: Color(0x27bfe3ff)),
+        onFocusVisible: Style(bgColor: Color(0x44bfe3ff)),
       ),
-      event: ElEvent(
+      event: Event(
         onTap: (e) {
           if (e.keyEvent != null) _open(entry);
         },
@@ -84,7 +89,7 @@ class _Win10SystemState extends State<Win10System> {
                 const Positioned(
                   bottom: 0,
                   left: 0,
-                  child: ElIcon.svg(
+                  child: Icon.svg(
                     '<svg viewBox="0 0 12 12"><rect fill="white" width="12" height="12"/>'
                     '<path fill="#2867ac" d="M2 11Q1 4 6 4V1l5 5-5 4V7Q3 7 2 11Z"/></svg>',
                     size: 12,
@@ -92,8 +97,8 @@ class _Win10SystemState extends State<Win10System> {
                 ),
             ],
           ),
-          ElView(
-            style: const ElStyle(
+          Div(
+            style: const Style(
               width: '100%',
               maxLines: 2,
               textOverflow: TextOverflow.ellipsis,
@@ -118,7 +123,7 @@ class _Win10SystemState extends State<Win10System> {
     builder: (context, preferences, _) => Win10Layout(
       wallpaper: preferences.wallpaper ? const AssetImage('assets/desktop.jpg') : null,
       desktop: widget.wrapDesktop(
-        ElBoxSelection(
+        BoxSelection(
           key: _desktopKey,
           controller: _selection,
           selectionColor: const Color(0x330078d7),
