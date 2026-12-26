@@ -1,0 +1,21 @@
+{
+  "chrome": "159.0.8154.112",
+  "platform": "Windows x64 headless",
+  "leaves": 100,
+  "identicalRuns": 3,
+  "traceCategories": ["blink.user_timing", "devtools.timeline"],
+  "cases": [
+    {"name":"direct-none","changed":0,"observed":null,"value":"blue","resolve":[101],"layoutOrPaint":0},
+    {"name":"relay-none","changed":0,"observed":null,"value":"blue","resolve":[2],"layoutOrPaint":0},
+    {"name":"relay-unrelated","changed":0,"observed":null,"value":"blue","resolve":[102],"layoutOrPaint":0},
+    {"name":"relay-one","changed":1,"observed":null,"value":"blue","resolve":[102],"layoutOrPaint":0},
+    {"name":"relay-all","changed":100,"observed":null,"value":"blue","resolve":[102],"layoutOrPaint":0},
+    {"name":"relay-multi","changed":100,"observed":null,"value":"blue","resolve":[102],"layoutOrPaint":0},
+    {"name":"relay-shield","changed":0,"observed":null,"value":"green","resolve":[102],"layoutOrPaint":0},
+    {"name":"relay-uncover","changed":100,"observed":null,"value":"red","resolve":[101],"layoutOrPaint":0},
+    {"name":"relay-equal","changed":0,"observed":null,"value":"red","resolve":[],"layoutOrPaint":0},
+    {"name":"relay-local","changed":0,"observed":null,"value":"rgb(0, 0, 0)","resolve":[1],"layoutOrPaint":0},
+    {"name":"relay-revert","changed":0,"observed":null,"value":"red","resolve":[1],"layoutOrPaint":0},
+    {"name":"relay-readback","changed":0,"observed":true,"value":"red","resolve":[102,102],"layoutOrPaint":0}
+  ]
+}

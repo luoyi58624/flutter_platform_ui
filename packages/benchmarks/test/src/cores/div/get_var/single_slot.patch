@@ -1,0 +1,130 @@
+diff --git a/packages/core_widgets/lib/src/cores/div/style/dependency_scope.dart b/packages/core_widgets/lib/src/cores/div/style/dependency_scope.dart
+index 1805622..8666102 100644
+--- a/packages/core_widgets/lib/src/cores/div/style/dependency_scope.dart
++++ b/packages/core_widgets/lib/src/cores/div/style/dependency_scope.dart
+@@ -48,19 +48,28 @@ class _DependencyElement extends InheritedElement {
+       if (getDependencies(dependent) == null) super.updateDependencies(dependent, aspect);
+       return;
+     }
+-    final sources = getDependencies(dependent) as Set<BuildDependencySource>? ?? <BuildDependencySource>{};
+-    sources.add(aspect);
+-    setDependencies(dependent, sources);
++    // 常见的单源直接存引用，混读文字、变量等不同源时再升级为集合。
++    final sources = getDependencies(dependent);
++    if (sources == null) {
++      setDependencies(dependent, aspect);
++    } else if (sources is BuildDependencySource) {
++      if (sources != aspect) setDependencies(dependent, <BuildDependencySource>{sources, aspect});
++    } else {
++      (sources as Set<BuildDependencySource>).add(aspect);
++    }
+   }
+
+   @override
+   void removeDependent(Element dependent) {
+-    final sources = getDependencies(dependent) as Set<BuildDependencySource>?;
++    final sources = getDependencies(dependent);
+     super.removeDependent(dependent);
+     (widget as StyleDependencyScope).host.removeStateBuildDependent(dependent);
+-    if (sources == null) return;
+-    for (final source in sources) {
+-      source.removeBuildDependent(dependent);
++    if (sources is BuildDependencySource) {
++      sources.removeBuildDependent(dependent);
++    } else if (sources is Set<BuildDependencySource>) {
++      for (final source in sources) {
++        source.removeBuildDependent(dependent);
++      }
+     }
+   }
+ }
+diff --git a/packages/core_widgets/lib/src/cores/div/style/state/vars_dependents.dart b/packages/core_widgets/lib/src/cores/div/style/state/vars_dependents.dart
+index 9889eac..b480ab6 100644
+--- a/packages/core_widgets/lib/src/cores/div/style/state/vars_dependents.dart
++++ b/packages/core_widgets/lib/src/cores/div/style/state/vars_dependents.dart
+@@ -14,7 +14,7 @@ class VarsBuildDependents implements BuildDependencySource {
+   VarsBuildDependents(this._vars);
+
+   /// Element → 当前订阅的变量键；只有本源通知重建时才开始重新收集。
+-  final Map<Element, Set<Object>> _dependents = <Element, Set<Object>>{};
++  final Map<Element, _VarKeys> _dependents = {};
+
+   /// 最近一次提交的变量表。
+   Map<Object, Object> _vars;
+@@ -33,7 +33,7 @@ class VarsBuildDependents implements BuildDependencySource {
+     var aspects = _dependents[reader];
+     if (aspects == null) {
+       StyleDependencyScope.dependOnBuildSource(reader, this);
+-      _dependents[reader] = aspects = HashSet<Object>();
++      _dependents[reader] = aspects = _VarKeys();
+     }
+     aspects.add(aspect);
+   }
+@@ -66,13 +66,13 @@ class VarsBuildDependents implements BuildDependencySource {
+         }
+       } else {
+         final pending = _pending ??= _scheduleFlush();
+-        pending.putIfAbsent(element, () => {for (final aspect in aspects) aspect: previous[aspect]});
++        pending.putIfAbsent(element, () => aspects.snapshot(previous));
+       }
+     });
+     dead?.forEach(removeBuildDependent);
+   }
+
+-  void _requestBuild(Element reader, Set<Object> aspects) {
++  void _requestBuild(Element reader, _VarKeys aspects) {
+     // 仅在实际通知重建前清本源足迹，随后读取重新登记；已 dirty 的读者同样有待执行构建。
+     // 不依赖 dirty 判断构建阶段，LayoutBuilder 由自身 markNeedsBuild 安排布局构建。
+     // 外部原因触发的构建不可观测，弃用键首次变化允许多一次校准，之后不再保留。
+@@ -103,10 +103,49 @@ class VarsBuildDependents implements BuildDependencySource {
+   }
+
+   /// 直接按键比较新旧值，不解析键名或变量别名。
+-  static bool _aspectsChanged(Map<Object, Object?> old, Map<Object, Object> next, Set<Object> dependencies) {
+-    for (final key in dependencies) {
++  static bool _aspectsChanged(Map<Object, Object?> old, Map<Object, Object> next, _VarKeys dependencies) {
++    final one = dependencies.single;
++    if (one != null) return !$ElGenUtil.typedValueEquals(old[one], next[one]);
++    final keys = dependencies.many;
++    if (keys == null) return false;
++    for (final key in keys) {
+       if (!$ElGenUtil.typedValueEquals(old[key], next[key])) return true;
+     }
+     return false;
+   }
+ }
++
++/// 区分空、单键、多键三种状态，不能用 Set 类型区分：变量键本身可以是 Set。
++final class _VarKeys {
++  Object? single;
++  Set<Object>? many;
++
++  void add(Object key) {
++    final keys = many;
++    if (keys != null) {
++      keys.add(key);
++      return;
++    }
++    final old = single;
++    if (old == null) {
++      single = key;
++    } else if (old != key) {
++      many = HashSet<Object>()
++        ..add(old)
++        ..add(key);
++      single = null;
++    }
++  }
++
++  void clear() {
++    single = null;
++    many?.clear();
++  }
++
++  /// 延期派发仍要保留所有键的初始基线，包含缺失值。
++  Map<Object, Object?> snapshot(Map<Object, Object> vars) {
++    final key = single;
++    if (key != null) return {key: vars[key]};
++    return {for (final k in many!) k: vars[k]};
++  }
++}

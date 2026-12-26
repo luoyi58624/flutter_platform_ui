@@ -1,0 +1,65 @@
+# Flutter Platform UI 性能基准
+
+这是独立的 Flutter 测试包，工作区内只依赖 `core_widgets`。性能测试放在这里，普通功能、缓存语义和资源生命周期等回归测试跟随各自源码。
+
+## 运行
+
+在仓库根目录打开一个新的 PowerShell，执行：
+
+```powershell
+cd packages/benchmarks
+flutter pub get
+dart analyze .
+flutter test --no-pub --concurrency=1 -r expanded
+```
+
+这样会串行执行所有测试文件的默认场景。计时使用真实 Widget 和 RenderObject，构建数、布局数、标记次数等可重复的工作量作为断言；不要用 Debug/JIT 单次墙钟时间作为设备帧率或 CI 门槛。
+
+| 场景 | 测试入口 |
+|---|---|
+| Flutter 官方与 Div：点击、拖动、双指、原始指针、鼠标与触控板调度 | [dispatch_test.dart](test/src/cores/div/event/dispatch_test.dart) · [耗时与复现](test/src/cores/div/event/README.md) |
+| Div 变量读取、更新、挂载、堆增量 | [div_get_var_test.dart](test/src/cores/div/get_var/div_get_var_test.dart) · [与 Flutter 官方 API 的重复读取对照](test/src/cores/div/get_var/READS.md) |
+| Div 虚拟列表首屏与滚入新行（默认 13 键，`VAR_WIDTH` 可改为 30、50） | [virtual_mount_test.dart](test/src/cores/div/get_var/virtual_mount_test.dart) · [业务规模、单键覆盖与实测](test/src/cores/div/get_var/VIRTUAL_MOUNT.md) |
+| Div 多宿主变量传播、局部覆盖与堆增量 | [propagation_test.dart](test/src/cores/div/get_var/propagation_test.dart) · [优化对照与复现](test/src/cores/div/get_var/PROPAGATION.md) |
+| Div 与 InheritedWidget、InheritedModel 同树对照 | [injection_test.dart](test/src/cores/div/get_var/injection_test.dart) |
+| Div 批量挂载分配、空视图基线 | [mount_allocation_test.dart](test/src/cores/div/mount_allocation_test.dart) |
+| 最小 Div 首挂、官方空盒对照、分阶段堆直方图 | [first_mount_test.dart](test/src/cores/div/first_mount/first_mount_test.dart) · [测量报告、原型与复现命令](test/src/cores/div/first_mount/README.md) |
+| 样式首挂级联与深链传播 | [cascade_work_test.dart](test/src/cores/div/style/cascade/cascade_work_test.dart) |
+| 连续换字与选区覆盖层绘制 | [text_work_test.dart](test/src/cores/div/text/text_work_test.dart) |
+| 列表、网格 builder 与原生 Sliver 对照 | [builder_performance_test.dart](test/src/cores/scroll/sliver/internal/builder_performance_test.dart) |
+| 长文选区查找、聚合、范围通知 | [perf_guard_test.dart](test/src/cores/selection/docs/perf_guard_test.dart) |
+| Windows 跨行拖选绘制次数 | [overlay_contract_test.dart](test/src/cores/selection/core/overlay_contract_test.dart) |
+
+## 单独运行
+
+默认套件不会穷举参数组合，也不开 VM Service。getVar 各入口共用环境变量，但可选值不同；指定参数时只跑对应文件。以下命令均在本包目录执行。
+
+```powershell
+# 只测滚动
+flutter test --no-pub --concurrency=1 -r expanded test/src/cores/scroll
+
+# 100 个组件 × 每人读取 10 个键，先计时，再独立启动 VM Service 测堆
+$oldCase, $oldN, $oldMode = $env:VAR_CASE, $env:VAR_N, $env:VAR_MODE
+try {
+  $env:VAR_N = '100'
+  $env:VAR_MODE = 'default'
+  $env:VAR_CASE = 'matrix'
+  flutter test --no-pub --concurrency=1 -r expanded test/src/cores/div/get_var/div_get_var_test.dart
+  $env:VAR_CASE = 'heapMatrix'
+  flutter test --no-pub --concurrency=1 -r expanded --enable-vmservice test/src/cores/div/get_var/div_get_var_test.dart
+} finally {
+  $env:VAR_CASE, $env:VAR_N, $env:VAR_MODE = $oldCase, $oldN, $oldMode
+}
+```
+
+[现行索引与官方注入对照](test/src/cores/div/get_var/INDEX.md) · [分组记录](test/src/cores/div/get_var/index_results.jsonl) · [历史基线及其他参数](test/src/cores/div/get_var/README.md)
+
+## 浏览器对照（手动）
+
+[CSS 变量离线探针](test/src/cores/div/get_var/browser/probe.html)用 100 个叶子对照样式解析次数与实际背景变化数，不由 `flutter test` 启动。见[源码分析与复现命令](../../docs/plans/div-css-var/README.md)、[Chrome 结果](test/src/cores/div/get_var/browser/summary.json)和 [Trace 解析器](test/src/cores/div/get_var/browser/read_trace.ps1)。浏览器解析计数与 Flutter 构建次数不是同一个指标。
+
+## 新增基准
+
+- 测试文件按被测模块放在 `test/src/...`，结尾用 `_test.dart`。同一模块需要多份入口和数据时可再建一层场景目录，例如 `div/get_var/`。
+- 优先通过被测包的公开入口搭建场景。跨包测试探针和宿主通过 [test/support](test/support/) 复用，不直接导入其他包的 `lib/src`，也不要导入其他测试文件的 `main`。
+- 预热、计时、断言分开；对照组保持输入、组件规模和缓存条件一致。堆采样与计时分进程执行，报告中注明环境、样本量和局限。

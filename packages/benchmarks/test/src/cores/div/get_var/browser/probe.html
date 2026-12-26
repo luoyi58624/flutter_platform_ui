@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>CSS custom property propagation probe</title>
+<body>
+<script>
+'use strict';
+// 离线诊断：每组使用独立的 DOM。只标记写入至强制样式读取的区间，不计初始挂载和结果核对。
+CSS.registerProperty({ name: '--local', syntax: '<color>', inherits: false, initialValue: 'black' });
+const rows = [];
+const gradient = offset => 'linear-gradient(' +
+  Array.from({length: 10}, (_, i) => 'var(--k' + (offset + i) + ')').join(',') + ')';
+
+function sample(name, hits, {direct = false, noVars = false, shield = false, mode = 'set'} = {}) {
+  const host = document.createElement('div');
+  const layer = direct ? host : host.appendChild(document.createElement('div'));
+  const key = mode === 'local' ? '--local' : '--k0';
+  for (let i = 0; i <= 10; i++) host.style.setProperty('--k' + i, 'red');
+  if (mode === 'local') host.style.setProperty(key, 'red');
+  if (shield) layer.style.setProperty(key, 'green');
+  const leaves = Array.from({length: 100}, (_, i) => {
+    const leaf = layer.appendChild(document.createElement('div'));
+    if (!noVars) {
+      leaf.style.backgroundImage = mode === 'local'
+        ? 'linear-gradient(var(--local), red)'
+        : gradient(i < hits ? 0 : 1);
+    }
+    return leaf;
+  });
+  document.body.appendChild(host);
+  const read = leaf => getComputedStyle(leaf).backgroundImage;
+  const before = leaves.map(read);
+  if (!noVars && before.includes('none')) throw new Error('Invalid input in ' + name);
+  let observed = null;
+  performance.mark(name + ':start');
+  if (mode === 'uncover') layer.style.removeProperty(key);
+  else host.style.setProperty(key, mode === 'equal' ? 'red' : 'blue');
+  if (mode === 'readback') observed = read(leaves[0]) !== before[0];
+  if (mode === 'readback' || mode === 'revert') host.style.setProperty(key, 'red');
+  if (mode === 'multi') host.style.setProperty('--k1', 'blue');
+  const value = getComputedStyle(leaves[0]).getPropertyValue(key).trim();
+  performance.mark(name + ':end');
+  const changed = leaves.filter((leaf, i) => read(leaf) !== before[i]).length;
+  const expected = mode === 'uncover' ? hits :
+    (shield || ['revert', 'readback', 'equal'].includes(mode) ? 0 : hits);
+  const expectedValue = mode === 'local' ? 'rgb(0, 0, 0)' :
+    ['uncover', 'equal', 'readback', 'revert'].includes(mode) ? 'red' : shield ? 'green' : 'blue';
+  if (value !== expectedValue || changed !== expected || observed === false) throw new Error('Mismatch: ' + name);
+  rows.push({name, changed, observed, value});
+  host.remove();
+}
+
+sample('direct-none', 0, {direct: true, noVars: true});
+sample('relay-none', 0, {noVars: true});
+sample('relay-unrelated', 0);
+sample('relay-one', 1);
+sample('relay-all', 100);
+sample('relay-multi', 100, {mode: 'multi'});
+sample('relay-shield', 100, {shield: true});
+sample('relay-uncover', 100, {shield: true, mode: 'uncover'});
+sample('relay-equal', 100, {mode: 'equal'});
+sample('relay-local', 0, {mode: 'local'});
+sample('relay-revert', 100, {mode: 'revert'});
+sample('relay-readback', 100, {mode: 'readback'});
+// 同一元素上的别名先计算再继承。缺失/循环可用回退，但合法令牌替换后不合目标类型不会改用回退。
+const parent = document.body.appendChild(document.createElement('div'));
+const child = parent.appendChild(document.createElement('div'));
+parent.style.cssText = '--base:red;--alias:var(--base);--a:var(--b);--b:var(--a);--length:12px';
+child.style.cssText = '--base:blue;--fallback:var(--absent,green);--loop:var(--a,pink);background-color:var(--length,red)';
+const css = getComputedStyle(child);
+for (const [key, expected] of [['--alias', 'red'], ['--fallback', 'green'], ['--loop', 'pink'],
+                               ['background-color', 'rgba(0, 0, 0, 0)']]) {
+  if (css.getPropertyValue(key).trim() !== expected) throw new Error('Mismatch: ' + key);
+}
+document.body.textContent = JSON.stringify(rows);
+</script>
