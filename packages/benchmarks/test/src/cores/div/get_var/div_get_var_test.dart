@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'heap.dart';
+import 'injection_fixture.dart';
 
 void main() {
   // 不用 dart-define：切规模、顺序时复用同一份 Flutter 测试编译缓存。
@@ -57,6 +58,7 @@ enum _Load {
   cold,
   sparse,
   hot,
+  reads,
   repeat,
   wideCold,
   wideHot,
@@ -71,21 +73,7 @@ enum _Load {
 /// 固定 13 个 Symbol 键。默认只切换首键；matrixAll 同时切换前 10 键。
 class _Tree {
   static const matrixWidth = 10;
-  static const keys = [
-    #textColor,
-    #dividerColor,
-    #iconColor,
-    #bgColor,
-    #cardColor,
-    #white,
-    #black,
-    #primary,
-    #secondary,
-    #success,
-    #info,
-    #warning,
-    #error,
-  ];
+  static const keys = VarPalette.keys;
 
   static Style style(int value, {int changed = 1}) =>
       Style(vars: {for (var i = 0; i < keys.length; i++) keys[i]: i < changed ? value : 0});
@@ -124,6 +112,11 @@ class _Reader extends StatelessWidget {
         case _Load.hot || _Load.cold || _Load.sparse:
           final hot = load == _Load.hot || (load == _Load.sparse && index % 100 == 0);
           work.sum += style.getVar<int>(hot ? #textColor : #dividerColor)!;
+        case _Load.reads:
+          // 计时前让三种订阅源拥有同一批读者，不把首次登记算进重读。
+          work.sum += style.getVar<int>(#textColor)!;
+          work.sum += context.dependOnInheritedWidgetOfExactType<VarTable>()!.vars[#textColor]!;
+          work.sum += InheritedModel.inheritFrom<VarModel>(context, aspect: #textColor)!.vars[#textColor]!;
         case _Load.missing:
           work.sum += style.getVar<int>(#baseWidgetsMenuBackIcon) ?? 0;
         case _Load.distinct:
@@ -342,18 +335,27 @@ class _Benchmark {
     }
   }
 
-  /// 单个已订阅读者的重复查询；用校验和消费结果，不把循环等同于首次订阅。
+  /// 同一读者重复读取同一个值。官方路径也查表取到 int，不能只计找到祖先的时间。
   Future<void> reads(bool reverse) async {
-    await tester.pumpWidget(_Tree.root(first, _children(_Load.hot)));
-    _check(count, count);
+    final palette = VarPalette(1);
+    final vars = palette.vars;
+    final child = VarTable(vars, child: VarModel(vars, child: _children(_Load.reads)));
+    await tester.pumpWidget(_Tree.root(palette.style, child));
+    _check(count, 3 * count);
     final context = tester.element(find.byType(_Reader).first);
     final cached = Div.of(context);
-    final vars = first.vars!;
     final cases = <String, int Function()>{
-      'map': () => vars[#textColor] as int,
+      'map': () => vars[#textColor]!,
+      // 只查找，不登记依赖。getElement 还需要从 Element 取回具体 Widget。
+      'getElement': () =>
+          (context.getElementForInheritedWidgetOfExactType<VarTable>()!.widget as VarTable).vars[#textColor]!,
+      'getWidget': () => context.getInheritedWidgetOfExactType<VarTable>()!.vars[#textColor]!,
+      // 每次经官方 API 读取，分别订阅整表和单键。
+      'depend': () => context.dependOnInheritedWidgetOfExactType<VarTable>()!.vars[#textColor]!,
+      'model': () => InheritedModel.inheritFrom<VarModel>(context, aspect: #textColor)!.vars[#textColor]!,
       'cached': () => cached.getVar<int>(#textColor)!,
       'of': () => Div.of(context).getVar<int>(#textColor)!,
-      'missing': () => cached.getVar<int>(#absent) ?? 1,
+      'missing': () => cached.getVar<int>(#absent) == null ? 1 : 0,
     };
     final samples = {for (final key in cases.keys) key: <int>[]};
     const batch = 10000;

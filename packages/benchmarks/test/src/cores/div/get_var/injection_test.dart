@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:core_widgets/cores.dart' show Div, Style;
-import 'package:flutter/foundation.dart' show debugPrintSynchronously, mapEquals;
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'heap.dart';
+import 'injection_fixture.dart';
 
 void main() {
   final env = Platform.environment;
@@ -41,58 +42,6 @@ enum _Mode { div, widget, model }
 
 enum _Load { none, cold, sparse, hot, tiles }
 
-/// 三种方案共用同一份 13 键输入；只改首键。表和 Style 在计时前创建。
-class _Palette {
-  _Palette(int value) : vars = {for (final key in keys) key: key == #textColor ? value : 0};
-
-  static const keys = [
-    #textColor,
-    #dividerColor,
-    #iconColor,
-    #bgColor,
-    #cardColor,
-    #white,
-    #black,
-    #primary,
-    #secondary,
-    #success,
-    #info,
-    #warning,
-    #error,
-  ];
-
-  final Map<Object, int> vars;
-  late final style = Style(vars: vars);
-}
-
-/// 整表只登记一次，每次构建从同一份表读取十个键；整表变化会唤醒全部订阅者。
-class _Table extends InheritedWidget {
-  const _Table(this.vars, {required super.child});
-
-  final Map<Object, int> vars;
-
-  @override
-  bool updateShouldNotify(_Table oldWidget) => !mapEquals(oldWidget.vars, vars);
-}
-
-/// 官方按 aspect 订阅的对照，不额外实现倒排缓存或提前将变化键告诉读者。
-class _Model extends InheritedModel<Object> {
-  const _Model(this.vars, {required super.child});
-
-  final Map<Object, int> vars;
-
-  @override
-  bool updateShouldNotify(_Model oldWidget) => !mapEquals(oldWidget.vars, vars);
-
-  @override
-  bool updateShouldNotifyDependent(_Model oldWidget, Set<Object> dependencies) {
-    for (final key in dependencies) {
-      if (oldWidget.vars[key] != vars[key]) return true;
-    }
-    return false;
-  }
-}
-
 class _Reader extends StatelessWidget {
   const _Reader(this.bench, this.index, this.load);
 
@@ -108,17 +57,17 @@ class _Reader extends StatelessWidget {
       case _Mode.div:
         final scope = Div.of(context);
         for (var i = start; i < end; i++) {
-          sum += scope.getVar<int>(_Palette.keys[i])!;
+          sum += scope.getVar<int>(VarPalette.keys[i])!;
         }
       case _Mode.widget:
-        final vars = context.dependOnInheritedWidgetOfExactType<_Table>()!.vars;
+        final vars = context.dependOnInheritedWidgetOfExactType<VarTable>()!.vars;
         for (var i = start; i < end; i++) {
-          sum += vars[_Palette.keys[i]]!;
+          sum += vars[VarPalette.keys[i]]!;
         }
       case _Mode.model:
         for (var i = start; i < end; i++) {
-          final key = _Palette.keys[i];
-          sum += InheritedModel.inheritFrom<_Model>(context, aspect: key)!.vars[key]!;
+          final key = VarPalette.keys[i];
+          sum += InheritedModel.inheritFrom<VarModel>(context, aspect: key)!.vars[key]!;
         }
     }
     return sum;
@@ -158,20 +107,20 @@ class _Benchmark {
   final WidgetTester tester;
   final _Mode mode;
   final int count;
-  final first = _Palette(1);
-  final second = _Palette(2);
+  final first = VarPalette(1);
+  final second = VarPalette(2);
   static const light = Color(0xffeeeeee), dark = Color(0xff303438);
   static const empty = SizedBox.shrink();
   List<WeakReference<Element>?>? readers;
   int builds = 0;
   int sum = 0;
 
-  Widget _root(_Palette palette, Widget child) => Directionality(
+  Widget _root(VarPalette palette, Widget child) => Directionality(
     textDirection: TextDirection.ltr,
     child: switch (mode) {
       _Mode.div => Div(style: palette.style, child: child),
-      _Mode.widget => _Table(palette.vars, child: child),
-      _Mode.model => _Model(palette.vars, child: child),
+      _Mode.widget => VarTable(palette.vars, child: child),
+      _Mode.model => VarModel(palette.vars, child: child),
     },
   );
 
