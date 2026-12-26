@@ -64,6 +64,6 @@ export 'text/painter.dart' show TextPainter;
 // 渲染对象、观察接口与已解析的样式
 export 'render/div.dart' show RenderDiv;
 export 'render/observer.dart' show DivRenderObserver, DivStyleBinding;
-export '../../styles/style/resolved.dart' show ResolvedBox, ResolvedStyle, InheritedBox, InheritedText;
+export '../../styles/style/resolved.dart' show ResolvedBox, ResolvedStyle, InheritedBox;
 export 'style/resolved/inherited_vars.dart' show InheritedVars;
 export 'render/box_painter.dart' show DivBorderPainter;

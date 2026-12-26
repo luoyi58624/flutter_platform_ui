@@ -22,17 +22,15 @@ class StyleResolver {
     final builder = ResolvedStyleBuilder.fromParent(parent);
     void apply(Style style) {
       builder.mergeVars(style.vars);
-      for (final entry in StyleSpec.of(style).values.entries) {
-        FieldSpecs.of(entry.key).write(builder, entry.value);
+      for (final (field, value) in StyleSpec.of(style).declarations) {
+        FieldSpecs.of(field).write(builder, value);
       }
     }
 
     if (style != null) {
       apply(style);
-      if ((state & StyleSpec.variantStatesMaskOf(style)) != 0) {
-        for (final variant in StyleSpec.activeVariantsOf(style, state)) {
-          apply(variant);
-        }
+      for (final variant in StyleSpec.activeVariantsOf(style, state)) {
+        apply(variant);
       }
     }
     if (previousVars != null) builder.stabilizeVars(previousVars);

@@ -11,7 +11,7 @@
 | `selection.dart` | 文档选区参与者、范围与边界查询、文本快照、端点几何、选中绘制和缓存 |
 | `binding.dart` | 文本环境监听与行内 Widget 的 Element 绑定 |
 | `painter.dart` | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
-| `style_adapter.dart` | 文本样式转换、Span 样式合并及与编辑器共用的选中覆盖层样式 |
+| `style_adapter.dart` | Span 样式合并及与编辑器共用的选中覆盖层样式 |
 
 ## 行内组件
 
@@ -81,7 +81,7 @@ void main() {
 配置键未变时，dry layout 与固有尺寸直接复制正式排版器已解析的文本，不再重新合并样式。
 
 绘制时，引擎管理溢出裁剪、渐隐与真实行内 Widget；适配对象在该裁剪范围内
-通过 `paintWithSelection` 绘制文本、选区背景和选中覆盖层，渐变文字经由其单层绘制回调实现。
+通过 `paintWithSelection` 绘制文本、选区背景和选中覆盖层。
 选择手势、自动滚动、句柄和菜单仍由 [选区模块](../../selection/README.md) 的公共运行时负责。
 
 选区背景使用直角色带，背景色与选中文字色读取继承后的 `Style.onSelection`。

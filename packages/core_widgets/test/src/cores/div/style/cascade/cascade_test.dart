@@ -3,6 +3,7 @@ import 'package:core_widgets/src/cores/div/style/cascade/spec.dart';
 import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
 import 'package:core_widgets/src/cores/div/style/resolved/builder.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/painting.dart' show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';
@@ -611,9 +612,9 @@ void main() {
         expect(divs, hasLength(2));
         final outer = divs.first;
         final inner = divs.last;
-        expect(outer.committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
+        expect(outer.committedResolvedStyle.textStyle.color, const Color(0xFFFF0000));
         expect(
-          inner.committedResolvedStyle.inheritedText.color,
+          inner.committedResolvedStyle.textStyle.color,
           const Color(0xFFFF0000),
           reason: 'inner 未声明 color → attach 时反查父，拿到父 color',
         );
@@ -635,11 +636,11 @@ void main() {
         final divs = allRenderDivs(tester);
         expect(divs, hasLength(2));
         expect(
-          divs.last.committedResolvedStyle.inheritedText.color,
+          divs.last.committedResolvedStyle.textStyle.color,
           const Color(0xFFFF0000),
           reason: '穿过非 RenderDiv 中间节点，attach 反查父链不中断',
         );
-        expect(divs.last.committedResolvedStyle.inheritedText.fontSize, 18);
+        expect(divs.last.committedResolvedStyle.textStyle.fontSize, 18);
       });
 
       testWidgets('子显式 color：截断祖先 color', (tester) async {
@@ -656,7 +657,7 @@ void main() {
         );
 
         final divs = allRenderDivs(tester);
-        expect(divs.last.committedResolvedStyle.inheritedText.color, const Color(0xFF00FF00));
+        expect(divs.last.committedResolvedStyle.textStyle.color, const Color(0xFF00FF00));
       });
 
       testWidgets('多继承字段同时下传', (tester) async {
@@ -676,7 +677,7 @@ void main() {
         );
 
         final inner = allRenderDivs(tester).last;
-        final text = inner.committedResolvedStyle.inheritedText;
+        final text = inner.committedResolvedStyle.textStyle;
         expect(text.color, const Color(0xFFFF0000));
         expect(text.fontSize, 22);
         expect(text.fontWeight, FontWeight.w700);
@@ -684,7 +685,7 @@ void main() {
         expect(text.letterSpacing, 1.5);
       });
 
-      testWidgets('父 inheritedText group 内的非继承字段不会下传', (tester) async {
+      testWidgets('父节点的局部装饰和排版不会下传', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
             home: Div(
@@ -702,17 +703,18 @@ void main() {
           ),
         );
 
-        final text = allRenderDivs(tester).last.committedResolvedStyle.inheritedText;
+        final child = allRenderDivs(tester).last.committedResolvedStyle;
+        final text = child.textStyle;
         expect(text.color, const Color(0xFFFF0000));
         expect(text.fontSize, 22);
-        expect(text.textDecorationLine, isNull);
-        expect(text.textBackgroundColor, isNull);
-        expect(text.softWrap, isNull);
-        expect(text.textOverflow, isNull);
-        expect(text.maxLines, isNull);
+        expect(child.textDecorationLine, isNull);
+        expect(child.textBackgroundColor, isNull);
+        expect(child.softWrap, isNull);
+        expect(child.textOverflow, isNull);
+        expect(child.maxLines, isNull);
       });
 
-      testWidgets('inheritedText 在父子之间 identical 共享（性能不变量）', (tester) async {
+      testWidgets('textStyle 在父子之间 identical 共享（性能不变量）', (tester) async {
         await tester.pumpWidget(
           const ElTestApp(
             home: Div(
@@ -723,13 +725,9 @@ void main() {
         );
 
         final divs = allRenderDivs(tester);
-        final outerText = divs.first.committedResolvedStyle.inheritedText;
-        final innerText = divs.last.committedResolvedStyle.inheritedText;
-        expect(
-          identical(outerText, innerText),
-          isTrue,
-          reason: '子未写入 inheritedText 字段 → 整组应 identical 共享父引用（plan §16）',
-        );
+        final outerText = divs.first.committedResolvedStyle.textStyle;
+        final innerText = divs.last.committedResolvedStyle.textStyle;
+        expect(identical(outerText, innerText), isTrue, reason: '子未写入 textStyle 字段 → 整组应 identical 共享父引用（plan §16）');
       });
     });
 
@@ -756,7 +754,7 @@ void main() {
 
         final inner = allRenderDivs(tester).last;
         expect(
-          inner.committedResolvedStyle.inheritedText.color,
+          inner.committedResolvedStyle.textStyle.color,
           const Color(0xFF0000FF),
           reason: '父 cascade 后 propagator 把新值推给子，子重 cascade 拿到新 color',
         );
@@ -790,7 +788,7 @@ void main() {
 
         final inner = allRenderDivs(tester).last;
         expect(
-          inner.committedResolvedStyle.inheritedText.color,
+          inner.committedResolvedStyle.textStyle.color,
           const Color(0xFF00FF00),
           reason: '子显式声明 color → propagator 截断该字段',
         );
@@ -815,14 +813,14 @@ void main() {
 
         final inner = allRenderDivs(tester).last;
         expect(
-          inner.committedResolvedStyle.inheritedText.color,
+          inner.committedResolvedStyle.textStyle.color,
           const Color(0xFF0000FF),
           reason: '父 hover 切 color → propagator 通知子拿父最新 color',
         );
 
         outer.setHover(false);
         await tester.pump();
-        expect(inner.committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
+        expect(inner.committedResolvedStyle.textStyle.color, const Color(0xFFFF0000));
       });
 
       testWidgets('深层传播使用直接父节点最新 resolved style', (tester) async {
@@ -839,8 +837,8 @@ void main() {
         );
 
         var divs = allRenderDivs(tester);
-        expect(divs[2].committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
-        expect(divs[2].committedResolvedStyle.inheritedText.fontSize, 20);
+        expect(divs[2].committedResolvedStyle.textStyle.color, const Color(0xFFFF0000));
+        expect(divs[2].committedResolvedStyle.textStyle.fontSize, 20);
 
         await tester.pumpWidget(
           const ElTestApp(
@@ -856,9 +854,9 @@ void main() {
         await tester.pump();
 
         divs = allRenderDivs(tester);
-        expect(divs[2].committedResolvedStyle.inheritedText.color, const Color(0xFF0000FF));
+        expect(divs[2].committedResolvedStyle.textStyle.color, const Color(0xFF0000FF));
         expect(
-          divs[2].committedResolvedStyle.inheritedText.fontSize,
+          divs[2].committedResolvedStyle.textStyle.fontSize,
           20,
           reason: 'leaf 应继承直接父节点的新 committed style，保留直接父显式 fontSize',
         );
@@ -904,7 +902,7 @@ void main() {
           textBefore,
           reason: 'T21：子文本 color paint-only 分级，不再触发 painter.layout()',
         );
-        expect(inner.committedResolvedStyle.inheritedText.color, const Color(0xFF0000FF));
+        expect(inner.committedResolvedStyle.textStyle.color, const Color(0xFF0000FF));
       });
 
       testWidgets('父 fontSize 变化：父子 debugLayoutCount 都增（layout-affecting）', (tester) async {
@@ -958,10 +956,10 @@ void main() {
 
         final divs = allRenderDivs(tester);
         expect(divs, hasLength(3));
-        expect(divs[0].committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
-        expect(divs[1].committedResolvedStyle.inheritedText.color, const Color(0xFF00FF00));
+        expect(divs[0].committedResolvedStyle.textStyle.color, const Color(0xFFFF0000));
+        expect(divs[1].committedResolvedStyle.textStyle.color, const Color(0xFF00FF00));
         expect(
-          divs[2].committedResolvedStyle.inheritedText.color,
+          divs[2].committedResolvedStyle.textStyle.color,
           const Color(0xFF00FF00),
           reason: 'leaf 继承 parent.color (绿)，被 parent 截断从 grandparent (红) 的传播',
         );
@@ -980,7 +978,7 @@ void main() {
           ),
         );
 
-        final leafBefore = allRenderDivs(tester)[2].committedResolvedStyle.inheritedText.color;
+        final leafBefore = allRenderDivs(tester)[2].committedResolvedStyle.textStyle.color;
 
         await tester.pumpWidget(
           const ElTestApp(
@@ -995,7 +993,7 @@ void main() {
         );
         await tester.pump();
 
-        final leafAfter = allRenderDivs(tester)[2].committedResolvedStyle.inheritedText.color;
+        final leafAfter = allRenderDivs(tester)[2].committedResolvedStyle.textStyle.color;
         expect(leafAfter, leafBefore, reason: 'grandparent.color 变化被中间子截断 → leaf 应不变');
       });
     });
@@ -1018,15 +1016,11 @@ void main() {
       );
 
       await tester.pumpWidget(tree(const Color(0xFFFF0000)));
-      expect(
-        childText(tester).inheritedText.textDecorationColor,
-        const Color(0xFF00FF00),
-        reason: '子显式 green，初始即 green',
-      );
+      expect(childText(tester).textStyle.decorationColor, const Color(0xFF00FF00), reason: '子显式 green，初始即 green');
 
       await tester.pumpWidget(tree(const Color(0xFF0000FF)));
       expect(
-        childText(tester).inheritedText.textDecorationColor,
+        childText(tester).textStyle.decorationColor,
         const Color(0xFF00FF00),
         reason: '修复前：propagator 未截断 decorationColor → 子节点被父 blue 覆盖',
       );
@@ -1045,10 +1039,10 @@ void main() {
       );
 
       await tester.pumpWidget(tree(TextAlign.left));
-      expect(childText(tester).inheritedText.textAlign, TextAlign.right);
+      expect(childText(tester).textAlign, TextAlign.right);
 
       await tester.pumpWidget(tree(TextAlign.center));
-      expect(childText(tester).inheritedText.textAlign, TextAlign.right, reason: '子显式 right 不应被祖先 center 覆盖');
+      expect(childText(tester).textAlign, TextAlign.right, reason: '子显式 right 不应被祖先 center 覆盖');
     });
 
     testWidgets('正控：子未声明 textDecorationColor → 正常继承且随祖先变化', (tester) async {
@@ -1060,11 +1054,11 @@ void main() {
       );
 
       await tester.pumpWidget(tree(const Color(0xFFFF0000)));
-      expect(childText(tester).inheritedText.textDecorationColor, const Color(0xFFFF0000), reason: '未声明 → 继承祖先 red');
+      expect(childText(tester).textStyle.decorationColor, const Color(0xFFFF0000), reason: '未声明 → 继承祖先 red');
 
       await tester.pumpWidget(tree(const Color(0xFF0000FF)));
       expect(
-        childText(tester).inheritedText.textDecorationColor,
+        childText(tester).textStyle.decorationColor,
         const Color(0xFF0000FF),
         reason: '未声明 → 传播未被截断，跟随祖先 red→blue（确认修复没误伤正常继承）',
       );
@@ -1168,14 +1162,14 @@ void main() {
       // 首挂到 A 下
       await tester.pumpWidget(wrap(parentA(leaf)));
       final rv1 = tester.renderObject<RenderDiv>(find.byKey(k));
-      expect(rv1.committedResolvedStyle.inheritedText.color, const Color(0xffff0000));
-      expect(rv1.committedResolvedStyle.inheritedText.fontSize, 16);
+      expect(rv1.committedResolvedStyle.textStyle.color, const Color(0xffff0000));
+      expect(rv1.committedResolvedStyle.textStyle.fontSize, 16);
 
       // reparent 到 B 下
       await tester.pumpWidget(wrap(parentB(leaf)));
       final rv2 = tester.renderObject<RenderDiv>(find.byKey(k));
-      expect(rv2.committedResolvedStyle.inheritedText.color, const Color(0xff00ff00));
-      expect(rv2.committedResolvedStyle.inheritedText.fontSize, 20);
+      expect(rv2.committedResolvedStyle.textStyle.color, const Color(0xff00ff00));
+      expect(rv2.committedResolvedStyle.textStyle.fontSize, 20);
     });
 
     testWidgets('root 无 Div 祖先：首挂 committed 正确', (tester) async {
@@ -1189,7 +1183,7 @@ void main() {
 
       final rv = tester.renderObject<RenderDiv>(find.byType(Div));
       expect(rv.committedResolvedStyle.box.bgColor, const Color(0xff112233));
-      expect(rv.committedResolvedStyle.inheritedText.color, const Color(0xff445566));
+      expect(rv.committedResolvedStyle.textStyle.color, const Color(0xff445566));
     });
   });
 
@@ -1812,7 +1806,7 @@ void main() {
       // dark 变体 color 保持生效。
       final renders = tester.renderObjectList<RenderDiv>(find.byType(Div)).toList();
       final child = renders.firstWhere((r) => r.committedResolvedStyle.box.width == const Dimension.pixels(200));
-      expect(child.committedResolvedStyle.inheritedText.color, const Color(0xFFEEEEEE));
+      expect(child.committedResolvedStyle.textStyle.color, const Color(0xFFEEEEEE));
     });
 
     testWidgets('变化字段被激活变体覆写：末态取变体值', (tester) async {
@@ -1846,8 +1840,8 @@ void main() {
     group('StyleResolver.resolve 基础', () {
       test('null style + null parent → initial', () {
         final r = StyleResolver.resolve(style: null, parent: null, state: emptyState);
-        expect(r.inheritedText.color, InheritedText.initial.color);
-        expect(r.inheritedText.fontSize, InheritedText.initial.fontSize);
+        expect(r.textStyle.color, ResolvedStyle.initialTextStyle.color);
+        expect(r.textStyle.fontSize, ResolvedStyle.initialTextStyle.fontSize);
         expect(r.box.width, isNull);
         expect(r.box.bgColor, isNull);
       });
@@ -1864,8 +1858,8 @@ void main() {
           parent: null,
           state: emptyState,
         );
-        expect(r.inheritedText.color, const Color(0xFFFF0000));
-        expect(r.inheritedText.fontSize, 16);
+        expect(r.textStyle.color, const Color(0xFFFF0000));
+        expect(r.textStyle.fontSize, 16);
         expect(r.box.width, const Dimension.pixels(100));
         expect(r.box.height, const Dimension.pixels(50));
         expect(r.box.bgColor, const Color(0xFFFFFFFF));
@@ -1878,12 +1872,12 @@ void main() {
 
       test('Adjuster: maxLines = 0 → null', () {
         final r = StyleResolver.resolve(style: const Style(maxLines: 0), parent: null, state: emptyState);
-        expect(r.inheritedText.maxLines, isNull);
+        expect(r.maxLines, isNull);
       });
 
       test('Adjuster: 负 lineHeight → null', () {
         final r = StyleResolver.resolve(style: const Style(lineHeight: -1.0), parent: null, state: emptyState);
-        expect(r.inheritedText.lineHeight, isNull);
+        expect(r.textStyle.height, isNull);
       });
     });
   });
@@ -1894,7 +1888,7 @@ void main() {
     group('identical 共享 — 关键不变量', () {
       test('子声明 box 字段不影响 inherited group 共享', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
@@ -1903,16 +1897,16 @@ void main() {
           parent: parent,
           state: emptyState,
         );
-        expect(identical(r.inheritedText, parent.inheritedText), isTrue);
+        expect(identical(r.textStyle, parent.textStyle), isTrue);
         expect(identical(r.inheritedBox, parent.inheritedBox), isTrue);
         // box 是独立写入
         expect(r.box.width, const Dimension.pixels(100));
         expect(r.box.bgColor, const Color(0xFFFFFFFF));
       });
 
-      test('子声明 color → inheritedText identical 断裂，inheritedBox 仍 identical', () {
+      test('子声明 color → textStyle identical 断裂，inheritedBox 仍 identical', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000), fontSize: 16),
+          textStyle: TextStyle(color: Color(0xFFFF0000), fontSize: 16),
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
@@ -1921,15 +1915,15 @@ void main() {
           parent: parent,
           state: emptyState,
         );
-        expect(identical(r.inheritedText, parent.inheritedText), isFalse, reason: '写入 color 后 inheritedText 应是新对象');
+        expect(identical(r.textStyle, parent.textStyle), isFalse, reason: '写入 color 后 textStyle 应是新对象');
         expect(identical(r.inheritedBox, parent.inheritedBox), isTrue, reason: '未触碰的 inheritedBox 必须保持 identical');
-        expect(r.inheritedText.color, const Color(0xFF00FF00));
-        expect(r.inheritedText.fontSize, 16, reason: '其他继承字段必须保留');
+        expect(r.textStyle.color, const Color(0xFF00FF00));
+        expect(r.textStyle.fontSize, 16, reason: '其他继承字段必须保留');
       });
 
-      test('子声明 cursor → inheritedBox identical 断裂，inheritedText 保持', () {
+      test('子声明 cursor → inheritedBox identical 断裂，textStyle 保持', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
@@ -1938,7 +1932,7 @@ void main() {
           parent: parent,
           state: emptyState,
         );
-        expect(identical(r.inheritedText, parent.inheritedText), isTrue);
+        expect(identical(r.textStyle, parent.textStyle), isTrue);
         expect(identical(r.inheritedBox, parent.inheritedBox), isFalse);
         expect(r.inheritedBox.cursor, SystemMouseCursors.click);
         expect(r.inheritedBox.direction, TextDirection.ltr, reason: 'textDirection 必须保留');
@@ -1946,7 +1940,7 @@ void main() {
 
       test('selfVariant 写入字段也会断 identical（但仅在状态激活时）', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(),
         );
@@ -1956,7 +1950,7 @@ void main() {
           parent: parent,
           state: emptyState,
         );
-        expect(identical(r1.inheritedText, parent.inheritedText), isTrue);
+        expect(identical(r1.textStyle, parent.textStyle), isTrue);
 
         // 激活 hover：写入新 color，identical 断
         final hoverState = (1 << DivState.hovered.index);
@@ -1965,13 +1959,13 @@ void main() {
           parent: parent,
           state: hoverState,
         );
-        expect(identical(r2.inheritedText, parent.inheritedText), isFalse);
-        expect(r2.inheritedText.color, const Color(0xFF00FF00));
+        expect(identical(r2.textStyle, parent.textStyle), isFalse);
+        expect(r2.textStyle.color, const Color(0xFF00FF00));
       });
 
       test('子写入和父同值的 color → identical 共享（写入短路）', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(),
         );
@@ -1980,11 +1974,7 @@ void main() {
           parent: parent,
           state: emptyState,
         );
-        expect(
-          identical(r.inheritedText, parent.inheritedText),
-          isTrue,
-          reason: '子写入与父同值时 withColor 短路，identical 关系保留',
-        );
+        expect(identical(r.textStyle, parent.textStyle), isTrue, reason: '子写入与父同值时 withColor 短路，identical 关系保留');
       });
     });
   });
@@ -1993,7 +1983,7 @@ void main() {
     group('cascade 优先级 — base / inherited / selfVariant / groupVariant', () {
       test('base 覆盖 inherited（base 优先级更高）', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox.initial,
           box: ResolvedBox.initial,
         );
@@ -2002,7 +1992,7 @@ void main() {
           parent: parent,
           state: 0,
         );
-        expect(r.inheritedText.color, const Color(0xFF00FF00), reason: 'base 写明的 color 必须覆盖父继承');
+        expect(r.textStyle.color, const Color(0xFF00FF00), reason: 'base 写明的 color 必须覆盖父继承');
       });
 
       test('selfVariant (hover) 覆盖 base', () {
@@ -2015,7 +2005,7 @@ void main() {
           parent: null,
           state: state,
         );
-        expect(r.inheritedText.color, const Color(0xFFFF0000));
+        expect(r.textStyle.color, const Color(0xFFFF0000));
       });
 
       test('selfVariant 未激活时不生效', () {
@@ -2027,7 +2017,7 @@ void main() {
           parent: null,
           state: 0,
         );
-        expect(r.inheritedText.color, const Color(0xFF000000));
+        expect(r.textStyle.color, const Color(0xFF000000));
       });
 
       test('disabled 优先级最高（在 selfVariants 内排最后）', () {
@@ -2042,7 +2032,7 @@ void main() {
           state: state,
         );
         expect(
-          r.inheritedText.color,
+          r.textStyle.color,
           const Color(0xFF888888),
           reason: 'disabled.index > hover.index，cascade 内 disabled 压过 hover',
         );
@@ -2059,7 +2049,7 @@ void main() {
           parent: null,
           state: state,
         );
-        expect(r.inheritedText.color, const Color(0xFF00FF00), reason: 'focus.index > hover.index');
+        expect(r.textStyle.color, const Color(0xFF00FF00), reason: 'focus.index > hover.index');
       });
     });
   });
@@ -2067,7 +2057,7 @@ void main() {
   group('声明收集', () {
     ResolvedStyle parentWithColor(Color c) {
       final b = ResolvedStyleBuilder.empty();
-      b.writeColor(c);
+      b.text.color = c;
       return b.build();
     }
 
@@ -2079,18 +2069,18 @@ void main() {
       test('只有 base：style.color → 输出 base 值', () {
         const style = Style(color: Color(0xFFFF0000));
         final resolved = applyAndBuild(style: style);
-        expect(resolved.inheritedText.color, const Color(0xFFFF0000));
+        expect(resolved.textStyle.color, const Color(0xFFFF0000));
       });
 
       test('inherited：parent color → 子 identical 借引用', () {
         final parent = parentWithColor(const Color(0xFFFF0000));
         final resolved = applyAndBuild(parent: parent);
         // 语义：resolver 输出 fall-back 到 parent.color（identical 共享）。
-        expect(resolved.inheritedText.color, const Color(0xFFFF0000));
+        expect(resolved.textStyle.color, const Color(0xFFFF0000));
         expect(
-          identical(resolved.inheritedText, parent.inheritedText),
+          identical(resolved.textStyle, parent.textStyle),
           isTrue,
-          reason: 'self 未写入 inheritedText group → 保留 parent identity',
+          reason: 'self 未写入 textStyle group → 保留 parent identity',
         );
       });
 
@@ -2098,7 +2088,7 @@ void main() {
         const style = Style(color: Color(0xFF0000FF));
         final parent = parentWithColor(const Color(0xFFFF0000));
         final resolved = applyAndBuild(style: style, parent: parent);
-        expect(resolved.inheritedText.color, const Color(0xFF0000FF));
+        expect(resolved.textStyle.color, const Color(0xFF0000FF));
       });
 
       test('selfVariant 仅 mask 命中时生效', () {
@@ -2108,12 +2098,12 @@ void main() {
         );
         // hover 未激活 → base 值
         final off = applyAndBuild(style: style);
-        expect(off.inheritedText.color, const Color(0xFF0000FF));
+        expect(off.textStyle.color, const Color(0xFF0000FF));
 
         // hover 激活 → variant 值
         final mask = (1 << DivState.hovered.index);
         final on = applyAndBuild(style: style, state: mask);
-        expect(on.inheritedText.color, const Color(0xFFFF0000));
+        expect(on.textStyle.color, const Color(0xFFFF0000));
       });
 
       test('transition 采样只写 committed，target 始终保留声明值', () {
@@ -2132,10 +2122,10 @@ void main() {
           oldCommitted: result.newCommitted,
           fieldValues: {TransitionField.color: animation.currentValue()},
         );
-        expect(sampled.inheritedText.color, PremulColor.lerp(blue, red, 0.5));
+        expect(sampled.textStyle.color, PremulColor.lerp(blue, red, 0.5));
         expect(FieldMask.has(changed, TransitionField.color.index), isTrue);
-        expect(result.newTarget.inheritedText.color, red);
-        expect(result.newCommitted.inheritedText.color, blue);
+        expect(result.newTarget.textStyle.color, red);
+        expect(result.newCommitted.textStyle.color, blue);
       });
     });
 
@@ -2143,16 +2133,16 @@ void main() {
       test('inherited fall-back：所有 origin 都未声明 color → 走 parent identity', () {
         final parent = parentWithColor(const Color(0xFF040404));
         final resolved = StyleResolver.resolve(style: const Style(), parent: parent, state: 0);
-        expect(resolved.inheritedText.color, const Color(0xFF040404));
-        expect(identical(resolved.inheritedText, parent.inheritedText), isTrue);
+        expect(resolved.textStyle.color, const Color(0xFF040404));
+        expect(identical(resolved.textStyle, parent.textStyle), isTrue);
       });
     });
 
     group('null style 路径（cascade 根 / 空节点）', () {
-      test('style=null + parent=null：输出 identical InheritedText.initial（零 alloc）', () {
+      test('style=null + parent=null：输出 identical ResolvedStyle.initialTextStyle（零 alloc）', () {
         final resolved = applyAndBuild();
-        // 无 parent 时 fromParent 用 InheritedText.initial；无 base 写入 → 保留 initial identity。
-        expect(identical(resolved.inheritedText, InheritedText.initial), isTrue);
+        // 无 parent 时 fromParent 用 ResolvedStyle.initialTextStyle；无 base 写入 → 保留 initial identity。
+        expect(identical(resolved.textStyle, ResolvedStyle.initialTextStyle), isTrue);
         expect(identical(resolved.inheritedBox, InheritedBox.initial), isTrue);
         expect(identical(resolved.box, ResolvedBox.initial), isTrue);
       });
@@ -2172,7 +2162,7 @@ void main() {
           width: 10,
           height: 10,
           padding: .all(4),
-          textDecorationLine: TextDecoration.underline, // InheritedText 组但 isInherited:false
+          textDecorationLine: TextDecoration.underline, // 仅本段生效
           softWrap: false, // 同上
           color: Color(0xFFFF0000), // 唯一继承字段
         );
@@ -2183,7 +2173,7 @@ void main() {
 
       test('设置全部继承字段 → 派生 == inheritedFields（同步护栏）', () {
         final style = Style(
-          // --- InheritedText 继承字段（21）---
+          // 文字和段落对齐
           color: const Color(0xFF010101),
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -2193,7 +2183,6 @@ void main() {
           letterSpacing: 0.5,
           textAlign: TextAlign.center,
           textShadow: const <Shadow>[Shadow(blurRadius: 1)],
-          textGradient: const LinearGradient(angle: 90, colors: [Color(0xFF030303), Color(0xFF040404)]),
           textDecorationColor: const Color(0xFF020202),
           textDecorationStyle: TextDecorationStyle.dashed,
           textDecorationThickness: 2,
@@ -2400,7 +2389,7 @@ void main() {
     RenderDiv renderDivOf(WidgetTester tester, Key key) => tester.renderObject<RenderDiv>(find.byKey(key));
 
     group('T22 深链共享恢复', () {
-      testWidgets('root color 翻转 → 4 层无声明子的 inheritedText 与 root identical，叶子色更新', (tester) async {
+      testWidgets('root color 翻转 → 4 层无声明子的 textStyle 与 root identical，叶子色更新', (tester) async {
         const rootKey = ValueKey('root');
         const l1Key = ValueKey('l1');
         const l2Key = ValueKey('l2');
@@ -2431,16 +2420,16 @@ void main() {
         await tester.pumpWidget(build(const Color(0xff000000)));
         await tester.pump();
 
-        // 初始 attach 已让子从父借用同一份 inheritedText（root 无非继承字段
+        // 初始 attach 已让子从父借用同一份 textStyle（root 无非继承字段
         // → fromInheritedParent 直接返回 parent 实例）。
-        final root0 = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final root0 = renderDivOf(tester, rootKey).committedResolvedStyle.textStyle;
         expect(
-          identical(renderDivOf(tester, l1Key).committedResolvedStyle.inheritedText, root0),
+          identical(renderDivOf(tester, l1Key).committedResolvedStyle.textStyle, root0),
           isTrue,
-          reason: 'attach 阶段 l1 应借用 root 的 inheritedText',
+          reason: 'attach 阶段 l1 应借用 root 的 textStyle',
         );
         expect(
-          identical(renderDivOf(tester, leafKey).committedResolvedStyle.inheritedText, root0),
+          identical(renderDivOf(tester, leafKey).committedResolvedStyle.textStyle, root0),
           isTrue,
           reason: 'attach 阶段 leaf 也应借用同一实例（identical 链保持到叶）',
         );
@@ -2449,13 +2438,13 @@ void main() {
         await tester.pumpWidget(build(const Color(0xffff0000)));
         await tester.pump();
 
-        final root1 = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final root1 = renderDivOf(tester, rootKey).committedResolvedStyle.textStyle;
         expect(root1.color, const Color(0xffff0000));
 
-        // 5 层无声明子（l1..l4 + leaf）应全部借用 root1 的新 inheritedText。
+        // 5 层无声明子（l1..l4 + leaf）应全部借用 root1 的新 textStyle。
         for (final k in const [l1Key, l2Key, l3Key, l4Key, leafKey]) {
-          final childText = renderDivOf(tester, k).committedResolvedStyle.inheritedText;
-          expect(identical(childText, root1), isTrue, reason: '$k 应借用 root 新 inheritedText（借用恢复）');
+          final childText = renderDivOf(tester, k).committedResolvedStyle.textStyle;
+          expect(identical(childText, root1), isTrue, reason: '$k 应借用 root 新 textStyle（借用恢复）');
         }
       });
     });
@@ -2485,15 +2474,15 @@ void main() {
         await tester.pump();
 
         final mid = renderDivOf(tester, midKey);
-        final midText = mid.committedResolvedStyle.inheritedText;
+        final midText = mid.committedResolvedStyle.textStyle;
         expect(midText.color, const Color(0xffff0000), reason: 'mid 未声明 color → 拿新父 color');
         expect(midText.fontSize, 22, reason: 'mid 自有 fontSize=22 必须保留');
 
-        final rootText = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final rootText = renderDivOf(tester, rootKey).committedResolvedStyle.textStyle;
         expect(identical(midText, rootText), isFalse, reason: 'mid 声明 fontSize（不等父）→ 组 identity 断开、不能借用');
 
         // leaf 未声明任何继承字段 + mid 值形成新组 → leaf 应借用 mid 的新组
-        final leafText = renderDivOf(tester, leafKey).committedResolvedStyle.inheritedText;
+        final leafText = renderDivOf(tester, leafKey).committedResolvedStyle.textStyle;
         expect(identical(leafText, midText), isTrue, reason: 'leaf 借用 mid → identical mid 新组（借用恢复沿 mid 继续）');
       });
     });
@@ -2520,8 +2509,8 @@ void main() {
         await tester.pump();
 
         final child = renderDivOf(tester, childKey);
-        final childText0 = child.committedResolvedStyle.inheritedText;
-        final rootText0 = renderDivOf(tester, rootKey).committedResolvedStyle.inheritedText;
+        final childText0 = child.committedResolvedStyle.textStyle;
+        final rootText0 = renderDivOf(tester, rootKey).committedResolvedStyle.textStyle;
 
         // buffer flush 等值短路：identity 借用可能保住。
         expect(identical(childText0, rootText0), isTrue, reason: '子写 fontSize=16 与父等值 → flush 等值短路，identical 借用保留');
@@ -2531,7 +2520,7 @@ void main() {
         await tester.pumpWidget(build(const Color(0xffff0000), 24));
         await tester.pump();
 
-        final childText1 = child.committedResolvedStyle.inheritedText;
+        final childText1 = child.committedResolvedStyle.textStyle;
         expect(childText1.color, const Color(0xffff0000), reason: '子 color 更新为父新值');
         expect(childText1.fontSize, 16, reason: '关键回归：子自有声明 fontSize=16 必须保留，不能借用泄漏父的 24');
       });
@@ -2560,15 +2549,15 @@ void main() {
         await tester.pump();
 
         final child = renderDivOf(tester, childKey);
-        final childText0 = child.committedResolvedStyle.inheritedText;
+        final childText0 = child.committedResolvedStyle;
         expect(childText0.textDecorationLine, isNull, reason: '父 decoration 是非继承字段，子应保持 null / initial');
 
         await tester.pumpWidget(build(const Color(0xffff0000)));
         await tester.pump();
 
-        final childText1 = child.committedResolvedStyle.inheritedText;
-        expect(childText1.color, const Color(0xffff0000), reason: '子 color 更新');
-        expect(childText1.textDecorationLine, isNull, reason: '借用恢复必须承接 fromInheritedParent 重置语义，decoration 不泄漏');
+        final childText1 = child.committedResolvedStyle;
+        expect(childText1.textStyle.color, const Color(0xffff0000), reason: '子 color 更新');
+        expect(childText1.textDecorationLine, isNull, reason: '共享父文字样式时，局部装饰线不泄漏');
       });
     });
 
@@ -2634,56 +2623,56 @@ void main() {
     group('T22 build() clamp 语义回归（双 flush 重构未破坏 clamp）', () {
       test('负 width 修正为 null', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeWidth(const Dimension.pixels(-10));
+        b.box.width = const Dimension.pixels(-10);
         final resolved = b.build();
         expect(resolved.box.width, isNull, reason: '负 width 必须 clamp 到 null');
       });
 
       test('负 height 修正为 null', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeHeight(const Dimension.pixels(-5));
+        b.box.height = const Dimension.pixels(-5);
         final resolved = b.build();
         expect(resolved.box.height, isNull);
       });
 
       test('负 lineHeight 修正为 null', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeLineHeight(-1.0);
+        b.text.height = -1.0;
         final resolved = b.build();
-        expect(resolved.inheritedText.lineHeight, isNull);
+        expect(resolved.textStyle.height, isNull);
       });
 
       test('maxLines=0 修正为 null', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeMaxLines(0);
+        b.maxLines = 0;
         final resolved = b.build();
-        expect(resolved.inheritedText.maxLines, isNull, reason: '0 视为无限制 → null');
+        expect(resolved.maxLines, isNull, reason: '0 视为无限制 → null');
       });
 
       test('maxLines<0 修正为 null', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeMaxLines(-2);
+        b.maxLines = -2;
         final resolved = b.build();
-        expect(resolved.inheritedText.maxLines, isNull);
+        expect(resolved.maxLines, isNull);
       });
 
       test('合法值不受 clamp 干扰', () {
         final b = ResolvedStyleBuilder.empty();
-        b.writeWidth(const Dimension.pixels(100));
-        b.writeHeight(const Dimension.pixels(50));
-        b.writeLineHeight(1.5);
-        b.writeMaxLines(3);
+        b.box.width = const Dimension.pixels(100);
+        b.box.height = const Dimension.pixels(50);
+        b.text.height = 1.5;
+        b.maxLines = 3;
         final resolved = b.build();
         expect(resolved.box.width, isNotNull);
         expect(resolved.box.height, isNotNull);
-        expect(resolved.inheritedText.lineHeight, 1.5);
-        expect(resolved.inheritedText.maxLines, 3);
+        expect(resolved.textStyle.height, 1.5);
+        expect(resolved.maxLines, 3);
       });
 
       test('空 builder build → identical initial groups（每组无写入 flush 零分配）', () {
         final b = ResolvedStyleBuilder.empty();
         final resolved = b.build();
-        expect(identical(resolved.inheritedText, InheritedText.initial), isTrue);
+        expect(identical(resolved.textStyle, ResolvedStyle.initialTextStyle), isTrue);
         expect(identical(resolved.inheritedBox, InheritedBox.initial), isTrue);
         expect(identical(resolved.box, ResolvedBox.initial), isTrue);
       });

@@ -71,7 +71,7 @@ void main() {
     );
     ResolvedStyle resolved(Finder finder) => tester.renderObject<RenderDiv>(finder).committedResolvedStyle;
     double? fontSize(String label) =>
-        resolved(find.byWidgetPredicate((w) => w is Div && w.child == label)).inheritedText.fontSize;
+        resolved(find.byWidgetPredicate((w) => w is Div && w.child == label)).textStyle.fontSize;
     expect(resolved(buttons.first).box.bgColor, highlight);
     expect(resolved(buttons.last).box.bgColor, isNull);
     expect(fontSize('首页'), 14);

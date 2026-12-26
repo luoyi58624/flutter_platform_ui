@@ -73,13 +73,13 @@ void main() {
 
     final light = await show(.light);
     expect(palette, (ink, icon, page, TokenExt.lightColors[Tokens.cardColor], const Color(0xff123456), true));
-    expect((light.inheritedText.color, light.inheritedBox.iconColor, light.box.bgColor), (ink, icon, page));
+    expect((light.textStyle.color, light.inheritedBox.iconColor, light.box.bgColor), (ink, icon, page));
     expect((selection.backgroundColor, selection.color), (highlight, const Color(0xffffffff)));
 
     final dark = await show(.dark);
     const lightInk = Color(0xfff1f2f3);
     expect(palette, (lightInk, lightInk, darkPage, const Color(0xff555555), const Color(0xff123456), true));
-    expect((dark.inheritedText.color, dark.inheritedBox.iconColor, dark.box.bgColor), (lightInk, lightInk, darkPage));
+    expect((dark.textStyle.color, dark.inheritedBox.iconColor, dark.box.bgColor), (lightInk, lightInk, darkPage));
     expect((selection.backgroundColor, selection.color), (darkHighlight, const Color(0xffffffff)));
   });
 
@@ -106,7 +106,7 @@ void main() {
       ),
     );
     final root = tester.renderObject<RenderDiv>(find.byType(Material2Root)).committedResolvedStyle;
-    expect((root.inheritedText.color, root.inheritedBox.iconColor, root.box.bgColor), (explicit, explicit, explicit));
+    expect((root.textStyle.color, root.inheritedBox.iconColor, root.box.bgColor), (explicit, explicit, explicit));
   });
 
   testWidgets('未安装组件预设时按明暗回退，语义色和局部覆盖仍可用', (tester) async {

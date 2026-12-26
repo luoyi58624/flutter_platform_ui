@@ -210,7 +210,7 @@ void main() {
         expect(style.fontWeight, FontWeight.values[i]);
         expect(style.fontVariations, axes);
         expect(style.fontVariations!.last, FontVariation('wdth', 90));
-        expect(_render(tester, keys[i]).committedResolvedStyle.inheritedText.fontVariationSettings, same(axes));
+        expect(_render(tester, keys[i]).committedResolvedStyle.textStyle.fontVariations, same(axes));
       }
     }
   });

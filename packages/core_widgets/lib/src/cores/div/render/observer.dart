@@ -25,9 +25,9 @@ extension type DivRenderObserver._(RenderDiv _host) {
   /// 自绘图标使用的有效字号、颜色与字重。
   ({double? size, Color? color, double? weight}) get iconStyle {
     final style = _host.committedResolvedStyle;
-    final text = style.inheritedText;
+    final text = style.textStyle;
     final weight =
-        text.fontVariationSettings?.where((axis) => axis.axis == 'wght').lastOrNull?.value ??
+        text.fontVariations?.where((axis) => axis.axis == 'wght').lastOrNull?.value ??
         text.fontWeight?.value.toDouble();
     return (size: style.inheritedBox.iconSize, color: style.inheritedBox.iconColor, weight: weight);
   }

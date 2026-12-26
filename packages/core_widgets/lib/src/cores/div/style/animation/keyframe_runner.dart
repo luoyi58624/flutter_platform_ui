@@ -96,9 +96,10 @@ class _KeyframeClock {
     final tracks = <TransitionField, List<_TrackStop>>{};
     for (final percent in percents) {
       assert(percent >= 0 && percent <= 100, 'keyframe offset 百分比必须在 0..100：$percent');
-      StyleSpec.validateConfiguration(keyframes[percent]!, variant: true);
-      for (final entry in StyleSpec.of(keyframes[percent]!).values.entries) {
-        (tracks[entry.key] ??= <_TrackStop>[]).add((percent / 100, entry.value));
+      final frame = keyframes[percent]!;
+      StyleSpec.validateConfiguration(frame, variant: true);
+      for (final (field, value) in StyleSpec.of(frame).declarations) {
+        (tracks[field] ??= <_TrackStop>[]).add((percent / 100, value));
       }
     }
     return tracks;

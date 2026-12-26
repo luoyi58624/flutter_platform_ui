@@ -122,7 +122,7 @@ void main() {
 
     final render = await pump();
     double textAlpha() => (render.content as TextEngine).painterForTest.text!.style!.color!.a;
-    expect(render.committedResolvedStyle.inheritedText.color, color);
+    expect(render.committedResolvedStyle.textStyle.color, color);
     expect(textAlpha(), closeTo(color.a * 128 / 255, .0001));
     await pump(opacity: .25);
     expect(textAlpha(), closeTo(color.a * 64 / 255, .0001));

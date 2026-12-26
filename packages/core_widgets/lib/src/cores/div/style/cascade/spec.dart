@@ -12,13 +12,13 @@ final class StyleSpec {
     for (final entry in fieldSpecs.entries) {
       final value = entry.value.declaration(style);
       if (value == null) continue;
-      values[entry.key] = value;
+      declarations.add((entry.key, value));
       declaredMask = FieldMask.setBit(declaredMask, entry.key.index);
     }
   }
 
-  /// 按字段保存声明原值。
-  final values = <TransitionField, Object?>{};
+  /// 级联、入场过渡和关键帧都顺序消费非空声明，无需按键查找。
+  final declarations = <(TransitionField, Object)>[];
 
   /// 当前层显式声明的字段位图。
   FieldMask declaredMask = FieldMask.empty;
@@ -26,8 +26,8 @@ final class StyleSpec {
   static final _specs = Expando<StyleSpec>();
   static StyleSpec of(Style style) => _specs[style] ??= StyleSpec(style);
 
-  static final _validatedConfigurations = Expando<bool>('elStyleConfiguration');
-  static final _validatedVariants = Expando<bool>('elStyleVariantConfiguration');
+  // 作为变体时仍先检查本层选项。子树的校验规则与本层身份无关，可共享结果。
+  static final _validated = Expando<bool>('styleConfiguration');
 
   /// 校验高级配置只出现在基础声明，所有变体分支在使用前统一检查。
   static void validateConfiguration(Style style, {bool variant = false}) {
@@ -37,8 +37,7 @@ final class StyleSpec {
     if (variant && style.textOptions != null) {
       throw ArgumentError('Style.textOptions 只能配置在基础样式，不能用于状态、断点、选区、starting 或关键帧变体。');
     }
-    final cache = variant ? _validatedVariants : _validatedConfigurations;
-    if (cache[style] == true) return;
+    if (_validated[style] == true) return;
     for (final (read, _) in selfVariantEntries) {
       final nested = read(style);
       if (nested != null) validateConfiguration(nested, variant: true);
@@ -52,15 +51,15 @@ final class StyleSpec {
         validateConfiguration(frame, variant: true);
       }
     }
-    cache[style] = true;
+    _validated[style] = true;
   }
 
   static final Expando<_VariantScan> _scans = Expando<_VariantScan>('elStyleVariants');
 
   static _VariantScan _scan(Style style) {
-    validateConfiguration(style);
     final cached = _scans[style];
     if (cached != null) return cached;
+    validateConfiguration(style);
     final result = _VariantScan()
       ..transitions = style.transition != null
       ..animations = style.animation != null;
@@ -107,12 +106,9 @@ final class StyleSpec {
   }
 
   /// 返回完整命中的状态组合，组合越具体优先级越高，同层遵循状态声明顺序。
-  static Iterable<Style> activeVariantsOf(Style style, int stateBits) sync* {
+  static Iterable<Style> activeVariantsOf(Style style, int stateBits) {
     final scan = _scan(style);
-    if ((stateBits & scan.states) == 0) return;
-    for (final (variant, conditions, _) in scan.variants) {
-      if ((stateBits & conditions) == conditions) yield variant;
-    }
+    return (stateBits & scan.states) == 0 ? const <Style>[] : scan.matching(stateBits);
   }
 }
 
@@ -139,4 +135,11 @@ class _VariantScan {
   bool animations = false;
   bool vars = false;
   final variants = <(Style, int, int)>[];
+
+  /// 沿预扫描的优先级顺序，只应用满足全部祖先条件的变体。
+  Iterable<Style> matching(int stateBits) sync* {
+    for (final (variant, conditions, _) in variants) {
+      if ((stateBits & conditions) == conditions) yield variant;
+    }
+  }
 }

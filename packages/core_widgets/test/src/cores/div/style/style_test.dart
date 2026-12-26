@@ -838,9 +838,9 @@ void main() {
         expect(ResolvedBox.initial.clipPath, isNull);
       });
 
-      test('buffer flush 写 clipper 返回新对象，Box.initial 不变', () {
+      test('缓冲提交 写 clipper 返回新对象，Box.initial 不变', () {
         const clipper = Clipper.triangle();
-        final updated = (BoxStyleBuffer()..writeClipPath(clipper)).flush(ResolvedBox.initial);
+        final updated = (BoxStyleBuffer()..clipPath = clipper).build();
         expect(updated.clipPath, same(clipper));
         expect(ResolvedBox.initial.clipPath, isNull);
       });
@@ -1254,7 +1254,7 @@ void main() {
       final first = builder.build();
       expect(identical(first.box.padding, padding), isTrue);
       expect(first.box.padding!.resolve(TextDirection.rtl), EdgeInsets.fromLTRB(8, 4, 12, 0));
-      final unchanged = ResolvedStyleBuilder.fromExisting(first)..writePadding(padding);
+      final unchanged = ResolvedStyleBuilder.fromExisting(first)..box.padding = padding;
       expect(identical(unchanged.build().box, first.box), isTrue);
     });
 
@@ -1565,8 +1565,6 @@ void main() {
       });
     });
 
-    group('merge 深合并', () {});
-
     group('merge / transitions 整体替换(护栏)', () {
       test('other 声明即整表覆前表,不做拼接', () {
         const base = Style(transition: [Transition.all(Duration(milliseconds: 100))]);
@@ -1597,30 +1595,94 @@ void main() {
         expect(merged.copyWith(onSelected: null).onSelected, isNull);
       });
     });
-
-    group('copyWith 三态', () {});
   });
 
   group('字段元数据', () {
     group('字段表完整性', () {
-      // flex 布局字段已拆除，不再有 spec-less 例外。
-      const specLessFields = <TransitionField>{};
-
-      test('除 spec-less 例外外，每个 TransitionField 都有 FieldSpec', () {
-        final missing = [
-          for (final field in TransitionField.values)
-            if (!specLessFields.contains(field) && !fieldSpecs.containsKey(field)) field.name,
-        ];
-        expect(missing, isEmpty, reason: 'CascadeTick / driver 会通过 fieldSpecOf 查表，非例外字段缺 spec 是运行时错误');
+      test('每个 TransitionField 都有且仅有一份 FieldSpec', () {
+        expect(fieldSpecs.keys, unorderedEquals(TransitionField.values));
       });
 
-      test('spec-less 例外字段严禁在 fieldSpecs 里（防意外补 spec 让路径错走）', () {
-        for (final f in specLessFields) {
-          expect(
-            fieldSpecs.containsKey(f),
-            isFalse,
-            reason: '${f.name} 是 spec-less 例外，见 field_spec.dart fieldSpecOf 防御 assert',
-          );
+      test('按枚举索引查出的规则与声明表一致', () {
+        for (final field in TransitionField.values) {
+          expect(FieldSpecs.of(field), fieldSpecs[field], reason: field.name);
+        }
+      });
+
+      test('每个声明字段都能独立解析、显式清空，且不影响其他字段', () {
+        final declarations = Style(
+          color: const Color(0xff123456),
+          fontSize: 21,
+          fontWeight: FontWeight.w700,
+          fontStyle: FontStyle.italic,
+          fontFamily: 'Ahem',
+          fontFamilyFallback: const ['Roboto'],
+          lineHeight: 1.6,
+          letterSpacing: 1,
+          wordSpacing: 2,
+          fontFeatureSettings: const [ui.FontFeature.tabularFigures()],
+          fontVariationSettings: const [ui.FontVariation('wght', 550)],
+          textAlign: TextAlign.right,
+          textShadow: const [Shadow(blurRadius: 1)],
+          textDecorationLine: TextDecoration.underline,
+          textDecorationColor: const Color(0xff223344),
+          textDecorationStyle: TextDecorationStyle.dotted,
+          textDecorationThickness: 3,
+          textBackgroundColor: const Color(0xff445566),
+          softWrap: false,
+          textOverflow: TextOverflow.ellipsis,
+          maxLines: 4,
+          direction: TextDirection.rtl,
+          cursor: SystemMouseCursors.click,
+          pointerEvents: PointerEvents.none,
+          iconSize: 24,
+          iconColor: const Color(0xff334455),
+          width: const Dimension.pixels(120),
+          height: const Dimension.pixels(60),
+          widthFactor: 0.6,
+          heightFactor: 0.8,
+          bgColor: const Color(0xff556677),
+          padding: const EdgeInsets.all(8),
+          margin: const EdgeInsets.all(5),
+          alignment: Alignment.center,
+          border: const Border.all(borderWidth: 2),
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: const [flutter.BoxShadow(blurRadius: 4)],
+          minWidth: const Dimension.pixels(80),
+          maxWidth: const Dimension.pixels(180),
+          minHeight: const Dimension.pixels(40),
+          maxHeight: const Dimension.pixels(90),
+          opacity: 0.75,
+          transform: Transform.rotate(.2),
+          transformOrigin: Alignment.topLeft,
+          clipBehavior: Clip.antiAlias,
+          gradient: const flutter.LinearGradient(colors: [Color(0xff112233), Color(0xff223344)]),
+          backgroundImage: const DecorationImage(image: _FakeImageProvider()),
+          outline: const Outline(outlineWidth: 1),
+          aspectRatio: 1.3,
+          filter: const Filter(blur: 2),
+          backdropFilter: const Filter(blur: 5),
+        );
+        for (final field in TransitionField.values) {
+          // clipPath 与 borderRadius 不能出现在同一份声明中。
+          final style = field == TransitionField.clipPath ? const Style(clipPath: _OvalClipper()) : declarations;
+          final resolved = StyleResolver.resolve(style: style, parent: null, state: 0);
+          final spec = fieldSpecs[field]!;
+          final value = spec.declaration(style);
+          expect(value, isNotNull, reason: '请补充 ${field.name} 的测试值');
+          expect(spec.read(resolved), value, reason: '${field.name} 解析错误');
+
+          final builder = ResolvedStyleBuilder.fromExisting(resolved);
+          spec.write(builder, null);
+          final cleared = builder.build();
+          for (final other in TransitionField.values) {
+            final read = fieldSpecs[other]!.read;
+            expect(
+              read(cleared),
+              other == field ? isNull : read(resolved),
+              reason: '清空 ${field.name} 后 ${other.name} 不符合预期',
+            );
+          }
         }
       });
     });
@@ -1860,18 +1922,18 @@ void main() {
     group('double slot（fontSize / opacity / aspectRatio 等）', () {
       test('int → double（toDouble） - 数值等价', () {
         final r = emit(TransitionField.fontSize, 16);
-        expect(r.inheritedText.fontSize, 16.0);
-        expect(r.inheritedText.fontSize, isA<num>());
+        expect(r.textStyle.fontSize, 16.0);
+        expect(r.textStyle.fontSize, isA<num>());
       });
 
       test('double 直通', () {
         final r = emit(TransitionField.fontSize, 14.5);
-        expect(r.inheritedText.fontSize, 14.5);
+        expect(r.textStyle.fontSize, 14.5);
       });
 
       test('null → null（未声明）', () {
         final r = emit(TransitionField.fontSize, null);
-        expect(r.inheritedText.fontSize, isNull);
+        expect(r.textStyle.fontSize, isNull);
       });
 
       test("百分号字符串（非 var-ref）→ assert（debug）+ null（release/兜底）", () {
@@ -1882,12 +1944,12 @@ void main() {
     group('int slot（maxLines）', () {
       test('int 直通', () {
         final r = emit(TransitionField.maxLines, 3);
-        expect(r.inheritedText.maxLines, 3);
+        expect(r.maxLines, 3);
       });
 
       test('null → null', () {
         final r = emit(TransitionField.maxLines, null);
-        expect(r.inheritedText.maxLines, isNull);
+        expect(r.maxLines, isNull);
       });
 
       test('double 3.5 → assert（int 槽拒非整数）', () {
@@ -1957,7 +2019,7 @@ void main() {
           ),
         );
         final r = findFirstRender(tester);
-        final cascaded = r.committedResolvedStyle.inheritedText.fontVariationSettings;
+        final cascaded = r.committedResolvedStyle.textStyle.fontVariations;
         expect(cascaded, hasLength(2));
         expect(cascaded![0].axis, 'wght');
         expect(cascaded[0].value, 600);
@@ -2008,14 +2070,12 @@ void main() {
         expect(ResolvedBox.initial.bgColor, isNull);
       });
 
-      // 旧 withX 已由生成器剥离；字段级独立写入统一走 BoxStyleBuffer flush，
-      // 每步 buffer 累积字段覆盖，flush 一次性 alloc 新 ResolvedBox。
-      test('buffer flush 独立写入 width / height / bgColor', () {
+      test('缓冲提交 独立写入 width / height / bgColor', () {
         final buf = BoxStyleBuffer()
-          ..writeWidth(Dimension.parse(100))
-          ..writeHeight(Dimension.parse(50))
-          ..writeBgColor(const Color(0xFFFF0000));
-        final s = buf.flush(ResolvedBox.initial);
+          ..width = Dimension.parse(100)
+          ..height = Dimension.parse(50)
+          ..bgColor = const Color(0xFFFF0000);
+        final s = buf.build();
 
         expect(s.width, const Dimension.pixels(100));
         expect(s.height, const Dimension.pixels(50));
@@ -2025,16 +2085,16 @@ void main() {
         expect(s.border, isNull);
       });
 
-      test('buffer flush：写入相同值触发等值短路，返回 base', () {
+      test('缓冲提交：写入相同值触发等值短路，返回 base', () {
         const base = ResolvedBox(width: Dimension.pixels(100));
-        final buf = BoxStyleBuffer()..writeWidth(Dimension.parse(100));
-        final after = buf.flush(base);
-        expect(identical(after, base), isTrue, reason: '所有 dirty 字段与 base 相等 → 返回 base');
+        final buf = BoxStyleBuffer(base)..width = Dimension.parse(100);
+        final after = buf.build();
+        expect(identical(after, base), isTrue, reason: '所有字段与 base 相等 → 返回 base');
       });
 
-      test('buffer flush：未写任何字段直接返回 base', () {
+      test('缓冲提交：未写任何字段直接返回 base', () {
         const base = ResolvedBox(width: Dimension.pixels(100));
-        final after = BoxStyleBuffer().flush(base);
+        final after = BoxStyleBuffer(base).build();
         expect(identical(after, base), isTrue);
       });
 
@@ -2059,13 +2119,13 @@ void main() {
 
       test('写入后 build 反映变化', () {
         final b = ResolvedStyleBuilder.empty()
-          ..writeColor(const Color(0xFFFF0000))
-          ..writeFontSize(16)
-          ..writeWidth(const Dimension.pixels(100))
-          ..writeBgColor(const Color(0xFFFFFFFF));
+          ..text.color = const Color(0xFFFF0000)
+          ..text.fontSize = 16
+          ..box.width = const Dimension.pixels(100)
+          ..box.bgColor = const Color(0xFFFFFFFF);
         final s = b.build();
-        expect(s.inheritedText.color, const Color(0xFFFF0000));
-        expect(s.inheritedText.fontSize, 16);
+        expect(s.textStyle.color, const Color(0xFFFF0000));
+        expect(s.textStyle.fontSize, 16);
         expect(s.box.width, const Dimension.pixels(100));
         expect(s.box.bgColor, const Color(0xFFFFFFFF));
       });
@@ -2074,55 +2134,55 @@ void main() {
     group('ResolvedStyleBuilder.fromParent — 关键 identical 共享', () {
       test('未写入任何字段时三组都 identical 父', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(width: Dimension.pixels(100)),
         );
         final b = ResolvedStyleBuilder.fromParent(parent);
 
         final out = b.build();
-        expect(identical(out.inheritedText, parent.inheritedText), isTrue);
+        expect(identical(out.textStyle, parent.textStyle), isTrue);
         expect(identical(out.inheritedBox, parent.inheritedBox), isTrue);
         // box 不借父，是 initial
         expect(identical(out.box, ResolvedBox.initial), isTrue);
       });
 
-      test('写入 inheritedText 字段后断 identical', () {
+      test('写入 textStyle 字段后断 identical', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(),
         );
-        final b = ResolvedStyleBuilder.fromParent(parent)..writeColor(const Color(0xFF00FF00));
+        final b = ResolvedStyleBuilder.fromParent(parent)..text.color = const Color(0xFF00FF00);
 
         final out = b.build();
-        expect(identical(out.inheritedText, parent.inheritedText), isFalse);
+        expect(identical(out.textStyle, parent.textStyle), isFalse);
         expect(identical(out.inheritedBox, parent.inheritedBox), isTrue);
-        expect(out.inheritedText.color, const Color(0xFF00FF00));
+        expect(out.textStyle.color, const Color(0xFF00FF00));
       });
 
-      test('写入 inheritedText 字段同值时 identical 保持（buffer 同值短路）', () {
+      test('写入 textStyle 字段同值时 identical 保持（buffer 同值短路）', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(),
         );
-        final b = ResolvedStyleBuilder.fromParent(parent)..writeColor(const Color(0xFFFF0000)); // 同值
+        final b = ResolvedStyleBuilder.fromParent(parent)..text.color = const Color(0xFFFF0000); // 同值
 
         final out = b.build();
-        expect(identical(out.inheritedText, parent.inheritedText), isTrue);
+        expect(identical(out.textStyle, parent.textStyle), isTrue);
       });
 
       test('写入 inheritedBox 字段独立断开 identical', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
-        final b = ResolvedStyleBuilder.fromParent(parent)..writeCursor(SystemMouseCursors.click);
+        final b = ResolvedStyleBuilder.fromParent(parent)..inheritedBox.cursor = SystemMouseCursors.click;
 
         final out = b.build();
-        expect(identical(out.inheritedText, parent.inheritedText), isTrue);
+        expect(identical(out.textStyle, parent.textStyle), isTrue);
         expect(identical(out.inheritedBox, parent.inheritedBox), isFalse);
         expect(out.inheritedBox.cursor, SystemMouseCursors.click);
         expect(out.inheritedBox.direction, TextDirection.ltr, reason: '原 textDirection 必须保留');
@@ -2130,14 +2190,14 @@ void main() {
 
       test('写入 box 字段不影响任何继承组', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(width: Dimension.pixels(100)),
         );
-        final b = ResolvedStyleBuilder.fromParent(parent)..writeWidth(const Dimension.pixels(200));
+        final b = ResolvedStyleBuilder.fromParent(parent)..box.width = const Dimension.pixels(200);
 
         final out = b.build();
-        expect(identical(out.inheritedText, parent.inheritedText), isTrue);
+        expect(identical(out.textStyle, parent.textStyle), isTrue);
         expect(identical(out.inheritedBox, parent.inheritedBox), isTrue);
         // box 不继承，写入 200 应生效，旧 100 不保留
         expect(out.box.width, const Dimension.pixels(200));
@@ -2152,20 +2212,19 @@ void main() {
         expect(InheritedBox.initial.cursor, isNull);
       });
 
-      // 旧 withX 已由生成器剥离；字段级独立写入统一走 InheritedBoxStyleBuffer flush。
-      test('buffer flush 独立写入 textDirection / cursor', () {
+      test('缓冲提交 独立写入 textDirection / cursor', () {
         final buf = InheritedBoxStyleBuffer()
-          ..writeDirection(TextDirection.ltr)
-          ..writeCursor(SystemMouseCursors.click);
-        final s = buf.flush(InheritedBox.initial);
+          ..direction = TextDirection.ltr
+          ..cursor = SystemMouseCursors.click;
+        final s = buf.build();
         expect(s.direction, TextDirection.ltr);
         expect(s.cursor, SystemMouseCursors.click);
       });
 
-      test('buffer flush：写入相同值触发等值短路，返回 base', () {
+      test('缓冲提交：写入相同值触发等值短路，返回 base', () {
         const base = InheritedBox(direction: TextDirection.ltr);
-        final buf = InheritedBoxStyleBuffer()..writeDirection(TextDirection.ltr);
-        final after = buf.flush(base);
+        final buf = InheritedBoxStyleBuffer(base)..direction = TextDirection.ltr;
+        final after = buf.build();
         expect(identical(after, base), isTrue);
       });
 
@@ -2180,220 +2239,237 @@ void main() {
     });
   });
 
-  group('文字继承值', () {
-    group('InheritedText', () {
-      // 旧 withX 已由生成器剥离；字段级独立写入统一走 InheritedTextStyleBuffer flush。
-      test('buffer flush 独立写入 color 返回新对象，只 color 变化', () {
-        const before = InheritedText(fontSize: 16);
-        final after = (InheritedTextStyleBuffer()..writeColor(const Color(0xFFFF0000))).flush(before);
-        expect(after, isNot(same(before)));
-        expect(after.color, const Color(0xFFFF0000));
-        expect(after.fontSize, 16, reason: '其他字段必须保留');
-      });
+  group('Flutter TextStyle 的级联', () {
+    test('独立写入 color 返回新对象，只改变 color', () {
+      const before = TextStyle(fontSize: 16);
+      final builder = ResolvedStyleBuilder.fromExisting(const ResolvedStyle(textStyle: before));
+      final after = (builder..text.color = const Color(0xFFFF0000)).build().textStyle;
+      expect(after, isNot(same(before)));
+      expect(after.color, const Color(0xFFFF0000));
+      expect(after.fontSize, 16);
+    });
 
-      test('buffer flush：写入相同值触发等值短路，返回 base', () {
-        const red = Color(0xFFFF0000);
-        const before = InheritedText(color: red);
-        final after = (InheritedTextStyleBuffer()..writeColor(red)).flush(before);
-        expect(identical(after, before), isTrue);
-      });
+    test('写入相同颜色时保留原有引用', () {
+      const before = ResolvedStyle(textStyle: TextStyle(color: Color(0xFFFF0000)));
+      final builder = ResolvedStyleBuilder.fromExisting(before)..text.color = before.textStyle.color;
+      expect(builder.build().textStyle, same(before.textStyle));
+    });
 
-      test('buffer flush：值类型（fontSize）写入相同值也短路', () {
-        const before = InheritedText(fontSize: 16);
-        final after = (InheritedTextStyleBuffer()..writeFontSize(16.0)).flush(before);
-        expect(identical(after, before), isTrue);
-      });
+    test('写入相同字号时保留原有引用', () {
+      const before = ResolvedStyle(textStyle: TextStyle(fontSize: 16));
+      final builder = ResolvedStyleBuilder.fromExisting(before)..text.fontSize = 16;
+      expect(builder.build().textStyle, same(before.textStyle));
+    });
 
-      test('buffer flush：显式写 null 也能替换掉原有值', () {
-        const before = InheritedText(color: Color(0xFFFF0000));
-        final after = (InheritedTextStyleBuffer()..writeColor(null)).flush(before);
-        expect(after.color, isNull);
-        expect(identical(after, before), isFalse);
-      });
+    test('显式写 null 能清除原有值', () {
+      const before = ResolvedStyle(textStyle: TextStyle(color: Color(0xFFFF0000)));
+      final builder = ResolvedStyleBuilder.fromExisting(before)..text.color = null;
+      final after = builder.build().textStyle;
+      expect(after.color, isNull);
+      expect(after, isNot(same(before.textStyle)));
+    });
 
-      test('多字段串行写入不会互相污染', () {
-        const start = InheritedText.initial;
-        final a = (InheritedTextStyleBuffer()..writeColor(const Color(0xFFFF0000))).flush(start);
-        final b = (InheritedTextStyleBuffer()..writeFontSize(20.0)).flush(a);
-        expect(start.color, InheritedText.initial.color);
-        expect(start.fontSize, InheritedText.initial.fontSize);
-        expect(a.color, const Color(0xFFFF0000));
-        expect(a.fontSize, InheritedText.initial.fontSize);
-        expect(b.color, const Color(0xFFFF0000));
-        expect(b.fontSize, 20);
-      });
+    test('多轮写入不会污染之前的快照', () {
+      const start = ResolvedStyle.initial;
+      final a = (ResolvedStyleBuilder.fromExisting(start)..text.color = const Color(0xFFFF0000)).build();
+      final b = (ResolvedStyleBuilder.fromExisting(a)..text.fontSize = 20).build();
+      expect(start.textStyle.color, const Color(0xff000000));
+      expect(start.textStyle.fontSize, 15);
+      expect(a.textStyle.color, const Color(0xFFFF0000));
+      expect(a.textStyle.fontSize, 15);
+      expect(b.textStyle.color, const Color(0xFFFF0000));
+      expect(b.textStyle.fontSize, 20);
+    });
 
-      test('fromInheritedParent 只保留 CSS 继承字段', () {
-        const parent = InheritedText(
+    test('有局部装饰时仍复用文字样式，子节点只接收可继承字段', () {
+      const parent = ResolvedStyle(
+        textStyle: TextStyle(
           color: Color(0xFFFF0000),
           fontSize: 20,
-          textDecorationLine: TextDecoration.underline,
-          textDecorationColor: Color(0xFF0000FF),
-          textDecorationThickness: 2,
-          textBackgroundColor: Color(0xFFFFFF00),
+          decorationColor: Color(0xFF0000FF),
+          decorationThickness: 2,
           letterSpacing: 0.5,
-          softWrap: false,
-          textOverflow: TextOverflow.ellipsis,
-          maxLines: 1,
-        );
+        ),
+        textAlign: TextAlign.right,
+        textDecorationLine: TextDecoration.underline,
+        textBackgroundColor: Color(0xFFFFFF00),
+        softWrap: false,
+        textOverflow: TextOverflow.ellipsis,
+        maxLines: 1,
+      );
+      final child = ResolvedStyleBuilder.fromParent(parent).build();
+      expect(child.textStyle, same(parent.textStyle));
+      expect(child.textStyle.decorationColor, const Color(0xFF0000FF));
+      expect(child.textStyle.decorationThickness, 2);
+      expect(child.textAlign, TextAlign.right);
+      expect(child.textDecorationLine, isNull);
+      expect(child.textBackgroundColor, isNull);
+      expect(child.softWrap, isNull);
+      expect(child.textOverflow, isNull);
+      expect(child.maxLines, isNull);
+      expect(child.effectiveTextStyle(), same(parent.textStyle));
+      expect(parent.effectiveTextStyle().decoration, TextDecoration.underline);
+      expect(parent.effectiveTextStyle().backgroundColor, const Color(0xFFFFFF00));
+    });
 
-        final childBase = InheritedText.fromInheritedParent(parent);
+    test('没有局部配置时排版直接使用父级样式', () {
+      const parent = ResolvedStyle(textStyle: TextStyle(color: Color(0xFFFF0000), fontSize: 20));
+      final child = ResolvedStyleBuilder.fromParent(parent).build();
+      expect(child.effectiveTextStyle(), same(parent.textStyle));
+    });
 
-        expect(childBase.color, const Color(0xFFFF0000));
-        expect(childBase.fontSize, 20);
-        expect(childBase.textDecorationColor, const Color(0xFF0000FF));
-        expect(childBase.textDecorationThickness, 2);
-        expect(childBase.letterSpacing, 0.5);
-        expect(childBase.textDecorationLine, isNull);
-        expect(childBase.textBackgroundColor, isNull);
-        expect(childBase.softWrap, isNull);
-        expect(childBase.textOverflow, isNull);
-        expect(childBase.maxLines, isNull);
-      });
+    test('按文字属性比较解析值', () {
+      const a = ResolvedStyle(textStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w400));
+      const b = ResolvedStyle(textStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w400));
+      const c = ResolvedStyle(textStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w400));
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(c));
+    });
 
-      test('fromInheritedParent 在非继承字段为 initial 时复用父引用', () {
-        const parent = InheritedText(color: Color(0xFFFF0000), fontSize: 20);
+    test('文字阴影列表按内容比较', () {
+      final a = ResolvedStyle(
+        textStyle: TextStyle(shadows: [const Shadow(blurRadius: 1), const Shadow(blurRadius: 2)]),
+      );
+      final b = ResolvedStyle(
+        textStyle: TextStyle(shadows: [const Shadow(blurRadius: 1), const Shadow(blurRadius: 2)]),
+      );
+      const c = ResolvedStyle(textStyle: TextStyle(shadows: [Shadow(blurRadius: 1), Shadow(blurRadius: 3)]));
+      expect(a, b);
+      expect(a, isNot(c));
+    });
 
-        final childBase = InheritedText.fromInheritedParent(parent);
-
-        expect(identical(childBase, parent), isTrue);
-      });
-
-      test('== 全字段比较', () {
-        const a = InheritedText(color: Color(0xFF000000), fontSize: 16, fontWeight: FontWeight.w400);
-        const b = InheritedText(color: Color(0xFF000000), fontSize: 16, fontWeight: FontWeight.w400);
-        const c = InheritedText(color: Color(0xFF000000), fontSize: 17, fontWeight: FontWeight.w400);
-        expect(a, b);
-        expect(a.hashCode, b.hashCode);
-        expect(a, isNot(c));
-      });
-
-      test('textShadow 列表深比较', () {
-        const a = InheritedText(textShadow: [Shadow(blurRadius: 1), Shadow(blurRadius: 2)]);
-        const b = InheritedText(textShadow: [Shadow(blurRadius: 1), Shadow(blurRadius: 2)]);
-        const c = InheritedText(textShadow: [Shadow(blurRadius: 1), Shadow(blurRadius: 3)]);
-        expect(a, b);
-        expect(a, isNot(c));
-      });
-
-      test('常用字段可通过 buffer 独立写入', () {
-        final buf = InheritedTextStyleBuffer()
-          ..writeColor(const Color(0xFF000000))
-          ..writeFontSize(16.0)
-          ..writeFontWeight(FontWeight.bold)
-          ..writeFontStyle(FontStyle.italic)
-          ..writeFontFamily('Roboto')
-          ..writeLineHeight(1.5)
-          ..writeLetterSpacing(0.5)
-          ..writeWordSpacing(1.0)
-          ..writeTextAlign(TextAlign.center)
-          ..writeTextShadow(const [Shadow(blurRadius: 2)])
-          ..writeTextDecorationLine(TextDecoration.underline)
-          ..writeTextBackgroundColor(const Color(0xFFFFFF00))
-          ..writeSoftWrap(false)
-          ..writeTextOverflow(TextOverflow.ellipsis)
-          ..writeMaxLines(2);
-        final s = buf.flush(InheritedText.initial);
-
-        expect(s.color, const Color(0xFF000000));
-        expect(s.fontSize, 16);
-        expect(s.fontWeight, FontWeight.bold);
-        expect(s.fontStyle, FontStyle.italic);
-        expect(s.fontFamily, 'Roboto');
-        expect(s.lineHeight, 1.5);
-        expect(s.letterSpacing, 0.5);
-        expect(s.wordSpacing, 1.0);
-        expect(s.textAlign, TextAlign.center);
-        expect(s.textShadow, hasLength(1));
-        expect(s.textDecorationLine, TextDecoration.underline);
-        expect(s.textBackgroundColor, const Color(0xFFFFFF00));
-        expect(s.softWrap, isFalse);
-        expect(s.textOverflow, TextOverflow.ellipsis);
-        expect(s.maxLines, 2);
-      });
-
-      group('copyWithResolvedColors (theme paint 热路径)', () {});
+    test('批量写入字体、段落和局部装饰', () {
+      final builder = ResolvedStyleBuilder.empty()
+        ..text.color = const Color(0xFF000000)
+        ..text.fontSize = 16.0
+        ..text.fontWeight = FontWeight.bold
+        ..text.fontStyle = FontStyle.italic
+        ..text.fontFamily = 'Roboto'
+        ..text.height = 1.5
+        ..text.letterSpacing = 0.5
+        ..text.wordSpacing = 1.0
+        ..textAlign = TextAlign.center
+        ..text.shadows = const [Shadow(blurRadius: 2)]
+        ..textDecorationLine = TextDecoration.underline
+        ..textBackgroundColor = const Color(0xFFFFFF00)
+        ..softWrap = false
+        ..textOverflow = TextOverflow.ellipsis
+        ..maxLines = 2;
+      final result = builder.build();
+      final text = result.textStyle;
+      expect(text.color, const Color(0xFF000000));
+      expect(text.fontSize, 16);
+      expect(text.fontWeight, FontWeight.bold);
+      expect(text.fontStyle, FontStyle.italic);
+      expect(text.fontFamily, 'Roboto');
+      expect(text.height, 1.5);
+      expect(text.letterSpacing, 0.5);
+      expect(text.wordSpacing, 1.0);
+      expect(text.shadows, hasLength(1));
+      expect(result.textAlign, TextAlign.center);
+      expect(result.textDecorationLine, TextDecoration.underline);
+      expect(result.textBackgroundColor, const Color(0xFFFFFF00));
+      expect(result.softWrap, isFalse);
+      expect(result.textOverflow, TextOverflow.ellipsis);
+      expect(result.maxLines, 2);
     });
   });
 
   group('解析样式', () {
     group('ResolvedStyle', () {
       test('initial 三组都是 initial', () {
-        expect(identical(ResolvedStyle.initial.inheritedText, InheritedText.initial), isTrue);
+        expect(identical(ResolvedStyle.initial.textStyle, ResolvedStyle.initialTextStyle), isTrue);
         expect(identical(ResolvedStyle.initial.inheritedBox, InheritedBox.initial), isTrue);
         expect(identical(ResolvedStyle.initial.box, ResolvedBox.initial), isTrue);
       });
 
       test('fromParent 子节点 identical 共享父可继承组', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000), fontSize: 16),
+          textStyle: TextStyle(color: Color(0xFFFF0000), fontSize: 16),
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(width: Dimension.pixels(100), height: Dimension.pixels(50), bgColor: Color(0xFFFFFFFF)),
         );
         final child = ResolvedStyleBuilder.fromParent(parent).build();
 
         // 关键不变量：identical 共享父引用
-        expect(
-          identical(child.inheritedText, parent.inheritedText),
-          isTrue,
-          reason: '子节点必须 identical 共享父的 inheritedText',
-        );
+        expect(identical(child.textStyle, parent.textStyle), isTrue, reason: '子节点必须 identical 共享父的 textStyle');
         expect(identical(child.inheritedBox, parent.inheritedBox), isTrue, reason: '子节点必须 identical 共享父的 inheritedBox');
         // box 不继承，子节点 initial
         expect(identical(child.box, ResolvedBox.initial), isTrue);
       });
 
-      test('fromParent 会清掉 InheritedText group 内的 CSS 非继承字段', () {
+      test('子节点共享文字和图标样式，但不继承段落局部字段和盒样式', () {
         const parent = ResolvedStyle(
-          inheritedText: InheritedText(
-            color: Color(0xFFFF0000),
-            textDecorationLine: TextDecoration.underline,
-            textBackgroundColor: Color(0xFFFFFF00),
-            softWrap: false,
-            textOverflow: TextOverflow.ellipsis,
-            maxLines: 1,
-          ),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
+          textDecorationLine: TextDecoration.underline,
+          textBackgroundColor: Color(0xFFFFFF00),
+          softWrap: false,
+          textOverflow: TextOverflow.ellipsis,
+          maxLines: 1,
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(width: Dimension.pixels(100)),
         );
 
         final child = ResolvedStyleBuilder.fromParent(parent).build();
 
-        expect(child.inheritedText.color, const Color(0xFFFF0000));
-        expect(child.inheritedText.textDecorationLine, isNull);
-        expect(child.inheritedText.textBackgroundColor, isNull);
-        expect(child.inheritedText.softWrap, isNull);
-        expect(child.inheritedText.textOverflow, isNull);
-        expect(child.inheritedText.maxLines, isNull);
+        expect(child.textStyle.color, const Color(0xFFFF0000));
+        expect(child.textDecorationLine, isNull);
+        expect(child.textBackgroundColor, isNull);
+        expect(child.softWrap, isNull);
+        expect(child.textOverflow, isNull);
+        expect(child.maxLines, isNull);
         expect(identical(child.inheritedBox, parent.inheritedBox), isTrue);
         expect(identical(child.box, ResolvedBox.initial), isTrue);
       });
 
+      test('copyWith 只清除显式传 null 的段落与装饰字段', () {
+        const local = ResolvedStyle(
+          textAlign: TextAlign.center,
+          softWrap: false,
+          textOverflow: TextOverflow.fade,
+          maxLines: 2,
+          textDecorationLine: TextDecoration.underline,
+          textBackgroundColor: Color(0xff123456),
+        );
+        final cleared = local.copyWith(
+          softWrap: null,
+          textOverflow: null,
+          maxLines: null,
+          textDecorationLine: null,
+          textBackgroundColor: null,
+        );
+        expect(cleared, const ResolvedStyle(textAlign: TextAlign.center));
+        expect(cleared.inheritedValuesDiffer(local), isFalse);
+        expect(cleared.inheritedValuesDiffer(ResolvedStyle.initial), isTrue);
+        expect(cleared.copyWith(textAlign: null), ResolvedStyle.initial);
+      });
+
       test('copyWith 替换单组', () {
         const a = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(width: Dimension.pixels(100)),
         );
         final b = a.copyWith(box: const ResolvedBox(width: Dimension.pixels(200)));
         expect(b.box.width, const Dimension.pixels(200));
-        expect(identical(b.inheritedText, a.inheritedText), isTrue, reason: '未指定 group 应保持 identical');
+        expect(identical(b.textStyle, a.textStyle), isTrue, reason: '未指定 group 应保持 identical');
         expect(identical(b.inheritedBox, a.inheritedBox), isTrue);
       });
 
       test('== 全 group 比较', () {
         const a = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(width: Dimension.pixels(100)),
         );
         const b = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(width: Dimension.pixels(100)),
         );
         const c = ResolvedStyle(
-          inheritedText: InheritedText(color: Color(0xFFFF0000)),
+          textStyle: TextStyle(color: Color(0xFFFF0000)),
           inheritedBox: InheritedBox(),
           box: ResolvedBox(width: Dimension.pixels(200)),
         );
@@ -2401,192 +2477,6 @@ void main() {
         expect(a.hashCode, b.hashCode);
         expect(a, isNot(c));
       });
-    });
-  });
-
-  group('文字渐变', () {
-    const blue = Color(0xff41d1ff);
-
-    const purple = Color(0xffbd34fe);
-
-    const gradient = LinearGradient(angle: 90, colors: [blue, purple]);
-
-    group('cascade 与继承', () {
-      testWidgets('Style.textGradient 写入 inheritedText', (tester) async {
-        await tester.pumpWidget(
-          _semanticsFreeApp(
-            const Div(
-              style: Style(textGradient: gradient),
-              child: 'grad',
-            ),
-          ),
-        );
-        final r = tester.renderObject<RenderDiv>(find.byType(Div));
-        expect(r.committedResolvedStyle.inheritedText.textGradient, gradient);
-      });
-
-      testWidgets('color 族口径：嵌套 El 文本继承 textGradient', (tester) async {
-        await tester.pumpWidget(
-          _semanticsFreeApp(
-            const Div(
-              style: Style(textGradient: gradient),
-              child: Div(key: ValueKey('inner'), child: 'nested'),
-            ),
-          ),
-        );
-        final inner = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('inner')));
-        expect(inner.committedResolvedStyle.inheritedText.textGradient, gradient);
-      });
-    });
-
-    group('lerp（CSS 对齐 null 端渐隐）', () {
-      Object? lerp(Object? a, Object? b, double t) => fieldSpecs[TransitionField.textGradient]!.lerp(a, b, t);
-
-      test('null → g：向透明版渐入', () {
-        final mid = lerp(null, gradient, 0.25)! as Gradient;
-        expect(mid.colors.first.a, closeTo(0.25, 0.01));
-      });
-
-      test('g → null：向透明版渐出', () {
-        final mid = lerp(gradient, null, 0.75)! as Gradient;
-        expect(mid.colors.first.a, closeTo(0.25, 0.01));
-      });
-    });
-
-    testWidgets('像素回归：90deg 渐变字形左蓝右紫，节点底色不被蒙版', (tester) async {
-      tester.view.physicalSize = const Size(400, 200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
-      await tester.pumpWidget(
-        _semanticsFreeApp(
-          const RepaintBoundary(
-            child: Div(
-              key: ValueKey('grad'),
-              // 白底节点承载渐变文字：底色像素必须保持白（渐变只蒙字形，
-              // ShaderMask 式整树蒙版会把底色一起灌成渐变）
-              style: Style(
-                bgColor: Color(0xffffffff),
-                padding: .all(8),
-                fontSize: 40,
-                fontWeight: .w800,
-                textGradient: gradient,
-              ),
-              child: 'Element',
-            ),
-          ),
-        ),
-      );
-
-      final box = tester.renderObject<RenderBox>(find.byKey(const ValueKey('grad')));
-      RenderObject boundary = box;
-      while (!boundary.isRepaintBoundary) {
-        boundary = boundary.parent!;
-      }
-      final image = (await tester.runAsync(() => (boundary.debugLayer! as OffsetLayer).toImage(boundary.paintBounds)))!;
-      final bytes = (await tester.runAsync(() => image.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
-      final origin = box.localToGlobal(Offset.zero, ancestor: boundary);
-
-      (int r, int g, int b)? saturatedAt(int x, int y) {
-        final i = (y * image.width + x) * 4;
-        if (i < 0 || i + 3 >= bytes.lengthInBytes) return null;
-        final r = bytes.getUint8(i), g = bytes.getUint8(i + 1), b = bytes.getUint8(i + 2);
-        if (bytes.getUint8(i + 3) < 200) return null;
-        final maxC = [r, g, b].reduce((a, c) => a > c ? a : c);
-        final minC = [r, g, b].reduce((a, c) => a < c ? a : c);
-        return maxC - minC < 60 ? null : (r, g, b);
-      }
-
-      final left = origin.dx.round(), top = origin.dy.round();
-      final w = box.size.width.round(), h = box.size.height.round();
-      (int, int, int)? leftMost, rightMost;
-      for (var x = left; x < left + w; x++) {
-        for (var y = top; y < top + h; y++) {
-          final p = saturatedAt(x, y);
-          if (p == null) continue;
-          leftMost ??= p;
-          rightMost = p;
-        }
-      }
-      expect(leftMost, isNotNull, reason: '盒内应有渐变字形像素');
-      expect(leftMost!.$2, greaterThan(150), reason: '左端应为蓝（绿通道高），实际 $leftMost');
-      expect(rightMost!.$1, greaterThan(150), reason: '右端应为紫（红通道高），实际 $rightMost');
-
-      // 底色不被蒙版：盒左上角 padding 区仍是白
-      int channel(int x, int y, int c) => bytes.getUint8((y * image.width + x) * 4 + c);
-      final cornerX = left + 2, cornerY = top + 2;
-      expect(channel(cornerX, cornerY, 0), greaterThan(240), reason: 'padding 角落应保持白底');
-      expect(channel(cornerX, cornerY, 1), greaterThan(240));
-      expect(channel(cornerX, cornerY, 2), greaterThan(240));
-    });
-
-    testWidgets('选中渐变文字：高亮矩形不被渐变蒙版（ShaderMask 事故形态回归）', (tester) async {
-      // 桌面平台才有鼠标 4px 拖选；复位必须在测试体内（框架不变量校验早于 tearDown）
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      try {
-        tester.view.physicalSize = const Size(400, 200);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
-
-        await tester.pumpWidget(
-          _semanticsFreeApp(
-            const DocsSelection(
-              child: RepaintBoundary(
-                child: Div(
-                  key: ValueKey('grad'),
-                  style: Style(bgColor: Color(0xffffffff), fontSize: 40, fontWeight: .w800, textGradient: gradient),
-                  child: 'Element',
-                ),
-              ),
-            ),
-          ),
-        );
-
-        final rect = tester.getRect(find.byKey(const ValueKey('grad')));
-        final gesture = await tester.startGesture(rect.centerLeft + const Offset(2, 0), kind: PointerDeviceKind.mouse);
-        await tester.pump();
-        await gesture.moveTo(rect.center);
-        await tester.pump();
-        await gesture.moveTo(rect.centerRight - const Offset(2, 0));
-        await tester.pump();
-        await gesture.up();
-        await tester.pump();
-
-        final box = tester.renderObject<RenderBox>(find.byKey(const ValueKey('grad')));
-        RenderObject boundary = box;
-        while (!boundary.isRepaintBoundary) {
-          boundary = boundary.parent!;
-        }
-        final image = (await tester.runAsync(
-          () => (boundary.debugLayer! as OffsetLayer).toImage(boundary.paintBounds),
-        ))!;
-        final bytes = (await tester.runAsync(() => image.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
-        final origin = box.localToGlobal(Offset.zero, ancestor: boundary);
-
-        (int r, int g, int b) pixelAt(int x, int y) {
-          final i = (y * image.width + x) * 4;
-          return (bytes.getUint8(i), bytes.getUint8(i + 1), bytes.getUint8(i + 2));
-        }
-
-        // 字形上方的选中背景行：取盒顶部第 2 行，行内左右两点
-        final y = origin.dy.round() + 2;
-        final pLeft = pixelAt(origin.dx.round() + 5, y);
-        final pRight = pixelAt((origin.dx + box.size.width).round() - 5, y);
-
-        // 选中确实发生：背景行不再是白底
-        bool nearWhite((int, int, int) p) => p.$1 > 240 && p.$2 > 240 && p.$3 > 240;
-        expect(nearWhite(pLeft), isFalse, reason: '选中后背景行应有高亮色，实际 $pLeft（选区未生效？）');
-
-        // 高亮矩形应为均匀色：整树蒙版事故下这一行是蓝→紫斜坡，
-        // 左右端绿通道落差 >100；均匀高亮色落差应接近 0
-        expect(
-          (pLeft.$2 - pRight.$2).abs(),
-          lessThan(40),
-          reason: '选中背景行左右应同色，实际 left=$pLeft right=$pRight（渐变淹没了高亮矩形）',
-        );
-      } finally {
-        debugDefaultTargetPlatformOverride = null;
-      }
     });
   });
 }

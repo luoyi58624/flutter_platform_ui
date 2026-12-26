@@ -270,7 +270,7 @@ final class IconEngine implements DivContent {
   }
 
   @override
-  bool canPaintOpacity(InheritedText text) => false;
+  bool canPaintOpacity(ResolvedStyle style) => false;
 
   @override
   void setupParentData(RenderObject child) {

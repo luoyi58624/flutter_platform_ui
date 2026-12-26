@@ -31,7 +31,6 @@ mixin _$Style implements ElMergeModel<Style> {
         $ElGenUtil.valueEquals($self.fontFeatureSettings, other.fontFeatureSettings) &&
         $self.textAlign == other.textAlign &&
         $ElGenUtil.valueEquals($self.textShadow, other.textShadow) &&
-        $self.textGradient == other.textGradient &&
         $self.textDecorationLine == other.textDecorationLine &&
         $self.textDecorationColor == other.textDecorationColor &&
         $self.textDecorationStyle == other.textDecorationStyle &&
@@ -112,7 +111,6 @@ mixin _$Style implements ElMergeModel<Style> {
       $ElGenUtil.valueHash($self.fontFeatureSettings),
       $self.textAlign.hashCode,
       $ElGenUtil.valueHash($self.textShadow),
-      $self.textGradient.hashCode,
       $self.textDecorationLine.hashCode,
       $self.textDecorationColor.hashCode,
       $self.textDecorationStyle.hashCode,
@@ -190,7 +188,6 @@ mixin _$Style implements ElMergeModel<Style> {
     Object? fontFeatureSettings = $absent,
     Object? textAlign = $absent,
     Object? textShadow = $absent,
-    Object? textGradient = $absent,
     Object? textDecorationLine = $absent,
     Object? textDecorationColor = $absent,
     Object? textDecorationStyle = $absent,
@@ -271,7 +268,6 @@ mixin _$Style implements ElMergeModel<Style> {
           : fontFeatureSettings as List<FontFeature>?,
       textAlign: identical(textAlign, $absent) ? $self.textAlign : textAlign as TextAlign?,
       textShadow: identical(textShadow, $absent) ? $self.textShadow : textShadow as List<Shadow>?,
-      textGradient: identical(textGradient, $absent) ? $self.textGradient : textGradient as Gradient?,
       textDecorationLine: identical(textDecorationLine, $absent)
           ? $self.textDecorationLine
           : textDecorationLine as TextDecoration?,
@@ -392,7 +388,6 @@ mixin _$Style implements ElMergeModel<Style> {
       fontFeatureSettings: other.fontFeatureSettings ?? $self.fontFeatureSettings,
       textAlign: other.textAlign ?? $self.textAlign,
       textShadow: other.textShadow ?? $self.textShadow,
-      textGradient: other.textGradient ?? $self.textGradient,
       textDecorationLine: other.textDecorationLine ?? $self.textDecorationLine,
       textDecorationColor: other.textDecorationColor ?? $self.textDecorationColor,
       textDecorationStyle: other.textDecorationStyle ?? $self.textDecorationStyle,

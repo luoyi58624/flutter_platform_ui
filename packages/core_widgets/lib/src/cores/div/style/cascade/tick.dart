@@ -34,7 +34,7 @@ class CascadeTick {
   /// mount 首 commit 时 box 组内仍需 diff 的位：backdropFilter / filter——
   /// 它们从 null 变非 null 需要 `markNeedsCompositingBitsUpdate`（层结构变化，
   /// 与 layout/paint 脏位不同，新建 render 不天然携带）。
-  static final FieldMask _mountCompositingBoxBits = FieldMask.or(
+  static final FieldMask _mountFilters = FieldMask.or(
     FieldMask.bit(TransitionField.backdropFilter.index),
     FieldMask.bit(TransitionField.filter.index),
   );
@@ -66,46 +66,41 @@ class CascadeTick {
     var changedMask = FieldMask.empty;
     ResolvedStyleBuilder? builder;
 
-    final textSkip = identical(oldCommitted.inheritedText, newTarget.inheritedText);
-    final boxStateSkip = identical(oldCommitted.inheritedBox, newTarget.inheritedBox);
-    final boxSkip = identical(oldCommitted.box, newTarget.box);
-
-    var iterMask = FieldMask.empty;
-    if (!textSkip) iterMask = FieldMask.or(iterMask, inheritedTextGroupMask);
-    if (!boxStateSkip) iterMask = FieldMask.or(iterMask, inheritedBoxGroupMask);
-    if (!boxSkip) iterMask = FieldMask.or(iterMask, boxGroupMask);
-
-    if (driver != null && driver.hasActiveAnimations) {
-      final identicalGroupsMask = FieldMask.andNot(
-        FieldMask.or(FieldMask.or(inheritedTextGroupMask, inheritedBoxGroupMask), boxGroupMask),
-        iterMask,
-      );
-      if (identicalGroupsMask.isNotEmpty) {
-        // activeFields 是稳定快照，取消动画不会修改当前遍历。
-        for (final f in driver.activeFields) {
-          if (FieldMask.has(identicalGroupsMask, f.index)) {
-            driver.cancelAnimation(f);
-          }
-        }
-      }
-    }
-
+    // 初次布局自带脏位，无动画时只需补滤镜合成和继承消费者需要的差异。
     final animate =
         driver != null ||
         forceTransitionDuration != null ||
         forceTransitionCurve != null ||
         keyframeAnimationMask.isNotEmpty;
-    if (!animate && identical(oldCommitted, ResolvedStyle.initial)) {
-      // 初次布局自带脏位，仅补滤镜合成与继承消费者实际需要的差异。
-      iterMask = FieldMask.or(
-        FieldMask.andNot(iterMask, boxGroupMask),
-        FieldMask.and(iterMask, _mountCompositingBoxBits),
-      );
-      if (!hostHasInheritanceConsumers) {
-        iterMask = FieldMask.andNot(iterMask, FieldMask.or(inheritedTextGroupMask, inheritedBoxGroupMask));
+    final mounting = !animate && identical(oldCommitted, ResolvedStyle.initial);
+    var iterMask = FieldMask.empty;
+    if (!mounting || hostHasInheritanceConsumers) {
+      if (!identical(oldCommitted.textStyle, newTarget.textStyle) ||
+          oldCommitted.textAlign != newTarget.textAlign ||
+          oldCommitted.softWrap != newTarget.softWrap ||
+          oldCommitted.textOverflow != newTarget.textOverflow ||
+          oldCommitted.maxLines != newTarget.maxLines ||
+          oldCommitted.textDecorationLine != newTarget.textDecorationLine ||
+          oldCommitted.textBackgroundColor != newTarget.textBackgroundColor) {
+        iterMask = textGroupMask;
+      }
+      if (!identical(oldCommitted.inheritedBox, newTarget.inheritedBox)) {
+        iterMask = FieldMask.or(iterMask, inheritedBoxGroupMask);
       }
     }
-    final transitions = animate ? _effectiveTransitions(style: style, state: state) : const <Transition>[];
+    if (!identical(oldCommitted.box, newTarget.box)) {
+      iterMask = FieldMask.or(iterMask, mounting ? _mountFilters : boxGroupMask);
+    }
+
+    // activeFields 是稳定快照。跳过的组已到达目标，不应继续旧动画。
+    if (driver != null && driver.hasActiveAnimations) {
+      for (final field in driver.activeFields) {
+        if (!FieldMask.has(iterMask, field.index)) driver.cancelAnimation(field);
+      }
+    }
+
+    final hasForce = forceTransitionDuration != null && forceTransitionCurve != null;
+    final transitions = animate && !hasForce ? _effectiveTransitions(style: style, state: state) : const <Transition>[];
 
     for (final field in iterMask.fields) {
       final spec = FieldSpecs.of(field);
@@ -133,7 +128,6 @@ class CascadeTick {
         continue;
       }
 
-      final runningAnim = driver?.animationOf(field);
       // 祖先 theme driver 已经给出本帧采样值：本节点只提交该采样，不能再套
       // 自己的 transition。否则每一帧都会用本地 duration/curve 从头启动，形成
       // currentColor 逐层变慢。只取消命中的字段，其他本地动画保持原时间线。
@@ -142,25 +136,16 @@ class CascadeTick {
         changedMask = FieldMask.setBit(changedMask, field.index);
         continue;
       }
+      final runningAnim = driver?.animationOf(field);
       if (runningAnim != null && _valuesEqual(runningAnim.to, targetVal)) {
         spec.write(builder ??= ResolvedStyleBuilder.fromExisting(newTarget), currentVal);
         continue;
       }
 
-      Transition? transition;
-      for (var i = transitions.length - 1; i >= 0; i--) {
-        if (transitions[i].covers(field)) {
-          transition = transitions[i];
-          break;
-        }
-      }
-
-      final forceDur = forceTransitionDuration;
-      final forceCur = forceTransitionCurve;
-      final hasForce = forceDur != null && forceCur != null;
-      // 主题切换覆盖局部过渡。零时长的主题必须在变量更新当帧提交颜色，不能保留一帧旧值。
+      final transition = _coveringTransition(transitions, field);
+      // 主题切换覆盖局部过渡。零时长的主题必须在变量更新当帧提交颜色。
       final shouldAnimate = hasForce
-          ? forceDur > Duration.zero
+          ? forceTransitionDuration > Duration.zero
           : transition != null && (transition.duration != Duration.zero || transition.delay != Duration.zero);
 
       if (shouldAnimate && !spec.isDiscrete && driver != null) {
@@ -170,8 +155,8 @@ class CascadeTick {
           field: field,
           from: currentVal,
           to: targetVal,
-          duration: hasForce ? forceDur : transition!.duration,
-          curve: hasForce ? forceCur : transition!.curve,
+          duration: hasForce ? forceTransitionDuration : transition!.duration,
+          curve: hasForce ? forceTransitionCurve : transition!.curve,
           delay: hasForce ? Duration.zero : transition!.delay,
           isThemeMode: hasForce,
         );
@@ -243,10 +228,8 @@ class CascadeTick {
     if (style == null) return null;
 
     var result = read(style);
-    if ((state & StyleSpec.variantStatesMaskOf(style)) != 0) {
-      for (final variant in StyleSpec.activeVariantsOf(style, state)) {
-        result = read(variant) ?? result;
-      }
+    for (final variant in StyleSpec.activeVariantsOf(style, state)) {
+      result = read(variant) ?? result;
     }
     return result;
   }
@@ -256,8 +239,10 @@ class CascadeTick {
     required Style? style,
     required int state,
     required TransitionField field,
-  }) {
-    final transitions = _effectiveTransitions(style: style, state: state);
+  }) => _coveringTransition(_effectiveTransitions(style: style, state: state), field);
+
+  /// 后声明的过渡优先，包括显式声明的零时长过渡。
+  static Transition? _coveringTransition(List<Transition> transitions, TransitionField field) {
     for (var i = transitions.length - 1; i >= 0; i--) {
       if (transitions[i].covers(field)) return transitions[i];
     }

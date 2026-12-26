@@ -60,11 +60,11 @@ void main() {
     );
     for (final active in [false, true]) {
       final parent = _resolve(base, state: active ? 1 << DivState.hovered.index : 0);
-      final child = _resolve(null, parent: parent).inheritedText;
+      final child = _resolve(null, parent: parent).textStyle;
       final expected = active ? base.onHover! : base;
       expect(child.fontFamilyFallback, expected.fontFamilyFallback);
-      expect(child.fontFeatureSettings, expected.fontFeatureSettings);
-      expect(child.fontVariationSettings, expected.fontVariationSettings);
+      expect(child.fontFeatures, expected.fontFeatureSettings);
+      expect(child.fontVariations, expected.fontVariationSettings);
       expect(child.wordSpacing, expected.wordSpacing);
     }
   });
@@ -93,7 +93,9 @@ void main() {
   };
   for (final variant in variants.entries) {
     test('高级配置禁止进入 ${variant.key}，未命中的声明也拒绝', () {
-      final invalid = variant.value(Style(textOptions: TextOptions(leadingDistribution: TextLeadingDistribution.even)));
+      final local = Style(textOptions: TextOptions(leadingDistribution: TextLeadingDistribution.even));
+      _resolve(local); // 在基础层校验通过，复用到变体时仍应拒绝。
+      final invalid = variant.value(local);
       expect(() => _resolve(invalid), throwsArgumentError);
       expect(() => _resolve(Style(onHover: invalid)), throwsArgumentError);
     });
@@ -178,5 +180,67 @@ void main() {
     expect(engine.painterForTest.text!.style!.textBaseline, isNull);
     expect(engine.painterForTest.text!.style!.fontWeight, FontWeight.w500);
     expect(engine.painterForTest.textScaler.scale(10), 15);
+  });
+
+  testWidgets('仅父级对齐变化时，复用的子节点也会重新排版', (tester) async {
+    final key = GlobalKey();
+    final child = Div(key: key, child: 'inherited alignment');
+    Widget tree(TextAlign? align) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: TestFrame(
+        alignment: Alignment.topLeft,
+        child: Div(
+          style: Style(textAlign: align),
+          child: child,
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(tree(TextAlign.right));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
+    final engine = render.content as TextEngine;
+    final text = render.committedResolvedStyle.textStyle;
+    expect(engine.painterForTest.textAlign, TextAlign.right);
+    await tester.pumpWidget(tree(TextAlign.center));
+    expect(engine.painterForTest.textAlign, TextAlign.center);
+    await tester.pumpWidget(tree(null));
+    expect(engine.painterForTest.textAlign, TextAlign.start);
+    expect(render.committedResolvedStyle.textStyle, same(text));
+  });
+
+  testWidgets('只修改段落或本地装饰也会更新同一个文字引擎，清除后恢复默认', (tester) async {
+    final key = GlobalKey();
+    Widget tree(Style style) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: TestFrame(
+        alignment: Alignment.topLeft,
+        child: Div(key: key, style: style, child: 'local paint'),
+      ),
+    );
+
+    await tester.pumpWidget(tree(const Style()));
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
+    final engine = render.content as TextEngine;
+    final inherited = render.committedResolvedStyle.textStyle;
+    await tester.pumpWidget(tree(const Style(textAlign: TextAlign.end)));
+    expect(engine.painterForTest.textAlign, TextAlign.end);
+    await tester.pumpWidget(tree(const Style(maxLines: 1, textOverflow: TextOverflow.ellipsis)));
+    expect(engine.painterForTest.textAlign, TextAlign.start);
+    expect(engine.painterForTest.maxLines, 1);
+    expect(engine.painterForTest.ellipsis, '…');
+    await tester.pumpWidget(tree(const Style()));
+    expect(engine.painterForTest.maxLines, isNull);
+    expect(engine.painterForTest.ellipsis, isNull);
+
+    const background = Color(0xff123456);
+    await tester.pumpWidget(tree(const Style(textBackgroundColor: background)));
+    expect(engine.painterForTest.text!.style!.backgroundColor, background);
+    await tester.pumpWidget(tree(const Style(textDecorationLine: TextDecoration.underline)));
+    expect(engine.painterForTest.text!.style!.backgroundColor, isNull);
+    expect(engine.painterForTest.text!.style!.decoration, TextDecoration.underline);
+    await tester.pumpWidget(tree(const Style()));
+    expect(engine.painterForTest.text!.style!.decoration, isNull);
+    expect(render.content, same(engine));
+    expect(render.committedResolvedStyle.textStyle, same(inherited));
   });
 }

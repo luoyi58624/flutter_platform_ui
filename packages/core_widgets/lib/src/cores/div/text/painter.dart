@@ -124,7 +124,7 @@ class TextPainter extends flutter.TextPainter {
   /// [selectionOverlay]。
   ///
   /// [offset] 是文字原点，[rects] 使用画布坐标。[full] 表示选区覆盖全部文字，此时省去正文与裁剪。
-  /// [paintLayer] 替换单层文字的绘制方式，例如渐变文字；缺省直接绘制。
+  /// [paintLayer] 可分别接管正文和选中覆盖层的绘制；缺省直接绘制。
   void paintWithSelection(
     Canvas canvas,
     Offset offset,

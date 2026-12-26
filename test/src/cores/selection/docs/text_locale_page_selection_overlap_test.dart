@@ -91,10 +91,7 @@ void main() {
       var breakWidth = 0.0;
       if (participant.selectionIncludesTrailingBreak) {
         final probe = flutter.TextPainter(
-          text: TextSpan(
-            text: ' ',
-            style: TextStyleAdapter.fromInheritedText(render.committedResolvedStyle.inheritedText),
-          ),
+          text: TextSpan(text: ' ', style: render.committedResolvedStyle.effectiveTextStyle()),
           textDirection: participant.selectionTextDirection,
         )..layout();
         breakWidth = probe.width < 1 ? 1 : probe.width;

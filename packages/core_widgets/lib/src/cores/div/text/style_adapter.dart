@@ -1,58 +1,11 @@
 import 'package:flutter/rendering.dart';
 
 import '../../../../flutter_widgets.dart' show WidgetSpan;
-import '../../../styles/style/resolved.dart';
-import '../../../styles/style/style.dart';
+import '../../../styles/style/resolved.dart' show InheritedBox;
 import 'icon_span.dart' show FontIconSpan;
 
-/// Style 与 Flutter 文本样式之间的转换。
+/// 合并行内样式并构造选中文字的覆盖层。
 abstract final class TextStyleAdapter {
-  /// 将组件实际声明转换为稀疏文本样式。
-  static TextStyle fromStyle(Style? s) => TextStyle(
-    color: s?.color,
-    fontSize: s?.fontSize,
-    fontWeight: s?.fontWeight,
-    fontStyle: s?.fontStyle,
-    fontFamily: s?.fontFamily,
-    fontFamilyFallback: s?.fontFamilyFallback,
-    height: s?.lineHeight,
-    leadingDistribution: s?.textOptions?.leadingDistribution,
-    letterSpacing: s?.letterSpacing,
-    wordSpacing: s?.wordSpacing,
-    fontFeatures: s?.fontFeatureSettings,
-    fontVariations: s?.fontVariationSettings,
-    textBaseline: s?.textOptions?.textBaseline,
-    decoration: s?.textDecorationLine,
-    decorationColor: s?.textDecorationColor,
-    decorationStyle: s?.textDecorationStyle,
-    decorationThickness: s?.textDecorationThickness,
-    backgroundColor: s?.textBackgroundColor,
-    shadows: s?.textShadow,
-  );
-
-  /// 合并常用继承样式与当前文本的局部配置。
-  static TextStyle fromInheritedText(InheritedText s, {TextOptions? options}) => TextStyle(
-    color: s.color,
-    fontSize: s.fontSize,
-    fontWeight: s.fontWeight,
-    fontStyle: s.fontStyle,
-    fontFamily: s.fontFamily,
-    fontFamilyFallback: s.fontFamilyFallback,
-    height: s.lineHeight,
-    leadingDistribution: options?.leadingDistribution ?? TextLeadingDistribution.even,
-    letterSpacing: s.letterSpacing,
-    wordSpacing: s.wordSpacing,
-    fontFeatures: s.fontFeatureSettings,
-    fontVariations: s.fontVariationSettings,
-    textBaseline: options?.textBaseline,
-    decoration: s.textDecorationLine,
-    decorationColor: s.textDecorationColor,
-    decorationStyle: s.textDecorationStyle,
-    decorationThickness: s.textDecorationThickness,
-    backgroundColor: s.textBackgroundColor,
-    shadows: s.textShadow,
-  );
-
   /// span 按 Flutter 规则合并样式，粗体覆盖根字重，间距覆盖普通文本节点。
   static InlineSpan resolveSpan(
     InlineSpan span,

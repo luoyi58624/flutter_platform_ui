@@ -14,7 +14,6 @@ import '../../cores/div/style/cascade/resolver.dart' show StyleResolver;
 import '../../cores/div/style/cascade/spec.dart' show StyleSpec;
 import '../../cores/div/style/environment/responsive.dart' show EnvironmentStates;
 import '../../cores/div/style/state/state.dart' show DivState;
-import '../../cores/div/text/style_adapter.dart' show TextStyleAdapter;
 import 'dimension.dart' show Dimension;
 
 part 'animation.dart';
@@ -52,7 +51,6 @@ class Style with _$Style {
     this.fontFeatureSettings,
     this.textAlign,
     this.textShadow,
-    this.textGradient,
     this.textDecorationLine,
     this.textDecorationColor,
     this.textDecorationStyle,
@@ -139,7 +137,27 @@ class Style with _$Style {
   static double? resolveLength(Object? value, double available) => Dimension.parse(value)?.resolve(available);
 
   /// 将 [style] 自身声明的文字字段转换为 Flutter [TextStyle]，不含继承值。
-  static TextStyle toTextStyle(Style? style) => TextStyleAdapter.fromStyle(style);
+  static TextStyle toTextStyle(Style? style) => TextStyle(
+    color: style?.color,
+    fontSize: style?.fontSize,
+    fontWeight: style?.fontWeight,
+    fontStyle: style?.fontStyle,
+    fontFamily: style?.fontFamily,
+    fontFamilyFallback: style?.fontFamilyFallback,
+    height: style?.lineHeight,
+    leadingDistribution: style?.textOptions?.leadingDistribution,
+    letterSpacing: style?.letterSpacing,
+    wordSpacing: style?.wordSpacing,
+    fontFeatures: style?.fontFeatureSettings,
+    fontVariations: style?.fontVariationSettings,
+    textBaseline: style?.textOptions?.textBaseline,
+    decoration: style?.textDecorationLine,
+    decorationColor: style?.textDecorationColor,
+    decorationStyle: style?.textDecorationStyle,
+    decorationThickness: style?.textDecorationThickness,
+    backgroundColor: style?.textBackgroundColor,
+    shadows: style?.textShadow,
+  );
 
   /// 后代可读取的变量。按 key 继承，同类型的 [ElMergeModel] 逐字段合并，其余值由当前层及命中变体覆盖。
   /// 可用常量或枚举作为键，在上层组件中约定变量的语义。
@@ -206,10 +224,6 @@ class Style with _$Style {
 
   /// 文本阴影。继承字段。
   final List<Shadow>? textShadow;
-
-  /// 文字渐变（CSS `background-clip: text` + 渐变背景的一等等价）。继承字段。
-  /// 字形绘制段蒙渐变，选中高亮/换色不受影响。
-  final Gradient? textGradient;
 
   /// 文本装饰线类型（CSS `text-decoration-line`）。非继承字段。
   final TextDecoration? textDecorationLine;

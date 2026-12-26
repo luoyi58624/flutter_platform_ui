@@ -191,14 +191,13 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   /// 只有单色正文能直接调低字色，选区、富文本和装饰需要先绘制再统一淡化。
   @override
-  bool canPaintOpacity(InheritedText text) =>
+  bool canPaintOpacity(ResolvedStyle style) =>
       _plainText &&
       _selection.participant == null &&
-      text.color != null &&
-      text.textGradient == null &&
-      text.textBackgroundColor == null &&
-      (text.textShadow == null || text.textShadow!.isEmpty) &&
-      (text.textDecorationLine == null || text.textDecorationLine == TextDecoration.none);
+      style.textStyle.color != null &&
+      style.textBackgroundColor == null &&
+      style.textStyle.shadows?.isNotEmpty != true &&
+      (style.textDecorationLine == null || style.textDecorationLine == TextDecoration.none);
 
   /// 当前载荷是否为独立字体图标。
   bool get isIcon => _icon;
@@ -218,8 +217,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   }
 
   String? get semanticsTextLabel => _icon ? null : _content!.span.toPlainText().replaceAll('\ufffc', '');
-  TextOverflow get _overflow =>
-      _icon ? TextOverflow.visible : _input!.style.inheritedText.textOverflow ?? TextOverflow.visible;
+  TextOverflow get _overflow => _icon ? TextOverflow.visible : _input!.style.textOverflow ?? TextOverflow.visible;
   bool get textOverflows =>
       _constraints != null &&
       (_painter.didExceedMaxLines || _painter.width > _size.width || _painter.height > _size.height);
@@ -359,12 +357,10 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _host?.markNeedsSemanticsUpdate();
   }
 
-  void _clearPaintCache() => _selection.clearPaintCache();
-
   /// 作废主 painter 的独立配置键，它不随绘制原点的 input 提前更新。
   void invalidatePaint() {
     _configuredFor = null;
-    _clearPaintCache();
+    _selection.clearPaintCache();
   }
 
   /// 字体或几何变化使当前排版失效。
@@ -376,7 +372,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   TextStyle _baseStyle(TextPaintInput input) {
     if (!_icon) {
-      final style = TextStyleAdapter.fromInheritedText(input.style.inheritedText, options: _host?.style?.textOptions);
+      final style = input.style.effectiveTextStyle(_host?.style?.textOptions);
       final alpha = _host?.contentAlpha(input.style) ?? 255;
       if (alpha == 255) return style;
       final color = style.color!;
@@ -392,14 +388,20 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       color: input.style.inheritedBox.iconColor,
       height: 1,
       leadingDistribution: TextLeadingDistribution.even,
-      fontWeight: input.style.inheritedText.fontWeight,
-      fontVariations: input.style.inheritedText.fontVariationSettings,
-      shadows: input.style.inheritedText.textShadow,
+      fontWeight: input.style.textStyle.fontWeight,
+      fontVariations: input.style.textStyle.fontVariations,
+      shadows: input.style.textStyle.shadows,
     );
   }
 
   Object _keyFor(TextPaintInput input) => (
-    input.style.inheritedText,
+    input.style.textStyle,
+    input.style.textAlign,
+    input.style.softWrap,
+    input.style.textOverflow,
+    input.style.maxLines,
+    input.style.textDecorationLine,
+    input.style.textBackgroundColor,
     input.style.inheritedBox,
     _host?.contentAlpha(input.style) ?? 255,
     _host?.style?.textOptions,
@@ -413,8 +415,17 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _icon ? null : TextPainter.fontWeightResolver,
   );
 
+  /// 正式布局和重绘共用同一份配置键。测量副本不参与主排版器的缓存更新。
+  bool _updatePainter(TextPaintInput input) {
+    final key = _keyFor(input);
+    if (_configuredFor == key) return false;
+    assert(++BenchmarkProbe.textPainterConfigureCount > 0);
+    _configure(_painter, input);
+    _configuredFor = key;
+    return true;
+  }
+
   flutter.TextPainter _configure(TextPainter painter, TextPaintInput input) {
-    assert(!identical(painter, _painter) || ++BenchmarkProbe.textPainterConfigureCount > 0);
     final style = _baseStyle(input);
     final accessibility = _icon ? defaultTextAccessibility : input.accessibility;
     final lineHeight = accessibility.lineHeight;
@@ -424,7 +435,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
         ? null
         : TextStyle(height: lineHeight, letterSpacing: letterSpacing, wordSpacing: wordSpacing);
     final strut = _icon ? null : input.strutStyle;
-    if (identical(painter, _painter)) _configuredFor = _keyFor(input);
     if (_icon) {
       painter.text = TextSpan(text: String.fromCharCode((rawChild as IconData).codePoint), style: style);
     } else {
@@ -439,20 +449,20 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       );
     }
     return painter
-      ..textAlign = _icon ? TextAlign.center : input.style.inheritedText.textAlign ?? TextAlign.start
+      ..textAlign = _icon ? TextAlign.center : input.style.textAlign ?? TextAlign.start
       ..textDirection = input.textDirection
       ..textScaler = input.textScaler
       ..locale = input.locale
       ..strutStyle = lineHeight == null ? strut : strut?.merge(StrutStyle(height: lineHeight))
       ..textWidthBasis = _icon ? TextWidthBasis.parent : input.textWidthBasis
       ..textHeightBehavior = _icon ? null : input.textHeightBehavior
-      ..maxLines = _icon ? 1 : input.style.inheritedText.maxLines
-      ..ellipsis = input.style.inheritedText.textOverflow == TextOverflow.ellipsis ? '…' : null;
+      ..maxLines = _icon ? 1 : input.style.maxLines
+      ..ellipsis = input.style.textOverflow == TextOverflow.ellipsis ? '…' : null;
   }
 
   double _maxWidth(TextPaintInput input, double width) {
-    final text = input.style.inheritedText;
-    return !_icon && (text.softWrap != false || text.textOverflow == TextOverflow.ellipsis) ? width : double.infinity;
+    final style = input.style;
+    return !_icon && (style.softWrap != false || style.textOverflow == TextOverflow.ellipsis) ? width : double.infinity;
   }
 
   List<PlaceholderDimensions> _placeholders(
@@ -497,7 +507,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   /// 普通文本和富文本使用同一条真实布局路径。
   Size layoutContent(BoxConstraints constraints, TextPaintInput input, {bool fillWidth = false}) {
-    if (_configuredFor != _keyFor(input)) _configure(_painter, input);
+    _updatePainter(input);
     _painter.setPlaceholderDimensions(_placeholders(_painter, constraints, dry: false));
     _minWidth = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth
         ? constraints.maxWidth
@@ -506,7 +516,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _constraints = constraints;
     _input = input;
     _size = constraints.loosen().constrain(_icon ? Size.square(_iconExtent(input)) : _painter.size);
-    _clearPaintCache();
+    _selection.clearPaintCache();
     final boxes = _painter.inlinePlaceholderBoxes ?? const <TextBox>[];
     final children = _children();
     for (var i = 0; i < children.length; i++) {
@@ -565,9 +575,9 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   void _refresh(TextPaintInput input) {
     if (_constraints == null) return;
     _input = input;
-    if (_configuredFor == _keyFor(input)) return;
-    _configure(_painter, input).layout(minWidth: _minWidth, maxWidth: _maxWidth(input, _constraints!.maxWidth));
-    _clearPaintCache();
+    if (!_updatePainter(input)) return;
+    _painter.layout(minWidth: _minWidth, maxWidth: _maxWidth(input, _constraints!.maxWidth));
+    _selection.clearPaintCache();
   }
 
   void _updateFade(TextPaintInput input) {
@@ -588,34 +598,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
         : Offset(0, _size.height);
     overflowShader = ui.Gradient.linear(start, end, const [Color(0xffffffff), Color(0x00ffffff)]);
     probe.dispose();
-  }
-
-  void _paintText(
-    Canvas canvas,
-    Offset origin,
-    TextPaintInput input,
-    flutter.TextPainter painter, {
-    bool selected = false,
-  }) {
-    final gradient = selected ? null : input.style.inheritedText.textGradient;
-    if (gradient == null) {
-      painter.paint(canvas, origin);
-      return;
-    }
-    final bounds = origin & painter.size;
-    var reach = 0.0;
-    for (final shadow in input.style.inheritedText.textShadow ?? <Shadow>[]) {
-      reach = math.max(reach, shadow.blurRadius * 2 + math.max(shadow.offset.dx.abs(), shadow.offset.dy.abs()));
-    }
-    canvas.saveLayer(bounds.inflate(reach), Paint());
-    painter.paint(canvas, origin);
-    canvas.drawRect(
-      bounds.inflate(reach),
-      Paint()
-        ..blendMode = BlendMode.srcIn
-        ..shader = gradient.createShader(bounds, textDirection: input.textDirection),
-    );
-    canvas.restore();
   }
 
   /// 选中字形只绘制一次；占位 Widget 在所有文字层之外绘制。
@@ -883,19 +865,14 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   @override
   void styleCommit(ResolvedStyle previous, ResolvedStyle current, FieldMask changedMask) {
-    if (!identical(previous.inheritedText, current.inheritedText)) {
-      if (FieldMask.and(changedMask, textLayoutAffectingMask).isNotEmpty) {
-        invalidateLayout();
-        _host!.markNeedsLayout();
-      } else {
-        invalidatePaint();
-      }
-    }
-    if (previous.inheritedBox.direction != current.inheritedBox.direction) {
+    final directionChanged = previous.inheritedBox.direction != current.inheritedBox.direction;
+    if (directionChanged || FieldMask.and(changedMask, textLayoutAffectingMask).isNotEmpty) {
       invalidateLayout();
       _host!.markNeedsLayout();
-      _host!.markNeedsSemanticsUpdate();
+    } else if (FieldMask.and(changedMask, textGroupMask).isNotEmpty) {
+      invalidatePaint();
     }
+    if (directionChanged) _host!.markNeedsSemanticsUpdate();
   }
 
   @override

@@ -98,7 +98,7 @@ void main() {
 
         render.setDark(true);
         await tester.pump();
-        expect(render.committedResolvedStyle.inheritedText.color, _darkText);
+        expect(render.committedResolvedStyle.textStyle.color, _darkText);
       });
 
       testWidgets('width auto hover: intrinsic width can become explicit 200', (tester) async {

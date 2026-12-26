@@ -70,7 +70,7 @@ abstract interface class DivContent {
   void paint(PaintingContext context, Offset offset);
 
   /// 不含盒装饰时，能否将透明度直接合入内容的前景色。
-  bool canPaintOpacity(InheritedText text);
+  bool canPaintOpacity(ResolvedStyle style);
 
   /// 开始一轮宿主命中，清除上轮临时结果。
   void beginHitTest();

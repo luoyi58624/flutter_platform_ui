@@ -363,7 +363,11 @@ Style.resolveLength('50%', extent); // 数字或百分比换算成逻辑像素�
 Style.toTextStyle(style);           // 自身声明的文字字段转为 TextStyle，不含继承值
 ```
 
-渲染后的解析结果从 `RenderDiv.committedResolvedStyle` 读取，类型为 `ResolvedStyle`：`box`（`ResolvedBox`，盒模型与装饰）、`inheritedText`（`InheritedText`）、`inheritedBox`（`InheritedBox`）、`inheritedVars`（`InheritedVars`）。长度字段为 `Dimension`，`kind` 区分 auto / pixels / percent / calc，`resolve(available)` 折算像素。
+从 `RenderDiv.committedResolvedStyle` 读取 `ResolvedStyle`：
+
+- `textStyle` 是后代共享的 Flutter `TextStyle`，`textAlign` 单独继承。当前节点的文字装饰、背景和高级选项由 `effectiveTextStyle(textOptions)` 合入。
+- `softWrap`、`textOverflow`、`maxLines`、`textDecorationLine` 和 `textBackgroundColor` 仅作用于当前节点。
+- `inheritedBox` 保存方向、光标、命中和图标设置，`inheritedVars` 保存有效变量，`box` 保存盒模型与装饰。长度字段使用 `Dimension`，可用 `resolve(available)` 折算为像素。
 
 ```dart
 final render = tester.renderObject<RenderDiv>(find.byType(Div));
@@ -639,25 +643,9 @@ flowchart TD
 
 ### 3.1 稀疏样式编译与身份缓存
 
-`StyleSpec` 在首次编译时扫描字段定义，只将非空声明写入稀疏 Map，同时构造显式声明位图：
+首次解析时，`StyleSpec` 按字段表顺序把非空声明保存为 `(TransitionField, Object)` 列表，同时记录显式声明位图。级联、入场过渡和关键帧直接遍历这份列表，不必重新扫描整个字段表。
 
-```dart
-for (final entry in fieldSpecs.entries) {
-  final value = entry.value.declaration(style);
-  if (value == null) continue;
-  values[entry.key] = value;
-  declaredMask = FieldMask.setBit(declaredMask, entry.key.index);
-}
-```
-
-编译结果通过 `Expando<StyleSpec>` 与声明对象身份关联：
-
-```dart
-static final _specs = Expando<StyleSpec>();
-static StyleSpec of(Style style) => _specs[style] ??= StyleSpec(style);
-```
-
-后续 `StyleResolver.resolve()` 应用 `StyleSpec.of(style).values.entries`，不需要再次扫描所有可声明属性。共享同一 `const Style` 的节点也有机会共享编译结果。
+编译结果通过 `Expando<StyleSpec>` 按声明对象身份缓存，使用同一个 `const Style` 的节点可以共享。
 
 **边界：** 首次遇到新身份样式仍要编译；值相等但身份不同的动态声明不会自动共享这份缓存。已解析字段组也不等同于稀疏声明本身，不能据此认定所有级联与差异比较都只扫描非空字段。
 
@@ -673,7 +661,7 @@ static StyleSpec of(Style style) => _specs[style] ??= StyleSpec(style);
 
 `FieldMask` 使用两个 30 位整数表示 60 个字段，考虑了 dart2js/DDC 的位运算限制，避免依赖 JavaScript 不安全的大整数位操作。位运算辅助方法具备内联提示。
 
-`CascadeTick.tick()` 首先对 `inheritedText`、`inheritedBox`、`box` 三个字段组进行 `identical()` 判断；只对引用发生变化的组建立候选字段位图，再逐字段判断新旧值。
+`CascadeTick.tick()` 通过引用判断 `textStyle`、`inheritedBox` 和 `box` 是否变化。文字组还要比较对齐及五个局部字段，避免在 `TextStyle` 未变化时漏掉段落或装饰更新。只对可能发生变化的组逐字段比较。
 
 首次挂载时，在无动画条件下还会跳过部分本来已经由初始脏位覆盖的差异工作；需要合成更新和继承消费者的情况单独保留。
 
@@ -683,17 +671,9 @@ static StyleSpec of(Style style) => _specs[style] ??= StyleSpec(style);
 
 ### 4.1 不可变解析快照与懒写缓冲
 
-`ResolvedStyle` 将最终样式划分为 `InheritedText`、`InheritedBox`、`ResolvedBox`、`InheritedVars`。Builder 从父级或既有快照开始，未覆写的组尽量共享引用；文本继承还需要按其继承语义处理非继承属性。
+`ResolvedStyleBuilder.fromParent()` 直接借用父级的 `textStyle`、`textAlign`、`inheritedBox` 和 `inheritedVars`，不复制局部字段。动画使用 `fromExisting()` 保留上一份快照的全部值，只更新本帧写入的字段。
 
-```dart
-BoxStyleBuffer? _boxBufferLazy;
-InheritedTextStyleBuffer? _inheritedTextBufferLazy;
-InheritedBoxStyleBuffer? _inheritedBoxBufferLazy;
-```
-
-每组仅在实际写入时创建缓冲，构建时一次 flush；不写入的组直接借用既有引用。动画可通过 `fromExisting()` 走差量写入，不必从父样式重新级联。
-
-**收益：** 减少完整样式复制、未使用缓冲分配，并提高字段组身份比较的命中机会。普通 cascade 仍会分配 Builder 和最终快照。
+文字、继承盒和本地盒的缓冲区只在各组首次写入时创建，初值来自对应快照。写入 `null` 即清空，未写入或结果相同的组复用原引用。
 
 ### 4.2 按字段截断继承传播
 

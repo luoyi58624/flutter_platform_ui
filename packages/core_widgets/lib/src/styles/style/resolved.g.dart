@@ -6,68 +6,75 @@ part of 'resolved.dart';
 // _ModelGenerator
 // **************************************************************************
 
-mixin _$InheritedText {
+mixin _$ResolvedStyle {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! InheritedText || runtimeType != other.runtimeType) {
+    if (other is! ResolvedStyle || runtimeType != other.runtimeType) {
       return false;
     }
-    final $self = this as InheritedText;
-    return $self.color == other.color &&
-        $self.fontSize == other.fontSize &&
-        $self.fontWeight == other.fontWeight &&
-        $self.fontStyle == other.fontStyle &&
-        $self.fontFamily == other.fontFamily &&
-        $ElGenUtil.valueEquals($self.fontFamilyFallback, other.fontFamilyFallback) &&
-        $self.lineHeight == other.lineHeight &&
-        $self.letterSpacing == other.letterSpacing &&
-        $self.wordSpacing == other.wordSpacing &&
-        $ElGenUtil.valueEquals($self.fontFeatureSettings, other.fontFeatureSettings) &&
-        $ElGenUtil.valueEquals($self.fontVariationSettings, other.fontVariationSettings) &&
+    final $self = this as ResolvedStyle;
+    return $self.textStyle == other.textStyle &&
         $self.textAlign == other.textAlign &&
-        $ElGenUtil.valueEquals($self.textShadow, other.textShadow) &&
-        $self.textGradient == other.textGradient &&
-        $self.textDecorationLine == other.textDecorationLine &&
-        $self.textDecorationColor == other.textDecorationColor &&
-        $self.textDecorationStyle == other.textDecorationStyle &&
-        $self.textDecorationThickness == other.textDecorationThickness &&
-        $self.textBackgroundColor == other.textBackgroundColor &&
         $self.softWrap == other.softWrap &&
         $self.textOverflow == other.textOverflow &&
-        $self.maxLines == other.maxLines;
+        $self.maxLines == other.maxLines &&
+        $self.textDecorationLine == other.textDecorationLine &&
+        $self.textBackgroundColor == other.textBackgroundColor &&
+        $self.inheritedBox == other.inheritedBox &&
+        $self.box == other.box &&
+        $self.inheritedVars == other.inheritedVars;
   }
 
   @override
   int get hashCode {
-    final $self = this as InheritedText;
-    return Object.hashAll([
+    final $self = this as ResolvedStyle;
+    return Object.hash(
       runtimeType,
-      $self.color.hashCode,
-      $self.fontSize.hashCode,
-      $self.fontWeight.hashCode,
-      $self.fontStyle.hashCode,
-      $self.fontFamily.hashCode,
-      $ElGenUtil.valueHash($self.fontFamilyFallback),
-      $self.lineHeight.hashCode,
-      $self.letterSpacing.hashCode,
-      $self.wordSpacing.hashCode,
-      $ElGenUtil.valueHash($self.fontFeatureSettings),
-      $ElGenUtil.valueHash($self.fontVariationSettings),
+      $self.textStyle.hashCode,
       $self.textAlign.hashCode,
-      $ElGenUtil.valueHash($self.textShadow),
-      $self.textGradient.hashCode,
-      $self.textDecorationLine.hashCode,
-      $self.textDecorationColor.hashCode,
-      $self.textDecorationStyle.hashCode,
-      $self.textDecorationThickness.hashCode,
-      $self.textBackgroundColor.hashCode,
       $self.softWrap.hashCode,
       $self.textOverflow.hashCode,
       $self.maxLines.hashCode,
-    ]);
+      $self.textDecorationLine.hashCode,
+      $self.textBackgroundColor.hashCode,
+      $self.inheritedBox.hashCode,
+      $self.box.hashCode,
+      $self.inheritedVars.hashCode,
+    );
+  }
+
+  ResolvedStyle copyWith({
+    Object? textStyle = $absent,
+    Object? textAlign = $absent,
+    Object? softWrap = $absent,
+    Object? textOverflow = $absent,
+    Object? maxLines = $absent,
+    Object? textDecorationLine = $absent,
+    Object? textBackgroundColor = $absent,
+    Object? inheritedBox = $absent,
+    Object? box = $absent,
+    Object? inheritedVars = $absent,
+  }) {
+    final $self = this as ResolvedStyle;
+    return ResolvedStyle(
+      textStyle: identical(textStyle, $absent) ? $self.textStyle : textStyle! as TextStyle,
+      textAlign: identical(textAlign, $absent) ? $self.textAlign : textAlign as TextAlign?,
+      softWrap: identical(softWrap, $absent) ? $self.softWrap : softWrap as bool?,
+      textOverflow: identical(textOverflow, $absent) ? $self.textOverflow : textOverflow as TextOverflow?,
+      maxLines: identical(maxLines, $absent) ? $self.maxLines : maxLines as int?,
+      textDecorationLine: identical(textDecorationLine, $absent)
+          ? $self.textDecorationLine
+          : textDecorationLine as TextDecoration?,
+      textBackgroundColor: identical(textBackgroundColor, $absent)
+          ? $self.textBackgroundColor
+          : textBackgroundColor as Color?,
+      inheritedBox: identical(inheritedBox, $absent) ? $self.inheritedBox : inheritedBox! as InheritedBox,
+      box: identical(box, $absent) ? $self.box : box! as ResolvedBox,
+      inheritedVars: identical(inheritedVars, $absent) ? $self.inheritedVars : inheritedVars! as InheritedVars,
+    );
   }
 }
 

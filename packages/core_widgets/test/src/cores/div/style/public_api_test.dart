@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:flutter/painting.dart' show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -30,7 +31,7 @@ void main() {
     );
     expect(changed, isNot(first));
     expect(first.copyWith(fontFamilyFallback: ['b', 'a']), isNot(first));
-    expect(const InheritedText(fontFamilyFallback: ['a', 'b']), const InheritedText(fontFamilyFallback: ['a', 'b']));
+    expect(const TextStyle(fontFamilyFallback: ['a', 'b']), const TextStyle(fontFamilyFallback: ['a', 'b']));
     expect(const InheritedBox(iconSize: 24), const InheritedBox(iconSize: 24));
     expect(const ResolvedBox(width: Dimension.pixels(10)), const ResolvedBox(width: Dimension.pixels(10)));
   });
@@ -141,7 +142,7 @@ void main() {
     final render = tester.renderObject<RenderDiv>(find.byType(Div));
     final ResolvedStyle resolved = render.committedResolvedStyle;
     final ResolvedBox box = resolved.box;
-    final InheritedText text = resolved.inheritedText;
+    final TextStyle text = resolved.textStyle;
     final InheritedBox inheritedBox = resolved.inheritedBox;
     final InheritedVars vars = resolved.inheritedVars;
     final Dimension width = box.width!;

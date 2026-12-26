@@ -36,16 +36,16 @@ void main() {
     );
     await tester.pumpAndSettle();
     final muted = MaterialMenuStyle.desktop.style!.color!.withValues(alpha: .54);
-    expect(shortcutStyle(tester, Shortcut.copy).inheritedText.color, muted);
+    expect(shortcutStyle(tester, Shortcut.copy).textStyle.color, muted);
     await tester.sendKeyEvent(.arrowDown);
     await tester.pumpAndSettle();
     final focused = shortcutStyle(tester, Shortcut.copy);
-    expect(focused.inheritedText.color, Color(0xffffffff));
+    expect(focused.textStyle.color, Color(0xffffffff));
     expect(focused.box.opacity ?? 1, 1);
     await tester.sendKeyEvent(.arrowDown);
     await tester.pumpAndSettle();
-    expect(shortcutStyle(tester, Shortcut.copy).inheritedText.color, muted);
-    expect(shortcutStyle(tester, Shortcut.paste).inheritedText.color, Color(0xffffffff));
+    expect(shortcutStyle(tester, Shortcut.copy).textStyle.color, muted);
+    expect(shortcutStyle(tester, Shortcut.paste).textStyle.color, Color(0xffffffff));
   });
 
   testWidgets('快捷键按实际文字明暗取色，保留原有透明度和自定义样式', (tester) async {
@@ -69,13 +69,13 @@ void main() {
 
     final dark = Color(0x80ababab);
     final light = Color(0x80acacac);
-    expect((await pump(dark)).inheritedText.color, dark.withValues(alpha: dark.a * .54));
-    expect((await pump(light)).inheritedText.color, light);
+    expect((await pump(dark)).textStyle.color, dark.withValues(alpha: dark.a * .54));
+    expect((await pump(light)).textStyle.color, light);
     final custom = await pump(dark, shortcut: Style(color: Color(0xff334455)));
-    expect(custom.inheritedText.color, Color(0xff334455));
+    expect(custom.textStyle.color, Color(0xff334455));
     expect(custom.box.opacity ?? 1, 1);
     final translucent = await pump(dark, shortcut: Style(opacity: .8));
-    expect(translucent.inheritedText.color, dark);
+    expect(translucent.textStyle.color, dark);
     expect(translucent.box.opacity, .8);
   });
 

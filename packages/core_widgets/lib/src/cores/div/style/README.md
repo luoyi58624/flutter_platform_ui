@@ -28,7 +28,8 @@
 | --- | --- |
 | `box` | Local initial values. Includes dimensions, spacing, decoration, clipping, opacity, transforms and filters. |
 | `inheritedBox` | Parent direction, cursor, pointer events, icon size and icon color. |
-| `inheritedText` | `InheritedText.fromInheritedParent` resets `textDecorationLine`, `textBackgroundColor`, `softWrap`, `textOverflow` and `maxLines` to initial values. Other text fields can flow from the parent. |
+| `textStyle`, `textAlign` | Share the parent's Flutter `TextStyle` and inherit paragraph alignment independently. |
+| Local text fields | Start `softWrap`, `textOverflow`, `maxLines`, `textDecorationLine` and `textBackgroundColor` at null. Local values never need to be stripped from the parent's style. |
 | [inheritedVars](resolved/inherited_vars.dart) | Parent map merged with base and matching variants using `ElMergeModel.mergeValue` where applicable. Equal results reuse the previous instance. |
 
 [Dimension.parse](../../../styles/style/dimension.dart) accepts numbers, numeric strings, percent strings and existing dimensions. Auto and invalid input yield null. Interpolation can produce a mixed pixel/percentage dimension internally. Literal `calc(...)` strings are unsupported. Percent and mixed dimensions require a finite reference at layout. The builder clears negative width, height or line height and nonpositive max lines.
@@ -59,7 +60,7 @@
 | --- | --- |
 | State getters | `DivStateSource` unions requested bits per reader within a frame. The first read in a later frame resets that reader's mask. Notify on intersecting bit changes. |
 | `getVar<T>(key)` | [VarsBuildDependents](state/vars_dependents.dart) tracks missing and mistyped values too. A single reader uses direct storage; the [shared index](state/var_index.dart) unions changed [key buckets](state/var_bucket.dart) per commit. Deferred readers retain their original baseline. Clear keys only before a source-driven rebuild. |
-| `textStyle` | Committed inherited text plus local `textOptions`. Watch both inputs. |
+| `textStyle` | `effectiveTextStyle` combines inherited text with the node's decoration line, background color and local `textOptions`. Paragraph alignment is separate. |
 | `selectionStyle` | Walk logical ancestors for foreground and background independently. Subscribe to the hosts visited during lookup. |
 
 [BuildDependencyPhase](state/build_dependency_phase.dart) records the update origin. During `persistentCallbacks` only physical Element descendants of that origin can be marked immediately. Defer other readers, including cross-overlay readers, to a post-frame flush.

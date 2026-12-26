@@ -19,7 +19,6 @@ export 'cores.dart'
         Dimension,
         Filter,
         InheritedBox,
-        InheritedText,
         InheritedVars,
         LengthKind,
         LinearGradient,

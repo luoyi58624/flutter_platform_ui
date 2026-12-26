@@ -1069,7 +1069,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     return EditableTextConfig(
       style: text,
       direction: inherited?.inheritedBox.direction ?? Directionality.maybeOf(context) ?? TextDirection.ltr,
-      align: inherited?.inheritedText.textAlign ?? TextAlign.start,
+      align: inherited?.textAlign ?? TextAlign.start,
       scaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
       softWrap: softWrap,
 
@@ -1161,7 +1161,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Color _estimatedCaretColor(BuildContext context) {
     if (_scopeOrNull case final scope?) return scope.config.caretColor;
     return style?.color ??
-        StyleDependencyScope.maybeHostOf(context)?.committedResolvedStyle.inheritedText.color ??
+        StyleDependencyScope.maybeHostOf(context)?.committedResolvedStyle.currentColor ??
         _defaultCaretColor;
   }
 

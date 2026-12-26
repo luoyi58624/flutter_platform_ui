@@ -44,7 +44,7 @@ typedef FieldSpec = ({
   /// 变化是否需要重新绘制，和布局属性独立。
   bool affectsPaint,
 
-  /// CSS 是否继承。注意 inheritedText group 内不是所有字段都继承。
+  /// 是否向后代传播，与排版、绘制分组无关。
   bool isInherited,
 
   /// 是否离散字段（枚举/bool/字符串等不能 lerp）。
@@ -207,35 +207,35 @@ abstract final class FieldSpecs {
     isDiscrete: discrete,
   );
 
-  static final _inheritedTextSpecs = <TransitionField, FieldSpec>{
+  static final _textSpecs = <TransitionField, FieldSpec>{
     TransitionField.color: _field(
       (s) => s.color,
-      (s) => s.inheritedText.color,
-      (b, v) => b.writeColor(v as Color?),
+      (s) => s.textStyle.color,
+      (b, v) => b.text.color = v as Color?,
       FieldLerp.color,
       paint: true,
       inherited: true,
     ),
     TransitionField.fontSize: _field(
       (s) => s.fontSize,
-      (s) => s.inheritedText.fontSize,
-      (b, v) => b.writeFontSize(_parseDouble(v)),
+      (s) => s.textStyle.fontSize,
+      (b, v) => b.text.fontSize = _parseDouble(v),
       FieldLerp.doubleValue,
       layout: true,
       inherited: true,
     ),
     TransitionField.fontWeight: _field(
       (s) => s.fontWeight,
-      (s) => s.inheritedText.fontWeight,
-      (b, v) => b.writeFontWeight(v as FontWeight?),
+      (s) => s.textStyle.fontWeight,
+      (b, v) => b.text.fontWeight = v as FontWeight?,
       FieldLerp.fontWeight,
       layout: true,
       inherited: true,
     ),
     TransitionField.fontStyle: _field(
       (s) => s.fontStyle,
-      (s) => s.inheritedText.fontStyle,
-      (b, v) => b.writeFontStyle(v as FontStyle?),
+      (s) => s.textStyle.fontStyle,
+      (b, v) => b.text.fontStyle = v as FontStyle?,
       FieldLerp.step,
       layout: true,
       inherited: true,
@@ -243,8 +243,8 @@ abstract final class FieldSpecs {
     ),
     TransitionField.fontFamily: _field(
       (s) => s.fontFamily,
-      (s) => s.inheritedText.fontFamily,
-      (b, v) => b.writeFontFamily(v as String?),
+      (s) => s.textStyle.fontFamily,
+      (b, v) => b.text.fontFamily = v as String?,
       FieldLerp.step,
       layout: true,
       inherited: true,
@@ -252,8 +252,8 @@ abstract final class FieldSpecs {
     ),
     TransitionField.fontFamilyFallback: _field(
       (s) => s.fontFamilyFallback,
-      (s) => s.inheritedText.fontFamilyFallback,
-      (b, v) => b.writeFontFamilyFallback(v as List<String>?),
+      (s) => s.textStyle.fontFamilyFallback,
+      (b, v) => b.text.fontFamilyFallback = v as List<String>?,
       FieldLerp.step,
       layout: true,
       inherited: true,
@@ -261,32 +261,32 @@ abstract final class FieldSpecs {
     ),
     TransitionField.lineHeight: _field(
       (s) => s.lineHeight,
-      (s) => s.inheritedText.lineHeight,
-      (b, v) => b.writeLineHeight(_parseDouble(v)),
+      (s) => s.textStyle.height,
+      (b, v) => b.text.height = _parseDouble(v),
       FieldLerp.doubleValue,
       layout: true,
       inherited: true,
     ),
     TransitionField.letterSpacing: _field(
       (s) => s.letterSpacing,
-      (s) => s.inheritedText.letterSpacing,
-      (b, v) => b.writeLetterSpacing(_parseDouble(v)),
+      (s) => s.textStyle.letterSpacing,
+      (b, v) => b.text.letterSpacing = _parseDouble(v),
       FieldLerp.doubleZero,
       layout: true,
       inherited: true,
     ),
     TransitionField.wordSpacing: _field(
       (s) => s.wordSpacing,
-      (s) => s.inheritedText.wordSpacing,
-      (b, v) => b.writeWordSpacing(_parseDouble(v)),
+      (s) => s.textStyle.wordSpacing,
+      (b, v) => b.text.wordSpacing = _parseDouble(v),
       FieldLerp.doubleZero,
       layout: true,
       inherited: true,
     ),
     TransitionField.fontFeatureSettings: _field(
       (s) => s.fontFeatureSettings,
-      (s) => s.inheritedText.fontFeatureSettings,
-      (b, v) => b.writeFontFeatureSettings(v as List<FontFeature>?),
+      (s) => s.textStyle.fontFeatures,
+      (b, v) => b.text.fontFeatures = v as List<FontFeature>?,
       FieldLerp.step,
       layout: true,
       inherited: true,
@@ -294,8 +294,8 @@ abstract final class FieldSpecs {
     ),
     TransitionField.fontVariationSettings: _field(
       (s) => s.fontVariationSettings,
-      (s) => s.inheritedText.fontVariationSettings,
-      (b, v) => b.writeFontVariationSettings(v as List<FontVariation>?),
+      (s) => s.textStyle.fontVariations,
+      (b, v) => b.text.fontVariations = v as List<FontVariation>?,
       FieldLerp.step,
       layout: true,
       inherited: true,
@@ -303,8 +303,8 @@ abstract final class FieldSpecs {
     ),
     TransitionField.textAlign: _field(
       (s) => s.textAlign,
-      (s) => s.inheritedText.textAlign,
-      (b, v) => b.writeTextAlign(v as TextAlign?),
+      (s) => s.textAlign,
+      (b, v) => b.textAlign = v as TextAlign?,
       FieldLerp.step,
       layout: true,
       inherited: true,
@@ -312,40 +312,32 @@ abstract final class FieldSpecs {
     ),
     TransitionField.textShadow: _field(
       (s) => s.textShadow,
-      (s) => s.inheritedText.textShadow,
-      (b, v) => b.writeTextShadow(v as List<Shadow>?),
+      (s) => s.textStyle.shadows,
+      (b, v) => b.text.shadows = v as List<Shadow>?,
       FieldLerp.shadows,
-      paint: true,
-      inherited: true,
-    ),
-    TransitionField.textGradient: _field(
-      (s) => s.textGradient,
-      (s) => s.inheritedText.textGradient,
-      (b, v) => b.writeTextGradient(v as Gradient?),
-      FieldLerp.gradient,
       paint: true,
       inherited: true,
     ),
     TransitionField.textDecorationLine: _field(
       (s) => s.textDecorationLine,
-      (s) => s.inheritedText.textDecorationLine,
-      (b, v) => b.writeTextDecorationLine(v as TextDecoration?),
+      (s) => s.textDecorationLine,
+      (b, v) => b.textDecorationLine = v as TextDecoration?,
       FieldLerp.step,
       paint: true,
       discrete: true,
     ),
     TransitionField.textDecorationColor: _field(
       (s) => s.textDecorationColor,
-      (s) => s.inheritedText.textDecorationColor,
-      (b, v) => b.writeTextDecorationColor(v as Color?),
+      (s) => s.textStyle.decorationColor,
+      (b, v) => b.text.decorationColor = v as Color?,
       FieldLerp.color,
       paint: true,
       inherited: true,
     ),
     TransitionField.textDecorationStyle: _field(
       (s) => s.textDecorationStyle,
-      (s) => s.inheritedText.textDecorationStyle,
-      (b, v) => b.writeTextDecorationStyle(v as TextDecorationStyle?),
+      (s) => s.textStyle.decorationStyle,
+      (b, v) => b.text.decorationStyle = v as TextDecorationStyle?,
       FieldLerp.step,
       paint: true,
       inherited: true,
@@ -353,31 +345,31 @@ abstract final class FieldSpecs {
     ),
     TransitionField.textDecorationThickness: _field(
       (s) => s.textDecorationThickness,
-      (s) => s.inheritedText.textDecorationThickness,
-      (b, v) => b.writeTextDecorationThickness(_parseDouble(v)),
+      (s) => s.textStyle.decorationThickness,
+      (b, v) => b.text.decorationThickness = _parseDouble(v),
       FieldLerp.doubleValue,
       paint: true,
       inherited: true,
     ),
     TransitionField.textBackgroundColor: _field(
       (s) => s.textBackgroundColor,
-      (s) => s.inheritedText.textBackgroundColor,
-      (b, v) => b.writeTextBackgroundColor(v as Color?),
+      (s) => s.textBackgroundColor,
+      (b, v) => b.textBackgroundColor = v as Color?,
       FieldLerp.color,
       paint: true,
     ),
     TransitionField.softWrap: _field(
       (s) => s.softWrap,
-      (s) => s.inheritedText.softWrap,
-      (b, v) => b.writeSoftWrap(v as bool?),
+      (s) => s.softWrap,
+      (b, v) => b.softWrap = v as bool?,
       FieldLerp.step,
       layout: true,
       discrete: true,
     ),
     TransitionField.textOverflow: _field(
       (s) => s.textOverflow,
-      (s) => s.inheritedText.textOverflow,
-      (b, v) => b.writeTextOverflow(v as TextOverflow?),
+      (s) => s.textOverflow,
+      (b, v) => b.textOverflow = v as TextOverflow?,
       FieldLerp.step,
       layout: true,
       paint: true,
@@ -385,8 +377,8 @@ abstract final class FieldSpecs {
     ),
     TransitionField.maxLines: _field(
       (s) => s.maxLines,
-      (s) => s.inheritedText.maxLines,
-      (b, v) => b.writeMaxLines(_parseInt(v)),
+      (s) => s.maxLines,
+      (b, v) => b.maxLines = _parseInt(v),
       FieldLerp.step,
       layout: true,
       discrete: true,
@@ -397,7 +389,7 @@ abstract final class FieldSpecs {
     TransitionField.direction: _field(
       (s) => s.direction,
       (s) => s.inheritedBox.direction,
-      (b, v) => b.writeDirection(v as TextDirection?),
+      (b, v) => b.inheritedBox.direction = v as TextDirection?,
       FieldLerp.step,
       layout: true,
       inherited: true,
@@ -406,7 +398,7 @@ abstract final class FieldSpecs {
     TransitionField.cursor: _field(
       (s) => s.cursor,
       (s) => s.inheritedBox.cursor,
-      (b, v) => b.writeCursor(v as MouseCursor?),
+      (b, v) => b.inheritedBox.cursor = v as MouseCursor?,
       FieldLerp.step,
       inherited: true,
       discrete: true,
@@ -414,7 +406,7 @@ abstract final class FieldSpecs {
     TransitionField.pointerEvents: _field(
       (s) => s.pointerEvents,
       (s) => s.inheritedBox.pointerEvents,
-      (b, v) => b.writePointerEvents(v as PointerEvents?),
+      (b, v) => b.inheritedBox.pointerEvents = v as PointerEvents?,
       FieldLerp.step,
       inherited: true,
       discrete: true,
@@ -422,7 +414,7 @@ abstract final class FieldSpecs {
     TransitionField.iconSize: _field(
       (s) => s.iconSize,
       (s) => s.inheritedBox.iconSize,
-      (b, v) => b.writeIconSize(_parseDouble(v)),
+      (b, v) => b.inheritedBox.iconSize = _parseDouble(v),
       FieldLerp.doubleValue,
       layout: true,
       inherited: true,
@@ -430,7 +422,7 @@ abstract final class FieldSpecs {
     TransitionField.iconColor: _field(
       (s) => s.iconColor,
       (s) => s.inheritedBox.iconColor,
-      (b, v) => b.writeIconColor(v as Color?),
+      (b, v) => b.inheritedBox.iconColor = v as Color?,
       FieldLerp.color,
       paint: true,
       inherited: true,
@@ -441,77 +433,77 @@ abstract final class FieldSpecs {
     TransitionField.width: _field(
       (s) => s.width,
       (s) => s.box.width,
-      (b, v) => b.writeWidth(Dimension.parse(v)),
+      (b, v) => b.box.width = Dimension.parse(v),
       FieldLerp.length,
       layout: true,
     ),
     TransitionField.height: _field(
       (s) => s.height,
       (s) => s.box.height,
-      (b, v) => b.writeHeight(Dimension.parse(v)),
+      (b, v) => b.box.height = Dimension.parse(v),
       FieldLerp.length,
       layout: true,
     ),
     TransitionField.widthFactor: _field(
       (s) => s.widthFactor,
       (s) => s.box.widthFactor,
-      (b, v) => b.writeWidthFactor(_parseDouble(v)),
+      (b, v) => b.box.widthFactor = _parseDouble(v),
       FieldLerp.factor,
       layout: true,
     ),
     TransitionField.heightFactor: _field(
       (s) => s.heightFactor,
       (s) => s.box.heightFactor,
-      (b, v) => b.writeHeightFactor(_parseDouble(v)),
+      (b, v) => b.box.heightFactor = _parseDouble(v),
       FieldLerp.factor,
       layout: true,
     ),
     TransitionField.bgColor: _field(
       (s) => s.bgColor,
       (s) => s.box.bgColor,
-      (b, v) => b.writeBgColor(v as Color?),
+      (b, v) => b.box.bgColor = v as Color?,
       FieldLerp.color,
       paint: true,
     ),
     TransitionField.padding: _field(
       (s) => s.padding,
       (s) => s.box.padding,
-      (b, v) => b.writePadding(v as EdgeInsetsGeometry?),
+      (b, v) => b.box.padding = v as EdgeInsetsGeometry?,
       FieldLerp.edgeInsets,
       layout: true,
     ),
     TransitionField.margin: _field(
       (s) => s.margin,
       (s) => s.box.margin,
-      (b, v) => b.writeMargin(v as EdgeInsetsGeometry?),
+      (b, v) => b.box.margin = v as EdgeInsetsGeometry?,
       FieldLerp.edgeInsets,
       layout: true,
     ),
     TransitionField.alignment: _field(
       (s) => s.alignment,
       (s) => s.box.alignment,
-      (b, v) => b.writeAlignment(v as AlignmentGeometry?),
+      (b, v) => b.box.alignment = v as AlignmentGeometry?,
       FieldLerp.alignment,
       layout: true,
     ),
     TransitionField.border: _field(
       (s) => s.border,
       (s) => s.box.border,
-      (b, v) => b.writeBorder(v as Border?),
+      (b, v) => b.box.border = v as Border?,
       FieldLerp.border,
       paint: true,
     ),
     TransitionField.borderRadius: _field(
       (s) => s.borderRadius,
       (s) => s.box.borderRadius,
-      (b, v) => b.writeBorderRadius(v as BorderRadiusGeometry?),
+      (b, v) => b.box.borderRadius = v as BorderRadiusGeometry?,
       FieldLerp.borderRadius,
       paint: true,
     ),
     TransitionField.clipPath: _field(
       (s) => s.clipPath,
       (s) => s.box.clipPath,
-      (b, v) => b.writeClipPath(v as CustomClipper<Path>?),
+      (b, v) => b.box.clipPath = v as CustomClipper<Path>?,
       FieldLerp.step,
       paint: true,
       discrete: true,
@@ -519,63 +511,63 @@ abstract final class FieldSpecs {
     TransitionField.boxShadow: _field(
       (s) => s.boxShadow,
       (s) => s.box.boxShadow,
-      (b, v) => b.writeBoxShadow(v as List<flutter.BoxShadow>?),
+      (b, v) => b.box.boxShadow = v as List<flutter.BoxShadow>?,
       FieldLerp.boxShadows,
       paint: true,
     ),
     TransitionField.minWidth: _field(
       (s) => s.minWidth,
       (s) => s.box.minWidth,
-      (b, v) => b.writeMinWidth(Dimension.parse(v)),
+      (b, v) => b.box.minWidth = Dimension.parse(v),
       FieldLerp.length,
       layout: true,
     ),
     TransitionField.maxWidth: _field(
       (s) => s.maxWidth,
       (s) => s.box.maxWidth,
-      (b, v) => b.writeMaxWidth(Dimension.parse(v)),
+      (b, v) => b.box.maxWidth = Dimension.parse(v),
       FieldLerp.length,
       layout: true,
     ),
     TransitionField.minHeight: _field(
       (s) => s.minHeight,
       (s) => s.box.minHeight,
-      (b, v) => b.writeMinHeight(Dimension.parse(v)),
+      (b, v) => b.box.minHeight = Dimension.parse(v),
       FieldLerp.length,
       layout: true,
     ),
     TransitionField.maxHeight: _field(
       (s) => s.maxHeight,
       (s) => s.box.maxHeight,
-      (b, v) => b.writeMaxHeight(Dimension.parse(v)),
+      (b, v) => b.box.maxHeight = Dimension.parse(v),
       FieldLerp.length,
       layout: true,
     ),
     TransitionField.opacity: _field(
       (s) => s.opacity,
       (s) => s.box.opacity,
-      (b, v) => b.writeOpacity(_parseDouble(v)),
+      (b, v) => b.box.opacity = _parseDouble(v),
       FieldLerp.opacity,
       paint: true,
     ),
     TransitionField.transform: _field(
       (s) => s.transform,
       (s) => s.box.transform,
-      (b, v) => b.writeTransform(v as Transform?),
+      (b, v) => b.box.transform = v as Transform?,
       FieldLerp.transform,
       paint: true,
     ),
     TransitionField.transformOrigin: _field(
       (s) => s.transformOrigin,
       (s) => s.box.transformOrigin,
-      (b, v) => b.writeTransformOrigin(v as AlignmentGeometry?),
+      (b, v) => b.box.transformOrigin = v as AlignmentGeometry?,
       FieldLerp.alignment,
       paint: true,
     ),
     TransitionField.clipBehavior: _field(
       (s) => s.clipBehavior,
       (s) => s.box.clipBehavior,
-      (b, v) => b.writeClipBehavior(v as Clip?),
+      (b, v) => b.box.clipBehavior = v as Clip?,
       FieldLerp.step,
       paint: true,
       discrete: true,
@@ -583,14 +575,14 @@ abstract final class FieldSpecs {
     TransitionField.gradient: _field(
       (s) => s.gradient,
       (s) => s.box.gradient,
-      (b, v) => b.writeGradient(v as Gradient?),
+      (b, v) => b.box.gradient = v as Gradient?,
       FieldLerp.gradient,
       paint: true,
     ),
     TransitionField.backgroundImage: _field(
       (s) => s.backgroundImage,
       (s) => s.box.backgroundImage,
-      (b, v) => b.writeBackgroundImage(v as DecorationImage?),
+      (b, v) => b.box.backgroundImage = v as DecorationImage?,
       FieldLerp.step,
       paint: true,
       discrete: true,
@@ -598,47 +590,39 @@ abstract final class FieldSpecs {
     TransitionField.outline: _field(
       (s) => s.outline,
       (s) => s.box.outline,
-      (b, v) => b.writeOutline(v as Outline?),
+      (b, v) => b.box.outline = v as Outline?,
       FieldLerp.outline,
       paint: true,
     ),
     TransitionField.aspectRatio: _field(
       (s) => s.aspectRatio,
       (s) => s.box.aspectRatio,
-      (b, v) => b.writeAspectRatio(_parseDouble(v)),
+      (b, v) => b.box.aspectRatio = _parseDouble(v),
       FieldLerp.doubleValue,
       layout: true,
     ),
     TransitionField.filter: _field(
       (s) => s.filter,
       (s) => s.box.filter,
-      (b, v) => b.writeFilter(v as Filter?),
+      (b, v) => b.box.filter = v as Filter?,
       FieldLerp.filter,
       paint: true,
     ),
     TransitionField.backdropFilter: _field(
       (s) => s.backdropFilter,
       (s) => s.box.backdropFilter,
-      (b, v) => b.writeBackdropFilter(v as Filter?),
+      (b, v) => b.box.backdropFilter = v as Filter?,
       FieldLerp.filter,
       paint: true,
     ),
   };
 
-  /// 内部 index 查表——按 `TransitionField.values.index` 直查 spec。
-  static final List<FieldSpec?> _byIndex = List<FieldSpec?>.generate(
-    TransitionField.values.length,
-    (i) => fieldSpecs[TransitionField.values[i]],
-    growable: false,
-  );
+  /// 初始化时保证每个枚举值都有元数据，级联和动画按索引直接读取。
+  static final _byIndex = [for (final field in TransitionField.values) fieldSpecs[field]!];
 
-  /// 热路径 spec 查询——`TransitionField` → [FieldSpec] 常数级 index 直查。
+  /// 查找字段的读写、插值和更新规则。
   @pragma('vm:prefer-inline')
-  static FieldSpec of(TransitionField f) {
-    final spec = _byIndex[f.index];
-    assert(spec != null, 'FieldSpecs.of($f): spec-less field 不应进 cascade/damage/driver 路径。');
-    return spec!;
-  }
+  static FieldSpec of(TransitionField field) => _byIndex[field.index];
 
   /// 所有继承字段的集合（isInherited = true）。
   static Set<TransitionField> get inheritedFields => inheritedFieldsMask.fields.toSet();
@@ -665,13 +649,13 @@ abstract final class FieldSpecs {
 
 /// 全部字段的声明、解析读写、插值与损伤规则。
 final fieldSpecs = <TransitionField, FieldSpec>{
-  ...FieldSpecs._inheritedTextSpecs,
+  ...FieldSpecs._textSpecs,
   ...FieldSpecs._inheritedBoxSpecs,
   ...FieldSpecs._boxSpecs,
 };
 
 /// 组字段位图 —— bit i 置 1 ⇔ `TransitionField.values[i]` 属于该组。
-final FieldMask inheritedTextGroupMask = FieldSpecs.maskOf(FieldSpecs._inheritedTextSpecs.keys);
+final FieldMask textGroupMask = FieldSpecs.maskOf(FieldSpecs._textSpecs.keys);
 final FieldMask inheritedBoxGroupMask = FieldSpecs.maskOf(FieldSpecs._inheritedBoxSpecs.keys);
 final FieldMask boxGroupMask = FieldSpecs.maskOf(FieldSpecs._boxSpecs.keys);
 
@@ -695,10 +679,10 @@ final FieldMask hitBoundsAffectingPaintOnlyMask = FieldMask.or(
   FieldMask.or(FieldMask.bit(TransitionField.clipBehavior.index), FieldMask.bit(TransitionField.clipPath.index)),
 );
 
-/// 影响「文本排版」的字段位图（inheritedText / inheritedBox 两组内 damage
+/// 影响「文本排版」的字段位图（文字 / inheritedBox 两组内 damage
 /// 含 layout 位的字段）。
 final FieldMask textLayoutAffectingMask = FieldMask.and(
-  FieldMask.or(inheritedTextGroupMask, inheritedBoxGroupMask),
+  FieldMask.or(textGroupMask, inheritedBoxGroupMask),
   layoutAffectingMask,
 );
 

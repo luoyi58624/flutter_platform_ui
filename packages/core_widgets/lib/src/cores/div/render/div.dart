@@ -39,7 +39,6 @@ import '../style/internal/field_spec.dart';
 import '../style/resolved/inherited_vars.dart';
 import '../style/state/state.dart';
 import '../style/state/vars_dependents.dart';
-import '../text/style_adapter.dart' show TextStyleAdapter;
 import 'box_painter.dart';
 import 'element_host.dart';
 import 'hit_bounds.dart';
@@ -924,7 +923,11 @@ class RenderDiv extends RenderBox
       if (oldCommitted.inheritedValuesDiffer(value)) {
         _cascadeBridgeChanges?._publish();
       }
-      if (!identical(oldCommitted.inheritedText, value.inheritedText)) _notifyTextStyleBuildDependents();
+      if (!identical(oldCommitted.textStyle, value.textStyle) ||
+          oldCommitted.textDecorationLine != value.textDecorationLine ||
+          oldCommitted.textBackgroundColor != value.textBackgroundColor) {
+        _notifyTextStyleBuildDependents();
+      }
       if (!identical(oldVars, value.inheritedVars)) {
         if (identical(oldVars, checkedVars) || oldVars != value.inheritedVars) {
           assert(++BenchmarkProbe.varHostChanges > 0);
@@ -981,8 +984,7 @@ class RenderDiv extends RenderBox
   @override
   ResolvedStyle get committedResolvedStyle => _committedResolved;
 
-  TextStyle get _buildTextStyle =>
-      TextStyleAdapter.fromInheritedText(_committedResolved.inheritedText, options: _style?.textOptions);
+  TextStyle get _buildTextStyle => _committedResolved.effectiveTextStyle(_style?.textOptions);
 
   void _notifyTextStyleBuildDependents() {
     final dependencies = _textStyleBuildDeps;
@@ -1400,7 +1402,7 @@ class RenderDiv extends RenderBox
     if (alpha == 0 || alpha == 255) return none;
     // 单独的 OpacityLayer 按字形估算边界分配离屏区域，可能截掉实际光栅化后的边缘。
     // 只在没有其他绘制操作时交给内容处理，背景与文字等叠加仍须整体合成。
-    if (_content?.canPaintOpacity(style.inheritedText) == true &&
+    if (_content?.canPaintOpacity(style) == true &&
         _PaintController.classifyPaintOps(box) == _PaintController._opOpacity) {
       return (content: alpha, layer: 255);
     }
@@ -1856,20 +1858,18 @@ class RenderDiv extends RenderBox
   void _maybeStartEnterTransitions() {
     final starting = _style?.starting;
     if (starting == null) return;
-    final startingValues = StyleSpec.of(starting).values;
+    final startingValues = StyleSpec.of(starting).declarations;
     if (startingValues.isEmpty) return;
 
     final state = _stateBits;
     Map<TransitionField, Object?>? pinValues;
-    for (final entry in startingValues.entries) {
-      final field = entry.key;
+    for (final (field, startValue) in startingValues) {
       final spec = FieldSpecs.of(field);
       if (spec.isDiscrete) continue;
       final transition = CascadeTick.firstCoveringTransition(style: _style, state: state, field: field);
       if (transition == null || (transition.duration == Duration.zero && transition.delay == Duration.zero)) {
         continue;
       }
-      final startValue = entry.value;
       final targetValue = spec.read(_committedResolved);
       if (startValue == targetValue) continue;
       final animation = FieldAnimation(

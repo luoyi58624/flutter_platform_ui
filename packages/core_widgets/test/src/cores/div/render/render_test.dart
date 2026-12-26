@@ -2881,7 +2881,7 @@ void main() {
         await tester.pump();
 
         expect(box.debugLayoutCount, before, reason: 'color 是 paint-only，不进 layout');
-        expect(box.committedResolvedStyle.inheritedText.color, const Color(0xFF0000FF), reason: 'Div cascade 到新 color');
+        expect(box.committedResolvedStyle.textStyle.color, const Color(0xFF0000FF), reason: 'Div cascade 到新 color');
       });
 
       testWidgets('textShadow 变化不触发 layout（paint-only）', (tester) async {
@@ -3011,11 +3011,11 @@ void main() {
         await tester.pump();
 
         expect(box.debugLayoutCount, before, reason: 'color 是 paint-only，hover 切换不 layout');
-        expect(box.committedResolvedStyle.inheritedText.color, const Color(0xFF0000FF));
+        expect(box.committedResolvedStyle.textStyle.color, const Color(0xFF0000FF));
 
         box.setHover(false);
         await tester.pump();
-        expect(box.committedResolvedStyle.inheritedText.color, const Color(0xFF000000));
+        expect(box.committedResolvedStyle.textStyle.color, const Color(0xFF000000));
       });
 
       testWidgets('active 切换只改 bgColor：debugLayoutCount 不增', (tester) async {

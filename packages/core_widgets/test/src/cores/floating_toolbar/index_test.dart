@@ -42,7 +42,7 @@ void main() {
     final line = find.byWidgetPredicate((w) => w is Div && w.style?.width == 1 && w.style?.height == 20);
     expect(tester.getSize(line), Size(1, 20));
     ResolvedStyle resolved() => tester.renderObject<RenderDiv>(line).committedResolvedStyle;
-    expect(resolved().inheritedText.fontWeight, FontWeight.w500);
+    expect(resolved().textStyle.fontWeight, FontWeight.w500);
     expect(resolved().box.bgColor, light);
     brightness.value = .dark;
     await tester.pumpAndSettle();

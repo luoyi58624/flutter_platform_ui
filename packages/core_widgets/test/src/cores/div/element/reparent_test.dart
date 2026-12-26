@@ -41,7 +41,7 @@ void main() {
     for (var i = 1; i <= 3; i++) {
       await reparent(tester, move);
       expect(tester.renderObject(find.byKey(button)), same(render));
-      expect(render.committedResolvedStyle.inheritedText.color, i.isEven ? Color(0xff123456) : Color(0xffabcdef));
+      expect(render.committedResolvedStyle.textStyle.color, i.isEven ? Color(0xff123456) : Color(0xffabcdef));
       await tester.tap(find.byKey(button));
       await tester.pump();
       focus.requestFocus();

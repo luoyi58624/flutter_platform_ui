@@ -1,5 +1,4 @@
-import 'package:el_annotation/el_annotation.dart' show $ElGenUtil, ElModelGenerator;
-
+import 'package:el_annotation/el_annotation.dart' show $absent, $ElGenUtil, ElModelGenerator;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
@@ -13,25 +12,54 @@ part 'inherited.dart';
 part 'resolved_box.dart';
 part 'resolved.g.dart';
 
-/// 级联结果：继承字段共享父级引用，盒字段始终属于当前节点。
+/// 当前节点的级联结果。可继承的 [textStyle] 与段落对齐独立于本地排版和装饰。
+@ElModelGenerator.copy(merge: false)
 @immutable
-class ResolvedStyle {
+class ResolvedStyle with _$ResolvedStyle {
   const ResolvedStyle({
-    required this.inheritedText,
-    required this.inheritedBox,
-    required this.box,
+    this.textStyle = initialTextStyle,
+    this.textAlign,
+    this.softWrap,
+    this.textOverflow,
+    this.maxLines,
+    this.textDecorationLine,
+    this.textBackgroundColor,
+    this.inheritedBox = InheritedBox.initial,
+    this.box = ResolvedBox.initial,
     this.inheritedVars = InheritedVars.empty,
   });
 
-  /// 根节点的默认样式。
-  static const initial = ResolvedStyle(
-    inheritedText: InheritedText.initial,
-    inheritedBox: InheritedBox.initial,
-    box: ResolvedBox.initial,
+  /// 根节点的默认文字外观。
+  static const initialTextStyle = TextStyle(
+    color: Color(0xff000000),
+    fontSize: 15,
+    height: 1.2,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// 文本继承字段。
-  final InheritedText inheritedText;
+  /// 根节点的默认样式。
+  static const initial = ResolvedStyle();
+
+  /// 子节点未覆盖文字属性时，直接共享父级的 Flutter 样式。
+  final TextStyle textStyle;
+
+  /// 继承自父级的段落对齐方式，未声明时按文字方向从行首排起。
+  final TextAlign? textAlign;
+
+  /// 仅当前节点是否允许自动换行。
+  final bool? softWrap;
+
+  /// 当前段落的溢出处理方式。
+  final TextOverflow? textOverflow;
+
+  /// 当前段落的最大行数，null 表示不限行数。
+  final int? maxLines;
+
+  /// 仅当前节点的装饰线。线条颜色、样式和粗细仍由 [textStyle] 继承。
+  final TextDecoration? textDecorationLine;
+
+  /// 当前文字的背景色，不向子节点传递。
+  final Color? textBackgroundColor;
 
   /// 光标、方向与图标等继承字段。
   final InheritedBox inheritedBox;
@@ -43,34 +71,28 @@ class ResolvedStyle {
   final InheritedVars inheritedVars;
 
   /// 当前节点可供通用绘制与构建使用的颜色。
-  Color? get currentColor => inheritedText.color;
+  Color? get currentColor => textStyle.color;
 
-  /// 判断供后代共享的字段组引用是否变化。
+  /// 仅在本地覆盖文字装饰或基线时派生样式，绘制和构建阶段共用此规则。
+  TextStyle effectiveTextStyle([TextOptions? options]) {
+    if (textDecorationLine == null &&
+        textBackgroundColor == null &&
+        options?.leadingDistribution == null &&
+        options?.textBaseline == null) {
+      return textStyle;
+    }
+    return textStyle.copyWith(
+      decoration: textDecorationLine,
+      backgroundColor: textBackgroundColor,
+      leadingDistribution: options?.leadingDistribution,
+      textBaseline: options?.textBaseline,
+    );
+  }
+
+  /// 仅可继承字段变化时才通知后代。
   bool inheritedValuesDiffer(ResolvedStyle other) =>
-      !identical(inheritedText, other.inheritedText) ||
+      !identical(textStyle, other.textStyle) ||
+      textAlign != other.textAlign ||
       !identical(inheritedBox, other.inheritedBox) ||
       !identical(inheritedVars, other.inheritedVars);
-
-  /// 替换已发生变化的字段组。
-  ResolvedStyle copyWith({
-    InheritedText? inheritedText,
-    InheritedBox? inheritedBox,
-    ResolvedBox? box,
-    InheritedVars? inheritedVars,
-  }) => ResolvedStyle(
-    inheritedText: inheritedText ?? this.inheritedText,
-    inheritedBox: inheritedBox ?? this.inheritedBox,
-    box: box ?? this.box,
-    inheritedVars: inheritedVars ?? this.inheritedVars,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ResolvedStyle &&
-          inheritedText == other.inheritedText &&
-          inheritedBox == other.inheritedBox &&
-          box == other.box &&
-          inheritedVars == other.inheritedVars;
-  @override
-  int get hashCode => Object.hash(inheritedText, inheritedBox, box, inheritedVars);
 }

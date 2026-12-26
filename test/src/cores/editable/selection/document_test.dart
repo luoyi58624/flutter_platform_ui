@@ -151,11 +151,11 @@ void main() {
       expect(tester.getSize(row).height, height, reason: item.shortcut!.label);
       final style = tester.renderObject<RenderDiv>(row).committedResolvedStyle;
       final color = item.disabled ? const Color(0xff92929a) : const Color(0xff242429);
-      expect(style.inheritedText.color, color);
+      expect(style.textStyle.color, color);
       if (item.disabled) expect(style.inheritedBox.iconColor, color);
       final key = find.byWidgetPredicate((w) => w is Div && w.child == item.shortcut!.label);
       final shortcut = tester.renderObject<RenderDiv>(key).committedResolvedStyle;
-      expect(shortcut.inheritedText.color, color.withValues(alpha: .54));
+      expect(shortcut.textStyle.color, color.withValues(alpha: .54));
     }
     await tester.pumpWidget(const Div());
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));

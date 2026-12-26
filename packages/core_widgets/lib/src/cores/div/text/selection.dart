@@ -88,14 +88,6 @@ final class _TextSelectionAdapter extends SelectionContent {
       selectionColor: selectionColor,
       selectedTextColor: selectionTextColor,
       full: full,
-      // 覆盖层替换字色时不再叠加渐变；未替换字色的覆盖层保持正文渐变。
-      paintLayer: (canvas, layer, origin) => _engine._paintText(
-        canvas,
-        origin,
-        input,
-        layer,
-        selected: selectionTextColor != null && !identical(layer, painter),
-      ),
     );
     if (rects.isNotEmpty) {
       full ? _engine.debugSelectionUnclippedOverlayCount++ : _engine.debugSelectionClipRectOverlayCount++;

@@ -33,7 +33,6 @@ enum TransitionField {
 
   /// 文本阴影列表。
   textShadow,
-  textGradient,
 
   /// 文本装饰（下划线 / 中划线 等）。
   textDecorationLine,

@@ -116,7 +116,7 @@ void main() {
       );
       for (final key in [parent, child]) {
         final resolved = tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle;
-        expect(resolved.inheritedText.color, brightness == .dark ? _dark : _light, reason: '$key');
+        expect(resolved.textStyle.color, brightness == .dark ? _dark : _light, reason: '$key');
       }
     }
   });

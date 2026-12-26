@@ -268,8 +268,8 @@ void main() {
             '阶段必须把新继承 color 同步到 painter.text，否则画的是旧色',
       );
 
-      // 子 committed inheritedText.color 也应为红（cascade 经 propagator 已更新）
-      expect(child.committedResolvedStyle.inheritedText.color, const Color(0xFFFF0000));
+      // 子 committed textStyle.color 也应为红（cascade 经 propagator 已更新）
+      expect(child.committedResolvedStyle.textStyle.color, const Color(0xFFFF0000));
     });
 
     testWidgets('子继承 color 多帧 paint：painter.text 持续追踪 committed 状态', (tester) async {
