@@ -716,19 +716,12 @@ void main() {
       expect(render.internalStateHas(DivState.pressed), isTrue);
     });
 
-    testWidgets('Div.maybeOf：Div 子树之外返回 null', (tester) async {
-      StyleContext? ctx;
-      await tester.pumpWidget(
-        shell(
-          Builder(
-            builder: (context) {
-              ctx = Div.maybeOf(context);
-              return const TestBox(width: 0, height: 0);
-            },
-          ),
-        ),
-      );
-      expect(ctx, isNull);
+    testWidgets('无 Div 祖先时可直接构造 StyleContext，Div.maybeOf 返回 null，Div.of 触发断言', (tester) async {
+      await tester.pumpWidget(shell(const TestBox(width: 0, height: 0)));
+      final context = tester.element(find.byType(TestBox));
+      expect(identical(StyleContext(context), context), isTrue);
+      expect(Div.maybeOf(context), isNull);
+      expect(() => Div.of(context), throwsAssertionError);
     });
 
     for (final richInline in [false, true]) {

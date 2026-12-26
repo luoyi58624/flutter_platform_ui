@@ -5,7 +5,7 @@ import 'element/element.dart' show DivElement;
 import 'event/event.dart' show Event;
 import 'render/div.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
-import 'style/context.dart' show StyleContext, StyleContextAccess;
+import 'style/context.dart' show StyleContext;
 import 'style/dependency_scope.dart' show StyleDependencyScope;
 import 'style/environment/responsive.dart' show EnvironmentStates;
 import 'style/environment/theme_mode.dart' show ThemeModeProvider;
@@ -81,15 +81,13 @@ class Div extends RenderObjectWidget {
   ///
   /// 仅调试模式检查祖先是否存在 [Div]。读取状态或变量时才订阅对应变化。
   static StyleContext of(BuildContext context) {
-    assert(StyleContextAccess.isAvailable(context), 'No Div found in context.');
-    return StyleContextAccess.read(context);
+    assert(StyleDependencyScope.maybeHostOf(context) != null, 'No Div found in context.');
+    return StyleContext(context);
   }
 
   /// [of] 的可空版本：context 之上没有 [Div] 时返回 null。
-  static StyleContext? maybeOf(BuildContext context) {
-    if (!StyleContextAccess.isAvailable(context)) return null;
-    return StyleContextAccess.read(context);
-  }
+  static StyleContext? maybeOf(BuildContext context) =>
+      StyleDependencyScope.maybeHostOf(context) == null ? null : StyleContext(context);
 
   @override
   RenderObjectElement createElement() => DivElement(this);

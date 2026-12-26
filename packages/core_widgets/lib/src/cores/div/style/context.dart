@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../flutter_widgets.dart';
@@ -8,11 +7,12 @@ import 'environment/theme_mode.dart' show ThemeModeProvider;
 import 'state/state.dart' show DivState;
 import '../../../styles/style/style.dart' show Style;
 
-/// `Div.of(context)` 返回的只读样式视图，按读取的状态与变量订阅变化。
+/// 只读样式视图，按读取的状态与变量订阅变化。
 ///
+/// 直接构造不检查祖先是否存在 Div；需要判空时使用 `Div.maybeOf(context)`。
 /// 运行时仍是原 [BuildContext]，不分配包装对象，也不缓存可能随换父改变的宿主。
 /// 请通过 [StyleContext] 静态类型访问成员，而不是通过 `dynamic` 调用。
-extension type StyleContext._(BuildContext _context) {
+extension type StyleContext(BuildContext _context) {
   /// 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。
   bool get isDark => ThemeModeProvider.isDark(_context);
 
@@ -82,15 +82,4 @@ final class _VarTypeError extends TypeError {
 
   @override
   String toString() => 'TypeError: 样式变量 "$key" 需要 $expected，实际为 $actual。请检查 Style.vars 中的声明。';
-}
-
-/// 视图内部读取样式上下文的入口，不从公共入口导出。
-abstract final class StyleContextAccess {
-  /// 将现有上下文视为样式读取入口，不查找宿主或登记依赖。
-  @internal
-  static StyleContext read(BuildContext context) => StyleContext._(context);
-
-  /// 检查最近视图是否存在，不登记依赖。
-  @internal
-  static bool isAvailable(BuildContext context) => StyleDependencyScope.maybeHostOf(context) != null;
 }
