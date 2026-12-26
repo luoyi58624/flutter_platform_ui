@@ -13,8 +13,6 @@ dependencies:
     sdk: flutter
   core_widgets:
     path: ../packages/core_widgets
-  material2_ui:
-    path: ../packages/material2_ui
 
 dev_dependencies:
   flutter_test:

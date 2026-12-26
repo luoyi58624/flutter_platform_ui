@@ -56,6 +56,9 @@ class _GalleryState extends State<_Gallery> {
         ),
         _label('ContextMenu   右键菜单', bold: true),
         ContextMenu(
+          style: PlatformMenuStyle.resolve(),
+          itemStyleBuilder: PlatformMenuStyle.itemStyle,
+          backIcon: ComponentProvider.of(context).icons?.back,
           menus: [
             MenuItem(
               title: '主题色',

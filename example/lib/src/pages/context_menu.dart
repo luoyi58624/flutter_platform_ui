@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show ContextMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -5,7 +6,6 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:material2_ui/material2_ui.dart';
 
 import '../commons/shortcuts/index.dart';
 import 'example_page.dart';
@@ -121,7 +121,11 @@ class ContextMenuPage extends StatelessWidget {
             ),
             ..._items,
           ],
-          style: desktop ? const MenuStyle(style: Style(width: 248, fontFamily: 'Segoe UI')) : null,
+          style: PlatformMenuStyle.resolve(
+            desktop ? const MenuStyle(style: Style(width: 248, fontFamily: 'Segoe UI')) : null,
+          ),
+          itemStyleBuilder: PlatformMenuStyle.itemStyle,
+          backIcon: ComponentProvider.of(context).icons?.back,
           viewportPadding: const EdgeInsets.all(12),
           child: child!,
         ),

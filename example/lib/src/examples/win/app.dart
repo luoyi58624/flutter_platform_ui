@@ -1,8 +1,8 @@
+import 'package:core_widgets/base_widgets.dart' show ContextMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:example/src/commons/menu.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 import 'index.dart';
 
@@ -17,12 +17,20 @@ class _HomePageState extends State<HomePage> {
   bool _compact = false;
 
   Widget _wrapDesktop(Widget desktop) {
-    if (!_compact) return ContextMenu(menus: contextMenus, child: desktop);
+    if (!_compact) {
+      return ContextMenu(
+        menus: contextMenus,
+        style: PlatformMenuStyle.resolve(),
+        itemStyleBuilder: PlatformMenuStyle.itemStyle,
+        backIcon: ComponentProvider.of(context).icons?.back,
+        child: desktop,
+      );
+    }
     return Popup.pointer(
       triggers: const {.rightClick},
       builder: (context) => Menu(
         items: contextMenus,
-        style: MaterialMenuStyle.resolve().merge(
+        style: PlatformMenuStyle.resolve(
           const MenuStyle(itemStyle: Style(minHeight: 20), shortcutPolicy: .auto, minShortcutWidth: 0),
         ),
         onClose: Popup.of(context).close,

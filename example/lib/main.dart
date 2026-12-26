@@ -1,7 +1,7 @@
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
-import 'package:material2_ui/material2_ui.dart';
 
 import 'src/commons/shortcuts/index.dart';
 import 'src/pages/button.dart';
@@ -43,8 +43,8 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return Material2Root(
-      components: const M2Components(),
+    return ComponentProvider(
+      components: const Components(),
       style: const Style(
         onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
         fontFamilyFallback: [

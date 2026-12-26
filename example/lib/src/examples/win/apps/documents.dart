@@ -16,7 +16,7 @@ class _EditorState extends State<_Editor> {
     ),
     .code: (
       'main.dart',
-      "import 'package:material2_ui/material2_ui.dart';\n\nvoid main() {\n  runApp(const MainApp());\n}",
+      "import 'package:core_widgets/flutter_widgets.dart';\n\nvoid main() {\n  runApp(const MainApp());\n}",
     ),
     .studio: ('Program.cs', 'using System;\n\nConsole.WriteLine("Hello, Windows!");'),
     .webstorm: (

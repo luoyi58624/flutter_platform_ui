@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
+import 'package:core_widgets/base_widgets.dart' show Button, Input, InputNumber, InputNumberState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   testWidgets('输入框示例自适应换行，人数和预算修改后刷新合计', (tester) async {

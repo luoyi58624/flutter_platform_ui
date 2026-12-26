@@ -8,7 +8,6 @@ import 'package:core_widgets/foundation.dart' as foundation;
 import 'package:core_widgets/style.dart' as style;
 import 'package:core_widgets/widgets.dart' as widgets;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart' as material;
 
 Iterable<File> _sources(String path) =>
     Directory(path)
@@ -34,7 +33,7 @@ void main() {
     'core_widgets': <String>{},
     'material2_ui': {'core_widgets'},
     'benchmarks': {'core_widgets', 'material2_ui'},
-    'example': {'core_widgets', 'material2_ui'},
+    'example': {'core_widgets'},
     'flutter_platform_ui': {'core_widgets', 'material2_ui'},
   };
 
@@ -67,27 +66,19 @@ void main() {
     expect(progress.motion, core.ProgressMotion.sweep);
   });
 
-  test('Material 预设复用内核滚动条与平台菜单样式', () {
-    expect(const material.M2Scrollbar(), same(const core.ThemedScrollbar()));
-    expect(const material.M2Components(), isA<core.Components>());
-    expect(material.MaterialMenuStyle.mobile, same(style.PlatformMenuStyle.mobile));
-  });
-
-  test('Base 提供按钮和卡片，Material 继承基础组件并设置外观', () {
+  test('基础组件直接从 base_widgets 获取', () {
     expect(base.Button(), isA<core.Div>());
     expect(const base.Card(), isA<core.Div>());
-    expect(material.Button, isNot(base.Button));
-    expect(material.Button(), isA<base.Button>());
-    expect(material.Card, isNot(base.Card));
-    expect(material.Card(), isA<base.Card>());
+    expect(const base.Input(), isA<widgets.ModelValue<String>>());
+    expect(const base.ContextMenu(child: core.Div()).style, isNull);
   });
 
-  test('选区构建函数来自 style，Material 预设复用平台句柄与放大镜', () {
+  test('内核选区预设使用 style 入口的句柄与放大镜', () {
     const style.SelectionHandleBuilder androidHandle = style.buildAndroidHandle;
     const style.SelectionHandleBuilder iosHandle = style.buildIosHandle;
     const style.SelectionMagnifierBuilder android = style.buildAndroidMagnifier;
     const style.SelectionMagnifierBuilder ios = style.buildIosMagnifier;
-    final selection = const material.M2Components().selectionStyle;
+    final selection = const core.Components().selectionStyle;
     expect(selection, isA<style.SelectionStyle>());
     expect((selection.handleBuilder, selection.magnifierBuilder), anyOf((androidHandle, android), (iosHandle, ios)));
   });
@@ -144,6 +135,19 @@ void main() {
 
   final directive = RegExp(r'^\s*(?:import|export|part)\s+[^;]+;', multiLine: true);
   final quoted = RegExp(r'''['"]([^'"]+)['"]''');
+
+  test('示例测试只从 core_widgets 公开入口获取工作区组件', () {
+    final entries = {for (final entry in publicEntries['core_widgets']!) 'package:core_widgets/$entry'};
+    for (final file in _sources('example/test')) {
+      final lines = directive.allMatches(file.readAsStringSync());
+      for (final match in lines.expand((line) => quoted.allMatches(line[0]!))) {
+        final uri = Uri.parse(match[1]!);
+        if (uri.scheme == 'package' && publicEntries.containsKey(uri.pathSegments.first)) {
+          expect(entries, contains(match[1]), reason: file.path);
+        }
+      }
+    }
+  });
 
   test('每个入口只导出所属目录的声明，子目录的 index 也不能转导其他目录', () {
     final exports = RegExp(r'^\s*export\s+[^;]+;', multiLine: true);

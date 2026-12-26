@@ -1,7 +1,7 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 /// 示例页的返回导航和独立内容区，避免标题栏被纳入选区或菜单触发区。
 class ExamplePage extends StatelessWidget {
