@@ -3,9 +3,9 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryMouseBu
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-class const _MenuComponents(final SelectionStyle style) extends Components {
+class const _MenuComponents(final SelectionStyle _style) extends Components {
   @override
-  SelectionStyle get selectionStyle => style;
+  SelectionStyle get selectionStyle => _style;
 }
 
 class _MenuStyle extends SelectionStyle {

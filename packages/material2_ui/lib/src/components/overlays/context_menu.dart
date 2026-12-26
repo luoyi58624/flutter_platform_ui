@@ -1,8 +1,17 @@
 import 'package:core_widgets/base_widgets.dart' as base;
-import 'package:core_widgets/cores.dart' show PlatformIcons, PopupTransition;
+import 'package:core_widgets/cores.dart'
+    show BuildContext, ComponentProvider, Div, PopupTransition, StatelessWidget, Widget;
 
 import 'menu_style.dart';
 import 'transitions.dart';
+
+/// 等到触屏子菜单展示时再读取所在子树的图标预设。
+class _BackIcon extends StatelessWidget {
+  const _BackIcon();
+
+  @override
+  Widget build(BuildContext context) => Div(child: ComponentProvider.of(context).icons?.back);
+}
 
 /// 右键触发、嵌套菜单和焦点由 Base 持有，样式与过渡由此入口组装。
 class ContextMenu extends base.ContextMenu {
@@ -26,7 +35,7 @@ class ContextMenu extends base.ContextMenu {
     required super.child,
   }) : super(
          itemStyleBuilder: itemStyleBuilder ?? MaterialMenuStyle.itemStyle,
-         backIcon: backIcon ?? PlatformIcons.current.back,
+         backIcon: backIcon ?? const _BackIcon(),
          style: MaterialMenuStyle.resolve(style),
          transition: transition ?? MaterialMenuTransitions.contextMenu,
        );
@@ -56,7 +65,7 @@ class PopupMenu extends base.PopupMenu {
     required super.child,
   }) : super(
          style: MaterialMenuStyle.resolve(style),
-         backIcon: backIcon ?? PlatformIcons.current.back,
+         backIcon: backIcon ?? const _BackIcon(),
          itemStyleBuilder: itemStyleBuilder ?? MaterialMenuStyle.itemStyle,
          transition: transition ?? MaterialMenuTransitions.popupMenu,
        );

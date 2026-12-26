@@ -64,7 +64,7 @@ flowchart TD
 - 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件位于 `packages/core_widgets/lib/src/base_widgets/`，仅通过公开入口使用内核，内核不反向依赖它们。
 - 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
-- `ComponentProvider` 只向子树提供可选的选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。未安装 Provider 时使用 `const Components()`，默认提供平台滚动条、刷新器、选区菜单、工具栏以及移动端的句柄和放大镜。
+- `ComponentProvider` 合并根样式和变量，并向子树提供平台图标、选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。未安装 Provider 时使用 `const Components()`，默认提供平台滚动条、刷新器、选区菜单、工具栏以及移动端的句柄和放大镜。
 
 ## 3. 公开面和定制方式
 

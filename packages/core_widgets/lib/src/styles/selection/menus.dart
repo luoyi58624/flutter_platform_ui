@@ -9,7 +9,7 @@ abstract final class SelectionMenus {
       items: items(context, state),
       style: PlatformMenuStyle.resolve(),
       itemStyleBuilder: PlatformMenuStyle.itemStyle,
-      backIcon: PlatformIcons.current.back,
+      backIcon: ComponentProvider.of(context).icons?.back,
       onClose: state.close,
     ),
   );

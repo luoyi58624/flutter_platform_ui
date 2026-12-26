@@ -16,25 +16,10 @@ class Material2Root extends StatelessWidget {
   final Style? theme;
   final Widget child;
 
-  static const _base = Style(
-    vars: TokenExt.lightColors,
-    onDark: Style(vars: TokenExt.darkColors),
-  );
-
-  static Style _colors(Style source) {
-    final vars = source.vars;
-    final dark = source.onDark;
-    return source.copyWith(
-      color: source.color ?? vars?[Tokens.textColor],
-      iconColor: source.iconColor ?? vars?[Tokens.iconColor],
-      bgColor: source.bgColor ?? vars?[Tokens.bgColor],
-      onDark: dark == null ? null : _colors(dark),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => ComponentProvider(
     components: components ?? ComponentProvider.maybeOf(context) ?? const M2Components(),
-    child: Div(style: _colors(_base.merge(theme).merge(style)), child: child),
+    style: theme?.merge(style) ?? style,
+    child: child,
   );
 }

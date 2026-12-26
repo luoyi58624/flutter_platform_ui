@@ -41,7 +41,7 @@ class OverlayHost extends StatelessWidget {
 }
 ```
 
-已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。`Material2Root` 默认提供 `M2Components`。只需要组件实现、不需要根样式时，用 `ComponentProvider(components: const M2Components(), child: app)`。
+已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。`Material2Root` 默认提供 `M2Components`。也可直接用 `ComponentProvider(components: const M2Components(), child: app)` 安装组件、平台图标和根样式。
 [自定义右键菜单与工具条](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)只需要 `context` 和 `state`。
 
 ## 旧代码如何迁移
