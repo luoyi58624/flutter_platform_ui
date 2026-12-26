@@ -5,4 +5,3 @@ library;
 
 export 'src/styles/index.dart';
 export 'src/styles/base/index.dart';
-export 'extensions.dart' show StyleLoadingExt, StyleTapExt;

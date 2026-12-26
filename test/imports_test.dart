@@ -265,12 +265,8 @@ void main() {
     final coreLib = Directory('packages/core_widgets/lib').absolute.uri;
     final baseEntry = coreLib.resolve('base_widgets.dart');
     final styleEntry = coreLib.resolve('style.dart');
-    // 聚合样式只能来自两层样式清单及扩展，不能再经组件入口反向收集。
-    final styleSources = {
-      coreLib.resolve('src/styles/index.dart'),
-      coreLib.resolve('src/styles/base/index.dart'),
-      coreLib.resolve('extensions.dart'),
-    };
+    // 样式入口只汇总两层样式清单，不转导扩展或组件入口。
+    final styleSources = {coreLib.resolve('src/styles/index.dart'), coreLib.resolve('src/styles/base/index.dart')};
     final baseDir = coreLib.resolve('src/base_widgets/').path;
     final baseStyles = coreLib.resolve('src/styles/base/').path;
     final coreEntries = publicEntries['core_widgets']!.map(coreLib.resolve).toSet();

@@ -51,8 +51,6 @@ export 'src/styles/base/index.dart';
 
 // 保留双向绑定、快捷键、浮层、进度和样式扩展入口，兼容既有调用方。
 export 'widgets.dart' show ModelValue, ModelValueMixin, ModelValueType;
-export 'style.dart'
-    show MenuItemStyleBuilder, MenuSlotPolicy, MenuStyle, MenuStyleBuilder, StyleLoadingExt, StyleTapExt;
 export 'cores.dart'
     show
         HoverIntent,
@@ -61,6 +59,10 @@ export 'cores.dart'
         Menu,
         MenuItem,
         MenuItemBuilder,
+        MenuItemStyleBuilder,
+        MenuSlotPolicy,
+        MenuStyle,
+        MenuStyleBuilder,
         Popup,
         PopupDismiss,
         PopupGeometry,
@@ -72,4 +74,6 @@ export 'cores.dart'
         ProgressMotion,
         ProgressShape,
         ProgressValue,
-        Shortcut;
+        Shortcut,
+        StyleLoadingExt,
+        StyleTapExt;
