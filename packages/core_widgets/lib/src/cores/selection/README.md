@@ -33,13 +33,15 @@ DocsSelection(
 
 只读的 `Editable` 作为一个整体参与文档选择，拖选可以从源码跨到相邻正文，复制可包含已经滚出视口的行。页面拖过普通输入框或全选时，高亮并复制整个当前输入值。在输入框内起手可以选择和复制部分文字。鼠标按住拖出 Web 应用后，页面会继续滚动，松开即停止。
 
-桌面单击正文可作为下一次 Shift 点击的起点。双击后拖动按词扩选，三击后拖动按段扩选。按住鼠标从滚动区拖出再返回时，原来的字符、词或段继续作为起点，边缘滚动沿按下时的视口及其祖先进行。
+鼠标单击正文可作为下一次 Shift 点击的起点。双击后拖动按词扩选，三击后拖动按段扩选。按住鼠标从滚动区拖出再返回时，原来的字符、词或段继续作为起点，边缘滚动沿按下时的视口及其祖先进行。
 
 选区手势显式忽略双击判定延迟：单击确认时立即定位光标或清空选区，双击和三击继续正常识别，不受全局 `ignoreDoubleTapDelay` 默认值影响。
 
 文档中的鼠标拖选、触摸长按拖选和句柄拖动进入行间、段间或正文上下方空白时，纵向沿用活动端所在行带，横向仍按指针位置持续更新范围与高亮；进入另一行带后切换所属行。在空白中松开保留最后更新的范围。编辑器与输入框的鼠标拖选遵循同一规则；进入能够继续滚动的边缘感应带或正文实际滚动后，仍按视口边缘投影并扩展范围。
 
-移动端触摸仅通过长按选中内容，双击和三击不选词或选段。输入框和编辑器遵循同一规则，连续点击仍按普通点击定位光标。
+触摸通过长按选词或选段，双击和三击不创建选区。输入框和编辑器连续点击仍按普通点击定位光标。桌面触屏也能长按选词，换用鼠标在正文拖选时会收起触摸浮层。
+
+每次按下时确定选择方式。文档在滚动区域内会参考该区域允许拖动内容的设备：例如把鼠标加入 `dragDevices` 后，鼠标拖动用于滚动，长按才选词。可编辑正文把鼠标、手写笔和倒置手写笔视为精确指针，可直接拖选。
 
 鼠标按下后，如果尚未开始拖动而滚动已使原坐标命中另一字符，本次移动只更新折叠位置。拖选成立后使用滚轮，则继续从原位置伸缩选区。
 
@@ -70,24 +72,29 @@ DocsSelection(
 | `touchAutoScroll`、`mouseAutoScroll` | 纵向感应带为触摸 100、鼠标 20，横向均为 40。可用 `SelectionAutoScrollConfig` 自定义 |
 | `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 单独覆盖某一轴的感应距离，设为 0 时指针越界才起滚。编辑器纵向默认 0 |
 | `clearOnTapOutside`、`clearOnEsc` | 默认允许点按外部或按 Esc 清空 |
-| `showHandles`、`showToolbar`、`showMagnifier`、`contextMenuEnabled` | 允许相应反馈。Web 不挂载移动端浮层 |
+| `showHandles`、`showToolbar`、`showMagnifier`、`contextMenuEnabled` | 允许相应反馈。Web 不挂载触摸浮层 |
 
 嵌套文档由实际收录内容的外层根解释拖选。浮层读取起手位置所属根的样式环境和显示开关。每轮按下时固定该次手势参数，过程中可切换外观。
 
 ## 独立使用反馈控件
 
-导入 `package:core_widgets/cores.dart` 即可独立使用 `SelectionHandle`、`RawMagnifier`、`Menu` 和 `FloatingToolbar`。
+导入 `package:core_widgets/cores.dart` 即可使用句柄、放大镜的构建函数，以及 `Menu` 和 `FloatingToolbar`。
 
-移动端直接使用 `const SelectionHandle()` 即可显示居中句柄。文档和编辑器按文字方向自动选择左右句柄，Android 和 Fuchsia 使用水滴，iOS 使用圆点和竖杆。桌面端默认不显示，独立使用时可以显式指定样式：
+文档和编辑器按文字方向选择左右句柄。iOS 默认用 `buildIosHandle` 绘制圆点和竖杆，其他平台用 `buildAndroidHandle` 绘制水滴，折叠光标统一使用居中水滴。独立展示时直接取返回值的 `child`：
 
 ```dart
-const SelectionHandle(direction: .left, style: SelectionHandleStyle.android());
-const SelectionHandle(direction: .right, style: SelectionHandleStyle.ios(), stemLength: 24);
+final handle = buildIosHandle(
+  context,
+  direction: .right,
+  color: const Color(0xff409eff),
+  stemLength: 24,
+);
+final visual = handle.child;
 ```
 
-独立句柄只绘制图形。选区负责拖动和至少 44 × 44 的触摸热区。单个文档用 `showHandles: false` 关闭句柄，编辑器用 `enabledSelectionHandles: false`。
+构建函数返回图形、尺寸和锚点，选区宿主负责拖动和至少 44 × 44 的触摸热区。单个文档用 `showHandles: false` 关闭句柄，编辑器用 `enabledSelectionHandles: false`。
 
-选区的放大镜使用 Flutter 的 `RawMagnifier`。Android 和 Fuchsia 默认用 `buildAndroidMagnifier` 绘制胶囊形镜框，iOS 用 `buildIosMagnifier` 绘制蓝色描边镜框，桌面端默认关闭。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
+选区的放大镜使用 Flutter 的 `RawMagnifier`。iOS 默认用 `buildIosMagnifier` 绘制蓝色描边镜框，其他平台用 `buildAndroidMagnifier` 绘制胶囊形镜框。单个文档可用 `showMagnifier: false` 关闭，编辑器用 `enabledMagnifier: false`。
 
 独立使用时可直接调用平台函数。采样点以镜框中心为原点，移动时更新 `focalPointOffset` 即可。
 
@@ -106,7 +113,7 @@ final mirror = buildAndroidMagnifier(
 
 文档和编辑器通过 `ComponentProvider.of(context).selectionStyle` 读取[选区样式](../../styles/selection/index.dart)。跨文档选区使用起手位置的整份样式。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
 
-没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏和移动端的句柄、放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
+没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏、句柄和放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
 
 继承 `SelectionStyle` 并传给 `Components` 即可定制子树。比如在阅读模式中仅保留标准菜单和工具栏：
 
@@ -115,7 +122,7 @@ class ReadingStyle extends SelectionStyle {
   const ReadingStyle();
 
   @override
-  SelectionHandleStyle? get handleStyle => null;
+  SelectionHandleBuilder? get handleBuilder => null;
 
   @override
   SelectionMagnifierBuilder? get magnifierBuilder => null;
@@ -160,30 +167,26 @@ class AppSelectionStyle extends M2SelectionStyle {
 
 关闭右键菜单可以设置单个文档的 `contextMenuEnabled: false` 或编辑器的 `enabledContextMenu: false`。两个回调可以独立置空，不影响普通 `ContextMenu`。`isAbove` 表示已计算出的工具条方向，不是定位输入。
 
-在选区样式中覆写 `SelectionHandleStyle get handleStyle => const ReadingHandles();` 即可自定义句柄。`anchor` 是句柄中与文本端点底部重合的位置，`stemLength` 是当前行高。下面只显示选区两端的方形句柄，不显示光标句柄：
+覆写 `handleBuilder` 即可自定义句柄。`anchor` 是句柄中与文本端点底部重合的位置，`stemLength` 是当前行高。构建函数返回 `null` 只隐藏当前方向。下面只显示选区两端的方形句柄，不显示光标句柄：
 
 ```dart
-class ReadingHandles extends SelectionHandleStyle {
-  const ReadingHandles();
+class SquareHandleStyle extends SelectionStyle {
+  const SquareHandleStyle();
 
   @override
-  SelectionHandleSpec? build(
-    BuildContext context, {
-    required SelectionHandleDirection direction,
-    required Color color,
-    required double stemLength,
-  }) {
-    if (direction == .center) return null;
-    return (
-      size: const Size.square(16),
-      anchor: direction == .left ? const Offset(16, 0) : Offset.zero,
-      child: Div(style: Style(bgColor: color)),
-    );
-  }
+  SelectionHandleBuilder get handleBuilder =>
+      (context, {required direction, required color, required stemLength}) {
+        if (direction == .center) return null;
+        return (
+          size: const Size.square(16),
+          anchor: direction == .left ? const Offset(16, 0) : Offset.zero,
+          child: Div(style: Style(bgColor: color)),
+        );
+      };
 }
 ```
 
-让 `handleStyle` 或 `magnifierBuilder` 返回 `null` 可停用相应控件，保留高亮和复制能力。
+让 `handleBuilder` 或 `magnifierBuilder` 这个 getter 返回 `null` 可停用整个控件，保留高亮和复制能力。
 
 只改变尺寸时覆写 `magnifierSize` 即可。选区先用这个尺寸计算边界和句柄遮挡，再把相同尺寸、相对最终中心的采样偏移和动画透明度交给 `magnifierBuilder`：
 

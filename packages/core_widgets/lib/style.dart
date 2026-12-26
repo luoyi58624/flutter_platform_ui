@@ -31,9 +31,9 @@ export 'cores.dart'
         PointerEvents,
         ResolvedBox,
         ResolvedStyle,
+        SelectionHandleBuilder,
         SelectionHandleDirection,
         SelectionHandleSpec,
-        SelectionHandleStyle,
         SelectionMagnifierBuilder,
         SelectionMenuBuilder,
         SelectionMenuGeometry,
@@ -51,7 +51,9 @@ export 'cores.dart'
         Transition,
         TransitionField,
         UserSelect,
+        buildAndroidHandle,
         buildAndroidMagnifier,
+        buildIosHandle,
         buildIosMagnifier;
 export 'base_widgets.dart'
     show

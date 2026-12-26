@@ -20,23 +20,10 @@ enum SelectionHandleDirection {
 /// 句柄图形、尺寸和锚点。锚点是句柄局部坐标中与文本端点底部重合的位置，不含触摸热区。
 typedef SelectionHandleSpec = ({Widget child, Size size, Offset anchor});
 
-/// 选区和独立句柄共用的绘制与定位规则。
-@immutable
-abstract class SelectionHandleStyle {
-  /// 供自定义句柄样式继承。
-  const SelectionHandleStyle();
-
-  /// Android 和 Fuchsia 的水滴形句柄。
-  const factory SelectionHandleStyle.android() = _AndroidStyle;
-
-  /// iOS 的圆点和竖杆；光标折叠时仍使用居中水滴。
-  const factory SelectionHandleStyle.ios() = _IosStyle;
-
-  /// 按方向、颜色和行高构建句柄。返回 null 可隐藏特定方向的句柄。
-  SelectionHandleSpec? build(
-    BuildContext context, {
-    required SelectionHandleDirection direction,
-    required Color color,
-    required double stemLength,
-  });
-}
+/// 按物理方向、颜色和所在行的高度构建句柄。返回 null 只隐藏当前方向的句柄。
+typedef SelectionHandleBuilder = SelectionHandleSpec? Function(
+  BuildContext context, {
+  required SelectionHandleDirection direction,
+  required Color color,
+  required double stemLength,
+});

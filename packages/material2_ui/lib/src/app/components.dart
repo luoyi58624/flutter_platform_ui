@@ -15,8 +15,5 @@ class M2SelectionStyle extends SelectionStyle {
   SelectionMenuBuilder? get floatingToolbarBuilder => MaterialSelectionMenus.toolbar;
 }
 
-/// 兼容原有的 Material 2 句柄样式名称。
-typedef MaterialSelectionHandleStyle = SelectionHandleStyle;
-
 /// 保留原有的 Material 2 构造入口，外观和交互由核心的 [ThemedScrollbar] 实现。
 typedef M2Scrollbar = ThemedScrollbar;

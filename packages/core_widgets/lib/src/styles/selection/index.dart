@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../../flutter_widgets.dart';
-import '../../cores/selection_handle/index.dart' show SelectionHandle;
-import 'handle/index.dart' show SelectionHandleStyle;
+import 'handle/index.dart';
 import 'magnifier/index.dart';
 import 'menu_state.dart';
 import 'menus.dart';
@@ -12,18 +11,17 @@ import 'menus.dart';
 class SelectionStyle {
   const SelectionStyle();
 
-  /// 选区和独立 [SelectionHandle] 共用的句柄样式，桌面端默认不显示。
-  SelectionHandleStyle? get handleStyle => SelectionHandle.defaultStyle;
+  // 平台只决定触摸反馈的外观，是否显示由本次选择手势决定。
+  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// 句柄的图形、尺寸和锚点。拖动和触摸热区由选区宿主处理。
+  SelectionHandleBuilder? get handleBuilder => _ios ? buildIosHandle : buildAndroidHandle;
 
   /// 选区用这个尺寸计算边界和句柄遮挡，再把它传给 [magnifierBuilder]。
-  Size get magnifierSize => defaultTargetPlatform == TargetPlatform.iOS ? const Size(80, 47.5) : const Size(100, 48);
+  Size get magnifierSize => _ios ? const Size(80, 47.5) : const Size(100, 48);
 
   /// 镜框只负责绘制，采样位置和进退场动画由选区宿主计算。
-  SelectionMagnifierBuilder? get magnifierBuilder => switch (defaultTargetPlatform) {
-    .android || .fuchsia => buildAndroidMagnifier,
-    .iOS => buildIosMagnifier,
-    .windows || .macOS || .linux => null,
-  };
+  SelectionMagnifierBuilder? get magnifierBuilder => _ios ? buildIosMagnifier : buildAndroidMagnifier;
 
   /// 右键菜单。返回 null 时不拦截外层菜单。
   SelectionMenuBuilder? get contextMenuBuilder => SelectionMenus.contextMenu;

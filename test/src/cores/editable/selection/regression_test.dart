@@ -207,8 +207,6 @@ void main() {
   });
 
   testWidgets('嵌套只读编辑器的控件开关即时生效，外层仍按自身配置显示', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final messenger = tester.binding.defaultBinaryMessenger;
     // 本例只验证控件开关，明确返回空系统动作目录，不等待平台通道。
     messenger.setMockMethodCallHandler(SystemChannels.processText, (_) async => <String, String>{});
@@ -273,7 +271,7 @@ void main() {
     expect(toolbar, findsOneWidget);
     expect(handles, findsNWidgets(2));
     await tester.pumpWidget(const Div());
-  });
+  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.windows}));
 
   testWidgets('可编辑切换为只读后撤下旧编辑选区的高亮', (tester) async {
     final controller = EditorProbe(text: 'first second');

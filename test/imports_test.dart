@@ -114,16 +114,23 @@ void main() {
       (core.Border, core.BoxShadow, core.Dimension, core.Animation, core.Transform),
     );
     expect(
-      (style.SelectionStyle, style.SelectionHandleStyle, style.MenuStyle, style.CaretStyle),
-      (core.SelectionStyle, core.SelectionHandleStyle, core.MenuStyle, core.CaretStyle),
+      (style.SelectionStyle, style.MenuStyle, style.CaretStyle),
+      (core.SelectionStyle, core.MenuStyle, core.CaretStyle),
     );
+    expect(
+      (style.SelectionHandleDirection, style.SelectionHandleSpec),
+      (core.SelectionHandleDirection, core.SelectionHandleSpec),
+    );
+    const style.SelectionHandleBuilder androidHandle = style.buildAndroidHandle;
+    const style.SelectionHandleBuilder iosHandle = style.buildIosHandle;
+    expect((androidHandle, iosHandle), (core.buildAndroidHandle, core.buildIosHandle));
     const style.SelectionMagnifierBuilder android = style.buildAndroidMagnifier;
     const style.SelectionMagnifierBuilder ios = style.buildIosMagnifier;
     expect((android, ios), (core.buildAndroidMagnifier, core.buildIosMagnifier));
     expect((style.SliderStyle, style.TableStyle, style.TreeStyle), (base.SliderStyle, base.TableStyle, base.TreeStyle));
   });
 
-  test('各层复用同一份样式，Material 复用核心的选区控件和放大镜构建函数', () {
+  test('各层复用同一份样式，Material 复用核心的句柄和放大镜构建函数', () {
     expect(
       (widgets.Style, widgets.ResolvedStyle, widgets.CaretStyle),
       (core.Style, core.ResolvedStyle, core.CaretStyle),
@@ -134,11 +141,13 @@ void main() {
     );
     expect((base.Menu, base.MenuItem, base.MenuStyle), (core.Menu, core.MenuItem, core.MenuStyle));
     expect((material.Menu, material.FloatingToolbar), (core.Menu, core.FloatingToolbar));
-    expect((material.SelectionHandle, material.SelectionStyle), (core.SelectionHandle, core.SelectionStyle));
+    expect(material.SelectionStyle, core.SelectionStyle);
+    const core.SelectionHandleBuilder androidHandle = material.buildAndroidHandle;
+    const material.SelectionHandleBuilder iosHandle = core.buildIosHandle;
+    expect((androidHandle, iosHandle), (core.buildAndroidHandle, material.buildIosHandle));
     const core.SelectionMagnifierBuilder android = material.buildAndroidMagnifier;
     const material.SelectionMagnifierBuilder ios = core.buildIosMagnifier;
     expect((android, ios), (core.buildAndroidMagnifier, material.buildIosMagnifier));
-    expect(const material.MaterialSelectionHandleStyle.android(), same(const core.SelectionHandleStyle.android()));
     expect(material.MaterialMenuStyle.mobile, same(core.PlatformMenuStyle.mobile));
   });
 

@@ -133,11 +133,15 @@ class _ActionButton extends StatelessWidget {
   );
 }
 
-class _HandleStyle extends SelectionHandleStyle {
-  const _HandleStyle();
+class _Appearance extends SelectionStyleProbe {
+  _Appearance({this.handleBuilder = _buildHandle, this.hideToolbar = false});
+  final bool hideToolbar;
+  final List<MenuItem> lastItems = [];
 
   @override
-  SelectionHandleSpec build(
+  final SelectionHandleBuilder? handleBuilder;
+
+  static SelectionHandleSpec _buildHandle(
     BuildContext context, {
     required SelectionHandleDirection direction,
     required Color color,
@@ -150,15 +154,6 @@ class _HandleStyle extends SelectionHandleStyle {
     size: const Size(20, 30),
     anchor: const Offset(10, 4),
   );
-}
-
-class _Appearance extends SelectionStyleProbe {
-  _Appearance({this.hideHandles = false, this.hideToolbar = false});
-  final bool hideHandles, hideToolbar;
-  final List<MenuItem> lastItems = [];
-
-  @override
-  SelectionHandleStyle? get handleStyle => hideHandles ? null : const _HandleStyle();
 
   @override
   get toolbarContentBuilder => hideToolbar ? null : _toolbar;
@@ -323,7 +318,7 @@ void main() {
       await gesture.moveBy(const Offset(20, 0));
       await tester.pump();
       expect(state.session.dragInfoListenable.value, isNotNull);
-      state.appearance = _Appearance(hideHandles: true, hideToolbar: hideAll);
+      state.appearance = _Appearance(handleBuilder: null, hideToolbar: hideAll);
       state.refreshAppearance();
       await tester.pumpAndSettle();
       expect(_handles(), findsNothing);
@@ -425,7 +420,18 @@ void main() {
     expect(state.extents.last, (start: 33.0, end: 33.0));
     expect(identical(body, tester.element(find.byKey(_bodyKey))), isTrue);
 
-    state.appearance = _Appearance(hideHandles: true);
+    state.appearance = _Appearance(
+      handleBuilder: (context, {required direction, required color, required stemLength}) => direction == .left
+          ? null
+          : _Appearance._buildHandle(context, direction: direction, color: color, stemLength: stemLength),
+    );
+    state.refreshAppearance();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('custom-left')), findsNothing);
+    expect(find.byKey(const ValueKey('custom-right')), findsOneWidget);
+    expect(state.extents.last, (start: 0.0, end: 33.0));
+
+    state.appearance = _Appearance(handleBuilder: null);
     state.refreshAppearance();
     await tester.pumpAndSettle();
     expect(_handles(), findsNothing);

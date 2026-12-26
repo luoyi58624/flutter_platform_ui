@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
-import '../../selection/support/components.dart' show TestHandleStyle, TestSelectionStyle;
+import '../../selection/support/components.dart' show TestSelectionStyle;
 import '../../selection/support/el_test_app.dart';
 import '../../selection/support/selection.dart'
     show mockClipboard, mouseClick, mouseDrag, pressCommand, withSelectionProbe;
@@ -77,13 +77,6 @@ void _expectNoSelectionPaint(WidgetTester tester) {
 }
 
 Key _handleKey(TextSelectionHandleType type) => ValueKey('empty-line-handle-${type.name}');
-
-class _HandleProbeControls extends TestSelectionStyle {
-  final anchors = <TextSelectionHandleType, Offset>{};
-
-  @override
-  late final SelectionHandleStyle handleStyle = TestHandleStyle(keyOf: _handleKey, anchors: anchors);
-}
 
 /// 工具条文案只作为按钮内的可见文字存在，按文字找到所在按钮。
 Finder _toolbarAction(String label) => find.ancestor(
@@ -172,7 +165,7 @@ void main() {
         messenger.setMockMethodCallHandler(SystemChannels.processText, null);
         debugDefaultTargetPlatformOverride = null;
       });
-      final controls = _HandleProbeControls();
+      const controls = TestSelectionStyle(handleKey: _handleKey);
       const text = 'alpha\n\n';
       final fixture = await _pumpEditor(tester, text: text, controls: controls);
       final lines = _lines(tester);
@@ -193,7 +186,7 @@ void main() {
       final last = lines.last;
       final handle = find.byKey(_handleKey(TextSelectionHandleType.right));
       expect(handle, findsOneWidget);
-      final anchor = tester.getTopLeft(handle) + controls.anchors[TextSelectionHandleType.right]!;
+      final anchor = tester.getTopLeft(handle) + TestSelectionStyle.handleAnchor;
       final caret = last.lineLayout.caretRect(0, TextAffinity.upstream, 0);
       expect((anchor - last.localToGlobal(caret.bottomLeft)).distance, lessThan(0.01));
       _expectEmptyRowPainted(tester, last);

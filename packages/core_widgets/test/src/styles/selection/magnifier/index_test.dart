@@ -72,8 +72,8 @@ void main() {
     expect(lens, findsNothing);
   }, variant: TargetPlatformVariant.only(.android));
 
-  testWidgets('桌面默认关闭选区放大镜，仍能显式调用两种平台构建函数', (tester) async {
-    expect(const SelectionStyle().magnifierBuilder, isNull);
+  testWidgets('桌面触摸默认使用胶囊镜框，也能显式调用两种平台构建函数', (tester) async {
+    expect(const SelectionStyle().magnifierBuilder, buildAndroidMagnifier);
     for (final builder in [buildAndroidMagnifier, buildIosMagnifier]) {
       await tester.pumpWidget(
         Center(
@@ -86,5 +86,5 @@ void main() {
       expect(raw.size, const Size(96, 40));
       expect(raw.magnificationScale, builder == buildAndroidMagnifier ? 1.25 : 1);
     }
-  }, variant: TargetPlatformVariant.only(.windows));
+  }, variant: TargetPlatformVariant.desktop());
 }

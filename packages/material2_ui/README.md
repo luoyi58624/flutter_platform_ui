@@ -19,7 +19,7 @@ void main() {
 - Button、Card、Input、ContextMenu、PopupMenu、Dropdown 复用下层行为并设置默认值。Scroll、Popup、Menu 和 FloatingToolbar 从 Core 转导，Form 等从 Base 转导。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
 - 不想改变应用样式时，直接使用 `ComponentProvider(components: const M2Components(), child: app)`。不需要在启动或测试前后注册、重置全局回调。
 - `M2Components.selectionStyle` 默认使用 `M2SelectionStyle`。它沿用核心的右键菜单、句柄和放大镜，只在浮动工具栏中追加分享、打开链接和系统文本处理。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
-- `MaterialSelectionHandleStyle`、`MaterialMenuStyle` 分别是核心 `SelectionHandleStyle`、`PlatformMenuStyle` 的兼容别名。定制放大镜时，覆写选区样式的 `magnifierSize` 或 `magnifierBuilder`。
+- 定制句柄时，覆写选区样式的 `handleBuilder`，也可以直接复用 `buildAndroidHandle` 或 `buildIosHandle`。定制放大镜时，覆写 `magnifierSize` 或 `magnifierBuilder`。`MaterialMenuStyle` 是核心 `PlatformMenuStyle` 的兼容别名。
 
 系统分享、打开外部链接和 Android 文本处理只在本层发起；可用性取决于目标平台与宿主插件。
 

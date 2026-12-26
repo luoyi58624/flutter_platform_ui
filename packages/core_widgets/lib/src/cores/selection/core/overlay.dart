@@ -11,13 +11,13 @@ class _OverlayState extends State<_Overlay> {
   ({double start, double end})? _extents;
   // 句柄只随外观改变而重建，移动时只更新投影。
   final _handles = <SelectionHandleSide, _HandleInput>{};
-  SelectionHandleStyle? _handleStyle;
+  SelectionHandleBuilder? _handleBuilder;
   Rect? _lensRect;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _handleStyle = null;
+    _handleBuilder = null;
     _handles.clear();
   }
 
@@ -30,7 +30,7 @@ class _OverlayState extends State<_Overlay> {
     if (points == null) return;
     for (final input in _handles.values) {
       final point = input.side == .start ? points.start : points.end;
-      if (!point.visible || drag?.side == point.side && (host.look?.dragged ?? host._showByDefault)) continue;
+      if (!point.visible || drag?.side == point.side && host.look?.dragged != false) continue;
       final bounds = (point.globalBottom - input.visual.anchor) & input.visual.size;
       if ((last?.overlaps(bounds) ?? false) == (rect?.overlaps(bounds) ?? false)) continue;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,12 +87,10 @@ class _OverlayState extends State<_Overlay> {
         ),
       );
     }
-    if (_handleStyle != host.handleStyle) {
-      _handleStyle = host.handleStyle;
-      _handles.clear();
-    }
     final magnifierBuilder = drag != null || _lastLens != null ? host.magnifierBuilder : null;
-    final focus = magnifierBuilder == null || !host._mobile || drag == null ? null : session.magnifierLineGeometry();
+    final focus = magnifierBuilder == null || !host._touchChrome || drag == null
+        ? null
+        : session.magnifierLineGeometry();
     MagnifierInfo? info;
     if (drag != null && focus != null && focus.line.lineHeight > 0) {
       final line = focus.line;
@@ -110,9 +108,13 @@ class _OverlayState extends State<_Overlay> {
     if (magnifierBuilder == null || !_ios && host.transition == null) _lastLens = null;
     if (info != null) _lastLens = info;
     final last = _lastLens;
-    final handleStyle = host.handleStyle;
+    final handleBuilder = host.handleBuilder;
+    if (_handleBuilder != handleBuilder) {
+      _handleBuilder = handleBuilder;
+      _handles.clear();
+    }
     _HandleInput? handle(SelectionHandleEndpoint point) {
-      if (handleStyle == null) return null;
+      if (handleBuilder == null) return null;
       final left = (point.side == .start) != (point.textDirection == .rtl);
       final direction = points!.isCollapsed
           ? SelectionHandleDirection.center
@@ -121,7 +123,7 @@ class _OverlayState extends State<_Overlay> {
       final spec = (direction: direction, color: color, stem: point.lineHeight, devices: host.look?.devices);
       final old = _handles[point.side];
       if (old?.spec == spec) return old;
-      final v = handleStyle.build(context, direction: direction, color: color, stemLength: point.lineHeight);
+      final v = handleBuilder(context, direction: direction, color: color, stemLength: point.lineHeight);
       if (v == null) {
         _handles.remove(point.side);
         return null;
@@ -212,10 +214,10 @@ class _OverlayState extends State<_Overlay> {
     final look = host.look;
     final v = input.visual, hit = input.hit;
     final visible =
-        host._mobile &&
+        host._touchChrome &&
         point.visible &&
         drag?.kind != SelectionDragKind.longPress &&
-        !(drag?.side == point.side && (look?.dragged ?? host._showByDefault)) &&
+        !(drag?.side == point.side && look?.dragged != false) &&
         !(s.scrollActivityListenable.value && (look?.scrolling ?? _android));
     Offset current() {
       final endpoints = s.endpointsListenable.value;

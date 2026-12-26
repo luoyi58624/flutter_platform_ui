@@ -1,14 +1,16 @@
 import '../../../../support/ui.dart';
 
-/// 固定句柄几何，按需给各方向加定位键并记录锚点。
-class TestHandleStyle extends SelectionHandleStyle {
-  const TestHandleStyle({this.keyOf, this.anchors});
+/// 固定句柄几何，按需给各方向加定位键。
+class TestSelectionStyle extends SelectionStyleProbe {
+  const TestSelectionStyle({this.handleKey});
 
-  final Key Function(TextSelectionHandleType)? keyOf;
-  final Map<TextSelectionHandleType, Offset>? anchors;
+  static const handleAnchor = Offset(10, 0);
+  final Key Function(TextSelectionHandleType)? handleKey;
 
   @override
-  SelectionHandleSpec build(
+  SelectionHandleBuilder get handleBuilder => _buildHandle;
+
+  SelectionHandleSpec _buildHandle(
     BuildContext context, {
     required SelectionHandleDirection direction,
     required Color color,
@@ -19,26 +21,17 @@ class TestHandleStyle extends SelectionHandleStyle {
       .right => TextSelectionHandleType.right,
       .center => TextSelectionHandleType.collapsed,
     };
-    const anchor = Offset(10, 0);
-    anchors?[type] = anchor;
     final child = Div(
       key: const ValueKey('selection-handle-visual'),
       style: Style(bgColor: color),
     );
-    final key = keyOf?.call(type);
+    final key = handleKey?.call(type);
     return (
       child: key == null ? child : KeyedSubtree(key: key, child: child),
       size: const Size(20, 20),
-      anchor: anchor,
+      anchor: handleAnchor,
     );
   }
-}
-
-class TestSelectionStyle extends SelectionStyleProbe {
-  const TestSelectionStyle();
-
-  @override
-  SelectionHandleStyle get handleStyle => const TestHandleStyle();
 
   @override
   get toolbarContentBuilder =>

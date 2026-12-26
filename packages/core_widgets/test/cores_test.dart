@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 
 class _NoControls extends SelectionStyle {
@@ -10,7 +11,7 @@ class _NoControls extends SelectionStyle {
   @override
   SelectionMenuBuilder? get floatingToolbarBuilder => null;
   @override
-  SelectionHandleStyle? get handleStyle => null;
+  SelectionHandleBuilder? get handleBuilder => null;
   @override
   SelectionMagnifierBuilder? get magnifierBuilder => null;
 }
@@ -24,19 +25,10 @@ void main() {
     expect(style, same(const SelectionStyle()));
     expect(style.contextMenuBuilder, SelectionMenus.contextMenu);
     expect(style.floatingToolbarBuilder, SelectionMenus.toolbar);
-    switch (defaultTargetPlatform) {
-      case .android || .fuchsia:
-        expect(style.handleStyle, same(const SelectionHandleStyle.android()));
-        expect(style.magnifierBuilder, buildAndroidMagnifier);
-        expect(style.magnifierSize, const Size(100, 48));
-      case .iOS:
-        expect(style.handleStyle, same(const SelectionHandleStyle.ios()));
-        expect(style.magnifierBuilder, buildIosMagnifier);
-        expect(style.magnifierSize, const Size(80, 47.5));
-      case .windows || .macOS || .linux:
-        expect(style.handleStyle, isNull);
-        expect(style.magnifierBuilder, isNull);
-    }
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    expect(style.handleBuilder, ios ? buildIosHandle : buildAndroidHandle);
+    expect(style.magnifierBuilder, ios ? buildIosMagnifier : buildAndroidMagnifier);
+    expect(style.magnifierSize, ios ? const Size(80, 47.5) : const Size(100, 48));
   }, variant: TargetPlatformVariant.all());
 
   for (final enabled in [true, false]) {
@@ -65,7 +57,8 @@ void main() {
           ),
         ),
       );
-      final gesture = await tester.startGesture(tester.getTopLeft(find.byType(DocsSelection)) + const Offset(130, 10));
+      final origin = tester.getTopLeft(find.byType(DocsSelection));
+      final gesture = await tester.startGesture(origin + const Offset(130, 10), kind: PointerDeviceKind.touch);
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
       expect(find.byType(RawMagnifier), enabled ? findsOneWidget : findsNothing);
@@ -73,7 +66,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.text, 'world');
       expect(find.byType(RawMagnifier), findsNothing);
-      expect(find.byKey(const ValueKey('selection-handle-visual')), enabled ? findsNWidgets(2) : findsNothing);
+      final handles = find.byKey(const ValueKey('selection-handle-visual'));
+      expect(handles, enabled ? findsNWidgets(2) : findsNothing);
       final toolbar = find.byType(FloatingToolbar);
       expect(toolbar, enabled ? findsOneWidget : findsNothing);
       if (enabled) {
@@ -81,25 +75,18 @@ void main() {
         expect(items.map((item) => item.title), ['Copy', 'Select all']);
         expect(items.every((item) => item.shortcut == null && !item.disabled), isTrue);
       }
-    }, variant: TargetPlatformVariant.only(.android));
-  }
 
-  testWidgets('独立句柄沿用选区样式，显式样式仍优先', (tester) async {
-    await tester.pumpWidget(
-      const ComponentProvider(
-        components: Components(selectionStyle: _NoControls()),
-        child: Row(
-          textDirection: .ltr,
-          children: [
-            SelectionHandle(),
-            SelectionHandle(style: SelectionHandleStyle.android()),
-          ],
-        ),
-      ),
-    );
-    expect(tester.getSize(find.byType(SelectionHandle).first), Size.zero);
-    expect(tester.getSize(find.byType(SelectionHandle).last).width, 22);
-  }, variant: TargetPlatformVariant.only(.android));
+      // 同一个文档切换到鼠标，仍可直接拖选，但不保留触摸浮层。
+      final mouse = await tester.startGesture(origin + const Offset(2, 10), kind: PointerDeviceKind.mouse);
+      await mouse.moveTo(origin + const Offset(62, 10));
+      await tester.pumpAndSettle();
+      expect(controller.text, 'hel');
+      expect(handles, findsNothing);
+      expect(find.byType(RawMagnifier), findsNothing);
+      expect(toolbar, findsNothing);
+      await mouse.up();
+    }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.windows}));
+  }
 
   testWidgets('内核不安装品牌组件也能布局、全选和清空文档', (tester) async {
     final controller = SelectionController();

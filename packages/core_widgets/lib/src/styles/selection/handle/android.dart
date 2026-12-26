@@ -1,23 +1,19 @@
 part of 'index.dart';
 
-class _AndroidStyle extends SelectionHandleStyle {
-  const _AndroidStyle();
-
-  @override
-  SelectionHandleSpec build(
-    BuildContext context, {
-    required SelectionHandleDirection direction,
-    required Color color,
-    required double stemLength,
-  }) {
-    const radius = 11.0;
-    final (size, anchor) = switch (direction) {
-      .left => (const Size.square(2 * radius), const Offset(2 * radius, 0)),
-      .right => (const Size.square(2 * radius), Offset.zero),
-      .center => (const Size(2 * radius, radius * (math.sqrt2 + 1)), const Offset(radius, 0)),
-    };
-    return (size: size, anchor: anchor, child: CustomPaint(size: size, painter: _DropPainter(color, direction)));
-  }
+/// Android 和 Fuchsia 的水滴形句柄，尖端对齐文本端点底部。
+SelectionHandleSpec buildAndroidHandle(
+  BuildContext context, {
+  required SelectionHandleDirection direction,
+  required Color color,
+  required double stemLength,
+}) {
+  const radius = 11.0;
+  final (size, anchor) = switch (direction) {
+    .left => (const Size.square(2 * radius), const Offset(2 * radius, 0)),
+    .right => (const Size.square(2 * radius), Offset.zero),
+    .center => (const Size(2 * radius, radius * (math.sqrt2 + 1)), const Offset(radius, 0)),
+  };
+  return (size: size, anchor: anchor, child: CustomPaint(size: size, painter: _DropPainter(color, direction)));
 }
 
 class _DropPainter extends CustomPainter {

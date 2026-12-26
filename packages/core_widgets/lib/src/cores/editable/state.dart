@@ -1354,13 +1354,12 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       );
     }
     // 非 Web 的只读正文并入文档选区；Web 保留原生只读输入节点供浏览器复制。
-    final mobile = !defaultTargetPlatform.isDesktop;
     final host = _usesDocumentSelection
         ? DocsSelection(
             enabled: _interactive,
-            showHandles: enabledSelectionHandles && mobile,
+            showHandles: enabledSelectionHandles,
             showMagnifier: enabledMagnifier,
-            showToolbar: enabledSelectionToolbar && mobile,
+            showToolbar: enabledSelectionToolbar,
             contextMenuEnabled: enabledContextMenu,
             verticalAutoScrollBeltExtent: verticalAutoScrollBeltExtent,
             horizontalAutoScrollBeltExtent: horizontalAutoScrollBeltExtent,

@@ -11,7 +11,6 @@ import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, IgnorePointer;
 
 import '../../../../flutter_widgets.dart';
-import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../../foundation/viewport_bounds.dart';
 import '../../../styles/selection/handle/index.dart';
 import '../../../styles/selection/index.dart';
@@ -96,16 +95,16 @@ class _SelectionHostState extends State<SelectionHost> {
       widget.session != null &&
       session.attached &&
       session.backend.enabled;
-  bool get _mobile => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
-  bool get _showByDefault => !defaultTargetPlatform.isDesktop || session.backend.supportsCaret;
+  // 同一台设备可以交替使用手指和鼠标。会话在触摸选区时开启浮层，精确指针按下时收起。
+  bool get _touchChrome => _allowed && !kIsWeb && session.mobileChrome && session.endpointsListenable.value != null;
   SelectionMagnifierBuilder? get magnifierBuilder =>
       widget.visibility.magnifier && look?.magnifier != false ? style.magnifierBuilder : null;
   SelectionMenuBuilder? get toolbar =>
-      widget.visibility.toolbar && (look?.toolbar ?? _showByDefault) ? style.floatingToolbarBuilder : null;
-  SelectionHandleStyle? get handleStyle =>
-      widget.visibility.handles && (look?.handles ?? _showByDefault) ? style.handleStyle : null;
+      widget.visibility.toolbar && look?.toolbar != false ? style.floatingToolbarBuilder : null;
+  SelectionHandleBuilder? get handleBuilder =>
+      widget.visibility.handles && look?.handles != false ? style.handleBuilder : null;
   bool get _toolbarVisible =>
-      _mobile &&
+      _touchChrome &&
       toolbar != null &&
       session.toolbarVisible &&
       session.dragInfoListenable.value == null &&
@@ -216,18 +215,20 @@ class _SelectionHostState extends State<SelectionHost> {
         _toolbar = null;
       }
       if (_menu != null && (!_menu!.valid || !session.contextMenuOpen)) _closeMenu();
-      if (_allowed && session.isHandleDragInProgress && handleStyle == null) session.endHandleDrag();
+      if (_allowed && session.isHandleDragInProgress && handleBuilder == null) session.endHandleDrag();
       if (_allowed) _openRequestedMenu();
-      final active = _menu != null || _mobile && (handleStyle != null || toolbar != null || magnifierBuilder != null);
-      if (!_allowed || active || _mobile) {
+      final touch = _touchChrome;
+      final active = _menu != null || touch && (handleBuilder != null || toolbar != null || magnifierBuilder != null);
+      if (!_allowed || active || touch) {
         _exit?.cancel();
         _exit = null;
       } else if (_portal.isShowing && _exit == null) {
-        final duration = transition?.totalDuration ?? (_ios ? Duration.zero : const Duration(milliseconds: 110));
+        // 仅为工具栏的退场动画保留浮层，桌面触屏切回鼠标时默认立即卸载。
+        final duration = transition?.totalDuration ?? (_android ? const Duration(milliseconds: 110) : Duration.zero);
         if (duration > Duration.zero) {
           _exit = Timer(duration, () {
             _exit = null;
-            if (mounted && _inTree && _menu == null && !_mobile && _portal.isShowing) {
+            if (mounted && _inTree && _menu == null && !_touchChrome && _portal.isShowing) {
               _portal.hide();
               _refresh();
             }

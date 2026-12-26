@@ -1,24 +1,20 @@
 part of 'index.dart';
 
-class _IosStyle extends SelectionHandleStyle {
-  const _IosStyle();
-
-  @override
-  SelectionHandleSpec build(
-    BuildContext context, {
-    required SelectionHandleDirection direction,
-    required Color color,
-    required double stemLength,
-  }) {
-    if (direction == .center) {
-      return const _AndroidStyle().build(context, direction: direction, color: color, stemLength: stemLength);
-    }
-    // 圆点与杆重叠 1.5px，左侧圆点在文本上方，右侧在下方。
-    final size = Size(12, stemLength + 10.5);
-    final left = direction == .left;
-    final anchor = Offset(size.width / 2, left ? size.height : stemLength);
-    return (size: size, anchor: anchor, child: CustomPaint(size: size, painter: _StemPainter(color, left, stemLength)));
+/// iOS 的圆点和竖杆，选区折叠成光标时沿用居中水滴。
+SelectionHandleSpec buildIosHandle(
+  BuildContext context, {
+  required SelectionHandleDirection direction,
+  required Color color,
+  required double stemLength,
+}) {
+  if (direction == .center) {
+    return buildAndroidHandle(context, direction: direction, color: color, stemLength: stemLength);
   }
+  // 圆点与杆重叠 1.5px，左侧圆点在文本上方，右侧在下方。
+  final size = Size(12, stemLength + 10.5);
+  final left = direction == .left;
+  final anchor = Offset(size.width / 2, left ? size.height : stemLength);
+  return (size: size, anchor: anchor, child: CustomPaint(size: size, painter: _StemPainter(color, left, stemLength)));
 }
 
 class _StemPainter extends CustomPainter {

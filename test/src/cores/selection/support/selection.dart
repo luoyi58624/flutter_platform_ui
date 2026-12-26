@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
-import 'components.dart' show TestHandleStyle, TestSelectionStyle;
+import 'components.dart' show TestSelectionStyle;
 
 /// 文档选区行为测试的共享手势、几何与观测工具。
 ///
@@ -172,11 +172,10 @@ Key probeHandleKey(TextSelectionHandleType type) => ValueKey<String>('probe-hand
 const probeToolbarKey = ValueKey<String>('probe-toolbar');
 
 class SelectionProbeControls extends TestSelectionStyle {
+  SelectionProbeControls() : super(handleKey: probeHandleKey);
+
   final _items = <MenuItem>[];
   List<MenuItem>? get toolbarItems => _items.isEmpty ? null : _items;
-
-  @override
-  SelectionHandleStyle get handleStyle => const TestHandleStyle(keyOf: probeHandleKey);
 
   @override
   Widget Function(BuildContext, List<MenuItem>, {required bool isAbove}) get toolbarContentBuilder =>

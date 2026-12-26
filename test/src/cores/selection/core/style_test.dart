@@ -97,7 +97,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(clipboard(), startsWith('world '));
       expect(find.byType(FloatingToolbar), findsNothing);
-    }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+    }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.windows}));
   }
 
   testWidgets('连续拖动只更新投影，稳定的句柄和正文宿主不逐帧构建', (tester) async {
