@@ -30,6 +30,17 @@ extension type StyleContext._(BuildContext _context) {
   /// 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。
   ///
   /// 按 [double] 读取时允许 [int]，其他类型不匹配时抛出 [TypeError]。
+  /// 同一次构建中可复用 `final style = Div.of(context)`，避免重复的 Debug 宿主检查，但不会缓存变量值。
+  ///
+  /// **重复读取对比**（Windows x64，Flutter 3.50.3，Debug/JIT）：
+  /// 同一 [BuildContext] 重读已订阅的同一个键并取到 [int] 值，每批 10,000 次，按四轮批次中位数折算：
+  ///
+  /// * `InheritedWidget`：每次通过 `dependOnInheritedWidgetOfExactType` 订阅整表并查值，约 70–81 ns/次。
+  /// * 复用 [StyleContext] 调用 `style.getVar`：约 91–99 ns/次。
+  /// * 每次调用 `Div.of(context).getVar`：约 117–130 ns/次。
+  /// * `InheritedModel.inheritFrom` 按键订阅并查表：约 141–171 ns/次。
+  ///
+  /// 见 `packages/benchmarks` 的 `VAR_CASE=reads`。不含首次订阅和重建，不代表 Release 耗时。
   T? getVar<T extends Object>(Object key) {
     final value = StyleDependencyScope.readVariable(_context, key);
     if (value == null) return null;
