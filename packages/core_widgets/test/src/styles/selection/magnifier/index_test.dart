@@ -1,6 +1,13 @@
 import 'package:core_widgets/cores.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _LargeLensComponents extends Components {
+  const _LargeLensComponents();
+
+  @override
+  SelectionStyle get selectionStyle => const _LargeLens();
+}
+
 class _LargeLens extends SelectionStyle {
   const _LargeLens();
 
@@ -40,7 +47,7 @@ void main() {
         color: const Color(0xffffffff),
         builder: (_, _) => Overlay.wrap(
           child: const ComponentProvider(
-            components: Components(selectionStyle: _LargeLens()),
+            components: _LargeLensComponents(),
             child: Div(
               style: Style(alignment: Alignment.centerLeft),
               child: DocsSelection(

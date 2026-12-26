@@ -34,7 +34,10 @@ class ReaderStyle extends M2SelectionStyle {
 }
 
 class ReaderComponents extends M2Components {
-  const ReaderComponents() : super(selectionStyle: const ReaderStyle());
+  const ReaderComponents();
+
+  @override
+  SelectionStyle get selectionStyle => const ReaderStyle();
 
   @override
   ScrollbarBuilder? get scrollbarBuilder => null;

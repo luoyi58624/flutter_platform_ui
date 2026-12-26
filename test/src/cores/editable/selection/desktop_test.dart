@@ -18,7 +18,7 @@ Future<RenderEditableLine> _mount(
 }) async {
   await tester.pumpWidget(
     ComponentProvider(
-      components: const M2Components(selectionStyle: TestSelectionStyle()),
+      components: const TestSelectionComponents(),
       child: WidgetsApp(
         locale: const Locale('zh'),
         color: const Color(0xff000000),

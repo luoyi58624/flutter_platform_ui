@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
+import '../support/selection.dart' show withSelectionProbe;
 
 class _Backend extends Fake implements SelectionBackend {
   @override
@@ -39,9 +40,9 @@ void main() {
     addTearDown(session.dispose);
     final events = <String>[];
     await tester.pumpWidget(
-      ComponentProvider(
-        components: const M2Components(selectionStyle: SelectionStyleProbe()),
-        child: WidgetsApp(
+      withSelectionProbe(
+        const SelectionStyleProbe(),
+        WidgetsApp(
           color: Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
             child: SelectionHost(

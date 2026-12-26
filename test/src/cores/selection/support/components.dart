@@ -1,5 +1,11 @@
 import '../../../../support/ui.dart';
 
+/// 文档和编辑器共用的测试预设。动态切换时保留用例传入的样式实例。
+class const TestSelectionComponents([final SelectionStyle? _style]) extends M2Components {
+  @override
+  SelectionStyle get selectionStyle => _style ?? const TestSelectionStyle();
+}
+
 /// 固定句柄几何，按需给各方向加定位键。
 class TestSelectionStyle extends SelectionStyleProbe {
   const TestSelectionStyle({this.handleKey});

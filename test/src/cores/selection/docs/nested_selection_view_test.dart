@@ -474,16 +474,7 @@ void main() {
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(
-      _app(
-        _nested(
-          outer: outer,
-          inner: inner,
-          wrapInner: (child) => ComponentProvider(
-            components: const M2Components(selectionStyle: _InnerStyle()),
-            child: child,
-          ),
-        ),
-      ),
+      _app(_nested(outer: outer, inner: inner, wrapInner: (child) => withSelectionProbe(const _InnerStyle(), child))),
     );
 
     outer.selectAll();

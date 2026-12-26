@@ -1,6 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
+class _NoToolbarComponents extends M2Components {
+  const _NoToolbarComponents();
+
+  @override
+  SelectionStyle get selectionStyle => const _NoToolbar();
+}
+
 class _NoToolbar extends M2SelectionStyle {
   const _NoToolbar();
 
@@ -22,10 +29,7 @@ void main() {
         children: [
           read(),
           Material2Root(child: read()),
-          Material2Root(
-            components: const M2Components(selectionStyle: _NoToolbar()),
-            child: read(),
-          ),
+          Material2Root(components: const _NoToolbarComponents(), child: read()),
           ComponentProvider(
             components: const Components(),
             child: Material2Root(child: read()),
@@ -33,7 +37,7 @@ void main() {
         ],
       ),
     );
-    expect(seen, const [Components(), M2Components(), M2Components(selectionStyle: _NoToolbar()), Components()]);
+    expect(seen, const [Components(), M2Components(), _NoToolbarComponents(), Components()]);
     final m2 = seen[1].selectionStyle;
     expect(m2, same(const M2SelectionStyle()));
     expect(m2.contextMenuBuilder, MaterialSelectionMenus.contextMenu);

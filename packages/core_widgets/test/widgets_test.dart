@@ -3,6 +3,11 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryMouseBu
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
+class const _MenuComponents(final SelectionStyle style) extends Components {
+  @override
+  SelectionStyle get selectionStyle => style;
+}
+
 class _MenuStyle extends SelectionStyle {
   const _MenuStyle(this.contextMenuBuilder);
   @override
@@ -27,7 +32,7 @@ void main() {
           color: const Color(0xff000000),
           builder: (_, _) => Overlay.wrap(
             child: ComponentProvider(
-              components: Components(selectionStyle: preset ?? style),
+              components: _MenuComponents(preset ?? style),
               child: Center(
                 child: DocsSelection(controller: controller, contextMenuEnabled: enabled, child: body),
               ),

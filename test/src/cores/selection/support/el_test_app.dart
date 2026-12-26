@@ -8,8 +8,6 @@ class ElTestApp extends host.ElTestApp {
   const ElTestApp({super.key, super.home, super.builder, super.navigatorKey, super.scrollBehavior});
 
   @override
-  Widget build(BuildContext context) => ComponentProvider(
-    components: const M2Components(selectionStyle: TestSelectionStyle()),
-    child: super.build(context),
-  );
+  Widget build(BuildContext context) =>
+      ComponentProvider(components: const TestSelectionComponents(), child: super.build(context));
 }

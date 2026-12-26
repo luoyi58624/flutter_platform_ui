@@ -4,7 +4,10 @@ import '../selection/menus.dart';
 
 /// 沿用核心滚动预设，默认使用 [M2SelectionStyle]。
 class M2Components extends Components {
-  const M2Components({super.selectionStyle = const M2SelectionStyle()});
+  const M2Components();
+
+  @override
+  SelectionStyle get selectionStyle => const M2SelectionStyle();
 }
 
 /// 只为选区工具栏补充分享、打开链接和系统文本处理，其他样式沿用核心预设。

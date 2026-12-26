@@ -3,6 +3,13 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 
+class _NoControlsComponents extends Components {
+  const _NoControlsComponents();
+
+  @override
+  SelectionStyle get selectionStyle => const _NoControls();
+}
+
 class _NoControls extends SelectionStyle {
   const _NoControls();
 
@@ -48,12 +55,7 @@ void main() {
         WidgetsApp(
           color: const Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
-            child: enabled
-                ? body
-                : ComponentProvider(
-                    components: const Components(selectionStyle: _NoControls()),
-                    child: body,
-                  ),
+            child: enabled ? body : ComponentProvider(components: const _NoControlsComponents(), child: body),
           ),
         ),
       );

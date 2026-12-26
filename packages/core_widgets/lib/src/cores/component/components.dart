@@ -4,7 +4,7 @@ import '../scroll/index.dart';
 
 /// 内核提供的选区和滚动组件。无需安装上层组件库即可使用。
 ///
-/// 传入 [selectionStyle] 定制选区，继承后可单独替换滚动条和刷新器。
+/// 继承后覆写 [selectionStyle]、[scrollbarBuilder] 或 [refresherBuilder]，分别定制选区、滚动条和刷新器。
 /// 实例不持有会话、滚动位置或动画状态，可在整个子树复用。
 @immutable
 class Components {

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/ui.dart';
-import 'components.dart' show TestSelectionStyle;
+import 'components.dart' show TestSelectionComponents, TestSelectionStyle;
 
 /// 文档选区行为测试的共享手势、几何与观测工具。
 ///
@@ -187,7 +187,5 @@ class SelectionProbeControls extends TestSelectionStyle {
       };
 }
 
-Widget withSelectionProbe(SelectionStyle? style, Widget child) => ComponentProvider(
-  components: M2Components(selectionStyle: style ?? const TestSelectionStyle()),
-  child: child,
-);
+Widget withSelectionProbe(SelectionStyle? style, Widget child) =>
+    ComponentProvider(components: TestSelectionComponents(style), child: child);
