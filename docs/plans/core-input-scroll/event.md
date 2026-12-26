@@ -1,5 +1,7 @@
 # Event：原始输入、同步认领与滚动接入
 
+> **实施入口已改为 [EventEngin 专项计划](../event-engin/PLAN.md)。** 本文保留早期调研；引擎命名、接入、功能拆分、代码量与性能验收以新计划为准。
+
 [总计划](README.md) · [实测与 SDK 切口](evidence.md) · [滚动协议](scroll.md)
 
 ## 1. 去掉的是谁的决定权
