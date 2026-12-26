@@ -4,4 +4,5 @@ library;
 export '../../../core_widgets/test/src/cores/div/support/el_test_app.dart' show ElTestApp;
 export '../../../core_widgets/test/src/cores/div/support/text_work.dart' show ObservedTextEngine, TextWork;
 export '../../../core_widgets/test/support/layout.dart' show MountedSliver, TestBox, TestFrame;
-export '../../../core_widgets/test/testing.dart' show BenchmarkProbe, TextEngine;
+export '../../../core_widgets/test/testing.dart'
+    show BenchmarkProbe, RenderSelectionView, TextEngine, selectionParticipantOf;

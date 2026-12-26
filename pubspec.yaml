@@ -1,5 +1,5 @@
 name: flutter_platform_ui
-description: Flutter 视图内核、基础组件和 Material 组件的集成与架构测试。
+description: Flutter 视图内核和基础组件工作区。
 version: 0.0.1
 publish_to: none
 
@@ -12,8 +12,6 @@ dependencies:
     sdk: flutter
   core_widgets:
     path: packages/core_widgets
-  material2_ui:
-    path: packages/material2_ui
 
 dev_dependencies:
   flutter_test:

@@ -1,6 +1,6 @@
 # flutter_platform_ui
 
-Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不发布组件，也不再提供根 `lib/` 入口。
+Flutter 组件工作仓库。组件和示例在各自目录内测试，性能基准在 `packages/benchmarks` 中独立运行。
 
 | 用途 | 导入 | 主要内容 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ class OverlayHost extends StatelessWidget {
 - 使用 `Div`、`Text`、`Scroll` 时直接导入 `cores.dart`，使用 `Style` 时导入 `style.dart`，使用 `Event` 时导入 `event.dart`。
 - 继承 `SelectionStyle` 定制选区，在 `Components` 子类中覆写 `selectionStyle`，再通过 `ComponentProvider` 注入。最近的预设整份生效，构建器为 null 时只关闭对应功能。见[选区样式示例](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 内核的 `Components` 默认提供[平台滚动条和刷新器](packages/core_widgets/lib/src/cores/scroll/README.md#平台预设)，无需额外注入。传入 `onRefresh` 即可下拉刷新。单个列表的 `scrollbar`、`refresher` 优先于预设。
-- 测试探针集中在 [core_widgets/test/testing.dart](packages/core_widgets/test/testing.dart)，根工程的回归测试通过 [test/support/ui.dart](test/support/ui.dart) 使用。不要跨包导入 `lib/src`。
+- 性能基准通过 [benchmarks/test/support/core.dart](packages/benchmarks/test/support/core.dart) 使用 [Core 测试探针](packages/core_widgets/test/testing.dart)，不直接导入其他包的 `lib/src`。
 
 ## 开发与验证
 
@@ -61,7 +61,7 @@ class OverlayHost extends StatelessWidget {
 各工程用相对 path 依赖，分别解析依赖。首次启动或移动目录后，在仓库根使用 PowerShell：
 
 ```powershell
-foreach ($project in 'packages/core_widgets', 'packages/material2_ui', 'example', '.') {
+foreach ($project in 'packages/core_widgets', 'example') {
   Push-Location $project
   try {
     flutter pub get

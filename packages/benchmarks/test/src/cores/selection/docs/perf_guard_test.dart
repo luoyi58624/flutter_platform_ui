@@ -4,7 +4,7 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/selection.dart';
+import '../../../../support/core.dart' show RenderSelectionView, selectionParticipantOf;
 
 /// 文档选区性能护栏：
 ///
@@ -33,6 +33,25 @@ List<Widget> _paragraphs(int count, {String prefix = 'paragraph'}) => [
 ];
 
 void main() {
+  // 每个段落都是带 key 的文本 Div，直接读取对应渲染对象，避免额外遍历参与者。
+  TextRange? paragraphRange(WidgetTester tester, int index) =>
+      selectionParticipantOf(tester.renderObject<RenderDiv>(_paragraph(index)))?.currentSelectionRange;
+
+  // 分帧经过中点，确保选区先开始拖动再到达终点。
+  Future<void> mouseDrag(WidgetTester tester, Offset from, Offset to) async {
+    const frame = Duration(milliseconds: 16);
+    final mouse = await tester.startGesture(from, kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await tester.pump(frame);
+    await mouse.moveTo(Offset.lerp(from, to, 0.5)!);
+    await tester.pump(frame);
+    await mouse.moveTo(to);
+    await tester.pump(frame);
+    await mouse.up();
+    await tester.pump(frame);
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
   testWidgets('一千段长文拖选时跳转和相邻移动的取点访问量都有界', (tester) async {
     await tester.pumpWidget(
       _app(
@@ -46,7 +65,7 @@ void main() {
         ),
       ),
     );
-    final root = selectionRoots(tester).single;
+    final root = tester.allRenderObjects.whereType<RenderSelectionView>().single;
 
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(gesture.removePointer);
@@ -60,7 +79,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     final visits = root.debugResolveVisitCount - before;
 
-    expect(participantRange(tester, _paragraph(10)), isNotNull, reason: '焦点已移到第 11 段');
+    expect(paragraphRange(tester, 10), isNotNull, reason: '焦点已移到第 11 段');
     expect(visits, greaterThan(0));
     expect(visits, lessThan(32), reason: '跳转访问了 $visits 个子盒，应保持二分查找');
 
@@ -69,8 +88,8 @@ void main() {
       await gesture.moveTo(_at(tester, index, fraction));
       await tester.pump(const Duration(milliseconds: 16));
 
-      expect(participantRange(tester, _paragraph(index)), isNotNull, reason: '焦点已经移到第 ${index + 1} 段');
-      expect(participantRange(tester, _paragraph(index + 1)), isNull, reason: '向前移动后撤回后续段落的选区');
+      expect(paragraphRange(tester, index), isNotNull, reason: '焦点已经移到第 ${index + 1} 段');
+      expect(paragraphRange(tester, index + 1), isNull, reason: '向前移动后撤回后续段落的选区');
       expect(root.debugResolveVisitCount - before, inInclusiveRange(1, 3), reason: '相邻移动只需读取落点附近的子盒');
     }
 
@@ -96,7 +115,7 @@ void main() {
         ),
       ),
     );
-    final root = selectionRoots(tester).single;
+    final root = tester.allRenderObjects.whereType<RenderSelectionView>().single;
 
     await mouseDrag(tester, _at(tester, 1, 0.1), _at(tester, 2, 0.8));
     await tester.pumpAndSettle();
@@ -114,7 +133,7 @@ void main() {
 
     expect(root.debugTextAggregationCount, aggregations, reason: '滚动不改变选区，不应重新拼接文本');
     expect(changes, hasLength(calls));
-    expect(participantRange(tester, _paragraph(1)), isNotNull, reason: '选区仍保留');
+    expect(paragraphRange(tester, 1), isNotNull, reason: '选区仍保留');
   });
 
   testWidgets('布局变化但选区不变时不下发范围', (tester) async {
@@ -135,10 +154,10 @@ void main() {
     );
 
     await tester.pumpWidget(build(400));
-    final root = selectionRoots(tester).single;
+    final root = tester.allRenderObjects.whereType<RenderSelectionView>().single;
     await mouseDrag(tester, _at(tester, 1, 0.2), _at(tester, 3, 0.5));
     await tester.pumpAndSettle();
-    final ranges = [for (var index = 0; index < 5; index++) participantRange(tester, _paragraph(index))];
+    final ranges = [for (var index = 0; index < 5; index++) paragraphRange(tester, index)];
     expect(ranges[1], isNotNull);
     expect(ranges[3], isNotNull);
     final before = root.debugRangeNotifyCount;
@@ -149,6 +168,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(root.debugRangeNotifyCount, before, reason: '布局与成员增减都没有改变任何成员的范围');
-    expect([for (var index = 0; index < 5; index++) participantRange(tester, _paragraph(index))], ranges);
+    expect([for (var index = 0; index < 5; index++) paragraphRange(tester, index)], ranges);
   });
 }

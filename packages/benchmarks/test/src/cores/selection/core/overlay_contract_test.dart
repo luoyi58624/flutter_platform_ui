@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/selection.dart';
+import '../../../../support/core.dart' show ElTestApp, TextEngine, selectionParticipantOf;
 
 /// 选中文字换色 overlay 的绘制契约（连续大文本选中性能，2026-08-01 用户报告）：
 ///
@@ -42,7 +42,16 @@ void main() {
               child: DocsSelection(
                 child: Scroll(
                   controller: controller,
-                  children: [Div(style: const Style(fontSize: 14, lineHeight: 1.5), child: paragraph * 100)],
+                  children: [
+                    Div(
+                      style: const Style(
+                        fontSize: 14,
+                        lineHeight: 1.5,
+                        onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
+                      ),
+                      child: paragraph * 100,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -51,10 +60,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final textRender = tester.allRenderObjects.whereType<RenderDiv>().firstWhere(
-        (r) => (r.content as TextEngine?) != null,
-      );
-      final painter = (textRender.content as TextEngine?)!;
+      final textRender = tester.allRenderObjects.whereType<RenderDiv>().firstWhere((r) => r.content is TextEngine);
+      final painter = textRender.content as TextEngine;
 
       // 斜向拖选跨约 16 行（与性能 probe 同路径），逐 move 采样 partial 绘制增量。
       final gesture = await tester.startGesture(const Offset(30, 40), kind: PointerDeviceKind.mouse);
@@ -73,8 +80,7 @@ void main() {
 
       final range = selectionParticipantOf(textRender)?.currentSelectionRange;
       expect(range != null && !range.isCollapsed, isTrue, reason: '拖选未建立');
-      // 契约：每帧至多 1 遍 partial 绘制（不随选中行数放大）。
-      expect(maxPerMove, lessThanOrEqualTo(1), reason: '每 move 不得重绘全文 N 遍');
+      expect(maxPerMove, 1, reason: '必须触发选中文字换色，且单次移动最多绘制一次覆盖层');
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
