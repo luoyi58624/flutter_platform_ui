@@ -1,6 +1,6 @@
 import '../internal/benchmark_probe.dart';
 import '../internal/bit_mask.dart';
-import '../../../../styles/resolved.dart';
+import '../../../../styles/style/resolved.dart';
 import 'inheritable_node.dart';
 import 'subtree_walker.dart';
 

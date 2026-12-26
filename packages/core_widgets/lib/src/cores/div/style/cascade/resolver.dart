@@ -1,12 +1,10 @@
+import '../../../../styles/style/resolved.dart';
+import '../../../../styles/style/style.dart';
 import '../internal/bit_mask.dart';
 import '../internal/field_spec.dart';
 import '../resolved/builder.dart';
 import '../resolved/inherited_vars.dart';
-import '../../../../styles/resolved.dart';
 import '../state/state.dart' show DivState;
-
-import '../../../../styles/style.dart';
-
 import 'spec.dart';
 
 /// 按优先级应用声明，构建本节点的样式。

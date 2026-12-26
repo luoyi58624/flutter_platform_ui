@@ -1,9 +1,8 @@
 import 'package:flutter/animation.dart';
 
-import '../dimension.dart';
+import '../../../../styles/style/dimension.dart';
+import '../../../../styles/style/style.dart';
 import '../internal/field_spec.dart';
-
-import '../../../../styles/style.dart';
 
 /// 单字段动画状态机。
 ///

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../../../../flutter_widgets.dart' show BuildContext, Rect, Widget;
+import '../../../flutter_widgets.dart' show BuildContext, Rect, Widget;
 
 /// 构建本轮选区菜单或工具栏，返回的内容由选区宿主放入浮层。
 typedef SelectionMenuBuilder = Widget Function(BuildContext context, SelectionMenuState state);

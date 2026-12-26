@@ -1,5 +1,5 @@
 import '../../../flutter_widgets.dart';
-import '../../styles/selection.dart';
+import '../../styles/selection/index.dart';
 import '../scroll/index.dart';
 
 /// 内核提供的选区和滚动组件。无需安装上层组件库即可使用。

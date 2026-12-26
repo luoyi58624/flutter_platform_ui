@@ -13,14 +13,14 @@ import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, IgnorePoin
 import '../../../../flutter_widgets.dart';
 import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../../foundation/viewport_bounds.dart';
-import '../../../styles/selection.dart';
-import '../../../styles/selection_handle.dart';
+import '../../../styles/selection/handle/index.dart';
+import '../../../styles/selection/index.dart';
+import '../../../styles/selection/magnifier/index.dart' show SelectionMagnifierBuilder;
+import '../../../styles/selection/menu_state.dart';
 import '../../component/index.dart';
 import '../../div/index.dart' hide Animation;
 import '../../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import '../../stack/index.dart' show Stack, Positioned;
-import '../style/magnifier/index.dart' show SelectionMagnifierBuilder;
-import '../style/menu_state.dart';
 import 'core.dart';
 import 'magnifier_motion.dart';
 import 'session.dart';

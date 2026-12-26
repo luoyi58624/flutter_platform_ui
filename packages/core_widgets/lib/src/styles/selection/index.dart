@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
-import '../../flutter_widgets.dart';
-import '../cores/selection_handle/index.dart';
-import '../cores/selection/style/magnifier/index.dart';
-import '../cores/selection/style/menu_state.dart';
-import '../cores/selection/style/menus.dart';
+import '../../../flutter_widgets.dart';
+import '../../cores/selection_handle/index.dart' show SelectionHandle;
+import 'handle/index.dart' show SelectionHandleStyle;
+import 'magnifier/index.dart';
+import 'menu_state.dart';
+import 'menus.dart';
 
 /// 文档和编辑器共用的选区样式。覆写单项即可定制，返回 null 时关闭相应控件。
 @immutable

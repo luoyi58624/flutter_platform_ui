@@ -4,7 +4,7 @@ import 'dart:ui' show BlurStyle, Color, Offset;
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart' as flutter show BoxShadow;
 
-import '../../../styles/style.dart' show PremulColor, Style;
+import 'style.dart' show PremulColor, Style;
 
 /// 支持 CSS 内阴影的 [flutter.BoxShadow] 兼容扩展。
 ///

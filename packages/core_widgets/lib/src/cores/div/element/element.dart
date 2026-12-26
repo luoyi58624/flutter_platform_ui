@@ -14,7 +14,7 @@ import '../style/dependency_scope.dart';
 import '../style/internal/benchmark_probe.dart' show BenchmarkProbe;
 import '../style/internal/content.dart';
 import '../style/state/state.dart';
-import '../../../styles/style.dart' show Style;
+import '../../../styles/style/style.dart' show Style;
 import '../div.dart' show Div, DivContentAccess;
 import 'content_binding.dart';
 

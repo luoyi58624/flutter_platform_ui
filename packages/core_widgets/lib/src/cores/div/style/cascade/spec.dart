@@ -2,7 +2,7 @@ import '../internal/bit_mask.dart';
 import '../internal/field_spec.dart';
 import '../state/state.dart';
 
-import '../../../../styles/style.dart';
+import '../../../../styles/style/style.dart';
 
 /// 单层声明的稀疏字段表与位图，挂载和后续级联共用。
 final class StyleSpec {

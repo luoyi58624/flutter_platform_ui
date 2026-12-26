@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/cores.dart' as core;
 import 'package:core_widgets/extensions.dart' as ext;
+import 'package:core_widgets/style.dart' as style;
 import 'package:core_widgets/widgets.dart' as widgets;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart' as material;
@@ -15,7 +16,7 @@ Iterable<File> _sources(String path) =>
 
 void main() {
   const publicEntries = {
-    'core_widgets': {'extensions.dart', 'cores.dart', 'widgets.dart', 'base_widgets.dart'},
+    'core_widgets': {'extensions.dart', 'style.dart', 'cores.dart', 'widgets.dart', 'base_widgets.dart'},
     'material2_ui': {'material2_ui.dart'},
   };
 
@@ -101,6 +102,25 @@ void main() {
     expect(material.Shortcut, core.Shortcut);
     const item = base.MenuItem(title: '复制', shortcut: core.Shortcut.copy);
     expect(item.shortcut, same(material.Shortcut.copy));
+  });
+
+  test('style 入口直接复用内核与基础组件的样式和选区构建函数', () {
+    expect(
+      (style.Style, style.StyleOptions, style.TextOptions, style.ResolvedStyle),
+      (core.Style, core.StyleOptions, core.TextOptions, core.ResolvedStyle),
+    );
+    expect(
+      (style.Border, style.BoxShadow, style.Dimension, style.Animation, style.Transform),
+      (core.Border, core.BoxShadow, core.Dimension, core.Animation, core.Transform),
+    );
+    expect(
+      (style.SelectionStyle, style.SelectionHandleStyle, style.MenuStyle, style.CaretStyle),
+      (core.SelectionStyle, core.SelectionHandleStyle, core.MenuStyle, core.CaretStyle),
+    );
+    const style.SelectionMagnifierBuilder android = style.buildAndroidMagnifier;
+    const style.SelectionMagnifierBuilder ios = style.buildIosMagnifier;
+    expect((android, ios), (core.buildAndroidMagnifier, core.buildIosMagnifier));
+    expect((style.SliderStyle, style.TableStyle, style.TreeStyle), (base.SliderStyle, base.TableStyle, base.TreeStyle));
   });
 
   test('各层复用同一份样式，Material 复用核心的选区控件和放大镜构建函数', () {
@@ -235,11 +255,13 @@ void main() {
     final errors = <String>[];
     final coreLib = Directory('packages/core_widgets/lib').absolute.uri;
     final baseEntry = coreLib.resolve('base_widgets.dart');
+    final styleEntry = coreLib.resolve('style.dart');
     final baseDir = coreLib.resolve('src/base_widgets/').path;
     final baseStyles = coreLib.resolve('src/styles/base/').path;
     final coreEntries = publicEntries['core_widgets']!.map(coreLib.resolve).toSet();
-    // 样式集中存放后，Base 的样式及其生成文件仍受相同的依赖边界约束。
-    bool isBase(Uri file) => file == baseEntry || file.path.startsWith(baseDir) || file.path.startsWith(baseStyles);
+    // 样式入口汇总了 Base 的样式，内核不能通过该入口反向依赖基础组件。
+    bool isBase(Uri file) =>
+        file == baseEntry || file == styleEntry || file.path.startsWith(baseDir) || file.path.startsWith(baseStyles);
 
     for (final MapEntry(key: name, value: allowed) in graph.entries) {
       if (name == 'flutter_platform_ui' || name == 'benchmarks') continue;

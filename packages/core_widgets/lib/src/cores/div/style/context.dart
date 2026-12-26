@@ -6,7 +6,7 @@ import '../render/div.dart' show RenderDivStateAccess;
 import 'dependency_scope.dart' show StyleDependencyScope;
 import 'environment/theme_mode.dart' show ThemeModeProvider;
 import 'state/state.dart' show DivState;
-import '../../../styles/style.dart' show Style;
+import '../../../styles/style/style.dart' show Style;
 
 /// `Div.of(context)` 返回的只读样式视图，按读取的状态与变量订阅变化。
 ///

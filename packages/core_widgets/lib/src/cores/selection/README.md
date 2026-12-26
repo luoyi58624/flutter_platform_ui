@@ -104,7 +104,7 @@ final mirror = buildAndroidMagnifier(
 
 ## 定制文档与编辑器的选区浮层
 
-文档和编辑器通过 `ComponentProvider.of(context).selectionStyle` 读取[选区样式](../../styles/selection.dart)。跨文档选区使用起手位置的整份样式。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
+文档和编辑器通过 `ComponentProvider.of(context).selectionStyle` 读取[选区样式](../../styles/selection/index.dart)。跨文档选区使用起手位置的整份样式。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
 
 没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏和移动端的句柄、放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
 

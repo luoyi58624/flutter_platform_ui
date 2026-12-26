@@ -1,4 +1,4 @@
-import 'package:core_widgets/src/cores/div/style/dimension.dart' show Dimension, LengthKind;
+import 'package:core_widgets/style.dart' show Dimension, LengthKind;
 import 'package:flutter_test/flutter_test.dart';
 
 /// `Dimension` 值类型单测：parse / resolve / lerp / 比较。

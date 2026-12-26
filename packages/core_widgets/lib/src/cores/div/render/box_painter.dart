@@ -4,10 +4,10 @@ import 'dart:ui' show ClipOp;
 import 'package:flutter/painting.dart' as flutter show BoxShadow;
 import 'package:flutter/rendering.dart' hide Border, BorderSide, BorderStyle, BoxShadow;
 
-import '../style/box_shadow.dart' show BoxShadow;
+import '../../../styles/style/box_shadow.dart' show BoxShadow;
+import '../../../styles/style/resolved.dart';
+import '../../../styles/style/style.dart';
 import '../style/internal/benchmark_probe.dart';
-import '../../../styles/resolved.dart';
-import '../../../styles/style.dart';
 
 /// 盒模型 paint 工具集 —— 阴影 / 背景 / 边框 / 裁剪几何辅助。
 class DivBoxPainter {

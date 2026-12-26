@@ -2,9 +2,9 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../../../../styles/resolved.dart';
-import '../../../../styles/style.dart';
-import '../dimension.dart';
+import '../../../../styles/style/dimension.dart';
+import '../../../../styles/style/resolved.dart';
+import '../../../../styles/style/style.dart';
 import '../internal/benchmark_probe.dart';
 import 'inherited_vars.dart';
 

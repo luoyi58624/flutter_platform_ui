@@ -5,13 +5,12 @@ import 'package:flutter/painting.dart' hide Border, BoxShadow;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
+import '../../../../styles/style/box_shadow.dart' show BoxShadow;
+import '../../../../styles/style/dimension.dart';
+import '../../../../styles/style/resolved.dart';
+import '../../../../styles/style/style.dart';
 import 'bit_mask.dart';
-import '../dimension.dart';
 import '../resolved/builder.dart';
-import '../../../../styles/resolved.dart';
-
-import '../box_shadow.dart' show BoxShadow;
-import '../../../../styles/style.dart';
 
 /// 从已提交样式读取字段。
 typedef FieldReader = Object? Function(ResolvedStyle style);

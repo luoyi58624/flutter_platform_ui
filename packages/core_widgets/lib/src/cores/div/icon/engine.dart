@@ -10,8 +10,8 @@ import '../render/div.dart';
 import '../style/dependency_scope.dart';
 import '../style/internal/bit_mask.dart';
 import '../style/internal/content.dart';
-import '../../../styles/resolved.dart';
-import '../../../styles/style.dart';
+import '../../../styles/style/resolved.dart';
+import '../../../styles/style/style.dart';
 import 'resource.dart';
 
 part 'binding.dart';

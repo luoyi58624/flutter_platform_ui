@@ -12,6 +12,9 @@ import 'package:flutter/services.dart'
         MouseTrackerAnnotation;
 
 import '../../../../flutter_widgets.dart' show Element, FocusNode, InheritedElement, TickerModeData;
+import '../../../styles/style/dimension.dart';
+import '../../../styles/style/resolved.dart';
+import '../../../styles/style/style.dart';
 import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
 import '../event/dispatcher.dart';
 import '../event/drag_pointer_lock.dart';
@@ -26,7 +29,6 @@ import '../style/cascade/resolver.dart';
 import '../style/cascade/spec.dart';
 import '../style/cascade/tick.dart';
 import '../style/damage.dart';
-import '../style/dimension.dart';
 import '../style/environment/responsive.dart' show environmentStateMask;
 import '../style/environment/theme_mode.dart' show ThemeModeData;
 import '../style/inheritance/inheritable_node.dart';
@@ -35,10 +37,8 @@ import '../style/internal/bit_mask.dart';
 import '../style/internal/content.dart';
 import '../style/internal/field_spec.dart';
 import '../style/resolved/inherited_vars.dart';
-import '../../../styles/resolved.dart';
 import '../style/state/state.dart';
 import '../style/state/vars_dependents.dart';
-import '../../../styles/style.dart';
 import '../text/style_adapter.dart' show TextStyleAdapter;
 import 'box_painter.dart';
 import 'element_host.dart';

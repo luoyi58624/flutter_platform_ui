@@ -2,7 +2,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../../flutter_widgets.dart';
 import '../div/render/hit_bounds.dart';
-import '../div/style/dimension.dart';
+import '../../styles/style/dimension.dart';
 import '../selection/core/core.dart' show SelectionPaintOrderChildren;
 
 part 'positioned.dart';

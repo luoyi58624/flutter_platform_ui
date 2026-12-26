@@ -8,8 +8,8 @@ export 'style/environment/breakpoint.dart' show BreakpointProvider, BreakpointCo
 export 'style/environment/theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 
 // 样式声明
-export 'style/box_shadow.dart' show BoxShadow;
-export '../../styles/style.dart'
+export '../../styles/style/box_shadow.dart' show BoxShadow;
+export '../../styles/style/style.dart'
     show
         Animation,
         AnimationDirection,
@@ -30,7 +30,7 @@ export '../../styles/style.dart'
         Transition,
         TransitionField,
         UserSelect;
-export 'style/dimension.dart' show Dimension, LengthKind;
+export '../../styles/style/dimension.dart' show Dimension, LengthKind;
 
 // 事件、焦点与语义
 export 'event/event.dart'
@@ -64,6 +64,6 @@ export 'text/painter.dart' show TextPainter;
 // 渲染对象、观察接口与已解析的样式
 export 'render/div.dart' show RenderDiv;
 export 'render/observer.dart' show DivRenderObserver, DivStyleBinding;
-export '../../styles/resolved.dart' show ResolvedBox, ResolvedStyle, InheritedBox, InheritedText;
+export '../../styles/style/resolved.dart' show ResolvedBox, ResolvedStyle, InheritedBox, InheritedText;
 export 'style/resolved/inherited_vars.dart' show InheritedVars;
 export 'render/box_painter.dart' show DivBorderPainter;

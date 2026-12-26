@@ -2,7 +2,7 @@
 
 ## Execution map
 
-[Style](../../../styles/style.dart) is a sparse declaration. [RenderDiv](../render/div.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
+[Style](../../../styles/style/style.dart) is a sparse declaration. [RenderDiv](../render/div.dart) owns state bits, logical parent, animation drivers and two snapshots. `_targetResolved` holds the full cascade result. `_committedResolved` holds the sample used by [rendering](../render/README.md) and inherited by descendants. A field can change its target without changing pixels this frame.
 
 | Step | Code | Output |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 
 ## Resolved storage
 
-[ResolvedStyle](../../../styles/resolved.dart) is immutable. `ResolvedStyleBuilder.fromParent` starts a new node. `fromExisting` patches an existing sample. Per-group buffers allocate on first write and preserve the base reference for equal results. `CascadeTick` skips identical field groups. A nonanimated initial commit can skip already-dirty work while retaining filter compositing bits and needed inheritance changes.
+[ResolvedStyle](../../../styles/style/resolved.dart) is immutable. `ResolvedStyleBuilder.fromParent` starts a new node. `fromExisting` patches an existing sample. Per-group buffers allocate on first write and preserve the base reference for equal results. `CascadeTick` skips identical field groups. A nonanimated initial commit can skip already-dirty work while retaining filter compositing bits and needed inheritance changes.
 
 | Group | Starting value and exceptions |
 | --- | --- |
@@ -31,7 +31,7 @@
 | `inheritedText` | `InheritedText.fromInheritedParent` resets `textDecorationLine`, `textBackgroundColor`, `softWrap`, `textOverflow` and `maxLines` to initial values. Other text fields can flow from the parent. |
 | [inheritedVars](resolved/inherited_vars.dart) | Parent map merged with base and matching variants using `ElMergeModel.mergeValue` where applicable. Equal results reuse the previous instance. |
 
-[Dimension.parse](dimension.dart) accepts numbers, numeric strings, percent strings and existing dimensions. Auto and invalid input yield null. Interpolation can produce a mixed pixel/percentage dimension internally. Literal `calc(...)` strings are unsupported. Percent and mixed dimensions require a finite reference at layout. The builder clears negative width, height or line height and nonpositive max lines.
+[Dimension.parse](../../../styles/style/dimension.dart) accepts numbers, numeric strings, percent strings and existing dimensions. Auto and invalid input yield null. Interpolation can produce a mixed pixel/percentage dimension internally. Literal `calc(...)` strings are unsupported. Percent and mixed dimensions require a finite reference at layout. The builder clears negative width, height or line height and nonpositive max lines.
 
 ## Motion and precedence
 

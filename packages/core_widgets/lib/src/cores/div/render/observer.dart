@@ -5,7 +5,7 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import '../../../../flutter_widgets.dart' show BuildContext, Element;
 import '../style/dependency_scope.dart' show StyleDependencyScope;
 import '../style/state/vars_dependents.dart' show VarsBuildDependents;
-import '../../../styles/style.dart' show Border;
+import '../../../styles/style/style.dart' show Border;
 import 'div.dart' show RenderDiv, RenderDivStateAccess;
 
 /// 自绘 Widget 在渲染阶段读取相邻 Div 的外观，或订阅交互变化。

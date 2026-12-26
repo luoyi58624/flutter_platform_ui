@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../../flutter_widgets.dart';
+import '../../styles/selection/handle/index.dart' show SelectionHandleDirection, SelectionHandleStyle;
 import '../component/provider.dart' show ComponentProvider;
-import '../../styles/selection_handle.dart' show SelectionHandleDirection, SelectionHandleStyle;
 
-export '../../styles/selection_handle.dart' show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
+export '../../styles/selection/handle/index.dart'
+    show SelectionHandleDirection, SelectionHandleSpec, SelectionHandleStyle;
 
 /// 独立显示选区句柄。只绘制图形，拖动和命中范围由宿主控制。
 class SelectionHandle extends StatelessWidget {

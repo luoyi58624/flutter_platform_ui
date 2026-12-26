@@ -1,7 +1,7 @@
 import 'package:flutter/painting.dart' as flutter show BorderSide, BoxShadow;
 
-import '../../../../../flutter_widgets.dart';
-import '../../../div/index.dart' show Div, Style;
+import '../../../../flutter_widgets.dart';
+import '../../../cores/div/index.dart' show Div, Style;
 
 part 'android.dart';
 part 'ios.dart';

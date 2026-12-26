@@ -6,6 +6,7 @@ Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不
 | --- | --- | --- |
 | 应用开发 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | 成品入口、主题、平台图标、菜单过渡、选区分享和打开链接等平台操作 |
 | 实现另一套设计 | [`package:core_widgets/base_widgets.dart`](packages/core_widgets/lib/src/base_widgets/README.md) | Button、Card、Form、Input、ContextMenu、PopupBubble、导航和数据控件 |
+| 仅使用样式 | [`package:core_widgets/style.dart`](packages/core_widgets/lib/style.dart) | Div、选区、菜单、光标和基础组件的样式及构建接口 |
 | 仅使用扩展 | [`package:core_widgets/extensions.dart`](packages/core_widgets/lib/extensions.dart) | 平台、轴向、明暗、颜色、坐标、尺寸和样式扩展 |
 | 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | ComponentProvider、Icon、Div、事件、Stack、Positioned、Scroll、Popup、Image、Editable、Menu 和选区反馈 |
 | 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | 包含内核和 ModelValue、PageView、Text、TouchAction |
@@ -47,7 +48,7 @@ class OverlayHost extends StatelessWidget {
 
 - 移除 `pubspec.yaml` 中的 `base_widgets` 依赖，改为依赖 `core_widgets`（路径 `packages/core_widgets`）。基础组件统一从 `package:core_widgets/base_widgets.dart` 导入。
 - `cores.dart` 和 `widgets.dart` 不转导基础组件。需要无样式的 `Button`、`Card` 等时显式导入 `base_widgets.dart`；使用 Material 成品的应用无需修改导入。
-- 删除启动时的 `Material2Ui.install()` 和 `SelectionGlobalConfig` 静态赋值。选区定制集中在 [SelectionStyle](packages/core_widgets/lib/src/styles/selection.dart)。继承 `M2SelectionStyle` 覆写需要的 getter，通过 `Material2Root(components: M2Components(selectionStyle: ...), child: app)` 注入。最近的预设整份生效，返回 null 只关闭对应功能。
+- 删除启动时的 `Material2Ui.install()` 和 `SelectionGlobalConfig` 静态赋值。选区定制集中在 [SelectionStyle](packages/core_widgets/lib/src/styles/selection/index.dart)。继承 `M2SelectionStyle` 覆写需要的 getter，通过 `Material2Root(components: M2Components(selectionStyle: ...), child: app)` 注入。最近的预设整份生效，返回 null 只关闭对应功能。
 - 内核的 `Components` 默认提供[平台滚动条和刷新器](packages/core_widgets/lib/src/cores/scroll/README.md#平台预设)，无需额外注入。传入 `onRefresh` 即可下拉刷新。单个列表的 `scrollbar`、`refresher` 优先于预设。
 - 测试探针集中在 [core_widgets/test/testing.dart](packages/core_widgets/test/testing.dart)，根工程的回归测试通过 [test/support/ui.dart](test/support/ui.dart) 使用。不要跨包导入 `lib/src`。
 

@@ -1,6 +1,6 @@
 import '../../../../../flutter_widgets.dart' show TickerModeData;
-import '../dimension.dart';
-import '../../../../styles/style.dart';
+import '../../../../styles/style/dimension.dart';
+import '../../../../styles/style/style.dart';
 import 'field_animation.dart';
 import 'frame_clock.dart';
 
