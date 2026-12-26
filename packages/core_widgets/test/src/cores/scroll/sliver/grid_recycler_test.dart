@@ -1,4 +1,6 @@
-import 'package:core_widgets/widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show Listenable, ValueListenable, ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 

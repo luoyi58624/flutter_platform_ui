@@ -1,6 +1,8 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport;
 import 'package:core_widgets/src/cores/selection/core/boundary.dart' show SelectionItemVisibility;
+import 'package:core_widgets/style.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 

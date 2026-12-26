@@ -1,8 +1,10 @@
-import 'package:core_widgets/widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../testing.dart' show TextEngine;
 import '../../../support/el_test_app.dart';
+import '../../../testing.dart' show TextEngine;
 
 void main() {
   final more = find.byKey(ValueKey('floating-toolbar-more'));

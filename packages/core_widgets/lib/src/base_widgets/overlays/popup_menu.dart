@@ -1,4 +1,7 @@
-import 'package:core_widgets/cores.dart' hide Animation;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
+import 'package:core_widgets/style.dart' hide Animation;
 
 /// 收到已读取的菜单数据，在不绕过空列表门禁的前提下组合品牌菜单。
 typedef PopupMenuItemsBuilder = Widget Function(BuildContext context, List<MenuItem> items);

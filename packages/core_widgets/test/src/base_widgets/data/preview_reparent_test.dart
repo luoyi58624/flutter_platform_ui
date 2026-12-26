@@ -1,7 +1,9 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/reparent.dart';
-import '../../../support/ui.dart';
 
 void main() {
   testWidgets('Preview 重挂保留缩放与平移，还原动画和点击命中继续使用相同 RenderObject', (tester) async {

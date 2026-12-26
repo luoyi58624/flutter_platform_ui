@@ -1,8 +1,11 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
-import '../../../support/ui.dart';
 
 /// 静态方法可用于常量声明，记录各激活路径实际调用的回调。
 class _Actions {

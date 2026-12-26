@@ -1,4 +1,6 @@
-import 'package:core_widgets/cores.dart' hide Animation;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' hide Animation;
 
 /// 跟随指针位置打开的菜单，默认响应鼠标右键、触屏或触控笔长按。
 class const ContextMenu({

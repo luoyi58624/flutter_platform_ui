@@ -2,13 +2,15 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' as flutter show BoxShadow, TextPainter;
 import 'package:flutter/rendering.dart' show BoxHitTestResult, BoxParentData;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/el_test_app.dart';
 import '../support/div_test_api.dart';
+import '../support/el_test_app.dart';
 
 Widget _alignedScaffoldApp(Widget child) => ElTestApp(
   home: ElTestScaffold(

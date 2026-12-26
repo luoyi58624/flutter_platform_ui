@@ -1,6 +1,8 @@
-import 'package:core_widgets/widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine;
+import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/rendering.dart' hide TextPainter;

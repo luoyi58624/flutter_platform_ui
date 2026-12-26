@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/cores.dart' as core;
 import 'package:core_widgets/extensions.dart' as ext;
+import 'package:core_widgets/flutter_widgets.dart' as flutter;
+import 'package:core_widgets/foundation.dart' as foundation;
 import 'package:core_widgets/style.dart' as style;
 import 'package:core_widgets/widgets.dart' as widgets;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +18,15 @@ Iterable<File> _sources(String path) =>
 
 void main() {
   const publicEntries = {
-    'core_widgets': {'extensions.dart', 'style.dart', 'cores.dart', 'widgets.dart', 'base_widgets.dart'},
+    'core_widgets': {
+      'base_widgets.dart',
+      'cores.dart',
+      'extensions.dart',
+      'flutter_widgets.dart',
+      'foundation.dart',
+      'style.dart',
+      'widgets.dart',
+    },
     'material2_ui': {'material2_ui.dart'},
   };
 
@@ -24,7 +34,7 @@ void main() {
     'core_widgets': <String>{},
     'material2_ui': {'core_widgets'},
     'benchmarks': {'core_widgets', 'material2_ui'},
-    'example': {'material2_ui'},
+    'example': {'core_widgets', 'material2_ui'},
     'flutter_platform_ui': {'core_widgets', 'material2_ui'},
   };
 
@@ -34,51 +44,33 @@ void main() {
     _ => 'packages/$name',
   };
 
-  test('extensions 入口独立公开通用扩展，原有入口继续转导', () {
-    expect(ext.AxisExt(core.Axis.horizontal).isHorizontal, isTrue);
-    expect(ext.AxisDirectionExt(core.AxisDirection.left).flipped, core.AxisDirection.right);
-    expect(ext.BrightnessExt(core.Brightness.dark).reverse, core.Brightness.light);
-    expect(ext.ColorExt.tryParseHex('#123456'), core.ColorExt.tryParseHex('#123456'));
-    const offset = core.Offset(2, 3);
+  test('扩展从 extensions 引入，可用于 Flutter 类型和 Style', () {
+    expect(ext.AxisExt(flutter.Axis.horizontal).isHorizontal, isTrue);
+    expect(ext.AxisDirectionExt(flutter.AxisDirection.left).flipped, flutter.AxisDirection.right);
+    expect(ext.BrightnessExt(flutter.Brightness.dark).reverse, flutter.Brightness.light);
+    expect(ext.ColorExt.tryParseHex('#123456'), const flutter.Color(0xff123456));
+    const offset = flutter.Offset(2, 3);
     expect(ext.SizeExt(ext.OffsetExt(offset).toSize).toOffset, offset);
-    const style = core.Style();
-    expect(ext.StyleTapExt(style).withTapFade(), base.StyleTapExt(style).withTapFade());
-    expect(ext.StyleLoadingExt(style).withLoading(), widgets.StyleLoadingExt(style).withLoading());
+    const view = style.Style();
+    expect(ext.StyleTapExt(view).withTapFade().onTap?.opacity, 0.2);
+    expect(ext.StyleLoadingExt(view).withLoading().animation, hasLength(1));
   });
 
-  test('widgets 入口包含内核，Material 复用同一套独立组件', () {
-    expect(
-      (material.Scroll, material.Components, material.ComponentProvider),
-      (core.Scroll, core.Components, core.ComponentProvider),
-    );
-    expect(
-      (material.Icon, material.ThemeType, material.Tokens, material.PlatformIcons),
-      (core.Icon, core.ThemeType, core.Tokens, core.PlatformIcons),
-    );
-    expect((widgets.Stack, widgets.Positioned), (core.Stack, core.Positioned));
-    expect((material.Stack, material.Positioned), (core.Stack, core.Positioned));
-    expect((widgets.Div, widgets.Scroll, widgets.Style), (core.Div, core.Scroll, core.Style));
-    expect(
-      (material.Icon, material.Text, material.PageView, material.TouchAction, material.TouchActionScope),
-      (widgets.Icon, widgets.Text, widgets.PageView, widgets.TouchAction, widgets.TouchActionScope),
-    );
+  test('基础组件和内核直接使用所属入口的绑定、快捷键与样式', () {
+    expect(const base.Checkbox(), isA<widgets.ModelValue<bool>>());
+    const item = core.MenuItem(title: '复制', shortcut: foundation.Shortcut.copy);
+    expect(item.shortcut, same(foundation.Shortcut.copy));
+    const view = style.Style(opacity: 0.5);
+    const progress = core.Progress(color: flutter.Color(0xff123456), style: view);
+    expect(progress.style, same(view));
+    expect(progress.shape, core.ProgressShape.line);
+    expect(progress.motion, core.ProgressMotion.sweep);
   });
 
-  test('Material 复用核心的平台刷新器和滚动条，兼容原来的滚动条入口', () {
-    expect((material.AndroidRefresher, material.IosRefresher), (core.AndroidRefresher, core.IosRefresher));
-    expect(
-      (material.AndroidScrollbar, material.IosScrollbar, material.DesktopScrollbar),
-      (core.AndroidScrollbar, core.IosScrollbar, core.DesktopScrollbar),
-    );
+  test('Material 预设复用内核滚动条与平台菜单样式', () {
     expect(const material.M2Scrollbar(), same(const core.ThemedScrollbar()));
     expect(const material.M2Components(), isA<core.Components>());
-  });
-
-  test('Widgets、Base 和 Material 转导 Core 的同一套进度类型', () {
-    final types = (core.Progress, core.ProgressMotion, core.ProgressShape, core.ProgressValue);
-    expect((widgets.Progress, widgets.ProgressMotion, widgets.ProgressShape, widgets.ProgressValue), types);
-    expect((base.Progress, base.ProgressMotion, base.ProgressShape, base.ProgressValue), types);
-    expect((material.Progress, material.ProgressMotion, material.ProgressShape, material.ProgressValue), types);
+    expect(material.MaterialMenuStyle.mobile, same(style.PlatformMenuStyle.mobile));
   });
 
   test('Base 提供按钮和卡片，Material 继承基础组件并设置外观', () {
@@ -90,75 +82,14 @@ void main() {
     expect(material.Card(), isA<base.Card>());
   });
 
-  test('Base 和 Material 转导 Core 的双向绑定', () {
-    final binding = (widgets.ModelValue, widgets.ModelValueMixin, widgets.ModelValueType);
-    expect((base.ModelValue, base.ModelValueMixin, base.ModelValueType), binding);
-    expect((material.ModelValue, material.ModelValueMixin, material.ModelValueType), binding);
-  });
-
-  test('Core、Widgets、Base 和 Material 转导同一份快捷键类型及预设', () {
-    expect(widgets.Shortcut, core.Shortcut);
-    expect(base.Shortcut, core.Shortcut);
-    expect(material.Shortcut, core.Shortcut);
-    const item = base.MenuItem(title: '复制', shortcut: core.Shortcut.copy);
-    expect(item.shortcut, same(material.Shortcut.copy));
-  });
-
-  test('内核、基础组件与 style 入口共享样式和选区构建函数', () {
-    expect(
-      (style.Style, style.StyleOptions, style.TextOptions, style.ResolvedStyle),
-      (core.Style, core.StyleOptions, core.TextOptions, core.ResolvedStyle),
-    );
-    expect(
-      (style.Border, style.BoxShadow, style.Dimension, style.Animation, style.Transform),
-      (core.Border, core.BoxShadow, core.Dimension, core.Animation, core.Transform),
-    );
-    expect(
-      (style.SelectionStyle, style.MenuStyle, style.CaretStyle),
-      (core.SelectionStyle, core.MenuStyle, core.CaretStyle),
-    );
-    expect(
-      (style.SelectionHandleDirection, style.SelectionHandleSpec),
-      (core.SelectionHandleDirection, core.SelectionHandleSpec),
-    );
+  test('选区构建函数来自 style，Material 预设复用平台句柄与放大镜', () {
     const style.SelectionHandleBuilder androidHandle = style.buildAndroidHandle;
     const style.SelectionHandleBuilder iosHandle = style.buildIosHandle;
-    expect((androidHandle, iosHandle), (core.buildAndroidHandle, core.buildIosHandle));
     const style.SelectionMagnifierBuilder android = style.buildAndroidMagnifier;
     const style.SelectionMagnifierBuilder ios = style.buildIosMagnifier;
-    expect((android, ios), (core.buildAndroidMagnifier, core.buildIosMagnifier));
-    expect((style.SliderStyle, style.TableStyle, style.TreeStyle), (base.SliderStyle, base.TableStyle, base.TreeStyle));
-  });
-
-  test('各层复用同一份样式，Material 复用核心的句柄和放大镜构建函数', () {
-    expect(
-      (widgets.Style, widgets.ResolvedStyle, widgets.CaretStyle),
-      (core.Style, core.ResolvedStyle, core.CaretStyle),
-    );
-    expect(
-      (material.SliderStyle, material.TreeStyle, material.TableStyle),
-      (base.SliderStyle, base.TreeStyle, base.TableStyle),
-    );
-    expect((base.Menu, base.MenuItem, base.MenuStyle), (core.Menu, core.MenuItem, core.MenuStyle));
-    expect((material.Menu, material.FloatingToolbar), (core.Menu, core.FloatingToolbar));
-    expect(material.SelectionStyle, core.SelectionStyle);
-    const core.SelectionHandleBuilder androidHandle = material.buildAndroidHandle;
-    const material.SelectionHandleBuilder iosHandle = core.buildIosHandle;
-    expect((androidHandle, iosHandle), (core.buildAndroidHandle, material.buildIosHandle));
-    const core.SelectionMagnifierBuilder android = material.buildAndroidMagnifier;
-    const material.SelectionMagnifierBuilder ios = core.buildIosMagnifier;
-    expect((android, ios), (core.buildAndroidMagnifier, material.buildIosMagnifier));
-    expect(material.MaterialMenuStyle.mobile, same(core.PlatformMenuStyle.mobile));
-  });
-
-  test('Base 兼容入口和 Material 成品入口复用 Core 的同一套 Popup 类型', () {
-    expect((base.Popup, base.PopupState, base.PopupTransition), (core.Popup, core.PopupState, core.PopupTransition));
-    expect(
-      (material.Popup, material.PopupState, material.PopupTransition),
-      (core.Popup, core.PopupState, core.PopupTransition),
-    );
-    expect(material.PopupBubble, base.PopupBubble);
-    expect(material.OverlayTransition, base.OverlayTransition);
+    final selection = const material.M2Components().selectionStyle;
+    expect(selection, isA<style.SelectionStyle>());
+    expect((selection.handleBuilder, selection.magnifierBuilder), anyOf((androidHandle, android), (iosHandle, ios)));
   });
 
   test('工程名唯一，pubspec 的本地依赖只指向当前工作区的下层', () {
@@ -214,6 +145,36 @@ void main() {
   final directive = RegExp(r'^\s*(?:import|export|part)\s+[^;]+;', multiLine: true);
   final quoted = RegExp(r'''['"]([^'"]+)['"]''');
 
+  test('每个入口只导出所属目录的声明，子目录的 index 也不能转导其他目录', () {
+    final exports = RegExp(r'^\s*export\s+[^;]+;', multiLine: true);
+    for (final package in publicEntries.keys) {
+      final lib = Directory('${path(package)}/lib').absolute;
+      for (final file in _sources(lib.path)) {
+        final name = file.uri.pathSegments.last;
+        final entry = file.parent.uri == lib.uri;
+        if (entry) expect(publicEntries[package], contains(name));
+        final owner = !entry
+            ? file.parent.uri
+            : switch (name) {
+                'material2_ui.dart' => lib.uri.resolve('src/'),
+                'style.dart' => lib.uri.resolve('src/styles/'),
+                _ => lib.uri.resolve('src/${name.replaceFirst('.dart', '')}/'),
+              };
+        for (final line in exports.allMatches(file.readAsStringSync())) {
+          for (final match in quoted.allMatches(line[0]!)) {
+            final target = match[1]!;
+            final reason = '${file.path} → $target';
+            if (entry && name == 'flutter_widgets.dart') {
+              expect(target, 'package:flutter/widgets.dart', reason: reason);
+            } else {
+              expect(file.uri.resolve(target).toString(), startsWith(owner.toString()), reason: reason);
+            }
+          }
+        }
+      }
+    }
+  });
+
   test('性能基准集中在 benchmarks，其他包不再单独计时或维护 benchmark 目录', () {
     final misplaced = <String>[];
     final timed = RegExp(r'\bStopwatch\s*\(');
@@ -265,8 +226,7 @@ void main() {
     final coreLib = Directory('packages/core_widgets/lib').absolute.uri;
     final baseEntry = coreLib.resolve('base_widgets.dart');
     final styleEntry = coreLib.resolve('style.dart');
-    // 样式入口只汇总两层样式清单，不转导扩展或组件入口。
-    final styleSources = {coreLib.resolve('src/styles/index.dart'), coreLib.resolve('src/styles/base/index.dart')};
+    final styles = coreLib.resolve('src/styles/').path;
     final baseDir = coreLib.resolve('src/base_widgets/').path;
     final baseStyles = coreLib.resolve('src/styles/base/').path;
     final coreEntries = publicEntries['core_widgets']!.map(coreLib.resolve).toSet();
@@ -303,8 +263,10 @@ void main() {
                   ? file.absolute.uri.resolveUri(target)
                   : coreLib.resolve(target.path.substring('core_widgets/'.length));
               final allowed = file.absolute.uri == styleEntry
-                  ? styleSources.contains(local)
-                  : inBase == isBase(local) || inBase && coreEntries.contains(local);
+                  ? local.path.startsWith(styles)
+                  : inBase == isBase(local) ||
+                        inBase && coreEntries.contains(local) ||
+                        file.absolute.uri.path.startsWith(baseStyles) && local.path.startsWith(styles);
               if (!allowed) errors.add('${file.path} → $target');
             }
             if (target.scheme != 'package') {

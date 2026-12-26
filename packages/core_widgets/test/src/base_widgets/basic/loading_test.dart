@@ -1,6 +1,8 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/extensions.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/ui.dart';
 
 void main() {
   testWidgets('外层按钮按压缩放时，内层内容仍按设定周期旋转', (tester) async {

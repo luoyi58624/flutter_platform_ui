@@ -6,17 +6,19 @@
 
 ## 公开入口
 
-业务代码导入 `package:core_widgets/cores.dart`。本目录的 [index.dart](index.dart) 只用 `export … show` 列出公开名称：
+业务代码导入 `package:core_widgets/cores.dart`，光标样式 [CaretStyle 和 CaretBlink](../../styles/caret.dart) 从 `package:core_widgets/style.dart` 导入。本目录的 [index.dart](index.dart) 只用 `export … show` 列出公开名称：
 
 | 来源 | 公开 API |
 | --- | --- |
 | [view.dart](view.dart) | `Editable`、`EditableState`、`EditableInputRules` |
-| [styles/caret.dart](../../styles/caret.dart) | `CaretStyle`、`CaretBlink` |
+| [document/document.dart](document/document.dart) | `EditableDocument` |
+| [document/edit_buffer.dart](document/edit_buffer.dart) | `EditableEdit`、`EditBuffer`、`editableDiff` |
+| [document/flat_document.dart](document/flat_document.dart) | `FlatDocument` |
 | [input/ime_window.dart](input/ime_window.dart) | `editableImeMaxCodeUnits` |
 | [rendering/inline.dart](rendering/inline.dart) | `EditableInlineRules` |
 | [rendering/line.dart](rendering/line.dart) | `EditableSpanBuilder` |
 
-文档、缓冲区和渲染对象不从入口导出。库内的编辑器可以覆写 `createDocument` 接入分段存储。
+渲染对象不从入口导出。库内的编辑器可以覆写 `createDocument` 接入分段存储。
 
 ## 视图与交互
 

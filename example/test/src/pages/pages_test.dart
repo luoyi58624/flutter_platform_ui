@@ -1,3 +1,6 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
 import 'package:example/main.dart';
 import 'package:example/src/pages/selection.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent, kSecondaryMouseButton;

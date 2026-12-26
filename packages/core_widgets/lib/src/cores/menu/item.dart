@@ -1,4 +1,8 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
+
+import '../../styles/menu.dart';
+import '../../styles/style/style.dart';
 
 /// 命令菜单项，可以执行命令、展开子菜单或显示分割线。
 @immutable

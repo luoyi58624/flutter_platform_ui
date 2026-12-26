@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:core_widgets/widgets.dart' show InheritedVars;
+import 'package:core_widgets/cores.dart' show InheritedVars;
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil, ElMergeModel;
 import 'package:flutter_test/flutter_test.dart';
 

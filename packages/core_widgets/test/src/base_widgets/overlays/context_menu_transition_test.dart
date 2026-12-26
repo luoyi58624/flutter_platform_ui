@@ -1,6 +1,7 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/ui.dart';
 
 void main() {
   testWidgets('独立右键菜单不预设动画，兄弟菜单各自持有过渡', (tester) async {

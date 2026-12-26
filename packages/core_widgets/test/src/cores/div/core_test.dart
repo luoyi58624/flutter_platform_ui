@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
@@ -7,8 +8,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../support/layout.dart';
-import 'support/el_test_app.dart';
 import 'support/div_test_api.dart';
+import 'support/el_test_app.dart';
 
 const _instant = [Transition.all(Duration.zero)];
 

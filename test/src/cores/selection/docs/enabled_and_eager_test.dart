@@ -1,12 +1,13 @@
 // DocsSelection.enabled 开关 + eager 淘汰后的选区会话清理集成验证。
 
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-
-import '../../../../support/ui.dart';
-
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

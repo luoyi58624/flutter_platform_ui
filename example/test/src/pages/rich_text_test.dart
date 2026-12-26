@@ -1,3 +1,5 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:example/main.dart';
 import 'package:example/src/pages/rich_text.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;

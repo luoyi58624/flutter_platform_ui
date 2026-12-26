@@ -5,11 +5,14 @@
 // 长按自动滚动位移门禁后只允许选区的边缘自动滚动，抬手自动释放。反向案例
 // （滚动先胜出 → 长按取消）已由
 // `enabled_and_eager_test.dart` 锁定。
-import '../../../../support/ui.dart';
 
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

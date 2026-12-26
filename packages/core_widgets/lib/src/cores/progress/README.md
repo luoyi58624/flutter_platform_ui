@@ -1,6 +1,6 @@
 # Progress
 
-从 `package:core_widgets/cores.dart` 导入，使用 `Progress` 或 `Progress.circle` 绘制条形、环形进度。`widgets.dart`、`base_widgets.dart` 和 `material2_ui.dart` 转导同一组类型。组件只负责视觉展示，不包含点击、拖动、播放计时或值绑定。
+从 `package:core_widgets/cores.dart` 导入，使用 `Progress` 或 `Progress.circle` 绘制条形、环形进度。组件只负责视觉展示，不包含点击、拖动、播放计时或值绑定。
 
 不传 `value` 即可播放加载动画。例如，默认下拉刷新器松手后显示的圆环：
 

@@ -1,3 +1,4 @@
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart';
 
 import '../form/index.dart' show FormModelValueMixin;

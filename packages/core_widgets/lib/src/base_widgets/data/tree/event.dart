@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'item.dart';
 

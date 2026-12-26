@@ -7,12 +7,13 @@
 
 import 'dart:typed_data';
 
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
-
-import '../../../../support/ui.dart';
-
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 // 1×1 透明 png（与 selection_test.dart 同款字节）。

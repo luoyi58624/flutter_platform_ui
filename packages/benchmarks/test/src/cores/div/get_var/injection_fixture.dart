@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Style;
+import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/widgets.dart';
 

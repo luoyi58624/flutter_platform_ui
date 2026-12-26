@@ -1,4 +1,6 @@
-import 'package:material2_ui/material2_ui.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 import '../commons/shortcuts/index.dart';
 import 'example_page.dart';

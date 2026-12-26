@@ -7,6 +7,7 @@
 // - 两种口径都只取消激活资格；物理 PointerUp 仍兑现 tapUp。
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 

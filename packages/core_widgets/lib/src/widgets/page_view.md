@@ -2,7 +2,7 @@
 
 `PageView` 与 `PageView.builder` 使用 `PageController` 管理页面位置，复用 `ElViewport` 和滚动接力逻辑，分页吸附由 `PageScrollPhysics` 处理。
 
-从 `package:core_widgets/widgets.dart` 导入，给分页区域有界宽高。少量固定页用 `children`，长列表用 `.builder`。宿主创建的 `PageController` 随宿主释放，`onPageChanged` 可驱动页码或标签切换。
+从 `package:core_widgets/widgets.dart` 导入 `PageView`，示例中的 `Div`、`Text` 来自 `cores.dart`，`Style` 来自 `style.dart`。给分页区域有界宽高。少量固定页用 `children`，长列表用 `.builder`。宿主创建的 `PageController` 随宿主释放，`onPageChanged` 可驱动页码或标签切换。
 
 ```dart
 Div(

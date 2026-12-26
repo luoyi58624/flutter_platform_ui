@@ -1,4 +1,6 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/widgets.dart' as flutter show Align, Animation, ConstrainedBox, Semantics;
 
 import '../modal_barrier.dart' show ModalScrim;

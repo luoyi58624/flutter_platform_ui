@@ -1,5 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base show Card;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/style.dart';
 
 /// 卡片只在成品层传递正文所在容器的背景色。
 class Card extends base.Card {

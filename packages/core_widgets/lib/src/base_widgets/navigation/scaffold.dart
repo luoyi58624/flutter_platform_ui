@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 /// 占满可用空间的页面。顶栏和底栏按实际高度布局，绘制在正文上方。

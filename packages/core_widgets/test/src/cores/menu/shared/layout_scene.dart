@@ -1,6 +1,8 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../../support/ui.dart';
 
 /// 真实 ContextMenu 和嵌套浮层。所有坐标均以逻辑像素表示，断言以实际绘制边界为准。
 class MenuScene {

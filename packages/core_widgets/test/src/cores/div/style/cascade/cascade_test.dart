@@ -1,15 +1,16 @@
-import 'package:core_widgets/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/style/cascade/spec.dart';
 import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
 import 'package:core_widgets/src/cores/div/style/resolved/builder.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/painting.dart' show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../support/layout.dart';
+import '../../support/div_test_api.dart';
 import '../../support/el_finders.dart' show ElTextFinders;
 import '../../support/el_test_app.dart';
-import '../../support/div_test_api.dart';
 
 enum _VariableKey { primary }
 

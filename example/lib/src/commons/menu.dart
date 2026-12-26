@@ -1,4 +1,6 @@
-import 'package:material2_ui/material2_ui.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
 
 Image _icon(String name) => Image('assets/context_menu/$name.png', width: 16, height: 16, fit: BoxFit.contain);
 

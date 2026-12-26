@@ -2,15 +2,19 @@ import 'dart:async' show Timer;
 import 'dart:math' show max, min;
 import 'dart:ui' show SemanticsRole;
 
-import 'package:core_widgets/cores.dart' hide Animation;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/extensions.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
 import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerEvent, PointerHoverEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../text.dart';
-import '../touch_action.dart';
+import '../../styles/menu.dart';
+import '../../styles/style/dimension.dart';
+import '../../styles/style/style.dart' hide Animation;
 
 part 'rows.dart';
 part 'desktop_interaction.dart';

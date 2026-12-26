@@ -1,9 +1,11 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/ui.dart';
 import '../../selection/support/el_test_app.dart';
 import '../support/selection_probe.dart';
 

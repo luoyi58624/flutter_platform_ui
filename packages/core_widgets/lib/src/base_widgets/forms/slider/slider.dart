@@ -1,5 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/extensions.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
+import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerDeviceKind, kPrimaryButton;
@@ -13,7 +18,6 @@ import '../form/index.dart' show FormModelValueMixin;
 part 'interaction.dart';
 part 'layout.dart';
 part 'scale.dart';
-part '../../../styles/base/slider.dart';
 
 /// 数值浮层的显示方式。
 enum SliderValueLabelDisplay { off, auto, on }

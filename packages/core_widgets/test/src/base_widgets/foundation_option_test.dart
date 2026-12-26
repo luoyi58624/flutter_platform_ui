@@ -1,6 +1,5 @@
+import 'package:core_widgets/base_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../support/ui.dart';
 
 void main() {
   test('选项按标签、值和禁用状态比较', () {

@@ -1,5 +1,5 @@
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 /// 为测量 Div 和溢出命中提供不参与样式级联、手势和布局计数的约束。
 class TestBox extends SingleChildRenderObjectWidget {

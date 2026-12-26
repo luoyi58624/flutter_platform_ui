@@ -1,7 +1,7 @@
 import 'dart:collection';
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart';
 
 /// 只测量实际挂载的行，已滚出视口的宽度仍保留，避免横向滚动范围来回跳变。

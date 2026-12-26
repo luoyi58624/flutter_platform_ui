@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:core_widgets/cores.dart' show Div, RenderDiv, Style;
+import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

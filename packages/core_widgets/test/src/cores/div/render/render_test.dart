@@ -4,18 +4,19 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' show Codec;
 
-import 'package:core_widgets/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/style/inheritance/inheritable_node.dart';
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
 import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show BoxShadow, LinearGradient;
 import 'package:flutter/rendering.dart' hide Border, BorderSide, BorderStyle, BoxShadow;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/el_test_app.dart';
 import '../support/div_test_api.dart';
+import '../support/el_test_app.dart';
 import 'paint_recording.dart';
 
 Widget _viewport(Widget child) => MediaQuery(

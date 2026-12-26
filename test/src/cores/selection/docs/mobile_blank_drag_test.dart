@@ -7,8 +7,9 @@
 // 修复后：手指在段落间空白处时，选区不应跨过空白扩展到上方段落，保持
 // 原有选区；只有手指真正进入上方段落内部时才允许扩展。
 
-import '../../../../support/ui.dart';
-
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 

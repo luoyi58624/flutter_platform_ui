@@ -1,4 +1,6 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 /// 默认是一条水平细线。传入 [child] 时，内容居中，两侧线段等长。
 class Divider extends Div {

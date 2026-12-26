@@ -1,5 +1,6 @@
-import 'package:core_widgets/cores.dart' show Event, EventConfig, EventDetails, EventHandler, Style, Div;
+import 'package:core_widgets/cores.dart' show Event, EventConfig, EventDetails, EventHandler, Div;
 import 'package:core_widgets/src/cores/div/event/dispatcher.dart' show EventDispatcher;
+import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;

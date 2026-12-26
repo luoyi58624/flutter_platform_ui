@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show Codec, ImageFilter;
 
-import 'package:core_widgets/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
 import 'package:core_widgets/src/cores/div/style/resolved/builder.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/painting.dart' as flutter show BoxShadow, LinearGradient;
@@ -13,8 +14,8 @@ import 'package:flutter/rendering.dart' hide Border, BorderSide, BorderStyle, Bo
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
-import '../support/el_test_app.dart';
 import '../support/div_test_api.dart';
+import '../support/el_test_app.dart';
 
 Widget _semanticsFreeApp(Widget child) => ElTestApp(
   home: ElTestScaffold(

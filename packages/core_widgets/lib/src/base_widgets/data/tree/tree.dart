@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import 'controller.dart';
 import 'event.dart';
 import 'item.dart';
-import '../../../styles/base/tree.dart';
 import 'width.dart';
 
 /// 双轴滚动的虚拟树，按固定行高挂载视口附近的展开节点。

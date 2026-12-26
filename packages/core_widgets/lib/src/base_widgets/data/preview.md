@@ -2,7 +2,7 @@
 
 任意内容的多指缩放、旋转、平移与横向翻页。放大后的内容移动到边缘，继续拖动即可进入相邻项；外层提供有限视口，计数栏、关闭按钮等外观由上层组合。
 
-导入 `package:core_widgets/base_widgets.dart`。
+从 `package:core_widgets/base_widgets.dart` 导入 `Preview` 和 `PreviewController`。示例中的 `Div`、`Text` 来自 `cores.dart`，`Style` 来自 `style.dart`。
 
 ```dart
 final controller = PreviewController(initialIndex: 0);

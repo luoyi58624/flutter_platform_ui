@@ -1,6 +1,7 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   testWidgets('复选框示例：半选、全选、清空和单项选择联动', (tester) async {

@@ -1,4 +1,6 @@
-import '../../../../support/ui.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+
 import '../../div/support/el_test_app.dart' as host;
 import 'components.dart';
 

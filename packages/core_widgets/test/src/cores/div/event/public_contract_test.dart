@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/src/cores/div/event/shape.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -6,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
 
 import '../../../../support/layout.dart';
 import '../support/dispatcher_test_host.dart';
-import '../support/el_test_app.dart';
 import '../support/div_test_api.dart';
+import '../support/el_test_app.dart';
 import '../support/widget_test_host.dart';
 
 void main() {

@@ -4,11 +4,13 @@
 // _focus 端点）没有停留在原段落，而是被空白解析吸到了最上方段落，导致
 // 放大镜内容跳到最上面。
 
-import '../../../../support/ui.dart';
-
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

@@ -1,7 +1,10 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
 import '../../../support/el_test_app.dart';
 
 /// 从公开入口覆写编辑器根节点，验证样式和构建钩子能一起使用。

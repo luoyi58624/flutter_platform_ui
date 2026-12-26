@@ -1,6 +1,8 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/render/element_host.dart';
 import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

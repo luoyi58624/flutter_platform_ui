@@ -1,4 +1,6 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 /// 数字、文字或圆点徽章，可单独使用或附着于子节点。
 class Badge extends StatelessWidget {

@@ -1,6 +1,8 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/ui.dart';
 import '../support/selection.dart';
 
 /// 文档拖选合同：真实行带按当前几何取点，鼠标进入空白后沿用最近活动行，横坐标继续更新。

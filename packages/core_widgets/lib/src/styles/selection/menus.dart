@@ -1,4 +1,9 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
+
+import '../menu/platform.dart';
+import 'menu_state.dart';
 
 /// 文档和编辑器共用的选区菜单。选区宿主负责管理浮层和命令的有效期。
 abstract final class SelectionMenus {

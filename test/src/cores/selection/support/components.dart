@@ -1,3 +1,8 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+import 'package:material2_ui/material2_ui.dart' show M2Components;
+
 import '../../../../support/ui.dart';
 
 /// 文档和编辑器共用的测试预设。动态切换时保留用例传入的样式实例。

@@ -1,6 +1,9 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/ui.dart';
+import 'package:material2_ui/material2_ui.dart' show Material2Root;
 
 void main() {
   final buttonSurface = find.byType(Button);

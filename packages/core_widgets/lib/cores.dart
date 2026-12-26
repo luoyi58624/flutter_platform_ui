@@ -1,5 +1,4 @@
 /// 渲染、布局、交互、浮层、文本编辑与选区协议。不安装任何品牌组件。
-/// 需要 Text、PageView 等独立组件时，直接导入 `package:core_widgets/widgets.dart`。
 library;
 
 export 'src/cores/component/index.dart';
@@ -14,11 +13,5 @@ export 'src/cores/progress/index.dart';
 export 'src/cores/scroll/index.dart';
 export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart';
-export 'src/styles/index.dart';
-
-export 'extensions.dart';
-export 'flutter_widgets.dart';
-export 'src/foundation/focus/focus.dart' show FocusReason, FocusUtil, FocusVisibility;
-export 'src/foundation/shortcut/shortcut.dart' show Shortcut;
-export 'src/foundation/haptics.dart' show TouchHaptics;
-export 'src/foundation/viewport_bounds.dart' show ViewportBounds;
+export 'src/cores/text.dart' show Text;
+export 'src/cores/touch_action.dart' show TouchAction, TouchActionScope;

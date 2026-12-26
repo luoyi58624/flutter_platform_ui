@@ -1,6 +1,7 @@
-import 'package:core_widgets/base_widgets.dart' as base;
-import 'package:core_widgets/cores.dart'
-    show BuildContext, ComponentProvider, Div, PopupTransition, StatelessWidget, Widget;
+import 'package:core_widgets/base_widgets.dart' as base show ContextMenu, PopupMenu;
+import 'package:core_widgets/cores.dart' show ComponentProvider, Div, MenuItemStyleBuilder, PopupTransition;
+import 'package:core_widgets/flutter_widgets.dart' show BuildContext, StatelessWidget, Widget;
+import 'package:core_widgets/style.dart' show MenuStyle;
 
 import 'menu_style.dart';
 import 'transitions.dart';
@@ -28,9 +29,9 @@ class ContextMenu extends base.ContextMenu {
     super.getMenus,
     super.hoverIntent,
     super.itemBuilder,
-    base.MenuItemStyleBuilder? itemStyleBuilder,
+    MenuItemStyleBuilder? itemStyleBuilder,
     Object? backIcon,
-    base.MenuStyle? style,
+    MenuStyle? style,
     PopupTransition? transition,
     required super.child,
   }) : super(
@@ -56,11 +57,11 @@ class PopupMenu extends base.PopupMenu {
     super.builder,
     super.menuBuilder,
     Object? backIcon,
-    base.MenuItemStyleBuilder? itemStyleBuilder,
+    MenuItemStyleBuilder? itemStyleBuilder,
     super.menus,
     super.getMenus,
     super.hoverIntent,
-    base.MenuStyle? style,
+    MenuStyle? style,
     PopupTransition? transition,
     required super.child,
   }) : super(

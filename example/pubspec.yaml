@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  core_widgets:
+    path: ../packages/core_widgets
   material2_ui:
     path: ../packages/material2_ui
 

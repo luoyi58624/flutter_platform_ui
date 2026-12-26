@@ -1,6 +1,7 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart';
 
 void main() {
   testWidgets('窄屏抽屉选择城市后更新页面，取消保留上次结果', (tester) async {

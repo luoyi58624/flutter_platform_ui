@@ -1,4 +1,7 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+
+import '../style/box_shadow.dart';
+import '../style/style.dart';
 
 /// 横向工具条与纵向菜单使用相同的字形、背景和触摸反馈。
 abstract final class MobileActionStyle {

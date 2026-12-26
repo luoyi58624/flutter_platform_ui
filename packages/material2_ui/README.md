@@ -1,8 +1,9 @@
 # material2_ui
 
-应用使用单一入口 `package:material2_ui/material2_ui.dart`。导入包不产生注册副作用。[完整示例](../../example/lib/main.dart)。
+`package:material2_ui/material2_ui.dart` 只导出 Material 2 的组件与预设。下层组件与样式请从 [core_widgets](../core_widgets/README.md) 对应入口导入。导入包不产生注册副作用。[完整示例](../../example/lib/main.dart)。
 
 ```dart
+import 'package:flutter/widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 void main() {
@@ -16,7 +17,7 @@ void main() {
 ```
 
 - `Material2Root` 通过 `ComponentProvider` 提供根样式，按 `components.style → theme → style` 的顺序合并。组件预设优先采用 `components` 参数，其次沿用外层预设，根部缺省为 `const M2Components()`。
-- Button、Card、Input、ContextMenu、PopupMenu、Dropdown 复用下层行为并设置默认值。Scroll、Popup、Menu 和 FloatingToolbar 从 Core 转导，Form 等从 Base 转导。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
+- Button、Card、Input、ContextMenu、PopupMenu、Dropdown 复用下层行为并设置默认值。Scroll、Popup、Menu 和 FloatingToolbar 从 `cores.dart` 导入，Form 从 `base_widgets.dart` 导入。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
 - 覆写 `M2Components.icons` 可替换子树的平台图标。只改变局部变量时，用 `Div(style: Style(vars: ...), child: ...)`，不必重新安装预设。
 - `M2Components.selectionStyle` 默认使用 `M2SelectionStyle`。它沿用核心的右键菜单、句柄和放大镜，只在浮动工具栏中追加分享、打开链接和系统文本处理。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 定制句柄时，覆写选区样式的 `handleBuilder`，也可以直接复用 `buildAndroidHandle` 或 `buildIosHandle`。定制放大镜时，覆写 `magnifierSize` 或 `magnifierBuilder`。`MaterialMenuStyle` 是核心 `PlatformMenuStyle` 的兼容别名。
@@ -26,6 +27,11 @@ void main() {
 ## 局部关闭可选能力
 
 ```dart
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+import 'package:material2_ui/material2_ui.dart';
+
 class ReaderStyle extends M2SelectionStyle {
   const ReaderStyle();
 

@@ -1,4 +1,6 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 系统字体换代（平台消息）会作废 painter 的布局缓存、把宿主标脏等待下一帧

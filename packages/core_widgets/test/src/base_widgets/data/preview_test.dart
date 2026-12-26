@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
-import '../../../support/ui.dart';
 
 class _Harness {
   final controller = PreviewController();

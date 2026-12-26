@@ -1,6 +1,8 @@
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/ui.dart';
 
 void main() {
   testWidgets('默认只有分割线自身，不额外占位或构建子树', (tester) async {

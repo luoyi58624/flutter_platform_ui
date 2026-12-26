@@ -1,4 +1,7 @@
-part of '../../base_widgets/forms/slider/slider.dart';
+import 'package:core_widgets/flutter_widgets.dart' show BuildContext, Curve, Curves, Widget;
+
+import '../../base_widgets/forms/slider/slider.dart' show Slider, SliderMark, SliderState;
+import '../style/style.dart' show Style;
 
 /// 为 [Slider] 提供外观。滑块的定位、拖动、焦点和读屏由组件处理。
 typedef SliderBuilder = SliderStyle Function(BuildContext context, SliderState state);

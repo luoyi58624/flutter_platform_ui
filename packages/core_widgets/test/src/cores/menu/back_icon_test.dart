@@ -1,6 +1,9 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/ui.dart';
 import '../../../support/el_test_app.dart';
 
 /// 用挂载次数验证父行移交及图标切换没有重建业务 State。

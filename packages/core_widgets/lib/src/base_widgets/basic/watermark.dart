@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter, TextStyle;
 
 /// 覆盖正文的平铺水印，正文继续响应指针操作。

@@ -1,6 +1,5 @@
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
-
-import 'ui.dart' show Text;
 
 /// 在 Text 的声明处查找文字，避免把内部渲染节点重复计入结果。
 extension ElTextFinders on CommonFinders {

@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 更换外围父节点，保留完全相同的子树，避免重建顺便触发布局掩盖重挂问题。

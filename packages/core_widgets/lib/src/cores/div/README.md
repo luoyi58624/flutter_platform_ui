@@ -1,6 +1,6 @@
 # Div
 
-盒模型、文本、样式、事件和语义的基础宿主。导入 `package:core_widgets/cores.dart`。下方使用 `Text`、`Icon` 的示例请改为导入 `package:core_widgets/widgets.dart`。
+盒模型、文本、样式、事件和语义的基础宿主。`Div`、`Text`、`Icon` 从 `package:core_widgets/cores.dart` 导入，`Style` 等样式声明从 `package:core_widgets/style.dart` 导入。
 
 ## 公开入口与内部实现
 
@@ -378,7 +378,7 @@ expect(render.committedResolvedStyle.box.bgColor, color);
 
 ### 组件主题
 
-Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例使用 `package:material2_ui/material2_ui.dart` 的语义色和 `Material2Root`。它按 `Style.merge` 合并 `theme` 和 `style` 后交给根 Div。
+Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例使用 `cores.dart` 的语义色和 `package:material2_ui/material2_ui.dart` 的 `Material2Root`。它按 `Style.merge` 合并 `theme` 和 `style` 后交给根 Div。
 
 ```dart
 Material2Root(
@@ -549,7 +549,7 @@ Div(
 
 `autofocus: true` 向最近的 Flutter FocusScope 登记一次。作用域已有焦点时不抢焦点，多个节点按登记顺序处理，初始禁用时延后到启用再登记，移入新作用域时重新登记。自动聚焦本身不会触发点击或添加按钮语义。
 
-**跨组件换焦。** 从 `package:core_widgets/cores.dart` 导入 `FocusUtil`。同一次显式换焦的 `onBlur` 和 `onFocus` 共享 `FocusReason`，不需要手动写入或消费标记。原生键盘遍历根据仍按下的导航键推断来源；异步操作应在发起时记下来源并显式传递。
+**跨组件换焦。** 从 `package:core_widgets/foundation.dart` 导入 `FocusUtil` 和 `FocusReason`。同一次显式换焦的 `onBlur` 和 `onFocus` 共享 `FocusReason`，不需要手动写入或消费标记。原生键盘遍历根据仍按下的导航键推断来源；异步操作应在发起时记下来源并显式传递。
 
 ```dart
 // 方向键展开菜单后，等目标挂载再交接；此时按键可能已松开。

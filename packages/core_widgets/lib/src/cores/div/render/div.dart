@@ -12,6 +12,7 @@ import 'package:flutter/services.dart'
         MouseTrackerAnnotation;
 
 import '../../../../flutter_widgets.dart' show Element, FocusNode, InheritedElement, TickerModeData;
+import '../../../foundation/focus/reason.dart';
 import '../../../styles/style/dimension.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';

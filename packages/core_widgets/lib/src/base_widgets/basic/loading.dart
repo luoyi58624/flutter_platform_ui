@@ -1,4 +1,7 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/extensions.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 /// 让子组件绕自身中心匀速旋转，不改变布局尺寸。
 ///

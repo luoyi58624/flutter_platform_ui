@@ -1,4 +1,6 @@
-import 'package:core_widgets/cores.dart' hide Animation;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' hide Animation;
 import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart' show kTouchSlop;

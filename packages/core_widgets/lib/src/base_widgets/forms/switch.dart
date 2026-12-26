@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 
 import '../foundation/toggle.dart';

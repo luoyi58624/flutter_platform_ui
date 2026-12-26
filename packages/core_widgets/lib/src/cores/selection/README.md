@@ -1,6 +1,6 @@
 # 文档选择与对象框选
 
-应用只需导入 `package:core_widgets/widgets.dart`。文档和框选各有独立的根与控制器。输入框和编辑器通过 [Editable](../editable/README.md) 使用共用交互。
+从 `package:core_widgets/cores.dart` 导入选区组件和控制器。文档和框选各有独立的根与控制器。输入框和编辑器通过 [Editable](../editable/README.md) 使用共用交互。
 
 ## 文档选择、复制与监听
 
@@ -78,7 +78,7 @@ DocsSelection(
 
 ## 独立使用反馈控件
 
-导入 `package:core_widgets/cores.dart` 即可使用句柄、放大镜的构建函数，以及 `Menu` 和 `FloatingToolbar`。
+句柄、放大镜的构建函数和 `SelectionStyle` 从 `package:core_widgets/style.dart` 导入，`Menu` 和 `FloatingToolbar` 从 `package:core_widgets/cores.dart` 导入。
 
 文档和编辑器按文字方向选择左右句柄。iOS 默认用 `buildIosHandle` 绘制圆点和竖杆，其他平台用 `buildAndroidHandle` 绘制水滴，折叠光标统一使用居中水滴。独立展示时直接取返回值的 `child`：
 

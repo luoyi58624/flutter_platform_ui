@@ -1,5 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/el_test_app.dart';
@@ -11,7 +13,7 @@ void main() {
       ElTestApp(
         home: Div(
           style: Style(alignment: Alignment.center),
-          child: base.Popup(
+          child: Popup(
             key: popup,
             offset: const Offset(0, 12),
             builder: (_) => const base.PopupBubble(

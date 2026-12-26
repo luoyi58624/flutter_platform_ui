@@ -1,7 +1,9 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../support/layout.dart';
-import '../../../../support/ui.dart';
 
 /// 使用 Flutter Widgets 层搭建测试宿主。
 ///

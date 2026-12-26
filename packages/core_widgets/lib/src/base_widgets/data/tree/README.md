@@ -11,8 +11,9 @@
 ## 用法
 
 ```dart
-import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/style.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 final controller = TreeController(
   items: const [

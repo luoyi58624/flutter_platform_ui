@@ -1,7 +1,7 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/base_widgets/overlays/overlay_transition.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/ui.dart';
 
 void main() {
   testWidgets('未登记的弹层直接展示终态', (tester) async {

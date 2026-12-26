@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/extensions.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
+import '../menu.dart';
+import '../style/box_shadow.dart';
+import '../style/style.dart';
 import 'shared.dart';
 
 part 'desktop.dart';

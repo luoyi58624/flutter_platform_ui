@@ -4,22 +4,24 @@ Flutter 组件工作仓库。根工程只负责架构检查和跨包回归，不
 
 | 用途 | 导入 | 主要内容 |
 | --- | --- | --- |
-| 应用开发 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | 成品入口、主题、平台图标、菜单过渡、选区分享和打开链接等平台操作 |
+| Material 2 组件 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | Material2Root、M2Components、按钮、卡片、菜单过渡、选区分享和打开链接等平台操作 |
 | 实现另一套设计 | [`package:core_widgets/base_widgets.dart`](packages/core_widgets/lib/src/base_widgets/README.md) | Button、Card、Form、Input、ContextMenu、PopupBubble、导航和数据控件 |
 | 仅使用样式 | [`package:core_widgets/style.dart`](packages/core_widgets/lib/style.dart) | Div、选区、菜单、光标和基础组件的样式及构建接口 |
 | 仅使用扩展 | [`package:core_widgets/extensions.dart`](packages/core_widgets/lib/extensions.dart) | 平台、轴向、明暗、颜色、坐标、尺寸和样式扩展 |
-| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | ComponentProvider、Icon、Div、事件、Stack、Positioned、Scroll、Popup、Image、Editable、Menu 和选区反馈 |
-| 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | 包含内核和 ModelValue、PageView、Text、TouchAction |
+| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | ComponentProvider、Icon、Div、Text、TouchAction、事件、Stack、Positioned、Scroll、Popup、Image、Editable、Menu 和选区反馈 |
+| 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | ModelValue、ModelValueMixin、ModelValueType、PageView |
+| 焦点和快捷键 | [`package:core_widgets/foundation.dart`](packages/core_widgets/lib/foundation.dart) | FocusUtil、FocusReason、Shortcut、触觉反馈和视口边界 |
+| Flutter 基础类型 | [`package:core_widgets/flutter_widgets.dart`](packages/core_widgets/lib/flutter_widgets.dart) | Widget、BuildContext、Color 等，过滤同名组件和绘制类型 |
 
-```text
-example → material2_ui → core_widgets
-```
+每个入口只公开所属目录的 API。组件内部使用的样式、扩展和其他组件，需要在调用处按需导入。
 
 ## 应用入口
 
-应用的 `pubspec.yaml` 只需指向 `packages/material2_ui`。见 [示例入口](example/lib/main.dart)。
+示例直接依赖 `packages/material2_ui` 和 `packages/core_widgets`。见 [依赖声明](example/pubspec.yaml) 和 [示例入口](example/lib/main.dart)。
 
 ```dart
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 void main() {
@@ -47,7 +49,7 @@ class OverlayHost extends StatelessWidget {
 ## 旧代码如何迁移
 
 - 移除 `pubspec.yaml` 中的 `base_widgets` 依赖，改为依赖 `core_widgets`（路径 `packages/core_widgets`）。基础组件统一从 `package:core_widgets/base_widgets.dart` 导入。
-- `cores.dart` 和 `widgets.dart` 不转导基础组件。需要无样式的 `Button`、`Card` 等时显式导入 `base_widgets.dart`；使用 Material 成品的应用无需修改导入。
+- `material2_ui.dart` 不再转导 `core_widgets`。使用 `Div`、`Text`、`Scroll` 时直接导入 `cores.dart`，使用 `Style` 时导入 `style.dart`。同时使用基础和 Material 的同名组件时，可通过 `as base` 区分。
 - 删除启动时的 `Material2Ui.install()` 和 `SelectionGlobalConfig` 静态赋值。继承 `M2SelectionStyle` 定制选区，在 `M2Components` 子类中覆写 `selectionStyle` 返回该样式，再通过 `Material2Root(components: const AppComponents(), child: app)` 注入。最近的预设整份生效，构建器为 null 时只关闭对应功能。见[选区样式示例](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 内核的 `Components` 默认提供[平台滚动条和刷新器](packages/core_widgets/lib/src/cores/scroll/README.md#平台预设)，无需额外注入。传入 `onRefresh` 即可下拉刷新。单个列表的 `scrollbar`、`refresher` 优先于预设。
 - 测试探针集中在 [core_widgets/test/testing.dart](packages/core_widgets/test/testing.dart)，根工程的回归测试通过 [test/support/ui.dart](test/support/ui.dart) 使用。不要跨包导入 `lib/src`。

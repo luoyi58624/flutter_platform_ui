@@ -1,4 +1,6 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 /// 无预设外观的卡片，正文和内部控件保留各自的语义节点。
 class Card extends Div {

@@ -9,11 +9,13 @@
 // overlay 样式剥背景与选中字色一并验证。
 import 'dart:ui' as ui;
 
-import '../../../../support/ui.dart';
-
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

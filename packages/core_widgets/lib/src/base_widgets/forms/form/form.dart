@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 

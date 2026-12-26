@@ -3,6 +3,8 @@ library;
 
 // 视图与环境
 export 'div.dart' show Div;
+export 'style/context.dart' show StyleContext;
+export 'style/resolved/inherited_vars.dart' show InheritedVars;
 export 'style/environment/breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;
 export 'style/environment/theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 
@@ -24,7 +26,6 @@ export 'event/event.dart'
         ScaleEventDetails,
         KeyEventDetails,
         FocusEventDetails,
-        FocusReason,
         EventHandler,
         CancelEventHandler;
 export 'event/stop_propagation.dart' show StopPropagation;

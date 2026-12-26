@@ -1,4 +1,4 @@
-import '../../../../support/ui.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 用官方 Overlay 承载测试页面，更新时保留同一个页面 entry。
 class ElTestOverlay extends StatefulWidget {

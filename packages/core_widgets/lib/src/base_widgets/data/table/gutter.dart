@@ -1,9 +1,8 @@
 // ignore_for_file: prefer_initializing_formals
 
-import 'package:core_widgets/cores.dart' hide TextPainter;
-
 import 'dart:math' as math;
 
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 

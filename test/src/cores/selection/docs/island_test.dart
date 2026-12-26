@@ -3,12 +3,13 @@
 // - 外可进岛：岛内文本仍是外层参与者，从岛外扫进来照常选中/复制；
 // - 点击成立后清外层已有选区；
 
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
-
-import '../../../../support/ui.dart';
-
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

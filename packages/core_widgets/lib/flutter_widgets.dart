@@ -1,3 +1,4 @@
+/// Flutter 的基础 Widget 和绘制类型，过滤同名的自定义组件。
 library;
 
 export 'package:flutter/widgets.dart'

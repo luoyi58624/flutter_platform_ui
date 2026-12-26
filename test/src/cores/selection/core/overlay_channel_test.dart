@@ -10,10 +10,12 @@
 //   4. 滚动 frame-aligned：滚动 offset 变化 → **单个 pump 周期内** endpoints
 //      notifier 已是新位置。
 
-import '../../../../support/ui.dart';
-
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/ui.dart';
 import '../support/el_test_app.dart';
 
 Widget _app(Widget child) {

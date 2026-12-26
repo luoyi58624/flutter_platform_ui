@@ -1,6 +1,8 @@
+import 'package:core_widgets/cores.dart' show SelectionAutoScrollConfig;
+import 'package:core_widgets/flutter_widgets.dart' show Axis;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/ui.dart' show Axis, SelectionAutoScrollConfig, SelectionAutoScrollMath;
+import '../../../../support/ui.dart' show SelectionAutoScrollMath;
 
 void main() {
   test('边缘深度保持感应带边界、末端矩形和坐标平移合同', () {

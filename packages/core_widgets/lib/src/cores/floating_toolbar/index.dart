@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
 
+import '../../styles/menu.dart';
+import '../../styles/menu/platform.dart';
 import '../../styles/menu/shared.dart';
-import '../text.dart';
-import '../touch_action.dart';
+import '../../styles/style/style.dart';
 
 /// 构建移动端选区工具条的内容。用于定制选区工具条的按钮布局。
 ///

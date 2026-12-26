@@ -1,4 +1,6 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 /// 加载时展示占位骨架，保留正文状态。
 class Skeleton extends StatelessWidget {

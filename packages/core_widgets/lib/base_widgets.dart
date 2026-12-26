@@ -4,7 +4,13 @@ library;
 export 'src/base_widgets/basic/button.dart' show Button;
 export 'src/base_widgets/basic/card.dart' show Card;
 export 'src/base_widgets/forms/button_group/button_group.dart'
-    show ButtonGroup, ButtonGroupSelection, ButtonGroupItem, ButtonGroupItemState, ButtonGroupItemBuilder;
+    show
+        ButtonGroup,
+        ButtonGroupSelection,
+        ButtonGroupItem,
+        ButtonGroupItemState,
+        ButtonGroupItemBuilder,
+        ButtonGroupItemStyleBuilder;
 export 'src/base_widgets/forms/checkbox/index.dart';
 export 'src/base_widgets/overlays/dialog/actions.dart'
     show DialogActions, DialogActionsState, DialogActionsBuilder, DialogActionCallback;
@@ -29,7 +35,8 @@ export 'src/base_widgets/forms/select/select.dart'
 export 'src/base_widgets/forms/slider/index.dart';
 export 'src/base_widgets/forms/switch.dart' show Switch, SwitchBuilder;
 export 'src/base_widgets/data/table/index.dart';
-export 'src/base_widgets/navigation/tabs/tabs.dart' show Tabs, TabsState, TabItem, TabItemState, TabBuilder;
+export 'src/base_widgets/navigation/tabs/tabs.dart'
+    show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder;
 export 'src/base_widgets/basic/tag/index.dart';
 export 'src/base_widgets/overlays/tooltip.dart' show Tooltip;
 export 'src/base_widgets/data/tree/index.dart';
@@ -47,33 +54,3 @@ export 'src/base_widgets/basic/badge.dart' show Badge;
 export 'src/base_widgets/basic/loading.dart' show LoadingWidget;
 export 'src/base_widgets/basic/skeleton.dart' show Skeleton;
 export 'src/base_widgets/basic/watermark.dart' show Watermark;
-export 'src/styles/base/index.dart';
-
-// 保留双向绑定、快捷键、浮层、进度和样式扩展入口，兼容既有调用方。
-export 'widgets.dart' show ModelValue, ModelValueMixin, ModelValueType;
-export 'cores.dart'
-    show
-        HoverIntent,
-        HoverIntentMachine,
-        LongPressIntent,
-        Menu,
-        MenuItem,
-        MenuItemBuilder,
-        MenuItemStyleBuilder,
-        MenuSlotPolicy,
-        MenuStyle,
-        MenuStyleBuilder,
-        Popup,
-        PopupDismiss,
-        PopupGeometry,
-        PopupPlacement,
-        PopupState,
-        PopupTransition,
-        PopupTrigger,
-        Progress,
-        ProgressMotion,
-        ProgressShape,
-        ProgressValue,
-        Shortcut,
-        StyleLoadingExt,
-        StyleTapExt;

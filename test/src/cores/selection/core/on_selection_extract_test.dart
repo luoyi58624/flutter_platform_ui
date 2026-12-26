@@ -4,9 +4,11 @@
 // selection 伪类提取器单测：层叠语义 / var 解析 / currentColor / memo /
 // layout 字段静默忽略（零 assert 硬规则）。
 
-import '../../../../support/ui.dart';
-
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/ui.dart';
 
 int _bit(DivState s) => 1 << s.index;
 

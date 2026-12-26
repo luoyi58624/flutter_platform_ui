@@ -1,8 +1,9 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart' as flutter show Positioned, Stack;
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../../support/ui.dart';
 
 void main() {
   for (final nativeStack in [false, true]) {

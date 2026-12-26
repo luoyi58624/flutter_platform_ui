@@ -1,5 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base show Button;
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 /// Material 2 按钮。沿用基础按钮的事件、禁用、键盘和语义，不叠加第二套手势。
 class Button extends base.Button {

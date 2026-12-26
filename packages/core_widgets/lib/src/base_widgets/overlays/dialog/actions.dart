@@ -1,6 +1,6 @@
 import 'dart:async' show FutureOr;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 返回 false 阻止关闭；抛出的异常交给调用者，操作状态仍会复原。
 typedef DialogActionCallback = FutureOr<bool> Function();

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'picker.dart';
 import 'picker_field.dart';

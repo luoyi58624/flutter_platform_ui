@@ -1,4 +1,4 @@
-import 'package:material2_ui/material2_ui.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 后退直接使用 Navigator 的页面栈，只为已退出的命名页面保留前进记录。
 class RouteHistory extends NavigatorObserver with ChangeNotifier {
