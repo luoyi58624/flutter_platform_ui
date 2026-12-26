@@ -5,7 +5,8 @@ import 'package:flutter/animation.dart' show Animation;
 import '../../../../flutter_widgets.dart';
 import '../../../extensions/axis.dart' show AxisDirectionExt;
 import '../../../extensions/geometry.dart' show OffsetExt;
-import '../../div/index.dart' show Div, Style, Transform;
+import '../../../styles/style/style.dart' show Style, Transform;
+import '../../div/index.dart' show Div;
 import '../geometry.dart' show PopupGeometry;
 import '../popup.dart' show Popup;
 

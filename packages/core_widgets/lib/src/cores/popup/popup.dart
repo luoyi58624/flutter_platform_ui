@@ -13,8 +13,9 @@ import '../../extensions/geometry.dart' show OffsetExt;
 import '../../foundation/focus/focus.dart' show FocusUtil;
 import '../../foundation/haptics.dart' show TouchHaptics;
 import '../../foundation/shortcut/shortcut.dart' show Shortcut;
+import '../../styles/style/style.dart' show Style;
 import '../div/index.dart'
-    show Div, Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics, Style;
+    show Div, Event, EventConfig, GestureDetails, KeyEventDetails, PointerEventDetails, Semantics;
 import '../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import '../selection/index.dart' show SelectionBarrier;
 import '../stack/index.dart' show Stack;

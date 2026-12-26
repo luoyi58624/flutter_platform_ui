@@ -104,7 +104,7 @@ void main() {
     expect(item.shortcut, same(material.Shortcut.copy));
   });
 
-  test('style 入口直接复用内核与基础组件的样式和选区构建函数', () {
+  test('内核、基础组件与 style 入口共享样式和选区构建函数', () {
     expect(
       (style.Style, style.StyleOptions, style.TextOptions, style.ResolvedStyle),
       (core.Style, core.StyleOptions, core.TextOptions, core.ResolvedStyle),
@@ -265,6 +265,12 @@ void main() {
     final coreLib = Directory('packages/core_widgets/lib').absolute.uri;
     final baseEntry = coreLib.resolve('base_widgets.dart');
     final styleEntry = coreLib.resolve('style.dart');
+    // 聚合样式只能来自两层样式清单及扩展，不能再经组件入口反向收集。
+    final styleSources = {
+      coreLib.resolve('src/styles/index.dart'),
+      coreLib.resolve('src/styles/base/index.dart'),
+      coreLib.resolve('extensions.dart'),
+    };
     final baseDir = coreLib.resolve('src/base_widgets/').path;
     final baseStyles = coreLib.resolve('src/styles/base/').path;
     final coreEntries = publicEntries['core_widgets']!.map(coreLib.resolve).toSet();
@@ -300,9 +306,10 @@ void main() {
               final local = target.scheme.isEmpty
                   ? file.absolute.uri.resolveUri(target)
                   : coreLib.resolve(target.path.substring('core_widgets/'.length));
-              if (inBase != isBase(local) && (!inBase || !coreEntries.contains(local))) {
-                errors.add('${file.path} → $target');
-              }
+              final allowed = file.absolute.uri == styleEntry
+                  ? styleSources.contains(local)
+                  : inBase == isBase(local) || inBase && coreEntries.contains(local);
+              if (!allowed) errors.add('${file.path} → $target');
             }
             if (target.scheme != 'package') {
               if (!file.absolute.uri.resolveUri(target).toString().startsWith(lib.absolute.uri.toString())) {
@@ -329,18 +336,23 @@ void main() {
     expect(errors, isEmpty);
   });
 
-  test('聚合入口公开的模块自行限定名称，避免渲染内部类型泄漏', () {
+  test('聚合入口的模块显式限定名称，组件与样式模块不重复导出同一名称', () {
     for (final entry in ['cores.dart', 'base_widgets.dart']) {
       final lib = File('packages/core_widgets/lib/$entry');
       final modules = RegExp(r"export '([\w/]+)/index\.dart';").allMatches(lib.readAsStringSync());
       expect(modules, isNotEmpty);
+      final names = <String>{};
       for (final module in modules) {
         final index = File('${lib.parent.path}/${module[1]}/index.dart');
         final source = index.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
         final exports = RegExp(r'^export\s+[^;]+;', multiLine: true).allMatches(source);
         expect(exports, isNotEmpty, reason: index.path);
         for (final directive in exports) {
-          expect(directive[0], contains(RegExp(r'\bshow\s+\w+')), reason: index.path);
+          final show = RegExp(r'\bshow\s+([\w\s,]+);').firstMatch(directive[0]!);
+          expect(show, isNotNull, reason: index.path);
+          for (final name in show![1]!.split(',')) {
+            expect(names.add(name.trim()), isTrue, reason: '${index.path} 重复导出 ${name.trim()}');
+          }
         }
       }
     }

@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/animation.dart' show Animation;
 
 import '../../../flutter_widgets.dart';
-import '../div/index.dart' show Border, Div, DivBorderPainter, Style;
+import '../../styles/style/style.dart' show Border, Style;
+import '../div/index.dart' show Div, DivBorderPainter;
 import '../stack/index.dart' show Positioned, Stack;
 
 part 'painter.dart';

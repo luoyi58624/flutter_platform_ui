@@ -3,7 +3,8 @@ import 'dart:math' show max, pi;
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../flutter_widgets.dart';
-import '../../div/index.dart' show Div, Style;
+import '../../../styles/style/style.dart' show Style;
+import '../../div/index.dart' show Div;
 import '../../progress/index.dart' show Progress;
 
 /// 在当前列表的视口内选择刷新器，可通过 Scrollable.of(context) 读取本层滚动位置。

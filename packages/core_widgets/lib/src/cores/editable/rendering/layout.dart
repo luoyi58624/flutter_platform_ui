@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 
 import '../../../../flutter_widgets.dart';
-import '../../div/index.dart' show Style, Div;
+import '../../../styles/style/style.dart' show Style;
+import '../../div/index.dart' show Div;
 import '../../div/render/div.dart' show RenderDiv;
 import '../../scroll/viewport.dart' show ScrollViewport;
 import '../../selection/core/core.dart' show SelectionParticipant, SelectionParticipantHost;

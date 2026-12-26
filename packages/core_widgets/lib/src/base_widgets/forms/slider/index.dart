@@ -1,3 +1,3 @@
 library;
 
-export 'slider.dart' show Slider, SliderState, SliderMark, SliderValueLabelDisplay, SliderBuilder, SliderStyle;
+export 'slider.dart' show Slider, SliderState, SliderMark, SliderValueLabelDisplay;

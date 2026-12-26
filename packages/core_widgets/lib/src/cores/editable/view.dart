@@ -11,6 +11,7 @@ import '../../../flutter_widgets.dart';
 import '../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../styles/caret.dart';
+import '../../styles/style/style.dart' show Style, Transition, TransitionField;
 import '../component/index.dart';
 import '../div/index.dart';
 import '../div/render/div.dart' show RenderDiv, RenderDivStateAccess;

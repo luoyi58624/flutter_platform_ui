@@ -4,8 +4,9 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/painting.dart' as flutter show BoxShadow;
 
 import '../../../../flutter_widgets.dart';
+import '../../../styles/style/style.dart' show Style, Transform;
 import '../../component/theme.dart' show ThemeType;
-import '../../div/index.dart' show Div, Style, Transform;
+import '../../div/index.dart' show Div;
 import '../../progress/index.dart' show Progress;
 import 'refresher.dart';
 

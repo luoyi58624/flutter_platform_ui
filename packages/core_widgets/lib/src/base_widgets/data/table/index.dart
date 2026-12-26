@@ -11,9 +11,7 @@ export 'column.dart'
         TableHeaderBuilder,
         TableHeaderCellBuilder,
         TableCellBuilder,
-        TableCellStyleBuilder,
         TableEmptyBuilder,
-        TableRowStyleBuilder,
         TableSummaryCellBuilder,
         TableColumnFixed,
         TableSelectionState,
@@ -24,5 +22,4 @@ export 'column.dart'
         TableCell,
         TableRowContext,
         TableSummaryCell;
-export '../../../styles/base/table.dart' show TableStyle;
 export 'event.dart' show TableEvent, TableSelectionChange;

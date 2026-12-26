@@ -7,8 +7,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../../../flutter_widgets.dart';
+import '../../../styles/style/style.dart' show Style;
 import '../../component/index.dart';
-import '../../div/index.dart' show Div, Style, Event;
+import '../../div/index.dart' show Div, Event;
 import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
 import '../scrollbar/scrollbar.dart';
 import '../viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;

@@ -1,7 +1,7 @@
 import 'package:flutter/rendering.dart' hide Border;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/div_test_api.dart' hide BoxShadow;
+import '../support/div_test_api.dart';
 
 /// 记录实际边框指令，保留原有几何断言使用的形状和画笔；传入 [dashCache] 时走缓存路径。
 

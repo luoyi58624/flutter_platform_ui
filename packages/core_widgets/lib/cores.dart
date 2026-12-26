@@ -14,6 +14,7 @@ export 'src/cores/progress/index.dart';
 export 'src/cores/scroll/index.dart';
 export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart';
+export 'src/styles/index.dart';
 
 export 'extensions.dart';
 export 'flutter_widgets.dart';
