@@ -1,4 +1,3 @@
-import 'package:core_widgets/cores.dart' show EventDetails, EventEngin, PanZoomEventDetails, PointerEventDetails;
 import 'package:core_widgets/event.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';

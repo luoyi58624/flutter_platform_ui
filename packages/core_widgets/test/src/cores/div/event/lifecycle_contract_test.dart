@@ -1,4 +1,3 @@
-import 'package:core_widgets/cores.dart' show EventDetails, EventEngin;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';

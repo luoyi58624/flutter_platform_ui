@@ -1,15 +1,3 @@
-import 'package:core_widgets/cores.dart'
-    show
-        DragEventDetails,
-        EventDetails,
-        EventEngin,
-        FocusEventDetails,
-        KeyEventDetails,
-        LongPressEventDetails,
-        PanZoomEventDetails,
-        PointerEventDetails,
-        ScaleEventDetails,
-        TapEventDetails;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';

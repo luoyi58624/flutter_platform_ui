@@ -1,4 +1,3 @@
-import 'package:core_widgets/cores.dart' show DragEventDetails, EventEngin, MotionEventDetails;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
