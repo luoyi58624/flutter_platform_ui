@@ -32,6 +32,10 @@ enum WinStockSymbol {
   remove,
   pin,
   unpin,
+  information,
+  question,
+  warning,
+  error,
 }
 
 /// 不依赖系统字体或平台 API 的小图标。无障碍名称默认由外层项目或命令提供。
@@ -82,6 +86,8 @@ class _StockPainter extends CustomPainter {
         ink.run();
       case .resourceMonitor:
         ink.meter();
+      case .information || .question || .error || .warning:
+        ink.message(symbol);
     }
     canvas.restore();
   }
@@ -120,6 +126,81 @@ class _StockInk {
 
   void _fill(Path shape, int color, [int? end]) {
     c.drawPath(shape, end == null ? _paint(color) : _shade(shape.getBounds(), color, end, diagonal: true));
+  }
+
+  /// 消息框的彩色系统图形。保持告警的三角轮廓，缩成小图标时省略高光。
+  void message(WinStockSymbol kind) {
+    const face = Rect.fromLTWH(1, 1, 29, 29);
+    const center = Offset(15.5, 15.5);
+    final warning = kind == .warning;
+    final error = kind == .error;
+    if (warning) {
+      final shape = Path()
+        ..moveTo(14.6, 2.9)
+        ..quadraticBezierTo(15.7, .8, 16.9, 2.9)
+        ..lineTo(30.5, 27.3)
+        ..quadraticBezierTo(31.3, 29.2, 29, 29.2)
+        ..lineTo(2.5, 29.2)
+        ..quadraticBezierTo(.3, 29.2, 1.3, 27.3)
+        ..close();
+      c.drawPath(shape, _shade(face, 0xfff4fa1a, 0xffed9c00));
+      c.drawPath(shape, _stroke(0xff858585, 2.2));
+      c.drawPath(shape, _stroke(0xffeaeaea, 1.3));
+      _fill(
+        Path()
+          ..moveTo(13.6, 10)
+          ..lineTo(18, 10)
+          ..lineTo(17.6, 22)
+          ..lineTo(14.1, 22)
+          ..close(),
+        0xff4f4f4f,
+        0xff101010,
+      );
+      c.drawCircle(const .new(15.8, 25), 2, _paint(0xff232323));
+      return;
+    }
+    c.drawCircle(const .new(16.5, 16.5), 15, _paint(0x40939393));
+    c.drawCircle(center, 15.3, _shade(face, 0xffbdbdbd, 0xff828282));
+    c.drawCircle(center, 14.6, _paint(0xffefefef));
+    c.drawCircle(center, 13.7, _shade(face, error ? 0xffc02620 : 0xff2450bb, error ? 0xff950500 : 0xff193785));
+    if (!small) {
+      c.save();
+      c.clipPath(Path()..addOval(.fromCircle(center: center, radius: 13.7)));
+      c.drawOval(
+        const .fromLTWH(-10, 10, 65, 34),
+        _shade(face, error ? 0xff6d0000 : 0xff102c79, error ? 0xffcf0800 : 0xff2f52bf),
+      );
+      c.drawOval(const .fromLTWH(-3, -6, 36, 18), _shade(face, 0x44ffffff, 0x00ffffff));
+      c.restore();
+    }
+    final ink = _shade(face, 0xffffffff, 0xffc3c3c3);
+    if (error) {
+      c.save();
+      c.translate(15.5, 15.5);
+      c.rotate(math.pi / 4);
+      final cross = Path()
+        ..addRect(const .fromLTWH(-9, -2.1, 18, 4.2))
+        ..addRect(const .fromLTWH(-2.1, -9, 4.2, 18));
+      c.drawPath(cross, _shade(const .fromLTWH(-10, -10, 20, 20), 0xfffafafa, 0xffbbbbbb, diagonal: true));
+      c.restore();
+    } else if (kind == .information) {
+      c.drawCircle(const .new(15.5, 7), 2, ink);
+      c.drawRRect(.fromRectAndRadius(const .fromLTWH(13.35, 11, 4.3, 14), const .circular(.8)), ink);
+    } else {
+      _fill(
+        Path()
+          ..moveTo(10.6, 7)
+          ..cubicTo(14, 4.8, 21.2, 5, 21.2, 10.6)
+          ..cubicTo(21.2, 15, 16.7, 15.1, 16.7, 19.2)
+          ..lineTo(13.4, 19.2)
+          ..cubicTo(12.8, 14.7, 17.1, 13.7, 17.1, 11.1)
+          ..quadraticBezierTo(17.1, 7.3, 10.6, 10.6)
+          ..close(),
+        0xffffffff,
+        0xffd0d0d0,
+      );
+      c.drawCircle(const .new(15, 23), 2.4, _paint(0xffd8d8d8));
+    }
   }
 
   /// 仪表盘在任务栏和进程列表里使用同一条红色指针，小号刻度只保留主分度。

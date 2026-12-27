@@ -54,4 +54,6 @@ export 'src/windows/window.dart'
         WinWindowPreview;
 export 'src/windows/taskbar.dart' show WinTaskbar, WinTaskbarEdge, WinTaskButton, WinFlyoutSurface;
 export 'src/windows/dialog.dart' show WinDialog;
+export 'src/windows/message_box.dart' show WinMessageBox, WinMessageButtons, WinMessageResult;
+export 'src/windows/task_dialog.dart' show WinTaskDialog, WinTaskCommand, WinTaskResult;
 export 'src/windows/property_sheet.dart' show WinPropertySheet, WinPropertyRow;
