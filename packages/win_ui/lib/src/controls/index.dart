@@ -1,6 +1,7 @@
 /// 成品控件入口，不转导 core_widgets 基础实现。
 library;
 
+export 'action_button.dart' show WinToggleButton, WinDropDownButton, WinSplitButton;
 export 'breadcrumb.dart' show WinBreadcrumb, WinBreadcrumbItem;
 export 'button.dart' show WinButton;
 export 'calendar.dart' show WinCalendar;
@@ -8,6 +9,7 @@ export 'color_palette.dart' show WinColorPalette;
 export 'color_picker.dart' show WinColorPicker;
 export 'combo_box.dart' show WinComboBox;
 export 'command.dart' show WinCommandButton, WinCommandLink, WinTooltip;
+export 'command_bar.dart' show WinBarCommand, WinCommandBar;
 export 'command_line.dart' show WinCommandLine;
 export 'date_time_picker.dart' show WinDatePicker, WinTimePicker;
 export 'details.dart' show WinDetailsView, WinDetailsHeader;
