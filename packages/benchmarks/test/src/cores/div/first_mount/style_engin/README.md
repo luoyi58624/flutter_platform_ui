@@ -24,12 +24,13 @@
 
 ## 在 Windows 复跑
 
-在空的临时副本里构建，不改正在开发的 lib。下方路径相对仓库根，PowerShell 7，`$tmp` 指向本次专属临时目录，必须事先存在。
+在空的临时副本里构建，不改正在开发的 lib。下方路径相对仓库根，PowerShell 7，`$tmp` 指向本次专属临时目录，必须事先存在。基准只允许在独立的非输入桌面运行。**隐藏窗口本身不等于隔离**。用当前版本的 [native.ps1](../native.ps1) 和 [desktop.ps1](../desktop.ps1)，不要运行历史副本中的启动器。
 
 1. 取 `0f58621c` 的 `docs/windows`、`packages/benchmarks` 和两个包的 pubspec。使用一个三成员 workspace（`docs`、`packages/core_widgets`、`packages/benchmarks`）。临时 docs 仅依赖 flutter SDK 和路径 `../packages/core_widgets`。运行 `flutter pub get`。**只在编译用的副本里**令 `packages/core_widgets/test/testing.dart` 单独导出 `export 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;`，避免旧版导出到重构后的测试探针路径。正常跑回归时不要改这个入口。
-2. 把临时 `docs/windows/runner/main.cpp` 的尺寸改成 `1080, 900`，`flutter_window.cpp` 的首次回调去掉 `this->Show();`。窗口不显示，仍要实际提交帧。勿只缩小窗口，否则 100 行可能绘制不全。机器、DPR 或刷新率变化后须重新 A/A。
+2. 将 [mount_desktop.h](../mount_desktop.h) 复制到临时 `docs/windows/runner/`，在 `main.cpp` 引入 `#include "mount_desktop.h"`，把 `wWinMain` 开头连接控制台的分支替换为 `if (!IsMountDesktop()) return 71;`。校验必须在初始化 Flutter 或创建窗口**之前**。把尺寸改成 `1080, 900`，`flutter_window.cpp` 的首次回调去掉 `this->Show();`。窗口不显示，仍要实际提交帧。勿只缩小窗口，否则 100 行可能绘制不全。隔离方式、机器、DPR 或刷新率变化后须重新 A/A。
 3. 依次用 `git archive` 导出 `7b31313:packages/core_widgets/lib` 和 `0f58621c:packages/core_widgets/lib` 到各自隔离副本的 lib。用相同的 `cases.dart`、`frames.dart` 和 `profile.dart` 从临时 `docs` 运行 `flutter build windows --profile --no-pub --target ../packages/benchmarks/test/src/cores/div/first_mount/profile.dart`。把每份完整的 `build/windows/x64/runner/Profile` 目录分别保存为 `old`、`new`，各写一个 `revision.txt`（内容为对应的短 SHA）。手工对照另用 `manual.dart` 编译，勿混用二进制。
-4. 先 A/A，确认环境和样本数后再 A/B。下面只测两列，展示如何复跑；若有多份数据，每套必须使用不同的 Series。`-From` 只用来续跑尚未开始的进程对，脚本拒绝覆盖记录。
+4. 启动器创建临时桌面，不切换输入桌面。先启动无窗口 PowerShell 子进程核对所属桌面；实际 runner 入口再做一次核对。失败就退出，不退回原桌面。`-VerifyOnly` 只运行命令行探针。运行中可在输出目录创建 `<Series>.stop`，当前进程结束后不会再启动下一个。
+5. 先 A/A，确认环境和样本数后再 A/B。下面只测两列，展示如何复跑；若有多份数据，每套必须使用不同的 Series。`-From` 只用来续跑尚未开始的进程对，脚本拒绝覆盖记录。
 
 ```powershell
 $d = 'packages/benchmarks/test/src/cores/div/first_mount'
@@ -41,6 +42,7 @@ $cfg = @{
   Affinity = 0x5500
   IdleBelow = 12
 }
+& "$d/native.ps1" @cfg -Series isolation -Right "$tmp/old" -VerifyOnly
 & "$d/native.ps1" @cfg -Series oldCheck -Right "$tmp/old"
 dart "$d/report.dart" "$tmp/oldCheck_" "$tmp/oldCheck.jsonl.gz"
 & "$d/native.ps1" @cfg -Series compare -Right "$tmp/new"
