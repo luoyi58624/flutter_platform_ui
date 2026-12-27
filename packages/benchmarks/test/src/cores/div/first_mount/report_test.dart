@@ -75,6 +75,70 @@ void main() {
 
   MountReport read(String input) => MountReport()..read(input);
 
+  test('堆比较先扣进程内基线，再按进程对求差；拒绝缺类、漏 GC 或重复的样本', () {
+    String process(String side, int index) {
+      final offset = index * 2 + (side == 'L' ? 1 : 2);
+      Map<String, Object> arm(String name) {
+        final div = name == 'div';
+        final extra = div
+            ? (side == 'L' ? 14 : 8)
+            : name == 'flutter'
+            ? 4
+            : 0;
+        final bytes = offset + extra;
+        return {
+          'name': name,
+          'pair': 'sized',
+          'n': 2,
+          'stage': 'frame',
+          'depth': 0,
+          'reverse': index.isOdd,
+          'gc': 0,
+          'beforeGC': 1,
+          'afterGC': 1,
+          'layouts': div ? 2 : 0,
+          'classes': {
+            if (div) 'RenderDiv': [2, 10, 2, 10],
+            if (div) 'DivElement': [2, 6, 2, 6],
+            'Other': [1, bytes, 0, offset],
+          },
+          'total': [div ? 5 : 1, (div ? 16 : 0) + bytes, div ? 4 : 0, (div ? 16 : 0) + offset],
+        };
+      }
+
+      final rows = [arm('control'), arm('flutter'), arm('div')];
+      return jsonEncode({
+        'batch': 'test',
+        'side': side,
+        'index': index,
+        'revision': side,
+        'discardedGC': 0,
+        'rows': index.isOdd ? rows.reversed.toList() : rows,
+      });
+    }
+
+    final raw = [
+      for (var i = 0; i < 6; i++) ...[process('L', i), process('R', i)],
+    ].join('\n');
+    final row = MountReport.heap(raw).single;
+    expect(row['status'], '仅诊断');
+    final stats = (row['perNode'] as Map)['@total'] as List;
+    expect(stats[0], [2, 15, 2, 8]);
+    expect(stats[1], [2, 12, 2, 8]);
+    expect(stats[2], [0, -3, 0, 0]);
+    expect(stats[4], [2, 10, 2, 8]);
+    for (final bad in [
+      raw.replaceFirst('"gc":0', '"gc":1'),
+      raw.replaceFirst('"afterGC":1', '"afterGC":0'),
+      raw.replaceFirst('"DivElement"', '"OtherNode"'),
+      raw.replaceFirst('"total":[1,', '"total":[2,'),
+      '$raw\n$raw',
+      process('L', 0),
+    ]) {
+      expect(() => MountReport.heap(bad).toList(), throwsFormatException);
+    }
+  });
+
   test('同路径实验先在轮内求差，保留负样本，不作为回归结论', () {
     final row = read(fixture(pairs: 10, rounds: 50, prepared: true)).summary().first;
     expect(row['divMinusOther'], [100, 300]);

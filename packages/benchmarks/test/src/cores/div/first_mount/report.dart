@@ -4,8 +4,10 @@ import 'dart:math';
 
 /// 读取每进程一份的原始帧，或复算归档。输出每个场景、阶段和线程一条 JSON。
 void main(List<String> args) {
-  if (args.isEmpty || args.length > 3) {
-    throw ArgumentError('report.dart <前缀 | jsonl.gz> [输出.jsonl.gz | -] [AA.jsonl.gz]');
+  final heap = args.firstOrNull == '--heap';
+  if (heap) args = args.skip(1).toList();
+  if (args.isEmpty || args.length > (heap ? 2 : 3)) {
+    throw ArgumentError('report.dart [--heap] <前缀 | jsonl.gz> [输出.jsonl.gz | -] [AA.jsonl.gz]');
   }
   final input = args.first;
   final archive = input.endsWith('.gz');
@@ -19,9 +21,9 @@ void main(List<String> args) {
   files.sort((a, b) => a.path.compareTo(b.path));
   String fromArchive(File file) => utf8.decode(gzip.decode(file.readAsBytesSync()));
   final raw = files.map((f) => (archive ? fromArchive(f) : f.readAsStringSync()).trimRight()).join('\n');
-  final report = MountReport()..read(raw);
   final reference = args.length == 3 ? (MountReport()..read(fromArchive(File(args[2])))) : null;
-  for (final row in report.summary(reference: reference)) {
+  final summary = heap ? MountReport.heap(raw) : (MountReport()..read(raw)).summary(reference: reference);
+  for (final row in summary) {
     stdout.writeln(jsonEncode(row));
   }
   if (args.length > 1 && args[1] != '-') {
@@ -37,6 +39,121 @@ typedef _Point = (int, int);
 
 /// 输入必须包含同一物理场景的左右进程对，不允许根据耗时挑帧或补零。
 final class MountReport {
+  /// 堆样本不参与帧耗时。先在进程内扣空树，再在相同编号的进程对内求差。
+  /// 每个四元组都是 [挂载数量, 挂载字节, GC 后数量, GC 后字节]，最后统一除以 N。
+  static Iterable<Map<String, Object?>> heap(String raw) sync* {
+    final groups = <String, Map<(int, String), Map<String, Map<String, List<int>>>>>{};
+    final revisions = <String, String>{};
+    final exclusions = <String, int>{};
+    String? batch;
+    for (final line in const LineSplitter().convert(raw)) {
+      final input = jsonDecode(line) as Map;
+      final side = input['side'] as String;
+      final index = input['index'] as int;
+      final rows = input['rows'] as List;
+      if (index < 0 ||
+          !const ['L', 'R'].contains(side) ||
+          rows.length != 3 ||
+          (batch ??= input['batch'] as String) != input['batch'] ||
+          (revisions[side] ??= input['revision'] as String) != input['revision']) {
+        throw const FormatException('堆样本批次、版本或对照不匹配');
+      }
+      final n = rows.first['n'] as int;
+      final key = "${rows.first['pair']}:$n";
+      final samples = groups[key] ??= {};
+      final run = <String, Map<String, List<int>>>{};
+      if (n <= 0 || samples.containsKey((index, side))) throw FormatException('重复进程或批量无效 $key');
+      final order = index.isOdd ? ['div', 'flutter', 'control'] : ['control', 'flutter', 'div'];
+      for (final (i, row) in rows.indexed) {
+        final arm = order[i];
+        final count = arm == 'div' ? n : 0;
+        if (row['n'] != n ||
+            row['pair'] != rows.first['pair'] ||
+            row['name'] != arm ||
+            row['stage'] != 'frame' ||
+            row['depth'] != 0 ||
+            row['reverse'] != index.isOdd ||
+            row['gc'] != 0 ||
+            row['beforeGC'] < 1 ||
+            row['afterGC'] < 1 ||
+            row['layouts'] != count) {
+          throw FormatException('无效 GC、顺序或结构 $key/$index/$arm');
+        }
+        final classes = <String, List<int>>{};
+        final sums = [0, 0, 0, 0];
+        for (final entry in (row['classes'] as Map).entries) {
+          final delta = List<int>.from(entry.value as List);
+          if (delta.length != 4) throw const FormatException('类直方图不完整');
+          for (var j = 0; j < 4; j++) {
+            sums[j] += delta[j];
+          }
+          classes[entry.key as String] = delta;
+        }
+        for (final type in ['DivElement', 'RenderDiv']) {
+          final values = classes[type];
+          if ((values?[0] ?? 0) != count || (values?[2] ?? 0) != count) {
+            throw FormatException('节点数不匹配 $type $key');
+          }
+        }
+        if (jsonEncode(sums) != jsonEncode(row['total'])) throw FormatException('类增量之和不匹配 $key');
+        classes['@total'] = sums;
+        run[arm] = classes;
+      }
+      exclusions[key] = (exclusions[key] ?? 0) + (input['discardedGC'] as int);
+      samples[(index, side)] = run;
+    }
+    if (groups.isEmpty) throw const FormatException('没有堆样本');
+    for (final entry in groups.entries) {
+      final key = entry.key;
+      final runs = entry.value;
+      final n = int.parse(key.split(':').last);
+      final pairs = runs.length ~/ 2;
+      for (var i = 0; i < runs.length; i++) {
+        if (runs.length.isOdd || !runs.containsKey((i ~/ 2, i.isOdd ? 'R' : 'L'))) {
+          throw FormatException('堆样本缺少配对 $key');
+        }
+      }
+      final names = {
+        for (final run in runs.values)
+          for (final arm in run.values) ...arm.keys,
+      }.toList()..sort();
+      final results = <String, List<List<double>>>{};
+      for (final type in names) {
+        final columns = List.generate(5, (_) => <double>[]);
+        for (var j = 0; j < 4; j++) {
+          final rawValues = List.generate(5, (_) => <int>[]);
+          for (var i = 0; i < pairs; i++) {
+            int margin(String side, String arm) {
+              final run = runs[(i, side)]!;
+              return (run[arm]![type]?[j] ?? 0) - (run['control']![type]?[j] ?? 0);
+            }
+
+            final old = margin('L', 'div'), next = margin('R', 'div'), flutter = margin('R', 'flutter');
+            for (final (k, value) in [old, next, next - old, flutter, next - flutter].indexed) {
+              rawValues[k].add(value);
+            }
+          }
+          for (final (k, values) in rawValues.indexed) {
+            values.sort();
+            columns[k].add((values[(pairs - 1) ~/ 2] + values[pairs ~/ 2]) / (2 * n));
+          }
+        }
+        results[type] = columns;
+      }
+      yield {
+        'case': key,
+        'batch': batch,
+        'versions': revisions,
+        'pairs': pairs,
+        'discardedGC': exclusions[key],
+        'status': pairs < 5 ? '未验收' : '仅诊断',
+        'columns': ['old', 'new', 'newMinusOld', 'flutter', 'newMinusFlutter'],
+        'fields': ['mountedObjects', 'mountedBytes', 'liveObjects', 'liveBytes'],
+        'perNode': results,
+      };
+    }
+  }
+
   final _runs = <String, Map<(int, String), _Run>>{};
   final _versions = <String, String>{};
   final _configs = <String, String>{};
