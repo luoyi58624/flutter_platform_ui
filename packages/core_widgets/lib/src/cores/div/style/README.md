@@ -47,7 +47,7 @@
 
 ## Damage and inheritance
 
-1. `fieldSpecs` binds declaration read, resolved read, builder write and interpolation to inheritance, discreteness, layout and paint flags. `DamageRouter` intersects the change mask with layout and paint masks independently. Transform, transform origin, clip path and clip behavior also invalidate semantics and overflow hit bounds. The render host handles compositing, cursor, clipper listeners and content-specific updates.
+1. [TransitionField](../../../styles/style/transition.dart) 标明继承、布局和绘制；[FieldSpecs](../../style/field_spec.dart) 给每个字段提供声明读取、快照读写和插值。`DamageRouter` 分别检查布局与绘制位图。变换、变换原点和裁剪变化还会重算语义与溢出命中边界。合成、光标、裁剪监听和内容刷新由渲染宿主处理。
 2. [DamageRouter](damage.dart) combines the parent snapshot, changed inherited fields, variables and theme samples into one [InheritedDelta](inheritance/inheritable_node.dart). [SubtreeWalker.walkWithState](inheritance/subtree_walker.dart) visits the nearest inherited descendants, including logical edges across trees.
 3. `reresolveFromInheritance` stores the new parent **before** removing masked fields. A blocked field can stop there without losing the value to restore later. Fixed snapshots stop upstream changes completely.
 4. A variable-only delta with no variant variables patches the variable group. A mixed delta uses at most one complete target calculation per direct child. Forward only what actually changed. No global mask or frame-level deduplication suppresses reentrant changes.

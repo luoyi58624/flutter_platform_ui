@@ -6,9 +6,9 @@ final class StyleSpec {
   /// 编译当前层非空声明。
   StyleSpec(Style style) {
     StyleVariants.validateConfiguration(style);
-    // 逐行新建的声明也只走索引表，不为每个候选字段创建 MapEntry。
+    // 按枚举稳定顺序读取声明，不为每个候选字段构造元数据对象。
     for (final field in TransitionField.values) {
-      final value = FieldSpecs.of(field).declaration(style);
+      final value = field.declaration(style);
       if (value == null) continue;
       declarations.add((field, value));
     }
@@ -32,7 +32,7 @@ final class StyleSpec {
   void _apply(Style layer, ResolvedStyleBuilder builder) {
     builder.mergeVars(layer.vars);
     for (final (field, value) in declarations) {
-      FieldSpecs.of(field).write(builder, value);
+      field.write(builder, value);
     }
   }
 

@@ -2181,7 +2181,7 @@ void main() {
         );
         final result = StyleSpec.explicitInheritedMask(style).fields.toSet();
         expect(result, <TransitionField>{TransitionField.color});
-        expect(result.difference(FieldSpecs.inheritedFields), isEmpty, reason: '派生结果必须是 inheritedFields 子集');
+        expect(result.difference(inheritedFieldsMask.fields.toSet()), isEmpty, reason: '派生结果必须是 inheritedFields 子集');
       });
 
       test('设置全部继承字段 → 派生 == inheritedFields（同步护栏）', () {
@@ -2217,10 +2217,10 @@ void main() {
         final result = StyleSpec.explicitInheritedMask(style).fields.toSet();
         expect(
           result.length,
-          FieldSpecs.inheritedFields.length,
+          inheritedFieldsMask.fields.length,
           reason: '新增继承字段后须在此处可见：若 emitStyleFields 漏 emit 或 isInherited 标错，长度不符',
         );
-        expect(result.containsAll(FieldSpecs.inheritedFields), isTrue);
+        expect(result.containsAll(inheritedFieldsMask.fields), isTrue);
       });
 
       test('回归：曾被手写清单漏掉的继承字段都被收进', () {
@@ -3268,7 +3268,11 @@ void main() {
       required List<DivState> activeStates,
       List<DivState>? oldActiveStates,
     }) {
-      final oldCommitted = StyleEngin.evaluate(style: style, parent: null, state: stateWith(oldActiveStates ?? const []));
+      final oldCommitted = StyleEngin.evaluate(
+        style: style,
+        parent: null,
+        state: stateWith(oldActiveStates ?? const []),
+      );
       final driver = StyleAnimationDriver(onTick: () {});
       final result = CascadeTick.tick(
         style: style,

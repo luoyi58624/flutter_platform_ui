@@ -2060,13 +2060,12 @@ class RenderDiv extends RenderBox
     final state = _stateBits;
     Map<TransitionField, Object?>? pinValues;
     for (final (field, startValue) in startingValues) {
-      final spec = FieldSpecs.of(field);
-      if (spec.isDiscrete || (_keyframeRunner?.applies(field) ?? false)) continue;
+      if (field.isDiscrete || (_keyframeRunner?.applies(field) ?? false)) continue;
       final transition = CascadeTick.firstCoveringTransition(style: _style, state: state, field: field);
       if (transition == null || (transition.duration == Duration.zero && transition.delay == Duration.zero)) {
         continue;
       }
-      final targetValue = spec.read(_committedResolved);
+      final targetValue = field.read(_committedResolved);
       if (startValue == targetValue) continue;
       final animation = FieldAnimation(
         field: field,

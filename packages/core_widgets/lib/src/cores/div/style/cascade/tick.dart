@@ -43,8 +43,7 @@ class CascadeTick {
     if (groups.isEmpty) return .empty;
     var changed = FieldMask.empty;
     for (final field in groups.fields) {
-      final spec = FieldSpecs.of(field);
-      if (!_valuesEqual(spec.read(old), spec.read(target))) changed = .setBit(changed, field.index);
+      if (!_valuesEqual(field.read(old), field.read(target))) changed = .setBit(changed, field.index);
     }
     return changed;
   }
@@ -105,10 +104,8 @@ class CascadeTick {
     final transitions = hasForce ? const <Transition>[] : _effectiveTransitions(style: style, state: state);
 
     for (final field in iterMask.fields) {
-      final spec = FieldSpecs.of(field);
-
-      final currentVal = spec.read(oldCommitted);
-      final targetVal = spec.read(newTarget);
+      final currentVal = field.read(oldCommitted);
+      final targetVal = field.read(newTarget);
 
       if (_valuesEqual(currentVal, targetVal)) {
         driver?.cancelAnimation(field);
@@ -124,7 +121,7 @@ class CascadeTick {
       }
       final runningAnim = driver?.animationOf(field);
       if (runningAnim != null && _valuesEqual(runningAnim.to, targetVal)) {
-        spec.write(builder ??= ResolvedStyleBuilder.fromExisting(newTarget), currentVal);
+        field.write(builder ??= ResolvedStyleBuilder.fromExisting(newTarget), currentVal);
         continue;
       }
 
@@ -135,7 +132,7 @@ class CascadeTick {
           : transition != null && (transition.duration != Duration.zero || transition.delay != Duration.zero);
 
       // 不能在仅声明时序、没有可播放差异时创建驱动。
-      final active = shouldAnimate && !spec.isDiscrete ? (driver ??= createDriver?.call()) : null;
+      final active = shouldAnimate && !field.isDiscrete ? (driver ??= createDriver?.call()) : null;
       if (active != null) {
         // 启动动画 → committed 通常保持旧声明；仅 auto 长度必须钉在快照后的
         // t=0 值，避免 builder 已带入其他新样式时重新按 auto 布局而跳帧。
@@ -151,7 +148,7 @@ class CascadeTick {
         active.startAnimation(animation);
         final pinsAutoLengthSnapshot =
             currentVal == null && (field == TransitionField.width || field == TransitionField.height);
-        spec.write(
+        field.write(
           builder ??= ResolvedStyleBuilder.fromExisting(newTarget),
           pinsAutoLengthSnapshot ? animation.currentValue() : currentVal,
         );
@@ -176,13 +173,10 @@ class CascadeTick {
   }) {
     ResolvedStyleBuilder? builder;
     var changed = FieldMask.empty;
-    for (final entry in fieldValues.entries) {
-      final spec = FieldSpecs.of(entry.key);
-      final old = spec.read(oldCommitted);
-      if (_valuesEqual(old, entry.value)) continue;
-      builder ??= ResolvedStyleBuilder.fromExisting(oldCommitted);
-      spec.write(builder, entry.value);
-      changed = FieldMask.setBit(changed, entry.key.index);
+    for (final MapEntry(key: field, :value) in fieldValues.entries) {
+      if (_valuesEqual(field.read(oldCommitted), value)) continue;
+      field.write(builder ??= ResolvedStyleBuilder.fromExisting(oldCommitted), value);
+      changed = .setBit(changed, field.index);
     }
     if (builder == null) return (oldCommitted, changed);
     return (builder.build(), changed);

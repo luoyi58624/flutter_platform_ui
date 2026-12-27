@@ -12,52 +12,16 @@ import '../../styles/style/style.dart';
 import 'bit_mask.dart';
 import 'builder.dart';
 
-/// 从已提交样式读取字段。
-typedef FieldReader = Object? Function(ResolvedStyle style);
-
-/// 写字段到 builder（cascade 内部用）。
-typedef FieldWriter = void Function(ResolvedStyleBuilder builder, Object? value);
-
 /// 字段插值器。约定：每个 lerper 自行处理 null 视觉端点；isDiscrete 强制 step。
 typedef FieldLerper = Object? Function(Object? from, Object? to, double t);
 
-/// 单个可动画字段的完整元数据。
-///
-/// 集中字段行为；字段 ID 与分组由其所在元数据表确定。
-/// cascade / 动画 / damage 路由都查同一张表，避免多处 switch。
-typedef FieldSpec = ({
-  /// 从声明样式读取原值，和解析后的读取共用字段表。
-  Object? Function(Style) declaration,
-
-  /// 读当前值。
-  FieldReader read,
-
-  /// 写到 builder。
-  FieldWriter write,
-
-  /// 插值函数。
-  FieldLerper lerp,
-
-  /// 变化是否需要重新布局，和继承属性独立。
-  bool affectsLayout,
-
-  /// 变化是否需要重新绘制，和布局属性独立。
-  bool affectsPaint,
-
-  /// 是否向后代传播，与排版、绘制分组无关。
-  bool isInherited,
-
-  /// 是否离散字段（枚举/bool/字符串等不能 lerp）。
-  bool isDiscrete,
-});
-
-/// 字段插值器；字段表按函数引用登记，cascade 与动画共用。
+/// 动画用的字段插值器；声明求值不需要构造或遍历插值表。
 abstract final class FieldLerp {
   // ============================================================================
   // lerp helpers
   // ============================================================================
 
-  // 静态方法供字段表按引用登记；统一 identity 早退、类型转换和原插值器的 null 规则。
+  // 不同字段共享插值器，统一 identity 早退、类型转换和原插值器的 null 规则。
   @pragma('vm:prefer-inline')
   static Object? _typed<T>(T? Function(T?, T?, double) lerp, Object? from, Object? to, double t) =>
       identical(from, to) ? from : lerp(from as T?, to as T?, t);
@@ -86,15 +50,9 @@ abstract final class FieldLerp {
   /// outlineOffset。
   static Object? doubleZero(Object? from, Object? to, double t) => _numeric(from, to, t, 0);
 
-  /// opacity 字段插值。
-  static Object? opacity(Object? from, Object? to, double t) => _numeric(from, to, t, 1);
-
-  /// 尺寸 factor 字段插值。
-  ///
-  /// Div 的 auto 轴默认 hug 自然盒，几何上等价 factor=1；因此
-  /// widthFactor / heightFactor 的单侧 null 用 1.0 替换后线性插值，变体进入
-  /// 与退出都不会在 null 端瞬跳。
-  static Object? factor(Object? from, Object? to, double t) => opacity(from, to, t);
+  /// 不透明度默认 1；自然尺寸轴的 factor 缺省也表示 1 倍。
+  /// 两者单侧为 null 时都从 1 平滑过渡，结束时仍恢复真实目标。
+  static Object? doubleOne(Object? from, Object? to, double t) => _numeric(from, to, t, 1);
 
   /// EdgeInsetsGeometry 字段插值（padding / margin）。
   static Object? edgeInsets(Object? from, Object? to, double t) => _typed(EdgeInsetsGeometry.lerp, from, to, t);
@@ -170,8 +128,177 @@ abstract final class FieldLerp {
   }
 }
 
-/// 字段元数据表与查询；cascade、动画和 damage 路由都从这里取字段规则。
-abstract final class FieldSpecs {
+/// 字段本身就是规则的入口。读写、插值使用穷尽匹配，继承与刷新属性随枚举值声明。
+/// 直接访问声明和结果，不在首挂创建三组映射、索引表和每个字段的读写闭包。
+extension FieldSpecs on TransitionField {
+  /// 读取原始声明，null 不参与覆盖，'auto' 仍然是一项声明。
+  Object? declaration(Style s) => switch (this) {
+    .color => s.color,
+    .fontSize => s.fontSize,
+    .fontWeight => s.fontWeight,
+    .fontStyle => s.fontStyle,
+    .fontFamily => s.fontFamily,
+    .lineHeight => s.lineHeight,
+    .letterSpacing => s.letterSpacing,
+    .wordSpacing => s.wordSpacing,
+    .textAlign => s.textAlign,
+    .textShadow => s.textShadow,
+    .textDecorationLine => s.textDecorationLine,
+    .textDecorationColor => s.textDecorationColor,
+    .textDecorationStyle => s.textDecorationStyle,
+    .textDecorationThickness => s.textDecorationThickness,
+    .fontFamilyFallback => s.fontFamilyFallback,
+    .fontFeatureSettings => s.fontFeatureSettings,
+    .textBackgroundColor => s.textBackgroundColor,
+    .softWrap => s.softWrap,
+    .textOverflow => s.textOverflow,
+    .maxLines => s.maxLines,
+    .fontVariationSettings => s.fontVariationSettings,
+    .direction => s.direction,
+    .cursor => s.cursor,
+    .pointerEvents => s.pointerEvents,
+    .iconSize => s.iconSize,
+    .iconColor => s.iconColor,
+    .width => s.width,
+    .height => s.height,
+    .widthFactor => s.widthFactor,
+    .heightFactor => s.heightFactor,
+    .bgColor => s.bgColor,
+    .padding => s.padding,
+    .margin => s.margin,
+    .alignment => s.alignment,
+    .border => s.border,
+    .borderRadius => s.borderRadius,
+    .clipPath => s.clipPath,
+    .boxShadow => s.boxShadow,
+    .minWidth => s.minWidth,
+    .maxWidth => s.maxWidth,
+    .minHeight => s.minHeight,
+    .maxHeight => s.maxHeight,
+    .opacity => s.opacity,
+    .transform => s.transform,
+    .transformOrigin => s.transformOrigin,
+    .clipBehavior => s.clipBehavior,
+    .gradient => s.gradient,
+    .backgroundImage => s.backgroundImage,
+    .outline => s.outline,
+    .aspectRatio => s.aspectRatio,
+    .filter => s.filter,
+    .backdropFilter => s.backdropFilter,
+  };
+
+  /// 比较当前帧、动画取端点和继承传播都读取同一处结果。
+  Object? read(ResolvedStyle s) => switch (this) {
+    .color => s.textStyle.color,
+    .fontSize => s.textStyle.fontSize,
+    .fontWeight => s.textStyle.fontWeight,
+    .fontStyle => s.textStyle.fontStyle,
+    .fontFamily => s.textStyle.fontFamily,
+    .lineHeight => s.textStyle.height,
+    .letterSpacing => s.textStyle.letterSpacing,
+    .wordSpacing => s.textStyle.wordSpacing,
+    .textAlign => s.textAlign,
+    .textShadow => s.textStyle.shadows,
+    .textDecorationLine => s.textDecorationLine,
+    .textDecorationColor => s.textStyle.decorationColor,
+    .textDecorationStyle => s.textStyle.decorationStyle,
+    .textDecorationThickness => s.textStyle.decorationThickness,
+    .fontFamilyFallback => s.textStyle.fontFamilyFallback,
+    .fontFeatureSettings => s.textStyle.fontFeatures,
+    .textBackgroundColor => s.textBackgroundColor,
+    .softWrap => s.softWrap,
+    .textOverflow => s.textOverflow,
+    .maxLines => s.maxLines,
+    .fontVariationSettings => s.textStyle.fontVariations,
+    .direction => s.inheritedBox.direction,
+    .cursor => s.inheritedBox.cursor,
+    .pointerEvents => s.inheritedBox.pointerEvents,
+    .iconSize => s.inheritedBox.iconSize,
+    .iconColor => s.inheritedBox.iconColor,
+    .width => s.box.width,
+    .height => s.box.height,
+    .widthFactor => s.box.widthFactor,
+    .heightFactor => s.box.heightFactor,
+    .bgColor => s.box.bgColor,
+    .padding => s.box.padding,
+    .margin => s.box.margin,
+    .alignment => s.box.alignment,
+    .border => s.box.border,
+    .borderRadius => s.box.borderRadius,
+    .clipPath => s.box.clipPath,
+    .boxShadow => s.box.boxShadow,
+    .minWidth => s.box.minWidth,
+    .maxWidth => s.box.maxWidth,
+    .minHeight => s.box.minHeight,
+    .maxHeight => s.box.maxHeight,
+    .opacity => s.box.opacity,
+    .transform => s.box.transform,
+    .transformOrigin => s.box.transformOrigin,
+    .clipBehavior => s.box.clipBehavior,
+    .gradient => s.box.gradient,
+    .backgroundImage => s.box.backgroundImage,
+    .outline => s.box.outline,
+    .aspectRatio => s.box.aspectRatio,
+    .filter => s.box.filter,
+    .backdropFilter => s.box.backdropFilter,
+  };
+
+  /// 写当前层声明或动画采样，长度在这里规范化；未写入的分组不分配缓冲区。
+  void write(ResolvedStyleBuilder b, Object? v) => switch (this) {
+    .color => b.text.color = v as Color?,
+    .fontSize => b.text.fontSize = _parseDouble(v),
+    .fontWeight => b.text.fontWeight = v as FontWeight?,
+    .fontStyle => b.text.fontStyle = v as FontStyle?,
+    .fontFamily => b.text.fontFamily = v as String?,
+    .lineHeight => b.text.height = _parseDouble(v),
+    .letterSpacing => b.text.letterSpacing = _parseDouble(v),
+    .wordSpacing => b.text.wordSpacing = _parseDouble(v),
+    .textAlign => b.textAlign = v as TextAlign?,
+    .textShadow => b.text.shadows = v as List<Shadow>?,
+    .textDecorationLine => b.textDecorationLine = v as TextDecoration?,
+    .textDecorationColor => b.text.decorationColor = v as Color?,
+    .textDecorationStyle => b.text.decorationStyle = v as TextDecorationStyle?,
+    .textDecorationThickness => b.text.decorationThickness = _parseDouble(v),
+    .fontFamilyFallback => b.text.fontFamilyFallback = v as List<String>?,
+    .fontFeatureSettings => b.text.fontFeatures = v as List<FontFeature>?,
+    .textBackgroundColor => b.textBackgroundColor = v as Color?,
+    .softWrap => b.softWrap = v as bool?,
+    .textOverflow => b.textOverflow = v as TextOverflow?,
+    .maxLines => b.maxLines = _parseInt(v),
+    .fontVariationSettings => b.text.fontVariations = v as List<FontVariation>?,
+    .direction => b.inheritedBox.direction = v as TextDirection?,
+    .cursor => b.inheritedBox.cursor = v as MouseCursor?,
+    .pointerEvents => b.inheritedBox.pointerEvents = v as PointerEvents?,
+    .iconSize => b.inheritedBox.iconSize = _parseDouble(v),
+    .iconColor => b.inheritedBox.iconColor = v as Color?,
+    .width => b.box.width = Dimension.parse(v),
+    .height => b.box.height = Dimension.parse(v),
+    .widthFactor => b.box.widthFactor = _parseDouble(v),
+    .heightFactor => b.box.heightFactor = _parseDouble(v),
+    .bgColor => b.box.bgColor = v as Color?,
+    .padding => b.box.padding = v as EdgeInsetsGeometry?,
+    .margin => b.box.margin = v as EdgeInsetsGeometry?,
+    .alignment => b.box.alignment = v as AlignmentGeometry?,
+    .border => b.box.border = v as Border?,
+    .borderRadius => b.box.borderRadius = v as BorderRadiusGeometry?,
+    .clipPath => b.box.clipPath = v as CustomClipper<Path>?,
+    .boxShadow => b.box.boxShadow = v as List<flutter.BoxShadow>?,
+    .minWidth => b.box.minWidth = Dimension.parse(v),
+    .maxWidth => b.box.maxWidth = Dimension.parse(v),
+    .minHeight => b.box.minHeight = Dimension.parse(v),
+    .maxHeight => b.box.maxHeight = Dimension.parse(v),
+    .opacity => b.box.opacity = _parseDouble(v),
+    .transform => b.box.transform = v as Transform?,
+    .transformOrigin => b.box.transformOrigin = v as AlignmentGeometry?,
+    .clipBehavior => b.box.clipBehavior = v as Clip?,
+    .gradient => b.box.gradient = v as Gradient?,
+    .backgroundImage => b.box.backgroundImage = v as DecorationImage?,
+    .outline => b.box.outline = v as Outline?,
+    .aspectRatio => b.box.aspectRatio = _parseDouble(v),
+    .filter => b.box.filter = v as Filter?,
+    .backdropFilter => b.box.backdropFilter = v as Filter?,
+  };
+
   static double? _parseDouble(Object? v) {
     if (v == null) return null;
     if (v is num) return v.toDouble();
@@ -186,454 +313,48 @@ abstract final class FieldSpecs {
     return null;
   }
 
-  // 字段表只在库初始化时构建，级联与动画复用同一组读写函数。
-  static FieldSpec _field(
-    Object? Function(Style) declaration,
-    FieldReader read,
-    FieldWriter write,
-    FieldLerper lerp, {
-    bool layout = false,
-    bool paint = false,
-    bool inherited = false,
-    bool discrete = false,
-  }) => (
-    declaration: declaration,
-    read: read,
-    write: write,
-    lerp: lerp,
-    affectsLayout: layout,
-    affectsPaint: paint,
-    isInherited: inherited,
-    isDiscrete: discrete,
-  );
-
-  static final _textSpecs = <TransitionField, FieldSpec>{
-    TransitionField.color: _field(
-      (s) => s.color,
-      (s) => s.textStyle.color,
-      (b, v) => b.text.color = v as Color?,
-      FieldLerp.color,
-      paint: true,
-      inherited: true,
-    ),
-    TransitionField.fontSize: _field(
-      (s) => s.fontSize,
-      (s) => s.textStyle.fontSize,
-      (b, v) => b.text.fontSize = _parseDouble(v),
-      FieldLerp.doubleValue,
-      layout: true,
-      inherited: true,
-    ),
-    TransitionField.fontWeight: _field(
-      (s) => s.fontWeight,
-      (s) => s.textStyle.fontWeight,
-      (b, v) => b.text.fontWeight = v as FontWeight?,
-      FieldLerp.fontWeight,
-      layout: true,
-      inherited: true,
-    ),
-    TransitionField.fontStyle: _field(
-      (s) => s.fontStyle,
-      (s) => s.textStyle.fontStyle,
-      (b, v) => b.text.fontStyle = v as FontStyle?,
-      FieldLerp.step,
-      layout: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.fontFamily: _field(
-      (s) => s.fontFamily,
-      (s) => s.textStyle.fontFamily,
-      (b, v) => b.text.fontFamily = v as String?,
-      FieldLerp.step,
-      layout: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.fontFamilyFallback: _field(
-      (s) => s.fontFamilyFallback,
-      (s) => s.textStyle.fontFamilyFallback,
-      (b, v) => b.text.fontFamilyFallback = v as List<String>?,
-      FieldLerp.step,
-      layout: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.lineHeight: _field(
-      (s) => s.lineHeight,
-      (s) => s.textStyle.height,
-      (b, v) => b.text.height = _parseDouble(v),
-      FieldLerp.doubleValue,
-      layout: true,
-      inherited: true,
-    ),
-    TransitionField.letterSpacing: _field(
-      (s) => s.letterSpacing,
-      (s) => s.textStyle.letterSpacing,
-      (b, v) => b.text.letterSpacing = _parseDouble(v),
-      FieldLerp.doubleZero,
-      layout: true,
-      inherited: true,
-    ),
-    TransitionField.wordSpacing: _field(
-      (s) => s.wordSpacing,
-      (s) => s.textStyle.wordSpacing,
-      (b, v) => b.text.wordSpacing = _parseDouble(v),
-      FieldLerp.doubleZero,
-      layout: true,
-      inherited: true,
-    ),
-    TransitionField.fontFeatureSettings: _field(
-      (s) => s.fontFeatureSettings,
-      (s) => s.textStyle.fontFeatures,
-      (b, v) => b.text.fontFeatures = v as List<FontFeature>?,
-      FieldLerp.step,
-      layout: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.fontVariationSettings: _field(
-      (s) => s.fontVariationSettings,
-      (s) => s.textStyle.fontVariations,
-      (b, v) => b.text.fontVariations = v as List<FontVariation>?,
-      FieldLerp.step,
-      layout: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.textAlign: _field(
-      (s) => s.textAlign,
-      (s) => s.textAlign,
-      (b, v) => b.textAlign = v as TextAlign?,
-      FieldLerp.step,
-      layout: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.textShadow: _field(
-      (s) => s.textShadow,
-      (s) => s.textStyle.shadows,
-      (b, v) => b.text.shadows = v as List<Shadow>?,
-      FieldLerp.shadows,
-      paint: true,
-      inherited: true,
-    ),
-    TransitionField.textDecorationLine: _field(
-      (s) => s.textDecorationLine,
-      (s) => s.textDecorationLine,
-      (b, v) => b.textDecorationLine = v as TextDecoration?,
-      FieldLerp.step,
-      paint: true,
-      discrete: true,
-    ),
-    TransitionField.textDecorationColor: _field(
-      (s) => s.textDecorationColor,
-      (s) => s.textStyle.decorationColor,
-      (b, v) => b.text.decorationColor = v as Color?,
-      FieldLerp.color,
-      paint: true,
-      inherited: true,
-    ),
-    TransitionField.textDecorationStyle: _field(
-      (s) => s.textDecorationStyle,
-      (s) => s.textStyle.decorationStyle,
-      (b, v) => b.text.decorationStyle = v as TextDecorationStyle?,
-      FieldLerp.step,
-      paint: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.textDecorationThickness: _field(
-      (s) => s.textDecorationThickness,
-      (s) => s.textStyle.decorationThickness,
-      (b, v) => b.text.decorationThickness = _parseDouble(v),
-      FieldLerp.doubleValue,
-      paint: true,
-      inherited: true,
-    ),
-    TransitionField.textBackgroundColor: _field(
-      (s) => s.textBackgroundColor,
-      (s) => s.textBackgroundColor,
-      (b, v) => b.textBackgroundColor = v as Color?,
-      FieldLerp.color,
-      paint: true,
-    ),
-    TransitionField.softWrap: _field(
-      (s) => s.softWrap,
-      (s) => s.softWrap,
-      (b, v) => b.softWrap = v as bool?,
-      FieldLerp.step,
-      layout: true,
-      discrete: true,
-    ),
-    TransitionField.textOverflow: _field(
-      (s) => s.textOverflow,
-      (s) => s.textOverflow,
-      (b, v) => b.textOverflow = v as TextOverflow?,
-      FieldLerp.step,
-      layout: true,
-      paint: true,
-      discrete: true,
-    ),
-    TransitionField.maxLines: _field(
-      (s) => s.maxLines,
-      (s) => s.maxLines,
-      (b, v) => b.maxLines = _parseInt(v),
-      FieldLerp.step,
-      layout: true,
-      discrete: true,
-    ),
+  /// 只有动画路径需要取得插值函数。离散性直接由 step 决定。
+  FieldLerper get lerp => switch (this) {
+    .color || .textDecorationColor || .textBackgroundColor || .iconColor || .bgColor => FieldLerp.color,
+    .fontSize || .lineHeight || .textDecorationThickness || .iconSize || .aspectRatio => FieldLerp.doubleValue,
+    .fontWeight => FieldLerp.fontWeight,
+    .fontStyle ||
+    .fontFamily ||
+    .textAlign ||
+    .textDecorationLine ||
+    .textDecorationStyle ||
+    .fontFamilyFallback ||
+    .fontFeatureSettings ||
+    .softWrap ||
+    .textOverflow ||
+    .maxLines ||
+    .fontVariationSettings ||
+    .direction ||
+    .cursor ||
+    .pointerEvents ||
+    .clipPath ||
+    .clipBehavior ||
+    .backgroundImage => FieldLerp.step,
+    .letterSpacing || .wordSpacing => FieldLerp.doubleZero,
+    .textShadow => FieldLerp.shadows,
+    .width || .height || .minWidth || .maxWidth || .minHeight || .maxHeight => FieldLerp.length,
+    .widthFactor || .heightFactor || .opacity => FieldLerp.doubleOne,
+    .padding || .margin => FieldLerp.edgeInsets,
+    .alignment || .transformOrigin => FieldLerp.alignment,
+    .border => FieldLerp.border,
+    .borderRadius => FieldLerp.borderRadius,
+    .boxShadow => FieldLerp.boxShadows,
+    .transform => FieldLerp.transform,
+    .gradient => FieldLerp.gradient,
+    .outline => FieldLerp.outline,
+    .filter || .backdropFilter => FieldLerp.filter,
   };
 
-  static final _inheritedBoxSpecs = <TransitionField, FieldSpec>{
-    TransitionField.direction: _field(
-      (s) => s.direction,
-      (s) => s.inheritedBox.direction,
-      (b, v) => b.inheritedBox.direction = v as TextDirection?,
-      FieldLerp.step,
-      layout: true,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.cursor: _field(
-      (s) => s.cursor,
-      (s) => s.inheritedBox.cursor,
-      (b, v) => b.inheritedBox.cursor = v as MouseCursor?,
-      FieldLerp.step,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.pointerEvents: _field(
-      (s) => s.pointerEvents,
-      (s) => s.inheritedBox.pointerEvents,
-      (b, v) => b.inheritedBox.pointerEvents = v as PointerEvents?,
-      FieldLerp.step,
-      inherited: true,
-      discrete: true,
-    ),
-    TransitionField.iconSize: _field(
-      (s) => s.iconSize,
-      (s) => s.inheritedBox.iconSize,
-      (b, v) => b.inheritedBox.iconSize = _parseDouble(v),
-      FieldLerp.doubleValue,
-      layout: true,
-      inherited: true,
-    ),
-    TransitionField.iconColor: _field(
-      (s) => s.iconColor,
-      (s) => s.inheritedBox.iconColor,
-      (b, v) => b.inheritedBox.iconColor = v as Color?,
-      FieldLerp.color,
-      paint: true,
-      inherited: true,
-    ),
-  };
+  /// 离散字段不启动插值动画。
+  bool get isDiscrete => lerp == FieldLerp.step;
 
-  static final _boxSpecs = <TransitionField, FieldSpec>{
-    TransitionField.width: _field(
-      (s) => s.width,
-      (s) => s.box.width,
-      (b, v) => b.box.width = Dimension.parse(v),
-      FieldLerp.length,
-      layout: true,
-    ),
-    TransitionField.height: _field(
-      (s) => s.height,
-      (s) => s.box.height,
-      (b, v) => b.box.height = Dimension.parse(v),
-      FieldLerp.length,
-      layout: true,
-    ),
-    TransitionField.widthFactor: _field(
-      (s) => s.widthFactor,
-      (s) => s.box.widthFactor,
-      (b, v) => b.box.widthFactor = _parseDouble(v),
-      FieldLerp.factor,
-      layout: true,
-    ),
-    TransitionField.heightFactor: _field(
-      (s) => s.heightFactor,
-      (s) => s.box.heightFactor,
-      (b, v) => b.box.heightFactor = _parseDouble(v),
-      FieldLerp.factor,
-      layout: true,
-    ),
-    TransitionField.bgColor: _field(
-      (s) => s.bgColor,
-      (s) => s.box.bgColor,
-      (b, v) => b.box.bgColor = v as Color?,
-      FieldLerp.color,
-      paint: true,
-    ),
-    TransitionField.padding: _field(
-      (s) => s.padding,
-      (s) => s.box.padding,
-      (b, v) => b.box.padding = v as EdgeInsetsGeometry?,
-      FieldLerp.edgeInsets,
-      layout: true,
-    ),
-    TransitionField.margin: _field(
-      (s) => s.margin,
-      (s) => s.box.margin,
-      (b, v) => b.box.margin = v as EdgeInsetsGeometry?,
-      FieldLerp.edgeInsets,
-      layout: true,
-    ),
-    TransitionField.alignment: _field(
-      (s) => s.alignment,
-      (s) => s.box.alignment,
-      (b, v) => b.box.alignment = v as AlignmentGeometry?,
-      FieldLerp.alignment,
-      layout: true,
-    ),
-    TransitionField.border: _field(
-      (s) => s.border,
-      (s) => s.box.border,
-      (b, v) => b.box.border = v as Border?,
-      FieldLerp.border,
-      paint: true,
-    ),
-    TransitionField.borderRadius: _field(
-      (s) => s.borderRadius,
-      (s) => s.box.borderRadius,
-      (b, v) => b.box.borderRadius = v as BorderRadiusGeometry?,
-      FieldLerp.borderRadius,
-      paint: true,
-    ),
-    TransitionField.clipPath: _field(
-      (s) => s.clipPath,
-      (s) => s.box.clipPath,
-      (b, v) => b.box.clipPath = v as CustomClipper<Path>?,
-      FieldLerp.step,
-      paint: true,
-      discrete: true,
-    ),
-    TransitionField.boxShadow: _field(
-      (s) => s.boxShadow,
-      (s) => s.box.boxShadow,
-      (b, v) => b.box.boxShadow = v as List<flutter.BoxShadow>?,
-      FieldLerp.boxShadows,
-      paint: true,
-    ),
-    TransitionField.minWidth: _field(
-      (s) => s.minWidth,
-      (s) => s.box.minWidth,
-      (b, v) => b.box.minWidth = Dimension.parse(v),
-      FieldLerp.length,
-      layout: true,
-    ),
-    TransitionField.maxWidth: _field(
-      (s) => s.maxWidth,
-      (s) => s.box.maxWidth,
-      (b, v) => b.box.maxWidth = Dimension.parse(v),
-      FieldLerp.length,
-      layout: true,
-    ),
-    TransitionField.minHeight: _field(
-      (s) => s.minHeight,
-      (s) => s.box.minHeight,
-      (b, v) => b.box.minHeight = Dimension.parse(v),
-      FieldLerp.length,
-      layout: true,
-    ),
-    TransitionField.maxHeight: _field(
-      (s) => s.maxHeight,
-      (s) => s.box.maxHeight,
-      (b, v) => b.box.maxHeight = Dimension.parse(v),
-      FieldLerp.length,
-      layout: true,
-    ),
-    TransitionField.opacity: _field(
-      (s) => s.opacity,
-      (s) => s.box.opacity,
-      (b, v) => b.box.opacity = _parseDouble(v),
-      FieldLerp.opacity,
-      paint: true,
-    ),
-    TransitionField.transform: _field(
-      (s) => s.transform,
-      (s) => s.box.transform,
-      (b, v) => b.box.transform = v as Transform?,
-      FieldLerp.transform,
-      paint: true,
-    ),
-    TransitionField.transformOrigin: _field(
-      (s) => s.transformOrigin,
-      (s) => s.box.transformOrigin,
-      (b, v) => b.box.transformOrigin = v as AlignmentGeometry?,
-      FieldLerp.alignment,
-      paint: true,
-    ),
-    TransitionField.clipBehavior: _field(
-      (s) => s.clipBehavior,
-      (s) => s.box.clipBehavior,
-      (b, v) => b.box.clipBehavior = v as Clip?,
-      FieldLerp.step,
-      paint: true,
-      discrete: true,
-    ),
-    TransitionField.gradient: _field(
-      (s) => s.gradient,
-      (s) => s.box.gradient,
-      (b, v) => b.box.gradient = v as Gradient?,
-      FieldLerp.gradient,
-      paint: true,
-    ),
-    TransitionField.backgroundImage: _field(
-      (s) => s.backgroundImage,
-      (s) => s.box.backgroundImage,
-      (b, v) => b.box.backgroundImage = v as DecorationImage?,
-      FieldLerp.step,
-      paint: true,
-      discrete: true,
-    ),
-    TransitionField.outline: _field(
-      (s) => s.outline,
-      (s) => s.box.outline,
-      (b, v) => b.box.outline = v as Outline?,
-      FieldLerp.outline,
-      paint: true,
-    ),
-    TransitionField.aspectRatio: _field(
-      (s) => s.aspectRatio,
-      (s) => s.box.aspectRatio,
-      (b, v) => b.box.aspectRatio = _parseDouble(v),
-      FieldLerp.doubleValue,
-      layout: true,
-    ),
-    TransitionField.filter: _field(
-      (s) => s.filter,
-      (s) => s.box.filter,
-      (b, v) => b.box.filter = v as Filter?,
-      FieldLerp.filter,
-      paint: true,
-    ),
-    TransitionField.backdropFilter: _field(
-      (s) => s.backdropFilter,
-      (s) => s.box.backdropFilter,
-      (b, v) => b.box.backdropFilter = v as Filter?,
-      FieldLerp.filter,
-      paint: true,
-    ),
-  };
-
-  /// 初始化时保证每个枚举值都有元数据，级联和动画按索引直接读取。
-  static final _byIndex = [for (final field in TransitionField.values) fieldSpecs[field]!];
-
-  /// 查找字段的读写、插值和更新规则。
-  @pragma('vm:prefer-inline')
-  static FieldSpec of(TransitionField field) => _byIndex[field.index];
-
-  /// 所有继承字段的集合（isInherited = true）。
-  static Set<TransitionField> get inheritedFields => inheritedFieldsMask.fields.toSet();
-
-  static FieldMask _maskWhere(bool Function(FieldSpec) predicate) {
-    var m = FieldMask.empty;
-    for (final entry in fieldSpecs.entries) {
-      if (predicate(entry.value)) m = FieldMask.setBit(m, entry.key.index);
-    }
-    return m;
-  }
+  static FieldMask _maskWhere(bool Function(TransitionField) predicate) =>
+      maskOf(TransitionField.values.where(predicate));
 
   /// 无效的自然尺寸倍数视为未声明。
   static double? validFactor(double? value) {
@@ -647,19 +368,14 @@ abstract final class FieldSpecs {
       fields.fold(FieldMask.empty, (mask, field) => FieldMask.setBit(mask, field.index));
 }
 
-/// 全部字段的声明、解析读写、插值与损伤规则。
-final fieldSpecs = <TransitionField, FieldSpec>{
-  ...FieldSpecs._textSpecs,
-  ...FieldSpecs._inheritedBoxSpecs,
-  ...FieldSpecs._boxSpecs,
-};
+/// 与 [TransitionField] 的三组枚举同序，按组首字段划界，不依赖位图的分段位置。
+final FieldMask textGroupMask = FieldSpecs._maskWhere((f) => f.index < TransitionField.direction.index);
+final FieldMask inheritedBoxGroupMask = FieldSpecs._maskWhere(
+  (f) => f.index >= TransitionField.direction.index && f.index < TransitionField.width.index,
+);
+final FieldMask boxGroupMask = FieldSpecs._maskWhere((f) => f.index >= TransitionField.width.index);
 
-/// 组字段位图 —— bit i 置 1 ⇔ `TransitionField.values[i]` 属于该组。
-final FieldMask textGroupMask = FieldSpecs.maskOf(FieldSpecs._textSpecs.keys);
-final FieldMask inheritedBoxGroupMask = FieldSpecs.maskOf(FieldSpecs._inheritedBoxSpecs.keys);
-final FieldMask boxGroupMask = FieldSpecs.maskOf(FieldSpecs._boxSpecs.keys);
-
-/// 所有继承字段（`FieldSpec.isInherited = true`）的位图。
+/// 所有继承字段（`TransitionField.isInherited = true`）的位图。
 final FieldMask inheritedFieldsMask = FieldSpecs._maskWhere((s) => s.isInherited);
 
 /// 所有影响布局的字段位图。

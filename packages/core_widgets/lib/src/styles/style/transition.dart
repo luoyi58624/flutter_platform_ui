@@ -5,171 +5,186 @@ enum TransitionField {
   // ===== Group: 常用文本样式 =====
 
   /// 文本色。
-  color,
+  color(isInherited: true, affectsPaint: true),
 
   /// 字号。
-  fontSize,
+  fontSize(isInherited: true, affectsLayout: true),
 
   /// 字重。
-  fontWeight,
+  fontWeight(isInherited: true, affectsLayout: true),
 
   /// 字形（斜体）。
-  fontStyle,
+  fontStyle(isInherited: true, affectsLayout: true),
 
   /// 字体族。
-  fontFamily,
+  fontFamily(isInherited: true, affectsLayout: true),
 
   /// 行高（[TextStyle.height] 倍数）。
-  lineHeight,
+  lineHeight(isInherited: true, affectsLayout: true),
 
   /// 字符间距。
-  letterSpacing,
+  letterSpacing(isInherited: true, affectsLayout: true),
 
   /// 单词间距。
-  wordSpacing,
+  wordSpacing(isInherited: true, affectsLayout: true),
 
   /// 文本对齐。
-  textAlign,
+  textAlign(isInherited: true, affectsLayout: true),
 
   /// 文本阴影列表。
-  textShadow,
+  textShadow(isInherited: true, affectsPaint: true),
 
   /// 文本装饰（下划线 / 中划线 等）。
-  textDecorationLine,
+  textDecorationLine(affectsPaint: true),
 
   /// 装饰线颜色（独立于文字色）。
-  textDecorationColor,
+  textDecorationColor(isInherited: true, affectsPaint: true),
 
   /// 装饰线样式（实线/虚线/波浪线等）。
-  textDecorationStyle,
+  textDecorationStyle(isInherited: true, affectsPaint: true),
 
   /// 装饰线粗细（相对 fontSize 的倍数）。
-  textDecorationThickness,
+  textDecorationThickness(isInherited: true, affectsPaint: true),
 
   /// 字体回退族列表（fontFamily 失败时按序尝试）。
-  fontFamilyFallback,
+  fontFamilyFallback(isInherited: true, affectsLayout: true),
 
   /// OpenType 字体特性（`tnum`/`liga`/`smcp` 等）。
-  fontFeatureSettings,
+  fontFeatureSettings(isInherited: true, affectsLayout: true),
 
   /// 文本背景色（vs `bgColor` 是节点背景）。
-  textBackgroundColor,
+  textBackgroundColor(affectsPaint: true),
 
   /// 是否允许软换行。
-  softWrap,
+  softWrap(affectsLayout: true),
 
   /// 文本溢出策略。
-  textOverflow,
+  textOverflow(affectsLayout: true, affectsPaint: true),
 
   /// 最大行数。
-  maxLines,
+  maxLines(affectsLayout: true),
 
   /// Variable Font 的可变轴（`wght` / `wdth` 等）。继承字段。
-  fontVariationSettings,
+  fontVariationSettings(isInherited: true, affectsLayout: true),
 
   // ===== Group: InheritedBox (5) =====
 
   /// 文本方向（LTR / RTL）。
-  direction,
+  direction(isInherited: true, affectsLayout: true),
 
   /// 鼠标光标。
-  cursor,
+  cursor(isInherited: true),
 
   /// 指针命中行为（离散字段，不参与过渡）。
-  pointerEvents,
+  pointerEvents(isInherited: true),
 
   /// 图标字号（独立于文本字号通道，图标 glyph 专用）。
-  iconSize,
+  iconSize(isInherited: true, affectsLayout: true),
 
   /// 图标颜色（独立于文字色通道，图标 glyph 专用）。
-  iconColor,
+  iconColor(isInherited: true, affectsPaint: true),
 
   // ===== Group: ResolvedBox (26) =====
 
   /// 节点宽度（像素）。
-  width,
+  width(affectsLayout: true),
 
   /// 节点高度（像素）。
-  height,
+  height(affectsLayout: true),
 
   /// auto 宽度相对自然盒宽度的系数。Layout 影响。
-  widthFactor,
+  widthFactor(affectsLayout: true),
 
   /// auto 高度相对自然盒高度的系数。Layout 影响。
-  heightFactor,
+  heightFactor(affectsLayout: true),
 
   /// 节点背景色。
-  bgColor,
+  bgColor(affectsPaint: true),
 
-  /// 内边距。Layout 影响（待 layout 接入）。
-  padding,
+  /// 内边距。影响布局。
+  padding(affectsLayout: true),
 
-  /// 外边距。Layout 影响（待 layout 接入）。
-  margin,
+  /// 外边距。影响布局。
+  margin(affectsLayout: true),
 
   /// 单 child 在容器内的对齐（Flutter `Container.alignment` 语义）。Layout 影响。
-  alignment,
+  alignment(affectsLayout: true),
 
   /// 边框。Paint-only（2026-07-04 用户裁决：border 仅绘制，不参与布局）。
-  border,
+  border(affectsPaint: true),
 
   /// 圆角。Paint-only（不影响 box 尺寸）。[BorderRadiusGeometry]
   /// 自研类型，吸收旧 round / circle 枚举值（独立 transition 通道随之消失，
   /// 单 borderRadius 通道 last-wins，计划 §0.7 用户知情接受）。
-  borderRadius,
+  borderRadius(affectsPaint: true),
 
   /// 自定义裁剪形状（[CustomClipper]\<Path\>）。Paint-only，lerp = step。
-  clipPath,
+  clipPath(affectsPaint: true),
 
   /// 盒阴影列表。Paint-only。
-  boxShadow,
+  boxShadow(affectsPaint: true),
 
   /// 最小宽度约束。Layout 影响。
-  minWidth,
+  minWidth(affectsLayout: true),
 
   /// 最大宽度约束。Layout 影响。
-  maxWidth,
+  maxWidth(affectsLayout: true),
 
   /// 最小高度约束。Layout 影响。
-  minHeight,
+  minHeight(affectsLayout: true),
 
   /// 最大高度约束。Layout 影响。
-  maxHeight,
+  maxHeight(affectsLayout: true),
 
   /// 透明度（0~1）。Paint-only。
-  opacity,
+  opacity(affectsPaint: true),
 
   /// 变换矩阵。Paint-only。
-  transform,
+  transform(affectsPaint: true),
 
   /// 变换原点对齐。Paint-only。
-  transformOrigin,
+  transformOrigin(affectsPaint: true),
 
   /// 裁剪行为。Paint-only。
-  clipBehavior,
+  clipBehavior(affectsPaint: true),
 
   /// 渐变背景（线性 / 径向 / 扫描）。Paint-only。在 backgroundImage 之上、children 之下。
-  gradient,
+  gradient(affectsPaint: true),
 
   /// 背景图（DecorationImage 含 image/fit/alignment/repeat）。Paint-only。
   /// 在 bgColor 之上、gradient 之下。
-  backgroundImage,
+  backgroundImage(affectsPaint: true),
 
   /// 轮廓描边（[Outline] 聚合宽度、颜色、渐变、偏移与扩散方式）。
   /// Paint-only。**永远不影响 layout**。
-  outline,
+  outline(affectsPaint: true),
 
   /// 宽高比（width÷height）。Layout 影响 —— 与 width/height/min-max 协同。
-  aspectRatio,
+  aspectRatio(affectsLayout: true),
 
   /// 自身滤镜（[Filter] 聚合：blur / saturate / brightness / contrast /
   /// grayscale / sepia / invert / hueRotate / opacity）。Paint-only。
   /// 作用于节点全部视觉，模糊溢出边界不裁剪。
-  filter,
+  filter(affectsPaint: true),
 
   /// backdrop filter（毛玻璃 / 背景模糊，[Filter] 聚合）。Paint-only。
   /// 默认按节点视觉边界裁剪滤镜区域，且不影响 shadow / border / outline。
-  backdropFilter,
+  backdropFilter(affectsPaint: true);
+
+  const TransitionField({this.isInherited = false, this.affectsLayout = false, this.affectsPaint = false})
+    : assert(isInherited || affectsLayout || affectsPaint);
+
+  /// 是否随父快照向后代传播。当前层仍可显式覆盖。
+  @internal
+  final bool isInherited;
+
+  /// 是否影响文字排版或盒子约束。
+  @internal
+  final bool affectsLayout;
+
+  /// 是否影响绘制；与布局标记独立，文字溢出同时影响两者。
+  @internal
+  final bool affectsPaint;
 }
 
 /// 字段过渡声明。`Style.transition` 的元素类型。
