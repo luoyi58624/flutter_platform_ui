@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 import 'support/host.dart';
+import 'support/ripple_frame.dart';
 
 class _NoIcons extends Components {
   const _NoIcons();
@@ -25,6 +26,89 @@ void main() {
     ],
     columns: [TableColumn(prop: 'name', title: 'Name', sort: true)],
   );
+
+  testWidgets('表格控件短按后仍有波纹，勾选、展开和排序重建不截断反馈', (tester) async {
+    final data = TableController(
+      data: [
+        {'id': 1},
+      ],
+      columns: [
+        TableColumn(type: .checkbox),
+        TableColumn(type: .expanded, slotBuilder: (_, _) => '详情'),
+        TableColumn(prop: 'id', title: 'ID', sort: true),
+        TableColumn(
+          key: 'edit',
+          width: 88,
+          align: .center,
+          slotBuilder: (_, _) => M2IconButton(icon: Icons.edit, onTap: (_) {}),
+        ),
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      data.dispose();
+    });
+    await tester.pumpWidget(RippleFrame.host(M2Table(controller: data, height: 120)));
+
+    // 在图标外采样，和动作完成后的同一行比较，避免把选中底色当成波纹。
+    Future<void> check(Finder target, String name, {bool header = false}) async {
+      final rect = tester.getRect(target);
+      final sample = header ? rect.topLeft + const Offset(8, 8) : rect.center + const Offset(12, 12);
+      await tester.tapAt(rect.center, kind: .mouse);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 220));
+      final wave = await RippleFrame.capture(tester);
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      final settled = await RippleFrame.capture(tester);
+      expect(wave.difference(settled, sample), greaterThan(12), reason: '$name 短按后应有可见波纹');
+      if (rect.size == const Size.square(40)) {
+        for (final x in [-18.0, 18.0]) {
+          for (final y in [-18.0, 18.0]) {
+            expect(wave.difference(settled, rect.center + Offset(x, y)), isZero, reason: '$name 圆外不应染色');
+          }
+        }
+      }
+    }
+
+    await check(control('选择行 1'), '行选择');
+    expect(data.selectedRowKeys, {1});
+    await check(control('选择所有可选行'), '表头全选');
+    expect(data.selectedRowKeys, isEmpty);
+    await check(find.byType(M2IconButton), '编辑');
+    await check(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.header == true), '排序', header: true);
+    await check(control('行详情 1'), '展开');
+  });
+
+  testWidgets('禁用的全选、行选择和展开控件按住时没有波纹', (tester) async {
+    final data = TableController(
+      data: [
+        {'id': 1},
+      ],
+      columns: [
+        TableColumn(type: .checkbox, selectable: (_) => false),
+        TableColumn(type: .expanded, expandable: (_) => false, slotBuilder: (_, _) => '详情'),
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      data.dispose();
+    });
+    await tester.pumpWidget(RippleFrame.host(M2Table(controller: data)));
+    final before = await RippleFrame.capture(tester);
+    for (final label in ['选择所有可选行', '选择行 1', '行详情 1']) {
+      final center = tester.getCenter(control(label));
+      final press = await tester.startGesture(center);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      final held = await RippleFrame.capture(tester);
+      await press.up();
+      await tester.pumpAndSettle();
+      expect(held.difference(before, center + const Offset(12, 12)), isZero, reason: label);
+    }
+    expect(data.selectedRowKeys, isEmpty);
+    expect(data.isExpanded(data.data.single), isFalse);
+  });
 
   testWidgets('表头与行的全选、半选图标在 40 热区等比居中，悬停和展开不改变选中行', (tester) async {
     final data = TableController(

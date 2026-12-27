@@ -8,7 +8,7 @@
 | --- | --- |
 | TableController | 数据、列、选择 / 排序 / 展开等运行状态与全部命令，也承载表头、空态、合计等内容构建器 |
 | TableStyle | 外观与尺寸，包括表格高度、行高、网格线和各结构面的样式 |
-| Table | 把前两者画出来；`event` 接收用户交互，上层可用 `icons`、`unsortedIcon`、`labels` 注入图标与读屏文案 |
+| Table | 把前两者画出来；`event` 接收用户交互，上层可用 `icons`、`unsortedIcon`、`labels` 注入图标与读屏文案，`controlBuilder` 装饰内置复选框、展开按钮和排序表头 |
 
 外部控制器长期持有，先卸载表格再 dispose。
 

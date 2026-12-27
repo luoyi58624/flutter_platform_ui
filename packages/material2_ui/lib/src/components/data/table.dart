@@ -2,6 +2,7 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Table, TableController;
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import '../../commons/ripple.dart';
 import '../../theme.dart';
 import '../basic/icon.dart';
 
@@ -51,11 +52,23 @@ class const M2Table({
   @override
   Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
     final defaults = styleFor(context, height: height, themeData: themeData);
+    final style = styleBuilder?.call(defaults) ?? defaults;
     final icons = M2PlatformIcons.resolve(context);
     return Table(
       controller: controller,
       event: event,
-      style: styleBuilder?.call(defaults) ?? defaults,
+      style: style,
+      // 小控件从标记中心扩散；排序热区覆盖整个标题，波纹从实际按下位置开始。
+      controlBuilder: (type, control) => switch (type) {
+        .checkbox => control.withRipple(
+          center: true,
+          radius: style.controlHitSize / 2,
+          color: style.selectionActive.bgColor,
+          opacity: .12,
+        ),
+        .expand => control.withRipple(center: true, radius: 20, opacity: .12),
+        .sort => control.withRipple(color: style.sortActive.iconColor ?? style.sortActive.color, opacity: .12),
+      },
       icons: icons == null
           ? null
           : (
@@ -156,7 +169,6 @@ class const M2Table({
         color: secondary,
         cursor: SystemMouseCursors.click,
         onHover: Style(bgColor: vars.primary.withValues(alpha: .08)),
-        onTap: Style(bgColor: vars.primary.withValues(alpha: .16)),
         onFocusVisible: Style(bgColor: vars.primary.withValues(alpha: .16)),
       ),
     );

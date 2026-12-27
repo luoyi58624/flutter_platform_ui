@@ -12,6 +12,9 @@ Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
 
 /// 图形取自实例，尺寸、颜色和交互状态由 TableStyle 控制。
 extension on _TableViewState {
+  /// 仅装饰现有热区，选择、展开、排序和事件冒泡仍由表格管理。
+  Widget _control(TableControlType type, Div control) => widget.controlBuilder?.call(type, control) ?? control;
+
   /// 行选择框与表头全选框。
   Widget _tableCheckbox(
     TableStyle style, {
@@ -23,7 +26,7 @@ extension on _TableViewState {
   }) {
     final active = checked || indeterminate;
     final icons = active ? widget.icons : null;
-    return Div(
+    final control = Div(
       disabled: disabled,
       selected: active,
       style: _checkboxHitStyle,
@@ -44,6 +47,7 @@ extension on _TableViewState {
         child: active ? (indeterminate ? icons?.remove ?? '−' : icons?.check ?? '✓') : null,
       ),
     );
+    return _control(.checkbox, control);
   }
 
   /// 展开列的箭头按钮。
@@ -54,32 +58,35 @@ extension on _TableViewState {
     required bool expanded,
     required bool disabled,
     required VoidCallback onPressed,
-  }) => Div(
-    disabled: disabled,
-    selected: expanded,
-    style: style,
-    event: disabled ? null : _tableCellEvent(onPressed),
-    semantics: Semantics(
-      container: true,
-      mergeDescendants: true,
-      label: label,
-      button: true,
-      enabled: !disabled,
-      expanded: expanded,
-      onTap: disabled ? null : onPressed,
-    ),
-    child: Div(
-      style: Style(
-        iconSize: style.iconSize ?? 10,
-        iconColor: style.iconColor ?? style.color ?? const Color(0xff727984),
-        transform: expanded
-            ? Transform.rotate(Directionality.maybeOf(context) == .rtl ? -math.pi / 2 : math.pi / 2)
-            : null,
-        transition: const [Transition.field(TransitionField.transform, Duration(milliseconds: 160))],
+  }) {
+    final control = Div(
+      disabled: disabled,
+      selected: expanded,
+      style: style,
+      event: disabled ? null : _tableCellEvent(onPressed),
+      semantics: Semantics(
+        container: true,
+        mergeDescendants: true,
+        label: label,
+        button: true,
+        enabled: !disabled,
+        expanded: expanded,
+        onTap: disabled ? null : onPressed,
       ),
-      child: widget.icons?.expand ?? '›',
-    ),
-  );
+      child: Div(
+        style: Style(
+          iconSize: style.iconSize ?? 10,
+          iconColor: style.iconColor ?? style.color ?? const Color(0xff727984),
+          transform: expanded
+              ? Transform.rotate(Directionality.maybeOf(context) == .rtl ? -math.pi / 2 : math.pi / 2)
+              : null,
+          transition: const [Transition.field(TransitionField.transform, Duration(milliseconds: 160))],
+        ),
+        child: widget.icons?.expand ?? '›',
+      ),
+    );
+    return _control(.expand, control);
+  }
 
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。
   Object _sortableContent(TableStyle style, Object content, TextAlign? align, bool? ascending) {

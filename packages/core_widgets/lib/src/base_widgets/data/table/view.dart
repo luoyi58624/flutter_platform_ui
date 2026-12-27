@@ -1,5 +1,17 @@
 part of 'table.dart';
 
+/// [Table.controlBuilder] 可以装饰的内置交互区域，不包括业务槽位。
+enum TableControlType {
+  /// 表头全选框或数据行复选框。
+  checkbox,
+
+  /// 行详情展开按钮。
+  expand,
+
+  /// 可排序的整个表头单元格。
+  sort,
+}
+
 /// 底层表格：把 [controller] 的状态画成可双轴滚动的网格。
 ///
 /// [controller] 持有数据、列与全部运行状态，[style] 决定外观与尺寸，
@@ -12,6 +24,7 @@ class Table extends StatefulWidget {
     this.icons,
     this.unsortedIcon,
     this.labels,
+    this.controlBuilder,
     this.style = const TableStyle(),
     this.event = const TableEvent(),
     this.immediateTap = false,
@@ -31,6 +44,10 @@ class Table extends StatefulWidget {
 
   /// 内置控件的读屏文案；选择和展开动作后会附加从 1 开始的展示行号。
   final ({String selectAll, String select, String details, String ascending, String descending})? labels;
+
+  /// 装饰已配置事件和语义的内置控件，例如附加波纹。应保留原控件的动作与禁用状态。
+  /// 提供时由装饰器负责复选框的按压反馈，悬停和键盘焦点样式仍由表格提供。
+  final Widget Function(TableControlType type, Div control)? controlBuilder;
 
   /// 用户交互事件；程序直接调用 controller 不触发这些回调。
   final TableEvent event;
@@ -86,7 +103,7 @@ class _TableViewState extends State<Table> {
       cursor: SystemMouseCursors.click,
       borderRadius: .circular(size / 2),
       onHover: Style(bgColor: accent?.withValues(alpha: .08)),
-      onTap: Style(bgColor: accent?.withValues(alpha: .16)),
+      onTap: widget.controlBuilder == null ? Style(bgColor: accent?.withValues(alpha: .16)) : null,
       onFocusVisible: Style(bgColor: accent?.withValues(alpha: .16)),
       onDisabled: _disabledControl,
     );
@@ -119,6 +136,7 @@ class _TableViewState extends State<Table> {
   @override
   void didUpdateWidget(Table oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if ((oldWidget.controlBuilder == null) != (widget.controlBuilder == null)) _checkboxStyle = null;
     if (identical(oldWidget.controller, _controller)) return;
     _clearReorder();
     _detach(oldWidget.controller);
@@ -529,7 +547,7 @@ class _TableViewState extends State<Table> {
     if (topLevel >= 0 && _reorder?.sourceTopLevel == topLevel) cellStyle = style.draggingHeaderCell.merge(cellStyle);
 
     void toggleSort() => _toggleSort(plan);
-    final defaultCell = column.sort
+    final cellView = column.sort
         ? Div(
             style: reorderEvent == null ? cellStyle.copyWith(cursor: SystemMouseCursors.click) : cellStyle,
             event: _tableCellEvent(toggleSort, stopRowTap: false).merge(reorderEvent),
@@ -549,6 +567,7 @@ class _TableViewState extends State<Table> {
             child: _sortableContent(style, child, plan.headerAlign, ascending),
           )
         : Div(style: cellStyle, event: reorderEvent, child: child);
+    final defaultCell = column.sort ? _control(.sort, cellView) : cellView;
     final builder = controller.headerCellBuilder;
     Widget cell = builder == null
         ? defaultCell
