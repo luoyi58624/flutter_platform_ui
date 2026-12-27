@@ -547,8 +547,7 @@ class RenderDiv extends RenderBox
 
   /// 事实位和样式需求分开。仅有状态读者时通知读者即可，不重新求值。
   void _statesChanged(int previous) {
-    final changed = previous ^ _stateBits;
-    if (changed != 0) _requestInput(resolve: StyleVariants.variantStatesMaskOf(_style) & changed != 0);
+    if (previous != _stateBits) _requestInput(resolve: StyleVariants.matchesDiffer(_style, previous, _stateBits));
   }
 
   /// 查找最近的指定祖先，环境继承与依赖通知共用同一条父链遍历。

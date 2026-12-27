@@ -183,6 +183,32 @@ void main() {
     expect(BenchmarkProbe.animDriverInstantiateCount, 0);
   });
 
+  testWidgets('只在选中后才可达的悬停：两种入口都先保留事实，路径命中才计算', (tester) async {
+    const rule = Style(width: 24, onSelected: .new(onHover: .new(width: 48)));
+    await tester.pumpWidget(const Div(style: rule));
+    final host = find.byType(Div);
+    final box = tester.renderObject<RenderDiv>(host);
+    final engine = StyleEngin(tester.element(host), rule);
+    final calls = <bool>[];
+    box.stateSource.addListener(() => calls.add(box.internalStateHas(.hovered)), states: const {.hovered});
+    BenchmarkProbe.reset();
+    box.setHover(true);
+    engine.setStates(hovered: true);
+    expect(calls, [true]);
+    expect(BenchmarkProbe.cascadeTickCount, 0);
+    engine.selected = true;
+    await tester.pumpWidget(const Div(style: rule, selected: true));
+    expect(BenchmarkProbe.cascadeTickCount, 2);
+    expect(box.committedResolvedStyle, engine.value);
+    expect(engine.value.box.width?.pxPart, 48);
+    box.setHover(false);
+    engine.setStates(hovered: false);
+    expect(BenchmarkProbe.cascadeTickCount, 4);
+    expect(calls, [true, false]);
+    expect(box.committedResolvedStyle, engine.value);
+    expect(engine.value.box.width?.pxPart, 24);
+  });
+
   testWidgets('同一时间戳的两次 build 按新读取面收缩，重新读取后恢复', (tester) async {
     Widget tree(bool tap) => Div(
       child: Builder(

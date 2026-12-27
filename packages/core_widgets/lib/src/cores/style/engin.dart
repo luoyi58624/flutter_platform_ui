@@ -267,13 +267,12 @@ final class StyleEngin {
     while (true) {
       final previous = _value;
       final active = _active(next.states);
-      final changed = active ^ _active(_current.states);
       final recalculate =
           previous == null ||
           !identical(next.style, _current.style) ||
           (!identical(next.parent, _current.parent) &&
               (_current.parent ?? ResolvedStyle.initial).inheritedValuesDiffer(next.parent ?? ResolvedStyle.initial)) ||
-          (changed != 0 && (changed & StyleVariants.variantStatesMaskOf(next.style)) != 0);
+          StyleVariants.matchesDiffer(next.style, _active(_current.states), active);
       final result = recalculate
           ? evaluate(style: next.style, parent: next.parent, state: active, previousVars: previous?.inheritedVars)
           : previous;

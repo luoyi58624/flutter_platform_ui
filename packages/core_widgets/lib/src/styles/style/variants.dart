@@ -155,6 +155,18 @@ final class StyleVariants {
   /// 整棵变体树需要跟踪的状态位。
   static int variantStatesMaskOf(Style? style) => style == null ? 0 : _scan(style)._states;
 
+  /// 需求位决定是否跟踪输入，完整路径决定是否重新求值。
+  /// 例如只声明 onSelected.onHover 时，未选中也要记住 hover，但不用重算。
+  static bool matchesDiffer(Style? style, int before, int after) {
+    if (style == null || before == after) return false;
+    final scan = _scan(style);
+    if (((before ^ after) & scan._states) == 0) return false;
+    for (final (_, path, _) in scan._variants) {
+      if (((before & path) == path) != ((after & path) == path)) return true;
+    }
+    return false;
+  }
+
   /// 顶层声明或状态变体是否可能配置过渡。
   static bool mayDeclareTransitionsOf(Style? style) => style != null && _scan(style)._transitions;
 
