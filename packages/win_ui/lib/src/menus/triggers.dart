@@ -151,6 +151,7 @@ class WinSelectionStyle extends SelectionStyle {
 
   static Widget _contextMenu(BuildContext context, SelectionMenuState state) {
     final menu = WinMenu(
+      style: _MenuSkin(context, viewportPadding: const .all(4)).selection,
       items: [
         for (final item in SelectionMenus.items(context, state)) ...[
           if (item.shortcut == Shortcut.selectAll) const .divider(),

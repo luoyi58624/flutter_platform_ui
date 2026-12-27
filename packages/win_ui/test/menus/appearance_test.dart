@@ -313,6 +313,11 @@ void main() {
         normal.check(x(gutter), split + 1, 0xf2f2f2);
         normal.check(x(normal.width - 4), split, 0xd7d7d7);
         normal.check(x(normal.width - 3), split, 0xf2f2f2);
+        final last = (panel.height * dpr).round();
+        normal.check(x(gutter), last - 7, 0xf2f2f2);
+        normal.check(x(gutter), last - 6, 0xf0f0f0);
+        normal.check(x(gutter), last - 4, 0xf0f0f0);
+        normal.check(x(gutter), last - 3, 0xf2f2f2);
 
         final mouse = await t.createGesture(kind: .mouse);
         await mouse.addPointer(location: const Offset(430, 240));

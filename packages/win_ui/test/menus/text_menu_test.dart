@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' as core show Div, FloatingToolbar, Menu;
+import 'package:core_widgets/cores.dart' as core show Div, FloatingToolbar, Menu, Text;
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +72,8 @@ void main() {
       expect(entries[3].isDivider, isTrue);
       expect(entries.first.disabled, isFalse);
       expect(entries.first.shortcut, isNotNull);
+      final labels = t.widgetList<core.Text>(find.descendant(of: menu, matching: find.byType(core.Text)));
+      expect(labels.map((w) => w.data), ['Cut', 'Copy', 'Paste', 'Select all']);
       expect(t.getSize(menu).height, 6 + 22 * 4 + 7);
       await t.sendKeyEvent(.escape);
       await t.pumpAndSettle();
@@ -83,7 +85,14 @@ void main() {
       await t.pumpAndSettle();
       expect(state.text, text);
       expect(menu, findsOneWidget);
-      await t.tapAt(t.getRect(menu).bottomCenter - const Offset(0, 14));
+      if (document) {
+        // 右侧没有显示快捷键列时，菜单仍应将组合键交给原选区命令。
+        await t.sendKeyDownEvent(.controlLeft);
+        await t.sendKeyEvent(.keyA);
+        await t.sendKeyUpEvent(.controlLeft);
+      } else {
+        await t.tapAt(t.getRect(menu).bottomCenter - const Offset(0, 14));
+      }
       await t.pumpAndSettle();
       expect(menu, findsNothing);
       expect(state.selection.start, 0);

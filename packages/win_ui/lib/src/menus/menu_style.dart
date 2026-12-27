@@ -91,7 +91,8 @@ class _MenuSkin {
   double get _checkWidth => _mark + 6 * _pixel;
   double get _gutter => _mark + 12 * _pixel;
 
-  BoxShadow _rail(double width, Color color) => .new(color: color, offset: .new(rtl ? -width : width, 0), inset: true);
+  BoxShadow _rail(double width, Color color, {double bottom = 0}) =>
+      .new(color: color, offset: .new(rtl ? -width : width, -bottom), inset: true);
 
   late final Style _highlight = switch (surface) {
     .contrast => _contrastFocus,
@@ -125,7 +126,8 @@ class _MenuSkin {
       return [
         const _MenuShadow(),
         if (!dark) ...[
-          _rail(_gutter / _pixel + 3, const .new(0xfff0f0f0)),
+          // 系统菜单的图标栏在末行底部折向另一侧，露出三像素。与左栏同一次绘制。
+          _rail(_gutter / _pixel + 3, const .new(0xfff0f0f0), bottom: 6),
           const .new(color: .new(0xfff2f2f2), inset: true, spreadRadius: 3),
         ],
       ];
@@ -184,6 +186,10 @@ class _MenuSkin {
     .shell => _shellPanel(),
     .desktop || .contrast => _desktopPanel(),
   };
+
+  /// 原生 EDIT 不绘制 Ctrl+C 等提示，仍保留标题到右侧箭头之间的标准空隙。
+  /// 不改动 MenuItem.shortcut，键盘匹配与编辑器的可用性检查继续共用原命令。
+  late final selection = MenuStyle(shortcutPolicy: .hidden, trailingGap: panel.minShortcutWidth);
 
   static const _check = Icon.svg(
     '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.45" '
