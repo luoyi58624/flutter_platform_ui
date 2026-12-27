@@ -16,7 +16,8 @@ import '../../../foundation/focus/reason.dart';
 import '../../../styles/style/dimension.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';
-import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
+import '../../selection/core/core.dart'
+    show OnSelectionPaint, reattachSelectionParticipantsInSubtree, selectionParticipantOf;
 import '../event/pointer/path.dart';
 import '../event/drag_pointer_lock.dart';
 import '../../../events/event.dart';
@@ -173,7 +174,6 @@ class RenderDiv extends RenderBox
   VarsBuildDependents? _varsBuildDeps;
   VarsBuildDependents? _textStyleBuildDeps;
   VarsBuildDependents? _selectionBuildDeps;
-  OnSelectionPaintMemo? _selectionPaintMemo;
 
   /// 所属 Element；声明、时钟环境、换绑状态与焦点都经它按需回读，独立使用的渲染对象为空。
   RenderElementHost? _host;
@@ -442,7 +442,6 @@ class RenderDiv extends RenderBox
     final environmentChanged = (_stateBits & StyleVariants.environmentMask) ^ environmentStates;
     final finishDeferredCascade =
         (selectedChanged || disabledChanged || environmentChanged != 0) && _deferredCascadeRequested == null;
-    final previousTextOptions = finishDeferredCascade ? _style?.textOptions : null;
     if (finishDeferredCascade) _deferredCascadeRequested = false;
     if (selectedChanged) _stateSet(DivState.selected, selected);
     // 环境位先于样式写入，新增的变体与当前明暗、断点在同一次级联中生效。
@@ -465,7 +464,6 @@ class RenderDiv extends RenderBox
         if (cascadeRequested || (StyleVariants.variantStatesMaskOf(_style) & controlled) != 0) {
           _reresolve();
         }
-        if (previousTextOptions != _style?.textOptions) _notifyTextStyleBuildDependents();
         _publishState();
       }
     }
@@ -485,19 +483,11 @@ class RenderDiv extends RenderBox
     }
     final oldStyle = _style;
     _style = value;
-    if (_pixelSnap != null && value?.options?.pixelSnap != true) _setPixelSnap(null);
-    if ((oldStyle?.options?.pixelSnap == true) != (value?.options?.pixelSnap == true) ||
-        (oldStyle?.options?.physicalPixels == true) != (value?.options?.physicalPixels == true)) {
-      markNeedsPaint();
-    }
-    _content?.declarationChanged(oldStyle, value);
     _ensureDispatcherIfNeededForVariants();
     // 移除变体时清除对应状态位，避免恢复样式后沿用之前的悬停等状态。
     _clearStaleVariantStates(oldStyle, value);
     _reresolve();
     if (_deferredCascadeRequested != null) return;
-    if (oldStyle?.textOptions != value?.textOptions) _notifyTextStyleBuildDependents();
-    _notifySelectionStyleChanged();
     // 声明变化也通知直接消费者，不限于已解析字段的变化。
     _cascadeBridgeChanges?._publish();
   }
@@ -992,9 +982,11 @@ class RenderDiv extends RenderBox
     assert(BenchmarkProbe.trace(this, 'commit', themeAnimationMask));
     var varsChanged = false;
     var notifyBridge = false;
+    final initial = _committed == null;
     final oldCommitted = _committedResolved;
     _committed = value;
     if (!identical(oldCommitted, value)) {
+      if (!identical(oldCommitted.local, value.local)) _commitLocal(oldCommitted, value, initial);
       final oldInheritedBox = oldCommitted.inheritedBox;
       final oldVars = oldCommitted.inheritedVars;
       _syncCompositedOpacity(oldCommitted, value);
@@ -1002,6 +994,7 @@ class RenderDiv extends RenderBox
       if (oldInheritedBox.cursor != value.inheritedBox.cursor) owner?.requestVisualUpdate();
       notifyBridge = _cascadeBridgeChanges != null && oldCommitted.inheritedValuesDiffer(value);
       if (!identical(oldCommitted.textStyle, value.textStyle) ||
+          oldCommitted.textOptions != value.textOptions ||
           oldCommitted.textDecorationLine != value.textDecorationLine ||
           oldCommitted.textBackgroundColor != value.textBackgroundColor) {
         _notifyTextStyleBuildDependents();
@@ -1066,24 +1059,29 @@ class RenderDiv extends RenderBox
   @override
   ResolvedStyle get committedResolvedStyle => _committedResolved;
 
-  TextStyle get _buildTextStyle => _committedResolved.effectiveTextStyle(_style?.textOptions);
+  TextStyle get _buildTextStyle => _committedResolved.effectiveTextStyle();
 
   void _notifyTextStyleBuildDependents() {
     final dependencies = _textStyleBuildDeps;
     if (dependencies != null) dependencies.notifyCommit({TextStyle: _buildTextStyle});
   }
 
-  OnSelectionPaint get _localSelectionPaint =>
-      (_selectionPaintMemo ??= OnSelectionPaintMemo()).resolve(_style, stateBits: _stateBits);
-
-  void _notifySelectionStyleChanged() {
-    final previous = _selectionPaintMemo?.cached;
-    if (previous == null) return;
-    final paint = _localSelectionPaint;
-    final colors = (paint.bgColor, paint.color);
-    if (colors == (previous.bgColor, previous.color)) return;
-    _selectionBuildDeps?.notifyCommit({OnSelectionPaint: colors});
-    _repaintSelectedDescendants();
+  /// 不进入过渡的本地配置也由快照驱动，不能用过渡位图是否为空判断。
+  void _commitLocal(ResolvedStyle previous, ResolvedStyle value, bool initial) {
+    if (_pixelSnap != null && value.options?.pixelSnap != true) _setPixelSnap(null);
+    if (!initial &&
+        ((previous.options?.pixelSnap == true) != (value.options?.pixelSnap == true) ||
+            (previous.options?.physicalPixels == true) != (value.options?.physicalPixels == true))) {
+      markNeedsPaint();
+    }
+    if (attached && (!initial || firstChild != null) && previous.userSelect != value.userSelect) {
+      reattachSelectionParticipantsInSubtree(this);
+    }
+    if (previous.selectionBackgroundColor != value.selectionBackgroundColor ||
+        previous.selectionColor != value.selectionColor) {
+      _selectionBuildDeps?.notifyCommit({OnSelectionPaint: (value.selectionBackgroundColor, value.selectionColor)});
+      if (!initial || firstChild != null) _repaintSelectedDescendants();
+    }
   }
 
   void _repaintSelectedDescendants() {
@@ -1552,7 +1550,7 @@ class RenderDiv extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_style?.options?.pixelSnap == true) {
+    if (_committedResolved.options?.pixelSnap == true) {
       _setPixelSnap(_snapToPixel());
       final shift = _pixelShift;
       if (shift != Offset.zero) offset += shift;
@@ -1977,7 +1975,6 @@ class RenderDiv extends RenderBox
     if (_deferredCascadeRequested != null) return;
     _stateSource?.updateNodeStateBits(_stateBits);
     _cascadeBridgeChanges?._publish();
-    _notifySelectionStyleChanged();
   }
 
   @override
@@ -2074,19 +2071,23 @@ extension RenderDivStateAccess on RenderDiv {
   OnSelectionPaint resolveSelectionPaint({Element? reader}) {
     Color? background, foreground;
     for (RenderDiv? source = this; source != null; source = source.internalStyleParent) {
-      final paint = source._localSelectionPaint;
+      final value = source._committedResolved;
       if (reader != null) {
         final dependencies = source._selectionBuildDeps ??= VarsBuildDependents({
-          OnSelectionPaint: (paint.bgColor, paint.color),
+          OnSelectionPaint: (value.selectionBackgroundColor, value.selectionColor),
         });
         dependencies.register(reader, OnSelectionPaint);
       }
-      background ??= paint.bgColor;
-      foreground ??= paint.color;
+      background ??= value.selectionBackgroundColor;
+      foreground ??= value.selectionColor;
       if (background != null && foreground != null) break;
     }
-    return OnSelectionPaint(bgColor: background, color: foreground);
+    return background == null && foreground == null ? .empty : .new(bgColor: background, color: foreground);
   }
+
+  /// 为编辑器等组合消费者查找本层激活的过渡，不泄露声明和内部状态位。
+  Transition? transitionFor(TransitionField field) =>
+      CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
 
   /// 官方主题桥重放指定明暗轴时沿用实际级联父链，包含 Portal 的逻辑祖先。
   RenderDiv? get internalStyleParent => _styleParent ?? _findAncestor<RenderDiv>();

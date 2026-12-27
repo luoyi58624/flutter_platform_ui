@@ -11,7 +11,6 @@ import '../style/dependency_scope.dart';
 import '../../style/bit_mask.dart';
 import '../style/internal/content.dart';
 import '../../../styles/style/resolved.dart';
-import '../../../styles/style/style.dart';
 import 'resource.dart';
 
 part 'binding.dart';
@@ -306,9 +305,6 @@ final class IconEngine implements DivContent {
 
   @override
   void describeSemantics(SemanticsConfiguration config) {}
-
-  @override
-  void declarationChanged(Style? previous, Style? current) {}
 
   @override
   void attach() {}

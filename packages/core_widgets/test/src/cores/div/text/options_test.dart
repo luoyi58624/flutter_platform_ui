@@ -28,7 +28,7 @@ void main() {
     expect(merged.copyWith(textOptions: null).textOptions, isNull);
   });
 
-  test('全部高级选项留在本地声明，不进入继承快照', () {
+  test('全部高级文字选项进入当前快照，不进入子级的继承投影', () {
     final options = TextOptions(
       locale: Locale('ja'),
       textScaler: TextScaler.linear(2),
@@ -41,7 +41,10 @@ void main() {
     final style = Style(textOptions: options);
     final parent = _resolve(style);
     expect(style.textOptions, same(options));
-    expect(parent, _resolve(null));
+    expect(parent.textOptions, same(options));
+    expect(parent, isNot(_resolve(null)));
+    expect(parent.inheritedValuesDiffer(_resolve(null)), isFalse);
+    expect(parent.effectiveTextStyle().textBaseline, TextBaseline.ideographic);
     expect(_resolve(null, parent: parent), _resolve(null));
   });
 

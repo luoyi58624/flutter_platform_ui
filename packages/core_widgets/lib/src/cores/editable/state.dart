@@ -1022,14 +1022,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   // --- 样式级联 ---------------------------------------------------------
 
-  Transition? _editorTransition(TransitionField field) {
-    final source = _styleSource;
-    return CascadeTick.firstCoveringTransition(
-      style: source?.style,
-      state: source?.internalStateBits ?? 0,
-      field: field,
-    );
-  }
+  Transition? _editorTransition(TransitionField field) => _styleSource?.transitionFor(field);
 
   void _unbindInherited() {
     _styleSource?.ensureCascadeBridgeChanges().removeListener(_handleInheritedChanged);
@@ -1064,7 +1057,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   TextStyle _bodyTextStyle(BuildContext context) {
     final text = Div.of(context).textStyle;
     if (style?.textOptions != null) return text;
-    final outer = StyleDependencyScope.maybeHostOf(this.context)?.style?.textOptions;
+    final outer = StyleDependencyScope.maybeHostOf(this.context)?.committedResolvedStyle.textOptions;
     if (outer == null || (outer.leadingDistribution == null && outer.textBaseline == null)) return text;
     return text.copyWith(
       leadingDistribution: outer.leadingDistribution ?? text.leadingDistribution,

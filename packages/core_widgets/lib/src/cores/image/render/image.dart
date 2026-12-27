@@ -418,7 +418,7 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
   late final BoundSelectionParticipant _selectionParticipant = BoundSelectionParticipant(
     box: this,
     contentOf: () => _selectionContent,
-    styleOf: () => _style,
+    userSelectOf: () => _style?.userSelect,
     selectionPaintOf: () => _onSelectionPaintMemo.resolve(_style),
   );
 

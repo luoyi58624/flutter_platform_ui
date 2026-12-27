@@ -15,7 +15,7 @@ class _PaintController {
   double? _physicalPixel;
 
   double get _decorationScale {
-    if (_host.style?.options?.physicalPixels != true) return 1;
+    if (_host.committedResolvedStyle.options?.physicalPixels != true) return 1;
     if (_physicalPixel case final pixel?) return pixel;
     // 直接使用 RenderDiv 或没有 MediaQuery 时，读取所属视图的缩放。
     final root = _host.owner?.rootNode;

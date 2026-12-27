@@ -258,7 +258,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   TextPaintInput _paintInput({ResolvedStyle? style, Offset? origin}) {
     final resolved = style ?? _host!.committedResolvedStyle;
-    final options = _host?.style?.textOptions;
+    final options = resolved.textOptions;
     final view = _elementManaged ? null : _attachedView();
     final factor = view?.platformDispatcher.textScaleFactor ?? 1;
     return (
@@ -372,7 +372,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   TextStyle _baseStyle(TextPaintInput input) {
     if (!_icon) {
-      final style = input.style.effectiveTextStyle(_host?.style?.textOptions);
+      final style = input.style.effectiveTextStyle();
       final alpha = _host?.contentAlpha(input.style) ?? 255;
       if (alpha == 255) return style;
       final color = style.color!;
@@ -404,7 +404,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     input.style.textBackgroundColor,
     input.style.inheritedBox,
     _host?.contentAlpha(input.style) ?? 255,
-    _host?.style?.textOptions,
+    input.style.textOptions,
     input.textDirection,
     input.textScaler,
     input.locale,
@@ -866,20 +866,15 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   void styleCommit(ResolvedStyle previous, ResolvedStyle current, FieldMask changedMask) {
     final directionChanged = previous.inheritedBox.direction != current.inheritedBox.direction;
-    if (directionChanged || FieldMask.and(changedMask, textLayoutAffectingMask).isNotEmpty) {
+    if (directionChanged ||
+        previous.textOptions != current.textOptions ||
+        FieldMask.and(changedMask, textLayoutAffectingMask).isNotEmpty) {
       invalidateLayout();
       _host!.markNeedsLayout();
     } else if (FieldMask.and(changedMask, textGroupMask).isNotEmpty) {
       invalidatePaint();
     }
     if (directionChanged) _host!.markNeedsSemanticsUpdate();
-  }
-
-  @override
-  void declarationChanged(Style? previous, Style? current) {
-    if (previous?.textOptions == current?.textOptions) return;
-    invalidateLayout();
-    _host!.markNeedsLayout();
   }
 
   @override

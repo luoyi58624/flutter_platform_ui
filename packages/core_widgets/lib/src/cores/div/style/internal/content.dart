@@ -99,9 +99,6 @@ abstract interface class DivContent {
   /// 已提交样式变化后更新内容缓存。
   void styleCommit(ResolvedStyle previous, ResolvedStyle current, FieldMask changedMask);
 
-  /// 本地声明变化后更新不参与级联的内容配置。
-  void declarationChanged(Style? previous, Style? current);
-
   /// 真实渲染宿主加入树后重建内容协作关系。
   void attach();
 

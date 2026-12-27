@@ -78,8 +78,8 @@ void visitSelectionChildren(RenderObject node, RenderObjectVisitor visitor) {
 /// 节点上显式声明的 userSelect（参与者宿主 / 纯容器 [RenderDiv]）。
 UserSelect? _declaredUserSelectOf(RenderObject node) {
   final participant = selectionParticipantOf(node);
-  if (participant != null) return participant.selectionStyle?.userSelect;
-  if (node is RenderDiv) return node.style?.userSelect;
+  if (participant != null) return participant.userSelect;
+  if (node is RenderDiv) return node.committedResolvedStyle.userSelect;
   return null;
 }
 
@@ -496,8 +496,8 @@ abstract class SelectionParticipant {
 
   TextDirection get selectionTextDirection => TextDirection.ltr;
 
-  /// 当前节点样式。
-  Style? get selectionStyle => null;
+  /// 当前节点的局部选择策略，沿真实选择边界查找，不继承整份样式。
+  UserSelect? get userSelect => null;
 
   // --- box 转发（选区 root 大量按 RenderBox 语义调用）------------------------
 
@@ -614,7 +614,7 @@ abstract class SelectionParticipant {
       }
     }
 
-    if (!resolved) declare(selectionStyle?.userSelect, box);
+    if (!resolved) declare(userSelect, box);
     for (RenderObject? node = box.parent; node != null; node = node.parent) {
       if (node is SelectionBoundary) return (root: null, eligible: false);
       if (node is SelectionParticipantRegistrar) {
@@ -634,7 +634,7 @@ abstract class SelectionParticipant {
 final class BoundSelectionParticipant({
   @override required final RenderBox box,
   required final SelectionContent? Function() contentOf,
-  final Style? Function()? styleOf,
+  final UserSelect? Function()? userSelectOf,
   final bool Function()? participatesOf,
   final bool Function()? lastHitCursorOf,
   final TextDirection Function()? textDirectionOf,
@@ -645,7 +645,7 @@ final class BoundSelectionParticipant({
   SelectionContent? get selectionContent => contentOf();
 
   @override
-  Style? get selectionStyle => styleOf?.call();
+  UserSelect? get userSelect => userSelectOf?.call();
 
   @override
   OnSelectionPaint? get selectionPaint => selectionPaintOf?.call();
