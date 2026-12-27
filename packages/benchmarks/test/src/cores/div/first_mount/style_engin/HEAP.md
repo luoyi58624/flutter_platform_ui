@@ -1,6 +1,6 @@
 # 样式拆分后，空闲节点还留下什么？
 
-## 当前实现：100 个节点
+## 实例版 `0d76aedf`：100 个节点
 
 [逐类原始样本](heap_instance.jsonl.gz) · [测量](../first_mount_test.dart) · [进程外读堆](../observer.dart) · [复算](../report.dart)
 
