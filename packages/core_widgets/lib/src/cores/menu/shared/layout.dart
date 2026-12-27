@@ -72,7 +72,7 @@ class _RenderMenuLayout extends RenderProxyBox {
 }
 
 class _MenuCell extends SingleChildRenderObjectWidget {
-  const _MenuCell({this.shortcut = false, this.fixed = 0, this.enabled = true, required super.child});
+  const _MenuCell({super.key, this.shortcut = false, this.fixed = 0, this.enabled = true, required super.child});
 
   final bool shortcut;
   final double fixed;
