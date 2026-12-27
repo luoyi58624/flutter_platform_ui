@@ -26,7 +26,7 @@ void main() {
 
   testWidgets('分组框标题顺应方向，属性行共享标签列，编辑器能独立交互', (t) async {
     var taps = 0;
-    for (final rtl in [false, true]) {
+    for (final (rtl, fluent) in [(false, false), (true, false), (false, true), (true, true)]) {
       await t.pumpWidget(
         WinStage.build(
           WinGroupBox(
@@ -41,6 +41,7 @@ void main() {
             ),
           ),
           rtl: rtl,
+          fluent: fluent,
           dark: rtl,
           width: 420,
         ),
@@ -48,14 +49,15 @@ void main() {
       await t.pumpAndSettle();
       final box = t.getRect(find.byType(WinGroupBox));
       final title = t.getRect(find.text('服务'));
-      expect(rtl ? box.right - title.right : title.left - box.left, closeTo(12, 1));
+      // PageSetupDlgW 和 ChooseFontW 的 Win10 组框标题均距起始边约 8 像素。
+      expect(rtl ? box.right - title.right : title.left - box.left, closeTo(fluent ? 12 : 8, .01));
       expect(find.bySemanticsLabel('服务'), findsOne);
       expect(t.getTopLeft(find.text('Spooler')).dx, t.getTopLeft(find.text('2272')).dx);
       expect(t.getTopLeft(find.text('Spooler')).dy, t.getTopLeft(find.text('服务名称')).dy);
       await t.tap(find.byType(WinButton));
       await t.pumpAndSettle();
     }
-    expect(taps, 2);
+    expect(taps, 4);
   });
 
   testWidgets('窄栏大文字时改为上下布局，色块与标签不挤压长属性值', (t) async {

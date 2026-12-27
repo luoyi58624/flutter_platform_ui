@@ -53,7 +53,7 @@ class const WinGroupBox({
               SizedBox(
                 height: h,
                 child: Padding(
-                  padding: const .symmetric(horizontal: 8),
+                  padding: .symmetric(horizontal: skin.classic ? 4 : 8),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: ColoredBox(

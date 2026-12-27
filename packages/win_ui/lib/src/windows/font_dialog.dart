@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show SelectOption;
-import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
+import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../controls/button.dart';
@@ -11,6 +11,7 @@ import '../controls/skin.dart';
 import '../controls/text_format.dart';
 import '../controls/toggle.dart';
 import 'dialog.dart';
+import 'dialog_units.dart';
 
 /// Windows 字体选择对话框。字号以磅或中文字号输入，返回的 [WinTextFormat.size] 为逻辑像素。
 abstract final class WinFontDialog {
@@ -52,31 +53,10 @@ abstract final class WinFontDialog {
     if (choices.isEmpty) throw ArgumentError.value(fontFamilies, 'fontFamilies', '字体列表不能为空');
     return WinDialog.show<WinTextFormat>(
       context,
-      widthBuilder: (context) => ControlSkin.of(context).classic ? _DialogUnits.of(context).x(287) + 2 : 560,
+      widthBuilder: (context) => ControlSkin.of(context).classic ? DialogUnits.of(context).x(287) + 2 : 560,
       builder: (_) => _FontDialog(title, initial, choices.toList(growable: false)),
     );
   }
-}
-
-/// 经典对话框横向每 4 个单位对应字母表平均字宽，纵向每 8 个单位对应一行字高。
-/// 按系统字体测得的整数度量分别换算边界，不把 96 DPI 的控件间距直接乘缩放倍数。
-class _DialogUnits(final double dpi, final int width, final int height) {
-  factory _DialogUnits.of(BuildContext context) {
-    final scale = MediaQuery.devicePixelRatioOf(context);
-    final (x, y) = switch (scale) {
-      1 => (7, 17),
-      1.25 => (9, 20),
-      1.5 => (11, 24),
-      1.75 => (13, 28),
-      2 => (14, 31),
-      _ => ((7.3 * scale).round().clamp(1, 1000), (16 * scale).round().clamp(1, 2000)),
-    };
-    return .new(scale, x, y);
-  }
-
-  double x(int n) => (n * width / 4).round() / dpi;
-  double y(int n) => (n * height / 8).round() / dpi;
-  double get editHeight => y(10) + (dpi < 1.5 ? 3 / dpi : 0);
 }
 
 class const _FontDialog(final String title, final WinTextFormat initial, final List<String> names)
@@ -210,7 +190,7 @@ class _FontState extends State<_FontDialog> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final d = _DialogUnits.of(context);
+    final d = DialogUnits.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
     final paper = skin.contrast ? skin.paper : Color(skin.dark ? 0xff202020 : 0xfff0f0f0);
     final format = _format;
@@ -219,20 +199,12 @@ class _FontState extends State<_FontDialog> {
       disabled: format == null,
       onTap: (_) => _accept(),
       child: '确定',
-      style: regular
-          ? .new(
-              height: d.y(14),
-              minWidth: 0,
-              width: d.x(45),
-              padding: .zero,
-              border: format == null ? null : .all(borderWidth: 2, borderColor: skin.hotEdge),
-            )
-          : null,
+      style: regular ? d.buttonStyle(skin, columns: 45, primary: format != null) : null,
     );
     final cancel = WinButton(
       onTap: (_) => Navigator.pop(context),
       child: '取消',
-      style: regular ? .new(height: d.y(14), minWidth: 0, width: d.x(45), padding: .zero) : null,
+      style: regular ? d.buttonStyle(skin, columns: 45) : null,
     );
     return CallbackShortcuts(
       bindings: {
@@ -309,8 +281,7 @@ class _FontState extends State<_FontDialog> {
                   ),
                 );
               }
-              Widget slot(int x, int y, int width, Widget child) =>
-                  Positioned(left: d.x(x), top: d.y(y), width: d.x(width), child: child);
+              final slot = d.slot;
               return SizedBox(
                 height: d.y(196),
                 child: Stack(
@@ -334,7 +305,7 @@ class _FontState extends State<_FontDialog> {
     );
   }
 
-  Widget _field(int index, _DialogUnits? d) {
+  Widget _field(int index, DialogUnits? d) {
     final (label, options, value, valid) = switch (index) {
       0 => ('字体(F):', _fontNames, _family, _name != null),
       1 => ('字形(Y):', _faces, _face, _styles.contains(_face)),
@@ -371,7 +342,7 @@ class _FontState extends State<_FontDialog> {
     );
   }
 
-  Widget _effects(ControlSkin skin, Color paper, _DialogUnits? d) {
+  Widget _effects(ControlSkin skin, Color paper, DialogUnits? d) {
     final color = _ink?.toARGB32();
     final swatch = d?.x(17) ?? 24.0;
     final left = d == null ? 10.0 : d.x(13) - d.x(7);
@@ -431,7 +402,7 @@ class _FontState extends State<_FontDialog> {
     );
   }
 
-  Widget _preview(ControlSkin skin, Color paper, WinTextFormat? format, _DialogUnits? d) => WinGroupBox(
+  Widget _preview(ControlSkin skin, Color paper, WinTextFormat? format, DialogUnits? d) => WinGroupBox(
     title: '示例',
     background: paper,
     padding: const .fromLTRB(8, 4, 8, 4),
