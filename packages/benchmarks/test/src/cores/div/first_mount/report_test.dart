@@ -16,14 +16,16 @@ void main() {
     bool skipLast = false,
     bool wrongOrder = false,
     bool wrongId = false,
+    bool prepared = false,
   }) {
+    final arms = prepared ? ['div', 'prepared'] : ['control', 'flutter', 'div'];
     final log = StringBuffer();
     for (var i = 0; i < pairs; i++) {
       for (final side in ['L', 'R']) {
         if (skipLast && i == pairs - 1 && side == 'R') continue;
         log.writeln(
           jsonEncode({
-            'fixture': 2,
+            'fixture': prepared ? 3 : 2,
             'batch': 'batch_$side',
             'revision': side == 'R' && candidate ? 'new' : 'old',
             'platform': 'windows',
@@ -38,17 +40,17 @@ void main() {
             'reverse': wrongOrder ? false : i.isOdd,
             'rounds': rounds,
             'settle': 5,
-            'arms': ['control', 'flutter', 'div'],
+            'arms': arms,
             'hz': 120,
           }),
         );
         var frame = 0;
         for (var j = -5; j < rounds; j++) {
-          const arms = ['control', 'flutter', 'div'];
           for (final arm in i.isOdd != j.isOdd ? arms.reversed : arms) {
             final value = switch (arm) {
               'control' => noise && j.isOdd ? 700 : 100,
               'flutter' => 500,
+              'prepared' => j.isOdd ? 1100 : 700,
               _ => side == 'L' ? left : right,
             };
             log.writeln(
@@ -70,6 +72,13 @@ void main() {
   }
 
   MountReport read(String input) => MountReport()..read(input);
+
+  test('同路径实验先在轮内求差，保留负样本，不作为回归结论', () {
+    final row = read(fixture(pairs: 10, rounds: 50, prepared: true)).summary().first;
+    expect(row['divMinusOther'], [100, 300]);
+    expect(row['ci50'], [100, 100]);
+    expect(row['status'], '仅诊断');
+  });
 
   test('同值为 1；乘二失败；精确到未舍入的界限，不采入准备帧', () {
     final baseline = read(fixture(pairs: 10, rounds: 50));

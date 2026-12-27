@@ -42,6 +42,7 @@ final class MountReport {
   final _configs = <String, String>{};
   final _batches = <String, String>{};
   final _limits = <String, (int, int, double)>{};
+  final _experiments = <String, String>{};
 
   /// 逐行校验帧号、批次、正反序及计时标记确实在 UI 时间段内。
   void read(String raw) {
@@ -76,7 +77,9 @@ final class MountReport {
           header[k],
       ]);
       final batch = header['batch'] as String;
-      if (header['fixture'] != 2 ||
+      final diagnostic = header['fixture'] == 3;
+      final arms = (header['arms'] as List).cast<String>();
+      if ((!diagnostic && header['fixture'] != 2) ||
           header['engine'] != 'profile' ||
           header['unit'] != 'us' ||
           header['n'] != 100 ||
@@ -91,7 +94,9 @@ final class MountReport {
           rounds < 1 ||
           skip < 0 ||
           hz <= 0 ||
-          header['arms'].join(',') != 'control,flutter,div' ||
+          (diagnostic
+              ? !const ['div,prepared', 'div,resolved'].contains(arms.join(',')) || header['case'] == 'list'
+              : arms.join(',') != 'control,flutter,div') ||
           group.containsKey((pair, side)) ||
           (_versions[side] ??= revision) != revision ||
           (_batches[key] ??= batch.substring(0, batch.length - 2)) != batch.substring(0, batch.length - 2) ||
@@ -99,10 +104,10 @@ final class MountReport {
         throw FormatException('进程重复或配置不匹配: $header');
       }
       _limits[key] = (rounds, skip, hz);
+      if (diagnostic) _experiments[key] = arms.last;
       group[(pair, side)] = run;
       var lastFrame = -1;
       for (var i = -skip; i < rounds; i++) {
-        const arms = ['control', 'flutter', 'div'];
         for (final arm in i.isOdd != pair.isOdd ? arms.reversed : arms) {
           for (final phase in [
             'mount',
@@ -168,6 +173,12 @@ final class MountReport {
       final count = runs.length ~/ 2;
       final (rounds, skip, hz) = _limits[key]!;
       final enough = count >= 10 && rounds >= 50 && skip >= 5;
+      final experiment = _experiments[key];
+      if (experiment != null) {
+        if (!self) throw const FormatException('同进程诊断要求同一构建');
+        yield* _paired(key, experiment, count, rounds, enough);
+        continue;
+      }
       for (final phase in [
         'mount',
         if (key.startsWith('list:')) ...['scroll', 'down', 'up'],
@@ -300,6 +311,57 @@ final class MountReport {
           yield result;
         }
       }
+    }
+  }
+
+  /// 同一进程、同一轮中两帧先求差，不能用两个独立分位数相减推算解析耗时。
+  Iterable<Map<String, Object?>> _paired(String key, String experiment, int count, int rounds, bool enough) sync* {
+    for (final thread in ['ui', 'raster']) {
+      int duration(_Frame frame) => thread == 'ui' ? frame.ui : frame.raster;
+      final baseline = <_Point>[], variant = <_Point>[], deltas = <_Point>[];
+      for (final entry in _runs[key]!.entries) {
+        final pair = entry.key.$1;
+        for (var j = 0; j < rounds; j++) {
+          final full = duration(entry.value[(j, 'div', 'mount')]!);
+          final other = duration(entry.value[(j, experiment, 'mount')]!);
+          baseline.add((full, pair));
+          variant.add((other, pair));
+          deltas.add((full - other, pair));
+        }
+      }
+      final ones = List<int>.filled(count, 1);
+      List<num> pairOf(List<_Point> points) {
+        points.sort((a, b) => a.$1.compareTo(b.$1));
+        final (median, p95) = _quantiles(points, ones);
+        return [median, p95];
+      }
+
+      final diff = pairOf(deltas);
+      final random = Random(20261227);
+      final bootstrap = <double>[];
+      if (enough) {
+        for (var i = 0; i < 5000; i++) {
+          final weights = List<int>.filled(count, 0);
+          for (var j = 0; j < count; j++) {
+            weights[random.nextInt(count)]++;
+          }
+          bootstrap.add(_quantiles(deltas, weights).$1);
+        }
+        bootstrap.sort();
+      }
+      yield {
+        'case': key,
+        'thread': thread,
+        'batch': _batches[key],
+        'revision': _versions['L'],
+        'pairs': count,
+        'rounds': rounds,
+        'div': pairOf(baseline),
+        experiment: pairOf(variant),
+        'divMinusOther': diff,
+        'ci50': enough ? [bootstrap[124], bootstrap[4874]] : null,
+        'status': enough ? '仅诊断' : '未验收',
+      };
     }
   }
 }
