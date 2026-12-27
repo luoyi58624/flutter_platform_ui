@@ -286,7 +286,7 @@ class _TaskState extends State<TasksApp> {
                     sheet: _sheet!,
                     active: active,
                     dense: short,
-                    viewportWidth: bounds.maxWidth,
+                    viewportWidth: bounds.maxWidth - WinScrollFrame.thicknessOf(context),
                     scale: math.max(1, scaler.scale(12) / 12),
                   ),
                 ),

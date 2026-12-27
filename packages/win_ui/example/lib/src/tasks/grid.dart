@@ -172,7 +172,7 @@ class _GridState extends State<_TaskGrid> {
     if (page != .processes) return width;
     final used = _fields
         .where((f) => f != .name)
-        .fold<double>(WinScrollFrame.thickness, (sum, f) => sum + owner._width(f) * widget.scale);
+        .fold<double>(0, (sum, f) => sum + owner._width(f) * widget.scale);
     return (widget.viewportWidth - used).clamp(246.0, 370.0);
   }
 
