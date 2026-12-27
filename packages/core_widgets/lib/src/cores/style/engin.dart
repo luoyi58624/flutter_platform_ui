@@ -90,7 +90,7 @@ final class StyleEngin {
     bool? focusVisible,
   }) {
     final input = _latest;
-    final states = _interaction(
+    final states = StyleVariants.mergeInteractionStates(
       previous: input.states,
       selected: selected,
       disabled: disabled,
@@ -120,7 +120,7 @@ final class StyleEngin {
     bool? focusVisible,
   }) {
     final environment = StyleVariants.readEnvironmentStates(context, style);
-    final states = _interaction(
+    final states = StyleVariants.mergeInteractionStates(
       previous: _latest.states & ~StyleVariants.environmentMask,
       selected: selected,
       disabled: disabled,
@@ -146,23 +146,19 @@ final class StyleEngin {
     bool focused = false,
     bool focusWithin = false,
     bool focusVisible = false,
-  }) => evaluate(
-    style: style,
-    parent: parent,
-    state:
-        StyleVariants.readEnvironmentStates(context, style) |
-        _active(
-          _interaction(
-            selected: selected,
-            disabled: disabled,
-            hovered: hovered,
-            pressed: pressed,
-            focused: focused,
-            focusWithin: focusWithin,
-            focusVisible: focusVisible,
-          ),
-        ),
-  );
+  }) {
+    final environment = StyleVariants.readEnvironmentStates(context, style);
+    final states = StyleVariants.mergeInteractionStates(
+      selected: selected,
+      disabled: disabled,
+      hovered: hovered,
+      pressed: pressed,
+      focused: focused,
+      focusWithin: focusWithin,
+      focusVisible: focusVisible,
+    );
+    return evaluate(style: style, parent: parent, state: environment | StyleVariants.activeStates(states));
+  }
 
   /// 完全由调用方给出环境，不依赖 Widget 树。[breakpointWidth] 是断点
   /// 作用域的逻辑宽度，不是百分比尺寸的参照。各档位可同时命中。
@@ -188,24 +184,16 @@ final class StyleEngin {
     }
     final levels = breakpoints.match(breakpointWidth) << DivState.xs.index;
     final dark = brightness == .dark ? 1 << DivState.dark.index : 0;
-    return evaluate(
-      style: style,
-      parent: parent,
-      state:
-          levels |
-          dark |
-          _active(
-            _interaction(
-              selected: selected,
-              disabled: disabled,
-              hovered: hovered,
-              pressed: pressed,
-              focused: focused,
-              focusWithin: focusWithin,
-              focusVisible: focusVisible,
-            ),
-          ),
+    final states = StyleVariants.mergeInteractionStates(
+      selected: selected,
+      disabled: disabled,
+      hovered: hovered,
+      pressed: pressed,
+      focused: focused,
+      focusWithin: focusWithin,
+      focusVisible: focusVisible,
     );
+    return evaluate(style: style, parent: parent, state: levels | dark | StyleVariants.activeStates(states));
   }
 
   /// 唯一的级联入口。组合宿主已在构建阶段读好环境，等父值确定后直接走这里，
@@ -266,18 +254,19 @@ final class StyleEngin {
     }
     while (true) {
       final previous = _value;
-      final active = _active(next.states);
+      final active = StyleVariants.activeStates(next.states);
       final recalculate =
           previous == null ||
           !identical(next.style, _current.style) ||
           (!identical(next.parent, _current.parent) &&
               (_current.parent ?? ResolvedStyle.initial).inheritedValuesDiffer(next.parent ?? ResolvedStyle.initial)) ||
-          StyleVariants.matchesDiffer(next.style, _active(_current.states), active);
+          StyleVariants.matchesDiffer(next.style, StyleVariants.activeStates(_current.states), active);
       final result = recalculate
           ? evaluate(style: next.style, parent: next.parent, state: active, previousVars: previous?.inheritedVars)
           : previous;
+      final unchanged = previous == result;
       _current = next;
-      if (previous == result) return;
+      if (unchanged) return;
       _value = result;
       final listener = onChanged;
       if (previous == null || listener == null) return;
@@ -289,41 +278,6 @@ final class StyleEngin {
         _pending = null;
       }
     }
-  }
-
-  /// 保存独立的子树焦点事实，不把自身聚焦推导出的 within 写回输入。
-  static int _active(int states) =>
-      (states & (1 << DivState.focused.index)) == 0 ? states : states | (1 << DivState.focusWithin.index);
-
-  /// 补丁只替换给出的位。清掉互斥反馈，避免重新启用或聚焦时复活旧状态。
-  static int _interaction({
-    int previous = 0,
-    bool? selected,
-    bool? disabled,
-    bool? hovered,
-    bool? pressed,
-    bool? focused,
-    bool? focusWithin,
-    bool? focusVisible,
-  }) {
-    int set(int bits, DivState state, bool? value) {
-      if (value == null) return bits;
-      final mask = 1 << state.index;
-      return value ? bits | mask : bits & ~mask;
-    }
-
-    var bits = set(previous, .selected, selected);
-    bits = set(bits, .disabled, disabled);
-    bits = set(bits, .hovered, hovered);
-    bits = set(bits, .pressed, pressed);
-    bits = set(bits, .focused, focused);
-    bits = set(bits, .focusWithin, focusWithin);
-    bits = set(bits, .focusVisible, focusVisible);
-    if ((bits & (1 << DivState.disabled.index)) != 0) {
-      bits &= ~((1 << DivState.hovered.index) | (1 << DivState.pressed.index));
-    }
-    if ((bits & (1 << DivState.focused.index)) == 0) bits &= ~(1 << DivState.focusVisible.index);
-    return bits;
   }
 }
 

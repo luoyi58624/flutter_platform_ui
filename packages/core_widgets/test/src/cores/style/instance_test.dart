@@ -17,6 +17,55 @@ void main() {
     onFocusWithin: .new(vars: {#within: true}),
   );
 
+  testWidgets('七项输入的 128 种组合：增量和一次求值一致，互斥状态按事实消解', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    final context = tester.element(find.byType(SizedBox));
+    final engine = StyleEngin(context, rule);
+    for (var i = 0; i < 128; i++) {
+      final selected = i & 1 != 0, disabled = i & 2 != 0;
+      final hover = i & 4 != 0, press = i & 8 != 0;
+      final focus = i & 16 != 0, within = i & 32 != 0, visible = i & 64 != 0;
+      engine.setStates(
+        selected: selected,
+        disabled: disabled,
+        hovered: hover,
+        pressed: press,
+        focused: focus,
+        focusWithin: within,
+        focusVisible: visible,
+      );
+      final value = StyleEngin.resolveWith(
+        rule,
+        brightness: .light,
+        breakpointWidth: 600,
+        selected: selected,
+        disabled: disabled,
+        hovered: hover,
+        pressed: press,
+        focused: focus,
+        focusWithin: within,
+        focusVisible: visible,
+      );
+      expect(engine.value, value, reason: 'inputs=$i');
+      expect(value.box.width == null, selected);
+      expect(
+        value.box.bgColor,
+        disabled
+            ? red
+            : selected
+            ? green
+            : null,
+      );
+      expect(value.inheritedVars.map, {
+        if (!disabled && hover) #hover: true,
+        if (!disabled && press) #press: true,
+        if (focus) #focus: true,
+        if (focus && visible) #visible: true,
+        if (focus || within) #within: true,
+      });
+    }
+  });
+
   testWidgets('初值同步可读；批量提交不会发布中间值，解绑不影响计算', (tester) async {
     await tester.pumpWidget(const SizedBox());
     final context = tester.element(find.byType(SizedBox));
@@ -91,7 +140,10 @@ void main() {
     expect(child.parent, same(parent.value));
     expect(changes.single.currentColor, blue);
     final previous = child.value;
-    child.parent = .new(textStyle: parent.value.textStyle, box: const .new(width: .pixels(180)));
+    child.parent = .new(
+      textStyle: parent.value.textStyle,
+      box: const .new(width: .pixels(180)),
+    );
     expect(child.parent!.box.width?.pxPart, 180);
     expect(child.value, same(previous));
     child.parent = null;

@@ -65,6 +65,41 @@ final class StyleVariants {
     return states;
   }
 
+  /// 保存独立的子树焦点事实，不把自身聚焦推导出的 within 写回输入。
+  static int activeStates(int states) =>
+      (states & (1 << DivState.focused.index)) == 0 ? states : states | (1 << DivState.focusWithin.index);
+
+  /// 补丁只替换给出的位。清掉互斥反馈，避免重新启用或聚焦时复活旧状态。
+  static int mergeInteractionStates({
+    int previous = 0,
+    bool? selected,
+    bool? disabled,
+    bool? hovered,
+    bool? pressed,
+    bool? focused,
+    bool? focusWithin,
+    bool? focusVisible,
+  }) {
+    int set(int bits, DivState state, bool? value) {
+      if (value == null) return bits;
+      final mask = 1 << state.index;
+      return value ? bits | mask : bits & ~mask;
+    }
+
+    var bits = set(previous, .selected, selected);
+    bits = set(bits, .disabled, disabled);
+    bits = set(bits, .hovered, hovered);
+    bits = set(bits, .pressed, pressed);
+    bits = set(bits, .focused, focused);
+    bits = set(bits, .focusWithin, focusWithin);
+    bits = set(bits, .focusVisible, focusVisible);
+    if ((bits & (1 << DivState.disabled.index)) != 0) {
+      bits &= ~((1 << DivState.hovered.index) | (1 << DivState.pressed.index));
+    }
+    if ((bits & (1 << DivState.focused.index)) == 0) bits &= ~(1 << DivState.focusVisible.index);
+    return bits;
+  }
+
   /// 声明树是否通过焦点变体显式要求当前节点可聚焦。
   static bool hasFocusableVariantOf(Style? style) =>
       (variantStatesMaskOf(style) & ((1 << DivState.focused.index) | (1 << DivState.focusVisible.index))) != 0;
