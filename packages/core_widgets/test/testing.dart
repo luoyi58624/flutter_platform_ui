@@ -3,7 +3,7 @@
 library;
 
 export 'package:core_widgets/src/foundation/benchmark_probe.dart' show BenchmarkProbe;
-export 'package:core_widgets/src/cores/div/style/state/state.dart' show DivState;
+export 'package:core_widgets/src/styles/style/style.dart' show DivState;
 export 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine, TextStyleAdapter;
 export 'package:core_widgets/src/cores/editable/document/edit_buffer.dart' show EditBuffer;
 export 'package:core_widgets/src/cores/editable/document/flat_document.dart' show FlatDocument;

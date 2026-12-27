@@ -1,5 +1,5 @@
 import '../../../../flutter_widgets.dart' show BuildContext, Color;
-import '../../div/theme_mode.dart' show ThemeModeProvider;
+import '../../style/theme_mode.dart' show ThemeModeProvider;
 import 'scrollbar.dart';
 
 /// 跟随子树明暗主题的悬浮滚动条。显式设置的颜色优先于各状态的主题色。

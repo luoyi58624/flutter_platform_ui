@@ -13,5 +13,6 @@ export 'src/cores/progress/index.dart';
 export 'src/cores/scroll/index.dart';
 export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart';
+export 'src/cores/style/index.dart';
 export 'src/cores/text.dart' show Text;
 export 'src/cores/touch_action.dart' show TouchAction, TouchActionScope;

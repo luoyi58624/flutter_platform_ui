@@ -178,9 +178,9 @@ void main() {
     expect(misplaced, isEmpty, reason: '请把独立性能测试放到 packages/benchmarks/test 下');
   });
 
-  test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
+  /// 检查所有本包可达源文件，包含条件导入的每条分支、导出和 part。
+  Set<Uri> reachable(String entry) {
     const prefix = 'package:core_widgets/';
-    final iconWidget = coreLib.resolve('src/cores/icon/icon.dart');
     final visited = <Uri>{};
 
     // 按引用文件解析相对路径，允许内核自己的 div/icon/，同时防止通过聚合入口绕回组件。
@@ -195,15 +195,39 @@ void main() {
       }
     }
 
-    visit(coreLib.resolve('cores.dart'));
+    visit(coreLib.resolve(entry));
+    return visited;
+  }
+
+  test('StyleEngin 与 EventEngin 的传递依赖不能借助探针、状态源或聚合导出绕回宿主', () {
+    const styleRoot = 'src/cores/style/';
+    const eventRoot = 'src/cores/div/event/';
+    final shared = {'flutter_widgets.dart', 'src/foundation/benchmark_probe.dart'};
+    for (final root in [styleRoot, eventRoot]) {
+      final graph = reachable('${root}engin.dart');
+      final paths = graph.map((uri) => uri.path.substring(coreLib.path.length)).toSet();
+      final engine = root == styleRoot;
+      expect(paths, contains(engine ? 'src/styles/style/variants.dart' : '${eventRoot}browser_context_menu_web.dart'));
+      expect(paths, contains(engine ? 'src/styles/style/resolved.g.dart' : 'src/events/event.dart'));
+      final unexpected = paths.where((path) {
+        if (shared.contains(path) || path.startsWith(root)) return false;
+        if (engine) return !path.startsWith('src/styles/style/');
+        return !path.startsWith('src/events/') && path != 'src/foundation/focus/reason.dart';
+      });
+      expect(unexpected, isEmpty, reason: root);
+    }
+  });
+
+  test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
+    final iconWidget = coreLib.resolve('src/cores/icon/icon.dart');
+    final visited = reachable('cores.dart');
     final widgetDir = coreLib.resolve('src/widgets/').path;
     expect(visited.where((file) => file.path.startsWith(widgetDir)), isEmpty);
     expect(visited, isNot(contains(coreLib.resolve('widgets.dart'))));
     expect(visited, contains(iconWidget));
-    visited.clear();
-    visit(coreLib.resolve('src/cores/text.dart'));
-    expect(visited, isNot(contains(iconWidget)));
-    expect(visited, isNot(contains(coreLib.resolve('src/cores/icon/loader.dart'))));
+    final textFiles = reachable('src/cores/text.dart');
+    expect(textFiles, isNot(contains(iconWidget)));
+    expect(textFiles, isNot(contains(coreLib.resolve('src/cores/icon/loader.dart'))));
   });
 
   test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {

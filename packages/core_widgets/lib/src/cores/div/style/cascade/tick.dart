@@ -3,13 +3,12 @@ import 'package:flutter/animation.dart' show Curve;
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
 import '../../../../foundation/benchmark_probe.dart';
-import '../internal/bit_mask.dart';
+import '../../../style/bit_mask.dart';
 import '../animation/driver.dart';
 import '../animation/field_animation.dart';
-import '../internal/field_spec.dart';
-import '../resolved/builder.dart';
-import 'resolver.dart';
-import 'spec.dart';
+import '../../../style/field_spec.dart';
+import '../../../style/builder.dart';
+import '../../../style/spec.dart';
 
 /// cascade tick 一帧的输出。
 typedef CascadeTickResult = ({
@@ -56,7 +55,7 @@ class CascadeTick {
       BenchmarkProbe.cascadeTickCount++;
       return true;
     }());
-    final newTarget = StyleResolver.resolve(
+    final newTarget = StyleSpec.resolve(
       style: style,
       parent: parent,
       state: state,
@@ -228,7 +227,7 @@ class CascadeTick {
     if (style == null) return null;
 
     var result = read(style);
-    for (final variant in StyleSpec.activeVariantsOf(style, state)) {
+    for (final variant in StyleVariants.activeVariantsOf(style, state)) {
       result = read(variant) ?? result;
     }
     return result;

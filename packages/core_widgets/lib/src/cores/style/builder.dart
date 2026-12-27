@@ -2,10 +2,10 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../../../../styles/style/dimension.dart';
-import '../../../../styles/style/resolved.dart';
-import '../../../../styles/style/style.dart';
-import '../../../../foundation/benchmark_probe.dart';
+import '../../styles/style/dimension.dart';
+import '../../styles/style/resolved.dart';
+import '../../styles/style/style.dart';
+import '../../foundation/benchmark_probe.dart';
 import 'inherited_vars.dart';
 
 /// 合并样式声明或动画采样值。继承字段默认借用父级，局部字段从空值开始。

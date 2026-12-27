@@ -9,10 +9,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../flutter_widgets.dart';
-import '../../../styles/style/style.dart' show Style, UserSelect;
+import '../../../styles/style/style.dart' show Style, StyleVariants, UserSelect;
 import '../../div/index.dart';
 import '../../div/render/div.dart';
-import '../../div/style/cascade/spec.dart';
 import 'boundary.dart';
 
 export 'auto_scroll.dart';

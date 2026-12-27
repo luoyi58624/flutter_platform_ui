@@ -4,7 +4,7 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../../cores/div/style/resolved/inherited_vars.dart';
+import '../../cores/style/inherited_vars.dart';
 import 'dimension.dart';
 import 'style.dart';
 

@@ -3,7 +3,7 @@ import 'dart:collection';
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil, ElMergeModel;
 import 'package:flutter/foundation.dart';
 
-import '../../../../foundation/benchmark_probe.dart';
+import '../../foundation/benchmark_probe.dart';
 
 /// 级联继承的不可变变量快照。无声明借用原表，行级单键与宽表小覆盖可共享基表。
 @immutable

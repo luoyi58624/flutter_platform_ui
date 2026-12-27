@@ -1767,7 +1767,7 @@ void main() {
         // **回归锁**：driver 懒化门禁若只看 base `_style?.transitions`，会把
         // "base 为 null、onHover 变体声明过渡"的节点动画静默禁用（effective
         // transitions 按 CSS longhand 覆盖语义可来自 各个嵌套变体，
-        // 见 StyleSpec.mayDeclareTransitionsOf）。
+        // 见 StyleVariants.mayDeclareTransitionsOf）。
         const key = ValueKey('t28-variant-transition');
         BenchmarkProbe.reset();
         await tester.pumpWidget(

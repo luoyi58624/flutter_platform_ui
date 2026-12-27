@@ -676,7 +676,7 @@ class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
 
 /// 按级联优先级合并已激活变体的 onSelection，范围变化只触发绘制。
 OnSelectionPaint extractOnSelectionPaint(Style? style, {int stateBits = 0}) {
-  final paint = StyleSpec.selectionOf(style, stateBits);
+  final paint = StyleVariants.selectionOf(style, stateBits);
   return paint == null ? .empty : .new(bgColor: paint.bgColor, color: paint.color);
 }
 

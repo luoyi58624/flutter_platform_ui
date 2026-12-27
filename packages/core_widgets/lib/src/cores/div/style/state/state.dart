@@ -2,54 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../../../flutter_widgets.dart' show Element;
+import '../../../../styles/style/style.dart' show DivState;
 import '../../render/div.dart' show RenderDivStateAccess;
 import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';
-
-/// 引擎与组件渲染共用的状态位序。
-enum DivState {
-  /// 鼠标悬停。
-  hovered,
-
-  /// 指针或键盘的按压反馈。
-  pressed,
-
-  /// 节点自身拥有焦点。
-  focused,
-
-  /// 节点自身或后代拥有焦点。
-  focusWithin,
-
-  /// 禁用。
-  disabled,
-
-  /// 暗色模式。
-  dark,
-
-  /// 响应式断点：当前是否处于极小布局（<=320）。
-  xs,
-
-  /// 响应式断点：当前是否处于移动端布局（<=640）。
-  sm,
-
-  /// 响应式断点：当前是否处于平板布局（<=1024）。
-  md,
-
-  /// 响应式断点：当前是否处于桌面布局（<=1920）。
-  lg,
-
-  /// 响应式断点：当前是否处于超大桌面布局（<=2560）。
-  xl,
-
-  /// 节点自身拥有焦点且所属 View 已通过导航键开启焦点指示。
-  /// 指针按下收起；程序聚焦、窗口恢复和普通文字输入不自行开启。
-  ///
-  /// 优先级紧邻 [focused] 之上（各链插槽定义）；bit 位在尾部只为保位稳定。
-  focusVisible,
-
-  /// 调用方控制的组件选中态，追加在末尾以保留既有状态位序。
-  selected,
-}
 
 typedef _StateListenerEntry = ({VoidCallback listener, int mask});
 

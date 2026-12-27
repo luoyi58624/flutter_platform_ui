@@ -1,9 +1,9 @@
 import 'package:flutter/animation.dart' show Curve;
 
 import '../../../../../flutter_widgets.dart' show TickerModeData;
-import '../cascade/spec.dart';
-import '../internal/bit_mask.dart';
-import '../internal/field_spec.dart';
+import '../../../style/spec.dart';
+import '../../../style/bit_mask.dart';
+import '../../../style/field_spec.dart';
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
 import 'frame_clock.dart';
@@ -97,7 +97,7 @@ class _KeyframeClock {
     for (final percent in percents) {
       assert(percent >= 0 && percent <= 100, 'keyframe offset 百分比必须在 0..100：$percent');
       final frame = keyframes[percent]!;
-      StyleSpec.validateConfiguration(frame, variant: true);
+      StyleVariants.validateConfiguration(frame, variant: true);
       for (final (field, value) in StyleSpec.of(frame).declarations) {
         (tracks[field] ??= <_TrackStop>[]).add((percent / 100, value));
       }

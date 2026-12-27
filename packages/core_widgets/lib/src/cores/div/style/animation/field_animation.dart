@@ -2,7 +2,7 @@ import 'package:flutter/animation.dart';
 
 import '../../../../styles/style/dimension.dart';
 import '../../../../styles/style/style.dart';
-import '../internal/field_spec.dart';
+import '../../../style/field_spec.dart';
 
 /// 单字段动画状态机。
 ///

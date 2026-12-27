@@ -5,7 +5,7 @@ import '../../../../support/layout.dart';
 import '../support/div_test_api.dart';
 
 ResolvedStyle _resolve(Style? style, {ResolvedStyle? parent, int state = 0}) =>
-    StyleResolver.resolve(style: style, parent: parent, state: state);
+    StyleSpec.resolve(style: style, parent: parent, state: state);
 
 void main() {
   test('高级配置逐字段合并，copyWith 区分未传入与显式清空', () {

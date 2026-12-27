@@ -8,7 +8,7 @@ import '../../../../flutter_widgets.dart' show Element, ElementVisitor, Widget;
 import '../element/content_binding.dart';
 import '../render/div.dart';
 import '../style/dependency_scope.dart';
-import '../style/internal/bit_mask.dart';
+import '../../style/bit_mask.dart';
 import '../style/internal/content.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';

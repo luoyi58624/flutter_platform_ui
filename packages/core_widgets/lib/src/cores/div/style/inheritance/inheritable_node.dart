@@ -1,4 +1,4 @@
-import '../internal/bit_mask.dart';
+import '../../../style/bit_mask.dart';
 import '../../../../styles/style/resolved.dart';
 
 /// 一次提交给直接子级的全部继承变化。只在传播栈内传递，不挂在节点上。

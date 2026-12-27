@@ -5,8 +5,8 @@ import 'dart:ui' show Codec, ImageFilter;
 
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
-import 'package:core_widgets/src/cores/div/style/resolved/builder.dart';
+import 'package:core_widgets/src/cores/style/bit_mask.dart';
+import 'package:core_widgets/src/cores/style/builder.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -1668,7 +1668,7 @@ void main() {
         for (final field in TransitionField.values) {
           // clipPath 与 borderRadius 不能出现在同一份声明中。
           final style = field == TransitionField.clipPath ? const Style(clipPath: _OvalClipper()) : declarations;
-          final resolved = StyleResolver.resolve(style: style, parent: null, state: 0);
+          final resolved = StyleSpec.resolve(style: style, parent: null, state: 0);
           final spec = fieldSpecs[field]!;
           final value = spec.declaration(style);
           expect(value, isNotNull, reason: '请补充 ${field.name} 的测试值');

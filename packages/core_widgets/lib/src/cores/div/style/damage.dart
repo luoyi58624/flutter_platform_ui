@@ -1,11 +1,11 @@
 import 'package:flutter/rendering.dart';
 
-import 'internal/bit_mask.dart';
+import '../../style/bit_mask.dart';
 import '../render/hit_bounds.dart';
 import 'inheritance/inheritable_node.dart';
 import 'inheritance/subtree_walker.dart';
 import '../../../foundation/benchmark_probe.dart';
-import 'internal/field_spec.dart';
+import '../../style/field_spec.dart';
 
 /// damage 路由：cascade 后比较 committed vs target，按字段 damage 通道
 /// 触发布局、绘制与语义更新，并向后代传播 inherit damage。

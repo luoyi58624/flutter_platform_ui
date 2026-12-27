@@ -2,11 +2,10 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import '../../flutter_widgets.dart';
-import '../styles/style/style.dart' show Style, TextOptions;
+import '../styles/style/style.dart' show Style, StyleVariants, TextOptions;
 import 'div/element/element.dart' show DivElement;
 import '../events/event.dart' show Event;
 import 'div/index.dart' show Div, Semantics;
-import 'div/style/cascade/spec.dart' show StyleSpec;
 import 'div/text/engine.dart' show TextContent;
 import 'div/text/inline.dart' show InlineSpanProvider;
 
@@ -62,7 +61,7 @@ class Text extends Div {
       super.semantics == null &&
       key is! GlobalKey &&
       child is! ValueListenable<Object?> &&
-      StyleSpec.variantStatesMaskOf(style) == 0;
+      StyleVariants.variantStatesMaskOf(style) == 0;
 
   @override
   RenderObjectElement createElement() => _TextElement(this);

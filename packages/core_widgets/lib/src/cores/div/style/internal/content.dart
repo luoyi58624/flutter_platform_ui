@@ -7,7 +7,7 @@ import '../../render/div.dart';
 import '../../text/engine.dart';
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
-import 'bit_mask.dart';
+import '../../../style/bit_mask.dart';
 
 /// 按需内容模块与盒模型宿主之间的渲染、子树和生命周期边界。
 abstract interface class DivContent {

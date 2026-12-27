@@ -27,19 +27,18 @@ import '../semantics/semantics.dart';
 import '../style/animation/driver.dart';
 import '../style/animation/field_animation.dart';
 import '../style/animation/keyframe_runner.dart';
-import '../style/cascade/resolver.dart';
-import '../style/cascade/spec.dart';
+import '../../style/spec.dart';
 import '../style/cascade/tick.dart';
 import '../style/damage.dart';
 import '../style/inheritance/inheritable_node.dart';
 import '../../../foundation/benchmark_probe.dart';
-import '../style/internal/bit_mask.dart';
+import '../../style/bit_mask.dart';
 import '../style/internal/content.dart';
-import '../style/internal/field_spec.dart';
-import '../style/resolved/inherited_vars.dart';
+import '../../style/field_spec.dart';
+import '../../style/inherited_vars.dart';
 import '../style/state/state.dart';
 import '../style/state/vars_dependents.dart';
-import '../theme_mode.dart' show ThemeModeData;
+import '../../style/theme_mode.dart' show ThemeModeData;
 import 'box_painter.dart';
 import 'element_host.dart';
 import 'hit_bounds.dart';
@@ -248,11 +247,11 @@ class RenderDiv extends RenderBox
 
   /// cascade 前对齐 keyframe 声明表，返回本轮的钉住掩码（0 = 无动画）。
   ///
-  /// 门禁 [StyleSpec.mayDeclareAnimationsOf] 让普通节点零成本；runner 已存在时即使
+  /// 门禁 [StyleVariants.mayDeclareAnimationsOf] 让普通节点零成本；runner 已存在时即使
   /// 声明清空也要 sync（触发摘除回写）。
   FieldMask _syncKeyframeRunner() {
     var runner = _keyframeRunner;
-    if (runner == null && !StyleSpec.mayDeclareAnimationsOf(_style)) return FieldMask.empty;
+    if (runner == null && !StyleVariants.mayDeclareAnimationsOf(_style)) return FieldMask.empty;
     final anims = CascadeTick.effectiveAnimations(style: _style, state: _stateBits);
     if (runner == null) {
       if (anims.isEmpty) return FieldMask.empty;
@@ -438,7 +437,7 @@ class RenderDiv extends RenderBox
     if (themeSwitch != null) _markThemeTransition(themeSwitch);
     final selectedChanged = _stateHas(DivState.selected) != selected;
     final disabledChanged = this.disabled != disabled;
-    final environmentChanged = (_stateBits & StyleResolver.environmentMask) ^ environmentStates;
+    final environmentChanged = (_stateBits & StyleVariants.environmentMask) ^ environmentStates;
     final finishDeferredCascade =
         (selectedChanged || disabledChanged || environmentChanged != 0) && _deferredCascadeRequested == null;
     final previousTextOptions = finishDeferredCascade ? _style?.textOptions : null;
@@ -446,7 +445,7 @@ class RenderDiv extends RenderBox
     if (selectedChanged) _stateSet(DivState.selected, selected);
     // 环境位先于样式写入，新增的变体与当前明暗、断点在同一次级联中生效。
     _stateBits ^= environmentChanged;
-    if (!finishDeferredCascade && (StyleSpec.variantStatesMaskOf(style) & environmentChanged) != 0) {
+    if (!finishDeferredCascade && (StyleVariants.variantStatesMaskOf(style) & environmentChanged) != 0) {
       _deferredCascadeRequested = true;
     }
     try {
@@ -461,7 +460,7 @@ class RenderDiv extends RenderBox
         final cascadeRequested = _deferredCascadeRequested!;
         _deferredCascadeRequested = null;
         final controlled = (1 << DivState.selected.index) | (1 << DivState.disabled.index) | environmentChanged;
-        if (cascadeRequested || (StyleSpec.variantStatesMaskOf(_style) & controlled) != 0) {
+        if (cascadeRequested || (StyleVariants.variantStatesMaskOf(_style) & controlled) != 0) {
           _reresolve();
         }
         if (previousTextOptions != _style?.textOptions) _notifyTextStyleBuildDependents();
@@ -507,8 +506,8 @@ class RenderDiv extends RenderBox
     final focusStates =
         (1 << DivState.focused.index) | (1 << DivState.focusVisible.index) | (1 << DivState.focusWithin.index);
     final stale =
-        StyleSpec.variantStatesMaskOf(oldStyle) &
-        ~StyleSpec.variantStatesMaskOf(newStyle) &
+        StyleVariants.variantStatesMaskOf(oldStyle) &
+        ~StyleVariants.variantStatesMaskOf(newStyle) &
         _interactionStateGate &
         ~focusStates;
     _stateBits &= ~stale;
@@ -757,7 +756,7 @@ class RenderDiv extends RenderBox
   /// 是否有状态变体或订阅需要 dispatcher 接收 pointer/focus 信号。
   bool _needsDispatcherForVariants() {
     if (_hasTapStateListener) return true;
-    return (StyleSpec.variantStatesMaskOf(_style) & _dispatcherStateGate) != 0;
+    return (StyleVariants.variantStatesMaskOf(_style) & _dispatcherStateGate) != 0;
   }
 
   void _disposeEventDispatcher() {
@@ -768,7 +767,7 @@ class RenderDiv extends RenderBox
 
   // 原始指针和拖动订阅不隐式启动触摸反馈计时器或重新解析样式。
   bool get _needsPressFeedback =>
-      _hasTapStateListener || (StyleSpec.variantStatesMaskOf(_style) & (1 << DivState.pressed.index)) != 0;
+      _hasTapStateListener || (StyleVariants.variantStatesMaskOf(_style) & (1 << DivState.pressed.index)) != 0;
 
   bool get _hasTapStateListener => _stateSource?.hasListenerFor(DivState.pressed) ?? false;
 
@@ -792,7 +791,7 @@ class RenderDiv extends RenderBox
   /// 设置自身明暗状态，供直接持有节点的宿主使用；[Div] 由主题作用域驱动。
   void setDark(bool v) {
     final dark = 1 << DivState.dark.index;
-    syncEnvironmentStates((_stateBits & StyleResolver.environmentMask & ~dark) | (v ? dark : 0));
+    syncEnvironmentStates((_stateBits & StyleVariants.environmentMask & ~dark) | (v ? dark : 0));
   }
 
   /// 写入从主题与断点作用域读取的状态位，只有声明了对应变体才重新级联。
@@ -800,13 +799,13 @@ class RenderDiv extends RenderBox
   /// 挂载前只记录状态位，首次级联在 attach 时完成。
   @internal
   void syncEnvironmentStates(int states) {
-    assert((states & ~StyleResolver.environmentMask) == 0);
-    final changed = (_stateBits & StyleResolver.environmentMask) ^ states;
+    assert((states & ~StyleVariants.environmentMask) == 0);
+    final changed = (_stateBits & StyleVariants.environmentMask) ^ states;
     if (changed == 0) return;
     _stateBits ^= changed;
     if (!attached) return;
     _publishState();
-    if ((StyleSpec.variantStatesMaskOf(_style) & changed) != 0) _reresolve();
+    if ((StyleVariants.variantStatesMaskOf(_style) & changed) != 0) _reresolve();
   }
 
   // 同帧 Widget 重建也使用主题过渡，帧末清理。
@@ -910,7 +909,7 @@ class RenderDiv extends RenderBox
     final needsDriver =
         _transitionsEnabled &&
         (_hasActiveAnimations ||
-            (theme == null ? StyleSpec.mayDeclareTransitionsOf(_style) : theme.duration != Duration.zero));
+            (theme == null ? StyleVariants.mayDeclareTransitionsOf(_style) : theme.duration != Duration.zero));
     final driver = needsDriver ? _ensureAnimDriver() : null;
     // keyframe 声明对齐（cascade 前：钉住掩码要参与本轮 tick）。
     final keyframeMask = _syncKeyframeRunner();
@@ -1077,7 +1076,7 @@ class RenderDiv extends RenderBox
   /// 样式声明变化时失效，传播全程只使用这一份显式字段位图。
   FieldMask? _explicitInheritedMaskCache;
 
-  FieldMask get explicitlySetMask => _explicitInheritedMaskCache ??= StyleResolver.explicitInheritedMask(_style);
+  FieldMask get explicitlySetMask => _explicitInheritedMaskCache ??= StyleSpec.explicitInheritedMask(_style);
 
   @override
   void visitInheritableChildren(void Function(InheritableNode child) visitor) => _visitNearestDescendants(visitor);
@@ -1089,7 +1088,7 @@ class RenderDiv extends RenderBox
     _parentResolved = change.source.committedResolvedStyle;
     assert(!change.vars || ++BenchmarkProbe.varHostVisits > 0);
     final fields = change.fields.isEmpty ? FieldMask.empty : FieldMask.andNot(change.fields, explicitlySetMask);
-    if (fields.isNotEmpty || (change.vars && StyleSpec.hasVariantVarsOf(_style))) {
+    if (fields.isNotEmpty || (change.vars && StyleVariants.hasVariantVarsOf(_style))) {
       var theme = change.theme;
       if (theme.isNotEmpty) {
         theme = .andNot(.and(theme, fields), StyleSpec.activeVariantDeclaredMask(_style, _stateBits));
@@ -1782,7 +1781,7 @@ class RenderDiv extends RenderBox
   bool get _hasUserPointerExit => _eventDispatcher?.event?.onPointerExit != null;
 
   bool get _tracksHover =>
-      (StyleSpec.variantStatesMaskOf(_style) & (1 << DivState.hovered.index)) != 0 ||
+      (StyleVariants.variantStatesMaskOf(_style) & (1 << DivState.hovered.index)) != 0 ||
       (_stateSource?.hasListenerFor(DivState.hovered) ?? false);
 
   @override

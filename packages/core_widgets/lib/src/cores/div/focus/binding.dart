@@ -14,7 +14,7 @@ extension _FocusSources on DivElement {
   bool get _needsFocus =>
       _div.autofocus ||
       _div.focusNode != null ||
-      (StyleSpec.variantStatesMaskOf(_div.style) & _focusVariantMask) != 0 ||
+      (StyleVariants.variantStatesMaskOf(_div.style) & _focusVariantMask) != 0 ||
       _isKeyboardControl;
 
   /// 该节点是否要被用户聚焦（可点击认领、暴露语义）。
@@ -24,7 +24,7 @@ extension _FocusSources on DivElement {
   bool get _interactiveFocus =>
       _div.autofocus ||
       _div.focusNode != null ||
-      (StyleSpec.variantStatesMaskOf(_div.style) & _focusableVariantMask) != 0 ||
+      (StyleVariants.variantStatesMaskOf(_div.style) & _focusableVariantMask) != 0 ||
       _isKeyboardControl;
 
   /// 可点击且启用键盘激活的控件参与焦点遍历。监听冒泡的按键不创建额外焦点。

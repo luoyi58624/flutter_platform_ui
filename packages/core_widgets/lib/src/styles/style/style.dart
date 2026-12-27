@@ -10,9 +10,8 @@ import 'package:flutter/painting.dart' as flutter show Border, BorderSide, Borde
 import 'package:flutter/rendering.dart';
 
 import '../../../flutter_widgets.dart' show BuildContext;
-import '../../cores/div/style/cascade/resolver.dart' show StyleResolver;
-import '../../cores/div/style/cascade/spec.dart' show StyleSpec;
-import '../../cores/div/style/state/state.dart' show DivState;
+import '../../cores/style/breakpoint.dart' show BreakpointProvider;
+import '../../cores/style/theme_mode.dart' show ThemeModeProvider;
 import 'dimension.dart' show Dimension;
 
 part 'animation.dart';
@@ -26,6 +25,7 @@ part 'options.dart';
 part 'outline.dart';
 part 'transform.dart';
 part 'transition.dart';
+part 'variants.dart';
 part 'style.g.dart';
 
 /// Div 的声明式样式。
@@ -122,14 +122,14 @@ class Style with _$Style {
        );
 
   /// 样式或任一嵌套变体声明了 [onFocus] / [onFocusVisible] 时为 true。
-  static bool hasFocusStyle(Style? style) => StyleResolver.hasFocusableVariantOf(style);
+  static bool hasFocusStyle(Style? style) => StyleVariants.hasFocusableVariantOf(style);
 
   /// 按 Div 的级联顺序解析主题与断点。向外部控件传递样式时可同时指定选中和禁用状态。
   Style resolveEnvironment(BuildContext context, {bool selected = false, bool disabled = false}) {
-    var states = StyleResolver.readEnvironmentStates(context, this);
+    var states = StyleVariants.readEnvironmentStates(context, this);
     if (selected) states |= 1 << DivState.selected.index;
     if (disabled) states |= 1 << DivState.disabled.index;
-    return StyleSpec.activeVariantsOf(this, states).fold(this, (style, variant) => style.merge(variant));
+    return StyleVariants.activeVariantsOf(this, states).fold(this, (style, variant) => style.merge(variant));
   }
 
   /// 按 Style 长度规则将数字或百分比字符串换算成逻辑像素，百分比参照 [available]；auto 或无效值返回 null。

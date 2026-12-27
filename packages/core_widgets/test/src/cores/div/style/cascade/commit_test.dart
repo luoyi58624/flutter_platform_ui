@@ -1,5 +1,5 @@
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
-import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
+import 'package:core_widgets/src/cores/style/bit_mask.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

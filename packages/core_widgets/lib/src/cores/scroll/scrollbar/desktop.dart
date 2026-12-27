@@ -1,5 +1,5 @@
 import '../../../../flutter_widgets.dart' show BuildContext, Color, Curve, Curves;
-import '../../div/index.dart' show ThemeModeProvider;
+import '../../style/theme_mode.dart' show ThemeModeProvider;
 import 'scrollbar.dart' show ScrollbarTrackTap;
 import 'themed.dart';
 

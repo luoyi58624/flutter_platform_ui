@@ -4,9 +4,6 @@ library;
 // 视图与环境
 export 'div.dart' show Div;
 export 'style/context.dart' show StyleContext;
-export 'style/resolved/inherited_vars.dart' show InheritedVars;
-export 'breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;
-export 'theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 
 // 事件（声明从 event.dart 导入）
 export 'stop_propagation.dart' show StopPropagation;
