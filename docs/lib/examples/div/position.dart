@@ -3,9 +3,8 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../picker.dart';
-import 'tag.dart';
 
-/// 只挪动盒子里的标签，外框大小不变。
+/// 切换对齐方式时，只改变 alignment。
 class PositionExample extends StatelessWidget {
   const PositionExample({super.key});
 
@@ -19,13 +18,13 @@ class PositionExample extends StatelessWidget {
         ];
         return Div(
           style: Style(
-            width: 280,
-            height: 72,
-            padding: const EdgeInsets.all(16),
-            bgColor: const Color(0xfff1f3f7),
+            width: 240,
+            height: 80,
+            bgColor: const Color(0xffe3f0ff),
+            color: const Color(0xff174b86),
             alignment: positions[index],
           ),
-          child: const DeliveryTag(),
+          child: 'Hello World',
         );
       });
 }

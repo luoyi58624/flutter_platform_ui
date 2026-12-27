@@ -1,18 +1,76 @@
 # Div 视图
 
-`Div` 是一个容器，可以放文字、图标，也可以放另一个组件。
+`Div` 是一个基础容器。设置宽度 `width`、高度 `height` 和背景色 `bgColor`，就能画出左边的矩形。中间的矩形只多了一个 `borderRadius`，四个角就变圆了。
 
-比如订单列表里的「已送达」标签。把文字写在 `child` 里，用 `style` 给它加上浅绿色背景和圆角。`padding` 让文字离左右两边各 12 像素，离上下两边各 6 像素。
+把鼠标移到**最右边的矩形**上，或用手指按住它，看看颜色和圆角怎么变化。
 
 <flutter-preview name="divBasic">
 
-<<< @/../lib/examples/div/tag.dart
+::: code-group
+
+```dart [纯色矩形]
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
+
+const rectangle = Div(
+  style: Style(
+    width: 120,
+    height: 80,
+    bgColor: Color(0xFF409EFF),
+  ),
+);
+```
+
+```dart [圆角矩形]
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
+
+const rectangle = Div(
+  style: Style(
+    width: 120,
+    height: 80,
+    bgColor: Color(0xFF409EFF),
+    borderRadius: BorderRadius.all(Radius.circular(16)), // [!code highlight]
+  ),
+);
+```
+
+```dart [动画变体]
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style, Transition;
+
+const active = Style(
+  bgColor: Color(0xFF805AD5),
+  borderRadius: BorderRadius.all(Radius.circular(40)),
+);
+
+const rectangle = Div(
+  style: Style(
+    width: 120,
+    height: 80,
+    bgColor: Color(0xFF409EFF),
+    borderRadius: BorderRadius.all(Radius.circular(16)),
+    onHover: active, // [!code highlight]
+    onTap: active, // [!code highlight]
+    transition: [Transition.all(Duration(milliseconds: 300))], // [!code highlight]
+  ),
+);
+```
+
+<<< @/../lib/examples/div/basic.dart [完整示例]
+
+:::
 
 </flutter-preview>
 
-## 把标签放到右边
+右边的矩形在悬停（`onHover`）或按住（`onTap`）时使用 `active` 样式。`transition` 让变化在 300 毫秒内完成。
 
-把刚才的 `DeliveryTag` 放进一个更宽的 `Div`。点「靠右」，标签会移到灰色区域的右侧。这里改的是外层容器的 `alignment`，标签本身不用改。
+## 内容对齐
+
+用 `child` 放入文字或组件，再用 `alignment` 调整它的位置。切换下面的三个选项，文字会移动，容器的大小不变。
 
 <flutter-preview name="divPosition">
 
@@ -21,13 +79,13 @@
 ```dart [靠右]
 const Div(
   style: Style(
-    width: 280,
-    height: 72,
-    alignment: Alignment.centerRight,
-    padding: EdgeInsets.all(16),
-    bgColor: Color(0xfff1f3f7),
+    width: 240,
+    height: 80,
+    bgColor: Color(0xffe3f0ff),
+    color: Color(0xff174b86),
+    alignment: Alignment.centerRight, // [!code highlight]
   ),
-  child: DeliveryTag(),
+  child: 'Hello World',
 )
 ```
 
@@ -58,7 +116,7 @@ const Div(
       borderColor: Color(0xffb96420),
     ),
   ),
-  child: '周六 14:00',
+  child: 'Hello World',
 )
 ```
 

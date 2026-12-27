@@ -7,7 +7,7 @@ import 'preview.dart';
 // dart format off
 /// 按声明顺序列出所有可单独打开的文档示例。
 const exampleIndex = [
-  (id: 'divBasic', preview: Preview(name: '订单状态标签', group: 'Div', size: Size(640, 100)), build: divBasic),
+  (id: 'divBasic', preview: Preview(name: '矩形、圆角与动画', group: 'Div', size: Size(640, 144)), build: divBasic),
   (id: 'divPosition', preview: Preview(name: '左对齐、居中、右对齐', group: 'Div', size: Size(640, 172)), build: divPosition),
   (id: 'divSpacing', preview: Preview(name: '内边距和外边距', group: 'Div', size: Size(640, 184)), build: divSpacing),
   (id: 'divOverflow', preview: Preview(name: '长文省略', group: 'Div', size: Size(640, 226)), build: divOverflow),

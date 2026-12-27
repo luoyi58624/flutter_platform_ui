@@ -18,7 +18,7 @@ hero:
 
 features:
   - title: Div · 文字与布局
-    details: 做一个订单状态标签，调整它的间距，再把它放到订单右侧。
+    details: 画一个蓝色矩形，加上圆角，再让颜色和圆角随鼠标悬停而变化。
     link: /div/
     linkText: 写第一个 Div
   - title: EventEngin · 点击

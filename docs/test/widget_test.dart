@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, EventEngin;
+import 'package:core_widgets/cores.dart' show Div, EventEngin, RenderDiv;
+import 'package:docs/examples/div/basic.dart' show rectangles;
 import 'package:docs/examples/host.dart';
 import 'package:docs/gallery.dart';
 import 'package:docs/preview.dart';
@@ -17,14 +18,14 @@ void main() {
 
   testWidgets('独立目录按需进入示例，返回后释放上一个节点', (tester) async {
     await tester.pumpWidget(const ExampleGallery());
-    expect(label('已送达'), findsNothing);
+    expect(find.byWidget(rectangles), findsNothing);
     expect(find.byType(InputBox), findsNothing);
-    await tester.tap(find.text('订单状态标签'));
+    await tester.tap(find.text('矩形、圆角与动画'));
     await tester.pumpAndSettle();
-    expect(label('已送达'), findsOneWidget);
+    expect(find.byWidget(rectangles), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(label('已送达'), findsNothing);
+    expect(find.byWidget(rectangles), findsNothing);
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.routes?.keys, unorderedEquals(['/', for (final e in exampleIndex) '/${e.id}']));
   });
@@ -43,17 +44,39 @@ void main() {
     }
   });
 
-  testWidgets('切换对齐方式时，只移动订单标签；切换行数时展开长文', (tester) async {
+  testWidgets('三个矩形并排，只有右边的矩形在按住时变化', (tester) async {
+    await preview(tester, divBasic());
+    final boxes = find.byType(Div);
+    expect(boxes, findsNWidgets(3));
+    final left = tester.renderObject<RenderDiv>(boxes.first);
+    final middle = tester.renderObject<RenderDiv>(boxes.at(1));
+    final render = tester.renderObject<RenderDiv>(boxes.last);
+    expect(tester.getCenter(boxes.first).dy, tester.getCenter(boxes.last).dy);
+    expect(left.committedResolvedStyle.box.borderRadius, isNull);
+    expect(middle.committedResolvedStyle.box.borderRadius, BorderRadius.circular(16));
+    final press = await tester.startGesture(tester.getCenter(boxes.last));
+    await tester.pumpAndSettle();
+    expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF805AD5));
+    expect(render.committedResolvedStyle.box.borderRadius, BorderRadius.circular(40));
+    expect(middle.committedResolvedStyle.box.bgColor, const Color(0xFF409EFF));
+    await press.up();
+    await tester.pumpAndSettle();
+    expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF409EFF));
+    expect(render.committedResolvedStyle.box.borderRadius, BorderRadius.circular(16));
+  });
+
+  testWidgets('切换对齐方式时容器大小不变；切换行数时展开长文', (tester) async {
     await preview(tester, divPosition());
-    final tag = label('已送达');
-    final left = tester.getCenter(tag).dx;
+    final box = label('Hello World');
+    expect(tester.widget<Div>(box).style?.alignment, Alignment.centerLeft);
+    final size = tester.getSize(box);
     await tester.tap(label('居中'));
     await tester.pumpAndSettle();
-    final middle = tester.getCenter(tag).dx;
+    expect(tester.widget<Div>(box).style?.alignment, Alignment.center);
     await tester.tap(label('靠右'));
     await tester.pumpAndSettle();
-    expect(left, lessThan(middle));
-    expect(tester.getCenter(tag).dx, greaterThan(middle));
+    expect(tester.widget<Div>(box).style?.alignment, Alignment.centerRight);
+    expect(tester.getSize(box), size);
 
     await preview(tester, divOverflow());
     final story = find.byWidgetPredicate((w) => w is Div && w.child.toString().startsWith('今晚八点'));

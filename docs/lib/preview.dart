@@ -3,6 +3,7 @@ import 'package:core_widgets/event.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
+import 'examples/div/basic.dart';
 import 'examples/div/breakpoint.dart';
 import 'examples/div/choice.dart';
 import 'examples/div/content.dart';
@@ -14,7 +15,6 @@ import 'examples/div/performance.dart';
 import 'examples/div/position.dart';
 import 'examples/div/progress.dart';
 import 'examples/div/spacing.dart';
-import 'examples/div/tag.dart';
 import 'examples/div/theme.dart';
 import 'examples/div/transform.dart';
 import 'examples/event/drag.dart';
@@ -27,11 +27,13 @@ import 'examples/event/tap.dart';
 import 'examples/event/wheel.dart';
 import 'examples/host.dart';
 
-/// 用一段文字、底色和内边距做一个订单标签。
-@Preview(name: '订单状态标签', group: 'Div', size: Size(640, 100))
-Widget divBasic() => const Center(child: DeliveryTag());
+/// 窄屏等比例缩小，始终让三个矩形并排显示。
+@Preview(name: '矩形、圆角与动画', group: 'Div', size: Size(640, 144))
+Widget divBasic() => const Center(
+  child: FittedBox(fit: BoxFit.scaleDown, child: rectangles),
+);
 
-/// 在固定宽度里调整标签的位置。
+/// 保持宽高不变，调整文字的位置。
 @Preview(name: '左对齐、居中、右对齐', group: 'Div', size: Size(640, 172))
 Widget divPosition() => const PositionExample();
 

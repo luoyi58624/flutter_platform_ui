@@ -32,7 +32,7 @@ class SpacingExample extends StatelessWidget {
                 bgColor: Color(0xfffffbf3),
                 color: Color(0xff70330f),
               ),
-              child: '周六 14:00',
+              child: 'Hello World',
             ),
           ),
         );
