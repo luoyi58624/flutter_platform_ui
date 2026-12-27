@@ -1407,6 +1407,39 @@ class RenderDiv extends RenderBox
     return metrics.contentOrigin.dy + (offset?.dy ?? 0) + childBaseline;
   }
 
+  /// 没有内容、盒距或比例约束的叶子，只有父约束和像素尺寸参与取值。
+  /// 不为它创建子约束和中间几何；dry layout 仍走完整路径，便于对照。
+  bool _layoutSizedLeaf() {
+    final box = _committedResolved.box;
+    final w = box.width, h = box.height;
+    if (box.margin != null ||
+        box.padding != null ||
+        box.widthFactor != null ||
+        box.heightFactor != null ||
+        box.aspectRatio != null ||
+        box.minWidth != null ||
+        box.maxWidth != null ||
+        box.minHeight != null ||
+        box.maxHeight != null ||
+        (w != null && (w.kind != .pixels || !w.pxPart.isFinite)) ||
+        (h != null && (h.kind != .pixels || !h.pxPart.isFinite))) {
+      return false;
+    }
+
+    final limits = constraints;
+    final next = limits.constrainDimensions(w?.pxPart ?? 0, h?.pxPart ?? 0);
+    if (_pixelSnap != null && (_boxOrigin != .zero || _boxSize != next)) _pixelSnap = null;
+    _boxOrigin = _contentOrigin = .zero;
+    _boxSize = next;
+    // 以后可能插入依赖祖先尺寸的子树。宽松约束下的隐式零值不是百分比参照。
+    _setLayoutReference(
+      w != null || limits.hasTightWidth ? next.width : null,
+      h != null || limits.hasTightHeight ? next.height : null,
+    );
+    size = next;
+    return true;
+  }
+
   @override
   void performLayout() {
     _debugLayoutCount++;
@@ -1416,6 +1449,14 @@ class RenderDiv extends RenderBox
     }());
     markHitBoundsDirty();
     _syncConsumedPadding();
+    if (firstChild == null &&
+        _content == null &&
+        _paddingConsumer == null &&
+        _pendingAutoLengthSnapshotMask.isEmpty &&
+        runtimeType == RenderDiv &&
+        _layoutSizedLeaf()) {
+      return;
+    }
     final metrics = _prepareLayout(_committedResolved, constraints);
     if (_pendingAutoLengthSnapshotMask.isNotEmpty) _resolvePendingAutoLengthSnapshots(metrics);
     final oldOrigin = _boxOrigin;

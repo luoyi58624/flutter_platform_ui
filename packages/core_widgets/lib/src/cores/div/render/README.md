@@ -34,6 +34,8 @@
 | `contentOrigin` | `boxOrigin + effectivePadding.topLeft`. Event coordinates use this origin. Alignment can move the widget child further. |
 | Child offset | Final position in `BoxParentData` or content-managed inline offsets. Use these for painting, baseline queries and coordinate conversion. |
 
+For a leaf with no content, margins, padding, limits, factors, aspect ratio or pending auto measurement, `_layoutSizedLeaf` constrains pixel or absent dimensions directly. It still publishes percentage references and clears stale origins. Subclasses and dry queries use the general path below.
+
 1. `performLayout` dirties hit bounds and synchronizes delegated padding. `delegatePadding` transfers padding consumption to a descendant. The host omits it from layout and intrinsics while the consumer reads `resolvedPadding`. Changes invalidate the consumer's layout. `releasePadding` checks consumer identity.
 2. `_prepareLayout → _BoxLayout.resolve` deflates margin, resolves dimensions, min/max and aspect ratio, then subtracts padding for child constraints. The axis maximum caps a conflicting minimum. An explicit extent can limit the child while leaving it free to shrink. Alignment loosens widget constraints.
 3. Percent and mixed pixel/percentage lengths use a bounded axis maximum. On an unbounded axis, look up the nearest finite ancestor reference for that axis. An explicit or tight extent minus padding can supply one. An unavailable reference leaves the length unresolved. Publish references before real child layout. When one changes, invalidate dependent consumers up to intervening providers. Dry layout and dry baseline queries must leave published references intact.
