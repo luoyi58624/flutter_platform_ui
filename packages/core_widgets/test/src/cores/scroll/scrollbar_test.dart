@@ -28,6 +28,34 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('原地切换滑块形状和默认圆角不影响命中、位置和拖动', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    Future<void> show(Scrollbar config) =>
+        mount(tester, Scroll.single(controller: controller, scrollbar: config, child: const SizedBox(height: 1200)));
+    await show(visible);
+    final bar = painter(tester);
+    final corner = tester.getTopRight(bars);
+    final mouse = await tester.startGesture(corner + const Offset(-3, 6), kind: .mouse);
+    await mouse.moveBy(const .new(0, 35));
+    await tester.pump();
+    final before = controller.offset;
+    expect(before, greaterThan(0));
+    const shape = StadiumBorder();
+    await show(const .new(alwaysVisible: true, thumbShape: shape));
+    expect(painter(tester), same(bar));
+    expect(bar.radius, isNull);
+    expect(bar.shape, shape);
+    expect(controller.offset, before);
+    await mouse.moveBy(const .new(0, 30));
+    await tester.pump();
+    expect(controller.offset, greaterThan(before));
+    await mouse.up();
+    await show(visible);
+    expect(bar.shape, isNull);
+    expect(bar.radius, const Radius.circular(4));
+  });
+
   testWidgets('横移至最右侧后双轴内容收窄，轨道同步失效且偏移回正', (tester) async {
     final x = ScrollController();
     addTearDown(x.dispose);

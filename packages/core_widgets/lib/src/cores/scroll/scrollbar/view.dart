@@ -213,12 +213,21 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _dragColor = _config.resolveThumbColor(context, hovered: true, dragging: true);
     _opacity.duration = _config.fadeDuration;
     _fade.curve = _config.fadeCurve;
+    // 画笔要求圆角和自定义形状互斥。热切换时先清除上一种，不更换画笔或拖动会话。
+    if (_config.thumbShape case final shape?) {
+      _painter
+        ..radius = null
+        ..shape = shape;
+    } else {
+      _painter
+        ..shape = null
+        ..radius = .circular(_config.radius);
+    }
     _painter
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr
       ..ignorePointer = !_config.interactive
       ..thumbOnly = _config.trackTap == .none
       ..trackColor = _config.trackColor ?? const Color(0x00000000)
-      ..radius = Radius.circular(_config.radius)
       ..mainAxisMargin = _config.mainAxisMargin
       ..crossAxisMargin = _config.crossAxisMargin;
     _style();
