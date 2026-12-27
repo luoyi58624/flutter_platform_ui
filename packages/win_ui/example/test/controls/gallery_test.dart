@@ -324,6 +324,25 @@ void main() {
     expect(DeskLabels.text('A5 · 横向 · 灰度'), findsOne);
   });
 
+  testWidgets('翻页相册转向后保持选择，页码导航可直达末页并显示不足一页的结果', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'album');
+    await d.settle();
+    final album = find.byType(WinFlipView);
+    await d.click(find.descendant(of: album, matching: find.byType(WinCommandButton)));
+    expect(DeskLabels.text('2 / 8    暮色山谷'), findsOne);
+    await d.click(d.key('direction'));
+    expect(t.widget<WinPipsPager>(find.byType(WinPipsPager)).orientation, Axis.vertical);
+    expect(t.widget<WinFlipView>(album).selectedIndex, 1);
+    d.window.close();
+    d.session.launch(.controls, page: 'paging');
+    await d.settle();
+    await d.click(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '第 125001 页，共 125001 页'));
+    expect(DeskLabels.text('第 1000001–1000003 条，共 1000003 条'), findsOne);
+    expect(t.widget<WinListBox<int>>(find.byType(WinListBox<int>)).options, hasLength(3));
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

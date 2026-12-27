@@ -11,6 +11,7 @@ import 'fields.dart';
 import 'flyouts.dart';
 import 'menus.dart';
 import 'navigation.dart';
+import 'paging.dart';
 import 'selection.dart';
 import 'tiles.dart';
 import 'values.dart';
@@ -255,6 +256,26 @@ class const ControlSample(
       ['WinSelectorBar', 'WinRadioButtons'],
       SelectionSample(),
       size: .new(554, 459),
+      modern: true,
+    ),
+    .new(
+      'album',
+      '翻页相册',
+      .panorama,
+      '滑动浏览和圆点翻页',
+      ['WinFlipView', 'WinPipsPager'],
+      AlbumSample(),
+      size: .new(544, 452),
+      modern: true,
+    ),
+    .new(
+      'paging',
+      '页码导航',
+      .document,
+      '百万条数据按页加载',
+      ['WinPagerControl'],
+      PagingSample(),
+      size: .new(566, 468),
       modern: true,
     ),
   ];

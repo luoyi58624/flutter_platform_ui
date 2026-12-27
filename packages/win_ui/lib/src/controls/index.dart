@@ -30,6 +30,7 @@ export 'menu_button.dart' show WinMenuButton;
 export 'navigation_view.dart' show WinNavigationView, WinNavigationViewState, WinNavigationItem;
 export 'navigation_tile.dart' show WinNavigationTile;
 export 'number_box.dart' show WinNumberBox;
+export 'pager.dart' show WinFlipView, WinPagerControl, WinPipsPager;
 export 'person_picture.dart' show WinBadge, WinPersonPicture;
 export 'progress.dart' show WinProgressBar, WinProgressRing;
 export 'quick_action.dart' show WinQuickAction;
