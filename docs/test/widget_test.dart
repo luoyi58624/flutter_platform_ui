@@ -58,7 +58,7 @@ void main() {
     }
   });
 
-  testWidgets('独立解析示例不创建 Div，两个盒子同步更新且保留原 RenderDiv', (tester) async {
+  testWidgets('独立解析示例同步推送到原 RenderDiv，下一帧 Flutter 读取同一份结果', (tester) async {
     await webPreview(tester, 'divEngines');
     expect(find.byType(Div), findsNothing);
     final host = find.byElementPredicate((e) => e is RenderObjectElement && e.renderObject is RenderDiv);
@@ -73,9 +73,12 @@ void main() {
 
     check(const .new(64, 10), const .new(0xff5664ad));
     await tester.tap(find.text('点击选中'));
+    // 不等 Widget 重建或布局，目标快照已经送达。
+    expect(box.committedResolvedStyle.box.width?.pxPart, 128);
     await tester.pump();
     check(const .new(128, 14), const .new(0xff087565));
     await tester.tap(find.text('已选中，点击恢复'));
+    expect(box.committedResolvedStyle.box.width?.pxPart, 64);
     await tester.pump();
     check(const .new(64, 10), const .new(0xff5664ad));
   });

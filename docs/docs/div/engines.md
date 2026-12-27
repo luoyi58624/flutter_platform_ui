@@ -1,8 +1,8 @@
 # 独立解析和渲染
 
-如果只是想知道「这份 `Style` 在选中时有多宽、是什么颜色」，从 [StyleEngin.resolve](./resolved#styleengin) 开始。它返回一份 [ResolvedStyle](./resolved#resolvedstyle)。谁监听输入、谁画出结果，由调用方决定。
+如果只算一次，用 `StyleEngin.resolve(context, style, selected: true)`。要持续改变选中、禁用或按压状态，就保留一个 [StyleEngin](./resolved#styleengin) 实例。两种方式得到的都是 [ResolvedStyle](./resolved#resolvedstyle)，不要求创建 `Div`。
 
-## 一次计算，两个画法
+## 一个实例，两种画法
 
 点击下方任意一条色条。两条都会从 64 × 10 变成 128 × 14，再点一次恢复。上面用 Flutter 的 `SizedBox` 和 `ColoredBox`，下面用一个 `RenderDiv`。这个示例没有创建 `Div`，也没有把手势交给样式引擎。
 
@@ -12,7 +12,9 @@
 
 <<< @/../lib/examples/div/engines.dart#rule [声明]
 
-<<< @/../lib/examples/div/engines.dart#resolve [解析一次]
+<<< @/../lib/examples/div/engines.dart#engine [创建与更新]
+
+<<< @/../lib/examples/div/engines.dart#resolve [读取当前值]
 
 <<< @/../lib/examples/div/engines.dart#render [独立渲染]
 
@@ -22,13 +24,28 @@
 
 </flutter-preview>
 
-`selected` 是示例自己的状态。Flutter 的 `GestureDetector` 更新它，下一次构建才重新解析。若在自绘进度条中拖动滑块，只有位置变、样式输入没变，可以直接使用上一次的结果，不需要每次移动都重算。
+点击时，`GestureDetector` 只改 `engine.selected`。引擎当场算好新值，`onChanged` 直接交给原来的 `RenderDiv`。下一帧 Flutter 构建色条时读取 `engine.value`，不会再算一遍。这里的 `setState` 是为了更新 Flutter 色条、标签和语义。
+
+## 只用样式，不创建渲染对象
+
+```dart
+final engine = StyleEngin(context, style, selected: true);
+final first = engine.value;
+engine.disabled = true; // 同步计算，选中状态保留。
+engine.setStates(selected: false, disabled: false, hovered: true);
+final next = engine.value; // 这一批改动最多求值一次。
+```
+
+- **交互**：用 `selected`、`disabled` 或 `setStates`。未给出的状态保持不变。禁用会清空并拒收悬停和按压，重新启用要等新输入。仅位置变化的拖动无需改样式。
+- **换声明或环境**：在 `build` 或 `didChangeDependencies` 中调用 `engine.update(context, newStyle, parent: parentValue)`。即使 context 和声明仍是原对象，也要让引擎读到新的主题和断点。省略 `parent` 表示根，省略的交互状态保留。
+- **只换父值**：写 `engine.parent = parentValue` 即可继承父级当前帧；写 `null` 断开。不需要重新读环境。
+- **输出**：`onChanged` 是单个回调，注册时不回放。结果不变不通知。回调内的连续修改合并到下一轮；不要双向互连。解除连接时写 `engine.onChanged = null`。
 
 ## context 和显式环境怎么选？
 
 - **正在构建 Widget**：用 `StyleEngin.resolve(context, style, selected: selected)`。`context` 必传。只有声明中存在对应变体（包括嵌套分支），才读取明暗或断点作用域。明暗优先读 `ThemeModeProvider`，没有时读 `MediaQuery`。
 - **没有 Widget 树**：用 `resolveWith`，显式给出 `brightness` 和 `breakpointWidth`。没有「传个 null 就关闭所有环境变体」的模式。
-- **需要继承**：两种入口都显式传 `parent: 父级当前帧的快照`，不会自动找祖先。父级文字、段落对齐、继承盒和变量可传给子级，父级宽度与本地绘制选项不下传。
+- **需要继承**：显式传 `parent: 父级当前帧的快照`，不会自动找祖先。父级文字、段落对齐、继承盒和变量可传给子级，父级宽度与本地绘制选项不下传。
 
 ```dart
 import 'dart:ui' show Color;

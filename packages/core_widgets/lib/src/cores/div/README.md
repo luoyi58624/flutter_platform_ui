@@ -622,7 +622,7 @@ Div 并不是将多个 Flutter Widget 简单包装成一个便捷组件，而是
 flowchart TD
     A[Div / DivElement] --> B[RenderDiv]
     C[Style 声明] --> D[StyleSpec 稀疏编译]
-    D --> E[StyleSpec.resolve → CascadeTick]
+    D --> E[StyleEngin.evaluate → CascadeTick]
     F[交互、主题、断点、继承] --> E
     E --> G[目标样式 target]
     G --> H[Transition Driver / Keyframe Runner]

@@ -1,8 +1,8 @@
 # StyleEngin：先算样式，再决定怎么渲染
 
-> 本文是历史提案。已实现的入口、示例和测试见[实施记录](README.md)。首版只有两个静态解析入口，不提供下文的可变实例。
+> 本文保留规划时的代码路径和提案。第 2 节的持续更新 API 与两个一次性入口均已实现，实际源码、示例和验收进度见[实施记录](README.md)。
 
-**设计计划，未实施。** 以 `7b31313` 为源码基线。以下签名是提案，不是已发布 API。只把能用公共入口验证的独立使用方式算作解耦。
+**原始设计，基线 `7b31313`。** 以下签名是当时的提案，不是发布清单。只把能用公共入口验证的独立使用方式算作解耦。
 
 [行为与边界](contracts.md) · [首次挂载、性能与代码量](budget.md) · [已有 EventEngin 计划](../event-engin/PLAN.md)
 
@@ -30,9 +30,9 @@
 // 在 build、createRenderObject 或 updateRenderObject 的有效依赖读取阶段调用。
 const style = Style(
   width: 100,
-  bgColor: Color(0xffeeeeee),
-  onDark: Style(bgColor: Color(0xff202020)),
-  onSelected: Style(width: 'auto'),
+  bgColor: .new(0xffeeeeee),
+  onDark: .new(bgColor: .new(0xff202020)),
+  onSelected: .new(width: 'auto'),
 );
 final value = StyleEngin.resolve(context, style, selected: selected, disabled: disabled);
 final text = value.effectiveTextStyle();
@@ -48,7 +48,7 @@ final background = value.box.bgColor;
 ```dart
 final value = StyleEngin.resolveWith(
   style,
-  brightness: Brightness.dark,
+  brightness: .dark,
   breakpointWidth: 600,
   selected: true,
 );
@@ -92,7 +92,7 @@ engine.onChanged = null;
 ```dart
 // 也可以完全手写快照，示例不创建 Style、StyleEngin 或 EventEngin。
 const badge = ResolvedStyle(
-  box: ResolvedBox(width: Dimension.pixels(48), height: Dimension.pixels(24)),
+  box: .new(width: .pixels(48), height: .pixels(24)),
 );
 
 // 由父宿主创建 RenderBadge(badge)，只知道 ResolvedStyle。

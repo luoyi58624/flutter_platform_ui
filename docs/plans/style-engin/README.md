@@ -2,20 +2,21 @@
 
 **实现与结构回归已完成，性能不能据此放行。** 计时、样本置信区间和帧预算单独判定，未通过稳定性校准的项标为未验收。
 
-> 审核基线 `7b31313`，本轮从 `dbe89d36` 开始。下面记录实际实现；[REVIEW](REVIEW.md) 是审核依据，[PLAN](PLAN.md) 与 [contracts](contracts.md) 是历史提案。**没有可变 StyleEngin 构造器、没有 setter 或 onChanged、没有 Host 接口**。以已导出的入口和可运行示例为准。
+> 审核基线 `7b31313`，本轮从 `dbe89d36` 开始。[REVIEW](REVIEW.md) 是实施前的建议，不是最终 API。`ca3ee238` 按 [PLAN 第 2 节](PLAN.md#2-持续更新状态从外面送进来) 补回持续更新，保留两种一次解析方式。没有额外的 Host 接口，也不为普通 Div 常驻一份 StyleEngin。
 
 ## 先选使用方式
 
 | 你手上已经有什么 | 入口 | 可运行证据 |
 |---|---|---|
 | 一份 Style，希望自己画 | [StyleEngin.resolve](../../../packages/core_widgets/lib/src/cores/style/engin.dart) 读 context，或 `resolveWith` 显式给亮度和断点宽度 | [自绘 Slider](../../../packages/core_widgets/test/src/cores/style/slider_test.dart)：轨道、进度、滑块各自复用，按住连续移动 100 次不求值 |
+| 持续更新状态或父级快照 | `StyleEngin(context, style)`、`value`、`setStates`、`update`、`onChanged` | [独立使用](../../../packages/core_widgets/test/src/cores/style/instance_test.dart)、[直连手工盒子](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
 | 一只需要接收事件的 RenderBox | [EventEngin](../../../packages/core_widgets/lib/src/cores/div/event/README.md)，宿主负责命中、焦点和生命周期 | [独立按压、键盘和取消](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)，不创建 Div |
 | 当前帧的完整样式 | [RenderDiv.resolved → applyStyle](../../../packages/core_widgets/lib/src/cores/div/render/div.dart)，直接作为子 RenderBox | [普通代理盒](../../../packages/core_widgets/test/src/cores/div/render/resolved_test.dart) 只传字面量快照；[离树、换父和释放](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
 | 需要事件、父级、主题、过渡一起工作 | 沿用 [Div](../../../packages/core_widgets/lib/src/cores/div/div.dart) 和原有构造器 | [组合输入](../../../packages/core_widgets/test/src/cores/div/style/state/inputs_test.dart)、[时序](../../../packages/core_widgets/test/src/cores/div/style/animation/snapshot_test.dart) |
 
-**从一行声明读源码**：[两个解析入口](../../../packages/core_widgets/lib/src/cores/style/README.md) → [声明优先级](../../../packages/core_widgets/lib/src/styles/style/variants.dart) → [StyleSpec.resolve](../../../packages/core_widgets/lib/src/cores/style/spec.dart) → [ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart)。只想知道 `width` 怎么来，到这里即可。检查动画和刷新才去看 [组合层](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。[文档示例](../../lib/examples/div/engines.dart) 让 Flutter 和 RenderDiv 使用同一份结果，不需要 Div。
+**从一行声明读源码**：在 [engin.dart](../../../packages/core_widgets/lib/src/cores/style/engin.dart) 找 `evaluate`。一次性解析、实例更新和 Div 都从这里继承父值，按[声明优先级](../../../packages/core_widgets/lib/src/styles/style/variants.dart)写入[稀疏字段](../../../packages/core_widgets/lib/src/cores/style/spec.dart)，得到 [ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart)。看一个字段的完整路径可读[入口说明](../../../packages/core_widgets/lib/src/cores/style/README.md)。动画和刷新再去看[组合层](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。[文档示例](../../lib/examples/div/engines.dart) 让 Flutter 和 RenderDiv 使用同一份结果，不需要 Div。
 
-- **环境和交互都是输入。** 两个入口都不保存 context，不自动找父盒；传 `parent` 就取它当前帧的可继承投影。`resolve` 按声明读取明暗和断点；`resolveWith` 的两个环境参数都必传。宿主控制选中、禁用、悬停、按压及三种焦点事实；没有变化时可保留上一份输出。
+- **环境和交互都是输入。** 不保存 context，不自动找父盒。`resolve`、实例构造和 `update` 按声明读取明暗和断点；`resolveWith` 的两个环境参数都必传。实例保留七种交互事实，按需重新求值。`e8193921` 修复嵌套声明的空算：只有 `onSelected.onHover` 时，未选中先悬停，组合与实例合计求值次数由 2 降到 0；选中后两边各算一次。
 - **结果不是布局。** `'auto'` 清除已声明宽度，百分比保留比例。目标、当前帧、布局尺寸分开；无动画时前两个共用同一对象。过渡用的 auto 测量只在渲染侧，取消或换代会撤销。`RenderDiv.resolved` 不读取组合层输入、不建动画时钟，不会把两帧自动补间。
 - **解耦的边界。** [依赖检查](../../../packages/core_widgets/test/imports_test.dart) 从两个引擎实现入口追踪包内 import、export、条件分支和 part；公共聚合导出另测。RenderDiv 仍有原来的声明构造器和事件兼容行为，独立的是快照模式的运行行为，不承诺整个渲染库能在删除事件目录后编译。两种输入终身互斥，发布模式也会拒绝混用。
 - **兼容性变化。** 本地绘制、文字、选区和 userSelect 进入完整快照及相等比较。仅关心继承时改用 `inheritedValuesDiffer`。详见[迁移说明](migration.md)。
