@@ -168,7 +168,7 @@ class _SourcePanelState extends State<_SourcePanel> {
     super.initState();
     // 按钮位于长演示底部时只滚动必要的距离，保留上面的收起入口。
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+      if (mounted) context.findRenderObject()?.showOnScreen();
     });
   }
 

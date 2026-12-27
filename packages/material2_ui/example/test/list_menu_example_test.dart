@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show Div, Icons, M2ListTile, M2Menu, M2PopupMenu;
+import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, Icons, M2ListTile, M2Menu, M2PopupMenu;
 
 import 'support/evidence.dart';
 
@@ -33,7 +33,7 @@ void main() {
     expect(t.widget<M2ListTile>(tile('北门集合')).selected, isTrue);
     expect(t.widget<M2ListTile>(tile('湖畔徒步')).selected, isFalse);
     expect(t.getRect(tile('湖畔徒步')), initial);
-    await t.ensureVisible(tile('集合时间'));
+    await ScrollScope.reveal(t.element(tile('集合时间')));
     await t.pumpAndSettle();
     await choose(t, '集合时间');
     expect(label('周六 08:45 在北门集合'), findsOneWidget);

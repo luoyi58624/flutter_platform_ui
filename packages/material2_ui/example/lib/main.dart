@@ -186,9 +186,9 @@ class _GalleryAppState extends State<GalleryApp> {
                   ),
                 if (wide) const M2Divider(vertical: true),
                 Expanded(
-                  child: SingleChildScrollView(
+                  child: Scroll.single(
                     key: ValueKey(page?.id ?? 'home'),
-                    padding: EdgeInsets.all(wide ? 32 : 16),
+                    padding: .all(wide ? 32 : 16),
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
@@ -271,11 +271,11 @@ class _NavigationState extends State<_Navigation> {
   late final _initialText = widget.memory?.search ?? '';
   late String _query = _initialText.trim().toLowerCase();
   late bool _reveal = widget.memory == null || widget.memory!.page != widget.selected;
-  late final _scroll = ScrollController(
-    initialScrollOffset: widget.memory?.offset ?? 0,
+  late final _scroll = ScrollDriver(
+    initialPixels: widget.memory?.offset ?? 0,
     onDetach: (position) {
       final memory = widget.memory;
-      if (memory == null || !position.hasPixels) return;
+      if (memory == null || !position.hasDimensions) return;
       memory.offset = position.pixels;
       memory.page = widget.selected;
     },
@@ -307,7 +307,7 @@ class _NavigationState extends State<_Navigation> {
     if (!_reveal || index < 0) return;
     _reveal = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
+      if (!mounted || !_scroll.attached) return;
       final viewport = _scroll.position;
       final top = index * extent;
       if (top >= viewport.pixels && top + extent <= viewport.pixels + viewport.viewportDimension) return;
@@ -404,7 +404,7 @@ class _NavigationState extends State<_Navigation> {
               clearable: true,
               onChanged: (v) {
                 widget.memory?.search = v;
-                if (_scroll.hasClients) _scroll.jumpTo(0);
+                if (_scroll.attached) _scroll.jumpTo(0);
                 setState(() {
                   _query = v.trim().toLowerCase();
                   _reveal = _query.isEmpty;
@@ -415,11 +415,19 @@ class _NavigationState extends State<_Navigation> {
           Expanded(
             // 已滚出视口的缓存行不能按负坐标排在顶栏和搜索框之前。
             child: FocusTraversalGroup(
-              child: ListView(
+              child: Scroll.virtual(
+                key: const Key('gallery-navigation'),
                 controller: _scroll,
-                padding: const .fromLTRB(12, 0, 12, 20),
-                itemExtent: extent,
-                children: rows,
+                segments: [
+                  VirtualPadding(
+                    padding: const .fromLTRB(12, 0, 12, 20),
+                    child: VirtualList.builder(
+                      itemExtent: extent,
+                      itemCount: rows.length,
+                      itemBuilder: (_, i) => rows[i],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

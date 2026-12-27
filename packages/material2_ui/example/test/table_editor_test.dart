@@ -68,7 +68,8 @@ void main() {
     final editor = tester.state<InputState>(name);
     final pending = tester.state<InputNumberState>(count);
     expect(label('*'), findsNWidgets(2));
-    final body = find.descendant(of: find.byType(M2Dialog), matching: find.byType(Scroll)).first;
+    // 只测量包住表单的正文视口，窄屏的弹窗整体与固定操作区也可以有独立视口。
+    final body = find.ancestor(of: name, matching: find.byType(Scroll)).first;
     void visible(Finder target) {
       final bounds = tester.getRect(body);
       final rect = tester.getRect(target);

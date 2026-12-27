@@ -27,7 +27,7 @@ void main() {
   }
 
   Future<void> press(WidgetTester t, Finder field) async {
-    await t.ensureVisible(field);
+    await ScrollScope.reveal(t.element(field));
     await t.pumpAndSettle();
     await t.tapAt(t.getCenter(field), kind: PointerDeviceKind.mouse);
     await t.pump();
@@ -89,14 +89,14 @@ void main() {
 
   testWidgets('同一表单跨页签：保留隐藏页校验，缩短外层视口时优先展示当前页输入框和错误', (t) async {
     final tabs = ValueNotifier<int?>(0);
-    final outer = ScrollController(), first = ScrollController(), second = ScrollController();
+    final outer = ScrollDriver(), first = ScrollDriver(), second = ScrollDriver();
     for (final controller in [tabs, outer, first, second]) {
       addTearDown(controller.dispose);
     }
     final form = GlobalKey<M2FormState>();
-    Widget pane(String prop, ScrollController scroll) => SizedBox(
+    Widget pane(String prop, ScrollDriver scroll) => SizedBox(
       height: 243,
-      child: SingleChildScrollView(
+      child: Scroll.single(
         controller: scroll,
         child: Column(
           children: [
@@ -111,7 +111,7 @@ void main() {
         ),
       ),
     );
-    final body = SingleChildScrollView(
+    final body = Scroll.single(
       controller: outer,
       child: Column(
         children: [

@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show M2Slider;
+import 'package:material2_ui/material2_ui.dart' show ScrollScope, M2Slider;
 
 import 'support/evidence.dart';
 
@@ -84,7 +84,7 @@ void main() {
       expect(speed.value, 1.5);
       expect(find.text('播放时长 2:20'), findsOneWidget);
       expect(range.value, [30, 240]);
-      await tester.ensureVisible(reset);
+      await ScrollScope.reveal(tester.element(reset));
       await tester.pumpAndSettle();
       await tester.tap(reset);
       await tester.pumpAndSettle();

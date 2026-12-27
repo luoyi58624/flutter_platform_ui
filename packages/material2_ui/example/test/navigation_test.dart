@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
+import 'package:material2_ui/material2_ui.dart' show Scroll;
 
 import 'support/evidence.dart';
 
@@ -13,7 +14,7 @@ void main() {
     final tree = find.byKey(const Key('nav-tree'));
     final home = find.byKey(const Key('nav-home'));
     expect(tree.hitTestable(), findsOneWidget);
-    final list = tester.widget<ListView>(find.byType(ListView).first);
+    final list = tester.widget<Scroll>(find.byKey(const Key('gallery-navigation')));
     final controller = list.controller!;
     controller.jumpTo(0);
     await tester.pump();
@@ -34,8 +35,8 @@ void main() {
     await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('switch')), desktop);
     final input = find.byKey(const Key('search'));
     final table = find.byKey(const Key('nav-table'));
-    final list = find.byType(ListView).first;
-    final controller = tester.widget<ListView>(list).controller!;
+    final list = find.byKey(const Key('gallery-navigation'));
+    final controller = tester.widget<Scroll>(list).controller!;
     controller.jumpTo(controller.position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(table.hitTestable(), findsOneWidget);
@@ -51,7 +52,7 @@ void main() {
     }
 
     await roundTrip();
-    expect(tester.widget<ListView>(list).controller!.offset, offset);
+    expect(tester.widget<Scroll>(list).controller!.offset, offset);
     expect(table.hitTestable(), findsOneWidget);
     await tester.tap(input);
     await tester.pump();

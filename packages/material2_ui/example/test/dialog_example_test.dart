@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show Div, M2Checkbox, M2Radio;
+import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2Checkbox, M2Radio;
 
 import 'support/evidence.dart';
 
@@ -20,7 +20,7 @@ void main() {
 
   Future<void> press(WidgetTester tester, String name) async {
     final target = label(name);
-    await tester.ensureVisible(target);
+    await ScrollScope.reveal(tester.element(target));
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getCenter(target));
     await tester.pumpAndSettle();
