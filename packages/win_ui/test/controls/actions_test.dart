@@ -96,6 +96,35 @@ void main() {
     expect(calls, [1, 2]);
   });
 
+  testWidgets('并列按钮无论在哪一档 DPI，普通、下拉和分割的外框高度相同', (t) async {
+    addTearDown(t.view.resetDevicePixelRatio);
+    for (final ratio in [1.0, 1.25, 1.75, 2.0]) {
+      t.view.devicePixelRatio = ratio;
+      await t.pumpWidget(
+        WinStage.build(
+          Row(
+            children: [
+              WinButton(onTap: (_) {}, child: '存'),
+              const WinDropDownButton(
+                items: [.new(title: '格式')],
+                child: '另存',
+              ),
+              WinSplitButton(
+                items: const [.new(title: '格式')],
+                onPressed: () {},
+                child: '导出',
+              ),
+            ],
+          ),
+          width: 340,
+        ),
+      );
+      final height = t.getSize(find.byType(WinButton)).height;
+      expect(t.getSize(find.byType(WinDropDownButton)).height, closeTo(height, .01));
+      expect(t.getSize(find.byType(WinSplitButton)).height, closeTo(height, .01));
+    }
+  });
+
   testWidgets('下拉按钮随时读取最新命令，空列表不展开，大字窄窗可开合', (t) async {
     final items = <MenuItem>[];
     await t.pumpWidget(WinStage.build(WinDropDownButton(getItems: () => items, child: '按修改时间排序'), width: 74, scale: 2));

@@ -173,7 +173,6 @@ class _DropDownState extends State<WinDropDownButton> {
       child: content,
     );
 
-    final unit = 1 / View.of(context).devicePixelRatio;
     return Focus(
       canRequestFocus: false,
       onKeyEvent: _key,
@@ -198,7 +197,7 @@ class _DropDownState extends State<WinDropDownButton> {
             builder: (context, bounds) {
               final width = math.min(bounds.maxWidth, s.fluent ? 32.0 : 22.0);
               final height = math.max(
-                s.controlHeight - 2 * unit,
+                s.controlHeight,
                 MediaQuery.textScalerOf(context).scale(s.controlFontSize) * 1.25 + 4,
               );
               return SizedBox(
