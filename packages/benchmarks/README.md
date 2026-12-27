@@ -23,6 +23,7 @@ flutter test --no-pub --concurrency=1 -r expanded
 | Div 多宿主变量传播、局部覆盖与堆增量 | [propagation_test.dart](test/src/cores/div/get_var/propagation_test.dart) · [优化对照与复现](test/src/cores/div/get_var/PROPAGATION.md) |
 | Div 与 InheritedWidget、InheritedModel 同树对照 | [injection_test.dart](test/src/cores/div/get_var/injection_test.dart) |
 | Div 批量挂载分配、空视图基线 | [mount_allocation_test.dart](test/src/cores/div/mount_allocation_test.dart) |
+| EmptyWidget → 100 行，第一次切换，不预热 | [toggle_test.dart](test/src/cores/div/first_mount/toggle_test.dart) |
 | 最小 Div 首挂、官方空盒对照、分阶段堆直方图 | [first_mount_test.dart](test/src/cores/div/first_mount/first_mount_test.dart) · [测量报告、原型与复现命令](test/src/cores/div/first_mount/README.md) |
 | 样式首挂级联与深链传播 | [cascade_work_test.dart](test/src/cores/div/style/cascade/cascade_work_test.dart) |
 | 连续换字与选区覆盖层绘制 | [text_work_test.dart](test/src/cores/div/text/text_work_test.dart) |
@@ -33,6 +34,21 @@ flutter test --no-pub --concurrency=1 -r expanded
 ## 单独运行
 
 默认套件不会穷举参数组合，也不开 VM Service。getVar 各入口共用环境变量，但可选值不同；指定参数时只跑对应文件。以下命令均在本包目录执行。
+
+首次切换默认测 100 个 `SizedBox`。每个目标独立启动一次，先显示 `EmptyWidget`，只计打开开关到完整一次 `pump` 返回。声明已预建，`ColoredBox` 组为 `SizedBox → ColoredBox`。输出是单次整批耗时（µs），不是多轮平均值。
+
+```powershell
+$previous = $env:MOUNT_TARGET
+try {
+  foreach ($target in 'SizedBox', 'DivSize', 'ColoredBox', 'DivColor', 'Text', 'DivText') {
+    $env:MOUNT_TARGET = $target
+    flutter test --no-pub -r expanded test/src/cores/div/first_mount/toggle_test.dart
+    if ($LASTEXITCODE) { break }
+  }
+} finally {
+  $env:MOUNT_TARGET = $previous
+}
+```
 
 ```powershell
 # 只测滚动

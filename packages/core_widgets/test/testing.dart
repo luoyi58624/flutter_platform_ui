@@ -51,3 +51,4 @@ export 'package:core_widgets/src/cores/selection/core/host.dart'
 export 'package:core_widgets/src/cores/selection/core/magnifier_motion.dart' show SelectionMagnifierMotion;
 export 'package:core_widgets/src/cores/selection/core/session.dart' show SelectionSession;
 export 'package:core_widgets/src/cores/selection/docs/index.dart' show RenderSelectionView;
+export 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
