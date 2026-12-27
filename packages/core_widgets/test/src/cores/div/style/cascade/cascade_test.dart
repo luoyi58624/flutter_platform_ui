@@ -1866,17 +1866,17 @@ void main() {
       });
 
       test('Adjuster: 负 width → null', () {
-        final r = StyleSpec.resolve(style: const Style(width: -10), parent: null, state: emptyState);
+        final r = StyleSpec.resolve(style: const .new(width: -10), parent: null, state: emptyState);
         expect(r.box.width, isNull, reason: '负值应被 adjuster clamp 成 null');
       });
 
       test('Adjuster: maxLines = 0 → null', () {
-        final r = StyleSpec.resolve(style: const Style(maxLines: 0), parent: null, state: emptyState);
+        final r = StyleSpec.resolve(style: const .new(maxLines: 0), parent: null, state: emptyState);
         expect(r.maxLines, isNull);
       });
 
       test('Adjuster: 负 lineHeight → null', () {
-        final r = StyleSpec.resolve(style: const Style(lineHeight: -1.0), parent: null, state: emptyState);
+        final r = StyleSpec.resolve(style: const .new(lineHeight: -1.0), parent: null, state: emptyState);
         expect(r.textStyle.height, isNull);
       });
     });
@@ -2145,7 +2145,7 @@ void main() {
     group('四种 origin 优先级序（端到端）', () {
       test('inherited fall-back：所有 origin 都未声明 color → 走 parent identity', () {
         final parent = parentWithColor(const Color(0xFF040404));
-        final resolved = StyleSpec.resolve(style: const Style(), parent: parent, state: 0);
+        final resolved = StyleSpec.resolve(style: const .new(), parent: parent, state: 0);
         expect(resolved.textStyle.color, const Color(0xFF040404));
         expect(identical(resolved.textStyle, parent.textStyle), isTrue);
       });

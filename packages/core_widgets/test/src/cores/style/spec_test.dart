@@ -4,7 +4,7 @@ import 'package:core_widgets/src/cores/style/spec.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
-import 'package:flutter/painting.dart' show Color, TextStyle;
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -66,7 +66,7 @@ void main() {
   });
 
   test('同一静态声明挂载 100 次，只构建一次。等值不同身份不全局驻留', () {
-    Style fresh() => Style(width: 48, height: 8, bgColor: ink, options: const .new(pixelSnap: true));
+    Style fresh() => .new(width: 48, height: 8, bgColor: ink, options: const .new(pixelSnap: true));
     final style = fresh();
     final first = resolve(style);
     expect(first.box.width, const Dimension.pixels(48));
@@ -88,7 +88,7 @@ void main() {
 
   test('同一个声明穿过不同父文字、对齐、图标和变量，不捕获父快照', () {
     final style = Style(width: '50%');
-    const a = ResolvedStyle(textStyle: TextStyle(color: other));
+    const a = ResolvedStyle(textStyle: .new(color: other));
     final local = resolve(style, parent: a);
     expect(local.textStyle, same(a.textStyle));
     final root = resolve(style);

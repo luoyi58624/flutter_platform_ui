@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'dart:ui' show ImageByteFormat;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
@@ -43,7 +42,7 @@ void main() {
       final bytes = await tester.runAsync(() async {
         final image = await layer.toImage();
         try {
-          return (await image.toByteData(format: ImageByteFormat.rawRgba))!.buffer.asUint8List();
+          return (await image.toByteData(format: .rawRgba))!.buffer.asUint8List();
         } finally {
           image.dispose();
         }

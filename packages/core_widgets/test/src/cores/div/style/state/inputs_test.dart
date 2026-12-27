@@ -207,7 +207,7 @@ void main() {
       const Row(
         textDirection: .ltr,
         children: [
-          Div(style: Style(color: red)),
+          Div(style: .new(color: red)),
           Div(style: plain),
         ],
       ),
@@ -278,7 +278,7 @@ void main() {
   testWidgets('焦点位同步：自身取得主焦点包含 within，焦点转给子级时仅保留 within', (tester) async {
     await tester.pumpWidget(
       const Div(
-        style: Style(
+        style: .new(
           onFocusWithin: .new(bgColor: red),
           onFocus: .new(bgColor: green),
           onFocusVisible: .new(bgColor: blue),
