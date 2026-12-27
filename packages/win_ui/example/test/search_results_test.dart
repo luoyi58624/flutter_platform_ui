@@ -1,12 +1,11 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'support/projects.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'support/evidence.dart';
+import 'support/labels.dart';
+import 'support/projects.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -14,7 +13,7 @@ void main() {
   Finder at(String name) => find.byKey(Key(name));
   final search = at('search');
   Future<void> scrollDown(WidgetTester t) async {
-    await t.drag(find.byType(ListView).first, const Offset(0, -450));
+    await t.drag(at('project-rows'), const .new(0, -450));
     await t.pumpAndSettle();
   }
 
@@ -97,9 +96,9 @@ void main() {
       await t.pumpAndSettle();
       for (var i = 1; i <= 3; i++) {
         final name = '新建文本文档 ($i).docx';
-        final label = find.descendant(of: at(name), matching: find.text(' ($i)'));
+        final label = find.descendant(of: at(name), matching: DeskLabels.text(' ($i)'));
         expect(label.hitTestable(), findsOneWidget);
-        expect(t.renderObject<RenderParagraph>(label).didExceedMaxLines, isFalse);
+        DeskLabels.expectFits(t, label);
         // 外层是右键菜单的语义容器，编号落在实际可激活的文件行节点。
         expect(t.getSemantics(label).label, contains(name));
       }
@@ -111,7 +110,7 @@ void main() {
       t.view.physicalSize = const Size(920, 600);
       t.platformDispatcher.textScaleFactorTestValue = 1;
       await t.pumpAndSettle();
-      expect(find.descendant(of: at(file), matching: find.text(file)), findsOneWidget);
+      expect(find.descendant(of: at(file), matching: DeskLabels.text(file)), findsOneWidget);
       expect(t.takeException(), isNull);
     }, variant: windows);
 

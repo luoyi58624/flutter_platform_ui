@@ -6,6 +6,7 @@ import 'package:win_example/src/tasks/system.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
@@ -62,7 +63,7 @@ void main() {
     await d.press(LogicalKeyboardKey.tab, ctrl: true);
     await d.press(LogicalKeyboardKey.tab, ctrl: true);
     expect(d.key('process-name').hitTestable(), findsOne);
-    expect(find.text('$pid').hitTestable(), findsOne);
+    expect(DeskLabels.text('$pid').hitTestable(), findsOne);
     await d.save('tasks-properties');
     await d.press(LogicalKeyboardKey.escape);
     expect(find.byType(WinDialog), findsNothing);

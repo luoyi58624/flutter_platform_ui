@@ -246,10 +246,10 @@ extension _Devices on _Page {
       row(
         WinIcon(.phone, size: 48, color: accent),
         group([
-          Text(name ?? '将你的手机和电脑关联', style: const TextStyle(fontSize: 20, height: 1.3)),
+          Text(name ?? '将你的手机和电脑关联', style: .new(fontSize: 20, lineHeight: 1.3)),
           Text(
             name == null ? '在电脑上查看来自手机的照片和消息。' : '${device.mobilePlatform} · ${available ? '已连接' : '未连接'}',
-            style: TextStyle(color: muted),
+            style: .new(color: muted),
           ),
         ]),
       ),

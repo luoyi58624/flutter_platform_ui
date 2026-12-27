@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'session.dart';
 
@@ -267,21 +266,24 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
     final grid = SizedBox(
       width: (width + gap) * columns - gap,
       height: visible,
-      child: ListView.builder(
-        primary: false,
+      child: Scroll.sliver(
         controller: _scroll,
-        itemCount: rows,
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, row) => Padding(
-          padding: EdgeInsets.only(top: row == 0 ? 0 : gap),
-          child: Row(
-            mainAxisAlignment: .center,
-            spacing: gap,
-            children: [
-              for (var i = row * columns; i < math.min((row + 1) * columns, count); i++) _card(i, width, height),
-            ],
+        primary: false,
+        slivers: [
+          SliverList.builder(
+            itemCount: rows,
+            itemBuilder: (context, row) => Padding(
+              padding: EdgeInsets.only(top: row == 0 ? 0 : gap),
+              child: Row(
+                mainAxisAlignment: .center,
+                spacing: gap,
+                children: [
+                  for (var i = row * columns; i < math.min((row + 1) * columns, count); i++) _card(i, width, height),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
     return TapRegion(
@@ -308,7 +310,10 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
       children: [
         if (rect == null) ...[
           Positioned.fill(
-            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _dismiss),
+            child: Div(
+              style: .new(width: '100%', height: '100%'),
+              event: .new(behavior: .opaque, onTap: (_) => _dismiss()),
+            ),
           ),
           Center(child: picker),
         ] else

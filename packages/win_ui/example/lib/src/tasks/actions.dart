@@ -451,12 +451,11 @@ extension _TaskCommands on _TaskState {
           padding: const EdgeInsets.fromLTRB(9, 9, 8, 2),
           child: Text(
             '自 ${start.year}/${start.month}/${start.day} 起当前用户的资源使用量',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            style: .new(maxLines: 1, textOverflow: .ellipsis),
           ),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
+        Div(
+          style: .new(alignment: .centerLeft, width: '100%'),
           child: WinCommandButton(
             key: const ValueKey('task-history-clear'),
             height: 25,
@@ -497,45 +496,51 @@ extension _TaskCommands on _TaskState {
       },
       child: WinScrollFrame(
         verticalStep: 39,
-        child: ListView.builder(
+        child: Scroll.sliver(
           controller: _compactScroll,
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          itemExtent: 39,
-          itemCount: apps.length,
-          itemBuilder: (context, i) {
-            final task = apps[i];
-            return WinContextMenu(
-              getItems: () => [
-                MenuItem(title: '切换到(S)', onPressed: () => _switchTo(task)),
-                MenuItem(title: '结束任务(E)', onPressed: () => _end(task)),
-                MenuItem(title: '运行新任务(N)', onPressed: _newTask),
-              ],
-              child: WinSelectionItem(
-                key: ValueKey('quick-${task.first.app!.name}'),
-                selected: _quickSelected == task.id,
-                style: const Style(alignment: .centerLeft),
-                onSelect: () => update(() => _quickSelected = task.id),
-                onOpen: () => _switchTo(task),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: Row(
-                    children: [
-                      ShellIcon(task.first.icon, size: 24),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          task.name,
-                          style: TextStyle(fontSize: 13, color: ink),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+          slivers: [
+            SliverPadding(
+              padding: const .symmetric(vertical: 4),
+              sliver: SliverList.builder(
+                itemCount: apps.length,
+                itemBuilder: (context, i) {
+                  final task = apps[i];
+                  return SizedBox(
+                    height: 39,
+                    child: WinContextMenu(
+                      getItems: () => [
+                        MenuItem(title: '切换到(S)', onPressed: () => _switchTo(task)),
+                        MenuItem(title: '结束任务(E)', onPressed: () => _end(task)),
+                        MenuItem(title: '运行新任务(N)', onPressed: _newTask),
+                      ],
+                      child: WinSelectionItem(
+                        key: ValueKey('quick-${task.first.app!.name}'),
+                        selected: _quickSelected == task.id,
+                        style: const Style(alignment: .centerLeft),
+                        onSelect: () => update(() => _quickSelected = task.id),
+                        onOpen: () => _switchTo(task),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Row(
+                            children: [
+                              ShellIcon(task.first.icon, size: 24),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  task.name,
+                                  style: .new(fontSize: 13, color: ink, maxLines: 1, textOverflow: .ellipsis),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
@@ -580,15 +585,14 @@ extension _TaskCommands on _TaskState {
       command = item is TaskService && monitor.pidFor(item) != null ? '停止(T)' : '开始(S)';
       enabled = item is TaskService && !item.locked && (monitor.pidFor(item) != null || monitor.system.canStart(item));
     }
-    final style = TextStyle(fontSize: 13, color: ink);
     final short = width < 410;
     final label = compact ? '详细信息(D)' : '简略信息(D)';
-    return Container(
-      height: height,
-      padding: const EdgeInsets.only(left: 5, right: 9),
-      decoration: BoxDecoration(
-        color: paper,
-        border: Border(top: BorderSide(color: Color(dark ? 0xff606060 : 0xffaaaaaa))),
+    return Div(
+      style: .new(
+        height: height,
+        padding: const .only(left: 5, right: 9),
+        bgColor: paper,
+        border: .only(borderTop: .new(borderColor: .new(dark ? 0xff606060 : 0xffaaaaaa))),
       ),
       child: Row(
         children: [
@@ -605,18 +609,21 @@ extension _TaskCommands on _TaskState {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: muted),
+                        Div(
+                          style: .new(
+                            width: 20,
+                            height: 20,
+                            borderRadius: const BorderRadius.all(.circular(999)),
+                            border: .all(borderColor: muted),
                           ),
                           child: Center(child: WinIcon(compact ? .down : .up, size: 12, color: ink)),
                         ),
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                          child: Text(
+                            label,
+                            style: .new(fontSize: 13, color: ink, maxLines: 1, textOverflow: .ellipsis),
+                          ),
                         ),
                       ],
                     ),
@@ -648,7 +655,7 @@ extension _TaskCommands on _TaskState {
           if (rate == .paused && !compact && width >= 570)
             Padding(
               padding: const EdgeInsets.only(right: 14),
-              child: Text('已暂停', style: TextStyle(color: muted)),
+              child: Text('已暂停', style: .new(color: muted)),
             ),
           if (command != null)
             WinButton(

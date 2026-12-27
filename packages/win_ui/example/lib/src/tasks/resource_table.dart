@@ -37,8 +37,7 @@ class _ResourceTableState extends State<_ResourceTable> {
       padding: const EdgeInsets.symmetric(horizontal: 9),
       child: Text(
         _empty,
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 12, color: owner.ink),
+        style: .new(fontSize: 12, color: owner.ink, textAlign: .center),
       ),
     ),
   );
@@ -97,8 +96,8 @@ class _ResourceTableState extends State<_ResourceTable> {
     return Row(
       children: [
         const SizedBox(width: 5),
-        Semantics(
-          label: '筛选所有列出的进程',
+        Div(
+          semantics: .new(label: '筛选所有列出的进程'),
           child: WinCheckbox(
             key: ValueKey('res-all-${section.name}'),
             value: count > 0 && count == ids.length,
@@ -133,13 +132,13 @@ class _ResourceTableState extends State<_ResourceTable> {
       final text = Text(
         row.text(i, field),
         key: i == 0 ? ValueKey('res-row-${section.name}-${row.key}') : null,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: field.number ? TextAlign.right : TextAlign.left,
-        style: TextStyle(
+        style: .new(
           fontSize: 12,
-          height: 1.24,
+          lineHeight: 1.24,
           color: blue ? Color(owner.dark ? 0xff8ccfff : 0xff0000ff) : owner.ink,
+          maxLines: 1,
+          textOverflow: .ellipsis,
+          textAlign: field.number ? TextAlign.right : TextAlign.left,
         ),
       );
       return Padding(
@@ -147,8 +146,8 @@ class _ResourceTableState extends State<_ResourceTable> {
         child: i == 0 && section.main && process != null
             ? Row(
                 children: [
-                  Semantics(
-                    label: '筛选 ${process.executable}，PID ${process.pid}',
+                  Div(
+                    semantics: .new(label: '筛选 ${process.executable}，PID ${process.pid}'),
                     child: WinCheckbox(
                       key: ValueKey('res-check-${section.name}-${process.pid}'),
                       value: checked,
@@ -159,7 +158,10 @@ class _ResourceTableState extends State<_ResourceTable> {
                   Expanded(child: text),
                 ],
               )
-            : Align(alignment: field.number ? Alignment.centerRight : Alignment.centerLeft, child: text),
+            : Div(
+                style: .new(alignment: field.number ? Alignment.centerRight : Alignment.centerLeft, width: '100%'),
+                child: text,
+              ),
       );
     },
   );

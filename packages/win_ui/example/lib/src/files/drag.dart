@@ -3,8 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderMetaData;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/session.dart';
@@ -87,52 +86,61 @@ class FileDrag {
     final target = _target;
     final remove = target == session.files.recycle;
     final action = target == null ? '无法放置在此位置' : '${_copy ? "复制" : "移动"}到 ${target.name}';
-    return Positioned(
-      left: (_point.dx + 13).clamp(0, math.max(0.0, size.width - 232)),
-      top: (_point.dy + 16).clamp(0, math.max(0.0, size.height - 66)),
-      child: IgnorePointer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Opacity(opacity: .75, child: ShellIcon.entry(items.first, size: 34)),
-            Container(
-              constraints: const BoxConstraints(maxWidth: 230),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xfff9f9f9),
-                border: Border.all(color: const Color(0xff959595)),
-                boxShadow: const [BoxShadow(color: Color(0x2c000000), blurRadius: 5, offset: Offset(1, 2))],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  WinIcon(
-                    target == null
-                        ? .close
-                        : remove
-                        ? .delete
-                        : _copy
-                        ? .add
-                        : .forward,
-                    color: Color(target == null ? 0xffbb2020 : 0xff0069b9),
-                    size: 14,
+    return Stack(
+      children: [
+        Positioned(
+          left: (_point.dx + 13).clamp(0, math.max(0.0, size.width - 232)),
+          top: (_point.dy + 16).clamp(0, math.max(0.0, size.height - 66)),
+          child: Div(
+            style: .new(pointerEvents: .none),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Div(style: .new(opacity: .75), child: ShellIcon.entry(items.first, size: 34)),
+                Div(
+                  style: .new(
+                    maxWidth: 230,
+                    padding: const .symmetric(horizontal: 6, vertical: 3),
+                    bgColor: const .new(0xfff9f9f9),
+                    border: .all(borderColor: const .new(0xff959595)),
+                    boxShadow: const [BoxShadow(color: Color(0x2c000000), blurRadius: 5, offset: Offset(1, 2))],
                   ),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      items.length > 1 ? '$action  (${items.length})' : action,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xff151515)),
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      WinIcon(
+                        target == null
+                            ? .close
+                            : remove
+                            ? .delete
+                            : _copy
+                            ? .add
+                            : .forward,
+                        color: Color(target == null ? 0xffbb2020 : 0xff0069b9),
+                        size: 14,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          items.length > 1 ? '$action  (${items.length})' : action,
+                          style: .new(
+                            fontSize: 12,
+                            lineHeight: 1.4,
+                            color: const .new(0xff151515),
+                            maxLines: 1,
+                            textOverflow: .ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 

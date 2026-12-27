@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:win_example/src/ui.dart';
 
 /// 记事本的文本快照。编辑区统一以 LF 计偏移，写回文件时还原原有换行约定。
 class PlainText {

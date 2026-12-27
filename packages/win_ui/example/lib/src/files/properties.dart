@@ -104,7 +104,10 @@ class _FilePropertiesState extends State<_FileProperties> {
 
   Widget get _rule => const Padding(
     padding: EdgeInsets.symmetric(vertical: 9),
-    child: ColoredBox(color: Color(0x55888888), child: SizedBox(height: 1)),
+    child: Div(
+      style: .new(bgColor: .new(0x55888888)),
+      child: SizedBox(height: 1),
+    ),
   );
 
   Widget _row(String label, Object value, {Color? swatch, bool heading = false}) => WinPropertyRow(
@@ -112,7 +115,7 @@ class _FilePropertiesState extends State<_FileProperties> {
     value,
     labelWidth: swatch == null ? 86 : 80,
     heading: heading,
-    leading: swatch == null ? null : ColoredBox(color: swatch),
+    leading: swatch == null ? null : Div(style: .new(bgColor: swatch)),
   );
 
   Widget _heading(Entry? item) => Row(
@@ -131,7 +134,7 @@ class _FilePropertiesState extends State<_FileProperties> {
                   if (!dirty || _apply()) Navigator.pop(context, true);
                 },
               )
-            : Text(item.name, maxLines: 3, overflow: TextOverflow.ellipsis),
+            : Text(item.name, style: .new(maxLines: 3, textOverflow: .ellipsis)),
       ),
     ],
   );
@@ -230,7 +233,7 @@ class _FilePropertiesState extends State<_FileProperties> {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: 5),
-            child: Text(error!, style: TextStyle(color: Color(dark ? 0xffff9999 : 0xffb00000))),
+            child: Text(error!, style: .new(color: .new(dark ? 0xffff9999 : 0xffb00000))),
           ),
         _rule,
         _row(item?.folder == false ? '文件类型:' : '类型:', ext.isEmpty ? type : '$type  ($ext)'),
@@ -314,8 +317,8 @@ class _FilePropertiesState extends State<_FileProperties> {
         _row('目标(T):', WinInput(value: file?.path ?? app?.process ?? target ?? '', readOnly: true)),
         if (file?.parent != null) _row('起始位置:', file!.parent!.path),
         _rule,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
+        Div(
+          style: .new(alignment: AlignmentDirectional.centerStart, width: '100%'),
           child: WinButton(
             disabled: file == null,
             onTap: (_) {
@@ -336,7 +339,10 @@ class _FilePropertiesState extends State<_FileProperties> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _row('属性', '值', heading: true),
-        ColoredBox(color: separator, child: const SizedBox(height: 1)),
+        Div(
+          style: .new(bgColor: separator),
+          child: const SizedBox(height: 1),
+        ),
         const SizedBox(height: 5),
         _row('名称', item.name),
         _row('类型', item.type),

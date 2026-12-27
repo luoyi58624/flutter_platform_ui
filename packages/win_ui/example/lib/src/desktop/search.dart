@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 import '../settings/catalog.dart';
@@ -163,10 +162,7 @@ class _SearchState extends State<DesktopSearch> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(result.title),
-                Text(
-                  result.subtitle,
-                  style: TextStyle(fontSize: 12, color: session.prefs.shellInk.withValues(alpha: .72)),
-                ),
+                Text(result.subtitle, style: .new(fontSize: 12, color: session.prefs.shellInk.withValues(alpha: .72))),
               ],
             ),
           ),
@@ -200,9 +196,9 @@ class _SearchState extends State<DesktopSearch> {
         ],
       ),
     );
-    return ColoredBox(
-      color: p.shellInk.withValues(alpha: .06),
-      child: SingleChildScrollView(
+    return Div(
+      style: .new(bgColor: p.shellInk.withValues(alpha: .06)),
+      child: Scroll.single(
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -211,20 +207,22 @@ class _SearchState extends State<DesktopSearch> {
             const SizedBox(height: 15),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 13),
-              child: Text(result.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 19)),
+              child: Text(result.title, style: .new(fontSize: 19, textAlign: .center)),
             ),
             const SizedBox(height: 4),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 13),
               child: Text(
                 result.file?.path ?? result.subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: p.shellInk.withValues(alpha: .7)),
+                style: .new(fontSize: 12, color: p.shellInk.withValues(alpha: .7), textAlign: .center),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(15, 25, 15, 8),
-              child: ColoredBox(color: p.shellInk.withValues(alpha: .16), child: const SizedBox(height: 1)),
+              child: Div(
+                style: .new(bgColor: p.shellInk.withValues(alpha: .16)),
+                child: const SizedBox(height: 1),
+              ),
             ),
             action(.share, '打开', result.launch),
             if (result.app case final app?) ...[
@@ -276,12 +274,12 @@ class _SearchState extends State<DesktopSearch> {
                             _change(filter: type);
                             _focus.requestFocus();
                           },
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(
-                                  width: 3,
-                                  color: type == _filter ? p.accent : const Color(0x00000000),
+                          child: Div(
+                            style: .new(
+                              border: .only(
+                                borderBottom: .new(
+                                  borderWidth: 3,
+                                  borderColor: type == _filter ? p.accent : const Color(0x00000000),
                                 ),
                               ),
                             ),
@@ -310,19 +308,19 @@ class _SearchState extends State<DesktopSearch> {
                           if (box.maxHeight >= 220)
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 12, 0, 10),
-                              child: Text(
-                                _query!.isEmpty ? '建议' : '最佳匹配',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
-                              ),
+                              child: Text(_query!.isEmpty ? '建议' : '最佳匹配', style: .new(fontWeight: .w600)),
                             ),
                           Expanded(
                             child: _results.isEmpty
                                 ? const Padding(padding: EdgeInsets.all(16), child: Text('没有找到匹配的结果。'))
-                                : ListView.builder(
+                                : Scroll.sliver(
                                     controller: _scroll,
-                                    itemCount: _results.length,
-                                    itemExtent: 56,
-                                    itemBuilder: (_, i) => _row(i, detail),
+                                    slivers: [
+                                      SliverList.builder(
+                                        itemCount: _results.length,
+                                        itemBuilder: (_, i) => SizedBox(height: 56, child: _row(i, detail)),
+                                      ),
+                                    ],
                                   ),
                           ),
                         ],

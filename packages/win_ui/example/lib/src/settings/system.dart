@@ -48,10 +48,7 @@ extension _SystemSettings on _Page {
   ];
 
   List<Widget> battery() => [
-    row(
-      WinIcon(.battery, size: 54, color: accent),
-      const Text('86%', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w300)),
-    ),
+    row(WinIcon(.battery, size: 54, color: accent), const Text('86%', style: .new(fontSize: 36, fontWeight: .w300))),
     block(WinProgressBar(value: .86, height: 6, color: accent, outlined: false)),
     note('已接通电源，正在充电', weak: true),
     heading('节电模式'),
@@ -80,11 +77,11 @@ extension _SystemSettings on _Page {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
-              child: Text('${FileStore.formatBytes(used)} 已使用', style: TextStyle(color: muted)),
+              child: Text('${FileStore.formatBytes(used)} 已使用', style: .new(color: muted)),
             ),
             const SizedBox(width: 12),
             Flexible(
-              child: Text('${FileStore.formatBytes(entry.freeBytes)} 可用', style: TextStyle(color: muted)),
+              child: Text('${FileStore.formatBytes(entry.freeBytes)} 可用', style: .new(color: muted)),
             ),
           ],
         ),
@@ -182,7 +179,7 @@ extension _SystemSettings on _Page {
       note('将设备连接到此电脑时，可在这里查看投影预览。'),
       row(
         const WinIcon(.projection, size: 35),
-        group([Text(device.name), Text(connected ? '已连接到客厅显示器' : '未连接', style: TextStyle(color: muted))]),
+        group([Text(device.name), Text(connected ? '已连接到客厅显示器' : '未连接', style: .new(color: muted))]),
       ),
       if (prefs.network == null)
         to(.wifi, label: '打开 WLAN 并连接网络')
@@ -194,8 +191,8 @@ extension _SystemSettings on _Page {
         }),
         if (connected)
           block(
-            AspectRatio(
-              aspectRatio: 16 / 9,
+            Div(
+              style: .new(aspectRatio: 16 / 9, width: '100%'),
               child: DesktopWallpaper(preferences: prefs),
             ),
           ),

@@ -282,10 +282,10 @@ class _PickerState extends State<_Picker> {
       ],
       style: const Style(fontSize: 12),
     );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color(dark ? 0xff282828 : 0xfff0f0f0),
-        border: Border(top: BorderSide(color: Color(dark ? 0xff434343 : 0xffd4d4d4))),
+    return Div(
+      style: .new(
+        bgColor: .new(dark ? 0xff282828 : 0xfff0f0f0),
+        border: .only(borderTop: .new(borderColor: .new(dark ? 0xff434343 : 0xffd4d4d4))),
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(compact ? 10 : 20, 10, compact ? 10 : 16, 10),
@@ -295,7 +295,7 @@ class _PickerState extends State<_Picker> {
             Row(
               children: [
                 if (!compact) const SizedBox(width: 50),
-                Text(folder ? '文件夹(F):' : '文件名(N):', style: const TextStyle(fontSize: 12)),
+                Text(folder ? '文件夹(F):' : '文件名(N):', style: .new(fontSize: 12)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: WinInput(
@@ -323,7 +323,7 @@ class _PickerState extends State<_Picker> {
                     height: 26,
                     width: 98,
                     onPressed: () => _explorer.currentState?.toggleTree(),
-                    child: const Text('导航窗格', style: TextStyle(fontSize: 12)),
+                    child: const Text('导航窗格', style: .new(fontSize: 12)),
                   ),
                 Expanded(
                   child: Row(
@@ -379,10 +379,13 @@ class _PickerState extends State<_Picker> {
 
 class const _PickCommands({required final _ExplorerState owner}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Color(owner.dark ? 0xff292929 : 0xfff5f6f7),
-      border: Border.symmetric(horizontal: BorderSide(color: owner.edge)),
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      bgColor: .new(owner.dark ? 0xff292929 : 0xfff5f6f7),
+      border: .only(
+        borderTop: .new(borderColor: owner.edge),
+        borderBottom: .new(borderColor: owner.edge),
+      ),
     ),
     child: SizedBox(
       height: 32,

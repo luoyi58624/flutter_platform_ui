@@ -1,14 +1,14 @@
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/document.dart';
 import 'package:win_example/src/apps/notepad.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/files/store.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -86,7 +86,7 @@ void main() {
     expect(editor().focused, true);
     await d.type('下周计划\n一、整理文档。\n二、确认演示时间。');
     expect(window.title, '*无标题 - 记事本');
-    expect(find.text('第 3 行，第 10 列'), findsOne);
+    expect(DeskLabels.text('第 3 行，第 10 列'), findsOne);
     await d.save('notepad');
     await d.press(.keyS, ctrl: true);
     expect(find.byType(WinDialog), findsOne);
@@ -125,19 +125,19 @@ void main() {
     await d.click(d.key('note-all'));
     await d.save('notepad-replace');
     expect(editor().text, '新 two\n新 three\n新.');
-    expect(find.text('已替换 3 处。'), findsOne);
+    expect(DeskLabels.text('已替换 3 处。'), findsOne);
     await d.press(.escape);
     await d.press(.keyZ, ctrl: true);
     expect(editor().text, 'One two\none three\nONE.');
     await d.press(.keyG, ctrl: true);
     await d.type('9', enter: true);
-    expect(find.text('请输入 1 到 3 之间的行号。'), findsOne);
+    expect(DeskLabels.text('请输入 1 到 3 之间的行号。'), findsOne);
     await d.type('3', enter: true);
     expect(editor().selection.start, 18);
     await d.press(.equal, ctrl: true);
-    expect(find.text('110%'), findsOne);
+    expect(DeskLabels.text('110%'), findsOne);
     await d.press(.digit0, ctrl: true);
-    expect(find.text('100%'), findsOne);
+    expect(DeskLabels.text('100%'), findsOne);
     await d.press(.f5);
     expect(editor().text, contains('15:26 2026/12/15'));
   });

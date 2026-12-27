@@ -2,8 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../explorer/app.dart' show ArchiveDialog;
 import '../files/commands.dart';
@@ -410,10 +409,10 @@ class _DesktopGridState extends State<DesktopGrid> {
         : 0;
     final body = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color(fill),
-          border: Border.all(color: Color(line)),
+      child: Div(
+        style: .new(
+          bgColor: .new(fill),
+          border: .all(borderColor: .new(line)),
         ),
         child: Column(
           children: [
@@ -426,18 +425,18 @@ class _DesktopGridState extends State<DesktopGrid> {
                   padding: const EdgeInsets.symmetric(horizontal: 1),
                   child: Text(
                     label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: .new(
                       fontSize: 12,
-                      height: 1.22,
-                      color: const Color(0xffffffff),
-                      decoration: prefs.singleClick && hovered ? TextDecoration.underline : null,
-                      shadows: const [
+                      lineHeight: 1.22,
+                      color: const .new(0xffffffff),
+                      textDecorationLine: prefs.singleClick && hovered ? TextDecoration.underline : null,
+                      textShadow: const [
                         Shadow(color: Color(0xe6000000), offset: Offset(0, 1), blurRadius: 1.6),
                         Shadow(color: Color(0x95000000), blurRadius: 3.5),
                       ],
+                      maxLines: 2,
+                      textAlign: .center,
+                      textOverflow: .ellipsis,
                     ),
                   ),
                 ),
@@ -450,19 +449,23 @@ class _DesktopGridState extends State<DesktopGrid> {
       key: ghost ? null : ValueKey('desktop-${item.id}'),
       rect: rect,
       child: ghost
-          ? IgnorePointer(child: Opacity(opacity: .65, child: body))
+          ? Div(
+              style: .new(pointerEvents: .none, opacity: .65),
+              semantics: const .new(exclude: true),
+              child: body,
+            )
           : FileSite(
               item: item,
               directory: files.desktop,
               onReceived: _select,
               desktop: true,
-              child: Semantics(
-                label: label,
-                button: true,
-                selected: selected,
-                onTap: () => session.openEntry(item),
-                excludeSemantics: true,
-                child: Opacity(opacity: files.isCut(item) || item.hidden ? .55 : 1, child: body),
+              child: Div(
+                semantics: .new(label: label, button: true, selected: selected, onTap: () => session.openEntry(item)),
+                child: Div(
+                  semantics: const .new(exclude: true),
+                  style: .new(opacity: files.isCut(item) || item.hidden ? .55 : 1),
+                  child: body,
+                ),
               ),
             ),
     );
@@ -504,26 +507,30 @@ class _DesktopGridState extends State<DesktopGrid> {
                   focusNode: session.desktopFocus,
                   autofocus: true,
                   onKeyEvent: _keys,
-                  child: MouseRegion(
-                    onHover: (e) {
-                      final item = _hit(e.localPosition);
-                      if (item != _hover) setState(() => _hover = item);
-                    },
-                    onExit: (_) {
-                      if (_hover != null) setState(() => _hover = null);
-                    },
+                  child: Div(
+                    event: .new(
+                      onPointerHover: (e) {
+                        final item = _hit(e.localPosition);
+                        if (item != _hover) setState(() => _hover = item);
+                      },
+                      onPointerExit: (_) {
+                        if (_hover != null) setState(() => _hover = null);
+                      },
+                    ),
                     child: FileSite(
                       directory: files.desktop,
                       desktop: true,
                       onReceived: _select,
-                      child: Listener(
+                      child: Div(
                         key: const ValueKey('desktop-grid'),
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: _downAt,
-                        onPointerMove: _move,
-                        onPointerUp: _finish,
-                        onPointerCancel: (e) => _finish(e, cancelled: true),
-                        onPointerSignal: _wheel,
+                        event: .new(
+                          behavior: .opaque,
+                          onPointerDown: (e) => _downAt(e.pointerEvent as PointerDownEvent),
+                          onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+                          onPointerUp: (e) => _finish(e.pointerEvent),
+                          onPointerCancel: (e) => _finish(e, cancelled: true),
+                          onPointerSignal: (e) => _wheel(e.pointerEvent as PointerSignalEvent),
+                        ),
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -531,10 +538,10 @@ class _DesktopGridState extends State<DesktopGrid> {
                             if (_lasso case final rect? when !rect.isEmpty)
                               Positioned.fromRect(
                                 rect: rect,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: const Color(0x332478d6),
-                                    border: Border.all(color: const Color(0xff2074c5)),
+                                child: Div(
+                                  style: .new(
+                                    bgColor: const .new(0x332478d6),
+                                    border: .all(borderColor: const .new(0xff2074c5)),
                                   ),
                                 ),
                               ),

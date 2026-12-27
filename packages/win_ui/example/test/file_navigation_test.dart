@@ -1,17 +1,16 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'support/projects.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'support/evidence.dart';
+import 'support/projects.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   Finder at(String name) => find.byKey(Key(name));
-  String label(WidgetTester t, String key) => t.widget<Text>(at(key)).data!;
+  String label(WidgetTester t, String key) => t.widget<Text>(at(key)).data as String;
   Future<void> send(WidgetTester t, LogicalKeyboardKey key, {LogicalKeyboardKey? modifier}) async {
     if (modifier != null) await t.sendKeyDownEvent(modifier);
     await t.sendKeyEvent(key);

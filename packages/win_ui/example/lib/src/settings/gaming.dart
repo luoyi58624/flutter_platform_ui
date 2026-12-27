@@ -31,8 +31,8 @@ extension _GameSettings on _Page {
       row(
         ShellIcon.entry(location, size: 36),
         group([
-          Text(location.path, style: const TextStyle(fontWeight: FontWeight.w600)),
-          if (valid) Text('$count 张屏幕截图', style: TextStyle(color: muted)),
+          Text(location.path, style: .new(fontWeight: .w600)),
+          if (valid) Text('$count 张屏幕截图', style: .new(color: muted)),
         ]),
       ),
       if (!valid) block(const WinInfoBar('位置已移除或不可写，请更改捕获位置。', severity: .warning)),

@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/session.dart';
 import 'calculations.dart';
@@ -21,7 +20,7 @@ class _Surface extends StatelessWidget {
   const _Surface();
   @override
   Widget build(BuildContext context) =>
-      ColoredBox(color: Color(DesktopSession.of(context).prefs.dark ? 0xff202020 : 0xfff3f3f3));
+      Div(style: .new(bgColor: .new(DesktopSession.of(context).prefs.dark ? 0xff202020 : 0xfff3f3f3)));
 }
 
 class _CalcState extends State<CalculatorApp> {
@@ -199,8 +198,7 @@ class _CalcState extends State<CalculatorApp> {
     fit: BoxFit.scaleDown,
     child: Text(
       text,
-      maxLines: 1,
-      style: TextStyle(fontSize: size, fontWeight: weight, color: color ?? ink),
+      style: .new(fontSize: size, fontWeight: weight, color: color ?? ink, maxLines: 1),
     ),
   );
 
@@ -280,28 +278,31 @@ class _CalcState extends State<CalculatorApp> {
           if (height > 55)
             Text(
               model.expression,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: TextStyle(color: muted, fontSize: 14, height: 1.25),
+              style: .new(
+                color: muted,
+                fontSize: 14,
+                lineHeight: 1.25,
+                maxLines: 1,
+                textOverflow: .ellipsis,
+                textAlign: .right,
+              ),
             ),
           Flexible(
-            child: Align(
-              alignment: Alignment.centerRight,
-              heightFactor: 1.25,
-              child: Semantics(
-                liveRegion: true,
+            child: Div(
+              style: .new(alignment: .centerRight, heightFactor: 1.25, width: '100%'),
+              child: Div(
+                semantics: .new(properties: SemanticsProperties(liveRegion: true)),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     DeskCalculator.grouped(model.display),
                     key: const ValueKey('calc-output'),
-                    maxLines: 1,
-                    style: TextStyle(
+                    style: .new(
                       fontSize: model.error != null ? 28 : 46,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
+                      lineHeight: 1.2,
+                      fontWeight: .w600,
                       color: ink,
+                      maxLines: 1,
                     ),
                   ),
                 ),
@@ -335,10 +336,10 @@ class _CalcState extends State<CalculatorApp> {
     ),
   );
 
-  Widget _functionBar() => Container(
-    height: 40,
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: divider)),
+  Widget _functionBar() => Div(
+    style: .new(
+      height: 40,
+      border: .only(borderTop: .new(borderColor: divider)),
     ),
     child: Row(
       children: [
@@ -547,7 +548,10 @@ class _CalcState extends State<CalculatorApp> {
           if (current)
             Positioned(
               bottom: 0,
-              child: ColoredBox(color: session.prefs.accent, child: const SizedBox(width: 18, height: 2)),
+              child: Div(
+                style: .new(bgColor: session.prefs.accent),
+                child: const SizedBox(width: 18, height: 2),
+              ),
             ),
         ],
       ),
@@ -579,14 +583,14 @@ class _CalcState extends State<CalculatorApp> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (note != null) ...[
-                  Align(
-                    alignment: Alignment.centerRight,
+                  Div(
+                    style: .new(alignment: .centerRight, width: '100%'),
                     child: _text(note.expression, size: 14, color: muted),
                   ),
                   const SizedBox(height: 5),
                 ],
-                Align(
-                  alignment: Alignment.centerRight,
+                Div(
+                  style: .new(alignment: .centerRight, width: '100%'),
                   child: _text(value, size: 25, weight: FontWeight.w600),
                 ),
               ],
@@ -617,8 +621,8 @@ class _CalcState extends State<CalculatorApp> {
 
   Widget _records(bool docked) {
     final count = mem ? model.memory.length : model.history.length;
-    return ColoredBox(
-      color: paper,
+    return Div(
+      style: .new(bgColor: paper),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -644,21 +648,18 @@ class _CalcState extends State<CalculatorApp> {
                     padding: const EdgeInsets.fromLTRB(10, 21, 10, 0),
                     child: Text(
                       mem ? '内存中没有保存任何内容。' : '尚无历史记录。',
-                      style: TextStyle(fontSize: 14, color: ink),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                      style: .new(fontSize: 14, color: ink, maxLines: 3, textOverflow: .ellipsis),
                     ),
                   )
-                : ListView.builder(
+                : Scroll.sliver(
                     key: ValueKey(mem),
                     primary: false,
-                    itemCount: count,
-                    itemBuilder: (context, i) => _entry(i),
+                    slivers: [SliverList.builder(itemCount: count, itemBuilder: (context, i) => _entry(i))],
                   ),
           ),
           if (count > 0)
-            Align(
-              alignment: Alignment.centerRight,
+            Div(
+              style: .new(alignment: .centerRight, width: '100%'),
               child: WinCommandButton(
                 key: const ValueKey('calc-clear-records'),
                 width: 46,
@@ -682,8 +683,8 @@ class _CalcState extends State<CalculatorApp> {
         autofocus: true,
         focusNode: focus,
         onKeyEvent: _keys,
-        child: ColoredBox(
-          color: paper,
+        child: Div(
+          style: .new(bgColor: paper),
           child: LayoutBuilder(
             builder: (context, box) {
               final docked = box.maxWidth >= 650;
@@ -704,19 +705,20 @@ class _CalcState extends State<CalculatorApp> {
                     children: [
                       ExcludeFocus(excluding: show, child: _math(false)),
                       if (show) ...[
-                        GestureDetector(
-                          onTap: () => _panel(mem, visible: false),
-                          behavior: HitTestBehavior.opaque,
-                          child: const ColoredBox(color: Color(0x40000000)),
+                        Div(
+                          event: .new(behavior: .opaque, onTap: (_) => _panel(mem, visible: false)),
+                          child: const Div(style: .new(bgColor: .new(0x40000000))),
                         ),
                         Positioned(
                           left: 0,
                           right: 0,
                           bottom: 0,
                           height: math.max(99, box.maxHeight * .78),
-                          child: DecoratedBox(
-                            decoration: const BoxDecoration(
-                              boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 14, offset: Offset(0, -3))],
+                          child: Div(
+                            style: .new(
+                              boxShadow: const [
+                                BoxShadow(color: Color(0x33000000), blurRadius: 14, offset: Offset(0, -3)),
+                              ],
                             ),
                             child: _records(false),
                           ),

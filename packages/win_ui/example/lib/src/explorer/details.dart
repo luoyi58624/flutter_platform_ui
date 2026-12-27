@@ -17,7 +17,7 @@ class _DetailsState extends State<_Details> {
     focusNode: owner.listFocus,
     columnWidths: owner._columnWidths,
     headerCellBuilder: WinDetailsHeader.buildCell,
-    emptyBuilder: (context, _) => Text(_emptyText, style: TextStyle(color: owner.muted, fontSize: 12)),
+    emptyBuilder: (context, _) => Text(_emptyText, style: .new(color: owner.muted, fontSize: 12)),
   );
   int _revision = -1;
   int _route = -1;
@@ -90,14 +90,14 @@ class _DetailsState extends State<_Details> {
       final input = entry == owner.editing && col == .name;
       final text = Text(
         label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
+        style: .new(
           fontSize: 13,
-          height: 1.25,
-          fontFeatures: col == .name || col == .type ? null : const [FontFeature.tabularFigures()],
+          lineHeight: 1.25,
+          fontFeatureSettings: col == .name || col == .type ? null : const [FontFeature.tabularFigures()],
           color: col == .name ? owner.ink : owner.muted,
-          decoration: col == .name && owner.prefs.singleClick ? TextDecoration.underline : null,
+          textDecorationLine: col == .name && owner.prefs.singleClick ? TextDecoration.underline : null,
+          maxLines: 1,
+          textOverflow: .ellipsis,
         ),
       );
       final content = col == .name
@@ -116,15 +116,21 @@ class _DetailsState extends State<_Details> {
                   ),
                   const SizedBox(width: 5),
                 ],
-                Opacity(opacity: model.files.isCut(entry) || entry.hidden ? .52 : 1, child: ShellIcon.entry(entry)),
+                Div(
+                  style: .new(opacity: model.files.isCut(entry) || entry.hidden ? .52 : 1),
+                  child: ShellIcon.entry(entry),
+                ),
                 const SizedBox(width: 7),
                 Expanded(
                   child: input ? FileNameEditor(key: ObjectKey(entry), entry: entry, onEnd: owner.endRename) : text,
                 ),
               ],
             )
-          : Align(
-              alignment: col == .size || col == .compressed ? Alignment.centerRight : Alignment.centerLeft,
+          : Div(
+              style: .new(
+                alignment: col == .size || col == .compressed ? Alignment.centerRight : Alignment.centerLeft,
+                width: '100%',
+              ),
               child: text,
             );
       return FileSite(

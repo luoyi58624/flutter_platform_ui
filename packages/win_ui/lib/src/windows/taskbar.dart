@@ -1,6 +1,5 @@
-import 'dart:ui' show ImageFilter;
-
-import 'package:core_widgets/style.dart' as core show Style;
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/style.dart' as core show Style, LinearGradient, BoxShadow;
 import 'package:flutter/widgets.dart';
 
 import '../controls/command.dart';
@@ -23,25 +22,24 @@ class const WinFlyoutSurface({
     final background = color ?? Color(dark ? 0xff242424 : 0xfff3f3f3);
     assert(tintOpacity >= 0 && tintOpacity <= 1);
     final ink = Color(dark ? 0xffffffff : 0xff141414);
-    Widget body = ColoredBox(
-      color: background.withValues(alpha: translucent ? tintOpacity : 1),
+    // 同时向内核文字与已有的外部子树传递面板前景色；模糊只采样本盒。
+    return Div(
+      style: .new(
+        color: ink,
+        iconColor: ink,
+        fontSize: 14,
+        bgColor: background.withValues(alpha: translucent ? tintOpacity : 1),
+        border: .all(borderColor: .new(dark ? 0x18ffffff : 0x24000000)),
+        boxShadow: const [core.BoxShadow(color: .new(0x55000000), blurRadius: 20, offset: .new(0, 5))],
+        clipBehavior: .hardEdge,
+        backdropFilter: translucent ? const .new(blur: 18) : null,
+      ),
       child: IconTheme.merge(
         data: IconThemeData(color: ink),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: ink, fontSize: 14),
           child: child,
         ),
-      ),
-    );
-    if (translucent) body = BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: body);
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 20, offset: Offset(0, 5))],
-      ),
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(border: Border.all(color: Color(dark ? 0x18ffffff : 0x24000000))),
-        child: ClipRect(child: body),
       ),
     );
   }
@@ -124,13 +122,15 @@ class const WinTaskbar({
     return SizedBox(
       width: edge.vertical ? extent * lanes : null,
       height: edge.vertical ? null : extent * lanes,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: base,
+      child: Div(
+        style: .new(
+          bgColor: base,
+          color: ink,
+          iconColor: ink,
+          fontSize: 12,
           gradient: skin.aero
-              ? LinearGradient(
-                  begin: edge.vertical ? Alignment.centerLeft : Alignment.topCenter,
-                  end: edge.vertical ? Alignment.centerRight : Alignment.bottomCenter,
+              ? core.LinearGradient(
+                  angle: edge.vertical ? 90 : 180,
                   colors: [Color.lerp(base, const Color(0xffffffff), .26)!, base.withValues(alpha: .86), base],
                 )
               : null,

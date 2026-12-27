@@ -1,13 +1,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/app.dart';
 import 'package:win_example/src/desktop/catalog.dart' show ShellIcon;
 import 'package:win_example/src/desktop/session.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -53,8 +53,8 @@ void main() {
     final root = await mount(t);
     expect(t.getRect(key('start')), const Rect.fromLTWH(0, 728, 48, 40));
     expect(t.getSize(key('desktop-grid')), const Size(1280, 728));
-    expect(find.text('此电脑'), findsOne);
-    expect(find.text('回收站'), findsOne);
+    expect(DeskLabels.text('此电脑'), findsOne);
+    expect(DeskLabels.text('回收站'), findsOne);
     await Evidence.save(t, root, 'shell-desktop');
     await click(t, 'start');
     expect(session.panel.value, ShellPanel.start);
@@ -203,7 +203,7 @@ void main() {
         expect(session.prefs.muted, isFalse);
       }
     }
-    await t.tap(find.text('夜间模式'));
+    await t.tap(DeskLabels.text('夜间模式'));
     await t.pumpAndSettle();
     expect(session.prefs.nightLight, isTrue);
   });
@@ -241,9 +241,9 @@ void main() {
     await click(t, 'tray-clock');
     expect(key('panel-clock'), findsOne);
     await Evidence.save(t, root, 'shell-clock-compact');
-    await t.tap(find.text('2026 年 12 月'));
+    await t.tap(DeskLabels.text('2026 年 12 月'));
     await t.pumpAndSettle();
-    expect(find.text('2026 年'), findsOne);
+    expect(DeskLabels.text('2026 年'), findsOne);
     expect(t.takeException(), isNull);
   });
 }

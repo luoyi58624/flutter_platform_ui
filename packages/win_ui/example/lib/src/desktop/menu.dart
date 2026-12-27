@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 /// 桌面与文件窗口共享的外壳菜单约定，只调整显示，不改选择模型和按键匹配。
 abstract final class ShellMenu {
@@ -27,15 +26,18 @@ class _ChoiceMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final dot = SizedBox.square(
       dimension: 6,
-      child: DecoratedBox(
-        decoration: BoxDecoration(shape: .circle, color: IconTheme.of(context).color),
+      child: Div(
+        style: .new(borderRadius: const BorderRadius.all(.circular(999)), bgColor: Div.of(context).textStyle.color),
       ),
     );
     // 外壳的单选符号比文件图标靠外三个物理像素；Aero 的选中框仍居中。
     if (WinComponents.of(context).win7 || MediaQuery.highContrastOf(context)) return dot;
     final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
     final offset = (Directionality.of(context) == .rtl ? 3 : -3) * pixel;
-    return Transform.translate(offset: .new(offset, 0), child: dot);
+    return Div(
+      style: .new(transform: .translate(offset)),
+      child: dot,
+    );
   }
 }
 

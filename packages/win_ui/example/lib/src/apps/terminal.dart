@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/session.dart';
 import 'console.dart';
@@ -119,19 +118,21 @@ class _TerminalState extends State<TerminalApp> {
   Widget build(BuildContext context) {
     final ink = Color(_colors[model.color & 15]);
     final output = model.transcript;
-    return ColoredBox(
-      color: Color(_colors[model.color >> 4]),
+    return Div(
+      style: .new(bgColor: .new(_colors[model.color >> 4])),
       child: WinContextMenu(
         getItems: _edit,
-        child: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () {
-            if (!_selection.hasSelection) _focus.requestFocus();
-          },
+        child: Div(
+          event: .new(
+            behavior: .translucent,
+            onTap: (_) {
+              if (!_selection.hasSelection) _focus.requestFocus();
+            },
+          ),
           child: WinScrollFrame(
             fixedTracks: const {Axis.vertical},
             verticalStep: 20,
-            child: SingleChildScrollView(
+            child: Scroll.single(
               key: const ValueKey('terminal-viewport'),
               primary: false,
               controller: _scroll,

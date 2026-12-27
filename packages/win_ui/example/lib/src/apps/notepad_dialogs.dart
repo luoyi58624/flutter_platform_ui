@@ -156,9 +156,9 @@ extension _PadDialogs on _PadState {
                 if (message.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(message, maxLines: 3, overflow: TextOverflow.ellipsis),
+                    child: Div(
+                      semantics: .new(properties: SemanticsProperties(liveRegion: true)),
+                      child: Text(message, style: .new(maxLines: 3, textOverflow: .ellipsis)),
                     ),
                   ),
               ],
@@ -293,20 +293,22 @@ extension _PadDialogs on _PadState {
                 ),
                 const SizedBox(height: 24),
                 const Text('示例'),
-                Container(
-                  alignment: Alignment.center,
-                  height: 124,
-                  margin: const EdgeInsets.only(top: 6),
-                  decoration: BoxDecoration(border: Border.all(color: const Color(0xffa6a6a6))),
+                Div(
+                  style: .new(
+                    alignment: .center,
+                    height: 124,
+                    margin: const .only(top: 6),
+                    border: .all(borderColor: const .new(0xffa6a6a6)),
+                  ),
                   child: Text(
                     'AaBbYyZz 中文',
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: TextStyle(
+                    style: .new(
                       fontFamily: face,
                       fontWeight: weight >= 2 ? FontWeight.bold : FontWeight.normal,
                       fontStyle: weight.isOdd ? FontStyle.italic : FontStyle.normal,
                       fontSize: size,
+                      maxLines: 1,
+                      textOverflow: .clip,
                     ),
                   ),
                 ),

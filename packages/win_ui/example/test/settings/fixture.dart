@@ -1,12 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/app.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/settings/model.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
+import '../support/labels.dart';
 
 class SettingsDesk extends DeskHarness {
   SettingsDesk(WidgetTester t, {bool dark = false}) : super(t, _build, dark: dark);
@@ -21,7 +21,7 @@ class SettingsDesk extends DeskHarness {
   Finder item(SettingPage page) => find.byKey(ValueKey(page));
   Finder link(String label) => find.byWidgetPredicate((w) => w is WinHyperlink && w.label == label);
   Finder command(String label) => find.byWidgetPredicate((w) => w is WinButton && w.child == label);
-  Finder navItem(SettingPage page) => find.descendant(of: nav, matching: find.text(page.title)).last;
+  Finder navItem(SettingPage page) => find.descendant(of: nav, matching: DeskLabels.text(page.title)).last;
   Finder choice(Object value) =>
       find.byWidgetPredicate((w) => w.key is ValueKey && (w.key! as ValueKey).value == value);
 

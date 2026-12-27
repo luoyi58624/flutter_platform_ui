@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 /// 继承开始菜单或托盘当前前景色。内容宽度受真实面板约束而非整块桌面约束。
 class const ShellButton({
@@ -16,7 +15,7 @@ class const ShellButton({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final ink = DefaultTextStyle.of(context).style.color ?? const Color(0xffffffff);
+    final ink = Div.of(context).textStyle.color ?? const Color(0xffffffff);
     final tint = ink.computeLuminance() > .4 ? const Color(0xffffffff) : const Color(0xff000000);
     return LayoutBuilder(
       builder: (context, box) {
@@ -40,10 +39,14 @@ class const ShellButton({
           child: SizedBox(
             width: extent,
             height: height,
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: ink, fontSize: 14, fontWeight: strong ? FontWeight.w600 : FontWeight.normal),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
+            child: Div(
+              style: .new(
+                color: ink,
+                fontSize: 14,
+                fontWeight: strong ? FontWeight.w600 : FontWeight.normal,
+                textOverflow: .ellipsis,
+                maxLines: 1,
+              ),
               child: child,
             ),
           ),

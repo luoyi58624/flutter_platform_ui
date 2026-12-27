@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/desktop/session.dart';
@@ -6,6 +5,7 @@ import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_example/src/tasks/model.dart';
 import 'package:win_example/src/tasks/resource_data.dart';
 import 'package:win_example/src/tasks/system.dart';
+import 'package:win_example/src/ui.dart';
 
 void main() {
   late DesktopSession session;

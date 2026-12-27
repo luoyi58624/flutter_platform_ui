@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 
@@ -125,13 +124,7 @@ class const ShellIcon(
             'run' => WinStockIcon(.run, size: size),
             'resmon' => WinStockIcon(.resourceMonitor, size: size),
             null => const SizedBox.shrink(),
-            _ => Image.asset(
-              'assets/icons/$asset.png',
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
-              excludeFromSemantics: true,
-              gaplessPlayback: true,
-            ),
+            _ => Image('assets/icons/$asset.png', fit: .contain, filterQuality: .medium),
           };
     return SizedBox.square(
       dimension: size,
@@ -145,14 +138,14 @@ class const ShellIcon(
               bottom: 0,
               width: size * .42,
               height: size * .42,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xfffafafa),
-                  border: Border.all(color: const Color(0xff888888), width: .6),
+              child: Div(
+                style: .new(
+                  bgColor: const .new(0xfffafafa),
+                  border: .all(borderColor: const .new(0xff888888), borderWidth: .6),
                 ),
                 child: Center(
-                  child: Transform.rotate(
-                    angle: -.785398,
+                  child: Div(
+                    style: .new(transform: .rotate(-.785398)),
                     child: WinIcon(.forward, size: size * .34, color: const Color(0xff356cb4)),
                   ),
                 ),

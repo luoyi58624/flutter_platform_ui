@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
-import 'session.dart';
 import 'display.dart';
+import 'session.dart';
 import 'workspace.dart';
 
 /// 桌面的导航器、主题和平台控件预设。会话由外层持有，可以在测试中传入独立的磁盘和时钟。
@@ -44,17 +43,16 @@ class const DesktopApp({super.key, required final DesktopSession session}) exten
                     motionDuration: prefs.animations ? null : Duration.zero,
                   ),
                 ),
-                child: IconTheme(
-                  data: IconThemeData(color: prefs.foreground, size: 16),
-                  child: DefaultTextStyle(
-                    style: TextStyle(
-                      fontFamily: 'Segoe UI',
-                      fontFamilyFallback: WinComponents.fontFallback,
-                      fontSize: 13,
-                      color: prefs.foreground,
-                    ),
-                    child: DesktopDisplay(child: child!),
+                child: Div(
+                  style: .new(
+                    fontFamily: 'Segoe UI',
+                    fontFamilyFallback: WinComponents.fontFallback,
+                    fontSize: 13,
+                    color: prefs.foreground,
+                    iconColor: prefs.foreground,
+                    iconSize: 16,
                   ),
+                  child: DesktopDisplay(child: child!),
                 ),
               ),
             ),

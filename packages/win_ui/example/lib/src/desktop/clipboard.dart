@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 import 'catalog.dart';
@@ -99,12 +98,12 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
       child: WinContextMenu(
         key: ValueKey('clip-${clip.id}'),
         getItems: () => _commands(clip),
-        child: Container(
-          decoration: BoxDecoration(
-            color: dark ? ink.withValues(alpha: .095) : const Color(0xd9ffffff),
-            border: Border.all(
-              color: ink.withValues(alpha: selected ? .70 : .18),
-              width: selected ? 2 : 1,
+        child: Div(
+          style: .new(
+            bgColor: dark ? ink.withValues(alpha: .095) : const Color(0xd9ffffff),
+            border: .all(
+              borderColor: ink.withValues(alpha: selected ? .70 : .18),
+              borderWidth: selected ? 2 : 1,
             ),
           ),
           child: Row(
@@ -124,9 +123,20 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text(
+                              name,
+                              style: .new(fontWeight: .w600, maxLines: 1, textOverflow: .ellipsis),
+                            ),
                             const SizedBox(height: 4),
-                            Text(source, style: TextStyle(fontSize: 12, color: ink.withValues(alpha: .77))),
+                            Text(
+                              source,
+                              style: .new(
+                                fontSize: 12,
+                                color: ink.withValues(alpha: .77),
+                                maxLines: 1,
+                                textOverflow: .ellipsis,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -164,19 +174,18 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
   Widget _empty() {
     final enabled = files.historyEnabled;
     return Center(
-      child: SingleChildScrollView(
+      child: Scroll.single(
         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const WinIcon(.paste, size: 45),
             const SizedBox(height: 20),
-            Text(enabled ? '剪贴板为空' : '无法显示历史记录', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            Text(enabled ? '剪贴板为空' : '无法显示历史记录', style: .new(fontSize: 18, fontWeight: .w600)),
             const SizedBox(height: 9),
             Text(
               enabled ? '在桌面或文件资源管理器中按 Ctrl + C 复制文件，再按 Win + V 查看。' : '开启剪贴板历史记录，保存并重复使用在示例桌面中复制的文件。',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: ink.withValues(alpha: .82)),
+              style: .new(fontSize: 13, color: ink.withValues(alpha: .82), textAlign: .center),
             ),
             if (!enabled) ...[
               const SizedBox(height: 18),
@@ -205,7 +214,7 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
           child: Row(
             children: [
               const Expanded(
-                child: Text('剪贴板', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                child: Text('剪贴板', style: .new(fontSize: 18, fontWeight: .w600)),
               ),
               if (clips.any((c) => !c.pinned))
                 ShellButton(
@@ -213,7 +222,7 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
                   width: 92,
                   tooltip: '清除除固定项以外的所有项目',
                   onPressed: _clear,
-                  child: const Center(child: Text('全部清除', style: TextStyle(fontSize: 13))),
+                  child: const Center(child: Text('全部清除', style: .new(fontSize: 13))),
                 ),
               ShellButton(
                 width: 36,
@@ -229,20 +238,21 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
             padding: const EdgeInsets.fromLTRB(15, 0, 14, 7),
             child: Text(
               target == null ? '选择项目复制到示例剪贴板' : '选择项目粘贴到“${target.folder.name}”',
-              style: TextStyle(color: ink.withValues(alpha: .76), fontSize: 12),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              style: .new(color: ink.withValues(alpha: .76), fontSize: 12, maxLines: 1, textOverflow: .ellipsis),
             ),
           ),
         Expanded(
           child: clips.isEmpty
               ? _empty()
               : WinScrollFrame(
-                  child: ListView.builder(
+                  child: Scroll.sliver(
                     controller: _scroll,
-                    itemExtent: _extent,
-                    itemCount: clips.length,
-                    itemBuilder: (_, i) => _item(clips[i], i == index),
+                    slivers: [
+                      SliverList.builder(
+                        itemCount: clips.length,
+                        itemBuilder: (_, i) => SizedBox(height: _extent, child: _item(clips[i], i == index)),
+                      ),
+                    ],
                   ),
                 ),
         ),

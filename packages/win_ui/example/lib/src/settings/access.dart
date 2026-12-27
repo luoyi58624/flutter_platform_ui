@@ -8,16 +8,17 @@ extension _Access on _Page {
       heading('放大文本', first: true),
       note('调整滑块以更改示例文本的大小，然后选择“应用”。'),
       block(
-        Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 92),
-          padding: const EdgeInsets.all(16),
-          alignment: AlignmentDirectional.centerStart,
-          decoration: BoxDecoration(border: Border.all(color: edge)),
+        Div(
+          style: .new(
+            width: '100%',
+            minHeight: 92,
+            padding: const .all(16),
+            alignment: AlignmentDirectional.centerStart,
+            border: .all(borderColor: edge),
+          ),
           child: Text(
             '示例文本  Windows  $value%',
-            textScaler: TextScaler.linear(value / 100),
-            style: const TextStyle(fontSize: 16),
+            style: .new(fontSize: 16, textOptions: .new(textScaler: TextScaler.linear(value / 100))),
           ),
         ),
       ),
@@ -131,7 +132,7 @@ extension _Access on _Page {
             bottom: 0,
             id: 'zoom-minus',
           ),
-          Text('${prefs.magnification}%', style: const TextStyle(fontSize: 18)),
+          Text('${prefs.magnification}%', style: .new(fontSize: 18)),
           button(
             '+',
             prefs.magnification < 400 ? () => change(() => prefs.magnification += 25) : null,
@@ -172,32 +173,36 @@ extension _Access on _Page {
         id: 'contrast-theme',
       ),
       block(
-        Container(
-          color: paper,
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
+        Div(
+          style: .new(bgColor: paper, width: '100%', padding: const .all(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('文本', style: TextStyle(color: ink)),
+              Text('文本', style: .new(color: ink)),
               const SizedBox(height: 14),
               Text(
                 '超链接',
-                style: TextStyle(color: selection, decoration: TextDecoration.underline, decorationColor: selection),
-              ),
-              const SizedBox(height: 14),
-              ColoredBox(
-                color: selection,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text('选定的文本', style: TextStyle(color: paper)),
+                style: .new(
+                  color: selection,
+                  textDecorationLine: TextDecoration.underline,
+                  textDecorationColor: selection,
                 ),
               ),
               const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                decoration: BoxDecoration(border: Border.all(color: ink)),
-                child: Text('按钮文字', style: TextStyle(color: ink)),
+              Div(
+                style: .new(bgColor: selection),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text('选定的文本', style: .new(color: paper)),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Div(
+                style: .new(
+                  padding: const .symmetric(horizontal: 14, vertical: 5),
+                  border: .all(borderColor: ink),
+                ),
+                child: Text('按钮文字', style: .new(color: ink)),
               ),
             ],
           ),

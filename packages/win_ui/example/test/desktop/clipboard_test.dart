@@ -1,12 +1,13 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/registry.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/files/store.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -56,7 +57,7 @@ void main() {
     await d.settle();
     await d.click(d.key('enable-clips'));
     expect(f.historyEnabled, isTrue);
-    expect(find.text('剪贴板为空'), findsOne);
+    expect(DeskLabels.text('剪贴板为空'), findsOne);
     final first = f.documents.children.take(2).toList();
     f.copy(first);
     final id = f.clips.visible.single.id;
@@ -97,7 +98,7 @@ void main() {
     final model = (d.window.child as ExplorerApp).model;
     await d.press(.keyV, ctrl: true, alt: true);
     expect(s.panel.value, ShellPanel.clipboard);
-    expect(find.text('选择项目粘贴到“${f.downloads.name}”'), findsOne);
+    expect(DeskLabels.text('选择项目粘贴到“${f.downloads.name}”'), findsOne);
     await d.press(.arrowDown);
     await d.press(.enter);
     expect(s.panel.value, ShellPanel.none);
@@ -119,7 +120,7 @@ void main() {
     model.navigate(f.computer);
     await d.settle();
     await d.press(.keyV, ctrl: true, alt: true);
-    expect(find.text('选择项目复制到示例剪贴板'), findsOne);
+    expect(DeskLabels.text('选择项目复制到示例剪贴板'), findsOne);
     await d.press(.end);
     await d.press(.enter);
     expect(f.clipboard, [f.pictures]);

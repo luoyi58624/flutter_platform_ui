@@ -1,11 +1,11 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
@@ -157,7 +157,7 @@ void main() {
     d.session.screen.value = .locked;
     await d.settle();
     expect(picker, findsNothing);
-    expect(find.text('单击或按任意键继续'), findsOne);
+    expect(DeskLabels.text('单击或按任意键继续'), findsOne);
     await d.press(.enter);
     expect(d.session.screen.value, SessionScreen.desktop);
     expect(picker, findsOne);

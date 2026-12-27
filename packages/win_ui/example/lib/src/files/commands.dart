@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/menu.dart';

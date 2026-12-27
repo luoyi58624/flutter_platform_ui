@@ -1,11 +1,10 @@
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'support/projects.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'support/evidence.dart';
+import 'support/labels.dart';
+import 'support/projects.dart';
 
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
@@ -114,7 +113,7 @@ void main() {
     await Evidence.mount(t, const ProjectExample(), const Size(320, 710), scale: 2);
     final swap = find.byKey(const Key('swap'));
     for (final aero in [false, true]) {
-      expect(t.renderObject<RenderParagraph>(find.text('文档')).didExceedMaxLines, isFalse);
+      DeskLabels.expectFits(t, DeskLabels.text('文档'));
       expect(t.widget<WinButton>(swap).semanticLabel, aero ? '切到 Windows 10' : '切到 Windows 7');
       await t.tap(swap);
       await t.pumpAndSettle();

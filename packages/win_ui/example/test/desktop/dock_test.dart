@@ -1,11 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show RawImage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/registry.dart';
 import 'package:win_example/src/desktop/dock.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/desktop/session.dart';
+import 'package:win_example/src/ui.dart' show RawImage;
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';

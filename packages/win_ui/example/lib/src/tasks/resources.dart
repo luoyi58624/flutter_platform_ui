@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/menu.dart';
 import '../desktop/session.dart';
@@ -298,14 +297,14 @@ class _ResourcesState extends State<ResourcesApp> {
   }
 
   @override
-  Widget build(BuildContext context) => DefaultTextStyle(
-    style: DefaultTextStyle.of(context).style.copyWith(fontSize: 12, height: 1.3, color: ink),
+  Widget build(BuildContext context) => Div(
+    style: .new(fontSize: 12, lineHeight: 1.3, color: ink),
     child: Focus(
       autofocus: true,
       skipTraversal: true,
       onKeyEvent: _keys,
-      child: ColoredBox(
-        color: chrome,
+      child: Div(
+        style: .new(bgColor: chrome),
         child: LayoutBuilder(
           builder: (_, box) {
             final narrow = box.maxWidth < 545;
@@ -316,7 +315,7 @@ class _ResourcesState extends State<ResourcesApp> {
               getItems: _rowCommands,
               child: WinScrollFrame(
                 fixedTracks: const {.vertical},
-                child: SingleChildScrollView(
+                child: Scroll.single(
                   controller: _body,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -355,22 +354,22 @@ class _ResourcesState extends State<ResourcesApp> {
                           label: Text(
                             p.title,
                             key: ValueKey('res-tab-${p.name}'),
-                            style: TextStyle(color: ink, fontSize: 12, height: 1.25),
+                            style: .new(color: ink, fontSize: 12, lineHeight: 1.25),
                           ),
                         ),
                     ],
                   ),
                 ),
                 Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.fromLTRB(5, 0, 5, 5),
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: paper,
-                      border: Border(
-                        left: BorderSide(color: edge),
-                        right: BorderSide(color: edge),
-                        bottom: BorderSide(color: edge),
+                  child: Div(
+                    style: .new(
+                      margin: const EdgeInsets.fromLTRB(5, 0, 5, 5),
+                      padding: const .all(6),
+                      bgColor: paper,
+                      border: .only(
+                        borderLeft: .new(borderColor: edge),
+                        borderRight: .new(borderColor: edge),
+                        borderBottom: .new(borderColor: edge),
                       ),
                     ),
                     child: charts
@@ -390,7 +389,10 @@ class _ResourcesState extends State<ResourcesApp> {
                         : Row(
                             children: [
                               Expanded(child: content),
-                              Align(alignment: Alignment.topCenter, child: _graphToggle(narrow, false)),
+                              Div(
+                                style: .new(alignment: .topCenter),
+                                child: _graphToggle(narrow, false),
+                              ),
                             ],
                           ),
                   ),

@@ -1,13 +1,13 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/device.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/tasks/model.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
@@ -75,7 +75,7 @@ void main() {
     await d.hit(d.key('metered'));
     expect(wlan.profile!.private, isFalse);
     expect(wlan.profile!.metered, isTrue);
-    expect(find.text(VirtualDevice.ip), findsOne);
+    expect(DeskLabels.text(VirtualDevice.ip), findsOne);
     await d.save('settings-wifi-properties');
     await d.go(.flight);
     await d.hit(d.key('airplane'));
@@ -84,7 +84,7 @@ void main() {
     await d.save('settings-offline');
     await d.hit(d.command('打开 WLAN'));
     await d.hit(d.link('显示可用网络'));
-    await d.click(find.text('工作室'));
+    await d.click(DeskLabels.text('工作室'));
     await d.click(d.command('连接'));
     expect(wlan.name, '工作室');
     expect(d.session.prefs.airplane, isFalse);
@@ -107,7 +107,7 @@ void main() {
     expect(wlan.tunnel, 'Studio');
     await d.hit(d.key('add-vpn'));
     await d.type('studio', enter: true);
-    expect(find.text('已存在同名连接。'), findsOne);
+    expect(DeskLabels.text('已存在同名连接。'), findsOne);
     await d.press(.escape);
     d.session.prefs.setAirplane(true);
     await d.settle();
@@ -146,7 +146,7 @@ void main() {
     for (final page in SettingPage.values.where((p) => p.group == .internet)) {
       await d.go(page);
       if (page == .vpn) {
-        await d.hit(find.text(name));
+        await d.hit(DeskLabels.text(name));
         await d.reveal(d.command('删除'));
       }
       await d.reveal(d.link('提供反馈'));

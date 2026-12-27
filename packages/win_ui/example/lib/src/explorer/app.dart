@@ -4,8 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderMetaData;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/menu.dart';
@@ -515,20 +514,27 @@ class _ExplorerState extends State<ExplorerApp> {
       ],
     );
     if (!picking) content = _Ribbon(key: _ribbon, owner: this, child: content);
-    return DefaultTextStyle(
-      style: DefaultTextStyle.of(context).style
-          .copyWith(color: ink, fontSize: 13, height: 1.3, leadingDistribution: TextLeadingDistribution.even),
+    return Div(
+      style: .new(
+        color: ink,
+        fontSize: 13,
+        lineHeight: 1.3,
+        textOptions: .new(leadingDistribution: .even),
+      ),
       child: Focus(
         focusNode: _root,
         canRequestFocus: false,
         onKeyEvent: _keys,
-        child: ColoredBox(
-          color: paper,
-          child: Listener(
-            onPointerDown: (e) {
-              if (e.buttons == kBackMouseButton) model.back();
-              if (e.buttons == kForwardMouseButton) model.forward();
-            },
+        child: Div(
+          style: .new(bgColor: paper),
+          child: Div(
+            event: .new(
+              behavior: .deferToChild,
+              onPointerDown: (e) {
+                if (e.buttons == kBackMouseButton) model.back();
+                if (e.buttons == kForwardMouseButton) model.forward();
+              },
+            ),
             child: content,
           ),
         ),

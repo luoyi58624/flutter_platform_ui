@@ -91,8 +91,8 @@ extension _Guides on _Edge {
     return _document('${app.title}使用指南', [
       Text(intro),
       const SizedBox(height: 18),
-      Align(
-        alignment: Alignment.centerLeft,
+      Div(
+        style: .new(alignment: .centerLeft, width: '100%'),
         child: WinButton(
           key: ValueKey('guide-launch-${app.name}'),
           primary: true,
@@ -106,7 +106,11 @@ extension _Guides on _Edge {
       ),
       for (final (title, body) in tips) ...[_heading(title), Text(body)],
       _heading('相关设置'),
-      for (final page in pages) Align(alignment: Alignment.centerLeft, child: _openSetting(page)),
+      for (final page in pages)
+        Div(
+          style: .new(alignment: .centerLeft, width: '100%'),
+          child: _openSetting(page),
+        ),
     ]);
   }
 
@@ -130,11 +134,14 @@ extension _Guides on _Edge {
       _ => _groupTip(page.group),
     };
     return _document(page.title, [
-      Text('设置  ›  ${path.join('  ›  ')}', style: TextStyle(color: muted)),
+      Text('设置  ›  ${path.join('  ›  ')}', style: .new(color: muted)),
       const SizedBox(height: 20),
       Text(guidance),
       const SizedBox(height: 15),
-      Align(alignment: Alignment.centerLeft, child: _openSetting(page)),
+      Div(
+        style: .new(alignment: .centerLeft, width: '100%'),
+        child: _openSetting(page),
+      ),
       _heading('同一分类的帮助'),
       for (final next in page.group.pages.where((p) => p != page).take(5))
         _tile(next.name, WinIcon(next.icon), next.title, next.group.title, () => model.go(model.settings(next))),

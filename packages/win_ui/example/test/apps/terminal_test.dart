@@ -1,11 +1,10 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/console.dart';
 import 'package:win_example/src/apps/terminal.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/files/store.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
@@ -221,7 +220,7 @@ void main() {
     await setup(t, narrow: true);
     await send(r'cd C:\Windows\System32');
     await send('help');
-    final view = t.widget<SingleChildScrollView>(d.key('terminal-viewport'));
+    final view = t.widget<Scroll>(d.key('terminal-viewport'));
     expect(view.controller!.offset, greaterThan(0));
     expect(view.controller!.position.extentAfter, 0);
     await d.save('terminal-help-compact');

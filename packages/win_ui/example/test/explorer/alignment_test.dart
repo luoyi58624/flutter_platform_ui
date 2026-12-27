@@ -6,6 +6,7 @@ import 'package:win_ui/win_ui.dart';
 import '../../../test/support/pixels.dart';
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -65,8 +66,8 @@ void main() {
         expect(row, findsOne);
         final rect = t.getRect(row);
         final icon = find.descendant(of: row, matching: find.byType(ShellIcon));
-        final label = find.descendant(of: row, matching: find.text(model.display(item)));
-        final path = find.descendant(of: row, matching: find.text(item.parent!.path));
+        final label = find.descendant(of: row, matching: DeskLabels.text(model.display(item)));
+        final path = find.descendant(of: row, matching: DeskLabels.text(item.parent!.path));
         nameX ??= t.getTopLeft(label).dx;
         pathX ??= t.getTopLeft(path).dx;
         expect(t.getTopLeft(label).dx, closeTo(nameX, .1));
@@ -86,7 +87,7 @@ void main() {
       final row = d.key('file-${file.id}');
       final center = t.getCenter(row);
       final icon = find.descendant(of: row, matching: find.byType(ShellIcon));
-      final name = find.descendant(of: row, matching: find.text(model.display(file)));
+      final name = find.descendant(of: row, matching: DeskLabels.text(model.display(file)));
       expect(t.getCenter(icon).dy, closeTo(center.dy, .51));
       expect(t.getCenter(name).dy, closeTo(center.dy, .51));
       expect(t.getTopLeft(name).dx, greaterThan(t.getTopRight(icon).dx));

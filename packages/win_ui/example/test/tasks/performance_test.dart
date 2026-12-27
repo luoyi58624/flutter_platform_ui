@@ -4,6 +4,7 @@ import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
@@ -16,10 +17,10 @@ void main() {
     expect(t.widget<WinHistoryChart>(chart()).samples, hasLength(61));
     expect(find.byType(WinHistoryChart), findsNWidgets(7));
     final plot = t.getRect(chart());
-    expect(t.getRect(find.text('100%')).right, closeTo(plot.right, 1));
-    expect(t.getRect(find.text('0').last).right, closeTo(plot.right, 1));
-    expect(t.getRect(find.textContaining('i7-1165G7')).right, closeTo(plot.right, 1));
-    expect(t.getRect(find.text('正常运行时间')).top, greaterThan(t.getRect(find.text('句柄')).bottom));
+    expect(t.getRect(DeskLabels.text('100%')).right, closeTo(plot.right, 1));
+    expect(t.getRect(DeskLabels.text('0').last).right, closeTo(plot.right, 1));
+    expect(t.getRect(DeskLabels.containing('i7-1165G7')).right, closeTo(plot.right, 1));
+    expect(t.getRect(DeskLabels.text('正常运行时间')).top, greaterThan(t.getRect(DeskLabels.text('句柄')).bottom));
     await d.save('tasks-cpu');
     final menu = d.menu('查看(V)').children;
     menu.singleWhere((item) => item.title == '将图形更改为').children.last.onPressed!();
@@ -47,26 +48,26 @@ void main() {
     await d.tab(.performance);
     final monitor = d.model;
     await d.click(d.key('device-memory'));
-    expect(find.text('内存组成'), findsOne);
+    expect(DeskLabels.text('内存组成'), findsOne);
     await d.save('tasks-memory');
     await d.click(d.key('device-systemDisk'));
-    expect(find.text('磁盘传输速率'), findsOne);
+    expect(DeskLabels.text('磁盘传输速率'), findsOne);
     await d.save('tasks-disk');
     await d.click(d.key('device-dataDisk'));
-    expect(find.text('SATA SSD 512 GB'), findsOne);
+    expect(DeskLabels.text('SATA SSD 512 GB'), findsOne);
     await d.click(d.key('device-network'));
-    expect(find.text('吞吐量'), findsOne);
+    expect(DeskLabels.text('吞吐量'), findsOne);
     await d.save('tasks-network');
     d.session.prefs.setAirplane(true);
     await d.settle();
     expect(monitor.latest.received, 0);
-    expect(find.text('未连接'), findsWidgets);
+    expect(DeskLabels.text('未连接'), findsWidgets);
     await d.click(d.key('device-gpu'));
-    expect(find.text('Video Decode'), findsOne);
+    expect(DeskLabels.text('Video Decode'), findsOne);
     expect(monitor.history, hasLength(61));
     await d.save('tasks-gpu');
     await d.press(LogicalKeyboardKey.home);
-    expect(find.text('利用率'), findsOne);
+    expect(DeskLabels.text('利用率'), findsOne);
   });
 
   testWidgets('从不同设备进入资源详情按对应指标降序，不保留过时设备列', (t) async {
@@ -99,7 +100,7 @@ void main() {
     final tick = monitor.tick;
     await t.pump(const Duration(seconds: 5));
     expect(monitor.tick, tick);
-    expect(find.text('已暂停'), findsOne);
+    expect(DeskLabels.text('已暂停'), findsOne);
     await d.click(d.row(TaskGroup.apps));
     await d.press(LogicalKeyboardKey.f5);
     expect(monitor.tick, tick + 1);

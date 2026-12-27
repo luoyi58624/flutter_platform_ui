@@ -1,12 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/calendar.dart';
 import 'package:win_example/src/desktop/agenda.dart';
 import 'package:win_example/src/desktop/session.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -96,9 +96,9 @@ void main() {
     await hit('agenda-month');
     await hit('day-2026-12-31');
     await d.press(.arrowRight);
-    expect(find.text('2027年1月'), findsOne);
+    expect(DeskLabels.text('2027年1月'), findsOne);
     await d.press(.pageUp);
-    expect(find.text('2026年12月'), findsOne);
+    expect(DeskLabels.text('2026年12月'), findsOne);
     await hit('agenda-today');
     await hit('agenda-selection');
     expect(d.key('agenda-event-${a.id}'), findsOne);
@@ -113,9 +113,9 @@ void main() {
     await d.type('预约理发', enter: true);
     final item = book.on(today).single;
     expect(item.allDay, true);
-    expect(find.text('预约理发').hitTestable(), findsAtLeastNWidgets(1));
+    expect(DeskLabels.text('预约理发').hitTestable(), findsAtLeastNWidgets(1));
     await d.save('calendar-tray');
-    await d.click(find.text('预约理发').hitTestable().last);
+    await d.click(DeskLabels.text('预约理发').hitTestable().last);
     expect(s.panel.value, ShellPanel.none);
     expect(d.key('agenda-event-${item.id}'), findsOne);
     await hit('agenda-next');
@@ -126,10 +126,10 @@ void main() {
     s.prefs.update((p) => p.lockAgenda = true);
     s.screen.value = SessionScreen.locked;
     await d.settle();
-    expect(find.text('预约理发').hitTestable(), findsOne);
+    expect(DeskLabels.text('预约理发').hitTestable(), findsOne);
     s.prefs.update((p) => p.lockAgenda = false);
     await d.settle();
-    expect(find.text('预约理发').hitTestable(), findsNothing);
+    expect(DeskLabels.text('预约理发').hitTestable(), findsNothing);
   });
 
   testWidgets('窄屏高倍率仍能新建、搜索和打开导航，不挤出日程按钮', (t) async {
@@ -143,7 +143,7 @@ void main() {
     await d.press(.escape);
     await hit('agenda-search');
     await d.type('家庭');
-    expect(find.text('家庭会议'), findsOne);
+    expect(DeskLabels.text('家庭会议'), findsOne);
     await d.press(.escape);
   });
 }

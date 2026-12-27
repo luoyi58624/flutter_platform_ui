@@ -151,9 +151,11 @@ class _AddressState extends State<_Address> {
       );
     }
     final border = Color(owner.dark ? 0xff676767 : 0xffa0a0a0);
-    return Container(
-      height: height,
-      decoration: BoxDecoration(border: Border.all(color: border)),
+    return Div(
+      style: .new(
+        height: height,
+        border: .all(borderColor: border),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -190,8 +192,8 @@ class _AddressState extends State<_Address> {
             semanticLabel: '最近使用的位置',
             child: WinIcon(.down, size: 11, color: owner.muted),
           ),
-          ColoredBox(
-            color: border,
+          Div(
+            style: .new(bgColor: border),
             child: const SizedBox(width: 1, height: double.infinity),
           ),
           WinCommandButton(
@@ -272,9 +274,8 @@ class _AddressState extends State<_Address> {
                   },
                   suffix: model.searching
                       ? null
-                      : GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: search,
+                      : Div(
+                          event: .new(behavior: .opaque, onTap: (_) => search()),
                           child: WinIcon(.search, size: 14, color: owner.muted),
                         ),
                   style: Style(
