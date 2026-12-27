@@ -420,6 +420,12 @@ void main() {
     d.session.launch(.controls, page: 'rich');
     await d.settle();
     final field = t.state<WinRichEditBoxState>(find.byType(WinRichEditBox));
+    final sheet = t.getRect(find.byType(WinRichEditBox));
+    expect(sheet.height, greaterThanOrEqualTo(248));
+    await t.tapAt(sheet.bottomRight - const Offset(8, 8));
+    await d.settle();
+    expect(field.focused, isTrue);
+    expect(field.selection.extentOffset, field.text.length);
     final original = field.runs;
     await d.click(d.key('rich-select'));
     await d.press(.keyI, ctrl: true);

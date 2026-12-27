@@ -86,7 +86,7 @@ class const ControlSample(
       '万行多选与复选列表',
       ['WinListBox', 'WinListSource', 'WinScrollFrame'],
       ListSample(),
-      size: .new(648, 494),
+      size: .new(648, 500),
     ),
     .new(
       'levels',

@@ -54,16 +54,18 @@ class _RichSample extends State<RichSample> {
         height: 250,
         border: .all(borderColor: .new(ThemeModeProvider.isDark(context) ? 0xff666666 : 0xffadadad)),
       ),
-      child: WinRichEditBox(
-        key: _key,
-        focusNode: _focus,
-        value: _body,
-        initialRuns: const [
-          .new(0, 6, .new(bold: true, size: 23)),
-          .new(8, 16, .new(bold: true, color: .new(0xff1485d4))),
-        ],
-        style: const .new(padding: .all(14), fontSize: 16, lineHeight: 1.45),
-        onFormattingChanged: () => _revision.value++,
+      child: SizedBox.expand(
+        child: WinRichEditBox(
+          key: _key,
+          focusNode: _focus,
+          value: _body,
+          initialRuns: const [
+            .new(0, 6, .new(bold: true, size: 23)),
+            .new(8, 16, .new(bold: true, color: .new(0xff1485d4))),
+          ],
+          style: const .new(padding: .all(14), fontSize: 16, lineHeight: 1.45),
+          onFormattingChanged: () => _revision.value++,
+        ),
       ),
     ),
     builder: (context, _, document) {
