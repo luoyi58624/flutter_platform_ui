@@ -170,6 +170,49 @@ class _RepaintProbeRender extends _ProbeRender {
 }
 
 void main() {
+  testWidgets('平移窗口不再触碰已停放的保活行，释放和回访仍然有效', (tester) async {
+    final controller = _setup(tester);
+    final first = _Record();
+    final keep = ValueNotifier(true);
+    addTearDown(keep.dispose);
+    await tester.pumpWidget(
+      _page(controller, [
+        VirtualList.builder(
+          itemCount: 10000,
+          addAutomaticKeepAlives: false,
+          addSemanticIndexes: false,
+          addRepaintBoundaries: false,
+          itemBuilder: (_, index) => index == 0
+              ? ValueListenableBuilder(
+                  valueListenable: keep,
+                  builder: (_, value, child) => KeepAlive(keepAlive: value, child: child!),
+                  child: _ProbeItem(id: 0, record: first),
+                )
+              : const SizedBox(height: 40),
+        ),
+      ]),
+    );
+    controller.jumpTo(800);
+    await _settle(tester);
+    final work = first.work;
+    expect(first.state!.mounted, isTrue);
+    for (final offset in [840.0, 880.0, 920.0, 880.0, 840.0]) {
+      controller.jumpTo(offset);
+      await tester.pump();
+    }
+    expect(first.work, work);
+    controller.jumpTo(0);
+    await _settle(tester);
+    expect(first.mounts, 1);
+    expect(first.state!.mounted, isTrue);
+
+    controller.jumpTo(800);
+    await _settle(tester);
+    keep.value = false;
+    await _settle(tester);
+    expect(first.disposals, 1);
+  });
+
   testWidgets('自带重绘边界的离屏子项不会独立重画，滚回恢复绘制且不重新布局', (tester) async {
     final controller = _setup(tester);
     final records = List.generate(24, (_) => _Record());

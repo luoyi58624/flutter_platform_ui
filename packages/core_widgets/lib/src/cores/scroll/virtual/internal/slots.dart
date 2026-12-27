@@ -24,6 +24,9 @@ mixin SlotRegistry<S extends Slot> on RenderObjectElement implements VirtualSour
   RenderVirtualItems get renderObject => super.renderObject as RenderVirtualItems;
 
   @override
+  Iterable<S> get activeSlots => active.values;
+
+  @override
   RenderBox? childAt(int index) => active[index]?.box;
 
   // 与 LayoutBuilder 一致：帧外的请求推迟到下一帧开始，避免在空闲阶段改动布局脏标记。

@@ -159,16 +159,19 @@ class BuilderElement extends RenderObjectElement with SlotRegistry<Slot> {
   @override
   void endLayout(List<int> window, {bool sliding = false}) {
     List<Slot>? dropped;
-    kept.removeWhere((_, slot) {
-      if (_keepsAlive(slot)) return false;
-      (dropped ??= []).add(slot);
-      return true;
-    });
+    // 无论句柄释放还是 KeepAlive 父数据变更，都会单独请求布局，不走平移快路。
+    if (!sliding && kept.isNotEmpty) {
+      kept.removeWhere((_, slot) {
+        if (_keepsAlive(slot)) return false;
+        (dropped ??= []).add(slot);
+        return true;
+      });
+    }
     retireOutside(window, sliding, (slot) {
       slot.active = false;
       if (_keepsAlive(slot)) {
         renderObject.unbindSelectionItem(slot.box!);
-        kept[slot.index] = slot;
+        kept[slot.index] = slot..park();
       } else {
         (dropped ??= []).add(slot);
       }
@@ -176,9 +179,6 @@ class BuilderElement extends RenderObjectElement with SlotRegistry<Slot> {
     if (dropped case final retiring?) owner!.buildScope(this, () => retiring.forEach(discard));
     this.window = window;
   }
-
-  @override
-  Iterable<RenderBox> get parked => kept.values.map((slot) => slot.box!);
 
   @override
   void forgetChild(Element child) {

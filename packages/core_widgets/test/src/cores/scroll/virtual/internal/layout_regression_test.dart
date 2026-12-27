@@ -126,7 +126,66 @@ void main() {
     });
   }
 
+  testWidgets('瀑布流向前滑一行，只测量两列中新进窗口的卡片', (tester) async {
+    _size(tester);
+    final work = _LayoutWork();
+    final controller = ScrollDriver();
+    addTearDown(controller.dispose);
+    final items = VirtualMasonry.builder(
+      itemCount: 100000,
+      crossAxisCount: 2,
+      itemBuilder: (_, i) => SizedBox(key: ValueKey(i), height: 40),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll.virtual(
+          controller: controller,
+          scrollCacheExtent: .pixels(0),
+          segments: [_CountedItems(items, work)],
+        ),
+      ),
+    );
+    final before = work.measurements;
+    controller.jumpTo(40);
+    await tester.pump();
+    expect(tester.getTopLeft(find.byKey(const ValueKey(2))).dy, 0);
+    expect(tester.getBottomRight(find.byKey(const ValueKey(13))).dy, 240);
+    expect(work.measurements - before, 2);
+  });
+
   for (final kind in ['list', 'grid']) {
+    testWidgets('$kind 新行比首行矮时只补足尾部，不重复测量重叠区', (tester) async {
+      _size(tester);
+      final log = _LayoutWork();
+      final controller = ScrollDriver();
+      addTearDown(controller.dispose);
+      final columns = kind == 'list' ? 1 : 3;
+      Widget item(BuildContext context, int i) =>
+          SizedBox(key: ValueKey(i), height: i ~/ columns < 3 ? 80 : (i % columns + 1) * 12 / columns);
+
+      final items = columns == 1
+          ? VirtualList.builder(itemCount: 100000, itemBuilder: item)
+          : VirtualGrid.builder(crossAxisCount: columns, itemCount: 100000, itemBuilder: item);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: Scroll.virtual(
+            controller: controller,
+            scrollCacheExtent: .pixels(0),
+            segments: [_CountedItems(items, log)],
+          ),
+        ),
+      );
+      final measurements = log.measurements;
+      controller.jumpTo(72);
+      await tester.pump();
+      // 原来 3 行每行 80；上移 72 后刚好再补 6 行，每行最高 12。
+      expect(tester.getBottomRight(find.byKey(ValueKey(9 * columns - 1))).dy, 240);
+      expect(find.byKey(ValueKey(9 * columns)), findsNothing);
+      expect(log.measurements - measurements, 6 * columns);
+    });
+
     testWidgets('$kind 自然尺寸补测不会反复生成和扫描零高条目的完整前缀', (tester) async {
       _size(tester);
       final work = _LayoutWork();
