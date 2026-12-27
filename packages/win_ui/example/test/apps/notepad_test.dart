@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/document.dart';
@@ -51,6 +52,34 @@ void main() {
   }
 
   InputState editor() => d.t.state<InputState>(find.byType(WinTextEditor));
+
+  testWidgets('记事本选区右键使用中文编辑命令；Alt+F 接管后不叠两张菜单，退出回到原选区', (t) async {
+    await setup(t);
+    await d.type('hello world');
+    const selection = TextSelection(baseOffset: 0, extentOffset: 5);
+    final point = t.getTopLeft(find.byType(WinTextEditor)) + const Offset(20, 9);
+    final menu = find.byType(WinMenu);
+    editor().setSelection(selection);
+    await d.settle();
+    await t.tapAt(point, kind: .mouse, buttons: kSecondaryMouseButton);
+    await d.settle();
+    expect(t.widget<WinMenu>(menu).items.map((i) => i.title), ['剪切(T)', '复制(C)', '粘贴(P)', null, '全选(A)']);
+    await d.save('notepad-selection');
+    await d.press(.keyF, alt: true);
+    expect(menu, findsOneWidget);
+    expect(t.widget<WinMenu>(menu).items.first.title, '新建(N)');
+    await d.press(.escape);
+    await d.press(.escape);
+    expect(menu, findsNothing);
+    expect(editor().selection, selection);
+    expect(editor().focused, isTrue);
+    await t.tapAt(point, kind: .mouse, buttons: kSecondaryMouseButton);
+    await d.settle();
+    await d.press(.keyA);
+    expect(menu, findsNothing);
+    expect(editor().selection.textInside(editor().text), 'hello world');
+    expect(editor().focused, isTrue);
+  }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('从无标题创建 UTF-8 文档；另存为、撤销与标题星号、重命名和窗口关闭同步', (t) async {
     await setup(t);

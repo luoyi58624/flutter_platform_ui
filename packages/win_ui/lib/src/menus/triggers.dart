@@ -141,8 +141,31 @@ class _WinContextMenuState extends State<WinContextMenu> {
   }
 }
 
+/// 文档、表单和只读文字块共用 Win32 右键菜单。沿用本轮命令的权限、语言和失效检查，
+/// 不额外创建弹层或剪贴板监听；几何变化只重新定位，不重新生成命令。
+class WinSelectionStyle extends SelectionStyle {
+  const WinSelectionStyle();
+
+  @override
+  SelectionMenuBuilder get contextMenuBuilder => _contextMenu;
+
+  static Widget _contextMenu(BuildContext context, SelectionMenuState state) {
+    final menu = WinMenu(
+      items: [
+        for (final item in SelectionMenus.items(context, state)) ...[
+          if (item.shortcut == Shortcut.selectAll) const .divider(),
+          item,
+        ],
+      ],
+      onClose: state.close,
+    );
+    final panel = _WinCommandPanel(onDismiss: state.close, child: menu);
+    return SelectionMenuPositioned(state: state, builder: (_, _) => panel);
+  }
+}
+
 /// 仅在 Windows 下拉/右键面板打开时记录归还位置，不给每个触发器注册全局监听。
-class const _WinCommandPanel({required final Widget child}) extends StatefulWidget {
+class const _WinCommandPanel({required final Widget child, final VoidCallback? onDismiss}) extends StatefulWidget {
   static Widget wrap(BuildContext context, Widget? child) => _WinCommandPanel(child: child!);
 
   /// 组字阶段，菜单快捷键不能抢走输入连接。只在命中菜单键时读取持焦编辑器，
@@ -160,10 +183,18 @@ class const _WinCommandPanel({required final Widget child}) extends StatefulWidg
   static FocusNode? takeOver({bool dismiss = true}) {
     final focus = FocusManager.instance.primaryFocus;
     final context = focus?.context;
-    if (context == null || !context.mounted || Popup.maybeOf(context) == null) return focus;
+    if (context == null || !context.mounted) return focus;
     final panel = context.findAncestorStateOfType<_WinCommandPanelState>();
     if (panel == null) return focus;
-    if (dismiss) Popup.of(panel.context).close(immediate: true);
+    if (dismiss) {
+      // 选区面板挂在自己的 OverlayPortal 下，不能误关编辑器所在的弹窗。
+      final close = panel.widget.onDismiss;
+      if (close != null) {
+        close();
+      } else {
+        Popup.of(panel.context).close(immediate: true);
+      }
+    }
     return panel.previous;
   }
 

@@ -2,6 +2,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import 'menus/menu.dart' show WinSelectionStyle;
+
 /// 只关闭框内直接子视口的浮动条；滚动行中的编辑器仍按自己的样式工作。
 class FrameScope extends InheritedWidget {
   const FrameScope({super.key, required this.outer, required super.child});
@@ -69,6 +71,10 @@ class WinComponents extends Components {
   @override
   int get hashCode => Object.hash(runtimeType, win7, accent, accentTitleBar, caretStyle);
 
+  /// 右键编辑命令使用桌面面板。触摸菜单、选区手柄与放大镜仍由选区宿主决定。
+  @override
+  SelectionStyle get selectionStyle => const WinSelectionStyle();
+
   /// 经典列表使用独立的滚动框；普通滚动区域仍保留浮动条，不遮挡固定列。
   @override
   ScrollbarBuilder get scrollbarBuilder =>
@@ -90,6 +96,8 @@ class WinComponents extends Components {
       fontFamily: 'Segoe UI',
       fontFamilyFallback: fontFallback,
       fontSize: win7 ? 12 : 14,
+      // Win32 的选中文字使用系统高亮色和白字，独立于应用标题栏的个性化颜色。
+      onSelection: win7 ? null : const .new(bgColor: .new(0xff0078d7), color: .new(0xffffffff)),
       vars: {
         Tokens.bgColor: const Color(0xfff0f0f0),
         Tokens.cardColor: const Color(0xffffffff),
