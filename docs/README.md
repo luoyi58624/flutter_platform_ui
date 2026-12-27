@@ -1,6 +1,6 @@
 # Flutter Platform UI 文档
 
-[Material 2](docs/material2_ui/index.md) 和 [Windows](docs/win_ui/index.md) 的安装指南与组件示例，以及 [Div 视图](docs/div/index.md) 和 [EventEngin 事件引擎](docs/event/index.md) 的指南和 API 参考。VitePress 根目录在本包的 `docs/`，不是仓库里的 `docs/plans/`。
+[Material 2](docs/material2_ui/index.md) 和 [Windows](docs/win_ui/index.md) 的安装指南与组件示例，以及 [Div 视图](docs/div/index.md)、[EventEngin 事件引擎](docs/event/index.md) 和 [Scroll 滚动](docs/scroll/index.md) 的指南和 API 参考。VitePress 根目录在本包的 `docs/`，不是仓库里的 `docs/plans/`。
 
 ## 运行
 
@@ -29,10 +29,10 @@ npm --prefix docs run docs:dev
 
 ## 修改公开 API 时
 
-1. 改动 Div、Div 的 Style 或 EventEngin 相关声明时，给每个新增字段、方法和参数补上说明，包括默认行为、单位、可空语义和冲突条件。配置以使用它的模块为边界，不把其他组件的事件声明归入通用事件引擎。
+1. 改动 Div、Div 的 Style、EventEngin、Scroll 或 PageView 相关声明时，给每个新增字段、方法和参数补上说明，包括默认行为、单位、可空语义和冲突条件。配置以使用它的模块为边界，不把其他组件的事件声明归入通用事件引擎。
 2. 在 [tool/api.dart](tool/api.dart) 给新导出分配参考页。工具解析 `core_widgets` 的实际导出和声明来源，也读取生成的复制方法、枚举和扩展。优先维护源码 `///`；没有本地注释的 SDK 覆写和合成成员才在 [tool/notes.dart](tool/notes.dart) 中补充。参考页不展开 Dart/Flutter 自带的全部继承成员。
 3. 运行 `dart run tool/api.dart --write`，审阅差异并一并提交。新增参数不能只改签名；需要解释交互规则的，同时改对应的手写页面和示例。构建检查不会替你验证文字语义。
-4. 示例写在 [lib/examples](lib/examples)，在 [lib/preview.dart](lib/preview.dart) 通过 `@Preview` 标记无必填参数的入口，页面用 `flutter-preview` 加 Dart 源码引用。在 [test/widget_test.dart](test/widget_test.dart) 验证用户能实际操作。独立输入根只在独立应用入口初始化，不能在已有 binding 的预览中重新安装。
+4. 示例写在 [lib/examples](lib/examples)，在 [lib/preview.dart](lib/preview.dart) 通过 `@Preview` 标记无必填参数的入口，页面用 `flutter-preview` 加 Dart 源码引用。在 [test/widget_test.dart](test/widget_test.dart) 验证用户能实际操作。滚动示例的控制器和操作回归在 [test/scroll_test.dart](test/scroll_test.dart)。独立输入根只在独立应用入口初始化，不能在已有 binding 的预览中重新安装。
 5. 增删或重命名示例后执行 `dart run tool/api.dart --write`。Flutter 目录和网页共用 `@Preview`，不要手改 `lib/preview.g.dart`。在 `lib/main.dart` 启动目录即可，不要把多个示例写进应用入口。
 6. 模块、教程和参考页在 [catalog.ts](docs/.vitepress/catalog.ts) 按用途归类，不向顶栏追加模块。组件总览和侧栏共用目录，[API 索引](docs/api/types.data.mts) 自动读取参考页的类型锚点。
 

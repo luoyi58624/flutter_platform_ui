@@ -44,6 +44,19 @@ import 'examples/material2_ui/table.dart';
 import 'examples/material2_ui/tabs.dart';
 import 'examples/material2_ui/toolbar.dart';
 import 'examples/material2_ui/tree.dart';
+import 'examples/scroll/axes.dart';
+import 'examples/scroll/basic.dart';
+import 'examples/scroll/editor.dart';
+import 'examples/scroll/list.dart';
+import 'examples/scroll/mixed.dart';
+import 'examples/scroll/nested.dart';
+import 'examples/scroll/pages.dart';
+import 'examples/scroll/position.dart';
+import 'examples/scroll/recycle.dart';
+import 'examples/scroll/refresh.dart';
+import 'examples/scroll/single.dart';
+import 'examples/scroll/table.dart';
+import 'examples/scroll/tiles.dart';
 import 'examples/win_ui/appearance.dart';
 import 'examples/win_ui/appointment.dart';
 import 'examples/win_ui/buttons.dart';
@@ -167,6 +180,58 @@ Widget eventWheel() => const WheelExample();
 @Preview(name: '双指缩放与旋转', group: 'EventEngin', size: .new(640, 264))
 Widget eventScale() => const ScaleExample();
 
+/// 上下滚，左右滚。
+@Preview(name: '上下滚，左右滚', group: 'Scroll', size: .new(640, 288))
+Widget scrollBasic() => const ScrollBasic();
+
+/// 正文短时收缩，长时滚动。
+@Preview(name: '短文与长文', group: 'Scroll', size: .new(640, 296))
+Widget scrollSingle() => const ScrollSingle();
+
+/// 定位到开头和末尾。
+@Preview(name: '定位到开头和末尾', group: 'Scroll', size: .new(640, 286))
+Widget scrollPosition() => const ScrollPositionExample();
+
+/// 十万行，按行号跳转。
+@Preview(name: '十万行，按行号跳转', group: 'Scroll', size: .new(640, 348))
+Widget scrollList() => const ScrollList();
+
+/// 标题和高低不同的段落。
+@Preview(name: '标题和高低不同的段落', group: 'Scroll', size: .new(640, 304))
+Widget scrollMixed() => const ScrollMixed();
+
+/// 等高网格和瀑布流。
+@Preview(name: '等高网格和瀑布流', group: 'Scroll', size: .new(640, 348))
+Widget scrollTiles() => const ScrollTiles();
+
+/// 复用分组标题和普通行。
+@Preview(name: '复用分组标题和普通行', group: 'Scroll', size: .new(640, 294))
+Widget scrollRecycle() => const ScrollRecycle();
+
+/// 横看列，竖看行。
+@Preview(name: '横看列，竖看行', group: 'Scroll', size: .new(640, 352))
+Widget scrollAxes() => const ScrollAxes();
+
+/// 长行与自动换行。
+@Preview(name: '长行与自动换行', group: 'Scroll', size: .new(640, 354))
+Widget scrollEditor() => const ScrollEditor();
+
+/// 固定表头和第一列。
+@Preview(name: '固定表头和第一列', group: 'Scroll', size: .new(640, 338))
+Widget scrollTable() => const ScrollTable();
+
+/// 下拉刷新。
+@Preview(name: '下拉刷新', group: 'Scroll', size: .new(640, 308))
+Widget scrollRefresh() => const ScrollRefresh();
+
+/// 整页翻动。
+@Preview(name: '整页翻动', group: 'Scroll', size: .new(640, 282))
+Widget scrollPages() => const ScrollPages();
+
+/// 先收起标题，再滚动列表。
+@Preview(name: '先收起标题，再滚动列表', group: 'Scroll', size: .new(640, 306))
+Widget scrollNested() => const ScrollNested();
+
 /// 第一个 Material 2 按钮。
 @Preview(name: '第一个 Material 2 按钮', group: 'Material 2', size: .new(640, 184))
 Widget m2Start() => const M2StartExample();
@@ -261,7 +326,8 @@ Widget winSearch() => const WinStartExample(child: WinSearchExample());
 
 /// 日历与时间字段。
 @Preview(name: '日历与时间字段', group: 'Windows', size: .new(640, 554))
-Widget winAppointment() => const WinStartExample(child: WinAppointmentExample());
+Widget winAppointment() =>
+    const WinStartExample(child: WinAppointmentExample());
 
 /// 色板与自定义颜色。
 @Preview(name: '色板与自定义颜色', group: 'Windows', size: .new(640, 514))
