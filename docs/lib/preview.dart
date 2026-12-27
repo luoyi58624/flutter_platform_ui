@@ -10,6 +10,7 @@ import 'examples/div/disabled.dart';
 import 'examples/div/live.dart';
 import 'examples/div/overflow.dart';
 import 'examples/div/paint.dart';
+import 'examples/div/performance.dart';
 import 'examples/div/position.dart';
 import 'examples/div/progress.dart';
 import 'examples/div/spacing.dart';
@@ -77,6 +78,10 @@ Widget divProgress() => const ProgressExample();
 /// 对比绕中心和绕左边旋转。
 @Preview(name: '旋转票根', group: 'Div', size: Size(640, 196))
 Widget divTransform() => const TransformExample();
+
+/// 手动切换空占位和 100 行，对照 Flutter 与 Div 的挂载耗时。
+@Preview(name: '挂载性能：100 行', group: 'Div', size: Size(640, 420))
+Widget divPerformance() => const PerformanceExample();
 
 /// 预览使用现有 Flutter binding；外层 Div 只提供输入路径，点击由 RenderInputBox 接收。
 @Preview(name: '点击查看坐标', group: 'EventEngin', size: Size(640, 148))

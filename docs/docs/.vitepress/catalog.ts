@@ -10,6 +10,7 @@ export const catalog = [
         topics: [
           { text: '点击与状态', link: '/div/interaction' },
           { text: '外观与动画', link: '/div/usage' },
+          { text: '挂载性能：100 行', link: '/div/performance' },
         ],
         api: [
           { text: 'Div API', link: '/div/api' },
