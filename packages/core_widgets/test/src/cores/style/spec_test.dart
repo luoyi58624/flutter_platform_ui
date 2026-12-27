@@ -178,6 +178,47 @@ void main() {
     expect(resolve(style).inheritedVars, isNot(same(previous)));
   });
 
+  test('同一静态声明跨 100 个非默认父级复用本地盒，不能复用父级文字和变量', () {
+    final style = Style(width: '50%', height: 8, bgColor: ink, fontSize: 12, maxLines: 1);
+    final boxes = Set<ResolvedBox>.identity();
+    final lengths = Set<Dimension>.identity();
+    for (var i = 0; i < 100; i++) {
+      final parent = ResolvedStyle(
+        textStyle: .new(color: i.isEven ? ink : other),
+        inheritedBox: .new(iconSize: i.toDouble()),
+        inheritedVars: InheritedVars({#index: i}),
+      );
+      final result = resolve(style, parent: parent);
+      expect(result.currentColor, parent.currentColor);
+      expect(result.textStyle.fontSize, 12);
+      expect(result.maxLines, 1);
+      expect(result.inheritedBox, same(parent.inheritedBox));
+      expect(result.inheritedVars, same(parent.inheritedVars));
+      boxes.add(result.box);
+      lengths.add(result.box.width!);
+      lengths.add(result.box.height!);
+    }
+    expect(boxes.length, 1);
+    expect(lengths.length, 2);
+    final root = resolve(style);
+    expect(root.box, same(boxes.single));
+    expect(root.inheritedVars, same(InheritedVars.empty));
+    expect(root.box.width?.percentPart, 50);
+    expect(resolve(style), same(root));
+  });
+
+  test('缓存过的基础声明作为变体，只覆盖它声明的字段，auto 仍能撤销宽度', () {
+    final hover = Style(width: 'auto', bgColor: ink);
+    final base = Style(width: 25, height: 16, onHover: hover);
+    expect(resolve(hover).box.width, isNull);
+    final result = resolve(base, active: true);
+    expect(result.box.width, isNull);
+    expect(result.box.height?.pxPart, 16);
+    expect(result.box.bgColor, ink);
+    expect(resolve(base).box.width?.pxPart, 25);
+    expect(resolve(hover).box.height, isNull);
+  });
+
   test('有状态和局部变量不复用默认结果，选区跟着条件独立变化', () {
     const style = Style(
       height: 8,

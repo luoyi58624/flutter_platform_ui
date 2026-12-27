@@ -19,11 +19,12 @@ class ResolvedStyleBuilder {
           identical(parent.inheritedBox, InheritedBox.initial) &&
           identical(parent.inheritedVars, InheritedVars.empty));
 
-  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local})
+  /// [localBox] 只来自当前节点自己的静态声明，不从父快照复制。
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local, ResolvedBox? localBox})
     : _textStyle = parent?.textStyle ?? ResolvedStyle.initialTextStyle,
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
-      _baseBox = ResolvedBox.initial,
+      _baseBox = localBox ?? ResolvedBox.initial,
       _inheritedVars = parent?.inheritedVars ?? InheritedVars.empty;
 
   /// 创建空白根。

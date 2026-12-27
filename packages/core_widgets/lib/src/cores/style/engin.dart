@@ -225,11 +225,12 @@ final class StyleEngin {
       selectionBackgroundColor: selection?.bgColor,
     );
     // 空声明也要完成首次提交，但不需要为每个节点构建一份默认快照。
-    final cacheable = defaults && plain && style != null && style.vars == null;
-    if (cacheable && local == null && spec!.declarations.isEmpty) return spec._defaults = .initial;
-    final builder = ResolvedStyleBuilder.fromParent(parent, local: local);
+    final cacheable = plain && style != null && style.vars == null;
+    if (defaults && cacheable && local == null && spec!.declarations.isEmpty) return spec._defaults = .initial;
+    final box = spec?._staticBox;
+    final builder = ResolvedStyleBuilder.fromParent(parent, local: local, localBox: box);
     if (style != null) {
-      spec!._apply(style, builder);
+      spec!._apply(style, builder, skipBox: box != null);
       if (!plain) {
         for (final variant in StyleVariants.activeVariantsOf(style, state)) {
           StyleSpec.of(variant)._apply(variant, builder);
@@ -238,7 +239,10 @@ final class StyleEngin {
     }
     if (previousVars != null) builder.stabilizeVars(previousVars);
     final value = builder.build();
-    if (cacheable) spec!._defaults = value;
+    if (cacheable) {
+      spec!._staticBox ??= value.box;
+      if (defaults) spec._defaults = value;
+    }
     return value;
   }
 

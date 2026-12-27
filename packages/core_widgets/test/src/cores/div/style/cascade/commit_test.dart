@@ -1,6 +1,5 @@
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/src/cores/style/bit_mask.dart';
-import 'package:core_widgets/style.dart' show ResolvedStyle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

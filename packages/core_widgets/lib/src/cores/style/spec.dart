@@ -28,10 +28,15 @@ final class StyleSpec {
   // 只存从默认继承输入算出的纯声明结果。跟随声明身份回收，没有最近父级或宿主槽。
   ResolvedStyle? _defaults;
 
+  // 本地盒不继承任何父值。同一静态声明在不同父级下也只解析一次尺寸和装饰。
+  ResolvedBox? _staticBox;
+
   /// 基础层和变体使用同一份稀疏写入逻辑。
-  void _apply(Style layer, ResolvedStyleBuilder builder) {
+  /// 只有基础层可整组复用；变体必须保留更低层未被覆盖的字段。
+  void _apply(Style layer, ResolvedStyleBuilder builder, {bool skipBox = false}) {
     builder.mergeVars(layer.vars);
     for (final (field, value) in declarations) {
+      if (skipBox && field.isBoxField) break;
       field.write(builder, value);
     }
   }

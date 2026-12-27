@@ -131,6 +131,9 @@ abstract final class FieldLerp {
 /// 字段本身就是规则的入口。读写、插值使用穷尽匹配，继承与刷新属性随枚举值声明。
 /// 直接访问声明和结果，不在首挂创建三组映射、索引表和每个字段的读写闭包。
 extension FieldSpecs on TransitionField {
+  /// 局部盒是字段表的最后一组，重用静态盒时可在这一组开头停止写入。
+  bool get isBoxField => index >= TransitionField.width.index;
+
   /// 读取原始声明，null 不参与覆盖，'auto' 仍然是一项声明。
   Object? declaration(Style s) => switch (this) {
     .color => s.color,
@@ -373,7 +376,7 @@ final FieldMask textGroupMask = FieldSpecs._maskWhere((f) => f.index < Transitio
 final FieldMask inheritedBoxGroupMask = FieldSpecs._maskWhere(
   (f) => f.index >= TransitionField.direction.index && f.index < TransitionField.width.index,
 );
-final FieldMask boxGroupMask = FieldSpecs._maskWhere((f) => f.index >= TransitionField.width.index);
+final FieldMask boxGroupMask = FieldSpecs._maskWhere((f) => f.isBoxField);
 
 /// 所有继承字段（`TransitionField.isInherited = true`）的位图。
 final FieldMask inheritedFieldsMask = FieldSpecs._maskWhere((s) => s.isInherited);
