@@ -1,0 +1,19 @@
+name: win_ui
+description: Windows 7 and Windows 10 controls and menus built on core_widgets.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  core_widgets:
+    path: ../core_widgets
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

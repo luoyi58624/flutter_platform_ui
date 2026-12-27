@@ -1,0 +1,58 @@
+# win_ui
+
+以同一套公开控件切换 Windows 10 平面风格和 Windows 7 Aero 风格。**这是外观预设，不是系统检测，也不意味着 Flutter 支持在 Windows 7 上运行。**
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:win_ui/win_ui.dart';
+
+Widget windowContent(bool useAero, Widget child) => ComponentProvider(
+  components: WinComponents(win7: useAero), // 默认为 false
+  child: child,
+);
+```
+
+含弹层时，建议将预设放在 `WidgetsApp.builder`、Navigator 上方。明暗主题由外层 `ThemeModeProvider` 独立提供。改变预设不需要重建 Navigator，也不需要给输入框换 key。
+
+| 入口 | 用途 |
+| --- | --- |
+| `WinMenuBar` | 窗口菜单栏。Alt 或 F10 进入，Alt+F 定位“文件(F)”，方向键在层级间移动，Esc 逐级返回。一个窗口一般只保留一条启用 `globalShortcuts` 的主菜单栏。 |
+| `WinMenu` | 内嵌命令面板。支持选中、禁用、分组、分隔线、图标列、快捷键与多级子菜单。 |
+| `WinPopupMenu` | 从按钮旁展开。用 `items` 声明静态菜单，或用 `getItems` 在打开时读取最新选择，空列表不弹出。 |
+| `WinContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
+| 常规控件 | WinButton、WinInput、WinInput.textarea、WinCheckbox、WinRadio、WinSwitch、WinListItem。 |
+| 命令 | `WinCommandButton` 提供平面工具栏按钮。无回调即禁用；纯图标可提供 `tooltip` 和读屏标签。`WinTooltip` 可单独用于其他目标。 |
+| 工作区 | `WinWindowHost`、`WinWindowManager` 管理应用内窗口。`WinWindowThumbnail` 从现有图层生成预览，避免二次构建客户区。 |
+| 桌面外壳 | `WinTaskbar`、`WinTaskButton`、`WinFlyoutSurface`、`WinQuickAction` 与 `WinTileGrid`。 |
+| 文件与数据 | `WinTree`、`WinDetailsView`、`WinDetailsHeader`、`WinBreadcrumb`、`WinSplitView`、`WinSelectionItem`、`WinHistoryChart`。 |
+| 窗口命令 | `WinDialog` 和 `WinPropertySheet` 提供确认、输入和多页属性窗口；`WinTabs` 与 `WinDocumentTabs` 区分属性页和文档页。 |
+
+### 在工作区内开窗
+
+在 State 中保留一个 `WinWindowManager`，把 `WinWindowHost(manager: manager)` 放进有界容器；在 State.dispose 中释放管理器。随时可从按钮或命令回调里开窗：
+
+```dart
+WinWindow openNotes(WinWindowManager manager) => manager.open(
+  id: 'notes',
+  title: '记事本',
+  size: const Size(720, 480),
+  child: const WinInput.textarea(placeholder: '键入笔记'),
+);
+```
+
+重复打开同一 id 会唤回窗口。要创建多个实例，给每个实例不同的 id。窗口内容通过 `WinWindow.of(context)` 更新标题或切换状态。任务栏监听 `manager.windows`，无需维护第二份顺序表。最小化只隐藏窗口，不重建表单；关闭会卸载客户区。宿主不创建操作系统窗口，也不会接管原生进程。
+
+```dart
+Widget fileRow(String name, VoidCallback remove) => WinContextMenu(
+  items: [
+    MenuItem(title: '删除', onPressed: remove),
+    const MenuItem.divider(),
+    const MenuItem(title: '共享', disabled: true),
+  ],
+  child: WinListItem(title: name, onTap: (_) {}),
+);
+```
+
+菜单的 `Shortcut` 在菜单持焦时生效，不会在整个窗口抢走输入框的复制、撤销等命令。Web 需要自定义右键菜单时，由宿主明确关闭浏览器菜单；本库不修改全局设置。
+
+[菜单回归](test/menus/menu_test.dart) · [控件回归](test/controls/controls_test.dart)

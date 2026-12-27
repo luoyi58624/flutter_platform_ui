@@ -1,0 +1,159 @@
+import 'package:core_widgets/cores.dart' as core show Div;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:win_ui/win_ui.dart';
+
+void main() {
+  Widget stage(Widget child, {double width = 310, double height = 240}) => WidgetsApp(
+    color: const Color(0xff0078d4),
+    debugShowCheckedModeBanner: false,
+    builder: (context, _) => ThemeModeProvider(
+      data: const ThemeModeData(brightness: .light),
+      child: ComponentProvider(
+        components: const WinComponents(),
+        child: Center(
+          child: SizedBox(width: width, height: height, child: child),
+        ),
+      ),
+    ),
+  );
+
+  Finder step(String direction) =>
+      find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '向$direction滚动');
+  Finder value(String text) => find.byWidgetPredicate((w) => w is core.Div && w.child == text);
+  Future<void> tap(WidgetTester t, String direction) async {
+    await t.tapAt(t.getCenter(step(direction)), kind: PointerDeviceKind.mouse);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  }
+
+  testWidgets('两个方向的常驻轨道避开表头和底行，箭头与拖动命中真实表格', (t) async {
+    final table = TableController(
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 100; i++) {'id': i, 'title': '标题$i', 'date': '明天$i'},
+      ],
+      columns: const [
+        TableColumn(key: 'name', prop: 'title', title: '名称', width: 300),
+        TableColumn(key: 'date', prop: 'date', title: '时间', width: 200),
+      ],
+    );
+    addTearDown(table.dispose);
+    await t.pumpWidget(stage(WinDetailsView(controller: table)));
+    await t.pumpAndSettle();
+    for (final name in ['上', '下', '左', '右']) {
+      expect(step(name), findsOne, reason: name);
+    }
+    final rect = t.getRect(find.byType(WinScrollFrame));
+    expect(t.getRect(step('上')), Rect.fromLTWH(rect.right - 17, rect.top + 30, 17, 17));
+    expect(t.getRect(step('右')), Rect.fromLTWH(rect.right - 34, rect.bottom - 17, 17, 17));
+    final first = t.getCenter(value('标题0'));
+    await tap(t, '右');
+    expect(first.dx - t.getCenter(value('标题0')).dx, closeTo(40, .5));
+    await tap(t, '下');
+    expect(value('标题0'), findsNothing);
+    expect(t.getCenter(value('标题1')).dy, closeTo(first.dy, .5));
+    await tap(t, '上');
+    await tap(t, '左');
+    expect(t.getCenter(value('标题0')), first);
+
+    final v = t.getCenter(step('上')) + const Offset(0, 15);
+    final drag = await t.startGesture(v, kind: PointerDeviceKind.mouse);
+    await drag.moveBy(const Offset(0, 320));
+    await t.pump();
+    await drag.up();
+    await t.pumpAndSettle();
+    expect(value('标题99'), findsOne);
+    expect(t.getBottomLeft(value('标题99')).dy, lessThanOrEqualTo(rect.bottom - 17));
+    expect(value('标题0'), findsNothing);
+
+    table.data = [
+      {'id': 1, 'title': '少量'},
+    ];
+    await t.pumpAndSettle();
+    expect(step('上'), findsNothing);
+    expect(step('右'), findsOne);
+    table.setColumnWidth('name', 88);
+    await t.pumpAndSettle();
+    expect(step('右'), findsNothing);
+    expect(value('少量'), findsOne);
+  });
+
+  testWidgets('滚动框不创建多余的滚动位置，长按连发、换向、轨道翻页与取消', (t) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    Widget frame(bool reverse, {int count = 60}) => stage(
+      WinScrollFrame(
+        child: ListView.builder(
+          reverse: reverse,
+          controller: controller,
+          itemExtent: 24,
+          itemCount: count,
+          itemBuilder: (_, i) => Text('行$i'),
+        ),
+      ),
+    );
+    await t.pumpWidget(frame(false));
+    await t.pumpAndSettle();
+    expect(controller.positions, hasLength(1));
+    expect(step('左'), findsNothing);
+    final down = t.getCenter(step('下'));
+    final hold = await t.startGesture(down, kind: PointerDeviceKind.mouse);
+    await t.pump(const Duration(milliseconds: 520));
+    expect(controller.offset, greaterThan(24));
+    await hold.cancel();
+    await t.pumpAndSettle();
+    final stop = controller.offset;
+    await t.pump(const Duration(milliseconds: 350));
+    expect(controller.offset, stop);
+    await t.tapAt(down - const Offset(0, 22), kind: PointerDeviceKind.mouse);
+    await t.pumpAndSettle();
+    expect(controller.offset, greaterThan(stop + 100));
+    await t.pumpWidget(frame(true));
+    await t.pumpAndSettle();
+    final current = controller.offset;
+    await tap(t, '上');
+    expect(controller.offset, current + 24);
+    await t.pumpWidget(frame(true, count: 2));
+    await t.pumpAndSettle();
+    expect(step('下'), findsNothing);
+    await t.pumpWidget(frame(false));
+    await t.pumpAndSettle();
+    expect(step('上'), findsOne);
+    await t.pumpWidget(stage(const WinScrollFrame(child: SizedBox.expand())));
+    await t.pumpAndSettle();
+    expect(step('上'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('窄视口来回改变大小，边界上的横纵条不互相撑出，内层滚动不抢外层', (t) async {
+    final table = TableController(
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 10; i++) {'id': i, 'name': '条目$i'},
+      ],
+      columns: const [TableColumn(key: 'name', prop: 'name', title: '名称', width: 306)],
+    );
+    addTearDown(table.dispose);
+    for (final size in [238.0, 250.0, 200.0, 270.0]) {
+      await t.pumpWidget(stage(WinDetailsView(controller: table), height: size));
+      await t.pumpAndSettle();
+      expect(step('上'), size < 250 ? findsOne : findsNothing);
+      expect(step('右'), size < 250 ? findsOne : findsNothing);
+    }
+    await t.pumpWidget(
+      stage(
+        WinScrollFrame(
+          child: ListView(
+            children: [
+              SizedBox(height: 120, child: ListView.builder(itemCount: 100, itemBuilder: (_, i) => Text('内层$i'))),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(step('上'), findsNothing);
+  });
+}
