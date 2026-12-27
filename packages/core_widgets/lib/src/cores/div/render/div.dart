@@ -69,7 +69,7 @@ final class CascadeBridgeChanges extends ChangeNotifier {
 
 class _DivParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// Div 的渲染对象 —— 盒模型 + 样式 cascade + 事件。
+/// Div 的盒布局和绘制。使用 [RenderDiv.resolved] 独立渲染，或使用 [RenderDiv.new] 组合声明与事件。
 class RenderDiv extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
@@ -78,14 +78,8 @@ class RenderDiv extends RenderBox
         OverflowHitBounds
     implements InheritableNode, MouseTrackerAnnotation, EventHost, EventFocusHost, EventInputHost {
   /// 创建供**自定义 RenderObject 宿主**直接持有的节点（render 层正门）。
-  RenderDiv({
-    Style? style,
-    Event? event,
-    this._semantics,
-    Object? child,
-    bool disabled = false,
-    bool selected = false,
-  }) {
+  RenderDiv({Style? style, Event? event, this._semantics, Object? child, bool disabled = false, bool selected = false})
+    : _fixed = false {
     _style = style;
     // 构造期写入调用方控制的状态，首次级联就能命中对应变体。
     if (disabled) _stateSet(DivState.disabled, true);
@@ -98,6 +92,39 @@ class RenderDiv extends RenderBox
     }
     // 首次级联留到 attach：届时父级样式与环境状态位已就绪，只需算一次。
     if (child != null) updateContent(child);
+  }
+
+  /// 独立渲染宿主。构造后立即可读 [committedResolvedStyle]，后续只接收 [applyStyle]。
+  ///
+  /// 不查找样式父级，不解析声明，不接入事件或动画。调用方负责提供每一帧的样式和环境变化。
+  /// [child] 可传字符串、纯文本混排等自绘载荷；Widget 和 WidgetSpan 请交给 Div。
+  /// 手动管理的 RenderBox 子树使用 [add] 与 [remove]，不能当作内容载荷传入。
+  RenderDiv.resolved(ResolvedStyle value, {this._semantics, Object? child}) : _fixed = true {
+    updateContent(child);
+    applyStyle(value);
+  }
+
+  final bool _fixed;
+
+  /// 提交已决定的当前帧。差异由渲染对象计算，离树时也能更新；不会自动插值。
+  ///
+  /// 输入模式在构造时确定，混用声明与快照或向已销毁的节点写值会抛出 [StateError]。
+  void applyStyle(ResolvedStyle value) {
+    _checkAlive();
+    if (!_fixed) throw StateError('只有 RenderDiv.resolved 可以调用 applyStyle。');
+    if (_committed == value) return;
+    _targetResolved = value;
+    _commitResolved(value, null);
+  }
+
+  void _checkAlive() {
+    if (_isDisposing) throw StateError('RenderDiv 已销毁。');
+  }
+
+  /// 入口在写入任何字段前检查，不能只依赖调试模式下的断言。
+  void _checkComposed() {
+    _checkAlive();
+    if (_fixed) throw StateError('RenderDiv.resolved 只接收已计算的样式，请使用 applyStyle。');
   }
 
   // 级联快照与副作用由宿主持有，避免每个节点分配只作转发的 Engine/Host。
@@ -123,6 +150,7 @@ class RenderDiv extends RenderBox
   /// 绑定逻辑样式祖先；仅跨渲染树的节点登记额外继承关系。
   @internal
   void setStyleParent(RenderDiv? value) {
+    _checkComposed();
     if (identical(_styleParent, value)) return;
     _styleParent?._styleChildren?.remove(this);
     _styleParent = value;
@@ -180,7 +208,10 @@ class RenderDiv extends RenderBox
 
   /// 绑定所属 Element，创建渲染对象时调用一次。
   @internal
-  void bindElementHost(RenderElementHost host) => _host = host;
+  void bindElementHost(RenderElementHost host) {
+    _checkComposed();
+    _host = host;
+  }
 
   /// 获取当前节点实际持有的焦点。菜单可据此恢复焦点，无需访问内部事件宿主。
   FocusNode? get eventFocusNode => _host?.eventFocus?.node;
@@ -197,6 +228,7 @@ class RenderDiv extends RenderBox
   /// 换父后重新寻找环境，摘树期间立即静音现有时钟。
   @internal
   void refreshTickerMode({bool active = true}) {
+    _checkComposed();
     _tickerModeActive = active;
     if (active && _tickerModeNotifier != null) _subscribeTickerMode();
     _updateTickerMode();
@@ -299,6 +331,7 @@ class RenderDiv extends RenderBox
   /// 仅更新盒装饰的单位换算，不触发样式级联或布局。
   @internal
   void syncDecorationPixelRatio(double? ratio) {
+    _checkComposed();
     final scale = ratio == null ? null : 1 / ratio;
     if (_paintControllerOrNull?._physicalPixel == scale) return;
     _paintController._physicalPixel = scale;
@@ -315,15 +348,22 @@ class RenderDiv extends RenderBox
 
   /// 更新独立内容载荷，结构切换前由 Element 撤下旧子树。
   void updateContent(Object? payload) {
+    _checkAlive();
+    if (_fixed) {
+      DivContent.validateManual(payload, _semantics);
+      if (payload != null && firstChild != null) throw StateError('请先用 remove 移除已有的 RenderBox。');
+    }
     final current = _content;
     if (current != null && payload != null && DivContent.canUpdate(current, payload)) {
       current.setPayload(payload);
       return;
     }
     if (current == null && payload == null) return;
-    _content = null;
+    // 新载荷可能含非法占位。校验通过、内容就绪后再释放旧模块。
+    final next = DivContent.create(this, payload);
     current?.dispose();
-    if (payload != null) _content = DivContent.create(this, payload);
+    _content = next;
+    if (_host == null && attached) next?.attach();
     if (current != null || _committedResolved.box.opacity != null) markNeedsCompositingBitsUpdate();
     markNeedsLayout();
     markNeedsSemanticsUpdate();
@@ -436,6 +476,7 @@ class RenderDiv extends RenderBox
     required int environmentStates,
     required ThemeModeData? themeSwitch,
   }) {
+    _checkComposed();
     if (themeSwitch != null) _markThemeTransition(themeSwitch);
     final selectedChanged = _stateHas(DivState.selected) != selected;
     final disabledChanged = this.disabled != disabled;
@@ -475,6 +516,7 @@ class RenderDiv extends RenderBox
   /// 样式推送通道（element updateRenderObject / 宿主共用）：identical 早退，
   /// 变更进 cascade diff，命中 transitions 的字段走补间。
   set style(Style? value) {
+    _checkComposed();
     if (identical(_style, value)) return;
     _explicitInheritedMaskCache = null;
     if (_style == value) {
@@ -536,6 +578,7 @@ class RenderDiv extends RenderBox
   /// 构造函数期做的三件事）。挂 hook 必须在 add/removeListener 之前——hook 就
   /// 是 add/remove 到"从无到有 / 从有到无"临界点触发；不挂就漏 dispatcher 联动。
   DivStateSource _ensureStateSource() {
+    _checkComposed();
     final existing = _stateSource;
     if (existing != null) return existing;
     assert(() {
@@ -560,6 +603,7 @@ class RenderDiv extends RenderBox
   /// 事件配置推送（element / 宿主共用）：非 null 懒建 dispatcher 并绑定；
   /// 置 null 后由内部焦点宿主按需回收派发器。
   set event(Event? value) {
+    _checkComposed();
     final current = _eventDispatcher?.event;
     if (identical(current, value)) return;
     if (value == null) {
@@ -583,6 +627,8 @@ class RenderDiv extends RenderBox
 
   /// 语义配置推送，变更标 semantics 脏。
   set semantics(Semantics? value) {
+    _checkAlive();
+    if (_fixed) DivContent.validateManual(_content?.payload, value);
     if (_semantics == value) return;
     _semantics = value;
     markNeedsSemanticsUpdate();
@@ -590,6 +636,7 @@ class RenderDiv extends RenderBox
 
   /// lazy 构造 dispatcher 并把 pointer 状态桥到样式状态。
   EventEngin _ensureEventDispatcher() {
+    _checkComposed();
     final existing = _eventDispatcher;
     if (existing != null) return existing;
     final d = EventEngin(this, null);
@@ -698,6 +745,7 @@ class RenderDiv extends RenderBox
 
   /// 同步焦点语义配置。
   void setFocusSemantics({required bool includeSemantics, required bool focusable, bool focused = false}) {
+    _checkComposed();
     final focusedForSemantics = focusable && focused;
     if (_includeFocusSemantics == includeSemantics &&
         _focusableForSemantics == focusable &&
@@ -772,6 +820,7 @@ class RenderDiv extends RenderBox
   void setTap(bool v) => _setVisualState(DivState.pressed, v);
 
   void _setVisualState(DivState state, bool value) {
+    _checkComposed();
     if (_stateHas(state) == value) return;
     // 在发布前保存入口，监听者同步命中查询也能避免 hover 位移抖动。
     if (state == DivState.hovered) _hoverEntryBounds = value ? _boxRect : null;
@@ -791,6 +840,7 @@ class RenderDiv extends RenderBox
   /// 挂载前只记录状态位，首次级联在 attach 时完成。
   @internal
   void syncEnvironmentStates(int states) {
+    _checkComposed();
     assert((states & ~StyleVariants.environmentMask) == 0);
     final changed = (_stateBits & StyleVariants.environmentMask) ^ states;
     if (changed == 0) return;
@@ -826,6 +876,7 @@ class RenderDiv extends RenderBox
     Offset? localPosition,
     bool focusVisible = false,
   }) {
+    _checkComposed();
     final visible = v && focusVisible;
     final stateChanged = _stateHas(DivState.focused) != v;
     final visibleChanged = _stateHas(DivState.focusVisible) != visible;
@@ -866,6 +917,7 @@ class RenderDiv extends RenderBox
 
   /// 同步禁用状态，同时结束子树输入并刷新禁用样式。
   set disabled(bool value) {
+    _checkComposed();
     if (_stateHas(DivState.disabled) == value) return;
     _stateSet(DivState.disabled, value);
     // 禁用同时结束按压与瞬时状态，解除后不能恢复旧 hover/tap。
@@ -991,7 +1043,10 @@ class RenderDiv extends RenderBox
       final oldVars = oldCommitted.inheritedVars;
       _syncCompositedOpacity(oldCommitted, value);
       // cursor 只继承、不改变像素；静止鼠标仍需在下一帧读取新的样式光标。
-      if (oldInheritedBox.cursor != value.inheritedBox.cursor) owner?.requestVisualUpdate();
+      if (oldInheritedBox.cursor != value.inheritedBox.cursor ||
+          oldInheritedBox.pointerEvents != value.inheritedBox.pointerEvents) {
+        owner?.requestVisualUpdate();
+      }
       notifyBridge = _cascadeBridgeChanges != null && oldCommitted.inheritedValuesDiffer(value);
       if (!identical(oldCommitted.textStyle, value.textStyle) ||
           oldCommitted.textOptions != value.textOptions ||
@@ -1057,7 +1112,10 @@ class RenderDiv extends RenderBox
   // --- InheritableNode -----------------------------------------------------
 
   @override
-  ResolvedStyle get committedResolvedStyle => _committedResolved;
+  ResolvedStyle get committedResolvedStyle {
+    _checkAlive();
+    return _committedResolved;
+  }
 
   TextStyle get _buildTextStyle => _committedResolved.effectiveTextStyle();
 
@@ -1101,7 +1159,7 @@ class RenderDiv extends RenderBox
   /// 一次接收父级本帧的所有变化。遮挡只剪掉计算，不能丢掉最新父快照。
   @override
   InheritedDelta? reresolveFromInheritance(InheritedDelta change) {
-    if (!attached || _isDisposing) return null;
+    if (_fixed || !attached || _isDisposing) return null;
     _parentResolved = change.source.committedResolvedStyle;
     assert(!change.vars || ++BenchmarkProbe.varHostVisits > 0);
     final fields = change.fields.isEmpty ? FieldMask.empty : FieldMask.andNot(change.fields, explicitlySetMask);
@@ -1126,6 +1184,15 @@ class RenderDiv extends RenderBox
   }
 
   // --- Single child --------------------------------------------------------
+
+  @override
+  void insert(RenderBox child, {RenderBox? after}) {
+    _checkAlive();
+    if (_fixed && (_content != null || firstChild != null)) {
+      throw StateError('RenderDiv.resolved 只能持有一份自绘载荷或一个 RenderBox 子树。');
+    }
+    super.insert(child, after: after);
+  }
 
   @override
   void setupParentData(RenderObject child) {
@@ -1257,7 +1324,9 @@ class RenderDiv extends RenderBox
   }
 
   void _applyLayoutReference(double? width, double? height, {bool notify = true}) {
-    if (_setLayoutReference(width, height) && notify) _markSubtreeNeedsLayoutForReference();
+    if (!_setLayoutReference(width, height) || !notify) return;
+    // 叶子仍要记住参照，后续可能插入子树；没有消费者时不进入布局回调。
+    if (firstChild != null || runtimeType != RenderDiv) _markSubtreeNeedsLayoutForReference();
   }
 
   @override
@@ -1808,13 +1877,13 @@ class RenderDiv extends RenderBox
   PointerExitEventListener? get onExit => _hasUserPointerExit || _tracksHover ? _handlePointerBoundary : null;
 
   void _handlePointerBoundary(PointerEvent event) {
-    if (disabled) return;
+    if (_isDisposing || disabled) return;
     if (event is PointerEnterEvent && _hasUserPointerEnter) {
       _eventDispatcher!.handlePointerEnter(event);
     } else if (event is PointerExitEvent && _hasUserPointerExit) {
       _eventDispatcher!.handlePointerExit(event);
     }
-    if (_tracksHover) setHover(event is PointerEnterEvent);
+    if (!_isDisposing && _tracksHover) setHover(event is PointerEnterEvent);
   }
 
   @override
@@ -1833,7 +1902,9 @@ class RenderDiv extends RenderBox
     final boundary = runtimeType == RenderDiv
         ? _hasUserPointerEnter || _hasUserPointerExit || _tracksHover
         : onEnter != null || onExit != null;
-    return boundary || (disabled || event?.cursor != null) && !ScrollCursorFreeze.contains(this);
+    return boundary ||
+        (disabled || _committedResolved.inheritedBox.cursor != null || event?.cursor != null) &&
+            !ScrollCursorFreeze.contains(this);
   }
 
   /// 容器捕获可见盒；外边距用于排布，不能扩大该区域的语义窗口。
@@ -1894,8 +1965,14 @@ class RenderDiv extends RenderBox
 
   @override
   void attach(PipelineOwner owner) {
-    final firstAttach = _isFirstAttach;
+    _checkAlive();
     super.attach(owner);
+    if (_fixed) {
+      _listenToClipper(_committedResolved.box.clipPath);
+      _content?.attach();
+      return;
+    }
+    final firstAttach = _isFirstAttach;
     _eventDispatcher?.attach();
     final source = _styleParent;
     if (source != null && !identical(source, _findAncestor<RenderDiv>())) {
@@ -1969,6 +2046,8 @@ class RenderDiv extends RenderBox
     _keyframeRunner?.reset();
     _transitionsEnabled = false;
     _listenToClipper(null);
+    // 旧视图的图层和图片监听不能跨挂载保留；重新绘制时按需恢复。
+    _paintControllerOrNull?.dispose();
   }
 
   void _publishState() {
@@ -1980,6 +2059,17 @@ class RenderDiv extends RenderBox
   @override
   void dispose() {
     _isDisposing = true;
+    _styleParent?._styleChildren?.remove(this);
+    _styleParent = null;
+    _parentResolved = null;
+    final children = _styleChildren;
+    if (children != null) {
+      for (final child in children) {
+        if (identical(child._styleParent, this)) child._styleParent = null;
+      }
+      _styleChildren = null;
+    }
+    _eventDispatcher?.onTapChanged = null;
     _stateSource?.dispose();
     _stateSource = null;
     _varsBuildDeps?.dispose();
@@ -2005,6 +2095,10 @@ class RenderDiv extends RenderBox
     _paintControllerOrNull?.dispose();
     _paintControllerOrNull = null;
     _zeroPaintOpsFor = null;
+    _style = null;
+    _semantics = null;
+    _committed = null;
+    _targetResolved = ResolvedStyle.initial;
     super.dispose();
   }
 }
@@ -2047,7 +2141,10 @@ extension RenderDivTestAccess on RenderDiv {
 @internal
 extension RenderDivStateAccess on RenderDiv {
   /// 订阅 committed 继承值与状态变化。
-  CascadeBridgeChanges ensureCascadeBridgeChanges() => _cascadeBridgeChanges ??= CascadeBridgeChanges();
+  CascadeBridgeChanges ensureCascadeBridgeChanges() {
+    _checkAlive();
+    return _cascadeBridgeChanges ??= CascadeBridgeChanges();
+  }
 
   /// event 与状态变体都不再需要 dispatcher 时释放之，回到零开销快路径。
   void releaseEventDispatcherIfUnused() {
@@ -2090,7 +2187,7 @@ extension RenderDivStateAccess on RenderDiv {
       CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
 
   /// 官方主题桥重放指定明暗轴时沿用实际级联父链，包含 Portal 的逻辑祖先。
-  RenderDiv? get internalStyleParent => _styleParent ?? _findAncestor<RenderDiv>();
+  RenderDiv? get internalStyleParent => _fixed ? null : _styleParent ?? _findAncestor<RenderDiv>();
 
   /// 按键登记订阅，未定义的变量也要订阅，以便首次赋值后通知读者。
   Object? readVariableForBuild(Element reader, Object key, InheritedElement scope) {

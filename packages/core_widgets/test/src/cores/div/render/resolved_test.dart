@@ -1,0 +1,297 @@
+import 'package:core_widgets/cores.dart' show RenderDiv;
+import 'package:core_widgets/style.dart' show ResolvedStyle;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 宿主只管理物理父子关系。节点可离树、换父，最终由创建者销毁。
+class _Slot extends LeafRenderObjectWidget {
+  const _Slot(this.box);
+
+  final RenderDiv box;
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) => .new(box);
+
+  @override
+  void didUnmountRenderObject(RenderProxyBox renderObject) {
+    renderObject.child = null;
+  }
+}
+
+class _Clip extends CustomClipper<Path> {
+  final changes = ChangeNotifier();
+  double right = 20;
+  int listeners = 0;
+
+  @override
+  void addListener(VoidCallback listener) {
+    listeners++;
+    changes.addListener(listener);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    listeners--;
+    changes.removeListener(listener);
+  }
+
+  @override
+  Path getClip(Size size) => Path()..addRect(.fromLTWH(0, 0, right, size.height));
+
+  @override
+  bool shouldReclip(_Clip oldClipper) => true;
+}
+
+void main() {
+  const red = Color(0xffff0000);
+  const blue = Color(0xff0000ff);
+  const initial = ResolvedStyle(
+    box: .new(width: .pixels(48), height: .pixels(8), bgColor: red),
+  );
+
+  testWidgets('普通 RenderProxyBox：初值 → 定尺寸 → 等值 → 换色 → 调整 → 清除', (tester) async {
+    final box = RenderDiv.resolved(.initial);
+    expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
+    await tester.pumpWidget(Center(child: _Slot(box)));
+    expect(box.size, Size.zero);
+    box.applyStyle(initial);
+    await tester.pump();
+    expect(box.size, const Size(48, 8));
+    expect(box, paints..rect(color: red, rect: const .fromLTWH(0, 0, 48, 8)));
+    final layouts = box.debugLayoutCount;
+
+    final equal = ResolvedStyle(
+      box: .new(width: .pixels(48), height: .pixels(8), bgColor: red),
+    );
+    expect(equal, isNot(same(initial)));
+    box.applyStyle(equal);
+    expect(box.debugNeedsLayout, isFalse);
+    expect(box.debugNeedsPaint, isFalse);
+    box.applyStyle(
+      const .new(
+        box: .new(width: .pixels(48), height: .pixels(8), bgColor: blue),
+      ),
+    );
+    expect(box.debugNeedsLayout, isFalse);
+    expect(box.debugNeedsPaint, isTrue);
+    await tester.pump();
+    expect(box.debugLayoutCount, layouts);
+    expect(box, paints..rect(color: blue));
+
+    box.applyStyle(
+      const .new(
+        box: .new(width: .percent(50), height: .pixels(8)),
+      ),
+    );
+    expect(box.debugNeedsLayout, isTrue);
+    await tester.pump();
+    expect(box.size.width, tester.getSize(find.byType(Center)).width / 2);
+    box.applyStyle(.initial);
+    await tester.pump();
+    expect(box.size, Size.zero);
+    expect(box.debugLayoutCount, layouts + 2);
+    await tester.pumpWidget(const SizedBox());
+    box.dispose();
+  });
+
+  testWidgets('所属视图的 DPR 用于物理边框与像素对齐，清除配置不改变布局', (tester) async {
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const value = ResolvedStyle(
+      box: .new(
+        width: .pixels(23.2),
+        height: .pixels(17.2),
+        border: .all(borderWidth: 2),
+        borderRadius: .all(.circular(4)),
+      ),
+    );
+    final box = RenderDiv.resolved(value);
+    await tester.pumpWidget(Align(alignment: .topLeft, child: _Slot(box)));
+    final layouts = box.debugLayoutCount;
+    expect(box, paints..rrect(strokeWidth: 2));
+    box.applyStyle(
+      .new(
+        box: value.box,
+        local: ResolvedStyle.localValues(options: const .new(pixelSnap: true, physicalPixels: true)),
+      ),
+    );
+    expect(box.debugNeedsPaint, isTrue);
+    expect(box.debugNeedsLayout, isFalse);
+    await tester.pump();
+    expect(box, paints..rrect(strokeWidth: 1));
+    expect(box.selfHitRect.size, const Size(23, 17));
+    box.applyStyle(value);
+    await tester.pump();
+    expect(box, paints..rrect(strokeWidth: 2));
+    expect(box.selfHitRect.size, const Size(23.2, 17.2));
+    expect(box.debugLayoutCount, layouts);
+    await tester.pumpWidget(const SizedBox());
+    box.dispose();
+  });
+
+  testWidgets('纯文本使用本地缩放、方向与语义，清空再换载荷', (tester) async {
+    final box = RenderDiv.resolved(.initial, child: 'text');
+    await tester.pumpWidget(Center(child: _Slot(box)));
+    final original = box.size;
+    box.applyStyle(
+      .new(
+        local: ResolvedStyle.localValues(textOptions: const .new(textScaler: .linear(2))),
+      ),
+    );
+    await tester.pump();
+    expect(box.size.width, closeTo(original.width * 2, 1));
+    box.applyStyle(const .new(inheritedBox: .new(direction: .rtl)));
+    await tester.pump();
+    expect(box.size, original);
+    final config = SemanticsConfiguration();
+    box.describeSemanticsConfiguration(config);
+    expect(config.textDirection, TextDirection.rtl);
+    expect(config.label, 'text');
+
+    box.updateContent(null);
+    await tester.pump();
+    expect(box.size, Size.zero);
+    box.updateContent(const ['a', TextSpan(text: 'b')]);
+    await tester.pump();
+    expect(box.size.width, greaterThan(0));
+    box.semantics = const .new(label: '替代', textDirection: .ltr);
+    final updated = SemanticsConfiguration();
+    box.describeSemanticsConfiguration(updated);
+    expect(updated.label, '替代');
+    expect(updated.textDirection, TextDirection.ltr);
+    await tester.pumpWidget(const SizedBox());
+    box.dispose();
+  });
+
+  testWidgets('首次滤镜、纯绘制变换与裁剪、光标和指针穿透独立失效', (tester) async {
+    final clip = _Clip();
+    final clipped = ResolvedStyle(
+      inheritedBox: const .new(),
+      box: .new(
+        width: const .pixels(48),
+        height: const .pixels(8),
+        bgColor: red,
+        clipPath: clip,
+        filter: const .new(blur: 1),
+      ),
+    );
+    final box = RenderDiv.resolved(clipped);
+    bool hits(double x) => box.hitTest(BoxHitTestResult(), position: .new(x, 4));
+    expect(clip.listeners, 0);
+    await tester.pumpWidget(Center(child: _Slot(box)));
+    expect(clip.listeners, 1);
+    expect(box.needsCompositing, isTrue);
+    expect(hits(24), isFalse);
+    final layouts = box.debugLayoutCount;
+    clip.right = 32;
+    clip.changes.notifyListeners();
+    expect(box.debugNeedsPaint, isTrue);
+    expect(hits(24), isTrue);
+    await tester.pump();
+    box.applyStyle(
+      const .new(
+        inheritedBox: .new(cursor: SystemMouseCursors.click),
+        box: .new(width: .pixels(48), height: .pixels(8), bgColor: red, transform: .translateX(10)),
+      ),
+    );
+    expect(clip.listeners, 0);
+    await tester.pump();
+    expect(box.needsCompositing, isFalse);
+    expect(box.cursor, SystemMouseCursors.click);
+    expect(box.validForMouseTracker, isTrue);
+    expect(hits(8), isFalse);
+    expect(hits(52), isTrue);
+    box.applyStyle(
+      .new(
+        box: initial.box,
+        inheritedBox: const .new(pointerEvents: .none),
+      ),
+    );
+    await tester.pump();
+    expect(hits(15), isFalse);
+    expect(box.debugLayoutCount, layouts);
+    box.applyStyle(
+      const .new(
+        box: .new(width: .pixels(48), height: .pixels(8), bgColor: red, opacity: .5),
+      ),
+    );
+    await tester.pump();
+    expect(box.isRepaintBoundary, isTrue);
+    expect(box.needsCompositing, isTrue);
+    box.applyStyle(initial);
+    await tester.pump();
+    expect(box.isRepaintBoundary, isFalse);
+    expect(hits(15), isTrue);
+    await tester.pumpWidget(const SizedBox());
+    box.dispose();
+    clip.changes.dispose();
+  });
+
+  testWidgets('离树只采用最新输入，换父和重挂不重复监听，销毁后拒绝写入', (tester) async {
+    final clip = _Clip();
+    final box = RenderDiv.resolved(initial);
+    final clipped = ResolvedStyle(
+      box: .new(width: const .percent(50), height: const .pixels(8), clipPath: clip),
+    );
+    for (var i = 0; i < 20; i++) {
+      box.applyStyle(.initial);
+      box.applyStyle(clipped);
+      expect(box.committedResolvedStyle, same(clipped));
+      expect(clip.listeners, 0);
+      final width = i.isEven ? 100.0 : 200.0;
+      await tester.pumpWidget(
+        Center(
+          child: SizedBox(
+            width: width,
+            child: Align(child: _Slot(box)),
+          ),
+        ),
+      );
+      expect(box.size.width, width / 2);
+      expect(clip.listeners, 1);
+      await tester.pumpWidget(const SizedBox());
+      expect(clip.listeners, 0);
+      expect(box.parent, isNull);
+      expect(box.attached, isFalse);
+    }
+    box.dispose();
+    expect(() => box.applyStyle(initial), throwsStateError);
+    expect(() => box.committedResolvedStyle, throwsStateError);
+    expect(() => box.attach(PipelineOwner()), throwsStateError);
+    expect(() => box.updateContent('late'), throwsStateError);
+    expect(clip.listeners, 0);
+    clip.changes.dispose();
+  });
+
+  test('两种输入模式不能混用；非法载荷不能替换旧内容', () {
+    final composed = RenderDiv();
+    final box = RenderDiv.resolved(initial, child: 'old');
+    final child = RenderProxyBox();
+    expect(() => composed.applyStyle(.initial), throwsStateError);
+    expect(() => box.style = null, throwsStateError);
+    expect(() => box.event = null, throwsStateError);
+    expect(() => box.disabled = false, throwsStateError);
+    expect(() => box.setHover(true), throwsStateError);
+    expect(() => box.setTap(true), throwsStateError);
+    expect(() => box.setDark(true), throwsStateError);
+    expect(() => box.setFocus(true), throwsStateError);
+    expect(() => box.setFocusWithin(true), throwsStateError);
+    expect(() => box.updateContent(child), throwsFlutterError);
+    expect(() => box.updateContent(const SizedBox()), throwsFlutterError);
+    expect(() => box.updateContent(const ['a', SizedBox()]), throwsFlutterError);
+    expect(() => box.updateContent(const TextSpan(children: [WidgetSpan(child: SizedBox())])), throwsFlutterError);
+    expect(() => box.semantics = const .new(blockPreviousSemantics: true), throwsFlutterError);
+    expect(box.content?.payload, 'old');
+    expect(box.committedResolvedStyle, same(initial));
+    expect(() => box.add(child), throwsStateError);
+    box.updateContent(null);
+    box.add(child);
+    expect(() => box.updateContent('new'), throwsStateError);
+    box.remove(child);
+    box.dispose();
+    expect(() => box.add(child), throwsStateError);
+    child.dispose();
+    composed.dispose();
+  });
+}

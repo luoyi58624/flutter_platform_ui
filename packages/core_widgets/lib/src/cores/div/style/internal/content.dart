@@ -4,6 +4,7 @@ import '../../../../../flutter_widgets.dart' show Widget;
 import '../../element/content_binding.dart';
 import '../../icon/engine.dart';
 import '../../render/div.dart';
+import '../../semantics/semantics.dart';
 import '../../text/engine.dart';
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
@@ -11,6 +12,20 @@ import '../../../style/bit_mask.dart';
 
 /// 按需内容模块与盒模型宿主之间的渲染、子树和生命周期边界。
 abstract interface class DivContent {
+  /// 手工盒子不创建 Element，拒绝需要额外插槽或语义子树的输入。
+  static void validateManual(Object? payload, Semantics? semantics) {
+    if (payload is Widget ||
+        payload is RenderObject ||
+        (payload is VectorIconData && (payload.placeholder != null || payload.error != null))) {
+      throw FlutterError('RenderDiv.resolved 的 child 只接受自绘载荷，不能传入 Widget 或 RenderObject。');
+    }
+    if (semantics != null &&
+        (declaresSiblingBlocking(semantics) ||
+            (semantics.container && (payload is Iterable || payload is InlineSpan)))) {
+      throw FlutterError('该语义结构需要 Element 拆分子树，请改用 Div。');
+    }
+  }
+
   /// 创建实际载荷需要的内容模块，普通 Widget 子树由 Element 管理。
   static DivContent? create(RenderDiv host, Object? payload) =>
       payload is VectorIconData ? IconEngine(host, payload) : TextEngine.create(host, payload);
