@@ -7,10 +7,10 @@ Flutter 组件工作仓库。组件和示例在各自目录内测试，性能基
 | Material 2 成品 | [`package:material2_ui/material2_ui.dart`](packages/material2_ui/README.md) | M2Components、M2Button、M2Input、表单、菜单、表格与树 |
 | Windows 成品 | [`package:win_ui/win_ui.dart`](packages/win_ui/README.md) | WinComponents(win7: …)、桌面控件、菜单栏、下拉和右键级联 |
 | 基础组件 | [`package:core_widgets/base_widgets.dart`](packages/core_widgets/lib/src/base_widgets/README.md) | Button、Card、Form、Input、ContextMenu、PopupBubble、导航和数据控件 |
-| 事件声明与传播 | [`package:core_widgets/event.dart`](packages/core_widgets/lib/event.dart) | Event、EventConfig、事件详情、回调类型和 StopPropagation |
+| 事件声明 | [`package:core_widgets/event.dart`](packages/core_widgets/lib/event.dart) | Event、EventConfig、KeyboardActivation 和回调类型 |
 | 仅使用样式 | [`package:core_widgets/style.dart`](packages/core_widgets/lib/style.dart) | Div、选区、菜单、光标和基础组件的样式及构建接口 |
 | 仅使用扩展 | [`package:core_widgets/extensions.dart`](packages/core_widgets/lib/extensions.dart) | 平台、轴向、明暗、颜色、坐标、尺寸和样式扩展 |
-| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | ComponentProvider、Icon、Div、Text、TouchAction、Stack、Positioned、Scroll、Popup、Image、Editable、Menu 和选区反馈 |
+| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | Div、EventEngin、事件详情、StopPropagation、ComponentProvider、Icon、Text、TouchAction、Stack、Positioned、Scroll、Popup、Image、Editable、Menu 和选区反馈 |
 | 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | ModelValue、ModelValueMixin、ModelValueType、PageView |
 | 焦点和快捷键 | [`package:core_widgets/foundation.dart`](packages/core_widgets/lib/foundation.dart) | FocusUtil、FocusReason、Shortcut、触觉反馈和视口边界 |
 | Flutter 基础类型 | [`package:core_widgets/flutter_widgets.dart`](packages/core_widgets/lib/flutter_widgets.dart) | Widget、BuildContext、Color 等，过滤同名组件和绘制类型 |
@@ -66,7 +66,9 @@ class OverlayHost extends StatelessWidget {
 
 性能基准集中在 [packages/benchmarks](packages/benchmarks/README.md)，与普通回归测试分开运行。新增长耗时、堆内存、滚动对照或批量工作量测试时，请放到该包的 `test/src` 下，按被测模块归档。
 
-根目录是 Dart Pub Workspace，包含基础示例、基准、三个组件包和两个品牌示例。首次启动或移动目录后，在仓库根执行一次 `flutter pub get`。所有成员共享根目录的 `pubspec.lock` 和 `.dart_tool/package_config.json`，分析和测试仍可按包运行。
+根目录是 Dart Pub Workspace，包含文档、基础示例、基准、三个组件包和两个品牌示例。首次启动或移动目录后，在仓库根执行一次 `flutter pub get`。所有成员共享根目录的 `pubspec.lock` 和 `.dart_tool/package_config.json`，分析和测试仍可按包运行。
+
+[文档包](docs/README.md) 依赖相邻仓库的 `../el/packages/el_docs`。[Div](docs/docs/div/index.md) 和 [EventEngin](docs/docs/event/index.md) 的公开参数变化时，同步说明和示例，在 `docs/` 执行 `dart run tool/api.dart --write` 更新参考页。
 
 ```powershell
 flutter pub get

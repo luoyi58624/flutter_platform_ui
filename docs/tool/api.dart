@@ -1,0 +1,202 @@
+import 'dart:io';
+
+import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/element/element.dart';
+
+import 'notes.dart';
+
+/// 只决定阅读顺序。公开范围由包入口的实际导出决定，未归类的新增类型会导致检查失败。
+const _pages = {
+  'event/engine': ('EventEngin API', 'EventEngin'),
+  'event/config': ('引擎配置与回调', 'Event EventConfig KeyboardActivation EventHandler CancelEventHandler StopPropagation'),
+  'event/details': (
+    '事件详情',
+    'EventDetails PositionedEventDetails GestureDetails MotionEventDetails PointerEventDetails PanZoomEventDetails '
+        'TapEventDetails LongPressEventDetails DragEventDetails ScaleEventDetails KeyEventDetails FocusEventDetails',
+  ),
+  'div/api': ('Div API', 'Div StyleContext InheritedVars'),
+  'div/environment': (
+    '环境、焦点与语义',
+    'BreakpointProvider BreakpointData BreakpointContextExt ThemeModeProvider ThemeModeData KeepFocusScope Semantics SemanticsExt',
+  ),
+  'div/render': ('渲染与文本', 'RenderDiv DivRenderObserver DivStyleBinding DivBorderPainter TextResolver TextPainter'),
+  'div/style': ('Style API', 'Style StyleOptions TextOptions Dimension LengthKind UserSelect PointerEvents'),
+  'div/paint': (
+    '边框、绘制与变换',
+    'BoxShadow BorderStyle BorderSide BorderAlign Border Clipper Filter LinearGradient Outline Transform',
+  ),
+  'div/motion': ('过渡与动画', 'Transition TransitionField Animation AnimationDirection AnimationFillMode'),
+  'div/resolved': ('样式解析结果', 'ResolvedStyle InheritedBox ResolvedBox'),
+};
+
+/// 从 docs 运行。默认只读核对；显式指定 --write 才生成参考页。
+Future<void> main(List<String> args) async {
+  if (args.isNotEmpty && (args.length != 1 || !const {'--check', '--write'}.contains(args.single))) {
+    throw ArgumentError('dart run tool/api.dart [--check | --write]');
+  }
+  final root = Directory('../packages/core_widgets/lib').resolveSymbolicLinksSync();
+  final contexts = AnalysisContextCollection(includedPaths: [root]);
+  try {
+    final session = contexts.contexts.first.currentSession;
+    final exports = <String, (String, Element)>{};
+    for (final entry in const {
+      'cores': 'src/cores/div/',
+      'event': 'src/events/event.dart',
+      'style': 'src/styles/style/',
+    }.entries) {
+      final path = 'package:core_widgets/${entry.key}.dart';
+      final library = await session.getLibraryByUri(path) as LibraryElementResult;
+      for (final type in library.element.exportNamespace.definedNames2.values) {
+        if (type.library!.uri.toString().startsWith('package:core_widgets/${entry.value}')) {
+          exports[type.displayName] = (path, type);
+        }
+      }
+    }
+    final names = _pages.values.expand((page) => page.$2.split(' ')).toList();
+    final missing = exports.keys.toSet().difference(names.toSet());
+    final removed = names.toSet().difference(exports.keys.toSet());
+    if (missing.isNotEmpty || removed.isNotEmpty || names.length != names.toSet().length) {
+      throw StateError('检查 _pages 的归类：新导出 $missing，已移除 $removed，或存在重复条目。');
+    }
+
+    var count = 0;
+    for (final page in _pages.entries) {
+      final (title, order) = page.value;
+      final out = StringBuffer('<!-- 由 docs/tool/api.dart 生成。更新 Dart 注释后执行 --write。 -->\n\n# $title\n\n');
+      final types = order.split(' ').map((name) => exports[name]!);
+      out.writeln('```dart');
+      for (final path in types.map((e) => e.$1).toSet()) {
+        out.writeln("import '$path';");
+      }
+      out.writeln('```\n');
+      out.writeln('${pageNotes[page.key]}\n');
+      for (final (_, type) in types) {
+        count += _writeType(out, type);
+      }
+      final file = File('docs/${page.key}.md');
+      final result = '${out.toString().trimRight()}\n';
+      if (file.existsSync() && file.readAsStringSync().replaceAll('\r\n', '\n') == result) continue;
+      if (args.contains('--write')) {
+        file.parent.createSync(recursive: true);
+        file.writeAsStringSync(result);
+        stdout.writeln('更新 ${file.path}');
+      } else {
+        stderr.writeln('${file.path} 未同步；在 docs 下执行 dart run tool/api.dart --write');
+        exitCode = 1;
+      }
+    }
+    stdout.writeln('${_pages.length} 页 · ${exports.length} 个导出 · $count 个成员（含构造、覆写及标注接口）');
+  } finally {
+    await contexts.dispose();
+  }
+}
+
+/// 包含生成 mixin 注入的 copyWith / merge。覆写项保留最近声明，不展开 Flutter 基类。
+Iterable<Element> _members(InstanceElement type) sync* {
+  yield* type.fields.where((field) => !field.isOriginGetterSetter);
+  yield* type.getters.where((getter) => getter.isOriginDeclaration);
+  yield* type.setters.where((setter) => setter.isOriginDeclaration);
+  yield* type.methods;
+  if (type is InterfaceElement) {
+    for (final mixin in type.mixins.reversed) {
+      if (mixin.element.library.uri.scheme == 'package' &&
+          mixin.element.library.uri.pathSegments.first == 'core_widgets') {
+        yield* _members(mixin.element);
+      }
+    }
+  }
+}
+
+String _signature(Element e, {bool wrap = false}) {
+  final flags = switch (e) {
+    ConstructorElement() => [if (e.isConst) 'const', if (e.isFactory) 'factory'],
+    FieldElement() => [if (e.isStatic) 'static', if (e.isConst) 'const' else if (e.isFinal) 'final'],
+    ExecutableElement() when e.isStatic => ['static'],
+    _ => <String>[],
+  };
+  final text = e.displayString(preferTypeAlias: true, includePositionalParameterNames: true, multiline: wrap);
+  return [...flags, text].join(' ').replaceAll('<in ', '<');
+}
+
+String _description(Element e) {
+  final doc = e.documentationComment;
+  if (doc == null) return '';
+  return doc
+      .replaceAll(RegExp(r'^/// ?', multiLine: true), '')
+      .trim()
+      .replaceAll(RegExp(r'\s*\n\s*'), ' ')
+      .replaceAllMapped(RegExp(r'\[([\w.]+)\]'), (m) => '`${m[1]}`')
+      .replaceAll(r'\<', '<')
+      .replaceAll(r'\>', '>')
+      .replaceAll('<', '&lt;')
+      .replaceAll('|', r'\|');
+}
+
+int _writeType(StringBuffer out, Element type) {
+  final name = type.displayName;
+  out.writeln('## $name {#${name.toLowerCase()}}\n');
+  out.writeln('${_description(type)}\n');
+  if (type is! InstanceElement) {
+    out.writeln('`${_signature(type)}`\n');
+    return 0;
+  }
+  if (type is ExtensionElement) {
+    out.writeln('扩展于 `${type.extendedType.getDisplayString()}`。\n');
+  } else if (type case ClassElement(supertype: final parent?)) {
+    final base = parent.element.displayName;
+    if (base != 'Object') {
+      final prefix = parent.element.library.uri.toString().startsWith('package:flutter/') ? 'flutter.' : '';
+      out.writeln('继承 `$prefix$base` 的成员；下列为本类型声明或覆写的接口。\n');
+    }
+  }
+
+  final members = <String, Element>{};
+  if (type is InterfaceElement && type is! EnumElement) {
+    for (final ctor in type.constructors.where((c) => !c.isPrivate)) {
+      members[ctor.displayName] = ctor;
+    }
+  }
+  for (final m in _members(type).where((m) => !m.isPrivate)) {
+    members.putIfAbsent('${m.kind}:${m.displayName}', () => m);
+  }
+
+  const header = '| 声明 | 说明 |\n| --- | --- |';
+  final rows = StringBuffer(), signatures = StringBuffer();
+  for (final e in members.values) {
+    final label = e.displayName;
+    final info = e.metadata;
+    final status = info.hasInternal
+        ? '内部协作'
+        : info.hasProtected
+        ? '仅子类'
+        : info.hasVisibleForTesting
+        ? '仅测试'
+        : '';
+    var comment = _description(e);
+    if (comment.isEmpty) {
+      comment = memberNotes['$name.$label'] ?? memberNotes[label] ?? '';
+      if (comment.isEmpty && e is ConstructorElement) {
+        comment = type is ClassElement && type.isAbstract ? '供子类初始化。' : '创建 `$name`。';
+      }
+      if (comment.isEmpty) throw StateError('请补充 $name.$label 的 Dart 文档注释或 notes.dart 说明');
+    }
+    final compact = _signature(e);
+    final long = compact.length > 100;
+    if (long) signatures.writeln('${_signature(e, wrap: true)}\n');
+    if (sections['$name.$label'] case final title?) rows.writeln('\n### $title\n\n$header');
+    var shown = long ? '${label.replaceFirst('.new', '')}(…)' : compact;
+    if (name == 'Event' && e is FieldElement && label.startsWith('on')) {
+      shown = label;
+      comment = '$comment<br>`${compact.substring(0, compact.length - label.length - 1)}`';
+    }
+    rows.writeln('| `$shown` | ${status.isEmpty ? '' : '**$status** · '}$comment |');
+  }
+  if (signatures.isNotEmpty) {
+    out.writeln('::: details 展开 $name 的完整长签名与默认参数\n```dart\n${signatures.toString().trimRight()}\n```\n:::\n');
+  }
+  if (rows.isNotEmpty) {
+    out.writeln('$header\n$rows');
+  }
+  return members.length;
+}

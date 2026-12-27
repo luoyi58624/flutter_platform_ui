@@ -1,5 +1,6 @@
 name: docs
-description: "A new Flutter project."
+description: Flutter Platform UI 的 VitePress 文档与 Flutter 交互示例。
+resolution: workspace
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -31,12 +32,19 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  core_widgets:
+    path: ../packages/core_widgets
+  material2_ui:
+    path: ../packages/material2_ui
+  win_ui:
+    path: ../packages/win_ui
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
 dev_dependencies:
+  analyzer: ^14.8.0
   flutter_test:
     sdk: flutter
 
