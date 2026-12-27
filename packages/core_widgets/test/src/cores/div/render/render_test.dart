@@ -89,7 +89,7 @@ class _FakeImageProvider extends ImageProvider<_FakeImageProvider> {
 /// T9：damage_router 直接单测 —— 三个不变量：
 /// 1. layout 字段→ markNeedsLayout（含或不含 paint，都不再叠加 markPaint）
 /// 2. paint-only 字段→ markNeedsPaint
-/// 3. inherit 字段→ 递归 InheritancePropagator.propagate
+/// 3. inherit 字段 → 逐级投递实际变化
 class _MarkRecordingBox extends RenderBox {
   int layoutCalls = 0;
   int paintCalls = 0;
@@ -116,11 +116,6 @@ class _InheritStub implements InheritableNode {
   @override
   ResolvedStyle? get committedResolvedStyle => null;
 
-  /// **T11**：test stub 显式空集 → mask 恒 0（走 default fold 也是 0，直写省
-  /// 一次 iterable 遍历）。
-  @override
-  FieldMask get explicitlySetMask => FieldMask.empty;
-
   final FieldMask themeMaskToBlock;
 
   final List<_InheritStub> children;
@@ -136,19 +131,12 @@ class _InheritStub implements InheritableNode {
   }
 
   @override
-  void reresolveVarsFromInheritance(ResolvedStyle? newParentResolved) {
-    visitInheritableChildren((child) => child.reresolveVarsFromInheritance(newParentResolved));
-  }
-
-  @override
-  FieldMask reresolveFromInheritance(
-    ResolvedStyle? newParentResolved,
-    FieldMask changedMask, {
-    FieldMask inheritedThemeAnimationMask = FieldMask.empty,
-  }) {
-    reresolveCalls.add(changedMask.fields.toSet());
-    themeAnimationMaskCalls.add(inheritedThemeAnimationMask);
-    return FieldMask.andNot(inheritedThemeAnimationMask, themeMaskToBlock);
+  InheritedDelta? reresolveFromInheritance(InheritedDelta change) {
+    reresolveCalls.add(change.fields.fields.toSet());
+    themeAnimationMaskCalls.add(change.theme);
+    final fields = FieldMask.andNot(change.fields, themeMaskToBlock);
+    if (fields.isEmpty && !change.vars) return null;
+    return (source: this, fields: fields, theme: .and(change.theme, fields), vars: change.vars);
   }
 }
 

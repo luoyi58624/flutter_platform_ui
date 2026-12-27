@@ -898,12 +898,12 @@ class RenderDiv extends RenderBox
 
   bool _isDisposing = false;
 
-  void _reresolve({FieldMask inheritedThemeAnimationMask = FieldMask.empty}) {
-    if (_isDisposing) return;
+  InheritedDelta? _reresolve({FieldMask inheritedThemeAnimationMask = FieldMask.empty, bool inWalk = false}) {
+    if (_isDisposing) return null;
     // 继承的主题采样保持同步提交，让后代继续消费同一帧的采样和字段掩码。
     if (_deferredCascadeRequested != null && inheritedThemeAnimationMask.isEmpty) {
       _deferredCascadeRequested = true;
-      return;
+      return null;
     }
     // 零时长主题切换不新建动画驱动，已有驱动仍参与本轮级联以处理在途动画。
     final theme = _pendingThemeTransition;
@@ -930,14 +930,16 @@ class RenderDiv extends RenderBox
     );
     _targetResolved = result.newTarget;
     // 瞬时切换没有后续动画帧，直接把本帧变化作为主题终值传下去，避免子节点再启动自己的过渡。
-    _commitResolved(
+    final delta = _commitResolved(
       result.newCommitted,
       result.changedMask,
       checkedVars: previous.inheritedVars,
+      inWalk: inWalk,
       themeAnimationMask: theme?.duration == Duration.zero ? result.changedMask : inheritedThemeAnimationMask,
     );
     // 同步施加当前关键帧采样：committed 不带着裸基值过帧（mount 即首帧生效）。
     if (keyframeMask.isNotEmpty) _applyKeyframeSample();
+    return delta;
   }
 
   void _onAnimTick() {
@@ -962,13 +964,16 @@ class RenderDiv extends RenderBox
   }
 
   /// 完整级联已稳定化等值变量，纯继承也已判等。只复用同一旧表的结论，重入换表后重新检查。
-  void _commitResolved(
+  InheritedDelta? _commitResolved(
     ResolvedStyle value,
     FieldMask changedMask, {
     FieldMask themeAnimationMask = FieldMask.empty,
     InheritedVars? checkedVars,
+    bool inWalk = false,
   }) {
     assert(BenchmarkProbe.trace(this, 'commit', themeAnimationMask));
+    var varsChanged = false;
+    var notifyBridge = false;
     if (!identical(_committedResolved, value)) {
       final oldCommitted = _committedResolved;
       final oldInheritedBox = oldCommitted.inheritedBox;
@@ -977,9 +982,7 @@ class RenderDiv extends RenderBox
       _syncCompositedOpacity(oldCommitted, value);
       // cursor 只继承、不改变像素；静止鼠标仍需在下一帧读取新的样式光标。
       if (oldInheritedBox.cursor != value.inheritedBox.cursor) owner?.requestVisualUpdate();
-      if (oldCommitted.inheritedValuesDiffer(value)) {
-        _cascadeBridgeChanges?._publish();
-      }
+      notifyBridge = _cascadeBridgeChanges != null && oldCommitted.inheritedValuesDiffer(value);
       if (!identical(oldCommitted.textStyle, value.textStyle) ||
           oldCommitted.textDecorationLine != value.textDecorationLine ||
           oldCommitted.textBackgroundColor != value.textBackgroundColor) {
@@ -989,9 +992,7 @@ class RenderDiv extends RenderBox
         if (identical(oldVars, checkedVars) || oldVars != value.inheritedVars) {
           assert(++BenchmarkProbe.varHostChanges > 0);
           // 常规首挂先 attach 再装子树。Portal 另有逻辑子节点，子类也可能自管后代遍历。
-          if (firstChild != null || (_styleChildren?.isNotEmpty ?? false) || runtimeType != RenderDiv) {
-            _propagateVars(value);
-          }
+          varsChanged = firstChild != null || (_styleChildren?.isNotEmpty ?? false) || runtimeType != RenderDiv;
         }
         assert(_varsBuildDeps == null || BenchmarkProbe.trace(this, 'vars', themeAnimationMask));
         _varsBuildDeps?.notifyCommit(value.inheritedVars.map);
@@ -1000,12 +1001,17 @@ class RenderDiv extends RenderBox
       _listenToClipper(attached ? _committedResolved.box.clipPath : null);
     }
     _markCompositingBitsIfBackdropChanged(changedMask);
-    DamageRouter.route(
+    final delta = DamageRouter.route(
       host: this,
       changedMask: changedMask,
       inheritableHost: this,
       themeAnimationMask: themeAnimationMask,
+      varsChanged: varsChanged,
+      inWalk: inWalk,
     );
+    // 外部回调可同步修改本节点或另一棵树；不要在回调返回后重新写入旧提交。
+    if (notifyBridge) _cascadeBridgeChanges?._publish();
+    return delta;
   }
 
   void _listenToClipper(CustomClipper<Path>? next) {
@@ -1071,59 +1077,36 @@ class RenderDiv extends RenderBox
   /// 样式声明变化时失效，传播全程只使用这一份显式字段位图。
   FieldMask? _explicitInheritedMaskCache;
 
-  @override
   FieldMask get explicitlySetMask => _explicitInheritedMaskCache ??= StyleResolver.explicitInheritedMask(_style);
 
   @override
   void visitInheritableChildren(void Function(InheritableNode child) visitor) => _visitNearestDescendants(visitor);
 
-  /// 仅在已有后代时创建捕获新样式的遍历回调。
-  void _propagateVars(ResolvedStyle value) {
-    assert(++BenchmarkProbe.varChildWalks > 0);
-    visitInheritableChildren((child) => child.reresolveVarsFromInheritance(value));
-  }
-
-  /// 沿用旧变量继承通道，从新父表重建并在有效值相等时截断传播。
+  /// 一次接收父级本帧的所有变化。遮挡只剪掉计算，不能丢掉最新父快照。
   @override
-  void reresolveVarsFromInheritance(ResolvedStyle? newParentResolved) {
-    if (!attached) return;
-    assert(++BenchmarkProbe.varHostVisits > 0);
-    if (!identical(_parentResolved, newParentResolved)) {
-      _parentResolved = newParentResolved;
+  InheritedDelta? reresolveFromInheritance(InheritedDelta change) {
+    if (!attached || _isDisposing) return null;
+    _parentResolved = change.source.committedResolvedStyle;
+    assert(!change.vars || ++BenchmarkProbe.varHostVisits > 0);
+    final fields = change.fields.isEmpty ? FieldMask.empty : FieldMask.andNot(change.fields, explicitlySetMask);
+    if (fields.isNotEmpty || (change.vars && StyleSpec.hasVariantVarsOf(_style))) {
+      var theme = change.theme;
+      if (theme.isNotEmpty) {
+        theme = .andNot(.and(theme, fields), StyleSpec.activeVariantDeclaredMask(_style, _stateBits));
+      }
+      return _reresolve(inheritedThemeAnimationMask: theme, inWalk: true);
     }
-    if (StyleSpec.hasVariantVarsOf(_style)) {
-      _reresolve();
-      return;
-    }
-    final parentVars = newParentResolved?.inheritedVars ?? InheritedVars.empty;
+    if (!change.vars) return null;
+    // 只有变量且声明不含变体变量时，无须重跑级联，也不改变动画目标。
+    final parentVars = _parentResolved?.inheritedVars ?? InheritedVars.empty;
     final newVars = parentVars.merge(_style?.vars);
     final oldVars = _committedResolved.inheritedVars;
-    if (identical(newVars, oldVars) || newVars == oldVars) return;
+    if (identical(newVars, oldVars) || newVars == oldVars) return null;
     final target = _targetResolved;
     final committed = _committedResolved;
-    if (identical(target, committed)) {
-      final next = committed.copyWith(inheritedVars: newVars);
-      _targetResolved = next;
-      _commitResolved(next, FieldMask.empty, checkedVars: oldVars);
-    } else {
-      _targetResolved = target.copyWith(inheritedVars: newVars);
-      _commitResolved(committed.copyWith(inheritedVars: newVars), FieldMask.empty, checkedVars: oldVars);
-    }
-  }
-
-  @override
-  FieldMask reresolveFromInheritance(
-    ResolvedStyle? newParentResolved,
-    FieldMask changedMask, {
-    FieldMask inheritedThemeAnimationMask = FieldMask.empty,
-  }) {
-    _parentResolved = newParentResolved;
-    if (changedMask.isEmpty) return .empty;
-    final continuedThemeAnimationMask = inheritedThemeAnimationMask.isEmpty
-        ? FieldMask.empty
-        : FieldMask.andNot(inheritedThemeAnimationMask, StyleSpec.activeVariantDeclaredMask(_style, _stateBits));
-    _reresolve(inheritedThemeAnimationMask: continuedThemeAnimationMask);
-    return continuedThemeAnimationMask;
+    final next = committed.copyWith(inheritedVars: newVars);
+    _targetResolved = identical(target, committed) ? next : target.copyWith(inheritedVars: newVars);
+    return _commitResolved(next, .empty, checkedVars: oldVars, inWalk: true);
   }
 
   // --- Single child --------------------------------------------------------

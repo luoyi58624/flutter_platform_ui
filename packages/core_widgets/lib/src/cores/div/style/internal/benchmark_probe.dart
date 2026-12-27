@@ -36,7 +36,7 @@ class BenchmarkProbe {
   /// [RenderDiv.performLayout] 入口计数。
   static int performLayoutCount = 0;
 
-  /// [InheritancePropagator.propagate] 入口计数。
+  /// 从一次提交开始的独立继承遍历次数。
   static int propagateCount = 0;
 
   /// 收到父表通知的已挂载 Div 数，不含提交起点。

@@ -184,6 +184,70 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('回调重入另一个根和本根的同字段提交都生效，外层不会写回旧父值', (tester) async {
+    const branch = Div(
+      style: .new(color: red),
+      child: Div(child: Div(child: 'Ag')),
+    );
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: .ltr,
+        child: Column(children: [branch, branch]),
+      ),
+    );
+    RenderDiv box(int i) => tester.renderObject<RenderDiv>(find.byType(Div).at(i));
+    final first = box(0), other = box(3);
+    final changes = box(1).ensureCascadeBridgeChanges();
+    void replace() {
+      changes.removeListener(replace);
+      other.style = const .new(color: blue);
+      first.style = const .new(color: green);
+    }
+
+    changes.addListener(replace);
+    first.style = const .new(color: blue);
+    await tester.pump(frame);
+    for (var i = 0; i < 6; i++) {
+      expect(box(i).committedResolvedStyle.textStyle.color, i < 3 ? green : blue);
+    }
+  });
+
+  testWidgets('纯变量只局部合并；遮挡颜色和变量时截断，退出变体后使用新父表', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: .ltr,
+        child: Div(
+          style: .new(color: red, vars: {#x: 1}),
+          child: Div(
+            style: .new(
+              onHover: .new(color: green, vars: {#x: 3}),
+            ),
+            child: Div(child: 'Ag'),
+          ),
+        ),
+      ),
+    );
+    final root = tester.renderObject<RenderDiv>(find.byType(Div).first);
+    final middle = tester.renderObject<RenderDiv>(find.byType(Div).at(1));
+    final leaf = tester.renderObject<RenderDiv>(find.byType(Div).last);
+    final calls = <Object>[];
+    BenchmarkProbe.onCascade = (node, stage, _) {
+      if (stage == 'resolve') calls.add(node);
+    };
+    root.style = const .new(color: red, vars: {#x: 4});
+    expect(calls, [root, middle]);
+    expect(leaf.committedResolvedStyle.inheritedVars.map[#x], 4);
+    middle.setHover(true);
+    calls.clear();
+    root.style = const .new(color: blue, vars: {#x: 2});
+    expect(calls, [root, middle]);
+    expect(leaf.committedResolvedStyle.inheritedVars.map[#x], 3);
+    expect(leaf.committedResolvedStyle.textStyle.color, green);
+    middle.setHover(false);
+    expect(leaf.committedResolvedStyle.inheritedVars.map[#x], 2);
+    expect(leaf.committedResolvedStyle.textStyle.color, blue);
+  });
+
   testWidgets('父同批更新颜色和变量：每个直接子级求值一次，变量按键派发且主题过渡不重播', (tester) async {
     final x = <int?>[];
     var unrelated = 0;
