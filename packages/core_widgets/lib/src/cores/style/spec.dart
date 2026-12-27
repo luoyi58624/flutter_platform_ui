@@ -6,15 +6,63 @@ final class StyleSpec {
   /// 编译当前层非空声明。
   StyleSpec(Style style) {
     StyleVariants.validateConfiguration(style);
-    // 按枚举稳定顺序读取声明，不为每个候选字段构造元数据对象。
-    for (final field in TransitionField.values) {
-      final value = field.declaration(style);
-      if (value == null) continue;
-      declarations.add((field, value));
-    }
+    // 一次读完当前层的属性。只收非空值，'auto' 必须保留以覆盖前面层级的宽度。
+    // 按 TransitionField 顺序排，局部盒在末尾；复用整盒时可跳过该组。
+    if (style.color case final v?) declarations.add((.color, v));
+    if (style.fontSize case final v?) declarations.add((.fontSize, v));
+    if (style.fontWeight case final v?) declarations.add((.fontWeight, v));
+    if (style.fontStyle case final v?) declarations.add((.fontStyle, v));
+    if (style.fontFamily case final v?) declarations.add((.fontFamily, v));
+    if (style.lineHeight case final v?) declarations.add((.lineHeight, v));
+    if (style.letterSpacing case final v?) declarations.add((.letterSpacing, v));
+    if (style.wordSpacing case final v?) declarations.add((.wordSpacing, v));
+    if (style.textAlign case final v?) declarations.add((.textAlign, v));
+    if (style.textShadow case final v?) declarations.add((.textShadow, v));
+    if (style.textDecorationLine case final v?) declarations.add((.textDecorationLine, v));
+    if (style.textDecorationColor case final v?) declarations.add((.textDecorationColor, v));
+    if (style.textDecorationStyle case final v?) declarations.add((.textDecorationStyle, v));
+    if (style.textDecorationThickness case final v?) declarations.add((.textDecorationThickness, v));
+    if (style.fontFamilyFallback case final v?) declarations.add((.fontFamilyFallback, v));
+    if (style.fontFeatureSettings case final v?) declarations.add((.fontFeatureSettings, v));
+    if (style.textBackgroundColor case final v?) declarations.add((.textBackgroundColor, v));
+    if (style.softWrap case final v?) declarations.add((.softWrap, v));
+    if (style.textOverflow case final v?) declarations.add((.textOverflow, v));
+    if (style.maxLines case final v?) declarations.add((.maxLines, v));
+    if (style.fontVariationSettings case final v?) declarations.add((.fontVariationSettings, v));
+    if (style.direction case final v?) declarations.add((.direction, v));
+    if (style.cursor case final v?) declarations.add((.cursor, v));
+    if (style.pointerEvents case final v?) declarations.add((.pointerEvents, v));
+    if (style.iconSize case final v?) declarations.add((.iconSize, v));
+    if (style.iconColor case final v?) declarations.add((.iconColor, v));
+    if (style.width case final v?) declarations.add((.width, v));
+    if (style.height case final v?) declarations.add((.height, v));
+    if (style.widthFactor case final v?) declarations.add((.widthFactor, v));
+    if (style.heightFactor case final v?) declarations.add((.heightFactor, v));
+    if (style.bgColor case final v?) declarations.add((.bgColor, v));
+    if (style.padding case final v?) declarations.add((.padding, v));
+    if (style.margin case final v?) declarations.add((.margin, v));
+    if (style.alignment case final v?) declarations.add((.alignment, v));
+    if (style.border case final v?) declarations.add((.border, v));
+    if (style.borderRadius case final v?) declarations.add((.borderRadius, v));
+    if (style.clipPath case final v?) declarations.add((.clipPath, v));
+    if (style.boxShadow case final v?) declarations.add((.boxShadow, v));
+    if (style.minWidth case final v?) declarations.add((.minWidth, v));
+    if (style.maxWidth case final v?) declarations.add((.maxWidth, v));
+    if (style.minHeight case final v?) declarations.add((.minHeight, v));
+    if (style.maxHeight case final v?) declarations.add((.maxHeight, v));
+    if (style.opacity case final v?) declarations.add((.opacity, v));
+    if (style.transform case final v?) declarations.add((.transform, v));
+    if (style.transformOrigin case final v?) declarations.add((.transformOrigin, v));
+    if (style.clipBehavior case final v?) declarations.add((.clipBehavior, v));
+    if (style.gradient case final v?) declarations.add((.gradient, v));
+    if (style.backgroundImage case final v?) declarations.add((.backgroundImage, v));
+    if (style.outline case final v?) declarations.add((.outline, v));
+    if (style.aspectRatio case final v?) declarations.add((.aspectRatio, v));
+    if (style.filter case final v?) declarations.add((.filter, v));
+    if (style.backdropFilter case final v?) declarations.add((.backdropFilter, v));
   }
 
-  /// 级联、入场过渡和关键帧都顺序消费非空声明，无需按键查找。
+  /// 级联、入场过渡和关键帧顺序消费同一份稀疏声明。
   final declarations = <(TransitionField, Object)>[];
 
   /// 只有继承剪枝或动画覆盖需要位图，普通首挂只消费声明表。

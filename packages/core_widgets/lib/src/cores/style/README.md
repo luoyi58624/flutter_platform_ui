@@ -58,7 +58,7 @@ engine.onChanged = null; // 移除连接。手工创建的盒子由所有者离�
 
 1. [engin.dart](engin.dart)：`StyleEngin.evaluate` 读父级继承值，写入基础声明及命中的变体，稳定变量表后返回目标。[StyleSpec](spec.dart) 只提供编译好的稀疏声明、掩码和缓存，不决定求值顺序。
 2. [variants.dart](../../styles/style/variants.dart)：`StyleVariants` 记录声明树中可能命中的状态。先应用基础声明，再按层应用整条路径均成立的变体。同层从低到高：xs、sm、md、lg、xl、hover、tap、focusWithin、focus、focusVisible、selected、dark、disabled。断点是上界，能同时命中。选区颜色另按深度优先逐槽覆盖。
-3. [field_spec.dart](field_spec.dart)：搜索 `.width =>`。按 `declaration` → `write` 看声明如何写到结果，`read` 则从结果取值。`null` 表示没有声明；`'auto'` 是写入操作，把之前的宽度清空。[Dimension](../../styles/style/dimension.dart) 保留比例，断点宽度不是它的布局参照。要看继承和刷新，直接看[字段定义](../../styles/style/transition.dart)上的标记。
+3. [spec.dart](spec.dart)：搜索 `style.width`。编译声明时直接读取属性，只为非空属性记录 `(字段, 值)`。例如 `Style(width: 48, height: 8)` 只留下两项。继续到 [field_spec.dart](field_spec.dart) 搜索 `.width =>`，`write` 写入结果，`read` 从结果取值。`null` 表示没有声明；`'auto'` 是写入操作，把之前的宽度清空。[Dimension](../../styles/style/dimension.dart) 保留比例，断点宽度不是它的布局参照。要看继承和刷新，直接看[字段定义](../../styles/style/transition.dart)上的标记。
 4. [builder.dart](builder.dart) → [ResolvedStyle](../../styles/style/resolved.dart)：子级只借用可继承的文字、对齐、继承盒和变量。普通盒、文本段落局部字段、渲染选项、文本选项与选区贡献不能直接从父快照复制。完整相等与继承差异是两个问题。
 
 ### 什么时候能复用整份结果
