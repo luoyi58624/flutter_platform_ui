@@ -2,19 +2,14 @@ import 'package:flutter/animation.dart' show Curve;
 
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
-import '../../../../foundation/benchmark_probe.dart';
 import '../../../style/bit_mask.dart';
 import '../animation/driver.dart';
 import '../animation/field_animation.dart';
 import '../../../style/field_spec.dart';
 import '../../../style/builder.dart';
-import '../../../style/spec.dart';
 
 /// cascade tick 一帧的输出。
 typedef CascadeTickResult = ({
-  /// cascade 出的目标快照（不含动画中间值）。
-  ResolvedStyle newTarget,
-
   /// 本帧实际生效的 committed。
   ///
   /// - 未启动动画的字段：取 newTarget 值
@@ -25,8 +20,7 @@ typedef CascadeTickResult = ({
   FieldMask changedMask,
 });
 
-/// cascade tick 入口。把 Style + 父 ResolvedStyle + state → 新 target
-/// + 同步字段动画。
+/// 比较已解析的快照并同步字段动画。不负责解析声明或查找父级。
 class CascadeTick {
   const CascadeTick._();
 
@@ -38,42 +32,32 @@ class CascadeTick {
     FieldMask.bit(TransitionField.filter.index),
   );
 
-  /// 执行一次 cascade + sync animations。
-  static CascadeTickResult tick({
-    required Style? style,
-    required ResolvedStyle? parent,
-    required ResolvedStyle oldCommitted,
-    required int state,
-    required StyleAnimationDriver? driver,
-    Duration? forceTransitionDuration,
-    Curve? forceTransitionCurve,
-    FieldMask inheritedThemeAnimationMask = FieldMask.empty,
-    FieldMask keyframeAnimationMask = FieldMask.empty,
-    bool hostHasInheritanceConsumers = true,
+  /// 无动画的提交共用同一差异计算。null 明确表示从未提交过，而非某个默认样式。
+  static FieldMask diff(ResolvedStyle? previous, ResolvedStyle target, {bool hasConsumers = true}) {
+    if (identical(previous, target)) return .empty;
+    final first = previous == null;
+    // 新盒子已有布局和绘制脏位；无后代、无滤镜时无需扫描任何字段。
+    if (first && !hasConsumers && target.box.filter == null && target.box.backdropFilter == null) return .empty;
+    final old = previous ?? ResolvedStyle.initial;
+    final groups = _groups(old, target, mounting: first, hasConsumers: hasConsumers);
+    if (groups.isEmpty) return .empty;
+    var changed = FieldMask.empty;
+    for (final field in groups.fields) {
+      final spec = FieldSpecs.of(field);
+      if (!_valuesEqual(spec.read(old), spec.read(target))) changed = .setBit(changed, field.index);
+    }
+    return changed;
+  }
+
+  /// 只比较发生变化的组。旧值被清除也算变化，不能只查看新声明的位图。
+  static FieldMask _groups(
+    ResolvedStyle oldCommitted,
+    ResolvedStyle newTarget, {
+    bool mounting = false,
+    bool hasConsumers = true,
   }) {
-    assert(() {
-      BenchmarkProbe.cascadeTickCount++;
-      return true;
-    }());
-    final newTarget = StyleSpec.resolve(
-      style: style,
-      parent: parent,
-      state: state,
-      previousVars: oldCommitted.inheritedVars,
-    );
-
-    var changedMask = FieldMask.empty;
-    ResolvedStyleBuilder? builder;
-
-    // 初次布局自带脏位，无动画时只需补滤镜合成和继承消费者需要的差异。
-    final animate =
-        driver != null ||
-        forceTransitionDuration != null ||
-        forceTransitionCurve != null ||
-        keyframeAnimationMask.isNotEmpty;
-    final mounting = !animate && identical(oldCommitted, ResolvedStyle.initial);
     var iterMask = FieldMask.empty;
-    if (!mounting || hostHasInheritanceConsumers) {
+    if (!mounting || hasConsumers) {
       if (!identical(oldCommitted.textStyle, newTarget.textStyle) ||
           oldCommitted.textAlign != newTarget.textAlign ||
           oldCommitted.softWrap != newTarget.softWrap ||
@@ -90,6 +74,24 @@ class CascadeTick {
     if (!identical(oldCommitted.box, newTarget.box)) {
       iterMask = FieldMask.or(iterMask, mounting ? _mountFilters : boxGroupMask);
     }
+    return iterMask;
+  }
+
+  /// 仅对已有时间输入的节点同步动画。声明只用于取得有效时序，不再计算目标。
+  static CascadeTickResult tick({
+    required ResolvedStyle newTarget,
+    required ResolvedStyle oldCommitted,
+    required Style? style,
+    required int state,
+    required StyleAnimationDriver? driver,
+    Duration? forceTransitionDuration,
+    Curve? forceTransitionCurve,
+    FieldMask inheritedThemeAnimationMask = FieldMask.empty,
+    FieldMask keyframeAnimationMask = FieldMask.empty,
+  }) {
+    final iterMask = _groups(oldCommitted, newTarget);
+    var changedMask = FieldMask.empty;
+    ResolvedStyleBuilder? builder;
 
     // activeFields 是稳定快照。跳过的组已到达目标，不应继续旧动画。
     if (driver != null && driver.hasActiveAnimations) {
@@ -99,7 +101,7 @@ class CascadeTick {
     }
 
     final hasForce = forceTransitionDuration != null && forceTransitionCurve != null;
-    final transitions = animate && !hasForce ? _effectiveTransitions(style: style, state: state) : const <Transition>[];
+    final transitions = hasForce ? const <Transition>[] : _effectiveTransitions(style: style, state: state);
 
     for (final field in iterMask.fields) {
       final spec = FieldSpecs.of(field);
@@ -109,11 +111,6 @@ class CascadeTick {
 
       if (_valuesEqual(currentVal, targetVal)) {
         driver?.cancelAnimation(field);
-        continue;
-      }
-
-      if (!animate) {
-        changedMask = FieldMask.setBit(changedMask, field.index);
         continue;
       }
 
@@ -173,11 +170,7 @@ class CascadeTick {
       }
     }
 
-    return (
-      newTarget: newTarget,
-      newCommitted: builder == null ? newTarget : builder.build(),
-      changedMask: changedMask,
-    );
+    return (newCommitted: builder == null ? newTarget : builder.build(), changedMask: changedMask);
   }
 
   /// 动画 tick 时批量更新所有字段 — 单次 builder + 单次 build。

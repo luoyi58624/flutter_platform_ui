@@ -25,7 +25,7 @@ class BenchmarkProbe {
     return true;
   }
 
-  /// [CascadeTick.tick] 入口计数。
+  /// 求目标的次数。直接提交已解析的样式和采样动画都不计入。
   static int cascadeTickCount = 0;
 
   /// [ResolvedStyleBuilder.build] 入口计数。

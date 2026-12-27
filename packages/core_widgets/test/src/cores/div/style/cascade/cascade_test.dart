@@ -2106,13 +2106,24 @@ void main() {
         expect(on.textStyle.color, const Color(0xFFFF0000));
       });
 
+      test('首提交显式区分无旧值和默认值，后续增删字段均能产生相同差异', () {
+        const value = ResolvedStyle(box: .new(width: .pixels(24), bgColor: .new(0xff112233)));
+        expect(CascadeTick.diff(null, value, hasConsumers: false).isEmpty, isTrue);
+        final add = CascadeTick.diff(.initial, value, hasConsumers: false);
+        expect(add.fields, unorderedEquals([TransitionField.width, TransitionField.bgColor]));
+        expect(CascadeTick.diff(value, .initial, hasConsumers: false), add);
+        expect(CascadeTick.diff(value, value.copyWith()).isEmpty, isTrue);
+      });
+
       test('transition 采样只写 committed，target 始终保留声明值', () {
         const red = Color(0xFFFF0000), blue = Color(0xFF0000FF);
         final driver = StyleAnimationDriver(onTick: () {});
         addTearDown(driver.dispose);
+        const declaration = Style(color: red, transition: [.all(.new(milliseconds: 100), Curves.linear)]);
+        final target = applyAndBuild(style: declaration);
         final result = CascadeTick.tick(
-          style: const Style(color: red, transition: [Transition.all(Duration(milliseconds: 100), Curves.linear)]),
-          parent: null,
+          style: declaration,
+          newTarget: target,
           oldCommitted: applyAndBuild(style: const Style(color: blue)),
           state: 0,
           driver: driver,
@@ -2124,7 +2135,7 @@ void main() {
         );
         expect(sampled.textStyle.color, PremulColor.lerp(blue, red, 0.5));
         expect(FieldMask.has(changed, TransitionField.color.index), isTrue);
-        expect(result.newTarget.textStyle.color, red);
+        expect(target.textStyle.color, red);
         expect(result.newCommitted.textStyle.color, blue);
       });
     });
@@ -3249,7 +3260,7 @@ void main() {
       final driver = StyleAnimationDriver(onTick: () {});
       final result = CascadeTick.tick(
         style: style,
-        parent: null,
+        newTarget: StyleSpec.resolve(style: style, parent: null, state: stateWith(activeStates)),
         oldCommitted: oldCommitted,
         state: stateWith(activeStates),
 

@@ -104,7 +104,9 @@ class RenderDiv extends RenderBox
 
   Style? _style;
 
-  ResolvedStyle _committedResolved = ResolvedStyle.initial;
+  // null 只表示还未提交过。即便首次提交的是 initial，后续变化也必须正常标脏。
+  ResolvedStyle? _committed;
+  ResolvedStyle get _committedResolved => _committed ?? ResolvedStyle.initial;
 
   ResolvedStyle _targetResolved = ResolvedStyle.initial;
 
@@ -915,26 +917,34 @@ class RenderDiv extends RenderBox
     final keyframeMask = _syncKeyframeRunner();
     final previous = _committedResolved;
     assert(BenchmarkProbe.trace(this, 'resolve', inheritedThemeAnimationMask));
-    final result = CascadeTick.tick(
+    final target = StyleSpec.resolve(
       style: _style,
       parent: _parentResolved,
-      oldCommitted: previous,
       state: _stateBits,
-      driver: driver,
-      forceTransitionDuration: theme?.duration,
-      forceTransitionCurve: theme?.curve,
-      inheritedThemeAnimationMask: inheritedThemeAnimationMask,
-      keyframeAnimationMask: keyframeMask,
-      hostHasInheritanceConsumers: firstChild != null || _content != null,
+      previousVars: previous.inheritedVars,
     );
-    _targetResolved = result.newTarget;
+    _targetResolved = target;
+    final sample = driver == null && keyframeMask.isEmpty
+        ? null
+        : CascadeTick.tick(
+            newTarget: target,
+            oldCommitted: previous,
+            style: _style,
+            state: _stateBits,
+            driver: driver,
+            forceTransitionDuration: theme?.duration,
+            forceTransitionCurve: theme?.curve,
+            inheritedThemeAnimationMask: inheritedThemeAnimationMask,
+            keyframeAnimationMask: keyframeMask,
+          );
     // 瞬时切换没有后续动画帧，直接把本帧变化作为主题终值传下去，避免子节点再启动自己的过渡。
     final delta = _commitResolved(
-      result.newCommitted,
-      result.changedMask,
+      sample?.newCommitted ?? target,
+      sample?.changedMask,
       checkedVars: previous.inheritedVars,
       inWalk: inWalk,
-      themeAnimationMask: theme?.duration == Duration.zero ? result.changedMask : inheritedThemeAnimationMask,
+      instantTheme: theme?.duration == Duration.zero,
+      themeAnimationMask: inheritedThemeAnimationMask,
     );
     // 同步施加当前关键帧采样：committed 不带着裸基值过帧（mount 即首帧生效）。
     if (keyframeMask.isNotEmpty) _applyKeyframeSample();
@@ -965,19 +975,28 @@ class RenderDiv extends RenderBox
   /// 完整级联已稳定化等值变量，纯继承也已判等。只复用同一旧表的结论，重入换表后重新检查。
   InheritedDelta? _commitResolved(
     ResolvedStyle value,
-    FieldMask changedMask, {
+    FieldMask? knownChanges, {
     FieldMask themeAnimationMask = FieldMask.empty,
     InheritedVars? checkedVars,
     bool inWalk = false,
+    bool instantTheme = false,
   }) {
+    final changedMask =
+        knownChanges ??
+        CascadeTick.diff(
+          _committed,
+          value,
+          hasConsumers: firstChild != null || _content != null || (_styleChildren?.isNotEmpty ?? false),
+        );
+    if (instantTheme) themeAnimationMask = changedMask;
     assert(BenchmarkProbe.trace(this, 'commit', themeAnimationMask));
     var varsChanged = false;
     var notifyBridge = false;
-    if (!identical(_committedResolved, value)) {
-      final oldCommitted = _committedResolved;
+    final oldCommitted = _committedResolved;
+    _committed = value;
+    if (!identical(oldCommitted, value)) {
       final oldInheritedBox = oldCommitted.inheritedBox;
       final oldVars = oldCommitted.inheritedVars;
-      _committedResolved = value;
       _syncCompositedOpacity(oldCommitted, value);
       // cursor 只继承、不改变像素；静止鼠标仍需在下一帧读取新的样式光标。
       if (oldInheritedBox.cursor != value.inheritedBox.cursor) owner?.requestVisualUpdate();

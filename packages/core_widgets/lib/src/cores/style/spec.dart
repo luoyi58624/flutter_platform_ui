@@ -1,3 +1,4 @@
+import '../../foundation/benchmark_probe.dart';
 import '../../styles/style/resolved.dart';
 import '../../styles/style/style.dart';
 import 'bit_mask.dart';
@@ -34,6 +35,7 @@ final class StyleSpec {
     required int state,
     InheritedVars? previousVars,
   }) {
+    assert(++BenchmarkProbe.cascadeTickCount > 0);
     final selection = StyleVariants.selectionOf(style, state);
     final builder = ResolvedStyleBuilder.fromParent(
       parent,
