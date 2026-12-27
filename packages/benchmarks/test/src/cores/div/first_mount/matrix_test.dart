@@ -15,7 +15,8 @@ void main() {
   final env = Platform.environment;
   final mode = env['MOUNT_MODE'] ?? 'shared';
   const n = 100;
-  final group = env['MOUNT_MATRIX'] ?? 'size,color,text';
+  // 在默认结构回归也守住缺省和显式空样式。计时场景仍由独立入口选择。
+  final group = env['MOUNT_MATRIX'] ?? 'size,color,text,empty,emptyStyle';
   // 只在结构核对时遍历，绝不进入 Profile 的计时帧。
   void count(WidgetTester tester, Widget root, String scenario, String arm, {String phase = 'mount'}) {
     if (env['MOUNT_COUNTS'] != '1') return;
