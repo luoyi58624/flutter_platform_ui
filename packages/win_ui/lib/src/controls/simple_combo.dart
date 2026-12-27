@@ -16,8 +16,13 @@ class const WinSimpleComboBox({
   final bool autofocus = false,
   final bool error = false,
   final double? height,
+
+  /// 列表行高，不影响上方的输入框。实际行高不会小于文本所需高度。
+  final double? rowHeight,
 }) extends StatefulWidget {
-  this : assert(height == null || height > 0 && height < double.infinity);
+  this
+    : assert(height == null || height > 0 && height < double.infinity),
+      assert(rowHeight == null || rowHeight > 0 && rowHeight < double.infinity);
 
   @override
   State<WinSimpleComboBox> createState() => _SimpleComboState();
@@ -100,11 +105,13 @@ class _SimpleComboState extends State<WinSimpleComboBox> {
     final skin = ControlSkin.of(context);
     final dpi = MediaQuery.devicePixelRatioOf(context);
     final font = MediaQuery.textScalerOf(context).scale(skin.controlFontSize);
-    final row = skin.classic
-        ? (font * 1.32 * dpi).round() / dpi + (dpi < 1.5 ? 3 / dpi : 0)
-        : math.max(skin.controlHeight, font * 1.3 + 4);
+    final row =
+        widget.rowHeight ??
+        (skin.classic
+            ? (font * 1.32 * dpi).round() / dpi + (dpi < 1.5 ? 3 / dpi : 0)
+            : math.max(skin.controlHeight, font * 1.3 + 4));
     final input = skin.classic
-        ? math.max(font * 1.3 + 3, (font * 1.32 * dpi).round() / dpi + 8 / dpi)
+        ? math.max(font * 1.3 + 3, ((font * 1.32 * dpi).round() + (dpi < 1.5 ? 8 : 7)) / dpi)
         : math.max(skin.controlHeight, font * 1.3 + 10);
     final disabled = widget.onChanged == null;
     return LayoutBuilder(

@@ -32,15 +32,17 @@ class const WinDialog({
   final EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(22, 16, 22, 22),
 }) extends StatefulWidget {
   /// 弹出可拖动的对话框，使用 [Navigator.pop] 传回结果。默认点击外部不丢失草稿。
+  /// 依赖窗口 DPI 的布局可以提供 [widthBuilder] 代替固定 [width]，跨屏时保留当前输入。
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
     double width = 420,
+    double Function(BuildContext context)? widthBuilder,
     bool dismissible = false,
   }) => base.Dialog.show<T>(
     context,
     builder: (context) => _DialogArea(
-      width: width,
+      width: widthBuilder?.call(context) ?? width,
       dismissible: dismissible,
       child: Builder(builder: builder),
     ),

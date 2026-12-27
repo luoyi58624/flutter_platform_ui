@@ -1,4 +1,5 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
 
 /// 可分别切换的字符效果。颜色、字体和字号与这些效果相互独立。
 enum WinTextEffect { bold, italic, underline, strikeThrough }
@@ -11,11 +12,35 @@ class const WinTextFormat({
   final double? size,
   final Color? color,
   final bool bold = false,
+  final bool light = false,
   final bool italic = false,
   final bool underline = false,
   final bool strikeThrough = false,
 }) {
-  this : assert(size == null || size > 0 && size < double.infinity);
+  this : assert(size == null || size > 0 && size < double.infinity), assert(!bold || !light);
+
+  /// 字体对话框、正文与预览共用字重。未显式设置字重时正文沿用编辑器的字重。
+  FontWeight? get weight => bold
+      ? .w700
+      : light
+      ? .w300
+      : null;
+
+  /// 转成可供正文或预览使用的内核样式。组合下划线与删除线时保留两种效果。
+  Style get style => .new(
+    fontFamily: family,
+    fontSize: size,
+    color: color,
+    fontWeight: weight ?? .w400,
+    fontStyle: italic ? .italic : .normal,
+    textDecorationLine: underline && strikeThrough
+        ? TextDecoration.combine(const [.underline, .lineThrough])
+        : underline
+        ? .underline
+        : strikeThrough
+        ? .lineThrough
+        : .none,
+  );
 
   /// 检查一个独立效果。
   bool has(WinTextEffect effect) => switch (effect) {
@@ -31,6 +56,7 @@ class const WinTextFormat({
     size: size,
     color: color,
     bold: effect == .bold ? enabled : bold,
+    light: light && !(effect == .bold && enabled),
     italic: effect == .italic ? enabled : italic,
     underline: effect == .underline ? enabled : underline,
     strikeThrough: effect == .strikeThrough ? enabled : strikeThrough,
@@ -42,6 +68,7 @@ class const WinTextFormat({
     size: size,
     color: value,
     bold: bold,
+    light: light,
     italic: italic,
     underline: underline,
     strikeThrough: strikeThrough,
@@ -53,6 +80,7 @@ class const WinTextFormat({
     size: size,
     color: color,
     bold: bold,
+    light: light,
     italic: italic,
     underline: underline,
     strikeThrough: strikeThrough,
@@ -66,12 +94,13 @@ class const WinTextFormat({
           size == other.size &&
           color == other.color &&
           bold == other.bold &&
+          light == other.light &&
           italic == other.italic &&
           underline == other.underline &&
           strikeThrough == other.strikeThrough;
 
   @override
-  int get hashCode => Object.hash(family, size, color, bold, italic, underline, strikeThrough);
+  int get hashCode => Object.hash(family, size, color, bold, light, italic, underline, strikeThrough);
 }
 
 /// 正文中的一个非空格式区间，采用 Flutter 选区相同的 UTF-16 左闭右开偏移。

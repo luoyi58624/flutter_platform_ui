@@ -278,7 +278,7 @@ class WinRichEditBoxState extends _DocumentState {
             text: text.substring(lo, stop),
             style: .new(
               color: format.color,
-              fontWeight: format.bold ? .w700 : null,
+              fontWeight: format.weight,
               fontStyle: format.italic ? .italic : null,
               fontFamily: format.family,
               fontSize: format.size,

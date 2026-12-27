@@ -147,7 +147,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     _cursor = _firstSelected();
     if (_cursor < 0) _cursor = _items.indexWhere((e) => !e.disabled);
     _anchor = _cursor;
-    if (_cursor >= 0 && (_cursor > 0 || previous > 0)) _afterLayout();
+    if (_cursor >= 0 && (_cursor > 0 || previous > 0)) _afterLayout(start: _simple && _height == 0);
   }
 
   @override
@@ -201,22 +201,23 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   }
 
   /// 变更字号、更换数据和初次挂载要等新的滚动范围就绪；连续键盘移动则立即定位。
-  void _afterLayout() {
+  void _afterLayout({bool start = false}) {
     if (_pending) return;
     _pending = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _pending = false;
-      if (mounted) _reveal();
+      if (mounted) _reveal(start: start);
     });
   }
 
-  void _reveal() {
+  void _reveal({bool start = false}) {
     if (_cursor < 0 || !_scroll.attached || !_scroll.position.hasDimensions) return;
     final p = _scroll.position;
     final top = (_cursor ~/ _columns) * _height;
     final bottom = top + _height - p.viewportDimension;
-    if (top < p.pixels || bottom > p.pixels) {
-      _scroll.jumpTo((top < p.pixels ? top : bottom).clamp(0, p.maxScrollExtent));
+    // 常开组合框首次展示时将当前值排在顶部，后续方向键只滚动必要的距离。
+    if (start || top < p.pixels || bottom > p.pixels) {
+      _scroll.jumpTo((start || top < p.pixels ? top : bottom).clamp(0, p.maxScrollExtent));
     }
   }
 

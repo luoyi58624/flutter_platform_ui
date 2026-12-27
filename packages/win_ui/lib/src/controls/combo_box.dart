@@ -43,8 +43,14 @@ class WinComboBox<T extends Object> extends Select<T> {
     super.optionExtent = 24,
     super.menuMaxHeight = 490,
     super.menuWidth,
+    this.selectedLeadingWidth,
     PopupPlacement? placement,
-  }) : super(placement: placement ?? (searchable ? null : PopupPlacement.center));
+  }) : assert(selectedLeadingWidth == null || selectedLeadingWidth > 0 && selectedLeadingWidth < double.infinity),
+       super(placement: placement ?? (searchable ? null : PopupPlacement.center));
+
+  /// 单选框收起时保留前导图形的宽度（例如颜色样本）。默认只显示文字；
+  /// 搜索输入和多选摘要不添加图形，空间不足时优先保留文字。
+  final double? selectedLeadingWidth;
 
   /// 多选列表不在每次选择时关闭。触发器显示已选内容摘要，[min] 和 [max] 约束用户操作。
   const WinComboBox.multi({
@@ -75,7 +81,8 @@ class WinComboBox<T extends Object> extends Select<T> {
     super.menuMaxHeight = 390,
     super.menuWidth,
     super.placement,
-  }) : super.multi();
+  }) : selectedLeadingWidth = null,
+       super.multi();
 
   @override
   SelectState<T> createState() => _ComboState<T>();
@@ -309,6 +316,7 @@ class WinComboBox<T extends Object> extends Select<T> {
 
     final label = state.displayText;
     final field = state as _ComboState<T>;
+    final leading = selectedLeadingWidth == null ? null : state.selectedOption?.leading;
     return Div(
       focusNode: state.triggerFocusNode,
       autofocus: autofocus,
@@ -325,15 +333,29 @@ class WinComboBox<T extends Object> extends Select<T> {
       child: LayoutBuilder(
         builder: (context, box) {
           final tail = _suffix(context, state, skin, (box.maxWidth - 12).clamp(0, 52));
+          final space = box.maxWidth - tail.width;
+          final showLeading = leading != null && space >= selectedLeadingWidth! + size + 2;
           return Row(
             children: [
+              if (showLeading)
+                ExcludeSemantics(
+                  child: Div(
+                    style: .new(width: selectedLeadingWidth! + 2, padding: const .only(right: 2), alignment: .center),
+                    child: leading,
+                  ),
+                ),
               Expanded(
                 child: ExcludeSemantics(
                   child: Div(
                     style: label.isEmpty ? _caption.copyWith(color: skin.muted) : _caption,
                     child: label.isEmpty
                         ? placeholder
-                        : field.caption(context, label, box.maxWidth - tail.width, appearance),
+                        : field.caption(
+                            context,
+                            label,
+                            showLeading ? space - selectedLeadingWidth! - 2 : space,
+                            appearance,
+                          ),
                   ),
                 ),
               ),
