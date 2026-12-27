@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 import '../picker.dart';
 
@@ -13,15 +12,15 @@ class TransformExample extends StatelessWidget {
     index,
   ) {
     return Div(
-      style: Style(
+      style: .new(
         width: 152,
         height: 54,
-        alignment: Alignment.center,
-        borderRadius: BorderRadius.circular(12),
-        color: const Color(0xff663c15),
-        bgColor: const Color(0xffffda91),
-        transform: Transform.rotate(index == 0 ? 0 : -0.23),
-        transformOrigin: index == 2 ? Alignment.centerLeft : Alignment.center,
+        alignment: .center,
+        borderRadius: .circular(12),
+        color: const .new(0xff663c15),
+        bgColor: const .new(0xffffda91),
+        transform: .rotate(index == 0 ? 0 : -0.23),
+        transformOrigin: index == 2 ? .centerLeft : .center,
       ),
       child: 'A 区  ·  12 排 6 座',
     );

@@ -10,52 +10,47 @@
 
 ```dart [纯色矩形]
 import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Style;
 
 const rectangle = Div(
-  style: Style(
+  style: .new(
     width: 120,
     height: 80,
-    bgColor: Color(0xFF409EFF),
+    bgColor: .new(0xFF409EFF),
   ),
 );
 ```
 
 ```dart [圆角矩形]
 import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Style;
 
-const rectangle = Div(
-  style: Style(
+final rectangle = Div(
+  style: .new(
     width: 120,
     height: 80,
-    bgColor: Color(0xFF409EFF),
-    borderRadius: BorderRadius.all(Radius.circular(16)), // [!code highlight]
+    bgColor: .new(0xFF409EFF),
+    borderRadius: .circular(16), // [!code highlight]
   ),
 );
 ```
 
 ```dart [动画变体]
 import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Style, Transition;
+import 'package:core_widgets/style.dart' show Style;
 
-const active = Style(
-  bgColor: Color(0xFF805AD5),
-  borderRadius: BorderRadius.all(Radius.circular(40)),
+final active = Style(
+  bgColor: .new(0xFF805AD5),
+  borderRadius: .circular(40),
 );
 
-const rectangle = Div(
-  style: Style(
+final rectangle = Div(
+  style: .new(
     width: 120,
     height: 80,
-    bgColor: Color(0xFF409EFF),
-    borderRadius: BorderRadius.all(Radius.circular(16)),
+    bgColor: .new(0xFF409EFF),
+    borderRadius: .circular(16),
     onHover: active, // [!code highlight]
     onTap: active, // [!code highlight]
-    transition: [Transition.all(Duration(milliseconds: 300))], // [!code highlight]
+    transition: [.all()], // [!code highlight]
   ),
 );
 ```
@@ -66,7 +61,7 @@ const rectangle = Div(
 
 </flutter-preview>
 
-右边的矩形在悬停（`onHover`）或按住（`onTap`）时使用 `active` 样式。`transition` 让变化在 300 毫秒内完成。
+右边的矩形在悬停（`onHover`）或按住（`onTap`）时使用 `active` 样式。`transition: [.all()]` 让颜色和圆角一起平滑变化。
 
 ## 内容对齐
 
@@ -78,12 +73,12 @@ const rectangle = Div(
 
 ```dart [靠右]
 const Div(
-  style: Style(
+  style: .new(
     width: 240,
     height: 80,
-    bgColor: Color(0xffe3f0ff),
-    color: Color(0xff174b86),
-    alignment: Alignment.centerRight, // [!code highlight]
+    bgColor: .new(0xffe3f0ff),
+    color: .new(0xff174b86),
+    alignment: .centerRight, // [!code highlight]
   ),
   child: 'Hello World',
 )
@@ -107,13 +102,13 @@ const Div(
 
 ```dart [用法]
 const Div(
-  style: Style(
-    padding: EdgeInsets.all(20), // 文字与边框的距离
-    margin: EdgeInsets.all(12),  // 边框与外层的距离
-    bgColor: Color(0xffffba78),
-    border: Border.all(
+  style: .new(
+    padding: .all(20), // 文字与边框的距离
+    margin: .all(12),  // 边框与外层的距离
+    bgColor: .new(0xffffba78),
+    border: .all(
       borderWidth: 2,
-      borderColor: Color(0xffb96420),
+      borderColor: .new(0xffb96420),
     ),
   ),
   child: 'Hello World',
@@ -130,7 +125,7 @@ const Div(
 
 ## 长文只显示两行
 
-把 `maxLines` 设为 2，再用 `TextOverflow.ellipsis` 把两行放不下的文字换成省略号。点「全文」时，要同时取消行数限制和省略号。
+用 `maxLines: 2` 限制行数，`textOverflow: .ellipsis` 让超出的文字显示为省略号。点「全文」时，同时取消这两项设置。
 
 <flutter-preview name="divOverflow">
 
@@ -138,12 +133,12 @@ const Div(
 
 ```dart [两行]
 const Div(
-  style: Style(
+  style: .new(
     width: 264,
-    padding: EdgeInsets.all(14),
+    padding: .all(14),
     fontSize: 15,
     maxLines: 2,
-    textOverflow: TextOverflow.ellipsis,
+    textOverflow: .ellipsis,
   ),
   child: '今晚八点，天台放映《海边的夏天》。'
       '带上一件薄外套，露天座位有点凉。'
@@ -173,10 +168,10 @@ const Div(
     '还剩 ',
     Text(
       '3',
-      style: Style(
+      style: .new(
         fontSize: 26,
         fontWeight: .bold,
-        color: Color(0xffbb4c1f),
+        color: .new(0xffbb4c1f),
       ),
     ),
     ' 张票',

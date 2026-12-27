@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 /// 同一按钮接受指针和按键，并显示最近一次操作来自哪里。
 class KeyboardExample extends StatefulWidget {
@@ -23,25 +21,25 @@ class _KeyboardExampleState extends State<KeyboardExample> {
   @override
   Widget build(BuildContext context) => Center(
     child: Div(
-      style: Style(
+      style: .new(
         width: 238,
         height: 66,
-        alignment: Alignment.center,
-        color: const Color(0xffffffff),
-        bgColor: const Color(0xff116d61),
-        borderRadius: BorderRadius.circular(12),
-        onFocus: const Style(
-          outline: Outline(outlineColor: Color(0xffcf8522), outlineWidth: 3),
+        alignment: .center,
+        color: const .new(0xffffffff),
+        bgColor: const .new(0xff116d61),
+        borderRadius: .circular(12),
+        onFocus: const .new(
+          outline: .new(outlineColor: .new(0xffcf8522), outlineWidth: 3),
         ),
-        onTap: const Style(opacity: .75),
+        onTap: const .new(opacity: .75),
       ),
-      event: Event(
+      event: .new(
         cursor: SystemMouseCursors.click,
-        config: const EventConfig(keyboardActivation: .button),
+        config: const .new(keyboardActivation: .button),
         onTapDown: (e) => e.requestFocus(),
         onTap: (e) => add(e.keyEvent == null ? '点击' : '键盘'),
       ),
-      semantics: Semantics(
+      semantics: .new(
         button: true,
         label: '加一',
         value: '$count',

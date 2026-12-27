@@ -10,7 +10,7 @@ class ExampleGallery extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'Flutter Platform UI',
-    theme: ThemeData(colorSchemeSeed: const Color(0xff087565), splashFactory: InkRipple.splashFactory),
+    theme: .new(colorSchemeSeed: const .new(0xff087565), splashFactory: InkRipple.splashFactory),
     routes: {
       '/': _index,
       for (final entry in exampleIndex)
@@ -29,11 +29,11 @@ class ExampleGallery extends StatelessWidget {
         final entry = exampleIndex[index];
         final group = entry.preview.group;
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             if (index == 0 || exampleIndex[index - 1].preview.group != group)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 6),
+                padding: const .fromLTRB(16, 20, 16, 6),
                 child: Text(group, style: Theme.of(context).textTheme.titleMedium),
               ),
             ListTile(

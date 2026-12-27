@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 import '../picker.dart';
 
@@ -11,17 +10,13 @@ class PositionExample extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Picker(const ['靠左', '居中', '靠右'], (index) {
-        const positions = [
-          Alignment.centerLeft,
-          Alignment.center,
-          Alignment.centerRight,
-        ];
+        const positions = <Alignment>[.centerLeft, .center, .centerRight];
         return Div(
-          style: Style(
+          style: .new(
             width: 240,
             height: 80,
-            bgColor: const Color(0xffe3f0ff),
-            color: const Color(0xff174b86),
+            bgColor: const .new(0xffe3f0ff),
+            color: const .new(0xff174b86),
             alignment: positions[index],
           ),
           child: 'Hello World',

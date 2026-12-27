@@ -23,8 +23,7 @@ class InputBox extends SingleChildRenderObjectWidget {
   final Event event;
 
   @override
-  RenderInputBox createRenderObject(BuildContext context) =>
-      RenderInputBox(event);
+  RenderInputBox createRenderObject(BuildContext context) => .new(event);
 
   @override
   void updateRenderObject(BuildContext context, RenderInputBox renderObject) {
@@ -35,7 +34,7 @@ class InputBox extends SingleChildRenderObjectWidget {
 /// 一个接受不透明命中的普通 RenderProxyBox，不依赖 Div。
 class RenderInputBox extends RenderProxyBox {
   RenderInputBox(Event event) {
-    input = EventEngin(this, event);
+    input = .new(this, event);
   }
 
   late final EventEngin input;
@@ -78,15 +77,15 @@ class _HostExampleState extends State<HostExample> {
   @override
   Widget build(BuildContext context) => Center(
     child: InputBox(
-      event: Event(
+      event: .new(
         onTap: (e) => setState(
           () => label = 'x  ${e.localX.round()}    y  ${e.localY.round()}',
         ),
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xff134940),
-          borderRadius: BorderRadius.circular(16),
+          color: const .new(0xff134940),
+          borderRadius: .circular(16),
         ),
         child: SizedBox(
           width: 240,
@@ -94,9 +93,9 @@ class _HostExampleState extends State<HostExample> {
           child: Center(
             child: Text(
               label,
-              style: const TextStyle(
+              style: const .new(
                 inherit: false,
-                color: Color(0xffb3f7de),
+                color: .new(0xffb3f7de),
                 fontSize: 16,
               ),
             ),

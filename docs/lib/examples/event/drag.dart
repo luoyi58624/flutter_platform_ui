@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 /// 用每次移动的距离改变贴纸位置，边缘始终留在画板内。
 class DragExample extends StatefulWidget {
@@ -12,7 +10,7 @@ class DragExample extends StatefulWidget {
 }
 
 class _DragExampleState extends State<DragExample> {
-  Offset position = Offset.zero;
+  Offset position = .zero;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -24,29 +22,29 @@ class _DragExampleState extends State<DragExample> {
           final x = (bounds.maxWidth - 88).clamp(0.0, double.infinity) / 2;
           final y = (bounds.maxHeight - 46).clamp(0.0, double.infinity) / 2;
           return Div(
-            style: Style(
-              bgColor: const Color(0xfffbefd7),
-              borderRadius: BorderRadius.circular(16),
-              alignment: Alignment.center,
+            style: .new(
+              bgColor: const .new(0xfffbefd7),
+              borderRadius: .circular(16),
+              alignment: .center,
             ),
             child: Div(
-              style: Style(
+              style: .new(
                 width: 88,
                 height: 46,
-                alignment: Alignment.center,
-                transform: Transform.translate(
+                alignment: .center,
+                transform: .translate(
                   position.dx.clamp(-x, x),
                   position.dy.clamp(-y, y),
                 ),
-                borderRadius: BorderRadius.circular(10),
-                bgColor: const Color(0xffb55d21),
-                color: const Color(0xffffffff),
+                borderRadius: .circular(10),
+                bgColor: const .new(0xffb55d21),
+                color: const .new(0xffffffff),
               ),
-              event: Event(
+              event: .new(
                 cursor: SystemMouseCursors.move,
                 onDragUpdate: (e) => setState(() {
                   final next = position + e.delta;
-                  position = Offset(next.dx.clamp(-x, x), next.dy.clamp(-y, y));
+                  position = .new(next.dx.clamp(-x, x), next.dy.clamp(-y, y));
                 }),
               ),
               child: '拖动我',

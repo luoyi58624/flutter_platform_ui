@@ -12,15 +12,15 @@ class PaintExample extends StatelessWidget {
   Widget build(BuildContext context) =>
       Picker(const ['虚线框', '渐变', '阴影'], (index) {
         return Div(
-          style: Style(
-            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 20),
-            borderRadius: BorderRadius.circular(16),
-            bgColor: const Color(0xffeff4ff),
-            color: const Color(0xff303c6b),
+          style: .new(
+            padding: const .symmetric(horizontal: 36, vertical: 20),
+            borderRadius: .circular(16),
+            bgColor: const .new(0xffeff4ff),
+            color: const .new(0xff303c6b),
             fontWeight: .w600,
             border: index == 0
-                ? const Border.all(
-                    borderColor: Color(0xff5664ad),
+                ? const .all(
+                    borderColor: .new(0xff5664ad),
                     borderWidth: 2,
                     borderStyle: .dashed,
                   )
@@ -28,14 +28,14 @@ class PaintExample extends StatelessWidget {
             gradient: index == 1
                 ? const LinearGradient(
                     angle: 110,
-                    colors: [Color(0xffbcebe6), Color(0xffd8ceff)],
+                    colors: [.new(0xffbcebe6), .new(0xffd8ceff)],
                   )
                 : null,
             boxShadow: index == 2
                 ? const [
-                    BoxShadow(
-                      color: Color(0x525666ab),
-                      offset: Offset(0, 7),
+                    .new(
+                      color: .new(0x525666ab),
+                      offset: .new(0, 7),
                       blurRadius: 14,
                     ),
                   ]

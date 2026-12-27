@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 import '../picker.dart';
 
@@ -13,25 +12,25 @@ class ProgressExample extends StatelessWidget {
       Picker(const ['20%', '60%', '100%'], (index) {
         const widths = ['20%', '60%', '100%'];
         return Div(
-          style: Style(
+          style: .new(
             width: 300,
-            bgColor: const Color(0xffe2e8ef),
-            borderRadius: BorderRadius.circular(8),
-            alignment: Alignment.centerLeft,
+            bgColor: const .new(0xffe2e8ef),
+            borderRadius: .circular(8),
+            alignment: .centerLeft,
           ),
           child: Div(
-            style: Style(
+            style: .new(
               width: widths[index],
               height: 16,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: .circular(8),
               bgColor: index == 2
-                  ? const Color(0xff0c8871)
-                  : const Color(0xff6653b6),
+                  ? const .new(0xff0c8871)
+                  : const .new(0xff6653b6),
               transition: const [
-                Transition.fields({
-                  TransitionField.width,
-                  TransitionField.bgColor,
-                }, Duration(milliseconds: 500)),
+                .fields({
+                  .width,
+                  .bgColor,
+                }, .new(milliseconds: 500)),
               ],
             ),
           ),

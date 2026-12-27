@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Div;
 // 与仓库里的 toggle_test 使用同一个空占位，不在示例中复制渲染对象。
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
-import 'package:core_widgets/style.dart' show ResolvedStyle, Style;
+import 'package:core_widgets/style.dart' show ResolvedStyle;
 import 'package:material_ui/material_ui.dart';
 
 /// 打开示例即测量三组挂载耗时，重建界面不会重复测试。
@@ -17,16 +17,16 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   // #region rows
   static const _blue = Color(0xff0066cc);
   static const _cases = [
-    (name: '宽高', flutter: SizedBox(width: 48, height: 8), div: Div(style: Style(width: 48, height: 8))),
+    (name: '宽高', flutter: SizedBox(width: 48, height: 8), div: Div(style: .new(width: 48, height: 8))),
     (
       name: '背景色',
       flutter: SizedBox(width: 48, height: 8, child: ColoredBox(color: _blue)),
-      div: Div(style: Style(width: 48, height: 8, bgColor: _blue)),
+      div: Div(style: .new(width: 48, height: 8, bgColor: _blue)),
     ),
     (
       name: '文字',
-      flutter: Text('Ag', style: ResolvedStyle.initialTextStyle, textScaler: TextScaler.noScaling, maxLines: 1),
-      div: Div(child: 'Ag', style: Style(maxLines: 1)),
+      flutter: Text('Ag', style: ResolvedStyle.initialTextStyle, textScaler: .noScaling, maxLines: 1),
+      div: Div(child: 'Ag', style: .new(maxLines: 1)),
     ),
   ];
   // #endregion rows
@@ -82,7 +82,7 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   Widget build(BuildContext context) {
     final times = _times;
     return Material(
-      type: MaterialType.transparency,
+      type: .transparency,
       child: Center(
         child: ConstrainedBox(
           constraints: const .new(maxWidth: 480),

@@ -104,7 +104,6 @@ String _previewIndex() {
   final unit = parseString(content: File('lib/preview.dart').readAsStringSync()).unit;
   final out = StringBuffer('''// 由 tool/api.dart 生成，请修改 preview.dart 中的 @Preview。
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter/widgets.dart' show Size;
 
 import 'preview.dart';
 

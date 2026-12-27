@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 /// 每个示例独立记住自己的选项。只切换下方的内容，便于对比同一处样式。
 class Picker extends StatefulWidget {
@@ -31,30 +29,30 @@ class _PickerState extends State<Picker> {
             for (final (i, label) in widget.labels.indexed)
               Div(
                 selected: index == i,
-                style: Style(
+                style: .new(
                   fontSize: 13,
-                  color: const Color(0xff28534c),
-                  bgColor: const Color(0xffeaf1ef),
-                  padding: const EdgeInsets.symmetric(
+                  color: const .new(0xff28534c),
+                  bgColor: const .new(0xffeaf1ef),
+                  padding: const .symmetric(
                     horizontal: 12,
                     vertical: 8,
                   ),
-                  borderRadius: BorderRadius.circular(8),
-                  onSelected: const Style(
-                    color: Color(0xffffffff),
-                    bgColor: Color(0xff087565),
+                  borderRadius: .circular(8),
+                  onSelected: const .new(
+                    color: .new(0xffffffff),
+                    bgColor: .new(0xff087565),
                   ),
-                  onTap: const Style(opacity: .7),
+                  onTap: const .new(opacity: .7),
                 ),
-                semantics: Semantics(
+                semantics: .new(
                   button: true,
                   label: label,
                   selected: index == i,
                   onTap: () => setState(() => index = i),
                 ),
-                event: Event(
+                event: .new(
                   cursor: SystemMouseCursors.click,
-                  config: const EventConfig(keyboardActivation: .button),
+                  config: const .new(keyboardActivation: .button),
                   onTap: (_) => setState(() => index = i),
                 ),
                 child: label,

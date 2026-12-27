@@ -34,9 +34,7 @@ dependencies:
 
 ```dart
 import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Style;
 
 void main() => runApp(const ExampleApp());
 
@@ -45,16 +43,16 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => WidgetsApp(
-    color: const Color(0xff087565),
+    color: const .new(0xff087565),
     builder: (_, _) => Center(
       child: Div(
-        style: const Style(
-          padding: EdgeInsets.all(16),
-          bgColor: Color(0xff087565),
-          color: Color(0xffffffff),
-          onTap: Style(opacity: 0.7),
+        style: const .new(
+          padding: .all(16),
+          bgColor: .new(0xff087565),
+          color: .new(0xffffffff),
+          onTap: .new(opacity: 0.7),
         ),
-        event: Event(onTap: (e) => debugPrint('点击位置：${e.localPosition}')),
+        event: .new(onTap: (e) => debugPrint('点击位置：${e.localPosition}')),
         child: '点我',
       ),
     ),

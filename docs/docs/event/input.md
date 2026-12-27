@@ -27,8 +27,8 @@ Event(
 ::: details 想改成长按一秒，或让单击立即响应？
 ```dart
 Event(
-  config: const EventConfig(
-    longPressDelay: Duration(seconds: 1),
+  config: const .new(
+    longPressDelay: .new(seconds: 1),
     ignoreDoubleTapDelay: true,
   ),
   onTap: (_) => showTools(),
@@ -86,10 +86,10 @@ Event(
 
 ```dart [收藏按钮]
 Div(
-  event: Event(onTap: (_) => openCard()),
+  event: .new(onTap: (_) => openCard()),
   child: StopPropagation(
     child: Div(
-      event: Event(onTap: (_) => toggleFavorite()),
+      event: .new(onTap: (_) => toggleFavorite()),
       child: '收藏',
     ),
   ),
@@ -127,7 +127,7 @@ Event(
 
 ```dart [用法]
 Event(
-  config: const EventConfig(keyboardActivation: .button),
+  config: const .new(keyboardActivation: .button),
   onTap: (e) => add(e.keyEvent == null ? '点击' : '键盘'),
 )
 ```

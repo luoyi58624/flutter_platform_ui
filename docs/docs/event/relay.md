@@ -10,10 +10,10 @@
 
 ```dart [自由移动]
 Div(
-  style: Style(
-    transform: Transform.translate(position.dx, position.dy),
+  style: .new(
+    transform: .translate(position.dx, position.dy),
   ),
-  event: Event(
+  event: .new(
     onDragUpdate: (e) {
       setState(() => position += e.delta);
     },
@@ -46,11 +46,10 @@ Div(
 
 ```dart [计算拖动距离]
 double advance(DragEventDetails e, double value) {
-  const axis = Axis.horizontal;
-  final dx = e.remainingPrimaryDelta(axis);
+  final dx = e.remainingPrimaryDelta(.horizontal);
   final distance = dx.clamp(-value, 100 - value);
 
-  return value + e.consumePrimaryDelta(axis, distance);
+  return value + e.consumePrimaryDelta(.horizontal, distance);
 }
 ```
 
@@ -95,10 +94,9 @@ Event(
   onPointerSignal: (e) {
     if (e.originalEvent is! PointerScrollEvent) return;
 
-    const axis = Axis.vertical;
-    final dy = e.remainingPrimaryDelta(axis);
+    final dy = e.remainingPrimaryDelta(.vertical);
     final distance = dy.clamp(-offset, 1000 - offset);
-    final used = e.consumePrimaryDelta(axis, distance);
+    final used = e.consumePrimaryDelta(.vertical, distance);
     if (used != 0) setState(() => offset += used);
   },
 )

@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 /// 同一张卡片中，一处允许冒泡，另一处只处理自己的点击。
 class PropagationExample extends StatefulWidget {
@@ -15,14 +13,14 @@ class _PropagationExampleState extends State<PropagationExample> {
   int outer = 0, inner = 0;
 
   Widget action(String title) => Div(
-    style: Style(
-      bgColor: const Color(0xff0b7368),
-      color: const Color(0xffffffff),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      borderRadius: BorderRadius.circular(10),
-      onTap: const Style(opacity: 0.7),
+    style: .new(
+      bgColor: const .new(0xff0b7368),
+      color: const .new(0xffffffff),
+      padding: const .symmetric(horizontal: 14, vertical: 10),
+      borderRadius: .circular(10),
+      onTap: const .new(opacity: 0.7),
     ),
-    event: Event(
+    event: .new(
       cursor: SystemMouseCursors.click,
       onTap: (_) => setState(() => inner++),
     ),
@@ -32,13 +30,13 @@ class _PropagationExampleState extends State<PropagationExample> {
   @override
   Widget build(BuildContext context) => Center(
     child: Div(
-      style: Style(
-        padding: const EdgeInsets.all(18),
-        bgColor: const Color(0xffe3f5f1),
-        color: const Color(0xff134d46),
-        borderRadius: BorderRadius.circular(16),
+      style: .new(
+        padding: const .all(18),
+        bgColor: const .new(0xffe3f5f1),
+        color: const .new(0xff134d46),
+        borderRadius: .circular(16),
       ),
-      event: Event(onTap: (_) => setState(() => outer++)),
+      event: .new(onTap: (_) => setState(() => outer++)),
       child: Column(
         mainAxisSize: .min,
         children: [

@@ -9,14 +9,14 @@ void main() {
   final result = find.textContaining(RegExp(r'^\d+\.\d{3} ms$'));
   final empty = find.byWidget(EmptyWidget.instance);
   final boxes = find.byWidgetPredicate((w) => w is SizedBox && w.width == 48 && w.height == 8);
-  final blue = find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0xff0066cc));
+  final blue = find.byWidgetPredicate((w) => w is ColoredBox && w.color == const .new(0xff0066cc));
 
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(textScaler: TextScaler.linear(1.1)),
+        data: const .new(textScaler: .linear(1.1)),
         child: Directionality(
-          textDirection: TextDirection.ltr,
+          textDirection: .ltr,
           child: Center(child: SizedBox(width: 280, height: 176, child: divPerformance())),
         ),
       ),

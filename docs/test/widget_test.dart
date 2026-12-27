@@ -5,7 +5,6 @@ import 'package:docs/gallery.dart';
 import 'package:docs/preview.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -14,7 +13,7 @@ void main() {
   Finder label(Object value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
   Future<void> preview(WidgetTester tester, Widget child) =>
-      tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: child));
+      tester.pumpWidget(Directionality(textDirection: .ltr, child: child));
 
   testWidgets('独立目录按需进入示例，返回后释放上一个节点', (tester) async {
     await tester.pumpWidget(const ExampleGallery());
@@ -116,9 +115,9 @@ void main() {
     await tester.tap(label('＋  关注更新'));
     await tester.pumpAndSettle();
     expect(label('✓  已关注'), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(.tab);
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(.enter);
     await tester.pumpAndSettle();
     expect(label('＋  关注更新'), findsOneWidget);
   });
@@ -139,7 +138,7 @@ void main() {
     final box = find.byType(InputBox);
     final render = tester.renderObject<RenderInputBox>(box);
     final initial = render.input.event;
-    await tester.tapAt(tester.getTopLeft(box) + const Offset(80, 32));
+    await tester.tapAt(tester.getTopLeft(box) + const .new(80, 32));
     await tester.pumpAndSettle();
     expect(find.text('x  80    y  32'), findsOneWidget);
     expect(EventEngin.of(render), same(render.input));
@@ -152,12 +151,12 @@ void main() {
     await preview(tester, eventTap());
     final p = tester.getCenter(label('点一下，试试看'));
     await tester.tapAt(p);
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const .new(milliseconds: 350));
     expect(label('单击 1 次   ·   双击 0 次   ·   长按 0 次'), findsOneWidget);
     await tester.tapAt(p);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const .new(milliseconds: 100));
     await tester.tapAt(p);
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const .new(milliseconds: 350));
     expect(label('单击 1 次   ·   双击 1 次   ·   长按 0 次'), findsOneWidget);
     await tester.longPressAt(p);
     await tester.pumpAndSettle();
@@ -169,9 +168,9 @@ void main() {
     await tester.tap(label('点我，或用 Tab 选中我'));
     await tester.pumpAndSettle();
     expect(label('点击  ·  累计 1 次'), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(.enter);
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.sendKeyEvent(.space);
     await tester.pumpAndSettle();
     expect(label('键盘  ·  累计 3 次'), findsOneWidget);
   });
@@ -181,17 +180,17 @@ void main() {
     final sticker = label('拖动我');
     final start = tester.getCenter(sticker);
     final gesture = await tester.startGesture(start);
-    await gesture.moveBy(const Offset(38, 0));
-    await gesture.moveBy(const Offset(62, 0));
+    await gesture.moveBy(const .new(38, 0));
+    await gesture.moveBy(const .new(62, 0));
     await gesture.up();
     await tester.pumpAndSettle();
     // 平移发生在绘制阶段，检查新位置能否点到贴纸，而不是读取原布局坐标。
-    final moved = tester.hitTestOnBinding(start + const Offset(78, 0));
+    final moved = tester.hitTestOnBinding(start + const .new(78, 0));
     expect(moved.path.map((e) => e.target), contains(tester.renderObject(sticker)));
     await preview(tester, eventWheel());
     final center = tester.getCenter(label('在这里滚动  ·  50%'));
     for (final dy in [600.0, -1100.0]) {
-      await tester.sendEventToBinding(PointerScrollEvent(position: center, scrollDelta: Offset(0, dy)));
+      await tester.sendEventToBinding(PointerScrollEvent(position: center, scrollDelta: .new(0, dy)));
       await tester.pumpAndSettle();
       expect(label(dy > 0 ? '在这里滚动  ·  100%' : '在这里滚动  ·  0%'), findsOneWidget);
     }
@@ -200,12 +199,12 @@ void main() {
   testWidgets('双指张开放大标签，复原后仍可用按钮放大', (tester) async {
     await preview(tester, eventScale());
     final center = tester.getCenter(label('100%'));
-    final a = await tester.startGesture(center - const Offset(36, 0), pointer: 11);
-    final b = await tester.startGesture(center + const Offset(36, 0), pointer: 12);
-    await a.moveBy(const Offset(-24, 0));
-    await b.moveBy(const Offset(24, 0));
-    await a.moveBy(const Offset(-20, 0));
-    await b.moveBy(const Offset(20, 0));
+    final a = await tester.startGesture(center - const .new(36, 0), pointer: 11);
+    final b = await tester.startGesture(center + const .new(36, 0), pointer: 12);
+    await a.moveBy(const .new(-24, 0));
+    await b.moveBy(const .new(24, 0));
+    await a.moveBy(const .new(-20, 0));
+    await b.moveBy(const .new(20, 0));
     await tester.pump();
     expect(label('133%'), findsOneWidget);
     await a.up();
@@ -232,8 +231,8 @@ void main() {
   testWidgets('Event 拖到边界后外层接收剩余位移', (tester) async {
     await preview(tester, eventRelay());
     final gesture = await tester.startGesture(tester.getCenter(label('←   在这里水平拖动   →')));
-    await gesture.moveBy(const Offset(30, 0));
-    await gesture.moveBy(const Offset(120, 0));
+    await gesture.moveBy(const .new(30, 0));
+    await gesture.moveBy(const .new(120, 0));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(label(100), findsOneWidget);

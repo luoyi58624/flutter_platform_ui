@@ -36,10 +36,9 @@ Event(
 
 ```dart
 import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/event.dart' show Event;
 
 Div(
-  event: Event(onTap: (e) => openAt(e.globalPosition)),
+  event: .new(onTap: (e) => openAt(e.globalPosition)),
   child: '打开菜单',
 )
 ```

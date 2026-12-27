@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 /// 用每次手势开始时的大小和角度作基准。鼠标用户也可以点下方按钮试效果。
 class ScaleExample extends StatefulWidget {
@@ -26,16 +24,16 @@ class _ScaleExampleState extends State<ScaleExample> {
   });
 
   Widget button(String title, VoidCallback action) => Div(
-    event: Event(
+    event: .new(
       cursor: SystemMouseCursors.click,
-      config: const EventConfig(keyboardActivation: .button),
+      config: const .new(keyboardActivation: .button),
       onTap: (_) => action(),
     ),
-    style: Style(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      borderRadius: BorderRadius.circular(8),
-      bgColor: const Color(0xffe9e6fa),
-      color: const Color(0xff483b87),
+    style: .new(
+      padding: const .symmetric(horizontal: 12, vertical: 8),
+      borderRadius: .circular(8),
+      bgColor: const .new(0xffe9e6fa),
+      color: const .new(0xff483b87),
     ),
     child: title,
   );
@@ -47,29 +45,29 @@ class _ScaleExampleState extends State<ScaleExample> {
       spacing: 12,
       children: [
         Div(
-          event: Event(
+          event: .new(
             onScaleStart: (_) => start(),
             onScaleUpdate: (e) =>
                 update(startZoom * e.scale, startAngle + e.rotation),
           ),
-          style: Style(
+          style: .new(
             width: 276,
             height: 164,
-            alignment: Alignment.center,
-            bgColor: const Color(0xfff2f0fd),
-            borderRadius: BorderRadius.circular(16),
+            alignment: .center,
+            bgColor: const .new(0xfff2f0fd),
+            borderRadius: .circular(16),
           ),
           child: Div(
-            style: Style(transform: Transform.scale(zoom)),
+            style: .new(transform: .scale(zoom)),
             child: Div(
-              style: Style(
-                transform: Transform.rotate(angle),
+              style: .new(
+                transform: .rotate(angle),
                 width: 74,
                 height: 42,
-                alignment: Alignment.center,
-                bgColor: const Color(0xff6450b8),
-                color: const Color(0xffffffff),
-                borderRadius: BorderRadius.circular(10),
+                alignment: .center,
+                bgColor: const .new(0xff6450b8),
+                color: const .new(0xffffffff),
+                borderRadius: .circular(10),
               ),
               child: '${(zoom * 100).round()}%',
             ),

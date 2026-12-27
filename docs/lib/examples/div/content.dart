@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 import '../picker.dart';
 
@@ -17,10 +16,10 @@ class ContentExample extends StatelessWidget {
             '还剩 ',
             Text(
               '3',
-              style: Style(
+              style: .new(
                 fontSize: 26,
                 fontWeight: .bold,
-                color: Color(0xffbb4c1f),
+                color: .new(0xffbb4c1f),
               ),
             ),
             ' 张票',
@@ -30,20 +29,20 @@ class ContentExample extends StatelessWidget {
             children: [
               Div(child: '剩余票数'),
               Div(
-                style: Style(fontSize: 22, fontWeight: .bold),
+                style: .new(fontSize: 22, fontWeight: .bold),
                 child: '3 张',
               ),
             ],
           ),
         };
         return Div(
-          style: Style(
+          style: .new(
             width: 210,
             height: 82,
-            alignment: Alignment.center,
-            bgColor: const Color(0xffffefd9),
-            color: const Color(0xff69401a),
-            borderRadius: BorderRadius.circular(12),
+            alignment: .center,
+            bgColor: const .new(0xffffefd9),
+            color: const .new(0xff69401a),
+            borderRadius: .circular(12),
           ),
           child: content,
         );

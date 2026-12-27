@@ -10,19 +10,19 @@
 
 ```dart [三种写法]
 const Style(
-  border: Border.all(
-    borderColor: Color(0xff5664ad),
+  border: .all(
+    borderColor: .new(0xff5664ad),
     borderWidth: 2,
     borderStyle: .dashed,
   ),
   gradient: LinearGradient(
     angle: 110,
-    colors: [Color(0xffbcebe6), Color(0xffd8ceff)],
+    colors: [.new(0xffbcebe6), .new(0xffd8ceff)],
   ),
   boxShadow: [
-    BoxShadow(
-      color: Color(0x525666ab),
-      offset: Offset(0, 7),
+    .new(
+      color: .new(0x525666ab),
+      offset: .new(0, 7),
       blurRadius: 14,
     ),
   ],
@@ -49,14 +49,14 @@ const Style(
 
 ```dart [夜间配色]
 ThemeModeProvider(
-  data: const ThemeModeData(brightness: Brightness.dark),
+  data: const .new(brightness: .dark),
   child: const Div(
-    style: Style(
-      bgColor: Color(0xfffce9c8),
-      color: Color(0xff64401e),
-      onDark: Style(
-        bgColor: Color(0xff213454),
-        color: Color(0xffd5e3fa),
+    style: .new(
+      bgColor: .new(0xfffce9c8),
+      color: .new(0xff64401e),
+      onDark: .new(
+        bgColor: .new(0xff213454),
+        color: .new(0xffd5e3fa),
       ),
     ),
     child: '晚安，明天见。',
@@ -84,7 +84,7 @@ ThemeModeProvider(
 
 ```dart [用法]
 BreakpointProvider.container(
-  data: const BreakpointData(xs: 180, sm: 300),
+  data: const .new(xs: 180, sm: 300),
   child: Builder(
     builder: (context) => Div(
       child: context.xs ? '共 8 站' : '东湖路  →  市图书馆    ·    共 8 站',
@@ -117,16 +117,16 @@ BreakpointProvider.container(
 
 ```dart [用法]
 Div(
-  style: Style(
+  style: .new(
     width: complete ? '100%' : '20%',
     height: 16,
     bgColor: complete
-        ? const Color(0xff0c8871)
-        : const Color(0xff6653b6),
+        ? const .new(0xff0c8871)
+        : const .new(0xff6653b6),
     transition: const [
-      Transition.fields(
-        {TransitionField.width, TransitionField.bgColor},
-        Duration(milliseconds: 500),
+      .fields(
+        {.width, .bgColor},
+        .new(milliseconds: 500),
       ),
     ],
   ),
@@ -141,7 +141,7 @@ Div(
 
 </flutter-preview>
 
-`'20%'` 表示可用宽度的五分之一，父组件需要有确定的宽度。只改一个属性用 `Transition.field`。想控制中间每一步，见[关键帧动画](./motion#animation)。
+`'20%'` 表示可用宽度的五分之一，父组件需要有确定的宽度。只让宽度平滑变化，可以写 `transition: [.field(.width)]`。想控制中间每一步，见[关键帧动画](./motion#animation)。
 
 ## 改变旋转中心
 
@@ -153,8 +153,8 @@ Div(
 
 ```dart [绕左边]
 Style(
-  transform: Transform.rotate(-0.23),
-  transformOrigin: Alignment.centerLeft,
+  transform: .rotate(-0.23),
+  transformOrigin: .centerLeft,
 )
 ```
 

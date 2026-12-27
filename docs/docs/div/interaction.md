@@ -14,7 +14,7 @@ final count = ValueNotifier<int>(0);
 
 @override
 Widget build(BuildContext context) => Div(
-  event: Event(onTap: (_) => count.value++),
+  event: .new(onTap: (_) => count.value++),
   child: count,
 );
 
@@ -44,14 +44,14 @@ void dispose() {
 ```dart [用法]
 Div(
   selected: following,
-  style: const Style(
-    onTap: Style(opacity: 0.7),
-    onSelected: Style(
-      bgColor: Color(0xff087568),
-      color: Color(0xffffffff),
+  style: const .new(
+    onTap: .new(opacity: 0.7),
+    onSelected: .new(
+      bgColor: .new(0xff087568),
+      color: .new(0xffffffff),
     ),
   ),
-  event: Event(onTap: (_) => setState(() => following = !following)),
+  event: .new(onTap: (_) => setState(() => following = !following)),
   child: following ? '已关注' : '关注更新',
 )
 ```
@@ -77,13 +77,13 @@ Div(
 ```dart [用法]
 Div(
   disabled: soldOut,
-  style: const Style(
-    onDisabled: Style(
-      bgColor: Color(0xffe1e5ea),
-      color: Color(0xff637083),
+  style: const .new(
+    onDisabled: .new(
+      bgColor: .new(0xffe1e5ea),
+      color: .new(0xff637083),
     ),
   ),
-  event: Event(onTap: (_) => setState(() => count++)),
+  event: .new(onTap: (_) => setState(() => count++)),
   child: '加入购物袋  ·  $count',
 )
 ```

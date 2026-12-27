@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 /// 选中状态由业务维护，短暂的悬停和按压由 Div 维护。
 class ChoiceExample extends StatefulWidget {
@@ -20,27 +18,27 @@ class _ChoiceExampleState extends State<ChoiceExample> {
   Widget build(BuildContext context) => Center(
     child: Div(
       selected: following,
-      style: Style(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        borderRadius: BorderRadius.circular(14),
-        color: const Color(0xff075c52),
-        bgColor: const Color(0xffd9f5ee),
+      style: .new(
+        padding: const .symmetric(horizontal: 24, vertical: 14),
+        borderRadius: .circular(14),
+        color: const .new(0xff075c52),
+        bgColor: const .new(0xffd9f5ee),
         fontSize: 16,
         fontWeight: .w600,
-        onHover: const Style(bgColor: Color(0xffb8eadd)),
-        onSelected: const Style(
-          bgColor: Color(0xff087568),
-          color: Color(0xffffffff),
+        onHover: const .new(bgColor: .new(0xffb8eadd)),
+        onSelected: const .new(
+          bgColor: .new(0xff087568),
+          color: .new(0xffffffff),
         ),
-        onTap: const Style(opacity: 0.7),
-        transition: const [Transition.field(.bgColor)],
+        onTap: const .new(opacity: 0.7),
+        transition: const [.field(.bgColor)],
       ),
-      event: Event(
+      event: .new(
         cursor: SystemMouseCursors.click,
-        config: const EventConfig(keyboardActivation: .button),
+        config: const .new(keyboardActivation: .button),
         onTap: (_) => toggle(),
       ),
-      semantics: Semantics(
+      semantics: .new(
         label: '关注更新',
         button: true,
         toggled: following,

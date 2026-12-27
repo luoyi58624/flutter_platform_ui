@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 /// 不重建卡片：直接把通知源交给文本节点。
 class LiveTextExample extends StatefulWidget {
@@ -23,14 +21,14 @@ class _LiveTextExampleState extends State<LiveTextExample> {
   @override
   Widget build(BuildContext context) => Center(
     child: Div(
-      style: Style(
+      style: .new(
         vars: const {'accent': Color(0xff6551bb)},
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        borderRadius: BorderRadius.circular(16),
-        bgColor: const Color(0xfff1eeff),
-        color: const Color(0xff44367b),
+        padding: const .symmetric(horizontal: 24, vertical: 16),
+        borderRadius: .circular(16),
+        bgColor: const .new(0xfff1eeff),
+        color: const .new(0xff44367b),
       ),
-      event: Event(
+      event: .new(
         cursor: SystemMouseCursors.click,
         onTap: (_) => count.value++,
       ),
@@ -43,7 +41,7 @@ class _LiveTextExampleState extends State<LiveTextExample> {
               const Div(child: '点击签到'),
               const SizedBox(width: 20),
               Div(
-                style: Style(color: accent, fontSize: 26, fontWeight: .bold),
+                style: .new(color: accent, fontSize: 26, fontWeight: .bold),
                 child: count,
               ),
             ],
