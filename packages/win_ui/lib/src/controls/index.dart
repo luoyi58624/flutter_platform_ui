@@ -7,6 +7,7 @@ export 'button.dart' show WinButton;
 export 'calendar.dart' show WinCalendar;
 export 'color_palette.dart' show WinColorPalette;
 export 'color_picker.dart' show WinColorPicker;
+export 'color_spectrum.dart' show WinColorSpectrum, WinSpectrumShape;
 export 'combo_box.dart' show WinComboBox;
 export 'command.dart' show WinCommandButton, WinCommandLink, WinTooltip;
 export 'command_bar.dart' show WinBarCommand, WinCommandBar;

@@ -395,6 +395,25 @@ void main() {
     expect(item(9999), findsNothing);
   });
 
+  testWidgets('颜色光谱在色轮与平面之间共享通道和还原值', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'spectrum');
+    await d.settle();
+    final spectrum = find.byType(WinColorSpectrum);
+    HSVColor value() => t.widget<WinColorSpectrum>(spectrum).value;
+    final initial = value();
+    await d.click(spectrum);
+    expect(value().saturation, closeTo(0, .001));
+    await d.press(.arrowUp);
+    expect(value().saturation, closeTo(.01, .001));
+    final current = value();
+    await d.click(find.byKey(const ValueKey(WinSpectrumShape.box)));
+    expect(value(), current);
+    await d.click(d.key('restore-color'));
+    expect(value(), initial);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

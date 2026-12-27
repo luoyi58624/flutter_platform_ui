@@ -14,6 +14,7 @@ import 'navigation.dart';
 import 'paging.dart';
 import 'rebar.dart';
 import 'selection.dart';
+import 'spectrum.dart';
 import 'tiles.dart';
 import 'values.dart';
 import 'wizard.dart';
@@ -299,5 +300,15 @@ class const ControlSample(
       modern: true,
     ),
     .new('wizard', '备份向导', .sync, '逐步确认设置', ['WinWizard', 'WinWizardPage'], WizardSample(), size: .new(550, 432)),
+    .new(
+      'spectrum',
+      '颜色光谱',
+      .palette,
+      '色轮与 HSV 通道',
+      ['WinColorSpectrum', 'WinSpectrumShape'],
+      SpectrumSample(),
+      size: .new(596, 482),
+      modern: true,
+    ),
   ];
 }
