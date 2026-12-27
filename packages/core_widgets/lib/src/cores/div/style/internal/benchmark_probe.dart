@@ -108,6 +108,9 @@ class BenchmarkProbe {
   /// 子树事件结清实际访问的渲染节点数；没有活动输入时为零。
   static int eventTerminateVisitCount = 0;
 
+  /// 每笔 Move 的拖动候选查询、顺序扫描和位移结算访问量；只在断言内累计。
+  static int eventDragVisitCount = 0;
+
   /// 选中换色 overlay 的 `TextPainter.layout` 次数（= 真 shape 次数）。
   ///
   /// 非全选分支要逐 rect clip 重绘，但 overlay 与 rect 无关 —— 一帧应恒 ≤1。
@@ -160,6 +163,7 @@ class BenchmarkProbe {
     eventRouteDragsInstantiateCount = 0;
     eventRouteScalesInstantiateCount = 0;
     eventTerminateVisitCount = 0;
+    eventDragVisitCount = 0;
     selectionOverlayLayoutCount = 0;
     textPainterConfigureCount = 0;
     forgottenChildrenAllocCount = 0;
@@ -200,6 +204,7 @@ class BenchmarkProbe {
       'eventRouteDragsInstantiateCount': eventRouteDragsInstantiateCount,
       'eventRouteScalesInstantiateCount': eventRouteScalesInstantiateCount,
       'eventTerminateVisitCount': eventTerminateVisitCount,
+      'eventDragVisitCount': eventDragVisitCount,
       'selectionOverlayLayoutCount': selectionOverlayLayoutCount,
       'textPainterConfigureCount': textPainterConfigureCount,
       'forgottenChildrenAllocCount': forgottenChildrenAllocCount,

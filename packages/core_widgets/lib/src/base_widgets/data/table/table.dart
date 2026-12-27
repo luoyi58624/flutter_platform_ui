@@ -14,7 +14,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import 'column.dart';
-import 'event.dart';
 
 // 保留与实际 Style 绘制一致的文字测量，不另复制样式适配器。
 import 'gutter.dart' show OrdinalGutterHost, RenderOrdinalGutter;
@@ -30,8 +29,8 @@ part 'viewport.dart';
 //
 // - column.dart   列配置与各类上下文，公开名称由 index.dart 列出
 // - table_controller    数据、列、运行状态与命令（TableController）
-// - table_style         外观（TableStyle）
-// - table_event         用户交互事件（TableEvent）
+// - style.dart 入口      外观（TableStyle）
+// - event.dart 入口      用户交互事件（TableEvent、TableSelectionChange）
 // - table_view          装配：把 controller 状态投影成表头行 / 数据行 / 合计行（Table）
 // - table_cells         表头与数据单元格、内置控件的构建
 // - table_viewport      唯一的双轴视口：纵向只挂载视口内的行，行内横向只挂载视口内的列

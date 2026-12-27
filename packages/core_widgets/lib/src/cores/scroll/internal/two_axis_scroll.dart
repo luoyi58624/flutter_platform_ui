@@ -11,7 +11,8 @@ import '../../../styles/style/style.dart' show Style;
 import '../../component/index.dart';
 import '../../../events/event.dart' show Event;
 import '../../div/index.dart' show Div;
-import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
+import 'input.dart' show ScrollHostInput;
+import '../position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPosition;
 import '../scrollbar/scrollbar.dart';
 import '../viewport.dart' show ElViewport, ScrollOffsetRelay, ScrollViewport;
 
@@ -24,7 +25,7 @@ typedef TwoAxisViewportBuilder = Widget Function(
 
 /// 单视口双轴滚动：一个视口同时读取横纵两个滚动位置，不嵌套第二个滚动容器。
 ///
-/// 手势、惯性、键盘与语义交给官方 `TwoDimensionalScrollable`，它只负责两个方向的输入和位置；
+/// EventEngin 识别拖动并锁定一个轴，`TwoDimensionalScrollable` 保留两个滚动位置、惯性、键盘与语义。
 /// 内容只有 [viewportBuilder] 返回的那一个视口，按两个偏移自行决定挂载与摆放哪些内容，
 /// 因此两个方向都可以只处理视口内的部分。
 ///
@@ -113,8 +114,7 @@ class TwoAxisScroll extends StatefulWidget {
 class _TwoAxisScrollState extends State<TwoAxisScroll> {
   final _horizontal = ScrollHostController();
   final _vertical = ScrollHostController();
-  final _horizontalPointers = ScrollHostPointers();
-  final _verticalPointers = ScrollHostPointers();
+  late final _input = ScrollHostInput(_vertical, _horizontal);
   final _verticalBar = _ScrollbarLink();
   final _horizontalBar = _ScrollbarLink();
   final _viewKey = GlobalKey();
@@ -135,19 +135,25 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
 
   @override
   void dispose() {
+    _input.dispose();
     _horizontal.dispose();
     _vertical.dispose();
     super.dispose();
   }
 
-  Widget _buildViewport(BuildContext context, ViewportOffset vertical, ViewportOffset horizontal) {
+  Widget _buildViewport(
+    BuildContext context,
+    ViewportOffset vertical,
+    ViewportOffset horizontal,
+    Set<PointerDeviceKind> devices,
+  ) {
     final builder = widget.viewportBuilder;
     final viewport = builder != null
         ? builder(context, vertical, horizontal)
         : ElViewport(
             offset: vertical,
             scrollCacheExtent: widget.scrollCacheExtent,
-            dragDevices: ScrollConfiguration.of(context).dragDevices,
+            dragDevices: devices,
             slivers: [
               for (final sliver in widget.slivers!)
                 _SliverCrossAxisPan(
@@ -202,7 +208,7 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
         final vertical = verticalOffset as ScrollHostPosition;
         final horizontal = horizontalOffset as ScrollHostPosition;
         // 选区、拖放沿父链查找滚动视口；Sliver 视口自己就是纵向视口，自建视口两个方向都由端口代表。
-        Widget content = _buildViewport(context, verticalOffset, horizontalOffset);
+        Widget content = _buildViewport(context, verticalOffset, horizontalOffset, behavior.dragDevices);
         if (widget.viewportBuilder != null) {
           content = _ScrollAxisPort(position: vertical, dragDevices: behavior.dragDevices, child: content);
         }
@@ -226,38 +232,18 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     if (placed && bar != null) {
       scroll = NotificationListener<Notification>(onNotification: _relayToScrollbar, child: scroll);
     }
-    // 两条滚动条都由这里安装，内部的官方 Scrollable 不再按滚动配置各自再装一条。
-    scroll = ScrollConfiguration(behavior: behavior.copyWith(scrollbars: false), child: scroll);
+    // 只隔离 SDK 宿主的物理输入；视口和后代仍读外层的设备策略。
     scroll = Div(
-      event: Event(
-        onPointerDown: (event) => _down(event.pointer, event.globalPosition),
-        onPointerUp: (event) => _up(event.pointer),
-        onPointerCancel: (event) => _cancel(event.pointer),
-        onPointerPanZoomStart: (event) => _down(event.pointer, event.globalPosition),
-        onPointerPanZoomEnd: (event) => _up(event.pointer),
-        behavior: .deferToChild,
+      event: _input.event(behavior.dragDevices, gestureSettings: MediaQuery.maybeGestureSettingsOf(context)),
+      child: ScrollConfiguration(
+        behavior: behavior.copyWith(scrollbars: false, dragDevices: const <PointerDeviceKind>{}),
+        child: scroll,
       ),
-      child: scroll,
     );
     if (bar == null || placed) return scroll;
     // 两个方向的滚动通知都从视口外发出，层数相同，滚动条按方向区分。
     scroll = bar.build(context, scroll, ScrollableDetails.vertical(controller: _vertical));
     return bar.build(context, scroll, ScrollableDetails.horizontal(controller: _horizontal));
-  }
-
-  void _down(int pointer, Offset position) {
-    _horizontalPointers.down(pointer, position, _horizontal);
-    _verticalPointers.down(pointer, position, _vertical);
-  }
-
-  void _up(int pointer) {
-    _horizontalPointers.up(pointer, _horizontal);
-    _verticalPointers.up(pointer, _vertical);
-  }
-
-  void _cancel(int pointer) {
-    _horizontalPointers.cancel(pointer, _horizontal);
-    _verticalPointers.cancel(pointer, _vertical);
   }
 }
 

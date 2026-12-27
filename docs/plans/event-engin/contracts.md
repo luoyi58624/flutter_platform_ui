@@ -4,49 +4,37 @@
 
 ## 1. 每个功能一处实现
 
-建议目录相对 `packages/core_widgets/lib/src/events/`。文件按功能放，**不是每个文件都创建一个对象**。相关私有逻辑可用同库 part + extension；不为凑分层添加转发类、注册中心或顶级函数。
+目录相对 `packages/core_widgets/lib/`。`src/events/` 只放不可变配置及其生成文件，与 `src/styles/` 对齐。声明回调不需要创建引擎；实现按能力拆分，入口负责组装。
 
 ```text
-../../event.dart             包公开入口，显式导出所需类型
-engin.dart                   EventEngin：绑定、更新、状态读取、取消、释放
-api/
-  event.dart                 ElEvent、EventConfig、键盘策略
-  details.dart               类型化事件详情、认领和位移消费
-  shape.dart                 一次编译监听能力
-input/
-  binding.dart               原始命中与派发、view 边界、平台应答
-  host.dart                  实例登记、批次、终态与重挂
-pointer/
-  sequence.dart              单指成员与阶段推进、raw、取消
-  ownership.dart             独占、捕获、失权与多指统一提交
-relay/
-  propagation.dart           冒泡截断、默认动作、当前批次余额
-  handoff.dart               子父协作、驱动接棒、轴向资格
-tap/
-  tap.dart                   五键、边界、配对释放与连击
-  press.dart                 按压反馈、长按截止
-drag/
-  drag.dart                  意图、轴锁、延后起拖和收尾
-  velocity.dart              环形采样、速度与稀疏甩动
-multi/
-  scale.dart                 触点增减、焦点、跨度、旋转
-  pan_zoom.dart              触控板平移、缩放、旋转
-mouse/
-  hover.dart                 进出、悬停、光标与按住重命中
-  buttons.dart               按键映射、侧键、菜单抑制
-wheel/
-  signal.dart                信号规范化、余额和一次平台回复
-  lock.dart                  接收者选择、续期与释放
-keyboard/
-  key.dart                   按键、重复、键盘激活
-  focus.dart                 主焦点、焦点冒泡、语义激活
+event.dart                   配置入口
+src/events/
+  event.dart                 Event、EventConfig、键盘策略与回调签名
+  event.g.dart               通用配置的 copy/merge
+  base/table.dart            TableEvent、TableSelectionChange
+  base/table.g.dart          表格配置的 copy/merge
+  base/tree.dart             TreeEvent
+cores.dart                   内核入口，导出 EventEngin 和回调详情
+src/cores/event/
+  index.dart                 引擎公开类型
+  engin.dart                 宿主登记、更新、派发、取消与释放
+  details.dart               类型化详情、认领和位移消费
+  shape.dart                 监听位图与缓存
+  pointer/                   原始输入、view 边界、命中路径与指针序列
+  relay/                     独占、失权、接力与多指认领
+  tap/                       按压反馈、点击、连击、长按
+  drag/                      起拖、轴向、采样与收尾
+  multi/                     焦点、缩放与旋转
+  keyboard/                  按键、重复与键盘激活
+  drag_pointer_lock.dart     拖动期间的指针锁
+  browser_context_menu*.dart 平台菜单适配
 ```
 
-入口负责组装，不依赖 Div、Scroll、选区或品牌包。pointer 提供当前序列和统一终态；tap、drag、multi 只提交意图和自己的状态，不互调另一个模块的业务回调；relay 维护传播资格和余额，不创建第二条指针路线。wheel 不知道滚动距离或弹簧物理。Web 菜单抑制使用条件导入，独立计入体积。
+`StopPropagation` 是 Div 的组件适配，放在 `src/cores/div/`。引擎不依赖组件业务配置，也不处理滚动物理。
 
 ## 2. 接住现有 55 个回调，不为未用功能买单
 
-基线：[声明](../../../packages/core_widgets/lib/src/events/event.dart)和[五组位图](../../../packages/core_widgets/lib/src/events/shape.dart)。保留已对外表达的意图，不要求逐字复刻旧内部类。
+基线：[声明](../../../packages/core_widgets/lib/src/events/event.dart)和[五组位图](../../../packages/core_widgets/lib/src/cores/event/shape.dart)。保留已对外表达的意图，不要求逐字复刻旧内部类。
 
 | 回调组 | 数量 | 何时才创建状态 | 不得发生 |
 |---|---:|---|---|
@@ -77,7 +65,7 @@ Cancel / Removed / 永久离树
 
 1. **身份**：view + pointer + Down 原始对象/代次；设备用于 Removed、hover 和轮锁。变换副本归同一原始事件。路径按命中顺序冻结，不能由最内层沿父节点补造 raw。成员表记录每项的宿主、变换、版本、已交付位和按阶段资格。只有键盘/焦点沿当前祖先查找。
 2. **避免重复扫描**：旧 ownership.dart 在祖先 raw 到来时先找内层，再缓存并查找待交付记录。新桥已经拿到整条真实命中表，按阶段游标投递，事先记录“之前是否有可能独占的参与者”，不在每个 Move 进行 `hosts.indexOf/take.any/indexWhere/removeAt` 的嵌套扫描。需要保持旧 raw 顺序时先交付无需等待的前缀，再在处理每个被延后的成员前交其自身 raw。更新通过代次/标志跳过失效项，不在遍历中删数组中段。
-3. **更新**：同形新闭包立即替换引用，不能依赖 ElEvent 的形状相等判断整次跳过。已发出的阶段不重新发。结构变化只取消受影响能力，新能力从下个合法阶段加入，不补造 Down、不复活被截断参与者。回调可同步禁用、重挂、嵌入新输入或 dispose；返回后重验 route、成员和配置版本。
+3. **更新**：同形新闭包立即替换引用，不能依赖 Event 的形状相等判断整次跳过。已发出的阶段不重新发。结构变化只取消受影响能力，新能力从下个合法阶段加入，不补造 Down、不复活被截断参与者。回调可同步禁用、重挂、嵌入新输入或 dispose；返回后重验 route、成员和配置版本。
 4. **异常**：业务回调边界记录失败、报告原始错误并保证必要取消；finally 完成当前信号应答和清理。不要只依赖最外层捕错，因为底层逐目标调用可能已截获异常。一个失效宿主不得阻断其他触点释放。
 5. **观察和捕获**：焦点指示、弹层外部点击等按 view 注册只读观察，返回可释放订阅；不加入命中成员、不能阻止或再次派发。选区手柄等若需捕获，只有显式认领成功的宿主才能持有绑定当前序列代次的凭据；移出边界仍可跟踪，但不影响实时 hover。Up、Cancel、失权、离树均撤销，不添加第二条全局 Move 路由。
 
@@ -97,9 +85,11 @@ Cancel / Removed / 永久离树
 拟定详情方法：`Offset consumeDelta(Offset requested)`、`double consumePrimaryDelta(Axis axis, double requested)`、`Offset consumeAllDelta()`。返回本次真正扣掉的量，以便业务按返回值更新，不用再次推算。只有当前同步派发中的相应移动详情可写入账本；过期调用返回零，调试模式额外报告。对外保留本成员自己的只读快照，不让后续成员消费改写已经交付的详情。
 
 - **同一笔接力**：全局逻辑坐标按 x/y 独立记账，`remainingDelta`、`remainingLocalDelta` 只读。消费必须有限、同向、不过量，局部余额使用相同变换由全局余额推导。例如三层都监听自由拖动 `onDragUpdate`：输入 (12,−40)，内层消费 (8,0)，中层请求 (0,−60) 实际得到 (0,−40)，外层只见 (4,0)。每轴满足原量 = 累计消费 + 未消费，误差 ≤1e−6。禁止内外分别根据原始 delta 再扣一次。
-- **轴向不是自由拖动**：同一指针一旦公开某轴 DragStart，其余轴向监听者只有同轴才能参与；方向变化或 Up 时甩动补偿都不能补启动另一轴。自由拖动仍按自身资格判断。保留[锁轴回归](../../../packages/core_widgets/test/src/events/drag_gesture_contract_test.dart)。
+- **轴向不是自由拖动**：同一指针一旦公开某轴 DragStart，其余轴向监听者只有同轴才能参与；方向变化或 Up 时甩动补偿都不能补启动另一轴。自由拖动仍按自身资格判断。保留[锁轴回归](../../../packages/core_widgets/test/src/cores/event/drag_gesture_contract_test.dart)。
 - **起手择主**：有行程才由控件在首个副作用前认领，零消费不夺权。普通协作不必 eager。祖先查询 `hasAncestorDragConsumer` 只看这条路径中仍合格的同轴参与者，可用后缀位图/有效计数，不能重走 Render 树。位移已经交给独占驱动后，失权成员不能靠剩余量重新获得资格。引擎不决定滚动容器的接力政策。
 - **驱动指切换**：主指离开，另一合格同宿主触点可接手；保持同一逻辑拖动，重设局部基准和速度采样，不重复 Start、不产生位移尖峰。没有可接手触点才 End 或 Cancel。显式禁止交棒者、被截断者、已取消者不能被选中。多指升级与交棒分别测试。
+- **[回调重入](../../../packages/core_widgets/test/src/cores/event/dispatch_reentrancy_test.dart)**：每笔 Move 先推进该指针的物理位置，再交付逐层更新。同一指针在拖动更新期间再次送入移动或抬手，要等当笔的父子消费和观察者通知完成，再按送入顺序处理，不等下一帧。两笔各移动 10，子级每笔消费 4，父级应分别得到 6 和 6；抬手再移动 1，双方累计偏移均为 21。父层在 x=20 时累计了 10，x=30 被子级截断，子级同步派发 x=32 的 Up，父层结束累计只能是 12，不能是 22。轻扫补发的起手方向也按本层未被截断的可见位移判断。
+- **编号复用**：同号 Down 取代未清理路线时，先把仍在进行的拖动交给其他合格触点，否则取消。旧回调不能向新一轮认领、推迟起拖或释放反馈。取消时再次按下的，已生效的新路线不能再被外层那次按下覆盖。
 
 ### 同步认领事务
 
@@ -112,6 +102,8 @@ Cancel / Removed / 永久离树
 ## 5. 各能力的专项边界
 
 **点击与长按**：配对按压、激活资格、暂时出界三件事分开。主键默认移出取消、移回可恢复；显式 tapCancelDistance 永久失去本轮资格，其他键缺省 10 逻辑像素。按键组合变化、多键和 Web 右键菜单单独测。TapUp 不等于 Tap。保留反馈 0/100 ms、连击 300 ms、长按 500 ms 默认值；同一路线长按只设最近一个截止计时器，截止相同内层先调。仅当前节点的单击可等业务连击窗口，延迟完成不重新冒泡。删除等官方胜出的 pendingUp，不删业务双击等待。
+
+**点击边界重入**：检查移动或抬手位置时，宿主可能同步禁用或退出。判断结果只对仍然持有这次点击的宿主生效，不能重复通知取消，也不影响仍有资格的祖先。触摸反馈的最短可见时长仍从按下计算；在途宿主随路线结清，抬手后继续显示的才单独登记，过期释放。
 
 **拖拽**：用累计位移判意图，平局横向优先；区分按设备的轴向/自由阈值，保留 `setDragStartDistance`。默认 Start 基线为零，阈值之外才有有效 Update；主动拖动取消冲突点击，被动拖动允许 Tap。单根指针维护有界采样，短序列允许 Up 甩动补偿，但不追回截断或已消费位移。速度用自有值类型表示 px/s，采样基于事件时间戳，覆盖同时间戳、稀疏、零速、限幅与取消。
 

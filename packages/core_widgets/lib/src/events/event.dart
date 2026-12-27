@@ -1,15 +1,13 @@
 import 'package:el_annotation/el_annotation.dart'
     show $absent, $ElGenUtil, ElFieldGenerator, ElMergeModel, ElModelGenerator;
 import 'package:flutter/foundation.dart' show internal;
-import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerPanZoomUpdateEvent, PointerScrollEvent;
-import 'package:flutter/services.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
 import '../../flutter_widgets.dart';
-import '../foundation/focus/reason.dart';
-import 'shape.dart';
+import '../cores/event/index.dart';
+import '../cores/event/shape.dart';
 
 part 'event.g.dart';
-part 'details.dart';
 
 /// 普通事件按回调类别提供具体的详情类型。
 typedef EventHandler<T extends EventDetails> = void Function(T event);
@@ -292,24 +290,12 @@ class const Event({
   bool get hasDragCallback => shape.drag;
 
   /// 是否声明了缩放回调。
-  bool get hasScaleCallback =>
-      onScaleStart != null ||
-      onScaleUpdate != null ||
-      onScaleEnd != null ||
-      onScaleCancel != null ||
-      onRotationUpdate != null;
-
-  static final _shapeCache = Expando<EventShape>('Event shape');
+  bool get hasScaleCallback => shape.scale;
 
   /// 全局默认交互配置；实例 config 的非 null 字段优先。
   ///
   /// 修改后在下一次配置读取时生效，不需要重建 Event。
   static EventConfig defaultConfig = const EventConfig();
-
-  /// 已声明回调的位图；普通不可变声明弱缓存复用，子类保留实时回调查询。
-  @internal
-  EventShape get shape =>
-      runtimeType == Event ? (_shapeCache[this] ??= EventShape.compile(this)) : EventShape.compile(this);
 
   @override
   bool operator ==(Object other) {

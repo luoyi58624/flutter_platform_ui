@@ -1,0 +1,209 @@
+part of '../engin.dart';
+
+/// 生产和测试共用同一个分派入口。几何查询保留原始命中表，不会启动手势。
+@visibleForTesting
+mixin EventInputBinding on RendererBinding {
+  final _views = <int>{};
+
+  /// 查询期间只收集实际几何，不再追加组件树的输入目标。
+  @override
+  void hitTestInView(HitTestResult result, Offset position, int viewId) {
+    final previous = EventInput.collecting;
+    EventInput.collecting = _views.contains(viewId);
+    try {
+      super.hitTestInView(result, position, viewId);
+    } finally {
+      EventInput.collecting = previous;
+    }
+  }
+
+  @override
+  void dispatchEvent(PointerEvent event, HitTestResult? hitTestResult) {
+    if (!_views.contains(event.viewId)) return super.dispatchEvent(event, hitTestResult);
+    final observers = _Observation.active;
+    if (event.kind == PointerDeviceKind.mouse || event.kind == PointerDeviceKind.stylus) {
+      mouseTracker.updateWithEvent(event, event is PointerMoveEvent ? null : hitTestResult);
+    }
+    var consumed = false;
+    try {
+      consumed = EventInput._dispatch(event, hitTestResult?.path, observers);
+    } finally {
+      if (event is PointerSignalEvent) event.respond(allowPlatformDefault: !consumed);
+    }
+  }
+}
+
+final class _EventBinding extends WidgetsFlutterBinding with EventInputBinding {}
+
+final class const _EventRoot(final Widget child) extends StatefulWidget {
+  @override
+  State<_EventRoot> createState() => _RootState();
+}
+
+final class _RootState extends State<_EventRoot> {
+  int? _view;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final view = View.of(context).viewId;
+    if (_view == view) return;
+    _release();
+    final binding = EventEngin.ensureInitialized() as EventInputBinding;
+    if (!binding._views.add(view)) throw StateError('每个 view 只能有一个 EventEngin.root');
+    _view = view;
+  }
+
+  void _release() {
+    if (_view == null) return;
+    (WidgetsBinding.instance as EventInputBinding)._views.remove(_view);
+    EventInput.cancelDevices(_view!);
+    _view = null;
+  }
+
+  @override
+  void deactivate() {
+    _release();
+    super.deactivate();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// 只读命中记录内的盒子可以参与按下序列。移动与终态直接访问该序列，绝不回查父链。
+@internal
+abstract final class EventInput {
+  static bool collecting = false;
+
+  /// 合成取消沿用原指针的设备与视图，不替换平台送来的真实 Cancel。
+  static PointerCancelEvent _cancel(PointerEvent source, Offset position, Duration timeStamp) => PointerCancelEvent(
+    viewId: source.viewId,
+    pointer: source.pointer,
+    device: source.device,
+    kind: source.kind,
+    position: position,
+    timeStamp: timeStamp,
+  );
+
+  /// 取消回调可以同步关闭其他路线。快照中已结清或正处于终态的路线不能再次通知观察者。
+  static void cancelDevices(int view, [PointerRemovedEvent? removed]) {
+    if (_Route.count == 0) return;
+    for (final route in _Route.active.toList()) {
+      final down = route.down;
+      if (down.viewId != view || route._closed || route._ended) continue;
+      if (removed != null) {
+        if (down.device != removed.device) continue;
+        if (removed.pointer == route.pointer) {
+          route.handle(removed);
+          continue;
+        }
+        if (removed.pointer != 0) continue;
+      }
+      final cancel = _cancel(down, route.position, removed?.timeStamp ?? route.last.timeStamp);
+      final observers = _Observation.active;
+      route.handle(cancel);
+      if (observers.isNotEmpty) _Observation.notify(observers, cancel, false);
+    }
+  }
+
+  /// 滚动活动只能在当前信号的同步回调内消费余量。
+  static PointerEventDetails? activeSignal(PointerSignalEvent event) => EventEngin._current(event);
+
+  /// 只返回信号是否被消费；停止传播不等于拒绝平台默认动作。
+  static bool dispatch(PointerEvent input, Iterable<HitTestEntry>? path) => _dispatch(input, path, const []);
+
+  static bool _dispatch(PointerEvent input, Iterable<HitTestEntry>? path, List<_Observation> observers) {
+    final event = input.original ?? input;
+    var consumed = false;
+    if (event is PointerRemovedEvent) {
+      cancelDevices(event.viewId, event);
+    } else if (event is! PointerAddedEvent) {
+      if (EventEngin._pendingEnters != null) EventEngin._flushEnters();
+      final transient = event is PointerHoverEvent || event is PointerSignalEvent;
+      final current = transient ? null : _Route.byPointer(event.pointer);
+      final drags = current?._drags;
+      if (drags?._moving == true) {
+        // 同指回调重入时先分完本笔余量，连同观察者快照按到达顺序回放。普通输入不建队列。
+        (drags!._pendingInputs ??= []).add((input, path, observers));
+        return false;
+      }
+      if (transient || event is PointerDownEvent || event is PointerPanZoomStartEvent) {
+        if (current != null) {
+          // 旧路线必须先交棒或取消；取消中若已由更新的按下结清，不复活较早的按下。
+          current._ended = true;
+          current._drags?.handoff();
+          current.cancel();
+          if (current._closed) return false;
+          current.close();
+        }
+        if (path != null) consumed = _hit(event, path, !transient);
+      } else if (drags != null && (event is PointerMoveEvent || event is PointerPanZoomUpdateEvent)) {
+        drags._moving = true;
+        try {
+          current!.handle(event, path);
+          if (observers.isNotEmpty) _Observation.notify(observers, input, false);
+        } finally {
+          drags._moving = false;
+          if (drags._pendingInputs != null) drags._flushInputs();
+        }
+        return false;
+      } else {
+        current?.handle(event, path);
+      }
+    }
+    return observers.isEmpty ? consumed : _Observation.notify(observers, input, consumed);
+  }
+
+  /// 只有按下、悬停与信号遍历命中表。其余输入复用已登记的路线。
+  static bool _hit(PointerEvent event, Iterable<HitTestEntry> path, bool down) {
+    final press = event is PointerDownEvent;
+    _Route? route;
+    var previous = press ? EventEngin._raw[event] : null;
+    for (final entry in path) {
+      final box = entry.target;
+      if (box is! RenderBox) continue;
+      if (!down && previous?.propagationStopped == true) break;
+      final target = box is EventInputHost ? box as EventInputHost : null;
+      final host = target?.eventInput ?? EventEngin._hosts[box];
+      if (host != null && host._live && previous?.propagationStopped != true) {
+        if (down) {
+          if (route == null) {
+            route = _Route(event, path, entry.transform);
+          } else {
+            if (route._closed || host._belongs(route) || route._inactive?.contains(host) == true) continue;
+            final common = identical(route._commonMatrix, entry.transform);
+            if (!common || route._entries != null || route.hosts.length >= 16) {
+              final entries = route._entries ??= {for (final h in route.hosts) h: route._commonMatrix};
+              entries[host] = entry.transform;
+              if (!common) route._commonMatrix = null;
+            }
+          }
+          route.hosts.add(host);
+          route._gestures |= host._shape.gesture || host.onTapChanged != null;
+          if (!route._allowsRaw(host)) {
+            (route._inactive ??= {}).add(host);
+            route._reserveScale(host);
+            continue;
+          }
+        }
+        final old = host._matrix;
+        host._matrix = entry.transform;
+        previous = host._dispatchRaw(event, previous);
+        if (!down) host._matrix = old;
+      }
+      if (press && previous?.focusPreserved != true) target?.focusOnDown(event);
+    }
+    if (route != null && !route._closed) route._begin();
+    return previous != null &&
+        event is PointerSignalEvent &&
+        (previous.defaultPrevented || previous.remainingDelta != previous.delta);
+  }
+}
+
+/// 已持有引擎的控件可直接提供入口和按下聚焦动作；普通 RenderBox 仍可独立绑定。
+@internal
+abstract interface class EventInputHost {
+  EventEngin? get eventInput;
+  void focusOnDown(PointerDownEvent input);
+}

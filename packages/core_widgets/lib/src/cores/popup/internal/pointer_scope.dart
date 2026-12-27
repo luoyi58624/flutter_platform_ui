@@ -26,7 +26,7 @@ extension _PointerPopupScope on PopupState {
   }
 }
 
-/// 每组指针弹窗只注册一个全局监听，外部按下或滚动时关闭根层。
+/// 每组指针弹窗只观察所在视图，外部按下或滚动时关闭根层。
 final class _PointerDismiss {
   _PointerDismiss(this._close, this._focusOutside);
 
@@ -34,31 +34,26 @@ final class _PointerDismiss {
 
   final VoidCallback _close;
   final FocusNode? Function() _focusOutside;
-  PointerRoute? _route;
+  VoidCallback? _stopObserving;
   PointerEvent? _insideEvent;
 
   static FocusNode? get focusOutside => _active == null ? FocusManager.instance.primaryFocus : _active!._focusOutside();
 
-  /// 接管全局监听。关闭旧组的回调可能打开另一组，返回值表示本组是否仍处于活动状态。
-  bool activate() {
+  /// 接管监听。关闭旧组的回调可能打开另一组，返回值表示本组是否仍处于活动状态。
+  bool activate(int viewId) {
     final previous = _active;
     previous?.deactivate();
-    // 每次打开使用新路由，避免右键按下切换弹窗时，旧路由收到本次用于打开的事件。
-    void route(PointerEvent event) => _handlePointer(event);
-    _route = route;
+    final stop = _stopObserving = EventEngin.observe(_handlePointer, viewId: viewId);
     _active = this;
-    GestureBinding.instance.pointerRouter.addGlobalRoute(route);
     if (previous != this) previous?._close();
-    return identical(_route, route);
+    return identical(_stopObserving, stop);
   }
 
   /// 退场时立即停止监听；保留焦点来源，让接续打开的弹窗能找回原控件。
   void stopListening() {
-    final route = _route;
-    if (route == null) return;
-    _route = null;
+    _stopObserving?.call();
+    _stopObserving = null;
     _insideEvent = null;
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(route);
   }
 
   void deactivate() {
@@ -67,7 +62,7 @@ final class _PointerDismiss {
   }
 
   void markInside(PointerEvent event) {
-    if (_route != null) _insideEvent = event.original ?? event;
+    if (_stopObserving != null) _insideEvent = event.original ?? event;
   }
 
   void _handlePointer(PointerEvent event) {

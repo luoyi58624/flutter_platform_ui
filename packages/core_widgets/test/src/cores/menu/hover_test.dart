@@ -1,9 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+
+class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
 
 const _items = [
   MenuItem(
@@ -80,6 +83,7 @@ extension on WidgetTester {
 }
 
 void main() {
+  _Binding();
   testWidgets('默认进入即聚焦，各层悬停展开和同层失焦收起均为 400ms', (tester) async {
     final mouse = await tester.mouse();
     await tester.move(mouse, '查看', 399);
@@ -455,6 +459,23 @@ void main() {
     await tester.waitMs(500);
     expect(tester.element(_label('图标')), same(child));
     await tester.move(mouse, '刷新', 100);
+    expect(_label('图标'), findsNothing);
+  });
+
+  testWidgets('独立根：子菜单间隙内拐走，未再命中任何行也能结束保护', (tester) async {
+    await tester.pumpWidget(EventEngin.root(child: _host(gap: 24)));
+    await tester.pumpAndSettle();
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await tester.move(mouse, '查看', 400);
+    final rect = tester.getRect(find.byType(Menu).first);
+    final x = rect.right + 8;
+    await mouse.moveTo(Offset(x, tester.getCenter(_label('查看')).dy));
+    await tester.waitMs(500);
+    expect(_label('图标'), findsOneWidget);
+    await mouse.moveTo(Offset(x, rect.top - 40));
+    await tester.pump();
+    await tester.waitMs(500);
     expect(_label('图标'), findsNothing);
   });
 

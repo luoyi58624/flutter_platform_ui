@@ -1,10 +1,38 @@
 # Flutter 与 Div 事件调度基线
 
-[可执行测试](dispatch_test.dart) · [轨迹](trace.dart) · [回调校验](targets.dart) · [四轮分位数](runs.csv)
+[可执行测试](dispatch_test.dart) · [轨迹](trace.dart) · [回调校验](targets.dart) · [历史四轮分位数](runs.csv)
 
-比较 **Flutter 官方控件** 与当前 **Div + Event**，不是 EventEngin。双方使用同一测试 binding 和同一逻辑命中区域，逐批换树，不在同一条命中路径竞争。Div 仍通过 Flutter 的路由和[手势竞技场](https://docs.flutter.dev/ui/interactivity/gestures)处理手势。两者的差值不是竞技场本身的耗时。
+## EventEngin 独立输入对照（Debug/JIT）
 
-## 实测
+双方使用同一测试 binding 和同一命中区域，逐批换树。官方控件保留默认派发；Div 组由 `EventEngin.root` 接管同一个 view，不走手势竞技场。两组都检查实际回调、位移及适用的终态。
+
+Windows 本地 `flutter test`，独立进程正序、逆序、正序共 3 轮。每轮先跑热全组，`EVENT_WARMUP=5`，`EVENT_BATCHES=13`。表中为各轮批均值 p50 的中位数，单位 µs。更新列是连续 64 笔摊到每笔的时间。完整序列包含微任务与测试时钟开销，不代表真机端到端延迟。
+
+| 场景 | 完整 Flutter | 完整 Div | 更新 Flutter | 更新 Div |
+|---|---:|---:|---:|---:|
+| tap | 188.90 | 86.59 | — | — |
+| tapPhases | 137.20 | 80.86 | — | — |
+| mouseTap | 152.61 | 80.05 | — | — |
+| secondary | 131.06 | 45.96 | — | — |
+| doubleTap | 280.14 | 142.70 | — | — |
+| longPress | 159.00 | 69.61 | — | — |
+| cancel | 9.19 | 14.25 | — | — |
+| raw | 53.00 | 100.65 | 0.66 | 1.25 |
+| raw10 | 89.15 | 266.10 | 1.06 | 2.71 |
+| horizontal | 316.95 | 173.90 | 2.07 | 1.80 |
+| vertical | 270.00 | 114.05 | 1.73 | 0.90 |
+| tapDrag | 290.40 | 160.65 | 1.51 | 0.82 |
+| pan | 196.45 | 108.20 | 1.24 | 0.78 |
+| pinch | — | — | 3.71 | 1.79 |
+| panZoom | 69.65 | 76.70 | 0.88 | 0.89 |
+| hover | 240.45 | 357.20 | 3.09 | 4.11 |
+| wheel | 101.60 | 161.90 | 1.53 | 2.47 |
+
+双指缩放的结束时机不同，只对照稳定更新。16 个可比完整场景中，单击、长按和拖拽等 10 项的中位数较低；取消、原始指针（1 层和 10 层）、触控板、悬停和滚轮共 6 项仍较慢。单击完整时间更短，但单独看 Up 是 20.24 → 23.93 µs。不能据此宣称已全面超过官方。
+
+## 历史基线：原 Div + Event
+
+以下表格和 `runs.csv` 来自旧实现，当时 Div 仍通过 Flutter 的路由和手势竞技场处理手势。不同轮次的绝对耗时不能直接相减当作移除竞技场的收益。
 
 Windows x64，Ryzen 7 5800H，Flutter 3.50.3（493b58a7f99），Dart 3.14.3，事件源码基于 `b2c7a4a`。使用 `flutter test`，**Debug/JIT，不是 Profile、真机输入延迟、帧率或发布门槛**。尤其是测试时钟会记录计时器创建栈，点击与长按等含 timer 的路径对测试环境很敏感。
 
@@ -65,7 +93,7 @@ Windows x64，Ryzen 7 5800H，Flutter 3.50.3（493b58a7f99），Dart 3.14.3，�
 - 单击在四轮中各有两轮更快，不能根据汇总的 1.05× 宣称一方稳定领先。特别是 `tap` 这一行，Flutter 各轮 p50 跨度很大。双击、长按和鼠标右键四轮都是 Div 用时更低，但这些路径受测试时钟影响。
 - 横拖、纵拖、自由拖动的稳定更新是 Div 用时约为官方的两倍。点击与拖动同时声明时，完整交互接近，稳定更新却仍有差距；只看整次会掩盖连续输入的成本。
 - 仅监听原始指针时差距最大。单层到十层的 Move，每次输入的总成本在 Div 侧增长更明显。这是**各层都真实接收回调**的场景，不等于普通十层布局。对手是 Listener，不是十个手势识别器。
-- 下一步优先分离 [原始详情与局部位移换算](../../../../../../core_widgets/lib/src/events/dispatcher.dart)、[指针路由与参与者遍历](../../../../../../core_widgets/lib/src/events/pointer_route.dart) 的成本，再测只需原始回调时能否省去手势路径。这里只测了整体，尚未证明哪个函数是瓶颈，不能据此承诺移除竞技场后可得到多少收益。
+- 下一步优先分离 [原始详情与局部位移换算](../../../../../../core_widgets/lib/src/cores/event/engin.dart)、[指针路由与参与者遍历](../../../../../../core_widgets/lib/src/cores/event/pointer/route.dart) 的成本，再测只需原始回调时能否省去手势路径。这里只测了整体，尚未证明哪个函数是瓶颈，不能据此承诺移除竞技场后可得到多少收益。
 
 ## 测量边界
 
@@ -86,7 +114,7 @@ Windows x64，Ryzen 7 5800H，Flutter 3.50.3（493b58a7f99），Dart 3.14.3，�
 flutter test --no-pub --no-test-assets -r expanded test/src/cores/div/event/dispatch_test.dart
 ```
 
-默认全部场景，先每场景预跑 3 批，再各自预热 4 批、采样 9 批；点按、取消等短交互每批 8 条，连续场景每批 2 条。每批先后顺序按 Flutter/Div、Div/Flutter 交替。快速复跑可用 `EVENT_CASES=tap,vertical`。正式采样分两组，每轮各启一个独立进程，正逆序交替，单次测试上限 10 秒。以下命令在新的 PowerShell 会话中执行：
+默认全部场景，先每场景预跑 3 批，再各自预热 4 批、采样 9 批；点按、取消等短交互每批 8 条，连续场景每批 2 条。每批先后顺序按 Flutter/Div、Div/Flutter 交替。快速复跑可用 `EVENT_CASES=tap,vertical`。历史基线采样分两组，每轮各启一个独立进程，正逆序交替，单次测试上限 10 秒。以下命令在新的 PowerShell 会话中执行：
 
 ```powershell
 $env:EVENT_BATCHES = '21'

@@ -1,11 +1,11 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
+import '../../div/support/dispatcher_test_host.dart';
 
 class _Backend implements SelectionBackend {
   final geometry = ValueNotifier<SelectionEndpointsInfo?>(null);
@@ -72,18 +72,18 @@ void _startDrag(SelectionSession session) {
     kind: PointerDeviceKind.mouse,
     buttons: kPrimaryButton,
   );
-  session.events.onPointerDown!(_pointer(down));
-  session.events.onTapDown!(_tap(down));
-  session.events.onDragStart!(
-    DragEventDetails(
-      globalPosition: const Offset(30, 10),
-      localPosition: const Offset(30, 10),
-      originalEvent: const PointerMoveEvent(
-        pointer: 71,
-        position: Offset(30, 10),
-        kind: PointerDeviceKind.mouse,
-        buttons: kPrimaryButton,
-      ),
+  // 经真实序列进入拖动，直接调用单个回调没有可独占的指针。
+  final host = DispatcherTestHost.chain();
+  addTearDown(host.dispose);
+  host.leafDispatcher.event = session.events;
+  host.dispatch(down);
+  host.dispatch(
+    const PointerMoveEvent(
+      pointer: 71,
+      position: Offset(30, 10),
+      delta: Offset(20, 0),
+      kind: PointerDeviceKind.mouse,
+      buttons: kPrimaryButton,
     ),
   );
 }

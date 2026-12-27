@@ -337,12 +337,11 @@ class _HandleInputState extends State<_HandleInput> {
         },
         onDragStart: (event) {
           if (down == null || pointer != event.pointer || !accepts(event)) return;
-          event
-            ..eagerGesture(cancelSelfTap: true)
-            ..stopPropagation();
+          if (!event.eagerGesture(cancelSelfTap: true)) return;
+          event.stopPropagation();
           dragging = true;
           widget.session
-            ..beginHandleDrag(widget.side, down!, kind: event.pointerEvent.kind)
+            ..beginHandleDrag(widget.side, down!, viewId: event.pointerEvent.viewId, kind: event.pointerEvent.kind)
             ..updateHandleDrag(event.globalPosition);
         },
         onDragUpdate: (event) {

@@ -3,6 +3,7 @@ library;
 
 // 视图与环境
 export 'div.dart' show Div;
+export 'stop_propagation.dart' show StopPropagation;
 export 'style/context.dart' show StyleContext;
 export 'style/resolved/inherited_vars.dart' show InheritedVars;
 export 'style/environment/breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;

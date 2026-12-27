@@ -866,9 +866,8 @@ class _TableViewState extends State<Table> {
       },
       onTap: (event) => event.stopPropagation(),
       onHorizontalDragStart: (event) {
-        event
-          ..stopPropagation()
-          ..eagerGesture(cancelSelfTap: true);
+        if (!event.eagerGesture(cancelSelfTap: true)) return;
+        event.stopPropagation();
         _columnResize = (
           base: _grid.beginResize(visual),
           // 位移从按下的位置算起，拖动识别前移动的那一段也计入。
@@ -911,7 +910,7 @@ class _TableViewState extends State<Table> {
         onTapDown: (event) => event.stopPropagation(),
         onTap: (event) => event.stopPropagation(),
         onVerticalDragStart: (event) {
-          event.eagerGesture(cancelSelfTap: true);
+          if (!event.eagerGesture(cancelSelfTap: true)) return;
           // 手柄叠在行线上，所在的层叠容器与行等高。
           final base = handle.findAncestorRenderObjectOfType<RenderBox>()?.size.height;
           if (base != null) _rowResize = (key: rowKey, base: base, height: base);
@@ -941,7 +940,7 @@ class _TableViewState extends State<Table> {
     onHorizontalDragStart: (event) {
       final session = _beginReorder(plan, event.globalPosition.dx);
       if (session == null) return;
-      event.eagerGesture(cancelSelfTap: true);
+      if (!event.eagerGesture(cancelSelfTap: true)) return;
       _grid.beginReorder(session.start, session.end);
       setState(() => _reorder = session);
       _updateReorder(event.globalPosition.dx);

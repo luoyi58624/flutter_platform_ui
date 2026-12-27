@@ -1,6 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -117,6 +116,13 @@ class HomePage extends StatelessWidget {
                     route: '/virtual-selection',
                     color: Color(0xffb35a15),
                     path: 'M3 5h10 M3 10h7 M3 15h10 M3 20h7 M19 4v16 M16 7l3-3 3 3 M16 17l3 3 3-3',
+                  ),
+                  _Entry(
+                    title: 'RenderBox 事件',
+                    component: 'Event · EventEngin',
+                    route: '/event',
+                    color: Color(0xff087c74),
+                    path: 'M3 5h18v14H3z M9 12h6 M12 9v6',
                   ),
                   const _Entry(
                     title: '下拉刷新',

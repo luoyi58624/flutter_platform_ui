@@ -11,12 +11,6 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 
 /// 读取与驱动 [Preview] 的当前项、连续翻页位置和当前项变换。
-/// 预览视图使用独立的连击阈值，不依赖 Div 的私有事件实现。
-double _computeDoubleTapSlop(PointerDeviceKind kind) => switch (kind) {
-  PointerDeviceKind.mouse || PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus => 4,
-  _ => kDoubleTapSlop,
-};
-
 class PreviewController extends ChangeNotifier {
   /// 创建控制器，[initialIndex] 为首次挂载时的当前项。
   PreviewController({int initialIndex = 0}) : _index = initialIndex, _page = ValueNotifier(initialIndex.toDouble());
@@ -90,8 +84,8 @@ class PreviewController extends ChangeNotifier {
 
 /// 预览视图：任意内容的多指缩放、旋转与平移，平移到边缘继续移动即进入相邻项，支持双击缩放与鼠标滚轮缩放。
 ///
-/// 组件自己管理相邻项与横向切换，上层只提供每一项的内容。手势由组件独占：竞技场里只登记一个成员
-/// 用来声明归属，其余按原始指针计算，所以捏合、旋转、平移和翻页之间切换不会中断。
+/// 组件自己管理相邻项与横向切换，上层只提供每一项的内容。确认拖动方向或多指操作后独占输入，
+/// 持续按视口局部坐标计算，所以捏合、旋转、平移和翻页之间切换不会中断。
 /// 两指里先越过角度阈值的进入旋转模式（同时可缩放），先越过间距阈值的进入缩放模式（锁定旋转），
 /// 模式保持到手指少于两根；松手后旋转沿最短方向吸附到最近的直角，缩放保留。
 class Preview extends StatefulWidget {
@@ -209,12 +203,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
         _engine.size = constraints.biggest;
         return Div(
           style: Style(clipBehavior: widget.clipBehavior),
-          event: Event(
-            onPointerDown: (details) => _engine.recognizer.addPointer(details.originalEvent as PointerDownEvent),
-            onPointerPanZoomStart: (details) =>
-                _engine.recognizer.addPointerPanZoom(details.originalEvent as PointerPanZoomStartEvent),
-            onPointerSignal: (details) => _engine.pointerSignal(details.originalEvent as PointerSignalEvent),
-          ),
+          event: _engine.event,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -270,7 +259,18 @@ final class _PreviewEngine {
   }
 
   late final Ticker _ticker;
-  late final recognizer = _PreviewRecognizer(this);
+
+  /// 整个会话只接收同一条原始输入路线；内容的绘制变换不改变视口坐标。
+  late final event = Event(
+    onPointerDown: _down,
+    onPointerMove: _move,
+    onPointerUp: _up,
+    onPointerCancel: _cancel,
+    onPointerPanZoomStart: _panZoomStart,
+    onPointerPanZoomUpdate: _panZoomUpdate,
+    onPointerPanZoomEnd: _panZoomEnd,
+    onPointerSignal: _pointerSignal,
+  );
   Preview widget;
   PreviewController? _controller;
   Size size = Size.zero;
@@ -286,12 +286,13 @@ final class _PreviewEngine {
   final _items = <int, _ItemState>{};
   List<int> _mountedKey = const [];
 
-  // 指针会话。
+  // 首指暂时共享，单指越过阈值才判断去向。后续触点落下时已明确是多指操作。
   final _points = <int, Offset>{};
-  final _downs = <int, Offset>{};
+  int? _sharedPointer;
+  Offset _localDown = Offset.zero, _globalDown = Offset.zero;
   PointerDeviceKind _kind = PointerDeviceKind.touch;
-  bool _claimed = false;
   _Mode _mode = _Mode.idle;
+  bool get _claimed => _mode == _Mode.pan || _mode == _Mode.vertical;
   bool? _rotating;
   Offset _lastFocal = Offset.zero;
   VelocityTracker? _tracker;
@@ -308,15 +309,15 @@ final class _PreviewEngine {
   Offset _o0 = Offset.zero;
 
   // 点击与双击。
-  int? _tapPointer;
-  bool _tapValid = false;
-  int? _pendingTapPointer;
-  Offset _pendingTapPosition = Offset.zero;
-  final _accepted = <int>{};
   Timer? _doubleTapTimer;
   Offset _firstTap = Offset.zero;
+  double get _doubleTapSlop => switch (_kind) {
+    PointerDeviceKind.mouse || PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus => 4,
+    _ => kDoubleTapSlop,
+  };
 
   // 触控板平移缩放。
+  int? _panZoomPointer;
   double _panZoomScale = 1;
 
   // 动画：一个 Ticker 承载吸附、惯性、双击与翻页动画，返回 false 表示结束。
@@ -342,7 +343,6 @@ final class _PreviewEngine {
     _stopMotion();
     _doubleTapTimer?.cancel();
     _ticker.dispose();
-    recognizer.dispose();
     if (_controller?._engine == this) _controller!._engine = null;
     structure.dispose();
     changed.dispose();
@@ -514,21 +514,21 @@ final class _PreviewEngine {
     return math.atan2(v.dy, v.dx);
   }
 
-  void down(PointerDownEvent event) {
+  void _down(PointerEventDetails event) {
+    final kind = event.pointerEvent.kind;
+    if (_panZoomPointer != null || kind == PointerDeviceKind.mouse && event.buttons != kPrimaryButton) return;
     if (_points.isEmpty) {
       _stopMotion();
-      _claimed = false;
       _mode = _Mode.idle;
       _rotating = null;
-      _kind = event.kind;
-      _accepted.clear();
-      _tapPointer = event.pointer;
-      _tapValid = true;
-    } else {
-      _tapValid = false;
+      _kind = kind;
+      _sharedPointer = event.pointer;
+      _localDown = event.localPosition;
+      _globalDown = event.globalPosition;
+    } else if (!event.eagerGesture()) {
+      return;
     }
     _points[event.pointer] = event.localPosition;
-    _downs[event.pointer] = event.localPosition;
     if (_points.length >= 2) {
       if (_mode == _Mode.vertical) _endVertical(Velocity.zero);
       if (_points.length == 2) {
@@ -536,9 +536,6 @@ final class _PreviewEngine {
         _focusNearest();
       }
       _mode = _Mode.pan;
-      _claim();
-    } else if (_claimed) {
-      recognizer.claim();
     }
     _rebase();
   }
@@ -568,41 +565,6 @@ final class _PreviewEngine {
     });
   }
 
-  void handle(PointerEvent event) {
-    switch (event) {
-      case PointerMoveEvent():
-        _move(event);
-      case PointerUpEvent():
-        _up(event);
-      case PointerCancelEvent():
-        _removePointer(event.pointer, canceled: true);
-      case PointerPanZoomUpdateEvent():
-        _panZoomUpdate(event);
-      case PointerPanZoomEndEvent():
-        _panZoomEnd();
-      default:
-        break;
-    }
-  }
-
-  void accept(int pointer) {
-    _accepted.add(pointer);
-    if (_pendingTapPointer == pointer) {
-      _pendingTapPointer = null;
-      _commitTap(_pendingTapPosition);
-    }
-  }
-
-  void reject(int pointer) {
-    if (_pendingTapPointer == pointer) _pendingTapPointer = null;
-    _removePointer(pointer, canceled: true);
-  }
-
-  void _claim() {
-    _claimed = true;
-    recognizer.claim();
-  }
-
   void _rebase() {
     _tracker = VelocityTracker.withKind(_kind);
     if (_points.isEmpty) return;
@@ -622,13 +584,10 @@ final class _PreviewEngine {
     _o0 = item.offset;
   }
 
-  void _move(PointerMoveEvent event) {
+  void _move(PointerEventDetails event) {
     if (!_points.containsKey(event.pointer)) return;
     _points[event.pointer] = event.localPosition;
-    if (_tapValid && event.pointer == _tapPointer) {
-      if ((event.localPosition - _downs[event.pointer]!).distance > _slop) _tapValid = false;
-    }
-    if (!_claimed && !_tryClaim(event)) return;
+    if (_sharedPointer == event.pointer && !_tryClaim(event)) return;
     _tracker?.addPosition(event.timeStamp, _focal);
     if (_points.length >= 2) {
       _updateMulti();
@@ -640,7 +599,7 @@ final class _PreviewEngine {
     if (_mode == _Mode.vertical) {
       widget.onVerticalDragUpdate?.call(
         DragUpdateDetails(
-          globalPosition: event.position,
+          globalPosition: event.globalPosition,
           localPosition: event.localPosition,
           sourceTimeStamp: event.timeStamp,
           delta: Offset(0, delta.dy),
@@ -655,36 +614,34 @@ final class _PreviewEngine {
   bool get _hasVertical =>
       widget.onVerticalDragStart != null || widget.onVerticalDragUpdate != null || widget.onVerticalDragEnd != null;
 
-  // 单指越过阈值时决定归属：已缩放或翻页未归位时自由平移；未缩放时按起手方向分为翻页与纵向扩展。
-  bool _tryClaim(PointerMoveEvent event) {
-    if (_mode == _Mode.ignored || _points.length != 1) return false;
-    final down = _downs[event.pointer]!;
-    final delta = event.localPosition - down;
-    if (delta.distance <= _slop) return false;
-    if (_canPan || (_page - _anchor).abs() > 1e-6) {
-      _mode = _Mode.pan;
-    } else if (delta.dx.abs() >= delta.dy.abs()) {
-      if (_count < 2) {
+  /// 仅用当前回调认领首指，不保存旧详情。若第二指已落下，直接延续捏合或平移。
+  /// 未缩放时没有纵向回调就让出纵向拖动，不提前截断祖先。
+  bool _tryClaim(PointerEventDetails event) {
+    if (_mode == _Mode.ignored) return false;
+    var vertical = false;
+    if (!_claimed) {
+      final delta = event.localPosition - _localDown;
+      if (delta.distance <= _slop) return false;
+      final free = _canPan || (_page - _anchor).abs() > 1e-6;
+      vertical = !free && delta.dy.abs() > delta.dx.abs();
+      if (!free && (vertical ? !_hasVertical : _count < 2)) {
         _mode = _Mode.ignored;
         return false;
       }
-      _mode = _Mode.pan;
-    } else {
-      if (!_hasVertical) {
-        _mode = _Mode.ignored;
-        return false;
-      }
-      _mode = _Mode.vertical;
+    }
+    if (!event.eagerGesture()) return false;
+    _sharedPointer = null;
+    _mode = vertical ? _Mode.vertical : _Mode.pan;
+    if (vertical) {
       widget.onVerticalDragStart?.call(
         DragStartDetails(
-          globalPosition: event.position - delta,
-          localPosition: down,
+          globalPosition: _globalDown,
+          localPosition: _localDown,
           sourceTimeStamp: event.timeStamp,
-          kind: event.kind,
+          kind: _kind,
         ),
       );
     }
-    _claim();
     return true;
   }
 
@@ -781,25 +738,27 @@ final class _PreviewEngine {
 
   static double _edgeFactor(double overscroll) => 0.52 * math.pow(1 - (overscroll / 0.5).clamp(0.0, 1.0), 2);
 
-  void _up(PointerUpEvent event) {
+  void _up(PointerEventDetails event) {
     if (!_points.containsKey(event.pointer)) return;
-    final tap = _tapValid && event.pointer == _tapPointer && !_claimed && _points.length == 1;
-    if (tap) {
-      _tapValid = false;
-      if (_accepted.contains(event.pointer)) {
-        _commitTap(event.localPosition);
-      } else {
-        _pendingTapPointer = event.pointer;
-        _pendingTapPosition = event.localPosition;
-      }
+    // 捏合时首指可能一直静止，配对释放前仍须撤销它在其他节点上的点击资格。
+    if (_sharedPointer == event.pointer && _claimed && !event.eagerGesture()) {
+      return _removePointer(event.pointer, canceled: true);
     }
+    if (_mode == _Mode.idle && !event.defaultPrevented) _commitTap(event.localPosition);
     _removePointer(event.pointer, canceled: false);
+  }
+
+  void _cancel(PointerCancelEvent event) {
+    if (_panZoomPointer == event.pointer) {
+      _panZoomPointer = null;
+      return _finish(canceled: true);
+    }
+    _removePointer(event.pointer, canceled: true);
   }
 
   void _removePointer(int pointer, {required bool canceled}) {
     if (_points.remove(pointer) == null) return;
-    _downs.remove(pointer);
-    if (pointer == _tapPointer) _tapValid = _tapValid && !canceled;
+    if (_sharedPointer == pointer) _sharedPointer = null;
     if (_points.isEmpty) {
       _finish(canceled: canceled);
       return;
@@ -814,7 +773,6 @@ final class _PreviewEngine {
     if (claimed && !canceled) velocity = _tracker?.getVelocity() ?? Velocity.zero;
     velocity = velocity.clampMagnitude(0, kMaxFlingVelocity);
     if (_mode == _Mode.vertical) _endVertical(velocity);
-    _claimed = false;
     _mode = _Mode.idle;
     _rotating = null;
     _tracker = null;
@@ -842,7 +800,7 @@ final class _PreviewEngine {
       return;
     }
     final timer = _doubleTapTimer;
-    if (timer != null && timer.isActive && (position - _firstTap).distance <= _computeDoubleTapSlop(_kind)) {
+    if (timer != null && timer.isActive && (position - _firstTap).distance <= _doubleTapSlop) {
       timer.cancel();
       _doubleTapTimer = null;
       _toggleZoom(position);
@@ -868,41 +826,44 @@ final class _PreviewEngine {
     _animateTransform(scale, 0, _clampOffset((_toActive(position) - _center) * (1 - scale), scale, 0));
   }
 
-  void pointerSignal(PointerSignalEvent event) {
-    if (!widget.enableWheelZoom || event is! PointerScrollEvent) return;
-    GestureBinding.instance.pointerSignalResolver.register(event, (resolved) {
-      final scroll = resolved as PointerScrollEvent;
-      final factor = math.exp(-scroll.scrollDelta.dy * widget.wheelZoomSensitivity);
-      _stopMotion();
-      _scaleAround(scroll.localPosition, (_active.scale * factor).clamp(1.0, widget.maxScale));
-    });
+  /// 只消费实际用于缩放的纵向滚轮位移；不支持缩放或已到边界时交给外层。
+  void _pointerSignal(PointerEventDetails event) {
+    if (!widget.enableWheelZoom || event.pointerEvent is! PointerScrollEvent || event.defaultPrevented) return;
+    final dy = event.remainingDelta.dy;
+    if (dy == 0) return;
+    final factor = math.exp(-dy * widget.wheelZoomSensitivity);
+    final target = (_active.scale * factor).clamp(1.0, widget.maxScale);
+    if (target == _active.scale || event.consumePrimaryDelta(Axis.vertical, dy) == 0) return;
+    _stopMotion();
+    _scaleAround(event.localPosition, target);
   }
 
-  void panZoomStart(PointerPanZoomStartEvent event) {
+  void _panZoomStart(PointerEventDetails event) {
+    if (_points.isNotEmpty || _panZoomPointer != null || !event.eagerGesture()) return;
     _stopMotion();
-    _kind = event.kind;
-    _claimed = true;
+    _panZoomPointer = event.pointer;
+    _kind = event.pointerEvent.kind;
     _mode = _Mode.pan;
     _panZoomScale = 1;
-    _tracker = VelocityTracker.withKind(event.kind);
+    _tracker = VelocityTracker.withKind(_kind);
   }
 
-  void _panZoomUpdate(PointerPanZoomUpdateEvent event) {
+  /// 缩放围绕触控板指针原点；平移仅取单笔增量，速度则使用连续的局部位置。
+  void _panZoomUpdate(PanZoomEventDetails event) {
+    if (_panZoomPointer != event.pointer) return;
     final ratio = event.scale / _panZoomScale;
     _panZoomScale = event.scale;
     if ((ratio - 1).abs() > 1e-6) {
-      _scaleAround(event.localPosition, (_active.scale * ratio).clamp(1.0, widget.maxScale));
+      _scaleAround(event.pointerEvent.localPosition, (_active.scale * ratio).clamp(1.0, widget.maxScale));
     }
-    if (event.localPanDelta != Offset.zero) _panBy(event.localPanDelta);
-    _tracker?.addPosition(event.timeStamp, event.localPan);
+    if (event.localDelta != Offset.zero) _panBy(event.localDelta);
+    _tracker?.addPosition(event.timeStamp, event.localPosition);
   }
 
-  void _panZoomEnd() {
-    final velocity = (_tracker?.getVelocity() ?? Velocity.zero).clampMagnitude(0, kMaxFlingVelocity);
-    _claimed = false;
-    _mode = _Mode.idle;
-    _tracker = null;
-    _settle(velocity.pixelsPerSecond);
+  void _panZoomEnd(PointerEventDetails event) {
+    if (_panZoomPointer != event.pointer) return;
+    _panZoomPointer = null;
+    _finish(canceled: false);
   }
 
   // ───────────────────────── 松手与动画 ─────────────────────────
@@ -1053,54 +1014,4 @@ final class _PreviewEngine {
     // 帧回调里可能触发 onIndexChanged，上层若借机启动新动画，不能被这里误停。
     if (!frame(elapsed.inMicroseconds / Duration.microsecondsPerSecond) && identical(_frame, frame)) _stopMotion();
   }
-}
-
-/// 竞技场里的唯一成员：只负责声明手势归属，原始指针交给引擎处理。
-final class _PreviewRecognizer extends OneSequenceGestureRecognizer {
-  _PreviewRecognizer(this._engine);
-
-  final _PreviewEngine _engine;
-
-  @override
-  bool isPointerAllowed(PointerDownEvent event) {
-    if (event.kind == PointerDeviceKind.mouse && event.buttons != kPrimaryButton) return false;
-    return super.isPointerAllowed(event);
-  }
-
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    startTrackingPointer(event.pointer, event.transform);
-    _engine.down(event);
-  }
-
-  @override
-  void addAllowedPointerPanZoom(PointerPanZoomStartEvent event) {
-    startTrackingPointer(event.pointer, event.transform);
-    resolvePointer(event.pointer, GestureDisposition.accepted);
-    _engine.panZoomStart(event);
-  }
-
-  /// 接受当前跟踪的全部指针。
-  void claim() => resolve(GestureDisposition.accepted);
-
-  @override
-  void handleEvent(PointerEvent event) {
-    _engine.handle(event);
-    stopTrackingIfPointerNoLongerDown(event);
-  }
-
-  @override
-  void acceptGesture(int pointer) => _engine.accept(pointer);
-
-  @override
-  void rejectGesture(int pointer) {
-    stopTrackingPointer(pointer);
-    _engine.reject(pointer);
-  }
-
-  @override
-  void didStopTrackingLastPointer(int pointer) {}
-
-  @override
-  String get debugDescription => 'Preview';
 }

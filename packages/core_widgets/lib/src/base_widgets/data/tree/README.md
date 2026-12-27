@@ -4,7 +4,7 @@
 
 - `TreeController` 持有节点、选择、展开、滚动位置、焦点。
 - `TreeStyle` 声明尺寸和各结构面的样式，支持 `copyWith`。
-- `TreeEvent` 接收用户交互；直接操作控制器只通知监听者，不触发用户事件。
+- `TreeEvent` 从 `event.dart` 导入，接收用户交互；直接操作控制器只通知监听者，不触发用户事件。
 
 默认只提供行高、缩进、内容间距和展开指示，不预设背景、边框、悬停、选中或焦点装饰。文字与展开指示继承所在视图的文字颜色；展开控件还可通过 `style.expand` 单独配置。
 
@@ -12,6 +12,7 @@
 
 ```dart
 import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/event.dart' show TreeEvent;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 

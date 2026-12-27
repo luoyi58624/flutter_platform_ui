@@ -1,7 +1,6 @@
 export 'package:core_widgets/src/cores/text.dart' show Text;
-export 'package:core_widgets/src/events/event.dart' show EventDetailsAccess;
-export 'package:core_widgets/src/events/dispatcher.dart';
-export 'package:core_widgets/src/events/drag_pointer_lock.dart';
+export 'package:core_widgets/cores.dart' show EventEngin;
+export 'package:core_widgets/src/cores/event/drag_pointer_lock.dart';
 export 'package:core_widgets/src/cores/div/element/element.dart' show DivElement;
 export 'package:core_widgets/src/cores/div/index.dart';
 export 'package:core_widgets/src/cores/div/render/box_painter.dart';

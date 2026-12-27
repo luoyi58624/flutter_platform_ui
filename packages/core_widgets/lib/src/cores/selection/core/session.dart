@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../events/event.dart';
+import '../../event/index.dart';
 import '../../scroll/viewport.dart' show ScrollViewport;
 import 'backend.dart';
 import 'core.dart';
@@ -62,6 +63,7 @@ class _SelectionPress(
   bool applied = false;
   bool dragged = false;
   bool caretDrag = false;
+  PointerEvent? firstMove;
   SelectionDragInfo dragAt(Offset global) =>
       (kind: caretDrag ? .caret : .longPress, side: null, globalPosition: global);
   SelectionActivation get activation => caretDrag ? .caretDrag : .range;
@@ -99,8 +101,8 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   int? _pointer;
   bool _dragging = false;
   bool _bodyAutoScrollActivated = false;
-  bool _bodyRoute = false;
-  bool _globalRoute = false;
+  VoidCallback? _stopBody;
+  VoidCallback? _stopGlobal;
   bool _suspended = false;
   bool _disposed = false;
   bool _clearingSelection = false;
@@ -393,7 +395,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     }
     // 认领可能同步触发 onTapCancel。
     press.dragged = true;
-    details.eagerGesture(cancelSelfTap: true);
+    if (!details.eagerGesture(cancelSelfTap: true) || !identical(_press, press)) return;
     details.stopPropagation();
     onActivate?.call(press.activation, press.hit, press.down.kind);
     press.applied = backend.applySelection(press.anchor!, press.down.position, initial: true, tap: press.caretDrag);
@@ -458,7 +460,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
   void _startBodyDrag(GestureDetails details, _SelectionPress press) {
     // 认领可能同步触发 onTapCancel。
     press.dragged = true;
-    details.eagerGesture(cancelSelfTap: true);
+    if (!details.eagerGesture(cancelSelfTap: true) || !identical(_press, press)) return;
     details.stopPropagation();
     _dragging = true;
     onActivate?.call(press.activation, press.hit, press.down.kind);
@@ -468,21 +470,29 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     } else {
       hideChrome();
     }
+    // 精确指针在按下时已经订阅；起拖的这一笔由当前回调同步处理，不再从观察器重放。
+    final move = details.pointerEvent;
+    if (_stopBody != null && move is PointerMoveEvent) press.firstMove = _original(move);
     _installBodyRoute();
     _updateBody(details.globalPosition);
     _notify();
   }
 
   void _installBodyRoute() {
-    if (_bodyRoute || _pointer == null) return;
-    _bodyRoute = true;
-    GestureBinding.instance.pointerRouter.addRoute(_pointer!, _bodyPointer);
-    _startGlobalPointerRoute();
+    final down = _press?.down;
+    if (_stopBody != null || down == null || _pointer == null) return;
+    _stopBody = EventEngin.observe(_bodyPointer, viewId: down.viewId, pointer: down.pointer);
+    _startGlobalPointerRoute(down.viewId);
   }
 
   void _bodyPointer(PointerEvent event) {
     if (_disposed || event.pointer != _pointer) return;
     if (event is PointerMoveEvent) {
+      final first = _press?.firstMove;
+      if (first != null) {
+        _press?.firstMove = null;
+        if (identical(first, _original(event))) return;
+      }
       _updateBody(event.position);
     } else if (event is PointerUpEvent) {
       final press = _press;
@@ -516,8 +526,8 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
 
   void _finishBody() {
     _mouseCapture.release();
-    if (_bodyRoute && _pointer != null) GestureBinding.instance.pointerRouter.removeRoute(_pointer!, _bodyPointer);
-    _bodyRoute = false;
+    _stopBody?.call();
+    _stopBody = null;
     _pointer = null;
     _dragging = false;
     _bodyAutoScrollActivated = false;
@@ -635,16 +645,17 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     if (!_disposed) backend.clearSelection();
   }
 
-  void beginHandleDrag(SelectionHandleSide side, Offset global, {int? pointer, PointerDeviceKind? kind}) {
+  /// 传入 [pointer] 时由会话跟踪移动与抬起；由句柄自身驱动时只需传入 [viewId] 以限定滚轮来源。
+  void beginHandleDrag(SelectionHandleSide side, Offset global, {int? viewId, int? pointer, PointerDeviceKind? kind}) {
     if (!_ready || !_policy.enableInteractiveSelection) return;
     cancel(preserveHandleRoles: true);
     final anchor = backend.prepareHandle(side);
     if (anchor == null) return;
-    _handle = _HandleDrag(this, anchor, side, global, kind ?? .touch, pointer);
+    _handle = _HandleDrag(this, anchor, side, global, kind ?? .touch, pointer, viewId);
     _toolbarVisible.value = !backend.isCollapsed;
     _lastGlobal = global;
     _dragInfo.value = (kind: .handle, side: side, globalPosition: global);
-    _startGlobalPointerRoute();
+    _startGlobalPointerRoute(viewId);
     _autoScroll.updateForDrag(global);
     _notify();
   }
@@ -670,16 +681,13 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     _notify();
   }
 
-  void _startGlobalPointerRoute() {
-    if (_globalRoute || _disposed) return;
-    _globalRoute = true;
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_globalPointer);
+  void _startGlobalPointerRoute(int? viewId) {
+    if (!_disposed) _stopGlobal ??= EventEngin.observe(_globalPointer, viewId: viewId);
   }
 
   void _stopGlobalPointerRoute() {
-    if (!_globalRoute) return;
-    _globalRoute = false;
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_globalPointer);
+    _stopGlobal?.call();
+    _stopGlobal = null;
   }
 
   bool _forwardSignal(PointerSignalEvent event) {

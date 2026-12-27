@@ -8,7 +8,7 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
-import 'package:flutter/gestures.dart' show GestureBinding, PointerDeviceKind, kPrimaryButton;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyRepeatEvent, LogicalKeyboardKey;
@@ -314,7 +314,7 @@ class SliderState<D> extends State<Slider<D>>
   FocusVisibility? _startVisibility;
   FocusVisibility? _endVisibility;
   double? _hoverAxis;
-  void Function(PointerEvent)? _pointerRoute;
+  VoidCallback? _stopObserving;
   late final _motion = AnimationController(vsync: this, value: 1);
   Offset _from = Offset.zero;
   Offset? _target;

@@ -8,7 +8,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 import 'package:flutter/animation.dart' show Animation;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/gestures.dart' show GestureBinding, PointerEvent, PointerHoverEvent;
+import 'package:flutter/gestures.dart' show PointerEvent, PointerHoverEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 

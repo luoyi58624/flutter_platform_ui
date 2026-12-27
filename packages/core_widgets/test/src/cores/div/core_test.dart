@@ -6,7 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
 import 'support/div_test_api.dart';
@@ -1143,13 +1143,13 @@ void main() {
       await tester.pumpWidget(build(true));
       final render = renderOf(tester);
       expect(find.byType(Div), paints..rect(color: active));
-      expect(EventDispatcher.of(render), isNull);
+      expect(EventEngin.of(render), isNull);
 
       for (final selected in [false, true]) {
         await tester.pumpWidget(build(selected));
         expect(renderOf(tester), same(render));
         expect(find.byType(Div), paints..rect(color: selected ? active : base));
-        expect(EventDispatcher.of(render), isNull);
+        expect(EventEngin.of(render), isNull);
       }
     });
 
@@ -1180,7 +1180,7 @@ void main() {
       expect((lastSelected, selectedBuilds, disabledBuilds), (true, 1, 1));
       await tester.pumpWidget(selectionHost(Div(child: children)));
       expect((lastSelected, selectedBuilds, disabledBuilds), (false, 2, 1));
-      expect(EventDispatcher.of(renderOf(tester)), isNull);
+      expect(EventEngin.of(renderOf(tester)), isNull);
     });
 
     testWidgets('选中、样式与禁用同帧变化时从旧样式过渡到新组合', (tester) async {

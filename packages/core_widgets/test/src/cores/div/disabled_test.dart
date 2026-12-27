@@ -1,6 +1,6 @@
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter_test/flutter_test.dart' hide EventDispatcher;
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
 import 'support/div_test_api.dart';
@@ -27,13 +27,13 @@ void main() {
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
     expect(render.internalStateHas(DivState.selected), isTrue);
-    expect(EventDispatcher.of(render), isNull);
+    expect(EventEngin.of(render), isNull);
 
     await tester.pumpWidget(tree(false));
     expect(tester.renderObject(find.byKey(key)), same(render));
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF000000));
     expect(render.internalStateHas(DivState.selected), isTrue);
-    expect(EventDispatcher.of(render), isNull);
+    expect(EventEngin.of(render), isNull);
   });
 
   testWidgets('移除事件配置不会解除视图禁用或退出禁用样式', (tester) async {
@@ -63,7 +63,7 @@ void main() {
     await tester.pump();
     expect(render.disabled, isTrue);
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
-    expect(EventDispatcher.of(render), isNull);
+    expect(EventEngin.of(render), isNull);
   });
 
   testWidgets('复用同一事件对象切换禁用，取消旧按压且重新启用后可点击', (tester) async {
@@ -80,7 +80,7 @@ void main() {
 
     await tester.pumpWidget(tree(false));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
-    final dispatcher = EventDispatcher.of(render)!;
+    final dispatcher = EventEngin.of(render)!;
     final gesture = await tester.startGesture(tester.getCenter(find.byKey(key)));
     await tester.pumpWidget(tree(true));
     expect(dispatcher.event, same(event));
@@ -94,7 +94,7 @@ void main() {
     expect((taps, longPresses), (0, 0));
     await tester.tap(find.byKey(key));
     expect(taps, 1);
-    expect(EventDispatcher.of(render), same(dispatcher));
+    expect(EventEngin.of(render), same(dispatcher));
   });
 
   testWidgets('同时禁用并替换事件时，由旧事件结清取消通知', (tester) async {
@@ -117,6 +117,6 @@ void main() {
     expect((oldCancels, newCancels), (1, 0));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.event, same(newEvent));
-    expect(EventDispatcher.of(render)!.disabled, isTrue);
+    expect(EventEngin.of(render)!.disabled, isTrue);
   });
 }

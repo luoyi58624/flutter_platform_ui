@@ -1,4 +1,4 @@
-import 'package:core_widgets/src/events/dispatcher.dart' show EventDispatcher, EventDispatcherHost;
+import 'package:core_widgets/src/cores/event/engin.dart' show EventEngin, EventHost, EventInput;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 
@@ -17,7 +17,7 @@ final class DispatcherTestHost {
     }
     pipelineOwner.rootNode = nodes.first;
     nodes.first.layout(BoxConstraints.tight(size));
-    final dispatchers = <EventDispatcher>[for (final node in nodes) EventDispatcher(node)];
+    final dispatchers = <EventEngin>[for (final node in nodes) EventEngin(node, null)];
     return DispatcherTestHost._(pipelineOwner, nodes, dispatchers);
   }
 
@@ -27,30 +27,31 @@ final class DispatcherTestHost {
   final List<RenderBox> nodes;
 
   /// 与 [nodes] 同索引排列的事件分发器。
-  final List<EventDispatcher> dispatchers;
+  final List<EventEngin> dispatchers;
 
   /// 根节点的事件分发器。
-  EventDispatcher get rootDispatcher => dispatchers.first;
+  EventEngin get rootDispatcher => dispatchers.first;
 
   /// 最深命中节点的事件分发器。
-  EventDispatcher get leafDispatcher => dispatchers.last;
+  EventEngin get leafDispatcher => dispatchers.last;
 
   /// 在真实渲染宿主上切换禁用，默认操作最深节点。
   void setDisabled(bool value, {int? index}) =>
       (nodes[index ?? nodes.length - 1] as _DispatcherTestBox).disabled = value;
 
-  /// 按真实命中顺序把事件投递到叶到根，并推进 Flutter 的全局指针路由与竞技场。
+  /// 收集真实命中，按一次输入一批的方式派发。
   void dispatch(PointerEvent event) {
     for (var index = nodes.length - 1; index >= 0; index--) {
-      dispatchers[index].handleEvent(event, BoxHitTestEntry(nodes[index], event.position));
+      _record(nodes[index], event);
     }
     dispatchTestPointerInput(event);
   }
 
-  /// 仅向指定链索引直接投递事件，不触发 PointerRouter 或 gesture arena。
+  /// 分步构造一次命中；悬停没有在途路线，可直接送达。
   void direct(int chainIndex, PointerEvent event) {
     RangeError.checkValidIndex(chainIndex, dispatchers, 'chainIndex');
-    dispatchers[chainIndex].handleEvent(event, BoxHitTestEntry(nodes[chainIndex], event.position));
+    _record(nodes[chainIndex], event);
+    if (event is PointerHoverEvent) dispatchTestPointerInput(event);
   }
 
   /// 仅向根 dispatcher 直接投递事件，不推进 Flutter 的全局指针设施。
@@ -80,38 +81,41 @@ final class DispatcherTestHost {
   }
 }
 
-/// 完成真实宿主投递后的官方输入路由与竞技场结算。
-void dispatchTestPointerInput(PointerEvent event) {
-  final binding = GestureBinding.instance;
-  binding.pointerRouter.route(event);
-  if (event is PointerDownEvent || event is PointerPanZoomStartEvent) {
-    binding.gestureArena.close(event.pointer);
-  } else if (event is PointerUpEvent || event is PointerPanZoomEndEvent) {
-    binding.gestureArena.sweep(event.pointer);
-  } else if (event is PointerSignalEvent) {
-    binding.pointerSignalResolver.resolve(event);
-  }
+final _paths = Expando<BoxHitTestResult>();
+
+void _record(RenderBox box, PointerEvent input) {
+  final path = _paths[input.original ?? input] ??= BoxHitTestResult();
+  path.add(BoxHitTestEntry(box, input.position));
 }
 
-final _testDeliveries = Expando<({Set<EventDispatcher> forwarded, Set<EventDispatcher> callers})>();
+/// 不创建、不关闭、不结算任何官方手势竞技场。
+void dispatchTestPointerInput(PointerEvent event) {
+  final original = event.original ?? event;
+  final path = _paths[original];
+  _paths[original] = null;
+  final consumed = EventInput.dispatch(original, path?.path);
+  if (original is PointerSignalEvent) original.respond(allowPlatformDefault: !consumed);
+}
+
+final _testDeliveries = Expando<({Set<EventEngin> forwarded, Set<EventEngin> callers})>();
 
 /// 将旧的单入口测试接到真实命中父链，所有宿主先登记，再统一路由输入。
-extension DispatcherTestTransport on EventDispatcher {
+extension DispatcherTestTransport on EventEngin {
   /// 同一输入随后显式投递祖先时只登记一次，独立重复输入仍由最深入口重新投递。
   void dispatchTestPointer(PointerEvent event, BoxHitTestEntry entry, {bool includeAncestors = true}) {
     final canonical = event.original ?? event;
     final previous = _testDeliveries[canonical];
     if (previous != null && previous.forwarded.contains(this) && previous.callers.add(this)) return;
-    final forwarded = <EventDispatcher>{};
+    final forwarded = <EventEngin>{};
     _testDeliveries[canonical] = (forwarded: forwarded, callers: {this});
-    handleEvent(event, entry);
+    _record(entry.target, event);
     forwarded.add(this);
     if (includeAncestors) {
       for (var node = entry.target.parent; node != null; node = node.parent) {
         if (node is! RenderBox) continue;
-        final dispatcher = EventDispatcher.of(node);
+        final dispatcher = EventEngin.of(node);
         if (dispatcher == null || !forwarded.add(dispatcher)) continue;
-        dispatcher.handleEvent(event, BoxHitTestEntry(node, node.globalToLocal(event.position)));
+        _record(node, event);
       }
     }
     dispatchTestPointerInput(event);
@@ -132,7 +136,7 @@ final class DispatcherScaleGesture {
 
   /// 新触点平移到 [focalPoint] 起步，也可继续已经落下的 [existingDown]。
   factory DispatcherScaleGesture.start(
-    EventDispatcher dispatcher,
+    EventEngin dispatcher,
     BoxHitTestEntry entry, {
     Offset focalPoint = const Offset(80, 80),
     PointerDownEvent? existingDown,
@@ -155,7 +159,7 @@ final class DispatcherScaleGesture {
   static int _nextPointer = 15000;
 
   /// 当前承载识别器的真实宿主。
-  final EventDispatcher dispatcher;
+  final EventEngin dispatcher;
 
   /// 原命中路径对应的宿主入口。
   final BoxHitTestEntry entry;
@@ -190,7 +194,7 @@ final class DispatcherScaleGesture {
     return event;
   }
 
-  /// 抬起实际触点，通过官方路由结束会话。
+  /// 抬起实际触点，同步结束会话。
   PointerUpEvent end() {
     final event = PointerUpEvent(pointer: pointer, device: device, kind: kind, position: position);
     dispatcher.dispatchTestPointer(event, entry);
@@ -199,9 +203,7 @@ final class DispatcherScaleGesture {
 }
 
 /// 测试专用的最小单子 RenderBox。
-final class _DispatcherTestBox extends RenderBox
-    with RenderObjectWithChildMixin<RenderBox>
-    implements EventDispatcherHost {
+final class _DispatcherTestBox extends RenderBox with RenderObjectWithChildMixin<RenderBox> implements EventHost {
   bool _disabled = false;
 
   @override
@@ -210,7 +212,7 @@ final class _DispatcherTestBox extends RenderBox
   set disabled(bool value) {
     if (_disabled == value) return;
     _disabled = value;
-    if (value) EventDispatcher.terminateActivePointerSequencesIn(this);
+    if (value) EventEngin.cancelSubtree(this);
   }
 
   @override

@@ -3,10 +3,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart'
-    show Drag, GestureBinding, PointerDeviceKind, PointerScrollEvent, PointerSignalEvent;
+    show
+        Drag,
+        GestureBinding,
+        PointerDeviceKind,
+        PointerScrollEvent,
+        PointerScrollInertiaCancelEvent,
+        PointerSignalEvent;
 import 'package:flutter/services.dart' show HardwareKeyboard;
 
 import '../../../flutter_widgets.dart';
+import '../event/engin.dart' show EventEngin, EventInput;
 import 'internal/drag_relay.dart' show RelayDrag;
 import 'internal/smooth_pointer_scroll.dart' show SmoothPointerScrollController;
 import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
@@ -43,31 +50,57 @@ final class ScrollHostPosition extends ScrollPositionWithSingleContext {
   PointerScrollEvent? _wheelEvent;
   bool _dispatchingSmooth = false;
 
-  /// 在官方 Scrollable 前选择滚轮接收者，连续输入停顿满 500ms 才允许换层。
+  /// 选择滚轮接收者，连续输入停顿满 500ms 才允许换层。
   ///
-  /// 返回本次信号是否已登记给某个滚动位置处理。
+  /// 独立输入域直接处理当前回调的余额，由 binding 统一应答；普通宿主仍走平台仲裁。
   bool handlePointerSignal(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent || !hasPixels || !hasContentDimensions) return false;
-    final input = _pointerScrollInput(event);
-    if (input.delta == 0) return false;
-    final owner = _WheelScrollChain.ownerAt(this, event, input.axis);
+    if (_disposed || !hasPixels || !hasContentDimensions) return false;
+    final direct = EventEngin.ownsView(event.viewId);
+    final details = direct ? EventInput.activeSignal(event) : null;
+    if (direct && (details == null || details.defaultPrevented)) return false;
+    if (details != null && event is PointerScrollInertiaCancelEvent) {
+      cancelPointerScroll();
+      details.preventDefault();
+      return true;
+    }
+    if (event is! PointerScrollEvent) return false;
+    final input = _pointerScrollInput(event, details?.remainingDelta ?? event.scrollDelta);
+    if (input.delta == 0 || !input.delta.isFinite) return false;
+    final key = (direct ? event.viewId : null, direct ? event.device : null, input.axis);
+    final owner = _WheelScrollChain.ownerAt(this, event, key);
     final target = owner ?? this;
     final amount = axisDirectionIsReversed(target.axisDirection) ? -input.delta : input.delta;
+    if (details != null) {
+      final canMove = target._canConsumePointerScroll(amount);
+      if (!canMove && owner == null) return false;
+      _WheelScrollChain.claim(target, event, key);
+      if (canMove) {
+        details.consumePrimaryDelta(input.axis, input.delta);
+        target._applyWheel(event, amount);
+      } else {
+        // 锁内撞边只截留本格，不伪造正文位移。
+        details.preventDefault();
+        details.stopPropagation();
+      }
+      return true;
+    }
     if (owner == null && !target._canConsumePointerScroll(amount)) return false;
     GestureBinding.instance.pointerSignalResolver.register(event, (signal) {
       if (signal is! PointerScrollEvent || target._disposed) return;
-      // 边界处也接住本格并续期，防止持续滚轮被官方 Scrollable 逐格交给外层。
-      _WheelScrollChain.claim(target, signal, input.axis);
+      _WheelScrollChain.claim(target, signal, key);
       signal.respond(allowPlatformDefault: false);
-      if (!target._canConsumePointerScroll(amount)) return;
-      target._wheelEvent = signal;
-      try {
-        target.pointerScroll(amount);
-      } finally {
-        target._wheelEvent = null;
-      }
+      if (target._canConsumePointerScroll(amount)) target._applyWheel(signal, amount);
     });
     return true;
+  }
+
+  void _applyWheel(PointerScrollEvent event, double amount) {
+    _wheelEvent = event;
+    try {
+      pointerScroll(amount);
+    } finally {
+      _wheelEvent = null;
+    }
   }
 
   /// 停止进行中的平滑滚轮动画，例如收到触控板惯性取消信号。
@@ -84,13 +117,13 @@ final class ScrollHostPosition extends ScrollPositionWithSingleContext {
         : null;
   }
 
-  ({Axis axis, double delta}) _pointerScrollInput(PointerScrollEvent event) {
+  ({Axis axis, double delta}) _pointerScrollInput(PointerScrollEvent event, Offset remaining) {
     final behavior = _behavior;
     final flip =
         event.kind == PointerDeviceKind.mouse &&
         (behavior?.pointerAxisModifiers.any(HardwareKeyboard.instance.logicalKeysPressed.contains) ?? false);
     final inputAxis = flip ? flipAxis(axis) : axis;
-    final delta = inputAxis == Axis.vertical ? event.scrollDelta.dy : event.scrollDelta.dx;
+    final delta = inputAxis == Axis.vertical ? remaining.dy : remaining.dx;
     return (axis: inputAxis, delta: delta);
   }
 
@@ -151,7 +184,7 @@ final class ScrollHostPosition extends ScrollPositionWithSingleContext {
     _smooth?.reset();
   }
 
-  /// 记录原始按下点，官方 dragStart 到来时据此确定已识别的起手方向。
+  /// 记录原始按下点，起拖时据此确定接力方向。
   void setRawPointerOrigin(Offset? position) => _pointerOrigin = position;
 
   /// 已起拖的识别器收到 PointerCancel 后仍可能带速度调用 onEnd，先记录取消原因。
@@ -194,7 +227,7 @@ final class ScrollHostPosition extends ScrollPositionWithSingleContext {
 
   // ───────────────────────── 拖动归属 ─────────────────────────
 
-  // 用官方识别位置与按下点之差选层，避免第一笔 update 已反向时选错接收者。
+  // 用起拖位置与按下点之差选层，避免第一笔 update 已反向时选错接收者。
   // 选层规则与分页共用：起手贴边时交给第一个仍有行程的同轴祖先，途中撞边不换层。
   @override
   Drag drag(DragStartDetails details, VoidCallback dragCancelCallback) {
@@ -318,27 +351,29 @@ final class ScrollHostPosition extends ScrollPositionWithSingleContext {
   }
 }
 
-// 新版位置不持有旧版 RenderBox 视口，按相同的原始输入轴维护滚轮归属。
-final class _WheelScrollChain {
-  static final _states = <Axis, _WheelScrollClaim>{};
+/// 独立输入按视图、设备和原始输入轴隔离；未接管的宿主沿用原来的单轴锁。
+typedef _WheelKey = (int? view, int? device, Axis axis);
 
-  static ScrollHostPosition? ownerAt(ScrollHostPosition querier, PointerScrollEvent event, Axis axis) {
-    final state = _states[axis];
+final class _WheelScrollChain {
+  static final _states = <_WheelKey, _WheelScrollClaim>{};
+
+  static ScrollHostPosition? ownerAt(ScrollHostPosition querier, PointerScrollEvent event, _WheelKey key) {
+    final state = _states[key];
     if (state == null || state.timer == null) return null;
     final owner = state.owner;
     final related = identical(owner, querier) || owner._isAncestorOf(querier) || querier._isAncestorOf(owner);
     if (!owner._containsPointer(event.position) ||
         !owner.physics.shouldAcceptUserOffset(owner) ||
         (!related && (event.position - state.startPosition).distanceSquared >= 100)) {
-      release(owner, axis: axis);
+      _states.remove(key)?.timer?.cancel();
       owner._smooth?.reset();
       return null;
     }
     return owner;
   }
 
-  static void claim(ScrollHostPosition owner, PointerScrollEvent event, Axis axis) {
-    final state = _states.putIfAbsent(axis, () => _WheelScrollClaim(owner, event.position));
+  static void claim(ScrollHostPosition owner, PointerScrollEvent event, _WheelKey key) {
+    final state = _states.putIfAbsent(key, () => _WheelScrollClaim(owner, event.position));
     if (!identical(state.owner, owner)) {
       state.owner._smooth?.reset();
       state
@@ -346,8 +381,11 @@ final class _WheelScrollChain {
         ..startPosition = event.position;
     }
     state.timer?.cancel();
-    // 到期只解除命中锁，真正更换接收者时才停止旧接收者的长动画。
-    state.timer = Timer(const Duration(milliseconds: 500), () => state.timer = null);
+    // 过期不打断长动画。独立设备的键立即移除，避免暂时接入的设备滞留视图和位置。
+    state.timer = Timer(const Duration(milliseconds: 500), () {
+      state.timer = null;
+      if (key.$1 != null) _states.remove(key);
+    });
   }
 
   static void replace(ScrollHostPosition previous, ScrollHostPosition next) {
@@ -356,13 +394,12 @@ final class _WheelScrollChain {
     }
   }
 
-  static void release(ScrollHostPosition owner, {Axis? axis}) {
-    for (final inputAxis in axis == null ? Axis.values : [axis]) {
-      final state = _states[inputAxis];
-      if (state == null || !identical(state.owner, owner)) continue;
+  static void release(ScrollHostPosition owner) {
+    _states.removeWhere((_, state) {
+      if (!identical(state.owner, owner)) return false;
       state.timer?.cancel();
-      _states.remove(inputAxis);
-    }
+      return true;
+    });
   }
 }
 
@@ -452,45 +489,19 @@ final class _OwnDrag implements Drag {
   void cancel() => _drag?.cancel();
 }
 
-/// 跟踪一次触摸序列，保证 PointerCancel 不会被误当成下拉刷新松手。
-///
-/// 滚动宿主在内容外包一层 Listener，把原始指针的按下、抬起与取消转给本对象。
-final class ScrollHostPointers {
-  final _pointers = <int>{};
-
-  /// 记录按下的指针；首个指针同时记下拖动起点。
-  void down(int pointer, Offset position, ScrollController controller) {
-    if (_pointers.isEmpty) {
-      for (final host in controller.positions.whereType<ScrollHostPosition>()) {
-        host.resetRawPointerCancellation();
-        host.setRawPointerOrigin(position);
-      }
-    }
-    _pointers.add(pointer);
-  }
-
-  /// 指针抬起；全部抬起后清除拖动起点。
-  void up(int pointer, ScrollController controller) {
-    _pointers.remove(pointer);
-    if (_pointers.isNotEmpty) return;
-    for (final host in controller.positions) {
-      if (host is ScrollHostPosition) host.setRawPointerOrigin(null);
-    }
-  }
-
-  /// 指针被取消；全部离开后标记本次序列不是松手。
-  void cancel(int pointer, ScrollController controller) {
-    up(pointer, controller);
-    if (_pointers.isNotEmpty) return;
-    for (final position in controller.positions) {
-      if (position is ScrollHostPosition) position.markRawPointerCanceled();
-    }
-  }
-}
-
 /// 将外部 ScrollController 连接到官方 Scrollable 的同一个真实位置，位置类型固定为 [ScrollHostPosition]。
 final class ScrollHostController extends ScrollController {
   ScrollController? _user;
+
+  /// 首指按下或最后一指离开时，同步起拖方向和真实取消状态。
+  void updatePointerOrigin(Offset? origin, {bool cancelled = false}) {
+    for (final position in positions) {
+      if (position is! ScrollHostPosition) continue;
+      if (origin != null) position.resetRawPointerCancellation();
+      position.setRawPointerOrigin(origin);
+      if (cancelled) position.markRawPointerCanceled();
+    }
+  }
 
   /// 把已创建的位置同步挂到调用方控制器，更换控制器不重建位置。
   void bind(ScrollController? next) {

@@ -1,7 +1,8 @@
 import 'dart:io';
 
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, EventEngin;
 import 'package:core_widgets/event.dart';
+import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart' as native show GestureDetector, Listener, MouseRegion;
@@ -37,7 +38,10 @@ enum _Case {
 
 typedef _Sample = ({double full, double down, double update, double up});
 
+class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
+
 void main() {
+  _Binding();
   testWidgets('官方与 Div：相同输入经过 binding、真实命中、路由和回调', (tester) async {
     final bench = _Benchmark(tester);
     final filter = Platform.environment['EVENT_CASES']?.split(',');
@@ -76,6 +80,7 @@ class _Benchmark {
         for (var level = 0; level < scene.depth; level++) {
           target = div ? Div(event: calls.div(scene), child: target) : calls.flutter(scene, target);
         }
+        if (div) target = EventEngin.root(child: target!);
         // 一次 pump 直接换树；key 保证相邻两批碰巧同侧时也不会复用识别器。
         await tester.pumpWidget(Directionality(key: UniqueKey(), textDirection: .ltr, child: target!));
         final watch = Stopwatch();

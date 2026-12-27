@@ -1,10 +1,15 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
+
 void main() {
+  _Binding();
+
   Widget actions(List<int> calls) => Directionality(
     textDirection: .ltr,
     child: Center(
@@ -54,5 +59,122 @@ void main() {
     await second.cancel();
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
+  });
+
+  testWidgets('独立根：轻点和跨项后回到原项分别只激活一次，移出组松手不激活', (tester) async {
+    final calls = <int>[];
+    await tester.pumpWidget(EventEngin.root(child: actions(calls)));
+    Offset center(int i) => tester.getCenter(find.byKey(ValueKey(i)));
+    await tester.tapAt(center(0));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(calls, [0]);
+
+    final first = await tester.startGesture(center(0));
+    await first.moveTo(center(1));
+    await first.moveTo(center(0));
+    expect(calls, [0]);
+    await first.up();
+    expect(calls, [0, 0]);
+
+    final second = await tester.startGesture(center(0));
+    await second.moveTo(center(1));
+    await second.moveTo(Offset.zero);
+    await second.up();
+    expect(calls, [0, 0]);
+  });
+
+  Future<ScrollController> mountList(WidgetTester tester, List<int> calls, {bool prevent = false}) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      EventEngin.root(
+        child: Directionality(
+          textDirection: .ltr,
+          child: Center(
+            child: SizedBox(
+              width: 200,
+              height: 180,
+              child: TouchActionScope(
+                scrollController: controller,
+                child: Scroll(
+                  controller: controller,
+                  physics: const ClampingScrollPhysics(),
+                  scrollBehavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
+                  children: [
+                    for (var i = 0; i < 10; i++)
+                      TouchAction(
+                        key: ValueKey(i),
+                        child: Div(
+                          style: const Style(height: 60),
+                          event: Event(
+                            onTap: (_) => calls.add(i),
+                            onLongPress: prevent ? (e) => e.preventDefault() : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return controller;
+  }
+
+  testWidgets('独立根：可滚动时先拖动只滚动，长按超时也不接管', (tester) async {
+    final calls = <int>[];
+    final controller = await mountList(tester, calls);
+    final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(2))));
+    await gesture.moveBy(const Offset(0, -32));
+    await gesture.moveBy(const Offset(0, -32));
+    expect(controller.offset, greaterThan(0));
+    await tester.pump(const Duration(milliseconds: 550));
+    await gesture.up();
+    expect(calls, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('独立根：长按后滑选独占，停在边缘自动滚动并命中滚动后的项', (tester) async {
+    final calls = <int>[];
+    final controller = await mountList(tester, calls);
+    final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(0))));
+    await tester.pump(const Duration(milliseconds: 501));
+    await gesture.moveTo(tester.getCenter(find.byKey(const ValueKey(1))));
+    expect(controller.offset, 0);
+    final edge = tester.getBottomLeft(find.byType(TouchActionScope)) + const Offset(100, -4);
+    await gesture.moveTo(edge);
+    await tester.pump();
+    for (var frame = 0; frame < 4; frame++) {
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(controller.offset, greaterThan(4));
+    expect(calls, isEmpty);
+    final selected = (176 + controller.offset) ~/ 60;
+    await gesture.up();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(calls, [selected]);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('独立根：内层拒绝长按时不接管，第二指也不能继承第一指的滑选', (tester) async {
+    final calls = <int>[];
+    await mountList(tester, calls, prevent: true);
+    final first = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(0))));
+    await tester.pump(const Duration(milliseconds: 501));
+    await first.moveTo(tester.getCenter(find.byKey(const ValueKey(1))));
+    await first.up();
+    expect(calls, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await mountList(tester, calls);
+    final primary = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(1))));
+    final other = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(0))));
+    await primary.cancel();
+    await tester.pump(const Duration(milliseconds: 501));
+    await other.up();
+    expect(calls, [0]);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

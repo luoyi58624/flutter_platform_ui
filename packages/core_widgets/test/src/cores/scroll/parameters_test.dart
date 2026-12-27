@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -115,7 +116,11 @@ void main() {
     );
     final scrollable = tester.widget<Scrollable>(find.byType(Scrollable));
     expect(controller.hasClients, isTrue);
-    expect(scrollable.scrollBehavior!.dragDevices, behavior.dragDevices);
+    final host = tester.widget<Div>(find.byWidgetPredicate((w) => w is Div && w.event?.onVerticalDragStart != null));
+    final viewport = tester.renderObject<ScrollViewport>(find.byType(MultiScrollViewport));
+    expect(host.event!.config!.dragDevices, behavior.dragDevices);
+    expect(viewport.effectiveContentDragDevices, behavior.dragDevices);
+    expect(scrollable.scrollBehavior!.dragDevices, isEmpty, reason: 'SDK 保留滚动语义，但不再处理物理拖动');
     expect(
       scrollable.scrollBehavior!.getPlatform(tester.element(find.byType(Scrollable))),
       behavior.getPlatform(tester.element(find.byType(Scrollable))),
@@ -127,6 +132,16 @@ void main() {
     controller.jumpTo(100);
     await tester.pump();
     expect(Scrollable.of(tester.element(find.byType(IndexedSemantics).first)).position.pixels, 100);
+
+    // 不在设备表里的触摸不滚动；触控笔只经过事件引擎，.down 的起手位移恰好计入一次。
+    final point = tester.getCenter(find.byType(Scrollable));
+    for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.stylus]) {
+      final drag = await tester.startGesture(point, kind: kind);
+      await drag.moveBy(const Offset(0, -40));
+      await drag.up();
+      await tester.pump();
+      expect(controller.offset, kind == .touch ? 100 : 140);
+    }
   });
 
   testWidgets('center、anchor 与 paintOrder 抵达视口', (tester) async {

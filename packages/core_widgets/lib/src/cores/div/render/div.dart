@@ -17,9 +17,10 @@ import '../../../styles/style/dimension.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';
 import '../../selection/core/core.dart' show OnSelectionPaint, OnSelectionPaintMemo, selectionParticipantOf;
-import '../../../events/dispatcher.dart';
-import '../../../events/drag_pointer_lock.dart';
+import '../../event/pointer/path.dart';
+import '../../event/drag_pointer_lock.dart';
 import '../../../events/event.dart';
+import '../../event/engin.dart';
 import '../semantics/frame.dart';
 import '../semantics/render_semantics.dart';
 import '../semantics/semantics.dart';
@@ -76,7 +77,7 @@ class RenderDiv extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
         _LayoutReferenceBox,
         OverflowHitBounds
-    implements InheritableNode, MouseTrackerAnnotation, EventDispatcherHost, EventFocusHost {
+    implements InheritableNode, MouseTrackerAnnotation, EventHost, EventFocusHost, EventInputHost {
   /// 创建供**自定义 RenderObject 宿主**直接持有的节点（render 层正门）。
   RenderDiv({
     Style? style,
@@ -394,12 +395,21 @@ class RenderDiv extends RenderBox
     }
   }
 
-  bool _hitTestContent(BoxHitTestResult result, Offset position) =>
-      _content?.hitTest(result, position) ?? defaultHitTestChildren(result, position: position);
+  bool _hitTestContent(BoxHitTestResult result, Offset position) {
+    final content = _content;
+    if (content != null) return content.hitTest(result, position);
+    final child = firstChild;
+    if (child == null) return false;
+    // 零偏移不改变命中坐标或矩阵，普通单子节点无需逐层压入平移变换。
+    if (child == lastChild && (child.parentData! as BoxParentData).offset == Offset.zero) {
+      return child.hitTest(result, position: position);
+    }
+    return defaultHitTestChildren(result, position: position);
+  }
 
   /// 事件分发器。仅当 [event] 非 null 或 [style] 含交互状态变体时 lazy 构造
   /// （零开销 fast path）。
-  EventDispatcher? _eventDispatcher;
+  EventEngin? _eventDispatcher;
   Rect? _hoverEntryBounds;
 
   bool _includeFocusSemantics = false;
@@ -589,11 +599,12 @@ class RenderDiv extends RenderBox
   }
 
   /// lazy 构造 dispatcher 并把 pointer 状态桥到样式状态。
-  EventDispatcher _ensureEventDispatcher() {
+  EventEngin _ensureEventDispatcher() {
     final existing = _eventDispatcher;
     if (existing != null) return existing;
-    final d = EventDispatcher(this);
-    d.onTapChanged = setTap;
+    final d = EventEngin(this, null);
+    if (_needsPressFeedback) d.onTapChanged = setTap;
+    d.contentOrigin = () => _contentOrigin;
     d.localPositionResolver = _resolveEventLocalPosition;
     d.hitBoundsContainsGlobal = _tapBoundsContainsGlobal;
     _eventDispatcher = d;
@@ -609,11 +620,40 @@ class RenderDiv extends RenderBox
     markNeedsPaint();
   }
 
-  /// 移动和抬起时沿用按下时的点击范围。
+  // 仅借用存储，每次都沿当前父链重算。绝不跨输入复用坐标或保留渲染节点。
+  static final _tapPath = <RenderObject>[];
+  static final _tapTransform = Matrix4.identity();
+
+  /// 与 getTransformTo(null) 一样跳过根的物理像素变换。重入及自定义宿主仍用原实现。
+  Offset? _tapTranslation() {
+    final path = _tapPath;
+    if (path.isNotEmpty || runtimeType != RenderDiv) return MatrixUtils.getAsTranslation(getTransformTo(null));
+    final root = owner!.rootNode!;
+    try {
+      for (RenderObject node = this; !identical(node, root); node = node.parent!) {
+        path.add(node);
+      }
+      final matrix = _tapTransform..setIdentity();
+      for (var i = path.length - 1; i > 0; i--) {
+        path[i].applyPaintTransform(path[i - 1], matrix);
+      }
+      return MatrixUtils.getAsTranslation(matrix);
+    } finally {
+      path.clear();
+    }
+  }
+
+  /// 移动和抬起时按当前绘制边界复核点击范围。
   bool _tapBoundsContainsGlobal(Offset globalPosition) {
     if (!hasSize) return true;
     // globalToLocal 只走到父寻址空间，变换后的口径再补一次自身反变换，与 hitTest 的落点对齐。
-    final parentSpace = globalToLocal(globalPosition);
+    // 松手时可能已滚动或重挂，必须用当前变换；普通平移无需矩阵求逆和反投影。
+    final shiftToRoot = _tapTranslation();
+    final parentSpace = switch (shiftToRoot) {
+      null => globalToLocal(globalPosition),
+      Offset.zero => globalPosition,
+      _ => globalPosition - shiftToRoot,
+    };
     final shift = _pixelShift;
     final local = shift == Offset.zero ? parentSpace : parentSpace - shift;
     if (_tapBoundsContainsLocal(local)) return true;
@@ -626,7 +666,7 @@ class RenderDiv extends RenderBox
   }
 
   bool _tapBoundsContainsLocal(Offset local) {
-    if (!_boxRect.contains(local)) return false;
+    if (!_containsBox(local)) return false;
     final clipper = _committedResolved.box.clipPath;
     if (clipper != null) return clipper.getClip(_paintBoxSize).contains(local - _boxOrigin);
     return _containsClipRRectForHitTest(local);
@@ -682,6 +722,7 @@ class RenderDiv extends RenderBox
 
   /// 仅当 [style] 含需要分发器维护的状态变体时构造（即使无 event）。
   void _ensureDispatcherIfNeededForVariants() {
+    _eventDispatcher?.onTapChanged = _needsPressFeedback ? setTap : null;
     if (!_needsDispatcherForVariants()) {
       if (_eventDispatcher?.event == null) {
         if (_eventDispatcher != null) _disposeEventDispatcher();
@@ -714,7 +755,9 @@ class RenderDiv extends RenderBox
     _markPaintForDispatcherPresenceChange();
   }
 
-  bool get _hasHoverStateListener => _stateSource?.hasListenerFor(DivState.hovered) ?? false;
+  // 原始指针和拖动订阅不隐式启动触摸反馈计时器或重新解析样式。
+  bool get _needsPressFeedback =>
+      _hasTapStateListener || (StyleSpec.variantStatesMaskOf(_style) & (1 << DivState.pressed.index)) != 0;
 
   bool get _hasTapStateListener => _stateSource?.hasListenerFor(DivState.pressed) ?? false;
 
@@ -825,7 +868,7 @@ class RenderDiv extends RenderBox
     _stateSet(DivState.disabled, value);
     // 禁用同时结束按压与瞬时状态，解除后不能恢复旧 hover/tap。
     if (value) {
-      EventDispatcher.terminateActivePointerSequencesIn(this);
+      EventEngin.cancelSubtree(this);
       // 进入禁用：丢弃 pointer 驱动的瞬时交互态，避免解除禁用后残留旧 hover/tap
       // （这些状态后续不会再被 onEnter/onExit/dispatcher 清除——已被门禁）。
       _stateSet(DivState.hovered, false);
@@ -1622,8 +1665,10 @@ class RenderDiv extends RenderBox
       return false;
     }
     final hitTarget = _hitTestChildrenGated(result, transformed) || (inside && hitTestSelf(transformed));
-    final translucent = inside && !_pointerEventsNone && event?.behavior == HitTestBehavior.translucent;
-    if (hitTarget || translucent) result.add(BoxHitTestEntry(this, transformed));
+    if (hitTarget || inside && !_pointerEventsNone && event?.behavior == HitTestBehavior.translucent) {
+      result.add(BoxHitTestEntry(this, transformed));
+      if (_eventDispatcher != null || _host?.acceptsPointerFocus == true) InputPath.record(result);
+    }
     return hitTarget;
   }
 
@@ -1662,7 +1707,7 @@ class RenderDiv extends RenderBox
     // 显式命中行为优先；纯交互样式宿主仍按默认不透明行为参与命中。
     if (_eventDispatcher != null) return (event?.behavior ?? HitTestBehavior.opaque) == HitTestBehavior.opaque;
     // 纯悬停宿主不创建 dispatcher，命中口径与其他交互样式保持一致。
-    if (_hasHoverVariant || _hasHoverStateListener) return true;
+    if (_tracksHover) return true;
     // 有焦点入口时，即使没有事件或视觉内容，也应允许点击聚焦。
     if (_host?.acceptsPointerFocus ?? false) return true;
     // 有视觉内容：bgColor 参与命中
@@ -1670,8 +1715,12 @@ class RenderDiv extends RenderBox
     return false;
   }
 
+  // 命中与抬手共用绘制边界。原点未偏移时直接检查尺寸，不为每次查询创建 Rect。
+  bool _containsBox(Offset position) =>
+      _boxOrigin == Offset.zero ? _paintBoxSize.contains(position) : _boxRect.contains(position);
+
   bool _containsForHitTest(Offset position) {
-    if (_boxRect.contains(position)) return true;
+    if (_containsBox(position)) return true;
     // hover 入口区特判**与溢出命中边界协议并存，不可被其替代**：hover 位移
     // （onHover transform）后指针可能落在腾空的原盒区——那里已无视觉内容，
     // 协议按"画得出才点得到"不会覆盖；不保留原盒命中会形成
@@ -1706,25 +1755,27 @@ class RenderDiv extends RenderBox
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     final shift = _pixelShift;
     if (shift != Offset.zero) transform.translateByDouble(shift.dx, shift.dy, 0.0, 1.0);
-    final box = _boxTransform();
-    if (box != null) transform.multiply(box);
+    if (_committedResolved.box.transform != null) {
+      final box = _boxTransform();
+      if (box != null) transform.multiply(box);
+    }
     final content = _content;
     if (content != null) {
       content.applyPaintTransform(child, transform);
     } else {
       final offset = (child.parentData! as BoxParentData).offset;
-      transform.translateByDouble(offset.dx, offset.dy, 0.0, 1.0);
+      if (offset != Offset.zero) transform.translateByDouble(offset.dx, offset.dy, 0.0, 1.0);
     }
   }
 
   @override
-  void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) {
-    super.handleEvent(event, entry);
-    if (disabled) return;
-    _eventDispatcher?.handleEvent(event, entry);
-    if (event is PointerDownEvent && !EventDispatcher.preservesFocus(event)) {
-      final host = _host;
-      if (host != null && host.acceptsPointerFocus) host.requestPointerFocus(event, _focusLocalPositionForPointer());
+  EventEngin? get eventInput => _eventDispatcher;
+
+  @override
+  void focusOnDown(PointerDownEvent event) {
+    final host = _host;
+    if (!disabled && host != null && host.acceptsPointerFocus) {
+      host.requestPointerFocus(event, _focusLocalPositionForPointer());
     }
   }
 
@@ -1734,16 +1785,15 @@ class RenderDiv extends RenderBox
 
   bool get _hasUserPointerExit => _eventDispatcher?.event?.onPointerExit != null;
 
-  bool get _hasHoverVariant => (StyleSpec.variantStatesMaskOf(_style) & (1 << DivState.hovered.index)) != 0;
-
-  bool _needsPointerBoundary(bool entering) =>
-      (entering ? _hasUserPointerEnter : _hasUserPointerExit) || _hasHoverVariant || _hasHoverStateListener;
-
-  @override
-  PointerEnterEventListener? get onEnter => _needsPointerBoundary(true) ? _handlePointerBoundary : null;
+  bool get _tracksHover =>
+      (StyleSpec.variantStatesMaskOf(_style) & (1 << DivState.hovered.index)) != 0 ||
+      (_stateSource?.hasListenerFor(DivState.hovered) ?? false);
 
   @override
-  PointerExitEventListener? get onExit => _needsPointerBoundary(false) ? _handlePointerBoundary : null;
+  PointerEnterEventListener? get onEnter => _hasUserPointerEnter || _tracksHover ? _handlePointerBoundary : null;
+
+  @override
+  PointerExitEventListener? get onExit => _hasUserPointerExit || _tracksHover ? _handlePointerBoundary : null;
 
   void _handlePointerBoundary(PointerEvent event) {
     if (disabled) return;
@@ -1752,26 +1802,27 @@ class RenderDiv extends RenderBox
     } else if (event is PointerExitEvent && _hasUserPointerExit) {
       _eventDispatcher!.handlePointerExit(event);
     }
-    if (_hasHoverVariant || _hasHoverStateListener) setHover(event is PointerEnterEvent);
+    if (_tracksHover) setHover(event is PointerEnterEvent);
   }
 
   @override
   MouseCursor get cursor {
-    if (ScrollCursorFreeze.contains(this)) return MouseCursor.defer;
-    if (disabled) return SystemMouseCursors.forbidden;
-    final inheritedCursor = _committedResolved.inheritedBox.cursor;
-    if (inheritedCursor != null) return inheritedCursor;
-    final eventCursor = event?.cursor;
-    if (eventCursor != null) return eventCursor;
-    return _content?.cursor ?? MouseCursor.defer;
+    final cursor = disabled
+        ? SystemMouseCursors.forbidden
+        : _committedResolved.inheritedBox.cursor ?? event?.cursor ?? _content?.cursor ?? MouseCursor.defer;
+    // 默认光标无需为滚动冻结逐层查找祖先。
+    return !identical(cursor, MouseCursor.defer) && ScrollCursorFreeze.contains(this) ? MouseCursor.defer : cursor;
   }
 
   @override
-  bool get validForMouseTracker =>
-      attached &&
-      (onEnter != null ||
-          onExit != null ||
-          ((disabled || event?.cursor != null) && !ScrollCursorFreeze.contains(this)));
+  bool get validForMouseTracker {
+    if (!attached) return false;
+    // 仅判断是否订阅，不为判空取两次回调。自定义宿主仍尊重它覆写的边界入口。
+    final boundary = runtimeType == RenderDiv
+        ? _hasUserPointerEnter || _hasUserPointerExit || _tracksHover
+        : onEnter != null || onExit != null;
+    return boundary || (disabled || event?.cursor != null) && !ScrollCursorFreeze.contains(this);
+  }
 
   /// 容器捕获可见盒；外边距用于排布，不能扩大该区域的语义窗口。
   @override
@@ -1897,7 +1948,7 @@ class RenderDiv extends RenderBox
   @override
   void detach() {
     _styleParent?._styleChildren?.remove(this);
-    _eventDispatcher?.detach(preserveEvent: true);
+    _eventDispatcher?.detach();
     super.detach();
     _content?.detach();
     _animDriver?.cancelAll();

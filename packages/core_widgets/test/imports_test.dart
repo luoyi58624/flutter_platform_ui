@@ -45,11 +45,15 @@ void main() {
     expect(ext.StyleLoadingExt(view).withLoading().animation, hasLength(1));
   });
 
-  test('事件入口提供交互声明和详情，Div 直接接收该声明', () {
-    void onTap(event.TapEventDetails details) {}
+  test('事件入口只提供配置，Div、Table、Tree 直接使用各自声明', () {
+    void onTap(core.TapEventDetails details) {}
     final input = event.Event(config: const event.EventConfig(), onTap: onTap);
     expect(core.Div(event: input).event, same(input));
-    expect(event.StopPropagation(child: core.Div()), isA<core.Div>());
+    const table = event.TableEvent();
+    const tree = event.TreeEvent();
+    expect(table.onRowTap, isNull);
+    expect(tree.onNodeTap, isNull);
+    expect(core.StopPropagation(child: core.Div()), isA<core.Div>());
   });
 
   test('基础组件和内核直接使用所属入口的绑定、快捷键与样式', () {
@@ -146,6 +150,21 @@ void main() {
     }
   });
 
+  test('事件配置不能引入引擎、渲染宿主或手势实现', () {
+    final configs = coreLib.resolve('src/events/').path;
+    final implementation = RegExp(
+      r'\b(EventEngin|EventInputBinding|GestureBinding|RenderBox|GestureRecognizer|Timer|Expando)\b',
+    );
+    for (final MapEntry(key: file, value: source) in sources.entries) {
+      if (!file.path.startsWith(configs)) continue;
+      expect(source, isNot(matches(implementation)), reason: file.path);
+      expect(source, isNot(contains('/event/engin.dart')), reason: file.path);
+      for (final part in RegExp(r"^part '([^']+)';", multiLine: true).allMatches(source)) {
+        expect(part[1], endsWith('.g.dart'), reason: '配置只包含生成的 copy/merge：$file');
+      }
+    }
+  });
+
   test('独立计时基准不混入组件回归测试', () {
     final misplaced = <String>[];
     final timed = RegExp(r'\bStopwatch\s*\(');
@@ -191,13 +210,21 @@ void main() {
     final errors = <String>[];
     final baseEntry = coreLib.resolve('base_widgets.dart');
     final styleEntry = coreLib.resolve('style.dart');
+    final eventEntry = coreLib.resolve('event.dart');
+    final events = coreLib.resolve('src/events/').path;
+    final baseEvents = coreLib.resolve('src/events/base/').path;
     final styles = coreLib.resolve('src/styles/').path;
     final baseDir = coreLib.resolve('src/base_widgets/').path;
     final baseStyles = coreLib.resolve('src/styles/base/').path;
     final coreEntries = publicEntries.map(coreLib.resolve).toSet();
-    // 样式入口汇总了 Base 的样式，内核不能通过该入口反向依赖基础组件。
+    // 样式和事件入口汇总了 Base 的配置，内核不能通过该入口反向依赖基础组件。
     bool isBase(Uri file) =>
-        file == baseEntry || file == styleEntry || file.path.startsWith(baseDir) || file.path.startsWith(baseStyles);
+        file == baseEntry ||
+        file == styleEntry ||
+        file == eventEntry ||
+        file.path.startsWith(baseDir) ||
+        file.path.startsWith(baseStyles) ||
+        file.path.startsWith(baseEvents);
 
     for (final MapEntry(key: file, value: source) in sources.entries) {
       final inBase = isBase(file);
@@ -225,7 +252,9 @@ void main() {
           final local = target.scheme == 'package'
               ? coreLib.resolve(target.path.substring('core_widgets/'.length))
               : file.resolveUri(target);
-          final allowed = file == styleEntry
+          final allowed = file == eventEntry
+              ? local.path.startsWith(events)
+              : file == styleEntry
               ? local.path.startsWith(styles)
               : inBase == isBase(local) ||
                     inBase && coreEntries.contains(local) ||

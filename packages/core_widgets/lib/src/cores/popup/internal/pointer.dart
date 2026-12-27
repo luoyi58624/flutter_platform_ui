@@ -16,7 +16,7 @@ class _PointerBehavior {
       _previousFocus = _PointerDismiss.focusOutside;
       final parent = owner._pointerParent;
       if (parent == null) {
-        if (!_dismiss.activate()) return false;
+        if (!_dismiss.activate(_down?.viewId ?? View.of(owner.context).viewId)) return false;
       } else {
         parent._closePointerBranches();
       }

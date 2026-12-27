@@ -4,6 +4,8 @@ import 'dart:ui' show Offset, Rect;
 import 'package:flutter/foundation.dart' show immutable, setEquals, VoidCallback, visibleForTesting;
 import 'package:flutter/gestures.dart';
 
+import '../event/engin.dart' show EventEngin;
+
 /// 悬停打开、停留与离开触发区域时的行为。
 @immutable
 class HoverIntent {
@@ -86,7 +88,7 @@ class HoverIntent {
 
 /// 独立的悬停状态机，通过回调请求打开和关闭。
 ///
-/// 输入：触发器 / 弹层的 enter、exit；关闭倒计时窗口内经全局 hover 路由做
+/// 输入：触发器 / 弹层的 enter、exit；关闭倒计时窗口内观察同一视图的 hover 做
 /// 安全多边形判定。输出：`requestOpen` / `requestClose` 回调。
 class HoverIntentMachine {
   /// 创建。[rectsOf] 返回当前意图区矩形集（触发器 + 弹层内容，全局坐标；
@@ -113,7 +115,7 @@ class HoverIntentMachine {
   Timer? _openTimer;
   Timer? _closeTimer;
   Offset? _origin;
-  bool _watchingHover = false;
+  VoidCallback? _stopHover;
   bool _disposed = false;
 
   /// 进入时取消关闭。已打开的面板只需保持显示，无需再排队打开。
@@ -139,18 +141,17 @@ class HoverIntentMachine {
     pointerEntered(position: position);
   }
 
-  /// 指针离开触发器 / 弹层内容：启动关闭倒计时 + （可选）监听全局 hover 做
-  /// 安全多边形续命。
-  void pointerExited() {
+  /// 指针离开触发器 / 弹层内容后开始关闭倒计时，安全区域内的悬停可以续期。
+  /// 提供 [viewId] 时，仅跟踪指针离开的那个视图。
+  void pointerExited({int? viewId}) {
     if (_disposed) return;
     _openTimer?.cancel();
     _openTimer = null;
     _origin = null;
     if (!config.closeOnExit) return;
     _restartCloseTimer();
-    if (config.enterable && config.safePolygon && !_watchingHover) {
-      _watchingHover = true;
-      GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointer);
+    if (config.enterable && config.safePolygon) {
+      _stopHover ??= EventEngin.observe(_onGlobalPointer, viewId: viewId);
     }
   }
 
@@ -170,9 +171,8 @@ class HoverIntentMachine {
   }
 
   void _stopWatching() {
-    if (!_watchingHover) return;
-    _watchingHover = false;
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onGlobalPointer);
+    _stopHover?.call();
+    _stopHover = null;
   }
 
   void _onGlobalPointer(PointerEvent event) {

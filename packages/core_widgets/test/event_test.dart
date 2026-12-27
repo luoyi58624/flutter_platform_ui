@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, StopPropagation, TapEventDetails;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart' show Directionality, SizedBox;
 import 'package:flutter_test/flutter_test.dart';

@@ -8,7 +8,7 @@ class _DesktopMenu extends _MenuInteraction {
   int? _hoverTarget;
   Timer? _opening;
   Timer? _closing;
-  int? _gapDevice;
+  VoidCallback? _stopGap;
 
   _DesktopMenu? get _parent => switch (widget._parent?._platform) {
     final _DesktopMenu parent => parent,
@@ -111,28 +111,24 @@ class _DesktopMenu extends _MenuInteraction {
         point.dy < min(row.bottom, child.bottom) &&
         ((point.dx >= row.right && point.dx < child.left) || (point.dx >= child.right && point.dx < row.left));
     if (!inGap && !_towardChild(point, event.delta)) return false;
-    if (_gapDevice == null) {
-      _gapDevice = event.device;
-      GestureBinding.instance.pointerRouter.addGlobalRoute(_trackGap);
-    }
+    _stopGap ??= _trackGap(event.device, event.viewId);
     return true;
   }
 
   /// 间隙不属于任何菜单行，途中拐走不会再次触发移出。仅在穿越期间跟踪同一设备。
-  void _trackGap(PointerEvent event) {
-    if (event.device != _gapDevice) return;
+  VoidCallback _trackGap(int device, int viewId) => EventEngin.observe((event) {
+    if (event.device != device) return;
     if (event is PointerHoverEvent && _crossingToChild(event)) return;
     _stopTrackingGap();
     final anchor = open?.anchor;
     if (anchor != null && anchor.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) {
       FocusUtil.unfocus(anchor, reason: .pointer);
     }
-  }
+  }, viewId: viewId);
 
   void _stopTrackingGap() {
-    if (_gapDevice == null) return;
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_trackGap);
-    _gapDevice = null;
+    _stopGap?.call();
+    _stopGap = null;
   }
 
   /// 浮层有独立的焦点域。即使指针直接跳到孙面板，也要保留沿途的每一级分支。

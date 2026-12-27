@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../events/event.dart';
+import '../../event/index.dart';
 import '../../../../flutter_widgets.dart';
 import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../../styles/style/style.dart' show Style;
@@ -72,6 +73,7 @@ class _BoxSelectionState extends State<BoxSelection>
   _BoxGeometryGroup? _anchorGroup;
   Set<Object> _base = const {}, _lastHits = const {};
   bool _dragging = false, _toggle = false, _additive = false, _applying = false;
+  VoidCallback? _stopSignals;
 
   @override
   void initState() {
@@ -226,7 +228,7 @@ class _BoxSelectionState extends State<BoxSelection>
 
   void _dragStart(DragEventDetails event) {
     if (!_owns(event.pointerEvent) || _dragging || !widget.enabled) return;
-    event.eagerGesture(cancelSelfTap: true);
+    if (!event.eagerGesture(cancelSelfTap: true)) return;
     _base = _toggle || _additive ? _controller.selectedValues.toSet() : const {};
     _lastHits = <Object>{};
     _dragging = true;
@@ -238,8 +240,8 @@ class _BoxSelectionState extends State<BoxSelection>
       _recordGeometry(item);
     }
     _lastGlobal = last;
+    _stopSignals = EventEngin.observe(_globalRoute, viewId: event.pointerEvent.viewId);
     if (!_toggle && !_additive) _apply(removed: _controller.selectedValues.toList());
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_globalRoute);
     _update(event.globalPosition);
   }
 
@@ -283,7 +285,8 @@ class _BoxSelectionState extends State<BoxSelection>
   }
 
   void _finish() {
-    if (_dragging) GestureBinding.instance.pointerRouter.removeGlobalRoute(_globalRoute);
+    _stopSignals?.call();
+    _stopSignals = null;
     _autoScroll.cancel();
     _pointer = null;
     _dragging = false;

@@ -629,7 +629,7 @@ flowchart TD
     I --> J[DamageRouter]
     J --> K[Layout / Paint / Semantics]
     J --> L[InheritancePropagator]
-    B --> M[_PaintController / TextEngine / EventDispatcher]
+    B --> M[_PaintController / TextEngine / EventEngin]
     I --> M
 ```
 
@@ -798,13 +798,13 @@ if (bits == _opBg) {
 
 ## 8. 按需分配、交互与焦点
 
-**源码：** `render/div.dart`、`focus/binding.dart`、`../../foundation/focus/indicator.dart`、`../../events/dispatcher.dart`、`../../events/pointer_route.dart`、`render/hit_bounds.dart`。
+**源码：** `render/div.dart`、`focus/binding.dart`、`../../foundation/focus/indicator.dart`、`../event/engin.dart`、`../event/pointer/route.dart`、`render/hit_bounds.dart`。
 
 | 对象或资源 | 分配或登记时机 |
 | --- | --- |
 | `_PaintController` | 有实际盒装饰绘制需求 |
 | TextEngine / 文本协作体 | 需要内部文本或图标等内容处理 |
-| EventDispatcher | 存在相应事件或状态需求 |
+| EventEngin | 存在相应事件或状态需求 |
 | StyleAnimationDriver | 通过过渡需求门控 |
 | Ticker | 首次开始播放 |
 | KeyframeRunner | 存在关键帧动画声明 |
@@ -812,7 +812,7 @@ if (bits == _opBg) {
 | 按压、连击、键盘、拖拽、缩放与速度缓冲 | 对应交互被声明或实际发生 |
 | 背景及滤镜 LayerHandle | 相关绘制路径真正使用 |
 
-纯 Hover 样式可以借助 MouseTracker 更新，不必为这一个状态建立完整 EventDispatcher。事件回调更新与视觉失效解耦；禁用子树时通过活动输入登记识别需要结清的分支。
+纯 Hover 样式可以借助 MouseTracker 更新，不必为这一个状态建立完整 EventEngin。事件回调更新与视觉失效解耦；禁用子树时通过活动输入登记识别需要结清的分支。
 
 焦点轮廓管理使用全局监听入口与 Flutter View ID 分桶，只有存在需要撤销焦点环的登记者时才挂载监听。最后一个登记者退出时清理监听，避免每节点独立注册全局回调。
 

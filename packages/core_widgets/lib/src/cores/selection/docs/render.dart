@@ -25,7 +25,7 @@ class RenderSelectionView extends RenderProxyBox
        _layer = selectionLayer,
        _controller = controller,
        super(child) {
-    _dispatcher = EventDispatcher(this);
+    _dispatcher = EventEngin(this, null);
     _backend = _DocumentSelectionBackend(this);
     session = SelectionSession(
       _backend,
@@ -47,7 +47,7 @@ class RenderSelectionView extends RenderProxyBox
   /// 无状态取点。
   late final SelectionResolver resolver = SelectionResolver(this, registry);
 
-  late final EventDispatcher _dispatcher;
+  late final EventEngin _dispatcher;
   late final _DocumentSelectionBackend _backend;
   late final SelectionSession session;
   final _endpoints = ValueNotifier<SelectionEndpointsInfo?>(null);
@@ -303,7 +303,7 @@ class RenderSelectionView extends RenderProxyBox
     _host?._nested.remove(this);
     _host?._clearPointerScope(this);
     session.suspend();
-    _dispatcher.detach(preserveEvent: true);
+    _dispatcher.detach();
     super.detach();
   }
 
@@ -336,6 +336,7 @@ class RenderSelectionView extends RenderProxyBox
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     _hitSelectableText = false;
     final hit = super.hitTest(result, position: position);
+    if (hit) InputPath.record(result);
     if (!hit || !_enabled || _host != null) return hit;
     for (final entry in result.path) {
       final target = entry.target;
@@ -358,9 +359,6 @@ class RenderSelectionView extends RenderProxyBox
   @override
   MouseCursor get cursor =>
       _hitSelectableText && !ScrollCursorFreeze.contains(this) ? SystemMouseCursors.text : MouseCursor.defer;
-  @override
-  void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) => _dispatcher.handleEvent(event, entry);
-
   // 嵌套根的内容归外层，自己只保留键盘作用域。
   Event get _events => _host != null ? const Event() : session.events.copyWith(onKeyDown: _keyDown);
 

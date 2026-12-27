@@ -77,7 +77,7 @@ extension _PopupTriggers on PopupState {
       _cancelHover();
       return;
     }
-    _intent.pointerExited();
+    _intent.pointerExited(viewId: event.pointerEvent.viewId);
   }
 
   void _trigger(GestureDetails event, {bool longPress = false}) {

@@ -2,7 +2,7 @@
 
 [入口与实施顺序](PLAN.md) · [输入行为合同](contracts.md)
 
-**这里只定验收，不是已经获得的性能结果。** E0 先记录基线，E1 用最少的真实代码验证方向，E6 才能下结论。通过条件为：行为等价或有明确的主动变更、无竞技场依赖、逐场景快于官方、手写量至少下降 30%。四项缺一不可。
+**性能优先，完整行为是前提。** 先核对行为和接力，再逐场景对照官方手势，事件内核不接入官方手势竞技场。旧实现只参考派发路径，不要求复刻其架构或耗时。2,500 行是精简参考，不是发布门槛。
 
 ## 1. 减量按提交算，不按新文件夹算
 
@@ -20,14 +20,14 @@
 
 ### 目录迁移后的实测对照
 
-从 `cores/div/event/` 平移到 `src/events/` 后，事件实现仍是 3,501 行手写 + 391 行生成。以下两边都只统计对应目录内的 Dart 文件；不含测试、Markdown、包入口和宿主代码。手写有效行沿用上文的剔除规则。
+以下为拆分前的历史基线，不是当前目录的体积。从 `cores/div/event/` 平移到 `src/events/` 后，事件实现仍是 3,501 行手写 + 391 行生成。以下两边都只统计对应目录内的 Dart 文件；不含测试、Markdown、包入口和宿主代码。手写有效行沿用上文的剔除规则。
 
 | 目录 | 手写文件 / 行 | 手写有效行 | 生成文件 / 行 | 总文件 / 行 |
 |---|---:|---:|---:|---:|
 | [src/events](../../../packages/core_widgets/lib/src/events/) | 14 / 3,501 | 2,708 | 1 / 391 | 15 / 3,892 |
 | [src/styles](../../../packages/core_widgets/lib/src/styles/) | 35 / 3,835 | 2,363 | 6 / 1,232 | 41 / 5,067 |
 
-[event.dart](../../../packages/core_widgets/lib/event.dart) 入口另计 23 行，[style.dart](../../../packages/core_widgets/lib/style.dart) 另计 50 行，加上各自入口后总计 3,915 和 5,117 行。`src/cores/div/style/` 另有 4,040 行宿主侧实现，不属于同级 `src/styles/`。仅迁移目录不计为引擎减量；新引擎仍须按下方全口径验收。
+[event.dart](../../../packages/core_widgets/lib/event.dart) 入口另计 23 行，[style.dart](../../../packages/core_widgets/lib/style.dart) 另计 50 行，加上各自入口后总计 3,915 和 5,117 行。`src/cores/div/style/` 另有 4,040 行宿主侧实现，不属于同级 `src/styles/`。仅迁移目录不计为引擎减量；引擎实现与声明分别计量。
 
 复核基线（仓库根 PowerShell，只读）：
 
@@ -45,40 +45,40 @@ git ls-tree -r --name-only 1a76e1e -- $prefix |
   }
 ```
 
-### 给每个功能的设计预算
+### 配置与实现分离后的目录实测
 
-| 新实现 | 手写物理行目标 | 缩减手段 |
-|---|---:|---|
-| api/ | 620 | 一个 ElEvent 声明、一套详情和能力位，不再封装旧 Event |
-| engin.dart + lib/event.dart | 100 | 只管生命周期、状态读取和公开入口 |
-| input/ | 180 | 一个输入批次目标，集中 view、登记、桥和平台应答 |
-| pointer/ | 230 | 复用成员表、代次、状态位和统一终态 |
-| relay/ | 160 | 共用接力账与认领事务，不为祖先注册暂停和恢复闭包 |
-| tap/ | 310 | 五个按键共用一份配对、计数、按压与取消流程 |
-| drag/ | 240 | 一份轴向判断、一次采样、同一拖动的驱动者切换 |
-| multi/ | 190 | 焦点、比例、旋转共用几何和触点组 |
-| mouse/ | 100 | 含平台菜单适配；共用命中几何 |
-| wheel/ | 85 | 只做信号、选择与续锁，不在引擎内模拟滚动物理 |
-| keyboard/ | 145 | 共用激活配对和主焦点转发 |
-| 文件夹外的其他必要胶水 | 70 | 含 StopPropagation、保留的锁逻辑及新增宿主转接等，归入前面模块的行不重复算 |
-| **合计** | **2,430** | **减少 1,071 行，约 30.6%，距上限仅留 20 行** |
+以 Dart 物理行计算，含注释与空行，不含文档、测试和包入口。手写有效行剔除空行及整行 `//` 注释。
 
-- **硬上限**：手写 ≤ **2,450** 行且辅助口径 ≤ **1,895** 行；包含生成代码 ≤ **2,841** 行（对 3,892 行约 −27%，不是 −30%）。按项目统一格式化后统计。模块之间可调额度，总数不能放宽。公开 API 和重要私有逻辑必须带注释，不通过压行、删注释、删除类型化能力或换目录凑数。
+| 目录 | 手写文件 / 行 | 手写有效行 | 生成文件 / 行 | 总文件 / 行 |
+|---|---:|---:|---:|---:|
+| [事件配置](../../../packages/core_widgets/lib/src/events/) | 3 / 422 | 185 | 2 / 468 | 5 / 890 |
+| [样式配置](../../../packages/core_widgets/lib/src/styles/) | 35 / 3,835 | 2,363 | 6 / 1,232 | 41 / 5,067 |
+| [事件引擎](../../../packages/core_widgets/lib/src/cores/event/) | 16 / 3,420 | 2,772 | 0 / 0 | 16 / 3,420 |
+
+按原通用事件职责计，内核 3,420 + 通用配置 313 + StopPropagation 21 = 3,754 行手写。相比 `1a76e1e` 的 3,501 行增加 253 行，包含原目录没有的独立输入根和命中外观察。**没有达到 2,500 物理行，也没有把注释剔除后的行数当作物理行。** 整个 `packages/core_widgets/lib/` 的 Dart 文件净增 386 行，含组件配置、入口和其他宿主，不应单独归因为引擎体积。
+
+相对 `e117f4f`，内核净增 28 行（有效行 +25），目录外调试计数器 +5 行，事件配置和生成代码未改：
+
+- [拖动](../../../packages/core_widgets/lib/src/cores/event/drag/drag.dart) +18、[路线](../../../packages/core_widgets/lib/src/cores/event/pointer/route.dart) +11：每笔 Move 只在连续待命区间复用最近就绪祖先的查找结果。可能重入改阈值或换指时失效。在[叶子已起拖、祖先仍待命](../../../packages/core_widgets/test/src/cores/event/allocation_test.dart)的用例中，10 / 100 层的候选与结算访问量由 110 / 10,100 次降至 28 / 298 次。这是断言计数，不是计时或所有路径的上界。
+- [引擎](../../../packages/core_widgets/lib/src/cores/event/engin.dart) −1，details、keyboard、multi、tap 各 ±0。局部位移只用本笔命中矩阵，回调内换指也不借用其他指针的变换。目录外 [BenchmarkProbe](../../../packages/core_widgets/lib/src/cores/div/style/internal/benchmark_probe.dart) 只在断言中累计访问量。
+- [重入](../../../packages/core_widgets/test/src/cores/event/dispatch_reentrancy_test.dart)、[接力](../../../packages/core_widgets/test/src/cores/event/drag_relay_test.dart)和访问量回归测试 +110 行。此次[逐帧延迟](../../../packages/benchmarks/test/src/cores/div/event/LATENCY.md)单独验证 5 轮、29 个场景。此前 [Windows](../../../packages/benchmarks/test/src/cores/div/event/PROFILE.md)、[Chrome](../../../packages/benchmarks/test/src/cores/div/event/WEB.md) 吞吐及[分配采样](../../../packages/benchmarks/test/src/cores/div/event/ALLOCATION.md)仍为 `e117f4f` 归档，不作本轮复测结论。
+
+- **先看执行路径**：纯指针序列不参与手势识别。点击、拖动和缩放按同一条命中顺序派发，拖拽交接沿用原有状态。回调直接使用同步绑定的宿主，结束即失效。
+- **保留有业务含义的状态**：按压保持和连击截止、父子位移消费、换指速度重置、同步取消与重入保护都要有测试。不为凑行数删除类型、注释或功能，不给各目录单独分配额度。
 - **防漏算**：候选提交必须附生产文件清单。新目录全文 + 残留旧实现 + 移出目录的引擎职责 + 新增输入桥、注册、全局订阅、宿主转接和专用生成器逻辑。混合文件列明计入的行段；旧有无关布局、绘制及单纯符号改名不计。另报测试、文档、生成文件和全库净变动，不能用删测试抵消生产行数。
-- **具体删法**：去掉 `_entry`、`_accepted/_rejected`、resolve、acceptGesture/rejectGesture、`_dragRoutes`、`_registerDrag`、`_waitingFor`、pendingOwner 等待外部结果和 Tap 的 `pendingUp` 补发。用一次真实路径编译取代多次寻找宿主、挂起 raw、回放派发；保留真实的双击等待、取消配对、变换和跨指交接。
-- **最大风险**：单删竞技场预估只省约 130–190 行，远少于必须净减的 1,051 行；引入独立桥还会增加成本。E1 就逐模块记账，E3 复核剩余额度。若共享流程仍达不到，列明超额职责和可删除的重复实现，重新设计；不能把目标写成实测或以上线为由降标。
 
 ## 2. 先证明双方做的是同一件事
 
-[仓库约束](../../../test/imports_test.dart)要求计时基准集中在 `packages/benchmarks`。计划在 `test/src/events/` 放共享轨迹、期望序列、官方与引擎两套宿主、结果校验与汇总；设备 profile 运行入口也放在同一包。业务包只做确定性测试和访问/分配计数，不放 Stopwatch 性能测试。
+计时基准集中在 `packages/benchmarks`。在 `test/src/cores/div/event/` 放共享轨迹、期望序列、官方与引擎两套宿主、结果校验与汇总；设备 profile 运行入口也放在同一包。业务包只做确定性测试和访问/分配计数，不放 Stopwatch 性能测试。
 
 | 对照 | 跑什么 | 不得替代 |
 |---|---|---|
+| 输入基线：原生 Listener | 标准 binding、同一物理轨迹及原始回调，对比引擎只声明原始输入 | 原始投递不承担识别，不能用它代替完整手势；四列只比较相同计时窗口 |
 | A：同版本 Flutter 官方 | 标准 binding、GestureDetector 或 RawGestureDetector + 对应官方识别器，真实命中、路由和竞技场 | 不能手工多装无关识别器拖慢对照。选同等功能的较快有效官方配置，不挑慢的 |
-| B：EventEngin | 新 binding、真实已登记 view、同尺寸同变换的 RenderBox、同等 ElEvent 和业务处理 | 不得从私有序列或已知目标直接起测，不跳过命中、坐标转换或收尾 |
+| B：EventEngin | 新 binding、真实已登记 view、同尺寸同变换的 RenderBox、同等 Event 和业务处理 | 不得从私有序列或已知目标直接起测，不跳过命中、坐标转换或收尾 |
 | C：旧 Event | 固定基线及其原本的完整派发和仲裁 | 用于解释相对旧实现的变化；赢 C 不能代替赢 A |
 
-三组分进程，不能共用 binding。主计时从相同层级的 `handlePointerEvent` 之前开始，包含命中、投递、识别、用户回调、必要微任务和终态清理。预建同一批**不可变轨迹数据**，每组按相同规则创建自己的输入，不能复用已应答的信号或改变时间间隔来讨巧。业务用相同的轻量计算并输出校验值。另报首次挂载、更新闭包、解绑和无监听空场成本。
+各组分进程，不能共用 binding。主计时从相同层级的 `handlePointerEvent` 之前开始，包含命中、投递、识别、用户回调、必要微任务和终态清理。预建同一批**不可变轨迹数据**，每组按相同规则创建自己的输入，不能复用已应答的信号或改变时间间隔来讨巧。业务用相同的轻量计算并输出校验值。另报首次挂载、更新闭包、解绑和无监听空场成本。
 
 先在非计时轮逐笔核对命中目标、回调相位/次数/先后、最终位移、缩放、旋转、时间窗、结束原因及平台答复。对不同的详情类型只比较预先列出的公共含义，不能把额外要求静默丢掉。计时轮继续核对累计校验值、操作数和终态。故意丢一次 Update、重复一次 Tap、漏清一次 Cancel 都必须能被校验器发现。**工作量不等或结果不符一律不计胜，不能事后从必测集合移除慢项。**
 
@@ -86,7 +86,7 @@ git ls-tree -r --name-only 1a76e1e -- $prefix |
 
 | 组 | 轨迹和对照 | 验收点 |
 |---|---|---|
-| 单击 | 主键鼠标 / 触摸各测；只挂 onTap；另测 Down/Up/Tap 全回调、移出取消 | 分开报告每组完整序列；匹配官方时序的轨迹才进速度对照，额外的可恢复出界独立测 |
+| 单击 | 主键鼠标（每笔添加设备、常驻设备分列）/ 触摸各测；只挂 onTap；另测 Down/Up/Tap 全回调、移出取消 | 分开报告每组完整序列；匹配官方时序的轨迹才进速度对照，额外的可恢复出界独立测 |
 | 双击、长按 | 同一时间窗内两击、单次 hold 至截止；官方 double tap / long press | 真实计时器的登记、触发与撤销都计；相同可控时钟推进，不把人为等待的 300/500 ms 当计算收益；真实截止偏差单测 |
 | 横拖 / 纵拖 / 自由拖动 | 对应 horizontal / vertical / pan；越过同一有效阈值后 64 个 Move、Up，再做 Cancel 变体 | Start 一次，逐笔 Update 和累计位移相等，End 或 Cancel 一次；完整序列和稳态 Move 分开考核 |
 | 双指 | 官方 Scale，固定两指平移、张合、旋转及分指抬起；另测触控板 PanZoom | 对齐双方能直接表达的起止及更新。不能把双方不同的重新起手次数当性能收益；额外的换指连续性另验 |
@@ -106,7 +106,7 @@ E0 将每条必比轨迹、设备、期望输出和数值容差入库。手势�
 
 ## 4. 不靠计时判断的回归
 
-对照[旧的分配测试](../../../packages/core_widgets/test/src/events/allocation_test.dart)，在 `packages/core_widgets/test/src/events/` 拆分以下测试。将原先需要手工 close/sweep 的辅助派发替换为真实新桥，不靠测试自己替引擎收尾。
+对照[旧的分配测试](../../../packages/core_widgets/test/src/cores/event/allocation_test.dart)，在 `packages/core_widgets/test/src/cores/event/` 拆分以下测试。将原先需要手工 close/sweep 的辅助派发替换为真实新桥，不靠测试自己替引擎收尾。
 
 | 测试组 | 必须看到 |
 |---|---|

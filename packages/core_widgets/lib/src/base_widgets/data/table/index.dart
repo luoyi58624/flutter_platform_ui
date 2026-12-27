@@ -24,4 +24,3 @@ export 'column.dart'
         TableCell,
         TableRowContext,
         TableSummaryCell;
-export 'event.dart' show TableEvent, TableSelectionChange;

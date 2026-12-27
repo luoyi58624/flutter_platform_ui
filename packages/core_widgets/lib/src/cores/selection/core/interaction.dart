@@ -2,11 +2,12 @@ part of 'session.dart';
 
 /// 一次抓取保留固定端和按下时的偏移。滚动后重新命中使用同一个偏移。
 class _HandleDrag {
-  _HandleDrag(this.session, this.anchor, this.side, Offset finger, this.kind, this.pointer) : policy = session.policy {
+  _HandleDrag(this.session, this.anchor, this.side, Offset finger, this.kind, this.pointer, int? viewId)
+    : policy = session.policy {
     final points = session.endpointsListenable.value;
     final edge = side == .start ? points?.start : points?.end;
     grab = edge == null ? Offset.zero : finger - edge.globalPosition - Offset(0, edge.lineHeight / 2);
-    if (pointer != null) GestureBinding.instance.pointerRouter.addRoute(pointer!, _route);
+    if (pointer != null) _stopPointer = EventEngin.observe(_route, viewId: viewId, pointer: pointer);
   }
 
   final SelectionSession session;
@@ -14,6 +15,7 @@ class _HandleDrag {
   final Object anchor;
   final PointerDeviceKind kind;
   final int? pointer;
+  VoidCallback? _stopPointer;
   late final Offset grab;
   SelectionHandleSide side;
   int? _lastMove, _lastHaptic, _frame;
@@ -80,7 +82,7 @@ class _HandleDrag {
   }
 
   void dispose() {
-    if (pointer != null) GestureBinding.instance.pointerRouter.removeRoute(pointer!, _route);
+    _stopPointer?.call();
     if (_frame != null) SchedulerBinding.instance.cancelFrameCallbackWithId(_frame!);
   }
 }

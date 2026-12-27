@@ -17,7 +17,6 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   late final _opacity = AnimationController(vsync: this, value: _config.alwaysVisible ? 1 : 0);
   final _fade = CurveTween(curve: Curves.linear);
   late final _painter = _TrackPainter(fadeoutOpacityAnimation: _opacity.drive(_fade));
-  final _claim = EagerGestureRecognizer();
   Timer? _timer;
   _ThumbDrag? _drag;
   bool _hovered = false;
@@ -74,7 +73,6 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void dispose() {
     _endAfterLayout();
     _timer?.cancel();
-    _claim.dispose();
     _painter.dispose();
     _opacity.dispose();
     super.dispose();
@@ -140,22 +138,37 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     value ? _show() : _hideLater();
   }
 
-  void _onHover(PointerHoverEvent event) {
+  // 由前景画笔决定轨道是否挡住正文；普通内容命中时仍能在隐藏的轨道附近唤出滑块。
+  late final _input = Event(
+    behavior: .deferToChild,
+    onPointerHover: _onHover,
+    onPointerExit: (_) => _hover(false),
+    onPointerDown: _onDown,
+    onPointerMove: (event) {
+      if (event.pointer == _drag?.pointer) _drag?.move(_main(event.localPosition), _painter);
+    },
+    onPointerUp: (event) => _onUp(event.pointerEvent),
+    onPointerCancel: _onUp,
+    onPointerSignal: _onSignal,
+  );
+
+  void _onHover(PointerEventDetails event) {
     final point = event.localPosition;
-    final over = _painter.hitTestInteractive(point, event.kind, forHover: true);
-    _hover(over, thumb: over && (_config.trackTap != .jump || _painter.hitTestOnlyThumbInteractive(point, event.kind)));
+    final kind = event.pointerEvent.kind;
+    final over = _painter.hitTestInteractive(point, kind, forHover: true);
+    _hover(over, thumb: over && (_config.trackTap != .jump || _painter.hitTestOnlyThumbInteractive(point, kind)));
   }
 
-  void _onDown(PointerDownEvent event) {
+  void _onDown(PointerEventDetails event) {
     if (event.buttons != kPrimaryButton || _drag != null || !_painter.hitTest(event.localPosition)) return;
     final position = _position;
     if (position is! ScrollPositionWithSingleContext || !position.physics.shouldAcceptUserOffset(position)) return;
     if (_painter.travel <= 0 || _painter.thumbLength <= 0) return;
     final main = _main(event.localPosition);
     final start = _painter.thumbStart(position);
-    final onThumb = _painter.hitTestOnlyThumbInteractive(event.localPosition, event.kind);
-    // 只为命中条带的主键按下赢得手势，避免外层 Scroll 同时拖动。
-    _claim.addPointer(event);
+    final onThumb = _painter.hitTestOnlyThumbInteractive(event.localPosition, event.pointerEvent.kind);
+    // 只有可操作的轨道才立即独占本次按下，不让外层 Scroll 同时开始拖动。
+    if (!event.eagerGesture()) return;
     if (!onThumb && _config.trackTap == .page) {
       final forward = (main > start) != axisDirectionIsReversed(position.axisDirection);
       final distance = position.viewportDimension * (forward ? .8 : -.8);
@@ -187,10 +200,10 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   }
 
   /// 前景轨道命中后视口不在事件路径中，将滚轮信号交还同一位置的平滑滚动管线。
-  void _onSignal(PointerSignalEvent event) {
+  void _onSignal(PointerEventDetails event) {
     if (!_painter.hitTest(event.localPosition)) return;
     final position = _position;
-    if (position is ScrollHostPosition) position.handlePointerSignal(event);
+    if (position is ScrollHostPosition) position.handlePointerSignal(event.pointerEvent as PointerSignalEvent);
   }
 
   @override
@@ -212,22 +225,11 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     return NotificationListener<Notification>(
       onNotification: _notify,
       child: RepaintBoundary(
-        child: Listener(
-          onPointerDown: _onDown,
-          onPointerMove: (event) {
-            if (event.pointer == _drag?.pointer) _drag?.move(_main(event.localPosition), _painter);
-          },
-          onPointerUp: _onUp,
-          onPointerCancel: _onUp,
-          onPointerSignal: _onSignal,
-          child: MouseRegion(
-            hitTestBehavior: HitTestBehavior.deferToChild,
-            onHover: _onHover,
-            onExit: (_) => _hover(false),
-            child: CustomPaint(
-              foregroundPainter: _painter,
-              child: RepaintBoundary(child: widget.child),
-            ),
+        child: Div(
+          event: _config.interactive ? _input : null,
+          child: CustomPaint(
+            foregroundPainter: _painter,
+            child: RepaintBoundary(child: widget.child),
           ),
         ),
       ),

@@ -62,10 +62,8 @@ extension _SliderInteraction on SliderState {
   }
 
   void _stopWatchingPointers() {
-    final route = _pointerRoute;
-    if (route == null) return;
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(route);
-    _pointerRoute = null;
+    _stopObserving?.call();
+    _stopObserving = null;
   }
 
   void _observePointer(PointerEvent event) {
@@ -104,10 +102,9 @@ extension _SliderInteraction on SliderState {
     _downIndex = _nearest(x);
     final center = _physical(_position(_displayValues[_downIndex]));
     _downOnThumb = (x - center).abs() <= _skin.thumbSize / 2;
-    if (down.kind == PointerDeviceKind.touch && _pointerRoute == null) {
-      // 注册和移除必须使用同一个回调实例。
-      _pointerRoute = _observePointer;
-      GestureBinding.instance.pointerRouter.addGlobalRoute(_pointerRoute!);
+    if (down.kind == PointerDeviceKind.touch) {
+      // 第二指即使落在滑块外也要终止预览，但不能跨窗口取消。
+      _stopObserving ??= EventEngin.observe(_observePointer, viewId: down.viewId);
     }
     // 相对拖动须等到手势确定为点击后才定位。
     if (!widget.relativeDrag && !_downOnThumb && down.kind == PointerDeviceKind.mouse) {

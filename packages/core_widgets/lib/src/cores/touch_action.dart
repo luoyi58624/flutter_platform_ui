@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -8,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import '../../flutter_widgets.dart';
 import '../foundation/haptics.dart';
 import '../events/event.dart';
+import 'event/index.dart';
 import 'div/index.dart' show Div;
 import 'div/render/div.dart';
 
@@ -22,7 +22,6 @@ import 'div/render/div.dart';
 ///   ),
 /// );
 /// ```
-
 class TouchActionScope extends StatefulWidget {
   /// 为子树内显式加入的 [TouchAction] 启用滑选。
   const TouchActionScope({super.key, required this.child, this.scrollController});
@@ -113,11 +112,12 @@ class _TouchActionRegion extends InheritedWidget {
 
 class _TouchActionState extends State<TouchActionScope> with SingleTickerProviderStateMixin {
   final _haptics = TouchHaptics();
-  late final _gesture = _TouchActionGesture(this);
   Ticker? _ticker;
+  _RenderTouchAction? _origin;
   _RenderTouchAction? _target;
   _RenderTouchAction? _lastItem;
   PointerEvent? _pointer;
+  bool _waitForHold = false;
   Duration _elapsed = Duration.zero;
 
   ScrollPosition? get _scrollPosition {
@@ -127,7 +127,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     return position.hasContentDimensions && position.maxScrollExtent > position.minScrollExtent ? position : null;
   }
 
-  _RenderTouchAction? hit(PointerEvent event) {
+  _RenderTouchAction? _hit(PointerEvent event) {
     // 每个位置重新命中，自动滚动后也能选到指针下新出现的条目。
     final result = HitTestResult();
     RendererBinding.instance.hitTestInView(result, event.position, event.viewId);
@@ -140,15 +140,43 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     return null;
   }
 
-  void begin(_RenderTouchAction origin, PointerEvent event) {
+  /// 只跟踪从有效项开始的第一根触点，轻点仍由原按钮处理。
+  void _down(PointerEventDetails details) {
+    final event = details.pointerEvent;
+    if (_pointer != null ||
+        details.defaultPrevented ||
+        event.buttons != kPrimaryButton ||
+        !TouchHaptics.accepts(event)) {
+      return;
+    }
+    _origin = _hit(event);
+    if (_origin == null) return;
+    _pointer = event;
+    _waitForHold = _scrollPosition != null;
+  }
+
+  /// 滚动先于长按认领时会收到原始取消；无效起点、其他触点不能触发默认长按独占。
+  void _longPress(LongPressEventDetails details) {
+    if (details.defaultPrevented) return;
+    details.preventDefault();
+    if (_waitForHold && _pointer?.pointer == details.pointer) _claim(details);
+  }
+
+  /// 先独占当前路线并取消原按钮的点击，才允许滑选接管松手激活。
+  void _claim(GestureDetails details) {
+    final origin = _origin;
+    final event = _pointer;
+    if (event == null || origin == null || !origin.attached || origin.onTap == null || origin.scope != this) return;
+    if (!details.eagerGesture(cancelSelfTap: true) || !mounted || !identical(_pointer, event)) return;
+    details.stopPropagation();
     _haptics.reset();
     _lastItem = origin;
-    _pointer = event;
+    _origin = null;
     _updateTarget(event);
   }
 
   void _updateTarget(PointerEvent event) {
-    final next = hit(event);
+    final next = _hit(event);
     if (identical(next, _target)) return;
     _target?.press(false);
     _target = next;
@@ -158,8 +186,16 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     _lastItem = next;
   }
 
-  void move(PointerEvent event) {
+  void _move(PointerEventDetails details) {
+    if (details.pointer != _pointer?.pointer) return;
+    final event = details.pointerEvent;
     _pointer = event;
+    if (_origin != null) {
+      if (_waitForHold || details.defaultPrevented) return;
+      final next = _hit(event);
+      if (next != null && !identical(next, _origin)) _claim(details);
+      return;
+    }
     _updateTarget(event);
     final position = _scrollPosition;
     if (position == null || !_canScroll(position, _edgeSpeed(event.position))) {
@@ -202,14 +238,16 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     if (delta == 0) return;
     position.jumpTo((position.pixels + speed * delta).clamp(position.minScrollExtent, position.maxScrollExtent));
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      final current = _pointer;
-      if (mounted && current != null) _updateTarget(current);
+      if (mounted && identical(_pointer, pointer)) _updateTarget(pointer);
     });
   }
 
-  void end(PointerUpEvent? up) {
-    final selected = up == null ? null : hit(up);
+  void _finish(PointerEvent event) {
+    if (event.pointer != _pointer?.pointer) return;
+    final up = _origin == null && event is PointerUpEvent ? event : null;
+    final selected = up == null ? null : _hit(up);
     _pointer = null;
+    _origin = null;
     _lastItem = null;
     _ticker?.stop();
     _target?.press(false);
@@ -219,7 +257,6 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
 
   @override
   void dispose() {
-    _gesture.dispose();
     _pointer = null;
     _target?.press(false);
     _ticker?.dispose();
@@ -232,118 +269,19 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     child: Div(
       event: Event(
         behavior: .deferToChild,
-        onPointerDown: (e) => _gesture.addPointer(e.pointerEvent as PointerDownEvent),
+        config: const EventConfig(
+          longPressDelay: kLongPressTimeout,
+          longPressDevices: {.touch, .stylus},
+          longPressCancelDistance: kTouchSlop,
+          delayTouchUp: Duration.zero,
+        ),
+        onPointerDown: _down,
+        onPointerMove: _move,
+        onPointerUp: (e) => _finish(e.pointerEvent),
+        onPointerCancel: _finish,
+        onLongPress: widget.scrollController == null ? null : _longPress,
       ),
       child: widget.child,
     ),
   );
-}
-
-class _TouchActionGesture extends OneSequenceGestureRecognizer {
-  _TouchActionGesture(this.scope)
-    : super(
-        supportedDevices: const {PointerDeviceKind.touch, PointerDeviceKind.stylus},
-        allowedButtonsFilter: (buttons) => buttons == kPrimaryButton,
-      );
-
-  final _TouchActionState scope;
-  PointerDownEvent? _down;
-  PointerEvent? _latest;
-  _RenderTouchAction? _origin;
-  Timer? _hold;
-  bool _requested = false;
-  bool _accepted = false;
-
-  bool get _active => _requested && _accepted;
-
-  @override
-  String get debugDescription => '触摸滑选';
-
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    if (_down != null) return;
-    final origin = scope.hit(event);
-    if (origin == null) return;
-    _down = event;
-    _latest = event;
-    _origin = origin;
-    super.addAllowedPointer(event);
-    // 可滚动时先给普通拖动机会，长按超时后才认领手势。
-    if (scope._scrollPosition != null) _hold = Timer(kLongPressTimeout, _request);
-  }
-
-  @override
-  void handleNonAllowedPointer(PointerDownEvent event) {}
-
-  @override
-  void handleEvent(PointerEvent event) {
-    final down = _down;
-    if (down == null || event.pointer != down.pointer) return;
-    _latest = event;
-    if (event is PointerMoveEvent) {
-      if (_active) {
-        scope.move(event);
-      } else if (_hold != null) {
-        if ((event.position - down.position).distance > computeHitSlop(event.kind, gestureSettings)) _finish();
-      } else if (!_requested) {
-        final next = scope.hit(event);
-        if (next != null && !identical(next, _origin)) _request();
-      }
-    } else if (event is PointerUpEvent) {
-      _finish(event);
-    } else if (event is PointerCancelEvent || event is PointerRemovedEvent) {
-      _finish();
-    }
-  }
-
-  void _request() {
-    final down = _down;
-    if (down == null) return;
-    _hold?.cancel();
-    _hold = null;
-    _requested = true;
-    if (_accepted) {
-      scope.begin(_origin!, _latest!);
-    } else {
-      resolvePointer(down.pointer, GestureDisposition.accepted);
-    }
-  }
-
-  @override
-  void acceptGesture(int pointer) {
-    if (pointer != _down?.pointer) return;
-    _accepted = true;
-    if (_requested) scope.begin(_origin!, _latest!);
-  }
-
-  @override
-  void rejectGesture(int pointer) {
-    if (pointer == _down?.pointer) _finish();
-  }
-
-  void _finish([PointerUpEvent? up]) {
-    final pointer = _down?.pointer;
-    if (pointer == null) return;
-    final active = _active;
-    _down = null;
-    _latest = null;
-    _origin = null;
-    _hold?.cancel();
-    _hold = null;
-    _requested = false;
-    _accepted = false;
-    // 没有滑选的普通点击继续由原来的按钮手势处理。
-    resolvePointer(pointer, GestureDisposition.rejected);
-    stopTrackingPointer(pointer);
-    if (active) scope.end(up);
-  }
-
-  @override
-  void didStopTrackingLastPointer(int pointer) {}
-
-  @override
-  void dispose() {
-    _finish();
-    super.dispose();
-  }
 }

@@ -53,13 +53,13 @@ final shown = await rows.jumpToIndex(8500, alignment: .5);
 
 ## 2. 目标架构和依赖方向
 
-下列是目标目录。事件已迁到 `src/events/`，由 `event.dart` 单独导出；引擎实施顺序以 [EventEngin 专项计划](../event-engin/PLAN.md)为准。
+下列是目标目录。`event.dart` 只导出事件配置，`cores.dart` 导出引擎及回调详情；引擎实施顺序以 [EventEngin 专项计划](../event-engin/PLAN.md)为准。
 
 ```text
 packages/core_widgets/lib/src/
-  events/input/           binding、每 view 原始输入批次、命中资格、平台应答、时钟
+  events/                 Event、TableEvent、TreeEvent 等事件配置
   foundation/viewport/    只读可见性、坐标变换、显露目标、选择项身份（不 import 业务）
-  events/                 Event 声明、分发、指针序列、认领、tap/drag/scale、键盘
+  cores/event/            输入桥、指针序列、认领与接力、tap/drag/scale、键盘
   cores/scroll/
     index.dart            仅 show 公开 API；内部 helper 不经聚合口反向导入
     host/                 Scroll、ScrollState、能力安装、Scope、快照、生命周期
@@ -74,7 +74,7 @@ packages/core_widgets/lib/src/
   base_widgets/           表格、树、表单、菜单、导航等消费者
 ```
 
-依赖：原始桥 → 基础命中接口；Event → 原始输入；滚动输入 mixin → Event + 滚动协议；运动与几何 → 值对象，不反查 BuildContext；视口实现 → 几何 + 子项来源；编辑/选区 → 只读视口接口 + 命令。Event 不导入 Scroll，Scroll 不导入具体编辑器、选区或品牌包。平台策略由 Components 注入；刷新/条的业务视觉只能提交命令或消费计划。用窄接口切断现有选择观察者与具体 Sliver 的互相认识。
+依赖：原始桥 → 基础命中接口；EventEngin → Event 配置与原始输入；滚动输入 mixin → EventEngin + 滚动协议；运动与几何 → 值对象，不反查 BuildContext；视口实现 → 几何 + 子项来源；编辑/选区 → 只读视口接口 + 命令。Event 不导入 Scroll，Scroll 不导入具体编辑器、选区或品牌包。平台策略由 Components 注入；刷新/条的业务视觉只能提交命令或消费计划。用窄接口切断现有选择观察者与具体 Sliver 的互相认识。
 
 ## 3. 实施顺序与行数预算
 

@@ -8,7 +8,6 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import 'controller.dart';
-import 'event.dart';
 import 'item.dart';
 import 'width.dart';
 

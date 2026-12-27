@@ -81,7 +81,7 @@ final class FocusRing {
     if (previous != null) _unregister(_retractOwner, viewId: previous);
   }
 
-  /// 从当前 View 的指针路由中撤销登记。
+  /// 从当前 View 的指针观察者中撤销登记。
   void dispose() {
     final bucket = _bucket;
     if (bucket == null) return;
@@ -99,18 +99,18 @@ final class FocusRing {
   ///
   /// 指针按下（同一 View 内任意位置）都要让它们立刻收环：焦点环属于「上一次键盘
   /// 导航」的产物，指针一落地就过期。用「无 View（单个 View 时就是全局）」一条
-  /// 全局路由 + 按 viewId 分桶，而不是每个 Div 各挂一个 handler，避免监听泄漏
+  /// 全局订阅 + 按 viewId 分桶，而不是每个 Div 各挂一个 handler，避免监听泄漏
   /// 和 O(n) 重复分发。
   static final Map<int, Set<VoidCallback>> _owners = <int, Set<VoidCallback>>{};
-  static int _ownerCount = 0;
+  static VoidCallback? _stopObserving;
   static FocusManager? _focusManager;
 
   /// 视图点亮焦点环时登记；同一回调重复登记无副作用（幂等）。
   static void _register(VoidCallback retract, {required int viewId}) {
     final owners = _owners.putIfAbsent(viewId, () => <VoidCallback>{});
     if (!owners.add(retract)) return;
-    if (_ownerCount++ == 0) {
-      GestureBinding.instance.pointerRouter.addGlobalRoute(_handleGlobalPointer);
+    if (_stopObserving == null) {
+      _stopObserving = EventEngin.observe(_handleGlobalPointer);
       _focusManager = FocusManager.instance..addHighlightModeListener(_handleHighlightModeChanged);
       assert(() {
         debugListenerAdds++;
@@ -119,14 +119,14 @@ final class FocusRing {
     }
   }
 
-  /// 视图收环/卸载时注销；最后一个持有者离开即移除全局路由。
+  /// 视图收环/卸载时注销；最后一个持有者离开即移除全局订阅。
   static void _unregister(VoidCallback retract, {required int viewId}) {
     final owners = _owners[viewId];
     if (owners == null || !owners.remove(retract)) return;
     if (owners.isEmpty) _owners.remove(viewId);
-    if (--_ownerCount <= 0) {
-      _ownerCount = 0;
-      GestureBinding.instance.pointerRouter.removeGlobalRoute(_handleGlobalPointer);
+    if (_owners.isEmpty) {
+      _stopObserving!();
+      _stopObserving = null;
       _focusManager!.removeHighlightModeListener(_handleHighlightModeChanged);
       _focusManager = null;
       assert(() {

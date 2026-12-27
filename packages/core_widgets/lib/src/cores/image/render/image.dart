@@ -9,7 +9,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../events/event.dart';
-import '../../../events/dispatcher.dart';
+import '../../event/engin.dart';
+import '../../event/pointer/path.dart';
 import '../../../styles/style/style.dart';
 import '../../selection/core/core.dart';
 
@@ -30,7 +31,7 @@ typedef ImageLoadPhaseCallback = void Function(ImageLoadPhase phase, {int? width
 ///
 /// 加载完全交给官方 [ImageProvider] 与 [ImageCache]：布局确定后按布局框换算物理像素，
 /// 经 [SizedImage] 让引擎直接解码到够用的尺寸；布局变大才重新解析，变小或抖动不重复解码。
-class ElRenderImage extends RenderImage implements SelectionParticipantHost, EventDispatcherHost {
+class ElRenderImage extends RenderImage implements SelectionParticipantHost, EventHost {
   /// 创建。
   ElRenderImage({
     required ImageProvider imageProvider,
@@ -168,7 +169,7 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
   }
 
   Event? _event;
-  EventDispatcher? _eventDispatcher;
+  EventEngin? _eventDispatcher;
 
   bool _disabled;
 
@@ -179,7 +180,7 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
   set disabled(bool value) {
     if (_disabled == value) return;
     _disabled = value;
-    if (value) EventDispatcher.terminateActivePointerSequencesIn(this);
+    if (value) EventEngin.cancelSubtree(this);
   }
 
   /// 当前图片事件配置。
@@ -194,7 +195,7 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
       _eventDispatcher = null;
       return;
     }
-    final dispatcher = _eventDispatcher ??= EventDispatcher(this);
+    final dispatcher = _eventDispatcher ??= EventEngin(this, null);
     dispatcher.event = value;
     if (attached) dispatcher.attach();
   }
@@ -355,7 +356,7 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
   void attach(PipelineOwner owner) {
     super.attach(owner);
     if (_event != null) {
-      final dispatcher = _eventDispatcher ??= EventDispatcher(this);
+      final dispatcher = _eventDispatcher ??= EventEngin(this, null);
       dispatcher.event = _event;
       dispatcher.attach();
     }
@@ -371,7 +372,7 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
 
   @override
   void detach() {
-    _eventDispatcher?.detach(preserveEvent: true);
+    _eventDispatcher?.detach();
     _selectionParticipant.detachFromSelectionRoot();
     // 停止监听（动图随之停播）；已显示的位图保留，重挂时再监听。
     _removeImageListener();
@@ -456,8 +457,9 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
   bool hitTestSelf(Offset position) => _eventDispatcher?.hitTestSelf(position) ?? false;
 
   @override
-  void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) {
-    super.handleEvent(event, entry);
-    _eventDispatcher?.handleEvent(event, entry);
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final hit = super.hitTest(result, position: position);
+    if (hit) InputPath.record(result);
+    return hit;
   }
 }

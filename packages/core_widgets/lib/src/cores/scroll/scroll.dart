@@ -11,10 +11,11 @@ import 'package:flutter/widgets.dart' as flutter show Semantics;
 import '../../../flutter_widgets.dart';
 import '../component/index.dart';
 import '../../events/event.dart' show Event;
+import 'internal/input.dart' show ScrollHostInput;
 import '../div/index.dart' show Div;
 import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
-import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPointers, ScrollHostPosition;
+import 'position.dart' show ScrollHostController, ScrollHostPhysics, ScrollHostPosition;
 import 'refresh/refresher.dart';
 import 'scrollbar/scrollbar.dart';
 import 'viewport.dart'
@@ -245,25 +246,23 @@ class Scroll extends StatefulWidget {
   @override
   State<Scroll> createState() => _ScrollState();
 
-  Widget _buildScrollView(
-    BuildContext context,
-    ScrollHostController activeController,
-    ScrollHostPointers pointers,
-    Key viewKey,
-  ) {
+  Widget _buildScrollView(BuildContext context, _ScrollState state) {
+    final activeController = state._host;
     final effectivePrimary =
         primary ?? (controller == null && PrimaryScrollController.shouldInherit(context, scrollDirection));
     final userController = effectivePrimary ? PrimaryScrollController.maybeOf(context) : controller;
     activeController.bind(userController);
 
     final behavior = scrollBehavior ?? ScrollConfiguration.of(context);
+    final devices = behavior.dragDevices;
     final bar = scrollbar ?? ComponentProvider.of(context).scrollbarBuilder?.call(context);
     Widget scrollable = _HostScrollView(
-      key: viewKey,
+      key: state._viewKey,
       scroll: this,
       controller: activeController,
-      // 只关本层自动安装的滚动条，不改变嵌套列表的配置。
-      scrollBehavior: behavior.copyWith(scrollbars: false),
+      // SDK 的滚动语义依赖拖拽能力。只隔离本层的物理指针，不禁用语义动作或改变子树配置。
+      scrollBehavior: behavior.copyWith(scrollbars: false, dragDevices: const <PointerDeviceKind>{}),
+      contentDevices: devices,
       refresherBuilder: onRefresh != null && refresher == null ? ComponentProvider.of(context).refresherBuilder : null,
       physics: ScrollHostPhysics(parent: physics ?? (primary == true ? const AlwaysScrollableScrollPhysics() : null)),
     );
@@ -282,13 +281,12 @@ class Scroll extends StatefulWidget {
       scrollable = PrimaryScrollController.none(child: scrollable);
     }
     return Div(
-      event: Event(
-        onPointerDown: (event) => pointers.down(event.pointer, event.globalPosition, activeController),
-        onPointerUp: (event) => pointers.up(event.pointer, activeController),
-        onPointerCancel: (event) => pointers.cancel(event.pointer, activeController),
-        onPointerPanZoomStart: (event) => pointers.down(event.pointer, event.globalPosition, activeController),
-        onPointerPanZoomEnd: (event) => pointers.up(event.pointer, activeController),
-        behavior: .deferToChild,
+      event: state._input.event(
+        devices,
+        axis: scrollDirection,
+        dragStartBehavior: dragStartBehavior,
+        // 透明视口即使没有实心子命中也要记录本层，不能吞掉后方的命中。
+        behavior: hitTestBehavior == .translucent ? .translucent : .deferToChild,
       ),
       child: scrollable,
     );
@@ -297,15 +295,16 @@ class Scroll extends StatefulWidget {
 
 class _ScrollState extends State<Scroll> {
   final _host = ScrollHostController();
-  final _pointers = ScrollHostPointers();
+  late final _input = ScrollHostInput(_host);
   // 切换预设时滚动条可能增减包装层，保留正文、位置与刷新会话。
   final _viewKey = GlobalKey();
 
   @override
-  Widget build(BuildContext context) => widget._buildScrollView(context, _host, _pointers, _viewKey);
+  Widget build(BuildContext context) => widget._buildScrollView(context, this);
 
   @override
   void dispose() {
+    _input.dispose();
     _host.dispose();
     super.dispose();
   }
@@ -316,6 +315,7 @@ class _HostScrollView extends ScrollView {
   _HostScrollView({
     required super.key,
     required this.scroll,
+    required this.contentDevices,
     required this.refresherBuilder,
     required super.controller,
     required super.physics,
@@ -338,6 +338,7 @@ class _HostScrollView extends ScrollView {
        );
 
   final Scroll scroll;
+  final Set<PointerDeviceKind> contentDevices;
   final RefresherBuilder? refresherBuilder;
 
   _ScrollRefresh? get _refresh {
@@ -363,7 +364,7 @@ class _HostScrollView extends ScrollView {
   @override
   Widget buildViewport(BuildContext context, ViewportOffset offset, AxisDirection axisDirection, List<Widget> slivers) {
     final position = offset as ScrollHostPosition;
-    final devices = (scrollBehavior ?? ScrollConfiguration.of(context)).dragDevices;
+    final devices = contentDevices;
     final Widget viewport;
     if (scroll.children case final children?) {
       viewport = MultiScrollViewport(

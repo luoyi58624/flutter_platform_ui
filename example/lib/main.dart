@@ -3,12 +3,14 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 
+import 'main_event.dart' show RenderBoxEventDemo;
 import 'src/commons/shortcuts/index.dart';
 import 'src/pages/button.dart';
 import 'src/pages/checkbox.dart';
 import 'src/pages/context_menu.dart';
 import 'src/pages/drawer.dart';
 import 'src/pages/editor.dart';
+import 'src/pages/example_page.dart';
 import 'src/pages/home.dart';
 import 'src/pages/input.dart';
 import 'src/pages/large_editor.dart';
@@ -76,6 +78,11 @@ class _MainAppState extends State<MainApp> {
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
           '/drawer': (_) => const DrawerPage(),
           '/editor': (_) => const EditorPage(),
+          '/event': (_) => ExamplePage(
+            title: 'RenderBox 事件',
+            // 目录保留 Flutter 默认派发，由 Scroll 提交这条命中路径，不接管整个 view。
+            child: Center(child: Scroll.single(child: RenderBoxEventDemo())),
+          ),
           '/input': (_) => const InputPage(),
           '/large-editor': (_) => const LargeEditorPage(),
           '/radio': (_) => const RadioPage(),

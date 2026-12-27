@@ -6,11 +6,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard;
 
 import '../../../../flutter_widgets.dart';
+import '../../event/engin.dart' show EventEngin, EventInput, PointerEventDetails;
+import '../../scroll/viewport.dart' show ScrollViewport;
 import 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
 
 export 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
-
-import '../../scroll/viewport.dart' show ScrollViewport;
 
 const double _autoScrollEpsilon = 0.1;
 
@@ -81,11 +81,16 @@ class SelectionScrollTarget {
     return next - previous;
   }
 
-  bool _dispatchSignal(PointerSignalEvent event) {
-    if (identity case ScrollViewport viewport) return viewport.dispatchSelectionPointerSignal(event);
+  bool _dispatchSignal(PointerSignalEvent event, PointerEventDetails? details) {
+    if (identity case ScrollViewport viewport) {
+      final handled = viewport.dispatchSelectionPointerSignal(event);
+      if (handled && event is PointerScrollInertiaCancelEvent) details?.preventDefault();
+      return handled;
+    }
     final scrollPosition = position;
     if (scrollPosition == null || !scrollPosition.hasPixels || !scrollPosition.hasContentDimensions) return false;
     if (event is PointerScrollInertiaCancelEvent) {
+      details?.preventDefault();
       scrollPosition.pointerScroll(0);
       return true;
     }
@@ -103,6 +108,11 @@ class SelectionScrollTarget {
         (inputAxis == Axis.vertical ? event.scrollDelta.dy : event.scrollDelta.dx) *
         (axisDirectionIsReversed(direction) ? -1 : 1);
     if (!_canScroll(scrollPosition, delta)) return false;
+    if (details != null) {
+      details.preventDefault();
+      scrollPosition.pointerScroll(delta);
+      return true;
+    }
     GestureBinding.instance.pointerSignalResolver.register(event, (signal) {
       if (!identical(position, scrollPosition) || !_contains(signal.position)) return;
       if (signal is PointerScrollEvent) signal.respond(allowPlatformDefault: false);
@@ -202,10 +212,14 @@ class SelectionAutoScrollController(final SelectionAutoScrollHost _host) {
   /// 把拖动中的滚轮信号交给真实命中的滚动目标。
   bool dispatchPointerSignalToDragViewport(PointerSignalEvent event) {
     if (_disposed || _suspended || !_host.isSelectionDragActive) return false;
+    // 选区只兜底未消费的整笔信号。已接管的视图由 binding 统一应答，不能再交给 SDK 仲裁。
+    final owned = EventEngin.ownsView(event.viewId);
+    final details = owned ? EventInput.activeSignal(event) : null;
+    if (owned && (details == null || details.defaultPrevented || details.remainingDelta != details.delta)) return false;
     syncDragScrollViewports();
     for (final target in _targets) {
       if (!target._contains(event.position)) continue;
-      if (!target._dispatchSignal(event)) continue;
+      if (!target._dispatchSignal(event, details)) continue;
       _lastDragGlobalPosition = event.position;
       return true;
     }

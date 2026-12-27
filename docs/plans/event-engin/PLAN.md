@@ -1,27 +1,28 @@
 # EventEngin：任意 RenderBox 的独立事件引擎
 
-**阶段：已完成事件目录和公开入口迁移，EventEngin 尚未实施。** 以 `1a76e1e` 为基线。本计划替代[上一版事件设计](../core-input-scroll/event.md)的入口与实施顺序；不要求认可或实现上一版 Scroll API。
+**阶段：EventEngin 实施中。** 已接入独立 view、同步认领、拖拽接力和多指路径；下文为原始设计与完整验收目标，不代表性能已达标。以 `1a76e1e` 为基线。本计划替代[上一版事件设计](../core-input-scroll/event.md)的入口与实施顺序；不要求认可或实现上一版 Scroll API。
 
 [功能拆分、接力与交互合同](contracts.md) · [官方对照、代码量与验收标准](budget.md) · [此前实际跑过的输入探针](../core-input-scroll/probes.md)
 
 ## 1. 先看使用方式
 
-**只造一个对外引擎类，准确拼作 `EventEngin`。** 它接收一个已有的 `RenderBox` 和一个不可变的 `ElEvent`，不需要 Div、额外 Widget、共同 Render 基类、特定 mixin 或手动拼识别器。每个参与输入的盒子最多一个实例；所有手势功能按声明和实际输入自动开启。
+**只造一个对外引擎类，准确拼作 `EventEngin`。** 它接收一个已有的 `RenderBox` 和一个不可变的 `Event`，不需要 Div、额外 Widget、共同 Render 基类、特定 mixin 或手动拼识别器。每个参与输入的盒子最多一个实例；所有手势功能按声明和实际输入自动开启。
 
 ```dart
-import 'package:core_widgets/event.dart' show EventEngin, ElEvent;
+import 'package:core_widgets/cores.dart' show EventEngin;
+import 'package:core_widgets/event.dart' show Event;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
 import 'dart:ui' show Offset;
 
 // 示例是一个既有的 RenderBox 子类；也可接入自行布局的 RenderBox。
 class RenderCard extends RenderProxyBox {
-  RenderCard(ElEvent event) {
+  RenderCard(Event event) {
     input = EventEngin(this, event);
   }
 
   late final EventEngin input;
 
-  set event(ElEvent value) => input.event = value;
+  set event(Event value) => input.event = value;
 
   @override
   bool hitTestSelf(Offset position) => input.hitTestSelf(position);
@@ -49,7 +50,7 @@ class RenderCard extends RenderProxyBox {
 给该盒子一块真实尺寸并传入声明：
 
 ```dart
-final card = RenderCard(ElEvent(
+final card = RenderCard(Event(
   onTap: (e) => openCard(),
   onHorizontalDragUpdate: (e) {
     final dx = e.remainingDelta.dx;
@@ -59,7 +60,7 @@ final card = RenderCard(ElEvent(
 ));
 ```
 
-这里没有调用 `handleEvent`、注册全局路由或解析竞技场。上例是参与接力的横向控件；若要独占而不是共享，见[认领与接力](contracts.md)。普通组件只传 `Div(event: ElEvent(...))`，也无需直接持有引擎。
+这里没有调用 `handleEvent`、注册全局路由或解析竞技场。上例是参与接力的横向控件；若要独占而不是共享，见[认领与接力](contracts.md)。普通组件只传 `Div(event: Event(...))`，也无需直接持有引擎。
 
 **两个不可省的条件**：
 
@@ -68,12 +69,12 @@ final card = RenderCard(ElEvent(
 
 ## 2. 公共面：一个实例，两项必填
 
-从 [`package:core_widgets/event.dart`](../../../packages/core_widgets/lib/event.dart) 显式导出，底层文件位于 `lib/src/events/`。遵守 [test/imports_test.dart](../../../test/imports_test.dart) 的目录归属；不经 cores.dart、widgets.dart 或 Div 的 index 跨目录转导、不要求调用方 import src。下面是接口草案，不是当下可用的 Dart API。
+[`event.dart`](../../../packages/core_widgets/lib/event.dart) 只导出配置。`lib/src/events/` 与 `lib/src/styles/` 同级，通用声明放在 `event.dart`，组件专属声明放在 `base/table.dart`、`base/tree.dart`。[`cores.dart`](../../../packages/core_widgets/lib/cores.dart) 导出 `EventEngin` 和回调详情，调度和手势实现位于 [`lib/src/cores/event/`](../../../packages/core_widgets/lib/src/cores/event/)。使用者无需导入 src。下表为设计合同，当前接入示例见[引擎说明](../../../packages/core_widgets/lib/src/cores/event/README.md)。
 
 | 签名 | 合同 |
 |---|---|
-| `EventEngin(RenderBox render, ElEvent event)` | 绑定单一身份。已 attached 的盒子立即登记，否则待 attach。对同一盒的第二个存活实例直接报错；不可把实例换给另一个盒子。 |
-| `RenderBox get render`、`ElEvent get event`、`set event(ElEvent value)` | render 只读；更新声明替换闭包，按能力差量更新，不能用 == 跳过同形新闭包。移除交互时由宿主释放，不能把空声明当成命中策略。 |
+| `EventEngin(RenderBox render, Event event)` | 绑定单一身份。已 attached 的盒子立即登记，否则待 attach。对同一盒的第二个存活实例直接报错；不可把实例换给另一个盒子。 |
+| `RenderBox get render`、`Event get event`、`set event(Event value)` | render 只读；更新声明替换闭包，按能力差量更新，不能用 == 跳过同形新闭包。移除交互时由宿主释放，不能把空声明当成命中策略。 |
 | `bool get/set disabled`、`void cancel()` | disabled 同步结清并拒绝新输入；cancel 终止当前宿主活动，不销毁配置。禁用整个分支另由 `EventEngin.cancelSubtree(RenderObject root)` 只访问活动分支。无监听的禁用表面仍可由 Render 挡住穿透。 |
 | `void attach()`、`void detach()`、`void dispose()` | 重复挂接幂等，临时离树与永久释放分开。释放后不能重新登记。宿主可在自己的共同基类中封装这三处，但不强制继承。 |
 | `bool hitTestSelf(Offset local)` | 只回答已在合法几何内时该盒是否主动挡住后方。指针交互缺省 opaque；纯键盘/焦点不因默认值吞掉空白触摸。deferToChild 依赖真实子命中，translucent 还需下文的命中记录。 |
@@ -83,7 +84,7 @@ final card = RenderCard(ElEvent(
 
 **透明命中不能只靠一个 bool**。自定义 Render 在尺寸和裁剪范围内先命中子项。命中子项、自身挡住后方、或需要透明监听时，向结果添加一次 `BoxHitTestEntry(this, position)`；只在子项命中或自身挡住时返回 true。透明空白要有记录但返回 false，允许后方继续命中。已有等价逻辑的盒子不要重复添加。仅 cursor / hover 的盒子按需要留下几何和边界信息，不因此建立按下序列。
 
-`ElEvent` 是声明，不持有 Render、State、timer 或活动指针。拟将当前 `Event` **直接更名**为 `ElEvent`，不包第二层对象，也不保留两套声明。保留 EventConfig、KeyboardActivation、各类型化 Details 与 handler 的职责，`ElEvent.defaultConfig` 逐字段回落。具体 55 个回调见[合同表](contracts.md)。生成的 copy/merge 从声明重新生成；公开和重要私有 API 保留中文文档。旧仓 `2827e50b3:packages/el_view/lib/src/event/event.dart` 仅作声明设计参考，不移植旧 dragProxy 和全局状态。
+`Event` 是声明，不持有 Render、State、timer 或活动指针。保留通用 `Event` 和各组件的配置名称，不引入第二套声明。保留 EventConfig、KeyboardActivation、各类型化 Details 与 handler 的职责，`Event.defaultConfig` 逐字段回落。具体 55 个回调见[合同表](contracts.md)。生成的 copy/merge 从声明重新生成；公开和重要私有 API 保留中文文档。旧仓 `2827e50b3:packages/el_view/lib/src/event/event.dart` 仅作声明设计参考，不移植旧 dragProxy 和全局状态。
 
 **非目标**：不增加 `TapEngin`、`DragEngin`、手势插件安装器、字符串事件总线、每个盒子一个原始 Listener 或可写的全局单例。按功能分文件夹是内部组织，不是要求用户配置开关。
 
@@ -129,12 +130,12 @@ final card = RenderCard(ElEvent(
 | 阶段 | 实际工作 | 退出条件 / 失败后去哪查 |
 |---|---|---|
 | E0 冻结合同 | 固定旧提交、平台、测试样本和代码清单；对官方、现有 Event 建基线。分类旧 34 个 event 测试文件：保留行为、主动改变、仅验证旧仲裁 | 旧实现能复现官方先赢、补 sweep 才 Tap；基准校验能拒绝故意漏发的实现 |
-| E1 垂直切片 | `EventEngin(box, ElEvent(onTap: ...))`，输入桥、挂卸、原始投递、单击。先不做其余手势 | 独立 RenderBox 和 RenderProxyBox 均无需 handleEvent；无 arena 也完成 Tap；同批仅一次；先测单击能否赢官方，失败先修热路径 |
+| E1 垂直切片 | `EventEngin(box, Event(onTap: ...))`，输入桥、挂卸、原始投递、单击。先不做其余手势 | 独立 RenderBox 和 RenderProxyBox 均无需 handleEvent；无 arena 也完成 Tap；同批仅一次；先测单击能否赢官方，失败先修热路径 |
 | E2 共用序列 | 迁移传播、所有权、取消、结构更新、反馈、连击、长按、各鼠标键 | 真实命中、原始终态、嵌套同步认领和重入断言通过；未装功能不分配 |
 | E3 连续交互 | 拖拽、速度、接力、多指、缩放、旋转、PanZoom | 位移守恒、丢帧补偿、接棒、双指原子升级，遇到退役宿主不复活 |
 | E4 离散与环境输入 | hover、光标、滚轮、焦点、键盘、语义、离树和设备移除 | 轮锁和单次应答、真实鼠标重命中、按键配对、重挂、两 view 隔离通过 |
 | E5 迁移宿主 | 接 Div、Image、文档选区、内联文字和输入旁路；迁移事件类型、入口、生成与公开示例 | 禁止靠旧 Dispatcher 或 SDK 识别器兜底；逐调用方复核，列出仍会阻断启用的官方滚动依赖 |
-| E6 发布审计 | 运行契约、包外示例、静态依赖、全量回归、正式基准和行数审计；删除旧代码 | [双硬门槛](budget.md)同时通过；功能缺口、平台未验、依赖未消除均标未完成 |
+| E6 发布审计 | 运行契约、包外示例、静态依赖、全量回归、正式基准和行数审计；删除旧代码 | 通过[行为和性能验收](budget.md)，记录代码量与剩余冗余；功能缺口、平台未验、依赖未消除均标未完成 |
 
 顺序上先让 E1 的最小真实路径跑赢，再增加功能；每层完成重测 tap-only，找到是哪次改动把成本带回了所有宿主。开发用隔离测试树，不发布兼容 flag。事件引擎可先独立验收，不能把它和全应用的滚动切换混为一事。
 
@@ -142,6 +143,9 @@ final card = RenderCard(ElEvent(
 
 - `git grep -l -E '\bEvent\b' 1a76e1e -- '*.dart'` 给出 142 个候选文件：core lib 49、core test 73、根 test 11、example lib 8、example test 1。包含注释/导入及可能的同名类型，必须按 Dart 符号迁移，不能全局字符串替换。旧目录是 `cores/div/event/`，不是独立包。修正 `Event.defaultConfig`、生成器、copy/merge、show/hide、内部 src 路径和公开文档。
 - 这不只是类型改名。`eagerGesture` 从 void 变成 bool，独占控件必须在副作用前检查结果；消费函数从 void 改为返回实际用量，移除对剩余位移的外部写入。按调用点检查速度类型、信号应答权限、旧详情缓存、闭包替换和语义激活时的空指针。把这些差异列入破坏性变更清单。
-- `RenderDiv` 移除重复的 pointer/hover/key 传递，保留内容坐标、裁剪、样式失效、禁用遮挡、pointer-events；`ElRenderImage` 保留自身命中；`RenderSelectionView` 保留文档定位。三者都以引擎为唯一输入宿主。当前 [dispatcher_public_api_test](../../../packages/core_widgets/test/src/events/dispatcher_public_api_test.dart) 引用了内部文件而且只测构造，必须增加只导入公开入口的真实输入测试。
+- `RenderDiv` 移除重复的 pointer/hover/key 传递，保留内容坐标、裁剪、样式失效、禁用遮挡、pointer-events；`ElRenderImage` 保留自身命中；`RenderSelectionView` 保留文档定位。三者都以引擎为唯一输入宿主。[独立输入测试](../../../packages/core_widgets/test/src/cores/event/engin_binding_test.dart)覆盖自定义 RenderBox 接入与真实输入。
 - `StopPropagation` 是 Div 组件，留在 Div 一侧，不能让独立事件模块导回 Div。内联文字按字形范围注册到所属盒的子目标，不向 SDK TextSpan 识别器报名。选区、焦点指示、弹层、菜单、滑块的全局观察改为受控订阅。PageView、TouchAction、Preview、滚动条的私有识别器及四处信号裁决逐个替换；仅定义输入与余量合同，**这里不决定滚动容器 API**。
+- 独立根已覆盖 [TouchAction 滑选](../../../packages/core_widgets/test/src/widgets/touch_action_test.dart)、[滚动条](../../../packages/core_widgets/test/src/cores/scroll/scrollbar_binding_test.dart)、[双轴正文及换指接力](../../../packages/core_widgets/test/src/cores/scroll/two_axis_binding_test.dart)和[真实表格](../../../packages/core_widgets/test/src/base_widgets/data/table/scroll_binding_test.dart)。`TwoDimensionalScrollable` 仍负责位置、语义和键盘，但 SDK 宿主的拖动设备为空，正文沿用原设备策略。
+- 焦点指示、滑块、菜单、弹层、正文拖选、句柄和框选已改用[视图级订阅](../../../packages/core_widgets/test/src/cores/event/observer_binding_test.dart)。仅未接管视图需要 SDK 指针入口和信号仲裁。第三方控件自身仍依赖 Flutter 识别器时，不能直接为整个应用接管输入。
+- [双视图回归](../../../packages/core_widgets/test/src/cores/event/view_binding_test.dart)使用两个独立 RenderView 和真实命中树，覆盖同设备并发拖动与取消重入、跨视图重挂和触控板提前退出。测试引擎只提交一个场景，不等于两个物理窗口的设备测试。
 - [旧代码证据](../core-input-scroll/evidence.md)：保留旧 el `32ef475ec` 的单序列、`2827e50b3` 的同步结清和 `4be9dbe92` 的首个副作用前认领。只借用归档分支 `9733ada70` 的多指事务预检，不移植其竞技场和投票系统。

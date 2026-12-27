@@ -1,0 +1,200 @@
+import 'package:core_widgets/cores.dart' show Div, EventEngin, NoScrollbar, Scroll, TwoAxisScroll;
+import 'package:core_widgets/event.dart' show Event;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show ElViewport, ScrollViewport;
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
+
+void main() {
+  _Binding();
+  final view = find.byType(TwoAxisScroll);
+
+  Future<(ScrollController, ScrollController)> mount(
+    WidgetTester tester, {
+    Event? body,
+    Event? ancestor,
+    ScrollController? outer,
+    double width = 1200,
+    Set<PointerDeviceKind> devices = const {PointerDeviceKind.touch},
+  }) async {
+    final x = ScrollController(), y = ScrollController();
+    addTearDown(x.dispose);
+    addTearDown(y.dispose);
+    Widget scroll = TwoAxisScroll.sliver(
+      horizontalController: x,
+      verticalController: y,
+      physics: const ClampingScrollPhysics(),
+      scrollbars: false,
+      contentWidth: (_) => width,
+      slivers: [
+        SliverToBoxAdapter(
+          child: SizedBox(height: 1000, child: Div(event: body)),
+        ),
+      ],
+    );
+    if (outer != null) {
+      scroll = Scroll(
+        controller: outer,
+        scrollbar: const NoScrollbar(),
+        physics: const ClampingScrollPhysics(),
+        children: [
+          SizedBox(height: 200, child: scroll),
+          const SizedBox(height: 900),
+        ],
+      );
+    }
+    if (ancestor != null) scroll = Div(event: ancestor, child: scroll);
+    await tester.pumpWidget(
+      EventEngin.root(
+        child: Directionality(
+          textDirection: .ltr,
+          child: ScrollConfiguration(
+            behavior: const ScrollBehavior().copyWith(dragDevices: devices, overscroll: false),
+            child: Center(child: SizedBox(width: 240, height: 200, child: scroll)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    return (x, y);
+  }
+
+  testWidgets('独立根双轴正文与点击竞争，首笔 20 起拖、次笔 60 跟手，转向不串轴，取消后可重新选轴', (tester) async {
+    var taps = 0;
+    final (x, y) = await mount(tester, body: Event(onTap: (_) => taps++));
+    final center = tester.getCenter(view);
+    await tester.tapAt(center);
+    expect(taps, 1);
+
+    // 与 Tree 的横向短拖相同：只有两次移动，不能等到第二笔才过阈值。
+    final first = await tester.startGesture(center);
+    await first.moveBy(const Offset(-20, 0));
+    await first.moveBy(const Offset(-60, 0));
+    expect(x.offset, closeTo(60, .01));
+    await first.moveBy(const Offset(0, -80));
+    expect(x.offset, closeTo(60, .01));
+    expect(y.offset, 0);
+    await first.cancel();
+    await tester.pumpAndSettle();
+    expect(x.position.isScrollingNotifier.value, isFalse);
+    expect(y.position.isScrollingNotifier.value, isFalse);
+
+    final second = await tester.startGesture(center);
+    await second.moveBy(const Offset(0, -20));
+    await second.moveBy(const Offset(0, -60));
+    await second.moveBy(const Offset(-80, 0));
+    await second.up();
+    await tester.pumpAndSettle();
+    expect(x.offset, closeTo(60, .01));
+    expect(y.offset, closeTo(60, .01));
+    expect(taps, 1, reason: '拖动、取消均不应补发正文点击');
+    await tester.tapAt(center);
+    expect(taps, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('双轴父子接力只在起手时选层，途中撞边不转交，下一次贴边起拖才交给外层', (tester) async {
+    final outer = ScrollController();
+    addTearDown(outer.dispose);
+    final (x, y) = await mount(tester, outer: outer);
+    final end = y.position.maxScrollExtent;
+    y.jumpTo(end - 10);
+    await tester.pump();
+
+    final first = await tester.startGesture(tester.getCenter(view));
+    await first.moveBy(const Offset(0, -20));
+    await first.moveBy(const Offset(0, -60));
+    await first.moveBy(const Offset(0, -40));
+    await first.up();
+    await tester.pumpAndSettle();
+    expect(y.offset, end);
+    expect(outer.offset, 0);
+
+    final next = await tester.startGesture(tester.getCenter(view));
+    await next.moveBy(const Offset(0, -20));
+    await next.moveBy(const Offset(0, -60));
+    expect(outer.offset, closeTo(60, .01));
+    await next.moveBy(const Offset(0, 20));
+    await next.up();
+    await tester.pumpAndSettle();
+    expect(outer.offset, closeTo(40, .01));
+    expect(y.offset, end);
+    expect(x.offset, 0);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('双轴拖动换指不跳变，第二指取消后原指沿同一轴接回且不继承速度', (tester) async {
+    final (x, y) = await mount(tester);
+    final point = tester.getCenter(view);
+    final first = await tester.startGesture(point);
+    await first.moveBy(const Offset(-35, 0));
+    expect(x.offset, closeTo(35, .01));
+    final second = await tester.startGesture(point + const Offset(80, -30));
+    await second.moveBy(const Offset(-20, -70), timeStamp: const Duration(milliseconds: 10));
+    await second.moveBy(const Offset(-20, 0), timeStamp: const Duration(milliseconds: 20));
+    expect(x.offset, closeTo(75, .01));
+    await first.moveBy(const Offset(-30, 0));
+    expect(x.offset, closeTo(75, .01));
+    await second.cancel(timeStamp: const Duration(milliseconds: 21));
+    expect(x.position.isScrollingNotifier.value, isTrue);
+    await first.moveBy(const Offset(-10, 0));
+    await first.up();
+    await tester.pumpAndSettle();
+    expect(x.offset, closeTo(85, .01));
+    expect(y.offset, 0);
+    expect(x.position.isScrollingNotifier.value, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('独立根横向没有行程时让出横拖，下一次纵拖仍归正文', (tester) async {
+    var outside = 0.0;
+    final (x, y) = await mount(
+      tester,
+      width: 240,
+      ancestor: Event(onHorizontalDragUpdate: (e) => outside += e.delta.dx),
+    );
+    expect(x.position.maxScrollExtent, 0);
+    await tester.drag(view, const Offset(-80, 0));
+    expect(outside, closeTo(-60, .01));
+    expect((x.offset, y.offset), (0, 0));
+    await tester.drag(view, const Offset(0, -80));
+    expect(y.offset, greaterThan(40));
+    expect(outside, closeTo(-60, .01));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('独立根子项独占横拖后，双轴不再跟手或留下按压活动', (tester) async {
+    var moved = 0.0;
+    final (x, y) = await mount(
+      tester,
+      body: Event(
+        onHorizontalDragStart: (e) => expect(e.eagerGesture(), isTrue),
+        onHorizontalDragUpdate: (e) => moved += e.delta.dx,
+      ),
+    );
+    await tester.drag(view, const Offset(-80, 0));
+    await tester.pumpAndSettle();
+    expect(moved, closeTo(-60, .01));
+    expect((x.offset, y.offset), (0, 0));
+    expect(x.position.isScrollingNotifier.value, isFalse);
+    expect(y.position.isScrollingNotifier.value, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('独立根按原设备策略区分触摸和笔，视口与子树继续暴露可拖动设备', (tester) async {
+    const devices = {PointerDeviceKind.stylus};
+    final (x, y) = await mount(tester, devices: devices);
+    final viewport = tester.renderObject<ScrollViewport>(find.byType(ElViewport));
+    expect(viewport.effectiveContentDragDevices, devices);
+    expect(ScrollConfiguration.of(tester.element(find.byType(SliverToBoxAdapter))).dragDevices, devices);
+    await tester.drag(view, const Offset(0, -80));
+    expect((x.offset, y.offset), (0, 0));
+    await tester.drag(view, const Offset(0, -80), kind: .stylus);
+    expect(x.offset, 0);
+    expect(y.offset, greaterThan(40));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}
