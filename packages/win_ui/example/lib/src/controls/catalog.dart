@@ -2,9 +2,12 @@ import 'package:win_example/src/ui.dart';
 
 import 'actions.dart';
 import 'choices.dart';
+import 'data.dart';
 import 'dialogs.dart';
+import 'documents.dart';
 import 'fields.dart';
 import 'menus.dart';
+import 'navigation.dart';
 import 'values.dart';
 
 /// 目录只保存不可变的控件声明。启动时按 id 新挂载，不为未打开的项目分配控制器或侦听器。
@@ -130,6 +133,53 @@ class const ControlSample(
       ['WinMessageBox', 'WinTaskDialog', 'WinTaskCommand', 'WinDialog', 'WinPropertySheet', 'WinPropertyRow'],
       DialogSample(),
       size: .new(534, 467),
+    ),
+    .new(
+      'data',
+      '树和详细信息',
+      .details,
+      '目录、排序与分栏',
+      [
+        'WinTree',
+        'WinDetailsView',
+        'WinDetailsHeader',
+        'WinSplitView',
+        'WinSplitter',
+        'WinBreadcrumb',
+        'WinBreadcrumbItem',
+      ],
+      DataSample(),
+      size: .new(692, 488),
+    ),
+    .new(
+      'documents',
+      '编辑器和页签',
+      .document,
+      '多文档与撤销记录',
+      ['WinDocumentTabs', 'WinTextEditor', 'WinTabs'],
+      DocumentSample(),
+      size: .new(605, 478),
+    ),
+    .new('console', '命令行', .terminal, '历史、补全和中断', ['WinCommandLine'], ConsoleSample(), size: .new(585, 451)),
+    .new(
+      'navigation',
+      '导航视图',
+      .home,
+      '侧栏和折叠面板',
+      ['WinNavigationView', 'WinNavigationItem', 'WinNavigationTile', 'WinExpander'],
+      NavigationSample(),
+      size: .new(692, 464),
+      modern: true,
+    ),
+    .new(
+      'people',
+      '联系人和通知',
+      .people,
+      '头像、徽标与信息条',
+      ['WinPersonPicture', 'WinBadge', 'WinListItem', 'WinInfoBar'],
+      PeopleSample(),
+      size: .new(615, 540),
+      modern: true,
     ),
   ];
 }

@@ -144,6 +144,77 @@ void main() {
     expect(DeskLabels.text('只读'), findsOne);
   });
 
+  testWidgets('数据页切换目录保留表头排序，不在视口挂载两千行文件', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'data');
+    await d.settle();
+    final table = t.widget<WinDetailsView>(find.byType(WinDetailsView)).controller;
+    expect(table.data, hasLength(2048));
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == '音乐 2048.mp3'), findsNothing);
+    await d.click(DeskLabels.text('大小 (KB)'));
+    final sorted = table.sortState;
+    expect(sorted, isNotNull);
+    final tree = find.byType(WinTree);
+    await d.click(find.descendant(of: tree, matching: find.byWidgetPredicate((w) => w is Div && w.child == '图片')));
+    expect(table.data, hasLength(512));
+    expect(table.data.every((row) => row['kind'] == 'PNG'), isTrue);
+    expect(table.sortState, sorted);
+    await d.save('sample-data-filtered');
+  });
+
+  testWidgets('多文档关闭新页后仍是原来的编辑状态', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'documents');
+    await d.settle();
+    final editor = find.byType(WinTextEditor);
+    final first = t.state<InputState>(editor);
+    await d.click(editor);
+    await d.type('此页内容保持独立');
+    await d.click(d.button('新建标签页'));
+    await d.click(editor);
+    await d.type('不同内容');
+    expect(t.state<InputState>(editor), isNot(same(first)));
+    await d.click(find.byWidgetPredicate((w) => w is WinCommandButton && w.semanticLabel == '关闭 文档 1.txt'));
+    expect(first.text, '此页内容保持独立');
+    expect(first.mounted, isTrue);
+    expect(t.state<InputState>(editor).text, isNot('不同内容'));
+  });
+
+  testWidgets('键入命令只更新示例控制台，历史回退并可清屏', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'console');
+    await d.settle();
+    final line = d.key('console-input');
+    await d.click(line);
+    await d.type('echo hello', enter: true);
+    expect(DeskLabels.containing('Demo> echo hello\nhello'), findsOne);
+    await d.press(.arrowUp);
+    expect(t.state<InputState>(line).text, 'echo hello');
+    await d.type('cls', enter: true);
+    expect(DeskLabels.containing('Demo> echo hello'), findsNothing);
+  });
+
+  testWidgets('导航页从固定窗格折到窄屏时保留当前页和已读状态', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    final w = d.session.launch(.controls, page: 'navigation');
+    await d.settle();
+    await d.click(d.key('goto-alerts'));
+    await d.click(d.key('mark-read'));
+    w.setBounds(const .fromLTWH(50, 20, 390, 446));
+    await d.settle();
+    expect(t.widget<WinButton>(d.key('mark-read')).disabled, isTrue);
+    final pane = t.state<WinNavigationViewState<int>>(find.byType(WinNavigationView<int>));
+    expect(pane.isPaneOpen, isFalse);
+    await d.click(d.button('打开导航'));
+    expect(pane.isPaneOpen, isTrue);
+    await d.press(.escape);
+    expect(pane.isPaneOpen, isFalse);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);
