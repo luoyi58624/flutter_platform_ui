@@ -356,6 +356,28 @@ void main() {
     expect(t.widget<WinRebar<String>>(find.byType(WinRebar<String>)).onReorder, isNull);
   });
 
+  testWidgets('备份向导返回修改不会丢失复选状态，取消不写入，确认后只影响当前示例', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'wizard');
+    await d.settle();
+    await d.click(d.key('backup'));
+    await d.click(d.key('include-images'));
+    await d.press(.keyN, alt: true);
+    await d.press(.keyB, alt: true);
+    expect(t.widget<WinCheckbox>(d.key('include-images')).value, isTrue);
+    await d.press(.escape);
+    expect(DeskLabels.text('文档、图片'), findsNothing);
+    await d.click(d.key('backup'));
+    await d.click(d.key('include-images'));
+    await d.press(.keyN, alt: true);
+    await d.press(.keyN, alt: true);
+    await d.save('sample-wizard-review');
+    await d.press(.keyF, alt: true);
+    expect(DeskLabels.text('文档、图片'), findsOne);
+    expect(DeskLabels.text('当前计划'), findsOne);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

@@ -16,6 +16,7 @@ import 'rebar.dart';
 import 'selection.dart';
 import 'tiles.dart';
 import 'values.dart';
+import 'wizard.dart';
 import 'workspace.dart';
 
 /// 目录只保存不可变的控件声明。启动时按 id 新挂载，不为未打开的项目分配控制器或侦听器。
@@ -289,5 +290,6 @@ class const ControlSample(
       size: .new(562, 399),
       modern: true,
     ),
+    .new('wizard', '备份向导', .sync, '逐步确认设置', ['WinWizard', 'WinWizardPage'], WizardSample(), size: .new(550, 432)),
   ];
 }

@@ -67,3 +67,4 @@ export 'src/windows/dialog.dart' show WinDialog;
 export 'src/windows/message_box.dart' show WinMessageBox, WinMessageButtons, WinMessageResult;
 export 'src/windows/task_dialog.dart' show WinTaskDialog, WinTaskCommand, WinTaskResult;
 export 'src/windows/property_sheet.dart' show WinPropertySheet, WinPropertyRow;
+export 'src/windows/wizard.dart' show WinWizard, WinWizardPage;
