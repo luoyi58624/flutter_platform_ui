@@ -2,7 +2,7 @@
 
 **实现与结构回归已完成，性能不能据此放行。** 计时、样本置信区间和帧预算单独判定，未通过稳定性校准的项标为未验收。
 
-**[100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/RESULTS.md)**：复用同一份声明时，完整 UI 帧 P50 相对 Flutter 的差值依次为宽高 +71 µs、宽高加背景 −18 µs、文字 +195.5 µs。三项均未通过旧版自比的 UI 校准。这里不是逐行新建声明的成绩。
+**[100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/RESULTS.md)**：复用同一份声明时，完整 UI 帧 P50 相对 Flutter 的差值依次为宽高 +71 µs、宽高加背景 −18 µs、文字 +195.5 µs。逐行新建等值或异值宽高声明仍是 SizedBox 的 2.18 或 2.28 倍。列表首屏和滚入的 UI P50 比官方高 2.5% 和 1.8%，不能据此忽略尾部。13 项 UI 都未通过同版自比校准。
 
 > 审核基线 `7b31313`，本轮从 `dbe89d36` 开始。[REVIEW](REVIEW.md) 第 1 节建议先只交付两个静态入口，这和 [PLAN 第 2 节](PLAN.md#2-持续更新状态从外面送进来) 不同。当前按原计划交付持续更新和两种一次解析方式，不要求调用者实现 Host，也不为普通 Div 常驻一份 StyleEngin。
 
