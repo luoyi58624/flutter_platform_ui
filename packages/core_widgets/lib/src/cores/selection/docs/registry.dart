@@ -1,11 +1,11 @@
 part of 'index.dart';
 
-/// 逻辑成员身份。常驻成员沿用渲染对象的身份，虚拟成员沿用 Sliver、条目序号和条目内前序位置。
+/// 逻辑成员身份。常驻成员沿用渲染对象的身份，虚拟成员沿用区段、条目序号和条目内前序位置。
 class SelectionMember {
-  SelectionMember(this.participant) : sliver = null, index = -1;
-  SelectionMember.virtual(this.sliver, this.index);
+  SelectionMember(this.participant) : segment = null, index = -1;
+  SelectionMember.virtual(this.segment, this.index);
 
-  final RenderNaturalSliver? sliver;
+  final RenderVirtualItems? segment;
   int index;
   SelectionParticipant? participant;
   SelectionTextSnapshot? snapshot;
@@ -13,7 +13,7 @@ class SelectionMember {
   int contentRevision = 0;
 
   int get length => participant?.selectionTextLength ?? snapshot?.length ?? 0;
-  RenderObject? get scrollSource => participant?.selectionScrollSource ?? sliver;
+  RenderObject? get scrollSource => participant?.selectionScrollSource ?? segment;
 
   String textForRange(TextRange range) =>
       participant?.selectionTextForRange(range) ?? snapshot?.textForRange(range) ?? '';
@@ -25,11 +25,11 @@ class SelectionMember {
 }
 
 /// 文档前序包含离屏选区；取点遍历只看实际挂载的分支。
-class SelectionRegistry(final RenderObject root) implements SliverSelectionObserver {
+class SelectionRegistry(final RenderObject root) implements VirtualSelectionObserver {
   final Set<SelectionParticipant> _members = LinkedHashSet.identity();
   final Map<RenderObject, SelectionParticipant> _byBox = HashMap.identity();
   final Map<SelectionParticipant, SelectionMember> _bindings = HashMap.identity();
-  final Map<RenderNaturalSliver, Map<int, List<SelectionMember>>> _virtual = HashMap.identity();
+  final Map<RenderVirtualItems, Map<int, List<SelectionMember>>> _virtual = HashMap.identity();
   Map<RenderBox, List<SelectionMember>> _items = HashMap.identity();
   List<SelectionParticipant> _ordered = const [];
   List<SelectionMember> _entries = const [];
@@ -54,7 +54,7 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
       _byBox[participant.box] = participant;
       if (reattached != null) _bindings[participant] = reattached..participant = participant;
       for (var node = participant.box.parent; node != null && !identical(node, root); node = node.parent) {
-        if (node is RenderNaturalSliver && !node.source.mountsAll && !_virtual.containsKey(node)) {
+        if (node is RenderVirtualItems && !node.source.mountsAll && !_virtual.containsKey(node)) {
           _virtual[node] = {};
           node.addSelectionObserver(this);
         }
@@ -77,8 +77,8 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
   void invalidate() => _dirty = true;
 
   void clear() {
-    for (final sliver in _virtual.keys) {
-      sliver.removeSelectionObserver(this);
+    for (final segment in _virtual.keys) {
+      segment.removeSelectionObserver(this);
     }
     _virtual.clear();
     _items.clear();
@@ -133,7 +133,7 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
     for (final member in members) {
       if (member.snapshot == null || _document.tracks(member)) continue;
       member._discardSnapshot();
-      final rows = _virtual[member.sliver];
+      final rows = _virtual[member.segment];
       final row = rows?[member.index];
       // 只收回已失选条目的离屏缓存。保留仍选中成员的前序位置，重挂才能准确回绑。
       if (row != null && row.every((member) => member.participant == null && member.snapshot == null)) {
@@ -158,8 +158,8 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
     return identical(scope, root) ? (0, _entries.length) : _windows[scope];
   }
 
-  Iterable<RenderNaturalSliver> sliversInScope(RenderObject scope) =>
-      _virtual.keys.where((sliver) => _descendsFrom(sliver, scope));
+  Iterable<RenderVirtualItems> segmentsInScope(RenderObject scope) =>
+      _virtual.keys.where((segment) => _descendsFrom(segment, scope));
 
   Iterable<SelectionMember> visibleVirtualMembers(RenderObject scope) sync* {
     final window = windowOf(scope);
@@ -207,12 +207,12 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
   }
 
   @override
-  void selectionItemsWillShift(RenderNaturalSliver sliver, List<(int, int)> shifts) {
-    final rows = _virtual[sliver];
+  void selectionItemsWillShift(RenderVirtualItems segment, List<(int, int)> shifts) {
+    final rows = _virtual[segment];
     if (rows == null) return;
     final firstChanged = shifts.map((shift) => shift.$1).reduce(math.min);
     for (final item in _items.keys.toList(growable: false)) {
-      if (_items[item]!.any((member) => identical(member.sliver, sliver) && member.index >= firstChanged)) {
+      if (_items[item]!.any((member) => identical(member.segment, segment) && member.index >= firstChanged)) {
         selectionItemWillUnbind(item);
       }
     }
@@ -233,12 +233,12 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
       }
       shifted[index] = entry.value;
     }
-    _virtual[sliver] = shifted;
-    selectionSliverDidLayout(sliver);
+    _virtual[segment] = shifted;
+    selectionSegmentDidLayout(segment);
   }
 
   @override
-  void selectionSliverDidLayout(RenderNaturalSliver sliver) {
+  void selectionSegmentDidLayout(RenderVirtualItems segment) {
     _dirty = true;
     _document.orderChanged();
   }
@@ -249,7 +249,7 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
       if (_marks.contains(child)) result.add(child);
     }
 
-    if (node is RenderNaturalSliver && !node.source.mountsAll) {
+    if (node is RenderVirtualItems && !node.source.mountsAll) {
       node.visitSelectionItems((_, child) => add(child));
     } else {
       visitSelectionChildren(node, add);
@@ -264,9 +264,9 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
     return false;
   }
 
-  bool _ownsSliver(RenderNaturalSliver sliver) {
-    if (!sliver.attached) return false;
-    for (RenderObject? node = sliver; node != null; node = node.parent) {
+  bool _ownsSegment(RenderVirtualItems segment) {
+    if (!segment.attached) return false;
+    for (RenderObject? node = segment; node != null; node = node.parent) {
       if (identical(node, root)) return true;
       if (node is SelectionBoundary ||
           node is RenderSelectionView && (!node.selectionEnabled || !identical(node._host, root))) {
@@ -299,12 +299,12 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
     for (final participant in _members) {
       mark(participant.box);
     }
-    _virtual.removeWhere((sliver, rows) {
-      if (!_ownsSliver(sliver)) {
-        sliver.removeSelectionObserver(this);
+    _virtual.removeWhere((segment, rows) {
+      if (!_ownsSegment(segment)) {
+        segment.removeSelectionObserver(this);
         return true;
       }
-      if (rows.isNotEmpty) mark(sliver);
+      if (rows.isNotEmpty) mark(segment);
       return false;
     });
 
@@ -334,17 +334,17 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
           final ordinal = item.members.length;
           final member = ordinal < item.previous.length
               ? item.previous[ordinal]
-              : SelectionMember.virtual(item.sliver, item.index);
+              : SelectionMember.virtual(item.segment, item.index);
           member.participant = participant;
           item.members.add(member);
           add(member);
         }
       }
-      if (node is RenderNaturalSliver && _virtual[node] != null) {
+      if (node is RenderVirtualItems && _virtual[node] != null) {
         final rows = _virtual[node]!;
         final active = <int, RenderBox>{};
         node.visitSelectionItems((index, child) => active[index] = child);
-        // 在 Sliver 的实际树位置插入离屏条目，所以前后正文仍按文档序拼接。
+        // 在区段的实际树位置插入离屏条目，所以前后正文仍按文档序拼接。
         final indices = {...rows.keys, ...active.keys}.toList()..sort();
         for (final index in indices) {
           final previous = rows[index] ?? const <SelectionMember>[];
@@ -397,6 +397,6 @@ class SelectionRegistry(final RenderObject root) implements SliverSelectionObser
   }
 }
 
-class _VirtualItemVisit(final RenderNaturalSliver sliver, final int index, final List<SelectionMember> previous) {
+class _VirtualItemVisit(final RenderVirtualItems segment, final int index, final List<SelectionMember> previous) {
   final List<SelectionMember> members = [];
 }

@@ -7,7 +7,9 @@ import 'package:docs/preview.g.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart' show M2Button, M2Form, M2Input;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:win_ui/win_ui.dart' show WinButton, WinTaskButton, WinTextEditor;
 
 void main() {
   Finder label(Object value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
@@ -44,21 +46,80 @@ void main() {
     expect(app.routes?.keys, unorderedEquals(['/', for (final e in exampleIndex) '/${e.id}']));
   });
 
-  testWidgets('每个示例都能在窄屏上独立显示', (tester) async {
-    for (final entry in exampleIndex) {
-      final size = entry.preview.size!;
-      await preview(
-        tester,
-        Center(
-          child: SizedBox(width: 280, height: size.height, child: entry.build()),
-        ),
-      );
+  testWidgets('品牌入门：两个按钮都能从零开始计数', (tester) async {
+    for (final id in ['m2Start', 'winStart']) {
+      await webPreview(tester, id);
       await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: entry.id);
+      final button = find.byType(id == 'm2Start' ? M2Button : WinButton);
+      expect(label('已点击 0 次'), findsWidgets);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(label('已点击 1 次'), findsWidgets);
     }
   });
 
-  testWidgets('独立解析示例不创建 Div，两个盒子同步更新且保留原 RenderDiv', (tester) async {
+  testWidgets('品牌表单：空姓名拦截，填写后提交，重置清除回执', (tester) async {
+    await webPreview(tester, 'm2Form');
+    await tester.pumpAndSettle();
+    final buttons = find.descendant(of: find.byType(M2Form), matching: find.byType(M2Button));
+    await tester.tap(buttons.first);
+    await tester.pumpAndSettle();
+    expect(find.text('尚未提交'), findsOneWidget);
+    await tester.tap(find.byType(M2Input).first);
+    await tester.pump();
+    tester.testTextInput.enterText('小林');
+    await tester.pump();
+    await tester.tap(buttons.first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('上次报名：小林'), findsOneWidget);
+    await tester.tap(buttons.last);
+    await tester.pumpAndSettle();
+    expect(find.text('尚未提交'), findsOneWidget);
+  });
+
+  testWidgets('品牌弹层：从抽屉返回目标，确认后才更新页面', (tester) async {
+    await webPreview(tester, 'm2Overlays');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(M2Button));
+    await tester.pumpAndSettle();
+    await tester.tap(label('工作').first);
+    await tester.pumpAndSettle();
+    expect(find.text('当前位置：收件箱'), findsOneWidget);
+    await tester.tap(label('移动').first);
+    await tester.pumpAndSettle();
+    expect(find.text('当前位置：工作'), findsOneWidget);
+  });
+
+  testWidgets('品牌桌面：同一便笺只开一次，最小化再激活保留编辑器', (tester) async {
+    await webPreview(tester, 'winWindow');
+    await tester.pumpAndSettle();
+    final tasks = find.byType(WinTaskButton);
+    await tester.tap(tasks.first);
+    await tester.pumpAndSettle();
+    final editor = find.byType(WinTextEditor);
+    final state = tester.state(editor);
+    await tester.tap(tasks.first);
+    await tester.pumpAndSettle();
+    expect(tasks, findsNWidgets(2));
+    await tester.tap(tasks.last);
+    await tester.pumpAndSettle();
+    expect(editor, findsNothing);
+    await tester.tap(tasks.last);
+    await tester.pumpAndSettle();
+    expect(tester.state(editor), same(state));
+  });
+
+  for (final group in exampleIndex.map((e) => e.preview.group).toSet()) {
+    testWidgets('$group 每个示例都能在窄屏上独立显示', (tester) async {
+      for (final entry in exampleIndex.where((e) => e.preview.group == group)) {
+        await webPreview(tester, entry.id);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: entry.id);
+      }
+    });
+  }
+
+  testWidgets('独立解析示例同步推送到原 RenderDiv，下一帧 Flutter 读取同一份结果', (tester) async {
     await webPreview(tester, 'divEngines');
     expect(find.byType(Div), findsNothing);
     final host = find.byElementPredicate((e) => e is RenderObjectElement && e.renderObject is RenderDiv);
@@ -73,9 +134,12 @@ void main() {
 
     check(const .new(64, 10), const .new(0xff5664ad));
     await tester.tap(find.text('点击选中'));
+    // 不等 Widget 重建或布局，目标快照已经送达。
+    expect(box.committedResolvedStyle.box.width?.pxPart, 128);
     await tester.pump();
     check(const .new(128, 14), const .new(0xff087565));
     await tester.tap(find.text('已选中，点击恢复'));
+    expect(box.committedResolvedStyle.box.width?.pxPart, 64);
     await tester.pump();
     check(const .new(64, 10), const .new(0xff5664ad));
   });

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 import 'support/host.dart';
+import 'support/ripple_frame.dart';
 
 class _NoIcons extends Components {
   const _NoIcons();
@@ -17,6 +18,7 @@ void main() {
   Finder text(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
   Finder mark(IconData icon) => find.byWidgetPredicate((w) => w is Div && w.child == icon);
   Finder control(String label) => find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == label);
+  final edit = find.byWidgetPredicate((w) => w is M2IconButton && w.icon == Icons.edit);
   TableController controller() => TableController(
     rowKey: 'id',
     data: [
@@ -25,6 +27,111 @@ void main() {
     ],
     columns: [TableColumn(prop: 'name', title: 'Name', sort: true)],
   );
+
+  testWidgets('表格控件短按后仍有波纹，勾选、展开和排序重建不截断反馈', (tester) async {
+    final data = TableController(
+      data: [
+        {'id': 1},
+      ],
+      columns: [
+        TableColumn(type: .checkbox),
+        TableColumn(type: .expanded, slotBuilder: (_, _) => '详情'),
+        TableColumn(prop: 'id', title: 'ID', sort: true),
+        TableColumn(
+          key: 'edit',
+          width: 88,
+          align: .center,
+          slotBuilder: (_, _) => M2IconButton(icon: Icons.edit, onTap: (_) {}),
+        ),
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      data.dispose();
+    });
+    await tester.pumpWidget(RippleFrame.host(M2Table(controller: data, height: 120)));
+
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer();
+    addTearDown(mouse.removePointer);
+
+    // 圆形波纹按控件的扩散半径取样，不把点击热区当成绘制边界。排序表头整格着色。
+    Future<void> check(Finder target, String name, {double? radius}) async {
+      final rect = tester.getRect(target);
+      await mouse.moveTo(rect.center);
+      await tester.pumpAndSettle();
+      final hover = await RippleFrame.capture(tester);
+      await mouse.down(rect.center);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      final early = await RippleFrame.capture(tester);
+      await mouse.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 180));
+      final wave = await RippleFrame.capture(tester);
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      final settled = await RippleFrame.capture(tester);
+      final sample = radius == null ? rect.topLeft + const Offset(8, 8) : rect.center + const Offset(12, 12);
+      expect(wave.difference(settled, sample), greaterThan(12), reason: '$name 短按后应有可见波纹');
+      if (radius == null) return;
+      // 按下时只有内圈着色，松开后才扩到外圈。与同一交互状态比，排除悬停和选中行底色。
+      if (radius > rect.shortestSide / 2) {
+        expect(early.difference(hover, sample), greaterThan(12), reason: '$name 按住时内圈应已着色');
+      }
+      final probe = radius - 3;
+      for (final x in [-probe, probe]) {
+        final edge = rect.center + Offset(x, 0);
+        expect(early.difference(hover, edge), isZero, reason: '$name 不应瞬间铺满');
+        expect(wave.difference(settled, edge), greaterThan(12), reason: '$name 波纹应扩散到距中心 $probe 处');
+        for (final y in [-probe, probe]) {
+          expect(wave.difference(settled, rect.center + Offset(x, y)), isZero, reason: '$name 圆外不应染色');
+        }
+      }
+    }
+
+    await check(control('选择行 1'), '行选择', radius: 20);
+    expect(data.selectedRowKeys, {1});
+    await check(control('选择所有可选行'), '表头全选', radius: 20);
+    expect(data.selectedRowKeys, isEmpty);
+    await check(edit, '编辑', radius: 32);
+    await check(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.header == true), '排序');
+    final arrow = control('行详情 1');
+    await check(arrow, '展开', radius: 32);
+    expect(data.isExpanded(data.data.single), isTrue);
+    await check(arrow, '收起', radius: 32);
+    expect(data.isExpanded(data.data.single), isFalse);
+  });
+
+  testWidgets('禁用的全选、行选择和展开控件按住时没有波纹', (tester) async {
+    final data = TableController(
+      data: [
+        {'id': 1},
+      ],
+      columns: [
+        TableColumn(type: .checkbox, selectable: (_) => false),
+        TableColumn(type: .expanded, expandable: (_) => false, slotBuilder: (_, _) => '详情'),
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      data.dispose();
+    });
+    await tester.pumpWidget(RippleFrame.host(M2Table(controller: data)));
+    final before = await RippleFrame.capture(tester);
+    for (final label in ['选择所有可选行', '选择行 1', '行详情 1']) {
+      final center = tester.getCenter(control(label));
+      final press = await tester.startGesture(center);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      final held = await RippleFrame.capture(tester);
+      await press.up();
+      await tester.pumpAndSettle();
+      expect(held.difference(before, center + const Offset(12, 12)), isZero, reason: label);
+    }
+    expect(data.selectedRowKeys, isEmpty);
+    expect(data.isExpanded(data.data.single), isFalse);
+  });
 
   testWidgets('表头与行的全选、半选图标在 40 热区等比居中，悬停和展开不改变选中行', (tester) async {
     final data = TableController(
@@ -50,6 +157,8 @@ void main() {
     final all = control('选择所有可选行');
     final first = control('选择行 1');
     final arrow = control('行详情 1');
+    expect(find.byType(M2Checkbox<bool>), findsNWidgets(4));
+    expect(find.byType(M2IconButton), findsNWidgets(3));
     expect(tester.getSize(all), const Size.square(40));
     expect(tester.getSize(first), const Size.square(40));
     expect(tester.getSize(arrow), const Size.square(40));
@@ -61,18 +170,19 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.moveTo(tester.getCenter(first));
     await tester.pumpAndSettle();
-    expect(tester.renderObject<RenderDiv>(first).committedResolvedStyle.box.bgColor, isNotNull);
+    final marker = find.descendant(of: first, matching: mark(Icons.check_box_outline_blank));
+    expect(tester.renderObject<RenderDiv>(marker).committedResolvedStyle.box.bgColor!.a, greaterThan(0));
     await mouse.down(tester.getCenter(first));
     await mouse.up();
     await tester.pumpAndSettle();
-    final checked = mark(Icons.check);
-    final mixed = mark(Icons.remove);
-    expect(tester.getSize(checked), const Size.square(18));
-    expect(tester.getSize(mixed), const Size.square(18));
+    final checked = mark(Icons.check_box);
+    final mixed = mark(Icons.indeterminate_check_box);
+    expect(tester.getSize(checked), const Size.square(40));
+    expect(tester.getSize(mixed), const Size.square(40));
     expect(tester.getCenter(checked), tester.getCenter(first));
     expect(tester.getCenter(mixed), tester.getCenter(all));
     expect(tester.widget<Div>(all).semantics!.properties.mixed, isTrue);
-    expect(tester.widget<Div>(checked).style!.iconSize, 18);
+    expect(tester.widget<Div>(checked).style!.iconSize, 24);
     await tester.tapAt(tester.getCenter(arrow));
     await tester.pumpAndSettle();
     expect(text('详情 1'), findsOneWidget);
@@ -82,8 +192,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(all).semantics!.properties.checked, isTrue);
     expect(data.selectedRowKeys, {1, 2});
-    expect(mark(Icons.check), findsNWidgets(3));
+    expect(checked, findsNWidgets(3));
     expect(mixed, findsNothing);
+  });
+
+  testWidgets('自定义标记仍复用受控复选框，同帧撤销勾选后键盘和读屏都以表格为准', (tester) async {
+    final data = TableController(
+      data: [
+        {'id': 1},
+      ],
+      columns: [TableColumn(type: .checkbox)],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      data.dispose();
+    });
+    var requests = 0;
+    await tester.pumpWidget(
+      M2TestHost.build(
+        M2Table(
+          controller: data,
+          styleBuilder: (skin) => skin.copyWith(selection: skin.selection.copyWith(width: 16, height: 16)),
+          event: TableEvent(
+            onSelectionChanged: (_) {
+              if (++requests == 1) data.clearSelection();
+            },
+          ),
+        ),
+      ),
+    );
+    final row = control('选择行 1');
+    final all = control('选择所有可选行');
+    expect(find.byType(M2Checkbox<bool>), findsNWidgets(2));
+    await tester.tapAt(tester.getCenter(row), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(data.selectedRowKeys, isEmpty);
+    expect(tester.widget<Div>(row).semantics!.properties.checked, isFalse);
+    expect(mark(Icons.check), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(data.selectedRowKeys, {1});
+    expect(tester.getSize(mark(Icons.check).first), const Size.square(16));
+    tester.widget<Div>(all).semantics!.properties.onTap!();
+    await tester.pumpAndSettle();
+    expect(data.selectedRowKeys, isEmpty);
+    expect(requests, 3);
   });
 
   testWidgets('尾部排序标题不被图标遮挡，键盘切换三态，RTL 镜像显示列而不改业务顺序', (tester) async {
@@ -183,7 +336,7 @@ void main() {
         ),
       ),
     );
-    for (final action in [control('行详情 1'), control('选择行 1'), find.byType(M2IconButton)]) {
+    for (final action in [control('行详情 1'), control('选择行 1'), edit]) {
       await tester.tapAt(tester.getCenter(action));
       await tester.pumpAndSettle();
     }

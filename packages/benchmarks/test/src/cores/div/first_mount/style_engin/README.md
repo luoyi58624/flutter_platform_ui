@@ -1,8 +1,10 @@
 # 100 个节点的首挂基准
 
+**[当前实例版的实测结果](RESULTS.md)**：完整 UI 帧、未预用的首轮、同版自比、空树开销和 raster 分列。当前 UI 校准未通过，不能据点估计判定没有退化。
+
 **看代码只跟一次切入。** [cases.dart](../cases.dart) 生成相同约束下两端的内容。[frames.dart](../frames.dart) 每次先卸载上一批，确认常驻父级下已是 `EmptyWidget`，下一帧换成空对照 C、Flutter F 或 Div D。计时范围从这一帧的引擎 buildStart 开始，包含构造、首次挂载、布局、绘制记录；不混进上一批节点的退场。raster 是同一帧的另一条线程，不能与 UI 相加再对比刷新率。
 
-[行为与结构](../matrix_test.dart) · [像素等价](../equivalence_test.dart) · [Windows 入口](../profile.dart) · [Web 入口](../profile_web.dart) · [离线报告](../report.dart) · [堆和分配](HEAP.md)
+[结构用例](../matrix_test.dart) · [节点与真实排版计数](STRUCTURE.md) · [像素等价](../equivalence_test.dart) · [Windows 入口](../profile.dart) · [Web 入口](../profile_web.dart) · [离线报告](../report.dart) · [解析对照与逐项实验](DIAGNOSTICS.md) · [堆和分配](HEAP.md)
 
 ## 运行前先确定比较对象
 
@@ -24,12 +26,13 @@
 
 ## 在 Windows 复跑
 
-在空的临时副本里构建，不改正在开发的 lib。下方路径相对仓库根，PowerShell 7，`$tmp` 指向本次专属临时目录，必须事先存在。
+在空的临时副本里构建，不改正在开发的 lib。下方路径相对仓库根，PowerShell 7，`$tmp` 指向本次专属临时目录，必须事先存在。基准只允许在独立的非输入桌面运行。**隐藏窗口本身不等于隔离**。用当前版本的 [native.ps1](../native.ps1) 和 [desktop.ps1](../desktop.ps1)，不要运行历史副本中的启动器。
 
 1. 取 `0f58621c` 的 `docs/windows`、`packages/benchmarks` 和两个包的 pubspec。使用一个三成员 workspace（`docs`、`packages/core_widgets`、`packages/benchmarks`）。临时 docs 仅依赖 flutter SDK 和路径 `../packages/core_widgets`。运行 `flutter pub get`。**只在编译用的副本里**令 `packages/core_widgets/test/testing.dart` 单独导出 `export 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;`，避免旧版导出到重构后的测试探针路径。正常跑回归时不要改这个入口。
-2. 把临时 `docs/windows/runner/main.cpp` 的尺寸改成 `1080, 900`，`flutter_window.cpp` 的首次回调去掉 `this->Show();`。窗口不显示，仍要实际提交帧。勿只缩小窗口，否则 100 行可能绘制不全。机器、DPR 或刷新率变化后须重新 A/A。
+2. 将 [mount_desktop.h](../mount_desktop.h) 复制到临时 `docs/windows/runner/`，在 `main.cpp` 引入 `#include "mount_desktop.h"`，把 `wWinMain` 开头连接控制台的分支替换为 `if (!IsMountDesktop()) return 71;`。校验必须在初始化 Flutter 或创建窗口**之前**。把尺寸改成 `1080, 900`，`flutter_window.cpp` 的首次回调去掉 `this->Show();`。窗口不显示，仍要实际提交帧。勿只缩小窗口，否则 100 行可能绘制不全。隔离方式、机器、DPR 或刷新率变化后须重新 A/A。
 3. 依次用 `git archive` 导出 `7b31313:packages/core_widgets/lib` 和 `0f58621c:packages/core_widgets/lib` 到各自隔离副本的 lib。用相同的 `cases.dart`、`frames.dart` 和 `profile.dart` 从临时 `docs` 运行 `flutter build windows --profile --no-pub --target ../packages/benchmarks/test/src/cores/div/first_mount/profile.dart`。把每份完整的 `build/windows/x64/runner/Profile` 目录分别保存为 `old`、`new`，各写一个 `revision.txt`（内容为对应的短 SHA）。手工对照另用 `manual.dart` 编译，勿混用二进制。
-4. 先 A/A，确认环境和样本数后再 A/B。下面只测两列，展示如何复跑；若有多份数据，每套必须使用不同的 Series。`-From` 只用来续跑尚未开始的进程对，脚本拒绝覆盖记录。
+4. 启动器创建临时桌面，不切换输入桌面。先启动无窗口 PowerShell 子进程核对所属桌面；实际 runner 入口再做一次核对。失败就退出，不退回原桌面。`-VerifyOnly` 只运行命令行探针。运行中可在输出目录创建 `<Series>.stop`，当前进程结束后不会再启动下一个。
+5. 先 A/A，确认环境和样本数后再 A/B。下面只测两列，展示如何复跑；若有多份数据，每套必须使用不同的 Series。`-From` 只用来续跑尚未开始的进程对，脚本拒绝覆盖记录。
 
 ```powershell
 $d = 'packages/benchmarks/test/src/cores/div/first_mount'
@@ -41,6 +44,7 @@ $cfg = @{
   Affinity = 0x5500
   IdleBelow = 12
 }
+& "$d/native.ps1" @cfg -Series isolation -Right "$tmp/old" -VerifyOnly
 & "$d/native.ps1" @cfg -Series oldCheck -Right "$tmp/old"
 dart "$d/report.dart" "$tmp/oldCheck_" "$tmp/oldCheck.jsonl.gz"
 & "$d/native.ps1" @cfg -Series compare -Right "$tmp/new"
@@ -58,6 +62,7 @@ dart "$d/report.dart" "$tmp/compare_" "$tmp/compare.jsonl.gz" "$tmp/oldCheck.jso
 ## 如何读结果
 
 - 报告按场景、阶段、线程各一行 JSON。时间单位 µs，每个双值数组为 P50 / P95（超时数组为旧版 / 候选）。P50 取中位数，P95 用最近秩。原始帧进程对分组重采样 5,000 次，种子 20261227。`ci50`、`ci95` 是双侧 95% 区间，不是用单帧当独立实验。
-- 回归分析用候选 / 旧版原始帧分位数，UI 上限 1.03 / 1.05。A/A 还须交换方向成立；候选未提供合格同配置 A/A 时看 `status`，不能拿 `beforeCalibration` 冒充通过。旧版预算内的线程检查新 P95 和区间上界；旧版已超预算的线程另看相对回退和 `excessUs`。`missRate` 是超过当前刷新周期的该线程帧比例，不等于整机掉帧率。
+- 回归分析用候选 / 旧版原始帧分位数，UI 上限 1.03 / 1.05。A/A 还须交换方向成立，且双方对是否处于帧预算内结论一致。候选未提供合格同配置 A/A 时看 `status`，不能拿 `beforeCalibration` 冒充通过。
+- `calibrationInBudget` 固定 A/A 的预算结论，`baselineInBudget` 是当前批次旧版的结果。任一在预算内，都要检查新 P95 和区间上界；旧版超预算时还要检查批量相对回退和 `excessUs`。冷首用没有约定超预算的 raster 绝对增量上限，不自动放行。`missRate` 是超过当前刷新周期的该线程帧比例，不等于整机掉帧率。
 - `flutter` 是候选进程内官方侧的原始 P50 / P95；`margin` 另用同轮 `Q(D−C) / Q(F−C)`，保留负样本。官方边际中位数低于空对照 MAD 的 10 倍、分母非正或重采样不可靠时不采信。`deltaPerRow` 是分位差除实际行数，不是单个控件的延迟分布。官方数据只用于定位，不作为合入线。
 - 用新输出路径才会创建归档。复算一对归档：`dart report.dart compare.jsonl.gz - oldCheck.jsonl.gz`。不提供第三项只能看原始数值和诊断结果。堆归档需加 `--heap`。

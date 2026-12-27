@@ -83,8 +83,8 @@ void main() {
     expect(calls, [0, 0]);
   });
 
-  Future<ScrollController> mountList(WidgetTester tester, List<int> calls, {bool prevent = false}) async {
-    final controller = ScrollController();
+  Future<ScrollDriver> mountList(WidgetTester tester, List<int> calls, {bool prevent = false}) async {
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       EventEngin.root(
@@ -98,7 +98,7 @@ void main() {
                 scrollController: controller,
                 child: Scroll(
                   controller: controller,
-                  physics: const ClampingScrollPhysics(),
+                  physics: .clamp,
                   scrollBehavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
                   children: [
                     for (var i = 0; i < 10; i++)

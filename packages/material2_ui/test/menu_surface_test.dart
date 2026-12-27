@@ -154,6 +154,84 @@ void main() {
     }
   }, variant: desktop);
 
+  testWidgets('列表、选中行和菜单在触屏或鼠标下达到同一个旧版按压色，取消后不残留', (t) async {
+    final frame = GlobalKey();
+    var calls = 0;
+
+    // 样本来自 el 8530886d 同一张卡片。取文字以外的实心像素，不从样式反推叠加结果。
+    Future<void> check(Offset point, int rgb) async {
+      final node = t.renderObject<RenderRepaintBoundary>(find.byKey(frame));
+      final local = node.globalToLocal(point);
+      final sample = await t.runAsync(() async {
+        final image = await node.toImage();
+        try {
+          final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+          final index = (local.dy.floor() * image.width + local.dx.floor()) * 4;
+          return [for (var i = 0; i < 3; i++) bytes.getUint8(index + i)];
+        } finally {
+          image.dispose();
+        }
+      });
+      for (var i = 0; i < 3; i++) {
+        expect(sample![i], closeTo((rgb >> (16 - i * 8)) & 255, 1), reason: '$point: $sample');
+      }
+    }
+
+    for (final dark in [false, true]) {
+      await t.pumpWidget(
+        M2TestHost.build(
+          RepaintBoundary(
+            key: frame,
+            child: SizedBox(
+              width: 268,
+              child: M2Card(
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    M2ListTile(title: '列表', onTap: (_) => calls++),
+                    M2ListTile(title: '选中', selected: true, onTap: (_) => calls++),
+                    M2Menu(
+                      autofocus: false,
+                      themeData: const .new(elevation: 0),
+                      items: [M2MenuItem(title: '命令', onPressed: () => calls++)],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          brightness: dark ? .dark : .light,
+        ),
+      );
+      await t.pumpAndSettle();
+      final surface = dark ? 0x252525 : 0xffffff;
+      for (final (target, idle, held) in [
+        (find.byType(M2ListTile).first, surface, dark ? 0x484848 : 0xdbdbdb),
+        (find.byType(M2ListTile).last, dark ? 0x38253b : 0xf2ebfe, dark ? 0x492550 : 0xd9c3fb),
+        (row('命令'), surface, dark ? 0x6f6f6f : 0xa8a8a8),
+      ]) {
+        final spot = t.getCenter(target);
+        await check(spot, idle);
+        for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+          final pointer = await t.createGesture(kind: kind);
+          if (kind == .mouse) {
+            await pointer.moveTo(spot);
+            await t.pumpAndSettle();
+          }
+          await pointer.down(spot);
+          await t.pump();
+          await t.pump(const .new(milliseconds: 300));
+          await check(spot, held);
+          await pointer.cancel();
+          if (kind == .mouse) await pointer.removePointer();
+          await t.pumpAndSettle();
+          await check(spot, idle);
+        }
+      }
+    }
+    expect(calls, 0);
+  }, variant: desktop);
+
   testWidgets('分界灰底上的图标在悬停、按压期间仍清晰，并仅执行一次', (t) async {
     const boundary = ValueKey('菜单状态');
     const glyph = Icon.svg('<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>');

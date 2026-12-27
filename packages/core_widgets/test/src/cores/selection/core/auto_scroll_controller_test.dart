@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
 
-class _TrackedScrollController extends ScrollController {
+class _TrackedScrollController extends ScrollDriver {
   int listenerCount = 0;
 
   @override
@@ -54,7 +54,7 @@ class _ScrollFixtureState extends State<_ScrollFixture>
   Offset global(Offset local) => viewport.localToGlobal(local);
 
   SelectionScrollTarget target(
-    ScrollController controller, {
+    ScrollDriver controller, {
     bool allowParentScroll = false,
     Rect Function(RenderBox)? viewportRect,
   }) {
@@ -209,7 +209,7 @@ void main() {
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
-  testWidgets('反向滚动从实际 ScrollPosition 读取方向', (tester) async {
+  testWidgets('反向滚动从实际 ScrollHostPosition 读取方向', (tester) async {
     final key = GlobalKey<_ScrollFixtureState>();
     await tester.pumpWidget(_ScrollFixture(key: key, reverse: true));
     final state = key.currentState!..active = true;
@@ -235,8 +235,8 @@ void main() {
         position: pointer,
         scrollDelta: const Offset(0, 30),
       );
-      expect(state.driver.dispatchPointerSignalToDragViewport(event), isTrue);
-      GestureBinding.instance.pointerSignalResolver.resolve(event);
+      await tester.sendEventToBinding(event);
+      await tester.pump();
       expect(state.vertical.offset, 0);
       expect(state.horizontal.offset, 30);
     } finally {

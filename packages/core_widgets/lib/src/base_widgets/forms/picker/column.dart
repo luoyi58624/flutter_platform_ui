@@ -47,7 +47,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
         math.min(_index - widget.picker.visibleItemCount ~/ 2, widget.options.length - widget.picker.visibleItemCount),
       ) *
       widget.extent;
-  late final _scroll = ScrollController(initialScrollOffset: _offset, keepScrollOffset: false);
+  late final _scroll = ScrollDriver(initialPixels: _offset, keepOffset: false);
   bool _refreshQueued = false;
 
   /// 在帧末检查当前项；仍在视口中时保留手动滚动位置，避免每次重建跳回中间。
@@ -57,7 +57,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshQueued = false;
       if (!mounted) return;
-      if (_index >= 0 && _scroll.hasClients) {
+      if (_index >= 0 && _scroll.attached) {
         final p = _scroll.position;
         final top = _index * widget.extent;
         if (top < p.pixels || top + widget.extent > p.pixels + p.viewportDimension) {
@@ -180,11 +180,11 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
     return SizedBox(
       height: widget.extent * widget.picker.visibleItemCount,
       child: ExcludeFocus(
-        child: Scroll.sliver(
+        child: Scroll.virtual(
           primary: false,
           controller: _scroll,
-          slivers: [
-            SliverFixedExtentList.builder(
+          segments: [
+            VirtualList.builder(
               itemExtent: widget.extent,
               itemCount: widget.options.length,
               itemBuilder: (context, index) => _buildOption(context, index, visible),

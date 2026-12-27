@@ -261,32 +261,30 @@ class _StoreState extends State<_Store> {
         for (final name in [..._catalog.keys, '百万列表'])
           _action(name, () => setState(() => _tab = name), active: name == _tab),
       ],
-      Scroll.sliver(
+      Scroll.virtual(
         key: ValueKey('catalog-$_tab'),
-        slivers: [
+        segments: [
           if (!stress)
-            SliverToBoxAdapter(
-              child: Div(
-                style: const Style(
-                  height: 128,
-                  bgColor: Color(0xff003a68),
-                  padding: EdgeInsets.all(18),
-                  alignment: .centerLeft,
-                  backgroundImage: DecorationImage(image: AssetImage('assets/desktop.jpg'), fit: BoxFit.cover),
-                ),
-                event: Event(onTap: (_) => widget.apps.open(.flutter)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 5,
-                  children: [
-                    _label('探索 base_widgets', size: 24, bold: true, color: const Color(0xffffffff)),
-                    _label('打开交互式组件展厅   →', color: const Color(0xffffffff)),
-                  ],
-                ),
+            Div(
+              style: const Style(
+                height: 128,
+                bgColor: Color(0xff003a68),
+                padding: EdgeInsets.all(18),
+                alignment: .centerLeft,
+                backgroundImage: DecorationImage(image: AssetImage('assets/desktop.jpg'), fit: BoxFit.cover),
+              ),
+              event: Event(onTap: (_) => widget.apps.open(.flutter)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 5,
+                children: [
+                  _label('探索 base_widgets', size: 24, bold: true, color: const Color(0xffffffff)),
+                  _label('打开交互式组件展厅   →', color: const Color(0xffffffff)),
+                ],
               ),
             ),
-          SliverList.builder(
+          VirtualList.builder(
             itemCount: stress ? 1000000 : entries.length,
             itemBuilder: (context, index) {
               final app = entries[index % entries.length];

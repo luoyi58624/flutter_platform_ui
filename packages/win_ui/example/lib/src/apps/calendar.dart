@@ -554,13 +554,13 @@ class _Schedule extends State<CalendarApp> {
         : weekly
         ? '${start.month}月${start.day}日 – ${end.month}月${end.day}日'
         : ShellClock.longDate(chosen);
-    return Scroll.sliver(
+    return Scroll.virtual(
       key: ValueKey((view, start, query)),
       primary: false,
-      slivers: [
-        SliverPadding(
+      segments: [
+        VirtualPadding(
           padding: const .all(12),
-          sliver: SliverList.builder(
+          child: VirtualList.builder(
             itemCount: values.length + 1,
             itemBuilder: (context, i) {
               if (i == 0) {
@@ -816,7 +816,7 @@ class _Schedule extends State<CalendarApp> {
     },
   );
 
-  final _hours = ScrollController(initialScrollOffset: 48 * 7);
+  final _hours = ScrollDriver(initialPixels: 48 * 7);
 
   @override
   Widget build(BuildContext context) {

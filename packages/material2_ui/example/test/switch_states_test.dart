@@ -6,12 +6,50 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
+import 'package:m2_example/src/examples/switch_states.dart';
 import 'package:material2_ui/material2_ui.dart' show M2Switch;
 
 import 'support/evidence.dart';
 
 void main() {
+  Evidence.enableShadows();
   setUpAll(Evidence.loadFonts);
+
+  testWidgets('旧版三态开关：按住跟随圆心，250ms 到达另一端，禁用项不响应', (tester) async {
+    final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('switch')), const .new(1240, 920));
+    final row = find.byType(SwitchStatesExample);
+    final items = find.descendant(of: row, matching: find.byType(M2Switch));
+    final knobs = find.descendant(of: row, matching: find.byType(CompositedTransformTarget));
+    expect(items, findsNWidgets(3));
+    final origin = tester.getCenter(items.first);
+    final region = Rect.fromCenter(center: origin + const .new(72, 0), width: 224, height: 64);
+    Future<void> save(String state) => Evidence.save(tester, key, 'switch-row-$state', region: region, pixelRatio: 3);
+    for (var i = 0; i < 3; i++) {
+      expect(tester.getSize(items.at(i)), const Size.square(48));
+      expect(tester.getCenter(knobs.at(i)), origin + .new([12.0, 60.0, 132.0][i], 0));
+    }
+    await save('idle');
+    final touch = await tester.startGesture(origin);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 340));
+    await save('pressed');
+    await touch.up();
+    await tester.pump();
+    // 位置来自原版相同时间点的实测，不只检查动画的两个端点。
+    for (final (ms, offset) in [(50, 9.8), (75, -.1), (75, -9.9), (50, -12.0)]) {
+      await tester.pump(.new(milliseconds: ms));
+      expect(tester.getCenter(knobs.first).dx - origin.dx, closeTo(offset, .15));
+      if (offset.abs() < 1) await save('moving');
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(items.at(1));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(knobs.at(1)), origin + const .new(84, 0));
+    await tester.tap(items.last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(knobs.last), origin + const .new(132, 0));
+    await save('settled');
+  }, variant: TargetPlatformVariant.only(.android));
   for (final overview in [true, false]) {
     final label = overview ? 'overview' : 'list';
     testWidgets('开关在 $label 中悬停、按住、切换、移出时保持圆形反馈', (tester) async {
@@ -66,10 +104,10 @@ void main() {
       await mouse.removePointer();
       await tester.pumpAndSettle();
       final end = await frame('settled');
-      expect((tester.getCenter(thumb).dx - start.dx).abs(), closeTo(14, .01));
+      expect((tester.getCenter(thumb).dx - start.dx).abs(), closeTo(24, .01));
       final pointer = await tester.startGesture(tester.getCenter(thumb));
       await pointer.moveBy(const Offset(20, 0));
-      await pointer.moveBy(const Offset(-13, 0));
+      await pointer.moveBy(const .new(-8, 0));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.getCenter(thumb).dx, closeTo(center.dx, .01));
@@ -100,10 +138,10 @@ void main() {
     final second = tester.getCenter(thumb(3));
     await tester.tapAt(tester.getCenter(thumb(2)));
     await tester.pumpAndSettle();
-    expect(tester.getCenter(thumb(2)).dx, first.dx + 14);
+    expect(tester.getCenter(thumb(2)).dx, first.dx + 24);
     final gesture = await tester.startGesture(tester.getCenter(thumb(0)));
     await gesture.moveBy(const Offset(-21, 0));
-    await gesture.moveBy(const Offset(14, 0));
+    await gesture.moveBy(const .new(9, 0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     await Evidence.save(
@@ -134,9 +172,9 @@ void main() {
     await tester.tap(choices.first);
     await tester.pump();
     expect(tester.widget<M2Switch>(choices.at(2)).disabled, isFalse);
-    expect(tester.getCenter(thumb(2)).dx, first.dx + 14);
+    expect(tester.getCenter(thumb(2)).dx, first.dx + 24);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(tester.getCenter(thumb(3)).dx, second.dx + 14);
+    expect(tester.getCenter(thumb(3)).dx, second.dx + 24);
   });
 }

@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/el_test_app.dart';
@@ -12,9 +11,9 @@ void main() {
     testWidgets('$name 的 viewportDecorator 可直接组合普通文本并保留语义', (tester) async {
       final semantics = tester.ensureSemantics();
       try {
-        final vertical = ScrollController();
+        final vertical = ScrollDriver();
         addTearDown(() async {
-          await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
+          await tester.pumpWidget(const Div(style: .new(width: 0, height: 0)));
           vertical.dispose();
         });
 
@@ -27,30 +26,28 @@ void main() {
         );
 
         final slivers = [
-          SliverFixedExtentList(
+          VirtualList.builder(
             itemExtent: 32,
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => Text('正文 $index', key: ValueKey('body-$index')),
-              childCount: 40,
-            ),
+            itemBuilder: (context, index) => Text('正文 $index', key: ValueKey('body-$index')),
+            itemCount: 40,
           ),
         ];
         final scroll = twoAxis
-            ? TwoAxisScroll.sliver(
+            ? TwoAxisScroll.virtual(
                 verticalController: vertical,
                 scrollbars: false,
                 contentWidth: (width) => width + 160,
                 viewportDecorator: decorate,
-                slivers: slivers,
+                segments: slivers,
               )
-            : Scroll.sliver(controller: vertical, viewportDecorator: decorate, slivers: slivers);
+            : Scroll.virtual(controller: vertical, viewportDecorator: decorate, segments: slivers);
 
         await tester.pumpWidget(
           ElTestApp(
             scrollBehavior: const ScrollBehavior().copyWith(scrollbars: false),
             home: Div(
-              style: Style(alignment: Alignment.topLeft),
-              child: Div(style: Style(width: 320, height: 200), child: scroll),
+              style: .new(alignment: .topLeft),
+              child: Div(style: .new(width: 320, height: 200), child: scroll),
             ),
           ),
         );

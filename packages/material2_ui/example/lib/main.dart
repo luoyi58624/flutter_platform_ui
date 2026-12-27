@@ -9,6 +9,9 @@ import 'src/overview.dart';
 import 'src/widgets/demo_code.dart';
 
 Future<void> main() async {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Roboto'], await rootBundle.loadString('assets/roboto/LICENSE.txt'));
+  });
   // 由示例宿主选择显示自定义右键菜单，组件库不改动全局浏览器设置。
   if (kIsWeb) {
     WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +20,7 @@ Future<void> main() async {
   runApp(const GalleryApp());
 }
 
-/// A complete app using only Flutter and the public Material 2 package.
+/// 画廊从公开入口使用 Material 2；「更多菜单」还能切到官方 Material 按钮对照。
 class GalleryApp extends StatefulWidget {
   const GalleryApp({super.key, this.initialPage, this.initialDark = false, this.initialRtl = false});
 
@@ -183,52 +186,57 @@ class _GalleryAppState extends State<GalleryApp> {
                   ),
                 if (wide) const M2Divider(vertical: true),
                 Expanded(
-                  child: SingleChildScrollView(
+                  child: Scroll.single(
                     key: ValueKey(page?.id ?? 'home'),
-                    padding: EdgeInsets.all(wide ? 32 : 16),
+                    padding: .all(wide ? 32 : 16),
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: page?.maxWidth ?? 1112),
                         child: page == null
                             ? Overview(open: (id) => _select(Exhibit.named(id)))
-                            : Column(
-                                crossAxisAlignment: .stretch,
-                                spacing: 16,
-                                children: [
-                                  Align(
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: M2Button(
-                                      key: const Key('back'),
-                                      variant: .text,
-                                      type: .primary,
-                                      onTap: (_) => _select(null),
-                                      child: const Row(
-                                        mainAxisSize: .min,
-                                        spacing: 8,
-                                        children: [
-                                          Icon(Icons.arrow_back),
-                                          Div(child: '组件总览'),
-                                        ],
+                            // 侧栏与演示区各自连续遍历，不能按屏幕纵坐标在两栏之间来回跳。
+                            : FocusTraversalGroup(
+                                child: Column(
+                                  crossAxisAlignment: .stretch,
+                                  spacing: 16,
+                                  children: [
+                                    Align(
+                                      alignment: AlignmentDirectional.centerStart,
+                                      child: M2Button(
+                                        key: const .new('back'),
+                                        // 打开详情后直接进入示例区，不必先遍历整列目录。
+                                        autofocus: wide,
+                                        variant: .text,
+                                        type: .primary,
+                                        onTap: (_) => _select(null),
+                                        child: const Row(
+                                          mainAxisSize: .min,
+                                          spacing: 8,
+                                          children: [
+                                            Icon(Icons.arrow_back),
+                                            Div(child: '组件总览'),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Wrap(
-                                    spacing: 14,
-                                    runSpacing: 6,
-                                    crossAxisAlignment: .center,
-                                    children: [
-                                      Text(page.title, style: const TextStyle(fontSize: 26, fontWeight: .bold)),
-                                      Text(page.symbol, style: TextStyle(fontSize: 16, color: accent)),
+                                    Wrap(
+                                      spacing: 14,
+                                      runSpacing: 6,
+                                      crossAxisAlignment: .center,
+                                      children: [
+                                        Text(page.title, style: const .new(fontSize: 26, fontWeight: .bold)),
+                                        Text(page.symbol, style: .new(fontSize: 16, color: accent)),
+                                      ],
+                                    ),
+                                    page.page,
+                                    DemoCode(path: page.path, title: page.title),
+                                    if (page.extra case final extra?) ...[
+                                      extra.page,
+                                      DemoCode(path: 'lib/src/examples/${extra.id}.dart', title: extra.title),
                                     ],
-                                  ),
-                                  page.page,
-                                  DemoCode(path: page.path, title: page.title),
-                                  if (page.extra case final extra?) ...[
-                                    extra.page,
-                                    DemoCode(path: 'lib/src/examples/${extra.id}.dart', title: extra.title),
                                   ],
-                                ],
+                                ),
                               ),
                       ),
                     ),
@@ -263,11 +271,11 @@ class _NavigationState extends State<_Navigation> {
   late final _initialText = widget.memory?.search ?? '';
   late String _query = _initialText.trim().toLowerCase();
   late bool _reveal = widget.memory == null || widget.memory!.page != widget.selected;
-  late final _scroll = ScrollController(
-    initialScrollOffset: widget.memory?.offset ?? 0,
+  late final _scroll = ScrollDriver(
+    initialPixels: widget.memory?.offset ?? 0,
     onDetach: (position) {
       final memory = widget.memory;
-      if (memory == null || !position.hasPixels) return;
+      if (memory == null || !position.hasDimensions) return;
       memory.offset = position.pixels;
       memory.page = widget.selected;
     },
@@ -299,7 +307,7 @@ class _NavigationState extends State<_Navigation> {
     if (!_reveal || index < 0) return;
     _reveal = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
+      if (!mounted || !_scroll.attached) return;
       final viewport = _scroll.position;
       final top = index * extent;
       if (top >= viewport.pixels && top + extent <= viewport.pixels + viewport.viewportDimension) return;
@@ -396,7 +404,7 @@ class _NavigationState extends State<_Navigation> {
               clearable: true,
               onChanged: (v) {
                 widget.memory?.search = v;
-                if (_scroll.hasClients) _scroll.jumpTo(0);
+                if (_scroll.attached) _scroll.jumpTo(0);
                 setState(() {
                   _query = v.trim().toLowerCase();
                   _reveal = _query.isEmpty;
@@ -405,11 +413,22 @@ class _NavigationState extends State<_Navigation> {
             ),
           ),
           Expanded(
-            child: ListView(
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-              itemExtent: extent,
-              children: rows,
+            // 已滚出视口的缓存行不能按负坐标排在顶栏和搜索框之前。
+            child: FocusTraversalGroup(
+              child: Scroll.virtual(
+                key: const Key('gallery-navigation'),
+                controller: _scroll,
+                segments: [
+                  VirtualPadding(
+                    padding: const .fromLTRB(12, 0, 12, 20),
+                    child: VirtualList.builder(
+                      itemExtent: extent,
+                      itemCount: rows.length,
+                      itemBuilder: (_, i) => rows[i],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

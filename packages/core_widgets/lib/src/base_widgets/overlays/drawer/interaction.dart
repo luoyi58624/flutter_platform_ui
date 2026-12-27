@@ -93,15 +93,15 @@ mixin _DrawerInteraction<T> on PopupRoute<T> implements NestedScrollParent {
   bool canConsumeNestedPreScroll(double delta, ScrollDeltaSource source) => false;
 
   // 只要正文离开过关闭边界，本次拖动就不能再从正文切回抽屉（双向连续除外）。
-  ScrollMetrics? _edgeDriver;
+  ScrollHostPosition? _edgeDriver;
 
-  bool _atClosingEdge(ScrollMetrics driver) {
+  bool _atClosingEdge(ScrollHostPosition driver) {
     final distance = driver.axisDirection == placement ? driver.extentBefore : driver.extentAfter;
     return !driver.outOfRange && distance < 1 / driver.devicePixelRatio;
   }
 
   @override
-  void onNestedScrollStartFrom(ScrollMetrics driver, ScrollDeltaSource source) {
+  void onNestedScrollStartFrom(ScrollHostPosition driver, ScrollDeltaSource source) {
     _direction = axisDirectionIsReversed(driver.axisDirection) ? -1 : 1;
     _edgeDriver = _atClosingEdge(driver) ? driver : null;
   }

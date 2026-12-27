@@ -1,6 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/cores.dart' show Div, RenderDiv, StyleEngin;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/style/spec.dart';
 import 'package:core_widgets/src/cores/div/style/cascade/tick.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
@@ -39,15 +38,15 @@ void main() {
 
   test('完整结果比较本地配置，继承只比较投影；子级不复制局部槽', () {
     const local = Style(options: .new(pixelSnap: true));
-    final resolved = StyleSpec.resolve(style: local, parent: null, state: 0);
-    final empty = StyleSpec.resolve(style: null, parent: null, state: 0);
+    final resolved = StyleEngin.evaluate(style: local, parent: null, state: 0);
+    final empty = StyleEngin.evaluate(style: null, parent: null, state: 0);
     expect(resolved, isNot(empty));
     expect(resolved.options?.pixelSnap, isTrue);
     expect(resolved.inheritedValuesDiffer(empty), isFalse);
     expect(resolved.copyWith(local: null), empty);
     expect(resolved.copyWith(), resolved);
     expect({resolved, empty, resolved.copyWith()}, hasLength(2));
-    expect(StyleSpec.resolve(style: null, parent: resolved, state: 0).local, isNull);
+    expect(StyleEngin.evaluate(style: null, parent: resolved, state: 0).local, isNull);
     for (final values in [
       ResolvedStyle.localValues(textOptions: const .new(textBaseline: .ideographic)),
       ResolvedStyle.localValues(userSelect: .all),
@@ -79,13 +78,13 @@ void main() {
       ),
     );
     final bits = (1 << DivState.hovered.index) | (1 << DivState.selected.index) | (1 << DivState.dark.index);
-    final result = StyleSpec.resolve(style: local, parent: null, state: bits);
+    final result = StyleEngin.evaluate(style: local, parent: null, state: bits);
     expect(result.userSelect, UserSelect.all);
     expect(result.currentColor, green);
     expect(result.selectionColor, blue);
     expect(result.selectionBackgroundColor, red);
     expect(result.box.bgColor, isNull);
-    final child = StyleSpec.resolve(style: null, parent: result, state: bits);
+    final child = StyleEngin.evaluate(style: null, parent: result, state: bits);
     expect(child.local, isNull);
     expect(child.currentColor, green);
   });
@@ -137,7 +136,7 @@ void main() {
         ],
       ),
     ]) {
-      expect(() => StyleSpec.resolve(style: variant, parent: null, state: 0), throwsArgumentError);
+      expect(() => StyleEngin.evaluate(style: variant, parent: null, state: 0), throwsArgumentError);
     }
   });
 }

@@ -28,7 +28,7 @@ class _BarState extends State<DesktopTaskbar> {
   DeskApp? _pointed;
   bool _start = false;
   bool _corner = false;
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   final _anchors = <DeskApp, GlobalKey>{};
   (WinWindow?, WinTaskbarEdge, int)? _shown;
 
@@ -252,12 +252,10 @@ class _BarState extends State<DesktopTaskbar> {
     _shown = state;
     if (active?.id case final AppInstance instance) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _shown != state || !_scroll.hasClients) return;
+        if (!mounted || _shown != state || !_scroll.attached) return;
         final render = _anchors[instance.app]?.currentContext?.findRenderObject();
         if (render == null || !render.attached) return;
-        final pos = _scroll.position;
-        pos.ensureVisible(render, alignmentPolicy: .keepVisibleAtStart);
-        pos.ensureVisible(render, alignmentPolicy: .keepVisibleAtEnd);
+        render.showOnScreen();
       });
     }
   }

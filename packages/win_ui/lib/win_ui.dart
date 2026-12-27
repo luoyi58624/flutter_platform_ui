@@ -4,6 +4,16 @@ library;
 export 'package:core_widgets/cores.dart'
     show
         ComponentProvider,
+        Scroll,
+        ScrollDriver,
+        ScrollMode,
+        ScrollScope,
+        TwoAxisScroll,
+        VirtualList,
+        VirtualListController,
+        VirtualGrid,
+        VirtualMasonry,
+        VirtualPadding,
         Components,
         ThemeModeProvider,
         ThemeModeData,

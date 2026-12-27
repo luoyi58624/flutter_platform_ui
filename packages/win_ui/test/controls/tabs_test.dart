@@ -30,7 +30,7 @@ void main() {
   );
 
   testWidgets('横向内容条按需显示命令，滚轮向后滚动、键盘和外部定位共用同一视口', (t) async {
-    final ctrl = ScrollController();
+    final ctrl = ScrollDriver();
     addTearDown(ctrl.dispose);
     Widget view(double width) => stage(
       WinScrollStrip(

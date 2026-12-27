@@ -55,7 +55,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 正文滚动物理策略。
   @protected
-  ScrollPhysics? get scrollPhysics => widget.scrollPhysics;
+  ScrollMode? get scrollPhysics => widget.scrollPhysics;
 
   /// 宿主的输入法配置；null 时沿用组件与内核缺省值。
   @protected
@@ -165,11 +165,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 纵向滚动控制器；为 null 时内部创建并释放。
   @protected
-  ScrollController? get verticalScrollController => widget.verticalScrollController;
+  ScrollDriver? get verticalScrollController => widget.verticalScrollController;
 
   /// 不换行时的横向滚动控制器；为 null 时内部创建并释放。
   @protected
-  ScrollController? get horizontalScrollController => widget.horizontalScrollController;
+  ScrollDriver? get horizontalScrollController => widget.horizontalScrollController;
 
   /// 掩码字符，null 表示显示明文。
   @protected
@@ -239,7 +239,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   bool get focused => _focused;
 
   /// 正文实际使用的滚动控制器，单行取横向，其余取纵向。
-  ScrollController get scrollController => _buffer.singleLine ? _horizontal : _vertical;
+  ScrollDriver get scrollController => _buffer.singleLine ? _horizontal : _vertical;
 
   /// 是否启用滚动条，正文与外壳装配时共同读取。
   @protected
@@ -498,7 +498,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     policy: SelectionSessionPolicy(),
     onActivate: _handleSelectionActivation,
   );
-  final _rows = SliverRecyclerController();
+  final _rows = VirtualListController();
   final _layoutKey = GlobalKey();
   final _verticalScrollbarKey = GlobalKey();
   final _horizontalScrollbarKey = GlobalKey();
@@ -511,11 +511,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   ModalRoute<dynamic>? _route;
   ValueListenable<bool>? _backGesture;
   bool _routePopped = false;
-  ScrollController? _ownVertical, _ownHorizontal;
+  ScrollDriver? _ownVertical, _ownHorizontal;
 
-  ScrollController get _vertical => verticalScrollController ?? (_ownVertical ??= ScrollController());
+  ScrollDriver get _vertical => verticalScrollController ?? (_ownVertical ??= ScrollDriver());
 
-  ScrollController get _horizontal => horizontalScrollController ?? (_ownHorizontal ??= ScrollController());
+  ScrollDriver get _horizontal => horizontalScrollController ?? (_ownHorizontal ??= ScrollDriver());
 
   // 上一次生效的只读与禁用状态，组件更新时据此判断模式切换。
   bool _appliedReadOnly = false;
@@ -721,6 +721,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     _caretGeometry.dispose();
     _linePitch.dispose();
     _ownFocusNode?.dispose();
+    _watchScroll(null, null);
     _ownVertical?.dispose();
     _ownHorizontal?.dispose();
     super.dispose();
@@ -1150,11 +1151,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   (EditableScope, int, bool)? _linesKey;
 
   // 行列表按共享状态、行数和是否启用行内组件复用，回收列表不必逐个刷新已挂载的行。
-  Widget _linesSliver(EditableScope scope) {
+  Widget _lineItems(EditableScope scope) {
     final key = (scope, _buffer.lineCount, scope.config.inlineRules.isNotEmpty);
     if (_lines case final lines? when _linesKey == key) return lines;
     _linesKey = key;
-    return _lines = SliverList.recycler(
+    return _lines = VirtualList.recycler(
       controller: _rows,
       itemCount: _buffer.lineCount,
       itemBuilder: (context, row) => ValueListenableBuilder<int>(
@@ -1203,8 +1204,9 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     if (textStyleChanged) _ime.syncStyle();
     _syncHandleColor(selectionHandleColor ?? config.caretColor);
 
-    final lineSliver = _linesSliver(scope);
-    final lines = EditableContentPadding(scope: scope, sliver: lineSliver);
+    _watchScroll(_vertical, softWrap ? null : _horizontal);
+    final lineItems = _lineItems(scope);
+    final lines = VirtualPadding.listen(listenable: scope.contentPadding, child: lineItems);
     Widget decorateViewport(BuildContext context, Widget viewport) => EditableLayout(
       key: _layoutKey,
       scope: scope,
@@ -1253,7 +1255,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     );
     final cache = ScrollCacheExtent.pixels(cacheExtent);
     final Widget scroll = softWrap
-        ? Scroll.sliver(
+        ? Scroll.virtual(
             controller: _vertical,
             // 外层负责整个编辑区域的滚动条。
             scrollbar: const NoScrollbar(),
@@ -1261,9 +1263,9 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
             scrollCacheExtent: cache,
             shrinkWrap: config.inlineRules.isNotEmpty,
             viewportDecorator: decorateViewport,
-            slivers: [lines],
+            segments: [lines],
           )
-        : TwoAxisScroll.sliver(
+        : TwoAxisScroll.virtual(
             horizontalController: _horizontal,
             verticalController: _vertical,
             // 最长行宽在行排版后写入，横向内容宽度在外层布局时读取最新值。
@@ -1273,7 +1275,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
             scrollCacheExtent: cache,
             scrollbars: false,
             viewportDecorator: decorateViewport,
-            slivers: [lines],
+            segments: [lines],
           );
     // 笔与鼠标一样在正文上拖选文字，不拖动滚动；触摸仍按平台拖动滚动。
     final behavior = ScrollConfiguration.of(context);
@@ -1285,15 +1287,23 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
           PointerDeviceKind.invertedStylus,
         }),
       ),
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification is ScrollUpdateNotification) _stopCaretMotion();
-          _scheduleGeometry();
-          return false;
-        },
-        child: _EditableBodySemantics(state: this, child: scroll),
-      ),
+      child: _EditableBodySemantics(state: this, child: scroll),
     );
+  }
+
+  ScrollDriver? _watchY, _watchX;
+
+  void _watchScroll(ScrollDriver? y, ScrollDriver? x) {
+    if (_watchY == y && _watchX == x) return;
+    _watchY?.removeListener(_onScroll);
+    _watchX?.removeListener(_onScroll);
+    _watchY = y?..addListener(_onScroll);
+    _watchX = x?..addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    _stopCaretMotion();
+    _scheduleGeometry();
   }
 
   /// 在编辑根内组合正文与附属控件。默认直接使用正文。
@@ -1351,12 +1361,12 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         ? ComponentProvider.of(context).scrollbarBuilder?.call(context)
         : null;
     if (bar != null) {
-      final vertical = bar.build(context, editorRoot, ScrollableDetails.vertical(controller: _vertical));
+      final vertical = bar.build(context, editorRoot, _vertical, .down);
       Widget bars = identical(vertical, editorRoot)
           ? editorRoot
           : KeyedSubtree(key: _verticalScrollbarKey, child: vertical);
       if (!softWrap) {
-        final horizontal = bar.build(context, bars, ScrollableDetails.horizontal(controller: _horizontal));
+        final horizontal = bar.build(context, bars, _horizontal, .right);
         if (!identical(horizontal, bars)) bars = KeyedSubtree(key: _horizontalScrollbarKey, child: horizontal);
       }
       // Painter 命中轨道后才由外层提供普通指针；未命中时正文仍采用文本光标。

@@ -74,6 +74,15 @@ export 'package:core_widgets/cores.dart'
         ThemeModeData,
         Div,
         Scroll,
+        ScrollDriver,
+        ScrollMode,
+        ScrollScope,
+        TwoAxisScroll,
+        VirtualList,
+        VirtualListController,
+        VirtualGrid,
+        VirtualMasonry,
+        VirtualPadding,
         Icon,
         DragEventDetails,
         ProgressValue,
@@ -88,7 +97,8 @@ export 'package:core_widgets/cores.dart'
         HoverIntent,
         TapEventDetails,
         StopPropagation;
-export 'package:core_widgets/style.dart' show Style, TableStyle, TreeStyle, SliderStyle, CaretStyle, MenuStyle;
+export 'package:core_widgets/style.dart'
+    show Style, TableStyle, TreeStyle, SliderStyle, CaretStyle, MenuStyle, MenuCheckIndicator;
 export 'package:core_widgets/event.dart'
     show Event, EventHandler, EventConfig, KeyboardActivation, TableEvent, TableSelectionChange, TreeEvent;
 export 'package:core_widgets/foundation.dart' show Shortcut;

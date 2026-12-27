@@ -10,7 +10,7 @@ void main() {
       await t.pumpWidget(
         WinStage.build(
           const Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               WinMenuBar(
                 compact: true,
@@ -36,9 +36,15 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await build(380);
+    // Win32 紧凑菜单栏只给底部分隔线保留一个物理像素，不能把它随 DPI 等比放大。
+    addTearDown(t.view.reset);
+    for (final (ratio, pixels) in [(1.0, 20), (1.25, 25), (1.5, 30), (1.75, 34), (2.0, 39)]) {
+      t.view.devicePixelRatio = ratio;
+      t.view.physicalSize = const Size(800, 600) * ratio;
+      await build(380);
+      expect(t.getSize(find.byType(WinMenuBar)).height * ratio, closeTo(pixels, .001));
+    }
     expect(t.getSize(find.byType(WinStatusBar)).height, 23);
-    expect(t.getSize(find.byType(WinMenuBar)).height, 20);
     expect(find.text('UTF-8'), findsOne);
     await build(260);
     expect(find.text('UTF-8'), findsNothing);

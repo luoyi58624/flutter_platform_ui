@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:core_widgets/cores.dart' show ScrollHostPosition;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart';
 
@@ -9,7 +10,7 @@ class TreeWidths extends ChangeNotifier {
   // 宽度与定位前缀各一个 double。按可见槽位分块，跳到十万行以后也只为到过的窗口分配。
   var _pages = <int, _MeasurePage>{};
   double _peak = 0;
-  ({int index, double start, ScrollPosition position})? _pending;
+  ({int index, double start, ScrollHostPosition position})? _pending;
 
   /// 仅计实际分配的数值页，不含 Dart 对象头和页索引。
   @visibleForTesting
@@ -72,9 +73,9 @@ class TreeWidths extends ChangeNotifier {
   }
 
   /// 已测行可以在键盘事件中直接定位；未测行交给本次纵向布局，不估算图标或自定义前缀。
-  void reveal(int index, double start, ScrollPosition position, {bool defer = false}) {
+  void reveal(int index, double start, ScrollHostPosition position, {bool defer = false}) {
     _pending = null;
-    if (!position.hasContentDimensions) return;
+    if (!position.hasDimensions) return;
     final end = _end(index);
     if (end == null) {
       if (defer) _pending = (index: index, start: start, position: position);

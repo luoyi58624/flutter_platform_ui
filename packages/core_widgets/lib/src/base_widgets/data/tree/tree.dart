@@ -84,6 +84,8 @@ class _TreeViewState extends State<Tree> {
   void initState() {
     super.initState();
     _controller.addListener(_changed);
+    _controller.horizontalController.addListener(_dismissPreview);
+    _controller.verticalController.addListener(_dismissPreview);
   }
 
   @override
@@ -107,7 +109,11 @@ class _TreeViewState extends State<Tree> {
     }
     if (oldWidget.controller != _controller) {
       oldWidget.controller.removeListener(_changed);
+      oldWidget.controller.horizontalController.removeListener(_dismissPreview);
+      oldWidget.controller.verticalController.removeListener(_dismissPreview);
       _controller.addListener(_changed);
+      _controller.horizontalController.addListener(_dismissPreview);
+      _controller.verticalController.addListener(_dismissPreview);
       _rows = null;
       _items = null;
       _widths.clear();
@@ -215,7 +221,7 @@ class _TreeViewState extends State<Tree> {
       if (!mounted) return;
       // 数据替换可能紧接 jumpTo；此时滚动物理会保留人为位移，需按新范围重新约束。
       for (final scroll in [_controller.horizontalController, _controller.verticalController]) {
-        if (!scroll.hasClients || !scroll.position.hasContentDimensions) continue;
+        if (!scroll.attached || !scroll.position.hasDimensions) continue;
         final position = scroll.position;
         final target = position.pixels.clamp(position.minScrollExtent, position.maxScrollExtent);
         if (target != position.pixels) scroll.jumpTo(target);
@@ -227,6 +233,8 @@ class _TreeViewState extends State<Tree> {
   void dispose() {
     _resetPreview();
     _controller.removeListener(_changed);
+    _controller.horizontalController.removeListener(_dismissPreview);
+    _controller.verticalController.removeListener(_dismissPreview);
     _focus.dispose();
     _widths.dispose();
     super.dispose();
@@ -260,7 +268,7 @@ class _TreeViewState extends State<Tree> {
 
   void _reveal(int index) {
     final scroll = _controller.verticalController;
-    if (!scroll.hasClients) return;
+    if (!scroll.attached) return;
     final position = scroll.position;
     final top = index * widget.style.rowHeight;
     final bottom = top + widget.style.rowHeight;
@@ -277,7 +285,7 @@ class _TreeViewState extends State<Tree> {
     if (key == null) return;
     final horizontal = data.horizontalController;
     final row = data.visibleIndexOf(key);
-    if (horizontal.hasClients && row != null && identical(_rows, data.visibleNodes)) {
+    if (horizontal.attached && row != null && identical(_rows, data.visibleNodes)) {
       _widths.reveal(row, data.visibleNodes[row].depth * widget.style.indent, horizontal.position, defer: true);
     }
     // 自定义内容可能在选中后改变宽度；仅此时才需再次定位。
@@ -285,15 +293,15 @@ class _TreeViewState extends State<Tree> {
       _widths.cancelReveal();
       if (!mounted || data != _controller || key != data.selectedKey || !_focusNode.hasPrimaryFocus) return;
       final current = data.visibleIndexOf(key);
-      if (current == null || !data.horizontalController.hasClients) return;
+      if (current == null || !data.horizontalController.attached) return;
       _widths.reveal(
         current,
         data.visibleNodes[current].depth * widget.style.indent,
         data.horizontalController.position,
       );
       // 整棵树可能随内容增高，实际滚动的是外层列表。只请求露出当前行，不让外层把整树对齐到起点。
-      if (!scroll.hasClients) return;
-      final viewport = scroll.position.context.notificationContext?.findRenderObject();
+      if (!scroll.attached) return;
+      final viewport = scroll.position.context.findRenderObject();
       if (viewport is RenderBox && viewport.attached && viewport.hasSize) {
         final height = widget.style.rowHeight;
         final rect = Rect.fromLTWH(0, current * height - scroll.offset, viewport.size.width, height);
@@ -389,21 +397,11 @@ class _TreeViewState extends State<Tree> {
     }
     final style = widget.style;
     final hints = widget.labelTooltip != null && _fits(style);
-    Widget viewport = _TreeSelection(
+    final viewport = _TreeSelection(
       selected: _controller.selectedKey,
       preview: _preview,
       child: _viewport ??= _buildViewport(rows, style),
     );
-    // 在省略和自然排版之间切换时保持子树层次，不能重挂业务编辑器。
-    if (widget.labelTooltip != null) {
-      viewport = NotificationListener<ScrollUpdateNotification>(
-        onNotification: (_) {
-          _dismissPreview();
-          return false;
-        },
-        child: viewport,
-      );
-    }
     return Div(
       focusNode: _focusNode,
       event: Event(
@@ -465,29 +463,27 @@ class _TreeViewState extends State<Tree> {
         // 与表格一样按内容取高；有限高度下仍只挂载视口附近的行。
         return Div(
           style: Style(height: constraints.constrainHeight(rows.length * style.rowHeight)),
-          child: TwoAxisScroll.sliver(
+          child: TwoAxisScroll.virtual(
             reverseHorizontal: Directionality.of(context) == TextDirection.rtl,
             horizontalController: _controller.horizontalController,
             verticalController: _controller.verticalController,
             contentWidth: _widths.contentWidth,
             widthListenable: _widths,
             scrollCacheExtent: ScrollCacheExtent.pixels(style.rowHeight * 2),
-            slivers: [
-              SliverFixedExtentList(
+            segments: [
+              VirtualList.builder(
                 itemExtent: style.rowHeight,
-                delegate: SliverChildBuilderDelegate(
-                  (_, index) {
-                    final row = rows[index];
-                    // 订阅必须落在独立的行元素，不能用整个 sliver 共用的 builder context。
-                    return Builder(
-                      key: _SlotKey(row.node.value),
-                      builder: (context) => _row(context, index, row, rowStyle, expandStyle, gap, labelFit),
-                    );
-                  },
-                  childCount: rows.length,
-                  addAutomaticKeepAlives: false,
-                  findChildIndexCallback: (key) => key is _SlotKey ? _controller.visibleIndexOf(key.value) : null,
-                ),
+                itemBuilder: (_, index) {
+                  final row = rows[index];
+                  // 订阅必须落在独立的行元素，不能用整个 sliver 共用的 builder context。
+                  return Builder(
+                    key: _SlotKey(row.node.value),
+                    builder: (context) => _row(context, index, row, rowStyle, expandStyle, gap, labelFit),
+                  );
+                },
+                itemCount: rows.length,
+                addAutomaticKeepAlives: false,
+                findChildIndexCallback: (key) => key is _SlotKey ? _controller.visibleIndexOf(key.value) : null,
               ),
             ],
           ),

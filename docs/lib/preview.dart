@@ -27,6 +27,53 @@ import 'examples/event/scale.dart';
 import 'examples/event/tap.dart';
 import 'examples/event/wheel.dart';
 import 'examples/host.dart';
+import 'examples/material2_ui/buttons.dart';
+import 'examples/material2_ui/choices.dart';
+import 'examples/material2_ui/feedback.dart';
+import 'examples/material2_ui/form.dart';
+import 'examples/material2_ui/menus.dart';
+import 'examples/material2_ui/navigation.dart';
+import 'examples/material2_ui/overlays.dart';
+import 'examples/material2_ui/picker.dart';
+import 'examples/material2_ui/progress.dart';
+import 'examples/material2_ui/schedule.dart';
+import 'examples/material2_ui/select.dart';
+import 'examples/material2_ui/settings.dart';
+import 'examples/material2_ui/start.dart';
+import 'examples/material2_ui/table.dart';
+import 'examples/material2_ui/tabs.dart';
+import 'examples/material2_ui/toolbar.dart';
+import 'examples/material2_ui/tree.dart';
+import 'examples/scroll/axes.dart';
+import 'examples/scroll/basic.dart';
+import 'examples/scroll/editor.dart';
+import 'examples/scroll/list.dart';
+import 'examples/scroll/mixed.dart';
+import 'examples/scroll/nested.dart';
+import 'examples/scroll/pages.dart';
+import 'examples/scroll/position.dart';
+import 'examples/scroll/recycle.dart';
+import 'examples/scroll/refresh.dart';
+import 'examples/scroll/single.dart';
+import 'examples/scroll/table.dart';
+import 'examples/scroll/tiles.dart';
+import 'examples/win_ui/appearance.dart';
+import 'examples/win_ui/appointment.dart';
+import 'examples/win_ui/buttons.dart';
+import 'examples/win_ui/color.dart';
+import 'examples/win_ui/details.dart';
+import 'examples/win_ui/dialogs.dart';
+import 'examples/win_ui/documents.dart';
+import 'examples/win_ui/fields.dart';
+import 'examples/win_ui/files.dart';
+import 'examples/win_ui/menus.dart';
+import 'examples/win_ui/navigation.dart';
+import 'examples/win_ui/options.dart';
+import 'examples/win_ui/progress.dart';
+import 'examples/win_ui/search.dart';
+import 'examples/win_ui/start.dart';
+import 'examples/win_ui/tiles.dart';
+import 'examples/win_ui/window.dart';
 
 /// 窄屏等比例缩小，始终让三个矩形并排显示。
 @Preview(name: '矩形、圆角与动画', group: 'Div', size: .new(640, 144))
@@ -132,3 +179,192 @@ Widget eventWheel() => const WheelExample();
 /// 双指改变标签大小和角度。
 @Preview(name: '双指缩放与旋转', group: 'EventEngin', size: .new(640, 264))
 Widget eventScale() => const ScaleExample();
+
+/// 上下滚，左右滚。
+@Preview(name: '上下滚，左右滚', group: 'Scroll', size: .new(640, 288))
+Widget scrollBasic() => const ScrollBasic();
+
+/// 正文短时收缩，长时滚动。
+@Preview(name: '短文与长文', group: 'Scroll', size: .new(640, 296))
+Widget scrollSingle() => const ScrollSingle();
+
+/// 定位到开头和末尾。
+@Preview(name: '定位到开头和末尾', group: 'Scroll', size: .new(640, 286))
+Widget scrollPosition() => const ScrollPositionExample();
+
+/// 十万行，按行号跳转。
+@Preview(name: '十万行，按行号跳转', group: 'Scroll', size: .new(640, 348))
+Widget scrollList() => const ScrollList();
+
+/// 标题和高低不同的段落。
+@Preview(name: '标题和高低不同的段落', group: 'Scroll', size: .new(640, 304))
+Widget scrollMixed() => const ScrollMixed();
+
+/// 等高网格和瀑布流。
+@Preview(name: '等高网格和瀑布流', group: 'Scroll', size: .new(640, 348))
+Widget scrollTiles() => const ScrollTiles();
+
+/// 复用分组标题和普通行。
+@Preview(name: '复用分组标题和普通行', group: 'Scroll', size: .new(640, 294))
+Widget scrollRecycle() => const ScrollRecycle();
+
+/// 横看列，竖看行。
+@Preview(name: '横看列，竖看行', group: 'Scroll', size: .new(640, 352))
+Widget scrollAxes() => const ScrollAxes();
+
+/// 长行与自动换行。
+@Preview(name: '长行与自动换行', group: 'Scroll', size: .new(640, 354))
+Widget scrollEditor() => const ScrollEditor();
+
+/// 固定表头和第一列。
+@Preview(name: '固定表头和第一列', group: 'Scroll', size: .new(640, 338))
+Widget scrollTable() => const ScrollTable();
+
+/// 下拉刷新。
+@Preview(name: '下拉刷新', group: 'Scroll', size: .new(640, 308))
+Widget scrollRefresh() => const ScrollRefresh();
+
+/// 整页翻动。
+@Preview(name: '整页翻动', group: 'Scroll', size: .new(640, 282))
+Widget scrollPages() => const ScrollPages();
+
+/// 先收起标题，再滚动列表。
+@Preview(name: '先收起标题，再滚动列表', group: 'Scroll', size: .new(640, 306))
+Widget scrollNested() => const ScrollNested();
+
+/// 第一个 Material 2 按钮。
+@Preview(name: '第一个 Material 2 按钮', group: 'Material 2', size: .new(640, 184))
+Widget m2Start() => const M2StartExample();
+
+/// 选择份数与加入清单。
+@Preview(name: '选择份数与加入清单', group: 'Material 2', size: .new(640, 274))
+Widget m2Buttons() => const M2StartExample(child: M2ButtonsExample());
+
+/// 卡片里的通知设置。
+@Preview(name: '卡片里的通知设置', group: 'Material 2', size: .new(640, 324))
+Widget m2Settings() => const M2StartExample(child: M2SettingsExample());
+
+/// 报名表的校验与提交。
+@Preview(name: '报名表的校验与提交', group: 'Material 2', size: .new(640, 406))
+Widget m2Form() => const M2StartExample(child: M2FormExample());
+
+/// 单选、多选与标签筛选。
+@Preview(name: '单选、多选与标签筛选', group: 'Material 2', size: .new(640, 410))
+Widget m2Choices() => const M2StartExample(child: M2ChoicesExample());
+
+/// 搜索城市与多选交通方式。
+@Preview(name: '搜索城市与多选交通方式', group: 'Material 2', size: .new(640, 398))
+Widget m2Select() => const M2StartExample(child: M2SelectExample());
+
+/// 省市联动。
+@Preview(name: '省市联动', group: 'Material 2', size: .new(640, 376))
+Widget m2Picker() => const M2StartExample(child: M2PickerExample());
+
+/// 预约日期与时间。
+@Preview(name: '预约日期与时间', group: 'Material 2', size: .new(640, 570))
+Widget m2Schedule() => const M2StartExample(child: M2ScheduleExample());
+
+/// 用滑块调整进度。
+@Preview(name: '用滑块调整进度', group: 'Material 2', size: .new(640, 256))
+Widget m2Progress() => const M2StartExample(child: M2ProgressExample());
+
+/// 勾选文件与按大小排序。
+@Preview(name: '勾选文件与按大小排序', group: 'Material 2', size: .new(640, 338))
+Widget m2Table() => const M2StartExample(child: M2TableExample());
+
+/// 展开项目目录。
+@Preview(name: '展开项目目录', group: 'Material 2', size: .new(640, 322))
+Widget m2Tree() => const M2StartExample(child: M2TreeExample());
+
+/// 顶栏、底栏和页面切换。
+@Preview(name: '顶栏、底栏和页面切换', group: 'Material 2', size: .new(640, 318))
+Widget m2Navigation() => const M2StartExample(child: M2NavigationExample());
+
+/// 草稿与预览。
+@Preview(name: '草稿与预览', group: 'Material 2', size: .new(640, 306))
+Widget m2Tabs() => const M2StartExample(child: M2TabsExample());
+
+/// 用菜单管理文件。
+@Preview(name: '用菜单管理文件', group: 'Material 2', size: .new(640, 384))
+Widget m2Menus() => const M2StartExample(child: M2MenusExample());
+
+/// 浮动工具栏与自定义面板。
+@Preview(name: '浮动工具栏与自定义面板', group: 'Material 2', size: .new(640, 298))
+Widget m2Toolbar() => const M2StartExample(child: M2ToolbarExample());
+
+/// 短提示与可撤销消息。
+@Preview(name: '短提示与可撤销消息', group: 'Material 2', size: .new(640, 314))
+Widget m2Feedback() => const M2StartExample(child: M2FeedbackExample());
+
+/// 从抽屉选择并确认。
+@Preview(name: '从抽屉选择并确认', group: 'Material 2', size: .new(640, 418))
+Widget m2Overlays() => const M2StartExample(child: M2OverlaysExample());
+
+/// 第一个 Windows 按钮。
+@Preview(name: '第一个 Windows 按钮', group: 'Windows', size: .new(640, 184))
+Widget winStart() => const WinStartExample();
+
+/// 切换平面和 Aero 外观。
+@Preview(name: '切换平面和 Aero 外观', group: 'Windows', size: .new(640, 258))
+Widget winAppearance() => const WinStartExample(child: WinAppearanceExample());
+
+/// 普通按钮、命令和连续操作。
+@Preview(name: '普通按钮、命令和连续操作', group: 'Windows', size: .new(640, 294))
+Widget winButtons() => const WinStartExample(child: WinButtonsExample());
+
+/// 设置分组与互斥选项。
+@Preview(name: '设置分组与互斥选项', group: 'Windows', size: .new(640, 338))
+Widget winOptions() => const WinStartExample(child: WinOptionsExample());
+
+/// 文件名、格式与质量。
+@Preview(name: '文件名、格式与质量', group: 'Windows', size: .new(640, 332))
+Widget winFields() => const WinStartExample(child: WinFieldsExample());
+
+/// 搜索建议与命令行。
+@Preview(name: '搜索建议与命令行', group: 'Windows', size: .new(640, 358))
+Widget winSearch() => const WinStartExample(child: WinSearchExample());
+
+/// 日历与时间字段。
+@Preview(name: '日历与时间字段', group: 'Windows', size: .new(640, 554))
+Widget winAppointment() =>
+    const WinStartExample(child: WinAppointmentExample());
+
+/// 色板与自定义颜色。
+@Preview(name: '色板与自定义颜色', group: 'Windows', size: .new(640, 514))
+Widget winColor() => const WinStartExample(child: WinColorExample());
+
+/// 文件菜单与右键菜单。
+@Preview(name: '文件菜单与右键菜单', group: 'Windows', size: .new(640, 366))
+Widget winMenus() => const WinStartExample(child: WinMenusExample());
+
+/// 重命名与查看属性。
+@Preview(name: '重命名与查看属性', group: 'Windows', size: .new(640, 472))
+Widget winDialogs() => const WinStartExample(child: WinDialogsExample());
+
+/// 自适应侧栏与账户信息。
+@Preview(name: '自适应侧栏与账户信息', group: 'Windows', size: .new(640, 332))
+Widget winNavigation() => const WinStartExample(child: WinNavigationExample());
+
+/// 多文档页签与文本编辑。
+@Preview(name: '多文档页签与文本编辑', group: 'Windows', size: .new(640, 372))
+Widget winDocuments() => const WinStartExample(child: WinDocumentsExample());
+
+/// 分栏浏览文件。
+@Preview(name: '分栏浏览文件', group: 'Windows', size: .new(640, 350))
+Widget winFiles() => const WinStartExample(child: WinFilesExample());
+
+/// 排序与调整列宽。
+@Preview(name: '排序与调整列宽', group: 'Windows', size: .new(640, 264))
+Widget winDetails() => const WinStartExample(child: WinDetailsExample());
+
+/// 进度与历史曲线。
+@Preview(name: '进度与历史曲线', group: 'Windows', size: .new(640, 354))
+Widget winProgress() => const WinStartExample(child: WinProgressExample());
+
+/// 在任务栏恢复便笺窗口。
+@Preview(name: '在任务栏恢复便笺窗口', group: 'Windows', size: .new(640, 436))
+Widget winWindow() => const WinStartExample(child: WinWindowExample());
+
+/// 磁贴和快捷操作。
+@Preview(name: '磁贴和快捷操作', group: 'Windows', size: .new(640, 378))
+Widget winTiles() => const WinStartExample(child: WinTilesExample());

@@ -19,11 +19,12 @@ class ResolvedStyleBuilder {
           identical(parent.inheritedBox, InheritedBox.initial) &&
           identical(parent.inheritedVars, InheritedVars.empty));
 
-  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local})
+  /// [localBox] 只来自当前节点自己的静态声明，不从父快照复制。
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local, ResolvedBox? localBox})
     : _textStyle = parent?.textStyle ?? ResolvedStyle.initialTextStyle,
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
-      _baseBox = ResolvedBox.initial,
+      _baseBox = localBox ?? ResolvedBox.initial,
       _inheritedVars = parent?.inheritedVars ?? InheritedVars.empty;
 
   /// 创建空白根。
@@ -80,10 +81,7 @@ class ResolvedStyleBuilder {
 
   /// 产出不可变快照。
   ResolvedStyle build() {
-    assert(() {
-      BenchmarkProbe.builderBuildCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.builderBuildCount > 0);
     return ResolvedStyle(
       textStyle: _textBuffer?.build() ?? _textStyle,
       local: local,

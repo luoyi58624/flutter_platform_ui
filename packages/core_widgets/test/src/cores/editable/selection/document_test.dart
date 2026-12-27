@@ -470,7 +470,7 @@ void main() {
     for (final clicks in [1, 2, 3]) {
       testWidgets('源码内 $clicks 击拖到块外再反向，滚动始终保留最初的字符或单位', (tester) async {
         final outer = SelectionController();
-        final scroll = ScrollController();
+        final scroll = ScrollDriver();
         final text = _longText();
         final editable = EditorProbe(text: text, scrollController: scroll);
         addTearDown(outer.dispose);
@@ -532,7 +532,7 @@ void main() {
 
     testWidgets('鼠标按住但尚未拖选时滚走起点，移动只落光标，下一次拖选恢复', (tester) async {
       final outer = SelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       final editable = EditorProbe(text: _longText(), scrollController: scroll);
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
@@ -731,7 +731,7 @@ void main() {
     testWidgets('可编辑正文上触摸滚动保留文档选区，长按选词接管选区', (tester) async {
       final outer = SelectionController();
       final editable = EditorProbe(text: 'alpha beta');
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
       addTearDown(scroll.dispose);
@@ -1017,7 +1017,7 @@ void main() {
       final clipboard = _mockClipboard(tester);
       final text = _longText();
       final outer = SelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       final editable = EditorProbe(text: text, scrollController: scroll);
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);

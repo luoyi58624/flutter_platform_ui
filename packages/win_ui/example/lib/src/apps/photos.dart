@@ -50,7 +50,7 @@ class _Photos extends State<PhotosApp> {
   final focus = FocusNode(debugLabel: '照片');
   final query = ValueNotifier('');
   final search = FocusNode(debugLabel: '搜索照片');
-  final scroll = ScrollController();
+  final scroll = ScrollDriver();
   GlobalKey<WinZoomViewState> viewport = GlobalKey();
   Entry? get file => instance.file;
   _Section section = .collection;

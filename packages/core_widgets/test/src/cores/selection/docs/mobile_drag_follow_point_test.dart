@@ -105,7 +105,7 @@ void main() {
 
     testWidgets('可滚动容器：自动滚动后手指回到视口中间，选区不应异常扩大', (tester) async {
       final controller = SelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(scroll.dispose);
 
       final rows = List<Widget>.generate(30, (index) {
@@ -124,7 +124,7 @@ void main() {
             style: Style(width: 240, height: 240),
             child: DocsSelection(
               controller: controller,
-              child: Scroll(controller: scroll, physics: ClampingScrollPhysics(), children: rows),
+              child: Scroll(controller: scroll, physics: .clamp, children: rows),
             ),
           ),
         ),

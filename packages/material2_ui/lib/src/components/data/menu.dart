@@ -1,4 +1,7 @@
+import 'dart:math' show min;
+
 import 'package:material2_ui/src/core.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
@@ -72,11 +75,32 @@ class const M2Menu({
   );
 
   /// 供选择器、菜单栏和弹出菜单按实例复用，不影响未包装的核心菜单。
-  static MenuStyle styleFor(BuildContext context, {MenuStyle? style, M2MenuThemeData? themeData}) {
+  static MenuStyle styleFor(BuildContext context, {MenuStyle? style, M2MenuThemeData? themeData}) =>
+      _resolve(context, style, themeData);
+
+  /// 独立菜单按实际约束收紧，右键菜单等只借用主题的入口按可用视口收紧。
+  static MenuStyle _resolve(
+    BuildContext context,
+    MenuStyle? style,
+    M2MenuThemeData? themeData, {
+    double? availableWidth,
+    List<MenuItem>? items,
+  }) {
     final vars = Div.of(context);
     final icons = M2PlatformIcons.resolve(context);
+    final check = icons?.check;
     final config = (vars.getVar<MenuStyle>(M2Menu) ?? const MenuStyle()).merge(style);
     final local = config.style?.resolveEnvironment(context);
+    final limit = availableWidth ?? MediaQuery.maybeSizeOf(context)?.width ?? double.infinity;
+    final width = min(
+      limit,
+      min(Style.resolveLength(local?.width, limit) ?? limit, Style.resolveLength(local?.maxWidth, limit) ?? limit),
+    );
+    // 常规行两边留 32，前缀占 40，勾选列占 60。先收起快捷键提示（按键仍可用），
+    // 再把方框周围的空白让给正文。紧凑行只需 32 + 32 + 32，仍放不下才隐藏前缀。
+    final em = MediaQuery.textScalerOf(context).scale(16);
+    final compact = width < 132 + 2.5 * em;
+    final narrow = width < 96 + 3 * em;
     final theme = const M2MenuThemeData(rounded: 4, elevation: 8)
         .merge(vars.getVar<M2MenuThemeData>(M2MenuThemeData))
         .merge(local?.vars?[M2MenuThemeData] as M2MenuThemeData?)
@@ -88,20 +112,22 @@ class const M2Menu({
         local?.color ??
         theme.color ??
         (custom == null
-            ? M2Contrast.readableInk(vars.textColor, background)
+            ? M2Contrast.readableInk(M2MenuInk.foreground(vars), background)
             : M2Contrast.prefersBlack(background.computeLuminance())
             ? vars.black
             : vars.white);
-    return MenuStyle(
+    final skin = MenuStyle(
       style: .new(
         // 常规宽度是下限。标题、快捷键和箭头并列时按内容扩展，最终仍受视口限制。
-        minWidth: local?.width == null ? 224 : null,
+        minWidth: local?.width == null ? min(width, 196.0) : null,
         direction: Directionality.of(context),
         padding: .symmetric(vertical: 8),
         bgColor: bg,
         color: ink,
         iconColor: ink,
-        fontWeight: .w400,
+        fontFamily: 'Roboto',
+        fontFamilyFallback: M2MenuInk.fallback(vars),
+        fontWeight: .w500,
         vars: M2MenuInk.panel(vars.currentBgColor, background, ink),
         boxShadow: M2Shadow.elevation(theme.elevation!),
         borderRadius: .circular(theme.rounded!),
@@ -109,38 +135,52 @@ class const M2Menu({
         userSelect: .none,
       ),
       // 空样式表示使用 M2MenuItem 的默认行外观，而不是基础平台的默认行。
-      itemStyle: const .new(),
+      itemStyle: narrow ? const .new(padding: .all(8)) : const .new(),
       // 固定槽宽而非缩小点击区。20 的字形在 24 槽内居中，标题从起边 56 开始。
       leadingStyle: const .new(width: 24, iconSize: 20, alignment: .center, heightFactor: 1),
       trailingStyle: const .new(width: 24, iconSize: 20, fontSize: 12, alignment: .center, heightFactor: 1),
       // 行内提示色由状态层提供。禁用时不再给 .38 的文字叠透明度。
-      shortcutStyle: const .new(fontSize: 12, lineHeight: 16 / 12, letterSpacing: .35),
-      leadingGap: 16,
-      trailingGap: 12,
+      shortcutStyle: const .new(fontSize: 12, fontWeight: .w400, lineHeight: 16 / 12, letterSpacing: .35),
+      leadingGap: compact ? 8 : 16,
+      trailingGap: compact ? 8 : 12,
       shortcutGap: 16,
       // 前缀统一对齐；快捷键和子菜单只在有内容的行占位，避免大字号时两列同时挤掉标题。
-      shortcutPolicy: .none,
+      leadingPolicy: narrow ? .hidden : .auto,
+      shortcutPolicy: width < 72 + 6 * em ? .hidden : .none,
       trailingPolicy: .none,
-      selectedIcon: icons?.check,
+      // 保留自定义预设的前缀勾选；默认样式只在行尾画一份状态标记。
+      selectedIcon: check == Icons.check ? null : check,
+      checkIndicator: check == Icons.check ? M2MenuInk.check(compact: compact) : null,
       // 预设图标自行处理 RTL。显式关闭图标时不要落回核心的文本箭头。
       submenuIcon: icons?.submenu ?? const SizedBox.shrink(),
     ).merge(config);
+    // 仅当某一条快捷键与勾选列共用一行时，才额外为该列留出 60。
+    if (config.shortcutPolicy == null &&
+        skin.shortcutPolicy != .hidden &&
+        width < 132 + 6 * em &&
+        items != null &&
+        items.any((item) => item.shortcut != null && item.showsCheck(skin))) {
+      return skin.merge(const .new(shortcutPolicy: .hidden));
+    }
+    return skin;
   }
 
   @override
   Widget build(BuildContext context) => M2Theme.withDefaults(
     context,
-    (context) => Menu(
-      items: items,
-      style: styleFor(context, style: style, themeData: themeData),
-      itemStyleBuilder: M2MenuItem.styleFor,
-      itemBuilder: M2MenuItem.decorate,
-      backIcon: M2PlatformIcons.resolve(context)?.back,
-      hoverIntent: hoverIntent,
-      onClose: onClose,
-      viewportPadding: viewportPadding,
-      autofocus: autofocus,
-      onUnhandledKey: onUnhandledKey,
+    (_) => LayoutBuilder(
+      builder: (context, box) => Menu(
+        items: items,
+        style: _resolve(context, style, themeData, availableWidth: box.maxWidth, items: items),
+        itemStyleBuilder: M2MenuItem.styleFor,
+        itemBuilder: M2MenuItem.decorate,
+        backIcon: M2PlatformIcons.resolve(context)?.back,
+        hoverIntent: hoverIntent,
+        onClose: onClose,
+        viewportPadding: viewportPadding,
+        autofocus: autofocus,
+        onUnhandledKey: onUnhandledKey,
+      ),
     ),
   );
 }

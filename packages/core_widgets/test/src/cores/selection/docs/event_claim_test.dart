@@ -237,7 +237,7 @@ void main() {
 
               controller: controller,
               child: Scroll(
-                physics: NeverScrollableScrollPhysics(),
+                physics: .locked,
                 children: const [
                   Div(key: textKey, style: Style(width: 260, height: 60, fontSize: 18), child: 'alpha beta gamma'),
                 ],

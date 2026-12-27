@@ -103,7 +103,7 @@ void main() {
 
     testWidgets('viewport 滚动后端点使用新几何', (tester) async {
       final controller = SelectionController();
-      final scrollController = ScrollController();
+      final scrollController = ScrollDriver();
       addTearDown(controller.dispose);
       addTearDown(scrollController.dispose);
       await tester.pumpWidget(
@@ -158,7 +158,7 @@ void main() {
 
     testWidgets('拖选中滚动持续扩展到新进入视口的文字', (tester) async {
       const tickCount = 8;
-      final controller = ScrollController();
+      final controller = ScrollDriver();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
@@ -201,7 +201,7 @@ void main() {
     });
 
     testWidgets('连续文本拖选建立选区且不误触自动滚动', semanticsEnabled: false, (tester) async {
-      final controller = ScrollController();
+      final controller = ScrollDriver();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(

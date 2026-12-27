@@ -7,8 +7,8 @@ class const _Performance({required final _TaskState owner}) extends StatefulWidg
 }
 
 class _PerformanceState extends State<_Performance> {
-  final _list = ScrollController();
-  final _body = ScrollController();
+  final _list = ScrollDriver();
+  final _body = ScrollDriver();
   final _focus = FocusNode(debugLabel: '性能设备列表');
   _TaskState get owner => widget.owner;
   TaskMonitor get monitor => owner.monitor;
@@ -29,8 +29,8 @@ class _PerformanceState extends State<_Performance> {
   void _select(Resource next) {
     owner.update(() => owner.resource = next);
     _focus.requestFocus();
-    if (_body.hasClients) _body.jumpTo(0);
-    if (!_list.hasClients) return;
+    if (_body.attached) _body.jumpTo(0);
+    if (!_list.attached) return;
     final p = _list.position;
     final start = next.index * _itemHeight;
     final end = start + _itemHeight;
@@ -183,14 +183,15 @@ class _PerformanceState extends State<_Performance> {
     width: width,
     child: WinScrollFrame(
       verticalStep: _itemHeight,
-      child: Scroll.sliver(
+      child: Scroll.virtual(
         controller: _list,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(6, 9, 9, 8),
-            sliver: SliverList.builder(
+        segments: [
+          VirtualPadding(
+            padding: const .fromLTRB(6, 9, 9, 8),
+            child: VirtualList.builder(
+              itemExtent: _itemHeight,
               itemCount: Resource.values.length,
-              itemBuilder: (_, i) => SizedBox(height: _itemHeight, child: _item(Resource.values[i])),
+              itemBuilder: (_, i) => _item(Resource.values[i]),
             ),
           ),
         ],

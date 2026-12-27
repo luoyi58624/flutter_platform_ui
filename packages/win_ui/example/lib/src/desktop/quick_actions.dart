@@ -132,7 +132,7 @@ class _ActionsState extends State<DesktopQuickActions> {
   DesktopPreferences get prefs => session.prefs;
   Color get ink => prefs.shellInk;
   Color get link => prefs.useDarkShell ? Color.lerp(prefs.accent, const Color(0xffffffff), .56)! : prefs.accent;
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   final _viewport = GlobalKey();
   final _focus = FocusNode(debugLabel: '编辑快速操作');
   List<QuickAction>? _draft;
@@ -177,7 +177,7 @@ class _ActionsState extends State<DesktopQuickActions> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !editing || target != _selected) return;
       _focus.requestFocus();
-      if (target == null || !_scroll.hasClients) return;
+      if (target == null || !_scroll.attached) return;
       final top = items.indexOf(target) ~/ _columns * _row;
       final p = _scroll.position;
       final end = top + _row - 4 - p.viewportDimension;
@@ -241,7 +241,7 @@ class _ActionsState extends State<DesktopQuickActions> {
 
   void _dragScroll(Offset global) {
     final view = _viewport.currentContext?.findRenderObject();
-    if (!_scroll.hasClients || view is! RenderBox || !view.hasSize) return;
+    if (!_scroll.attached || view is! RenderBox || !view.hasSize) return;
     final position = _scroll.position;
     if (position.maxScrollExtent == 0) return;
     final point = view.globalToLocal(global);

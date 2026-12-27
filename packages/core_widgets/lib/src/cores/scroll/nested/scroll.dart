@@ -49,6 +49,6 @@ class _NestedScrollScope extends InheritedWidget {
   bool updateShouldNotify(_NestedScrollScope oldWidget) => !identical(node, oldWidget.node);
 }
 
-/// 读取 [context] 上方最近的协作节点，不建立依赖；滚动位置在拖动开始时调用。
+/// 只在宿主构建时订阅最近的协作节点；重新挂载和语义更新期间不访问元素树。
 NestedScrollNode? nestedScrollNodeOf(BuildContext context) =>
-    context.getInheritedWidgetOfExactType<_NestedScrollScope>()?.node;
+    context.dependOnInheritedWidgetOfExactType<_NestedScrollScope>()?.node;

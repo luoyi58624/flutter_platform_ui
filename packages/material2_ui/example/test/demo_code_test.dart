@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:m2_example/src/widgets/demo_code.dart';
-import 'package:material2_ui/material2_ui.dart' show M2IconButton, M2Button;
+import 'package:material2_ui/material2_ui.dart' show ScrollScope, M2IconButton, M2Button;
 
 import 'support/evidence.dart';
 
@@ -24,6 +24,7 @@ class _Files extends CachingAssetBundle {
 }
 
 void main() {
+  Evidence.enableShadows();
   setUpAll(Evidence.loadFonts);
   Finder toggle(String path) => find.byKey(ValueKey('code-toggle:$path'));
   final panel = find.byType(SelectableRegion);
@@ -38,7 +39,7 @@ void main() {
       ],
       for (final id in ['button', 'input', 'switch', 'popup_menu']) 'lib/src/previews/$id.dart',
     ];
-    expect(paths.toSet(), hasLength(38));
+    expect(paths.toSet(), hasLength(40));
     for (final path in paths) {
       final source = await DemoSource.load(files, path);
       expect(source, contains("import 'package:material2_ui/material2_ui.dart';"), reason: path);
@@ -59,10 +60,11 @@ void main() {
     final key = await Evidence.mount(
       tester,
       DefaultAssetBundle(bundle: files, child: const GalleryApp()),
-      const Size(1280, 880),
+      const .new(1280, 920),
     );
     expect(find.byType(DemoCode), findsNWidgets(4));
     expect(files.reads, isEmpty);
+    await Evidence.save(tester, key, 'm2-code-home');
     await tester.tap(find.byKey(const Key('save')));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
@@ -88,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
     for (final name in ['switch', 'popup_menu']) {
       final handle = toggle('lib/src/previews/$name.dart');
-      await tester.ensureVisible(handle);
+      await ScrollScope.reveal(tester.element(handle));
       await tester.pumpAndSettle();
       await tester.tap(handle);
       await tester.pumpAndSettle();
@@ -132,10 +134,11 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(panel, findsNothing);
     final second = toggle('lib/src/examples/button_variants.dart');
-    await tester.ensureVisible(second);
+    await ScrollScope.reveal(tester.element(second));
     await tester.pumpAndSettle();
     await tester.tap(second);
     await tester.pumpAndSettle();
+    await Evidence.save(tester, key, 'm2-code-two-demos');
     await tester.tap(copy);
     await tester.pumpAndSettle();
     expect(clipboard, contains('class _Variants'));
@@ -166,15 +169,20 @@ void main() {
     }
 
     check(false);
-    final focused = find.descendant(
-      of: handle,
-      matching: find.byElementPredicate((e) => e == FocusManager.instance.primaryFocus?.context),
-    );
-    for (var i = 0; i < 24 && focused.evaluate().isEmpty; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
+    Future<void> tabTo(Finder target, int maxTabs) async {
+      final focused = find.descendant(
+        of: target,
+        matching: find.byElementPredicate((e) => e == FocusManager.instance.primaryFocus?.context),
+      );
+      for (var i = 0; i < maxTabs && focused.evaluate().isEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(focused, findsOneWidget);
     }
-    expect(focused, findsOneWidget);
+
+    // 从返回按钮经过四行开关到源码。焦点不能跳回侧栏或停在禁用项。
+    await tabTo(handle, 5);
     for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
       await tester.sendKeyEvent(key);
       await tester.pumpAndSettle();
@@ -184,6 +192,13 @@ void main() {
       check(false);
     }
     expect(files.reads.where((name) => name == entry.path), hasLength(1));
+    const states = 'lib/src/examples/switch_states.dart';
+    await tabTo(toggle(states), 3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('switch_states.dart'), findsOneWidget);
+    expect(find.text('switch.dart'), findsNothing);
+    expect(files.reads.where((name) => name == states), hasLength(1));
   });
 
   testWidgets('窄屏暗色 RTL 放大字号，代码保持 LTR，可关闭换行，读取失败可重试', (tester) async {
@@ -199,14 +214,14 @@ void main() {
       scale: 1.65,
     );
     final handle = toggle(entry.path);
-    await tester.ensureVisible(handle);
+    await ScrollScope.reveal(tester.element(handle));
     await tester.pumpAndSettle();
     await tester.tap(handle);
     await tester.pumpAndSettle();
     final retry = find.byWidgetPredicate((w) => w is M2Button && w.child == '加载失败，重新加载');
     expect(files.reads, isNotEmpty);
     files.fail = false;
-    await tester.ensureVisible(retry);
+    await ScrollScope.reveal(tester.element(retry));
     await tester.pumpAndSettle();
     await tester.tap(retry);
     await tester.pumpAndSettle();

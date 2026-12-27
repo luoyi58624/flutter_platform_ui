@@ -47,7 +47,7 @@ void main() {
   ]) {
     testWidgets('列表内点击节点不提升外层起拖优先级，内层拖动轴=$axis 阈值=$threshold', (tester) async {
       final childWins = axis == Axis.vertical && threshold == null;
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(scroll.dispose);
       var taps = 0, inner = 0, outer = 0;
       await tester.pumpWidget(

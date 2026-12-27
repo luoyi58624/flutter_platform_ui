@@ -19,7 +19,7 @@ void main() {
         child: Center(
           child: SizedBox(
             width: width,
-            child: SingleChildScrollView(child: child),
+            child: Scroll.single(child: child),
           ),
         ),
       ),
@@ -27,7 +27,7 @@ void main() {
   );
   Finder label(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
   Future<void> press(WidgetTester tester, Finder f) async {
-    await tester.ensureVisible(f);
+    await ScrollScope.reveal(tester.element(f));
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getCenter(f));
     await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     final search = find.byWidgetPredicate((w) => w is M2Input && w.placeholder == '搜索城市');
     final state = tester.state<SelectState<String>>(find.byType(M2Select<String>).last);
-    await tester.ensureVisible(search);
+    await ScrollScope.reveal(tester.element(search));
     await tester.pumpAndSettle();
     for (final query in ['青', '不存在']) {
       await tester.tap(search);
@@ -161,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(label('请输入有效邮箱'), findsNothing);
     final search = input('搜索城市');
-    await tester.ensureVisible(search);
+    await ScrollScope.reveal(tester.element(search));
     await tester.pumpAndSettle();
     await tester.tap(search);
     await tester.pumpAndSettle();

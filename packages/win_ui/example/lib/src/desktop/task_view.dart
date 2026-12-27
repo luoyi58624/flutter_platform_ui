@@ -18,8 +18,8 @@ class DesktopTaskView extends StatefulWidget {
 
 class _TaskViewState extends State<DesktopTaskView> {
   final _focus = FocusNode(debugLabel: '任务视图');
-  final _scroll = ScrollController();
-  final _strip = ScrollController();
+  final _scroll = ScrollDriver();
+  final _strip = ScrollDriver();
   final _anchors = <WinWorkspace, GlobalKey>{};
   Timer? _hover;
   late DesktopSession session;
@@ -47,11 +47,11 @@ class _TaskViewState extends State<DesktopTaskView> {
       _selected = null;
     });
     _focus.requestFocus();
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.attached) _scroll.jumpTo(0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final anchor = _anchors[desktop]?.currentContext;
-      if (anchor != null) Scrollable.ensureVisible(anchor, alignment: .45);
+      if (anchor != null) ScrollScope.reveal(anchor, alignment: .45);
     });
   }
 
@@ -127,7 +127,7 @@ class _TaskViewState extends State<DesktopTaskView> {
   void _select(List<WinWindow> windows, int index) {
     final next = index.clamp(0, windows.length - 1);
     setState(() => _selected = windows[next]);
-    if (!_scroll.hasClients) return;
+    if (!_scroll.attached) return;
     final pos = _scroll.position;
     final top = next ~/ _columns * _stride;
     final bottom = top + _stride - 18;
@@ -369,12 +369,12 @@ class _TaskViewState extends State<DesktopTaskView> {
           Expanded(
             child: windows.isEmpty
                 ? const Center(child: Text('没有打开的窗口'))
-                : Scroll.sliver(
+                : Scroll.virtual(
                     controller: _scroll,
-                    slivers: [
-                      SliverPadding(
+                    segments: [
+                      VirtualPadding(
                         padding: const .only(bottom: 18),
-                        sliver: SliverGrid.builder(
+                        child: VirtualGrid.builder(
                           crossAxisCount: _columns,
                           mainAxisSpacing: 18,
                           crossAxisSpacing: 18,

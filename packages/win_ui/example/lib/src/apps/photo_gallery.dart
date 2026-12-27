@@ -33,7 +33,7 @@ extension _Gallery on _Photos {
       section = next;
       folder = null;
     });
-    if (scroll.hasClients) scroll.jumpTo(0);
+    if (scroll.attached) scroll.jumpTo(0);
     focus.requestFocus();
   }
 
@@ -256,29 +256,27 @@ extension _Gallery on _Photos {
                     ),
                   ),
                 )
-              : Scroll.sliver(
+              : Scroll.virtual(
                   key: PageStorageKey((instance.pid, section, folder?.id, searching)),
                   controller: scroll,
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(inset, 21, inset, 15),
-                        child: Wrap(
-                          spacing: 14,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(label, style: .new(fontSize: 26, fontWeight: .w400)),
-                            Text(
-                              grouping ? '${groups.length} 个文件夹' : '${items.length} 张',
-                              style: .new(fontSize: 14, color: muted),
-                            ),
-                          ],
-                        ),
+                  segments: [
+                    Padding(
+                      padding: .fromLTRB(inset, 21, inset, 15),
+                      child: Wrap(
+                        spacing: 14,
+                        crossAxisAlignment: .center,
+                        children: [
+                          Text(label, style: .new(fontSize: 26, fontWeight: .w400)),
+                          Text(
+                            grouping ? '${groups.length} 个文件夹' : '${items.length} 张',
+                            style: .new(fontSize: 14, color: muted),
+                          ),
+                        ],
                       ),
                     ),
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(inset, 0, inset, 18),
-                      sliver: SliverGrid.builder(
+                    VirtualPadding(
+                      padding: .fromLTRB(inset, 0, inset, 18),
+                      child: VirtualGrid.builder(
                         crossAxisCount: columns,
                         mainAxisSpacing: 4,
                         crossAxisSpacing: 4,

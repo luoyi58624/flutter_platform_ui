@@ -9,7 +9,7 @@ void main() {
   final editor = find.byType(Editable);
 
   Future<void> tap(WidgetTester tester, String text) async {
-    await tester.ensureVisible(label(text));
+    await ScrollScope.reveal(tester.element(label(text)));
     await tester.tap(label(text));
     await tester.pumpAndSettle();
   }

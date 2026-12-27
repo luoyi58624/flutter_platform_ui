@@ -8,11 +8,11 @@
 
 | 阶段 | 代码 | 输入输出 |
 | --- | --- | --- |
-| 1. 收集 | [DivElement](../element/element.dart)、[Div](../div.dart)、[StyleVariants](../../../styles/style/variants.dart) | 声明、逻辑父级、受控位、环境和交互事实。`_flushInputs` 先完成一次提交，再通知读者。 |
-| 2. 目标 | `_reresolve` → [StyleSpec.resolve](../../style/spec.dart) → [ResolvedStyleBuilder](../../style/builder.dart) | 与独立入口共用同一份级联。只读父级的 committed，不读取父级的动画终点。 |
+| 1. 收集 | [DivElement](../element/element.dart)、[Div](../div.dart) → [绑定](../render/binding.dart) / [交互反馈](../render/input.dart) | 声明、逻辑父级、受控位、环境和交互事实。`_flushInputs` 先完成一次提交，再通知读者。 |
+| 2. 目标 | [`_reresolve`](../render/timeline.dart) → [StyleEngin.evaluate](../../style/engin.dart) → [ResolvedStyleBuilder](../../style/builder.dart) | 直接用已采集的状态，与独立入口共用同一份级联，不创建第二个状态持有者。只读父级的 committed，不读取父级的动画终点。 |
 | 3. 当前帧 | `_syncKeyframes`、[CascadeTick.tick](cascade/tick.dart) | 先叠加关键帧，再对需要的属性过渡。无时间输入时直接使用目标。 |
-| 4. 提交 | `_commitResolved` → [DamageRouter.route](damage.dart) | 在这里汇合手工 `applyStyle`、静态目标和动画。已有可信差异则复用，否则用 `CascadeTick.diff` 比较。 |
-| 5. 时间推进 | `_onAnimTick` / `_onKeyframeTick` → `CascadeTick.writeFieldsFromAnimation` | 只按采样差异提交，不再解析 Style。 |
+| 4. 提交 | [`_commitResolved`](../render/div.dart) → [DamageRouter.route](damage.dart) | 在这里汇合手工 `applyStyle`、静态目标和动画。已有可信差异则复用，否则用 `CascadeTick.diff` 比较。 |
+| 5. 时间推进 | `_onAnimTick` / `_onKeyframeTick` → [`_commitSample`](../render/timeline.dart) | 只按采样差异提交，不再解析 Style。 |
 | 6. 使用值 | [RenderDiv.performLayout](../render/div.dart) | 用真实约束和内容算盒子。`'auto'` 不是引擎提前猜出的像素值。 |
 
 ## Cascade precedence
@@ -47,7 +47,7 @@
 
 ## Damage and inheritance
 
-1. `fieldSpecs` binds declaration read, resolved read, builder write and interpolation to inheritance, discreteness, layout and paint flags. `DamageRouter` intersects the change mask with layout and paint masks independently. Transform, transform origin, clip path and clip behavior also invalidate semantics and overflow hit bounds. The render host handles compositing, cursor, clipper listeners and content-specific updates.
+1. [TransitionField](../../../styles/style/transition.dart) 标明继承、布局和绘制；[FieldSpecs](../../style/field_spec.dart) 给每个字段提供声明读取、快照读写和插值。`DamageRouter` 分别检查布局与绘制位图。变换、变换原点和裁剪变化还会重算语义与溢出命中边界。合成、光标、裁剪监听和内容刷新由渲染宿主处理。
 2. [DamageRouter](damage.dart) combines the parent snapshot, changed inherited fields, variables and theme samples into one [InheritedDelta](inheritance/inheritable_node.dart). [SubtreeWalker.walkWithState](inheritance/subtree_walker.dart) visits the nearest inherited descendants, including logical edges across trees.
 3. `reresolveFromInheritance` stores the new parent **before** removing masked fields. A blocked field can stop there without losing the value to restore later. Fixed snapshots stop upstream changes completely.
 4. A variable-only delta with no variant variables patches the variable group. A mixed delta uses at most one complete target calculation per direct child. Forward only what actually changed. No global mask or frame-level deduplication suppresses reentrant changes.

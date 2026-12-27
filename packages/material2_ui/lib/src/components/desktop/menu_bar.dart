@@ -51,6 +51,7 @@ class M2MenuBar extends MenuBar {
           backdrop: surface,
           fill: fill,
           foreground: bar?.color ?? vars.currentColor,
+          menu: true,
           adjustForeground: bar?.color == null,
           accent: item.expanded ? vars.primary : null,
         ).style

@@ -31,10 +31,9 @@ void main() {
       (.textOverflow, 1, 1, false),
     ]) {
       test('${field.name} 的布局、绘制和继承相互独立', () {
-        final spec = FieldSpecs.of(field);
-        expect(spec.affectsLayout, layouts != 0);
-        expect(spec.affectsPaint, paints != 0);
-        expect(spec.isInherited, inherited);
+        expect(field.affectsLayout, layouts != 0);
+        expect(field.affectsPaint, paints != 0);
+        expect(field.isInherited, inherited);
         final host = _DamageHost();
         addTearDown(host.dispose);
         host.layouts = host.paints = 0;

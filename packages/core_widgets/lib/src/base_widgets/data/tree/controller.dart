@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:core_widgets/cores.dart' show ScrollDriver;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart';
 
@@ -30,10 +31,10 @@ class TreeController extends ChangeNotifier {
   ({_Projection rows, _TreeEntry branch})? _patch;
 
   /// 横向滚动控制器，由本控制器创建和释放。
-  final horizontalController = ScrollController();
+  final horizontalController = ScrollDriver();
 
   /// 纵向滚动控制器，由本控制器创建和释放。
-  final verticalController = ScrollController();
+  final verticalController = ScrollDriver();
 
   /// 整棵树共用的键盘焦点，由调用方释放；省略时由视图管理内部焦点。
   FocusNode? get focusNode => _focusNode;

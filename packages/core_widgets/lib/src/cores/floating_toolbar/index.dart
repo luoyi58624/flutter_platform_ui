@@ -220,11 +220,11 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
       return panel(
         Div(
           style: const Style(height: _row),
-          child: Scroll.sliver(
+          child: Scroll.virtual(
             primary: false,
             scrollDirection: .horizontal,
-            slivers: [
-              SliverList(children: [for (final item in items) action(item)]),
+            segments: [
+              VirtualList(children: [for (final item in items) action(item)]),
             ],
           ),
         ),

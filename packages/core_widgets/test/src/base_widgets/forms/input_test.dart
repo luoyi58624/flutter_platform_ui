@@ -240,7 +240,7 @@ void main() {
   });
 
   testWidgets('多行按行数增高，达到上限后纵向滚动，回车不提交', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     final submitted = <String>[];
     await show(

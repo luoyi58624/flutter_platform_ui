@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show SelectOption;
-import 'package:core_widgets/cores.dart' show Div, Scroll, SliverGrid, SliverList, Text;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver, VirtualGrid, VirtualList, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/services.dart';
@@ -63,7 +63,7 @@ class WinGridView<T extends Object> extends WinListBox<T> {
 }
 
 class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
-  final _scroll = ScrollController(keepScrollOffset: false);
+  final _scroll = ScrollDriver(keepOffset: false);
   FocusNode? _local;
   FocusNode get _focus => widget.focusNode ?? (_local ??= FocusNode());
   bool get _enabled => widget.onChanged != null;
@@ -133,7 +133,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   }
 
   void _reveal() {
-    if (_cursor < 0 || !_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
+    if (_cursor < 0 || !_scroll.attached || !_scroll.position.hasDimensions) return;
     final p = _scroll.position;
     final top = (_cursor ~/ _columns) * _height;
     final bottom = top + _height - p.viewportDimension;
@@ -215,7 +215,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
       return .handled;
     }
     final last = _items.length - 1;
-    final rows = _scroll.hasClients ? math.max(1, (_scroll.position.viewportDimension / _height).floor() - 1) : 1;
+    final rows = _scroll.attached ? math.max(1, (_scroll.position.viewportDimension / _height).floor() - 1) : 1;
     final page = _columns * rows;
     if (widget is WinGridView<T> && (key == .arrowRight || key == .arrowLeft)) {
       final forward = (key == .arrowRight) != (Directionality.of(context) == .rtl);
@@ -344,11 +344,11 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         _columns = columns;
         if (_cursor >= 0) _afterLayout();
       }
-      return Scroll.sliver(
+      return Scroll.virtual(
         controller: _scroll,
         semanticChildCount: _items.length,
-        slivers: [
-          SliverGrid.builder(
+        segments: [
+          VirtualGrid.builder(
             itemCount: _items.length,
             crossAxisCount: columns,
             mainAxisExtent: _height,
@@ -394,13 +394,13 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
           verticalStep: _height,
           child: widget is WinGridView<T>
               ? _grid(widget as WinGridView<T>, s)
-              : Scroll.sliver(
+              : Scroll.virtual(
                   controller: _scroll,
                   semanticChildCount: _items.length,
-                  slivers: [
-                    SliverList.builder(
+                  segments: [
+                    VirtualList.builder(
                       itemCount: _items.length,
-                      stretch: true,
+                      itemExtent: _height,
                       addAutomaticKeepAlives: false,
                       itemBuilder: (context, i) => _row(i, s),
                     ),

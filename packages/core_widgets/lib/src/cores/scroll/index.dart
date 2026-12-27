@@ -8,8 +8,9 @@ export 'scrollbar/android.dart' show AndroidScrollbar;
 export 'scrollbar/ios.dart' show IosScrollbar;
 export 'scrollbar/desktop.dart' show DesktopScrollbar;
 
-export 'internal/two_axis_scroll.dart' show TwoAxisScroll, TwoAxisScrollbar;
-export 'position.dart' show ScrollHostPosition;
+export 'internal/two_axis_scroll.dart' show TwoAxisScroll, TwoAxisScrollbar, TwoAxisViewportBuilder;
+export 'position.dart' show ScrollDriver, ScrollHostPosition, ScrollMotion, ScrollMode, ScrollScope, ScrollObserver;
+export 'viewport.dart' show VirtualPaintOrder, VirtualPadding;
 
 export 'nested/chain.dart' show NestedScrollParent;
 export 'nested/delta_source.dart' show ScrollDeltaSource;
@@ -19,6 +20,6 @@ export 'refresh/refresher.dart' show Refresher, RefresherBuilder, RefreshSnapsho
 export 'refresh/android.dart' show AndroidRefresher;
 export 'refresh/ios.dart' show IosRefresher;
 
-export 'sliver/grid.dart' show SliverGrid;
-export 'sliver/list.dart' show SliverList, SliverRecyclerController;
-export 'sliver/masonry.dart' show SliverMasonry;
+export 'virtual/grid.dart' show VirtualGrid;
+export 'virtual/list.dart' show VirtualList, VirtualListController;
+export 'virtual/masonry.dart' show VirtualMasonry;

@@ -25,17 +25,6 @@ RenderDiv({
   bool selected = false,
 })
 
-void updateWidgetConfiguration({
-  required RenderDiv? styleParent,
-  required Style? style,
-  required Event? event,
-  required Semantics? semantics,
-  required bool disabled,
-  required bool selected,
-  required int environmentStates,
-  required ThemeModeData? themeSwitch,
-})
-
 void setFocusSemantics({
   required bool includeSemantics,
   required bool focusable,
@@ -55,7 +44,7 @@ void setFocus(
 
 | 声明 | 说明 |
 | --- | --- |
-| `RenderDiv(…)` | 创建供**自定义 RenderObject 宿主**直接持有的节点（render 层正门）。 |
+| `RenderDiv(…)` | 组合模式：调用方提供原始声明，节点在挂载后自动处理继承、交互与动画。 只想画一份现成结果时使用 `RenderDiv.resolved`。 |
 | `RenderDiv.resolved(ResolvedStyle value, {Semantics? semantics, Object? child})` | 独立渲染宿主。构造后立即可读 `committedResolvedStyle`，后续只接收 `applyStyle`。 不查找样式父级，不解析声明，不接入事件或动画。调用方负责提供每一帧的样式和环境变化。 `child` 可传字符串、纯文本混排等自绘载荷；Widget 和 WidgetSpan 请交给 Div。 手动管理的 RenderBox 子树使用 `add` 与 `remove`，不能当作内容载荷传入。 |
 | `FocusNode? get eventFocusNode` | 获取当前节点实际持有的焦点。菜单可据此恢复焦点，无需访问内部事件宿主。 |
 | `EventFocusTarget? get eventFocus` | **内部协作** · 用于处理事件焦点操作的内部目标。 |
@@ -89,13 +78,8 @@ void setFocus(
 | `set semantics(Semantics? value)` | 语义配置推送，变更标 semantics 脏。 |
 | `set disabled(bool value)` | 同步禁用状态，同时结束子树输入并刷新禁用样式。 |
 | `void applyStyle(ResolvedStyle value)` | 提交已决定的当前帧。差异由渲染对象计算，离树时也能更新；不会自动插值。 输入模式在构造时确定，混用声明与快照或向已销毁的节点写值会抛出 `StateError`。 |
-| `void setStyleParent(RenderDiv? value)` | **内部协作** · 绑定逻辑样式祖先；仅跨渲染树的节点登记额外继承关系。 |
-| `void bindElementHost(RenderElementHost host)` | **内部协作** · 绑定所属 Element，创建渲染对象时调用一次。 |
-| `void refreshTickerMode({bool active = true})` | **内部协作** · 换父后重新寻找环境，摘树期间立即静音现有时钟。 |
 | `bool debugValidateChild(RenderObject child)` | 调试模式下检查子节点类型。 |
-| `void syncDecorationPixelRatio(double? ratio)` | **内部协作** · 仅更新盒装饰的单位换算，不触发样式级联或布局。 |
 | `void updateContent(Object? payload)` | 更新独立内容载荷，结构切换前由 Element 撤下旧子树。 |
-| `updateWidgetConfiguration(…)` | **内部协作** · 更新 Widget 的声明，在受控状态或环境状态变化时以完整配置计算过渡终点。 `environmentStates` 是 Element 按样式变体从主题与断点作用域读取的状态位；`themeSwitch` 非空 表示所在主题作用域正在切换明暗，本帧的样式变化统一使用它的过渡参数。 |
 | `KeyEventDetails? dispatchKeyEvent(KeyEvent event)` | 从 Element 层转发聚焦节点收到的键盘事件。 |
 | `void rememberFocusEventPosition(Offset globalPosition, Offset localPosition)` | Element 层请求点击聚焦前写入本次 pointer 全局坐标。 |
 | `Offset eventLocalPositionFromGlobal(Offset globalPosition)` | Event 使用内容盒坐标作为 localPosition，和样式声明的 width/height 对齐。 |
@@ -103,7 +87,6 @@ void setFocus(
 | `void setHover(bool v)` | 设置 hover 状态。 |
 | `void setTap(bool v)` | 设置 tap 按压状态。 |
 | `void setDark(bool v)` | 设置自身明暗状态，供直接持有节点的宿主使用；`Div` 由主题作用域驱动。 |
-| `void syncEnvironmentStates(int states)` | **内部协作** · 写入从主题与断点作用域读取的状态位，只有声明了对应变体才重新级联。 挂载前只记录状态位，首次级联在 attach 时完成。 |
 | `setFocus(…)` | 设置自身主焦点状态。由 Element 层 FocusNode listener 驱动。 `focusVisible`：本次聚焦是否为"应显示焦点指示"的形态（CSS `:focus-visible`）——Element 按所属 View 的导航输入状态同步；输入方式 改变时可在同一持焦节点上更新，失焦随 focus 位一起清零。 |
 | `void setFocusWithin(bool v)` | 自身拥有主焦点时必然也在焦点路径上。 |
 | `void visitInheritableChildren(void Function(InheritableNode child) visitor)` | 遍历参与样式继承的子节点。 |

@@ -12,6 +12,9 @@ class Table extends StatefulWidget {
     this.icons,
     this.unsortedIcon,
     this.labels,
+    this.checkboxBuilder,
+    this.expandButtonBuilder,
+    this.sortHeaderBuilder,
     this.style = const TableStyle(),
     this.event = const TableEvent(),
     this.immediateTap = false,
@@ -32,6 +35,15 @@ class Table extends StatefulWidget {
   /// 内置控件的读屏文案；选择和展开动作后会附加从 1 开始的展示行号。
   final ({String selectAll, String select, String details, String ascending, String descending})? labels;
 
+  /// 用品牌复选框呈现全选和行选择。沿用传入的受控值、事件、禁用状态与读屏名称。
+  final Widget Function(Checkbox checkbox)? checkboxBuilder;
+
+  /// 用品牌按钮呈现展开动作。传入的按钮已带有方向图标、展开状态和点击事件。
+  final Widget Function(Button button)? expandButtonBuilder;
+
+  /// 装饰可排序的表头，保留整格的排序、拖拽和键盘交互。
+  final Widget Function(Div header)? sortHeaderBuilder;
+
   /// 用户交互事件；程序直接调用 controller 不触发这些回调。
   final TableEvent event;
 
@@ -51,8 +63,8 @@ typedef _GroupSpan = ({int start, int end, TableColumn? column});
 
 class _TableViewState extends State<Table> {
   final _TableGrid _grid = _TableGrid();
-  final ScrollController _vertical = ScrollController();
-  final ScrollController _horizontal = ScrollController();
+  final ScrollDriver _vertical = .new();
+  final ScrollDriver _horizontal = .new();
 
   // ── 列：显示顺序为左固定、中间、右固定 ──
   List<_TableColumnPlan>? _plansSource;
@@ -529,7 +541,7 @@ class _TableViewState extends State<Table> {
     if (topLevel >= 0 && _reorder?.sourceTopLevel == topLevel) cellStyle = style.draggingHeaderCell.merge(cellStyle);
 
     void toggleSort() => _toggleSort(plan);
-    final defaultCell = column.sort
+    final cellView = column.sort
         ? Div(
             style: reorderEvent == null ? cellStyle.copyWith(cursor: SystemMouseCursors.click) : cellStyle,
             event: _tableCellEvent(toggleSort, stopRowTap: false).merge(reorderEvent),
@@ -549,6 +561,7 @@ class _TableViewState extends State<Table> {
             child: _sortableContent(style, child, plan.headerAlign, ascending),
           )
         : Div(style: cellStyle, event: reorderEvent, child: child);
+    final defaultCell = column.sort ? widget.sortHeaderBuilder?.call(cellView) ?? cellView : cellView;
     final builder = controller.headerCellBuilder;
     Widget cell = builder == null
         ? defaultCell

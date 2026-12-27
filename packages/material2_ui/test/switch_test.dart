@@ -29,7 +29,7 @@ void main() {
     expect(wave, findsNothing);
   });
 
-  testWidgets('RTL 与 LTR 的滑块在紧凑轨道两端同心移动，点击热区仍为 48', (tester) async {
+  testWidgets('原版开关的 34 是静止可见宽度：圆心对齐 24×14 轨道两端，点击热区仍为 48', (tester) async {
     for (final direction in TextDirection.values) {
       final model = ValueNotifier(false);
       await tester.pumpWidget(
@@ -44,15 +44,18 @@ void main() {
       final start = tester.getCenter(getThumb());
       final sign = direction == .ltr ? 1.0 : -1.0;
       final track = find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius != null && w.style?.width == null);
-      expect(tester.getRect(track), Rect.fromCenter(center: center, width: 28, height: 14));
+      final rail = Rect.fromCenter(center: center, width: 24, height: 14);
+      expect(tester.getRect(track), rail);
       expect(tester.getSize(getThumb()), const Size.square(20));
-      expect(start, center - Offset(sign * 7, 0));
+      expect(start, center - .new(sign * 12, 0));
+      expect(rail.expandToInclude(tester.getRect(getThumb())).width, 34);
       // 轨道及按压圆以外仍是热区。
       await tester.tapAt(center + const Offset(22, 22));
       await tester.pumpAndSettle();
       final end = tester.getCenter(getThumb());
-      expect(end, center + Offset(sign * 7, 0));
-      expect(tester.getRect(track), Rect.fromCenter(center: center, width: 28, height: 14));
+      expect(end, center + .new(sign * 12, 0));
+      expect(tester.getRect(track), rail);
+      expect(rail.expandToInclude(tester.getRect(getThumb())).width, 34);
       expect(model.value, isTrue);
       await tester.pumpWidget(SizedBox());
       model.dispose();
@@ -94,7 +97,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
     expect(find.byType(LoadingWidget), findsNothing);
-    expect(tester.getCenter(getThumb()).dx, start.dx + 14);
+    expect(tester.getCenter(getThumb()).dx, start.dx + 24);
   });
 
   testWidgets('表单初值、回写和重置复用基础模型，局部轨道主题保留状态样式', (tester) async {
@@ -144,7 +147,7 @@ void main() {
 
   for (final direction in TextDirection.values) {
     testWidgets('主题滑块过宽时保留圆形反馈和真实行程 $direction', (tester) async {
-      for (final (width, side, travel) in [(48.0, 20.0, 14.0), (20.0, 16.0, 4.0)]) {
+      for (final (width, side, travel) in [(48.0, 20.0, 24.0), (20.0, 16.0, 4.0)]) {
         final changes = <bool>[];
         await tester.pumpWidget(
           RippleFrame.host(
@@ -192,7 +195,7 @@ void main() {
     });
 
     testWidgets('窄开关按真实滑块行程跟手，大热区不拉长行程 $direction', (tester) async {
-      for (final (width, side, travel) in [(20.0, 16.0, 4.0), (32.0, 20.0, 12.0), (96.0, 20.0, 14.0)]) {
+      for (final (width, side, travel) in [(20.0, 16.0, 4.0), (32.0, 20.0, 12.0), (96.0, 20.0, 24.0)]) {
         final changes = <bool>[];
         await tester.pumpWidget(
           M2TestHost.build(
@@ -241,7 +244,7 @@ void main() {
       final gesture = await tester.startGesture(origin);
       await gesture.moveBy(Offset(dx * 20, 0));
       await tester.pump();
-      expect(tester.getCenter(getThumb()).dx, closeTo(origin.dx + dx * 14, .01));
+      expect(tester.getCenter(getThumb()).dx, closeTo(origin.dx + dx * 20, .01));
       expect(model.value, isFalse);
       await gesture.moveBy(Offset(-8 * dx, 0));
       await tester.pump();
@@ -252,13 +255,13 @@ void main() {
       expect(changes, isEmpty);
 
       final next = await tester.startGesture(origin);
-      await next.moveBy(Offset(dx * 8, 0));
+      await next.moveBy(.new(dx * 13, 0));
       await tester.pump();
-      expect(tester.getCenter(getThumb()), origin + Offset(dx * 8, 0));
+      expect(tester.getCenter(getThumb()), origin + .new(dx * 13, 0));
       expect(changes, isEmpty);
       await next.up();
       await tester.pumpAndSettle();
-      expect(tester.getCenter(getThumb()).dx, closeTo(origin.dx + dx * 14, .01));
+      expect(tester.getCenter(getThumb()).dx, closeTo(origin.dx + dx * 24, .01));
       expect(changes, [true]);
       expect(model.value, isTrue);
     });
@@ -298,7 +301,7 @@ void main() {
     final gesture = await tester.startGesture(origin);
     await gesture.moveBy(const Offset(28, 0));
     await tester.pump();
-    expect(tester.getCenter(getThumb()).dx, origin.dx + 14);
+    expect(tester.getCenter(getThumb()).dx, origin.dx + 24);
     await gesture.up();
     await tester.pump();
     expect(tester.getCenter(getThumb()), origin);
@@ -312,7 +315,7 @@ void main() {
     await tester.idle();
     expect(tester.binding.hasScheduledFrame, isTrue);
     await tester.pump();
-    expect(tester.getCenter(getThumb()).dx, origin.dx + 14);
+    expect(tester.getCenter(getThumb()).dx, origin.dx + 24);
     expect(model.value, isTrue);
     await tester.pumpAndSettle();
   });

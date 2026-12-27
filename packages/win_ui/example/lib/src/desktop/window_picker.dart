@@ -18,7 +18,7 @@ class DesktopWindowPicker extends StatefulWidget {
 
 class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBindingObserver {
   late DesktopSession session;
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   _Picker? _kind;
   List<WinWindow> _items = const [];
   int _selected = 0, _columns = 1;
@@ -239,7 +239,7 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
 
   void _reveal(int index, int columns, double stride) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _kind == null || _selected != index || !_scroll.hasClients) return;
+      if (!mounted || _kind == null || _selected != index || !_scroll.attached) return;
       final pos = _scroll.position;
       final top = index ~/ columns * stride;
       final offset = top < pos.pixels ? top : math.max(pos.pixels, top + stride - pos.viewportDimension);
@@ -266,11 +266,11 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
     final grid = SizedBox(
       width: (width + gap) * columns - gap,
       height: visible,
-      child: Scroll.sliver(
+      child: Scroll.virtual(
         controller: _scroll,
         primary: false,
-        slivers: [
-          SliverList.builder(
+        segments: [
+          VirtualList.builder(
             itemCount: rows,
             itemBuilder: (context, row) => Padding(
               padding: EdgeInsets.only(top: row == 0 ? 0 : gap),

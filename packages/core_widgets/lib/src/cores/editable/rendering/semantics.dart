@@ -72,10 +72,10 @@ extension _EditableSemantics on EditableState {
   void _semanticForwardWord(bool extend) => _semanticMove(_word, true, extend);
   void _semanticBackwardWord(bool extend) => _semanticMove(_word, false, extend);
 
-  void _semanticScroll(ScrollController controller, AxisDirection direction) {
-    if (!_active || _disposed || disabled || !controller.hasClients) return;
+  void _semanticScroll(ScrollDriver controller, AxisDirection direction) {
+    if (!_active || _disposed || disabled || !controller.attached) return;
     final position = controller.positions.last;
-    if (!position.hasContentDimensions) return;
+    if (!position.hasDimensions) return;
     final step = position.viewportDimension * .8;
     // 语义方向描述内容移动方向，与滚动偏移增长方向相反。
     final target = (position.pixels + (position.axisDirection == direction ? -step : step)).clamp(
@@ -105,8 +105,8 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
   }
 
   final EditableState state;
-  ScrollController _vertical;
-  ScrollController? _horizontal;
+  ScrollDriver _vertical;
+  ScrollDriver? _horizontal;
 
   void sync() {
     final vertical = state._vertical;
@@ -164,7 +164,7 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
     }
   }
 
-  void _scrollActions(SemanticsConfiguration config, ScrollController controller) {
+  void _scrollActions(SemanticsConfiguration config, ScrollDriver controller) {
     final position = _position(controller);
     if (position == null) return;
     void install(AxisDirection direction) {
@@ -185,11 +185,11 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
     if (position.pixels > position.minScrollExtent) install(position.axisDirection);
   }
 
-  ScrollPosition? _position(ScrollController controller) {
-    if (!controller.hasClients) return null;
-    // 重挂过渡时旧 Scrollable 到帧尾才解绑，语义跟随最新挂接的位置。
+  ScrollHostPosition? _position(ScrollDriver controller) {
+    if (!controller.attached) return null;
+    // 重挂过渡时旧视口到帧尾才解绑，语义跟随最新挂接的位置。
     final position = controller.positions.last;
-    return position.hasContentDimensions ? position : null;
+    return position.hasDimensions ? position : null;
   }
 
   @override

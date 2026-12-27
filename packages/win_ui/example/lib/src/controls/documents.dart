@@ -105,7 +105,7 @@ class _Console extends State<ConsoleSample> {
   static const _words = ['help', 'echo ', 'ver', 'cls'];
   static const _help = 'help 帮助    ver 版本    echo 文字    cls 清屏';
   final _lines = <String>['Windows 控件 · 命令行演示', _help];
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
 
   @override
   void dispose() {
@@ -133,7 +133,7 @@ class _Console extends State<ConsoleSample> {
       if (_lines.length > 80) _lines.removeRange(0, _lines.length - 80);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      if (mounted && _scroll.attached) _scroll.jumpTo(_scroll.position.maxScrollExtent);
     });
   }
 

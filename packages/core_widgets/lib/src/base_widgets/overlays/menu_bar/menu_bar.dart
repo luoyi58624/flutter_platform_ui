@@ -196,8 +196,8 @@ class MenuBarState extends State<MenuBar> {
       if (!mounted) return;
       final target = _nodes[_entry]?.context;
       final render = target?.findRenderObject();
-      final scroll = target == null ? null : Scrollable.maybeOf(target, axis: .horizontal);
-      if (render != null && scroll != null) scroll.position.ensureVisible(render, alignment: .5);
+      final scroll = target == null ? null : ScrollScope.maybeOf(target, axis: .horizontal);
+      if (render != null && scroll != null) scroll.ensureVisible(render, alignment: .5);
       // 同帧切换分支时，open 已重建标题和弹层。只滚动到目标，不再为同一状态重建一遍。
       if (_builtEntry != _entry || _builtActive != _active) setState(() {});
     });

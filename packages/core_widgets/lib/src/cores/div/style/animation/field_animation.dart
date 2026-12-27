@@ -84,7 +84,7 @@ class FieldAnimation {
   /// 当前插值值。
   Object? currentValue() {
     if (isComplete) return to;
-    return FieldSpecs.of(field).lerp(from ?? _autoLengthSnapshot, to ?? _autoLengthSnapshot, progress);
+    return field.lerp(from ?? _autoLengthSnapshot, to ?? _autoLengthSnapshot, progress);
   }
 
   @override

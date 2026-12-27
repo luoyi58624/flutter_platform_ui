@@ -32,7 +32,8 @@ mixin _$MenuStyle implements ElMergeModel<MenuStyle> {
         $self.shortcutPolicy == other.shortcutPolicy &&
         $self.submenuOffset == other.submenuOffset &&
         $ElGenUtil.valueEquals($self.submenuIcon, other.submenuIcon) &&
-        $ElGenUtil.valueEquals($self.selectedIcon, other.selectedIcon);
+        $ElGenUtil.valueEquals($self.selectedIcon, other.selectedIcon) &&
+        $self.checkIndicator == other.checkIndicator;
   }
 
   @override
@@ -57,6 +58,7 @@ mixin _$MenuStyle implements ElMergeModel<MenuStyle> {
       $self.submenuOffset.hashCode,
       $ElGenUtil.valueHash($self.submenuIcon),
       $ElGenUtil.valueHash($self.selectedIcon),
+      $self.checkIndicator.hashCode,
     );
   }
 
@@ -78,6 +80,7 @@ mixin _$MenuStyle implements ElMergeModel<MenuStyle> {
     Object? submenuOffset = $absent,
     Object? submenuIcon = $absent,
     Object? selectedIcon = $absent,
+    Object? checkIndicator = $absent,
   }) {
     final $self = this as MenuStyle;
     return MenuStyle(
@@ -100,6 +103,9 @@ mixin _$MenuStyle implements ElMergeModel<MenuStyle> {
       submenuOffset: identical(submenuOffset, $absent) ? $self.submenuOffset : submenuOffset as Offset?,
       submenuIcon: identical(submenuIcon, $absent) ? $self.submenuIcon : submenuIcon,
       selectedIcon: identical(selectedIcon, $absent) ? $self.selectedIcon : selectedIcon,
+      checkIndicator: identical(checkIndicator, $absent)
+          ? $self.checkIndicator
+          : checkIndicator as ({Widget Function(BuildContext, bool, bool) build, double width})?,
     );
   }
 
@@ -145,6 +151,7 @@ mixin _$MenuStyle implements ElMergeModel<MenuStyle> {
       submenuOffset: other.submenuOffset ?? $self.submenuOffset,
       submenuIcon: other.submenuIcon ?? $self.submenuIcon,
       selectedIcon: other.selectedIcon ?? $self.selectedIcon,
+      checkIndicator: other.checkIndicator ?? $self.checkIndicator,
     );
   }
 }

@@ -94,7 +94,7 @@ void main() {
   group('盒模型字段', () {
     RenderDiv findRender(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).first;
 
-    group('字段元数据（spec 表）', () {
+    group('盒字段的继承和刷新规则', () {
       test('所有 13 个新字段都属 Box group', () {
         const newBox = <TransitionField>[
           TransitionField.padding,
@@ -112,9 +112,8 @@ void main() {
           TransitionField.clipBehavior,
         ];
         for (final f in newBox) {
-          final spec = fieldSpecs[f]!;
           expect(FieldMask.has(boxGroupMask, f.index), isTrue, reason: f.name);
-          expect(spec.isInherited, isFalse, reason: '${f.name} 应非继承');
+          expect(f.isInherited, isFalse, reason: '${f.name} 应非继承');
         }
       });
 
@@ -128,10 +127,9 @@ void main() {
           TransitionField.maxHeight,
         ];
         for (final f in layoutOnly) {
-          final s = fieldSpecs[f]!;
-          expect(s.affectsLayout, isTrue, reason: '${f.name} 应是 layout');
-          expect(s.affectsPaint, isFalse, reason: '${f.name} 不应 paint');
-          expect(s.isInherited, isFalse, reason: '${f.name} 不应 inherit');
+          expect(f.affectsLayout, isTrue, reason: '${f.name} 应是 layout');
+          expect(f.affectsPaint, isFalse, reason: '${f.name} 不应 paint');
+          expect(f.isInherited, isFalse, reason: '${f.name} 不应 inherit');
         }
       });
 
@@ -145,9 +143,8 @@ void main() {
           TransitionField.clipBehavior,
         ];
         for (final f in paintOnly) {
-          final s = fieldSpecs[f]!;
-          expect(s.affectsPaint, isTrue, reason: '${f.name} 应 paint');
-          expect(s.affectsLayout, isFalse, reason: '${f.name} 不应 layout');
+          expect(f.affectsPaint, isTrue, reason: '${f.name} 应 paint');
+          expect(f.affectsLayout, isFalse, reason: '${f.name} 不应 layout');
         }
       });
 
@@ -164,29 +161,29 @@ void main() {
           TransitionField.borderRadius,
         ];
         for (final f in continuous) {
-          expect(fieldSpecs[f]!.isDiscrete, isFalse, reason: '${f.name} 应可 lerp');
+          expect(f.isDiscrete, isFalse, reason: '${f.name} 应可 lerp');
         }
       });
 
       test('transform 可连续插值', () {
-        final spec = fieldSpecs[TransitionField.transform]!;
+        const spec = TransitionField.transform;
         expect(spec.isDiscrete, isFalse);
         expect(spec.lerp, same(FieldLerp.transform));
       });
 
       test('border 使用 Border.lerp', () {
-        final spec = fieldSpecs[TransitionField.border]!;
+        const spec = TransitionField.border;
         expect(spec.isDiscrete, isFalse);
         expect(spec.lerp, same(FieldLerp.border));
       });
 
       test('聚合类型：boxShadow 可 lerp，clipBehavior step 切换', () {
-        expect(fieldSpecs[TransitionField.boxShadow]!.isDiscrete, isFalse);
-        expect(fieldSpecs[TransitionField.boxShadow]!.lerp, same(FieldLerp.boxShadows));
+        expect(TransitionField.boxShadow.isDiscrete, isFalse);
+        expect(TransitionField.boxShadow.lerp, same(FieldLerp.boxShadows));
 
         const discrete = <TransitionField>[TransitionField.clipBehavior];
         for (final f in discrete) {
-          expect(fieldSpecs[f]!.isDiscrete, isTrue, reason: '${f.name} 应 step 切换');
+          expect(f.isDiscrete, isTrue, reason: '${f.name} 应 step 切换');
         }
       });
     });
@@ -584,7 +581,7 @@ void main() {
       });
     });
 
-    group('damage 路由（spec 元数据）', () {
+    group('按字段路由 damage', () {
       test('paint-only：gradient / backgroundImage / outline / filter / backdropFilter', () {
         const paintOnly = <TransitionField>[
           TransitionField.gradient,
@@ -594,40 +591,39 @@ void main() {
           TransitionField.backdropFilter,
         ];
         for (final f in paintOnly) {
-          final s = fieldSpecs[f]!;
-          expect(s.affectsPaint, isTrue, reason: '${f.name} 应 paint');
-          expect(s.affectsLayout, isFalse, reason: '${f.name} 不应 layout');
-          expect(s.isInherited, isFalse, reason: '${f.name} 不应 inherit');
+          expect(f.affectsPaint, isTrue, reason: '${f.name} 应 paint');
+          expect(f.affectsLayout, isFalse, reason: '${f.name} 不应 layout');
+          expect(f.isInherited, isFalse, reason: '${f.name} 不应 inherit');
         }
       });
 
       test('aspectRatio：layout-only', () {
-        final s = fieldSpecs[TransitionField.aspectRatio]!;
+        const s = TransitionField.aspectRatio;
         expect(s.affectsLayout, isTrue);
         expect(s.affectsPaint, isFalse);
         expect(s.isInherited, isFalse);
       });
 
       test('aspectRatio 可 lerp（数值）', () {
-        expect(fieldSpecs[TransitionField.aspectRatio]!.isDiscrete, isFalse);
+        expect(TransitionField.aspectRatio.isDiscrete, isFalse);
       });
 
       test('可插值视觉字段：gradient / outline / aspectRatio', () {
-        expect(fieldSpecs[TransitionField.gradient]!.isDiscrete, isFalse);
-        expect(fieldSpecs[TransitionField.gradient]!.lerp, same(FieldLerp.gradient));
-        expect(fieldSpecs[TransitionField.outline]!.isDiscrete, isFalse);
-        expect(fieldSpecs[TransitionField.outline]!.lerp, same(FieldLerp.outline));
-        expect(fieldSpecs[TransitionField.aspectRatio]!.isDiscrete, isFalse);
+        expect(TransitionField.gradient.isDiscrete, isFalse);
+        expect(TransitionField.gradient.lerp, same(FieldLerp.gradient));
+        expect(TransitionField.outline.isDiscrete, isFalse);
+        expect(TransitionField.outline.lerp, same(FieldLerp.outline));
+        expect(TransitionField.aspectRatio.isDiscrete, isFalse);
       });
 
       test('无法平滑插值的引用字段 step 切换：backgroundImage', () {
-        expect(fieldSpecs[TransitionField.backgroundImage]!.isDiscrete, isTrue);
+        expect(TransitionField.backgroundImage.isDiscrete, isTrue);
       });
 
       test('filter / backdropFilter 可平滑插值（Filter 聚合 lerp）', () {
         for (final f in <TransitionField>[TransitionField.filter, TransitionField.backdropFilter]) {
-          expect(fieldSpecs[f]!.isDiscrete, isFalse, reason: f.name);
-          expect(fieldSpecs[f]!.lerp, same(FieldLerp.filter), reason: f.name);
+          expect(f.isDiscrete, isFalse, reason: f.name);
+          expect(f.lerp, same(FieldLerp.filter), reason: f.name);
         }
       });
     });
@@ -848,10 +844,9 @@ void main() {
       });
 
       test('clipper 字段元数据：paint damage, discrete, !inherited, lerp = step', () {
-        final spec = fieldSpecs[TransitionField.clipPath];
-        expect(spec, isNotNull);
+        const spec = TransitionField.clipPath;
         expect(FieldMask.has(boxGroupMask, TransitionField.clipPath.index), isTrue);
-        expect(spec!.isInherited, isFalse);
+        expect(spec.isInherited, isFalse);
         expect(spec.isDiscrete, isTrue);
         expect(spec.lerp, same(FieldLerp.step));
         expect(spec.affectsPaint, isTrue);
@@ -1040,7 +1035,7 @@ void main() {
     test('逻辑圆角在字段读写后仍按方向解析', () {
       final radius = BorderRadiusDirectional.only(topStart: Radius.circular(4), bottomEnd: Radius.circular(12));
       final builder = ResolvedStyleBuilder.empty();
-      FieldSpecs.of(TransitionField.borderRadius).write(builder, radius);
+      TransitionField.borderRadius.write(builder, radius);
       final box = builder.build().box;
       expect(identical(box.borderRadius, radius), isTrue);
       final rtl = DivBoxPainter.effectiveBorderRadius(box, textDirection: TextDirection.rtl)!;
@@ -1252,7 +1247,7 @@ void main() {
     test('逻辑边距不做数值包装，读写与等值构建保留原引用', () {
       final padding = EdgeInsetsDirectional.only(start: 12, top: 4, end: 8);
       final builder = ResolvedStyleBuilder.empty();
-      FieldSpecs.of(TransitionField.padding).write(builder, padding);
+      TransitionField.padding.write(builder, padding);
       final first = builder.build();
       expect(identical(first.box.padding, padding), isTrue);
       expect(first.box.padding!.resolve(TextDirection.rtl), EdgeInsets.fromLTRB(8, 4, 12, 0));
@@ -1601,14 +1596,60 @@ void main() {
 
   group('字段元数据', () {
     group('字段表完整性', () {
-      test('每个 TransitionField 都有且仅有一份 FieldSpec', () {
-        expect(fieldSpecs.keys, unorderedEquals(TransitionField.values));
+      test('52 个字段分别落在唯一的快照组中，枚举顺序调整不能改变分组', () {
+        const text = <TransitionField>{
+          .color,
+          .fontSize,
+          .fontWeight,
+          .fontStyle,
+          .fontFamily,
+          .lineHeight,
+          .letterSpacing,
+          .wordSpacing,
+          .textAlign,
+          .textShadow,
+          .textDecorationLine,
+          .textDecorationColor,
+          .textDecorationStyle,
+          .textDecorationThickness,
+          .fontFamilyFallback,
+          .fontFeatureSettings,
+          .textBackgroundColor,
+          .softWrap,
+          .textOverflow,
+          .maxLines,
+          .fontVariationSettings,
+        };
+        const inherited = <TransitionField>{.direction, .cursor, .pointerEvents, .iconSize, .iconColor};
+        expect(textGroupMask.fields, unorderedEquals(text));
+        expect(inheritedBoxGroupMask.fields, unorderedEquals(inherited));
+        expect(
+          boxGroupMask.fields,
+          unorderedEquals(TransitionField.values.toSet().difference({...text, ...inherited})),
+        );
       });
 
-      test('按枚举索引查出的规则与声明表一致', () {
-        for (final field in TransitionField.values) {
-          expect(FieldSpecs.of(field), fieldSpecs[field], reason: field.name);
-        }
+      test('所有不能补间的字段都明确选用离散切换，其他字段不能误用 step', () {
+        const discrete = <TransitionField>{
+          .fontStyle,
+          .fontFamily,
+          .textAlign,
+          .textDecorationLine,
+          .textDecorationStyle,
+          .fontFamilyFallback,
+          .fontFeatureSettings,
+          .softWrap,
+          .textOverflow,
+          .maxLines,
+          .fontVariationSettings,
+          .direction,
+          .cursor,
+          .pointerEvents,
+          .clipPath,
+          .clipBehavior,
+          .backgroundImage,
+        };
+        expect(TransitionField.values.where((f) => f.isDiscrete), unorderedEquals(discrete));
       });
 
       test('每个声明字段按旧版合同覆盖、退出、继承、清空并精确标记变化', () {
@@ -1668,11 +1709,10 @@ void main() {
         for (final field in TransitionField.values) {
           // clipPath 与 borderRadius 不能出现在同一份声明中。
           final style = field == TransitionField.clipPath ? const Style(clipPath: _OvalClipper()) : declarations;
-          final resolved = StyleSpec.resolve(style: style, parent: null, state: 0);
-          final spec = fieldSpecs[field]!;
-          final value = spec.declaration(style);
+          final resolved = StyleEngin.evaluate(style: style, parent: null, state: 0);
+          final value = field.declaration(style);
           expect(value, isNotNull, reason: '请补充 ${field.name} 的测试值');
-          expect(spec.read(resolved), value, reason: '${field.name} 解析错误');
+          expect(field.read(resolved), value, reason: '${field.name} 解析错误');
 
           // 固定 7b31313 的 (继承、布局、绘制) 合同，不用待测字段表反推预期。
           // 新增字段必须先决定刷新范围，不能默认为“不处理”。
@@ -1729,27 +1769,26 @@ void main() {
             .aspectRatio => (false, true, false),
             .textOverflow => (false, true, true),
           };
-          expect((spec.isInherited, spec.affectsLayout, spec.affectsPaint), expected, reason: field.name);
+          expect((field.isInherited, field.affectsLayout, field.affectsPaint), expected, reason: field.name);
           final variant = Style(onHover: style);
           final active = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640, hovered: true);
           final idle = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640);
           final child = StyleEngin.resolveWith(null, brightness: .light, breakpointWidth: 640, parent: active);
-          expect(spec.read(active), value, reason: '状态覆盖 ${field.name}');
-          expect(spec.read(idle), spec.read(.initial), reason: '状态退出 ${field.name}');
-          expect(spec.read(child), expected.$1 ? value : spec.read(.initial), reason: '继承 ${field.name}');
+          expect(field.read(active), value, reason: '状态覆盖 ${field.name}');
+          expect(field.read(idle), field.read(.initial), reason: '状态退出 ${field.name}');
+          expect(field.read(child), expected.$1 ? value : field.read(.initial), reason: '继承 ${field.name}');
           expect(CascadeTick.diff(resolved, active), FieldMask.empty, reason: '等值 ${field.name}');
 
           final builder = ResolvedStyleBuilder.fromExisting(resolved);
-          spec.write(builder, null);
+          field.write(builder, null);
           final cleared = builder.build();
           final bit = FieldMask.bit(field.index);
           expect(CascadeTick.diff(resolved, cleared), bit, reason: '移除 ${field.name}');
           expect(CascadeTick.diff(cleared, resolved), bit, reason: '恢复 ${field.name}');
           for (final other in TransitionField.values) {
-            final read = fieldSpecs[other]!.read;
             expect(
-              read(cleared),
-              other == field ? isNull : read(resolved),
+              other.read(cleared),
+              other == field ? isNull : other.read(resolved),
               reason: '清空 ${field.name} 后 ${other.name} 不符合预期',
             );
           }
@@ -1759,7 +1798,7 @@ void main() {
 
     group('paint-only 关键不变量（防 cascade 路由把 paint-only 误改 layout）', () {
       test('color: inherit + paint，NOT layout', () {
-        final spec = fieldSpecs[TransitionField.color]!;
+        const spec = TransitionField.color;
         expect(spec.isInherited, isTrue);
         expect(spec.affectsPaint, isTrue);
         expect(spec.affectsLayout, isFalse, reason: 'color 必须是 paint-only —— 本重构最核心的不变量');
@@ -1779,21 +1818,20 @@ void main() {
           TransitionField.textAlign,
         ];
         for (final f in metricFields) {
-          final spec = fieldSpecs[f]!;
-          expect(spec.isInherited, isTrue, reason: '${f.name} 应继承');
-          expect(spec.affectsLayout, isTrue, reason: '${f.name} 字体度量变化必须 relayout');
+          expect(f.isInherited, isTrue, reason: '${f.name} 应继承');
+          expect(f.affectsLayout, isTrue, reason: '${f.name} 字体度量变化必须 relayout');
         }
       });
 
       test('overflow: layout + paint 双通道', () {
-        final spec = fieldSpecs[TransitionField.textOverflow]!;
+        const spec = TransitionField.textOverflow;
         expect(spec.affectsLayout, isTrue);
         expect(spec.affectsPaint, isTrue);
         expect(spec.isInherited, isFalse);
       });
 
       test('textDirection: 跨 InheritedBox 组的 inherit + layout', () {
-        final spec = fieldSpecs[TransitionField.direction]!;
+        const spec = TransitionField.direction;
         expect(spec.isInherited, isTrue);
         expect(spec.affectsLayout, isTrue);
       });
@@ -1801,7 +1839,7 @@ void main() {
 
     group('特殊 damage 形态', () {
       test('cursor: inherit only（NO layout、NO paint）', () {
-        final spec = fieldSpecs[TransitionField.cursor]!;
+        const spec = TransitionField.cursor;
         expect(spec.isInherited, isTrue);
         expect(spec.affectsLayout, isFalse);
         expect(spec.affectsPaint, isFalse);
@@ -1985,7 +2023,7 @@ void main() {
 
     ResolvedStyle emit(TransitionField field, Object? value) {
       final b = ResolvedStyleBuilder.fromExisting(ResolvedStyle.initial);
-      FieldSpecs.of(field).write(b, value);
+      field.write(b, value);
       return b.build();
     }
 

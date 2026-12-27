@@ -44,9 +44,18 @@ void main() {
     expect(tester.widget<M2Button>(button('删除')).type, ThemeType.error);
     expect(tester.widget<M2Button>(button('取消')).type, ThemeType.primary);
     expect(tester.getTopLeft(button('删除')).dx - tester.getTopRight(button('取消')).dx, 8);
-    expect(tester.getSize(button('删除')).height, 48);
-    expect(tester.getSize(button('取消')).height, 48);
-    await tester.tapAt(tester.getCenter(button('删除')) - const Offset(0, 22));
+    for (final label in ['删除', '取消']) {
+      final target = button(label);
+      final face = find.descendant(of: target, matching: find.byType(Div)).first;
+      expect(tester.getSize(target), const Size(64, 48));
+      expect(tester.getSize(face), const Size(64, 36));
+      expect(tester.getCenter(target), tester.getCenter(face));
+      expect(tester.getBottomLeft(find.byType(M2Dialog)).dy - tester.getBottomLeft(face).dy, 8);
+      final semantics = tester.getSemantics(target);
+      expect(semantics.rect.size, const Size(64, 48));
+      expect(semantics, isSemantics(isButton: true, hasTapAction: true));
+    }
+    await tester.tapAt(tester.getCenter(button('删除')) - const .new(0, 23));
     await tester.pump();
     expect(tester.widget<M2Button>(button('删除')).loading, isTrue);
     expect(tester.widget<M2Button>(button('取消')).disabled, isTrue);

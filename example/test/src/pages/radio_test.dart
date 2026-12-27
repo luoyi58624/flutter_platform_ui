@@ -10,7 +10,7 @@ void main() {
     bool selected(int index) => tester.renderObject<RenderDiv>(radios.at(index)).semantics!.properties.toggled!;
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(label('单选框'));
+    await ScrollScope.reveal(tester.element(label('单选框')));
     await tester.tap(label('单选框'));
     await tester.pumpAndSettle();
     expect(radios, findsNWidgets(4));

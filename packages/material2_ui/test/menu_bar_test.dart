@@ -44,7 +44,7 @@ void main() {
     expect(style.color, vars.primary);
     expect(style.bgColor, vars.primary.withValues(alpha: .08));
     expect(tester.widget<Div>(root('文件')).semantics!.properties.expanded, true);
-    expect(tester.getSize(find.byType(Menu)).width, 224);
+    expect(tester.getSize(find.byType(Menu)).width, 196);
     expect(tester.widget<Menu>(find.byType(Menu)).style.style!.boxShadow, M2Shadow.menu);
     await tester.tapAt(Offset(5, 5));
     await tester.pumpAndSettle();

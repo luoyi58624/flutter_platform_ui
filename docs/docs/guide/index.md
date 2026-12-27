@@ -8,15 +8,15 @@ next:
 
 # 快速开始
 
-只想先看看效果？直接[在线试用 Div](../div/)。下面把它放进你自己的 Flutter 应用。
+想直接用成品组件？从 [Material 2](../material2_ui/) 或 [Windows](../win_ui/) 的安装页开始。想从零绘制和处理点击？可以[在线试用 Div](../div/)，再按下方步骤把它放进自己的应用。
 
 ## 选择依赖
 
 | 目标 | 工作区包 |
 | --- | --- |
-| 文字、布局、样式、点击和拖动 | `core_widgets` |
-| Material 2 成品组件 | `material2_ui` |
-| Windows 桌面组件 | `win_ui` |
+| 文字、布局、样式、点击、拖动和滚动 | `core_widgets` |
+| Material 2 成品组件 | [material2_ui · 安装与示例](../material2_ui/) |
+| Windows 桌面组件 | [win_ui · 安装与示例](../win_ui/) |
 
 在仓库根执行 `flutter pub get`，工作区成员共享一份锁文件。已有应用在自己的 `pubspec.yaml` 中按需添加依赖。下面的相对路径假设应用和 `packages/` 同级，例如本仓库的 `example/`。
 
@@ -67,3 +67,4 @@ class ExampleApp extends StatelessWidget {
 - [给文字加背景、调间距](../div/)
 - [点击后更新数字](../div/interaction)
 - [让自定义 RenderBox 响应点击](../event/)
+- [滚动一组内容](../scroll/) · [按需显示十万行](../scroll/virtual)

@@ -92,7 +92,7 @@ class SelectionDocument {
     if (window != null) {
       for (var index = window.$1; index < window.$2; index++) {
         final member = ordered[index];
-        if (member.sliver != null && !_allVirtual.contains(member)) continue;
+        if (member.segment != null && !_allVirtual.contains(member)) continue;
         _anchor ??= (member: member, offset: 0);
         _focus = (member: member, offset: member.length);
       }
@@ -159,7 +159,7 @@ class SelectionDocument {
   bool remove(SelectionParticipant participant) {
     final member = registry.remove(participant);
     if (member == null) return false;
-    if (member.sliver == null) {
+    if (member.segment == null) {
       _removed[participant] = member;
       _scheduleRemovedCleanup();
     }
@@ -321,8 +321,8 @@ class SelectionDocument {
     if (scope == null) return;
     // 首次全选可能没有端点（例如整个内层视口都在外层视口之外），仍要跟随祖先滚动。
     final next = HashSet<Listenable>.identity();
-    for (final sliver in registry.sliversInScope(scope)) {
-      next.addAll(selectionScrollDependencies(sliver));
+    for (final segment in registry.segmentsInScope(scope)) {
+      next.addAll(selectionScrollDependencies(segment));
     }
     _allScrollDependencies.removeWhere((previous) {
       if (next.remove(previous)) return false;
@@ -444,7 +444,7 @@ class SelectionDocument {
   TextRange? _rangeAt(_Span? span, int index, SelectionMember member) {
     if (index < 0 || _replaced.contains(member)) return null;
     final length = member.length;
-    if (_allScope != null && member.sliver != null) {
+    if (_allScope != null && member.segment != null) {
       return length > 0 && _allVirtual.contains(member) ? TextRange(start: 0, end: length) : null;
     }
     if (span == null || index < span.start || index > span.end) return null;

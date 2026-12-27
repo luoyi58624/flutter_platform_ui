@@ -262,7 +262,7 @@ void main() {
 
   testWidgets('鼠标拖选到滚动边缘会推进视口，抬手结束自动滚动', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final first = GlobalKey();

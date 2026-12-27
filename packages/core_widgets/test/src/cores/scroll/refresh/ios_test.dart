@@ -2,26 +2,24 @@ import 'dart:async';
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget shell({required ScrollController controller, required Future<void> Function() onRefresh}) {
+  Widget shell({required ScrollDriver controller, required Future<void> Function() onRefresh}) {
     return Directionality(
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
       child: Div(
-        style: const Style(alignment: Alignment.topLeft),
+        style: const .new(alignment: .topLeft),
         child: SizedBox(
           width: 300,
           height: 400,
-          child: Scroll.sliver(
+          child: Scroll.virtual(
             controller: controller,
             onRefresh: onRefresh,
             refresher: const IosRefresher(triggerExtent: 100),
-            slivers: [
-              SliverList(
+            segments: [
+              VirtualList(
                 children: [
                   for (var i = 0; i < 40; i++)
                     SizedBox(key: ValueKey('ios-refresh-row-$i'), height: 40, child: const SizedBox.shrink()),
@@ -37,17 +35,17 @@ void main() {
   Finder spinnerFinder() => find.byWidgetPredicate((widget) => widget.runtimeType.toString() == '_IosRefreshSpinner');
 
   testWidgets('armed 即起转但不触发，松手才触发', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     var refreshCount = 0;
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async => refreshCount++));
     await tester.pump();
 
-    final gesture = await tester.startGesture(const Offset(150, 200), kind: PointerDeviceKind.touch);
+    final gesture = await tester.startGesture(const .new(150, 200), kind: .touch);
     // 越阈值需要大手指行程（bouncing 摩擦 + trigger 100）。
     for (var i = 0; i < 14; i++) {
-      await gesture.moveBy(const Offset(0, 48));
-      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const .new(0, 48));
+      await tester.pump(const .new(milliseconds: 16));
     }
     // 仍按住未松手：越过 100 阈值 → armed → spinner 已在旋转（官方 armed
     // 相位视觉语义保留），但 onRefresh 不得起跑——刷新恒等松手。
@@ -56,35 +54,35 @@ void main() {
     expect(refreshCount, 0, reason: '拉到距离不直接刷新，恒等松手');
 
     await gesture.up();
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle(const .new(milliseconds: 100));
     expect(refreshCount, 1, reason: '松手才触发，且只触发一次');
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('armed 后拉回阈值内再松手：不触发（刷新承诺可撤销）', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     var refreshCount = 0;
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async => refreshCount++));
     await tester.pump();
 
-    final gesture = await tester.startGesture(const Offset(150, 200), kind: PointerDeviceKind.touch);
+    final gesture = await tester.startGesture(const .new(150, 200), kind: .touch);
     for (var i = 0; i < 14; i++) {
-      await gesture.moveBy(const Offset(0, 48));
-      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const .new(0, 48));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(refreshCount, 0);
     // 反向拉回到阈值内（bouncing 回收 1:1 跟手，收回大半行程）。
     for (var i = 0; i < 12; i++) {
-      await gesture.moveBy(const Offset(0, -48));
-      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const .new(0, -48));
+      await tester.pump(const .new(milliseconds: 16));
     }
     await gesture.up();
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle(const .new(milliseconds: 100));
     expect(refreshCount, 0, reason: 'armed 拉回阈值内松手不得触发刷新');
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('停靠：刷新期内容落在指示器下方（60px 间隙），完成后送回 0', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     late void Function() completeRefresh;
     await tester.pumpWidget(
@@ -99,17 +97,17 @@ void main() {
     );
     await tester.pump();
 
-    final gesture = await tester.startGesture(const Offset(150, 200), kind: PointerDeviceKind.touch);
+    final gesture = await tester.startGesture(const .new(150, 200), kind: .touch);
     for (var i = 0; i < 14; i++) {
-      await gesture.moveBy(const Offset(0, 48));
-      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const .new(0, 48));
+      await tester.pump(const .new(milliseconds: 16));
     }
     await gesture.up();
     // 松手后刷新 Sliver 停靠到 60 像素——内容停靠在
     // 指示器下方（官方 sliver 占位语义），首行 top == 停靠间隙 60。
     // spinner repeat 动画在跑，pumpAndSettle 永不静止——手动泵足 spring。
     for (var i = 0; i < 80; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(controller.position.pixels, 0.0, reason: '刷新间隙由 Sliver 占位，滚动位置留在边界内');
     expect(
@@ -124,11 +122,11 @@ void main() {
     completeRefresh();
     await tester.pump();
     for (var i = 0; i < 80; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(controller.position.pixels, closeTo(0.0, 0.1));
     expect(spinnerFinder(), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('触觉时机：armed 相变不震，松手激活刷新才 mediumImpact', (tester) async {
     final haptics = <String>[];
@@ -140,49 +138,49 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
     });
 
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}));
     await tester.pump();
 
-    final gesture = await tester.startGesture(const Offset(150, 200), kind: PointerDeviceKind.touch);
+    final gesture = await tester.startGesture(const .new(150, 200), kind: .touch);
     for (var i = 0; i < 14; i++) {
-      await gesture.moveBy(const Offset(0, 48));
-      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const .new(0, 48));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(haptics, isEmpty, reason: 'armed 相变不震（官方 armed 即震不跟随）');
 
     await gesture.up();
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const .new(milliseconds: 16));
     expect(haptics, ['HapticFeedbackType.mediumImpact'], reason: '松手激活刷新的一刻 mediumImpact');
     // spinner repeat 动画在跑，pumpAndSettle 永不静止——手动泵完流程。
     for (var i = 0; i < 60; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(haptics, hasLength(1), reason: '整个流程只震一次');
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('指示器钉在间隙顶部 16px（官方 margin），直径 28', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}));
     await tester.pump();
 
-    final gesture = await tester.startGesture(const Offset(150, 200), kind: PointerDeviceKind.touch);
+    final gesture = await tester.startGesture(const .new(150, 200), kind: .touch);
     for (var i = 0; i < 14; i++) {
-      await gesture.moveBy(const Offset(0, 48));
-      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const .new(0, 48));
+      await tester.pump(const .new(milliseconds: 16));
     }
     final rect = tester.getRect(spinnerFinder());
     expect(rect.height, closeTo(28.0, 0.1), reason: '官方 radius 14 → 直径 28');
     expect(rect.top, closeTo(16.0, 1.0), reason: '官方 _kActivityIndicatorMargin = 16，钉顶部不居中漂移');
     await gesture.up();
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+    await tester.pumpAndSettle(const .new(milliseconds: 100));
+  }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('finishing 首帧不突缩：满尺寸连续缩小（官方 radius×progress 突缩不跟随）', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     late void Function() completeRefresh;
     await tester.pumpWidget(
@@ -197,14 +195,14 @@ void main() {
     );
     await tester.pump();
 
-    final gesture = await tester.startGesture(const Offset(150, 200), kind: PointerDeviceKind.touch);
+    final gesture = await tester.startGesture(const .new(150, 200), kind: .touch);
     for (var i = 0; i < 14; i++) {
-      await gesture.moveBy(const Offset(0, 48));
-      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const .new(0, 48));
+      await tester.pump(const .new(milliseconds: 16));
     }
     await gesture.up();
     for (var i = 0; i < 70; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('ios-refresh-row-0'))).dy,
@@ -221,12 +219,12 @@ void main() {
     expect(spinnerBox().style?.transform, isNull, reason: 'finishing 首帧 spinner 突缩（官方瑕疵回归）');
     // 中段：间隙塌缩过半 → 等比缩小已生效（transform 出现）。
     for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(spinnerBox().style?.transform, isNotNull, reason: '收起中段 spinner 必须随间隙等比缩小');
     for (var i = 0; i < 70; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const .new(milliseconds: 16));
     }
     expect(spinnerFinder(), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }, variant: TargetPlatformVariant.only(.iOS));
 }

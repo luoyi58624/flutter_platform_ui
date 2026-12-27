@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/layout.dart';
 import '../../../../testing.dart';
 
 Widget _host(Widget child) => Directionality(
@@ -133,20 +132,20 @@ void main() {
   for (final reverse in [false, true]) {
     testWidgets('横向框选 reverse=$reverse 随自动滚动延伸', (tester) async {
       final selection = BoxSelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
       await tester.pumpWidget(
         _host(
           BoxSelection(
             controller: selection,
-            child: Scroll.sliver(
+            child: Scroll.virtual(
               controller: scroll,
               scrollDirection: .horizontal,
               reverse: reverse,
               scrollCacheExtent: .pixels(0),
-              slivers: [
-                MountedSliver(
+              segments: [
+                VirtualList.builder(
                   itemCount: 1000,
                   itemBuilder: (_, i) => BoxSelectable(value: i, style: Style(width: 40, height: 100)),
                 ),
@@ -173,7 +172,7 @@ void main() {
 
   testWidgets('十万虚拟对象全选只取可见项，不包含缓存且不额外调用 builder', (tester) async {
     final controller = BoxSelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     var builds = 0;
@@ -181,11 +180,11 @@ void main() {
       _host(
         BoxSelection(
           controller: controller,
-          child: Scroll.sliver(
+          child: Scroll.virtual(
             controller: scroll,
             scrollCacheExtent: .pixels(800),
-            slivers: [
-              MountedSliver(
+            segments: [
+              VirtualList.builder(
                 itemCount: 100000,
                 itemBuilder: (_, i) {
                   builds++;
@@ -215,7 +214,7 @@ void main() {
 
   testWidgets('虚拟拖选滚动新挂载项首次绘制就选中，释放指针立即停滚', (tester) async {
     final controller = BoxSelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final painted = <int, bool>{};
@@ -223,11 +222,11 @@ void main() {
       _host(
         BoxSelection(
           controller: controller,
-          child: Scroll.sliver(
+          child: Scroll.virtual(
             controller: scroll,
             scrollCacheExtent: .pixels(0),
-            slivers: [
-              MountedSliver(
+            segments: [
+              VirtualList.builder(
                 itemCount: 10000,
                 itemBuilder: (_, i) => BoxSelectable(
                   key: ValueKey(i),

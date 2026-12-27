@@ -1,18 +1,22 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show precisionErrorTolerance;
+import 'package:flutter/foundation.dart' show precisionErrorTolerance, ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
 import '../../../flutter_widgets.dart';
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
-import 'position.dart' show ScrollHostPosition;
+import 'virtual/internal/layout.dart' show VirtualConstraints, VirtualSegment;
+import 'position.dart' show ScrollHostPosition, ScrollViewport;
+
+export 'position.dart' show ScrollViewport;
 
 part 'box/base.dart';
 part 'box/single.dart';
 part 'box/multi.dart';
-part 'sliver/viewport.dart';
+part 'virtual/viewport.dart';
 
 /// 刷新间隙变化时只更新视口布局，不重新测量常驻项。
 abstract interface class RefreshViewport {
@@ -31,51 +35,27 @@ abstract interface class RenderBoxRefresh implements RenderBox {
   bool get movesContent;
 }
 
-/// 跨 [ScrollPosition] 换绑存活的滚动偏移监听通道。
-///
-/// Scrollable 在依赖或物理变化时会重建 ScrollPosition 实例，长期监听直接挂在旧实例上
-/// 会在换绑后失聪；视口持有本中继并在 offset 换绑时转接。
-class ScrollOffsetRelay extends ChangeNotifier {
+/// 转发视口的像素变化，换绑位置时保留选区和拖放的订阅。
+class _ScrollOffsetRelay extends ChangeNotifier {
   /// 视口在滚动偏移变化时转发。
   void notify() => notifyListeners();
 }
 
-/// 选区、编辑器与拖放共用的滚动视口能力。
-abstract interface class ScrollViewport implements RenderBox {
-  /// 当前滚动位置。
-  ScrollPosition get position;
-
-  /// 滚动偏移变更的稳定监听通道，长期监听必须挂这里而不是 `position.addListener`。
-  Listenable get scrollOffsetListenable;
-
-  /// 滚动主轴。
-  Axis get axis;
-
-  /// 滚动方向。
-  AxisDirection get axisDirection;
-
-  /// 正文可滚动区域的本地矩形。
-  Rect get contentViewportRect;
-
-  /// 选区拖动期间把命中的滚轮信号交给本视口滚动。
-  bool dispatchSelectionPointerSignal(PointerSignalEvent event);
-
-  /// 选区自动滚动：按滚动位置方向的增量滚动（调用方已处理反向轴），返回实际移动的像素。
-  double applySelectionAutoScrollDelta(double delta);
-
-  /// 内容区拖拽滚动认领的 pointer 种类。
-  Set<PointerDeviceKind> get effectiveContentDragDevices;
-}
-
-/// 普通视口和 Sliver 视口共用滚动监听、选区与拖放逻辑。
+/// 普通视口和虚拟视口共用滚动监听、选区与拖放逻辑。
 mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItemVisibility {
-  final _relay = ScrollOffsetRelay();
+  final _relay = _ScrollOffsetRelay();
   Set<PointerDeviceKind> _dragDevices = const {};
   SelectionGeometryObserver? _selectionObserver;
-  ViewportOffset get offset;
+  ScrollHostPosition get offset;
 
   @override
-  ScrollPosition get position => offset as ScrollPosition;
+  ScrollHostPosition get position => offset;
+
+  @override
+  AxisDirection get axisDirection => offset.axisDirection;
+
+  @override
+  Axis get axis => offset.axis;
 
   @override
   Listenable get scrollOffsetListenable => _relay;
@@ -90,15 +70,13 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
 
   void _onScroll() => _relay.notify();
 
-  void _offsetChanged(ViewportOffset previous) {
-    final previousPixels = previous.hasPixels ? previous.pixels : null;
+  void _offsetChanged(ScrollHostPosition previous) {
     if (attached) {
       previous.removeListener(_onScroll);
       offset.addListener(_onScroll);
     }
-    // Scrollable 的依赖变化时会重建位置并继承旧偏移。偏移未变时，通知会让选区误判为滚动。
-    final pixels = offset.hasPixels ? offset.pixels : null;
-    if (pixels != previousPixels) _relay.notify();
+    // 偏移未变时，通知会让选区误判为滚动。
+    if (offset.pixels != previous.pixels) _relay.notify();
   }
 
   @override
@@ -132,7 +110,7 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     return changed;
   }
 
-  /// 官方 Sliver 会保留缓存区与恰好贴边的子项；只有与视口及祖先裁剪有交集的才算可见。
+  /// 虚拟视口会保留缓存区与恰好贴边的子项；只有与视口及祖先裁剪有交集的才算可见。
   @override
   bool isSelectionItemAvailable(RenderObject descendant, {required bool visibleOnly}) {
     if (!descendant.attached || descendant is! RenderBox || !descendant.hasSize) return false;
@@ -159,6 +137,48 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     super.dispose();
   }
 
+  @override
+  RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
+    // 全部子项都保留真实变换，可直接从目标现在的视口坐标求出所需位移。
+    final bounds = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
+    final leading = switch (axisDirection) {
+      .down => bounds.top,
+      .up => size.height - bounds.bottom,
+      .right => bounds.left,
+      .left => size.width - bounds.right,
+    };
+    final vertical = offset.axis == .vertical;
+    final free = vertical ? size.height - bounds.height : size.width - bounds.width;
+    final delta = leading - free * alignment;
+    final shift = axisDirectionIsReversed(axisDirection) ? delta : -delta;
+    return .new(offset: offset.pixels + delta, rect: bounds.shift(vertical ? .new(0, shift) : .new(shift, 0)));
+  }
+
+  @override
+  void showOnScreen({RenderObject? descendant, Rect? rect, Duration duration = .zero, Curve curve = Curves.ease}) {
+    if (!offset.allowImplicitScrolling || !offset.hasDimensions) {
+      super.showOnScreen(descendant: descendant, rect: rect, duration: duration, curve: curve);
+      return;
+    }
+    if (descendant == null) {
+      super.showOnScreen(rect: rect, duration: duration, curve: curve);
+      return;
+    }
+    final leading = getOffsetToReveal(descendant, 0, rect: rect);
+    final trailing = getOffsetToReveal(descendant, 1, rect: rect);
+    final target = offset.pixels.clamp(
+      math.min(leading.offset, trailing.offset),
+      math.max(leading.offset, trailing.offset),
+    );
+    final visible = target == leading.offset
+        ? leading.rect
+        : target == trailing.offset
+        ? trailing.rect
+        : MatrixUtils.transformRect(descendant.getTransformTo(this), rect ?? descendant.paintBounds);
+    if (target != offset.pixels) offset.animateTo(target.toDouble(), duration: duration, curve: curve);
+    super.showOnScreen(rect: visible, duration: duration, curve: curve);
+  }
+
   // 仅不透明宿主认领空白区域，同时让框选、拖放能从命中点沿父链找到视口。
   @override
   bool hitTestSelf(Offset position) => acceptsEmptyHit;
@@ -168,7 +188,6 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
   @override
   bool dispatchSelectionPointerSignal(PointerSignalEvent event) {
     final position = offset;
-    if (position is! ScrollHostPosition) return false;
     if (event is PointerScrollInertiaCancelEvent) {
       position.cancelPointerScroll();
       return true;
@@ -179,11 +198,46 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
   @override
   double applySelectionAutoScrollDelta(double delta) {
     final position = offset;
-    if (position is! ScrollPosition || !position.hasPixels || !position.hasContentDimensions) return 0;
+    if (!position.hasDimensions) return 0;
     final target = (position.pixels + delta).clamp(position.minScrollExtent, position.maxScrollExtent);
     final applied = target - position.pixels;
     if (applied.abs() <= precisionErrorTolerance) return 0;
     position.jumpTo(target);
     return applied;
+  }
+}
+
+/// 双轴视口共用一份布局，仅给每个额外方向挂接选区、拖放与定位能力。
+class const ScrollAxisPort({
+  required final ScrollHostPosition position,
+  required final Set<PointerDeviceKind> dragDevices,
+  required super.child,
+  super.key,
+}) extends SingleChildRenderObjectWidget {
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderAxisPort(position, dragDevices);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderAxisPort)
+      ..position = position
+      ..dragDevices = dragDevices;
+  }
+}
+
+class _RenderAxisPort extends RenderProxyBox with _ScrollViewportMixin {
+  _RenderAxisPort(this.offset, Set<PointerDeviceKind> devices) {
+    dragDevices = devices;
+    acceptsEmptyHit = false;
+  }
+
+  @override
+  ScrollHostPosition offset;
+
+  set position(ScrollHostPosition value) {
+    if (offset == value) return;
+    final old = offset;
+    offset = value;
+    _offsetChanged(old);
   }
 }

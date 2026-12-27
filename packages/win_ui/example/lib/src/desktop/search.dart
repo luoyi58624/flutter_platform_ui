@@ -39,7 +39,7 @@ class _SearchState extends State<DesktopSearch> {
   late DesktopSession session;
   final _field = GlobalKey<InputState>();
   final _focus = FocusNode(debugLabel: 'Windows 搜索');
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   String? _query;
   _Filter _filter = .all;
   int _current = 0;
@@ -109,7 +109,7 @@ class _SearchState extends State<DesktopSearch> {
       _query = query ?? _query;
       _filter = filter ?? _filter;
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.attached) _scroll.jumpTo(0);
   }
 
   KeyEventResult _navigate(FocusNode _, KeyEvent e) {
@@ -121,7 +121,7 @@ class _SearchState extends State<DesktopSearch> {
     if (_results.isEmpty) return .ignored;
     if (e.logicalKey == LogicalKeyboardKey.arrowUp || e.logicalKey == LogicalKeyboardKey.arrowDown) {
       setState(() => _current = (_current + (e.logicalKey == LogicalKeyboardKey.arrowDown ? 1 : -1)) % _results.length);
-      if (_scroll.hasClients) {
+      if (_scroll.attached) {
         final view = _scroll.position;
         final top = _current * 56.0;
         final bottom = top + 56;
@@ -313,12 +313,13 @@ class _SearchState extends State<DesktopSearch> {
                           Expanded(
                             child: _results.isEmpty
                                 ? const Padding(padding: EdgeInsets.all(16), child: Text('没有找到匹配的结果。'))
-                                : Scroll.sliver(
+                                : Scroll.virtual(
                                     controller: _scroll,
-                                    slivers: [
-                                      SliverList.builder(
+                                    segments: [
+                                      VirtualList.builder(
                                         itemCount: _results.length,
-                                        itemBuilder: (_, i) => SizedBox(height: 56, child: _row(i, detail)),
+                                        itemExtent: 56,
+                                        itemBuilder: (_, i) => _row(i, detail),
                                       ),
                                     ],
                                   ),

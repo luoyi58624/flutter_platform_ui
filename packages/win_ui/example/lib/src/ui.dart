@@ -4,7 +4,6 @@ library;
 
 export 'package:core_widgets/flutter_widgets.dart';
 export 'package:flutter/semantics.dart' show SemanticsProperties;
-export 'package:core_widgets/cores.dart'
-    show Div, Image, Positioned, Scroll, Semantics, SliverGrid, SliverList, Stack, Text;
+export 'package:core_widgets/cores.dart' show Div, Image, Positioned, Semantics, Stack, Text;
 export 'package:core_widgets/style.dart' show Border, BorderSide, BoxShadow, LinearGradient;
 export 'package:win_ui/win_ui.dart';

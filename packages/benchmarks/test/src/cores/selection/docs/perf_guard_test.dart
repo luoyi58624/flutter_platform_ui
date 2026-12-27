@@ -98,7 +98,7 @@ void main() {
   });
 
   testWidgets('纯滚动不重新拼接选中文本', (tester) async {
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     final changes = <String?>[];
     await tester.pumpWidget(

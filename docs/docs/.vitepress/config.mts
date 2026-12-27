@@ -8,7 +8,7 @@ const matchPages = (pages: { link: string }[]) => `^(?:${pages.map(page => page.
 export default withElDocs(defineConfig({
   lang: 'zh-CN',
   title: 'Flutter Platform UI',
-  description: 'Div 视图与 EventEngin 事件引擎的用法、交互示例和 API 参考。',
+  description: 'Material 2 与 Windows 组件的安装与交互示例，以及 Div、EventEngin、Scroll 的指南和 API 参考。',
   markdown: {
     theme: 'one-dark-pro',
   },
@@ -28,7 +28,7 @@ export default withElDocs(defineConfig({
       text: group.text,
       collapsed: false,
       items: group.items.map(({ text, link, topics, api }) => ({
-        text, link, collapsed: true,
+        text, link, collapsed: topics.length || api.length ? true : undefined,
         items: [
           ...topics,
           ...(api.length ? [{ text: 'API 参考', collapsed: true, items: api }] : []),

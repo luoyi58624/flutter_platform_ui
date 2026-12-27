@@ -9,6 +9,12 @@ flutter run -d windows
 
 单独验证示例：`flutter test --no-pub`。
 
+## 自己连接样式、事件和渲染
+
+在 `example` 目录运行 `flutter run -t lib/main_engines.dart`。看[手工开关](lib/main_engines.dart)的 `_RenderToggle` 构造器：按住时变淡，松开后切换选中状态和文字，取消只撤销按压反馈。示例没有 `Div`，也没有 `setState`。
+
+父级 `RenderProxyBox` 将 `EventEngin.onTapChanged` 交给 `StyleEngin.setStates`，将 `StyleEngin.onChanged` 交给子级 `RenderDiv.applyStyle`。事件根只安装在这个独立入口，**会接管整个 view 的原始指针**。只想计算样式或渲染快照时，不要安装事件根。
+
 ## RenderBox 事件
 
 首页打开「RenderBox 事件」，或在 `example` 目录运行 `flutter run -t lib/main_event.dart`。

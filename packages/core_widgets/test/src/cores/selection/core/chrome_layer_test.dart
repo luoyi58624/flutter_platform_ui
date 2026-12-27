@@ -544,7 +544,7 @@ void main() {
   });
 
   testWidgets('滚动一帧内 selection chrome handle 跟随端点全局位置', (tester) async {
-    final scrollController = ScrollController();
+    final scrollController = ScrollDriver();
     await tester.pumpWidget(
       _app(
         child: Div(

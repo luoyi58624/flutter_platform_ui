@@ -22,7 +22,12 @@ class const WinFlipView({
 }
 
 class _FlipState extends State<WinFlipView> {
-  late final _controller = PageController(initialPage: widget.selectedIndex, keepPage: false);
+  late final _controller = PageDriver(
+    initialPage: widget.selectedIndex,
+    keepPage: false,
+    onAttach: (p) => p.isScrollingNotifier.addListener(_settled),
+    onDetach: (p) => p.isScrollingNotifier.removeListener(_settled),
+  );
   bool _pending = false;
   int _revision = 0;
   bool _programmatic = false;
@@ -52,7 +57,7 @@ class _FlipState extends State<WinFlipView> {
     _pending = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _pending = false;
-      if (!mounted || widget.itemCount == 0 || !_controller.hasClients) return;
+      if (!mounted || widget.itemCount == 0 || !_controller.attached) return;
       final target = widget.selectedIndex;
       final gap = ((_controller.page ?? 0) - target).abs();
       if (gap < .000001 && !_controller.position.isScrollingNotifier.value) return;
@@ -71,20 +76,21 @@ class _FlipState extends State<WinFlipView> {
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  bool _scroll(ScrollNotification n) {
-    if (n.depth != 0 || n.metrics is! PageMetrics) return false;
-    if (n is ScrollStartNotification && n.dragDetails != null) {
-      _revision++;
-      _programmatic = false;
+  /// 只监听本视图的位置，页内其他滚动和滑动跨过一半都不触发翻页回调。
+  void _settled() {
+    if (!mounted ||
+        _pending ||
+        _programmatic ||
+        !_controller.attached ||
+        _controller.position.isScrollingNotifier.value ||
+        widget.itemCount == 0) {
+      return;
     }
-    if (n is ScrollEndNotification && !_pending && !_programmatic && widget.itemCount > 0) {
-      final page = (n.metrics as PageMetrics).page?.round();
-      if (page != null && page >= 0 && page < widget.itemCount && page != widget.selectedIndex) {
-        widget.onChanged?.call(page);
-        _align();
-      }
+    final page = _controller.page?.round();
+    if (page != null && page >= 0 && page < widget.itemCount && page != widget.selectedIndex) {
+      widget.onChanged?.call(page);
+      _align();
     }
-    return false;
   }
 
   @override
@@ -96,15 +102,12 @@ class _FlipState extends State<WinFlipView> {
     final index = widget.selectedIndex;
     final change = widget.onChanged;
     final enabled = change != null && widget.itemCount > 1;
-    final page = NotificationListener<ScrollNotification>(
-      onNotification: _scroll,
-      child: PageView.builder(
-        scrollDirection: axis,
-        controller: _controller,
-        physics: enabled ? null : const NeverScrollableScrollPhysics(),
-        itemCount: widget.itemCount,
-        itemBuilder: widget.itemBuilder,
-      ),
+    final page = PageView.builder(
+      scrollDirection: axis,
+      controller: _controller,
+      physics: enabled ? null : .locked,
+      itemCount: widget.itemCount,
+      itemBuilder: widget.itemBuilder,
     );
     return Focus(
       focusNode: widget.focusNode,

@@ -11,7 +11,7 @@ export 'package:core_widgets/src/styles/style/style.dart';
 export 'package:core_widgets/src/cores/div/style/animation/driver.dart';
 export 'package:core_widgets/src/cores/div/style/animation/field_animation.dart';
 export 'package:core_widgets/src/cores/style/index.dart';
-export 'package:core_widgets/src/cores/style/spec.dart';
+export 'package:core_widgets/src/cores/style/engin.dart' show StyleSpec;
 export 'package:core_widgets/src/cores/div/style/cascade/tick.dart';
 export 'package:core_widgets/src/cores/div/style/damage.dart';
 export 'package:core_widgets/src/cores/style/field_spec.dart';

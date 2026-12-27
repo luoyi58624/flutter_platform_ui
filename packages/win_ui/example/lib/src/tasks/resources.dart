@@ -34,7 +34,7 @@ class _ResourcesState extends State<ResourcesApp> {
   WinWindow get window => widget.instance.window;
   late final report = ResourceReport(monitor);
   final _popup = GlobalKey<PopupState>();
-  final _body = ScrollController(), _charts = ScrollController();
+  final _body = ScrollDriver(), _charts = ScrollDriver();
   final _views = <(MonitorPage, MonitorSection), _TableView>{};
   final _folded = {..._defaults};
   static const _defaults = <(MonitorPage, MonitorSection)>{
@@ -118,7 +118,7 @@ class _ResourcesState extends State<ResourcesApp> {
     if (next == page) return;
     _popup.currentState?.close();
     for (final scroll in [_body, _charts]) {
-      if (scroll.hasClients) scroll.jumpTo(0);
+      if (scroll.attached) scroll.jumpTo(0);
     }
     setState(() => page = next);
   }

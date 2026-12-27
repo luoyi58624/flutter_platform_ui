@@ -73,7 +73,7 @@ void main() {
     brightness: .dark,
   );
 
-  for (final source in ['常驻菜单', '右键菜单', '弹出菜单', '菜单栏']) {
+  for (final source in ['常驻菜单', '右键菜单', '弹出菜单', '更多菜单', '菜单栏']) {
     testWidgets('$source：共享暗色主题、RTL 指示、选中标记和单次波纹，快捷键只执行一次', (tester) async {
       final popup = GlobalKey<PopupState>();
       final bar = GlobalKey<MenuBarState>();
@@ -84,6 +84,7 @@ void main() {
           '常驻菜单' => M2Menu(items: items),
           '右键菜单' => M2ContextMenu(popupKey: popup, menus: items, child: target),
           '弹出菜单' => M2PopupMenu(popupKey: popup, menus: items, child: target),
+          '更多菜单' => M2MoreButton(menus: items, child: target),
           _ => M2MenuBar(
             key: bar,
             items: [MenuItem(title: '文件', children: items)],
@@ -96,7 +97,7 @@ void main() {
           buttons: kSecondaryMouseButton,
           kind: PointerDeviceKind.mouse,
         );
-      } else if (source == '弹出菜单') {
+      } else if (source == '弹出菜单' || source == '更多菜单') {
         await tester.tap(find.byKey(const ValueKey('target')));
       } else if (source == '菜单栏') {
         bar.currentState!.open('文件');

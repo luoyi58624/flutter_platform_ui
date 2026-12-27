@@ -9,13 +9,15 @@ void main(List<String> args) {
   if (args.isEmpty || args.length > (heap ? 2 : 3)) {
     throw ArgumentError('report.dart [--heap] <前缀 | jsonl.gz> [输出.jsonl.gz | -] [AA.jsonl.gz]');
   }
-  final input = args.first;
-  final archive = input.endsWith('.gz');
+  final input = File(args.first);
+  final archive = input.path.endsWith('.gz');
+  // PowerShell 常把 Windows 路径与脚本中的 / 前缀拼在一起。先按文件 URI 取末段。
+  final prefix = input.uri.pathSegments.last;
   final files = archive
-      ? [File(input)]
-      : File(input).parent.listSync().whereType<File>().where((f) {
-          final name = f.path.split(Platform.pathSeparator).last;
-          return name.startsWith(input.split(Platform.pathSeparator).last) && name.endsWith('.jsonl');
+      ? [input]
+      : input.parent.listSync().whereType<File>().where((f) {
+          final name = f.uri.pathSegments.last;
+          return name.startsWith(prefix) && name.endsWith('.jsonl');
         }).toList();
   if (files.isEmpty) throw StateError('没有匹配的进程');
   files.sort((a, b) => a.path.compareTo(b.path));
@@ -164,7 +166,7 @@ final class MountReport {
   /// 逐行校验帧号、批次、正反序及计时标记确实在 UI 时间段内。
   void read(String raw) {
     final lines = const LineSplitter().convert(raw).iterator;
-    final coldProcesses = <(String, int, int)>{};
+    final processes = <(String, int, int)>{};
     while (lines.moveNext()) {
       final header = jsonDecode(lines.current) as Map<String, dynamic>;
       final key = '${header['case']}:${header['mode']}:${header['n']}';
@@ -210,7 +212,7 @@ final class MountReport {
           (!cold && header['n'] != 100) ||
           header['pid'] is! int ||
           header['pid'] <= 0 ||
-          (cold && !coldProcesses.add((key, pair, header['pid'] as int))) ||
+          !processes.add((key, pair, header['pid'] as int)) ||
           header['platform'] == null ||
           header['semantics'] is! bool ||
           !const ['shared', 'equal', 'vary'].contains(header['mode']) ||
@@ -299,10 +301,10 @@ final class MountReport {
   /// 原始帧是旧版回归的分母；对官方另报扣同轮空树后的诊断值。
   Iterable<Map<String, Object?>> summary({MountReport? reference}) sync* {
     final self = _versions['L'] == _versions['R'];
-    final calibrated = <(Object?, Object?, Object?)>{
+    final calibrated = <(Object?, Object?, Object?), bool>{
       if (reference != null && reference._versions['L'] == _versions['L'] && reference._versions['R'] == _versions['L'])
         for (final row in reference.summary())
-          if (row['status'] == '通过') (row['case'], row['phase'], row['thread']),
+          if (row['status'] == '通过') (row['case'], row['phase'], row['thread']): row['baselineInBudget'] as bool,
     };
     for (final entry in _runs.entries) {
       final key = entry.key;
@@ -342,6 +344,9 @@ final class MountReport {
           final (r50, r95) = _quantiles(right, ones);
           final (f50, f95) = _quantiles(flutter, ones);
           final budget = 1e6 / hz;
+          final calibratedBudget = reference?._configs[key] == _configs[key] ? calibrated[(key, phase, metric)] : null;
+          final baselineInBudget = l95 <= budget;
+          final left95 = <int>[];
           final changes50 = <double>[], changes95 = <double>[], cost95 = <int>[];
           final mount = !cold && phase == 'mount' && metric == 'ui';
           final divMargin = mount ? samples('R', 'div', margin: true) : null;
@@ -358,6 +363,7 @@ final class MountReport {
               }
               final (a, b) = _quantiles(left, weights);
               final (c, d) = _quantiles(right, weights);
+              if (self) left95.add(b);
               // 冷启动三侧各用一个新进程，只有第一帧；取原始分位数的差，不套批量倍数。
               if (cold) {
                 final (f, g) = _quantiles(flutter, weights);
@@ -383,6 +389,7 @@ final class MountReport {
               }
             }
             cost95.sort();
+            left95.sort();
           }
           final status = <String>[];
           List<double>? bounds(List<double> values) {
@@ -414,7 +421,21 @@ final class MountReport {
             return ci;
           }
 
-          final compare = metric == 'ui' || (!cold && l95 > budget);
+          // 校准两侧对“是否在预算内”必须一致；左右标号不能改变验收方式。
+          if (self && left95.length == 5000 && cost95.length == 5000) {
+            bool crosses(List<int> values) => values[124] <= budget && values[4874] > budget;
+            if (baselineInBudget != (r95 <= budget) || crosses(left95) || crosses(cost95)) {
+              status.add('未验收');
+            }
+          }
+          // 校准时已守住帧预算，A/B 两侧一起变慢也不能取消绝对上限。
+          // 若两批旧版所处区间不同，叠加适用的检查，不能取其中更宽松的一项。
+          final requireBudget = baselineInBudget || calibratedBudget == true;
+          final compare = metric == 'ui' || (!cold && (!baselineInBudget || calibratedBudget == false));
+          if (cold && metric == 'raster' && !requireBudget) {
+            // 冷首用只约定了 UI 绝对差。旧版 raster 已超预算时不能凭空给出通过结论。
+            status.add('未验收');
+          }
           final ci50 = interval(
             changes50,
             !compare
@@ -433,15 +454,14 @@ final class MountReport {
                 : 1.05,
             cold ? (r95 - l95).toDouble() : r95 / l95,
           );
-          if (l95 <= budget && cost95.length == 5000) {
+          if (requireBudget && cost95.length == 5000) {
             if (cost95[124] > budget) {
               status.add(self ? '未验收' : '失败');
             } else if (cost95[4874] > budget || r95 > budget) {
               status.add('未验收');
             }
           }
-          final valid =
-              self || (calibrated.contains((key, phase, metric)) && reference?._configs[key] == _configs[key]);
+          final valid = self || calibratedBudget != null;
           final pointStatus = status.contains('失败')
               ? '失败'
               : status.contains('未验收')
@@ -456,6 +476,8 @@ final class MountReport {
             'hz': hz,
             'batch': _batches[key],
             'calibrated': self ? null : valid,
+            'calibrationInBudget': calibratedBudget,
+            'baselineInBudget': baselineInBudget,
             'versions': _versions,
             'old': [l50, l95],
             'new': [r50, r95],

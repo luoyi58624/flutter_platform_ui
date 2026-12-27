@@ -1,5 +1,5 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Checkbox, CheckboxGroup;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, CheckboxBuilder, CheckboxGroup;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 import 'package:material_ui/material_ui.dart' show Icons;
 
@@ -17,13 +17,17 @@ class M2Checkbox<T> extends HookWidget {
     this.disabled = false,
     this.indeterminate = false,
     this.indeterminateIcon,
+    this.markerBuilder,
     this.size = 18,
     this.style,
     this.labelStyle,
     this.focusNode,
+    this.semanticLabel,
+    this.event,
   }) : assert(value != null || label is T),
        assert(size > 0 && size < double.infinity),
        isToggle = false,
+       controlled = false,
        modelValue = null;
 
   /// 独立布尔模式，用于全选或表单外的布尔选项，不参与所在多选组。
@@ -36,20 +40,34 @@ class M2Checkbox<T> extends HookWidget {
     this.disabled = false,
     this.indeterminate = false,
     this.indeterminateIcon,
+    this.markerBuilder,
     this.size = 18,
     this.style,
     this.labelStyle,
     this.focusNode,
+    this.semanticLabel,
+    this.event,
+    this.controlled = false,
   }) : assert(false is T),
        assert(value == null || modelValue == null),
+       assert(!controlled || value != null),
        assert(size > 0 && size < double.infinity),
        isToggle = true;
 
-  /// 分组业务值，缺省使用 label；布尔模式下是初始值。
+  /// 分组业务值，缺省使用 label；布尔模式下为初始值，受控时为当前值。
   final T? value;
 
   /// 独立布尔模式的双向模型，由创建者释放。
   final ValueNotifier<T>? modelValue;
+
+  /// 只报告切换请求，选中状态始终以外部传入的 [value] 为准。
+  final bool controlled;
+
+  /// 独立于可见文字的读屏名称，适用于图标形式的复选框。
+  final String? semanticLabel;
+
+  /// 传递给基础复选框的交互配置，不另加点击区域。
+  final Event? event;
 
   /// 布尔模式报告目标值；组内模式在选中时报告业务值。
   final ValueChanged<T>? onChanged;
@@ -66,7 +84,10 @@ class M2Checkbox<T> extends HookWidget {
   /// 替换半选标记，不替换状态机。
   final Object? indeterminateIcon;
 
-  /// 方形标记尺寸；热区至少为 48。
+  /// 可自定义三态标记，不替换点击、键盘、读屏或标记周围的波纹。
+  final CheckboxBuilder? markerBuilder;
+
+  /// 方形标记尺寸；默认热区至少为 48，紧凑布局可通过 [style] 调整。
   final double size;
 
   /// 根样式，优先于祖先以 [M2Checkbox] 为键提供的 Style。
@@ -97,7 +118,9 @@ class M2Checkbox<T> extends HookWidget {
               ? group.disabledRemove
               : !checked && group.disabledAdd);
       return Checkbox(
-        grouped: group != null,
+        grouped: controlled || group != null,
+        semanticLabel: semanticLabel,
+        event: event,
         value: isToggle
             ? value as bool?
             : group == null
@@ -133,7 +156,7 @@ class M2Checkbox<T> extends HookWidget {
       context,
       marker: marker,
       diameter: 40 + (size - 18).clamp(0.0, double.infinity),
-      glyph: glyph,
+      glyph: markerBuilder?.call(context, checked) ?? glyph,
       iconSize: checked == null && indeterminateIcon != null ? size : size * 24 / 18,
       checked: checked != false,
       disabled: inactive,

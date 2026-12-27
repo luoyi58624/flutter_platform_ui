@@ -21,7 +21,7 @@ void main() {
       )
       .first;
 
-  testWidgets('面板 224 宽/4 圆角/8 海拔，行 48 高，列间距与方向图标符合 M2', (tester) async {
+  testWidgets('面板最小 196 宽/4 圆角/8 海拔，普通命令不预留勾选框', (tester) async {
     await tester.pumpWidget(
       M2TestHost.build(
         M2Menu(
@@ -37,16 +37,20 @@ void main() {
     );
     await tester.pumpAndSettle();
     final style = tester.widget<Div>(panel()).style!;
-    expect(tester.getSize(find.byType(Menu)).width, 224);
+    expect(tester.getSize(find.byType(Menu)).width, 196);
     expect(style.borderRadius, BorderRadius.circular(4));
     expect(style.boxShadow, M2Shadow.elevation(8));
     expect(style.bgColor, Color(0xffffffff));
     final base = tester.widget<Menu>(find.byType(Menu)).style;
     expect((base.leadingGap, base.trailingGap, base.shortcutGap), (16, 12, 16));
     expect(base.submenuIcon, Icons.chevron_right);
-    expect(base.selectedIcon, Icons.check);
+    expect(base.selectedIcon, isNull);
+    expect(base.checkIndicator!.width, 48);
+    expect(find.descendant(of: row('复制'), matching: find.byKey(const ValueKey('menu-trailing'))), findsNothing);
     final vars = Div.of(tester.element(label('复制')));
-    expect(vars.currentColor, vars.textColor);
+    expect(vars.currentColor, const Color(0xde000000));
+    expect(vars.textStyle.fontWeight, FontWeight.w500);
+    expect(vars.textStyle.fontFamily, 'Roboto');
   });
 
   testWidgets('带图标、无图标和子菜单的标题共用起边，拉宽后两侧列仍镜像贴边', (t) async {
@@ -145,6 +149,49 @@ void main() {
     }
   }, variant: TargetPlatformVariant({TargetPlatform.windows}));
 
+  testWidgets('前缀、快捷键与方框同列：缩窄后仍能读到标题、操作快捷键，放宽后恢复', (t) async {
+    var copies = 0;
+    final entries = [
+      M2MenuItem(
+        title: '复制名称',
+        leading: Icons.folder,
+        selected: true,
+        shortcut: .copy,
+        autofocus: true,
+        onPressed: () => copies++,
+      ),
+      const M2MenuItem(title: '文件', selected: false),
+    ];
+    final shortcut = find.byKey(const ValueKey('menu-shortcut'));
+    final check = find.byWidgetPredicate((w) => w is Icon && w.child == Icons.check_box);
+    for (final width in [320.0, 232.0, 160.0, 120.0, 320.0]) {
+      await t.pumpWidget(
+        M2TestHost.build(
+          MediaQuery(
+            data: const .new(textScaler: .linear(1.5)),
+            child: SizedBox(
+              width: width,
+              child: M2Menu(items: entries),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      expect(t.getSize(label('复制名称')).width, greaterThanOrEqualTo(48));
+      expect(t.getRect(label('复制名称')).right, lessThan(t.getRect(check).left));
+      expect(t.getCenter(check).dy, t.getCenter(label('复制名称')).dy);
+      expect(shortcut, width == 320 ? findsOneWidget : findsNothing);
+      if (width == 120) {
+        await t.sendKeyDownEvent(.controlLeft);
+        await t.sendKeyEvent(.keyC);
+        await t.sendKeyUpEvent(.controlLeft);
+        await t.pumpAndSettle();
+        expect(copies, 1);
+      }
+    }
+  }, variant: TargetPlatformVariant.only(.windows));
+
   testWidgets('桌面级联保留 M2 皮肤与基础键盘，叶子命令先执行再关闭', (tester) async {
     final log = <String>[];
     await tester.pumpWidget(
@@ -196,7 +243,7 @@ void main() {
     expect(find.byType(Menu), findsNWidgets(2));
     expect(label('排序'), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Icons.arrow_back), findsOneWidget);
-    expect(tester.widget<Div>(row('名称')).semantics!.properties.selected, isTrue);
+    expect(tester.widget<Div>(row('名称')).semantics!.properties.checked, isTrue);
     await tester.tap(label('排序'));
     await tester.pumpAndSettle();
     expect(find.byType(Menu), findsOneWidget);
@@ -265,7 +312,7 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(find.byType(Menu)).width, 224);
+    expect(tester.getSize(find.byType(Menu)).width, 196);
     expect(tester.widget<Div>(row('独立')).style!.fontSize, 16);
     final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
@@ -280,7 +327,7 @@ void main() {
     );
     popup.currentState!.open();
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(Menu)).width, 224);
+    expect(tester.getSize(find.byType(Menu)).width, 196);
     expect(tester.widget<Div>(row('基础')).style!.fontSize, 16);
   });
 

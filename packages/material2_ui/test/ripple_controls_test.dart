@@ -70,11 +70,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
     final middle = tester.getCenter(thumb);
-    expect(middle.dx - start.dx, inInclusiveRange(5, 9));
+    expect(middle.dx - start.dx, closeTo(11.3, .2));
     checkCircle(before, await snapshot(tester), middle, tint: greaterThanOrEqualTo(3));
     await tester.pump(const Duration(milliseconds: 240));
     final end = tester.getCenter(thumb);
-    expect(end.dx, start.dx + 14);
+    expect(end.dx, start.dx + 24);
     final settled = await snapshot(tester);
     checkCircle(before, settled, end, tint: isZero);
     expect(settled.difference(before, outside), isZero);

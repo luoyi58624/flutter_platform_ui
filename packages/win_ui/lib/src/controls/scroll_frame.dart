@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' as core show Scrollbar, ScrollHostPosition;
+import 'package:core_widgets/cores.dart' as core show Div, Scrollbar, ScrollHostPosition, ScrollObserver, ScrollScope;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
@@ -38,9 +38,7 @@ class const WinScrollFrame({
 }
 
 class _Link {
-  final target = GlobalKey();
-  ScrollableState? owner;
-  ScrollPosition? position;
+  core.ScrollHostPosition? position;
   bool visible = false;
   _Rail? _rail;
 
@@ -52,40 +50,14 @@ class _Link {
     return _rail = _Rail(key: ObjectKey(position), link: this, step: step);
   }
 
-  bool get attached => owner != null && owner!.mounted && owner!.position == position;
-
-  /// 非内核滚动位置没有主动接收滚轮信号的通道。先与外层视口仲裁，
-  /// 仅在本轴可滚动时消耗这次输入，横向条同时支持水平触控板和普通滚轮。
-  void wheel(PointerSignalEvent input) {
-    if (!attached) return;
-    final p = position!;
-    if (p is core.ScrollHostPosition) {
-      p.handlePointerSignal(input);
-      return;
-    }
-    if (input is! PointerScrollEvent || !p.hasContentDimensions || !p.physics.shouldAcceptUserOffset(p)) return;
-    final raw = input.scrollDelta;
-    final delta = p.axis == .horizontal && raw.dx != 0 ? raw.dx : raw.dy;
-    if (delta == 0 || !delta.isFinite) return;
-    final amount = axisDirectionIsReversed(p.axisDirection) ? -delta : delta;
-    if ((p.pixels + amount).clamp(p.minScrollExtent, p.maxScrollExtent) == p.pixels) return;
-    GestureBinding.instance.pointerSignalResolver.register(input, (_) {
-      if (attached && position == p) p.pointerScroll(amount);
-    });
-  }
-
+  bool get attached => position?.alive ?? false;
   double get overflow {
     final p = position;
-    if (!attached || p == null || !p.hasContentDimensions || !p.hasViewportDimension || p.viewportDimension <= 0) {
+    if (!attached || p == null || !p.hasDimensions || p.viewportDimension <= 0) {
       return 0;
     }
     final range = p.maxScrollExtent - p.minScrollExtent;
     return range.isFinite ? range : 0;
-  }
-
-  void relay(Notification event) {
-    final context = target.currentContext;
-    if (context != null) event.dispatch(context);
   }
 }
 
@@ -110,23 +82,15 @@ class _FrameState extends State<WinScrollFrame> {
     });
   }
 
-  bool _route(Notification notification) {
-    if (notification case ScrollMetricsNotification(depth: 0, :final context, :final metrics)) {
-      final owner = Scrollable.maybeOf(context, axis: metrics.axis);
-      if (owner == null || !owner.mounted) return false;
-      final link = metrics.axis == Axis.vertical ? _y : _x;
-      if (link.position != owner.position) {
-        link._rail = null;
-        link.owner = owner;
-        link.position = owner.position;
-        if (link.visible) setState(() {});
-      }
-      _sync();
-      link.relay(notification);
-    } else if (notification case ScrollNotification(depth: 0, :final metrics)) {
-      (metrics.axis == Axis.vertical ? _y : _x).relay(notification);
+  void _route(core.ScrollHostPosition position) {
+    if (!mounted || !position.alive) return;
+    final link = position.axis == .vertical ? _y : _x;
+    if (link.position != position) {
+      link._rail = null;
+      link.position = position;
+      if (link.visible) setState(() {});
     }
-    return false;
+    _sync();
   }
 
   @override
@@ -163,14 +127,8 @@ class _FrameState extends State<WinScrollFrame> {
         Padding(
           padding: .only(right: v ? _bar : 0, bottom: h ? _bar : 0),
           child: FrameScope(
-            outer: Scrollable.maybeOf(context),
-            child: NotificationListener<Notification>(
-              onNotification: _route,
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-                child: widget.child,
-              ),
-            ),
+            outer: core.ScrollScope.maybeOf(context),
+            child: core.ScrollObserver(onDimensions: _route, child: widget.child),
           ),
         ),
         if (v)
@@ -202,37 +160,15 @@ class _FrameState extends State<WinScrollFrame> {
   }
 }
 
-/// 仅暴露单个已经挂载的滚动位置。不能 dispose、重新 attach 或跳转同一控制器的其它视口。
-class _Port extends ScrollController {
-  _Port(this.source);
-  final ScrollPosition source;
-  @override
-  Iterable<ScrollPosition> get positions => [source];
-}
-
-class const _Rail({super.key, required final _Link link, required final double step}) extends StatefulWidget {
-  @override
-  State<_Rail> createState() => _RailState();
-}
-
-class _RailState extends State<_Rail> {
-  late final _port = _Port(widget.link.position!);
-
-  @override
-  void dispose() {
-    _port.dispose();
-    super.dispose();
-  }
-
+class const _Rail({super.key, required final _Link link, required final double step}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final dark = skin.dark;
     final ratio = MediaQuery.devicePixelRatioOf(context);
-    final position = _port.source;
+    final position = link.position!;
     final axis = position.axis;
     final vertical = axis == Axis.vertical;
-    final details = ScrollableDetails(controller: _port, direction: position.axisDirection);
     return LayoutBuilder(
       builder: (context, limits) {
         final length = vertical ? limits.maxHeight : limits.maxWidth;
@@ -250,18 +186,12 @@ class _RailState extends State<_Rail> {
           trackHoverThumbColor: skin.contrast ? skin.ink : .new(dark ? 0xff4d4d4d : 0xffc0c0c0),
           dragColor: skin.contrast ? skin.ink : .new(dark ? 0xffa6a6a6 : 0xff606060),
         );
-        final body = rail.build(context, SizedBox.expand(key: widget.link.target), details);
-        return CustomPaint(
+        final surface = CustomPaint(
           painter: _Track(skin, ratio, axis),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              NotificationListener<Notification>(
-                onNotification: (n) => n is ScrollNotification || n is ScrollMetricsNotification,
-                child: position is core.ScrollHostPosition
-                    ? body
-                    : Listener(onPointerSignal: widget.link.wheel, child: body),
-              ),
+              rail.build(context, const SizedBox.expand(), position.driver, position.axisDirection),
               for (final first in [true, false])
                 Positioned(
                   top: vertical && !first ? null : 0,
@@ -270,10 +200,35 @@ class _RailState extends State<_Rail> {
                   right: !vertical && first ? null : 0,
                   width: vertical ? null : extent,
                   height: vertical ? extent : null,
-                  child: _StepButton(axis: axis, first: first, step: widget.step, link: widget.link),
+                  child: _StepButton(axis: axis, first: first, step: step, link: link),
                 ),
             ],
           ),
+        );
+        if (vertical) return surface;
+        // 鼠标位于横向条带或其端点时，垂直滚轮可直接横移。内核已处理的触控板、
+        // Shift+滚轮不重复消费；到达边缘时把原始信号留给外层视口。
+        return core.Div(
+          event: .new(
+            behavior: .translucent,
+            onPointerSignal: (event) {
+              final input = event.pointerEvent;
+              if (input is! PointerScrollEvent ||
+                  input.scrollDelta.dx != 0 ||
+                  event.defaultPrevented ||
+                  !position.alive ||
+                  !position.acceptsInput) {
+                return;
+              }
+              final delta = event.remainingDelta.dy;
+              if (!delta.isFinite || delta == 0) return;
+              final amount = axisDirectionIsReversed(position.axisDirection) ? -delta : delta;
+              if ((amount < 0 ? position.extentBefore : position.extentAfter) <= .01) return;
+              event.consumePrimaryDelta(.vertical, delta);
+              position.pointerScroll(amount);
+            },
+          ),
+          child: surface,
         );
       },
     );
@@ -353,12 +308,14 @@ class _StepState extends State<_StepButton> {
         cursor: SystemMouseCursors.basic,
         onEnter: (_) => _hover(true),
         onExit: (_) => _hover(false),
-        child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: _press,
-          onPointerUp: _stop,
-          onPointerCancel: _stop,
-          onPointerSignal: widget.link.wheel,
+        child: core.Div(
+          event: .new(
+            behavior: .opaque,
+            onPointerDown: (e) => _press(e.pointerEvent as PointerDownEvent),
+            onPointerUp: (e) => _stop(e.pointerEvent),
+            onPointerCancel: _stop,
+            onPointerSignal: (e) => widget.link.position?.handlePointerSignal(e.pointerEvent as PointerSignalEvent, e),
+          ),
           child: CustomPaint(painter: _Arrow(skin, ratio, widget.axis, widget.first, _phase)),
         ),
       ),

@@ -142,7 +142,7 @@ void main() {
   });
 
   testWidgets('滚动投影只响应本页纵向列表，关闭后还原', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     Widget list() => Scroll(controller: controller, children: const [SizedBox(height: 1800)]);
     const appBar = M2AppBar();

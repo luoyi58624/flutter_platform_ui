@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' show PopupBubble;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' as flutter show Align, Scrollable, ScrollableState, Semantics;
+import 'package:flutter/widgets.dart' as flutter show Align, Semantics;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 import 'package:material2_ui/src/core.dart';
@@ -12,8 +12,8 @@ void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.windows);
   final text = ['共享前请检查', for (var i = 0; i < 18; i++) '📁 文件 $i：仅团队可见。', '关闭共享后旧链接失效。'].join('\n');
   final body = find.byWidgetPredicate((w) => w is Div && w.child == text);
-  final scroll = find.ancestor(of: body, matching: find.byType(flutter.Scrollable)).first;
-  ScrollPosition position(WidgetTester t) => t.state<flutter.ScrollableState>(scroll).position;
+  final scroll = find.ancestor(of: body, matching: find.byType(ScrollScope)).first;
+  ScrollHostPosition position(WidgetTester t) => t.widget<ScrollScope>(scroll).main;
 
   void viewport(WidgetTester t) {
     t.view.devicePixelRatio = 1;
@@ -79,7 +79,7 @@ void main() {
   testWidgets('长按后的正文可独立拖读，按住不会超时，松开重新计时且父滚动区不漂移', (t) async {
     viewport(t);
     final tip = GlobalKey<PopupState>();
-    final outer = ScrollController();
+    final outer = ScrollDriver();
     addTearDown(outer.dispose);
     await t.pumpWidget(
       M2TestHost.build(

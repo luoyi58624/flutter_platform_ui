@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/style.dart' show ResolvedStyle;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +15,8 @@ void main() {
   final env = Platform.environment;
   final mode = env['MOUNT_MODE'] ?? 'shared';
   const n = 100;
-  final group = env['MOUNT_MATRIX'] ?? 'size,color,text';
+  // 在默认结构回归也守住缺省和显式空样式。计时场景仍由独立入口选择。
+  final group = env['MOUNT_MATRIX'] ?? 'size,color,text,empty,emptyStyle';
   // 只在结构核对时遍历，绝不进入 Profile 的计时帧。
   void count(WidgetTester tester, Widget root, String scenario, String arm, {String phase = 'mount'}) {
     if (env['MOUNT_COUNTS'] != '1') return;
@@ -104,8 +106,14 @@ void main() {
         }
         expect(BenchmarkProbe.cascadeTickCount, useDiv ? n : 0);
         final builds = BenchmarkProbe.builderBuildCount;
-        if (!useDiv || scene == .empty) {
+        if (!useDiv || scene == .empty || scene == .emptyStyle) {
           expect(builds, 0);
+          if (useDiv) {
+            for (final element in elements) {
+              final box = element.findRenderObject()! as RenderDiv;
+              expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
+            }
+          }
         } else if (mode == 'shared') {
           expect(builds, lessThanOrEqualTo(1), reason: name);
         } else {

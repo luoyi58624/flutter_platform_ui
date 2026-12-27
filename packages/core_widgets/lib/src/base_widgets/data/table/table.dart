@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart' show ExtentIndex;
 import 'package:core_widgets/style.dart' hide BoxShadow;
 import 'package:el_storage/el_storage.dart' show ElStorage, ElStorageGroup;
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
+import '../../basic/button.dart';
+import '../../forms/checkbox/checkbox.dart';
 import 'column.dart';
 
 // 保留与实际 Style 绘制一致的文字测量，不另复制样式适配器。

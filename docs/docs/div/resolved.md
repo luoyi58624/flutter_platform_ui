@@ -11,10 +11,46 @@ import 'package:core_widgets/style.dart';
 
 ## StyleEngin {#styleengin}
 
-将一份样式声明和当前输入解析为目标快照。不持有宿主、上下文或时钟。 两个入口都只继承显式传入的 `ResolvedStyle`，不会向上寻找视图。 结果不含布局测量值：百分比保留为比例，auto 由使用结果的布局算法决定。
+把 `Style`、父级继承值、环境和交互状态计算成一个 `ResolvedStyle`。 一次求值用 `resolve`，没有 Widget 树时用 `resolveWith`。需要连续推送状态时， 构造实例后读取 `value`，通过 `setStates` 或 `update` 更新，按需接上 `onChanged`。 只继承显式给出的父快照。不保存 context，不接管手势、动画或布局； 百分比仍为比例，auto 仍由布局决定。
 
 ::: details 展开 StyleEngin 的完整长签名与默认参数
 ```dart
+StyleEngin(
+  BuildContext context,
+  Style? style, {
+  ResolvedStyle? parent,
+  bool selected = false,
+  bool disabled = false,
+  bool hovered = false,
+  bool pressed = false,
+  bool focused = false,
+  bool focusWithin = false,
+  bool focusVisible = false,
+})
+
+void setStates({
+  bool? selected,
+  bool? disabled,
+  bool? hovered,
+  bool? pressed,
+  bool? focused,
+  bool? focusWithin,
+  bool? focusVisible,
+})
+
+void update(
+  BuildContext context,
+  Style? style, {
+  ResolvedStyle? parent,
+  bool? selected,
+  bool? disabled,
+  bool? hovered,
+  bool? pressed,
+  bool? focused,
+  bool? focusWithin,
+  bool? focusVisible,
+})
+
 static ResolvedStyle resolve(
   BuildContext context,
   Style? style, {
@@ -42,13 +78,32 @@ static ResolvedStyle resolveWith(
   bool focusWithin = false,
   bool focusVisible = false,
 })
+
+static ResolvedStyle evaluate({
+  required Style? style,
+  required ResolvedStyle? parent,
+  required int state,
+  InheritedVars? previousVars,
+})
 ```
 :::
 
 | 声明 | 说明 |
 | --- | --- |
+| `StyleEngin(…)` | 立即求出初值。与 `update` 一样，应在能读取环境依赖的阶段调用。 |
+| `ValueChanged<ResolvedStyle>? onChanged` | 结果改变时，在 `value` 发布后同步调用。赋值不会回放初值，解绑时置空。 回调中多次写入会合并为下一轮更新，不会递归通知。 |
+| `ResolvedStyle get value` | 当前目标。构造时即有值；重复读取不会触发计算。 |
+| `bool get selected` | 受控选中状态，禁用不会取消选中。 |
+| `bool get disabled` | 禁用时清空并拒收悬停和按压反馈。真实手势和焦点仍由调用方管理。 |
+| `ResolvedStyle? get parent` | 显式传入的父快照。未指定时为根节点。 |
+| `set selected(bool value)` | 只改变选中状态。需要同时改变多项时使用 `setStates`。 |
+| `set disabled(bool value)` | 重新启用后等待新输入，不恢复禁用前的指针反馈。 |
+| `set parent(ResolvedStyle? value)` | 推送父级当前帧，不重新读环境。置空则断开继承。 |
+| `setStates(…)` | 仅替换给出的状态，一批至多求值一次。即使当前声明不使用某个状态， 它也会保留到换声明时。聚焦隐含 focusWithin，失焦同时清空 focusVisible。 |
+| `update(…)` | 替换声明和父快照，并按新声明重读环境。省略 parent 表示根，省略的状态保留。 在构建或依赖变化时调用，即便 context 和声明的引用没有变化。普通交互用 `setStates`，不需要在事件回调里重新读取环境。 |
 | `resolve(…)` | 在构建期间解析。仅声明了明暗或断点变体（包括嵌套分支）时才向 `context` 登记相应的环境依赖。引擎不会保存 `context`。 |
 | `resolveWith(…)` | 完全由调用方给出环境，不依赖 Widget 树。`breakpointWidth` 是断点 作用域的逻辑宽度，不是百分比尺寸的参照。各档位可同时命中。 `disabled` 仅抑制悬停与按压样式，不替宿主取消输入或释放真实焦点。 `focused` 包含 `focusWithin`，只有自身聚焦时 `focusVisible` 才生效。 |
+| `evaluate(…)` | **内部协作** · 唯一的级联入口。组合宿主已在构建阶段读好环境，等父值确定后直接走这里， 不再创建常驻实例。先继承，再写入基础层和命中的变体，最后稳定变量表。 |
 
 ## ResolvedStyle {#resolvedstyle}
 

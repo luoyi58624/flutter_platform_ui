@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show CustomScrollView;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -22,7 +23,7 @@ void main() {
               children: [
                 if (mixed) Div(key: ValueKey('outside'), child: 'outside'),
                 Expanded(
-                  child: Scroll.sliver(
+                  child: CustomScrollView(
                     controller: scroll,
                     slivers: [
                       MountedSliver(

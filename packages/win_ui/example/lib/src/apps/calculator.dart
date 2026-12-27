@@ -651,10 +651,10 @@ class _CalcState extends State<CalculatorApp> {
                       style: .new(fontSize: 14, color: ink, maxLines: 3, textOverflow: .ellipsis),
                     ),
                   )
-                : Scroll.sliver(
+                : Scroll.virtual(
                     key: ValueKey(mem),
                     primary: false,
-                    slivers: [SliverList.builder(itemCount: count, itemBuilder: (context, i) => _entry(i))],
+                    segments: [VirtualList.builder(itemCount: count, itemBuilder: (context, i) => _entry(i))],
                   ),
           ),
           if (count > 0)

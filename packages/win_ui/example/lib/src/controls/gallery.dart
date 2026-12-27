@@ -26,7 +26,7 @@ class const ControlGallery({super.key, required final DesktopSession session}) e
 
 class _GalleryState extends State<ControlGallery> {
   final _search = GlobalKey<WinSearchBoxState<String>>();
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   String _query = '';
 
   @override
@@ -41,7 +41,7 @@ class _GalleryState extends State<ControlGallery> {
     final query = value.trim().toLowerCase();
     if (query == _query) return;
     setState(() => _query = query);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.attached) _scroll.jumpTo(0);
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {

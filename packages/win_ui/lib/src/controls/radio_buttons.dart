@@ -77,8 +77,15 @@ class const _OptionGroup<T extends Object>({
 
 class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
   Widget? _body;
+  ScrollDriver? _strip;
   BuildContext? _current;
   bool _pending = false;
+
+  @override
+  void dispose() {
+    _strip?.dispose();
+    super.dispose();
+  }
 
   void _select(BuildContext item, bool selected) {
     if (!selected) {
@@ -98,9 +105,9 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
       _pending = false;
       final item = _current;
       if (!mounted || item == null || !item.mounted) return;
-      final position = Scrollable.maybeOf(item, axis: .horizontal)?.position;
+      final position = _strip?.positions.lastOrNull;
       final object = item.findRenderObject();
-      if (object == null || !object.attached || position == null || !position.hasContentDimensions) return;
+      if (object == null || !object.attached || position == null || !position.hasDimensions) return;
       if (position.maxScrollExtent > 0) position.ensureVisible(object, alignment: .5);
     });
     WidgetsBinding.instance.ensureVisualUpdate();
@@ -131,15 +138,14 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
     ];
     if (items.isEmpty) return const SizedBox.shrink();
     if (max == null) {
-      return NotificationListener<ScrollMetricsNotification>(
-        onNotification: (n) {
-          if (n.depth == 0 && n.metrics.axis == .horizontal) _scheduleReveal();
-          return false;
-        },
-        child: WinScrollStrip(
-          label: '选择栏',
-          child: Row(mainAxisSize: .min, children: items),
+      return WinScrollStrip(
+        label: '选择栏',
+        controller: _strip ??= ScrollDriver(
+          keepOffset: false,
+          onAttach: (p) => p.dimensions.addListener(_scheduleReveal),
+          onDetach: (p) => p.dimensions.removeListener(_scheduleReveal),
         ),
+        child: Row(mainAxisSize: .min, children: items),
       );
     }
     if (max == 1) return Column(mainAxisSize: .min, crossAxisAlignment: .start, children: items);

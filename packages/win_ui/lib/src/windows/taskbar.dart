@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, ScrollDriver;
 import 'package:core_widgets/style.dart' as core show Style, LinearGradient, BoxShadow;
 import 'package:flutter/widgets.dart';
 
@@ -75,7 +75,7 @@ class const WinTaskbar({
   final bool compact = false,
   final bool dark = true,
   final Color? color,
-  final ScrollController? controller,
+  final ScrollDriver? controller,
 }) extends StatelessWidget {
   Widget _items(Color ink, double extent) {
     final vertical = edge.vertical;

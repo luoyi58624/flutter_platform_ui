@@ -34,7 +34,7 @@ class _StartMenuState extends State<StartMenu> {
   final _groups = <String, GlobalKey>{};
   final _appKeys = <DeskApp, GlobalKey>{};
   final _power = GlobalKey<PopupState>(), _account = GlobalKey<PopupState>();
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   final _focus = FocusNode(debugLabel: '开始菜单');
   Timer? _hover;
   bool _expanded = false, _letters = false;
@@ -52,7 +52,7 @@ class _StartMenuState extends State<StartMenu> {
   void _reveal(GlobalKey? key) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || key?.currentContext == null) return;
-      Scrollable.ensureVisible(
+      ScrollScope.reveal(
         key!.currentContext!,
         alignment: 0,
         duration: prefs.animations ? const Duration(milliseconds: 110) : Duration.zero,
@@ -205,11 +205,11 @@ class _StartMenuState extends State<StartMenu> {
 
   Widget _indexView() {
     final letters = ['&', '#', ...List.generate(26, (i) => String.fromCharCode(65 + i))];
-    return Scroll.sliver(
-      slivers: [
-        SliverPadding(
+    return Scroll.virtual(
+      segments: [
+        VirtualPadding(
           padding: const .symmetric(horizontal: 5, vertical: 16),
-          sliver: SliverGrid(
+          child: VirtualGrid(
             crossAxisCount: 5,
             mainAxisSpacing: 2,
             crossAxisSpacing: 2,

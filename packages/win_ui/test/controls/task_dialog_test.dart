@@ -145,7 +145,7 @@ void main() {
       rtl: true,
     );
     final button = find.byWidgetPredicate((w) => w is WinButton && w.child == '下一步');
-    await t.ensureVisible(button);
+    await ScrollScope.reveal(t.element(button));
     await t.pumpAndSettle();
     expect(button.hitTestable(), findsOne);
     await t.sendKeyEvent(.escape);

@@ -1,0 +1,47 @@
+import 'package:flutter/widgets.dart';
+import 'package:material2_ui/material2_ui.dart';
+
+/// 用菜单管理文件。
+class M2MenusExample extends StatefulWidget {
+  const M2MenusExample({super.key});
+
+  @override
+  State<M2MenusExample> createState() => _M2MenusExampleState();
+}
+
+class _M2MenusExampleState extends State<M2MenusExample> {
+  bool starred = false;
+
+  List<MenuItem> get actions => [
+    M2MenuItem(
+      title: starred ? '取消收藏' : '收藏',
+      leading: Icons.star,
+      onPressed: () => setState(() => starred = !starred),
+    ),
+    const M2MenuItem.divider(),
+    const M2MenuItem(title: '打印', disabled: true),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: .min,
+    children: [
+      M2MenuBar(
+        items: [M2MenuItem(title: '文件', children: actions)],
+      ),
+      M2ContextMenu(
+        getMenus: () => actions,
+        child: M2ListTile(
+          leading: starred ? Icons.star : Icons.star_border,
+          title: '行程.pdf',
+          trailing: M2PopupMenu(
+            getMenus: () => actions,
+            child: const M2IconButton(icon: Icons.more_vert, tooltip: '文件操作'),
+          ),
+        ),
+      ),
+      const M2Divider(),
+      M2Menu(items: actions, autofocus: false),
+    ],
+  );
+}

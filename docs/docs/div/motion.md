@@ -87,8 +87,8 @@ const Transition.all([
 | `static const TransitionField widthFactor` | auto 宽度相对自然盒宽度的系数。Layout 影响。 |
 | `static const TransitionField heightFactor` | auto 高度相对自然盒高度的系数。Layout 影响。 |
 | `static const TransitionField bgColor` | 节点背景色。 |
-| `static const TransitionField padding` | 内边距。Layout 影响（待 layout 接入）。 |
-| `static const TransitionField margin` | 外边距。Layout 影响（待 layout 接入）。 |
+| `static const TransitionField padding` | 内边距。影响布局。 |
+| `static const TransitionField margin` | 外边距。影响布局。 |
 | `static const TransitionField alignment` | 单 child 在容器内的对齐（Flutter `Container.alignment` 语义）。Layout 影响。 |
 | `static const TransitionField border` | 边框。Paint-only（2026-07-04 用户裁决：border 仅绘制，不参与布局）。 |
 | `static const TransitionField borderRadius` | 圆角。Paint-only（不影响 box 尺寸）。`BorderRadiusGeometry` 自研类型，吸收旧 round / circle 枚举值（独立 transition 通道随之消失， 单 borderRadius 通道 last-wins，计划 §0.7 用户知情接受）。 |
@@ -109,6 +109,9 @@ const Transition.all([
 | `static const TransitionField filter` | 自身滤镜（`Filter` 聚合：blur / saturate / brightness / contrast / grayscale / sepia / invert / hueRotate / opacity）。Paint-only。 作用于节点全部视觉，模糊溢出边界不裁剪。 |
 | `static const TransitionField backdropFilter` | backdrop filter（毛玻璃 / 背景模糊，`Filter` 聚合）。Paint-only。 默认按节点视觉边界裁剪滤镜区域，且不影响 shadow / border / outline。 |
 | `static const List<TransitionField> values` | 按声明顺序列出全部枚举值。 |
+| `final bool isInherited` | **内部协作** · 是否随父快照向后代传播。当前层仍可显式覆盖。 |
+| `final bool affectsLayout` | **内部协作** · 是否影响文字排版或盒子约束。 |
+| `final bool affectsPaint` | **内部协作** · 是否影响绘制；与布局标记独立，文字溢出同时影响两者。 |
 
 ## Animation {#animation}
 

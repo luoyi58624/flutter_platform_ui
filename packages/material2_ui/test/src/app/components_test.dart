@@ -28,7 +28,7 @@ void main() {
     (TargetPlatform.iOS, 3.0, false),
   ]) {
     testWidgets('滚动条按平台选择尺寸和交互，切换明暗不丢失偏移', (tester) async {
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(scroll.dispose);
       final list = Scroll(controller: scroll, children: const [SizedBox(height: 3000)]);
       Future<void> mount(Brightness brightness) => tester.pumpWidget(
@@ -81,7 +81,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('切换子树预设保留滚动位置，空实现不会回退到 M2 或系统滚动条', (tester) async {
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     final refresh = RefreshController();
     var count = 0;
@@ -107,11 +107,11 @@ void main() {
     await refresh.show();
     expect(count, 0);
     scroll.jumpTo(120);
-    // 依赖变化时 Flutter 可替换 ScrollPosition；列表 State 和真实偏移应保留。
-    final state = tester.state<ScrollableState>(find.byType(Scrollable));
+    // 依赖变化时 Flutter 可替换 ScrollHostPosition；列表 State 和真实偏移应保留。
+    final state = scroll.position;
     await mount(const M2Components());
     expect(bars, findsOneWidget);
-    expect(tester.state<ScrollableState>(find.byType(Scrollable)), same(state));
+    expect(scroll.position, same(state));
     expect(scroll.offset, 120);
     scroll.jumpTo(0);
     final task = refresh.show();
@@ -142,7 +142,7 @@ void main() {
     await mount(
       const ComponentProvider(
         components: _WithoutScrollChrome(),
-        child: Scroll.sliver(scrollbar: M2Scrollbar(), slivers: []),
+        child: Scroll.virtual(scrollbar: M2Scrollbar(), segments: []),
       ),
     );
     expect(bars, findsOneWidget);

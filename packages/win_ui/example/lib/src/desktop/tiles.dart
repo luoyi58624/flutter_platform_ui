@@ -10,7 +10,7 @@ class const _Tiles({required final StartLayout layout, required final List<MenuI
 class _TilesState extends State<_Tiles> {
   late DesktopSession session;
   DesktopPreferences get prefs => session.prefs;
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
 
   @override
   void dispose() {
@@ -117,7 +117,7 @@ class _TilesState extends State<_Tiles> {
   }
 
   void _edgeScroll(DragTargetDetails<AppLink> d) {
-    if (!_scroll.hasClients) return;
+    if (!_scroll.attached) return;
     final box = context.findRenderObject()! as RenderBox;
     final dy = box.globalToLocal(d.offset + const Offset(28, 28)).dy;
     final step = dy < 30

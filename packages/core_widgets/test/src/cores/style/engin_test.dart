@@ -142,12 +142,20 @@ void main() {
       onSelected: .new(onDark: .new(color: blue)),
     );
     final values = <ResolvedStyle>[];
+    StyleEngin? engine;
+    final notifications = <ResolvedStyle>[];
     var idle = 0;
     final reader = Column(
       children: [
         Builder(
           builder: (context) {
             values.add(StyleEngin.resolve(context, rule, selected: true));
+            if (engine == null) {
+              engine = .new(context, rule, selected: true)..onChanged = notifications.add;
+            } else {
+              engine!.update(context, rule);
+            }
+            expect(engine!.value, values.last);
             expect(
               rule.resolveEnvironment(context, selected: true).color,
               values.last.currentColor == blue ? blue : null,
@@ -185,6 +193,7 @@ void main() {
     ]) {
       await tester.pumpWidget(tree(w, brightness));
       expect(values, hasLength(count));
+      expect(notifications, values.skip(1));
       expect(
         values.last,
         StyleEngin.resolveWith(

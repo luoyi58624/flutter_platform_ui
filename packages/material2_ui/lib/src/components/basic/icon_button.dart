@@ -16,6 +16,12 @@ class const M2IconButton({
   /// 点击、键盘和读屏共用的激活动作。
   final EventHandler<TapEventDetails>? onTap,
 
+  /// 完整交互配置，优先级与基础 [Button] 一致。
+  final Event? event,
+
+  /// 用作折叠开关时，将展开状态传给按钮的读屏节点。
+  final bool? expanded,
+
   /// 悬停、长按和读屏共用的操作提示。省略或传入空字符串时不创建 [M2Tooltip]。
   final String? tooltip,
 
@@ -72,6 +78,8 @@ class const M2IconButton({
               ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))
               : surface,
           disabled: disabled || loading,
+          event: event,
+          expanded: expanded,
           onTap: onTap,
           semanticLabel: semanticLabel,
           child: M2RippleFace(

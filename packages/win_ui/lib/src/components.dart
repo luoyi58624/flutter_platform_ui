@@ -7,11 +7,11 @@ import 'menus/menu.dart' show WinSelectionStyle;
 /// 只关闭框内直接子视口的浮动条；滚动行中的编辑器仍按自己的样式工作。
 class FrameScope extends InheritedWidget {
   const FrameScope({super.key, required this.outer, required super.child});
-  final ScrollableState? outer;
+  final ScrollHostPosition? outer;
 
   static bool hosts(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<FrameScope>();
-    return scope != null && scope.outer == Scrollable.maybeOf(context);
+    return scope != null && scope.outer == ScrollScope.maybeOf(context);
   }
 
   @override

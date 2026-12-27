@@ -21,7 +21,7 @@ void main() {
       size,
       scale: 1.5,
     );
-    await tester.ensureVisible(field);
+    await ScrollScope.reveal(tester.element(field));
     await tester.pumpAndSettle();
     await tester.tap(field);
     await tester.pumpAndSettle();

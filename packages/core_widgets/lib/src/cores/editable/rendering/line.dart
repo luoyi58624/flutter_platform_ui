@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' hide TextPainter;
 
 import '../../../../flutter_widgets.dart';
 import '../../div/text/painter.dart';
+import '../../scroll/virtual/internal/render.dart' show RenderVirtualItems;
 import '../document/edit_buffer.dart';
 import 'inline.dart';
 
@@ -912,7 +913,7 @@ class RenderEditableLine extends RenderBox {
     RenderObject child = this;
     for (var parent = child.parent; parent != null; parent = parent.parent) {
       // 停放的行仍挂载，但列表不会为它提供滚动偏移。
-      if (parent is RenderSliver) return parent.childScrollOffset(child) != null;
+      if (parent is RenderVirtualItems) return parent.childScrollOffset(child) != null;
       child = parent;
     }
     return true;

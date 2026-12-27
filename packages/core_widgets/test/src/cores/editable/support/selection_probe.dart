@@ -20,8 +20,8 @@ class EditingStyle {
   final CaretStyle? caretStyle;
   final bool softWrap;
   final double cacheExtent;
-  final ScrollController? scrollController;
-  final ScrollController? horizontalScrollController;
+  final ScrollDriver? scrollController;
+  final ScrollDriver? horizontalScrollController;
   final EditableSpanBuilder? spanBuilder;
 }
 
@@ -64,7 +64,7 @@ class EditorProbe {
     : _initial = text;
   final String _initial;
   final bool singleLine;
-  final ScrollController? scrollController, horizontalScrollController;
+  final ScrollDriver? scrollController, horizontalScrollController;
   final key = GlobalKey<EditableState>();
   EditBuffer? _lastBuffer;
   EditableState? get maybeState => key.currentState;

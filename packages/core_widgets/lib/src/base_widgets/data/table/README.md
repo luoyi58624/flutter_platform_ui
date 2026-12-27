@@ -10,6 +10,8 @@
 | TableStyle | 外观与尺寸，包括表格高度、行高、网格线和各结构面的样式 |
 | Table | 把前两者画出来；`event` 接收用户交互，上层可用 `icons`、`unsortedIcon`、`labels` 注入图标与读屏文案 |
 
+选择列与展开列默认复用 `Checkbox` 和 `Button`。品牌库可通过 `checkboxBuilder` 和 `expandButtonBuilder` 接入自己的复选框和图标按钮，沿用传入的状态、读屏名称和事件。排序与拖拽共用表头热区，使用 `sortHeaderBuilder` 装饰整个表头单元格。
+
 外部控制器长期持有，先卸载表格再 dispose。
 
 表格不依赖国际化服务，也不要求注册 delegate。复选框区分未选、混合和全选；展开控件提供展开状态，带排序的表头提供当前排序方向。列标题、自定义内容和空态文案均由调用方提供，空态通过 `emptyBuilder` 定义。在 RTL 下，各固定带内的显示顺序镜像，左、右固定仍指物理方位，不改写控制器中的列顺序。

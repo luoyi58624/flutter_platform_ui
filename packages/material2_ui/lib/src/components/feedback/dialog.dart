@@ -2,11 +2,19 @@ import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Dialog;
-import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, SingleChildScrollView, TextPainter;
+import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, TextPainter;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
 import '../../theme.dart';
+
+/// 内置确认栏把上下各一部分留白用作点击区。自定义 footer 不受该布局约定影响。
+class DialogActionBar extends PreferredSize {
+  const DialogActionBar({super.key, required super.preferredSize, required super.child, required this.inset});
+
+  /// 热区之外还需保留的单侧留白。
+  final double inset;
+}
 
 /// 对话框的底色、正文色、圆角和海拔；非空字段覆盖祖先配置。
 @immutable
@@ -131,10 +139,7 @@ class const M2Dialog({
           canRequestFocus: false,
           includeSemantics: false,
           onFocusChange: _bodyFocus,
-          child: NotificationListener<ScrollMetricsNotification>(
-            onNotification: (change) => _revealFocus(body, change, line),
-            child: body,
-          ),
+          child: ScrollObserver(onDimensions: (position) => _revealFocus(body, position, line), child: body),
         ),
       );
     }
@@ -204,6 +209,10 @@ class const M2Dialog({
           builder: (context, box) {
             // 自带 Scroll 的正文不能搬到标题滚动区。即使在横屏键盘上方，也给它保留一行完整的编辑空间。
             final fixed = title != null && (title is! String || child is Scroll);
+            final inset = switch (footer) {
+              DialogActionBar(:final inset) => inset,
+              _ => box.maxHeight < 176 ? 4.0 : 8.0,
+            };
             final base = footer == null ? 0.0 : 56.0;
             final shortTitle = fixed && box.maxHeight < field + titleLine + base;
             final minimum = shortTitle ? math.max(field, box.maxHeight - base) : field;
@@ -232,10 +241,10 @@ class const M2Dialog({
                   _bounded(
                     Padding(
                       // 一个操作区和两行输入框都放不下时，让出纵向空间，不缩小按钮。
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: box.maxHeight < 176 ? 4 : 8),
+                      padding: .symmetric(horizontal: 8, vertical: inset),
                       child: footer!,
                     ),
-                    math.min(height * .7, math.max(56, height - reserve)),
+                    math.min(height * .7, math.max(base, height - reserve)),
                     end: true,
                   ),
               ],
@@ -271,20 +280,18 @@ class const M2Dialog({
 
   /// 旋转时键盘可能变矮，正文视口却缩得更多。仅在布局改变后显露本层焦点，
   /// 不监听普通滚动，也不干涉其他对话框和内层滚动容器。
-  static bool _revealFocus(Scroll body, ScrollMetricsNotification change, double line) {
-    final metrics = change.metrics;
-    if (change.depth != 0 || metrics.maxScrollExtent <= 0 || metrics.axis != .vertical) return false;
+  static void _revealFocus(Scroll body, ScrollHostPosition metrics, double line) {
+    if (metrics.maxScrollExtent <= 0 || metrics.axis != .vertical) return;
     final target = FocusManager.instance.primaryFocus?.context;
-    if (target == null || !target.mounted || target.findAncestorWidgetOfExactType<Scroll>() != body) return false;
+    if (target == null || !target.mounted || target.findAncestorWidgetOfExactType<Scroll>() != body) return;
     final render = target.findRenderObject();
-    if (render == null || !render.attached) return false;
+    if (render == null || !render.attached) return;
     // 焦点本身优先；余量先让给选区手柄或一行字段错误，再显露上方的标签。
     final rect = render.paintBounds;
     final room = metrics.viewportDimension - rect.height;
     final below = room > 0 && room < line + 8 ? room / 2 : room.clamp(0.0, line + 8);
     final above = (room - below).clamp(0.0, line * 2);
     render.showOnScreen(rect: Rect.fromLTRB(rect.left, rect.top - above, rect.right, rect.bottom + below));
-    return false;
   }
 
   /// 仅在标题可能占满剩余空间时排版测量，给正文留出一行输入框及顶部留白。
@@ -309,17 +316,16 @@ class const M2Dialog({
   /// 操作按钮换行或自定义标题过大时允许局部滚动，不能让它们挤掉整个正文。
   static Widget _bounded(Widget content, double height, {bool end = false}) => flutter.ConstrainedBox(
     constraints: BoxConstraints(maxHeight: height),
-    child: NotificationListener<ScrollMetricsNotification>(
-      onNotification: (event) {
-        if (event.depth != 0 || event.metrics.maxScrollExtent <= 0) return false;
+    child: ScrollObserver(
+      onDimensions: (position) {
+        if (position.maxScrollExtent <= 0) return;
         final target = FocusManager.instance.primaryFocus?.context;
-        if (target != null && target.mounted && Scrollable.maybeOf(target)?.notificationContext == event.context) {
+        if (target != null && target.mounted && ScrollScope.maybeOf(target) == position) {
           final render = target.findRenderObject();
           if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
         }
-        return false;
       },
-      child: flutter.SingleChildScrollView(primary: false, reverse: end, child: content),
+      child: Scroll.single(reverse: end, dragStartBehavior: .down, child: content),
     ),
   );
 }

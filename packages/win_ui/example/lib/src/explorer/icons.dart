@@ -36,7 +36,7 @@ typedef _GridGroup = ({List<Entry> items, int columns, double top, double height
 class _IconsState extends State<_Icons> {
   _ExplorerState get owner => widget.owner;
   ExplorerModel get model => owner.model;
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   final _groups = <_GridGroup>[];
   late int _location;
 
@@ -52,7 +52,7 @@ class _IconsState extends State<_Icons> {
     if (model.routeRevision != _location) {
       _location = model.routeRevision;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scroll.hasClients) return;
+        if (!mounted || !_scroll.attached) return;
         _scroll.jumpTo(0);
         if (model.current case final e?) reveal(e);
       });
@@ -66,7 +66,7 @@ class _IconsState extends State<_Icons> {
   }
 
   void reveal(Entry e) {
-    if (!_scroll.hasClients) return;
+    if (!_scroll.attached) return;
     for (final g in _groups) {
       final index = g.items.indexOf(e);
       if (index < 0) continue;
@@ -85,7 +85,7 @@ class _IconsState extends State<_Icons> {
 
   KeyEventResult _key(FocusNode focus, KeyEvent event) {
     if (!mounted ||
-        !_scroll.hasClients ||
+        !_scroll.attached ||
         event is KeyUpEvent ||
         !focus.hasPrimaryFocus ||
         HardwareKeyboard.instance.isAltPressed ||
@@ -328,17 +328,14 @@ class _IconsState extends State<_Icons> {
             const insets = EdgeInsets.fromLTRB(19, 0, 15, 6);
             final width = math.max(1.0, box.maxWidth - insets.horizontal);
             final layout = model.layout;
-            final slivers = <Widget>[];
+            final segments = <Widget>[];
             _groups.clear();
             var top = 0.0;
             void group(String? label, List<Entry> items, {bool recent = false}) {
               if (label != null) {
                 final height = math.max(36.0, scaler.scale(16) * 1.3 + 10);
-                slivers.add(
-                  SliverPadding(
-                    padding: const EdgeInsets.only(left: 8, right: 12),
-                    sliver: SliverToBoxAdapter(child: _header(label, items.length, height)),
-                  ),
+                segments.add(
+                  Padding(padding: const .only(left: 8, right: 12), child: _header(label, items.length, height)),
                 );
                 top += height;
                 if (owner._collapsed.contains(label)) return;
@@ -368,13 +365,13 @@ class _IconsState extends State<_Icons> {
               _groups.add((items: items, columns: count, top: top, height: h));
               final rows = (items.length / count).ceil();
               top += rows * h + insets.vertical;
-              slivers.add(
-                SliverPadding(
+              segments.add(
+                VirtualPadding(
                   padding: insets.copyWith(right: insets.right + width - available),
-                  sliver: SliverGrid.builder(
+                  child: VirtualGrid.builder(
+                    itemCount: items.length,
                     crossAxisCount: count,
                     mainAxisExtent: h,
-                    itemCount: items.length,
                     itemBuilder: (context, i) => _tile(items[i], recent: recent),
                   ),
                 ),
@@ -391,16 +388,14 @@ class _IconsState extends State<_Icons> {
               group(null, model.rows);
             }
             if (model.rows.isEmpty) {
-              slivers.add(
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Center(child: _info(model.searching ? '没有与搜索条件匹配的项。' : '此文件夹为空。')),
-                  ),
+              segments.add(
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Center(child: _info(model.searching ? '没有与搜索条件匹配的项。' : '此文件夹为空。')),
                 ),
               );
             }
-            return Scroll.sliver(controller: _scroll, slivers: slivers);
+            return Scroll.virtual(controller: _scroll, segments: segments);
           },
         ),
       ),

@@ -1,0 +1,40 @@
+import 'package:flutter/widgets.dart';
+import 'package:material2_ui/material2_ui.dart';
+
+/// 浮动工具栏与自定义面板。
+class M2ToolbarExample extends StatefulWidget {
+  const M2ToolbarExample({super.key});
+
+  @override
+  State<M2ToolbarExample> createState() => _M2ToolbarExampleState();
+}
+
+class _M2ToolbarExampleState extends State<M2ToolbarExample> {
+  int size = 16;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: .min,
+    spacing: 16,
+    children: [
+      M2FloatingToolbar(
+        items: [
+          .new(title: '缩小', disabled: size <= 12, onPressed: () => setState(() => size -= 2)),
+          .new(title: '放大', disabled: size >= 24, onPressed: () => setState(() => size += 2)),
+        ],
+      ),
+      M2Dropdown(
+        builder: (context) => M2Card(
+          child: M2ListTile(
+            title: '恢复默认字号',
+            onTap: (_) {
+              Popup.of(context).close();
+              setState(() => size = 16);
+            },
+          ),
+        ),
+        child: Text('正文 · $size px ▾', style: .new(fontSize: size.toDouble())),
+      ),
+    ],
+  );
+}

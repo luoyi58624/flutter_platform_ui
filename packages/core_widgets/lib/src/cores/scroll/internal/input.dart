@@ -1,22 +1,19 @@
-import 'package:flutter/gestures.dart';
-
-import '../../../../flutter_widgets.dart';
-import '../../../events/event.dart' show Event, EventConfig;
-import '../../div/event/engin.dart' show DragEventDetails, EventEngin, PointerEventDetails;
-import '../position.dart' show ScrollHostController;
+part of '../position.dart';
 
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。
-final class ScrollHostInput {
+final class _ScrollInput {
   /// 单轴用主控制器；双轴主控制器固定为纵向，另传入横向控制器。
-  ScrollHostInput(this._main, [this._horizontal]);
+  _ScrollInput(this._main, [this._horizontal]);
 
-  final ScrollHostController _main;
-  final ScrollHostController? _horizontal;
+  final ScrollHostPosition _main;
+  final ScrollHostPosition? _horizontal;
   final _pointers = <int>{};
-  ScrollHoldController? _hold, _horizontalHold;
   DragEventDetails? _down;
   bool _includeStart = false;
-  Drag? _drag;
+  bool _cancelled = false;
+  ScrollHostPosition? _drag;
+  int _id = 0;
+  bool dismissKeyboard = false;
   late Axis _axis;
   (PointerCancelEvent, Offset)? _interrupted;
 
@@ -24,15 +21,25 @@ final class ScrollHostInput {
   Event event(
     Set<PointerDeviceKind> devices, {
     Axis axis = .vertical,
+    bool keyboard = false,
     HitTestBehavior behavior = .deferToChild,
     DragStartBehavior dragStartBehavior = .start,
     DeviceGestureSettings? gestureSettings,
   }) {
-    final horizontal = _horizontal != null || axis == Axis.horizontal;
-    final vertical = axis == Axis.vertical;
-    return Event(
+    final horizontal = _horizontal != null || axis == .horizontal;
+    final vertical = axis == .vertical;
+    return .new(
       behavior: behavior,
-      config: EventConfig(dragDevices: devices),
+      config: .new(dragDevices: devices),
+      onPointerSignal: _signal,
+      // 键盘遍历不经过 Scrollable；沿渲染树显露目标，鼠标移入不挪动内容。
+      onFocus: (e) {
+        if (e.focusReason == .keyboard && !e.defaultPrevented) {
+          FocusManager.instance.primaryFocus?.context?.findRenderObject()?.showOnScreen();
+        }
+      },
+      onKeyDown: keyboard ? _key : null,
+      onKeyRepeat: keyboard ? _key : null,
       onPointerDown: _begin,
       onPointerUp: _end,
       onPointerCancel: (e) => _up(e.pointer, cancel: e),
@@ -50,139 +57,128 @@ final class ScrollHostInput {
     );
   }
 
-  void _begin(PointerEventDetails e) {
-    if (_pointers.isEmpty) {
-      _main.updatePointerOrigin(e.globalPosition);
-      _horizontal?.updatePointerOrigin(e.globalPosition);
+  /// 只有显式的主滚动区才消费按键，不抢菜单、表格、编辑器的方向键。
+  void _key(KeyEventDetails event) {
+    final p = _main;
+    if (event.defaultPrevented || !p.acceptsInput) return;
+    final sign = p.reversed ? -1.0 : 1.0;
+    final delta = switch (event.logicalKey) {
+      .arrowLeft when p.axis == .horizontal => -50 * sign,
+      .arrowRight when p.axis == .horizontal => 50 * sign,
+      .arrowUp when p.axis == .vertical => -50 * sign,
+      .arrowDown when p.axis == .vertical => 50 * sign,
+      .pageUp => -p.viewportDimension * .85 * sign,
+      .pageDown => p.viewportDimension * .85 * sign,
+      .home => -p.extentBefore,
+      .end => p.extentAfter,
+      _ => 0.0,
+    };
+    final target = (p.pixels + delta).clamp(p.minScrollExtent, p.maxScrollExtent);
+    if (delta == 0 || target == p.pixels) return;
+    event
+      ..preventDefault()
+      ..stopPropagation();
+    p.animateTo(target, duration: const .new(milliseconds: 125), curve: Curves.easeOut);
+  }
+
+  void _signal(PointerEventDetails details) {
+    final e = details.pointerEvent as PointerSignalEvent;
+    final other = _horizontal;
+    if (other == null) {
+      _main.handlePointerSignal(e, details);
+      return;
     }
+    if (e is PointerScrollInertiaCancelEvent) {
+      other.cancelPointerScroll();
+      _main.cancelPointerScroll();
+      details.preventDefault();
+      return;
+    }
+    final cross = details.remainingDelta.dx.abs() > details.remainingDelta.dy.abs();
+    if (!(cross ? other : _main).handlePointerSignal(e, details)) {
+      (cross ? _main : other).handlePointerSignal(e, details);
+    }
+  }
+
+  void _begin(PointerEventDetails e) {
     _pointers.add(e.pointer);
   }
 
   void _end(PointerEventDetails e) => _up(e.pointer);
 
-  /// 最后一指被取消时才阻止刷新器按松手结算。换指后旧指的取消不能代替新指松手。
   void _up(int pointer, {PointerCancelEvent? cancel}) {
     _pointers.remove(pointer);
-    if (_pointers.isEmpty) {
-      _main.updatePointerOrigin(null, cancelled: cancel != null);
-      _horizontal?.updatePointerOrigin(null, cancelled: cancel != null);
+    if (cancel != null && _drag != null) {
+      _interrupted = (cancel, EventEngin.interruptedVelocity(cancel));
+      if (_pointers.isEmpty) _cancelled = true;
     }
-    if (cancel != null && _drag != null) _interrupted = (cancel, EventEngin.interruptedVelocity(cancel));
-    if (_down?.pointer == pointer) _releaseHolds();
+    if (_down?.pointer == pointer) {
+      _down = null;
+      if (_main.outOfRange) _main._settle(0);
+      if (_horizontal?.outOfRange ?? false) _horizontal!._settle(0);
+    }
   }
 
-  ScrollPosition? _draggable(ScrollHostController? host) {
-    if (host == null || !host.hasClients) return null;
-    final position = host.position;
-    return position.hasContentDimensions && position.physics.shouldAcceptUserOffset(position) ? position : null;
-  }
-
-  /// 按下暂停可滚轴的惯性。已经起拖时只认领新指，沿用原活动及锁定轴。
   void _holdDrag(DragEventDetails e, DragStartBehavior behavior, DeviceGestureSettings? settings) {
     if (_drag != null) {
       e.eagerGesture();
       return;
     }
-    if (_hold != null || _horizontalHold != null) return;
-    final main = _draggable(_main), horizontal = _draggable(_horizontal);
-    if (main == null && horizontal == null) return;
+    if (_down != null || (!_main.acceptsInput && !(_horizontal?.acceptsInput ?? false))) return;
     final alone = !e.hasGesturePeers;
     if (alone) {
       e.setDragStartDistance(0);
     } else if (_horizontal != null) {
-      // 双轴仍是互斥的单轴拖动，横向不能等到自由拖拽的较大阈值。
       e.setDragStartDistance(computeHitSlop(e.pointerEvent.kind, settings));
     }
-    _includeStart = alone || behavior == .down;
     _down = e;
-    _hold = main?.hold(() => _hold = null);
-    _horizontalHold = horizontal?.hold(() => _horizontalHold = null);
+    _includeStart = alone || behavior == .down;
+    _main.stop();
+    _horizontal?.stop();
   }
 
-  void _releaseHolds() {
-    _down = null;
-    _hold?.cancel();
-    _horizontalHold?.cancel();
-  }
-
-  /// 认领成功才开始滚动。目标位置在 drag 内自行结束 hold，另一轴立即释放。
   void _startDrag(DragEventDetails e) {
-    final cross = _horizontal != null && e.dragAxis == .horizontal;
-    final position = _draggable(cross ? _horizontal : _main);
-    if (position == null) return _releaseHolds();
-    if (!e.eagerGesture()) return;
-    final held = cross ? _horizontalHold : _hold;
-    final start = _includeStart && held != null && _down?.pointer == e.pointer ? _down! : e;
+    final p = _horizontal != null && e.dragAxis == .horizontal ? _horizontal : _main;
+    if (!p.acceptsInput || !e.eagerGesture()) return;
+    final down = _down;
     _down = null;
-    (cross ? _hold : _horizontalHold)?.cancel();
     _axis = e.dragAxis!;
-    _drag = position.drag(
-      DragStartDetails(
-        sourceTimeStamp: start.timeStamp,
-        globalPosition: start.globalPosition,
-        localPosition: start.localPosition,
-        kind: start.pointerEvent.kind,
-      ),
-      () {
-        _drag = null;
-        _interrupted = null;
-      },
-    );
-    // 位移由实际活动处理一次，反向滚动也只在活动内部翻转。
-    if (start != e) {
-      final moved = e.globalPosition - start.globalPosition;
-      _move(e, e.dragAxis == .horizontal ? moved.dx : moved.dy);
-    }
+    final distance = e.globalPosition - (down?.globalPosition ?? e.globalPosition);
+    final delta = _axis == .horizontal ? distance.dx : distance.dy;
+    final target = p._resolve(delta);
+    if (dismissKeyboard) FocusManager.instance.primaryFocus?.unfocus();
+    _drag = target;
+    _cancelled = false;
+    _id = target._startDrag();
+    if (_includeStart && down?.pointer == e.pointer && delta != 0 && _id == target._generation) target._dragBy(delta);
   }
 
-  void _updateDrag(DragEventDetails e) => _move(e, e.remainingPrimaryDelta(e.dragAxis!));
-
-  void _move(DragEventDetails e, double delta) {
-    if (delta == 0) return;
-    _drag?.update(
-      DragUpdateDetails(
-        sourceTimeStamp: e.timeStamp,
-        delta: e.dragAxis == .horizontal ? Offset(delta, 0) : Offset(0, delta),
-        primaryDelta: delta,
-        globalPosition: e.globalPosition,
-        localPosition: e.localPosition,
-        kind: e.pointerEvent.kind,
-      ),
-    );
+  void _updateDrag(DragEventDetails e) {
+    final target = _drag;
+    if (target == null || _id != target._generation) return;
+    target._dragBy(e.remainingPrimaryDelta(_axis));
   }
 
-  void _endDrag(DragEventDetails e) => _drag?.end(
-    DragEndDetails(
-      velocity: e.velocity,
-      primaryVelocity: e.primaryVelocity,
-      globalPosition: e.globalPosition,
-      localPosition: e.localPosition,
-    ),
-  );
+  void _endDrag(DragEventDetails e) => _finish(e.primaryVelocity ?? 0, false);
 
-  /// 真实取消保留正文惯性，但不能向协作方分发松手速度；失权与卸载不启动惯性。
   void _cancelDrag(PointerEvent event) {
     final interrupted = _interrupted;
-    if (interrupted != null && identical(interrupted.$1, event)) {
-      final horizontal = _axis == Axis.horizontal;
-      final speed = horizontal ? interrupted.$2.dx : interrupted.$2.dy;
-      if (speed != 0) {
-        _drag?.end(
-          DragEndDetails(
-            velocity: Velocity(pixelsPerSecond: horizontal ? Offset(speed, 0) : Offset(0, speed)),
-            primaryVelocity: speed,
-            globalPosition: event.position,
-          ),
-        );
-        return;
-      }
-    }
-    _drag?.cancel();
+    final v = interrupted != null && interrupted.$1 == event ? interrupted.$2 : Offset.zero;
+    _finish(_drag != null && _axis == .horizontal ? v.dx : v.dy, true);
   }
 
-  /// 离树时释放尚未起拖的暂停活动和未结束的拖动。
+  void _finish(double speed, bool cancelled) {
+    final target = _drag;
+    _drag = null;
+    _down = null;
+    _interrupted = null;
+    if (target != null && target.alive && _id == target._generation) {
+      target._release(speed, cancel: cancelled || _cancelled);
+    }
+  }
+
   void dispose() {
-    _releaseHolds();
-    _drag?.cancel();
+    _finish(0, true);
+    _pointers.clear();
   }
 }

@@ -622,19 +622,20 @@ Div 并不是将多个 Flutter Widget 简单包装成一个便捷组件，而是
 
 ```mermaid
 flowchart TD
-    A[Div / DivElement] --> B[RenderDiv]
-    C[Style 声明] --> D[StyleSpec 稀疏编译]
-    D --> E[StyleSpec.resolve → CascadeTick]
+    A[Div / DivElement] --> B[绑定父级与环境]
+    B --> F
+    C[Style 声明] --> E[StyleEngin.evaluate]
+    D[StyleSpec 稀疏字段] --> E
+    T[EventEngin 可选] -->|按压| F
     F[交互、主题、断点、继承] --> E
     E --> G[目标样式 target]
-    G --> H[Transition Driver / Keyframe Runner]
-    G --> I[当前提交样式 committed]
+    G -->|有动画| H[关键帧与过渡采样]
+    G -->|无动画| I[RenderDiv._commitResolved]
     H --> I
+    N[手工 ResolvedStyle] -->|applyStyle| I
     I --> J[DamageRouter]
     J --> K[Layout / Paint / Semantics]
     J --> L[InheritedDelta → SubtreeWalker]
-    B --> M[_PaintController / TextEngine / EventEngin]
-    I --> M
 ```
 
 以上为职责关系示意，不等同于严格调用顺序或完整 Widget 树。`div.dart` 定义 `Div extends RenderObjectWidget`，`element/element.dart` 定义 `DivElement extends RenderObjectElement`，`render/div.dart` 定义 `RenderDiv extends RenderBox`。不同内容形态仍可能产生子 Widget、子 RenderObject 或语义辅助节点，并非所有 Div 用法都只有一个运行时节点。
@@ -643,7 +644,7 @@ flowchart TD
 
 ## 3. 样式声明与级联优化
 
-**源码：** `../style/spec.dart`、`../style/engin.dart`、`style/cascade/tick.dart`、`../style/field_spec.dart`、`../style/bit_mask.dart`。
+**从哪里断点？** 独立计算直接看 [StyleEngin.evaluate](../style/engin.dart)。普通 Div 首挂看 [`_attachStyle`](render/binding.dart) → [`_reresolve`](render/timeline.dart) → 同一个 `evaluate`。只画结果时从 [`applyStyle`](render/div.dart) 开始，前面三步都不走。
 
 ### 3.1 稀疏样式编译与身份缓存
 
@@ -695,7 +696,7 @@ flowchart TD
 
 ## 5. 动画运行时
 
-**源码：** `style/animation/driver.dart`、`style/animation/frame_clock.dart`、`style/animation/keyframe_runner.dart`、`style/cascade/tick.dart`、`render/div.dart`（`_onAnimTick`、`_commitResolved`）。
+**源码：** [`_onAnimTick` 与 `_commitSample`](render/timeline.dart)、[字段采样](style/cascade/tick.dart)、[提交](render/div.dart)、[过渡驱动](style/animation/driver.dart)、[帧时钟](style/animation/frame_clock.dart)、[关键帧](style/animation/keyframe_runner.dart)。
 
 ### 5.1 target / committed 双快照
 

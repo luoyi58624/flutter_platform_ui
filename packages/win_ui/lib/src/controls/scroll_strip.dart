@@ -8,7 +8,7 @@ class const WinScrollStrip({
   super.key,
   required final Widget child,
   final Axis axis = Axis.horizontal,
-  final ScrollController? controller,
+  final ScrollDriver? controller,
   final String label = '内容',
   final Color? foreground,
 }) extends StatelessWidget {
@@ -20,7 +20,7 @@ class const WinScrollStrip({
     flat: true,
     label: label,
     foreground: foreground,
-    strip: SingleChildScrollView(controller: controller, scrollDirection: axis, primary: false, child: child),
+    strip: Scroll.single(controller: controller, scrollDirection: axis, primary: false, child: child),
   );
 }
 
@@ -43,34 +43,17 @@ class _OverflowStripState extends State<_OverflowStrip> {
   double get _width => _tabs ? 36 : 48;
   bool get _vertical => widget.axis == .vertical;
   double get _reserved => _vertical ? 24 : _width;
-  ScrollPosition? _position;
+  ScrollHostPosition? _position;
 
-  bool _metrics(ScrollMetricsNotification event) {
-    if (event.depth != 0 || event.metrics.axis != widget.axis) return false;
-    final metrics = event.metrics;
-    // 将上次为按钮保留的宽度还原之后再判断，避免临界处抖动与放大后残留。
+  void _metrics(ScrollHostPosition metrics) {
+    if (metrics.axis != widget.axis) return;
     final reserved = _position == null ? 0.0 : _reserved;
     final overflow = metrics.maxScrollExtent - metrics.minScrollExtent;
-    final next = overflow > reserved + .01 && metrics.viewportDimension + reserved >= _reserved + 30
-        ? Scrollable.maybeOf(event.context, axis: widget.axis)?.position
-        : null;
+    final next = overflow > reserved + .01 && metrics.viewportDimension + reserved >= _reserved + 30 ? metrics : null;
     if (mounted && next != _position) setState(() => _position = next);
-    return false;
   }
 
-  /// 鼠标竖向滚轮在横条上翻动内容。内层已有可滚动区域时由它先消费，
-  /// 到边界不抢信号，使父窗口能接着滚动。
-  void _wheel(PointerSignalEvent e) {
-    final pos = _position;
-    if (pos == null || e is! PointerScrollEvent || e.scrollDelta.dy == 0 || e.scrollDelta.dx != 0) return;
-    final delta = e.scrollDelta.dy;
-    if ((delta > 0 ? pos.extentAfter : pos.extentBefore) <= .01) return;
-    GestureBinding.instance.pointerSignalResolver.register(e, (_) {
-      if (mounted && pos == _position) pos.pointerScroll(delta);
-    });
-  }
-
-  Widget _buttons(ScrollPosition position) => ListenableBuilder(
+  Widget _buttons(ScrollHostPosition position) => ListenableBuilder(
     listenable: position,
     builder: (context, _) {
       final skin = ControlSkin.of(context);
@@ -112,11 +95,24 @@ class _OverflowStripState extends State<_OverflowStrip> {
           bottom: _position != null && _vertical ? _reserved : 0,
         ),
         child: FrameScope(
-          outer: Scrollable.maybeOf(context),
-          child: Listener(
-            behavior: HitTestBehavior.translucent,
-            onPointerSignal: _vertical ? null : _wheel,
-            child: NotificationListener<ScrollMetricsNotification>(onNotification: _metrics, child: widget.strip),
+          outer: ScrollScope.maybeOf(context),
+          child: Div(
+            event: _vertical
+                ? null
+                : .new(
+                    behavior: .translucent,
+                    onPointerSignal: (event) {
+                      final pos = _position;
+                      final delta = event.remainingDelta;
+                      if (pos == null || event.pointerEvent is! PointerScrollEvent || delta.dy == 0 || delta.dx != 0) {
+                        return;
+                      }
+                      if ((delta.dy > 0 ? pos.extentAfter : pos.extentBefore) <= .01) return;
+                      event.consumePrimaryDelta(.vertical, delta.dy);
+                      pos.pointerScroll(delta.dy);
+                    },
+                  ),
+            child: ScrollObserver(onDimensions: _metrics, child: widget.strip),
           ),
         ),
       ),

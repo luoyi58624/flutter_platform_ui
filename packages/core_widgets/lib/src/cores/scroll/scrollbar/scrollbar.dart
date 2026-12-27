@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 import '../../../events/event.dart' show Event;
 import '../../div/index.dart' show Div;
 import '../../div/event/index.dart' show PointerEventDetails;
-import '../position.dart' show ScrollHostPosition;
+import '../position.dart' show ScrollHostPosition, ScrollDriver;
 
 part 'painter.dart';
 part 'view.dart';
@@ -38,7 +38,7 @@ class Scrollbar {
   const Scrollbar({
     this.alwaysVisible = false,
     this.interactive = true,
-    this.trackTap = ScrollbarTrackTap.page,
+    this.trackTap = .page,
     this.thumbColor,
     this.hoverColor,
     this.trackHoverThumbColor,
@@ -51,8 +51,8 @@ class Scrollbar {
     this.minThumbLength = 18,
     this.mainAxisMargin = 0,
     this.crossAxisMargin = 0,
-    this.fadeDelay = const Duration(milliseconds: 600),
-    this.fadeDuration = const Duration(milliseconds: 200),
+    this.fadeDelay = const .new(milliseconds: 600),
+    this.fadeDuration = const .new(milliseconds: 200),
   }) : assert(thickness > 0 && thickness < double.infinity),
        assert(activeThickness == null || (activeThickness >= thickness && activeThickness < double.infinity)),
        assert(radius >= 0 && radius < double.infinity),
@@ -118,17 +118,15 @@ class Scrollbar {
 
   /// 根据子树主题及交互状态决定滑块颜色。
   Color resolveThumbColor(BuildContext context, {required bool hovered, required bool dragging}) {
-    if (dragging) return dragColor ?? hoverColor ?? thumbColor ?? const Color(0xaa777777);
-    if (hovered) return hoverColor ?? thumbColor ?? const Color(0x99777777);
-    return thumbColor ?? const Color(0x77777777);
+    if (dragging) return dragColor ?? hoverColor ?? thumbColor ?? const .new(0xaa777777);
+    if (hovered) return hoverColor ?? thumbColor ?? const .new(0x99777777);
+    return thumbColor ?? const .new(0x77777777);
   }
 
-  /// 使用 [details] 的方向和控制器装饰 [child]，不要另建滚动位置。
-  Widget build(BuildContext context, Widget child, ScrollableDetails details) {
+  /// 按 [direction] 读取 [controller] 的位置来装饰 [child]，不要另建滚动位置。
+  Widget build(BuildContext context, Widget child, ScrollDriver controller, AxisDirection direction) {
     assert(!fadeDelay.isNegative && !fadeDuration.isNegative);
-    final controller = details.controller;
-    if (controller == null) return child;
-    return _ScrollbarView(controller: controller, direction: details.direction, config: this, child: child);
+    return _ScrollbarView(controller: controller, direction: direction, config: this, child: child);
   }
 }
 
@@ -137,5 +135,5 @@ class NoScrollbar extends Scrollbar {
   const NoScrollbar();
 
   @override
-  Widget build(BuildContext context, Widget child, ScrollableDetails details) => child;
+  Widget build(BuildContext context, Widget child, ScrollDriver controller, AxisDirection direction) => child;
 }

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart' show Div, Positioned, Stack;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil;
-import 'package:core_widgets/widgets.dart' show PageView;
+import 'package:core_widgets/widgets.dart' show PageDriver, PageView;
 import 'package:flutter/services.dart';
 
 import 'command.dart';

@@ -11,6 +11,44 @@ void main() {
   const green = Color(0xff00ff00);
   tearDown(BenchmarkProbe.reset);
 
+  testWidgets('实例直接驱动手工盒：只求一次目标，没有 Div、事件、动画和隐式重算', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    final context = tester.element(find.byType(SizedBox));
+    BenchmarkProbe.reset();
+    final engine = StyleEngin(
+      context,
+      const .new(
+        width: 50,
+        height: 10,
+        onSelected: .new(width: '50%'),
+        onDisabled: .new(bgColor: red),
+      ),
+    );
+    final box = RenderDiv.resolved(engine.value);
+    final root = RenderProxyBox(box);
+    engine.onChanged = box.applyStyle;
+    const limits = BoxConstraints(maxWidth: 180, maxHeight: 80);
+    root.layout(limits);
+    expect(box.size, const Size(50, 10));
+    engine.setStates(selected: true, disabled: true);
+    expect(box.committedResolvedStyle, same(engine.value));
+    expect(engine.value.box.width?.percentPart, 50);
+    root.layout(limits);
+    expect(box.size, const Size(90, 10));
+    root.layout(const BoxConstraints(maxWidth: 220, maxHeight: 80));
+    expect(box.size, const Size(110, 10));
+    expect(BenchmarkProbe.cascadeTickCount, 2);
+    expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
+    expect(BenchmarkProbe.animDriverInstantiateCount, 0);
+    expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
+    engine.onChanged = null;
+    root.child = null;
+    box.dispose();
+    root.dispose();
+    engine.selected = false;
+    expect(engine.value.box.width?.pxPart, 50);
+  });
+
   test('销毁后允许晚到的退订，不允许借解绑重建监听源', () {
     BenchmarkProbe.reset();
     final box = RenderDiv();

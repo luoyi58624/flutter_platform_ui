@@ -6,6 +6,7 @@ import 'examples/button_variants.dart';
 import 'examples/icon_button.dart';
 import 'examples/button_group.dart';
 import 'examples/menu.dart';
+import 'examples/more_button.dart';
 import 'examples/popup_menu.dart';
 import 'examples/menu_bar.dart';
 import 'examples/dropdown.dart';
@@ -15,6 +16,7 @@ import 'select_page.dart';
 import 'examples/checkbox.dart';
 import 'examples/radio.dart';
 import 'examples/switch.dart';
+import 'examples/switch_states.dart';
 import 'examples/slider.dart';
 import 'examples/form.dart';
 import 'examples/form_item.dart';
@@ -77,7 +79,16 @@ class Exhibit {
     Exhibit('操作', 'icon_button', '图标按钮', 'M2IconButton', Icons.star_outline, IconButtonExample()),
     Exhibit('操作', 'button_group', '按钮组', 'M2ButtonGroup', Icons.view_week, ButtonGroupExample()),
     Exhibit('操作', 'menu', '命令菜单', 'M2Menu', Icons.menu_open, MenuExample(), maxWidth: 768),
-    Exhibit('操作', 'popup_menu', '弹出菜单', 'M2PopupMenu', Icons.more_vert, PopupMenuExample(), maxWidth: 600),
+    Exhibit('操作', 'more_button', '更多菜单', 'M2MoreButton', Icons.more_vert, MoreButtonExample(), maxWidth: 390),
+    Exhibit(
+      '操作',
+      'popup_menu',
+      '弹出菜单',
+      'M2PopupMenu',
+      Icons.arrow_drop_down_circle_outlined,
+      PopupMenuExample(),
+      maxWidth: 600,
+    ),
     Exhibit('操作', 'menu_bar', '菜单栏', 'M2MenuBar', Icons.web_asset, MenuBarExample(), maxWidth: 600),
     Exhibit('操作', 'dropdown', '下拉面板', 'M2Dropdown', Icons.arrow_drop_down_circle, DropdownExample()),
     Exhibit('表单', 'input', '输入框', 'M2Input', Icons.text_fields, InputExample()),
@@ -85,7 +96,16 @@ class Exhibit {
     Exhibit('表单', 'select', '下拉选择', 'M2Select', Icons.list_alt, SelectExample()),
     Exhibit('表单', 'checkbox', '复选框', 'M2Checkbox', Icons.check_box, CheckboxExample()),
     Exhibit('表单', 'radio', '单选框', 'M2Radio', Icons.radio_button_checked, RadioExample()),
-    Exhibit('表单', 'switch', '开关', 'M2Switch', Icons.toggle_on, SwitchExample()),
+    Exhibit(
+      '表单',
+      'switch',
+      '开关',
+      'M2Switch',
+      Icons.toggle_on,
+      SwitchExample(),
+      extra: (id: 'switch_states', title: '开、关与禁用', page: SwitchStatesExample()),
+      maxWidth: 600,
+    ),
     Exhibit('表单', 'slider', '滑块', 'M2Slider', Icons.tune, SliderExample()),
     Exhibit('表单', 'form', '表单', 'M2Form', Icons.assignment, FormExample()),
     Exhibit('表单', 'form_item', '表单项', 'M2FormItem', Icons.edit_note, FormItemExample()),

@@ -146,8 +146,8 @@ void main() {
     expect(bounds.right, lessThanOrEqualTo(312));
     expect(bounds.top, greaterThanOrEqualTo(32));
     expect(bounds.bottom, lessThanOrEqualTo(472));
-    final scroll = tester.state<ScrollableState>(find.descendant(of: panel, matching: find.byType(Scrollable)));
-    scroll.position.jumpTo(scroll.position.maxScrollExtent);
+    final scroll = tester.widget<ScrollScope>(find.descendant(of: panel, matching: find.byType(ScrollScope))).main;
+    scroll.jumpTo(scroll.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(label('Long action 17').hitTestable(), findsOneWidget);
     await tester.pumpWidget(M2TestHost.build(Div()));

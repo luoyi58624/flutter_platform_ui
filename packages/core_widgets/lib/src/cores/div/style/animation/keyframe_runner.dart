@@ -1,7 +1,7 @@
 import 'package:flutter/animation.dart' show Curve;
 
 import '../../../../../flutter_widgets.dart' show TickerModeData;
-import '../../../style/spec.dart';
+import '../../../style/engin.dart' show StyleSpec;
 import '../../../style/bit_mask.dart';
 import '../../../style/field_spec.dart';
 import '../../../../styles/style/resolved.dart';
@@ -194,7 +194,7 @@ class KeyframeRunner {
       final idx = FieldMask.lowestIndex(removed);
       removed = FieldMask.clearBit(removed, idx);
       final field = TransitionField.values[idx];
-      values[field] = FieldSpecs.of(field).read(base);
+      values[field] = field.read(base);
     }
     _lastAppliedMask = appliedMask;
     return values;
@@ -208,7 +208,6 @@ class KeyframeRunner {
     required Curve curve,
     required ResolvedStyle base,
   }) {
-    final spec = FieldSpecs.of(field);
     // 隐式端点（CSS implicit keyframe）：progress 落在首停靠点前 / 末停靠点后
     // 时，缺失侧以 base 值补位。
     var index = 0;
@@ -219,10 +218,10 @@ class KeyframeRunner {
     final to = index == stops.length ? null : stops[index];
     final fromOffset = from?.$1 ?? 0.0;
     final toOffset = to?.$1 ?? 1.0;
-    final fromValue = from == null ? spec.read(base) : from.$2;
+    final fromValue = from == null ? field.read(base) : from.$2;
     if (fromOffset >= toOffset) return fromValue;
     final localT = ((progress - fromOffset) / (toOffset - fromOffset)).clamp(0.0, 1.0);
-    return spec.lerp(fromValue, to == null ? spec.read(base) : to.$2, curve.transform(localT));
+    return field.lerp(fromValue, to == null ? field.read(base) : to.$2, curve.transform(localT));
   }
 
   /// detach 语义：时钟清零 + 停表（CSS 元素移出文档；重挂载后 [sync] 重建

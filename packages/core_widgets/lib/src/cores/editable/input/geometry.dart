@@ -8,7 +8,7 @@ extension _InputGeometry on EditableState {
     for (final axis in Axis.values) {
       if (axis == Axis.horizontal && softWrap) continue;
       final controller = axis == Axis.vertical ? _vertical : _horizontal;
-      if (!controller.hasClients || controller.position.maxScrollExtent <= controller.position.minScrollExtent) {
+      if (!controller.attached || controller.position.maxScrollExtent <= controller.position.minScrollExtent) {
         continue;
       }
       final paint = _scrollbarPaint(axis);

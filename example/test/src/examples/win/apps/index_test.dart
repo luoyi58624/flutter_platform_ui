@@ -107,13 +107,13 @@ void main() {
     await open(tester, 'Microsoft Store');
     await click(tester, label('百万列表'));
     final catalog = key('catalog-百万列表');
-    final list = find.descendant(of: catalog, matching: find.bySubtype<SliverList>());
-    expect(tester.widget<SliverList>(list).itemCount, 1000000);
+    final list = find.descendant(of: catalog, matching: find.bySubtype<VirtualList>());
+    expect(tester.widget<VirtualList>(list).itemCount, 1000000);
     expect(find.descendant(of: catalog, matching: find.byType(Image)).evaluate().length, lessThan(50));
     await tester.drag(catalog, const Offset(0, -400));
     await tester.pumpAndSettle();
-    final scroll = find.descendant(of: catalog, matching: find.byType(Scrollable));
-    double offset() => tester.state<ScrollableState>(scroll).position.pixels;
+    final scroll = find.descendant(of: catalog, matching: find.byType(ScrollScope));
+    double offset() => tester.widget<ScrollScope>(scroll).main.pixels;
     final scrolled = offset();
     expect(scrolled, greaterThan(0));
     final store = desktop.active!;

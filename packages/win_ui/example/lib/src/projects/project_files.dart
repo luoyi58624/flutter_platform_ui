@@ -58,7 +58,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
   static const _rowPadding = EdgeInsets.all(6);
   final _table = FocusNode(canRequestFocus: false);
   final _showAll = FocusNode();
-  final _rows = ScrollController(keepScrollOffset: false);
+  final _rows = ScrollDriver(keepOffset: false);
   _Entry? _current = _items[3];
   String _query = '';
   String _notice = '';
@@ -130,7 +130,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
   /// 筛选会默认选中首项，不能沿用旧偏移，否则菜单会操作一条看不见的记录。
   /// 文件等高，按索引比例分配滚动范围即可让首末项贴边，中间项也完整留在视口。
   void _revealRow([_Entry? item]) {
-    if (!_rows.hasClients || !_rows.position.hasContentDimensions) return;
+    if (!_rows.attached || !_rows.position.hasDimensions) return;
     final position = _rows.position;
     var offset = 0.0;
     if (item != null && position.maxScrollExtent > 0) {
@@ -213,7 +213,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
   void _sortBy(_Sort? sort) {
     if (_sort == sort) return;
     setState(() => _sort = sort);
-    // SliverList 按键迁移后会保留旧视口锚点。等该帧校正结束再定位当前行。
+    // VirtualList 按键迁移后会保留旧视口锚点。等该帧校正结束再定位当前行。
     final item = _current;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _current == item) _revealRow(item);
@@ -629,13 +629,13 @@ class _ProjectFilesState extends State<ProjectFiles> {
           )
         else
           Expanded(
-            child: Scroll.sliver(
+            child: Scroll.virtual(
               key: const ValueKey('project-rows'),
               controller: _rows,
-              slivers: [
-                SliverPadding(
+              segments: [
+                VirtualPadding(
                   padding: _rowPadding,
-                  sliver: SliverList.builder(
+                  child: VirtualList.builder(
                     itemCount: data.length,
                     // 仅设置 key 无法让懒列表在重排时迁移已有行，菜单退场后会找不到原焦点。
                     findChildIndexCallback: (key) =>

@@ -1,6 +1,17 @@
 /// 参考页入口说明。用法、约束和可交互示例放在相邻的手写指南里。
 const pageNotes = {
-  'event/engine': '先看[如何让 RenderBox 响应点击](./)。每个 RenderBox 只创建一个引擎。更换回调时，给 `event` 重新赋值即可。',
+  'scroll/api': '第一次使用？先试[横向和纵向滚动](./)。长度用逻辑像素表示，`key` 用作 Flutter 的组件标识。',
+  'scroll/driver': '业务代码通常只需要 [ScrollDriver](#scrolldriver)。[试试定位和监听](./#position)。挂载后读位置，首帧布局后再读范围。',
+  'scroll/items': '将条目区段放在 `Scroll.virtual(segments: [...])` 里。[列表和网格示例](./virtual) · [按类型复用](./virtual#recycle)。',
+  'scroll/axes': '普通宽内容用 [TwoAxisScroll.virtual](./two-axis)，需要按列裁剪时由自定义视口决定哪些单元格可见。另见[编辑器](./editor)和[表格](./table)。',
+  'scroll/nested':
+      '需要整页吸附看[分页](./more#pages)；父子区域要分配同一段位移看[滚动接力](./more#nested)。',
+  'scroll/refresh':
+      '给 `Scroll` 设置 `onRefresh`，返回的 Future 决定刷新何时完成。[下拉试一试](./more#refresh)。',
+  'scroll/bars': '这里配置拖动条的外观和行为。控制内容位置用 [ScrollDriver](./driver)，隐藏滚动条用 `const NoScrollbar()`。',
+
+  'event/engine':
+      '先看[如何让 RenderBox 响应点击](./)。每个 RenderBox 只创建一个引擎。更换回调时，给 `event` 重新赋值即可。',
   'event/config':
       '`Event` 指定要监听的动作，`EventConfig` 设置长按时间、拖动距离等条件。[试试点击和长按](./input)。'
       '调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。',
@@ -10,11 +21,10 @@ const pageNotes = {
   'div/api': '先看 [Div 用法](./)。`key` 是 Flutter 的节点标识，其他参数按下表配置。`Style` 见[样式声明](./style)，`event` 见[事件引擎](../event/)。',
   'div/environment': '参见[主题与宽度示例](./usage)和[读屏设置](./usage#semantics)。`Semantics` 的简写参数不能和 `properties` 同时使用。',
   'div/render': '已有每一帧的样式时，使用 `RenderDiv.resolved` 和 `applyStyle`。[独立接入示例](./engines#render)。需要自动订阅和动画时用 [Div](./)。',
-  'div/style':
-      '示例：[文字与间距](./) · [点击与禁用](./interaction) · [外观与动画](./usage)。调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。',
-  'div/paint':
-      '以下是 `Style` 使用的装饰类型。和 Flutter 同名时为导入加前缀。尺寸默认使用逻辑像素，部分描边与阴影可由 [StyleOptions](./style#styleoptions) 改用物理像素。',
-  'div/motion': '用 `transition` 描述字段从旧值过渡到新值，用 `animation` 指定关键帧。[查看示例](./usage#motion)。',
+  'div/style': '示例：[文字与间距](./) · [点击与禁用](./interaction) · [外观与动画](./usage)。调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。',
+  'div/paint': '以下是 `Style` 使用的装饰类型。和 Flutter 同名时为导入加前缀。尺寸默认使用逻辑像素，部分描边与阴影可由 [StyleOptions](./style#styleoptions) 改用物理像素。',
+  'div/motion':
+      '用 `transition` 描述字段从旧值过渡到新值，用 `animation` 指定关键帧。[查看示例](./usage#motion)。',
   'div/resolved':
       '[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`RenderDiv.committedResolvedStyle` 是当前帧，'
       '真实尺寸在布局后读取。完整快照比较包括本地配置；仅比较继承部分时用 `inheritedValuesDiffer`。`\$absent` 表示省略参数。',
@@ -41,6 +51,17 @@ const sections = {
 
 /// 仅补充没有本地文档的成员，主要是覆写、枚举值和生成的复制方法。
 const memberNotes = {
+  'NestedScroll.createState': '创建并维护嵌套协作节点。',
+  'PageView.createState': '维护翻页吸附和页码通知，跟随页面卸载释放监听。',
+  'ScrollObserver.updateShouldNotify': '仅当观察回调变化时要求下方宿主重新订阅。',
+  'AndroidRefresher.buildIndicator': '根据刷新快照绘制圆形进度指示器，不重建列表正文。',
+  'IosRefresher.buildIndicator': '根据刷新快照绘制跟随下拉距离变化的指示器。',
+  'IosRefresher.triggerExtent': '允许松手刷新的拖动距离，默认 60 逻辑像素。',
+  'IosRefresher.refreshingExtent': '刷新过程中为指示器留出的高度，默认 60 逻辑像素。',
+  'IosRefresher.hapticOnTrigger': '越过触发距离时提供一次触感反馈。',
+  'DesktopScrollbar.fadeCurve': '桌面滚动条的显隐曲线，采用 fastOutSlowIn。',
+  'DesktopScrollbar.resolveThumbColor': '依次按拖动、悬停、静止状态取滑块色；没有指定时按亮暗主题选择。',
+  'ThemedScrollbar.resolveThumbColor': '按照主题、悬停和拖动状态选择滑块颜色。',
   '==': '比较是否相等。',
   'Event.==': '比较配置、命中行为、光标和回调是否存在；替换闭包不改变等值结果。',
   'hashCode': '与等值规则一致的哈希值。',

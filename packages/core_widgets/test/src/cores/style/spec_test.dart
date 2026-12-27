@@ -1,10 +1,10 @@
 import 'package:core_widgets/cores.dart' show StyleEngin;
 import 'package:core_widgets/src/cores/style/inherited_vars.dart';
-import 'package:core_widgets/src/cores/style/spec.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/painting.dart' show Color, TextAlign;
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,6 +12,46 @@ void main() {
   const other = Color(0xff654321);
   setUp(BenchmarkProbe.reset);
   tearDown(BenchmarkProbe.reset);
+
+  testWidgets('实例跳过无关状态与父级局部变化，换声明合并已有事实并且只计算一次', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    final context = tester.element(find.byType(SizedBox));
+    BenchmarkProbe.reset();
+    final engine = StyleEngin(context, const .new(width: 10));
+    final values = <ResolvedStyle>[];
+    engine.onChanged = values.add;
+    for (var i = 0; i < 100; i++) {
+      engine.setStates(selected: i.isOdd, focused: i.isOdd, pressed: i.isOdd);
+      engine.parent = .new(box: .new(width: .pixels(i.toDouble())));
+    }
+    expect(BenchmarkProbe.cascadeTickCount, 1);
+    expect(values, isEmpty);
+    expect(engine.selected, isTrue);
+    const rule = Style(
+      width: 10,
+      onFocusWithin: .new(height: 8),
+      onSelected: .new(onTap: .new(bgColor: ink)),
+      onDisabled: .new(width: 12),
+    );
+    engine.update(context, rule);
+    expect(BenchmarkProbe.cascadeTickCount, 2);
+    expect(values.single.box.bgColor, ink);
+    expect(values.single.box.height?.pxPart, 8);
+    engine.update(context, rule);
+    engine.setStates(selected: true, focusWithin: true);
+    expect(BenchmarkProbe.cascadeTickCount, 2);
+    engine.setStates(selected: false, focused: false, disabled: true);
+    expect(BenchmarkProbe.cascadeTickCount, 3);
+    expect(values, hasLength(2));
+    expect(values.last.box.bgColor, isNull);
+    expect(values.last.box.height?.pxPart, 8);
+    expect(values.last.box.width?.pxPart, 12);
+    final last = engine.value;
+    engine.setStates(selected: true);
+    expect(BenchmarkProbe.cascadeTickCount, 4);
+    expect(engine.value, same(last));
+    expect(values, hasLength(2));
+  });
 
   ResolvedStyle resolve(Style? style, {ResolvedStyle? parent, bool active = false}) => StyleEngin.resolveWith(
     style,
@@ -60,9 +100,31 @@ void main() {
       for (var i = 0; i < priority.length; i++) {
         if ((bits & (1 << priority[i].index)) != 0) expected = i + 1;
       }
-      final result = StyleSpec.resolve(style: rules, parent: null, state: bits);
+      final result = StyleEngin.evaluate(style: rules, parent: null, state: bits);
       expect(result.box.width?.pxPart, expected, reason: 'bits=$bits');
     }
+  });
+
+  test('显式空样式和缺省样式共享初值，但继承与局部配置不会被当作空', () {
+    final results = List.generate(100, (_) => resolve(.new()));
+    expect(BenchmarkProbe.builderBuildCount, 0);
+    expect(results, everyElement(same(ResolvedStyle.initial)));
+    final empty = Style();
+    expect(resolve(empty), same(ResolvedStyle.initial));
+    expect(resolve(empty, parent: const .new(textAlign: .right)).textAlign, TextAlign.right);
+    expect(
+      resolve(
+        empty,
+        parent: const .new(box: .new(width: .pixels(48))),
+      ),
+      same(ResolvedStyle.initial),
+    );
+    expect(resolve(const .new(options: .new(pixelSnap: true))).options?.pixelSnap, isTrue);
+    expect(resolve(const .new(textOptions: .new())).textOptions, const TextOptions());
+    expect(resolve(const .new(userSelect: .none)).userSelect, UserSelect.none);
+    expect(resolve(const .new(onSelection: .new(color: ink))).selectionColor, ink);
+    expect(resolve(const .new(vars: {#x: 3})).inheritedVars.map, {#x: 3});
+    expect(resolve(null), same(ResolvedStyle.initial));
   });
 
   test('同一静态声明挂载 100 次，只构建一次。等值不同身份不全局驻留', () {
@@ -111,9 +173,50 @@ void main() {
 
     // 等值旧变量表允许就地稳定化，但不能借此跨树保留旧引用。
     final previous = InheritedVars();
-    final update = StyleSpec.resolve(style: style, parent: null, state: 0, previousVars: previous);
+    final update = StyleEngin.evaluate(style: style, parent: null, state: 0, previousVars: previous);
     expect(update.inheritedVars, same(previous));
     expect(resolve(style).inheritedVars, isNot(same(previous)));
+  });
+
+  test('同一静态声明跨 100 个非默认父级复用本地盒，不能复用父级文字和变量', () {
+    final style = Style(width: '50%', height: 8, bgColor: ink, fontSize: 12, maxLines: 1);
+    final boxes = Set<ResolvedBox>.identity();
+    final lengths = Set<Dimension>.identity();
+    for (var i = 0; i < 100; i++) {
+      final parent = ResolvedStyle(
+        textStyle: .new(color: i.isEven ? ink : other),
+        inheritedBox: .new(iconSize: i.toDouble()),
+        inheritedVars: InheritedVars({#index: i}),
+      );
+      final result = resolve(style, parent: parent);
+      expect(result.currentColor, parent.currentColor);
+      expect(result.textStyle.fontSize, 12);
+      expect(result.maxLines, 1);
+      expect(result.inheritedBox, same(parent.inheritedBox));
+      expect(result.inheritedVars, same(parent.inheritedVars));
+      boxes.add(result.box);
+      lengths.add(result.box.width!);
+      lengths.add(result.box.height!);
+    }
+    expect(boxes.length, 1);
+    expect(lengths.length, 2);
+    final root = resolve(style);
+    expect(root.box, same(boxes.single));
+    expect(root.inheritedVars, same(InheritedVars.empty));
+    expect(root.box.width?.percentPart, 50);
+    expect(resolve(style), same(root));
+  });
+
+  test('缓存过的基础声明作为变体，只覆盖它声明的字段，auto 仍能撤销宽度', () {
+    final hover = Style(width: 'auto', bgColor: ink);
+    final base = Style(width: 25, height: 16, onHover: hover);
+    expect(resolve(hover).box.width, isNull);
+    final result = resolve(base, active: true);
+    expect(result.box.width, isNull);
+    expect(result.box.height?.pxPart, 16);
+    expect(result.box.bgColor, ink);
+    expect(resolve(base).box.width?.pxPart, 25);
+    expect(resolve(hover).box.height, isNull);
   });
 
   test('有状态和局部变量不复用默认结果，选区跟着条件独立变化', () {

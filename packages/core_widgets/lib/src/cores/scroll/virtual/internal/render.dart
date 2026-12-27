@@ -1,0 +1,655 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+
+import '../../position.dart';
+import 'child_source.dart';
+import 'layout.dart';
+
+part 'controller.dart';
+
+/// 条目共享的重绘和语义边界，停放时解除图层挂接。
+class ItemRenderBoundary extends RenderRepaintBoundary {
+  ItemRenderBoundary(this.repaintBoundary, this._index);
+
+  int? _index;
+  int? get index => _index;
+  set index(int? value) {
+    if (_index == value) return;
+    _index = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    if (_index case final index?) config.indexInParent = index;
+  }
+
+  bool repaintBoundary;
+  bool _visible = false;
+
+  @override
+  bool get isRepaintBoundary => repaintBoundary;
+
+  set visible(bool value) {
+    if (_visible == value) return;
+    _visible = value;
+    // 取消离屏边界的旧图层挂接，避免脏子树在 flushPaint 中独立重画。
+    if (!value) layer?.remove();
+  }
+}
+
+class _Reveal {
+  _Reveal(this.index, this.alignment);
+
+  final int index;
+  final double alignment;
+  final completer = Completer<bool>();
+
+  void complete(bool value) {
+    if (!completer.isCompleted) completer.complete(value);
+  }
+}
+
+/// 只在子树参与文档选区时接入，供选区在序号或内容换绑前保存原条目。
+abstract interface class VirtualSelectionObserver {
+  void selectionItemWillUnbind(RenderBox item);
+  void selectionItemsWillShift(RenderVirtualItems segment, List<(int, int)> shifts);
+  void selectionSegmentDidLayout(RenderVirtualItems segment);
+}
+
+/// 组合布局算法与子项来源的自然尺寸区段：一套布局循环、绘制、命中和语义覆盖全部组合。
+class RenderVirtualItems extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, VirtualItemParentData>,
+        VirtualSegment,
+        RenderObjectWithLayoutCallbackMixin {
+  RenderVirtualItems(this.source, VirtualLayoutSpec spec) : _spec = spec, _layout = spec.createLayout();
+
+  final VirtualSource source;
+  VirtualLayoutSpec _spec;
+  VirtualLayout _layout;
+  // 本轮缓存窗口内的条目，升序；绘制、命中与语义都只遍历它。
+  List<int> _window = const [];
+  bool _contentDirty = true;
+  double _paintStart = 0;
+  double _previousPixels = 0;
+  double _panMin = 0, _panMax = 0;
+  double _bias = 0;
+
+  // 在既定预算内留住刚离开的行。拖动时至少预留 1/8 屏前向空间，
+  // 惯性与滚轮至少预留半份缓存；程序定位和小缓存仍按原始边界处理。
+  double get _slack {
+    final c = constraints;
+    return switch (c.position.motion) {
+      .drag => math.max(0, c.cache - c.viewportMainAxisExtent / 8),
+      .fling || .wheel => c.cache / 2,
+      _ => 0,
+    };
+  }
+
+  double _start(double pixels) => math.max(0, pixels - constraints.cache + _bias);
+  double _end(double pixels) =>
+      pixels + constraints.viewportMainAxisExtent + math.min(0.0, constraints.localPixels) + constraints.cache + _bias;
+
+  @override
+  bool canPan(double delta) {
+    if (!hasSize) return false;
+    _paintStart = constraints.localPixels + delta;
+    if (_contentDirty || _selectionObservers?.isNotEmpty == true || correction != 0) return false;
+    if (_window.isEmpty) {
+      // 这个区段还在预取区外，无需因为前一个区段滚动而反复布局。
+      final c = constraints;
+      return _layout.count == 0 ||
+          _paintStart >= _layout.total + c.cache ||
+          _paintStart + c.viewportMainAxisExtent + c.cache <= 0;
+    }
+    if (constraints.cache == 0) return false;
+    final slack = _slack;
+    if (delta < _panMin - slack || delta > _panMax + slack) return false;
+    if (isRepaintBoundary) markNeedsPaint();
+    return true;
+  }
+
+  bool _unmeasured = true;
+  AxisDirection? _mountedCrossAxisDirection;
+  int _semanticsGeneration = -1;
+  VirtualListController? _controller;
+  _Reveal? _reveal;
+  // 上次布局后的条目增删，按通知顺序记录 (起点, 增量)。
+  final List<(int, int)> _shifts = [];
+  Set<VirtualSelectionObserver>? _selectionObservers;
+
+  void addSelectionObserver(VirtualSelectionObserver observer) => (_selectionObservers ??= {}).add(observer);
+
+  void removeSelectionObserver(VirtualSelectionObserver observer) => _selectionObservers?.remove(observer);
+
+  void unbindSelectionItem(RenderBox item) {
+    for (final observer in _selectionObservers ?? const <VirtualSelectionObserver>{}) {
+      observer.selectionItemWillUnbind(item);
+    }
+  }
+
+  /// 活跃窗口按业务序号遍历，回收池的子树仍挂载，不能用物理子链推断文档序。
+  void visitSelectionItems(void Function(int index, RenderBox child) visit) {
+    for (final index in _window) {
+      if (source.childAt(index) case final child?) visit(index, child);
+    }
+  }
+
+  @override
+  void detach() {
+    super.detach();
+    _notifySelectionLayout();
+  }
+
+  void _notifySelectionLayout() {
+    for (final observer in _selectionObservers ?? const <VirtualSelectionObserver>{}) {
+      observer.selectionSegmentDidLayout(this);
+    }
+  }
+
+  set spec(VirtualLayoutSpec value) {
+    if (_spec == value) return;
+    _spec = value;
+    _layout = value.createLayout();
+    markNeedsLayout();
+  }
+
+  set controller(VirtualListController? value) {
+    if (identical(_controller, value)) return;
+    final previous = _controller;
+    if (previous != null && identical(previous._items, this)) previous._items = null;
+    _controller = value;
+    value?._items = this;
+  }
+
+  // 常驻内容滚动时不重排子项，独立图层让滚动只移动合成结果。
+  @override
+  bool get isRepaintBoundary => source.mountsAll;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! VirtualItemParentData) child.parentData = VirtualItemParentData();
+  }
+
+  @override
+  void scheduleLayoutCallback() {
+    // 独立 BuildScope 的依赖更新不经过 markNeedsLayout，不能误判为只有滚动位移。
+    _contentDirty = true;
+    super.scheduleLayoutCallback();
+  }
+
+  @override
+  void markNeedsLayout() {
+    // 子项尺寸与结构变化经过这里；视口滚动只传入新约束，常驻模式据此跳过子项布局。
+    _contentDirty = true;
+    super.markNeedsLayout();
+  }
+
+  @override
+  void dispose() {
+    controller = null;
+    _cancelReveal();
+    super.dispose();
+  }
+
+  // ---- 控制器通道 ----
+
+  ScrollHostPosition? get _position => hasSize ? constraints.position : null;
+
+  Future<bool> _revealIndex(int index, double alignment) {
+    // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
+    _reveal?.complete(false);
+    final request = _reveal = _Reveal(index, alignment);
+    // 定位是一次跳转：先停下惯性、平滑滚轮等进行中的活动。
+    if (_position case final position?) position.jumpTo(position.pixels);
+    scheduleLayoutCallback();
+    return request.completer.future;
+  }
+
+  void _cancelReveal() {
+    _reveal?.complete(false);
+    _reveal = null;
+  }
+
+  void _shift(int index, int delta) {
+    _shifts.add((index, delta));
+    scheduleLayoutCallback();
+  }
+
+  int _shifted(int index) {
+    for (final (start, delta) in _shifts) {
+      if (delta > 0) {
+        if (index >= start) index += delta;
+      } else if (index >= start - delta) {
+        index += delta;
+      } else if (index >= start) {
+        index = start;
+      }
+    }
+    return index;
+  }
+
+  // ---- 布局 ----
+
+  double _mainOf(RenderBox child) => constraints.axis == .vertical ? child.size.height : child.size.width;
+
+  /// 上一轮已定位、仍与视口相交的首个条目：(序号, 相对视口起点的位置)。
+  (int, double)? _visibleAnchor(int count) {
+    if (constraints.remainingPaintExtent <= 0) return null;
+    final start = constraints.scrollOffset;
+    final end = start + constraints.remainingPaintExtent;
+    (int, double)? result;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      final data = child.parentData! as VirtualItemParentData;
+      final slot = data.slot;
+      if (slot == null || !slot.active || slot.index >= count) continue;
+      if (data.extent <= 0 || data.layoutOffset + data.extent <= start || data.layoutOffset >= end) continue;
+      if (result == null || slot.index < result.$1) result = (slot.index, data.layoutOffset - start);
+    }
+    return result;
+  }
+
+  @override
+  void performLayout() {
+    correction = 0;
+    _paintStart = constraints.localPixels;
+    runLayoutCallback();
+    _previousPixels = constraints.localPixels;
+    _contentDirty = false;
+  }
+
+  void _resize(double total) {
+    final cross = constraints.crossAxisExtent;
+    size = constraints.axis == .vertical ? Size(cross, total) : Size(total, cross);
+  }
+
+  @override
+  void layoutCallback() {
+    // 插入后旧序号处可能换了类型，先记下 recycler 的可见条目再让来源回收槽位。
+    final beforeShift = _shifts.isEmpty ? null : _visibleAnchor(_layout.count);
+    if (_shifts.isNotEmpty) {
+      for (final observer in _selectionObservers ?? const <VirtualSelectionObserver>{}) {
+        observer.selectionItemsWillShift(this, _shifts);
+      }
+    }
+    final reordered = source.beginLayout();
+    final count = source.childCount;
+    final layout = _layout;
+    final sliding =
+        _shifts.isEmpty &&
+        _reveal == null &&
+        !source.mountsAll &&
+        !reordered &&
+        _semanticsGeneration == source.generation &&
+        _mountedCrossAxisDirection == constraints.crossAxisDirection;
+    final steady = sliding && layout.orderedPositions && !_contentDirty;
+    var anchor = source.mountsAll || (steady && (!layout.usesEstimates || constraints.localPixels >= _previousPixels))
+        ? null
+        : _visibleAnchor(count);
+    if (_shifts.isNotEmpty) {
+      if (beforeShift != null && count > 0) {
+        anchor = (_shifted(beforeShift.$1).clamp(0, count - 1), beforeShift.$2);
+      }
+      _shifts.clear();
+    }
+    final reset = layout.sync(count, constraints, force: reordered);
+    if (reset) _unmeasured = true;
+    _bias = sliding && !reset && _window.isNotEmpty && _selectionObservers?.isNotEmpty != true
+        ? (_bias + _previousPixels - constraints.localPixels).clamp(-_slack, _slack)
+        : 0;
+    if (count == 0) {
+      source.endLayout(const []);
+      _setWindow(const []);
+      _contentDirty = false;
+      _resize(0);
+      _cancelReveal();
+      _notifySelectionLayout();
+      return;
+    }
+    if (source.mountsAll) {
+      _layoutMounted(reset);
+    } else {
+      _mountedCrossAxisDirection = constraints.crossAxisDirection;
+      if (reset || !steady || !_advance()) {
+        _layoutWindow(anchor, anchorShifted: beforeShift != null);
+      }
+      _notifySelectionLayout();
+    }
+  }
+
+  void _layoutMounted(bool reset) {
+    final layout = _layout;
+    if (_contentDirty || reset) {
+      final count = source.childCount;
+      final childConstraints = layout.childConstraints(constraints);
+      for (var index = 0; index < count; index++) {
+        layout.measure(index, _mainOf(source.layoutChild(index, childConstraints)));
+      }
+      for (var index = 0; index < count; index++) {
+        _place(index);
+      }
+      _contentDirty = false;
+      _unmeasured = false;
+    } else if (_mountedCrossAxisDirection != constraints.crossAxisDirection) {
+      // 方向不改变尺寸；常驻离屏项也要更新物理坐标，供 ensureVisible 与语义变换使用。
+      for (var index = 0; index < source.childCount; index++) {
+        final child = source.childAt(index)!;
+        (child.parentData! as VirtualItemParentData).crossAxisOffset = layout.crossOf(index, child.size, constraints);
+      }
+    }
+    _mountedCrossAxisDirection = constraints.crossAxisDirection;
+    final start = math.max(0.0, constraints.scrollOffset + constraints.cacheOrigin);
+    _setWindow(
+      constraints.remainingCacheExtent > 0
+          ? layout.indicesIn(start, start + constraints.remainingCacheExtent)
+          : const [],
+    );
+    _finish(constraints.scrollOffset);
+  }
+
+  /// 仅滑动、规格与内容均未变化时，不重新测量重叠区；尺寸估计失准才完整校准。
+  bool _advance() {
+    final layout = _layout, c = constraints;
+    if (_window.isEmpty || c.remainingCacheExtent <= 0) return false;
+    final start = _start(c.scrollOffset);
+    if (start >= layout.total) return false;
+    final end = _end(c.scrollOffset);
+    var next = layout.indicesIn(start, end);
+    if (next.isEmpty) return false;
+    final first = _window.first, last = _window.last;
+    if (first == next.first && last == next.last) {
+      _finish(c.scrollOffset);
+      return true;
+    }
+    source.prepareWindow(next, sliding: true);
+    final box = layout.childConstraints(c);
+    bool resized = false;
+    bool bind(int from, int to) {
+      for (var i = from; i < to; i++) {
+        final child = source.layoutChild(i, box);
+        if (layout.usesEstimates && layout.measure(i, _mainOf(child))) {
+          if (i < first) return false;
+          resized = true;
+        }
+        _place(i);
+        // 前一行比估计高时，后面一行可能已经落在窗口外，不能先建再删。
+        if (resized && i + 1 < to && layout.startOf(i + 1) >= end - precisionErrorTolerance) break;
+      }
+      return true;
+    }
+
+    if (!bind(next.first, math.min(first, next.last + 1)) || !bind(math.max(last + 1, next.first), next.last + 1)) {
+      return false;
+    }
+    // 追加变高行只影响后缀；实测后仍覆盖窗口就不必回到整窗测量。
+    if (resized) {
+      final actual = layout.indicesIn(start, end);
+      if (actual.isEmpty || actual.first != next.first || actual.last > next.last) return false;
+      next = actual;
+    }
+    source.endLayout(next, sliding: true);
+    _relayoutParked();
+    _setWindow(next);
+    _finish(c.scrollOffset);
+    return true;
+  }
+
+  void _layoutWindow((int, double)? anchor, {required bool anchorShifted}) {
+    final layout = _layout;
+    final count = source.childCount;
+    final childConstraints = layout.childConstraints(constraints);
+    var pixels = constraints.scrollOffset;
+    // 起点没有待保留的离屏内容；零高首项展开应自然露出，而非被锚点修正滚走。
+    if (pixels <= precisionErrorTolerance) anchor = (0, 0);
+    final visited = <int>{};
+
+    void keepAnchor() {
+      if (anchor case (final index, final relative)) pixels = math.max(0.0, layout.startOf(index) - relative);
+    }
+
+    bool measureUnit(int index) {
+      final (first, end) = layout.unitOf(index);
+      var changed = false;
+      for (var i = first; i < end; i++) {
+        // 绑定通知必须先完成 build，再读取新条目的真实尺寸。
+        changed |= layout.measure(i, _mainOf(source.layoutChild(i, childConstraints)));
+        visited.add(i);
+      }
+      if (changed) keepAnchor();
+      return changed;
+    }
+
+    final initial = _unmeasured;
+    if (_unmeasured) {
+      _unmeasured = false;
+      if (layout.usesEstimates) {
+        // 先测真实条目再定窗口，等高内容无需调用方提供任何尺寸提示。
+        measureUnit(anchor?.$1 ?? 0);
+        keepAnchor();
+      }
+    } else if (anchorShifted) {
+      // 同帧增删可保持总数量和类型序列不变，先按新序号定位窗口。
+      keepAnchor();
+    }
+
+    if (_reveal case final reveal?) {
+      _reveal = null;
+      final index = reveal.index.clamp(0, count - 1);
+      measureUnit(index);
+      final viewportExtent = constraints.viewportMainAxisExtent;
+      final lowest = -constraints.precedingScrollExtent;
+      final target = (layout.startOf(index) - reveal.alignment * (viewportExtent - _mainOf(source.childAt(index)!)))
+          .clamp(lowest, math.max(lowest, layout.total - viewportExtent))
+          .toDouble();
+      final current = constraints.localPixels;
+      SchedulerBinding.instance.addPostFrameCallback((_) => reveal.complete(attached));
+      if ((target - current).abs() > precisionErrorTolerance) {
+        final window = [index];
+        source.endLayout(window);
+        _relayoutParked();
+        _setWindow(window);
+        _place(index);
+        correction = target - current;
+        _resize(layout.total);
+        return;
+      }
+    }
+
+    if (anchor == null && pixels < layout.total && constraints.remainingPaintExtent > 0) {
+      if (layout.anchorAt(pixels) case final index?) anchor = (index, layout.startOf(index) - pixels);
+    }
+
+    var window = const <int>[];
+    if (constraints.remainingCacheExtent > 0) {
+      double cacheStart() => _start(pixels);
+      double cacheEnd() => _end(pixels);
+
+      if (layout.orderedPositions) {
+        final start = cacheStart();
+        if (start < layout.total || layout.total == 0) {
+          final candidates = layout.indicesIn(start, cacheEnd());
+          source.prepareWindow(candidates);
+          if (candidates.isNotEmpty) {
+            // 从中间打开短段时，若一个缓存窗口足以容纳整段的估值，就从头校准。
+            // 长段仍从候选首行开始，远跳不遍历前缀。
+            var first = initial && layout.total <= constraints.remainingCacheExtent
+                ? 0
+                : layout.unitOf(candidates.first).$1;
+            var next = first;
+            // 连续单元只推进一次；尺寸变化时检查新边界，不重新分配和扫描已测前缀。
+            while (true) {
+              if (first > 0 && layout.startOf(first) > cacheStart() + precisionErrorTolerance) {
+                first = layout.unitOf(first - 1).$1;
+                measureUnit(first);
+                continue;
+              }
+              if (next >= count || (next > first && layout.startOf(next) >= cacheEnd() - precisionErrorTolerance)) {
+                break;
+              }
+              if (!visited.contains(next) || source.childAt(next) == null) measureUnit(next);
+              next = layout.unitOf(next).$2;
+            }
+            window = layout.indicesIn(cacheStart(), cacheEnd());
+          }
+        }
+      } else {
+        // 瀑布流的候选不连续，实测后必须重新按各列查询，避免构建已被推到窗口外的条目。
+        while (true) {
+          final start = cacheStart();
+          if (start >= layout.total && layout.total > 0) break;
+          final candidates = layout.indicesIn(start, cacheEnd());
+          source.prepareWindow(candidates);
+          var changed = false;
+          for (final index in candidates) {
+            if (visited.contains(index) && source.childAt(index) != null) continue;
+            if (measureUnit(index)) {
+              changed = true;
+              break;
+            }
+          }
+          if (!changed) {
+            window = candidates;
+            break;
+          }
+        }
+      }
+    }
+    source.endLayout(window);
+    _relayoutParked();
+    _setWindow(window);
+    for (final index in window) {
+      _place(index);
+    }
+    _finish(pixels);
+  }
+
+  // 停放子树仍挂载：独立布局边界让嵌套 LayoutBuilder 的补建不经过已完成布局的区段。
+  void _relayoutParked() {
+    for (final box in source.parked) {
+      if (box.hasSize) box.layout(box.constraints, parentUsesSize: false);
+    }
+  }
+
+  void _setWindow(List<int> window) {
+    final previous = _window;
+    final changed = previous is IndexSpan && window is IndexSpan
+        ? previous.start != window.start || previous.end != window.end
+        : !listEquals(previous, window);
+    if (changed) _window = window;
+    if (changed || _semanticsGeneration != source.generation) markNeedsSemanticsUpdate();
+    _semanticsGeneration = source.generation;
+  }
+
+  void _place(int index) {
+    final child = source.childAt(index)!;
+    (child.parentData! as VirtualItemParentData)
+      ..layoutOffset = _layout.startOf(index)
+      ..extent = _mainOf(child)
+      ..crossAxisOffset = _layout.crossOf(index, child.size, constraints);
+  }
+
+  void _finish(double pixels) {
+    correction = pixels - constraints.scrollOffset;
+    _resize(_layout.total);
+    if (correction.abs() > precisionErrorTolerance) return;
+    if (_layout.orderedPositions && _window.isNotEmpty) {
+      final c = constraints;
+      final first = _window.first;
+      final next = _window.last + 1;
+      _panMin = first == 0 ? double.negativeInfinity : _layout.startOf(first) + c.cache - c.localPixels;
+      _panMax = next == _layout.count
+          ? double.infinity
+          : _layout.startOf(next) - c.viewportMainAxisExtent - c.cache - c.localPixels;
+
+      return;
+    }
+    // 瀑布流各列起点不一致，只承诺本轮补测过的像素范围。
+    _panMin = _panMax = _bias;
+    _layout.beginRetain();
+    for (final index in _window) {
+      final child = source.childAt(index)!;
+      final painted = paintsChild(child);
+      if (child is ItemRenderBoundary) child.visible = painted;
+      if (painted) _layout.retain(index);
+    }
+  }
+
+  // ---- 定位、绘制、命中、语义 ----
+
+  double? childScrollOffset(RenderObject child) {
+    final data = child.parentData! as VirtualItemParentData;
+    return data.active ? data.layoutOffset : null;
+  }
+
+  // 位置按当前约束即时换算，滚动不需要逐项改写 parentData。
+  Offset _paintOffsetOf(VirtualItemParentData data) {
+    final logical = data.layoutOffset;
+    final main = axisDirectionIsReversed(constraints.axisDirection) ? _layout.total - logical - data.extent : logical;
+    return constraints.axis == .vertical ? .new(data.crossAxisOffset, main) : .new(main, data.crossAxisOffset);
+  }
+
+  @override
+  bool paintsChild(RenderObject child) {
+    final data = child.parentData! as VirtualItemParentData;
+    return data.active &&
+        data.extent > 0 &&
+        data.layoutOffset < _paintStart + constraints.viewportMainAxisExtent &&
+        data.layoutOffset + data.extent > _paintStart;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final index in _window) {
+      final child = source.childAt(index);
+      if (child == null) continue;
+      final visible = paintsChild(child);
+      if (child is ItemRenderBoundary) child.visible = visible;
+      if (visible) {
+        context.paintChild(child, offset + _paintOffsetOf(child.parentData! as VirtualItemParentData));
+      }
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (var i = _window.length - 1; i >= 0; i--) {
+      final child = source.childAt(_window[i]);
+      if (child != null &&
+          paintsChild(child) &&
+          result.addWithPaintOffset(
+            offset: _paintOffsetOf(child.parentData! as VirtualItemParentData),
+            position: position,
+            hitTest: (result, point) => child.hitTest(result, position: point),
+          )) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    final data = child.parentData! as VirtualItemParentData;
+    // 常驻和活跃子项保留真实变换，离屏时 ensureVisible 与选区自动滚动仍需要它；停放子项不参与坐标换算。
+    if (data.active && hasSize) {
+      final offset = _paintOffsetOf(data);
+      transform.translateByDouble(offset.dx, offset.dy, 0, 1);
+    } else {
+      transform.setZero();
+    }
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    // 语义覆盖整个缓存窗口，读屏才能顺序滑到视口外的下一项；裁剪交给视口。
+    for (final index in _window) {
+      if (source.childAt(index) case final child?) visitor(child);
+    }
+  }
+}

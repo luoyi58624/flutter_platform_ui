@@ -56,16 +56,17 @@ void main() {
   );
 
   // 横坐标 0 为实际滑块中心，正向沿着外露轨道。镜像时也反转像素中心的半像素偏移。
-  Future<Color Function(int, int)> sample(WidgetTester t, {bool reverse = false}) async {
+  Future<Color Function(int, int)> sample(WidgetTester t, {bool reverse = false, int scale = 1}) async {
     final node = t.renderObject<RenderRepaintBoundary>(find.byKey(frame));
-    final c = node.globalToLocal(t.getCenter(thumb));
+    final c = node.globalToLocal(t.getCenter(thumb)) * scale.toDouble();
     return (await t.runAsync(() async {
-      final image = await node.toImage();
+      final image = await node.toImage(pixelRatio: scale.toDouble());
       try {
         final data = (await image.toByteData())!;
         final stride = image.width;
         return (int dx, int dy) {
-          final i = ((c.dy.floor() + dy) * stride + c.dx.floor() + (reverse ? -1 - dx : dx)) * 4;
+          final x = c.dx.floor() + (reverse ? -1 - dx * scale : dx * scale);
+          final i = ((c.dy.floor() + dy * scale) * stride + x) * 4;
           return Color.fromARGB(255, data.getUint8(i), data.getUint8(i + 1), data.getUint8(i + 2));
         };
       } finally {
@@ -80,7 +81,33 @@ void main() {
     return x > y ? x / y : y / x;
   }
 
-  testWidgets('亮暗、同色、半透明及换底：端帽和滑块均可辨，轨道与滑块之间有清晰分界', (t) async {
+  testWidgets('默认 M2 与旧版一致：圆心到边缘没有描边，轨道按 32% / 54% 混色', (t) async {
+    for (final (bg, on, knob, ink) in const [
+      (paper, false, Color(0xfffafafa), Color(0xff232137)),
+      (paper, true, Color(0xff6200ee), Color(0xff6200ee)),
+      (night, false, Color(0xffbdbdbd), Color(0xfff7f4ff)),
+      (night, true, Color(0xff887eb5), Color(0xff887eb5)),
+    ]) {
+      await t.pumpWidget(scene(value: on, bg: bg));
+      await t.pumpAndSettle();
+      final px = await sample(t, reverse: on, scale: 3);
+      expect(px(0, 0), knob);
+      // 9 在滑块内缘，11 在露出的轨道上：内外两种描边都不应出现。
+      expect(px(9, 0), knob);
+      expect(px(11, 0), isNot(bg));
+      final expected = Color.alphaBlend(ink.withValues(alpha: on ? .54 : .32), bg);
+      final rail = px(19, 0);
+      for (final (actual, target) in [(rail.r, expected.r), (rail.g, expected.g), (rail.b, expected.b)]) {
+        expect(actual, closeTo(target, 2 / 255), reason: '轨道 $bg $on');
+      }
+      final style = t.renderObject<RenderDiv>(face).committedResolvedStyle.box;
+      expect(style.outline, isNull);
+    }
+  });
+
+  testWidgets('系统高对比度：亮暗、同色、半透明及换底时，轨道与滑块之间保留清晰分界', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(highContrast: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
     for (final (bg, accent, fill) in const <(Color, Color?, Color?)>[
       (paper, null, null),
       (night, null, null),
@@ -108,7 +135,9 @@ void main() {
     }
   });
 
-  testWidgets('空格按住仍有独立焦点环，悬停与拖动反馈跟随滑块且不重建滑块', (t) async {
+  testWidgets('高对比度下空格按住仍有独立焦点环，悬停与拖动反馈跟随滑块且不重建滑块', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(highContrast: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await t.pumpWidget(scene());
     await t.sendKeyEvent(LogicalKeyboardKey.tab);
     await t.pump();
@@ -136,7 +165,7 @@ void main() {
     final before = t.widget(face);
     await mouse.moveBy(const Offset(8, 0));
     await t.pump();
-    expect(t.getCenter(thumb), start + const Offset(14, 0));
+    expect(t.getCenter(thumb), start + const .new(16, 0));
     expect(t.widget(face), same(before));
     final drag = await sample(t);
     expect(drag(0, -18), isNot(hover(0, -18)));
@@ -167,24 +196,24 @@ void main() {
           ),
           local: M2SwitchThemeData(
             thumbStyle: Style(
-              onSelected: Style(bgColor: paper, iconColor: explicit ? custom : null),
+              // 显式清除海拔投影，才能逐通道验证下方轨道原色与按压叠色。
+              onSelected: .new(bgColor: paper, iconColor: explicit ? custom : null, boxShadow: const []),
             ),
           ),
         ),
       );
       await t.pumpAndSettle();
-      // 紧凑轨道完全落在半径 22 的按压圆内。取远离滑块阴影的端帽，
-      // 分别检查原色、按压叠色和淡出后恢复的原色。
+      // 距圆心 20 的轨道位置仍在波纹内。
       final idle = await sample(t, reverse: true);
-      expect(idle(18, 0), track);
+      expect(idle(20, 0), track);
       await t.tap(find.byType(M2Switch));
       await t.pump();
       await t.pump(const Duration(milliseconds: 250));
       final pressed = await sample(t, reverse: true);
-      expect(pressed(18, 0), isNot(track));
+      expect(pressed(20, 0), isNot(track));
       await t.pump(const Duration(milliseconds: 300));
       final pixel = await sample(t, reverse: true);
-      expect(pixel(18, 0), track);
+      expect(pixel(20, 0), track);
       final glyph = find.descendant(of: find.byType(LoadingWidget), matching: find.byType(Div)).last;
       final color = t.renderObject<RenderDiv>(glyph).committedResolvedStyle.inheritedBox.iconColor;
       expect(color, explicit ? custom : const Color(0xff000000));

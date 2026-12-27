@@ -76,7 +76,7 @@ void main() {
     expect(hs.padding, EdgeInsets.fromLTRB(24, 18, 24, 0));
     expect((hs.fontSize, hs.fontWeight, hs.lineHeight), (20, FontWeight.w500, 1.4));
     expect(tester.widget<Div>(heading).semantics!.properties.header, isTrue);
-    final scroll = tester.widget<Scroll>(find.descendant(of: dialog, matching: find.byType(Scroll)));
+    final scroll = tester.widget<Scroll>(find.ancestor(of: body, matching: find.byType(Scroll)).first);
     expect(scroll.padding, EdgeInsets.fromLTRB(24, 8, 24, 0));
     expect(Div.of(tester.element(body)).textStyle.color, Color(0x99000000));
     Navigator.of(context).pop();
@@ -124,7 +124,7 @@ void main() {
     expect(tester.state<InputState>(input), same(state));
     expect(state.focused && state.isComposing, isTrue);
     expect(tester.testTextInput.hasAnyClients, isTrue);
-    final position = Scrollable.of(tester.element(input)).position;
+    final position = ScrollScope.maybeOf(tester.element(input), axis: .vertical)!;
     position.jumpTo(0);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(input).dy, greaterThan(frame.bottom));
@@ -173,8 +173,8 @@ void main() {
     final rect = tester.getRect(dialog);
     expect(rect.top, greaterThanOrEqualTo(10));
     expect(rect.bottom, lessThanOrEqualTo(290));
-    final scroll = tester.state<ScrollableState>(find.descendant(of: dialog, matching: find.byType(Scrollable)));
-    expect(scroll.position.maxScrollExtent, greaterThan(1000));
+    final scopes = tester.widgetList<ScrollScope>(find.descendant(of: dialog, matching: find.byType(ScrollScope)));
+    expect(scopes.map((s) => s.main.maxScrollExtent), contains(greaterThan(1000)));
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     await result;

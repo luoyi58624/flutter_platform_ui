@@ -31,7 +31,7 @@ export 'src/styles/style/resolved.dart' show ResolvedBox, ResolvedStyle, Inherit
 
 // 输入和菜单
 export 'src/styles/caret.dart' show CaretStyle, CaretBlink;
-export 'src/styles/menu.dart' show MenuStyle, MenuSlotPolicy, MenuStyleBuilder;
+export 'src/styles/menu.dart' show MenuStyle, MenuSlotPolicy, MenuStyleBuilder, MenuCheckIndicator;
 export 'src/styles/menu/platform.dart' show PlatformMenuStyle;
 
 // 选区反馈

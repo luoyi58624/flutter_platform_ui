@@ -159,7 +159,6 @@ class _FeedbackExampleState extends State<FeedbackExample> {
             M2MenuItem(
               title: _favorite ? '取消收藏' : '添加到收藏',
               leading: _favorite ? Icons.star : Icons.star_border,
-              selected: _favorite,
               onPressed: _toggleFavorite,
             ),
             M2MenuItem(
