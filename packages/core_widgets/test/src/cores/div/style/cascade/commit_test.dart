@@ -99,6 +99,91 @@ void main() {
     }
   });
 
+  testWidgets('同次重建先读 selected 再读 hasTap 不取消按压；读者与命令式监听取并集', (tester) async {
+    final reads = ValueNotifier(0);
+    addTearDown(reads.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Div(
+          child: ValueListenableBuilder<int>(
+            valueListenable: reads,
+            builder: (context, mode, _) {
+              final state = Div.of(context);
+              if (mode != 0) state.isSelected;
+              if (mode != 2) state.hasTap;
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      ),
+    );
+    final box = tester.renderObject<RenderDiv>(find.byType(Div));
+    final input = box.eventInput!;
+    final mouse = await tester.startGesture(const .new(30, 30), kind: .mouse);
+    reads.value = 1;
+    await tester.pump(frame);
+    expect(box.eventInput, same(input));
+    expect(input.pressVisible, isTrue);
+    void listen() {}
+    box.stateSource.addListener(listen, states: {.pressed});
+    reads.value = 2;
+    await tester.pump(frame);
+    expect(box.eventInput, same(input));
+    box.stateSource.removeListener(listen);
+    expect(box.eventInput, isNull);
+    expect(box.internalStateHas(.pressed), isFalse);
+    await mouse.up();
+    box.stateSource.addListener(listen, states: {.pressed});
+    expect(box.eventInput, isNotNull);
+    box.stateSource.removeListener(listen);
+    expect(box.eventInput, isNull);
+  });
+
+  testWidgets('多个读者先后离树只撤反馈，不取消进行中的业务点击', (tester) async {
+    final count = ValueNotifier(2);
+    addTearDown(count.dispose);
+    var taps = 0;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Div(
+          event: .new(onTap: (_) => taps++),
+          child: ValueListenableBuilder<int>(
+            valueListenable: count,
+            builder: (context, n, _) => Stack(
+              children: [
+                const SizedBox.expand(),
+                for (var i = 0; i < n; i++)
+                  Builder(
+                    builder: (context) {
+                      Div.of(context).hasTap;
+                      return const SizedBox();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final box = tester.renderObject<RenderDiv>(find.byType(Div));
+    final input = box.eventInput!;
+    final mouse = await tester.startGesture(const .new(30, 30), kind: .mouse);
+    count.value = 1;
+    await tester.pump(frame);
+    expect(input.onTapChanged, isNotNull);
+    expect(box.internalStateHas(.pressed), isTrue);
+    count.value = 0;
+    await tester.pump(frame);
+    expect(box.eventInput, same(input));
+    expect(input.onTapChanged, isNull);
+    expect(box.internalStateHas(.pressed), isFalse);
+    await mouse.up();
+    await tester.pump(frame);
+    expect(taps, 1);
+  });
+
   testWidgets('父同批更新颜色和变量：每个直接子级求值一次，变量按键派发且主题过渡不重播', (tester) async {
     final x = <int?>[];
     var unrelated = 0;

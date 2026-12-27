@@ -721,7 +721,19 @@ class RenderDiv extends RenderBox
 
   /// 仅当 [style] 含需要分发器维护的状态变体时构造（即使无 event）。
   void _ensureDispatcherIfNeededForVariants() {
-    _eventDispatcher?.onTapChanged = _needsPressFeedback ? setTap : null;
+    final dispatcher = _eventDispatcher;
+    if (dispatcher != null) {
+      if (_needsPressFeedback) {
+        dispatcher.onTapChanged = setTap;
+      } else if (dispatcher.onTapChanged != null) {
+        // 不取消业务手势，只撤掉反馈。之后即使没有收到 Up 也不能残留旧按压。
+        dispatcher.onTapChanged = null;
+        if (_stateHas(.pressed)) {
+          _stateSet(.pressed, false);
+          _publishState();
+        }
+      }
+    }
     if (!_needsDispatcherForVariants()) {
       if (_eventDispatcher?.event == null) {
         if (_eventDispatcher != null) _disposeEventDispatcher();
@@ -1970,7 +1982,7 @@ class RenderDiv extends RenderBox
   @override
   void dispose() {
     _isDisposing = true;
-    _stateSource?.onListenerPresenceChanged = null;
+    _stateSource?.dispose();
     _stateSource = null;
     _varsBuildDeps?.dispose();
     _varsBuildDeps = null;

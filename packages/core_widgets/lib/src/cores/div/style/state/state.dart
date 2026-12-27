@@ -68,25 +68,44 @@ final class DivStateSource {
   Map<Element, (int, int)>? _buildDependents;
   Set<Element>? _pendingBuildDependents;
 
-  /// 历史上被 build 依赖读取过的位并集（sticky，不随帧标重置）。
-  ///
-  /// [dependOnBits] 用它判定"关心面是否扩张"：source 已有其他位的监听者时
-  /// 新增状态依赖不会跨 0↔1 临界，必须靠本并集扩张触发
-  /// [onListenerPresenceChanged]，render 才能按需打开高频跟踪（如 hover）。
-  /// 每帧重复读取被并集挡住，不产生高频空转。
-  int _everDependedMask = 0;
+  /// 当前命令式监听和 build 读者关心的位。新增立即生效，重建时等读完再收缩。
+  int _interest = 0;
+  bool _shrinkPending = false;
 
   /// 监听者集合变化回调。供 Div render 层按需开启高频状态跟踪。
   @internal
   VoidCallback? onListenerPresenceChanged;
 
   /// 是否有任何监听者（含 build 依赖）。
-  bool get hasListeners => _listeners.isNotEmpty || (_buildDependents?.isNotEmpty ?? false);
+  bool get hasListeners => _interest != 0;
 
   /// 是否存在关心指定状态的监听者（含 build 依赖）。
-  bool hasListenerFor(DivState state) {
-    final mask = 1 << state.index;
-    return _hasListenerForMask(mask);
+  bool hasListenerFor(DivState state) => (_interest & (1 << state.index)) != 0;
+
+  void _setInterest(int mask) {
+    if (_interest == mask) return;
+    _interest = mask;
+    onListenerPresenceChanged?.call();
+  }
+
+  /// 仅在读者删除或可能放弃旧位时扫描，未重建的读者仍保留上次登记。
+  void _refreshInterest() {
+    var mask = 0;
+    for (final entry in _listeners) {
+      mask |= entry.mask;
+    }
+    final map = _buildDependents;
+    if (map != null) {
+      for (final entry in map.values) {
+        mask |= entry.$1;
+      }
+    }
+    _setInterest(mask);
+  }
+
+  void _finishBuild(Duration _) {
+    _shrinkPending = false;
+    _refreshInterest();
   }
 
   /// **读取即订阅** — 登记 [element] 对 [bitMask] 位的 build 依赖。
@@ -97,10 +116,6 @@ final class DivStateSource {
   @internal
   void dependOnBits(Element element, int bitMask) {
     final map = _buildDependents ??= <Element, (int, int)>{};
-    final hadListeners = hasListeners;
-    // 关心面扩张：本 source 首次出现对这些位的依赖（不看帧标）。
-    final expandsMask = (bitMask & ~_everDependedMask) != 0;
-    _everDependedMask |= bitMask;
     // 帧标取 currentSystemFrameTimeStamp：帧内稳定、逐帧递增、帧外读取保持
     // 上一帧值（currentFrameTimeStamp 在帧外会断言）。
     final frame = SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
@@ -112,12 +127,15 @@ final class DivStateSource {
     if (existing == null || existing.$2 != frame) {
       // 跨帧首读：重置 mask（旧订阅位随本帧真实读取面重建）。
       map[element] = (bitMask, frame);
+      if (!_shrinkPending && existing != null && (existing.$1 & ~bitMask) != 0) {
+        // 例如同次 build 先读 selected 再读 hasTap，不应在两次读取间取消按压。
+        _shrinkPending = true;
+        SchedulerBinding.instance.addPostFrameCallback(_finishBuild);
+      }
     } else {
       map[element] = (existing.$1 | bitMask, frame);
     }
-    // 0↔1 临界或关心面扩张都要通知 render：已有 hover 监听者时新加其它
-    // 状态依赖不跨临界，仍须感知以便打开对应高频跟踪。
-    if (!hadListeners || expandsMask) onListenerPresenceChanged?.call();
+    _setInterest(_interest | bitMask);
   }
 
   /// 读者离树时释放 build 订阅，并关闭无人消费的状态跟踪。
@@ -125,25 +143,24 @@ final class DivStateSource {
   void removeBuildDependent(Element dependent) {
     if (_buildDependents?.remove(dependent) == null) return;
     _pendingBuildDependents?.remove(dependent);
-    if (!hasListeners) onListenerPresenceChanged?.call();
+    if (!_shrinkPending) _refreshInterest();
   }
 
   /// 添加状态监听器。
   void addListener(VoidCallback listener, {Set<DivState>? states}) {
-    final hadListeners = hasListeners;
-    _listeners.add((
-      listener: listener,
-      mask: states == null || states.isEmpty ? -1 : states.fold(0, (mask, state) => mask | (1 << state.index)),
-    ));
-    if (!hadListeners) onListenerPresenceChanged?.call();
+    final mask = states == null || states.isEmpty
+        ? -1
+        : states.fold<int>(0, (mask, state) => mask | (1 << state.index));
+    _listeners.add((listener: listener, mask: mask));
+    _setInterest(_interest | mask);
   }
 
   /// 移除状态监听器。
   void removeListener(VoidCallback listener) {
-    final hadListeners = hasListeners;
+    final count = _listeners.length;
     // 实例方法每次取 tear-off 可产生新对象，按函数相等语义才能正确退订。
     _listeners.removeWhere((entry) => entry.listener == listener);
-    if (hadListeners != hasListeners) onListenerPresenceChanged?.call();
+    if (count != _listeners.length && !_shrinkPending) _refreshInterest();
   }
 
   /// 使用 render 层 [DivState] bit 值同步状态。
@@ -192,14 +209,13 @@ final class DivStateSource {
     return pending;
   }
 
-  bool _hasListenerForMask(int changedMask) {
-    final map = _buildDependents;
-    if (map != null) {
-      for (final entry in map.values) {
-        if ((entry.$1 & changedMask) != 0) return true;
-      }
-    }
-    return _hasImperativeListenerForMask(changedMask);
+  /// 随渲染宿主销毁；已登记的帧末回调不再保留读者或通知旧宿主。
+  void dispose() {
+    onListenerPresenceChanged = null;
+    _listeners.clear();
+    _buildDependents = null;
+    _pendingBuildDependents?.clear();
+    _interest = 0;
   }
 
   bool _hasImperativeListenerForMask(int changedMask) => _listeners.any((entry) => (entry.mask & changedMask) != 0);
