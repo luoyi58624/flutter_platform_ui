@@ -3,10 +3,120 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/pixels.dart';
 import '../support/stage.dart';
 
 void main() {
   Finder press(String label) => find.byWidgetPredicate((w) => w is WinRepeatButton && w.semanticLabel == label);
+
+  testWidgets('按住现代加号期间缩窄成上下键，旧连发不能掉头扣减', (t) async {
+    final value = ValueNotifier<num?>(10);
+    final width = ValueNotifier(160.0);
+    addTearDown(value.dispose);
+    addTearDown(width.dispose);
+    await t.pumpWidget(
+      WinStage.build(
+        ValueListenableBuilder(
+          valueListenable: width,
+          builder: (_, w, field) => Center(
+            child: SizedBox(width: w, child: field),
+          ),
+          child: WinNumberBox(modelValue: value),
+        ),
+        fluent: true,
+      ),
+    );
+    await t.pumpAndSettle();
+    final hold = await t.startGesture(t.getCenter(press('增加')));
+    await t.pump(const .new(milliseconds: 435));
+    expect(value.value, 11);
+    width.value = 86;
+    await t.pump();
+    await t.pump(const .new(milliseconds: 180));
+    await hold.up();
+    await t.pumpAndSettle();
+    expect(value.value, 11);
+  });
+
+  testWidgets('编辑数字只在步进能力变化时重建按钮，边界、组字、只读和标题变化及时生效', (t) async {
+    final value = ValueNotifier<num?>(2);
+    addTearDown(value.dispose);
+    Future<void> build({String more = '增加', bool readOnly = false}) async {
+      await t.pumpWidget(
+        WinStage.build(
+          WinNumberBox(modelValue: value, min: 0, max: 5, autofocus: true, increaseLabel: more, readOnly: readOnly),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await build();
+    WinRepeatButton button(String name) => t.widget<WinRepeatButton>(press(name));
+    final first = button('增加');
+    value.value = 3;
+    await t.pumpAndSettle();
+    expect(button('增加'), same(first));
+    value.value = 5;
+    await t.pumpAndSettle();
+    expect(button('增加').onPressed, isNull);
+    expect(button('减少').onPressed, isNotNull);
+    t.testTextInput.updateEditingValue(
+      const .new(text: '4', selection: .collapsed(offset: 1), composing: .new(start: 0, end: 1)),
+    );
+    await t.pumpAndSettle();
+    expect(button('减少').onPressed, isNull);
+    t.testTextInput.enterText('4');
+    await t.pumpAndSettle();
+    expect(button('增加').onPressed, isNotNull);
+    expect(button('减少').onPressed, isNotNull);
+    await build(more: '向上');
+    expect(press('增加'), findsNothing);
+    await t.tap(press('向上'));
+    await t.pumpAndSettle();
+    expect(value.value, 5);
+    await build(readOnly: true);
+    expect(button('减少').onPressed, isNull);
+  });
+
+  for (final ratio in [1.0, 1.75]) {
+    testWidgets('经典数值框 ${ratio}x：实体步进三角、禁用、悬停和按下均保持细边', (t) async {
+      t.view.devicePixelRatio = ratio;
+      t.view.physicalSize = const Size(240, 120) * ratio;
+      addTearDown(t.view.reset);
+      final key = GlobalKey();
+      await t.pumpWidget(
+        WinStage.build(
+          RepaintBoundary(key: key, child: const WinNumberBox(value: 0, min: 0, max: 20)),
+          width: 240,
+          animations: false,
+        ),
+      );
+      await t.pumpAndSettle();
+      final origin = t.getTopLeft(find.byKey(key));
+      final up = t.getRect(press('增加'));
+      final down = t.getRect(press('减少'));
+      final left = ((up.left - origin.dx) * ratio).round();
+      final x = ((up.center.dx - origin.dx) * ratio).floor();
+      final y = ((up.center.dy - origin.dy) * ratio).floor();
+      final y2 = ((down.center.dy - origin.dy) * ratio).floor();
+      final normal = await Pixels.read(t, key);
+      normal.check(left, y, 0xacacac);
+      normal.check(left, y2, 0xd9d9d9);
+      normal.check(x, y, 0);
+      normal.check(x, y2, 0x6d6d6d);
+      final mouse = await t.createGesture(kind: .mouse);
+      await mouse.addPointer(location: const .new(20, 10));
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(up.center);
+      await t.pumpAndSettle();
+      (await Pixels.read(t, key)).check(left, y, 0x7eb4ea);
+      await mouse.down(up.center);
+      await t.pump(const .new(milliseconds: 160));
+      (await Pixels.read(t, key)).check(left, y, 0x569de5);
+      await mouse.cancel();
+      await t.pumpAndSettle();
+    });
+  }
   for (final fluent in [true, false]) {
     testWidgets('数值编辑器共用精度约束，键盘与按住按钮步进、取消不丢焦点，现代布局=$fluent', (t) async {
       final model = ValueNotifier<num?>(1);

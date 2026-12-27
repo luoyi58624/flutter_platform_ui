@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
 import 'package:core_widgets/cores.dart' show StopPropagation;
-import 'package:core_widgets/style.dart' as core show Border, Style, CaretStyle;
+import 'package:core_widgets/style.dart' as core show LinearGradient, Style, CaretStyle;
 import 'package:flutter/widgets.dart';
 
 import 'input_frame.dart';
@@ -57,6 +57,9 @@ class _NumberState extends InputNumberState {
   WinNumberBox get field => widget as WinNumberBox;
   InputFrame? _frame;
   double _width = 0;
+  Record? _lastSteps;
+  late Widget _steps;
+
   @override
   core.Style? get style => _frame?.frame ?? super.style;
   @override
@@ -83,38 +86,13 @@ class _NumberState extends InputNumberState {
 
   @override
   Widget buildContent(BuildContext context, Widget editable) {
-    final skin = ControlSkin.of(context);
-    final modern = skin.fluent;
-    final vertical = !modern || _width < 106;
-    final width = vertical ? math.min(18.0, _width * .25) : 28.0;
     if (!field.showButtons || _width < 56) return editable;
-    final height =
-        MediaQuery.textScalerOf(context).scale(modern ? 14 : 13) * 20 / (modern ? 14 : 13) + (modern ? 6 : 2);
-    Widget step(bool up) {
-      final enabled = !disabled && !readOnly && !isComposing && (up ? canIncrease : canDecrease);
-      final icon = vertical ? (up ? WinSymbol.up : WinSymbol.down) : (up ? WinSymbol.add : WinSymbol.remove);
-      return WinRepeatButton(
-        semanticLabel: up ? field.increaseLabel : field.decreaseLabel,
-        onPressed: enabled ? () => stepBy(up ? 1 : -1, selectText: true) : null,
-        style: core.Style(
-          width: width,
-          minWidth: 0,
-          minHeight: 0,
-          height: vertical ? height / 2 : height,
-          padding: EdgeInsets.zero,
-          bgColor: modern ? const Color(0x00000000) : Color(skin.dark ? 0xff393939 : 0xffeeeeee),
-          border: const core.Border.all(borderColor: Color(0x00000000)),
-          borderRadius: BorderRadius.zero,
-          onHover: core.Style(
-            bgColor: Color(skin.dark ? 0xff525252 : 0xffdddddd),
-            border: const core.Border.all(borderColor: Color(0x00000000)),
-          ),
-          onTap: core.Style(bgColor: Color(skin.dark ? 0xff626262 : 0xffbfbfbf)),
-        ),
-        child: WinIcon(icon, size: vertical ? 9 : 13, color: enabled ? skin.ink : skin.muted),
-      );
-    }
-
+    final skin = ControlSkin.of(context);
+    final vertical = !skin.fluent || _width < 106;
+    final width = vertical ? math.min(skin.classic ? 16.0 : 18.0, _width * .25) : 28.0;
+    final font = skin.controlFontSize;
+    final height = MediaQuery.textScalerOf(context).scale(font) * (20 / font) + (skin.fluent ? 6 : 2);
+    final ratio = skin.classic ? MediaQuery.devicePixelRatioOf(context) : 1.0;
     return Row(
       children: [
         Expanded(child: editable),
@@ -122,11 +100,9 @@ class _NumberState extends InputNumberState {
           groupId: tapRegionGroup,
           child: ExcludeFocus(
             child: StopPropagation(
-              child: ValueListenableBuilder(
-                valueListenable: editingValue,
-                builder: (context, _, _) => vertical
-                    ? Column(mainAxisSize: MainAxisSize.min, children: [step(true), step(false)])
-                    : Row(mainAxisSize: MainAxisSize.min, children: [step(false), step(true)]),
+              child: ListenableBuilder(
+                listenable: editingValue,
+                builder: (_, _) => _buttons(skin, vertical, width, height, ratio),
               ),
             ),
           ),
@@ -134,4 +110,103 @@ class _NumberState extends InputNumberState {
       ],
     );
   }
+
+  /// 编辑缓冲区的选区变化不影响按钮。跨过上下限、进入组字、换肤或调整尺寸时才更新。
+  /// 按压计时仍由同一个 WinRepeatButton 的 State 管理，不在这里截获鼠标或键盘事件。
+  Widget _buttons(ControlSkin skin, bool vertical, double width, double height, double ratio) {
+    final enabled = !disabled && !readOnly && !isComposing;
+    final more = enabled && canIncrease;
+    final less = enabled && canDecrease;
+    final face = (skin, vertical, width, height, ratio, more, less, field.increaseLabel, field.decreaseLabel);
+    if (_lastSteps == face) return _steps;
+    _lastSteps = face;
+    final style = _surface(skin, width, vertical ? height / 2 : height);
+    Widget step(bool up) {
+      final active = up ? more : less;
+      final icon = vertical ? (up ? WinSymbol.up : WinSymbol.down) : (up ? WinSymbol.add : WinSymbol.remove);
+      final rows = ratio < 1.5 ? 3 : 5;
+      return WinRepeatButton(
+        semanticLabel: up ? field.increaseLabel : field.decreaseLabel,
+        onPressed: active ? () => stepBy(up ? 1 : -1, selectText: true) : null,
+        style: style,
+        child: skin.classic
+            ? CustomPaint(
+                size: .new((rows * 2 - 1) / ratio, rows / ratio),
+                painter: _SpinArrow(up, rows, active ? skin.controlInk : skin.disabledInk),
+              )
+            : WinIcon(icon, size: vertical ? 9 : 13, color: active ? skin.ink : skin.muted),
+      );
+    }
+
+    // 横排为「− / +」，竖排为「↑ / ↓」，换向必须结束原位置上尚未松开的连发。
+    return _steps = Flex(
+      key: ValueKey(vertical),
+      direction: vertical ? .vertical : .horizontal,
+      mainAxisSize: .min,
+      children: [step(vertical), step(!vertical)],
+    );
+  }
+
+  /// 经典数值框的上下半键分别描边；现代加减键仍融入输入面板。
+  core.Style _surface(ControlSkin skin, double width, double height) {
+    final classic = skin.classic && !skin.dark;
+    const clear = Color(0x00000000);
+    return .new(
+      options: classic ? ControlSkin.nativeEdges : null,
+      width: width,
+      minWidth: 0,
+      minHeight: 0,
+      height: height,
+      padding: .zero,
+      bgColor: skin.fluent ? clear : .new(skin.dark ? 0xff393939 : 0xffeeeeee),
+      border: .all(borderColor: classic ? const .new(0xffacacac) : clear),
+      borderRadius: .zero,
+      gradient: classic ? const core.LinearGradient(angle: 180, colors: [.new(0xfff0f0f0), .new(0xffe5e5e5)]) : null,
+      onHover: classic
+          ? const .new(
+              border: .all(borderColor: .new(0xff7eb4ea)),
+              gradient: core.LinearGradient(angle: 180, colors: [.new(0xffebf4fc), .new(0xffddedfc)]),
+            )
+          : .new(
+              bgColor: .new(skin.dark ? 0xff525252 : 0xffdddddd),
+              border: const .all(borderColor: clear),
+            ),
+      onTap: classic
+          ? const .new(
+              border: .all(borderColor: .new(0xff569de5)),
+              gradient: core.LinearGradient(angle: 180, colors: [.new(0xffdaebfc), .new(0xffc5e1fc)]),
+            )
+          : .new(bgColor: .new(skin.dark ? 0xff626262 : 0xffbfbfbf)),
+      onDisabled: classic
+          ? const .new(
+              border: .all(borderColor: .new(0xffd9d9d9)),
+              gradient: core.LinearGradient(angle: 180, colors: [.new(0xffefefef), .new(0xffefefef)]),
+            )
+          : null,
+    );
+  }
+}
+
+/// 桌面步进键的实心小三角只有 3 或 5 行物理像素，避免缩放空心图标时出现灰边。
+class _SpinArrow extends CustomPainter {
+  const _SpinArrow(this.up, this.rows, this.color);
+
+  final bool up;
+  final int rows;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pixel = size.height / rows;
+    final paint = Paint()
+      ..color = color
+      ..isAntiAlias = false;
+    for (var i = 0; i < rows; i++) {
+      final y = up ? i : rows - i - 1;
+      canvas.drawRect(.fromLTWH((rows - i - 1) * pixel, y * pixel, (2 * i + 1) * pixel, pixel), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SpinArrow old) => up != old.up || rows != old.rows || color != old.color;
 }
