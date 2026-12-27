@@ -81,7 +81,7 @@ Widget divProgress() => const ProgressExample();
 @Preview(name: '旋转票根', group: 'Div', size: Size(640, 196))
 Widget divTransform() => const TransformExample();
 
-/// 手动切换空占位和 100 行，对照 Flutter 与 Div 的挂载耗时。
+/// 一键对照 Flutter 与 Div 的 100 行挂载耗时，也可以手动复测单项。
 @Preview(name: '挂载性能：100 行', group: 'Div', size: Size(640, 420))
 Widget divPerformance() => const PerformanceExample();
 
