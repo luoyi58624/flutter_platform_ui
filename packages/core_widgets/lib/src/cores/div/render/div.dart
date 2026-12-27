@@ -2146,6 +2146,12 @@ extension RenderDivStateAccess on RenderDiv {
     return _cascadeBridgeChanges ??= CascadeBridgeChanges();
   }
 
+  /// 退订可能晚于子树销毁。只碰现有对象，不为解绑反向创建通知器。
+  void removeCascadeBridgeListener(VoidCallback listener) => _cascadeBridgeChanges?.removeListener(listener);
+
+  /// 自绘宿主卸载时，即使状态源已释放也允许退订。
+  void removeStateListener(VoidCallback listener) => _stateSource?.removeListener(listener);
+
   /// event 与状态变体都不再需要 dispatcher 时释放之，回到零开销快路径。
   void releaseEventDispatcherIfUnused() {
     final dispatcher = _eventDispatcher;

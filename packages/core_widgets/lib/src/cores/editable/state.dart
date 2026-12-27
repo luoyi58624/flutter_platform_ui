@@ -1025,7 +1025,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Transition? _editorTransition(TransitionField field) => _styleSource?.transitionFor(field);
 
   void _unbindInherited() {
-    _styleSource?.ensureCascadeBridgeChanges().removeListener(_handleInheritedChanged);
+    _styleSource?.removeCascadeBridgeListener(_handleInheritedChanged);
     _styleSource = null;
   }
 

@@ -48,7 +48,7 @@ extension type DivRenderObserver._(RenderDiv _host) {
       _host.stateSource.addListener(listener, states: const {.disabled, .pressed, .focusVisible, .hovered});
 
   /// 停止监听此渲染节点的交互状态。
-  void removeInteractionListener(VoidCallback listener) => _host.stateSource.removeListener(listener);
+  void removeInteractionListener(VoidCallback listener) => _host.removeStateListener(listener);
 }
 
 /// 将渲染阶段提交的单项样式安全地同步给 Widget，避免在布局过程中直接触发构建。

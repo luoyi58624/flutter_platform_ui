@@ -11,6 +11,23 @@ void main() {
   const green = Color(0xff00ff00);
   tearDown(BenchmarkProbe.reset);
 
+  test('销毁后允许晚到的退订，不允许借解绑重建监听源', () {
+    BenchmarkProbe.reset();
+    final box = RenderDiv();
+    final observer = DivRenderObserver.from(box)!;
+    void listener() {}
+    observer.removeInteractionListener(listener);
+    expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
+    observer.addInteractionListener(listener);
+    observer.styleChanges.addListener(listener);
+    box.dispose();
+    observer.removeInteractionListener(listener);
+    box.removeCascadeBridgeListener(listener);
+    expect(BenchmarkProbe.stateSourceInstantiateCount, 1);
+    expect(() => observer.styleChanges, throwsStateError);
+    expect(() => observer.addInteractionListener(listener), throwsStateError);
+  });
+
   testWidgets('正例启用探针；手工盒子构造、更新和重挂不解析、不绑定输入和时钟', (tester) async {
     BenchmarkProbe.reset();
     await tester.pumpWidget(
