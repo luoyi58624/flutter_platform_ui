@@ -1,10 +1,10 @@
 import 'package:core_widgets/cores.dart' show StyleEngin;
 import 'package:core_widgets/src/cores/style/inherited_vars.dart';
-import 'package:core_widgets/src/cores/style/spec.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,6 +12,46 @@ void main() {
   const other = Color(0xff654321);
   setUp(BenchmarkProbe.reset);
   tearDown(BenchmarkProbe.reset);
+
+  testWidgets('实例跳过无关状态与父级局部变化，换声明合并已有事实并且只计算一次', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    final context = tester.element(find.byType(SizedBox));
+    BenchmarkProbe.reset();
+    final engine = StyleEngin(context, const .new(width: 10));
+    final values = <ResolvedStyle>[];
+    engine.onChanged = values.add;
+    for (var i = 0; i < 100; i++) {
+      engine.setStates(selected: i.isOdd, focused: i.isOdd, pressed: i.isOdd);
+      engine.parent = .new(box: .new(width: .pixels(i.toDouble())));
+    }
+    expect(BenchmarkProbe.cascadeTickCount, 1);
+    expect(values, isEmpty);
+    expect(engine.selected, isTrue);
+    const rule = Style(
+      width: 10,
+      onFocusWithin: .new(height: 8),
+      onSelected: .new(onTap: .new(bgColor: ink)),
+      onDisabled: .new(width: 12),
+    );
+    engine.update(context, rule);
+    expect(BenchmarkProbe.cascadeTickCount, 2);
+    expect(values.single.box.bgColor, ink);
+    expect(values.single.box.height?.pxPart, 8);
+    engine.update(context, rule);
+    engine.setStates(selected: true, focusWithin: true);
+    expect(BenchmarkProbe.cascadeTickCount, 2);
+    engine.setStates(selected: false, focused: false, disabled: true);
+    expect(BenchmarkProbe.cascadeTickCount, 3);
+    expect(values, hasLength(2));
+    expect(values.last.box.bgColor, isNull);
+    expect(values.last.box.height?.pxPart, 8);
+    expect(values.last.box.width?.pxPart, 12);
+    final last = engine.value;
+    engine.setStates(selected: true);
+    expect(BenchmarkProbe.cascadeTickCount, 4);
+    expect(engine.value, same(last));
+    expect(values, hasLength(2));
+  });
 
   ResolvedStyle resolve(Style? style, {ResolvedStyle? parent, bool active = false}) => StyleEngin.resolveWith(
     style,
@@ -60,7 +100,7 @@ void main() {
       for (var i = 0; i < priority.length; i++) {
         if ((bits & (1 << priority[i].index)) != 0) expected = i + 1;
       }
-      final result = StyleSpec.resolve(style: rules, parent: null, state: bits);
+      final result = StyleEngin.evaluate(style: rules, parent: null, state: bits);
       expect(result.box.width?.pxPart, expected, reason: 'bits=$bits');
     }
   });
@@ -111,7 +151,7 @@ void main() {
 
     // 等值旧变量表允许就地稳定化，但不能借此跨树保留旧引用。
     final previous = InheritedVars();
-    final update = StyleSpec.resolve(style: style, parent: null, state: 0, previousVars: previous);
+    final update = StyleEngin.evaluate(style: style, parent: null, state: 0, previousVars: previous);
     expect(update.inheritedVars, same(previous));
     expect(resolve(style).inheritedVars, isNot(same(previous)));
   });

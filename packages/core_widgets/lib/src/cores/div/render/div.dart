@@ -28,7 +28,7 @@ import '../semantics/semantics.dart';
 import '../style/animation/driver.dart';
 import '../style/animation/field_animation.dart';
 import '../style/animation/keyframe_runner.dart';
-import '../../style/spec.dart';
+import '../../style/engin.dart';
 import '../style/cascade/tick.dart';
 import '../style/damage.dart';
 import '../style/inheritance/inheritable_node.dart';
@@ -957,7 +957,7 @@ class RenderDiv extends RenderBox
             (theme == null ? StyleVariants.mayDeclareTransitionsOf(_style) : theme.duration != Duration.zero));
     final previous = _committedResolved;
     assert(BenchmarkProbe.trace(this, 'resolve', inheritedThemeAnimationMask));
-    final target = StyleSpec.resolve(
+    final target = StyleEngin.evaluate(
       style: _style,
       parent: _parentResolved,
       state: _stateBits,

@@ -1837,9 +1837,9 @@ void main() {
   group('基础解析', () {
     final emptyState = 0;
 
-    group('StyleSpec.resolve 基础', () {
+    group('StyleEngin.evaluate 基础', () {
       test('null style + null parent → initial', () {
-        final r = StyleSpec.resolve(style: null, parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: null, parent: null, state: emptyState);
         expect(r.textStyle.color, ResolvedStyle.initialTextStyle.color);
         expect(r.textStyle.fontSize, ResolvedStyle.initialTextStyle.fontSize);
         expect(r.box.width, isNull);
@@ -1847,7 +1847,7 @@ void main() {
       });
 
       test('全 group 字段写入', () {
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFFFF0000),
             fontSize: 16,
@@ -1866,17 +1866,17 @@ void main() {
       });
 
       test('Adjuster: 负 width → null', () {
-        final r = StyleSpec.resolve(style: const .new(width: -10), parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: const .new(width: -10), parent: null, state: emptyState);
         expect(r.box.width, isNull, reason: '负值应被 adjuster clamp 成 null');
       });
 
       test('Adjuster: maxLines = 0 → null', () {
-        final r = StyleSpec.resolve(style: const .new(maxLines: 0), parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: const .new(maxLines: 0), parent: null, state: emptyState);
         expect(r.maxLines, isNull);
       });
 
       test('Adjuster: 负 lineHeight → null', () {
-        final r = StyleSpec.resolve(style: const .new(lineHeight: -1.0), parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: const .new(lineHeight: -1.0), parent: null, state: emptyState);
         expect(r.textStyle.height, isNull);
       });
     });
@@ -1892,7 +1892,7 @@ void main() {
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(width: 100, height: 50, bgColor: Color(0xFFFFFFFF)),
           parent: parent,
           state: emptyState,
@@ -1910,7 +1910,7 @@ void main() {
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(color: Color(0xFF00FF00)),
           parent: parent,
           state: emptyState,
@@ -1927,7 +1927,7 @@ void main() {
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(cursor: SystemMouseCursors.click),
           parent: parent,
           state: emptyState,
@@ -1945,7 +1945,7 @@ void main() {
           box: ResolvedBox(),
         );
         // 状态未激活：identical 保持
-        final r1 = StyleSpec.resolve(
+        final r1 = StyleEngin.evaluate(
           style: const Style(onHover: Style(color: Color(0xFF00FF00))),
           parent: parent,
           state: emptyState,
@@ -1954,7 +1954,7 @@ void main() {
 
         // 激活 hover：写入新 color，identical 断
         final hoverState = (1 << DivState.hovered.index);
-        final r2 = StyleSpec.resolve(
+        final r2 = StyleEngin.evaluate(
           style: const Style(onHover: Style(color: Color(0xFF00FF00))),
           parent: parent,
           state: hoverState,
@@ -1969,7 +1969,7 @@ void main() {
           inheritedBox: InheritedBox(),
           box: ResolvedBox(),
         );
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(color: Color(0xFFFF0000)),
           parent: parent,
           state: emptyState,
@@ -1987,7 +1987,7 @@ void main() {
           inheritedBox: InheritedBox.initial,
           box: ResolvedBox.initial,
         );
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(color: Color(0xFF00FF00)),
           parent: parent,
           state: 0,
@@ -1997,7 +1997,7 @@ void main() {
 
       test('selfVariant (hover) 覆盖 base', () {
         final state = (1 << DivState.hovered.index);
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2009,7 +2009,7 @@ void main() {
       });
 
       test('selfVariant 未激活时不生效', () {
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2022,7 +2022,7 @@ void main() {
 
       test('disabled 优先级最高（在 selfVariants 内排最后）', () {
         final state = ((1 << DivState.hovered.index) | (1 << DivState.disabled.index));
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2040,7 +2040,7 @@ void main() {
 
       test('多 selfVariant 同字段时按 DivState 顺序，后者胜', () {
         final state = ((1 << DivState.hovered.index) | (1 << DivState.focused.index));
-        final r = StyleSpec.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2062,7 +2062,7 @@ void main() {
     }
 
     ResolvedStyle applyAndBuild({Style? style, ResolvedStyle? parent, int? state}) {
-      return StyleSpec.resolve(style: style, parent: parent, state: state ?? 0);
+      return StyleEngin.evaluate(style: style, parent: parent, state: state ?? 0);
     }
 
     group('五类 origin 末态语义', () {
@@ -2145,7 +2145,7 @@ void main() {
     group('四种 origin 优先级序（端到端）', () {
       test('inherited fall-back：所有 origin 都未声明 color → 走 parent identity', () {
         final parent = parentWithColor(const Color(0xFF040404));
-        final resolved = StyleSpec.resolve(style: const .new(), parent: parent, state: 0);
+        final resolved = StyleEngin.evaluate(style: const .new(), parent: parent, state: 0);
         expect(resolved.textStyle.color, const Color(0xFF040404));
         expect(identical(resolved.textStyle, parent.textStyle), isTrue);
       });
@@ -2701,7 +2701,7 @@ void main() {
     int stateOf(List<DivState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
     ResolvedStyle resolve(Style? style, {int? state, ResolvedStyle? parent}) {
-      return StyleSpec.resolve(style: style, parent: parent, state: state ?? 0);
+      return StyleEngin.evaluate(style: style, parent: parent, state: state ?? 0);
     }
 
     group('AND 链语义', () {
@@ -2999,10 +2999,10 @@ void main() {
     int stateOf(List<DivState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
     ResolvedStyle resolve(Style? style, {int? state}) {
-      return StyleSpec.resolve(style: style, parent: null, state: state ?? 0);
+      return StyleEngin.evaluate(style: style, parent: null, state: state ?? 0);
     }
 
-    group('StyleSpec 响应式变体 emit', () {
+    group('StyleEngin 响应式变体 emit', () {
       const bg = Color(0xFF000000);
       const bgSm = Color(0xFF00FF00);
       const bgMd = Color(0xFF0000FF);
@@ -3159,7 +3159,7 @@ void main() {
       test('按字段索引编译，低段第 29 位和高段第 0 位可同时置位', () {
         const style = Style(heightFactor: .75, bgColor: .new(0xff112233), onHover: .new(width: 100));
         final spec = StyleSpec.of(style);
-        final result = StyleSpec.resolve(style: style, parent: null, state: 0);
+        final result = StyleEngin.evaluate(style: style, parent: null, state: 0);
         expect(result.box.heightFactor, .75);
         expect(result.box.bgColor, const Color(0xff112233));
         expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.heightFactor, .bgColor]);
@@ -3268,11 +3268,11 @@ void main() {
       required List<DivState> activeStates,
       List<DivState>? oldActiveStates,
     }) {
-      final oldCommitted = StyleSpec.resolve(style: style, parent: null, state: stateWith(oldActiveStates ?? const []));
+      final oldCommitted = StyleEngin.evaluate(style: style, parent: null, state: stateWith(oldActiveStates ?? const []));
       final driver = StyleAnimationDriver(onTick: () {});
       final result = CascadeTick.tick(
         style: style,
-        newTarget: StyleSpec.resolve(style: style, parent: null, state: stateWith(activeStates)),
+        newTarget: StyleEngin.evaluate(style: style, parent: null, state: stateWith(activeStates)),
         oldCommitted: oldCommitted,
         state: stateWith(activeStates),
 

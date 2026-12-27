@@ -1,7 +1,7 @@
 import 'package:flutter/animation.dart' show Curve;
 
 import '../../../../../flutter_widgets.dart' show TickerModeData;
-import '../../../style/spec.dart';
+import '../../../style/engin.dart' show StyleSpec;
 import '../../../style/bit_mask.dart';
 import '../../../style/field_spec.dart';
 import '../../../../styles/style/resolved.dart';

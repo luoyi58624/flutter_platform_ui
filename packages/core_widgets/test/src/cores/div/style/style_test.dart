@@ -1668,7 +1668,7 @@ void main() {
         for (final field in TransitionField.values) {
           // clipPath 与 borderRadius 不能出现在同一份声明中。
           final style = field == TransitionField.clipPath ? const Style(clipPath: _OvalClipper()) : declarations;
-          final resolved = StyleSpec.resolve(style: style, parent: null, state: 0);
+          final resolved = StyleEngin.evaluate(style: style, parent: null, state: 0);
           final spec = fieldSpecs[field]!;
           final value = spec.declaration(style);
           expect(value, isNotNull, reason: '请补充 ${field.name} 的测试值');
