@@ -10,7 +10,7 @@ import 'inherited_vars.dart';
 
 /// 合并样式声明或动画采样值。继承字段默认借用父级，局部字段从空值开始。
 class ResolvedStyleBuilder {
-  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent)
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local})
     : _textStyle = parent?.textStyle ?? ResolvedStyle.initialTextStyle,
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
@@ -23,6 +23,7 @@ class ResolvedStyleBuilder {
   /// 更新已有快照时保留本地排版和装饰，包括动画帧未写入的字段。
   ResolvedStyleBuilder.fromExisting(ResolvedStyle existing)
     : _textStyle = existing.textStyle,
+      local = existing.local,
       textAlign = existing.textAlign,
       softWrap = existing.softWrap,
       textOverflow = existing.textOverflow,
@@ -34,6 +35,9 @@ class ResolvedStyleBuilder {
       _inheritedVars = existing.inheritedVars;
 
   final TextStyle _textStyle;
+
+  /// 动画和变量补丁保留本节点配置；继承时只带入新的本地值。
+  final LocalStyleValues? local;
   // 对齐可继承；其余五项仅在更新已有快照时带入。
   TextAlign? textAlign;
   bool? softWrap;
@@ -73,6 +77,7 @@ class ResolvedStyleBuilder {
     }());
     return ResolvedStyle(
       textStyle: _textBuffer?.build() ?? _textStyle,
+      local: local,
       textAlign: textAlign,
       softWrap: softWrap,
       textOverflow: textOverflow,

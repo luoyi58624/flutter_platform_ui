@@ -43,6 +43,7 @@ void main() {
       final layouts = render.debugLayoutCount;
       final size = render.size;
       await tester.pumpWidget(host(buildDiv(snap: true)));
+      expect(render.committedResolvedStyle.options?.pixelSnap, isTrue);
       final expected = Offset((position.dx * ratio).round() / ratio, (position.dy * ratio).round() / ratio);
       expect(tester.getTopLeft(content), offsetMoreOrLessEquals(expected));
       expect(render.size, size);
@@ -56,6 +57,7 @@ void main() {
         }),
       );
       await tester.pumpWidget(host(buildDiv(snap: false)));
+      expect(render.committedResolvedStyle.options?.pixelSnap, isFalse);
       expect(tester.getTopLeft(content), position);
       expect(render.debugLayoutCount, layouts);
     });

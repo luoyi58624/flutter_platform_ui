@@ -676,26 +676,8 @@ class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
 
 /// 按级联优先级合并已激活变体的 onSelection，范围变化只触发绘制。
 OnSelectionPaint extractOnSelectionPaint(Style? style, {int stateBits = 0}) {
-  if (style == null) return OnSelectionPaint.empty;
-  Style? merged;
-  void visit(Style v) {
-    final sel = v.onSelection;
-    if (sel != null) merged = merged == null ? sel : merged!.merge(sel);
-    if (stateBits == 0) return;
-    for (final entry in selfVariantEntries) {
-      if ((stateBits >> entry.$2.index) & 1 == 0) continue;
-      final sub = entry.$1(v);
-      if (sub != null) visit(sub);
-    }
-  }
-
-  visit(style);
-  final m = merged;
-  if (m == null) return OnSelectionPaint.empty;
-  final bg = m.bgColor;
-  final fg = m.color;
-  if (bg == null && fg == null) return OnSelectionPaint.empty;
-  return OnSelectionPaint(bgColor: bg, color: fg);
+  final paint = StyleSpec.selectionOf(style, stateBits);
+  return paint == null ? .empty : .new(bgColor: paint.bgColor, color: paint.color);
 }
 
 /// [extractOnSelectionPaint] 的宿主侧 memo：输入 identity / 值不变时零重算。

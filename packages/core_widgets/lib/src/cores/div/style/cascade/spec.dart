@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import '../internal/bit_mask.dart';
 import '../internal/field_spec.dart';
 import '../state/state.dart';
@@ -61,6 +63,7 @@ final class StyleSpec {
     if (cached != null) return cached;
     validateConfiguration(style);
     final result = _VariantScan()
+      ..selection = style.onSelection != null
       ..transitions = style.transition != null
       ..animations = style.animation != null;
     // index=-1 先展开根声明，再按层处理追加项，保留同层的父节点与状态声明顺序。
@@ -74,6 +77,7 @@ final class StyleSpec {
         result.transitions |= variant.transition != null;
         result.animations |= variant.animation != null;
         result.vars |= variant.vars?.isNotEmpty ?? false;
+        result.selection |= variant.onSelection != null;
         final mask = conditions | (1 << state.index);
         result.variants.add((variant, mask, depth + 1));
       }
@@ -94,6 +98,26 @@ final class StyleSpec {
 
   /// 变体树声明变量时，继承更新回退完整级联以保留变体贡献。
   static bool hasVariantVarsOf(Style? style) => style != null && _scan(style).vars;
+
+  /// 选区保留原有的深度优先覆盖，与普通声明的按层覆盖不同。只提取两种颜色。
+  static ({Color? color, Color? bgColor})? selectionOf(Style? style, int states) {
+    if (style == null || !_scan(style).selection) return null;
+    Color? color, background;
+    void visit(Style current) {
+      final selection = current.onSelection;
+      color = selection?.color ?? color;
+      background = selection?.bgColor ?? background;
+      if (states == 0) return;
+      for (final (read, state) in selfVariantEntries) {
+        if ((states & (1 << state.index)) == 0) continue;
+        final child = read(current);
+        if (child != null) visit(child);
+      }
+    }
+
+    visit(style);
+    return color == null && background == null ? null : (color: color, bgColor: background);
+  }
 
   /// 当前激活变体覆写的字段；祖先主题采样不能覆盖这些声明。
   static FieldMask activeVariantDeclaredMask(Style? style, int stateBits) {
@@ -130,6 +154,7 @@ final List<(Style? Function(Style), DivState)> selfVariantEntries = [
 ];
 
 class _VariantScan {
+  bool selection = false;
   int states = 0;
   bool transitions = false;
   bool animations = false;

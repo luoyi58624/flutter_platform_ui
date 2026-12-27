@@ -37,7 +37,17 @@ class StyleResolver {
     required int state,
     InheritedVars? previousVars,
   }) {
-    final builder = ResolvedStyleBuilder.fromParent(parent);
+    final selection = StyleSpec.selectionOf(style, state);
+    final builder = ResolvedStyleBuilder.fromParent(
+      parent,
+      local: ResolvedStyle.localValues(
+        options: style?.options,
+        textOptions: style?.textOptions,
+        userSelect: style?.userSelect,
+        selectionColor: selection?.color,
+        selectionBackgroundColor: selection?.bgColor,
+      ),
+    );
     void apply(Style style) {
       builder.mergeVars(style.vars);
       for (final (field, value) in StyleSpec.of(style).declarations) {
