@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' as base show Button, Tooltip;
-import 'package:core_widgets/cores.dart' show PopupPlacement;
+import 'package:core_widgets/cores.dart' show Div, PopupPlacement;
 import 'package:core_widgets/style.dart' as core show Border, Style;
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +43,8 @@ class const WinTooltip({
 
 /// 工具栏、标题栏与导航栏使用的平面命令按钮。未提供 [onPressed] 时禁用。
 ///
-/// [child] 接受文字、IconData 或自定义组件。事件和键盘按压由基础按钮统一处理。
+/// [child] 接受文字、IconData 或自定义组件。事件和键盘按压沿用基础按钮的事件配置。
+/// [selected] 是持久选中态，不替换按钮或其焦点。可通过 [style] 的 onSelected 覆盖。
 class const WinCommandButton({
   super.key,
   required final Object child,
@@ -59,11 +60,16 @@ class const WinCommandButton({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
+    final activate = onPressed;
+    // 日历、任务栏会接管整个背景（包括透明背景），不能用工具栏默认选中色再盖一层。
+    final ownFill = style?.bgColor != null || style?.onSelected?.bgColor != null;
     final appearance = core.Style(
+      alignment: .center,
+      widthFactor: 1,
+      heightFactor: 1,
       width: width,
       height: height,
-      padding: width == null ? const EdgeInsets.symmetric(horizontal: 8) : EdgeInsets.zero,
-      bgColor: selected ? Color(skin.dark ? 0xff284965 : 0xffcce8ff) : null,
+      padding: width == null ? const .symmetric(horizontal: 8) : .zero,
       color: skin.ink,
       iconColor: skin.ink,
       iconSize: 16,
@@ -71,20 +77,36 @@ class const WinCommandButton({
       lineHeight: 1.25,
       userSelect: .none,
       cursor: SystemMouseCursors.basic,
-      onHover: core.Style(bgColor: Color(skin.dark ? 0x22ffffff : 0x18000000)),
-      onTap: core.Style(bgColor: Color(skin.dark ? 0x3dffffff : 0x30000000)),
-      onDisabled: const core.Style(opacity: .42),
-      onFocusVisible: core.Style(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
+      onHover: .new(bgColor: .new(skin.dark ? 0x22ffffff : 0x18000000)),
+      onTap: .new(bgColor: .new(skin.dark ? 0x3dffffff : 0x30000000)),
+      onSelected: ownFill
+          ? null
+          : .new(
+              bgColor: .new(skin.dark ? 0xff214865 : 0xffcce8ff),
+              onHover: .new(bgColor: style?.onHover?.bgColor ?? .new(skin.dark ? 0xff2d567a : 0xffb9dcfa)),
+              onTap: .new(bgColor: style?.onTap?.bgColor ?? .new(skin.dark ? 0xff355f81 : 0xffa6d2f5)),
+            ),
+      onDisabled: const .new(opacity: .42),
+      onFocusVisible: .new(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
     ).merge(style);
-    Widget button = base.Button(
-      disabled: onPressed == null,
-      onTap: onPressed == null ? null : (_) => onPressed!(),
-      semanticLabel: semanticLabel ?? (child is! String ? tooltip : null),
+    // 与普通按钮共用 Enter / Space 约定，把选中位和语义放在同一个稳定的渲染节点上。
+    Widget button = Div(
+      selected: selected,
+      disabled: activate == null,
+      event: base.Button.wrapEvent(onTap: activate == null ? null : (_) => activate()),
+      semantics: .new(
+        container: true,
+        mergeDescendants: true,
+        button: true,
+        enabled: activate != null,
+        label: semanticLabel ?? (child is! String ? tooltip : null),
+        selected: selected ? true : null,
+        onTap: activate,
+      ),
       focusNode: focusNode,
       style: appearance,
       child: child,
     );
-    if (selected) button = Semantics(selected: true, child: button);
     if (tooltip != null) button = WinTooltip(message: tooltip!, child: button);
     return button;
   }
