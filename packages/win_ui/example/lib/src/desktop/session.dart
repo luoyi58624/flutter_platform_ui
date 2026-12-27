@@ -68,6 +68,9 @@ class const WindowContent({
   final WinTitleBarStyle titleBar = const WinTitleBarStyle(),
   final String? title,
   final Widget? icon,
+
+  /// 同一应用的不同窗口可以按内容选择初始尺寸；最小尺寸和工作区约束仍由外壳处理。
+  final Size? initialSize,
   final VoidCallback? onClosed,
 });
 
@@ -481,6 +484,7 @@ class DesktopSession {
         .map((window) => window.id)
         .whereType<AppInstance>()
         .where((instance) => instance.app == app && (file == null || file == instance.file || !app.multiple))
+        .where((instance) => app != .controls || instance.route.value == page)
         .firstOrNull;
     if (existing != null && (!newWindow || !app.multiple)) {
       if (page != null || app == .run) existing.route.value = page;
@@ -500,7 +504,7 @@ class DesktopSession {
     final run = app == .run;
     final size = run && prefs.textScale > 1
         ? Size(app.initialSize.width, app.initialSize.height + 125 * (prefs.textScale - 1))
-        : app.initialSize;
+        : content.initialSize ?? app.initialSize;
     final compact = workArea.width > 0 && workArea.width < 600;
     // 构建客户区时不执行应用逻辑，窗口句柄会在 Flutter 挂载内容前赋值。
     final window = windows.open(

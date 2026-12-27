@@ -1,3 +1,4 @@
+import '../controls/gallery.dart';
 import '../desktop/session.dart';
 import '../explorer/app.dart';
 import '../projects/project_files.dart';
@@ -19,6 +20,7 @@ abstract final class Applications {
     .settings => SettingsApp.open(session, instance),
     .tasks => TasksApp.open(session, instance),
     .resources => ResourcesApp.open(session, instance),
+    .controls => ControlGallery.open(session, instance),
     .edge => EdgeApp.open(session, instance),
     .notepad => NotepadApp.open(session, instance),
     .calculator => CalculatorApp.open(session, instance),

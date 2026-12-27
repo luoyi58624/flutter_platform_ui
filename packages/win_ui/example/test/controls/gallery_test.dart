@@ -1,0 +1,101 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:win_example/src/apps/registry.dart';
+import 'package:win_example/src/controls/catalog.dart';
+import 'package:win_example/src/controls/gallery.dart';
+import 'package:win_example/src/desktop/catalog.dart';
+import 'package:win_example/src/ui.dart';
+
+import '../support/desktop.dart';
+import '../support/evidence.dart';
+import '../support/labels.dart';
+
+void main() {
+  setUpAll(Evidence.loadFonts);
+
+  test('目录的深链接和标题唯一，输入进程名、中文、类库名均能找到桌面入口', () {
+    final samples = ControlSample.all;
+    expect(samples.map((s) => s.id).toSet(), hasLength(samples.length));
+    expect(samples.map((s) => s.title).toSet(), hasLength(samples.length));
+    for (final name in ['WinControls.exe', '控件', 'win_ui']) {
+      expect(DeskApp.search(name), contains(DeskApp.controls));
+    }
+  });
+
+  testWidgets('桌面双击进入控件，Ctrl+F 按类名打开，重复激活不丢失状态，副本单独重置', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    final desktop = d.session;
+    final shortcut = desktop.files.desktop.children.singleWhere((item) => item.target == 'controls');
+    await d.click(d.key('desktop-${shortcut.id}'), twice: true);
+    expect(find.byType(ControlGallery), findsOne);
+    final home = d.window;
+    await d.save('controls-home');
+    await d.press(.keyF, ctrl: true);
+    await d.type('WinSplitButton');
+    expect(d.key('demo-actions'), findsOne);
+    expect(d.key('demo-toggles'), findsNothing);
+    await d.press(.enter);
+    final original = d.window;
+    expect(original.title, contains('按钮和命令'));
+    await d.click(d.key('pin'));
+    expect(t.widget<WinToggleButton>(d.key('pin')).value, isTrue);
+    expect(desktop.launch(.controls), same(home));
+    await d.settle();
+    await d.click(d.key('demo-actions'));
+    expect(d.window, same(original));
+    expect(t.widget<WinToggleButton>(d.key('pin')).value, isTrue);
+    await d.click(d.key('sample-style'));
+    expect(t.widget<WinToggleButton>(d.key('pin')).value, isTrue);
+    await d.click(d.key('sample-copy'));
+    expect(desktop.running(.controls), hasLength(3));
+    expect(d.window, isNot(same(original)));
+    expect(t.widgetList<WinToggleButton>(d.key('pin')).map((w) => w.value), unorderedEquals([true, false]));
+    d.window.close();
+    original.activate();
+    await d.settle();
+    await d.click(d.key('sample-reset'));
+    expect(t.widget<WinToggleButton>(d.key('pin')).value, isFalse);
+    expect(desktop.launch(.controls, page: 'lists'), isNot(same(original)));
+    await d.settle();
+    expect(find.byType(WinListBox<int>), findsOne);
+    expect(desktop.running(.controls), hasLength(3));
+    await d.save('controls-windows');
+  });
+
+  testWidgets('目录无匹配时可以清空、搜索并打开另一个独立窗口', (t) async {
+    final d = DeskHarness(t, Applications.build, dark: true);
+    await d.mount(size: const .new(540, 460), scale: 2);
+    d.session.launch(.controls);
+    await d.settle();
+    await d.press(.keyF, ctrl: true);
+    await d.type('空目录测试');
+    expect(DeskLabels.text('没有找到匹配的控件。'), findsOne);
+    await d.press(.escape);
+    expect(d.key('demo-actions'), findsOne);
+    await d.press(.keyF, ctrl: true);
+    await d.type('进度', enter: true);
+    expect(d.window.title, contains('数值和进度'));
+    await d.save('controls-compact');
+  });
+
+  for (final sample in ControlSample.all) {
+    testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
+      final d = DeskHarness(t, Applications.build);
+      await d.mount();
+      final w = d.session.launch(.controls, page: sample.id);
+      await d.settle();
+      expect(w.active, isTrue);
+      expect(w.title, startsWith(sample.title));
+      expect(find.byType(sample.child.runtimeType), findsOne);
+      await d.save('sample-${sample.id}');
+      await d.click(d.key('sample-style'));
+      w.setBounds(const .fromLTWH(70, 60, 344, 344));
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      await d.settle();
+      expect(d.key('sample-reset').hitTestable(), findsOne);
+      expect(w.close(), isTrue);
+      await d.settle();
+      expect(d.session.running(.controls), isEmpty);
+    });
+  }
+}

@@ -11,6 +11,11 @@ extension _Guides on _Edge {
 
   Widget _guide(DeskApp app) {
     final (intro, tips, pages) = switch (app) {
+      .controls => (
+        '在相互独立的窗口中试用 Windows 控件。',
+        [('查找控件', '按 Ctrl+F，输入“按钮”或 WinButton 等类名，按回车打开匹配的示例。'), ('比较效果', '分别打开不同类别后，可以把窗口拖到屏幕两侧对照。每个窗口单独保留选择和输入。')],
+        [SettingPage.display, SettingPage.themes],
+      ),
       .explorer => (
         '在此电脑、快速访问和回收站之间浏览文件。',
         [

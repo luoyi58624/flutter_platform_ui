@@ -97,9 +97,12 @@ extension _SampleMedia on FileStore {
           '  Ctrl + Z    撤销上次文件操作\r\n\r\n'
           '任务管理器\r\n'
           '  在任务栏上右键打开任务管理器，查看本次会话运行的应用。\r\n\r\n'
+          'Windows 控件\r\n'
+          '  双击桌面上的“Windows 控件”，按中文或类名查找控件。不同示例可以并排打开。\r\n\r\n'
           '本桌面只使用示例数据，不会更改电脑上的真实文件、进程或设置。\r\n',
     );
 
+    add(desktop, 'Windows 控件.lnk', .shortcut, icon: 'controls', target: 'controls', bytes: 1088);
     final archive = add(documents, '归档', .folder);
     final meetings = add(documents, '会议纪要', .folder);
     final design = add(documents, '设计资源', .folder);
@@ -178,6 +181,7 @@ extension _SampleMedia on FileStore {
       ('Microsoft.Windows.Photos', 'Photos.exe', 'photos', 'photos', 580608),
       ('WindowsCommunicationsApps', 'Calendar.exe', 'calendar', 'calendar', 830464),
       ('Project Files', 'ProjectFiles.exe', 'projects', 'docs', 387072),
+      ('Windows Controls', 'WinControls.exe', 'controls', 'controls', 284672),
     ]) {
       final folder = add(apps, name, .folder, protected: true);
       final image = add(folder, binary, .app, target: target, icon: icon, protected: true, bytes: bytes);

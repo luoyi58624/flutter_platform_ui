@@ -1,0 +1,95 @@
+import 'package:win_example/src/ui.dart';
+
+import 'actions.dart';
+import 'choices.dart';
+import 'values.dart';
+
+/// 目录只保存不可变的控件声明。启动时按 id 新挂载，不为未打开的项目分配控制器或侦听器。
+class const ControlSample(
+  final String id,
+  final String title,
+  final WinSymbol icon,
+  final String description,
+  final List<String> classes,
+  final Widget child, {
+  final Size size = const .new(608, 422),
+  final bool modern = false,
+}) {
+  bool matches(String query) =>
+      title.contains(query) ||
+      description.toLowerCase().contains(query) ||
+      id.contains(query) ||
+      classes.any((c) => c.toLowerCase().contains(query));
+
+  String matchText(String query) => classes.where((c) => c.toLowerCase().contains(query)).firstOrNull ?? description;
+
+  /// 中文、类名与深链接使用同一份目录，每项都是可单独打开的桌面窗口。
+  static const all = <ControlSample>[
+    .new(
+      'actions',
+      '按钮和命令',
+      .pointer,
+      '分割、下拉和命令链接',
+      [
+        'WinButton',
+        'WinSplitButton',
+        'WinDropDownButton',
+        'WinRepeatButton',
+        'WinToggleButton',
+        'WinCommandLink',
+        'WinHyperlink',
+      ],
+      ActionSample(),
+      size: .new(630, 448),
+    ),
+    .new(
+      'toggles',
+      '选择和开关',
+      .check,
+      '复选框、单选框和开关',
+      ['WinCheckbox', 'WinRadio', 'WinSwitch', 'WinGroupBox'],
+      ToggleSample(),
+      size: .new(562, 372),
+    ),
+    .new('inputs', '文本输入', .edit, '单行、多行和文字选择', ['WinInput', 'WinTextBlock'], InputSample()),
+    .new('choices', '组合框和搜索', .search, '单选、多选和搜索建议', ['WinComboBox', 'WinSearchBox'], ChoiceSample()),
+    .new('lists', '列表框', .list, '万行多选与复选列表', ['WinListBox', 'WinScrollFrame'], ListSample(), size: .new(648, 494)),
+    .new(
+      'levels',
+      '数值和进度',
+      .sliders,
+      '数字框、滑块和进度环',
+      ['WinNumberBox', 'WinSlider', 'WinProgressBar', 'WinProgressRing'],
+      LevelSample(),
+      size: .new(532, 401),
+    ),
+    .new(
+      'dates',
+      '日期和时间',
+      .calendar,
+      '月历与时间选择器',
+      ['WinCalendar', 'WinDatePicker', 'WinTimePicker'],
+      DateSample(),
+      size: .new(668, 478),
+    ),
+    .new(
+      'colors',
+      '颜色',
+      .palette,
+      '色板、光谱和透明度',
+      ['WinColorPalette', 'WinColorPicker'],
+      PaletteSample(),
+      size: .new(508, 560),
+      modern: true,
+    ),
+    .new(
+      'bars',
+      '命令栏',
+      .taskView,
+      '快速操作和溢出菜单',
+      ['WinCommandBar', 'WinCommandButton', 'WinQuickAction', 'WinUniformGrid', 'WinStatusBar', 'WinTooltip'],
+      BarSample(),
+      size: .new(567, 438),
+    ),
+  ];
+}

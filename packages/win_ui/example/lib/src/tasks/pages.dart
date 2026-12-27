@@ -233,7 +233,7 @@ extension _Pages on _TaskState {
               app.title,
               icon: app.asset,
               values: {
-                .publisher: app == .projects ? '工作区示例' : 'Microsoft Corporation',
+                .publisher: app == .projects || app == .controls ? '工作区示例' : 'Microsoft Corporation',
                 .status: active ? '已启用' : '已禁用',
                 .impact: !active
                     ? '无'

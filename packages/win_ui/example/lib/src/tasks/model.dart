@@ -246,6 +246,7 @@ class TaskMonitor extends ChangeNotifier {
         .settings => (61.2, .72),
         .tasks => (28.6, 1.95),
         .resources => (16.4, 1.25),
+        .controls => (12.6, .24),
         .edge => (534.3, 3.25),
         .photos => (111.6, 1.98),
         .terminal => (7.6, .23),
