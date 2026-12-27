@@ -11,6 +11,8 @@ void main() {
     int rounds = 2,
     int left = 1000,
     int right = 1000,
+    int leftRaster = 800,
+    int rightRaster = 800,
     bool noise = false,
     bool candidate = false,
     bool skipLast = false,
@@ -69,7 +71,7 @@ void main() {
                 'frame': ++frame,
                 'ui': j < 0 ? 30000 : value,
                 'offset': wrongId ? 40000 : 1,
-                'raster': 800,
+                'raster': side == 'L' ? leftRaster : rightRaster,
               }),
             );
           }
@@ -214,6 +216,31 @@ void main() {
     }
   });
 
+  test('旧版校准守住预算后，正式对照一起变慢不能转用相对容忍度', () {
+    // 120 Hz = 8333.33... µs。只改 raster；UI 应当仍能通过。
+    MountReport profile(int left, int right, {bool candidate = false}) =>
+        read(fixture(pairs: 10, rounds: 50, leftRaster: left, rightRaster: right, candidate: candidate));
+    final reference = profile(8200, 8200);
+    final slower = profile(8500, 8500, candidate: true).summary(reference: reference).toList();
+    expect(slower.first['status'], '通过');
+    expect(slower.last['status'], '失败');
+    expect(slower.last['ratio'], [1, 1]);
+    expect(slower.last['calibrationInBudget'], isTrue);
+    // 已超预算的校准不能声称帧率达标，不过仍可通过相对回归检查。
+    final over = profile(8500, 8500, candidate: true).summary(reference: profile(8450, 8450)).last;
+    expect(over['calibrationInBudget'], isFalse);
+    expect(over['status'], '通过');
+    expect((over['excessUs'] as List).last, greaterThan(0));
+    for (final (a, b) in [(8320, 8340), (8340, 8320)]) {
+      expect(profile(a, b).summary().last['status'], '未验收');
+    }
+  });
+
+  test('冷首用 raster 旧版超预算且没有适用的绝对差上限时不自动通过', () {
+    final input = fixture(pairs: 40, rounds: 1, cold: true, leftRaster: 9000, rightRaster: 9000);
+    expect(read(input).summary().last['status'], '未验收');
+  });
+
   test('样本不足、缺校准、空树噪声不冒充通过', () {
     expect(read(fixture()).summary().first['status'], '未验收');
     final report = read(fixture(pairs: 10, rounds: 50, noise: true, candidate: true)).summary().first;
@@ -246,6 +273,7 @@ void main() {
       one.replaceFirst('"indicator":8', '"indicator":0'),
       one.replaceFirst('"fontWarm":false', '"fontWarm":true'),
       one.replaceFirst('"frame":2', '"frame":1'),
+      one.replaceFirst('"pid":2', '"pid":1'),
       one + one,
       '',
     ]) {
