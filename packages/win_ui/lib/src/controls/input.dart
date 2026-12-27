@@ -4,11 +4,15 @@ import 'package:core_widgets/base_widgets.dart' show Button, Input, InputState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/gestures.dart' show kPrimaryButton;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show ConstrainedBox;
 
 import 'input_frame.dart';
 import 'skin.dart';
 import 'symbol.dart';
+
+part 'password_box.dart';
 
 /// 紧凑的 Windows 编辑框。换肤只改变卡面，不重建输入法、选区或撤销历史。
 class WinInput extends Input {
@@ -97,6 +101,7 @@ class WinInput extends Input {
 
 class _WinInputState extends InputState {
   WinInput get field => widget as WinInput;
+  Widget? get _suffix => field.suffix;
   InputFrame? _frame;
   double _width = 0;
   (ControlSkin, Color, double, Object)? _clearAppearance;
@@ -125,7 +130,7 @@ class _WinInputState extends InputState {
       _clearAction = null;
       _clearAppearance = null;
     }
-    if (!field.clearable && field.prefix == null && field.suffix == null) return super.build(context);
+    if (!field.clearable && field.prefix == null && _suffix == null) return super.build(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         _width = _frame!.width(constraints);
@@ -136,10 +141,11 @@ class _WinInputState extends InputState {
 
   @override
   Widget buildContent(BuildContext context, Widget editable) {
-    if (!field.clearable && field.prefix == null && field.suffix == null) return editable;
+    final suffix = _suffix;
+    if (!field.clearable && field.prefix == null && suffix == null) return editable;
     // 给正文保留一个字、插入点和内边距。窄窗先收紧附属间距，清除键仍保留独立命中区。
     final free = _width - math.min(56.0, _width * .55);
-    final slots = (field.prefix == null ? 0 : 1) + (field.suffix == null ? 0 : 1);
+    final slots = (field.prefix == null ? 0 : 1) + (suffix == null ? 0 : 1);
     Widget content(Widget editor, bool clear) {
       final action = clear ? math.min(22.0, free) : 0.0;
       final limit = (free - action) / math.max(slots, 1);
@@ -162,7 +168,7 @@ class _WinInputState extends InputState {
               padding: .only(top: _frame!.clearTop),
               child: _clearButton(context, action),
             ),
-          if (field.suffix case final suffix?) slot(suffix, false),
+          if (suffix != null) slot(suffix, false),
         ],
       );
     }
