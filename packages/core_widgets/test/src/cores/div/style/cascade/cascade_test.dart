@@ -2107,7 +2107,9 @@ void main() {
       });
 
       test('首提交显式区分无旧值和默认值，后续增删字段均能产生相同差异', () {
-        const value = ResolvedStyle(box: .new(width: .pixels(24), bgColor: .new(0xff112233)));
+        const value = ResolvedStyle(
+          box: .new(width: .pixels(24), bgColor: .new(0xff112233)),
+        );
         expect(CascadeTick.diff(null, value, hasConsumers: false).isEmpty, isTrue);
         final add = CascadeTick.diff(.initial, value, hasConsumers: false);
         expect(add.fields, unorderedEquals([TransitionField.width, TransitionField.bgColor]));
@@ -3154,6 +3156,20 @@ void main() {
 
   group('声明掩码', () {
     group('StyleSpec.declaredMask', () {
+      test('按字段索引编译，低段第 29 位和高段第 0 位可同时置位', () {
+        const style = Style(heightFactor: .75, bgColor: .new(0xff112233), onHover: .new(width: 100));
+        final spec = StyleSpec.of(style);
+        final result = StyleSpec.resolve(style: style, parent: null, state: 0);
+        expect(result.box.heightFactor, .75);
+        expect(result.box.bgColor, const Color(0xff112233));
+        expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.heightFactor, .bgColor]);
+        final mask = spec.declaredMask;
+        expect((mask.low, mask.high), (1 << 29, 1));
+        expect(mask.fields, <TransitionField>[.heightFactor, .bgColor]);
+        expect(StyleSpec.of(style).declaredMask, same(mask));
+        expect(StyleSpec.explicitInheritedMask(style).isEmpty, isTrue);
+      });
+
       test('empty Style → mask == 0', () {
         expect(StyleSpec.of(Style()).declaredMask, FieldMask.empty);
       });
@@ -3252,11 +3268,7 @@ void main() {
       required List<DivState> activeStates,
       List<DivState>? oldActiveStates,
     }) {
-      final oldCommitted = StyleSpec.resolve(
-        style: style,
-        parent: null,
-        state: stateWith(oldActiveStates ?? const []),
-      );
+      final oldCommitted = StyleSpec.resolve(style: style, parent: null, state: stateWith(oldActiveStates ?? const []));
       final driver = StyleAnimationDriver(onTick: () {});
       final result = CascadeTick.tick(
         style: style,

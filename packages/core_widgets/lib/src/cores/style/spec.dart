@@ -11,19 +11,19 @@ final class StyleSpec {
   /// 编译当前层非空声明。
   StyleSpec(Style style) {
     StyleVariants.validateConfiguration(style);
-    for (final entry in fieldSpecs.entries) {
-      final value = entry.value.declaration(style);
+    // 逐行新建的声明也只走索引表，不为每个候选字段创建 MapEntry。
+    for (final field in TransitionField.values) {
+      final value = FieldSpecs.of(field).declaration(style);
       if (value == null) continue;
-      declarations.add((entry.key, value));
-      declaredMask = FieldMask.setBit(declaredMask, entry.key.index);
+      declarations.add((field, value));
     }
   }
 
   /// 级联、入场过渡和关键帧都顺序消费非空声明，无需按键查找。
   final declarations = <(TransitionField, Object)>[];
 
-  /// 当前层显式声明的字段位图。
-  FieldMask declaredMask = FieldMask.empty;
+  /// 只有继承剪枝或动画覆盖需要位图，普通首挂只消费声明表。
+  late final FieldMask declaredMask = FieldSpecs.maskOf(declarations.map((entry) => entry.$1));
 
   static final _specs = Expando<StyleSpec>();
   static StyleSpec of(Style style) => _specs[style] ??= StyleSpec(style);
