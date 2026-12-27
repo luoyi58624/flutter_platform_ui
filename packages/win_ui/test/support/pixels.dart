@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
 /// 从实际合成后的色块取样，不把字体栅格化差异或测试机的本地字体固化成整张金图。
@@ -12,10 +12,14 @@ class Pixels {
   final ByteData rgba;
 
   /// 按测试视图的真实像素比读取，回收引擎侧图像后只保留 RGBA 数据。
-  static Future<Pixels> read(WidgetTester tester, GlobalKey key) async {
+  /// [region] 为边界内的逻辑坐标。连续比较同一行时只读这块区域，不复制整张桌面。
+  static Future<Pixels> read(WidgetTester tester, GlobalKey key, {Rect? region}) async {
     final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final ratio = tester.view.devicePixelRatio;
     final result = await tester.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: tester.view.devicePixelRatio);
+      final image = region == null
+          ? await boundary.toImage(pixelRatio: ratio)
+          : await (boundary.debugLayer! as OffsetLayer).toImage(region, pixelRatio: ratio);
       try {
         return Pixels(image.width, (await image.toByteData(format: .rawRgba))!);
       } finally {

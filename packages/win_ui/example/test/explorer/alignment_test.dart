@@ -3,11 +3,46 @@ import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../../../test/support/pixels.dart';
 import '../support/desktop.dart';
 import '../support/evidence.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
+
+  testWidgets('快速访问 175% 缩放下相邻选中与悬停行贴合，交界处没有白缝或鼠标死区', (t) async {
+    final d = DeskHarness(t, ExplorerApp.open);
+    await d.mount();
+    const ratio = 1.75;
+    t.view.physicalSize = t.view.physicalSize * ratio;
+    t.view.devicePixelRatio = ratio;
+    d.session.launch(.explorer);
+    await d.settle();
+    final model = (d.window.child as ExplorerApp).model;
+    final rows = model.rows.where((e) => !e.folder).map((e) => d.key('file-${e.id}')).toList();
+
+    final upper = t.getRect(rows.first);
+    final lower = t.getRect(rows[1]);
+    final mouse = await t.createGesture(kind: .mouse);
+    await mouse.addPointer(location: .zero);
+    addTearDown(mouse.removePointer);
+    await mouse.down(upper.center);
+    await mouse.up();
+    await d.settle();
+    await mouse.moveTo(lower.center);
+    await d.settle();
+    await d.save('explorer-adjacent');
+    expect(upper.bottom, closeTo(lower.top, .001));
+    await mouse.moveTo(lower.topCenter + const .new(0, .1));
+    await d.settle();
+    final pixels = await Pixels.read(t, d.root);
+    final x = ((lower.left + 3) * ratio).round();
+    final join = (lower.top * ratio).round();
+    pixels.check(x, join - 2, 0xcce8ff);
+    pixels.check(x, join - 1, 0x99d1ff);
+    pixels.check(x, join, 0xcce8ff);
+    pixels.check(x, join + 1, 0xe5f3ff);
+  });
 
   for (final scale in [1.0, 1.5]) {
     testWidgets('快速访问在 $scale 倍文字下，最近文件图标、名称、路径与整个高亮框同心', (t) async {

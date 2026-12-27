@@ -199,7 +199,6 @@ class _GridState extends State<_TaskGrid> {
     final heat = owner._heat(line, field);
     final edge = Color(owner.dark ? 0xff404040 : 0xffefefef);
     final border = heat != null ? Color(owner.dark ? 0xff595139 : 0xfff3e5aa) : edge;
-    final selected = view.selected == line.id;
     final detail = page == .details || page == .services;
     final padding = detail ? 6.0 : 8.0;
     final fg = owner.ink;
@@ -208,34 +207,26 @@ class _GridState extends State<_TaskGrid> {
       child = _name(line, detail);
     } else if (!line.heading) {
       final suspended = field == .status && value == '已挂起' && totals;
-      child = Align(
-        alignment: field.number ? Alignment.centerRight : Alignment.centerLeft,
-        child: suspended
-            ? const WinTooltip(message: '此进程处于挂起状态，以提高系统性能。', child: _Leaf())
-            : Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 13,
-                  height: 1.25,
-                  fontFeatures: field.number ? const [FontFeature.tabularFigures()] : null,
-                ),
+      child = suspended
+          ? const WinTooltip(message: '此进程处于挂起状态，以提高系统性能。', child: _Leaf())
+          : Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: fg,
+                fontSize: 13,
+                height: 1.25,
+                fontFeatures: field.number ? const [FontFeature.tabularFigures()] : null,
               ),
-      );
+            );
     }
-    return SizedBox.expand(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: heat,
-          border: selected || detail ? null : Border(right: BorderSide(color: border)),
-        ),
-        child: Padding(
-          padding: name ? EdgeInsets.zero : EdgeInsets.symmetric(horizontal: padding),
-          child: child,
-        ),
-      ),
+    return _TaskCell(
+      heat: heat,
+      border: detail ? null : border,
+      padding: name ? .zero : .symmetric(horizontal: padding),
+      alignment: field.number ? .centerRight : .centerLeft,
+      child: child,
     );
   }
 
@@ -299,6 +290,7 @@ class _GridState extends State<_TaskGrid> {
       controller: _table,
       active: widget.active,
       highlightCurrent: false,
+      styleBuilder: _TaskCell.rowHighlights,
       cellPadding: EdgeInsets.zero,
       headerHeight: header,
       headerDivider: BorderSide(color: Color(owner.dark ? 0xff606060 : 0xffa8a8a8), width: totals ? 1.5 : 1),
@@ -328,6 +320,39 @@ class _GridState extends State<_TaskGrid> {
             ..addEntries(map.entries.map((e) => MapEntry(e.key as _Field, e.value)));
         },
       ),
+    );
+  }
+}
+
+/// 热力图在行背景之上，行高亮时只让出单元格的底色和分隔线。
+/// 订阅行的变量而非单元格的悬停位；同一行内横移不刷新表格或重建文字。
+class const _TaskCell({
+  required final Color? heat,
+  required final Color? border,
+  required final EdgeInsets padding,
+  required final Alignment alignment,
+  required final Widget? child,
+}) extends StatelessWidget {
+  static const _highlight = Style(vars: {#_taskRowHighlight: true});
+
+  static TableStyle rowHighlights(TableStyle defaults) => defaults.copyWith(
+    row: defaults.row.merge(const Style(onHover: _highlight, onSelected: _highlight)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final highlighted = (heat != null || border != null) && Div.of(context).getVar<bool>(#_taskRowHighlight) == true;
+    return Div(
+      style: .new(
+        width: '100%',
+        height: '100%',
+        padding: padding,
+        alignment: alignment,
+        bgColor: highlighted ? null : heat,
+        border: highlighted || border == null ? null : .only(borderRight: .new(borderColor: border)),
+        options: const .new(physicalPixels: true, isAntiAlias: false),
+      ),
+      child: child,
     );
   }
 }

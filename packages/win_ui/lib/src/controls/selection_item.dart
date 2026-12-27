@@ -35,6 +35,8 @@ class const WinSelectionItem({
         alignment: AlignmentDirectional.centerStart,
         cursor: SystemMouseCursors.basic,
         userSelect: .none,
+        // 网格按未取整的槽位分发事件，不能平移单项的命中边界。
+        options: .new(physicalPixels: true, isAntiAlias: skin.aero),
         border: Border.all(borderColor: outline),
         borderRadius: skin.aero ? BorderRadius.circular(3) : null,
         onHover: Style(

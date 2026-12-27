@@ -280,42 +280,40 @@ class _IconsState extends State<_Icons> {
       );
     }
     final selected = model.contains(e);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 2),
-      child: FileSite(
-        item: e,
-        directory: model.folder,
-        onReceived: owner.select,
-        child: WinSelectionItem(
-          key: ValueKey('file-${e.id}'),
-          selected: selected,
-          current: model.current == e,
-          active: widget.active,
-          semanticLabel: owner.editing == e ? null : e.name,
-          onSelect: () => owner.point(e),
-          onOpen: owner.single
-              ? null
-              : () {
-                  if (owner.editing == null) owner.open(e);
-                },
-          onContextMenu: (offset) => owner.contextMenu(e, offset),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: recent ? 7 : 5),
-            child: owner.checks
-                ? Row(
-                    children: [
-                      SizedBox.square(
-                        dimension: 18,
-                        child: Center(
-                          child: WinCheckbox(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
-                        ),
+    // 命中、拖放与高亮共用完整网格槽，留白只放到整组外侧和内容内侧。
+    return FileSite(
+      item: e,
+      directory: model.folder,
+      onReceived: owner.select,
+      child: WinSelectionItem(
+        key: ValueKey('file-${e.id}'),
+        selected: selected,
+        current: model.current == e,
+        active: widget.active,
+        semanticLabel: owner.editing == e ? null : e.name,
+        onSelect: () => owner.point(e),
+        onOpen: owner.single
+            ? null
+            : () {
+                if (owner.editing == null) owner.open(e);
+              },
+        onContextMenu: (offset) => owner.contextMenu(e, offset),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: recent ? 7 : 5),
+          child: owner.checks
+              ? Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: 18,
+                      child: Center(
+                        child: WinCheckbox(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
                       ),
-                      const SizedBox(width: 3),
-                      Expanded(child: child),
-                    ],
-                  )
-                : child,
-          ),
+                    ),
+                    const SizedBox(width: 3),
+                    Expanded(child: child),
+                  ],
+                )
+              : child,
         ),
       ),
     );
@@ -331,7 +329,8 @@ class _IconsState extends State<_Icons> {
       child: WinScrollFrame(
         child: LayoutBuilder(
           builder: (context, box) {
-            final width = math.max(1.0, box.maxWidth - 30);
+            const insets = EdgeInsets.fromLTRB(19, 0, 15, 6);
+            final width = math.max(1.0, box.maxWidth - insets.horizontal);
             final layout = model.layout;
             final slivers = <Widget>[];
             _groups.clear();
@@ -372,10 +371,10 @@ class _IconsState extends State<_Icons> {
                     };
               _groups.add((items: items, columns: count, top: top, height: h));
               final rows = (items.length / count).ceil();
-              top += rows * h + 6;
+              top += rows * h + insets.vertical;
               slivers.add(
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(17, 0, 13 + width - available, 6),
+                  padding: insets.copyWith(right: insets.right + width - available),
                   sliver: SliverGrid.builder(
                     itemCount: items.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: count, mainAxisExtent: h),
