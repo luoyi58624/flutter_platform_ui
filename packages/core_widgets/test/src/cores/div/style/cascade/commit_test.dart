@@ -1,0 +1,138 @@
+import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/div_test_api.dart';
+
+void main() {
+  const red = Color(0xffff0000);
+  const green = Color(0xff00ff00);
+  const blue = Color(0xff0000ff);
+  const frame = Duration(milliseconds: 16);
+  tearDown(BenchmarkProbe.reset);
+
+  testWidgets('撤销本层颜色后使用最新父快照；被遮挡期间不求值、不布局', (tester) async {
+    Widget tree(Color parent, Color? local) => Directionality(
+      textDirection: .ltr,
+      child: Div(
+        style: .new(color: parent),
+        child: Div(
+          style: .new(color: local),
+          child: 'Ag',
+        ),
+      ),
+    );
+    await tester.pumpWidget(tree(red, green));
+    final child = tester.renderObject<RenderDiv>(find.byType(Div).last);
+    final layouts = child.debugLayoutCount;
+    final calls = <Object>[];
+    BenchmarkProbe.onCascade = (node, stage, _) {
+      if (stage == 'resolve') calls.add(node);
+    };
+    await tester.pumpWidget(tree(blue, green));
+    expect(calls, [tester.renderObject<RenderDiv>(find.byType(Div).first)]);
+    expect(child.debugLayoutCount, layouts);
+    expect(child.committedResolvedStyle.textStyle.color, green);
+    await tester.pumpWidget(tree(blue, null));
+    expect(tester.renderObject<RenderDiv>(find.byType(Div).last), same(child));
+    expect(child.committedResolvedStyle.textStyle.color, blue);
+  });
+
+  testWidgets('同一个读者 hasTap → isSelected → hasTap：按压反馈恢复且只通知一次', (tester) async {
+    final tap = ValueNotifier(true);
+    addTearDown(tap.dispose);
+    final changes = <bool>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Div(
+          child: ValueListenableBuilder<bool>(
+            valueListenable: tap,
+            builder: (context, track, _) {
+              final source = Div.of(context);
+              if (track) {
+                changes.add(source.hasTap);
+              } else {
+                source.isSelected;
+              }
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      ),
+    );
+    final box = tester.renderObject<RenderDiv>(find.byType(Div));
+    for (final track in [true, false, true]) {
+      tap.value = track;
+      await tester.pump(frame);
+      expect(box.stateSource.hasListenerFor(.pressed), track);
+      expect(box.eventInput != null, track);
+      changes.clear();
+      final mouse = await tester.startGesture(const .new(30, 30), kind: .mouse);
+      await tester.pump(frame);
+      await mouse.up();
+      await tester.pump(frame);
+      expect(changes, track ? [true, false] : isEmpty);
+    }
+  });
+
+  testWidgets('父同批更新颜色和变量：每个直接子级求值一次，变量按键派发且主题过渡不重播', (tester) async {
+    final x = <int?>[];
+    var unrelated = 0;
+    final path = <(String, bool)>[];
+    final tree = Div(
+      style: const .new(
+        color: red,
+        vars: {#x: 1},
+        onDark: .new(color: blue, vars: {#x: 2}),
+      ),
+      child: Div(
+        style: const .new(
+          onHover: .new(vars: {#x: 3}),
+          transition: [.field(.color)],
+        ),
+        child: Column(
+          children: [
+            Builder(
+              builder: (context) {
+                x.add(Div.of(context).getVar<int>(#x));
+                return const SizedBox();
+              },
+            ),
+            Builder(
+              builder: (context) {
+                unrelated++;
+                Div.of(context).getVar<int>(#y);
+                return const SizedBox();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    Widget theme(Brightness mode) => Directionality(
+      textDirection: .ltr,
+      child: ThemeModeProvider(
+        data: .new(brightness: mode),
+        child: tree,
+      ),
+    );
+    await tester.pumpWidget(theme(.light));
+    final child = tester.renderObject<RenderDiv>(find.byType(Div).last);
+    BenchmarkProbe.onCascade = (node, stage, mask) {
+      if (identical(node, child)) path.add((stage, FieldMask.has(mask as FieldMask, TransitionField.color.index)));
+    };
+    await tester.pumpWidget(theme(.dark));
+    await tester.pump(frame);
+    expect(path, [('resolve', true), ('commit', true), ('vars', true)]);
+    expect(child.committedResolvedStyle.textStyle.color, blue);
+    expect(child.hasActiveAnimationsForTest, isFalse);
+    child.setHover(true);
+    await tester.pump(frame);
+    child.setHover(false);
+    await tester.pump(frame);
+    expect(x, [1, 2, 3, 2]);
+    expect(unrelated, 1);
+  });
+}

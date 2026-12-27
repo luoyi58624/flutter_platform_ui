@@ -19,6 +19,14 @@ import '../../../../foundation/focus/focus.dart' show FocusRing;
 class BenchmarkProbe {
   BenchmarkProbe._();
 
+  /// 按节点记录一次提交内的目标求值、提交与变量派发。仅断言模式调用，不持有节点。
+  static void Function(Object node, String stage, Object themeMask)? onCascade;
+
+  static bool trace(Object node, String stage, Object themeMask) {
+    onCascade?.call(node, stage, themeMask);
+    return true;
+  }
+
   /// [CascadeTick.tick] 入口计数。
   static int cascadeTickCount = 0;
 
@@ -133,6 +141,7 @@ class BenchmarkProbe {
 
   /// 重置全部计数字段。
   static void reset() {
+    onCascade = null;
     cascadeTickCount = 0;
     builderBuildCount = 0;
     performLayoutCount = 0;

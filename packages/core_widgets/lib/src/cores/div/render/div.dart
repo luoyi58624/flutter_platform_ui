@@ -903,6 +903,7 @@ class RenderDiv extends RenderBox
     // keyframe 声明对齐（cascade 前：钉住掩码要参与本轮 tick）。
     final keyframeMask = _syncKeyframeRunner();
     final previous = _committedResolved;
+    assert(BenchmarkProbe.trace(this, 'resolve', inheritedThemeAnimationMask));
     final result = CascadeTick.tick(
       style: _style,
       parent: _parentResolved,
@@ -955,6 +956,7 @@ class RenderDiv extends RenderBox
     FieldMask themeAnimationMask = FieldMask.empty,
     InheritedVars? checkedVars,
   }) {
+    assert(BenchmarkProbe.trace(this, 'commit', themeAnimationMask));
     if (!identical(_committedResolved, value)) {
       final oldCommitted = _committedResolved;
       final oldInheritedBox = oldCommitted.inheritedBox;
@@ -979,6 +981,7 @@ class RenderDiv extends RenderBox
             _propagateVars(value);
           }
         }
+        assert(_varsBuildDeps == null || BenchmarkProbe.trace(this, 'vars', themeAnimationMask));
         _varsBuildDeps?.notifyCommit(value.inheritedVars.map);
       }
       _content?.styleCommit(oldCommitted, value, changedMask);
