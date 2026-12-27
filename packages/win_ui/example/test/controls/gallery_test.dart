@@ -378,6 +378,23 @@ void main() {
     expect(DeskLabels.text('当前计划'), findsOne);
   });
 
+  testWidgets('万行列表按需读取：用链接往返首尾不受先前焦点和锚点影响', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'lists');
+    await d.settle();
+    final reports = d.key('reports');
+    expect(t.widget<WinListBox<int>>(reports).options, isA<WinListSource<int>>());
+    Finder item(int value) => find.descendant(of: reports, matching: find.byKey(ValueKey(value)));
+    await d.click(item(3));
+    await d.click(d.key('jump-report'));
+    expect(item(9999).hitTestable(), findsOne);
+    expect(item(3), findsNothing);
+    await d.click(d.key('jump-report'));
+    expect(item(0).hitTestable(), findsOne);
+    expect(item(9999), findsNothing);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

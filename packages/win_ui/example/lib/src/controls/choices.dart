@@ -86,17 +86,18 @@ class _Choices extends State<ChoiceSample> {
   );
 }
 
-/// 一万条候选在第一次请求时才生成；滚动、键盘定位与复选标记由列表框管理。
+/// 一万条候选只在访问时生成。按值跳转和首字搜索无需分配其余文件名或选项。
 class const ListSample({super.key}) extends StatefulWidget {
   @override
   State<ListSample> createState() => _Lists();
 }
 
 class _Lists extends State<ListSample> {
-  static final _files = List<SelectOption<int>>.generate(
-    10000,
-    (i) => .new(value: i, label: _name(i), leading: const WinStockIcon(.text), disabled: i == 5),
-    growable: false,
+  static final _files = WinListSource<int>(
+    itemCount: 10000,
+    itemAt: (i) => .new(value: i, label: _name(i), leading: const WinStockIcon(.text), disabled: i == 5),
+    indexOfValue: (value) => value,
+    findPrefix: (prefix, start) => '报告 '.startsWith(prefix) ? (start == 5 ? 6 : start) : null,
   );
   static String _name(int i) => '报告 ${(i + 1).toString().padLeft(5, '0')}.txt';
   static const _fields = <SelectOption<String>>[
@@ -131,7 +132,17 @@ class _Lists extends State<ListSample> {
               onActivate: (i) => setState(() => _status = '打开：${_name(i)}'),
             ),
           ),
-          Text('已选择 ${_selected.length} / ${_files.length} 个项目'),
+          DemoCommands([
+            Text('已选择 ${_selected.length} / ${_files.length} 个项目'),
+            WinHyperlink(
+              _selected.contains(_files.length - 1) ? '首项' : '末项',
+              key: const ValueKey('jump-report'),
+              onPressed: () => setState(() {
+                final last = _files.length - 1;
+                _selected = {_selected.contains(last) ? 0 : last};
+              }),
+            ),
+          ]),
         ]),
         DemoGroup('复选列表', [
           SizedBox(

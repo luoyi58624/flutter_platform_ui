@@ -77,7 +77,15 @@ class const ControlSample(
       size: .new(550, 496),
     ),
     .new('choices', '组合框和搜索', .search, '单选、多选和搜索建议', ['WinComboBox', 'WinSearchBox'], ChoiceSample()),
-    .new('lists', '列表框', .list, '万行多选与复选列表', ['WinListBox', 'WinScrollFrame'], ListSample(), size: .new(648, 494)),
+    .new(
+      'lists',
+      '列表框',
+      .list,
+      '万行多选与复选列表',
+      ['WinListBox', 'WinListSource', 'WinScrollFrame'],
+      ListSample(),
+      size: .new(648, 494),
+    ),
     .new(
       'levels',
       '数值和进度',

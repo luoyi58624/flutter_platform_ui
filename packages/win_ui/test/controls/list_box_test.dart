@@ -228,6 +228,62 @@ void main() {
     }
   });
 
+  testWidgets('百万条只读数据源：初选、键入、外部跳转和回到零都只读取视口内和目标附近的条目', (t) async {
+    var reads = 0;
+    var selected = <int>{900000};
+    late StateSetter update;
+    final queries = <(String, int)>[];
+    final source = WinListSource<int>(
+      itemCount: 1000000,
+      itemAt: (i) {
+        if (++reads > 450) fail('不应遍历未显示的数据');
+        return .new(value: i, label: i == 800000 ? 'Beta' : '项目$i');
+      },
+      indexOfValue: (i) => i,
+      findPrefix: (prefix, start) {
+        queries.add((prefix, start));
+        return prefix == 'b' ? 800000 : null;
+      },
+    );
+    expect(() => source[-1], throwsRangeError);
+    expect(() => source.clear(), throwsUnsupportedError);
+    expect(() => source[1] = const .new(value: 2), throwsUnsupportedError);
+    expect(reads, 0);
+    await t.pumpWidget(
+      WinStage.build(
+        SizedBox(
+          height: 160,
+          child: StatefulBuilder(
+            builder: (_, set) {
+              update = set;
+              return WinListBox<int>(
+                options: source,
+                autofocus: true,
+                selected: selected,
+                onChanged: (v) => set(() => selected = v),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(row(900000).hitTestable(), findsOne);
+    await t.sendKeyEvent(.keyB, character: 'B');
+    await t.pumpAndSettle();
+    expect(queries, [('b', 900001)]);
+    expect(selected, {800000});
+    update(() => selected = {999998});
+    await t.pumpAndSettle();
+    expect(row(999998).hitTestable(), findsOne);
+    await key(t, .arrowDown);
+    expect(selected, {999999});
+    update(() => selected = {0});
+    await t.pumpAndSettle();
+    expect(row(0).hitTestable(), findsOne);
+    expect(reads, lessThan(450));
+  });
+
   testWidgets('单选框快速按字母定位；只读、空选项不提交也不占用焦点', (t) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);

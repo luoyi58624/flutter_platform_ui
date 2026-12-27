@@ -8,6 +8,41 @@ import '../support/stage.dart';
 void main() {
   Finder tile(int i) => find.byKey(ValueKey(i));
 
+  testWidgets('业务索引重排后保留网格单元中的有状态内容和键盘激活项', (t) async {
+    const mark = ValueKey('marker');
+    int? activated;
+    Widget frame(bool reverse) => WinStage.build(
+      SizedBox(
+        height: 224,
+        child: WinGridView<int>(
+          options: WinListSource<int>(
+            itemCount: 6,
+            itemAt: (i) => .new(value: reverse ? 5 - i : i),
+            indexOfValue: (v) => reverse ? 5 - v : v,
+          ),
+          minItemWidth: 80,
+          itemHeight: 64,
+          selected: const {1},
+          autofocus: true,
+          onChanged: (_) {},
+          onActivate: (v) => activated = v,
+          itemBuilder: (_, item) =>
+              item.value == 1 ? StatefulBuilder(key: mark, builder: (_, update) => const Text('记号')) : Text(item.text),
+        ),
+      ),
+    );
+    await t.pumpWidget(frame(false));
+    await t.pumpAndSettle();
+    final previous = t.state(find.byKey(mark));
+    final before = t.getTopLeft(tile(1));
+    await t.pumpWidget(frame(true));
+    await t.pumpAndSettle();
+    expect(t.state(find.byKey(mark)), same(previous));
+    expect(t.getTopLeft(tile(1)).dy, greaterThan(before.dy));
+    await t.sendKeyEvent(.enter);
+    expect(activated, 1);
+  });
+
   testWidgets('网格垂直键跳过同列禁用项，末行缺一格、范围选择和 RTL 水平方向', (t) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);

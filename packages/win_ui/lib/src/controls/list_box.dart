@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show SelectOption;
@@ -12,6 +13,43 @@ import 'toggle.dart';
 
 /// 单选、资源管理器式扩展选择，或独立的复选标记。
 enum WinListMode { single, extended, checked }
+
+/// 供 [WinListBox]、[WinGridView] 使用的按需选项。只读，不会为未访问的行分配对象。
+///
+/// [itemAt] 应可重复调用，不做 I/O；[indexOfValue] 根据唯一业务值返回下标，找不到时返回 null。
+/// 数据顺序变化时传入新的数据源。保留可见项的元素和焦点不需要先遍历全部数据。
+/// 全选、范围选择仍按实际选区大小读取条目。
+final class WinListSource<T extends Object>({
+  required final int itemCount,
+  required final SelectOption<T> Function(int index) itemAt,
+  required final int? Function(T value) indexOfValue,
+
+  /// 可选的前缀索引。传入小写前缀和首个候选下标，支持回绕；未提供时逐项搜索。
+  final int? Function(String prefix, int start)? findPrefix,
+}) extends ListBase<SelectOption<T>> {
+  this : assert(itemCount >= 0);
+
+  @override
+  int get length => itemCount;
+
+  @override
+  SelectOption<T> operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    return itemAt(index);
+  }
+
+  @override
+  set length(int value) => throw UnsupportedError('只读选项数据源');
+
+  @override
+  void operator []=(int index, SelectOption<T> value) => throw UnsupportedError('只读选项数据源');
+
+  int? _find(Key key) {
+    if (key is! ValueKey<T>) return null;
+    final index = indexOfValue(key.value);
+    return index != null && index >= 0 && index < length ? index : null;
+  }
+}
 
 /// 支持键盘和增量搜索的 Windows 列表框。只挂载视口附近的行。
 ///
@@ -69,6 +107,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   bool get _enabled => widget.onChanged != null;
   bool get _checked => widget.mode == .checked;
   List<SelectOption<T>> get _items => widget.options;
+  WinListSource<T>? get _source => _items is WinListSource<T> ? _items as WinListSource<T> : null;
 
   int _cursor = -1, _anchor = -1;
   int _columns = 1;
@@ -83,27 +122,63 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     _resetCursor();
   }
 
+  /// 稀疏选区只查已选值；大选区仍从第一项开始找，避免全选时反复查表。
+  int _firstSelected() {
+    final values = widget.selected;
+    if (values.isEmpty) return -1;
+    final source = _source;
+    if (source == null || values.length > source.length ~/ 2) {
+      return _items.indexWhere((e) => !e.disabled && values.contains(e.value));
+    }
+    var first = source.length;
+    for (final value in values) {
+      final i = source.indexOfValue(value);
+      if (i != null && i >= 0 && i < first && !source[i].disabled) first = i;
+    }
+    return first == source.length ? -1 : first;
+  }
+
   void _resetCursor() {
-    _cursor = widget.selected.isEmpty ? -1 : _items.indexWhere((e) => !e.disabled && widget.selected.contains(e.value));
+    final previous = _cursor;
+    _cursor = _firstSelected();
     if (_cursor < 0) _cursor = _items.indexWhere((e) => !e.disabled);
     _anchor = _cursor;
-    if (_cursor > 0) _afterLayout();
+    if (_cursor >= 0 && (_cursor > 0 || previous > 0)) _afterLayout();
   }
 
   @override
   void didUpdateWidget(WinListBox<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.options, _items) || oldWidget.mode != widget.mode) {
+    // 单选的外部跳转即使仍有键盘焦点也要同步光标。扩展选择的 Ctrl 移动则不能重置锚点。
+    final changed = (!_active || widget.mode == .single) && !setEquals(oldWidget.selected, widget.selected);
+    if (widget.mode != oldWidget.mode ||
+        (changed &&
+            (!_active ||
+                _cursor < 0 ||
+                _cursor >= _items.length ||
+                !widget.selected.contains(_items[_cursor].value)))) {
+      _resetCursor();
+      return;
+    }
+    if (!identical(oldWidget.options, _items)) {
       // 原行仍在原位时不遍历全表。只有发生过滤/重排时才按业务值恢复。
       int locate(int i) {
         if (i < 0 || i >= oldWidget.options.length) return -1;
         final value = oldWidget.options[i].value;
-        if (i < _items.length && _items[i].value == value && !_items[i].disabled) return i;
+        if (i < _items.length) {
+          final next = _items[i];
+          if (next.value == value) return next.disabled ? -1 : i;
+        }
+        final source = _source;
+        if (source != null) {
+          final at = source.indexOfValue(value);
+          return at != null && at >= 0 && at < source.length && !source[at].disabled ? at : -1;
+        }
         return _items.indexWhere((e) => e.value == value && !e.disabled);
       }
 
       final current = locate(_cursor);
-      final start = locate(_anchor);
+      final start = _anchor == _cursor ? current : locate(_anchor);
       if (current < 0) {
         _resetCursor();
       } else {
@@ -112,7 +187,6 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         _anchor = start < 0 ? current : start;
       }
     }
-    if (!_active && !setEquals(oldWidget.selected, widget.selected)) _resetCursor();
   }
 
   @override
@@ -160,7 +234,8 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
       final first = math.min(index, _anchor);
       final last = math.max(index, _anchor);
       for (var i = first; i <= last; i++) {
-        if (!_items[i].disabled) next.add(_items[i].value);
+        final item = _items[i];
+        if (!item.disabled) next.add(item.value);
       }
       _commit(next);
     } else if (_checked || (control && widget.mode == .extended)) {
@@ -180,7 +255,13 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     _lastTyped = event.timeStamp;
     final more = time != null && event.timeStamp - time < const Duration(seconds: 1) && key != _prefix;
     _prefix = more ? '$_prefix$key' : key;
-    final start = _cursor + (more ? 0 : 1);
+    final start = (_cursor + (more ? 0 : 1)) % _items.length;
+    if (_source?.findPrefix case final search?) {
+      final index = search(_prefix, start);
+      if (index != null && index >= 0 && index < _items.length && !_items[index].disabled) return index;
+      _prefix = '';
+      return -1;
+    }
     for (var i = 0; i < _items.length; i++) {
       final index = (start + i) % _items.length;
       final item = _items[index];
@@ -351,6 +432,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
           VirtualGrid.builder(
             itemCount: _items.length,
             crossAxisCount: columns,
+            findChildIndexCallback: _source?._find,
             mainAxisExtent: _height,
             addAutomaticKeepAlives: false,
             itemBuilder: (context, index) => _row(index, skin, grid),
@@ -401,6 +483,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
                     VirtualList.builder(
                       itemCount: _items.length,
                       itemExtent: _height,
+                      findChildIndexCallback: _source?._find,
                       addAutomaticKeepAlives: false,
                       itemBuilder: (context, i) => _row(i, s),
                     ),
