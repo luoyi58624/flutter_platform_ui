@@ -105,7 +105,9 @@ const Div(
 避免对长列表逐项对齐。父盒只会平移内容，填满父盒的子盒若也独立取整，右边或底边可能相差一个物理像素。
 如果已经手动将装饰参数除以设备像素比，请保留手动换算或改用 `physicalPixels`，二者只能选一个。
 
-`repaintBoundary`、`isAntiAlias`、`filterQuality`、`transformHitTests`、`ignoreSemantics` 是预留字段，目前只支持声明、复制与合并。
+密集直角列表或表格可以使用 `options: const .new(physicalPixels: true, isAntiAlias: false)`。只对本盒的纯色/渐变背景、边框与轮廓使用硬边绘制，不改变文字、图片、裁剪、阴影或子节点；与逐项开启 `pixelSnap` 不同，命中范围和子内容坐标始终跟随原布局。圆角、斜线仍建议使用默认的抗锯齿。
+
+`repaintBoundary`、`filterQuality`、`transformHitTests`、`ignoreSemantics` 是预留字段，目前只支持声明、复制与合并。
 
 ### 高级文本配置
 

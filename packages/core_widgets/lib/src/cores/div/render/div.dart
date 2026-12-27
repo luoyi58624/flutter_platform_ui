@@ -1131,6 +1131,7 @@ class RenderDiv extends RenderBox
     if (_pixelSnap != null && value.options?.pixelSnap != true) _setPixelSnap(null);
     if (!initial &&
         ((previous.options?.pixelSnap == true) != (value.options?.pixelSnap == true) ||
+            (previous.options?.isAntiAlias == false) != (value.options?.isAntiAlias == false) ||
             (previous.options?.physicalPixels == true) != (value.options?.physicalPixels == true))) {
       markNeedsPaint();
     }
@@ -1610,7 +1611,10 @@ class RenderDiv extends RenderBox
   void _paintDirect(PaintingContext context, Offset offset, Color? background) {
     if (background != null) {
       final origin = _boxOrigin == Offset.zero ? offset : offset + _boxOrigin;
-      context.canvas.drawRect(origin & _paintBoxSize, _PaintController._solidColorPaint..color = background);
+      context.canvas.drawRect(
+        origin & _paintBoxSize,
+        _PaintController._fill(background, _committedResolved.options?.isAntiAlias != false),
+      );
     }
     _paintContent(context, offset);
   }

@@ -58,6 +58,66 @@ void main() {
     }
   });
 
+  testWidgets('相邻直角盒可只关闭自身抗锯齿，切换时不改布局或命中边界', (tester) async {
+    final key = GlobalKey();
+    const childKey = ValueKey('硬边背景');
+    final child = find.byKey(childKey);
+    const black = Color(0xff000000);
+    Widget tree(bool? smooth) => host(
+      RepaintBoundary(
+        key: key,
+        child: SizedBox(
+          width: 35,
+          height: 12,
+          child: Stack(
+            children: [
+              for (var index = 0; index < 4; index++)
+                Positioned(
+                  left: .25 + 8 * index,
+                  top: 0,
+                  child: Div(
+                    key: index == 0 ? childKey : null,
+                    style: .new(
+                      width: 6,
+                      height: 12,
+                      options: index == 3 ? null : .new(isAntiAlias: smooth),
+                      bgColor: index == 0 || index == 3 ? black : null,
+                      border: switch (index) {
+                        1 => const .all(),
+                        2 => const .only(borderLeft: .new()),
+                        _ => null,
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    int? layouts;
+    for (final smooth in [null, false, true, false]) {
+      await tester.pumpWidget(tree(smooth));
+      final render = tester.renderObject<RenderDiv>(child);
+      layouts ??= render.debugLayoutCount;
+      expect(render.debugLayoutCount, layouts);
+      expect(tester.getRect(child), const Rect.fromLTWH(.25, 0, 6, 12));
+      final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+      final alphas = await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        try {
+          final data = (await image.toByteData(format: .rawRgba))!;
+          return [for (var x = 0; x <= 24; x += 8) data.getUint8((6 * image.width + x) * 4 + 3)];
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(alphas!.take(3), everyElement(smooth == false ? equals(255) : inExclusiveRange(0, 255)));
+      expect(alphas.last, inExclusiveRange(0, 255));
+    }
+  });
+
   testWidgets('同一 const 样式在重绘边界内跟随设备像素比变化', (tester) async {
     addTearDown(tester.view.resetDevicePixelRatio);
     final key = GlobalKey();

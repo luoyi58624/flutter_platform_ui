@@ -122,6 +122,7 @@ class DivBoxPainter {
     required Border border,
     required BorderRadius? borderRadius,
     DashPathCache? dashCache,
+    bool isAntiAlias = true,
     double scale = 1,
   }) {
     if (rect.isEmpty) return;
@@ -169,6 +170,7 @@ class DivBoxPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = w
         ..color = top.borderColor!;
+      if (!isAntiAlias) paint.isAntiAlias = false;
       Radius shiftR(Radius r) => Radius.elliptical(math.max(0, r.x + radiusShift), math.max(0, r.y + radiusShift));
       final RRect? centerRRect = resolvedRadius == null
           ? null
@@ -230,6 +232,7 @@ class DivBoxPainter {
         inExts: inExts,
       );
       final paint = Paint()..color = s.borderColor!;
+      if (!isAntiAlias) paint.isAntiAlias = false;
       if (!fill) {
         // dashed / dotted：沿本边中心线（fill 带的中线）分段 stroke。
         final width = s.resolveWidth() * scale;
@@ -301,6 +304,7 @@ class DivBoxPainter {
     required Rect outerRect,
     required Outline outline,
     required BorderRadius? borderRadius,
+    bool isAntiAlias = true,
     double scale = 1,
   }) {
     final width = outline.resolveWidth() * scale;
@@ -322,6 +326,7 @@ class DivBoxPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width;
+    if (!isAntiAlias) paint.isAntiAlias = false;
     if (outline.gradient != null) {
       // gradient 描边：shader 跑在最终 stroke rect 上
       paint.shader = outline.gradient!.createShader(strokeRect);

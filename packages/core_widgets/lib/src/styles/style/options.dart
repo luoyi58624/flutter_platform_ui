@@ -37,7 +37,10 @@ class StyleOptions with _$StyleOptions {
   /// 预留独立重绘边界开关，暂未生效。
   final bool? repaintBoundary;
 
-  /// 预留抗锯齿开关，暂未生效。
+  /// 本盒的纯色/渐变背景、边框与轮廓是否抗锯齿。默认开启，不改变子内容、阴影或裁剪。
+  ///
+  /// 直角的密集列表可配合 [physicalPixels] 关闭抗锯齿，让相邻色块在光栅化时
+  /// 直接分界，不需要逐项 [pixelSnap]，也不移动命中区域。圆角和斜线宜保留默认值。
   final bool? isAntiAlias;
 
   /// 预留图像采样质量，暂未生效。
