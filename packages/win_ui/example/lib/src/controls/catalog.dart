@@ -1,11 +1,13 @@
 import 'package:win_example/src/ui.dart';
 
 import 'actions.dart';
+import 'art.dart';
 import 'choices.dart';
 import 'data.dart';
 import 'dialogs.dart';
 import 'documents.dart';
 import 'fields.dart';
+import 'flyouts.dart';
 import 'menus.dart';
 import 'navigation.dart';
 import 'values.dart';
@@ -180,6 +182,34 @@ class const ControlSample(
       PeopleSample(),
       size: .new(615, 540),
       modern: true,
+    ),
+    .new(
+      'flyouts',
+      '浮出面板和提示',
+      .help,
+      '方向、指引与浮出表单',
+      ['WinFlyout', 'WinFlyoutSurface', 'WinTeachingTip'],
+      FlyoutSample(),
+      size: .new(555, 464),
+      modern: true,
+    ),
+    .new(
+      'icons',
+      '图标和网格',
+      .apps,
+      '符号库与虚拟网格',
+      ['WinGridView', 'WinStockIcon', 'WinIcon', 'WinStockSymbol', 'WinSymbol'],
+      IconSample(),
+      size: .new(646, 468),
+    ),
+    .new(
+      'zoom',
+      '图片和放大镜',
+      .picture,
+      '局部放大与平移',
+      ['WinZoomView', 'WinMagnifier', 'WinScrollStrip', 'WinSelectionItem'],
+      ZoomSample(),
+      size: .new(625, 472),
     ),
   ];
 }

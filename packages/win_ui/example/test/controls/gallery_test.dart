@@ -215,6 +215,41 @@ void main() {
     expect(pane.isPaneOpen, isFalse);
   });
 
+  testWidgets('浮出表单按 Enter 修改提醒，关闭后按提示按钮执行一次', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'flyouts');
+    await d.settle();
+    await d.click(d.key('flyout-edit'));
+    await d.type('准备附件', enter: true);
+    expect(DeskLabels.text('准备附件'), findsOne);
+    await d.click(d.key('flyout-tip'));
+    await d.save('sample-tip');
+    await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '标记完成'));
+    await d.click(d.key('flyout-tip'));
+    expect(find.byWidgetPredicate((w) => w is WinButton && w.child == '恢复提醒'), findsOne);
+    await d.press(.escape);
+  });
+
+  testWidgets('图标按类型和名称联合筛选；放大后切换图集重置倍数', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'icons');
+    await d.settle();
+    await d.click(d.key('stock'));
+    await d.click(d.key('icon-query'));
+    await d.type('warning');
+    expect(t.widget<WinGridView<Enum>>(find.byType(WinGridView<Enum>)).options.single.value, WinStockSymbol.warning);
+    d.window.close();
+    d.session.launch(.controls, page: 'zoom');
+    await d.settle();
+    await d.click(d.button('放大'));
+    final view = t.state<WinZoomViewState>(find.byType(WinZoomView));
+    expect(view.zoom, 1.5);
+    await d.click(find.byWidgetPredicate((w) => w is WinSelectionItem && w.semanticLabel == '暮色山谷'));
+    expect(view.zoom, 1);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);
