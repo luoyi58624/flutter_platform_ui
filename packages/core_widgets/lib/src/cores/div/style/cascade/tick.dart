@@ -84,6 +84,7 @@ class CascadeTick {
     required Style? style,
     required int state,
     required StyleAnimationDriver? driver,
+    StyleAnimationDriver Function()? createDriver,
     Duration? forceTransitionDuration,
     Curve? forceTransitionCurve,
     FieldMask inheritedThemeAnimationMask = FieldMask.empty,
@@ -114,20 +115,9 @@ class CascadeTick {
         continue;
       }
 
-      // keyframe 动画钉住：字段由 keyframe runner 每帧直写 committed，普通
-      // cascade 不接管——保持旧值（runner 紧随其后重采样）、不启动 transition、
-      // 不进 changedMask（CSS：animation 层压过 normal 层，动画驱动的变化
-      // 不触发 transition）。
-      if (FieldMask.has(keyframeAnimationMask, field.index)) {
-        driver?.cancelAnimation(field);
-        spec.write(builder ??= ResolvedStyleBuilder.fromExisting(newTarget), currentVal);
-        continue;
-      }
-
-      // 祖先 theme driver 已经给出本帧采样值：本节点只提交该采样，不能再套
-      // 自己的 transition。否则每一帧都会用本地 duration/curve 从头启动，形成
-      // currentColor 逐层变慢。只取消命中的字段，其他本地动画保持原时间线。
-      if (FieldMask.has(inheritedThemeAnimationMask, field.index)) {
+      // 关键帧和父级主题都已给出本帧的值。摘除关键帧的恢复值也不能再套一轮过渡。
+      if (FieldMask.has(keyframeAnimationMask, field.index) ||
+          FieldMask.has(inheritedThemeAnimationMask, field.index)) {
         driver?.cancelAnimation(field);
         changedMask = FieldMask.setBit(changedMask, field.index);
         continue;
@@ -144,7 +134,9 @@ class CascadeTick {
           ? forceTransitionDuration > Duration.zero
           : transition != null && (transition.duration != Duration.zero || transition.delay != Duration.zero);
 
-      if (shouldAnimate && !spec.isDiscrete && driver != null) {
+      // 不能在仅声明时序、没有可播放差异时创建驱动。
+      final active = shouldAnimate && !spec.isDiscrete ? (driver ??= createDriver?.call()) : null;
+      if (active != null) {
         // 启动动画 → committed 通常保持旧声明；仅 auto 长度必须钉在快照后的
         // t=0 值，避免 builder 已带入其他新样式时重新按 auto 布局而跳帧。
         final animation = FieldAnimation(
@@ -156,7 +148,7 @@ class CascadeTick {
           delay: hasForce ? Duration.zero : transition!.delay,
           isThemeMode: hasForce,
         );
-        driver.startAnimation(animation);
+        active.startAnimation(animation);
         final pinsAutoLengthSnapshot =
             currentVal == null && (field == TransitionField.width || field == TransitionField.height);
         spec.write(

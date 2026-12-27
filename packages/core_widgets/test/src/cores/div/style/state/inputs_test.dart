@@ -35,12 +35,16 @@ void main() {
       owners[2].rootNode = child;
       expect(BenchmarkProbe.cascadeTickCount, 1);
       expect(child.committedResolvedStyle.textStyle.color, red);
+      expect(first.resourcesForTest.logicalChildren, 1);
       child.setStyleParent(second);
+      expect(first.resourcesForTest.logicalChildren, 0);
+      expect(second.resourcesForTest.logicalChildren, 1);
       expect(child.committedResolvedStyle.textStyle.color, blue);
       first.style = const .new(color: green);
       expect(child.committedResolvedStyle.textStyle.color, blue);
       expect(BenchmarkProbe.cascadeTickCount, 3);
       owners[2].rootNode = null;
+      expect(second.resourcesForTest.logicalChildren, 0);
       second.style = const .new(color: green);
       second.style = const .new(color: blue);
       first.style = const .new(color: red);
