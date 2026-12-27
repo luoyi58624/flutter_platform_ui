@@ -250,6 +250,64 @@ void main() {
     expect(view.zoom, 1);
   });
 
+  testWidgets('演示内层窗口可以贴靠、暂时隐藏、预览和跨桌面保留草稿', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    final outer = d.session.launch(.controls, page: 'workspace');
+    await d.settle();
+    final manager = t.widget<WinWindowHost>(d.key('workspace-host')).manager;
+    final note = manager[1]!;
+    final photo = manager[2]!;
+    await d.click(d.key('work-pair'));
+    expect({note.mode, photo.mode}, {WinWindowMode.left, WinWindowMode.right});
+    await d.click(d.key('inner-note-1'));
+    await d.type('保留我的草稿');
+    await d.click(d.key('work-desktop'));
+    expect(note.minimized && photo.minimized, isTrue);
+    await d.click(d.key('work-desktop'));
+    await d.click(d.key('work-preview'));
+    expect(find.byType(WinWindowPreview), findsNWidgets(2));
+    await d.save('sample-workspace-peek');
+    await d.press(.escape);
+    await d.click(d.key('workspace-1'));
+    expect(note.visible || photo.visible, isFalse);
+    await d.click(d.key('work-new'));
+    expect(manager.windows, hasLength(3));
+    await d.click(d.key('workspace-0'));
+    expect(t.state<InputState>(d.key('inner-note-1')).text, '保留我的草稿');
+    expect(d.window, same(outer));
+  });
+
+  testWidgets('数字键清除、回退和确认；手动曲线不会空转', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'keypad');
+    await d.settle();
+    for (final key in ['1', '清除', '0', '3', '1', '退格', 'ok']) {
+      await d.click(d.key('pad-$key'));
+    }
+    expect(DeskLabels.text('上次输入：03'), findsOne);
+    d.window.close();
+    d.session.launch(.controls, page: 'charts');
+    await d.settle();
+    int phase() => t.widget<WinHistoryChart>(find.byType(WinHistoryChart)).phase;
+    final start = phase();
+    await d.click(d.key('advance'));
+    expect(phase(), start + 1);
+    await t.pump(const .new(seconds: 5));
+    expect(phase(), start + 1);
+  });
+
+  testWidgets('磁贴单击打开目标示例并保留原来的演示窗口', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'tiles');
+    await d.settle();
+    await d.click(d.key('launch-dates'));
+    expect(d.window.title, contains('日期和时间'));
+    expect(d.session.running(.controls), hasLength(2));
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

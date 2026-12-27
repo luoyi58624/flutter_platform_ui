@@ -2,6 +2,7 @@ import 'package:win_example/src/ui.dart';
 
 import 'actions.dart';
 import 'art.dart';
+import 'charts.dart';
 import 'choices.dart';
 import 'data.dart';
 import 'dialogs.dart';
@@ -10,7 +11,9 @@ import 'fields.dart';
 import 'flyouts.dart';
 import 'menus.dart';
 import 'navigation.dart';
+import 'tiles.dart';
 import 'values.dart';
+import 'workspace.dart';
 
 /// 目录只保存不可变的控件声明。启动时按 id 新挂载，不为未打开的项目分配控制器或侦听器。
 class const ControlSample(
@@ -211,5 +214,37 @@ class const ControlSample(
       ZoomSample(),
       size: .new(625, 472),
     ),
+    .new(
+      'tiles',
+      '磁贴和拖放',
+      .tiles,
+      '拖动排序与磁贴尺寸',
+      ['WinTileGrid', 'WinTileItem', 'WinTileButton', 'WinDraggable'],
+      TileSample(),
+      size: .new(545, 466),
+      modern: true,
+    ),
+    .new(
+      'workspace',
+      '窗口和任务栏',
+      .taskView,
+      '贴靠、预览与虚拟桌面',
+      [
+        'WinWindowHost',
+        'WinWindow',
+        'WinWindowPreview',
+        'WinWindowThumbnail',
+        'WinWorkspace',
+        'WinWindowManager',
+        'WinTaskbar',
+        'WinTaskButton',
+        'WinWindowPeek',
+        'WinTitleBarStyle',
+      ],
+      WorkspaceSample(),
+      size: .new(660, 524),
+    ),
+    .new('charts', '历史曲线', .graph, '双曲线与资源监视器', ['WinHistoryChart'], ChartSample(), size: .new(584, 438)),
+    .new('keypad', '数字键盘', .calculator, '键帽、退格和长按', ['WinKeycap'], KeypadSample(), size: .new(353, 489), modern: true),
   ];
 }
