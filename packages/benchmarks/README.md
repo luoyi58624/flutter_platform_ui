@@ -27,6 +27,7 @@ flutter test --no-pub --concurrency=1 -r expanded
 | 最小 Div 首挂、官方空盒对照、分阶段堆直方图 | [first_mount_test.dart](test/src/cores/div/first_mount/first_mount_test.dart) · [测量报告、原型与复现命令](test/src/cores/div/first_mount/README.md) |
 | 样式首挂级联与深链传播 | [cascade_work_test.dart](test/src/cores/div/style/cascade/cascade_work_test.dart) |
 | 连续换字与选区覆盖层绘制 | [text_work_test.dart](test/src/cores/div/text/text_work_test.dart) |
+| 虚拟滚动 · 单指上滑与下滑（每帧 12 / 48 px） | [Windows Profile 基线与复测](test/src/cores/scroll/virtual/README.md) · [工作量回归](test/src/cores/scroll/virtual/swipe_test.dart) |
 | 列表、网格 builder 与原生 Sliver 对照 | [builder_performance_test.dart](test/src/cores/scroll/sliver/internal/builder_performance_test.dart) |
 | 长文选区查找、聚合、范围通知 | [perf_guard_test.dart](test/src/cores/selection/docs/perf_guard_test.dart) |
 | Windows 跨行拖选绘制次数 | [overlay_contract_test.dart](test/src/cores/selection/core/overlay_contract_test.dart) |
