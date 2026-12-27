@@ -15,6 +15,21 @@ void main() {
   Future<void> preview(WidgetTester tester, Widget child) =>
       tester.pumpWidget(Directionality(textDirection: .ltr, child: child));
 
+  // 按 el_docs 的实际内边距限制预览，避免浏览器里出现底部溢出。
+  Future<void> webPreview(WidgetTester tester, String id) {
+    final entry = exampleIndex.singleWhere((e) => e.id == id);
+    return preview(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 280,
+          height: entry.preview.size!.height,
+          child: Padding(padding: const .all(24), child: entry.build()),
+        ),
+      ),
+    );
+  }
+
   testWidgets('独立目录按需进入示例，返回后释放上一个节点', (tester) async {
     await tester.pumpWidget(const ExampleGallery());
     expect(find.byWidget(rectangles), findsNothing);
@@ -64,8 +79,41 @@ void main() {
     expect(render.committedResolvedStyle.box.borderRadius, BorderRadius.circular(16));
   });
 
+  testWidgets('实体、边框和文本按钮并排，按下变色，松开才计数', (tester) async {
+    await webPreview(tester, 'divButton');
+    const names = ['实体按钮', '边框按钮', '文本按钮'];
+    final buttons = [for (final name in names) label(name)];
+    final renders = [for (final button in buttons) tester.renderObject<RenderDiv>(button)];
+    final boxes = [for (final render in renders) render.committedResolvedStyle.box];
+    expect(boxes[0].bgColor, isNotNull);
+    expect(boxes[1].bgColor, isNull);
+    expect(boxes[1].border, isNotNull);
+    expect(boxes[2].bgColor, isNull);
+    expect(boxes[2].border, isNull);
+
+    for (final (i, button) in buttons.indexed) {
+      expect(tester.getSize(button).height, 44);
+      expect(tester.getCenter(button).dy, tester.getCenter(buttons.first).dy);
+      expect(tester.getSize(button), tester.getSize(buttons.first));
+      final before = renders[i].committedResolvedStyle;
+      final press = await tester.startGesture(tester.getCenter(button));
+      await tester.pumpAndSettle();
+      final down = renders[i].committedResolvedStyle;
+      if (i == 2) {
+        expect(down.textStyle.color, isNot(before.textStyle.color));
+      } else {
+        expect(down.box.bgColor, isNot(before.box.bgColor));
+      }
+      final result = label('第 ${i + 1} 次点击：${names[i]}');
+      expect(result, findsNothing);
+      await press.up();
+      await tester.pumpAndSettle();
+      expect(result, findsOneWidget);
+    }
+  });
+
   testWidgets('切换对齐方式时容器大小不变；切换行数时展开长文', (tester) async {
-    await preview(tester, divPosition());
+    await webPreview(tester, 'divPosition');
     final box = label('Hello World');
     expect(tester.widget<Div>(box).style?.alignment, Alignment.centerLeft);
     final size = tester.getSize(box);

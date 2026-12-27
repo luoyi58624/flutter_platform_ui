@@ -7,7 +7,8 @@ import 'preview.dart';
 /// 按声明顺序列出所有可单独打开的文档示例。
 const exampleIndex = [
   (id: 'divBasic', preview: Preview(name: '矩形、圆角与动画', group: 'Div', size: .new(640, 144)), build: divBasic),
-  (id: 'divPosition', preview: Preview(name: '左对齐、居中、右对齐', group: 'Div', size: .new(640, 172)), build: divPosition),
+  (id: 'divButton', preview: Preview(name: '实体按钮、边框按钮、文本按钮', group: 'Div', size: .new(640, 136)), build: divButton),
+  (id: 'divPosition', preview: Preview(name: '左对齐、居中、右对齐', group: 'Div', size: .new(640, 184)), build: divPosition),
   (id: 'divSpacing', preview: Preview(name: '内边距和外边距', group: 'Div', size: .new(640, 184)), build: divSpacing),
   (id: 'divOverflow', preview: Preview(name: '长文省略', group: 'Div', size: .new(640, 226)), build: divOverflow),
   (id: 'divContent', preview: Preview(name: '文字、混排和组件', group: 'Div', size: .new(640, 184)), build: divContent),

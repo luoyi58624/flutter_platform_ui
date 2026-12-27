@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'examples/div/basic.dart';
 import 'examples/div/breakpoint.dart';
+import 'examples/div/button.dart';
 import 'examples/div/choice.dart';
 import 'examples/div/content.dart';
 import 'examples/div/disabled.dart';
@@ -32,8 +33,12 @@ Widget divBasic() => Center(
   child: FittedBox(fit: .scaleDown, child: rectangles),
 );
 
+/// 对比三种按钮的常态、悬停和按压效果。
+@Preview(name: '实体按钮、边框按钮、文本按钮', group: 'Div', size: .new(640, 136))
+Widget divButton() => const ButtonExample();
+
 /// 保持宽高不变，调整文字的位置。
-@Preview(name: '左对齐、居中、右对齐', group: 'Div', size: .new(640, 172))
+@Preview(name: '左对齐、居中、右对齐', group: 'Div', size: .new(640, 184))
 Widget divPosition() => const PositionExample();
 
 /// 对比边框内外的间距。

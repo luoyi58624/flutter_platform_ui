@@ -63,6 +63,28 @@ final rectangle = Div(
 
 右边的矩形在悬停（`onHover`）或按住（`onTap`）时使用 `active` 样式。`transition: [.all()]` 让颜色和圆角一起平滑变化。
 
+## 按钮 {#button}
+
+给圆角矩形加上文字和点击事件，就能做成按钮。从左到右，分别用 `bgColor` 填色、用 `border` 描边，最后只用 `color` 设置字色。
+
+<flutter-preview name="divButton">
+
+::: code-group
+
+<<< @/../lib/examples/div/button.dart#solid{7-8} [实体按钮]
+
+<<< @/../lib/examples/div/button.dart#outlined{7-8} [边框按钮]
+
+<<< @/../lib/examples/div/button.dart#text{6} [文本按钮]
+
+<<< @/../lib/examples/div/button.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+按住按钮，`style.onTap` 让它变色。松手完成点击后，`event.onTap` 调用 `click` 更新下方的计数。
+
 ## 内容对齐
 
 用 `child` 放入文字或组件，再用 `alignment` 调整它的位置。切换下面的三个选项，文字会移动，容器的大小不变。
@@ -187,4 +209,4 @@ const Div(
 
 </flutter-preview>
 
-[下一步：给 Div 加上点击事件 →](./interaction) · [查看 Div 的全部参数](./api#div)
+[下一步：选中和禁用按钮 →](./interaction) · [查看 Div 的全部参数](./api#div)
