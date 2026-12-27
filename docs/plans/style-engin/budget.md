@@ -1,5 +1,7 @@
 # 首挂优先：门槛和复测方法
 
+> 本文是预算原案，不是实测结果。上限调整见[审核意见](REVIEW.md)，当前主路径为 100 个节点，见[实施记录](README.md)与[可复跑基准](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/README.md)。
+
 [回到入口](PLAN.md) · [已有首挂基准](../../../packages/benchmarks/test/src/cores/div/first_mount/README.md) · [基准包](../../../packages/benchmarks/README.md)
 
 **不拿“空对象没创建某个协作体”代替“首挂接近官方”。** 依次检查输出相同、真实新节点挂载、功能按需启用、端到端耗时和留存。以下现状、历史报告、拟定门槛分开记录。
