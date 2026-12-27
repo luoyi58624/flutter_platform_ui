@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import '../../commons/ripple.dart';
 import '../../theme.dart';
 import '../basic/icon.dart';
+import '../basic/icon_button.dart';
+import '../form/checkbox.dart';
 
 /// 表格常用结构面的共享外观，尺寸等完整配置用 styleBuilder 调整。
 @immutable
@@ -54,21 +56,38 @@ class const M2Table({
     final defaults = styleFor(context, height: height, themeData: themeData);
     final style = styleBuilder?.call(defaults) ?? defaults;
     final icons = M2PlatformIcons.resolve(context);
+    final hit = style.controlHitSize;
+    final checkboxStyle = Style(width: hit, height: hit, minWidth: hit, minHeight: hit);
+    // 默认和表外复选框使用同一套三态字形。仅显式换肤或使用其他图标集时替换标记。
+    final customMarker =
+        icons is! M2PlatformIcons ||
+        style.selection != defaults.selection ||
+        style.selectionActive != defaults.selectionActive;
     return Table(
       controller: controller,
       event: event,
       style: style,
-      // 小控件从标记中心扩散；排序热区覆盖整个标题，波纹从实际按下位置开始。
-      controlBuilder: (type, control) => switch (type) {
-        .checkbox => control.withRipple(
-          center: true,
-          radius: style.controlHitSize / 2,
-          color: style.selectionActive.bgColor,
-          opacity: .12,
-        ),
-        .expand => control.withRipple(center: true, radius: 20, opacity: .12),
-        .sort => control.withRipple(color: style.sortActive.iconColor ?? style.sortActive.color, opacity: .12),
-      },
+      checkboxBuilder: (box) => M2Checkbox<bool>.toggle(
+        controlled: true,
+        value: box.value,
+        indeterminate: box.indeterminate,
+        disabled: box.disabled,
+        semanticLabel: box.semanticLabel,
+        event: box.event,
+        onChanged: box.onChanged,
+        style: checkboxStyle,
+        markerBuilder: customMarker ? box.builder : null,
+      ),
+      expandButtonBuilder: (button) => M2IconButton(
+        icon: button.child!,
+        disabled: button.disabled,
+        expanded: button.expanded,
+        semanticLabel: button.semanticLabel,
+        event: button.event,
+        style: style.expand,
+      ),
+      sortHeaderBuilder: (header) =>
+          header.withRipple(color: style.sortActive.iconColor ?? style.sortActive.color, opacity: .12),
       icons: icons == null
           ? null
           : (
@@ -166,10 +185,8 @@ class const M2Table({
         iconSize: 22,
         alignment: .center,
         borderRadius: .circular(20),
+        clipBehavior: .hardEdge,
         color: secondary,
-        cursor: SystemMouseCursors.click,
-        onHover: Style(bgColor: vars.primary.withValues(alpha: .08)),
-        onFocusVisible: Style(bgColor: vars.primary.withValues(alpha: .16)),
       ),
     );
   }

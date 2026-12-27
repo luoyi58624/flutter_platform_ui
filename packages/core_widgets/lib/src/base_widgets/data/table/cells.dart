@@ -1,19 +1,23 @@
 part of 'table.dart';
 
-/// 行内控件独占点击；排序表头仍允许点击冒泡，拖拽换序由表头单独提供。
-Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
-  config: const EventConfig(keyboardActivation: .button),
-  onTapDown: stopRowTap ? (event) => event.stopPropagation() : null,
-  onTap: (event) {
-    if (stopRowTap) event.stopPropagation();
-    if (!event.defaultPrevented) activate();
-  },
-);
-
 /// 图形取自实例，尺寸、颜色和交互状态由 TableStyle 控制。
 extension on _TableViewState {
-  /// 仅装饰现有热区，选择、展开、排序和事件冒泡仍由表格管理。
-  Widget _control(TableControlType type, Div control) => widget.controlBuilder?.call(type, control) ?? control;
+  /// 保留表格的 Enter / 空格策略并截断行点击，切换和半选语义交给 Checkbox。
+  static final _selectionEvent = Event(
+    config: const EventConfig(keyboardActivation: .button),
+    onTapDown: (event) => event.stopPropagation(),
+    onTap: (event) => event.stopPropagation(),
+  );
+
+  /// 排序表头允许点击冒泡，行内按钮独占点击。
+  Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
+    config: const EventConfig(keyboardActivation: .button),
+    onTapDown: stopRowTap ? (event) => event.stopPropagation() : null,
+    onTap: (event) {
+      if (stopRowTap) event.stopPropagation();
+      if (!event.defaultPrevented) activate();
+    },
+  );
 
   /// 行选择框与表头全选框。
   Widget _tableCheckbox(
@@ -26,28 +30,21 @@ extension on _TableViewState {
   }) {
     final active = checked || indeterminate;
     final icons = active ? widget.icons : null;
-    final control = Div(
+    final checkbox = Checkbox(
+      grouped: true,
+      value: checked,
+      indeterminate: indeterminate,
       disabled: disabled,
-      selected: active,
+      semanticLabel: label,
+      event: _selectionEvent,
+      onChanged: disabled ? null : (_) => onPressed(),
       style: _checkboxHitStyle,
-      event: disabled ? null : _tableCellEvent(onPressed),
-      semantics: Semantics(
-        container: true,
-        mergeDescendants: true,
-        properties: SemanticsProperties(
-          label: label,
-          enabled: !disabled,
-          checked: checked,
-          mixed: indeterminate,
-          onTap: disabled ? null : onPressed,
-        ),
-      ),
-      child: Div(
+      builder: (_, _) => Div(
         style: active ? style.selection.merge(style.selectionActive) : style.selection,
         child: active ? (indeterminate ? icons?.remove ?? '−' : icons?.check ?? '✓') : null,
       ),
     );
-    return _control(.checkbox, control);
+    return widget.checkboxBuilder?.call(checkbox) ?? checkbox;
   }
 
   /// 展开列的箭头按钮。
@@ -59,20 +56,12 @@ extension on _TableViewState {
     required bool disabled,
     required VoidCallback onPressed,
   }) {
-    final control = Div(
+    final button = Button(
       disabled: disabled,
-      selected: expanded,
+      expanded: expanded,
+      semanticLabel: label,
       style: style,
       event: disabled ? null : _tableCellEvent(onPressed),
-      semantics: Semantics(
-        container: true,
-        mergeDescendants: true,
-        label: label,
-        button: true,
-        enabled: !disabled,
-        expanded: expanded,
-        onTap: disabled ? null : onPressed,
-      ),
       child: Div(
         style: Style(
           iconSize: style.iconSize ?? 10,
@@ -85,7 +74,7 @@ extension on _TableViewState {
         child: widget.icons?.expand ?? '›',
       ),
     );
-    return _control(.expand, control);
+    return widget.expandButtonBuilder?.call(button) ?? button;
   }
 
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。

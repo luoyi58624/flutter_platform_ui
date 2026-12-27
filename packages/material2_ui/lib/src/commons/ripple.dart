@@ -303,6 +303,7 @@ class _RippleState extends State<_Ripple> {
         event: event,
         disabled: view.disabled,
         block: view.block,
+        expanded: view.expanded,
         autofocus: view.autofocus,
         focusNode: view.focusNode,
         semanticLabel: view.semanticLabel,

@@ -1,6 +1,6 @@
 library;
 
-export 'table.dart' show Table, TableController, TableControlType;
+export 'table.dart' show Table, TableController;
 export 'column.dart'
     show
         TableColumn,

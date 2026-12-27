@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
@@ -16,7 +17,7 @@ class const Checkbox({
   super.modelValue,
   super.onChanged,
 
-  /// 分组模式只向 onChanged 发出请求，勾选结果由分组通过 value 回传。
+  /// 受控模式只向 onChanged 发出请求，勾选结果由分组或其他宿主通过 value 回传。
   /// 不提前改本地值，避免同一帧内拒绝请求或连续改选时留下错误的标记。
   final bool grouped = false,
 
@@ -25,6 +26,12 @@ class const Checkbox({
 
   /// 由调用方控制半选外观，不改变布尔值。激活半选项表示确认选中。
   final bool indeterminate = false,
+
+  /// 无文字复选框的读屏名称，不影响选中、半选和禁用语义。
+  final String? semanticLabel,
+
+  /// 附加交互配置。onTap 在切换前执行，可阻止冒泡或用 preventDefault 取消切换。
+  final Event? event,
 
   /// 交互区域的样式，支持 [Style.onSelected] 等状态变体。
   final Style? style,
@@ -43,6 +50,21 @@ class const Checkbox({
 }
 
 class _CheckboxState extends ToggleState<Checkbox> {
+  @override
+  Event get toggleEvent {
+    final base = super.toggleEvent;
+    final extra = widget.event;
+    if (extra == null) return base;
+    final merged = base.merge(extra);
+    if (extra.onTap == null) return merged;
+    return merged.copyWith(
+      onTap: (event) {
+        extra.onTap!(event);
+        base.onTap!(event);
+      },
+    );
+  }
+
   @override
   void didUpdateWidget(covariant Checkbox oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -74,8 +96,10 @@ class _CheckboxState extends ToggleState<Checkbox> {
       style: widget.style,
       disabled: widget.disabled,
       semantics: Semantics(
+        container: widget.semanticLabel != null,
         mergeDescendants: true,
         properties: SemanticsProperties(
+          label: widget.semanticLabel,
           enabled: !widget.disabled,
           checked: checked ?? false,
           mixed: widget.indeterminate,

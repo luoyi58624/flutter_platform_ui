@@ -18,6 +18,7 @@ void main() {
   Finder text(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
   Finder mark(IconData icon) => find.byWidgetPredicate((w) => w is Div && w.child == icon);
   Finder control(String label) => find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == label);
+  final edit = find.byWidgetPredicate((w) => w is M2IconButton && w.icon == Icons.edit);
   TableController controller() => TableController(
     rowKey: 'id',
     data: [
@@ -75,7 +76,7 @@ void main() {
     expect(data.selectedRowKeys, {1});
     await check(control('选择所有可选行'), '表头全选');
     expect(data.selectedRowKeys, isEmpty);
-    await check(find.byType(M2IconButton), '编辑');
+    await check(edit, '编辑');
     await check(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.header == true), '排序', header: true);
     await check(control('行详情 1'), '展开');
   });
@@ -134,6 +135,8 @@ void main() {
     final all = control('选择所有可选行');
     final first = control('选择行 1');
     final arrow = control('行详情 1');
+    expect(find.byType(M2Checkbox<bool>), findsNWidgets(4));
+    expect(find.byType(M2IconButton), findsNWidgets(3));
     expect(tester.getSize(all), const Size.square(40));
     expect(tester.getSize(first), const Size.square(40));
     expect(tester.getSize(arrow), const Size.square(40));
@@ -145,18 +148,19 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.moveTo(tester.getCenter(first));
     await tester.pumpAndSettle();
-    expect(tester.renderObject<RenderDiv>(first).committedResolvedStyle.box.bgColor, isNotNull);
+    final marker = find.descendant(of: first, matching: mark(Icons.check_box_outline_blank));
+    expect(tester.renderObject<RenderDiv>(marker).committedResolvedStyle.box.bgColor!.a, greaterThan(0));
     await mouse.down(tester.getCenter(first));
     await mouse.up();
     await tester.pumpAndSettle();
-    final checked = mark(Icons.check);
-    final mixed = mark(Icons.remove);
-    expect(tester.getSize(checked), const Size.square(18));
-    expect(tester.getSize(mixed), const Size.square(18));
+    final checked = mark(Icons.check_box);
+    final mixed = mark(Icons.indeterminate_check_box);
+    expect(tester.getSize(checked), const Size.square(40));
+    expect(tester.getSize(mixed), const Size.square(40));
     expect(tester.getCenter(checked), tester.getCenter(first));
     expect(tester.getCenter(mixed), tester.getCenter(all));
     expect(tester.widget<Div>(all).semantics!.properties.mixed, isTrue);
-    expect(tester.widget<Div>(checked).style!.iconSize, 18);
+    expect(tester.widget<Div>(checked).style!.iconSize, 24);
     await tester.tapAt(tester.getCenter(arrow));
     await tester.pumpAndSettle();
     expect(text('详情 1'), findsOneWidget);
@@ -166,8 +170,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(all).semantics!.properties.checked, isTrue);
     expect(data.selectedRowKeys, {1, 2});
-    expect(mark(Icons.check), findsNWidgets(3));
+    expect(checked, findsNWidgets(3));
     expect(mixed, findsNothing);
+  });
+
+  testWidgets('自定义标记仍复用受控复选框，同帧撤销勾选后键盘和读屏都以表格为准', (tester) async {
+    final data = TableController(
+      data: [
+        {'id': 1},
+      ],
+      columns: [TableColumn(type: .checkbox)],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      data.dispose();
+    });
+    var requests = 0;
+    await tester.pumpWidget(
+      M2TestHost.build(
+        M2Table(
+          controller: data,
+          styleBuilder: (skin) => skin.copyWith(selection: skin.selection.copyWith(width: 16, height: 16)),
+          event: TableEvent(
+            onSelectionChanged: (_) {
+              if (++requests == 1) data.clearSelection();
+            },
+          ),
+        ),
+      ),
+    );
+    final row = control('选择行 1');
+    final all = control('选择所有可选行');
+    expect(find.byType(M2Checkbox<bool>), findsNWidgets(2));
+    await tester.tapAt(tester.getCenter(row), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(data.selectedRowKeys, isEmpty);
+    expect(tester.widget<Div>(row).semantics!.properties.checked, isFalse);
+    expect(mark(Icons.check), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(data.selectedRowKeys, {1});
+    expect(tester.getSize(mark(Icons.check).first), const Size.square(16));
+    tester.widget<Div>(all).semantics!.properties.onTap!();
+    await tester.pumpAndSettle();
+    expect(data.selectedRowKeys, isEmpty);
+    expect(requests, 3);
   });
 
   testWidgets('尾部排序标题不被图标遮挡，键盘切换三态，RTL 镜像显示列而不改业务顺序', (tester) async {
@@ -267,7 +314,7 @@ void main() {
         ),
       ),
     );
-    for (final action in [control('行详情 1'), control('选择行 1'), find.byType(M2IconButton)]) {
+    for (final action in [control('行详情 1'), control('选择行 1'), edit]) {
       await tester.tapAt(tester.getCenter(action));
       await tester.pumpAndSettle();
     }
