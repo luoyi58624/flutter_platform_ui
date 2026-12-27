@@ -15,6 +15,7 @@ export 'date_time_picker.dart' show WinDatePicker, WinTimePicker;
 export 'details.dart' show WinDetailsView, WinDetailsHeader;
 export 'draggable.dart' show WinDraggable;
 export 'expander.dart' show WinExpander;
+export 'flyout.dart' show WinFlyout, WinFlyoutBuilder, WinFlyoutState, WinTeachingTip;
 export 'group_box.dart' show WinGroupBox;
 export 'history_chart.dart' show WinHistoryChart;
 export 'hot_key_box.dart' show WinHotKeyBox;
