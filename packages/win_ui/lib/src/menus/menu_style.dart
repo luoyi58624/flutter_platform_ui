@@ -177,19 +177,23 @@ class _MenuSkin {
   );
 
   /// Win10 桌面 / 资源管理器的右键菜单：不画 Win32 图标轨道和蓝色勾选底板。
-  /// 图标列随桌面缩放，分隔线横跨图标列，悬停色延伸到描边内侧。
+  /// 外框内固定空出三个物理像素；其余按系统文件视图的绘制单位缩放。
+  /// 96 / 168 DPI 的命令高 23 / 39、标题起点 35 / 59、分隔线起点 11 / 17。
   MenuStyle _shellPanel() {
     final p = _pixel;
     double snap(double n) => (n * dpr).round() * p;
-    final inset = snap(3);
+    final frame = 3 * p;
+    final edge = snap(8);
     final icon = snap(16);
+    final inset = snap(3);
+    final rule = snap(7);
     return .new(
       style: .new(
         direction: rtl ? .rtl : .ltr,
         options: const .new(pixelSnap: true),
-        minWidth: inline ? 208 : _minimum,
-        padding: .symmetric(horizontal: p, vertical: inset),
-        bgColor: _tone(0xfff2f2f2, 0xff2b2b2b),
+        minWidth: inline ? 208 : null,
+        padding: .symmetric(horizontal: frame, vertical: frame + snap(2)),
+        bgColor: _tone(0xffeeeeee, 0xff2b2b2b),
         border: .all(borderWidth: p, borderColor: _tone(0xffa0a0a0, 0xff555555)),
         boxShadow: const [.new(color: .new(0x52000000), offset: .new(2, 2), blurRadius: 4)],
         color: _ink,
@@ -201,39 +205,53 @@ class _MenuSkin {
         userSelect: .none,
       ),
       itemStyle: .new(
-        minHeight: inline ? 32 : snap(22),
+        options: const .new(pixelSnap: true),
+        minHeight: inline ? 32 : icon + 2 * inset + p,
         alignment: AlignmentDirectional.centerStart,
-        padding: .symmetric(horizontal: snap(8) - p),
+        padding: EdgeInsetsDirectional.only(start: edge, end: snap(4)),
         onFocus: _highlight,
         onTap: _highlight,
         onDisabled: .new(color: _disabled, iconColor: _disabled),
       ),
       groupStyle: .new(
-        padding: EdgeInsetsDirectional.fromSTEB(snap(34) - p, 4, 8, 2),
+        padding: EdgeInsetsDirectional.fromSTEB(edge * 2 + icon, 4, edge, 2),
         color: _tone(0xff545454, 0xffc8c8c8),
         fontWeight: .w600,
       ),
       dividerStyle: .new(
         options: const .new(pixelSnap: true),
         height: p,
-        margin: .symmetric(vertical: inset, horizontal: snap(8) - p),
-        bgColor: _tone(0xffcccccc, 0xff505050),
+        margin: .fromLTRB(edge, inset, edge, rule - inset - p),
+        bgColor: _tone(0xff919191, 0xff505050),
       ),
       leadingPolicy: .always,
       leadingStyle: .new(width: icon, iconSize: icon, alignment: .center),
-      leadingGap: snap(10),
+      leadingGap: edge,
       trailingPolicy: .always,
-      trailingStyle: .new(
-        options: const .new(pixelSnap: true),
-        width: snap(12),
-        iconSize: snap(10),
-        alignment: .center,
+      trailingStyle: .new(options: const .new(pixelSnap: true), width: icon, iconSize: icon, alignment: .center),
+      trailingGap: snap(4),
+      // 即使没有快捷键，标题与展开箭头之间也有固定留白。窄屏由菜单布局优先收窄这列。
+      shortcutPolicy: .always,
+      // 外壳在整列宽度中计入描边，给 Skia 的小数字宽保留半个物理像素的舍入余量。
+      minShortcutWidth: 53 - 1.5 * p,
+      shortcutGap: snap(20),
+      selectedIcon: const Icon.svg(
+        '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" '
+        'd="M1 7.5 4.5 11 11 4"/></svg>',
+        matchTextDirection: true,
       ),
-      trailingGap: snap(8),
-      shortcutGap: snap(26),
-      selectedIcon: _check,
-      submenuIcon: _triangle,
-      submenuOffset: const .new(-2, 0),
+      submenuIcon: dpr < 1.5
+          ? const Icon.svg(
+              '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1" '
+              'd="M4.5 .1 11 6.5 4.5 13"/></svg>',
+              matchTextDirection: true,
+            )
+          : const Icon.svg(
+              '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width=".8" '
+              'd="M4.65 .7 11.15 7.2 4.65 13.7"/></svg>',
+              matchTextDirection: true,
+            ),
+      submenuOffset: .new(-2 * p, 0),
     );
   }
 

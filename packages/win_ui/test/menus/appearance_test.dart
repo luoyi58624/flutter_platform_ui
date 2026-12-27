@@ -331,11 +331,16 @@ void main() {
     }
   }
 
-  for (final dark in [false, true]) {
-    testWidgets('Win10 右键 ${dark ? '暗' : '亮'}色：无图标底板，分隔线穿过图标列，悬停铺到边框', (t) async {
+  // Win10 19044 文件视图的实际 WM_MEASUREITEM、WM_DRAWITEM 和菜单窗口边界。
+  for (final (dark, dpr, row, pad, indent, ruleHeight) in const [
+    (false, 1.0, 23, 5, 11, 7),
+    (false, 1.75, 39, 7, 17, 12),
+    (true, 1.0, 23, 5, 11, 7),
+  ]) {
+    testWidgets('Win10 右键 ${dark ? '暗' : '亮'}色 ${dpr}x：对齐外壳命令、分隔线及两侧悬停留白', (t) async {
       final key = GlobalKey();
-      t.view.devicePixelRatio = 1;
-      t.view.physicalSize = const Size(500, 320);
+      t.view.devicePixelRatio = dpr;
+      t.view.physicalSize = const Size(500, 320) * dpr;
       addTearDown(t.view.reset);
       await t.pumpWidget(
         RepaintBoundary(
@@ -363,39 +368,86 @@ void main() {
       await mouse.up();
       await t.pumpAndSettle();
       final panel = t.getRect(find.byType(core.Menu));
-      expect(panel, const Rect.fromLTWH(40, 40, 224, 79));
+      expect(panel.topLeft, const Offset(40, 40));
+      expect(panel.width, closeTo(224, .001));
+      expect(panel.height * dpr, closeTo(row * 3 + pad * 2 + ruleHeight, .001));
       final label = t.getRect(find.byWidgetPredicate((w) => w is core.Text && w.data == '显示图标'));
-      expect(label.left - panel.left, 34);
+      expect((label.left - panel.left) * dpr, closeTo(dpr == 1 ? 35 : 59, .001));
+      final start = (40 * dpr).round();
+      final end = (264 * dpr).round();
+      final top = start + pad;
+      final separator = top + row + (3 * dpr).round();
       final normal = await Pixels.read(t, key);
-      final fill = dark ? 0x2b2b2b : 0xf2f2f2;
+      final fill = dark ? 0x2b2b2b : 0xeeeeee;
       final edge = dark ? 0x555555 : 0xa0a0a0;
-      final rule = dark ? 0x505050 : 0xcccccc;
-      normal.check(40, 43, edge);
-      normal.check(41, 43, fill);
-      normal.check(45, 55, fill);
-      normal.check(47, 68, fill);
-      normal.check(48, 68, rule);
-      normal.check(255, 68, rule);
-      normal.check(256, 68, fill);
+      final rule = dark ? 0x505050 : 0x919191;
+      normal.check(start, top, edge);
+      normal.check(start + 1, top, fill);
+      normal.check(start + 5, top + 8, fill);
+      normal.check(start + indent - 1, separator, fill);
+      normal.check(start + indent, separator, rule);
+      normal.check(end - indent - 1, separator, rule);
+      normal.check(end - indent, separator, fill);
+      normal.check(start + indent, separator + 1, fill);
 
       await mouse.moveTo(label.center);
       await t.pumpAndSettle();
       final over = await Pixels.read(t, key);
       final hot = dark ? 0x414141 : 0xffffff;
-      over.check(40, 44, edge);
-      over.check(41, 44, hot);
-      over.check(262, 64, hot);
-      over.check(263, 64, edge);
-      over.check(44, 65, fill);
-      await mouse.moveTo(const Offset(90, 81));
+      over.check(start, top, edge);
+      over.check(start + 2, top, fill);
+      over.check(start + 3, top - 1, fill);
+      over.check(start + 3, top, hot);
+      over.check(end - 4, top + row - 1, hot);
+      over.check(end - 3, top + row - 1, fill);
+      over.check(end - 1, top, edge);
+      over.check(start + 4, top + row, fill);
+      final disabledLine = top + row + ruleHeight + row ~/ 2;
+      await mouse.moveTo(Offset(90, disabledLine / dpr));
       await t.pumpAndSettle();
       final disabled = await Pixels.read(t, key);
-      disabled.check(45, 81, fill);
+      disabled.check(start + 5, disabledLine, fill);
       await t.sendKeyEvent(.escape);
       await t.pumpAndSettle();
       expect(find.byType(core.Menu), findsNothing);
     }, variant: windows);
   }
+
+  testWidgets('右键面板的自然字宽落在小数像素时，悬停右边缘仍与面板边框保持整数列', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(500, 320);
+    addTearDown(t.view.reset);
+    final key = GlobalKey();
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: WinStage.build(
+          const WinContextMenu(
+            items: [
+              MenuItem(title: '打开(O)'),
+              MenuItem(title: '属性(R)'),
+            ],
+            style: .new(style: .new(width: 187.4)),
+            child: SizedBox.expand(),
+          ),
+          width: 500,
+        ),
+      ),
+    );
+    final mouse = await t.createGesture(kind: .mouse, buttons: kSecondaryMouseButton);
+    await mouse.addPointer(location: const .new(40, 40));
+    addTearDown(mouse.removePointer);
+    await mouse.down(const .new(40, 40));
+    await mouse.up();
+    await t.pumpAndSettle();
+    await mouse.moveTo(const .new(80, 54));
+    await t.pumpAndSettle();
+    final pixels = await Pixels.read(t, key);
+    pixels.check(223, 54, 0xffffff);
+    pixels.check(224, 54, 0xeeeeee);
+    pixels.check(225, 54, 0xeeeeee);
+    pixels.check(226, 54, 0xa0a0a0);
+  }, variant: windows);
 
   for (final (dpr, height) in const [(1.0, 19), (1.75, 33)]) {
     testWidgets('Win10 菜单栏 ${dpr}x：热区、展开框、底线和弹出锚点对齐原生物理像素', (t) async {

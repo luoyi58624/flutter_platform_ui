@@ -342,6 +342,25 @@ void main() {
     expect(model.selected.single.name, '由功能区创建');
   });
 
+  testWidgets('文件右键不显示剪贴板组合键文字，Ctrl+C 仍执行该行一次并关闭面板', (t) async {
+    await setup(t);
+    final doc = model.rows.firstWhere((e) => e.name == '待办事项.txt');
+    await d.click(file(doc), right: true);
+    final menu = openMenu();
+    expect(menu.style?.shortcutPolicy?.name, 'hidden');
+    expect(menu.getItems!().singleWhere((i) => i.title == '复制(C)').shortcut, Shortcut.copy);
+    expect(fs.clipboard, isEmpty);
+    var writes = 0;
+    fs.addListener(() {
+      if (fs.clipboard.isNotEmpty) writes++;
+    });
+    await d.press(.keyC, ctrl: true);
+    expect(fs.clipboard, [doc]);
+    expect(writes, 1);
+    expect(menu.popupKey!.currentState!.isOpen, isFalse);
+    expect(model.selected, [doc]);
+  });
+
   testWidgets('八种视图、深浅色、项目复选框与功能区各页在窗口缩放下均不溢出', (t) async {
     await setup(t);
     await d.click(d.key('ribbon-tab-view'));

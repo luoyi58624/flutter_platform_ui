@@ -498,6 +498,7 @@ class _DesktopGridState extends State<DesktopGrid> {
             children: [
               WinContextMenu(
                 popupKey: _menu,
+                style: ShellMenu.fileStyle(context),
                 getItems: _itemsForMenu,
                 child: Focus(
                   focusNode: session.desktopFocus,
