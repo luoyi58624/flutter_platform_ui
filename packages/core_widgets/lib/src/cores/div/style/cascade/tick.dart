@@ -2,7 +2,7 @@ import 'package:flutter/animation.dart' show Curve;
 
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
-import '../internal/benchmark_probe.dart';
+import '../../../../foundation/benchmark_probe.dart';
 import '../internal/bit_mask.dart';
 import '../animation/driver.dart';
 import '../animation/field_animation.dart';

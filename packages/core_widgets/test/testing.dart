@@ -2,7 +2,7 @@
 /// 此入口随内部实现变化，不由任何组件库转导。
 library;
 
-export 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart' show BenchmarkProbe;
+export 'package:core_widgets/src/foundation/benchmark_probe.dart' show BenchmarkProbe;
 export 'package:core_widgets/src/cores/div/style/state/state.dart' show DivState;
 export 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine, TextStyleAdapter;
 export 'package:core_widgets/src/cores/editable/document/edit_buffer.dart' show EditBuffer;

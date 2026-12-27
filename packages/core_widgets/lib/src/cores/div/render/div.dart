@@ -32,7 +32,7 @@ import '../style/cascade/spec.dart';
 import '../style/cascade/tick.dart';
 import '../style/damage.dart';
 import '../style/inheritance/inheritable_node.dart';
-import '../style/internal/benchmark_probe.dart';
+import '../../../foundation/benchmark_probe.dart';
 import '../style/internal/bit_mask.dart';
 import '../style/internal/content.dart';
 import '../style/internal/field_spec.dart';

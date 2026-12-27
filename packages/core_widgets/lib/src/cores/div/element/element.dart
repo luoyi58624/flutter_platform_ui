@@ -11,7 +11,7 @@ import '../semantics/frame.dart';
 import '../semantics/semantics.dart' show declaresSiblingBlocking;
 import '../style/cascade/spec.dart';
 import '../style/dependency_scope.dart';
-import '../style/internal/benchmark_probe.dart' show BenchmarkProbe;
+import '../../../foundation/benchmark_probe.dart' show BenchmarkProbe;
 import '../style/internal/content.dart';
 import '../style/state/state.dart';
 import '../../../styles/style/style.dart' show Style;

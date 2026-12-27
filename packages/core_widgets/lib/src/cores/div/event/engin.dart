@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../style/internal/benchmark_probe.dart';
+import '../../../foundation/benchmark_probe.dart';
 import '../../../foundation/focus/reason.dart';
 import 'browser_context_menu.dart' if (dart.library.js_interop) 'browser_context_menu_web.dart';
 import 'drag_pointer_lock.dart';

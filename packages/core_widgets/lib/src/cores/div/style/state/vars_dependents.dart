@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show internal;
 
 import '../../../../../flutter_widgets.dart' show Element, InheritedElement;
 import '../dependency_scope.dart';
-import '../internal/benchmark_probe.dart';
+import '../../../../foundation/benchmark_probe.dart';
 import 'build_dependency_phase.dart';
 import 'var_bucket.dart';
 

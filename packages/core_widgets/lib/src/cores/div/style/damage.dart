@@ -4,7 +4,7 @@ import 'internal/bit_mask.dart';
 import '../render/hit_bounds.dart';
 import 'inheritance/inheritable_node.dart';
 import 'inheritance/subtree_walker.dart';
-import 'internal/benchmark_probe.dart';
+import '../../../foundation/benchmark_probe.dart';
 import 'internal/field_spec.dart';
 
 /// damage 路由：cascade 后比较 committed vs target，按字段 damage 通道

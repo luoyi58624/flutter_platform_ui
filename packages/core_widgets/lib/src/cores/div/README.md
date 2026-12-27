@@ -843,7 +843,7 @@ renderDiv.content?.tryUpdatePayload(value) ?? false
 
 ## 10. 性能观测能力
 
-**源码：** `style/internal/benchmark_probe.dart`。
+**源码：** [BenchmarkProbe](../../foundation/benchmark_probe.dart)。
 
 当前共有 26 项计数，覆盖 cascade、Builder、布局、继承、各类按需实例化、焦点监听、事件路径及文本排版。核心探针的增量调用采用断言路径，适合在启用断言的测试环境中检查结构性不变量。
 

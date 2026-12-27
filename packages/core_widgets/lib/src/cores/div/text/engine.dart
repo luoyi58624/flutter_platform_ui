@@ -15,7 +15,7 @@ import '../div.dart' show Div;
 import '../element/content_binding.dart';
 import '../render/content_sizes.dart';
 import '../render/div.dart' show RenderDiv, RenderDivStateAccess;
-import '../style/internal/benchmark_probe.dart';
+import '../../../foundation/benchmark_probe.dart';
 import '../style/internal/bit_mask.dart';
 import '../style/internal/content.dart';
 import '../style/internal/field_spec.dart';
