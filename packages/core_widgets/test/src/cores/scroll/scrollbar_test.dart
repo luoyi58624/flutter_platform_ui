@@ -56,6 +56,30 @@ void main() {
     expect(bar.radius, const Radius.circular(4));
   });
 
+  testWidgets('可选的轨道悬停色与滑块悬停色相互独立，离开回到常态', (tester) async {
+    const bar = Scrollbar(
+      alwaysVisible: true,
+      thumbColor: .new(0xffcdcdcd),
+      trackHoverThumbColor: .new(0xffc0c0c0),
+      hoverColor: .new(0xffa6a6a6),
+    );
+    await mount(tester, Scroll.single(scrollbar: bar, child: const SizedBox(height: 2000)));
+    final slider = painter(tester);
+    final edge = tester.getTopRight(bars);
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(bars));
+    for (final (dx, dy, color) in [
+      (-3.0, 115.0, bar.trackHoverThumbColor),
+      (-3.0, 10.0, bar.hoverColor),
+      (-100.0, 8.0, bar.thumbColor),
+    ]) {
+      await mouse.moveTo(edge + Offset(dx, dy));
+      await tester.pump();
+      expect(slider.color, color);
+    }
+  });
+
   testWidgets('横移至最右侧后双轴内容收窄，轨道同步失效且偏移回正', (tester) async {
     final x = ScrollController();
     addTearDown(x.dispose);

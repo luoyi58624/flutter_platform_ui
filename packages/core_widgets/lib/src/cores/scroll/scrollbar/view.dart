@@ -126,10 +126,14 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
           ? _dragColor
           : _thumbHovered
           ? _hoverColor
+          : _hovered
+          ? _config.trackHoverThumbColor ?? _normalColor
           : _normalColor;
   }
 
-  /// 悬停轨道可唤出滑块；直接定位模式只在指针进入滑块后高亮。
+  /// 悬停轨道可唤出滑块；直接定位模式或独立轨道配色仅在进入滑块后高亮。
+  bool get _hoverTogether => _config.trackTap != .jump && _config.trackHoverThumbColor == null;
+
   void _hover(bool value, {bool thumb = false}) {
     if (value == _hovered && thumb == _thumbHovered) return;
     _hovered = value;
@@ -156,7 +160,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     final point = event.localPosition;
     final kind = event.pointerEvent.kind;
     final over = _painter.hitTestInteractive(point, kind, forHover: true);
-    _hover(over, thumb: over && (_config.trackTap != .jump || _painter.hitTestOnlyThumbInteractive(point, kind)));
+    _hover(over, thumb: over && (_hoverTogether || _painter.hitTestOnlyThumbInteractive(point, kind)));
   }
 
   void _onDown(PointerEventDetails event) {
@@ -195,7 +199,10 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     if (event.pointer != _drag?.pointer) return;
     // 按住期间没有 Hover 事件，拖出轨道但仍停在视口内时也要恢复常态。
     final over = event is PointerUpEvent && event.kind == .mouse && _painter.hitTest(event.localPosition);
-    _hover(over, thumb: over && (_config.trackTap != .jump || _thumbHovered));
+    _hover(
+      over,
+      thumb: over && (_hoverTogether || _painter.hitTestOnlyThumbInteractive(event.localPosition, event.kind)),
+    );
     _drag?.finish();
   }
 

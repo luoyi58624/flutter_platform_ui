@@ -41,6 +41,7 @@ class Scrollbar {
     this.trackTap = ScrollbarTrackTap.page,
     this.thumbColor,
     this.hoverColor,
+    this.trackHoverThumbColor,
     this.dragColor,
     this.trackColor,
     this.thickness = 6,
@@ -73,6 +74,10 @@ class Scrollbar {
 
   /// 悬停颜色，未指定时沿用显式指定的 [thumbColor]。
   final Color? hoverColor;
+
+  /// 鼠标在轨道空白处但未进入滑块时的滑块颜色。未指定时沿用原有轨道激活策略。
+  /// 不改变拖动、翻页或点击定位的命中范围。
+  final Color? trackHoverThumbColor;
 
   /// 拖动颜色，优先于悬停颜色。
   final Color? dragColor;
