@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:core_widgets/cores.dart';
+import 'package:flutter/widgets.dart' show CustomScrollView;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,9 +72,9 @@ void main() {
           height: 400,
           child: DocsSelection(
             controller: selectionController,
-            child: Scroll.sliver(
+            child: CustomScrollView(
               controller: scrollController,
-              physics: ClampingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               slivers: [_listItems(rows)],
             ),
           ),

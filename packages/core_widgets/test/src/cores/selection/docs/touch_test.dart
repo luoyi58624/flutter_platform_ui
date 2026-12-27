@@ -237,7 +237,7 @@ void main() {
   testWidgets('句柄拖到视口边缘触发自动滚动；端点滚出视口时句柄隐藏，回来后恢复', (tester) async {
     final probe = SelectionProbeControls();
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     Finder row(int i, {bool skipOffstage = true}) => find.byKey(ValueKey('row-$i'), skipOffstage: skipOffstage);

@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:core_widgets/cores.dart' show ScrollDriver;
 import 'package:core_widgets/style.dart' as core show Style;
 import 'package:flutter/widgets.dart';
 
@@ -77,7 +78,7 @@ class const WinTaskbar({
   final bool compact = false,
   final bool dark = true,
   final Color? color,
-  final ScrollController? controller,
+  final ScrollDriver? controller,
 }) extends StatelessWidget {
   Widget _items(Color ink, double extent) {
     final vertical = edge.vertical;

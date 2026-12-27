@@ -115,7 +115,7 @@ void main() {
   });
 
   testWidgets('反向列表以视觉顶部为准，取消滚动样式后恢复基础样式', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     final body = Scroll(reverse: true, controller: controller, children: const [SizedBox(height: 1800)]);
     const normal = Style(bgColor: Color(0xffffffff));

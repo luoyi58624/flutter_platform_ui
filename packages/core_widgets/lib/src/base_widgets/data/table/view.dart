@@ -63,8 +63,8 @@ typedef _GroupSpan = ({int start, int end, TableColumn? column});
 
 class _TableViewState extends State<Table> {
   final _TableGrid _grid = _TableGrid();
-  final ScrollController _vertical = ScrollController();
-  final ScrollController _horizontal = ScrollController();
+  final ScrollDriver _vertical = .new();
+  final ScrollDriver _horizontal = .new();
 
   // ── 列：显示顺序为左固定、中间、右固定 ──
   List<_TableColumnPlan>? _plansSource;

@@ -4,7 +4,7 @@ enum ScrollDeltaSource {
   /// 触摸拖拽（含 stylus / touch），每个 dragUpdate 事件一次进链。
   touchDrag,
 
-  /// 滚轮 / 触控板：smooth 动画每帧真实应用到 position 的像素量。
+  /// 滚轮 / 触控板：按偏移增大的方向计，在平滑动画开始前分配位移。
   pointerScroll,
 
   /// 手势结束的惯性 ballistic，每帧到达 position 前先过链。

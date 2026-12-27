@@ -2,4 +2,4 @@
 library;
 
 export 'src/widgets/model_value.dart' show ModelValue, ModelValueMixin, ModelValueType;
-export 'src/widgets/page_view.dart' show PageView;
+export 'src/widgets/page_view.dart' show PageView, PageDriver;

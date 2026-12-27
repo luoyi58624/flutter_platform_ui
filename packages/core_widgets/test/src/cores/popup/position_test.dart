@@ -165,7 +165,7 @@ void main() {
     for (final placement in PopupPlacement.values) {
       tester.view.physicalSize = const Size(800, 600);
       final popup = GlobalKey<PopupState>();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       await tester.pumpWidget(
         ElTestApp(
           home: LayoutBuilder(

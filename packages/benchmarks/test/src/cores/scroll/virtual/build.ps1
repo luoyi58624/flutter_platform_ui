@@ -12,11 +12,10 @@ $Work = (New-Item -ItemType Directory -Path $Work).FullName
 $env:TEMP = $env:TMP = $Work
 $base = Join-Path $Work 'base'
 $target = 'packages/benchmarks/test/src/cores/scroll/virtual'
-git -C $repo archive --format=zip --output="$Work/source.zip" $rev pubspec.lock docs/windows packages/core_widgets/lib packages/core_widgets/pubspec.yaml packages/benchmarks/pubspec.yaml
+git -C $repo archive --format=zip --output="$Work/source.zip" $rev pubspec.lock docs/windows packages/core_widgets/lib packages/core_widgets/pubspec.yaml packages/benchmarks/pubspec.yaml "$target/profile.dart" "$target/fixture.dart" packages/benchmarks/test/src/cores/div/first_mount/mount_desktop.h
 if ($LASTEXITCODE) { throw '导出失败' }
 [IO.Compression.ZipFile]::ExtractToDirectory("$Work/source.zip", $base)
-$null = New-Item -ItemType Directory -Path "$Work/raw","$base/docs/lib","$base/$target"
-Copy-Item -LiteralPath "$PSScriptRoot/profile.dart","$PSScriptRoot/fixture.dart" -Destination "$base/$target"
+$null = New-Item -ItemType Directory -Path "$Work/raw","$base/docs/lib"
 @'
 name: scroll_baseline
 publish_to: none
@@ -32,11 +31,17 @@ dependencies:
   flutter: {sdk: flutter}
   core_widgets: {path: ../packages/core_widgets}
 '@ | Set-Content -LiteralPath "$base/docs/pubspec.yaml"
+Copy-Item -LiteralPath "$base/packages/benchmarks/test/src/cores/div/first_mount/mount_desktop.h" -Destination "$base/docs/windows/runner"
 foreach ($name in 'main.cpp','flutter_window.cpp') {
     $file = "$base/docs/windows/runner/$name"
     $src = [IO.File]::ReadAllText($file)
     $edit = $src.Replace('this->Show();','').Replace('1280, 720','800, 800')
     if ($src -eq $edit) { throw "请检查隔离副本的窗口设置：$file" }
+    if ($name -eq 'main.cpp') {
+        $marker = 'int show_command) {'
+        if (!$edit.Contains($marker)) { throw '未找到 Windows 入口' }
+        $edit = '#include "mount_desktop.h"' + [Environment]::NewLine + $edit.Replace($marker, $marker + ' if (!IsMountDesktop()) return 42;')
+    }
     [IO.File]::WriteAllText($file, $edit)
 }
 Push-Location -LiteralPath "$base/docs"

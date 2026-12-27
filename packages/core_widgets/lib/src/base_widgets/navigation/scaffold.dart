@@ -81,6 +81,20 @@ class ScaffoldState extends State<Scaffold> {
   Size? get footerSize => _footerSize;
 
   _OverlayFooters? _footers;
+  final _under = ValueNotifier(false);
+
+  /// 正文是否已从视觉顶部滚开，供顶栏切换样式。
+  ValueListenable<bool> get scrolledUnder => _under;
+
+  void _observe(ScrollHostPosition p) {
+    if (p.axis == .vertical) _under.value = p.reversed ? p.extentAfter > 0 : p.extentBefore > 0;
+  }
+
+  @override
+  void dispose() {
+    _under.dispose();
+    super.dispose();
+  }
 
   void _attachFooter(_OverlayFooters? next) {
     if (identical(next, _footers)) return;
@@ -114,7 +128,9 @@ class ScaffoldState extends State<Scaffold> {
       child: Div(
         style: widget.style,
         // 顶栏与正文是兄弟节点，通过共同的观察器传递滚动通知。
-        child: ScrollNotificationObserver(
+        child: ScrollObserver(
+          onScroll: _observe,
+          onDimensions: _observe,
           child: CustomMultiChildLayout(
             delegate: _PageLayout(
               this,

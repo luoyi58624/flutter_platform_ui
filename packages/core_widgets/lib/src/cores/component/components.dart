@@ -27,7 +27,7 @@ class Components {
 
   /// 列表未指定滚动条时，按当前滚动行为的平台选择默认滚动条。
   ScrollbarBuilder? get scrollbarBuilder => (context) {
-    // 此时本层 Scrollable 尚未构建，向上查找会拿到外层列表的行为。
+    // 此时本层滚动视口尚未构建，向上查找会拿到外层列表的行为。
     final host = context.widget;
     final behavior = (host is Scroll ? host.scrollBehavior : null) ?? ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
@@ -39,7 +39,7 @@ class Components {
 
   /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
   RefresherBuilder? get refresherBuilder => (context) {
-    final behavior = Scrollable.maybeOf(context)?.widget.scrollBehavior ?? ScrollConfiguration.of(context);
+    final behavior = ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
       .android || .fuchsia => const AndroidRefresher(),
       _ => const IosRefresher(),

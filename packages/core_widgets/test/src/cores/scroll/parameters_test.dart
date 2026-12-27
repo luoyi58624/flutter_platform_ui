@@ -1,28 +1,57 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport;
-import 'package:core_widgets/style.dart';
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport, VirtualViewport;
+import 'package:core_widgets/src/cores/scroll/position.dart' show ScrollHost;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../div/support/el_finders.dart' show ElTextFinders;
 
-Widget _host(Widget child) => Directionality(textDirection: TextDirection.ltr, child: child);
+Widget _host(Widget child) => Directionality(textDirection: .ltr, child: child);
 
 void main() {
   testWidgets('默认按需滚动，显式 primary 时短列表也接受拖动', (tester) async {
     Future<bool> accepts(Scroll view) async {
       await tester.pumpWidget(_host(view));
-      final position = tester.state<ScrollableState>(find.byType(Scrollable)).position;
-      return position.physics.shouldAcceptUserOffset(position);
+      return tester.widget<ScrollScope>(find.byType(ScrollScope)).main.acceptsInput;
     }
 
-    const short = [Div(style: Style(height: 40))];
-    expect(await accepts(Scroll(children: short)), isFalse);
-    expect(await accepts(Scroll(primary: true, children: short)), isTrue);
-    expect(await accepts(Scroll(children: const [Div(style: Style(height: 1200))])), isTrue);
+    const short = [Div(style: .new(height: 40))];
+    expect(await accepts(.new(children: short)), isFalse);
+    expect(await accepts(.new(primary: true, children: short)), isTrue);
+    expect(await accepts(.new(children: const [Div(style: .new(height: 1200))])), isTrue);
+  });
+
+  testWidgets('主滚动区从键盘获得焦点后响应箭头、翻页和首尾键，停用后不再接管', (tester) async {
+    final driver = ScrollDriver();
+    addTearDown(driver.dispose);
+    Future<void> show(bool primary) => tester.pumpWidget(
+      _host(Scroll(primary: primary, controller: driver, physics: .clamp, children: const [SizedBox(height: 1800)])),
+    );
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    await show(true);
+    final host = find.descendant(of: find.byType(ScrollScope), matching: find.byType(Div)).first;
+    tester.widget<Div>(host).focusNode!.requestFocus();
+    await tester.pump();
+    await press(.arrowDown);
+    expect(driver.offset, 50);
+    await press(.arrowRight);
+    expect(driver.offset, 50);
+    await press(.pageDown);
+    expect(driver.offset, 560);
+    await press(.end);
+    expect(driver.offset, 1200);
+    await press(.home);
+    expect(driver.offset, 0);
+    await show(false);
+    expect(tester.widget<Div>(host).focusNode, isNull);
+    await press(.arrowDown);
+    expect(driver.offset, 0);
   });
 
   testWidgets('默认 children 直接用盒布局，保留重绘边界、语义索引和间距', (tester) async {
@@ -31,13 +60,13 @@ void main() {
         Scroll(
           spacing: 8,
           children: [
-            Div(style: Style(height: 20), child: Text('a')),
-            Div(style: Style(height: 20), child: Text('b')),
+            Div(style: .new(height: 20), child: Text('a')),
+            Div(style: .new(height: 20), child: Text('b')),
           ],
         ),
       ),
     );
-    expect(find.byWidgetPredicate((widget) => widget is SliverList || widget is Viewport), findsNothing);
+    expect(find.byWidgetPredicate((widget) => widget is VirtualList || widget is Viewport), findsNothing);
     final items = tester.widgetList<IndexedSemantics>(find.byType(IndexedSemantics));
     expect(items.map((item) => item.index), [0, 1]);
     expect(items.map((item) => item.child), everyElement(isA<RepaintBoundary>()));
@@ -50,94 +79,86 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final controller = ScrollController();
+      final controller = ScrollDriver();
       addTearDown(controller.dispose);
       Future<int> mount(ScrollCacheExtent? cache, {bool omitted = false}) async {
         var builds = 0;
-        final sliver = SliverList.builder(
+        final sliver = VirtualList.builder(
           itemCount: 1000,
           itemBuilder: (_, i) {
             builds++;
-            return Div(style: Style(height: 50));
+            return Div(style: .new(height: 50));
           },
         );
-        await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
+        await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
         await tester.pumpWidget(
           _host(
             omitted
-                ? Scroll.sliver(controller: controller, shrinkWrap: shrinkWrap, slivers: [sliver])
-                : Scroll.sliver(
+                ? Scroll.virtual(controller: controller, shrinkWrap: shrinkWrap, segments: [sliver])
+                : Scroll.virtual(
                     controller: controller,
                     shrinkWrap: shrinkWrap,
                     scrollCacheExtent: cache,
-                    slivers: [sliver],
+                    segments: [sliver],
                   ),
           ),
         );
-        final viewport = tester.renderObject<RenderViewportBase>(
-          find.byWidgetPredicate((w) => shrinkWrap ? w is ShrinkWrappingViewport : w is Viewport),
-        );
-        expect(viewport.scrollCacheExtent.value, omitted ? 250 : cache!.value);
+        final viewport = tester.widget<VirtualViewport>(find.byType(VirtualViewport));
+        expect(viewport.scrollCacheExtent!.value, omitted ? 250 : cache!.value);
         expect(tester.takeException(), isNull);
         return builds;
       }
 
-      final visible = await mount(ScrollCacheExtent.pixels(0));
+      final visible = await mount(.pixels(0));
       final cached = await mount(null, omitted: true);
-      final viewportCache = await mount(ScrollCacheExtent.viewport(1));
+      final viewportCache = await mount(.viewport(1));
       expect(visible, 5);
       expect(cached, 10);
       expect(viewportCache, 10);
     });
   }
 
-  testWidgets('primary 继承控制器，标准输入与恢复参数抵达 Scrollable', (tester) async {
-    final controller = ScrollController();
+  testWidgets('独立控制器、设备过滤、恢复参数和命中策略抵达自有滚动宿主', (tester) async {
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
-    final behavior = ScrollBehavior().copyWith(dragDevices: {PointerDeviceKind.stylus});
+    final behavior = ScrollBehavior().copyWith(dragDevices: {.stylus});
     await tester.pumpWidget(
       _host(
-        PrimaryScrollController(
+        Scroll(
           controller: controller,
-          child: Scroll(
-            primary: true,
-            scrollBehavior: behavior,
-            dragStartBehavior: DragStartBehavior.down,
-            restorationId: 'scroll-position',
-            semanticChildCount: 2,
-            hitTestBehavior: HitTestBehavior.translucent,
-            children: [
-              Div(style: Style(height: 900)),
-              Div(style: Style(height: 900)),
-            ],
-          ),
+          scrollBehavior: behavior,
+          dragStartBehavior: .down,
+          restorationId: 'scroll-position',
+          semanticChildCount: 2,
+          hitTestBehavior: .translucent,
+          children: [
+            Div(style: .new(height: 900)),
+            Div(style: .new(height: 900)),
+          ],
         ),
       ),
     );
-    final scrollable = tester.widget<Scrollable>(find.byType(Scrollable));
-    expect(controller.hasClients, isTrue);
+    expect(find.byType(Scrollable), findsNothing);
+    final scrollable = tester.widget<ScrollHost>(find.byType(ScrollHost));
+    expect(controller.attached, isTrue);
     final host = tester.widget<Div>(find.byWidgetPredicate((w) => w is Div && w.event?.onVerticalDragStart != null));
     final viewport = tester.renderObject<ScrollViewport>(find.byType(MultiScrollViewport));
     expect(host.event!.config!.dragDevices, behavior.dragDevices);
     expect(viewport.effectiveContentDragDevices, behavior.dragDevices);
-    expect(scrollable.scrollBehavior!.dragDevices, isEmpty, reason: 'SDK 保留滚动语义，但不再处理物理拖动');
-    expect(
-      scrollable.scrollBehavior!.getPlatform(tester.element(find.byType(Scrollable))),
-      behavior.getPlatform(tester.element(find.byType(Scrollable))),
-    );
-    expect(scrollable.dragStartBehavior, DragStartBehavior.down);
+    expect(scrollable.behavior, behavior);
+    expect(scrollable.dragStart, DragStartBehavior.down);
     expect(scrollable.restorationId, 'scroll-position');
     expect(scrollable.semanticChildCount, 2);
-    expect(scrollable.hitTestBehavior, HitTestBehavior.translucent);
+    expect(scrollable.hitTest, HitTestBehavior.translucent);
     controller.jumpTo(100);
     await tester.pump();
-    expect(Scrollable.of(tester.element(find.byType(IndexedSemantics).first)).position.pixels, 100);
+    expect(ScrollScope.maybeOf(tester.element(find.byType(IndexedSemantics).first))!.pixels, 100);
 
     // 不在设备表里的触摸不滚动；触控笔只经过事件引擎，.down 的起手位移恰好计入一次。
-    final point = tester.getCenter(find.byType(Scrollable));
+    final point = tester.getCenter(find.byType(Scroll));
     for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.stylus]) {
       final drag = await tester.startGesture(point, kind: kind);
-      await drag.moveBy(const Offset(0, -40));
+      await drag.moveBy(const .new(0, -40));
       await drag.up();
       await tester.pump();
       expect(controller.offset, kind == .touch ? 100 : 140);
@@ -148,27 +169,25 @@ void main() {
     final center = ValueKey('center');
     await tester.pumpWidget(
       _host(
-        Scroll.sliver(
+        Scroll.virtual(
           center: center,
           anchor: .5,
-          paintOrder: SliverPaintOrder.lastIsTop,
-          slivers: [
-            SliverToBoxAdapter(child: Div(style: Style(height: 100))),
-            SliverToBoxAdapter(
+          paintOrder: .lastIsTop,
+          segments: [
+            SizedBox(child: Div(style: .new(height: 100))),
+            SizedBox(
               key: center,
-              child: Div(style: Style(height: 100)),
+              child: Div(style: .new(height: 100)),
             ),
           ],
         ),
       ),
     );
-    final viewport = tester.widget<Viewport>(find.byWidgetPredicate((w) => w is Viewport));
-    expect(viewport.center, center);
+    final viewport = tester.widget<VirtualViewport>(find.byType(VirtualViewport));
+    expect(viewport.centerIndex, 1);
     expect(viewport.anchor, .5);
-    expect(viewport.paintOrder, SliverPaintOrder.lastIsTop);
-    final render = tester.renderObject<RenderViewport>(find.byWidgetPredicate((w) => w is Viewport));
-    expect(render.anchor, .5);
-    expect(render.paintOrder, SliverPaintOrder.lastIsTop);
+    expect(viewport.paintOrder, VirtualPaintOrder.lastIsTop);
+    expect(tester.getTopLeft(find.byKey(center)).dy, tester.getCenter(find.byType(VirtualViewport)).dy);
   });
 
   for (final behavior in HitTestBehavior.values) {
@@ -180,9 +199,9 @@ void main() {
             children: [
               Positioned.fill(
                 child: Div(
-                  event: Event(onTap: (_) => taps++),
+                  event: .new(onTap: (_) => taps++),
                   child: Div(
-                    style: Style(width: '100%', height: '100%'),
+                    style: .new(width: '100%', height: '100%'),
                   ),
                 ),
               ),
@@ -193,8 +212,8 @@ void main() {
           ),
         ),
       );
-      await tester.tapAt(Offset(100, 100));
-      expect(taps, behavior == HitTestBehavior.opaque ? 0 : 1);
+      await tester.tapAt(.new(100, 100));
+      expect(taps, behavior == .opaque ? 0 : 1);
     });
   }
 }

@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' as core show Div;
+import 'package:core_widgets/cores.dart' as core show Div, Scroll, VirtualList, ScrollDriver;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,16 +81,14 @@ void main() {
   });
 
   testWidgets('滚动框不创建多余的滚动位置，长按连发、换向、轨道翻页与取消', (t) async {
-    final controller = ScrollController();
+    final controller = core.ScrollDriver();
     addTearDown(controller.dispose);
     Widget frame(bool reverse, {int count = 60}) => stage(
       WinScrollFrame(
-        child: ListView.builder(
+        child: core.Scroll.virtual(
           reverse: reverse,
           controller: controller,
-          itemExtent: 24,
-          itemCount: count,
-          itemBuilder: (_, i) => Text('行$i'),
+          segments: [core.VirtualList.builder(itemExtent: 24, itemCount: count, itemBuilder: (_, i) => Text('行$i'))],
         ),
       ),
     );
@@ -145,7 +143,7 @@ void main() {
     await t.pumpWidget(
       stage(
         WinScrollFrame(
-          child: ListView(
+          child: core.Scroll(
             children: [
               SizedBox(height: 120, child: ListView.builder(itemCount: 100, itemBuilder: (_, i) => Text('内层$i'))),
             ],

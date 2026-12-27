@@ -48,7 +48,7 @@ class _TaskState extends State<TasksApp> {
 
   final _popup = GlobalKey<PopupState>();
   final _gridKey = GlobalKey<_GridState>();
-  final _compactScroll = ScrollController();
+  final _compactScroll = ScrollDriver();
   Object? _quickSelected;
   final _root = FocusNode(debugLabel: '任务管理器');
   final _views = {for (final p in TaskPage.values) p: _PageState()};

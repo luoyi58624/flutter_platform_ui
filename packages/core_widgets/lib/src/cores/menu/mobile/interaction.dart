@@ -4,7 +4,7 @@ part of '../menu.dart';
 class _MobileMenu extends _MenuInteraction {
   _MobileMenu(super.menu);
 
-  final _scroll = ScrollController(keepScrollOffset: false);
+  final _scroll = ScrollDriver(keepOffset: false);
   final _rowKeys = <int, GlobalKey>{};
   _MobileFlight? _flight;
 
@@ -190,12 +190,12 @@ class _MobileMenu extends _MenuInteraction {
 /// 触屏列表的滚动位置指示条。内容无需滚动时不绘制。
 class _Thumb extends CustomPainter {
   _Thumb(this.scroll, this.dark, this.rtl) : super(repaint: scroll);
-  final ScrollController scroll;
+  final ScrollDriver scroll;
   final bool dark, rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (scroll.positions.length != 1 || !scroll.position.hasContentDimensions) return;
+    if (scroll.positions.length != 1 || !scroll.position.hasDimensions) return;
     final max = scroll.position.maxScrollExtent;
     if (max <= 0) return;
     final h = size.height * size.height / (size.height + max);

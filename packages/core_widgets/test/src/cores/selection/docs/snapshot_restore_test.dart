@@ -16,7 +16,7 @@ void main() {
     const selected = 'A👩🏽‍💻e\u0301';
     const first = '${selected}Z';
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     final inset = ValueNotifier(0.0);
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);

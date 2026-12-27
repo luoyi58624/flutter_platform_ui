@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Dialog, InputState;
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
@@ -368,7 +368,7 @@ class _WinDialogState extends State<WinDialog> {
                   ),
                   Flexible(
                     child: widget.scrollable
-                        ? SingleChildScrollView(padding: widget.padding, child: widget.child)
+                        ? Scroll.single(padding: widget.padding, child: widget.child)
                         : Padding(padding: widget.padding, child: widget.child),
                   ),
                   if (widget.actions.isNotEmpty)

@@ -11,7 +11,7 @@ void main() {
   for (final virtual in [false, true]) {
     testWidgets('${virtual ? '虚拟' : '常驻'}文档：按下滑块、来回拖动和点击轨道均保留跨段选区', (tester) async {
       final selection = SelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
       final clipboard = mockClipboard(tester);
@@ -26,10 +26,10 @@ void main() {
               child: DocsSelection(
                 controller: selection,
                 child: virtual
-                    ? Scroll.sliver(
+                    ? Scroll.virtual(
                         controller: scroll,
                         scrollCacheExtent: .pixels(0),
-                        slivers: [SliverList.builder(itemCount: 60, itemBuilder: (_, i) => paragraph(i))],
+                        segments: [VirtualList.builder(itemCount: 60, itemBuilder: (_, i) => paragraph(i))],
                       )
                     : Scroll(controller: scroll, children: List.generate(60, paragraph)),
               ),

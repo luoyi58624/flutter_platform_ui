@@ -7,6 +7,7 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderIndexedStack, RenderOffstage, RenderSliverFillViewport, RenderViewportBase;
+import 'package:core_widgets/widgets.dart' show PageView;
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 

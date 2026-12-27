@@ -20,7 +20,7 @@ class DesktopTaskView extends StatefulWidget {
 class _TaskViewState extends State<DesktopTaskView> {
   final _focus = FocusNode(debugLabel: '任务视图');
   final _scroll = ScrollController();
-  final _strip = ScrollController();
+  final _strip = ScrollDriver();
   final _anchors = <WinWorkspace, GlobalKey>{};
   Timer? _hover;
   late DesktopSession session;
@@ -52,7 +52,7 @@ class _TaskViewState extends State<DesktopTaskView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final anchor = _anchors[desktop]?.currentContext;
-      if (anchor != null) Scrollable.ensureVisible(anchor, alignment: .45);
+      if (anchor != null) ScrollScope.reveal(anchor, alignment: .45);
     });
   }
 

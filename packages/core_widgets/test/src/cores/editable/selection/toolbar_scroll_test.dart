@@ -25,7 +25,7 @@ Future<void> _showToolbar(WidgetTester tester) async {
 Future<void> _expectToolbarHidesDuringScroll(
   WidgetTester tester, {
   required EditorProbe editor,
-  required ScrollController scroll,
+  required ScrollDriver scroll,
   required Offset delta,
 }) async {
   final toolbar = find.byKey(_toolbarKey);
@@ -64,8 +64,8 @@ void main() {
         final direction = axis == Axis.vertical ? '纵向' : '横向';
         testWidgets('编辑器$direction滚动时隐藏工具条，停止后恢复且保留选区', (tester) async {
           _usePlatform(platform);
-          final vertical = ScrollController();
-          final horizontal = ScrollController();
+          final vertical = ScrollDriver();
+          final horizontal = ScrollDriver();
           final editor = EditorProbe(
             text: List.generate(40, (index) => 'alpha bravo charlie delta echo foxtrot golf hotel $index').join('\n'),
             scrollController: vertical,
@@ -103,8 +103,8 @@ void main() {
 
       testWidgets('祖先视口滚动时仍隐藏编辑器工具条并在停止后恢复', (tester) async {
         _usePlatform(platform);
-        final outer = ScrollController();
-        final inner = ScrollController();
+        final outer = ScrollDriver();
+        final inner = ScrollDriver();
         final editor = EditorProbe(
           text: List.generate(6, (index) => 'alpha bravo $index').join('\n'),
           scrollController: inner,

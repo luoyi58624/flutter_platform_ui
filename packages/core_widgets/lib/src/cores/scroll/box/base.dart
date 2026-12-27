@@ -13,17 +13,10 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
   });
 
   final AxisDirection axisDirection;
-  final ViewportOffset offset;
+  final ScrollHostPosition offset;
   final Clip clipBehavior;
   final Set<PointerDeviceKind> dragDevices;
   final HitTestBehavior hitTestBehavior;
-
-  @override
-  MultiChildRenderObjectElement createElement() => _BoxViewportElement(this);
-}
-
-class _BoxViewportElement extends MultiChildRenderObjectElement with NotifiableElementMixin, ViewportElementMixin {
-  _BoxViewportElement(_BoxViewport super.widget);
 }
 
 class _ItemData extends ContainerBoxParentData<RenderBox> {
@@ -33,7 +26,7 @@ class _ItemData extends ContainerBoxParentData<RenderBox> {
 /// 共用滚动范围、刷新间隙、裁剪和定位。具体视口只负责正文的测量和访问。
 abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
     with ContainerRenderObjectMixin<RenderBox, _ItemData>, _ScrollViewportMixin
-    implements RenderAbstractViewport, RefreshViewport {
+    implements RefreshViewport {
   _RenderBoxViewport(this._view) {
     update(_view);
   }
@@ -45,11 +38,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   BoxConstraints? _measuredConstraints;
 
   @override
-  ViewportOffset get offset => _view.offset;
-  @override
-  AxisDirection get axisDirection => _view.axisDirection;
-  @override
-  Axis get axis => axisDirectionToAxis(axisDirection);
+  ScrollHostPosition get offset => _view.offset;
   @override
   bool get isRepaintBoundary => true;
 
@@ -57,7 +46,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
     final previous = _view;
     _view = view;
     dragDevices = view.dragDevices;
-    acceptsEmptyHit = view.hitTestBehavior == HitTestBehavior.opaque;
+    acceptsEmptyHit = view.hitTestBehavior == .opaque;
     if (!identical(previous.offset, offset)) _offsetChanged(previous.offset);
     if (!identical(previous.offset, offset) || previous.axisDirection != axisDirection) {
       markNeedsLayout();
@@ -77,11 +66,13 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   void _onScroll() {
     markNeedsPaint();
     markNeedsSemanticsUpdate();
+    // 视口本身可能是尺寸边界。其几何不变时也要刷新窗口内子节点的相对坐标。
+    if (owner?.semanticsOwner != null && hasSize) _visitBody((child) => child.markNeedsSemanticsUpdate());
     super._onScroll();
   }
 
   RenderBoxRefresh? get _refresh => lastChild is RenderBoxRefresh ? lastChild as RenderBoxRefresh : null;
-  bool get _vertical => axis == Axis.vertical;
+  bool get _vertical => axis == .vertical;
   double _main(Size size) => _vertical ? size.height : size.width;
   double get _extent => _main(size);
   double get _start => offset.pixels - _gap;
@@ -112,25 +103,19 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
       final refresh = _refresh;
       refresh?.layout(BoxConstraints.tight(size));
       final gap = refresh?.gap ?? 0;
-      if (gap != _gap && offset.hasPixels && offset.pixels > precisionErrorTolerance) {
+      if (gap != _gap && offset.pixels > precisionErrorTolerance) {
         // 在正文中途触发或结束刷新，抵消视口外间隙的变化。
         offset.correctBy(math.max(-offset.pixels, gap - _gap));
       }
       _gap = gap;
-      offset.applyViewportDimension(_extent);
       final max = math.max(0.0, _contentExtent + gap - _extent);
-      // 首次定位或正文缩短时，同帧把已失效的偏移收回，正常的越界回弹仍由物理处理。
-      if (!position.hasContentDimensions || max < position.maxScrollExtent) {
-        if (offset.pixels > max) offset.correctBy(max - offset.pixels);
-      }
-      // 位置被物理修正时再提交一次尺寸，不需要重新测量常驻子项。
-      if (!offset.applyContentDimensions(0, max)) offset.applyContentDimensions(0, max);
+      offset.applyDimensions(viewport: _extent, max: max);
       if (!_syncSelection()) break;
       _measuredConstraints = null;
     } while (true);
   }
 
-  bool get _needsClip => _view.clipBehavior != Clip.none;
+  bool get _needsClip => _view.clipBehavior != .none;
 
   @override
   Rect? describeApproximatePaintClip(RenderObject? child) => _needsClip ? Offset.zero & size : null;
@@ -164,7 +149,59 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    config.addTagForChildren(RenderViewport.useTwoPaneSemantics);
+    final p = position;
+    config
+      ..isSemanticBoundary = true
+      ..explicitChildNodes = true
+      ..hasImplicitScrolling = p.allowImplicitScrolling
+      ..scrollPosition = p.pixels
+      ..scrollExtentMin = p.minScrollExtent
+      ..scrollExtentMax = p.maxScrollExtent
+      ..scrollChildCount = p.semanticChildCount;
+    if (!p.acceptsInput) return;
+    void step(double delta) => p.animateTo(
+      p.pixels + delta * p.viewportDimension * .8,
+      duration: const .new(milliseconds: 160),
+      curve: Curves.easeOut,
+    );
+    if (p.extentAfter > precisionErrorTolerance) {
+      switch (axisDirection) {
+        case .down:
+          config.onScrollUp = () => step(1);
+        case .up:
+          config.onScrollDown = () => step(1);
+        case .right:
+          config.onScrollLeft = () => step(1);
+        case .left:
+          config.onScrollRight = () => step(1);
+      }
+    }
+    if (p.extentBefore > precisionErrorTolerance) {
+      switch (axisDirection) {
+        case .down:
+          config.onScrollDown = () => step(-1);
+        case .up:
+          config.onScrollUp = () => step(-1);
+        case .right:
+          config.onScrollRight = () => step(-1);
+        case .left:
+          config.onScrollLeft = () => step(-1);
+      }
+    }
+  }
+
+  /// 取实际可见的最小业务序号，不把屏幕上方的预取项和分隔符报给读屏。
+  @override
+  void assembleSemanticsNode(SemanticsNode node, SemanticsConfiguration config, Iterable<SemanticsNode> children) {
+    if (config.scrollChildCount != null) {
+      int? first;
+      for (final child in children) {
+        final index = child.indexInParent;
+        if (index != null && !child.flagsCollection.isHidden && (first == null || index < first)) first = index;
+      }
+      config.scrollIndex = first;
+    }
+    super.assembleSemanticsNode(node, config, children);
   }
 
   @override
@@ -174,46 +211,6 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   }
 
   void _visitBody(RenderObjectVisitor visitor);
-
-  @override
-  RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
-    // 全部子项都保留真实变换，可直接从目标现在的视口坐标求出所需位移。
-    final bounds = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
-    final leading = switch (axisDirection) {
-      AxisDirection.down => bounds.top,
-      AxisDirection.up => size.height - bounds.bottom,
-      AxisDirection.right => bounds.left,
-      AxisDirection.left => size.width - bounds.right,
-    };
-    final delta = leading - (_extent - _main(bounds.size)) * alignment;
-    final shift = axisDirectionIsReversed(axisDirection) ? delta : -delta;
-    return RevealedOffset(
-      offset: offset.pixels + delta,
-      rect: bounds.shift(_vertical ? Offset(0, shift) : Offset(shift, 0)),
-    );
-  }
-
-  @override
-  void showOnScreen({
-    RenderObject? descendant,
-    Rect? rect,
-    Duration duration = Duration.zero,
-    Curve curve = Curves.ease,
-  }) {
-    if (!offset.allowImplicitScrolling) {
-      super.showOnScreen(descendant: descendant, rect: rect, duration: duration, curve: curve);
-      return;
-    }
-    final visible = RenderViewportBase.showInViewport(
-      descendant: descendant,
-      viewport: this,
-      offset: offset,
-      rect: rect,
-      duration: duration,
-      curve: curve,
-    );
-    super.showOnScreen(rect: visible, duration: duration, curve: curve);
-  }
 
   @override
   void dispose() {

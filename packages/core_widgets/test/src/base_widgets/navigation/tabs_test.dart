@@ -243,7 +243,7 @@ void main() {
     );
     await tester.pumpWidget(view(0));
     await tester.pumpAndSettle();
-    final position = Scrollable.of(tester.element(row('Tab 0'))).position;
+    final position = ScrollScope.maybeOf(tester.element(row('Tab 0')))!;
     position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(row('Tab 7').hitTestable(), findsOne);

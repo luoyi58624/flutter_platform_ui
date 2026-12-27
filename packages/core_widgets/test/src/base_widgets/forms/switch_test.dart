@@ -361,7 +361,7 @@ void main() {
   testWidgets('纵向滚动不归开关；切换为禁用时终止水平预览，迟到的释放不能写入', (tester) async {
     final positions = <double?>[];
     final calls = <bool>[];
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     Widget host(bool disabled) => ElTestApp(
       home: Scroll(

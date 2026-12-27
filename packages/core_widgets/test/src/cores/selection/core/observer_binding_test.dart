@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show IgnorePointer;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -5,7 +6,6 @@ import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBind
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart' show SingleChildScrollView;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
@@ -14,7 +14,7 @@ import '../support/el_test_app.dart';
 class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
 
 class _ScrollHost implements SelectionAutoScrollHost {
-  final controller = ScrollController();
+  final controller = ScrollDriver();
   final viewport = GlobalKey();
 
   @override
@@ -99,7 +99,10 @@ void main() {
                 if (details.delta.dy == 50) details.preventDefault();
               },
             ),
-            child: SingleChildScrollView(controller: host.controller, child: const SizedBox(height: 1800)),
+            // 内容未命中时由选区观察器兜底；否则宿主已经先消费了滚轮。
+            child: IgnorePointer(
+              child: Scroll.single(controller: host.controller, child: const SizedBox(height: 1800)),
+            ),
           ),
         ),
       ),

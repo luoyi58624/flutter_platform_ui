@@ -23,7 +23,7 @@ class _TerminalState extends State<TerminalApp> {
   final _focus = FocusNode(debugLabel: '命令行');
   final _input = GlobalKey<InputState>();
   final _selection = SelectionController();
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   static const _colors = [
     0xff0c0c0c,
     0xff0037da,
@@ -67,7 +67,7 @@ class _TerminalState extends State<TerminalApp> {
   void _afterCommand() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.task.window.closed) return;
-      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      if (_scroll.attached) _scroll.jumpTo(_scroll.position.maxScrollExtent);
       if (widget.task.window.active) _focus.requestFocus();
     });
   }
@@ -131,7 +131,7 @@ class _TerminalState extends State<TerminalApp> {
           child: WinScrollFrame(
             fixedTracks: const {Axis.vertical},
             verticalStep: 20,
-            child: SingleChildScrollView(
+            child: Scroll.single(
               key: const ValueKey('terminal-viewport'),
               primary: false,
               controller: _scroll,

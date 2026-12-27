@@ -2,56 +2,50 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _innerKey = ValueKey('inner');
 
-ScrollController _controller() {
-  final controller = ScrollController();
+ScrollDriver _controller() {
+  final controller = ScrollDriver();
   addTearDown(controller.dispose);
   return controller;
 }
 
 // 关闭越界指示与滚动条，测试只观察滚动位置本身。
 Widget _app(Widget child) => Directionality(
-  textDirection: TextDirection.ltr,
+  textDirection: .ltr,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
     child: Div(
-      style: Style(alignment: Alignment.center),
-      child: Div(style: Style(width: 300, height: 400), child: child),
+      style: .new(alignment: .center),
+      child: Div(style: .new(width: 300, height: 400), child: child),
     ),
   ),
 );
 
-Widget _box(double extent, {Axis axis = Axis.vertical, Widget? child}) => SliverToBoxAdapter(
+Widget _box(double extent, {Axis axis = .vertical, Widget? child}) => SizedBox(
   child: Div(
-    style: Style(width: axis == Axis.horizontal ? extent : null, height: axis == Axis.vertical ? extent : null),
+    style: .new(width: axis == .horizontal ? extent : null, height: axis == .vertical ? extent : null),
     child: child,
   ),
 );
 
 // 外层视口 400、可滚 1300；内层视口 300、可滚 600。
-Widget _nested(
-  ScrollController? outer,
-  ScrollController? inner, {
-  ScrollPhysics? outerPhysics,
-  bool innerReverse = false,
-}) => _app(
-  Scroll.sliver(
+Widget _nested(ScrollDriver? outer, ScrollDriver? inner, {ScrollMode? outerPhysics, bool innerReverse = false}) => _app(
+  Scroll.virtual(
     controller: outer,
-    physics: outerPhysics ?? ClampingScrollPhysics(),
-    slivers: [
+    physics: outerPhysics ?? .clamp,
+    segments: [
       _box(200),
       _box(
         300,
-        child: Scroll.sliver(
+        child: Scroll.virtual(
           key: _innerKey,
           controller: inner,
           reverse: innerReverse,
-          physics: ClampingScrollPhysics(),
-          slivers: [_box(900)],
+          physics: .clamp,
+          segments: [_box(900)],
         ),
       ),
       _box(1200),
@@ -60,10 +54,10 @@ Widget _nested(
 );
 
 // 每笔 moveBy 都产生更新；同样的事件在基础滚动视口 下也会消费第一笔 30px。
-Future<TestGesture> _drag(WidgetTester tester, List<double> steps, {Axis axis = Axis.vertical, Finder? on}) async {
+Future<TestGesture> _drag(WidgetTester tester, List<double> steps, {Axis axis = .vertical, Finder? on}) async {
   final gesture = await tester.startGesture(tester.getCenter(on ?? find.byKey(_innerKey)));
   for (final step in steps) {
-    await gesture.moveBy(axis == Axis.vertical ? Offset(0, step) : Offset(step, 0));
+    await gesture.moveBy(axis == .vertical ? .new(0, step) : .new(step, 0));
     await tester.pump();
   }
   return gesture;
@@ -115,27 +109,20 @@ class _Header extends NestedScrollParent {
 }
 
 // 视口 400、可滚 800 的单层滚动，外面包一个折叠头协作方。
-Widget _withHeader(_Header header, ScrollController controller) => _app(
+Widget _withHeader(_Header header, ScrollDriver controller) => _app(
   NestedScroll(
     parent: header,
-    child: Scroll.sliver(controller: controller, physics: ClampingScrollPhysics(), slivers: [_box(1200)]),
+    child: Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)]),
   ),
 );
 
 void main() {
-  group('官方滚动基线', () {
-    testWidgets('基础滚动视口 对同一组拖拽事件的起始位移', (tester) async {
+  group('独立滚动输入', () {
+    testWidgets('不构建官方手势宿主，基础视口响应完整的起始位移', (tester) async {
       final controller = _controller();
-      await tester.pumpWidget(
-        _app(
-          Scrollable(
-            controller: controller,
-            physics: ClampingScrollPhysics(),
-            viewportBuilder: (_, offset) => Viewport(offset: offset, slivers: [_box(1200)]),
-          ),
-        ),
-      );
-      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scrollable));
+      await tester.pumpWidget(_app(Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)])));
+      expect(find.byType(Scrollable), findsNothing);
+      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scroll));
       expect(controller.offset, closeTo(70, 0.01));
       await _release(tester, gesture);
     });
@@ -150,13 +137,13 @@ void main() {
         _app(
           Scroll(
             controller: controller,
-            physics: ClampingScrollPhysics(),
-            padding: EdgeInsets.all(10),
+            physics: .clamp,
+            padding: .all(10),
             spacing: 20,
             children: [
-              Div(key: first, style: Style(height: 300)),
-              Div(key: second, style: Style(height: 300)),
-              Div(style: Style(height: 300)),
+              Div(key: first, style: .new(height: 300)),
+              Div(key: second, style: .new(height: 300)),
+              Div(style: .new(height: 300)),
             ],
           ),
         ),
@@ -167,7 +154,7 @@ void main() {
       // 内容总长 10 + 300 + 20 + 300 + 20 + 300 + 10，视口 400。
       expect(controller.position.maxScrollExtent, 560);
 
-      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scrollable));
+      final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scroll));
       expect(controller.offset, closeTo(70, 0.01));
       await _release(tester, gesture);
     });
@@ -210,26 +197,26 @@ void main() {
       expect(header.releaseVelocity, isNotNull);
     });
 
-    testWidgets('PointerCancel 只通知一次取消，正文保留与官方相同的惯性', (tester) async {
-      Future<double> cancel(ScrollController controller, Widget child) async {
+    testWidgets('PointerCancel 只通知一次取消，正文保留与无协作方相同的惯性', (tester) async {
+      Future<double> cancel(ScrollDriver controller, Widget child) async {
         await tester.pumpWidget(child);
-        final drag = await tester.startGesture(tester.getCenter(find.byType(Scrollable)));
+        final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
         const step = Duration(milliseconds: 8);
         for (var i = 1; i <= 6; i++) {
-          await drag.moveBy(const Offset(0, -20), timeStamp: step * i);
+          await drag.moveBy(const .new(0, -20), timeStamp: step * i);
           await tester.pump(step);
         }
         await drag.cancel(timeStamp: step * 7);
         final before = controller.offset;
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 80));
+        await tester.pump(const .new(milliseconds: 80));
         return controller.offset - before;
       }
 
       final baseline = _controller();
       final inertia = await cancel(
         baseline,
-        _app(Scroll.sliver(controller: baseline, physics: ClampingScrollPhysics(), slivers: [_box(1200)])),
+        _app(Scroll.virtual(controller: baseline, physics: .clamp, segments: [_box(1200)])),
       );
       expect(inertia, isPositive);
       final header = _Header()..collapsed = 50; // 页头已收满，不消费位移。
@@ -238,13 +225,14 @@ void main() {
       expect(header.log, ['start', 'cancel', 'end']);
     });
 
-    testWidgets('直接调用 Drag.cancel 只通知一次取消，不交接松手速度', (tester) async {
+    testWidgets('直接取消拖动 只通知一次取消，不交接松手速度', (tester) async {
       final header = _Header();
       final controller = _controller();
       await tester.pumpWidget(_withHeader(header, controller));
-      final drag = controller.position.drag(DragStartDetails(), () {});
-      drag.update(DragUpdateDetails(globalPosition: Offset(0, -30), delta: Offset(0, -30), primaryDelta: -30));
-      drag.cancel();
+      final touch = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
+      await touch.moveBy(const .new(0, -30));
+      await touch.cancel();
+      await tester.pumpAndSettle();
       expect(header.log, ['start', 'cancel', 'end']);
     });
 
@@ -256,11 +244,11 @@ void main() {
       // 真实采样的短甩：前段小于 50px，必须由释放后继续运行的惯性补足。
       final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
       for (var i = 1; i <= 6; i++) {
-        await drag.moveBy(Offset(0, -7), timeStamp: Duration(milliseconds: i * 6));
-        await tester.pump(Duration(milliseconds: 6));
+        await drag.moveBy(.new(0, -7), timeStamp: .new(milliseconds: i * 6));
+        await tester.pump(.new(milliseconds: 6));
       }
       expect(header.collapsed, lessThan(50));
-      await drag.up(timeStamp: Duration(milliseconds: 40));
+      await drag.up(timeStamp: .new(milliseconds: 40));
       await tester.pump();
       expect(header.releaseVelocity, lessThan(0), reason: '短甩释放时应该传递真实速度');
       await tester.pumpAndSettle();
@@ -277,12 +265,12 @@ void main() {
       await tester.pumpWidget(_withHeader(header, controller));
       final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
       for (var i = 1; i <= 6; i++) {
-        await drag.moveBy(Offset(0, 7), timeStamp: Duration(milliseconds: i * 6));
-        await tester.pump(Duration(milliseconds: 6));
+        await drag.moveBy(.new(0, 7), timeStamp: .new(milliseconds: i * 6));
+        await tester.pump(.new(milliseconds: 6));
       }
       expect(header.collapsed, inExclusiveRange(0, 50));
       expect(controller.offset, 0);
-      await drag.up(timeStamp: Duration(milliseconds: 40));
+      await drag.up(timeStamp: .new(milliseconds: 40));
       await tester.pumpAndSettle();
       expect(header.releaseVelocity, greaterThan(0));
       expect(header.collapsed, closeTo(0, 0.001));
@@ -295,11 +283,11 @@ void main() {
       await tester.pumpWidget(_withHeader(header, controller));
       final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
       for (var i = 1; i <= 6; i++) {
-        await drag.moveBy(Offset(0, -7), timeStamp: Duration(milliseconds: i * 6));
-        await tester.pump(Duration(milliseconds: 6));
+        await drag.moveBy(.new(0, -7), timeStamp: .new(milliseconds: i * 6));
+        await tester.pump(.new(milliseconds: 6));
       }
-      await drag.up(timeStamp: Duration(milliseconds: 40));
-      await tester.pump(Duration(milliseconds: 16));
+      await drag.up(timeStamp: .new(milliseconds: 40));
+      await tester.pump(.new(milliseconds: 16));
       controller.jumpTo(200);
       await tester.pumpAndSettle();
       expect(controller.offset, closeTo(200, 0.001));
@@ -312,21 +300,16 @@ void main() {
       final inner = _controller();
       await tester.pumpWidget(
         _app(
-          Scroll.sliver(
+          Scroll.virtual(
             controller: outer,
-            physics: ClampingScrollPhysics(),
-            slivers: [
+            physics: .clamp,
+            segments: [
               _box(200),
               _box(
                 300,
                 child: NestedScroll(
                   parent: header,
-                  child: Scroll.sliver(
-                    key: _innerKey,
-                    controller: inner,
-                    physics: ClampingScrollPhysics(),
-                    slivers: [_box(900)],
-                  ),
+                  child: Scroll.virtual(key: _innerKey, controller: inner, physics: .clamp, segments: [_box(900)]),
                 ),
               ),
               _box(1200),
@@ -377,8 +360,8 @@ void main() {
 
     testWidgets('不传控制器也能接力', (tester) async {
       await tester.pumpWidget(_nested(null, null));
-      final outer = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
-      final inner = tester.state<ScrollableState>(find.byType(Scrollable).last).position;
+      final outer = tester.widget<ScrollScope>(find.byType(ScrollScope).first).main;
+      final inner = tester.widget<ScrollScope>(find.byType(ScrollScope).last).main;
       outer.jumpTo(120);
       inner.jumpTo(inner.maxScrollExtent);
       await tester.pump();
@@ -401,16 +384,16 @@ void main() {
       expect(inner.offset, closeTo(540, 0.01));
       expect(outer.offset, 120);
 
-      await gesture.moveBy(Offset(0, -90));
+      await gesture.moveBy(.new(0, -90));
       await tester.pump();
       expect(inner.offset, 600);
       expect(outer.offset, 120, reason: '撞边界的余量不能写入外层');
 
-      await gesture.moveBy(Offset(0, -30));
+      await gesture.moveBy(.new(0, -30));
       await tester.pump();
       expect(outer.offset, 120, reason: '同一手势的后续输入也不能交给外层');
 
-      await gesture.moveBy(Offset(0, 25));
+      await gesture.moveBy(.new(0, 25));
       await tester.pump();
       expect(inner.offset, closeTo(575, 0.01), reason: '回拖仍归内层');
       expect(outer.offset, 120);
@@ -435,7 +418,7 @@ void main() {
       var outerMoved = false;
       outer.addListener(() => outerMoved = true);
       // 拖动段最多走 120，离边界还有余量，边界只能由释放后的惯性到达。
-      await tester.fling(find.byKey(_innerKey), Offset(0, -120), 2000);
+      await tester.fling(find.byKey(_innerKey), .new(0, -120), 2000);
       await tester.pumpAndSettle();
 
       expect(inner.offset, 600);
@@ -451,7 +434,7 @@ void main() {
       inner.jumpTo(inner.position.maxScrollExtent);
       await tester.pump();
 
-      await tester.fling(find.byKey(_innerKey), Offset(0, -120), 2000);
+      await tester.fling(find.byKey(_innerKey), .new(0, -120), 2000);
       await tester.pumpAndSettle();
 
       expect(inner.offset, 600);
@@ -482,7 +465,7 @@ void main() {
     testWidgets('禁止用户滚动的外层不会被接力', (tester) async {
       final outer = _controller();
       final inner = _controller();
-      await tester.pumpWidget(_nested(outer, inner, outerPhysics: NeverScrollableScrollPhysics()));
+      await tester.pumpWidget(_nested(outer, inner, outerPhysics: .locked));
       outer.jumpTo(120);
       inner.jumpTo(inner.position.maxScrollExtent);
       await tester.pump();
@@ -499,22 +482,17 @@ void main() {
       final inner = _controller();
       await tester.pumpWidget(
         _app(
-          Scroll.sliver(
+          Scroll.virtual(
             controller: outer,
-            scrollDirection: Axis.horizontal,
-            physics: ClampingScrollPhysics(),
-            slivers: [
+            scrollDirection: .horizontal,
+            physics: .clamp,
+            segments: [
               _box(
                 300,
-                axis: Axis.horizontal,
-                child: Scroll.sliver(
-                  key: _innerKey,
-                  controller: inner,
-                  physics: ClampingScrollPhysics(),
-                  slivers: [_box(900)],
-                ),
+                axis: .horizontal,
+                child: Scroll.virtual(key: _innerKey, controller: inner, physics: .clamp, segments: [_box(900)]),
               ),
-              _box(1200, axis: Axis.horizontal),
+              _box(1200, axis: .horizontal),
             ],
           ),
         ),
@@ -530,27 +508,22 @@ void main() {
     });
 
     // 中层视口 350、可滚 550，内层排在中层末尾；外层可滚 1250。
-    Widget threeLevels(ScrollController outer, ScrollController middle, ScrollController inner) => _app(
-      Scroll.sliver(
+    Widget threeLevels(ScrollDriver outer, ScrollDriver middle, ScrollDriver inner) => _app(
+      Scroll.virtual(
         controller: outer,
-        physics: ClampingScrollPhysics(),
-        slivers: [
+        physics: .clamp,
+        segments: [
           _box(100),
           _box(
             350,
-            child: Scroll.sliver(
+            child: Scroll.virtual(
               controller: middle,
-              physics: ClampingScrollPhysics(),
-              slivers: [
+              physics: .clamp,
+              segments: [
                 _box(600),
                 _box(
                   300,
-                  child: Scroll.sliver(
-                    key: _innerKey,
-                    controller: inner,
-                    physics: ClampingScrollPhysics(),
-                    slivers: [_box(900)],
-                  ),
+                  child: Scroll.virtual(key: _innerKey, controller: inner, physics: .clamp, segments: [_box(900)]),
                 ),
               ],
             ),
@@ -599,35 +572,22 @@ void main() {
     testWidgets('更换控制器沿用同一滚动位置', (tester) async {
       final first = _controller();
       final second = _controller();
-      Widget page(ScrollController controller) => _app(
-        Scrollable(
-          controller: controller,
-          physics: ClampingScrollPhysics(),
-          viewportBuilder: (_, offset) => Viewport(offset: offset, slivers: [_box(1200)]),
-        ),
-      );
+      Widget page(ScrollDriver controller) =>
+          _app(Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)]));
 
       await tester.pumpWidget(page(first));
       first.jumpTo(80);
       await tester.pumpWidget(page(second));
 
-      expect(first.hasClients, isFalse);
-      expect(second.hasClients, isTrue);
+      expect(first.attached, isFalse);
+      expect(second.attached, isTrue);
       expect(second.offset, 80);
     });
 
     testWidgets('控制器的初始偏移生效', (tester) async {
-      final controller = ScrollController(initialScrollOffset: 150);
+      final controller = ScrollDriver(initialPixels: 150);
       addTearDown(controller.dispose);
-      await tester.pumpWidget(
-        _app(
-          Scrollable(
-            controller: controller,
-            physics: ClampingScrollPhysics(),
-            viewportBuilder: (_, offset) => Viewport(offset: offset, slivers: [_box(1200)]),
-          ),
-        ),
-      );
+      await tester.pumpWidget(_app(Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)])));
       expect(controller.offset, 150);
     });
   });

@@ -10,7 +10,7 @@ void main() {
 
   testWidgets('PageView 重挂保留页位置并继续响应程序切换和真实拖拽', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
-    final controller = PageController(initialPage: 1);
+    final controller = PageDriver(initialPage: 1);
     await tester.pumpWidget(
       lifecycleHost(
         ReparentHarness(
@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('PageView 动画中重挂后 Future 能结束且仍可反向切页', (tester) async {
     final move = GlobalKey<ReparentHarnessState>();
-    final controller = PageController();
+    final controller = PageDriver();
     await tester.pumpWidget(
       lifecycleHost(
         ReparentHarness(

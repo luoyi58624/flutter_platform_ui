@@ -182,9 +182,9 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
       final target = _anchors[_revealValue]?.currentContext;
       if (target == null) return;
       final render = target.findRenderObject();
-      final scroll = Scrollable.maybeOf(target, axis: .horizontal);
+      final scroll = ScrollScope.maybeOf(target, axis: .horizontal);
       if (render != null && scroll != null) {
-        scroll.position.ensureVisible(
+        scroll.ensureVisible(
           render,
           duration: MediaQuery.maybeDisableAnimationsOf(context) == true
               ? Duration.zero

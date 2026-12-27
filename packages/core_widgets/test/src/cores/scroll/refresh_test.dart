@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +18,7 @@ class _Refresher extends Refresher {
       valueListenable: snapshot,
       builder: (_, value, _) => RepaintBoundary(
         key: ValueKey(value.status?.name ?? 'idle'),
-        child: Div(style: Style(bgColor: Color(0xffff0000))),
+        child: Div(style: .new(bgColor: .new(0xffff0000))),
       ),
     );
   }
@@ -27,7 +26,7 @@ class _Refresher extends Refresher {
 
 Widget _page({
   required bool sliver,
-  required ScrollController scroll,
+  required ScrollDriver scroll,
   required RefreshController refresh,
   required Future<void> Function() onRefresh,
   bool movesContent = true,
@@ -35,18 +34,18 @@ Widget _page({
 }) {
   final row = Div(
     key: ValueKey('row'),
-    style: Style(height: height),
+    style: .new(height: height),
   );
   final refresher = _Refresher(movesContent: movesContent);
   return Directionality(
     textDirection: .ltr,
     child: sliver
-        ? Scroll.sliver(
+        ? Scroll.virtual(
             controller: scroll,
             refreshController: refresh,
             refresher: refresher,
             onRefresh: onRefresh,
-            slivers: [SliverToBoxAdapter(child: row)],
+            segments: [SizedBox(child: row)],
           )
         : Scroll(
             controller: scroll,
@@ -85,7 +84,7 @@ void main() {
       await first.show();
       expect(next.show(), same(request));
       expect(calls, 1);
-      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const .new(seconds: 1));
       final gap = switch (platform) {
         .android || .fuchsia => 0.0,
         .iOS || .macOS || .linux || .windows => const IosRefresher().refreshingExtent,
@@ -101,7 +100,7 @@ void main() {
   for (final sliver in [false, true]) {
     for (final movesContent in [false, true]) {
       testWidgets('刷新停靠与回位 sliver=$sliver movesContent=$movesContent', (tester) async {
-        final scroll = ScrollController();
+        final scroll = ScrollDriver();
         addTearDown(scroll.dispose);
         final refresh = RefreshController();
         final task = Completer<void>();
@@ -147,14 +146,14 @@ void main() {
         expect(tester.getTopLeft(row).dy, closeTo(-120, .01));
         expect(scroll.position.maxScrollExtent, 300);
         expect(scroll.offset, closeTo(120, .01));
-        await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
+        await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
         await refresh.show();
         expect(calls, 1);
       });
     }
 
     testWidgets('短内容可下拉刷新，松手后触发一次 sliver=$sliver', (tester) async {
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(scroll.dispose);
       final refresh = RefreshController();
       var calls = 0;
@@ -169,9 +168,9 @@ void main() {
           height: 60,
         ),
       );
-      final gesture = await tester.startGesture(Offset(200, 120));
-      await gesture.moveBy(Offset(0, 30));
-      await gesture.moveBy(Offset(0, 160));
+      final gesture = await tester.startGesture(.new(200, 120));
+      await gesture.moveBy(.new(0, 30));
+      await gesture.moveBy(.new(0, 160));
       await tester.pump();
       expect(find.byKey(ValueKey('armed')), findsOneWidget);
       expect(calls, 0);

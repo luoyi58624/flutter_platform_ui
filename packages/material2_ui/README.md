@@ -132,9 +132,9 @@ Windows、macOS 和 Linux 悬停轨道显示滑块，悬停滑块时颜色加深
 单个列表可以独立定制，例如常驻显示、点击轨道翻页，或用 `const NoScrollbar()` 关闭：
 
 ```dart
-Scroll.sliver(
+Scroll.virtual(
   scrollbar: const DesktopScrollbar(alwaysVisible: true, trackTap: .page),
-  slivers: slivers,
+  segments: segments,
 )
 ```
 

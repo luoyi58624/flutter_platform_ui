@@ -15,7 +15,7 @@ import '../../../../flutter_widgets.dart';
 import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../../styles/style/style.dart' show Style;
 import '../../div/index.dart';
-import '../../scroll/viewport.dart' show ScrollViewport;
+import '../../scroll/position.dart';
 import '../core/auto_scroll.dart';
 import '../core/boundary.dart';
 
@@ -397,8 +397,7 @@ class _BoxGeometryGroup(final RenderBox space) {
   Offset get scrollOffset {
     final viewport = space;
     if (viewport is! ScrollViewport) return Offset.zero;
-    double pixels(ScrollPosition position, AxisDirection direction) =>
-        !position.hasPixels || !position.hasContentDimensions
+    double pixels(ScrollHostPosition position, AxisDirection direction) => !position.hasDimensions
         ? 0
         : axisDirectionIsReversed(direction)
         ? position.maxScrollExtent - position.pixels

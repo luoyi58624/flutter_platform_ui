@@ -100,7 +100,7 @@ class const AppBar({
 }
 
 class _AppBarState extends State<AppBar> {
-  ScrollNotificationObserverState? _observer;
+  ValueListenable<bool>? _observer;
   bool _scrolledUnder = false;
 
   @override
@@ -117,27 +117,16 @@ class _AppBarState extends State<AppBar> {
 
   /// 跟随最近的页面观察器，关闭滚动样式时同步还原。
   void _observe() {
-    final next = widget.scrolledUnderStyle == null ? null : ScrollNotificationObserver.maybeOf(context);
+    final next = widget.scrolledUnderStyle == null ? null : Scaffold.maybeOf(context)?.state.scrolledUnder;
     if (next == _observer) return;
     _observer?.removeListener(_onScroll);
     _observer = next;
-    _scrolledUnder = false;
+    _scrolledUnder = next?.value ?? false;
     next?.addListener(_onScroll);
   }
 
-  /// 反向列表的视觉顶部是最大偏移；内层页面的列表也可能是 depth 0。
-  void _onScroll(ScrollNotification event) {
-    if (event is! ScrollUpdateNotification || event.depth != 0) return;
-    final under = switch (event.metrics.axisDirection) {
-      .down => event.metrics.extentBefore > 0,
-      .up => event.metrics.extentAfter > 0,
-      _ => _scrolledUnder,
-    };
-    if (under == _scrolledUnder ||
-        event.context?.findAncestorStateOfType<ScrollNotificationObserverState>() != _observer) {
-      return;
-    }
-    setState(() => _scrolledUnder = under);
+  void _onScroll() {
+    setState(() => _scrolledUnder = _observer!.value);
   }
 
   @override

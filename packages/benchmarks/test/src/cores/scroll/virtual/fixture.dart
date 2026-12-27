@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart' as core;
+import 'package:core_widgets/src/cores/scroll/virtual/internal/layout.dart' show VirtualSegment;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,10 @@ import 'package:flutter/widgets.dart';
 enum Scene {
   flutterList,
   coreList,
+  flutterFixed,
+  coreFixed,
+  flutterBox,
+  coreBox,
   flutterGrid,
   coreGrid,
   flutterText,
@@ -16,7 +21,12 @@ enum Scene {
   typed,
   masonry;
 
-  bool get flutter => this == .flutterList || this == .flutterText || this == .flutterGrid;
+  bool get flutter =>
+      this == .flutterList ||
+      this == .flutterText ||
+      this == .flutterGrid ||
+      this == .flutterFixed ||
+      this == .flutterBox;
   bool get variable => this == .flutterText || this == .coreText || this == .naturalGrid || this == .masonry;
 }
 
@@ -39,10 +49,15 @@ class Swipe {
   Iterable<double> get leadIn => .generate(warm, (_) => -origin / warm);
 
   /// 第一帧超过触摸阈值。两端都从按下点计算位移，预热 28 + 11 × 4 = 72。
-  Iterable<double> get moves sync* {
+  Iterable<double> moves({bool forward = false}) sync* {
     yield -28;
     for (var i = 1; i < warm; i++) {
       yield -4;
+    }
+    if (forward) {
+      // 连续向下翻阅，不走回头路。每 8 次移动抬手，下一笔从同一屏幕坐标开始。
+      yield* Iterable<double>.generate(steps * 4, (_) => -48);
+      return;
     }
     for (final speed in [12.0, 48.0]) {
       final span = (384 / speed).round();
@@ -66,7 +81,13 @@ class ScrollCase {
 
   final Scene scene;
   final int count;
-  final controller = ScrollController(keepScrollOffset: false);
+  late final _flutter = ScrollController(keepScrollOffset: false);
+  late final _core = core.ScrollDriver(keepOffset: false);
+
+  bool get attached => scene.flutter ? _flutter.hasClients : _core.attached;
+  double get offset => scene.flutter ? _flutter.offset : _core.offset;
+  double get viewport => scene.flutter ? _flutter.position.viewportDimension : _core.position.viewportDimension;
+  void dispose() => scene.flutter ? _flutter.dispose() : _core.dispose();
 
   int builds = 0, layouts = 0, mounts = 0, live = 0, types = 0, slots = 0;
   int layoutUs = 0, paintUs = 0;
@@ -78,6 +99,16 @@ class ScrollCase {
 
   Widget _item(BuildContext context, int index) {
     builds++;
+    // 无文字的轻行单独报告，区分滑动开销和文字排版，不能替代文字行对照。
+    if (scene == .flutterBox || scene == .coreBox) {
+      return _RowProbe(
+        this,
+        child: SizedBox(
+          height: 72,
+          child: ColoredBox(color: index.isOdd ? const .new(0xFFE6F4FF) : const .new(0xFFF0F6EE)),
+        ),
+      );
+    }
     return _RowProbe(
       this,
       child: SizedBox(
@@ -109,27 +140,29 @@ class ScrollCase {
   /// 两端均关闭滚动条，统一视口、缓存、起拖点及物理参数。
   Widget tree() {
     final segment = switch (scene) {
-      .flutterList || .flutterText => SliverList.builder(itemCount: count, itemBuilder: _item),
-      .coreList || .coreText => core.SliverList.builder(itemCount: count, itemBuilder: _item),
+      .flutterFixed => SliverFixedExtentList.builder(itemCount: count, itemExtent: 72, itemBuilder: _item),
+      .coreFixed => core.VirtualList.builder(itemCount: count, itemExtent: 72, itemBuilder: _item),
+      .flutterList || .flutterText || .flutterBox => SliverList.builder(itemCount: count, itemBuilder: _item),
+      .coreList || .coreText || .coreBox => core.VirtualList.builder(itemCount: count, itemBuilder: _item),
       .flutterGrid => SliverGrid.builder(
         itemCount: count,
         itemBuilder: _item,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 72),
       ),
-      .coreGrid || .naturalGrid => core.SliverGrid.builder(
+      .coreGrid || .naturalGrid => core.VirtualGrid.builder(
         crossAxisCount: 2,
         mainAxisExtent: scene == .coreGrid ? 72 : null,
         itemCount: count,
         itemBuilder: _item,
       ),
-      .recycler || .typed => core.SliverList.recycler(
+      .recycler || .typed => core.VirtualList.recycler(
         itemCount: count,
         itemType: scene == .typed ? _type : null,
         itemBuilder: _slot,
       ),
-      .masonry => core.SliverMasonry.builder(crossAxisCount: 2, itemCount: count, itemBuilder: _item),
+      .masonry => core.VirtualMasonry.builder(crossAxisCount: 2, itemCount: count, itemBuilder: _item),
     };
-    final slivers = [_TimedSegment(this, child: segment)];
+    final timed = _TimedSegment(this, child: segment);
     const physics = ClampingScrollPhysics();
     return DefaultTextStyle(
       style: const .new(fontSize: 15, height: 1.2, color: .new(0xFF18202A)),
@@ -138,20 +171,20 @@ class ScrollCase {
         height: 600,
         child: scene.flutter
             ? CustomScrollView(
-                controller: controller,
+                controller: _flutter,
                 dragStartBehavior: .down,
                 physics: physics,
                 scrollBehavior: const ScrollBehavior().copyWith(scrollbars: false),
                 scrollCacheExtent: const .pixels(250),
-                slivers: slivers,
+                slivers: [timed],
               )
-            : core.Scroll.sliver(
-                controller: controller,
+            : core.Scroll.virtual(
+                controller: _core,
                 dragStartBehavior: .down,
-                physics: physics,
+                physics: .clamp,
                 scrollbar: const core.NoScrollbar(),
                 scrollCacheExtent: const .pixels(250),
-                slivers: slivers,
+                segments: [timed],
               ),
       ),
     );
@@ -192,13 +225,33 @@ class _TimedSegment extends SingleChildRenderObjectWidget {
   final ScrollCase run;
 
   @override
-  _RenderSegment createRenderObject(BuildContext context) => .new(run);
+  RenderObject createRenderObject(BuildContext context) =>
+      run.scene.flutter ? _RenderSegment(run) : _RenderCoreSegment(run);
 }
 
 /// 计时含子树，不逐条启动秒表；同帧若有多次布局修正，累加所有调用。
-class _RenderSegment extends RenderProxySliver {
+class _RenderSegment extends RenderProxySliver with _Timed {
   _RenderSegment(this.run);
+  @override
   final ScrollCase run;
+}
+
+class _RenderCoreSegment extends RenderProxyBox with VirtualSegment, _Timed {
+  _RenderCoreSegment(this.run);
+  @override
+  bool canPan(double delta) => (child! as VirtualSegment).canPan(delta);
+  @override
+  final ScrollCase run;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    correction = (child! as VirtualSegment).correction;
+  }
+}
+
+mixin _Timed on RenderObject {
+  ScrollCase get run;
   final watch = Stopwatch();
 
   @override

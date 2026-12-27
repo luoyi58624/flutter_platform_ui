@@ -197,7 +197,7 @@ void main() {
       items: List.generate(30, (i) => MenuItem(title: '操作$i', onPressed: () => calls.add(i))),
     );
     final panel = tester.getRect(find.byType(Menu));
-    final position = tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    final position = tester.widget<ScrollScope>(find.byType(ScrollScope)).main;
     await tester.dragFrom(panel.center, Offset(0, -100));
     await tester.pumpAndSettle();
     expect(position.pixels, greaterThan(0));

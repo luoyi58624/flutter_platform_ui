@@ -97,15 +97,15 @@ class _ListCase {
   );
 
   Future<void> run({required bool record}) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     final tree = Directionality(
       textDirection: TextDirection.ltr,
       child: Div(
         style: _style,
-        child: Scroll.sliver(
+        child: Scroll.virtual(
           controller: controller,
           scrollCacheExtent: const ScrollCacheExtent.pixels(0),
-          slivers: [SliverList.builder(itemCount: 10000, itemBuilder: _item)],
+          segments: [VirtualList.builder(itemCount: 10000, itemBuilder: _item)],
         ),
       ),
     );

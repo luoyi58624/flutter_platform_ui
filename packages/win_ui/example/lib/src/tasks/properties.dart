@@ -217,7 +217,7 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
             decoration: BoxDecoration(border: Border.all(color: Color(dark ? 0xff8b8b8b : 0xff828790))),
             child: WinScrollFrame(
               verticalStep: 24,
-              child: SingleChildScrollView(
+              child: Scroll.single(
                 primary: false,
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 child: Column(

@@ -15,7 +15,7 @@ import 'line.dart';
 
 enum _EditableSlot { viewport, placeholder, caretMotion }
 
-/// 在 Scrollable 内、平台滚动条占位之后测量正文视口、占位文字和光标叠层。
+/// 扣除平台滚动条占位后，测量正文视口、占位文字和光标叠层。
 class EditableLayout extends MultiChildRenderObjectWidget {
   EditableLayout({
     super.key,
@@ -525,13 +525,6 @@ class RenderEditableLayout extends RenderBox
   }
 
   @override
-  void describeSemanticsConfiguration(SemanticsConfiguration config) {
-    super.describeSemanticsConfiguration(config);
-    // 正文视口接入 Scrollable 的双区域语义。
-    config.addTagForChildren(RenderViewport.useTwoPaneSemantics);
-  }
-
-  @override
   bool hitTestSelf(Offset position) => true;
 
   @override
@@ -635,48 +628,5 @@ class RenderEditableLayout extends RenderBox
     // 相邻整行并成一块，全部矩形一次填充，半透明底色不会叠深。
     if (block != null) path.addRect(block);
     return roundedRects == null ? path : roundedSelectionPath(roundedRects, radius);
-  }
-}
-
-/// 正文行列表外的内容内边距：取共享状态里布局节点写入的值，变化时自行重排，不必重建行列表。
-class EditableContentPadding extends SingleChildRenderObjectWidget {
-  const EditableContentPadding({super.key, required this.scope, required Widget sliver}) : super(child: sliver);
-
-  final EditableScope scope;
-
-  @override
-  RenderEditableContentPadding createRenderObject(BuildContext context) => RenderEditableContentPadding(scope);
-
-  @override
-  void updateRenderObject(BuildContext context, RenderEditableContentPadding renderObject) =>
-      renderObject.scope = scope;
-}
-
-class RenderEditableContentPadding extends RenderSliverEdgeInsetsPadding {
-  RenderEditableContentPadding(this._scope);
-
-  EditableScope _scope;
-
-  set scope(EditableScope value) {
-    if (identical(value, _scope)) return;
-    if (attached) _scope.contentPadding.removeListener(markNeedsLayout);
-    _scope = value;
-    if (attached) value.contentPadding.addListener(markNeedsLayout);
-    markNeedsLayout();
-  }
-
-  @override
-  EdgeInsets get resolvedPadding => _scope.contentPadding.value;
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _scope.contentPadding.addListener(markNeedsLayout);
-  }
-
-  @override
-  void detach() {
-    _scope.contentPadding.removeListener(markNeedsLayout);
-    super.detach();
   }
 }

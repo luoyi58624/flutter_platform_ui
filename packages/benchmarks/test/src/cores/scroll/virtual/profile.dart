@@ -14,6 +14,7 @@ Future<void> main() async {
   if (!kProfileMode) throw StateError('请使用 Profile AOT');
   final env = Platform.environment;
   final scene = Scene.values.byName(env['VIRTUAL_SCENE']!);
+  final forward = env['VIRTUAL_TRACE'] == 'forward';
   final n = int.parse(env['VIRTUAL_N']!);
   final round = int.parse(env['VIRTUAL_ROUND']!);
   final file = File(env['VIRTUAL_LOG']!);
@@ -24,6 +25,7 @@ Future<void> main() async {
   final samples = <int, Map<String, Object>>{};
 
   Never fail(Object error) {
+    File('$file.err').writeAsStringSync(error.toString(), flush: true);
     stderr.writeln(error);
     exit(1);
   }
@@ -56,7 +58,6 @@ Future<void> main() async {
   if (EventEngin.ownsView(view.viewId) == scene.flutter) fail('输入入口不符');
 
   final run = ScrollCase(scene, n);
-  final scroll = run.controller;
   body.value = run.tree();
   await binding.endOfFrame;
   final approach = Swipe(1, view.viewId);
@@ -66,13 +67,20 @@ Future<void> main() async {
     await binding.endOfFrame;
   }
   binding.handlePointerEvent(approach.up);
-  if (scroll.position.viewportDimension != 600 || scroll.offset != Swipe.origin) {
-    fail('$scene $n 视口或初始位置不符：${scroll.offset}');
+  if (run.viewport != 600 || run.offset != Swipe.origin) {
+    fail('$scene $n 视口或初始位置不符：${run.offset}');
   }
-  final swipe = Swipe(2, view.viewId);
+  var swipe = Swipe(2, view.viewId);
   binding.handlePointerEvent(swipe.down);
   var expected = Swipe.origin;
-  for (final dy in swipe.moves) {
+  var step = 0;
+  for (final dy in swipe.moves(forward: forward)) {
+    if (forward && step >= Swipe.warm && (step - Swipe.warm) % 8 == 0) {
+      binding.handlePointerEvent(swipe.up);
+      swipe = Swipe(swipe.pointer + 1, view.viewId);
+      binding.handlePointerEvent(swipe.down);
+    }
+    step++;
     final event = swipe.move(dy);
     expected -= dy;
     run.reset();
@@ -83,16 +91,16 @@ Future<void> main() async {
       input = Timeline.now - start;
     });
     await binding.endOfFrame;
-    if ((scroll.offset - expected).abs() > 0.01) {
-      fail('$scene $n 第 ${swipe.tick} 帧：期望 $expected，实际 ${scroll.offset}');
+    if ((run.offset - expected).abs() > 0.01) {
+      fail('$scene $n 第 $step 帧：期望 $expected，实际 ${run.offset}');
     }
-    if (swipe.tick <= Swipe.warm) continue;
+    if (step <= Swipe.warm) continue;
     final id = binding.platformDispatcher.frameData.frameNumber;
     if (samples.containsKey(id) || start < 0) fail('无效帧 $id');
     samples[id] = {
       'dy': dy,
       'start': start,
-      'pixels': scroll.offset,
+      'pixels': run.offset,
       'dispatch': input,
       'builds': run.builds,
       'layouts': run.layouts,
@@ -107,8 +115,8 @@ Future<void> main() async {
   binding.handlePointerEvent(swipe.up);
   body.value = const SizedBox.shrink();
   await binding.endOfFrame;
-  if (run.live != 0 || scroll.hasClients) fail('卸载后残留 ${run.live}');
-  scroll.dispose();
+  if (run.live != 0 || run.attached) fail('卸载后残留 ${run.live}');
+  run.dispose();
 
   final wait = Stopwatch()..start();
   while (!timings.containsKey(samples.keys.last) && wait.elapsedMilliseconds < 2000) {
@@ -129,6 +137,7 @@ Future<void> main() async {
   }
   file.writeAsStringSync(
     jsonEncode({
+      'suite': 2,
       'commit': env['VIRTUAL_REV'],
       'sdk': env['VIRTUAL_SDK'],
       'device': env['VIRTUAL_DEVICE'],
@@ -136,6 +145,7 @@ Future<void> main() async {
       'mode': 'profile',
       'pid': pid,
       'round': round,
+      'trace': forward ? 'forward' : 'roundtrip',
       'scene': scene.name,
       'n': n,
       'order': round.isEven ? 'normal' : 'reverse',

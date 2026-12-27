@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show ScrollDriver;
 import 'package:core_widgets/cores.dart' show Div, EventEngin, Scroll;
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
@@ -11,8 +12,8 @@ void main() {
   _Binding();
   const point = Offset(80, 250);
 
-  Future<ScrollController> mount(WidgetTester tester, {Event? childEvent}) async {
-    final controller = ScrollController();
+  Future<ScrollDriver> mount(WidgetTester tester, {Event? childEvent}) async {
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       EventEngin.root(
@@ -21,7 +22,7 @@ void main() {
           child: Scroll(
             controller: controller,
             scrollBehavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
-            physics: const ClampingScrollPhysics(),
+            physics: .clamp,
             children: [SizedBox(height: 1800, child: Div(event: childEvent))],
           ),
         ),

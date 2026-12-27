@@ -2,7 +2,8 @@
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 
-import '../../../../flutter_widgets.dart' show Axis, ScrollMetrics;
+import '../../../../flutter_widgets.dart' show Axis;
+import '../position.dart' show ScrollHostPosition;
 
 import 'delta_source.dart';
 
@@ -29,7 +30,7 @@ abstract class NestedScrollParent {
   /// 协作链的位移按滚动方向计，反向列表与屏幕方向相反。沿固定屏幕方向移动的参与者
   /// （滑动关闭的面板）覆写本方法，用 [driver] 的 axisDirection 换算，并读取起手时的贴边状态。
   /// [driver] 是活的滚动位置，会话期间可继续读取。
-  void onNestedScrollStartFrom(ScrollMetrics driver, ScrollDeltaSource source) =>
+  void onNestedScrollStartFrom(ScrollHostPosition driver, ScrollDeltaSource source) =>
       onNestedScrollStart(driver.axis, source);
 
   /// pre 段:内层消费**之前**先抽税。返回消费量(0 = 不吃)。
@@ -107,7 +108,7 @@ final class NestedScrollChain {
       add(n);
     }
     outermost.forEach(add);
-    return nodes.isEmpty ? null : NestedScrollChain._(nodes);
+    return nodes.isEmpty ? null : ._(nodes);
   }
 
   /// 消费契约钳制:反号 = 不消费,越量 = 全消费(与拦截器语义一致)。
@@ -119,7 +120,7 @@ final class NestedScrollChain {
   }
 
   /// 通知链中仍存活的参与者开始会话。
-  void start(ScrollMetrics driver, ScrollDeltaSource source) {
+  void start(ScrollHostPosition driver, ScrollDeltaSource source) {
     for (final n in _nodes) {
       if (!n.detached) n.parent.onNestedScrollStartFrom(driver, source);
     }

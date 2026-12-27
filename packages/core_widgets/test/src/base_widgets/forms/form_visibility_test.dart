@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/widgets.dart' show PageView;
-import 'package:flutter/widgets.dart' as flutter show PageView, SingleChildScrollView;
+import 'package:core_widgets/widgets.dart' show PageView, PageDriver;
+import 'package:flutter/widgets.dart' as flutter show PageView, PageController, SingleChildScrollView;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/el_test_app.dart';
@@ -120,19 +120,25 @@ void main() {
     testWidgets('$title：后台提交只校验，不切回旧页或改变原有滚动位置', (tester) async {
       final old = panel();
       final current = panel();
-      final pages = PageController(viewportFraction: fraction ?? 1);
+      final pages = PageDriver(viewportFraction: fraction ?? 1);
+      final native = flutter.PageController();
+      addTearDown(native.dispose);
       addTearDown(pages.dispose);
       final views = [old.view, current.view];
       await tester.pumpWidget(
         ElTestApp(
           home: switch (fraction) {
             null => IndexedStack(index: 1, children: views),
-            1.0 => flutter.PageView(controller: pages, allowImplicitScrolling: true, children: views),
+            1.0 => flutter.PageView(controller: native, allowImplicitScrolling: true, children: views),
             _ => PageView(controller: pages, allowImplicitScrolling: true, children: views),
           },
         ),
       );
-      if (fraction != null) pages.jumpToPage(1);
+      if (fraction == 1) {
+        native.jumpToPage(1);
+      } else if (fraction != null) {
+        pages.jumpToPage(1);
+      }
       await tester.pumpAndSettle();
       old.scroll.jumpTo(63);
       current.focus.requestFocus();
@@ -140,7 +146,7 @@ void main() {
       final currentOffset = current.scroll.offset;
       expect(old.key.currentState!.submit(), isFalse);
       await tester.pumpAndSettle();
-      if (fraction != null) expect(pages.page, 1);
+      if (fraction != null) expect(fraction == 1 ? native.page : pages.page, 1);
       expect(current.focus.hasPrimaryFocus, isTrue);
       expect(current.scroll.offset, currentOffset);
       expect(old.scroll.offset, 63);
@@ -151,7 +157,7 @@ void main() {
   for (final sameFrame in [true, false]) {
     testWidgets('提交${sameFrame ? '同帧' : '持焦后'}切换分页：后续定位不能把页面拉回仍露出一角的旧表单', (tester) async {
       final old = panel(radio: true);
-      final pages = PageController(viewportFraction: .84);
+      final pages = PageDriver(viewportFraction: .84);
       addTearDown(pages.dispose);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(

@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
-import 'package:core_widgets/cores.dart' show Div, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
+import 'package:core_widgets/cores.dart'
+    show Div, Scroll, ScrollDriver, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
 import 'package:core_widgets/style.dart' as core show Border, Style;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -45,7 +46,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
   final _field = GlobalKey<InputState>();
   final _popup = GlobalKey<PopupState>();
   final _ownFocus = FocusNode(debugLabel: '搜索框');
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   final _revision = ValueNotifier(0);
   List<SelectOption<T>> _items = const [];
   int _index = -1;
@@ -93,7 +94,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
     }
     if (!isOpen) _popup.currentState?.open();
     _revision.value++;
-    if (!keep && _scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
+    if (!keep && _scroll.attached && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
   void _toggleHistory() {
@@ -180,7 +181,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
       _index = next;
       _revision.value++;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !isOpen || _index < 0 || !_scroll.hasClients) return;
+        if (!mounted || !isOpen || _index < 0 || !_scroll.attached) return;
         final p = _scroll.position;
         final h = _extent(context);
         final start = _index * h;
@@ -213,67 +214,69 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
             child: Padding(
               padding: const EdgeInsets.all(1),
               child: ExcludeFocus(
-                child: ListView.builder(
-                  primary: false,
+                child: Scroll.virtual(
                   controller: _scroll,
-                  itemExtent: extent,
-                  padding: EdgeInsets.zero,
-                  itemCount: options.length,
-                  itemBuilder: (context, i) {
-                    final option = options[i];
-                    final content = Div(
-                      style: core.Style(
-                        alignment: AlignmentDirectional.centerStart,
-                        color: option.disabled ? skin.muted : skin.ink,
-                        fontSize: widget.historyMode ? 13 : 14,
-                        maxLines: 1,
-                        textOverflow: .ellipsis,
-                        padding: EdgeInsets.symmetric(horizontal: widget.historyMode ? 5 : 12),
-                      ),
-                      child: Row(
-                        children: [
-                          if (option.leading != null && box.minWidth >= 98) ...[
-                            SizedBox(
-                              width: 22,
-                              child: Center(child: Div(child: option.leading)),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                          Expanded(
-                            child: Div(
-                              style: const core.Style(maxLines: 1, textOverflow: .ellipsis),
-                              child: option.label ?? option.text,
-                            ),
+                  segments: [
+                    VirtualList.builder(
+                      itemExtent: extent,
+                      itemCount: options.length,
+                      itemBuilder: (context, i) {
+                        final option = options[i];
+                        final content = Div(
+                          style: core.Style(
+                            alignment: AlignmentDirectional.centerStart,
+                            color: option.disabled ? skin.muted : skin.ink,
+                            fontSize: widget.historyMode ? 13 : 14,
+                            maxLines: 1,
+                            textOverflow: .ellipsis,
+                            padding: EdgeInsets.symmetric(horizontal: widget.historyMode ? 5 : 12),
                           ),
-                          if (option.trailing != null && box.minWidth >= 180) ...[
-                            const SizedBox(width: 8),
-                            // 让短说明紧贴尾端，不能平均分配剩余空间并把主标签提前截成省略号。
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: (box.minWidth - 56) / 3),
-                              child: Div(
-                                style: core.Style(
-                                  color: skin.muted,
-                                  fontSize: 12,
-                                  maxLines: 1,
-                                  textOverflow: .ellipsis,
+                          child: Row(
+                            children: [
+                              if (option.leading != null && box.minWidth >= 98) ...[
+                                SizedBox(
+                                  width: 22,
+                                  child: Center(child: Div(child: option.leading)),
                                 ),
-                                child: option.trailing,
+                                const SizedBox(width: 10),
+                              ],
+                              Expanded(
+                                child: Div(
+                                  style: const core.Style(maxLines: 1, textOverflow: .ellipsis),
+                                  child: option.label ?? option.text,
+                                ),
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                    if (option.disabled) return Semantics(enabled: false, child: content);
-                    return WinSelectionItem(
-                      key: ValueKey(option.value),
-                      semanticLabel: option.text,
-                      selected: i == _index,
-                      onSelect: () => _choose(option),
-                      style: const core.Style(border: core.Border.all(borderColor: Color(0x00000000))),
-                      child: content,
-                    );
-                  },
+                              if (option.trailing != null && box.minWidth >= 180) ...[
+                                const SizedBox(width: 8),
+                                // 让短说明紧贴尾端，不能平均分配剩余空间并把主标签提前截成省略号。
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(maxWidth: (box.minWidth - 56) / 3),
+                                  child: Div(
+                                    style: core.Style(
+                                      color: skin.muted,
+                                      fontSize: 12,
+                                      maxLines: 1,
+                                      textOverflow: .ellipsis,
+                                    ),
+                                    child: option.trailing,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                        if (option.disabled) return Semantics(enabled: false, child: content);
+                        return WinSelectionItem(
+                          key: ValueKey(option.value),
+                          semanticLabel: option.text,
+                          selected: i == _index,
+                          onSelect: () => _choose(option),
+                          style: const core.Style(border: core.Border.all(borderColor: Color(0x00000000))),
+                          child: content,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),

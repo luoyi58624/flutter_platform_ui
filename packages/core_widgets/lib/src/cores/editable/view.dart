@@ -17,7 +17,16 @@ import '../component/index.dart';
 import '../div/index.dart';
 import '../div/render/div.dart' show RenderDiv, RenderDivStateAccess;
 import '../div/style/dependency_scope.dart' show StyleDependencyScope;
-import '../scroll/index.dart' show NoScrollbar, Scroll, SliverList, SliverRecyclerController;
+import '../scroll/index.dart'
+    show
+        NoScrollbar,
+        Scroll,
+        VirtualPadding,
+        ScrollMode,
+        ScrollDriver,
+        ScrollHostPosition,
+        VirtualList,
+        VirtualListController;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 import '../selection/core/core.dart'
     show
@@ -175,13 +184,13 @@ class Editable extends StatefulWidget {
   final TextInputConfiguration? inputConfiguration;
 
   /// 正文滚动物理策略。
-  final ScrollPhysics? scrollPhysics;
+  final ScrollMode? scrollPhysics;
 
   /// 外部纵向滚动控制器，由调用方释放；省略时由 State 管理。
-  final ScrollController? verticalScrollController;
+  final ScrollDriver? verticalScrollController;
 
   /// 外部横向滚动控制器，由调用方释放；省略时由 State 管理。
-  final ScrollController? horizontalScrollController;
+  final ScrollDriver? horizontalScrollController;
 
   /// 是否装配环境提供的滚动条；单行不装配滚动条。
   final bool scrollbars;

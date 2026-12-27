@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' as core show Scrollbar, ScrollHostPosition;
+import 'package:core_widgets/cores.dart' as core show Div, Scrollbar, ScrollHostPosition, ScrollObserver, ScrollScope;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
@@ -31,24 +31,17 @@ class const WinScrollFrame({
 }
 
 class _Link {
-  final target = GlobalKey();
-  ScrollableState? owner;
-  ScrollPosition? position;
+  core.ScrollHostPosition? position;
   bool visible = false;
 
-  bool get attached => owner != null && owner!.mounted && owner!.position == position;
+  bool get attached => position?.alive ?? false;
   double get overflow {
     final p = position;
-    if (!attached || p == null || !p.hasContentDimensions || !p.hasViewportDimension || p.viewportDimension <= 0) {
+    if (!attached || p == null || !p.hasDimensions || p.viewportDimension <= 0) {
       return 0;
     }
     final range = p.maxScrollExtent - p.minScrollExtent;
     return range.isFinite ? range : 0;
-  }
-
-  void relay(Notification event) {
-    final context = target.currentContext;
-    if (context != null) event.dispatch(context);
   }
 }
 
@@ -73,22 +66,14 @@ class _FrameState extends State<WinScrollFrame> {
     });
   }
 
-  bool _route(Notification notification) {
-    if (notification case ScrollMetricsNotification(depth: 0, :final context, :final metrics)) {
-      final owner = Scrollable.maybeOf(context, axis: metrics.axis);
-      if (owner == null || !owner.mounted) return false;
-      final link = metrics.axis == Axis.vertical ? _y : _x;
-      if (link.position != owner.position) {
-        link.owner = owner;
-        link.position = owner.position;
-        if (link.visible) setState(() {});
-      }
-      _sync();
-      link.relay(notification);
-    } else if (notification case ScrollNotification(depth: 0, :final metrics)) {
-      (metrics.axis == Axis.vertical ? _y : _x).relay(notification);
+  void _route(core.ScrollHostPosition position) {
+    if (!mounted || !position.alive) return;
+    final link = position.axis == .vertical ? _y : _x;
+    if (link.position != position) {
+      link.position = position;
+      if (link.visible) setState(() {});
     }
-    return false;
+    _sync();
   }
 
   @override
@@ -143,14 +128,8 @@ class _FrameState extends State<WinScrollFrame> {
         Padding(
           padding: EdgeInsets.only(right: v ? _bar : 0, bottom: h ? _bar : 0),
           child: FrameScope(
-            outer: Scrollable.maybeOf(context),
-            child: NotificationListener<Notification>(
-              onNotification: _route,
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-                child: widget.child,
-              ),
-            ),
+            outer: core.ScrollScope.maybeOf(context),
+            child: core.ScrollObserver(onDimensions: _route, child: widget.child),
           ),
         ),
         if (v)
@@ -182,36 +161,14 @@ class _FrameState extends State<WinScrollFrame> {
   }
 }
 
-/// 仅暴露单个已经挂载的滚动位置。不能 dispose、重新 attach 或跳转同一控制器的其它视口。
-class _Port extends ScrollController {
-  _Port(this.source);
-  final ScrollPosition source;
-  @override
-  Iterable<ScrollPosition> get positions => [source];
-}
-
 class const _Rail({super.key, required final _Link link, required final Color track, required final double step})
-    extends StatefulWidget {
-  @override
-  State<_Rail> createState() => _RailState();
-}
-
-class _RailState extends State<_Rail> {
-  late final _port = _Port(widget.link.position!);
-
-  @override
-  void dispose() {
-    _port.dispose();
-    super.dispose();
-  }
-
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = ControlSkin.of(context).dark;
-    final position = _port.source;
+    final position = link.position!;
     final axis = position.axis;
     final vertical = axis == Axis.vertical;
-    final details = ScrollableDetails(controller: _port, direction: position.axisDirection);
     return LayoutBuilder(
       builder: (context, limits) {
         final length = vertical ? limits.maxHeight : limits.maxWidth;
@@ -227,14 +184,11 @@ class _RailState extends State<_Rail> {
           dragColor: Color(dark ? 0xff919191 : 0xff606060),
         );
         return ColoredBox(
-          color: widget.track,
+          color: track,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              NotificationListener<Notification>(
-                onNotification: (n) => n is ScrollNotification || n is ScrollMetricsNotification,
-                child: rail.build(context, SizedBox.expand(key: widget.link.target), details),
-              ),
+              rail.build(context, const SizedBox.expand(), position.driver, position.axisDirection),
               for (final first in [true, false])
                 Positioned(
                   top: vertical && !first ? null : 0,
@@ -243,7 +197,7 @@ class _RailState extends State<_Rail> {
                   right: !vertical && first ? null : 0,
                   width: vertical ? null : extent,
                   height: vertical ? extent : null,
-                  child: _StepButton(axis: axis, first: first, step: widget.step, link: widget.link),
+                  child: _StepButton(axis: axis, first: first, step: step, link: link),
                 ),
             ],
           ),
@@ -319,20 +273,14 @@ class _StepState extends State<_StepButton> {
         cursor: SystemMouseCursors.basic,
         onEnter: (_) => setState(() => _over = true),
         onExit: (_) => setState(() => _over = false),
-        child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: _press,
-          onPointerUp: _stop,
-          onPointerCancel: _stop,
-          onPointerSignal: (signal) {
-            if (!widget.link.attached) return;
-            final p = widget.link.position!;
-            if (p is core.ScrollHostPosition) {
-              p.handlePointerSignal(signal);
-            } else if (signal is PointerScrollEvent) {
-              p.pointerScroll(signal.scrollDelta.dy);
-            }
-          },
+        child: core.Div(
+          event: .new(
+            behavior: .opaque,
+            onPointerDown: (e) => _press(e.pointerEvent as PointerDownEvent),
+            onPointerUp: (e) => _stop(e.pointerEvent),
+            onPointerCancel: _stop,
+            onPointerSignal: (e) => widget.link.position?.handlePointerSignal(e.pointerEvent as PointerSignalEvent, e),
+          ),
           child: ColoredBox(
             color: pressed
                 ? const Color(0xff606060)

@@ -2,7 +2,6 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport;
 import 'package:core_widgets/src/cores/selection/core/boundary.dart' show SelectionItemVisibility;
-import 'package:core_widgets/style.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,14 +10,14 @@ Widget _host(Widget child, {TextDirection direction = .ltr}) => Directionality(
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
     child: Div(
-      style: Style(alignment: .topLeft),
+      style: .new(alignment: .topLeft),
       child: child,
     ),
   ),
 );
 
-ScrollController _controller() {
-  final controller = ScrollController();
+ScrollDriver _controller() {
+  final controller = ScrollDriver();
   addTearDown(controller.dispose);
   return controller;
 }
@@ -47,7 +46,7 @@ class _RenderProbe extends RenderBox {
 
   @override
   void performLayout() {
-    size = constraints.constrain(Size(30, probe.height));
+    size = constraints.constrain(.new(30, probe.height));
   }
 
   @override
@@ -61,24 +60,24 @@ void main() {
   for (final axis in Axis.values) {
     testWidgets('主轴有界时撑满，无界时按内容、间距和内边距收缩 ${axis.name}', (tester) async {
       final controller = _controller();
-      final vertical = axis == Axis.vertical;
+      final vertical = axis == .vertical;
       Widget scroll() => Scroll(
         controller: controller,
         scrollDirection: axis,
         padding: .all(5),
         spacing: 6,
         children: [
-          Div(style: Style(width: 20, height: 20)),
-          Div(style: Style(width: 40, height: 40)),
+          Div(style: .new(width: 20, height: 20)),
+          Div(style: .new(width: 40, height: 40)),
         ],
       );
       final viewport = find.byType(MultiScrollViewport);
       await tester.pumpWidget(
         _host(
           Div(
-            style: Style(width: 180, height: 150),
+            style: .new(width: 180, height: 150),
             child: Div(
-              style: Style(alignment: Alignment.center),
+              style: .new(alignment: .center),
               child: scroll(),
             ),
           ),
@@ -98,18 +97,18 @@ void main() {
     for (final reverse in [false, true]) {
       testWidgets('离屏项定位与选区坐标同步 ${axis.name} reverse=$reverse', (tester) async {
         final controller = _controller();
-        final vertical = axis == Axis.vertical;
+        final vertical = axis == .vertical;
         await tester.pumpWidget(
           _host(
             Div(
-              style: Style(width: 100, height: 100),
+              style: .new(width: 100, height: 100),
               child: Scroll(
                 controller: controller,
                 scrollDirection: axis,
                 reverse: reverse,
                 padding: .fromLTRB(7, 7, 11, 11),
                 spacing: 5,
-                children: [for (var i = 0; i < 20; i++) Div(key: ValueKey(i), style: Style(width: 35, height: 35))],
+                children: [for (var i = 0; i < 20; i++) Div(key: ValueKey(i), style: .new(width: 35, height: 35))],
               ),
             ),
           ),
@@ -123,7 +122,7 @@ void main() {
         expect(visible.isSelectionItemAvailable(box, visibleOnly: false), isTrue);
         var notifications = 0;
         viewport.scrollOffsetListenable.addListener(() => notifications++);
-        await Scrollable.ensureVisible(tester.element(target), alignment: .5);
+        await ScrollScope.reveal(tester.element(target), alignment: .5);
         expect(controller.offset, (reverse ? 11 : 7) + 400 - 32.5);
         expect(notifications, greaterThan(0));
         expect(visible.isSelectionItemAvailable(box, visibleOnly: true), isTrue);
@@ -147,7 +146,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           Div(
-            style: Style(width: 180, height: 100),
+            style: .new(width: 180, height: 100),
             child: Scroll(
               controller: controller,
               children: [for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
@@ -184,12 +183,12 @@ void main() {
     final first = ValueListenableBuilder(
       key: ValueKey('first'),
       valueListenable: height,
-      builder: (_, value, _) => Div(style: Style(height: value)),
+      builder: (_, value, _) => Div(style: .new(height: value)),
     );
-    final second = Div(key: ValueKey('second'), style: Style(height: 100));
+    final second = Div(key: ValueKey('second'), style: .new(height: 100));
     Widget page(List<Widget> children, double spacing) => _host(
       Div(
-        style: Style(width: 200, height: 100),
+        style: .new(width: 200, height: 100),
         child: Scroll(controller: controller, spacing: spacing, children: children),
       ),
     );
@@ -212,14 +211,14 @@ void main() {
     await tester.pumpWidget(
       _host(
         Div(
-          style: Style(width: 200, height: 100),
+          style: .new(width: 200, height: 100),
           child: Scroll(
             controller: controller,
             scrollDirection: .horizontal,
             padding: EdgeInsetsDirectional.only(start: 10, end: 7),
             children: [
-              Div(key: ValueKey('first'), style: Style(width: 40)),
-              Div(style: Style(width: 200)),
+              Div(key: ValueKey('first'), style: .new(width: 40)),
+              Div(style: .new(width: 200)),
             ],
           ),
         ),
@@ -238,7 +237,7 @@ void main() {
     final paints = <int>[];
     Widget page(List<Widget> children) => _host(
       Div(
-        style: Style(width: 100, height: 20),
+        style: .new(width: 100, height: 20),
         child: Scroll(controller: controller, spacing: 20, children: children),
       ),
     );

@@ -31,7 +31,7 @@ void main() {
   testWidgets('Windows 换色拖选跨多行：每 move partial 绘制至多 1 遍', semanticsEnabled: false, (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
-      final controller = ScrollController();
+      final controller = ScrollDriver();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         ElTestApp(

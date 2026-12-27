@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Scroll;
 import 'package:core_widgets/base_widgets.dart' show TabItem;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
@@ -150,7 +151,7 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
                           child: SizedBox(
                             height: extent,
                             child: WinScrollFrame(
-                              child: SingleChildScrollView(
+                              child: Scroll.single(
                                 primary: false,
                                 padding: const EdgeInsets.all(13),
                                 child: page.child,

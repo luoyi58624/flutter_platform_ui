@@ -120,8 +120,8 @@ void main() {
     state.insertText('保留');
     await tester.pump();
     final confirm = find.byWidgetPredicate((w) => w is M2Button && w.child == action);
-    final body = find.byType(Scroll);
-    final scroll = tester.state<ScrollableState>(find.descendant(of: body, matching: find.byType(Scrollable)).first);
+    final body = find.ancestor(of: input, matching: find.byType(Scroll)).first;
+    final scroll = ScrollScope.maybeOf(tester.element(input), axis: .vertical)!;
     for (final inset in [500.0, 0.0, 500.0]) {
       tester.view.viewInsets = FakeViewPadding(bottom: inset);
       await tester.pumpAndSettle();
@@ -131,9 +131,9 @@ void main() {
       expect(focus.hasPrimaryFocus, isTrue);
       expect(tester.getBottomRight(confirm).dy, lessThanOrEqualTo(750 - inset));
       expect(tester.getSize(body).height, greaterThan(48));
-      expect(scroll.position.maxScrollExtent, greaterThan(0));
+      expect(scroll.maxScrollExtent, greaterThan(0));
     }
-    scroll.position.jumpTo(scroll.position.maxScrollExtent);
+    scroll.jumpTo(scroll.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(confirm.hitTestable(), findsOneWidget);
     await tester.tap(confirm);

@@ -81,7 +81,7 @@ void main() {
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
       final controller = SelectionController();
-      final scrollController = ScrollController();
+      final scrollController = ScrollDriver();
       addTearDown(scrollController.dispose);
       const firstRowKey = Key('scroll-vs-selection-row-0');
 
@@ -106,7 +106,7 @@ void main() {
               showToolbar: false,
 
               controller: controller,
-              child: Scroll(controller: scrollController, physics: ClampingScrollPhysics(), children: rows),
+              child: Scroll(controller: scrollController, physics: .clamp, children: rows),
             ),
           ),
         ),

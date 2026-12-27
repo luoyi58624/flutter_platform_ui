@@ -153,11 +153,7 @@ class _PaletteState extends State<WinColorPalette> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_focus.hasFocus || _anchor.currentContext == null) return;
-      final target = _anchor.currentContext!;
-      final position = Scrollable.maybeOf(target, axis: .vertical)?.position;
-      final render = target.findRenderObject()!;
-      position?.ensureVisible(render, alignmentPolicy: .keepVisibleAtEnd);
-      position?.ensureVisible(render, alignmentPolicy: .keepVisibleAtStart);
+      _anchor.currentContext!.findRenderObject()?.showOnScreen();
     });
     return .handled;
   }

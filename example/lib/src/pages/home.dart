@@ -112,7 +112,7 @@ class HomePage extends StatelessWidget {
                   ),
                   const _Entry(
                     title: '虚拟滚动 - 文本选中',
-                    component: 'SliverList.builder',
+                    component: 'VirtualList.builder',
                     route: '/virtual-selection',
                     color: Color(0xffb35a15),
                     path: 'M3 5h10 M3 10h7 M3 15h10 M3 20h7 M19 4v16 M16 7l3-3 3 3 M16 17l3 3 3-3',

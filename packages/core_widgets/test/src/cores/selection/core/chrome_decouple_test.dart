@@ -32,7 +32,7 @@ Future<void> _longPress(WidgetTester tester, Finder target) async {
 void main() {
   testWidgets('无旧浮层宿主：滚动视口外的句柄可真实拖动并扩缩选区', (tester) async {
     _setAndroid();
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     final selection = SelectionController();
     addTearDown(selection.dispose);

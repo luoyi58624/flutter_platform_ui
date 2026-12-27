@@ -445,7 +445,7 @@ void main() {
 
   testWidgets('拖选成立后滚轮滚动：继续从原 anchor 伸缩', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
@@ -499,7 +499,7 @@ void main() {
 
   testWidgets('按下未拖动时滚动使原坐标落到另一字符：本次移动只更新折叠位置', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
@@ -609,7 +609,7 @@ void main() {
       const firstKey = Key('first');
       const secondKey = Key('second');
       final controller = SelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       final inset = ValueNotifier(0.0);
       addTearDown(controller.dispose);
       addTearDown(scroll.dispose);

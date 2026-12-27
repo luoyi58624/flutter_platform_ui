@@ -318,7 +318,7 @@ void main() {
   testWidgets('长按提示在缩放的 RTL 横纵视口间滚动，同帧隐藏与恢复，离屏不重置计时', (tester) async {
     final key = GlobalKey<PopupState>();
     final x = ScrollController();
-    final y = ScrollController();
+    final y = ScrollDriver();
     addTearDown(x.dispose);
     addTearDown(y.dispose);
     final target = M2Tooltip(

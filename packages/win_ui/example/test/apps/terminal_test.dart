@@ -221,7 +221,7 @@ void main() {
     await setup(t, narrow: true);
     await send(r'cd C:\Windows\System32');
     await send('help');
-    final view = t.widget<SingleChildScrollView>(d.key('terminal-viewport'));
+    final view = t.widget<Scroll>(d.key('terminal-viewport'));
     expect(view.controller!.offset, greaterThan(0));
     expect(view.controller!.position.extentAfter, 0);
     await d.save('terminal-help-compact');

@@ -211,18 +211,14 @@ void main() {
     testWidgets('同一根手指在抽屉与列表之间交接位移：${mode.name}', (tester) async {
       const home = SizedBox.expand(key: ValueKey('home'));
       await tester.pumpWidget(const ElTestApp(home: home));
-      final controller = ScrollController(initialScrollOffset: 20);
+      final controller = ScrollDriver(initialPixels: 20);
       addTearDown(controller.dispose);
       Drawer.show<void>(
         tester.element(find.byWidget(home)),
         placement: .down,
         nestedScrollMode: mode,
         style: const Style(height: 300),
-        child: Scroll(
-          controller: controller,
-          physics: const ClampingScrollPhysics(),
-          children: const [SizedBox(height: 1200)],
-        ),
+        child: Scroll(controller: controller, physics: .clamp, children: const [SizedBox(height: 1200)]),
       );
       await tester.pumpAndSettle();
       final list = find.byType(Scroll);
@@ -259,7 +255,7 @@ void main() {
 
   testWidgets('右侧抽屉中的反向横向列表在最大偏移处起拖，向右移动面板', (tester) async {
     final context = await mount(tester);
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     Drawer.show<void>(
       context,
@@ -267,7 +263,7 @@ void main() {
         scrollDirection: .horizontal,
         reverse: true,
         controller: controller,
-        physics: const ClampingScrollPhysics(),
+        physics: .clamp,
         children: const [SizedBox(width: 1200)],
       ),
     );

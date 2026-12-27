@@ -21,28 +21,28 @@ void main() {
       await tester.pump(const .new(milliseconds: 16));
     }
     await tester.sendEventToBinding(approach.up);
-    expect(run.controller.offset, Swipe.origin);
+    expect(run.offset, Swipe.origin);
     await tester.sendEventToBinding(swipe.down);
     var pixels = Swipe.origin;
-    for (final dy in swipe.moves) {
+    for (final dy in swipe.moves()) {
       await tester.sendEventToBinding(swipe.move(dy));
       await tester.pump(const .new(milliseconds: 16));
       pixels -= dy;
-      expect(run.controller.offset, closeTo(pixels, .01), reason: '$scene #${swipe.tick}');
+      expect(run.offset, closeTo(pixels, .01), reason: '$scene #${swipe.tick}');
       if (swipe.tick == Swipe.warm) run.reset();
     }
     expect(swipe.tick, Swipe.warm + 4 * Swipe.steps);
     expect(pixels, 576);
     if (scene == .typed) {
-      // 只约束滑动期，不把挂载时建立类型表的成本混进来。
-      expect(run.types, lessThan(128 * 64));
+      // 只统计滑动期。即便有十万条数据，也只查询新进入窗口的行。
+      expect(run.types, lessThan(128));
       expect(run.mounts, lessThanOrEqualTo(4));
     }
     await tester.sendEventToBinding(swipe.up);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(run.live, 0);
-    expect(run.controller.hasClients, isFalse);
-    run.controller.dispose();
+    expect(run.attached, isFalse);
+    run.dispose();
     return (builds: run.builds, layouts: run.layouts, mounts: run.mounts);
   }
 

@@ -5,3 +5,6 @@ export 'src/foundation/focus/focus.dart' show FocusReason, FocusUtil, FocusVisib
 export 'src/foundation/shortcut/shortcut.dart' show Shortcut;
 export 'src/foundation/haptics.dart' show TouchHaptics;
 export 'src/foundation/viewport_bounds.dart' show ViewportBounds;
+
+// 虚拟视口与表格共用的行高索引。
+export 'src/foundation/extent_index.dart' show ExtentIndex;

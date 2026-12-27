@@ -48,7 +48,7 @@ void main() {
 
   testWidgets('双轴正文从禁用轨道变为活动，垂直步进、水平移动和切换折行可往返', (t) async {
     final key = GlobalKey<InputState>();
-    final ctl = ScrollController();
+    final ctl = ScrollDriver();
     addTearDown(ctl.dispose);
     Future<void> build({bool wrap = false}) async {
       await t.pumpWidget(
@@ -74,10 +74,9 @@ void main() {
     await t.pumpAndSettle();
     expect(ctl.offset, closeTo(20, 1));
     final h = t
-        .stateList<ScrollableState>(find.descendant(of: find.byKey(key), matching: find.bySubtype<Scrollable>()))
-        .where((s) => s.position.axis == Axis.horizontal)
-        .first
-        .position;
+        .widgetList<ScrollScope>(find.descendant(of: find.byKey(key), matching: find.byType(ScrollScope)))
+        .firstWhere((s) => s.cross != null)
+        .cross!;
     expect(h.maxScrollExtent, greaterThan(100));
     await t.tapAt(t.getBottomRight(tracks().at(1)) - const Offset(8, 8));
     await t.pumpAndSettle();

@@ -29,7 +29,7 @@ void main() {
       onPressed: () => events.add(label),
       child: const WinIcon(.taskView),
     );
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
       host(

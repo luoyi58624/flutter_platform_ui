@@ -25,9 +25,6 @@ class _NoChromeBehavior extends ScrollBehavior {
 
   @override
   Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
-
-  @override
-  ScrollPhysics getScrollPhysics(BuildContext context) => const ClampingScrollPhysics();
 }
 
 void main() {
@@ -248,7 +245,7 @@ void main() {
     // 底下漂移"反推手势归属已定。
     var taps = 0;
     var cancels = 0;
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
@@ -417,7 +414,7 @@ void main() {
 
   testWidgets('TAP-B15: 长距离滚动全程跟手，不得出现停顿帧', (tester) async {
     // 漂移判据跑在每个 move 上，必须证明它不会掐断滚动本身。
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
@@ -499,7 +496,7 @@ void main() {
 
   testWidgets('TAP-B7: 滚动容器里的子项——滚动后抬手不得误触发 tap', (tester) async {
     var taps = 0;
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
@@ -542,7 +539,7 @@ void main() {
 
   testWidgets('TAP-B8: 滚动容器里的子项——原地轻点仍触发 tap', (tester) async {
     var taps = 0;
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(

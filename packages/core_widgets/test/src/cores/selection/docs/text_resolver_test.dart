@@ -34,7 +34,7 @@ class _Document {
 
   static Widget _line(String source) => Div(key: ValueKey(source), style: _style, child: source);
 
-  Future<void> mount({ScrollController? scroll}) {
+  Future<void> mount({ScrollDriver? scroll}) {
     final child = scroll == null
         ? Column(
             mainAxisSize: MainAxisSize.min,
@@ -43,11 +43,11 @@ class _Document {
           )
         : Div(
             style: Style(width: 400, height: 200),
-            child: Scroll.sliver(
+            child: Scroll.virtual(
               controller: scroll,
               scrollCacheExtent: const ScrollCacheExtent.pixels(0),
-              slivers: [
-                SliverList.recycler(
+              segments: [
+                VirtualList.recycler(
                   itemCount: 100,
                   itemBuilder: (context, index) => ValueListenableBuilder<int>(
                     valueListenable: index,
@@ -251,7 +251,7 @@ void main() {
 
   testDocument('回收后关闭解析器，离屏全选快照复制原文，重挂仍覆盖完整文字', (tester, doc) async {
     final clipboard = mockClipboard(tester);
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     doc.words['row-2'] = 'translated';
     await doc.mount(scroll: scroll);
@@ -272,7 +272,7 @@ void main() {
   });
 
   testDocument('离屏更换语言：仅已回收的译文回退为原文，回挂按新语言显示且端点不越界', (tester, doc) async {
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     doc.words['row-2'] = 'station';
     doc.words['row-3'] = 'bridge';
@@ -298,7 +298,7 @@ void main() {
   });
 
   testDocument('回收后更正同一策略的译文，回挂时不能将旧选区偏移套在新译文上', (tester, doc) async {
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     doc.words['row-2'] = 'translated';
     await doc.mount(scroll: scroll);

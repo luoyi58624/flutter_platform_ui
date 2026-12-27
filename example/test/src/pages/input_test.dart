@@ -12,7 +12,7 @@ void main() {
     Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
     await tester.pumpWidget(MainApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(label('输入框'));
+    await ScrollScope.reveal(tester.element(label('输入框')));
     await tester.tap(label('输入框'));
     await tester.pumpAndSettle();
     expect(find.byType(Input), findsNWidgets(3));

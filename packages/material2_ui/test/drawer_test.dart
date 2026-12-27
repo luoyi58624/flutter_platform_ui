@@ -144,7 +144,7 @@ void main() {
 
   testWidgets('双向连续模式把列表边界的剩余拖动交给面板，反向展开后还能继续滚动', (tester) async {
     final context = await mount(tester);
-    final scroll = ScrollController(initialScrollOffset: 50);
+    final scroll = ScrollDriver(initialPixels: 50);
     addTearDown(scroll.dispose);
     final result = M2Drawer.show<void>(
       context,
@@ -155,7 +155,7 @@ void main() {
         key: ValueKey('scroll'),
         controller: scroll,
         primary: false,
-        physics: ClampingScrollPhysics(),
+        physics: .clamp,
         children: [SizedBox(height: 1200)],
       ),
     );

@@ -1,373 +1,146 @@
-import 'dart:async';
-import 'dart:math' as math;
+part of '../position.dart';
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, VoidCallback, defaultTargetPlatform, precisionErrorTolerance;
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-
-import '../../../../flutter_widgets.dart';
-
-const Duration _pointerScrollTouchpadWindow = Duration(milliseconds: 80);
-const Duration _wheelScrollBurstWindow = Duration(milliseconds: 90);
-
-/// 段落抵达目标后的续接宽限:慢速逐格滚轮(常见阅读节奏 150ms+/格)下,
-/// 上一段结束与下一格之间保持活动不拆除,避免滚动条淡出与
-/// isScrolling 通知逐格抖动;宽限内新事件无缝续接,
-/// 期满无输入后再结算并恢复 hover。
-const Duration _wheelSettleGrace = Duration(milliseconds: 150);
-const double _pointerScrollTouchpadDelta = 20.0;
-const double _wheelScrollEpsilon = 0.01;
-
-/// 滚动位置的平滑滚轮编排，负责目标累积、动画接续和触控板直滚判定。
-final class SmoothPointerScrollController {
-  SmoothPointerScrollController(this._position);
-
-  final ScrollPositionWithSingleContext _position;
-
-  // Windows 客户端与 Windows 上的桌面浏览器共用平滑滚轮。
-  static bool get isSupported => defaultTargetPlatform == TargetPlatform.windows;
-
-  double _targetForDelta(double from, double delta) =>
-      (from + delta).clamp(_position.minScrollExtent, _position.maxScrollExtent).toDouble();
+/// Windows 离散滚轮按目标续接。连续小步来自触控板，原样交给位置，不叠加惯性。
+final class SmoothPointerScrollController(final ScrollHostPosition _position) {
+  static bool get isSupported => defaultTargetPlatform == .windows;
+  static const _epsilon = .01;
 
   Ticker? _ticker;
-
-  _WheelScrollActivity? _activity;
-  Duration _elapsed = Duration.zero;
-  Duration? _frameTimeOrigin;
-  Duration _lastRetarget = Duration.zero;
-  Duration _totalDuration = Duration.zero;
-  Duration? _graceUntil;
-  double _initialPixels = 0.0;
+  int? _session;
+  Duration? _origin, _lastWheel;
+  Duration _elapsed = .zero, _start = .zero, _end = .zero;
   double? _target;
-  double _velocity = 0.0;
-  late _HermiteEaseOut _curve;
-  Duration? _lastWheelTimeStamp;
-  double? _lastWheelDirection;
-  int _wheelBurstTicks = 0;
+  double _from = 0, _slope = 2, _direction = 0;
+  int _burst = 0;
+
+  double _bound(double value) => value.clamp(_position.minScrollExtent, _position.maxScrollExtent);
 
   bool canConsumeDelta(double delta) {
-    final pixels = _position.pixels;
-    final immediateTarget = _targetForDelta(pixels, delta);
-    if ((immediateTarget - pixels).abs() > precisionErrorTolerance) {
-      return true;
-    }
-
-    final activeTarget = _target;
-    if (activeTarget == null) return false;
-    final target = _targetForDelta(activeTarget, delta);
-    return (target - activeTarget).abs() > precisionErrorTolerance;
+    bool moves(double from) => (_bound(from + delta) - from).abs() > precisionErrorTolerance;
+    return moves(_position.pixels) || _target != null && moves(_target!);
   }
 
+  /// 同向连滚累积到前一个目标，变向则从当前位置重新计步。
   void applyPointerScroll(PointerScrollEvent event, double delta) {
-    if (_shouldApplyDirectly(event, delta)) {
+    if (!_position.alive || !_position.hasDimensions || !delta.isFinite || delta == 0) return;
+    if (event.kind != .mouse || _touchpad(event, delta)) {
       reset();
       _position.pointerScroll(delta);
-    } else {
-      _retarget(event, delta);
+      return;
     }
+
+    final last = _lastWheel;
+    final time = event.timeStamp;
+    final burst =
+        last != null && _direction == delta.sign && time >= last && time - last <= const Duration(milliseconds: 90);
+    _burst = burst ? math.min(_burst + 1, 6) : 0;
+    _direction = delta.sign;
+    _lastWheel = time;
+    final pixels = _position.pixels;
+    final previous = _target ?? pixels;
+    final remaining = previous - pixels;
+    final base = remaining.abs() > _epsilon && remaining.sign != delta.sign ? pixels : previous;
+    final target = _bound(base + delta * (1 + _burst * .5));
+    if ((target - previous).abs() <= _epsilon) return;
+
+    if (_session != _position._generation) {
+      final id = _position.begin(.wheel, onStop: _clear);
+      if (id != _position._generation) return;
+      _session = id;
+    }
+    final now = _now;
+    final (from, speed) = _target == null ? (pixels, 0.0) : _sample(now);
+    final distance = target - from;
+    if (distance.abs() <= _epsilon) {
+      _position.setPixels(target);
+      reset();
+      return;
+    }
+
+    // 最长 200 ms。承接上一段末速度时限制初始斜率，保证单调、无过冲。
+    final seconds = speed * distance > 0 ? math.min(.2, 2.5 * distance / speed) : .2;
+    _start = now;
+    _end = now + Duration(microseconds: math.max(1, (seconds * 1e6).round()));
+    _slope = (speed * seconds / distance).clamp(2.0, 3.0);
+    _from = from;
+    _target = target;
+    _position.velocity = speed;
+    final ticker = _ticker ??= _position.vsync.createTicker(_tick);
+    if (!ticker.isActive) ticker.start();
+  }
+
+  // 在本帧的 ticker 之前也可能收到新输入，不能拿设备时间戳和帧时钟相减。
+  Duration get _now {
+    final scheduler = SchedulerBinding.instance;
+    if (_origin == null || scheduler.schedulerPhase == .idle) return _elapsed;
+    final now = scheduler.currentFrameTimeStamp - _origin!;
+    return now > _elapsed ? now : _elapsed;
+  }
+
+  /// 同一个三次 Hermite 多项式同时给出位置和速度，续接时不回到上一帧。
+  (double, double) _sample(Duration time) {
+    if (time >= _end) return (_target!, 0);
+    final us = (_end - _start).inMicroseconds;
+    final t = (time - _start).inMicroseconds.clamp(0, us) / us;
+    final u = 1 - t;
+    final delta = _target! - _from;
+    final value = t * t * (3 - 2 * t) + _slope * t * u * u;
+    final derivative = u * (6 * t + _slope * (1 - 3 * t));
+    return (_from + delta * value, delta * derivative * 1e6 / us);
+  }
+
+  void _tick(Duration elapsed) {
+    _elapsed = elapsed;
+    _origin ??= SchedulerBinding.instance.currentFrameTimeStamp - elapsed;
+    final id = _session;
+    final (value, velocity) = _sample(elapsed);
+    _position.velocity = velocity;
+    final excess = _position.setPixels(value);
+    if (id != _session) return;
+    // 末端保留 150 ms 的续接期，让慢速逐格滚动也只产生一次活动开始和结束。
+    if (excess.abs() > precisionErrorTolerance || elapsed >= _end + const Duration(milliseconds: 150)) reset();
+  }
+
+  void _clear() {
+    _ticker?.stop();
+    _session = null;
+    _target = null;
+    _origin = _lastWheel = null;
+    _elapsed = .zero;
   }
 
   void reset() {
-    _finishAnimation(settle: false);
+    if (_session == _position._generation) {
+      _position.stop();
+    } else {
+      _clear();
+    }
+  }
+
+  // 小步输入后的 80 ms 内即使跨过嵌套视口，也仍按同一触控板序列处理。
+  static final _touchpads = <(int, int), Timer>{};
+  (int, int)? _device;
+  Timer? _timer;
+
+  bool _touchpad(PointerScrollEvent event, double delta) {
+    final id = (event.viewId, event.device);
+    if (delta.abs() > 20 && !_touchpads.containsKey(id)) return false;
+    _releaseDevice();
+    _device = id;
+    _touchpads[id]?.cancel();
+    _timer = _touchpads[id] = Timer(const .new(milliseconds: 80), _releaseDevice);
+    return true;
+  }
+
+  void _releaseDevice() {
+    if (_timer != null && _touchpads[_device] == _timer) _touchpads.remove(_device);
+    _timer?.cancel();
+    _timer = null;
   }
 
   void dispose() {
     reset();
     _ticker?.dispose();
-    _ticker = null;
-    _PointerScrollTouchpadSession.release(this);
-  }
-
-  bool _shouldApplyDirectly(PointerScrollEvent event, double delta) {
-    if (event.kind != PointerDeviceKind.mouse) return true;
-    // Windows 客户端和浏览器都可能把触控板上报为鼠标滚轮。
-    if (delta.abs() > _pointerScrollTouchpadDelta && !_PointerScrollTouchpadSession.active) return false;
-    _PointerScrollTouchpadSession.markActive(this);
-    return true;
-  }
-
-  void _retarget(PointerScrollEvent event, double delta) {
-    if (!_position.hasPixels || !_position.hasContentDimensions) return;
-
-    final wheelDelta = _wheelDeltaForAnimation(event, delta);
-    final currentPixels = _position.pixels;
-    final activeTarget = _target;
-    final breakTarget = _shouldBreakTarget(wheelDelta, activeTarget);
-    final base = breakTarget ? currentPixels : (activeTarget ?? currentPixels);
-    final target = _targetForDelta(base, wheelDelta);
-    final currentTarget = activeTarget ?? currentPixels;
-    // 已钳到同一边界时继续跑原段，重启会使尾段一再延长。
-    if ((target - currentTarget).abs() <= _wheelScrollEpsilon) {
-      return;
-    }
-
-    // 开始活动的通知可能触发新命令并接管滚动，旧请求随活动结束。
-    if (!_ensureActivity()) return;
-
-    final wasAnimating = _ticker?.isActive ?? false;
-    final now = wasAnimating ? _animationTime : Duration.zero;
-    final current = wasAnimating ? _valueAt(now) : currentPixels;
-    _velocity = wasAnimating ? _velocityAt(now) : 0.0;
-    final newDelta = target - current;
-    if (newDelta.abs() <= _wheelScrollEpsilon) {
-      _applyPixels(target);
-      _finishAnimation(settle: true);
-      return;
-    }
-
-    final duration = _wheelSegmentDuration(newDelta, _velocity);
-    if (duration <= Duration.zero) {
-      _applyPixels(target);
-      _finishAnimation(settle: true);
-      return;
-    }
-
-    final durationSeconds = duration.inMicroseconds / Duration.microsecondsPerSecond;
-    final initialSlope = wasAnimating ? _velocity * durationSeconds / newDelta : 0.0;
-    _initialPixels = current;
-    _target = target;
-    _curve = _HermiteEaseOut(initialSlope.clamp(2.0, 3.0).toDouble());
-    _graceUntil = null;
-    _lastRetarget = now;
-    _totalDuration = now + duration;
-    _activity?.velocity = _velocity;
-
-    final ticker = _ticker ??= Ticker(_handleTick, debugLabel: 'Scroll pointer scroll');
-    if (!ticker.isActive) {
-      _elapsed = Duration.zero;
-      ticker.start();
-    }
-  }
-
-  double _wheelDeltaForAnimation(PointerScrollEvent event, double delta) {
-    // 90ms 内同向连击累积，变向或断流时重新计数。
-    final direction = delta.sign;
-    final lastTimeStamp = _lastWheelTimeStamp;
-    final sameDirection = _lastWheelDirection == direction;
-    final withinBurst =
-        lastTimeStamp != null &&
-        event.timeStamp >= lastTimeStamp &&
-        event.timeStamp - lastTimeStamp <= _wheelScrollBurstWindow;
-
-    _wheelBurstTicks = sameDirection && withinBurst ? _wheelBurstTicks + 1 : 0;
-    _lastWheelTimeStamp = event.timeStamp;
-    _lastWheelDirection = direction;
-
-    // 首格保留原始步长，连续同向输入最多加速到四倍。
-    return delta * math.min(1.0 + _wheelBurstTicks * 0.5, 4.0);
-  }
-
-  bool _shouldBreakTarget(double delta, double? activeTarget) {
-    if (activeTarget == null) return false;
-    final remaining = activeTarget - _position.pixels;
-    if (remaining.abs() <= _wheelScrollEpsilon) return false;
-    return delta.sign != remaining.sign;
-  }
-
-  bool _ensureActivity() {
-    final current = _activity;
-    if (current != null && !current.disposed) return true;
-    late final _WheelScrollActivity activity;
-    activity = _WheelScrollActivity(
-      _position,
-      onDisposed: () {
-        if (!identical(_activity, activity)) return;
-        _activity = null;
-        _clearAnimationState(stopTicker: true);
-      },
-    );
-    _activity = activity;
-    _position.beginActivity(activity);
-    return !activity.disposed;
-  }
-
-  void _handleTick(Duration elapsed) {
-    _elapsed = elapsed;
-    _frameTimeOrigin = SchedulerBinding.instance.currentFrameTimeStamp - elapsed;
-    final target = _target;
-    final activity = _activity;
-    if (target == null || activity == null || activity.disposed) {
-      _clearAnimationState(stopTicker: true);
-      return;
-    }
-
-    final value = _valueAt(elapsed);
-    if (activity.disposed || !identical(_activity, activity)) return;
-    final overscroll = _applyPixels(value);
-    if (activity.disposed || !identical(_activity, activity)) return;
-    _velocity = _velocityAt(elapsed);
-    activity.velocity = _velocity;
-
-    // 顶到边界立即结算,不给宽限(边缘处 hover 应立刻恢复可用)。
-    if (overscroll.abs() > precisionErrorTolerance) {
-      _finishAnimation(settle: true);
-      return;
-    }
-    final done = elapsed >= _totalDuration || (_position.pixels - target).abs() <= _wheelScrollEpsilon;
-    if (done) {
-      _applyPixels(target);
-      if (activity.disposed || !identical(_activity, activity)) return;
-      // 抵达目标不立即结算:保持活动一个续接宽限,慢速逐格滚动不再逐格
-      // 拆建 activity;宽限内 retarget 会清掉 _graceUntil 无缝续接。
-      final graceUntil = _graceUntil ??= elapsed + _wheelSettleGrace;
-      if (elapsed >= graceUntil) {
-        _finishAnimation(settle: true);
-      }
-    }
-  }
-
-  // 输入可能在本帧 ticker 回调之前到达；使用同一帧时钟，避免回到上一帧换段。
-  // PointerEvent 时间戳可来自外部转发，不拿它与 Scheduler 的 epoch 混算。
-  Duration get _animationTime {
-    final origin = _frameTimeOrigin;
-    final scheduler = SchedulerBinding.instance;
-    if (origin == null || scheduler.schedulerPhase == SchedulerPhase.idle) return _elapsed;
-    final now = scheduler.currentFrameTimeStamp - origin;
-    return now > _elapsed ? now : _elapsed;
-  }
-
-  double _velocityAt(Duration elapsed) {
-    final target = _target;
-    final duration = _totalDuration - _lastRetarget;
-    if (target == null || duration <= Duration.zero || elapsed >= _totalDuration) return 0.0;
-    final progress = (elapsed - _lastRetarget).inMicroseconds / duration.inMicroseconds;
-    return _curve.slopeAt(progress) *
-        (target - _initialPixels) *
-        Duration.microsecondsPerSecond /
-        duration.inMicroseconds;
-  }
-
-  double _valueAt(Duration elapsed) {
-    final target = _target;
-    if (target == null) return _position.pixels;
-
-    final duration = _totalDuration - _lastRetarget;
-    final t = elapsed - _lastRetarget;
-    if (duration <= Duration.zero || t >= duration) return target;
-    if (t <= Duration.zero) return _initialPixels;
-
-    final progress = (t.inMicroseconds / duration.inMicroseconds).clamp(0.0, 1.0).toDouble();
-    final eased = _curve.transform(progress);
-    return _initialPixels + (target - _initialPixels) * eased;
-  }
-
-  double _applyPixels(double value) {
-    final pixels = _position.pixels;
-    final target = _targetForDelta(pixels, value - pixels);
-    if ((target - pixels).abs() <= precisionErrorTolerance) return 0.0;
-    return _position.setPixels(target);
-  }
-
-  void _finishAnimation({required bool settle}) {
-    _clearAnimationState(stopTicker: true);
-    final activity = _activity;
-    _activity = null;
-    if (activity == null || activity.disposed) return;
-    // 卸载时通知宿主已解除，活动会由 ScrollPosition.dispose 释放，不能再派发结束通知。
-    if (_position.context.notificationContext == null) return;
-    if (settle) {
-      _position.goBallistic(0.0);
-    } else {
-      _position.goIdle();
-    }
-  }
-
-  void _clearAnimationState({required bool stopTicker}) {
-    if (stopTicker) _ticker?.stop();
-    _elapsed = Duration.zero;
-    _frameTimeOrigin = null;
-    _lastRetarget = Duration.zero;
-    _totalDuration = Duration.zero;
-    _graceUntil = null;
-    _initialPixels = 0.0;
-    _target = null;
-    _velocity = 0.0;
-    _lastWheelTimeStamp = null;
-    _lastWheelDirection = null;
-    _wheelBurstTicks = 0;
-  }
-}
-
-Duration _wheelSegmentDuration(double delta, double velocity) {
-  const duration = Duration(milliseconds: 200);
-  // 同向速度较快时缩短尾段，反向则给足转向时间。
-  if (velocity.abs() > _wheelScrollEpsilon) {
-    final seconds = delta / velocity * 2.5;
-    if (seconds > 0.0) {
-      final bound = Duration(microseconds: (seconds * Duration.microsecondsPerSecond).round());
-      if (bound < duration) return bound;
-    }
-  }
-  return duration;
-}
-
-// 初始斜率为 2 时等同于 decelerate，最高到 3 仍保持单调且无过冲。
-class _HermiteEaseOut extends Curve {
-  const _HermiteEaseOut(this.initialSlope);
-
-  final double initialSlope;
-
-  @override
-  double transformInternal(double t) {
-    final u = 1.0 - t;
-    return t * t * (3.0 - 2.0 * t) + initialSlope * t * u * u;
-  }
-
-  double slopeAt(double progress) {
-    final t = progress.clamp(0.0, 1.0).toDouble();
-    return 6 * t * (1 - t) + initialSlope * (1 - t) * (1 - 3 * t);
-  }
-}
-
-final class _PointerScrollTouchpadSession {
-  _PointerScrollTouchpadSession._();
-
-  static bool active = false;
-  static Timer? _timer;
-  static final Set<SmoothPointerScrollController> _owners = <SmoothPointerScrollController>{};
-
-  static void markActive(SmoothPointerScrollController owner) {
-    active = true;
-    _owners.add(owner);
-    _timer?.cancel();
-    _timer = Timer(_pointerScrollTouchpadWindow, reset);
-  }
-
-  static void release(SmoothPointerScrollController owner) {
-    _owners.remove(owner);
-    if (_owners.isEmpty) reset();
-  }
-
-  static void reset() {
-    active = false;
-    _owners.clear();
-    _timer?.cancel();
-    _timer = null;
-  }
-}
-
-class _WheelScrollActivity extends ScrollActivity {
-  _WheelScrollActivity(super.delegate, {required this.onDisposed});
-
-  final VoidCallback onDisposed;
-
-  bool disposed = false;
-
-  @override
-  bool get shouldIgnorePointer => false;
-
-  @override
-  bool get isScrolling => true;
-
-  @override
-  double velocity = 0.0;
-
-  @override
-  void dispose() {
-    disposed = true;
-    onDisposed();
-    super.dispose();
+    _releaseDevice();
   }
 }

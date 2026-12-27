@@ -146,8 +146,8 @@ void main() {
     );
     expect(more, findsNothing);
     expect(tester.getSize(label('Select all')).width, greaterThan(120));
-    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
-    scroll.position.jumpTo(scroll.position.maxScrollExtent);
+    final scroll = tester.widget<ScrollScope>(find.byType(ScrollScope));
+    scroll.main.jumpTo(scroll.main.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(label('Copy').hitTestable(), findsOneWidget);
   });

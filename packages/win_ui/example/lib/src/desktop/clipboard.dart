@@ -21,7 +21,7 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
   late DesktopSession session;
   FileStore get files => session.files;
   Color get ink => session.prefs.shellInk;
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   static const _extent = 84.0;
   int _current = 0;
 
@@ -59,7 +59,7 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
     if (next != null) {
       node.requestFocus();
       setState(() => _current = next.clamp(0, clips.length - 1));
-      if (_scroll.hasClients) {
+      if (_scroll.attached) {
         final pos = _scroll.position;
         final top = _current * _extent;
         final end = top + _extent - pos.viewportDimension;
@@ -238,11 +238,15 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
           child: clips.isEmpty
               ? _empty()
               : WinScrollFrame(
-                  child: ListView.builder(
+                  child: Scroll.virtual(
                     controller: _scroll,
-                    itemExtent: _extent,
-                    itemCount: clips.length,
-                    itemBuilder: (_, i) => _item(clips[i], i == index),
+                    segments: [
+                      VirtualList.builder(
+                        itemExtent: _extent,
+                        itemCount: clips.length,
+                        itemBuilder: (_, i) => _item(clips[i], i == index),
+                      ),
+                    ],
                   ),
                 ),
         ),

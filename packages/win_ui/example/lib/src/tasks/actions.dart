@@ -477,45 +477,51 @@ extension _TaskCommands on _TaskState {
       },
       child: WinScrollFrame(
         verticalStep: 39,
-        child: ListView.builder(
+        child: Scroll.virtual(
           controller: _compactScroll,
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          itemExtent: 39,
-          itemCount: apps.length,
-          itemBuilder: (context, i) {
-            final task = apps[i];
-            return WinContextMenu(
-              getItems: () => [
-                MenuItem(title: '切换到(S)', onPressed: () => _switchTo(task)),
-                MenuItem(title: '结束任务(E)', onPressed: () => _end(task)),
-                MenuItem(title: '运行新任务(N)', onPressed: _newTask),
-              ],
-              child: WinSelectionItem(
-                key: ValueKey('quick-${task.first.app!.name}'),
-                selected: _quickSelected == task.id,
-                style: const Style(alignment: .centerLeft),
-                onSelect: () => update(() => _quickSelected = task.id),
-                onOpen: () => _switchTo(task),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: Row(
-                    children: [
-                      ShellIcon(task.first.icon, size: 24),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          task.name,
-                          style: TextStyle(fontSize: 13, color: ink),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+          segments: [
+            VirtualPadding(
+              padding: const .symmetric(vertical: 4),
+              child: VirtualList.builder(
+                itemExtent: 39,
+                itemCount: apps.length,
+                itemBuilder: (context, i) {
+                  final task = apps[i];
+                  return WinContextMenu(
+                    getItems: () => [
+                      MenuItem(title: '切换到(S)', onPressed: () => _switchTo(task)),
+                      MenuItem(title: '结束任务(E)', onPressed: () => _end(task)),
+                      MenuItem(title: '运行新任务(N)', onPressed: _newTask),
+                    ],
+                    child: WinSelectionItem(
+                      key: ValueKey('quick-${task.first.app!.name}'),
+                      selected: _quickSelected == task.id,
+                      style: const Style(alignment: .centerLeft),
+                      onSelect: () => update(() => _quickSelected = task.id),
+                      onOpen: () => _switchTo(task),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        child: Row(
+                          children: [
+                            ShellIcon(task.first.icon, size: 24),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                task.name,
+                                style: TextStyle(fontSize: 13, color: ink),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

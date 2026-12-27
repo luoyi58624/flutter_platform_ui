@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show ButtonGroup, ButtonGroupItem, ButtonGroupItemState;
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -48,7 +48,7 @@ class const WinNavigationView<T extends Object>({
 
 /// 可选命令入口，例如窄窗口中搜索快捷键先展开导航，再交给输入框。
 class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T>> {
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
   final _menu = FocusNode(debugLabel: '导航菜单');
   final _scope = FocusScopeNode(debugLabel: '导航栏', traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
   final _anchors = <T, GlobalKey>{};
@@ -100,12 +100,10 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final key = _target;
       _target = null;
-      if (!mounted || !isPaneOpen || !_scroll.hasClients || key == null) return;
+      if (!mounted || !isPaneOpen || !_scroll.attached || key == null) return;
       final target = _anchors[key]?.currentContext?.findRenderObject();
       if (target is! RenderBox || !target.hasSize) return;
-      final p = _scroll.position;
-      p.ensureVisible(target, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-      p.ensureVisible(target, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+      target.showOnScreen();
     });
   }
 
@@ -205,7 +203,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
         closePane();
         return .handled;
       },
-      child: SingleChildScrollView(
+      child: Scroll.single(
         controller: _scroll,
         padding: const EdgeInsets.only(bottom: 8),
         child: Column(

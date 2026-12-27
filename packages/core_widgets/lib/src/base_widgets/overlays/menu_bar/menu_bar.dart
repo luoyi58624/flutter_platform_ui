@@ -169,8 +169,8 @@ class MenuBarState extends State<MenuBar> {
       if (!mounted) return;
       final target = _nodes[_entry]?.context;
       final render = target?.findRenderObject();
-      final scroll = target == null ? null : Scrollable.maybeOf(target, axis: .horizontal);
-      if (render != null && scroll != null) scroll.position.ensureVisible(render, alignment: .5);
+      final scroll = target == null ? null : ScrollScope.maybeOf(target, axis: .horizontal);
+      if (render != null && scroll != null) scroll.ensureVisible(render, alignment: .5);
       setState(() {});
     });
   }

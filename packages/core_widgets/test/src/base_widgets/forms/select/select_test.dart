@@ -117,7 +117,7 @@ void main() {
     final first = find.byKey(const ValueKey(1)), last = find.byKey(const ValueKey(40));
     final viewport = find.ancestor(of: first, matching: find.byType(Scroll)).first;
     final point = tester.getCenter(viewport);
-    final position = Scrollable.of(tester.element(first)).position;
+    final position = ScrollScope.maybeOf(tester.element(first))!;
     await tester.timedDragFrom(point, const Offset(0, -85), const Duration(seconds: 1));
     await tester.pumpAndSettle();
     final dragged = position.pixels;

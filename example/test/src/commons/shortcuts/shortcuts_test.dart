@@ -159,7 +159,7 @@ void main() {
   testWidgets('编辑器持焦时也能跳转，返回后保留编辑内容', (tester) async {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(label('编辑器'));
+    await ScrollScope.reveal(tester.element(label('编辑器')));
     await tester.tap(label('编辑器'));
     await tester.pumpAndSettle();
     await tester.tap(label('插入日期'));

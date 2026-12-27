@@ -1,13 +1,14 @@
+import '../position.dart' show ScrollScope;
+
 import 'dart:math' show max, pi;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../flutter_widgets.dart';
-import '../../../styles/style/style.dart' show Style;
 import '../../div/index.dart' show Div;
 import '../../progress/index.dart' show Progress;
 
-/// 在当前列表的视口内选择刷新器，可通过 Scrollable.of(context) 读取本层滚动位置。
+/// 在当前列表的视口内选择刷新器，可通过 ScrollScope.of(context) 读取本层滚动位置。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
 
 /// 下拉刷新状态；未激活时使用 null。
@@ -87,7 +88,7 @@ class Refresher {
   bool get hapticOnTrigger => false;
 
   /// 刷新完成后在停靠位停留多久再收起，用来展示完成态的文案或图标。
-  Duration get finishDelay => Duration.zero;
+  Duration get finishDelay => .zero;
 
   static const _diameter = 32.0;
 
@@ -96,7 +97,7 @@ class Refresher {
   /// 返回的节点铺满视口且不参与命中，需要自行对齐到滚动起点一侧。
   Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
     // 统一按顶部下拉绘制，横向滚动时连同停靠位置一起转到起点一侧。
-    final turns = switch (Scrollable.maybeOf(context)?.axisDirection) {
+    final turns = switch (ScrollScope.maybeOf(context)?.axisDirection) {
       .right => -1,
       .left => 1,
       .up => 2,
@@ -112,27 +113,27 @@ class Refresher {
           if (status == null) return const SizedBox.shrink();
           final spinning = status == .refresh || status == .done;
           return Div(
-            style: Style(
-              alignment: Alignment.topCenter,
+            style: .new(
+              alignment: .topCenter,
               padding: .only(top: inset * value.progress),
             ),
             child: Div(
-              style: Style(
+              style: .new(
                 width: _diameter,
                 height: _diameter,
-                alignment: Alignment.center,
+                alignment: .center,
                 borderRadius: .circular(_diameter / 2),
-                bgColor: const Color(0xe6222933),
+                bgColor: const .new(0xe6222933),
                 opacity: value.progress,
               ),
               child: spinning
-                  ? const Progress.circle(color: Color(0xffffffff), strokeWidth: 2, style: Style(width: 18, height: 18))
+                  ? const Progress.circle(color: .new(0xffffffff), strokeWidth: 2, style: .new(width: 18, height: 18))
                   : Div(
-                      style: Style(
+                      style: .new(
                         transform: .rotate(status == .armed ? pi : 0),
-                        transition: const [.field(.transform, Duration(milliseconds: 150), Curves.easeOut)],
+                        transition: const [.field(.transform, .new(milliseconds: 150), Curves.easeOut)],
                       ),
-                      child: const CustomPaint(size: Size.square(_diameter), painter: _RefreshArrowPainter()),
+                      child: const CustomPaint(size: .square(_diameter), painter: _RefreshArrowPainter()),
                     ),
             ),
           );
@@ -148,7 +149,7 @@ final class _RefreshArrowPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
+    final center = size.center(.zero);
     final paint = Paint()
       ..color = const Color(0xffffffff)
       ..style = PaintingStyle.stroke

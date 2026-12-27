@@ -17,7 +17,7 @@ List<String> _paragraphs(int count) => [
   ],
 ];
 
-Widget _host(SelectionController selection, List<String> paragraphs, {ScrollController? scroll}) => ElTestApp(
+Widget _host(SelectionController selection, List<String> paragraphs, {ScrollDriver? scroll}) => ElTestApp(
   home: Div(
     style: Style(alignment: Alignment.topLeft),
     child: Div(
@@ -139,7 +139,7 @@ void main() {
     testWidgets('全量文档底部拖选时滚动并反向，固定锚点与中间正文不丢失 wheel=$wheel', (tester) async {
       final paragraphs = _paragraphs(80);
       final selection = SelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(selection.dispose);
       addTearDown(scroll.dispose);
       await tester.pumpWidget(_host(selection, paragraphs, scroll: scroll));
@@ -212,7 +212,7 @@ void main() {
   testWidgets('全量文档向上自动滚动时，每一帧都保留原锚点并完整选中经过的正文', (tester) async {
     final paragraphs = _paragraphs(80);
     final selection = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(selection.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(_host(selection, paragraphs, scroll: scroll));
