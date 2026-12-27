@@ -78,6 +78,50 @@ void main() {
     await d.save('controls-compact');
   });
 
+  testWidgets('菜单示例：Alt 入口、动态右键、复制粘贴与两种工具栏弹出菜单', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'menus');
+    await d.settle();
+    await d.press(.keyF, alt: true);
+    final bar = t.state<MenuBarState>(find.byType(WinMenuBar));
+    expect(bar.openedKey, '文件(F)');
+    await d.save('sample-menu-bar');
+    await d.press(.escape);
+    await d.press(.escape);
+    await d.click(d.key('sample-context'), right: true);
+    expect(DeskLabels.text('粘贴(P)'), findsOne);
+    await d.save('sample-menu-context');
+    await d.click(DeskLabels.text('复制(C)'));
+    await d.click(d.key('sample-context'), right: true);
+    await d.click(DeskLabels.text('粘贴(P)'));
+    WinListBox<int> list() => t.widget<WinListBox<int>>(find.byType(WinListBox<int>));
+    expect(list().options, hasLength(4));
+    await d.click(d.key('menu-new'));
+    await d.click(DeskLabels.text('备忘录'));
+    expect(list().options, hasLength(5));
+    await d.click(d.key('menu-order'));
+    await d.click(DeskLabels.text('名称（降序）'));
+    expect(list().options.first.text, '本周安排.txt');
+  });
+
+  testWidgets('专用框不输出密码原文，热键框只编辑自己的组合，清空地址同步四段', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'fields');
+    await d.settle();
+    await d.click(d.key('password'));
+    await d.type('example');
+    expect(DeskLabels.text('已输入 7 个字符'), findsOne);
+    expect(find.semantics.byValue('example'), findsNothing);
+    await d.click(d.key('shortcut'));
+    await d.press(.keyT, ctrl: true, shift: true);
+    expect(t.widget<WinHotKeyBox>(d.key('shortcut')).value!.label, 'Ctrl+Shift+T');
+    await d.click(find.byWidgetPredicate((w) => w is WinHyperlink && w.label == '清空地址'));
+    expect(t.widget<WinIpAddressBox>(d.key('ipv4')).value, isEmpty);
+    await d.save('sample-fields-edit');
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

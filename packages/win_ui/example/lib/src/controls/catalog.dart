@@ -2,6 +2,8 @@ import 'package:win_example/src/ui.dart';
 
 import 'actions.dart';
 import 'choices.dart';
+import 'fields.dart';
+import 'menus.dart';
 import 'values.dart';
 
 /// 目录只保存不可变的控件声明。启动时按 id 新挂载，不为未打开的项目分配控制器或侦听器。
@@ -52,6 +54,15 @@ class const ControlSample(
       size: .new(562, 372),
     ),
     .new('inputs', '文本输入', .edit, '单行、多行和文字选择', ['WinInput', 'WinTextBlock'], InputSample()),
+    .new(
+      'fields',
+      '专用输入框',
+      .keyboard,
+      '密码、快捷键和 IP 地址',
+      ['WinPasswordBox', 'WinHotKeyBox', 'WinIpAddressBox'],
+      FieldSample(),
+      size: .new(550, 480),
+    ),
     .new('choices', '组合框和搜索', .search, '单选、多选和搜索建议', ['WinComboBox', 'WinSearchBox'], ChoiceSample()),
     .new('lists', '列表框', .list, '万行多选与复选列表', ['WinListBox', 'WinScrollFrame'], ListSample(), size: .new(648, 494)),
     .new(
@@ -73,6 +84,16 @@ class const ControlSample(
       size: .new(668, 478),
     ),
     .new(
+      'rating',
+      '区间和评分',
+      .favorite,
+      '双游标滑块和半星评分',
+      ['WinRangeSlider', 'WinRatingControl'],
+      RatingSample(),
+      size: .new(552, 516),
+      modern: true,
+    ),
+    .new(
       'colors',
       '颜色',
       .palette,
@@ -90,6 +111,15 @@ class const ControlSample(
       ['WinCommandBar', 'WinCommandButton', 'WinQuickAction', 'WinUniformGrid', 'WinStatusBar', 'WinTooltip'],
       BarSample(),
       size: .new(567, 438),
+    ),
+    .new(
+      'menus',
+      '菜单和右键菜单',
+      .menu,
+      '菜单栏、弹出和子菜单',
+      ['WinMenu', 'WinMenuBar', 'WinContextMenu', 'WinPopupMenu', 'WinMenuButton'],
+      MenuSample(),
+      size: .new(578, 440),
     ),
   ];
 }
