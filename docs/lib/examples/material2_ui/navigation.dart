@@ -1,0 +1,42 @@
+import 'package:flutter/widgets.dart';
+import 'package:material2_ui/material2_ui.dart';
+
+/// 顶栏、底栏和页面切换。
+class M2NavigationExample extends StatefulWidget {
+  const M2NavigationExample({super.key});
+
+  @override
+  State<M2NavigationExample> createState() => _M2NavigationExampleState();
+}
+
+class _M2NavigationExampleState extends State<M2NavigationExample> {
+  int index = 0;
+
+  @override
+  Widget build(BuildContext context) => M2Scaffold(
+    appBar: M2AppBar(
+      title: index == 0 ? '收件箱' : '已收藏',
+      ignoreStatusBar: true,
+      actions: [
+        M2MoreButton(
+          builder: (context) => M2ListTile(
+            title: '返回收件箱',
+            onTap: (_) {
+              Popup.of(context).close();
+              setState(() => index = 0);
+            },
+          ),
+        ),
+      ],
+    ),
+    body: Center(child: Text(index == 0 ? '有 3 封未读邮件' : '还没有收藏')),
+    footer: M2BottomTabBar(
+      selectedIndex: index,
+      onChanged: (i) => setState(() => index = i),
+      children: const [
+        .new(icon: Icons.mail, label: '邮件'),
+        .new(icon: Icons.star, label: '收藏'),
+      ],
+    ),
+  );
+}

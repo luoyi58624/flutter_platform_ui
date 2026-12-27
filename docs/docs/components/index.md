@@ -11,6 +11,6 @@ import { catalog } from '../.vitepress/catalog'
 
 # 组件总览
 
-按用途浏览实现和交互示例。查构造参数、回调和返回值，请到 [API 参考](../api/)。
+按 UI 和用途浏览交互示例。输入包名或组件名（例如 `win_ui`、`M2Table`）可以直接筛选。底层类型的参数和回调见 [API 参考](../api/)。
 
-<Directory :groups="catalog" placeholder="搜索组件或用途，例如拖拽" />
+<Directory :groups="catalog" placeholder="搜索组件或用途，例如 WinTree、表单" />

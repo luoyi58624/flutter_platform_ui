@@ -1,6 +1,6 @@
 # Flutter Platform UI 文档
 
-[Div 视图](docs/div/index.md) 和 [EventEngin 事件引擎](docs/event/index.md) 的指南、可交互示例和 API 参考。VitePress 根目录在本包的 `docs/`，不是仓库里的 `docs/plans/`。
+[Material 2](docs/material2_ui/index.md) 和 [Windows](docs/win_ui/index.md) 的安装指南与组件示例，以及 [Div 视图](docs/div/index.md) 和 [EventEngin 事件引擎](docs/event/index.md) 的指南和 API 参考。VitePress 根目录在本包的 `docs/`，不是仓库里的 `docs/plans/`。
 
 ## 运行
 

@@ -17,6 +17,14 @@ hero:
       link: /components/
 
 features:
+  - title: Material 2 · material2_ui
+    details: 从一个计数按钮开始，试用报名表、文件表格和可撤销的消息。
+    link: /material2_ui/
+    linkText: 安装 Material 2
+  - title: Windows · win_ui
+    details: 切换平面和 Aero 外观，试用键盘菜单、文档页签和应用内窗口。
+    link: /win_ui/
+    linkText: 安装 Windows 组件
   - title: Div · 文字与布局
     details: 画一个蓝色矩形，加上圆角，再让颜色和圆角随鼠标悬停而变化。
     link: /div/
