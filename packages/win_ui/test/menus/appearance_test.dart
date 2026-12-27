@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:core_widgets/cores.dart' as core show Div, Menu;
+import 'package:core_widgets/cores.dart' as core show Div, Menu, Text;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,6 +83,77 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(core.Menu), findsNothing);
   }, variant: windows);
+
+  for (final (dpr, line, gutter) in const [(1.0, 22, 31), (1.75, 31, 40)]) {
+    for (final rtl in [false, true]) {
+      testWidgets('Win10 面板 ${dpr}x ${rtl ? 'RTL' : 'LTR'}：勾选底板、图标列、分隔线和悬停', (t) async {
+        final key = GlobalKey();
+        t.view.devicePixelRatio = dpr;
+        t.view.physicalSize = const Size(500, 320) * dpr;
+        addTearDown(t.view.reset);
+        const menu = WinMenu(
+          autofocus: false,
+          style: .new(style: .new(width: 280)),
+          items: [
+            MenuItem(title: '换行(W)', selected: true),
+            MenuItem.divider(),
+            MenuItem(title: '退出(X)'),
+            MenuItem(title: '粘贴(P)', shortcut: .paste, disabled: true),
+            MenuItem(
+              title: '查看(V)',
+              children: [MenuItem(title: '显示')],
+            ),
+          ],
+        );
+        await t.pumpWidget(
+          WinStage.build(
+            Align(
+              alignment: .topLeft,
+              child: RepaintBoundary(key: key, child: menu),
+            ),
+            width: 500,
+            rtl: rtl,
+          ),
+        );
+        await t.pumpAndSettle();
+        final panel = t.getRect(find.byType(core.Menu));
+        expect(panel.height * dpr, closeTo(6 + 4 * line + 7, .01));
+        final label = find.byWidgetPredicate((w) => w is core.Text && w.data == '退出(X)');
+        final title = t.getRect(label);
+        final start = rtl ? panel.right - title.right : title.left - panel.left;
+        expect(start * dpr, closeTo(gutter + 4, .01));
+
+        final normal = await _Pixels.read(t, key);
+        int x(int fromStart) => rtl ? normal.width - fromStart - 1 : fromStart;
+        final split = line + 6;
+        normal.check(x(0), 2, 0xcccccc);
+        normal.check(x(1), 4, 0xf2f2f2);
+        normal.check(x(3), 3, 0x90c8f6);
+        normal.check(x(3 + line - 1), 3, 0x90c8f6);
+        normal.check(x(3 + line), 3, 0xf0f0f0);
+        normal.check(x(gutter - 1), split, 0xf0f0f0);
+        normal.check(x(gutter), split - 1, 0xf2f2f2);
+        normal.check(x(gutter), split, 0xd7d7d7);
+        normal.check(x(gutter), split + 1, 0xf2f2f2);
+        normal.check(x(normal.width - 4), split, 0xd7d7d7);
+        normal.check(x(normal.width - 3), split, 0xf2f2f2);
+
+        final mouse = await t.createGesture(kind: .mouse);
+        await mouse.addPointer(location: const Offset(430, 240));
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(title.center);
+        await t.pumpAndSettle();
+        final hot = await _Pixels.read(t, key);
+        final y = split + 4;
+        hot.check(x(2), y, 0xf2f2f2);
+        hot.check(x(3), y, 0x90c8f6);
+        hot.check(x(gutter), y, 0x91c9f7);
+        hot.check(x(hot.width - 4), y, 0x91c9f7);
+        hot.check(x(hot.width - 3), y, 0xf2f2f2);
+        hot.check(x(gutter), y + line, 0xf2f2f2);
+      }, variant: windows);
+    }
+  }
 
   for (final (dpr, height) in const [(1.0, 19), (1.75, 33)]) {
     testWidgets('Win10 菜单栏 ${dpr}x：热区、展开框、底线和弹出锚点对齐原生物理像素', (t) async {

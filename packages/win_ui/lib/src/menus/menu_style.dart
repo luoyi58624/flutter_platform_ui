@@ -62,67 +62,168 @@ class _MenuSkin {
 
   List<BoxShadow> get _bevel => [BoxShadow(color: _tone(0xb3ffffff, 0x2effffff), inset: true, spreadRadius: 2)];
 
-  late final _highlight = aero
-      ? Style(
+  // Win10 的菜单使用两档位图边长，图标内边距和分隔线则是固定物理像素；
+  // 直接把 96 DPI 的整张面板等比放大，175% 下字号相同却会多出数十个像素的留白。
+  double get _mark => inline ? 16 : (dpr < 1.5 ? 16 : 25) * _pixel;
+  double get _checkWidth => _mark + 6 * _pixel;
+  double get _gutter => _mark + 12 * _pixel;
+
+  BoxShadow _rail(double width, Color color) => .new(color: color, offset: .new(rtl ? -width : width, 0), inset: true);
+
+  late final Style _highlight = contrast
+      ? _contrastFocus
+      : aero
+      ? .new(
           gradient: _vertical(_tone(0xfff2f8fc, 0xff52738a), _tone(0xffd8eaf5, 0xff36566d)),
-          border: Border.all(borderColor: _tone(0xff7da2ce, 0xff719bbb)),
+          border: .all(borderColor: _tone(0xff7da2ce, 0xff719bbb)),
           borderRadius: .circular(3),
           boxShadow: _bevel,
         )
-      : Style(bgColor: _tone(0xffffffff, 0xff404040));
+      : .new(bgColor: _tone(0xff91c9f7, 0xff404040), boxShadow: dark ? null : [_rail(_gutter, const .new(0xff90c8f6))]);
 
-  /// 业务选中用左栏勾选，展开高亮只应用于分支，不让选中的普通命令看起来仍在悬停。
-  Style? branchStyle(BuildContext context, MenuItem item) =>
-      item.children.isEmpty ? null : Style(onSelected: _highlight);
+  late final _branch = Style(onSelected: _highlight);
+  late final _checked = Style(onSelected: .new(boxShadow: [_rail(_checkWidth, _tone(0xff90c8f6, 0xff3e596d))]));
 
-  /// 图标区用连续的面板内阴影绘制。外缘高光、暗线、底色逐层覆盖，避免在组头、
-  /// 分隔线和滚动间隙处断开；行悬停时仍可自然覆盖分栏，不增加命中节点。
+  /// 展开只高亮分支，勾选只为图标槽着色。Win10 直接复用行的绘制，不因选中增删绘制节点。
+  Style? branchStyle(BuildContext context, MenuItem item) {
+    if (item.children.isNotEmpty) return _branch;
+    if (!aero && !contrast && item.selected && !item.disabled) return _checked;
+    return null;
+  }
+
+  /// 面板底色上连续画出图标栏，组头与分隔线不会把它截断。
   List<BoxShadow> get _panelShadows {
-    if (!aero) return const [BoxShadow(color: Color(0x29000000), offset: Offset(0, 2), blurRadius: 4)];
-    BoxShadow rail(double width, Color color) =>
-        BoxShadow(color: color, offset: Offset(rtl ? -width : width, 0), inset: true);
+    if (contrast) return const [];
+    const shadow = BoxShadow(color: .new(0x52000000), offset: .new(2, 2), blurRadius: 4);
+    if (!aero) {
+      return [
+        shadow,
+        if (!dark) ...[
+          _rail(_gutter + 3 * _pixel, const .new(0xfff0f0f0)),
+          .new(color: const .new(0xfff2f2f2), inset: true, spreadRadius: 3 * _pixel),
+        ],
+      ];
+    }
     return [
-      const BoxShadow(color: Color(0x52000000), offset: Offset(2, 2), blurRadius: 4),
-      rail(32, _tone(0xfffdfdfd, 0xff666666)),
-      rail(31, _tone(0xffbdbdbd, 0xff242424)),
-      rail(30, _tone(0xffeeeeee, 0xff404040)),
+      shadow,
+      _rail(32, _tone(0xfffdfdfd, 0xff666666)),
+      _rail(31, _tone(0xffbdbdbd, 0xff242424)),
+      _rail(30, _tone(0xffeeeeee, 0xff404040)),
       ..._bevel,
     ];
   }
 
-  /// 内核绘制的图标使用 Div 的 iconColor；自定义 Widget 还需要把同一颜色传给 Flutter，
-  /// 否则在没有全局 IconTheme 的暗色菜单中会退回黑色。纯文字行保持原树。
+  /// 内核图标走 Div 的 iconColor；外部 Widget 则需要把同一颜色传给 Flutter。
   Widget decorateRow(BuildContext context, MenuItem item, Div row) {
     Widget body = row;
     if (item.leading is Widget || item.trailing is Widget) {
       final menu = context.widget;
-      final color = row.style?.iconColor ?? (menu is Menu ? menu.style.style?.iconColor : null) ?? _ink;
+      final disabled = item.disabled ? row.style?.onDisabled?.iconColor : null;
+      final color = disabled ?? row.style?.iconColor ?? (menu is Menu ? menu.style.style?.iconColor : null) ?? _ink;
       body = IconTheme.merge(
-        data: IconThemeData(color: color),
+        data: .new(color: color),
         child: row,
       );
     }
-    return item.selected
+    return aero && item.selected
         ? CustomPaint(
-            painter: _CheckFrame(aero: aero, dark: dark, rtl: rtl),
+            painter: _AeroCheckFrame(dark: dark, rtl: rtl),
             child: body,
           )
         : body;
   }
 
-  late final panel = _buildPanel();
+  late final panel = aero ? _aeroPanel() : _desktopPanel();
 
-  MenuStyle _buildPanel() {
-    final fill = aero ? _tone(0xfff7f7f7, 0xff4b4b4b) : _tone(0xffeeeeee, 0xff2b2b2b);
-    final edge = aero ? _tone(0xff707070, 0xff777777) : _tone(0xffa0a0a0, 0xff3f3f3f);
-    return MenuStyle(
-      style: Style(
+  /// 与 Win32 的列模型对齐：图标、标题、右对齐快捷键、箭头。
+  /// 即使某一层没有快捷键或子菜单，右侧也不能随内容坍缩。
+  MenuStyle _desktopPanel() {
+    final p = _pixel;
+    final inset = 3 * p;
+    final arrow = inline ? 10.0 : (dpr < 1.5 ? 9 : 14) * p;
+    final gap = inline ? 16.0 : (18 + (16 * dpr).round()) * p;
+    final fill = contrast ? _tone(0xffffffff, 0xff000000) : _tone(0xfff2f2f2, 0xff2b2b2b);
+    final minimum = (15.5 * dpr).round() * p + 2 * p;
+    return .new(
+      style: .new(
+        direction: rtl ? .rtl : .ltr,
+        options: const .new(pixelSnap: true),
+        minWidth: inline ? 208 : null,
+        padding: .all(inset),
+        bgColor: fill,
+        border: .all(borderWidth: p, borderColor: contrast ? _ink : _tone(0xffcccccc, 0xff535353)),
+        boxShadow: _panelShadows,
+        color: _ink,
+        iconColor: contrast ? _ink : _tone(0xff333333, 0xfff0f0f0),
+        fontFamily: 'Microsoft YaHei UI',
+        fontSize: 12,
+        fontWeight: .w400,
+        lineHeight: 1.25,
+        userSelect: .none,
+      ),
+      itemStyle: .new(
+        minHeight: inline ? 32 : (_checkWidth < minimum ? minimum : _checkWidth),
+        alignment: AlignmentDirectional.centerStart,
+        // 单行字心与原生菜单一样略靠上，避免小字号的半像素基线落到下一行像素。
+        padding: EdgeInsetsDirectional.fromSTEB(inset, p / 2, 5 * p, p * 1.5),
+        onFocus: _highlight,
+        onTap: _highlight,
+        onDisabled: .new(color: _disabled, iconColor: _tone(0xffa3a3a3, 0xff909090)),
+      ),
+      groupStyle: .new(
+        padding: EdgeInsetsDirectional.fromSTEB(_gutter + 4 * p, 4, 8, 2),
+        color: contrast ? _ink : _tone(0xff545454, 0xffc8c8c8),
+        fontWeight: .w600,
+      ),
+      dividerStyle: .new(
+        options: const .new(pixelSnap: true),
+        height: p,
+        margin: EdgeInsetsDirectional.fromSTEB(_gutter, inset, 0, inset),
+        bgColor: contrast ? _ink : _tone(0xffd7d7d7, 0xff505050),
+      ),
+      leadingPolicy: .always,
+      leadingStyle: .new(options: const .new(pixelSnap: true), width: _mark, iconSize: _mark, alignment: .center),
+      leadingGap: 13 * p,
+      trailingPolicy: .always,
+      trailingStyle: .new(
+        options: const .new(pixelSnap: true),
+        width: arrow + 4 * p,
+        iconSize: arrow,
+        alignment: .center,
+      ),
+      shortcutPolicy: .always,
+      minShortcutWidth: gap,
+      shortcutGap: gap,
+      // 96 DPI 下 GDI 将 Ctrl+V / Ctrl+Shift+S 排为 37 / 70 像素，Skia 的小数宽度会向上多占 1~2 列。
+      // 只收紧这一档快捷键；颜色随行继承，禁用和高对比度反色不会单独漏掉这一列。
+      shortcutStyle: dpr == 1 ? const .new(letterSpacing: -.12, opacity: 1) : null,
+      selectedIcon: const Icon.svg(
+        '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.45" '
+        'd="m3.5 7 3 3 6-6"/></svg>',
+      ),
+      submenuIcon: dpr < 1.5 || inline
+          ? const Icon.svg(
+              '<svg viewBox="0 0 9 9"><path fill="none" stroke="currentColor" stroke-width="1.1" d="M3 1 6.5 4.5 3 8"/></svg>',
+              matchTextDirection: true,
+            )
+          : const Icon.svg(
+              '<svg viewBox="0 0 14 14"><path fill="none" stroke="currentColor" stroke-width="1.1" d="M4.5 2 9.5 7 4.5 12"/></svg>',
+              matchTextDirection: true,
+            ),
+      submenuOffset: .new(-2 * p, 0),
+    );
+  }
+
+  MenuStyle _aeroPanel() {
+    final fill = _tone(0xfff7f7f7, 0xff4b4b4b);
+    return .new(
+      style: .new(
         direction: rtl ? .rtl : .ltr,
         minWidth: inline ? 208 : _minimum,
-        padding: aero ? .all(3) : .symmetric(vertical: 3, horizontal: 1),
+        padding: const .all(3),
         bgColor: fill,
-        gradient: aero ? _vertical(fill, _tone(0xffe5e5e5, 0xff353535)) : null,
-        border: Border.all(borderColor: edge),
+        gradient: _vertical(fill, _tone(0xffe5e5e5, 0xff353535)),
+        border: .all(borderColor: _tone(0xff707070, 0xff777777)),
         boxShadow: _panelShadows,
         color: _ink,
         iconColor: _ink,
@@ -131,46 +232,42 @@ class _MenuSkin {
         fontSize: 12,
         userSelect: .none,
       ),
-      itemStyle: Style(
+      itemStyle: .new(
         minHeight: inline ? 32 : 22,
         alignment: AlignmentDirectional.centerStart,
-        padding: .symmetric(horizontal: aero ? 7 : 10),
+        padding: const .symmetric(horizontal: 7),
         onFocus: _highlight,
-        onTap: aero
-            ? Style(
-                gradient: _vertical(_tone(0xffc6ddea, 0xff31485a), _tone(0xffd9ebf7, 0xff3f6378)),
-                borderRadius: .circular(3),
-                border: Border.all(borderColor: _tone(0xff5d829d, 0xff7497b0)),
-              )
-            : Style(bgColor: _tone(0xffe6e6e6, 0xff4a4a4a)),
-        onDisabled: const Style(opacity: .45),
+        onTap: .new(
+          gradient: _vertical(_tone(0xffc6ddea, 0xff31485a), _tone(0xffd9ebf7, 0xff3f6378)),
+          borderRadius: .circular(3),
+          border: .all(borderColor: _tone(0xff5d829d, 0xff7497b0)),
+        ),
+        onDisabled: const .new(opacity: .45),
       ),
-      groupStyle: Style(
-        padding: EdgeInsetsDirectional.fromSTEB(aero ? 34 : 35, 4, 8, 2),
+      groupStyle: .new(
+        padding: const EdgeInsetsDirectional.fromSTEB(34, 4, 8, 2),
         color: _tone(0xff545454, 0xffc8c8c8),
         fontWeight: .w600,
       ),
-      dividerStyle: aero
-          ? Style(
-              height: 2,
-              margin: const EdgeInsetsDirectional.fromSTEB(29, 2, 4, 2),
-              bgColor: _tone(0xffffffff, 0xff666666),
-              border: Border.only(borderTop: BorderSide(borderColor: _tone(0xffa0a0a0, 0xff242424))),
-            )
-          : Style(height: 1, margin: .symmetric(vertical: 2.5, horizontal: 5), bgColor: _tone(0xffc6c6c6, 0xff505050)),
+      dividerStyle: .new(
+        height: 2,
+        margin: const EdgeInsetsDirectional.fromSTEB(29, 2, 4, 2),
+        bgColor: _tone(0xffffffff, 0xff666666),
+        border: .only(borderTop: .new(borderColor: _tone(0xffa0a0a0, 0xff242424))),
+      ),
       leadingPolicy: .always,
-      leadingStyle: const Style(width: 16, iconSize: 16, alignment: .center),
-      leadingGap: aero ? 11 : 9,
-      trailingStyle: const Style(width: 12, iconSize: 10, alignment: .center),
+      leadingStyle: const .new(width: 16, iconSize: 16, alignment: .center),
+      leadingGap: 11,
+      trailingStyle: const .new(width: 12, iconSize: 10, alignment: .center),
       trailingGap: 8,
-      shortcutStyle: Style(fontSize: 12, color: _ink),
+      shortcutStyle: .new(fontSize: 12, color: _ink),
       shortcutGap: 24,
       selectedIcon: const PlatformIcons.desktop().check,
       submenuIcon: const Icon.svg(
         '<svg viewBox="0 0 10 10"><path fill="currentColor" d="M3 1 7 5 3 9Z"/></svg>',
         matchTextDirection: true,
       ),
-      submenuOffset: const Offset(-2, 0),
+      submenuOffset: const .new(-2, 0),
     );
   }
 
@@ -185,6 +282,7 @@ class _MenuSkin {
     final height = compact ? (19 * dpr).round() * pixel : 24 - pixel;
     final bottom = contrast ? _ink : _tone(0xfff2f2f2, 0xff464646);
     final surface = Style(
+      options: aero ? null : const .new(pixelSnap: true),
       direction: rtl ? .rtl : .ltr,
       minHeight: aero ? (compact ? 20 : 24) : height + pixel,
       padding: aero ? (compact ? EdgeInsets.zero : .symmetric(horizontal: 2)) : .only(bottom: pixel),
@@ -235,6 +333,7 @@ class _MenuSkin {
       );
     }
     final normal = Style(
+      options: aero ? null : const .new(pixelSnap: true),
       minHeight: aero ? (compact ? 19 : 22) : height,
       lineHeight: aero && compact ? 1.15 : 1.25,
       margin: aero && !compact ? .symmetric(vertical: 1) : EdgeInsets.zero,
@@ -260,22 +359,22 @@ class _MenuSkin {
 
 typedef _BarStyle = ({Style surface, Style normal, Style open});
 
-/// 有自定义前缀时也保留可辨识的选中框。
-class _CheckFrame extends CustomPainter {
-  const _CheckFrame({required this.aero, required this.dark, required this.rtl});
+/// Aero 的勾选底板保留细描边和小圆角。
+class _AeroCheckFrame extends CustomPainter {
+  const _AeroCheckFrame({required this.dark, required this.rtl});
 
-  final bool aero, dark, rtl;
+  final bool dark, rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width < 28 || size.height < 20) return;
-    final center = aero ? 15.0 : 18.0;
+    const center = 15.0;
     final icon = Rect.fromCenter(
       center: Offset(rtl ? size.width - center : center, size.height / 2),
       width: 19,
       height: 19,
     );
-    final chip = RRect.fromRectAndRadius(icon, Radius.circular(aero ? 2 : 0));
+    final chip = RRect.fromRectAndRadius(icon, const .circular(2));
     final paint = Paint()..color = Color(dark ? 0xff3e596d : 0xffd1e8f8);
     canvas.drawRRect(chip, paint);
     paint.style = PaintingStyle.stroke;
@@ -287,5 +386,5 @@ class _CheckFrame extends CustomPainter {
   bool? hitTest(Offset position) => false;
 
   @override
-  bool shouldRepaint(_CheckFrame old) => aero != old.aero || dark != old.dark || rtl != old.rtl;
+  bool shouldRepaint(_AeroCheckFrame old) => dark != old.dark || rtl != old.rtl;
 }

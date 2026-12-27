@@ -168,6 +168,8 @@ void main() {
 
     for (final dark in [true, false]) {
       testWidgets('Win${aero ? 7 : 10} ${dark ? '暗' : '亮'}色：菜单宽度、勾选、行高、三列对齐和禁用语义', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(
           _host(
             const WinMenu(
@@ -191,11 +193,26 @@ void main() {
         final layout = tester.widget<core.Menu>(menu).style;
         final panel = layout.style!;
         expect(panel.gradient != null, aero);
-        expect(panel.boxShadow, hasLength(aero ? 5 : 1));
+        expect(
+          panel.boxShadow,
+          hasLength(
+            aero
+                ? 5
+                : dark
+                ? 1
+                : 3,
+          ),
+        );
         expect(panel.color, Color(dark ? 0xfff0f0f0 : 0xff000000));
-        expect(panel.bgColor, Color(aero ? (dark ? 0xff4b4b4b : 0xfff7f7f7) : (dark ? 0xff2b2b2b : 0xffeeeeee)));
+        expect(panel.bgColor, Color(aero ? (dark ? 0xff4b4b4b : 0xfff7f7f7) : (dark ? 0xff2b2b2b : 0xfff2f2f2)));
         expect(layout.dividerStyle!.height, aero ? 2 : 1);
-        expect(layout.itemStyle!.onDisabled!.opacity, .45);
+        final disabled = layout.itemStyle!.onDisabled!;
+        if (aero) {
+          expect(disabled.opacity, .45);
+        } else {
+          expect(disabled.color, Color(dark ? 0xffa6a6a6 : 0xff6d6d6d));
+          expect(disabled.opacity, isNull);
+        }
         expect(layout.itemStyle!.onFocus!.gradient != null, aero);
         expect(layout.itemStyle!.onTap, isNotNull);
         expect(tester.getSize(menu).width, greaterThanOrEqualTo(160));
