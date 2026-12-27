@@ -308,6 +308,22 @@ void main() {
     expect(d.session.running(.controls), hasLength(2));
   });
 
+  testWidgets('单选组和选择栏按实际纸张比例调整打印预览', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'selection');
+    await d.settle();
+    Size paper() => t.getSize(d.key('paper'));
+    final initial = paper();
+    expect(initial.height, greaterThan(initial.width));
+    await d.click(d.key('横向'));
+    expect(paper(), initial.flipped);
+    await d.click(d.key('A5'));
+    expect(paper().width, lessThan(initial.height));
+    await d.click(d.key('灰度'));
+    expect(DeskLabels.text('A5 · 横向 · 灰度'), findsOne);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

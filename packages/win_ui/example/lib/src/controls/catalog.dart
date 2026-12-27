@@ -11,6 +11,7 @@ import 'fields.dart';
 import 'flyouts.dart';
 import 'menus.dart';
 import 'navigation.dart';
+import 'selection.dart';
 import 'tiles.dart';
 import 'values.dart';
 import 'workspace.dart';
@@ -246,5 +247,15 @@ class const ControlSample(
     ),
     .new('charts', '历史曲线', .graph, '双曲线与资源监视器', ['WinHistoryChart'], ChartSample(), size: .new(584, 438)),
     .new('keypad', '数字键盘', .calculator, '键帽、退格和长按', ['WinKeycap'], KeypadSample(), size: .new(353, 489), modern: true),
+    .new(
+      'selection',
+      '选择栏和单选组',
+      .print,
+      '纸张和颜色预览',
+      ['WinSelectorBar', 'WinRadioButtons'],
+      SelectionSample(),
+      size: .new(554, 459),
+      modern: true,
+    ),
   ];
 }

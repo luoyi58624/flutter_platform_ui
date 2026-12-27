@@ -48,6 +48,6 @@ export 'tabs.dart' show WinTabs, WinDocumentTabs, WinScrollStrip;
 export 'text_block.dart' show WinTextBlock;
 export 'text_editor.dart' show WinTextEditor;
 export 'tile_grid.dart' show WinTileButton, WinTileGrid, WinTileItem, WinTileSize;
-export 'toggle.dart' show WinCheckbox, WinRadio, WinSwitch;
+export 'toggle.dart' show WinCheckbox, WinRadio, WinRadioButtons, WinSelectorBar, WinSwitch;
 export 'uniform_grid.dart' show WinUniformGrid;
 export 'zoom_view.dart' show WinZoomView, WinZoomViewState;
