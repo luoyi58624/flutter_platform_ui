@@ -135,4 +135,4 @@ final y = rows.prefix(2);       // 第 3 行从 104 开始
 final index = rows.indexAt(80); // 像素 80 落在第 2 行，返回 1
 ```
 
-`prefix` 和 `total` 只累计行高。有行间距时，第 `i` 行的起点是 `rows.prefix(i) + i * spacing`，反查时传 `rows.indexAt(y, spacing: spacing)`。所有行等高时直接换算；有差异时按实测差值更新，前缀求和和反查都只需 O(log n)。数据总数或行的顺序变了，需要重建索引。
+`prefix` 和 `total` 只累计行高。有行间距时，第 `i` 行的起点是 `rows.prefix(i) + i * spacing`，反查时传 `rows.indexAt(y, spacing: spacing)`。等高时可以直接换算。比如 10 万行里只测过前 100 行，第 100 行之后都按相同高度估算。此时查第 9 万行的起点，只要加上前面累积的高度差，不用遍历中间的行。已有高度差的区间用树状数组记录，更新和反查最坏为 O(log n)。数据总数或行的顺序变了，需要重建索引。
