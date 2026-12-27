@@ -2,6 +2,7 @@ import 'package:win_example/src/ui.dart';
 
 import 'actions.dart';
 import 'choices.dart';
+import 'dialogs.dart';
 import 'fields.dart';
 import 'menus.dart';
 import 'values.dart';
@@ -120,6 +121,15 @@ class const ControlSample(
       ['WinMenu', 'WinMenuBar', 'WinContextMenu', 'WinPopupMenu', 'WinMenuButton'],
       MenuSample(),
       size: .new(578, 440),
+    ),
+    .new(
+      'dialogs',
+      '对话框和属性',
+      .message,
+      '消息、任务与属性页',
+      ['WinMessageBox', 'WinTaskDialog', 'WinTaskCommand', 'WinDialog', 'WinPropertySheet', 'WinPropertyRow'],
+      DialogSample(),
+      size: .new(534, 467),
     ),
   ];
 }

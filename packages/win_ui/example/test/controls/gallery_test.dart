@@ -122,6 +122,28 @@ void main() {
     await d.save('sample-fields-edit');
   });
 
+  testWidgets('对话框演示：任务命令、消息选择和属性应用有独立的返回结果', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'dialogs');
+    await d.settle();
+    await d.click(d.key('task'));
+    await d.save('sample-task-dialog');
+    await d.click(find.byType(WinCheckbox));
+    await d.click(find.byType(WinCommandLink).last);
+    expect(t.widget<WinInfoBar>(find.byType(WinInfoBar)).message, '保留两个文件 · 应用到所有冲突');
+    await d.click(d.key('message'));
+    await d.press(.keyN);
+    expect(t.widget<WinInfoBar>(find.byType(WinInfoBar)).message, '消息框：否(N)');
+    await d.click(d.key('properties'));
+    await d.click(d.key('draft-readonly'));
+    await d.press(.keyA, alt: true);
+    await d.click(d.key('draft-readonly'));
+    await d.press(.escape);
+    expect(find.byType(WinPropertySheet<int>), findsNothing);
+    expect(DeskLabels.text('只读'), findsOne);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);
