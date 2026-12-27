@@ -10,7 +10,10 @@ extension _TabsStrip<T> on TabsState<T> {
           _width = constraints.maxWidth;
           _reveal(active);
         }
-        final wide = constraints.hasBoundedWidth && constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
+        final wide =
+            widget.equalWidth &&
+            constraints.hasBoundedWidth &&
+            constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
         return Scroll.single(
           primary: false,
           scrollDirection: .horizontal,

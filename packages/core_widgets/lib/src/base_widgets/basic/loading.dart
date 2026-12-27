@@ -21,7 +21,7 @@ class LoadingWidget extends StatelessWidget {
     required this.child,
   });
 
-  /// 为 false 时停在当前角度，恢复后继续旋转。
+  /// 为 false 或系统要求减少动画时停在当前角度，恢复后继续旋转。
   final bool enabled;
 
   /// 旋转一圈的时长，非正值时不旋转。
@@ -32,7 +32,10 @@ class LoadingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Div(
-    style: const Style().withLoading(enabled: enabled, duration: duration),
+    style: const Style().withLoading(
+      enabled: enabled && MediaQuery.maybeDisableAnimationsOf(context) != true,
+      duration: duration,
+    ),
     child: child,
   );
 }

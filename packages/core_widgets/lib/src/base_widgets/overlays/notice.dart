@@ -1,6 +1,7 @@
 import 'dart:async' show Completer, Timer, scheduleMicrotask;
 
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/widgets.dart' as flutter show IgnorePointer;
 
 import 'overlay_transition.dart' show OverlayTransitions;
@@ -38,23 +39,31 @@ abstract final class Notice {
     final notice = NoticeController._(overlay, group, duration, pool);
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
     final direction = Directionality.of(context);
+    // 退场时只更新交互边界；不要再次调用可能依赖已卸载页面的业务 builder。
+    final content = RepaintBoundary(
+      child: themes.wrap(
+        Directionality(
+          textDirection: direction,
+          child: _NoticeHost(notice: notice, builder: builder),
+        ),
+      ),
+    );
     final entry = OverlayEntry(
-      // Overlay 会为未定位的条目提供铺满约束，无需 Stack 的定位数据。
       builder: (_) => flutter.IgnorePointer(
         ignoring: ignorePointer || notice.isClosing,
-        child: RepaintBoundary(
-          child: themes.wrap(
-            Directionality(
-              textDirection: direction,
-              child: _NoticeHost(notice: notice, builder: builder),
-            ),
-          ),
+        child: ExcludeFocus(
+          excluding: notice.isClosing,
+          child: ExcludeSemantics(excluding: notice.isClosing, child: content),
         ),
       ),
     );
     notice._entry = entry;
     pool.add(notice);
     overlay.insert(entry);
+    // 插入和首次构建之间可能销毁整个 Overlay，未挂载的宿主不会收到 dispose。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (notice._entry != null && !entry.mounted) notice._remove();
+    });
     return notice;
   }
 
@@ -102,12 +111,19 @@ final class NoticeController {
     _timer?.cancel();
     if (_entry?.mounted != true) {
       _remove();
+    } else if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      // 所属页面可能正在 dispose，锁树期间不能标脏另一个 OverlayEntry。
+      WidgetsBinding.instance.addPostFrameCallback((_) => _exit());
     } else {
-      // 退场仍可见但不能再触发旧内容的业务动作。
-      _entry!.markNeedsBuild();
-      _transitions.reverse().then((_) => _remove());
+      _exit();
     }
     return closed;
+  }
+
+  void _exit() {
+    if (isClosed) return;
+    _entry!.markNeedsBuild();
+    _transitions.reverse().then((_) => _remove());
   }
 
   void _start() {

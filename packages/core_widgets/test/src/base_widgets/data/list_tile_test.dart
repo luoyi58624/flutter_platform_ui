@@ -12,6 +12,29 @@ void main() {
     home: Center(child: SizedBox(width: 240, child: child)),
   );
 
+  testWidgets('外层封装可订阅分组默认值，消费后子控件不重复继承', (tester) async {
+    final reads = <double?>[];
+    final tile = Builder(
+      builder: (context) {
+        reads.add(ListGroup.maybeOf(context)?.spacing);
+        return ListTile(
+          title: Builder(
+            builder: (context) {
+              expect(ListGroup.maybeOf(context), isNull);
+              return const SizedBox.square(dimension: 12);
+            },
+          ),
+        );
+      },
+    );
+    for (final spacing in [4.0, 8.0]) {
+      await tester.pumpWidget(host(ListGroup(spacing: spacing, children: [tile])));
+      expect(reads.last, spacing);
+    }
+    await tester.pumpWidget(host(tile));
+    expect(reads.last, isNull);
+  });
+
   testWidgets('默认无留白、箭头、分割线和行高，正文占满剩余宽度', (tester) async {
     const title = SizedBox(width: double.infinity, height: 18);
     const subtitle = SizedBox(width: 20, height: 12);

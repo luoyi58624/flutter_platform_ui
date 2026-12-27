@@ -77,6 +77,43 @@ void main() {
     expect(background(), isNot(ring));
   }, variant: TargetPlatformVariant({TargetPlatform.windows}));
 
+  testWidgets('长菜单从末项进入时露出可执行行，再次向下展开回到首项', (tester) async {
+    final commands = <int>[];
+    Finder command(int i) => find.byWidgetPredicate((widget) => widget is Text && widget.data == 'Command $i');
+    await tester.pumpWidget(
+      host(
+        MenuBar(
+          autofocus: true,
+          items: [
+            MenuItem(
+              title: 'File',
+              children: [
+                for (var i = 0; i < 40; i++)
+                  MenuItem(
+                    title: 'Command $i',
+                    style: const Style(height: 32),
+                    disabled: i == 0 || i == 39,
+                    onPressed: () => commands.add(i),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final (key, visible, hidden) in [(LogicalKeyboardKey.arrowUp, 38, 1), (LogicalKeyboardKey.arrowDown, 1, 38)]) {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect(command(visible).hitTestable(), findsOneWidget);
+      expect(command(hidden).hitTestable(), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(commands.last, visible);
+    }
+    expect(commands, [38, 1]);
+  }, variant: TargetPlatformVariant({TargetPlatform.windows}));
+
   testWidgets('单 Tab 入口/左右跳禁用/首尾，点击切换不重开，上下进入面板与 Escape/Tab 退出', (tester) async {
     final key = GlobalKey<MenuBarState>();
     final after = FocusNode();

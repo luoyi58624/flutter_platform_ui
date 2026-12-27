@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/widgets.dart' as flutter show Align, Animation, ConstrainedBox, Semantics;
 
-import '../modal_barrier.dart' show ModalScrim;
+import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 
 /// 不依赖 MaterialApp 的模态对话框路由，外观由调用方提供。
 abstract final class Dialog {
@@ -131,7 +131,10 @@ class _DialogRoute<T> extends PopupRoute<T> {
                   // 始终隔开面板命中区域，透明面板的空白处也不能点穿。
                   child: Div(
                     style: const Style(bgColor: Color(0x00000000)),
-                    child: KeepFocusScope(child: Builder(builder: builder)),
+                    child: ModalFocusScope(
+                      autofocus: requestFocus,
+                      child: KeepFocusScope(child: Builder(builder: builder)),
+                    ),
                   ),
                 ),
               ),

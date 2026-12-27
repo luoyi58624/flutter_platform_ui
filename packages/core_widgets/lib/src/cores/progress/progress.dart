@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/animation.dart' show Animation;
+import 'package:flutter/widgets.dart' as flutter show Align, ConstrainedBox;
 
 import '../../../flutter_widgets.dart';
 import '../../styles/style/style.dart' show Border, Style;
@@ -59,6 +60,7 @@ class Progress extends StatefulWidget {
     this.fillEndOffset = 0,
     this.fillGradient,
     this.fillBorder,
+    this.reverse = false,
     this.motion = .sweep,
     this.foregroundPainter,
     this.shape = .line,
@@ -88,6 +90,7 @@ class Progress extends StatefulWidget {
        shape = .circle,
        fillEndOffset = 0,
        fillBorder = null,
+       reverse = false,
        motion = .sweep;
 
   /// 进度、轨道及缓冲层颜色，不参与主题或状态配色计算。
@@ -113,6 +116,9 @@ class Progress extends StatefulWidget {
 
   /// 条形完成层的描边，画在完成层内侧并沿用其圆角。
   final Border? fillBorder;
+
+  /// 条形完成量、缓冲和不确定动画是否从右侧开始。不翻转内容或前景，环形忽略。
+  final bool reverse;
 
   /// 条形不确定进度的运动方式，环形忽略。
   final ProgressMotion motion;

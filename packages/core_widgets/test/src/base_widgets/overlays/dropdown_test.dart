@@ -11,6 +11,43 @@ void main() {
   const target = Div(style: Style(width: 160, height: 40, bgColor: Color(0xffeeeeee)));
   final trigger = find.byWidget(target);
 
+  testWidgets('短屏与键盘出现时滚动候选避让输入框，不遮挡触发器，键盘收回后恢复', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 600);
+    addTearDown(tester.view.reset);
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Scaffold(
+          body: Center(
+            child: Dropdown(
+              popupKey: key,
+              builder: (_) => const Scroll.single(primary: false, child: SizedBox(height: 224)),
+              child: target,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    Rect panel() => key.currentState!.geometry!.panelRect;
+    final original = panel();
+    expect(original.height, 224);
+    for (final keyboard in [280.0, 340.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pump();
+      final bounds = tester.getRect(trigger);
+      expect(panel().overlaps(bounds), isFalse);
+      expect(panel().bottom, lessThanOrEqualTo(600 - keyboard - 8));
+      expect(panel().height, bounds.top - 12);
+      expect(trigger.hitTestable(), findsOneWidget);
+    }
+    tester.view.resetViewInsets();
+    await tester.pump();
+    expect(panel(), original);
+  });
+
   testWidgets('默认不加动画，独立实例可替换和关闭过渡', (tester) async {
     Future<PopupTransition?> resolve([PopupTransition? transition]) async {
       await tester.pumpWidget(

@@ -43,9 +43,15 @@ class const ContextMenu({
   /// 触屏子菜单返回标记。
   final Object? backIcon,
 
+  /// 指定 [Menu.desktop] 的交互模式。默认按平台选择；狭窄窗口可传 false 使用原位返回。
+  final bool? desktop,
+
   /// 菜单行装饰和局部样式，由调用方提供。
   final MenuItemBuilder? itemBuilder,
   final MenuItemStyleBuilder? itemStyleBuilder,
+
+  /// 当前层的单字符助记键解析规则，参见 [Menu.accessKey]。自定义 [builder] 不受影响。
+  final String? Function(MenuItem)? accessKey,
 
   /// 各层子菜单的悬停展开和失焦收起延迟，见 [Menu.hoverIntent]。不改变根菜单的触发方式。
   final HoverIntent hoverIntent = Menu.defaultHoverIntent,
@@ -73,8 +79,10 @@ class const ContextMenu({
             context,
             items: _items,
             backIcon: backIcon,
+            desktop: desktop,
             itemBuilder: itemBuilder,
             itemStyleBuilder: itemStyleBuilder,
+            accessKey: accessKey,
             style: style,
             hoverIntent: hoverIntent,
             viewportPadding: viewportPadding,

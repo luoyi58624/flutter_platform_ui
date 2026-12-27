@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart' show FocusUtil;
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -140,9 +141,12 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   /// 可关闭组的数量下限只限制删除，主体仍可执行独立操作。
   bool get closeDisabled => widget.disabled || (_group?.disabledRemove ?? false);
 
+  // 组模型同步更新，Wrap 下一帧才卸载旧节点。这段间隔内不能重复通知或激活已移除项。
+  bool get _removed => closable && _group?.hasElement(value) == false;
+
   /// 指针、键盘和辅助技术共用同一激活入口。
   void press() {
-    if (!interactive || disabled) return;
+    if (!interactive || disabled || _removed) return;
     if (selectable) toggle();
     widget.onPressed?.call();
   }
@@ -163,7 +167,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
 
   /// 关闭组内标签会更新列表。独立标签仅发出关闭通知。
   void close() {
-    if (!closable || closeDisabled) return;
+    if (!closable || closeDisabled || _removed) return;
     _group?.removeElement(value);
     widget.onClose?.call();
   }
@@ -171,6 +175,38 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   void _press(TapEventDetails event) {
     widget.event?.onTap?.call(event);
     if (!event.defaultPrevented) press();
+  }
+
+  static const _closeKey = ValueKey(#tagClose);
+
+  /// 只在键盘实际移除标签后接力。按声明顺序优先下一枚，末项退回上一枚；
+  /// 用户在回调里指定的焦点、数量下限和禁用项优先于自动移焦。
+  void _activateClose(TapEventDetails event) {
+    event.stopPropagation();
+    if (event.defaultPrevented || _removed) return;
+    final source = event.keyEvent == null ? null : FocusManager.instance.primaryFocus;
+    close();
+    final scope = _group;
+    if (source == null || scope == null || !mounted || !_removed || scope.disabledRemove) return;
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    if (!source.hasPrimaryFocus) return;
+    final buttons = <Object, FocusNode>{};
+    for (final node in Focus.of(context, createDependency: false).traversalDescendants) {
+      final owner = node.context;
+      if (owner == null || owner.widget.key != _closeKey || node == source) continue;
+      final tag = owner.findAncestorStateOfType<TagState>();
+      if (tag != null && tag._group == scope && !tag.closeDisabled && !tag._removed) buttons[tag.value] = node;
+    }
+    FocusNode? target;
+    var after = false;
+    for (final item in (scope.widget as TagGroup).children) {
+      if (item.value == value) after = true;
+      final button = buttons[item.value];
+      if (button == null) continue;
+      target = button;
+      if (after) break;
+    }
+    if (target != null) FocusUtil.requestFocus(target, reason: .keyboard, ensureVisible: true);
   }
 
   /// 创建保留关闭门禁的按钮。按下和点击都阻止冒泡，不会误触标签主体。
@@ -182,14 +218,12 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     Widget Function(Button item)? itemBuilder,
   }) {
     final button = Button(
+      key: _closeKey,
       disabled: closeDisabled,
       style: style,
       semanticLabel: semanticLabel,
       event: Event(onTapDown: (event) => event.stopPropagation()),
-      onTap: (event) {
-        event.stopPropagation();
-        if (!event.defaultPrevented) close();
-      },
+      onTap: _activateClose,
       child: child,
     );
     final result = itemBuilder?.call(button) ?? button;
@@ -202,7 +236,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
 
   @override
   Widget build(BuildContext context) {
-    final scope = widget.isToggle ? null : CheckboxGroup.maybeOf(context);
+    final scope = widget.isToggle ? null : CheckboxGroup.maybeOf(context, option: value);
     _group = scope?.widget is TagGroup ? scope : null;
     final builder = widget.builder;
     if (builder != null) return builder(context, this);

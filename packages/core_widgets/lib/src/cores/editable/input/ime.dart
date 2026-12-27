@@ -260,6 +260,8 @@ final class _Ime with TextInputClient, DeltaTextInputClient implements AutofillC
     if (!kIsWeb &&
         defaultTargetPlatform == TargetPlatform.windows &&
         state.focused &&
+        !state.disabled &&
+        !state.readOnly &&
         !_remote.composing.isCollapsed &&
         !_buffer.hasActiveImeComposition) {
       return _reconnect();
@@ -307,7 +309,7 @@ final class _Ime with TextInputClient, DeltaTextInputClient implements AutofillC
   // 回填的是整段内容，按用户输入处理，照常执行长度上限和格式化规则。
   @override
   void autofill(TextEditingValue newEditingValue) {
-    if (state.readOnly) return;
+    if (state.readOnly || state.disabled) return;
     _buffer.applyInput(0, _buffer.length, newEditingValue.text, selection: newEditingValue.selection);
   }
 
@@ -400,6 +402,7 @@ final class _Ime with TextInputClient, DeltaTextInputClient implements AutofillC
   }
 
   void _applyRemoteValue(TextEditingValue value, {({int start, int end, String text})? edit}) {
+    if (state.disabled) return _push();
     if (state.readOnly) {
       // Web 只读输入仍需原生选区与复制；平台只能改变选区，不能回写正文。
       if (state._useNativeContextMenu && value.text == _remote.text && value.selection.isValid) {

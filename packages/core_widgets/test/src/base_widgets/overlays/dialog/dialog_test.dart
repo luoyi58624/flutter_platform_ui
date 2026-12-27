@@ -3,6 +3,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/services.dart' show KeyRepeatEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show Text;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -117,6 +118,94 @@ void main() {
     await tester.pumpAndSettle();
     await result;
   });
+
+  testWidgets('对话框和抽屉叠放，底层没有可聚焦控件时，长按 Escape 只退出顶层', (tester) async {
+    final context = await mount(tester);
+    const content = SizedBox(key: ValueKey('top'), width: 180, height: 100);
+    for (final drawerBelow in [false, true]) {
+      final bottom = drawerBelow
+          ? Drawer.show<void>(context, child: panel)
+          : Dialog.show<void>(context, builder: (_) => panel);
+      await tester.pumpAndSettle();
+      final top = drawerBelow
+          ? Dialog.show<void>(context, builder: (_) => content)
+          : Drawer.show<void>(context, child: content);
+      await tester.pumpAndSettle();
+      expect(find.byWidget(content), findsOneWidget);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byWidget(content), findsNothing);
+      await top;
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(sheet, findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+      await bottom;
+    }
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('抽屉和对话框不抢子控件焦点或连发，Tab 保持闭环，关闭还焦', (tester) async {
+    final origin = FocusNode();
+    final first = FocusNode();
+    final last = FocusNode();
+    addTearDown(origin.dispose);
+    addTearDown(first.dispose);
+    addTearDown(last.dispose);
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Focus(focusNode: origin, autofocus: true, child: home),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byWidget(home));
+    for (final drawer in [false, true]) {
+      expect(origin.hasPrimaryFocus, isTrue);
+      var repeats = 0;
+      final body = Column(
+        mainAxisSize: .min,
+        children: [
+          Focus(
+            focusNode: first,
+            autofocus: true,
+            onKeyEvent: (_, event) {
+              if (event.logicalKey != LogicalKeyboardKey.escape) return .ignored;
+              if (event is KeyRepeatEvent) repeats++;
+              return .handled;
+            },
+            child: panel,
+          ),
+          Focus(focusNode: last, child: SizedBox.square(dimension: 40)),
+        ],
+      );
+      final result = drawer
+          ? Drawer.show<void>(context, child: body)
+          : Dialog.show<void>(context, builder: (_) => body);
+      await tester.pumpAndSettle();
+      expect(first.hasPrimaryFocus, isTrue);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(repeats, 1);
+      for (final next in [last, first, last]) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(next.hasPrimaryFocus, isTrue);
+      }
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape), isFalse);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(origin.hasPrimaryFocus, isTrue);
+      await result;
+    }
+  }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('默认焦点闭环并在关闭后恢复原输入框，根导航器可选', (tester) async {
     final origin = FocusNode();

@@ -69,9 +69,11 @@ class Tabs<T> extends ModelValue<T?> {
     this.contentStyle,
     this.tabStyleBuilder,
     this.tabBuilder,
+    this.stripBuilder,
     this.minTabWidth = 80,
     this.maxTabWidth = double.infinity,
     this.minTabHeight = 40,
+    this.equalWidth = true,
     this.keepAlive = true,
     this.disabled = false,
     this.autofocus = false,
@@ -89,6 +91,10 @@ class Tabs<T> extends ModelValue<T?> {
   final TabStyleBuilder<T>? tabStyleBuilder;
   final TabBuilder<T>? tabBuilder;
 
+  /// 在横向滚动的标题栏外添加品牌导航按钮或工具栏，不挤占下方正文的宽度。
+  /// `strip` 是内置的完整标题栏，调用方应保留它以复用键盘定位和焦点管理。
+  final Widget Function(BuildContext context, Widget strip)? stripBuilder;
+
   /// 可用宽度不足以容纳所有最小宽度时，改为横向滚动。
   final double minTabWidth;
 
@@ -97,6 +103,9 @@ class Tabs<T> extends ModelValue<T?> {
 
   /// 页签的最小高度，文字缩放可继续撑高。
   final double minTabHeight;
+
+  /// 空间足够时均分宽度。关闭后始终按各项内容宽度排布，溢出时仍可滚动和键盘定位。
+  final bool equalWidth;
 
   /// 默认保留访问过的正文，隐藏页不接收焦点/读屏，也不运行动画。
   final bool keepAlive;
@@ -136,11 +145,24 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
   @override
   void didUpdateWidget(Tabs<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final values = widget.tabs.map((t) => t.value).toSet();
+    // 只更新正文或刷新外观时，保留用户手动滚到的标题；顺序和选中项变化才重新定位。
+    final active = effectiveValue;
+    var reposition =
+        _stripModel.value != active ||
+        widget.tabs.length != oldWidget.tabs.length ||
+        widget.equalWidth != oldWidget.equalWidth ||
+        widget.minTabWidth != oldWidget.minTabWidth ||
+        widget.maxTabWidth != oldWidget.maxTabWidth;
+    final values = <T>{};
+    for (var i = 0; i < widget.tabs.length; i++) {
+      final key = widget.tabs[i].value;
+      values.add(key);
+      if (!reposition && key != oldWidget.tabs[i].value) reposition = true;
+    }
     _visited.retainAll(values);
     _anchors.removeWhere((value, _) => !values.contains(value));
-    _stripModel.value = effectiveValue;
-    _reveal(effectiveValue);
+    _stripModel.value = active;
+    if (reposition) _reveal(active);
   }
 
   /// 即使点击的是已显示的回退项，也应提交这次明确的选择。
@@ -185,13 +207,14 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
     final active = effectiveValue;
     final selected = widget.tabs.where((t) => t.value == active).firstOrNull;
     if (selected != null) _visited.add(selected.value);
+    final strip = _buildStrip(active);
     return Div(
       style: widget.style,
       child: LayoutBuilder(
-        builder: (_, bounds) => Column(
+        builder: (context, bounds) => Column(
           mainAxisSize: .min,
           crossAxisAlignment: bounds.hasBoundedWidth ? .stretch : .start,
-          children: [_buildStrip(active), _buildPanels(selected)],
+          children: [widget.stripBuilder?.call(context, strip) ?? strip, _buildPanels(selected)],
         ),
       ),
     );

@@ -58,9 +58,8 @@ class _OverlayState extends State<_Overlay> {
     final drag = session.dragInfoListenable.value;
     final menu = host._menu;
     if (menu != null && menu.isActive) {
-      final media = MediaQuery.of(context);
       final anchor = menu.pointer! & Size.zero;
-      final viewport = ViewportBounds.available(media.size, media);
+      final viewport = ViewportBounds.overlay(context, MediaQuery.sizeOf(context));
       menu.updateGeometry((anchor: anchor, viewport: viewport, handleHeight: 0.0));
       return TapRegion(
         onTapOutside: (_) => menu.close(),
@@ -113,9 +112,21 @@ class _OverlayState extends State<_Overlay> {
       _handleBuilder = handleBuilder;
       _handles.clear();
     }
+    // 同行混排时，段落方向不一定是所选文字的方向。用可见端点的物理顺序把手柄朝外摆放；
+    // 跨行、端点被裁剪或重合时，仍按端点自己的书写方向，不改变逻辑起止与拖动角色。
+    final sameLine =
+        points != null &&
+        !points.isCollapsed &&
+        points.start.visible &&
+        points.end.visible &&
+        points.start.globalBottom.dy == points.end.globalBottom.dy &&
+        points.start.globalPosition.dx != points.end.globalPosition.dx;
     _HandleInput? handle(SelectionHandleEndpoint point) {
       if (handleBuilder == null) return null;
-      final left = (point.side == .start) != (point.textDirection == .rtl);
+      final rtl = sameLine
+          ? points.start.globalPosition.dx > points.end.globalPosition.dx
+          : point.textDirection == .rtl;
+      final left = (point.side == .start) != rtl;
       final direction = points!.isCollapsed
           ? SelectionHandleDirection.center
           : (left ? SelectionHandleDirection.left : SelectionHandleDirection.right);
@@ -269,11 +280,11 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
   final finger = info.globalGesturePosition;
   final y = line.center.dy;
   final centerY = _ios ? y + math.max(0.0, finger.dy - y) / 10 - 49.75 + 26 * (1 - opacity) : y - 42;
-  final media = MediaQuery.of(context);
-  final view = ViewportBounds.available(media.size, media);
+  final screen = MediaQuery.sizeOf(context);
+  final view = ViewportBounds.overlay(context, screen);
   final margin = _ios ? 10.0 : 0.0;
   final left = math.max(view.left, margin);
-  final right = math.max(left, math.min(view.right, media.size.width - margin) - size.width);
+  final right = math.max(left, math.min(view.right, screen.width - margin) - size.width);
   final rect = Rect.fromLTWH(
     (finger.dx - size.width / 2).clamp(left, right),
     (centerY - size.height / 2).clamp(view.top, math.max(view.top, view.bottom - size.height)),

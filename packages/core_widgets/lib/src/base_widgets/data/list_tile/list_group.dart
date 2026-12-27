@@ -22,6 +22,12 @@ class const ListGroup({
   /// 叠在相邻行之间的组件，不占行高，不拦截点击。默认不绘制。
   final Widget? divider,
 }) extends StatelessWidget {
+  /// 读取并订阅当前列表行所属组的行样式、间距和前缀宽度。
+  ///
+  /// 供品牌封装在创建 [ListTile] 前合并默认值。行内嵌套的控件不继承外组，
+  /// 在行的标题、前缀或后缀中调用时返回 null，除非重新建立了分组。
+  static ListGroup? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_ListScope>()?.group;
+
   @override
   Widget build(BuildContext context) => _ListScope(
     group: this,

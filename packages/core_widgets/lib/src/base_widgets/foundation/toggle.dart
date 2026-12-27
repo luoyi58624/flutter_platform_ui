@@ -19,6 +19,10 @@ abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with Mod
     },
   );
 
+  /// 子类可在同一个命中节点补充手势，不要再添加一层点击动作或键盘激活。
+  @protected
+  Event get toggleEvent => _event;
+
   /// 在交互节点内构建外观，保证 Div.of 订阅的是控件自身状态。
   Div buildToggle({
     FocusNode? focusNode,
@@ -31,7 +35,7 @@ abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with Mod
     style: style,
     selected: value,
     disabled: disabled,
-    event: disabled ? null : _event,
+    event: disabled ? null : toggleEvent,
     semantics: semantics,
     child: builder == null ? null : Builder(builder: builder),
   );

@@ -292,7 +292,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     _selectionSession
       ..contentChanged()
       ..contextMenuOpen = false;
-    if (_focused) _prepareInputConnection();
+    if (_focused && !disabled) _prepareInputConnection();
   }
 
   // --- 公开操作 ---------------------------------------------------------
@@ -331,6 +331,15 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     if (_disposed) return;
     _buffer.selectAll();
   }
+
+  /// 将当前选区复制为纯文本。空选区、禁用或遮蔽文本不会写入剪贴板。
+  Future<void> copySelection() => _clipboard(.copy);
+
+  /// 与键盘剪切共用事务：写入成功且选区仍然有效才移除原文。
+  Future<void> cutSelection() => _clipboard(.cut);
+
+  /// 将剪贴板纯文本作为用户输入。等待期间的编辑、换绑或禁用会取消此次粘贴。
+  Future<void> pasteText() => _clipboard(.paste);
 
   /// 清空正文，光标回到开头；可通过 [undo] 撤销。
   void clear() => replaceRange(0, _buffer.length, '');
@@ -530,7 +539,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   bool _geometryAfterLayout = false;
   bool _active = true;
 
-  // 禁用或换文档撤销等待中的编辑命令，普通重建与焦点转移不影响它。
+  // 后续剪贴板命令、权限撤销或编辑状态改变都会使等待中的命令过期；普通重建和焦点转移不影响它。
   int _asyncEditGeneration = 0;
   bool _selectionResumeScheduled = false;
 
@@ -560,7 +569,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   bool get _useNativeContextMenu => kIsWeb && BrowserContextMenu.enabled;
   bool get _usesDocumentSelection => readOnly && !_useNativeContextMenu;
 
-  bool get _canApplyAsyncEdit => mounted && _active && !readOnly && _selectionBackend.enabled;
+  bool get _canApplyAsyncEdit => mounted && _active && !_routePopped && !readOnly && _selectionBackend.enabled;
 
   bool get _showInputOnFocus => defaultTargetPlatform.isDesktop;
 
@@ -641,9 +650,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       final wasEnabled = !_appliedReadOnly && !_appliedDisabled;
       _appliedReadOnly = readOnly;
       _appliedDisabled = disabled;
+      // 宿主撤销编辑权限不是主动失焦。在焦点变动前回滚候选，避免禁用时写回拼音。
+      if (wasEnabled && isComposing) _buffer.finishImeComposition(commit: false);
       _selectionSession.cancel();
       if (readOnly || disabled) _selectionSession.hideChrome();
-      if (wasEnabled && !_selectionBackend.enabled) _asyncEditGeneration++;
+      if (wasEnabled) _asyncEditGeneration++;
       if (wasEnabled != _selectionBackend.enabled) _syncSelectionOwnership(onlyIfVisible: true);
     }
     // 只读编辑器同样可以持焦，只是不连接输入法、不显示光标。
@@ -743,6 +754,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   }
 
   void _handleChanged() {
+    // 选区可能先移动再回到相同偏移，只比较当前值无法识别旧请求。
+    _asyncEditGeneration++;
     final buffer = _buffer;
     final textChanged = buffer.docRevision != _revision;
     final selection = buffer.selection;
@@ -885,7 +898,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 附属动作请求编辑器已有的焦点，不改动选区。
   @protected
   void requestEditorFocus() {
-    if (!_focusNode.hasFocus && _focusNode.canRequestFocus) _focusNode.requestFocus();
+    if (!_focusNode.hasPrimaryFocus && _focusNode.canRequestFocus) _focusNode.requestFocus();
   }
 
   void _requestKeyboard({bool requireCaret = false}) {

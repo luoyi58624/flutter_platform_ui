@@ -15,6 +15,8 @@ class _OverlayLayout extends AbstractLayoutBuilder<PopupGeometry?> {
     required this.target,
     required this.viewport,
     this.matchMinWidth = false,
+    this.sideWidth,
+    this.heightLimit,
     this.crossOffset = 0,
     this.positionBuilder,
     this.followTarget = false,
@@ -67,6 +69,12 @@ class _OverlayLayout extends AbstractLayoutBuilder<PopupGeometry?> {
 
   /// 在视口内让面板至少与目标等宽。
   final bool matchMinWidth;
+
+  /// 可换行侧边面板的宽度上限，默认只按整个视口限制。
+  final double? sideWidth;
+
+  /// 只有可滚动面板能主动收窄可用高度，普通面板仍按完整视口测量。
+  final double? heightLimit;
 
   /// 沿首选方位的交叉轴偏移位置。
   final double crossOffset;
@@ -122,6 +130,8 @@ class _RenderOverlayLayout extends RenderShiftedBox
     if (placementChanged ||
         old.target != value.target ||
         old.matchMinWidth != value.matchMinWidth ||
+        old.sideWidth != value.sideWidth ||
+        old.heightLimit != value.heightLimit ||
         old.viewport != value.viewport) {
       _lastSide = null;
       markNeedsLayout();
@@ -203,15 +213,22 @@ class _RenderOverlayLayout extends RenderShiftedBox
     final target = _target;
     final panelOffset = _configuration.panelOffset;
     final alignment = _configuration.alignment;
-    // 只按整个可用视口限制尺寸。单侧不足时允许覆盖目标，不能再次挤压面板。
+    // 普通面板保留尺寸、必要时平移覆盖目标。允许换行的侧边内容可先用较宽一侧
+    // 测量，仍由 _chooseSide 决定是否要翻转，短内容不必移到另一边。
     final anchorWidth = math.min(target.width, viewport.width);
+    final minWidth = _configuration.matchMinWidth ? anchorWidth : 0.0;
+    final maxWidth = _configuration.sideWidth?.clamp(minWidth, viewport.width) ?? viewport.width;
     final loose = BoxConstraints(
-      minWidth: _configuration.matchMinWidth ? anchorWidth : 0,
-      maxWidth: viewport.width,
-      maxHeight: viewport.height,
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      maxHeight: _configuration.heightLimit ?? viewport.height,
     );
     // 测量结果尚未呈现；第二阶段会在同帧给内容最终方向和已分配的尺寸。
     panel.layout(loose, parentUsesSize: true);
+    // 折行后高度已触顶时退回宽布局，不能为了让出目标而裁掉更多内容。
+    if (_configuration.heightLimit == null && maxWidth < viewport.width && panel.size.height >= viewport.height) {
+      panel.layout(loose.copyWith(maxWidth: viewport.width), parentUsesSize: true);
+    }
     Offset? customPosition;
     if (_configuration.positionBuilder case final positionBuilder?) {
       // 调用方可能按后代的真实尺寸和变换定位，必须在允许读取后代布局的回调阶段执行。

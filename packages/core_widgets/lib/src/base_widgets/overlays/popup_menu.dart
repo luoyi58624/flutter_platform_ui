@@ -77,7 +77,9 @@ class const PopupMenu({
     viewportPadding: viewportPadding,
     offset: placement.spacingOffset(spacing),
     triggers: triggers,
-    dismissOn: const {.outsidePress, .escape},
+    // 指针展开分支时焦点仍可能停在父行。数据菜单由 Menu 按层处理 Escape，
+    // 外壳不能在事件冒泡时先关闭整组；自定义内容则保留目标与浮层两侧的退出入口。
+    dismissOn: builder == null ? const {.outsidePress} : const {.outsidePress, .escape},
     onOpening: (_) => builder != null || _items.isNotEmpty,
     onOpenChanged: onOpenChanged,
     transition: transition,

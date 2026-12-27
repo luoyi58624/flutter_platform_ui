@@ -601,6 +601,55 @@ void main() {
     });
   }
 
+  for (final enter in [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]) {
+    testWidgets('${enter.keyLabel} 点击内立即转移焦点，按压链仅取消一次且不再激活祖先', (tester) async {
+      final node = FocusNode();
+      final next = FocusNode();
+      addTearDown(node.dispose);
+      addTearDown(next.dispose);
+      final calls = <String>[];
+      await host(
+        tester,
+        Column(
+          children: [
+            Div(
+              event: Event(onTap: (_) => calls.add('outer'), onTapCancel: (_) => calls.add('outerCancel')),
+              child: Div(
+                key: key,
+                focusNode: node,
+                style: style(),
+                event: Event(
+                  config: activation,
+                  onTap: (_) {
+                    calls.add('tap');
+                    next.requestFocus();
+                    FocusManager.instance.applyFocusChangesIfNeeded();
+                  },
+                  onTapUp: (_) => calls.add('up'),
+                  onTapCancel: (_) => calls.add('cancel'),
+                ),
+              ),
+            ),
+            Div(
+              focusNode: next,
+              style: style(),
+              event: Event(config: activation, onTap: (_) => calls.add('next')),
+            ),
+          ],
+        ),
+      );
+      await focus(tester, node);
+      await tester.sendKeyEvent(enter);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(next.hasPrimaryFocus, isTrue);
+      expect(colorOf(tester), base);
+      expect(calls, ['tap', 'cancel', 'outerCancel']);
+      await tester.sendKeyEvent(enter);
+      expect(calls, ['tap', 'cancel', 'outerCancel', 'next']);
+    });
+  }
+
   testWidgets('TapUp 同步禁用不会为已释放的键盘会话再发送取消，也不继续激活', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);

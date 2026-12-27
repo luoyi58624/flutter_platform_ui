@@ -1,9 +1,4 @@
-import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
-
-import 'form.dart';
-import 'rule.dart' show RequiredFormRule;
+part of 'form.dart';
 
 /// 将控件绑定到表单字段；不在 [Form] 内时仍可显示标签和外部错误。
 class const FormItem({
@@ -20,6 +15,9 @@ class const FormItem({
 
   /// 非 null 时优先于表单校验结果，空串隐藏错误。
   final String? error,
+
+  /// 为长错误自动增高。开启后底部间距作为错误槽的最小高度，默认沿用不占高度的浮层。
+  final bool growForError = false,
 
   /// 表单项整体样式，可通过下边距为错误提示留出空间。
   final Style? style,
@@ -55,50 +53,78 @@ class _FormItemState extends State<FormItem> {
         widget.error ?? (prop == null ? null : Form.maybeOf(context, listen: true, prop: prop)?.errorMessages[prop]);
     final position = widget.labelPosition ?? form?.labelPosition ?? FormLabelPosition.right;
     final horizontal = widget.label != null && position != .top;
+    final labelStyle = Style(
+      width: horizontal ? widget.labelWidth ?? form?.labelWidth : null,
+      heightFactor: 1,
+      alignment: position == .right ? Alignment.centerRight : Alignment.centerLeft,
+    ).merge(widget.labelStyle);
     final required = widget.required ?? (prop != null && form?.rules?[prop]?.any((r) => r is RequiredFormRule) == true);
-    return _FormItemScope(
-      item: widget,
-      child: Div(
-        style: widget.style,
-        child: Flex(
-          direction: horizontal ? .horizontal : .vertical,
-          mainAxisSize: .min,
-          crossAxisAlignment: horizontal ? .center : .stretch,
-          children: [
-            if (widget.label case final label?)
-              Div(
-                style: Style(
-                  width: horizontal ? widget.labelWidth ?? form?.labelWidth : null,
-                  heightFactor: 1,
-                  alignment: position == .right ? Alignment.centerRight : Alignment.centerLeft,
-                ).merge(widget.labelStyle),
-                child: Row(
-                  mainAxisSize: .min,
+    final row = Flex(
+      direction: horizontal ? .horizontal : .vertical,
+      mainAxisSize: .min,
+      crossAxisAlignment: horizontal ? .center : .stretch,
+      children: [
+        if (widget.label case final label?)
+          Div(
+            style: labelStyle,
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                if (required)
+                  Div(
+                    style: Style(color: widget.errorStyle?.color),
+                    child: '*',
+                  ),
+                Flexible(child: Div(child: '$label${form?.labelSuffix ?? ''}')),
+              ],
+            ),
+          ),
+        // 切换标签方向不替换控件子树，保留焦点和字段注册。
+        Expanded(
+          flex: horizontal ? 1 : 0,
+          child: widget.growForError
+              ? widget.child
+              : Stack(
+                  fit: .passthrough,
+                  // 错误提示位于字段下方，不占用字段本身的高度。
+                  clipBehavior: .none,
                   children: [
-                    if (required)
-                      Div(
-                        style: Style(color: widget.errorStyle?.color),
-                        child: '*',
-                      ),
-                    Flexible(child: Div(child: '$label${form?.labelSuffix ?? ''}')),
+                    widget.child,
+                    Positioned(top: '100%', left: 0, right: 0, child: _buildError(error)),
                   ],
                 ),
-              ),
-            // 切换标签方向不替换控件子树，保留焦点和字段注册。
-            Expanded(
-              flex: horizontal ? 1 : 0,
-              child: Stack(
-                fit: .passthrough,
-                // 错误提示位于字段下方，不占用字段本身的高度。
-                clipBehavior: .none,
-                children: [
-                  widget.child,
-                  Positioned(top: '100%', left: 0, right: 0, child: _buildError(error)),
-                ],
-              ),
-            ),
-          ],
         ),
+      ],
+    );
+    return _FormItemScope(
+      item: widget,
+      child: widget.growForError
+          ? _withErrorSpace(context, row, error, horizontal ? labelStyle.width : null)
+          : Div(style: widget.style, child: row),
+    );
+  }
+
+  /// 整行和错误分开布局，长错误只推开下一项，不改变横向标签与输入框的中心对齐。
+  Widget _withErrorSpace(BuildContext context, Widget row, String? error, Object? labelWidth) {
+    final style = widget.style?.resolveEnvironment(context);
+    final margin = style?.margin?.resolve(Directionality.of(context)) ?? EdgeInsets.zero;
+    final reserve = margin.bottom > 0 ? margin.bottom : 0.0;
+    return Div(
+      style: reserve > 0 ? style!.copyWith(margin: margin.copyWith(bottom: 0)) : style,
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          row,
+          Div(
+            style: Style(
+              direction: Directionality.of(context),
+              padding: EdgeInsetsDirectional.only(start: labelWidth is num ? labelWidth.toDouble() : 0),
+              minHeight: reserve,
+            ),
+            child: _buildError(error),
+          ),
+        ],
       ),
     );
   }
@@ -107,11 +133,22 @@ class _FormItemState extends State<FormItem> {
     final visible = error?.isNotEmpty == true;
     if (visible) _lastError = error;
     if (_lastError == null) return const Div(style: Style(width: 0, height: 0));
+    // 同名绑定也只有实际定位的那一项使用实时区域；其余错误可正常逐项阅读。
+    final announce = widget.error == null && Form.maybeOf(context)?._reveal?.item == this;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: visible ? 1 : 0),
       duration: const Duration(milliseconds: 300),
       curve: const Cubic(.23, 1, .32, 1),
-      child: Div(style: widget.errorStyle, child: _lastError),
+      child: Div(
+        style: widget.errorStyle,
+        // 退场仅保留绘制，立即移除过时的语义。
+        semantics: !visible
+            ? const Semantics(exclude: true)
+            : announce
+            ? const Semantics(properties: SemanticsProperties(liveRegion: true))
+            : null,
+        child: _lastError,
+      ),
       builder: (context, value, child) {
         if (!visible && value == 0) return const Div(style: Style(width: 0, height: 0));
         return Div(

@@ -42,7 +42,7 @@ class const ListTile({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final group = context.dependOnInheritedWidgetOfExactType<_ListScope>()?.group;
+    final group = ListGroup.maybeOf(context);
     final width = leadingWidth ?? group?.leadingWidth;
     final row = Row(
       spacing: spacing ?? group?.spacing ?? 0,

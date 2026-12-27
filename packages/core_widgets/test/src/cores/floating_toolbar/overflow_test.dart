@@ -117,6 +117,36 @@ void main() {
     expect(actions, isEmpty);
   }, variant: android);
 
+  testWidgets('更多操作展开后正文不重建，键盘升降仍限高并恢复原尺寸', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.reset);
+    final host = MediaQuery(
+      data: const MediaQueryData(size: Size(320, 640)),
+      child: Center(
+        child: SizedBox(
+          width: 248,
+          child: FloatingToolbar(
+            items: List.generate(16, (i) => MenuItem(title: 'Menu action $i', onPressed: () => actions.add(i))),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        builder: (_, _) => Overlay.wrap(child: host),
+      ),
+    );
+    await tester.tap(_more);
+    await tester.pumpAndSettle();
+    for (final height in [240.0, 180.0, 0.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: height);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(_panel).bottom, closeTo(632 - height, 1));
+    }
+  }, variant: android);
+
   testWidgets('滑到三点松手展开，首尾留白参与滑选，取消和滑出不触发动作', (tester) async {
     await scene(tester);
     final opening = await tester.startGesture(tester.getCenter(find.elText('Copy')));

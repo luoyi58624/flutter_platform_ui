@@ -11,7 +11,7 @@ import 'token.dart' show TokenExt;
 /// 实例不持有会话、滚动位置或动画状态，可在整个子树复用。
 @immutable
 class Components {
-  const Components({this.selectionStyle = const SelectionStyle()});
+  const Components();
 
   /// 根样式。覆写时可用 `super.style.merge(...)` 保留默认变量和暗色覆盖。
   Style get style => const Style(
@@ -23,7 +23,7 @@ class Components {
   PlatformIcons? get icons => PlatformIcons.current;
 
   /// 当前子树的选区样式。各项均以这份样式为准，不回退到外层。
-  final SelectionStyle selectionStyle;
+  SelectionStyle get selectionStyle => const SelectionStyle();
 
   /// 列表未指定滚动条时，按当前滚动行为的平台选择默认滚动条。
   ScrollbarBuilder? get scrollbarBuilder => (context) {

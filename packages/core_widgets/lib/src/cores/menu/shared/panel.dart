@@ -3,6 +3,12 @@ part of '../menu.dart';
 /// 非空时在挂载后按本次输入来源进入子面板；悬停展开不转移焦点。
 typedef _Activate = void Function({FocusReason? enter});
 
+/// 键盘展开与行点击共用平台的激活入口，触屏返回式菜单也会走原有的过渡。
+class _MenuAnchor {
+  final key = GlobalKey();
+  late _Activate activate;
+}
+
 /// 每个面板只持有一种交互实现。命令、焦点和分支归 Menu 管理，平台只决定输入和呈现方式。
 abstract class _MenuInteraction {
   _MenuInteraction(this.menu);
@@ -29,11 +35,11 @@ abstract class _MenuInteraction {
   Event rowEvent(int index, bool branch, _Activate activate);
 
   // 只给可展开的行绑定稳定的键。品牌可在 Div 外包裹任意布局或绘制节点。
-  final _anchors = <int, GlobalKey>{};
+  final _anchors = <int, _MenuAnchor>{};
 
   /// 悬停计时器和语义点击都可能晚于行卸载，应在激活时再取实际行的渲染对象。
   RenderDiv? _anchor(int index) {
-    final render = _anchors[index]?.currentContext?.findRenderObject();
+    final render = _anchors[index]?.key.currentContext?.findRenderObject();
     return render is RenderDiv && render.attached ? render : null;
   }
 
@@ -145,10 +151,12 @@ abstract class _MenuInteraction {
       }
     }
 
+    final anchor = branch && !item.disabled ? _anchors.putIfAbsent(index, _MenuAnchor.new) : null;
+    anchor?.activate = activate;
     return _decorate(
       item,
       Div(
-        key: branch && !item.disabled ? _anchors.putIfAbsent(index, GlobalKey.new) : null,
+        key: anchor?.key,
         disabled: item.disabled,
         autofocus: widget.autofocus && item.autofocus && !item.disabled,
         selected: item.selected || expanded && highlight,

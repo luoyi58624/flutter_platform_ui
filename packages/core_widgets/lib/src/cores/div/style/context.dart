@@ -29,16 +29,15 @@ extension type StyleContext(BuildContext _context) {
 
   /// 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。
   ///
-  /// 按 [double] 读取时允许 [int]，其他类型不匹配时抛出 [TypeError]。
-  ///
-  /// **已订阅后的重复读取基准**（Windows x64，Flutter 3.50.3，Debug/JIT，按每万次读取的中位耗时折算）：
-  ///
-  /// * `InheritedWidget`：通过 [BuildContext.dependOnInheritedWidgetOfExactType] 订阅整表并读取状态，约 70–81 ns/次。
-  /// * `getVar`：复用 [StyleContext]，按键订阅并读取 [Style.vars] 中的变量，约 91–99 ns/次。
+  /// 性能对比：
+  /// * `InheritedWidget` 约 70–81 ns/次；
+  /// * `getVar` 约 91–99 ns/次；
   T? getVar<T extends Object>(Object key) {
     final value = StyleDependencyScope.readVariable(_context, key);
     if (value == null) return null;
     if (value is T) return value;
+
+    // 处理一下 int -> double 类型，其它不匹配的类型将抛出异常
     if (T == double && value is int) return value.toDouble() as T;
     throw _VarTypeError(key, T, value.runtimeType);
   }

@@ -2,10 +2,12 @@ import 'dart:async' show Timer;
 import 'dart:math' as math;
 
 import 'package:flutter/animation.dart' show Animation;
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show internal, setEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
+import 'package:flutter/widgets.dart' as flutter show Listener;
 
 import '../../../flutter_widgets.dart';
 import '../../extensions/axis.dart' show AxisDirectionExt;
@@ -13,6 +15,7 @@ import '../../extensions/geometry.dart' show OffsetExt;
 import '../../foundation/focus/focus.dart' show FocusUtil;
 import '../../foundation/haptics.dart' show TouchHaptics;
 import '../../foundation/shortcut/shortcut.dart' show Shortcut;
+import '../../foundation/viewport_bounds.dart' show ViewportBounds;
 import '../../styles/style/style.dart' show Style;
 import '../../events/event.dart' show Event, EventConfig;
 import '../event/index.dart' show EventEngin, GestureDetails, KeyEventDetails, PointerEventDetails;
@@ -27,6 +30,7 @@ import 'transition/index.dart' show PopupExitFollower, PopupTransition, PopupLay
 
 part 'internal/back.dart';
 part 'internal/overlay_layout.dart';
+part 'internal/passive_escape.dart';
 part 'internal/pointer.dart';
 part 'internal/pointer_scope.dart';
 part 'internal/trigger.dart';
@@ -54,7 +58,7 @@ enum PopupDismiss {
   /// 按下面板以外的区域，包括触发元素。
   outsidePress,
 
-  /// 目标或面板内按下 Escape。
+  /// 目标或面板内按下 Escape。悬停、长按自动打开的元素提示无需先移入焦点。
   escape,
 }
 
@@ -176,6 +180,7 @@ class Popup extends StatefulWidget {
     this.overlapTarget = false,
     this.viewportPadding = const EdgeInsets.all(8),
     this.matchMinWidth = false,
+    this.anchorPolicy,
     this.crossOffset = 0,
     this.offset = Offset.zero,
     this.positionBuilder,
@@ -208,6 +213,7 @@ class Popup extends StatefulWidget {
        placement = PopupPlacement.bottom,
        overlapTarget = false,
        matchMinWidth = false,
+       anchorPolicy = null,
        crossOffset = 0,
        positionBuilder = null;
 
@@ -237,6 +243,13 @@ class Popup extends StatefulWidget {
 
   /// 元素模式下将面板最小宽度抬到目标宽度，最终受视口约束。
   final bool matchMinWidth;
+
+  /// 提示类浮层的锚点策略。目标完全被祖先裁剪时可隐藏但不关闭；
+  /// 横向可换行内容可指定侧栏宽度下限，两侧都放不下时改为垂直定位。
+  /// 可滚动面板设置 minPanelHeight 后，较宽裕一侧放得下最小内容时，限制高度以露出锚点。
+  /// 普通弹窗默认不检查局部裁剪，不收窄、不换轴、不限制高度。
+  @internal
+  final ({bool hideWhenClipped, double? sideWidthFloor, double? minPanelHeight})? anchorPolicy;
 
   /// 元素模式沿首选方向交叉轴的偏移。
   final double crossOffset;
@@ -281,6 +294,11 @@ class Popup extends StatefulWidget {
   /// 仅查找包裹当前内容的最近面板；不在面板中时返回 null。
   static PopupState? maybeOf(BuildContext context) => context.getInheritedWidgetOfExactType<_PopupScope>()?.state;
 
+  /// 限高面板已占满本次可用高度。只在最终布局时启用正文滚动，不用预排两次文字。
+  @internal
+  static bool reachesHeightLimit(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PopupScope>()?.atHeightLimit ?? false;
+
   /// 在 build 中订阅当前内容所在的面板，面板外返回 null。
   /// 连续右键时退场面板保留自己的位置、定位和动画。动画进度由调用方监听。
   static ({PopupGeometry? geometry, Offset? position, Animation<double> animation})? watch(BuildContext context) {
@@ -302,6 +320,8 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
   HoverIntentMachine? _hover;
   Timer? _showTimer;
   int? _releasePointer;
+  int? _readingPointer;
+  int? _hoverDragPointer;
   int? _outsidePointer;
   PopupTrigger? _openedBy;
   PopupState? _parent;
@@ -311,6 +331,16 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
 
   /// 是否打开，退场开始时即为 false。
   bool get isOpen => _open;
+
+  /// 由复合控件接管提示的退出，例如虚拟行需要同步回收标签。仅本次打开有效。
+  @internal
+  void setPreviewEscape(VoidCallback? dismiss) {
+    if (!isOpen || dismiss == null) {
+      PassiveEscape.remove(this);
+    } else {
+      PassiveEscape.add(this, dismiss);
+    }
+  }
 
   /// 活动指针面板的原始全局触发坐标；元素面板或没有面板时为 null。
   Offset? get position => _active?.position;
@@ -397,6 +427,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     _openedBy = null;
     if (!mounted || (!_open && !_portal.isShowing)) return;
     if (!_open && !immediate && parentExit == null) return;
+    PassiveEscape.remove(this);
     final panel = _active;
     if (_children.isNotEmpty) _closeChildren(immediate ? null : panel?.animation, parentExit);
     _pointer?.afterClose();
@@ -452,6 +483,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
       final changed = !setEquals(oldWidget.triggers, widget.triggers);
       final hoverChanged = oldWidget.hoverIntent != widget.hoverIntent;
       if (changed || hoverChanged) _cancelHover();
+      if (_open && (changed || !setEquals(oldWidget.dismissOn, widget.dismissOn))) _syncEscape();
       if (changed ||
           (_openedBy == .hover && hoverChanged) ||
           (_openedBy == .longPress && oldWidget.longPressIntent != widget.longPressIntent)) {
@@ -514,8 +546,9 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
             overlayLocation: OverlayChildLocation.rootOverlay,
             overlayChildBuilder: (context) => LayoutBuilder(
               builder: (context, constraints) {
-                final overlay = Overlay.of(context, rootOverlay: true).context.findRenderObject()! as RenderBox;
-                final viewport = PopupGeometry.viewport(constraints.biggest, MediaQuery.of(context));
+                final root = Overlay.of(context, rootOverlay: true);
+                final overlay = root.context.findRenderObject()! as RenderBox;
+                final viewport = ViewportBounds.overlay(context, constraints.biggest, root: root);
                 return Stack(
                   fit: StackFit.expand,
                   children: [
@@ -531,12 +564,17 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
             controller: _portal,
             overlayLocation: OverlayChildLocation.rootOverlay,
             overlayChildBuilder: (context, info) {
-              final viewport = PopupGeometry.viewport(info.overlaySize, MediaQuery.of(context));
-              final target = MatrixUtils.transformRect(info.childPaintTransform, Offset.zero & info.childSize);
-              return Stack(
+              final viewport = ViewportBounds.overlay(context, info.overlaySize);
+              final anchor = MatrixUtils.transformRect(info.childPaintTransform, Offset.zero & info.childSize);
+              final hideWhenClipped = widget.anchorPolicy?.hideWhenClipped == true;
+              // KeepAlive 缓存桶中的 Sliver 子项没有有效绘制变换，不把 NaN 传入定位与箭头计算。
+              final target = hideWhenClipped && !anchor.isFinite ? _active?.geometry?.anchorRect ?? Rect.zero : anchor;
+              final stack = Stack(
                 fit: StackFit.expand,
                 children: [for (final panel in _panels) _layoutPanel(context, panel, target, viewport)],
               );
+              if (!hideWhenClipped) return stack;
+              return Visibility(visible: _anchorVisible(anchor), maintainState: true, child: stack);
             },
             child: widget.child,
           );
@@ -550,33 +588,89 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     );
   }
 
+  /// 在已有的 Portal 布局回调内检查触发元素，不裁剪浮层本身。嵌套视口可能各自
+  /// 带有缩放或平移，须在根 Overlay 的同一坐标系求交。Clip.none 不提供裁剪矩形。
+  bool _anchorVisible(Rect anchor) {
+    if (!anchor.isFinite) return false;
+    final overlay = Overlay.of(context, rootOverlay: true).context.findRenderObject();
+    var visible = anchor;
+    for (var child = context.findRenderObject(); child != null; child = child.parent) {
+      final parent = child.parent;
+      if (parent == null || parent == overlay) break;
+      final clip = parent.describeApproximatePaintClip(child);
+      if (clip == null) continue;
+      final bounds = MatrixUtils.transformRect(parent.getTransformTo(overlay), clip);
+      if (!bounds.isFinite) return false;
+      if (anchor.isEmpty) {
+        if (!bounds.contains(anchor.center)) return false;
+      } else {
+        visible = visible.intersect(bounds);
+        if (visible.isEmpty) return false;
+      }
+    }
+    return true;
+  }
+
   Widget _layoutPanel(BuildContext context, _Panel panel, Rect target, Rect viewport) {
     if (panel == _active) panel.configuration = widget;
     final config = panel.configuration;
     final media = config.transition is PopupLayoutTiming ? MediaQuery.of(context) : null;
+    final anchor = panel.target ?? target;
+    var placement = config.placement;
+    var offset = config.offset;
+    double? sideWidth;
+    double? heightLimit;
+    late final bounds = _OverlayLayout.paddedViewport(viewport, config.viewportPadding);
+    if (config.anchorPolicy?.sideWidthFloor case final floor? when placement.side.isHorizontal) {
+      final space = math.max(anchor.left - bounds.left, bounds.right - anchor.right) - offset.dx;
+      if (space >= floor) {
+        sideWidth = space;
+      } else {
+        // 只切换首选轴，实际方位、箭头和动画起点仍使用同一次布局的几何结果。
+        placement = .top;
+        offset = placement.spacingOffset(offset.dx);
+      }
+    }
+    if (config.anchorPolicy?.minPanelHeight case final minimum?
+        when placement != PopupPlacement.center && config.positionBuilder == null && !config.overlapTarget) {
+      final gap = placement.side.isVertical ? offset.dy : offset.dx;
+      final space = math.max(anchor.top - bounds.top, bounds.bottom - anchor.bottom) - gap;
+      if (space >= minimum || minimum == 0) {
+        heightLimit = placement.side.isVertical ? space.clamp(0.0, bounds.height) : bounds.height;
+      }
+    }
     return _OverlayLayout(
       key: ObjectKey(panel),
       pointer: config._pointer,
-      direction: config.placement.side,
-      centered: config.placement == .center,
+      direction: placement.side,
+      centered: placement == .center,
       overlapTarget: config.overlapTarget,
       viewportPadding: config.viewportPadding,
-      alignment: config.placement.align,
-      panelOffset: config.offset,
-      target: panel.target ?? target,
+      alignment: placement.align,
+      panelOffset: offset,
+      target: anchor,
       viewport: viewport,
       matchMinWidth: config.matchMinWidth,
+      sideWidth: sideWidth,
+      heightLimit: heightLimit,
       crossOffset: config.crossOffset,
       positionBuilder: config.positionBuilder,
       followTarget: !config._pointer && panel.target == null && config.positionBuilder == null,
       onResolved: (geometry) => panel.resolve(geometry, media),
-      builder: (_, geometry) => _PopupScope(
-        state: this,
-        animation: panel.animation.view,
-        geometry: geometry,
-        position: panel.position,
-        child: _content(panel),
-      ),
+      builder: (_, geometry) {
+        final limit =
+            config.anchorPolicy?.minPanelHeight != null &&
+            geometry != null &&
+            geometry.panelRect.height >= (heightLimit ?? bounds.height);
+        return _PopupScope(
+          state: this,
+          atHeightLimit: limit,
+          animation: panel.animation.view,
+          geometry: geometry,
+          position: panel.position,
+          child: _content(panel, limit),
+        );
+      },
     );
   }
 
@@ -602,12 +696,34 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     );
   }
 
-  Widget _content(_Panel panel) {
+  /// 滚动接管手势会取消父级 Div 的指针序列。只在限高面板上观察原始松手，
+  /// 否则开始拖动就会提前结束长按提示。悬停已接管或手动打开时没有计时器。
+  void _pauseReading(PointerDownEvent event) {
+    if (_openedBy != PopupTrigger.longPress || _showTimer?.isActive != true) return;
+    _cancelAutoClose();
+    _readingPointer = event.pointer;
+  }
+
+  void _finishReading(PointerEvent event) {
+    if (event.pointer != _readingPointer) return;
+    _readingPointer = null;
+    _autoCloseAfter(widget.longPressIntent.showDuration);
+  }
+
+  Widget _content(_Panel panel, bool atHeightLimit) {
     final active = panel == _active;
     final interactive = active && _open;
     if (active) panel.configuration = widget;
     final config = panel.configuration;
     Widget content = panel.content ??= _buildPanel(panel);
+    if ((atHeightLimit || _readingPointer != null) && !config.longPressIntent.keepOpenOnPress) {
+      content = flutter.Listener(
+        onPointerDown: _pauseReading,
+        onPointerUp: _finishReading,
+        onPointerCancel: _finishReading,
+        child: content,
+      );
+    }
     if (config._pointer) {
       content = _pointer!.panel(panel, interactive, content);
     } else {
@@ -646,6 +762,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    PassiveEscape.remove(this);
     _backStack?.remove(this);
     _parent?._children.remove(this);
     _cancelHover();
@@ -686,6 +803,7 @@ class _Panel {
 class _PopupScope extends InheritedWidget {
   const _PopupScope({
     required this.state,
+    required this.atHeightLimit,
     required this.animation,
     required this.geometry,
     required this.position,
@@ -693,9 +811,11 @@ class _PopupScope extends InheritedWidget {
   });
 
   final PopupGeometry? geometry;
+  final bool atHeightLimit;
   final Offset? position;
   final PopupState state;
   final Animation<double> animation;
   @override
-  bool updateShouldNotify(_PopupScope oldWidget) => geometry != oldWidget.geometry || position != oldWidget.position;
+  bool updateShouldNotify(_PopupScope oldWidget) =>
+      geometry != oldWidget.geometry || position != oldWidget.position || atHeightLimit != oldWidget.atHeightLimit;
 }

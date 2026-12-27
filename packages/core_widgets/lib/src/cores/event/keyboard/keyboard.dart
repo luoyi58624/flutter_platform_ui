@@ -157,7 +157,7 @@ final class _KeyTap(final KeyDownEvent down) {
         localPosition: host._local(point, host._matrix),
         tapCount: click ? 1 : 0,
       ),
-      prepare: (host) => host._render.attached,
+      prepare: (host) => (!click || !prevented) && host._render.attached,
     );
     if (event is KeyUpEvent && !click && stop >= 0) cancel(owner, stop + 1);
   }
@@ -168,7 +168,13 @@ final class _KeyTap(final KeyDownEvent down) {
       final host = targets[i];
       if (host == owner || host._keyReady) host._invoke(host._event?.onTapCancel, null);
     }
-    targets.length = from;
+    // Enter 的点击回调可能同步失焦。整条按压已解绑，只需阻止后续点击，
+    // 不能截短正在冒泡的列表。只有 TapUp 返回后才截去被取消的祖先。
+    if (from == 0) {
+      prevented = true;
+    } else {
+      targets.length = from;
+    }
   }
 }
 

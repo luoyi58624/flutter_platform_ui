@@ -14,9 +14,8 @@ Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
 extension on _TableViewState {
   /// 行选择框与表头全选框。
   Widget _tableCheckbox(
-    BuildContext context,
     TableStyle style, {
-    required Style hitStyle,
+    required String? label,
     required bool checked,
     required bool indeterminate,
     required bool disabled,
@@ -27,15 +26,18 @@ extension on _TableViewState {
     return Div(
       disabled: disabled,
       selected: active,
-      style: hitStyle,
+      style: _checkboxHitStyle,
       event: disabled ? null : _tableCellEvent(onPressed),
       semantics: Semantics(
         container: true,
         mergeDescendants: true,
-        button: true,
-        enabled: !disabled,
-        selected: active ? true : null,
-        onTap: disabled ? null : onPressed,
+        properties: SemanticsProperties(
+          label: label,
+          enabled: !disabled,
+          checked: checked,
+          mixed: indeterminate,
+          onTap: disabled ? null : onPressed,
+        ),
       ),
       child: Div(
         style: active ? style.selection.merge(style.selectionActive) : style.selection,
@@ -48,6 +50,7 @@ extension on _TableViewState {
   Widget _tableExpandArrow(
     BuildContext context,
     Style style, {
+    required String? label,
     required bool expanded,
     required bool disabled,
     required VoidCallback onPressed,
@@ -59,9 +62,10 @@ extension on _TableViewState {
     semantics: Semantics(
       container: true,
       mergeDescendants: true,
+      label: label,
       button: true,
       enabled: !disabled,
-      selected: expanded ? true : null,
+      expanded: expanded,
       onTap: disabled ? null : onPressed,
     ),
     child: Div(
@@ -77,18 +81,39 @@ extension on _TableViewState {
     ),
   );
 
-  /// 当前排序列的方向指示，点击排序由整个表头单元格承担。
-  Widget _tableSortIndicator(BuildContext context, Style style, {required bool ascending}) {
-    final icons = widget.icons;
-    return Div(
-      style: style,
+  /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。
+  Object _sortableContent(TableStyle style, Object content, TextAlign? align, bool? ascending) {
+    final mark = switch (ascending) {
+      true => widget.icons?.ascending ?? '▲',
+      false => widget.icons?.descending ?? '▼',
+      null => widget.unsortedIcon,
+    };
+    if (mark == null) return content;
+    final title = content is Widget ? content : Div(child: content);
+    final icon = ascending == null ? style.sort : style.sort.merge(style.sortActive);
+    final width = icon.width is num ? (icon.width as num).toDouble() : 20.0;
+    final indicator = ExcludeSemantics(
       child: Div(
-        style: Style(
-          iconSize: style.iconSize ?? 8,
-          iconColor: style.iconColor ?? style.color ?? const Color(0xff909399),
-        ),
-        child: ascending ? icons?.ascending ?? '▲' : icons?.descending ?? '▼',
+        style: icon.copyWith(iconSize: icon.iconSize ?? 8, iconColor: icon.iconColor ?? icon.color),
+        child: mark,
       ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 拖窄时优先保留标题，不能让箭头挤出列边界。
+        if (constraints.maxWidth < width + 12) return title;
+        final direction = Directionality.of(context);
+        final trailing = _TableViewState._alignmentOf(align).resolve(direction).x > 0;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          textDirection: trailing ? TextDirection.rtl : TextDirection.ltr,
+          spacing: 4,
+          children: [
+            Flexible(child: title),
+            indicator,
+          ],
+        );
+      },
     );
   }
 }

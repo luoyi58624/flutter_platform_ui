@@ -200,6 +200,99 @@ void main() {
     expect(tester.widget<Div>(row('C')).semantics!.properties.onTap, isNull);
   });
 
+  testWidgets('宽屏可按标题自然宽度排列，切换选中和缩窄后仍揭示末项', (tester) async {
+    Widget stage(double width, int value) => host(
+      Tabs<int>(
+        value: value,
+        minTabWidth: 32,
+        equalWidth: false,
+        tabs: const [
+          TabItem(value: 1, label: 'A'),
+          TabItem(value: 2, label: 'A much longer label'),
+          TabItem(value: 3, label: 'End'),
+        ],
+      ),
+      width: width,
+    );
+    await tester.pumpWidget(stage(580, 1));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(row('A')).width, 32);
+    expect(tester.getSize(row('A much longer label')).width, greaterThan(100));
+    expect(tester.getSize(row('End')).width, lessThan(100));
+    await tester.pumpWidget(stage(115, 3));
+    await tester.pumpAndSettle();
+    expect(row('End').hitTestable(), findsOne);
+    expect(row('A').hitTestable(), findsNothing);
+    expect(tester.widget<Div>(row('End')).selected, isTrue);
+  });
+
+  testWidgets('父级只刷新正文时保留手动滚动位置，选择和标题重排仍揭示选中项', (tester) async {
+    Widget view(int revision, {int value = 0, bool reverse = false}) => host(
+      Tabs<int>(
+        value: value,
+        tabs: [
+          for (final i in List.generate(8, (i) => reverse ? 7 - i : i))
+            TabItem(
+              value: i,
+              label: 'Tab $i',
+              child: SizedBox(height: 10 + revision.toDouble()),
+            ),
+        ],
+      ),
+      width: 161,
+    );
+    await tester.pumpWidget(view(0));
+    await tester.pumpAndSettle();
+    final position = Scrollable.of(tester.element(row('Tab 0'))).position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(row('Tab 7').hitTestable(), findsOne);
+    await tester.pumpWidget(view(1));
+    await tester.pumpAndSettle();
+    expect(row('Tab 7').hitTestable(), findsOne);
+    expect(row('Tab 0').hitTestable(), findsNothing);
+    await tester.pumpWidget(view(2, value: 1));
+    await tester.pumpAndSettle();
+    expect(row('Tab 1').hitTestable(), findsOne);
+    await tester.pumpWidget(view(3, value: 1, reverse: true));
+    await tester.pumpAndSettle();
+    expect(row('Tab 1').hitTestable(), findsOne);
+  });
+
+  testWidgets('标题栏装饰不限制下方正文，键盘揭示使用装饰后的真实宽度', (tester) async {
+    final panel = GlobalKey();
+    await tester.pumpWidget(
+      host(
+        Tabs<int>(
+          autofocus: true,
+          stripBuilder: (_, strip) => Row(
+            children: [
+              Expanded(child: strip),
+              const SizedBox(width: 76),
+            ],
+          ),
+          tabs: [
+            for (int i = 0; i < 4; ++i)
+              TabItem(
+                value: i,
+                label: 'Tab $i',
+                child: SizedBox(key: i == 3 ? panel : null, height: 10, width: double.infinity),
+              ),
+          ],
+        ),
+        width: 324,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(row('Tab 3').hitTestable(), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(row('Tab 3').hitTestable(), findsOne);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byKey(panel)).width, 324);
+  });
+
   testWidgets('无界宽度按页签自然宽度收缩，不要求强制占满', (tester) async {
     await tester.pumpWidget(
       ElTestApp(

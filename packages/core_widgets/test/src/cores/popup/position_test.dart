@@ -6,6 +6,95 @@ import 'package:flutter_test/flutter_test.dart';
 import '../div/support/el_test_app.dart';
 
 void main() {
+  for (final pointer in [false, true]) {
+    testWidgets('根浮层跟踪已被正文消费的键盘，保留局部字号且不重建正文 pointer=$pointer', (tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(800, 1200);
+      addTearDown(tester.view.reset);
+      final key = GlobalKey<PopupState>();
+      var builds = 0;
+      Widget panel(BuildContext context) {
+        builds++;
+        expect(MediaQuery.textScalerOf(context).scale(10), 15);
+        return const SizedBox(width: 600, height: 800);
+      }
+
+      const target = SizedBox.square(dimension: 40);
+      await tester.pumpWidget(
+        ElTestApp(
+          home: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 600), textScaler: TextScaler.linear(1.5)),
+            child: Center(
+              child: pointer
+                  ? Popup.pointer(key: key, builder: panel, child: target)
+                  : Popup(key: key, builder: panel, viewportPadding: EdgeInsets.zero, child: target),
+            ),
+          ),
+        ),
+      );
+      key.currentState!.open(position: pointer ? const Offset(200, 300) : null);
+      await tester.pumpAndSettle();
+      Rect panelRect() => key.currentState!.geometry!.panelRect;
+      expect(panelRect(), const Rect.fromLTRB(0, 0, 400, 600));
+      final initial = builds;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 420);
+      tester.view.padding = const FakeViewPadding(left: 16, top: 48, right: 32);
+      await tester.pump();
+      expect(panelRect(), const Rect.fromLTRB(8, 24, 384, 390));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump();
+      expect(panelRect().bottom, 450);
+      tester.view.resetViewInsets();
+      await tester.pump();
+      expect(panelRect().bottom, 600);
+      expect(builds, initial);
+      key.currentState!.close(immediate: true);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 360);
+      await tester.pumpAndSettle();
+      key.currentState!.open(position: pointer ? const Offset(200, 300) : null);
+      await tester.pumpAndSettle();
+      expect(panelRect().bottom, 420);
+      tester.view.resetViewInsets();
+      await tester.pump();
+      expect(panelRect().bottom, 600, reason: '不能把打开时已有的键盘高度当成新的下限');
+    });
+  }
+
+  testWidgets('仅限高策略让出锚点，最小可读高度放不下时退回视口约束', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 400);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 100);
+    addTearDown(tester.view.reset);
+    Future<PopupGeometry> show(double? floor) async {
+      final key = GlobalKey<PopupState>();
+      await tester.pumpWidget(
+        ElTestApp(
+          home: Center(
+            child: Popup(
+              key: key,
+              offset: const Offset(0, 8),
+              anchorPolicy: floor == null ? null : (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: floor),
+              builder: (_) => const SizedBox(width: 140, height: 700),
+              child: const SizedBox.square(dimension: 48),
+            ),
+          ),
+        ),
+      );
+      key.currentState!.open();
+      await tester.pump();
+      return key.currentState!.geometry!;
+    }
+
+    final bounded = await show(40);
+    expect(bounded.direction, AxisDirection.up);
+    expect(bounded.panelRect.top, 8);
+    expect(bounded.panelRect.bottom, bounded.anchorRect.top - 8);
+    final normal = await show(null);
+    expect(normal.panelRect.height, 284);
+    expect(normal.panelRect.overlaps(normal.anchorRect), isTrue);
+    expect((await show(240)).panelRect, normal.panelRect);
+  });
+
   testWidgets('默认方位在目标下方居中', (tester) async {
     final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(

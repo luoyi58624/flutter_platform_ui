@@ -1,6 +1,7 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -237,5 +238,83 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(row('3')).focusNode!.hasPrimaryFocus, true);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('组内无可用项时结束移焦，不在补回数据后夺走外部焦点', (tester) async {
+    final other = FocusNode();
+    addTearDown(other.dispose);
+    Widget scene(bool empty) => host(
+      Column(
+        children: [
+          ButtonGroup<String>(items: empty ? [] : items),
+          Focus(focusNode: other, child: const SizedBox.square(dimension: 32)),
+        ],
+      ),
+    );
+    await tester.pumpWidget(scene(false));
+    tester.widget<Div>(row('C')).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(row('C')).focusNode!.hasPrimaryFocus, isTrue);
+    await tester.pumpWidget(scene(true));
+    other.requestFocus();
+    await tester.pumpAndSettle();
+    expect(other.hasPrimaryFocus, isTrue);
+    await tester.pumpWidget(scene(false));
+    await tester.pumpAndSettle();
+    expect(other.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('多选业务值本身是列表时按完整选项切换，不将列表误当成替换整个模型', (tester) async {
+    const a = [1, 2], b = [3, 4];
+    final model = ValueNotifier<List<List<int>>>([a]);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(
+      host(
+        ButtonGroup<List<int>>.multi(
+          min: 1,
+          max: 2,
+          modelValues: model,
+          items: const [
+            ButtonGroupItem(value: a, child: 'A'),
+            ButtonGroupItem(value: b, child: 'B'),
+          ],
+        ),
+      ),
+    );
+    tester.widget<Div>(row('B')).semantics!.properties.onTap!();
+    await tester.pumpAndSettle();
+    expect(model.value, [a, b]);
+    await tester.tap(row('A'));
+    await tester.pumpAndSettle();
+    expect(model.value, [b]);
+    expect(tester.widget<Div>(row('B')).disabled, isTrue);
+  });
+
+  testWidgets('非铺满混排只在放不下时收窄宽项，恢复后按原始尺寸排列且保留焦点', (tester) async {
+    Widget scene(double width) => host(
+      SizedBox(
+        width: width,
+        child: ButtonGroup<int>(
+          autofocus: true,
+          items: [
+            ButtonGroupItem(value: 0, child: 'A', style: const Style(width: 40)),
+            ButtonGroupItem(value: 1, child: LayoutBuilder(builder: (_, _) => const SizedBox(width: 180, height: 56))),
+          ],
+        ),
+      ),
+      direction: .rtl,
+    );
+    final wide = find.byWidgetPredicate((w) => w is Div && w.focusNode != null && w.child is LayoutBuilder);
+    await tester.pumpWidget(scene(240));
+    await tester.pumpAndSettle();
+    final focus = tester.widget<Div>(row('A')).focusNode!;
+    expect(tester.getSize(wide).width, 180);
+    await tester.pumpWidget(scene(148));
+    expect(tester.getSize(row('A')).width, 40);
+    expect(tester.getSize(wide).width, 108);
+    expect(tester.getRect(wide).right, tester.getRect(row('A')).left);
+    await tester.pumpWidget(scene(240));
+    expect(tester.getSize(wide).width, 180);
+    expect(focus.hasPrimaryFocus, isTrue);
   });
 }

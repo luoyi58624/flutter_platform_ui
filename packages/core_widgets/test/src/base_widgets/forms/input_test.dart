@@ -36,6 +36,66 @@ void main() {
   final input = find.byType(Input);
   final number = find.byType(InputNumber);
 
+  testWidgets('触摸在两个独立输入框间一次切换，外部滑动保留焦点、轻点空白才收键盘', (tester) async {
+    final first = FocusNode(), second = FocusNode();
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    final changes = <String>[];
+    const gap = SizedBox(height: 64, width: 280);
+    const control = SizedBox(width: 48, height: 44);
+    final group = Object();
+    await show(
+      tester,
+      Div(
+        style: const Style(bgColor: Color(0xffffffff)),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Input(focusNode: first, tapRegionGroupId: group, style: const Style(height: 44)),
+                ),
+                TapRegion(groupId: group, behavior: .opaque, child: control),
+              ],
+            ),
+            gap,
+            Input(focusNode: second, style: const Style(height: 44), onChanged: changes.add),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(input.first);
+    await tester.pumpAndSettle();
+    expect(first.hasPrimaryFocus, isTrue);
+    await tester.tap(input.last);
+    await tester.pumpAndSettle();
+    expect(second.hasPrimaryFocus, isTrue);
+    expect(first.hasFocus, isFalse);
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    tester.testTextInput.enterText('下一项');
+    await tester.pump();
+    expect(changes, ['下一项']);
+    await tester.tap(input.first);
+    await tester.pumpAndSettle();
+    expect(first.hasPrimaryFocus, isTrue);
+    await tester.tapAt(tester.getCenter(find.byWidget(control)));
+    await tester.pumpAndSettle();
+    expect(first.hasPrimaryFocus, isTrue);
+    final blank = tester.getCenter(find.byWidget(gap));
+    final canceled = await tester.startGesture(blank);
+    await canceled.cancel();
+    await tester.pumpAndSettle();
+    expect(first.hasPrimaryFocus, isTrue);
+    await tester.dragFrom(blank, const Offset(60, 0));
+    await tester.pumpAndSettle();
+    expect(first.hasPrimaryFocus, isTrue);
+    await tester.tapAt(blank);
+    await tester.pumpAndSettle();
+    expect(first.hasFocus, isFalse);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+
   testWidgets('自定义编辑器通过 buildDiv 构建根节点，重建时更新 style', (tester) async {
     for (final color in [Color(0xff336699), Color(0xff996633)]) {
       await show(tester, _CustomEditable(style: Style(color: color)));
@@ -242,6 +302,51 @@ void main() {
     expect(changes, [null]);
   });
 
+  testWidgets('重置与更换等值模型时取消组字和数字草稿，普通重建不打断编辑', (tester) async {
+    final key = GlobalKey<FormState>();
+    final changes = <Object?>[];
+    final data = <String, dynamic>{'name': '', 'amount': 1};
+    Widget scene(Map<String, dynamic> model) => Form(
+      key: key,
+      model: model,
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          FormItem(
+            prop: 'name',
+            child: Input(onChanged: changes.add),
+          ),
+          FormItem(
+            prop: 'amount',
+            child: InputNumber(precision: 2, onChanged: changes.add),
+          ),
+        ],
+      ),
+    );
+    await show(tester, scene(data));
+    final name = tester.state<InputState>(input);
+    final amount = tester.state<InputNumberState>(number);
+    for (final replace in [false, true]) {
+      name.debugBuffer.applyInput(0, 0, 'ni', composing: TextRange(start: 0, end: 2));
+      amount.selectAll();
+      amount.insertText('1.');
+      await show(tester, scene(data));
+      expect(name.text, 'ni');
+      expect(amount.text, '1.');
+      if (replace) {
+        await show(tester, scene({...data}));
+      } else {
+        key.currentState!.reset();
+        await tester.pump();
+      }
+      expect(name.text, isEmpty);
+      expect(name.isComposing, isFalse);
+      expect(amount.text, '1.00');
+      expect(changes, isEmpty);
+      expect(data, {'name': '', 'amount': 1});
+    }
+  });
+
   testWidgets('数字保留负号和小数点草稿，拒绝非法编辑，失焦时才限制范围', (tester) async {
     final model = ValueNotifier<num?>(2);
     addTearDown(model.dispose);
@@ -266,6 +371,47 @@ void main() {
     state.clear();
     expect(model.value, isNull);
     expect(state.text, isEmpty);
+  });
+
+  testWidgets('精度按十进制中点舍入，显示值与失焦回写一致，20 位精度不暴露二进制尾数', (tester) async {
+    final amount = ValueNotifier<num?>(1.005);
+    addTearDown(amount.dispose);
+    await show(tester, InputNumber(modelValue: amount, precision: 2));
+    final state = tester.state<InputNumberState>(number);
+    expect(state.text, '1.01');
+    for (final (draft, committed) in [
+      ('1.005', '1.01'),
+      ('-2.675', '-2.68'),
+      ('9.995', '10.00'),
+      ('-0.0049', '0.00'),
+      ('0.005', '0.01'),
+    ]) {
+      await tester.tap(number);
+      await tester.pump();
+      tester.testTextInput.enterText(draft);
+      await tester.pump();
+      expect(state.text, draft);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(state.text, committed);
+      expect(amount.value, num.parse(committed));
+    }
+    amount.value = .1;
+    await show(tester, InputNumber(modelValue: amount, precision: 20, step: .1));
+    expect(state.text, '0.10000000000000000000');
+    state.increase();
+    expect(state.text, '0.20000000000000000000');
+  });
+
+  testWidgets('科学计数的外部小数转为允许继续编辑的纯数字草稿', (tester) async {
+    await show(tester, const InputNumber(value: 1e-7, step: 1e-7));
+    final state = tester.state<InputNumberState>(number);
+    expect(state.text, '0.0000001');
+    state.increase();
+    expect(state.text, '0.0000002');
+    state.setSelection(TextSelection.collapsed(offset: state.text.length));
+    state.insertText('5');
+    expect(state.value, 2.5e-7);
   });
 
   testWidgets('严格步进在正负十进制中点都向远离零的方向取整', (tester) async {

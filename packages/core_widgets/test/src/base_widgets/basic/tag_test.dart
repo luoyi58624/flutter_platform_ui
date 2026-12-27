@@ -12,6 +12,119 @@ void main() {
   final tags = find.byType(Tag);
   Widget host(Widget child) => ElTestApp(home: Center(child: child));
 
+  testWidgets('键盘移除按声明顺序接力、跳过禁用，删除末项回前一项，回调移焦不被抢回', (tester) async {
+    final visible = ValueNotifier<List<String>>(['戊', '丁', '丙', '乙', '甲']);
+    final editor = FocusNode();
+    addTearDown(visible.dispose);
+    addTearDown(editor.dispose);
+    await tester.pumpWidget(
+      host(
+        Directionality(
+          textDirection: .rtl,
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              TagGroup<String>.closable(
+                modelValue: visible,
+                children: [
+                  const Tag(label: '甲'),
+                  const Tag(label: '乙', disabled: true),
+                  Tag(label: '丙', onClose: editor.requestFocus),
+                  const Tag(label: '丁'),
+                  const Tag(label: '戊'),
+                ],
+              ),
+              Focus(focusNode: editor, child: const SizedBox.square(dimension: 30)),
+            ],
+          ),
+        ),
+      ),
+    );
+    Future<void> key(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    TagState? focused() => FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<TagState>();
+    await key(LogicalKeyboardKey.tab);
+    expect(focused()?.value, '甲');
+    await key(LogicalKeyboardKey.enter);
+    expect(focused()?.value, '丙');
+    await key(LogicalKeyboardKey.tab);
+    expect(focused()?.value, '丁');
+    await key(LogicalKeyboardKey.tab);
+    expect(focused()?.value, '戊');
+    await key(LogicalKeyboardKey.space);
+    expect(focused()?.value, '丁');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await key(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(focused()?.value, '丙');
+    await key(LogicalKeyboardKey.enter);
+    expect(editor.hasPrimaryFocus, isTrue);
+    expect(visible.value, ['丁', '乙']);
+  }, variant: TargetPlatformVariant({TargetPlatform.windows}));
+
+  testWidgets('标签只订阅自身的选择和门禁变化，不重建无关的筛选项', (tester) async {
+    final model = ValueNotifier<List<String>>([]);
+    addTearDown(model.dispose);
+    final builds = <String>[];
+    await tester.pumpWidget(
+      host(
+        TagGroup<String>(
+          modelValue: model,
+          max: 2,
+          child: Wrap(
+            children: [
+              for (final label in ['甲', '乙', '丙'])
+                Tag(
+                  label: label,
+                  builder: (context, state) {
+                    builds.add(label);
+                    return state.buildItem(context, child: label);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    builds.clear();
+    model.value = ['甲'];
+    await tester.pump();
+    expect(builds, ['甲']);
+    builds.clear();
+    model.value = ['甲', '乙'];
+    await tester.pump();
+    expect(builds, unorderedEquals(['乙', '丙']));
+    expect(tester.state<TagState>(tags.last).disabled, isTrue);
+  });
+
+  testWidgets('移除到卸载之间重复激活旧标签，不重复通知删除或误触主体', (tester) async {
+    final visible = ValueNotifier<List<String>>(['甲', '乙']);
+    addTearDown(visible.dispose);
+    final actions = <String>[];
+    await tester.pumpWidget(
+      host(
+        TagGroup<String>.closable(
+          modelValue: visible,
+          children: [
+            Tag(label: '甲', onPressed: () => actions.add('主体'), onClose: () => actions.add('关闭')),
+            const Tag(label: '乙'),
+          ],
+        ),
+      ),
+    );
+    tester.state<TagState>(tags.first)
+      ..close()
+      ..close()
+      ..press();
+    expect(visible.value, ['乙']);
+    expect(actions, ['关闭']);
+    await tester.pump();
+    expect(tags, findsOneWidget);
+  });
+
   testWidgets('自定义外观保留分组门禁、关闭按钮隔离和原始事件取消', (tester) async {
     final model = ValueNotifier<List<String>>(['甲']);
     addTearDown(model.dispose);

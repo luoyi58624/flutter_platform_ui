@@ -2,11 +2,140 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/el_test_app.dart';
 
 void main() {
+  testWidgets('地址编辑器在表格刷新同帧离树时，不从已停用的焦点查询祖先', (tester) async {
+    final address = FocusNode();
+    final controller = TableController(
+      rowKey: 'id',
+      data: [
+        {'id': 1},
+      ],
+      columns: [TableColumn(prop: 'id', title: '编号')],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      controller.dispose();
+      address.dispose();
+    });
+    Widget screen(bool editing) => ElTestApp(
+      home: Center(
+        child: SizedBox(
+          width: 348,
+          child: Column(
+            children: [
+              if (editing) Input(focusNode: address, value: '文档') else const SizedBox(height: 30),
+              Table(controller: controller, style: TableStyle(height: 206)),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(screen(true));
+    address.requestFocus();
+    await tester.pumpAndSettle();
+    expect(address.hasPrimaryFocus, isTrue);
+    controller.data = [
+      {'id': 2},
+      {'id': 3},
+    ];
+    await tester.pumpWidget(screen(false));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(address.hasFocus, isFalse);
+    expect(find.byType(Table), findsOne);
+  });
+
+  testWidgets('编辑器的导航键不触发行导航；跨千行重排只跟随尚在编辑的业务行，过滤删除则释放', (tester) async {
+    final editorFocus = FocusNode();
+    final tableFocus = FocusNode();
+    final rows = [
+      for (var i = 0; i < 2000; i++) {'id': i, 'name': '成员 $i'},
+    ];
+    var builds = 0;
+    final controller = TableController(
+      rowKey: 'id',
+      focusNode: tableFocus,
+      data: rows,
+      columns: [
+        TableColumn(prop: 'id', title: '编号', width: 80, sort: true),
+        TableColumn(
+          prop: 'name',
+          title: '姓名',
+          slotBuilder: (_, cell) {
+            builds++;
+            return cell.rowKey == 1
+                ? Input(value: '草稿', focusNode: editorFocus, style: const Style(height: 28))
+                : cell.value;
+          },
+        ),
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(Div());
+      controller.dispose();
+      tableFocus.dispose();
+      editorFocus.dispose();
+    });
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: SizedBox(
+            width: 320,
+            child: Table(controller: controller, style: const TableStyle(height: 176, rowHeight: 44, headerHeight: 44)),
+          ),
+        ),
+      ),
+    );
+    editorFocus.requestFocus();
+    await tester.pumpAndSettle();
+    final input = find.byType(Input);
+    final editor = tester.state<InputState>(input);
+    editor.debugBuffer.applyInput(0, 0, '中', composing: const TextRange(start: 0, end: 1));
+    await tester.pump();
+
+    Future<void> verify() async {
+      await tester.pumpAndSettle();
+      expect(tester.state<InputState>(input), same(editor));
+      expect(editor.isComposing, isTrue);
+      expect(editorFocus.hasPrimaryFocus, isTrue);
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      expect(tester.getRect(find.byType(Table)).contains(tester.getCenter(input)), isTrue);
+    }
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await verify();
+    expect(controller.currentRowKey, isNull);
+    controller.sort('id', ascending: false);
+    await verify();
+    expect(builds, lessThan(20), reason: '不能从原位置沿路挂载到末页');
+    controller.pinnedRowKeys = [1];
+    await verify();
+    controller.pinnedRowKeys = [];
+    await verify();
+    // 删除的是另一条高亮记录。修复当前行后排队的滚动也不能覆盖正在输入的那一行。
+    controller.currentRowKey = 1999;
+    controller.data = rows.take(1999);
+    await verify();
+    expect(controller.currentRowKey, 1998);
+    controller.data = rows.skip(2).take(20);
+    await tester.pumpAndSettle();
+    expect(input, findsNothing);
+    expect(editorFocus.hasFocus, isFalse);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+    tableFocus.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(controller.currentRowKey, 2);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('可见行排序/固定/展开和列重排不打断行内编辑器身份、组字与焦点', (tester) async {
     final focus = FocusNode();
     final controller = TableController(

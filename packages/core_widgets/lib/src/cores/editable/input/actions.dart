@@ -42,9 +42,9 @@ extension _Actions on EditableState {
     bool currentTarget() =>
         mounted && identical(_buffer, buffer) && buffer.docRevision == revision && buffer.selection == selection;
     return SelectionActions(
-      copy: () => _copy(cut: false),
-      cut: () => _copy(cut: true),
-      paste: _paste,
+      copy: () => _clipboard(.copy),
+      cut: () => _clipboard(.cut),
+      paste: () => _clipboard(.paste),
       selectAll: () {
         if (_interactive) _buffer.selectAll();
       },
@@ -66,32 +66,35 @@ extension _Actions on EditableState {
     );
   }
 
-  void _copy({required bool cut}) {
-    final selection = _buffer.selection;
-    if (selection.isCollapsed || _obscured || !_interactive) return;
-    Clipboard.setData(ClipboardData(text: _buffer.selectedText));
-    if (cut && !readOnly) _replaceSelection('');
-  }
-
-  Future<void> _paste() async {
-    if (!_canApplyAsyncEdit) return;
-    final generation = _asyncEditGeneration;
-    final buffer = _buffer;
-    final revision = buffer.docRevision;
-    final selection = buffer.selection;
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text;
-    if (text == null ||
-        text.isEmpty ||
-        !_canApplyAsyncEdit ||
-        generation != _asyncEditGeneration ||
-        !identical(_buffer, buffer) ||
-        buffer.docRevision != revision ||
-        buffer.selection != selection) {
+  /// 菜单与快捷键共用一次平台事务。写入成功才删除原文；连续发起时只接受最新命令。
+  Future<void> _clipboard(ContextMenuButtonType command) async {
+    if (!mounted || !_active || _routePopped || disabled || readOnly && command != .copy) return;
+    if (command != .paste && (_buffer.selection.isCollapsed || _obscured || !_interactive)) return;
+    final generation = ++_asyncEditGeneration;
+    final String text;
+    try {
+      switch (command) {
+        case .paste:
+          final value = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+          if (value == null || value.isEmpty) return;
+          text = value;
+        case .cut || .copy:
+          await Clipboard.setData(ClipboardData(text: _buffer.selectedText));
+          if (command == .copy) return;
+          text = '';
+        default:
+          return;
+      }
+    } on PlatformException {
+      // 剪贴板可能被占用或权限被拒绝，不能提交半次操作。
+      return;
+    } on MissingPluginException {
       return;
     }
-    buffer.closeHistoryRun();
-    buffer.applyInput(selection.start, selection.end, text);
-    buffer.closeHistoryRun();
+    if (generation != _asyncEditGeneration || !_canApplyAsyncEdit) return;
+    if (command == .cut && (_obscured || !_interactive)) return;
+    _buffer.closeHistoryRun();
+    _replaceSelection(text);
+    _buffer.closeHistoryRun();
   }
 }

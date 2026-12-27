@@ -4,6 +4,7 @@ part of 'drawer.dart';
 class _DrawerRoute<T> extends PopupRoute<T> with _DrawerInteraction<T> {
   _DrawerRoute({
     required this.themes,
+    required this.textDirection,
     required this.panel,
     required this.barrierDismissible,
     required this.barrierColor,
@@ -12,6 +13,7 @@ class _DrawerRoute<T> extends PopupRoute<T> with _DrawerInteraction<T> {
   });
 
   final CapturedThemes themes;
+  final TextDirection textDirection;
   final _DrawerPanel panel;
   final bool ignoreModalPointer;
 
@@ -69,7 +71,17 @@ class _DrawerRoute<T> extends PopupRoute<T> with _DrawerInteraction<T> {
       ),
     );
     return themes.wrap(
-      PopScope<T>(canPop: barrierDismissible, child: barrierDismissible && !ignoreModalPointer ? _wrap(page) : page),
+      // Directionality 不是 InheritedTheme。恢复打开处的排版方向，不改变物理停靠边和拖动方向。
+      Directionality(
+        textDirection: textDirection,
+        child: PopScope<T>(
+          canPop: barrierDismissible,
+          child: ModalFocusScope(
+            autofocus: requestFocus,
+            child: barrierDismissible && !ignoreModalPointer ? _wrap(page) : page,
+          ),
+        ),
+      ),
     );
   }
 }

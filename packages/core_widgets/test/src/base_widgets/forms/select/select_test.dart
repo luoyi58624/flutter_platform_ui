@@ -1,10 +1,40 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../cores/div/support/el_test_app.dart';
+
+/// 用真实散列和比较次数检测回退到逐项查找，不依赖测试机器帧耗时。
+class _Probe {
+  _Probe(this.id, this.onLookup);
+
+  final int id;
+  final VoidCallback onLookup;
+
+  @override
+  int get hashCode {
+    onLookup();
+    return id;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    onLookup();
+    return other is _Probe && id == other.id;
+  }
+}
+
+class _DenseSelect extends Select<int> {
+  const _DenseSelect({super.key, required super.options, super.value, super.onChanged})
+    : super(optionExtent: 32, menuMaxHeight: 96);
+  @override
+  Object? selectedMark(BuildContext context) => null;
+  @override
+  double resolveOptionExtent(BuildContext context) => optionExtent;
+}
 
 void main() {
   const options = [
@@ -16,6 +46,140 @@ void main() {
   Widget host(Widget child) => ElTestApp(
     home: Center(child: SizedBox(width: 240, child: child)),
   );
+
+  testWidgets('品牌可以压缩候选且不保留标记空列，虚拟列表与键盘共用实际行高', (t) async {
+    final key = GlobalKey<SelectState<int>>();
+    final changes = <int?>[];
+    await t.pumpWidget(
+      host(
+        _DenseSelect(
+          key: key,
+          value: 0,
+          options: [for (int i = 0; i < 80; ++i) SelectOption(value: i, label: 'Row $i')],
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    key.currentState!.open();
+    await t.pumpAndSettle();
+    final first = find.byKey(const ValueKey(0));
+    final caption = find.descendant(of: first, matching: find.byWidgetPredicate((w) => w is Div && w.child == 'Row 0'));
+    expect(t.getSize(first).height, 32);
+    expect(t.getTopLeft(caption).dx, t.getTopLeft(first).dx);
+    expect(find.byKey(const ValueKey(79)), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.end);
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey(79)).hitTestable(), findsOne);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(changes, [79]);
+  });
+
+  testWidgets('面板不足一行时高亮文字稳定居中；增高后显露整行，收窄后仍可点击', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    final changes = <String?>[];
+    Widget page(double height) =>
+        host(Select(key: key, options: options, optionExtent: 72, menuMaxHeight: height, onChanged: changes.add));
+    await tester.pumpWidget(page(40));
+    key.currentState!.open();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pump(); // 等键盘定位写入滚动偏移，下一帧才挂载末行。
+    expect(key.currentState!.activeOption?.value, 'c');
+    final row = option('c');
+    final viewport = find.ancestor(of: row, matching: find.byType(Scroll)).first;
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.getCenter(row).dy, closeTo(tester.getCenter(viewport).dy, .01));
+    }
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pumpWidget(page(132));
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(viewport);
+    expect(tester.getTopLeft(row).dy, greaterThanOrEqualTo(rect.top));
+    expect(tester.getBottomRight(row).dy, lessThanOrEqualTo(rect.bottom));
+    await tester.pumpWidget(page(32));
+    await tester.pumpAndSettle();
+    expect(row.hitTestable(), findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(changes, ['c']);
+    expect(key.currentState!.isOpen, isFalse);
+  });
+
+  testWidgets('拖动与滚轮不吸回高亮，键盘可重新定位；候选异步换序保留活动项', (tester) async {
+    final key = GlobalKey<SelectState<int>>();
+    final items = [for (var i = 1; i <= 40; i++) SelectOption(value: i, label: '地点 $i')];
+    Widget page(List<SelectOption<int>> rows) => host(Select(key: key, options: rows, menuMaxHeight: 180));
+    await tester.pumpWidget(page(items));
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    final first = find.byKey(const ValueKey(1)), last = find.byKey(const ValueKey(40));
+    final viewport = find.ancestor(of: first, matching: find.byType(Scroll)).first;
+    final point = tester.getCenter(viewport);
+    final position = Scrollable.of(tester.element(first)).position;
+    await tester.timedDragFrom(point, const Offset(0, -85), const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    final dragged = position.pixels;
+    expect(dragged, greaterThan(40));
+    await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const Offset(0, 100)));
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(dragged));
+    expect(key.currentState!.activeOption?.value, 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(last.hitTestable(), findsOneWidget);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer();
+    await mouse.moveTo(tester.getCenter(find.byKey(const ValueKey(39))));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.activeOption?.value, 39);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.activeOption?.value, 40);
+    await mouse.removePointer();
+    await tester.pumpWidget(page(items.reversed.toList()));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.activeOption?.value, 40);
+    expect(last.hitTestable(), findsOneWidget);
+    await tester.pumpWidget(page(items.sublist(38)));
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+    expect(key.currentState!.activeOption?.value, 40);
+    expect(find.byKey(const ValueKey(39)).hitTestable(), findsOneWidget);
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.value, 40);
+  });
+
+  testWidgets('空查询复开万项末尾及父级重建沿用索引，禁用项和多选仍按列表次序定位', (tester) async {
+    var lookups = 0;
+    final items = List.generate(
+      10000,
+      (i) => SelectOption(value: _Probe(i, () => lookups++), label: '项目 $i', disabled: i == 20),
+    );
+    final key = GlobalKey<SelectState<_Probe>>();
+    Widget single() => host(Select(key: key, options: items, value: items.last.value));
+    await tester.pumpWidget(single());
+    await tester.pumpAndSettle();
+    lookups = 0;
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(single());
+    await tester.pumpAndSettle();
+    expect(key.currentState!.activeOption, same(items.last));
+    expect(find.byKey(ValueKey(items.last.value)), findsOneWidget);
+    expect(lookups, lessThan(500), reason: '重新定位只应访问高亮值及视窗附近的行');
+    key.currentState!.close();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      host(Select.multi(key: key, options: items, values: [items.last.value, items[20].value, items[90].value])),
+    );
+    await tester.pumpAndSettle();
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(key.currentState!.activeOption, same(items[90]));
+  });
 
   testWidgets('单选提交一次，触发器再次点击只关闭；清除不重开，外部模型仍按基础契约通知', (tester) async {
     final model = ValueNotifier<String?>('a');
@@ -204,5 +368,258 @@ void main() {
     expect(data['choices'], isEmpty);
     expect(changes, 2);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('带初值检索使用独立草稿，关闭恢复全量快照，保留焦点时下一次键入不拼接已选标签', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    final queries = <String>[];
+    await tester.pumpWidget(
+      host(Select(key: key, options: options, value: 'a', searchable: true, onQueryChanged: queries.add)),
+    );
+    final state = key.currentState!;
+    final all = state.visibleOptions;
+    final input = state.searchInputKey.currentState!;
+    expect(input.text, 'Alpha');
+    await tester.tap(find.byType(Input));
+    await tester.pumpAndSettle();
+    expect(input.text, isEmpty);
+    input.insertText('Ga');
+    await tester.pumpAndSettle();
+    expect(state.query, 'Ga');
+    expect(state.visibleOptions.single.value, 'c');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(state.value, 'c');
+    expect(state.query, isEmpty);
+    expect(state.visibleOptions, same(all));
+    expect(input.text, 'Gamma');
+    expect(state.triggerFocusNode.hasPrimaryFocus, isTrue);
+    input.insertText('Al');
+    await tester.pumpAndSettle();
+    expect(state.isOpen, isTrue);
+    expect(state.query, 'Al');
+    expect(state.visibleOptions.single.value, 'a');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(state.query, isEmpty);
+    expect(state.visibleOptions, same(all));
+    expect(input.text, 'Gamma');
+    expect(queries, ['Ga', 'Al']);
+  });
+
+  testWidgets('输入法组字未结束时，关闭、重新打开和绑定值变化都不覆盖候选或误提交', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    final model = ValueNotifier<String?>('a');
+    addTearDown(model.dispose);
+    final queries = <String>[];
+    await tester.pumpWidget(
+      host(Select(key: key, options: options, modelValue: model, searchable: true, onQueryChanged: queries.add)),
+    );
+    final state = key.currentState!;
+    await tester.tap(find.byType(Input));
+    await tester.pumpAndSettle();
+    final input = state.searchInputKey.currentState!;
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'Ga',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 0, end: 2),
+      ),
+    );
+    await tester.pump();
+    expect(input.isComposing, isTrue);
+    state.close();
+    await tester.pumpAndSettle();
+    model.value = 'c';
+    await tester.pumpAndSettle();
+    expect(input.isComposing, isTrue);
+    expect(input.text, 'Ga');
+    state.open();
+    await tester.pumpAndSettle();
+    expect(input.isComposing, isTrue);
+    expect(input.text, 'Ga');
+    expect(queries, isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(input.isComposing, isTrue);
+    expect(state.isOpen, isTrue);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(text: 'Gam', selection: TextSelection.collapsed(offset: 3)),
+    );
+    await tester.pumpAndSettle();
+    expect(input.isComposing, isFalse);
+    expect(queries, ['Gam']);
+    expect(state.visibleOptions.single.value, 'c');
+    expect(model.value, 'c');
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+  });
+
+  testWidgets('组字中主动清空或点选只提交业务值，单选回填、多选保留输入且可继续检索', (tester) async {
+    for (final multi in [false, true]) {
+      for (final clear in [false, true]) {
+        final key = GlobalKey<SelectState<String>>();
+        final queries = <String>[];
+        final changes = <Object?>[];
+        await tester.pumpWidget(
+          host(
+            multi
+                ? Select<String>.multi(
+                    key: key,
+                    options: options,
+                    values: const ['a'],
+                    onValuesChanged: changes.add,
+                    searchable: true,
+                    clearable: true,
+                    onQueryChanged: queries.add,
+                  )
+                : Select<String>(
+                    key: key,
+                    options: options,
+                    value: 'a',
+                    onChanged: changes.add,
+                    searchable: true,
+                    clearable: true,
+                    onQueryChanged: queries.add,
+                  ),
+          ),
+        );
+        final state = key.currentState!;
+        await tester.tap(find.byType(Input));
+        await tester.pumpAndSettle();
+        final input = state.searchInputKey.currentState!;
+        if (multi) tester.testTextInput.enterText('a');
+        final draft = multi ? 'aha' : 'ha';
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: draft,
+            selection: TextSelection.collapsed(offset: draft.length),
+            composing: TextRange(start: draft.length - 2, end: draft.length),
+          ),
+        );
+        await tester.pumpAndSettle();
+        state.choose('b');
+        expect(input.isComposing, isTrue, reason: '禁用项不应打断组字');
+        expect(changes, isEmpty);
+        await tester.tap(clear ? find.byKey(const ValueKey('select-clear')) : option('c'));
+        await tester.pumpAndSettle();
+        expect(state.searchInputKey.currentState, same(input));
+        expect(state.triggerFocusNode.hasPrimaryFocus, isTrue);
+        expect(tester.testTextInput.hasAnyClients, isTrue);
+        expect(input.isComposing, isFalse);
+        expect(input.text, clear || multi ? '' : 'Gamma');
+        expect(state.queryModel.value, input.text);
+        expect(state.isOpen, clear || multi);
+        expect(state.query, isEmpty);
+        expect(state.visibleOptions, options);
+        expect(changes, [
+          multi ? (clear ? [] : ['a', 'c']) : (clear ? null : 'c'),
+        ]);
+        expect(queries, multi ? ['a'] : isEmpty);
+        tester.testTextInput.enterText('Gam');
+        await tester.pumpAndSettle();
+        expect(queries, [if (multi) 'a', 'Gam']);
+        expect(state.visibleOptions.single.value, 'c');
+        expect(changes, hasLength(1));
+      }
+    }
+  });
+
+  testWidgets('键盘聚焦已选值后直接键入，首次查询不拼接当前显示标签', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    final model = ValueNotifier<String?>('a');
+    addTearDown(model.dispose);
+    final queries = <String>[];
+    await tester.pumpWidget(
+      host(Select(key: key, options: options, modelValue: model, searchable: true, onQueryChanged: queries.add)),
+    );
+    final state = key.currentState!;
+    state.triggerFocusNode.requestFocus();
+    await tester.pumpAndSettle();
+    expect(state.isOpen, isFalse);
+    final input = state.searchInputKey.currentState!;
+    expect(input.text, 'Alpha');
+    input.insertText('Ga');
+    await tester.pumpAndSettle();
+    expect(state.isOpen, isTrue);
+    expect(queries, ['Ga']);
+    expect(state.visibleOptions.single.value, 'c');
+    expect(state.value, 'a');
+    state.close();
+    await tester.pumpAndSettle();
+    model.value = 'c';
+    await tester.pumpAndSettle();
+    expect(input.text, 'Gamma');
+    input.insertText('Al');
+    await tester.pumpAndSettle();
+    expect(queries, ['Ga', 'Al']);
+    expect(state.visibleOptions.single.value, 'a');
+  });
+
+  testWidgets('组字中点面板外部放弃搜索，失焦提交不重新拉起键盘和面板', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    final queries = <String>[];
+    final opens = <bool>[];
+    await tester.pumpWidget(
+      host(
+        Select(
+          key: key,
+          options: options,
+          value: 'a',
+          searchable: true,
+          onQueryChanged: queries.add,
+          onOpenChanged: opens.add,
+        ),
+      ),
+    );
+    final state = key.currentState!;
+    await tester.tap(find.byType(Input));
+    await tester.pumpAndSettle();
+    final input = state.searchInputKey.currentState!;
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'Ga',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 0, end: 2),
+      ),
+    );
+    await tester.pump();
+    expect(input.isComposing, isTrue);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(opens, [true, false]);
+    expect(queries, isEmpty);
+    expect(state.triggerFocusNode.hasPrimaryFocus, isFalse);
+    expect(state.isOpen, isFalse);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+    expect(state.value, 'a');
+    expect(input.text, 'Alpha');
+    expect(state.query, isEmpty);
+  });
+
+  testWidgets('Iterable 业务值是一条多选候选，不按整组值批量替换', (tester) async {
+    const pair = [1, 2];
+    final key = GlobalKey<SelectState<List<int>>>();
+    final model = ValueNotifier<List<List<int>>>([]);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(
+      host(
+        Select<List<int>>.multi(
+          key: key,
+          options: const [SelectOption(value: pair, label: '组合 A')],
+          modelValues: model,
+        ),
+      ),
+    );
+    final state = key.currentState!;
+    state.open();
+    await tester.pumpAndSettle();
+    state.choose(pair);
+    await tester.pumpAndSettle();
+    expect(model.value, [pair]);
+    expect(state.displayText, '组合 A');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(model.value, isEmpty);
+    expect(state.isOpen, isTrue);
   });
 }

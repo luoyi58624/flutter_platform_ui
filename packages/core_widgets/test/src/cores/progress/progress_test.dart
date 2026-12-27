@@ -44,6 +44,32 @@ void main() {
     expect(tester.getSize(canvas), const Size(80, 16));
   });
 
+  testWidgets('反向条形只翻转填充位置，方向切换立即更新缓冲和完成量，加载动画从右侧起步', (tester) async {
+    const samples = [(10, 8), (55, 8), (90, 8)];
+    for (final reverse in [false, true]) {
+      await tester.pumpWidget(
+        host(
+          Progress(
+            value: 20,
+            buffer: 60,
+            fillEndOffset: 5,
+            reverse: reverse,
+            color: red,
+            bufferColor: green,
+            trackColor: blue,
+            style: line,
+          ),
+        ),
+      );
+      final colors = [0xff0000ff, 0x00ff00ff, 0x0000ffff];
+      expect(await pixels(tester, samples), reverse ? colors.reversed.toList() : colors);
+    }
+    await tester.pumpWidget(
+      host(const Progress(reverse: true, motion: .bounce, color: red, trackColor: blue, style: line)),
+    );
+    expect(await pixels(tester, [(10, 8), (90, 8)]), [0x0000ffff, 0xff0000ff]);
+  });
+
   testWidgets('Row 没有提供宽度时不申请无限宽，显式指定宽度后撑满', (tester) async {
     Widget row(Style? style) => Directionality(
       textDirection: .ltr,
@@ -101,5 +127,106 @@ void main() {
     expect(reading.percentage, 25);
     await tester.pump();
     expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('条形高度只约束画布，尾部读数能高于轨道，无界时保留内容', (tester) async {
+    const label = ValueKey('readout');
+    Widget progress({double? width}) => Progress(
+      value: 40,
+      color: red,
+      style: Style(width: width, height: 4),
+      contentBuilder: (_, _) => const SizedBox(key: label, width: 38, height: 26),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .rtl,
+        child: Center(child: progress(width: 150)),
+      ),
+    );
+    expect(tester.getSize(find.byKey(label)), const Size(38, 26));
+    expect(tester.getSize(canvas), const Size(100, 4));
+    expect(tester.getCenter(canvas).dy, tester.getCenter(find.byKey(label)).dy);
+    expect(tester.getRect(canvas).left - tester.getRect(find.byKey(label)).right, 12);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Row(children: [progress()]),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byKey(label)), const Size(38, 26));
+    expect(tester.getSize(canvas).width, 0);
+  });
+
+  testWidgets('受限圆环缩进父级，宽约束不把环形撑成椭圆', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .rtl,
+        child: Center(
+          child: SizedBox.square(
+            dimension: 24,
+            child: const Progress.circle(value: 50, color: red, style: ring),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(canvas), const Size(24, 24));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .rtl,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [const Progress.circle(value: 50, color: red, style: ring)],
+        ),
+      ),
+    );
+    expect(tester.getSize(canvas), const Size(100, 100));
+    expect(tester.getRect(canvas).right, tester.getRect(find.byType(Column)).right);
+  });
+
+  testWidgets('减少动画时不确定进度保留可见图形，动态恢复动画和切换确定值不漏帧', (tester) async {
+    Widget frame(bool reduce, {double? value}) => MediaQuery(
+      data: MediaQueryData(disableAnimations: reduce),
+      child: host(Progress(value: value, color: red, trackColor: blue, style: line)),
+    );
+    await tester.pumpWidget(frame(true));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    final colors = await pixels(tester, [(10, 8), (50, 8), (90, 8)]);
+    expect(colors, contains(0xff0000ff));
+    expect(colors, contains(0x0000ffff));
+    await tester.pumpWidget(frame(false));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpWidget(frame(true, value: 75));
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(await pixels(tester, [(65, 8), (85, 8)]), [0xff0000ff, 0x0000ffff]);
+  });
+
+  testWidgets('窄卡片的长读数不能挤没轨道，有高度时允许读数另起一行', (tester) async {
+    for (final direction in TextDirection.values) {
+      for (final height in [40.0, null]) {
+        final item = Progress(
+          color: red,
+          value: 50,
+          style: const Style(height: 4),
+          contentBuilder: (_, _) => const SizedBox(width: 80, height: 20),
+        );
+        final bar = SizedBox(width: 60, height: height, child: item);
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: direction,
+            child: Center(
+              child: height == null ? Column(mainAxisSize: .min, children: [bar]) : bar,
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(canvas).height, 4);
+        expect(tester.getSize(canvas).width, height == null ? 60 : 20);
+      }
+    }
   });
 }

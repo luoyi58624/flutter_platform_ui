@@ -126,6 +126,64 @@ void main() {
     expect(form.validate(), isTrue);
   });
 
+  testWidgets('仅用户修正报错字段时单次复验，外部赋值、重置和其他字段不触发', (tester) async {
+    final key = GlobalKey<FormState>();
+    final data = <String, dynamic>{'name': '', 'other': ''};
+    var checks = 0;
+    await tester.pumpWidget(
+      host(
+        Form(
+          key: key,
+          model: data,
+          rules: {
+            'name': [
+              FormRule(
+                message: '请填写',
+                validator: (_, value) {
+                  checks++;
+                  return value != '';
+                },
+              ),
+              RangeFormRule(min: 2, message: '太短'),
+            ],
+            'other': [RequiredFormRule(message: '其他错误')],
+          },
+          child: const Column(
+            mainAxisSize: .min,
+            children: [
+              FormItem(prop: 'name', child: _Field()),
+              FormItem(prop: 'other', child: _Field()),
+            ],
+          ),
+        ),
+      ),
+    );
+    final form = key.currentState!;
+    final field = tester.state<_FieldState>(find.byType(_Field).first);
+    field.change('a');
+    expect(checks, 0);
+    form.reset();
+    await tester.pump();
+    expect(form.validate(), isFalse);
+    expect(checks, 1);
+    expect(form.errorMessages['name'], '请填写');
+    form.setField('name', 'x');
+    await tester.pump();
+    expect(checks, 1);
+    field.change('y');
+    expect(checks, 2);
+    expect(form.errorMessages['name'], '太短');
+    field.change('yx');
+    await tester.pumpAndSettle();
+    expect(checks, 3);
+    expect(form.errorMessages, {'other': '其他错误'});
+    field.change('');
+    form.reset();
+    await tester.pumpAndSettle();
+    expect(checks, 3);
+    expect(form.errorMessages, isEmpty);
+  });
+
   testWidgets('切换标签布局保留字段，外部错误优先，写回、校验与清错同步', (tester) async {
     final key = GlobalKey<FormState>();
     final data = <String, dynamic>{'name': ''};

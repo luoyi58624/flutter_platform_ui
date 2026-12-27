@@ -25,9 +25,10 @@ class const CheckboxGroup<T>({
       assert(min == null || max == null || min <= max);
 
   /// 查找最近分组，listen 控制是否订阅变化，组外返回 null。
-  static CheckboxGroupScope? maybeOf(BuildContext context, {bool listen = true}) {
+  /// 选项传 [option] 仅订阅自己的选中、可用状态；不传时跟随整个分组。
+  static CheckboxGroupScope? maybeOf(BuildContext context, {bool listen = true, Object? option}) {
     final inherited = listen
-        ? context.dependOnInheritedWidgetOfExactType<_CheckboxGroupInherited>()
+        ? context.dependOnInheritedWidgetOfExactType<_CheckboxGroupInherited>(aspect: option)
         : context.getInheritedWidgetOfExactType<_CheckboxGroupInherited>();
     return inherited?.scope;
   }
@@ -57,6 +58,22 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
     return raw is Iterable ? List<T>.from(raw) : null;
   }
 
+  // 每批选择只建立一次按值索引，分组订阅、数量限制及批量构建时的成员查询共用。
+  Set<T>? _index;
+  Set<T> get _members => _index ??= value.toSet();
+
+  @override
+  void didChangeValue(List<T> previous) {
+    _index = null;
+    super.didChangeValue(previous);
+  }
+
+  @override
+  void didUpdateWidget(CheckboxGroup<T> oldWidget) {
+    _index = null;
+    super.didUpdateWidget(oldWidget);
+  }
+
   /// 与后代查到的作用域使用同一份模型。
   late final scope = CheckboxGroupScope<T>._(this);
 
@@ -80,30 +97,38 @@ class CheckboxGroupScope<T> {
   set modelValue(Object? value) {
     if (value is Iterable) {
       _state.setValue(List<T>.from(value));
-    } else if (hasElement(value)) {
-      removeElement(value);
     } else {
-      addElement(value);
+      toggleElement(value);
     }
   }
+
+  /// 按最新模型处理一次交互，而不是信任上一帧的布尔值。返回确认后的状态，受限时返回 null。
+  /// 半选项总是请求确认，已在组内时即使达到上限也能解除半选。
+  bool? toggleElement(Object? value, {bool indeterminate = false}) =>
+      _change(value, indeterminate ? true : null, notifyIfSelected: indeterminate);
 
   /// 判断业务值是否已选择。
-  bool hasElement(Object? value) => modelValue.contains(value);
+  bool hasElement(Object? value) => _state._members.contains(value);
 
   /// 添加选项。半选项可要求确认已有选择，此时只通知调用方，不重复写入列表。
-  void addElement(Object? value, {bool notifyIfSelected = false}) {
-    final current = modelValue;
-    if (!current.contains(value)) {
-      if (disabledAdd) return;
-      _state.setValue([...current, value as T]);
-    } else if (notifyIfSelected) {
-      widget.onChanged?.call(current);
-    }
-  }
+  void addElement(Object? value, {bool notifyIfSelected = false}) =>
+      _change(value, true, notifyIfSelected: notifyIfSelected);
 
   /// 移除业务值，以新列表触发更新。
-  void removeElement(Object? value) {
-    if (!disabledRemove && hasElement(value)) _state.setValue(modelValue.where((item) => item != value).toList());
+  void removeElement(Object? value) => _change(value, false);
+
+  /// 添加、移除和切换共用限制检查；一次请求只查询一次成员关系。
+  bool? _change(Object? value, bool? requested, {bool notifyIfSelected = false}) {
+    final current = modelValue;
+    final selected = hasElement(value);
+    final next = requested ?? !selected;
+    if (next == selected) {
+      if (selected && notifyIfSelected) widget.onChanged?.call(current);
+      return selected;
+    }
+    if (next ? disabledAdd : disabledRemove) return null;
+    _state.setValue(next ? [...current, value as T] : current.where((item) => item != value).toList());
+    return next;
   }
 
   /// 直接清空所有选择，不受交互下限约束。
@@ -112,17 +137,34 @@ class CheckboxGroupScope<T> {
   }
 
   /// 已达到下限，交互选项应禁止继续取消。
-  bool get disabledRemove => widget.min != null && modelValue.length <= widget.min!;
+  bool get disabledRemove => widget.min != null && _state._members.length <= widget.min!;
 
   /// 已达到上限，交互选项应禁止继续添加。
-  bool get disabledAdd => widget.max != null && modelValue.length >= widget.max!;
+  bool get disabledAdd => widget.max != null && _state._members.length >= widget.max!;
 }
 
-class _CheckboxGroupInherited extends InheritedWidget {
-  const _CheckboxGroupInherited({required this.scope, required super.child});
+/// 选中集合与上下限是独立的失效条件。达到上限时只刷新未选项，下限则相反。
+class _CheckboxGroupInherited extends InheritedModel<Object> {
+  _CheckboxGroupInherited({required this.scope, required super.child})
+    : selected = scope._state._members,
+      disabledAdd = scope.disabledAdd,
+      disabledRemove = scope.disabledRemove;
 
   final CheckboxGroupScope scope;
+  final Set<Object?> selected;
+  final bool disabledAdd;
+  final bool disabledRemove;
 
   @override
   bool updateShouldNotify(_CheckboxGroupInherited oldWidget) => true;
+
+  @override
+  bool updateShouldNotifyDependent(_CheckboxGroupInherited oldWidget, Set<Object> dependencies) {
+    for (final option in dependencies) {
+      final checked = selected.contains(option);
+      if (checked != oldWidget.selected.contains(option)) return true;
+      if (checked ? disabledRemove != oldWidget.disabledRemove : disabledAdd != oldWidget.disabledAdd) return true;
+    }
+    return false;
+  }
 }

@@ -5,6 +5,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
@@ -29,6 +30,13 @@ class _PresetStyle extends SelectionStyle {
         expect(size, magnifierSize);
         return const Div(key: _presetKey);
       };
+}
+
+class const _MenuProbe(final SelectionMenuBuilder build) extends SelectionStyle {
+  @override
+  SelectionMenuBuilder get contextMenuBuilder => build;
+  @override
+  SelectionMenuBuilder get floatingToolbarBuilder => build;
 }
 
 class _NoMagnifier extends SelectionStyle {
@@ -92,6 +100,41 @@ const _editor = Div(
 );
 
 void main() {
+  for (final pointer in [true, false]) {
+    testWidgets('正文已避让键盘，打开中的选区菜单仍实时跟随根浮层 pointer=$pointer', (tester) async {
+      addTearDown(tester.view.reset);
+      final menus = <SelectionMenuState>{};
+      final style = _MenuProbe((_, state) {
+        menus.add(state);
+        return const SizedBox.shrink();
+      });
+      await tester.pumpWidget(
+        _document(
+          style: style,
+          child: const MediaQuery(
+            data: MediaQueryData(size: Size(800, 600)),
+            child: _editor,
+          ),
+        ),
+      );
+      final point = tester.getTopLeft(find.byType(Editable)) + const Offset(130, 10);
+      if (pointer) {
+        final mouse = await tester.startGesture(point, kind: .mouse, buttons: kSecondaryMouseButton);
+        await mouse.up();
+      } else {
+        await tester.longPressAt(point);
+      }
+      await tester.pumpAndSettle();
+      expect(menus.single.type, pointer ? SelectionMenuType.contextMenu : SelectionMenuType.floatingToolbar);
+      for (final height in [240.0, 300.0, 0.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: height * tester.view.devicePixelRatio);
+        await tester.pumpAndSettle();
+        expect(menus.single.geometry.value.viewport.bottom, 600 - height);
+        expect(menus.single.isActive, isTrue);
+      }
+    });
+  }
+
   for (final editable in [false, true]) {
     testWidgets('${editable ? "编辑器" : "文档"}长按后默认句柄对齐选区，拖动末端扩选后可复制', (tester) async {
       final clipboard = mockClipboard(tester);

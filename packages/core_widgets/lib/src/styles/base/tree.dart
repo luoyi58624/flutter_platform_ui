@@ -17,13 +17,15 @@ class TreeStyle with _$TreeStyle {
     this.height,
     this.rowHeight = 32,
     this.indent = 24,
+    this.labelReserve = 48,
     this.rowPadding = const EdgeInsetsDirectional.only(start: 8, end: 12),
     this.tree = const Style(),
     this.row = const Style(),
     this.expand = const Style(),
   }) : assert(height == null || (height >= 0 && height < double.infinity)),
        assert(rowHeight > 0 && rowHeight < double.infinity),
-       assert(indent >= 0 && indent < double.infinity);
+       assert(indent >= 0 && indent < double.infinity),
+       assert(labelReserve >= 0 && labelReserve < double.infinity);
 
   /// 视口高度；省略时按内容取高，受父级最大高度限制。
   ///
@@ -35,6 +37,11 @@ class TreeStyle with _$TreeStyle {
 
   /// 每一级节点的缩进。
   final double indent;
+
+  /// 截断时希望保留的标签宽度；短标签只占实际宽度。默认 48。
+  ///
+  /// 超过 48 的部分最多用到半个窗口，为相邻层级和操作区留位。自然排版不受影响。
+  final double labelReserve;
 
   /// 行内容的基础内边距，层级缩进叠加在起始侧。
   final EdgeInsetsGeometry rowPadding;

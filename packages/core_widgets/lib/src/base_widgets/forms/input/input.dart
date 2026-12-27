@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 
-import '../form/index.dart' show FormModelValueMixin;
+import '../form/form.dart' show FormEditor;
+import '../form/index.dart' show FormModelValueMixin, RequiredFormRule;
 
 part 'editable.dart';
 part 'input_number.dart';

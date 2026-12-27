@@ -9,7 +9,7 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
   late ProgressValue _data;
   ProgressShape? _shape;
   ProgressMotion? _motion;
-  bool _indeterminate = false;
+  bool _indeterminate = false, _reducedMotion = false;
   double _size = 96, _height = 6;
   BorderRadius? _borderRadius;
 
@@ -40,11 +40,13 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
     _size = math.min(width ?? height ?? 96, height ?? width ?? 96);
     _height = height ?? 6;
     _borderRadius = widget.style?.borderRadius?.resolve(Directionality.maybeOf(context) ?? TextDirection.ltr);
-    _clock.duration = widget.duration;
-    if (!indefinite && widget.duration == Duration.zero && _clock.isAnimating) _clock.value = 1;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _clock.duration = reduced ? Duration.zero : widget.duration;
+    if (!indefinite && _clock.duration == Duration.zero && _clock.isAnimating) _clock.value = 1;
     if (_shape == widget.shape &&
         _motion == widget.motion &&
         _indeterminate == indefinite &&
+        _reducedMotion == reduced &&
         _fill.end == ratio &&
         _buffer.end == buffered) {
       return;
@@ -58,8 +60,16 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
     _shape = widget.shape;
     _motion = widget.motion;
     _indeterminate = indefinite;
+    _reducedMotion = reduced;
     _clock.stop();
-    if (indefinite) {
+    if (indefinite && reduced) {
+      // 首帧的扫描条和圆弧几乎不可见。取运动中段作静态标记，不让时钟继续请求后续帧。
+      _clock.value = _shape == .circle
+          ? _ProgressPainter._arcMs / (2 * _ProgressPainter._circlePeriod.inMilliseconds)
+          : _motion == .bounce
+          ? .5
+          : .3;
+    } else if (indefinite) {
       _clock.value = 0;
       if (_shape == .circle) {
         _clock.repeat(period: _ProgressPainter._circlePeriod);
@@ -68,7 +78,7 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
       } else {
         _clock.repeat(period: const Duration(milliseconds: _ProgressPainter._lineMs));
       }
-    } else if (widget.duration == Duration.zero || (_fill.begin == _fill.end && _buffer.begin == _buffer.end)) {
+    } else if (_clock.duration == Duration.zero || (_fill.begin == _fill.end && _buffer.begin == _buffer.end)) {
       _clock.value = 1;
     } else {
       _clock.forward(from: 0);
@@ -94,8 +104,10 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
         foregroundPainter: widget.foregroundPainter,
       ),
     );
+    final surface = Style(width: circle ? _size : '100%', height: circle ? _size : null).merge(widget.style);
     final result = Div(
-      style: Style(width: circle ? _size : '100%', height: circle ? _size : null).merge(widget.style),
+      // 有尾部读数时，height 只描述轨道，外层按轨道与内容中的较高者排版。
+      style: !circle && content != null ? surface.copyWith(height: null) : surface,
       // Row 等无界环境没有可供条形填满的宽度，此时保留零宽而不是申请无限宽。
       child: content == null
           ? (circle ? visual : LimitedBox(maxWidth: 0, child: visual))
@@ -113,14 +125,38 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
                 ),
               ],
             )
-          : Row(
-              children: [
-                Expanded(child: visual),
-                const Div(style: Style(width: 12)),
-                content,
-              ],
+          : LayoutBuilder(
+              builder: (_, box) {
+                if (!box.hasBoundedWidth) {
+                  return Row(
+                    mainAxisSize: .min,
+                    children: [
+                      SizedBox(width: 0, child: visual),
+                      content,
+                    ],
+                  );
+                }
+                // 窄卡片改为上下排列，不能让一个较长的读数把整条画布挤到零宽。
+                if (box.maxWidth < 96 && !box.hasBoundedHeight) {
+                  return Column(mainAxisSize: .min, crossAxisAlignment: .end, spacing: 4, children: [visual, content]);
+                }
+                final gap = math.min(12.0, box.maxWidth * .15);
+                final reserve = math.min(32.0, box.maxWidth / 3);
+                return Row(
+                  children: [
+                    Expanded(child: visual),
+                    SizedBox(width: gap),
+                    flutter.ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth - gap - reserve),
+                      child: content,
+                    ),
+                  ],
+                );
+              },
             ),
     );
-    return circle ? UnconstrainedBox(constrainedAxis: .vertical, alignment: .centerLeft, child: result) : result;
+    return circle
+        ? flutter.Align(widthFactor: 1, heightFactor: 1, alignment: AlignmentDirectional.centerStart, child: result)
+        : result;
   }
 }

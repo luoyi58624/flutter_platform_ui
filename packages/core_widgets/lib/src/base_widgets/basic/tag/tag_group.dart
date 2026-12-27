@@ -61,13 +61,18 @@ class _ClosableTags extends StatelessWidget {
     final scope = CheckboxGroup.of(context);
     final group = scope.widget as TagGroup;
     assert(group.children.every((tag) => !tag.isToggle), '可关闭分组请使用普通 Tag');
-    return Wrap(
-      spacing: group.spacing,
-      runSpacing: group.runSpacing,
-      children: [
-        for (final tag in group.children)
-          if (scope.hasElement(tag.value)) KeyedSubtree(key: ValueKey(tag.value), child: tag),
-      ],
+    // 键盘删除后只在本组内寻找接替焦点的关闭按钮，不遍历页面的其他控件。
+    return Focus(
+      canRequestFocus: false,
+      includeSemantics: false,
+      child: Wrap(
+        spacing: group.spacing,
+        runSpacing: group.runSpacing,
+        children: [
+          for (final tag in group.children)
+            if (scope.hasElement(tag.value)) KeyedSubtree(key: ValueKey(tag.value), child: tag),
+        ],
+      ),
     );
   }
 }

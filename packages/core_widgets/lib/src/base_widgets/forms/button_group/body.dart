@@ -74,8 +74,6 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
 
   /// 箭头仅移动焦点，激活仍交给基础按钮的 Enter/Space 生命周期。
   void _key(KeyEventDetails event, T value) {
-    final enabled = group.items.where((i) => !_disabled(i.value)).map((i) => i.value).toList();
-    if (enabled.isEmpty) return;
     final key = event.logicalKey;
     final horizontal = group.axis == .horizontal;
     final rtl = Directionality.of(context) == .rtl;
@@ -90,15 +88,16 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
         : key == LogicalKeyboardKey.arrowUp
         ? -1
         : 0;
+    if (step == 0 && key != LogicalKeyboardKey.home && key != LogicalKeyboardKey.end) return;
+    final enabled = group.items.where((i) => !_disabled(i.value)).map((i) => i.value).toList();
+    if (enabled.isEmpty) return;
     final int target;
     if (key == LogicalKeyboardKey.home) {
       target = 0;
     } else if (key == LogicalKeyboardKey.end) {
       target = enabled.length - 1;
-    } else if (step != 0) {
-      target = (enabled.indexOf(value) + step) % enabled.length;
     } else {
-      return;
+      target = (enabled.indexOf(value) + step) % enabled.length;
     }
     event.preventDefault();
     event.stopPropagation();
@@ -113,12 +112,13 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
         enabled.where((i) => _selected(i.value)).firstOrNull ??
         enabled.firstOrNull;
     if (entry != null && (_restoreFocus || _nodes.entries.any((e) => e.value.hasFocus && _disabled(e.key)))) {
-      _restoreFocus = false;
       final target = entry.value;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_disabled(target)) _nodes[target]?.requestFocus();
       });
     }
+    // 只转交给本次更新仍可用的项。清空后异步补回不能从用户已进入的其它控件抢焦点。
+    _restoreFocus = false;
     final style = group.defaultStyle(context)?.merge(group.style) ?? group.style;
     final groupStyle = style?.resolveEnvironment(context);
 
@@ -212,6 +212,11 @@ class _RenderGroupFlex extends RenderFlex {
   void performLayout() {
     super.performLayout();
     final horizontal = direction == Axis.horizontal;
+    if (horizontal && mainAxisSize == .min && size.width == constraints.maxWidth) {
+      final end = textDirection == .rtl ? firstChild! : lastChild!;
+      final right = (end.parentData! as FlexParentData).offset.dx + end.size.width;
+      if (right > size.width) _shrinkWideItems();
+    }
     for (var child = firstChild; child != null; child = childAfter(child)) {
       if (horizontal ? child.size.height == size.height : child.size.width == size.width) continue;
       final bounds = child.constraints;
@@ -221,6 +226,22 @@ class _RenderGroupFlex extends RenderFlex {
       );
       final data = child.parentData! as FlexParentData;
       data.offset = horizontal ? Offset(data.offset.dx, 0) : Offset(0, data.offset.dy);
+    }
+  }
+
+  /// 非铺满组先按内容收缩；仅在放不下时保留短项原宽，让过宽项分配剩余空间。
+  /// 复用 Flex 的 RTL 排布和边界计算。只改变本轮分配，宽度恢复后仍按自然尺寸布局。
+  void _shrinkWideItems() {
+    final share = size.width / childCount;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (child.size.width > share) (child.parentData! as FlexParentData).flex = 1;
+    }
+    try {
+      super.performLayout();
+    } finally {
+      for (var child = firstChild; child != null; child = childAfter(child)) {
+        (child.parentData! as FlexParentData).flex = 0;
+      }
     }
   }
 }

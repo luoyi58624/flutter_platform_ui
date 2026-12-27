@@ -1,8 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart';
 
-import 'form.dart' show Form, FormState;
-import 'item.dart' show FormItem;
+import 'form.dart' show Form, FormState, FormItem;
 
 /// 表单值 mixin：组件保持普通 [ModelValue] 基类，混入本 mixin 后即可接入表单。
 ///
@@ -43,6 +42,7 @@ mixin FormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueMix
   void commitValue(D next) {
     if (formBound) _form!.setField(_prop!, next);
     super.commitValue(next);
+    if (formBound) _form!.recheckError(_prop!);
   }
 
   @override
@@ -85,6 +85,10 @@ mixin FormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueMix
     _bind(prop == null ? null : Form.maybeOf(context, listen: listen, prop: prop), prop);
   }
 
+  /// reset 或同帧外部赋值后，旧编辑器尚未重建，不能用迟到的候选覆盖表单。
+  @protected
+  bool get hasCurrentFormValue => formBound && value == _readFormValue();
+
   void _receiveFormValue() {
     if (formBound) receiveValue(_readFormValue());
   }
@@ -98,9 +102,9 @@ mixin FormModelValueMixin<T extends ModelValue<D>, D> on State<T>, ModelValueMix
   void _bind(FormState? form, String? prop) {
     final key = form == null ? null : prop;
     if (identical(form, _form) && key == _prop) return;
-    _form?.unregisterField(_prop!);
+    _form?.unregisterField(_prop!, this);
     _form = form;
     _prop = key;
-    form?.registerField(key!);
+    form?.registerField(key!, this);
   }
 }

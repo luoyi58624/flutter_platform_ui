@@ -143,7 +143,8 @@ class MenuBarState extends State<MenuBar> {
       // descendants 为后序，末尾可能是 Menu 自身的作用域，而不是最后一条命令。
       final candidates = scope.traversalDescendants.where((node) => node is! FocusScopeNode);
       final target = last ? candidates.lastOrNull : candidates.firstOrNull;
-      FocusUtil.requestFocus(target ?? scope, reason: reason);
+      // 直接进入首尾项不经过焦点遍历；长菜单需要同步露出实际接收 Enter 的命令。
+      FocusUtil.requestFocus(target ?? scope, reason: reason, ensureVisible: target != null);
     });
   }
 

@@ -165,10 +165,11 @@ class _MobileMenu extends _MenuInteraction {
   /// 按根菜单在安全区内的实际落点三等分可移动范围，不依赖弹窗翻转前的触点。
   /// 只在展开时取一次，避免缩放或子菜单宽度变化导致中途换边。
   Alignment _resolveAlignment() {
-    final overlay = Overlay.of(context, rootOverlay: true).context.findRenderObject()! as RenderBox;
+    final root = Overlay.of(context, rootOverlay: true);
+    final overlay = root.context.findRenderObject()! as RenderBox;
     final panel = context.findRenderObject()! as RenderBox;
     final bounds = MatrixUtils.transformRect(panel.getTransformTo(overlay), Offset.zero & panel.size);
-    final safe = PopupGeometry.viewport(overlay.size, MediaQuery.of(context));
+    final safe = ViewportBounds.overlay(context, overlay.size, root: root);
     final viewport = widget.viewportPadding.deflateRect(safe);
     final travel = viewport.width - bounds.width;
     if (travel <= 0) return Alignment.topCenter;

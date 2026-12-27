@@ -233,6 +233,7 @@ class TableController extends ChangeNotifier {
   /// 数据或行身份变化：按行建立的全部缓存作废。
   void _invalidateRows() {
     _rowsByKey = null;
+    _sortCache = null;
     _selectedRowsCache = null;
     _selectionAggregates.clear();
     _invalidateDisplay();
@@ -785,16 +786,18 @@ class TableController extends ChangeNotifier {
 
   /// 选择指定行。
   void select(TableRow row) {
-    if (_selectedRowKeys.add(rowKeyOf(row))) {
-      _selectionChanged(row, 1);
+    final key = rowKeyOf(row);
+    if (_selectedRowKeys.add(key)) {
+      _selectionChanged(key, 1);
       notifyListeners();
     }
   }
 
   /// 取消选择指定行。
   void unselect(TableRow row) {
-    if (_selectedRowKeys.remove(rowKeyOf(row))) {
-      _selectionChanged(row, -1);
+    final key = rowKeyOf(row);
+    if (_selectedRowKeys.remove(key)) {
+      _selectionChanged(key, -1);
       notifyListeners();
     }
   }
@@ -804,7 +807,7 @@ class TableController extends ChangeNotifier {
     final key = rowKeyOf(row);
     final removed = _selectedRowKeys.remove(key);
     if (!removed) _selectedRowKeys.add(key);
-    _selectionChanged(row, removed ? -1 : 1);
+    _selectionChanged(key, removed ? -1 : 1);
     notifyListeners();
   }
 
@@ -1253,6 +1256,9 @@ class TableController extends ChangeNotifier {
 
   /// 把列配置展开成可见叶子列，并为每个叶子列确定唯一身份。
   void _rebuildColumnPlans() {
+    // 列可携带闭包，换列后不能保留旧选择条件和比较器。
+    _selectionAggregates.clear();
+    _sortCache = null;
     final grouped = _columns.any((column) => column.visible && column.children.isNotEmpty);
     final paths = <List<TableColumn>>[];
     final List<TableColumn> leaves;
@@ -1313,7 +1319,22 @@ class TableController extends ChangeNotifier {
       ..clear()
       ..addAll(next);
     _selectedRowsCache = null;
-    _selectionAggregates.clear();
+    // 全选或跨页大集合仍延迟到读取表头时扫一遍本页。稀疏替换则沿用可选总数，
+    // 只把新键按当页快照计入；旧键无需逐个反选，也不会产生中间态通知。
+    if (_selectionAggregates.isNotEmpty && next.length * 2 < _data.length) {
+      // selectionState(where: ...) 可传临时闭包，不能在下次赋值时继续调用。
+      _selectionAggregates.removeWhere(
+        (where, _) => where != null && !_visibleColumns.any((column) => identical(column.selectable, where)),
+      );
+      for (final aggregate in _selectionAggregates.values) {
+        aggregate.selectedCount = 0;
+      }
+      for (final key in next) {
+        _selectionChanged(key, 1);
+      }
+    } else {
+      _selectionAggregates.clear();
+    }
     notifyListeners();
   }
 
@@ -1322,20 +1343,26 @@ class TableController extends ChangeNotifier {
     if (cached != null) return cached;
     var selectableCount = 0;
     var selectedCount = 0;
-    for (final row in _data) {
-      if (!(where?.call(row) ?? true)) continue;
+    // 以当页稳定行键为准。索引同时用于后续 O(1) 单行增量和跨页选择。
+    final rows = _rowsByKey ??= _buildRowIndex();
+    for (final entry in rows.entries) {
+      if (!(where?.call(entry.value) ?? true)) continue;
       selectableCount++;
-      if (_selectedRowKeys.contains(rowKeyOf(row))) selectedCount++;
+      if (_selectedRowKeys.contains(entry.key)) selectedCount++;
     }
     final aggregate = _TableSelectionAggregate(selectableCount, selectedCount);
     _selectionAggregates[where] = aggregate;
     return aggregate;
   }
 
-  void _selectionChanged(TableRow row, int delta) {
+  void _selectionChanged(Object key, int delta) {
     _selectedRowsCache = null;
+    if (_selectionAggregates.isEmpty) return;
+    // 外部可使用跨页数据或同键旧对象发起操作，谓词必须读取当前数据快照。
+    final current = rowByKey(key);
+    if (current == null) return;
     for (final entry in _selectionAggregates.entries) {
-      if (entry.key?.call(row) ?? true) entry.value.selectedCount += delta;
+      if (entry.key?.call(current) ?? true) entry.value.selectedCount += delta;
     }
   }
 

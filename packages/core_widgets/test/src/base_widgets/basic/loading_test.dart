@@ -70,4 +70,24 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     }
   });
+
+  testWidgets('减少动画保留静态加载内容且不排帧，设置变更后恢复', (tester) async {
+    Widget host(bool reduce) => MediaQuery(
+      data: MediaQueryData(disableAnimations: reduce),
+      child: const Center(child: LoadingWidget(child: SizedBox(width: 40, height: 20))),
+    );
+    await tester.pumpWidget(host(true));
+    await tester.pump(const Duration(seconds: 1));
+    final content = find.byType(SizedBox);
+    expect(tester.getSize(content), const Size(40, 20));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pumpWidget(host(false));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(tester.getTopRight(content) - tester.getTopLeft(content), offsetMoreOrLessEquals(const Offset(0, 40)));
+    await tester.pumpWidget(host(true));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
 }

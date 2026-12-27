@@ -84,6 +84,50 @@ extension on WidgetTester {
 
 void main() {
   _Binding();
+  testWidgets('RTL 悬停优先向左，贴边后继续沿实际展开方向级联，键盘逻辑不因翻转而改变', (tester) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    for (final edge in [false, true]) {
+      await tester.pumpWidget(
+        WidgetsApp(
+          color: const Color(0xffffffff),
+          builder: (_, _) => Overlay.wrap(
+            child: Directionality(
+              textDirection: .rtl,
+              child: Div(
+                style: Style(alignment: edge ? Alignment.centerLeft : Alignment.center),
+                child: const Menu(
+                  desktop: true,
+                  items: _items,
+                  style: MenuStyle(style: Style(width: 140), submenuOffset: Offset(4, 0)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.move(mouse, '查看', 400);
+      await tester.pumpAndSettle();
+      final menus = find.byType(Menu);
+      expect(menus, findsNWidgets(2));
+      final distance = edge ? 144 : -144;
+      expect(tester.getCenter(menus.at(1)).dx - tester.getCenter(menus.first).dx, distance);
+      await tester.move(mouse, '图标');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      _expectFocus('大图标');
+      expect(tester.getCenter(menus.last).dx - tester.getCenter(menus.at(1)).dx, distance);
+      for (final parent in ['图标', '查看']) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        _expectFocus(parent);
+      }
+      expect(menus, findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets('默认进入即聚焦，各层悬停展开和同层失焦收起均为 400ms', (tester) async {
     final mouse = await tester.mouse();
     await tester.move(mouse, '查看', 399);

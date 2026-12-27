@@ -101,9 +101,7 @@ extension _Pointer on EditableState {
       _outsideTouch = (event.pointer, event.position);
       return;
     }
-    // 同次按下可能已让另一个目标请求焦点，先提交它，避免旧节点 unfocus 覆盖待生效的新焦点。
-    FocusManager.instance.applyFocusChangesIfNeeded();
-    if (_focusNode.hasFocus) _focusNode.unfocus();
+    _releaseOutsideFocus();
   }
 
   void _handleTapUpOutside(PointerUpEvent event) {
@@ -113,6 +111,13 @@ extension _Pointer on EditableState {
       return;
     }
     if ((event.position - touch.$2).distance > kTouchSlop) return;
-    _focusNode.unfocus();
+    _releaseOutsideFocus();
+  }
+
+  /// 鼠标按下、触摸抬起时，另一个编辑器可能已请求焦点。先提交它，
+  /// 防止旧节点的 unfocus 把待生效的新焦点改回整个焦点域。
+  void _releaseOutsideFocus() {
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    if (mounted && _focusNode.hasFocus) _focusNode.unfocus();
   }
 }

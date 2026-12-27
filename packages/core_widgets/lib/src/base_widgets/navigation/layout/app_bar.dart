@@ -152,11 +152,6 @@ class _AppBarState extends State<AppBar> {
     final style = (widget.style ?? const Style())
         .merge(_scrolledUnder ? widget.scrolledUnderStyle : null)
         ._withInset(context, top);
-    var background = ThemeModeProvider.isDark(context) ? const Color(0xff000000) : const Color(0xffffffff);
-    // 透明顶栏的对比度取决于页面真实底色，不需要上层提供主题变量。
-    final page = Scaffold.maybeOf(context)?.state.widget.style?.resolveEnvironment(context);
-    if (page?.bgColor case final color?) background = Color.alphaBlend(color, background);
-    if (style.bgColor case final color?) background = Color.alphaBlend(color, background);
     // 原生 Text、Icon 与 Div 使用同一份样式，滚动时保持工具栏子树不变。
     final iconColor = style.iconColor ?? style.color;
     final bar = Card(
@@ -175,10 +170,16 @@ class _AppBarState extends State<AppBar> {
     );
     if (widget.ignoreStatusBar) return bar;
 
-    // 状态栏单独合成遮罩色，不影响工具栏的底色。
+    // 只在管理系统栏时订阅页面底色。状态栏按页面、工具栏、渐变首色和遮罩的绘制顺序合成。
+    var background = ThemeModeProvider.isDark(context) ? const Color(0xff000000) : const Color(0xffffffff);
+    final page = Scaffold.maybeOf(context)?.state.widget.style?.resolveEnvironment(context);
+    if (page?.bgColor case final color?) background = Color.alphaBlend(color, background);
+    if (style.bgColor case final color?) background = Color.alphaBlend(color, background);
     if (style.gradient case final gradient?) background = Color.alphaBlend(gradient.colors.first, background);
     final scrim = top > 0 ? widget.statusBarScrim : null;
-    final dark = (scrim == null ? background : Color.alphaBlend(scrim, background)).isDark;
+    // 比较白色与黑色图标的对比度 1.05 / (L + .05) 和 (L + .05) / .05。
+    final adjusted = (scrim == null ? background : Color.alphaBlend(scrim, background)).computeLuminance() + .05;
+    final dark = adjusted * adjusted < 1.05 * .05;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: const Color(0x00000000),

@@ -32,7 +32,7 @@ class const Dropdown({
   /// 自定义面板外壳，例如卡片。外壳只参与整体过渡，不参与内容过渡。
   final Widget Function(BuildContext context, Widget child)? popupBuilder,
 
-  /// 打开时构建面板内容，默认不添加样式。
+  /// 打开时构建面板内容，默认不添加样式。长列表应提供滚动，避免覆盖输入框。
   required final WidgetBuilder builder,
 
   /// 触发控件，同时也是面板的定位目标。
@@ -50,6 +50,10 @@ class const Dropdown({
         placement: position,
         offset: position.spacingOffset(spacing),
         matchMinWidth: matchMinWidth,
+        // 短屏优先保留输入与清除的热区，候选可在较宽裕的一侧滚动。
+        anchorPolicy: position == PopupPlacement.center || axisDirectionToAxis(position.side) == Axis.horizontal
+            ? null
+            : const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
         transition: transition,
         onOpenChanged: onOpenChanged,
         // 浮层不在触发器的命中路径上，需将整个外壳加入同一输入焦点区域。

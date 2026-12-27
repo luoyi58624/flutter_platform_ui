@@ -1,3 +1,5 @@
+import 'dart:math' show Random;
+
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,5 +115,49 @@ void main() {
     expect(await key.currentState!.open(), isNull);
     expect(changes, hasLength(1));
     expect(tester.takeException(), isNull);
+  });
+
+  test('跨小时/非整除步长及微秒边界：解析与枚举全部合法刻度一致', () {
+    final random = Random(1357);
+    const day = Duration.microsecondsPerDay;
+    int randomMicros(int limit) => (random.nextDouble() * limit).floor();
+    for (var i = 0; i < 120; i++) {
+      final start = randomMicros(day);
+      final end = start + randomMicros(day - start);
+      final picker = TimePicker(
+        min: Duration(microseconds: start),
+        max: Duration(microseconds: end),
+        hourStep: random.nextInt(24) + 1,
+        minuteStep: random.nextInt(60) + 1,
+        showSeconds: i.isEven,
+        secondStep: random.nextInt(60) + 1,
+      );
+      final allowed = <Duration>[];
+      for (var h = 0; h < 24; h += picker.hourStep) {
+        for (var m = 0; m < 60; m += picker.minuteStep) {
+          for (var s = 0; s < 60; s += picker.showSeconds ? picker.secondStep : 60) {
+            final time = Duration(hours: h, minutes: m, seconds: s);
+            if (time >= picker.min! && time <= picker.max!) allowed.add(time);
+          }
+        }
+      }
+      for (final micros in [-1, randomMicros(day), day]) {
+        final requested = Duration(microseconds: micros);
+        final actual = picker.resolveParts(requested);
+        final expected = allowed.isEmpty
+            ? null
+            : allowed.reduce((a, b) => (a - requested).abs() <= (b - requested).abs() ? a : b);
+        expect(picker.resolve(requested), expected);
+        expect(actual?.duration, expected);
+        if (expected == null) continue;
+        final hours = allowed.where((t) => t.inHours == expected.inHours);
+        final minutes = hours.where((t) => t.inMinutes == expected.inMinutes);
+        expect(actual!.columns, [
+          allowed.map((t) => t.inHours).toSet().toList(),
+          hours.map((t) => t.inMinutes % 60).toSet().toList(),
+          if (picker.showSeconds) minutes.map((t) => t.inSeconds % 60).toList(),
+        ]);
+      }
+    }
   });
 }

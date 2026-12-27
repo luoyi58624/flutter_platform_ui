@@ -55,6 +55,34 @@ void main() {
     }
   });
 
+  testWidgets('状态栏按照遮罩后的实际对比度选图标，iOS 亮度与 Android 图标明暗相反', (tester) async {
+    const dark = Color(0xff000000);
+    const middle = Color(0xff999999);
+    for (final (pageColor, fill, mask, icons) in <(Color, Color, Color?, Brightness)>[
+      (dark, middle, null, .dark),
+      (dark, const Color(0x99ffffff), null, .dark),
+      (dark, middle, const Color(0x80000000), .light),
+      (dark, dark, const Color(0x99ffffff), .dark),
+      (dark, const Color(0xff757575), null, .light),
+      (dark, const Color(0xff767676), null, .dark),
+    ]) {
+      await tester.pumpWidget(
+        page(
+          AppBar(
+            style: Style(bgColor: fill, iconColor: const Color(0xffffffff)),
+            statusBarScrim: mask,
+            child: content,
+          ),
+          style: Style(bgColor: pageColor),
+        ),
+      );
+      final overlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value;
+      expect(overlay.statusBarIconBrightness, icons, reason: '背景 $fill，遮罩 $mask');
+      expect(overlay.statusBarBrightness, icons == .dark ? Brightness.light : Brightness.dark);
+      expect(overlay.statusBarColor, const Color(0x00000000));
+    }
+  });
+
   testWidgets('遮罩只覆盖状态栏，系统图标按合成色显示，工具栏保留自身配色', (tester) async {
     const scrim = Color(0xdd000000);
     const background = Color(0xffffffff);

@@ -51,6 +51,7 @@ class Menu extends StatefulWidget {
     this.itemBuilder,
     this.backIcon,
     this.touchSelection = true,
+    this.accessKey,
     this.onUnhandledKey,
   }) : _parent = null,
        _incoming = null;
@@ -68,6 +69,7 @@ class Menu extends StatefulWidget {
     Object? backIcon,
     bool? desktop,
     bool touchSelection = true,
+    String? Function(MenuItem)? accessKey,
   }) => Menu(
     items: items,
     hoverIntent: hoverIntent,
@@ -79,6 +81,7 @@ class Menu extends StatefulWidget {
     backIcon: backIcon,
     desktop: desktop,
     touchSelection: touchSelection,
+    accessKey: accessKey,
   );
 
   Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
@@ -94,6 +97,7 @@ class Menu extends StatefulWidget {
       itemBuilder = parent.widget.itemBuilder,
       backIcon = parent.widget.backIcon,
       touchSelection = parent.widget.touchSelection,
+      accessKey = parent.widget.accessKey,
       onUnhandledKey = parent.widget.onUnhandledKey;
 
   /// 按显示顺序排列的菜单项，空列表不构建面板。
@@ -116,7 +120,7 @@ class Menu extends StatefulWidget {
   ///
   /// 只有指针悬停才会延迟展开。行内移动不重置等待，穿过间隙进入子菜单会
   /// 保留父行焦点，从其他方向离开则失焦。上下键、Tab 和程序聚焦只移焦；
-  /// 点击、Enter 和向右键显式展开时不等待。
+  /// 点击、Enter 和向前键（从右到左布局时为左键）显式展开时不等待。
   final HoverIntent hoverIntent;
 
   /// 选择叶子项时先调用 [MenuItem.onPressed]，再请求关闭根面板。
@@ -141,6 +145,10 @@ class Menu extends StatefulWidget {
 
   /// 触屏是否支持按住滑选；关闭后仍可普通点击、滚动及使用键盘。
   final bool touchSelection;
+
+  /// 为本层每个命令或分支提供一个无修饰的单字符助记键，返回 null 跳过。
+  /// 不传时不启用。各层独立匹配，显式 [MenuItem.shortcut] 优先；同键取首项，禁用项只拦截。
+  final String? Function(MenuItem item)? accessKey;
 
   /// 本逻辑菜单及其级联层均未处理的按键。宿主可补充菜单栏切换/Tab 退出等行为，
   /// 已匹配的命令、子菜单收起和行内激活不重复通知。不传时保持原有焦点冒泡。

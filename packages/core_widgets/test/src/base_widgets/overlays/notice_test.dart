@@ -3,6 +3,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show Align;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,6 +40,105 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('插入后首帧前 Overlay 被销毁，所有等待都结束，替换不会挂载旧内容', (tester) async {
+    final context = await mount(tester);
+    var builds = 0;
+    final notices = List.generate(
+      16,
+      (_) => Notice.show(
+        context,
+        builder: (context, notice) {
+          builds++;
+          return panel(context, notice);
+        },
+      ),
+    );
+    expect(notices.take(15).every((notice) => notice.isClosed), isTrue);
+    expect(notices.last.isClosed, isFalse);
+    var finished = 0;
+    for (final notice in notices) {
+      notice.closed.then((_) => finished++);
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(builds, 0);
+    expect(finished, notices.length);
+    expect(notices.last.close(), same(notices.last.closed));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('插入当帧被不透明层盖住的通知也不在返回后重新出现', (tester) async {
+    final context = await mount(tester);
+    final notice = Notice.show(context, builder: panel, duration: Duration.zero);
+    final cover = OverlayEntry(opaque: true, builder: (_) => const SizedBox.expand());
+    notice.overlay.insert(cover);
+    await tester.pump();
+    await tester.pump();
+    expect(notice.isClosed, isTrue);
+    cover.remove();
+    cover.dispose();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<Object>(Notice)), findsNothing);
+  });
+
+  testWidgets('页面 dispose 主动关闭仍在显示的通知，不在锁树时更新浮层', (tester) async {
+    final visible = ValueNotifier(true);
+    addTearDown(visible.dispose);
+    late NoticeController notice;
+    await tester.pumpWidget(
+      ElTestApp(
+        home: ValueListenableBuilder<bool>(
+          valueListenable: visible,
+          builder: (_, show, _) => show ? _Owner(onDispose: () => notice.close(), child: home) : const SizedBox(),
+        ),
+      ),
+    );
+    notice = Notice.show(tester.element(find.byWidget(home)), duration: Duration.zero, builder: panel);
+    await tester.pumpAndSettle();
+    visible.value = false;
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(notice.isClosing, isTrue);
+    await tester.pumpAndSettle();
+    expect(notice.isClosed, isTrue);
+  });
+
+  testWidgets('退场中的操作退出焦点与语义，不能用键盘再次提交', (tester) async {
+    final context = await mount(tester);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var taps = 0;
+    final notice = Notice.show(
+      context,
+      duration: Duration.zero,
+      builder: (_, _) => OverlayTransition(
+        duration: const Duration(milliseconds: 300),
+        builder: (_, animation) => Center(
+          child: FadeTransition(
+            opacity: animation,
+            child: Button(focusNode: focus, semanticLabel: '撤销归档', onTap: (_) => taps++, child: '撤销'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(find.semantics.byPredicate((node) => node.label == '撤销归档'), findsWidgets);
+    notice.close();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(taps, 0);
+    expect(focus.hasFocus, isFalse);
+    expect(focus.canRequestFocus, isFalse);
+    expect(find.semantics.byPredicate((node) => node.label == '撤销归档'), findsNothing);
+    expect(notice.isClosed, isFalse);
+    await tester.pumpAndSettle();
+    expect(notice.isClosed, isTrue);
+  });
 
   testWidgets('捕获主题和 RTL，不抢焦点，面板外默认穿透，可完全忽略指针', (tester) async {
     var taps = 0;
@@ -151,4 +251,26 @@ void main() {
     await tester.pumpAndSettle();
     await closing;
   });
+}
+
+/// 模拟业务页在路由/面板移除时释放自己持有的通知。
+class _Owner extends StatefulWidget {
+  const _Owner({required this.onDispose, required this.child});
+
+  final VoidCallback onDispose;
+  final Widget child;
+
+  @override
+  State<_Owner> createState() => _OwnerState();
+}
+
+class _OwnerState extends State<_Owner> {
+  @override
+  Widget build(BuildContext context) => widget.child;
+
+  @override
+  void dispose() {
+    widget.onDispose();
+    super.dispose();
+  }
 }

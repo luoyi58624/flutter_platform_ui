@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -174,5 +174,60 @@ void main() {
     model.value = [999, 2];
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('手动浏览长列后，选中另一列不会把已离屏的旧选项拉回', (tester) async {
+    final columns = [
+      List.generate(80, (i) => PickerOption(value: i)),
+      const [PickerOption(value: 100), PickerOption(value: 200)],
+    ];
+    final model = ValueNotifier([0, 100]);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(host(Picker<int>(columns: columns, modelValue: model)));
+    await tester.pumpAndSettle();
+    final first = find.byType(Scroll).first;
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: tester.getCenter(first), scrollDelta: const Offset(0, 180)),
+    );
+    await tester.pumpAndSettle();
+    final scroll = tester.widget<Scroll>(first).controller!;
+    final before = scroll.offset;
+    expect(before, greaterThan(48));
+    await tester.tap(row(1, 200));
+    await tester.pumpAndSettle();
+    expect(model.value, [0, 200]);
+    expect(scroll.offset, before);
+    await tester.drag(first, const Offset(0, -140));
+    await tester.pumpAndSettle();
+    expect(scroll.offset, greaterThan(before));
+    model.value = [1, 200];
+    await tester.pumpAndSettle();
+    expect(row(0, 1).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('不同父级下同值的旧读屏动作不能选中新路径的选项', (tester) async {
+    final changes = <List<int>>[];
+    await tester.pumpWidget(
+      host(
+        Picker<int>(
+          options: const [
+            PickerOption(value: 1, children: [PickerOption(value: 3), PickerOption(value: 4)]),
+            PickerOption(value: 2, children: [PickerOption(value: 5), PickerOption(value: 4)]),
+          ],
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    final stale = tester.widget<Div>(row(1, 4)).semantics!.properties.onTap!;
+    await tester.tap(row(0, 2));
+    await tester.pumpAndSettle();
+    stale();
+    await tester.pumpAndSettle();
+    expect(changes, [
+      [2, 5],
+    ]);
+    await tester.tap(row(1, 4));
+    await tester.pumpAndSettle();
+    expect(changes.last, [2, 4]);
   });
 }

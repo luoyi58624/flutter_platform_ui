@@ -403,6 +403,23 @@ class KeyEventDetails(@override final KeyEvent originalEvent) extends EventDetai
   PhysicalKeyboardKey get physicalKey => originalEvent.physicalKey;
   String? get character => originalEvent.character;
   Duration get timeStamp => originalEvent.timeStamp;
+
+  bool _deferred = false;
+
+  /// 让平台输入法继续处理，跳过渲染链和 Flutter 焦点链的其余处理器。
+  @internal
+  void deferToPlatform() {
+    _deferred = true;
+    stopPropagation();
+  }
+
+  /// 单纯停止渲染链冒泡不阻止 Flutter 默认导航；拒绝默认动作才真正消费按键。
+  @internal
+  KeyEventResult get keyResult => defaultPrevented
+      ? .handled
+      : _deferred
+      ? .skipRemainingHandlers
+      : .ignored;
 }
 
 /// 焦点变化及触发该变化的来源。

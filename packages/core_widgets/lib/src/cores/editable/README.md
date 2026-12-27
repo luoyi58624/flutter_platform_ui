@@ -47,6 +47,15 @@ Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，�
 编辑焦点只由内核保存，宿主通过 `focused` 读取。失焦时通过 `finishEditingOnBlur`
 按输入规则确认组字并规整草稿，最后调用 `didChangeFocus`；不依赖外层焦点副本的更新时差。
 
+### 输入法与撤销
+
+- 每轮组字独立于之前的连续输入。确认后形成一步撤销；长度限制包含候选中未被最后一次差量改写的部分，格式化器收到的是组字前的正文和选区。
+- 组字期间按键仍交给输入法。程序调用 `undo()` 仅放弃本轮候选，恢复被覆盖的选区，不把拼音加入重做；原有重做记录到确认新输入后才失效。
+- 普通失焦和提交会确认组字。切到只读或禁用是宿主收回编辑权限，取消候选，不发起新输入连接。输入框清空或被外部模型更新时同样先取消候选，撤销恢复上次确认的值。
+- 同一通知器或同一表单字段内的赋值仍可撤销。更换 `modelValue` 通知器、重置表单或改绑字段时，即使新旧文字相同也换成独立文档；旧选区、候选和撤销历史不能写进另一条记录。
+
+[编辑历史](../../../../test/src/cores/editable/input/ime_history_test.dart) · [输入框与平台连接](../../../../test/src/base_widgets/forms/input_composition_test.dart)
+
 ## 无障碍语义
 
 文本框根统一提供名称、占位提示、正文值、UTF-16 长度、实际焦点和编辑动作。
@@ -86,4 +95,4 @@ Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，�
 
 `enabledSelectionHandles`、`enabledMagnifier`、`enabledSelectionToolbar` 和 `enabledContextMenu` 分别控制反馈。反馈由最近的 `ComponentProvider` 提供，见 [共用反馈控件](../selection/README.md#独立使用反馈控件)。
 
-对应测试位于 [编辑器测试](../../../../../../test/src/cores/editable/) 的 `selection`、`input` 和 `caret` 目录。
+对应测试位于 [编辑器测试](../../../../test/src/cores/editable/) 的 `selection`、`input` 和 `caret` 目录。

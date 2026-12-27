@@ -80,6 +80,40 @@ void main() {
     await mouse.removePointer();
   });
 
+  testWidgets('鼠标拖出悬停面板不打断拖选，拖回保留，外部松手或取消才开始离开计时', (tester) async {
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(host(key: key));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    for (final cancel in [false, true]) {
+      await mouse.moveTo(tester.getCenter(find.byWidget(target)));
+      await tester.pump(intent.openDelay);
+      final inside = tester.getCenter(find.byWidget(panel));
+      await mouse.moveTo(inside);
+      await mouse.down(inside);
+      await mouse.moveTo(Offset.zero);
+      await tester.tapAt(inside);
+      await tester.pump(intent.closeDelay);
+      expect(key.currentState!.isOpen, isTrue, reason: '另一指针松开不得结束鼠标拖选');
+      await mouse.moveTo(inside);
+      await mouse.up();
+      await tester.pump(intent.closeDelay);
+      expect(key.currentState!.isOpen, isTrue, reason: '返回面板后松开不应关闭');
+      await mouse.down(inside);
+      await mouse.moveTo(Offset.zero);
+      if (cancel) {
+        await mouse.cancel();
+      } else {
+        await mouse.up();
+      }
+      await tester.pump(const Duration(milliseconds: 79));
+      expect(key.currentState!.isOpen, isTrue);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(key.currentState!.isOpen, isFalse);
+    }
+  });
+
   testWidgets('掠过、手动关闭、修改悬停配置、移除触发和卸载均取消待打开任务', (tester) async {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(host(key: key));
@@ -123,6 +157,75 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(key.currentState!.isOpen, isFalse);
+  });
+
+  testWidgets('Escape 尊重子控件否决，仅弹窗打开时阻止外层事件和 Flutter 默认操作', (tester) async {
+    final key = GlobalKey<PopupState>();
+    var veto = true;
+    var outer = 0;
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Div(
+          event: Event(onKeyDown: (_) => outer++),
+          child: Popup(
+            key: key,
+            dismissOn: {.escape},
+            builder: (_) => panel,
+            child: Div(
+              autofocus: true,
+              event: Event(
+                onKeyDown: (event) {
+                  if (veto) event.preventDefault();
+                },
+              ),
+              child: target,
+            ),
+          ),
+        ),
+      ),
+    );
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(key.currentState!.isOpen, isTrue);
+    expect(outer, 1, reason: '子控件仅否决默认操作，未停止传播');
+    veto = false;
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.escape), isTrue);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isFalse);
+    expect(outer, 1);
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.escape), isFalse);
+    expect(outer, 2, reason: '关闭后恢复外层按键处理');
+  });
+
+  testWidgets('自动悬停仍尊重目标按键否决；切回手动模式撤销跨焦点的 Escape', (tester) async {
+    final key = GlobalKey<PopupState>();
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final child = Div(
+      focusNode: focus,
+      event: Event(onKeyDown: (event) => event.preventDefault()),
+      child: target,
+    );
+    await tester.pumpWidget(host(key: key, dismissOn: const {.escape}, child: child));
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer();
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.byWidget(target)));
+    await tester.pump(const Duration(milliseconds: 210));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(key.currentState!.isOpen, isTrue);
+    focus.unfocus();
+    await tester.pumpWidget(host(key: key, triggers: const {}, dismissOn: const {.escape}, child: child));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(key.currentState!.isOpen, isTrue);
+    key.currentState!.close();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('元素模式默认手动，按下、点击、右键和触摸长按均可选择开启', (tester) async {

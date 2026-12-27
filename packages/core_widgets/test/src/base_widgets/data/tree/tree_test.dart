@@ -120,6 +120,50 @@ void main() {
     expect(controller.isExpanded('branch'), isFalse);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
+  test('相邻目录交替展开，隐藏下标不能指向接替行，旧行快照不被篡改', () {
+    final data = TreeController(
+      items: const [
+        TreeItem(
+          value: 'a',
+          children: [
+            TreeItem(value: 0, leading: IconData(1)),
+            TreeItem(value: 1),
+          ],
+        ),
+        TreeItem(value: 'b', children: [TreeItem(value: 2), TreeItem(value: 3)]),
+        TreeItem(value: 'c'),
+      ],
+      expandedKeys: ['a'],
+    );
+    addTearDown(data.dispose);
+    final before = data.visibleNodes;
+    expect(data.visibleIndexOf(1), 2);
+    expect(data.visibleIndexOf(3), isNull);
+    expect(data.reservesLeading(1), isTrue);
+    expect(data.reservesLeading(2), isFalse);
+    expect(data.reservesLeading('a'), isFalse);
+    data.expandedKeys = ['b'];
+    expect(data.visibleIndexOf(1), isNull);
+    expect(data.visibleIndexOf(0), isNull);
+    expect(data.visibleIndexOf(2), 2);
+    expect(data.visibleIndexOf(3), 3);
+    expect(data.visibleIndexOf('c'), 4);
+    expect(before.map((r) => r.node.value), ['a', 0, 1, 'b', 'c']);
+    expect(() => before.clear(), throwsUnsupportedError);
+
+    data.expandAll();
+    expect(data.visibleIndexOf(3), 5);
+    data.collapseAll();
+    expect(data.visibleIndexOf(3), isNull);
+    expect(data.visibleIndexOf('c'), 2);
+    expect(data.parentOf(3), data.nodeFor('b'));
+    data.items = const [TreeItem(value: 'b', leading: IconData(2)), TreeItem(value: 3)];
+    expect(data.reservesLeading(3), isTrue);
+    expect(data.parentOf(3), isNull);
+    expect(data.visibleIndexOf(3), 1);
+    expect(data.visibleIndexOf('a'), isNull);
+  });
+
   test('重复值和循环节点在赋值时拒绝，保留原数据', () {
     final controller = TreeController(items: [_node('ok')]);
     addTearDown(controller.dispose);
@@ -261,6 +305,73 @@ void main() {
     expect(_row('root'), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
+
+  for (final rtl in [false, true]) {
+    testWidgets('深层目录从阅读起点显示，End、Home 和横拖按实际方向露出标签 rtl=$rtl', (tester) async {
+      TreeItem file = _node(5);
+      for (var i = 4; i >= 0; i--) {
+        file = _node(i, children: [file]);
+      }
+      final focus = FocusNode();
+      final data = TreeController(items: [file], focusNode: focus)..expandAll();
+      addTearDown(focus.dispose);
+      addTearDown(data.dispose);
+      await tester.pumpWidget(
+        _host(
+          Directionality(
+            textDirection: rtl ? .rtl : .ltr,
+            child: Tree(
+              controller: data,
+              builder: (context, node) => SizedBox(key: ValueKey('label${node.value}'), width: 80, height: 24),
+              style: const TreeStyle(indent: 96, row: Style(textOverflow: .ellipsis)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tree = find.byType(Tree);
+      final viewport = tester.getRect(tree);
+      final h = data.horizontalController;
+      final sign = rtl ? 1.0 : -1.0;
+      void checkVisible(int key) {
+        final label = tester.getRect(find.byKey(ValueKey('label$key'), skipOffstage: false));
+        expect(label.left, greaterThanOrEqualTo(viewport.left - .01));
+        expect(label.right, lessThanOrEqualTo(viewport.right + .01));
+      }
+
+      expect(h.position.maxScrollExtent, greaterThan(240));
+      checkVisible(0);
+      await tester.drag(tree, Offset(sign * 90, 0));
+      await tester.pumpAndSettle();
+      expect(h.offset, greaterThan(0));
+      h.jumpTo(0);
+      focus.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pumpAndSettle();
+      expect(data.selectedKey, 5);
+      checkVisible(5);
+
+      final fileOffset = h.offset;
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pumpAndSettle();
+      expect(data.selectedKey, 0);
+      expect(h.offset, lessThan(fileOffset));
+      checkVisible(0);
+      // 空尺寸盒只提供几何，命中由整行接收；先清空选择，防止断言沿用 Home 的结果。
+      data.selectedKey = null;
+      await tester.pump();
+      await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('label0'))));
+      await tester.pump(kDoubleTapTimeout);
+      expect(data.selectedKey, 0);
+      h.jumpTo(fileOffset);
+      data.verticalController.jumpTo(data.verticalController.position.maxScrollExtent);
+      await tester.pump();
+      await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('label5'))));
+      await tester.pump();
+      expect(data.selectedKey, 5);
+    });
+  }
 
   testWidgets('横向和纵向拖动各自滚动，滚轮共用同一视口', (tester) async {
     final controller = TreeController(items: List.generate(100, (i) => _node(i, width: 700)));
@@ -563,6 +674,46 @@ void main() {
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
+  testWidgets('截断预留受窗口约束，改变尺寸或还原样式后不会残留深层宽度', (tester) async {
+    final data = TreeController(
+      items: [
+        _node('dir', children: [_node('file', width: 480)]),
+      ],
+    )..expandAll();
+    addTearDown(data.dispose);
+    const style = TreeStyle(indent: 240, row: Style(textOverflow: .ellipsis));
+    Future<void> resize(double width, double reserve, double extent) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: TestFrame(
+            child: TestBox(
+              width: width,
+              height: 96,
+              child: Tree(
+                controller: data,
+                style: style.copyWith(labelReserve: reserve),
+                builder: _content,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(data.horizontalController.position.maxScrollExtent, extent);
+      expect(data.horizontalController.offset, lessThanOrEqualTo(extent));
+    }
+
+    // 叶子前缀固定 240 + 8 + 12 + 24。窄窗限半宽，宽窗不必滚动。
+    await resize(300, 160, 134);
+    data.horizontalController.jumpTo(134);
+    await resize(200, 160, 184);
+    await resize(200, 48, 132);
+    await resize(480, 160, 0);
+    await resize(300, 160, 134);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('行样式声明省略时标签截断在视口内，前缀放不下才产生横向范围', (tester) async {
     final controller = TreeController(
       items: [
@@ -570,7 +721,7 @@ void main() {
         _node(
           'a',
           children: [
-            _node('b', children: [_node('c')]),
+            _node('b', children: [_node('c', width: 80)]),
           ],
         ),
       ],
@@ -593,6 +744,7 @@ void main() {
     expect(tester.getRect(label).right, lessThanOrEqualTo(viewport.right - 12 + 0.01));
     expect(tester.getRect(label).width, greaterThan(150));
 
+    // 用固定的 80 宽内容消除系统字体和 Ahem 的字宽差异。
     // 第三层前缀为 8 + 12 + 2 × 100 + 24，再保留 48 的标签，超出 240 的部分可以横向滚动露出。
     controller.expandAll();
     await tester.pumpWidget(tree(100));
@@ -750,4 +902,161 @@ void main() {
     expect(controller.horizontalController.offset, 0);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
+
+  testWidgets('整树投影复用时只重建新旧选中行，回调读到更新后的状态', (tester) async {
+    final calls = <Object?>[];
+    final builds = <Object>[];
+    final controller = TreeController(
+      items: List.generate(
+        5000,
+        (i) => _node(
+          i,
+          builder: (_) {
+            builds.add(i);
+            return const SizedBox.square(dimension: 20);
+          },
+        ),
+      ),
+    );
+    addTearDown(controller.dispose);
+    await _pump(tester, controller, event: TreeEvent(onSelected: (_) => calls.add(controller.selectedKey)));
+    final before = controller.visibleNodes;
+    builds.clear();
+    controller.selectedKey = 1;
+    await tester.pump();
+    expect(calls, isEmpty);
+    expect(builds, [1]);
+    builds.clear();
+    await tester.tap(_row(2));
+    await tester.pump();
+    expect(calls, [2]);
+    expect(builds, unorderedEquals([1, 2]));
+    expect(identical(before, controller.visibleNodes), isTrue);
+    builds.clear();
+    controller.selectedKey = 4999;
+    await tester.pump();
+    expect(builds, [2]);
+    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
+    await tester.pump();
+    expect(tester.widget<Div>(_row(4999)).semantics!.properties.selected, isTrue);
+  });
+
+  testWidgets('默认折线使用内联矢量，箭头即时响应且不选择；同层叶子和文件夹标题对齐', (tester) async {
+    final controller = TreeController(
+      items: const [
+        TreeItem(
+          value: 'folder',
+          label: 'Folder',
+          leading: IconData(0xe001),
+          children: [TreeItem(value: 'child', label: 'Child')],
+        ),
+        TreeItem(value: 'file', label: 'File'),
+      ],
+    );
+    addTearDown(controller.dispose);
+    final changes = <bool>[];
+    final tree = Tree(
+      controller: controller,
+      style: const TreeStyle(tree: Style(iconSize: 20)),
+      expandOnTap: true,
+      event: TreeEvent(onExpansionChanged: (_, open) => changes.add(open)),
+    );
+    for (final rtl in [false, true]) {
+      await tester.pumpWidget(_host(Directionality(textDirection: rtl ? .rtl : .ltr, child: tree)));
+      final arrow = find.byWidgetPredicate((w) => w is Icon && w.svgSource != null && w.matchTextDirection);
+      expect(arrow, findsOneWidget);
+      double edge(String label) {
+        final rect = tester.getRect(find.byWidgetPredicate((w) => w is Div && w.child == label));
+        return rtl ? rect.right : rect.left;
+      }
+
+      expect(edge('Folder'), closeTo(edge('File'), .01));
+      changes.clear();
+      await tester.tap(arrow);
+      expect(changes, [true]);
+      await tester.pump();
+      expect(_row('child'), findsOneWidget);
+      await tester.tap(arrow);
+      expect(changes, [true, false]);
+      await tester.pumpAndSettle();
+      expect(_row('child'), findsNothing);
+      expect(controller.selectedKey, isNull);
+    }
+  });
+
+  testWidgets('叶子固定占位不挂载额外 Div，切换方向和带外边距的展开样式仍与分支对齐', (tester) async {
+    final controller = TreeController(
+      items: [
+        _node('dir', children: [_node('child')]),
+        _node('file'),
+      ],
+    );
+    addTearDown(controller.dispose);
+    for (final rtl in [false, true]) {
+      for (final custom in [false, true]) {
+        final style = TreeStyle(
+          expand: custom
+              ? const Style(width: 30, margin: EdgeInsetsDirectional.only(start: 2, end: 5))
+              : const Style(width: 37, height: 24),
+        );
+        await tester.pumpWidget(
+          _host(
+            Directionality(
+              textDirection: rtl ? .rtl : .ltr,
+              child: Tree(controller: controller, style: style),
+            ),
+          ),
+        );
+        for (final id in ['dir', 'file']) {
+          final row = tester.getRect(_row(id));
+          final label = tester.getRect(find.byWidgetPredicate((w) => w is Div && w.child == 'node $id'));
+          expect(rtl ? row.right - label.right : label.left - row.left, 8 + 37);
+        }
+        if (!custom) {
+          expect(
+            find.descendant(of: _row('file'), matching: find.byType(Div)),
+            findsOneWidget,
+            reason: '默认叶子内部只需要内容本身',
+          );
+        }
+      }
+    }
+  });
+
+  testWidgets('自定义节点操作保留独立读屏动作，默认文字由行语义读一次', (tester) async {
+    var calls = 0;
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final controller = TreeController(items: [_node('editor'), _node('plain')]);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Tree(
+          controller: controller,
+          builder: (_, node) => node.value == 'editor'
+              ? Div(
+                  key: const Key('action'),
+                  focusNode: focus,
+                  semantics: Semantics(container: true, label: '编辑文件', button: true, onTap: () => calls++),
+                  style: const Style(width: 48, height: 24),
+                )
+              : null,
+        ),
+      ),
+    );
+    final semantics = tester.getSemantics(find.byKey(const Key('action')));
+    expect(semantics.getSemanticsData().label, '编辑文件');
+    semantics.owner!.performAction(semantics.id, SemanticsAction.tap);
+    await tester.pump();
+    expect(calls, 1);
+    expect(controller.selectedKey, isNull);
+    expect(tester.getSemantics(_row('plain')).getSemanticsData().label, 'node plain');
+    expect(focus.canRequestFocus, isTrue);
+    controller.items = const [TreeItem(value: 'editor', label: 'Editor', disabled: true)];
+    await tester.pump();
+    final disabled = tester.getSemantics(find.byKey(const Key('action'))).getSemanticsData();
+    expect(disabled.label, '编辑文件');
+    expect(disabled.hasAction(SemanticsAction.tap), isFalse);
+    expect(focus.canRequestFocus, isFalse);
+  });
 }

@@ -200,7 +200,7 @@ final class _DivFocus implements EventFocusTarget {
   }
 
   /// 回调调用 `preventDefault()` 或事件层认领了激活键时消费按键。
-  /// 其余按键交还 Flutter，保留默认的 Tab 和方向键遍历。
+  /// 输入法专用键交还平台；其他按键保留 Flutter 默认的 Tab 和方向键遍历。
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (!element.mounted || !identical(element._focus, this)) return KeyEventResult.ignored;
 
@@ -208,9 +208,7 @@ final class _DivFocus implements EventFocusTarget {
     if (previousResult != null && previousResult != KeyEventResult.ignored) return previousResult;
 
     if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
-    final keyCallback = _render.dispatchKeyEvent(event);
-    if (keyCallback?.defaultPrevented != true) return KeyEventResult.ignored;
-    return KeyEventResult.handled;
+    return _render.dispatchKeyEvent(event)?.keyResult ?? .ignored;
   }
 
   // --- 指针聚焦 ---------------------------------------------------------

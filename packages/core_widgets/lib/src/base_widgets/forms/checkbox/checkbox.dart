@@ -16,6 +16,10 @@ class const Checkbox({
   super.modelValue,
   super.onChanged,
 
+  /// 分组模式只向 onChanged 发出请求，勾选结果由分组通过 value 回传。
+  /// 不提前改本地值，避免同一帧内拒绝请求或连续改选时留下错误的标记。
+  final bool grouped = false,
+
   /// 禁止交互和聚焦，不改变选中状态。
   final bool disabled = false,
 
@@ -40,7 +44,19 @@ class const Checkbox({
 
 class _CheckboxState extends ToggleState<Checkbox> {
   @override
+  void didUpdateWidget(covariant Checkbox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 独立模式内的点击可能已改变本地值，此时两个 widget.value 仍然相同。
+    if (widget.grouped && !oldWidget.grouped) receiveValue(widget.value ?? false);
+  }
+
+  @override
   void toggle() {
+    if (widget.disabled) return;
+    if (widget.grouped) {
+      notifyChanged(widget.indeterminate || !value);
+      return;
+    }
     // 底层值已是 true 时仍需通知调用方解除半选。
     if (widget.indeterminate && value) {
       notifyChanged(true);

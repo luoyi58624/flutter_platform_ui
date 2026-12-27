@@ -28,6 +28,37 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('横移至最右侧后双轴内容收窄，轨道同步失效且偏移回正', (tester) async {
+    final x = ScrollController();
+    addTearDown(x.dispose);
+    final widths = <double>[];
+    final width = ValueNotifier(900.0);
+    addTearDown(width.dispose);
+    final view = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) {
+        if (n.metrics.axis == .horizontal) widths.add(n.metrics.maxScrollExtent);
+        return false;
+      },
+      child: TwoAxisScroll.sliver(
+        physics: const ClampingScrollPhysics(),
+        horizontalController: x,
+        scrollbar: visible,
+        widthListenable: width,
+        contentWidth: (_) => width.value,
+        slivers: const [SliverToBoxAdapter(child: SizedBox(height: 32))],
+      ),
+    );
+    await mount(tester, view);
+    x.jumpTo(x.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(widths.last, 660);
+    widths.clear();
+    width.value = 210;
+    await tester.pumpAndSettle();
+    expect(x.offset, 0);
+    expect(widths, contains(0.0));
+  });
+
   test('iOS 拖动时加宽，但不会小于自定义的常态厚度', () {
     expect(const IosScrollbar().activeThickness, 8);
     expect(const IosScrollbar(thickness: 10).activeThickness, 10);

@@ -2,8 +2,10 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart';
 
 import '../form/index.dart' show FormModelValueMixin;
+import 'radio.dart' show RadioTraversalPolicy;
 
 /// 绑定单选值，选项和布局由调用方组合。自定义选项通过 [RadioGroup.of] 读写分组值。
+/// 按 Tab 进入已选项或第一个可遍历项；方向键循环改选，空格沿用选项的激活行为。
 class const RadioGroup<T>({
   super.key,
   super.value,
@@ -17,9 +19,10 @@ class const RadioGroup<T>({
   required final Widget child,
 }) extends ModelValue<T?> {
   /// 查找最近的分组，组外返回 null。仅写入时可设 listen 为 false。
-  static RadioGroupScope? maybeOf(BuildContext context, {bool listen = true}) {
+  /// 选项传 [option] 仅订阅自己的选中、可用状态；不传时跟随整个分组。
+  static RadioGroupScope? maybeOf(BuildContext context, {bool listen = true, Object? option}) {
     final inherited = listen
-        ? context.dependOnInheritedWidgetOfExactType<_RadioGroupInherited>()
+        ? context.dependOnInheritedWidgetOfExactType<_RadioGroupInherited>(aspect: option)
         : context.getInheritedWidgetOfExactType<_RadioGroupInherited>();
     return inherited?.scope;
   }
@@ -38,9 +41,13 @@ class const RadioGroup<T>({
 class _RadioGroupState<T> extends State<RadioGroup<T>>
     with ModelValueMixin<RadioGroup<T>, T?>, FormModelValueMixin<RadioGroup<T>, T?> {
   late final _scope = RadioGroupScope<T>._(this);
+  final _traversal = RadioTraversalPolicy();
 
   @override
-  Widget build(BuildContext context) => _RadioGroupInherited(scope: _scope, child: widget.child);
+  Widget build(BuildContext context) => _RadioGroupInherited(
+    scope: _scope,
+    child: FocusTraversalGroup(policy: _traversal, child: widget.child),
+  );
 }
 
 /// 单选组的模型读写入口，自定义选项无需登记即可选择。
@@ -59,11 +66,22 @@ class RadioGroupScope<T> {
   set modelValue(T? value) => _state.setValue(!widget.required && value == modelValue ? null : value);
 }
 
-class _RadioGroupInherited extends InheritedWidget {
-  const _RadioGroupInherited({required this.scope, required super.child});
+/// 不从可变 scope 反读旧值；保存本帧快照才知道哪两个选项需要更新。
+class _RadioGroupInherited extends InheritedModel<Object> {
+  _RadioGroupInherited({required this.scope, required super.child})
+    : selected = scope.modelValue,
+      required = scope.widget.required;
 
   final RadioGroupScope scope;
+  final Object? selected;
+  final bool required;
 
   @override
   bool updateShouldNotify(_RadioGroupInherited oldWidget) => true;
+
+  @override
+  bool updateShouldNotifyDependent(_RadioGroupInherited oldWidget, Set<Object> dependencies) =>
+      required != oldWidget.required ||
+      (selected != oldWidget.selected &&
+          (dependencies.contains(selected) || dependencies.contains(oldWidget.selected)));
 }

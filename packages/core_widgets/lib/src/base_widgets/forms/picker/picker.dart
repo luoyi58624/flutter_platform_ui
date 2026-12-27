@@ -163,8 +163,23 @@ class PickerState<T extends Object> extends State<Picker<T>>
   @override
   List<T> get defaultValue => <T>[];
 
+  PickerResolution<T>? _snapshot;
+
   /// 当前有效路径；原始 value 可保留无效/禁用的外部值，解析不隐式触发回写。
-  PickerResolution<T> get resolved => widget.resolve(value);
+  /// 同一份输入只建立一次不可变快照，键盘、点击和渲染共用。
+  PickerResolution<T> get resolved => _snapshot ??= widget.resolve(value);
+
+  @override
+  void didChangeValue(List<T> previous) {
+    _snapshot = null;
+    super.didChangeValue(previous);
+  }
+
+  @override
+  void didUpdateWidget(covariant Picker<T> oldWidget) {
+    _snapshot = null;
+    super.didUpdateWidget(oldWidget);
+  }
 
   /// 聚焦指定可用列。每列只有一个键盘遍历入口，不因虚拟行回收而丢失焦点。
   void focusColumn(int column) {
@@ -183,10 +198,10 @@ class PickerState<T extends Object> extends State<Picker<T>>
       if (!listEquals(value, current.selected)) setValue(current.selected);
       return;
     }
-    final requested = widget.columns != null
-        ? (List<T>.of(current.selected)..[column] = next)
-        : <T>[...current.selected.take(column), next];
-    final selected = widget.resolve(requested).selected;
+    // 独立列的其他候选和选择不变，无需再解析整套模型。
+    final selected = widget.columns != null
+        ? List<T>.unmodifiable(List<T>.of(current.selected)..[column] = next)
+        : widget.resolve(<T>[...current.selected.take(column), next]).selected;
     if (!listEquals(value, selected)) setValue(selected);
   }
 
@@ -248,7 +263,7 @@ class PickerState<T extends Object> extends State<Picker<T>>
                 picker: widget,
                 column: index,
                 options: options,
-                selected: index < data.selected.length ? data.selected[index] : null,
+                path: data.selected,
                 enabled: !widget.disabled && !widget.readOnly && index < data.selected.length,
                 focusNode: _focus.putIfAbsent(index, () => FocusNode(debugLabel: 'Picker column $index')),
                 extent: extent,

@@ -47,7 +47,7 @@ class const InputNumber({
   /// 允许的最大值。
   final num? max,
 
-  /// 小数位数，范围为 0 到 20。用于显示格式化与数值规整。
+  /// 小数位数，范围为 0 到 20。显示与提交按十进制舍入，中点远离零。
   final int? precision,
 }) extends _InputBase<num?> {
   this
@@ -130,6 +130,15 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
   ];
 
   @override
+  String? get _draftError {
+    final raw = text;
+    if (raw.isEmpty || _numberPattern.hasMatch(raw) && _parse(raw) != null) return null;
+    // 输入法候选尚未通过 formatter，不能把科学计数法等 num.tryParse 接受的文本当作合法编辑。
+    final rules = formState?.widget.rules?[formProp];
+    return rules?.whereType<RequiredFormRule>().firstOrNull?.message ?? '请输入有效数字';
+  }
+
+  @override
   void finishEditingOnBlur() {
     _settlingOnBlur = true;
     try {
@@ -140,7 +149,7 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
         final settled = _settle(parsed);
         if (settled != value) setValue(settled);
       }
-      _syncContent();
+      _restoreNumber();
     } finally {
       _settlingOnBlur = false;
     }
@@ -165,8 +174,15 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
     final next = _stepValue(steps);
     if (next != null) setValue(next);
     // 数值已在边界时也可结束「1.」之类的中间态。
-    _syncContent();
+    _restoreNumber();
     if (selectText) selectAll();
+  }
+
+  /// 恢复原数不一定触发值变更（例如 Tab 离开单独的负号），也要撤掉残稿错误。
+  void _restoreNumber() {
+    final retry = formError != null && _draftError != null;
+    _syncContent();
+    if (retry) formState!.recheckError(formProp!);
   }
 
   num? _stepValue(int steps) {
@@ -186,7 +202,7 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
     final step = widget.step;
     final precision = _precision;
     if (widget.stepStrictly) next = _nearestStep(next, step);
-    if (precision != null) next = num.parse(next.toStringAsFixed(precision));
+    if (precision != null) next = _round(next, precision);
     if (widget.min != null && next < widget.min!) next = widget.min!;
     if (widget.max != null && next > widget.max!) next = widget.max!;
     return next;
@@ -222,8 +238,31 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
     return math.max(0, fraction - exponent);
   }
 
-  static num _round(num value, int digits) =>
-      value is int || digits > 20 ? value : num.parse(value.toStringAsFixed(digits));
+  static num _round(num value, int digits) => value is int || digits > 20 ? value : num.parse(_fixed(value, digits));
+
+  /// 以 num 的最短十进制表示为准。直接 toStringAsFixed 会把 1.005 显示成 1.00，
+  /// 精度较高时还会把 0.1 的二进制尾数当成用户输入。只有进位时才做大整数运算。
+  static String _fixed(num value, int precision) {
+    if (!value.isFinite) return value.toString();
+    final raw = value.toString();
+    final e = raw.indexOf('e');
+    final exponent = e < 0 ? 0 : int.parse(raw.substring(e + 1));
+    final mantissa = raw.substring(value.isNegative ? 1 : 0, e < 0 ? null : e);
+    final dot = mantissa.indexOf('.');
+    final digits = mantissa.replaceFirst('.', '');
+    final cut = (dot < 0 ? digits.length : dot) + exponent + precision;
+    var kept = cut <= 0 ? '0' : digits.padRight(cut, '0').substring(0, cut);
+    if (cut >= 0 && cut < digits.length && digits.codeUnitAt(cut) >= 0x35) {
+      kept = (BigInt.parse(kept) + BigInt.one).toString();
+    }
+    final sign = value.isNegative && kept.contains(_nonZero) ? '-' : '';
+    if (precision == 0) return '$sign$kept';
+    final padded = kept.padLeft(precision + 1, '0');
+    final point = padded.length - precision;
+    return '$sign${padded.substring(0, point)}.${padded.substring(point)}';
+  }
+
+  static final _nonZero = RegExp('[1-9]');
 
   // 规整格式时去掉整数值的「.0」。
   static final _trailingZero = RegExp(r'\.0$');
@@ -235,15 +274,20 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
 
   String _format(num value) {
     final precision = _precision;
-    if (precision != null) return value.toStringAsFixed(precision);
-    return value.toString().replaceFirst(_trailingZero, '');
+    if (precision != null) return _fixed(value, precision);
+    final raw = value.toString();
+    // 科学计数法不符合输入规则，会令用户无法在现有小数后继续键入。
+    if (raw.contains('e')) return _fixed(value, _decimals(value));
+    return raw.replaceFirst(_trailingZero, '');
   }
 
   /// 自定义按键优先。组字选词和带修饰键的选区操作不触发步进。
   @override
   KeyEventResult onKeyEvent(FocusNode node, KeyEvent event) {
     final result = super.onKeyEvent(node, event);
-    if (result != KeyEventResult.ignored || event is KeyUpEvent || !focused || isComposing) return result;
+    if (result != KeyEventResult.ignored || event is KeyUpEvent || !focused || isComposing || readOnly || disabled) {
+      return result;
+    }
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isShiftPressed || keyboard.isControlPressed || keyboard.isAltPressed || keyboard.isMetaPressed) {
       return KeyEventResult.ignored;

@@ -8,11 +8,11 @@
 | --- | --- |
 | TableController | 数据、列、选择 / 排序 / 展开等运行状态与全部命令，也承载表头、空态、合计等内容构建器 |
 | TableStyle | 外观与尺寸，包括表格高度、行高、网格线和各结构面的样式 |
-| Table | 把前两者画出来，只接收 `controller`、`style`、`event` 三个参数；`event` 是 TableEvent，接收用户交互 |
+| Table | 把前两者画出来；`event` 接收用户交互，上层可用 `icons`、`unsortedIcon`、`labels` 注入图标与读屏文案 |
 
 外部控制器长期持有，先卸载表格再 dispose。
 
-表格不依赖国际化服务，也不要求注册 delegate。内置控件保留固定的基础操作语义；列标题、自定义内容和空态文案均由调用方提供，空态通过 `emptyBuilder` 定义。文字排版沿用 Flutter 环境的语言与方向，不维护独立的语言状态。
+表格不依赖国际化服务，也不要求注册 delegate。复选框区分未选、混合和全选；展开控件提供展开状态，带排序的表头提供当前排序方向。列标题、自定义内容和空态文案均由调用方提供，空态通过 `emptyBuilder` 定义。在 RTL 下，各固定带内的显示顺序镜像，左、右固定仍指物理方位，不改写控制器中的列顺序。
 
 表格内部只有一个双轴视口：纵向只挂载视口内的行，行内横向只挂载视口内的列，左右固定列钉在视口两侧。数据量与列数不影响滚动开销。两条滚动条悬浮在数据区，不占布局空间。纵向滚动条位于数据区右侧，横向滚动条贴在数据区下沿、合计行上方。
 
@@ -92,7 +92,9 @@ Div(event: Event(onTap: (_) => controller.selectAll()), child: '全选');
 
 checkbox 列的 selectable、expanded 列的 expandable 控制每行是否允许操作。TableEvent 里都是用户交互事件；程序化操作后监听 controller 获取变化。onCurrentChanged、onRowDoubleTap、onRowSecondaryTap、onCellTap 分别接当前行、双击、右键和单元格事件。
 
-给 `controller.focusNode` 一个焦点节点后，表格进入键盘遍历：方向键、Home / End、翻页键按展示顺序移动当前行并把它滚进视口。
+给 `controller.focusNode` 一个焦点节点后，表格进入键盘遍历：方向键、Home / End、翻页键按展示顺序移动当前行并把它滚进视口。只在表格本身有主焦点时导航；编辑单元格中的光标移动和输入法操作不会顺带切换行。
+
+排序、筛选和固定行变更时，请为编辑行提供稳定的 `rowKey`，不要使用显示下标。仍存在且持有焦点的编辑行将随重排移动到可见区；不为整张表保留离屏编辑器。主动滚出视口或过滤掉这一行后，编辑器仍可回收。需要跨卸载保留的草稿由应用持有。
 
 ## 排序与远程数据
 
@@ -142,4 +144,4 @@ Table(controller: controller, style: const TableStyle(height: 320));
 
 ## 相关测试
 
-[排序、行高和选择](../../../../../../../test/src/base_widgets/data/table/table_test.dart)
+[排序、行高和选择](../../../../../test/src/base_widgets/data/table/table_test.dart) · [编辑行重排、焦点与输入法](../../../../../test/src/base_widgets/data/table_identity_test.dart)

@@ -1027,6 +1027,7 @@ class _TableViewport extends _LazyHost {
     required this.rowExtent,
     required this.givenExtents,
     required this.revision,
+    required this.bodyIndexOf,
     required this.fill,
     required this.builder,
   });
@@ -1055,6 +1056,9 @@ class _TableViewport extends _LazyHost {
 
   /// 数据行下标与数据的对应关系每变化一次递增，实测行高随之作废。
   final int revision;
+
+  /// 仅在行投影变化且焦点落在数据行内时调用。固定行和已过滤的行均返回负数。
+  final int Function(Object key, int oldSlot) bodyIndexOf;
 
   /// 高度有界时是否铺满；false 表示内容不足时按内容高度收缩。
   final bool fill;
@@ -1123,6 +1127,30 @@ class _RenderTableViewport extends _RenderLazyBox {
   bool _placeholder = false;
   bool _fill = false;
   int _revision = -1;
+  int _focusIndex = -1;
+
+  /// 从当前焦点沿祖先链定位本视口的直接子项，不给每个单元格增加焦点节点或监听。
+  ({Object key, int slot})? get focusedRow {
+    final context = FocusManager.instance.primaryFocus?.context;
+    if (_host == null || context is! Element || !context.mounted || context.depth <= _host!.depth) return null;
+    // 同帧卸下的编辑器仍可能是 primaryFocus，Element 要到帧末才 unmount。
+    // 渲染对象离树后已不属于可保留的行，不能再从停用的 Element 查询祖先。
+    if (context.renderObject?.attached != true) return null;
+    Element? child;
+    ({Object key, int slot})? row;
+    context.visitAncestorElements((ancestor) {
+      if (ancestor is _TableViewportElement) {
+        final key = child?.widget.key;
+        if (identical(ancestor, _host) && key is ValueKey<Object>) {
+          row = (key: key.value, slot: child!.slot! as int);
+        }
+        return false;
+      }
+      child = ancestor;
+      return true;
+    });
+    return row;
+  }
 
   void _apply(_TableViewport widget) {
     _topCount = widget.topCount;
@@ -1131,6 +1159,8 @@ class _RenderTableViewport extends _RenderLazyBox {
     _placeholder = widget.placeholder;
     _fill = widget.fill;
     if (_revision != widget.revision) {
+      final row = focusedRow;
+      _focusIndex = row == null ? -1 : widget.bodyIndexOf(row.key, row.slot);
       _revision = widget.revision;
       _extents.forget();
       _anchor = 0;
@@ -1205,16 +1235,16 @@ class _RenderTableViewport extends _RenderLazyBox {
     if (index < 0 || index >= _bodyCount || !hasSize) return false;
     if (!_bounded || !_vertical.hasPixels) return true;
     final position = _vertical as ScrollPosition;
-    final top = _extents.offsetOf(index);
-    final bottom = top + _extents.extentOf(index);
-    final pixels = position.pixels;
-    var target = top;
-    if (nearest && top >= pixels && bottom - top <= _bodyViewport) {
-      target = math.max(pixels, bottom - _bodyViewport);
-    }
-    target = target.clamp(position.minScrollExtent, position.maxScrollExtent);
-    if (target != pixels) position.jumpTo(target);
+    final target = _targetOffset(index, nearest).clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (target != position.pixels) position.jumpTo(target);
     return true;
+  }
+
+  double _targetOffset(int index, bool nearest) {
+    final top = _extents.offsetOf(index);
+    if (!nearest || top < _pixels) return top;
+    final height = _extents.extentOf(index);
+    return height > _bodyViewport ? top : math.max(_pixels, top + height - _bodyViewport);
   }
 
   @override
@@ -1259,14 +1289,19 @@ class _RenderTableViewport extends _RenderLazyBox {
     (bar.parentData! as _SlotData).offset = Offset(0, _topHeight);
   }
 
+  /// 筛选末页或收窄列时，第一次上报可能只把越界的偏移修正到新末端。
+  /// 范围本身不依赖偏移，补交一次即可完成活动更新并发出指标通知，不必重新测量行列。
+  static void _commitRange(ViewportOffset offset, double extent) {
+    if (!offset.applyContentDimensions(0, extent)) offset.applyContentDimensions(0, extent);
+  }
+
   /// 排好所有行线并向两个滚动位置上报范围，返回视口高度。
   double _layoutLines() {
     final grid = _grid;
     final width = _lineWidth;
     grid.resolve(width);
-    _horizontal
-      ..applyViewportDimension(width)
-      ..applyContentDimensions(0, grid.maxPan);
+    _horizontal.applyViewportDimension(width);
+    _commitRange(_horizontal, grid.maxPan);
 
     final extents = _extents;
     final bounded = _bounded = constraints.hasBoundedHeight;
@@ -1278,12 +1313,21 @@ class _RenderTableViewport extends _RenderLazyBox {
       for (var slot = _bottomStart; slot < _bottomStart + _bottomCount; slot++) slot,
       if (_placeholder) _bottomStart + _bottomCount,
     ];
-    var range = bounded ? (math.min(_range.$1, _bodyCount), math.min(_range.$2, _bodyCount)) : (0, _bodyCount);
+    // 在末页过滤时把整个旧窗口夹到新尾端，不能先挂载空集再把同一批行重建一遍。
+    var range = bounded ? _range : (0, _bodyCount);
+    if (range.$2 > _bodyCount) range = (math.max(0, _bodyCount - (range.$2 - range.$1)), _bodyCount);
+    final focused = bounded ? _focusIndex : -1;
+    _focusIndex = -1;
     var height = 0.0;
     var placeholderHeight = 0.0;
     for (var pass = 0; pass < 8; pass++) {
       syncSlots(
-        [...pinned, for (var index = range.$1; index < range.$2; index++) _topCount + index],
+        [
+          ...pinned,
+          for (var index = range.$1; index < range.$2; index++) _topCount + index,
+          // 排序可把正在组字的行移到几千行外。只临时保住这一行，待实测固定区后再定位。
+          if (focused >= 0 && (focused < range.$1 || focused >= range.$2)) _topCount + focused,
+        ],
         // 列几何或可见列变了的行线，在允许标脏后代的布局回调里统一标脏。
         pass == 0 ? grid.invalidateStaleLines : null,
       );
@@ -1317,11 +1361,15 @@ class _RenderTableViewport extends _RenderLazyBox {
       _bodyViewport = math.max(0, height - _topHeight - _bottomHeight);
       _vertical.applyViewportDimension(_bodyViewport);
       if (!bounded) {
-        _vertical.applyContentDimensions(0, 0);
+        _commitRange(_vertical, 0);
         break;
       }
       if (correction != 0) _vertical.correctBy(correction);
-      _vertical.applyContentDimensions(0, math.max(0, extents.total - _bodyViewport));
+      if (focused >= 0 && _bodyViewport > 0) {
+        final delta = _targetOffset(focused, true).clamp(0.0, math.max(0.0, extents.total - _bodyViewport)) - _pixels;
+        if (delta != 0) _vertical.correctBy(delta);
+      }
+      _commitRange(_vertical, math.max(0, extents.total - _bodyViewport));
       final pixels = _vertical.pixels;
       final next = extents.range(pixels, pixels + _bodyViewport);
       if (next == range && !changed) break;

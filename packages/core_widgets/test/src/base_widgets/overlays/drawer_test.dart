@@ -4,6 +4,7 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/el_test_app.dart';
@@ -55,6 +56,79 @@ void main() {
       await tester.pumpAndSettle();
       expect(await result, 42);
     }
+  });
+
+  testWidgets('状态栏按抽屉和遮罩的实际对比度选图标，表面变量不重复合成', (tester) async {
+    const clear = Color(0x00000000);
+    const white = Color(0xffffffff);
+    const darkPage = Color(0xff181818);
+    final issues = <String>[];
+    for (final (page, mask, fill, current, icons) in <(Color, Color, Color, Color?, Brightness)>[
+      (white, clear, const Color(0xff999999), null, .dark),
+      (white, clear, const Color(0xff757575), null, .light),
+      (white, clear, const Color(0xff767676), null, .dark),
+      (white, const Color(0x99000000), const Color(0x33000000), null, .light),
+      (darkPage, const Color(0xaafff8ee), const Color(0x44000000), null, .dark),
+      (darkPage, clear, clear, null, .light),
+      // 面板提供的是遮罩和底色已经合成的 #777777，再叠一次底色就会误选白图标。
+      (white, const Color(0x80000000), const Color(0x10000000), const Color(0xff777777), .dark),
+      // 明确声明的实际表面色优先于页面回退色。
+      (white, clear, clear, darkPage, .light),
+    ]) {
+      await tester.pumpWidget(
+        ElTestApp(
+          home: Div(
+            style: Style(bgColor: page, vars: {Tokens.currentBgColor: page}),
+            child: SizedBox.expand(key: origin),
+          ),
+        ),
+      );
+      final result = Drawer.show<void>(
+        origin.currentContext!,
+        modalColor: mask,
+        placement: .up,
+        style: Style(height: 300, bgColor: fill, vars: {Tokens.currentBgColor: ?current}),
+        child: panel,
+      );
+      await tester.pumpAndSettle();
+      final region = find.ancestor(of: sheet, matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>));
+      final overlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value;
+      final brightness = icons == .dark ? Brightness.light : Brightness.dark;
+      if (overlay.statusBarIconBrightness != icons || overlay.statusBarBrightness != brightness) {
+        issues.add('页面 $page，遮罩 $mask，底色 $fill，表面 $current：期望 $icons，实际 ${overlay.statusBarIconBrightness}');
+      }
+      expect(overlay.statusBarColor, clear);
+      Navigator.of(tester.element(sheet)).pop();
+      await tester.pumpAndSettle();
+      await result;
+    }
+    expect(issues, isEmpty);
+  }, variant: TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+
+  testWidgets('从局部 RTL 区域打开时，抽屉内容从右排起而物理左侧停靠与关闭方向不变', (tester) async {
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Directionality(
+          textDirection: .rtl,
+          child: SizedBox.expand(key: origin),
+        ),
+      ),
+    );
+    const first = SizedBox(width: 32, height: 32);
+    final result = Drawer.show<void>(
+      origin.currentContext!,
+      placement: .left,
+      style: const Style(width: 220),
+      child: const Row(children: [first]),
+    );
+    await tester.pumpAndSettle();
+    final item = find.byWidget(first);
+    expect(Directionality.of(tester.element(item)), TextDirection.rtl);
+    expect(tester.getTopRight(item).dx, 220);
+    await tester.dragFrom(tester.getCenter(item), const Offset(-170, 0));
+    await tester.pumpAndSettle();
+    expect(item, findsNothing);
+    await result;
   });
 
   testWidgets('四边按物理方向停靠，取消拖动回弹，向外拖过半程关闭', (tester) async {

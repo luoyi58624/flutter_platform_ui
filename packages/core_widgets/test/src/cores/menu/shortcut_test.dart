@@ -25,6 +25,53 @@ void main() {
     return tester.renderObject<RenderDiv>(label).committedResolvedStyle;
   }
 
+  for (final desktop in [true, false]) {
+    testWidgets('助记键只在持焦层生效，分支使用同一激活入口，禁用项占位，显式快捷键优先 desktop=$desktop', (tester) async {
+      final events = <String>[];
+      await tester.pumpWidget(
+        host(
+          Menu(
+            desktop: desktop,
+            onClose: () => events.add('关闭'),
+            accessKey: (item) => (item.title as String)[0],
+            items: [
+              const MenuItem.group(title: 'A 不可选'),
+              const MenuItem.divider(),
+              MenuItem(
+                title: 'A 分支',
+                children: [
+                  MenuItem(title: 'T 可用', onPressed: () => events.add('子菜单')),
+                  MenuItem(title: 'D 禁用', disabled: true, onPressed: () => events.add('不可用')),
+                  MenuItem(title: 'd 重复', onPressed: () => events.add('不可越过禁用项')),
+                ],
+              ),
+              MenuItem(title: 'Z 父层', onPressed: () => events.add('父菜单')),
+              MenuItem(title: 't 父层同名', onPressed: () => events.add('同名')),
+              MenuItem(title: 'B 冲突', onPressed: () => events.add('冲突')),
+              MenuItem(title: 'S 显式快捷键', shortcut: const Shortcut(.keyB), onPressed: () => events.add('快捷键')),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await chord(tester, .controlLeft, .keyZ);
+      await tester.sendKeyEvent(.keyB);
+      await tester.pumpAndSettle();
+      expect(events, ['快捷键', '关闭']);
+      events.clear();
+      await tester.sendKeyEvent(.keyA);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(.keyD);
+      await tester.sendKeyEvent(.keyZ);
+      expect(events, isEmpty);
+      await tester.sendKeyDownEvent(.keyT);
+      await tester.sendKeyRepeatEvent(.keyT);
+      await tester.sendKeyUpEvent(.keyT);
+      await tester.pumpAndSettle();
+      expect(events, ['子菜单', '关闭']);
+    });
+  }
+
   testWidgets('快捷键只弱化深色行文字，焦点移动时跟随高亮标题色', (tester) async {
     await tester.pumpWidget(
       host(

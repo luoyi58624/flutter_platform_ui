@@ -59,61 +59,66 @@ class TimePicker extends PickerField<Duration> {
   final int hourStep, minuteStep, secondStep;
   final bool showSeconds;
 
-  int get _lower => ((min?.inMicroseconds ?? 0) + Duration.microsecondsPerSecond - 1) ~/ Duration.microsecondsPerSecond;
-  int get _upper => (max?.inMicroseconds ?? (Duration.microsecondsPerDay - 1)) ~/ Duration.microsecondsPerSecond;
+  // 每个合法的小时包含相同数量的分钟刻度，每个合法的分钟包含相同数量的秒刻度。
+  // 因此全天的候选按「时 → 分 → 秒」连续编号，min/max 只截去编号区间的两端。
+  int get _perMinute => showSeconds ? 59 ~/ secondStep + 1 : 1;
+  int get _perHour => (59 ~/ minuteStep + 1) * _perMinute;
+  int get _count => (23 ~/ hourStep + 1) * _perHour;
+  late final int _first = min == null ? 0 : _lowerBound(min!.inMicroseconds);
+  late final int _last = max == null ? _count - 1 : _lowerBound(max!.inMicroseconds + 1) - 1;
 
-  /// 直接计算某小时/分钟下可用秒刻度的首尾，不枚举全天 86400 个候选。
-  ({int first, int last})? _seconds(int hour, int minute) {
-    final prefix = hour * 3600 + minute * 60;
-    final lower = math.max(0, _lower - prefix);
-    final upper = math.min(59, _upper - prefix);
-    if (!showSeconds) return lower <= 0 && upper >= 0 ? (first: 0, last: 0) : null;
-    final first = (lower + secondStep - 1) ~/ secondStep * secondStep;
-    return first <= upper ? (first: first, last: upper ~/ secondStep * secondStep) : null;
+  int _micros(int index) {
+    final hour = index ~/ _perHour * hourStep;
+    final minute = index % _perHour ~/ _perMinute * minuteStep;
+    final second = index % _perMinute * secondStep;
+    return (hour * 3600 + minute * 60 + second) * Duration.microsecondsPerSecond;
   }
 
-  List<int> _minutes(int hour) => [
-    for (var n = 0; n < 60; n += minuteStep)
-      if (_seconds(hour, n) != null) n,
-  ];
+  /// 第一个不早于目标时间的全天刻度。最多查 17 次，步长不整除 60 时也能正确跨分钟。
+  int _lowerBound(int micros) {
+    var low = 0;
+    var high = _count;
+    while (low < high) {
+      final middle = (low + high) ~/ 2;
+      if (_micros(middle) < micros) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    return low;
+  }
+
+  int? _nearest(Duration? requested) {
+    if (_first > _last) return null;
+    if (requested == null) return _first;
+    final micros = requested.inMicroseconds;
+    final after = _lowerBound(micros);
+    if (after <= _first) return _first;
+    if (after > _last) return _last;
+    return micros - _micros(after - 1) <= _micros(after) - micros ? after - 1 : after;
+  }
 
   /// 返回当前前缀下每列的合法值与选中值；空范围不制造无效的默认时间。
   TimePickerResolution? resolveParts(Duration? requested) {
-    final minuteColumns = <int, List<int>>{};
-    for (var hour = 0; hour < 24; hour += hourStep) {
-      final minutes = _minutes(hour);
-      if (minutes.isNotEmpty) minuteColumns[hour] = minutes;
+    final index = _nearest(requested);
+    if (index == null) return null;
+
+    // 只枚举实际可选的时、分、秒列，不为其他 23 个小时重复建立分钟列表。
+    List<int> column(int start, int length, int stride, int step) {
+      final first = (math.max(_first, start) - start) ~/ stride;
+      final last = (math.min(_last, start + length - 1) - start) ~/ stride;
+      return [for (var i = first; i <= last; i++) i * step];
     }
-    if (minuteColumns.isEmpty) return null;
-    // 候选为整秒，但不能先截掉请求的亚秒部分，否则刚越过中点的请求会被舍向较早一侧。
-    const unit = Duration.microsecondsPerSecond;
-    final micros = (requested?.inMicroseconds ?? _lower * unit).clamp(_lower * unit, _upper * unit);
-    final step = secondStep * unit;
-    var best = 0;
-    var distance = Duration.microsecondsPerDay;
-    // 对每个合法的时分前缀，先算出最近的秒刻度；严格越过中点才进到下一格。
-    for (final entry in minuteColumns.entries) {
-      for (final minute in entry.value) {
-        final range = _seconds(entry.key, minute)!;
-        final prefix = entry.key * 3600 + minute * 60;
-        final offset = micros - prefix * unit;
-        final nearest = (offset + step ~/ 2 - 1) ~/ step * secondStep;
-        final candidate = prefix + nearest.clamp(range.first, range.last);
-        final gap = (candidate * unit - micros).abs();
-        if (gap < distance) {
-          best = candidate;
-          distance = gap;
-        }
-      }
-    }
-    final hour = best ~/ 3600;
-    final minute = best ~/ 60 % 60;
-    final second = best % 60;
-    final range = _seconds(hour, minute)!;
-    final candidates = [for (var n = range.first; n <= range.last; n += secondStep) n];
+
+    final time = Duration(microseconds: _micros(index));
     return TimePickerResolution(
-      columns: [minuteColumns.keys.toList(), minuteColumns[hour]!, if (showSeconds) candidates],
-      selected: [hour, minute, if (showSeconds) second],
+      columns: [
+        column(0, _count, _perHour, hourStep),
+        column(index - index % _perHour, _perHour, _perMinute, minuteStep),
+        if (showSeconds) column(index - index % _perMinute, _perMinute, 1, secondStep),
+      ],
+      selected: [time.inHours, time.inMinutes % 60, if (showSeconds) time.inSeconds % 60],
     );
   }
 
@@ -125,7 +130,11 @@ class TimePicker extends PickerField<Duration> {
   );
 
   @override
-  Duration? resolve(Duration? requested) => resolveParts(requested)?.duration;
+  Duration? resolve(Duration? requested) {
+    // 字段显示、禁用判断和拖动只需要时间，不构建任何选项列表。
+    final index = _nearest(requested);
+    return index == null ? null : Duration(microseconds: _micros(index));
+  }
 
   @override
   Object get pickerConfiguration => (min, max, hourStep, minuteStep, secondStep, showSeconds);

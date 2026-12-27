@@ -2,6 +2,7 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,6 +77,72 @@ void main() {
     expect(key.currentState!.isOpen, isFalse);
     expect(focus.hasPrimaryFocus, isTrue);
   });
+
+  testWidgets('自定义面板把焦点还给 Div 触发器后，仍由目标侧事件接收 Escape', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: PopupMenu(
+            popupKey: key,
+            builder: (_) => SizedBox(width: 100, height: 60),
+            child: Div(focusNode: focus, autofocus: true, child: target),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isFalse);
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(key.currentState!.isOpen, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isOpen, isFalse);
+  });
+
+  testWidgets('桌面指针展开父命令后 Escape 只退出一级，不越过内部菜单先关闭整组', (tester) async {
+    final changes = <bool>[];
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: PopupMenu(
+            onOpenChanged: changes.add,
+            menus: const [
+              MenuItem(
+                title: '查看',
+                children: [MenuItem(title: '列表')],
+              ),
+            ],
+            child: target,
+          ),
+        ),
+      ),
+    );
+    for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+      changes.clear();
+      await tester.tap(trigger, kind: kind);
+      await tester.pumpAndSettle();
+      await tester.tap(label('查看'), kind: kind);
+      await tester.pumpAndSettle();
+      expect(panel, findsNWidgets(2));
+      expect(label('列表'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(changes, [true]);
+      expect(label('查看'), findsOneWidget);
+      expect(label('列表'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(panel, findsNothing);
+      expect(changes, [true, false]);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('弹出菜单过渡只读取实例，显式清空后停用动画', (tester) async {
     Future<PopupTransition?> resolve({PopupTransition? transition}) async {

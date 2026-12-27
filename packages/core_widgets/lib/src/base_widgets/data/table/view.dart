@@ -2,16 +2,19 @@ part of 'table.dart';
 
 /// 底层表格：把 [controller] 的状态画成可双轴滚动的网格。
 ///
-/// 只有三个入口：[controller] 持有数据、列与全部运行状态，[style] 决定外观与尺寸，
-/// [event] 接收用户交互。行和列都只挂载视口内的部分，数据量与列数不影响滚动开销。
+/// [controller] 持有数据、列与全部运行状态，[style] 决定外观与尺寸，
+/// [event] 接收用户交互。内置标记和读屏文案由上层注入。
 class Table extends StatefulWidget {
   /// 创建表格。
   const Table({
     super.key,
     required this.controller,
     this.icons,
+    this.unsortedIcon,
+    this.labels,
     this.style = const TableStyle(),
     this.event = const TableEvent(),
+    this.immediateTap = false,
   });
 
   /// 数据、列配置、运行状态与命令 API。
@@ -23,8 +26,18 @@ class Table extends StatefulWidget {
   /// 表格内置动作的显示标记，不改变排序和选择行为。
   final ({Object check, Object remove, Object expand, Object ascending, Object descending})? icons;
 
+  /// 可排序但尚未排序的列提示；不传则保持仅显示当前排序方向。
+  final Object? unsortedIcon;
+
+  /// 内置控件的读屏文案；选择和展开动作后会附加从 1 开始的展示行号。
+  final ({String selectAll, String select, String details, String ascending, String descending})? labels;
+
   /// 用户交互事件；程序直接调用 controller 不触发这些回调。
   final TableEvent event;
+
+  /// 同时提供行单击和双击时，首击立即切换当前行并发出单击，第二击仅发出双击。
+  /// 默认保持单击与双击互斥。不影响表头、行内编辑器和复选框。
+  final bool immediateTap;
 
   @override
   State<Table> createState() => _TableViewState();
@@ -43,6 +56,7 @@ class _TableViewState extends State<Table> {
 
   // ── 列：显示顺序为左固定、中间、右固定 ──
   List<_TableColumnPlan>? _plansSource;
+  bool _rtlColumns = false;
   List<_TableColumnPlan> _plans = const [];
   int _leftCount = 0;
   int _rightCount = 0;
@@ -60,13 +74,23 @@ class _TableViewState extends State<Table> {
 
   static const _disabledControl = Style(opacity: .36, cursor: SystemMouseCursors.forbidden);
 
-  Style get _checkboxHitStyle => _checkboxStyle ??= Style(
-    width: widget.style.controlHitSize,
-    height: widget.style.controlHitSize,
-    alignment: .center,
-    userSelect: .none,
-    onDisabled: _disabledControl,
-  );
+  /// 操作层单独响应焦点和悬停，不改变勾选框边长或命中范围。
+  Style get _checkboxHitStyle => _checkboxStyle ??= () {
+    final size = widget.style.controlHitSize;
+    final accent = widget.style.selectionActive.bgColor;
+    return Style(
+      width: size,
+      height: size,
+      alignment: .center,
+      userSelect: .none,
+      cursor: SystemMouseCursors.click,
+      borderRadius: .circular(size / 2),
+      onHover: Style(bgColor: accent?.withValues(alpha: .08)),
+      onTap: Style(bgColor: accent?.withValues(alpha: .16)),
+      onFocusVisible: Style(bgColor: accent?.withValues(alpha: .16)),
+      onDisabled: _disabledControl,
+    );
+  }();
 
   final Map<_TableColumnPlan, Style> _cellStyles = HashMap<_TableColumnPlan, Style>.identity();
   final Map<_TableColumnPlan, Style> _headerCellStyles = HashMap<_TableColumnPlan, Style>.identity();
@@ -175,6 +199,16 @@ class _TableViewState extends State<Table> {
           rowExtent: rowHeight,
           givenExtents: _givenExtents(rows.pinned.length),
           revision: controller._rowsRevision,
+          bodyIndexOf: (key, oldSlot) {
+            // 单元格提交经常只替换了一行的内容。位置未变时不为一次回写创建整表索引。
+            final index = oldSlot - headerLines;
+            if (index >= 0 &&
+                index < controller.data.length &&
+                controller.rowKeyOf(controller._displayRowAt(index)) == key) {
+              return index - rows.pinned.length;
+            }
+            return controller._displayIndexOf(key) - rows.pinned.length;
+          },
           fill: style.height != null,
           builder: (_, slot) {
             if (slot < headerLines) {
@@ -194,6 +228,7 @@ class _TableViewState extends State<Table> {
   Div _root(TableStyle style, Widget? child) {
     final focusNode = _controller.focusNode;
     var root = style.border ? style.table.merge(style.frame) : style.table;
+    root = root.copyWith(direction: root.direction ?? Directionality.maybeOf(context));
     if (style.height != null) root = root.merge(Style(height: style.height));
     return Div(
       focusNode: focusNode,
@@ -211,19 +246,23 @@ class _TableViewState extends State<Table> {
   /// 把可见叶子列排成显示顺序，并算出多级表头每一层的分组单元格。
   void _resolveColumns() {
     final source = _controller._visibleColumnPlans;
-    if (identical(_plansSource, source)) return;
+    final rtl = (widget.style.table.direction ?? Directionality.maybeOf(context)) == .rtl;
+    if (identical(_plansSource, source) && rtl == _rtlColumns) return;
     _plansSource = source;
+    _rtlColumns = rtl;
+    // 视口坐标从物理左侧起算；仅镜像每个固定带内部的显示顺序，不修改列键和持久化顺序。
+    final ordered = rtl ? source.reversed : source;
     final left = [
-      for (final plan in source)
+      for (final plan in ordered)
         if (plan.column.fixed == TableColumnFixed.left) plan,
     ];
     final right = [
-      for (final plan in source)
+      for (final plan in ordered)
         if (plan.column.fixed == TableColumnFixed.right) plan,
     ];
     _plans = [
       ...left,
-      for (final plan in source)
+      for (final plan in ordered)
         if (plan.column.fixed == null) plan,
       ...right,
     ];
@@ -329,9 +368,11 @@ class _TableViewState extends State<Table> {
         final style = widget.style;
         final align = header ? plan.headerAlign : plan.align;
         final singleLine = header || plan.column.showOverflow == true;
+        // 48px 固定控件列本身已经包含留白，不能再用文本列的 padding 挤窄热区。
+        final control = plan.type == TableColumnType.checkbox || plan.type == TableColumnType.expanded;
         final base = Style(
           userSelect: header && plan.column.sort ? .none : null,
-          padding: style.cellPadding,
+          padding: control ? EdgeInsets.zero : style.cellPadding,
           alignment: _alignmentOf(align),
           textAlign: align,
           minHeight: !header && style.autoRowHeight ? style.rowHeight : null,
@@ -341,10 +382,12 @@ class _TableViewState extends State<Table> {
         return header ? base.merge(plan.column.headerStyle) : base;
       }();
 
-  static Alignment _alignmentOf(TextAlign? align) => switch (align) {
-    TextAlign.center => .center,
-    TextAlign.right || TextAlign.end => .centerRight,
-    _ => .centerLeft,
+  static AlignmentGeometry _alignmentOf(TextAlign? align) => switch (align) {
+    TextAlign.center => Alignment.center,
+    TextAlign.left => Alignment.centerLeft,
+    TextAlign.right => Alignment.centerRight,
+    TextAlign.end => AlignmentDirectional.centerEnd,
+    _ => AlignmentDirectional.centerStart,
   };
 
   /// 解析序号列的文字环境。
@@ -452,9 +495,8 @@ class _TableViewState extends State<Table> {
     if (plan.type != TableColumnType.checkbox) return column.title;
     final state = controller.selectionState(where: column.selectable);
     return _tableCheckbox(
-      context,
       style,
-      hitStyle: _checkboxHitStyle,
+      label: widget.labels?.selectAll,
       checked: state == TableSelectionState.all,
       indeterminate: state == TableSelectionState.partial,
       disabled: !controller.hasSelectableRows(where: column.selectable),
@@ -477,6 +519,13 @@ class _TableViewState extends State<Table> {
     final reorderEvent = topLevel >= 0 ? _reorderEvent(plan) : null;
     final child = content ?? const Div(style: Style(width: 0, height: 0));
     var cellStyle = _cellStyle(plan, header: true);
+    if (column.sort) {
+      final tint = style.sortActive.iconColor ?? style.sortActive.color;
+      cellStyle = cellStyle.copyWith(
+        onHover: cellStyle.onHover ?? Style(bgColor: tint?.withValues(alpha: .06)),
+        onFocusVisible: cellStyle.onFocusVisible ?? Style(bgColor: tint?.withValues(alpha: .12)),
+      );
+    }
     if (topLevel >= 0 && _reorder?.sourceTopLevel == topLevel) cellStyle = style.draggingHeaderCell.merge(cellStyle);
 
     void toggleSort() => _toggleSort(plan);
@@ -488,10 +537,16 @@ class _TableViewState extends State<Table> {
               container: true,
               mergeDescendants: true,
               button: true,
+              header: true,
               enabled: true,
+              value: switch (ascending) {
+                true => widget.labels?.ascending,
+                false => widget.labels?.descending,
+                null => null,
+              },
               onTap: toggleSort,
             ),
-            child: sorted ? _sortedContent(style, child, plan.headerAlign, ascending!) : child,
+            child: _sortableContent(style, child, plan.headerAlign, ascending),
           )
         : Div(style: cellStyle, event: reorderEvent, child: child);
     final builder = controller.headerCellBuilder;
@@ -527,31 +582,6 @@ class _TableViewState extends State<Table> {
       );
     }
     return KeyedSubtree(key: ValueKey<Object>(plan.key), child: cell);
-  }
-
-  /// 已排序的表头：方向指示固定在左侧，内容按列对齐并为指示让出位置。
-  Widget _sortedContent(TableStyle style, Object? content, TextAlign? align, bool ascending) {
-    final sortWidth = style.sort.width;
-    final inset = (sortWidth is num ? sortWidth.toDouble() : 20.0) + 6;
-    final leftAligned = align != TextAlign.center && align != TextAlign.right && align != TextAlign.end;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Div(
-          style: Style(
-            alignment: _alignmentOf(align),
-            padding: leftAligned ? .only(left: inset) : null,
-          ),
-          child: content is Widget ? content : Div(child: content),
-        ),
-        Positioned(
-          left: 0,
-          top: 0,
-          bottom: 0,
-          child: _tableSortIndicator(context, style.sort.merge(style.sortActive), ascending: ascending),
-        ),
-      ],
-    );
   }
 
   // ───────────────────────────────── 数据行 ─────────────────────────────────
@@ -595,7 +625,12 @@ class _TableViewState extends State<Table> {
     final itemKey = ValueKey<Object>(key);
     final detailPlan = _detailPlan;
     final expanded = detailPlan != null && controller.isExpanded(row);
-    final rowDiv = Div(style: rowStyle, event: _rowEvent(rowContext), child: line);
+    final rowDiv = Div(
+      selected: controller._selectedRowKeys.contains(key),
+      style: rowStyle,
+      event: _rowEvent(rowContext),
+      child: line,
+    );
     // 保持行外壳不随详情开关变化，避免正文的编辑状态与焦点被重新挂载。
     // 展开详情与行等宽，行内横向滚动时它留在原位。
     return Column(
@@ -653,9 +688,8 @@ class _TableViewState extends State<Table> {
         return index is _TableIndexBuilder ? index(cell) : index;
       case TableColumnType.checkbox:
         return _tableCheckbox(
-          context,
           style,
-          hitStyle: _checkboxHitStyle,
+          label: widget.labels == null ? null : '${widget.labels!.select} ${cell.rowIndex + 1}',
           checked: controller.isSelected(cell.row),
           indeterminate: false,
           disabled: !controller.isSelectable(cell.row, column),
@@ -672,6 +706,7 @@ class _TableViewState extends State<Table> {
         return _tableExpandArrow(
           context,
           _expandStyle ??= const Style(userSelect: .none, onDisabled: _disabledControl).merge(style.expand),
+          label: widget.labels == null ? null : '${widget.labels!.details} ${cell.rowIndex + 1}',
           expanded: expanded,
           disabled: !(column.expandable?.call(cell.row) ?? true),
 
@@ -735,12 +770,16 @@ class _TableViewState extends State<Table> {
     final onDoubleTap = event.onRowDoubleTap;
     final onSecondaryTap = event.onRowSecondaryTap;
     if (!tap && onDoubleTap == null && onSecondaryTap == null) return null;
+    final immediate = widget.immediateTap && onDoubleTap != null;
     return Event(
+      config: immediate ? const EventConfig(ignoreDoubleTapDelay: true) : null,
       onTap: !tap
           ? null
           : (details) {
-              _selectCurrent(row.row);
-              event.onRowTap?.call(row);
+              if (!immediate || details.tapCount <= 1) {
+                _selectCurrent(row.row);
+                event.onRowTap?.call(row);
+              }
               details.stopPropagation();
             },
       // 双击与右键在派发回调前先把该行设为当前行，但不派发 onCurrentChanged。
@@ -769,6 +808,8 @@ class _TableViewState extends State<Table> {
 
   /// 方向键、Home / End、翻页键按展示顺序移动当前行，并把它滚进视口。
   void _handleKey(KeyEventDetails details) {
+    // 行内输入框的光标、组字和选择键属于编辑器；它们即使冒泡也不是行导航。
+    if (!details.hasPrimaryFocus) return;
     final key = details.logicalKey;
     final controller = _controller;
     final rows = controller._displayRows;
@@ -826,6 +867,8 @@ class _TableViewState extends State<Table> {
     if (rowKey == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || generation != _revealGeneration || _controller.currentRowKey != rowKey) return;
+      // 刷新可能同时移除了旧的当前行。修复高亮不能把仍在编辑的另一行滚出视口。
+      if (_grid.viewport?.focusedRow != null) return;
       unawaited(_scrollToRow(rowKey, nearest: true));
     });
   }

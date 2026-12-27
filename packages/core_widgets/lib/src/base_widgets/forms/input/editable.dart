@@ -47,13 +47,18 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
 
 /// 连接编辑草稿与模型值，输入法确认组字后才提交文本。
 abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState<W>
-    with ModelValueMixin<W, D>, FormModelValueMixin<W, D> {
+    with ModelValueMixin<W, D>, FormModelValueMixin<W, D>
+    implements FormEditor {
   // 最近提交或从模型接收的文本。取消组字后不能把舍入过的显示值写回模型。
   late String _reported;
   bool _textDirty = false;
   bool _flushScheduled = false;
   bool _syncingContent = false;
   bool _fromEdit = false;
+  Object? _binding;
+
+  /// 显式 value 是同一输入源的受控更新；更换通知器或表单字段则是另一份文档。
+  Object? get _source => formBound ? (formState!.resetIdentity, formProp!) : widget.modelValue;
 
   @protected
   @override
@@ -73,11 +78,53 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
   void initState() {
     super.initState();
     _reported = buffer.text;
+    _binding = _source;
   }
 
   @protected
   @override
   EditableDocument createDocument() => FlatDocument(_toContent(value));
+
+  /// 同值通知通常要保留「1.」和输入法候选，只有重置、换绑才强制恢复模型正文。
+  @protected
+  @override
+  void receiveValue(D next) {
+    final binding = _source;
+    if (_binding == binding) return super.receiveValue(next);
+    // 同值换绑也要切断旧选区、组字、异步粘贴与撤销，防止跨记录写回。
+    _binding = binding;
+    _syncingContent = true;
+    try {
+      super.receiveValue(next);
+      _textDirty = false;
+      _reported = _toContent(value);
+      replaceDocument(FlatDocument(_reported));
+      // 输入框和首次挂载时一致：光标在新值末尾，不继承旧记录的选择范围。
+      buffer.setSelection(TextSelection.collapsed(offset: _reported.length));
+    } finally {
+      _syncingContent = false;
+    }
+  }
+
+  /// 仅检查不能写回模型的中间态，业务规则仍由表单对已确认的值执行。
+  String? get _draftError => null;
+
+  @override
+  @internal
+  void focusFormError() {
+    if (!disabled && !readOnly) requestEditorFocus();
+  }
+
+  @override
+  @internal
+  String? prepareFormSubmit() {
+    if (!mounted || !hasCurrentFormValue || _binding != (formState!.resetIdentity, formProp!)) return null;
+    final error = _draftError;
+    if (error != null) return error;
+    buffer.finishImeComposition();
+    _flushText();
+    return null;
+  }
 
   @protected
   @override
@@ -111,6 +158,8 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
     _reported = content;
 
     final next = _toValue(content);
+    // “7 → - → 7” 最后一次没有值变化，但提交残稿时显示的错误仍应消失。
+    if (next == value && formError != null && _draftError == null) formState!.recheckError(formProp!);
     _fromEdit = true;
     try {
       setValue(next);
@@ -122,6 +171,7 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
   @protected
   @override
   void didChangeValue(D previous) {
+    if (_syncingContent) return;
     // 只跳过本次编辑的回写，保留「1.」等草稿。onChanged 内再次改值仍要同步。
     if (_fromEdit) {
       _fromEdit = false;
@@ -136,8 +186,8 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
     final next = _toContent(value);
     _syncingContent = true;
     try {
-      // 结束组字也会触发编辑通知，不要把被外部值覆盖的候选写回模型。
-      if (isComposing) buffer.finishImeComposition();
+      // 外部覆盖、清除和重置不是确认：先丢弃候选，撤销只能回到上一次真实输入。
+      if (isComposing) buffer.finishImeComposition(commit: false);
       _textDirty = false;
       final previous = buffer.text;
       if (previous != next) _replaceChanged(previous, next);

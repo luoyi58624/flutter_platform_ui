@@ -3,7 +3,12 @@ part of 'slider.dart';
 /// 只在指针会话内保留命中的端点和连续拖动值，数值的交换、吸附和提交由 SliderState 处理。
 extension _SliderInteraction on SliderState {
   Event _events(bool single) {
-    void dragStart(GestureDetails event) => _start(event, dragging: true);
+    void dragStart(GestureDetails event) {
+      _start(event, dragging: true);
+      // 越过阈值的这一帧只有 start，没有 update。绝对模式要立即追到指针位置；
+      // 相对模式仍以手势胜出的这一点为原点，不累加识别前的位移。
+      if (!widget.relativeDrag) _seek(event);
+    }
 
     return Event(
       onPointerDown: _down,

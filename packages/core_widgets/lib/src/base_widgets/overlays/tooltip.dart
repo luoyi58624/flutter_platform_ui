@@ -11,7 +11,7 @@ import 'popup_bubble.dart' show PopupBubble;
 class const Tooltip({
   super.key,
 
-  /// 提示文字或自定义内容。字符串也会作为目标的无障碍提示。
+  /// 提示文字或自定义内容。字符串也会作为目标的无障碍提示；超高时可在气泡内滚动。
   required final Object message,
 
   /// 覆盖气泡样式，例如内边距、最大宽度、圆角和背景色。
@@ -46,21 +46,54 @@ class const Tooltip({
     key: popupKey,
     triggers: triggers,
     hoverIntent: const .new(openDelay: Duration(milliseconds: 500)),
-    longPressIntent: const .new(showDuration: Duration(seconds: 3), haptics: true),
+    // 仅长按时没有悬停退出通道，鼠标移入不能取消计时。普通文字也不因按压而常驻。
+    longPressIntent: .new(
+      showDuration: const Duration(seconds: 3),
+      haptics: true,
+      keepOpenOnHover: triggers.contains(PopupTrigger.hover),
+      keepOpenOnPress: message is! String,
+    ),
     dismissOn: triggers.isEmpty ? const {} : const {.outsidePress, .escape},
     placement: placement,
+    anchorPolicy: _anchorPolicy(context),
     offset: placement.spacingOffset(spacing),
     transition: transition,
     popupBuilder: popupBuilder ?? _buildBubble,
-    builder: (_) => Div(child: message),
+    builder: _message,
     child: message is String ? flutter.Semantics(tooltip: message as String, child: child) : child,
   );
 
+  Style _panelStyle(BuildContext context) =>
+      (defaultTargetPlatform.isDesktop ? _desktop : _mobile(context)).merge(style);
+
+  /// 侧边至少留三个全角字，纵向至少能读一行。自定义内容和显式尺寸仍由调用方决定。
+  ({bool hideWhenClipped, double? sideWidthFloor, double? minPanelHeight}) _anchorPolicy(BuildContext context) {
+    double? sideWidth, minHeight;
+    if (message case final String text when popupBuilder == null) {
+      final panel = _panelStyle(context).resolveEnvironment(context);
+      final font = MediaQuery.textScalerOf(context).scale(panel.fontSize ?? 14);
+      if (panel.height == null) {
+        minHeight = (panel.padding?.vertical ?? 0) + (panel.lineHeight ?? 1.4) * font;
+      }
+      if (placement.side.isHorizontal && panel.width == null && panel.minWidth == null) {
+        sideWidth = (panel.padding?.horizontal ?? 0) + text.length.clamp(1, 3) * font;
+      }
+    }
+    return (hideWhenClipped: true, sideWidthFloor: sideWidth, minPanelHeight: minHeight);
+  }
+
+  /// 普通短文仍是原来的单一文本节点；超高时仅滚动正文，气泡、箭头和焦点不动。
+  Widget _message(BuildContext context) {
+    final text = Div(child: message);
+    if (message is! String || popupBuilder != null) return text;
+    if (!Popup.reachesHeightLimit(context) && style?.height == null && style?.maxHeight == null) return text;
+    return ExcludeFocus(child: Scroll.single(primary: false, child: text));
+  }
+
   /// 有箭头时由 PopupBubble 一次绘制整个轮廓，避免半透明底色叠加。
   Widget _buildBubble(BuildContext context, Widget child) {
-    final desktop = defaultTargetPlatform.isDesktop;
-    final panel = (desktop ? _desktop : _mobile(context)).merge(style);
-    final showArrow = arrow ?? !desktop;
+    final panel = _panelStyle(context);
+    final showArrow = arrow ?? !defaultTargetPlatform.isDesktop;
     if (!showArrow) return Div(style: panel, child: child);
 
     final resolved = panel.resolveEnvironment(context);

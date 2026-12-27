@@ -2,15 +2,15 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/foundation.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
-import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
 
 import '../../events/event.dart';
+import '../../foundation/viewport_bounds.dart';
 import '../../styles/menu.dart';
 import '../../styles/menu/platform.dart';
 import '../../styles/menu/shared.dart';
 import '../../styles/style/style.dart';
+import '../popup/popup.dart' show PassiveEscape;
 
 /// 构建移动端选区工具条的内容。用于定制选区工具条的按钮布局。
 ///
@@ -352,30 +352,12 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
   bool _expanded = false;
   bool get isOpen => _expanded && widget.enabled;
 
-  KeyEventResult _escape(KeyEvent event) {
-    if (!isOpen || !Shortcut.escape.matches(event)) {
-      return KeyEventResult.ignored;
-    }
-    hide();
-    return KeyEventResult.handled;
-  }
-
-  // 独立使用时可能没有焦点树，不为面板抢焦点。
-  bool _withoutFocus(KeyEvent event) =>
-      FocusManager.instance.primaryFocus == null && _escape(event) == KeyEventResult.handled;
-
-  void _unsubscribe() {
-    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
-    HardwareKeyboard.instance.removeHandler(_withoutFocus);
-  }
-
   void show() {
     if (_expanded || !widget.enabled) return;
     // 在退场中途重新打开时也从列表顶部开始。
     _menuKey = UniqueKey();
     setState(() => _expanded = true);
-    FocusManager.instance.addEarlyKeyEventHandler(_escape);
-    HardwareKeyboard.instance.addHandler(_withoutFocus);
+    PassiveEscape.add(this, hide);
     _portal.show();
     if (MediaQuery.maybeDisableAnimationsOf(context) == true) {
       _motion.value = 1;
@@ -386,7 +368,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
 
   void hide() {
     if (!_expanded) return;
-    _unsubscribe();
+    PassiveEscape.remove(this);
     setState(() => _expanded = false);
     if (MediaQuery.maybeDisableAnimationsOf(context) == true) {
       _motion.value = 0;
@@ -412,7 +394,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
 
   @override
   void dispose() {
-    if (_expanded) _unsubscribe();
+    if (_expanded) PassiveEscape.remove(this);
     _progress.dispose();
     _motion.dispose();
     super.dispose();
@@ -451,13 +433,12 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
   Widget _panel(BuildContext context) {
     final group = this.context.findAncestorWidgetOfExactType<TapRegion>()?.groupId;
     final overlay = Overlay.of(context, rootOverlay: true);
-    final media = MediaQuery.maybeOf(overlay.context) ?? const MediaQueryData();
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return LayoutBuilder(
       builder: (context, constraints) {
         final box = overlay.context.findRenderObject();
         final anchor = _anchor.currentContext?.findRenderObject();
-        final safe = PopupGeometry.viewport(constraints.biggest, media).deflate(8);
+        final safe = ViewportBounds.overlay(context, constraints.biggest, root: overlay).deflate(8);
         if (safe.isEmpty || box is! RenderBox || anchor is! RenderBox || !anchor.hasSize) return const Div();
 
         // 主栏的外壳不参加缩放。中途反向也沿用原始的三点中心和最终边界。

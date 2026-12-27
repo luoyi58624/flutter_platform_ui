@@ -77,6 +77,71 @@ void main() {
     expect(bubble, findsNothing);
   }, variant: const TargetPlatformVariant({TargetPlatform.android}));
 
+  testWidgets('纯文字提示仅启用长按时，鼠标掠入和轻触面板都不应永久取消倒计时', (tester) async {
+    final key = GlobalKey<PopupState>();
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: Tooltip(message: '复制', popupKey: key, triggers: {.longPress}, transition: null, child: target),
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    for (final hover in [true, false]) {
+      await tester.longPressAt(tester.getCenter(trigger));
+      await tester.pump();
+      final point = tester.getCenter(message);
+      if (hover) {
+        await mouse.moveTo(point);
+        await mouse.moveTo(Offset.zero);
+      } else {
+        await tester.tapAt(point);
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(key.currentState!.isOpen, isTrue);
+      await tester.pump(const Duration(seconds: 2));
+      expect(key.currentState!.isOpen, isFalse);
+    }
+  });
+
+  testWidgets('两侧不足时不压成单字列，指定宽度与自定义内容不跟随文字收窄', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(240, 360);
+    addTearDown(tester.view.reset);
+    const text = '文档已成功保存到桌面，请前往目标文件夹查看。';
+    Future<Rect> show({required double width, Style? style, Object message = text}) async {
+      final key = GlobalKey<PopupState>();
+      await tester.pumpWidget(
+        ElTestApp(
+          home: Center(
+            child: Tooltip(
+              popupKey: key,
+              placement: .right,
+              transition: null,
+              message: message,
+              style: style,
+              child: SizedBox(width: width, height: 40),
+            ),
+          ),
+        ),
+      );
+      key.currentState!.open();
+      await tester.pumpAndSettle();
+      return key.currentState!.geometry!.panelRect;
+    }
+
+    expect((await show(width: 40)).width, 84);
+    final above = await show(width: 200);
+    expect(above.width, 224);
+    expect(above.bottom, 152, reason: '两侧都不足时气泡改到目标上方，保留间距');
+    expect((await show(width: 40, style: Style(width: 180))).width, 180);
+    expect((await show(width: 40, message: SizedBox(width: 170, height: 24))).width, 180);
+    tester.view.physicalSize = Size(240, 96);
+    expect((await show(width: 40)).width, 224, reason: '侧边折行已超高时应恢复整屏宽度');
+  }, variant: TargetPlatformVariant.only(.windows));
+
   testWidgets('空触发集合只允许手动开闭，自定义外壳接收组件内容', (tester) async {
     final key = GlobalKey<PopupState>();
     const content = SizedBox.square(dimension: 32);
@@ -106,6 +171,7 @@ void main() {
       const Size.square(48),
     );
     await tester.tapAt(const Offset(10, 10));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 4));
     expect(find.byWidget(content), findsOneWidget);
     key.currentState!.toggle();

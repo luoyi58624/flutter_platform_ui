@@ -95,7 +95,8 @@ class _ProgressPainter extends CustomPainter {
         ? length * size.width
         : (length * size.width + view.fillEndOffset).clamp(0.0, size.width);
     if (width <= 0) return;
-    final rect = Rect.fromLTWH(start * size.width, 0, width, size.height);
+    final offset = start * size.width;
+    final rect = Rect.fromLTWH(view.reverse ? size.width - offset - width : offset, 0, width, size.height);
     _setFill(rect, color, fill ? view.fillGradient : null);
     canvas.drawRRect(_shape(rect), _paint);
     _paint.shader = null;
@@ -125,6 +126,7 @@ class _ProgressPainter extends CustomPainter {
       view.fillEndOffset != old.view.fillEndOffset ||
       view.fillGradient != old.view.fillGradient ||
       view.fillBorder != old.view.fillBorder ||
+      view.reverse != old.view.reverse ||
       view.motion != old.view.motion ||
       view.shape != old.view.shape ||
       view.strokeWidth != old.view.strokeWidth ||

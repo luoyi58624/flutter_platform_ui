@@ -9,12 +9,18 @@ typedef _Boundary = TextPosition Function(TextPosition position, bool forward);
 extension _Keyboard on EditableState {
   // 按键由焦点宿主的 Event 送达，不依赖焦点树的父子关系：外部传入的焦点节点可能挂在别处。
   // 只有真正消费的按键才阻止默认动作并停止冒泡，外层文档选区不会再响应同一次全选或复制。
-  void _handleKey(EventDetails e) {
-    final event = e.originalEvent;
-    if (event is KeyEvent && _dispatchKey(event) == KeyEventResult.handled) {
-      e
-        ..preventDefault()
-        ..stopPropagation();
+  void _handleKey(KeyEventDetails e) {
+    // 焦点在清除、密码等附属按钮上时，外框仍保持编辑态，但不能抢走按钮的回车或删除正文。
+    if (!_focusNode.hasPrimaryFocus) return;
+    switch (_dispatchKey(e.originalEvent)) {
+      case .ignored:
+        return;
+      case .skipRemainingHandlers:
+        e.deferToPlatform();
+      case .handled:
+        e
+          ..preventDefault()
+          ..stopPropagation();
     }
   }
 
@@ -22,9 +28,28 @@ extension _Keyboard on EditableState {
   KeyEventResult _dispatchKey(KeyEvent event) {
     final custom = onKeyEvent(_focusNode, event);
     if (custom != KeyEventResult.ignored) return custom;
-    // 组合输入期间按键归输入法，例如用方向键挑候选词。
-    if (event is KeyUpEvent || !_focused || _buffer.hasActiveImeComposition) return KeyEventResult.ignored;
+    if (!_focused) return .ignored;
     final key = event.logicalKey;
+    // ignored 会继续触发 WidgetsApp 的焦点遍历，handled 又会吃掉候选键。
+    // 导航、翻页、确认和取消留给平台；其余键仍沿用原来的快捷键与 Tab 行为。
+    if (_buffer.hasActiveImeComposition) {
+      return switch (key) {
+        LogicalKeyboardKey.arrowUp ||
+        LogicalKeyboardKey.arrowDown ||
+        LogicalKeyboardKey.arrowLeft ||
+        LogicalKeyboardKey.arrowRight ||
+        LogicalKeyboardKey.home ||
+        LogicalKeyboardKey.end ||
+        LogicalKeyboardKey.pageUp ||
+        LogicalKeyboardKey.pageDown ||
+        LogicalKeyboardKey.enter ||
+        LogicalKeyboardKey.numpadEnter ||
+        LogicalKeyboardKey.space ||
+        LogicalKeyboardKey.escape => .skipRemainingHandlers,
+        _ => .ignored,
+      };
+    }
+    if (event is KeyUpEvent) return .ignored;
     final keyboard = HardwareKeyboard.instance;
     final enter = key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter;
     if (enter && !keyboard.isControlPressed && !keyboard.isMetaPressed && !keyboard.isAltPressed) {
@@ -88,7 +113,7 @@ extension _Keyboard on EditableState {
       case LogicalKeyboardKey.backspace || LogicalKeyboardKey.delete:
         final forward = key == LogicalKeyboardKey.delete;
         if (plain && shift && forward && !apple) {
-          _copy(cut: true);
+          _clipboard(.cut);
         } else if (plain) {
           _delete(forward, _character);
         } else if (byWord) {
@@ -99,7 +124,7 @@ extension _Keyboard on EditableState {
           return false;
         }
       case LogicalKeyboardKey.insert when !apple && (command || plain && shift):
-        shift ? _paste() : _copy(cut: false);
+        _clipboard(shift ? .paste : .copy);
       default:
         return _runShortcut(event);
     }
@@ -113,11 +138,11 @@ extension _Keyboard on EditableState {
     if (Shortcut.selectAll.matches(event)) {
       if (_interactive) _buffer.selectAll();
     } else if (Shortcut.copy.matches(event)) {
-      _copy(cut: false);
+      _clipboard(.copy);
     } else if (Shortcut.cut.matches(event)) {
-      _copy(cut: true);
+      _clipboard(.cut);
     } else if (Shortcut.paste.matches(event) || const Shortcut(.keyV, primary: true, shift: true).matches(event)) {
-      _paste();
+      _clipboard(.paste);
     } else if (Shortcut.undo.matches(event)) {
       if (!readOnly) _buffer.undo();
     } else if (Shortcut.redo.matches(event) || _alternateRedo?.matches(event) == true) {

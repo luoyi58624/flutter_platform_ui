@@ -6,7 +6,7 @@ class _PickerColumn<T extends Object> extends StatefulWidget {
     required this.picker,
     required this.column,
     required this.options,
-    required this.selected,
+    required this.path,
     required this.enabled,
     required this.focusNode,
     required this.extent,
@@ -16,7 +16,19 @@ class _PickerColumn<T extends Object> extends StatefulWidget {
   final Picker<T> picker;
   final int column;
   final List<PickerOption<T>> options;
-  final T? selected;
+  final List<T> path;
+  T? get selected => column < path.length ? path[column] : null;
+
+  /// 同值选项可出现在不同分支。不能让旧的回调选中新路径中的同名项。
+  bool sameBranch(List<T> previous) {
+    if (picker.options == null || identical(previous, path)) return true;
+    if (previous.length < column) return false;
+    for (var i = 0; i < column; i++) {
+      if (previous[i] != path[i]) return false;
+    }
+    return true;
+  }
+
   final bool enabled;
   final FocusNode focusNode;
   final double extent;
@@ -27,7 +39,8 @@ class _PickerColumn<T extends Object> extends StatefulWidget {
 }
 
 class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
-  int get _index => widget.options.indexWhere((o) => o.value == widget.selected && !o.disabled);
+  int _findIndex() => widget.options.indexWhere((o) => o.value == widget.selected && !o.disabled);
+  late int _index = _findIndex();
   double get _offset =>
       math.max(
         0,
@@ -51,16 +64,20 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
           _scroll.jumpTo(_offset.clamp(0.0, p.maxScrollExtent));
         }
       }
-      setState(() {});
     });
   }
 
   @override
   void didUpdateWidget(_PickerColumn<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selected != widget.selected ||
+    // 快照重建不代表这一列换了选择；手动滚出视口后，其他列改值不应打断浏览。
+    final previous = _index;
+    _index = _findIndex();
+    if (previous != _index ||
+        oldWidget.selected != widget.selected ||
         oldWidget.extent != widget.extent ||
-        !identical(oldWidget.options, widget.options)) {
+        oldWidget.picker.visibleItemCount != widget.picker.visibleItemCount ||
+        !widget.sameBranch(oldWidget.path)) {
       _refresh();
     }
   }
@@ -75,6 +92,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
   Widget _buildOption(BuildContext context, int index, bool focusVisible) {
     final picker = widget.picker;
     final option = widget.options[index];
+    final path = widget.path;
     final selected = option.value == widget.selected;
     final disabled = !widget.enabled || option.disabled;
     final state = PickerOptionState(
@@ -87,18 +105,24 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
     );
     void choose({FocusReason reason = FocusReason.programmatic}) {
       // 退场和级联替换后的旧行不能再次聚焦或修改新列。
-      if (!mounted || !widget.enabled || !widget.options.any((o) => !o.disabled && o.value == option.value)) {
+      if (!mounted ||
+          !widget.enabled ||
+          !widget.sameBranch(path) ||
+          index >= widget.options.length ||
+          widget.options[index].disabled ||
+          widget.options[index].value != option.value) {
         return;
       }
       FocusUtil.requestFocus(widget.focusNode, reason: reason);
       widget.choose(option.value);
     }
 
+    final style = picker.buildOptionStyle(context, state);
     final row = Div(
       key: ValueKey((widget.column, option.value)),
       selected: selected,
       disabled: disabled,
-      style: picker.buildOptionStyle(context, state),
+      style: style,
       event: disabled ? null : Event(onTap: (_) => choose(reason: .pointer)),
       semantics: Semantics(
         container: true,
@@ -109,7 +133,17 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
         label: option.text,
         onTap: disabled ? null : choose,
       ),
-      child: ExcludeSemantics(child: Div(child: option.label ?? option.value)),
+      // 父行负责交互和配色；文本截断约束要直接落到承载文字的 Div。
+      child: ExcludeSemantics(
+        child: Div(
+          style: Style(
+            maxLines: style.maxLines,
+            textOverflow: style.textOverflow,
+            softWrap: style.maxLines == 1 ? false : style.softWrap,
+          ),
+          child: option.label ?? option.value,
+        ),
+      ),
     );
     return picker.decorateOption(context, state, row);
   }
@@ -129,8 +163,9 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
           event: Event(
             onKeyDown: widget.onKey,
             onKeyRepeat: widget.onKey,
-            onFocus: (_) => _refresh(),
-            onBlur: (_) => _refresh(),
+            onFocus: (event) {
+              if (event.focusReason != .pointer) _refresh();
+            },
           ),
           semantics: Semantics(container: true, explicitChildNodes: true),
           // 在列级 Div 下订阅一次，不让虚拟行各自监听全局输入模式。

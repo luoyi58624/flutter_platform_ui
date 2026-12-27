@@ -198,23 +198,31 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
   /// 选中全部正文。
   void selectAll() => setSelection(TextSelection(baseOffset: 0, extentOffset: length));
 
-  /// 结束当前输入法组合；取消时删除尚未确认的候选文字。
+  /// 结束当前输入法组合。取消时恢复组字前的文字和选区，包括被候选覆盖的原文。
   bool finishImeComposition({bool commit = true}) {
     if (!hasActiveImeComposition) return false;
     if (commit) {
       _endComposing(_selection);
     } else {
-      _replace(_composing.start, _composing.end, '', history: .merge);
+      final draft = _draft!;
+      _draft = null;
       _runOpen = false;
+      _replace(
+        draft.start,
+        draft.start + draft.inserted.length,
+        draft.removed,
+        selection: draft.before,
+        history: .skip,
+      );
     }
     return true;
   }
 
-  /// 是否可以撤销。
-  bool get canUndo => _undo.isNotEmpty;
+  /// 组字时先撤销本轮候选，不消耗已确认的历史。
+  bool get canUndo => hasActiveImeComposition || _undo.isNotEmpty;
 
-  /// 是否可以重做。
-  bool get canRedo => _redo.isNotEmpty;
+  /// 重做记录基于已确认的正文，预编辑期间暂不可用。
+  bool get canRedo => !hasActiveImeComposition && _redo.isNotEmpty;
 
   /// 结束连续输入的撤销分组，之后的输入另起一步。
   void closeHistoryRun() => _runOpen = false;
@@ -227,7 +235,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
 
   /// 撤销最近一次编辑。
   bool undo() {
-    _commitDraft();
+    if (hasActiveImeComposition) return finishImeComposition(commit: false);
     if (_undo.isEmpty) return false;
     final edit = _undo.removeLast();
     _redo.add(edit);
@@ -238,7 +246,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
 
   /// 重做最近一次撤销。
   bool redo() {
-    if (_redo.isEmpty) return false;
+    if (!canRedo) return false;
     final edit = _redo.removeLast();
     _undo.add(edit);
     _runOpen = false;
@@ -256,14 +264,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
 
   // 用户输入：组合期间原样交给输入法呈现，组合结束的那次修改再统一执行规则，
   // 否则 digitsOnly 一类过滤器会把拼音候选提前删掉。
-  void _input(
-    int start,
-    int end,
-    String text, {
-    TextSelection? selection,
-    TextRange composing = TextRange.empty,
-    TextEditingValue? before,
-  }) {
+  void _input(int start, int end, String text, {TextSelection? selection, TextRange composing = TextRange.empty}) {
     start = start.clamp(0, length);
     end = end.clamp(start, length);
     final raw = text;
@@ -274,6 +275,17 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     if (!active) {
       final limit = _maxLength;
       if (limit != null) {
+        // 平台可能只发候选最后一个字的差量。超长时把未受限的候选前后缀也纳入裁剪，
+        // 保留这次输入之外的原文；普通输入不读取额外片段。
+        final draft = _draft;
+        if (draft != null && length - (end - start) + text.length > limit) {
+          final low = math.min(start, draft.start);
+          final high = math.max(end, draft.start + draft.inserted.length);
+          if (low < start) text = _document.slice(low, start) + text;
+          if (high > end) text += _document.slice(end, high);
+          start = low;
+          end = high;
+        }
         final room = math.max(0, limit - (length - (end - start)));
         if (text.length > room) {
           // 不把代理对截成半个字符。
@@ -284,7 +296,14 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
       }
       if (_inputFormatters.isNotEmpty) {
         final current = _document.text;
-        final old = before ?? value;
+        // 拒绝编辑的 formatter 会原样返回 old。不能把拼音或删掉原选区的正文当成旧值。
+        final draft = _draft;
+        final old = draft == null
+            ? TextEditingValue(text: current, selection: _selection)
+            : TextEditingValue(
+                text: current.replaceRange(draft.start, draft.start + draft.inserted.length, draft.removed),
+                selection: draft.before,
+              );
         final proposed = TextEditingValue(
           text: current.replaceRange(start, end, text),
           selection: _clamp(
@@ -314,20 +333,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
   // 组合不带文本修改地结束时，把候选文字补走一遍输入规则。
   void _endComposing(TextSelection selection) {
     final range = _composing;
-    final candidate = _document.slice(range.start, range.end);
-    // 只有 Flutter formatter 需要收到移除候选后的全文。
-    final before = _inputFormatters.isEmpty
-        ? null
-        : TextEditingValue(
-            text: _document.text.replaceRange(range.start, range.end, ''),
-            selection: TextSelection.collapsed(offset: range.start),
-          );
-    _composing = TextRange.empty;
-    final revision = _docRevision;
-    _input(range.start, range.end, candidate, selection: selection, before: before);
-    _runOpen = false;
-    // 规则没有改动文字时，组合范围的清除仍需通知一次。
-    if (_docRevision == revision) notifyListeners();
+    _input(range.start, range.end, _document.slice(range.start, range.end), selection: selection);
   }
 
   void _replace(
@@ -373,7 +379,14 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     final next = composing.isValid && !composing.isCollapsed && composing.end <= nextLength
         ? composing
         : TextRange.empty;
-    if (next.isCollapsed) _commitDraft();
+    if (next.isCollapsed) {
+      _draft?.after = after;
+      _commitDraft();
+    } else {
+      // 输入法可能先标记已有文字再改写。即便首帧没有文字差量，也要保存最初的选区。
+      _draft ??= _Edit(next.start, '', '', _selection, after);
+      _runOpen = false;
+    }
     if (!textChanged && after == _selection && next == _composing) return;
     _selection = after;
     _composing = next;
@@ -404,10 +417,10 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     required bool merge,
     required bool composing,
   }) {
-    _redo.clear();
-    final last = _draft ?? (merge && _runOpen && _undo.isNotEmpty ? _undo.last : null);
+    // 首次候选不能粘到上次输入；等确认后才使原有的重做分支失效。
+    final last = _draft ?? (merge && !composing && _runOpen && _undo.isNotEmpty ? _undo.last : null);
     final lastEnd = last == null ? 0 : last.start + last.inserted.length;
-    if (last != null && start <= lastEnd && end >= last.start) {
+    if (last != null && (_draft != null && merge || start <= lastEnd && end >= last.start)) {
       final low = math.min(start, last.start), high = math.max(end, lastEnd);
       final mergedRemoved = _document.slice(low, last.start) + last.removed + _document.slice(lastEnd, high);
       final mergedInserted = _document.slice(low, start) + inserted + _document.slice(end, high);
@@ -416,14 +429,8 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
         ..removed = mergedRemoved
         ..inserted = mergedInserted
         ..after = after;
-      // 合并后前后文字相同，说明这一步被完全抵消，例如取消了的组合。
-      if (mergedRemoved == mergedInserted) {
-        if (identical(last, _draft)) {
-          _draft = null;
-        } else {
-          _undo.removeLast();
-        }
-      }
+      // 候选中途可能变回原文，等确认时再判定是否抵消，避免丢掉原选区。
+      if (_draft == null && mergedRemoved == mergedInserted) _undo.removeLast();
       return;
     }
     _commitDraft();
@@ -437,6 +444,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
   }
 
   void _push(_Edit edit) {
+    _redo.clear();
     _undo.add(edit);
     if (_undo.length > _historyLimit) _undo.removeAt(0);
   }
@@ -445,7 +453,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     final draft = _draft;
     if (draft == null) return;
     _draft = null;
-    _push(draft);
+    if (draft.removed != draft.inserted) _push(draft);
   }
 
   static const _historyLimit = 200;

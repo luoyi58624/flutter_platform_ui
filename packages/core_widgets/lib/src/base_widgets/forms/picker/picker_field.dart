@@ -181,13 +181,21 @@ class PickerFieldState<T extends Object> extends State<PickerField<T>>
     if (!enabled || oldWidget.pickerConfiguration != widget.pickerConfiguration) _session?._cancel();
   }
 
+  /// 触发器接住原输入框的焦点，避免关闭选择层时重新唤起旧输入法。
+  /// 只在真实激活时交接，不在路由返回后抢焦，也不改变程序化 open 的焦点策略。
+  void _activate() {
+    if (!mounted || !enabled || _session != null) return;
+    if (!triggerFocusNode.hasPrimaryFocus) triggerFocusNode.requestFocus();
+    open();
+  }
+
   /// 建立默认按钮语义、Enter/空格激活和唯一焦点边界，品牌只提供 style/child。
   Widget buildTrigger(BuildContext context, {Style? style, Object? child}) => Div(
     focusNode: triggerFocusNode,
     autofocus: widget.autofocus,
     disabled: widget.disabled || !hasCandidates,
     style: style ?? widget.style,
-    event: Button.wrapEvent(onTap: (_) => open()),
+    event: Button.wrapEvent(onTap: (_) => _activate()),
     semantics: Semantics(
       container: true,
       mergeDescendants: true,
@@ -195,7 +203,7 @@ class PickerFieldState<T extends Object> extends State<PickerField<T>>
       enabled: !widget.disabled && hasCandidates,
       label: widget.semanticLabel,
       value: displayText,
-      onTap: enabled ? () => open() : null,
+      onTap: enabled ? _activate : null,
     ),
     child: child ?? ExcludeSemantics(child: Div(child: displayText)),
   );

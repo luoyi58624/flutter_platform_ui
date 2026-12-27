@@ -45,7 +45,8 @@ class TwoAxisScroll extends StatefulWidget {
   }) : slivers = null,
        contentWidth = null,
        widthListenable = null,
-       scrollCacheExtent = null;
+       scrollCacheExtent = null,
+       reverseHorizontal = false;
 
   /// 创建纵向排列 [slivers] 的双轴滚动：Sliver 按内容宽度排版，横向位置只平移画面。
   const TwoAxisScroll.sliver({
@@ -57,11 +58,15 @@ class TwoAxisScroll extends StatefulWidget {
     this.scrollbar,
     required double Function(double viewportWidth) this.contentWidth,
     this.widthListenable,
+    this.reverseHorizontal = false,
     this.scrollCacheExtent,
     this.viewportDecorator,
     required List<Widget> this.slivers,
   }) : viewportBuilder = null,
        viewportPlacesScrollbars = false;
+
+  /// 纵向 Sliver 的横向零点是否从右边缘开始。编辑器默认仍按物理坐标滚动。
+  final bool reverseHorizontal;
 
   /// 横向滚动位置，缺省由内部持有。
   final ScrollController? horizontalController;
@@ -143,8 +148,8 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
 
   Widget _buildViewport(
     BuildContext context,
-    ViewportOffset vertical,
-    ViewportOffset horizontal,
+    ScrollPosition vertical,
+    ScrollPosition horizontal,
     Set<PointerDeviceKind> devices,
   ) {
     final builder = widget.viewportBuilder;
@@ -202,7 +207,11 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     final placed = widget.viewportBuilder != null && widget.viewportPlacesScrollbars;
     Widget scroll = TwoDimensionalScrollable(
       key: _viewKey,
-      horizontalDetails: ScrollableDetails.horizontal(controller: _horizontal, physics: physics),
+      horizontalDetails: ScrollableDetails.horizontal(
+        controller: _horizontal,
+        physics: physics,
+        reverse: widget.reverseHorizontal,
+      ),
       verticalDetails: ScrollableDetails.vertical(controller: _vertical, physics: physics),
       viewportBuilder: (context, verticalOffset, horizontalOffset) {
         final vertical = verticalOffset as ScrollHostPosition;
@@ -243,7 +252,11 @@ class _TwoAxisScrollState extends State<TwoAxisScroll> {
     if (bar == null || placed) return scroll;
     // 两个方向的滚动通知都从视口外发出，层数相同，滚动条按方向区分。
     scroll = bar.build(context, scroll, ScrollableDetails.vertical(controller: _vertical));
-    return bar.build(context, scroll, ScrollableDetails.horizontal(controller: _horizontal));
+    return bar.build(
+      context,
+      scroll,
+      ScrollableDetails.horizontal(controller: _horizontal, reverse: widget.reverseHorizontal),
+    );
   }
 }
 
@@ -476,7 +489,7 @@ class _SliverCrossAxisPan extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  final ViewportOffset horizontal;
+  final ScrollPosition horizontal;
   final double Function(double viewportWidth) contentWidth;
   final Listenable? listenable;
 
@@ -496,9 +509,9 @@ class _SliverCrossAxisPan extends SingleChildRenderObjectWidget {
 class _RenderSliverCrossAxisPan extends RenderProxySliver {
   _RenderSliverCrossAxisPan(this._horizontal, this._contentWidth, this._listenable);
 
-  ViewportOffset _horizontal;
+  ScrollPosition _horizontal;
 
-  set horizontal(ViewportOffset value) {
+  set horizontal(ScrollPosition value) {
     if (identical(_horizontal, value)) return;
     if (attached) _horizontal.removeListener(_panned);
     _horizontal = value;
@@ -527,7 +540,14 @@ class _RenderSliverCrossAxisPan extends RenderProxySliver {
   bool _relayoutScheduled = false;
   bool _layingOut = false;
 
-  double get _pan => _horizontal.hasPixels ? _horizontal.pixels : 0;
+  // 位置按阅读方向递增，绘制、命中与坐标转换则共用物理左边距。
+  double get _pan {
+    if (!_horizontal.hasPixels) return 0;
+    final offset = _horizontal.pixels;
+    return _horizontal.axisDirection == AxisDirection.left && _horizontal.hasContentDimensions
+        ? _horizontal.maxScrollExtent - offset
+        : offset;
+  }
 
   void _panned() {
     markNeedsPaint();

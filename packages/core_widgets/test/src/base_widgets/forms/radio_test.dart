@@ -11,6 +11,78 @@ void main() {
   final radio = find.byType(Radio);
   const size = Style(width: 32, height: 32);
 
+  testWidgets('改选依照最新视觉顺序；节点换绑、移除、外部跳过遍历和独立控件均不篡改焦点', (tester) async {
+    final nodes = List.generate(7, (index) => FocusNode(skipTraversal: index == 4));
+    for (final node in nodes) {
+      addTearDown(node.dispose);
+    }
+    final selection = ValueNotifier<int?>(1);
+    addTearDown(selection.dispose);
+    final changes = <int?>[];
+    Widget host(List<int> layout, {bool replace = false}) => ElTestApp(
+      home: Center(
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Button(focusNode: nodes[0], style: size, onTap: (_) {}),
+            RadioGroup<int>(
+              modelValue: selection,
+              onChanged: changes.add,
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  for (final id in layout)
+                    Builder(
+                      key: ValueKey(id),
+                      builder: (context) {
+                        final group = RadioGroup.maybeOf(context, option: id)!;
+                        return Radio(
+                          style: size,
+                          grouped: true,
+                          focusNode: nodes[replace && id == 2 ? 5 : id],
+                          value: group.modelValue == id,
+                          onChanged: (_) => group.modelValue = id,
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+            Button(focusNode: nodes[6], style: size, onTap: (_) {}),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(host([1, 2, 3, 4]));
+    nodes.first.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(nodes[1].hasPrimaryFocus, isTrue);
+
+    await tester.pumpWidget(host([1, 4, 3, 2], replace: true));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(nodes[3].hasPrimaryFocus, isTrue);
+    expect(changes, [3]);
+    await tester.pumpWidget(host([3, 2, 4], replace: true));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(nodes[5].hasPrimaryFocus, isTrue);
+    expect(changes, [3, 2]);
+
+    selection.value = 3;
+    await tester.pump();
+    expect(changes, [3, 2, 3], reason: '外部改双向模型照常通知一次');
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(nodes[6].hasPrimaryFocus, isTrue);
+    expect(changes, [3, 2, 3], reason: '离组不重新激活任何一项');
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(nodes[4].skipTraversal, isTrue);
+    expect(nodes[2].canRequestFocus, isTrue);
+  });
+
   testWidgets('装饰回调保留点击、焦点和语义入口', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
@@ -148,5 +220,64 @@ void main() {
     await tester.pump();
     expect(tester.widget<Text>(label).data, 1);
     expect(changes, [2]);
+  });
+
+  testWidgets('128 个单选只重建新旧选项；完整订阅与 required 变化不漏通知', (tester) async {
+    final model = ValueNotifier<int?>(17);
+    addTearDown(model.dispose);
+    final built = <int>[];
+    var all = 0;
+    final rows = Column(
+      children: [
+        for (var i = 0; i < 128; i++)
+          Builder(
+            builder: (context) {
+              RadioGroup.maybeOf(context, option: i);
+              built.add(i);
+              return const SizedBox.shrink();
+            },
+          ),
+        Builder(
+          builder: (context) {
+            RadioGroup.of(context);
+            all++;
+            return const SizedBox.shrink();
+          },
+        ),
+      ],
+    );
+    Widget group(bool required) => ElTestApp(
+      home: RadioGroup<int>(modelValue: model, required: required, child: rows),
+    );
+    await tester.pumpWidget(group(true));
+    final before = all;
+    built.clear();
+    model.value = 63;
+    await tester.pump();
+    expect(built, unorderedEquals([17, 63]));
+    expect(all, before + 1);
+    built.clear();
+    await tester.pumpWidget(group(false));
+    expect(built.length, 128);
+    built.clear();
+    model.value = null;
+    await tester.pump();
+    expect(built, [63]);
+  });
+
+  testWidgets('同一个节点由独立模式转为分组时以组值为准', (tester) async {
+    Widget host(bool grouped) => ElTestApp(
+      home: Center(
+        child: Radio(style: size, grouped: grouped, value: false),
+      ),
+    );
+    await tester.pumpWidget(host(false));
+    final control = find.byType(Radio);
+    await tester.tap(control);
+    await tester.pump();
+    final render = tester.renderObject<RenderDiv>(control);
+    expect(render.semantics!.properties.toggled, isTrue);
+    await tester.pumpWidget(host(true));
+    expect(render.semantics!.properties.checked, isFalse);
   });
 }

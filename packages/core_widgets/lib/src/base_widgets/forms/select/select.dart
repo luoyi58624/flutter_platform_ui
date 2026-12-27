@@ -8,6 +8,7 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, TextPainter;
 
 import '../../basic/button.dart' show Button;
 import '../checkbox/index.dart';
@@ -17,6 +18,7 @@ import '../radio/index.dart';
 
 part 'state.dart';
 part 'panel.dart';
+part 'caption.dart';
 
 /// 选择器的扁平候选项。业务值必须唯一且非空，空值留给单选清除操作。
 @immutable
@@ -207,10 +209,10 @@ class Select<T extends Object> extends StatefulWidget {
   /// 选中、清除和展开标记，未指定时使用简洁的文本符号。
   final ({Object check, Object close, Object expand, Object collapse})? icons;
 
-  /// 固定选项行高的下限；文字缩放时至少为 scale(24)+24。
+  /// 固定选项行高的下限；默认在文字缩放时至少为 scale(24)+24。
   final double optionExtent;
 
-  /// 面板高度上限；仍受安全视口与键盘避让限制。
+  /// 含品牌外壳与留白的面板高度上限；仍受安全视口与键盘避让限制。
   final double menuMaxHeight;
 
   /// 默认与触发器等宽，显式宽度仍被安全视口钳制。
@@ -235,6 +237,11 @@ class Select<T extends Object> extends StatefulWidget {
   /// 面板外壳不参与命令或焦点管理。
   Widget buildPanel(BuildContext context, Widget child) => Div(style: panelStyle, child: child);
 
+  /// 计算一个候选实际占用的高度。品牌可调整行密度；虚拟列表和键盘定位共用该结果。
+  /// 结果必须是有限正数，并能容纳当前字号的文字、图标及内边距。
+  double resolveOptionExtent(BuildContext context) =>
+      math.max(optionExtent, (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(24) + 24);
+
   /// 行外观与行装饰独立于基础激活入口。
   Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) =>
       const Style(alignment: AlignmentDirectional.centerStart, userSelect: .none).merge(optionStyle);
@@ -242,7 +249,7 @@ class Select<T extends Object> extends StatefulWidget {
   /// 装饰已经包含选择、键盘和语义的行，不要再创建激活入口。
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;
 
-  /// 业务选中标记，默认放在对齐的前缀槽内，品牌可换成图标。
+  /// 业务选中标记。只用背景色表示选中的品牌可返回 null；没有前缀时不再预留空列。
   Object? selectedMark(BuildContext context) => icons?.check ?? '✓';
 
   @override

@@ -141,4 +141,98 @@ void main() {
     expect(group.modelValue, [1]);
     expect(tester.widget<Text>(label).data, 1);
   });
+
+  testWidgets('多选按成员增减刷新，仅在跨越上下限时更新对应可用性', (tester) async {
+    final model = ValueNotifier<List<int>>([0, 1]);
+    addTearDown(model.dispose);
+    final built = <int>[];
+    var all = 0;
+    await tester.pumpWidget(
+      ElTestApp(
+        home: CheckboxGroup<int>(
+          modelValue: model,
+          min: 1,
+          max: 4,
+          child: Column(
+            children: [
+              for (var i = 0; i < 5; i++)
+                Builder(
+                  builder: (context) {
+                    CheckboxGroup.maybeOf(context, option: i);
+                    built.add(i);
+                    return const SizedBox.shrink();
+                  },
+                ),
+              Builder(
+                builder: (context) {
+                  CheckboxGroup.of(context);
+                  all++;
+                  return const SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Future<void> change(List<int> next, List<int> dirty) async {
+      final count = all;
+      built.clear();
+      model.value = next;
+      await tester.pump();
+      expect(built, unorderedEquals(dirty), reason: 'next=$next');
+      expect(all, count + 1);
+    }
+
+    await change([0, 1, 2], [2]);
+    await change([0, 1, 2, 3], [3, 4]);
+    await change([3, 2, 1, 0], []);
+    await change([2, 3], [0, 1, 4]);
+    await change([3], [2, 3]);
+    await change([0, 3], [0, 3]);
+  });
+
+  testWidgets('同一个节点由独立模式转为分组时以组值为准', (tester) async {
+    Widget host(bool grouped) => ElTestApp(
+      home: Center(
+        child: Checkbox(style: size, grouped: grouped, value: false),
+      ),
+    );
+    await tester.pumpWidget(host(false));
+    final control = find.byType(Checkbox);
+    await tester.tap(control);
+    await tester.pump();
+    final render = tester.renderObject<RenderDiv>(control);
+    expect(render.semantics!.properties.checked, isTrue);
+    await tester.pumpWidget(host(true));
+    expect(render.semantics!.properties.checked, isFalse);
+  });
+
+  testWidgets('外部列表含重复项时按可选成员计数，不能删除最后一个成员', (tester) async {
+    final raw = ['A', 'A'];
+    final model = ValueNotifier<List<String>>(raw);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(
+      ElTestApp(
+        home: CheckboxGroup<String>(
+          modelValue: model,
+          min: 1,
+          max: 2,
+          child: const Checkbox(style: size),
+        ),
+      ),
+    );
+    final group = CheckboxGroup.of(tester.element(checkbox), listen: false);
+    expect(group.disabledRemove, isTrue);
+    expect(group.disabledAdd, isFalse);
+    expect(group.toggleElement('A'), isNull);
+    expect(group.toggleElement('B'), isTrue);
+    expect(model.value, ['A', 'A', 'B']);
+    expect(group.disabledAdd, isTrue);
+    expect(group.toggleElement('A'), isFalse);
+    expect(model.value, ['B']);
+    expect(group.disabledRemove, isTrue);
+    expect(raw, ['A', 'A']);
+    await tester.pump();
+  });
 }

@@ -32,12 +32,51 @@ Finder get _rowResizeHandles =>
 
 /// 只有选择列时，按钮自上而下依次是表头全选框和各行选择框。
 List<Offset> _checkboxCenters(WidgetTester tester) {
-  final buttons = find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.button == true);
+  final buttons = find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.checked != null);
   return [for (var i = 0; i < buttons.evaluate().length; i++) tester.getCenter(buttons.at(i))]
     ..sort((a, b) => a.dy.compareTo(b.dy));
 }
 
 void main() {
+  testWidgets('滚动至末端后筛选及收窄列，双轴在同一帧完成偏移修正并派发新范围', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 100; i++) {'id': i},
+      ],
+      columns: const [TableColumn(key: 'name', prop: 'id', title: '序号', width: 620)],
+    );
+    addTearDown(controller.dispose);
+    final ranges = <Axis, double>{};
+    await tester.pumpWidget(
+      _host(
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) {
+            ranges[n.metrics.axis] = n.metrics.maxScrollExtent;
+            return false;
+          },
+          child: Table(controller: controller),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scroll = tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll));
+    final x = scroll.horizontalController!, y = scroll.verticalController!;
+    for (final c in [x, y]) {
+      expect(c.position.maxScrollExtent, greaterThan(0));
+      c.jumpTo(c.position.maxScrollExtent);
+    }
+    await tester.pumpAndSettle();
+    ranges.clear();
+    controller.data = const [
+      {'id': 1},
+    ];
+    controller.setColumnWidth('name', 100);
+    await tester.pumpAndSettle();
+    expect((x.offset, y.offset), (0.0, 0.0));
+    expect(ranges, {Axis.horizontal: 0.0, Axis.vertical: 0.0});
+  });
+
   final icons = PlatformIcons.current;
   final tableIcons = (
     check: icons.check,
@@ -46,6 +85,159 @@ void main() {
     ascending: icons.sortAscending,
     descending: icons.sortDescending,
   );
+  test('选择聚合按当前页的稳定行键维护，旧行副本和跨页选择不污染表头', () {
+    final controller = TableController(
+      rowKey: 'id',
+      data: const [
+        {'id': 1, 'locked': true},
+        {'id': 2},
+      ],
+    );
+    addTearDown(controller.dispose);
+    var visits = 0;
+    bool selectable(TableRow row) {
+      visits++;
+      return row['locked'] != true;
+    }
+
+    TableSelectionState read() => controller.selectionState(where: selectable);
+
+    expect(read(), TableSelectionState.none);
+    controller.select({'id': 3});
+    controller.select({'id': 1});
+    expect(read(), TableSelectionState.none);
+    controller.select({'id': 2, 'locked': true});
+    expect(read(), TableSelectionState.all);
+    expect(visits, 4);
+    controller.toggleAllSelection(where: selectable);
+    expect(controller.selectedRowKeys, {1, 3});
+    expect(read(), TableSelectionState.none);
+    controller.data = const [
+      {'id': 3},
+      {'id': 2},
+    ];
+    expect(read(), TableSelectionState.partial);
+    controller.columns = const [TableColumn(prop: 'id')];
+    final previous = visits;
+    controller.select(controller.data.last);
+    expect(visits, previous, reason: '替换列后旧选择条件不再常驻');
+  });
+
+  test('万行表替换少量选择只检查本页新键，不再逐行重算表头', () {
+    var visits = 0;
+    bool allowed(TableRow row) {
+      visits++;
+      return row['locked'] != true;
+    }
+
+    final controller = TableController(
+      data: [
+        for (var i = 0; i < 10000; i++) {'id': i, 'locked': i != 2 && i != 5},
+      ],
+      columns: [TableColumn(type: .checkbox, selectable: allowed)],
+    );
+    addTearDown(controller.dispose);
+    TableSelectionState read() => controller.selectionState(where: allowed);
+    expect(read(), TableSelectionState.none);
+    expect(controller.selectionState(), TableSelectionState.none);
+    expect(visits, 10000);
+    visits = 0;
+    var temporaryVisits = 0;
+    controller.selectionState(
+      where: (_) {
+        temporaryVisits++;
+        return true;
+      },
+    );
+    final seen = <TableSelectionState>[];
+    controller.addListener(() => seen.add(read()));
+    controller.selectedRowKeys = [3, 3, 10001];
+    expect(controller.selectionState(), TableSelectionState.partial);
+    controller.selectedRows = const [
+      {'id': 2, 'locked': true},
+      {'id': 5},
+    ];
+    expect(controller.selectedRows, [controller.data[2], controller.data[5]]);
+    controller.selectedRowKeys = [5, 2];
+    controller.selectedRowKeys = [2];
+    controller.toggleSelection(controller.data[5]);
+    controller.clearSelection();
+    expect(seen, [
+      TableSelectionState.none,
+      TableSelectionState.all,
+      TableSelectionState.partial,
+      TableSelectionState.all,
+      TableSelectionState.none,
+    ]);
+    expect(temporaryVisits, 10000, reason: '不能留住本次查询临时传入的条件');
+    expect(visits, 5, reason: '锁定、跨页和重复键按当前数据快照处理，单行更新仍为增量');
+
+    // 大范围替换不需要为每个键单独查索引。
+    controller.selectedRowKeys = List.generate(10000, (i) => i);
+    expect(controller.selectionState(), TableSelectionState.all);
+    expect(read(), TableSelectionState.all);
+    controller.selectedRowKeys = [12000];
+    expect(controller.selectionState(), TableSelectionState.none);
+    expect(read(), TableSelectionState.none);
+  });
+
+  testWidgets('内置控件列不受普通内边距挤压，勾选的禁用、混合和全选状态可读', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      data: const [
+        {'id': 1},
+        {'id': 2},
+        {'id': 3},
+      ],
+      columns: [
+        TableColumn(type: .checkbox, selectable: (row) => row['id'] != 3),
+        TableColumn(type: .expanded, slotBuilder: (_, _) => '详情'),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Table(
+          controller: controller,
+          icons: tableIcons,
+          style: const TableStyle(
+            controlHitSize: 40,
+            cellPadding: EdgeInsets.symmetric(horizontal: 18),
+            expand: Style(width: 40, height: 40, alignment: .center),
+          ),
+        ),
+      ),
+    );
+    final checks = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.checked != null);
+    final arrows = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded != null);
+    expect(checks, findsNWidgets(4));
+    for (final target in [checks.first, checks.last, arrows.first]) {
+      expect(tester.getSize(target), const Size.square(40));
+    }
+    final disabled = find.byWidgetPredicate(
+      (w) => w is Div && w.semantics?.properties.checked != null && w.semantics?.properties.enabled == false,
+    );
+    expect(tester.widget<Div>(disabled).semantics!.properties.onTap, isNull);
+    final centers = _checkboxCenters(tester);
+    await tester.tapAt(centers.last);
+    await tester.pump();
+    expect(controller.selectedRowKeys, isEmpty);
+    await tester.tapAt(centers[1] + const Offset(16, 0));
+    await tester.pump();
+    expect(controller.selectedRowKeys, {1});
+    final mixed = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.mixed == true);
+    expect(tester.getCenter(mixed), centers.first);
+    tester.widget<Div>(mixed).semantics!.properties.onTap!();
+    await tester.pump();
+    expect(controller.selectedRowKeys, {1, 2});
+    expect(mixed, findsNothing);
+    expect(find.byWidget(icons.check as Icon), findsNWidgets(3));
+    await tester.tapAt(tester.getCenter(arrows.first));
+    await tester.pumpAndSettle();
+    expect(_text('详情'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded == true), findsOneWidget);
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
+  });
   testWidgets('展开列和升降序标记使用当前平台的图标', (tester) async {
     final controller = TableController(
       rowKey: 'id',

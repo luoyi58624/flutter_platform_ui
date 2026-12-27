@@ -28,7 +28,12 @@ class _DesktopMenu extends _MenuInteraction {
   @override
   Widget buildSubmenu(Widget panel, Object group) {
     final item = openedItem;
-    final left = Popup.watch(context)?.geometry?.direction == AxisDirection.left;
+    // 根面板沿阅读方向级联；若某层受视口限制翻转，后续层沿实际展开方向继续。
+    final left = switch (Popup.watch(context)?.geometry?.direction) {
+      .left => true,
+      .right => false,
+      _ => Directionality.of(context) == .rtl,
+    };
     final padding = item?.submenuStyle?.style?.padding ?? widget.style.style?.padding;
     return Popup(
       key: menu._popup,

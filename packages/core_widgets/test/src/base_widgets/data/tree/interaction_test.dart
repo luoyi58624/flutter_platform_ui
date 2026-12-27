@@ -2,6 +2,7 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show TreeEvent;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,6 +10,70 @@ import '../../../../support/el_test_app.dart';
 
 void main() {
   Finder row(Object value) => find.byKey(ValueKey<Object>(value));
+  testWidgets('自然排版、自定义编辑器不进入截断提示；重新定位时仅现有标签可打开', (tester) async {
+    const name = 'deployment_manifest_production_2026.json';
+    final focus = FocusNode();
+    final data = TreeController(
+      focusNode: focus,
+      items: const [
+        TreeItem(value: 1, label: name),
+        TreeItem(value: 2, label: name, semanticLabel: '正在编辑'),
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      data.dispose();
+      focus.dispose();
+    });
+    final hints = <String>[];
+    Widget page({bool fit = false}) => ElTestApp(
+      home: Center(
+        child: SizedBox(
+          width: 200,
+          child: Tree(
+            controller: data,
+            style: TreeStyle(row: Style(textOverflow: fit ? .ellipsis : null)),
+            builder: (_, item) => item.value == 2 ? const SizedBox(width: 80) : null,
+            labelTooltip: (key, text, child) {
+              hints.add(text);
+              return Popup(
+                key: key,
+                builder: (_) => Div(child: text),
+                child: child,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    Future<void> move(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(page());
+    focus.requestFocus();
+    await tester.pump();
+    await move(LogicalKeyboardKey.home);
+    expect(hints, isEmpty);
+    final editor = tester.element(row(2));
+    await tester.pumpWidget(page(fit: true));
+    expect(tester.element(row(2)), same(editor), reason: '切换省略策略不会导致业务行重挂载');
+    await move(LogicalKeyboardKey.end);
+    expect(data.selectedKey, 2);
+    expect(hints, isEmpty);
+    await move(LogicalKeyboardKey.home);
+    expect(hints, [name]);
+    expect(tester.state<PopupState>(find.byType(Popup)).isOpen, isTrue);
+    data.items = const [TreeItem(value: 1, label: 'new')];
+    await tester.pumpAndSettle();
+    expect(find.byType(Popup), findsNothing);
+    expect(data.selectedKey, 1);
+    expect(tester.getSemantics(row(1)).getSemanticsData().label, 'new');
+  });
+
   testWidgets('节点读屏读取文字/数字或显式标签，禁用项不能点击、展开或作为键盘目标', (tester) async {
     final focus = FocusNode();
     final data = TreeController(

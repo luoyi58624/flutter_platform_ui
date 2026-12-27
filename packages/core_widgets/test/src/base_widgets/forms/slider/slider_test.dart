@@ -34,7 +34,8 @@ void main() {
     Widget slider(FocusNode node) => Slider<List<double>>.range(key: key, focusNode: node, value: const [20, 60]);
     await show(tester, slider(start));
     final state = key.currentState!;
-    await tester.tap(first, kind: PointerDeviceKind.mouse);
+    // 端点是视觉与语义标记；命中由轨道统一接收。
+    await tester.tapAt(tester.getCenter(first), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
     expect(start.hasPrimaryFocus, isTrue);
     expect(state.isThumbFocused(0), isFalse);
@@ -55,6 +56,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(next.hasPrimaryFocus, isTrue);
     expect(state.isThumbFocused(0), isTrue);
+  });
+
+  testWidgets('只移动一次就松手：绝对滑块在胜出当帧追到指针，松手不重复写入', (tester) async {
+    for (final (kind, direction, vertical, delta) in [
+      (PointerDeviceKind.mouse, TextDirection.ltr, false, const Offset(40, 0)),
+      (PointerDeviceKind.touch, TextDirection.rtl, false, const Offset(-40, 0)),
+      (PointerDeviceKind.touch, TextDirection.ltr, true, const Offset(0, -40)),
+    ]) {
+      final changes = <double>[], ends = <double>[];
+      await show(
+        tester,
+        Slider<double>(
+          key: UniqueKey(),
+          value: 20,
+          orientation: vertical ? .vertical : .horizontal,
+          onChanged: changes.add,
+          onChangeEnd: ends.add,
+        ),
+        direction: direction,
+        vertical: vertical,
+      );
+      final start = tester.getCenter(first);
+      final drag = await tester.startGesture(start, kind: kind);
+      await drag.moveBy(delta);
+      await tester.pump();
+      expect(changes.single, closeTo(40, 1));
+      expect(ends, isEmpty);
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(changes, hasLength(1));
+      expect(ends, changes);
+      expect((tester.getCenter(first) - start - delta).distance, lessThan(1));
+    }
   });
 
   testWidgets('单值拖动先预览，取消不提交，松手只通知一次', (tester) async {

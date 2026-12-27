@@ -8,7 +8,7 @@ import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart' as flutter show Align, Animation;
 
-import '../modal_barrier.dart' show ModalScrim;
+import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 
 part 'interaction.dart';
 part 'panel.dart';
@@ -50,7 +50,8 @@ abstract final class Drawer {
     return navigator.push(
       _DrawerRoute<T>(
         themes: InheritedTheme.capture(from: context, to: navigator.context),
-        panel: _DrawerPanel(placement: placement, style: style, child: child),
+        textDirection: Directionality.of(context),
+        panel: _DrawerPanel(placement: placement, style: style, modalColor: modalColor, child: child),
         barrierDismissible: dismissible,
         barrierColor: modalColor,
         ignoreModalPointer: ignoreModalPointer,

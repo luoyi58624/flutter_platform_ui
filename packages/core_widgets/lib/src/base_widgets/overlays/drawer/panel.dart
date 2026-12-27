@@ -4,6 +4,7 @@ part of 'drawer.dart';
 class const _DrawerPanel({
   required final AxisDirection placement,
   required final Style? style,
+  required final Color modalColor,
   required final Widget child,
 }) extends StatelessWidget {
   @override
@@ -13,9 +14,7 @@ class const _DrawerPanel({
       width: side ? null : '100%',
       height: side ? '100%' : null,
     ).merge(style).resolveEnvironment(context);
-    final base = ThemeModeProvider.isDark(context) ? const Color(0xff000000) : const Color(0xffffffff);
     final bg = resolved.bgColor;
-    final background = bg == null ? base : Color.alphaBlend(bg, base);
     // 无底色也需要拦截面板内的点击，不能让空白区域触发路由遮罩。
     final panel = Div(
       semantics: .new(container: true),
@@ -25,7 +24,8 @@ class const _DrawerPanel({
     Widget content = KeepFocusScope(child: panel);
     if (!defaultTargetPlatform.isDesktop) {
       // 只有底部抽屉需要限制顶部安全区；其他方向允许面板覆盖状态栏。
-      final dark = background.isDark;
+      final adjusted = _surface(context, resolved).computeLuminance() + .05;
+      final dark = adjusted * adjusted < 1.05 * .05;
       content = SafeArea(
         top: placement == .down,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -39,5 +39,17 @@ class const _DrawerPanel({
       );
     }
     return RepaintBoundary(child: content);
+  }
+
+  /// 局部表面变量已合成，不能重复叠加遮罩。未声明时按页面、遮罩、面板的绘制顺序估算。
+  Color _surface(BuildContext context, Style resolved) {
+    if (resolved.vars?[Tokens.currentBgColor] case final Color color) return color;
+    final page =
+        Div.maybeOf(context)?.currentBgColor ??
+        (ThemeModeProvider.isDark(context) ? const Color(0xff000000) : const Color(0xffffffff));
+    var color = Color.alphaBlend(modalColor, page);
+    if (resolved.bgColor case final fill?) color = Color.alphaBlend(fill, color);
+    if (resolved.gradient case final gradient?) color = Color.alphaBlend(gradient.colors.first, color);
+    return color;
   }
 }

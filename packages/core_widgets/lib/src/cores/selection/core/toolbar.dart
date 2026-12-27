@@ -224,8 +224,8 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
           Offset(mid, math.min(start.globalPosition.dy, end.globalPosition.dy)),
           Offset(mid, math.max(start.globalBottom.dy, end.globalBottom.dy)),
         );
-    final media = MediaQuery.of(context);
-    var viewport = ViewportBounds.available(media.size, media);
+    final root = Overlay.maybeOf(context, rootOverlay: true);
+    var viewport = ViewportBounds.overlay(context, MediaQuery.sizeOf(context), root: root);
     if (points.dockViewport case final dock?) {
       viewport = viewport.intersect(dock);
       if (viewport.isEmpty) return const Div();
@@ -239,9 +239,7 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
     commands.updateGeometry((anchor: anchor, viewport: viewport, handleHeight: widget.handleHeight));
     final visible = commands == widget.commands && commands.valid;
     final top = host.local(anchor.topCenter), bottom = host.local(anchor.bottomCenter);
-    final box =
-        Overlay.maybeOf(context, rootOverlay: true)?.context.findRenderObject() ??
-        host._bodyKey.currentContext?.findRenderObject();
+    final box = root?.context.findRenderObject() ?? host._bodyKey.currentContext?.findRenderObject();
     if (box is RenderBox && box.attached && box.hasSize) {
       viewport = Rect.fromPoints(box.globalToLocal(viewport.topLeft), box.globalToLocal(viewport.bottomRight));
     }
