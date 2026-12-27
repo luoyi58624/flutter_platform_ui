@@ -1,11 +1,20 @@
 name: flutter_platform_ui
-description: Flutter 视图内核和基础组件工作区。
+description: Flutter 视图内核、组件库、示例与性能基准工作区。
 version: 0.0.1
 publish_to: none
 
 environment:
   sdk: ^3.14.3
   flutter: ">=3.50.0"
+
+workspace:
+  - example
+  - packages/benchmarks
+  - packages/core_widgets
+  - packages/material2_ui
+  - packages/material2_ui/example
+  - packages/win_ui
+  - packages/win_ui/example
 
 dependencies:
   flutter:

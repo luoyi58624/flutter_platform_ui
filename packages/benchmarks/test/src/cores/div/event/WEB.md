@@ -150,7 +150,7 @@ dart "$bench/profile_report.dart" "$bench/web.csv.gz"
 dart "$bench/profile_report.dart" --web "$bench/web-short.csv.gz"
 ```
 
-重新采样需本地 Chrome、Node、已缓存的 Flutter Web 产物、Pub 依赖和 playwright-core。若 benchmarks 没有本地锁文件，临时应用将按离线缓存解析，需核对依赖版本。用新 PowerShell 会话和空临时目录，不改现有应用。脚本只在本地拦截资源请求，不开端口，浏览器进程不复用用户配置。
+重新采样需本地 Chrome、Node、已缓存的 Flutter Web 产物、Pub 依赖和 playwright-core。临时应用以仓库根锁文件为起点，脱离工作区离线解析，需核对依赖版本。用新 PowerShell 会话和空临时目录，不改现有应用。脚本只在本地拦截资源请求，不开端口，浏览器进程不复用用户配置。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -162,9 +162,10 @@ $env:TEMP = $env:TMP = $temp
 $env:EVENT_BROWSER = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $sdk = (Resolve-Path (Join-Path (Split-Path (Get-Command flutter).Source) '..')).Path
 Copy-Item "$sdk/bin/cache/artifacts/material_fonts/roboto-regular.ttf" "$app/roboto.ttf"
-if (Test-Path -LiteralPath packages/benchmarks/pubspec.lock) { Copy-Item packages/benchmarks/pubspec.lock $app }
+Copy-Item -LiteralPath pubspec.lock -Destination $app
 $core = (Resolve-Path packages/core_widgets).Path.Replace('\','/')
 $pub = (Get-Content packages/benchmarks/pubspec.yaml -Raw).Replace('dev_dependencies:', 'dependencies:')
+$pub = $pub -creplace '(?m)^resolution: workspace(?:\r?\n|\z)', ''
 $pub.Replace('path: ../core_widgets', "path: $core") + @'
 
 flutter:

@@ -1,6 +1,7 @@
 name: benchmarks
 description: Flutter Platform UI 的性能基准与工作量回归测试。
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.14.3

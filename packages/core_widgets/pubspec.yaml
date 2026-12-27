@@ -2,6 +2,7 @@ name: core_widgets
 description: 视图、事件、滚动、编辑与选区内核，以及可独立导入的无品牌基础组件。
 version: 0.0.1
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.14.3

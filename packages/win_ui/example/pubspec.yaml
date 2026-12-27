@@ -1,6 +1,7 @@
 name: win_example
 description: Interactive Windows desktop built with win_ui.
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.14.3

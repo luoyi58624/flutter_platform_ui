@@ -1,6 +1,7 @@
 name: m2_example
 description: Interactive gallery for material2_ui.
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.14.3

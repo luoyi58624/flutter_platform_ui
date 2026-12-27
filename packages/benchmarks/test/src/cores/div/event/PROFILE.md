@@ -148,7 +148,7 @@ $bench = 'packages/benchmarks/test/src/cores/div/event'
 dart "$bench/profile_report.dart" "$bench/profile.csv.gz"
 ```
 
-重跑用独立空目录及本地已缓存的依赖，复制仓库自带的 Windows runner，不改主应用。以下在**新 PowerShell 会话**执行：
+重跑用独立空目录及本地已缓存的依赖，复制仓库自带的 Windows runner，不改主应用。临时应用以仓库根锁文件为起点，脱离工作区离线解析。以下在**新 PowerShell 会话**执行：
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -169,16 +169,10 @@ foreach ($f in 'profile.dart','profile_run.dart','workload.dart','targets.dart',
 }
 $core = (Resolve-Path packages/core_widgets).Path.Replace('\','/')
 $pub = (Get-Content packages/benchmarks/pubspec.yaml -Raw).Replace('dev_dependencies:', 'dependencies:')
+$pub = $pub -creplace '(?m)^resolution: workspace(?:\r?\n|\z)', ''
 $pub.Replace('path: ../core_widgets', "path: $core") + "`nflutter:`n  uses-material-design: true" |
   Set-Content -LiteralPath "$win/pubspec.yaml"
-if (-not (Test-Path -LiteralPath packages/benchmarks/pubspec.lock)) {
-  Push-Location packages/benchmarks
-  try {
-    flutter pub get --offline
-    if ($LASTEXITCODE) { throw 'benchmarks pub get' }
-  } finally { Pop-Location }
-}
-Copy-Item -LiteralPath packages/benchmarks/pubspec.lock -Destination $win
+Copy-Item -LiteralPath pubspec.lock -Destination $win
 Push-Location $win
 try {
   flutter pub get --offline

@@ -1,6 +1,6 @@
 # Windows 桌面示例
 
-进入 `packages/win_ui/example`，运行 `flutter pub get`，再运行 `flutter run -d windows` 或 `flutter run -d chrome`。Windows 版本按 F11 切换全屏。默认启动桌面，而不是控件目录。
+在仓库根目录运行 `flutter pub get`，进入 `packages/win_ui/example`，运行 `flutter run -d windows` 或 `flutter run -d chrome`。Windows 版本按 F11 切换全屏。默认启动桌面，而不是控件目录。
 
 桌面中的文件、进程、设备、网络和负载数据均为会话内模拟。关闭整个示例后重置。资源管理器的复制、删除和回收不会改动电脑上的真实文件；任务管理器也不能结束宿主进程。
 

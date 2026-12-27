@@ -2,6 +2,7 @@ name: win_ui
 description: Windows 7 and Windows 10 controls and menus built on core_widgets.
 version: 0.0.1
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.14.3

@@ -22,8 +22,9 @@ migrate_working_dir/
 #.vscode/
 
 # Flutter/Dart/Pub related
-# Libraries should not include pubspec.lock, per https://dart.dev/guides/libraries/private-files#pubspeclock.
-/pubspec.lock
+# Workspace members share the lockfile at the repository root.
+pubspec.lock
+!/pubspec.lock
 **/doc/api/
 .dart_tool/
 .flutter-plugins-dependencies
