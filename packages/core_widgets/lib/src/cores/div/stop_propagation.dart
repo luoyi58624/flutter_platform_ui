@@ -1,6 +1,6 @@
 import '../../../flutter_widgets.dart';
 import '../../events/event.dart' show Event;
-import '../event/engin.dart' show EventEngin, EventDetails;
+import 'event/engin.dart' show EventEngin, EventDetails;
 import 'div.dart' show Div;
 
 /// 在 onTapDown 中阻止子树的主键点击向外冒泡，保留拖拽、悬停与键盘事件。

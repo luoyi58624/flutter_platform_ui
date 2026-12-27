@@ -69,7 +69,7 @@ final card = RenderCard(Event(
 
 ## 2. 公共面：一个实例，两项必填
 
-[`event.dart`](../../../packages/core_widgets/lib/event.dart) 只导出配置。`lib/src/events/` 与 `lib/src/styles/` 同级，通用声明放在 `event.dart`，组件专属声明放在 `base/table.dart`、`base/tree.dart`。[`cores.dart`](../../../packages/core_widgets/lib/cores.dart) 导出 `EventEngin` 和回调详情，调度和手势实现位于 [`lib/src/cores/event/`](../../../packages/core_widgets/lib/src/cores/event/)。使用者无需导入 src。下表为设计合同，当前接入示例见[引擎说明](../../../packages/core_widgets/lib/src/cores/event/README.md)。
+[`event.dart`](../../../packages/core_widgets/lib/event.dart) 只导出配置。`lib/src/events/` 与 `lib/src/styles/` 同级，通用声明放在 `event.dart`，组件专属声明放在 `base/table.dart`、`base/tree.dart`。[`cores.dart`](../../../packages/core_widgets/lib/cores.dart) 导出 `EventEngin` 和回调详情，调度和手势实现位于 [`lib/src/cores/div/event/`](../../../packages/core_widgets/lib/src/cores/div/event/)。使用者无需导入 src。下表为设计合同，当前接入示例见[引擎说明](../../../packages/core_widgets/lib/src/cores/div/event/README.md)。
 
 | 签名 | 合同 |
 |---|---|
@@ -143,9 +143,9 @@ final card = RenderCard(Event(
 
 - `git grep -l -E '\bEvent\b' 1a76e1e -- '*.dart'` 给出 142 个候选文件：core lib 49、core test 73、根 test 11、example lib 8、example test 1。包含注释/导入及可能的同名类型，必须按 Dart 符号迁移，不能全局字符串替换。旧目录是 `cores/div/event/`，不是独立包。修正 `Event.defaultConfig`、生成器、copy/merge、show/hide、内部 src 路径和公开文档。
 - 这不只是类型改名。`eagerGesture` 从 void 变成 bool，独占控件必须在副作用前检查结果；消费函数从 void 改为返回实际用量，移除对剩余位移的外部写入。按调用点检查速度类型、信号应答权限、旧详情缓存、闭包替换和语义激活时的空指针。把这些差异列入破坏性变更清单。
-- `RenderDiv` 移除重复的 pointer/hover/key 传递，保留内容坐标、裁剪、样式失效、禁用遮挡、pointer-events；`ElRenderImage` 保留自身命中；`RenderSelectionView` 保留文档定位。三者都以引擎为唯一输入宿主。[独立输入测试](../../../packages/core_widgets/test/src/cores/event/engin_binding_test.dart)覆盖自定义 RenderBox 接入与真实输入。
+- `RenderDiv` 移除重复的 pointer/hover/key 传递，保留内容坐标、裁剪、样式失效、禁用遮挡、pointer-events；`ElRenderImage` 保留自身命中；`RenderSelectionView` 保留文档定位。三者都以引擎为唯一输入宿主。[独立输入测试](../../../packages/core_widgets/test/src/cores/div/event/engin_binding_test.dart)覆盖自定义 RenderBox 接入与真实输入。
 - `StopPropagation` 是 Div 组件，留在 Div 一侧，不能让独立事件模块导回 Div。内联文字按字形范围注册到所属盒的子目标，不向 SDK TextSpan 识别器报名。选区、焦点指示、弹层、菜单、滑块的全局观察改为受控订阅。PageView、TouchAction、Preview、滚动条的私有识别器及四处信号裁决逐个替换；仅定义输入与余量合同，**这里不决定滚动容器 API**。
 - 独立根已覆盖 [TouchAction 滑选](../../../packages/core_widgets/test/src/widgets/touch_action_test.dart)、[滚动条](../../../packages/core_widgets/test/src/cores/scroll/scrollbar_binding_test.dart)、[双轴正文及换指接力](../../../packages/core_widgets/test/src/cores/scroll/two_axis_binding_test.dart)和[真实表格](../../../packages/core_widgets/test/src/base_widgets/data/table/scroll_binding_test.dart)。`TwoDimensionalScrollable` 仍负责位置、语义和键盘，但 SDK 宿主的拖动设备为空，正文沿用原设备策略。
-- 焦点指示、滑块、菜单、弹层、正文拖选、句柄和框选已改用[视图级订阅](../../../packages/core_widgets/test/src/cores/event/observer_binding_test.dart)。仅未接管视图需要 SDK 指针入口和信号仲裁。第三方控件自身仍依赖 Flutter 识别器时，不能直接为整个应用接管输入。
-- [双视图回归](../../../packages/core_widgets/test/src/cores/event/view_binding_test.dart)使用两个独立 RenderView 和真实命中树，覆盖同设备并发拖动与取消重入、跨视图重挂和触控板提前退出。测试引擎只提交一个场景，不等于两个物理窗口的设备测试。
+- 焦点指示、滑块、菜单、弹层、正文拖选、句柄和框选已改用[视图级订阅](../../../packages/core_widgets/test/src/cores/div/event/observer_binding_test.dart)。仅未接管视图需要 SDK 指针入口和信号仲裁。第三方控件自身仍依赖 Flutter 识别器时，不能直接为整个应用接管输入。
+- [双视图回归](../../../packages/core_widgets/test/src/cores/div/event/view_binding_test.dart)使用两个独立 RenderView 和真实命中树，覆盖同设备并发拖动与取消重入、跨视图重挂和触控板提前退出。测试引擎只提交一个场景，不等于两个物理窗口的设备测试。
 - [旧代码证据](../core-input-scroll/evidence.md)：保留旧 el `32ef475ec` 的单序列、`2827e50b3` 的同步结清和 `4be9dbe92` 的首个副作用前认领。只借用归档分支 `9733ada70` 的多指事务预检，不移植其竞技场和投票系统。

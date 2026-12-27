@@ -8,7 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../events/event.dart';
-import '../../event/index.dart';
+import '../../div/event/index.dart';
 import '../../scroll/viewport.dart' show ScrollViewport;
 import 'backend.dart';
 import 'core.dart';

@@ -18,7 +18,7 @@ import '../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../foundation/viewport_bounds.dart' show ViewportBounds;
 import '../../styles/style/style.dart' show Style;
 import '../../events/event.dart' show Event, EventConfig;
-import '../event/index.dart' show EventEngin, GestureDetails, KeyEventDetails, PointerEventDetails;
+import '../div/event/index.dart' show EventEngin, GestureDetails, KeyEventDetails, PointerEventDetails;
 import '../div/index.dart' show Div, Semantics;
 import '../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import '../selection/index.dart' show SelectionBarrier;

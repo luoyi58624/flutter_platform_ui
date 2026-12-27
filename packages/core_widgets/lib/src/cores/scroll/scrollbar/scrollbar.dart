@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../events/event.dart' show Event;
 import '../../div/index.dart' show Div;
-import '../../event/index.dart' show PointerEventDetails;
+import '../../div/event/index.dart' show PointerEventDetails;
 import '../position.dart' show ScrollHostPosition;
 
 part 'painter.dart';

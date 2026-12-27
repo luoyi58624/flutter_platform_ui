@@ -1,4 +1,4 @@
-import 'package:core_widgets/src/cores/event/engin.dart' show EventEngin, EventHost, EventInput;
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventEngin, EventHost, EventInput;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 

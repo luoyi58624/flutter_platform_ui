@@ -6,7 +6,7 @@ import '../cores/div/index.dart' show Div;
 import '../cores/scroll/internal/drag_relay.dart' show ChainedDrag, RelayDrag, openDrag, registerDragOpener;
 import '../cores/scroll/viewport.dart' show ElViewport;
 import '../events/event.dart' show Event, EventConfig;
-import '../cores/event/index.dart' show DragEventDetails;
+import '../cores/div/event/index.dart' show DragEventDetails;
 
 /// 由 [Event] 识别拖动、沿用分页控制器与吸附物理的分页视图。
 ///

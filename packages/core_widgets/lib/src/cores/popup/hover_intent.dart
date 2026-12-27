@@ -4,7 +4,7 @@ import 'dart:ui' show Offset, Rect;
 import 'package:flutter/foundation.dart' show immutable, setEquals, VoidCallback, visibleForTesting;
 import 'package:flutter/gestures.dart';
 
-import '../event/engin.dart' show EventEngin;
+import '../div/event/engin.dart' show EventEngin;
 
 /// 悬停打开、停留与离开触发区域时的行为。
 @immutable

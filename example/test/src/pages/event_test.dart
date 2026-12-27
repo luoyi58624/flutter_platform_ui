@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' show Div, EventEngin, Scroll;
 // 仅测试 binding 需要混入与生产入口相同的指针派发逻辑。
-import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:example/main.dart' show MainApp;
 import 'package:example/main_event.dart' as standalone;
 import 'package:flutter/gestures.dart' show kLongPressTimeout, kSecondaryMouseButton;

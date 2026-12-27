@@ -798,7 +798,7 @@ if (bits == _opBg) {
 
 ## 8. 按需分配、交互与焦点
 
-**源码：** `render/div.dart`、`focus/binding.dart`、`../../foundation/focus/indicator.dart`、`../event/engin.dart`、`../event/pointer/route.dart`、`render/hit_bounds.dart`。
+**源码：** `render/div.dart`、`focus/binding.dart`、`../../foundation/focus/indicator.dart`、`event/engin.dart`、`event/pointer/route.dart`、`render/hit_bounds.dart`。
 
 | 对象或资源 | 分配或登记时机 |
 | --- | --- |

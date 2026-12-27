@@ -6,7 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard;
 
 import '../../../../flutter_widgets.dart';
-import '../../event/engin.dart' show EventEngin, EventInput, PointerEventDetails;
+import '../../div/event/engin.dart' show EventEngin, EventInput, PointerEventDetails;
 import '../../scroll/viewport.dart' show ScrollViewport;
 import 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
 

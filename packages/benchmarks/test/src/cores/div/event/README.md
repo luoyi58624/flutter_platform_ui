@@ -8,7 +8,7 @@
 
 ## `e117f4f` 批量吞吐：[Windows Profile / AOT](PROFILE.md) · [延后建表前后分配对照](ALLOCATION.md)
 
-先看[同轨迹的同步耗时](PROFILE.md#相对-listener-的同步耗时)：原生 Listener、引擎原始回调、GestureDetector、引擎手势。Windows 和 Chrome 都用包含[多指重入修复](../../../../../../core_widgets/test/src/cores/event/dispatch_reentrancy_test.dart)和[命中索引延后创建](../../../../../../core_widgets/test/src/cores/event/allocation_test.dart)的同一版代码重编译。每端 29 条轨迹、20 轮，每侧每场景 4,000 批。23 个手势指标按原来的分位数和置信区间判定，Listener 是原始输入基准，不参与手势计分。
+先看[同轨迹的同步耗时](PROFILE.md#相对-listener-的同步耗时)：原生 Listener、引擎原始回调、GestureDetector、引擎手势。Windows 和 Chrome 都用包含[多指重入修复](../../../../../../core_widgets/test/src/cores/div/event/dispatch_reentrancy_test.dart)和[命中索引延后创建](../../../../../../core_widgets/test/src/cores/div/event/allocation_test.dart)的同一版代码重编译。每端 29 条轨迹、20 轮，每侧每场景 4,000 批。23 个手势指标按原来的分位数和置信区间判定，Listener 是原始输入基准，不参与手势计分。
 
 **带识别的成本离 Listener 还有多远？** 下表每格依次为 **原生 Listener / EventEngin 手势 / GestureDetector**，单位 µs。单击取同步输入，拖动与缩放取每次稳定更新。三列使用相同计时窗口，不能把差额直接解释成竞技场本身的耗时。长按依赖计时器，单看同步派发会漏掉回调，因此只在完整报告里对照全程。
 
@@ -179,7 +179,7 @@ Windows x64，Ryzen 7 5800H，Flutter 3.50.3（493b58a7f99），Dart 3.14.3，�
 - 单击在四轮中各有两轮更快，不能根据汇总的 1.05× 宣称一方稳定领先。特别是 `tap` 这一行，Flutter 各轮 p50 跨度很大。双击、长按和鼠标右键四轮都是 Div 用时更低，但这些路径受测试时钟影响。
 - 横拖、纵拖、自由拖动的稳定更新是 Div 用时约为官方的两倍。点击与拖动同时声明时，完整交互接近，稳定更新却仍有差距；只看整次会掩盖连续输入的成本。
 - 仅监听原始指针时差距最大。单层到十层的 Move，每次输入的总成本在 Div 侧增长更明显。这是**各层都真实接收回调**的场景，不等于普通十层布局。对手是 Listener，不是十个手势识别器。
-- 下一步优先分离 [原始详情与局部位移换算](../../../../../../core_widgets/lib/src/cores/event/engin.dart)、[指针路由与参与者遍历](../../../../../../core_widgets/lib/src/cores/event/pointer/route.dart) 的成本，再测只需原始回调时能否省去手势路径。这里只测了整体，尚未证明哪个函数是瓶颈，不能据此承诺移除竞技场后可得到多少收益。
+- 下一步优先分离 [原始详情与局部位移换算](../../../../../../core_widgets/lib/src/cores/div/event/engin.dart)、[指针路由与参与者遍历](../../../../../../core_widgets/lib/src/cores/div/event/pointer/route.dart) 的成本，再测只需原始回调时能否省去手势路径。这里只测了整体，尚未证明哪个函数是瓶颈，不能据此承诺移除竞技场后可得到多少收益。
 
 ## 测量边界
 

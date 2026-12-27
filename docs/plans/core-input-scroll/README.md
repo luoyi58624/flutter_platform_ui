@@ -59,7 +59,7 @@ final shown = await rows.jumpToIndex(8500, alignment: .5);
 packages/core_widgets/lib/src/
   events/                 Event、TableEvent、TreeEvent 等事件配置
   foundation/viewport/    只读可见性、坐标变换、显露目标、选择项身份（不 import 业务）
-  cores/event/            输入桥、指针序列、认领与接力、tap/drag/scale、键盘
+  cores/div/event/            输入桥、指针序列、认领与接力、tap/drag/scale、键盘
   cores/scroll/
     index.dart            仅 show 公开 API；内部 helper 不经聚合口反向导入
     host/                 Scroll、ScrollState、能力安装、Scope、快照、生命周期

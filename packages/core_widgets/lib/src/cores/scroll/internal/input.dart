@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 
 import '../../../../flutter_widgets.dart';
 import '../../../events/event.dart' show Event, EventConfig;
-import '../../event/engin.dart' show DragEventDetails, EventEngin, PointerEventDetails;
+import '../../div/event/engin.dart' show DragEventDetails, EventEngin, PointerEventDetails;
 import '../position.dart' show ScrollHostController;
 
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。
