@@ -2,9 +2,12 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver, VirtualGrid, VirtualList, Text;
+import 'package:core_widgets/cores.dart'
+    show Div, PointerEventDetails, Scroll, ScrollDriver, VirtualGrid, VirtualList, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/gestures.dart' show kPrimaryButton;
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 
 import 'input.dart';
@@ -12,6 +15,7 @@ import 'scroll_frame.dart';
 import 'skin.dart';
 import 'toggle.dart';
 
+part 'drag_list_box.dart';
 part 'simple_combo.dart';
 
 /// 单选、资源管理器式扩展选择，或独立的复选标记。
@@ -110,6 +114,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   bool get _enabled => widget.onChanged != null;
   bool get _checked => widget.mode == .checked;
   bool get _simple => widget is _ComboList;
+  void Function(int, int)? get _moveRow => null;
   List<SelectOption<T>> get _items => widget.options;
   WinListSource<T>? get _source => _items is WinListSource<T> ? _items as WinListSource<T> : null;
 
@@ -356,18 +361,34 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     final color = !enabled ? s.disabledInk : (filled ? s.onAccent : s.controlInk);
     final open = widget.onActivate;
     final caption = item.label ?? item.text;
+    final move = enabled ? _moveRow : null;
     return Div(
       key: ValueKey<T>(item.value),
       selected: selected,
       disabled: !enabled,
-      semantics: .new(
-        container: true,
-        label: item.text,
-        enabled: enabled,
-        selected: _checked ? null : selected,
-        checked: _checked ? selected : null,
-        onTap: enabled ? () => _click(index) : null,
-      ),
+      semantics: move == null
+          ? .new(
+              container: true,
+              label: item.text,
+              enabled: enabled,
+              selected: _checked ? null : selected,
+              checked: _checked ? selected : null,
+              onTap: enabled ? () => _click(index) : null,
+            )
+          : .new(
+              container: true,
+              properties: .new(
+                label: item.text,
+                enabled: true,
+                selected: selected,
+                onTap: () => _click(index),
+                value: '第 ${index + 1} 项，共 ${_items.length} 项',
+                increasedValue: index == _items.length - 1 ? null : '第 ${index + 2} 项',
+                decreasedValue: index == 0 ? null : '第 $index 项',
+                onIncrease: index == _items.length - 1 ? null : () => move(index, index + 1),
+                onDecrease: index == 0 ? null : () => move(index, index - 1),
+              ),
+            ),
       event: !enabled
           ? null
           : .new(
@@ -447,6 +468,27 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     },
   );
 
+  Widget _linear(ControlSkin skin) => Scroll.virtual(
+    controller: _scroll,
+    semanticChildCount: _items.length,
+    segments: [
+      VirtualList.builder(
+        itemCount: _items.length,
+        itemExtent: _height,
+        findChildIndexCallback: _source?._find,
+        addAutomaticKeepAlives: false,
+        itemBuilder: (context, i) => _row(i, skin),
+      ),
+    ],
+  );
+
+  void _focusChanged(bool active) {
+    if (mounted && _active != active) {
+      setState(() => _active = active);
+      if (active) _reveal();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ControlSkin.of(context);
@@ -460,12 +502,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
       focusNode: _focus,
       autofocus: widget.autofocus,
       canRequestFocus: _enabled && _cursor >= 0,
-      onFocusChange: (active) {
-        if (mounted && _active != active) {
-          setState(() => _active = active);
-          if (active) _reveal();
-        }
-      },
+      onFocusChange: _focusChanged,
       onKeyEvent: _key,
       child: Div(
         semantics: .new(container: true, label: widget.semanticLabel, enabled: _enabled),
@@ -480,21 +517,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         child: WinScrollFrame(
           verticalStep: _height,
           fixedTracks: _simple ? const {.vertical} : const {},
-          child: widget is WinGridView<T>
-              ? _grid(widget as WinGridView<T>, s)
-              : Scroll.virtual(
-                  controller: _scroll,
-                  semanticChildCount: _items.length,
-                  segments: [
-                    VirtualList.builder(
-                      itemCount: _items.length,
-                      itemExtent: _height,
-                      findChildIndexCallback: _source?._find,
-                      addAutomaticKeepAlives: false,
-                      itemBuilder: (context, i) => _row(i, s),
-                    ),
-                  ],
-                ),
+          child: widget is WinGridView<T> ? _grid(widget as WinGridView<T>, s) : _linear(s),
         ),
       ),
     );

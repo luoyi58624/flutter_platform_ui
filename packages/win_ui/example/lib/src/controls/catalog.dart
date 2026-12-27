@@ -11,6 +11,7 @@ import 'fields.dart';
 import 'flyouts.dart';
 import 'menus.dart';
 import 'navigation.dart';
+import 'ordering.dart';
 import 'paging.dart';
 import 'rebar.dart';
 import 'selection.dart';
@@ -329,5 +330,6 @@ class const ControlSample(
       FontSample(),
       size: .new(570, 422),
     ),
+    .new('ordering', '拖动排序', .list, '按鼠标、键盘或按钮调整目录顺序', ['WinDragListBox'], OrderingSample(), size: .new(484, 446)),
   ];
 }

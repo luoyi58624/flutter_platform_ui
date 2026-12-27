@@ -464,6 +464,25 @@ void main() {
     expect(DeskLabels.text('Microsoft YaHei UI   ·   18.0 磅'), findsOne);
   });
 
+  testWidgets('快捷目录顺序按业务值联动，锁定后仍能更换选择', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'ordering');
+    await d.settle();
+    final box = d.key('folders-order');
+    Finder item(String name) => find.descendant(of: box, matching: d.key(name));
+    await d.click(item('文档'));
+    await d.press(.arrowUp, alt: true);
+    expect(DeskLabels.text('文档   ·   第 2 项，共 11 项'), findsOne);
+    await d.click(d.key('folder-up'));
+    expect(DeskLabels.text('文档   ·   第 1 项，共 11 项'), findsOne);
+    await d.click(d.key('folder-lock'));
+    await d.click(item('图片'));
+    expect(DeskLabels.text('图片   ·   第 4 项，共 11 项'), findsOne);
+    expect(t.widget<WinButton>(d.key('folder-down')).disabled, isTrue);
+    expect(t.widget<WinDragListBox<String>>(box).onReorder, isNull);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

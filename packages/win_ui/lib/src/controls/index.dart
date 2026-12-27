@@ -25,7 +25,7 @@ export 'info_bar.dart' show WinInfoBar, WinSeverity;
 export 'input.dart' show WinInput, WinPasswordBox;
 export 'ip_address_box.dart' show WinIpAddressBox;
 export 'keycap.dart' show WinKeycap, WinKeyTone;
-export 'list_box.dart' show WinListBox, WinListMode, WinGridView, WinListSource, WinSimpleComboBox;
+export 'list_box.dart' show WinListBox, WinListMode, WinGridView, WinListSource, WinSimpleComboBox, WinDragListBox;
 export 'magnifier.dart' show WinMagnifier;
 export 'menu_button.dart' show WinMenuButton;
 export 'navigation_view.dart' show WinNavigationView, WinNavigationViewState, WinNavigationItem;
