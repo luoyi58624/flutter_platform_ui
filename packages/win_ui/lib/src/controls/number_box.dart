@@ -70,6 +70,7 @@ class _NumberState extends InputNumberState {
       context,
       field.style,
       error: field.error || formError?.isNotEmpty == true,
+      readOnly: readOnly,
       buttons: field.showButtons,
     );
     return LayoutBuilder(

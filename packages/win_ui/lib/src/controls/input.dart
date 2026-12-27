@@ -99,6 +99,8 @@ class _WinInputState extends InputState {
   WinInput get field => widget as WinInput;
   InputFrame? _frame;
   double _width = 0;
+  (ControlSkin, Color, double, Object)? _clearAppearance;
+  Widget? _clearAction;
 
   @override
   Style? get style => _frame?.frame ?? super.style;
@@ -115,9 +117,14 @@ class _WinInputState extends InputState {
       context,
       field.style,
       error: field.error || formError?.isNotEmpty == true,
+      readOnly: readOnly,
       singleLine: field.singleLine,
       fixed: field.minLine == field.maxLine ? field.minLine : null,
     );
+    if (!field.clearable || disabled || readOnly) {
+      _clearAction = null;
+      _clearAppearance = null;
+    }
     if (!field.clearable && field.prefix == null && field.suffix == null) return super.build(context);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -133,14 +140,13 @@ class _WinInputState extends InputState {
     // 给正文保留一个字、插入点和内边距。窄窗先收紧附属间距，清除键仍保留独立命中区。
     final free = _width - math.min(56.0, _width * .55);
     final slots = (field.prefix == null ? 0 : 1) + (field.suffix == null ? 0 : 1);
-    Widget content(Widget editor) {
-      final clear = field.clearable && !readOnly && !disabled && text.isNotEmpty;
+    Widget content(Widget editor, bool clear) {
       final action = clear ? math.min(22.0, free) : 0.0;
       final limit = (free - action) / math.max(slots, 1);
       final edge = math.min(6.0, limit / 5);
       final gap = math.min(1.0, limit / 12);
       Widget slot(Widget child, bool prefix) => ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: limit),
+        constraints: .new(maxWidth: limit),
         child: Padding(
           padding: EdgeInsetsDirectional.only(start: prefix ? edge : gap, end: prefix ? gap : edge),
           child: child,
@@ -153,7 +159,7 @@ class _WinInputState extends InputState {
           Expanded(child: editor),
           if (clear)
             Padding(
-              padding: EdgeInsets.only(top: _frame!.clearTop),
+              padding: .only(top: _frame!.clearTop),
               child: _clearButton(context, action),
             ),
           if (field.suffix case final suffix?) slot(suffix, false),
@@ -161,30 +167,39 @@ class _WinInputState extends InputState {
       );
     }
 
-    if (!field.clearable) return content(editable);
-    return ValueListenableBuilder(
-      valueListenable: editingValue,
+    if (!field.clearable || readOnly || disabled) return content(editable, false);
+    // 光标、拖选与组字都会触发通知，但只有空与非空的切换改变布局。
+    // 直接读缓冲区长度，不为清除按钮组装 TextEditingValue 或拼接全文。
+    // 两种行只在这次 buildContent 有效，正文、前后缀或宽度变化后由下一轮重新构建。
+    Widget? empty, filled;
+    return ListenableBuilder(
+      listenable: editingValue,
       child: editable,
-      builder: (context, _, editor) => content(editor!),
+      builder: (context, editor) =>
+          buffer.length == 0 ? (empty ??= content(editor!, false)) : (filled ??= content(editor!, true)),
     );
   }
 
   /// 清除动作保留键盘连接，不向正文再次派发点击。
   Widget _clearButton(BuildContext context, double width) {
     final skin = ControlSkin.of(context);
-    return TapRegion(
+    final color = _frame?.frame.color ?? skin.ink;
+    final appearance = (skin, color, width, tapRegionGroup);
+    if (_clearAppearance == appearance) return _clearAction!;
+    _clearAppearance = appearance;
+    return _clearAction = TapRegion(
       groupId: tapRegionGroup,
       child: StopPropagation(
         child: Button(
           semanticLabel: '清除',
-          style: Style(
+          style: .new(
             width: width,
             height: 22,
             iconSize: 14,
             alignment: .center,
             cursor: SystemMouseCursors.click,
-            onHover: Style(bgColor: skin.accent.withValues(alpha: .15)),
-            onTap: Style(bgColor: skin.accent.withValues(alpha: .25)),
+            onHover: .new(bgColor: skin.accent.withValues(alpha: .15)),
+            onTap: .new(bgColor: skin.accent.withValues(alpha: .25)),
             onFocusVisible: skin.focus,
           ),
           onTap: (e) {
@@ -192,7 +207,7 @@ class _WinInputState extends InputState {
             clear();
             requestEditorFocus();
           },
-          child: WinIcon(.close, size: 13, color: _frame?.frame.color ?? skin.ink),
+          child: WinIcon(.close, size: 13, color: color),
         ),
       ),
     );
