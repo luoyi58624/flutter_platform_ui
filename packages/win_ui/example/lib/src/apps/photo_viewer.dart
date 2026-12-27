@@ -10,7 +10,7 @@ extension _Picture on _Photos {
     MenuItem(
       title: '删除',
       disabled: !_removable(item),
-      shortcut: const Shortcut(.delete),
+      shortcut: ShellMenu.delete,
       onPressed: () => _delete(item),
     ),
   ];

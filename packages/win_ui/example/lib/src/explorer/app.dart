@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../desktop/catalog.dart';
+import '../desktop/menu.dart';
 import '../desktop/preferences.dart';
 import '../desktop/session.dart';
 import '../desktop/wallpaper.dart';
@@ -237,20 +238,28 @@ class _ExplorerState extends State<ExplorerApp> {
 
   List<MenuItem> get viewItems => [
     if (model.computer || model.quick)
-      MenuItem(title: '按类别分组', selected: model.grouped, onPressed: () => changeView(null)),
+      ShellMenu.choice(title: '按类别分组', selected: model.grouped, onPressed: () => changeView(null)),
     for (final v in ExplorerLayout.values)
-      MenuItem(title: v.title, selected: !model.grouped && model.layout == v, onPressed: () => changeView(v)),
+      ShellMenu.choice(title: v.title, selected: !model.grouped && model.layout == v, onPressed: () => changeView(v)),
   ];
   List<MenuItem> get sortItems => [
     for (final col in model.columns)
-      MenuItem(
+      ShellMenu.choice(
         title: col.label,
         selected: model.sort == col,
         onPressed: () => model.order(col, ascending: model.ascending),
       ),
     const MenuItem.divider(),
-    MenuItem(title: '递增(A)', selected: model.ascending, onPressed: () => model.order(model.sort, ascending: true)),
-    MenuItem(title: '递减(D)', selected: !model.ascending, onPressed: () => model.order(model.sort, ascending: false)),
+    ShellMenu.choice(
+      title: '递增(A)',
+      selected: model.ascending,
+      onPressed: () => model.order(model.sort, ascending: true),
+    ),
+    ShellMenu.choice(
+      title: '递减(D)',
+      selected: !model.ascending,
+      onPressed: () => model.order(model.sort, ascending: false),
+    ),
   ];
 
   void contextMenu(Entry? item, Offset position, {bool tree = false}) {
@@ -285,7 +294,7 @@ class _ExplorerState extends State<ExplorerApp> {
     }
     if (node != null) {
       return [
-        MenuItem(title: '打开(O)', onPressed: () => open(node)),
+        MenuItem(title: '打开(O)', style: ShellMenu.defaultAction, onPressed: () => open(node)),
         MenuItem(
           title: '在新窗口中打开(E)',
           onPressed: () => session.launch(.explorer, file: node, newWindow: true),

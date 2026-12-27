@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../desktop/catalog.dart';
+import '../desktop/menu.dart';
 import '../desktop/session.dart';
 import 'store.dart';
 import 'transfer_dialog.dart';
@@ -122,7 +123,7 @@ class const FileCommands({
       copy(cut: true);
     } else if (Shortcut.paste.matches(event)) {
       paste();
-    } else if (const Shortcut(.delete).matches(event)) {
+    } else if (ShellMenu.delete.matches(event)) {
       remove();
     } else if (const Shortcut(.f2).matches(event)) {
       if (single != null && editable) rename(single!);
@@ -160,14 +161,14 @@ class const FileCommands({
       return [
         MenuItem(title: '还原(E)', onPressed: restore, leading: const WinIcon(.undo)),
         const MenuItem.divider(),
-        MenuItem(title: '删除(D)', onPressed: remove, shortcut: const Shortcut(.delete)),
+        MenuItem(title: '删除(D)', onPressed: remove, shortcut: ShellMenu.delete),
         MenuItem(title: '属性(R)', onPressed: properties),
       ];
     }
     return [
       if (item != null) ...[
         // Enter 在文件列表由 key() 处理，在菜单内必须留给当前聚焦的行（包括子菜单）。
-        MenuItem(title: '打开(O)', onPressed: () => open(item)),
+        MenuItem(title: '打开(O)', style: ShellMenu.defaultAction, onPressed: () => open(item)),
         if (handlers.isNotEmpty)
           MenuItem(
             title: '打开方式(H)',
@@ -232,7 +233,7 @@ class const FileCommands({
         const MenuItem.divider(),
       ],
       if (editable) ...[
-        MenuItem(title: '删除(D)', onPressed: remove, shortcut: const Shortcut(.delete)),
+        MenuItem(title: '删除(D)', onPressed: remove, shortcut: ShellMenu.delete),
         MenuItem(
           title: '重命名(M)',
           disabled: item == null,

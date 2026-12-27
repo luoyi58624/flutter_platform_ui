@@ -22,7 +22,12 @@ class _ProjectExampleState extends State<ProjectExample> {
       child: ComponentProvider(
         components: WinComponents(win7: aero),
         child: DefaultTextStyle(
-          style: TextStyle(fontFamily: 'Segoe UI', fontSize: 13, color: Color(dark ? 0xffeeeeee : 0xff151515)),
+          style: .new(
+            fontFamily: 'Segoe UI',
+            fontFamilyFallback: WinComponents.fontFallback,
+            fontSize: 13,
+            color: .new(dark ? 0xffeeeeee : 0xff151515),
+          ),
           child: child!,
         ),
       ),

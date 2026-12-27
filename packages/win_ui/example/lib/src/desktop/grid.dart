@@ -10,6 +10,7 @@ import '../files/commands.dart';
 import '../files/drag.dart';
 import '../files/store.dart';
 import 'catalog.dart';
+import 'menu.dart';
 import 'preferences.dart';
 import 'session.dart';
 
@@ -334,7 +335,7 @@ class _DesktopGridState extends State<DesktopGrid> {
         title: '查看(V)',
         children: [
           for (final (size, label) in const [(48.0, '大图标(R)'), (32.0, '中等图标(M)'), (24.0, '小图标(N)')])
-            MenuItem(
+            ShellMenu.choice(
               title: label,
               selected: prefs.iconSize == size,
               onPressed: () => prefs.update((p) => p.iconSize = size),
@@ -367,7 +368,7 @@ class _DesktopGridState extends State<DesktopGrid> {
             (DesktopOrder.type, '项目类型'),
             (DesktopOrder.date, '修改日期'),
           ])
-            MenuItem(
+            ShellMenu.choice(
               title: name,
               selected: prefs.iconOrder == type,
               onPressed: () => prefs.update((p) => p.iconOrder = type),
@@ -380,12 +381,12 @@ class _DesktopGridState extends State<DesktopGrid> {
       const MenuItem.divider(),
       MenuItem(
         title: '显示设置(D)',
-        leading: const WinIcon(.monitor),
+        leading: const ShellIcon('display', size: 16),
         onPressed: () => session.launch(.settings, page: 'display'),
       ),
       MenuItem(
         title: '个性化(R)',
-        leading: const WinIcon(.palette),
+        leading: const ShellIcon('personalize', size: 16),
         onPressed: () => session.launch(.settings, page: 'background'),
       ),
     ];

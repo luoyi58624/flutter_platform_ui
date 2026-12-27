@@ -1,30 +1,38 @@
 part of 'menu.dart';
 
+enum _MenuSurface { desktop, shell, aero, contrast }
+
 /// 四种入口共享面板与菜单栏外观。不缓存上下文、业务样式或菜单项。
 class _MenuSkin {
-  _MenuSkin._(this.aero, this.dark, this.rtl, this.inline, this.contrast, this.dpr);
+  _MenuSkin._(this.surface, this.dark, this.rtl, this.inline, this.dpr);
 
   // 每种外观只保留最近一次屏幕密度。拖动窗口跨显示器时替换，不积累任意缩放比例。
-  static final _recent = <(bool, bool, bool, bool, bool), _MenuSkin>{};
+  static final _recent = <(_MenuSurface, bool, bool, bool), _MenuSkin>{};
 
-  factory _MenuSkin(BuildContext context, {EdgeInsets? viewportPadding}) {
+  factory _MenuSkin(BuildContext context, {EdgeInsets? viewportPadding, bool shell = false}) {
     final inline = viewportPadding != null && _needsReturnRow(context, viewportPadding);
-    final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final aero = !contrast && WinComponents.of(context).win7;
+    final _MenuSurface surface;
+    if (MediaQuery.maybeHighContrastOf(context) ?? false) {
+      surface = .contrast;
+    } else if (WinComponents.of(context).win7) {
+      surface = .aero;
+    } else {
+      surface = shell ? .shell : .desktop;
+    }
     final dark = ThemeModeProvider.isDark(context);
     final rtl = Directionality.of(context) == .rtl;
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    final key = (aero, dark, rtl, inline, contrast);
+    final key = (surface, dark, rtl, inline);
     final skin = _recent[key];
     if (skin != null && skin.dpr == dpr) return skin;
-    return _recent[key] = _MenuSkin._(aero, dark, rtl, inline, contrast, dpr);
+    return _recent[key] = _MenuSkin._(surface, dark, rtl, inline, dpr);
   }
 
-  final bool aero;
-  final bool dark, rtl;
-  final bool inline;
-  final bool contrast;
+  final _MenuSurface surface;
+  final bool dark, rtl, inline;
   final double dpr;
+  bool get aero => surface == .aero;
+  bool get contrast => surface == .contrast;
 
   /// Win32 的描边和菜单文字左右各 7 像素的余量是物理像素，字号和行高才跟着 DPI 走。
   double get _pixel => 1 / dpr;
@@ -70,16 +78,20 @@ class _MenuSkin {
 
   BoxShadow _rail(double width, Color color) => .new(color: color, offset: .new(rtl ? -width : width, 0), inset: true);
 
-  late final Style _highlight = contrast
-      ? _contrastFocus
-      : aero
-      ? .new(
-          gradient: _vertical(_tone(0xfff2f8fc, 0xff52738a), _tone(0xffd8eaf5, 0xff36566d)),
-          border: .all(borderColor: _tone(0xff7da2ce, 0xff719bbb)),
-          borderRadius: .circular(3),
-          boxShadow: _bevel,
-        )
-      : .new(bgColor: _tone(0xff91c9f7, 0xff404040), boxShadow: dark ? null : [_rail(_gutter, const .new(0xff90c8f6))]);
+  late final Style _highlight = switch (surface) {
+    .contrast => _contrastFocus,
+    .shell => .new(bgColor: _tone(0xffffffff, 0xff414141)),
+    .desktop => .new(
+      bgColor: _tone(0xff91c9f7, 0xff404040),
+      boxShadow: dark ? null : [_rail(_gutter, const .new(0xff90c8f6))],
+    ),
+    .aero => .new(
+      gradient: _vertical(_tone(0xfff2f8fc, 0xff52738a), _tone(0xffd8eaf5, 0xff36566d)),
+      border: .all(borderColor: _tone(0xff7da2ce, 0xff719bbb)),
+      borderRadius: .circular(3),
+      boxShadow: _bevel,
+    ),
+  };
 
   late final _branch = Style(onSelected: _highlight);
   late final _checked = Style(onSelected: .new(boxShadow: [_rail(_checkWidth, _tone(0xff90c8f6, 0xff3e596d))]));
@@ -87,7 +99,7 @@ class _MenuSkin {
   /// 展开只高亮分支，勾选只为图标槽着色。Win10 直接复用行的绘制，不因选中增删绘制节点。
   Style? branchStyle(BuildContext context, MenuItem item) {
     if (item.children.isNotEmpty) return _branch;
-    if (!aero && !contrast && item.selected && !item.disabled) return _checked;
+    if (surface == .desktop && item.selected && !item.disabled) return _checked;
     return null;
   }
 
@@ -133,7 +145,82 @@ class _MenuSkin {
         : body;
   }
 
-  late final panel = aero ? _aeroPanel() : _desktopPanel();
+  late final panel = switch (surface) {
+    .aero => _aeroPanel(),
+    .shell => _shellPanel(),
+    .desktop || .contrast => _desktopPanel(),
+  };
+
+  static const _check = Icon.svg(
+    '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.45" '
+    'd="m3.5 7 3 3 6-6"/></svg>',
+  );
+
+  /// Win10 桌面 / 资源管理器的右键菜单：不画 Win32 图标轨道和蓝色勾选底板。
+  /// 图标列随桌面缩放，分隔线横跨图标列，悬停色延伸到描边内侧。
+  MenuStyle _shellPanel() {
+    final p = _pixel;
+    double snap(double n) => (n * dpr).round() * p;
+    final inset = snap(3);
+    final icon = snap(16);
+    return .new(
+      style: .new(
+        direction: rtl ? .rtl : .ltr,
+        options: const .new(pixelSnap: true),
+        minWidth: inline ? 208 : _minimum,
+        padding: .symmetric(horizontal: p, vertical: inset),
+        bgColor: _tone(0xfff2f2f2, 0xff2b2b2b),
+        border: .all(borderWidth: p, borderColor: _tone(0xffa0a0a0, 0xff555555)),
+        boxShadow: const [.new(color: .new(0x52000000), offset: .new(2, 2), blurRadius: 4)],
+        color: _ink,
+        iconColor: _ink,
+        fontFamily: 'Microsoft YaHei UI',
+        fontSize: 12,
+        fontWeight: .w400,
+        lineHeight: 1.25,
+        userSelect: .none,
+      ),
+      itemStyle: .new(
+        minHeight: inline ? 32 : snap(22),
+        alignment: AlignmentDirectional.centerStart,
+        padding: .symmetric(horizontal: snap(8) - p),
+        onFocus: _highlight,
+        onTap: _highlight,
+        onDisabled: .new(color: _disabled, iconColor: _disabled),
+      ),
+      groupStyle: .new(
+        padding: EdgeInsetsDirectional.fromSTEB(snap(34) - p, 4, 8, 2),
+        color: _tone(0xff545454, 0xffc8c8c8),
+        fontWeight: .w600,
+      ),
+      dividerStyle: .new(
+        options: const .new(pixelSnap: true),
+        height: p,
+        margin: .symmetric(vertical: inset, horizontal: snap(8) - p),
+        bgColor: _tone(0xffcccccc, 0xff505050),
+      ),
+      leadingPolicy: .always,
+      leadingStyle: .new(width: icon, iconSize: icon, alignment: .center),
+      leadingGap: snap(10),
+      trailingPolicy: .always,
+      trailingStyle: .new(
+        options: const .new(pixelSnap: true),
+        width: snap(12),
+        iconSize: snap(10),
+        alignment: .center,
+      ),
+      trailingGap: snap(8),
+      shortcutGap: snap(26),
+      selectedIcon: _check,
+      submenuIcon: _triangle,
+      submenuOffset: const .new(-2, 0),
+    );
+  }
+
+  static const _triangle = Icon.svg(
+    '<svg viewBox="0 0 10 10"><path fill="currentColor" d="M3 1 7 5 3 9Z"/></svg>',
+    matchTextDirection: true,
+  );
 
   /// 与 Win32 的列模型对齐：图标、标题、右对齐快捷键、箭头。
   /// 即使某一层没有快捷键或子菜单，右侧也不能随内容坍缩。
@@ -197,10 +284,7 @@ class _MenuSkin {
       // 96 DPI 下 GDI 将 Ctrl+V / Ctrl+Shift+S 排为 37 / 70 像素，Skia 的小数宽度会向上多占 1~2 列。
       // 只收紧这一档快捷键；颜色随行继承，禁用和高对比度反色不会单独漏掉这一列。
       shortcutStyle: dpr == 1 ? const .new(letterSpacing: -.12, opacity: 1) : null,
-      selectedIcon: const Icon.svg(
-        '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.45" '
-        'd="m3.5 7 3 3 6-6"/></svg>',
-      ),
+      selectedIcon: _check,
       submenuIcon: dpr < 1.5 || inline
           ? const Icon.svg(
               '<svg viewBox="0 0 9 9"><path fill="none" stroke="currentColor" stroke-width="1.1" d="M3 1 6.5 4.5 3 8"/></svg>',
@@ -263,10 +347,7 @@ class _MenuSkin {
       shortcutStyle: .new(fontSize: 12, color: _ink),
       shortcutGap: 24,
       selectedIcon: const PlatformIcons.desktop().check,
-      submenuIcon: const Icon.svg(
-        '<svg viewBox="0 0 10 10"><path fill="currentColor" d="M3 1 7 5 3 9Z"/></svg>',
-        matchTextDirection: true,
-      ),
+      submenuIcon: _triangle,
       submenuOffset: const .new(-2, 0),
     );
   }

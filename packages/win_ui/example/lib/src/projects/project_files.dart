@@ -1,8 +1,8 @@
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../desktop/menu.dart';
 import 'art.dart';
 
 /// 这是一份内存中的项目目录。菜单和工具栏的所有操作都不读写本地文件。
@@ -240,9 +240,9 @@ class _ProjectFilesState extends State<ProjectFiles> {
     for (final k in Kind.values) MenuItem(title: k.label, leading: k.glyph(16), onPressed: () => _create(k)),
   ];
   List<MenuItem> get _sorting => [
-    for (final s in _Sort.values) MenuItem(title: s.label, selected: _sort == s, onPressed: () => _sortBy(s)),
+    for (final s in _Sort.values) ShellMenu.choice(title: s.label, selected: _sort == s, onPressed: () => _sortBy(s)),
     const MenuItem.divider(),
-    MenuItem(title: '默认顺序', selected: _sort == null, onPressed: () => _sortBy(null)),
+    ShellMenu.choice(title: '默认顺序', selected: _sort == null, onPressed: () => _sortBy(null)),
   ];
   List<MenuItem> get _view => [
     MenuItem(title: '排序方式', children: _sorting),
@@ -260,7 +260,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
     MenuItem(
       title: '删除',
       leading: const WinIcon(.delete),
-      shortcut: const Shortcut(LogicalKeyboardKey.delete),
+      shortcut: ShellMenu.delete,
       disabled: item == null,
       onPressed: item == null ? null : () => _delete(item),
     ),
@@ -291,7 +291,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
   ];
   List<MenuItem> get _themes => [
     for (final aero in [true, false])
-      MenuItem(
+      ShellMenu.choice(
         title: aero ? 'Windows 7' : 'Windows 10',
         selected: _aero == aero,
         onPressed: () => widget.changeVersion(aero),

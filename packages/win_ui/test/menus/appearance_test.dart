@@ -1,39 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:core_widgets/cores.dart' as core show Div, Menu, Text;
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/pixels.dart';
 import '../support/stage.dart';
-
-/// 从实际合成后的色块取样，不把字体栅格化差异或测试机的本地字体固化成整张金图。
-class _Pixels {
-  _Pixels(this.width, this.rgba);
-
-  final int width;
-  final ByteData rgba;
-
-  static Future<_Pixels> read(WidgetTester tester, GlobalKey key) async {
-    final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final result = await tester.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: tester.view.devicePixelRatio);
-      try {
-        return _Pixels(image.width, (await image.toByteData(format: .rawRgba))!);
-      } finally {
-        image.dispose();
-      }
-    });
-    return result!;
-  }
-
-  /// 比较非文字像素，包括透明度。出错时保留行列方便定位偏移。
-  void check(int x, int y, int rgb) {
-    final i = 4 * (y * width + x);
-    expect(rgba.getUint32(i), (rgb << 8) | 255, reason: '($x, $y) 期望 #${rgb.toRadixString(16).padLeft(6, '0')}');
-  }
-}
 
 void main() {
   final windows = TargetPlatformVariant({.windows});
@@ -67,17 +39,17 @@ void main() {
     final next = t.getRect(find.byKey(const ValueKey<Object>('编辑(E)')).first).left - bar.left;
     await t.sendKeyEvent(.f10);
     await t.pumpAndSettle();
-    final focused = await _Pixels.read(t, key);
+    final focused = await Pixels.read(t, key);
     focused.check(3, 2, 0xe5f3ff);
     focused.check(next.round() + 3, 2, 0xffffff);
     await t.sendKeyEvent(.arrowRight);
     await t.pumpAndSettle();
-    final moved = await _Pixels.read(t, key);
+    final moved = await Pixels.read(t, key);
     moved.check(3, 2, 0xffffff);
     moved.check(next.round() + 3, 2, 0xe5f3ff);
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
-    final idle = await _Pixels.read(t, key);
+    final idle = await Pixels.read(t, key);
     idle.check(next.round() + 3, 2, 0xffffff);
     await t.sendKeyEvent(.keyF);
     await t.pumpAndSettle();
@@ -123,7 +95,7 @@ void main() {
         final start = rtl ? panel.right - title.right : title.left - panel.left;
         expect(start * dpr, closeTo(gutter + 4, .01));
 
-        final normal = await _Pixels.read(t, key);
+        final normal = await Pixels.read(t, key);
         int x(int fromStart) => rtl ? normal.width - fromStart - 1 : fromStart;
         final split = line + 6;
         normal.check(x(0), 2, 0xcccccc);
@@ -143,7 +115,7 @@ void main() {
         addTearDown(mouse.removePointer);
         await mouse.moveTo(title.center);
         await t.pumpAndSettle();
-        final hot = await _Pixels.read(t, key);
+        final hot = await Pixels.read(t, key);
         final y = split + 4;
         hot.check(x(2), y, 0xf2f2f2);
         hot.check(x(3), y, 0x90c8f6);
@@ -153,6 +125,72 @@ void main() {
         hot.check(x(gutter), y + line, 0xf2f2f2);
       }, variant: windows);
     }
+  }
+
+  for (final dark in [false, true]) {
+    testWidgets('Win10 右键 ${dark ? '暗' : '亮'}色：无图标底板，分隔线穿过图标列，悬停铺到边框', (t) async {
+      final key = GlobalKey();
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(500, 320);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: WinStage.build(
+            const WinContextMenu(
+              style: .new(style: .new(width: 224)),
+              items: [
+                MenuItem(title: '显示图标', selected: true),
+                MenuItem.divider(),
+                MenuItem(title: '粘贴', shortcut: .paste, disabled: true),
+                MenuItem(title: '刷新'),
+              ],
+              child: SizedBox.expand(),
+            ),
+            dark: dark,
+            width: 500,
+          ),
+        ),
+      );
+      final mouse = await t.createGesture(kind: .mouse, buttons: kSecondaryMouseButton);
+      await mouse.addPointer(location: const Offset(40, 40));
+      addTearDown(mouse.removePointer);
+      await mouse.down(const Offset(40, 40));
+      await mouse.up();
+      await t.pumpAndSettle();
+      final panel = t.getRect(find.byType(core.Menu));
+      expect(panel, const Rect.fromLTWH(40, 40, 224, 79));
+      final label = t.getRect(find.byWidgetPredicate((w) => w is core.Text && w.data == '显示图标'));
+      expect(label.left - panel.left, 34);
+      final normal = await Pixels.read(t, key);
+      final fill = dark ? 0x2b2b2b : 0xf2f2f2;
+      final edge = dark ? 0x555555 : 0xa0a0a0;
+      final rule = dark ? 0x505050 : 0xcccccc;
+      normal.check(40, 43, edge);
+      normal.check(41, 43, fill);
+      normal.check(45, 55, fill);
+      normal.check(47, 68, fill);
+      normal.check(48, 68, rule);
+      normal.check(255, 68, rule);
+      normal.check(256, 68, fill);
+
+      await mouse.moveTo(label.center);
+      await t.pumpAndSettle();
+      final over = await Pixels.read(t, key);
+      final hot = dark ? 0x414141 : 0xffffff;
+      over.check(40, 44, edge);
+      over.check(41, 44, hot);
+      over.check(262, 64, hot);
+      over.check(263, 64, edge);
+      over.check(44, 65, fill);
+      await mouse.moveTo(const Offset(90, 81));
+      await t.pumpAndSettle();
+      final disabled = await Pixels.read(t, key);
+      disabled.check(45, 81, fill);
+      await t.sendKeyEvent(.escape);
+      await t.pumpAndSettle();
+      expect(find.byType(core.Menu), findsNothing);
+    }, variant: windows);
   }
 
   for (final (dpr, height) in const [(1.0, 19), (1.75, 33)]) {
@@ -186,7 +224,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(box.center);
       await t.pumpAndSettle();
-      final hover = await _Pixels.read(t, key);
+      final hover = await Pixels.read(t, key);
       hover.check(3, 0, 0xcce8ff);
       hover.check(3, 1, 0xe5f3ff);
       hover.check(3, height - 1, 0xc2def5);
@@ -196,7 +234,7 @@ void main() {
 
       await mouse.down(box.center);
       await t.pumpAndSettle();
-      final tap = await _Pixels.read(t, key);
+      final tap = await Pixels.read(t, key);
       tap.check(3, 0, 0x99d1ff);
       tap.check(3, 1, 0xcce8ff);
       await mouse.up();
@@ -204,7 +242,7 @@ void main() {
       final panel = t.getRect(find.byType(core.Menu));
       expect(panel.left, box.left);
       expect(panel.top * dpr, closeTo(height, .001));
-      final open = await _Pixels.read(t, key);
+      final open = await Pixels.read(t, key);
       open.check(3, 0, 0x99d1ff);
       open.check(3, 1, 0xcce8ff);
       open.check(3, height - 1, 0x91c9f7);

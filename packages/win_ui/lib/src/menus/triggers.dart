@@ -43,7 +43,8 @@ class const WinPopupMenu({
   );
 }
 
-/// Windows 上下文菜单。右键或长按按指针定位；后代持焦时还支持菜单键和 Shift+F10。
+/// Windows 上下文菜单。Win10 使用资源管理器的右键外观，不沿用菜单栏下拉框的蓝色命令行。
+/// 右键或长按按指针定位；后代持焦时还支持菜单键和 Shift+F10。
 /// 持焦编辑器的输入法正在组字时不接管键盘，不影响显式的右键或长按。
 class const WinContextMenu({
   super.key,
@@ -66,7 +67,7 @@ class const WinContextMenu({
   /// 只让打开的面板订阅主题和视口。列表中即使有几百个触发器，换肤时也无需为每行合并样式。
   /// 用这一版配置构建，不能让上一个正在退场的面板读到下一次打开的命令。
   Widget _buildMenu(BuildContext context) {
-    final skin = _MenuSkin(context, viewportPadding: viewportPadding);
+    final skin = _MenuSkin(context, viewportPadding: viewportPadding, shell: true);
     return Menu.popup(
       context,
       items: _items,
