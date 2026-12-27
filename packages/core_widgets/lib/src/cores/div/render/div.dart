@@ -1159,6 +1159,7 @@ class RenderDiv extends RenderBox
   void visitInheritableChildren(void Function(InheritableNode child) visitor) => _visitNearestDescendants(visitor);
 
   /// 一次接收父级本帧的所有变化。遮挡只剪掉计算，不能丢掉最新父快照。
+  @internal
   @override
   InheritedDelta? reresolveFromInheritance(InheritedDelta change) {
     if (_fixed || !attached || _isDisposing || !_styleAttached) return null;
@@ -1187,6 +1188,7 @@ class RenderDiv extends RenderBox
 
   // --- Single child --------------------------------------------------------
 
+  /// 插入由宿主管理的子树。[RenderDiv.resolved] 只能接收一个 RenderBox，不能和自绘内容并存。
   @override
   void insert(RenderBox child, {RenderBox? after}) {
     _checkAlive();

@@ -29,7 +29,7 @@ const _pages = {
     'BoxShadow BorderStyle BorderSide BorderAlign Border Clipper Filter LinearGradient Outline Transform',
   ),
   'div/motion': ('过渡与动画', 'Transition TransitionField Animation AnimationDirection AnimationFillMode'),
-  'div/resolved': ('样式解析结果', 'ResolvedStyle InheritedBox ResolvedBox'),
+  'div/resolved': ('样式解析与结果', 'StyleEngin ResolvedStyle InheritedBox ResolvedBox'),
 };
 
 /// 从 docs 运行。默认只读核对；显式指定 --write 才生成参考页和独立示例目录。
@@ -58,14 +58,15 @@ Future<void> main(List<String> args) async {
     final session = contexts.contexts.first.currentSession;
     final exports = <String, (String, Element)>{};
     for (final entry in const {
-      'cores': 'src/cores/div/',
-      'event': 'src/events/event.dart',
-      'style': 'src/styles/style/',
+      'cores': ['src/cores/div/', 'src/cores/style/'],
+      'event': ['src/events/event.dart'],
+      'style': ['src/styles/style/'],
     }.entries) {
       final path = 'package:core_widgets/${entry.key}.dart';
       final library = await session.getLibraryByUri(path) as LibraryElementResult;
       for (final type in library.element.exportNamespace.definedNames2.values) {
-        if (type.library!.uri.toString().startsWith('package:core_widgets/${entry.value}')) {
+        final uri = type.library!.uri.toString();
+        if (entry.value.any((prefix) => uri.startsWith('package:core_widgets/$prefix'))) {
           exports[type.displayName] = (path, type);
         }
       }
@@ -183,6 +184,8 @@ int _writeType(StringBuffer out, Element type) {
   final members = <String, Element>{};
   if (type is InterfaceElement && type is! EnumElement) {
     for (final ctor in type.constructors.where((c) => !c.isPrivate)) {
+      // 纯静态入口的隐式构造器既不能直接调用，也不能被外部子类调用。
+      if (type is ClassElement && type.isAbstract && type.isFinal && ctor.isOriginImplicitDefault) continue;
       members[ctor.displayName] = ctor;
     }
   }

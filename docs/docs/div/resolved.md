@@ -1,12 +1,54 @@
 <!-- 由 docs/tool/api.dart 生成。更新 Dart 注释后执行 --write。 -->
 
-# 样式解析结果
+# 样式解析与结果
 
 ```dart
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/style.dart';
 ```
 
-读取 `RenderDiv.committedResolvedStyle` 得到当前提交的快照。声明用 [Style](./style)，不要把快照当作可变配置。`$absent` 表示省略参数。
+[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`RenderDiv.committedResolvedStyle` 是当前帧，真实尺寸在布局后读取。完整快照比较包括本地配置；仅比较继承部分时用 `inheritedValuesDiffer`。`$absent` 表示省略参数。
+
+## StyleEngin {#styleengin}
+
+将一份样式声明和当前输入解析为目标快照。不持有宿主、上下文或时钟。 两个入口都只继承显式传入的 `ResolvedStyle`，不会向上寻找视图。 结果不含布局测量值：百分比保留为比例，auto 由使用结果的布局算法决定。
+
+::: details 展开 StyleEngin 的完整长签名与默认参数
+```dart
+static ResolvedStyle resolve(
+  BuildContext context,
+  Style? style, {
+  ResolvedStyle? parent,
+  bool selected = false,
+  bool disabled = false,
+  bool hovered = false,
+  bool pressed = false,
+  bool focused = false,
+  bool focusWithin = false,
+  bool focusVisible = false,
+})
+
+static ResolvedStyle resolveWith(
+  Style? style, {
+  required Brightness brightness,
+  required double breakpointWidth,
+  BreakpointData breakpoints = const .new(),
+  ResolvedStyle? parent,
+  bool selected = false,
+  bool disabled = false,
+  bool hovered = false,
+  bool pressed = false,
+  bool focused = false,
+  bool focusWithin = false,
+  bool focusVisible = false,
+})
+```
+:::
+
+| 声明 | 说明 |
+| --- | --- |
+| `resolve(…)` | 在构建期间解析。仅声明了明暗或断点变体（包括嵌套分支）时才向 `context` 登记相应的环境依赖。引擎不会保存 `context`。 |
+| `resolveWith(…)` | 完全由调用方给出环境，不依赖 Widget 树。`breakpointWidth` 是断点 作用域的逻辑宽度，不是百分比尺寸的参照。各档位可同时命中。 `disabled` 仅抑制悬停与按压样式，不替宿主取消输入或释放真实焦点。 `focused` 包含 `focusWithin`，只有自身聚焦时 `focusVisible` 才生效。 |
 
 ## ResolvedStyle {#resolvedstyle}
 
@@ -16,6 +58,7 @@ import 'package:core_widgets/style.dart';
 ```dart
 const ResolvedStyle({
   TextStyle textStyle = initialTextStyle,
+  LocalStyleValues? local,
   TextAlign? textAlign,
   bool? softWrap,
   TextOverflow? textOverflow,
@@ -27,8 +70,17 @@ const ResolvedStyle({
   InheritedVars inheritedVars = InheritedVars.empty,
 })
 
+static LocalStyleValues? localValues({
+  StyleOptions? options,
+  TextOptions? textOptions,
+  UserSelect? userSelect,
+  Color? selectionColor,
+  Color? selectionBackgroundColor,
+})
+
 ResolvedStyle copyWith({
   Object? textStyle = $absent,
+  Object? local = $absent,
   Object? textAlign = $absent,
   Object? softWrap = $absent,
   Object? textOverflow = $absent,
@@ -48,6 +100,7 @@ ResolvedStyle copyWith({
 | `static const TextStyle initialTextStyle` | 根节点的默认文字外观。 |
 | `static const ResolvedStyle initial` | 根节点的默认样式。 |
 | `final TextStyle textStyle` | 子节点未覆盖文字属性时，直接共享父级的 Flutter 样式。 |
+| `final LocalStyleValues? local` | 仅作用在当前节点的值。更新时由 copyWith 一起替换，传 null 清除。 |
 | `final TextAlign? textAlign` | 继承自父级的段落对齐方式，未声明时按文字方向从行首排起。 |
 | `final bool? softWrap` | 仅当前节点是否允许自动换行。 |
 | `final TextOverflow? textOverflow` | 当前段落的溢出处理方式。 |
@@ -57,7 +110,13 @@ ResolvedStyle copyWith({
 | `final InheritedBox inheritedBox` | 光标、方向与图标等继承字段。 |
 | `final ResolvedBox box` | 当前节点的盒模型与装饰字段。 |
 | `final InheritedVars inheritedVars` | 后代共享的有效变量表。 |
+| `StyleOptions? get options` | 本节点绘制选项，不向子节点传递。 |
+| `TextOptions? get textOptions` | 本段文字的高级排版选项。 |
+| `UserSelect? get userSelect` | 本节点对文字选择的声明，未指定时由选择宿主沿实际边界查找。 |
+| `Color? get selectionColor` | 本节点激活的选区文字色，与正文色和组件选中态无关。 |
+| `Color? get selectionBackgroundColor` | 本节点激活的选区背景色。两种颜色独立回退，不在解析时展开祖先。 |
 | `Color? get currentColor` | 当前节点可供通用绘制与构建使用的颜色。 |
+| `localValues(…)` | 构造当前节点的局部配置。普通盒子不分配配置对象。 |
 | `TextStyle effectiveTextStyle([TextOptions? options])` | 仅在本地覆盖文字装饰或基线时派生样式，绘制和构建阶段共用此规则。 |
 | `bool inheritedValuesDiffer(ResolvedStyle other)` | 仅可继承字段变化时才通知后代。 |
 | `int get hashCode` | 与等值规则一致的哈希值。 |

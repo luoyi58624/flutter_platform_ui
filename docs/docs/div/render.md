@@ -6,11 +6,11 @@
 import 'package:core_widgets/cores.dart';
 ```
 
-自己绘制组件时，可以从 `RenderDiv` 读取尺寸和样式。只需要调整文字或间距时，直接使用 [Div](./)。
+已有每一帧的样式时，使用 `RenderDiv.resolved` 和 `applyStyle`。[独立接入示例](./engines#render)。需要自动订阅和动画时用 [Div](./)。
 
 ## RenderDiv {#renderdiv}
 
-Div 的渲染对象 —— 盒模型 + 样式 cascade + 事件。
+Div 的盒布局和绘制。使用 `RenderDiv.resolved` 独立渲染，或使用 `RenderDiv.new` 组合声明与事件。
 
 继承 `flutter.RenderBox` 的成员；下列为本类型声明或覆写的接口。
 
@@ -48,12 +48,7 @@ void setFocus(
   Offset? globalPosition,
   Offset? localPosition,
   bool focusVisible = false,
-})
-
-FieldMask reresolveFromInheritance(
-  ResolvedStyle? newParentResolved,
-  FieldMask changedMask, {
-  FieldMask inheritedThemeAnimationMask = FieldMask.empty,
+  bool focusWithin = false,
 })
 ```
 :::
@@ -61,6 +56,7 @@ FieldMask reresolveFromInheritance(
 | 声明 | 说明 |
 | --- | --- |
 | `RenderDiv(…)` | 创建供**自定义 RenderObject 宿主**直接持有的节点（render 层正门）。 |
+| `RenderDiv.resolved(ResolvedStyle value, {Semantics? semantics, Object? child})` | 独立渲染宿主。构造后立即可读 `committedResolvedStyle`，后续只接收 `applyStyle`。 不查找样式父级，不解析声明，不接入事件或动画。调用方负责提供每一帧的样式和环境变化。 `child` 可传字符串、纯文本混排等自绘载荷；Widget 和 WidgetSpan 请交给 Div。 手动管理的 RenderBox 子树使用 `add` 与 `remove`，不能当作内容载荷传入。 |
 | `FocusNode? get eventFocusNode` | 获取当前节点实际持有的焦点。菜单可据此恢复焦点，无需访问内部事件宿主。 |
 | `EventFocusTarget? get eventFocus` | **内部协作** · 用于处理事件焦点操作的内部目标。 |
 | `DivContent? get content` | 当前按需内容模块；空盒与普通 Widget 子树不创建模块。 |
@@ -88,10 +84,11 @@ FieldMask reresolveFromInheritance(
 | `bool get validForMouseTracker` | 此节点是否仍能接收鼠标跟踪事件。 |
 | `Rect get semanticBounds` | 容器捕获可见盒；外边距用于排布，不能扩大该区域的语义窗口。 |
 | `SemanticsNode? get debugSemantics` | 用于调试的语义节点。 |
-| `set style(Style? value)` | 样式推送通道（element updateRenderObject / 宿主共用）：identical 早退， 变更进 cascade diff，命中 transitions 的字段走补间。 |
+| `set style(Style? value)` | 声明变化和旧反馈释放属于同一批，挂载前只记住最新声明。 |
 | `set event(Event? value)` | 事件配置推送（element / 宿主共用）：非 null 懒建 dispatcher 并绑定； 置 null 后由内部焦点宿主按需回收派发器。 |
 | `set semantics(Semantics? value)` | 语义配置推送，变更标 semantics 脏。 |
 | `set disabled(bool value)` | 同步禁用状态，同时结束子树输入并刷新禁用样式。 |
+| `void applyStyle(ResolvedStyle value)` | 提交已决定的当前帧。差异由渲染对象计算，离树时也能更新；不会自动插值。 输入模式在构造时确定，混用声明与快照或向已销毁的节点写值会抛出 `StateError`。 |
 | `void setStyleParent(RenderDiv? value)` | **内部协作** · 绑定逻辑样式祖先；仅跨渲染树的节点登记额外继承关系。 |
 | `void bindElementHost(RenderElementHost host)` | **内部协作** · 绑定所属 Element，创建渲染对象时调用一次。 |
 | `void refreshTickerMode({bool active = true})` | **内部协作** · 换父后重新寻找环境，摘树期间立即静音现有时钟。 |
@@ -108,10 +105,10 @@ FieldMask reresolveFromInheritance(
 | `void setDark(bool v)` | 设置自身明暗状态，供直接持有节点的宿主使用；`Div` 由主题作用域驱动。 |
 | `void syncEnvironmentStates(int states)` | **内部协作** · 写入从主题与断点作用域读取的状态位，只有声明了对应变体才重新级联。 挂载前只记录状态位，首次级联在 attach 时完成。 |
 | `setFocus(…)` | 设置自身主焦点状态。由 Element 层 FocusNode listener 驱动。 `focusVisible`：本次聚焦是否为"应显示焦点指示"的形态（CSS `:focus-visible`）——Element 按所属 View 的导航输入状态同步；输入方式 改变时可在同一持焦节点上更新，失焦随 focus 位一起清零。 |
-| `void setFocusWithin(bool v)` | 设置自身或后代拥有焦点状态。仅驱动视觉变体。 |
+| `void setFocusWithin(bool v)` | 自身拥有主焦点时必然也在焦点路径上。 |
 | `void visitInheritableChildren(void Function(InheritableNode child) visitor)` | 遍历参与样式继承的子节点。 |
-| `void reresolveVarsFromInheritance(ResolvedStyle? newParentResolved)` | 沿用旧变量继承通道，从新父表重建并在有效值相等时截断传播。 |
-| `reresolveFromInheritance(…)` | 按变更字段重新解析继承样式，返回需要继续传递的字段。 |
+| `InheritedDelta? reresolveFromInheritance(InheritedDelta change)` | **内部协作** · 一次接收父级本帧的所有变化。遮挡只剪掉计算，不能丢掉最新父快照。 |
+| `void insert(RenderBox child, {RenderBox? after})` | 插入由宿主管理的子树。`RenderDiv.resolved` 只能接收一个 RenderBox，不能和自绘内容并存。 |
 | `void setupParentData(RenderObject child)` | 为子盒准备布局和兄弟链信息。 |
 | `double computeMinIntrinsicWidth(double height)` | 给定高度下的最小固有宽度。 |
 | `double computeMaxIntrinsicWidth(double height)` | 给定高度下的最大固有宽度。 |
@@ -192,7 +189,6 @@ static void paint(
 
 | 声明 | 说明 |
 | --- | --- |
-| `DivBorderPainter()` | 供子类初始化。 |
 | `paint(…)` | 在指定矩形上绘制静态边框，适用于自绘进度条等局部装饰。 |
 
 ## TextResolver {#textresolver}

@@ -10,6 +10,7 @@ export const catalog = [
         topics: [
           { text: '点击与状态', link: '/div/interaction' },
           { text: '外观与动画', link: '/div/usage' },
+          { text: '独立解析和渲染', link: '/div/engines' },
           { text: '挂载性能：100 行', link: '/div/performance' },
         ],
         api: [
@@ -19,7 +20,7 @@ export const catalog = [
           { text: 'Style API', link: '/div/style' },
           { text: '边框、绘制与变换', link: '/div/paint' },
           { text: '过渡与动画', link: '/div/motion' },
-          { text: '样式解析结果', link: '/div/resolved' },
+          { text: '样式解析与结果', link: '/div/resolved' },
         ],
       },
     ],
