@@ -12,7 +12,6 @@ import 'package:flutter/rendering.dart';
 import '../../../flutter_widgets.dart' show BuildContext;
 import '../../cores/div/style/cascade/resolver.dart' show StyleResolver;
 import '../../cores/div/style/cascade/spec.dart' show StyleSpec;
-import '../../cores/div/style/environment/responsive.dart' show EnvironmentStates;
 import '../../cores/div/style/state/state.dart' show DivState;
 import 'dimension.dart' show Dimension;
 
@@ -127,7 +126,7 @@ class Style with _$Style {
 
   /// 按 Div 的级联顺序解析主题与断点。向外部控件传递样式时可同时指定选中和禁用状态。
   Style resolveEnvironment(BuildContext context, {bool selected = false, bool disabled = false}) {
-    var states = EnvironmentStates.read(context, this);
+    var states = StyleResolver.readEnvironmentStates(context, this);
     if (selected) states |= 1 << DivState.selected.index;
     if (disabled) states |= 1 << DivState.disabled.index;
     return StyleSpec.activeVariantsOf(this, states).fold(this, (style, variant) => style.merge(variant));

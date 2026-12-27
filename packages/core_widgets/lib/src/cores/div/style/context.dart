@@ -2,8 +2,8 @@ import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../flutter_widgets.dart';
 import '../render/div.dart' show RenderDivStateAccess;
+import '../theme_mode.dart' show ThemeModeProvider;
 import 'dependency_scope.dart' show StyleDependencyScope;
-import 'environment/theme_mode.dart' show ThemeModeProvider;
 import 'state/state.dart' show DivState;
 import '../../../styles/style/style.dart' show Style;
 

@@ -5,11 +5,11 @@ import 'element/element.dart' show DivElement;
 import '../../events/event.dart' show Event;
 import 'render/div.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
+import 'style/cascade/resolver.dart' show StyleResolver;
 import 'style/context.dart' show StyleContext;
 import 'style/dependency_scope.dart' show StyleDependencyScope;
-import 'style/environment/responsive.dart' show EnvironmentStates;
-import 'style/environment/theme_mode.dart' show ThemeModeProvider;
 import 'style/state/build_dependency_phase.dart' show BuildDependencyPhase;
+import 'theme_mode.dart' show ThemeModeProvider;
 import '../../styles/style/style.dart' show Style;
 
 /// Div：盒模型 + 样式 + 事件节点。
@@ -106,7 +106,7 @@ class Div extends RenderObjectWidget {
     final render = RenderDiv(style: style, event: event, semantics: semantics, disabled: disabled, selected: selected);
     _syncPhysicalPixels(context, render, style);
     // 首次级联留到 attach，此处只记录样式变体实际订阅的明暗与断点位。
-    render.syncEnvironmentStates(EnvironmentStates.read(element, style));
+    render.syncEnvironmentStates(StyleResolver.readEnvironmentStates(element, style));
     render.bindElementHost(element);
     render.setStyleParent(StyleDependencyScope.maybeHostOf(context));
     return render;
@@ -125,7 +125,7 @@ class Div extends RenderObjectWidget {
         semantics: semantics,
         disabled: disabled,
         selected: selected,
-        environmentStates: EnvironmentStates.read(element, style),
+        environmentStates: StyleResolver.readEnvironmentStates(element, style),
         themeSwitch: ThemeModeProvider.switchingOf(element),
       );
     });

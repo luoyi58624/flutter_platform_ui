@@ -1,10 +1,10 @@
-import '../../../../../flutter_widgets.dart';
+import '../../../flutter_widgets.dart';
 
 /// 按宽度提供响应式断点，只在所读档位的判断结果变化时通知消费者。
 ///
 /// 默认构造沿用最近作用域的宽度基准，根作用域使用窗口宽度；[BreakpointProvider.container] 以自身布局约束的
 /// 最大宽度为基准，供容器查询使用。只有作用域读取宽度，后代按所读档位订阅布尔结果，不订阅连续宽度。
-/// [Div] 按样式中声明的 xs 到 xl 变体订阅对应档位，未声明响应式变体的视图不依赖此作用域。
+/// `Div` 按样式中声明的 xs 到 xl 变体订阅对应档位，未声明响应式变体的视图不依赖此作用域。
 class BreakpointProvider extends StatelessWidget {
   /// 创建沿用祖先宽度基准的断点作用域，根作用域使用窗口宽度。
   const BreakpointProvider({super.key, this.data, required this.child}) : container = false;

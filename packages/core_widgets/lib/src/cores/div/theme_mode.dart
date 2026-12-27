@@ -1,6 +1,6 @@
 import 'package:flutter/scheduler.dart';
 
-import '../../../../../flutter_widgets.dart';
+import '../../../flutter_widgets.dart';
 
 /// 向后代注入明暗与主题切换的统一过渡。
 ///
@@ -8,7 +8,7 @@ import '../../../../../flutter_widgets.dart';
 /// 和 [Curves.linear]。注入内容支持 [InheritedTheme.captureAll]，
 /// 浮层保留打开位置的明暗与过渡。
 ///
-/// [Div] 只在样式声明 onDark 变体时订阅明暗；切换当帧内重建的视图按 [switchingOf] 统一过渡。
+/// `Div` 只在样式声明 onDark 变体时订阅明暗；切换当帧内重建的视图按 [switchingOf] 统一过渡。
 class ThemeModeProvider extends StatelessWidget {
   /// 创建主题作用域。
   const ThemeModeProvider({super.key, required this.data, required this.child});

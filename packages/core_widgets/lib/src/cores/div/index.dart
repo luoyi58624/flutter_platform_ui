@@ -6,8 +6,8 @@ export 'div.dart' show Div;
 export 'stop_propagation.dart' show StopPropagation;
 export 'style/context.dart' show StyleContext;
 export 'style/resolved/inherited_vars.dart' show InheritedVars;
-export 'style/environment/breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;
-export 'style/environment/theme_mode.dart' show ThemeModeProvider, ThemeModeData;
+export 'breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;
+export 'theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 
 // 焦点与语义
 export 'focus/keep_focus.dart' show KeepFocusScope;

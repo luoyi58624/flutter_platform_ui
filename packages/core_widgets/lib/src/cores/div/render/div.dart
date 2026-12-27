@@ -31,8 +31,6 @@ import '../style/cascade/resolver.dart';
 import '../style/cascade/spec.dart';
 import '../style/cascade/tick.dart';
 import '../style/damage.dart';
-import '../style/environment/responsive.dart' show environmentStateMask;
-import '../style/environment/theme_mode.dart' show ThemeModeData;
 import '../style/inheritance/inheritable_node.dart';
 import '../style/internal/benchmark_probe.dart';
 import '../style/internal/bit_mask.dart';
@@ -41,6 +39,7 @@ import '../style/internal/field_spec.dart';
 import '../style/resolved/inherited_vars.dart';
 import '../style/state/state.dart';
 import '../style/state/vars_dependents.dart';
+import '../theme_mode.dart' show ThemeModeData;
 import 'box_painter.dart';
 import 'element_host.dart';
 import 'hit_bounds.dart';
@@ -439,7 +438,7 @@ class RenderDiv extends RenderBox
     if (themeSwitch != null) _markThemeTransition(themeSwitch);
     final selectedChanged = _stateHas(DivState.selected) != selected;
     final disabledChanged = this.disabled != disabled;
-    final environmentChanged = (_stateBits & environmentStateMask) ^ environmentStates;
+    final environmentChanged = (_stateBits & StyleResolver.environmentMask) ^ environmentStates;
     final finishDeferredCascade =
         (selectedChanged || disabledChanged || environmentChanged != 0) && _deferredCascadeRequested == null;
     final previousTextOptions = finishDeferredCascade ? _style?.textOptions : null;
@@ -781,7 +780,7 @@ class RenderDiv extends RenderBox
   /// 设置自身明暗状态，供直接持有节点的宿主使用；[Div] 由主题作用域驱动。
   void setDark(bool v) {
     final dark = 1 << DivState.dark.index;
-    syncEnvironmentStates((_stateBits & environmentStateMask & ~dark) | (v ? dark : 0));
+    syncEnvironmentStates((_stateBits & StyleResolver.environmentMask & ~dark) | (v ? dark : 0));
   }
 
   /// 写入从主题与断点作用域读取的状态位，只有声明了对应变体才重新级联。
@@ -789,8 +788,8 @@ class RenderDiv extends RenderBox
   /// 挂载前只记录状态位，首次级联在 attach 时完成。
   @internal
   void syncEnvironmentStates(int states) {
-    assert((states & ~environmentStateMask) == 0);
-    final changed = (_stateBits & environmentStateMask) ^ states;
+    assert((states & ~StyleResolver.environmentMask) == 0);
+    final changed = (_stateBits & StyleResolver.environmentMask) ^ states;
     if (changed == 0) return;
     _stateBits ^= changed;
     if (!attached) return;

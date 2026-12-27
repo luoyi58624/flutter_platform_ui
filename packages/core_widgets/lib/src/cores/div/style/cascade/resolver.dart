@@ -1,5 +1,8 @@
+import '../../../../../flutter_widgets.dart' show BuildContext;
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
+import '../../breakpoint.dart' show BreakpointProvider;
+import '../../theme_mode.dart' show ThemeModeProvider;
 import '../internal/bit_mask.dart';
 import '../internal/field_spec.dart';
 import '../resolved/builder.dart';
@@ -11,6 +14,21 @@ import 'spec.dart';
 /// 未覆写的继承字段组直接借用父级引用，声明按后写覆盖前写处理。
 class StyleResolver {
   const StyleResolver._();
+
+  /// 主题和断点占用的状态位。断点位与 [DivState.xs] 到 [DivState.xl] 同序。
+  static final int environmentMask = (1 << DivState.dark.index) | (BreakpointProvider.allBits << DivState.xs.index);
+
+  /// 只订阅样式及其嵌套变体声明的明暗与断点，未声明时不读取作用域。
+  static int readEnvironmentStates(BuildContext context, Style? style) {
+    assert(DivState.xl.index - DivState.xs.index == 4);
+    final mask = StyleSpec.variantStatesMaskOf(style);
+    if ((mask & environmentMask) == 0) return 0;
+    final dark = 1 << DivState.dark.index;
+    var states = (mask & dark) != 0 && ThemeModeProvider.isDark(context) ? dark : 0;
+    final levels = (mask >> DivState.xs.index) & BreakpointProvider.allBits;
+    if (levels != 0) states |= BreakpointProvider.matchOf(context, levels) << DivState.xs.index;
+    return states;
+  }
 
   /// 按当前状态与继承样式解析字段。
   static ResolvedStyle resolve({
