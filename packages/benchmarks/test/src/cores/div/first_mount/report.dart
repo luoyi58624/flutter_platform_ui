@@ -201,9 +201,11 @@ final class MountReport {
       final fixture = header['fixture'];
       final diagnostic = fixture == 3 || fixture == 5;
       final arms = (header['arms'] as List).cast<String>();
-      if (!const [2, 3, 4, 5].contains(fixture) ||
-          ((fixture == 4 || fixture == 5) && (header['indicator'] != 8 || header['fontWarm'] is! bool)) ||
-          header['engine'] != 'profile' ||
+      if (!const [2, 3, 4, 5, 6].contains(fixture) ||
+          (fixture >= 4 && (header['indicator'] != 8 || header['fontWarm'] is! bool)) ||
+          (fixture == 6
+              ? header['platform'] != 'web' || header['engine'] != 'release'
+              : header['platform'] == 'web' || header['engine'] != 'profile') ||
           header['unit'] != 'us' ||
           (!cold && header['n'] != 100) ||
           header['pid'] is! int ||

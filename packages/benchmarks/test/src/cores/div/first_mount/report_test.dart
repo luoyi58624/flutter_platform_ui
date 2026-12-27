@@ -81,6 +81,19 @@ void main() {
 
   MountReport read(String input) => MountReport()..read(input);
 
+  test('Web Release 与 Windows Profile 不能互相校准或混合组对', () {
+    String web(String raw) => raw
+        .replaceAll('"fixture":4', '"fixture":6')
+        .replaceAll('"windows"', '"web"')
+        .replaceAll('"profile"', '"release"');
+    final native = fixture(pairs: 10, rounds: 50);
+    final candidate = read(web(fixture(pairs: 10, rounds: 50, candidate: true)));
+    expect(candidate.summary(reference: read(web(native))).first['status'], '通过');
+    expect(candidate.summary(reference: read(native)).first['status'], '未验收');
+    expect(() => read(web(native).replaceFirst('"release"', '"profile"')), throwsFormatException);
+    expect(() => read(native.replaceFirst('"windows"', '"web"')), throwsFormatException);
+  });
+
   test('冷首用只接受每组三个新进程、零预热、各一帧，检查绝对差而非倍数', () {
     final input = fixture(pairs: 40, rounds: 1, cold: true);
     final aa = read(input);
