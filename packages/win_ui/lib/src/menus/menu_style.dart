@@ -215,6 +215,8 @@ class _MenuSkin {
         fontFamily: 'Microsoft YaHei UI',
         fontSize: 12,
         fontWeight: .w400,
+        // GDI 将单词的字距取整；只补偿英文单词之间的空白，避免把中文标题整体拉宽。
+        wordSpacing: p / 4,
         lineHeight: 1.25,
         userSelect: .none,
       ),
@@ -239,7 +241,15 @@ class _MenuSkin {
         bgColor: _tone(0xff919191, 0xff505050),
       ),
       leadingPolicy: .always,
-      leadingStyle: .new(options: const .new(pixelSnap: true), width: icon, iconSize: icon, alignment: .center),
+      // 图标所在的奇数高命令行，余下的一像素在下侧。小图标也以同一块位图区域居中。
+      leadingStyle: .new(
+        options: const .new(pixelSnap: true),
+        width: icon,
+        height: icon + p,
+        padding: .only(bottom: p),
+        iconSize: icon,
+        alignment: .center,
+      ),
       leadingGap: edge,
       trailingPolicy: .always,
       trailingStyle: .new(options: const .new(pixelSnap: true), width: icon, iconSize: icon, alignment: .center),
@@ -257,12 +267,12 @@ class _MenuSkin {
       submenuIcon: dpr < 1.5
           ? const Icon.svg(
               '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1" '
-              'd="M4.5 .1 11 6.5 4.5 13"/></svg>',
+              'd="M4.5 .2 10.8 6.5 4.5 12.8"/></svg>',
               matchTextDirection: true,
             )
           : const Icon.svg(
-              '<svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width=".8" '
-              'd="M4.65 .7 11.15 7.2 4.65 13.7"/></svg>',
+              '<svg viewBox="0 0 28 28"><path fill="none" stroke="currentColor" stroke-width="1.4" '
+              'd="M8.3 1.5 19.3 12.5 8.3 23.5"/></svg>',
               matchTextDirection: true,
             ),
       submenuOffset: .new(-2 * p, 0),

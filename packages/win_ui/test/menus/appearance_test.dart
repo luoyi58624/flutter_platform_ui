@@ -352,7 +352,10 @@ void main() {
                 MenuItem(title: '显示图标', selected: true),
                 MenuItem.divider(),
                 MenuItem(title: '粘贴', shortcut: .paste, disabled: true),
-                MenuItem(title: '刷新'),
+                MenuItem(
+                  title: '刷新',
+                  leading: SizedBox.square(dimension: 16, child: ColoredBox(color: .new(0xff174da8))),
+                ),
               ],
               child: SizedBox.expand(),
             ),
@@ -389,6 +392,13 @@ void main() {
       normal.check(end - indent - 1, separator, rule);
       normal.check(end - indent, separator, fill);
       normal.check(start + indent, separator + 1, fill);
+      final iconLeft = start + indent;
+      final iconTop = top + row * 2 + ruleHeight + (3 * dpr).round();
+      final iconSize = (16 * dpr).round();
+      normal.check(iconLeft, iconTop - 1, fill);
+      normal.check(iconLeft, iconTop, 0x174da8);
+      normal.check(iconLeft + iconSize - 1, iconTop + iconSize - 1, 0x174da8);
+      normal.check(iconLeft, iconTop + iconSize, fill);
 
       await mouse.moveTo(label.center);
       await t.pumpAndSettle();

@@ -7,7 +7,7 @@ abstract final class ShellMenu {
   static MenuStyle? fileStyle(BuildContext context) =>
       WinComponents.of(context).win7 || MediaQuery.highContrastOf(context)
       ? null
-      : const .new(shortcutPolicy: .hidden, trailingGap: 56);
+      : .new(shortcutPolicy: .hidden, trailingGap: 57 - 1.5 / MediaQuery.devicePixelRatioOf(context));
 
   /// Windows 用 Del 表示向前删除；核心跨平台快捷键保留原来的键帽符号。
   static const Shortcut delete = _DeleteKey();
@@ -35,7 +35,7 @@ class _ChoiceMark extends StatelessWidget {
     if (WinComponents.of(context).win7 || MediaQuery.highContrastOf(context)) return dot;
     final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
     final offset = (Directionality.of(context) == .rtl ? 3 : -3) * pixel;
-    return Transform.translate(offset: .new(offset, -.5 * pixel), child: dot);
+    return Transform.translate(offset: .new(offset, 0), child: dot);
   }
 }
 
