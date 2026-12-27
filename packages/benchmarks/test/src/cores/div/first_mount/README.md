@@ -157,7 +157,7 @@ N=1 首次调用还会引入大量 JIT 代码、类型和字段元数据；反�
 
 `samples.jsonl` 的 50 行对应 50 个成功进程：27 个时间、19 个批量堆、4 个单节点堆。work 为 Div 组 [级联, builder, 布局]；p50us 是整批微秒；total 每组为 [GC 前净新增个数, 字节, GC 后净增个数, 字节]，未扣空对照。例：bareA 的 Div 对象数为 (22,935 − 2,247) / 64 = 323.25。`classes.jsonl` 按 run + name 对应堆组，顺序同上。样本按用途分批，单节点和交叉规模不混入主组；采样器后续增加了握手/超时检查，复测保留最初与复测两轮。未携带 VM 地址、设备标识或日志。
 
-在仓库的 packages/benchmarks 目录运行。默认只计时，不需要服务。显式测堆使用本机 Flutter SDK 自带 Dart，需让 FLUTTER_ROOT 指向该 SDK；不同于 Flutter 自身生成的项目目录。先运行 flutter pub get。每次只改一个场景，不把启用 VM Service 的计时混入墙钟结果。
+在仓库的 packages/benchmarks 目录运行。默认只计时，不需要服务。显式测堆使用本机 Flutter SDK 自带 Dart，需让 FLUTTER_ROOT 指向该 SDK；不同于 Flutter 自身生成的项目目录。先运行 flutter pub get。每次只改一个场景，不把启用 VM Service 的计时混入墙钟结果。堆测试使用 `--enable-vmservice --no-dds`，让独立的采样器直连本次测试的回环服务，避免多次转发完整的类直方图。
 
 ```powershell
 # 在新的 PowerShell 中运行，使用当前 Flutter SDK

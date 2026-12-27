@@ -5,12 +5,12 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/core.dart' show BenchmarkProbe;
+import 'cases.dart' show MountCase;
 
 void main() {
   final env = Platform.environment;
@@ -31,7 +31,7 @@ void main() {
       throw ArgumentError.value(n, 'MOUNT_N', '16..1000，或在 leaf 堆模式使用 1 测首次使用');
     }
     if (depth < 0 || depth > 64) throw ArgumentError.value(depth, 'MOUNT_DEPTH', '0..64');
-    tester.view.physicalSize = Size(400, n * 10.0);
+    tester.view.physicalSize = .new(400, n * (pair == .text ? 24.0 : 10.0));
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -50,8 +50,16 @@ void main() {
 /// 固定 Flutter 宿主、约束与子节点形状，比较预先创建的 const 声明。
 enum _Pair {
   leaf(SizedBox(), Div()),
-  emptyStyle(SizedBox(), Div(style: Style())),
-  sized(SizedBox(width: 48, height: 8), Div(style: Style(width: 48, height: 8))),
+  emptyStyle(SizedBox(), Div(style: .new())),
+  sized(SizedBox(width: 48, height: 8), Div(style: .new(width: 48, height: 8))),
+  color(
+    SizedBox(width: 48, height: 8, child: ColoredBox(color: MountCase.ink)),
+    Div(style: .new(width: 48, height: 8, bgColor: MountCase.ink)),
+  ),
+  text(
+    Text('Ag', style: MountCase.textStyle, textScaler: .noScaling, maxLines: 1),
+    Div(style: .new(maxLines: 1), child: 'Ag'),
+  ),
   child(SizedBox(child: SizedBox()), Div(child: SizedBox())),
   inherited(SizedBox(), Div());
 
@@ -79,6 +87,12 @@ class _Mount {
   /// Column 常驻。每次都从空 children 切入，避免测到 const 更新复用或旧行退场。
   Future<void> setUp() async {
     Widget child = ValueListenableBuilder<Widget>(valueListenable: body, builder: (_, value, _) => value);
+    if (pair == .text) {
+      child = DefaultTextStyle(
+        style: MountCase.textStyle,
+        child: MediaQuery.withNoTextScaling(child: child),
+      );
+    }
     // 只加深常驻祖先，不在每行里额外构建这些 Padding。
     for (var i = 0; i < depth; i++) {
       child = Padding(padding: EdgeInsets.zero, child: child);
@@ -88,7 +102,7 @@ class _Mount {
         textDirection: TextDirection.ltr,
         child: pair == _Pair.inherited
             ? Div(
-                style: Style(fontSize: 14, vars: {for (var i = 0; i < 13; i++) i: i}),
+                style: .new(fontSize: 14, vars: {for (var i = 0; i < 13; i++) i: i}),
                 child: child,
               )
             : child,
@@ -128,14 +142,21 @@ class _Mount {
     expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
     expect(BenchmarkProbe.focusStateInstantiateCount, 0);
     expect(BenchmarkProbe.animDriverInstantiateCount, 0);
-    expect(BenchmarkProbe.paintControllerInstantiateCount, 0);
-    expect(BenchmarkProbe.textLayerInstantiateCount, 0);
+    // 同一堆入口也在旧版编译。旧版每个纯色矩形有一个控制器；
+    // 候选版的零分配硬断言在 matrix_test 和 mount_allocation_test。
+    expect(BenchmarkProbe.paintControllerInstantiateCount, pair == .color ? anyOf(0, count) : 0);
+    expect(BenchmarkProbe.textLayerInstantiateCount, pair == .text ? count : 0);
     expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
     expect(find.byWidget(pair.div, skipOffstage: false), findsNWidgets(count));
     expect(find.byWidget(pair.flutter, skipOffstage: false), findsNWidgets(name == 'flutter' ? n : 0));
     if (stage != EnginePhase.build && name != 'control') {
       final row = name == 'div' ? pair.div : pair.flutter;
-      expect(tester.getSize(find.byWidget(row).first), pair == _Pair.sized ? const Size(48, 8) : Size.zero);
+      final Size expected = switch (pair) {
+        .sized || .color => const .new(48, 8),
+        .text => const .new(30, 18),
+        _ => .zero,
+      };
+      expect(tester.getSize(find.byWidget(row).first), expected);
     }
   }
 
@@ -189,21 +210,21 @@ class _Mount {
         await _clear();
       }
     }
-    final observer = await tester.runAsync(() => _ProcessObserver.start(minCount: n == 1 ? 1 : 8));
+    final observer = await tester.runAsync(_ProcessObserver.start);
     if (observer == null) throw tester.takeException() ?? StateError('无法启动采样器');
     try {
-      // 先预热完整采样协议，避免把第一次建立进程通信算到空树上。
-      await _sample(observer, _trees['control']!);
-      await _clear();
+      // 首次通信和读取类表都在基线外完成。不再为一次无用的挂载多传两份全堆直方图。
+      expect(await tester.runAsync(() => observer.request('begin')), 'ready');
       for (final name in reverse ? _trees.keys.toList().reversed : _trees.keys) {
         final tree = _trees[name]!;
         var report = await _sample(observer, tree);
         if (report['gc'] != 0 && n != 1) {
-          debugPrintSynchronously('丢弃发生 GC 的 $name 样本，重新挂载一次');
+          debugPrintSynchronously('丢弃 $name：B → M 区间发生 ${report['gc']} 次 GC，重新挂载一次');
           await _clear();
           report = await _sample(observer, tree);
         }
         expect(report['gc'], 0, reason: '区间内发生 GC，请重新启动测试或减小批量');
+        expect(report['beforeGC'], greaterThan(0), reason: '未观测到基线 GC，不能确认空树口径');
         expect(report['afterGC'], greaterThan(0), reason: '未观测到采样后的 GC，不能确认存活口径');
         final classes = report['classes'] as Map;
         for (final type in ['DivElement', 'RenderDiv']) {
@@ -229,7 +250,7 @@ class _ProcessObserver {
   final Process process;
   final StreamIterator<String> output;
 
-  static Future<_ProcessObserver> start({required int minCount}) async {
+  static Future<_ProcessObserver> start() async {
     final uri = (await Service.getInfo()).serverUri;
     if (uri == null) throw StateError('请使用 --enable-vmservice');
     final root = Platform.environment['FLUTTER_ROOT'];
@@ -239,7 +260,7 @@ class _ProcessObserver {
     process.stderr.transform(utf8.decoder).listen(debugPrintSynchronously);
     final observer = _ProcessObserver(process);
     try {
-      final hello = jsonEncode({'uri': uri.toString(), 'id': Service.getIsolateId(Isolate.current), 'min': minCount});
+      final hello = jsonEncode({'uri': uri.toString(), 'id': Service.getIsolateId(Isolate.current)});
       if (await observer.request(hello) != 'ready') throw StateError('VM 采样器握手失败');
     } catch (_) {
       await observer.close(checkExit: false);
