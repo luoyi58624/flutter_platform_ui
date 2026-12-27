@@ -81,8 +81,8 @@ Widget divProgress() => const ProgressExample();
 @Preview(name: '旋转票根', group: 'Div', size: Size(640, 196))
 Widget divTransform() => const TransformExample();
 
-/// 一键对照 Flutter 与 Div 的 100 行挂载耗时，也可以手动复测单项。
-@Preview(name: '挂载性能：100 行', group: 'Div', size: Size(640, 420))
+/// 打开后自动对照 Flutter 与 Div 的 100 行挂载耗时。
+@Preview(name: '挂载性能：100 行', group: 'Div', size: .new(640, 224))
 Widget divPerformance() => const PerformanceExample();
 
 /// 预览使用现有 Flutter binding；外层 Div 只提供输入路径，点击由 RenderInputBox 接收。
