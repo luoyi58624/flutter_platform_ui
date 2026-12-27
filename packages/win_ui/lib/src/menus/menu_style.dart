@@ -350,9 +350,17 @@ class _MenuSkin {
       shortcutPolicy: .always,
       minShortcutWidth: gap,
       shortcutGap: gap,
-      // 96 DPI 下 GDI 将 Ctrl+V / Ctrl+Shift+S 排为 37 / 70 像素，Skia 的小数宽度会向上多占 1~2 列。
-      // 只收紧这一档快捷键；颜色随行继承，禁用和高对比度反色不会单独漏掉这一列。
-      shortcutStyle: dpr == 1 ? const .new(letterSpacing: -.12, opacity: 1) : null,
+      // 微软雅黑 UI 的 GDI 字宽随字号独立取整。只调整实测档位的快捷键字距；
+      // 不挪动标题、空白槽位或箭头，仍随行继承禁用色和高对比度反色。
+      shortcutStyle: inline
+          ? null
+          : switch (dpr) {
+              1 => const .new(letterSpacing: -.12, opacity: 1),
+              1.5 => const .new(letterSpacing: -.06, opacity: 1),
+              1.75 => const .new(letterSpacing: .05, opacity: 1),
+              2 => const .new(letterSpacing: -.04, opacity: 1),
+              _ => null,
+            },
       selectedIcon: _check,
       submenuIcon: dpr < 1.5 || inline
           ? const Icon.svg(

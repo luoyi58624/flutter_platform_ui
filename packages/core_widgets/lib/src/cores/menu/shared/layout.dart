@@ -2,24 +2,38 @@ part of '../menu.dart';
 
 /// 定宽时只测量快捷键列，自适应时再测量标题。图标与间距使用行内已知的固定宽度。
 class _MenuLayout extends SingleChildRenderObjectWidget {
-  const _MenuLayout({required this.fillWidth, required this.minShortcutWidth, required super.child});
+  const _MenuLayout({
+    required this.fillWidth,
+    required this.minShortcutWidth,
+    required this.pixelRatio,
+    required super.child,
+  });
 
   final bool fillWidth;
   final double minShortcutWidth;
+  final double pixelRatio;
 
   @override
-  _RenderMenuLayout createRenderObject(BuildContext context) => _RenderMenuLayout(fillWidth, minShortcutWidth);
+  _RenderMenuLayout createRenderObject(BuildContext context) => .new(fillWidth, minShortcutWidth, pixelRatio);
 
   @override
   void updateRenderObject(BuildContext context, _RenderMenuLayout renderObject) {
     renderObject
       ..fillWidth = fillWidth
-      ..minShortcutWidth = minShortcutWidth;
+      ..minShortcutWidth = minShortcutWidth
+      ..pixelRatio = pixelRatio;
   }
 }
 
 class _RenderMenuLayout extends RenderProxyBox {
-  _RenderMenuLayout(this._fillWidth, this._minShortcutWidth);
+  _RenderMenuLayout(this._fillWidth, this._minShortcutWidth, this._pixelRatio);
+
+  double _pixelRatio;
+  set pixelRatio(double value) {
+    if (_pixelRatio == value) return;
+    _pixelRatio = value;
+    markNeedsLayout();
+  }
 
   bool _fillWidth;
   set fillWidth(bool value) {
@@ -45,12 +59,14 @@ class _RenderMenuLayout extends RenderProxyBox {
     var title = 0.0;
     var pairedTitle = 0.0;
     var shortcut = 0.0;
+    var hasShortcut = false;
     var fixed = 0.0;
     for (final cell in cells) {
       if (cell.column == .hiddenShortcut) continue;
       if (cell.column == .shortcut) {
         final width = cell.child?.getMaxIntrinsicWidth(double.infinity) ?? 0;
-        shortcut = max(shortcut, max(_minShortcutWidth, width.ceilToDouble()));
+        hasShortcut = true;
+        shortcut = max(shortcut, width);
       } else {
         if (cell.column == .pairedTitle) fixed = max(fixed, cell.fixed);
         if (!fill) {
@@ -62,6 +78,11 @@ class _RenderMenuLayout extends RenderProxyBox {
           }
         }
       }
+    }
+    // 只对有文字的列取整一次。像素对齐的面板按物理像素向上取整，避免高 DPI 下
+    // 多预留一个逻辑像素；空列和显式最小宽度仍保留原值。
+    if (hasShortcut) {
+      shortcut = max(_minShortcutWidth, (shortcut * _pixelRatio).ceilToDouble() / _pixelRatio);
     }
     // 窄窗口至少为标题留出 24，剩余宽度才分给快捷键。
     shortcut = min(shortcut, max(0, constraints.maxWidth - fixed - 24));

@@ -64,6 +64,7 @@ abstract class _MenuInteraction {
     child: _MenuLayout(
       fillWidth: fillWidth || Dimension.parse(style?.width) != null,
       minShortcutWidth: widget.style.minShortcutWidth ?? 0,
+      pixelRatio: style?.options?.pixelSnap == true ? MediaQuery.maybeDevicePixelRatioOf(context) ?? 1 : 1,
       child: child,
     ),
   );
