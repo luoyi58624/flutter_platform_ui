@@ -1,0 +1,19 @@
+{
+    "name": "Windows 桌面 · win_ui",
+    "short_name": "win_ui 桌面",
+    "lang": "zh-CN",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0078D4",
+    "theme_color": "#1B1B1B",
+    "description": "用 win_ui 构建的 Windows 桌面示例。",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "assets/assets/icons/computer.png",
+            "sizes": "256x256",
+            "type": "image/png"
+        }
+    ]
+}

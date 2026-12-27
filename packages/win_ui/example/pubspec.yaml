@@ -1,0 +1,24 @@
+name: win_example
+description: Interactive Windows desktop built with win_ui.
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.50.0"
+
+dependencies:
+  archive: ^4.7.1
+  flutter:
+    sdk: flutter
+  win_ui:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/desktop.jpg
+    - assets/icons/

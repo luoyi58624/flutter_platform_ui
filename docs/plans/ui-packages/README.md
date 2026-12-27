@@ -1,6 +1,6 @@
 # Flutter UI 三层架构
 
-**状态：三个职责层、两个组件包。** Core 与 Base 共用 `core_widgets` 包，各自提供独立入口；Material 使用 `material2_ui` 包。原拆包基线为 `6927dc9`，详见[实施记录](migration.md)和[当前使用说明](../../../README.md)。
+**状态：三个职责层、三个组件包。** Core 与 Base 共用 `core_widgets` 包，各自提供独立入口；成品层有 `material2_ui` 和 `win_ui` 两个包。原拆包基线为 `6927dc9`，详见[实施记录](migration.md)和[当前使用说明](../../../README.md)。
 
 | 文档 | 回答的问题 |
 | --- | --- |
@@ -11,13 +11,15 @@
 
 ## 1. 要得到的结果
 
-**应用只需依赖 `material2_ui`；另一个设计系统只需依赖 `core_widgets`，按需导入内核和基础组件。单独使用渲染内核不需要安装任何设计系统。**
+**应用按需依赖 `material2_ui` 或 `win_ui`；另一个设计系统只需依赖 `core_widgets`，按需导入内核和基础组件。单独使用渲染内核不需要安装任何设计系统。**
 
 | 层 | 服务对象 | 负责 | 不负责 |
 | --- | --- | --- | --- |
 | Core（`cores.dart`、`widgets.dart`） | 自定义渲染、编辑器及组件作者 | Div 渲染和事件、滚动、平台滚动条和刷新器、Popup 浮层、Menu、选区反馈、编辑、文本与图像参与、组件预设、主题变量与图标 | 按钮、表单、对话框、平台分享与链接调用 |
 | Base（`base_widgets.dart`） | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、ContextMenu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
 | `material2_ui` | 使用组件的应用开发者 | 成品组件、根样式、菜单过渡、选区平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
+
+两个品牌包处于同一层。Windows 使用 `WinComponents(win7: ...)`，详见 [Windows 示例](../../../packages/win_ui/example/README.md)。Material 2 的基础组件复用边界见[逐模块审计](material2-base-audit.md)。
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
 
@@ -27,16 +29,18 @@
 
 ```mermaid
 flowchart TD
-  Example["example / 应用"] --> Material["material2_ui · 成品组件"]
+  Example["material2_ui/example"] --> Material["material2_ui · 成品组件"]
   subgraph core_widgets
     Base["base_widgets.dart · 无品牌基础组件"] --> Core["cores.dart / widgets.dart · 视图内核与独立组件"]
   end
-  Other["其他 UI 库（未来可选）"] --> Base
+  WindowsExample["win_ui/example"] --> Other["win_ui · 成品组件"]
+  Other --> Base
   Material --> Base
   Material --> Core
   Other --> Core
   Core --> Flutter["Flutter SDK / 必要的底层依赖"]
   Material -.->|提供 M2Components| Config["ComponentProvider（定义在 core_widgets）"]
+  Other -.->|提供 WinComponents| Config
   Core --- Config
 ```
 
@@ -52,7 +56,9 @@ flowchart TD
 │   │   │   └── testing.dart           # 跨包回归测试探针
 │   │   └── pubspec.yaml
 │   ├── benchmarks/                    # 独立性能测试包，不参与运行时依赖
+│   ├── win_ui/                        # Windows 成品与 example/
 │   └── material2_ui/
+│       ├── example/                   # Material 2 画廊
 │       ├── lib/{material2_ui.dart,src/}
 │       ├── test/                      # 成品外观、主题、命令及安装
 │       └── pubspec.yaml
@@ -62,7 +68,7 @@ flowchart TD
 ```
 
 - 根工程 `flutter_platform_ui` 不发布。旧的根 lib 入口已移除，根 test 保留跨包回归。基础组件位于 `packages/core_widgets/lib/src/base_widgets/`，仅通过公开入口使用内核，内核不反向依赖它们。
-- 目标名按 `material2_ui` 定。基线只有模板包 `packages/material2_ui`，沿用此名称和目录，不另外创建品牌包。
+- 品牌示例位于对应包的 `example/` 下。两个示例分别依赖 `material2_ui` 和 `win_ui`；`material_ui` 是外部依赖，不是工作区成员。
 - 每个包可单独解析、分析、测试。初期使用同仓相对 path；禁止正式依赖通过 `../../` 越界读取别包源码，禁止 `package:另一个包/src/...`。开发期依赖与运行时依赖分开管理。
 - `ComponentProvider` 合并根样式和变量，并向子树提供平台图标、选区和滚动实现。最近的 `Components` 整份生效；某个成员返回 null 就关闭对应能力，不再回退到外层。未安装 Provider 时使用 `const Components()`，默认提供平台滚动条、刷新器、选区菜单、工具栏以及移动端的句柄和放大镜。
 
@@ -77,13 +83,13 @@ flowchart TD
 | `package:core_widgets/base_widgets.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
 
-**类型只有一个定义。** 例如 Material 的 `Button` 继承 `base_widgets.Button`，应用看到的是前者；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由包入口限定公开名称，测试从包外视角验证可导入性。
+**类型只有一个定义。** 例如 `M2Button` 与 `WinButton` 都在构建时组合 `base_widgets.Button`，应用不接触基础按钮；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由包入口限定公开名称，测试从包外视角验证可导入性。
 
 ```mermaid
 flowchart LR
-  User["应用 Button"] --> MB["material2_ui.Button"]
+  User["应用 M2Button"] --> MB["material2_ui.M2Button"]
   Theme["品牌颜色、密度、图标、动效"] --> MB
-  MB -->|继承并提供默认样式| BB["base_widgets.Button"]
+  MB -->|组合并提供外观与波纹| BB["base_widgets.Button"]
   BB -->|一次点击处理、焦点、语义| D["core_widgets.Div"]
   D --> F["Element / RenderObject"]
 ```

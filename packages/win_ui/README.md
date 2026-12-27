@@ -27,6 +27,8 @@ Widget windowContent(bool useAero, Widget child) => ComponentProvider(
 | 文件与数据 | `WinTree`、`WinDetailsView`、`WinDetailsHeader`、`WinBreadcrumb`、`WinSplitView`、`WinSelectionItem`、`WinHistoryChart`。 |
 | 窗口命令 | `WinDialog` 和 `WinPropertySheet` 提供确认、输入和多页属性窗口；`WinTabs` 与 `WinDocumentTabs` 区分属性页和文档页。 |
 
+完整用法见[桌面示例](example/README.md)。示例内的虚拟磁盘、应用注册表、模拟进程和设备状态不属于库的公开 API。
+
 ### 在工作区内开窗
 
 在 State 中保留一个 `WinWindowManager`，把 `WinWindowHost(manager: manager)` 放进有界容器；在 State.dispose 中释放管理器。随时可从按钮或命令回调里开窗：
@@ -55,4 +57,4 @@ Widget fileRow(String name, VoidCallback remove) => WinContextMenu(
 
 菜单的 `Shortcut` 在菜单持焦时生效，不会在整个窗口抢走输入框的复制、撤销等命令。Web 需要自定义右键菜单时，由宿主明确关闭浏览器菜单；本库不修改全局设置。
 
-[菜单回归](test/menus/menu_test.dart) · [控件回归](test/controls/controls_test.dart)
+[运行示例与验收说明](example/README.md) · [菜单回归](test/menus/menu_test.dart) · [控件回归](test/controls/controls_test.dart)
