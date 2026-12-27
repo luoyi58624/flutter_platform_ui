@@ -128,12 +128,14 @@ class _MenuRows {
   }
 
   /// 触屏移交时才订阅返回图标变量；桌面级联没有返回行，避免每个命令订阅父级样式。
-  Widget build(BuildContext context, MenuItem item, Style rowStyle) {
-    if (!mobile) return _row(context, item, rowStyle, null);
-    return Builder(builder: (context) => _row(context, item, rowStyle, Div.of(context).getVar<Object>(backIconKey)));
+  Widget build(BuildContext context, MenuItem item, Style rowStyle, Object? title) {
+    if (!mobile) return _row(context, item, rowStyle, title, null);
+    return Builder(
+      builder: (context) => _row(context, item, rowStyle, title, Div.of(context).getVar<Object>(backIconKey)),
+    );
   }
 
-  Widget _row(BuildContext context, MenuItem item, Style rowStyle, Object? back) {
+  Widget _row(BuildContext context, MenuItem item, Style rowStyle, Object? title, Object? back) {
     final normalLeading = showLeading(item);
     final normalTrailing = showTrailing(item);
     final hasLeading = back != null || normalLeading;
@@ -151,7 +153,7 @@ class _MenuRows {
           child: _MenuCell(
             fixed:
                 insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth + trailingGap : 0),
-            child: Text(item.title, style: const .new(maxLines: 1, textOverflow: .ellipsis)),
+            child: Text(title, style: const .new(maxLines: 1, textOverflow: .ellipsis)),
           ),
         ),
         if (showShortcut(item))

@@ -66,7 +66,7 @@ class const WinContextMenu({
 
   /// 只让打开的面板订阅主题和视口。列表中即使有几百个触发器，换肤时也无需为每行合并样式。
   /// 用这一版配置构建，不能让上一个正在退场的面板读到下一次打开的命令。
-  Widget _buildMenu(BuildContext context) {
+  Widget _buildMenu(BuildContext context, {required bool cues}) {
     final skin = _MenuSkin(context, viewportPadding: viewportPadding, shell: true);
     return Menu.popup(
       context,
@@ -78,6 +78,7 @@ class const WinContextMenu({
       style: skin.panel.merge(style),
       itemBuilder: skin.decorateRow,
       itemStyleBuilder: skin.branchStyle,
+      itemTitleBuilder: cues ? WinMenu._cue : null,
       accessKey: WinMenu._accessKey,
     );
   }
@@ -88,6 +89,7 @@ class const WinContextMenu({
 
 class _WinContextMenuState extends State<WinContextMenu> {
   late final _fallback = GlobalKey<PopupState>();
+  bool _cues = false;
 
   GlobalKey<PopupState> get _key => widget.popupKey ?? _fallback;
 
@@ -107,23 +109,31 @@ class _WinContextMenuState extends State<WinContextMenu> {
         ? render.size.bottomRight(Offset.zero)
         : render.size.bottomLeft(Offset.zero);
     popup.open(position: render.localToGlobal(anchor));
-    return popup.isOpen ? .handled : .ignored;
+    if (!popup.isOpen) return .ignored;
+    // onOpening 同步清掉了上一轮的标记，首帧构建前只为这次键盘展示打开助记线。
+    _cues = true;
+    return .handled;
   }
 
   @override
   Widget build(BuildContext context) {
     // 直接沿用核心指针弹窗，保留空列表否决与键盘打开逻辑，不在每个触发器上创建菜单。
+    final source = widget;
     final target = Popup.pointer(
       key: _key,
       offset: widget.offset,
       viewportPadding: widget.viewportPadding,
       triggers: widget.triggers,
       preventBack: true,
-      onOpening: (_) => widget._items.isNotEmpty,
+      onOpening: (_) {
+        if (widget._items.isEmpty) return false;
+        _cues = false;
+        return true;
+      },
       onOpenChanged: widget.onOpenChanged,
       transition: widget.transition,
       popupBuilder: _WinCommandPanel.wrap,
-      builder: widget._buildMenu,
+      builder: (context) => source._buildMenu(context, cues: _cues),
       child: widget.child,
     );
     if (widget.triggers.isEmpty) return target;

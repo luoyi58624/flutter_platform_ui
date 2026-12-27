@@ -117,6 +117,14 @@ class MenuBarState extends State<MenuBar> {
   /// 当前打开的业务键；没有面板时为 null。
   Object? get openedKey => _active;
 
+  /// 仅替换标题的呈现，例如给助记字符加下划线。业务键、激活和焦点始终使用原始命令。
+  @protected
+  Object? buildItemTitle(MenuBarItemState item) => item.item.title;
+
+  /// 指针展开时是否直接选中首个命令。关闭时由面板自身接管焦点，方向键仍可进入命令。
+  @protected
+  bool get focusFirstOnPointerOpen => true;
+
   /// 聚焦某顶层项，不展开菜单。
   void focusItem(Object key) {
     if (!mounted || !_enabled.contains(key)) return;
@@ -136,6 +144,7 @@ class MenuBarState extends State<MenuBar> {
       setState(() => _active = key);
       _popups[key]?.currentState?.open();
     }
+    if (reason == .pointer && !focusFirstOnPointerOpen) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _active != key) return;
       final scope = _scopes[key];
@@ -282,7 +291,7 @@ class MenuBarState extends State<MenuBar> {
           expanded: item.children.isNotEmpty ? data.expanded : null,
           onTap: data.disabled ? null : () => _activate(key),
         ),
-        child: item.title,
+        child: buildItemTitle(data),
       );
       return Popup(
         key: popup,

@@ -96,7 +96,8 @@ abstract class _MenuInteraction {
         );
       }
       final style = _itemStyle(item, widget.style.itemStyle, context, fallback: rows.fallbackItemStyle)!;
-      return buildItem(index, _extendEdge(style, before, after), rows.build(context, item, style));
+      final title = widget.itemTitleBuilder?.call(item) ?? item.title;
+      return buildItem(index, _extendEdge(style, before, after), rows.build(context, item, style, title));
     }
 
     // 等面板 Div 提供配色和局部变量后再解析行，不能读取面板外的页面样式。

@@ -20,6 +20,172 @@ void main() {
     ),
   ];
 
+  testWidgets('键盘进入后只给助记字符加下划线，业务键、热区与原始命令不变；鼠标打开不加线', (t) async {
+    const items = [
+      MenuItem(
+        title: 'File(F)',
+        children: [
+          MenuItem(title: '另存为（A）…'),
+          MenuItem(title: '不带按键'),
+        ],
+      ),
+      MenuItem(title: 'Edit'),
+      MenuItem(title: '标题'),
+    ];
+    final state = GlobalKey<MenuBarState>();
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await t.pumpWidget(
+      WinStage.build(
+        Column(
+          children: [
+            WinMenuBar(key: state, items: items),
+            Focus(focusNode: focus, autofocus: true, child: const SizedBox(height: 30)),
+          ],
+        ),
+        width: 480,
+      ),
+    );
+    await t.pumpAndSettle();
+    Finder root(String title) => find.byWidgetPredicate((w) => w is core.Div && w.key == ValueKey<Object>(title));
+    Object? value(String title) => t.widget<core.Div>(root(title)).child;
+    String? cue(Object? content) {
+      if (content is! TextSpan) return null;
+      final parts = content.children!.whereType<TextSpan>().where((s) => s.style?.decoration == .underline);
+      return parts.single.text;
+    }
+
+    const file = 'File(F)';
+    final rect = t.getRect(root(file));
+    final node = t.renderObject(root(file));
+    expect(value(file), file);
+    await t.sendKeyEvent(.f10);
+    await t.pumpAndSettle();
+    expect(cue(value(file)), 'F');
+    expect((value(file)! as TextSpan).text, 'File(');
+    expect(cue(value('Edit')), 'E');
+    expect(value('标题'), '标题');
+    expect(t.getRect(root(file)), rect);
+    expect(t.renderObject(root(file)), same(node));
+    await t.sendKeyEvent(.keyF);
+    await t.pumpAndSettle();
+    expect(state.currentState!.openedKey, file);
+    expect(t.widget<core.Menu>(find.byType(core.Menu)).items, same(items.first.children));
+    final titles = find.descendant(of: find.byType(core.Menu), matching: find.byType(core.Text));
+    final commands = t.widgetList<core.Text>(titles).map((w) => w.data).toList();
+    expect(cue(commands.first), 'A');
+    expect((commands.first! as TextSpan).toPlainText(), '另存为（A）…');
+    expect(commands.last, '不带按键');
+    await t.sendKeyEvent(.escape);
+    await t.pumpAndSettle();
+    expect(cue(value(file)), 'F');
+    await t.sendKeyEvent(.escape);
+    await t.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(value(file), file);
+    await t.tap(root(file), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(value(file), file);
+    expect(t.widgetList<core.Text>(titles).first.data, '另存为（A）…');
+  }, variant: windows);
+
+  testWidgets('鼠标打开只高亮标题，方向键从第一条可用命令开始，重新打开不复用上次高亮', (t) async {
+    final key = GlobalKey();
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const .new(480, 270);
+    addTearDown(t.view.reset);
+    var invoked = 0;
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: WinStage.build(
+          Column(
+            children: [
+              WinMenuBar(
+                items: [
+                  MenuItem(
+                    title: 'File',
+                    children: [
+                      const MenuItem(title: 'Disabled', disabled: true),
+                      MenuItem(title: 'New', onPressed: () => invoked++),
+                      const MenuItem(title: 'Open'),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          width: 420,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final file = find.byKey(const ValueKey<Object>('File')).first;
+    Future<void> open() async {
+      await t.tap(file, kind: .mouse);
+      await t.pumpAndSettle();
+      final panel = t.getRect(find.byType(core.Menu));
+      final pixels = await Pixels.read(t, key);
+      pixels.check(panel.left.round() + 32, panel.top.round() + 27, 0xf2f2f2);
+    }
+
+    await open();
+    await t.sendKeyEvent(.arrowDown);
+    await t.pumpAndSettle();
+    final panel = t.getRect(find.byType(core.Menu));
+    final focused = await Pixels.read(t, key);
+    focused.check(panel.left.round() + 32, panel.top.round() + 27, 0x91c9f7);
+    await t.sendKeyEvent(.enter);
+    await t.pumpAndSettle();
+    expect(invoked, 1);
+    expect(find.byType(core.Menu), findsNothing);
+    await open();
+    await t.sendKeyEvent(.escape);
+    await t.pumpAndSettle();
+    expect(find.byType(core.Menu), findsNothing);
+  }, variant: windows);
+
+  testWidgets('菜单键和 Shift+F10 显示右键助记线，鼠标重新打开时不残留', (t) async {
+    final editor = FocusNode();
+    addTearDown(editor.dispose);
+    const label = '刷新(E)';
+    final target = GlobalKey();
+    await t.pumpWidget(
+      WinStage.build(
+        WinContextMenu(
+          items: const [MenuItem(title: label)],
+          child: Focus(
+            focusNode: editor,
+            autofocus: true,
+            child: ColoredBox(key: target, color: const .new(0xffffffff), child: const SizedBox(height: 30)),
+          ),
+        ),
+        width: 400,
+      ),
+    );
+    final titles = find.descendant(of: find.byType(core.Menu), matching: find.byType(core.Text));
+    for (final shift in [true, false]) {
+      editor.requestFocus();
+      await t.pumpAndSettle();
+      if (shift) await t.sendKeyDownEvent(.shiftLeft);
+      await t.sendKeyEvent(shift ? .f10 : .contextMenu);
+      if (shift) await t.sendKeyUpEvent(.shiftLeft);
+      await t.pumpAndSettle();
+      final title = t.widget<core.Text>(titles).data;
+      expect(title, isA<TextSpan>());
+      final letter = (title! as TextSpan).children!.first as TextSpan;
+      expect(letter.text, 'E');
+      expect(letter.style!.decoration, TextDecoration.underline);
+      await t.sendKeyEvent(.escape);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(target), kind: .mouse, buttons: kSecondaryMouseButton);
+      await t.pumpAndSettle();
+      expect(t.widget<core.Text>(titles).data, label);
+      await t.sendKeyEvent(.escape);
+      await t.pumpAndSettle();
+    }
+  }, variant: windows);
+
   testWidgets('宽松菜单栏保留 24 高；F10 和方向键只移动一个可见焦点框', (t) async {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);

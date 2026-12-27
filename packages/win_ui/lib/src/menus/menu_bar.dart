@@ -60,10 +60,32 @@ class WinMenuBar extends base.MenuBar {
   base.MenuBarState createState() => _WinMenuBarState();
 }
 
+/// 同一窗口中只有由键盘进入的菜单栏及其浮层显示助记线，其他窗口不订阅键盘状态。
+class const _MenuCues({required final bool enabled, required super.child}) extends InheritedWidget {
+  static bool visible(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_MenuCues>()?.enabled ?? false;
+
+  @override
+  bool updateShouldNotify(_MenuCues oldWidget) => enabled != oldWidget.enabled;
+}
+
 class _WinMenuBarState extends base.MenuBarState {
   final _root = FocusNode(debugLabel: 'WinMenuBar', skipTraversal: true);
   FocusNode? _returnTo;
   bool _visible = false;
+  bool _cues = false;
+
+  void _showCues(bool value) {
+    if (mounted && value != _cues) setState(() => _cues = value);
+  }
+
+  @override
+  Object? buildItemTitle(base.MenuBarItemState item) =>
+      _cues ? WinMenu._cue(item.item, heading: true, custom: _bar.accessKey) : item.item.title;
+
+  // Win32 只在键盘展开时定位到命令，点击或划过标题不能预先画出首行的蓝色选区。
+  @override
+  bool get focusFirstOnPointerOpen => false;
 
   WinMenuBar get _bar => widget as WinMenuBar;
   bool get _active => openedKey != null || _root.hasFocus;
@@ -98,19 +120,22 @@ class _WinMenuBarState extends base.MenuBarState {
       skipTraversal: true,
       includeSemantics: false,
       onFocusChange: (focused) {
-        if (!focused) _returnTo = null;
+        if (!focused) {
+          _returnTo = null;
+          _showCues(false);
+        }
       },
       child: Div(
         style: _MenuSkin(context).bar(compact: _bar.compact).surface,
         event: Event(
           onPointerDown: (e) {
             // 按下后顶层项才会接管焦点；切换同一轮菜单时不能用菜单自身覆盖归还位置。
-            if (!_active && !widget.disabled && e.buttons == kPrimaryButton) {
-              _returnTo = _WinCommandPanel.takeOver(dismiss: false);
-            }
+            if (widget.disabled || e.buttons != kPrimaryButton) return;
+            _showCues(false);
+            if (!_active) _returnTo = _WinCommandPanel.takeOver(dismiss: false);
           },
         ),
-        child: super.build(context),
+        child: _MenuCues(enabled: _cues, child: super.build(context)),
       ),
     );
   }
@@ -169,6 +194,7 @@ class _WinMenuBarState extends base.MenuBarState {
         owner._exit();
       } else {
         owner._returnTo = _WinCommandPanel.takeOver();
+        owner._showCues(true);
         owner.focusItem(owner._key(owner._enabled.first));
       }
       return .handled;
@@ -182,6 +208,7 @@ class _WinMenuBarState extends base.MenuBarState {
   }
 
   void _exit() {
+    _showCues(false);
     close(restoreFocus: false);
     final previous = _returnTo;
     _returnTo = null;
@@ -210,6 +237,7 @@ class _WinMenuBarState extends base.MenuBarState {
         _exit();
         item.onPressed?.call();
       } else {
+        _showCues(true);
         open(_key(item), reason: .keyboard);
       }
       return .handled;
