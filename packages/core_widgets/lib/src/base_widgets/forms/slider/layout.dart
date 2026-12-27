@@ -61,7 +61,9 @@ extension _SliderLayout on SliderState {
             alignment: .topLeft,
             clipBehavior: Clip.none,
             children: [
-              _buildRail(start, stop),
+              // 原生凹槽可以画在整个交互面上；没有任何轨道内容时无需空 Stack 和旋转层。
+              if (_skin.rail != null || _skin.fill != null || (_skin.buffer != null && widget.buffer != null))
+                _buildRail(start, stop),
               for (final mark in marks) ...[
                 if (_skin.markBuilder case final build?)
                   _anchor(
