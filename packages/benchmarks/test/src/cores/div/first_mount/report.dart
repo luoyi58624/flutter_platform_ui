@@ -207,6 +207,12 @@ final class MountReport {
           final (r50, r95) = _quantiles(right, ones);
           final budget = 1e6 / hz;
           final ratios50 = <double>[], ratios95 = <double>[], cost95 = <int>[];
+          final mount = phase == 'mount' && metric == 'ui';
+          final divMargin = mount ? samples('R', 'div', margin: true) : null;
+          final flutterMargin = mount ? samples('R', 'flutter', margin: true) : null;
+          final perBatch = key.startsWith('list:') ? 10 : int.parse(key.split(':').last);
+          final margins50 = <double>[], margins95 = <double>[];
+          final deltas50 = <double>[], deltas95 = <double>[];
           final random = Random(20261227);
           if (enough && l50 > 0 && l95 > 0) {
             for (var k = 0; k < 5000; k++) {
@@ -220,6 +226,16 @@ final class MountReport {
                 ratios50.add(c / a);
                 ratios95.add(d / b);
                 cost95.add(d);
+              }
+              // 同一次抽取保留每个进程内的 C/F/D 对应关系。负样本参与排序；
+              // 任一重采样分母非正就不报告该比值区间，绝不剔除不利的轮次。
+              if (divMargin != null && flutterMargin != null) {
+                final (f, g) = _quantiles(flutterMargin, weights);
+                final (p, q) = _quantiles(divMargin, weights);
+                if (f > 0) margins50.add(p / f);
+                if (g > 0) margins95.add(q / g);
+                deltas50.add((p - f) / perBatch);
+                deltas95.add((q - g) / perBatch);
               }
             }
             ratios50.sort();
@@ -235,9 +251,12 @@ final class MountReport {
             final lo = ratios[124], hi = ratios[4874];
             if (limit != null) {
               status.add(
-                hi <= limit && point <= limit
+                // A/A 的左右标号任意，倒过来仍须稳定。不能把向下的偏差当优化。
+                self && (lo * limit < 1 || point * limit < 1)
+                    ? '未验收'
+                    : hi <= limit && point <= limit
                     ? '通过'
-                    : lo > limit
+                    : !self && lo > limit
                     ? '失败'
                     : '未验收',
               );
@@ -250,7 +269,7 @@ final class MountReport {
           final ci95 = interval(ratios95, relative ? 1.05 : null, r95 / l95);
           if (l95 <= budget && cost95.length == 5000) {
             if (cost95[124] > budget) {
-              status.add('失败');
+              status.add(self ? '未验收' : '失败');
             } else if (cost95[4874] > budget || r95 > budget) {
               status.add('未验收');
             }
@@ -258,6 +277,11 @@ final class MountReport {
           final valid =
               self || (calibrated.contains((key, phase, metric)) && reference?._configs[key] == _configs[key]);
           final (f50, f95) = _quantiles(samples('R', 'flutter'), ones);
+          final pointStatus = status.contains('失败')
+              ? '失败'
+              : status.contains('未验收')
+              ? '未验收'
+              : '通过';
           final result = <String, Object?>{
             'case': key,
             'phase': phase,
@@ -274,6 +298,7 @@ final class MountReport {
             'ratio': [if (l50 > 0) r50 / l50, if (l95 > 0) r95 / l95],
             'ci50': ci50,
             'ci95': ci95,
+            'cost95CI': cost95.length == 5000 ? [cost95[124], cost95[4874]] : null,
             'excessUs': [
               for (final p in [l95, r95]) max(0, p - budget),
             ],
@@ -286,30 +311,35 @@ final class MountReport {
             'missRate': [
               for (final side in [left, right]) side.where((v) => v.$1 > budget).length / side.length,
             ],
-            'status': !valid
-                ? '未验收'
-                : status.contains('失败')
-                ? '失败'
-                : status.contains('未验收')
-                ? '未验收'
-                : '通过',
+            'beforeCalibration': pointStatus,
+            'status': valid ? pointStatus : '未验收',
           };
-          if (phase == 'mount' && metric == 'ui') {
+          if (divMargin != null && flutterMargin != null) {
+            List<double>? bounds(List<double> values) {
+              if (values.length != 5000) return null;
+              values.sort();
+              return [values[124], values[4874]];
+            }
+
             final empty = samples('R', 'control');
             final center = _quantiles(empty, ones).$1;
             final mad = empty.map((e) => (e.$1 - center).abs()).toList()..sort();
             final noise = (mad[(mad.length - 1) ~/ 2] + mad[mad.length ~/ 2]) / 2;
-            final (f, g) = _quantiles(samples('R', 'flutter', margin: true), ones);
-            final (d, e) = _quantiles(samples('R', 'div', margin: true), ones);
+            final (f, g) = _quantiles(flutterMargin, ones);
+            final (d, e) = _quantiles(divMargin, ones);
             result['controlMad'] = noise;
-            result['margin'] = f <= 0 || f < 10 * noise || g <= 0 ? null : [d / f, e / g];
-            result['official'] = !enough || result['margin'] == null ? '未验收' : '仅诊断';
+            final reliable = f > 0 && f >= 10 * noise && g > 0;
+            result['margin'] = reliable ? [d / f, e / g] : null;
+            result['marginCI50'] = reliable ? bounds(margins50) : null;
+            result['marginCI95'] = reliable ? bounds(margins95) : null;
+            result['official'] = result['marginCI50'] == null || result['marginCI95'] == null ? '未验收' : '仅诊断';
             result['control'] = [center, _quantiles(empty, ones).$2];
             result['flutterMargin'] = [f, g];
             result['divMargin'] = [d, e];
-            final mounted = key.startsWith('list:') ? 10 : int.parse(key.split(':').last);
-            result['mounted'] = mounted;
-            result['deltaPerRow'] = [(d - f) / mounted, (e - g) / mounted];
+            result['mounted'] = perBatch;
+            result['deltaPerRow'] = [(d - f) / perBatch, (e - g) / perBatch];
+            result['deltaCI50'] = bounds(deltas50);
+            result['deltaCI95'] = bounds(deltas95);
           }
           yield result;
         }

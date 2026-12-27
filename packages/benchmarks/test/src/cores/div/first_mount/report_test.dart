@@ -90,6 +90,11 @@ void main() {
     expect(sample['ci50'], [1, 1]);
     expect(sample['ci95'], [1, 1]);
     expect(sample['margin'], [2.25, 2.25]);
+    expect(sample['marginCI50'], [2.25, 2.25]);
+    expect(sample['marginCI95'], [2.25, 2.25]);
+    expect(sample['deltaCI50'], [5, 5]);
+    expect(sample['deltaCI95'], [5, 5]);
+    expect(sample['cost95CI'], [1000, 1000]);
     expect(sample['status'], '通过');
     for (final right in [1030, 1031, 2000]) {
       final report = read(fixture(pairs: 10, rounds: 50, candidate: true, right: right));
@@ -104,7 +109,21 @@ void main() {
     final report = read(fixture(pairs: 10, rounds: 50, noise: true, candidate: true)).summary().first;
     expect(report['status'], '未验收');
     expect(report['margin'], isNull);
+    expect(report['marginCI50'], isNull);
+    expect(report['marginCI95'], isNull);
     expect(report['official'], '未验收');
+  });
+
+  test('同版向任一侧偏差过大都不是稳定的校准，不能给候选放行', () {
+    final candidate = read(fixture(pairs: 10, rounds: 50, candidate: true, right: 800));
+    for (final right in [900, 1100]) {
+      final aa = read(fixture(pairs: 10, rounds: 50, right: right));
+      expect(aa.summary().first['status'], '未验收');
+      final row = candidate.summary(reference: aa).first;
+      expect(row['calibrated'], isFalse);
+      expect(row['beforeCalibration'], '通过');
+      expect(row['status'], '未验收');
+    }
   });
 
   test('缺一侧、漏反序、帧号错位、配置不一致或重复进程均拒收', () {
