@@ -60,6 +60,107 @@ void main() {
     second.dispose();
   });
 
+  test('逻辑父先销毁：仍挂载与稍后重挂的两条边都回到各自的物理父', () {
+    final owners = List.generate(3, (_) => PipelineOwner());
+    final portal = RenderDiv(style: const .new(color: red));
+    owners.first.rootNode = portal;
+    final live = RenderDiv()..setStyleParent(portal);
+    final parked = RenderDiv()..setStyleParent(portal);
+    final a = RenderDiv.resolved(const .new(textStyle: .new(color: blue)))..add(live);
+    final b = RenderDiv.resolved(const .new(textStyle: .new(color: green)))..add(parked);
+    owners[1].rootNode = a;
+    owners[2].rootNode = b;
+    expect(portal.resourcesForTest.logicalChildren, 2);
+    expect(live.committedResolvedStyle.currentColor, red);
+    expect(parked.committedResolvedStyle.currentColor, red);
+    owners[2].rootNode = null;
+    expect(portal.resourcesForTest.logicalChildren, 1);
+    owners.first.rootNode = null;
+    portal.dispose();
+    owners[2].rootNode = b;
+    expect(live.committedResolvedStyle.currentColor, blue);
+    expect(parked.committedResolvedStyle.currentColor, green);
+    expect(() => parked.setStyleParent(portal), throwsStateError);
+    a.applyStyle(const .new(textStyle: .new(color: green)));
+    expect(live.committedResolvedStyle.currentColor, green);
+    for (final owner in owners) {
+      owner.rootNode = null;
+      owner.dispose();
+    }
+    a.remove(live);
+    b.remove(parked);
+    for (final box in [a, b, live, parked]) {
+      box.dispose();
+    }
+  });
+
+  test('传播中的回调给另一条逻辑边换父，旧遍历快照不能覆盖新值', () {
+    final owners = List.generate(4, (_) => PipelineOwner());
+    final first = RenderDiv(style: const .new(color: red));
+    final next = RenderDiv(style: const .new(color: green));
+    final a = RenderDiv()..setStyleParent(first);
+    final b = RenderDiv()..setStyleParent(first);
+    final nodes = [first, next, a, b];
+    for (var i = 0; i < nodes.length; i++) {
+      owners[i].rootNode = nodes[i];
+    }
+    a.ensureCascadeBridgeChanges().addListener(() => b.setStyleParent(next));
+    first.style = const .new(color: blue);
+    expect(first.resourcesForTest.logicalChildren, 1);
+    expect(next.resourcesForTest.logicalChildren, 1);
+    expect(a.committedResolvedStyle.currentColor, blue);
+    expect(b.committedResolvedStyle.currentColor, green);
+    for (final i in [3, 2, 1, 0]) {
+      owners[i].rootNode = null;
+      owners[i].dispose();
+      nodes[i].dispose();
+    }
+  });
+
+  test('预装的手工声明树也先接父快照，跨普通盒首挂和重挂每节点一次', () {
+    final owner = PipelineOwner();
+    final leaf = RenderDiv();
+    final mid = RenderDiv()..add(leaf);
+    final bridge = RenderProxyBox(mid);
+    final top = RenderDiv()..add(bridge);
+    for (final color in [red, blue]) {
+      top.style = .new(color: color, vars: {#ink: color});
+      BenchmarkProbe.reset();
+      owner.rootNode = top;
+      expect(leaf.committedResolvedStyle.currentColor, color);
+      expect(leaf.committedResolvedStyle.inheritedVars.map[#ink], color);
+      expect(BenchmarkProbe.cascadeTickCount, 3);
+      owner.rootNode = null;
+    }
+    top.remove(bridge);
+    bridge.child = null;
+    mid.remove(leaf);
+    for (final box in [top, bridge, mid, leaf]) {
+      box.dispose();
+    }
+    owner.dispose();
+  });
+
+  test('子级首挂的提交回调再次修改父级，不能被待挂载保护挡掉', () {
+    final owner = PipelineOwner();
+    final child = RenderDiv();
+    final top = RenderDiv(style: const .new(color: red))..add(child);
+    final changes = child.ensureCascadeBridgeChanges();
+    void replace() {
+      changes.removeListener(replace);
+      top.style = const .new(color: green);
+    }
+
+    changes.addListener(replace);
+    owner.rootNode = top;
+    expect(child.committedResolvedStyle.currentColor, green);
+    owner.rootNode = null;
+    top.remove(child);
+    top.dispose();
+    child.dispose();
+    owner.dispose();
+  });
+
   testWidgets('只通知状态读者，不执行无关级联；禁用清按压，不恢复旧悬停', (tester) async {
     await tester.pumpWidget(const Div(style: plain));
     final box = tester.renderObject<RenderDiv>(find.byType(Div));

@@ -142,31 +142,36 @@ class RenderDiv extends RenderBox
   RenderDiv? _styleParent;
   Set<RenderDiv>? _styleChildren;
 
-  // Portal 保留逻辑祖先，captureAll 保留主题；渲染继承直接沿这条父链传播，
-  // 无需把已解析样式捕获成另一份声明，也不为普通节点创建订阅。
-  InheritableNode? get _inheritedParent => _styleParent ?? _findAncestor<InheritableNode>();
-
   /// 绑定逻辑样式祖先；仅跨渲染树的节点登记额外继承关系。
   @internal
   void setStyleParent(RenderDiv? value) {
     _checkComposed();
+    value?._checkAlive();
+    if (identical(value, this)) throw StateError('不能把自己作为样式父级。');
     if (identical(_styleParent, value)) return;
     _styleParent?._styleChildren?.remove(this);
     _styleParent = value;
-    if (attached) _syncStyleParent();
-  }
-
-  void _syncStyleParent() {
-    final source = _styleParent;
-    if (source != null && !identical(source, _findAncestor<RenderDiv>())) {
-      (source._styleChildren ??= {}).add(this);
+    if (attached) {
+      _parentResolved = _bindStyleParent()?.committedResolvedStyle;
+      _requestInput();
     }
-    _parentResolved = _inheritedParent?.committedResolvedStyle;
-    _requestInput();
   }
 
-  /// 构造 + attach 期间 false（CSS：首次出现不过渡）；attach 末置 true，detach 置回 false。
-  bool _transitionsEnabled = false;
+  /// Portal 的逻辑边优先；离树期间旧源可能已销毁，重挂时重新寻找物理父级。
+  InheritableNode? _bindStyleParent() {
+    final source = _styleParent;
+    final physical = _findAncestor<InheritableNode>();
+    if (source == null || source._isDisposing) {
+      _styleParent = null;
+      return physical;
+    }
+    if (!identical(source, physical)) (source._styleChildren ??= {}).add(this);
+    return source;
+  }
+
+  /// 声明模式是否已经接到本次挂载的父快照。物理 attach 递归中，两者不一定同步。
+  bool _styleAttached = false;
+  bool get _waitingForStyle => attached && !_fixed && !_styleAttached;
 
   // null 表示空闲，0 正在收集。嵌套回调只提升待处理级别，不能降级已请求的求值。
   static const _notifyInput = 1;
@@ -524,7 +529,7 @@ class RenderDiv extends RenderBox
       while (_pendingInputs != 0 && !_isDisposing) {
         final resolve = _pendingInputs == _resolveInput;
         _pendingInputs = 0;
-        if (resolve && attached) _reresolve();
+        if (resolve && attached && _styleAttached) _reresolve();
         if (_isDisposing || _pendingInputs != 0) continue;
         _stateSource?.updateNodeStateBits(_stateBits);
         if (_pendingInputs == 0) _cascadeBridgeChanges?._publish();
@@ -569,7 +574,8 @@ class RenderDiv extends RenderBox
 
     visitChildren(visit);
     for (final child in _styleChildren?.toList(growable: false) ?? const <RenderDiv>[]) {
-      if (child.attached && child is T) visitor(child as T);
+      // 前一个回调可以同步给后一个节点换父；快照保证迭代安全，不保证旧边仍有效。
+      if (child.attached && identical(child._styleParent, this) && child is T) visitor(child as T);
     }
   }
 
@@ -854,7 +860,7 @@ class RenderDiv extends RenderBox
 
   // 同帧 Widget 重建也使用主题过渡，帧末清理。
   void _markThemeTransition(ThemeModeData value) {
-    if (!_transitionsEnabled) return;
+    if (!_styleAttached) return;
     _pendingThemeTransition = value;
     if (_pendingThemeClearScheduled) return;
     _pendingThemeClearScheduled = true;
@@ -937,12 +943,16 @@ class RenderDiv extends RenderBox
 
   bool _isDisposing = false;
 
-  InheritedDelta? _reresolve({FieldMask inheritedThemeAnimationMask = FieldMask.empty, bool inWalk = false}) {
+  InheritedDelta? _reresolve({
+    FieldMask inheritedThemeAnimationMask = FieldMask.empty,
+    bool inWalk = false,
+    bool mounting = false,
+  }) {
     if (_isDisposing) return null;
     // 零时长主题切换不新建动画驱动，已有驱动仍参与本轮级联以处理在途动画。
     final theme = _pendingThemeTransition;
     final needsDriver =
-        _transitionsEnabled &&
+        !mounting &&
         (_hasActiveAnimations ||
             (theme == null ? StyleVariants.mayDeclareTransitionsOf(_style) : theme.duration != Duration.zero));
     final previous = _committedResolved;
@@ -1151,7 +1161,7 @@ class RenderDiv extends RenderBox
   /// 一次接收父级本帧的所有变化。遮挡只剪掉计算，不能丢掉最新父快照。
   @override
   InheritedDelta? reresolveFromInheritance(InheritedDelta change) {
-    if (_fixed || !attached || _isDisposing) return null;
+    if (_fixed || !attached || _isDisposing || !_styleAttached) return null;
     _parentResolved = change.source.committedResolvedStyle;
     assert(!change.vars || ++BenchmarkProbe.varHostVisits > 0);
     final fields = change.fields.isEmpty ? FieldMask.empty : FieldMask.andNot(change.fields, explicitlySetMask);
@@ -2007,22 +2017,32 @@ class RenderDiv extends RenderBox
       _content?.attach();
       return;
     }
+    final source = _bindStyleParent();
+    // ContainerRenderObjectMixin.attach 先递归挂载预装子树。此时父级虽有 owner，
+    // 但还没提交新快照；等它完成后从上到下接线，不拿旧值跑一遍再纠正。
+    if (source is RenderDiv && source._waitingForStyle) return;
+    _attachStyle(source);
+  }
+
+  /// 普通 Element 创建节点时还没有子树，不为这条路径创建队列或挂载监听器。
+  void _attachStyle(InheritableNode? source) {
     final firstAttach = _committed == null;
     _eventDispatcher?.attach();
-    final source = _styleParent;
-    if (source != null && !identical(source, _findAncestor<RenderDiv>())) {
-      (source._styleChildren ??= {}).add(this);
-    }
-    _parentResolved = _inheritedParent?.committedResolvedStyle;
+    _parentResolved = source?.committedResolvedStyle;
+    // 首次提交的回调就可能同步改父级。可以接收新变化，但挂载本身不做过渡。
+    _styleAttached = true;
     // 明暗与断点位已由 Element 在挂载前写入，首挂只级联一次；
     // 重挂时重建动画时钟并回落目标值，不能保留摘树前的过渡采样。
-    _reresolve();
+    _reresolve(mounting: true);
     _listenToClipper(_committedResolved.box.clipPath);
     _content?.attach();
-    // attach 完成后才打开 transition 闸门
-    _transitionsEnabled = true;
     // 路由返回和 GlobalKey 换父会重挂保留节点，入场只属于节点首次出现。
     if (firstAttach) _maybeStartEnterTransitions();
+    if (firstChild != null || (_styleChildren?.isNotEmpty ?? false)) {
+      _visitNearestDescendants<RenderDiv>((child) {
+        if (child._waitingForStyle) child._attachStyle(this);
+      });
+    }
   }
 
   /// `Style.starting`（CSS `@starting-style` 等价）：首次挂载帧以
@@ -2074,12 +2094,13 @@ class RenderDiv extends RenderBox
     _styleParent?._styleChildren?.remove(this);
     _eventDispatcher?.detach();
     super.detach();
+    _parentResolved = null;
     _content?.detach();
     _animDriver?.cancelAll();
     _pendingAutoLengthSnapshotMask = FieldMask.empty;
     // keyframe 时钟清零（CSS 元素移出文档口径：重挂载后从头播）。
     _keyframeRunner?.reset();
-    _transitionsEnabled = false;
+    _styleAttached = false;
     _listenToClipper(null);
     // 旧视图的图层和图片监听不能跨挂载保留；重新绘制时按需恢复。
     _paintControllerOrNull?.dispose();
@@ -2093,10 +2114,10 @@ class RenderDiv extends RenderBox
     _parentResolved = null;
     final children = _styleChildren;
     if (children != null) {
-      for (final child in children) {
-        if (identical(child._styleParent, this)) child._styleParent = null;
-      }
       _styleChildren = null;
+      for (final child in children) {
+        if (identical(child._styleParent, this)) child.setStyleParent(null);
+      }
     }
     _eventDispatcher?.onTapChanged = null;
     _stateSource?.dispose();
