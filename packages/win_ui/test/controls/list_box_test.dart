@@ -188,6 +188,46 @@ void main() {
     }
   });
 
+  testWidgets('普通列表项和相邻网格一样：分数缩放下选中边框各占一个像素，没有混色或空行', (t) async {
+    addTearDown(t.view.reset);
+    final boundary = GlobalKey();
+    for (final ratio in [1.0, 1.25, 1.5, 1.75, 2.0]) {
+      t.view.devicePixelRatio = ratio;
+      t.view.physicalSize = const Size(600, 450) * ratio;
+      await t.pumpWidget(
+        WinStage.build(
+          RepaintBoundary(
+            key: boundary,
+            child: Padding(
+              padding: const .only(top: 1.17),
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  for (var i = 0; i < 2; i++)
+                    SizedBox(
+                      height: 38,
+                      child: WinListItem(key: ValueKey(i), title: '项目$i', selected: true, onTap: (_) {}),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final top = t.getTopLeft(find.byKey(boundary));
+      final first = t.getRect(row(0)).shift(-top);
+      expect(t.getTopLeft(row(1)).dy - top.dy, closeTo(first.bottom, .001));
+      final snapshot = await Pixels.read(t, boundary);
+      final join = (first.bottom * ratio).round();
+      final x = (first.right * ratio).floor() - 8;
+      for (var dy = -3; dy <= 2; dy++) {
+        snapshot.check(x, join + dy, dy == -1 || dy == 0 ? 0x99d1ff : 0xcce8ff);
+      }
+    }
+  });
+
   testWidgets('单选框快速按字母定位；只读、空选项不提交也不占用焦点', (t) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);

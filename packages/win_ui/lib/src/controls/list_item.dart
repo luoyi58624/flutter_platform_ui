@@ -19,9 +19,11 @@ class const WinListItem({
   final Style? style,
   final EventHandler<TapEventDetails>? onTap,
 }) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final skin = ControlSkin.of(context);
+  // 每套外观只有两种密度和两种交互方式。选中、悬停直接使用当前节点变体，
+  // 不为一次列表刷新中的每一行重复构造相同的渐变、轮廓与焦点样式。
+  static final _styles = Expando<Map<({bool compact, bool interactive}), Style>>();
+
+  Style _defaults(ControlSkin skin) {
     final aero = skin.aero;
     final dark = skin.dark;
     final fill = Color(
@@ -38,8 +40,9 @@ class const WinListItem({
           ? 0xff84acdd
           : 0xff99d1ff,
     );
-    final appearance = Style(
+    return Style(
       minHeight: compact ? 26 : 36,
+      options: .new(physicalPixels: true, isAntiAlias: aero),
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 2 : 5),
       borderRadius: aero ? BorderRadius.circular(3) : null,
       border: Border.all(borderColor: const Color(0x00000000)),
@@ -65,6 +68,13 @@ class const WinListItem({
       onFocusVisible: onTap == null ? null : Style(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
       onDisabled: const Style(opacity: .48),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final skin = ControlSkin.of(context);
+    final variants = _styles[skin] ??= {};
+    final appearance = variants[(compact: compact, interactive: onTap != null)] ??= _defaults(skin);
     return ListTile(
       title: title,
       subtitle: subtitle,
