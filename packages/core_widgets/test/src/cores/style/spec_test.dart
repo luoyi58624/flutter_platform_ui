@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart' show StyleEngin;
 import 'package:core_widgets/src/cores/style/inherited_vars.dart';
 import 'package:core_widgets/src/cores/style/spec.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
+import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' show Color, TextStyle;
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,50 @@ void main() {
     hovered: active,
     parent: parent,
   );
+
+  test('13 位原始输入的全部组合：同层按约定优先级覆盖，不按枚举索引排序', () {
+    // 在宿主消解 disabled/press 等互斥条件之前，单独锁定级联本身的顺序。
+    const priority = <DivState>[
+      .xs,
+      .sm,
+      .md,
+      .lg,
+      .xl,
+      .hovered,
+      .pressed,
+      .focusWithin,
+      .focused,
+      .focusVisible,
+      .selected,
+      .dark,
+      .disabled,
+    ];
+    const rules = Style(
+      width: 0,
+      xs: .new(width: 1),
+      sm: .new(width: 2),
+      md: .new(width: 3),
+      lg: .new(width: 4),
+      xl: .new(width: 5),
+      onHover: .new(width: 6),
+      onTap: .new(width: 7),
+      onFocusWithin: .new(width: 8),
+      onFocus: .new(width: 9),
+      onFocusVisible: .new(width: 10),
+      onSelected: .new(width: 11),
+      onDark: .new(width: 12),
+      onDisabled: .new(width: 13),
+    );
+    expect(priority, unorderedEquals(DivState.values));
+    for (var bits = 0; bits < 1 << priority.length; bits++) {
+      var expected = 0;
+      for (var i = 0; i < priority.length; i++) {
+        if ((bits & (1 << priority[i].index)) != 0) expected = i + 1;
+      }
+      final result = StyleSpec.resolve(style: rules, parent: null, state: bits);
+      expect(result.box.width?.pxPart, expected, reason: 'bits=$bits');
+    }
+  });
 
   test('同一静态声明挂载 100 次，只构建一次。等值不同身份不全局驻留', () {
     Style fresh() => Style(width: 48, height: 8, bgColor: ink, options: const .new(pixelSnap: true));
