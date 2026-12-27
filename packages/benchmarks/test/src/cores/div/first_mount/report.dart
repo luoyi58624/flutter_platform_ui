@@ -61,6 +61,8 @@ final class MountReport {
       final config = jsonEncode([
         for (final k in [
           'fixture',
+          'indicator',
+          'fontWarm',
           'platform',
           'mode',
           'n',
@@ -77,9 +79,11 @@ final class MountReport {
           header[k],
       ]);
       final batch = header['batch'] as String;
-      final diagnostic = header['fixture'] == 3;
+      final fixture = header['fixture'];
+      final diagnostic = fixture == 3 || fixture == 5;
       final arms = (header['arms'] as List).cast<String>();
-      if ((!diagnostic && header['fixture'] != 2) ||
+      if (!const [2, 3, 4, 5].contains(fixture) ||
+          ((fixture == 4 || fixture == 5) && (header['indicator'] != 8 || header['fontWarm'] is! bool)) ||
           header['engine'] != 'profile' ||
           header['unit'] != 'us' ||
           header['n'] != 100 ||
@@ -303,10 +307,9 @@ final class MountReport {
             result['control'] = [center, _quantiles(empty, ones).$2];
             result['flutterMargin'] = [f, g];
             result['divMargin'] = [d, e];
-            result['deltaPerRow'] = [
-              (d - f) / int.parse(key.split(':').last),
-              (e - g) / int.parse(key.split(':').last),
-            ];
+            final mounted = key.startsWith('list:') ? 10 : int.parse(key.split(':').last);
+            result['mounted'] = mounted;
+            result['deltaPerRow'] = [(d - f) / mounted, (e - g) / mounted];
           }
           yield result;
         }

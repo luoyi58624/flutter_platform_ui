@@ -11,7 +11,10 @@ import '../../../../../../core_widgets/test/testing.dart' show EmptyWidget;
 import 'cases.dart';
 
 /// 独立 Windows Profile 进程；不向测试应用或组件库安装计时器。
-Future<void> main() async {
+Future<void> main() => runProfile();
+
+/// 手工渲染使用独立入口注入场景，旧版本的同路径对照不依赖新的渲染接口。
+Future<void> runProfile({Widget Function(MountCase scene, int count)? manual}) async {
   if (!kProfileMode) throw StateError('必须使用原生 Profile AOT');
   final env = Platform.environment;
   final file = File(env['PROBE_LOG']!);
@@ -22,7 +25,11 @@ Future<void> main() async {
   final skip = int.parse(env['MOUNT_SETTLE'] ?? '5');
   final reversed = env['MOUNT_ORDER'] == 'reverse';
   final arms = (env['MOUNT_ARMS'] ?? 'control,flutter,div').split(',');
+  if (manual != null && (mode != 'shared' || arms.join(',') != 'div,resolved')) {
+    throw ArgumentError('手工对照只比较复用输入的 div,resolved');
+  }
   final binding = WidgetsFlutterBinding.ensureInitialized();
+  final semantics = env['MOUNT_SEMANTICS'] == '1' ? binding.ensureSemantics() : null;
   final view = binding.platformDispatcher.implicitView!;
   final body = ValueNotifier<Widget>(EmptyWidget.instance);
   final key = GlobalKey();
@@ -51,9 +58,12 @@ Future<void> main() async {
       child: DefaultTextStyle(
         style: MountCase.textStyle,
         child: MediaQuery.withNoTextScaling(
-          child: Align(
-            alignment: .topLeft,
-            child: ValueListenableBuilder<Widget>(key: key, valueListenable: body, builder: (_, node, _) => node),
+          child: CustomPaint(
+            foregroundPainter: _Indicator(body),
+            child: Align(
+              alignment: .topLeft,
+              child: ValueListenableBuilder<Widget>(key: key, valueListenable: body, builder: (_, node, _) => node),
+            ),
           ),
         ),
       ),
@@ -63,6 +73,13 @@ Future<void> main() async {
   do {
     await binding.endOfFrame;
   } while (binding.platformDispatcher.frameData.frameNumber < 1);
+
+  if (env['MOUNT_FONT'] == '1') {
+    body.value = const Text('Ag文字中1234567890', style: MountCase.textStyle);
+    await binding.endOfFrame;
+    body.value = EmptyWidget.instance;
+    await binding.endOfFrame;
+  }
 
   Future<void> sample(int round, String arm, String phase, VoidCallback action) async {
     var start = -1;
@@ -84,12 +101,14 @@ Future<void> main() async {
       if (key.currentContext!.findRenderObject() is! RenderBox || key.currentContext!.size != .zero) {
         fail('上一批没有卸载');
       }
-      Widget create() => scene.batch(arm, mode, n, scroll: scroll);
+      Widget create() => arm == 'resolved' ? manual!(scene, n) : scene.batch(arm, mode, n, scroll: scroll);
       await sample(i, arm, 'mount', () {
         body.value = mode == 'shared' && scene != .list ? shared.putIfAbsent(arm, create) : create();
       });
       if (scene == .list && arm != 'control') {
+        if (scroll.offset != 0) fail('列表未从首屏挂载');
         await sample(i, arm, 'scroll', () => scroll.jumpTo(320));
+        if (scroll.offset != 320) fail('列表未滚到下一屏');
         final id = ++pointer;
         await sample(
           i,
@@ -113,7 +132,9 @@ Future<void> main() async {
     await Future<void>.delayed(const .new(milliseconds: 30));
   }
   output.add({
-    'fixture': 2,
+    'fixture': manual == null ? 4 : 5,
+    'indicator': 8,
+    'fontWarm': env['MOUNT_FONT'] == '1',
     'revision': env['MOUNT_REV'],
     'batch': env['MOUNT_BATCH'],
     'pid': pid,
@@ -150,5 +171,24 @@ Future<void> main() async {
     });
   }
   file.writeAsStringSync("${output.map(jsonEncode).join('\n')}\n", flush: true);
+  semantics?.dispose();
   exit(0);
+}
+
+/// Windows 隐藏窗口连续渲染完全相同的空白图像时，旧版连空树对照也会出现 raster 长尾。
+/// 常驻画笔在每个切入帧（包括空树 C）画同一个 8×8 标记，清空帧移除；不创建待测子树。
+class _Indicator extends CustomPainter {
+  _Indicator(this.body) : super(repaint: body);
+
+  final ValueNotifier<Widget> body;
+  final _paint = Paint()..color = const .new(0xff0066cc);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (identical(body.value, EmptyWidget.instance)) return;
+    canvas.drawRect(.fromLTWH(size.width - 10, size.height - 10, 8, 8), _paint);
+  }
+
+  @override
+  bool shouldRepaint(_Indicator oldDelegate) => body != oldDelegate.body;
 }

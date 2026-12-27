@@ -25,7 +25,9 @@ void main() {
         if (skipLast && i == pairs - 1 && side == 'R') continue;
         log.writeln(
           jsonEncode({
-            'fixture': prepared ? 3 : 2,
+            'fixture': prepared ? 3 : 4,
+            if (!prepared) 'indicator': 8,
+            if (!prepared) 'fontWarm': false,
             'batch': 'batch_$side',
             'revision': side == 'R' && candidate ? 'new' : 'old',
             'platform': 'windows',
@@ -112,6 +114,8 @@ void main() {
       fixture(pairs: 2, wrongOrder: true),
       fixture(wrongId: true),
       one.replaceFirst('"hz":120', '"hz":60'),
+      one.replaceFirst('"indicator":8', '"indicator":0'),
+      one.replaceFirst('"fontWarm":false', '"fontWarm":true'),
       one.replaceFirst('"frame":2', '"frame":1'),
       one + one,
       '',

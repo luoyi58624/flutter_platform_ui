@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/core.dart';
 import 'cases.dart';
+import 'manual.dart' show SnapshotHost;
 
 void main() {
   final env = Platform.environment;
@@ -69,7 +71,7 @@ void main() {
           official = rects;
           expect(BenchmarkProbe.performLayoutCount, 0);
         }
-        expect(BenchmarkProbe.cascadeTickCount, lessThanOrEqualTo(useDiv ? n : 0));
+        expect(BenchmarkProbe.cascadeTickCount, useDiv ? n : 0);
         expect(BenchmarkProbe.builderBuildCount, lessThanOrEqualTo(useDiv ? n : 0));
         expect(BenchmarkProbe.textLayerInstantiateCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.textPainterConfigureCount, useDiv && text ? n : 0);
@@ -84,6 +86,32 @@ void main() {
       }
     }
   }, semanticsEnabled: false);
+
+  testWidgets('手工宿主 100 个真实新盒与 100 次布局，未触发目标计算、输入或时钟', (tester) async {
+    for (final scene in [MountCase.size, MountCase.color]) {
+      await tester.pumpWidget(EmptyWidget.instance);
+      BenchmarkProbe.reset();
+      await tester.pumpWidget(
+        Directionality(textDirection: .ltr, child: Align(child: SnapshotHost.batch(scene, n))),
+      );
+      final boxes = tester
+          .renderObjectList<RenderProxyBox>(find.byType(SnapshotHost))
+          .map((proxy) => proxy.child! as RenderDiv)
+          .toSet();
+      expect(boxes, hasLength(n));
+      for (final box in boxes) {
+        expect(box.size, const Size(48, 8));
+        expect(box.committedResolvedStyle.box.bgColor, scene == .color ? MountCase.ink : null);
+      }
+      expect(BenchmarkProbe.performLayoutCount, n);
+      expect(BenchmarkProbe.cascadeTickCount, 0);
+      expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
+      expect(BenchmarkProbe.animDriverInstantiateCount, 0);
+      expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
+      await tester.pumpWidget(EmptyWidget.instance);
+      expect(boxes.every((box) => box.parent == null && !box.attached && box.debugDisposed == true), isTrue);
+    }
+  });
 
   testWidgets('列表首屏和滚入各 10 个新行，按压与释放的背景一致', (tester) async {
     for (final arm in ['flutter', 'div']) {
