@@ -7,6 +7,7 @@ import 'package:win_ui/win_ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/device.dart';
+import '../desktop/menu.dart';
 import '../desktop/session.dart';
 import '../files/commands.dart';
 import '../files/store.dart';
@@ -72,6 +73,8 @@ class _TaskState extends State<TasksApp> {
   WinWindowMode? _oldMode;
   Timer? _sampler;
   bool _visible = false;
+  Record? _menuState;
+  late WinMenuBar _menuBar;
 
   @override
   void initState() {
@@ -311,8 +314,7 @@ class _TaskState extends State<TasksApp> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (bar) ...[
-                    if (!short || box.maxHeight >= 148 + scaler.scale(51))
-                      WinMenuBar(globalShortcuts: active, items: _menus()),
+                    if (!short || box.maxHeight >= 148 + scaler.scale(51)) _commands(active),
                     WinTabs<TaskPage>(
                       value: page,
                       onChanged: _show,

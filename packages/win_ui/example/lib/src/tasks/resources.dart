@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../desktop/menu.dart';
 import '../desktop/session.dart';
 import 'catalog.dart';
 import 'model.dart';
@@ -51,6 +52,8 @@ class _ResourcesState extends State<ResourcesApp> {
   bool _graphs = true, _narrowGraphs = false, _visible = false;
   double _width = 219;
   Timer? _timer;
+  Record? _menuState;
+  late WinMenuBar _menuBar;
   MonitorLine? _contextLine;
   MonitorSection? _contextSection;
 
@@ -201,6 +204,16 @@ class _ResourcesState extends State<ResourcesApp> {
     if (yes && mounted && !window.closed) monitor.end(TaskRow.single(p));
   }
 
+  /// 采样值不属于命令状态；切换更新速度、过滤状态或布局时再刷新勾选和禁用项。
+  WinMenuBar _commands(bool narrow) {
+    final state = (window, window.active, rate, report.checked.isEmpty, narrow, narrow ? _narrowGraphs : _graphs);
+    if (_menuState != state) {
+      _menuBar = WinMenuBar(globalShortcuts: window.active, items: _menus(narrow));
+      _menuState = state;
+    }
+    return _menuBar;
+  }
+
   List<MenuItem> _menus(bool narrow) => [
     MenuItem(
       title: '文件(F)',
@@ -219,7 +232,7 @@ class _ResourcesState extends State<ResourcesApp> {
           title: '更新速度(U)',
           children: [
             for (final choice in Rate.values)
-              MenuItem(title: choice.label, selected: rate == choice, onPressed: () => _setRate(choice)),
+              ShellMenu.choice(title: choice.label, selected: rate == choice, onPressed: () => _setRate(choice)),
           ],
         ),
         MenuItem(title: '立即刷新(R)', shortcut: const Shortcut(.f5), onPressed: _sample),
@@ -325,9 +338,7 @@ class _ResourcesState extends State<ResourcesApp> {
                 if (box.maxHeight > 122)
                   Row(
                     children: [
-                      Expanded(
-                        child: WinMenuBar(globalShortcuts: window.active, items: _menus(narrow)),
-                      ),
+                      Expanded(child: _commands(narrow)),
                       if (rate == .paused && box.maxWidth > 400)
                         const Padding(padding: .symmetric(horizontal: 6), child: Text('已停止监视')),
                     ],

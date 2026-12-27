@@ -4,6 +4,22 @@ part of 'app.dart';
 extension _TaskCommands on _TaskState {
   void _newTask() => session.launch(.run, page: 'new-task');
 
+  /// 采样只改表格和曲线，不替换正在展开的命令列表。各页只比较会影响菜单的选项。
+  WinMenuBar _commands(bool active) {
+    final options = switch (page) {
+      .processes => (grouped, hidden.fold<int>(0, (mask, field) => mask | (1 << field.index))),
+      .performance => (summary, showGraphs, resource, logicalCores, kernelTime),
+      .startup => showPublisher,
+      _ => null,
+    };
+    final state = (window, active, window.alwaysOnTop, minimizeOnSwitch, rate, page, options);
+    if (_menuState != state) {
+      _menuBar = WinMenuBar(globalShortcuts: active, items: _menus());
+      _menuState = state;
+    }
+    return _menuBar;
+  }
+
   List<MenuItem> _menus() => [
     MenuItem(
       title: '文件(F)',
@@ -45,7 +61,7 @@ extension _TaskCommands on _TaskState {
           title: '更新速度(U)',
           children: [
             for (final choice in Rate.values)
-              MenuItem(title: choice.label, selected: rate == choice, onPressed: () => _setRate(choice)),
+              ShellMenu.choice(title: choice.label, selected: rate == choice, onPressed: () => _setRate(choice)),
           ],
         ),
         const MenuItem.divider(),
@@ -138,8 +154,12 @@ extension _TaskCommands on _TaskState {
       MenuItem(
         title: '将图形更改为',
         children: [
-          MenuItem(title: '总体利用率', selected: !logicalCores, onPressed: () => update(() => logicalCores = false)),
-          MenuItem(title: '逻辑处理器', selected: logicalCores, onPressed: () => update(() => logicalCores = true)),
+          ShellMenu.choice(
+            title: '总体利用率',
+            selected: !logicalCores,
+            onPressed: () => update(() => logicalCores = false),
+          ),
+          ShellMenu.choice(title: '逻辑处理器', selected: logicalCores, onPressed: () => update(() => logicalCores = true)),
         ],
       ),
       MenuItem(title: '显示内核时间', selected: kernelTime, onPressed: () => update(() => kernelTime = !kernelTime)),
