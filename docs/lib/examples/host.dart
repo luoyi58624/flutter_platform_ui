@@ -23,7 +23,8 @@ class InputBox extends SingleChildRenderObjectWidget {
   final Event event;
 
   @override
-  RenderInputBox createRenderObject(BuildContext context) => RenderInputBox(event);
+  RenderInputBox createRenderObject(BuildContext context) =>
+      RenderInputBox(event);
 
   @override
   void updateRenderObject(BuildContext context, RenderInputBox renderObject) {
@@ -72,19 +73,33 @@ class HostExample extends StatefulWidget {
 }
 
 class _HostExampleState extends State<HostExample> {
-  String label = '点击查看局部坐标';
+  String label = '点一下这里';
 
   @override
   Widget build(BuildContext context) => Center(
     child: InputBox(
-      event: Event(onTap: (e) => setState(() => label = 'x  ${e.localX.round()}    y  ${e.localY.round()}')),
+      event: Event(
+        onTap: (e) => setState(
+          () => label = 'x  ${e.localX.round()}    y  ${e.localY.round()}',
+        ),
+      ),
       child: DecoratedBox(
-        decoration: BoxDecoration(color: const Color(0xff134940), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+          color: const Color(0xff134940),
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: SizedBox(
           width: 240,
           height: 96,
           child: Center(
-            child: Text(label, style: const TextStyle(inherit: false, color: Color(0xffb3f7de), fontSize: 16)),
+            child: Text(
+              label,
+              style: const TextStyle(
+                inherit: false,
+                color: Color(0xffb3f7de),
+                fontSize: 16,
+              ),
+            ),
           ),
         ),
       ),

@@ -1,82 +1,148 @@
-# 位移接力与多指
+# 拖动、滚轮与缩放
 
-嵌套组件通常不需要抢指针。比如横向滑块已靠近右端，手指继续右移 12 个逻辑像素，滑块只剩 4 个像素可走：内层消费 4，外层拿到余下 8。两层都使用原始 `delta` 就会重复移动，两层都停止传播则会丢失余量。
+## 拖动一张贴纸
 
-## 试试同一笔移动
+按住「拖动我」，在浅黄色区域里上下左右移动。`e.delta` 是这一次移动的距离，把它加到原来的位置上，贴纸就会跟着手指走。
 
-在灰色区域向右拖。内层先从 0 走到 100，然后外层继续。反向拖动时仍然按内到外依次消费。数字是本层累计使用的逻辑像素，不是手指的绝对位置。
+<flutter-preview name="eventDrag">
 
-<flutter-preview name="eventRelay">
+::: code-group
 
-<<< @/../lib/examples/event.dart#relay
+```dart [自由移动]
+Div(
+  style: Style(
+    transform: Transform.translate(position.dx, position.dy),
+  ),
+  event: Event(
+    onDragUpdate: (e) {
+      setState(() => position += e.delta);
+    },
+  ),
+  child: '拖动我',
+)
+```
+
+<<< @/../lib/examples/event/drag.dart [完整示例]
+
+:::
 
 </flutter-preview>
 
-### 读余额，再消费
+上面的完整示例用 `clamp` 限制移动范围，贴纸碰到边缘就停下。
 
-1. `delta` 是本笔全局位移，`localDelta` 是当前盒子的局部位移。二者都不代表剩余量。
-2. 通过 `remainingDelta`、`remainingLocalDelta` 或 `remainingPrimaryDelta(axis)` 读取余额。用组件自身的边界算出期望用量。
-3. `consumePrimaryDelta(axis, amount)` 或 `consumeDelta(offset)` 只扣有限、同向、不超过余额的分量。用**返回的实际值**更新业务，另一轴不会因为本层锁轴自动清空。
-4. 确实处理了整笔输入才调用 `consumeAllDelta()`。回调返回后详情可用来记录数据，但不能再改变此次派发；不要先 `await` 再消费。
+- 拖动画布：用 `onDragUpdate`，两个方向都能动。
+- 拖动滑块：用 `onHorizontalDragUpdate`，只看水平方向。
+- 调整高度：用 `onVerticalDragUpdate`，只看垂直方向。
 
-例如还剩 `(8, -3)` 时请求 `(12, 2)`，只能使用 `(8, 0)`，余额 `(0, -3)`。外层依然能滚动。`stopPropagation()` 是截断通知，不能作为消费量的替代。
+同一个 `Event` 可以同时监听水平和垂直拖动，但不能再加自由拖动。起拖距离、设备限制见 [EventConfig](./config#eventconfig)。
 
-## 起拖与换指
+## 里面拖到头，外面接着走
 
-`onDragDown` 是自由和轴向拖拽共用的候选阶段，此时轴向还未确定。接下来选择一类监听：
+一直向右拖。绿色条到 100 以后，紫色条才开始动。比如绿色条已经到 96，再拖 12，绿色用掉 4，剩下 8 留给紫色。
 
-| 方式 | 回调 | 适合 |
-| --- | --- | --- |
-| 自由 | `onDragStart / Update / End / Cancel` | 二维平移、画布 |
-| 水平 | `onHorizontalDragStart / Update / End / Cancel` | 滑块、横向分页 |
-| 垂直 | `onVerticalDragStart / Update / End / Cancel` | 纵向滚动、调整高度 |
+<flutter-preview name="eventRelay">
 
-水平和垂直可在同一声明中同时监听。**自由拖拽的四个阶段与轴向拖拽互斥**，不能把自由的 Start 与水平的 Update 混用。`dragDevices` 限制拖拽和缩放设备；`dragStartDistance` 显式指定起拖距离。也可在 `onDragDown` 内调用 `setDragStartDistance` 提供本次设备的非负有限容差，优先级低于显式配置。
+::: code-group
 
-`dragAxis` 在自由拖拽时为空；`dragDirection` 是起手方向。`dragOffset` 是起拖后的累计位移，不要把它当每帧增量。释放读取 `velocity`，单轴场景可用 `primaryVelocity`。快速轻扫可能在松手时补发拖拽，不能假定每次都经历多个 Update。`hasAncestorDragConsumer` 可判断当前路线是否还有兼容的上层消费者。
+```dart [计算拖动距离]
+double advance(DragEventDetails e, double value) {
+  const axis = Axis.horizontal;
+  final dx = e.remainingPrimaryDelta(axis);
+  final distance = dx.clamp(-value, 100 - value);
 
-一根驱动指抬起时，同一宿主上仍合格的触点可以接手。引擎保留轴、累计位移和唯一一次 Start，重设位置和测速基线；最后一根合格触点离开才结束。这与上一节的**同一笔位移在多个宿主间接力**是两件事。
+  return value + e.consumePrimaryDelta(axis, distance);
+}
+```
 
-## 什么时候独占 {#claim}
+<<< @/../lib/examples/event/relay.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+`remainingPrimaryDelta` 读出还可以移动多少，`consumePrimaryDelta` 返回这一层实际用了多少。两层都用 `e.delta` 会把同一段距离算两次。调用 `stopPropagation()` 又会让外层完全收不到这次移动。
+
+### 只想让滑块响应怎么办？ {#claim}
+要让选区手柄或滑块独占这次拖动，起拖时调用 `e.eagerGesture()`。只有返回 `true` 时才开始操作，结束和取消时都要清掉标记。
 
 ```dart
 Event(
   onHorizontalDragStart: (e) {
-    if (!e.eagerGesture(cancelSelfTap: true, allowScaleUpgrade: true)) return;
-    beginScrub(e.localX);
+    active = e.eagerGesture(cancelSelfTap: true);
   },
-  onHorizontalDragUpdate: (e) => scrubTo(e.localX),
-  onHorizontalDragEnd: (e) => finishScrub(),
-  onHorizontalDragCancel: (input) => cancelScrub(),
-);
+  onHorizontalDragUpdate: (e) {
+    if (active) seekTo(e.localX);
+  },
+  onHorizontalDragEnd: (_) => active = false,
+  onHorizontalDragCancel: (_) => active = false,
+)
 ```
 
-选区手柄、需要排他的滑块才考虑 `eagerGesture`。它只在仍有资格的同步回调中成功，悬停、滚轮信号、过期详情和已失权的输入不能认领。失败时不要做依赖独占的副作用；如果后续回调也要求独占，应记录成功状态并在 End / Cancel 清除。
+`cancelSelfTap` 避免松手时又触发点击。还想允许双指缩放接手，可以加上 `allowScaleUpgrade: true`。如果希望内层拖到头后外层继续，不要独占。
 
-`cancelSelfTap` 默认 `false`；设为 `true` 会取消自身最终点击，保留释放与拖动。`allowScaleUpgrade` 默认 `false`；设为 `true` 允许同链缩放后续接管。普通接力无需独占，否则上层可能已被取消，没法继续用余额。
+## 用滚轮调节进度
 
-## 缩放、旋转与触控板
+把鼠标放在浅绿色区域内，向下滚动增加进度，向上滚动减少进度。到 0% 或 100% 时，继续往同一方向滚动，进度条不再占用这段距离。
 
-- 多指几何用 `onScaleStart`、`onScaleUpdate`、`onScaleEnd`、`onScaleCancel`。`globalPosition` / `localPosition` 是触点焦点，`delta` / `localDelta` 是焦点平移。`ScaleEventDetails` 不继承可消费位移的 `MotionEventDetails`。
-- `scale` 是本段相对比例，不是上一帧增量。用段起始值乘比例，不要逐帧连乘。`rotation` 用弧度，`onRotationUpdate` 和缩放更新各自控制传播。触点集合变化要留意基线重设；旋转穿过 ±π 时按连续角差跟踪。
-- 结束时可读取焦点 `velocity` 和对数缩放速度 `logScaleVelocity`。取消时接收的是原始指针输入，不要用取消当作正常释放来启动惯性。
-- 触控板的原始平移缩放序列是 `onPointerPanZoomStart`、`onPointerPanZoomUpdate`、`onPointerPanZoomEnd`。更新给出 `PanZoomEventDetails`，可读取 `scale`、`rotation` 和可消费位移；不要再把同一操作当作滚轮重复处理。
+<flutter-preview name="eventWheel">
 
-## 鼠标滚轮与平台默认动作
+::: code-group
 
-```dart
+```dart [用法]
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
-import 'package:flutter/widgets.dart' show Axis;
 
 Event(
   onPointerSignal: (e) {
     if (e.originalEvent is! PointerScrollEvent) return;
-    final dy = e.remainingPrimaryDelta(Axis.vertical);
-    final request = dy.clamp(-offset, maxOffset - offset);
-    final used = e.consumePrimaryDelta(Axis.vertical, request);
-    if (used != 0) scrollTo(offset + used);
+
+    const axis = Axis.vertical;
+    final dy = e.remainingPrimaryDelta(axis);
+    final distance = dy.clamp(-offset, 1000 - offset);
+    final used = e.consumePrimaryDelta(axis, distance);
+    if (used != 0) setState(() => offset += used);
   },
-);
+)
 ```
 
-这里 `offset` 是当前滚动位置，范围为 `0..maxOffset`。滚轮的位移取自 `PointerScrollEvent.scrollDelta`。如果已到底而输入仍向下，消费 0，外层就能接力。`stopPropagation()` 只停止传播；实际消费或明确 `preventDefault()` 才会使引擎拒绝平台默认动作。独立根统一应答平台信号，业务回调不要再手动应答。
+<<< @/../lib/examples/event/wheel.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+`onPointerSignal` 还会收到其他信号，所以先判断是不是 `PointerScrollEvent`。只拦截通知不会阻止默认滚动；确实处理了滚轮时，才扣掉用过的距离。
+
+## 双指缩放和旋转
+
+在紫色区域内用两根手指捏合、张开或旋转。没有触摸屏时，用下面的按钮也能对比效果。
+
+<flutter-preview name="eventScale">
+
+::: code-group
+
+```dart [双指手势]
+Event(
+  onScaleStart: (_) {
+    startZoom = zoom;
+    startAngle = angle;
+  },
+  onScaleUpdate: (e) {
+    setState(() {
+      zoom = startZoom * e.scale;
+      angle = startAngle + e.rotation;
+    });
+  },
+)
+```
+
+<<< @/../lib/examples/event/scale.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+`e.scale` 从本次缩放开始时算起。例如原来是 120%，手指间距变成原来的 1.5 倍，结果就是 180%。每次都乘起始值，不要乘上一次的计算结果。
+
+`e.rotation` 的单位是弧度。需要读取触控板的原始输入时，用 `onPointerPanZoomStart` 和 `onPointerPanZoomUpdate`。同一笔缩放不要再计算一遍。
+
+[拖动参数](./details#drageventdetails) · [缩放参数](./details#scaleeventdetails) · [触控板参数](./details#panzoomeventdetails)

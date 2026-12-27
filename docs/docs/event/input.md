@@ -1,95 +1,145 @@
-# 输入与传播
+# 点击、长按与键盘
 
-`EventEngin` 处理输入，`Event` 声明要监听的回调，`EventConfig` 调整识别条件。事件声明从 `package:core_widgets/event.dart` 导入；引擎、`StopPropagation` 和详情类型从 `package:core_widgets/cores.dart` 导入。
+## 单击、双击和长按
 
-## 哪一层收到点击
+点一下紫色区域，再快速点两下。最后按住半秒不松手，看看哪一项加了 1。
 
-点左侧按钮，内外层各加一；点右侧按钮，只增加内层计数。点击浅色背景只会增加外层计数。两个按钮使用相同回调，差别是右侧包了 `StopPropagation`。
+<flutter-preview name="eventTap">
 
-<flutter-preview name="eventPropagation">
+::: code-group
 
-<<< @/../lib/examples/event.dart#propagation
+```dart [分别计数]
+Event(
+  onTap: (_) => setState(() => taps++),
+  onDoubleTap: (_) => setState(() => doubles++),
+  onLongPress: (_) => setState(() => holds++),
+)
+```
+
+<<< @/../lib/examples/event/tap.dart [完整示例]
+
+:::
 
 </flutter-preview>
 
-`StopPropagation` 在主键 `onTapDown` 阶段截断点击，不会屏蔽整棵子树的拖拽、悬停和键盘。要在具体条件下拦截，直接操作详情：
+**为什么单击要等一下？** 同时监听双击时，第一次松手后还不能确定用户会不会再点。默认等 300 毫秒。只注册 `onTap` 就不用等。
 
+::: details 想改成长按一秒，或让单击立即响应？
+```dart
+Event(
+  config: const EventConfig(
+    longPressDelay: Duration(seconds: 1),
+    ignoreDoubleTapDelay: true,
+  ),
+  onTap: (_) => showTools(),
+  onDoubleTap: (_) => zoomIn(),
+  onLongPress: (e) => showMenuAt(e.globalPosition),
+)
+```
+
+`ignoreDoubleTapDelay: true` 不会取消双击。想让「打开」和「放大」只执行一个，就保留默认值。
+
+只调整当前组件时传 `Event.config`，统一修改应用里的默认值用 `Event.defaultConfig`。单个设置优先使用组件自己的值。[查看时间、距离和设备设置](./config#eventconfig)
+:::
+
+### 保存操作写在哪？
+
+用 `onTap`。按下后，用户可能改成拖动，或者移到按钮外再松手。`onTapUp` 只能说明松开了，不代表要保存。
+
+| 动作 | 回调 |
+| --- | --- |
+| 按下按钮 | `onTapDown` |
+| 松开按钮 | `onTapUp` |
+| 确认点击 | `onTap` |
+| 取消点击 | `onTapCancel` |
+| 鼠标右键、中键 | `onSecondaryTap`、`onTertiaryTap` |
+
+## 跟着鼠标显示位置
+
+把鼠标移进蓝色区域，不需要按住。移动时圆点跟着走，离开时消失。触屏上可以直接点一下。
+
+<flutter-preview name="eventHover">
+
+::: code-group
+
+```dart [用法]
+Event(
+  onPointerEnter: (e) => setState(() => point = e.localPosition),
+  onPointerHover: (e) => setState(() => point = e.localPosition),
+  onPointerExit: (_) => setState(() => point = null),
+)
+```
+
+<<< @/../lib/examples/event/hover.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+## 点收藏时，不要同时打开卡片 {#bubble}
+
+按钮放在可点击的卡片里，点一次，按钮和卡片都可能收到点击。先点「允许冒泡」，再点「只改内层」，对比上面的两个数字。
+
+<flutter-preview name="eventPropagation">
+
+::: code-group
+
+```dart [收藏按钮]
+Div(
+  event: Event(onTap: (_) => openCard()),
+  child: StopPropagation(
+    child: Div(
+      event: Event(onTap: (_) => toggleFavorite()),
+      child: '收藏',
+    ),
+  ),
+)
+```
+
+<<< @/../lib/examples/event/propagation.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+用 `StopPropagation` 包住按钮即可。它只拦下主键点击，不会挡住外层的拖动或键盘操作。
+
+::: details 只想在编辑时拦住外层点击？
 ```dart
 Event(
   onTapDown: (e) {
     if (editing) e.stopPropagation();
   },
-  onTap: (e) => openItem(),
-);
+  onTap: (_) => toggleFavorite(),
+)
 ```
 
-| 意图 | 操作 | 生效范围 |
-| --- | --- | --- |
-| 外层连这根指针也不应登记 | `onPointerDown` 中 `e.stopPropagation()` | 阻断该指针后续外层序列 |
-| 只拦截某种手势 | 在 `onTapDown` 或 `onDragDown` 中停止传播 | 只影响对应手势，不代替原始 Down 截断 |
-| 忽略单笔移动 | 在移动回调中停止传播 | 本笔及相应更新；下一笔仍可继续 |
-| 拒绝默认动作 | `e.preventDefault()` | 不等同于停止传播，例如取消按键默认激活 |
-| 保留当前输入框焦点 | 指针按下时 `e.preserveFocus()` | 不阻止业务点击；用 `focusPreserved` 查询 |
-| 独占仍有效的指针 | `e.eagerGesture(...)` | 返回 `true` 才能执行依赖独占的操作，见[认领](./relay#claim) |
+在 `onTapDown` 里阻止点击往外传。如果连后续拖动也不能交给外层，改在 `onPointerDown` 里拦截。只想保留输入框焦点，用 `e.preserveFocus()`。
+:::
 
-与普通 Flutter 控件混用时，若控件已接管一次原生 `PointerDownEvent`，可调用 `StopPropagation.pointerDown(event)`。它等价于 `EventEngin.stopPointerDownPropagation(event)`，阻止尚未登记的外层宿主并保留焦点；已截断时返回 `false`。`EventEngin.preservesFocus(event)` 可以读取这次按下的焦点标志。
+## 回车和空格也能点按钮 {#keyboard}
 
-## 点击、连击和长按
+点一下按钮，出现橙色边框后按回车或空格。也可以按 Tab 移到按钮。数字会继续增加，前面的文字变成「键盘」。
 
-`onPointerDown` 是原始按下，`onTapDown` 是点击候选。`onTapUp` 只表示候选收到了配对释放，**真正提交操作用 `onTap`**。例如移出范围、进入拖动或手势被认领，最终都可能没有点击。清理视觉反馈不要只依赖 `onTap`。
+<flutter-preview name="eventKeyboard">
 
-- **单击**：只声明 `onTap` 时不必等待双击窗口。`TapEventDetails.downEvent` 保留最初的指针按下；键盘激活改读 `keyEvent`，不要强制解包 `pointerEvent`。
-- **连击**：`onDoubleTapDown`、`onTripleTapDown` 对应第 2、3 次按下；`onDoubleTap`、`onTripleTap` 表示确认。`tapCount` 在普通按下与抬起阶段为 0。`ignoreDoubleTapDelay: true` 只让本节点的单击不等待，后续连击仍可能到达，不适合互斥操作。
-- **长按**：`onLongPress` 提供最初的按下位置。`longPressDevices` 可以只允许触摸，空集合禁用长按但保留单击。`longPressCancelDistance` 和 `tapCancelDistance` 是两道独立门槛。
-- **其他鼠标键**：右键 `Secondary`、中键 `Tertiary`、前进键 `Forward`、后退键 `Back` 各有自己的 `TapDown`、`TapUp` 和 `Tap`，用 `globalPosition` 定位菜单。主键和其他键不要共用一次点击计数来猜测来源。
+::: code-group
 
-### 取消参数不是同一种类型
-
-| 回调 | 实参 |
-| --- | --- |
-| `onPointerCancel` | 原始或合成的 `PointerCancelEvent` |
-| `onTapCancel` | `PointerEvent?`；键盘取消时可能为 `null` |
-| 自由/轴向拖拽取消、缩放取消 | `CancelEventHandler`，参数是导致取消的 `PointerEvent`，不是详情对象 |
-
-## 局部配置与全局默认值
-
-```dart
-import 'package:core_widgets/event.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
-
-// 在应用入口统一设置。使用 copyWith 保留其他全局选项。
-Event.defaultConfig = Event.defaultConfig.copyWith(
-  delayTouchDown: const Duration(milliseconds: 60),
-);
-
-final actions = Event(
-  config: const EventConfig(
-    longPressDevices: {PointerDeviceKind.touch},
-    longPressDelay: Duration(milliseconds: 420),
-    keyboardActivation: .button,
-  ),
-  onTap: (e) => openItem(),
-  onLongPress: (e) => showActions(e.globalPosition),
-);
+```dart [用法]
+Event(
+  config: const EventConfig(keyboardActivation: .button),
+  onTap: (e) => add(e.keyEvent == null ? '点击' : '键盘'),
+)
 ```
 
-每个选项单独按 **实例非空值 → `Event.defaultConfig` → 内建默认值** 读取。局部声明长按时长不会重置全局按压延迟。`delayTouchDown`、`delayTouchUp` 调整视觉反馈，不是业务防抖。测试改动全局配置后应恢复原值。完整默认时间、距离和设备集合见 [EventConfig](./config#eventconfig)。
+<<< @/../lib/examples/event/keyboard.dart [完整示例]
 
-## 键盘与焦点 {#keyboard}
+:::
 
-给 `Div` 传 `EventConfig(keyboardActivation: .button)` 并声明 `onTap`，就能复用指针和键盘的业务逻辑。仅声明原始按键回调不会自动产生可遍历的焦点节点。自定义 `RenderBox` 还需接入实际焦点节点，并把焦点和按键转发到引擎。
+</flutter-preview>
 
-| 模式 | 何时激活 |
-| --- | --- |
-| `none` | 默认，仅派发原始按键 |
-| `enter` | Enter 或小键盘 Enter 首次按下 |
-| `space` | 空格按下后，在同一视图上松开 |
-| `button` | 同时支持上述两种激活 |
+`.button` 支持两种键：回车按下时触发，空格松开时触发。只要其中一种，改用 `.enter` 或 `.space`。默认的 `.none` 不会把按键当成点击。
 
-`onKeyDown`、`onKeyRepeat`、`onKeyUp` 分开派发。`keyRepeatInterval` 只限制同一按键的重复通知，设 `Duration.zero` 可关闭限流；长按重复不额外点击。`logicalKey` 用于判断语义，`physicalKey` 用于配对，`character` 可能为空。要接管 Enter，可在按键冒泡中调用 `preventDefault()`，避免同一次按键同时触发默认点击。
+想自己处理快捷键，用 `onKeyDown`、`onKeyRepeat` 和 `onKeyUp`。如果已经处理了回车，调用 `e.preventDefault()` 可以避免再触发一次点击。
 
-`onFocus` 和 `onBlur` 的 `focusReason` 表示变化来源。`hasFocus` 包括后代，`hasPrimaryFocus` 只表示自身主焦点。`requestFocus()`、`unfocus()`、`nextFocus()`、`previousFocus()` 要在同步回调中调用；焦点实际变化由 Flutter 稍后提交。节点不存在时请求不会凭空创建一个节点。
-
-## 参考
-
-[完整回调与配置](./config) 按签名列出每个监听入口；[事件详情](./details) 列出每类回调可以读写的成员。
+[全部回调](./config#event) · [焦点与按键参数](./details#keyeventdetails)

@@ -1,15 +1,92 @@
 import 'package:core_widgets/cores.dart' show Div, EventEngin;
 import 'package:docs/examples/host.dart';
+import 'package:docs/gallery.dart';
 import 'package:docs/preview.dart';
+import 'package:docs/preview.g.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   Finder label(Object value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
   Future<void> preview(WidgetTester tester, Widget child) =>
       tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: child));
+
+  testWidgets('独立目录按需进入示例，返回后释放上一个节点', (tester) async {
+    await tester.pumpWidget(const ExampleGallery());
+    expect(label('已送达'), findsNothing);
+    expect(find.byType(InputBox), findsNothing);
+    await tester.tap(find.text('订单状态标签'));
+    await tester.pumpAndSettle();
+    expect(label('已送达'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(label('已送达'), findsNothing);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.routes?.keys, unorderedEquals(['/', for (final e in exampleIndex) '/${e.id}']));
+  });
+
+  testWidgets('每个示例都能在窄屏上独立显示', (tester) async {
+    for (final entry in exampleIndex) {
+      final size = entry.preview.size!;
+      await preview(
+        tester,
+        Center(
+          child: SizedBox(width: 280, height: size.height, child: entry.build()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: entry.id);
+    }
+  });
+
+  testWidgets('切换对齐方式时，只移动订单标签；切换行数时展开长文', (tester) async {
+    await preview(tester, divPosition());
+    final tag = label('已送达');
+    final left = tester.getCenter(tag).dx;
+    await tester.tap(label('居中'));
+    await tester.pumpAndSettle();
+    final middle = tester.getCenter(tag).dx;
+    await tester.tap(label('靠右'));
+    await tester.pumpAndSettle();
+    expect(left, lessThan(middle));
+    expect(tester.getCenter(tag).dx, greaterThan(middle));
+
+    await preview(tester, divOverflow());
+    final story = find.byWidgetPredicate((w) => w is Div && w.child.toString().startsWith('今晚八点'));
+    final single = tester.getSize(story).height;
+    await tester.tap(label('两行'));
+    await tester.pumpAndSettle();
+    final twoLines = tester.getSize(story).height;
+    await tester.tap(label('全文'));
+    await tester.pumpAndSettle();
+    expect(twoLines, greaterThan(single));
+    expect(tester.getSize(story).height, greaterThan(twoLines));
+  });
+
+  testWidgets('切换主题和宽度后显示正确文案，禁用时不增加数量', (tester) async {
+    await preview(tester, divTheme());
+    await tester.tap(label('夜晚'));
+    await tester.pumpAndSettle();
+    expect(label('晚安，明天见。'), findsOneWidget);
+    await preview(tester, divBreakpoint());
+    expect(label('共 8 站'), findsOneWidget);
+    await tester.tap(label('宽卡片'));
+    await tester.pumpAndSettle();
+    expect(label('东湖路  →  市图书馆    ·    共 8 站'), findsOneWidget);
+
+    await preview(tester, divDisabled());
+    await tester.tap(label('加入购物袋  ·  0'));
+    await tester.pumpAndSettle();
+    await tester.tap(label('禁用'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(label('加入购物袋  ·  1')));
+    await tester.pumpAndSettle();
+    expect(label('加入购物袋  ·  1'), findsOneWidget);
+  });
 
   testWidgets('Div 选中后替换文字，键盘也能激活', (tester) async {
     await preview(tester, divChoice());
@@ -46,6 +123,77 @@ void main() {
     expect(render.input.event, isNot(same(initial)));
     await tester.pumpWidget(const SizedBox());
     expect(EventEngin.of(render), isNull);
+  });
+
+  testWidgets('单击、双击与长按分别计数', (tester) async {
+    await preview(tester, eventTap());
+    final p = tester.getCenter(label('点一下，试试看'));
+    await tester.tapAt(p);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(label('单击 1 次   ·   双击 0 次   ·   长按 0 次'), findsOneWidget);
+    await tester.tapAt(p);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tapAt(p);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(label('单击 1 次   ·   双击 1 次   ·   长按 0 次'), findsOneWidget);
+    await tester.longPressAt(p);
+    await tester.pumpAndSettle();
+    expect(label('单击 1 次   ·   双击 1 次   ·   长按 1 次'), findsOneWidget);
+  });
+
+  testWidgets('点击按钮获得焦点，回车与空格共用同一个计数', (tester) async {
+    await preview(tester, eventKeyboard());
+    await tester.tap(label('点我，或用 Tab 选中我'));
+    await tester.pumpAndSettle();
+    expect(label('点击  ·  累计 1 次'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(label('键盘  ·  累计 3 次'), findsOneWidget);
+  });
+
+  testWidgets('贴纸可以拖动，滚轮只在进度条范围内生效', (tester) async {
+    await preview(tester, eventDrag());
+    final sticker = label('拖动我');
+    final start = tester.getCenter(sticker);
+    final gesture = await tester.startGesture(start);
+    await gesture.moveBy(const Offset(38, 0));
+    await gesture.moveBy(const Offset(62, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    // 平移发生在绘制阶段，检查新位置能否点到贴纸，而不是读取原布局坐标。
+    final moved = tester.hitTestOnBinding(start + const Offset(78, 0));
+    expect(moved.path.map((e) => e.target), contains(tester.renderObject(sticker)));
+    await preview(tester, eventWheel());
+    final center = tester.getCenter(label('在这里滚动  ·  50%'));
+    for (final dy in [600.0, -1100.0]) {
+      await tester.sendEventToBinding(PointerScrollEvent(position: center, scrollDelta: Offset(0, dy)));
+      await tester.pumpAndSettle();
+      expect(label(dy > 0 ? '在这里滚动  ·  100%' : '在这里滚动  ·  0%'), findsOneWidget);
+    }
+  });
+
+  testWidgets('双指张开放大标签，复原后仍可用按钮放大', (tester) async {
+    await preview(tester, eventScale());
+    final center = tester.getCenter(label('100%'));
+    final a = await tester.startGesture(center - const Offset(36, 0), pointer: 11);
+    final b = await tester.startGesture(center + const Offset(36, 0), pointer: 12);
+    await a.moveBy(const Offset(-24, 0));
+    await b.moveBy(const Offset(24, 0));
+    await a.moveBy(const Offset(-20, 0));
+    await b.moveBy(const Offset(20, 0));
+    await tester.pump();
+    expect(label('133%'), findsOneWidget);
+    await a.up();
+    await b.up();
+    await tester.pumpAndSettle();
+    await tester.tap(label('复原'));
+    await tester.pumpAndSettle();
+    expect(label('100%'), findsOneWidget);
+    await tester.tap(label('放大'));
+    await tester.pumpAndSettle();
+    expect(label('120%'), findsOneWidget);
   });
 
   testWidgets('Event 冒泡与阻止冒泡', (tester) async {

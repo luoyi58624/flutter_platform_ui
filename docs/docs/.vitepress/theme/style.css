@@ -13,6 +13,24 @@
   --vp-c-brand-2: #32bda0;
   --vp-c-brand-soft: rgba(107, 223, 194, 0.12);
 }
+/* 代码面板固定使用 One Dark Pro，独立于文档与 Flutter 预览的明暗切换。 */
+:root, :root.dark {
+  --vp-code-block-bg: #282c34;
+  --vp-code-block-color: #abb2bf;
+  --vp-code-block-divider-color: #404651;
+  --vp-code-line-number-color: #99a2b1;
+  --vp-code-lang-color: var(--vp-code-block-color);
+  --vp-code-line-highlight-color: #353b45;
+  --vp-code-copy-code-bg: var(--vp-code-block-bg);
+  --vp-code-copy-code-hover-bg: var(--vp-code-line-highlight-color);
+  --vp-code-copy-code-border-color: #434955;
+  --vp-code-copy-code-hover-border-color: #737d8c;
+  --vp-code-copy-code-active-text: #e5e9f0;
+  --vp-code-tab-bg: #21252b;
+  --vp-code-tab-text-color: var(--vp-code-block-color);
+  --vp-code-tab-active-text-color: #e5e9f0;
+  --vp-code-tab-hover-text-color: var(--vp-code-tab-active-text-color);
+}
 .VPHero .tagline { font-size: 18px; line-height: 1.8; }
 .VPHero .image-src { width: 94%; max-width: 440px; }
 .vp-doc table {

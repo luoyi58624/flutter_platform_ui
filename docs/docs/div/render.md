@@ -6,7 +6,7 @@
 import 'package:core_widgets/cores.dart';
 ```
 
-面向自定义宿主。普通组件通过 [Div](./) 声明配置即可。这里列出本模块声明和覆写的接口，不重复 Flutter 基类和 SDK mixin 的继承成员。
+自己绘制组件时，可以从 `RenderDiv` 读取尺寸和样式。只需要调整文字或间距时，直接使用 [Div](./)。
 
 ## RenderDiv {#renderdiv}
 

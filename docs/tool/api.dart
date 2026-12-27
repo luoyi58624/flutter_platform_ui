@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 
 import 'notes.dart';
@@ -30,11 +32,26 @@ const _pages = {
   'div/resolved': ('样式解析结果', 'ResolvedStyle InheritedBox ResolvedBox'),
 };
 
-/// 从 docs 运行。默认只读核对；显式指定 --write 才生成参考页。
+/// 从 docs 运行。默认只读核对；显式指定 --write 才生成参考页和独立示例目录。
 Future<void> main(List<String> args) async {
   if (args.isNotEmpty && (args.length != 1 || !const {'--check', '--write'}.contains(args.single))) {
     throw ArgumentError('dart run tool/api.dart [--check | --write]');
   }
+  void sync(String path, String content) {
+    final file = File(path);
+    final result = '${content.trimRight()}\n';
+    if (file.existsSync() && file.readAsStringSync().replaceAll('\r\n', '\n') == result) return;
+    if (args.contains('--write')) {
+      file.parent.createSync(recursive: true);
+      file.writeAsStringSync(result);
+      stdout.writeln('更新 $path');
+    } else {
+      stderr.writeln('$path 未同步；在 docs 下执行 dart run tool/api.dart --write');
+      exitCode = 1;
+    }
+  }
+
+  sync('lib/preview.g.dart', _previewIndex());
   final root = Directory('../packages/core_widgets/lib').resolveSymbolicLinksSync();
   final contexts = AnalysisContextCollection(includedPaths: [root]);
   try {
@@ -74,22 +91,35 @@ Future<void> main(List<String> args) async {
       for (final (_, type) in types) {
         count += _writeType(out, type);
       }
-      final file = File('docs/${page.key}.md');
-      final result = '${out.toString().trimRight()}\n';
-      if (file.existsSync() && file.readAsStringSync().replaceAll('\r\n', '\n') == result) continue;
-      if (args.contains('--write')) {
-        file.parent.createSync(recursive: true);
-        file.writeAsStringSync(result);
-        stdout.writeln('更新 ${file.path}');
-      } else {
-        stderr.writeln('${file.path} 未同步；在 docs 下执行 dart run tool/api.dart --write');
-        exitCode = 1;
-      }
+      sync('docs/${page.key}.md', out.toString());
     }
     stdout.writeln('${_pages.length} 页 · ${exports.length} 个导出 · $count 个成员（含构造、覆写及标注接口）');
   } finally {
     await contexts.dispose();
   }
+}
+
+/// el_docs 只在 Web 预览工程中生成入口。独立 Flutter 目录复用相同的注解和函数引用，不创建 Widget。
+String _previewIndex() {
+  final unit = parseString(content: File('lib/preview.dart').readAsStringSync()).unit;
+  final out = StringBuffer('''// 由 tool/api.dart 生成，请修改 preview.dart 中的 @Preview。
+import 'package:flutter/widget_previews.dart';
+import 'package:flutter/widgets.dart' show Size;
+
+import 'preview.dart';
+
+// dart format off
+/// 按声明顺序列出所有可单独打开的文档示例。
+const exampleIndex = [
+''');
+  for (final fn in unit.declarations.whereType<FunctionDeclaration>()) {
+    final annotations = fn.metadata.where((a) => a.name.name == 'Preview');
+    if (annotations.isEmpty) continue;
+    final id = fn.name.lexeme;
+    final preview = annotations.single.toSource().substring(1);
+    out.writeln("  (id: '$id', preview: $preview, build: $id),");
+  }
+  return (out..writeln('];')).toString();
 }
 
 /// 包含生成 mixin 注入的 copyWith / merge。覆写项保留最近声明，不展开 Flutter 基类。

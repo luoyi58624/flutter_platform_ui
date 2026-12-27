@@ -6,7 +6,7 @@
 import 'package:core_widgets/cores.dart';
 ```
 
-参见[主题、断点与语义](./usage)。`key` 按 Flutter Widget 身份规则使用。`Semantics` 的便利参数与完整 `properties` 互斥。
+参见[主题与宽度示例](./usage)和[读屏设置](./usage#semantics)。`Semantics` 的简写参数不能和 `properties` 同时使用。
 
 ## BreakpointProvider {#breakpointprovider}
 

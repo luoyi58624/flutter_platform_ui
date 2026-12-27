@@ -7,7 +7,7 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/cores.dart';
 ```
 
-传给 [EventEngin](./engine) 或 Div 的声明。`Event` 的参数按输入阶段列出；[详情类型](./details) 决定回调里可执行的操作。生成的 `copyWith` 中 `$absent` 表示省略，显式传 `null` 可清除可空字段。详见[输入与传播](./input)。
+`Event` 指定要监听的动作，`EventConfig` 设置长按时间、拖动距离等条件。[试试点击和长按](./input)。调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。
 
 ## Event {#event}
 

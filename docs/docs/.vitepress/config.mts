@@ -1,48 +1,40 @@
 import { withElDocs } from './el_docs.mjs'
 import { defineConfig } from 'vitepress'
+import { catalog, modules } from './catalog'
+
+// 教程和参考页共用模块目录，保留已发布的链接，按实际页面高亮所属栏目。
+const matchPages = (pages: { link: string }[]) => `^(?:${pages.map(page => page.link).join('|')})$`
 
 export default withElDocs(defineConfig({
   lang: 'zh-CN',
   title: 'Flutter Platform UI',
   description: 'Div 视图与 EventEngin 事件引擎的用法、交互示例和 API 参考。',
+  markdown: {
+    theme: 'one-dark-pro',
+  },
   themeConfig: {
     nav: [
-      { text: '首页', link: '/' },
-      { text: 'Div', link: '/div/' },
-      { text: 'EventEngin', link: '/event/' },
-    ],
-    sidebar: [
+      { text: '指南', link: '/guide/', activeMatch: '^/guide/' },
       {
-        text: 'Div 视图',
-        items: [
-          { text: '内容与交互', link: '/div/' },
-          { text: '盒模型、状态与语义', link: '/div/usage' },
-          { text: 'Div API', link: '/div/api' },
-          { text: '环境、焦点与语义', link: '/div/environment' },
-          { text: '渲染与文本', link: '/div/render' },
-          {
-            text: '样式参考', collapsed: true,
-            items: [
-              { text: 'Style API', link: '/div/style' },
-              { text: '边框、绘制与变换', link: '/div/paint' },
-              { text: '过渡与动画', link: '/div/motion' },
-              { text: '样式解析结果', link: '/div/resolved' },
-            ],
-          },
-        ],
+        text: '组件', link: '/components/',
+        activeMatch: matchPages([{ link: '/components/' }, ...modules.flatMap(m => [m, ...m.topics])]),
       },
       {
-        text: 'EventEngin 事件引擎',
-        items: [
-          { text: 'RenderBox 接入与调度', link: '/event/' },
-          { text: '输入与传播', link: '/event/input' },
-          { text: '位移接力与多指', link: '/event/relay' },
-          { text: 'EventEngin API', link: '/event/engine' },
-          { text: '引擎配置与回调', link: '/event/config' },
-          { text: '事件详情', link: '/event/details' },
-        ],
+        text: 'API 参考', link: '/api/',
+        activeMatch: matchPages([{ link: '/api/' }, ...modules.flatMap(m => m.api)]),
       },
     ],
+    sidebar: catalog.map(group => ({
+      text: group.text,
+      collapsed: false,
+      items: group.items.map(({ text, link, topics, api }) => ({
+        text, link, collapsed: true,
+        items: [
+          ...topics,
+          ...(api.length ? [{ text: 'API 参考', collapsed: true, items: api }] : []),
+        ],
+      })),
+    })),
     search: {
       provider: 'local',
       options: {

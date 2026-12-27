@@ -6,7 +6,7 @@
 import 'package:core_widgets/cores.dart';
 ```
 
-先看[如何把 RenderBox 接入引擎](./)。一个盒子只绑定一次，更新回调用 `event` 赋值。标注内部协作或仅测试的接口不用于业务接入。
+先看[如何让 RenderBox 响应点击](./)。每个 RenderBox 只创建一个引擎。更换回调时，给 `event` 重新赋值即可。
 
 ## EventEngin {#eventengin}
 

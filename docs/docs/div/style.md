@@ -6,7 +6,7 @@
 import 'package:core_widgets/style.dart';
 ```
 
-参见[应用样式](./usage)。先声明基础样式，再按条件覆盖。生成的 `copyWith` 中 `$absent` 表示未指定，传 `null` 清除可空字段。
+示例：[文字与间距](./) · [点击与禁用](./interaction) · [外观与动画](./usage)。调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。
 
 ## Style {#style}
 

@@ -6,7 +6,7 @@
 import 'package:core_widgets/cores.dart';
 ```
 
-先查接收的类型，再按继承关系查公共操作。`EventDetails` 提供传播和焦点，`GestureDetails` 增加认领，`MotionEventDetails` 增加[位移消费](./relay)。密封基类的构造只用于子类初始化；业务通常直接读取引擎传入的详情。
+回调参数包含哪些信息，取决于动作。点击位置看 [TapEventDetails](#tapeventdetails)，拖动距离看 [DragEventDetails](#drageventdetails)，多指缩放看 [ScaleEventDetails](#scaleeventdetails)。
 
 ## EventDetails {#eventdetails}
 

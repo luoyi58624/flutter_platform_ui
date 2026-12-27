@@ -1,156 +1,196 @@
-# 盒模型、状态与语义
+# 外观与动画
 
-## 宽高和约束
+## 边框、渐变和阴影
 
-从外到内依次看 `margin`、视觉盒、`padding` 和内容区。`width`、`height` 描述盒子自身，父约束仍然有效。`alignment` 管理内容在可用空间中的摆放。边框和轮廓的内外位置由 `BorderAlign` 决定，不额外挤占内容空间。
+同一张票，虚线画在边缘，渐变铺在背景上，阴影落在下方。三个效果也可以一起用。
 
-```dart
-Div(
-  style: const Style(
-    width: '100%',
-    maxWidth: 480,
-    height: 112,
-    padding: EdgeInsets.all(16),
-    alignment: Alignment.centerLeft,
-    bgColor: Color(0xffe8f5f1),
-  ),
-  child: const Div(child: '内容可以比盒子窄'),
-);
-```
+<flutter-preview name="divPaint">
 
-**子节点默认只收到最大尺寸限制，不会被强制撑满。** 例如没有自然尺寸的 `CustomPaint`，应给出 `size`，或在有界内容区中使用 `SizedBox.expand(child: CustomPaint(...))`。
+::: code-group
 
-- 数值按逻辑像素解释。`'80%'` 或 `Dimension.percent(80)` 表示参考尺寸的 80%，不是 0.8%。百分比在无穷参考尺寸下不能解析。
-- `Style.resolveLength(value, available)` 方便直接换算；`Dimension.parse` 可以解析数字、数字字符串、百分比和现有 `Dimension`。`auto` 或无效值不产生固定尺寸，不能把 CSS 的 `calc(...)` 字符串直接当表达式执行。
-- `widthFactor`、`heightFactor`、最小/最大尺寸、`aspectRatio` 等见 [Style](./style#style)。`RenderDiv.boxSize` 不含外边距，内容区从 `contentOrigin` 开始。不要把视觉盒、内容区和语义边界当成同一个矩形。
-
-## 文字与绘制
-
-字体、字色等可继承，`textAlign` 单独继承。`softWrap`、`maxLines`、`textOverflow`、`textDecorationLine` 和 `textBackgroundColor` 只作用于当前节点。要在某段文字上省略，设置在实际承载它的 `Div` 上，并提供有限宽度。
-
-```dart
-const Div(
-  style: Style(
-    maxWidth: 220,
-    maxLines: 1,
-    textOverflow: TextOverflow.ellipsis,
-    textOptions: TextOptions(locale: Locale('zh', 'CN')),
-    options: StyleOptions(pixelSnap: true, physicalPixels: true),
-    border: Border.all(borderWidth: 1, borderColor: Color(0xff95aca6)),
-  ),
-  child: '这是一段受宽度和行数限制的说明文字',
-);
-```
-
-`options` 和 `textOptions` 只在基础样式中声明，不向后代继承，不放进状态、断点、入场或关键帧。`pixelSnap` 在绘制时对齐盒子边缘，不重排文字；`physicalPixels` 把描边、轮廓及阴影的部分参数按物理像素解释。二者独立且默认关闭，已经手工除过设备像素比时不要再开启物理单位。预留字段在 [StyleOptions](./style#styleoptions) 中单独标明。
-
-颜色、背景图片、渐变可分层绘制。`BoxShadow(inset: true)` 绘制内阴影；`outline` 适合焦点轮廓；`clipPath` 自定义外形。`filter` 作用于内容，`backdropFilter` 处理背后画面。见[绘制类型](./paint)。
-
-## 状态与变量
-
-在当前 `Div` 的后代中调用 `Div.of(context)`，没有把握时使用可空的 `Div.maybeOf(context)`。仅获取 `StyleContext` 不会订阅所有状态，实际读取时才记录依赖。用创建外层 `Div` 之前的 context 会读到更外面的祖先。
-
-| 读取值 | 含义 |
-| --- | --- |
-| `hasHover`、`hasTap` | 指针悬停、当前按压反馈 |
-| `hasFocus`、`hasFocusWithin`、`hasFocusVisible` | 自身主焦点、含子树的焦点、是否显示焦点指示 |
-| `isSelected`、`isDisabled`、`isDark` | 受控状态与当前明暗 |
-| `textStyle`、`selectionStyle` | 当前文字和选区样式 |
-| `getVar<T>(key)` | 按键读取并订阅继承变量；缺失返回 `null` |
-
-`Style.vars` 的键可以是字符串、枚举或类型。子层可覆盖同名键；同类型且支持模型合并的值逐字段合并。按 `double` 读取时允许 `int`，其他类型不匹配会抛出 `TypeError`。更新集合值时换用新实例，不要在原集合上修改后期待依赖刷新。
-
-同层的选中样式可以覆盖焦点样式，暗色和禁用样式还能覆盖选中样式。复杂组合直接嵌套，例如 `onSelected: Style(onHover: Style(...))`，而不是自行维护一组重复的布尔变量。
-
-## 主题和断点
-
-```dart
-ThemeModeProvider(
-  data: const ThemeModeData(brightness: Brightness.dark, duration: Duration(milliseconds: 200)),
-  child: BreakpointProvider.container(
-    child: Div(
-      style: const Style(
-        padding: EdgeInsets.all(24),
-        sm: Style(padding: EdgeInsets.all(8)),
-        onDark: Style(bgColor: Color(0xff142c29), color: Color(0xffe5f7f1)),
-      ),
-      child: Builder(builder: (context) => Div(child: context.sm ? '紧凑' : '常规')),
-    ),
-  ),
-);
-```
-
-`ThemeModeData` 中的明暗、时长和曲线逐项继承；根默认跟随平台明暗、零时长、线性曲线。`ThemeModeProvider.maybeOf` 读取并订阅补齐后的配置；`switchingOf` 仅读取明暗切换当帧，不建立依赖。切换当帧使用主题的统一过渡，平常的交互沿用局部过渡。
-
-`xs / sm / md / lg / xl` 默认分别判断宽度是否 **≤ 320 / 640 / 1024 / 1920 / 2560**，不是互斥区间。宽度 600 同时命中 sm、md、lg、xl。`context.isMobile` 对应 sm，`isDesktop` 是其反面，不代表操作系统。
-
-- `BreakpointProvider` 沿用上层宽度基准，根作用域按窗口宽度。新 `BreakpointData` 替换整组上界，不逐字段合并。
-- `BreakpointProvider.container` 以自身约束的最大宽度为准，要求有限宽度，不放进需要固有尺寸或 dry layout 的父级。
-- 只关心一档时读 `context.sm`；需要多档用 `BreakpointProvider.matchOf(context, mask)`。常量和读取入口见[环境 API](./environment)。
-
-## 过渡和关键帧 {#motion}
-
-```dart
-Div(
-  style: Style(
-    width: expanded ? 240 : 120,
-    height: 48,
-    bgColor: const Color(0xff117467),
-    starting: const Style(opacity: 0),
-    transition: const [
-      Transition.fields({TransitionField.width, TransitionField.opacity}, Duration(milliseconds: 200)),
-    ],
-  ),
-);
-```
-
-`starting` 是入场起点，`transition` 决定哪些字段在变化时插值。单字段用 `Transition.field`，多个字段用 `Transition.fields` 和集合，需要全覆盖再用 `Transition.all`。可选字段见 [TransitionField](./motion#transitionfield)。
-
-需要中间帧或重复播放时，用 `animation` 列表。`Animation.keyframes` 以 0 到 100 的**整数百分比**为键。关键帧相同而仅调整时间参数时，沿用原动画时钟；换关键帧才重新开始。
-
-```dart
+```dart [三种写法]
 const Style(
-  animation: [
-    Animation(
-      keyframes: {0: Style(opacity: 0), 60: Style(opacity: 1), 100: Style(opacity: 0.8)},
-      animationDuration: Duration(milliseconds: 600),
-      animationFillMode: .forwards,
+  border: Border.all(
+    borderColor: Color(0xff5664ad),
+    borderWidth: 2,
+    borderStyle: .dashed,
+  ),
+  gradient: LinearGradient(
+    angle: 110,
+    colors: [Color(0xffbcebe6), Color(0xffd8ceff)],
+  ),
+  boxShadow: [
+    BoxShadow(
+      color: Color(0x525666ab),
+      offset: Offset(0, 7),
+      blurRadius: 14,
     ),
   ],
-);
+)
 ```
 
-## 焦点和语义 {#semantics}
+<<< @/../lib/examples/div/paint.dart [完整示例]
 
-`autofocus`、焦点样式或键盘激活可以按需建立焦点节点。仅监听冒泡的按键不添加 Tab 落点。工具条点击时需要保留输入框焦点，可用 `KeepFocusScope`，或在单次按下时调用 `e.preserveFocus()`。键盘策略见[激活键](../event/input#keyboard)。
+<<< @/../lib/examples/picker.dart [切换按钮]
 
-辅助技术不能仅凭颜色推断业务状态。让指针、键盘和语义动作复用同一个业务函数：
+:::
+
+</flutter-preview>
+
+要把阴影画在票内，给 `BoxShadow` 加上 `inset: true`。[查看边框与阴影参数](./paint)
+
+## 只让一张卡片切换深色
+
+点「夜晚」。外面的按钮保持原样，卡片换了背景、字色和问候语。`ThemeModeProvider` 只影响它包住的内容。
+
+<flutter-preview name="divTheme">
+
+::: code-group
+
+```dart [夜间配色]
+ThemeModeProvider(
+  data: const ThemeModeData(brightness: Brightness.dark),
+  child: const Div(
+    style: Style(
+      bgColor: Color(0xfffce9c8),
+      color: Color(0xff64401e),
+      onDark: Style(
+        bgColor: Color(0xff213454),
+        color: Color(0xffd5e3fa),
+      ),
+    ),
+    child: '晚安，明天见。',
+  ),
+)
+```
+
+<<< @/../lib/examples/div/theme.dart [完整示例]
+
+<<< @/../lib/examples/picker.dart [切换按钮]
+
+:::
+
+</flutter-preview>
+
+只改外观用 `onDark`。文案也要变时，在卡片内部用 `Div.of(context).isDark` 判断。用外面的 `context` 读不到卡片自己的设置。
+
+## 卡片变窄时，缩短站名
+
+宽卡片显示起点、终点和站数。宽度不超过 180 时，只保留「共 8 站」。这里看的是卡片有多宽，不是屏幕有多宽。
+
+<flutter-preview name="divBreakpoint">
+
+::: code-group
+
+```dart [用法]
+BreakpointProvider.container(
+  data: const BreakpointData(xs: 180, sm: 300),
+  child: Builder(
+    builder: (context) => Div(
+      child: context.xs ? '共 8 站' : '东湖路  →  市图书馆    ·    共 8 站',
+    ),
+  ),
+)
+```
+
+<<< @/../lib/examples/div/breakpoint.dart [完整示例]
+
+<<< @/../lib/examples/picker.dart [切换按钮]
+
+:::
+
+</flutter-preview>
+
+::: details 要根据窗口宽度调整怎么办？
+用 `BreakpointProvider` 代替 `BreakpointProvider.container`。默认的 `xs`、`sm`、`md`、`lg`、`xl` 分别表示宽度不超过 320、640、1024、1920、2560。例如宽度 600 时，`sm` 和 `md` 都成立。
+
+用 `.container` 时，父组件必须给出有限的最大宽度。[查看断点设置](./environment#breakpointdata)
+:::
+
+## 让进度条平滑变长 {#motion}
+
+从 20% 切到 100%。`transition` 让宽度和颜色在半秒内逐渐变化。把它去掉，进度条就会直接跳到终点。
+
+<flutter-preview name="divProgress">
+
+::: code-group
+
+```dart [用法]
+Div(
+  style: Style(
+    width: complete ? '100%' : '20%',
+    height: 16,
+    bgColor: complete
+        ? const Color(0xff0c8871)
+        : const Color(0xff6653b6),
+    transition: const [
+      Transition.fields(
+        {TransitionField.width, TransitionField.bgColor},
+        Duration(milliseconds: 500),
+      ),
+    ],
+  ),
+)
+```
+
+<<< @/../lib/examples/div/progress.dart [完整示例]
+
+<<< @/../lib/examples/picker.dart [切换按钮]
+
+:::
+
+</flutter-preview>
+
+`'20%'` 表示可用宽度的五分之一，父组件需要有确定的宽度。只改一个属性用 `Transition.field`。想控制中间每一步，见[关键帧动画](./motion#animation)。
+
+## 改变旋转中心
+
+在「绕中心」和「绕左边」之间切换，注意票根左边的位置。两次旋转的角度相同，固定不动的点由 `transformOrigin` 决定。
+
+<flutter-preview name="divTransform">
+
+::: code-group
+
+```dart [绕左边]
+Style(
+  transform: Transform.rotate(-0.23),
+  transformOrigin: Alignment.centerLeft,
+)
+```
+
+<<< @/../lib/examples/div/transform.dart [完整示例]
+
+<<< @/../lib/examples/picker.dart [切换按钮]
+
+:::
+
+</flutter-preview>
+
+## 让读屏软件读出按钮状态 {#semantics}
+
+[关注按钮](./interaction#选中和按压)变绿后，读屏用户也需要知道关注是否成功。给按钮一个固定名称，用 `toggled` 表示是否已关注。
 
 ```dart
-Div(
-  selected: pinned,
-  event: Event(config: const EventConfig(keyboardActivation: .button), onTap: (_) => togglePin()),
-  semantics: Semantics(label: '置顶', button: true, toggled: pinned, onTap: togglePin),
-  child: pinned ? '取消置顶' : '置顶',
-);
+Semantics(
+  label: '关注更新',
+  button: true,
+  toggled: following,
+  onTap: toggle,
+)
 ```
 
-`Semantics` 的完整 `properties` 和以下便利参数只能选一套；语义树边界参数可以另配。
+把它传给 `Div.semantics`。让读屏操作和 `Event.onTap` 调用同一个 `toggle`，两种方式的结果就一致。
 
-| 参数 | 用途 |
+::: details 其他读屏设置
+| 想让读屏软件知道什么？ | 参数 |
 | --- | --- |
-| `label`、`hint`、`value`、`textDirection` | 名称、操作提示、当前值和朗读方向 |
-| `role`、`button`、`link`、`linkUrl`、`image`、`header` | 角色、按钮、链接与目标、图像和标题 |
-| `enabled`、`selected`、`checked`、`toggled`、`expanded` | 可用、选中、勾选、开关和展开状态；按实际交互选择 |
-| `onTap`、`onLongPress` | 辅助技术发起的动作，类型为无参回调 |
-| `container`、`explicitChildNodes`、`mergeDescendants`、`exclude` | 独立边界、显式子节点、合并后代或排除子树 |
-| `blockUserActions`、`blockPreviousSemantics` | 屏蔽子树指针相关语义操作，或阻挡此前绘制的兄弟语义 |
-| `indexInParent`、`localeForSubtree` | 子节点顺序、子树语言环境 |
+| 名称、操作提示、当前值和朗读方向 | `label`、`hint`、`value`、`textDirection` |
+| 控件类型、链接地址 | `role`、`button`、`link`、`linkUrl`、`image`、`header` |
+| 可用、选中、勾选、开关、展开状态 | `enabled`、`selected`、`checked`、`toggled`、`expanded` |
+| 点击、长按时执行什么 | `onTap`、`onLongPress` |
+| 哪些内容要单独读、合并读或跳过 | `container`、`explicitChildNodes`、`mergeDescendants`、`exclude` |
+| 是否阻止子项操作、屏蔽下层内容 | `blockUserActions`、`blockPreviousSemantics` |
+| 朗读顺序和语言 | `indexInParent`、`localeForSubtree` |
 
-`SemanticsExt.copyWith` 和非空 `merge` 只处理树边界策略，不能用来保留并修改已有标签和动作。完整签名见 [Semantics](./environment#semantics)。
-
-## 何时进入渲染层
-
-Widget 在构建时读 `Div.of` 即可。自绘宿主要观察当前绘制的边框、图标或交互状态，使用 [DivRenderObserver](./render#divrenderobserver)，添加监听后配对移除。将渲染阶段的一个值同步回 Widget 用 `DivStyleBinding`，不要在布局回调中直接重建。`RenderDiv.committedResolvedStyle` 是已提交快照，动画中可能与目标值不同。
-
-全局替换普通字符串或简单叶子 `TextSpan` 的显示结果可实现 `TextResolver`，在 binding 初始化后安装到 `TextResolver.instance`。`resolve` 同步返回 `ValueListenable<String>?`，返回 `null` 跳过；异步结果可以先显示原文再通知。它会影响布局、复制、选择及默认语义，作用范围是整个 isolate，不应直接把应用里的全部文字发给远端。
+已传入完整的 `properties` 时，不要再单独传 `label`、`button`、`onTap` 等参数。[查看 Semantics 参数](./environment#semantics)
+:::
