@@ -222,6 +222,44 @@ void main() {
     expect(find.byType(core.Menu), findsNothing);
   }, variant: windows);
 
+  testWidgets('高对比度下外部图标与文字同时反色，移焦后恢复', (t) async {
+    final icon = GlobalKey();
+    for (final dark in [false, true]) {
+      await t.pumpWidget(
+        WinStage.build(
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(highContrast: true),
+              child: WinMenu(
+                items: [
+                  MenuItem(
+                    title: '命令',
+                    leading: WinIcon(.folder, key: icon),
+                  ),
+                  const MenuItem(title: '退出'),
+                ],
+              ),
+            ),
+          ),
+          width: 450,
+          dark: dark,
+        ),
+      );
+      await t.pumpAndSettle();
+      final normal = Color(dark ? 0xffffffff : 0xff000000);
+      final inverse = Color(dark ? 0xff000000 : 0xffffffff);
+      Color? ink() => IconTheme.of(icon.currentContext!).color;
+      expect(ink(), normal);
+      await t.sendKeyEvent(.arrowDown);
+      await t.pumpAndSettle();
+      expect(ink(), inverse);
+      await t.sendKeyEvent(.arrowDown);
+      await t.pumpAndSettle();
+      expect(ink(), normal);
+      await t.pumpWidget(const SizedBox.shrink());
+    }
+  }, variant: windows);
+
   for (final (dpr, line, gutter) in const [(1.0, 22, 31), (1.75, 31, 40)]) {
     for (final rtl in [false, true]) {
       testWidgets('Win10 面板 ${dpr}x ${rtl ? 'RTL' : 'LTR'}：勾选底板、图标列、分隔线和悬停', (t) async {

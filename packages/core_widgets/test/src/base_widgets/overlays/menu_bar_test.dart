@@ -15,6 +15,49 @@ void main() {
   );
   Finder root(String name) => find.byWidgetPredicate((w) => w is Div && w.key == ValueKey<Object>(name));
 
+  testWidgets('可见根项的业务键每次配置只解析一次，移焦和开合不重复扫描；更新后使用新命令', (t) async {
+    final bar = GlobalKey<MenuBarState>();
+    final reads = <Object?>[];
+    final calls = <int>[];
+    final roots = <MenuItem>[
+      const .group(title: '标题'),
+      const .new(title: '已禁用', disabled: true),
+      const .divider(),
+      const .new(
+        title: '文件',
+        children: [.new(title: '新建')],
+      ),
+      .new(title: '命令', onPressed: () => calls.add(1)),
+    ];
+    Widget scene() => host(
+      MenuBar(
+        key: bar,
+        itemKey: (item) {
+          reads.add(item.title);
+          return item.title!;
+        },
+        items: roots,
+      ),
+    );
+    await t.pumpWidget(scene());
+    final state = bar.currentState!;
+    state.focusItem('文件');
+    await t.pumpAndSettle();
+    state.open('文件');
+    await t.pumpAndSettle();
+    expect(state.openedKey, '文件');
+    state.close();
+    await t.pumpAndSettle();
+    expect(reads, ['已禁用', '文件', '命令']);
+    reads.clear();
+    roots[4] = .new(title: '命令', onPressed: () => calls.add(2));
+    await t.pumpWidget(scene());
+    await t.tap(root('命令'));
+    await t.pumpAndSettle();
+    expect(calls, [2]);
+    expect(reads, ['已禁用', '文件', '命令']);
+  });
+
   testWidgets('顶层菜单显式合并预设，菜单栏与分支样式按层覆盖', (tester) async {
     final key = GlobalKey<MenuBarState>();
     await tester.pumpWidget(

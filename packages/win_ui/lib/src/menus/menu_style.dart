@@ -128,7 +128,8 @@ class _MenuSkin {
   /// 内核图标走 Div 的 iconColor；外部 Widget 则需要把同一颜色传给 Flutter。
   Widget decorateRow(BuildContext context, MenuItem item, Div row) {
     Widget body = row;
-    if (item.leading is Widget || item.trailing is Widget) {
+    if (item.leading is Widget && item.leading is! Icon || item.trailing is Widget && item.trailing is! Icon) {
+      if (contrast && !item.disabled && row.child is Widget) return _contrastIcons(row, row.child! as Widget);
       final menu = context.widget;
       final disabled = item.disabled ? row.style?.onDisabled?.iconColor : null;
       final color = disabled ?? row.style?.iconColor ?? (menu is Menu ? menu.style.style?.iconColor : null) ?? _ink;
@@ -144,6 +145,25 @@ class _MenuSkin {
           )
         : body;
   }
+
+  /// 高对比度的焦点行反转底色。把图标主题放在行内，只让有外部图标的行订阅文字色。
+  /// 保持分支锚点、事件、焦点与语义都在原来的 Div 上。
+  Widget _contrastIcons(Div row, Widget content) => Div(
+    key: row.key,
+    style: row.style,
+    event: row.event,
+    semantics: row.semantics,
+    focusNode: row.focusNode,
+    autofocus: row.autofocus,
+    selected: row.selected,
+    disabled: row.disabled,
+    child: Builder(
+      builder: (context) => IconTheme.merge(
+        data: .new(color: Div.of(context).textStyle.color ?? _ink),
+        child: content,
+      ),
+    ),
+  );
 
   late final panel = switch (surface) {
     .aero => _aeroPanel(),
@@ -371,11 +391,11 @@ class _MenuSkin {
       gradient: aero ? _vertical(_tone(0xfffafafa, 0xff4b4b4b), _tone(0xffdfdfdf, 0xff353535)) : null,
       border: aero ? .only(borderBottom: .new(borderColor: _tone(0xff898989, 0xff242424))) : null,
       // 底线在标题下面画。用外层边框会反过来盖住高亮框的下沿。
-      boxShadow: [
+      boxShadow: <BoxShadow>[
         if (aero)
-          BoxShadow(color: _tone(0x99ffffff, 0x25ffffff), offset: const .new(0, -2), inset: true)
+          .new(color: _tone(0x99ffffff, 0x25ffffff), offset: const .new(0, -2), inset: true)
         else
-          BoxShadow(color: bottom, offset: .new(0, contrast ? -pixel : -2 * pixel), inset: true),
+          .new(color: bottom, offset: .new(0, contrast ? -pixel : -2 * pixel), inset: true),
       ],
     );
     final Style hover;
@@ -415,6 +435,8 @@ class _MenuSkin {
     }
     final normal = Style(
       options: aero ? null : const .new(pixelSnap: true),
+      widthFactor: 1,
+      heightFactor: 1,
       minHeight: aero ? (compact ? 19 : 22) : height,
       lineHeight: aero && compact ? 1.15 : 1.25,
       margin: aero && !compact ? .symmetric(vertical: 1) : EdgeInsets.zero,
