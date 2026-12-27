@@ -118,7 +118,6 @@ class _People extends State<PeopleSample> {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: .stretch,
-    spacing: 11,
     children: [
       for (var i = 0; i < _avatars.length; ++i)
         WinListItem(
@@ -136,6 +135,7 @@ class _People extends State<PeopleSample> {
             _counts[i] = 0;
           }),
         ),
+      const SizedBox(height: 12),
       DemoCommands([
         WinButton(
           child: '新邮件',
@@ -155,6 +155,7 @@ class _People extends State<PeopleSample> {
             }),
           ),
       ]),
+      if (_visible) const SizedBox(height: 11),
       if (_visible)
         WinInfoBar(
           _info[_severity]!,

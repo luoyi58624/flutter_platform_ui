@@ -227,7 +227,15 @@ class _Task<T extends Object> extends State<WinTaskDialog<T>> {
                 ),
               if (widget.verification case final label?)
                 WinCheckbox(
-                  label: label,
+                  label: skin.classic
+                      ? Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 8),
+                          child: Text(
+                            label,
+                            style: .new(color: skin.controlInk, fontSize: skin.controlFontSize),
+                          ),
+                        )
+                      : label,
                   value: _checked,
                   style: skin.classic ? const .new(minHeight: 20, padding: EdgeInsetsDirectional.only(start: 3)) : null,
                   onChanged: (v) => setState(() => _checked = v),

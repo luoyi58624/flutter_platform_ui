@@ -395,6 +395,10 @@ class _DesktopGridState extends State<DesktopGrid> {
     final hovered = _hover == item || _drop == item;
     final selected = _selection.contains(item);
     final label = item.kind == .shortcut || !prefs.showExtensions ? item.stem : item.name;
+    // 默认快捷方式在中号网格里把两个词分别居中；重命名和读屏仍使用原始文件名。
+    final caption = item.target == DeskApp.controls.name && label == DeskApp.controls.title
+        ? label.replaceFirst(' ', '\n')
+        : label;
     final fill = selected
         ? hovered
               ? 0x66489fe7
@@ -424,7 +428,7 @@ class _DesktopGridState extends State<DesktopGrid> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 1),
                   child: Text(
-                    label,
+                    caption,
                     style: .new(
                       fontSize: 12,
                       lineHeight: 1.22,
