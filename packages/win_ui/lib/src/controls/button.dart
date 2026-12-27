@@ -3,7 +3,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/widgets.dart' show DefaultTextStyle, IconTheme, IconThemeData;
+import 'package:flutter/widgets.dart' show DefaultTextStyle, IconTheme;
 
 import 'skin.dart';
 
@@ -70,18 +70,14 @@ class WinButton extends StatelessWidget {
       minWidth: skin.fluent ? 64 : 92,
       minHeight: skin.controlHeight,
       padding: const .symmetric(horizontal: 12, vertical: 3),
+      fontFamily: skin.controlFamily,
       fontSize: skin.controlFontSize,
       lineHeight: 1.25,
       iconSize: 14,
-      cursor: skin.fluent ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      cursor: SystemMouseCursors.basic,
       userSelect: .none,
       onFocusVisible: skin.focus,
-      onDisabled: .new(
-        color: skin.muted,
-        iconColor: skin.muted,
-        cursor: SystemMouseCursors.forbidden,
-        boxShadow: const [],
-      ),
+      onDisabled: .new(color: skin.muted, iconColor: skin.muted, cursor: SystemMouseCursors.basic, boxShadow: const []),
     );
     if (skin.contrast) return base.merge(_contrast(skin));
     if (skin.aero) return base.merge(_aero(skin));
@@ -173,29 +169,41 @@ class WinButton extends StatelessWidget {
       foreground == const Color(0xffffffff) ? const .new(0xff000000) : const .new(0xffffffff);
 
   Style _flat(ControlSkin s) {
-    final fill = primary ? s.accent : Color(s.dark ? 0xff333333 : 0xffe1e1e1);
-    final foreground = primary ? s.onAccent : s.ink;
-    final target = _awayFrom(foreground);
-    final hover = primary ? Color.lerp(fill, target, .1) : Color(s.dark ? 0xff3f3f3f : 0xffe5f1fb);
-    final down = primary ? Color.lerp(fill, target, .2) : Color(s.dark ? 0xff454545 : 0xffcce4f7);
+    final ink = s.dark ? s.muted : const Color(0xff838383);
+    final disabled = s.pushSurface.onDisabled!.copyWith(color: ink, iconColor: ink);
+    if (!primary) {
+      // 普通按钮收到焦点时是双像素默认框；鼠标落在按钮上时仍以悬停和按下外观为准。
+      return s.pushSurface.copyWith(
+        transition: ControlSkin.transition,
+        onFocus: Style(
+          border: .all(borderColor: s.hotEdge, borderWidth: 2),
+          onHover: s.pushSurface.onHover,
+          onTap: s.pushed,
+        ),
+        onFocusVisible: Style(
+          outline: .new(outlineColor: s.controlInk, outlineStyle: .dotted, outlineWidth: 1, outlineOffset: -4),
+        ),
+        onDisabled: disabled,
+      );
+    }
+    // 显式 primary 是应用强调色，不与窗口默认按钮混为一谈。
+    final target = _awayFrom(s.onAccent);
     return .new(
-      bgColor: fill,
-      color: foreground,
-      iconColor: foreground,
-      border: .all(borderColor: primary ? s.accent : s.edge),
+      options: ControlSkin.nativeEdges,
+      bgColor: s.accent,
+      color: s.onAccent,
+      iconColor: s.onAccent,
+      border: .all(borderColor: s.accent),
       transition: ControlSkin.transition,
       onHover: .new(
-        bgColor: hover,
+        bgColor: Color.lerp(s.accent, target, .1),
         border: .all(borderColor: s.stroke),
       ),
       onTap: .new(
-        bgColor: down,
-        border: .all(borderColor: .new(s.dark ? 0xff4cc2ff : 0xff005499)),
+        bgColor: Color.lerp(s.accent, target, .2),
+        border: .all(borderColor: s.downEdge),
       ),
-      onDisabled: .new(
-        bgColor: .new(s.dark ? 0xff2b2b2b : 0xffe6e6e6),
-        border: .all(borderColor: .new(s.dark ? 0xff484848 : 0xffbcbcbc)),
-      ),
+      onDisabled: disabled,
     );
   }
 }
@@ -209,7 +217,7 @@ class const _NativeContent({required final Widget child}) extends StatelessWidge
     return DefaultTextStyle.merge(
       style: style,
       child: IconTheme.merge(
-        data: IconThemeData(color: style.color),
+        data: .new(color: style.color),
         child: child,
       ),
     );

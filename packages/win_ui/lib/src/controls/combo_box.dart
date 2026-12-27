@@ -83,9 +83,10 @@ class WinComboBox<T extends Object> extends Select<T> {
   @override
   double resolveOptionExtent(BuildContext context) {
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-    final fluent = ControlSkin.of(context).fluent;
-    final size = scaler.scale(optionStyle?.fontSize ?? (fluent ? 14 : 13)) * (optionStyle?.lineHeight ?? 1.3);
-    return math.max(fluent ? math.max(32.0, optionExtent) : optionExtent, size + (fluent ? 10 : 7));
+    final skin = ControlSkin.of(context);
+    // 标题采用经典 12 号字体，放大后的选择热区仍保留原来的 13 号行高预算。
+    final size = scaler.scale(optionStyle?.fontSize ?? (skin.fluent ? 14 : 13)) * (optionStyle?.lineHeight ?? 1.3);
+    return math.max(skin.fluent ? math.max(32.0, optionExtent) : optionExtent, size + (skin.fluent ? 10 : 7));
   }
 
   @override
@@ -97,11 +98,15 @@ class WinComboBox<T extends Object> extends Select<T> {
     final skin = ControlSkin.of(context);
     return Div(
       style: Style(
-        bgColor: skin.fluent ? Color(skin.dark ? 0xff303030 : 0xfff2f2f2) : skin.paper,
-        color: skin.ink,
-        border: Border.all(borderColor: Color(skin.dark ? 0xff636363 : 0xffbfbfbf)),
-        padding: skin.fluent ? const EdgeInsets.symmetric(horizontal: 2, vertical: 4) : const EdgeInsets.all(1),
-        fontSize: skin.fluent ? 14 : 13,
+        options: skin.classic ? ControlSkin.nativeEdges : null,
+        bgColor: skin.fluent && !skin.contrast ? Color(skin.dark ? 0xff303030 : 0xfff2f2f2) : skin.paper,
+        color: skin.controlInk,
+        border: .all(
+          borderColor: skin.classic || skin.contrast ? skin.editEdge : .new(skin.dark ? 0xff636363 : 0xffbfbfbf),
+        ),
+        padding: skin.fluent ? const .symmetric(horizontal: 2, vertical: 4) : const .all(1),
+        fontFamily: skin.controlFamily,
+        fontSize: skin.controlFontSize,
         lineHeight: 1.3,
         boxShadow: skin.aero ? const [BoxShadow(color: Color(0x40000000), blurRadius: 7, offset: Offset(2, 3))] : null,
       ).merge(panelStyle),
@@ -112,33 +117,63 @@ class WinComboBox<T extends Object> extends Select<T> {
   @override
   Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) {
     final skin = ControlSkin.of(context);
-    final selected = option.selected;
+    final selected = option.selected && (multiple || !skin.classic);
     final shade = selected
         ? Color.lerp(skin.accent, skin.paper, skin.dark ? .42 : .60)
         : option.active
         ? Color(skin.dark ? 0xff464646 : 0xffd9d9d9)
         : null;
-    final classicHighlight = !skin.fluent && option.active;
+    final classicHighlight = (!skin.fluent || skin.contrast) && option.active;
+    final highlight = skin.contrast
+        ? skin.ink
+        : skin.classic
+        ? skin.hotEdge
+        : skin.accent;
+    final foreground = skin.contrast
+        ? skin.paper
+        : skin.classic
+        ? skin.onHot
+        : skin.onAccent;
     return Style(
       direction: Directionality.of(context),
       alignment: AlignmentDirectional.centerStart,
-      padding: EdgeInsets.symmetric(horizontal: multiple || !skin.fluent ? 4 : 10),
-      margin: skin.fluent ? const EdgeInsets.symmetric(vertical: 1) : EdgeInsets.zero,
-      fontSize: skin.fluent ? 14 : 13,
+      padding: .symmetric(horizontal: multiple || !skin.fluent ? 4 : 10),
+      margin: skin.fluent ? const .symmetric(vertical: 1) : EdgeInsets.zero,
+      fontFamily: skin.controlFamily,
+      fontSize: skin.controlFontSize,
       lineHeight: 1.3,
       userSelect: .none,
-      bgColor: classicHighlight ? skin.accent : shade,
-      color: classicHighlight ? skin.onAccent : skin.ink,
+      bgColor: classicHighlight ? highlight : shade,
+      color: classicHighlight ? foreground : skin.controlInk,
       cursor: SystemMouseCursors.basic,
-      onTap: Style(bgColor: Color(skin.dark ? 0xff666666 : 0xffbdbdbd)),
-      onDisabled: const Style(opacity: .44),
+      onTap: classicHighlight
+          ? .new(bgColor: highlight, color: foreground)
+          : .new(bgColor: .new(skin.dark ? 0xff666666 : 0xffbdbdbd)),
+      onDisabled: .new(color: skin.disabledInk, iconColor: skin.disabledInk),
     ).merge(optionStyle);
   }
 
   /// 尾部操作与列表共用选择器的唯一焦点，清除时不冒泡成再次展开。
-  Widget _suffix(SelectState<T> state, ControlSkin skin, double space) {
-    Widget glyph(WinSymbol icon, double size) => WinIcon(icon, size: size, color: skin.ink);
-    Widget action(String label, WinSymbol icon, VoidCallback run) => Div(
+  /// 有清除按钮时才分配第二个槽；同时把实际占宽返回给摘要排版，避免对标题再做一次布局回调。
+  ({Widget child, double width}) _suffix(BuildContext context, SelectState<T> state, ControlSkin skin, double space) {
+    Widget glyph(WinSymbol icon, double size) =>
+        WinIcon(icon, size: size, color: disabled ? skin.disabledInk : skin.controlInk);
+    final clear = state.canClear && space >= 50;
+    final actionArrow = space >= 24 && searchable && state.enabled;
+    final width = space < 12 ? 0.0 : math.min(actionArrow || !skin.classic ? 24.0 : 16.0, space);
+    if (width == 0) return (child: const SizedBox.shrink(), width: 0);
+    Widget arrow() {
+      if (!skin.classic) return glyph(state.isOpen ? .up : .down, 12);
+      // 原生箭头按小图标档位而非字号放大，175% 下也只约 11 个物理像素宽。
+      final ratio = MediaQuery.devicePixelRatioOf(context);
+      return WinIcon(
+        .down,
+        size: (ratio < 1.5 ? 10 : 14) / ratio,
+        color: skin.dark ? (disabled ? skin.muted : skin.ink) : .new(disabled ? 0xffa4a4a4 : 0xff333333),
+      );
+    }
+
+    Widget action(String label, Widget icon, VoidCallback run) => Div(
       style: const Style(
         width: 24,
         height: 24,
@@ -154,20 +189,87 @@ class WinComboBox<T extends Object> extends Select<T> {
           run();
         },
       ),
-      child: glyph(icon, 12),
+      child: icon,
     );
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        if (state.canClear && space >= 50) action(clearLabel, .close, state.clear),
-        if (space >= 24 && searchable && state.enabled)
-          action(state.isOpen ? '折叠列表' : '展开列表', state.isOpen ? .up : .down, state.toggle)
-        else if (space >= 12)
-          SizedBox(
-            width: math.min(24, space),
-            child: Center(child: glyph(state.isOpen ? .up : .down, 12)),
+    final drop = actionArrow
+        ? action(state.isOpen ? '折叠列表' : '展开列表', arrow(), state.toggle)
+        : SizedBox(
+            width: width,
+            child: Center(child: arrow()),
+          );
+    if (!clear) return (child: drop, width: width);
+    return (
+      width: width + 24,
+      child: Row(mainAxisSize: .min, children: [action(clearLabel, glyph(.close, 12), state.clear), drop]),
+    );
+  }
+
+  /// 编辑与普通、展开与折叠共四种基础外观；局部覆盖和文字缩放不进入共享缓存。
+  static final _surfaces = List.generate(4, (_) => Expando<Style>(), growable: false);
+  static const _caption = Style(maxLines: 1, softWrap: false, textOverflow: .ellipsis);
+
+  Style _triggerStyle(ControlSkin skin, bool open) {
+    final Style surface;
+    if (skin.classic) {
+      // 可编辑框保留白底，非编辑框才使用与普通按钮相同的灰底。展开时保持按压反馈。
+      if (searchable) {
+        final active = Style(border: .all(borderColor: skin.hotEdge));
+        surface = .new(
+          options: ControlSkin.nativeEdges,
+          border: open ? active.border : .all(borderColor: skin.editEdge),
+          onHover: .new(border: .all(borderColor: skin.editHover)),
+          onFocus: active,
+        );
+      } else {
+        surface = skin.pushSurface.copyWith(
+          onFocusVisible: Style(
+            outline: .new(outlineColor: skin.controlInk, outlineStyle: .dotted, outlineWidth: 1, outlineOffset: -3),
           ),
-      ],
+          onHover: open ? skin.pushed : skin.pushSurface.onHover,
+          bgColor: open ? skin.pushed.bgColor : skin.pushSurface.bgColor,
+          border: open ? skin.pushed.border : skin.pushSurface.border,
+        );
+      }
+    } else {
+      final weight = skin.fluent || skin.contrast ? 2.0 : 1.0;
+      final line = Border.all(borderWidth: weight, borderColor: skin.stroke);
+      final active = Style(border: line);
+      surface = .new(
+        color: skin.ink,
+        bgColor: skin.paper,
+        border: open
+            ? line
+            : .all(
+                borderWidth: weight,
+                borderColor: skin.contrast ? skin.ink : .new(skin.dark ? 0xff898989 : 0xff999999),
+              ),
+        onHover: .new(
+          border: .all(borderWidth: weight, borderColor: skin.fluent ? skin.ink : skin.stroke),
+        ),
+        onFocusVisible: active,
+        onFocus: active,
+        onDisabled: .new(
+          color: skin.muted,
+          border: .all(borderWidth: weight, borderColor: skin.muted),
+        ),
+      );
+    }
+    return surface.copyWith(
+      height: skin.controlHeight,
+      fontFamily: skin.controlFamily,
+      fontSize: skin.controlFontSize,
+      lineHeight: 1.3,
+      padding: EdgeInsetsDirectional.only(
+        start: skin.fluent
+            ? 12
+            : skin.classic
+            ? 3
+            : 5,
+        end: skin.fluent ? 5 : 1,
+      ),
+      alignment: AlignmentDirectional.centerStart,
+      cursor: searchable ? SystemMouseCursors.text : SystemMouseCursors.basic,
+      userSelect: searchable ? null : UserSelect.none,
     );
   }
 
@@ -175,38 +277,11 @@ class WinComboBox<T extends Object> extends Select<T> {
   Widget buildTrigger(BuildContext context, SelectState<T> state) {
     final skin = ControlSkin.of(context);
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-    final size = skin.fluent ? 14.0 : 13.0;
-    final height = math.max(
-      skin.fluent ? 32.0 : 24.0,
-      scaler.scale(style?.fontSize ?? size) * 1.35 + (skin.fluent ? 10 : 6),
-    );
-    final weight = skin.fluent || skin.contrast ? 2.0 : 1.0;
-    final line = Border.all(borderWidth: weight, borderColor: skin.accent);
-    final active = Style(border: line);
-    final appearance = Style(
-      height: height,
-      fontSize: size,
-      lineHeight: 1.3,
-      padding: EdgeInsetsDirectional.only(start: skin.fluent ? 12 : 5, end: skin.fluent ? 5 : 1),
-      alignment: AlignmentDirectional.centerStart,
-      cursor: searchable ? SystemMouseCursors.text : SystemMouseCursors.basic,
-      userSelect: searchable ? null : .none,
-      color: skin.ink,
-      bgColor: skin.paper,
-      border: state.isOpen
-          ? line
-          : Border.all(
-              borderWidth: weight,
-              borderColor: skin.contrast ? skin.ink : Color(skin.dark ? 0xff898989 : 0xff999999),
-            ),
-      onHover: Style(
-        border: Border.all(borderWidth: weight, borderColor: skin.fluent ? skin.ink : skin.accent),
-      ),
-      onFocusVisible: active,
-      onFocus: active,
-      onDisabled: const Style(opacity: .5),
-    ).merge(style);
-
+    final size = scaler.scale(style?.fontSize ?? skin.controlFontSize);
+    final height = math.max(skin.controlHeight, size * 1.35 + (skin.fluent ? 10 : 6));
+    final cache = _surfaces[(searchable ? 2 : 0) + (state.isOpen ? 1 : 0)];
+    final base = cache[skin] ??= _triggerStyle(skin, state.isOpen);
+    final appearance = (height == base.height ? base : base.copyWith(height: height)).merge(style);
     if (searchable) {
       return WinInput(
         key: state.searchInputKey,
@@ -221,7 +296,7 @@ class WinComboBox<T extends Object> extends Select<T> {
         onChanged: state.setQuery,
         onKeyEvent: state.handleKey,
         onSubmitted: (_) => state.chooseActive(),
-        suffix: LayoutBuilder(builder: (_, box) => _suffix(state, skin, box.maxWidth)),
+        suffix: LayoutBuilder(builder: (context, box) => _suffix(context, state, skin, box.maxWidth).child),
       );
     }
 
@@ -248,26 +323,24 @@ class WinComboBox<T extends Object> extends Select<T> {
         onKeyRepeat: key,
       ),
       child: LayoutBuilder(
-        builder: (context, box) => Row(
-          children: [
-            Expanded(
-              child: ExcludeSemantics(
-                child: LayoutBuilder(
-                  builder: (context, caption) => Div(
-                    style: Style(
-                      maxLines: 1,
-                      softWrap: false,
-                      textOverflow: .ellipsis,
-                      color: label.isEmpty ? skin.muted : null,
-                    ),
-                    child: label.isEmpty ? placeholder : field.caption(context, label, caption.maxWidth, appearance),
+        builder: (context, box) {
+          final tail = _suffix(context, state, skin, (box.maxWidth - 12).clamp(0, 52));
+          return Row(
+            children: [
+              Expanded(
+                child: ExcludeSemantics(
+                  child: Div(
+                    style: label.isEmpty ? _caption.copyWith(color: skin.muted) : _caption,
+                    child: label.isEmpty
+                        ? placeholder
+                        : field.caption(context, label, box.maxWidth - tail.width, appearance),
                   ),
                 ),
               ),
-            ),
-            _suffix(state, skin, (box.maxWidth - 12).clamp(0, 52)),
-          ],
-        ),
+              tail.child,
+            ],
+          );
+        },
       ),
     );
   }
