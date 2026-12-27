@@ -1,15 +1,18 @@
 import 'dart:collection';
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show SelectOption;
+import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
 import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver, VirtualGrid, VirtualList, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/services.dart';
 
+import 'input.dart';
 import 'scroll_frame.dart';
 import 'skin.dart';
 import 'toggle.dart';
+
+part 'simple_combo.dart';
 
 /// 单选、资源管理器式扩展选择，或独立的复选标记。
 enum WinListMode { single, extended, checked }
@@ -106,6 +109,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   FocusNode get _focus => widget.focusNode ?? (_local ??= FocusNode());
   bool get _enabled => widget.onChanged != null;
   bool get _checked => widget.mode == .checked;
+  bool get _simple => widget is _ComboList;
   List<SelectOption<T>> get _items => widget.options;
   WinListSource<T>? get _source => _items is WinListSource<T> ? _items as WinListSource<T> : null;
 
@@ -217,7 +221,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   }
 
   void _commit(Set<T> next) {
-    if (!setEquals(next, widget.selected)) widget.onChanged?.call(next);
+    if (_simple || !setEquals(next, widget.selected)) widget.onChanged?.call(next);
   }
 
   /// 单击与键盘共用选择规则。锚点不随 Shift 伸缩而移动，禁用行不能被加入选区。
@@ -347,7 +351,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     final selected = widget.selected.contains(item.value);
     final current = _active && index == _cursor;
     final highlighted = _checked ? current : selected;
-    final filled = highlighted && (_active || s.contrast);
+    final filled = highlighted && (_active || s.contrast || _simple);
     final color = !enabled ? s.disabledInk : (filled ? s.onAccent : s.controlInk);
     final open = widget.onActivate;
     final caption = item.label ?? item.text;
@@ -381,7 +385,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
       style: .new(
         height: _height,
         alignment: grid == null ? AlignmentDirectional.centerStart : Alignment.center,
-        padding: grid == null ? const .symmetric(horizontal: 5) : .zero,
+        padding: grid == null ? .symmetric(horizontal: _simple ? 1 : 5) : .zero,
         options: const .new(isAntiAlias: false, physicalPixels: true),
         userSelect: .none,
         cursor: SystemMouseCursors.basic,
@@ -447,7 +451,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     final s = ControlSkin.of(context);
     final height = math.max(
       widget.rowHeight ?? (s.fluent ? 36.0 : 22.0),
-      MediaQuery.textScalerOf(context).scale(s.controlFontSize) * 1.3 + 5,
+      MediaQuery.textScalerOf(context).scale(s.controlFontSize) * 1.3 + (_simple ? 0 : 5),
     );
     if (_height != height && _height != 0) _afterLayout();
     _height = height;
@@ -474,6 +478,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         ),
         child: WinScrollFrame(
           verticalStep: _height,
+          fixedTracks: _simple ? const {.vertical} : const {},
           child: widget is WinGridView<T>
               ? _grid(widget as WinGridView<T>, s)
               : Scroll.virtual(
