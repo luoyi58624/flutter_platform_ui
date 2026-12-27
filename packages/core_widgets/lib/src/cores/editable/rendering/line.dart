@@ -42,6 +42,7 @@ class EditableTextConfig {
     this.selectionRadius = 0,
     required this.composingUnderline,
     required this.obscuringCharacter,
+    this.revealObscuredText = false,
     this.trailing,
     required this.spanBuilder,
     this.inlineRules = const {},
@@ -89,6 +90,9 @@ class EditableTextConfig {
   /// 掩码字符，null 表示显示明文。
   final String? obscuringCharacter;
 
+  /// 短暂显示正文时保持其他操作使用 [obscuringCharacter]，不把明文交给自定义行装配器。
+  final bool revealObscuredText;
+
   /// 段落末尾的不可编辑文字；输入法、选区和剪贴板仍使用正文坐标。
   final ({String text, bool showWhenEmpty})? trailing;
 
@@ -109,6 +113,7 @@ class EditableTextConfig {
       caretWidth == other.caretWidth &&
       composingUnderline == other.composingUnderline &&
       obscuringCharacter == other.obscuringCharacter &&
+      revealObscuredText == other.revealObscuredText &&
       trailing == other.trailing;
 
   @override
@@ -677,8 +682,8 @@ class EditableLineLayout {
 
   InlineSpan _buildSpan(EditableTextConfig config, int line) {
     final mask = config.obscuringCharacter;
-    final display = mask == null ? text : mask * text.length;
     final builder = config.spanBuilder;
+    final display = mask == null || (config.revealObscuredText && builder == null) ? text : mask * text.length;
     if (builder != null) {
       return builder(line: line, text: display, style: config.style, start: start, composing: _composing);
     }

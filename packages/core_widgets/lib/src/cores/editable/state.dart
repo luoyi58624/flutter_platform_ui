@@ -175,6 +175,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   @protected
   String? get obscuringCharacter => widget.obscuringCharacter;
 
+  /// 按住密码查看键时只改变单行绘制，不取消输入法、剪贴板和读屏的遮蔽标记。
+  /// 默认不揭示；子类必须在释放按键、失焦或窗口失活时立即恢复。
+  @protected
+  bool get revealObscuredText => false;
+
   /// 单行末尾的只读文字。两侧共用同一正文偏移，下游亲和性在文字前，上游在文字后。
   @protected
   String? get trailingText => widget.trailingText;
@@ -1088,6 +1093,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       selectionRadius: radius,
       composingUnderline: composingUnderline,
       obscuringCharacter: obscuringCharacter,
+      revealObscuredText: _obscured && _buffer.singleLine && !disabled && revealObscuredText,
       trailing: switch (trailingText) {
         final suffix? when suffix.isNotEmpty && _buffer.singleLine => (
           text: suffix,

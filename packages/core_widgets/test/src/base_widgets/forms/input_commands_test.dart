@@ -7,6 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/el_test_app.dart';
 
+class _Password extends Input {
+  const _Password(this.reveal) : super(value: 'abc', autofocus: true, obscureText: true, obscuringCharacter: '\u200b');
+
+  final bool reveal;
+
+  @override
+  InputState createState() => _PasswordState();
+}
+
+class _PasswordState extends InputState {
+  @override
+  bool get revealObscuredText => (widget as _Password).reveal;
+}
+
 void main() {
   late String clipboard;
   Completer<void>? wait;
@@ -76,6 +90,36 @@ void main() {
     await paste;
     expect(next.value, '其他记录');
     expect(state.text, '其他记录');
+  });
+
+  testWidgets('只揭示字形时保留输入法遮蔽、读屏掩码、复制限制与原选区', (t) async {
+    Future<void> show(bool reveal) async {
+      await t.pumpWidget(
+        ElTestApp(
+          home: Center(child: SizedBox(width: 240, child: _Password(reveal))),
+        ),
+      );
+      await t.pump();
+    }
+
+    await show(false);
+    final state = t.state<InputState>(find.byType(_Password));
+    state.selectAll();
+    await t.pump();
+    final before = state.selection;
+    final hidden = state.rectAtOffset(3)!.left;
+    await show(true);
+    expect(state.rectAtOffset(3)!.left, greaterThan(hidden));
+    expect(t.testTextInput.setClientArgs!['obscureText'], isTrue);
+    expect(find.semantics.byValue('abc'), findsNothing);
+    expect(find.semantics.byValue('\u200b' * 3), findsOne);
+    await state.copySelection();
+    await state.cutSelection();
+    expect(clipboard, isEmpty);
+    expect(state.text, 'abc');
+    await show(false);
+    expect(state.rectAtOffset(3)!.left, hidden);
+    expect(state.selection, before);
   });
 
   testWidgets('遮蔽正文不允许复制剪切，只读允许复制但禁止剪切粘贴', (t) async {
