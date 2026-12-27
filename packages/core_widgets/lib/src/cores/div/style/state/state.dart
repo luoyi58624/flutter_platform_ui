@@ -28,9 +28,14 @@ final class DivStateSource {
   int _interest = 0;
   bool _shrinkPending = false;
 
+  // 同一个时间戳可以连续构建多帧（例如暂停的测试时钟）。只按真正的帧边界
+  // 前进，不比较时间。全局仅登记一次回调，不保存节点或跨树的订阅信息。
+  static int _frame = 0;
+  static bool _framePending = false;
+
   /// 监听者集合变化回调。供 Div render 层按需开启高频状态跟踪。
   @internal
-  VoidCallback? onListenerPresenceChanged;
+  void Function(int changed)? onListenerPresenceChanged;
 
   /// 是否有任何监听者（含 build 依赖）。
   bool get hasListeners => _interest != 0;
@@ -40,8 +45,9 @@ final class DivStateSource {
 
   void _setInterest(int mask) {
     if (_interest == mask) return;
+    final changed = _interest ^ mask;
     _interest = mask;
-    onListenerPresenceChanged?.call();
+    onListenerPresenceChanged?.call(changed);
   }
 
   /// 仅在读者删除或可能放弃旧位时扫描，未重建的读者仍保留上次登记。
@@ -72,9 +78,14 @@ final class DivStateSource {
   @internal
   void dependOnBits(Element element, int bitMask) {
     final map = _buildDependents ??= <Element, (int, int)>{};
-    // 帧标取 currentSystemFrameTimeStamp：帧内稳定、逐帧递增、帧外读取保持
-    // 上一帧值（currentFrameTimeStamp 在帧外会断言）。
-    final frame = SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
+    if (!_framePending) {
+      _framePending = true;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        _frame++;
+        _framePending = false;
+      });
+    }
+    final frame = _frame;
     final existing = map[element];
     if (existing == null) {
       final scope = element.dependOnInheritedWidgetOfExactType<StyleDependencyScope>();
@@ -128,7 +139,7 @@ final class DivStateSource {
     _notifyBuildDependents(changedMask);
     if (!_hasImperativeListenerForMask(changedMask)) return;
     for (final entry in List<_StateListenerEntry>.of(_listeners)) {
-      if ((entry.mask & changedMask) != 0) entry.listener();
+      if ((entry.mask & changedMask) != 0 && _listeners.contains(entry)) entry.listener();
     }
   }
 

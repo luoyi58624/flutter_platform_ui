@@ -102,10 +102,11 @@ class Div extends RenderObjectWidget {
   RenderDiv createRenderObject(BuildContext context) {
     final element = context as DivElement;
     final style = element.widgetStyle;
+    final environment = StyleVariants.readEnvironmentStates(element, style);
     final render = RenderDiv(style: style, event: event, semantics: semantics, disabled: disabled, selected: selected);
     _syncPhysicalPixels(context, render, style);
     // 首次级联留到 attach，此处只记录样式变体实际订阅的明暗与断点位。
-    render.syncEnvironmentStates(StyleVariants.readEnvironmentStates(element, style));
+    if (environment != 0) render.syncEnvironmentStates(environment);
     render.bindElementHost(element);
     render.setStyleParent(StyleDependencyScope.maybeHostOf(context));
     return render;
@@ -116,6 +117,7 @@ class Div extends RenderObjectWidget {
     final element = context as DivElement;
     BuildDependencyPhase.withOrigin(element, () {
       final style = element.widgetStyle;
+      final environment = StyleVariants.readEnvironmentStates(element, style);
       _syncPhysicalPixels(context, renderObject, style);
       renderObject.updateWidgetConfiguration(
         styleParent: StyleDependencyScope.maybeHostOf(element),
@@ -124,7 +126,7 @@ class Div extends RenderObjectWidget {
         semantics: semantics,
         disabled: disabled,
         selected: selected,
-        environmentStates: StyleVariants.readEnvironmentStates(element, style),
+        environmentStates: environment,
         themeSwitch: ThemeModeProvider.switchingOf(element),
       );
     });

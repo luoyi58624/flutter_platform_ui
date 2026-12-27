@@ -338,6 +338,7 @@ final class _DivFocus implements EventFocusTarget {
         primary,
         reason: reason,
         focusVisible: primary && _ring != null,
+        focusWithin: node.hasFocus,
         globalPosition: globalPosition,
         localPosition: localPosition,
       );
