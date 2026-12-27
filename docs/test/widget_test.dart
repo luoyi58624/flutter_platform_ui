@@ -58,6 +58,28 @@ void main() {
     }
   });
 
+  testWidgets('独立解析示例不创建 Div，两个盒子同步更新且保留原 RenderDiv', (tester) async {
+    await webPreview(tester, 'divEngines');
+    expect(find.byType(Div), findsNothing);
+    final host = find.byElementPredicate((e) => e is RenderObjectElement && e.renderObject is RenderDiv);
+    final box = tester.renderObject<RenderDiv>(host);
+    void check(Size size, Color color) {
+      expect(tester.renderObject(host), same(box));
+      expect(box.size, size);
+      expect(box.committedResolvedStyle.box.bgColor, color);
+      final flutter = find.byWidgetPredicate((w) => w is ColoredBox && w.color == color);
+      expect(tester.getSize(flutter), size);
+    }
+
+    check(const .new(64, 10), const .new(0xff5664ad));
+    await tester.tap(find.text('点击选中'));
+    await tester.pump();
+    check(const .new(128, 14), const .new(0xff087565));
+    await tester.tap(find.text('已选中，点击恢复'));
+    await tester.pump();
+    check(const .new(64, 10), const .new(0xff5664ad));
+  });
+
   testWidgets('三个矩形并排，只有右边的矩形在按住时变化', (tester) async {
     await preview(tester, divBasic());
     final boxes = find.byType(Div);

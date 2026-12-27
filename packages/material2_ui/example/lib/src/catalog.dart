@@ -38,13 +38,25 @@ import 'examples/feedback.dart';
 
 /// Stable names double as route IDs in the gallery's widget tests.
 class Exhibit {
-  const Exhibit(this.section, this.id, this.title, this.symbol, this.icon, this.page, {this.extra});
+  const Exhibit(
+    this.section,
+    this.id,
+    this.title,
+    this.symbol,
+    this.icon,
+    this.page, {
+    this.extra,
+    this.maxWidth = 864,
+  });
   final String section;
   final String id;
   final String title;
   final String symbol;
   final IconData icon;
   final Widget page;
+
+  /// 列表等以阅读为主的演示限制行宽，让标题和尾部操作在桌面上仍然容易对应。
+  final double maxWidth;
 
   /// 同一组件的第二个独立演示，单独维护展开状态和源码。
   final ({String id, String title, Widget page})? extra;
@@ -64,9 +76,9 @@ class Exhibit {
     ),
     Exhibit('操作', 'icon_button', '图标按钮', 'M2IconButton', Icons.star_outline, IconButtonExample()),
     Exhibit('操作', 'button_group', '按钮组', 'M2ButtonGroup', Icons.view_week, ButtonGroupExample()),
-    Exhibit('操作', 'menu', '命令菜单', 'M2Menu', Icons.menu_open, MenuExample()),
-    Exhibit('操作', 'popup_menu', '弹出菜单', 'M2PopupMenu', Icons.more_vert, PopupMenuExample()),
-    Exhibit('操作', 'menu_bar', '菜单栏', 'M2MenuBar', Icons.web_asset, MenuBarExample()),
+    Exhibit('操作', 'menu', '命令菜单', 'M2Menu', Icons.menu_open, MenuExample(), maxWidth: 768),
+    Exhibit('操作', 'popup_menu', '弹出菜单', 'M2PopupMenu', Icons.more_vert, PopupMenuExample(), maxWidth: 600),
+    Exhibit('操作', 'menu_bar', '菜单栏', 'M2MenuBar', Icons.web_asset, MenuBarExample(), maxWidth: 600),
     Exhibit('操作', 'dropdown', '下拉面板', 'M2Dropdown', Icons.arrow_drop_down_circle, DropdownExample()),
     Exhibit('表单', 'input', '输入框', 'M2Input', Icons.text_fields, InputExample()),
     Exhibit('表单', 'input_number', '数字输入', 'M2InputNumber', Icons.pin, InputNumberExample()),
@@ -88,14 +100,15 @@ class Exhibit {
       'M2ListTile',
       Icons.view_list,
       ListTileExample(),
-      extra: (id: 'list_settings', title: '行程设置', page: ListSettingsExample()),
+      maxWidth: 600,
+      extra: (id: 'list_settings', title: '行程详情', page: ListSettingsExample()),
     ),
     Exhibit('数据展示', 'tabs', '标签页', 'M2Tabs', Icons.tab, TabsExample()),
     Exhibit('数据展示', 'tag', '标签', 'M2Tag', Icons.label_outline, TagExample()),
     Exhibit('数据展示', 'table', '表格', 'M2Table', Icons.table_chart, TableExample()),
     Exhibit('数据展示', 'tree', '树形控件', 'M2Tree', Icons.account_tree, TreeExample()),
     Exhibit('数据展示', 'progress', '进度条', 'M2Progress', Icons.donut_large, ProgressExample()),
-    Exhibit('布局与反馈', 'scroll', '滚动', 'Scroll', Icons.swap_vert, ScrollExample()),
+    Exhibit('布局与反馈', 'scroll', '滚动', 'Scroll', Icons.swap_vert, ScrollExample(), maxWidth: 600),
     Exhibit('布局与反馈', 'group_box', '分组框', 'M2GroupBox', Icons.select_all, GroupBoxExample()),
     Exhibit('布局与反馈', 'drawer', '抽屉', 'M2Drawer', Icons.view_sidebar, DrawerExample()),
     Exhibit('布局与反馈', 'dialog', '对话框', 'M2Dialog', Icons.web_asset, DialogExample()),

@@ -80,7 +80,7 @@ final class StyleVariants {
     if (variant && style.textOptions != null) {
       throw ArgumentError('Style.textOptions 只能配置在基础样式，不能用于状态、断点、选区、starting 或关键帧变体。');
     }
-    if (_plain(style) || _validated[style] == true) return;
+    if (isPlain(style) || _validated[style] == true) return;
     for (final (read, _) in _priority) {
       final nested = read(style);
       if (nested != null) validateConfiguration(nested, variant: true);
@@ -102,7 +102,8 @@ final class StyleVariants {
   // 绝大多数声明没有变体、时序或选区。直接复用空扫描，不建路径表或写入弱缓存。
   static final _empty = StyleVariants._();
 
-  static bool _plain(Style style) =>
+  /// 基础层之外没有变体、选区或时序，结果与外部状态无关。
+  static bool isPlain(Style style) =>
       style.onHover == null &&
       style.onTap == null &&
       style.onSelected == null &&
@@ -122,7 +123,7 @@ final class StyleVariants {
       style.animation == null;
 
   static StyleVariants _scan(Style style) {
-    if (_plain(style)) return _empty;
+    if (isPlain(style)) return _empty;
     final cached = _scans[style];
     if (cached != null) return cached;
     validateConfiguration(style);

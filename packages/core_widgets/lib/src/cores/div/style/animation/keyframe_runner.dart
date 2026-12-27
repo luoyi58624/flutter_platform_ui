@@ -25,9 +25,6 @@ class _KeyframeClock {
   /// 逐字段轨道：field → 按 offset 升序的显式停靠点表。keyframes 不变则终身复用。
   late final Map<TransitionField, List<_TrackStop>> tracks = _buildTracks(anim.keyframes);
 
-  /// 本 clock 覆盖的字段位图。
-  late final FieldMask fieldMask = FieldSpecs.maskOf(tracks.keys);
-
   /// 非正时长没有播放阶段。无限循环没有末帧，有限动画也只有填充时才可能生效。
   bool get _inert =>
       anim.animationDuration <= Duration.zero &&
@@ -35,7 +32,7 @@ class _KeyframeClock {
 
   /// 有限动画即使没有播放阶段，也可能需要在延迟结束时切换填充样式。
   bool get needsTicking {
-    if (anim.animationPlayState || _inert) return false;
+    if (anim.animationPlayState || _inert || tracks.isEmpty) return false;
     if (anim.animationDuration <= Duration.zero) return elapsed < anim.animationDelay;
     if (anim.animationIterationCount.isInfinite) return true;
     final total = anim.animationDelay + anim.animationDuration * anim.animationIterationCount;
@@ -109,10 +106,14 @@ class _KeyframeClock {
 /// per-node 关键帧动画运行时（[RenderDiv] 持有，CSS animations 等价）。
 class KeyframeRunner {
   /// 创建。[onTick] 在每帧推进后触发（宿主在回调里采样 + patch committed）。
-  KeyframeRunner({required this.onTick, this._tickerMode = TickerModeData.fallback});
+  KeyframeRunner({required this.onTick, this.onActivity, this._tickerMode = TickerModeData.fallback});
 
   /// 每帧回调。
   final void Function() onTick;
+
+  /// 与另一个动画通道共用宿主的时钟订阅，不需要运行时不监听环境。
+  final void Function()? onActivity;
+  bool get ticking => _clock?.active ?? false;
 
   final List<_KeyframeClock> _clocks = <_KeyframeClock>[];
 
@@ -130,17 +131,8 @@ class KeyframeRunner {
     _clock?.tickerMode = value;
   }
 
-  /// 当前生效的字段位图 ∪ 上次施加位图（cascade 钉住掩码：正在动或
-  /// 刚摘除还没回写的字段都不许被普通 cascade 接管）。
-  FieldMask get activeFieldsMask {
-    var m = _lastAppliedMask;
-    for (final clock in _clocks) {
-      // 无播放阶段时只让当前填充占用字段，正常动画无需在级联前重复采样。
-      if (clock.anim.animationDuration <= Duration.zero && clock.sampleProgress() == null) continue;
-      m = FieldMask.or(m, clock.fieldMask);
-    }
-    return m;
-  }
+  /// 已实际施加的字段不再由入场过渡覆盖。
+  bool applies(TransitionField field) => FieldMask.has(_lastAppliedMask, field.index);
 
   /// 是否存在声明（含已播完但 fill 仍生效的）。
   bool get hasClocks => _clocks.isNotEmpty;
@@ -251,7 +243,7 @@ class KeyframeRunner {
 
   void _syncTicking() {
     if (_clocks.any((clock) => clock.needsTicking)) {
-      (_clock ??= AnimationClock(_tick, tickerMode: _tickerMode)).start();
+      (_clock ??= AnimationClock(_tick, onActivity: onActivity, tickerMode: _tickerMode)).start();
     } else {
       _clock?.stop();
     }

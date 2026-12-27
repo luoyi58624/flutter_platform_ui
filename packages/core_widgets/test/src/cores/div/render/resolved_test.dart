@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart' show RenderDiv;
-import 'package:core_widgets/style.dart' show ResolvedStyle;
+import 'package:core_widgets/style.dart' show Dimension, ResolvedStyle;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +50,64 @@ void main() {
     box: .new(width: .pixels(48), height: .pixels(8), bgColor: red),
   );
 
+  test('普通叶子与完整 dry 路径一致：无界、紧约束、非零下限和小数', () {
+    for (final limits in const <BoxConstraints>[
+      .new(),
+      .new(minWidth: 10, maxWidth: 70, minHeight: 8, maxHeight: 44),
+      .tightFor(width: 60),
+      .tightFor(height: 50),
+      .tightFor(width: 100, height: 12),
+    ]) {
+      for (final w in const <Dimension?>[null, .pixels(0), .pixels(12.25), .pixels(200)]) {
+        for (final h in const <Dimension?>[null, .pixels(0), .pixels(28.5), .pixels(300)]) {
+          final box = RenderDiv.resolved(
+            .new(
+              box: .new(width: w, height: h, bgColor: blue, alignment: .center),
+            ),
+          );
+          final measured = box.getDryLayout(limits);
+          box.layout(limits);
+          expect(box.size, measured);
+          expect(box.boxSize, limits.constrain(Size(w?.pxPart ?? 0, h?.pxPart ?? 0)));
+          expect(box.boxOrigin, Offset.zero);
+          expect(box.contentOrigin, Offset.zero);
+          box.dispose();
+        }
+      }
+    }
+  });
+
+  testWidgets('复杂盒退回定尺寸后清空旧坐标，重新插入子树使用新的参照', (tester) async {
+    final box = RenderDiv.resolved(
+      const .new(
+        box: .new(width: .pixels(100), height: .pixels(60), padding: .all(3), margin: .all(5)),
+      ),
+    );
+    await tester.pumpWidget(Center(child: _Slot(box)));
+    expect(box.boxOrigin, const Offset(5, 5));
+    expect(box.contentOrigin, const Offset(8, 8));
+    box.applyStyle(initial);
+    await tester.pump();
+    expect(box.size, const Size(48, 8));
+    expect(box.boxOrigin, Offset.zero);
+    expect(box.contentOrigin, Offset.zero);
+
+    final child = RenderDiv.resolved(
+      const .new(
+        box: .new(width: .percent(50), height: .percent(50)),
+      ),
+    );
+    box.add(child);
+    await tester.pump();
+    expect(child.size, const Size(24, 4));
+    box.remove(child);
+    await tester.pump();
+    expect(box.size, const Size(48, 8));
+    await tester.pumpWidget(const SizedBox());
+    child.dispose();
+    box.dispose();
+  });
+
   testWidgets('普通 RenderProxyBox：初值 → 定尺寸 → 等值 → 换色 → 调整 → 清除', (tester) async {
     final box = RenderDiv.resolved(.initial);
     expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
@@ -91,6 +149,35 @@ void main() {
     await tester.pump();
     expect(box.size, Size.zero);
     expect(box.debugLayoutCount, layouts + 2);
+    await tester.pumpWidget(const SizedBox());
+    box.dispose();
+  });
+
+  testWidgets('直画底色 → 圆角 → 直角 → 无色，使用真实内容盒坐标且不重排', (tester) async {
+    ResolvedStyle frame(Color? background, {bool round = false}) => .new(
+      box: .new(
+        width: const .pixels(48),
+        height: const .pixels(8),
+        margin: const .fromLTRB(3, 5, 1, 2),
+        bgColor: background,
+        borderRadius: round ? const .all(.circular(3)) : null,
+      ),
+    );
+    const area = Rect.fromLTWH(3, 5, 48, 8);
+    final box = RenderDiv.resolved(frame(red));
+    await tester.pumpWidget(Center(child: _Slot(box)));
+    final before = box.debugLayoutCount;
+    expect(box, paints..rect(color: red, rect: area));
+    box.applyStyle(frame(blue, round: true));
+    await tester.pump();
+    expect(box, paints..rrect(color: blue, rrect: .fromRectAndRadius(area, const .circular(3))));
+    box.applyStyle(frame(blue));
+    await tester.pump();
+    expect(box, paints..rect(color: blue, rect: area));
+    box.applyStyle(frame(null));
+    await tester.pump();
+    expect(box, paintsNothing);
+    expect(box.debugLayoutCount, before);
     await tester.pumpWidget(const SizedBox());
     box.dispose();
   });

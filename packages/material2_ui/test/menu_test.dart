@@ -42,11 +42,51 @@ void main() {
     expect(style.boxShadow, M2Shadow.elevation(8));
     expect(style.bgColor, Color(0xffffffff));
     final base = tester.widget<Menu>(find.byType(Menu)).style;
-    expect((base.leadingGap, base.trailingGap, base.shortcutGap), (12, 12, 16));
+    expect((base.leadingGap, base.trailingGap, base.shortcutGap), (16, 12, 16));
     expect(base.submenuIcon, Icons.chevron_right);
     expect(base.selectedIcon, Icons.check);
-    expect(Div.of(tester.element(label('复制'))).currentColor, Color(0xff000000));
+    final vars = Div.of(tester.element(label('复制')));
+    expect(vars.currentColor, vars.textColor);
   });
+
+  testWidgets('带图标、无图标和子菜单的标题共用起边，拉宽后两侧列仍镜像贴边', (t) async {
+    for (final direction in TextDirection.values) {
+      for (final width in [224.0, 328.0]) {
+        await t.pumpWidget(
+          M2TestHost.build(
+            SizedBox(
+              width: width,
+              child: const M2Menu(
+                items: [
+                  M2MenuItem(title: '复制', leading: Icons.content_copy, shortcut: .copy),
+                  M2MenuItem(title: '粘贴'),
+                  M2MenuItem(
+                    title: '排序',
+                    children: [M2MenuItem(title: '名称')],
+                  ),
+                ],
+              ),
+            ),
+            direction: direction,
+          ),
+        );
+        await t.pumpAndSettle();
+        final box = t.getRect(panel());
+        for (final name in ['复制', '粘贴', '排序']) {
+          final text = t.getRect(label(name));
+          expect(direction == .ltr ? text.left - box.left : box.right - text.right, 56);
+          expect(text.center.dy, t.getCenter(row(name)).dy);
+          expect(t.getSize(row(name)).width, width);
+        }
+        final icon = t.getCenter(find.byWidgetPredicate((w) => w is Div && w.child == Icons.content_copy));
+        final arrow = t.getCenter(find.byWidgetPredicate((w) => w is Div && w.child == Icons.chevron_right));
+        expect(direction == .ltr ? icon.dx - box.left : box.right - icon.dx, 28);
+        expect(direction == .ltr ? box.right - arrow.dx : arrow.dx - box.left, 28);
+        expect(icon.dy, t.getCenter(label('复制')).dy);
+        expect(arrow.dy, t.getCenter(label('排序')).dy);
+      }
+    }
+  }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('暗色与透明面板按合成底色取字色，主题逐层覆盖且零海拔移除阴影', (tester) async {
     await tester.pumpWidget(

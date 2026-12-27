@@ -7,9 +7,22 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// 截图需要真实投影，否则白色菜单在同色卡片上只剩一条灰边。
+class _CaptureBinding extends AutomatedTestWidgetsFlutterBinding {
+  @override
+  bool get disableShadows => false;
+}
+
 /// Optional real-font evidence. Without the environment variables these are ordinary widget tests.
 abstract final class Evidence {
   static final _dir = Platform.environment['UI_CAPTURE_DIR'];
+  static _CaptureBinding? _binding;
+
+  /// 在注册测试之前调用。未请求截图时不替换 Flutter 的默认测试环境。
+  static void enableShadows() {
+    if (_dir != null) _binding ??= _CaptureBinding();
+  }
+
   static Future<void> loadFonts() async {
     if (_dir == null) return;
     final font = Platform.environment['UI_FONT']!;

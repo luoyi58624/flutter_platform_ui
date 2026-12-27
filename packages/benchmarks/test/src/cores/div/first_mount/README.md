@@ -1,5 +1,7 @@
 # const Div() 首次挂载：从构建到存活堆
 
+> 这是旧版空盒的历史调查，不是 StyleEngin 重构后的 Profile 数据。当前路径见[解析入口](../../../../../../core_widgets/lib/src/cores/style/README.md)、[100 节点首挂基准](style_engin/README.md)和[堆对账](style_engin/HEAP.md)。
+
 [基准入口](first_mount_test.dart) · [堆观察进程](observer.dart) · [进程摘要](samples.jsonl) · [按类直方图](classes.jsonl) · [虚拟列表复测方法](../get_var/VIRTUAL_MOUNT.md)
 
 **建议先做无内容叶子的空级联与布局短路，再瘦身常驻实例。** 这两条短路在独立副本中验证了性能假设，尚未修改正式运行时。现有 [mount_allocation_test.dart](../mount_allocation_test.dart) 的“零分配”指特定协作体，不是整个节点零分配。
@@ -19,7 +21,7 @@
 |---|---|---|
 | 创建 | [Div.createElement / createRenderObject](../../../../../../core_widgets/lib/src/cores/div/div.dart) 各一次。构造 DivElement、RenderDiv，绑定宿主，读取最近 StyleDependencyScope 一次，记录样式父级。 | 没有独立 State、样式包装、变量订阅；无样式不订阅明暗、断点或物理像素。 |
 | 插入、attach | [RenderDiv.attach](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 经 super.attach，初始化部分 Flutter 语义状态；检查逻辑与物理父链、取父快照。无逻辑宿主也会向上查找物理继承者。 | 普通首挂初始变量表无变化，不会遍历子树传播变量。 |
-| 首次级联 | [_reresolve → CascadeTick.tick](../../../../../../core_widgets/lib/src/cores/div/style/cascade/tick.dart) → [StyleResolver](../../../../../../core_widgets/lib/src/cores/div/style/cascade/resolver.dart) → [ResolvedStyleBuilder](../../../../../../core_widgets/lib/src/cores/div/style/resolved/builder.dart)。每行 1 次 tick、1 次 build，4 组字段借用已有常量，仍生成新快照。空掩码仍经过位运算、空字段迭代和结果 record；提交还会检查透明度、继承、裁剪和损伤。 | 不分配三个字段缓冲、动画驱动、关键帧播放器；不扫描一份不存在的 Style。 |
+| 首次级联 | [_reresolve → CascadeTick.tick](../../../../../../core_widgets/lib/src/cores/div/style/cascade/tick.dart) → 旧 StyleResolver（现 [StyleSpec.resolve](../../../../../../core_widgets/lib/src/cores/style/spec.dart)） → [ResolvedStyleBuilder](../../../../../../core_widgets/lib/src/cores/style/builder.dart)。每行 1 次 tick、1 次 build，4 组字段借用已有常量，仍生成新快照。空掩码仍经过位运算、空字段迭代和结果 record；提交还会检查透明度、继承、裁剪和损伤。 | 不分配三个字段缓冲、动画驱动、关键帧播放器；不扫描一份不存在的 Style。 |
 | Element 收尾 | [DivElement.mount](../../../../../../core_widgets/lib/src/cores/div/element/element.dart) 在 super.mount 之后同步焦点、解析并同步 child。null → null 也经过内容分支。 | 无 GlobalKey、StyleDependencyScope、焦点状态、文本引擎、内容绑定。Widget 子节点不是此路径。 |
 | 首次布局 | [performLayout](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 1 次。[盒模型](../../../../../../core_widgets/lib/src/cores/div/render/box_insets.dart) 计算边距、两轴约束、参考尺寸、内容及最终尺寸。无界高度也会尝试向上查找参照。[溢出命中](../../../../../../core_widgets/lib/src/cores/div/render/hit_bounds.dart) 在 attach 和布局各标记一次。 | 无文本排版和真实子节点布局。 |
 | 首帧绘制 | paint 入口首次检查像素对齐、控制器及空绘制分类，空盒只需走内容分支。 | 无背景、阴影、滤镜资源或 PaintController。语义开关关闭不代表 Flutter 不会创建语义配置。 |
@@ -39,7 +41,7 @@
 | TransitionField | 53 / 53 | 不再按行生成 | 字段枚举初始化 |
 | DivState | 11 / 11 | 不再按行生成 | 枚举不是 11 个状态订阅 |
 
-[组掩码构建](../../../../../../core_widgets/lib/src/cores/div/style/internal/field_spec.dart) 用 fold 逐字段 setBit；三组共 53 个字段。加上 [首挂合成位](../../../../../../core_widgets/lib/src/cores/div/style/cascade/tick.dart) 的两个 bit、一个 or、空掩码和常规五次计算，与 62 个观测值吻合。C 原型的 `coldBothA / coldBothB` 中 FieldMask 为 **1 / 1**，没有本轮 TransitionField、builder、_BoxLayout 增量；两个 ResolvedStyle 仍出现，但改为一次性初始与已提交默认快照，后续无需每行分配。**这是延迟初始化，不是永远消灭字段元数据。**
+[组掩码构建](../../../../../../core_widgets/lib/src/cores/style/field_spec.dart) 用 fold 逐字段 setBit；三组共 53 个字段。加上 [首挂合成位](../../../../../../core_widgets/lib/src/cores/div/style/cascade/tick.dart) 的两个 bit、一个 or、空掩码和常规五次计算，与 62 个观测值吻合。C 原型的 `coldBothA / coldBothB` 中 FieldMask 为 **1 / 1**，没有本轮 TransitionField、builder、_BoxLayout 增量；两个 ResolvedStyle 仍出现，但改为一次性初始与已提交默认快照，后续无需每行分配。**这是延迟初始化，不是永远消灭字段元数据。**
 
 N=1 首次调用还会引入大量 JIT 代码、类型和字段元数据；反序甚至出现官方控件净变化为负的情况，因此单次只解读可识别的具体类，绝不将该次进程总差当作一个节点的大小。
 
@@ -157,7 +159,7 @@ N=1 首次调用还会引入大量 JIT 代码、类型和字段元数据；反�
 
 `samples.jsonl` 的 50 行对应 50 个成功进程：27 个时间、19 个批量堆、4 个单节点堆。work 为 Div 组 [级联, builder, 布局]；p50us 是整批微秒；total 每组为 [GC 前净新增个数, 字节, GC 后净增个数, 字节]，未扣空对照。例：bareA 的 Div 对象数为 (22,935 − 2,247) / 64 = 323.25。`classes.jsonl` 按 run + name 对应堆组，顺序同上。样本按用途分批，单节点和交叉规模不混入主组；采样器后续增加了握手/超时检查，复测保留最初与复测两轮。未携带 VM 地址、设备标识或日志。
 
-在仓库的 packages/benchmarks 目录运行。默认只计时，不需要服务。显式测堆使用本机 Flutter SDK 自带 Dart，需让 FLUTTER_ROOT 指向该 SDK；不同于 Flutter 自身生成的项目目录。先运行 flutter pub get。每次只改一个场景，不把启用 VM Service 的计时混入墙钟结果。
+在仓库的 packages/benchmarks 目录运行。默认只计时，不需要服务。显式测堆使用本机 Flutter SDK 自带 Dart，需让 FLUTTER_ROOT 指向该 SDK；不同于 Flutter 自身生成的项目目录。先运行 flutter pub get。每次只改一个场景，不把启用 VM Service 的计时混入墙钟结果。堆测试使用 `--enable-vmservice --no-dds`，让独立的采样器直连本次测试的回环服务，避免多次转发完整的类直方图。
 
 ```powershell
 # 在新的 PowerShell 中运行，使用当前 Flutter SDK

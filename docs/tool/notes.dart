@@ -9,13 +9,15 @@ const pageNotes = {
       '拖动距离看 [DragEventDetails](#drageventdetails)，多指缩放看 [ScaleEventDetails](#scaleeventdetails)。',
   'div/api': '先看 [Div 用法](./)。`key` 是 Flutter 的节点标识，其他参数按下表配置。`Style` 见[样式声明](./style)，`event` 见[事件引擎](../event/)。',
   'div/environment': '参见[主题与宽度示例](./usage)和[读屏设置](./usage#semantics)。`Semantics` 的简写参数不能和 `properties` 同时使用。',
-  'div/render': '自己绘制组件时，可以从 `RenderDiv` 读取尺寸和样式。只需要调整文字或间距时，直接使用 [Div](./)。',
+  'div/render': '已有每一帧的样式时，使用 `RenderDiv.resolved` 和 `applyStyle`。[独立接入示例](./engines#render)。需要自动订阅和动画时用 [Div](./)。',
   'div/style':
       '示例：[文字与间距](./) · [点击与禁用](./interaction) · [外观与动画](./usage)。调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。',
   'div/paint':
       '以下是 `Style` 使用的装饰类型。和 Flutter 同名时为导入加前缀。尺寸默认使用逻辑像素，部分描边与阴影可由 [StyleOptions](./style#styleoptions) 改用物理像素。',
   'div/motion': '用 `transition` 描述字段从旧值过渡到新值，用 `animation` 指定关键帧。[查看示例](./usage#motion)。',
-  'div/resolved': '读取 `RenderDiv.committedResolvedStyle` 得到当前提交的快照。声明用 [Style](./style)，不要把快照当作可变配置。`\$absent` 表示省略参数。',
+  'div/resolved':
+      '[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`RenderDiv.committedResolvedStyle` 是当前帧，'
+      '真实尺寸在布局后读取。完整快照比较包括本地配置；仅比较继承部分时用 `inheritedValuesDiffer`。`\$absent` 表示省略参数。',
 };
 
 /// 长表按源码顺序分节，键为每节的第一个成员。

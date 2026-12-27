@@ -189,7 +189,7 @@ class _GalleryAppState extends State<GalleryApp> {
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: page == null ? 1112 : 864),
+                        constraints: BoxConstraints(maxWidth: page?.maxWidth ?? 1112),
                         child: page == null
                             ? Overview(open: (id) => _select(Exhibit.named(id)))
                             : Column(

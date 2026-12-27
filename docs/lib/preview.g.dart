@@ -20,6 +20,7 @@ const exampleIndex = [
   (id: 'divBreakpoint', preview: Preview(name: '根据宽度切换内容', group: 'Div', size: .new(640, 168)), build: divBreakpoint),
   (id: 'divProgress', preview: Preview(name: '进度条动画', group: 'Div', size: .new(640, 132)), build: divProgress),
   (id: 'divTransform', preview: Preview(name: '旋转票根', group: 'Div', size: .new(640, 196)), build: divTransform),
+  (id: 'divEngines', preview: Preview(name: '独立解析和渲染', group: 'Div', size: .new(640, 156)), build: divEngines),
   (id: 'divPerformance', preview: Preview(name: '挂载性能：100 行', group: 'Div', size: .new(640, 224)), build: divPerformance),
   (id: 'eventHost', preview: Preview(name: '点击查看坐标', group: 'EventEngin', size: .new(640, 148)), build: eventHost),
   (id: 'eventTap', preview: Preview(name: '单击、双击与长按', group: 'EventEngin', size: .new(640, 160)), build: eventTap),

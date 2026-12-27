@@ -61,7 +61,7 @@ class M2ListGroup extends base.ListGroup {
     super.key,
     required super.children,
     super.itemStyle,
-    super.spacing = 12,
+    super.spacing = 16,
     super.leadingWidth,
     super.divider,
   });

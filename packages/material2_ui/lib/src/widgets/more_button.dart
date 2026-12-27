@@ -10,6 +10,7 @@ import '../commons/shadow.dart';
 import '../components/basic/card.dart';
 import '../components/basic/icon_button.dart';
 import '../components/data/list_tile.dart';
+import '../components/data/menu_item.dart' show M2MenuInk;
 import '../theme.dart';
 
 /// 从顶栏末端向内展开的 Material 2 更多菜单，自动跟随文字方向和可用空间。
@@ -53,16 +54,14 @@ class const M2MoreButton({
   Widget _buildPanel(BuildContext context, Widget child) {
     final theme = Div.of(context);
     final style = Style(
+      bgColor: M2MenuInk.elevatedSurface(theme),
       borderRadius: BorderRadius.zero,
       clipBehavior: .none,
       color: theme.textColor,
       iconColor: theme.iconColor,
       fontSize: 16,
       fontWeight: .w400,
-      vars: {
-        M2IconButton: const Style(),
-        M2ListTile: const Style(minHeight: 48).merge(theme.getVar<Style>(M2ListTile)),
-      },
+      vars: {M2IconButton: const Style(), M2ListTile: theme.menuTileStyle},
     );
     return IntrinsicWidth(
       child: M2Card(

@@ -1,17 +1,49 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/core.dart';
 import 'cases.dart';
+import 'manual.dart' show SnapshotHost;
 
 void main() {
   final env = Platform.environment;
   final mode = env['MOUNT_MODE'] ?? 'shared';
   const n = 100;
   final group = env['MOUNT_MATRIX'] ?? 'size,color,text';
+  // 只在结构核对时遍历，绝不进入 Profile 的计时帧。
+  void count(WidgetTester tester, Widget root, String scenario, String arm, {String phase = 'mount'}) {
+    if (env['MOUNT_COUNTS'] != '1') return;
+    var elements = 0;
+    var renders = 0;
+    void visit(Element node) {
+      elements++;
+      if (node is RenderObjectElement) renders++;
+      node.visitChildren(visit);
+    }
+
+    visit(tester.element(find.byWidget(root)));
+    final data = {
+      'case': scenario,
+      'arm': arm,
+      'phase': phase,
+      'mode': scenario == 'list' ? 'vary' : mode,
+      'elements': elements,
+      'renderObjects': renders,
+      'resolves': BenchmarkProbe.cascadeTickCount,
+      'builders': BenchmarkProbe.builderBuildCount,
+      'layouts': BenchmarkProbe.performLayoutCount,
+      'text': BenchmarkProbe.textLayerInstantiateCount,
+      'paint': BenchmarkProbe.paintControllerInstantiateCount,
+      'events': BenchmarkProbe.eventDispatcherInstantiateCount,
+    };
+    stdout.writeln('MOUNT_COUNTS ${jsonEncode(data)}');
+  }
+
   testWidgets('挂载矩阵 $group / $mode：新节点、外框和按需分配', (tester) async {
     final body = ValueNotifier<Widget>(EmptyWidget.instance);
     addTearDown(body.dispose);
@@ -50,6 +82,7 @@ void main() {
         BenchmarkProbe.reset();
         body.value = tree;
         await tester.pump();
+        count(tester, tree, name, arm);
         final elements = <Element>[];
         tester.element(find.byWidget(tree)).visitChildElements(elements.add);
         expect(elements, hasLength(n));
@@ -69,11 +102,19 @@ void main() {
           official = rects;
           expect(BenchmarkProbe.performLayoutCount, 0);
         }
-        expect(BenchmarkProbe.cascadeTickCount, lessThanOrEqualTo(useDiv ? n : 0));
-        expect(BenchmarkProbe.builderBuildCount, lessThanOrEqualTo(useDiv ? n : 0));
+        expect(BenchmarkProbe.cascadeTickCount, useDiv ? n : 0);
+        final builds = BenchmarkProbe.builderBuildCount;
+        if (!useDiv || scene == .empty) {
+          expect(builds, 0);
+        } else if (mode == 'shared') {
+          expect(builds, lessThanOrEqualTo(1), reason: name);
+        } else {
+          expect(builds, n, reason: name);
+        }
         expect(BenchmarkProbe.textLayerInstantiateCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.textPainterConfigureCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
+        expect(BenchmarkProbe.paintControllerInstantiateCount, 0, reason: name);
         expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
         expect(BenchmarkProbe.focusStateInstantiateCount, 0);
         expect(BenchmarkProbe.varSources, 0);
@@ -85,20 +126,47 @@ void main() {
     }
   }, semanticsEnabled: false);
 
+  testWidgets('手工宿主 100 个真实新盒与 100 次布局，未触发目标计算、输入或时钟', (tester) async {
+    for (final scene in [MountCase.size, MountCase.color]) {
+      await tester.pumpWidget(EmptyWidget.instance);
+      BenchmarkProbe.reset();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: Align(child: SnapshotHost.batch(scene, n)),
+        ),
+      );
+      final boxes = tester
+          .renderObjectList<RenderProxyBox>(find.byType(SnapshotHost))
+          .map((proxy) => proxy.child! as RenderDiv)
+          .toSet();
+      expect(boxes, hasLength(n));
+      for (final box in boxes) {
+        expect(box.size, const Size(48, 8));
+        expect(box.committedResolvedStyle.box.bgColor, scene == .color ? MountCase.ink : null);
+      }
+      expect(BenchmarkProbe.performLayoutCount, n);
+      expect(BenchmarkProbe.cascadeTickCount, 0);
+      expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
+      expect(BenchmarkProbe.animDriverInstantiateCount, 0);
+      expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
+      await tester.pumpWidget(EmptyWidget.instance);
+      expect(boxes.every((box) => box.parent == null && !box.attached && box.debugDisposed == true), isTrue);
+    }
+  });
+
   testWidgets('列表首屏和滚入各 10 个新行，按压与释放的背景一致', (tester) async {
     for (final arm in ['flutter', 'div']) {
       final scroll = ScrollController();
       addTearDown(scroll.dispose);
+      final batch = MountCase.list.batch(arm, 'vary', n, scroll: scroll);
       BenchmarkProbe.reset();
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
           child: DefaultTextStyle(
             style: MountCase.textStyle,
-            child: Align(
-              alignment: .topLeft,
-              child: MountCase.list.batch(arm, 'vary', n, scroll: scroll),
-            ),
+            child: Align(alignment: .topLeft, child: batch),
           ),
         ),
       );
@@ -107,6 +175,7 @@ void main() {
       final old = tester.elementList(finder).toList();
       expect(old, hasLength(10));
       final first = old.first;
+      count(tester, batch, 'list', arm);
       expect(first.size, const Size(320, 32));
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, div ? 10 : 0);
       scroll.jumpTo(320);
@@ -114,6 +183,8 @@ void main() {
       expect(finder, findsNWidgets(10));
       expect(old.where((e) => e.mounted), isEmpty);
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, div ? 20 : 0);
+      expect(BenchmarkProbe.paintControllerInstantiateCount, 0);
+      count(tester, batch, 'list', arm, phase: 'scroll');
       Color? color() => div
           ? tester.renderObject<RenderDiv>(finder.first).committedResolvedStyle.box.bgColor
           : tester.widget<ColoredBox>(finder.first).color;
@@ -121,9 +192,12 @@ void main() {
       final gesture = await tester.startGesture(const .new(20, 16), kind: .mouse);
       await tester.pump();
       expect(color(), MountCase.ink, reason: arm);
+      count(tester, batch, 'list', arm, phase: 'down');
       await gesture.up();
       await tester.pump();
       expect(color(), rest);
+      expect(BenchmarkProbe.paintControllerInstantiateCount, 0);
+      count(tester, batch, 'list', arm, phase: 'up');
       await tester.pumpWidget(EmptyWidget.instance);
     }
   });

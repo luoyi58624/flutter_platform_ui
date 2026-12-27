@@ -6,7 +6,7 @@ import 'package:flutter/animation.dart' as flutter show Animation;
 import 'package:flutter/services.dart' show TextInputConfiguration;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../../commons/ripple.dart';
+import '../../commons/row_ink.dart';
 import '../../theme.dart';
 import '../basic/icon.dart';
 import '../basic/icon_button.dart';
@@ -253,9 +253,11 @@ class M2Select<T extends Object> extends Select<T> {
 
   @override
   Widget buildPanel(BuildContext context, Widget child) {
-    final style = M2Menu.styleFor(context).style!
-        .copyWith(width: null, minWidth: null, maxWidth: null)
-        .merge(panelStyle);
+    // 在选色前就带入局部面板底色。选择器按触发器定宽，不继承命令菜单的宽度下限。
+    final style = M2Menu.styleFor(
+      context,
+      style: .new(style: panelStyle),
+    ).style!.copyWith(width: panelStyle?.width, minWidth: panelStyle?.minWidth, maxWidth: panelStyle?.maxWidth);
     // 不改业务指定的内边距。横屏软键盘上方只够展示一项时，优先留给选项本身。
     if (panelStyle?.padding != null || style.padding != const EdgeInsets.symmetric(vertical: 8)) {
       return Div(style: style, child: child);
@@ -274,19 +276,20 @@ class M2Select<T extends Object> extends Select<T> {
 
   @override
   Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) {
-    final item = MenuItem(title: option.option.label, selected: option.selected, disabled: option.disabled);
+    final item = MenuItem(
+      title: option.option.label,
+      selected: option.selected,
+      disabled: option.disabled,
+      style: optionStyle,
+    );
     final base = M2MenuItem.styleFor(context, item);
-    final ink = base.color ?? Div.of(context).currentColor;
-    return base
-        .copyWith(
-          onSelected: null,
-          bgColor: option.active ? ink.withValues(alpha: option.selected ? .16 : .12) : base.bgColor,
-        )
-        .merge(optionStyle);
+    // 选项本身不接收键盘焦点，使用菜单已校正过的同一层焦点色。
+    final active = option.active ? base.onFocusVisible?.bgColor : null;
+    return base.copyWith(onSelected: null, bgColor: active ?? base.bgColor).merge(optionStyle);
   }
 
   @override
-  Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row.withRipple();
+  Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => M2RowInk.ripple(row);
 
   @override
   Object? selectedMark(BuildContext context) => M2PlatformIcons.resolve(context)?.check;

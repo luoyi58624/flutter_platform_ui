@@ -4,8 +4,10 @@ import 'dart:math';
 
 /// 读取每进程一份的原始帧，或复算归档。输出每个场景、阶段和线程一条 JSON。
 void main(List<String> args) {
-  if (args.isEmpty || args.length > 3) {
-    throw ArgumentError('report.dart <前缀 | jsonl.gz> [输出.jsonl.gz | -] [AA.jsonl.gz]');
+  final heap = args.firstOrNull == '--heap';
+  if (heap) args = args.skip(1).toList();
+  if (args.isEmpty || args.length > (heap ? 2 : 3)) {
+    throw ArgumentError('report.dart [--heap] <前缀 | jsonl.gz> [输出.jsonl.gz | -] [AA.jsonl.gz]');
   }
   final input = args.first;
   final archive = input.endsWith('.gz');
@@ -19,9 +21,9 @@ void main(List<String> args) {
   files.sort((a, b) => a.path.compareTo(b.path));
   String fromArchive(File file) => utf8.decode(gzip.decode(file.readAsBytesSync()));
   final raw = files.map((f) => (archive ? fromArchive(f) : f.readAsStringSync()).trimRight()).join('\n');
-  final report = MountReport()..read(raw);
   final reference = args.length == 3 ? (MountReport()..read(fromArchive(File(args[2])))) : null;
-  for (final row in report.summary(reference: reference)) {
+  final summary = heap ? MountReport.heap(raw) : (MountReport()..read(raw)).summary(reference: reference);
+  for (final row in summary) {
     stdout.writeln(jsonEncode(row));
   }
   if (args.length > 1 && args[1] != '-') {
@@ -37,6 +39,121 @@ typedef _Point = (int, int);
 
 /// 输入必须包含同一物理场景的左右进程对，不允许根据耗时挑帧或补零。
 final class MountReport {
+  /// 堆样本不参与帧耗时。先在进程内扣空树，再在相同编号的进程对内求差。
+  /// 每个四元组都是 [挂载数量, 挂载字节, GC 后数量, GC 后字节]，最后统一除以 N。
+  static Iterable<Map<String, Object?>> heap(String raw) sync* {
+    final groups = <String, Map<(int, String), Map<String, Map<String, List<int>>>>>{};
+    final revisions = <String, String>{};
+    final exclusions = <String, int>{};
+    String? batch;
+    for (final line in const LineSplitter().convert(raw)) {
+      final input = jsonDecode(line) as Map;
+      final side = input['side'] as String;
+      final index = input['index'] as int;
+      final rows = input['rows'] as List;
+      if (index < 0 ||
+          !const ['L', 'R'].contains(side) ||
+          rows.length != 3 ||
+          (batch ??= input['batch'] as String) != input['batch'] ||
+          (revisions[side] ??= input['revision'] as String) != input['revision']) {
+        throw const FormatException('堆样本批次、版本或对照不匹配');
+      }
+      final n = rows.first['n'] as int;
+      final key = "${rows.first['pair']}:$n";
+      final samples = groups[key] ??= {};
+      final run = <String, Map<String, List<int>>>{};
+      if (n <= 0 || samples.containsKey((index, side))) throw FormatException('重复进程或批量无效 $key');
+      final order = index.isOdd ? ['div', 'flutter', 'control'] : ['control', 'flutter', 'div'];
+      for (final (i, row) in rows.indexed) {
+        final arm = order[i];
+        final count = arm == 'div' ? n : 0;
+        if (row['n'] != n ||
+            row['pair'] != rows.first['pair'] ||
+            row['name'] != arm ||
+            row['stage'] != 'frame' ||
+            row['depth'] != 0 ||
+            row['reverse'] != index.isOdd ||
+            row['gc'] != 0 ||
+            row['beforeGC'] < 1 ||
+            row['afterGC'] < 1 ||
+            row['layouts'] != count) {
+          throw FormatException('无效 GC、顺序或结构 $key/$index/$arm');
+        }
+        final classes = <String, List<int>>{};
+        final sums = [0, 0, 0, 0];
+        for (final entry in (row['classes'] as Map).entries) {
+          final delta = List<int>.from(entry.value as List);
+          if (delta.length != 4) throw const FormatException('类直方图不完整');
+          for (var j = 0; j < 4; j++) {
+            sums[j] += delta[j];
+          }
+          classes[entry.key as String] = delta;
+        }
+        for (final type in ['DivElement', 'RenderDiv']) {
+          final values = classes[type];
+          if ((values?[0] ?? 0) != count || (values?[2] ?? 0) != count) {
+            throw FormatException('节点数不匹配 $type $key');
+          }
+        }
+        if (jsonEncode(sums) != jsonEncode(row['total'])) throw FormatException('类增量之和不匹配 $key');
+        classes['@total'] = sums;
+        run[arm] = classes;
+      }
+      exclusions[key] = (exclusions[key] ?? 0) + (input['discardedGC'] as int);
+      samples[(index, side)] = run;
+    }
+    if (groups.isEmpty) throw const FormatException('没有堆样本');
+    for (final entry in groups.entries) {
+      final key = entry.key;
+      final runs = entry.value;
+      final n = int.parse(key.split(':').last);
+      final pairs = runs.length ~/ 2;
+      for (var i = 0; i < runs.length; i++) {
+        if (runs.length.isOdd || !runs.containsKey((i ~/ 2, i.isOdd ? 'R' : 'L'))) {
+          throw FormatException('堆样本缺少配对 $key');
+        }
+      }
+      final names = {
+        for (final run in runs.values)
+          for (final arm in run.values) ...arm.keys,
+      }.toList()..sort();
+      final results = <String, List<List<double>>>{};
+      for (final type in names) {
+        final columns = List.generate(5, (_) => <double>[]);
+        for (var j = 0; j < 4; j++) {
+          final rawValues = List.generate(5, (_) => <int>[]);
+          for (var i = 0; i < pairs; i++) {
+            int margin(String side, String arm) {
+              final run = runs[(i, side)]!;
+              return (run[arm]![type]?[j] ?? 0) - (run['control']![type]?[j] ?? 0);
+            }
+
+            final old = margin('L', 'div'), next = margin('R', 'div'), flutter = margin('R', 'flutter');
+            for (final (k, value) in [old, next, next - old, flutter, next - flutter].indexed) {
+              rawValues[k].add(value);
+            }
+          }
+          for (final (k, values) in rawValues.indexed) {
+            values.sort();
+            columns[k].add((values[(pairs - 1) ~/ 2] + values[pairs ~/ 2]) / (2 * n));
+          }
+        }
+        results[type] = columns;
+      }
+      yield {
+        'case': key,
+        'batch': batch,
+        'versions': revisions,
+        'pairs': pairs,
+        'discardedGC': exclusions[key],
+        'status': pairs < 5 ? '未验收' : '仅诊断',
+        'columns': ['old', 'new', 'newMinusOld', 'flutter', 'newMinusFlutter'],
+        'fields': ['mountedObjects', 'mountedBytes', 'liveObjects', 'liveBytes'],
+        'perNode': results,
+      };
+    }
+  }
+
   final _runs = <String, Map<(int, String), _Run>>{};
   final _versions = <String, String>{};
   final _configs = <String, String>{};
@@ -47,6 +164,7 @@ final class MountReport {
   /// 逐行校验帧号、批次、正反序及计时标记确实在 UI 时间段内。
   void read(String raw) {
     final lines = const LineSplitter().convert(raw).iterator;
+    final coldProcesses = <(String, int, int)>{};
     while (lines.moveNext()) {
       final header = jsonDecode(lines.current) as Map<String, dynamic>;
       final key = '${header['case']}:${header['mode']}:${header['n']}';
@@ -55,12 +173,15 @@ final class MountReport {
       final revision = header['revision'] as String;
       final rounds = header['rounds'] as int;
       final skip = header['settle'] as int;
+      final cold = header['n'] == 1;
       final hz = (header['hz'] as num).toDouble();
       final run = <(int, String, String), _Frame>{};
       final group = _runs[key] ??= {};
       final config = jsonEncode([
         for (final k in [
           'fixture',
+          'indicator',
+          'fontWarm',
           'platform',
           'mode',
           'n',
@@ -72,29 +193,42 @@ final class MountReport {
           'dpr',
           'semantics',
           'locale',
-          'arms',
+          if (!cold) 'arms',
         ])
           header[k],
       ]);
       final batch = header['batch'] as String;
-      final diagnostic = header['fixture'] == 3;
+      final fixture = header['fixture'];
+      final diagnostic = fixture == 3 || fixture == 5;
       final arms = (header['arms'] as List).cast<String>();
-      if ((!diagnostic && header['fixture'] != 2) ||
-          header['engine'] != 'profile' ||
+      if (!const [2, 3, 4, 5, 6].contains(fixture) ||
+          (fixture >= 4 && (header['indicator'] != 8 || header['fontWarm'] is! bool)) ||
+          (fixture == 6
+              ? header['platform'] != 'web' || header['engine'] != 'release'
+              : header['platform'] == 'web' || header['engine'] != 'profile') ||
           header['unit'] != 'us' ||
-          header['n'] != 100 ||
+          (!cold && header['n'] != 100) ||
           header['pid'] is! int ||
+          header['pid'] <= 0 ||
+          (cold && !coldProcesses.add((key, pair, header['pid'] as int))) ||
           header['platform'] == null ||
           header['semantics'] is! bool ||
           !const ['shared', 'equal', 'vary'].contains(header['mode']) ||
-          !const ['L', 'R'].contains(side) ||
+          !(cold ? const ['L', 'R', 'F'] : const ['L', 'R']).contains(side) ||
           !batch.endsWith('_$side') ||
           pair < 0 ||
           header['reverse'] != pair.isOdd ||
           rounds < 1 ||
           skip < 0 ||
           hz <= 0 ||
-          (diagnostic
+          (cold
+              ? fixture != 4 ||
+                    rounds != 1 ||
+                    skip != 0 ||
+                    header['case'] == 'list' ||
+                    arms.length != 1 ||
+                    arms.single != (side == 'F' ? 'flutter' : 'div')
+              : diagnostic
               ? !const ['div,prepared', 'div,resolved'].contains(arms.join(',')) || header['case'] == 'list'
               : arms.join(',') != 'control,flutter,div') ||
           group.containsKey((pair, side)) ||
@@ -135,10 +269,13 @@ final class MountReport {
       }
     }
     if (_runs.isEmpty) throw const FormatException('缺少数据');
-    for (final group in _runs.values) {
-      if (group.length.isOdd) throw const FormatException('最后一对进程不完整');
+    for (final entry in _runs.entries) {
+      final group = entry.value;
+      final sides = entry.key.endsWith(':1') ? const ['L', 'R', 'F'] : const ['L', 'R'];
+      if (sides.length == 3 && _versions['F'] != _versions['R']) throw const FormatException('冷启动官方侧须使用候选构建');
+      if (group.length % sides.length != 0) throw const FormatException('最后一组进程不完整');
       for (var i = 0; i < group.length; i++) {
-        if (!group.containsKey((i ~/ 2, i.isOdd ? 'R' : 'L'))) throw const FormatException('缺少配对或反序进程');
+        if (!group.containsKey((i ~/ sides.length, sides[i % sides.length]))) throw const FormatException('缺少配对或反序进程');
       }
     }
   }
@@ -170,9 +307,10 @@ final class MountReport {
     for (final entry in _runs.entries) {
       final key = entry.key;
       final runs = entry.value;
-      final count = runs.length ~/ 2;
+      final cold = key.endsWith(':1');
+      final count = runs.length ~/ (cold ? 3 : 2);
       final (rounds, skip, hz) = _limits[key]!;
-      final enough = count >= 10 && rounds >= 50 && skip >= 5;
+      final enough = cold ? count >= 40 : count >= 10 && rounds >= 50 && skip >= 5;
       final experiment = _experiments[key];
       if (experiment != null) {
         if (!self) throw const FormatException('同进程诊断要求同一构建');
@@ -198,13 +336,21 @@ final class MountReport {
           }
 
           final left = samples('L', 'div'), right = samples('R', 'div');
+          final flutter = samples(cold ? 'F' : 'R', 'flutter');
           final ones = List<int>.filled(count, 1);
           final (l50, l95) = _quantiles(left, ones);
           final (r50, r95) = _quantiles(right, ones);
+          final (f50, f95) = _quantiles(flutter, ones);
           final budget = 1e6 / hz;
-          final ratios50 = <double>[], ratios95 = <double>[], cost95 = <int>[];
+          final changes50 = <double>[], changes95 = <double>[], cost95 = <int>[];
+          final mount = !cold && phase == 'mount' && metric == 'ui';
+          final divMargin = mount ? samples('R', 'div', margin: true) : null;
+          final flutterMargin = mount ? samples('R', 'flutter', margin: true) : null;
+          final perBatch = key.startsWith('list:') ? 10 : int.parse(key.split(':').last);
+          final margins50 = <double>[], margins95 = <double>[];
+          final deltas50 = <double>[], deltas95 = <double>[];
           final random = Random(20261227);
-          if (enough && l50 > 0 && l95 > 0) {
+          if (enough && (cold || (l50 > 0 && l95 > 0))) {
             for (var k = 0; k < 5000; k++) {
               final weights = List<int>.filled(count, 0);
               for (var i = 0; i < count; i++) {
@@ -212,48 +358,95 @@ final class MountReport {
               }
               final (a, b) = _quantiles(left, weights);
               final (c, d) = _quantiles(right, weights);
-              if (a > 0 && b > 0) {
-                ratios50.add(c / a);
-                ratios95.add(d / b);
+              // 冷启动三侧各用一个新进程，只有第一帧；取原始分位数的差，不套批量倍数。
+              if (cold) {
+                final (f, g) = _quantiles(flutter, weights);
+                changes50.add(c - a);
+                changes95.add((d - b).toDouble());
+                deltas50.add(c - f);
+                deltas95.add((d - g).toDouble());
+                cost95.add(d);
+              } else if (a > 0 && b > 0) {
+                changes50.add(c / a);
+                changes95.add(d / b);
                 cost95.add(d);
               }
+              // 同一次抽取保留每个进程内的 C/F/D 对应关系。负样本参与排序；
+              // 任一重采样分母非正就不报告该比值区间，绝不剔除不利的轮次。
+              if (divMargin != null && flutterMargin != null) {
+                final (f, g) = _quantiles(flutterMargin, weights);
+                final (p, q) = _quantiles(divMargin, weights);
+                if (f > 0) margins50.add(p / f);
+                if (g > 0) margins95.add(q / g);
+                deltas50.add((p - f) / perBatch);
+                deltas95.add((q - g) / perBatch);
+              }
             }
-            ratios50.sort();
-            ratios95.sort();
             cost95.sort();
           }
           final status = <String>[];
-          List<double>? interval(List<double> ratios, double? limit, double point) {
-            if (ratios.length != 5000) {
+          List<double>? bounds(List<double> values) {
+            if (values.length != 5000) return null;
+            values.sort();
+            return [values[124], values[4874]];
+          }
+
+          List<double>? interval(List<double> changes, double? limit, double point) {
+            final ci = bounds(changes);
+            if (ci == null) {
               status.add('未验收');
               return null;
             }
-            final lo = ratios[124], hi = ratios[4874];
+            final [lo, hi] = ci;
             if (limit != null) {
+              final low = cold ? -limit : 1 / limit;
               status.add(
-                hi <= limit && point <= limit
+                // A/A 的左右标号任意，倒过来仍须稳定。不能把向下的偏差当优化。
+                self && (lo < low || point < low)
+                    ? '未验收'
+                    : hi <= limit && point <= limit
                     ? '通过'
-                    : lo > limit
+                    : !self && lo > limit
                     ? '失败'
                     : '未验收',
               );
             }
-            return [lo, hi];
+            return ci;
           }
 
-          final relative = metric == 'ui' || l95 > budget;
-          final ci50 = interval(ratios50, relative ? 1.03 : null, r50 / l50);
-          final ci95 = interval(ratios95, relative ? 1.05 : null, r95 / l95);
+          final compare = metric == 'ui' || (!cold && l95 > budget);
+          final ci50 = interval(
+            changes50,
+            !compare
+                ? null
+                : cold
+                ? 300
+                : 1.03,
+            cold ? r50 - l50 : r50 / l50,
+          );
+          final ci95 = interval(
+            changes95,
+            !compare
+                ? null
+                : cold
+                ? 750
+                : 1.05,
+            cold ? (r95 - l95).toDouble() : r95 / l95,
+          );
           if (l95 <= budget && cost95.length == 5000) {
             if (cost95[124] > budget) {
-              status.add('失败');
+              status.add(self ? '未验收' : '失败');
             } else if (cost95[4874] > budget || r95 > budget) {
               status.add('未验收');
             }
           }
           final valid =
               self || (calibrated.contains((key, phase, metric)) && reference?._configs[key] == _configs[key]);
-          final (f50, f95) = _quantiles(samples('R', 'flutter'), ones);
+          final pointStatus = status.contains('失败')
+              ? '失败'
+              : status.contains('未验收')
+              ? '未验收'
+              : '通过';
           final result = <String, Object?>{
             'case': key,
             'phase': phase,
@@ -267,9 +460,16 @@ final class MountReport {
             'old': [l50, l95],
             'new': [r50, r95],
             'flutter': [f50, f95],
-            'ratio': [if (l50 > 0) r50 / l50, if (l95 > 0) r95 / l95],
+            if (cold) ...{
+              'differenceUs': [r50 - l50, r95 - l95],
+              'minusFlutterUs': [r50 - f50, r95 - f95],
+              'minusFlutterCI50': bounds(deltas50),
+              'minusFlutterCI95': bounds(deltas95),
+            } else
+              'ratio': [if (l50 > 0) r50 / l50, if (l95 > 0) r95 / l95],
             'ci50': ci50,
             'ci95': ci95,
+            'cost95CI': cost95.length == 5000 ? [cost95[124], cost95[4874]] : null,
             'excessUs': [
               for (final p in [l95, r95]) max(0, p - budget),
             ],
@@ -282,31 +482,29 @@ final class MountReport {
             'missRate': [
               for (final side in [left, right]) side.where((v) => v.$1 > budget).length / side.length,
             ],
-            'status': !valid
-                ? '未验收'
-                : status.contains('失败')
-                ? '失败'
-                : status.contains('未验收')
-                ? '未验收'
-                : '通过',
+            'beforeCalibration': pointStatus,
+            'status': valid ? pointStatus : '未验收',
           };
-          if (phase == 'mount' && metric == 'ui') {
+          if (divMargin != null && flutterMargin != null) {
             final empty = samples('R', 'control');
             final center = _quantiles(empty, ones).$1;
             final mad = empty.map((e) => (e.$1 - center).abs()).toList()..sort();
             final noise = (mad[(mad.length - 1) ~/ 2] + mad[mad.length ~/ 2]) / 2;
-            final (f, g) = _quantiles(samples('R', 'flutter', margin: true), ones);
-            final (d, e) = _quantiles(samples('R', 'div', margin: true), ones);
+            final (f, g) = _quantiles(flutterMargin, ones);
+            final (d, e) = _quantiles(divMargin, ones);
             result['controlMad'] = noise;
-            result['margin'] = f <= 0 || f < 10 * noise || g <= 0 ? null : [d / f, e / g];
-            result['official'] = !enough || result['margin'] == null ? '未验收' : '仅诊断';
+            final reliable = f > 0 && f >= 10 * noise && g > 0;
+            result['margin'] = reliable ? [d / f, e / g] : null;
+            result['marginCI50'] = reliable ? bounds(margins50) : null;
+            result['marginCI95'] = reliable ? bounds(margins95) : null;
+            result['official'] = result['marginCI50'] == null || result['marginCI95'] == null ? '未验收' : '仅诊断';
             result['control'] = [center, _quantiles(empty, ones).$2];
             result['flutterMargin'] = [f, g];
             result['divMargin'] = [d, e];
-            result['deltaPerRow'] = [
-              (d - f) / int.parse(key.split(':').last),
-              (e - g) / int.parse(key.split(':').last),
-            ];
+            result['mounted'] = perBatch;
+            result['deltaPerRow'] = [(d - f) / perBatch, (e - g) / perBatch];
+            result['deltaCI50'] = bounds(deltas50);
+            result['deltaCI95'] = bounds(deltas95);
           }
           yield result;
         }

@@ -82,8 +82,12 @@ class _MenuRows {
     // 在行内订阅级联文字色，让焦点、按压和子菜单选中态共用同一套判断。
     return Builder(
       builder: (context) {
-        final color = Div.of(context).textStyle.color;
-        final foreground = color != null && color.isDark ? color.withValues(alpha: color.a * .54) : color;
+        final row = Div.of(context);
+        var foreground = row.getVar<Color>(Tokens.menuShortcutColor);
+        if (foreground == null) {
+          final color = row.textStyle.color;
+          foreground = color != null && color.isDark ? color.withValues(alpha: color.a * .54) : color;
+        }
         return Div(
           style: shortcutStyle.copyWith(color: foreground),
           child: label,
@@ -138,8 +142,10 @@ class _MenuRows {
   Widget _row(BuildContext context, MenuItem item, Style rowStyle, Object? title, Object? back) {
     final normalLeading = showLeading(item);
     final normalTrailing = showTrailing(item);
+    final normalShortcut = showShortcut(item);
     final hasLeading = back != null || normalLeading;
     final hasTrailing = back == null && normalTrailing;
+    final hasShortcut = back == null && normalShortcut;
     final insets = (rowStyle.padding?.horizontal ?? 0) + (rowStyle.margin?.horizontal ?? 0);
     // 返回首行要隐藏后两列并保留业务 State；桌面只挂载可见内容。
     Widget keep(Key key, Widget child) => mobile ? Offstage(key: key, offstage: back != null, child: child) : child;
@@ -151,18 +157,18 @@ class _MenuRows {
         Expanded(
           key: const ValueKey('menu-title'),
           child: _MenuCell(
+            column: hasShortcut ? .pairedTitle : .title,
             fixed:
                 insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? trailingWidth + trailingGap : 0),
             child: Text(title, style: const .new(maxLines: 1, textOverflow: .ellipsis)),
           ),
         ),
-        if (showShortcut(item))
+        if (normalShortcut)
           keep(
             _shortcut,
             _MenuCell(
               key: mobile ? null : _shortcut,
-              enabled: back == null,
-              shortcut: true,
+              column: hasShortcut ? .shortcut : .hiddenShortcut,
               child: item.shortcut == null ? null : shortcutText(item.shortcut!.label),
             ),
           ),

@@ -32,7 +32,7 @@ void main() {
     BenchmarkProbe.reset();
     await tester.pumpWidget(
       Div(
-        style: const Style(
+        style: const .new(
           width: 16,
           height: 8,
           onTap: .new(width: 20),

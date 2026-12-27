@@ -13,10 +13,10 @@ class M2MenuThemeData {
     : assert(rounded == null || rounded >= 0 && rounded < double.infinity),
       assert(elevation == null || elevation >= 0 && elevation < double.infinity);
 
-  /// 默认卡片色，支持半透明背景。
+  /// 默认卡片色，深色主题下随海拔抬亮。显式指定的颜色不再叠加，支持半透明背景。
   final Color? bgColor;
 
-  /// 默认按合成背景选择黑色或白色。
+  /// 默认跟随主题正文；显式换底时按合成背景选择黑色或白色。
   final Color? color;
 
   /// 默认 4。
@@ -77,18 +77,23 @@ class const M2Menu({
     final icons = M2PlatformIcons.resolve(context);
     final config = (vars.getVar<MenuStyle>(M2Menu) ?? const MenuStyle()).merge(style);
     final local = config.style?.resolveEnvironment(context);
-    final theme = M2MenuThemeData(rounded: 4, elevation: 8)
+    final theme = const M2MenuThemeData(rounded: 4, elevation: 8)
         .merge(vars.getVar<M2MenuThemeData>(M2MenuThemeData))
         .merge(local?.vars?[M2MenuThemeData] as M2MenuThemeData?)
         .merge(themeData);
-    final bg = local?.bgColor ?? theme.bgColor ?? vars.cardColor;
+    final custom = local?.bgColor ?? theme.bgColor;
+    final bg = custom ?? M2MenuInk.elevatedSurface(vars, elevation: theme.elevation!) ?? vars.cardColor;
     final background = Color.alphaBlend(bg, vars.currentBgColor);
     final ink =
         local?.color ??
         theme.color ??
-        (M2Contrast.prefersBlack(background.computeLuminance()) ? vars.black : vars.white);
+        (custom == null
+            ? M2Contrast.readableInk(vars.textColor, background)
+            : M2Contrast.prefersBlack(background.computeLuminance())
+            ? vars.black
+            : vars.white);
     return MenuStyle(
-      style: Style(
+      style: .new(
         // 常规宽度是下限。标题、快捷键和箭头并列时按内容扩展，最终仍受视口限制。
         minWidth: local?.width == null ? 224 : null,
         direction: Directionality.of(context),
@@ -104,12 +109,13 @@ class const M2Menu({
         userSelect: .none,
       ),
       // 空样式表示使用 M2MenuItem 的默认行外观，而不是基础平台的默认行。
-      itemStyle: Style(),
-      leadingStyle: Style(width: 24, iconSize: 24),
-      // 让后缀和快捷键跟随行内颜色。用字号区分主次，不能再把禁用态的 .38 乘一次透明度。
-      trailingStyle: Style(width: 24, iconSize: 24, fontSize: 12),
-      shortcutStyle: Style(fontSize: 12, opacity: 1),
-      leadingGap: 12,
+      itemStyle: const .new(),
+      // 固定槽宽而非缩小点击区。20 的字形在 24 槽内居中，标题从起边 56 开始。
+      leadingStyle: const .new(width: 24, iconSize: 20, alignment: .center, heightFactor: 1),
+      trailingStyle: const .new(width: 24, iconSize: 20, fontSize: 12, alignment: .center, heightFactor: 1),
+      // 行内提示色由状态层提供。禁用时不再给 .38 的文字叠透明度。
+      shortcutStyle: const .new(fontSize: 12, lineHeight: 16 / 12, letterSpacing: .35),
+      leadingGap: 16,
       trailingGap: 12,
       shortcutGap: 16,
       // 前缀统一对齐；快捷键和子菜单只在有内容的行占位，避免大字号时两列同时挤掉标题。

@@ -40,8 +40,11 @@ void main() {
 - `M2RadioGroup<T>` 中用 `M2Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `M2Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
 - 表单：M2Form、M2FormItem、M2Input、M2Input.textarea、M2InputNumber、M2Select / M2Select.multi、M2Picker、M2DatePicker、M2TimePicker、M2Slider、M2Radio、M2Checkbox、M2Switch / M2Switch.tile。
 - 分组和数据：原来使用裸分组的地方改用 M2CheckboxGroup、M2RadioGroup、M2TagGroup、M2ListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
+- [列表行](example/lib/src/examples/list_tile.dart)：`M2ListTile` 的单行、双行最小高度分别为 56、72。默认前缀给图标和头像预留 40，标题从起边 72 开始；没有前缀时从 16 开始。要让空前缀行也对齐，给 `M2ListGroup` 设置 `leadingWidth: 40`。默认带前缀的[缩进分隔线](example/lib/src/examples/list_settings.dart)用 `M2ListTile.titleInset`，自定义宽度或间距时按实际留白调整。
+- 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `M2IconButton` 或 `M2Switch`，不会再次激活整行；整行控制同一个开关用 `M2Switch.tile`。
 - `M2Tree` 默认文本过长时，鼠标[停在文件名上](example/screenshots/m2-tree-preview-hover.png)或用键盘定位（[浅色](example/screenshots/m2-tree-preview-wide.png)、[暗色 RTL](example/screenshots/m2-tree-preview-end.png)），停留半秒即可查看全名。鼠标移出或树持焦时按 Escape 收起，点击相邻文件仍然有效。自定义内容不自动添加提示。
 - 命令：M2Menu 和 M2MenuBar 用 `items`；M2PopupMenu 和 M2ContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
+- [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 224，宽度仍受视口限制；可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。默认暗色面板随海拔提亮，显式设置的底色不会再叠加。自定义弹出菜单中的 `M2ListTile` 使用命令行的图标槽和 48 最小高度，副标题和大字仍能撑高。
 - 浮层与反馈：M2Dropdown、M2FloatingToolbar、M2Dialog、M2Drawer、M2Tooltip、M2Toast、M2Message。完整名称以[公开入口](lib/material2_ui.dart)为准。
 - `M2DialogConfirm` 在[横屏键盘上方](example/screenshots/m2-dialog-compact-landscape.png)优先保留输入与按钮热区。两行操作放不下时，可以在操作区滚动，也可用 Tab 或 Shift+Tab [显露当前操作](example/screenshots/m2-dialog-scroll-confirm.png)。
 

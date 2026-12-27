@@ -55,7 +55,7 @@ void main() {
       expect(tester.getTopLeft(find.byWidget(title)).dx - tester.getTopLeft(rows.first).dx, 16 + 36 + gap);
       final tiles = tester.widgetList<ListTile>(rows).toList();
       expect(tiles.map((row) => row.style?.fontSize), [17, 19, 17, 16]);
-      expect(tiles.last.spacing, 12);
+      expect(tiles.last.spacing, 16);
     }
   });
 
@@ -73,8 +73,12 @@ void main() {
       );
       final tile = tester.widget<ListTile>(rows);
       expect(tile.selected, isTrue);
-      expect(tile.style?.color, primary);
       expect(tile.style?.bgColor, primary.withValues(alpha: mode == .dark ? .16 : .08));
+      // 选中色仍决定背景；遇到对比不足的主题色，正文必须向黑或白调整。
+      final background = Color.alphaBlend(tile.style!.bgColor!, Div.of(tester.element(rows)).currentBgColor);
+      final fg = tile.style!.color!.computeLuminance() + .05;
+      final bg = background.computeLuminance() + .05;
+      expect(fg > bg ? fg / bg : bg / fg, greaterThanOrEqualTo(4.5));
       expect(tile.style?.iconSize, 30);
       expect(tester.getSize(rows).height, 64);
     }

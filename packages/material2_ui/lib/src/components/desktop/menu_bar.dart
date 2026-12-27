@@ -1,9 +1,9 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show MenuBar, MenuBarItemState, MenuBarState;
 
+import '../../commons/row_ink.dart';
 import '../../theme.dart';
 import '../data/menu.dart';
-import '../data/menu_item.dart';
 
 /// 菜单栏根项的共享样式，命令面板继续使用 M2Menu 的主题。
 @immutable
@@ -47,13 +47,13 @@ class M2MenuBar extends MenuBar {
         itemStyle?.resolveEnvironment(context).bgColor ??
         themeData?.itemStyle?.resolveEnvironment(context).bgColor ??
         shared?.resolveEnvironment(context).bgColor;
-    return M2MenuInk.row(
+    return M2RowInk(
           backdrop: surface,
           fill: fill,
           foreground: bar?.color ?? vars.currentColor,
           adjustForeground: bar?.color == null,
           accent: item.expanded ? vars.primary : null,
-        )
+        ).style
         .merge(
           const Style(
             minHeight: 48,
@@ -61,6 +61,8 @@ class M2MenuBar extends MenuBar {
             alignment: .center,
             userSelect: .none,
             fontSize: 14,
+            lineHeight: 20 / 14,
+            letterSpacing: .1,
             fontWeight: .w500,
           ),
         )
@@ -69,7 +71,7 @@ class M2MenuBar extends MenuBar {
   }
 
   @override
-  Widget decorateItem(BuildContext context, MenuBarItemState item, Div row) => M2MenuInk.ripple(row);
+  Widget decorateItem(BuildContext context, MenuBarItemState item, Div row) => M2RowInk.ripple(row);
 
   @override
   Widget buildMenu(

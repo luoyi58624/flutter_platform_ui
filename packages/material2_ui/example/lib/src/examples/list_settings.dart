@@ -6,33 +6,36 @@ class ListSettingsExample extends StatelessWidget {
   const ListSettingsExample({super.key});
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    crossAxisAlignment: .stretch,
-    spacing: 16,
-    children: [
-      const DemoTitle('行程设置'),
-      M2Card(
-        variant: .flat,
-        child: M2ListGroup(
-          divider: M2Divider(),
-          children: [
-            for (final (icon, color, title, description) in [
-              (Icons.person, Color(0xff3685eb), '领队信息', '小林 · 户外领队'),
-              (Icons.access_time, Color(0xffe9a308), '集合时间', '周六 08:45 在北门集合'),
-              (Icons.description, Color(0xff22a653), '活动须知', '请穿防滑鞋，自备饮用水'),
-            ])
-              M2ListTile(
-                leading: Div(
-                  style: Style(iconColor: color, iconSize: 22),
-                  child: icon,
-                ),
-                title: title,
-                onTap: (_) => M2DialogConfirm.show(context, title: title, child: description, confirmText: '知道了'),
-              ),
-          ],
-        ),
+  Widget build(BuildContext context) => MyCard(
+    title: '行程详情',
+    inset: false,
+    child: M2ListGroup(
+      divider: const Padding(
+        padding: EdgeInsetsDirectional.only(start: M2ListTile.titleInset),
+        child: M2Divider(),
       ),
-    ],
+      children: [
+        const M2ListTile(
+          leading: Icons.confirmation_number_outlined,
+          title: '报名状态',
+          trailing: M2Tag(
+            type: .success,
+            label: '已报名',
+            style: .new(padding: .symmetric(horizontal: 8), fontSize: 12),
+          ),
+        ),
+        for (final (icon, title, description) in const [
+          (Icons.person_outline, '领队信息', '小林 · 户外领队'),
+          (Icons.access_time, '集合时间', '周六 08:45 在北门集合'),
+          (Icons.description_outlined, '活动须知', '请穿防滑鞋，自备饮用水'),
+        ])
+          M2ListTile(
+            leading: icon,
+            title: title,
+            trailing: Icons.chevron_right,
+            onTap: (_) => M2DialogConfirm.show(context, title: title, child: description, confirmText: '知道了'),
+          ),
+      ],
+    ),
   );
 }

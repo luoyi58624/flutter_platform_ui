@@ -45,8 +45,20 @@ enum MountCase {
     }
     if (arm == 'control') return Wrap(direction: .vertical);
     final div = arm == 'div';
+    // 三条主路径显式复用 const 声明；其他复用组同样在整个进程里只创建一份 Widget。
     final rows = mode == 'shared'
-        ? List<Widget>.filled(count, _row(div, 0))
+        ? List<Widget>.filled(count, switch (this) {
+            .size => div ? const Div(style: .new(width: 48, height: 8)) : const SizedBox(width: 48, height: 8),
+            .color =>
+              div
+                  ? const Div(style: .new(width: 48, height: 8, bgColor: ink))
+                  : const SizedBox(width: 48, height: 8, child: ColoredBox(color: ink)),
+            .text =>
+              div
+                  ? const Div(style: .new(maxLines: 1), child: 'Ag')
+                  : const Text('Ag', style: textStyle, textScaler: .noScaling, maxLines: 1),
+            _ => _row(div, 0),
+          })
         : List<Widget>.generate(count, (i) => _row(div, mode == 'equal' ? 0 : i));
     return Wrap(direction: .vertical, children: rows);
   }
@@ -64,9 +76,9 @@ enum MountCase {
     );
     switch (this) {
       case .empty:
-        return div ? const Div() : const SizedBox();
+        return div ? Div() : SizedBox();
       case .emptyStyle:
-        return div ? const Div(style: .new()) : const SizedBox();
+        return div ? Div(style: .new()) : SizedBox();
       case .width:
         return SizedBox(
           height: 8,

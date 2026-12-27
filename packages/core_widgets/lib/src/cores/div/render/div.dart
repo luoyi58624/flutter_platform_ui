@@ -142,31 +142,36 @@ class RenderDiv extends RenderBox
   RenderDiv? _styleParent;
   Set<RenderDiv>? _styleChildren;
 
-  // Portal 保留逻辑祖先，captureAll 保留主题；渲染继承直接沿这条父链传播，
-  // 无需把已解析样式捕获成另一份声明，也不为普通节点创建订阅。
-  InheritableNode? get _inheritedParent => _styleParent ?? _findAncestor<InheritableNode>();
-
   /// 绑定逻辑样式祖先；仅跨渲染树的节点登记额外继承关系。
   @internal
   void setStyleParent(RenderDiv? value) {
     _checkComposed();
+    value?._checkAlive();
+    if (identical(value, this)) throw StateError('不能把自己作为样式父级。');
     if (identical(_styleParent, value)) return;
     _styleParent?._styleChildren?.remove(this);
     _styleParent = value;
-    if (attached) _syncStyleParent();
-  }
-
-  void _syncStyleParent() {
-    final source = _styleParent;
-    if (source != null && !identical(source, _findAncestor<RenderDiv>())) {
-      (source._styleChildren ??= {}).add(this);
+    if (attached) {
+      _parentResolved = _bindStyleParent()?.committedResolvedStyle;
+      _requestInput();
     }
-    _parentResolved = _inheritedParent?.committedResolvedStyle;
-    _requestInput();
   }
 
-  /// 构造 + attach 期间 false（CSS：首次出现不过渡）；attach 末置 true，detach 置回 false。
-  bool _transitionsEnabled = false;
+  /// Portal 的逻辑边优先；离树期间旧源可能已销毁，重挂时重新寻找物理父级。
+  InheritableNode? _bindStyleParent() {
+    final source = _styleParent;
+    final physical = _findAncestor<InheritableNode>();
+    if (source == null || source._isDisposing) {
+      _styleParent = null;
+      return physical;
+    }
+    if (!identical(source, physical)) (source._styleChildren ??= {}).add(this);
+    return source;
+  }
+
+  /// 声明模式是否已经接到本次挂载的父快照。物理 attach 递归中，两者不一定同步。
+  bool _styleAttached = false;
+  bool get _waitingForStyle => attached && !_fixed && !_styleAttached;
 
   // null 表示空闲，0 正在收集。嵌套回调只提升待处理级别，不能降级已请求的求值。
   static const _notifyInput = 1;
@@ -226,22 +231,23 @@ class RenderDiv extends RenderBox
   void refreshTickerMode({bool active = true}) {
     _checkComposed();
     _tickerModeActive = active;
-    if (active && _tickerModeNotifier != null) _subscribeTickerMode();
-    _updateTickerMode();
+    _syncTickerSource();
   }
 
   TickerModeData get _effectiveTickerMode => _tickerModeActive
       ? (_tickerModeNotifier?.value ?? TickerModeData.fallback)
       : const TickerModeData(enabled: false, forceFrames: false);
 
-  TickerModeData _subscribeTickerMode() {
-    final source = _host?.tickerModeNotifier;
+  /// 两条时间线共用一份订阅。时钟开始前取得当前模式，最后一个停表后立即解绑。
+  void _syncTickerSource() {
+    final running = (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false);
+    final source = _tickerModeActive && attached && running ? _host?.tickerModeNotifier : null;
     if (!identical(source, _tickerModeNotifier)) {
       _tickerModeNotifier?.removeListener(_updateTickerMode);
       _tickerModeNotifier = source;
       source?.addListener(_updateTickerMode);
     }
-    return _effectiveTickerMode;
+    _updateTickerMode();
   }
 
   void _updateTickerMode() {
@@ -264,7 +270,7 @@ class RenderDiv extends RenderBox
     return _animDriver = StyleAnimationDriver(
       onTick: _onAnimTick,
       lengthSnapshotResolver: _resolveLengthSnapshot,
-      tickerMode: _subscribeTickerMode(),
+      onActivity: _syncTickerSource,
     );
   }
 
@@ -275,43 +281,40 @@ class RenderDiv extends RenderBox
   /// 懒建：仅声明过 `Style.animation` 的节点付这次分配。
   KeyframeRunner? _keyframeRunner;
 
-  /// cascade 前对齐 keyframe 声明表，返回本轮的钉住掩码（0 = 无动画）。
-  ///
-  /// 门禁 [StyleVariants.mayDeclareAnimationsOf] 让普通节点零成本；runner 已存在时即使
-  /// 声明清空也要 sync（触发摘除回写）。
-  FieldMask _syncKeyframeRunner() {
+  /// 在提交前取得当前帧或被摘除字段的恢复值。延迟期没有填充时使用基础样式。
+  Map<TransitionField, Object?>? _syncKeyframes(ResolvedStyle target) {
     var runner = _keyframeRunner;
-    if (runner == null && !StyleVariants.mayDeclareAnimationsOf(_style)) return FieldMask.empty;
+    if (runner == null && !StyleVariants.mayDeclareAnimationsOf(_style)) return null;
     final anims = CascadeTick.effectiveAnimations(style: _style, state: _stateBits);
     if (runner == null) {
-      if (anims.isEmpty) return FieldMask.empty;
-      runner = _keyframeRunner = KeyframeRunner(onTick: _applyKeyframeSample, tickerMode: _subscribeTickerMode());
+      if (anims.isEmpty || anims.every((animation) => animation.keyframes.isEmpty)) return null;
+      runner = _keyframeRunner = KeyframeRunner(onTick: _onKeyframeTick, onActivity: _syncTickerSource);
     }
     runner.sync(anims);
-    return runner.activeFieldsMask;
+    final values = runner.sample(target);
+    if (!runner.hasClocks) {
+      runner.dispose();
+      _keyframeRunner = null;
+    }
+    return values.isEmpty ? null : values;
   }
 
-  /// 采样当前关键帧覆盖值并 patch committed（runner 每帧回调；cascade 后也
-  /// 同步调一次，避免「基值先落 committed、下一帧才被动画覆盖」的闪烁）。
-  void _applyKeyframeSample() {
+  /// 时间推进只采样，不重新解析声明。
+  void _onKeyframeTick() {
     final runner = _keyframeRunner;
-    if (runner == null) return;
-    if (!runner.hasClocks && runner.activeFieldsMask.isEmpty) return;
-    final base = _targetResolved;
-    final values = runner.sample(base);
-    // CSS cascade：transition 层高于 animation 层——正在 transition 的字段
-    // 让 driver 赢（keyframe 字段的 transition 已被 tick 钉住掩码抑制，此守卫
-    // 只拦「动画声明出现前就在跑」的存量过渡）。
-    if (_hasActiveAnimations) {
-      values.removeWhere((field, _) => _animDriver!.animationOf(field) != null);
-    }
+    if (runner == null || _isDisposing || !attached) return;
+    final values = runner.sample(_targetResolved);
     if (values.isEmpty) return;
+    if (_hasActiveAnimations) {
+      for (final field in values.keys) {
+        _animDriver!.cancelAnimation(field);
+      }
+    }
     final (next, changedMask) = CascadeTick.writeFieldsFromAnimation(
       oldCommitted: _committedResolved,
       fieldValues: values,
     );
-    if (changedMask.isEmpty) return;
-    _commitResolved(next, changedMask);
+    if (changedMask.isNotEmpty) _commitResolved(next, changedMask);
   }
 
   // DamageRouter 为静态入口，无每节点实例。
@@ -526,7 +529,7 @@ class RenderDiv extends RenderBox
       while (_pendingInputs != 0 && !_isDisposing) {
         final resolve = _pendingInputs == _resolveInput;
         _pendingInputs = 0;
-        if (resolve && attached) _reresolve();
+        if (resolve && attached && _styleAttached) _reresolve();
         if (_isDisposing || _pendingInputs != 0) continue;
         _stateSource?.updateNodeStateBits(_stateBits);
         if (_pendingInputs == 0) _cascadeBridgeChanges?._publish();
@@ -571,7 +574,8 @@ class RenderDiv extends RenderBox
 
     visitChildren(visit);
     for (final child in _styleChildren?.toList(growable: false) ?? const <RenderDiv>[]) {
-      if (child.attached && child is T) visitor(child as T);
+      // 前一个回调可以同步给后一个节点换父；快照保证迭代安全，不保证旧边仍有效。
+      if (child.attached && identical(child._styleParent, this) && child is T) visitor(child as T);
     }
   }
 
@@ -856,7 +860,7 @@ class RenderDiv extends RenderBox
 
   // 同帧 Widget 重建也使用主题过渡，帧末清理。
   void _markThemeTransition(ThemeModeData value) {
-    if (!_transitionsEnabled) return;
+    if (!_styleAttached) return;
     _pendingThemeTransition = value;
     if (_pendingThemeClearScheduled) return;
     _pendingThemeClearScheduled = true;
@@ -939,17 +943,18 @@ class RenderDiv extends RenderBox
 
   bool _isDisposing = false;
 
-  InheritedDelta? _reresolve({FieldMask inheritedThemeAnimationMask = FieldMask.empty, bool inWalk = false}) {
+  InheritedDelta? _reresolve({
+    FieldMask inheritedThemeAnimationMask = FieldMask.empty,
+    bool inWalk = false,
+    bool mounting = false,
+  }) {
     if (_isDisposing) return null;
     // 零时长主题切换不新建动画驱动，已有驱动仍参与本轮级联以处理在途动画。
     final theme = _pendingThemeTransition;
     final needsDriver =
-        _transitionsEnabled &&
+        !mounting &&
         (_hasActiveAnimations ||
             (theme == null ? StyleVariants.mayDeclareTransitionsOf(_style) : theme.duration != Duration.zero));
-    final driver = needsDriver ? _ensureAnimDriver() : null;
-    // keyframe 声明对齐（cascade 前：钉住掩码要参与本轮 tick）。
-    final keyframeMask = _syncKeyframeRunner();
     final previous = _committedResolved;
     assert(BenchmarkProbe.trace(this, 'resolve', inheritedThemeAnimationMask));
     final target = StyleSpec.resolve(
@@ -959,34 +964,37 @@ class RenderDiv extends RenderBox
       previousVars: previous.inheritedVars,
     );
     _targetResolved = target;
-    final sample = driver == null && keyframeMask.isEmpty
-        ? null
-        : CascadeTick.tick(
-            newTarget: target,
+    final keyframes = _syncKeyframes(target);
+    final frame = keyframes == null
+        ? target
+        : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: keyframes).$1;
+    final sample = needsDriver
+        ? CascadeTick.tick(
+            newTarget: frame,
             oldCommitted: previous,
             style: _style,
             state: _stateBits,
-            driver: driver,
+            driver: _animDriver,
+            createDriver: _animDriver == null ? _ensureAnimDriver : null,
             forceTransitionDuration: theme?.duration,
             forceTransitionCurve: theme?.curve,
             inheritedThemeAnimationMask: inheritedThemeAnimationMask,
-            keyframeAnimationMask: keyframeMask,
-          );
+            keyframeAnimationMask: keyframes == null ? .empty : FieldSpecs.maskOf(keyframes.keys),
+          )
+        : null;
     // 瞬时切换没有后续动画帧，直接把本帧变化作为主题终值传下去，避免子节点再启动自己的过渡。
-    final delta = _commitResolved(
-      sample?.newCommitted ?? target,
+    return _commitResolved(
+      sample?.newCommitted ?? frame,
       sample?.changedMask,
       checkedVars: previous.inheritedVars,
       inWalk: inWalk,
       instantTheme: theme?.duration == Duration.zero,
       themeAnimationMask: inheritedThemeAnimationMask,
     );
-    // 同步施加当前关键帧采样：committed 不带着裸基值过帧（mount 即首帧生效）。
-    if (keyframeMask.isNotEmpty) _applyKeyframeSample();
-    return delta;
   }
 
   void _onAnimTick() {
+    if (_isDisposing || !attached) return;
     final driver = _animDriver!;
     final fieldValues = <TransitionField, Object?>{};
     var themeAnimationMask = FieldMask.empty;
@@ -1151,9 +1159,10 @@ class RenderDiv extends RenderBox
   void visitInheritableChildren(void Function(InheritableNode child) visitor) => _visitNearestDescendants(visitor);
 
   /// 一次接收父级本帧的所有变化。遮挡只剪掉计算，不能丢掉最新父快照。
+  @internal
   @override
   InheritedDelta? reresolveFromInheritance(InheritedDelta change) {
-    if (_fixed || !attached || _isDisposing) return null;
+    if (_fixed || !attached || _isDisposing || !_styleAttached) return null;
     _parentResolved = change.source.committedResolvedStyle;
     assert(!change.vars || ++BenchmarkProbe.varHostVisits > 0);
     final fields = change.fields.isEmpty ? FieldMask.empty : FieldMask.andNot(change.fields, explicitlySetMask);
@@ -1179,6 +1188,7 @@ class RenderDiv extends RenderBox
 
   // --- Single child --------------------------------------------------------
 
+  /// 插入由宿主管理的子树。[RenderDiv.resolved] 只能接收一个 RenderBox，不能和自绘内容并存。
   @override
   void insert(RenderBox child, {RenderBox? after}) {
     _checkAlive();
@@ -1220,12 +1230,11 @@ class RenderDiv extends RenderBox
   double computeMaxIntrinsicHeight(double width) => _measureIntrinsic(width, width: false, isMin: false);
 
   /// 将 width / height 的 auto 端点冻结为真实 used-size，供 transition 连续插值。
-  double? _resolveLengthSnapshot(TransitionField field) {
-    if (!attached || !hasSize) return null;
-    if (field != TransitionField.width && field != TransitionField.height) return null;
-    final spec = FieldSpecs.of(field);
-    if (spec.read(_committedResolved) == null) {
-      return field == TransitionField.width ? _boxSize.width : _boxSize.height;
+  double? _resolveLengthSnapshot(TransitionField field, bool fromAuto) {
+    if (!attached) return null;
+    if (fromAuto) {
+      if (!hasSize) return null;
+      return field == .width ? _boxSize.width : _boxSize.height;
     }
     // explicit → auto 的终点依赖更新后的 child、目标样式与父约束。style setter
     // 发生在 child update 之前，此处只登记；同帧真实 layout 会一次性测出终点。
@@ -1255,11 +1264,13 @@ class RenderDiv extends RenderBox
     // 两轴同时 auto 只做一次真实子树测量；随后正式 layout 会按动画当前值再排
     // 一次，故目标测量产生的 child offset/size 不会泄漏到本帧输出。
     final autoSize = _layoutBoxSizeForResolved(_targetResolved, committed);
-    if (needsWidth) {
-      driver.resolveDeferredLengthSnapshot(TransitionField.width, autoSize.width);
+    // 子树布局可同步更换目标或销毁节点。只允许将结果写回开始测量的那一代。
+    if (_isDisposing || !attached) return;
+    if (needsWidth && identical(driver.animationOf(.width), widthAnimation)) {
+      widthAnimation.replaceNullLerpEndpoint(.pixels(autoSize.width));
     }
-    if (needsHeight) {
-      driver.resolveDeferredLengthSnapshot(TransitionField.height, autoSize.height);
+    if (needsHeight && identical(driver.animationOf(.height), heightAnimation)) {
+      heightAnimation.replaceNullLerpEndpoint(.pixels(autoSize.height));
     }
   }
 
@@ -1408,6 +1419,39 @@ class RenderDiv extends RenderBox
     return metrics.contentOrigin.dy + (offset?.dy ?? 0) + childBaseline;
   }
 
+  /// 没有内容、盒距或比例约束的叶子，只有父约束和像素尺寸参与取值。
+  /// 不为它创建子约束和中间几何；dry layout 仍走完整路径，便于对照。
+  bool _layoutSizedLeaf() {
+    final box = _committedResolved.box;
+    final w = box.width, h = box.height;
+    if (box.margin != null ||
+        box.padding != null ||
+        box.widthFactor != null ||
+        box.heightFactor != null ||
+        box.aspectRatio != null ||
+        box.minWidth != null ||
+        box.maxWidth != null ||
+        box.minHeight != null ||
+        box.maxHeight != null ||
+        (w != null && (w.kind != .pixels || !w.pxPart.isFinite)) ||
+        (h != null && (h.kind != .pixels || !h.pxPart.isFinite))) {
+      return false;
+    }
+
+    final limits = constraints;
+    final next = limits.constrainDimensions(w?.pxPart ?? 0, h?.pxPart ?? 0);
+    if (_pixelSnap != null && (_boxOrigin != .zero || _boxSize != next)) _pixelSnap = null;
+    _boxOrigin = _contentOrigin = .zero;
+    _boxSize = next;
+    // 以后可能插入依赖祖先尺寸的子树。宽松约束下的隐式零值不是百分比参照。
+    _setLayoutReference(
+      w != null || limits.hasTightWidth ? next.width : null,
+      h != null || limits.hasTightHeight ? next.height : null,
+    );
+    size = next;
+    return true;
+  }
+
   @override
   void performLayout() {
     _debugLayoutCount++;
@@ -1417,6 +1461,14 @@ class RenderDiv extends RenderBox
     }());
     markHitBoundsDirty();
     _syncConsumedPadding();
+    if (firstChild == null &&
+        _content == null &&
+        _paddingConsumer == null &&
+        _pendingAutoLengthSnapshotMask.isEmpty &&
+        runtimeType == RenderDiv &&
+        _layoutSizedLeaf()) {
+      return;
+    }
     final metrics = _prepareLayout(_committedResolved, constraints);
     if (_pendingAutoLengthSnapshotMask.isNotEmpty) _resolvePendingAutoLengthSnapshots(metrics);
     final oldOrigin = _boxOrigin;
@@ -1551,12 +1603,17 @@ class RenderDiv extends RenderBox
     return layer;
   }
 
-  /// 零绘制 op 直通缓存键：该 box 已判定为「无任何盒装饰 op」。
-  ///
-  /// 键 = 最终解析 box 的 identity（与 [_PaintController] 内部 op 位缓存同一
-  /// 不变量：identity 变 ⇔ 值变）。仅在控制器**尚未分配**时使用——虚拟滚动
-  /// 的纯文本 / 裸容器行走此路径，整个生命周期不为 paint 编排付一次分配。
-  ResolvedBox? _zeroPaintOpsFor;
+  /// 只有空盒或一个矩形底色，不需要持有图片、图层或路径资源。
+  ResolvedBox? _directPaintFor;
+
+  /// 首次绘制和复杂形态退回简单形态都从这里画底色，再画内容。
+  void _paintDirect(PaintingContext context, Offset offset, Color? background) {
+    if (background != null) {
+      final origin = _boxOrigin == Offset.zero ? offset : offset + _boxOrigin;
+      context.canvas.drawRect(origin & _paintBoxSize, _PaintController._solidColorPaint..color = background);
+    }
+    _paintContent(context, offset);
+  }
 
   // 命中、裁剪和语义共用绘制边界。布局和变换中心仍使用原始尺寸。
   ({Offset shift, Size size})? _pixelSnap;
@@ -1623,21 +1680,17 @@ class RenderDiv extends RenderBox
       pc.paint(context, offset);
       return;
     }
-    // 控制器未分配：先零成本判定零 op（identical 命中即直通），只有真出现
-    // 盒装饰 op 才落地 _PaintController。资源正确性不受影响——backgroundImage /
-    // backdrop layer 等跨 frame 资源只可能在控制器存在后产生。
     final box = committedResolvedStyle.box;
-    if (identical(box, _zeroPaintOpsFor)) {
-      _paintContent(context, offset);
-      return;
+    if (!identical(box, _directPaintFor)) {
+      final bits = _PaintController.classifyPaintOps(box);
+      if (bits != 0 && bits != _PaintController._opBg) {
+        _directPaintFor = null;
+        _paintController.paint(context, offset, initialOps: bits);
+        return;
+      }
+      _directPaintFor = box;
     }
-    if (_PaintController.classifyPaintOps(box) == 0) {
-      _zeroPaintOpsFor = box;
-      _paintContent(context, offset);
-      return;
-    }
-    _zeroPaintOpsFor = null;
-    _paintController.paint(context, offset);
+    _paintDirect(context, offset, box.bgColor);
   }
 
   /// 当前节点自身的 paint transform。
@@ -1966,22 +2019,32 @@ class RenderDiv extends RenderBox
       _content?.attach();
       return;
     }
+    final source = _bindStyleParent();
+    // ContainerRenderObjectMixin.attach 先递归挂载预装子树。此时父级虽有 owner，
+    // 但还没提交新快照；等它完成后从上到下接线，不拿旧值跑一遍再纠正。
+    if (source is RenderDiv && source._waitingForStyle) return;
+    _attachStyle(source);
+  }
+
+  /// 普通 Element 创建节点时还没有子树，不为这条路径创建队列或挂载监听器。
+  void _attachStyle(InheritableNode? source) {
     final firstAttach = _committed == null;
     _eventDispatcher?.attach();
-    final source = _styleParent;
-    if (source != null && !identical(source, _findAncestor<RenderDiv>())) {
-      (source._styleChildren ??= {}).add(this);
-    }
-    _parentResolved = _inheritedParent?.committedResolvedStyle;
+    _parentResolved = source?.committedResolvedStyle;
+    // 首次提交的回调就可能同步改父级。可以接收新变化，但挂载本身不做过渡。
+    _styleAttached = true;
     // 明暗与断点位已由 Element 在挂载前写入，首挂只级联一次；
     // 重挂时重建动画时钟并回落目标值，不能保留摘树前的过渡采样。
-    _reresolve();
+    _reresolve(mounting: true);
     _listenToClipper(_committedResolved.box.clipPath);
     _content?.attach();
-    // attach 完成后才打开 transition 闸门
-    _transitionsEnabled = true;
     // 路由返回和 GlobalKey 换父会重挂保留节点，入场只属于节点首次出现。
     if (firstAttach) _maybeStartEnterTransitions();
+    if (firstChild != null || (_styleChildren?.isNotEmpty ?? false)) {
+      _visitNearestDescendants<RenderDiv>((child) {
+        if (child._waitingForStyle) child._attachStyle(this);
+      });
+    }
   }
 
   /// `Style.starting`（CSS `@starting-style` 等价）：首次挂载帧以
@@ -1999,7 +2062,7 @@ class RenderDiv extends RenderBox
     Map<TransitionField, Object?>? pinValues;
     for (final (field, startValue) in startingValues) {
       final spec = FieldSpecs.of(field);
-      if (spec.isDiscrete) continue;
+      if (spec.isDiscrete || (_keyframeRunner?.applies(field) ?? false)) continue;
       final transition = CascadeTick.firstCoveringTransition(style: _style, state: state, field: field);
       if (transition == null || (transition.duration == Duration.zero && transition.delay == Duration.zero)) {
         continue;
@@ -2033,12 +2096,13 @@ class RenderDiv extends RenderBox
     _styleParent?._styleChildren?.remove(this);
     _eventDispatcher?.detach();
     super.detach();
+    _parentResolved = null;
     _content?.detach();
     _animDriver?.cancelAll();
     _pendingAutoLengthSnapshotMask = FieldMask.empty;
     // keyframe 时钟清零（CSS 元素移出文档口径：重挂载后从头播）。
     _keyframeRunner?.reset();
-    _transitionsEnabled = false;
+    _styleAttached = false;
     _listenToClipper(null);
     // 旧视图的图层和图片监听不能跨挂载保留；重新绘制时按需恢复。
     _paintControllerOrNull?.dispose();
@@ -2052,10 +2116,10 @@ class RenderDiv extends RenderBox
     _parentResolved = null;
     final children = _styleChildren;
     if (children != null) {
-      for (final child in children) {
-        if (identical(child._styleParent, this)) child._styleParent = null;
-      }
       _styleChildren = null;
+      for (final child in children) {
+        if (identical(child._styleParent, this)) child.setStyleParent(null);
+      }
     }
     _eventDispatcher?.onTapChanged = null;
     _stateSource?.dispose();
@@ -2082,7 +2146,7 @@ class RenderDiv extends RenderBox
     _content = null;
     _paintControllerOrNull?.dispose();
     _paintControllerOrNull = null;
-    _zeroPaintOpsFor = null;
+    _directPaintFor = null;
     _style = null;
     _semantics = null;
     _committed = null;
@@ -2117,6 +2181,18 @@ extension RenderDivTestAccess on RenderDiv {
 
   /// 当前有无正在运行的样式动画。
   bool get hasActiveAnimationsForTest => _hasActiveAnimations;
+
+  /// 只读生命周期检查，不为测量创建资源或安装监听。
+  ({int logicalChildren, bool ticker, bool ticking, bool measuring, bool clip, bool input, bool state})
+  get resourcesForTest => (
+    logicalChildren: _styleChildren?.length ?? 0,
+    ticker: _tickerModeNotifier != null,
+    ticking: (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false),
+    measuring: _pendingAutoLengthSnapshotMask.isNotEmpty,
+    clip: _listenedClipper != null,
+    input: _eventDispatcher != null,
+    state: _stateSource != null,
+  );
 
   /// 普通半透明盒持有的合成层。
   OpacityLayer? get compositedOpacityLayerForTest {

@@ -1866,17 +1866,17 @@ void main() {
       });
 
       test('Adjuster: 负 width → null', () {
-        final r = StyleSpec.resolve(style: const Style(width: -10), parent: null, state: emptyState);
+        final r = StyleSpec.resolve(style: const .new(width: -10), parent: null, state: emptyState);
         expect(r.box.width, isNull, reason: '负值应被 adjuster clamp 成 null');
       });
 
       test('Adjuster: maxLines = 0 → null', () {
-        final r = StyleSpec.resolve(style: const Style(maxLines: 0), parent: null, state: emptyState);
+        final r = StyleSpec.resolve(style: const .new(maxLines: 0), parent: null, state: emptyState);
         expect(r.maxLines, isNull);
       });
 
       test('Adjuster: 负 lineHeight → null', () {
-        final r = StyleSpec.resolve(style: const Style(lineHeight: -1.0), parent: null, state: emptyState);
+        final r = StyleSpec.resolve(style: const .new(lineHeight: -1.0), parent: null, state: emptyState);
         expect(r.textStyle.height, isNull);
       });
     });
@@ -2107,7 +2107,9 @@ void main() {
       });
 
       test('首提交显式区分无旧值和默认值，后续增删字段均能产生相同差异', () {
-        const value = ResolvedStyle(box: .new(width: .pixels(24), bgColor: .new(0xff112233)));
+        const value = ResolvedStyle(
+          box: .new(width: .pixels(24), bgColor: .new(0xff112233)),
+        );
         expect(CascadeTick.diff(null, value, hasConsumers: false).isEmpty, isTrue);
         final add = CascadeTick.diff(.initial, value, hasConsumers: false);
         expect(add.fields, unorderedEquals([TransitionField.width, TransitionField.bgColor]));
@@ -2143,7 +2145,7 @@ void main() {
     group('四种 origin 优先级序（端到端）', () {
       test('inherited fall-back：所有 origin 都未声明 color → 走 parent identity', () {
         final parent = parentWithColor(const Color(0xFF040404));
-        final resolved = StyleSpec.resolve(style: const Style(), parent: parent, state: 0);
+        final resolved = StyleSpec.resolve(style: const .new(), parent: parent, state: 0);
         expect(resolved.textStyle.color, const Color(0xFF040404));
         expect(identical(resolved.textStyle, parent.textStyle), isTrue);
       });
@@ -3154,6 +3156,20 @@ void main() {
 
   group('声明掩码', () {
     group('StyleSpec.declaredMask', () {
+      test('按字段索引编译，低段第 29 位和高段第 0 位可同时置位', () {
+        const style = Style(heightFactor: .75, bgColor: .new(0xff112233), onHover: .new(width: 100));
+        final spec = StyleSpec.of(style);
+        final result = StyleSpec.resolve(style: style, parent: null, state: 0);
+        expect(result.box.heightFactor, .75);
+        expect(result.box.bgColor, const Color(0xff112233));
+        expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.heightFactor, .bgColor]);
+        final mask = spec.declaredMask;
+        expect((mask.low, mask.high), (1 << 29, 1));
+        expect(mask.fields, <TransitionField>[.heightFactor, .bgColor]);
+        expect(StyleSpec.of(style).declaredMask, same(mask));
+        expect(StyleSpec.explicitInheritedMask(style).isEmpty, isTrue);
+      });
+
       test('empty Style → mask == 0', () {
         expect(StyleSpec.of(Style()).declaredMask, FieldMask.empty);
       });
@@ -3252,11 +3268,7 @@ void main() {
       required List<DivState> activeStates,
       List<DivState>? oldActiveStates,
     }) {
-      final oldCommitted = StyleSpec.resolve(
-        style: style,
-        parent: null,
-        state: stateWith(oldActiveStates ?? const []),
-      );
+      final oldCommitted = StyleSpec.resolve(style: style, parent: null, state: stateWith(oldActiveStates ?? const []));
       final driver = StyleAnimationDriver(onTick: () {});
       final result = CascadeTick.tick(
         style: style,

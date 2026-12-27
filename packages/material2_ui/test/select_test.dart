@@ -68,6 +68,37 @@ void main() {
     expect(state.isOpen, false);
   });
 
+  testWidgets('局部切换候选面板底色后重新选色，键盘活动项沿用菜单焦点层', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    const background = Color(0xff191820);
+    await tester.pumpWidget(
+      M2TestHost.build(
+        SizedBox(
+          width: 280,
+          child: M2Select(
+            key: key,
+            value: 'a',
+            options: options,
+            panelStyle: const .new(bgColor: background),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(frame(key.currentState!));
+    await tester.pumpAndSettle();
+    final vars = Div.of(tester.element(row('b')));
+    expect(vars.currentBgColor, background);
+    expect(tester.widget<Div>(row('b')).style!.color, vars.white);
+    await tester.sendKeyEvent(.arrowDown);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.activeOption!.value, 'b');
+    final active = tester.widget<Div>(row('b')).style!;
+    expect(active.bgColor, active.onFocusVisible!.bgColor);
+    expect(active.bgColor, isNotNull);
+    await tester.sendKeyEvent(.escape);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('局部 RTL 把文字起始留白移到右边，箭头槽贴左，不依赖宿主样式方向', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     final field = SizedBox(

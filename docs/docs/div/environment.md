@@ -87,7 +87,7 @@ const BreakpointData({
 | `const ThemeModeProvider({Key? key, required ThemeModeData data, required Widget child})` | 创建主题作用域。 |
 | `final ThemeModeData data` | 当前作用域覆盖的主题配置。 |
 | `final Widget child` | 使用此主题的子树。 |
-| `static bool isDark(BuildContext context)` | 当前主题是否为暗色 |
+| `static bool isDark(BuildContext context)` | 优先读取主题作用域，再订阅平台明暗。环境缺失不能默认为亮色。 |
 | `static ThemeModeData? maybeOf(BuildContext context)` | 读取并订阅最近作用域补齐后的配置，没有作用域时返回 null。 |
 | `static ThemeModeData? switchingOf(BuildContext context)` | 最近作用域在当前帧切换明暗时返回其配置，否则返回 null；不登记依赖。 供未订阅明暗、但在切换帧内重建的组件沿用同一组过渡参数。首次挂载与只修改过渡参数都不算切换。 |
 | `Widget build(BuildContext context)` | 由 Flutter 构建作用域及其子树。 |
