@@ -312,10 +312,7 @@ class _TaskState extends State<TasksApp> {
                 children: [
                   if (bar) ...[
                     if (!short || box.maxHeight >= 148 + scaler.scale(51))
-                      SizedBox(
-                        height: math.max(22, scaler.scale(13) * 1.3 + 4),
-                        child: WinMenuBar(globalShortcuts: active, compact: true, items: _menus()),
-                      ),
+                      WinMenuBar(globalShortcuts: active, items: _menus()),
                     WinTabs<TaskPage>(
                       value: page,
                       onChanged: _show,

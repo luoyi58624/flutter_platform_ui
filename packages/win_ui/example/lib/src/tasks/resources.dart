@@ -323,17 +323,14 @@ class _ResourcesState extends State<ResourcesApp> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (box.maxHeight > 122)
-                  SizedBox(
-                    height: math.max(20, font * 1.3 + 4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: WinMenuBar(globalShortcuts: window.active, compact: true, items: _menus(narrow)),
-                        ),
-                        if (rate == .paused && box.maxWidth > 400)
-                          const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Text('已停止监视')),
-                      ],
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: WinMenuBar(globalShortcuts: window.active, items: _menus(narrow)),
+                      ),
+                      if (rate == .paused && box.maxWidth > 400)
+                        const Padding(padding: .symmetric(horizontal: 6), child: Text('已停止监视')),
+                    ],
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(5, 3, 5, 0),

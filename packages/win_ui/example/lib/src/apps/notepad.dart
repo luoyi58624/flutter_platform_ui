@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -250,7 +249,6 @@ class _PadState extends State<NotepadApp> {
   Widget build(BuildContext context) {
     DesktopSession.of(context);
     final active = WinWindow.of(context).active;
-    final scale = MediaQuery.textScalerOf(context);
     final height = MediaQuery.sizeOf(context).height;
     final message = preview
         ? '只读 · ${file!.type}'
@@ -272,12 +270,9 @@ class _PadState extends State<NotepadApp> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (height >= 90)
-              SizedBox(
-                height: math.max(20, scale.scale(12) * 1.3 + 4),
-                child: ValueListenableBuilder(
-                  valueListenable: menu,
-                  builder: (context, _, _) => WinMenuBar(compact: true, globalShortcuts: active, items: _menus()),
-                ),
+              ValueListenableBuilder(
+                valueListenable: menu,
+                builder: (context, _, _) => WinMenuBar(globalShortcuts: active, items: _menus()),
               ),
             Expanded(
               child: WinTextEditor(
