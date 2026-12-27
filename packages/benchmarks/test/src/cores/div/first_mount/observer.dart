@@ -57,7 +57,7 @@ class _Observer {
   final int minCount;
   final StreamIterator<dynamic> events;
   int _seq = 0;
-  int _collections = 0;
+  int _collections = 0, _beforeGC = 0;
   late Map<String, (int, int)> _before;
 
   Future<void> listen() => _call('streamListen', {'streamId': 'GC'});
@@ -86,11 +86,14 @@ class _Observer {
       final old = rows[name] ?? (0, 0);
       rows[name] = (old.$1 + (member['instancesCurrent'] as int), old.$2 + (member['bytesCurrent'] as int));
     }
+    if (rows.isEmpty) throw StateError('VM 未返回类直方图');
     return rows;
   }
 
   Future<void> begin() async {
+    _collections = 0;
     _before = await _profile(gc: true);
+    _beforeGC = _collections;
     _collections = 0;
   }
 
@@ -111,6 +114,12 @@ class _Observer {
       }
       if (delta[0].abs() >= minCount || delta[2].abs() >= minCount) classes[key] = delta;
     }
-    return {'gc': interrupted, 'afterGC': _collections - interrupted, 'total': total, 'classes': classes};
+    return {
+      'beforeGC': _beforeGC,
+      'gc': interrupted,
+      'afterGC': _collections - interrupted,
+      'total': total,
+      'classes': classes,
+    };
   }
 }

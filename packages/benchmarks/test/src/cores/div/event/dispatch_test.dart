@@ -1,57 +1,41 @@
 import 'dart:io';
 
-import 'package:core_widgets/cores.dart' show Div, EventEngin;
-import 'package:core_widgets/event.dart';
+import 'package:core_widgets/cores.dart' show EventEngin;
 import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' as native show GestureDetector, Listener, MouseRegion;
 import 'package:flutter_test/flutter_test.dart';
 
-part 'targets.dart';
-part 'trace.dart';
+import 'workload.dart';
 
-/// 单击类按一次完整交互计时；连续类另测起手后的稳定输入。
-enum _Case {
-  tap,
-  tapPhases,
-  mouseTap,
-  secondary,
-  doubleTap,
-  longPress,
-  cancel,
-  raw,
-  raw10,
-  horizontal,
-  vertical,
-  tapDrag,
-  pan,
-  pinch,
-  panZoom,
-  hover,
-  wheel;
+/// both 用于同进程速测；正式对照分别启动 flutter 和 engine，各自安装独立的 binding。
+enum _Mode { both, flutter, engine }
 
-  bool get continuous => index >= raw.index;
-  bool get rawPointer => this == raw || this == raw10;
-  int get depth => this == raw10 ? 10 : 1;
-}
+/// 默认测 Listener 的直接输入成本；识别器与完整手势单独测，不混算倍率。
+enum _Baseline { listener, gesture }
 
-typedef _Sample = ({double full, double down, double update, double up});
+typedef _Sample = ({double full, double sync, double down, double update, double up});
 
 class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
 
 void main() {
-  _Binding();
+  final mode = _Mode.values.byName(Platform.environment['EVENT_MODE'] ?? 'both');
+  if (mode == .flutter) {
+    AutomatedTestWidgetsFlutterBinding();
+  } else {
+    _Binding();
+  }
   testWidgets('官方与 Div：相同输入经过 binding、真实命中、路由和回调', (tester) async {
-    final bench = _Benchmark(tester);
+    final baseline = _Baseline.values.byName(Platform.environment['EVENT_BASELINE'] ?? 'listener');
+    final bench = _Benchmark(tester, mode, baseline);
     final filter = Platform.environment['EVENT_CASES']?.split(',');
-    final cases = filter?.map(_Case.values.byName).toList() ?? _Case.values;
+    final cases = filter?.map(EventScene.values.byName).toList() ?? EventScene.values;
     // 首个用例会触发通用命中、手势路由和计时器的 JIT 编译。先把全组路径都跑热。
     for (final scene in cases) {
       await bench.compare(scene, prime: true);
     }
     // ignore: avoid_print
-    print('EVENT us/op p50,p95 | Flutter | Div | Div/Flutter(p50) | batches=${bench.batches} warmup=${bench.warmup}');
+    print(
+      'EVENT us/op p50,p95 | Flutter | Div | Div/Flutter(p50) | batches=${bench.batches} warmup=${bench.warmup} mode=${mode.name} baseline=${baseline.name}',
+    );
     for (final scene in cases) {
       await bench.compare(scene);
     }
@@ -59,34 +43,41 @@ void main() {
 }
 
 class _Benchmark {
-  _Benchmark(this.tester);
+  _Benchmark(this.tester, this.mode, this.baseline);
+
+  final _Baseline baseline;
 
   final WidgetTester tester;
+  final _Mode mode;
   final int batches = int.parse(Platform.environment['EVENT_BATCHES'] ?? '9');
   final int warmup = int.parse(Platform.environment['EVENT_WARMUP'] ?? '4');
   int pointer = 100;
   int epoch = 0;
 
-  Future<void> compare(_Case scene, {bool prime = false}) async {
+  Future<void> compare(EventScene scene, {bool prime = false}) async {
     if (batches < 3 || warmup < 1) throw ArgumentError('EVENT_BATCHES 至少为 3，EVENT_WARMUP 至少为 1');
+    final listener = baseline == .listener;
     final samples = <bool, List<_Sample>>{false: [], true: []};
     final repeats = scene.continuous ? 2 : 8;
     // 每批重新挂载，交替 AB / BA。挂树、预建事件、断言、pump 与打印都不计时。
     final skip = prime ? 3 : warmup;
     for (var i = -skip; i < (prime ? 0 : batches); i++) {
-      for (final div in [i.isOdd, i.isEven]) {
-        final calls = _Calls();
-        Widget? target;
-        for (var level = 0; level < scene.depth; level++) {
-          target = div ? Div(event: calls.div(scene), child: target) : calls.flutter(scene, target);
+      final sides = switch (mode) {
+        .both => [i.isOdd, i.isEven],
+        .flutter => const [false],
+        .engine => const [true],
+      };
+      for (final div in sides) {
+        final calls = EventCalls();
+        await tester.pumpWidget(scene.target(calls, div: div, listener: listener));
+        expect(EventEngin.ownsView(tester.view.viewId), div, reason: '${scene.name} 输入域');
+        if (prime && i == -skip && (listener || scene.rawPointer || scene == .tap10)) {
+          scene.verifyPath(tester.hitTestOnBinding(EventTrace.point).path, div);
         }
-        if (div) target = EventEngin.root(child: target!);
-        // 一次 pump 直接换树；key 保证相邻两批碰巧同侧时也不会复用识别器。
-        await tester.pumpWidget(Directionality(key: UniqueKey(), textDirection: .ltr, child: target!));
         final watch = Stopwatch();
-        var startTicks = 0, updateTicks = 0, endTicks = 0;
+        var startTicks = 0, extraTicks = 0, updateTicks = 0, endTicks = 0;
         for (var j = 0; j < repeats; j++) {
-          final trace = _Trace(scene, pointer, epoch, calls);
+          final trace = EventTrace(scene, pointer, epoch, calls);
           pointer += 2;
           epoch += 1500;
           final binding = tester.binding;
@@ -102,10 +93,17 @@ class _Benchmark {
             // 虚拟时钟，保留识别器实际的 timer 调度，不睡眠也不强制绘制。
             await binding.delayed(trace.gap!);
           }
-          if (trace.afterGap != null) send(trace.afterGap!);
-          if (scene == _Case.doubleTap) {
+          // 同步统计只包围实际 send，不把测试时钟、计时器等待和微任务算成派发。
+          if (trace.afterGap != null) {
+            final at = watch.elapsedTicks;
+            send(trace.afterGap!);
+            extraTicks += watch.elapsedTicks - at;
+          }
+          if (scene == EventScene.doubleTap) {
             await binding.delayed(const Duration(milliseconds: 80));
+            final at = watch.elapsedTicks;
             send(trace.secondDown!);
+            extraTicks += watch.elapsedTicks - at;
             await binding.delayed(const Duration(milliseconds: 16));
           }
           final before = calls.updates;
@@ -126,21 +124,22 @@ class _Benchmark {
           await binding.delayed(Duration.zero);
           watch.stop();
           if (scene.continuous) {
-            expect(delivered, _Trace.moves * scene.depth, reason: '${scene.name} div=$div 稳态更新');
+            expect(delivered, EventTrace.moves * scene.listeners, reason: '${scene.name} div=$div 稳态更新');
           }
           final completed = (calls.taps, calls.special);
           if (trace.remove != null) send(trace.remove!);
           // 排空视觉保持和连击窗口，并检查没有迟到的单击。
           await binding.delayed(const Duration(milliseconds: 600));
           expect((calls.taps, calls.special), completed, reason: '${scene.name} div=$div 延迟补发');
-          calls.verifyAndReset(scene, div);
+          calls.verifyAndReset(scene, div, listener ? trace : null);
         }
         if (i >= 0) {
           final us = 1e6 / watch.frequency / repeats;
           samples[div]!.add((
             full: watch.elapsedTicks * us,
+            sync: (startTicks + extraTicks + updateTicks + endTicks) * us,
             down: startTicks * us,
-            update: updateTicks * us / _Trace.moves,
+            update: updateTicks * us / EventTrace.moves,
             up: endTicks * us,
           ));
         }
@@ -153,19 +152,25 @@ class _Benchmark {
       final flutter = samples[false]!.map(get).toList()..sort();
       final div = samples[true]!.map(get).toList()..sort();
       double median(List<double> values) => (values[(batches - 1) ~/ 2] + values[batches ~/ 2]) / 2;
-      String stats(List<double> values) =>
-          '${median(values).toStringAsFixed(2)},${values[(batches * .95).ceil() - 1].toStringAsFixed(2)}';
-      final ratio = median(div) / median(flutter);
-      final comparison = scene == _Case.pinch && unit == 'full' ? 'n/a' : '${ratio.toStringAsFixed(2)}x';
+      String stats(List<double> values) => values.isEmpty
+          ? 'n/a'
+          : '${median(values).toStringAsFixed(2)},${values[(batches * .95).ceil() - 1].toStringAsFixed(2)}';
+      // 双指起止时机和已起拖的 Cancel 终态不同，只有同一段稳定 Move 可作倍率对照。
+      final comparable = listener || unit == 'update' || (!scene.twoFingers && !scene.dragCancel);
+      final comparison = mode == .both && comparable && median(flutter) > 0
+          ? '${(median(div) / median(flutter)).toStringAsFixed(2)}x'
+          : 'n/a';
       // ignore: avoid_print
       print('EVENT ${scene.name}.$unit | ${stats(flutter)} | ${stats(div)} | $comparison');
     }
 
     report('full', (s) => s.full);
-    if (scene.rawPointer || scene == .tap || scene == .cancel) {
+    if (listener) report('sync', (s) => s.sync);
+    if (scene.rawPointer || scene == .tap || scene == .cancel || listener && !scene.continuous) {
       report('down', (s) => s.down);
       report(scene == .cancel ? 'cancel' : 'up', (s) => s.up);
     }
+    if (scene.dragCancel) report('cancel', (s) => s.up);
     if (scene.continuous) report('update', (s) => s.update);
   }
 }
