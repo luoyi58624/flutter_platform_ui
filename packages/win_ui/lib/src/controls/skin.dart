@@ -34,6 +34,9 @@ class ControlSkin {
   final bool dark;
   final Color accent;
 
+  /// 经典 Win10 对话框使用原生细描边；设置、Aero 和高对比度各自保留独立绘制。
+  bool get classic => !fluent && !aero && !contrast;
+
   /// 经典对话框与现代设置页共用密度，控件在此基础上为大字号留出额外空间。
   double get controlHeight => fluent ? 32 : 24;
   double get controlFontSize => fluent ? 14 : 13;
@@ -64,6 +67,18 @@ class ControlSkin {
 
   /// 细线与键盘焦点在极浅或极暗的强调色下也要能从面板上辨认出来。
   late final Color stroke = _readableAccent(3);
+
+  /// 系统控件的蓝色热区略亮于应用强调色。自定义强调色仍跟随局部预设。
+  bool get _systemBlue => !dark && accent == const Color(0xff0078d4);
+  late final Color hotEdge = _systemBlue ? const .new(0xff0078d7) : stroke;
+  late final Color downEdge = _systemBlue ? const .new(0xff005499) : Color.lerp(stroke, ink, .28)!;
+  late final Color hotFill = _systemBlue ? const .new(0xffe5f1fb) : Color.lerp(paper, stroke, .11)!;
+  late final Color downFill = _systemBlue ? const .new(0xffcce4f7) : Color.lerp(paper, stroke, .20)!;
+  late final Color controlInk = classic && !dark ? const .new(0xff000000) : ink;
+  late final Color disabledInk = classic && !dark ? const .new(0xff6d6d6d) : muted;
+
+  /// 仅用于外框，保证 125% 和 175% 缩放的单像素轮廓仍然锐利。
+  static const nativeEdges = StyleOptions(pixelSnap: true, physicalPixels: true);
 
   Color _readableAccent(double minimum) {
     final background = paper.computeLuminance() + .05;
