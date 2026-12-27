@@ -11,7 +11,7 @@ Future<void> main() => runProfile(manual: SnapshotHost.batch);
 
 /// 宿主管理物理父子关系，不创建 DivElement 或事件入口。
 class SnapshotHost extends LeafRenderObjectWidget {
-  const SnapshotHost(this.style);
+  const SnapshotHost(this.style, {super.key});
 
   final ResolvedStyle style;
 
