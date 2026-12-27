@@ -77,7 +77,7 @@ class MenuStyle with _$MenuStyle {
   final Style? trailingStyle;
 
   /// 快捷键文字样式。留空时直接继承行文字色。设置样式但未指定颜色和透明度时，
-  /// 仅将深色文字的 alpha 调整为原值的 54%，浅色文字保持原色。
+  /// 先取行内的 `Tokens.menuShortcutColor`；未设置则仅将深色文字的 alpha 调整为原值的 54%。
   @ElFieldGenerator(useMerge: true)
   final Style? shortcutStyle;
 

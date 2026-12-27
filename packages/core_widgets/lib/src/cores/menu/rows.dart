@@ -81,8 +81,12 @@ class _MenuRows {
     // 在行内订阅级联文字色，让焦点、按压和子菜单选中态共用同一套判断。
     return Builder(
       builder: (context) {
-        final color = Div.of(context).textStyle.color;
-        final foreground = color != null && color.isDark ? color.withValues(alpha: color.a * .54) : color;
+        final row = Div.of(context);
+        var foreground = row.getVar<Color>(Tokens.menuShortcutColor);
+        if (foreground == null) {
+          final color = row.textStyle.color;
+          foreground = color != null && color.isDark ? color.withValues(alpha: color.a * .54) : color;
+        }
         return Div(
           style: shortcutStyle.copyWith(color: foreground),
           child: label,
@@ -132,6 +136,7 @@ class _MenuRows {
           Expanded(
             key: const ValueKey('menu-title'),
             child: _MenuCell(
+              column: hasShortcut ? .pairedTitle : .title,
               fixed:
                   insets +
                   (hasLeading ? leadingWidth + leadingGap : 0) +
@@ -144,8 +149,7 @@ class _MenuRows {
               key: const ValueKey('menu-shortcut'),
               offstage: !hasShortcut,
               child: _MenuCell(
-                enabled: hasShortcut,
-                shortcut: true,
+                column: hasShortcut ? .shortcut : .hiddenShortcut,
                 child: item.shortcut == null ? null : shortcutText(item.shortcut!.label),
               ),
             ),

@@ -133,6 +133,30 @@ void main() {
     expect(find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null), findsNothing);
   });
 
+  testWidgets('快捷键可随命令状态换色，显式槽位配色始终优先', (tester) async {
+    const hint = Color(0xff63636a);
+    const muted = Color(0xff999999);
+    const override = Color(0xff0054ac);
+    final key = find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label);
+    for (final disabled in [false, true]) {
+      for (final custom in [false, true]) {
+        await tester.pumpWidget(
+          host(
+            [MenuItem(title: '复制', shortcut: Shortcut.copy, disabled: disabled)],
+            style: MenuStyle(
+              itemStyle: const .new(
+                vars: {Tokens.menuShortcutColor: hint},
+                onDisabled: .new(vars: {Tokens.menuShortcutColor: muted}),
+              ),
+              shortcutStyle: .new(fontSize: 12, color: custom ? override : null),
+            ),
+          ),
+        );
+        expect(tester.widget<Div>(key).style!.color, custom ? override : (disabled ? muted : hint));
+      }
+    }
+  });
+
   testWidgets('行外观构建器读取面板内部的配色，而不是页面外部的变量', (tester) async {
     await tester.pumpWidget(
       ElTestApp(

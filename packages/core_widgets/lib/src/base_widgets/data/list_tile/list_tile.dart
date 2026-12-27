@@ -40,6 +40,9 @@ class const ListTile({
   /// 点击、键盘或读屏激活整行时调用。行内按钮、开关等控件独立响应。
   final EventHandler<TapEventDetails>? onTap,
 }) extends StatelessWidget {
+  /// 品牌传入的组件本身就是槽位，不必再包空盒。带键的内容保留独立父级，允许不同槽位复用同名键。
+  static Widget _slot(Object value) => value is Widget && value.key == null ? value : Div(child: value);
+
   @override
   Widget build(BuildContext context) {
     final group = ListGroup.maybeOf(context);
@@ -50,21 +53,18 @@ class const ListTile({
         if (width != null)
           SizedBox(
             width: width,
-            child: Center(heightFactor: 1, child: leading == null ? null : Div(child: leading)),
+            child: Center(heightFactor: 1, child: leading == null ? null : _slot(leading!)),
           )
         else if (leading != null)
-          Div(child: leading),
+          _slot(leading!),
         Expanded(
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .start,
-            children: [
-              Div(child: title),
-              if (subtitle != null) Div(child: subtitle),
-            ],
+            children: [_slot(title), if (subtitle != null) _slot(subtitle!)],
           ),
         ),
-        if (trailing != null) Div(child: trailing),
+        if (trailing != null) _slot(trailing!),
       ],
     );
     final interactive = onTap != null;
