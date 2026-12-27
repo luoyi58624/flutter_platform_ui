@@ -5,6 +5,25 @@ import 'package:win_ui/win_ui.dart';
 import '../support/stage.dart';
 
 void main() {
+  testWidgets('属性行不沿用桌面宿主的白字，亮暗模式下标签和标量值使用同一套前景色', (t) async {
+    for (final dark in [false, true]) {
+      await t.pumpWidget(
+        WinStage.build(
+          DefaultTextStyle(
+            style: .new(color: .new(dark ? 0xff000000 : 0xffffffff)),
+            child: const WinPropertyRow('计划名称', '工作文档'),
+          ),
+          dark: dark,
+        ),
+      );
+      final paragraphs = find.descendant(of: find.byType(WinPropertyRow), matching: find.byType(RichText));
+      expect(paragraphs, findsNWidgets(2));
+      for (final paragraph in t.widgetList<RichText>(paragraphs)) {
+        expect(paragraph.text.style?.color, Color(dark ? 0xfff5f5f5 : 0xff000000));
+      }
+    }
+  });
+
   testWidgets('分组框标题顺应方向，属性行共享标签列，编辑器能独立交互', (t) async {
     var taps = 0;
     for (final rtl in [false, true]) {
