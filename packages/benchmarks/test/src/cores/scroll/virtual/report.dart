@@ -7,9 +7,11 @@ typedef _Row = Map<String, dynamic>;
 /// 离线汇总。传入 record.ps1 的输出目录可另存 gzip；只传 gzip 可重算同一份表。
 void main(List<String> arguments) {
   final split = arguments.contains('--direction');
-  final args = arguments.where((a) => a != '--direction').toList();
+  final whole = arguments.contains('--whole');
+  if (whole && split) throw ArgumentError('整趟统计与拆分方向不能同时使用');
+  final args = arguments.where((a) => a != '--direction' && a != '--whole').toList();
   if (args.isEmpty || args.length > 2) {
-    throw ArgumentError('report.dart <directory|archive.gz> [archive.gz] [--direction]');
+    throw ArgumentError('report.dart <directory|archive.gz> [archive.gz] [--direction|--whole]');
   }
   final files = Directory(args.first);
   final lines = files.existsSync()
@@ -104,19 +106,21 @@ void main(List<String> arguments) {
   stderr.writeln('$environment 进程=${runs.length} 滑动帧=${128 * runs.length} 额外帧号=$gaps');
   stdout.writeln(
     'scene,n,dy,frames,ui50,ui95,ui95min,ui95max,worst,raster50,raster95,dispatch50,dispatch95,'
-    'layout50,layout95,paint50,paint95,builds,layouts,mounts,liveMax,types,slots',
+    'layout50,layout95,paint50,paint95,builds,layouts,mounts,liveMax,types,slots,uiMean,layoutMean,rasterMean',
   );
   for (final scene in scenes) {
     for (final n in sizes) {
       for (final speed
-          in forward
+          in whole
+              ? [0]
+              : forward
               ? [split ? -48 : 48]
               : split
               ? [-12, 12, -48, 48]
               : [12, 48]) {
         final batches = [
           for (var i = 0; i < 6; i++)
-            runs[(scene, n, i)]!.where((f) => (split ? f['dy'] : f['dy'].abs()) == speed).toList(),
+            runs[(scene, n, i)]!.where((f) => whole || (split ? f['dy'] : f['dy'].abs()) == speed).toList(),
         ];
         // 不拼接六轮后再取尾分位：每轮先独立做 nearest-rank，再对六个结果取中位数。
         List<int> rounds(int Function(List<_Row>) metric) => batches.map(metric).toList()..sort();
@@ -131,7 +135,7 @@ void main(List<String> arguments) {
           [
             scene,
             n,
-            speed,
+            whole ? 'all' : speed,
             batches.first.length * 6,
             median(quantile('ui', 50)),
             median(p95),
@@ -148,6 +152,8 @@ void main(List<String> arguments) {
             batches.expand((b) => b).map((f) => f['live'] as int).reduce(max),
             total('types'),
             total('slots'),
+            // 含跳过布局的帧，六轮各自按实际帧数求均值后再取中位数。
+            for (final key in ['ui', 'layout', 'raster']) (total(key) / batches.first.length).toStringAsFixed(2),
           ].join(','),
         );
       }
