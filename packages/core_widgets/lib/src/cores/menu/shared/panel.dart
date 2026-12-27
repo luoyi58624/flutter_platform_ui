@@ -140,6 +140,7 @@ abstract class _MenuInteraction {
   }) {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
+    final check = item.showsCheck(widget.style);
     final expanded = open?.index == index;
     void activate({FocusReason? enter = FocusReason.programmatic}) {
       if (item.disabled || !menu.mounted || Popup.maybeOf(context)?.isOpen == false) return;
@@ -164,10 +165,11 @@ abstract class _MenuInteraction {
         semantics: Semantics(
           container: true,
           mergeDescendants: true,
-          role: SemanticsRole.menuItem,
+          role: check ? .menuItemCheckbox : .menuItem,
           enabled: !item.disabled,
           expanded: branch ? expanded : null,
-          selected: item.selected ? true : null,
+          checked: check ? item.selected : null,
+          selected: !check && item.selected ? true : null,
           onTap: item.disabled ? null : activate,
         ),
         event: item.disabled ? null : rowEvent(index, branch, activate),

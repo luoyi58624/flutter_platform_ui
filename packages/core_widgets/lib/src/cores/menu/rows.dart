@@ -14,11 +14,11 @@ class _MenuRows {
       showTrailing = _showSlot(
         items,
         style.trailingPolicy,
-        (item) => item.trailing != null || item.children.isNotEmpty,
+        (item) => item.trailing != null || item.children.isNotEmpty || item.showsCheck(style),
       ),
       showShortcut = _showSlot(items, style.shortcutPolicy, (item) => item.shortcut != null),
       leadingWidth = _slotWidth(style.leadingStyle),
-      trailingWidth = _slotWidth(style.trailingStyle),
+      trailingWidth = _trailingWidth(style, items),
       trailingGap = style.trailingGap ?? 0,
       _submenuStyle = Style(iconSize: mobile ? 14 : 11).merge(style.trailingStyle),
       leadingGap = style.leadingGap ?? 0,
@@ -65,6 +65,16 @@ class _MenuRows {
 
   static double _slotWidth(Style? style) => Style.resolveLength(style?.width, double.infinity) ?? style?.iconSize ?? 16;
 
+  /// 统一列宽时只测一次标记；逐行排布时，普通箭头不为其他行的勾选框让位。
+  static double _trailingWidth(MenuStyle style, List<MenuItem> items) {
+    final width = _slotWidth(style.trailingStyle);
+    final mark = style.checkIndicator;
+    if (mark == null || style.trailingPolicy == .hidden) return width;
+    assert(mark.width.isFinite && mark.width >= 0, '菜单勾选槽位需要有限、非负的宽度');
+    if (style.trailingPolicy == .none || width >= mark.width) return width;
+    return items.any((item) => item.showsCheck(style)) ? mark.width : width;
+  }
+
   Widget _slot(Object? icon, Style? style, double width) => Div(
     style: Style(width: width),
     child: icon == null
@@ -96,7 +106,15 @@ class _MenuRows {
   }
 
   /// 只有内置箭头使用默认尺寸，业务提供的后缀和子菜单图标仍按原样式排版。
-  Widget _trailing(BuildContext context, MenuItem item) {
+  Widget _trailing(BuildContext context, MenuItem item, MenuCheckIndicator? mark, double width) {
+    if (mark != null) {
+      return SizedBox(
+        width: width,
+        child: ExcludeSemantics(
+          child: Center(heightFactor: 1, child: mark.build(context, item.selected, item.disabled)),
+        ),
+      );
+    }
     if (item.trailing != null || item.children.isEmpty) return _slot(item.trailing, style.trailingStyle, trailingWidth);
     final icon = style.submenuIcon ?? (Directionality.of(context) == .rtl ? '‹' : '›');
     return _slot(icon, _submenuStyle, trailingWidth);
@@ -111,6 +129,8 @@ class _MenuRows {
       final hasLeading = back != null || normalLeading;
       final hasTrailing = back == null && normalTrailing;
       final hasShortcut = back == null && normalShortcut;
+      final mark = normalTrailing && item.showsCheck(style) ? style.checkIndicator : null;
+      final endWidth = mark != null && style.trailingPolicy == .none ? mark.width : trailingWidth;
       final insets = (rowStyle.padding?.horizontal ?? 0) + (rowStyle.margin?.horizontal ?? 0);
       return Row(
         children: [
@@ -137,10 +157,7 @@ class _MenuRows {
             key: const ValueKey('menu-title'),
             child: _MenuCell(
               column: hasShortcut ? .pairedTitle : .title,
-              fixed:
-                  insets +
-                  (hasLeading ? leadingWidth + leadingGap : 0) +
-                  (hasTrailing ? trailingWidth + trailingGap : 0),
+              fixed: insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? endWidth + trailingGap : 0),
               child: Text(item.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
             ),
           ),
@@ -161,7 +178,7 @@ class _MenuRows {
                 mainAxisSize: .min,
                 children: [
                   Div(style: Style(width: trailingGap)),
-                  _trailing(context, item),
+                  _trailing(context, item, mark, endWidth),
                 ],
               ),
             ),

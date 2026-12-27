@@ -13,7 +13,7 @@ class MenuItem {
     this.shortcut,
     this.trailing,
     this.disabled = false,
-    this.selected = false,
+    this._selected,
     this.style,
     this.autofocus = false,
     this.onPressed,
@@ -31,7 +31,7 @@ class MenuItem {
       shortcut = null,
       trailing = null,
       disabled = false,
-      selected = false,
+      _selected = null,
       autofocus = false,
       onPressed = null,
       submenuStyle = null,
@@ -45,7 +45,7 @@ class MenuItem {
       shortcut = null,
       trailing = null,
       disabled = false,
-      selected = false,
+      _selected = null,
       autofocus = false,
       onPressed = null,
       submenuStyle = null,
@@ -77,8 +77,18 @@ class MenuItem {
   /// 禁用菜单
   final bool disabled;
 
-  /// 业务选中状态，与子菜单是否展开相互独立。
-  final bool selected;
+  /// 业务选中状态，与子菜单是否展开相互独立。省略时为 false，且不占勾选位置。
+  bool get selected => _selected ?? false;
+  final bool? _selected;
+
+  /// 仅显式传布尔值的叶子行参与勾选；保留已有前缀标记和自定义后缀的优先级。
+  bool showsCheck(MenuStyle style) =>
+      _selected != null &&
+      style.checkIndicator != null &&
+      style.selectedIcon == null &&
+      style.trailingPolicy != .hidden &&
+      trailing == null &&
+      children.isEmpty;
 
   /// 本行、分组标题或分隔线的实例样式，最后覆盖菜单共享样式。
   final Style? style;
