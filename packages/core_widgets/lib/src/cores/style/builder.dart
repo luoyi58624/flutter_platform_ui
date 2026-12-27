@@ -80,10 +80,7 @@ class ResolvedStyleBuilder {
 
   /// 产出不可变快照。
   ResolvedStyle build() {
-    assert(() {
-      BenchmarkProbe.builderBuildCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.builderBuildCount > 0);
     return ResolvedStyle(
       textStyle: _textBuffer?.build() ?? _textStyle,
       local: local,

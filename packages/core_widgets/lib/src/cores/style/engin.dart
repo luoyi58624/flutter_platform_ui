@@ -217,16 +217,17 @@ final class StyleEngin {
 
     final plain = style == null || StyleVariants.isPlain(style);
     final selection = plain ? null : StyleVariants.selectionOf(style, state);
-    final builder = ResolvedStyleBuilder.fromParent(
-      parent,
-      local: ResolvedStyle.localValues(
-        options: style?.options,
-        textOptions: style?.textOptions,
-        userSelect: style?.userSelect,
-        selectionColor: selection?.color,
-        selectionBackgroundColor: selection?.bgColor,
-      ),
+    final local = ResolvedStyle.localValues(
+      options: style?.options,
+      textOptions: style?.textOptions,
+      userSelect: style?.userSelect,
+      selectionColor: selection?.color,
+      selectionBackgroundColor: selection?.bgColor,
     );
+    // 空声明也要完成首次提交，但不需要为每个节点构建一份默认快照。
+    final cacheable = defaults && plain && style != null && style.vars == null;
+    if (cacheable && local == null && spec!.declarations.isEmpty) return spec._defaults = .initial;
+    final builder = ResolvedStyleBuilder.fromParent(parent, local: local);
     if (style != null) {
       spec!._apply(style, builder);
       if (!plain) {
@@ -237,7 +238,7 @@ final class StyleEngin {
     }
     if (previousVars != null) builder.stabilizeVars(previousVars);
     final value = builder.build();
-    if (defaults && plain && style != null && style.vars == null) spec!._defaults = value;
+    if (cacheable) spec!._defaults = value;
     return value;
   }
 

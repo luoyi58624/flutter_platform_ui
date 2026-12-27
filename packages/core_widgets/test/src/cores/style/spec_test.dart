@@ -3,7 +3,7 @@ import 'package:core_widgets/src/cores/style/inherited_vars.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/painting.dart' show Color, TextAlign;
 import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -103,6 +103,28 @@ void main() {
       final result = StyleEngin.evaluate(style: rules, parent: null, state: bits);
       expect(result.box.width?.pxPart, expected, reason: 'bits=$bits');
     }
+  });
+
+  test('显式空样式和缺省样式共享初值，但继承与局部配置不会被当作空', () {
+    final results = List.generate(100, (_) => resolve(.new()));
+    expect(BenchmarkProbe.builderBuildCount, 0);
+    expect(results, everyElement(same(ResolvedStyle.initial)));
+    final empty = Style();
+    expect(resolve(empty), same(ResolvedStyle.initial));
+    expect(resolve(empty, parent: const .new(textAlign: .right)).textAlign, TextAlign.right);
+    expect(
+      resolve(
+        empty,
+        parent: const .new(box: .new(width: .pixels(48))),
+      ),
+      same(ResolvedStyle.initial),
+    );
+    expect(resolve(const .new(options: .new(pixelSnap: true))).options?.pixelSnap, isTrue);
+    expect(resolve(const .new(textOptions: .new())).textOptions, const TextOptions());
+    expect(resolve(const .new(userSelect: .none)).userSelect, UserSelect.none);
+    expect(resolve(const .new(onSelection: .new(color: ink))).selectionColor, ink);
+    expect(resolve(const .new(vars: {#x: 3})).inheritedVars.map, {#x: 3});
+    expect(resolve(null), same(ResolvedStyle.initial));
   });
 
   test('同一静态声明挂载 100 次，只构建一次。等值不同身份不全局驻留', () {

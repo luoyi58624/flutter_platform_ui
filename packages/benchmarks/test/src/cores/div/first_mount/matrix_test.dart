@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/style.dart' show ResolvedStyle;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,8 +105,14 @@ void main() {
         }
         expect(BenchmarkProbe.cascadeTickCount, useDiv ? n : 0);
         final builds = BenchmarkProbe.builderBuildCount;
-        if (!useDiv || scene == .empty) {
+        if (!useDiv || scene == .empty || scene == .emptyStyle) {
           expect(builds, 0);
+          if (useDiv) {
+            for (final element in elements) {
+              final box = element.findRenderObject()! as RenderDiv;
+              expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
+            }
+          }
         } else if (mode == 'shared') {
           expect(builds, lessThanOrEqualTo(1), reason: name);
         } else {

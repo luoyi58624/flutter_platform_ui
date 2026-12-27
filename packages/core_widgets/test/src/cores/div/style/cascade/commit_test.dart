@@ -1,5 +1,6 @@
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/src/cores/style/bit_mask.dart';
+import 'package:core_widgets/style.dart' show ResolvedStyle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +12,24 @@ void main() {
   const blue = Color(0xff0000ff);
   const frame = Duration(milliseconds: 16);
   tearDown(BenchmarkProbe.reset);
+
+  testWidgets('共享初始快照已经提交：空 → 定尺寸 → 空 → 定尺寸都能重新布局', (tester) async {
+    Widget tree(Style style) => Center(child: Div(style: style));
+    await tester.pumpWidget(tree(.new()));
+    final box = tester.renderObject<RenderDiv>(find.byType(Div));
+    expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
+    final initialLayouts = box.debugLayoutCount;
+    for (final width in [48.0, 72.0]) {
+      await tester.pumpWidget(tree(.new(width: width, height: 8, bgColor: green)));
+      expect(tester.renderObject<RenderDiv>(find.byType(Div)), same(box));
+      expect(box.size, Size(width, 8));
+      expect(box.committedResolvedStyle.box.bgColor, green);
+      await tester.pumpWidget(tree(.new()));
+      expect(box.size, Size.zero);
+      expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
+    }
+    expect(box.debugLayoutCount, initialLayouts + 4);
+  });
 
   testWidgets('撤销本层颜色后使用最新父快照；被遮挡期间不求值、不布局', (tester) async {
     Widget tree(Color parent, Color? local) => Directionality(
