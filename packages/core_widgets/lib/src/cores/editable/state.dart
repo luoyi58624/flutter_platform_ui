@@ -188,6 +188,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   @protected
   EditableSpanBuilder? get spanBuilder => widget.spanBuilder;
 
+  /// 多行富文本可按行内最大字号扩展这一逻辑行的行距。默认关闭，代码高亮不会改变行高。
+  /// 同一逻辑行折行后仍使用相同行距，保留光标、选区和垂直导航的等行距约定。
+  @protected
+  bool get growLineForSpans => false;
+
   /// 由子类按需提供的行内组件构建规则。
   @protected
   EditableInlineRules get inlineRules => widget.inlineRules ?? const {};
@@ -1103,6 +1108,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         _ => null,
       },
       spanBuilder: spanBuilder,
+      growLineForSpans: !_buffer.singleLine && growLineForSpans,
       inlineRules: _obscured ? const {} : inlineRules,
     );
   }
