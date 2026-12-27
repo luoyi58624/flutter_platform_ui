@@ -10,6 +10,7 @@ extension M2MenuTiles on StyleContext {
   Style get menuTileStyle => const Style(
     minHeight: 48,
     iconSize: 20,
+    fontWeight: .w500,
     vars: {#_tileIconSlot: Style(minWidth: 24, alignment: .center, heightFactor: 1)},
   ).merge(getVar<Style>(M2ListTile));
 }
@@ -59,7 +60,8 @@ class const M2ListTile({
     final grouped = inherited?.merge(group?.itemStyle) ?? group?.itemStyle;
     final overrides = grouped?.merge(style) ?? style;
     final local = overrides?.resolveEnvironment(context, selected: selected, disabled: disabled);
-    final slot = local?.vars?[#_tileIconSlot] as Style? ?? _slot;
+    final menuSlot = local?.vars?[#_tileIconSlot] as Style?;
+    final slot = menuSlot ?? _slot;
     final interactive = onTap != null && !disabled;
     final colors = M2RowInk(
       backdrop: theme.currentBgColor,
@@ -77,8 +79,11 @@ class const M2ListTile({
             // Row 总会占满可用宽度。明确尾注的百分比参照，避免宽松约束下错误地按外层页面限宽。
             width: metadata ? '100%' : null,
             minHeight: subtitle == null ? 56 : 72,
-            // 48 的独立操作热区能装入单行的 56 高度，不需要把按钮本身缩小。
-            padding: .symmetric(horizontal: _inset, vertical: subtitle == null && accessory ? 4 : 8),
+            // 菜单的单行热区与行尾按钮均为 48，不额外撑高；普通列表维持 56。
+            padding: .symmetric(
+              horizontal: _inset,
+              vertical: subtitle == null && accessory ? (menuSlot == null ? 4 : 0) : 8,
+            ),
             fontSize: 16,
             fontWeight: selected ? .w500 : .w400,
             lineHeight: 1.5,

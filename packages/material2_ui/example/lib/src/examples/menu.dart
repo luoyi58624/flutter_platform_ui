@@ -43,7 +43,6 @@ class _MenuExampleState extends State<MenuExample> {
         M2MenuItem(
           title: starred ? '取消收藏' : '收藏',
           leading: starred ? Icons.star : Icons.star_border,
-          selected: starred,
           onPressed: () => setState(() => starred ? _stars.remove(_current) : _stars.add(_current)),
         ),
         const M2MenuItem(title: '重命名', leading: Icons.edit_outlined, disabled: true),

@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(M2Menu), findsOneWidget);
     expect(find.byType(M2Card), findsNothing);
-    expect(tester.getSize(find.byType(Menu)).width, 224);
+    expect(tester.getSize(find.byType(Menu)).width, 196);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);

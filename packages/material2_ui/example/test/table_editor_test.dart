@@ -8,12 +8,43 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/evidence.dart';
 
 void main() {
+  Evidence.enableShadows();
   setUpAll(Evidence.loadFonts);
 
   final name = find.byType(M2Input);
   final count = find.byType(M2InputNumber);
   final save = find.byWidgetPredicate((w) => w is M2Button && w.child == '保存');
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
+
+  testWidgets('编辑成员操作栏：按钮 36 高居中，表单末项不再额外空一整行，热区下缘可取消', (tester) async {
+    final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('table')), const .new(1240, 920));
+    final edit = find.byWidgetPredicate((w) => w is M2IconButton && (w.tooltip?.startsWith('编辑') ?? false));
+    await tester.tap(edit.first);
+    await tester.pumpAndSettle();
+    final panel = tester.getRect(find.byType(M2Dialog));
+    final cancel = find.byWidgetPredicate((w) => w is M2Button && w.child == '取消');
+    final face = find.descendant(of: cancel, matching: find.byType(Div)).first;
+    final bounds = tester.getRect(face);
+    expect(bounds.height, 36);
+    expect(tester.getSize(cancel).height, 48);
+    expect(panel.bottom - bounds.bottom, 8);
+    expect(bounds.top - tester.getBottomRight(count).dy, 16);
+    expect(tester.getTopLeft(save).dx - bounds.right, 8);
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(bounds.center);
+    await tester.pumpAndSettle();
+    await mouse.down(bounds.center);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 350));
+    await Evidence.save(tester, key, 'm2-member-actions', region: panel.inflate(10), pixelRatio: 1.75);
+    await mouse.cancel();
+    await tester.pumpAndSettle();
+    expect(cancel, findsOneWidget);
+    await tester.tapAt(bounds.center + const .new(0, 23));
+    await tester.pumpAndSettle();
+    expect(find.byType(M2Dialog), findsNothing);
+  }, variant: TargetPlatformVariant.only(.windows));
 
   Future<GlobalKey> open(WidgetTester tester) async {
     final key = await Evidence.mount(

@@ -1,7 +1,9 @@
 import 'package:material2_ui/src/core.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
 import '../../commons/row_ink.dart';
+import '../../theme.dart';
 
 /// 菜单普通行、分组标题和分隔线的局部样式。
 @immutable
@@ -35,6 +37,9 @@ class M2MenuItem extends MenuItem {
     super.trailing,
     super.shortcut,
     super.disabled,
+
+    /// 省略为普通命令。显式传 true / false 在叶子行尾显示已选 / 未选框，
+    /// 整行共用一个操作。显式后缀和子菜单箭头优先。
     super.selected,
     super.autofocus,
     super.style,
@@ -91,10 +96,13 @@ class M2MenuItem extends MenuItem {
         local?.bgColor ??
         menu?.itemStyle?.resolveEnvironment(context).bgColor ??
         theme.itemStyle?.resolveEnvironment(context).bgColor;
-    final colors = !item.selected && fill == null && palette?.surface == surface && palette?.row.color == ink
+    final checked = item.selected && menu != null && item.showsCheck(menu);
+    final highlighted = item.selected && !checked;
+    final colors = !highlighted && fill == null && palette?.surface == surface && palette?.row.color == ink
         ? palette!.row
-        : M2MenuInk.command(surface, ink, fill: fill, accent: item.selected ? vars.primary : null);
-    return colors.merge(theme.itemStyle);
+        : M2MenuInk.command(surface, ink, fill: fill, accent: highlighted ? vars.primary : null);
+    // 选中由框内的勾表达，不让表示「子菜单已展开」的状态层把该行染色。
+    return (checked ? colors.copyWith(onSelected: null) : colors).merge(theme.itemStyle);
   }
 
   /// 在原行上附加波纹，不创建第二个激活动作或读屏边界。
@@ -105,6 +113,34 @@ typedef _MenuPalette = ({Color backdrop, Color surface, Style row});
 
 /// 将一层菜单中共用的完整普通行样式放在面板作用域内，局部换底或选中的行才重新计算。
 abstract final class M2MenuInk {
+  /// 旧版顶栏菜单的浅色正文为黑色 87%，白底上合成为 #212121。保留宿主指定的正文色。
+  static Color foreground(StyleContext theme) =>
+      !theme.isDark && theme.textColor == M2Theme.style.vars?[Tokens.textColor]
+      ? const .new(0xde000000)
+      : theme.textColor;
+
+  /// Roboto 自身不含中文，保留宿主的中文字体及 Web 离线字体回退。
+  static List<String>? fallback(StyleContext theme) {
+    final text = theme.textStyle;
+    final family = text.fontFamily;
+    if (family == null || family == 'Roboto') return text.fontFamilyFallback;
+    return [family, ...?text.fontFamilyFallback];
+  }
+
+  /// 48 宽槽位里的 24 图标实际画出 18 的方框；不创建第二个可点击、可聚焦控件。
+  static MenuCheckIndicator check({required bool compact}) =>
+      compact ? const (width: 24.0, build: _indicator) : const (width: 48.0, build: _indicator);
+
+  static Widget _indicator(BuildContext context, bool checked, bool disabled) {
+    final theme = Div.of(context);
+    final color = checked ? theme.secondary : theme.textColor.withValues(alpha: .54);
+    return Icon(
+      checked ? Icons.check_box : Icons.check_box_outline_blank,
+      size: 24,
+      color: disabled ? theme.currentColor : M2Contrast.readableInk(color, theme.currentBgColor, minimum: 3),
+    );
+  }
+
   /// 暗色菜单叠在同色卡片上时，单靠黑色投影看不出边界。只抬亮默认的不透明暗色卡面。
   /// 卡片自身已有海拔，额外的白色层随菜单海拔渐进，在默认 8 级时为 10%。
   static Color? elevatedSurface(StyleContext theme, {double elevation = 8}) {

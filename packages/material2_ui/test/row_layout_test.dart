@@ -157,12 +157,14 @@ void main() {
     }
   });
 
-  testWidgets('主色与卡面相同时仍有可见的选中层，菜单和列表使用同一选色规则', (t) async {
+  testWidgets('品牌色与卡面相同时，列表保留选中层，菜单以可读的行尾勾选框表达选中', (t) async {
     for (final surface in const [Color(0xffffffff), Color(0xff121212)]) {
       await t.pumpWidget(
         M2TestHost.build(
           Div(
-            style: .new(vars: {ThemeType.primary: surface, Tokens.currentBgColor: surface}),
+            style: .new(
+              vars: {ThemeType.primary: surface, ThemeType.secondary: surface, Tokens.currentBgColor: surface},
+            ),
             child: SizedBox(
               width: 320,
               child: Column(
@@ -184,11 +186,15 @@ void main() {
       final tile = t.widget<ListTile>(rows).style!;
       final menu = find.ancestor(
         of: slot('选中'),
-        matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.selected == true),
+        matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.checked == true),
       );
       final command = t.widget<Div>(menu).style!;
-      expect(command.bgColor, tile.bgColor);
-      expect(command.color, tile.color);
+      expect(command.bgColor, isNull);
+      expect(command.onSelected?.bgColor, isNull);
+      final mark = t.widget<Icon>(find.byWidgetPredicate((w) => w is Icon && w.child == Icons.check_box));
+      final border = Color.alphaBlend(mark.color!, surface).computeLuminance() + .05;
+      final panel = surface.computeLuminance() + .05;
+      expect(border > panel ? border / panel : panel / border, greaterThanOrEqualTo(3));
       for (final layer in [tile.bgColor!, tile.onHover!.bgColor!, tile.onFocusVisible!.bgColor!]) {
         final background = Color.alphaBlend(layer, surface);
         expect(background, isNot(surface));

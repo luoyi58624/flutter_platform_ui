@@ -201,7 +201,9 @@
 - 输入候选导航和确认交还平台，不再因方向键跳到「导出格式」并打开 PDF 菜单。示例支持方向键、高亮跟随、回车、软搜和自由输入。Chrome 验证 D → ↓ ↓ Enter 得 Android、Da → Escape → Enter 仍是 Da。订单运费 8 → 24 → 候选 26 → 重置 → Ctrl+Z，合计不再回到 ¥123，保持[¥105](../../../packages/material2_ui/example/screenshots/m2-order-reset-undo.png)。
 - 五处分析无诊断；core_widgets 3,572、material2_ui 435、material2_ui/example 102、win_ui 41、win_ui/example 26，共 **4,176** 项通过。两套独立 Windows Release 和画廊 Web Release 已重建。离线 Chrome 16 轮无站外请求和页面异常，含 3 轮抽屉定位校准，不算功能通过。已校验本机 `packages/material2_ui/example/build/m2-ui-acceptance-abd73d6.zip` 中 155 张图及日志。
 
-## 紧凑开关与示例代码（2b58d81）
+## 紧凑开关与示例代码（2b58d81，旧方案）
+
+下方 28×14 轨道、14 行程仅记录该版本。现版按 `el` 的 `8530886d` 恢复了 24×14 轨道、24 行程和圆形投影，见[开关实测](../../../packages/material2_ui/example/README.md#开关的外观与行程)。
 
 - [同倍率对照](../../../packages/material2_ui/example/screenshots/m2-switch-comparison.png)从左到右：Flutter M2、调整前、调整后。数字是总视觉宽度 / 圆心行程，不是点击区。圆点仍为 20，轨道从 38×14 缩至 28×14，行程 24 → 14，总宽 44 → 34。保留 48×48 独立热区与直径 44 的圆形反馈。Chrome 1.75 倍[悬停开启](../../../packages/material2_ui/example/screenshots/m2-switch-compact-hover.png)与[关闭](../../../packages/material2_ui/example/screenshots/m2-switch-compact-off.png)。短拖 6、7 不提交，8 切换；自定义宽 34/43 先复现行程为零，再验证 LTR/RTL、20 宽父容器与 48 宽热区。
 - [总览](../../../packages/material2_ui/example/screenshots/m2-code-overview.png)四张卡均可独立开合。32 个详情页分八组实际打开、复制、收起 34 段，对照剪贴板通道返回的全文；[同页两段](../../../packages/material2_ui/example/screenshots/m2-code-two-demos.png)分文件。另取 38 份展示源码作为独立库交给 Flutter 前端编译，零错误。源码是可嵌入组件，不含应用入口。Windows 和 Web Release 的 41 份源码资源均逐文件比对通过。

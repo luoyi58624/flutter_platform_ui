@@ -35,7 +35,7 @@ void main() {
       expect(node.rect.width, 268);
       await tester.tapAt(tester.getCenter(label('消息')));
       await tester.pumpAndSettle();
-      expect(tester.getCenter(thumb).dx, initial.dx + sign * 14);
+      expect(tester.getCenter(thumb).dx, initial.dx + sign * 24);
       await tester.tapAt(tester.getCenter(label('保持同步')));
       await tester.pumpAndSettle();
       expect(calls, [true, false]);
@@ -53,7 +53,7 @@ void main() {
       expect(calls, [true, false, true, false, true]);
       // 在指示器内短拖也应识别为拖动，不能等整行点击在抬起时补切换。
       calls.clear();
-      for (final distance in [7.0, 8.0]) {
+      for (final distance in [8.0, 12.0, 13.0]) {
         final start = tester.getCenter(thumb);
         final touch = await tester.startGesture(start);
         final delta = Offset(-sign * distance, 0);
@@ -63,7 +63,7 @@ void main() {
         expect(calls, isEmpty);
         await touch.up();
         await tester.pumpAndSettle();
-        expect(calls, distance == 7 ? <bool>[] : [false]);
+        expect(calls, distance <= 12 ? <bool>[] : [false]);
       }
       expect(tester.getCenter(thumb), initial);
     });

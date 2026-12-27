@@ -23,13 +23,20 @@ abstract final class Evidence {
     if (_dir != null) _binding ??= _CaptureBinding();
   }
 
-  static Future<void> loadFonts() async {
-    if (_dir == null) return;
-    final font = Platform.environment['UI_FONT']!;
-    final icons = Platform.environment['UI_ICONS']!;
-    for (final name in ['Microsoft YaHei', 'Roboto', 'Segoe UI', 'MaterialIcons']) {
-      final data = await File(name == 'MaterialIcons' ? icons : font).readAsBytes();
-      await (FontLoader(name)..addFont(Future.value(ByteData.sublistView(data)))).load();
+  static Future<void> loadFonts({bool measureRoboto = false}) async {
+    if (_dir == null && !measureRoboto) return;
+    // 拉丁文字直接使用画廊的两档 Roboto，不能把中文字体别名成 Roboto 后再做几何验收。
+    for (final entry in {
+      'Roboto': ['assets/roboto/Roboto-Regular.ttf', 'assets/roboto/Roboto-Medium.ttf'],
+      if (_dir != null) 'Microsoft YaHei': [Platform.environment['UI_FONT']!],
+      if (_dir != null) 'MaterialIcons': [Platform.environment['UI_ICONS']!],
+    }.entries) {
+      final loader = FontLoader(entry.key);
+      for (final file in entry.value) {
+        final data = await File(file).readAsBytes();
+        loader.addFont(Future.value(ByteData.sublistView(data)));
+      }
+      await loader.load();
     }
   }
 
@@ -47,14 +54,20 @@ abstract final class Evidence {
     return key;
   }
 
-  /// 指定局部区域时直接从渲染层以双倍像素取图，便于复核按钮边缘。
-  static Future<void> save(WidgetTester tester, GlobalKey key, String name, {Rect? region}) async {
+  /// 局部区域默认以双倍像素取图；可按实机或参照图倍率复核控件边缘。
+  static Future<void> save(
+    WidgetTester tester,
+    GlobalKey key,
+    String name, {
+    Rect? region,
+    double pixelRatio = 2,
+  }) async {
     if (_dir == null) return;
     final node = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     await tester.runAsync(() async {
       final image = region == null
           ? await node.toImage()
-          : await (node.debugLayer! as OffsetLayer).toImage(region, pixelRatio: 2);
+          : await (node.debugLayer! as OffsetLayer).toImage(region, pixelRatio: pixelRatio);
       try {
         final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
         await File('$_dir/$name.png').writeAsBytes(bytes.buffer.asUint8List());

@@ -8,6 +8,14 @@ import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
 import '../../theme.dart';
 
+/// 内置确认栏把上下各一部分留白用作点击区。自定义 footer 不受该布局约定影响。
+class DialogActionBar extends PreferredSize {
+  const DialogActionBar({super.key, required super.preferredSize, required super.child, required this.inset});
+
+  /// 热区之外还需保留的单侧留白。
+  final double inset;
+}
+
 /// 对话框的底色、正文色、圆角和海拔；非空字段覆盖祖先配置。
 @immutable
 class M2DialogThemeData {
@@ -204,6 +212,10 @@ class const M2Dialog({
           builder: (context, box) {
             // 自带 Scroll 的正文不能搬到标题滚动区。即使在横屏键盘上方，也给它保留一行完整的编辑空间。
             final fixed = title != null && (title is! String || child is Scroll);
+            final inset = switch (footer) {
+              DialogActionBar(:final inset) => inset,
+              _ => box.maxHeight < 176 ? 4.0 : 8.0,
+            };
             final base = footer == null ? 0.0 : 56.0;
             final shortTitle = fixed && box.maxHeight < field + titleLine + base;
             final minimum = shortTitle ? math.max(field, box.maxHeight - base) : field;
@@ -232,10 +244,10 @@ class const M2Dialog({
                   _bounded(
                     Padding(
                       // 一个操作区和两行输入框都放不下时，让出纵向空间，不缩小按钮。
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: box.maxHeight < 176 ? 4 : 8),
+                      padding: .symmetric(horizontal: 8, vertical: inset),
                       child: footer!,
                     ),
-                    math.min(height * .7, math.max(56, height - reserve)),
+                    math.min(height * .7, math.max(base, height - reserve)),
                     end: true,
                   ),
               ],

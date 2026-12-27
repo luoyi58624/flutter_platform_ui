@@ -1,6 +1,5 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show DialogActionCallback, DialogActions, DialogActionsState;
-import 'package:flutter/widgets.dart' show ConstrainedBox;
 
 import '../basic/button.dart';
 import 'dialog.dart';
@@ -94,13 +93,15 @@ class const M2DialogConfirm({
         // 月历、时钟等自管滚动的选择面板有自己的网格遍历顺序，不把其操作提前排到正文之前。
         final panel = title == null && child is Scroll;
         final compact = !panel && box.maxHeight < 176;
-        double rowHeight = 48;
+        final theme = M2ButtonThemeData.of(context, style?.vars);
+        // 原版 36 高按钮上下各留 8；其中各 6 给热区，剩余各 2 才是外边距。
+        // 键盘挤到只剩一行时，滚动视口还须容纳 3 像素的焦点轮廓。
+        final inset = compact ? 4.0 : 8 - (48 - theme.height!).clamp(0.0, 12.0) / 2;
+        var rowHeight = theme.height!.clamp(48.0, double.infinity);
         if (compact) {
-          final theme = M2ButtonThemeData.of(context, style?.vars);
           final size = MediaQuery.textScalerOf(context).scale(theme.fontSize!);
           final room = box.maxWidth - 24;
           bool wraps(Object? text) => text is String && text.length * size > room;
-          rowHeight = theme.height!.clamp(48.0, double.infinity);
           // 只提供视口下限提示；实际按钮仍按字号、文字和主题自然布局。
           if (wraps(cancelText) || wraps(confirmText)) rowHeight = (size * 2.5).clamp(rowHeight, double.infinity);
         }
@@ -108,6 +109,7 @@ class const M2DialogConfirm({
           alignment: .end,
           spacing: 8,
           runSpacing: 8,
+          crossAxisAlignment: .center,
           children: [
             if (cancelText != null)
               _action(
@@ -134,11 +136,10 @@ class const M2DialogConfirm({
           dismissible: dismissible,
           footer: confirmText == null && cancelText == null
               ? null
-              : panel
-              ? controls
-              : PreferredSize(
-                  preferredSize: Size.fromHeight(rowHeight),
-                  child: FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(), child: controls),
+              : DialogActionBar(
+                  preferredSize: .fromHeight(rowHeight),
+                  inset: inset,
+                  child: panel ? controls : FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(), child: controls),
                 ),
           child: child,
         );
@@ -146,37 +147,35 @@ class const M2DialogConfirm({
     ),
   );
 
-  /// 让操作区的 48 像素都可点击，不用外层留白冒充热区，也不压低主题指定的更大尺寸。
+  /// 让操作区的 48 像素都可点击，但不拉伸文字按钮的悬停背景和波纹。
   static Widget _action({
     required bool compact,
     required Object child,
     required ThemeType type,
     required bool loading,
     required VoidCallback? onPressed,
-  }) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 48),
-    child: Focus(
-      canRequestFocus: false,
-      includeSemantics: false,
-      onFocusChange: (focused) {
-        if (!focused) return;
-        final node = FocusManager.instance.primaryFocus;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          final target = node?.context;
-          if (target == null || !target.mounted || !node!.hasPrimaryFocus) return;
-          final render = target.findRenderObject();
-          if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
-        });
-      },
-      child: M2Button(
-        variant: .text,
-        style: compact ? const Style(padding: EdgeInsets.symmetric(horizontal: 4)) : null,
-        type: type,
-        loading: loading,
-        disabled: onPressed == null,
-        onTap: (_) => onPressed?.call(),
-        child: child,
-      ),
+  }) => Focus(
+    canRequestFocus: false,
+    includeSemantics: false,
+    onFocusChange: (focused) {
+      if (!focused) return;
+      final node = FocusManager.instance.primaryFocus;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = node?.context;
+        if (target == null || !target.mounted || !node!.hasPrimaryFocus) return;
+        final render = target.findRenderObject();
+        if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
+      });
+    },
+    child: M2Button(
+      variant: .text,
+      minTapHeight: 48,
+      style: compact ? const .new(padding: .symmetric(horizontal: 4)) : null,
+      type: type,
+      loading: loading,
+      disabled: onPressed == null,
+      onTap: (_) => onPressed?.call(),
+      child: child,
     ),
   );
 }

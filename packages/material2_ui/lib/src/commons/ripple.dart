@@ -7,12 +7,21 @@ import 'package:flutter/services.dart' show PhysicalKeyboardKey;
 
 const _rippleCurve = Cubic(0, 0, .2, 1);
 
+/// 同一种按压在已有悬停或焦点底色上，达到相同峰值所需的波纹强度。
+typedef M2WaveOpacity = ({double idle, double hover, double focus});
+
 /// 需要保护前景时，指定底层波纹的颜色。仅修改绘制层级，不替换内容或重启按压波纹。
 class M2RippleFace extends Positioned {
-  const M2RippleFace({super.key, this.waveColor, required super.child})
+  const M2RippleFace({super.key, this.waveColor, this.waveOpacity, this.minTapHeight, required super.child})
     : super.relative(zIndex: waveColor == null ? 0 : 1);
 
   final Color? waveColor;
+
+  /// 按下时只取一次，移出、松开及淡出期间不因当前状态变化而重启动画。
+  final M2WaveOpacity? waveOpacity;
+
+  /// 非空时，由同一个基础按钮接收完整操作，内层只负责绘制。
+  final double? minTapHeight;
 }
 
 /// 将热区收到的按压事件转发给独立视觉盒，不创建第二个点击或键盘动作。
@@ -176,8 +185,13 @@ class _RippleState extends State<_Ripple> {
   }
 
   _RippleWave _expand(Offset position, Offset target, double radius) {
-    final color = widget.followColor ? null : widget.color ?? Div.of(_surfaceKey.currentContext!).currentColor;
-    final wave = _RippleWave(position, target, radius, widget.opacity, color);
+    late final host = Div.of(_surfaceKey.currentContext!);
+    final color = widget.followColor ? null : widget.color ?? host.currentColor;
+    var opacity = widget.opacity;
+    if (widget.view.child case M2RippleFace(waveOpacity: final levels?)) {
+      opacity = host.hasFocusVisible ? levels.focus : (host.hasHover ? levels.hover : levels.idle);
+    }
+    final wave = _RippleWave(position, target, radius, opacity, color);
     setState(() => _waves.add(wave));
     // 短按也保留完整扩散；长按到期后继续保持，直到释放才淡出。
     wave.hold = Timer(const Duration(milliseconds: 250), () {
@@ -297,17 +311,47 @@ class _RippleState extends State<_Ripple> {
     );
     // 波纹只装饰内容和按压事件；按钮仍由基础 Button 布局并生成键盘和读屏动作。
     if (view is Button) {
+      final height = switch (view.child) {
+        M2RippleFace(:final minTapHeight) => minTapHeight,
+        _ => null,
+      };
       return Button(
         key: view.key,
-        style: widget.style,
+        style: height == null
+            ? widget.style
+            : .new(
+                minHeight: height,
+                cursor: widget.style.cursor,
+                userSelect: widget.style.userSelect,
+                onDisabled: .new(cursor: widget.style.onDisabled?.cursor),
+              ),
         event: event,
         disabled: view.disabled,
-        block: view.block,
+        // 分离热区时内层已有 block 的默认宽度，外层再次铺满会吃掉显式宽度以外的点击。
+        block: height == null && view.block,
         expanded: view.expanded,
         autofocus: view.autofocus,
         focusNode: view.focusNode,
         semanticLabel: view.semanticLabel,
-        child: content,
+        child: height == null
+            ? content
+            : Builder(
+                builder: (context) {
+                  final host = Div.of(context);
+                  final style = widget.style;
+                  // 交互只由外层 Button 接收。保留内层 onFocusVisible 会凭空多出一个 Tab 停靠点。
+                  return Div(
+                    disabled: view.disabled,
+                    style: style
+                        .copyWith(onHover: null, onFocus: null, onFocusVisible: null, onTap: null)
+                        .merge(host.hasHover ? style.onHover : null)
+                        .merge(host.hasFocus ? style.onFocus : null)
+                        .merge(host.hasFocusVisible ? style.onFocusVisible : null)
+                        .merge(host.hasTap ? style.onTap : null),
+                    child: content,
+                  );
+                },
+              ),
       );
     }
     if (view is Card) {

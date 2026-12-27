@@ -2,7 +2,7 @@
 
 应用只需依赖本包并导入 `package:material2_ui/material2_ui.dart` 和用到的 Flutter SDK 类型。安装 `M2Components` 后直接使用 **M2Button、M2Input**；不需要导入基础组件，也不用在预设里注册控件构造器。
 
-[32 个交互示例与截图](example/README.md) · [只用公开入口的实测](test/public_api_test.dart) · [基础层职责与迁移对照](../../docs/plans/ui-packages/material2-base-audit.md)
+[33 个交互示例与截图](example/README.md) · [只用公开入口的实测](test/public_api_test.dart) · [基础层职责与迁移对照](../../docs/plans/ui-packages/material2-base-audit.md)
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -44,9 +44,28 @@ void main() {
 - 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `M2IconButton` 或 `M2Switch`，不会再次激活整行；整行控制同一个开关用 `M2Switch.tile`。
 - `M2Tree` 默认文本过长时，鼠标[停在文件名上](example/screenshots/m2-tree-preview-hover.png)或用键盘定位（[浅色](example/screenshots/m2-tree-preview-wide.png)、[暗色 RTL](example/screenshots/m2-tree-preview-end.png)），停留半秒即可查看全名。鼠标移出或树持焦时按 Escape 收起，点击相邻文件仍然有效。自定义内容不自动添加提示。
 - 命令：M2Menu 和 M2MenuBar 用 `items`；M2PopupMenu 和 M2ContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
-- [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 224，宽度仍受视口限制；可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。默认暗色面板随海拔提亮，显式设置的底色不会再叠加。自定义弹出菜单中的 `M2ListTile` 使用命令行的图标槽和 48 最小高度，副标题和大字仍能撑高。
+- [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 196，长标题、快捷键和大字可撑宽，最终受视口限制。可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。窄屏先隐藏快捷键提示，再收紧图标槽；组合键仍可用。默认暗色面板随海拔提亮，显式指定底色不再叠加。自定义菜单中的 `M2ListTile` 最小高度为 48，副标题和大字仍可撑高。
 - 浮层与反馈：M2Dropdown、M2FloatingToolbar、M2Dialog、M2Drawer、M2Tooltip、M2Toast、M2Message。完整名称以[公开入口](lib/material2_ui.dart)为准。
 - `M2DialogConfirm` 在[横屏键盘上方](example/screenshots/m2-dialog-compact-landscape.png)优先保留输入与按钮热区。两行操作放不下时，可以在操作区滚动，也可用 Tab 或 Shift+Tab [显露当前操作](example/screenshots/m2-dialog-scroll-confirm.png)。
+
+## 顶栏更多菜单
+
+放进 `M2AppBar.actions`。省略 `selected` 表示普通命令；传入布尔值则在行尾显示已选或未选框。勾选状态由调用方维护，点文字、点框和键盘确认都执行同一个回调，随后关闭菜单。已有业务后缀或子菜单箭头时不重复添加框。
+
+```dart
+M2MoreButton(
+  menus: [
+    for (final name in ['M2 UI', 'Material UI'])
+      M2MenuItem(
+        title: name,
+        selected: current == name,
+        onPressed: () => setState(() => current = name),
+      ),
+  ],
+)
+```
+
+见[可运行的两套按钮对照](example/lib/src/examples/more_button.dart)和[实际展开效果](example/screenshots/m2-more.png)。自定义面板仍用 `builder`，不要与 `menus` 同时传入。顶栏菜单默认使用卡片色，标题首选 Roboto Medium 并回退到宿主字体；组件库不向应用注册字体。
 
 ## 表单提交
 

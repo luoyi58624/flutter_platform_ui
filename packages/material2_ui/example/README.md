@@ -3,16 +3,26 @@
 本目录是独立的 `m2_example` 应用，不是另一个组件库。依赖 [material2_ui](../README.md) 的公开入口，不需要原独立仓库。执行 `flutter pub get` 后运行 `flutter run -d windows` 或 `flutter run -d chrome`。
 
 - [应用入口](lib/main.dart)：ComponentProvider、M2Components、局部配色、暗色和 RTL。
-- [组件索引](lib/src/catalog.dart)：32 个示例。宽屏显示侧栏，窄屏从顶栏的菜单按钮打开目录。按中文名、类型或目录 ID 搜索；按回车或软键盘搜索键只打开唯一命中或精确同名的示例，多个模糊结果不自动跳页。
+- [组件索引](lib/src/catalog.dart)：33 个示例。宽屏显示侧栏，窄屏从顶栏的菜单按钮打开目录。按中文名、类型或目录 ID 搜索；按回车或软键盘搜索键只打开唯一命中或精确同名的示例，多个模糊结果不自动跳页。
 - 总览中的输入框、保存、重置、通知开关、排序菜单都可以直接操作。点击卡片标题旁的箭头查看详细用法。
 
 ![桌面画廊](screenshots/m2-code-home.png)
 
 [窄屏总览](screenshots/m2-phone.png) · [深色模式](screenshots/m2-dark.png) · [弹出菜单](screenshots/m2-popup.png) · [RTL 菜单](screenshots/m2-menu-rtl.png) · [语义色按钮](screenshots/m2-button-wide.png)
 
+## 顶栏更多菜单
+
+在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行的勾选状态、顶栏标题和实际按钮实现一起切换，计数保留。只有对照示例需要直接依赖官方 `material_ui`；使用 `M2MoreButton` 本身只需 `material2_ui`。
+
+![浅色更多菜单](screenshots/m2-more.png)
+
+[暗色](screenshots/m2-more-dark.png) · [切换到 Material UI](screenshots/m2-more-switched.png) · [320 宽、RTL、1.5 倍字号](screenshots/m2-more-large-rtl.png) · [交互与几何测试](test/more_button_example_test.dart)
+
+390 宽预览的菜单右侧、上侧各留 4，面板 196 × 112，文字起边 16，勾选框中心距末端 40。画廊随附 Flutter SDK 的 Roboto Regular、Medium 和 [Apache 2.0 许可](assets/roboto/LICENSE.txt)，不把系统中文字体替换成 Roboto。画廊外的应用可自行提供字体。
+
 ## 查看与复制示例代码
 
-在每个演示下方点「查看代码」，或按 Tab 聚焦后用回车、空格展开。总览的四张卡片和 32 个详情页都能操作；[按钮和列表行](screenshots/m2-code-two-demos.png)各有两段演示，分别展开。可以[同时对照](screenshots/m2-code-overview.png)，收起不重置演示状态。源码默认折行；[窄屏](screenshots/m2-code-narrow.png)下可关闭换行横向阅读。[复制](screenshots/m2-code-copy.png)取整段代码，不只取当前可见的行。
+在每个演示下方点「查看代码」，或按 Tab 聚焦后用回车、空格展开。总览的四张卡片和 33 个详情页都能操作；[按钮](screenshots/m2-code-two-demos.png)、列表行和开关各有两段演示，分别展开。可以[同时对照](screenshots/m2-code-overview.png)，收起不重置演示状态。源码默认折行；[窄屏](screenshots/m2-code-narrow.png)下可关闭换行横向阅读。[复制](screenshots/m2-code-copy.png)取整段代码，不只取当前可见的行。
 
 每段都是一个 Dart 库，不是带 `main()` 的完整应用。放到已按[应用入口](lib/main.dart)注册 `ComponentProvider(components: const M2Components(), …)` 和本地化的工程中，使用对应的示例组件即可。复制时会把示例私有导入换成公开导入，并在末尾补齐用到的卡片或加载辅助组件。不同示例请分文件保存。
 
@@ -40,6 +50,20 @@ python tool/subset_gallery.py /path/to/NotoSansSC.ttf
 ![顶栏切换主题按钮，鼠标按住 280 毫秒](screenshots/m2-held.png)
 
 [顶栏实测](test/app_bar_ripple_test.dart)对比悬停、按住与松开三帧。普通布局断言只能测出直径 64，不能发现中间的 Stack 把圆切成了 48×48 的方块。波纹层只定位，裁剪交给宿主；在距圆心约 28 的八个方向取样，确认波纹已扩散，同时检查圆外四角和松开后的底色。另见[内嵌按钮与圆角宿主](../test/ripple_actions_test.dart)、[选择控件与开关](../test/ripple_controls_test.dart)。
+
+### 按钮、菜单与列表
+
+打开「表格 → 编辑成员」，[按住取消](screenshots/m2-member-actions.png)。默认文字按钮的背景和波纹高 36，热区与读屏区域高 48，背景下沿距面板底部 8。文字和描边按钮的波纹为 25%，鼠标悬停另有 4% 底色。[按钮像素](../test/button_press_test.dart) · [实际弹窗](test/table_editor_test.dart)
+
+列表行与菜单命令只绘制一圈波纹。列表合并旧版的 7% 按压底色与 10% 波纹，菜单合并 12% 与 25%；扣除已有的选中、悬停或焦点色。默认白色卡片上，手指按住和鼠标按住普通列表行都应得到 `#DBDBDB`，菜单命令为 `#A8A8A8`。见[明暗主题的像素回归](../test/menu_surface_test.dart)。
+
+### 开关的外观与行程
+
+「表单 → 开关」下方的[独立开关](lib/src/examples/switch_states.dart)依次是开、关、禁用。默认轨道 24 × 14，滑块直径 20，圆心移动 24，静止时可见总宽 34。热区 48 × 48；按住时的圆形反馈跟随滑块，切换耗时 250 毫秒。高对比度模式才默认加描边。
+
+![开、关、禁用](screenshots/switch-row-idle.png)
+
+[按住](screenshots/switch-row-pressed.png) · [切换中](screenshots/switch-row-moving.png) · [切换后](screenshots/switch-row-settled.png)
 
 ### 开关放进列表之后
 
@@ -108,15 +132,16 @@ foreach ($kind in 'table','tree','folders','paths') {
 
 在示例目录运行 `flutter test`。默认不写图片，不依赖系统字体。每个示例都在 1240×920 浅色和 360×844 深色 RTL、1.15 倍字号下挂载并卸载，检查构建、布局和延迟异常；总览另测抽屉、返回、主题、消息和菜单开闭。截图供人工复核，不是跨字体的逐像素 golden。
 
-导出真实渲染的截图时，设置一个现有的任务临时目录和本机字体路径（以下为 PowerShell，在仓库外自备字体，不把字体文件提交到仓库）：
+导出真实渲染的截图时，设置一个现有的任务临时目录和本机字体路径（以下为 PowerShell，只读取本机中文字体与 SDK 图标）：
 
 ```powershell
 $env:UI_CAPTURE_DIR = Read-Host '本次任务的截图目录'
 $env:UI_FONT = 'C:\Windows\Fonts\msyh.ttc'
 $flutterBin = Split-Path (Get-Command flutter).Source
 $env:UI_ICONS = Join-Path $flutterBin 'cache\artifacts\material_fonts\MaterialIcons-Regular.otf'
-$env:UI_CASES = '^(overview|menu|button)$'
+$env:UI_CASES = '^(overview|menu|more_button|button)$'
 flutter test --no-pub test/gallery_test.dart
+flutter test --no-pub test/more_button_example_test.dart
 
 # 超窄大字：320×760、深色 RTL、1.5 倍字号
 $env:UI_STRESS = '1'

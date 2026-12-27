@@ -21,11 +21,12 @@ class M2Button extends StatelessWidget {
     this.disabled = false,
     this.loading = false,
     this.block = false,
+    this.minTapHeight,
     this.autofocus = false,
     this.focusNode,
     this.semanticLabel,
     this.child,
-  });
+  }) : assert(minTapHeight == null || minTapHeight >= 0 && minTapHeight < double.infinity);
 
   /// 语义色，省略时根据当前容器的前景色和背景色配色。
   final ThemeType? type;
@@ -52,6 +53,10 @@ class M2Button extends StatelessWidget {
 
   /// 默认占满可用宽度并使用块级按钮高度。
   final bool block;
+
+  /// 扩大点击和读屏区域，不拉高背景与波纹。例如弹窗操作可取 48，保留 36 高的按钮外观。
+  /// 默认随按钮自身高度；不会压低更大的主题或多行文字。
+  final double? minTapHeight;
 
   /// 插入树时自动申请焦点。
   final bool autofocus;
@@ -90,6 +95,7 @@ class M2Button extends StatelessWidget {
       semanticLabel: semanticLabel,
       child: M2RippleFace(
         waveColor: busy?.wave ?? feedback,
+        minTapHeight: minTapHeight,
         child: Stack(
           alignment: Alignment.center,
           clipBehavior: Clip.none,
@@ -113,7 +119,7 @@ class M2Button extends StatelessWidget {
           ],
         ),
       ),
-    ).withRipple(opacity: feedback == null ? .25 : .08);
+    ).withRipple(clipBehavior: .antiAlias);
   }
 
   /// 加载中仍需识别进度。只调整圆环，不改变禁用文字、图标或普通按钮的热路径。
@@ -156,24 +162,30 @@ class M2Button extends StatelessWidget {
         style?.onFocus == null &&
         style?.onFocusVisible == null &&
         style?.onTap == null;
-    var tint = foreground;
+    var tint = protect ? brand : foreground;
     if (protect) {
-      // 悬停 4% 与按压 8% 合成后不超过 12%。先保留原品牌色，也给像素取整留出余量。
-      final held = Color.alphaBlend(foreground.withValues(alpha: .12), surface);
-      if (!M2Contrast.isReadable(
-        Color.alphaBlend(foreground, held).computeLuminance(),
-        held.computeLuminance(),
-        minimum: 4.6,
+      // 当主色与底色相同或几近透明时，叠再深也没有反馈。仅这种情况借用已校正的文字色。
+      if (foreground != brand &&
+          !M2Contrast.isReadable(Color.alphaBlend(brand, surface).computeLuminance(), luminance, minimum: 1.5)) {
+        tint = foreground;
+      }
+      // 旧版按压 25% 叠加悬停 4% 后为 28%。文字画在波纹之上，校正文字不应冲淡整片波纹。
+      final peak = Color.alphaBlend(tint.withValues(alpha: tint.a * .28), surface);
+      final peakLuminance = peak.computeLuminance();
+      if (lightSurface != M2Contrast.prefersBlack(peakLuminance)) {
+        tint = lightSurface ? vars.white : vars.black;
+      } else if (!M2Contrast.isReadable(
+        Color.alphaBlend(foreground, peak).computeLuminance(),
+        peakLuminance,
+        minimum: 4.55,
       )) {
-        // 调整前景会同时改变波纹，用最深或最浅的可能底色验算，不需要在动画里重复校正。
-        final peak = Color.alphaBlend(contrast.withValues(alpha: .12), surface);
-        final peakLuminance = peak.computeLuminance();
-        if (lightSurface != M2Contrast.prefersBlack(peakLuminance)) {
-          tint = lightSurface ? vars.white : vars.black;
-        } else {
-          foreground = M2Contrast.readableInk(brand, peak, luminance: peakLuminance, contrast: contrast, minimum: 4.6);
-          tint = foreground;
-        }
+        foreground = M2Contrast.readableInk(
+          Color.lerp(foreground, contrast, .04)!,
+          peak,
+          luminance: peakLuminance,
+          contrast: contrast,
+          minimum: 4.55,
+        );
       }
     }
     var hover = Color.alphaBlend(tint.withValues(alpha: tint.a * .04), background);
