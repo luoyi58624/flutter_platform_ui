@@ -16,6 +16,7 @@ import 'rebar.dart';
 import 'selection.dart';
 import 'spectrum.dart';
 import 'tiles.dart';
+import 'typography.dart';
 import 'values.dart';
 import 'wizard.dart';
 import 'workspace.dart';
@@ -309,6 +310,24 @@ class const ControlSample(
       SpectrumSample(),
       size: .new(596, 482),
       modern: true,
+    ),
+    .new(
+      'rich',
+      '写字板',
+      .edit,
+      '富文本格式、跨行选区与撤销',
+      ['WinRichEditBox', 'WinRichEditBoxState', 'WinTextFormat', 'WinTextRun', 'WinTextEffect'],
+      RichSample(),
+      size: .new(640, 464),
+    ),
+    .new(
+      'fonts',
+      '字体和字形',
+      .language,
+      '字体预览、颜色和字号',
+      ['WinFontDialog', 'WinSimpleComboBox'],
+      FontSample(),
+      size: .new(570, 422),
     ),
   ];
 }

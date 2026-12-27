@@ -414,6 +414,50 @@ void main() {
     expect(value(), initial);
   });
 
+  testWidgets('写字板在选区上切换格式、撤销和重做，取消字体框保留原样', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'rich');
+    await d.settle();
+    final field = t.state<WinRichEditBoxState>(find.byType(WinRichEditBox));
+    final original = field.runs;
+    await d.click(d.key('rich-select'));
+    await d.press(.keyI, ctrl: true);
+    expect(field.runs.every((e) => e.format.italic), isTrue);
+    expect(field.runs.last.end, field.text.length);
+    await d.click(d.key('rich-undo'));
+    expect(field.runs, original);
+    await d.click(d.key('rich-redo'));
+    expect(field.runs.every((e) => e.format.italic), isTrue);
+    await d.click(d.key('rich-clear'));
+    expect(field.runs, isEmpty);
+    await d.click(d.key('rich-font'));
+    expect(find.byType(WinDialog), findsOne);
+    await d.press(.escape);
+    expect(field.runs, isEmpty);
+    expect(field.focused, isTrue);
+    await d.click(find.byKey(const ValueKey(WinTextEffect.bold)));
+    expect(field.runs.single.format.bold, isTrue);
+  });
+
+  testWidgets('字体预览仅接收已确认的字号与效果，恢复默认值同步常开列表', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'fonts');
+    await d.settle();
+    await d.click(d.key('Segoe UI'));
+    expect(DeskLabels.text('Segoe UI   ·   18.0 磅'), findsOne);
+    await d.click(d.key('font-open'));
+    await d.save('sample-choose-font');
+    await d.press(.keyS, alt: true);
+    await d.type('15');
+    await d.press(.enter);
+    expect(DeskLabels.text('Segoe UI   ·   15.0 磅'), findsOne);
+    await d.click(d.key('font-default'));
+    expect(t.widget<WinSimpleComboBox>(find.byType(WinSimpleComboBox)).value, 'Microsoft YaHei UI');
+    expect(DeskLabels.text('Microsoft YaHei UI   ·   18.0 磅'), findsOne);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);
