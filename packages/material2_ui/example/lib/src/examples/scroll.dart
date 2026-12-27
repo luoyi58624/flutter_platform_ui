@@ -10,21 +10,22 @@ class ScrollExample extends StatefulWidget {
 }
 
 class _ScrollExampleState extends State<ScrollExample> {
-  int _selected = 0;
+  static const _latest = 20;
+  int _selected = _latest;
 
   @override
   Widget build(BuildContext context) => MyCard(
     title: '最近的文档',
+    inset: false,
     child: SizedBox(
       height: 5 * 56,
       child: Scroll(
         primary: false,
         children: [
-          for (var i = 0; i < 20; i++)
+          for (var i = _latest; i > 0; i--)
             M2ListTile(
-              leading: Icons.description,
-              title: '会议纪要 · 第 ${i + 1} 期',
-              trailing: _selected == i ? Icons.check : null,
+              leading: _selected == i ? Icons.check_circle : Icons.description_outlined,
+              title: '第 $i 次会议纪要',
               selected: _selected == i,
               onTap: (_) => setState(() => _selected = i),
             ),

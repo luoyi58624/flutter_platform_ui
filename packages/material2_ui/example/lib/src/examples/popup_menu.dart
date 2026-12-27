@@ -45,14 +45,13 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
     final favorite = _favorites.contains(file.title);
     return M2ListTile(
       key: ValueKey(file.title),
-      style: const Style(padding: .symmetric(horizontal: 4, vertical: 8)),
       leading: favorite ? Icon(Icons.star, color: Div.of(context).primary) : file.icon,
       title: file.title,
       subtitle: file.info,
       trailing: M2PopupMenu(
         placement: _placement,
         overlapTarget: _overlapTarget,
-        style: const MenuStyle(style: Style(minWidth: 160)),
+        style: const .new(style: .new(minWidth: 168)),
         menus: [
           M2MenuItem(
             title: favorite ? '取消收藏' : '收藏',
@@ -71,11 +70,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
             onPressed: () => setState(() => _files.insert(index == 0 ? 1 : index - 1, _files.removeAt(index))),
           ),
         ],
-        child: M2IconButton(
-          icon: Icons.more_vert,
-          tooltip: '${file.title}的操作',
-          style: const Style(width: 48, height: 48),
-        ),
+        child: M2IconButton(icon: Icons.more_vert, tooltip: '${file.title}的操作'),
       ),
     );
   }
@@ -83,35 +78,31 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
   @override
   Widget build(BuildContext context) => MyCard(
     title: '最近文件',
+    inset: false,
     child: Column(
       crossAxisAlignment: .stretch,
       children: [
         for (var i = 0; i < _files.length; i++) _file(context, i),
-        const M2Divider(size: 24),
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8),
-          child: Div(child: '菜单位置'),
+        const M2Divider(),
+        const Div(
+          style: .new(padding: .fromLTRB(16, 16, 16, 8), fontWeight: .w500),
+          child: '菜单位置',
         ),
-        M2Select<PopupPlacement>(
-          value: _placement,
-          options: _options,
-          onChanged: (value) {
-            if (value != null) setState(() => _placement = value);
-          },
-        ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Expanded(child: Div(child: _placement == .center ? '居中时始终覆盖' : '覆盖目标')),
-              M2Switch(
-                value: _placement == .center || _overlapTarget,
-                disabled: _placement == .center,
-                onChanged: (value) => setState(() => _overlapTarget = value),
-              ),
-            ],
+        Padding(
+          padding: const .symmetric(horizontal: 16),
+          child: M2Select<PopupPlacement>(
+            value: _placement,
+            options: _options,
+            onChanged: (value) {
+              if (value != null) setState(() => _placement = value);
+            },
           ),
+        ),
+        M2Switch.tile(
+          title: _placement == .center ? '居中时始终覆盖' : '覆盖目标',
+          value: _placement == .center || _overlapTarget,
+          disabled: _placement == .center,
+          onChanged: (value) => setState(() => _overlapTarget = value),
         ),
       ],
     ),

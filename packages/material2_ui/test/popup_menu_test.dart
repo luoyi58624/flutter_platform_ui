@@ -121,7 +121,8 @@ void main() {
             return Column(
               mainAxisSize: .min,
               children: [
-                for (final title in ['编辑', '分享']) M2ListTile(title: title, onTap: (_) => Popup.of(context).close()),
+                for (final title in ['编辑', '分享'])
+                  M2ListTile(leading: Icons.folder, title: title, onTap: (_) => Popup.of(context).close()),
               ],
             );
           },
@@ -134,7 +135,10 @@ void main() {
     expect(find.byType(M2Card), findsOneWidget);
     expect(tester.widget<M2Card>(find.byType(M2Card)).style!.boxShadow, M2Shadow.menu);
     for (final tile in find.byType(M2ListTile).evaluate()) {
-      expect(tester.getSize(find.byWidget(tile.widget)).height, 48);
+      final rect = tester.getRect(find.byWidget(tile.widget));
+      final label = find.byWidgetPredicate((w) => w is Div && w.child == (tile.widget as M2ListTile).title);
+      expect(rect.height, 48);
+      expect(tester.getRect(label).left - rect.left, 56);
     }
     final original = tester.element(find.byType(M2ListTile).first);
     await tester.tap(find.byType(M2ListTile).first);

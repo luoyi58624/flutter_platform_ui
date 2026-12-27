@@ -9,6 +9,7 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/evidence.dart';
 
 void main() {
+  Evidence.enableShadows();
   setUpAll(Evidence.loadFonts);
   final filter = RegExp(Platform.environment['UI_CASES'] ?? '.');
   final stress = Platform.environment['UI_STRESS'] == '1';

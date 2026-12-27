@@ -74,8 +74,83 @@ void main() {
       final shortcut = find.byWidgetPredicate((w) => w is Div && w.child == command.shortcut!.label);
       final title = Div.of(t.element(label(command.title! as String))).textStyle.color!;
       expect(t.widget<Div>(shortcut).style?.opacity ?? 1, 1);
-      expect(Div.of(t.element(shortcut)).textStyle.color, title);
-      if (command.disabled) expect(title.a, closeTo(.38, .001));
+      final hint = t.renderObject<RenderDiv>(shortcut).committedResolvedStyle.textStyle.color!;
+      if (command.disabled) {
+        expect(hint, title);
+        expect(hint.a, closeTo(.38, .001));
+      } else {
+        final fill = t.widget<Div>(row(command.title! as String)).style!.bgColor;
+        final bg = fill == null ? surface : Color.alphaBlend(fill, surface);
+        expect(ratio(Color.alphaBlend(hint, bg), bg), greaterThanOrEqualTo(4.5));
+      }
+    }
+  }, variant: desktop);
+
+  testWidgets('暗色浮层随海拔区分于卡片，零海拔与指定颜色不再额外叠色', (t) async {
+    const custom = Color(0xff202129);
+    Future<Color> background(M2MenuThemeData theme) async {
+      await t.pumpWidget(
+        M2TestHost.build(
+          M2Menu(
+            themeData: theme,
+            items: const [M2MenuItem(title: '保存')],
+          ),
+          brightness: .dark,
+        ),
+      );
+      await t.pumpAndSettle();
+      final panel = t.widget<Menu>(find.byType(Menu)).style.style!.bgColor!;
+      expect(Div.of(t.element(label('保存'))).currentBgColor, panel);
+      return panel;
+    }
+
+    final flat = await background(const .new(elevation: 0));
+    expect(flat, Div.of(t.element(label('保存'))).cardColor);
+    final floating = await background(const .new());
+    expect(ratio(flat, floating), greaterThan(1.2));
+    expect(await background(const .new(bgColor: custom)), custom);
+  });
+
+  testWidgets('选中命令能辨认悬停与键盘焦点，普通快捷键弱于标题但仍可读', (t) async {
+    for (final mode in Brightness.values) {
+      await t.pumpWidget(
+        M2TestHost.build(
+          const M2Menu(
+            items: [
+              M2MenuItem(title: '复制', autofocus: true, shortcut: .copy, leading: Icons.content_copy),
+              M2MenuItem(title: '收藏', selected: true),
+            ],
+          ),
+          brightness: mode,
+        ),
+      );
+      await t.pumpAndSettle();
+      final shortcut = find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label);
+      final hint = t.renderObject<RenderDiv>(shortcut).committedResolvedStyle.textStyle.color!;
+      final vars = Div.of(t.element(label('复制')));
+      expect(hint, isNot(vars.currentColor));
+      expect(ratio(Color.alphaBlend(hint, vars.currentBgColor), vars.currentBgColor), greaterThanOrEqualTo(4.5));
+      expect(t.getCenter(shortcut).dy, t.getCenter(label('复制')).dy);
+      final target = row('收藏');
+      final style = t.widget<Div>(target).style!;
+      Color? fill() => t.renderObject<RenderDiv>(target).committedResolvedStyle.box.bgColor;
+      final idle = fill();
+      expect(idle, style.bgColor);
+      await t.sendKeyEvent(.arrowDown);
+      await t.pumpAndSettle();
+      expect(fill(), style.onFocusVisible!.bgColor);
+      expect(fill(), isNot(idle));
+      await t.sendKeyEvent(.arrowUp);
+      await t.pumpAndSettle();
+      expect(fill(), idle);
+      final mouse = await t.createGesture(kind: .mouse);
+      await mouse.moveTo(t.getCenter(target));
+      await t.pumpAndSettle();
+      expect(fill(), style.onHover!.bgColor);
+      expect(fill(), isNot(idle));
+      await mouse.removePointer();
+      await t.pumpAndSettle();
+      await t.pumpWidget(const SizedBox.shrink());
     }
   }, variant: desktop);
 

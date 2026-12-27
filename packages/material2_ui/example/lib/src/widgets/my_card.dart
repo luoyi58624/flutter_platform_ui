@@ -19,9 +19,12 @@ class DemoTitle extends StatelessWidget {
 
 /// 示例卡面沿用 M2 的配色与投影，外部留白由画廊统一控制。
 class MyCard extends StatelessWidget {
-  const MyCard({super.key, required this.title, required this.child});
+  const MyCard({super.key, required this.title, this.inset = true, required this.child});
 
   final String title;
+
+  /// 列表和菜单栏自己提供留白，整行反馈应贴到卡片两边。
+  final bool inset;
   final Widget child;
 
   @override
@@ -32,13 +35,15 @@ class MyCard extends StatelessWidget {
     children: [
       DemoTitle(title),
       M2Card(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Padding(
-            padding: EdgeInsets.all(constraints.maxWidth < 360 ? 12 : 20),
-            // 给短内容完整行宽，让 Column 和 Wrap 根据当前文字方向决定起始边。
-            child: SizedBox(width: double.infinity, child: child),
-          ),
-        ),
+        child: !inset
+            ? child
+            : LayoutBuilder(
+                builder: (context, constraints) => Padding(
+                  padding: .all(constraints.maxWidth < 360 ? 12 : 20),
+                  // 给短内容完整行宽，让 Column 和 Wrap 根据当前文字方向决定起始边。
+                  child: SizedBox(width: double.infinity, child: child),
+                ),
+              ),
       ),
     ],
   );

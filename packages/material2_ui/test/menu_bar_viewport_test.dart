@@ -47,7 +47,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState!.openedKey, '帮助');
     final menu = tester.widget<Menu>(find.byType(Menu));
-    expect(menu.style.style!.bgColor, Div.of(tester.element(find.byType(Menu))).cardColor);
+    final surface = Div.of(tester.element(find.byType(Menu))).cardColor;
+    expect(menu.style.style!.bgColor!.computeLuminance(), greaterThan(surface.computeLuminance()));
     final rect = tester.getRect(find.byType(Menu));
     expect(rect.left, greaterThanOrEqualTo(8));
     expect(rect.right, lessThanOrEqualTo(232));

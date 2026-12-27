@@ -1,7 +1,7 @@
 import 'package:material2_ui/src/core.dart';
 
 import '../../commons/contrast.dart';
-import '../../commons/ripple.dart';
+import '../../commons/row_ink.dart';
 
 /// 菜单普通行、分组标题和分隔线的局部样式。
 @immutable
@@ -54,9 +54,8 @@ class M2MenuItem extends MenuItem {
   static Style styleFor(BuildContext context, MenuItem item) {
     final vars = Div.of(context);
     final local = item.style?.resolveEnvironment(context);
-    final theme = M2MenuItemThemeData()
-        .merge(vars.getVar<M2MenuItemThemeData>(M2MenuItemThemeData))
-        .merge(local?.vars?[M2MenuItemThemeData] as M2MenuItemThemeData?);
+    final shared = vars.getVar<M2MenuItemThemeData>(M2MenuItemThemeData) ?? const M2MenuItemThemeData();
+    final theme = shared.merge(local?.vars?[M2MenuItemThemeData] as M2MenuItemThemeData?);
     // 子菜单直接继承父 MenuStyle，再合并 submenuStyle，不会重新进入 M2Menu.build。
     // 从当前面板取最终样式，否则独立换底色的子层会沿用父级文字色。
     final menu = context.findAncestorWidgetOfExactType<Menu>()?.style;
@@ -80,9 +79,12 @@ class M2MenuItem extends MenuItem {
       return Style(
         minHeight: 40,
         padding: .symmetric(horizontal: 16, vertical: 8),
+        alignment: AlignmentDirectional.centerStart,
         fontSize: 14,
+        lineHeight: 20 / 14,
+        letterSpacing: .1,
         fontWeight: .w500,
-        color: M2Contrast.readableInk(ink.withValues(alpha: .60), surface),
+        color: M2Contrast.readableInk(ink.withValues(alpha: .68), surface),
       ).merge(theme.groupStyle);
     }
     final fill =
@@ -91,106 +93,48 @@ class M2MenuItem extends MenuItem {
         theme.itemStyle?.resolveEnvironment(context).bgColor;
     final colors = !item.selected && fill == null && palette?.surface == surface && palette?.row.color == ink
         ? palette!.row
-        : M2MenuInk.row(backdrop: surface, fill: fill, foreground: ink, accent: item.selected ? vars.secondary : null);
-    return colors
-        .merge(
-          Style(
-            minHeight: 48,
-            padding: .symmetric(horizontal: 16, vertical: 8),
-            alignment: AlignmentDirectional.centerStart,
-            fontSize: 16,
-            lineHeight: 1.5,
-            iconSize: 24,
-            cursor: item.disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-            userSelect: .none,
-          ),
-        )
-        .merge(theme.itemStyle);
+        : M2MenuInk.command(surface, ink, fill: fill, accent: item.selected ? vars.primary : null);
+    return colors.merge(theme.itemStyle);
   }
 
   /// 在原行上附加波纹，不创建第二个激活动作或读屏边界。
-  static Widget decorate(BuildContext context, MenuItem item, Div row) => M2MenuInk.ripple(row);
+  static Widget decorate(BuildContext context, MenuItem item, Div row) => M2RowInk.ripple(row);
 }
 
 typedef _MenuPalette = ({Color backdrop, Color surface, Style row});
 
-/// 菜单栏与命令行共用状态层，不负责命令激活和键盘处理。
+/// 将一层菜单中共用的完整普通行样式放在面板作用域内，局部换底或选中的行才重新计算。
 abstract final class M2MenuInk {
-  static const _pressOpacity = .08;
+  /// 暗色菜单叠在同色卡片上时，单靠黑色投影看不出边界。只抬亮默认的不透明暗色卡面。
+  /// 卡片自身已有海拔，额外的白色层随菜单海拔渐进，在默认 8 级时为 10%。
+  static Color? elevatedSurface(StyleContext theme, {double elevation = 8}) {
+    if (!theme.isDark || elevation <= 0) return null;
+    final base = theme.cardColor;
+    if (base.a < 1 || !base.isDark) return null;
+    final level = elevation.clamp(0.0, 24.0);
+    return Color.alphaBlend(theme.white.withValues(alpha: .15 * level / (level + 4)), base);
+  }
 
-  /// 长菜单只计算一次普通行的状态色；子层更换底色时从页面底重新合成。
   static Map<Object, Object> panel(Color backdrop, Color surface, Color ink) => {
     Tokens.currentColor: ink,
     Tokens.currentBgColor: surface,
-    M2MenuInk: (backdrop: backdrop, surface: surface, row: row(backdrop: surface, foreground: ink)),
+    M2MenuInk: (backdrop: backdrop, surface: surface, row: command(surface, ink)),
   };
 
-  /// 同时考虑键盘焦点和按住键不放时的最大叠色。
-  static Style row({
-    required Color backdrop,
-    required Color foreground,
-    Color? fill,
-    Color? accent,
-    bool adjustForeground = false,
-  }) {
-    final surface = fill == null ? backdrop : Color.alphaBlend(fill, backdrop);
-    final active = accent != null;
-    final focusAlpha = active ? .16 : .12;
-    final luminance = surface.computeLuminance();
-    final light = M2Contrast.prefersBlack(luminance);
-    final normal = fill != null || adjustForeground
-        ? M2Contrast.readableInk(foreground, surface, luminance: luminance)
-        : foreground;
-    var tint = active ? M2Contrast.readableInk(accent, surface, luminance: luminance) : normal;
-    final peakAlpha = focusAlpha + (1 - focusAlpha) * _pressOpacity;
-    final focus = Color.alphaBlend(tint.withValues(alpha: peakAlpha), surface);
-    final focusLuminance = focus.computeLuminance();
-    // 靠近明暗分界时，状态层不应迫使文字在悬停和焦点之间切换黑白。
-    // 此时向远离文字的方向着色；其余情况取对比度最低的底色校正品牌色和图标。
-    final reverse = light != M2Contrast.prefersBlack(focusLuminance);
-    if (reverse) tint = light ? const Color(0xffffffff) : const Color(0xff000000);
-    final useFocus = !reverse && (light ? focusLuminance < luminance : focusLuminance > luminance);
-    final worst = useFocus ? focus : surface;
-    final limit = useFocus ? focusLuminance : luminance;
-    final ink = active || fill != null || adjustForeground
-        ? M2Contrast.readableInk(accent ?? foreground, worst, luminance: limit)
-        : normal;
-    final icon = active ? ink : M2Contrast.readableInk(ink.withValues(alpha: .60), worst, luminance: limit, minimum: 3);
-    final disabled = normal.withValues(alpha: .38);
-    // 状态样式会替换 bgColor，显式行底必须参与合成，不能在悬停时消失。
-    Color layer(double alpha) {
-      final color = tint.withValues(alpha: alpha);
-      return fill == null ? color : Color.alphaBlend(color, fill);
-    }
-
-    return Style(
-      color: ink,
-      iconColor: icon,
-      vars: {Tokens.currentColor: ink, Tokens.currentBgColor: surface, #_menuWave: tint},
-      bgColor: active ? layer(.08) : null,
-      onSelected: Style(bgColor: layer(active ? .08 : .12)),
-      onHover: Style(bgColor: layer(active ? .12 : .04)),
-      onFocusVisible: Style(bgColor: layer(focusAlpha)),
-      onDisabled: Style(color: disabled, iconColor: disabled, opacity: 1, vars: {Tokens.currentColor: disabled}),
-    );
-  }
-
-  /// 波纹在状态底和内容之间绘制，避免同时冲淡图标和文字。保留原行的唯一命中与语义。
-  static Widget ripple(Div row) {
-    final child = row.child;
-    return Div(
-      key: row.key,
-      disabled: row.disabled,
-      selected: row.selected,
-      autofocus: row.autofocus,
-      focusNode: row.focusNode,
-      event: row.event,
-      semantics: row.semantics,
-      style: row.style,
-      child: M2RippleFace(
-        waveColor: row.style?.vars?[#_menuWave] as Color?,
-        child: child is Widget ? child : Div(child: child),
-      ),
-    ).withRipple(opacity: _pressOpacity);
-  }
+  /// 图标、提示和文本在同一条 48 高的操作区内居中，大字允许撑高。
+  static Style command(Color surface, Color ink, {Color? fill, Color? accent}) =>
+      M2RowInk(backdrop: surface, foreground: ink, fill: fill, accent: accent, menu: true).style.merge(
+        const .new(
+          minHeight: 48,
+          padding: .symmetric(horizontal: 16, vertical: 8),
+          alignment: AlignmentDirectional.centerStart,
+          fontSize: 16,
+          lineHeight: 1.5,
+          letterSpacing: .15,
+          iconSize: 24,
+          cursor: SystemMouseCursors.click,
+          userSelect: .none,
+          onDisabled: .new(cursor: SystemMouseCursors.forbidden),
+        ),
+      );
 }

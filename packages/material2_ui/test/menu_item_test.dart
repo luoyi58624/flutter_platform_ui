@@ -48,10 +48,10 @@ void main() {
     final style = tester.widget<Div>(row('选中')).style!;
     final vars = Div.of(tester.element(label('选中')));
     expect(style.fontSize, 16);
-    expect(style.color, vars.secondary);
-    expect(style.bgColor, vars.secondary.withValues(alpha: .08));
-    expect(style.onHover!.bgColor, vars.secondary.withValues(alpha: .12));
-    expect(style.onFocusVisible!.bgColor, vars.secondary.withValues(alpha: .16));
+    expect(style.color, vars.primary);
+    expect(style.bgColor, vars.primary.withValues(alpha: .08));
+    expect(style.onHover!.bgColor, vars.primary.withValues(alpha: .12));
+    expect(style.onFocusVisible!.bgColor, vars.primary.withValues(alpha: .16));
     expect(style.onTap?.bgColor, isNull);
     expect(tester.getSize(find.byType(Menu)).height, 40 + 48 + 17 + 48 + 16);
     expect(tester.widget<Div>(row('禁用')).style!.onDisabled!.color, Color(0xff242424).withValues(alpha: .38));

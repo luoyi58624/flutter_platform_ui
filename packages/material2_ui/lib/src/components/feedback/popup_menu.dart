@@ -6,6 +6,7 @@ import '../../theme.dart';
 import '../basic/card.dart';
 import '../data/list_tile.dart';
 import '../data/menu.dart';
+import '../data/menu_item.dart' show M2MenuInk;
 import '../overlays/transitions.dart';
 
 /// Material 2 弹出菜单，复用基础 PopupMenu 的定位、过渡、关闭及焦点恢复。
@@ -26,7 +27,7 @@ class const M2PopupMenu({
   final Widget Function(BuildContext context, Widget child)? popupBuilder,
 
   /// 自定义内容优先于 menus/getMenus，由内容自行决定关闭时机。
-  /// 默认包在 8 海拔卡片中，内部 M2ListTile 高 48。
+  /// 默认包在 8 海拔卡片中，内部 M2ListTile 最小高度 48，副标题和大字可以撑高。
   final WidgetBuilder? builder,
 
   /// 自定义数据菜单，仍由基础组件进行动态取数和空列表门禁。
@@ -56,7 +57,7 @@ class const M2PopupMenu({
       builder: builder == null
           ? null
           : (context) => Div(
-              style: Style(vars: {M2ListTile: _tileStyle(context)}),
+              style: .new(vars: {M2ListTile: Div.of(context).menuTileStyle}),
               child: Builder(builder: builder!),
             ),
       menus: menus,
@@ -78,11 +79,13 @@ class const M2PopupMenu({
   /// 外壳跟随整体缩放，内容淡入由基础 PopupMenu 单独处理。
   static Widget _card(BuildContext context, Widget child) => IntrinsicWidth(
     child: M2Card(
-      style: Style(boxShadow: M2Shadow.menu),
+      style: .new(
+        bgColor: M2MenuInk.elevatedSurface(Div.of(context)),
+        boxShadow: M2Shadow.menu,
+        borderRadius: .circular(4),
+        padding: const .symmetric(vertical: 8),
+      ),
       child: child,
     ),
   );
-
-  static Style _tileStyle(BuildContext context) =>
-      Style(height: 48, minHeight: 48).merge(Div.of(context).getVar<Style>(M2ListTile));
 }

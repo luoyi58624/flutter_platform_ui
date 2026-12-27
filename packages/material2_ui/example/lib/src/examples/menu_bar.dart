@@ -14,10 +14,10 @@ class _MenuBarExampleState extends State<MenuBarExample> {
   @override
   Widget build(BuildContext context) => MyCard(
     title: '文件操作',
+    inset: false,
     child: Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
-      spacing: 8,
       children: [
         M2MenuBar(
           items: [
@@ -25,10 +25,11 @@ class _MenuBarExampleState extends State<MenuBarExample> {
               title: '文件',
               children: [
                 M2MenuItem(title: '新建行程', leading: Icons.add, onPressed: () => _record('新建行程')),
-                M2MenuItem(title: '保存', leading: Icons.save, shortcut: Shortcut.save, onPressed: () => _record('保存')),
+                M2MenuItem(title: '保存', leading: Icons.save, shortcut: .save, onPressed: () => _record('保存')),
                 M2MenuItem.divider(),
                 M2MenuItem(
                   title: '导出',
+                  leading: Icons.file_upload_outlined,
                   children: [
                     M2MenuItem(title: 'PDF', onPressed: () => _record('导出 PDF')),
                     M2MenuItem(title: '图片', onPressed: () => _record('导出图片')),
@@ -39,8 +40,8 @@ class _MenuBarExampleState extends State<MenuBarExample> {
             M2MenuItem(
               title: '编辑',
               children: [
-                M2MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => _record('复制')),
-                M2MenuItem(title: '粘贴', disabled: true, shortcut: Shortcut.paste),
+                M2MenuItem(title: '复制', leading: Icons.content_copy, shortcut: .copy, onPressed: () => _record('复制')),
+                M2MenuItem(title: '粘贴', leading: Icons.content_paste, disabled: true, shortcut: .paste),
               ],
             ),
             M2MenuItem(
@@ -49,7 +50,8 @@ class _MenuBarExampleState extends State<MenuBarExample> {
             ),
           ],
         ),
-        Div(child: '最近命令：$_lastCommand'),
+        const M2Divider(),
+        M2ListTile(leading: Icons.description_outlined, title: '行程安排', subtitle: _lastCommand),
       ],
     ),
   );
