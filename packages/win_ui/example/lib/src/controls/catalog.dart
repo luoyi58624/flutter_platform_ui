@@ -25,7 +25,7 @@ class const ControlSample(
   final String description,
   final List<String> classes,
   final Widget child, {
-  final Size size = const .new(608, 422),
+  final Size size = const .new(608, 454),
   final bool modern = false,
 }) {
   bool matches(String query) =>
@@ -53,7 +53,7 @@ class const ControlSample(
         'WinHyperlink',
       ],
       ActionSample(),
-      size: .new(630, 448),
+      size: .new(630, 474),
     ),
     .new(
       'toggles',
@@ -62,7 +62,7 @@ class const ControlSample(
       '复选框、单选框和开关',
       ['WinCheckbox', 'WinRadio', 'WinSwitch', 'WinGroupBox'],
       ToggleSample(),
-      size: .new(562, 372),
+      size: .new(562, 418),
     ),
     .new('inputs', '文本输入', .edit, '单行、多行和文字选择', ['WinInput', 'WinTextBlock'], InputSample()),
     .new(
@@ -72,7 +72,7 @@ class const ControlSample(
       '密码、快捷键和 IP 地址',
       ['WinPasswordBox', 'WinHotKeyBox', 'WinIpAddressBox'],
       FieldSample(),
-      size: .new(550, 480),
+      size: .new(550, 496),
     ),
     .new('choices', '组合框和搜索', .search, '单选、多选和搜索建议', ['WinComboBox', 'WinSearchBox'], ChoiceSample()),
     .new('lists', '列表框', .list, '万行多选与复选列表', ['WinListBox', 'WinScrollFrame'], ListSample(), size: .new(648, 494)),
@@ -83,7 +83,7 @@ class const ControlSample(
       '数字框、滑块和进度环',
       ['WinNumberBox', 'WinSlider', 'WinProgressBar', 'WinProgressRing'],
       LevelSample(),
-      size: .new(532, 401),
+      size: .new(532, 425),
     ),
     .new(
       'dates',
@@ -185,7 +185,7 @@ class const ControlSample(
       '头像、徽标与信息条',
       ['WinPersonPicture', 'WinBadge', 'WinListItem', 'WinInfoBar'],
       PeopleSample(),
-      size: .new(615, 540),
+      size: .new(615, 404),
       modern: true,
     ),
     .new(
@@ -214,7 +214,7 @@ class const ControlSample(
       '局部放大与平移',
       ['WinZoomView', 'WinMagnifier', 'WinScrollStrip', 'WinSelectionItem'],
       ZoomSample(),
-      size: .new(625, 472),
+      size: .new(625, 490),
     ),
     .new(
       'tiles',
