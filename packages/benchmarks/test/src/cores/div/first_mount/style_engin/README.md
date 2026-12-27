@@ -2,7 +2,7 @@
 
 **看代码只跟一次切入。** [cases.dart](../cases.dart) 生成相同约束下两端的内容。[frames.dart](../frames.dart) 每次先卸载上一批，确认常驻父级下已是 `EmptyWidget`，下一帧换成空对照 C、Flutter F 或 Div D。计时范围从这一帧的引擎 buildStart 开始，包含构造、首次挂载、布局、绘制记录；不混进上一批节点的退场。raster 是同一帧的另一条线程，不能与 UI 相加再对比刷新率。
 
-[行为与结构](../matrix_test.dart) · [像素等价](../equivalence_test.dart) · [Windows 入口](../profile.dart) · [Web 入口](../profile_web.dart) · [离线报告](../report.dart) · [解析对照与逐项实验](DIAGNOSTICS.md) · [堆和分配](HEAP.md)
+[结构用例](../matrix_test.dart) · [节点与真实排版计数](STRUCTURE.md) · [像素等价](../equivalence_test.dart) · [Windows 入口](../profile.dart) · [Web 入口](../profile_web.dart) · [离线报告](../report.dart) · [解析对照与逐项实验](DIAGNOSTICS.md) · [堆和分配](HEAP.md)
 
 ## 运行前先确定比较对象
 
