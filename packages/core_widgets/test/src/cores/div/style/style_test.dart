@@ -1611,7 +1611,7 @@ void main() {
         }
       });
 
-      test('每个声明字段都能独立解析、显式清空，且不影响其他字段', () {
+      test('每个声明字段按旧版合同覆盖、退出、继承、清空并精确标记变化', () {
         final declarations = Style(
           color: const Color(0xff123456),
           fontSize: 21,
@@ -1674,9 +1674,77 @@ void main() {
           expect(value, isNotNull, reason: '请补充 ${field.name} 的测试值');
           expect(spec.read(resolved), value, reason: '${field.name} 解析错误');
 
+          // 固定 7b31313 的 (继承、布局、绘制) 合同，不用待测字段表反推预期。
+          // 新增字段必须先决定刷新范围，不能默认为“不处理”。
+          final expected = switch (field) {
+            .color ||
+            .textShadow ||
+            .textDecorationColor ||
+            .textDecorationStyle ||
+            .textDecorationThickness ||
+            .iconColor => (true, false, true),
+            .fontSize ||
+            .fontWeight ||
+            .fontStyle ||
+            .fontFamily ||
+            .lineHeight ||
+            .letterSpacing ||
+            .wordSpacing ||
+            .textAlign ||
+            .fontFamilyFallback ||
+            .fontFeatureSettings ||
+            .fontVariationSettings ||
+            .direction ||
+            .iconSize => (true, true, false),
+            .cursor || .pointerEvents => (true, false, false),
+            .textDecorationLine ||
+            .textBackgroundColor ||
+            .bgColor ||
+            .border ||
+            .borderRadius ||
+            .clipPath ||
+            .boxShadow ||
+            .opacity ||
+            .transform ||
+            .transformOrigin ||
+            .clipBehavior ||
+            .gradient ||
+            .backgroundImage ||
+            .outline ||
+            .filter ||
+            .backdropFilter => (false, false, true),
+            .softWrap ||
+            .maxLines ||
+            .width ||
+            .height ||
+            .widthFactor ||
+            .heightFactor ||
+            .padding ||
+            .margin ||
+            .alignment ||
+            .minWidth ||
+            .maxWidth ||
+            .minHeight ||
+            .maxHeight ||
+            .aspectRatio => (false, true, false),
+            .textOverflow => (false, true, true),
+          };
+          expect((spec.isInherited, spec.affectsLayout, spec.affectsPaint), expected, reason: field.name);
+          final variant = Style(onHover: style);
+          final active = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640, hovered: true);
+          final idle = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640);
+          final child = StyleEngin.resolveWith(null, brightness: .light, breakpointWidth: 640, parent: active);
+          expect(spec.read(active), value, reason: '状态覆盖 ${field.name}');
+          expect(spec.read(idle), spec.read(.initial), reason: '状态退出 ${field.name}');
+          expect(spec.read(child), expected.$1 ? value : spec.read(.initial), reason: '继承 ${field.name}');
+          expect(CascadeTick.diff(resolved, active), FieldMask.empty, reason: '等值 ${field.name}');
+
           final builder = ResolvedStyleBuilder.fromExisting(resolved);
           spec.write(builder, null);
           final cleared = builder.build();
+          final bit = FieldMask.bit(field.index);
+          expect(CascadeTick.diff(resolved, cleared), bit, reason: '移除 ${field.name}');
+          expect(CascadeTick.diff(cleared, resolved), bit, reason: '恢复 ${field.name}');
           for (final other in TransitionField.values) {
             final read = fieldSpecs[other]!.read;
             expect(
