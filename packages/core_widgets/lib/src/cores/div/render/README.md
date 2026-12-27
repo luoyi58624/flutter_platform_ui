@@ -19,9 +19,11 @@
 
 1. **Content.** With `_content == null`, `_singleWidgetChild` is `firstChild`. Otherwise `updateContent` uses `DivContent.create` and delegates measurement, positioning, paint, hit tests, transforms, cursor and semantics. Container mixins support inline render children. Treating them as independently laid-out siblings breaks text flow. The element can update a listenable payload through `tryUpdatePayload` and falls back to a rebuild when the binding cannot reuse it.
 2. **Attach.** Attach the dispatcher if present. Resolve the logical `_styleParent` or nearest `InheritableNode`, read its committed snapshot, cascade with transitions gated off, listen to the clipper and attach content. Enable transitions afterward. Only first attach runs `_maybeStartEnterTransitions`. A logical parent different from the nearest `RenderDiv` ancestor tracks this host in `_styleChildren`.
-3. **Update.** `updateWidgetConfiguration` seeds selected and environment bits, applies disabled state while the old event callbacks still own cleanup, then sets style parent → style → event → semantics. Controlled changes use `_deferredCascadeRequested` to resolve the completed configuration and publish state together. Value-equal event declarations can still carry new closures.
+3. **Update.** `updateWidgetConfiguration` validates declarations before mutating the inputs. Disabled cancels active input through the old event handlers. `_flushInputs` resolves the latest combined configuration, then publishes state. A reader can need notification without a style calculation.
 4. **Commit.** `_reresolve` runs the [style cascade](../style/README.md) and stores the target. `_commitResolved` installs the current snapshot, synchronizes opacity and cursor updates, notifies inherited, text and variable readers, calls `DivContent.styleCommit` and updates clipper listening. Filter changes refresh compositing bits. `DamageRouter.route` handles field-based invalidation. A variables-only commit can have an empty field mask.
 5. **Detach.** Unlink cross-tree ancestry, suspend the engine with `detach()`, detach content, cancel transitions, clear pending auto measurements, reset keyframes and unlisten from the clipper. Reattach resolves again without replaying entry transitions. `dispose` releases retained resources and registrations.
+
+**Fixed snapshots.** [RenderDiv.resolved](../../style/README.md) starts directly at commit and accepts `applyStyle` for subsequent frames. It never registers an upstream style parent, automatic input, or a clock. Both modes use the same layout and painting.
 
 ## Geometry and layout
 
@@ -47,9 +49,9 @@
 
 ## Hit testing and semantics
 
-1. `hitTest` handles the [drag barrier](../../../events/drag_pointer_lock.dart), rejects nonpositive opacity, then calls `addWithPaintTransform`. Keep the effective matrix consistent with paint and `applyPaintTransform`. Inside the box, test the custom path first or the enabled rounded clip. Outside, only overflow can reach descendants.
+1. `hitTest` handles the [drag barrier](../event/drag_pointer_lock.dart), rejects nonpositive opacity, then calls `addWithPaintTransform`. Keep the effective matrix consistent with paint and `applyPaintTransform`. Inside the box, test the custom path first or the enabled rounded clip. Outside, only overflow can reach descendants.
 2. `OverflowHitBounds.hitBoundsPre` caches the local union of self and eligible transformed child bounds, limited by clips. `hitTestBounds` includes the host transform for its parent. Dirty the cache on layout and transform/clip damage. `OverflowHitProxyRegistry` bridges intervening render boxes only for participating `OverflowHitTestHost` ancestors and checks geometry, clips and paint order.
-3. Disabled hosts skip children. Inherited `pointerEvents.none` probes for a re-enabled Div descendant before admitting its path. Test children before self. Translucent blank space can add an entry while returning false. The input bridge hands the entire hit path to the [event system](../../../events/README.md). Hover-only styling can work without a dispatcher.
+3. Disabled hosts skip children. Inherited `pointerEvents.none` probes for a re-enabled Div descendant before admitting its path. Test children before self. Translucent blank space can add an entry while returning false. The input bridge hands the entire hit path to the [event system](../event/README.md). Hover-only styling can work without a dispatcher.
 4. [RenderDivSemanticsFrame](../semantics/frame.dart) uses visual box geometry, excludes margin and offsets the child relative to that box. When debugging accessibility, check focus, semantic container boundaries and blocking of sibling semantics separately from pointer hit behavior.
 
 ## Regression tests
