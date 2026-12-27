@@ -114,6 +114,7 @@ void main() {
         expect(BenchmarkProbe.textLayerInstantiateCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.textPainterConfigureCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
+        expect(BenchmarkProbe.paintControllerInstantiateCount, 0, reason: name);
         expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
         expect(BenchmarkProbe.focusStateInstantiateCount, 0);
         expect(BenchmarkProbe.varSources, 0);
@@ -182,6 +183,7 @@ void main() {
       expect(finder, findsNWidgets(10));
       expect(old.where((e) => e.mounted), isEmpty);
       expect(BenchmarkProbe.eventDispatcherInstantiateCount, div ? 20 : 0);
+      expect(BenchmarkProbe.paintControllerInstantiateCount, 0);
       count(tester, batch, 'list', arm, phase: 'scroll');
       Color? color() => div
           ? tester.renderObject<RenderDiv>(finder.first).committedResolvedStyle.box.bgColor
@@ -194,6 +196,7 @@ void main() {
       await gesture.up();
       await tester.pump();
       expect(color(), rest);
+      expect(BenchmarkProbe.paintControllerInstantiateCount, 0);
       count(tester, batch, 'list', arm, phase: 'up');
       await tester.pumpWidget(EmptyWidget.instance);
     }

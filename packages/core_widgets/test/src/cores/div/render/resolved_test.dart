@@ -153,6 +153,35 @@ void main() {
     box.dispose();
   });
 
+  testWidgets('直画底色 → 圆角 → 直角 → 无色，使用真实内容盒坐标且不重排', (tester) async {
+    ResolvedStyle frame(Color? background, {bool round = false}) => .new(
+      box: .new(
+        width: const .pixels(48),
+        height: const .pixels(8),
+        margin: const .fromLTRB(3, 5, 1, 2),
+        bgColor: background,
+        borderRadius: round ? const .all(.circular(3)) : null,
+      ),
+    );
+    const area = Rect.fromLTWH(3, 5, 48, 8);
+    final box = RenderDiv.resolved(frame(red));
+    await tester.pumpWidget(Center(child: _Slot(box)));
+    final before = box.debugLayoutCount;
+    expect(box, paints..rect(color: red, rect: area));
+    box.applyStyle(frame(blue, round: true));
+    await tester.pump();
+    expect(box, paints..rrect(color: blue, rrect: .fromRectAndRadius(area, const .circular(3))));
+    box.applyStyle(frame(blue));
+    await tester.pump();
+    expect(box, paints..rect(color: blue, rect: area));
+    box.applyStyle(frame(null));
+    await tester.pump();
+    expect(box, paintsNothing);
+    expect(box.debugLayoutCount, before);
+    await tester.pumpWidget(const SizedBox());
+    box.dispose();
+  });
+
   testWidgets('所属视图的 DPR 用于物理边框与像素对齐，清除配置不改变布局', (tester) async {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetDevicePixelRatio);

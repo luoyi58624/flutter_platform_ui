@@ -1591,12 +1591,17 @@ class RenderDiv extends RenderBox
     return layer;
   }
 
-  /// 零绘制 op 直通缓存键：该 box 已判定为「无任何盒装饰 op」。
-  ///
-  /// 键 = 最终解析 box 的 identity（与 [_PaintController] 内部 op 位缓存同一
-  /// 不变量：identity 变 ⇔ 值变）。仅在控制器**尚未分配**时使用——虚拟滚动
-  /// 的纯文本 / 裸容器行走此路径，整个生命周期不为 paint 编排付一次分配。
-  ResolvedBox? _zeroPaintOpsFor;
+  /// 只有空盒或一个矩形底色，不需要持有图片、图层或路径资源。
+  ResolvedBox? _directPaintFor;
+
+  /// 首次绘制和复杂形态退回简单形态都从这里画底色，再画内容。
+  void _paintDirect(PaintingContext context, Offset offset, Color? background) {
+    if (background != null) {
+      final origin = _boxOrigin == Offset.zero ? offset : offset + _boxOrigin;
+      context.canvas.drawRect(origin & _paintBoxSize, _PaintController._solidColorPaint..color = background);
+    }
+    _paintContent(context, offset);
+  }
 
   // 命中、裁剪和语义共用绘制边界。布局和变换中心仍使用原始尺寸。
   ({Offset shift, Size size})? _pixelSnap;
@@ -1663,21 +1668,17 @@ class RenderDiv extends RenderBox
       pc.paint(context, offset);
       return;
     }
-    // 控制器未分配：先零成本判定零 op（identical 命中即直通），只有真出现
-    // 盒装饰 op 才落地 _PaintController。资源正确性不受影响——backgroundImage /
-    // backdrop layer 等跨 frame 资源只可能在控制器存在后产生。
     final box = committedResolvedStyle.box;
-    if (identical(box, _zeroPaintOpsFor)) {
-      _paintContent(context, offset);
-      return;
+    if (!identical(box, _directPaintFor)) {
+      final bits = _PaintController.classifyPaintOps(box);
+      if (bits != 0 && bits != _PaintController._opBg) {
+        _directPaintFor = null;
+        _paintController.paint(context, offset, initialOps: bits);
+        return;
+      }
+      _directPaintFor = box;
     }
-    if (_PaintController.classifyPaintOps(box) == 0) {
-      _zeroPaintOpsFor = box;
-      _paintContent(context, offset);
-      return;
-    }
-    _zeroPaintOpsFor = null;
-    _paintController.paint(context, offset);
+    _paintDirect(context, offset, box.bgColor);
   }
 
   /// 当前节点自身的 paint transform。
@@ -2122,7 +2123,7 @@ class RenderDiv extends RenderBox
     _content = null;
     _paintControllerOrNull?.dispose();
     _paintControllerOrNull = null;
-    _zeroPaintOpsFor = null;
+    _directPaintFor = null;
     _style = null;
     _semantics = null;
     _committed = null;

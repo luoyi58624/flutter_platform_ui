@@ -101,7 +101,7 @@ class _PaintController {
   /// 仅 debug（assert 开）模式下有效。
   int _paintShapeClassifyCount = 0;
 
-  /// 最终解析 box → 绘制 op 位。纯结构函数，宿主的零 op 直通路径也用它
+  /// 最终解析 box → 绘制 op 位。纯结构函数，宿主的空盒和纯色直通路径也用它
   /// 判定「该不该为 paint 编排分配控制器」。
   static int classifyPaintOps(ResolvedBox box) {
     var bits = 0;
@@ -129,7 +129,7 @@ class _PaintController {
   // --- paint 主入口 ----------------------------------------------------------
 
   /// paint 主入口。host 的 `paint(context, offset)` 直接委托过来。
-  void paint(PaintingContext context, Offset offset) {
+  void paint(PaintingContext context, Offset offset, {int? initialOps}) {
     final resolved = _host.committedResolvedStyle;
     final box = resolved.box;
 
@@ -137,7 +137,7 @@ class _PaintController {
     // 位必不变。稳态重绘每帧只付 1 次 identical + 位测试。
     var bits = _paintOpBits;
     if (!identical(box, _paintOpBitsFor)) {
-      bits = classifyPaintOps(box);
+      bits = initialOps ?? classifyPaintOps(box);
       _paintOpBitsFor = box;
       _paintOpBits = bits;
       // 跨 frame 资源在位迁移点收尾（backgroundImage / backdropFilter / filter 被
@@ -158,26 +158,14 @@ class _PaintController {
       }());
     }
 
-    // 没有盒绘制操作，或唯一的透明度已混入内容前景色，直接绘制内容。
-    if (bits == 0 || (bits == _opOpacity && _host.contentAlpha(resolved) < 255)) {
-      _host._paintContent(context, offset);
+    // 有资源的盒子必须先执行上面的清理，再走矩形/无装饰通道。
+    if (bits == 0 || bits == _opBg || (bits == _opOpacity && _host.contentAlpha(resolved) < 255)) {
+      _host._paintDirect(context, offset, box.bgColor);
       return;
     }
 
     final boxOffset = offset + _host.boxOrigin;
-
     final outerRect = boxOffset & _host._paintBoxSize;
-
-    // bg-only（无 radius / 无其他 op）直发快路径：唯一输出是外接矩形一条
-    // drawRect，共享几何对该形态全是白付（contentRRect 从
-    // 不被发射端消费）。形态迁移安全：位一旦不再恰为 bg 就回到 plan 管线，
-    // 并按本次绘制的输入构建几何。
-    if (bits == _opBg) {
-      context.canvas.drawRect(outerRect, _solidColorPaint..color = box.bgColor!);
-      _host._paintContent(context, offset);
-      return;
-    }
-
     final radius = DivBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,

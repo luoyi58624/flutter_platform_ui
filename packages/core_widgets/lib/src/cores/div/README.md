@@ -761,7 +761,7 @@ if (FieldMask.and(changedMask, paintAffectingMask).isNotEmpty) {
 
 ### 7.1 OP 位图与零装饰直通
 
-`_PaintController.classifyPaintOps()` 将最终盒装饰转换为背景、圆角、边框、阴影、渐变、滤镜等绘制 OP 位。解析 Box 引用不变时复用分类结果。`RenderDiv.paint()` 对无装饰 Box 保存 `_zeroPaintOpsFor`，命中后直接绘制内容，无需创建 `_PaintController`。
+`_PaintController.classifyPaintOps()` 将最终盒装饰转换为背景、圆角、边框、阴影、渐变、滤镜等绘制 OP 位。解析 Box 引用不变时复用分类结果。`RenderDiv.paint()` 对无装饰和纯矩形底色保存 `_directPaintFor`。这两种形态直接画底色（若有）和内容，无需创建 `_PaintController`。已有控制器在换装时仍负责清理图片和图层。
 
 ### 7.2 纯色矩形快速路径
 
@@ -794,7 +794,7 @@ if (bits == _opBg) {
 
 | 对象或资源 | 分配或登记时机 |
 | --- | --- |
-| `_PaintController` | 有实际盒装饰绘制需求 |
+| `_PaintController` | 复杂装饰或物理像素换算；普通纯色矩形不需要 |
 | TextEngine / 文本协作体 | 需要内部文本或图标等内容处理 |
 | EventEngin | 存在相应事件或状态需求 |
 | StyleAnimationDriver | 通过过渡需求门控 |

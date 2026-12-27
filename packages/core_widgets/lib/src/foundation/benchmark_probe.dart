@@ -72,7 +72,7 @@ class BenchmarkProbe {
 
   /// 每节点 `PaintController` 实例化累计。
   ///
-  /// 零绘制 op 的节点走 `_zeroPaintOpsFor` identity 直通，不 alloc；
+  /// 无装饰与纯色矩形通过 `_directPaintFor` 直接绘制；
   /// 无盒装饰的裸行稳态该值应恒为 0。
   static int paintControllerInstantiateCount = 0;
 
