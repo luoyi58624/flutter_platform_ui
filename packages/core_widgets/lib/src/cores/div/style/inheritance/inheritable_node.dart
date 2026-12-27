@@ -22,7 +22,7 @@ abstract class InheritableNode {
     visitInheritableChildren((child) => child.reresolveVarsFromInheritance(newParentResolved));
   }
 
-  /// 重新 cascade 自身（祖先 inherited 字段变化触发）。
+  /// 更新父快照；[changedMask] 为空时只记录快照，不求值也不向下传播。
   FieldMask reresolveFromInheritance(
     ResolvedStyle? newParentResolved,
     FieldMask changedMask, {

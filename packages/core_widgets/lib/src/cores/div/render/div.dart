@@ -1105,12 +1105,11 @@ class RenderDiv extends RenderBox
     FieldMask changedMask, {
     FieldMask inheritedThemeAnimationMask = FieldMask.empty,
   }) {
+    _parentResolved = newParentResolved;
+    if (changedMask.isEmpty) return .empty;
     final continuedThemeAnimationMask = inheritedThemeAnimationMask.isEmpty
         ? FieldMask.empty
         : FieldMask.andNot(inheritedThemeAnimationMask, StyleSpec.activeVariantDeclaredMask(_style, _stateBits));
-    if (!identical(_parentResolved, newParentResolved)) {
-      _parentResolved = newParentResolved;
-    }
     _reresolve(inheritedThemeAnimationMask: continuedThemeAnimationMask);
     return continuedThemeAnimationMask;
   }

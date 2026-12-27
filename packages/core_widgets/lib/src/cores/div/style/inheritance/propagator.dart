@@ -28,7 +28,11 @@ class InheritancePropagator {
     );
     SubtreeWalker.walkWithState<_InheritanceState>(root, rootState, (child, state) {
       final effectiveMask = FieldMask.andNot(state.changedMask, child.explicitlySetMask);
-      if (effectiveMask.isEmpty) return null;
+      if (effectiveMask.isEmpty) {
+        // 剪掉的是求值和后代遍历，不是父快照。撤销遮挡时要从最新父级恢复。
+        child.reresolveFromInheritance(state.parentResolved, effectiveMask);
+        return null;
+      }
       final incomingThemeMask = FieldMask.and(state.themeAnimationMask, effectiveMask);
       // reresolve 调用窗口内叠加本层覆盖 mask：其内部 route 再 propagate 时，
       // 已由本 walk（含外层嵌套 walk）接手的字段被剥离，见 [_activeWalkMask]。

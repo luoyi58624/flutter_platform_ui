@@ -39,6 +39,28 @@ void main() {
     expect(child.committedResolvedStyle.textStyle.color, blue);
   });
 
+  testWidgets('撤销本层遮挡只传播恢复的字段，孙级仍保留自己的覆盖', (tester) async {
+    Widget tree(Color color, bool cover) => Directionality(
+      textDirection: .ltr,
+      child: Div(
+        style: .new(color: color, fontSize: 18),
+        child: Div(
+          style: cover ? const .new(color: green) : null,
+          child: const Div(style: .new(fontSize: 12), child: 'Ag'),
+        ),
+      ),
+    );
+    await tester.pumpWidget(tree(red, true));
+    final leaf = tester.renderObject<RenderDiv>(find.byType(Div).last);
+    final layouts = leaf.debugLayoutCount;
+    await tester.pumpWidget(tree(blue, true));
+    expect(leaf.debugLayoutCount, layouts);
+    expect(leaf.committedResolvedStyle.textStyle.color, green);
+    await tester.pumpWidget(tree(blue, false));
+    expect(leaf.committedResolvedStyle.textStyle.color, blue);
+    expect(leaf.committedResolvedStyle.textStyle.fontSize, 12);
+  });
+
   testWidgets('同一个读者 hasTap → isSelected → hasTap：按压反馈恢复且只通知一次', (tester) async {
     final tap = ValueNotifier(true);
     addTearDown(tap.dispose);
