@@ -26,8 +26,8 @@ abstract interface class VirtualSource {
 
   RenderBox? childAt(int index);
 
-  /// 停放中仍挂载的盒子，由渲染器作为独立布局边界维护。
-  Iterable<RenderBox> get parked;
+  /// 按需模式当前绑定的槽位。按 Key 重排后旧窗口的序号已经失效。
+  Iterable<Slot> get activeSlots;
 }
 
 /// 按需模式下一个已挂载的子树及其当前绑定的序号。
@@ -40,6 +40,12 @@ class Slot {
   RenderBox? box;
   int generation = -1;
   bool active = false;
+
+  /// 离开窗口时断开父级尺寸依赖，之后离屏子树自行布局，回访时再恢复依赖。
+  void park() {
+    final child = box;
+    if (child != null && child.hasSize) child.layout(child.constraints, parentUsesSize: false);
+  }
 }
 
 class VirtualItemParentData extends ContainerBoxParentData<RenderBox> with KeepAliveParentDataMixin {

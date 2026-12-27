@@ -54,6 +54,29 @@ void main() {
     expect(index.indexAt(index.total - 16), count - 1);
   });
 
+  test('从短前缀跨越多级索引再回写，未测尾部、零高项和抵消的差值均可逆查', () {
+    const end = 1 << 25;
+    final index = ExtentIndex(end * 2, estimate: 40);
+    index
+      ..measure(0, 80)
+      ..measure(1, 0)
+      ..measure(4, 56)
+      ..measure(end, 64);
+    expect(index.prefix(2), 80);
+    expect(index.indexAt(80, preferFirst: true), 1);
+    expect(index.indexAt(80), 2);
+    expect(index.prefix(end), end * 40 + 16);
+    expect(index.prefix(end + 8), (end + 8) * 40 + 40);
+    index
+      ..measure(0, 40)
+      ..measure(end, 0);
+    final edge = index.prefix(end);
+    expect(index.indexAt(edge, preferFirst: true), end);
+    expect(index.indexAt(edge), end + 1);
+    expect(index.indexAt(edge + 80), end + 3);
+    expect(index.indexAt(edge + 79), end + 2);
+  });
+
   test('空索引可查总长，越界读写不能污染后续前缀', () {
     final empty = ExtentIndex(0);
     expect(empty.total, 0);

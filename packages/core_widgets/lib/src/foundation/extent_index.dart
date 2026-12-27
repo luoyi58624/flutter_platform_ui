@@ -19,6 +19,8 @@ final class ExtentIndex {
   final _sizes = <int, double>{};
   final _tree = <int, double>{};
   double _delta = 0;
+  // 只为出现过偏差的前缀建树。_tail 之后仍全是估值，_span 是覆盖此前缀的 2 的幂。
+  int _tail = 0, _span = 1;
 
   /// 只包含条目，不含额外间距的总长度。
   double get total => length * _base + _delta;
@@ -33,7 +35,7 @@ final class ExtentIndex {
   double prefix(int end) {
     if (end < 0 || end > length) throw RangeError.range(end, 0, length, 'end');
     var value = end * _base;
-    if (_tree.isEmpty) return value;
+    if (end >= _tail || _tree.isEmpty) return value + _delta;
     for (var i = end; i > 0; i &= i - 1) {
       value += _tree[i] ?? 0;
     }
@@ -49,12 +51,14 @@ final class ExtentIndex {
     if (offset == double.infinity) return length - 1;
     final stride = _base + spacing;
     if (_tree.isEmpty) return math.min(length - 1, (offset / stride).floor());
+    final edge = _tail * stride + _delta;
+    if (offset > edge) return math.min(length - 1, _tail + ((offset - edge) / stride).floor());
     var index = 0;
     var exact = -1;
     var extra = 0.0;
-    for (var bit = 1 << (length.bitLength - 1); bit != 0; bit >>= 1) {
+    for (var bit = _span; bit != 0; bit >>= 1) {
       final next = index + bit;
-      if (next > length) continue;
+      if (next > _tail) continue;
       final sum = extra + (_tree[next] ?? 0);
       final value = next * stride + sum;
       if (preferFirst ? value < offset : value <= offset) {
@@ -68,9 +72,17 @@ final class ExtentIndex {
     return math.min(index, length - 1);
   }
 
+  // 按需扩展根结点。向后滑动时无需为尚未访问的上亿行反复更新高层祖先。
   void _add(int i, double delta) {
+    if (i >= _tail) {
+      _tail = i + 1;
+      while (_span < _tail) {
+        _span *= 2;
+        if (_delta != 0) _tree[_span] = _delta;
+      }
+    }
     _delta += delta;
-    for (i++; i <= length; i += i & -i) {
+    for (i++; i <= _span; i += i & -i) {
       final next = (_tree[i] ?? 0) + delta;
       if (next == 0) {
         _tree.remove(i);

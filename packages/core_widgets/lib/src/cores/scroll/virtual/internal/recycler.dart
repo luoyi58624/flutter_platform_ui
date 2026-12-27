@@ -221,13 +221,9 @@ class RecyclerElement extends RenderObjectElement with SlotRegistry<RecyclerSlot
         }
       }
     });
-  }
-
-  @override
-  Iterable<RenderBox> get parked sync* {
     for (final candidates in pool.values) {
       for (final slot in candidates) {
-        if (slot.box case final box?) yield box;
+        slot.park();
       }
     }
   }

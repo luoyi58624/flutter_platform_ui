@@ -87,5 +87,5 @@ class EagerElement extends MultiChildRenderObjectElement implements VirtualSourc
   RenderBox? childAt(int index) => _children[index];
 
   @override
-  Iterable<RenderBox> get parked => const [];
+  Iterable<Slot> get activeSlots => const [];
 }

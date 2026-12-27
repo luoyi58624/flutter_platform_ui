@@ -245,10 +245,9 @@ class RenderVirtualItems extends RenderBox
     final start = constraints.scrollOffset;
     final end = start + constraints.remainingPaintExtent;
     (int, double)? result;
-    for (var child = firstChild; child != null; child = childAfter(child)) {
-      final data = child.parentData! as VirtualItemParentData;
-      final slot = data.slot;
-      if (slot == null || !slot.active || slot.index >= count) continue;
+    for (final slot in source.activeSlots) {
+      if (slot.index >= count) continue;
+      final data = slot.box!.parentData! as VirtualItemParentData;
       if (data.extent <= 0 || data.layoutOffset + data.extent <= start || data.layoutOffset >= end) continue;
       if (result == null || slot.index < result.$1) result = (slot.index, data.layoutOffset - start);
     }
@@ -288,8 +287,9 @@ class RenderVirtualItems extends RenderBox
         !reordered &&
         _semanticsGeneration == source.generation &&
         _mountedCrossAxisDirection == constraints.crossAxisDirection;
-    final steady = sliding && layout.orderedPositions && !_contentDirty;
-    var anchor = source.mountsAll || (steady && (!layout.usesEstimates || constraints.localPixels >= _previousPixels))
+    final steady = sliding && !_contentDirty;
+    final forward = constraints.localPixels >= _previousPixels;
+    var anchor = source.mountsAll || (steady && layout.orderedPositions && (!layout.usesEstimates || forward))
         ? null
         : _visibleAnchor(count);
     if (_shifts.isNotEmpty) {
@@ -316,8 +316,8 @@ class RenderVirtualItems extends RenderBox
       _layoutMounted(reset);
     } else {
       _mountedCrossAxisDirection = constraints.crossAxisDirection;
-      if (reset || !steady || !_advance()) {
-        _layoutWindow(anchor, anchorShifted: beforeShift != null);
+      if (reset || !steady || !layout.orderedPositions || !_advance()) {
+        _layoutWindow(anchor, anchorShifted: beforeShift != null, reuse: steady && !reset && forward);
       }
       _notifySelectionLayout();
     }
@@ -369,38 +369,38 @@ class RenderVirtualItems extends RenderBox
     }
     source.prepareWindow(next, sliding: true);
     final box = layout.childConstraints(c);
-    bool resized = false;
-    bool bind(int from, int to) {
-      for (var i = from; i < to; i++) {
-        final child = source.layoutChild(i, box);
-        if (layout.usesEstimates && layout.measure(i, _mainOf(child))) {
-          if (i < first) return false;
-          resized = true;
-        }
-        _place(i);
-        // 前一行比估计高时，后面一行可能已经落在窗口外，不能先建再删。
-        if (resized && i + 1 < to && layout.startOf(i + 1) >= end - precisionErrorTolerance) break;
+    var limit = next.last + 1;
+    var resized = false;
+    for (var i = next.first; i < limit; i++) {
+      if (i >= first && i <= last) {
+        i = last; // 重叠区已定位。
+        continue;
       }
-      return true;
+      final child = source.layoutChild(i, box);
+      if (layout.usesEstimates && layout.measure(i, _mainOf(child))) {
+        // 前缀变高、变矮或远跳时，必须按真实可见锚点重新校准。
+        if (i < first || next.first > last) return false;
+        resized = true;
+      }
+      _place(i);
+      // 尾部变化不影响已有条目的位置。按实测边界停下或再补一整行，不回扫窗口。
+      final after = i + 1;
+      if (resized && after < layout.count) {
+        if (layout.startOf(after) >= end - precisionErrorTolerance) {
+          limit = after;
+          break;
+        }
+        if (after == limit) limit = layout.unitOf(after).$2;
+      }
     }
-
-    if (!bind(next.first, math.min(first, next.last + 1)) || !bind(math.max(last + 1, next.first), next.last + 1)) {
-      return false;
-    }
-    // 追加变高行只影响后缀；实测后仍覆盖窗口就不必回到整窗测量。
-    if (resized) {
-      final actual = layout.indicesIn(start, end);
-      if (actual.isEmpty || actual.first != next.first || actual.last > next.last) return false;
-      next = actual;
-    }
+    if (limit != next.last + 1) next = IndexSpan(next.first, limit);
     source.endLayout(next, sliding: true);
-    _relayoutParked();
     _setWindow(next);
     _finish(c.scrollOffset);
     return true;
   }
 
-  void _layoutWindow((int, double)? anchor, {required bool anchorShifted}) {
+  void _layoutWindow((int, double)? anchor, {required bool anchorShifted, required bool reuse}) {
     final layout = _layout;
     final count = source.childCount;
     final childConstraints = layout.childConstraints(constraints);
@@ -452,7 +452,6 @@ class RenderVirtualItems extends RenderBox
       if ((target - current).abs() > precisionErrorTolerance) {
         final window = [index];
         source.endLayout(window);
-        _relayoutParked();
         _setWindow(window);
         _place(index);
         correction = target - current;
@@ -507,7 +506,8 @@ class RenderVirtualItems extends RenderBox
           source.prepareWindow(candidates);
           var changed = false;
           for (final index in candidates) {
-            if (visited.contains(index) && source.childAt(index) != null) continue;
+            // 向前平移时只测新卡片；向上补列头时仍需校准各列的起点。
+            if ((reuse || visited.contains(index)) && source.childAt(index) != null) continue;
             if (measureUnit(index)) {
               changed = true;
               break;
@@ -521,19 +521,11 @@ class RenderVirtualItems extends RenderBox
       }
     }
     source.endLayout(window);
-    _relayoutParked();
     _setWindow(window);
     for (final index in window) {
       _place(index);
     }
     _finish(pixels);
-  }
-
-  // 停放子树仍挂载：独立布局边界让嵌套 LayoutBuilder 的补建不经过已完成布局的区段。
-  void _relayoutParked() {
-    for (final box in source.parked) {
-      if (box.hasSize) box.layout(box.constraints, parentUsesSize: false);
-    }
   }
 
   void _setWindow(List<int> window) {

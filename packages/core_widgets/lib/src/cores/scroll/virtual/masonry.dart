@@ -377,7 +377,7 @@ class _MasonryLayout extends VirtualLayout {
     } else if (moved || changed) {
       _repackTail();
     }
-    _syncRange();
+    if (moved || changed) _syncRange();
     return moved || changed;
   }
 

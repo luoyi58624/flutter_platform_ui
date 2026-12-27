@@ -28,9 +28,9 @@
 
 ## 窗口与条目
 
-1. [行布局](virtual/internal/rows.dart) 只决定几何。固定行高、固定网格用算术定位；自然行高用[稀疏前缀和](../../foundation/extent_index.dart)，未出现高度差时不分配逐行记录，出现差异后按树状数组更新并反查位置。表格也用同一份行高索引。
-2. [渲染](virtual/internal/render.dart) 在布局中确定挂载窗口。单段连续列表的缓存仍覆盖可见区时只平移，越过窗口后只处理进出项。配置更换、按 Key 重排、估值失准与选区变化走校准路径。瀑布流按各列的实际区间挑选条目，不假设序号连续。
-3. [常驻](virtual/internal/eager.dart)、[按需](virtual/internal/builder.dart)、[复用](virtual/internal/recycler.dart) 分别管理子树。`builder` 保留主动申请保活的子树，`recycler` 按 `itemType` 从池中取同类条目，换绑前先解除旧选区。业务状态按数据 ID 保存。
+1. [行布局](virtual/internal/rows.dart) 只决定几何。固定行高、固定网格用算术定位；自然行高用[稀疏前缀和](../../foundation/extent_index.dart)，未出现高度差时不分配逐行记录，树状数组只覆盖出现过偏差的前缀，后面的等高部分仍直接换算。表格也用同一份行高索引。
+2. [渲染](virtual/internal/render.dart) 在布局中确定挂载窗口。单段连续列表的缓存仍覆盖可见区时只平移，越过窗口后只处理进出项。尾部新行比估值矮就补到铺满，比估值高则提前停下。前缀变动、重排或远跳时按锚点校准。瀑布流按列选取条目，前滑复用重叠区的测量结果。
+3. [常驻](virtual/internal/eager.dart)、[按需](virtual/internal/builder.dart)、[复用](virtual/internal/recycler.dart) 分别管理子树。`builder` 保留主动申请保活的子树，离开窗口后独立布局，平移时不扫描保活区。`recycler` 按 `itemType` 从池中取同类条目，换绑前先解除旧选区。业务状态按数据 ID 保存。
 4. `VirtualListController.jumpToIndex` 在布局时测量目标并修正偏移。数据变化时用 `notifyItemsInserted`、`notifyItemsRemoved` 说明变动区间；排序使用业务 Key 和 `findChildIndexCallback`。
 
 ## 拖动接力
