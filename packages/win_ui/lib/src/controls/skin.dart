@@ -4,65 +4,105 @@ import 'package:core_widgets/style.dart';
 
 import '../components.dart';
 
-/// 调色板只记录当前窗口的外观、亮度和强调色，不持有焦点或控件状态。
+/// 一套不可变的 Windows 外观值，不持有上下文、控件、焦点或调用方传入的样式。
 @immutable
 class ControlSkin {
-  ControlSkin.of(BuildContext context)
-    : fluent = WinFluent.of(context),
-      contrast = MediaQuery.maybeHighContrastOf(context) ?? false,
-      aero = WinComponents.of(context).win7 && !WinFluent.of(context),
-      dark = ThemeModeProvider.isDark(context),
-      accent = Div.maybeOf(context)?.primary ?? const Color(0xff0078d4);
+  ControlSkin._(this.fluent, this.aero, this.dark, this.contrast, this.accent);
+
+  // 三种外观 × 两种亮度 × 两种对比度。每个槽仅保留最近的强调色，拖动取色器不会累积旧色。
+  static final _recent = List<ControlSkin?>.filled(12, null);
+
+  /// 每个读者仍须登记局部依赖。只复用读完之后的值，不能缓存某个祖先的 BuildContext。
+  factory ControlSkin.of(BuildContext context) {
+    final fluent = WinFluent.of(context);
+    final aero = !fluent && WinComponents.of(context).win7;
+    final dark = ThemeModeProvider.isDark(context);
+    final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final accent = Div.maybeOf(context)?.primary ?? const Color(0xff0078d4);
+    final mode = fluent
+        ? 2
+        : aero
+        ? 1
+        : 0;
+    final slot = mode * 4 + (dark ? 2 : 0) + (contrast ? 1 : 0);
+    final previous = _recent[slot];
+    if (previous != null && previous.accent == accent) return previous;
+    return _recent[slot] = ControlSkin._(fluent, aero, dark, contrast, accent);
+  }
 
   final bool aero, fluent, contrast;
   final bool dark;
   final Color accent;
 
-  Color get ink => contrast ? Color(dark ? 0xffffffff : 0xff000000) : Color(dark ? 0xfff5f5f5 : 0xff101010);
-  Color get muted => contrast ? Color(dark ? 0xffcccccc : 0xff444444) : Color(dark ? 0xff999999 : 0xff767676);
-  Color get edge => contrast
+  /// 经典对话框与现代设置页共用密度，控件在此基础上为大字号留出额外空间。
+  double get controlHeight => fluent ? 32 : 24;
+  double get controlFontSize => fluent ? 14 : 13;
+
+  late final Color ink = contrast ? .new(dark ? 0xffffffff : 0xff000000) : .new(dark ? 0xfff5f5f5 : 0xff101010);
+  late final Color muted = contrast ? .new(dark ? 0xffcccccc : 0xff444444) : .new(dark ? 0xff999999 : 0xff767676);
+  late final Color edge = contrast
       ? ink
-      : Color(
+      : .new(
           dark
               ? 0xff777777
               : aero
               ? 0xff898989
               : 0xffadadad,
         );
-  Color get paper => Color(dark ? (contrast ? 0xff000000 : 0xff292929) : 0xffffffff);
-  Color get onAccent => accent.computeLuminance() > .35 ? const Color(0xff101010) : const Color(0xffffffff);
+  late final Color paper = .new(dark ? (contrast ? 0xff000000 : 0xff292929) : 0xffffffff);
+  late final Color onAccent = foregroundFor(accent);
+
+  /// 深灰在中亮度色上可能与白色一样发虚。只在两者都不够清晰时使用纯黑。
+  Color foregroundFor(Color fill) {
+    final luminance = Color.alphaBlend(fill, paper).computeLuminance();
+    if (luminance <= 1.05 / 4.5 - .05) return const .new(0xffffffff);
+    return luminance < .2 ? const .new(0xff000000) : const .new(0xff101010);
+  }
 
   /// 品牌强调色可能过亮或过深。用于小字时向当前前景色靠近，而非改变整套个性化配色。
-  Color get link {
+  late final Color link = _readableAccent(4.5);
+
+  /// 细线与键盘焦点在极浅或极暗的强调色下也要能从面板上辨认出来。
+  late final Color stroke = _readableAccent(3);
+
+  Color _readableAccent(double minimum) {
     final background = paper.computeLuminance() + .05;
     for (final amount in const [0.0, .12, .25, .4, .6]) {
       final value = amount == 0 ? accent : Color.lerp(accent, ink, amount)!;
-      final foreground = value.computeLuminance() + .05;
-      if (foreground >= 4.5 * background || background >= 4.5 * foreground) return value;
+      final foreground = Color.alphaBlend(value, paper).computeLuminance() + .05;
+      if (foreground >= minimum * background || background >= minimum * foreground) return value;
     }
     return ink;
   }
 
   /// Aero 内缘高光和反向阴影。内凹用于文本框与按下状态。
-  List<BoxShadow> relief({bool pressed = false}) {
+  List<BoxShadow> relief({bool pressed = false}) => pressed ? _inset : _raised;
+
+  late final _inset = _bevel(true);
+  late final _raised = _bevel(false);
+
+  List<BoxShadow> _bevel(bool pressed) {
     final highlight = Color(dark ? 0x35ffffff : 0xbfffffff);
     final shade = Color(dark ? 0x70000000 : 0x3b000000);
-    return [
-      BoxShadow(color: pressed ? shade : highlight, offset: const Offset(1, 1), inset: true),
-      BoxShadow(color: pressed ? highlight : shade, offset: const Offset(-1, -1), inset: true),
-    ];
+    return .unmodifiable(<BoxShadow>[
+      .new(color: pressed ? shade : highlight, offset: const .new(1, 1), inset: true),
+      .new(color: pressed ? highlight : shade, offset: const .new(-1, -1), inset: true),
+    ]);
   }
 
-  Style get focus => Style(
-    outline: Outline(
-      outlineColor: aero ? ink : accent,
-      outlineStyle: aero ? BorderStyle.dotted : BorderStyle.solid,
+  late final Style focus = .new(
+    outline: .new(
+      outlineColor: aero ? ink : stroke,
+      outlineStyle: aero ? .dotted : .solid,
       outlineWidth: contrast ? 2 : 1,
       outlineOffset: 1,
     ),
   );
 
-  static const transition = [
-    Transition.fields({.bgColor, .border}, Duration(milliseconds: 80)),
+  /// 贴边排列的命令和列表项不能将焦点框画到相邻控件上。
+  late final Style innerFocus = .new(outline: focus.outline?.copyWith(outlineOffset: -2));
+
+  static const transition = <Transition>[
+    .fields({.bgColor, .border}, .new(milliseconds: 80)),
   ];
 }
