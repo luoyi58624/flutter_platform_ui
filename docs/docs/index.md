@@ -37,4 +37,8 @@ features:
     details: 一直往右拖。第一条进度条走满后，第二条接着走。
     link: /event/relay
     linkText: 试试拖动
+  - title: Scroll · 滚动
+    details: 先滚动一排色块，再跳到第 9 万行，试试同时浏览行和列的表格。
+    link: /scroll/
+    linkText: 从普通滚动开始
 ---

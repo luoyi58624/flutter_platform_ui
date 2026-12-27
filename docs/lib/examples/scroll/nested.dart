@@ -18,6 +18,7 @@ class _NestedState extends State<ScrollNested> {
 
   @override
   Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
     children: [
       ValueListenableBuilder(
         valueListenable: header.height,
@@ -38,7 +39,14 @@ class _NestedState extends State<ScrollNested> {
             children: [
               for (var i = 1; i <= 20; i++)
                 Div(
-                  style: const .new(height: 40, alignment: .center),
+                  style: .new(
+                    height: 40,
+                    alignment: .center,
+                    color: const .new(0xff155951),
+                    bgColor: i.isOdd
+                        ? const .new(0xfff2fbf9)
+                        : const .new(0xffd8f5ed),
+                  ),
                   child: '第 $i 行',
                 ),
             ],

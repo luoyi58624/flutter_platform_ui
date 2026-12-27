@@ -14,7 +14,7 @@ next:
 
 | 目标 | 工作区包 |
 | --- | --- |
-| 文字、布局、样式、点击和拖动 | `core_widgets` |
+| 文字、布局、样式、点击、拖动和滚动 | `core_widgets` |
 | Material 2 成品组件 | [material2_ui · 安装与示例](../material2_ui/) |
 | Windows 桌面组件 | [win_ui · 安装与示例](../win_ui/) |
 
@@ -67,3 +67,4 @@ class ExampleApp extends StatelessWidget {
 - [给文字加背景、调间距](../div/)
 - [点击后更新数字](../div/interaction)
 - [让自定义 RenderBox 响应点击](../event/)
+- [滚动一组内容](../scroll/) · [按需显示十万行](../scroll/virtual)

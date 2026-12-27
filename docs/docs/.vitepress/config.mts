@@ -8,7 +8,7 @@ const matchPages = (pages: { link: string }[]) => `^(?:${pages.map(page => page.
 export default withElDocs(defineConfig({
   lang: 'zh-CN',
   title: 'Flutter Platform UI',
-  description: 'Material 2 与 Windows 组件的安装与交互示例，以及 Div、EventEngin 的指南和 API 参考。',
+  description: 'Material 2 与 Windows 组件的安装与交互示例，以及 Div、EventEngin、Scroll 的指南和 API 参考。',
   markdown: {
     theme: 'one-dark-pro',
   },

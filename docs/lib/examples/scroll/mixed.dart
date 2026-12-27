@@ -7,7 +7,13 @@ class const ScrollMixed({super.key}) extends StatelessWidget {
   Widget build(BuildContext context) => Scroll.virtual(
     segments: [
       const Div(
-        style: .new(fontSize: 18, fontWeight: .w600),
+        style: .new(
+          fontSize: 18,
+          fontWeight: .w600,
+          padding: .all(12),
+          color: .new(0xff155951),
+          bgColor: .new(0xffd8f5ed),
+        ),
         child: '阅读笔记',
       ),
       VirtualPadding(
@@ -28,7 +34,12 @@ class const ScrollMixed({super.key}) extends StatelessWidget {
         ),
       ),
       const Div(
-        style: .new(alignment: .center),
+        style: .new(
+          height: 40,
+          alignment: .center,
+          color: .new(0xff155951),
+          bgColor: .new(0xffd8f5ed),
+        ),
         child: '读完了',
       ),
     ],

@@ -139,10 +139,12 @@ void main() {
     await tap(t, '下一页');
     expect(label('第 2 页').hitTestable(), findsOneWidget);
     await show(t, 'scrollNested');
+    final width = t.getSize(find.byType(Scroll)).width;
+    expect(t.getSize(label('标题')), Size(width, 88));
     final drag = await t.startGesture(t.getCenter(find.byType(Scroll)));
     await drag.moveBy(const .new(0, -90));
     await t.pump();
-    expect(t.getSize(label('标题')).height, 36);
+    expect(t.getSize(label('标题')), Size(width, 36));
     expect(
       t.widget<ScrollScope>(find.byType(ScrollScope)).main.pixels,
       greaterThan(0),

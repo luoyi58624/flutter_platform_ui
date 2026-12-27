@@ -44,7 +44,12 @@ class _TableState extends State<ScrollTable> {
       ),
       Table(
         controller: controller,
-        style: const .new(height: 216, rowHeight: 36, headerHeight: 36),
+        style: const .new(
+          height: 216,
+          rowHeight: 36,
+          headerHeight: 36,
+          table: .new(bgColor: .new(0xffffffff), color: .new(0xff25364a)),
+        ),
       ),
     ],
   );
