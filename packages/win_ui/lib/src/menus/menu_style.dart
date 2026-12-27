@@ -2,6 +2,20 @@ part of 'menu.dart';
 
 enum _MenuSurface { desktop, shell, aero, contrast }
 
+/// Win10 菜单的阴影只在右下角露出两像素，模糊半径不随 DPI 增长。
+/// Div 按物理像素缩放阴影时，直接缩放高斯 σ，避免半径转换额外加上半个逻辑像素。
+class _MenuShadow extends BoxShadow {
+  const _MenuShadow({super.offset = const .new(4, 4), super.spreadRadius = -2, super.blurRadius = 1.2})
+    : super(color: const .new(0x7f000000));
+
+  @override
+  double get blurSigma => blurRadius;
+
+  @override
+  _MenuShadow scale(double factor) =>
+      .new(offset: offset * factor, spreadRadius: spreadRadius * factor, blurRadius: blurRadius * factor);
+}
+
 /// 四种入口共享面板与菜单栏外观。不缓存上下文、业务样式或菜单项。
 class _MenuSkin {
   _MenuSkin._(this.surface, this.dark, this.rtl, this.inline, this.dpr);
@@ -48,6 +62,7 @@ class _MenuSkin {
   }
 
   static const _minimum = 160.0;
+  static const _frame = StyleOptions(pixelSnap: true, physicalPixels: true);
 
   /// 行内返回图标与级联箭头一样使用本地矢量，并跟随 RTL 方向。
   static const backIcon = Icon.svg(
@@ -106,18 +121,17 @@ class _MenuSkin {
   /// 面板底色上连续画出图标栏，组头与分隔线不会把它截断。
   List<BoxShadow> get _panelShadows {
     if (contrast) return const [];
-    const shadow = BoxShadow(color: .new(0x52000000), offset: .new(2, 2), blurRadius: 4);
     if (!aero) {
       return [
-        shadow,
+        const _MenuShadow(),
         if (!dark) ...[
-          _rail(_gutter + 3 * _pixel, const .new(0xfff0f0f0)),
-          .new(color: const .new(0xfff2f2f2), inset: true, spreadRadius: 3 * _pixel),
+          _rail(_gutter / _pixel + 3, const .new(0xfff0f0f0)),
+          const .new(color: .new(0xfff2f2f2), inset: true, spreadRadius: 3),
         ],
       ];
     }
     return [
-      shadow,
+      const .new(color: .new(0x52000000), offset: .new(2, 2), blurRadius: 4),
       _rail(32, _tone(0xfffdfdfd, 0xff666666)),
       _rail(31, _tone(0xffbdbdbd, 0xff242424)),
       _rail(30, _tone(0xffeeeeee, 0xff404040)),
@@ -190,12 +204,12 @@ class _MenuSkin {
     return .new(
       style: .new(
         direction: rtl ? .rtl : .ltr,
-        options: const .new(pixelSnap: true),
+        options: _frame,
         minWidth: inline ? 208 : null,
         padding: .symmetric(horizontal: frame, vertical: frame + snap(2)),
         bgColor: _tone(0xffeeeeee, 0xff2b2b2b),
-        border: .all(borderWidth: p, borderColor: _tone(0xffa0a0a0, 0xff555555)),
-        boxShadow: const [.new(color: .new(0x52000000), offset: .new(2, 2), blurRadius: 4)],
+        border: .all(borderColor: _tone(0xffa0a0a0, 0xff555555)),
+        boxShadow: const [_MenuShadow()],
         color: _ink,
         iconColor: _ink,
         fontFamily: 'Microsoft YaHei UI',
@@ -225,7 +239,7 @@ class _MenuSkin {
         bgColor: _tone(0xff919191, 0xff505050),
       ),
       leadingPolicy: .always,
-      leadingStyle: .new(width: icon, iconSize: icon, alignment: .center),
+      leadingStyle: .new(options: const .new(pixelSnap: true), width: icon, iconSize: icon, alignment: .center),
       leadingGap: edge,
       trailingPolicy: .always,
       trailingStyle: .new(options: const .new(pixelSnap: true), width: icon, iconSize: icon, alignment: .center),
@@ -272,11 +286,11 @@ class _MenuSkin {
     return .new(
       style: .new(
         direction: rtl ? .rtl : .ltr,
-        options: const .new(pixelSnap: true),
+        options: _frame,
         minWidth: inline ? 208 : null,
         padding: .all(inset),
         bgColor: fill,
-        border: .all(borderWidth: p, borderColor: contrast ? _ink : _tone(0xffcccccc, 0xff535353)),
+        border: .all(borderColor: contrast ? _ink : _tone(0xffcccccc, 0xff535353)),
         boxShadow: _panelShadows,
         color: _ink,
         iconColor: contrast ? _ink : _tone(0xff333333, 0xfff0f0f0),
@@ -287,6 +301,7 @@ class _MenuSkin {
         userSelect: .none,
       ),
       itemStyle: .new(
+        options: const .new(pixelSnap: true),
         minHeight: inline ? 32 : (_checkWidth < minimum ? minimum : _checkWidth),
         alignment: AlignmentDirectional.centerStart,
         // 单行字心与原生菜单一样略靠上，避免小字号的半像素基线落到下一行像素。
