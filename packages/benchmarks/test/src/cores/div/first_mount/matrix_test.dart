@@ -103,7 +103,14 @@ void main() {
           expect(BenchmarkProbe.performLayoutCount, 0);
         }
         expect(BenchmarkProbe.cascadeTickCount, useDiv ? n : 0);
-        expect(BenchmarkProbe.builderBuildCount, lessThanOrEqualTo(useDiv ? n : 0));
+        final builds = BenchmarkProbe.builderBuildCount;
+        if (!useDiv || scene == .empty) {
+          expect(builds, 0);
+        } else if (mode == 'shared') {
+          expect(builds, lessThanOrEqualTo(1), reason: name);
+        } else {
+          expect(builds, n, reason: name);
+        }
         expect(BenchmarkProbe.textLayerInstantiateCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.textPainterConfigureCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);

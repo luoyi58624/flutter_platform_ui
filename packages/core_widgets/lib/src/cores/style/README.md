@@ -42,6 +42,10 @@ void main() {
 3. [field_spec.dart](field_spec.dart)：搜索 `TransitionField.width:`。这里集中描述如何从声明取值、写到结果、插值、继承和刷新。`null` 表示没有声明；`'auto'` 是写入操作，把之前的宽度清空。[Dimension](../../styles/style/dimension.dart) 保留比例，断点宽度不是它的布局参照。
 4. [builder.dart](builder.dart) → [ResolvedStyle](../../styles/style/resolved.dart)：子级只借用可继承的文字、对齐、继承盒和变量。普通盒、文本段落局部字段、渲染选项、文本选项与选区贡献不能直接从父快照复制。完整相等与继承差异是两个问题。
 
+### 什么时候能复用整份结果
+
+只在四组继承输入仍是默认引用、没有待稳定的旧变量表，且同一个声明不带变量、变体、选区或时序时，才在已有的声明身份缓存里保存一份结果。局部宽高和背景不会阻止子节点继续使用默认继承输入。非默认父快照、状态结果、宿主和 context 不进入这个缓存。不同身份的等值声明不做全局去重。可对照[缓存边界测试](../../../../test/src/cores/style/spec_test.dart)。
+
 ## 2. 收输入：不创建样式
 
 常规应用在绑定初始化时使用 `EventEngin.ensureInitialized()` 与 `EventEngin.root(child: ...)`。在已有命中目标上创建 `EventEngin(target, .new(onTap: ...))`，离树、重挂、销毁分别调用 `detach()`、`attach()`、`dispose()`。同一盒子只能有一个事件入口，别给已经由 Div 接管的盒子再绑一次。按压反馈接 `onTapChanged`（可见按压），不是拿原始指针 Down 当点击。焦点和键盘由宿主接入，详见 [事件入口](../div/event/README.md)。

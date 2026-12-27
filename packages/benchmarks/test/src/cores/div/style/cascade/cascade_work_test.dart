@@ -26,15 +26,19 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       Widget build() => Div(
-        style: const Style(width: 360, height: 800),
+        style: .new(width: 360, height: 800),
         child: List<Widget>.generate(100, (_) => const Div(), growable: false),
       );
 
       BenchmarkProbe.reset();
       await tester.pumpWidget(wrap(build()));
       final snap = BenchmarkProbe.snapshot();
-      expect(snap['cascadeTickCount'], lessThanOrEqualTo(101));
-      expect(snap['builderBuildCount'], 101);
+      expect(snap['cascadeTickCount'], 101);
+      // 父节点只声明局部尺寸，子级继承的正是默认值，不需复制 100 份相同结果。
+      expect(snap['builderBuildCount'], 1);
+      final nodes = allRenderDivs(tester);
+      expect(nodes, hasLength(101));
+      expect(nodes.skip(1).map((n) => n.committedResolvedStyle), everyElement(same(ResolvedStyle.initial)));
     });
 
     testWidgets('mount：继承暗色与窗口断点的 100 个子节点各级联一次', (tester) async {
