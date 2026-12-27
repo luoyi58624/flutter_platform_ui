@@ -292,6 +292,53 @@ void main() {
     expect(copied, 1);
   }, variant: windows);
 
+  testWidgets('关闭的右键菜单不订阅面板主题；空列表拒绝打开，下次按最新主题构建', (t) async {
+    final dark = ValueNotifier(false);
+    addTearDown(dark.dispose);
+    final popup = GlobalKey<PopupState>();
+    var items = const <MenuItem>[];
+    var reads = 0;
+    final opened = <bool>[];
+    await t.pumpWidget(
+      _host(
+        ValueListenableBuilder(
+          valueListenable: dark,
+          builder: (_, value, child) => ThemeModeProvider(
+            data: ThemeModeData(brightness: value ? .dark : .light),
+            child: child!,
+          ),
+          child: WinContextMenu(
+            popupKey: popup,
+            getItems: () {
+              reads++;
+              return items;
+            },
+            onOpenChanged: opened.add,
+            child: _target,
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final trigger = popup.currentState!.widget;
+    dark.value = true;
+    await t.pumpAndSettle();
+    expect(popup.currentState!.widget, same(trigger));
+    expect(reads, 0);
+
+    await t.tap(anchor, kind: .mouse, buttons: kSecondaryMouseButton);
+    await t.pumpAndSettle();
+    expect(menu, findsNothing);
+    expect(opened, isEmpty);
+    items = const [MenuItem(title: '最新')];
+    await t.tap(anchor, kind: .mouse, buttons: kSecondaryMouseButton);
+    await t.pumpAndSettle();
+    expect(_title('最新'), findsOneWidget);
+    expect(t.widget<core.Menu>(menu).style.style!.bgColor, const Color(0xff2b2b2b));
+    await _key(t, .escape);
+    expect(opened, [true, false]);
+  }, variant: windows);
+
   testWidgets('WinContextMenu：右键跟随点击位置，Shift+F10 和菜单键只响应焦点后代', (tester) async {
     final popup = GlobalKey<PopupState>();
     final editor = FocusNode();

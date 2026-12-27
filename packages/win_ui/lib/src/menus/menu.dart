@@ -1,6 +1,4 @@
-import 'package:core_widgets/base_widgets.dart'
-    as base
-    show ContextMenu, MenuBar, MenuBarItemState, MenuBarState, PopupMenu;
+import 'package:core_widgets/base_widgets.dart' as base show MenuBar, MenuBarItemState, MenuBarState, PopupMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';

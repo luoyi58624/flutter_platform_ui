@@ -61,12 +61,32 @@ class const WinContextMenu({
   final MenuStyle? style,
   final PopupTransition? transition,
 }) extends StatefulWidget {
+  List<MenuItem> get _items => getItems?.call() ?? items;
+
+  /// 只让打开的面板订阅主题和视口。列表中即使有几百个触发器，换肤时也无需为每行合并样式。
+  /// 用这一版配置构建，不能让上一个正在退场的面板读到下一次打开的命令。
+  Widget _buildMenu(BuildContext context) {
+    final skin = _MenuSkin(context, viewportPadding: viewportPadding);
+    return Menu.popup(
+      context,
+      items: _items,
+      hoverIntent: hoverIntent,
+      viewportPadding: viewportPadding,
+      desktop: skin.inline ? false : null,
+      backIcon: _MenuSkin.backIcon,
+      style: skin.panel.merge(style),
+      itemBuilder: skin.decorateRow,
+      itemStyleBuilder: skin.branchStyle,
+      accessKey: WinMenu._accessKey,
+    );
+  }
+
   @override
   State<WinContextMenu> createState() => _WinContextMenuState();
 }
 
 class _WinContextMenuState extends State<WinContextMenu> {
-  final _fallback = GlobalKey<PopupState>();
+  late final _fallback = GlobalKey<PopupState>();
 
   GlobalKey<PopupState> get _key => widget.popupKey ?? _fallback;
 
@@ -91,24 +111,18 @@ class _WinContextMenuState extends State<WinContextMenu> {
 
   @override
   Widget build(BuildContext context) {
-    final skin = _MenuSkin(context, viewportPadding: widget.viewportPadding);
-    final target = base.ContextMenu(
-      popupKey: _key,
+    // 直接沿用核心指针弹窗，保留空列表否决与键盘打开逻辑，不在每个触发器上创建菜单。
+    final target = Popup.pointer(
+      key: _key,
       offset: widget.offset,
       viewportPadding: widget.viewportPadding,
       triggers: widget.triggers,
+      preventBack: true,
+      onOpening: (_) => widget._items.isNotEmpty,
       onOpenChanged: widget.onOpenChanged,
       transition: widget.transition,
       popupBuilder: _WinCommandPanel.wrap,
-      menus: widget.items,
-      getMenus: widget.getItems,
-      hoverIntent: widget.hoverIntent,
-      desktop: skin.inline ? false : null,
-      backIcon: _MenuSkin.backIcon,
-      style: skin.panel.merge(widget.style),
-      itemBuilder: skin.decorateRow,
-      itemStyleBuilder: skin.branchStyle,
-      accessKey: WinMenu._accessKey,
+      builder: widget._buildMenu,
       child: widget.child,
     );
     if (widget.triggers.isEmpty) return target;
