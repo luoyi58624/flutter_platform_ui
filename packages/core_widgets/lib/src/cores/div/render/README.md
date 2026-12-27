@@ -2,12 +2,18 @@
 
 ## Entry points
 
-[RenderDiv](div.dart) owns one RenderBox, its committed style, box geometry, paint resources and input state. Trace configuration from [Div](../div.dart) through [DivElement](../element/element.dart). Trace an actual frame from `_commitResolved` to the invalidated pipeline stages. `_targetResolved` is the cascade destination. Layout, paint, hit testing and inheritance read `committedResolvedStyle`, which can be an intermediate animation sample.
+**只画一份现成的结果**：从 [RenderDiv.resolved](div.dart) 进入，`applyStyle` → `_commitResolved` → 布局和绘制。传入的是当前帧，不需要 Style、Event、Element、父级查找或时钟。[独立挂载示例](../../../../../test/src/cores/div/render/resolved_test.dart)
+
+**追踪普通 Div**：从 [Div.createRenderObject](../div.dart) 进入，依次看 [绑定](binding.dart) → [计算与采样](timeline.dart) → [提交](div.dart)。`_targetResolved` 是目标，`committedResolvedStyle` 才是本帧显示和传给子级的值。下列 part 共用同一节点的字段，不增设宿主对象。
 
 | Source | Responsibility |
 | --- | --- |
 | [element_host.dart](element_host.dart) | `RenderElementHost` exposes widget, ticker mode and pointer focus operations. Direct render-object use can lack a host. |
-| [div.dart](div.dart) | Configuration, state bits, logical ancestry, animation callbacks, layout, painting, hits, semantics and lifetime. |
+| [div.dart](div.dart) | 两种构造器、当前帧提交、布局、绘制、命中、语义与生命周期。保留原声明构造器和手工子类。 |
+| [binding.dart](binding.dart) | `RenderDivStateAccess` 只给包内组件用。首挂绑定、批量更新、跨树父级、状态与变量读者、释放。 |
+| [input.dart](input.dart) | 根据声明和读者按需创建 EventEngin，处理坐标、悬停和按压反馈。 |
+| [timeline.dart](timeline.dart) | `_reresolve` 只在输入变化时向 [StyleEngin](../../style/engin.dart) 要目标，`_commitSample` 只提交动画采样。过渡的 auto 端点由真实布局提供。 |
+| [test_access.dart](test_access.dart) | 仅内部测试可见的只读资源与目标检查，不从公共入口导出。 |
 | [../style/internal/content.dart](../style/internal/content.dart) | `DivContent` routes text and font glyphs to the [text engine](../text/README.md) and explicit vector icon payloads to [IconEngine](../icon/engine.dart). Switching modules releases the old element binding before replacing its render content. |
 | [box_insets.dart](box_insets.dart), [layout_reference.dart](layout_reference.dart) | `_BoxLayout` solves the box model. `_LayoutReferenceBox` tracks per-axis percentage references and their consumers. |
 | [_intrinsics.dart](_intrinsics.dart), [content_sizes.dart](content_sizes.dart) | Intrinsic dimension queries and paired min/max content measurements. |

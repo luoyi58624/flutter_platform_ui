@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart' hide Semantics;
 
 import 'element/element.dart' show DivElement;
 import '../../events/event.dart' show Event;
-import 'render/div.dart' show RenderDiv;
+import 'render/div.dart' show RenderDiv, RenderDivStateAccess;
 import 'semantics/semantics.dart' show Semantics;
 import 'style/context.dart' show StyleContext;
 import 'style/dependency_scope.dart' show StyleDependencyScope;
@@ -105,10 +105,11 @@ class Div extends RenderObjectWidget {
     final environment = StyleVariants.readEnvironmentStates(element, style);
     final render = RenderDiv(style: style, event: event, semantics: semantics, disabled: disabled, selected: selected);
     _syncPhysicalPixels(context, render, style);
-    // 首次级联留到 attach，此处只记录样式变体实际订阅的明暗与断点位。
-    if (environment != 0) render.syncEnvironmentStates(environment);
-    render.bindElementHost(element);
-    render.setStyleParent(StyleDependencyScope.maybeHostOf(context));
+    render.bindElementHost(
+      element,
+      styleParent: StyleDependencyScope.maybeHostOf(context),
+      environmentStates: environment,
+    );
     return render;
   }
 
