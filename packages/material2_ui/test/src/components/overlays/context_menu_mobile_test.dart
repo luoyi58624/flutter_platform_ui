@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/foundation.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +29,8 @@ void main() {
         builder: (_, _) => Material2Root(
           style: rootStyle,
           child: Overlay.wrap(
-            child: ContextMenu(
+            child: M2ContextMenu(
+              usePlatformStyle: true,
               style: style,
               menus: items,
               child: Div(style: Style(bgColor: Color(0xffffffff))),
@@ -52,7 +51,7 @@ void main() {
       WidgetsApp(
         color: const Color(0xffffffff),
         builder: (_, _) => Overlay.wrap(
-          child: ContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
+          child: M2ContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
         ),
       ),
     );
@@ -72,7 +71,7 @@ void main() {
     }
   });
 
-  testWidgets('成品菜单合并平台样式和实例覆盖，不串到下一次展示', (tester) async {
+  testWidgets('显式平台菜单合并紧凑样式和实例覆盖，不串到下一次展示', (tester) async {
     final items = [MenuItem(title: '编辑')];
     final local = MenuStyle(itemStyle: Style(minHeight: 52));
     final custom = await openMenu(tester, items: items, style: local);
@@ -281,7 +280,7 @@ void main() {
         WidgetsApp(
           color: Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
-            child: ContextMenu(
+            child: M2ContextMenu(
               transition: transition ?? slide,
               style: const MenuStyle(itemStyle: Style(minHeight: 52)),
               menus: [MenuItem(title: '复制')],

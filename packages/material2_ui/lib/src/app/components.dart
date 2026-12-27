@@ -1,22 +1,75 @@
+import 'package:core_widgets/base_widgets.dart' show Form, FormItem;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/style.dart';
+import 'package:core_widgets/style.dart' hide Transform;
+import 'package:flutter/widgets.dart' show Alignment, BuildContext, Color, Directionality, Transform;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
+import '../components/basic/icon.dart';
 import '../selection/menus.dart';
+import '../theme.dart';
 
-/// 沿用核心滚动预设，默认使用 [M2SelectionStyle]。
+/// 安装品牌配色、图标和选区工具栏。滚动条与刷新器继续按当前平台选择。
 class M2Components extends Components {
   const M2Components();
+
+  /// WidgetsApp 需要本地化日期、时间等控件时传给 localizationsDelegates。
+  /// 这里包含 material_ui 自己的本地化类型，与 Flutter Material 的同名类型不同。
+  static const localizationsDelegates = GlobalMaterialLocalizations.delegates;
+
+  @override
+  Style get style => super.style.merge(M2Theme.style);
+
+  @override
+  PlatformIcons get icons => const M2PlatformIcons();
 
   @override
   SelectionStyle get selectionStyle => const M2SelectionStyle();
 }
 
-/// 只为选区工具栏补充分享、打开链接和系统文本处理，其他样式沿用核心预设。
+/// 为选区工具栏补充系统操作，并在表单报错时给提示首行留出空间。
 class M2SelectionStyle extends SelectionStyle {
   const M2SelectionStyle();
 
   @override
   SelectionMenuBuilder? get floatingToolbarBuilder => MaterialSelectionMenus.toolbar;
+
+  @override
+  SelectionHandleBuilder? get handleBuilder => _buildHandle;
+
+  /// 水滴以尖端对齐光标。只缩放绘制，不改尺寸、锚点或 44px 热区，
+  /// 否则热区会向上移动，拦截用户点击光标旁边的文字。
+  SelectionHandleSpec? _buildHandle(
+    BuildContext context, {
+    required SelectionHandleDirection direction,
+    required Color color,
+    required double stemLength,
+  }) {
+    final handle = super.handleBuilder?.call(context, direction: direction, color: color, stemLength: stemLength);
+    // 原生 iOS 选区杆的锚点不在顶部，保留其长度与圆点位置。
+    if (handle == null || handle.anchor.dy != 0) return handle;
+    final item = FormItem.maybeOf(context);
+    if (item == null || !item.growForError) return handle;
+    final prop = item.prop;
+    final error =
+        item.error ?? (prop == null ? null : Form.maybeOf(context, listen: true, prop: prop)?.errorMessages[prop]);
+    var scale = 1.0;
+    if (error?.isNotEmpty == true) {
+      // 常规与紧凑错误槽顶部各有 4 / 2px 间距，水滴相应限制为 14 / 12px。
+      final gap = item.errorStyle?.padding?.resolve(Directionality.of(context)).top ?? 0;
+      final limit = 10.0 + gap.clamp(0.0, 4.0);
+      if (handle.size.height > limit) scale = limit / handle.size.height;
+    }
+    return (
+      size: handle.size,
+      anchor: handle.anchor,
+      child: Transform.scale(
+        alignment: Alignment(handle.anchor.dx * 2 / handle.size.width - 1, -1),
+        scale: scale,
+        transformHitTests: false,
+        child: handle.child,
+      ),
+    );
+  }
 }
 
 /// 保留原有的 Material 2 构造入口，外观和交互由核心的 [ThemedScrollbar] 实现。

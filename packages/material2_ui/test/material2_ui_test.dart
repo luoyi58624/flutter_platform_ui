@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show InputState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -46,7 +45,6 @@ void main() {
     expect(m2, same(const M2SelectionStyle()));
     expect(m2.contextMenuBuilder, MaterialSelectionMenus.contextMenu);
     expect(m2.floatingToolbarBuilder, MaterialSelectionMenus.toolbar);
-    expect(m2.handleBuilder, buildAndroidHandle);
     final context = tester.element(find.byType(Column));
     for (final components in seen) {
       expect(components.scrollbarBuilder?.call(context), isA<AndroidScrollbar>());
@@ -55,7 +53,16 @@ void main() {
     expect(seen[2].selectionStyle.floatingToolbarBuilder, isNull);
     expect(seen[2].selectionStyle.contextMenuBuilder, m2.contextMenuBuilder);
     final core = seen.last.selectionStyle;
-    expect(core.handleBuilder, m2.handleBuilder);
+    expect(core.handleBuilder, buildAndroidHandle);
+    for (final direction in SelectionHandleDirection.values) {
+      SelectionHandleSpec handle(SelectionStyle style) =>
+          style.handleBuilder!(context, direction: direction, color: const Color(0xff123456), stemLength: 24)!;
+      final native = handle(core);
+      final actual = handle(m2);
+      expect(actual.size, native.size);
+      expect(actual.anchor, native.anchor);
+      expect(actual.child.runtimeType, native.child.runtimeType);
+    }
     expect(core.magnifierSize, m2.magnifierSize);
     expect(m2.magnifierBuilder, buildAndroidMagnifier);
     expect(core.magnifierBuilder, m2.magnifierBuilder);
@@ -65,8 +72,8 @@ void main() {
 
   testWidgets('成品入口提供输入框预设，局部样式和多行配置直接送到底层', (tester) async {
     const local = Style(padding: EdgeInsets.all(7));
-    const field = Input.textarea(style: local, rows: 4);
-    expect(const Input().style?.border, isNotNull);
+    const field = M2Input.textarea(style: local, rows: 4);
+    expect(const M2Input().style, isNull);
     expect(field.style, same(local));
     expect(field.maxLine, 4);
     expect(field.minLine, 4);

@@ -1,25 +1,65 @@
 # material2_ui
 
-`package:material2_ui/material2_ui.dart` 只导出 Material 2 的组件与预设。下层组件与样式请从 [core_widgets](../core_widgets/README.md) 对应入口导入。导入包不产生注册副作用。[完整示例](../../example/lib/main.dart)。
+应用只需依赖本包并导入 `package:material2_ui/material2_ui.dart` 和用到的 Flutter SDK 类型。安装 `M2Components` 后直接使用 **M2Button、M2Input**；不需要导入基础组件，也不用在预设里注册控件构造器。
+
+[32 个交互示例与截图](example/README.md) · [只用公开入口的实测](test/public_api_test.dart) · [基础层职责与迁移对照](../../docs/plans/ui-packages/material2-base-audit.md)
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 void main() {
+  var city = '';
   runApp(WidgetsApp(
-    color: const Color(0xffffffff),
-    builder: (_, _) => Material2Root(
-      child: Center(child: Button(onTap: (_) {}, child: '保存')),
+    color: const Color(0xff6200ee),
+    // 日期、时间等弹层跟随应用语言；不必再导入别的组件库。
+    supportedLocales: const [Locale('zh', 'CN')],
+    localizationsDelegates: M2Components.localizationsDelegates,
+    builder: (_, _) => ComponentProvider(
+      components: const M2Components(),
+      child: Center(
+        child: SizedBox(
+          width: 280,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            M2Input(placeholder: '城市', clearable: true, onChanged: (v) => city = v),
+            M2Button(type: .primary, child: '保存', onTap: (_) => debugPrint(city)),
+          ]),
+        ),
+      ),
     ),
   ));
 }
 ```
 
+含弹层的页面要保留 Navigator 和 Overlay。已有应用可在 `WidgetsApp.builder` 中返回 `ComponentProvider(components: const M2Components(), child: child!)`，不要丢弃传入的导航子树。完整写法见[画廊入口](example/lib/main.dart)。在宿主 pubspec 中开启 `flutter: uses-material-design: true` 以打包图标字体。
+
+## 使用哪些类型
+
+- 操作与布局：M2Button、M2ButtonGroup、M2IconButton、M2Card、M2Scaffold、M2AppBar、M2Tabs、M2BottomTabBar。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
+- 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
+- `M2RadioGroup<T>` 中用 `M2Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `M2Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
+- 表单：M2Form、M2FormItem、M2Input、M2Input.textarea、M2InputNumber、M2Select / M2Select.multi、M2Picker、M2DatePicker、M2TimePicker、M2Slider、M2Radio、M2Checkbox、M2Switch / M2Switch.tile。
+- 分组和数据：原来使用裸分组的地方改用 M2CheckboxGroup、M2RadioGroup、M2TagGroup、M2ListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
+- `M2Tree` 默认文本过长时，鼠标[停在文件名上](example/screenshots/m2-tree-preview-hover.png)或用键盘定位（[浅色](example/screenshots/m2-tree-preview-wide.png)、[暗色 RTL](example/screenshots/m2-tree-preview-end.png)），停留半秒即可查看全名。鼠标移出或树持焦时按 Escape 收起，点击相邻文件仍然有效。自定义内容不自动添加提示。
+- 命令：M2Menu 和 M2MenuBar 用 `items`；M2PopupMenu 和 M2ContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
+- 浮层与反馈：M2Dropdown、M2FloatingToolbar、M2Dialog、M2Drawer、M2Tooltip、M2Toast、M2Message。完整名称以[公开入口](lib/material2_ui.dart)为准。
+- `M2DialogConfirm` 在[横屏键盘上方](example/screenshots/m2-dialog-compact-landscape.png)优先保留输入与按钮热区。两行操作放不下时，可以在操作区滚动，也可用 Tab 或 Shift+Tab [显露当前操作](example/screenshots/m2-dialog-scroll-confirm.png)。
+
+## 表单提交
+
+保存按钮直接调用 `M2Form.of(context).submit()` 或 `formKey.currentState!.submit()`，返回 true 再读取模型。显式提交会按编辑器规则确认输入法候选、拦截单独的负号等数字残稿，失败时显示出错字段。无需在每个输入框挂 Key，也不要先主动失焦让数字被舍入。仅检查已写回模型的值用 `validate()`。参见[报名](example/lib/src/examples/form.dart)、[带独立草稿的编辑弹窗](example/lib/src/examples/table.dart)和[基础表单契约](../core_widgets/lib/src/base_widgets/forms/form/README.md)。
+
+## 提示与消息
+
+- 图标按钮用 `M2IconButton(tooltip: ...)`；需要箭头、方向或长说明时用 `M2Tooltip` 包裹目标。默认横向纯文本提示在可用宽度内换行，极窄时改到上方或下方。自定义面板、指定宽度的内容仍按调用方配置布局。
+- `M2Toast.show(context, text)` 不接收操作；要带撤销按钮用 `M2Message.show(context, widget)`。两者只替换各自类型，默认底部轻提示给消息、键盘和底栏留空间。若常驻通知只对当前页面有效，保留返回的句柄并在页面 `dispose` 中调用 `close()`，离场结束可等待 `closed`。[归档示例](example/lib/src/examples/feedback.dart)。
+
+## 预设与选区
+
 - `Material2Root` 通过 `ComponentProvider` 提供根样式，按 `components.style → theme → style` 的顺序合并。组件预设优先采用 `components` 参数，其次沿用外层预设，根部缺省为 `const M2Components()`。
-- Button、Card、Input、ContextMenu、PopupMenu、Dropdown 复用下层行为并设置默认值。Scroll、Popup、Menu 和 FloatingToolbar 从 `cores.dart` 导入，Form 从 `base_widgets.dart` 导入。直接使用 Menu 时可指定 `MaterialMenuStyle.resolve()`。
 - 覆写 `M2Components.icons` 可替换子树的平台图标。只改变局部变量时，用 `Div(style: Style(vars: ...), child: ...)`，不必重新安装预设。
-- `M2Components.selectionStyle` 默认使用 `M2SelectionStyle`。它沿用核心的右键菜单、句柄和放大镜，只在浮动工具栏中追加分享、打开链接和系统文本处理。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
+- `M2Switch.tile(title: '接收通知', subtitle: '关闭后保留偏好', modelValue: notifications)` 将整行作为一个开关。标题、说明和滑块共用焦点与读屏操作；只有滑块区接受横拖。若同一行还需要独立按钮，使用 `M2ListTile` 和单独的 `M2Switch`，不要在整行开关上再包点击事件。
+- `M2Components.selectionStyle` 默认使用 `M2SelectionStyle`。右键菜单、手柄定位和放大镜沿用核心；浮动工具栏追加分享、打开链接和系统文本处理。表单错误显示在正文下方时，默认水滴绕尖端收小，不移动原有拖动区域，也不改变 iOS 选区杆或自定义手柄。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 定制句柄时，覆写选区样式的 `handleBuilder`，也可以直接复用 `buildAndroidHandle` 或 `buildIosHandle`。定制放大镜时，覆写 `magnifierSize` 或 `magnifierBuilder`。`MaterialMenuStyle` 是核心 `PlatformMenuStyle` 的兼容别名。
 
 系统分享、打开外部链接和 Android 文本处理只在本层发起；可用性取决于目标平台与宿主插件。

@@ -1,7 +1,6 @@
 import 'package:core_widgets/cores.dart' as core show Scroll;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +21,9 @@ void main() {
         color: const Color(0xffffffff),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: ContextMenu(
+        home: M2ContextMenu(
+          // 这组几何断言针对紧凑的 156 宽移动平台样式。
+          usePlatformStyle: true,
           popupKey: popup,
           menus: items,
           viewportPadding: const EdgeInsets.all(12),

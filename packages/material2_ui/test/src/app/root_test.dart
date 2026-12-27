@@ -75,14 +75,24 @@ void main() {
     }
 
     final light = await show(.light);
-    expect(palette, (ink, icon, page, TokenExt.lightColors[Tokens.cardColor], const Color(0xff123456), true));
+    expect(palette, (ink, icon, page, M2Theme.style.vars![Tokens.cardColor], const Color(0xff123456), true));
     expect((light.textStyle.color, light.inheritedBox.iconColor, light.box.bgColor), (ink, icon, page));
     expect((selection.backgroundColor, selection.color), (highlight, const Color(0xffffffff)));
 
     final dark = await show(.dark);
-    const lightInk = Color(0xfff1f2f3);
-    expect(palette, (lightInk, lightInk, darkPage, const Color(0xff555555), const Color(0xff123456), true));
-    expect((dark.textStyle.color, dark.inheritedBox.iconColor, dark.box.bgColor), (lightInk, lightInk, darkPage));
+    const lightInk = Color(0xfff5f5f5);
+    expect(palette, (
+      lightInk,
+      const Color(0xfff1f2f3),
+      darkPage,
+      const Color(0xff555555),
+      M2Theme.style.onDark!.vars![ThemeType.primary],
+      true,
+    ));
+    expect(
+      (dark.textStyle.color, dark.inheritedBox.iconColor, dark.box.bgColor),
+      (lightInk, const Color(0xfff1f2f3), darkPage),
+    );
     expect((selection.backgroundColor, selection.color), (darkHighlight, const Color(0xffffffff)));
   });
 
@@ -101,7 +111,7 @@ void main() {
               expect(theme.currentBgColor, local);
               expect(theme.textColor, const Color(0xff242424));
               expect(theme.iconColor, const Color(0xff242424));
-              expect(theme.bgColor, TokenExt.lightColors[Tokens.bgColor]);
+              expect(theme.bgColor, M2Theme.style.vars![Tokens.bgColor]);
               return const SizedBox.shrink();
             },
           ),
@@ -168,7 +178,10 @@ void main() {
     Widget scope(Brightness brightness, Color primary) => ThemeModeProvider(
       data: ThemeModeData(brightness: brightness),
       child: Material2Root(
-        style: Style(vars: {ThemeType.primary: primary}),
+        style: Style(
+          vars: {ThemeType.primary: primary},
+          onDark: Style(vars: {ThemeType.primary: primary}),
+        ),
         child: reader,
       ),
     );

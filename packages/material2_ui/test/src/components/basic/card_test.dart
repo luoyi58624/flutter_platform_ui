@@ -1,6 +1,6 @@
+import 'package:core_widgets/base_widgets.dart' show Card;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
@@ -18,7 +18,7 @@ void main() {
     ),
   );
 
-  testWidgets('卡片不预设外观，未声明背景时继承祖先，移除后恢复继承', (tester) async {
+  testWidgets('文字变体卡片不预设底色，未声明背景时继承祖先，移除后恢复继承', (tester) async {
     late Color background;
     final reader = Builder(
       builder: (context) {
@@ -34,9 +34,10 @@ void main() {
         host(
           Div(
             style: Style(vars: {Tokens.bgColor: page, Tokens.currentBgColor: ancestor}),
-            child: Card(
+            child: M2Card(
+              variant: .text,
               style: const Style(vars: {#custom: true}).merge(outer),
-              child: Card(style: inner, child: reader),
+              child: M2Card(variant: .text, style: inner, child: reader),
             ),
           ),
         ),
@@ -47,7 +48,7 @@ void main() {
     await show();
     expect(background, white);
     expect(tester.widget<Card>(find.byType(Card).last).style?.bgColor, isNull);
-    expect(tester.getSize(find.byType(Card).first), const Size(60, 24));
+    expect(tester.getSize(find.byType(Card).first).height, 24);
     await show(outer: const Style(bgColor: blue));
     expect(background, blue);
     await show(
@@ -86,33 +87,44 @@ void main() {
     expect(tester.renderObject<RenderDiv>(find.byType(Card)).committedResolvedStyle.box.bgColor, blue);
   });
 
-  test('传递卡片背景色时保留焦点、禁用、选中及区域语义', () {
+  testWidgets('传递卡片背景色时保留焦点、禁用、选中及区域语义', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    final card = Card(
-      focusNode: node,
-      autofocus: true,
-      disabled: true,
-      selected: false,
-      semanticLabel: '订单详情',
-      style: const Style(bgColor: blue),
+    await tester.pumpWidget(
+      host(
+        M2Card(
+          child: '内容',
+          focusNode: node,
+          autofocus: true,
+          disabled: true,
+          selected: false,
+          semanticLabel: '订单详情',
+          style: const Style(bgColor: blue),
+        ),
+      ),
     );
+    final card = tester.widget<Card>(find.byType(Card));
     expect(card.focusNode, same(node));
     expect(card.autofocus, isTrue);
     expect(card.disabled, isTrue);
     expect(card.semantics.properties.selected, isFalse);
     expect(card.semantics.properties.label, '订单详情');
-    expect(card.style!.vars, {Tokens.currentBgColor: blue});
+    expect(card.style!.vars![Tokens.currentBgColor], blue);
   });
 
-  test('只处理直接声明的背景色，不复制无底色样式或改写状态变体', () {
+  testWidgets('只传递显式底色，不把悬停态颜色提前注入正文', (tester) async {
     const hover = Style(bgColor: red);
-    const style = Style(onHover: hover);
-    expect(Card(style: style).style, same(style));
-    final card = Card(
-      style: const Style(bgColor: blue, onHover: hover),
+    await tester.pumpWidget(
+      host(
+        const M2Card(
+          variant: .text,
+          style: Style(bgColor: blue, onHover: hover),
+          child: '正文',
+        ),
+      ),
     );
-    expect(card.style!.vars, {Tokens.currentBgColor: blue});
-    expect(card.style!.onHover, same(hover));
+    final card = tester.widget<Card>(find.byType(Card));
+    expect(card.style!.vars![Tokens.currentBgColor], blue);
+    expect(card.style!.onHover?.bgColor, red);
   });
 }

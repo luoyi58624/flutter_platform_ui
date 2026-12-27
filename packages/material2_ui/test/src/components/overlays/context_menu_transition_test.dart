@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +18,7 @@ void main() {
     Future<PopupTransition?> transition([PopupTransition? override]) async {
       await tester.pumpWidget(
         app(
-          home: ContextMenu(transition: override, child: const Div()),
+          home: M2ContextMenu(transition: override, child: const Div()),
         ),
       );
       return tester.widget<Popup>(find.byType(Popup)).transition;
@@ -42,7 +41,7 @@ void main() {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       app(
-        home: ContextMenu(popupKey: key, builder: (_) => box, child: trigger),
+        home: M2ContextMenu(popupKey: key, builder: (_) => box, child: trigger),
       ),
     );
     final popup = key.currentState!;
@@ -75,7 +74,7 @@ void main() {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       app(
-        home: ContextMenu(
+        home: M2ContextMenu(
           popupKey: key,
           menus: [MenuItem(title: '重命名', onPressed: target.requestFocus)],
           child: Column(
@@ -105,7 +104,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       app(
-        home: ContextMenu(
+        home: M2ContextMenu(
           popupKey: key,
           menus: [
             MenuItem(title: '打开', onPressed: () => calls++),
@@ -149,7 +148,7 @@ void main() {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       app(
-        home: ContextMenu(
+        home: M2ContextMenu(
           popupKey: key,
           menus: const [MenuItem(title: '打开')],
           child: Column(
@@ -189,7 +188,7 @@ void main() {
     const shift = Offset(2, 3);
     await tester.pumpWidget(
       app(
-        home: ContextMenu(popupKey: key, offset: shift, builder: (_) => box, child: trigger),
+        home: M2ContextMenu(popupKey: key, offset: shift, builder: (_) => box, child: trigger),
       ),
     );
     for (final (point, origin) in const [
@@ -221,7 +220,7 @@ void main() {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       app(
-        home: ContextMenu(popupKey: key, builder: (_) => box, child: trigger),
+        home: M2ContextMenu(popupKey: key, builder: (_) => box, child: trigger),
       ),
     );
     final popup = key.currentState!;

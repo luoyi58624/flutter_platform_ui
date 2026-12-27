@@ -1,0 +1,334 @@
+import 'package:material2_ui/src/core.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
+
+Widget _host(Widget child, {bool reduced = false}) => MediaQuery(
+  data: MediaQueryData(disableAnimations: reduced),
+  child: Directionality(
+    textDirection: .ltr,
+    child: Center(child: child),
+  ),
+);
+
+Finder get _button => find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.button == true);
+Finder get _waves => find.byWidgetPredicate(
+  (widget) => widget is Div && widget.style?.bgColor != null && (widget.style?.animation?.isNotEmpty ?? false),
+);
+
+const _style = Style(width: 120, height: 64, padding: EdgeInsets.all(20), bgColor: Color(0xffffffff));
+const _buttonKey = ValueKey('ripple-target');
+
+void main() {
+  testWidgets('有 key 的视图重排后，正在播放的波纹仍属于原视图', (tester) async {
+    const a = ValueKey('a'), b = ValueKey('b');
+    Widget item(Key key) => Div(
+      key: key,
+      style: _style,
+      event: Event(onTap: (_) {}),
+      child: '视图',
+    ).withRipple();
+    Widget tree(bool reverse) =>
+        _host(Row(mainAxisSize: .min, children: reverse ? [item(b), item(a)] : [item(a), item(b)]));
+    await tester.pumpWidget(tree(false));
+    await tester.tap(find.byKey(a));
+    await tester.pump();
+    expect(_waves, findsOneWidget);
+    await tester.pumpWidget(tree(true));
+    expect(tester.getCenter(_waves), tester.getCenter(find.byKey(a)));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('波纹默认硬裁剪，支持自定义裁剪并保留宿主样式优先级', (tester) async {
+    const view = Div(key: _buttonKey, style: _style, child: '波纹');
+    Clip? clip() => tester.widget<Div>(find.byKey(_buttonKey)).style?.clipBehavior;
+
+    await tester.pumpWidget(_host(view.withRipple()));
+    expect(clip(), Clip.hardEdge);
+    await tester.pumpWidget(_host(view.withRipple(clipBehavior: .none)));
+    expect(clip(), Clip.none);
+    final styled = Div(
+      key: _buttonKey,
+      style: _style.copyWith(clipBehavior: Clip.antiAlias),
+      child: '波纹',
+    );
+    await tester.pumpWidget(_host(styled.withRipple(clipBehavior: .none)));
+    expect(clip(), Clip.antiAlias);
+  });
+
+  testWidgets('普通 Div 保留 key、事件、焦点、选中与内容状态，不增加按钮语义', (tester) async {
+    final key = GlobalKey();
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var taps = 0, downs = 0, childBuilds = 0;
+    final child = Builder(
+      builder: (_) {
+        childBuilds++;
+        return const Div(child: '普通视图');
+      },
+    );
+    final original = Div(
+      key: key,
+      focusNode: focus,
+      autofocus: true,
+      selected: true,
+      event: Event(onTap: (_) => taps++, onTapDown: (_) => downs++),
+      style: _style.copyWith(
+        color: const Color(0xffff0000),
+        vars: const {Tokens.currentColor: Color(0xffff0000)},
+        onTap: Style(
+          color: const Color(0xff0000ff),
+          vars: const {Tokens.currentColor: Color(0xff0000ff)},
+          border: Border.all(borderColor: const Color(0xff123456)),
+        ),
+      ),
+      child: child,
+    );
+    await tester.pumpWidget(_host(original.withRipple()));
+    final view = tester.widget<Div>(find.byKey(key));
+    expect(view.focusNode, same(focus));
+    expect(view.autofocus, isTrue);
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(view.selected, isTrue);
+    expect(view.semantics, isNull);
+    final gesture = await tester.startGesture(tester.getCenter(find.byKey(key)));
+    await tester.pump();
+    expect(downs, 1);
+    expect(tester.widget<Div>(_waves).style!.bgColor, const Color(0xff0000ff));
+    expect(tester.renderObject<RenderDiv>(find.byKey(key)).committedResolvedStyle.box.border, isNotNull);
+    final builds = childBuilds;
+    await tester.pump(const Duration(milliseconds: 125));
+    expect(childBuilds, builds, reason: '逐帧动画由 Div 承担，不重建内容');
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
+  testWidgets('直接组合 Button，沿用事件优先级、键盘激活和读屏语义', (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      _host(
+        M2Button(
+          autofocus: true,
+          event: Event(onTap: (_) => calls.add('event')),
+          onTap: (_) => calls.add('tap'),
+          semanticLabel: '保存',
+          child: '保存',
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(_button);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    expect(calls, ['event', 'event']);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    final semantics = tester.widget<Div>(_button).semantics!.properties;
+    expect(semantics.button, isTrue);
+    expect(semantics.label, '保存');
+    semantics.onTap!();
+    expect(calls, List.filled(4, 'event'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('默认尺寸、块级布局和局部样式不依赖旧预设', (tester) async {
+    await tester.pumpWidget(_host(const M2Button(type: .primary, child: 'A')));
+    final button = tester.widget<Div>(_button);
+    expect(button.style!.bgColor, const Color(0xff6200ee));
+    expect(button.style!.boxShadow, M2Shadow.button);
+    expect(tester.getSize(_button), const Size(64, 36));
+    await tester.pumpWidget(_host(const SizedBox(width: 300, child: M2Button(block: true, child: 'B'))));
+    expect(tester.getSize(_button), const Size(300, 44));
+    await tester.pumpWidget(_host(const M2Button(variant: .outline, style: Style(width: 52, height: 32), child: 'C')));
+    expect(tester.getSize(_button), const Size(52, 32));
+    expect(tester.widget<Div>(_button).style!.border, isNotNull);
+    expect(tester.widget<Div>(_button).style!.boxShadow, isEmpty);
+  });
+
+  testWidgets('明暗配色、祖先主题和按钮自身变量按层合并', (tester) async {
+    for (final dark in [false, true]) {
+      await tester.pumpWidget(
+        _host(
+          ThemeModeProvider(
+            data: ThemeModeData(brightness: dark ? .dark : .light),
+            child: ComponentProvider(
+              components: const Components(),
+              style: M2Theme.style.merge(
+                const Style(vars: {M2ButtonThemeData: M2ButtonThemeData(height: 48, rounded: 10)}),
+              ),
+              child: const M2Button(
+                type: .primary,
+                style: Style(vars: {M2ButtonThemeData: M2ButtonThemeData(rounded: 4)}),
+                child: '保存',
+              ),
+            ),
+          ),
+        ),
+      );
+      final style = tester.widget<Div>(_button).style!;
+      expect(style.bgColor, dark ? M2Colors.purple : const Color(0xff6200ee));
+      expect(style.minHeight, 48);
+      expect(style.borderRadius, BorderRadius.circular(4));
+    }
+  });
+
+  testWidgets('加载不改变原尺寸，加载和禁用时不允许再次激活', (tester) async {
+    var taps = 0;
+    Widget tree({bool loading = false, bool disabled = false}) =>
+        _host(M2Button(loading: loading, disabled: disabled, onTap: (_) => taps++, child: '正在提交内容'));
+    await tester.pumpWidget(tree());
+    final size = tester.getSize(_button);
+    await tester.tap(_button);
+    await tester.pumpWidget(tree(loading: true));
+    expect(find.byType(Progress), findsOneWidget);
+    expect(tester.getSize(_button), size);
+    expect(_waves, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(_waves, findsNothing);
+    await tester.tap(_button);
+    await tester.pumpWidget(tree(disabled: true));
+    await tester.tap(_button);
+    expect(tester.widget<Div>(_button).semantics!.properties.onTap, isNull);
+    expect(taps, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Material 2 按钮的点击和语义范围限于可见表面', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(_host(M2Button(child: 'OK', onTap: (_) => calls++)));
+    final target = tester.getRect(find.byType(M2Button));
+    expect(tester.getRect(_button), target);
+    final face = tester.getRect(_button);
+    expect(tester.getSemantics(_button).rect.size, face.size);
+    for (final dy in [-2.0, target.height + 2]) {
+      await tester.tapAt(target.topCenter + Offset(0, dy));
+      await tester.pumpAndSettle();
+    }
+    expect(calls, 0);
+    await tester.tapAt(face.center);
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    final gesture = await tester.startGesture(face.topCenter + const Offset(0, 2));
+    await gesture.moveTo(face.topCenter - const Offset(0, 3));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+  });
+
+  testWidgets('所有按钮变体均保留波纹', (tester) async {
+    for (final variant in ComponentVariant.values) {
+      for (final reduced in [false, true]) {
+        await tester.pumpWidget(
+          _host(
+            M2Button(variant: variant, child: 'OK'),
+            reduced: reduced,
+          ),
+        );
+        final gesture = await tester.startGesture(tester.getCenter(_button));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(_waves, findsOneWidget);
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
+  testWidgets('长标签在父级限定的宽度内保持有界', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const SizedBox(width: 320, child: M2Button(block: true, child: 'Save changes and continue to the next step')),
+      ),
+    );
+    expect(tester.getSize(_button).width, 320);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('加载环只提升不足 3:1 的默认颜色，禁用文字和显式图标色不受影响', (tester) async {
+    Future<Color> spinner(Brightness mode, {Style? style, ComponentVariant variant = .base}) async {
+      await tester.pumpWidget(
+        _host(
+          ThemeModeProvider(
+            data: ThemeModeData(brightness: mode),
+            child: ComponentProvider(
+              components: const M2Components(),
+              child: M2Card(
+                child: M2Button(type: .primary, variant: variant, loading: true, style: style, child: 'Loading'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      final progress = find.byType(Progress);
+      final canvas = find.descendant(of: progress, matching: find.byType(CustomPaint));
+      expect(tester.getSize(canvas), const Size.square(23));
+      final ring = tester.widget<Progress>(progress).color;
+      if (style == null) {
+        final disabled = tester.widget<Button>(find.byType(Button)).style.onDisabled!;
+        final original = mode == .light ? const Color(0xffa6a6a6) : const Color(0xff8a8a8a);
+        final expected = variant == .text ? original.withValues(alpha: .5) : original;
+        expect(disabled.color, expected);
+        expect(disabled.iconColor, expected);
+        final bg = Color.alphaBlend(disabled.bgColor!, Div.of(tester.element(_button)).currentBgColor);
+        double ratio(Color ink) {
+          final a = Color.alphaBlend(ink, bg).computeLuminance() + .05;
+          final b = bg.computeLuminance() + .05;
+          return a < b ? b / a : a / b;
+        }
+
+        expect(ratio(ring), greaterThanOrEqualTo(3));
+        if (ratio(expected) >= 3) expect(ring, expected);
+      }
+      return ring;
+    }
+
+    for (final mode in Brightness.values) {
+      for (final variant in ComponentVariant.values) {
+        await spinner(mode, variant: variant);
+      }
+    }
+    const custom = Color(0xff123456);
+    expect(await spinner(.light, style: const Style(iconColor: custom)), custom);
+    expect(
+      await spinner(
+        .dark,
+        style: const Style(
+          iconColor: Color(0xff654321),
+          onDisabled: Style(iconColor: custom),
+        ),
+      ),
+      custom,
+    );
+  });
+
+  testWidgets('纯图标、整行和空内容按钮加载时圆环都位于按钮中心', (tester) async {
+    for (final button in const [
+      M2Button(loading: true, child: IconData(0xe001)),
+      M2Button(block: true, loading: true, child: 'Send'),
+      M2Button(loading: true),
+    ]) {
+      await tester.pumpWidget(_host(button));
+      await tester.pump(const Duration(milliseconds: 300));
+      final progress = find.byType(Progress);
+      expect(tester.getCenter(progress), tester.getCenter(_button));
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('同一按钮双指交叠按压，各自释放或取消后不残留波纹', (tester) async {
+    await tester.pumpWidget(_host(M2Button(onTap: (_) {}, child: '点击')));
+    final center = tester.getCenter(_button);
+    final first = await tester.startGesture(center, pointer: 1);
+    final second = await tester.startGesture(center + const Offset(10, 0), pointer: 2);
+    await tester.pump();
+    expect(_waves, findsNWidgets(2));
+    await second.cancel();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(_waves, findsOneWidget);
+    await first.up();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(_waves, findsNothing);
+  });
+}

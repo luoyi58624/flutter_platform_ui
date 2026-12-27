@@ -1,0 +1,228 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart';
+import 'package:material2_ui/src/core.dart';
+
+import 'support/host.dart';
+
+void main() {
+  final desktop = TargetPlatformVariant.only(TargetPlatform.windows);
+  Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
+  Finder row(String value) => find
+      .ancestor(
+        of: label(value),
+        matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.enabled != null),
+      )
+      .first;
+
+  double ratio(Color a, Color b) {
+    final x = a.computeLuminance() + .05;
+    final y = b.computeLuminance() + .05;
+    return x > y ? x / y : y / x;
+  }
+
+  testWidgets('半透明菜单与菜单栏在实际底色上显示标题、状态、图标和快捷键，禁用项只减淡一次', (t) async {
+    const panel = Color(0x99ffffff);
+    const page = Color(0xff121212);
+    const commands = [
+      MenuItem.group(title: '操作'),
+      MenuItem(title: '启用', selected: true, shortcut: Shortcut.copy),
+      MenuItem(title: '编辑', leading: Icons.share, shortcut: Shortcut.cut),
+      MenuItem(title: '锁定', disabled: true, leading: Icons.undo, shortcut: Shortcut.paste),
+    ];
+    await t.pumpWidget(
+      M2TestHost.build(
+        Div(
+          style: const Style(bgColor: page, vars: {Tokens.currentBgColor: page}),
+          child: const Column(
+            mainAxisSize: .min,
+            children: [
+              M2MenuBar(
+                style: Style(bgColor: panel),
+                items: [MenuItem(title: '文件', children: commands)],
+              ),
+              M2Menu(
+                themeData: M2MenuThemeData(bgColor: panel, elevation: 0),
+                items: commands,
+              ),
+            ],
+          ),
+        ),
+        brightness: .dark,
+      ),
+    );
+    await t.pumpAndSettle();
+    final surface = Color.alphaBlend(panel, page);
+    final group = Div.of(t.element(label('操作'))).textStyle.color!;
+    expect(ratio(Color.alphaBlend(group, surface), surface), greaterThanOrEqualTo(4.5));
+    final root = find.byWidgetPredicate((w) => w is Div && w.key == const ValueKey<Object>('文件'));
+    for (final target in [root, row('启用'), row('编辑')]) {
+      final style = t.widget<Div>(target).style!;
+      for (final state in [style, style.onHover!, style.onFocusVisible!]) {
+        final background = state.bgColor == null ? surface : Color.alphaBlend(state.bgColor!, surface);
+        final text = Color.alphaBlend(state.color ?? style.color!, background);
+        final icon = Color.alphaBlend(state.iconColor ?? style.iconColor!, background);
+        expect(ratio(text, background), greaterThanOrEqualTo(4.5), reason: '$target $text / $background');
+        expect(ratio(icon, background), greaterThanOrEqualTo(3));
+      }
+    }
+    for (final command in commands.skip(1)) {
+      final shortcut = find.byWidgetPredicate((w) => w is Div && w.child == command.shortcut!.label);
+      final title = Div.of(t.element(label(command.title! as String))).textStyle.color!;
+      expect(t.widget<Div>(shortcut).style?.opacity ?? 1, 1);
+      expect(Div.of(t.element(shortcut)).textStyle.color, title);
+      if (command.disabled) expect(title.a, closeTo(.38, .001));
+    }
+  }, variant: desktop);
+
+  testWidgets('分界灰底上的图标在悬停、按压期间仍清晰，并仅执行一次', (t) async {
+    const boundary = ValueKey('菜单状态');
+    const glyph = Icon.svg('<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>');
+    var taps = 0;
+    await t.pumpWidget(
+      M2TestHost.build(
+        RepaintBoundary(
+          key: boundary,
+          child: Div(
+            style: const Style(bgColor: Color(0xffffffff), vars: {Tokens.currentBgColor: Color(0xffffffff)}),
+            child: M2Menu(
+              themeData: const M2MenuThemeData(bgColor: Color(0x88000000), elevation: 0),
+              items: [MenuItem(title: '共享', leading: glyph, onPressed: () => taps++)],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final icon = find.byWidget(glyph);
+    final node = t.renderObject<RenderRepaintBoundary>(find.byKey(boundary));
+    final spot = node.globalToLocal(t.getCenter(icon));
+    // 在矢量方块的中心和旁边取像素；检测真实图标与波纹的叠色，而非样式声明。
+    Future<Color> sample() async {
+      final colors = await t.runAsync(() async {
+        final image = await node.toImage();
+        try {
+          final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+          Color pixel(int offset) {
+            final index = ((spot.dy.floor() * image.width) + spot.dx.floor() + offset) * 4;
+            return Color.fromARGB(255, bytes.getUint8(index), bytes.getUint8(index + 1), bytes.getUint8(index + 2));
+          }
+
+          return (pixel(0), pixel(10));
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(ratio(colors!.$1, colors.$2), greaterThanOrEqualTo(3), reason: '$colors');
+      return colors.$2;
+    }
+
+    final idle = await sample();
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(t.getCenter(icon));
+    await t.pumpAndSettle();
+    final hover = await sample();
+    expect(hover, isNot(idle));
+    await mouse.down(t.getCenter(icon));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 250));
+    expect(await sample(), isNot(hover));
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(taps, 1);
+  }, variant: desktop);
+
+  testWidgets('白面板下的独立深底行、主题行与子菜单重新选色，明确指定的颜色仍优先', (t) async {
+    const dark = Color(0xff202020);
+    const custom = Color(0xffacefed);
+    const hover = Color(0xff223344);
+    const commands = [
+      MenuItem(
+        title: '更多',
+        autofocus: true,
+        submenuStyle: MenuStyle(style: Style(bgColor: dark)),
+        children: [
+          MenuItem(title: '子项'),
+          MenuItem(title: '子选项', selected: true),
+        ],
+      ),
+      MenuItem(
+        title: '独立',
+        style: Style(bgColor: dark),
+      ),
+      MenuItem(
+        title: '主题',
+        style: Style(
+          vars: {M2MenuItemThemeData: M2MenuItemThemeData(itemStyle: Style(bgColor: dark))},
+        ),
+      ),
+      MenuItem(
+        title: '定制',
+        style: Style(
+          bgColor: dark,
+          color: custom,
+          onHover: Style(bgColor: hover),
+        ),
+      ),
+    ];
+    await t.pumpWidget(M2TestHost.build(const M2Menu(items: commands)));
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.pumpAndSettle();
+    expect(find.byType(Menu), findsNWidgets(2));
+    for (final name in ['独立', '主题', '子项', '子选项']) {
+      final vars = Div.of(t.element(label(name)));
+      expect(vars.currentBgColor, dark, reason: name);
+      final style = t.widget<Div>(row(name)).style!;
+      final hover = Color.alphaBlend(style.onHover!.bgColor!, dark);
+      expect(ratio(vars.textStyle.color!, hover), greaterThanOrEqualTo(4.5), reason: name);
+      if (name == '独立' || name == '主题') expect(style.onHover!.bgColor!.a, 1);
+    }
+    expect(Div.of(t.element(label('定制'))).textStyle.color, custom);
+    expect(t.widget<Div>(row('定制')).style!.onHover!.bgColor, hover);
+  }, variant: desktop);
+
+  testWidgets('320 窄屏大字号长菜单：方向键自动滚动，跳过禁用并激活当前可见行', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(320, 400);
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    const target = ValueKey('目标');
+    final log = <int>[];
+    await t.pumpWidget(
+      M2TestHost.build(
+        M2PopupMenu(
+          menus: [for (var i = 0; i < 40; i++) MenuItem(title: '命令 $i', disabled: i == 8, onPressed: () => log.add(i))],
+          child: const Div(
+            key: target,
+            style: Style(width: 100, height: 52, bgColor: Color(0xffeeeeee)),
+          ),
+        ),
+        direction: .rtl,
+      ),
+    );
+    await t.tap(find.byKey(target));
+    await t.pumpAndSettle();
+    final panel = t.getRect(find.byType(Menu));
+    expect(t.getRect(row('命令 16')).top, greaterThan(panel.bottom));
+    for (var i = 0; i < 16; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await t.pumpAndSettle();
+    }
+    final active = row('命令 16');
+    final bounds = t.getRect(active);
+    expect(bounds.top, greaterThanOrEqualTo(panel.top));
+    expect(bounds.bottom, lessThanOrEqualTo(panel.bottom));
+    expect(active.hitTestable(), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(log, [16]);
+    expect(find.byType(Menu), findsNothing);
+  }, variant: desktop);
+}
