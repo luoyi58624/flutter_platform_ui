@@ -1,0 +1,130 @@
+import 'dart:io';
+
+import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/core.dart';
+import 'cases.dart';
+
+void main() {
+  final env = Platform.environment;
+  final mode = env['MOUNT_MODE'] ?? 'shared';
+  const n = 100;
+  final group = env['MOUNT_MATRIX'] ?? 'size,color,text';
+  testWidgets('挂载矩阵 $group / $mode：新节点、外框和按需分配', (tester) async {
+    final body = ValueNotifier<Widget>(EmptyWidget.instance);
+    addTearDown(body.dispose);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const .new(1066, 864);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: DefaultTextStyle(
+          style: MountCase.textStyle,
+          child: Align(
+            alignment: .topLeft,
+            child: ValueListenableBuilder<Widget>(valueListenable: body, builder: (_, child, _) => child),
+          ),
+        ),
+      ),
+    );
+
+    for (final name in group.split(',')) {
+      final scene = MountCase.values.byName(name);
+      final text = const {
+        MountCase.text,
+        MountCase.styled,
+        MountCase.han,
+        MountCase.mixed,
+        MountCase.rich,
+        MountCase.label,
+      }.contains(scene);
+      List<Rect>? official;
+      for (final arm in ['flutter', 'div']) {
+        final useDiv = arm == 'div';
+        final tree = scene.batch(arm, mode, n) as Wrap;
+        expect(find.byWidget(EmptyWidget.instance), findsOneWidget);
+        BenchmarkProbe.reset();
+        body.value = tree;
+        await tester.pump();
+        final elements = <Element>[];
+        tester.element(find.byWidget(tree)).visitChildElements(elements.add);
+        expect(elements, hasLength(n));
+        final rects = [
+          for (final element in elements)
+            (element.findRenderObject()! as RenderBox).localToGlobal(.zero) & element.size!,
+        ];
+        if (useDiv) {
+          expect(rects, official, reason: name);
+          final rows = tester.widgetList<Div>(find.byType(Div));
+          expect(rows, hasLength(n));
+          expect(BenchmarkProbe.performLayoutCount, n);
+          if (scene == .size || scene == .color) {
+            expect((Set<Object>.identity()..addAll(rows.map((row) => row.style!))).length, mode == 'shared' ? 1 : n);
+          }
+        } else {
+          official = rects;
+          expect(BenchmarkProbe.performLayoutCount, 0);
+        }
+        expect(BenchmarkProbe.cascadeTickCount, lessThanOrEqualTo(useDiv ? n : 0));
+        expect(BenchmarkProbe.builderBuildCount, lessThanOrEqualTo(useDiv ? n : 0));
+        expect(BenchmarkProbe.textLayerInstantiateCount, useDiv && text ? n : 0);
+        expect(BenchmarkProbe.textPainterConfigureCount, useDiv && text ? n : 0);
+        expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
+        expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
+        expect(BenchmarkProbe.focusStateInstantiateCount, 0);
+        expect(BenchmarkProbe.varSources, 0);
+        expect(BenchmarkProbe.animDriverInstantiateCount, 0);
+        body.value = EmptyWidget.instance;
+        await tester.pump();
+        expect(elements.where((e) => e.mounted), isEmpty);
+      }
+    }
+  }, semanticsEnabled: false);
+
+  testWidgets('列表首屏和滚入各 10 个新行，按压与释放的背景一致', (tester) async {
+    for (final arm in ['flutter', 'div']) {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      BenchmarkProbe.reset();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: DefaultTextStyle(
+            style: MountCase.textStyle,
+            child: Align(
+              alignment: .topLeft,
+              child: MountCase.list.batch(arm, 'vary', n, scroll: scroll),
+            ),
+          ),
+        ),
+      );
+      final div = arm == 'div';
+      final finder = find.byType(div ? Div : ColoredBox);
+      final old = tester.elementList(finder).toList();
+      expect(old, hasLength(10));
+      final first = old.first;
+      expect(first.size, const Size(320, 32));
+      expect(BenchmarkProbe.eventDispatcherInstantiateCount, div ? 10 : 0);
+      scroll.jumpTo(320);
+      await tester.pump();
+      expect(finder, findsNWidgets(10));
+      expect(old.where((e) => e.mounted), isEmpty);
+      expect(BenchmarkProbe.eventDispatcherInstantiateCount, div ? 20 : 0);
+      Color? color() => div
+          ? tester.renderObject<RenderDiv>(finder.first).committedResolvedStyle.box.bgColor
+          : tester.widget<ColoredBox>(finder.first).color;
+      final rest = color();
+      final gesture = await tester.startGesture(const .new(20, 16), kind: .mouse);
+      await tester.pump();
+      expect(color(), MountCase.ink, reason: arm);
+      await gesture.up();
+      await tester.pump();
+      expect(color(), rest);
+      await tester.pumpWidget(EmptyWidget.instance);
+    }
+  });
+}

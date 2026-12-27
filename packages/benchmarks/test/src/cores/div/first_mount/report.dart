@@ -1,0 +1,305 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+/// 读取每进程一份的原始帧，或复算归档。输出每个场景、阶段和线程一条 JSON。
+void main(List<String> args) {
+  if (args.isEmpty || args.length > 3) {
+    throw ArgumentError('report.dart <前缀 | jsonl.gz> [输出.jsonl.gz | -] [AA.jsonl.gz]');
+  }
+  final input = args.first;
+  final archive = input.endsWith('.gz');
+  final files = archive
+      ? [File(input)]
+      : File(input).parent.listSync().whereType<File>().where((f) {
+          final name = f.path.split(Platform.pathSeparator).last;
+          return name.startsWith(input.split(Platform.pathSeparator).last) && name.endsWith('.jsonl');
+        }).toList();
+  if (files.isEmpty) throw StateError('没有匹配的进程');
+  files.sort((a, b) => a.path.compareTo(b.path));
+  String fromArchive(File file) => utf8.decode(gzip.decode(file.readAsBytesSync()));
+  final raw = files.map((f) => (archive ? fromArchive(f) : f.readAsStringSync()).trimRight()).join('\n');
+  final report = MountReport()..read(raw);
+  final reference = args.length == 3 ? (MountReport()..read(fromArchive(File(args[2])))) : null;
+  for (final row in report.summary(reference: reference)) {
+    stdout.writeln(jsonEncode(row));
+  }
+  if (args.length > 1 && args[1] != '-') {
+    File(args[1])
+      ..createSync(exclusive: true)
+      ..writeAsBytesSync(gzip.encode(utf8.encode(raw)));
+  }
+}
+
+typedef _Frame = ({int ui, int raster});
+typedef _Run = Map<(int, String, String), _Frame>;
+typedef _Point = (int, int);
+
+/// 输入必须包含同一物理场景的左右进程对，不允许根据耗时挑帧或补零。
+final class MountReport {
+  final _runs = <String, Map<(int, String), _Run>>{};
+  final _versions = <String, String>{};
+  final _configs = <String, String>{};
+  final _batches = <String, String>{};
+  final _limits = <String, (int, int, double)>{};
+
+  /// 逐行校验帧号、批次、正反序及计时标记确实在 UI 时间段内。
+  void read(String raw) {
+    final lines = const LineSplitter().convert(raw).iterator;
+    while (lines.moveNext()) {
+      final header = jsonDecode(lines.current) as Map<String, dynamic>;
+      final key = '${header['case']}:${header['mode']}:${header['n']}';
+      final side = (header['batch'] as String).split('_').last;
+      final pair = header['pair'] as int;
+      final revision = header['revision'] as String;
+      final rounds = header['rounds'] as int;
+      final skip = header['settle'] as int;
+      final hz = (header['hz'] as num).toDouble();
+      final run = <(int, String, String), _Frame>{};
+      final group = _runs[key] ??= {};
+      final config = jsonEncode([
+        for (final k in [
+          'fixture',
+          'platform',
+          'mode',
+          'n',
+          'rounds',
+          'settle',
+          'hz',
+          'width',
+          'height',
+          'dpr',
+          'semantics',
+          'locale',
+          'arms',
+        ])
+          header[k],
+      ]);
+      final batch = header['batch'] as String;
+      if (header['fixture'] != 2 ||
+          header['engine'] != 'profile' ||
+          header['unit'] != 'us' ||
+          header['n'] != 100 ||
+          header['pid'] is! int ||
+          header['platform'] == null ||
+          header['semantics'] is! bool ||
+          !const ['shared', 'equal', 'vary'].contains(header['mode']) ||
+          !const ['L', 'R'].contains(side) ||
+          !batch.endsWith('_$side') ||
+          pair < 0 ||
+          header['reverse'] != pair.isOdd ||
+          rounds < 1 ||
+          skip < 0 ||
+          hz <= 0 ||
+          header['arms'].join(',') != 'control,flutter,div' ||
+          group.containsKey((pair, side)) ||
+          (_versions[side] ??= revision) != revision ||
+          (_batches[key] ??= batch.substring(0, batch.length - 2)) != batch.substring(0, batch.length - 2) ||
+          (_configs[key] ??= config) != config) {
+        throw FormatException('进程重复或配置不匹配: $header');
+      }
+      _limits[key] = (rounds, skip, hz);
+      group[(pair, side)] = run;
+      var lastFrame = -1;
+      for (var i = -skip; i < rounds; i++) {
+        const arms = ['control', 'flutter', 'div'];
+        for (final arm in i.isOdd != pair.isOdd ? arms.reversed : arms) {
+          for (final phase in [
+            'mount',
+            if (header['case'] == 'list' && arm != 'control') ...['scroll', 'down', 'up'],
+          ]) {
+            if (!lines.moveNext()) throw FormatException('缺帧 $key $i $arm $phase');
+            final row = jsonDecode(lines.current) as Map<String, dynamic>;
+            if (row['round'] != i ||
+                row['arm'] != arm ||
+                row['phase'] != phase ||
+                row['frame'] is! int ||
+                row['frame'] <= lastFrame ||
+                row['ui'] is! int ||
+                row['raster'] is! int ||
+                row['offset'] is! int ||
+                row['raster'] < 0 ||
+                row['offset'] < 0 ||
+                row['offset'] > row['ui']) {
+              throw FormatException('帧标或顺序不匹配: $row');
+            }
+            lastFrame = row['frame'];
+            if (i >= 0) run[(i, arm, phase)] = (ui: row['ui'] as int, raster: row['raster'] as int);
+          }
+        }
+      }
+    }
+    if (_runs.isEmpty) throw const FormatException('缺少数据');
+    for (final group in _runs.values) {
+      if (group.length.isOdd) throw const FormatException('最后一对进程不完整');
+      for (var i = 0; i < group.length; i++) {
+        if (!group.containsKey((i ~/ 2, i.isOdd ? 'R' : 'L'))) throw const FormatException('缺少配对或反序进程');
+      }
+    }
+  }
+
+  /// 每条曲线只排序一次；以进程对为单位重复抽样，同一对的所有帧权重相同。
+  static (double, int) _quantiles(List<_Point> sorted, List<int> weights) {
+    final n = sorted.length;
+    final low = (n + 1) ~/ 2, high = n ~/ 2 + 1, tail = (95 * n + 99) ~/ 100;
+    var rank = 0;
+    var sum = 0;
+    for (final (value, pair) in sorted) {
+      final next = rank + weights[pair];
+      if (rank < low && next >= low) sum += value;
+      if (rank < high && next >= high) sum += value;
+      if (next >= tail) return (sum / 2, value);
+      rank = next;
+    }
+    throw StateError('进程对未对齐');
+  }
+
+  /// 原始帧是旧版回归的分母；对官方另报扣同轮空树后的诊断值。
+  Iterable<Map<String, Object?>> summary({MountReport? reference}) sync* {
+    final self = _versions['L'] == _versions['R'];
+    final calibrated = <(Object?, Object?, Object?)>{
+      if (reference != null && reference._versions['L'] == _versions['L'] && reference._versions['R'] == _versions['L'])
+        for (final row in reference.summary())
+          if (row['status'] == '通过') (row['case'], row['phase'], row['thread']),
+    };
+    for (final entry in _runs.entries) {
+      final key = entry.key;
+      final runs = entry.value;
+      final count = runs.length ~/ 2;
+      final (rounds, skip, hz) = _limits[key]!;
+      final enough = count >= 10 && rounds >= 50 && skip >= 5;
+      for (final phase in [
+        'mount',
+        if (key.startsWith('list:')) ...['scroll', 'down', 'up'],
+      ]) {
+        for (final metric in ['ui', 'raster']) {
+          int read(_Frame value) => metric == 'ui' ? value.ui : value.raster;
+          List<_Point> samples(String side, String arm, {bool margin = false}) {
+            final points = <_Point>[];
+            for (var i = 0; i < count; i++) {
+              final run = runs[(i, side)]!;
+              for (var j = 0; j < rounds; j++) {
+                final control = margin ? read(run[(j, 'control', 'mount')]!) : 0;
+                points.add((read(run[(j, arm, phase)]!) - control, i));
+              }
+            }
+            return points..sort((a, b) => a.$1.compareTo(b.$1));
+          }
+
+          final left = samples('L', 'div'), right = samples('R', 'div');
+          final ones = List<int>.filled(count, 1);
+          final (l50, l95) = _quantiles(left, ones);
+          final (r50, r95) = _quantiles(right, ones);
+          final budget = 1e6 / hz;
+          final ratios50 = <double>[], ratios95 = <double>[], cost95 = <int>[];
+          final random = Random(20261227);
+          if (enough && l50 > 0 && l95 > 0) {
+            for (var k = 0; k < 5000; k++) {
+              final weights = List<int>.filled(count, 0);
+              for (var i = 0; i < count; i++) {
+                weights[random.nextInt(count)]++;
+              }
+              final (a, b) = _quantiles(left, weights);
+              final (c, d) = _quantiles(right, weights);
+              if (a > 0 && b > 0) {
+                ratios50.add(c / a);
+                ratios95.add(d / b);
+                cost95.add(d);
+              }
+            }
+            ratios50.sort();
+            ratios95.sort();
+            cost95.sort();
+          }
+          final status = <String>[];
+          List<double>? interval(List<double> ratios, double? limit, double point) {
+            if (ratios.length != 5000) {
+              status.add('未验收');
+              return null;
+            }
+            final lo = ratios[124], hi = ratios[4874];
+            if (limit != null) {
+              status.add(
+                hi <= limit && point <= limit
+                    ? '通过'
+                    : lo > limit
+                    ? '失败'
+                    : '未验收',
+              );
+            }
+            return [lo, hi];
+          }
+
+          final relative = metric == 'ui' || l95 > budget;
+          final ci50 = interval(ratios50, relative ? 1.03 : null, r50 / l50);
+          final ci95 = interval(ratios95, relative ? 1.05 : null, r95 / l95);
+          if (l95 <= budget && cost95.length == 5000) {
+            if (cost95[124] > budget) {
+              status.add('失败');
+            } else if (cost95[4874] > budget || r95 > budget) {
+              status.add('未验收');
+            }
+          }
+          final valid =
+              self || (calibrated.contains((key, phase, metric)) && reference?._configs[key] == _configs[key]);
+          final (f50, f95) = _quantiles(samples('R', 'flutter'), ones);
+          final result = <String, Object?>{
+            'case': key,
+            'phase': phase,
+            'thread': metric,
+            'pairs': count,
+            'rounds': rounds,
+            'hz': hz,
+            'batch': _batches[key],
+            'calibrated': self ? null : valid,
+            'versions': _versions,
+            'old': [l50, l95],
+            'new': [r50, r95],
+            'flutter': [f50, f95],
+            'ratio': [if (l50 > 0) r50 / l50, if (l95 > 0) r95 / l95],
+            'ci50': ci50,
+            'ci95': ci95,
+            'excessUs': [
+              for (final p in [l95, r95]) max(0, p - budget),
+            ],
+            'miss60': [
+              for (final side in [left, right]) side.where((v) => v.$1 > 1e6 / 60).length / side.length,
+            ],
+            'miss120': [
+              for (final side in [left, right]) side.where((v) => v.$1 > 1e6 / 120).length / side.length,
+            ],
+            'missRate': [
+              for (final side in [left, right]) side.where((v) => v.$1 > budget).length / side.length,
+            ],
+            'status': !valid
+                ? '未验收'
+                : status.contains('失败')
+                ? '失败'
+                : status.contains('未验收')
+                ? '未验收'
+                : '通过',
+          };
+          if (phase == 'mount' && metric == 'ui') {
+            final empty = samples('R', 'control');
+            final center = _quantiles(empty, ones).$1;
+            final mad = empty.map((e) => (e.$1 - center).abs()).toList()..sort();
+            final noise = (mad[(mad.length - 1) ~/ 2] + mad[mad.length ~/ 2]) / 2;
+            final (f, g) = _quantiles(samples('R', 'flutter', margin: true), ones);
+            final (d, e) = _quantiles(samples('R', 'div', margin: true), ones);
+            result['controlMad'] = noise;
+            result['margin'] = f <= 0 || f < 10 * noise || g <= 0 ? null : [d / f, e / g];
+            result['official'] = !enough || result['margin'] == null ? '未验收' : '仅诊断';
+            result['control'] = [center, _quantiles(empty, ones).$2];
+            result['flutterMargin'] = [f, g];
+            result['divMargin'] = [d, e];
+            result['deltaPerRow'] = [
+              (d - f) / int.parse(key.split(':').last),
+              (e - g) / int.parse(key.split(':').last),
+            ];
+          }
+          yield result;
+        }
+      }
+    }
+  }
+}
