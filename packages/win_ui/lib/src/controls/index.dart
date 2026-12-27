@@ -21,6 +21,7 @@ export 'hyperlink.dart' show WinHyperlink;
 export 'info_bar.dart' show WinInfoBar, WinSeverity;
 export 'input.dart' show WinInput;
 export 'keycap.dart' show WinKeycap, WinKeyTone;
+export 'list_box.dart' show WinListBox, WinListMode;
 export 'magnifier.dart' show WinMagnifier;
 export 'menu_button.dart' show WinMenuButton;
 export 'navigation_view.dart' show WinNavigationView, WinNavigationViewState, WinNavigationItem;
