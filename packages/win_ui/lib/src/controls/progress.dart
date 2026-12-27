@@ -19,31 +19,43 @@ class const WinProgressBar({
 
   @override
   Widget build(BuildContext context) {
-    final skin = ControlSkin.of(context);
-    final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     final progress = value?.clamp(0.0, 1.0);
-    final fill = color ?? (skin.aero ? const Color(0xff0eac18) : skin.accent);
-    final track = background ?? Color(skin.dark ? 0xff454545 : 0xffe6e6e6);
-    final border = outlined || contrast ? Border.all(color: contrast ? skin.ink : skin.edge) : null;
+    final motion = progress == null && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     return Semantics(
       label: semanticLabel,
       value: progress == null ? '进行中' : '${(progress * 100).round()}%',
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: track,
-          border: border,
-          borderRadius: skin.aero ? BorderRadius.circular(2) : null,
+      child: motion ? _Busy(bar: this) : _paint(context, progress: progress),
+    );
+  }
+
+  /// 经典进度框使用系统的进度绿。磁盘容量等业务色与设置页的细线不跟着变色。
+  /// 没有横向约束时不擅自占用无限宽度。
+  Widget _paint(BuildContext context, {double? progress, Animation<double>? clock}) {
+    final skin = ControlSkin.of(context);
+    final classic = skin.classic && outlined;
+    final Color defaultInk = skin.aero
+        ? const .new(0xff0eac18)
+        : classic
+        ? const .new(0xff06b025)
+        : skin.accent;
+    return LimitedBox(
+      maxWidth: 0,
+      child: CustomPaint(
+        size: .fromHeight(height),
+        painter: _Bar(
+          fill: skin.contrast ? skin.ink : color ?? defaultInk,
+          track: skin.contrast ? skin.paper : background ?? Color(skin.dark ? 0xff454545 : 0xffe6e6e6),
+          edge: classic && !skin.dark ? const .new(0xffbcbcbc) : skin.edge,
+          line: classic
+              ? 1 / (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1)
+              : outlined || skin.contrast
+              ? 1
+              : 0,
+          rounded: skin.aero,
+          rtl: Directionality.of(context) == .rtl,
+          progress: progress,
+          clock: clock,
         ),
-        child: progress == null && motion
-            ? _Busy(color: fill)
-            : FractionallySizedBox(
-                alignment: progress == null ? AlignmentDirectional.center : AlignmentDirectional.centerStart,
-                widthFactor: progress ?? .34,
-                heightFactor: 1,
-                child: ColoredBox(color: fill),
-              ),
       ),
     );
   }
@@ -153,13 +165,13 @@ class _Ring extends CustomPainter {
       old.ink != ink || old.track != track || old.stroke != stroke || old.progress != progress || old.clock != clock;
 }
 
-class const _Busy({required final Color color}) extends StatefulWidget {
+class const _Busy({required final WinProgressBar bar}) extends StatefulWidget {
   @override
   State<_Busy> createState() => _BusyState();
 }
 
 class _BusyState extends State<_Busy> with SingleTickerProviderStateMixin {
-  late final _clock = AnimationController(duration: const Duration(milliseconds: 1450), vsync: this)..repeat();
+  late final _clock = AnimationController(duration: const .new(milliseconds: 1450), vsync: this)..repeat();
 
   @override
   void dispose() {
@@ -168,15 +180,86 @@ class _BusyState extends State<_Busy> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => ClipRect(
-    child: RepaintBoundary(
-      child: AlignTransition(
-        alignment: AlignmentTween(
-          begin: const Alignment(-2, 0),
-          end: const Alignment(2, 0),
-        ).animate(Directionality.of(context) == TextDirection.rtl ? ReverseAnimation(_clock) : _clock),
-        child: FractionallySizedBox(widthFactor: .32, heightFactor: 1, child: ColoredBox(color: widget.color)),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => RepaintBoundary(child: widget.bar._paint(context, clock: _clock));
+}
+
+/// 前景、背景和描边共用一块画布。等待动画只通知重绘，定量更新也不再改变布局约束。
+class _Bar extends CustomPainter {
+  _Bar({
+    required this.fill,
+    required this.track,
+    required this.edge,
+    required this.line,
+    required this.rtl,
+    required this.rounded,
+    required this.progress,
+    required this.clock,
+  }) : super(repaint: clock);
+
+  final Color fill, track, edge;
+  final double line;
+  final bool rtl, rounded;
+  final double? progress;
+  final Animation<double>? clock;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final surface = Offset.zero & size;
+    final paint = Paint()
+      ..isAntiAlias = rounded
+      ..color = track;
+    if (rounded) {
+      canvas.drawRRect(.fromRectAndRadius(surface, const .circular(2)), paint);
+    } else {
+      canvas.drawRect(surface, paint);
+    }
+    final inset = math.min(line, size.shortestSide / 2);
+    if (inset > 0) {
+      paint
+        ..style = .stroke
+        ..strokeWidth = inset
+        ..color = edge;
+      final outline = surface.deflate(inset / 2);
+      if (rounded) {
+        canvas.drawRRect(.fromRectAndRadius(outline, .circular(2 - inset / 2)), paint);
+      } else {
+        canvas.drawRect(outline, paint);
+      }
+    }
+    final inner = surface.deflate(inset);
+    if (inner.isEmpty) return;
+    final double start, width;
+    if (progress case final value?) {
+      start = 0;
+      width = value;
+    } else if (clock case final animation?) {
+      width = .32;
+      start = (1 - width) * (2 * animation.value - .5);
+    } else {
+      width = .34;
+      start = (1 - width) / 2;
+    }
+    final left = inner.left + (rtl ? 1 - start - width : start) * inner.width;
+    final band = Rect.fromLTWH(left, inner.top, width * inner.width, inner.height).intersect(inner);
+    if (!band.isEmpty) {
+      canvas.drawRect(
+        band,
+        paint
+          ..style = .fill
+          ..color = fill,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Bar old) =>
+      fill != old.fill ||
+      track != old.track ||
+      edge != old.edge ||
+      line != old.line ||
+      rtl != old.rtl ||
+      rounded != old.rounded ||
+      progress != old.progress ||
+      clock != old.clock;
 }

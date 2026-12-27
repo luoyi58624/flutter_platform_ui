@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/pixels.dart';
+
 void main() {
   Widget host(Widget child) => WidgetsApp(
     color: const Color(0xff0078d4),
@@ -468,37 +470,52 @@ void main() {
   });
 
   testWidgets('进度精确反映可用宽度与文字方向，不定进度在关闭动画时停止调度', (t) async {
-    const ink = Color(0xff395ea4);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final key = GlobalKey();
+    const ink = 0x395ea4, track = 0xe6e6e6;
     Widget page(double? value, {bool rtl = false, bool disabled = false}) => host(
       MediaQuery(
-        data: MediaQueryData(disableAnimations: disabled),
+        data: .new(disableAnimations: disabled),
         child: Directionality(
-          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-          child: SizedBox(
-            width: 202,
-            child: WinProgressBar(value: value, color: ink, semanticLabel: '本地磁盘'),
+          textDirection: rtl ? .rtl : .ltr,
+          child: RepaintBoundary(
+            key: key,
+            child: SizedBox(
+              width: 202,
+              child: WinProgressBar(value: value, color: const .new(0xff395ea4), semanticLabel: '本地磁盘'),
+            ),
           ),
         ),
       ),
     );
-    final fill = find.byWidgetPredicate((w) => w is ColoredBox && w.color == ink);
+    // 检查真正画出的 200 像素内槽，而不是某个实现节点的布局宽度。
+    Future<void> checkRange(int from, int to) async {
+      final pixels = await Pixels.read(t, key);
+      expect(pixels.width, 202);
+      for (var x = 1; x <= 200; x++) {
+        pixels.check(x, 6, x >= from && x < to ? ink : track);
+      }
+    }
+
     await t.pumpWidget(page(.25));
     await t.pumpAndSettle();
-    final rect = t.getRect(find.byType(WinProgressBar));
-    expect(t.getSize(fill).width, 50);
-    expect(t.getTopLeft(fill).dx, rect.left + 1);
+    await checkRange(1, 51);
     await t.pumpWidget(page(.75, rtl: true));
     await t.pumpAndSettle();
-    expect(t.getSize(fill).width, 150);
-    expect(t.getTopRight(fill).dx, rect.right - 1);
+    await checkRange(51, 201);
     await t.pumpWidget(page(null));
-    await t.pump(const Duration(milliseconds: 270));
-    final x = t.getTopLeft(fill).dx;
-    await t.pump(const Duration(milliseconds: 270));
-    expect(t.getTopLeft(fill).dx, greaterThan(x));
+    await t.pump(const .new(milliseconds: 270));
+    final start = await Pixels.read(t, key);
+    start.check(20, 6, ink);
+    start.check(70, 6, track);
+    await t.pump(const .new(milliseconds: 270));
+    final moved = await Pixels.read(t, key);
+    moved.check(20, 6, track);
+    moved.check(70, 6, ink);
     await t.pumpWidget(page(null, disabled: true));
     await t.pumpAndSettle();
-    expect(t.getCenter(fill), rect.center);
+    await checkRange(67, 135);
     expect(t.binding.transientCallbackCount, 0);
   });
 

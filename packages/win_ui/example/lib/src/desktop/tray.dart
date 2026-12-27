@@ -514,24 +514,28 @@ class _TrayState extends State<TrayPanel> {
     session = DesktopSession.of(context);
     return ThemeModeProvider(
       data: ThemeModeData(brightness: prefs.useDarkShell ? .dark : .light),
-      child: WinFlyoutSurface(
-        key: ValueKey('panel-${widget.type.name}'),
-        dark: prefs.useDarkShell,
-        color: prefs.shellTint,
-        translucent: prefs.transparency,
-        child: widget.type == .notifications
-            ? _center()
-            : SingleChildScrollView(
-                child: switch (widget.type) {
-                  .volume => ListenableBuilder(listenable: session.device, builder: (_, _) => _volume()),
-                  .clock => ListenableBuilder(listenable: session.calendar, builder: (_, _) => _clock()),
-                  .network => _networks(),
-                  .tray => _tray(),
-                  .language => _language(),
-                  .battery => _battery(),
-                  _ => const SizedBox.shrink(),
-                },
-              ),
+      // 通知区域的音量、电源等是系统现代浮层，不沿用经典对话框的尖角滑块。
+      child: WinFluent(
+        enabled: !WinComponents.of(context).win7,
+        child: WinFlyoutSurface(
+          key: ValueKey('panel-${widget.type.name}'),
+          dark: prefs.useDarkShell,
+          color: prefs.shellTint,
+          translucent: prefs.transparency,
+          child: widget.type == .notifications
+              ? _center()
+              : SingleChildScrollView(
+                  child: switch (widget.type) {
+                    .volume => ListenableBuilder(listenable: session.device, builder: (_, _) => _volume()),
+                    .clock => ListenableBuilder(listenable: session.calendar, builder: (_, _) => _clock()),
+                    .network => _networks(),
+                    .tray => _tray(),
+                    .language => _language(),
+                    .battery => _battery(),
+                    _ => const SizedBox.shrink(),
+                  },
+                ),
+        ),
       ),
     );
   }
