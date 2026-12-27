@@ -51,34 +51,56 @@ void main() {
     });
     await tester.pumpWidget(RippleFrame.host(M2Table(controller: data, height: 120)));
 
-    // 在图标外采样，和动作完成后的同一行比较，避免把选中底色当成波纹。
-    Future<void> check(Finder target, String name, {bool header = false}) async {
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer();
+    addTearDown(mouse.removePointer);
+
+    // 圆形波纹按控件的扩散半径取样，不把点击热区当成绘制边界。排序表头整格着色。
+    Future<void> check(Finder target, String name, {double? radius}) async {
       final rect = tester.getRect(target);
-      final sample = header ? rect.topLeft + const Offset(8, 8) : rect.center + const Offset(12, 12);
-      await tester.tapAt(rect.center, kind: .mouse);
+      await mouse.moveTo(rect.center);
+      await tester.pumpAndSettle();
+      final hover = await RippleFrame.capture(tester);
+      await mouse.down(rect.center);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 220));
+      await tester.pump(const Duration(milliseconds: 40));
+      final early = await RippleFrame.capture(tester);
+      await mouse.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 180));
       final wave = await RippleFrame.capture(tester);
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       final settled = await RippleFrame.capture(tester);
+      final sample = radius == null ? rect.topLeft + const Offset(8, 8) : rect.center + const Offset(12, 12);
       expect(wave.difference(settled, sample), greaterThan(12), reason: '$name 短按后应有可见波纹');
-      if (rect.size == const Size.square(40)) {
-        for (final x in [-18.0, 18.0]) {
-          for (final y in [-18.0, 18.0]) {
-            expect(wave.difference(settled, rect.center + Offset(x, y)), isZero, reason: '$name 圆外不应染色');
-          }
+      if (radius == null) return;
+      // 按下时只有内圈着色，松开后才扩到外圈。与同一交互状态比，排除悬停和选中行底色。
+      if (radius > rect.shortestSide / 2) {
+        expect(early.difference(hover, sample), greaterThan(12), reason: '$name 按住时内圈应已着色');
+      }
+      final probe = radius - 3;
+      for (final x in [-probe, probe]) {
+        final edge = rect.center + Offset(x, 0);
+        expect(early.difference(hover, edge), isZero, reason: '$name 不应瞬间铺满');
+        expect(wave.difference(settled, edge), greaterThan(12), reason: '$name 波纹应扩散到距中心 $probe 处');
+        for (final y in [-probe, probe]) {
+          expect(wave.difference(settled, rect.center + Offset(x, y)), isZero, reason: '$name 圆外不应染色');
         }
       }
     }
 
-    await check(control('选择行 1'), '行选择');
+    await check(control('选择行 1'), '行选择', radius: 20);
     expect(data.selectedRowKeys, {1});
-    await check(control('选择所有可选行'), '表头全选');
+    await check(control('选择所有可选行'), '表头全选', radius: 20);
     expect(data.selectedRowKeys, isEmpty);
-    await check(edit, '编辑');
-    await check(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.header == true), '排序', header: true);
-    await check(control('行详情 1'), '展开');
+    await check(edit, '编辑', radius: 32);
+    await check(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.header == true), '排序');
+    final arrow = control('行详情 1');
+    await check(arrow, '展开', radius: 32);
+    expect(data.isExpanded(data.data.single), isTrue);
+    await check(arrow, '收起', radius: 32);
+    expect(data.isExpanded(data.data.single), isFalse);
   });
 
   testWidgets('禁用的全选、行选择和展开控件按住时没有波纹', (tester) async {

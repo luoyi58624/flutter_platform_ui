@@ -179,13 +179,13 @@ class const M2Table({
       ),
       sort: Style(width: 18, height: 18, iconSize: 18, alignment: .center, color: hint),
       sortActive: Style(color: vars.primary),
+      // 只收紧点击热区；让 M2IconButton 的波纹像行内编辑按钮一样继续向外扩散。
       expand: Style(
         width: 40,
         height: 40,
         iconSize: 22,
         alignment: .center,
         borderRadius: .circular(20),
-        clipBehavior: .hardEdge,
         color: secondary,
       ),
     );
