@@ -22,57 +22,78 @@ class const WinToggleButton({
   final String? semanticLabel,
   final Style? style,
 }) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final s = ControlSkin.of(context);
-    final enabled = onChanged != null;
+  static final _styles = Expando<Style>();
+  static final _segments = Expando<Style>();
+
+  /// 分割按钮的主段与普通开关共用状态色。主段不重复绘制整块按钮的外框。
+  static Style _checked(ControlSkin s, {bool segment = false}) {
     final filled = s.contrast || s.fluent;
     final fill = filled ? s.accent : s.downFill;
     final ink = filled ? s.onAccent : s.controlInk;
     final hot = filled ? Color.lerp(fill, ink, .10)! : Color.lerp(fill, s.stroke, .12)!;
-    void toggle() => onChanged?.call(!value);
-    return Div(
-      focusNode: focusNode,
-      disabled: !enabled,
-      selected: value,
-      event: Button.wrapEvent(onTap: enabled ? (_) => toggle() : null),
-      semantics: .new(
-        container: true,
-        mergeDescendants: true,
-        enabled: enabled,
-        button: true,
-        toggled: value,
-        label: semanticLabel,
-        onTap: enabled ? toggle : null,
+    return .new(
+      bgColor: fill,
+      color: ink,
+      iconColor: ink,
+      border: segment ? null : .all(borderColor: filled ? s.stroke : s.hotEdge),
+      onHover: .new(bgColor: hot),
+      onTap: .new(bgColor: .lerp(hot, ink, .14)),
+    );
+  }
+
+  static Widget _button({
+    required Object child,
+    required Style style,
+    required bool value,
+    required VoidCallback? activate,
+    required FocusNode? focusNode,
+    required String? semanticLabel,
+  }) => Div(
+    focusNode: focusNode,
+    disabled: activate == null,
+    selected: value,
+    event: Button.wrapEvent(onTap: activate == null ? null : (_) => activate()),
+    semantics: .new(
+      container: true,
+      mergeDescendants: true,
+      enabled: activate != null,
+      button: true,
+      toggled: value,
+      label: semanticLabel,
+      onTap: activate,
+    ),
+    style: style,
+    child: child,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ControlSkin.of(context);
+    final surface = _styles[s] ??= s.pushSurface.merge(
+      .new(
+        minWidth: s.fluent ? 64 : 32,
+        minHeight: s.controlHeight,
+        alignment: .center,
+        widthFactor: 1,
+        heightFactor: 1,
+        padding: const .symmetric(horizontal: 10, vertical: 3),
+        fontSize: s.controlFontSize,
+        fontFamily: s.controlFamily,
+        lineHeight: 1.25,
+        cursor: SystemMouseCursors.basic,
+        userSelect: .none,
+        borderRadius: s.aero ? .circular(3) : null,
+        onFocusVisible: s.innerFocus,
+        onSelected: _checked(s),
       ),
-      style: s.pushSurface
-          .merge(
-            .new(
-              minWidth: s.fluent ? 64 : 32,
-              minHeight: s.controlHeight,
-              alignment: .center,
-              widthFactor: 1,
-              heightFactor: 1,
-              padding: const .symmetric(horizontal: 10, vertical: 3),
-              fontSize: s.controlFontSize,
-              fontFamily: s.controlFamily,
-              lineHeight: 1.25,
-              cursor: SystemMouseCursors.basic,
-              userSelect: .none,
-              borderRadius: s.aero ? .circular(3) : null,
-              onFocusVisible: s.innerFocus,
-              onSelected: .new(
-                bgColor: fill,
-                color: ink,
-                iconColor: ink,
-                border: .all(borderColor: filled ? s.stroke : s.hotEdge),
-                onHover: .new(bgColor: hot),
-                onTap: .new(bgColor: .lerp(hot, ink, .14)),
-              ),
-            ),
-          )
-          .merge(style),
+    );
+    return _button(
+      style: surface.merge(style),
       child: child,
+      focusNode: focusNode,
+      semanticLabel: semanticLabel,
+      value: value,
+      activate: onChanged == null ? null : () => onChanged!(!value),
     );
   }
 }
@@ -109,18 +130,48 @@ class WinSplitButton extends WinDropDownButton {
   const WinSplitButton({
     super.key,
     required super.child,
-    required this.onPressed,
+    required VoidCallback? onPressed,
     super.items,
     super.getItems,
     super.focusNode,
     super.disabled,
     super.semanticLabel,
     this.menuLabel = '更多选项',
-  });
+  }) : _action = onPressed;
+
+  final VoidCallback? _action;
 
   /// Enter、空格和主区域点击只执行该命令，不打开菜单。
-  final VoidCallback? onPressed;
+  VoidCallback? get onPressed => _action;
   final String menuLabel;
+}
+
+/// 带菜单的开关按钮。点击左侧切换状态，另一侧独立弹出选项。
+/// [onChanged] 为空时仍可从菜单选择预设；要禁止两侧操作请设置 [disabled]。
+class WinToggleSplitButton extends WinSplitButton {
+  const WinToggleSplitButton({
+    super.key,
+    required super.child,
+    required this.value,
+    required this.onChanged,
+    super.items,
+    super.getItems,
+    super.focusNode,
+    super.disabled,
+    super.semanticLabel,
+    super.menuLabel,
+  }) : super(onPressed: null);
+
+  /// 主段的保持状态，不受菜单打开和关闭的影响。
+  final bool value;
+
+  /// 请求切换主段。由调用方更新 [value]。
+  final ValueChanged<bool>? onChanged;
+
+  void _toggle() => onChanged?.call(!value);
+
+  @override
+  VoidCallback? get onPressed => onChanged == null ? null : _toggle;
 }
 
 class _DropDownState extends State<WinDropDownButton> {
@@ -164,14 +215,37 @@ class _DropDownState extends State<WinDropDownButton> {
       onTap: .new(bgColor: s.downFill),
       onSelected: .new(bgColor: s.downFill),
     );
-    Widget command(Widget content) => WinCommandButton(
-      style: surface,
-      selected: split == null && _open,
-      semanticLabel: widget.semanticLabel,
-      focusNode: widget.focusNode,
-      onPressed: split != null ? action : (_enabled ? _toggle : null),
-      child: content,
-    );
+    Widget command(Widget content) {
+      if (split is WinToggleSplitButton) {
+        return WinToggleButton._button(
+          value: split.value,
+          activate: action,
+          semanticLabel: widget.semanticLabel,
+          focusNode: widget.focusNode,
+          child: content,
+          style: WinToggleButton._segments[s] ??= surface.merge(
+            .new(
+              alignment: .center,
+              widthFactor: 1,
+              heightFactor: 1,
+              cursor: SystemMouseCursors.basic,
+              userSelect: .none,
+              onSelected: WinToggleButton._checked(s, segment: true),
+              onFocusVisible: s.innerFocus,
+              onDisabled: const .new(opacity: .42),
+            ),
+          ),
+        );
+      }
+      return WinCommandButton(
+        style: surface,
+        selected: split == null && _open,
+        semanticLabel: widget.semanticLabel,
+        focusNode: widget.focusNode,
+        onPressed: split != null ? action : (_enabled ? _toggle : null),
+        child: content,
+      );
+    }
 
     return Focus(
       canRequestFocus: false,

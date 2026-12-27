@@ -343,6 +343,19 @@ void main() {
     expect(t.widget<WinListBox<int>>(find.byType(WinListBox<int>)).options, hasLength(3));
   });
 
+  testWidgets('工具带调整字号、开关荧光笔和锁定位置', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'rebar');
+    await d.settle();
+    await d.click(d.key('more-size'));
+    expect(DeskLabels.text('24 px · 柠檬黄'), findsOne);
+    await d.click(DeskLabels.text('荧光笔'));
+    expect(DeskLabels.text('24 px · 未标记'), findsOne);
+    await d.click(d.key('lock-tools'));
+    expect(t.widget<WinRebar<String>>(find.byType(WinRebar<String>)).onReorder, isNull);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

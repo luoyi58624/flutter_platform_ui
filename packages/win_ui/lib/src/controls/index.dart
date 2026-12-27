@@ -1,7 +1,7 @@
 /// 成品控件入口，不转导 core_widgets 基础实现。
 library;
 
-export 'action_button.dart' show WinToggleButton, WinDropDownButton, WinSplitButton;
+export 'action_button.dart' show WinToggleButton, WinDropDownButton, WinSplitButton, WinToggleSplitButton;
 export 'breadcrumb.dart' show WinBreadcrumb, WinBreadcrumbItem;
 export 'button.dart' show WinButton;
 export 'calendar.dart' show WinCalendar;
@@ -35,6 +35,7 @@ export 'person_picture.dart' show WinBadge, WinPersonPicture;
 export 'progress.dart' show WinProgressBar, WinProgressRing;
 export 'quick_action.dart' show WinQuickAction;
 export 'rating.dart' show WinRatingControl;
+export 'rebar.dart' show WinRebar, WinRebarBand;
 export 'repeat_button.dart' show WinRepeatButton;
 export 'scroll_frame.dart' show WinScrollFrame;
 export 'search_box.dart' show WinSearchBox, WinSearchBoxState;

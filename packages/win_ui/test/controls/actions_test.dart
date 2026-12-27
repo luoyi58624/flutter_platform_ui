@@ -96,6 +96,68 @@ void main() {
     expect(calls, [1, 2]);
   });
 
+  testWidgets('开关分割按钮：主段、菜单和外部值独立，展开期间不丢状态或触发开关', (t) async {
+    final changes = <bool>[];
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var preset = false;
+    var checked = false;
+    Widget scene({bool readOnly = false, bool locked = false}) => WinStage.build(
+      StatefulBuilder(
+        builder: (_, set) => WinToggleSplitButton(
+          focusNode: focus,
+          menuLabel: '选择颜色',
+          value: checked,
+          onChanged: readOnly
+              ? null
+              : (v) => set(() {
+                  changes.add(v);
+                  checked = v;
+                }),
+          disabled: locked,
+          items: [.new(title: '橙色', onPressed: () => preset = true)],
+          child: '标记',
+        ),
+      ),
+      width: 116,
+      fluent: true,
+    );
+    final main = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.toggled != null);
+    final arrow = find.byType(WinCommandButton);
+    await t.pumpWidget(scene());
+    final before = t.renderObject<RenderDiv>(main);
+    final fill = before.committedResolvedStyle.box.bgColor;
+    await t.tap(main);
+    await t.pumpAndSettle();
+    expect(changes, [true]);
+    expect(t.renderObject(main), same(before));
+    expect(before.committedResolvedStyle.box.bgColor, isNot(fill));
+    expect(t.getRect(main).right, closeTo(t.getRect(arrow).left, .01));
+    focus.requestFocus();
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(.f4);
+    await t.pumpAndSettle();
+    expect(find.byType(WinMenu), findsOne);
+    expect(t.widget<Div>(main).semantics!.properties.toggled, isTrue);
+    await t.sendKeyEvent(.arrowDown);
+    await t.sendKeyEvent(.enter);
+    await t.pumpAndSettle();
+    expect(preset, isTrue);
+    expect(changes, [true]);
+    await t.pumpWidget(scene(readOnly: true));
+    await t.tap(main);
+    await t.tap(arrow);
+    await t.pumpAndSettle();
+    expect(find.byType(WinMenu), findsOne);
+    await t.sendKeyEvent(.escape);
+    await t.pumpAndSettle();
+    await t.pumpWidget(scene(locked: true));
+    await t.tap(arrow);
+    await t.pumpAndSettle();
+    expect(find.byType(WinMenu), findsNothing);
+    expect(changes, [true]);
+  });
+
   testWidgets('并列按钮无论在哪一档 DPI，普通、下拉和分割的外框高度相同', (t) async {
     addTearDown(t.view.resetDevicePixelRatio);
     for (final ratio in [1.0, 1.25, 1.75, 2.0]) {

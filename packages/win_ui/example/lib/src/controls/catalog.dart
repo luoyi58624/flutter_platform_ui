@@ -12,6 +12,7 @@ import 'flyouts.dart';
 import 'menus.dart';
 import 'navigation.dart';
 import 'paging.dart';
+import 'rebar.dart';
 import 'selection.dart';
 import 'tiles.dart';
 import 'values.dart';
@@ -276,6 +277,16 @@ class const ControlSample(
       ['WinPagerControl'],
       PagingSample(),
       size: .new(566, 468),
+      modern: true,
+    ),
+    .new(
+      'rebar',
+      '可拖动工具栏',
+      .sliders,
+      '分区排序与荧光笔',
+      ['WinRebar', 'WinRebarBand', 'WinToggleSplitButton', 'WinBarCommand'],
+      RebarSample(),
+      size: .new(562, 399),
       modern: true,
     ),
   ];
