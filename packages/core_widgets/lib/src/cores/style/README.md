@@ -8,6 +8,7 @@
 | 需要跨多次交互保留状态 | `StyleEngin(context, style)` → `value`、`setStates`、`update` | [独立实例、父子连接、重入](../../../../test/src/cores/style/instance_test.dart) |
 | 只接收输入 | 给已有的、可命中的 RenderBox 绑定 `EventEngin` | [真实按压、取消、空格键、销毁](../../../../test/src/cores/div/event/dispatcher_public_api_test.dart) |
 | 已经拿到每一帧，交给盒子画 | `RenderDiv.resolved` → `applyStyle` | [普通 RenderProxyBox 宿主](../../../../test/src/cores/div/render/resolved_test.dart) |
+| 自己连接三者，不创建 Div | 在父盒子的构造器中连接按压事实和样式输出 | [独立入口与完整释放](../../../../../../example/lib/main_engines.dart) |
 | 需要声明、输入、动画和继承一起工作 | 用 `Div`，继续读 [组合层](../div/style/README.md) | [同批提交、遮挡、重入和订阅](../../../../test/src/cores/div/style/cascade/commit_test.dart) |
 
 ## 1. 算样式：环境从哪来

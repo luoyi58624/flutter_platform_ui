@@ -77,3 +77,20 @@ void main() {
 - 字符串可作为 `child`。手工管理一个 `RenderBox` 子树用 `add` / `remove`，不要和自绘内容混用。手工持有节点时，先从父树摘下再 `dispose`。
 
 只想处理指针或键盘？看 [EventEngin 的独立 RenderBox 示例](../event/)。样式入口中的 `disabled` 会抑制悬停和按压外观，**不会替你取消真实手势**。需要自动联动事件、焦点、继承、动画或 Widget 子树时，直接使用 [Div](./)。
+
+## 不用 Div，自己连起来
+
+在仓库的 `example` 目录运行 `flutter run -t lib/main_engines.dart`。按住时按钮变淡，松开时切换选中状态，取消不会选中。这里有两条独立的连接：
+
+1. 父 `RenderProxyBox` 接收事件。`onTapChanged` 只推送按压反馈，业务 `onTap` 才切换 `selected`。
+2. 子 `RenderDiv` 只收当前帧的结果。`onChanged` 直接更新这只盒子，文字内容另由宿主更新。
+
+::: code-group
+
+<<< @/../../example/lib/main_engines.dart#connect [连接]
+
+<<< @/../../example/lib/main_engines.dart [含挂载和释放的完整入口]
+
+:::
+
+此例单独启动，因为 `EventEngin.root` 会接管整个 view 的原始指针，不是局部组件开关。只用样式或渲染时不需要事件根。
