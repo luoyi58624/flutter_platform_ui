@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show SelectOption;
-import 'package:core_widgets/cores.dart' show Div, Scroll, SliverList, Text;
+import 'package:core_widgets/cores.dart' show Div, Scroll, SliverGrid, SliverList, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/services.dart';
@@ -35,6 +35,33 @@ class const WinListBox<T extends Object>({
   State<WinListBox<T>> createState() => _ListBoxState<T>();
 }
 
+/// 按视口宽度分列的虚拟图标视图。与 [WinListBox] 共用选择锚点、禁用和增量搜索，
+/// 在重排、换列或字号变化后按业务值恢复键盘位置。放入有界区域即可。
+///
+/// [itemBuilder] 只创建可见区域附近的内容。手势、焦点和语义由网格管理；
+/// 为自定义图片提供 [SelectOption.searchText] 可以同时支持快捷搜索及读屏。
+class WinGridView<T extends Object> extends WinListBox<T> {
+  const WinGridView({
+    super.key,
+    required super.options,
+    required super.selected,
+    required super.onChanged,
+    required this.itemBuilder,
+    this.minItemWidth = 96,
+    double itemHeight = 84,
+    super.autofocus,
+    super.focusNode,
+    super.mode,
+    super.onActivate,
+    super.semanticLabel,
+  }) : assert(minItemWidth > 0 && minItemWidth < double.infinity),
+       super(rowHeight: itemHeight);
+
+  /// 视口不足一列时允许缩到剩余宽度；其余情况等分剩余空间。
+  final double minItemWidth;
+  final Widget Function(BuildContext context, SelectOption<T> item) itemBuilder;
+}
+
 class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   final _scroll = ScrollController(keepScrollOffset: false);
   FocusNode? _local;
@@ -44,6 +71,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   List<SelectOption<T>> get _items => widget.options;
 
   int _cursor = -1, _anchor = -1;
+  int _columns = 1;
   double _height = 0;
   bool _active = false, _pending = false;
   String _prefix = '';
@@ -107,7 +135,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   void _reveal() {
     if (_cursor < 0 || !_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     final p = _scroll.position;
-    final top = _cursor * _height;
+    final top = (_cursor ~/ _columns) * _height;
     final bottom = top + _height - p.viewportDimension;
     if (top < p.pixels || bottom > p.pixels) {
       _scroll.jumpTo((top < p.pixels ? top : bottom).clamp(0, p.maxScrollExtent));
@@ -187,24 +215,43 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
       return .handled;
     }
     final last = _items.length - 1;
-    final page = _scroll.hasClients ? math.max(1, (_scroll.position.viewportDimension / _height).floor() - 1) : 1;
+    final rows = _scroll.hasClients ? math.max(1, (_scroll.position.viewportDimension / _height).floor() - 1) : 1;
+    final page = _columns * rows;
+    if (widget is WinGridView<T> && (key == .arrowRight || key == .arrowLeft)) {
+      final forward = (key == .arrowRight) != (Directionality.of(context) == .rtl);
+      _navigate(_cursor + (forward ? 1 : -1), forward ? 1 : -1, control, keys.isShiftPressed);
+      return .handled;
+    }
     final (target, step) = switch (key) {
       .home => (0, 1),
       .end => (last, -1),
-      .arrowUp => (_cursor - 1, -1),
-      .arrowDown => (_cursor + 1, 1),
+      .arrowUp => (_cursor - _columns, -_columns),
+      .arrowDown => (_cursor + _columns, _columns),
       .pageUp => (math.max(0, _cursor - page), -1),
       .pageDown => (math.min(last, _cursor + page), 1),
       _ => (control ? -1 : _typeAhead(event), 0),
     };
     if (step == 0 && target < 0) return .ignored;
+    _navigate(target, step, control, keys.isShiftPressed);
+    return .handled;
+  }
+
+  /// 纵向移动跳过同列禁用格。末行不足一列时，向下取该行最后一个可用项。
+  void _navigate(int target, int step, bool control, bool shift) {
     if (step != 0) _prefix = '';
     var index = target;
+    final last = _items.length - 1;
     while (index >= 0 && index <= last && _items[index].disabled && step != 0) {
       index += step;
     }
-    _select(index, move: true, control: control, shift: keys.isShiftPressed);
-    return .handled;
+    if (index > last && step > 1 && index ~/ step == last ~/ step) {
+      index = last;
+      while (index >= 0 && index ~/ step == last ~/ step && _items[index].disabled) {
+        index--;
+      }
+      if (index < 0 || index ~/ step != last ~/ step) return;
+    }
+    _select(index, move: true, control: control, shift: shift);
   }
 
   void _click(int index) {
@@ -213,7 +260,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     _select(index, control: keys.isControlPressed, shift: keys.isShiftPressed);
   }
 
-  Widget _row(int index, ControlSkin s) {
+  Widget _row(int index, ControlSkin s, [WinGridView<T>? grid]) {
     final item = _items[index];
     final enabled = _enabled && !item.disabled;
     final selected = widget.selected.contains(item.value);
@@ -252,8 +299,8 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
             ),
       style: .new(
         height: _height,
-        alignment: AlignmentDirectional.centerStart,
-        padding: const .symmetric(horizontal: 5),
+        alignment: grid == null ? AlignmentDirectional.centerStart : Alignment.center,
+        padding: grid == null ? const .symmetric(horizontal: 5) : .zero,
         options: const .new(isAntiAlias: false, physicalPixels: true),
         userSelect: .none,
         cursor: SystemMouseCursors.basic,
@@ -267,23 +314,51 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         child: Div(
           semantics: .new(exclude: true),
           style: const .new(pointerEvents: .none),
-          child: Row(
-            spacing: 6,
-            children: [
-              if (_checked) WinCheckbox(value: selected, disabled: !enabled),
-              if (item.leading case final leading?) Div(child: leading),
-              Expanded(
-                child: caption is Widget
-                    ? caption
-                    : Text('$caption', style: const .new(maxLines: 1, textOverflow: .ellipsis)),
-              ),
-              if (item.trailing case final trailing?) Div(child: trailing),
-            ],
-          ),
+          child: grid != null && !_checked
+              ? Builder(builder: (context) => grid.itemBuilder(context, item))
+              : Row(
+                  spacing: 6,
+                  children: [
+                    if (_checked) WinCheckbox(value: selected, disabled: !enabled),
+                    if (grid == null && item.leading != null) Div(child: item.leading),
+                    Expanded(
+                      child: grid != null
+                          ? Builder(builder: (context) => grid.itemBuilder(context, item))
+                          : caption is Widget
+                          ? caption
+                          : Text('$caption', style: const .new(maxLines: 1, textOverflow: .ellipsis)),
+                    ),
+                    if (grid == null && item.trailing != null) Div(child: item.trailing),
+                  ],
+                ),
         ),
       ),
     );
   }
+
+  /// 内侧约束已经扣除固定滚动条。按实际列宽计算行数，不在屏幕外测量图标。
+  Widget _grid(WinGridView<T> grid, ControlSkin skin) => LayoutBuilder(
+    builder: (context, box) {
+      final columns = math.max(1, (box.maxWidth / grid.minItemWidth).floor());
+      if (columns != _columns) {
+        _columns = columns;
+        if (_cursor >= 0) _afterLayout();
+      }
+      return Scroll.sliver(
+        controller: _scroll,
+        semanticChildCount: _items.length,
+        slivers: [
+          SliverGrid.builder(
+            itemCount: _items.length,
+            crossAxisCount: columns,
+            mainAxisExtent: _height,
+            addAutomaticKeepAlives: false,
+            itemBuilder: (context, index) => _row(index, skin, grid),
+          ),
+        ],
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -317,18 +392,20 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         ),
         child: WinScrollFrame(
           verticalStep: _height,
-          child: Scroll.sliver(
-            controller: _scroll,
-            semanticChildCount: _items.length,
-            slivers: [
-              SliverList.builder(
-                itemCount: _items.length,
-                stretch: true,
-                addAutomaticKeepAlives: false,
-                itemBuilder: (context, i) => _row(i, s),
-              ),
-            ],
-          ),
+          child: widget is WinGridView<T>
+              ? _grid(widget as WinGridView<T>, s)
+              : Scroll.sliver(
+                  controller: _scroll,
+                  semanticChildCount: _items.length,
+                  slivers: [
+                    SliverList.builder(
+                      itemCount: _items.length,
+                      stretch: true,
+                      addAutomaticKeepAlives: false,
+                      itemBuilder: (context, i) => _row(i, s),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
