@@ -42,6 +42,10 @@ void main() {
       final hide = DockLayout(size, prefs);
       expect(hide.panels, wide.panels);
       expect(hide.work.size, edge.vertical ? const Size(1278, 768) : const Size(1280, 766));
+      final overlay = hide.overlayMedia(const .new(padding: .all(8), viewPadding: .all(12)));
+      final screen = Offset.zero & size;
+      expect(overlay.padding.deflateRect(screen), hide.panels.intersect(screen.deflate(8)));
+      expect(overlay.viewPadding.deflateRect(screen), hide.panels.intersect(screen.deflate(12)));
       final small = DockLayout(const Size(382, 275), prefs);
       expect(small.lanes, 1);
       expect(prefs.taskbarLanes, 3);

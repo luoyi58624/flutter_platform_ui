@@ -105,9 +105,9 @@ void main() {
     expect(DeskLabels.text('STUDIO-07'), findsOne);
   });
 
-  testWidgets('体验共享在 175% 缩放下从接收目录框下方展开，保留两个组合框的命中区域', (t) async {
+  testWidgets('体验共享在 175% 缩放下从接收目录框下方展开，增高任务栏后翻到上方', (t) async {
     final d = SettingsDesk(t);
-    await d.setup(page: .share, size: const .new(1160, 704));
+    await d.setup(page: .share, size: const .new(1160, 744));
     t.view.physicalSize = t.view.physicalSize * 1.75;
     t.view.devicePixelRatio = 1.75;
     await d.settle();
@@ -120,6 +120,11 @@ void main() {
     expect(d.key('我可以从以下设备共享或接收内容').hitTestable(), findsOne);
     expect(d.choice(files.downloads).hitTestable(), findsOne);
     await d.save('settings-receive-folder');
+    // 两行任务栏仍能放下当前窗口，但不再能在组合框下方容纳完整候选列表。
+    d.session.prefs.update((p) => p.taskbarLanes = 2);
+    await d.settle();
+    expect(t.getBottomRight(d.choice(files.desktop)).dy, lessThanOrEqualTo(t.getTopLeft(field).dy));
+    expect(field.hitTestable(), findsOne);
     await d.click(d.choice(files.pictures));
     expect(d.session.device.receiveFolder, same(files.pictures));
     expect(d.choice(files.downloads), findsNothing);

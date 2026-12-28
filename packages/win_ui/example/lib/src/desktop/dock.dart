@@ -34,6 +34,24 @@ class DockLayout {
   Rect get panels => _area(extent);
   Rect get bar => bounds(edge, lanes);
 
+  /// 根 Overlay 跨窗口定位，不能从窗口内部的 MediaQuery 得知任务栏占用的区域。
+  /// 与开始菜单共用逻辑桌面的浮层边界；同侧已有的安全边距取较大值，不重复相加。
+  MediaQueryData overlayMedia(MediaQueryData host) {
+    final area = panels;
+    EdgeInsets reserve(EdgeInsets inset) => .fromLTRB(
+      math.max(inset.left, area.left),
+      math.max(inset.top, area.top),
+      math.max(inset.right, size.width - area.right),
+      math.max(inset.bottom, size.height - area.bottom),
+    );
+    final padding = reserve(host.padding);
+    return host.copyWith(
+      size: size,
+      padding: padding,
+      viewPadding: host.viewPadding == host.padding ? padding : reserve(host.viewPadding),
+    );
+  }
+
   Rect _area(double thickness) => switch (edge) {
     .left => Rect.fromLTWH(thickness, 0, size.width - thickness, size.height),
     .right => Rect.fromLTWH(0, 0, size.width - thickness, size.height),

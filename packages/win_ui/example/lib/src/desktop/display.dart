@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:win_example/src/ui.dart';
 
 import 'clock.dart';
+import 'dock.dart';
 import 'focus_reader.dart';
 import 'preferences.dart';
 import 'session.dart';
@@ -155,7 +156,7 @@ class _DisplayState extends State<DesktopDisplay> {
               width: logical.width,
               height: logical.height,
               child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(size: logical),
+                data: DockLayout(logical, prefs).overlayMedia(MediaQuery.of(context)),
                 child: ValueListenableBuilder(
                   valueListenable: session.screen,
                   child: widget.child,
