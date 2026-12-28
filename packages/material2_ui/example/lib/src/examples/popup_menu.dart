@@ -36,6 +36,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
     (title: '项目排期', info: '表格 · 1.2 MB', icon: Icons.grid_on),
   ];
   final _favorites = <String>{};
+  String? _moving;
   PopupPlacement _placement = .bottom;
   bool _overlapTarget = false;
 
@@ -43,8 +44,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
   Widget _file(BuildContext context, int index) {
     final file = _files[index];
     final favorite = _favorites.contains(file.title);
-    return M2ListTile(
-      key: ValueKey(file.title),
+    final tile = M2ListTile(
       leading: favorite ? Icon(Icons.star, color: Div.of(context).primary) : file.icon,
       title: file.title,
       subtitle: file.info,
@@ -67,11 +67,35 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
           M2MenuItem(
             title: index == 0 ? '下移' : '上移',
             leading: index == 0 ? Icons.arrow_downward : Icons.arrow_upward,
-            onPressed: () => setState(() => _files.insert(index == 0 ? 1 : index - 1, _files.removeAt(index))),
+            onPressed: () => setState(() {
+              _moving = file.title;
+              _files.insert(index == 0 ? 1 : 0, _files.removeAt(index));
+            }),
           ),
         ],
         child: M2IconButton(icon: Icons.more_vert, tooltip: '${file.title}的操作'),
       ),
+    );
+    // 用行高作位移单位。列表顺序立即更新，已打开过的按钮和焦点仍属于同一个文件。
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(file.title),
+      tween: Tween(end: index.toDouble()),
+      duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 180),
+      curve: Curves.fastOutSlowIn,
+      builder: (_, position, child) {
+        final offset = position - index;
+        // 移动的文件始终清晰；让位行只在两端显现，避免交叉时两组文字叠在一起。
+        final edge = (offset.abs() - .5).abs();
+        final opacity = file.title == _moving ? 1.0 : const Interval(.3, .5).transform(edge);
+        return FractionalTranslation(
+          translation: .new(0, offset),
+          child: IgnorePointer(
+            ignoring: opacity < 1,
+            child: Opacity(opacity: opacity, child: child),
+          ),
+        );
+      },
+      child: tile,
     );
   }
 

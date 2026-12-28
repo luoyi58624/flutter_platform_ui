@@ -79,9 +79,10 @@ class _MobileContextMenuFrameState extends State<_MobileContextMenuFrame> {
   }
 }
 
-/// 两端共用同一套动画，内容比外壳稍晚显现。
+/// 进场先展开外壳再显示内容，执行命令后在原处快速淡出。
 class _PopupMenuTransition extends PopupTransition {
-  const _PopupMenuTransition() : super(duration: const Duration(milliseconds: 300));
+  const _PopupMenuTransition()
+    : super(duration: const .new(milliseconds: 300), reverseDuration: const .new(milliseconds: 125));
 
   @override
   Widget build(BuildContext context, Animation<double> animation, Widget child) => _PopupMenuFrame(animation, child);

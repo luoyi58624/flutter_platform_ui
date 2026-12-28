@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, Icons, M2ListTile, M2Menu, M2PopupMenu;
+import 'package:material2_ui/material2_ui.dart'
+    show Div, Icons, M2ListTile, M2Menu, M2PopupMenu, M2Select, M2Switch, Popup, PopupPlacement, ScrollScope;
 
 import 'support/evidence.dart';
 
@@ -66,6 +67,54 @@ void main() {
     await choose(t, '会议纪要');
     expect(label('收藏'), findsOneWidget);
     expect(t.widget<M2ListTile>(tile('项目排期')).leading, Icons.star);
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('覆盖行尾的菜单在原处退场，文件可以连续下移和上移', (t) async {
+    await Evidence.mount(t, GalleryApp(initialPage: Exhibit.named('popup_menu')), const Size(1085, 720));
+    await t.tapAt(t.getCenter(find.byType(M2Select<PopupPlacement>)));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey(PopupPlacement.bottomStart)));
+    await t.pumpAndSettle();
+    await t.tapAt(t.getCenter(find.byType(M2Switch)));
+    await t.pumpAndSettle();
+    final button = find.descendant(of: tile('会议纪要'), matching: find.byType(M2PopupMenu));
+    final menu = find.byType(M2Menu);
+    final first = t.getRect(button);
+    final other = find.descendant(of: tile('项目排期'), matching: find.byType(M2PopupMenu));
+    final second = t.getRect(other);
+    for (final action in ['下移', '上移']) {
+      await t.tap(button);
+      await t.pumpAndSettle();
+      final popup = Popup.of(t.element(menu));
+      final before = t.getRect(menu);
+      final anchor = popup.geometry!.anchorRect;
+      final start = t.getRect(button);
+      await t.tap(label(action));
+      await t.pump();
+      expect(popup.isOpen, isFalse);
+      expect(t.getRect(menu), before);
+      expect(t.getRect(button), start);
+      expect(label(action).hitTestable(), findsNothing);
+      await t.pump(const .new(milliseconds: 60));
+      expect(popup.geometry!.anchorRect, anchor);
+      expect(t.getRect(menu), before);
+      expect(t.getRect(button).top, inExclusiveRange(first.top, second.top));
+      expect(other.hitTestable(), findsNothing, reason: '让位行淡出时不能误点隐藏的菜单按钮');
+      await t.pump(const .new(milliseconds: 70));
+      expect(menu, findsNothing);
+      await t.pumpAndSettle();
+      expect(t.getRect(button), action == '下移' ? second : first);
+      expect(other.hitTestable(), findsOneWidget);
+    }
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await t.pumpAndSettle();
+    await t.tap(button);
+    await t.pumpAndSettle();
+    await t.tap(label('下移'));
+    await t.pump();
+    expect(t.getRect(button), second);
+    await t.pumpAndSettle();
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('移动端：行尾打开菜单，收藏状态和可用移动方向跟随文件', (t) async {

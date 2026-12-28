@@ -84,7 +84,7 @@ python tool/subset_gallery.py /path/to/NotoSansSC.ttf
 | 场景 | 操作和证据 |
 | --- | --- |
 | 列表行 | [行程与详情](screenshots/m2-list_tile-rtl.png) / [320 宽大字](screenshots/m2-list_tile-large.png)。点不同的行程，时间和图标不应跳动；详情分隔线与标题起边对齐。点「集合时间」打开确认框。 |
-| 命令菜单 | [桌面级联](screenshots/m2-menu-sort.png) / [深色 RTL](screenshots/m2-menu-rtl.png)。选中「项目排期」，复制名称、收藏，再按大小排序，确认星标和选择随文件移动。[行尾菜单](screenshots/m2-popup_menu-open-rtl.png)中下移文件后，同一文件应改为可上移。见[实际画廊交互回归](test/list_menu_example_test.dart)。 |
+| 命令菜单 | [桌面级联](screenshots/m2-menu-sort.png) / [深色 RTL](screenshots/m2-menu-rtl.png)。选中「项目排期」，复制名称、收藏，再按大小排序，确认星标和选择随文件移动。[行尾菜单](screenshots/m2-popup_menu-open-rtl.png)选择「下方靠左」并开启「覆盖目标」，下移文件时菜单应在原处淡出。同一文件再打开应能上移。见[实际画廊交互回归](test/list_menu_example_test.dart)。 |
 | 项目成员 | [桌面](screenshots/m2-table-wide.png) / [窄屏](screenshots/m2-table-rtl.png) / [展开详情](screenshots/m2-table-detail-large.png) / [编辑成员](screenshots/m2-table-editor-large.png)。勾选后排序、[筛出开发成员](screenshots/m2-table-filter.png)，清除选择也应清除已隐藏的选中项。编辑待办数，核对行按排序重排；改成非开发角色后该行退出筛选。单次保存只写改动字段，另见[并发回写测试](test/table_example_test.dart)。 |
 | 深层目录 | [End 到第十二级](screenshots/m2-tree-end.png) / [RTL 暗色](screenshots/m2-tree-end-rtl.png)。方向键回上级，Home 回根，确认文字不越过图标。再看万项首尾跳转：[End 修复前首帧](screenshots/m2-tree-tail-before.png) → [修复后首帧](screenshots/m2-tree-tail-first.png) → [RTL 的 Home](screenshots/m2-tree-home-first-rtl.png)。实际画廊中展开全部后，先选择文件再按 End，确认[末行进入页面](screenshots/m2-tree-page-rtl-end.png)，不依赖手动滚轮。[键盘和像素回归](test/tree_navigation_test.dart)。 |
 | 相册项目 | [树形目录](screenshots/m2-tree-wide.png) / [RTL 与只读节点](screenshots/m2-tree-rtl.png)。试用方向键、点击箭头、选择文件，核对路径。另见[备份多选](screenshots/m2-checkbox-large.png)和[通知开关](screenshots/m2-switch-large.png)。 |
