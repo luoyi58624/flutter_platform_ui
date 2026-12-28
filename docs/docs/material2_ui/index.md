@@ -25,7 +25,7 @@ flutter:
 
 把下方源码完整复制到 `lib/main.dart`，执行 `flutter run`。先点两次按钮，文字应从「已点击 0 次」变成「已点击 2 次」。
 
-<flutter-preview name="m2Start">
+<flutter-preview name="m2Start" expanded>
 
 <<< @/../lib/examples/material2_ui/start.dart
 

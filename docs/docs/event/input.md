@@ -4,7 +4,7 @@
 
 点一下紫色区域，再快速点两下。最后按住半秒不松手，看看哪一项加了 1。
 
-<flutter-preview name="eventTap">
+<flutter-preview name="eventTap" expanded>
 
 ::: code-group
 

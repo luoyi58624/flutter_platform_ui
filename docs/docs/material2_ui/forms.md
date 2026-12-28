@@ -4,7 +4,7 @@
 
 先留空姓名点「报名」，再填入姓名、调整座位数并重新提交。成功后下方会显示报名回执。点「重置」恢复初始字段值，并清空示例自己保存的回执。
 
-<flutter-preview name="m2Form">
+<flutter-preview name="m2Form" expanded>
 
 <<< @/../lib/examples/material2_ui/form.dart
 

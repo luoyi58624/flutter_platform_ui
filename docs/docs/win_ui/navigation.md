@@ -4,7 +4,7 @@
 
 点击「小林」进入通知页，再从侧栏返回账户。预览内容宽度小于 420 时，用菜单按钮展开临时侧栏。
 
-<flutter-preview name="winNavigation">
+<flutter-preview name="winNavigation" expanded>
 
 <<< @/../lib/examples/win_ui/navigation.dart
 

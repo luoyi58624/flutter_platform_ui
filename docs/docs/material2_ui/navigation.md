@@ -4,7 +4,7 @@
 
 点底栏「收藏」，观察标题和正文一起变化。打开右上角更多菜单，选择「返回收件箱」。
 
-<flutter-preview name="m2Navigation">
+<flutter-preview name="m2Navigation" expanded>
 
 <<< @/../lib/examples/material2_ui/navigation.dart
 

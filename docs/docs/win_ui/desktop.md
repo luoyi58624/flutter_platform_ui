@@ -4,7 +4,7 @@
 
 点击任务栏左侧的加号，写一行便笺。再点加号不会创建副本。点任务栏中的文档图标最小化，再点一次恢复，文字仍在；关闭窗口后重新打开则是空白便笺。
 
-<flutter-preview name="winWindow">
+<flutter-preview name="winWindow" expanded>
 
 <<< @/../lib/examples/win_ui/window.dart
 

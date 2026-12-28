@@ -4,7 +4,7 @@
 
 把鼠标移到**最右边的矩形**上，或用手指按住它，看看颜色和圆角怎么变化。
 
-<flutter-preview name="divBasic">
+<flutter-preview name="divBasic" expanded>
 
 ::: code-group
 

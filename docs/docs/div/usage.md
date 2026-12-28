@@ -4,7 +4,7 @@
 
 同一张票，虚线画在边缘，渐变铺在背景上，阴影落在下方。三个效果也可以一起用。
 
-<flutter-preview name="divPaint">
+<flutter-preview name="divPaint" expanded>
 
 ::: code-group
 

@@ -4,7 +4,7 @@
 
 点一次，数字加一。`Event.onTap` 负责响应点击，显示数字的 `Div` 直接监听 `count`。
 
-<flutter-preview name="divLive">
+<flutter-preview name="divLive" expanded>
 
 ::: code-group
 

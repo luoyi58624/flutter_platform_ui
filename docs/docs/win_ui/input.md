@@ -4,7 +4,7 @@
 
 把文件名改为「邀请函」，将格式切成 webp，用数字框的步进按钮调整质量。清空文件名，预览会提示补全选项。
 
-<flutter-preview name="winFields">
+<flutter-preview name="winFields" expanded>
 
 <<< @/../lib/examples/win_ui/fields.dart
 

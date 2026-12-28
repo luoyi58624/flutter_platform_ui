@@ -4,7 +4,7 @@
 
 试试下面两组色块：**蓝色上下滚，绿色左右滚**。触屏直接拖动；鼠标在绿色区域按住 Shift 再滚动滚轮。
 
-<flutter-preview name="scrollBasic">
+<flutter-preview name="scrollBasic" expanded>
 
 ::: code-group
 

@@ -6,7 +6,7 @@
 
 点绿色方块的左上角，再点右下角。`localX` 是点击处离左边的距离，`localY` 是离上边的距离。
 
-<flutter-preview name="eventHost">
+<flutter-preview name="eventHost" expanded>
 
 ::: code-group
 

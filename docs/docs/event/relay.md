@@ -4,7 +4,7 @@
 
 按住「拖动我」，在浅黄色区域里上下左右移动。`e.delta` 是这一次移动的距离，把它加到原来的位置上，贴纸就会跟着手指走。
 
-<flutter-preview name="eventDrag">
+<flutter-preview name="eventDrag" expanded>
 
 ::: code-group
 

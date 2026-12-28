@@ -13,7 +13,7 @@
 
 点一下色带。箭头左边是正在显示的宽度，右边是这次点击要到达的宽度。再次点击可以在中途反向。例子中的宽度都是固定逻辑像素，动画过程中复用同一节点和同一只盒子。
 
-<flutter-preview name="divElement">
+<flutter-preview name="divElement" expanded>
 
 ::: code-group
 

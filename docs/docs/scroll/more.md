@@ -4,7 +4,7 @@
 
 在第一条消息上向下拖，越过触发距离后松手。用鼠标时可以直接点“刷新”。两种方式都调用同一个 `onRefresh`。
 
-<flutter-preview name="scrollRefresh">
+<flutter-preview name="scrollRefresh" expanded>
 
 ::: code-group
 

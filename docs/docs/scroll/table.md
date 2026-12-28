@@ -2,7 +2,7 @@
 
 向下滚动，月份仍在上方。再横向滚动，左侧的编号不动。点“编号 500”跳到指定记录后，刚才查看的月份依然在原处。
 
-<flutter-preview name="scrollTable">
+<flutter-preview name="scrollTable" expanded>
 
 ::: code-group
 

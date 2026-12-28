@@ -4,7 +4,7 @@
 
 先选「3 份」，点「加入清单」，再按撤销图标减掉一份。清单剩 2 份时点「清空」，两个减少数量的操作会变成禁用状态。
 
-<flutter-preview name="m2Buttons">
+<flutter-preview name="m2Buttons" expanded>
 
 <<< @/../lib/examples/material2_ui/buttons.dart
 

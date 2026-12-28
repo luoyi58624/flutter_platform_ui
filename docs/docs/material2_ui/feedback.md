@@ -4,7 +4,7 @@
 
 悬停或长按「保存」先查看说明，点击后会短暂显示「已保存」。再点「归档」，在底部消息里点「撤销」，归档按钮会重新可用。
 
-<flutter-preview name="m2Feedback">
+<flutter-preview name="m2Feedback" expanded>
 
 <<< @/../lib/examples/material2_ui/feedback.dart
 

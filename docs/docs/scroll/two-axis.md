@@ -2,7 +2,7 @@
 
 一行里有 12 列，屏幕只放得下几列。**向右看 B、C、D 列，向下看第 2、3、4 行**。试试先点“向右 1 列”，再点“向下 1 行”，左上角就会从 A1 变成 B2。
 
-<flutter-preview name="scrollAxes">
+<flutter-preview name="scrollAxes" expanded>
 
 ::: code-group
 

@@ -4,7 +4,7 @@
 
 在下方菜单点「固定」，再打开「文件(F)」或行尾的更多按钮，此时命令已变为「取消固定」。文件行还接受右键和长按。浏览器占用右键时，可以改用可见按钮。
 
-<flutter-preview name="winMenus">
+<flutter-preview name="winMenus" expanded>
 
 <<< @/../lib/examples/win_ui/menus.dart
 

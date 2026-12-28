@@ -4,7 +4,7 @@
 
 拖动滑块，观察圆环、百分比和横条。它们都读同一个数值，每次变化 5 个百分点。
 
-<flutter-preview name="m2Progress">
+<flutter-preview name="m2Progress" expanded>
 
 <<< @/../lib/examples/material2_ui/progress.dart
 

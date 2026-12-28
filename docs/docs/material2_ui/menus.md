@@ -4,7 +4,7 @@
 
 先在常驻菜单点「收藏」，看看星标。再打开「文件」菜单或行尾的三点按钮，这时应该看到「取消收藏」。也可以在文件行上右键或长按。
 
-<flutter-preview name="m2Menus">
+<flutter-preview name="m2Menus" expanded>
 
 <<< @/../lib/examples/material2_ui/menus.dart
 

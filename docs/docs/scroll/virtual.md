@@ -6,7 +6,7 @@
 
 每行高 36，视口高 216，刚好显示 6 行。点“第 9 万行”，第 90000 行会直接出现在最上方。
 
-<flutter-preview name="scrollList">
+<flutter-preview name="scrollList" expanded>
 
 ::: code-group
 

@@ -2,7 +2,7 @@
 
 把光标放在第一行，按 End 去行尾，再按 Home 回到行首。输入几个字，切换到“自动换行”，刚写的内容还在。试着上下滚几行，比较同一段文字占用的高度。
 
-<flutter-preview name="scrollEditor">
+<flutter-preview name="scrollEditor" expanded>
 
 ::: code-group
 

@@ -36,6 +36,8 @@ npm --prefix docs run docs:dev
 5. 增删或重命名示例后执行 `dart run tool/api.dart --write`。Flutter 目录和网页共用 `@Preview`，不要手改 `lib/preview.g.dart`。在 `lib/main.dart` 启动目录即可，不要把多个示例写进应用入口。
 6. 模块、教程和参考页在 [catalog.ts](docs/.vitepress/catalog.ts) 按用途归类，不向顶栏追加模块。组件总览和侧栏共用目录，[API 索引](docs/api/types.data.mts) 自动读取参考页的类型锚点。
 
+示例源码默认折叠。教程通常给第一个示例加上 `expanded`，例如 `<flutter-preview name="divBasic" expanded>`。性能测试等以操作为主的页面可以省略该属性。
+
 代码块固定使用 One Dark Pro。高亮在 [config.mts](docs/.vitepress/config.mts) 的 `markdown.theme` 配置，底色在 [style.css](docs/.vitepress/theme/style.css) 设置。`.vitepress/el_docs.mjs`、`public/flutter/` 和 `.dart_tool/el_docs/` 由工具维护，不手改、不提交。
 
 新增品牌示例时，在各自示例文件按需导入对应的工作区包。基础包不依赖文档包。

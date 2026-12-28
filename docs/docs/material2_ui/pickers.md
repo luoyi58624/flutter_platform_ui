@@ -4,7 +4,7 @@
 
 在第一个框里输入「州」，选择城市后再清除。第二个框最多选两种交通方式，取消一项就能换选另一项。
 
-<flutter-preview name="m2Select">
+<flutter-preview name="m2Select" expanded>
 
 <<< @/../lib/examples/material2_ui/select.dart
 

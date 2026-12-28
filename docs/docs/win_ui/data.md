@@ -4,7 +4,7 @@
 
 选择左侧的「草稿」，点右侧路径中的「文档」返回上一级。拖动中间的分隔条，观察两侧的最小宽度限制。
 
-<flutter-preview name="winFiles">
+<flutter-preview name="winFiles" expanded>
 
 <<< @/../lib/examples/win_ui/files.dart
 

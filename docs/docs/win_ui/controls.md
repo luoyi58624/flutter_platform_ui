@@ -4,7 +4,7 @@
 
 长按加号增加份数，点撤销图标恢复到一份，最后点「打印」。关闭成功消息后还能再次提交。示例不会连接实际打印机。
 
-<flutter-preview name="winButtons">
+<flutter-preview name="winButtons" expanded>
 
 <<< @/../lib/examples/win_ui/buttons.dart
 

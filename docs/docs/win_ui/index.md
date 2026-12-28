@@ -28,7 +28,7 @@ dependencies:
 
 要同时试用多个控件，在仓库的 `packages/win_ui/example` 目录运行 `flutter run -d windows`，双击桌面的「Windows 控件」。按 Ctrl+F 搜索类名或中文名，按回车即可打开对应的演示窗口。
 
-<flutter-preview name="winStart">
+<flutter-preview name="winStart" expanded>
 
 <<< @/../lib/examples/win_ui/start.dart
 

@@ -4,7 +4,7 @@
 
 先点月历中的另一天，观察日期框。然后打开日期框改选并确认，月历也会跟着改变。时间单独选择，每 15 分钟一档。
 
-<flutter-preview name="winAppointment">
+<flutter-preview name="winAppointment" expanded>
 
 <<< @/../lib/examples/win_ui/appointment.dart
 
