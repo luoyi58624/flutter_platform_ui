@@ -203,7 +203,7 @@ final class StyleEngin {
     required Style? style,
     required ResolvedStyle? parent,
     required int state,
-    InheritedVars? previousVars,
+    Map<Object, Object>? previousVars,
   }) {
     assert(++BenchmarkProbe.cascadeTickCount > 0);
     final defaults =
@@ -274,7 +274,7 @@ final class StyleEngin {
               (_current.parent ?? ResolvedStyle.initial).inheritedValuesDiffer(next.parent ?? ResolvedStyle.initial)) ||
           StyleVariants.matchesDiffer(next.style, StyleVariants.activeStates(_current.states), active);
       final result = recalculate
-          ? evaluate(style: next.style, parent: next.parent, state: active, previousVars: previous?.inheritedVars)
+          ? evaluate(style: next.style, parent: next.parent, state: active, previousVars: previous?.vars)
           : previous;
       final unchanged = previous == result;
       _current = next;

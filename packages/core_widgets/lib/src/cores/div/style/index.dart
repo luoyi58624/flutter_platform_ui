@@ -10,7 +10,6 @@
 library;
 
 export 'engin/engin.dart' show StyleEngin;
-export 'engin/inherited_vars.dart' show InheritedVars;
 export 'context.dart' show StyleContext;
 export 'theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 export 'breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;

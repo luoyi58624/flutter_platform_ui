@@ -66,17 +66,3 @@ const Div({
 | `bool get isSelected` | 是否选中，读取并订阅 `Style.onSelected` 对应的状态位。 |
 | `bool get isDisabled` | 是否禁用，读取时订阅 `Style.onDisabled` 对应的状态。 |
 | `T? getVar<T extends Object>(Object key)` | 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。 性能对比： * `InheritedWidget` 约 70–81 ns/次； * `getVar` 约 91–99 ns/次； |
-
-## InheritedVars {#inheritedvars}
-
-级联继承的不可变变量快照。无声明借用原表，行级单键与宽表小覆盖可共享基表。
-
-| 声明 | 说明 |
-| --- | --- |
-| `const InheritedVars([Map<Object, Object> map = const {}])` | 创建变量表，调用方保证传入后不再修改。 |
-| `static const InheritedVars empty` | 根节点与无声明子树共享的空表。 |
-| `final Map<Object, Object> map` | 按键合并后的有效变量，只读；不保证是可写的普通 Map。 |
-| `int get hashCode` | 与等值规则一致的哈希值。 |
-| `InheritedVars merge(Map<Object, Object>? local)` | 合并当前层声明，无声明或所有键值已存在时直接借用当前表。 |
-| `InheritedVars stabilize(InheritedVars previous)` | 重新合并后若值不变，保留旧实例以截断后代传播。 |
-| `bool ==(Object other)` | 比较是否相等。 |

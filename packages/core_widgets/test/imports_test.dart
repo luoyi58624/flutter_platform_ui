@@ -213,7 +213,6 @@ void main() {
       unorderedEquals(const [
         'StyleEngin',
         'StyleContext',
-        'InheritedVars',
         'ThemeModeProvider',
         'ThemeModeData',
         'BreakpointProvider',

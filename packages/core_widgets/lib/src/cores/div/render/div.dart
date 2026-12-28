@@ -511,7 +511,7 @@ class RenderDiv extends RenderBox
     ResolvedStyle value,
     FieldMask? knownChanges, {
     FieldMask themeAnimationMask = FieldMask.empty,
-    InheritedVars? checkedVars,
+    Map<Object, Object>? checkedVars,
     bool inWalk = false,
     bool instantTheme = false,
   }) {
@@ -532,7 +532,8 @@ class RenderDiv extends RenderBox
     if (!identical(oldCommitted, value)) {
       if (!identical(oldCommitted.local, value.local)) _commitLocal(oldCommitted, value, initial);
       final oldInheritedBox = oldCommitted.inheritedBox;
-      final oldVars = oldCommitted.inheritedVars;
+      final oldVars = oldCommitted.vars;
+      final newVars = value.vars;
       _syncCompositedOpacity(oldCommitted, value);
       // cursor 只继承、不改变像素；静止鼠标仍需在下一帧读取新的样式光标。
       if (oldInheritedBox.cursor != value.inheritedBox.cursor ||
@@ -547,14 +548,14 @@ class RenderDiv extends RenderBox
           oldCommitted.textBackgroundColor != value.textBackgroundColor) {
         _textStyleBuildDeps?.notifyCommit({TextStyle: _buildTextStyle});
       }
-      if (!identical(oldVars, value.inheritedVars)) {
-        if (identical(oldVars, checkedVars) || oldVars != value.inheritedVars) {
+      if (!identical(oldVars, newVars)) {
+        if (identical(oldVars, checkedVars) || oldVars != newVars) {
           assert(++BenchmarkProbe.varHostChanges > 0);
           // 常规首挂先 attach 再装子树。Portal 另有逻辑子节点，子类也可能自管后代遍历。
           varsChanged = firstChild != null || (_styleChildren?.isNotEmpty ?? false) || runtimeType != RenderDiv;
         }
         assert(_varsBuildDeps == null || BenchmarkProbe.trace(this, 'vars', themeAnimationMask));
-        _varsBuildDeps?.notifyCommit(value.inheritedVars.map);
+        _varsBuildDeps?.notifyCommit(newVars);
       }
       _content?.styleCommit(oldCommitted, value, changedMask);
       _listenToClipper(attached ? _committedResolved.box.clipPath : null);
@@ -653,14 +654,15 @@ class RenderDiv extends RenderBox
     }
     if (!change.vars) return null;
     // 只有变量且声明不含变体变量时，无须重跑级联，也不改变动画目标。
-    final parentVars = _parentResolved?.inheritedVars ?? InheritedVars.empty;
+    final parent = _parentResolved;
+    final parentVars = parent == null ? InheritedVars.empty : InheritedVars.of(parent.vars);
     final newVars = parentVars.merge(_style?.vars);
-    final oldVars = _committedResolved.inheritedVars;
+    final oldVars = _committedResolved.vars;
     if (identical(newVars, oldVars) || newVars == oldVars) return null;
     final target = _targetResolved;
     final committed = _committedResolved;
-    final next = committed.copyWith(inheritedVars: newVars);
-    _targetResolved = identical(target, committed) ? next : target.copyWith(inheritedVars: newVars);
+    final next = committed.copyWith(vars: newVars);
+    _targetResolved = identical(target, committed) ? next : target.copyWith(vars: newVars);
     return _commitResolved(next, .empty, checkedVars: oldVars, inWalk: true);
   }
 

@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/div/style/engin/inherited_vars.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,8 +35,8 @@ void main() {
     final parent = InheritedVars(first.vars!);
     final next = InheritedVars(changed.vars!);
     expect(parent.merge({'a': 1}), same(parent));
-    expect(parent.merge({'a': 1.0}).map['a'], isA<double>());
-    expect(next.merge({'a': 1}).map['a'], isA<int>());
+    expect(parent.merge({'a': 1.0})['a'], isA<double>());
+    expect(next.merge({'a': 1})['a'], isA<int>());
     expect(next.stabilize(parent), same(next));
     expect(parent.stabilize(next), same(parent));
     final equal = InheritedVars(reordered.vars!);

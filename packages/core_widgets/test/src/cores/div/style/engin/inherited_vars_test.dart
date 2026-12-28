@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:core_widgets/cores.dart' show InheritedVars;
+import 'package:core_widgets/src/cores/div/style/engin/inherited_vars.dart';
 import 'package:el_annotation/el_annotation.dart' show $ElGenUtil, ElMergeModel;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,19 +22,19 @@ void main() {
     for (final width in [8, 9, 13, 30, 50]) {
       final theme = <Object, Object>{for (var i = 0; i < width; i++) i: i};
       final parent = InheritedVars.empty.merge(theme);
-      expect(parent.map, same(theme));
+      expect(parent, theme);
       expect(parent.merge({0: 0}), same(parent));
       final row = parent.merge({#local: 1});
       final sibling = parent.merge({#local: 2});
       final child = row.merge({0: 0.0}).merge({1: -1, #extra: 3});
       final expected = <Object, Object>{...theme, #local: 1, 0: 0.0, 1: -1, #extra: 3};
-      expect(child, InheritedVars(expected));
-      expect(child.map.keys, orderedEquals(expected.keys));
-      expect(child.map[0], isA<double>());
-      expect(row.map[0], isA<int>());
-      expect(row.map[#local], 1);
-      expect(sibling.map[#local], 2);
-      expect(parent.map.containsKey(#local), isFalse);
+      expect(child == InheritedVars(expected), isTrue);
+      expect(child.keys, orderedEquals(expected.keys));
+      expect(child[0], isA<double>());
+      expect(row[0], isA<int>());
+      expect(row[#local], 1);
+      expect(sibling[#local], 2);
+      expect(parent.containsKey(#local), isFalse);
     }
   });
 
@@ -48,8 +48,8 @@ void main() {
       expect(b == a, n == 16);
       expect(b.stabilize(a), same(n == 16 ? a : b));
       final sibling = other.merge({for (var i = 8; i < 16; i++) i: i.toDouble()});
-      expect(a, isNot(sibling));
-      expect(b, isNot(sibling));
+      expect(a == sibling, isFalse);
+      expect(b == sibling, isFalse);
     }
   });
 
@@ -62,12 +62,12 @@ void main() {
     );
     final a = parent.merge({200: 200});
     final b = changed.merge({159: 159});
-    expect(a, b);
+    expect(a == b, isTrue);
     expect(a.hashCode, b.hashCode);
-    expect(a, isNot(changed.merge({159: 159.0})));
-    expect(a, isNot(changed.merge({201: 201})));
-    expect(a, isNot(parent.merge({201: 201})));
-    expect(a, b);
+    expect(a == changed.merge({159: 159.0}), isFalse);
+    expect(a == changed.merge({201: 201}), isFalse);
+    expect(a == parent.merge({201: 201}), isFalse);
+    expect(a == b, isTrue);
   });
 
   test('随机兄弟覆盖交错比较，与逐键全量对照一致', () {
@@ -83,7 +83,7 @@ void main() {
         parents[y],
         first.merge({200: i.toDouble()}),
       ]) {
-        final expected = $ElGenUtil.typedMapEquals(first.map, candidate.map);
+        final expected = $ElGenUtil.typedMapEquals(first, candidate);
         expect(first == candidate, expected);
         expect(candidate == first, expected);
       }
@@ -109,7 +109,7 @@ void main() {
 
     // 最后再逐层读取，防止后续合并或压平修改先前的快照。
     for (final (vars, reference) in snapshots) {
-      final map = vars.map;
+      final map = vars;
       expect(map.length, reference.length);
       expect(map.keys, orderedEquals(reference.keys));
       expect(map.values, orderedEquals(reference.values));
@@ -117,7 +117,7 @@ void main() {
       expect(map.containsKey(-1), isFalse);
       expect(map[-1], isNull);
       final reversed = InheritedVars(Map.fromEntries(reference.entries.toList().reversed));
-      expect(vars, reversed);
+      expect(vars == reversed, isTrue);
       expect(vars.hashCode, reversed.hashCode);
       expect(vars.stabilize(reversed), same(reversed));
     }
@@ -129,27 +129,27 @@ void main() {
     final parent = InheritedVars({...wide(), key: items});
     expect(parent.merge({key: items, 159: 159}), same(parent));
     final child = parent.merge({159.0: 159.0});
-    expect(child, isNot(parent));
-    expect(child.map[159], isA<double>());
-    expect(child.map.keys.elementAt(159), isA<int>());
-    expect(child.map[key], same(items));
-    expect(child.map[[1]], isNull);
+    expect(child == parent, isFalse);
+    expect(child[159], isA<double>());
+    expect(child.keys.elementAt(159), isA<int>());
+    expect(child[key], same(items));
+    expect(child[[1]], isNull);
     final other = [2];
     final next = child.merge({key: other});
-    expect(next, isNot(child));
-    expect(next.map[key], same(other));
-    expect(parent.map[key], same(items));
+    expect(next == child, isFalse);
+    expect(next[key], same(other));
+    expect(parent[key], same(items));
   });
 
   test('多层模型读取父字段，切换为异类值后不复用旧字段', () {
     final parent = InheritedVars({...wide(), #p: _Pair(x: 1, y: 2)});
     final child = parent.merge({#p: _Pair(x: 3)});
     final leaf = child.merge({#p: _Pair(y: 4)});
-    final pair = leaf.map[#p] as _Pair;
+    final pair = leaf[#p] as _Pair;
     expect((pair.x, pair.y), (3, 4));
     final replaced = leaf.merge({#p: 0}).merge({#p: _Pair(y: 5)});
-    expect((replaced.map[#p] as _Pair).x, isNull);
-    expect((child.map[#p] as _Pair).y, 2);
+    expect((replaced[#p] as _Pair).x, isNull);
+    expect((child[#p] as _Pair).y, 2);
   });
 
   test('特殊键比较器按原父表查值，真正合并后与普通 Map.of 的键语义一致', () {
@@ -161,9 +161,9 @@ void main() {
       ..[b] = 2;
     final child = InheritedVars(base).merge({#newKey: 3});
     final reference = Map<Object, Object>.of(base)..[#newKey] = 3;
-    expect(child.map.length, reference.length);
-    expect(child.map.keys, orderedEquals(reference.keys));
-    expect(child.map[_Key(1)], 2);
+    expect(child.length, reference.length);
+    expect(child.keys, orderedEquals(reference.keys));
+    expect(child[_Key(1)], 2);
     expect(base[a], 1);
 
     // 两个相等但非同一的局部键都必须基于原父值合并，不能串行叠加。
@@ -171,7 +171,7 @@ void main() {
     final local = Map<Object, Object>.identity()
       ..[a] = _Pair(x: 3)
       ..[b] = _Pair(y: 4);
-    final merged = parent.merge(local).map[_Key(1)] as _Pair;
+    final merged = parent.merge(local)[_Key(1)] as _Pair;
     expect((merged.x, merged.y), (1, 4));
   });
 }

@@ -287,7 +287,7 @@ extension RenderDivStateAccess on RenderDiv {
 
   /// 按键登记订阅，未定义的变量也要订阅，以便首次赋值后通知读者。
   Object? readVariableForBuild(Element reader, Object key, InheritedElement scope) {
-    final vars = _committedResolved.inheritedVars.map;
+    final vars = _committedResolved.vars;
     assert(_varsBuildDeps != null || ++BenchmarkProbe.varSources > 0);
     final dependencies = _varsBuildDeps ??= VarsBuildDependents(vars);
     dependencies.register(reader, key, scope);

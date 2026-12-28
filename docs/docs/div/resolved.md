@@ -83,7 +83,7 @@ static ResolvedStyle evaluate({
   required Style? style,
   required ResolvedStyle? parent,
   required int state,
-  InheritedVars? previousVars,
+  Map<Object, Object>? previousVars,
 })
 ```
 :::
@@ -122,7 +122,7 @@ const ResolvedStyle({
   Color? textBackgroundColor,
   InheritedBox inheritedBox = InheritedBox.initial,
   ResolvedBox box = ResolvedBox.initial,
-  InheritedVars inheritedVars = InheritedVars.empty,
+  Map<Object, Object> vars = const {},
 })
 
 static LocalStyleValues? localValues({
@@ -144,7 +144,7 @@ ResolvedStyle copyWith({
   Object? textBackgroundColor = $absent,
   Object? inheritedBox = $absent,
   Object? box = $absent,
-  Object? inheritedVars = $absent,
+  Object? vars = $absent,
 })
 ```
 :::
@@ -164,17 +164,17 @@ ResolvedStyle copyWith({
 | `final Color? textBackgroundColor` | 当前文字的背景色，不向子节点传递。 |
 | `final InheritedBox inheritedBox` | 光标、方向与图标等继承字段。 |
 | `final ResolvedBox box` | 当前节点的盒模型与装饰字段。 |
-| `final InheritedVars inheritedVars` | 后代共享的有效变量表。 |
 | `StyleOptions? get options` | 本节点绘制选项，不向子节点传递。 |
 | `TextOptions? get textOptions` | 本段文字的高级排版选项。 |
 | `UserSelect? get userSelect` | 本节点对文字选择的声明，未指定时由选择宿主沿实际边界查找。 |
 | `Color? get selectionColor` | 本节点激活的选区文字色，与正文色和组件选中态无关。 |
 | `Color? get selectionBackgroundColor` | 本节点激活的选区背景色。两种颜色独立回退，不在解析时展开祖先。 |
+| `Map<Object, Object> get vars` | 父级、本层及命中变体合并后的只读变量表。按键读取不订阅变化。 手动构造时直接传入完整表，传入后请勿修改原表、键或值。 |
 | `Color? get currentColor` | 当前节点可供通用绘制与构建使用的颜色。 |
+| `int get hashCode` | 与等值规则一致的哈希值。 |
 | `localValues(…)` | 构造当前节点的局部配置。普通盒子不分配配置对象。 |
 | `TextStyle effectiveTextStyle([TextOptions? options])` | 仅在本地覆盖文字装饰或基线时派生样式，绘制和构建阶段共用此规则。 |
 | `bool inheritedValuesDiffer(ResolvedStyle other)` | 仅可继承字段变化时才通知后代。 |
-| `int get hashCode` | 与等值规则一致的哈希值。 |
 | `bool ==(Object other)` | 比较是否相等。 |
 | `copyWith(…)` | 返回替换指定字段后的副本，其余字段沿用原值。 |
 

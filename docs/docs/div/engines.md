@@ -68,6 +68,24 @@ void main() {
 
 `640` 只用于判定断点，不是百分比的参照。假如布局提供 160 个逻辑像素，`50%` 的宽度是 80。`'auto'` 清掉此前的宽度，真实宽度改由内容和约束决定；在变体中省略宽度则保留原值。
 
+## 声明变量和读取结果
+
+`Style.vars` 只声明这一层的值；`ResolvedStyle.vars` 是继承父级、应用本层声明和命中变体后的只读表。手动构造快照时直接传入 Map：
+
+```dart
+const parent = ResolvedStyle(vars: {#gap: 8, #size: 16});
+final child = StyleEngin.resolveWith(
+  const .new(onSelected: .new(vars: {#gap: 12})),
+  parent: parent,
+  brightness: .light,
+  breakpointWidth: 800,
+  selected: true,
+);
+assert(child.vars[#gap] == 12 && child.vars[#size] == 16);
+```
+
+`child.copyWith(vars: {#gap: 4})` 替换整张表，结果不再含 `#size`。不要修改传入的表、键和值。读取快照不会建立订阅；在 Div 后代的构建过程中需要随值更新时，用 `Div.of(context).getVar<int>(#gap)`。
+
 ## 把结果交给 RenderDiv {#render}
 
 已有渲染树时，可以直接把 `RenderDiv.resolved(value)` 挂到普通 `RenderProxyBox` 下。上面的 `_Bar` 只是让 Flutter 的 Widget 生命周期代管这个节点。

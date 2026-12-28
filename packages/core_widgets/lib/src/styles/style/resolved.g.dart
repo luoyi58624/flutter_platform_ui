@@ -7,47 +7,6 @@ part of 'resolved.dart';
 // **************************************************************************
 
 mixin _$ResolvedStyle {
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! ResolvedStyle || runtimeType != other.runtimeType) {
-      return false;
-    }
-    final $self = this as ResolvedStyle;
-    return $self.textStyle == other.textStyle &&
-        $self.local == other.local &&
-        $self.textAlign == other.textAlign &&
-        $self.softWrap == other.softWrap &&
-        $self.textOverflow == other.textOverflow &&
-        $self.maxLines == other.maxLines &&
-        $self.textDecorationLine == other.textDecorationLine &&
-        $self.textBackgroundColor == other.textBackgroundColor &&
-        $self.inheritedBox == other.inheritedBox &&
-        $self.box == other.box &&
-        $self.inheritedVars == other.inheritedVars;
-  }
-
-  @override
-  int get hashCode {
-    final $self = this as ResolvedStyle;
-    return Object.hash(
-      runtimeType,
-      $self.textStyle.hashCode,
-      $self.local.hashCode,
-      $self.textAlign.hashCode,
-      $self.softWrap.hashCode,
-      $self.textOverflow.hashCode,
-      $self.maxLines.hashCode,
-      $self.textDecorationLine.hashCode,
-      $self.textBackgroundColor.hashCode,
-      $self.inheritedBox.hashCode,
-      $self.box.hashCode,
-      $self.inheritedVars.hashCode,
-    );
-  }
-
   ResolvedStyle copyWith({
     Object? textStyle = $absent,
     Object? local = $absent,
@@ -59,7 +18,7 @@ mixin _$ResolvedStyle {
     Object? textBackgroundColor = $absent,
     Object? inheritedBox = $absent,
     Object? box = $absent,
-    Object? inheritedVars = $absent,
+    Object? vars = $absent,
   }) {
     final $self = this as ResolvedStyle;
     return ResolvedStyle(
@@ -86,7 +45,7 @@ mixin _$ResolvedStyle {
           : textBackgroundColor as Color?,
       inheritedBox: identical(inheritedBox, $absent) ? $self.inheritedBox : inheritedBox! as InheritedBox,
       box: identical(box, $absent) ? $self.box : box! as ResolvedBox,
-      inheritedVars: identical(inheritedVars, $absent) ? $self.inheritedVars : inheritedVars! as InheritedVars,
+      vars: identical(vars, $absent) ? $self._vars : vars! as Map<Object, Object>,
     );
   }
 }

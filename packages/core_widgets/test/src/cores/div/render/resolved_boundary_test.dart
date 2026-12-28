@@ -146,7 +146,7 @@ void main() {
     final boundary = RenderDiv.resolved(
       const .new(
         textStyle: .new(color: blue),
-        inheritedVars: .new({#x: 2}),
+        vars: {#x: 2},
       ),
     );
     final child = RenderDiv(
@@ -158,25 +158,25 @@ void main() {
     owner.rootNode = parent;
     final first = boundary.committedResolvedStyle;
     expect(child.committedResolvedStyle.textStyle.color, blue);
-    expect(child.committedResolvedStyle.inheritedVars.map[#x], 2);
+    expect(child.committedResolvedStyle.vars[#x], 2);
     expect(child.resolveSelectionPaint().color, isNull);
     final paths = <(Object, String)>[];
     BenchmarkProbe.onCascade = (node, stage, _) => paths.add((node, stage));
     parent.style = const .new(color: green, vars: {#x: 3});
     expect(boundary.committedResolvedStyle, same(first));
     expect(child.committedResolvedStyle.textStyle.color, blue);
-    expect(child.committedResolvedStyle.inheritedVars.map[#x], 2);
+    expect(child.committedResolvedStyle.vars[#x], 2);
     expect(paths.every((entry) => identical(entry.$1, parent)), isTrue);
     paths.clear();
     boundary.applyStyle(
       .new(
         textStyle: const .new(color: red),
-        inheritedVars: const .new({#x: 5}),
+        vars: const {#x: 5},
         local: ResolvedStyle.localValues(selectionColor: green),
       ),
     );
     expect(child.committedResolvedStyle.textStyle.color, red);
-    expect(child.committedResolvedStyle.inheritedVars.map[#x], 5);
+    expect(child.committedResolvedStyle.vars[#x], 5);
     expect(child.resolveSelectionPaint().color, green);
     expect(paths, [(boundary, 'commit'), (child, 'resolve'), (child, 'commit')]);
     owner.rootNode = null;

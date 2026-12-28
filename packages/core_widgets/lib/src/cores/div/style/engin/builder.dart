@@ -17,7 +17,7 @@ class ResolvedStyleBuilder {
       (identical(parent.textStyle, ResolvedStyle.initialTextStyle) &&
           parent.textAlign == null &&
           identical(parent.inheritedBox, InheritedBox.initial) &&
-          identical(parent.inheritedVars, InheritedVars.empty));
+          identical(parent.vars, InheritedVars.empty));
 
   /// [localBox] 只来自当前节点自己的静态声明，不从父快照复制。
   ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local, ResolvedBox? localBox})
@@ -25,7 +25,7 @@ class ResolvedStyleBuilder {
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
       _baseBox = localBox ?? ResolvedBox.initial,
-      _inheritedVars = parent?.inheritedVars ?? InheritedVars.empty;
+      _vars = parent == null ? .empty : .of(parent.vars);
 
   /// 创建空白根。
   ResolvedStyleBuilder.empty() : this.fromParent(null);
@@ -42,7 +42,7 @@ class ResolvedStyleBuilder {
       textBackgroundColor = existing.textBackgroundColor,
       _inheritedBox = existing.inheritedBox,
       _baseBox = existing.box,
-      _inheritedVars = existing.inheritedVars;
+      _vars = .of(existing.vars);
 
   final TextStyle _textStyle;
 
@@ -58,16 +58,16 @@ class ResolvedStyleBuilder {
   final InheritedBox _inheritedBox;
   final ResolvedBox _baseBox;
 
-  InheritedVars _inheritedVars;
+  InheritedVars _vars;
 
   /// 按级联顺序合并当前层变量，无声明时共享已有表。
   void mergeVars(Map<Object, Object>? local) {
-    _inheritedVars = _inheritedVars.merge(local);
+    _vars = _vars.merge(local);
   }
 
   /// 同值合并结果复用旧实例，避免无效向后代传播。
-  void stabilizeVars(InheritedVars previous) {
-    _inheritedVars = _inheritedVars.stabilize(previous);
+  void stabilizeVars(Map<Object, Object> previous) {
+    _vars = _vars.stabilize(.of(previous));
   }
 
   TextStyleBuffer? _textBuffer;
@@ -93,7 +93,7 @@ class ResolvedStyleBuilder {
       textBackgroundColor: textBackgroundColor,
       inheritedBox: _inheritedBoxBuffer?.build() ?? _inheritedBox,
       box: _boxBuffer?.build() ?? _baseBox,
-      inheritedVars: _inheritedVars,
+      vars: _vars,
     );
   }
 }

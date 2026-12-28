@@ -52,7 +52,7 @@ const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)))
 | `textStyle`、`textAlign` | 共享父级的 Flutter `TextStyle`，另行继承段落对齐。 |
 | 局部文本字段 | `softWrap`、`textOverflow`、`maxLines`、`textDecorationLine`、`textBackgroundColor` 从 null 开始，不用先从父级文本样式中剥离。 |
 | `local` | 本层渲染选项、文本选项、`userSelect` 和选区颜色参与完整相等比较，不参与继承值比较。 |
-| [inheritedVars](engin/inherited_vars.dart) | 在父表上按键合并基础层和命中的变体，适用时调用 `ElMergeModel.mergeValue`。结果相等则复用上一份。 |
+| [vars](engin/inherited_vars.dart) | 在父表上按键合并基础层和命中的变体，适用时调用 `ElMergeModel.mergeValue`。结果相等则复用上一份。 |
 
 [Dimension.parse](../../../styles/style/dimension.dart) 接受数字、数字字符串、百分比和已有尺寸。`'auto'` 及非法值会得到 null。动画内部可以插出像素和比例混合的尺寸，但不支持直接传 `calc(...)` 字符串。百分比和混合尺寸要到布局时才有有限的参照值。构建器会清除负的宽、高、行高和非正的最大行数。
 

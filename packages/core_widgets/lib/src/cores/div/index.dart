@@ -7,7 +7,6 @@ export 'style/index.dart'
     show
         StyleEngin,
         StyleContext,
-        InheritedVars,
         ThemeModeProvider,
         ThemeModeData,
         BreakpointProvider,

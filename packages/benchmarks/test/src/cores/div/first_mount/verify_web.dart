@@ -65,7 +65,7 @@ void main() {
         selected: selected,
         disabled: disabled,
       );
-      final vars = style.inheritedVars.map;
+      final vars = style.vars;
       check(vars.containsKey(#sm) == narrow && vars[#md] == true, '断点 $flags');
       check(vars.containsKey(#dark) == dark && vars.containsKey(#disabled) == disabled, '状态 $flags');
       check(style.box.width == (selected ? null : const Dimension.percent(50)), '语义宽度 $flags');

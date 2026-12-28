@@ -373,7 +373,7 @@ Style.toTextStyle(style);           // 自身声明的文字字段转为 TextSty
 
 - `textStyle` 是后代共享的 Flutter `TextStyle`，`textAlign` 单独继承。当前节点的文字装饰、背景和高级选项由 `effectiveTextStyle()` 合入。
 - `softWrap`、`textOverflow`、`maxLines`、`textDecorationLine` 和 `textBackgroundColor` 仅作用于当前节点。
-- `inheritedBox` 保存方向、光标、命中和图标设置，`inheritedVars` 保存有效变量，`box` 保存盒模型与装饰。长度字段使用 `Dimension`，可用 `resolve(available)` 折算为像素。
+- `inheritedBox` 保存方向、光标、命中和图标设置，`vars` 是合并后的只读变量表，`box` 保存盒模型与装饰。长度字段使用 `Dimension`，可用 `resolve(available)` 折算为像素。
 
 ```dart
 final render = tester.renderObject<RenderDiv>(find.byType(Div));
@@ -678,7 +678,7 @@ flowchart TD
 
 ### 4.1 不可变解析快照与懒写缓冲
 
-`ResolvedStyleBuilder.fromParent()` 直接借用父级的 `textStyle`、`textAlign`、`inheritedBox` 和 `inheritedVars`，不复制局部字段。动画使用 `fromExisting()` 保留上一份快照的全部值，只更新本帧写入的字段。
+`ResolvedStyleBuilder.fromParent()` 直接借用父级的 `textStyle`、`textAlign`、`inheritedBox` 和 `vars`，不复制局部字段。动画使用 `fromExisting()` 保留上一份快照的全部值，只更新本帧写入的字段。
 
 文字、继承盒和本地盒的缓冲区只在各组首次写入时创建，初值来自对应快照。写入 `null` 即清空，未写入或结果相同的组复用原引用。
 

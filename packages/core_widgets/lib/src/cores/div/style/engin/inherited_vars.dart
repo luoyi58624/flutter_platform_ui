@@ -5,17 +5,37 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../foundation/benchmark_probe.dart';
 
-/// 级联继承的不可变变量快照。无声明借用原表，行级单键与宽表小覆盖可共享基表。
+/// 引擎内部的变量快照，自身就是对外提供的只读 Map。继承时不再包装或复制。
 @immutable
-class InheritedVars {
-  /// 创建变量表，调用方保证传入后不再修改。
-  const InheritedVars([this.map = const {}]);
+final class InheritedVars extends UnmodifiableMapBase<Object, Object> {
+  /// 声明与快照都约定传入后不再修改原表及其值。
+  const InheritedVars([this._map = const {}]);
 
   /// 根节点与无声明子树共享的空表。
-  static const InheritedVars empty = InheritedVars();
+  static const InheritedVars empty = .new();
 
-  /// 按键合并后的有效变量，只读；不保证是可写的普通 Map。
-  final Map<Object, Object> map;
+  /// 引擎产物直接复用。手写的 const 样式不能在构造时包装参数，
+  /// 仅在第一次读取非默认原表时创建只读视图，同一原表只包装一次。
+  static InheritedVars of(Map<Object, Object> vars) {
+    if (identical(vars, const <Object, Object>{})) return empty;
+    if (vars is InheritedVars) return vars;
+    return _views[vars] ??= .new(vars);
+  }
+
+  static final _views = Expando<InheritedVars>();
+  final Map<Object, Object> _map;
+
+  @override
+  Object? operator [](Object? key) => _map[key];
+
+  @override
+  Iterable<Object> get keys => _map.keys;
+
+  @override
+  int get length => _map.length;
+
+  @override
+  bool containsKey(Object? key) => _map.containsKey(key);
 
   // 覆盖层只留一层，限制读放大与历史快照的保留。
   static const _wide = 64;
@@ -28,7 +48,9 @@ class InheritedVars {
   /// 合并当前层声明，无声明或所有键值已存在时直接借用当前表。
   InheritedVars merge(Map<Object, Object>? local) {
     if (local == null || local.isEmpty) return this;
-    if (map.isEmpty) return InheritedVars(local);
+    if (identical(this, local)) return this;
+    final map = _map;
+    if (map.isEmpty) return local is InheritedVars ? local : .new(local);
     if (_subsumes(map, local)) return this;
     // 卡片等逐行只写一键时共享父表；父表本身不超过覆盖容量时仍直接合并。
     final share = map.length >= _wide || (local.length == 1 && map.length > _limit);
@@ -45,11 +67,11 @@ class InheritedVars {
           if (!own.containsKey(entry.key) && !base.values.containsKey(entry.key)) length++;
           own[entry.key] = old == null ? entry.value : ElMergeModel.mergeValue(old, entry.value);
         }
-        return InheritedVars(_Overlay(base, own, length));
+        return .new(_Overlay(base, own, length));
       }
     }
     assert((BenchmarkProbe.varBaseCopies += map.length) >= 0);
-    return InheritedVars($ElGenUtil.mergeMapValues(map, local, ElMergeModel.mergeValue));
+    return .new($ElGenUtil.mergeMapValues(map, local, ElMergeModel.mergeValue));
   }
 
   static bool _subsumes(Map<Object, Object> base, Map<Object, Object> local) {
@@ -69,8 +91,8 @@ class InheritedVars {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! InheritedVars) return false;
-    final a = map;
-    final b = other.map;
+    final a = _map;
+    final b = other._map;
     if (identical(a, b)) return true;
     if (a.length != b.length) return false;
     if (a is _Overlay && b is _Overlay) return a.sameValues(b);
@@ -84,7 +106,7 @@ class InheritedVars {
   }
 
   @override
-  int get hashCode => _varsHashCache[this] ??= $ElGenUtil.typedMapHash(map);
+  int get hashCode => _varsHashCache[this] ??= $ElGenUtil.typedMapHash(_map);
 }
 
 final Expando<int> _varsHashCache = Expando<int>('elInheritedVarsHash');

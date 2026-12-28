@@ -78,7 +78,7 @@ void main() {
         expect(child.box.bgColor, Color(0xFF3F51B5));
         expect(child.textStyle.fontSize, 17);
         expect(child.textStyle.fontWeight, FontWeight.w600);
-        expect(child.inheritedVars.map[_VariableKey.primary], Color(0xFFFF9800));
+        expect(child.vars[_VariableKey.primary], Color(0xFFFF9800));
       }
     });
   });

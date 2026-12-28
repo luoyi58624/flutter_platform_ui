@@ -128,7 +128,7 @@ void main() {
       BenchmarkProbe.reset();
       owner.rootNode = top;
       expect(leaf.committedResolvedStyle.currentColor, color);
-      expect(leaf.committedResolvedStyle.inheritedVars.map[#ink], color);
+      expect(leaf.committedResolvedStyle.vars[#ink], color);
       expect(BenchmarkProbe.cascadeTickCount, 3);
       owner.rootNode = null;
     }

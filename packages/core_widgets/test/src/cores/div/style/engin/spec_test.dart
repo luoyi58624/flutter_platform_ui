@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show InheritedVars, StyleEngin;
+import 'package:core_widgets/cores.dart' show StyleEngin;
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
@@ -122,7 +122,7 @@ void main() {
     expect(resolve(const .new(textOptions: .new())).textOptions, const TextOptions());
     expect(resolve(const .new(userSelect: .none)).userSelect, UserSelect.none);
     expect(resolve(const .new(onSelection: .new(color: ink))).selectionColor, ink);
-    expect(resolve(const .new(vars: {#x: 3})).inheritedVars.map, {#x: 3});
+    expect(resolve(const .new(vars: {#x: 3})).vars, {#x: 3});
     expect(resolve(null), same(ResolvedStyle.initial));
   });
 
@@ -206,18 +206,18 @@ void main() {
       ).inheritedBox.iconColor,
       ink,
     );
-    const vars = InheritedVars({#x: 1});
-    final child = resolve(style, parent: const .new(inheritedVars: vars));
-    expect(child.inheritedVars, same(vars));
+    const parent = ResolvedStyle(vars: {#x: 1});
+    final child = resolve(style, parent: parent);
+    expect(child.vars, same(parent.vars));
     expect(child.box.width, const Dimension.percent(50));
-    expect(resolve(style).inheritedVars, same(InheritedVars.empty));
+    expect(resolve(style).vars, same(ResolvedStyle.initial.vars));
     expect(resolve(style), same(root));
 
     // 等值旧变量表允许就地稳定化，但不能借此跨树保留旧引用。
-    final previous = InheritedVars();
+    final previous = ResolvedStyle(vars: {}).vars;
     final update = StyleEngin.evaluate(style: style, parent: null, state: 0, previousVars: previous);
-    expect(update.inheritedVars, same(previous));
-    expect(resolve(style).inheritedVars, isNot(same(previous)));
+    expect(update.vars, same(previous));
+    expect(resolve(style).vars, isNot(same(previous)));
   });
 
   test('同一静态声明跨 100 个非默认父级复用本地盒，不能复用父级文字和变量', () {
@@ -228,14 +228,14 @@ void main() {
       final parent = ResolvedStyle(
         textStyle: .new(color: i.isEven ? ink : other),
         inheritedBox: .new(iconSize: i.toDouble()),
-        inheritedVars: InheritedVars({#index: i}),
+        vars: {#index: i},
       );
       final result = resolve(style, parent: parent);
       expect(result.currentColor, parent.currentColor);
       expect(result.textStyle.fontSize, 12);
       expect(result.maxLines, 1);
       expect(result.inheritedBox, same(parent.inheritedBox));
-      expect(result.inheritedVars, same(parent.inheritedVars));
+      expect(result.vars, same(parent.vars));
       boxes.add(result.box);
       lengths.add(result.box.width!);
       lengths.add(result.box.height!);
@@ -244,7 +244,7 @@ void main() {
     expect(lengths.length, 2);
     final root = resolve(style);
     expect(root.box, same(boxes.single));
-    expect(root.inheritedVars, same(InheritedVars.empty));
+    expect(root.vars, same(ResolvedStyle.initial.vars));
     expect(root.box.width?.percentPart, 50);
     expect(resolve(style), same(root));
   });
@@ -273,8 +273,8 @@ void main() {
     expect((dark.box.height?.pxPart, dark.selectionColor), (12, other));
     expect(resolve(style), day);
     final vars = Style(vars: const {#x: 3});
-    expect(resolve(vars).inheritedVars.map[#x], 3);
-    expect(resolve(vars).inheritedVars.map[#x], 3);
+    expect(resolve(vars).vars[#x], 3);
+    expect(resolve(vars).vars[#x], 3);
     expect(BenchmarkProbe.builderBuildCount, 5);
   });
 }

@@ -56,7 +56,7 @@ void main() {
             ? green
             : null,
       );
-      expect(value.inheritedVars.map, {
+      expect(value.vars, {
         if (!disabled && hover) #hover: true,
         if (!disabled && press) #press: true,
         if (focus) #focus: true,
@@ -86,11 +86,11 @@ void main() {
     expect(changes, isEmpty);
     engine.disabled = false;
     expect(changes.single.box.bgColor, green);
-    expect(engine.value.inheritedVars.map, isEmpty);
+    expect(engine.value.vars, isEmpty);
     engine.setStates(selected: false, hovered: true, pressed: true);
     expect(changes, hasLength(2));
     expect(engine.value.box.width?.pxPart, 40);
-    expect(engine.value.inheritedVars.map, {#hover: true, #press: true});
+    expect(engine.value.vars, {#hover: true, #press: true});
     engine.setStates(selected: true, disabled: true, pressed: true, hovered: true);
     expect(changes, hasLength(3));
     expect(engine.value, initial);
@@ -104,19 +104,19 @@ void main() {
   testWidgets('自身焦点和子树焦点独立；失焦再聚焦不复活焦点指示', (tester) async {
     await tester.pumpWidget(const SizedBox());
     final engine = StyleEngin(tester.element(find.byType(SizedBox)), rule, focused: true, focusVisible: true);
-    expect(engine.value.inheritedVars.map, {#focus: true, #visible: true, #within: true});
+    expect(engine.value.vars, {#focus: true, #visible: true, #within: true});
     engine.setStates(focused: false);
-    expect(engine.value.inheritedVars.map, isEmpty);
+    expect(engine.value.vars, isEmpty);
     engine.setStates(focusVisible: true);
     engine.setStates(focused: true);
-    expect(engine.value.inheritedVars.map, {#focus: true, #within: true});
+    expect(engine.value.vars, {#focus: true, #within: true});
     final before = engine.value;
     engine.setStates(focusWithin: true);
     expect(engine.value, same(before));
     engine.setStates(focused: false);
-    expect(engine.value.inheritedVars.map, {#within: true});
+    expect(engine.value.vars, {#within: true});
     engine.setStates(focusWithin: false);
-    expect(engine.value.inheritedVars.map, isEmpty);
+    expect(engine.value.vars, isEmpty);
   });
 
   testWidgets('父输出直接接入子实例。只继承可传递字段，可随时断开或替换', (tester) async {

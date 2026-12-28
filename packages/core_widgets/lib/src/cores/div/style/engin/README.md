@@ -2,7 +2,7 @@
 
 **入口是 [StyleEngin](engin.dart)。** 看一次解析从 `resolve` / `resolveWith` 进去，看交互更新从 `setStates` → `_commit` 进去。两条路在文件内的 `evaluate` 汇合；不必先读渲染、订阅或事件。对外从 [cores.dart](../../../../../cores.dart) 导入入口，从 [style.dart](../../../../../style.dart) 导入声明和结果。
 
-跟进 `evaluate` 时，在本目录内读 [声明与缓存](spec.dart) → [字段写入](field_spec.dart) → [组装结果](builder.dart)。[字段掩码](bit_mask.dart)记录要处理的属性，[变量快照](inherited_vars.dart)随结果传递。[上层索引](../index.dart)只从这里导出 `StyleEngin` 和 `InheritedVars`，其他实现无需对外公开。
+跟进 `evaluate` 时，在本目录内读 [声明与缓存](spec.dart) → [字段写入](field_spec.dart) → [组装结果](builder.dart)。[上层索引](../index.dart)只从这里导出 `StyleEngin`。[字段掩码](bit_mask.dart)和[变量快照](inherited_vars.dart)是内部实现。
 
 | 要做的事 | 从哪里开始 | 可直接运行的用例 |
 | --- | --- | --- |
@@ -12,6 +12,22 @@
 | 已经拿到每一帧，交给盒子画 | `RenderDiv.resolved` → `applyStyle` | [普通 RenderProxyBox 宿主](../../../../../../test/src/cores/div/render/resolved_test.dart) |
 | 自己连接三者，不创建 Div | 在父盒子的构造器中连接按压事实和样式输出 | [独立入口与完整释放](../../../../../../../../example/lib/main_engines.dart) |
 | 需要声明、输入、动画和继承一起工作 | 用 `Div`，继续读 [组合层](../README.md) | [同批提交、遮挡、重入和订阅](../../../../../../test/src/cores/div/style/internal/cascade/commit_test.dart) |
+
+`Style.vars` 声明本层变量，`ResolvedStyle.vars` 读取合并后的只读表。手写结果传入完整表，`copyWith(vars: ...)` 也是整表替换，不执行级联：
+
+```dart
+const parent = ResolvedStyle(vars: {#gap: 8, #size: 16});
+final result = StyleEngin.resolveWith(
+  const .new(onSelected: .new(vars: {#gap: 12})),
+  brightness: .light,
+  breakpointWidth: 800,
+  parent: parent,
+  selected: true,
+);
+assert(result.vars[#gap] == 12 && result.vars[#size] == 16);
+```
+
+不要修改传入的表、键和值。读取 `result.vars` 不会订阅变化；在 Div 后代构建时按键订阅，用 `Div.of(context).getVar<int>(#gap)`。
 
 ## 1. 算样式：环境从哪来
 

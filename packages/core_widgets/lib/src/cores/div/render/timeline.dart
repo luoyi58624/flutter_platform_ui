@@ -22,7 +22,7 @@ extension _StyleFrames on RenderDiv {
       style: _style,
       parent: _parentResolved,
       state: _stateBits,
-      previousVars: previous.inheritedVars,
+      previousVars: previous.vars,
     );
     _targetResolved = target;
     final keyframes = _syncKeyframes(target);
@@ -47,7 +47,7 @@ extension _StyleFrames on RenderDiv {
     return _commitResolved(
       sample?.newCommitted ?? frame,
       sample?.changedMask,
-      checkedVars: previous.inheritedVars,
+      checkedVars: previous.vars,
       inWalk: inWalk,
       instantTheme: theme?.duration == Duration.zero,
       themeAnimationMask: inheritedThemeAnimationMask,

@@ -254,15 +254,15 @@ void main() {
     };
     root.style = const .new(color: red, vars: {#x: 4});
     expect(calls, [root, middle]);
-    expect(leaf.committedResolvedStyle.inheritedVars.map[#x], 4);
+    expect(leaf.committedResolvedStyle.vars[#x], 4);
     middle.setHover(true);
     calls.clear();
     root.style = const .new(color: blue, vars: {#x: 2});
     expect(calls, [root, middle]);
-    expect(leaf.committedResolvedStyle.inheritedVars.map[#x], 3);
+    expect(leaf.committedResolvedStyle.vars[#x], 3);
     expect(leaf.committedResolvedStyle.textStyle.color, green);
     middle.setHover(false);
-    expect(leaf.committedResolvedStyle.inheritedVars.map[#x], 2);
+    expect(leaf.committedResolvedStyle.vars[#x], 2);
     expect(leaf.committedResolvedStyle.textStyle.color, blue);
   });
 

@@ -51,15 +51,15 @@ void main() {
         StyleEngin.resolveWith(child, brightness: mode, breakpointWidth: width, parent: source, selected: selected);
     final empty = StyleEngin.resolveWith(null, brightness: .light, breakpointWidth: width, parent: parent);
     expect(empty.textStyle, same(parent.textStyle));
-    expect(empty.inheritedVars, same(parent.inheritedVars));
+    expect(empty.vars, same(parent.vars));
     expect(empty.local, isNull);
     expect(empty.box.width, isNull);
     expect(empty.box.bgColor, isNull);
     expect(resolve(parent, .light).currentColor, red);
     expect(resolve(null, .light).currentColor, ResolvedStyle.initial.currentColor);
     expect(resolve(parent, .dark).currentColor, blue);
-    expect(resolve(parent, .light, selected: true).inheritedVars.map[#x], 43);
-    expect(resolve(parent, .light).inheritedVars.map[#x], 42);
+    expect(resolve(parent, .light, selected: true).vars[#x], 43);
+    expect(resolve(parent, .light).vars[#x], 42);
   });
 
   test('冲突的按压、悬停与焦点先归一；多层路径按层覆盖，重复声明按路径求值', () {
@@ -90,7 +90,7 @@ void main() {
       focused: true,
       focusVisible: true,
     );
-    expect(active.inheritedVars.map, {#hover: true, #press: true, #within: true, #focus: true, #visible: true});
+    expect(active.vars, {#hover: true, #press: true, #within: true, #focus: true, #visible: true});
     expect(active.currentColor, red);
     final disabled = StyleEngin.resolveWith(
       rule,
@@ -104,7 +104,7 @@ void main() {
       focusVisible: true,
     );
     expect(disabled.currentColor, blue);
-    expect(disabled.inheritedVars.map, {#within: true});
+    expect(disabled.vars, {#within: true});
     expect(Style.hasFocusStyle(rule), isTrue);
     expect(Style.hasFocusStyle(const .new(onFocusWithin: .new(color: red))), isFalse);
   });
