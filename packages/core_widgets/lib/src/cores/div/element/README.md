@@ -20,8 +20,8 @@ const tile = Div(style: .new(width: 100, height: 100));
 | --- | --- | --- |
 | 新 Widget、明暗、断点、换父 | [syncWidget → updateInputs](style.dart) | 合并受控位、声明、环境。禁用先用旧回调取消输入；回调重入时新批次优先。 |
 | 指针、键盘、焦点 | [box.dart](box.dart) → [input.dart](input.dart)、[focus/binding.dart](../focus/binding.dart) | 只需要悬停时用 MouseTracker；只有匹配路径变化才重新求值。隐式焦点语义只在有焦点来源的节点上记录，组件盒补齐声明未指定的项。 |
-| 父样式 | [inheritance.dart](inheritance.dart) | 只连最近的逻辑父级；单子不建集合。显式覆盖截断传播，解除覆盖读父亲最新帧。变量单独比较。 |
-| 过渡、入场、关键帧 | [timeline.dart](timeline.dart) | 目标与当前帧分开；时钟回调只写采样字段，不重新解析声明。实际使用动画才需要驱动与 TickerMode。 |
+| 父样式 | [inheritance.dart](inheritance.dart) | 只连最近的逻辑父级；单子不建集合。显式覆盖截断传播，解除覆盖读父级最新帧。只变变量就合并当前帧，不额外求值；仅已有时间线时调用 `inheritVars`。 |
+| 过渡、入场、关键帧 | [timeline.dart](timeline.dart) | 目标与当前帧分开。目标变化时由时间线同步尚未完成的 `auto` 测量；时钟回调只写采样字段，不重新解析声明。 |
 | 内容 | [content.dart](content.dart)、[text/binding.dart](../text/binding.dart) | 标量换字可以原地更新；组件、行内占位和文本环境由 Element 管理。 |
 | 提交 | [`_commit`](style.dart) → [commitFrame](../render/frame.dart) | 同一份字段差异传给渲染层处理本地刷新。节点向读者和未遮挡的后代传播当前帧。 |
 

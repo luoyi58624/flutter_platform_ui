@@ -110,16 +110,34 @@ void main() {
       ),
     );
     final nodes = tester.elementList<DivElement>(find.byType(Div));
-    final child = nodes.last;
+    final parent = nodes.first, child = nodes.last;
     child.replaceStyleForTest(const .new(width: 'auto', height: 'auto', transition: motion));
-    expect(child.renderObject.measuringForTest, isTrue);
-    nodes.first.replaceStyleForTest(const .new(vars: {#tag: 2}));
-    expect(child.targetStyle.vars[#tag], 2);
-    expect(child.currentStyle.vars[#tag], 2);
+    BenchmarkProbe.reset();
+    void updateTag(int tag) {
+      parent.replaceStyleForTest(.new(vars: {#tag: tag}));
+      expect(child.currentStyle.vars[#tag], tag);
+      expect(child.targetStyle.vars[#tag], tag);
+      expect(child.targetStyle.box.width, isNull);
+      expect(child.targetStyle.box.height, isNull);
+      expect(parent.resourcesForTest.timeline, isFalse);
+    }
+
+    for (final tag in [2, 3]) {
+      updateTag(tag);
+      expect(child.renderObject.measuringForTest, isTrue);
+    }
     await tester.pump();
     await tester.pump(half);
     expect(child.renderObject.boxSize, const Size(210, 60));
+    updateTag(4);
     expect(child.renderObject.measuringForTest, isFalse);
+    await tester.pump(half);
+    expect(child.renderObject.boxSize, const Size(320, 90));
+    expect(child.resourcesForTest.ticking, isFalse);
+    expect(BenchmarkProbe.cascadeTickCount, 3, reason: '只解析三次父声明，不重新求子级或重启过渡');
+    // 再从 auto 出发，中途移除过渡时必须立即归还时间线。
+    child.replaceStyleForTest(const .new(width: 100, height: 30, transition: motion));
+    expect(child.resourcesForTest.ticking, isTrue);
     child.replaceStyleForTest(const .new(width: 175, height: 60));
     expect(child.resourcesForTest.ticking, isFalse);
     expect(child.resourcesForTest.timeline, isFalse);

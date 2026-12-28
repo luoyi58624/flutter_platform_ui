@@ -54,6 +54,12 @@ final class _Timeline {
     return frame;
   }
 
+  /// 纯变量变化不重启时钟。不能用动画中间值覆盖终点；待测的 auto 也要跟随新目标。
+  void inheritVars(ResolvedStyle previous, ResolvedStyle frame) {
+    target = identical(target, previous) ? frame : target.copyWith(vars: frame.vars);
+    _scheduleMeasurement(_node.renderObject);
+  }
+
   /// 先叠加关键帧，再由未被占用的字段参与过渡。
   void resolve(ResolvedStyle next, {required bool mounting, required FieldMask theme, required bool inherited}) {
     target = next;
