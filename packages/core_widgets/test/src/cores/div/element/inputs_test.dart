@@ -85,12 +85,9 @@ void main() {
 
   testWidgets('父级、声明、明暗与受控位一批提交；无效声明不动旧输入', (tester) async {
     await tester.pumpWidget(
-      const Row(
-        textDirection: .ltr,
-        children: [
-          Div(style: .new(color: red)),
-          Div(style: plain),
-        ],
+      const Div(
+        style: .new(color: red),
+        child: Div(style: plain),
       ),
     );
     final parent = tester.element<DivElement>(find.byType(Div).first);
@@ -99,7 +96,6 @@ void main() {
     element.stateSource.addListener(() => results.add(element.currentStyle.box.bgColor), states: const {.selected});
     void update(Style next, {bool enabled = false}) {
       element.updateInputs(
-        styleParent: enabled ? null : parent,
         style: next,
         event: null,
         semantics: null,
@@ -290,7 +286,6 @@ void main() {
     late DivElement element;
     void configure(Style style, Event? event, {bool disabled = false}) {
       element.updateInputs(
-        styleParent: null,
         style: style,
         event: event,
         disabled: disabled,

@@ -18,7 +18,7 @@
 
 ## 怎么测的
 
-- 用实际 `Div → StyleDependencyScope → Wrap → StatelessWidget → SizedBox`，每个读者都是独立 Element。默认表为 13 个 Symbol 键、整数值，预建两份不可变用法的 Style，只切换首键 `#textColor` 的值。固定同一 child 实例，排除父重建顺手刷新整棵树。轻叶子复用同一 Widget，尽量隔离订阅和调度；另有多宿主、真实文字色块、宽表对照。
+- 历史数据使用旧版 `Div → 样式作用域 → Wrap → StatelessWidget → SizedBox`，每个读者都是独立 Element。默认表为 13 个 Symbol 键、整数值，预建两份不可变用法的 Style，只切换首键 `#textColor` 的值。固定同一 child 实例，排除父重建顺手刷新整棵树。轻叶子复用同一 Widget，尽量隔离订阅和调度；另有多宿主、真实文字色块、宽表对照。
 - 每次断言初始构建数、更新构建数和读值校验和；另测同值新表不重建，缺失键补上后确实通知。先热身小树，每种更新入口再丢掉前 7 次，保留 21 次，按最近秩取 P50/P95。两轮时用不同进程正序、反序各跑一次。**区间是两轮各自统计值的最小至最大，不是置信区间**。21 个样本的 P95 是第二大值，仅供观察波动。
 - **setter**：帧外直接写 `RenderDiv.style`，只计同步级联、传播、通知和标脏；停表后再 pump 并校验。**frame**：通过 `tester.pumpWidget` 走 Widget 更新、物理祖先判定、调度、重建及相应帧处理。两条路径不同，不可相减当作纯 build 成本。均未计入准备变量 Map、根 Widget 和结果断言的时间。
 - 时间组不开 VM Service，堆组另起进程。关闭 semantics，单并发、后台运行，未在每帧间强制 GC。共享主机负载、调度、JIT 和 GC 都会影响短时样本，尤其 100 个读者及以下。记录的是墙钟时间，不是 CPU 指令数。
@@ -99,11 +99,11 @@
 
 ## 4. 热路径与成本模型
 
-1. [Div.of](../../../../../../core_widgets/lib/src/cores/div/div.dart) 只创建上下文，Debug 额外断言。每次 [getVar](../../../../../../core_widgets/lib/src/cores/div/style/context.dart) 都从当前 Element 的继承表取最近宿主；[readVariableForBuild](../../../../../../core_widgets/lib/src/cores/div/element/inheritance.dart) 懒建变量依赖源，**先登记再查值**，之后才检查类型、处理 int 到 double 的兼容。缺失、类型错误也会建立依赖。常规散列下单次查表和重复登记平均 O(1)，不是每次从根沿树线性查找。
-2. [VarsBuildDependents.register](../../../../../../core_widgets/lib/src/cores/div/style/internal/state/vars_dependents.dart) 保存 Element → 键集合。[StyleDependencyScope](../../../../../../core_widgets/lib/src/cores/div/style/internal/dependency_scope.dart) 额外登记退订关系，Element 离树即移除。相同键去重，不同源可以并存。外部重建停止读键并不会立即清除历史键；源下一次实际通知前才清键，允许一次校准。清空后的空登记仍可能在表里，直至读者离树。
+1. [Div.of](../../../../../../core_widgets/lib/src/cores/div/div.dart) 只创建上下文，Debug 额外断言。每次 [getVar](../../../../../../core_widgets/lib/src/cores/div/style/context.dart) 在 DivElement 上直接读取父引用，普通 Widget 沿 Element 树查到最近的 Div；[readVariableForBuild](../../../../../../core_widgets/lib/src/cores/div/element/inheritance.dart) 懒建变量依赖源，**先登记再查值**，之后才检查类型、处理 int 到 double 的兼容。缺失、类型错误也会建立依赖。普通 Widget 定位宿主的成本取决于与最近 Div 的距离；常规散列下查表和重复登记平均 O(1)。
+2. [VarsBuildDependents.register](../../../../../../core_widgets/lib/src/cores/div/style/internal/state/vars_dependents.dart) 保存 Element → 键集合。普通 Widget 通过共享的 [BuildLifetime](../../../../../../core_widgets/lib/src/cores/div/style/internal/state/build_lifetime.dart) 登记退订关系，Element 离树即移除。相同键去重，不同源可以并存。外部重建停止读键并不会立即清除历史键；源下一次实际通知前才清键，允许一次校准。清空后的空登记仍可能在表里，直至读者离树。
 3. 由 [Style 比较](../../../../../../core_widgets/lib/src/styles/style/style.g.dart)、[InheritedVars 合并与稳定化](../../../../../../core_widgets/lib/src/cores/div/style/engin/inherited_vars.dart)、[当前节点提交](../../../../../../core_widgets/lib/src/cores/div/element/style.dart) 到 `notifyCommit`，多处可能比较有效表。相等实例、同值表和局部遮蔽可以截断；变量变化也可能经过普通 Render 节点、进入后代 Div 重新合并，**没有订阅者也不保证零开销**。变量值比较区分运行时类型，不能只比较 `==`。
 4. 对一个有效表变化的宿主，令 K 为表宽，R 为仍登记的读者数，E 为所有读者的去重键数之和，H 为命中人数，D 为到本次更新起点的物理祖先距离上界。在正常哈希、键值比较为常数的假设下，`notifyCommit` 最坏扫描成本 **O(K + R + E)**，每人命中首个变化键即可短路。构建期 [canMarkDependent](../../../../../../core_widgets/lib/src/cores/div/style/internal/state/build_dependency_phase.dart) 还可能增加 **O(H × D)**。这不含 Flutter 重建、布局、绘制和到达其他宿主的传播；多宿主需要分别累加。稳定登记的空间为 O(R + E)，另有变量表、空闲容量与框架登记成本。
-5. 跨 Overlay 等不能立即标脏的读者会延期，按读者保存原键值基准，瞬时空间与待通知读者的订阅边数有关。本基准测物理后代常规路径，未测延期峰值。任何改动都要保留同帧恢复原值时取消通知、回调补读及重挂清理语义。
+5. 构建期间不能立即标脏的读者会延期，按读者保存原键值基准，瞬时空间与待通知读者的订阅边数有关。本基准测物理后代常规路径，未测延期峰值。任何改动都要保留同帧恢复原值时取消通知、回调补读及重挂清理语义。
 
 ## 5. 隔离原型：单键与单源延迟建集合
 

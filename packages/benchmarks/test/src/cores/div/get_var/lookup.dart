@@ -38,8 +38,8 @@ class DivLookup {
       child: Column(
         key: _root,
         children: [
-          Div(child: chain),
-          _BareDiv(child: chain),
+          _ProbeDiv(inject: true, child: chain),
+          _ProbeDiv(inject: false, child: chain),
         ],
       ),
     );
@@ -53,7 +53,7 @@ class DivLookup {
     final [scopeHost, walkHost] = hosts;
     final scope = _readers(scopeHost);
     final walk = _readers(walkHost);
-    if (scope.length != 101 || walk.length != 101 || Div.maybeOf(walk.first) != null) {
+    if (scope.length != 101 || walk.length != 101 || _Scope.nearest(walk.first) != null) {
       throw StateError('读者数量或无注入分支不符合预期');
     }
 
@@ -63,11 +63,7 @@ class DivLookup {
       if (a.depth - scopeHost.depth != i + 2 || b.depth - walkHost.depth != i + 1) {
         throw StateError('第 ${i + 1} 层应仅注入分支多一个 Scope');
       }
-      cases.add((
-        // 只做一次真实宿主查找，不计 Div.of 在 Debug 下额外的祖先断言。
-        scope: .new(() => StyleContext(a).element, scopeHost),
-        walk: .new(() => _BareDiv.nearest(b), walkHost),
-      ));
+      cases.add((scope: .new(() => _Scope.nearest(a), scopeHost), walk: .new(() => StyleContext(b).element, walkHost)));
     }
 
     // 两棵分支之外没有 Div。未命中要一路遍历到根，单列，不混入命中曲线。
@@ -76,7 +72,7 @@ class DivLookup {
       ancestors++;
       return true;
     });
-    cases.add((scope: .new(() => Div.maybeOf(outside), null), walk: .new(() => _BareDiv.nearest(outside), null)));
+    cases.add((scope: .new(() => _Scope.nearest(outside), null), walk: .new(() => Div.maybeOf(outside), null)));
 
     final reverse = Platform.environment['DIV_LOOKUP_REVERSE'] == '1';
     for (var round = 0; round < 28; round++) {
@@ -110,32 +106,42 @@ class DivLookup {
   }
 }
 
-/// 仅基准分支跳过作用域；仍查找真实 DivElement，不用 Widget 类型或 RenderObject 代替。
-class _BareDiv extends Div {
-  const _BareDiv({required super.child});
+/// 两个分支都只挂载测量所需的组件，避免把焦点和退订节点算入业务层数。
+class _ProbeDiv extends Div {
+  const _ProbeDiv({required this.inject, required super.child});
+
+  final bool inject;
 
   @override
-  DivElement createElement() => _BareElement(this);
-
-  static DivElement? nearest(BuildContext context) {
-    DivElement? result;
-    context.visitAncestorElements((ancestor) {
-      if (ancestor is! DivElement) return true;
-      result = ancestor;
-      return false;
-    });
-    return result;
-  }
+  DivElement createElement() => _ProbeElement(this);
 }
 
-class _BareElement extends DivElement {
-  _BareElement(super.widget);
+class _ProbeElement extends DivElement {
+  _ProbeElement(_ProbeDiv super.widget);
 
   @override
   Element? updateChild(Element? child, Widget? newWidget, Object? newSlot) {
-    if (newWidget is InheritedTheme && identical(newWidget.child, widget.child)) newWidget = newWidget.child;
-    return super.updateChild(child, newWidget, newSlot);
+    final config = widget as _ProbeDiv;
+    final content = config.child as Widget;
+    return super.updateChild(child, config.inject ? _Scope(host: this, child: content) : content, newSlot);
   }
+}
+
+/// 保留旧实现的继承表查找作为对照，不依赖生产代码继续注入宿主。
+class _Scope extends InheritedWidget {
+  const _Scope({required this.host, required super.child});
+
+  final DivElement host;
+
+  static DivElement? nearest(BuildContext context) {
+    final scope = context.getElementForInheritedWidgetOfExactType<_Scope>();
+    if (scope == null) return null;
+    final host = (scope.widget as _Scope).host;
+    return host.mounted ? host : null;
+  }
+
+  @override
+  bool updateShouldNotify(_Scope oldWidget) => host != oldWidget.host;
 }
 
 /// 两条路径共用计时循环。每批停表后验证全部结果，不用机器相关的时间阈值判定通过。

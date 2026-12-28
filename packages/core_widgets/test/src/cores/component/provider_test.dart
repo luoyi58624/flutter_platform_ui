@@ -49,7 +49,7 @@ void main() {
     }
   });
 
-  testWidgets('浮层捕获图标预设时保留最近 Div 的变量，不重新安装根样式', (tester) async {
+  testWidgets('浮层捕获图标预设但不复制 Div 变量，也不重新安装根样式', (tester) async {
     const anchor = SizedBox.shrink();
     const popup = SizedBox(width: 10);
     await tester.pumpWidget(
@@ -73,7 +73,8 @@ void main() {
     await tester.pump();
     final context = tester.element(find.byWidget(popup));
     expect(ComponentProvider.of(context).icons, same(const PlatformIcons.desktop()));
-    expect(Div.of(context).getVar<int>(#size), 24);
+    expect(Div.of(source).getVar<int>(#size), 24);
+    expect(Div.maybeOf(context), isNull);
     entry.remove();
     entry.dispose();
   });

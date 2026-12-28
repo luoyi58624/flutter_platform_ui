@@ -32,8 +32,8 @@ import '../style/internal/animation/driver.dart';
 import '../style/internal/animation/keyframe_runner.dart';
 import '../style/internal/cascade/tick.dart';
 import '../render/content.dart';
-import '../style/internal/dependency_scope.dart';
 import '../style/internal/state/build_dependency_phase.dart';
+import '../style/internal/state/build_lifetime.dart';
 import '../style/internal/state/state.dart';
 import '../style/internal/state/vars_dependents.dart';
 import '../style/theme_mode.dart';
@@ -134,6 +134,7 @@ class DivElement extends RenderObjectElement {
   EventEngin? _input;
 
   // 有读者时才分配对应通道。
+  Set<BuildDependencySource>? _subscriptions;
   DivStateSource? _stateSource;
   VarsBuildDependents? _varsBuildDeps;
   VarsBuildDependents? _textStyleBuildDeps;
@@ -147,7 +148,7 @@ class DivElement extends RenderObjectElement {
   bool _disposed = false;
 
   Element? _child;
-  // 只为实际的 Widget 子树分配。动态增减 Focus 时复用样式宿主，避免销毁输入状态或 OverlayPortal。
+  // 普通 Widget 跨 Focus 层移动时保留子树，直接嵌套的 Div 不需要键。
   late final _contentKey = GlobalKey();
   ValueListenable<Object?>? _childListenable;
   bool _childNeedsUpdate = false;
@@ -155,6 +156,8 @@ class DivElement extends RenderObjectElement {
 
   /// 焦点集成：只有声明了焦点来源的视图才持有，见 [_FocusSources._syncFocus]。
   _DivFocus? _focus;
+  // 只跨相邻的 Div 转交焦点挂点，遇到普通 Widget 则由 Flutter 的 Focus 接管。
+  FocusNode? _parentFocus;
 
   // 与 Flutter Focus 一样，每次进入作用域只登记一次自动聚焦。
   bool _didAutofocus = false;
@@ -172,6 +175,8 @@ class DivElement extends RenderObjectElement {
   /// 先在创建渲染对象时计算首帧，再按声明接入输入、焦点和子内容。
   @override
   void mount(Element? parent, Object? newSlot) {
+    // super.mount 会同步调用 createBox，首帧求值前先接好父边。
+    if (parent != null) _connectParent(parent);
     super.mount(parent, newSlot);
     final config = widget;
     final declaration = _style;
@@ -211,12 +216,20 @@ class DivElement extends RenderObjectElement {
     _syncAutofocus();
   }
 
-  /// 离树时断开逻辑继承、停表并撤下内容监听，可通过 GlobalKey 再挂载。
+  /// 离树时断开父边、停表并撤下订阅，可通过 GlobalKey 再挂载。
   @override
   void deactivate() {
     _deactivated = true;
     _revision++;
     _unlinkParent();
+    _parentFocus = null;
+    final subscriptions = _subscriptions;
+    if (subscriptions != null) {
+      _subscriptions = null;
+      for (final source in subscriptions) {
+        source.removeBuildDependent(this);
+      }
+    }
     _timeline?.stop();
     _unsubscribeChildListenable();
     _childNeedsUpdate = false;
@@ -231,9 +244,12 @@ class DivElement extends RenderObjectElement {
     _remount = true;
     super.activate();
     // 换父时先恢复继承源；在随后的构建里与声明、环境一起提交。
-    _linkParent(StyleDependencyScope.maybeHostOf(this));
+    visitAncestorElements((parent) {
+      _connectParent(parent);
+      return false;
+    });
     _syncChildListenable(widget.child);
-    _childNeedsUpdate = _childNeedsUpdate || _childListenable != null;
+    _childNeedsUpdate = _childNeedsUpdate || _childListenable != null || _child != null;
     markNeedsBuild();
     _focus?.reparent(activated: true);
     _syncAutofocus();
@@ -247,7 +263,13 @@ class DivElement extends RenderObjectElement {
     _unsubscribeChildListenable();
     _childNeedsUpdate = false;
     _focus?.dispose();
-    _disconnectInheritance();
+    // 构建失败后 Flutter 可能直接用 ErrorWidget 替换旧分支，残留后代不一定逐个离树。
+    // 正常卸载时父边和子边都已在 deactivate 断开。
+    _unlinkParent();
+    if (_styleChildren != null) {
+      _visitStyleChildren((child) => child._styleParent = null);
+      _styleChildren = null;
+    }
     _disposeInput();
     _timeline?.dispose();
     _timeline = null;
@@ -292,8 +314,21 @@ class DivElement extends RenderObjectElement {
     markNeedsBuild();
   }
 
+  /// 仅在挂载和重新激活时连接。普通容器只跨过一次，不在后续更新时查树。
+  void _connectParent(Element parent) {
+    if (parent is DivElement) {
+      _linkParent(parent);
+      _parentFocus = parent._focus?.childParent ?? parent._parentFocus;
+    } else {
+      _linkParent(DivInheritance.nearest(parent));
+    }
+  }
+
   /// Widget、矢量图标占位与文本环境互斥，共用同一个 Element 插槽。
-  void _replaceChild(Widget? next) => _child = updateChild(_child, next, null);
+  void _replaceChild(Widget? next) {
+    final child = _child = updateChild(_child, next, null);
+    if (child is DivElement) child._syncParentFocus(_focus?.childParent ?? _parentFocus);
+  }
 
   /// 由 Flutter 插入普通子盒，或按行内占位的顺序插入子项。
   @override

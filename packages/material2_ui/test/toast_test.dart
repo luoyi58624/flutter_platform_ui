@@ -23,7 +23,6 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: style,
           event: Event(onTap: (_) => onTap?.call()),
           child: Focus(
             focusNode: focus,
@@ -31,6 +30,7 @@ void main() {
             child: SizedBox.expand(key: origin),
           ),
         ),
+        style: style,
         direction: direction,
         brightness: brightness,
       ),
@@ -88,11 +88,11 @@ void main() {
     }
   });
 
-  testWidgets('位置和样式主题逐层合并，RTL 方向性对齐与局部覆盖跨根浮层', (tester) async {
+  testWidgets('根浮层读取公共主题，RTL 方向性对齐和实例样式逐层合并', (tester) async {
     final context = await mount(
       tester,
       direction: .rtl,
-      style: Style(
+      style: .new(
         vars: {
           M2ToastThemeData: M2ToastThemeData(
             alignment: AlignmentDirectional.topEnd,

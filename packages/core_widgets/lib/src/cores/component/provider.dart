@@ -46,7 +46,7 @@ class ComponentProvider extends StatelessWidget {
   );
 }
 
-/// 浮层只捕获组件预设；样式由 Div 自行捕获，避免重新安装根样式覆盖局部变量。
+/// 浮层只捕获组件预设，样式和变量由挂载位置的 Div 祖先提供。
 class _ComponentScope extends InheritedTheme {
   const _ComponentScope({required this.components, required super.child});
 

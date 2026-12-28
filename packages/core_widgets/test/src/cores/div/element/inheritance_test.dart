@@ -1,4 +1,5 @@
 import 'package:core_widgets/src/cores/div/style/engin/bit_mask.dart';
+import 'package:core_widgets/src/cores/div/style/internal/state/build_lifetime.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,51 +111,60 @@ void main() {
     expect(nodes[4].currentStyle.currentColor, blue);
   });
 
-  testWidgets('子级提交中同步改变另一条边，旧的兄弟快照不会覆盖新父', (tester) async {
+  testWidgets('连续 Div 直接挂载，普通组件不会截断或提供样式', (tester) async {
     await tester.pumpWidget(
-      const Directionality(
-        textDirection: .ltr,
-        child: Column(
+      const Div(
+        style: .new(color: red, vars: {#x: 42}),
+        child: Div(child: Div()),
+      ),
+    );
+    final [root, middle, leaf] = tester.elementList<DivElement>(find.byType(Div)).toList();
+    expect(find.byType(BuildLifetime), findsNothing);
+    expect(middle.depth - root.depth, 1);
+    expect(leaf.depth - middle.depth, 1);
+    expect(Div.maybeOf(root), isNull);
+    expect(Div.of(leaf).element, same(middle));
+    expect(Div.of(leaf).getVar<int>(#x), 42);
+    expect(leaf.currentStyle.currentColor, red);
+    expect(Div.of(leaf).hasTap, isFalse);
+    expect(middle.resourcesForTest.input, isTrue);
+    await tester.pumpWidget(const Div(child: Div()));
+    expect(middle.resourcesForTest.input, isFalse);
+  });
+
+  testWidgets('不同 Div 下的普通读者共享退订节点，读取的仍是各自最近的 Div', (tester) async {
+    final values = <int?>[];
+    final reader = Builder(
+      builder: (context) {
+        values.add(Div.of(context).getVar<int>(#x));
+        return const SizedBox.shrink();
+      },
+    );
+    await tester.pumpWidget(
+      Div(
+        child: Row(
+          textDirection: .ltr,
           children: [
-            Div(
-              style: .new(color: red),
-              child: Row(children: [Div(), Div()]),
-            ),
-            Div(style: .new(color: green)),
+            for (final x in [1, 2])
+              Div(
+                style: .new(vars: {#x: x}),
+                child: Center(child: reader),
+              ),
           ],
         ),
       ),
     );
-    final [first, a, b, next] = tester.elementList<DivElement>(find.byType(Div)).toList();
-    final log = <Color?>[];
-    b.styleChanges.addListener(() => log.add(b.currentStyle.currentColor));
-    a.styleChanges.addListener(
-      () => b.updateInputs(
-        styleParent: next,
-        style: null,
-        event: null,
-        semantics: null,
-        disabled: false,
-        selected: false,
-        environmentStates: 0,
-        themeSwitch: null,
-      ),
-    );
-    first.replaceStyleForTest(const .new(color: blue));
-    expect(first.resourcesForTest.children, 1);
-    expect(next.resourcesForTest.children, 1);
-    expect(a.currentStyle.currentColor, blue);
-    expect(b.currentStyle.currentColor, green);
-    expect(log, [green]);
-    next.replaceStyleForTest(const .new(color: red));
-    expect(log, [green, red]);
+    expect(find.byType(BuildLifetime), findsOneWidget);
+    expect(values, [1, 2]);
+    final first = tester.elementList<DivElement>(find.byType(Div)).elementAt(1);
+    first.replaceStyleForTest(const .new(vars: {#x: 3}));
+    await tester.pump();
+    expect(values, [1, 2, 3]);
   });
 
-  testWidgets('捕获的主题引用先于使用者销毁，不再继承旧颜色或变量', (tester) async {
+  testWidgets('capture 不带出 Div，子树仅继承新位置的样式和变量', (tester) async {
     late CapturedThemes captured;
-    final key = GlobalKey();
-    final overlay = Div(key: key);
-    final host = Div(
+    final source = Div(
       style: const .new(color: red, vars: {#x: 42}),
       child: Builder(
         builder: (context) {
@@ -163,62 +173,52 @@ void main() {
         },
       ),
     );
-    Widget tree({required bool showHost, required bool showOverlay}) => Column(
-      textDirection: .ltr,
-      children: [showHost ? host : const SizedBox(), if (showOverlay) captured.wrap(overlay)],
+    await tester.pumpWidget(source);
+    final key = GlobalKey();
+    final child = captured.wrap(Div(key: key));
+    await tester.pumpWidget(
+      Div(
+        style: const .new(color: blue, vars: {#x: 7}),
+        child: child,
+      ),
     );
-    await tester.pumpWidget(tree(showHost: true, showOverlay: false));
-    await tester.pumpWidget(tree(showHost: true, showOverlay: true));
-    final child = tester.element<DivElement>(find.byKey(key));
-    final source = child.parentForTest!;
-    expect(child.currentStyle.currentColor, red);
-    expect(child.currentStyle.vars[#x], 42);
-    await tester.pumpWidget(tree(showHost: false, showOverlay: true));
-    expect(source.mounted, isFalse);
-    expect(child.parentForTest, isNull);
-    expect(child.currentStyle.textStyle.color, ResolvedStyle.initial.textStyle.color);
-    expect(child.currentStyle.vars, isEmpty);
-    await tester.pumpWidget(tree(showHost: false, showOverlay: false));
-    await tester.pumpWidget(tree(showHost: false, showOverlay: true));
-    final again = tester.element<DivElement>(find.byKey(key));
-    expect(again.parentForTest, isNull);
-    expect(again.currentStyle.vars, isEmpty);
+    final node = tester.element<DivElement>(find.byKey(key));
+    expect(node.currentStyle.currentColor, blue);
+    expect(node.currentStyle.vars[#x], 7);
+    await tester.pumpWidget(child);
+    expect(node.parentForTest, isNull);
+    expect(node.currentStyle.vars, isEmpty);
   });
 
-  testWidgets('同一层捕获主题换来源，保留节点，正文和按键订阅都迁到新父级', (tester) async {
-    final captures = <int, CapturedThemes>{};
-    final sources = [
-      for (final i in [0, 1])
-        Div(
-          key: ValueKey(i),
-          style: .new(color: i == 0 ? red : blue, vars: {#x: i}),
-          child: Builder(
-            builder: (context) {
-              captures[i] = InheritedTheme.capture(from: context, to: null);
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-    ];
-    final reads = <(int?, bool)>[];
-    final overlay = Column(
+  testWidgets('同一棵 GlobalKey 子树换父后，正文、状态和变量订阅一起迁移', (tester) async {
+    final reads = <(int?, bool, Color?)>[];
+    final branch = Column(
+      key: GlobalKey(),
       textDirection: .ltr,
       children: [
         const Div(),
         Builder(
           builder: (context) {
             final inherited = Div.of(context);
-            reads.add((inherited.getVar<int>(#x), inherited.hasTap));
+            reads.add((inherited.getVar<int>(#x), inherited.hasTap, inherited.textStyle.color));
             return const SizedBox();
           },
         ),
       ],
     );
-    Widget tree(int? source) =>
-        Column(textDirection: .ltr, children: [...sources, if (source != null) captures[source]!.wrap(overlay)]);
-    await tester.pumpWidget(tree(null));
+    Widget tree(int side) => Row(
+      textDirection: .ltr,
+      children: [
+        for (final i in [0, 1])
+          Div(
+            key: ValueKey(i),
+            style: .new(color: i == 0 ? red : blue, vars: {#x: i}),
+            child: side == i ? branch : null,
+          ),
+      ],
+    );
     await tester.pumpWidget(tree(0));
-    final [first, second, child] = tester.elementList<DivElement>(find.byType(Div)).toList();
+    final [first, child, second] = tester.elementList<DivElement>(find.byType(Div)).toList();
     expect(child.currentStyle.currentColor, red);
     expect(first.resourcesForTest.input, isTrue);
     await tester.pumpWidget(tree(1));
@@ -231,10 +231,52 @@ void main() {
     expect(second.resourcesForTest.input, isTrue);
     first.replaceStyleForTest(const .new(color: green, vars: {#x: 8}));
     await tester.pump();
-    expect(reads, [(0, false), (1, false)]);
+    expect(reads, [(0, false, red), (1, false, blue)]);
     second.setPressed(true);
     await tester.pump();
-    expect(reads.last, (1, true));
+    expect(reads.last, (1, true, blue));
+    await tester.pumpWidget(tree(-1));
+    expect(second.resourcesForTest.input, isFalse);
+  });
+
+  testWidgets('Div 在独立根和嵌套位置间移动，保留普通读者并重连退订关系', (tester) async {
+    final key = GlobalKey();
+    final values = <(int?, bool)>[];
+    late BuildContext reader;
+    final branch = Div(
+      key: key,
+      child: Builder(
+        builder: (context) {
+          reader = context;
+          final view = Div.of(context);
+          values.add((view.getVar<int>(#x), view.hasTap));
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+    Widget tree(bool nested) => nested
+        ? Div(
+            style: const .new(vars: {#x: 5}),
+            child: Center(child: branch),
+          )
+        : branch;
+    await tester.pumpWidget(tree(true));
+    final first = reader;
+    final host = key.currentContext! as DivElement;
+    for (final nested in [false, true, false]) {
+      await tester.pumpWidget(tree(nested));
+      await tester.pump();
+      expect(key.currentContext, same(host));
+      expect(reader, same(first));
+      expect(values.last, (nested ? 5 : null, false));
+      host.setPressed(true);
+      await tester.pump();
+      expect(values.last, (nested ? 5 : null, true));
+      host.setPressed(false);
+      await tester.pump();
+    }
+    await tester.pumpWidget(Div(key: key));
+    expect(host.resourcesForTest.input, isFalse);
   });
 
   for (final block in [false, true]) {

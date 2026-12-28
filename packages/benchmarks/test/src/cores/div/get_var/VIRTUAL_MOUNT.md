@@ -26,8 +26,8 @@ Windows x64，无头 flutter_tester，Flutter 3.50.3 / Dart 3.14.3，Debug/JIT�
 ## 实际工作量
 
 1. [StyleContext](../../../../../../core_widgets/lib/src/cores/div/style/context.dart) 从包装类改为扩展类型。只调用 `Div.of` 不分配包装对象、不登记依赖；Debug 仍有断言查找，`maybeOf` 在所有构建下都要查有无祖先。静态 getter 和扩展不变；运行时是原 context，不支持通过 dynamic 调用样式 API，也不能靠类型检查判断有无宿主。
-2. [首次 getVar](../../../../../../core_widgets/lib/src/cores/div/style/internal/dependency_scope.dart) 用刚找到的 InheritedElement 做退订登记，免去该读者首次在此源上登记时的第二次查找。不跨调用缓存宿主，换父仍重新定位；重复读取仍要按键查值和登记。
-3. [空节点提交](../../../../../../core_widgets/lib/src/cores/div/element/style.dart) 照常更新快照、通知已有读者，没有后代才跳过变量遍历。现行实现沿登记的逻辑子节点传播，捕获作用域可以跨物理子树；手工 RenderDiv 不自动继承。非空主题下，首屏发起的变量遍历 **13 → 0**（含根及滚动容器内部节点），滚入 **10 → 0**；这是遍历入口次数，并非少重建了 13 个组件。
+2. 当时的首次 getVar 复用 InheritedElement 做退订登记。现在[查找祖先](../../../../../../core_widgets/lib/src/cores/div/element/inheritance.dart)与[离树退订](../../../../../../core_widgets/lib/src/cores/div/style/internal/state/build_lifetime.dart)已经分开，以下历史数据不代表新路径。
+3. [空节点提交](../../../../../../core_widgets/lib/src/cores/div/element/style.dart) 照常更新快照、通知已有读者，没有后代才跳过变量遍历。现行实现只沿 Element 树中登记的 Div 子节点传播；手工 RenderDiv 不自动继承。非空主题下，首屏发起的变量遍历 **13 → 0**（含根及滚动容器内部节点），滚入 **10 → 0**；这是遍历入口次数，并非少重建了 13 个组件。
 4. [变量合并](../../../../../../core_widgets/lib/src/cores/div/style/engin/inherited_vars.dart)：无局部声明直接复用父快照；父表为空直接用声明表。父表超过 8 键且本层只写一个不同的键时，复用已有的一层覆盖机制。首个实际合并者按普通 Map 键语义规范化一次基表；后续兄弟共享，覆盖层合计超过 8 键时压平。宽表多键覆盖和纯继承差异缓存的 64 键阈值不变。8 是覆盖层容量，不是测得的最佳业务分界。
 
 下表每格为首屏 / 滚入，10 个新行宿主各含一个 Builder。变量源数与读取键数分开统计：十键组仍有 100 个逻辑订阅，并非只记了 10 个键。所有组逐键整表比较、多读者索引创建均为 0。

@@ -19,10 +19,10 @@
 
 | 阶段 | 实际路径与工作 | 已避开的工作 |
 |---|---|---|
-| 创建 | [Div.createElement / createRenderObject](../../../../../../core_widgets/lib/src/cores/div/div.dart) 各一次。构造 DivElement、RenderDiv，绑定宿主，读取最近 StyleDependencyScope 一次，记录样式父级。 | 没有独立 State、样式包装、变量订阅；无样式不订阅明暗、断点或物理像素。 |
+| 创建 | [Div.createElement / createRenderObject](../../../../../../core_widgets/lib/src/cores/div/div.dart) 各一次。构造 DivElement、RenderDiv，绑定宿主，挂载时连接最近的 DivElement，普通更新复用父引用。 | 没有独立 State、样式包装、变量订阅；无样式不订阅明暗、断点或物理像素。 |
 | 插入、attach | [RenderDiv.attach](../../../../../../core_widgets/lib/src/cores/div/render/render.dart) 经 super.attach，初始化部分 Flutter 语义状态；检查逻辑与物理父链、取父快照。无逻辑宿主也会向上查找物理继承者。 | 普通首挂初始变量表无变化，不会遍历子树传播变量。 |
 | 首次级联 | [_reresolve → CascadeTick.tick](../../../../../../core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) → 旧 StyleResolver（现 [StyleEngin.evaluate](../../../../../../core_widgets/lib/src/cores/div/style/engin/engin.dart)） → [ResolvedStyleBuilder](../../../../../../core_widgets/lib/src/cores/div/style/engin/builder.dart)。每行 1 次 tick、1 次 build，4 组字段借用已有常量，仍生成新快照。空掩码仍经过位运算、空字段迭代和结果 record；提交还会检查透明度、继承、裁剪和损伤。 | 不分配三个字段缓冲、动画驱动、关键帧播放器；不扫描一份不存在的 Style。 |
-| Element 收尾 | [DivElement.mount](../../../../../../core_widgets/lib/src/cores/div/element/element.dart) 在 super.mount 之后同步焦点、解析并同步 child。null → null 也经过内容分支。 | 无 GlobalKey、StyleDependencyScope、焦点状态、文本引擎、内容绑定。Widget 子节点不是此路径。 |
+| Element 收尾 | [DivElement.mount](../../../../../../core_widgets/lib/src/cores/div/element/element.dart) 在 super.mount 之后同步焦点、解析并同步 child。null → null 也经过内容分支。 | 无 GlobalKey、样式注入、焦点状态、文本引擎、内容绑定。Widget 子节点不是此路径。 |
 | 首次布局 | [performLayout](../../../../../../core_widgets/lib/src/cores/div/render/render.dart) 1 次。[盒模型](../../../../../../core_widgets/lib/src/cores/div/render/box_insets.dart) 计算边距、两轴约束、参考尺寸、内容及最终尺寸。无界高度也会尝试向上查找参照。[溢出命中](../../../../../../core_widgets/lib/src/cores/div/render/hit_bounds.dart) 在 attach 和布局各标记一次。 | 无文本排版和真实子节点布局。 |
 | 首帧绘制 | paint 入口首次检查像素对齐、控制器及空绘制分类，空盒只需走内容分支。 | 无背景、阴影、滤镜资源或 PaintController。语义开关关闭不代表 Flutter 不会创建语义配置。 |
 
@@ -104,7 +104,7 @@ N=1 首次调用还会引入大量 JIT 代码、类型和字段元数据；反�
 | 显式 const Style() | 仍有 1 builder、1 快照、5 掩码；完整帧 5.669 ms | 可复用声明扫描缓存，但不是零级联；该轮不代表循环 new Style() |
 | 继承字号和 13 个变量 | 每行 6 个掩码、0 变量源、0 复制表项；完整帧 5.754 ms | 父表宽度不是首要瓶颈；本轮没有 getVar 读者 |
 | 48 × 8 非零盒 | 每行另有 1 个 224 B 的 BoxStyleBuffer、1 个 224 B 的 ResolvedBox、2 个 32 B 的 Dimension，共 8 个掩码；完整帧 7.963 ms | 后三件值对象留存，缓冲不留存。优先评估 const 尺寸声明的预编译 |
-| 包住 SizedBox() | 每个父 Div 多一个 LabeledGlobalKey、StyleDependencyScope、_DependencyElement，三项合计 240 B，另有继承表等；同形对照 GC 后相差约 10 个对象 / 991 B | N=32 堆测量；N=64 计时为 5.863 ms 对 1.600 ms。不应把此成本套给裸叶 |
+| 包住 SizedBox() | 当时每个父 Div 多一个 GlobalKey、样式作用域及其 Element，三项合计 240 B，另有继承表等；同形对照 GC 后相差约 10 个对象 / 991 B | N=32 堆测量；N=64 计时为 5.863 ms 对 1.600 ms。这组历史数据不适用于裸叶或新版直接嵌套的 Div |
 
 额外负载各单轮，仅用来定位后续方向。裸叶即使 child 为 null 也要先允许子类 resolveContent；不能绕过有内容的子类或阻断语义宿主。
 

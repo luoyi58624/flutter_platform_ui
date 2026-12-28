@@ -21,13 +21,10 @@ void main() {
     return RepaintBoundary(
       key: frame,
       child: M2TestHost.build(
-        ComponentProvider(
-          components: const M2Components(),
-          style: Style(
-            vars: vars,
-            onDark: Style(vars: vars),
-          ),
-          child: child,
+        child,
+        style: .new(
+          vars: vars,
+          onDark: .new(vars: vars),
         ),
         brightness: brightness,
         direction: .rtl,

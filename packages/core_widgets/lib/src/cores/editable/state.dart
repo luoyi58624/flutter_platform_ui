@@ -1046,7 +1046,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   ///
   /// [context] 位于编辑器根 Div 之内，根节点将 [style] 与祖先的样式合并。
   void _bindInherited(BuildContext context) {
-    final source = StyleDependencyScope.maybeHostOf(context);
+    final source = DivInheritance.nearest(context);
     if (identical(source, _styleSource)) return;
     _unbindInherited();
     _styleSource = source;
@@ -1071,7 +1071,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   TextStyle _bodyTextStyle(BuildContext context) {
     final text = Div.of(context).textStyle;
     if (style?.textOptions != null) return text;
-    final outer = StyleDependencyScope.maybeHostOf(this.context)?.currentStyle.textOptions;
+    final outer = DivInheritance.nearest(this.context)?.currentStyle.textOptions;
     if (outer == null || (outer.leadingDistribution == null && outer.textBaseline == null)) return text;
     return text.copyWith(
       leadingDistribution: outer.leadingDistribution ?? text.leadingDistribution,
@@ -1182,7 +1182,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 外层构建时对光标色的最佳估计：已解析过就用上一次的结果，首帧按声明与外层视图的文字色推断。
   Color _estimatedCaretColor(BuildContext context) {
     if (_scopeOrNull case final scope?) return scope.config.caretColor;
-    return style?.color ?? StyleDependencyScope.maybeHostOf(context)?.currentStyle.currentColor ?? _defaultCaretColor;
+    return style?.color ?? DivInheritance.nearest(context)?.currentStyle.currentColor ?? _defaultCaretColor;
   }
 
   void _syncHandleColor(Color resolved) {
@@ -1330,9 +1330,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       style: Style(
         bgColor: const Color(0x00000000),
         cursor: SystemMouseCursors.text,
-        direction:
-            StyleDependencyScope.maybeHostOf(context)?.currentStyle.inheritedBox.direction ??
-            Directionality.of(context),
+        direction: DivInheritance.nearest(context)?.currentStyle.inheritedBox.direction ?? Directionality.of(context),
       ).merge(style),
       disabled: disabled,
       event: _events(),

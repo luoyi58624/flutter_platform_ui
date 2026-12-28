@@ -3,7 +3,6 @@ import 'package:flutter/painting.dart' as flutter show TextStyle;
 import '../../../../flutter_widgets.dart';
 import '../../../styles/style/style.dart' show DivState, Style;
 import '../element/element.dart' show DivElement, DivInheritance, DivInput;
-import 'internal/dependency_scope.dart' show StyleDependencyScope;
 import 'theme_mode.dart' show ThemeModeProvider;
 
 /// 只读样式视图，按读取的状态与变量订阅变化。
@@ -14,25 +13,24 @@ import 'theme_mode.dart' show ThemeModeProvider;
 extension type StyleContext(BuildContext _context) {
   /// 最近的逻辑 Div 节点，不订阅变化。不要在异步操作后沿用已卸载的节点。
   /// 需要容许没有祖先的情况时使用 Div.maybeOf(context)?.element。
-  DivElement get element => StyleDependencyScope.maybeHostOf(_context) ?? (throw StateError('当前上下文没有 Div 祖先。'));
+  DivElement get element => DivInheritance.nearest(_context) ?? (throw StateError('当前上下文没有 Div 祖先。'));
 
   /// 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。
   bool get isDark => ThemeModeProvider.isDark(_context);
 
   /// 读取级联后的正文样式，并订阅文字样式的变化。
   flutter.TextStyle get textStyle =>
-      StyleDependencyScope.maybeHostOf(_context)?.readTextStyleForBuild(_context as Element) ??
-      const flutter.TextStyle();
+      DivInheritance.nearest(_context)?.readTextStyleForBuild(_context as Element) ?? const flutter.TextStyle();
 
   /// 选区颜色沿祖先逐项继承，未声明的颜色为 null。
   flutter.TextStyle get selectionStyle {
-    final paint = StyleDependencyScope.maybeHostOf(_context)?.resolveSelectionPaint(reader: _context as Element);
+    final paint = DivInheritance.nearest(_context)?.resolveSelectionPaint(reader: _context as Element);
     return flutter.TextStyle(backgroundColor: paint?.bgColor, color: paint?.color);
   }
 
   /// 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。
   T? getVar<T extends Object>(Object key) {
-    final value = StyleDependencyScope.readVariable(_context, key);
+    final value = DivInheritance.nearest(_context)?.readVariableForBuild(_context as Element, key);
     if (value == null) return null;
     if (value is T) return value;
 
@@ -63,7 +61,7 @@ extension type StyleContext(BuildContext _context) {
   bool get isDisabled => _has(DivState.disabled);
 
   bool _has(DivState state) {
-    final access = StyleDependencyScope.maybeHostOf(_context);
+    final access = DivInheritance.nearest(_context);
     if (access == null) return false;
     return access.readStateForBuild(_context as Element, state);
   }

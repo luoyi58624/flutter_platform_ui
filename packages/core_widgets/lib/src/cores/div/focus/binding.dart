@@ -2,6 +2,20 @@ part of '../element/element.dart';
 
 /// 焦点来源判定与焦点对象的创建、更换、释放。
 extension _FocusSources on DivElement {
+  /// 直接嵌套的 Div 之间没有 Focus Widget。即使子声明复用，也要迁移原生焦点挂点。
+  void _syncParentFocus(FocusNode? parent) {
+    if (identical(parent, _parentFocus)) return;
+    _parentFocus = parent;
+    final local = _focus;
+    if (local != null) {
+      local.reparent();
+    } else if (_child case final DivElement child) {
+      child._syncParentFocus(parent);
+    } else if (_child != null) {
+      markContentNeedsBuild();
+    }
+  }
+
   /// 样式里出现 onFocus / onFocusVisible：这是要被聚焦的节点，而不是只给后代
   /// 高亮的壳。
   static final int _focusableVariantMask = (1 << DivState.focused.index) | (1 << DivState.focusVisible.index);
@@ -91,6 +105,23 @@ final class _DivFocus implements EventFocusTarget {
 
   late final FocusAttachment _attachment;
 
+  /// 相邻 Div 直接连接焦点树。内部节点已经管理子孙开关；外部节点的开关归调用方，
+  /// 仅在确实要接下一个 Div 时才为它创建独立挂点，不额外挂载 Widget。
+  FocusNode? _childParent;
+  FocusNode get childParent {
+    if (ownsNode) return node;
+    final existing = _childParent;
+    if (existing != null) return existing;
+    final bridge = _childParent = FocusNode(
+      canRequestFocus: false,
+      skipTraversal: true,
+      descendantsAreFocusable: !element.disabled,
+      descendantsAreTraversable: !element.disabled,
+    );
+    bridge.attach(element).reparent(parent: node);
+    return bridge;
+  }
+
   // 字段级持有，保证节点上的安装/还原是同一实例。
   late final FocusOnKeyEventCallback _keyEventHandler = _handleKeyEvent;
 
@@ -127,6 +158,9 @@ final class _DivFocus implements EventFocusTarget {
     final interactive = element._interactiveFocus;
     final disabled = element.disabled;
     _applyNodeState(interactive: interactive, disabled: disabled);
+    _childParent
+      ?..descendantsAreFocusable = !disabled
+      ..descendantsAreTraversable = !disabled;
     if (disabled && node.hasFocus) {
       FocusUtil.unfocus(node, reason: .lifecycle);
     }
@@ -264,7 +298,7 @@ final class _DivFocus implements EventFocusTarget {
     // 上层 activate 触发）——此时 reparent 会挂到 stale parent。跳过等
     // activate 里的正规路径重来。
     if (!element.mounted || !element._isActiveInTree) return;
-    _attachment.reparent();
+    _attachment.reparent(parent: element._parentFocus);
     // 原生 Focus 的持焦变化也会通知依赖；只有重挂时才需要迁移已点亮的环。
     if (activated) _ring?.updateView(element);
   }
@@ -370,6 +404,7 @@ final class _DivFocus implements EventFocusTarget {
     }
     _restoreKeyEventHandler();
     node.removeListener(_handleFocusChange);
+    _childParent?.dispose();
     _attachment.detach();
     if (!ownsNode && _disabledByDiv) {
       // 禁用只临时借用外部节点的焦点资格；卸载后也要归还，不能让下个宿主继承禁用。

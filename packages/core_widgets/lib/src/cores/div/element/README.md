@@ -8,8 +8,8 @@ const tile = Div(style: .new(width: 100, height: 100));
 
 ## 1. 首挂：先算再建
 
-1. [Div.createElement](../div.dart) 创建 [DivElement](element.dart)。`super.mount` 调用 `Div.createRenderObject`，由这个节点执行 `createBox`。
-2. [style.dart](style.dart) 收集有效声明、逻辑父节点和状态位。普通声明不订阅明暗或断点。`_evaluate` 把父级**当前帧**和本级输入交给 [StyleEngin.evaluate](../style/engin/engin.dart)。这就是独立实例、静态解析和组件共用的计算入口，不常驻另一份引擎实例。
+1. [DivElement.mount](element.dart) 先连接最近的父 Div。直接嵌套时复用传入的 parent，否则沿 Element 树查一次。`super.mount` 调用 `Div.createRenderObject`，由这个节点执行 `createBox`。
+2. [style.dart](style.dart) 收集有效声明和状态位。普通声明不订阅明暗或断点。`_evaluate` 把父级**当前帧**和本级输入交给 [StyleEngin.evaluate](../style/engin/engin.dart)。普通更新复用父级引用，不重新查找。
 3. 没有父级覆盖、局部选项或变量的固定宽高、底色，在 [StyleSpec._readDefaults](../style/engin/spec.dart) 第一次直接构造结果。再用同一份声明可复用结果。与是否用 `const` 无关的是**功能正确性**；身份缓存只影响工作量。
 4. 没有入场或关键帧就把目标原样交给 [`_DivBox`](box.dart)。它是唯一的 `RenderDiv` 子类实例，不是外面再包一层。首帧不走旧帧差异比较。`mount` 返回后才按需要接入事件、焦点与内容，普通空盒到此结束。
 5. [performLayout](../render/render.dart) 在实际约束下确定尺寸。把父约束改成最大 80，目标宽度仍是 100，盒子可以只有 80。`auto` 也只在布局中得到使用值。
@@ -28,8 +28,9 @@ const tile = Div(style: .new(width: 100, height: 100));
 ### 换父和卸载
 
 - [暂时离树再挂载](element.dart)：同一帧、同一视图换父时，盒子的 `detach` / `attach` 保留在途输入。退订最后一个按压读者不会中断业务点击。
-- [逻辑继承](inheritance.dart)：捕获的主题作用域可以原位更换宿主，[依赖登记](../style/internal/dependency_scope.dart) 在换宿主时撤掉旧订阅。物理 RenderObject 父链用于布局参照、命中和选区几何，不用于样式级联。
-- [永久卸载](element.dart)：先释放焦点、断开继承边，再由 [input.dart](input.dart) 解绑反馈并同步取消，最后清理时间线和订阅。
+- [样式继承](inheritance.dart)：`deactivate` 断开父边，`activate` 连接新位置的最近 Div。中间的普通 Widget 不转发样式，RenderObject 父链不参与级联。
+- 直接嵌套的 Div 之间不插入 Widget。进入普通 Flutter 子树时才提供共享的[离树退订](../style/internal/state/build_lifetime.dart)，动态增减 Focus 时用稳定的键保留子树。
+- [永久卸载](element.dart)：释放焦点，由 [input.dart](input.dart) 解绑反馈并同步取消，最后清理时间线和订阅。
 
 ## 3. 应用应该拿哪个入口？
 

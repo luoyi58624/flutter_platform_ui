@@ -14,10 +14,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       M2TestHost.build(
-        Div(
-          style: style,
-          child: SizedBox.expand(key: origin),
-        ),
+        SizedBox.expand(key: origin),
+        style: style,
         brightness: brightness,
       ),
     );
@@ -133,11 +131,11 @@ void main() {
     await result;
   });
 
-  testWidgets('局部暗色主题跨根路由，透明面板传递合成底色，实例样式及零海拔优先', (tester) async {
+  testWidgets('根路由继承公共暗色主题，透明面板传递合成底色，实例样式及零海拔优先', (tester) async {
     final context = await mount(
       tester,
       brightness: .dark,
-      style: Style(vars: {M2DialogThemeData: M2DialogThemeData(rounded: 12, bgColor: Color(0xff123456))}),
+      style: .new(vars: {M2DialogThemeData: M2DialogThemeData(rounded: 12, bgColor: Color(0xff123456))}),
     );
     const marker = SizedBox(key: ValueKey('marker'), height: 30);
     final result = M2Dialog.show<void>(

@@ -32,9 +32,11 @@ Windows Release 下，**直接父级到第 3 层，沿树找在 8 个进程里�
 
 ## 测了什么
 
-- 注入：`StyleContext(context).element` 通过[实际作用域](../../../../../../core_widgets/lib/src/cores/div/style/internal/dependency_scope.dart)定位宿主，包含取回宿主和检查挂载状态。不重复执行 `Div.of` 仅在 Debug 下的祖先断言。未命中使用 `Div.maybeOf`。
-- 沿树：测试专用 DivElement 在 `updateChild` 跳过作用域的挂载，再用 `visitAncestorElements` 查到首个 `DivElement` 即停止。两个分支独立挂载同一份声明，计时前检查实际层数和注入是否缺席，每批核对返回的宿主。
-- 只测已挂载的热查找，包含循环、调用与身份比较，不计构建、布局、变量查表、登记依赖和通知。测试分支没有替代普通 Widget 离树退订或 `InheritedTheme.capture`，不能据此认定删掉 Scope 后整帧会更快。
+以上是下方所列版本的历史数据。生产实现现已移除样式注入；复测时由[基准](lookup.dart)自行提供注入对照，不能把表中数字当作新版实测。
+
+- 注入：仅基准中的 `_Scope` 保留旧路径，通过继承表取回宿主并检查挂载状态。
+- 沿树：`StyleContext(context).element` 走[实际实现](../../../../../../core_widgets/lib/src/cores/div/element/inheritance.dart)，找到第一个 DivElement 即停止。未命中用 `Div.maybeOf`。两边都排除焦点、退订包装，计时前验证深度，每批核对身份。
+- 只测普通 Widget 已挂载后的热查找，包含循环、调用与身份比较，不计构建、布局、变量查表、登记依赖和通知。Div 之间直接使用已连接的父级，不属于此基准。
 
 ## 复测与统计
 

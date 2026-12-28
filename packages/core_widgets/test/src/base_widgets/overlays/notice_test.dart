@@ -140,7 +140,7 @@ void main() {
     expect(notice.isClosed, isTrue);
   });
 
-  testWidgets('捕获主题和 RTL，不抢焦点，面板外默认穿透，可完全忽略指针', (tester) async {
+  testWidgets('保留 RTL 而不带出局部 Div，不抢焦点，面板外默认穿透，可完全忽略指针', (tester) async {
     var taps = 0;
     final focus = FocusNode();
     addTearDown(focus.dispose);
@@ -151,7 +151,8 @@ void main() {
       final marker = find.byKey(ValueKey<Object>(Notice));
       expect(focus.hasPrimaryFocus, isTrue);
       final child = tester.element(marker);
-      expect(Div.of(child).getVar<int>(#answer), 42);
+      expect(Div.of(context).getVar<int>(#answer), 42);
+      expect(Div.maybeOf(child), isNull);
       expect(Directionality.of(child), TextDirection.rtl);
       await tester.tapAt(Offset(10, 10));
       expect(taps, pass ? 2 : 1);

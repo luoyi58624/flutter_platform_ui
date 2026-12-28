@@ -14,9 +14,10 @@ void main() {
   const panel = SizedBox(width: 240, height: 100, key: ValueKey('panel'));
   final sheet = find.byWidget(panel);
 
-  Future<BuildContext> mount(WidgetTester tester) async {
+  Future<BuildContext> mount(WidgetTester tester, {TransitionBuilder? builder}) async {
     await tester.pumpWidget(
       ElTestApp(
+        builder: builder,
         home: Div(
           style: Style(vars: {#answer: 42}),
           child: home,
@@ -26,11 +27,18 @@ void main() {
     return tester.element(find.byWidget(home));
   }
 
-  testWidgets('捕获局部主题并返回业务值，面板透明区域不触发遮罩关闭', (tester) async {
-    final context = await mount(tester);
+  testWidgets('对话框读取 Navigator 上方而非调用处的变量，面板透明区域不触发遮罩关闭', (tester) async {
+    final context = await mount(
+      tester,
+      builder: (_, navigator) => Div(
+        style: const .new(vars: {#answer: 7}),
+        child: navigator,
+      ),
+    );
+    expect(Div.of(context).getVar<int>(#answer), 42);
     final result = Dialog.show<int>(context, builder: (_) => panel);
     await tester.pumpAndSettle();
-    expect(Div.of(tester.element(sheet)).getVar<int>(#answer), 42);
+    expect(Div.of(tester.element(sheet)).getVar<int>(#answer), 7);
     await tester.tapAt(tester.getCenter(sheet));
     await tester.pumpAndSettle();
     expect(sheet, findsOneWidget);

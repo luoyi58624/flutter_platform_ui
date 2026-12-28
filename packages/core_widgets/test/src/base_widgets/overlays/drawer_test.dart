@@ -27,8 +27,9 @@ void main() {
     return origin.currentContext!;
   }
 
-  testWidgets('打开位置的变量跨路由保留，实例样式决定尺寸和底色，pop 返回值', (tester) async {
+  testWidgets('局部变量不跨路由，实例样式决定尺寸和底色，pop 返回值', (tester) async {
     final context = await mount(tester);
+    expect(Div.of(context).getVar<double>(#drawerWidth), 225);
     for (final override in [false, true]) {
       final result = Drawer.show<int>(
         context,
@@ -38,7 +39,7 @@ void main() {
         child: panel,
       );
       await tester.pumpAndSettle();
-      expect(Div.of(tester.element(sheet)).getVar<double>(#drawerWidth), 225);
+      expect(Div.of(tester.element(sheet)).getVar<double>(#drawerWidth), isNull);
       expect(tester.getSize(sheet), Size(override ? 320 : 225, 600));
       expect(
         find.ancestor(
@@ -77,10 +78,11 @@ void main() {
     ]) {
       await tester.pumpWidget(
         ElTestApp(
-          home: Div(
-            style: Style(bgColor: page, vars: {Tokens.currentBgColor: page}),
-            child: SizedBox.expand(key: origin),
+          builder: (_, navigator) => Div(
+            style: .new(bgColor: page, vars: {Tokens.currentBgColor: page}),
+            child: navigator,
           ),
+          home: SizedBox.expand(key: origin),
         ),
       );
       final result = Drawer.show<void>(

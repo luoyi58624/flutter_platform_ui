@@ -24,11 +24,9 @@ void main() {
       M2TestHost.build(
         Scaffold(
           footer: footer,
-          body: Div(
-            style: style,
-            child: SizedBox.expand(key: origin),
-          ),
+          body: SizedBox.expand(key: origin),
         ),
+        style: style,
         brightness: brightness,
       ),
     );
@@ -62,10 +60,10 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('局部透明主题跨根浮层保留，零海拔与实例前景优先', (tester) async {
+  testWidgets('根浮层继承公共透明主题，零海拔与实例前景优先', (tester) async {
     final context = await mount(
       tester,
-      style: Style(
+      style: .new(
         vars: {M2MessageThemeData: M2MessageThemeData(bgColor: Color(0x80000000), rounded: 12, elevation: 0)},
       ),
     );

@@ -515,7 +515,7 @@ void main() {
     });
 
     for (final duringLayout in [false, true]) {
-      testWidgets('变量提交同帧通知后代，延期通知 Overlay（layout=$duringLayout）', (tester) async {
+      testWidgets('变量提交同帧通知后代，不向独立 Overlay 注入（layout=$duringLayout）', (tester) async {
         late StateSetter rebuild;
         late BuildContext sourceContext;
         var width = 100.0;
@@ -551,7 +551,7 @@ void main() {
           sourceContext,
           Builder(
             builder: (context) {
-              overlayValue = Div.of(context).getVar<int>('width');
+              overlayValue = Div.maybeOf(context)?.getVar<int>('width');
               return TestBox(width: 0, height: 0);
             },
           ),
@@ -563,64 +563,42 @@ void main() {
           entry.dispose();
         });
         await tester.pumpAndSettle();
-        expect((localValue, overlayValue), (100, 100));
+        expect((localValue, overlayValue), (100, null));
 
         rebuild(() => width = 200);
         await tester.pump();
 
         expect(tester.takeException(), isNull);
-        expect((localValue, overlayValue), (200, 100));
-        expect(tester.binding.hasScheduledFrame, isTrue);
+        expect((localValue, overlayValue), (200, null));
         await tester.pump();
-        expect(overlayValue, 200);
+        expect(overlayValue, isNull);
       });
     }
 
     testWidgets('延期变量以读者在本帧重新读到的值为基准', (tester) async {
       final key = GlobalKey();
-      late BuildContext sourceContext;
-      Style style(int first, int second) => Style(vars: {'first': first, 'second': second});
-      await tester.pumpWidget(
-        shell(
-          Div(
-            key: key,
-            style: style(1, 1),
-            child: Builder(
-              builder: (context) {
-                sourceContext = context;
-                return TestBox(width: 0, height: 0);
-              },
-            ),
-          ),
-        ),
-      );
-      final source = tester.element<DivElement>(find.byKey(key));
+      Style style(int first, int second) => .new(vars: {'first': first, 'second': second});
+      late DivElement source;
       late StateSetter rebuild;
       var updateDuringRead = false;
       int? first;
       int? second;
-      final captured = InheritedTheme.captureAll(
-        sourceContext,
-        StatefulBuilder(
-          builder: (context, setState) {
-            rebuild = setState;
-            if (updateDuringRead) source.replaceStyleForTest(style(2, 2));
-            first = Div.of(context).getVar<int>('first');
-            if (updateDuringRead) {
-              updateDuringRead = false;
-              source.replaceStyleForTest(style(1, 2));
-            }
-            second = Div.of(context).getVar<int>('second');
-            return TestBox(width: 0, height: 0);
-          },
-        ),
+      // 在读者自身 build 期间提交，不能立即再标记本次读者。
+      final reader = StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = setState;
+          if (updateDuringRead) source.replaceStyleForTest(style(2, 2));
+          first = Div.of(context).getVar<int>('first');
+          if (updateDuringRead) {
+            updateDuringRead = false;
+            source.replaceStyleForTest(style(1, 2));
+          }
+          second = Div.of(context).getVar<int>('second');
+          return TestBox(width: 0, height: 0);
+        },
       );
-      final entry = OverlayEntry(builder: (_) => captured);
-      Overlay.of(sourceContext).insert(entry);
-      addTearDown(() {
-        entry.remove();
-        entry.dispose();
-      });
+      await tester.pumpWidget(shell(Div(key: key, style: style(1, 1), child: reader)));
+      source = tester.element<DivElement>(find.byKey(key));
       await tester.pumpAndSettle();
       expect((first, second), (1, 1));
 
