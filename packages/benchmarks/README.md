@@ -19,6 +19,7 @@ flutter test --no-pub --concurrency=1 -r expanded
 |---|---|
 | Flutter 官方与 Div：点击、拖动、双指、原始指针、鼠标与触控板调度 | [dispatch_test.dart](test/src/cores/div/event/dispatch_test.dart) · [Windows Profile 实测](test/src/cores/div/event/PROFILE.md) · [Debug 复现](test/src/cores/div/event/README.md) |
 | Div 变量读取、更新、挂载、堆增量 | [div_get_var_test.dart](test/src/cores/div/get_var/div_get_var_test.dart) · [与 Flutter 官方 API 的重复读取对照](test/src/cores/div/get_var/READS.md) |
+| 最近的 DivElement：逐层查找与 Scope 注入，1～100 层 | [lookup_test.dart](test/src/cores/div/get_var/lookup_test.dart) · [Release / Debug 实测](test/src/cores/div/get_var/LOOKUP.md) |
 | Div 虚拟列表首屏与滚入新行（默认 13 键，`VAR_WIDTH` 可改为 30、50） | [virtual_mount_test.dart](test/src/cores/div/get_var/virtual_mount_test.dart) · [业务规模、单键覆盖与实测](test/src/cores/div/get_var/VIRTUAL_MOUNT.md) |
 | Div 多宿主变量传播、局部覆盖与堆增量 | [propagation_test.dart](test/src/cores/div/get_var/propagation_test.dart) · [优化对照与复现](test/src/cores/div/get_var/PROPAGATION.md) |
 | Div 与 InheritedWidget、InheritedModel 同树对照 | [injection_test.dart](test/src/cores/div/get_var/injection_test.dart) |
