@@ -116,6 +116,10 @@ void main() {
               expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
             }
           }
+        } else if (!text) {
+          // 矩阵中的非文字盒只有尺寸和底色，逐行新建声明也无需可变中间结果。
+          expect(builds, 0, reason: name);
+          expect(BenchmarkProbe.boxBufferCount, 0, reason: name);
         } else if (mode == 'shared') {
           expect(builds, lessThanOrEqualTo(1), reason: name);
         } else {

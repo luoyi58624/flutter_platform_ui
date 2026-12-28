@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueChanged, internal;
 
 import '../../../../../flutter_widgets.dart' show BuildContext;
 import '../../../../foundation/benchmark_probe.dart';
+import '../../../../styles/style/dimension.dart';
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
 import '../breakpoint.dart';
@@ -226,22 +227,19 @@ final class StyleEngin {
     );
     final cacheable = plain && style != null && style.vars == null;
     final box = spec?._staticBox;
-    final ResolvedStyleBuilder? builder;
     final direct = defaults && cacheable && local == null;
     if (direct && spec!._declarations?.isEmpty == true) return spec._defaults = .initial;
     if (direct && spec!._declarations == null && box == null) {
-      // 结果本身即可复用，无需先分配字段表再遍历。空声明连构建器都不创建。
-      ResolvedStyleBuilder? first;
-      spec._read((field, value) => field.write(first ??= .empty(), value));
-      builder = first;
-      if (builder == null) return spec._defaults = .initial;
-    } else {
-      builder = ResolvedStyleBuilder.fromParent(parent, local: local, localBox: box);
-      spec?._apply(builder, skipBox: box != null);
-      if (!plain) {
-        for (final variant in StyleVariants.activeVariantsOf(style, state)) {
-          StyleSpec.of(variant)._apply(builder);
-        }
+      // 没有父值、变量或局部选项需要合并，静态输入可直接产出快照。
+      final value = spec._readDefaults();
+      spec._staticBox = value.box;
+      return spec._defaults = value;
+    }
+    final builder = ResolvedStyleBuilder.fromParent(parent, local: local, localBox: box);
+    spec?._apply(builder, skipBox: box != null);
+    if (!plain) {
+      for (final variant in StyleVariants.activeVariantsOf(style, state)) {
+        StyleSpec.of(variant)._apply(builder);
       }
     }
     if (previousVars != null) builder.stabilizeVars(previousVars);

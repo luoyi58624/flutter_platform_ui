@@ -22,7 +22,7 @@ class TextElementBinding implements ContentElementBinding {
     if (previous == null || previous.isIcon != _engine.isIcon) {
       _environment = _host.updateContentChild(_environment, _TextEnvironment(_engine, _host), null);
     }
-    final spans = _engine.structure.spans;
+    final spans = _engine.widgetSpans;
     if (_children.isNotEmpty || spans.isNotEmpty) {
       _children = _host.updateContentChildren(_children, [
         for (final span in spans) _scope(span.child),

@@ -31,6 +31,15 @@ void main() {
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(BenchmarkProbe.textLayerInstantiateCount, 100);
     expect(BenchmarkProbe.textSelectionAdapterCount, 0);
+    expect(BenchmarkProbe.plainSourceSpanCount, 0, reason: '文字已排版并绘制，无需预建另一份原始片段');
+    final engine = render.content as TextEngine;
+    expect(engine.widgetSpans, isEmpty);
+    expect(engine.semanticsTextLabel, 'Ag');
+    expect(BenchmarkProbe.plainSourceSpanCount, 0);
+    final source = engine.structure;
+    expect(source.span.toPlainText(), 'Ag');
+    expect(engine.structure, same(source));
+    expect(BenchmarkProbe.plainSourceSpanCount, 1);
     expect(selectionParticipantOf(render), isNull);
     await tester.pumpWidget(
       Directionality(

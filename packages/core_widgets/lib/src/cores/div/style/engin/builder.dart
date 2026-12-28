@@ -238,7 +238,9 @@ class BoxStyleBuffer {
       outline = _base.outline,
       aspectRatio = _base.aspectRatio,
       filter = _base.filter,
-      backdropFilter = _base.backdropFilter;
+      backdropFilter = _base.backdropFilter {
+    assert(++BenchmarkProbe.boxBufferCount > 0);
+  }
 
   final ResolvedBox _base;
   Dimension? width;
@@ -268,10 +270,13 @@ class BoxStyleBuffer {
   Filter? filter;
   Filter? backdropFilter;
 
+  /// 直接投影和多层合并统一在输出时舍弃负尺寸，不影响层间的覆盖顺序。
+  static Dimension? validSize(Dimension? value) => value?.isNegative == true ? null : value;
+
   /// 只在值实际变化时构造快照，撤销覆盖或写入同值都保留原引用。
   ResolvedBox build() {
-    if (width?.isNegative == true) width = null;
-    if (height?.isNegative == true) height = null;
+    width = validSize(width);
+    height = validSize(height);
     if (width == _base.width &&
         height == _base.height &&
         widthFactor == _base.widthFactor &&

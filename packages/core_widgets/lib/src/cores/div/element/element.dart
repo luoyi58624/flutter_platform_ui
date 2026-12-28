@@ -264,7 +264,15 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
     _childNeedsUpdate = false;
     _updatingContent = true;
     try {
-      _rebuildChildrenAndPayload(resolveContent(child));
+      // 子类仍可把 null 转为内容；真正的空盒不必进子树替换和载荷清理流程。
+      final next = resolveContent(child);
+      if (next != null ||
+          _div.semantics != null ||
+          _child != null ||
+          _contentBinding != null ||
+          renderDiv.content != null) {
+        _rebuildChildrenAndPayload(next);
+      }
       // 已持焦的子树换父时主焦点没变，Flutter 不会另发焦点通知。
       _focus?.syncWithin();
     } finally {

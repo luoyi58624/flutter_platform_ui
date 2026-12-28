@@ -141,6 +141,35 @@ void main() {
     expect(resolve(null), same(ResolvedStyle.initial));
   });
 
+  test('100 份不同宽高和底色直接投影，其他盒属性、变体清空和相对长度仍按原规则', () {
+    for (var i = 0; i < 100; i++) {
+      final style = Style(width: i + 1, height: '50%', bgColor: i.isEven ? ink : null);
+      final value = resolve(style);
+      expect(value.box.width?.pxPart, i + 1);
+      expect(value.box.height?.resolve(80), 40);
+      expect(value.box.bgColor, style.bgColor);
+      expect(resolve(style), same(value));
+    }
+    final invalid = resolve(const .new(width: -10, height: '-5%', bgColor: ink));
+    expect(invalid.box.width, isNull);
+    expect(invalid.box.height, isNull);
+    expect(invalid.box.bgColor, ink);
+    expect(BenchmarkProbe.builderBuildCount, 0);
+    expect(BenchmarkProbe.boxBufferCount, 0);
+    expect(BenchmarkProbe.declarationListCount, 0);
+    const mixed = Style(width: 24, height: 'auto', widthFactor: 2, bgColor: ink, opacity: .5);
+    final box = resolve(mixed).box;
+    expect(box.width?.pxPart, 24);
+    expect(box.height, isNull);
+    expect(box.widthFactor, 2);
+    expect(box.bgColor, ink);
+    expect(box.opacity, .5);
+    expect(BenchmarkProbe.builderBuildCount, 1);
+    expect(BenchmarkProbe.boxBufferCount, 1);
+    const active = Style(height: 20, onHover: mixed);
+    expect(resolve(active, active: true).box, box);
+  });
+
   test('100 份静态声明首次解析不分配稀疏表，成为变体时才按声明身份保留字段', () {
     final styles = List<Style>.generate(
       100,

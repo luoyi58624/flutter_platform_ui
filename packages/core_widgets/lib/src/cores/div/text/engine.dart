@@ -111,7 +111,10 @@ class TextContent {
 
   /// 挂载与排版共用占位顺序，只在内容变化时转换。
   factory TextContent.parse(Object? value) {
-    if (value is String) return TextContent._(TextSpan(text: value), const []);
+    if (value is String) {
+      assert(++BenchmarkProbe.plainSourceSpanCount > 0);
+      return TextContent._(TextSpan(text: value), const []);
+    }
     final span = value is IconData ? TextSpan(text: String.fromCharCode(value.codePoint)) : _convert(value);
     final spans = <WidgetSpan>[];
     span.visitChildren((child) {
@@ -137,7 +140,15 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     }());
     final engine = TextEngine()..bindHost(host: host);
     try {
-      engine.setPayload(payload);
+      // 首次安装普通字符串没有旧正文、占位或缓存需要作废。布局和语义由
+      // RenderDiv.updateContent 在安装后统一标脏；有解析器时仍走正常的显示值绑定。
+      if (payload is String && _TextResolution.current == null) {
+        engine.rawChild = engine._plain = payload;
+        engine.syncSelectionParticipation();
+        engine._selectionOrNull?.participant?.notifySelectionContentChanged();
+      } else {
+        engine.setPayload(payload);
+      }
       return engine;
     } catch (_) {
       engine.dispose();
@@ -179,7 +190,10 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   TextEnvironment? _environment;
   bool _lastHitIncludedTextContent = false;
   RenderDiv? _host;
-  List<RenderBox> _children() => _content!.spans.isEmpty ? const [] : _host!.getChildrenAsList();
+
+  /// 绑定子树时只读取占位项，纯字符串无需为此构造原始片段。
+  List<WidgetSpan> get widgetSpans => _content?.spans ?? const [];
+  List<RenderBox> _children() => widgetSpans.isEmpty ? const [] : _host!.getChildrenAsList();
   TextPaintInput? _input;
   Object? _configuredFor;
   String _plain = '';
@@ -209,7 +223,9 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   Object? get payload => rawChild;
   double _iconExtent(TextPaintInput input) => input.textScaler.scale(input.style.inheritedBox.iconSize ?? 24);
-  TextContent get structure => _content!;
+
+  /// 纯字符串排版直接生成最终 TextSpan，只有查询原始结构或命中片段时才补建原始树。
+  TextContent get structure => _content ??= TextContent.parse(_plain);
   @override
   SelectionParticipant? get selectionParticipant => _selectionOrNull?.participant;
   int get stringPainterLayoutCountForTest => _host!.debugLayoutCount;
@@ -221,7 +237,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     return (_input?.contentOrigin ?? Offset.zero) + _alignment + center;
   }
 
-  String? get semanticsTextLabel => _icon ? null : _content!.span.toPlainText().replaceAll('\ufffc', '');
+  String? get semanticsTextLabel => _icon ? null : (_content?.span.toPlainText() ?? _plain).replaceAll('\ufffc', '');
   TextOverflow get _overflow => _icon ? TextOverflow.visible : _input!.style.textOverflow ?? TextOverflow.visible;
   bool get textOverflows =>
       _constraints != null &&
@@ -288,7 +304,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
         value is Widget ||
         value is Iterable ||
         value is InlineSpan ||
-        structure.spans.isNotEmpty ||
+        widgetSpans.isNotEmpty ||
         _icon != (value is IconData)) {
       return false;
     }
@@ -310,7 +326,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     if (value is Iterable) value = value.where((item) => item != null).toList(growable: false);
     if (identical(rawChild, value)) return;
     contentEquivalent = contentEquivalent || _samePayload(rawChild, value);
-    if (!_elementManaged) {
+    if (!_elementManaged && (value is! String || content != null)) {
       // 只解析一次：校验和显示使用同一批占位，发布模式同样不能静默丢掉 Widget。
       content ??= TextContent.parse(value);
       if (content.spans.isNotEmpty) {
@@ -337,7 +353,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     }
     final sameOwner = previous is String && _plain.isNotEmpty && value is String && value.isNotEmpty;
     final configured = sameOwner ? _configuredFor : null;
-    _content = content ?? TextContent.parse(value);
+    _content = content ?? (value is String ? null : TextContent.parse(value));
     _plain = value is String ? value : _content!.span.toPlainText(includeSemanticsLabels: false);
     invalidateLayout();
     if (configured != null) {
@@ -442,10 +458,12 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     final strut = _icon ? null : input.strutStyle;
     if (_icon) {
       painter.text = TextSpan(text: String.fromCharCode((rawChild as IconData).codePoint), style: style);
+    } else if (_content == null && !accessibility.bold && spacing == null) {
+      painter.setText(TextSpan(text: _plain, style: style));
     } else {
       painter.setText(
         TextStyleAdapter.resolveSpan(
-          _content!.span,
+          structure.span,
           style,
           bold: accessibility.bold,
           spacing: spacing,
@@ -475,7 +493,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     BoxConstraints available, {
     required bool dry,
   }) {
-    if (_content!.spans.isEmpty) return const [];
+    final spans = widgetSpans;
+    if (spans.isEmpty) return const [];
     final children = _children();
     final fonts = <double>[];
     painter.text!.visitChildren((span) {
@@ -483,8 +502,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       return true;
     });
     final out = <PlaceholderDimensions>[];
-    for (var i = 0; i < _content!.spans.length; i++) {
-      final span = _content!.spans[i];
+    for (var i = 0; i < spans.length; i++) {
+      final span = spans[i];
       final child = children[i];
       final scale = switch (span) {
         SelfScaledWidgetSpan() => 1.0,
@@ -513,7 +532,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 普通文本和富文本使用同一条真实布局路径。
   Size layoutContent(BoxConstraints constraints, TextPaintInput input, {bool fillWidth = false}) {
     _updatePainter(input);
-    _painter.setPlaceholderDimensions(_placeholders(_painter, constraints, dry: false));
+    final inline = widgetSpans.isNotEmpty;
+    if (inline) _painter.setPlaceholderDimensions(_placeholders(_painter, constraints, dry: false));
     _minWidth = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth
         ? constraints.maxWidth
         : 0;
@@ -522,12 +542,15 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _input = input;
     _size = constraints.loosen().constrain(_icon ? Size.square(_iconExtent(input)) : _painter.size);
     _selectionOrNull?.clearPaintCache();
-    final boxes = _painter.inlinePlaceholderBoxes ?? const <TextBox>[];
-    final children = _children();
-    for (var i = 0; i < children.length; i++) {
-      final data = children[i].parentData! as DivTextParentData;
-      data.visible = i < boxes.length;
-      data.offset = data.visible ? Offset(boxes[i].left, boxes[i].top) : Offset.zero;
+    // inlinePlaceholderBoxes 会向段落查询几何；没有 WidgetSpan 就不跨这层边界。
+    if (inline) {
+      final boxes = _painter.inlinePlaceholderBoxes ?? const <TextBox>[];
+      final children = _children();
+      for (var i = 0; i < children.length; i++) {
+        final data = children[i].parentData! as DivTextParentData;
+        data.visible = i < boxes.length;
+        data.offset = data.visible ? Offset(boxes[i].left, boxes[i].top) : Offset.zero;
+      }
     }
     _updateFade(input);
     return _size;
@@ -687,7 +710,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       ),
     );
     if (!boxes.any((box) => _accepts(box.toRect(), local))) return false;
-    final span = _content!.span.getSpanForPosition(TextPosition(offset: glyph.graphemeClusterCodeUnitRange.start));
+    final span = structure.span.getSpanForPosition(TextPosition(offset: glyph.graphemeClusterCodeUnitRange.start));
     // 占位子项没有命中时，不能把它原来的布局盒当作可点击文字挡住后方内容。
     if (span is WidgetSpan) return false;
     if (span is HitTestTarget) result.add(HitTestEntry(span as HitTestTarget));

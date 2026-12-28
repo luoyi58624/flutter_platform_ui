@@ -19,6 +19,19 @@ class _Slot extends LeafRenderObjectWidget {
   }
 }
 
+/// 把计数放在容器外，能区分当前盒的局部访问和真正向上穿透的查找。
+class _AncestorProbe extends RenderProxyBox {
+  _AncestorProbe(super.child);
+
+  int reads = 0;
+
+  @override
+  RenderObject? get parent {
+    reads++;
+    return super.parent;
+  }
+}
+
 class _Clip extends CustomClipper<Path> {
   final changes = ChangeNotifier();
   double right = 20;
@@ -102,6 +115,41 @@ void main() {
     box.layout(bounds);
     expect(box.size, box.getDryLayout(bounds));
     expect(box.contentOrigin, Offset.zero);
+  });
+
+  test('同一容器的 100 个盒子只查一次空父链，换父后重新取得继承值', () {
+    final column = RenderFlex(direction: .vertical);
+    final proxy = _AncestorProbe(column);
+    final owner = PipelineOwner();
+    final rows = List.generate(100, (_) => RenderDiv(style: const .new(width: 48, height: 8)));
+    // 先插入再统计 attach，排除 adoptChild 的防环检查；以一个孩子为对照，扣除框架本身的访问。
+    column.add(rows.first);
+    proxy.reads = 0;
+    owner.rootNode = proxy;
+    final firstReads = proxy.reads;
+    expect(firstReads, greaterThanOrEqualTo(2));
+    owner.rootNode = null;
+    column.addAll(rows.sublist(1));
+    proxy.reads = 0;
+    owner.rootNode = proxy;
+    expect(proxy.reads, firstReads, reason: '另外 99 个孩子不再穿过代理查找样式与命中祖先');
+    owner.rootNode = null;
+    final outer = RenderDiv(style: const .new(color: red))..add(proxy);
+    owner.rootNode = outer;
+    for (final row in rows) {
+      expect(row.committedResolvedStyle.textStyle.color, red);
+    }
+    owner.rootNode = null;
+    outer.remove(proxy);
+    proxy.child = null;
+    column.removeAll();
+    for (final row in rows) {
+      row.dispose();
+    }
+    outer.dispose();
+    proxy.dispose();
+    column.dispose();
+    owner.dispose();
   });
 
   testWidgets('没有命中祖先的叶子换父后，纯绘制位移仍能刷新父级命中边界', (tester) async {

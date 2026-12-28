@@ -34,8 +34,8 @@ void main() {
       await tester.pumpWidget(wrap(build()));
       final snap = BenchmarkProbe.snapshot();
       expect(snap['cascadeTickCount'], 101);
-      // 父节点只声明局部尺寸，子级继承的正是默认值，不需复制 100 份相同结果。
-      expect(snap['builderBuildCount'], 1);
+      // 父节点直接生成尺寸快照，子级共享默认继承值，整棵树都不需要构建器。
+      expect(snap['builderBuildCount'], 0);
       final nodes = allRenderDivs(tester);
       expect(nodes, hasLength(101));
       expect(nodes.skip(1).map((n) => n.committedResolvedStyle), everyElement(same(ResolvedStyle.initial)));

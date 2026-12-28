@@ -85,9 +85,13 @@ extension RenderDivStateAccess on RenderDiv {
   /// Portal 的逻辑边优先；离树期间旧源可能已销毁，重挂时重新寻找物理父级。
   InheritableNode? _bindStyleParent() {
     final source = _styleParent;
-    // 普通盒子要穿过 Flex、滚动容器等框架节点。热路径直接检查具体协议，
-    // 避免 Web 上每层都做一次运行时泛型参数检查。
+    // 同一容器的直接孩子有相同物理父链。只复用首个孩子证实的“没有祖先”，
+    // 不借用兄弟的快照或 Portal 逻辑边。手工模式与尚未接线的孩子不能作证。
     var physical = parent;
+    if (source == null && physical is ContainerRenderObjectMixin) {
+      final first = physical.firstChild;
+      if (first is RenderDiv && first._attachedAsStyleRoot == true && identical(first.parent, physical)) return null;
+    }
     while (physical != null && physical is! InheritableNode) {
       physical = physical.parent;
     }
@@ -105,14 +109,14 @@ extension RenderDivStateAccess on RenderDiv {
     _eventDispatcher?.attach();
     _parentResolved = source?.committedResolvedStyle;
     // 首次提交的回调就可能同步改父级。可以接收新变化，但挂载本身不做过渡。
-    _styleAttached = true;
+    _attachedAsStyleRoot = source == null;
     // 明暗与断点位已由 Element 在挂载前写入，首挂只级联一次；
     // 重挂时重建动画时钟并回落目标值，不能保留摘树前的过渡采样。
     _reresolve(mounting: true);
     _listenToClipper(_committedResolved.box.clipPath);
     _content?.attach();
     // 路由返回和 GlobalKey 换父会重挂保留节点，入场只属于节点首次出现。
-    if (firstAttach) _maybeStartEnterTransitions();
+    if (firstAttach && _style?.starting != null) _maybeStartEnterTransitions();
     if (firstChild != null || (_styleChildren?.isNotEmpty ?? false)) {
       _visitNearestDescendants<RenderDiv>((child) {
         if (child._waitingForStyle) child._attachStyle(this);

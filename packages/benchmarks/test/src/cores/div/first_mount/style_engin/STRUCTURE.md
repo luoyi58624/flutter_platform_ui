@@ -1,5 +1,7 @@
 # 100 个节点实际做了哪些工作
 
+**当前代码与下方历史归档的区别**：默认继承下只声明宽高、底色的盒子仍要进入求值和布局，但直接构造快照，不再调用 `ResolvedStyleBuilder.build` 或分配 `BoxStyleBuffer`。[矩阵断言](../matrix_test.dart)检查这两项均为 0；[独立声明测试](../../../../../../../core_widgets/test/src/cores/div/style/engin/spec_test.dart)覆盖 100 份不同声明和混合样式回退。减少的对象数不能直接换算成相对 Flutter 的耗时降幅。
+
 计数和计时分开。下表来自 [matrix_test](../matrix_test.dart) 开启断言的 Flutter 测试，不从 Profile 帧时长倒推操作数。[逐组归档](structure_instance.jsonl.gz) 使用运行时代码 `0d76aedf`，同时保留 Flutter 和 Div 的数据。表里 E/R 是本次子树的 Element / RenderObject 数，包含共有 Wrap 或列表，**不是只数业务 Widget**。其他列是 Div 的计数，构建指 `ResolvedStyleBuilder.build`；取缓存仍算进入了一次求值。
 
 **`a4139e25` 复核：** 重新跑完三种声明模式，110 个键及已有计数与上面的归档逐项相同。另在测试中直接断言 `declarationListCount`：17 种静态场景 × 3 种模式的首挂均为 0。此断言不包括带按压反馈的列表，也不是从旧归档推算出来的。[正向用例](../../../../../../../core_widgets/test/src/cores/div/style/engin/spec_test.dart)再把同一声明用作变体，确认字段表确实会在需要时分配。

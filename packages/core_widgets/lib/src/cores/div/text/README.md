@@ -13,6 +13,12 @@
 | `painter.dart` | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
 | `style_adapter.dart` | Span 样式合并及与编辑器共用的选中覆盖层样式 |
 
+## 普通字符串
+
+无外部解析器时，`TextEngine.create` 直接保存原文和显示值。常规排版只生成最终的 `TextSpan`；
+读取 `structure` 或查询命中片段时才补建原始树。`widgetSpans` 不触发补建。没有行内组件时，
+真实布局既不提交占位尺寸，也不向段落请求占位矩形。换成混排或启用无障碍覆盖仍按原规则处理。
+
 ## 行内组件
 
 混排时，`TextContent` 通过内部协议 `InlineSpanProvider` 获取片段，不导入具体组件或加载器。

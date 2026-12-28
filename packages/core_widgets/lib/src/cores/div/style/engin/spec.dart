@@ -11,7 +11,7 @@ final class StyleSpec {
   final Style _style;
 
   /// 默认继承下的静态声明可以边读边写。需要重复覆盖才保留稀疏表。
-  void _read(void Function(TransitionField, Object) put) {
+  void _read(void Function(TransitionField, Object) put, {bool projectBox = false}) {
     final style = _style;
     // 一次读完当前层的属性。只收非空值，'auto' 必须保留以覆盖前面层级的宽度。
     // 按 TransitionField 顺序排，局部盒在末尾；复用整盒时可跳过该组。
@@ -41,11 +41,13 @@ final class StyleSpec {
     if (style.pointerEvents case final v?) put(.pointerEvents, v);
     if (style.iconSize case final v?) put(.iconSize, v);
     if (style.iconColor case final v?) put(.iconColor, v);
-    if (style.width case final v?) put(.width, v);
-    if (style.height case final v?) put(.height, v);
+    if (!projectBox) {
+      if (style.width case final v?) put(.width, v);
+      if (style.height case final v?) put(.height, v);
+    }
     if (style.widthFactor case final v?) put(.widthFactor, v);
     if (style.heightFactor case final v?) put(.heightFactor, v);
-    if (style.bgColor case final v?) put(.bgColor, v);
+    if (style.bgColor case final v? when !projectBox) put(.bgColor, v);
     if (style.padding case final v?) put(.padding, v);
     if (style.margin case final v?) put(.margin, v);
     if (style.alignment case final v?) put(.alignment, v);
@@ -67,6 +69,26 @@ final class StyleSpec {
     if (style.aspectRatio case final v?) put(.aspectRatio, v);
     if (style.filter case final v?) put(.filter, v);
     if (style.backdropFilter case final v?) put(.backdropFilter, v);
+  }
+
+  /// 仅限默认继承下的静态声明。其他字段仍由同一遍扫描处理，不能因有宽高而漏掉装饰。
+  /// 只给宽高和底色时直接得到不可变盒，避免先复制、再比较整份可变盒。
+  ResolvedStyle _readDefaults() {
+    ResolvedStyleBuilder? builder;
+    _read((field, value) => field.write(builder ??= .empty(), value), projectBox: true);
+    final mixed = builder;
+    if (mixed != null) {
+      if (_style.width case final v?) TransitionField.width.write(mixed, v);
+      if (_style.height case final v?) TransitionField.height.write(mixed, v);
+      if (_style.bgColor case final v?) TransitionField.bgColor.write(mixed, v);
+      return mixed.build();
+    }
+    final width = BoxStyleBuffer.validSize(Dimension.parse(_style.width));
+    final height = BoxStyleBuffer.validSize(Dimension.parse(_style.height));
+    if (width == null && height == null && _style.bgColor == null) return .initial;
+    return .new(
+      box: .new(width: width, height: height, bgColor: _style.bgColor),
+    );
   }
 
   /// 变体、继承剪枝、入场和关键帧共用同一份稀疏表。

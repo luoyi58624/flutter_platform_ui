@@ -74,7 +74,7 @@ class RenderDiv extends RenderBox
     if (selected) _stateSet(.selected, true);
     if (event != null) {
       _ensureEventDispatcher().event = event;
-    } else if (_style != null) {
+    } else if (style != null && !StyleVariants.isPlain(style)) {
       _ensureDispatcherIfNeededForVariants();
     }
     // 首次级联留到 attach：届时父级样式与环境状态位已就绪，只需算一次。
@@ -130,8 +130,9 @@ class RenderDiv extends RenderBox
   RenderDiv? _styleParent;
   Set<RenderDiv>? _styleChildren;
 
-  /// 声明模式是否已经接到本次挂载的父快照。物理 attach 递归中，两者不一定同步。
-  bool _styleAttached = false;
+  /// null 尚未接线；true 表示本次挂载时已确认物理父链没有样式源。
+  bool? _attachedAsStyleRoot;
+  bool get _styleAttached => _attachedAsStyleRoot != null;
   bool get _waitingForStyle => attached && !_fixed && !_styleAttached;
 
   // null 表示空闲，0 正在收集。嵌套回调只提升待处理级别，不能降级已请求的求值。
@@ -1474,7 +1475,7 @@ class RenderDiv extends RenderBox
     _pendingAutoLengthSnapshotMask = FieldMask.empty;
     // keyframe 时钟清零（CSS 元素移出文档口径：重挂载后从头播）。
     _keyframeRunner?.reset();
-    _styleAttached = false;
+    _attachedAsStyleRoot = null;
     _listenToClipper(null);
     // 旧视图的图层和图片监听不能跨挂载保留；重新绘制时按需恢复。
     _paintControllerOrNull?.dispose();

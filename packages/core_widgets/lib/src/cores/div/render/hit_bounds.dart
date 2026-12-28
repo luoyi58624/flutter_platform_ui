@@ -533,6 +533,16 @@ mixin OverflowHitBounds on RenderBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    // 同父兄弟从同一节点开始向上查找。仅共享“没有上游”的事实；
+    // 有命中宿主时，每个孩子仍要单独登记代理、标脏父链。
+    final container = parent;
+    if (container is ContainerRenderObjectMixin) {
+      final first = container.firstChild;
+      if (first is OverflowHitBounds && first._hitFlags & _noAncestor != 0 && identical(first.parent, container)) {
+        _hitFlags = _dirty | _noAncestor;
+        return;
+      }
+    }
     markHitBoundsDirty();
   }
 

@@ -34,6 +34,9 @@ class BenchmarkProbe {
   /// 真正为后续覆盖保留稀疏字段表的次数；直接读取声明不计入。
   static int declarationListCount = 0;
 
+  /// 局部盒需要可变合并缓冲区的次数，不含直接投影的不可变盒。
+  static int boxBufferCount = 0;
+
   /// [RenderDiv.performLayout] 入口计数。
   static int performLayoutCount = 0;
 
@@ -72,6 +75,9 @@ class BenchmarkProbe {
 
   /// 文字选区适配器的实际创建次数。无选区的普通文字首挂不应触发。
   static int textSelectionAdapterCount = 0;
+
+  /// 纯字符串为原始片段树分配的包装次数，不计实际排版使用的最终片段。
+  static int plainSourceSpanCount = 0;
 
   /// 手工固有尺寸缓存的分配次数；现由 RenderBox 管理，保留旧基准字段且恒为零。
   static int intrinsicsCacheInstantiateCount = 0;
@@ -149,6 +155,7 @@ class BenchmarkProbe {
     cascadeTickCount = 0;
     builderBuildCount = 0;
     declarationListCount = 0;
+    boxBufferCount = 0;
     performLayoutCount = 0;
     propagateCount = 0;
     varHostVisits = 0;
@@ -162,6 +169,7 @@ class BenchmarkProbe {
     animDriverInstantiateCount = 0;
     textLayerInstantiateCount = 0;
     textSelectionAdapterCount = 0;
+    plainSourceSpanCount = 0;
     intrinsicsCacheInstantiateCount = 0;
     paintControllerInstantiateCount = 0;
     focusStateInstantiateCount = 0;
@@ -191,6 +199,7 @@ class BenchmarkProbe {
     return <String, int>{
       'cascadeTickCount': cascadeTickCount,
       'builderBuildCount': builderBuildCount,
+      'boxBufferCount': boxBufferCount,
       'performLayoutCount': performLayoutCount,
       'propagateCount': propagateCount,
       'varHostVisits': varHostVisits,
@@ -204,6 +213,7 @@ class BenchmarkProbe {
       'animDriverInstantiateCount': animDriverInstantiateCount,
       'textLayerInstantiateCount': textLayerInstantiateCount,
       'textSelectionAdapterCount': textSelectionAdapterCount,
+      'plainSourceSpanCount': plainSourceSpanCount,
       'intrinsicsCacheInstantiateCount': intrinsicsCacheInstantiateCount,
       'paintControllerInstantiateCount': paintControllerInstantiateCount,
       'focusStateInstantiateCount': focusStateInstantiateCount,
