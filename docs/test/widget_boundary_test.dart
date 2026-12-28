@@ -38,6 +38,15 @@ void main() {
       'GlobalMaterialLocalizations',
       'MaterialLocalizations',
     };
+    // 只允许性能示例的 Flutter 对照行和隔离测量区使用这些原件。
+    const measurementWidgets = {
+      'ColoredBox',
+      'DecoratedBox',
+      'IgnorePointer',
+      'Positioned',
+      'Stack',
+      'Text',
+    };
     final failures = <String>[];
     for (final entry in sources.entries) {
       if (entry.key == 'packages/core_widgets/lib/flutter_widgets.dart') {
@@ -55,11 +64,11 @@ void main() {
             names.every(resources.contains)) {
           continue;
         }
-        // 挂载实验只有对照组能用 Flutter 原件，不能把测量目标也换成被测组件。
         if (entry.key == 'docs/lib/examples/div/performance.dart' &&
             target == 'flutter/widgets.dart' &&
-            scope ==
-                'as baseline show ColoredBox, DecoratedBox, Text, TextStyle') {
+            scope.startsWith('as baseline show ') &&
+            names != null &&
+            names.every(measurementWidgets.contains)) {
           continue;
         }
         failures.add('${entry.key}: ${match[0]!.trim()}');

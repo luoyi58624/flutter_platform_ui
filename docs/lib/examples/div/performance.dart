@@ -6,12 +6,22 @@ import 'package:core_widgets/flutter_widgets.dart';
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
 import 'package:core_widgets/style.dart' show ResolvedStyle;
-// 只有被计时的 Flutter 对照组使用原生实现。目录、操作、滚动与结果展示均走项目组件。
+// 测量区和对照组使用 Flutter 原件，不把额外的 Div 算入样本。
 import 'package:flutter/widgets.dart'
     as baseline
-    show ColoredBox, DecoratedBox, Text, TextStyle;
+    show ColoredBox, DecoratedBox, Text;
 
-/// 点击后对照 Flutter 基础组件与 Div 的 100 行挂载耗时，完成后可手动复测。
+typedef _RowData = ({
+  double width,
+  double height,
+  Color color,
+  String text,
+  String label,
+});
+typedef _RowBuilder = Widget Function(_RowData);
+typedef _Case = ({String name, _RowBuilder flutter, _RowBuilder div});
+
+/// 对照 Flutter 基础组件与 Div 从构造 100 行到挂载首帧结束的耗时。
 class PerformanceExample extends StatefulWidget {
   const PerformanceExample({super.key});
 
@@ -21,83 +31,103 @@ class PerformanceExample extends StatefulWidget {
 
 class _PerformanceExampleState extends State<PerformanceExample> {
   // #region buttons
-  static const _label = '确认';
-  static const _size = Size(112, 44);
-  static const EdgeInsets _padding = .symmetric(horizontal: 16, vertical: 8);
-  static const BorderRadius _radius = .all(.circular(8));
-  static const _background = Color(0xff2563eb);
-  static const _text = baseline.TextStyle(
-    inherit: false,
-    color: .new(0xffffffff),
-    fontSize: 14,
-    fontWeight: .w600,
-    height: 1.2,
-  );
-
-  // 只对比按钮外观。Flutter 用 Center 居中，Div 直接设置 alignment。
-  static final _flutterButton = SizedBox.fromSize(
-    size: _size,
-    child: const baseline.DecoratedBox(
-      decoration: BoxDecoration(color: _background, borderRadius: _radius),
-      child: Padding(
-        padding: _padding,
-        child: Center(child: baseline.Text(_label, style: _text, maxLines: 1)),
+  /// 只对比按钮外观。Flutter 用 Center 居中，Div 直接设置 alignment。
+  static Widget _button(_RowData row, {required bool div}) {
+    final size = Size(112, 44);
+    final padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+    final radius = BorderRadius.circular(8);
+    if (div) {
+      return Div(
+        style: .new(
+          width: size.width,
+          height: size.height,
+          padding: padding,
+          alignment: .center,
+          borderRadius: radius,
+          bgColor: row.color,
+          color: .new(0xffffffff),
+          fontSize: 14,
+          fontWeight: .w600,
+          lineHeight: 1.2,
+          maxLines: 1,
+        ),
+        child: row.label,
+      );
+    }
+    return SizedBox.fromSize(
+      size: size,
+      child: baseline.DecoratedBox(
+        decoration: BoxDecoration(color: row.color, borderRadius: radius),
+        child: Padding(
+          padding: padding,
+          child: Center(
+            child: baseline.Text(
+              row.label,
+              style: .new(
+                inherit: false,
+                color: .new(0xffffffff),
+                fontSize: 14,
+                fontWeight: .w600,
+                height: 1.2,
+              ),
+              maxLines: 1,
+            ),
+          ),
+        ),
       ),
-    ),
-  );
-
-  static final _divButton = Div(
-    style: .new(
-      width: _size.width,
-      height: _size.height,
-      padding: _padding,
-      alignment: .center,
-      borderRadius: _radius,
-      bgColor: _background,
-      color: _text.color,
-      fontSize: _text.fontSize,
-      fontWeight: _text.fontWeight,
-      lineHeight: _text.height,
-      maxLines: 1,
-    ),
-    child: _label,
-  );
+    );
+  }
   // #endregion buttons
 
   // #region rows
-  static const _blue = Color(0xff0066cc);
-  static final _cases = [
-    const (
+  // 只保存行构建函数，不保存样本 Widget 或 Style。
+  static final _cases = <_Case>[
+    (
       name: 'SizedBox',
-      flutter: SizedBox(width: 48, height: 8),
-      div: Div(style: .new(width: 48, height: 8)),
-    ),
-    const (
-      name: 'ColoredBox',
-      flutter: SizedBox(
-        width: 48,
-        height: 8,
-        child: baseline.ColoredBox(color: _blue),
+      flutter: (row) => SizedBox(width: row.width, height: row.height),
+      div: (row) => Div(
+        style: .new(width: row.width, height: row.height),
       ),
-      div: Div(style: .new(width: 48, height: 8, bgColor: _blue)),
+    ),
+    (
+      name: 'ColoredBox',
+      flutter: (row) => SizedBox(
+        width: row.width,
+        height: row.height,
+        child: baseline.ColoredBox(color: row.color),
+      ),
+      div: (row) => Div(
+        style: .new(width: row.width, height: row.height, bgColor: row.color),
+      ),
     ),
     (
       name: 'Text',
-      flutter: baseline.Text(
-        'Ag',
-        style: ResolvedStyle.initialTextStyle.copyWith(inherit: false),
+      flutter: (row) => baseline.Text(
+        row.text,
+        style: ResolvedStyle.initialTextStyle.copyWith(
+          inherit: false,
+          color: row.color,
+        ),
         textScaler: .noScaling,
         maxLines: 1,
       ),
-      div: Div(child: 'Ag', style: .new(maxLines: 1)),
+      div: (row) => Div(
+        child: row.text,
+        style: .new(color: row.color, maxLines: 1),
+      ),
     ),
-    (name: 'Button', flutter: _flutterButton, div: _divButton),
+    (
+      name: 'Button',
+      flutter: (row) => _button(row, div: false),
+      div: (row) => _button(row, div: true),
+    ),
   ];
   // #endregion rows
 
   final _content = ValueNotifier<Widget>(EmptyWidget.instance);
   bool _running = false;
-  Map<Widget, int> _times = const {};
+  int _nextId = 0;
+  Map<_RowBuilder, int> _times = const {};
 
   @override
   void dispose() {
@@ -106,32 +136,43 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   }
 
   // #region measure
-  /// 点击后先等一帧，之后每项都等上一项实际卸载再计时。
+  /// 两组共用本轮原始数据。每项等上一项卸载后，再计时构造并挂载 100 行。
   Future<void> _run() async {
     if (_running) return;
     _running = true;
     final binding = WidgetsBinding.instance;
-    final times = <Widget, int>{};
+    final times = <_RowBuilder, int>{};
+    final data = List<_RowData>.generate(100, (_) {
+      final id = _nextId++;
+      return (
+        width: 48.0 + id % 16,
+        height: 8.0 + id % 3,
+        color: .fromARGB(255, id % 128, 102, 204),
+        text: '订单 #${id + 1}',
+        label: '确认${id + 1}',
+      );
+    });
     final targets = [
       for (final pair in _cases) ...[pair.flutter, pair.div],
     ];
 
-    for (final row in targets) {
+    for (final buildRow in targets) {
       _content.value = EmptyWidget.instance;
       await binding.endOfFrame;
       if (!mounted) return;
 
-      final rows = Column(children: .filled(100, row));
       final watch = Stopwatch();
       binding.scheduleFrameCallback((_) {
         if (!mounted) return;
         watch.start();
-        _content.value = rows;
+        _content.value = Column(
+          children: [for (final row in data) buildRow(row)],
+        );
       });
       binding.addPostFrameCallback((_) => watch.stop());
       await binding.endOfFrame;
       if (!mounted) return;
-      times[row] = watch.elapsedMicroseconds;
+      times[buildRow] = watch.elapsedMicroseconds;
     }
 
     _content.value = EmptyWidget.instance;
