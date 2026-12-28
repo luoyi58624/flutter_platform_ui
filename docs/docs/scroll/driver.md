@@ -50,7 +50,7 @@ ScrollDriver({
 ```dart
 Future<void> ensureVisible(
   RenderObject target, {
-  double alignment = 0,
+  double? alignment = 0,
   Duration duration = .zero,
   Curve curve = Curves.ease,
 })
@@ -92,8 +92,8 @@ Future<void> ensureVisible(
 | `int begin(ScrollMotion motion, {VoidCallback? onStop, bool keepChain = false})` | **内部协作** · 所有打断都使先前的 tick 和输入凭证失效；结束回调可能立即发起新命令。 |
 | `void stop()` | 中止本轴的运动，完成尚未结束的动画请求。 |
 | `void jumpTo(double value)` | 立即定位，自动停下正在进行的动作。非有限值或已卸载时忽略。 |
-| `Future<void> animateTo(double value, {required Duration duration, required Curve curve})` | 用 duration 和 curve 定位，时长为零时立即移动；被打断也会完成 Future。 |
-| `ensureVisible(…)` | 沿本轴显露后代 target。alignment 为 0 时对齐起点，1 对齐末端；默认立即定位。 |
+| `Future<void> animateTo(double value, {required Duration duration, required Curve curve})` | 先将目标限制在可滚动范围内，再按 duration 和 curve 定位。时长为零时立即移动，被打断也会完成 Future。 |
+| `ensureVisible(…)` | 沿本轴显露后代 target。alignment 为 0 时对齐起点，1 对齐末端，传 null 只移动使目标可见的最短距离。 |
 | `void addEdgeParticipant(NestedScrollParent parent)` | 登记一个边界协作方，下一次拖动开始时生效。 它排在协作链最外侧：折叠头等其他协作方都走不动了才轮到它消费越界位移， 反向移动时它最先回收。 |
 | `void removeEdgeParticipant(NestedScrollParent parent)` | 注销边界协作方；进行中的手势不再回调它。 |
 | `bool handlePointerSignal(PointerSignalEvent event, [PointerEventDetails? signal])` | 在当前 EventEngin 派发中消费滚轮增量。若没有可用增量则返回 false。 |

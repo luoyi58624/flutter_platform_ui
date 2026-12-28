@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionErrorTolerance, internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart' show FrictionSimulation, ScrollSpringSimulation, Simulation, SpringDescription;
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport, RevealedOffset;
 import 'package:flutter/scheduler.dart' show Ticker, SchedulerBinding;
 import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' show ClipRect;
@@ -340,7 +340,9 @@ final class ScrollHostPosition extends ChangeNotifier {
     _measured = true;
     final before = pixels;
     if (follow) _pixels = maxScrollExtent;
-    if (first || !physics.allowOverscroll || !isScrollingNotifier.value) _pixels = _bound(_pixels);
+    if (first || _motion == .driven || !physics.allowOverscroll || !isScrollingNotifier.value) {
+      _pixels = _bound(_pixels);
+    }
     if (_adjust case final fn?) _pixels = _bound(fn(this, pixels));
     if (!_reportPending) {
       _reportPending = true;
@@ -405,9 +407,15 @@ final class ScrollHostPosition extends ChangeNotifier {
     if (id == _generation) stop();
   }
 
-  /// 用 duration 和 curve 定位，时长为零时立即移动；被打断也会完成 Future。
+  /// 先将目标限制在可滚动范围内，再按 duration 和 curve 定位。时长为零时立即移动，被打断也会完成 Future。
   Future<void> animateTo(double value, {required Duration duration, required Curve curve}) {
     if (!alive || !value.isFinite) return .value();
+    // 显露首尾项时，理想对齐点可能在内容之外。不能先滚过边界再靠手势物理回弹。
+    if (hasDimensions) value = _bound(value);
+    if (value == pixels) {
+      if (_motion != .idle) stop();
+      return .value();
+    }
     if (duration <= Duration.zero) {
       jumpTo(value);
       return .value();
@@ -418,22 +426,35 @@ final class ScrollHostPosition extends ChangeNotifier {
     final from = pixels;
     _ticker = vsync.createTicker((elapsed) {
       final t = (elapsed.inMicroseconds / duration.inMicroseconds).clamp(0.0, 1.0);
-      setPixels(from + (value - from) * curve.transform(t), bounce: physics.allowOverscroll);
+      // 接管已越界的手势时允许平滑回程；正常定位不因曲线过冲或视口变宽而产生新越界。
+      setPixels(from + (value - from) * curve.transform(t), bounce: outOfRange && physics.allowOverscroll);
       if (id == _generation && t == 1) _settle(0);
     })..start();
     return done.future;
   }
 
-  /// 沿本轴显露后代 target。alignment 为 0 时对齐起点，1 对齐末端；默认立即定位。
+  /// 沿本轴显露后代 target。alignment 为 0 时对齐起点，1 对齐末端，传 null 只移动使目标可见的最短距离。
   Future<void> ensureVisible(
     RenderObject target, {
-    double alignment = 0,
+    double? alignment = 0,
     Duration duration = .zero,
     Curve curve = Curves.ease,
   }) {
     for (var parent = target.parent; parent != null; parent = parent.parent) {
       if (parent is ScrollViewport && parent.position == this) {
-        return animateTo(parent.getOffsetToReveal(target, alignment).offset, duration: duration, curve: curve);
+        final reveal = alignment == null
+            ? RevealedOffset.clampOffset(
+                leadingEdgeOffset: parent.getOffsetToReveal(target, 0),
+                trailingEdgeOffset: parent.getOffsetToReveal(target, 1),
+                currentOffset: pixels,
+              )
+            : parent.getOffsetToReveal(target, alignment);
+        if (reveal == null) {
+          // 快速换目标时取消上一条定位，但不打断用户正在进行的拖动。
+          if (_motion == .driven) stop();
+          return .value();
+        }
+        return animateTo(reveal.offset, duration: duration, curve: curve);
       }
     }
     return .value();

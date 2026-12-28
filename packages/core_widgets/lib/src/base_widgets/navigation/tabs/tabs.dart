@@ -171,7 +171,7 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
     setValue(next);
   }
 
-  /// 只揭示横向页签视口，不牵动正文或祖先页面的纵向滚动。
+  /// 只移动横向栏中被遮挡的部分。已可见的页签不能在指针按下或选中时从指针下滑走。
   void _reveal(T? value) {
     _revealValue = value;
     if (_revealScheduled) return;
@@ -181,15 +181,14 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
       if (!mounted) return;
       final target = _anchors[_revealValue]?.currentContext;
       if (target == null) return;
-      final render = target.findRenderObject();
       final scroll = ScrollScope.maybeOf(target, axis: .horizontal);
-      if (render != null && scroll != null) {
+      if (scroll == null || scroll.maxScrollExtent == scroll.minScrollExtent) return;
+      final render = target.findRenderObject();
+      if (render != null) {
         scroll.ensureVisible(
           render,
-          duration: MediaQuery.maybeDisableAnimationsOf(context) == true
-              ? Duration.zero
-              : const Duration(milliseconds: 160),
-          alignment: .5,
+          alignment: null,
+          duration: MediaQuery.maybeDisableAnimationsOf(context) == true ? .zero : const .new(milliseconds: 160),
         );
       }
     });

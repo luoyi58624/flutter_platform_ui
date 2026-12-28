@@ -176,6 +176,78 @@ void main() {
     expect(controller.position.maxScrollExtent, 0);
   });
 
+  testWidgets('回弹视口显露首尾项：先约束目的地，再插值，已在边界时不启动动画', (tester) async {
+    const last = ValueKey('last');
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          height: 100,
+          child: Scroll.single(
+            physics: .bounce,
+            controller: controller,
+            child: const Column(
+              children: [
+                SizedBox(key: key, height: 20),
+                SizedBox(height: 260),
+                SizedBox(key: last, height: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final p = controller.position;
+    const duration = Duration(milliseconds: 160);
+    final first = tester.renderObject(body);
+    p.ensureVisible(first, alignment: .5, duration: duration);
+    expect(p.motion, ScrollMotion.idle);
+    final future = ScrollScope.reveal(
+      tester.element(find.byKey(last)),
+      alignment: .5,
+      duration: duration,
+      curve: Curves.linear,
+    );
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 80));
+    expect(p.pixels, 100);
+    await tester.pump(const .new(milliseconds: 80));
+    await future;
+    expect(p.pixels, 200);
+    expect(p.motion, ScrollMotion.idle);
+    final back = p.ensureVisible(first, alignment: .5, duration: duration, curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 80));
+    expect(p.pixels, 100);
+    await tester.pump(const .new(milliseconds: 80));
+    await back;
+    expect(p.pixels, 0);
+    expect(p.motion, ScrollMotion.idle);
+  });
+
+  testWidgets('程序定位途中可滚范围缩小时立即约束偏移，后续帧不能再越界', (tester) async {
+    Widget page(double height) => host(
+      SizedBox(
+        height: 100,
+        child: Scroll.single(
+          physics: .bounce,
+          controller: controller,
+          child: SizedBox(height: height),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(500));
+    final done = controller.animateTo(400, duration: const .new(milliseconds: 160), curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 80));
+    expect(controller.offset, 200);
+    await tester.pumpWidget(page(140));
+    expect(controller.offset, 40);
+    await tester.pump(const .new(milliseconds: 80));
+    await done;
+    expect(controller.offset, 40);
+    expect(controller.position.motion, ScrollMotion.idle);
+  });
+
   testWidgets('显式箭头刷新器到 72 时翻转，回拉恢复，松手才开始旋转且正文不让位', (tester) async {
     var calls = 0;
     final task = Completer<void>();
