@@ -2,7 +2,8 @@
 # 从指定提交构建隔离的 Windows Profile 程序。只在全新目录里改窗口，当前工作区只读。
 param(
     [Parameter(Mandatory)][string]$Work,
-    [string]$Revision = 'HEAD'
+    [string]$Revision = 'HEAD',
+    [switch]$Wheel
 )
 $ErrorActionPreference = 'Stop'
 $repo = git -C $PSScriptRoot rev-parse --show-toplevel
@@ -15,6 +16,12 @@ $target = 'packages/benchmarks/test/src/cores/scroll/virtual'
 git -C $repo archive --format=zip --output="$Work/source.zip" $rev pubspec.lock docs/windows packages/core_widgets/lib packages/core_widgets/pubspec.yaml packages/benchmarks/pubspec.yaml "$target/profile.dart" "$target/fixture.dart" packages/benchmarks/test/src/cores/div/first_mount/mount_desktop.h
 if ($LASTEXITCODE) { throw '导出失败' }
 [IO.Compression.ZipFile]::ExtractToDirectory("$Work/source.zip", $base)
+if ($Wheel) {
+    # 对照旧内核时也使用同一份滚轮轨迹和计时入口，不要求历史提交包含新基准。
+    $target = 'packages/benchmarks/test/src/cores/scroll/wheel'
+    $null = New-Item -ItemType Directory -Path "$base/$target"
+    Copy-Item -LiteralPath "$repo/$target/fixture.dart","$repo/$target/profile.dart" -Destination "$base/$target"
+}
 $null = New-Item -ItemType Directory -Path "$Work/raw","$base/docs/lib"
 @'
 name: scroll_baseline

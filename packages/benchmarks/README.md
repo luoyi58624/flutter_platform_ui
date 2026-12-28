@@ -28,6 +28,7 @@ flutter test --no-pub --concurrency=1 -r expanded
 | 样式首挂级联与深链传播 | [cascade_work_test.dart](test/src/cores/div/style/cascade/cascade_work_test.dart) |
 | 连续换字与选区覆盖层绘制 | [text_work_test.dart](test/src/cores/div/text/text_work_test.dart) |
 | 虚拟滚动 · 单指上滑与下滑（每帧 12 / 48 px） | [Windows Profile 基线与复测](test/src/cores/scroll/virtual/README.md) · [工作量回归](test/src/cores/scroll/virtual/swipe_test.dart) |
+| 平滑滚轮 · 静止鼠标下的列表、四列表格悬停 | [Windows Profile 前后对照](test/src/cores/scroll/wheel/README.md) · [悬停求值次数](test/src/cores/scroll/wheel/hover_test.dart) |
 | 列表、网格 builder 与原生 Sliver 对照 | [builder_performance_test.dart](test/src/cores/scroll/sliver/internal/builder_performance_test.dart) |
 | 长文选区查找、聚合、范围通知 | [perf_guard_test.dart](test/src/cores/selection/docs/perf_guard_test.dart) |
 | Windows 跨行拖选绘制次数 | [overlay_contract_test.dart](test/src/cores/selection/core/overlay_contract_test.dart) |
