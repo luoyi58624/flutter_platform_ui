@@ -5,17 +5,10 @@
 library;
 
 // 视图、样式引擎与环境
-export 'div.dart' show Div;
+export 'div.dart' show Div, DivContextExt, StyleContext;
 export 'element/element.dart' show DivElement;
 export 'style/index.dart'
-    show
-        StyleEngin,
-        StyleContext,
-        ThemeModeProvider,
-        ThemeModeData,
-        BreakpointProvider,
-        BreakpointContextExt,
-        BreakpointData;
+    show StyleEngin, ThemeModeProvider, ThemeModeData, BreakpointProvider, BreakpointContextExt, BreakpointData;
 
 // 事件（声明从 event.dart 导入）
 export 'stop_propagation.dart' show StopPropagation;

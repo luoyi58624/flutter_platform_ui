@@ -45,7 +45,7 @@ const _pages = {
     'EventDetails PositionedEventDetails GestureDetails MotionEventDetails PointerEventDetails PanZoomEventDetails '
         'TapEventDetails LongPressEventDetails DragEventDetails ScaleEventDetails KeyEventDetails FocusEventDetails',
   ),
-  'div/api': ('Div API', 'Div DivElement StyleContext'),
+  'div/api': ('Div API', 'Div DivElement StyleContext DivContextExt'),
   'div/environment': (
     '环境、焦点与语义',
     'BreakpointProvider BreakpointData BreakpointContextExt ThemeModeProvider ThemeModeData KeepFocusScope Semantics SemanticsExt',

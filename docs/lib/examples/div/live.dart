@@ -34,7 +34,7 @@ class _LiveTextExampleState extends State<LiveTextExample> {
       ),
       child: Builder(
         builder: (context) {
-          final accent = Div.of(context).getVar<Color>('accent');
+          final accent = context.div.getVar<Color>('accent');
           return Row(
             mainAxisSize: .min,
             children: [

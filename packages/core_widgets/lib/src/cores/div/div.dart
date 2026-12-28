@@ -1,15 +1,18 @@
 import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../flutter_widgets.dart';
 
 import '../../events/event.dart' show Event;
-import '../../styles/style/style.dart' show Style;
-import 'element/element.dart' show DivElement, DivElementBinding, DivInheritance;
+import '../../styles/style/style.dart' show DivState, Style;
+import 'element/element.dart' show DivElement, DivElementBinding, DivInheritance, DivInput;
 import 'render/render.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
-import 'style/context.dart' show StyleContext;
+import 'style/theme_mode.dart' show ThemeModeProvider;
 import 'text/engine.dart' show TextContent;
 import 'text/inline.dart' show SelfScaledWidgetSpan;
+
+part 'style/context.dart';
 
 /// Div：盒模型 + 样式 + 事件节点。
 ///
@@ -76,17 +79,20 @@ class Div extends RenderObjectWidget {
   /// 是否选中，由调用方控制并驱动 [Style.onSelected] 样式。
   final bool selected;
 
-  /// 将 [context] 视为只读样式上下文，调用本身不订阅、不创建包装对象。
+  /// 定位 [context] 上方最近的 [Div]，读取具体状态或变量时才登记订阅。
   ///
-  /// 仅调试模式检查祖先是否存在 [Div]。读取状态或变量时才订阅对应变化。
+  /// 同一次构建中可复用返回值，避免反复查找祖先。没有祖先时请用 [maybeOf]。
   static StyleContext of(BuildContext context) {
-    assert(DivInheritance.nearest(context) != null, 'No Div found in context.');
-    return StyleContext(context);
+    final view = StyleContext(context);
+    assert(view._host != null, 'No Div found in context.');
+    return view;
   }
 
   /// [of] 的可空版本：context 之上没有 [Div] 时返回 null。
-  static StyleContext? maybeOf(BuildContext context) =>
-      DivInheritance.nearest(context) == null ? null : StyleContext(context);
+  static StyleContext? maybeOf(BuildContext context) {
+    final host = DivInheritance.nearest(context);
+    return host == null ? null : ._(context as Element, host);
+  }
 
   /// 创建负责求值、输入和订阅的节点；应用从已挂载的子树用 `Div.of(context).element` 访问。
   @override
@@ -99,6 +105,12 @@ class Div extends RenderObjectWidget {
   /// 在同一节点合并新的声明、环境和受控状态，再按需提交当前帧。
   @override
   void updateRenderObject(BuildContext context, RenderDiv renderObject) => (context as DivElement).syncWidget();
+}
+
+/// 从构建上下文读取最近的 [Div]。
+extension DivContextExt on BuildContext {
+  /// 等同于 `Div.of(context)`。读取多项时用 `final div = context.div;` 复用一次查找。
+  StyleContext get div => Div.of(this);
 }
 
 /// 仅供内核在内容解包后调用子类的受保护方法，不随 [Div] 对外导出。

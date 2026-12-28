@@ -10,6 +10,5 @@
 library;
 
 export 'engin/engin.dart' show StyleEngin;
-export 'context.dart' show StyleContext;
 export 'theme_mode.dart' show ThemeModeProvider, ThemeModeData;
 export 'breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;

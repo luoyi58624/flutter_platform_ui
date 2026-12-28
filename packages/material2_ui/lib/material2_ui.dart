@@ -73,6 +73,7 @@ export 'package:core_widgets/cores.dart'
         ThemeModeProvider,
         ThemeModeData,
         Div,
+        DivContextExt,
         Scroll,
         ScrollDriver,
         ScrollPhysics,

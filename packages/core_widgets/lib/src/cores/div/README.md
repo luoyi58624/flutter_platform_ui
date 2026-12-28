@@ -400,7 +400,7 @@ Material2Root(
     onSelection: .new(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
   ),
   child: Builder(builder: (context) {
-    final theme = Div.of(context);
+    final theme = context.div;
     return Div(style: .new(color: theme.primary, bgColor: theme.cardColor), child: '标题');
   }),
 );
@@ -446,7 +446,7 @@ final config = parent.merge(child).vars![EventConfig] as EventConfig;
 
 样式与变量只沿 Element 树上的 Div 继承。独立的 `OverlayEntry` 或对话框按实际挂载位置查找祖先，`InheritedTheme.captureAll` 不会把打开位置的 Div 带过去。
 
-`StyleContext` 是 `BuildContext` 的扩展类型，不创建额外包装对象，也不缓存宿主。仅 Debug 下 `Div.of` 检查祖先是否存在；需要处理无宿主的场景请用 `Div.maybeOf`。保留 `StyleContext` 静态类型即可使用原有 getter、方法和扩展。运行时身份和类型是原始 context，不要依赖独立对象身份、`is StyleContext` 来判断有没有宿主或通过 `dynamic` 读样式。
+`context.div` 等同于 `Div.of(context)`。一次构建要读取多项时，先写 `final div = context.div;`，再访问 `div.primary`、`div.hasHover` 等。每次调用入口都会定位祖先，同一份 `StyleContext` 复用已找到的节点，读取的仍是最新值。不要跨换父或卸载保存它。祖先可能没有 Div 时用 `Div.maybeOf(context)`。
 
 普通回调读取不会撤销已有构建订阅；变量源通知重建时重新收集依赖，如果组件先因其他原因重建并停止读取某个变量，该变量首次变化可能多触发一次校准构建，随后不再保留已弃用的键。
 

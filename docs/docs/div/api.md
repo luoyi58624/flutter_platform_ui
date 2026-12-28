@@ -42,7 +42,7 @@ const Div({
 | `final bool disabled` | 是否禁用，驱动 `Style.onDisabled`，并阻止指针交互与焦点获取。 进入禁用时取消自身及后代进行中的交互；不改变 `selected`。 |
 | `final bool selected` | 是否选中，由调用方控制并驱动 `Style.onSelected` 样式。 |
 | `Object? resolveContent(Object? child)` | **仅子类** · 子类可在顶层 `ValueListenable` 解包后，为内容添加语义或焦点边界。 默认保留原内容。此方法只参与子树构建，不处理普通文本的原地更新。 |
-| `static StyleContext of(BuildContext context)` | 将 `context` 视为只读样式上下文，调用本身不订阅、不创建包装对象。 仅调试模式检查祖先是否存在 `Div`。读取状态或变量时才订阅对应变化。 |
+| `static StyleContext of(BuildContext context)` | 定位 `context` 上方最近的 `Div`，读取具体状态或变量时才登记订阅。 同一次构建中可复用返回值，避免反复查找祖先。没有祖先时请用 `maybeOf`。 |
 | `static StyleContext? maybeOf(BuildContext context)` | `of` 的可空版本：context 之上没有 `Div` 时返回 null。 |
 | `DivElement createElement()` | 创建负责求值、输入和订阅的节点；应用从已挂载的子树用 `Div.of(context).element` 访问。 |
 | `RenderDiv createRenderObject(BuildContext context)` | 在节点中解析首帧，直接构造一个渲染盒，不在 attach 后补交声明。 |
@@ -106,11 +106,11 @@ const Div({
 
 ## StyleContext {#stylecontext}
 
-只读样式视图，按读取的状态与变量订阅变化。 直接构造不检查祖先是否存在 Div；需要判空时使用 `Div.maybeOf(context)`。 运行时仍是原 `BuildContext`，不分配包装对象，也不缓存可能随换父改变的宿主。 请通过 `StyleContext` 静态类型访问成员，而不是通过 `dynamic` 调用。
+当前读者与最近的 `Div` 之间的只读样式视图。 只定位一次祖先，不缓存样式值。每次构建时重新获取，不要跨换父或卸载保存。
 
 | 声明 | 说明 |
 | --- | --- |
-| `StyleContext(BuildContext _context)` | 创建 `StyleContext`。 |
+| `StyleContext(BuildContext context)` | 允许没有 `Div` 祖先。需要判空时优先使用 `Div.maybeOf`。 |
 | `DivElement get element` | 最近的逻辑 Div 节点，不订阅变化。不要在异步操作后沿用已卸载的节点。 需要容许没有祖先的情况时使用 Div.maybeOf(context)?.element。 |
 | `bool get isDark` | 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。 |
 | `TextStyle get textStyle` | 读取级联后的正文样式，并订阅文字样式的变化。 |
@@ -123,3 +123,13 @@ const Div({
 | `bool get isSelected` | 是否选中，读取并订阅 `Style.onSelected` 对应的状态位。 |
 | `bool get isDisabled` | 是否禁用，读取时订阅 `Style.onDisabled` 对应的状态。 |
 | `T? getVar<T extends Object>(Object key)` | 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。 |
+
+## DivContextExt {#divcontextext}
+
+从构建上下文读取最近的 `Div`。
+
+扩展于 `BuildContext`。
+
+| 声明 | 说明 |
+| --- | --- |
+| `StyleContext get div` | 等同于 `Div.of(context)`。读取多项时用 `final div = context.div;` 复用一次查找。 |
