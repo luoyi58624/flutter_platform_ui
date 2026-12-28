@@ -90,11 +90,14 @@ class InputAppearance {
         themeData?.filled ?? localTheme?.filled ?? vars.getVar<M2InputThemeData>(M2InputThemeData)?.filled ?? false;
     final ink = local?.color ?? vars.currentColor;
     final muted = ink.withValues(alpha: .38);
+    // 静息和聚焦共用一条中心线；只增减线宽，不让描边在过渡中向正文移动。
+    final align = local?.border?.align ?? BorderAlign.center;
     Border line(Color color, [double width = 1]) => filled
-        ? Border.only(
-            borderBottom: BorderSide(borderColor: color, borderWidth: width),
+        ? .only(
+            align: align,
+            borderBottom: .new(borderColor: color, borderWidth: width),
           )
-        : Border.all(borderColor: color, borderWidth: width);
+        : .all(align: align, borderColor: color, borderWidth: width);
     final fill = filled ? ink.withValues(alpha: .06) : const Color(0x00000000);
     final hover = filled ? ink.withValues(alpha: .08) : null;
     final primary = vars.primary;

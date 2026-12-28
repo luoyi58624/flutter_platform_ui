@@ -43,6 +43,53 @@ void main() {
     expect(tester.widget<Div>(frame()).style!.bgColor!.a, closeTo(.06, .001));
   });
 
+  for (final filled in [false, true]) {
+    testWidgets('输入框聚焦加粗沿中心线过渡，文字和光标不移位：filled=$filled', (tester) async {
+      final key = GlobalKey<InputState>();
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        host(
+          M2Input(
+            key: key,
+            focusNode: focus,
+            value: 'draft',
+            themeData: .new(filled: filled),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final render = tester.renderObject<RenderDiv>(frame());
+      final state = key.currentState!;
+      final origin = tester.getRect(frame());
+      final caret = state.rectAtOffset(2, global: true);
+      final text = state.rectsForRange(const .new(start: 0, end: 2), global: true);
+      expect(caret, isNotNull);
+      expect(text, isNotEmpty);
+      void check(Matcher width) {
+        final border = render.committedResolvedStyle.box.border!;
+        expect(border.align, BorderAlign.center);
+        expect(border.borderBottom.borderWidth, width);
+        expect(border.isUniform, !filled);
+        expect(tester.getRect(frame()), origin);
+        expect(state.rectAtOffset(2, global: true), caret);
+        expect(state.rectsForRange(const .new(start: 0, end: 2), global: true), text);
+      }
+
+      check(equals(1));
+      focus.requestFocus();
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 75));
+      check(inExclusiveRange(1, 2));
+      await tester.pumpAndSettle();
+      check(equals(2));
+      focus.unfocus();
+      await tester.pumpAndSettle();
+      check(equals(1));
+    });
+  }
+
   testWidgets('组字、普通重建与外部值同步不换编辑状态；清除后可撤销且保留焦点和输入法', (tester) async {
     final model = ValueNotifier('');
     final focus = FocusNode();
