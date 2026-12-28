@@ -18,13 +18,6 @@ extension RenderDivTestAccess on RenderDiv {
     );
   }
 
-  /// 不触发资源分配地检查渲染侧订阅与待测尺寸。
-  bool get listensToClipperForTest => _listenedClipper != null;
+  /// 是否还有等待真实布局回报的尺寸。
   bool get measuringForTest => _measurement != null;
-
-  /// 普通半透明盒持有的合成层。
-  OpacityLayer? get compositedOpacityLayerForTest {
-    final layer = debugLayer;
-    return layer is OpacityLayer ? layer : null;
-  }
 }

@@ -1397,17 +1397,17 @@ void main() {
         await tester.pumpWidget(build(0.5));
         final render = renderText(tester);
         expect(render.isRepaintBoundary, isTrue);
-        expect(render.compositedOpacityLayerForTest, isA<OpacityLayer>());
-        final layer = render.compositedOpacityLayerForTest!;
+        expect(render.debugLayer, isA<OpacityLayer>());
+        final layer = render.debugLayer as OpacityLayer;
         expect(layer.alpha, 128);
 
         await tester.pumpWidget(build(0.75));
-        expect(render.compositedOpacityLayerForTest, same(layer));
+        expect(render.debugLayer, same(layer));
         expect(layer.alpha, 191);
 
         await tester.pumpWidget(build(1));
         expect(render.isRepaintBoundary, isFalse);
-        expect(render.compositedOpacityLayerForTest, isNull);
+        expect(render.debugLayer, isNull);
       });
     });
 
