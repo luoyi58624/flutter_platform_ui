@@ -1,10 +1,17 @@
 # StyleEngin 拆分：实施与验收
 
-**实现与结构回归已完成，性能不能据此放行。** 计时、样本置信区间和帧预算单独判定，未通过稳定性校准的项标为未验收。
+**[原计划](PLAN.md#2-持续更新状态从外面送进来)要求引擎能持续更新，[审核稿](REVIEW.md)第 1 节建议首版只交付两个静态入口。** `0f58621c` 只实现了后者；`ca3ee238` 补齐实例，把原来在 `StyleSpec.resolve` 里的求值移回 [StyleEngin](../../../packages/core_widgets/lib/src/cores/style/engin.dart)。审核基线 `7b31313`，本轮从 `dbe89d36` 开始。
 
-**[100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIRECT.md)**（`965e3b78`）：复用声明时，完整 UI 帧 P50 比 Flutter 分别多 66 µs（宽高）、少 18 µs（宽高加背景）、多 179.5 µs（文字）。逐行新建等值或异值宽高声明都约为 SizedBox 的 2.15 倍。列表首屏和滚入 P50 仅比官方高 1.1% 和 0.1%，但 P95 分别比旧版高 102、110 µs。13 项 UI 都未通过同版自比校准。[直接取值前的记录](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/RESULTS.md)单独保留。
+只改输入、读取结果不需要 RenderBox、事件根或代替 RenderBox 的 Host 接口。下面四行放在能读取环境依赖的阶段：
 
-> 审核基线 `7b31313`，本轮从 `dbe89d36` 开始。[REVIEW](REVIEW.md) 第 1 节建议先只交付两个静态入口，这和 [PLAN 第 2 节](PLAN.md#2-持续更新状态从外面送进来) 不同。当前按原计划交付持续更新和两种一次解析方式，不要求调用者实现 Host，也不为普通 Div 常驻一份 StyleEngin。
+```dart
+final engine = StyleEngin(context, const .new(width: 48, onSelected: .new(width: 'auto')));
+assert(engine.value.box.width?.pxPart == 48);
+engine.selected = true;
+assert(engine.value.box.width == null); // 清除固定宽度，哪一帧多宽由布局决定。
+```
+
+只算一次用 `resolve` 或 `resolveWith`。普通 Div 本身就有输入，不为每个节点另存一份实例。结构验证和[性能实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/CURRENT.md)分别报告：功能可用，UI 回归尚未通过校准。
 
 沿计划里的旧文件名查源码？看[旧路径 → 当前实现](migration.md#按旧计划找当前源码)。从一行 Div 出发？看[48 × 8 的四个断点](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。
 
@@ -19,7 +26,7 @@
 | 想自己把三者串起来 | [手工开关](../../../example/lib/main_engines.dart)：父盒接输入，子盒消费帧 | [按压、取消、选中和拆除](../../../example/test/src/pages/event_test.dart)，不用 Div |
 | 需要事件、父级、主题、过渡一起工作 | 沿用 [Div](../../../packages/core_widgets/lib/src/cores/div/div.dart) 和原有构造器 | [组合输入](../../../packages/core_widgets/test/src/cores/div/style/state/inputs_test.dart)、[时序](../../../packages/core_widgets/test/src/cores/div/style/animation/snapshot_test.dart) |
 
-**从一行声明读源码**：在 [engin.dart](../../../packages/core_widgets/lib/src/cores/style/engin.dart) 找 `evaluate`。一次性解析、实例更新和 Div 都从这里继承父值，按[声明优先级](../../../packages/core_widgets/lib/src/styles/style/variants.dart)写入[稀疏字段](../../../packages/core_widgets/lib/src/cores/style/spec.dart)，得到 [ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart)。看一个字段的完整路径可读[入口说明](../../../packages/core_widgets/lib/src/cores/style/README.md)。动画和刷新再去看[组合层](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。[文档示例](../../lib/examples/div/engines.dart) 让 Flutter 和 RenderDiv 使用同一份结果，不需要 Div。
+**从一行声明读源码**：在 [engin.dart](../../../packages/core_widgets/lib/src/cores/style/engin.dart) 找 `evaluate`。一次性解析、实例更新和 Div 都从这里继承父值，按[声明优先级](../../../packages/core_widgets/lib/src/styles/style/variants.dart)把[非空字段](../../../packages/core_widgets/lib/src/cores/style/spec.dart)写入 [ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart)。要跟踪 `width`，看[声明读取、覆盖和结果缓存](../../../packages/core_widgets/lib/src/cores/style/README.md)；要跟踪什么时候布局或重绘，看[组合层](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。[文档示例](../../lib/examples/div/engines.dart)让 Flutter 和 RenderDiv 使用同一份结果，不需要 Div。
 
 - **环境和交互都是输入。** 不保存 context，不自动找父盒。`resolve`、实例构造和 `update` 按声明读取明暗和断点；`resolveWith` 的两个环境参数都必传。实例保留七种交互事实，按需重新求值。`e8193921` 修复嵌套声明的空算：只有 `onSelected.onHover` 时，未选中先悬停，组合与实例合计求值次数由 2 降到 0；选中后两边各算一次。
 - **结果不是布局。** `'auto'` 清除已声明宽度，百分比保留比例。目标、当前帧、布局尺寸分开；无动画时前两个共用同一对象。过渡用的 auto 测量只在渲染侧，取消或换代会撤销。`RenderDiv.resolved` 不读取组合层输入、不建动画时钟，不会把两帧自动补间。
@@ -43,7 +50,7 @@ Div 组合：目标   → 有动画才采样                    → 提交 → �
 
 ## 复现、修复与验证
 
-[首个提交](../../../packages/core_widgets/test/src/cores/div/style/cascade/commit_test.dart) `09148d04` 只做复现和计数，表中前三例在修复前都失败。后两例是实现实例入口后补的百节点回归。
+[首个提交](../../../packages/core_widgets/test/src/cores/div/style/cascade/commit_test.dart) `09148d04` 只做复现和计数，表中前三例在修复前都失败。后三例是实现实例入口后补的百节点回归。
 
 | 反例 | 原结果 | 现在 |
 |---|---|---|
@@ -52,24 +59,39 @@ Div 组合：目标   → 有动画才采样                    → 提交 → �
 | 一次父提交同时改变量和颜色，子有变体变量 | 同一子两次求值、两次提交，第二次才带主题信息 | `3cd9e90f` 合并字段、变量和主题掩码，一次访问、至多一次完整求值。无关读者不重建；新提交和其他根不被挡住 |
 | 逐行新建 100 个显式空样式 | 100 次结果构建 | `269c0a6a` 共享初始快照，0 次构建，仍有 100 个真实挂载、100 次布局。[空和非空来回切换](../../../packages/core_widgets/test/src/cores/div/style/cascade/commit_test.dart)四次都重新布局 |
 | 一份静态声明放到 100 个非默认父级下 | 100 份本地盒 | `0d76aedf` 只保留 1 份本地盒，宽高各 1 份尺寸，逐个父级核对文字、图标、变量。作为变体仍逐字段覆盖，不能拿整盒替换基础层 |
+| 逐行新建 100 个静态宽高声明 | 每份声明先建一张字段表 | `a4139e25` 默认继承下直接写入，0 张表。缓存仍按声明身份区分，再用作变体时首次建表。[核对表的创建时机](../../../packages/core_widgets/test/src/cores/style/spec_test.dart)和[全部 52 个字段的结果](../../../packages/core_widgets/test/src/cores/div/style/style_test.dart) |
 
 [状态排序](../../../packages/core_widgets/test/src/cores/style/spec_test.dart) 枚举 8,192 种原始掩码；[52 个字段](../../../packages/core_widgets/test/src/cores/div/style/internal/bit_mask_test.dart) 单独校验声明、删除、覆盖、继承、损伤及分段边界。[Web 核验](../../../packages/benchmarks/test/src/cores/div/first_mount/verify_web.dart) 在 Chrome Release 检查 60 个位置、32 组环境和交互、3 个发布模式保护。核心库、基准包、文档、根示例、两套品牌及各自示例的回归记录见下文。
+
+## 首次挂载性能
+
+**[100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/CURRENT.md)**（`a4139e25`，Windows Profile，完整 UI 帧 P50）。比同轮 Flutter 慢记为正数，快记为负数：
+
+| 每次从空树切入 | 宽高 vs SizedBox | 宽高加背景 vs SizedBox 包 ColoredBox | 单行文字 vs Text |
+|---|---:|---:|---:|
+| 复用声明，但挂新节点 | +40.2% | −5.9% | +9.9% |
+| 每行新建同值声明 | +103.9% | +25.4% | +12.0% |
+| 每行新建不同值声明 | +101.3% | +23.8% | +10.9% |
+
+复用宽高的完整帧约为官方的 1.40 倍；按[原稿](budget.md)扣同轮空对照后的比值约为 1.70，超过原目标 1.35。逐行新建同值宽高的完整帧仍是官方的 **2.04 倍**。实际列表首屏、滚入各只挂 10 行，分别比官方多 17、6 µs，不能当成 100 行的成绩。13 项 UI 均未通过同版自比校准；13 项 raster 满足帧预算。[按需建表前](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIRECT.md)和[最初的实例版](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/RESULTS.md)单独保留。
 
 ## 确定性检查和资源
 
 | 范围 | 结果 |
 |---|---:|
-| core_widgets | 3,714 |
+| core_widgets | 3,741 |
 | benchmarks | 50 |
-| docs | 26 |
+| docs | 34 |
 | 根示例 | 72 |
-| material2_ui / 示例 | 451 / 118 |
+| material2_ui / 示例 | 463 / 124 |
 | win_ui / 示例 | 170 / 279 |
-| **合计** | **4,880 项通过** |
+| **合计** | **4,933 项通过** |
 
-以上为隔离工作区按包串行运行的完整套件，运行时代码取自 `0d76aedf`，含独立开关 `dd64dafe` 和空声明矩阵 `e6d677c8`。不把附加的定向复跑重复计数，也不包含其他会话后来新增的用例。根目录 `dart analyze .`、文档 API 核对（10 页、62 个导出、867 个成员）和文档站构建通过。构建后核对独立开关代码片段和完整源码。Chrome 159.0.8154.112 无头 Release 复测返回 `check: ok`。
+按包串行跑完 8 套测试，不重复计入定向复测。隔离副本核对了 `a4139e25` 在 `packages`、`docs` 和 `example` 下的 1,437 份 Dart 源文件。依赖使用本机路径包 `el_docs` 0.0.2，仅在隔离副本把锁文件的 0.0.1 与实际版本对齐，未改仓库锁文件。
 
-- [代码体积](SIZE.md)：`965e3b78` 计入全部移出实现与目录外接线，19,046 手写行、14,169 辅助行、1,259 生成行，合计增加 255 行。引擎入口 290 行，RenderDiv 主文件 1,473 行。手写类比基线少 2 个，公开类只新增 StyleEngin。满足原稿的规模上限，不据此推断性能。
-- [每节点内存](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/HEAP.md)：`0d76aedf` 按 100 个新节点单独采集 Debug 堆，不是 AOT 的驻留内存。固定宽高、宽高加背景、文字的 GC 后每行存活增量相对旧版分别少 399、480、147 B。固定宽高仍比 SizedBox 多约 606 B。另存历史版的 32 / 64 / 128 节点敏感性检查。
+仓库根目录 `dart analyze .` 无问题。文档 API 核对通过（17 页、99 个导出、1,194 个成员）。文档站构建后检查了独立开关的代码片段及完整源码。Chrome 159.0.8154.112 无头 Release 检查返回 `check: ok`。
+
+- [代码体积](SIZE.md)：`a4139e25` 计入全部移出实现与目录外接线，19,073 手写行、14,190 辅助行、1,259 生成行。合计 20,332 行，比基线增加 282 行。引擎入口 297 行，RenderDiv 主文件 1,473 行。手写类比基线少 2 个，公开类只新增 StyleEngin。规模满足原稿上限，不据此推断性能。
+- [每节点内存](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/HEAP.md)：每行新建声明时，`a4139e25` 相对 `965e3b78` 的每行 GC 后堆净增分别少 175.36 B（等值宽高）、161.12 B（异值背景）、109.76 B（等值文字）。每个进程跟踪 2,100 对声明及缓存对象，卸载后均可回收。历史上 `0d76aedf` 复用声明的宽高场景比 SizedBox 多约 606 B。两组均为单独的 Debug 堆诊断，不能相加或当作 AOT 驻留内存。
 - [首次挂载基准](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/README.md)以 100 个节点为主。文档页打开即测，没有开关、启动按钮或预热；正式自动化用独立进程做统计，二者不混在一起。提前给出已算目标只绕过求值的实验见[解析成本](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIAGNOSTICS.md)，没有在正式实现中留下测试分支。
-- [实际节点和文字排版](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/STRUCTURE.md)：`0d76aedf` 的 110 组结构记录与 `0f58621c` 只有显式空声明的三格结果构建次数不同。`0f58621c` 额外对框架做了插桩核对：100 个纯文本节点两侧各构建 100 个正文段落，执行 100 次段落布局。这个附加检查不是当前版本的耗时证据。
+- [实际节点和文字排版](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/STRUCTURE.md)：`a4139e25` 三种模式下的 110 组结构计数与 `0d76aedf` 一致。另断言 17 种静态场景的三种模式都不分配字段表。`0f58621c` 的框架插桩还核对过 100 个纯文本节点两侧各建 100 个正文段落，执行 100 次段落布局。这不是当前版本的耗时证据。
