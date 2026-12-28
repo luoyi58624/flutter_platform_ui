@@ -296,8 +296,7 @@ class _ActionsState extends State<DesktopQuickActions> {
               child: Div(style: .new(opacity: 1), child: tile),
             ),
             if (selected || candidates.isNotEmpty)
-              Div(
-                style: .new(pointerEvents: .none),
+              IgnorePointer(
                 child: Div(
                   style: .new(
                     border: .all(

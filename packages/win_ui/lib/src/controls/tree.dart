@@ -26,8 +26,9 @@ class const WinTree({
     popupKey: key,
     message: text,
     triggers: const {},
+    transition: base.Tooltip.previewTransition,
     arrow: false,
-    style: const core.Style(pointerEvents: .none, borderRadius: BorderRadius.zero, fontSize: 12),
+    style: const .new(borderRadius: .zero, fontSize: 12),
     child: child,
   );
 

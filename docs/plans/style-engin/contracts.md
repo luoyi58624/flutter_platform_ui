@@ -33,7 +33,7 @@
 | 数据 | 计算和存放位置 | 特别约束 |
 |---|---|---|
 | 字号、颜色等文字字段与段落对齐 | 复用现有 textStyle、textAlign | 能借父引用就借。装饰线、文字背景、softWrap、textOverflow、maxLines 五项是本地项，不从父带入。 |
-| direction、cursor、pointerEvents、iconSize、iconColor | inheritedBox | 可以继承；光标改变不是整体重新布局。 |
+| direction、cursor、iconSize、iconColor | inheritedBox | 可以继承；光标改变不是整体重新布局。 |
 | 宽高、边距、背景、装饰、变换、滤镜等 | box | 不继承。长度保留 Dimension 语义，不能把具体父宽或子尺寸缓存进样式。 |
 | 任意对象键的变量 | inheritedVars | 本地与激活变体按顺序覆盖。表等值稳定化，按键分发，字段变化掩码为空也不能丢掉变量变化。 |
 | StyleOptions、TextOptions | ResolvedStyle 的可空本地输入；`effectiveTextStyle()` 缺省使用自身选项，显式传入非空选项时优先用传入值，省略或 null 用快照本地值 | 不继承、不做过渡。像素对齐和物理像素开关传递到渲染，DPR、语言、辅助功能、缩放的实际环境仍由宿主提供。保留未启用选项现状。 |
@@ -76,7 +76,7 @@
 
 - [按压](../../../packages/core_widgets/lib/src/cores/div/event/tap/tap.dart)：只在需要反馈时装一个 onTapChanged。EventEngin 负责虚拟按压、延迟与取消；Div 转换成 pressed 位。不靠包装或替换用户的 onTap。纯样式解析不拥有任何输入。
 - [焦点与键盘](../../../packages/core_widgets/lib/src/cores/div/event/keyboard/keyboard.dart)：现有通知从当前盒沿 _keyPath 向父级找处理者。优先试验“纯 within 只观察 FocusNode；纯焦点样式在真正获得主焦点、需要向祖先派发时才确保输入入口”。完整送完 blur、清理按键后再按存活需求释放。验证没有改变空白区命中、焦点恢复、冒泡目标及顺序，否则保留已有桥接并标记性能未达标。
-- **几何**：局部坐标、内容原点、真实边界测试复用 EventEngin 现有可选回调，由渲染持有者接入。变换、裁剪、圆角、margin、padding、像素平移各应用一次。pointerEvents.none、自身/后代重新允许命中、禁用表面拦截及 translucent 不能简化成同一个 bool。独立输入根和兼容 InputPath 对一次命中只能派发一次。
+- **几何**：局部坐标、内容原点、真实边界测试复用 EventEngin 现有可选回调，由渲染持有者接入。变换、裁剪、圆角、margin、padding、像素平移各应用一次。整棵子树穿透使用 Flutter 的 IgnorePointer，交互节点放在穿透层之外。禁用表面拦截及 translucent 仍按各自的命中规则处理。独立输入根和兼容 InputPath 对一次命中只能派发一次。
 
 ### 同一轮更新
 
@@ -104,8 +104,8 @@
 ## 6. 接收快照与刷新
 
 - **共同落点**：构造、applyStyle、继承、主题、动画都进入同一个提交实现。内部路径已有可信差异时复用；公开 applyStyle 没有 mask 时从旧 committed 和新快照比较，调用者不提供脏位。先按引用和组短路，再比较变化组。声明稀疏表只描述新声明，不能据此忽略被删除的旧字段。
-- **变化分开算**：52 个 TransitionField = 21 文字 + 5 继承盒 + 26 普通盒；其中 21 个可继承，28 个带布局影响，两者有重叠。沿用两个 30 位分段，别与 13 个状态位混在一起。本地选项、选区、变量、动画配置另比较，不能因为 changedMask 为空就全部早退。
-- **物理副作用**：沿用 `DamageRouter` 的字段路由（[现行实现](../../../packages/core_widgets/lib/src/cores/div/render/frame.dart)）。尺寸/文字度量触发布局；纯色只绘制；光标和 pointerEvents 更新命中；变换与裁剪同步命中范围、语义与坐标；透明度、滤镜切换检查合成/图层；clipper、图片、描边、像素对齐和 DPR 更新各自处理旧监听及缓存。逻辑继承传播由组合方做，不让解析器标脏。不能用“全量 markNeedsLayout”兜底。
+- **变化分开算**：51 个 TransitionField = 21 文字 + 4 继承盒 + 26 普通盒；其中 20 个可继承，28 个带布局影响，两者有重叠。沿用两个 30 位分段，别与 13 个状态位混在一起。本地选项、选区、变量、动画配置另比较，不能因为 changedMask 为空就全部早退。
+- **物理副作用**：沿用 `DamageRouter` 的字段路由（[现行实现](../../../packages/core_widgets/lib/src/cores/div/render/frame.dart)）。尺寸/文字度量触发布局；纯色只绘制；光标变化请求刷新；变换与裁剪同步命中范围、语义与坐标；透明度、滤镜切换检查合成/图层；clipper、图片、描边、像素对齐和 DPR 更新各自处理旧监听及缓存。逻辑继承传播由组合方做，不让解析器标脏。不能用“全量 markNeedsLayout”兜底。
 - **首挂不能靠对象身份猜**：当前 tick 用 `identical(oldCommitted, ResolvedStyle.initial)` 判断初次提交。将来共享默认结果前改为明确的首次提交状态，否则空 → 非空会漏标脏。首次合成过滤、已有内容或预装子树、挂载前写值和重挂必须单测，不能仅凭 firstChild 为空跳过后续内容。
 - **继承只处理真实边**：组合模式逻辑父优先，缺失时才查物理最近 InheritableNode；穿过普通 RenderBox、Portal、captureAll、GlobalKey 换父、跨 view 时去旧边、建新边，避免双投递。字段、变量和按需选区通知分别传播；嵌套投递不能让另一个根的同字段被误剪枝。独立输入的 RenderDiv 拒收上游自动改写，作为显式边界；若允许在它下方接旧的组合节点，只能从其 committed 向下继承，不得倒灌到自身。
 - **手工盒子的环境来源**：不绑 Element 时，physicalPixels 沿用所属 RenderView 的 devicePixelRatio（无视图时比例 1），文字优先显式 textOptions，其次按现有渲染路径读取所属视图可用的语言和缩放。没有 Widget 时无法自动获得局部 MediaQuery、主题或 FocusScope 的覆盖；宿主需在环境变化时更新输入、使相应布局/绘制失效。不能从全局第一个 view 偷取配置。

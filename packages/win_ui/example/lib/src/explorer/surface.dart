@@ -169,8 +169,7 @@ class _SurfaceState extends State<_Surface> {
           if (_marquee case final rect? when !rect.isEmpty)
             Positioned.fromRect(
               rect: rect,
-              child: Div(
-                style: .new(pointerEvents: .none),
+              child: IgnorePointer(
                 child: Div(
                   style: .new(
                     bgColor: const .new(0x334893df),

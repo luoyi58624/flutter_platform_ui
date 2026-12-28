@@ -121,17 +121,18 @@ class _HostState extends State<WinWindowHost> with TickerProviderStateMixin {
                     if (w.visible && w != peek.target)
                       core.Positioned.fromRect(
                         rect: _Surface.from(w, work, ratio).rect,
-                        child: Div(
-                          style: .new(
-                            pointerEvents: .ignore,
-                            bgColor: const .new(0x0fffffff),
-                            border: .all(
-                              borderColor: const .new(0x88ffffff),
-                              borderWidth: ratio == null ? 1 : 1 / ratio,
+                        child: IgnorePointer(
+                          child: Div(
+                            style: .new(
+                              bgColor: const .new(0x0fffffff),
+                              border: .all(
+                                borderColor: const .new(0x88ffffff),
+                                borderWidth: ratio == null ? 1 : 1 / ratio,
+                              ),
+                              boxShadow: const [
+                                core.BoxShadow(color: .new(0x20000000), blurRadius: 7, blurStyle: BlurStyle.outer),
+                              ],
                             ),
-                            boxShadow: const [
-                              core.BoxShadow(color: .new(0x20000000), blurRadius: 7, blurStyle: BlurStyle.outer),
-                            ],
                           ),
                         ),
                       ),
@@ -555,8 +556,8 @@ class _SlotState extends State<_Slot> {
     );
   }
 
-  Widget _frame(bool floating) => Div(
-    style: .new(pointerEvents: widget.peek != null ? .ignore : .auto),
+  Widget _frame(bool floating) => IgnorePointer(
+    ignoring: widget.peek != null,
     child: Offstage(
       offstage: widget.peek == null ? widget.offstage : widget.peek!.target != window,
       child: TickerMode(

@@ -159,7 +159,6 @@ extension FieldSpecs on TransitionField {
     .fontVariationSettings => s.textStyle.fontVariations,
     .direction => s.inheritedBox.direction,
     .cursor => s.inheritedBox.cursor,
-    .pointerEvents => s.inheritedBox.pointerEvents,
     .iconSize => s.inheritedBox.iconSize,
     .iconColor => s.inheritedBox.iconColor,
     .width => s.box.width,
@@ -215,7 +214,6 @@ extension FieldSpecs on TransitionField {
     .fontVariationSettings => b.text.fontVariations = v as List<FontVariation>?,
     .direction => b.inheritedBox.direction = v as TextDirection?,
     .cursor => b.inheritedBox.cursor = v as MouseCursor?,
-    .pointerEvents => b.inheritedBox.pointerEvents = v as PointerEvents?,
     .iconSize => b.inheritedBox.iconSize = _parseDouble(v),
     .iconColor => b.inheritedBox.iconColor = v as Color?,
     .width => b.box.width = Dimension.parse(v),
@@ -278,7 +276,6 @@ extension FieldSpecs on TransitionField {
     .fontVariationSettings ||
     .direction ||
     .cursor ||
-    .pointerEvents ||
     .clipPath ||
     .clipBehavior ||
     .backgroundImage => FieldLerp.step,

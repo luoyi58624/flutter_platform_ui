@@ -180,14 +180,13 @@ ResolvedStyle copyWith({
 
 ## InheritedBox {#inheritedbox}
 
-非文本继承字段组（5 个字段）：direction / cursor / pointerEvents / iconSize / iconColor。
+非文本继承字段：文字方向、鼠标光标、图标字号与颜色。
 
 ::: details 展开 InheritedBox 的完整长签名与默认参数
 ```dart
 const InheritedBox({
   TextDirection? direction,
   MouseCursor? cursor,
-  PointerEvents? pointerEvents,
   double? iconSize,
   Color? iconColor,
 })
@@ -200,7 +199,6 @@ const InheritedBox({
 | `static const InheritedBox initial` | 全 null 初值（iconSize / iconColor 除外——图标 glyph 有独立默认， 不回落文本通道）。 |
 | `final TextDirection? direction` | 文本方向（LTR / RTL）。CSS 继承。 |
 | `final MouseCursor? cursor` | 鼠标光标。CSS 继承。 |
-| `final PointerEvents? pointerEvents` | 指针命中行为（CSS `pointer-events` 子集）。CSS 继承；hitTest 期实时读取， 无 layout / paint damage（变化所在帧结束后 MouseTracker 重命中即生效）。 |
 | `final double? iconSize` | 图标字号。CSS 继承。 |
 | `final Color? iconColor` | 图标颜色。CSS 继承。 |
 | `int get hashCode` | 与等值规则一致的哈希值。 |

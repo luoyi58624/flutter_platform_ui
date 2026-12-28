@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, internal;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent, KeyRepeatEvent, LogicalKeyboardKey;
@@ -33,25 +31,27 @@ class const ModalScrim({
   final VoidCallback? onDismiss,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: animation,
-    builder: (context, child) {
-      final t = curve.transform(animation.value);
-      return Div(
-        style: Style(
-          bgColor: color.withValues(alpha: color.a * t),
-          backdropFilter: blur > 0 ? Filter(blur: blur * t) : null,
-          pointerEvents: ignorePointer ? .none : null,
-        ),
-        event: ignorePointer || onDismiss == null
-            ? null
-            : Event(
-                config: const EventConfig(tapCancelDistance: kTouchSlop),
-                onTap: (_) => onDismiss!(),
-              ),
-        child: child,
-      );
-    },
-    child: const SizedBox.expand(),
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: ignorePointer,
+    child: AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        final t = curve.transform(animation.value);
+        return Div(
+          style: .new(
+            bgColor: color.withValues(alpha: color.a * t),
+            backdropFilter: blur > 0 ? .new(blur: blur * t) : null,
+          ),
+          event: ignorePointer || onDismiss == null
+              ? null
+              : .new(
+                  config: const .new(tapCancelDistance: kTouchSlop),
+                  onTap: (_) => onDismiss!(),
+                ),
+          child: child,
+        );
+      },
+      child: const SizedBox.expand(),
+    ),
   );
 }

@@ -761,8 +761,6 @@ class RenderDiv extends RenderBox
   @override
   bool hitTestSelf(Offset position) {
     if (!_containsForHitTest(position)) return false;
-    // pointer-events: none —— 自身（背景 / 事件 / 焦点点击入口）对指针透明。
-    if (_pointerEventsNone) return false;
     final behavior = hitBehavior;
     if (behavior != null) return behavior == .opaque;
     return _committedResolved.box.bgColor != null;

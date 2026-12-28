@@ -89,8 +89,7 @@ class FileDrag {
         Positioned(
           left: (_point.dx + 13).clamp(0, math.max(0.0, size.width - 232)),
           top: (_point.dy + 16).clamp(0, math.max(0.0, size.height - 66)),
-          child: Div(
-            style: .new(pointerEvents: .none),
+          child: IgnorePointer(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

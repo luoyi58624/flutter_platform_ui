@@ -1596,7 +1596,7 @@ void main() {
 
   group('字段元数据', () {
     group('字段表完整性', () {
-      test('52 个字段分别落在唯一的快照组中，枚举顺序调整不能改变分组', () {
+      test('所有字段分别落在唯一的快照组中，枚举顺序调整不能改变分组', () {
         const text = <TransitionField>{
           .color,
           .fontSize,
@@ -1620,7 +1620,7 @@ void main() {
           .maxLines,
           .fontVariationSettings,
         };
-        const inherited = <TransitionField>{.direction, .cursor, .pointerEvents, .iconSize, .iconColor};
+        const inherited = <TransitionField>{.direction, .cursor, .iconSize, .iconColor};
         expect(textGroupMask.fields, unorderedEquals(text));
         expect(inheritedBoxGroupMask.fields, unorderedEquals(inherited));
         expect(
@@ -1644,7 +1644,6 @@ void main() {
           .fontVariationSettings,
           .direction,
           .cursor,
-          .pointerEvents,
           .clipPath,
           .clipBehavior,
           .backgroundImage,
@@ -1677,7 +1676,6 @@ void main() {
           maxLines: 4,
           direction: .rtl,
           cursor: SystemMouseCursors.click,
-          pointerEvents: .none,
           iconSize: 24,
           iconColor: const .new(0xff334455),
           width: const Dimension.pixels(120),
@@ -1743,7 +1741,6 @@ void main() {
             .fontVariationSettings => style.fontVariationSettings,
             .direction => style.direction,
             .cursor => style.cursor,
-            .pointerEvents => style.pointerEvents,
             .iconSize => style.iconSize,
             .iconColor => style.iconColor,
             .width => style.width,
@@ -1800,7 +1797,7 @@ void main() {
             .fontVariationSettings ||
             .direction ||
             .iconSize => (true, true, false),
-            .cursor || .pointerEvents => (true, false, false),
+            .cursor => (true, false, false),
             .textDecorationLine ||
             .textBackgroundColor ||
             .bgColor ||

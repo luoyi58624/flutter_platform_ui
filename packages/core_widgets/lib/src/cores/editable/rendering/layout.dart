@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 
 import '../../../../flutter_widgets.dart';
-import '../../../styles/style/style.dart' show Style;
-import '../../div/index.dart' show Div;
 import '../../div/render/render.dart' show RenderDiv, RenderDivBinding;
 import '../../scroll/viewport.dart' show ScrollViewport;
 import '../../selection/core/core.dart' show SelectionParticipant, SelectionParticipantHost;
@@ -49,10 +47,7 @@ class EditableLayout extends MultiChildRenderObjectWidget {
            _EditableLayoutChild(
              key: const ValueKey(_EditableSlot.caretMotion),
              slot: _EditableSlot.caretMotion,
-             child: Div(
-               style: Style(pointerEvents: .none),
-               child: caretMotion,
-             ),
+             child: IgnorePointer(child: caretMotion),
            ),
          ],
        );

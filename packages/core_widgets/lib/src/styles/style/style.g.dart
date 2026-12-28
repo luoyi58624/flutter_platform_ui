@@ -42,7 +42,6 @@ mixin _$Style implements ElMergeModel<Style> {
         $self.maxLines == other.maxLines &&
         $self.direction == other.direction &&
         $self.cursor == other.cursor &&
-        $self.pointerEvents == other.pointerEvents &&
         $self.iconSize == other.iconSize &&
         $self.iconColor == other.iconColor &&
         $self.userSelect == other.userSelect &&
@@ -122,7 +121,6 @@ mixin _$Style implements ElMergeModel<Style> {
       $self.maxLines.hashCode,
       $self.direction.hashCode,
       $self.cursor.hashCode,
-      $self.pointerEvents.hashCode,
       $self.iconSize.hashCode,
       $self.iconColor.hashCode,
       $self.userSelect.hashCode,
@@ -199,7 +197,6 @@ mixin _$Style implements ElMergeModel<Style> {
     Object? maxLines = $absent,
     Object? direction = $absent,
     Object? cursor = $absent,
-    Object? pointerEvents = $absent,
     Object? iconSize = $absent,
     Object? iconColor = $absent,
     Object? userSelect = $absent,
@@ -291,7 +288,6 @@ mixin _$Style implements ElMergeModel<Style> {
       maxLines: identical(maxLines, $absent) ? $self.maxLines : maxLines as int?,
       direction: identical(direction, $absent) ? $self.direction : direction as TextDirection?,
       cursor: identical(cursor, $absent) ? $self.cursor : cursor as MouseCursor?,
-      pointerEvents: identical(pointerEvents, $absent) ? $self.pointerEvents : pointerEvents as PointerEvents?,
       iconSize: identical(iconSize, $absent) ? $self.iconSize : (iconSize as num?)?.toDouble(),
       iconColor: identical(iconColor, $absent) ? $self.iconColor : iconColor as Color?,
       userSelect: identical(userSelect, $absent) ? $self.userSelect : userSelect as UserSelect?,
@@ -399,7 +395,6 @@ mixin _$Style implements ElMergeModel<Style> {
       maxLines: other.maxLines ?? $self.maxLines,
       direction: other.direction ?? $self.direction,
       cursor: other.cursor ?? $self.cursor,
-      pointerEvents: other.pointerEvents ?? $self.pointerEvents,
       iconSize: other.iconSize ?? $self.iconSize,
       iconColor: other.iconColor ?? $self.iconColor,
       userSelect: other.userSelect ?? $self.userSelect,

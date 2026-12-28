@@ -277,11 +277,7 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
             scale: progress.drive(Tween(begin: .79, end: 1.0)),
             child: Div(
               key: selectionToolbarKey,
-              style: Style(
-                maxWidth: math.max(0, viewport.width - 12),
-                maxHeight: math.max(0, viewport.height - 12),
-                pointerEvents: visible ? .auto : .none,
-              ),
+              style: .new(maxWidth: math.max(0, viewport.width - 12), maxHeight: math.max(0, viewport.height - 12)),
               child: child,
             ),
           ),
@@ -296,8 +292,8 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
       );
     }
 
-    return Div(
-      style: visible ? null : const .new(pointerEvents: .ignore),
+    return IgnorePointer(
+      ignoring: !visible,
       child: _MenuLayout(state: commands, above: above, position: position, child: commands.content),
     );
   }

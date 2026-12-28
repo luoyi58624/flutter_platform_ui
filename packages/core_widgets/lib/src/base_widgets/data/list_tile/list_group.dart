@@ -44,15 +44,7 @@ class const ListGroup({
                   children: [
                     tile,
                     if (index < children.length - 1)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: Div(
-                          style: const .new(pointerEvents: .ignore),
-                          child: divider,
-                        ),
-                      ),
+                      Positioned(left: 0, right: 0, bottom: 0, child: IgnorePointer(child: divider)),
                   ],
                 ),
             ],

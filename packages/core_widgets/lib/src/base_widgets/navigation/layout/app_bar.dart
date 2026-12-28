@@ -171,8 +171,8 @@ class _AppBarState extends State<AppBar> {
               left: 0,
               right: 0,
               height: top,
-              child: Div(
-                style: Style(bgColor: scrim, pointerEvents: .none),
+              child: IgnorePointer(
+                child: Div(style: .new(bgColor: scrim)),
               ),
             ),
         ],

@@ -16,38 +16,11 @@ extension DivHitGeometry on RenderDiv {
     } else if (!hitBoundsContains(transformed)) {
       return false;
     }
-    final hitTarget = _hitTestChildrenGated(result, transformed) || (inside && hitTestSelf(transformed));
-    if (hitTarget || inside && !_pointerEventsNone && hitBehavior == HitTestBehavior.translucent) {
+    final hitTarget = hitTestChildren(result, position: transformed) || (inside && hitTestSelf(transformed));
+    if (hitTarget || (inside && hitBehavior == .translucent)) {
       recordHit(result, transformed);
     }
     return hitTarget;
-  }
-
-  /// 自身是否不参与命中。只有 [PointerEvents.none] 仍允许后代恢复命中。
-  ///
-  /// 继承值经 cascade 落进 committed（未声明跟随最近 Div 祖先），hitTest 期
-  /// 实时读取——无需任何 damage 通道，变化帧结束后 MouseTracker 重命中即生效。
-  bool get _pointerEventsNone => switch (_committedResolved.inheritedBox.pointerEvents) {
-    .none || .ignore => true,
-    _ => false,
-  };
-
-  /// 子树命中入口（`pointer-events` 闸门）。
-  bool _hitTestChildrenGated(BoxHitTestResult result, Offset position) {
-    if (!_pointerEventsNone) return hitTestChildren(result, position: position);
-    if (_committedResolved.inheritedBox.pointerEvents == .ignore) return false;
-    final probe = BoxHitTestResult();
-    if (!hitTestChildren(probe, position: position)) return false;
-    var reEnabled = false;
-    for (final entry in probe.path) {
-      final target = entry.target;
-      if (target is RenderDiv && !target._pointerEventsNone) {
-        reEnabled = true;
-        break;
-      }
-    }
-    if (!reEnabled) return false;
-    return hitTestChildren(result, position: position);
   }
 
   // 命中与抬手共用绘制边界。原点未偏移时直接检查尺寸，不为每次查询创建 Rect。

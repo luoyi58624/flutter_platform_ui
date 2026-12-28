@@ -40,6 +40,10 @@ class const Tooltip({
   /// 触发提示的目标。
   required final Widget child,
 }) extends StatelessWidget {
+  /// 只展示、不拦截下层点击的淡入淡出提示，适用于树节点的省略文字预览。
+  /// 配合空的 [triggers] 由外部控制；可滚动或交互的气泡应使用默认过渡。
+  static const PopupTransition previewTransition = _TooltipTransition(preview: true);
+
   @override
   Widget build(BuildContext context) => Popup(
     key: popupKey,
@@ -140,8 +144,13 @@ class const Tooltip({
 }
 
 class _TooltipTransition extends PopupTransition {
-  const _TooltipTransition();
+  const _TooltipTransition({this.preview = false});
+
+  final bool preview;
 
   @override
-  Widget build(BuildContext context, animation, Widget child) => FadeTransition(opacity: animation, child: child);
+  Widget build(BuildContext context, animation, Widget child) {
+    final bubble = FadeTransition(opacity: animation, child: child);
+    return preview ? IgnorePointer(child: bubble) : bubble;
+  }
 }

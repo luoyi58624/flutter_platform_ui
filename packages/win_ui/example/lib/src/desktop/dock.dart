@@ -295,8 +295,7 @@ class _DockState extends State<TaskbarDock> {
             if (_target case (final side, final count))
               Positioned.fromRect(
                 rect: layout.bounds(side, count),
-                child: Div(
-                  style: .new(pointerEvents: .none),
+                child: IgnorePointer(
                   child: Div(
                     key: const ValueKey('taskbar-outline'),
                     style: .new(

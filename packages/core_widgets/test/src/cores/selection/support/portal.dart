@@ -94,8 +94,8 @@ class ElTestPortalState extends State<ElTestPortal> with SingleTickerProviderSta
         style: Style(alignment: _align),
         child: Div(
           style: Style(transform: Transform.translate(_offset.dx, _offset.dy)),
-          child: Div(
-            style: Style(pointerEvents: !_open ? .none : .auto),
+          child: IgnorePointer(
+            ignoring: !_open,
             child: ExcludeSemantics(
               excluding: !_open,
               child: FocusScope(

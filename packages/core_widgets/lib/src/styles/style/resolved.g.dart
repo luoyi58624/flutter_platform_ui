@@ -62,7 +62,6 @@ mixin _$InheritedBox {
     final $self = this as InheritedBox;
     return $self.direction == other.direction &&
         $self.cursor == other.cursor &&
-        $self.pointerEvents == other.pointerEvents &&
         $self.iconSize == other.iconSize &&
         $self.iconColor == other.iconColor;
   }
@@ -74,7 +73,6 @@ mixin _$InheritedBox {
       runtimeType,
       $self.direction.hashCode,
       $self.cursor.hashCode,
-      $self.pointerEvents.hashCode,
       $self.iconSize.hashCode,
       $self.iconColor.hashCode,
     );

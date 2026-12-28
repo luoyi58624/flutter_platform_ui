@@ -89,8 +89,8 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
         final opacity = file.title == _moving ? 1.0 : const Interval(.3, .5).transform(edge);
         return FractionalTranslation(
           translation: .new(0, offset),
-          child: Div(
-            style: .new(pointerEvents: opacity < 1 ? .ignore : .auto),
+          child: IgnorePointer(
+            ignoring: opacity < 1,
             child: Div(
               style: .new(opacity: opacity),
               child: child,

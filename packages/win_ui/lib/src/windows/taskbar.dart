@@ -214,8 +214,7 @@ class const WinTaskButton({
                   top: edge.vertical ? null : 1,
                   height: edge.vertical ? 1 : null,
                   width: edge.vertical ? null : 1,
-                  child: Div(
-                    style: .new(pointerEvents: .ignore),
+                  child: IgnorePointer(
                     child: Div(style: .new(bgColor: fill.withValues(alpha: .32))),
                   ),
                 ),
@@ -243,8 +242,7 @@ class const WinTaskButton({
                       : null,
                   width: edge.vertical ? 3 : null,
                   height: edge.vertical ? null : 3,
-                  child: Div(
-                    style: .new(pointerEvents: .ignore),
+                  child: IgnorePointer(
                     child: Div(style: .new(bgColor: indicator ?? .new(light ? 0xff76b9ed : 0xff0078d4))),
                   ),
                 ),

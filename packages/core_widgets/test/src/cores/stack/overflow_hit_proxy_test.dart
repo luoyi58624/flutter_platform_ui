@@ -27,11 +27,11 @@ Widget _app(Widget child) {
   );
 }
 
-Widget _target(String tag, List<String> log, {PointerEvents? pointerEvents}) {
+Widget _target(String tag, List<String> log) {
   return Div(
     key: ValueKey(tag),
-    style: Style(width: 40, height: 40, pointerEvents: pointerEvents),
-    event: Event(onTap: (_) => log.add(tag)),
+    style: const .new(width: 40, height: 40),
+    event: .new(onTap: (_) => log.add(tag)),
   );
 }
 
@@ -370,7 +370,7 @@ void main() {
     expect(log, ['top']);
   });
 
-  testWidgets('pointerEvents none 的溢出代理穿透到低层', (tester) async {
+  testWidgets('IgnorePointer 包住溢出目标时，代理命中穿透到低层', (tester) async {
     final log = <String>[];
     await tester.pumpWidget(
       _app(
@@ -384,7 +384,7 @@ void main() {
                 left: 0,
                 top: 0,
                 zIndex: 5,
-                child: _officialOverflowBranch(_target('ghost', log, pointerEvents: .none)),
+                child: _officialOverflowBranch(IgnorePointer(child: _target('ghost', log))),
               ),
             ],
           ),

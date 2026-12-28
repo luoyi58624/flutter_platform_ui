@@ -33,10 +33,7 @@ extension RenderDivBinding on RenderDiv {
     _committedResolved = value;
     if (!identical(previous.local, value.local)) _commitLocal(previous, value);
     if (previous.box.opacity != null || value.box.opacity != null) _syncCompositedOpacity(previous, value);
-    if (previous.inheritedBox.cursor != value.inheritedBox.cursor ||
-        previous.inheritedBox.pointerEvents != value.inheritedBox.pointerEvents) {
-      owner?.requestVisualUpdate();
-    }
+    if (previous.inheritedBox.cursor != value.inheritedBox.cursor) owner?.requestVisualUpdate();
     _content?.styleCommit(previous, value, changed);
     _listenToClipper(attached ? value.box.clipPath : null);
     if (changed.isEmpty) return;

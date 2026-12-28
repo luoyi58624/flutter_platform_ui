@@ -196,7 +196,7 @@ const Text([
 | bgColor / gradient / backgroundImage / border / borderRadius / boxShadow | 背景、边框、圆角与阴影 |
 | color / fontSize / fontWeight / fontFamily / lineHeight | 文本样式；可继承字段沿 Div 链传递 |
 | maxLines / textOverflow / softWrap / textAlign | 文本行数、溢出、换行和对齐 |
-| iconSize / iconColor、cursor / pointerEvents / userSelect | 图标、光标、命中与文本选择 |
+| iconSize / iconColor、cursor / userSelect | 图标、光标与文本选择 |
 | opacity / transform / transformOrigin / clipBehavior | 透明度、变换、变换原点与裁剪 |
 | filter / backdropFilter / outline / clipPath | 滤镜、背景滤镜、外轮廓与自定义裁剪 |
 
@@ -302,6 +302,8 @@ Div(
 `Div.selected` 默认为 `false`，调用方通过它控制 `Style.onSelected`。同层声明中，选中样式覆盖焦点样式，暗色与禁用样式可以继续覆盖选中样式。上例的 `onSelected.onHover` 在选中且悬停时生效。
 
 `Style.onTap` 定义按压期间的样式，`Event.onTap` 在点击成立时调用。
+
+指针穿透由 Flutter 的 `IgnorePointer` 控制，不参与样式继承。将它包在装饰层外；需要交互的按钮放在该层之外。动态切换使用 `IgnorePointer(ignoring: isClosing, child: panel)`，不影响排版或绘制。
 
 禁用由 `Div(disabled: true)` 声明，直接驱动 `Style.onDisabled`，与 `selected` 一样由视图持有。修改或移除 `event` 不改变禁用状态；只有禁用样式的节点无需创建事件派发器。进入禁用时结束自身及后代进行中的交互、清除自身悬停和按压反馈，并限制焦点获取。组件的读屏状态由 `Semantics` 声明，文档选区颜色使用 `Style.onSelection`。
 

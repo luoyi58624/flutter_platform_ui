@@ -67,16 +67,13 @@ enum TransitionField {
   /// Variable Font 的可变轴（`wght` / `wdth` 等）。继承字段。
   fontVariationSettings(isInherited: true, affectsLayout: true),
 
-  // ===== Group: InheritedBox (5) =====
+  // ===== Group: InheritedBox (4) =====
 
   /// 文本方向（LTR / RTL）。
   direction(isInherited: true, affectsLayout: true),
 
   /// 鼠标光标。
   cursor(isInherited: true),
-
-  /// 指针命中行为（离散字段，不参与过渡）。
-  pointerEvents(isInherited: true),
 
   /// 图标字号（独立于文本字号通道，图标 glyph 专用）。
   iconSize(isInherited: true, affectsLayout: true),

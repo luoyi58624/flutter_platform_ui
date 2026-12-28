@@ -167,8 +167,7 @@ extension _Picture on _Photos {
             Positioned(
               bottom: 12,
               left: 12,
-              child: Div(
-                style: .new(pointerEvents: .none),
+              child: IgnorePointer(
                 child: Div(
                   style: .new(bgColor: const .new(0x8f000000), padding: const .symmetric(horizontal: 9, vertical: 5)),
                   child: Text(

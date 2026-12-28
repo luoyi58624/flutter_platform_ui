@@ -149,8 +149,7 @@ class const _ShellPreview({
       menu.width,
       menu.height,
     );
-    return Div(
-      style: .new(pointerEvents: .none),
+    return IgnorePointer(
       child: ExcludeSemantics(
         child: ExcludeFocus(
           child: FittedBox(

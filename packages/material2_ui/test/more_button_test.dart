@@ -304,9 +304,12 @@ void main() {
     await tester.tap(find.byWidget(target));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    final shadow = find.byWidgetPredicate(
-      (w) => w is Div && w.style?.pointerEvents == .ignore && (w.style?.boxShadow?.isNotEmpty ?? false),
-    );
+    final shadow = find.byWidgetPredicate((widget) {
+      if (widget case IgnorePointer(ignoring: true, child: Div(:final style))) {
+        return style?.boxShadow?.isNotEmpty ?? false;
+      }
+      return false;
+    });
     final rect = tester.getRect(shadow);
     expect(rect.width, inExclusiveRange(48, 180));
     expect(rect.height, inExclusiveRange(48, 100));

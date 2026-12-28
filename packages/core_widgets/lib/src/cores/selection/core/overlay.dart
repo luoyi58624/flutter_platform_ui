@@ -325,13 +325,7 @@ class _HandleInputState extends State<_HandleInput> {
     final hit = widget.hit;
     final v = widget.visual;
     return Div(
-      style: Style(
-        width: hit.width,
-        height: hit.height,
-        bgColor: const Color(0x00000000),
-        pointerEvents: .auto,
-        alignment: Alignment.center,
-      ),
+      style: .new(width: hit.width, height: hit.height, bgColor: const .new(0x00000000), alignment: .center),
       event: Event(
         config: EventConfig(dragStartDistance: 6, dragDevices: widget.spec.devices),
         onPointerDown: (event) {

@@ -93,38 +93,39 @@ class _ReaderState extends State<FocusReader> {
     final s = DesktopSession.of(context);
     final label = _summary ?? s.windows.active?.title ?? '桌面';
     return Div(
-      style: .new(pointerEvents: .none),
       semantics: .new(
         properties: SemanticsProperties(label: label, liveRegion: s.prefs.announceFocus),
       ),
-      child: Div(
-        semantics: const .new(exclude: true),
-        style: .new(alignment: _top ? Alignment.topCenter : Alignment.bottomCenter, width: '100%', height: '100%'),
-        child: !s.prefs.showFocusLabel
-            ? const SizedBox.shrink()
-            : Padding(
-                padding: const EdgeInsets.all(12),
-                child: Div(
-                  style: .new(
-                    bgColor: const .new(0xf20b0b0b),
-                    border: .all(borderColor: const .new(0xff79ddff), borderWidth: 2),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    child: Text(
-                      label,
-                      key: const ValueKey('focus-description'),
-                      style: .new(
-                        color: const .new(0xffffffff),
-                        fontSize: 17,
-                        lineHeight: 1.4,
-                        maxLines: 2,
-                        textOverflow: .ellipsis,
+      child: IgnorePointer(
+        child: Div(
+          semantics: const .new(exclude: true),
+          style: .new(alignment: _top ? .topCenter : .bottomCenter, width: '100%', height: '100%'),
+          child: !s.prefs.showFocusLabel
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const .all(12),
+                  child: Div(
+                    style: .new(
+                      bgColor: const .new(0xf20b0b0b),
+                      border: .all(borderColor: const .new(0xff79ddff), borderWidth: 2),
+                    ),
+                    child: Padding(
+                      padding: const .symmetric(horizontal: 14, vertical: 8),
+                      child: Text(
+                        label,
+                        key: const ValueKey('focus-description'),
+                        style: .new(
+                          color: const .new(0xffffffff),
+                          fontSize: 17,
+                          lineHeight: 1.4,
+                          maxLines: 2,
+                          textOverflow: .ellipsis,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }

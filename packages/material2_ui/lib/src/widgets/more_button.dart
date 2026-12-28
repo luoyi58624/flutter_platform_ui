@@ -145,11 +145,12 @@ class _Reveal extends PopupTransition {
           children: [
             Positioned.fromRect(
               rect: clip,
-              child: Div(
-                style: .new(
-                  pointerEvents: .ignore,
-                  borderRadius: BorderRadius.circular(4),
-                  boxShadow: revealed ? null : M2Shadow.scale(M2Shadow.menu, y),
+              child: IgnorePointer(
+                child: Div(
+                  style: .new(
+                    borderRadius: .circular(4),
+                    boxShadow: revealed ? null : M2Shadow.scale(M2Shadow.menu, y),
+                  ),
                 ),
               ),
             ),

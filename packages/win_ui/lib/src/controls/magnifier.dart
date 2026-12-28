@@ -64,8 +64,7 @@ class _MagnifierState extends State<WinMagnifier> {
         widget.child,
         if (active)
           Positioned.fill(
-            child: Div(
-              style: .new(pointerEvents: .ignore),
+            child: IgnorePointer(
               child: ExcludeSemantics(
                 child: LayoutBuilder(
                   builder: (context, box) => ValueListenableBuilder(

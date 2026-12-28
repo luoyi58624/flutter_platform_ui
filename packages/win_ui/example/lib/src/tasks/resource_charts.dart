@@ -61,8 +61,7 @@ extension _ResourceCharts on _ResourcesState {
         ),
       ],
     );
-    return Div(
-      style: .new(pointerEvents: .none),
+    return IgnorePointer(
       child: Wrap(
         spacing: 18,
         runSpacing: 2,

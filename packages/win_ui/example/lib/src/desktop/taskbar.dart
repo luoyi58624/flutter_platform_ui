@@ -291,11 +291,12 @@ class _BarState extends State<DesktopTaskbar> {
         child,
         if (items.isNotEmpty)
           Positioned.fill(
-            child: Div(
-              style: .new(
-                pointerEvents: .none,
-                bgColor: prefs.accent.withValues(alpha: .28),
-                border: .all(borderColor: prefs.shellInk),
+            child: IgnorePointer(
+              child: Div(
+                style: .new(
+                  bgColor: prefs.accent.withValues(alpha: .28),
+                  border: .all(borderColor: prefs.shellInk),
+                ),
               ),
             ),
           ),

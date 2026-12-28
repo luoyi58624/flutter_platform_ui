@@ -461,10 +461,8 @@ class _DesktopGridState extends State<DesktopGrid> {
       key: ghost ? null : ValueKey('desktop-${item.id}'),
       rect: rect,
       child: ghost
-          ? Div(
-              style: .new(pointerEvents: .none, opacity: .65),
-              semantics: const .new(exclude: true),
-              child: body,
+          ? IgnorePointer(
+              child: Div(style: .new(opacity: .65), semantics: const .new(exclude: true), child: body),
             )
           : FileSite(
               item: item,

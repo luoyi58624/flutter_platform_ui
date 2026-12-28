@@ -96,22 +96,24 @@ class _RefreshIndicator extends StatelessWidget {
         ? (snapshot.pulledExtent / refreshingExtent).clamp(0.0, 1.0)
         : 1.0;
     const diameter = _kSpinnerRadius * 2;
-    return Div(
-      style: const Style(alignment: Alignment.topCenter, pointerEvents: .none),
+    return IgnorePointer(
       child: Div(
-        style: Style(
-          width: diameter,
-          height: diameter,
-          opacity: dragPhase ? opacityCurve.transform(snapshot.progress) : 1.0,
-          // 指示器钉在间隙顶部固定边距，随间隙展开逐渐揭示。
-          margin: const .only(top: _kIndicatorMargin),
-          transform: scale == 1.0 ? null : .scale(scale, scale),
-        ),
-        child: _IosRefreshSpinner(
-          progress: snapshot.progress,
-          // 达到触发距离时开始旋转，收起期间继续旋转。
-          spinning: !dragPhase,
-          color: color,
+        style: const .new(alignment: .topCenter),
+        child: Div(
+          style: .new(
+            width: diameter,
+            height: diameter,
+            opacity: dragPhase ? opacityCurve.transform(snapshot.progress) : 1.0,
+            // 指示器钉在间隙顶部固定边距，随间隙展开逐渐揭示。
+            margin: const .only(top: _kIndicatorMargin),
+            transform: scale == 1.0 ? null : .scale(scale, scale),
+          ),
+          child: _IosRefreshSpinner(
+            progress: snapshot.progress,
+            // 达到触发距离时开始旋转，收起期间继续旋转。
+            spinning: !dragPhase,
+            color: color,
+          ),
         ),
       ),
     );

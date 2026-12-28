@@ -99,10 +99,7 @@ class M2Button extends StatelessWidget {
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
-            Div(
-              style: loading ? const .new(opacity: 0, pointerEvents: .ignore) : null,
-              child: content,
-            ),
+            Div(style: loading ? const .new(opacity: 0) : null, child: content),
             if (busy != null)
               Positioned(
                 width: spinnerSize,

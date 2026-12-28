@@ -168,11 +168,8 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
       bottom: horizontal ? inset : null,
       width: horizontal ? width : null,
       height: horizontal ? null : width,
-      child: Div(
-        style: .new(
-          pointerEvents: .ignore,
-          bgColor: active ? Div.of(context).primary : _outline(context, theme, disabled),
-        ),
+      child: IgnorePointer(
+        child: Div(style: .new(bgColor: active ? Div.of(context).primary : _outline(context, theme, disabled))),
       ),
     );
   }

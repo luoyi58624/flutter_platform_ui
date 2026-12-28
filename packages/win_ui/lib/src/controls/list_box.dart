@@ -421,26 +421,26 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         outline: current ? .new(outlineColor: color, outlineStyle: .dotted, outlineOffset: -1, outlineWidth: 1) : null,
       ),
       child: ExcludeFocus(
-        child: Div(
-          semantics: .new(exclude: true),
-          style: const .new(pointerEvents: .none),
-          child: grid != null && !_checked
-              ? Builder(builder: (context) => grid.itemBuilder(context, item))
-              : Row(
-                  spacing: 6,
-                  children: [
-                    if (_checked) WinCheckbox(value: selected, disabled: !enabled),
-                    if (grid == null && item.leading != null) Div(child: item.leading),
-                    Expanded(
-                      child: grid != null
-                          ? Builder(builder: (context) => grid.itemBuilder(context, item))
-                          : caption is Widget
-                          ? caption
-                          : Text('$caption', style: const .new(maxLines: 1, textOverflow: .ellipsis)),
-                    ),
-                    if (grid == null && item.trailing != null) Div(child: item.trailing),
-                  ],
-                ),
+        child: IgnorePointer(
+          child: ExcludeSemantics(
+            child: grid != null && !_checked
+                ? Builder(builder: (context) => grid.itemBuilder(context, item))
+                : Row(
+                    spacing: 6,
+                    children: [
+                      if (_checked) WinCheckbox(value: selected, disabled: !enabled),
+                      if (grid == null && item.leading != null) Div(child: item.leading),
+                      Expanded(
+                        child: grid != null
+                            ? Builder(builder: (context) => grid.itemBuilder(context, item))
+                            : caption is Widget
+                            ? caption
+                            : Text('$caption', style: const .new(maxLines: 1, textOverflow: .ellipsis)),
+                      ),
+                      if (grid == null && item.trailing != null) Div(child: item.trailing),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

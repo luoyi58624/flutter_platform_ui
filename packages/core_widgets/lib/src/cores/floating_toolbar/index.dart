@@ -489,48 +489,51 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
           itemBuilder: (_, _, row) => row,
           onClose: hide,
         );
-        return Div(
-          style: Style(pointerEvents: isOpen ? .auto : .none, userSelect: .none),
-          child: ExcludeFocus(
-            child: ExcludeSemantics(
-              excluding: !isOpen,
-              child: TapRegion(
-                groupId: group,
-                child: Stack(
-                  children: [
-                    if (_touch)
-                      // 弹层外的第一次点击只收回本层，不能落到主栏或下面的正文。
-                      Positioned.fill(
-                        child: Div(
-                          event: Event(
-                            config: const EventConfig(delayTouchUp: Duration.zero),
-                            onTap: (_) => hide(),
+        return IgnorePointer(
+          ignoring: !isOpen,
+          child: Div(
+            style: const .new(userSelect: .none),
+            child: ExcludeFocus(
+              child: ExcludeSemantics(
+                excluding: !isOpen,
+                child: TapRegion(
+                  groupId: group,
+                  child: Stack(
+                    children: [
+                      if (_touch)
+                        // 弹层外的第一次点击只收回本层，不能落到主栏或下面的正文。
+                        Positioned.fill(
+                          child: Div(
+                            event: .new(
+                              config: const .new(delayTouchUp: .zero),
+                              onTap: (_) => hide(),
+                            ),
                           ),
                         ),
-                      ),
-                    Positioned(
-                      left: left,
-                      top: top,
-                      width: width,
-                      height: height,
-                      child: CompositedTransformFollower(
-                        link: _link,
-                        showWhenUnlinked: false,
-                        offset: MatrixUtils.transformPoint(inverse, Offset(left, top)),
-                        child: FadeTransition(
-                          opacity: _motion.drive(CurveTween(curve: const Interval(0, .7, curve: Curves.easeOut))),
-                          child: ScaleTransition(
-                            alignment: pivot,
-                            scale: _progress.drive(Tween(begin: _touch ? .18 : .62, end: 1.0)),
-                            child: TapRegion(
-                              onTapOutside: _touch || !isOpen ? null : (_) => hide(),
-                              child: KeyedSubtree(key: const ValueKey('floating-toolbar-overflow'), child: panel),
+                      Positioned(
+                        left: left,
+                        top: top,
+                        width: width,
+                        height: height,
+                        child: CompositedTransformFollower(
+                          link: _link,
+                          showWhenUnlinked: false,
+                          offset: MatrixUtils.transformPoint(inverse, Offset(left, top)),
+                          child: FadeTransition(
+                            opacity: _motion.drive(CurveTween(curve: const Interval(0, .7, curve: Curves.easeOut))),
+                            child: ScaleTransition(
+                              alignment: pivot,
+                              scale: _progress.drive(Tween(begin: _touch ? .18 : .62, end: 1.0)),
+                              child: TapRegion(
+                                onTapOutside: _touch || !isOpen ? null : (_) => hide(),
+                                child: KeyedSubtree(key: const ValueKey('floating-toolbar-overflow'), child: panel),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

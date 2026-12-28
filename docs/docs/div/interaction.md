@@ -98,4 +98,23 @@ Div(
 
 只改颜色仍然可以点击。`disabled: true` 才会阻止点击和聚焦，也会取消子组件正在进行的操作。
 
+## 让装饰层穿透点击
+
+遮在按钮上方的色块不该挡住点击。用 Flutter 的 `IgnorePointer` 包住色块，不要禁用按钮。`core_widgets/flutter_widgets.dart` 已导出该组件。
+
+```dart
+Stack(
+  children: [
+    button,
+    const Positioned.fill(
+      child: IgnorePointer(
+        child: Div(style: .new(bgColor: .new(0x22000000))),
+      ),
+    ),
+  ],
+)
+```
+
+用 `IgnorePointer(ignoring: isClosing, child: panel)` 可以让退场中的面板穿透。它不改变布局和绘制，整个子树都不能接收新的指针命中。若装饰上还有可点击的按钮，把按钮放在同一个 `Stack` 中，作为穿透层之外的兄弟节点。键盘焦点另用 `ExcludeFocus` 控制。
+
 [让按钮支持键盘操作](../event/input#keyboard) · [设置按钮的读屏提示](./usage#semantics)

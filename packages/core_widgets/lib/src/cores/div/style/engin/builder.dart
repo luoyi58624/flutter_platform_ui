@@ -180,14 +180,12 @@ class InheritedBoxStyleBuffer {
   InheritedBoxStyleBuffer([this._base = InheritedBox.initial])
     : direction = _base.direction,
       cursor = _base.cursor,
-      pointerEvents = _base.pointerEvents,
       iconSize = _base.iconSize,
       iconColor = _base.iconColor;
 
   final InheritedBox _base;
   TextDirection? direction;
   MouseCursor? cursor;
-  PointerEvents? pointerEvents;
   double? iconSize;
   Color? iconColor;
 
@@ -195,18 +193,11 @@ class InheritedBoxStyleBuffer {
   InheritedBox build() {
     if (direction == _base.direction &&
         cursor == _base.cursor &&
-        pointerEvents == _base.pointerEvents &&
         iconSize == _base.iconSize &&
         iconColor == _base.iconColor) {
       return _base;
     }
-    return InheritedBox(
-      direction: direction,
-      cursor: cursor,
-      pointerEvents: pointerEvents,
-      iconSize: iconSize,
-      iconColor: iconColor,
-    );
+    return InheritedBox(direction: direction, cursor: cursor, iconSize: iconSize, iconColor: iconColor);
   }
 }
 

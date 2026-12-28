@@ -160,10 +160,7 @@ class const _Frame({
                           return core.Stack(
                             fit: StackFit.expand,
                             children: [
-                              Div(
-                                style: .new(pointerEvents: .ignore),
-                                child: bar.background,
-                              ),
+                              IgnorePointer(child: bar.background),
                               row,
                             ],
                           );

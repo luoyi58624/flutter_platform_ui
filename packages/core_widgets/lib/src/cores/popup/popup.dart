@@ -15,7 +15,6 @@ import '../../foundation/focus/focus.dart' show FocusUtil;
 import '../../foundation/haptics.dart' show TouchHaptics;
 import '../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../foundation/viewport_bounds.dart' show ViewportBounds;
-import '../../styles/style/style.dart' show Style;
 import '../../events/event.dart' show Event, EventConfig;
 import '../div/event/index.dart' show EventEngin, GestureDetails, KeyEventDetails, PointerEventDetails;
 import '../div/index.dart' show Div, Semantics;
@@ -747,8 +746,8 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
         );
       }
     }
-    return Div(
-      style: Style(pointerEvents: interactive ? .auto : .none),
+    return IgnorePointer(
+      ignoring: !interactive,
       child: ExcludeFocus(
         excluding: !active || (!_open && _pointer?._holdingFocus != true),
         child: Div(

@@ -383,24 +383,25 @@ class _RippleState extends State<_Ripple> {
   Widget _buildWave(BuildContext context, _RippleWave wave) {
     final face = widget.view.child;
     final tint = face is M2RippleFace ? face.waveColor : null;
-    final view = Div(
+    final view = IgnorePointer(
       key: ObjectKey(wave),
-      style: Style(
-        width: wave.radius * 2,
-        height: wave.radius * 2,
-        pointerEvents: .none,
-        opacity: wave.fading ? 0 : 1,
-        transition: [Transition.field(.opacity, wave.fadeDuration, _rippleCurve)],
-        animation: [wave.expansion],
-      ),
-      // 将淡入与退出分层，释放时保留正在进行的扩散和淡入时间线。
       child: Div(
-        style: Style(
+        style: .new(
           width: wave.radius * 2,
           height: wave.radius * 2,
-          borderRadius: BorderRadius.circular(wave.radius),
-          bgColor: tint ?? wave.color ?? widget.color ?? Div.of(context).currentColor,
-          animation: [wave.fadeIn],
+          opacity: wave.fading ? 0 : 1,
+          transition: [.field(.opacity, wave.fadeDuration, _rippleCurve)],
+          animation: [wave.expansion],
+        ),
+        // 将淡入与退出分层，释放时保留正在进行的扩散和淡入时间线。
+        child: Div(
+          style: .new(
+            width: wave.radius * 2,
+            height: wave.radius * 2,
+            borderRadius: .circular(wave.radius),
+            bgColor: tint ?? wave.color ?? widget.color ?? Div.of(context).currentColor,
+            animation: [wave.fadeIn],
+          ),
         ),
       ),
     );

@@ -59,10 +59,9 @@ class Style with _$Style {
     this.softWrap,
     this.textOverflow,
     this.maxLines,
-    // InheritedBox (5)
+    // InheritedBox (4)
     this.direction,
     this.cursor,
-    this.pointerEvents,
     this.iconSize,
     this.iconColor,
     this.userSelect,
@@ -268,11 +267,6 @@ class Style with _$Style {
 
   /// 鼠标光标。继承字段。
   final MouseCursor? cursor;
-
-  /// 指针命中行为（CSS `pointer-events` 子集，见 [PointerEvents]）。继承字段：
-  /// [PointerEvents.none] 使节点自身与非 Div 内容对指针透明（命中穿透到下层），
-  /// Div 后代显式声明 [PointerEvents.auto] 可局部重新启用。整棵子树穿透用 [PointerEvents.ignore]。
-  final PointerEvents? pointerEvents;
 
   /// 图标字号。继承字段。
   final double? iconSize;

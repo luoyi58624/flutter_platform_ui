@@ -366,7 +366,12 @@ void main() {
     final box = RenderDiv.resolved(clipped);
     bool hits(double x) => box.hitTest(BoxHitTestResult(), position: .new(x, 4));
     expect(clip.listeners, 0);
-    await tester.pumpWidget(Center(child: _Slot(box)));
+    const key = ValueKey('gate');
+    Widget shell({required bool ignoring}) => Center(
+      child: IgnorePointer(key: key, ignoring: ignoring, child: _Slot(box)),
+    );
+    await tester.pumpWidget(shell(ignoring: false));
+    final gate = tester.renderObject<RenderIgnorePointer>(find.byKey(key));
     expect(clip.listeners, 1);
     expect(box.needsCompositing, isTrue);
     expect(hits(24), isFalse);
@@ -389,14 +394,14 @@ void main() {
     expect(box.validForMouseTracker, isTrue);
     expect(hits(8), isFalse);
     expect(hits(52), isTrue);
-    box.applyStyle(
-      .new(
-        box: initial.box,
-        inheritedBox: const .new(pointerEvents: .none),
-      ),
-    );
-    await tester.pump();
-    expect(hits(15), isFalse);
+    // 与上一次提交保持相同的图标尺寸，避免引入无关的布局变化。
+    box.applyStyle(.new(box: initial.box, inheritedBox: const .new()));
+    await tester.pumpWidget(shell(ignoring: true));
+    expect(box.validForMouseTracker, isFalse);
+    expect(hits(15), isTrue, reason: '穿透由外层控制，不修改独立渲染盒的命中规则');
+    expect(gate.hitTest(BoxHitTestResult(), position: const .new(15, 4)), isFalse);
+    await tester.pumpWidget(shell(ignoring: false));
+    expect(gate.hitTest(BoxHitTestResult(), position: const .new(15, 4)), isTrue);
     expect(box.debugLayoutCount, layouts);
     box.applyStyle(
       const .new(

@@ -241,7 +241,7 @@ void main() {
   testWidgets('半透明宿主保留自身变换和圆角裁剪，指针透明时不加入事件路径', (tester) async {
     var downs = 0;
     var behindDowns = 0;
-    Widget tree({PointerEvents? pointerEvents}) => _shell(
+    Widget tree({bool ignoring = false}) => _shell(
       TestBox(
         width: 200,
         height: 150,
@@ -254,17 +254,19 @@ void main() {
                 child: TestBox(width: double.infinity, height: double.infinity),
               ),
             ),
-            Div(
-              style: Style(
-                width: 100,
-                height: 100,
-                bgColor: Color(0xff445566),
-                borderRadius: BorderRadius.all(Radius.circular(50)),
-                clipBehavior: Clip.hardEdge,
-                transform: Transform.translate(20, 0),
-                pointerEvents: pointerEvents,
+            IgnorePointer(
+              ignoring: ignoring,
+              child: Div(
+                style: .new(
+                  width: 100,
+                  height: 100,
+                  bgColor: .new(0xff445566),
+                  borderRadius: .all(.circular(50)),
+                  clipBehavior: .hardEdge,
+                  transform: .translate(20, 0),
+                ),
+                event: .new(behavior: .translucent, onPointerDown: (_) => downs++),
               ),
-              event: Event(behavior: .translucent, onPointerDown: (_) => downs++),
             ),
           ],
         ),
@@ -277,7 +279,7 @@ void main() {
     await tester.tapAt(Offset(70, 50));
     expect(downs, 1);
     expect(behindDowns, 2, reason: '背景绘制不能覆盖显式半透明命中行为');
-    await tester.pumpWidget(tree(pointerEvents: .none));
+    await tester.pumpWidget(tree(ignoring: true));
     await tester.tapAt(Offset(70, 50));
     expect(downs, 1);
     expect(behindDowns, 3);

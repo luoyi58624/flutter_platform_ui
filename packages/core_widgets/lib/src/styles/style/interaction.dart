@@ -22,15 +22,3 @@ enum UserSelect {
   /// [text] / [none] / [all] 声明会把自己的子树从本作用域挖走。
   all,
 }
-
-/// CSS `pointer-events` 的盒模型子集（SVG 专属值不支持）。
-enum PointerEvents {
-  /// 正常参与命中。显式声明可抵消祖先的 [none]（局部重新启用）。
-  auto,
-
-  /// 节点及其后代对指针透明（命中穿透），后代显式 [auto] 除外。
-  none,
-
-  /// 整棵子树不参加指针命中。适合退场面板和纯绘制层，不允许后代用 [auto] 恢复。
-  ignore,
-}

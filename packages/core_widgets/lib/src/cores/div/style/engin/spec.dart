@@ -38,7 +38,6 @@ final class StyleSpec {
     if (style.fontVariationSettings case final v?) put(.fontVariationSettings, v);
     if (style.direction case final v?) put(.direction, v);
     if (style.cursor case final v?) put(.cursor, v);
-    if (style.pointerEvents case final v?) put(.pointerEvents, v);
     if (style.iconSize case final v?) put(.iconSize, v);
     if (style.iconColor case final v?) put(.iconColor, v);
     if (!projectBox) {

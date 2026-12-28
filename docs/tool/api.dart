@@ -56,7 +56,7 @@ const _pages = {
   ),
   'div/style': (
     'Style API',
-    'Style StyleOptions TextOptions Dimension LengthKind UserSelect PointerEvents',
+    'Style StyleOptions TextOptions Dimension LengthKind UserSelect',
   ),
   'div/paint': (
     '边框、绘制与变换',

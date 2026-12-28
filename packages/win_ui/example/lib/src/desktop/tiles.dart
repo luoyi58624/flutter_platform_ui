@@ -143,11 +143,12 @@ class _TilesState extends State<_Tiles> {
         child,
         if (items.isNotEmpty)
           Positioned.fill(
-            child: Div(
-              style: .new(
-                pointerEvents: .none,
-                border: .all(borderColor: prefs.shellInk, borderWidth: 2),
-                bgColor: prefs.shellInk.withValues(alpha: .12),
+            child: IgnorePointer(
+              child: Div(
+                style: .new(
+                  border: .all(borderColor: prefs.shellInk, borderWidth: 2),
+                  bgColor: prefs.shellInk.withValues(alpha: .12),
+                ),
               ),
             ),
           ),

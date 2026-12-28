@@ -18,11 +18,17 @@ void main() {
       .first;
   final lines = find.descendant(
     of: find.byWidgetPredicate((w) => w is M2ButtonGroup),
-    matching: find.byWidgetPredicate(
-      (w) => w is Div && w.style?.pointerEvents == .ignore && w.style?.bgColor != null && w.child == null,
-    ),
+    matching: find.byWidgetPredicate((widget) {
+      // 波纹也会穿透，但分隔线直接包住一块纯色叶子。
+      if (widget case IgnorePointer(ignoring: true, child: Div(child: null, :final style))) {
+        return style?.bgColor != null;
+      }
+      return false;
+    }),
   );
-  List<Color> seams(WidgetTester tester) => tester.widgetList<Div>(lines).map((w) => w.style!.bgColor!).toList();
+  List<Color> seams(WidgetTester tester) => [
+    for (final line in tester.widgetList<IgnorePointer>(lines)) (line.child! as Div).style!.bgColor!,
+  ];
 
   testWidgets('普通 36 高/64 最小宽，图标 48 宽/24 大小，整组 6 圆角裁剪', (tester) async {
     await tester.pumpWidget(

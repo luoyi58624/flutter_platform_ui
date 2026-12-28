@@ -55,7 +55,6 @@ ElTestPortalState _insert(
   required String text,
   AlignmentGeometry align = Alignment.topLeft,
   Offset offset = Offset.zero,
-  PointerEvents? pointerEvents,
   Event? event,
   Duration exitDuration = Duration.zero,
 }) {
@@ -70,7 +69,7 @@ ElTestPortalState _insert(
 
       enabled: ElTestPortal.isOpenOf(context),
       child: Div(
-        style: Style(width: 220, height: 100, pointerEvents: pointerEvents),
+        style: const .new(width: 220, height: 100),
         child: Div(key: key, event: event, child: text),
       ),
     ),

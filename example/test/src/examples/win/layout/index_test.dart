@@ -17,10 +17,7 @@ void main() {
       taskbar: const Div(key: taskbar, style: fill),
       windows: const [
         Positioned.fill(
-          child: Div(
-            key: window,
-            style: Style(pointerEvents: .none),
-          ),
+          child: IgnorePointer(child: Div(key: window)),
         ),
       ],
       desktop: Win10DesktopGrid(

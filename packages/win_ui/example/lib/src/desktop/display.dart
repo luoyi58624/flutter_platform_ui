@@ -194,8 +194,7 @@ class _DisplayState extends State<DesktopDisplay> {
                         ),
                         if (covered) _SessionCover(screen: screen),
                         if (prefs.brightness < 100 || prefs.nightLight || prefs.saver && prefs.dimOnSaver)
-                          Div(
-                            style: .new(pointerEvents: .none),
+                          IgnorePointer(
                             child: Div(
                               style: .new(
                                 bgColor: .alphaBlend(

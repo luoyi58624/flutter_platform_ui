@@ -740,8 +740,7 @@ class _Schedule extends State<CalendarApp> {
                     top: s.localNow.hour * hour + s.localNow.minute / 60 * hour,
                     left: 0,
                     right: 0,
-                    child: Div(
-                      style: .new(pointerEvents: .none),
+                    child: IgnorePointer(
                       child: Div(
                         style: .new(bgColor: tint),
                         child: const SizedBox(height: 2),

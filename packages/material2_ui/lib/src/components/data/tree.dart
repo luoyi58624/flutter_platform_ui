@@ -1,5 +1,5 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Tree, TreeController, TreeItem;
+import 'package:core_widgets/base_widgets.dart' show Tooltip, Tree, TreeController, TreeItem;
 
 import '../../commons/contrast.dart';
 import '../../theme.dart';
@@ -69,12 +69,13 @@ class const M2Tree({
     builder: (context) => M2Tooltip(
       popupKey: key,
       triggers: const {},
+      transition: Tooltip.previewTransition,
       // 锚点是单行文字；默认行上下各 12，再留 4 的提示间距。
       spacing: 16,
       // 密集列表上用实色隔开下层文件名。已设置的提示主题仍由 M2Tooltip 解析。
       style: Div.of(context).getVar<Style>(M2Tooltip) == null
-          ? const Style(pointerEvents: .none, bgColor: Color(0xff616161), maxWidth: 336)
-          : const Style(pointerEvents: .none),
+          ? const .new(bgColor: .new(0xff616161), maxWidth: 336)
+          : null,
       message: label,
       child: child,
     ),

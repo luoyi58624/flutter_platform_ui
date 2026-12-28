@@ -2195,10 +2195,9 @@ void main() {
           textDecorationColor: const Color(0xFF020202),
           textDecorationStyle: TextDecorationStyle.dashed,
           textDecorationThickness: 2,
-          // --- InheritedBox 继承字段（5）---
+          // --- InheritedBox 继承字段---
           direction: TextDirection.rtl,
           cursor: SystemMouseCursors.click,
-          pointerEvents: PointerEvents.none,
           iconSize: 18,
           iconColor: const Color(0xFF050505),
           textOptions: TextOptions(
@@ -3142,15 +3141,15 @@ void main() {
   group('声明掩码', () {
     group('StyleSpec.declaredMask', () {
       test('按字段索引编译，低段第 29 位和高段第 0 位可同时置位', () {
-        const style = Style(heightFactor: .75, bgColor: .new(0xff112233), onHover: .new(width: 100));
+        const style = Style(bgColor: .new(0xff112233), padding: .all(4), onHover: .new(width: 100));
         final spec = StyleSpec.of(style);
         final result = StyleEngin.evaluate(style: style, parent: null, state: 0);
-        expect(result.box.heightFactor, .75);
+        expect(result.box.padding, const EdgeInsets.all(4));
         expect(result.box.bgColor, const Color(0xff112233));
-        expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.heightFactor, .bgColor]);
+        expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.bgColor, .padding]);
         final mask = spec.declaredMask;
         expect((mask.low, mask.high), (1 << 29, 1));
-        expect(mask.fields, <TransitionField>[.heightFactor, .bgColor]);
+        expect(mask.fields, <TransitionField>[.bgColor, .padding]);
         expect(StyleSpec.of(style).declaredMask, same(mask));
         expect(StyleSpec.explicitInheritedMask(style).isEmpty, isTrue);
       });

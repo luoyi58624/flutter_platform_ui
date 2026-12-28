@@ -174,13 +174,11 @@ class _PerformanceExampleState extends State<PerformanceExample> {
                 // 测量区位于结果表下方，不参与点击、读屏或 Tab 导航。
                 Positioned.fill(
                   child: ExcludeSemantics(
-                    child: Div(
-                      style: const .new(
-                        pointerEvents: .ignore,
-                        fontSize: 15,
-                        lineHeight: 1.2,
+                    child: IgnorePointer(
+                      child: Div(
+                        style: const .new(fontSize: 15, lineHeight: 1.2),
+                        child: ExcludeFocusTraversal(child: _samples()),
                       ),
-                      child: ExcludeFocusTraversal(child: _samples()),
                     ),
                   ),
                 ),

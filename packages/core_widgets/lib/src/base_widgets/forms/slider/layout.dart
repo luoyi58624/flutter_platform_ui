@@ -104,13 +104,11 @@ extension _SliderLayout on SliderState {
       ),
     );
     return Positioned.fill(
-      child: Div(
-        style: .new(
-          pointerEvents: .ignore,
-          alignment: .center,
-          transform: !_vertical && _rtl ? const .scaleX(-1) : null,
+      child: IgnorePointer(
+        child: Div(
+          style: .new(alignment: .center, transform: !_vertical && _rtl ? const .scaleX(-1) : null),
+          child: _vertical ? RotatedBox(quarterTurns: -1, child: rail) : rail,
         ),
-        child: _vertical ? RotatedBox(quarterTurns: -1, child: rail) : rail,
       ),
     );
   }
@@ -122,10 +120,7 @@ extension _SliderLayout on SliderState {
       top: _vertical ? _physical(position) : crossPosition,
       child: FractionalTranslation(
         translation: const Offset(-.5, -.5),
-        child: Div(
-          style: const .new(pointerEvents: .ignore),
-          child: child,
-        ),
+        child: IgnorePointer(child: child),
       ),
     );
   }

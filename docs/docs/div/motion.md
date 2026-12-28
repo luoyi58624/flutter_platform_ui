@@ -79,7 +79,6 @@ const Transition.all([
 | `static const TransitionField fontVariationSettings` | Variable Font 的可变轴（`wght` / `wdth` 等）。继承字段。 |
 | `static const TransitionField direction` | 文本方向（LTR / RTL）。 |
 | `static const TransitionField cursor` | 鼠标光标。 |
-| `static const TransitionField pointerEvents` | 指针命中行为（离散字段，不参与过渡）。 |
 | `static const TransitionField iconSize` | 图标字号（独立于文本字号通道，图标 glyph 专用）。 |
 | `static const TransitionField iconColor` | 图标颜色（独立于文字色通道，图标 glyph 专用）。 |
 | `static const TransitionField width` | 节点宽度（像素）。 |

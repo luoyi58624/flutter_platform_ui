@@ -50,8 +50,7 @@ class _SnapFeedback {
     fade.reset();
   }
 
-  Widget layer(ControlSkin skin, double? ratio, {bool pulse = false}) => Div(
-    style: .new(pointerEvents: .ignore),
+  Widget layer(ControlSkin skin, double? ratio, {bool pulse = false}) => IgnorePointer(
     child: RepaintBoundary(child: CustomPaint(painter: _SnapPainter(this, skin, ratio, pulse))),
   );
 

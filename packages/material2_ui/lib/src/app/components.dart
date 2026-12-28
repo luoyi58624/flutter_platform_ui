@@ -62,14 +62,15 @@ class M2SelectionStyle extends SelectionStyle {
     return (
       size: handle.size,
       anchor: handle.anchor,
-      child: Div(
-        // 外层选区宿主按原锚点处理命中，缩放只施加在手柄图形上。
-        style: .new(
-          transform: .scale(scale),
-          transformOrigin: Alignment(handle.anchor.dx * 2 / handle.size.width - 1, -1),
-          pointerEvents: .ignore,
+      child: IgnorePointer(
+        child: Div(
+          // 外层选区宿主按原锚点处理命中，缩放只施加在手柄图形上。
+          style: .new(
+            transform: .scale(scale),
+            transformOrigin: Alignment(handle.anchor.dx * 2 / handle.size.width - 1, -1),
+          ),
+          child: handle.child,
         ),
-        child: handle.child,
       ),
     );
   }
