@@ -309,6 +309,34 @@ void main() {
     }
   });
 
+  testWidgets('安卓位置已停但拉伸还在回缩时，手指能继续拉，正文不收到按下', (tester) async {
+    var downs = 0;
+    final driver = await mount(
+      tester,
+      row: Listener(
+        onPointerDown: (_) => downs++,
+        child: Div(event: .new(onTap: (_) {})),
+      ),
+    );
+    final center = tester.getCenter(find.byType(Scroll));
+    for (var i = 0; i < 2; i++) {
+      final drag = await tester.startGesture(center);
+      expect(downs, 1);
+      await drag.moveBy(const .new(0, 40));
+      await drag.moveBy(const .new(0, 90));
+      await tester.pump();
+      expect(driver.position.motion, ScrollMotion.drag);
+      await drag.up();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 120));
+      expect(driver.position.motion, ScrollMotion.idle);
+      expect(stretch(tester), isPositive);
+    }
+    await tester.pumpAndSettle();
+    await tester.tapAt(center);
+    expect(downs, 2);
+  });
+
   testWidgets('安卓下拉刷新吃掉拖动余量，惯性触顶只拉伸不刷新', (tester) async {
     var refreshes = 0;
     final driver = await mount(

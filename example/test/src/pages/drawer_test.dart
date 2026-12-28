@@ -4,6 +4,38 @@ import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('首页从抽屉卡片起滑、触顶后连续下拉，卡片不闪按压色', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const .new(380, 834);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    final drawer = find.byWidgetPredicate((w) => w is Div && w.child == '抽屉');
+    final card = find
+        .ancestor(of: drawer, matching: find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null))
+        .first;
+    final box = tester.renderObject<RenderDiv>(card);
+    final initial = box.committedResolvedStyle.box.bgColor;
+    final point = tester.getCenter(drawer);
+    for (final wait in [40, 108, 34]) {
+      final drag = await tester.startGesture(point);
+      await tester.pump(.new(milliseconds: wait));
+      expect(box.committedResolvedStyle.box.bgColor, initial, reason: '按住 $wait ms 后起滑');
+      await drag.moveBy(const .new(0, 36));
+      await drag.moveBy(const .new(0, 90));
+      await tester.pump();
+      expect(tester.widget<StretchEffect>(find.byType(StretchEffect)).stretchStrength, isPositive);
+      expect(box.committedResolvedStyle.box.bgColor, initial);
+      await drag.up();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 120));
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(drawer);
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == '从右侧打开'), findsOneWidget);
+  });
+
   testWidgets('窄屏抽屉选择城市后更新页面，取消保留上次结果', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);

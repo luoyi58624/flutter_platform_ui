@@ -56,7 +56,7 @@ class const EventConfig({
   /// 点击取消距离，默认 null：主键移出节点取消、移回恢复，侧键按 10 个逻辑像素取消。
   final double? tapCancelDistance,
 
-  /// 触摸按压反馈的延迟，默认 Duration.zero；滚动列表中可避免划过时闪烁。
+  /// 触摸时多久显示按压样式，不影响事件回调。默认立即显示；在可滚动区域内，按住 100 毫秒或提前松手完成轻点时才显示。传 Duration.zero 可跳过等待。
   final Duration? delayTouchDown,
 
   /// 按压反馈的最短保持时间，默认 100ms，快速轻点也能看到反馈。

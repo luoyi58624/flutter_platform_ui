@@ -288,7 +288,7 @@ EventConfig copyWith({
 | `final Set<PointerDeviceKind>? longPressDevices` | 允许识别长按的输入设备。null 沿用全局配置，默认允许全部设备，空集合禁用长按。 按下时按设备筛选，仅影响长按，保留同一节点的普通点击。 |
 | `final double? longPressCancelDistance` | 长按识别前允许偏离按下位置的最大距离，单位为逻辑像素，默认使用 Flutter 的 kTouchSlop。 超出后只取消长按，普通点击的移动范围仍由 `tapCancelDistance` 决定。 |
 | `final double? tapCancelDistance` | 点击取消距离，默认 null：主键移出节点取消、移回恢复，侧键按 10 个逻辑像素取消。 |
-| `final Duration? delayTouchDown` | 触摸按压反馈的延迟，默认 Duration.zero；滚动列表中可避免划过时闪烁。 |
+| `final Duration? delayTouchDown` | 触摸时多久显示按压样式，不影响事件回调。默认立即显示；在可滚动区域内，按住 100 毫秒或提前松手完成轻点时才显示。传 Duration.zero 可跳过等待。 |
 | `final Duration? delayTouchUp` | 按压反馈的最短保持时间，默认 100ms，快速轻点也能看到反馈。 |
 | `final KeyboardActivation? keyboardActivation` | 键盘激活策略，默认 `KeyboardActivation.none`。不影响原始按键回调。 |
 | `final Duration? keyRepeatInterval` | 同一按键 `Event.onKeyRepeat` 的最小间隔，默认 100ms；Duration.zero 表示不限流。 |

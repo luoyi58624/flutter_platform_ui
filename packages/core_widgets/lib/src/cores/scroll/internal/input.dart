@@ -1,8 +1,9 @@
 part of '../position.dart';
 
-/// 按下时直接读当前活动，不等下一帧。只有直接拖动及其惯性、回弹、吸附屏蔽正文。
+/// 按下时直接读当前活动。安卓撞边后位置先停止，画面还在回缩。
 extension ScrollHitTest on ScrollHostPosition {
-  bool get blocksContentHits => _dragBlocksHits && (_motion == .drag || _motion == .fling);
+  bool get blocksContentHits =>
+      _dragBlocksHits && (_motion == .drag || _motion == .fling || _motion == .idle && _stretch?.isAnimating == true);
 }
 
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。
@@ -135,6 +136,7 @@ final class _ScrollInput {
       return;
     }
     if (_down != null || (!_main.acceptsInput && !(_horizontal?.acceptsInput ?? false))) return;
+    EventInput.deferTouchFeedback(e);
     final alone = !e.hasGesturePeers;
     if (alone) {
       e.setDragStartDistance(0);

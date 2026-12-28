@@ -125,8 +125,11 @@ final class _Route {
       if (kIsWeb && input.buttons == kSecondaryButton) WebContextMenu.suppress();
       (_taps ??= _RouteTaps(this)).pair(input);
     } else if (_feedback && input is PointerDownEvent) {
-      for (final host in hosts) {
-        if (host.onTapChanged != null && host._drag == null && _allowsRaw(host)) host._press(input);
+      for (var i = 0; i < hosts.length; i++) {
+        final host = hosts[i];
+        if (host.onTapChanged != null && host._drag == null && _allowsRaw(host)) {
+          host._press(input, i < (_drags?.deferBefore ?? 0));
+        }
       }
     }
     if (scaling) _beginScales(live);
