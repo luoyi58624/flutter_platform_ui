@@ -20,11 +20,13 @@ const Scrollbar({
   ScrollbarTrackTap trackTap = .page,
   Color? thumbColor,
   Color? hoverColor,
+  Color? trackHoverThumbColor,
   Color? dragColor,
   Color? trackColor,
   double thickness = 6,
   double? activeThickness,
   double radius = 4,
+  OutlinedBorder? thumbShape,
   double minThumbLength = 18,
   double mainAxisMargin = 0,
   double crossAxisMargin = 0,
@@ -42,11 +44,13 @@ const Scrollbar({
 | `final ScrollbarTrackTap trackTap` | 点击轨道的行为，默认翻页。 |
 | `final Color? thumbColor` | 常态滑块颜色。 |
 | `final Color? hoverColor` | 悬停颜色，未指定时沿用显式指定的 `thumbColor`。 |
+| `final Color? trackHoverThumbColor` | 鼠标在轨道空白处但未进入滑块时的滑块颜色。未指定时沿用原有轨道激活策略。 不改变拖动、翻页或点击定位的命中范围。 |
 | `final Color? dragColor` | 拖动颜色，优先于悬停颜色。 |
 | `final Color? trackColor` | 轨道底色，默认透明。 |
 | `final double thickness` | 常态滑块厚度。 |
 | `final double? activeThickness` | 悬停和按住时的厚度，默认与 `thickness` 相同。 |
 | `final double radius` | 滑块圆角半径。 |
+| `final OutlinedBorder? thumbShape` | 指定时替代 `radius` 绘制滑块，沿用同一轨道、拖动和矩形命中范围。 只绘制滑块本身；例如紧凑的桌面轨道可向内留出物理像素，而不丢失边缘拖动。 |
 | `final double minThumbLength` | 滑块最短长度，短视口下自动收缩，保留拖动行程。 |
 | `final double mainAxisMargin` | 滑块距轨道两端的距离。 |
 | `final double crossAxisMargin` | 滑块距视口外沿的距离。 |

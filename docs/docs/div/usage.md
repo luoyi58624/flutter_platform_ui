@@ -39,6 +39,8 @@ const Style(
 
 要把阴影画在票内，给 `BoxShadow` 加上 `inset: true`。[查看边框与阴影参数](./paint)
 
+连续的列表行在分数缩放下可能露出一条细缝。只需对齐直角底色、边框和轮廓时，开启 [StyleOptions](./style#styleoptions) 的 `snapDecoration`。这样相邻行的装饰会落到同一条物理像素边界，文字、命中区和语义范围保持原位。需要整盒对齐时改用 `pixelSnap`。
+
 ## 只让一张卡片切换深色
 
 点「夜晚」。外面的按钮保持原样，卡片换了背景、字色和问候语。`ThemeModeProvider` 只影响它包住的内容。
