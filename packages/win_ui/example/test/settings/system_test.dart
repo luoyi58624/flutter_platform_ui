@@ -105,6 +105,26 @@ void main() {
     expect(DeskLabels.text('STUDIO-07'), findsOne);
   });
 
+  testWidgets('体验共享在 175% 缩放下从接收目录框下方展开，保留两个组合框的命中区域', (t) async {
+    final d = SettingsDesk(t);
+    await d.setup(page: .share, size: const .new(1160, 704));
+    t.view.physicalSize = t.view.physicalSize * 1.75;
+    t.view.devicePixelRatio = 1.75;
+    await d.settle();
+    final files = d.session.files;
+    final field = d.key('receive-folder');
+    final rect = t.getRect(field);
+    await d.click(field);
+    expect(t.getTopLeft(d.choice(files.objects)).dy, greaterThanOrEqualTo(rect.bottom));
+    expect(field.hitTestable(), findsOne);
+    expect(d.key('我可以从以下设备共享或接收内容').hitTestable(), findsOne);
+    expect(d.choice(files.downloads).hitTestable(), findsOne);
+    await d.save('settings-receive-folder');
+    await d.click(d.choice(files.pictures));
+    expect(d.session.device.receiveFolder, same(files.pictures));
+    expect(d.choice(files.downloads), findsNothing);
+  });
+
   testWidgets('开启文件剪贴板历史、清理和存储感知，回收站数据与新窗口都即时响应', (t) async {
     final d = SettingsDesk(t);
     await d.setup(page: .clipboard);

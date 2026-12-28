@@ -13,7 +13,8 @@ import 'skin.dart';
 import 'symbol.dart';
 
 /// Windows 组合框。经典窗口使用 24 像素高度和细边，`WinFluent` 区域使用 32 像素高度和粗边。
-/// 用 [options] 传入有独立业务值的候选，普通单选默认覆盖原控件展开。
+/// 用 [options] 传入有独立业务值的候选。不指定 [placement] 时沿用 [Select] 的定位：
+/// 默认贴下沿展开，空间不足时自动向上翻转或限高滚动。需要覆盖原控件时显式传入 `.center`。
 ///
 /// [searchable] 为真时，编辑器一直保持焦点，输入只过滤候选，Enter 才提交。
 /// F4 或 Alt+↓ 展开；上下键移动候选，Esc 取消。列表滚动、输入法及表单状态由基础选择器管理。
@@ -44,9 +45,8 @@ class WinComboBox<T extends Object> extends Select<T> {
     super.menuMaxHeight = 490,
     super.menuWidth,
     this.selectedLeadingWidth,
-    PopupPlacement? placement,
-  }) : assert(selectedLeadingWidth == null || selectedLeadingWidth > 0 && selectedLeadingWidth < double.infinity),
-       super(placement: placement ?? (searchable ? null : PopupPlacement.center));
+    super.placement,
+  }) : assert(selectedLeadingWidth == null || selectedLeadingWidth > 0 && selectedLeadingWidth < double.infinity);
 
   /// 单选框收起时保留前导图形的宽度（例如颜色样本）。默认只显示文字；
   /// 搜索输入和多选摘要不添加图形，空间不足时优先保留文字。
