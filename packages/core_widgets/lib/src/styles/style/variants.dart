@@ -137,25 +137,8 @@ final class StyleVariants {
   // 绝大多数声明没有变体、时序或选区。直接复用空扫描，不建路径表或写入弱缓存。
   static final _empty = StyleVariants._();
 
-  /// 基础层之外没有变体、选区或时序，结果与外部状态无关。
-  static bool isPlain(Style style) =>
-      style.onHover == null &&
-      style.onTap == null &&
-      style.onSelected == null &&
-      style.onDisabled == null &&
-      style.onDark == null &&
-      style.onFocus == null &&
-      style.onFocusVisible == null &&
-      style.onFocusWithin == null &&
-      style.xs == null &&
-      style.sm == null &&
-      style.md == null &&
-      style.lg == null &&
-      style.xl == null &&
-      style.onSelection == null &&
-      style.starting == null &&
-      style.transition == null &&
-      style.animation == null;
+  /// 只有基础层的声明可跳过扫描。派生类可覆写 getter，仍按实际字段求值。
+  static bool isPlain(Style style) => style.runtimeType == Style && style._plain;
 
   static StyleVariants _scan(Style style) {
     if (isPlain(style)) return _empty;

@@ -85,10 +85,15 @@ extension RenderDivStateAccess on RenderDiv {
   /// Portal 的逻辑边优先；离树期间旧源可能已销毁，重挂时重新寻找物理父级。
   InheritableNode? _bindStyleParent() {
     final source = _styleParent;
-    final physical = _findAncestor<InheritableNode>();
+    // 普通盒子要穿过 Flex、滚动容器等框架节点。热路径直接检查具体协议，
+    // 避免 Web 上每层都做一次运行时泛型参数检查。
+    var physical = parent;
+    while (physical != null && physical is! InheritableNode) {
+      physical = physical.parent;
+    }
     if (source == null || source._isDisposing) {
       _styleParent = null;
-      return physical;
+      return physical as InheritableNode?;
     }
     if (!identical(source, physical)) (source._styleChildren ??= {}).add(this);
     return source;
@@ -142,16 +147,6 @@ extension RenderDivStateAccess on RenderDiv {
   /// 事实位和样式需求分开。仅有状态读者时通知读者即可，不重新求值。
   void _statesChanged(int previous) {
     if (previous != _stateBits) _requestInput(resolve: StyleVariants.matchesDiffer(_style, previous, _stateBits));
-  }
-
-  /// 查找最近的指定祖先，环境继承与依赖通知共用同一条父链遍历。
-  T? _findAncestor<T>() {
-    var p = parent;
-    while (p != null) {
-      if (p is T) return p as T;
-      p = p.parent;
-    }
-    return null;
   }
 
   /// 穿过普通 Render 节点，找到最近的目标后代后停止下钻。
@@ -283,7 +278,14 @@ extension RenderDivStateAccess on RenderDiv {
       CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
 
   /// 官方主题桥重放指定明暗轴时沿用实际级联父链，包含 Portal 的逻辑祖先。
-  RenderDiv? get internalStyleParent => _fixed ? null : _styleParent ?? _findAncestor<RenderDiv>();
+  RenderDiv? get internalStyleParent {
+    if (_fixed) return null;
+    if (_styleParent != null) return _styleParent;
+    for (var p = parent; p != null; p = p.parent) {
+      if (p is RenderDiv) return p;
+    }
+    return null;
+  }
 
   /// 按键登记订阅，未定义的变量也要订阅，以便首次赋值后通知读者。
   Object? readVariableForBuild(Element reader, Object key, InheritedElement scope) {

@@ -6,6 +6,14 @@ import 'package:flutter/painting.dart' show Color, TextAlign;
 import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 
+/// 构造参数没有变体，但派生声明可以通过 getter 提供。
+class _HoverStyle extends Style {
+  const _HoverStyle();
+
+  @override
+  Style get onHover => const .new(width: 40);
+}
+
 void main() {
   const ink = Color(0xff123456);
   const other = Color(0xff654321);
@@ -59,6 +67,13 @@ void main() {
     hovered: active,
     parent: parent,
   );
+
+  test('派生样式的动态变体不能误用基础声明的静态缓存', () {
+    const style = _HoverStyle();
+    expect(resolve(style).box.width, isNull);
+    expect(resolve(style, active: true).box.width?.pxPart, 40);
+    expect(resolve(style).box.width, isNull);
+  });
 
   test('13 位原始输入的全部组合：同层按约定优先级覆盖，不按枚举索引排序', () {
     // 在宿主消解 disabled/press 等互斥条件之前，单独锁定级联本身的顺序。

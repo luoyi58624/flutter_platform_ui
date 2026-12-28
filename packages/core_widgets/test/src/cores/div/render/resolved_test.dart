@@ -77,6 +77,56 @@ void main() {
     }
   });
 
+  testWidgets('无盒距文字叶子的实际尺寸与完整 dry 路径一致，切换内边距后恢复', (tester) async {
+    final box = RenderDiv.resolved(
+      const .new(box: .new(alignment: .bottomRight)),
+      child: 'Ag',
+    );
+    addTearDown(box.dispose);
+    for (final limits in const <BoxConstraints>[
+      .new(),
+      .new(minWidth: 60, minHeight: 34, maxWidth: 90),
+      .tightFor(width: 120),
+      .tightFor(width: 90, height: 48),
+    ]) {
+      final expected = box.getDryLayout(limits);
+      box.layout(limits);
+      expect(box.size, expected);
+      expect(box.boxSize, expected);
+    }
+    const bounds = BoxConstraints(maxWidth: 160);
+    box.applyStyle(const .new(box: .new(padding: .all(8))));
+    box.layout(bounds);
+    expect(box.contentOrigin, const Offset(8, 8));
+    box.applyStyle(.initial);
+    box.layout(bounds);
+    expect(box.size, box.getDryLayout(bounds));
+    expect(box.contentOrigin, Offset.zero);
+  });
+
+  testWidgets('没有命中祖先的叶子换父后，纯绘制位移仍能刷新父级命中边界', (tester) async {
+    final child = RenderDiv.resolved(initial);
+    await tester.pumpWidget(Center(child: _Slot(child)));
+    expect(child.hasHitBoundsOverflow, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    final parent = RenderDiv.resolved(initial)..add(child);
+    await tester.pumpWidget(Center(child: _Slot(parent)));
+    expect(parent.hitBoundsPre.right, 48);
+    final layouts = parent.debugLayoutCount;
+    child.applyStyle(
+      const .new(
+        box: .new(width: .pixels(48), height: .pixels(8), transform: .translateX(12)),
+      ),
+    );
+    await tester.pump();
+    expect(parent.debugLayoutCount, layouts);
+    expect(parent.hitBoundsPre.right, 60);
+    await tester.pumpWidget(const SizedBox());
+    parent.remove(child);
+    parent.dispose();
+    child.dispose();
+  });
+
   testWidgets('复杂盒退回定尺寸后清空旧坐标，重新插入子树使用新的参照', (tester) async {
     final box = RenderDiv.resolved(
       const .new(

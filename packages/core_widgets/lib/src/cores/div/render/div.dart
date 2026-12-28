@@ -534,7 +534,7 @@ class RenderDiv extends RenderBox
       final oldInheritedBox = oldCommitted.inheritedBox;
       final oldVars = oldCommitted.vars;
       final newVars = value.vars;
-      _syncCompositedOpacity(oldCommitted, value);
+      if (oldCommitted.box.opacity != null || value.box.opacity != null) _syncCompositedOpacity(oldCommitted, value);
       // cursor 只继承、不改变像素；静止鼠标仍需在下一帧读取新的样式光标。
       if (oldInheritedBox.cursor != value.inheritedBox.cursor ||
           oldInheritedBox.pointerEvents != value.inheritedBox.pointerEvents) {
@@ -542,10 +542,11 @@ class RenderDiv extends RenderBox
       }
       notifyBridge =
           _pendingInputs == null && _cascadeBridgeChanges != null && oldCommitted.inheritedValuesDiffer(value);
-      if (!identical(oldCommitted.textStyle, value.textStyle) ||
-          oldCommitted.textOptions != value.textOptions ||
-          oldCommitted.textDecorationLine != value.textDecorationLine ||
-          oldCommitted.textBackgroundColor != value.textBackgroundColor) {
+      if (_textStyleBuildDeps != null &&
+          (!identical(oldCommitted.textStyle, value.textStyle) ||
+              oldCommitted.textOptions != value.textOptions ||
+              oldCommitted.textDecorationLine != value.textDecorationLine ||
+              oldCommitted.textBackgroundColor != value.textBackgroundColor)) {
         _textStyleBuildDeps?.notifyCommit({TextStyle: _buildTextStyle});
       }
       if (!identical(oldVars, newVars)) {
@@ -560,7 +561,9 @@ class RenderDiv extends RenderBox
       _content?.styleCommit(oldCommitted, value, changedMask);
       _listenToClipper(attached ? _committedResolved.box.clipPath : null);
     }
-    _markCompositingBitsIfBackdropChanged(changedMask);
+    // 首挂通常还没有内容或后代。局部监听器在上面独立同步，没有差异就不进字段路由。
+    if (changedMask.isEmpty && !varsChanged && !notifyBridge) return null;
+    if (changedMask.isNotEmpty) _markCompositingBitsIfBackdropChanged(changedMask);
     final delta = DamageRouter.route(
       host: this,
       changedMask: changedMask,
@@ -854,11 +857,12 @@ class RenderDiv extends RenderBox
     return metrics.contentOrigin.dy + (offset?.dy ?? 0) + childBaseline;
   }
 
-  /// 没有内容、盒距或比例约束的叶子，只有父约束和像素尺寸参与取值。
-  /// 不为它创建子约束和中间几何；dry layout 仍走完整路径，便于对照。
-  bool _layoutSizedLeaf() {
+  /// 空盒只约束像素尺寸；没有盒距和尺寸声明的自绘内容直接使用父约束。
+  /// 两者都无需派生子约束或查找百分比参照。dry layout 仍走完整路径，便于对照。
+  bool _layoutSimpleLeaf() {
     final box = _committedResolved.box;
     final w = box.width, h = box.height;
+    final content = _content;
     if (box.margin != null ||
         box.padding != null ||
         box.widthFactor != null ||
@@ -868,15 +872,19 @@ class RenderDiv extends RenderBox
         box.maxWidth != null ||
         box.minHeight != null ||
         box.maxHeight != null ||
+        (content != null && (w != null || h != null)) ||
         (w != null && (w.kind != .pixels || !w.pxPart.isFinite)) ||
         (h != null && (h.kind != .pixels || !h.pxPart.isFinite))) {
       return false;
     }
 
     final limits = constraints;
-    final next = limits.constrainDimensions(w?.pxPart ?? 0, h?.pxPart ?? 0);
-    if (_pixelSnap != null && (_boxOrigin != .zero || _boxSize != next)) _pixelSnap = null;
+    final oldOrigin = _boxOrigin;
     _boxOrigin = _contentOrigin = .zero;
+    final next = content == null
+        ? limits.constrainDimensions(w?.pxPart ?? 0, h?.pxPart ?? 0)
+        : limits.constrain(content.layout(limits, .zero, style: _committedResolved, fillWidth: limits.hasTightWidth));
+    if (_pixelSnap != null && (oldOrigin != .zero || _boxSize != next)) _pixelSnap = null;
     _boxSize = next;
     // 以后可能插入依赖祖先尺寸的子树。宽松约束下的隐式零值不是百分比参照。
     _setLayoutReference(
@@ -884,6 +892,7 @@ class RenderDiv extends RenderBox
       h != null || limits.hasTightHeight ? next.height : null,
     );
     size = next;
+    content?.finishLayout(next);
     return true;
   }
 
@@ -892,15 +901,14 @@ class RenderDiv extends RenderBox
     _debugLayoutCount++;
     assert(++BenchmarkProbe.performLayoutCount > 0);
     markHitBoundsDirty();
-    _syncConsumedPadding();
     if (firstChild == null &&
-        _content == null &&
         _paddingConsumer == null &&
         _pendingAutoLengthSnapshotMask.isEmpty &&
         runtimeType == RenderDiv &&
-        _layoutSizedLeaf()) {
+        _layoutSimpleLeaf()) {
       return;
     }
+    _syncConsumedPadding();
     final metrics = _prepareLayout(_committedResolved, constraints);
     if (_pendingAutoLengthSnapshotMask.isNotEmpty) _resolvePendingAutoLengthSnapshots(metrics);
     final oldOrigin = _boxOrigin;
@@ -994,7 +1002,8 @@ class RenderDiv extends RenderBox
       _committedResolved.box.filter != null;
 
   /// 除可直接混入前景色的内容外，半透明盒使用标准 OpacityLayer 整体合成。
-  bool get _usesCompositedOpacity => _resolveOpacity(_committedResolved).layer < 255;
+  bool get _usesCompositedOpacity =>
+      _committedResolved.box.opacity != null && _resolveOpacity(_committedResolved).layer < 255;
 
   /// 内容与宿主层只允许一方应用半透明。全透明及滤镜路径由绘制控制器处理。
   ({int content, int layer}) _resolveOpacity(ResolvedStyle style) {

@@ -433,7 +433,10 @@ mixin OverflowHitBounds on RenderBox {
   }
 
   Rect? _hitBoundsPreCache;
-  bool _hitBoundsDirty = true;
+  // 只记录祖先是否存在，不持有祖先。离树后这条结论立即失效。
+  static const _dirty = 1;
+  static const _noAncestor = 2;
+  int _hitFlags = _dirty;
 
   /// 自身命中矩形（pre-transform 本地系），通常为 box rect。
   Rect get selfHitRect;
@@ -452,8 +455,8 @@ mixin OverflowHitBounds on RenderBox {
   /// pre-transform 本地系聚合命中边界（剪枝口径）。懒计算 + 缓存；无溢出时
   /// 缓存存 null 并直接返回 [selfHitRect]（常规树零额外分配）。
   Rect get hitBoundsPre {
-    if (!_hitBoundsDirty) return _hitBoundsPreCache ?? selfHitRect;
-    _hitBoundsDirty = false;
+    if (_hitFlags & _dirty == 0) return _hitBoundsPreCache ?? selfHitRect;
+    _hitFlags &= ~_dirty;
     final self = selfHitRect;
     if (clipsHitBounds) {
       _hitBoundsPreCache = null;
@@ -497,17 +500,20 @@ mixin OverflowHitBounds on RenderBox {
     return _hitBoundsPreCache != null;
   }
 
-  /// 标脏并向父链上溯（早停于已脏节点）。布局入口与 paint-only transform
-  /// 写入路径调用；非协议中间节点（官方 render）穿透继续上溯。
+  /// 标脏并向父链上溯，穿透普通 Render 节点。当前挂载周期若没有上游
+  /// 命中边界，首次布局和后续几何变化都只需让自己的缓存失效。
   void markHitBoundsDirty() {
-    _hitBoundsDirty = true;
+    _hitFlags |= _dirty;
+    if (_hitFlags & _noAncestor != 0) return;
+    var hasAncestor = false;
     RenderBox proxyCandidate = this;
     var crossedOfficialNode = false;
     OverflowHitTestHost? proxyHost;
     RenderObject? node = parent;
     while (node != null) {
       if (node is OverflowHitBounds) {
-        node._hitBoundsDirty = true;
+        hasAncestor = true;
+        node._hitFlags |= _dirty;
         if (crossedOfficialNode && node is OverflowHitTestHost) {
           proxyHost = node as OverflowHitTestHost;
           break;
@@ -521,6 +527,7 @@ mixin OverflowHitBounds on RenderBox {
       node = node.parent;
     }
     _setProxyHost(proxyCandidate, proxyHost);
+    if (!hasAncestor && attached) _hitFlags |= _noAncestor;
   }
 
   @override
@@ -531,6 +538,7 @@ mixin OverflowHitBounds on RenderBox {
 
   @override
   void detach() {
+    _hitFlags = _dirty;
     _setProxyHost(this, null);
     super.detach();
   }

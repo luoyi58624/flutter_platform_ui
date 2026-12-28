@@ -8,6 +8,41 @@ import '../support/div_test_api.dart';
 import '../support/text_work.dart';
 
 void main() {
+  testWidgets('100 行文字首挂不分配选区适配器，移入可选文档后才登记', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 4000);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(BenchmarkProbe.reset);
+    final key = GlobalKey();
+    final first = Div(key: key, style: const .new(maxLines: 1), child: 'Ag');
+    BenchmarkProbe.reset();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Column(
+          children: [
+            first,
+            for (var i = 1; i < 100; i++) const Div(style: .new(maxLines: 1), child: 'Ag'),
+          ],
+        ),
+      ),
+    );
+    final render = tester.renderObject<RenderDiv>(find.byKey(key));
+    expect(BenchmarkProbe.textLayerInstantiateCount, 100);
+    expect(BenchmarkProbe.textSelectionAdapterCount, 0);
+    expect(selectionParticipantOf(render), isNull);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: DocsSelection(child: first),
+      ),
+    );
+    expect(tester.renderObject<RenderDiv>(find.byKey(key)), same(render));
+    expect(selectionParticipantOf(render), isNotNull);
+    expect(BenchmarkProbe.textSelectionAdapterCount, 1);
+  });
+
   testWidgets('普通换字保留文本环境，继承变化与图标切换仍同步', (tester) async {
     final key = GlobalKey();
     var environmentBuilds = 0;

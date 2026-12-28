@@ -7,7 +7,9 @@ typedef _TextLine = ({ui.LineMetrics line, double top, double bottom});
 /// 只读取所属引擎的排版结果，选区与参与者的缓存由本对象管理；
 /// 手势、自动滚动和附属控件继续交给公共选择会话。
 final class _TextSelectionAdapter extends SelectionContent {
-  _TextSelectionAdapter(this._engine);
+  _TextSelectionAdapter(this._engine) {
+    assert(++BenchmarkProbe.textSelectionAdapterCount > 0);
+  }
 
   final TextEngine _engine;
   BoundSelectionParticipant? _participant;
@@ -31,22 +33,6 @@ final class _TextSelectionAdapter extends SelectionContent {
     );
   }
 
-  /// 挂载、卸载和 userSelect 变化时重新解析所属文档；不在任何文档根下的文字不创建参与者。
-  void syncSelectionParticipation() {
-    final host = _engine._host;
-    if (host == null) return;
-    final participant = _participant;
-    if (!host.attached) {
-      participant?.detachFromSelectionRoot();
-    } else if (participant != null) {
-      participant.reattachSelectionRoot();
-    } else if (hasSelectionRegistrarAbove(host)) {
-      _ensureParticipant().reattachSelectionRoot();
-      // 从纯文字切换为可选内容后，选区背景与字形需要整体合成。
-      if (host.committedResolvedStyle.box.opacity != null) host.markNeedsCompositingBitsUpdate();
-    }
-  }
-
   /// 原文、样式或排版变化时一起释放选区几何缓存；选中字色覆盖层由排版器自行作废。
   void clearPaintCache() {
     _bands = null;
@@ -57,9 +43,8 @@ final class _TextSelectionAdapter extends SelectionContent {
   /// 在宿主的溢出裁剪内绘制文字，选中字形只绘制一次。
   void paintText(
     Canvas canvas,
-    Offset offset,
-    TextPaintInput input, {
-    TextRange? selection,
+    Offset offset, {
+    required TextRange? selection,
     Color? selectionColor,
     Color? selectionTextColor,
   }) {
@@ -74,13 +59,6 @@ final class _TextSelectionAdapter extends SelectionContent {
     }
     final rects = selection == null ? const <Rect>[] : _paintRects(selection);
     final full = selection?.start == 0 && selection?.end == _engine._plain.length;
-    final mirror =
-        _engine._icon && (_engine.rawChild as IconData).matchTextDirection && input.textDirection == TextDirection.rtl;
-    if (mirror) {
-      canvas.save();
-      canvas.translate(origin.dx * 2 + painter.width, 0);
-      canvas.scale(-1, 1);
-    }
     painter.paintWithSelection(
       canvas,
       origin,
@@ -92,7 +70,6 @@ final class _TextSelectionAdapter extends SelectionContent {
     if (rects.isNotEmpty) {
       full ? _engine.debugSelectionUnclippedOverlayCount++ : _engine.debugSelectionClipRectOverlayCount++;
     }
-    if (mirror) canvas.restore();
   }
 
   @override

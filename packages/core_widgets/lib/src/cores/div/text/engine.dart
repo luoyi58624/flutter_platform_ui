@@ -169,7 +169,9 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   }
 
   final _painter = TextPainter();
-  late final _TextSelectionAdapter _selection = _TextSelectionAdapter(this);
+  // 只有进入可选文档或显式查询选区几何时才需要适配器。排版、绘制和清理不触发创建。
+  _TextSelectionAdapter? _selectionOrNull;
+  _TextSelectionAdapter get _selection => _selectionOrNull ??= _TextSelectionAdapter(this);
   TextContent? _content;
   _TextBinding? _binding;
   Object? rawChild;
@@ -196,7 +198,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   bool canPaintOpacity(ResolvedStyle style) =>
       _plainText &&
-      _selection.participant == null &&
+      _selectionOrNull?.participant == null &&
       style.textStyle.color != null &&
       style.textBackgroundColor == null &&
       style.textStyle.shadows?.isNotEmpty != true &&
@@ -209,7 +211,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   double _iconExtent(TextPaintInput input) => input.textScaler.scale(input.style.inheritedBox.iconSize ?? 24);
   TextContent get structure => _content!;
   @override
-  SelectionParticipant? get selectionParticipant => _selection.participant;
+  SelectionParticipant? get selectionParticipant => _selectionOrNull?.participant;
   int get stringPainterLayoutCountForTest => _host!.debugLayoutCount;
   TextPainter get painterForTest => _painter;
   Offset get textPaintOrigin {
@@ -352,9 +354,9 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _configuredFor = configured;
     if (!sameOwner) syncSelectionParticipation();
     if (translated) {
-      _selection.participant?.notifySelectionTextReplaced();
+      _selectionOrNull?.participant?.notifySelectionTextReplaced();
     } else {
-      _selection.participant?.notifySelectionContentChanged();
+      _selectionOrNull?.participant?.notifySelectionContentChanged();
     }
     _host?.markNeedsLayout();
     _host?.markNeedsSemanticsUpdate();
@@ -363,7 +365,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 作废主 painter 的独立配置键，它不随绘制原点的 input 提前更新。
   void invalidatePaint() {
     _configuredFor = null;
-    _selection.clearPaintCache();
+    _selectionOrNull?.clearPaintCache();
   }
 
   /// 字体或几何变化使当前排版失效。
@@ -519,7 +521,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _constraints = constraints;
     _input = input;
     _size = constraints.loosen().constrain(_icon ? Size.square(_iconExtent(input)) : _painter.size);
-    _selection.clearPaintCache();
+    _selectionOrNull?.clearPaintCache();
     final boxes = _painter.inlinePlaceholderBoxes ?? const <TextBox>[];
     final children = _children();
     for (var i = 0; i < children.length; i++) {
@@ -563,16 +565,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   double _intrinsicHeight(TextPaintInput input, double width) =>
       computeDryMetrics(BoxConstraints(maxWidth: width), input).size.height;
 
-  /// 最终盒尺寸确定后统一更新文本原点。
-  void repositionAlignedText(TextPaintInput input, {required double contentW, required double contentH}) {
-    _input = input;
-    _alignment =
-        input.style.box.alignment
-            ?.resolve(input.textDirection)
-            .alongOffset(Offset(contentW - _size.width, contentH - _size.height)) ??
-        Offset.zero;
-  }
-
   double? computeDistanceToActualBaseline(TextBaseline baseline) =>
       textPaintOrigin.dy + _painter.computeDistanceToActualBaseline(baseline);
   void _refresh(TextPaintInput input) {
@@ -580,7 +572,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _input = input;
     if (!_updatePainter(input)) return;
     _painter.layout(minWidth: _minWidth, maxWidth: _maxWidth(input, _constraints!.maxWidth));
-    _selection.clearPaintCache();
+    _selectionOrNull?.clearPaintCache();
   }
 
   void _updateFade(TextPaintInput input) {
@@ -623,14 +615,24 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       }
       canvas.clipRect(origin & _size);
     }
-    _selection.paintText(
-      canvas,
-      offset,
-      input,
-      selection: selection,
-      selectionColor: selectionColor,
-      selectionTextColor: selectionTextColor,
-    );
+    final mirror = _icon && (rawChild as IconData).matchTextDirection && input.textDirection == .rtl;
+    if (mirror) {
+      canvas.save();
+      canvas.translate(origin.dx * 2 + _painter.width, 0);
+      canvas.scale(-1, 1);
+    }
+    if (selection == null) {
+      _painter.paint(canvas, origin);
+    } else {
+      _selection.paintText(
+        canvas,
+        offset,
+        selection: selection,
+        selectionColor: selectionColor,
+        selectionTextColor: selectionTextColor,
+      );
+    }
+    if (mirror) canvas.restore();
     for (final child in _children()) {
       final data = child.parentData! as DivTextParentData;
       if (!data.visible || data.scale == 0) continue;
@@ -693,18 +695,32 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   }
 
   bool _accepts(Rect box, Offset point) {
+    if (box.contains(point)) return true;
     final line = _selection._nearestLine(box.center.dy);
-    return box.contains(point) ||
-        (line != null &&
-            point.dx >= box.left &&
-            point.dx <= box.right &&
-            point.dy >= line.top &&
-            point.dy <= line.bottom);
+    return line != null &&
+        point.dx >= box.left &&
+        point.dx <= box.right &&
+        point.dy >= line.top &&
+        point.dy <= line.bottom;
   }
 
   /// 选择协议由独立适配对象实现，保留文本引擎现有的查询入口。
+  /// 先探测可选文档，再分配适配器。保留节点换父、文档在原地启用时也会重新登记。
   @override
-  void syncSelectionParticipation() => _selection.syncSelectionParticipation();
+  void syncSelectionParticipation() {
+    final host = _host;
+    if (host == null) return;
+    final participant = _selectionOrNull?.participant;
+    if (!host.attached) {
+      participant?.detachFromSelectionRoot();
+    } else if (participant != null) {
+      participant.reattachSelectionRoot();
+    } else if (hasSelectionRegistrarAbove(host)) {
+      _selection._ensureParticipant().reattachSelectionRoot();
+      // 从纯文字切换为可选内容后，选区背景与字形需要整体合成。
+      if (host.committedResolvedStyle.box.opacity != null) host.markNeedsCompositingBitsUpdate();
+    }
+  }
 
   @override
   Rect? get selectionHitTestBounds => _selection.selectionHitTestBounds;
@@ -776,8 +792,14 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   @override
   void finishLayout(Size contentSize) {
-    repositionAlignedText(_paintInput(), contentW: contentSize.width, contentH: contentSize.height);
-    _selection.participant?.notifySelectionGeometryChanged();
+    // 同一轮真实排版已经保存了内容原点、环境和最终样式，不再组装一次输入。
+    final input = _input!;
+    _alignment =
+        input.style.box.alignment
+            ?.resolve(input.textDirection)
+            .alongOffset(Offset(contentSize.width - _size.width, contentSize.height - _size.height)) ??
+        .zero;
+    _selectionOrNull?.participant?.notifySelectionGeometryChanged();
   }
 
   @override
@@ -810,7 +832,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final participant = _selection.participant;
+    final participant = _selectionOrNull?.participant;
     final range = participant?.currentSelectionRange;
     paintContent(
       context,
@@ -830,7 +852,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       _lastHitIncludedTextContent = hitTestContent(result, position);
 
   @override
-  MouseCursor get cursor => _selection._showsSelectableTextCursor && _lastHitIncludedTextContent
+  MouseCursor get cursor => _lastHitIncludedTextContent && _selectionOrNull?._showsSelectableTextCursor == true
       ? SystemMouseCursors.text
       : MouseCursor.defer;
 
@@ -896,7 +918,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   void dispose() {
     _unbindText();
-    _selection.dispose();
+    _selectionOrNull?.dispose();
     PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _painter.dispose();
     _host = null;

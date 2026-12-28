@@ -17,7 +17,7 @@ const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)))
 1. [Div.createRenderObject](../div.dart) → [bindElementHost](../render/binding.dart)：取声明和环境，登记逻辑父级。这里还不知道完整父链，不先算一遍。
 2. [RenderDiv.attach](../render/div.dart) → [`_attachStyle`](../render/binding.dart)：找到父级这一帧的结果。预装子树若比父级先挂上，等父级提交后才继续。
 3. [`_reresolve`](../render/timeline.dart) → [StyleEngin.evaluate](engin/engin.dart)：第一次在默认继承下用这份声明，跟进 [`StyleSpec._read`](engin/spec.dart)。它对 `width`、`height`、`bgColor` 各调用一次 [`write`](engin/field_spec.dart)，把前两项转成尺寸，把最后一项写到 `box.bgColor`。这里不建字段表。再用同一份声明和默认输入，可以直接取得缓存结果。
-4. [`_commitResolved` → `performLayout`](../render/div.dart)：没有动画，直接提交目标。`_layoutSizedLeaf` 在父约束下得到 48 × 8。把父级换成更小的紧约束，布局尺寸会变，样式目标不必变。
+4. [`_commitResolved` → `performLayout`](../render/div.dart)：没有动画，直接提交目标。`_layoutSimpleLeaf` 在父约束下得到 48 × 8。把父级换成更小的紧约束，布局尺寸会变，样式目标不必变。
 
 第二遍只改背景色。看 [`CascadeTick.diff`](internal/cascade/tick.dart) 和 [`DamageRouter.route`](internal/damage.dart)：`bgColor` 只要求重绘，改 `width` 则要求布局。可用[红色换蓝色、再改成 50% 宽](../../../../../test/src/cores/div/render/resolved_test.dart)验证。这个用例直接传入快照，从第 4 步开始，前 3 步都不走。
 

@@ -70,6 +70,9 @@ class BenchmarkProbe {
   /// 文本排版协作体的实际分配次数。
   static int textLayerInstantiateCount = 0;
 
+  /// 文字选区适配器的实际创建次数。无选区的普通文字首挂不应触发。
+  static int textSelectionAdapterCount = 0;
+
   /// 手工固有尺寸缓存的分配次数；现由 RenderBox 管理，保留旧基准字段且恒为零。
   static int intrinsicsCacheInstantiateCount = 0;
 
@@ -158,6 +161,7 @@ class BenchmarkProbe {
     stateSourceInstantiateCount = 0;
     animDriverInstantiateCount = 0;
     textLayerInstantiateCount = 0;
+    textSelectionAdapterCount = 0;
     intrinsicsCacheInstantiateCount = 0;
     paintControllerInstantiateCount = 0;
     focusStateInstantiateCount = 0;
@@ -199,6 +203,7 @@ class BenchmarkProbe {
       'stateSourceInstantiateCount': stateSourceInstantiateCount,
       'animDriverInstantiateCount': animDriverInstantiateCount,
       'textLayerInstantiateCount': textLayerInstantiateCount,
+      'textSelectionAdapterCount': textSelectionAdapterCount,
       'intrinsicsCacheInstantiateCount': intrinsicsCacheInstantiateCount,
       'paintControllerInstantiateCount': paintControllerInstantiateCount,
       'focusStateInstantiateCount': focusStateInstantiateCount,
