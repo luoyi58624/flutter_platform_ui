@@ -1,6 +1,25 @@
 # 100 个节点实际做了哪些工作
 
-**当前代码与下方历史归档的区别**：默认继承下只声明宽高、底色的盒子仍要进入求值和布局，但直接构造快照，不再调用 `ResolvedStyleBuilder.build` 或分配 `BoxStyleBuffer`。[矩阵断言](../matrix_test.dart)检查这两项均为 0；[独立声明测试](../../../../../../../core_widgets/test/src/cores/div/style/engin/spec_test.dart)覆盖 100 份不同声明和混合样式回退。减少的对象数不能直接换算成相对 Flutter 的耗时降幅。
+## 当前的组件路径
+
+[矩阵](../matrix_test.dart)默认检查 17 个静态场景，另测普通 Widget 子树、手工渲染树和列表。每组先核对 100 个外框，再按实际 Div 查找节点；仅宽度、仅高度等场景的外层约束盒不冒充 DivElement。下表不含两边共有的 Wrap。
+
+| 每批 100 行 | Flutter 元素 / 渲染对象 | Div 元素 / 渲染对象 | Div 主排版调用 | Div 完整效果扫描 |
+| --- | ---: | ---: | ---: | ---: |
+| 宽高 | 100 / 100 | 100 / 100 | 0 | 0 |
+| 宽高和底色 | 200 / 200 | 100 / 100 | 0 | 0 |
+| 单行文字 | 200 / 100 | 200 / 100 | 100 | 0 |
+
+- 每个 Div 对应一个 DivElement 和一只 `_DivBox`，它就是 RenderDiv，没有额外的手工盒。节点目标、当前帧与盒快照在静态场景共享；没有时钟、时间线、派发器、焦点、状态源或变量读者时不为它们分配资源。
+- 默认继承下的宽高和底色直接得到结果，`ResolvedStyleBuilder.build`、`BoxStyleBuffer` 和稀疏声明表均为 0。共享声明复用快照；逐行声明仍要解析。盒子构造时记录约束修饰和绘制效果两组字段是否存在。`classify` 只统计完整扫描，不表示没有绘制矩形。
+- 文字的另一层 Element 负责登记文字环境。布局与绘制复用一次输入。`textInputs` 是输入组装次数，`textPainterConfigureCount` 是写入参数的次数；[实际 layout 计数](../../../../../../../core_widgets/lib/src/cores/div/text/painter.dart) 在每一只主排版器内断言。换色不增加主排版调用，不能据此宣称系统完全不重建段落。
+- `MOUNT_COUNTS=1` 导出的原始 E/R 含共有根，所以上表的 100 / 100 在日志是 101 / 101。所有结构遍历和断言均不进入文档页计时。
+
+### 时间线与输入释放整理前后
+
+`014b433e` → `9d8837e3`：相同 SDK，`MOUNT_MODE=shared`、`MOUNT_COUNTS=1`，矩阵的 42 条记录（含 Flutter 对照与列表分阶段计数）逐字段相同。额外检查 100 个 `Div(child: SizedBox(width: 42, height: 8))`，不计共同外框，两次均为 300 个 Element（Div、继承作用域、SizedBox 各 100）、200 个 RenderObject、100 次求值、100 次 Div 布局。无派发器、时间线、焦点或状态源。没有合并订阅，也没有用结构计数推算堆占用或耗时。
+
+## 旧版节点归档
 
 计数和计时分开。下表来自 [matrix_test](../matrix_test.dart) 开启断言的 Flutter 测试，不从 Profile 帧时长倒推操作数。[逐组归档](structure_instance.jsonl.gz) 使用运行时代码 `0d76aedf`，同时保留 Flutter 和 Div 的数据。表里 E/R 是本次子树的 Element / RenderObject 数，包含共有 Wrap 或列表，**不是只数业务 Widget**。其他列是 Div 的计数，构建指 `ResolvedStyleBuilder.build`；取缓存仍算进入了一次求值。
 

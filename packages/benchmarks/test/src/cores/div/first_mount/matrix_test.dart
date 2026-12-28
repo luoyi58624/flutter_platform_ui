@@ -157,6 +157,34 @@ void main() {
     }
   }, semanticsEnabled: false);
 
+  testWidgets('100 个普通 Widget 子树只增加继承作用域，不创建交互、时间线或文本层', (tester) async {
+    final tree = Wrap(children: .filled(n, const Div(child: SizedBox(width: 42, height: 8))));
+    await tester.pumpWidget(EmptyWidget.instance);
+    BenchmarkProbe.reset();
+    await tester.pumpWidget(Directionality(textDirection: .ltr, child: tree));
+    final descendants = tester.elementList(
+      find.descendant(of: find.byWidget(tree), matching: find.byElementPredicate((_) => true)),
+    );
+    // 不计共同的 Wrap。每行至多 Div、继承作用域、SizedBox；中间不包代理盒。
+    expect(descendants.length, lessThanOrEqualTo(3 * n));
+    expect(descendants.whereType<RenderObjectElement>(), hasLength(2 * n));
+    final nodes = descendants.whereType<DivElement>();
+    expect(nodes, hasLength(n));
+    for (final node in nodes) {
+      final resources = node.resourcesForTest;
+      expect(resources.input || resources.state || resources.timeline, isFalse);
+      expect(node.focusNode, isNull);
+      expect(node.currentStyle, same(node.targetStyle));
+      expect(node.renderObject.childCount, 1);
+    }
+    expect(BenchmarkProbe.cascadeTickCount, n);
+    expect(BenchmarkProbe.performLayoutCount, n);
+    expect(BenchmarkProbe.textLayerInstantiateCount, 0);
+    expect(BenchmarkProbe.varSources, 0);
+    expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
+    expect(BenchmarkProbe.animDriverInstantiateCount, 0);
+  }, semanticsEnabled: false);
+
   testWidgets('手工宿主 100 个真实新盒与 100 次布局，未触发目标计算、输入或时钟', (tester) async {
     for (final scene in [MountCase.size, MountCase.color]) {
       await tester.pumpWidget(EmptyWidget.instance);
