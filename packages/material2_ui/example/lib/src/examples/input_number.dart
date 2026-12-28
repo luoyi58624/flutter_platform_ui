@@ -45,7 +45,7 @@ class _InputNumberExampleState extends State<InputNumberExample> {
             Widget field(String label, M2InputNumber input) => SizedBox(
               width: wide ? (box.maxWidth - 32) / 3 : box.maxWidth,
               child: Column(
-                crossAxisAlignment: .stretch,
+                crossAxisAlignment: .start,
                 spacing: 8,
                 children: [
                   Div(child: label),
@@ -67,13 +67,14 @@ class _InputNumberExampleState extends State<InputNumberExample> {
                   '运费',
                   M2InputNumber(
                     modelValue: _delivery,
+                    block: true,
                     controls: false,
                     min: 0,
                     step: .01,
                     precision: 2,
                     unit: '元',
                     placeholder: '输入运费',
-                    themeData: const M2InputThemeData(filled: true),
+                    themeData: const .new(filled: true, compact: true),
                   ),
                 ),
               ],

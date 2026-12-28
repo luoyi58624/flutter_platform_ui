@@ -1,5 +1,6 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
+import 'package:flutter/widgets.dart' show Align;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../theme.dart';
@@ -39,12 +40,17 @@ class M2InputNumber extends InputNumber {
     super.max,
     super.precision,
     this.themeData,
+    this.block = false,
     this.controls = true,
     this.error = false,
   });
 
   /// 与普通输入框共用填充/描边主题。
   final M2InputThemeData? themeData;
+
+  /// 默认宽 144，与普通按钮同高。设为 true 时占满可用宽度，采用块级按钮高度。
+  /// 宽度不足时自动收窄；显式样式和输入框密度优先。
+  final bool block;
 
   /// 是否显示两侧的独立增减按钮；隐藏不影响键盘步进。
   final bool controls;
@@ -60,7 +66,7 @@ class M2InputNumber extends InputNumber {
 class _M2InputNumberState extends InputNumberState {
   M2InputNumber get input => widget as M2InputNumber;
   InputAppearance? _appearance;
-  double _buttonWidth = 48;
+  late double _buttonWidth;
 
   @override
   Style? get style => _appearance?.field ?? super.style;
@@ -76,33 +82,43 @@ class _M2InputNumberState extends InputNumberState {
       input.controls ? padding.copyWith(left: 0, right: 0) : padding;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) => M2Theme.withDefaults(
+    context,
+    // 表单会强制子项撑满整行。只让定位层承接紧约束，输入框和点击区域按实际宽度布局。
+    (_) => Align(
+      alignment: .centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: LayoutBuilder(builder: _buildField),
+    ),
+  );
+
+  /// 两端各 36，中间预留 72。行内没有有限宽度时，块级也退回这个尺寸。
+  Widget _buildField(BuildContext context, BoxConstraints constraints) {
     final invalid = input.error || InputAppearance.hasError(context, formError);
     final local = Style(
-      width: 184,
+      width: input.block && constraints.hasBoundedWidth ? '100%' : 144,
       textAlign: .center,
     ).merge(Div.of(context).getVar<Style>(M2InputNumber)).merge(input.style);
     _appearance = InputAppearance.resolve(
       context,
       style: local,
       themeData: input.themeData,
+      compactByDefault: !input.block,
       error: invalid,
       disabled: disabled,
     );
-    if (!input.controls) return super.build(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-        _buttonWidth = InputAppearance.actionWidth(
-          _appearance!.availableWidth(constraints, Directionality.of(context)),
-          count: 2,
-          compact: _appearance!.compact,
-          reserve: scaler.scale(56),
-        );
-        return super.build(context);
-      },
-    );
-  });
+    if (input.controls) {
+      final scaler = MediaQuery.maybeTextScalerOf(context) ?? .noScaling;
+      _buttonWidth = InputAppearance.actionWidth(
+        _appearance!.availableWidth(constraints, Directionality.of(context)),
+        count: 2,
+        compact: _appearance!.compact,
+        reserve: scaler.scale(56),
+      );
+    }
+    return super.build(context);
+  }
 
   @override
   Widget buildContent(BuildContext context, Widget editable) {

@@ -244,13 +244,7 @@ class _MemberEditorState extends State<_MemberEditor> {
                 prop: 'pending',
                 // 操作栏已有留白，末项下方只留 8。错误提示仍按实际行数增加高度。
                 style: const .new(margin: .only(bottom: 8)),
-                child: M2InputNumber(
-                  min: 0,
-                  max: 99,
-                  precision: 0,
-                  stepStrictly: true,
-                  style: const Style(width: '100%'),
-                ),
+                child: M2InputNumber(block: true, min: 0, max: 99, precision: 0, stepStrictly: true),
               ),
             ],
           ),

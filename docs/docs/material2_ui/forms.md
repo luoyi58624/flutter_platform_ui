@@ -12,6 +12,8 @@
 
 `M2FormItem.prop`、`model` 和 `rules` 用同一个字段名。这里的 `M2Input` 和 `M2InputNumber` 由表单绑定，不需要再维护一套 `onChanged`。把模型放在 `State` 里，避免重建时丢失草稿。
 
+「座位数」默认宽 144，和普通按钮一样高。需要像「姓名」一样铺满一行时，用 `M2InputNumber(block: true)`。只想调整宽度，可以传 `style: const .new(width: 180)`。
+
 - **保存时**：在表单内部的 `Builder` 中取 `M2Form.of(context)`，调用 `submit()`。它会先处理仍在编辑的内容，再校验。返回 `false` 时停止保存，例如数字框中只有一个负号的情况。
 - **只检查模型时**：用 `validate()`。不要先主动失焦再读数值，编辑器可能已按精度处理了输入。
 - **按钮在表单外时**：给表单传 `GlobalKey<M2FormState>`，通过 `currentState` 调用同一个提交入口。

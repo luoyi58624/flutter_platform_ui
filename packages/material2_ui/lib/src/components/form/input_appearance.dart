@@ -15,7 +15,8 @@ class M2InputThemeData {
   /// true 使用填充底色与下划线，false 使用描边，默认 false。
   final bool? filled;
 
-  /// 紧凑时采用普通按钮高度与字号，并缩小槽位与正文留白；默认跟随块级按钮。
+  /// 紧凑时采用普通按钮高度与字号，并缩小槽位与正文留白。
+  /// 行内数字框默认紧凑，块级数字框和其他字段默认使用块级按钮高度。
   final bool? compact;
 }
 
@@ -38,11 +39,16 @@ class InputAppearance {
   }
 
   /// 密度和填充各自继承，局部只切换一项时不覆盖另一项。
-  static bool isCompact(BuildContext context, Map<Object, Object>? vars, M2InputThemeData? themeData) =>
+  static bool isCompact(
+    BuildContext context,
+    Map<Object, Object>? vars,
+    M2InputThemeData? themeData, {
+    bool fallback = false,
+  }) =>
       themeData?.compact ??
       (vars?[M2InputThemeData] as M2InputThemeData?)?.compact ??
       Div.of(context).getVar<M2InputThemeData>(M2InputThemeData)?.compact ??
-      false;
+      fallback;
 
   /// 给正文留出可编辑宽度；极窄时正文和每个操作至少平分可用空间。
   /// 传 reserve: 0 表示已排除正文的独立操作区。
@@ -81,6 +87,7 @@ class InputAppearance {
     bool error = false,
     bool disabled = false,
     bool singleLine = true,
+    bool compactByDefault = false,
     int? rows,
   }) {
     final vars = Div.of(context);
@@ -91,7 +98,7 @@ class InputAppearance {
     final ink = local?.color ?? vars.currentColor;
     final muted = ink.withValues(alpha: .38);
     // 静息和聚焦共用一条中心线；只增减线宽，不让描边在过渡中向正文移动。
-    final align = local?.border?.align ?? BorderAlign.center;
+    final align = local?.border?.align ?? .center;
     Border line(Color color, [double width = 1]) => filled
         ? .only(
             align: align,
@@ -127,7 +134,7 @@ class InputAppearance {
       cursor: SystemMouseCursors.forbidden,
     );
     final buttons = M2ButtonThemeData.of(context, local?.vars);
-    final compact = isCompact(context, local?.vars, themeData);
+    final compact = isCompact(context, local?.vars, themeData, fallback: compactByDefault);
     final height = compact ? buttons.height! : buttons.blockHeight!;
     final fontSize = compact ? buttons.fontSize! : 16.0;
     final leading = compact ? 20 / 14 : 1.5;
@@ -141,7 +148,7 @@ class InputAppearance {
               ? 8
               : 16,
         );
-    // 默认字号时保持 44 高；放大文字时给光标和固定行高的正文留出空间。
+    // 默认字号时与对应的按钮同高；放大文字时给光标和固定行高的正文留出空间。
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final lineHeight = scaler.scale(local?.fontSize ?? fontSize) * (local?.lineHeight ?? leading);
     final fixedHeight = singleLine

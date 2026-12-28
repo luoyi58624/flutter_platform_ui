@@ -52,7 +52,7 @@ void main() {
     expect(tester.widget<M2IconButton>(action('增加')).disabled, isTrue);
   });
 
-  testWidgets('默认尺寸、单位和独立按钮还原旧步进效果，到达边界只回调一次', (tester) async {
+  testWidgets('普通数字框与按钮同高，步进按钮独立命中，到达边界只回调一次', (tester) async {
     final changes = <num?>[];
     final key = GlobalKey<InputNumberState>();
     var taps = 0;
@@ -61,7 +61,9 @@ void main() {
         M2InputNumber(key: key, value: 2, min: 1, max: 3, unit: 'kg', onChanged: changes.add, onPressed: (_) => taps++),
       ),
     );
-    expect(tester.getSize(frame()), Size(184, 44));
+    expect(tester.getSize(frame()), const Size(144, 36));
+    expect(tester.getSize(action('增加')), const Size.square(36));
+    expect(tester.getSize(action('减少')), const Size.square(36));
     expect(key.currentState!.text, '2');
     await tester.tap(action('增加'));
     await tester.pumpAndSettle();
@@ -75,6 +77,98 @@ void main() {
     await tester.tap(action('减少'));
     await tester.pumpAndSettle();
     expect(changes, [3, 2]);
+  });
+
+  testWidgets('表单拉伸时数字框仍靠起始端，切换 block 不丢焦点、草稿或选区', (tester) async {
+    final key = GlobalKey<InputNumberState>();
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    Widget page({bool block = false, TextDirection direction = .ltr, Style? style}) => M2TestHost.build(
+      SizedBox(
+        width: 640,
+        child: M2FormItem(
+          label: '座位数',
+          labelPosition: .top,
+          child: M2InputNumber(key: key, focusNode: focus, value: 1, block: block, style: style),
+        ),
+      ),
+      direction: direction,
+    );
+    await tester.pumpWidget(page());
+    final full = tester.getRect(find.byType(M2FormItem));
+    final field = tester.getRect(frame());
+    expect(field.left, full.left);
+    expect(field.size, const Size(144, 36));
+    await tester.tapAt(.new(full.right - 10, field.center.dy));
+    await tester.pump();
+    expect(focus.hasFocus, isFalse);
+    final editor = key.currentState!;
+    focus.requestFocus();
+    await tester.pump();
+    editor.selectAll();
+    editor.insertText('3.');
+    await tester.pump();
+    final selection = editor.selection;
+    await tester.pumpWidget(page(block: true));
+    expect(tester.getSize(frame()), const Size(640, 44));
+    await tester.pumpWidget(page(block: true, style: const .new(width: 192)));
+    expect(tester.getSize(frame()), const Size(192, 44));
+    await tester.pumpWidget(page(direction: .rtl));
+    expect(tester.getRect(frame()).right, full.right);
+    expect(tester.getSize(frame()), field.size);
+    expect(key.currentState, same(editor));
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(editor.text, '3.');
+    expect(editor.selection, selection);
+  });
+
+  testWidgets('无界行内有有限宽度，块级可覆盖密度，隐藏步进仍尊重显式宽度', (tester) async {
+    await tester.pumpWidget(
+      M2TestHost.build(
+        const Row(
+          mainAxisSize: .min,
+          children: [
+            M2InputNumber(),
+            M2InputNumber(block: true),
+            M2InputNumber(controls: false, style: .new(width: 200)),
+          ],
+        ),
+      ),
+    );
+    expect(tester.getSize(frame().at(0)), const Size(144, 36));
+    expect(tester.getSize(frame().at(1)), const Size(144, 44));
+    expect(tester.getSize(frame().at(2)), const Size(200, 36));
+    await tester.pumpWidget(
+      M2TestHost.build(
+        const SizedBox(width: 320, child: M2InputNumber(block: true, controls: false, themeData: .new(compact: true))),
+      ),
+    );
+    expect(tester.getSize(frame()), const Size(320, 36));
+  });
+
+  testWidgets('普通和块级数字框分别跟随对应的按钮主题高度，局部宽度不改变密度', (tester) async {
+    await tester.pumpWidget(
+      M2TestHost.build(
+        const Div(
+          style: .new(width: 360, vars: {M2ButtonThemeData: M2ButtonThemeData(height: 42, blockHeight: 54)}),
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .start,
+            children: [
+              M2InputNumber(style: .new(width: '75%')),
+              M2Button(child: '确认'),
+              M2InputNumber(block: true),
+              M2Button(block: true, child: '确认'),
+            ],
+          ),
+        ),
+      ),
+    );
+    final buttons = find.byType(M2Button);
+    expect(tester.getSize(buttons.first).height, 42);
+    expect(tester.getSize(buttons.last), const Size(360, 54));
+    expect(tester.getSize(frame().first), Size(270, tester.getSize(buttons.first).height));
+    expect(tester.getSize(frame().last), tester.getSize(buttons.last));
   });
 
   testWidgets('十进制严格步进与键盘共用基础规则，按按钮后保留主焦点和输入法', (tester) async {

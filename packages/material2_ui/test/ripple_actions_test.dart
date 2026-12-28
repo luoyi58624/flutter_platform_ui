@@ -149,16 +149,20 @@ void main() {
     focus.requestFocus();
     await tester.pumpAndSettle();
     expect(tester.getSize(action('清除')).width, 48);
-    // 默认 44 高的输入框最外 2px 是焦点描边。悬停取内侧 18，波纹取热区外的 28。
+    // 避开输入框边缘变色的焦点描边。悬停取内侧 18，波纹取热区外的 28。
     await exercise(tester, action('清除'), probe: 28, hover: 18);
     expect((value.value, pressed, focus.hasPrimaryFocus), ('', 0, true));
   }, variant: desktop);
 
-  testWidgets('数字步进：增加按钮的圆形悬停和按压位于同一中心，释放后只增加一次', (tester) async {
-    final values = <num?>[];
-    await tester.pumpWidget(host(M2InputNumber(value: 2, min: 1, max: 3, onChanged: values.add)));
-    await tester.pumpAndSettle();
-    await exercise(tester, action('增加'), probe: 28, hover: 18);
-    expect(values, [3]);
-  }, variant: desktop);
+  for (final block in [false, true]) {
+    testWidgets('数字步进：圆形悬停和波纹同心，释放后只增加一次 block=$block', (tester) async {
+      final values = <num?>[];
+      await tester.pumpWidget(host(M2InputNumber(block: block, value: 2, min: 1, max: 3, onChanged: values.add)));
+      await tester.pumpAndSettle();
+      final plus = action('增加');
+      // 距顶边 4px 检查圆内和四角，避开输入框本身的悬停描边。按压仍检查热区外的波纹。
+      await exercise(tester, plus, probe: 28, hover: tester.getSize(plus).height / 2 - 4);
+      expect(values, [3]);
+    }, variant: desktop);
+  }
 }
