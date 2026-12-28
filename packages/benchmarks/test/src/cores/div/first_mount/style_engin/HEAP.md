@@ -1,5 +1,52 @@
 # 样式拆分后，空闲节点还留下什么？
 
+## 每行新建声明：先分配字段表，还是用到再分配？
+
+这里比的是 `965e3b78`（Base）与 `a4139e25`（Stream），两边都是 Div。每批 100 个节点，不在上次的复用结果上做加减，也没有用堆观测时间当性能数据。[24 个进程的样本](heap_fresh.jsonl.gz)保留了各类型的计数和字节数。
+
+| 输入 | GC 后单行堆净增 B，前 → 后 | GC 后对象数差 | GC 后字节差 | GC 前对象数差 | GC 前字节差 |
+|---|---:|---:|---:|---:|---:|
+| 宽高 · 等值 | 4277.44 → 4086.08 | −4.255 | −175.36 | −4.755 | −213.60 |
+| 宽高 + 背景 · 异值 | 3936.80 → 3775.52 | −4.785 | −161.12 | −3.51 | −114.16 |
+| 文字 · 等值 | 5915.36 → 5808.00 | −2.785 | −109.76 | −2.27 | −95.36 |
+
+- 各场景 4 对独立进程，顺序 AB、BA、BA、AB。第二列分别取中位数；其余列按每对先求 Stream − Base，再取中位数，最后除以 100。**配对差的中位数不一定等于两侧中位数之差。** GC 前净增是分配代理，GC 后是挂着节点时的留存，都是包含框架开销的 Dart 堆净变化，不是对象自身大小或 Profile 结论。
+- 每行留存的 `_Record` 数量依次从 2 → 0、3 → 0、5 → 4；`_GrowableList` 各少 1 个。新路径在 GC 前多 1 个临时 `_Closure`（48 B），GC 后未多留。`StyleSpec` 仍是每行 1 个（Debug 下 48 B），省掉的是字段表，不是整个解析对象。
+- 首次挂载检查后，用弱引用记录 100 对 `Style` / `StyleSpec`，卸载并请求 GC，存活对数为 0。再挂载、跟踪、卸载 20 批，最后请求两次 GC，24 个进程各自的 2,100 对均无存活。这只能说明被跟踪对象在这些样本中可回收。它检查的正是 `StyleSpec` 现在引用原声明后，弱缓存会不会反过来保活键。
+
+**复核方式。** 独立 Flutter Debug JIT 探针复用 [MountCase.batch](../cases.dart) 和 [VM 观察器](../observer.dart)，关闭语义，1066 × 864、DPR 1。`Directionality → DefaultTextStyle → Align → ValueListenableBuilder` 下切换 `EmptyWidget` 与 `Wrap`。先挂卸 5 批，使编译与观察器初始化不落入堆差窗口。这不是 UI 计时。以 GC 后空树为基线，在观测窗口内新建整批 Widget 和声明并 pump，先取 GC 前快照，再请求 GC 取留存，之后才为这些对象创建弱引用。每次均核对 100 次求值、100 次结果构建、100 次布局，`DivElement`、`RenderDiv`、`Style`、`StyleSpec` 各新增且留存 100 个。24 次窗口内无 GC，也没有重试。
+
+归档每行是自定义 JSON，不是 `report.dart --heap` 的输入。以 `pair`（场景）、`mode` 和 `index` 配对；`total` 和 `classes[类型]` 的顺序均为 `[GC 前对象净增, GC 前字节净增, GC 后对象净增, GC 后字节净增]`。`prior` 和 `remaining` 是两个弱引用检查点。较早[7 次探路](heap_fresh_probe.jsonl.gz)把 20 轮卸载放在测量前，6 次窗口内发生 GC；整组保留、全部不计入上表。
+
+<details>
+<summary>在本目录复算配对差（PowerShell 7）</summary>
+
+输出按原始数组排列：先是 GC 前的对象数与字节差，再是 GC 后的对象数与字节差。对象数差是整批差值按行分摊。
+
+```powershell
+$path = (Resolve-Path 'heap_fresh.jsonl.gz').ProviderPath
+$gz = [IO.Compression.GZipStream]::new([IO.File]::OpenRead($path), [IO.Compression.CompressionMode]::Decompress)
+$reader = [IO.StreamReader]::new($gz)
+try { $rows = ($reader.ReadToEnd().Trim() -split '\r?\n') | ConvertFrom-Json } finally { $reader.Dispose() }
+$rows | Group-Object pair | ForEach-Object {
+    $name = $_.Name
+    $pairs = $_.Group | Group-Object index
+    if ($pairs.Count -ne 4) { throw "缺失 $name 进程对" }
+    $median = foreach ($i in 0..3) {
+        $delta = @($pairs | ForEach-Object {
+            $a = @($_.Group | Where-Object side -eq Base)
+            $b = @($_.Group | Where-Object side -eq Stream)
+            if ($a.Count -ne 1 -or $b.Count -ne 1) { throw "配对错误" }
+            $b[0].total[$i] - $a[0].total[$i]
+        } | Sort-Object)
+        ($delta[1] + $delta[2]) / 2 / 100
+    }
+    "$name  $median"
+}
+```
+
+</details>
+
 ## 实例版 `0d76aedf`：100 个节点
 
 [逐类原始样本](heap_instance.jsonl.gz) · [测量](../first_mount_test.dart) · [进程外读堆](../observer.dart) · [复算](../report.dart)
