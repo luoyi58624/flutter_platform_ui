@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance, ValueList
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 
 import '../../../flutter_widgets.dart';
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
@@ -39,6 +40,14 @@ abstract interface class RenderBoxRefresh implements RenderBox {
 class _ScrollOffsetRelay extends ChangeNotifier {
   /// 视口在滚动偏移变化时转发。
   void notify() => notifyListeners();
+}
+
+/// 帧尾省略正文命中时保留当前系统光标。defer 会改用外层光标或默认箭头。
+final class _WheelCursorHold extends MouseTrackerAnnotation implements HitTestTarget {
+  const _WheelCursorHold() : super(cursor: .uncontrolled);
+
+  @override
+  void handleEvent(PointerEvent event, HitTestEntry entry) {}
 }
 
 /// 普通视口和虚拟视口共用滚动监听、选区与拖放逻辑。
@@ -182,10 +191,13 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
   /// 拖动时新指针只命中视口。平滑滚轮只截短帧尾命中路径，让旧行退出且不逐行进入。
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (!offset.blocksContentHits && !offset.deferWheelHover(this, position)) {
+    if (offset.blocksContentHits) {
+      if (!size.contains(position)) return false;
+    } else if (offset.deferWheelHover(this, position)) {
+      result.add(HitTestEntry(const _WheelCursorHold()));
+    } else {
       return super.hitTest(result, position: position);
     }
-    if (!size.contains(position)) return false;
     result.add(BoxHitTestEntry(this, position));
     return true;
   }

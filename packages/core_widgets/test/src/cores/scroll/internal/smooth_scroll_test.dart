@@ -1,6 +1,8 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
+import 'package:flutter/services.dart' show SystemChannels;
+import 'package:flutter/widgets.dart' show MouseRegion;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -118,6 +120,56 @@ void main() {
     expect(changes, [true]);
     await tester.pump(const .new(milliseconds: 1));
     expect(changes, [true, false]);
+  }, variant: windows);
+
+  testWidgets('平滑滚轮沿用当前系统光标，停稳或主动移鼠才切换到落点', (tester) async {
+    final controller = ScrollDriver();
+    addTearDown(controller.dispose);
+    // 直接记录平台换形命令，不能只看 Flutter 内部是否进入 uncontrolled 状态。
+    final commands = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.mouseCursor, (call) async {
+      if (call.method == 'activateSystemCursor') commands.add(call.arguments['kind'] as String);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.mouseCursor, null));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll(
+          key: const ValueKey('smooth-scroll'),
+          controller: controller,
+          scrollbar: const NoScrollbar(),
+          children: const [
+            MouseRegion(cursor: SystemMouseCursors.text, child: SizedBox(height: 360)),
+            MouseRegion(cursor: SystemMouseCursors.click, child: SizedBox(height: 800)),
+          ],
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.byType(Scroll)));
+    await tester.pump();
+    expect(commands, ['text']);
+
+    for (final ms in [0, 300]) {
+      await _wheel(tester, 120, ms: ms);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 200));
+      await tester.pump(const .new(milliseconds: 100));
+      expect(commands, ['text'], reason: '没有新光标候选不代表应回退到箭头');
+    }
+    await tester.pump(const .new(milliseconds: 50));
+    expect(commands, ['text', 'click']);
+
+    await _wheel(tester, -240, ms: 800);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 160));
+    expect(commands, ['text', 'click']);
+    await mouse.moveBy(const .new(1, 0));
+    expect(commands, ['text', 'click', 'text']);
+    await tester.pump(const .new(milliseconds: 250));
   }, variant: windows);
 
   testWidgets('静止鼠标下续滚不点亮中途行，停止或跳转后只恢复真实落点', (tester) async {

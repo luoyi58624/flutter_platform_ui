@@ -150,13 +150,20 @@ void main() {
     var enters = 0, exits = 0, downs = 0;
     final (x, y) = await mount(
       tester,
-      body: .new(onPointerEnter: (_) => enters++, onPointerExit: (_) => exits++, onPointerDown: (_) => downs++),
+      body: .new(
+        cursor: SystemMouseCursors.text,
+        onPointerEnter: (_) => enters++,
+        onPointerExit: (_) => exits++,
+        onPointerDown: (_) => downs++,
+      ),
     );
     final point = tester.getCenter(view);
-    final mouse = await tester.createGesture(kind: .mouse);
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    final tracker = tester.binding.mouseTracker;
     await mouse.addPointer(location: point);
     await tester.pump();
     expect(enters, 1);
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
     Future<void> wheel(Offset position) => tester.sendEventToBinding(
       PointerScrollEvent(kind: .mouse, position: position, scrollDelta: const .new(120, 0)),
     );
@@ -164,6 +171,7 @@ void main() {
     await tester.pump();
     await tester.pump(const .new(milliseconds: 64));
     expect((enters, exits), (1, 1));
+    expect(tracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
     expect(x.offset, inExclusiveRange(0, 120));
     expect(y.offset, 0);
 
@@ -171,6 +179,7 @@ void main() {
     await mouse.moveTo(moved);
     await tester.pump(const .new(milliseconds: 16));
     expect((enters, exits), (2, 1));
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
     await wheel(moved);
     await tester.pump(const .new(milliseconds: 16));
     expect((enters, exits), (2, 2));
