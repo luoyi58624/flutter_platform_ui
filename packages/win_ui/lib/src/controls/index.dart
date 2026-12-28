@@ -4,7 +4,7 @@ library;
 export 'action_button.dart' show WinToggleButton, WinDropDownButton, WinSplitButton, WinToggleSplitButton;
 export 'breadcrumb.dart' show WinBreadcrumb, WinBreadcrumbItem;
 export 'button.dart' show WinButton;
-export 'calendar.dart' show WinCalendar;
+export 'calendar.dart' show WinCalendar, WinRangeCalendar, WinDateRange;
 export 'color_palette.dart' show WinColorPalette;
 export 'color_picker.dart' show WinColorPicker;
 export 'color_spectrum.dart' show WinColorSpectrum, WinSpectrumShape;

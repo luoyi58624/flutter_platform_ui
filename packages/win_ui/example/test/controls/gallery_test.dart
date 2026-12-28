@@ -538,6 +538,19 @@ void main() {
     expect(t.widget<WinInput>(d.key('demo-draft').last).modelValue!.value, '示例中的文档');
   });
 
+  testWidgets('日期范围支持跨月快捷选择，单击后可用 Shift 向前扩展', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'interval');
+    await d.settle();
+    await d.click(d.key('period-31'));
+    expect(DeskLabels.text('2027 年 1 月 14 日'), findsOne);
+    await d.click(d.key('2027年1月12日'));
+    await d.press(.arrowUp, shift: true);
+    expect(DeskLabels.text('8 天（含首尾）'), findsOne);
+    expect(DeskLabels.text('2027 年 1 月 5 日'), findsOne);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

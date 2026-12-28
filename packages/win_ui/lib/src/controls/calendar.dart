@@ -1,10 +1,14 @@
+import 'package:core_widgets/cores.dart' show Div, PointerEventDetails;
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'command.dart';
 import 'skin.dart';
 import 'symbol.dart';
+
+part 'range_calendar.dart';
 
 /// Windows 月历。视图月份与选中日期独立，翻页不会误提交日期。
 /// [firstWeekday] 使用 [DateTime.monday] 至 [DateTime.sunday]。[min] 和 [max] 包含端点，
@@ -47,6 +51,8 @@ class _CalendarState extends State<WinCalendar> {
   late DateTime _cursor = _limit(widget.value);
   Record? _pageKey;
   late List<_DayCell> _days;
+  WinDateRange? get _selection => null;
+  Widget _grid(Widget days) => days;
   DateTime get _month => DateTime(_cursor.year, _cursor.month);
   int get _decade => _cursor.year - _cursor.year % 10;
   static int _id(DateTime d) => (d.year * 13 + d.month) * 32 + d.day;
@@ -155,7 +161,13 @@ class _CalendarState extends State<WinCalendar> {
       }
     } else if (key == LogicalKeyboardKey.pageUp || key == LogicalKeyboardKey.pageDown) {
       final delta = key == LogicalKeyboardKey.pageUp ? -1 : 1;
-      if (_canMove(delta)) _show(_page(delta));
+      if (_canMove(delta)) {
+        if (_level == .day && _selection != null && HardwareKeyboard.instance.isShiftPressed) {
+          _choose(_page(delta));
+        } else {
+          _show(_page(delta));
+        }
+      }
     } else if (key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.end) {
       final start = key == LogicalKeyboardKey.home;
       final next = switch (_level) {
@@ -196,7 +208,14 @@ class _CalendarState extends State<WinCalendar> {
     final first = widget.min == null ? null : _id(widget.min!);
     final last = widget.max == null ? null : _id(widget.max!);
     final todayId = _id(today);
-    final selectedId = _id(widget.value);
+    final range = _selection;
+    final from = _id(range?.start ?? widget.value);
+    final to = range == null ? from : _id(range.end);
+    final middle = range == null
+        ? tint
+        : skin.contrast
+        ? skin.ink
+        : Color.alphaBlend(tint.withValues(alpha: skin.dark ? .32 : .2), skin.paper);
     final focusedId = focus.hasFocus ? _id(_cursor) : null;
     Widget day(int i) {
       final cell = _days[i];
@@ -205,41 +224,53 @@ class _CalendarState extends State<WinCalendar> {
       final current = date.month == month.month;
       final enabled = (first == null || id >= first) && (last == null || id <= last);
       final now = id == todayId;
-      final selected = id == selectedId;
+      final selected = id >= from && id <= to && (enabled || range == null);
+      final endpoint = selected && range != null && (id == from || id == to);
       final focused = id == focusedId;
       final marked = widget.hasEvent?.call(date) ?? false;
-      final state = (enabled, now, selected, focused, marked);
+      final state = (enabled, now, selected, focused, marked, endpoint, range != null && selected ? middle : null);
       if (cell.state == state) return cell.tile;
       cell.state = state;
       final compact = height < 34;
-      final face = now
+      final solid = endpoint || (now && range == null);
+      final channel = range != null && selected
+          ? (endpoint ? tint : middle)
+          : solid
+          ? tint
+          : const Color(0x00000000);
+      final face = solid
           ? Color(tint.computeLuminance() > .38 ? 0xff111111 : 0xffffffff)
+          : range != null && selected
+          ? (skin.contrast ? skin.paper : ink)
           : current
           ? ink
           : ink.withValues(alpha: .43);
       final label = cell.label;
       return cell.tile = Expanded(
         child: Padding(
-          padding: const EdgeInsets.all(1.5),
+          padding: range == null ? const .all(1.5) : .zero,
           child: WinCommandButton(
             key: ValueKey(label),
             semanticLabel: label,
             selected: selected,
-            height: height - 3,
-            style: Style(
+            height: range == null ? height - 3 : height,
+            style: .new(
+              options: range == null ? null : const .new(pixelSnap: true, isAntiAlias: false, physicalPixels: true),
               width: '100%',
-              padding: EdgeInsets.zero,
-              bgColor: now ? tint : const Color(0x00000000),
-              onHover: Style(bgColor: now ? tint : fill),
+              padding: .zero,
+              bgColor: channel,
+              onHover: .new(bgColor: solid || range != null && selected ? channel : fill),
             ),
             onPressed: enabled ? () => _choose(date) : null,
             child: SizedBox.expand(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: selected
-                      ? Border.all(color: now ? face : tint, width: 2)
+                  border: range != null && now
+                      ? .all(color: solid ? face : tint, width: 2)
+                      : selected && range == null
+                      ? .all(color: now ? face : tint, width: 2)
                       : focused
-                      ? Border.all(color: ink)
+                      ? .all(color: ink)
                       : null,
                 ),
                 child: Stack(
@@ -258,7 +289,10 @@ class _CalendarState extends State<WinCalendar> {
                         child: Container(
                           width: compact ? 3 : 4,
                           height: compact ? 3 : 4,
-                          decoration: BoxDecoration(color: now ? face : tint, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                            color: solid || range != null && selected ? face : tint,
+                            shape: .circle,
+                          ),
                         ),
                       ),
                   ],
@@ -392,11 +426,18 @@ class _CalendarState extends State<WinCalendar> {
                       ],
                     ),
                   ),
-                  for (var r = 0; r < 6; r++)
-                    SizedBox(
-                      height: height,
-                      child: Row(children: [for (var c = 0; c < 7; c++) day(r * 7 + c)]),
+                  _grid(
+                    Column(
+                      mainAxisSize: .min,
+                      children: [
+                        for (var r = 0; r < 6; r++)
+                          SizedBox(
+                            height: height,
+                            child: Row(children: [for (var c = 0; c < 7; c++) day(r * 7 + c)]),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ],
             ),

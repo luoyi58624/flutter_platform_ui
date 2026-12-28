@@ -5,6 +5,7 @@ import 'art.dart';
 import 'charts.dart';
 import 'choices.dart';
 import 'data.dart';
+import 'dates.dart';
 import 'dialogs.dart';
 import 'documents.dart';
 import 'fields.dart';
@@ -359,6 +360,15 @@ class const ControlSample(
       ['WinFileDialog', 'WinFileDialogMode'],
       FileSample(),
       size: .new(610, 462),
+    ),
+    .new(
+      'interval',
+      '日期范围',
+      .calendar,
+      '跨月拖选、反向框选与键盘扩展',
+      ['WinRangeCalendar', 'WinDateRange'],
+      IntervalSample(),
+      size: .new(596, 452),
     ),
   ];
 }
