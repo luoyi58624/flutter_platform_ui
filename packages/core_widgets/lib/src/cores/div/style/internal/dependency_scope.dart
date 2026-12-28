@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
-import '../../render/div.dart' show RenderDiv, RenderDivStateAccess;
+import '../../element/element.dart' show DivElement, DivInheritance;
 
 /// build 依赖源在读者离树时释放对应登记。
 @internal
@@ -13,20 +13,29 @@ abstract interface class BuildDependencySource {
 /// 借框架生命周期清理样式订阅，不参与文本排版或渲染。
 @internal
 class StyleDependencyScope extends InheritedTheme {
-  const StyleDependencyScope({super.key, required this.host, required super.child});
+  const StyleDependencyScope({super.key, required this.host, required super.child, this.captured = false});
 
   /// 当前子树所属的视图状态宿主。
-  final RenderDiv host;
+  final DivElement host;
 
-  /// 借继承表找到最近宿主，不登记状态依赖。
-  static RenderDiv? maybeHostOf(BuildContext context) =>
-      (context.getElementForInheritedWidgetOfExactType<StyleDependencyScope>()?.widget as StyleDependencyScope?)?.host;
+  /// 只有捕获后重放的作用域可能在不移动子树的情况下换宿主。
+  final bool captured;
+
+  /// 普通节点通过显式父子边收取帧；捕获作用域另行跟踪宿主身份，不重复订阅样式字段。
+  static DivElement? maybeHostOf(BuildContext context, {bool inherit = false}) {
+    final scope = context.getElementForInheritedWidgetOfExactType<StyleDependencyScope>();
+    if (scope == null) return null;
+    final data = scope.widget as StyleDependencyScope;
+    if (inherit && data.captured) context.dependOnInheritedElement(scope);
+    return data.host.mounted ? data.host : null;
+  }
 
   /// 同一次读取复用找到的作用域登记退订关系，不跨读取或换父缓存。
   static Object? readVariable(BuildContext context, Object key) {
     final scope = context.getElementForInheritedWidgetOfExactType<StyleDependencyScope>();
     if (scope == null) return null;
     final host = (scope.widget as StyleDependencyScope).host;
+    if (!host.mounted) return null;
     return host.readVariableForBuild(context as Element, key, scope);
   }
 
@@ -37,7 +46,7 @@ class StyleDependencyScope extends InheritedTheme {
   }
 
   @override
-  Widget wrap(BuildContext context, Widget child) => StyleDependencyScope(host: host, child: child);
+  Widget wrap(BuildContext context, Widget child) => StyleDependencyScope(host: host, captured: true, child: child);
 
   @override
   InheritedElement createElement() => _DependencyElement(this);
@@ -52,7 +61,7 @@ class _DependencyElement extends InheritedElement {
   @override
   void updateDependencies(Element dependent, Object? aspect) {
     if (aspect is! BuildDependencySource) {
-      // 状态读取沿用空 aspect，同时保留该读者已经登记的变量源。
+      // 身份订阅不占用来源槽，也不覆盖同一读者的状态或变量依赖。
       if (getDependencies(dependent) == null) super.updateDependencies(dependent, aspect);
       return;
     }
@@ -68,10 +77,23 @@ class _DependencyElement extends InheritedElement {
   }
 
   @override
+  void notifyDependent(StyleDependencyScope oldWidget, Element dependent) {
+    // 同一 Element 原位接收另一份捕获主题时，不会先调用 removeDependent。
+    if (!identical(oldWidget.host, (widget as StyleDependencyScope).host)) {
+      _unsubscribe(dependent);
+      setDependencies(dependent, null);
+    }
+    super.notifyDependent(oldWidget, dependent);
+  }
+
+  @override
   void removeDependent(Element dependent) {
-    final sources = getDependencies(dependent);
+    _unsubscribe(dependent);
     super.removeDependent(dependent);
-    (widget as StyleDependencyScope).host.removeStateBuildDependent(dependent);
+  }
+
+  void _unsubscribe(Element dependent) {
+    final sources = getDependencies(dependent);
     if (sources is BuildDependencySource) {
       sources.removeBuildDependent(dependent);
     } else if (sources is Set<BuildDependencySource>) {

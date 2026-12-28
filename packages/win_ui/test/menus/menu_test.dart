@@ -1,6 +1,6 @@
 import 'dart:ui' show SemanticsRole, ImageByteFormat;
 
-import 'package:core_widgets/cores.dart' as core show Div, Icon, Menu, RenderDiv, Text;
+import 'package:core_widgets/cores.dart' as core show Div, DivElement, Icon, Menu, Text;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -594,7 +594,7 @@ void main() {
     ],
   );
   bool focused(WidgetTester t, String title) =>
-      t.renderObject<core.RenderDiv>(_row(title)).eventFocusNode?.hasPrimaryFocus ?? false;
+      t.element<core.DivElement>(_row(title)).focused;
 
   testWidgets('Alt 助记键从三级右键面板接管，不遗留旧命令，退出后返回原编辑器', (t) async {
     final editor = FocusNode();

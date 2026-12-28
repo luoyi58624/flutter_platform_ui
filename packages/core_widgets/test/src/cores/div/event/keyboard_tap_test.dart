@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -534,7 +535,7 @@ void main() {
   testWidgets('键盘 TapDown 内同步禁用时，取消只交给已经收到按下的节点', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    late RenderDiv render;
+    late DivElement element;
     final calls = <String>[];
     await host(
       tester,
@@ -547,14 +548,14 @@ void main() {
             config: activation,
             onTapDown: (_) {
               calls.add('down');
-              render.disabled = true;
+              element.setDisabledForTest(true);
             },
             onTapCancel: (_) => calls.add('cancel'),
           ),
         ),
       ),
     );
-    render = tester.renderObject<RenderDiv>(find.byKey(key));
+    element = tester.element<DivElement>(find.byKey(key));
     await focus(tester, node);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(calls, ['down', 'cancel']);
@@ -653,7 +654,7 @@ void main() {
   testWidgets('TapUp 同步禁用不会为已释放的键盘会话再发送取消，也不继续激活', (tester) async {
     final node = FocusNode();
     addTearDown(node.dispose);
-    late RenderDiv render;
+    late DivElement element;
     final phases = <String>[];
     var keyUps = 0;
     await host(
@@ -668,14 +669,14 @@ void main() {
           onTapDown: (_) => phases.add('tapDown'),
           onTapUp: (event) {
             phases.add('tapUp');
-            render.disabled = true;
+            element.setDisabledForTest(true);
           },
           onTapCancel: (_) => phases.add('tapCancel'),
           onKeyUp: (_) => keyUps++,
         ),
       ),
     );
-    render = tester.renderObject<RenderDiv>(find.byKey(key));
+    element = tester.element<DivElement>(find.byKey(key));
     await focus(tester, node);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.space);

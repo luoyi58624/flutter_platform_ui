@@ -3,6 +3,7 @@
 library;
 
 export 'package:core_widgets/src/foundation/benchmark_probe.dart' show BenchmarkProbe;
+export 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess;
 export 'package:core_widgets/src/cores/div/style/engin/bit_mask.dart' show FieldMask;
 export 'package:core_widgets/src/styles/style/style.dart' show DivState;
 export 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine, TextStyleAdapter;

@@ -53,14 +53,6 @@ class _BoxItemDiv extends Div {
   final Style? selectedStyle;
   @override
   Style? get style => controller.isSelected(value) ? (normalStyle ?? const Style()).merge(selectedStyle) : normalStyle;
-
-  @override
-  RenderDiv createRenderObject(BuildContext context) {
-    final render = super.createRenderObject(context);
-    // 框选只更新命中的对象项；沿用其 Element 样式求值，保持 builder 依赖和布局收敛。
-    context.findAncestorRenderObjectOfType<_BoxItemRender>()!.resolveStyle = () => style;
-    return render;
-  }
 }
 
 class const _BoxItemWidget({required final _BoxSelectionState owner, required final Object value, required super.child})
@@ -75,7 +67,6 @@ class _BoxItemRender extends RenderProxyBox {
   _BoxItemRender(this.regionOwner, this.value);
   _BoxSelectionState regionOwner;
   Object value;
-  Style? Function()? resolveStyle;
   bool? _selected;
   @override
   bool get isRepaintBoundary => true;
@@ -83,7 +74,8 @@ class _BoxItemRender extends RenderProxyBox {
     final selected = regionOwner._controller.isSelected(value);
     if (_selected == selected) return;
     _selected = selected;
-    if (child case final RenderDiv renderDiv) renderDiv.style = resolveStyle?.call();
+    // 使用当前 Element 的声明，避免闭包继续持有第一次挂载时的配置。
+    DivElement.from(child)?.refreshDeclaration();
   }
 
   void rebind(_BoxSelectionState next, Object nextValue) {

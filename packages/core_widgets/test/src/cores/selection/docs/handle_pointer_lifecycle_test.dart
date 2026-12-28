@@ -76,7 +76,7 @@ Future<TestGesture> _grabEndHandle(WidgetTester tester, RenderSelectionView rend
 
 bool _hitsHandle(WidgetTester tester, Finder visual) {
   var surface = tester.renderObject(visual);
-  while (surface is! RenderDiv || surface.event?.onDragStart == null) {
+  while (surface is! RenderDiv || EventEngin.of(surface)?.event?.onDragStart == null) {
     surface = surface.parent!;
   }
   return tester.hitTestOnBinding(tester.getCenter(visual)).path.any((entry) => identical(entry.target, surface));

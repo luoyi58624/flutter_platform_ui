@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivTestAccess;
+import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess;
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,14 +82,14 @@ void main() {
     await tester.pumpWidget(_host(changed));
     await tester.pump(Duration(milliseconds: 40));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
-    expect(render.hasActiveAnimationsForTest, isTrue);
+    expect(DivElement.from(render)!.hasActiveAnimationsForTest, isTrue);
     await tester.pumpWidget(_host(changed, enabled: false));
     await tester.pump(Duration(seconds: 1));
     expect(tester.binding.transientCallbackCount, 0);
     await tester.pumpWidget(_host(changed));
     await tester.pump();
     expect(render.committedResolvedStyle.box.opacity, closeTo(0.2, 1e-9));
-    expect(render.hasActiveAnimationsForTest, isFalse);
+    expect(DivElement.from(render)!.hasActiveAnimationsForTest, isFalse);
     expect(tester.binding.transientCallbackCount, 0);
   });
 

@@ -37,10 +37,10 @@ abstract class _MenuInteraction {
   // 只给可展开的行绑定稳定的键。品牌可在 Div 外包裹任意布局或绘制节点。
   final _anchors = <int, _MenuAnchor>{};
 
-  /// 悬停计时器和语义点击都可能晚于行卸载，应在激活时再取实际行的渲染对象。
-  RenderDiv? _anchor(int index) {
-    final render = _anchors[index]?.key.currentContext?.findRenderObject();
-    return render is RenderDiv && render.attached ? render : null;
+  /// 悬停计时器和语义点击都可能晚于行卸载，应在激活时再取实际行的节点。
+  DivElement? _anchor(int index) {
+    final item = _anchors[index]?.key.currentContext;
+    return item is DivElement && item.renderObject.attached ? item : null;
   }
 
   /// 品牌默认、面板共享和实例三层依次合并；不让装饰器重新定义盒模型。

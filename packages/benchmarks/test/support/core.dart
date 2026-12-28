@@ -5,4 +5,4 @@ export '../../../core_widgets/test/src/cores/div/support/el_test_app.dart' show 
 export '../../../core_widgets/test/src/cores/div/support/text_work.dart' show ObservedTextEngine, TextWork;
 export '../../../core_widgets/test/support/layout.dart' show MountedSliver, TestBox, TestFrame;
 export '../../../core_widgets/test/testing.dart'
-    show BenchmarkProbe, EmptyWidget, RenderSelectionView, TextEngine, selectionParticipantOf;
+    show BenchmarkProbe, DivElementTestAccess, EmptyWidget, RenderSelectionView, TextEngine, selectionParticipantOf;

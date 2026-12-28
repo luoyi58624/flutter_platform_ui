@@ -112,7 +112,7 @@ class const ListTile({
     for (final hit in hits.path) {
       final target = hit.target;
       final props =
-          DivRenderObserver.from(target)?.semantics ??
+          (target is RenderDiv ? target.semantics?.properties : null) ??
           (target is RenderSemanticsAnnotations ? target.properties : null);
       // 外部装饰或滑选可能在行外再包一层，命中路径到本行的语义节点为止。
       if (identical(props, row.properties)) break;

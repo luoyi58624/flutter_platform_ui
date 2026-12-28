@@ -6,9 +6,7 @@ import 'dart:ui' show Codec;
 
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/internal/inheritance/inheritable_node.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
-import 'package:core_widgets/src/cores/div/style/engin/bit_mask.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show BoxShadow, LinearGradient;
@@ -86,60 +84,6 @@ class _FakeImageProvider extends ImageProvider<_FakeImageProvider> {
   }
 }
 
-/// T9：damage_router 直接单测 —— 三个不变量：
-/// 1. layout 字段→ markNeedsLayout（含或不含 paint，都不再叠加 markPaint）
-/// 2. paint-only 字段→ markNeedsPaint
-/// 3. inherit 字段 → 逐级投递实际变化
-class _MarkRecordingBox extends RenderBox {
-  int layoutCalls = 0;
-  int paintCalls = 0;
-
-  @override
-  void markNeedsLayout() {
-    layoutCalls++;
-  }
-
-  @override
-  void markNeedsPaint() {
-    paintCalls++;
-  }
-
-  @override
-  void performLayout() {
-    size = constraints.smallest;
-  }
-}
-
-class _InheritStub implements InheritableNode {
-  _InheritStub({this.children = const [], this.themeMaskToBlock = FieldMask.empty});
-
-  @override
-  ResolvedStyle? get committedResolvedStyle => null;
-
-  final FieldMask themeMaskToBlock;
-
-  final List<_InheritStub> children;
-
-  final List<Set<TransitionField>> reresolveCalls = <Set<TransitionField>>[];
-  final List<FieldMask> themeAnimationMaskCalls = <FieldMask>[];
-
-  @override
-  void visitInheritableChildren(void Function(InheritableNode child) visitor) {
-    for (final c in children) {
-      visitor(c);
-    }
-  }
-
-  @override
-  InheritedDelta? reresolveFromInheritance(InheritedDelta change) {
-    reresolveCalls.add(change.fields.fields.toSet());
-    themeAnimationMaskCalls.add(change.theme);
-    final fields = FieldMask.andNot(change.fields, themeMaskToBlock);
-    if (fields.isEmpty && !change.vars) return null;
-    return (source: this, fields: fields, theme: .and(change.theme, fields), vars: change.vars);
-  }
-}
-
 Widget _hitOverflowBoundsApp(Widget child) {
   return ElTestApp(
     home: TestFrame(alignment: .topLeft, child: child),
@@ -172,16 +116,12 @@ class _RenderHost extends RenderProxyBox {
   }
 }
 
-Widget _tree(RenderDiv Function() create, {Style? ancestorStyle}) {
+Widget _tree(RenderDiv Function() create) {
   return Directionality(
     textDirection: TextDirection.ltr,
     child: TestFrame(
-      child: Div(
-        style: ancestorStyle,
-        // LeafRenderObjectWidget 同类型复用 element 时不会重跑 createRenderObject，
-        // create 闭包会被静默忽略——每次 pump 强制重挂，保证拿到本轮构造的 render
-        child: _HostWidget(key: UniqueKey(), create: create),
-      ),
+      // 每次挂载新宿主，手工盒子所在的树中没有 Div。
+      child: _HostWidget(key: UniqueKey(), create: create),
     ),
   );
 }
@@ -206,7 +146,7 @@ void main() {
     }
 
     Future<void> hover(WidgetTester tester, Key key) async {
-      renderDivOf(tester, key).setHover(true);
+      tester.element<DivElement>(find.byKey(key)).setHover(true);
       await tester.pump();
     }
 
@@ -379,7 +319,7 @@ void main() {
         );
 
         final render = renderDivOf(tester, key);
-        render.setHover(true);
+        DivElement.from(render)!.setHover(true);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 1));
         await tester.pump(const Duration(milliseconds: 124));
@@ -410,7 +350,7 @@ void main() {
         );
 
         final render = renderDivOf(tester, key);
-        render.setHover(true);
+        DivElement.from(render)!.setHover(true);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 1));
         await tester.pump(const Duration(milliseconds: 16));
@@ -739,7 +679,7 @@ void main() {
         final r = render(tester);
         final painterA = (r.paintControllerForTest?.bgImagePainter);
 
-        r.setHover(true);
+        DivElement.from(r)!.setHover(true);
         await tester.pump();
 
         final painterB = (r.paintControllerForTest?.bgImagePainter);
@@ -1313,7 +1253,7 @@ void main() {
         expect(render.paintControllerForTest?.borderDashCacheForTest, isNotNull);
 
         BenchmarkProbe.reset();
-        render.setHover(true);
+        DivElement.from(render)!.setHover(true);
         await tester.pump();
         for (var i = 0; i < 5; i++) {
           await tester.pump(const Duration(milliseconds: 16));
@@ -1573,7 +1513,7 @@ void main() {
         final siblingOffsetBefore = tester.getTopLeft(find.byKey(sibling));
 
         BenchmarkProbe.reset();
-        rv.setTap(true);
+        DivElement.from(rv)!.setPressed(true);
         await tester.pump();
 
         // 变体确实生效（先证明不是"没触发"）
@@ -1938,178 +1878,6 @@ void main() {
     });
   });
 
-  group('失效路由', () {
-    group('damage 通道路由', () {
-      test('layout 字段（width）：markNeedsLayout 1 次，paint 0 次', () {
-        final host = _MarkRecordingBox();
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.width}),
-          inheritableHost: _InheritStub(),
-        );
-        expect(host.layoutCalls, 1);
-        expect(host.paintCalls, 0);
-      });
-
-      test('paint-only 字段（bgColor）：markNeedsPaint 1 次，layout 0 次', () {
-        final host = _MarkRecordingBox();
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.bgColor}),
-          inheritableHost: _InheritStub(),
-        );
-        expect(host.paintCalls, 1);
-        expect(host.layoutCalls, 0);
-      });
-
-      test('layout + paint 同时（如 border、overflow）：两个通道都各 mark 一次', () {
-        final host = _MarkRecordingBox();
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.textOverflow}), // overflow = layout + paint
-          inheritableHost: _InheritStub(),
-        );
-        // DamageRouter 现在使用独立 if：layout 和 paint 分别 mark；Flutter 自己合并。
-        // 这样 layout 字段同时携带 paint-only 通道时也不会漏 mark。
-        expect(host.layoutCalls, 1);
-        expect(host.paintCalls, 1);
-      });
-
-      test('cursor（inherit-only，无 layout / paint）：两者都 0', () {
-        final host = _MarkRecordingBox();
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.cursor}),
-          inheritableHost: _InheritStub(),
-        );
-        expect(host.layoutCalls, 0);
-        expect(host.paintCalls, 0, reason: 'cursor 只走 inherit 不动 RenderObject');
-      });
-
-      test('多个字段混合（width + bgColor）：两通道各 mark 一次', () {
-        final host = _MarkRecordingBox();
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.width, TransitionField.bgColor}),
-          inheritableHost: _InheritStub(),
-        );
-        // 独立 if：width 触发 layout，bgColor 触发 paint —— 不互斥，让 Flutter 合并。
-        expect(host.layoutCalls, 1);
-        expect(host.paintCalls, 1);
-      });
-
-      test('空 changedFields：什么都不做', () {
-        final host = _MarkRecordingBox();
-        DamageRouter.route(host: host, changedMask: FieldSpecs.maskOf({}), inheritableHost: _InheritStub());
-        expect(host.layoutCalls, 0);
-        expect(host.paintCalls, 0);
-      });
-    });
-
-    group('继承传播', () {
-      test('inherit 字段（color）：propagate 触发 child.reresolveFromInheritance', () {
-        final host = _MarkRecordingBox();
-        final child = _InheritStub();
-        final parent = _InheritStub(children: [child]);
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.color}),
-          inheritableHost: parent,
-        );
-        // child 应被 reresolveFromInheritance 调用 1 次，含 color
-        expect(child.reresolveCalls, hasLength(1));
-        expect(child.reresolveCalls[0], contains(TransitionField.color));
-      });
-
-      test('非 inherit 字段（width）：propagate 不被触发', () {
-        final host = _MarkRecordingBox();
-        final child = _InheritStub();
-        final parent = _InheritStub(children: [child]);
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.width}),
-          inheritableHost: parent,
-        );
-        expect(child.reresolveCalls, isEmpty, reason: 'width 非 inherit 字段，不应触发 propagate');
-      });
-
-      test('只 inherit 字段 + paint-only damage：propagate + markNeedsPaint', () {
-        // color = inherit + paint
-        final host = _MarkRecordingBox();
-        final child = _InheritStub();
-        final parent = _InheritStub(children: [child]);
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.color}),
-          inheritableHost: parent,
-        );
-        expect(host.paintCalls, 1);
-        expect(host.layoutCalls, 0);
-        expect(child.reresolveCalls, hasLength(1));
-      });
-
-      test('theme mask 只携带 inherit 变化位，并原样传到整条继承链', () {
-        final host = _MarkRecordingBox();
-        final grandchild = _InheritStub();
-        final child = _InheritStub(children: [grandchild]);
-        final parent = _InheritStub(children: [child]);
-        final colorBit = FieldMask.bit(TransitionField.color.index);
-        final widthBit = FieldMask.bit(TransitionField.width.index);
-
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.color, TransitionField.width}),
-          inheritableHost: parent,
-          themeAnimationMask: FieldMask.or(colorBit, widthBit),
-        );
-
-        expect(child.themeAnimationMaskCalls, [colorBit]);
-        expect(grandchild.themeAnimationMaskCalls, [colorBit]);
-      });
-
-      test('active 变体仍更新本节点 parent，但截断的 theme 字段不再送到孙节点', () {
-        final host = _MarkRecordingBox();
-        final grandchild = _InheritStub();
-        final colorBit = FieldMask.bit(TransitionField.color.index);
-        final child = _InheritStub(children: [grandchild], themeMaskToBlock: colorBit);
-        final parent = _InheritStub(children: [child]);
-
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.color}),
-          inheritableHost: parent,
-          themeAnimationMask: colorBit,
-        );
-
-        expect(child.reresolveCalls.single, {TransitionField.color});
-        expect(child.themeAnimationMaskCalls, [colorBit]);
-        expect(grandchild.reresolveCalls, isEmpty);
-        expect(grandchild.themeAnimationMaskCalls, isEmpty);
-      });
-
-      test('active 变体按字段部分截断，同批未占用 theme 字段继续传播', () {
-        final host = _MarkRecordingBox();
-        final grandchild = _InheritStub();
-        final colorBit = FieldMask.bit(TransitionField.color.index);
-        final cursorBit = FieldMask.bit(TransitionField.cursor.index);
-        final child = _InheritStub(children: [grandchild], themeMaskToBlock: colorBit);
-        final parent = _InheritStub(children: [child]);
-
-        DamageRouter.route(
-          host: host,
-          changedMask: FieldSpecs.maskOf({TransitionField.color, TransitionField.cursor}),
-          inheritableHost: parent,
-          themeAnimationMask: FieldMask.or(colorBit, cursorBit),
-        );
-
-        expect(child.reresolveCalls.single, {TransitionField.color, TransitionField.cursor});
-        expect(child.themeAnimationMaskCalls, [FieldMask.or(colorBit, cursorBit)]);
-        expect(grandchild.reresolveCalls.single, {TransitionField.cursor});
-        expect(grandchild.themeAnimationMaskCalls, [cursorBit]);
-      });
-    });
-  });
-
   group('溢出命中边界', () {
     testWidgets('transform 子溢出父盒：溢出区可点、父自身区域外父不吞命中', (tester) async {
       var childTaps = 0;
@@ -2353,13 +2121,13 @@ void main() {
       await tester.pump();
 
       final render = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('animated')));
-      // 预热 bounds 缓存：动画前全树聚合一遍。没有 DamageRouter 的 paint-only
+      // 预热 bounds 缓存：动画前全树聚合一遍。没有纯绘制字段触发的
       // 失效钩子时，动画期不 relayout、缓存恒陈旧 → 后续溢出 tap 必 miss；
       // 本预热保证测试锁的是 dirty 传播而非首次懒计算。
       for (final r in tester.allRenderObjects.whereType<RenderDiv>()) {
         r.hitBoundsPre;
       }
-      render.setHover(true);
+      DivElement.from(render)!.setHover(true);
       await tester.pump();
       // 动画中途（150/300ms）：取子当前视觉中心。节点自身 transform 由节点内部
       // 应用（localToGlobal 不含），先经 hitBoundsTransform 映射再走祖先链；
@@ -2418,9 +2186,14 @@ void main() {
   });
 
   group('Render 宿主', () {
-    testWidgets('文本载荷经默认构造直喂，裸挂载即渲染', (tester) async {
+    ResolvedStyle resolve(Style declaration, {Brightness brightness = .light}) =>
+        StyleEngin.resolveWith(declaration, brightness: brightness, breakpointWidth: 800);
+
+    const small = Style(fontSize: 10, lineHeight: 1);
+
+    testWidgets('首帧与文本一起交给手工盒，裸挂载即渲染', (tester) async {
       await tester.pumpWidget(
-        _tree(() => RenderDiv(child: 'Hello', style: const Style(fontSize: 20, lineHeight: 1.0))),
+        _tree(() => RenderDiv.resolved(resolve(const .new(fontSize: 20, lineHeight: 1)), child: 'Hello')),
       );
 
       final label = _label(tester);
@@ -2430,18 +2203,21 @@ void main() {
       expect(label.size.width, greaterThan(0));
     });
 
-    testWidgets('直接持有的节点在挂载前由宿主写入暗色，首次级联命中 dark', (tester) async {
+    testWidgets('宿主在构造前指定明暗环境，首帧命中 dark', (tester) async {
       const lightBg = Color(0xFF111111);
       const darkBg = Color(0xFFEEEEEE);
       await tester.pumpWidget(
         _tree(
-          () => RenderDiv(
-            child: 'D',
-            style: const Style(
-              bgColor: lightBg,
-              onDark: Style(bgColor: darkBg),
+          () => RenderDiv.resolved(
+            resolve(
+              const .new(
+                bgColor: lightBg,
+                onDark: .new(bgColor: darkBg),
+              ),
+              brightness: .dark,
             ),
-          )..setDark(true),
+            child: 'D',
+          ),
         ),
       );
 
@@ -2452,20 +2228,16 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      await tester.pumpWidget(_tree(() => RenderDiv(child: 'M', style: const Style(fontSize: 10, lineHeight: 1.0))));
+      await tester.pumpWidget(_tree(() => RenderDiv.resolved(resolve(small), child: 'M')));
       final scaled = _label(tester);
       expect((scaled.content as TextEngine).painterForTest.textScaler.scale(10), 20, reason: '托管文本兜底读取平台缩放');
       expect((scaled.content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).single.toRect().height, 20);
 
       await tester.pumpWidget(
         _tree(
-          () => RenderDiv(
+          () => RenderDiv.resolved(
+            resolve(small.copyWith(textOptions: const TextOptions(textScaler: TextScaler.noScaling))),
             child: 'M',
-            style: const Style(
-              fontSize: 10,
-              lineHeight: 1.0,
-              textOptions: TextOptions(textScaler: TextScaler.noScaling),
-            ),
           ),
         ),
       );
@@ -2476,30 +2248,25 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      await tester.pumpWidget(_tree(() => RenderDiv(child: 'M', style: const Style(fontSize: 10, lineHeight: 1.0))));
+      await tester.pumpWidget(_tree(() => RenderDiv.resolved(resolve(small), child: 'M')));
       final label = _label(tester);
-      label.style = label.style!.copyWith(textOptions: TextOptions(textScaler: TextScaler.noScaling));
+      label.applyStyle(resolve(small.copyWith(textOptions: const TextOptions(textScaler: TextScaler.noScaling))));
       await tester.pump();
       expect((label.content as TextEngine).painterForTest.textScaler.scale(10), 10);
       expect((label.content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).single.toRect().height, 10);
     });
 
-    testWidgets('宿主更新走 set style / setTextPayload', (tester) async {
+    testWidgets('宿主通过 applyStyle 和 updateContent 更新', (tester) async {
       const a = Color(0xFF123456);
       const b = Color(0xFF654321);
       await tester.pumpWidget(
-        _tree(
-          () => RenderDiv(
-            child: 'x',
-            style: const Style(bgColor: a, lineHeight: 1.0),
-          ),
-        ),
+        _tree(() => RenderDiv.resolved(resolve(const .new(bgColor: a, lineHeight: 1)), child: 'x')),
       );
 
       final label = _label(tester);
       expect(label.committedResolvedStyle.box.bgColor, a);
 
-      label.style = const Style(bgColor: b, lineHeight: 1.0);
+      label.applyStyle(resolve(const .new(bgColor: b, lineHeight: 1)));
       await tester.pump();
       expect(label.committedResolvedStyle.box.bgColor, b);
 
@@ -2511,8 +2278,8 @@ void main() {
     testWidgets('富文本 InlineSpan 直喂', (tester) async {
       await tester.pumpWidget(
         _tree(
-          () => RenderDiv(
-            style: const Style(fontSize: 14, lineHeight: 1.0),
+          () => RenderDiv.resolved(
+            resolve(const .new(fontSize: 14, lineHeight: 1)),
             child: const TextSpan(
               text: 'a',
               children: [
@@ -2533,54 +2300,15 @@ void main() {
       expect(label.size.width, greaterThan(0));
     });
 
-    testWidgets('事件照常：tap 回调 + onHover/onTap 变体在宿主形态翻转', (tester) async {
-      const base = Color(0xFF409EFF);
-      const hover = Color(0xFF79BBFF);
-      const active = Color(0xFF337ECC);
-      var taps = 0;
-      await tester.pumpWidget(
-        _tree(
-          () => RenderDiv(
-            child: 'btn',
-            event: Event(onTap: (_) => taps++),
-            style: const Style(
-              bgColor: base,
-              lineHeight: 1.0,
-              onHover: Style(bgColor: hover),
-              onTap: Style(bgColor: active),
-            ),
-          ),
-        ),
-      );
-      final label = _label(tester);
-      expect(label.committedResolvedStyle.box.bgColor, base);
-
-      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await gesture.addPointer(location: Offset.zero);
-      addTearDown(gesture.removePointer);
-      await gesture.moveTo(tester.getCenter(find.byType(_HostWidget)));
-      await tester.pump();
-      expect(label.committedResolvedStyle.box.bgColor, hover, reason: 'MouseTrackerAnnotation 悬停命中');
-
-      await gesture.down(tester.getCenter(find.byType(_HostWidget)));
-      await tester.pump();
-      expect(label.committedResolvedStyle.box.bgColor, active, reason: '按压期 onTap（active）变体');
-
-      await gesture.up();
-      await tester.pump();
-      expect(taps, 1);
-      expect(label.committedResolvedStyle.box.bgColor, hover, reason: '抬起回悬停态');
-    });
-
     test('门禁：Widget child 在构造现场拒收', () {
-      expect(() => RenderDiv(child: const TestBox()), throwsAssertionError);
+      expect(() => RenderDiv.resolved(.initial, child: const TestBox()), throwsFlutterError);
     });
 
-    test('门禁：hosted 的 setTextPayload 拒收 Widget，不静默丢弃', () {
-      final label = RenderDiv(child: 'ok');
+    test('门禁：独立盒子的 updateContent 拒收 Widget，不静默丢弃', () {
+      final label = RenderDiv.resolved(.initial, child: 'ok');
       addTearDown(label.dispose);
       // 构造门禁只守 child 参数；setter 通道此前把 Widget 归一成 null → 按钮静默变空
-      expect(() => label.updateContent(const TestBox()), throwsAssertionError);
+      expect(() => label.updateContent(const TestBox()), throwsFlutterError);
       expect(
         () => label.updateContent(
           Div(
@@ -2588,7 +2316,7 @@ void main() {
             child: const Text('x'),
           ),
         ),
-        throwsAssertionError,
+        throwsFlutterError,
       );
       // 拒收不留副作用：原文本载荷仍在
       expect((label.content is TextEngine), isTrue);
@@ -2596,29 +2324,30 @@ void main() {
 
     test('门禁深检：嵌套 widget（Iterable 混排项 / WidgetSpan）也在现场拒收', () {
       // 此前只查顶层 is! Widget，这两种会溜进排版、死在 TextPainter 的洞数断言里
-      expect(() => RenderDiv(child: ['a', const TestBox(), 'b']), throwsAssertionError);
+      expect(() => RenderDiv.resolved(.initial, child: ['a', const TestBox(), 'b']), throwsFlutterError);
       expect(
-        () => RenderDiv(
+        () => RenderDiv.resolved(
+          .initial,
           child: const TextSpan(
             text: 'a',
             children: [WidgetSpan(child: TestBox())],
           ),
         ),
-        throwsAssertionError,
+        throwsFlutterError,
       );
 
       // setter 通道同一道闸
-      final label = RenderDiv(child: 'ok');
+      final label = RenderDiv.resolved(.initial, child: 'ok');
       addTearDown(label.dispose);
-      expect(() => label.updateContent(['x', const TestBox()]), throwsAssertionError);
+      expect(() => label.updateContent(['x', const TestBox()]), throwsFlutterError);
       expect((label.content is TextEngine), isTrue, reason: '拒收不留副作用');
     });
 
     testWidgets('hosted 纯文本混排 Iterable 不触发深检，照常排版', (tester) async {
       await tester.pumpWidget(
         _tree(
-          () => RenderDiv(
-            style: const Style(fontSize: 14, lineHeight: 1.0),
+          () => RenderDiv.resolved(
+            resolve(const .new(fontSize: 14, lineHeight: 1)),
             child: const [
               'a',
               TextSpan(
@@ -2997,13 +2726,13 @@ void main() {
         final box = findRender(tester);
         final before = box.debugLayoutCount;
 
-        box.setHover(true);
+        DivElement.from(box)!.setHover(true);
         await tester.pump();
 
         expect(box.debugLayoutCount, before, reason: 'color 是 paint-only，hover 切换不 layout');
         expect(box.committedResolvedStyle.textStyle.color, const Color(0xFF0000FF));
 
-        box.setHover(false);
+        DivElement.from(box)!.setHover(false);
         await tester.pump();
         expect(box.committedResolvedStyle.textStyle.color, const Color(0xFF000000));
       });
@@ -3021,7 +2750,7 @@ void main() {
         final box = findRender(tester);
         final layoutsBefore = box.debugLayoutCount;
 
-        box.setTap(true);
+        DivElement.from(box)!.setPressed(true);
         await tester.pump();
 
         expect(box.debugLayoutCount, layoutsBefore, reason: 'onTap 仅切 bgColor → 不应触发 performLayout');
@@ -3693,14 +3422,14 @@ void _shadowExtensionTests() {
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final layouts = render.debugLayoutCount;
       final beforeBuilds = builds;
-      render.setHover(true);
+      DivElement.from(render)!.setHover(true);
       await tester.pump();
       final expectedColor = colors(style.boxShadow!).first;
       expect(find.byKey(key), paints..rrect(color: expectedColor));
       expect(render.committedResolvedStyle.box.borderRadius, BorderRadius.circular(24));
       expect(render.debugLayoutCount, layouts);
       expect(builds, beforeBuilds);
-      render.setHover(false);
+      DivElement.from(render)!.setHover(false);
       await tester.pump();
       expect(find.byKey(key), paints..rrect(color: colors(style.boxShadow!).first));
     });

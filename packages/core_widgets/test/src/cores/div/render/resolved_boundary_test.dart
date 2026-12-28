@@ -49,21 +49,24 @@ void main() {
     expect(engine.value.box.width?.pxPart, 50);
   });
 
-  test('销毁后允许晚到的退订，不允许借解绑重建监听源', () {
+  testWidgets('销毁后允许晚到的退订，不允许借解绑重建监听源', (tester) async {
+    await tester.pumpWidget(const Div());
+    final element = tester.element<DivElement>(find.byType(Div));
+    final box = element.renderObject;
     BenchmarkProbe.reset();
-    final box = RenderDiv();
-    final observer = DivRenderObserver.from(box)!;
     void listener() {}
-    observer.removeInteractionListener(listener);
+    element.removeInteractionListener(listener);
     expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
-    observer.addInteractionListener(listener);
-    observer.styleChanges.addListener(listener);
-    box.dispose();
-    observer.removeInteractionListener(listener);
-    box.removeCascadeBridgeListener(listener);
+    element.addInteractionListener(listener);
+    final changes = element.styleChanges..addListener(listener);
+    await tester.pumpWidget(const SizedBox());
+    expect(DivElement.from(box), isNull);
+    expect(EventEngin.of(box), isNull);
+    element.removeInteractionListener(listener);
+    changes.removeListener(listener);
     expect(BenchmarkProbe.stateSourceInstantiateCount, 1);
-    expect(() => observer.styleChanges, throwsStateError);
-    expect(() => observer.addInteractionListener(listener), throwsStateError);
+    expect(() => element.styleChanges, throwsStateError);
+    expect(() => element.addInteractionListener(listener), throwsStateError);
   });
 
   testWidgets('正例启用探针；手工盒子构造、更新和重挂不解析、不绑定输入和时钟', (tester) async {
@@ -79,9 +82,9 @@ void main() {
         ),
       ),
     );
-    final declared = tester.renderObject<RenderDiv>(find.byType(Div));
+    final declared = tester.element<DivElement>(find.byType(Div));
     declared.stateSource;
-    declared.setTap(true);
+    declared.setPressed(true);
     expect(BenchmarkProbe.cascadeTickCount, greaterThan(0));
     expect(BenchmarkProbe.eventDispatcherInstantiateCount, greaterThan(0));
     expect(BenchmarkProbe.animDriverInstantiateCount, greaterThan(0));
@@ -110,13 +113,9 @@ void main() {
       expect(box.size, Size(20 + i.toDouble(), 8));
       box.applyStyle(.initial);
       box.applyStyle(.initial);
-      expect(box.ownerNode, isNull);
-      expect(box.eventInput, isNull);
-      expect(box.hasActiveAnimationsForTest, isFalse);
-      expect(box.targetStyleForTest, same(box.committedResolvedStyle));
-      expect(() => box.setStyleParent(null), throwsStateError);
-      expect(() => box.refreshTickerMode(), throwsStateError);
-      expect(() => box.stateSource, throwsStateError);
+      expect(DivElement.from(box), isNull);
+      expect(EventEngin.of(box), isNull);
+      expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
       owner.rootNode = null;
       root.child = null;
       root.dispose();
@@ -134,13 +133,12 @@ void main() {
     expect(BenchmarkProbe.varSources, 0);
   });
 
-  test('固定盒隔断上游字段、变量和选区，允许预装的声明子树继承当前帧', () {
+  test('物理挂接不传播文字、变量或选区；仅显式指定父快照时重新求值', () {
     final owner = PipelineOwner();
-    final parent = RenderDiv(
-      style: const .new(
-        color: red,
+    final parent = RenderDiv.resolved(
+      const .new(
+        textStyle: .new(color: red),
         vars: {#x: 1},
-        onSelection: .new(color: red),
       ),
     );
     final boundary = RenderDiv.resolved(
@@ -149,25 +147,29 @@ void main() {
         vars: {#x: 2},
       ),
     );
-    final child = RenderDiv(
-      style: const .new(onHover: .new(vars: {#x: 4})),
-    );
+    final child = RenderDiv.resolved(.initial);
     final proxy = RenderProxyBox(child);
     boundary.add(proxy);
     parent.add(boundary);
     owner.rootNode = parent;
-    final first = boundary.committedResolvedStyle;
-    expect(child.committedResolvedStyle.textStyle.color, blue);
-    expect(child.committedResolvedStyle.vars[#x], 2);
-    expect(child.resolveSelectionPaint().color, isNull);
+    expect(child.committedResolvedStyle, same(ResolvedStyle.initial));
+
+    void resolveChild() => child.applyStyle(
+      StyleEngin.resolveWith(null, brightness: .light, breakpointWidth: 800, parent: boundary.committedResolvedStyle),
+    );
+    resolveChild();
+    final first = child.committedResolvedStyle;
+    expect(first.textStyle.color, blue);
+    expect(first.vars[#x], 2);
+
     final paths = <(Object, String)>[];
     BenchmarkProbe.onCascade = (node, stage, _) => paths.add((node, stage));
-    parent.style = const .new(color: green, vars: {#x: 3});
-    expect(boundary.committedResolvedStyle, same(first));
-    expect(child.committedResolvedStyle.textStyle.color, blue);
-    expect(child.committedResolvedStyle.vars[#x], 2);
-    expect(paths.every((entry) => identical(entry.$1, parent)), isTrue);
-    paths.clear();
+    parent.applyStyle(
+      const .new(
+        textStyle: .new(color: green),
+        vars: {#x: 3},
+      ),
+    );
     boundary.applyStyle(
       .new(
         textStyle: const .new(color: red),
@@ -175,10 +177,12 @@ void main() {
         local: ResolvedStyle.localValues(selectionColor: green),
       ),
     );
+    expect(paths, [(parent, 'commit'), (boundary, 'commit')]);
+    expect(child.committedResolvedStyle, same(first));
+    resolveChild();
     expect(child.committedResolvedStyle.textStyle.color, red);
     expect(child.committedResolvedStyle.vars[#x], 5);
-    expect(child.resolveSelectionPaint().color, green);
-    expect(paths, [(boundary, 'commit'), (child, 'resolve'), (child, 'commit')]);
+    expect(child.committedResolvedStyle.selectionColor, isNull);
     owner.rootNode = null;
     parent.remove(boundary);
     boundary.remove(proxy);

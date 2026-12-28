@@ -91,7 +91,8 @@ final class MountReport {
           }
           classes[entry.key as String] = delta;
         }
-        for (final type in ['DivElement', 'RenderDiv']) {
+        if ((classes['RenderDiv']?[0] ?? 0) != 0) throw FormatException('组件额外创建手工盒 $key');
+        for (final type in ['DivElement', '_DivBox']) {
           final values = classes[type];
           if ((values?[0] ?? 0) != count || (values?[2] ?? 0) != count) {
             throw FormatException('节点数不匹配 $type $key');

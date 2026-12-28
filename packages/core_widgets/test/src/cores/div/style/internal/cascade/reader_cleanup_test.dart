@@ -27,7 +27,7 @@ void main() {
         ),
       ),
     );
-    final render = tester.renderObject<RenderDiv>(find.byType(Div));
+    final render = tester.element<DivElement>(find.byType(Div));
     final source = render.stateSource;
     expect(source.hasListeners, isTrue);
     visible.value = false;
@@ -64,8 +64,8 @@ void main() {
       ),
     );
     await tester.pumpWidget(tree(true));
-    final left = tester.renderObject<RenderDiv>(find.byKey(leftKey));
-    final right = tester.renderObject<RenderDiv>(find.byKey(rightKey));
+    final left = tester.element<DivElement>(find.byKey(leftKey));
+    final right = tester.element<DivElement>(find.byKey(rightKey));
     left.setHover(true);
     await tester.pump();
     expect(value, isTrue);

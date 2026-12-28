@@ -131,7 +131,7 @@ void main() {
     final render = tester.renderObject<RenderDiv>(find.byKey(leafKey));
     final engine = render.content as TextEngine;
     expect(engine.painterForTest.text!.style!.leadingDistribution, TextLeadingDistribution.even);
-    render.setHover(true);
+    DivElement.from(render)!.setHover(true);
     await tester.pump();
     expect(engine.painterForTest.text!.style!.fontWeight, FontWeight.w700);
     for (final distribution in <TextLeadingDistribution?>[TextLeadingDistribution.even, null]) {

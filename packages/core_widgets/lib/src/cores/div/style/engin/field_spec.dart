@@ -300,6 +300,35 @@ extension FieldSpecs on TransitionField {
   /// 离散字段不启动插值动画。
   bool get isDiscrete => lerp == FieldLerp.step;
 
+  /// 手工提交、普通更新和插值共用同一组划分。首帧直接初始化渲染对象，不需要比较。
+  static FieldMask changedGroups(ResolvedStyle previous, ResolvedStyle next) {
+    if (identical(previous, next)) return .empty;
+    var mask = FieldMask.empty;
+    if (!identical(previous.textStyle, next.textStyle) ||
+        previous.textAlign != next.textAlign ||
+        previous.softWrap != next.softWrap ||
+        previous.textOverflow != next.textOverflow ||
+        previous.maxLines != next.maxLines ||
+        previous.textDecorationLine != next.textDecorationLine ||
+        previous.textBackgroundColor != next.textBackgroundColor) {
+      mask = textGroupMask;
+    }
+    if (!identical(previous.inheritedBox, next.inheritedBox)) mask = .or(mask, inheritedBoxGroupMask);
+    if (!identical(previous.box, next.box)) mask = .or(mask, boxGroupMask);
+    return mask;
+  }
+
+  /// 比较实际发生变化的字段，包含从非空恢复为默认值的字段。
+  static FieldMask diff(ResolvedStyle previous, ResolvedStyle next) {
+    final groups = changedGroups(previous, next);
+    if (groups.isEmpty) return .empty;
+    var changed = FieldMask.empty;
+    for (final field in groups.fields) {
+      if (field.read(previous) != field.read(next)) changed = .setBit(changed, field.index);
+    }
+    return changed;
+  }
+
   static FieldMask _maskWhere(bool Function(TransitionField) predicate) =>
       maskOf(TransitionField.values.where(predicate));
 
@@ -335,7 +364,7 @@ final FieldMask paintAffectingMask = FieldSpecs._maskWhere((s) => s.affectsPaint
 ///
 /// transform / transformOrigin 变化不触发 relayout（paintOnlyDamage），但
 /// 会改变节点暴露给父级的命中边界映射；clipBehavior / clipPath 决定子树溢出
-/// 是否外传，切换后缓存的聚合边界同样失效——[DamageRouter.route] 命中此 mask 时
+/// 是否外传，切换后缓存的聚合边界同样失效——渲染对象命中此 mask 时
 /// 额外走 `markHitBoundsDirty`（layout 字段无需入位：performLayout 入口已标脏）。
 final FieldMask hitBoundsAffectingPaintOnlyMask = FieldMask.or(
   FieldMask.or(FieldMask.bit(TransitionField.transform.index), FieldMask.bit(TransitionField.transformOrigin.index)),

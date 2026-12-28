@@ -1,7 +1,8 @@
 export 'package:core_widgets/src/cores/text.dart' show Text;
 export 'package:core_widgets/cores.dart' show EventEngin;
 export 'package:core_widgets/src/cores/div/event/drag_pointer_lock.dart';
-export 'package:core_widgets/src/cores/div/element/element.dart' show DivElement;
+export 'package:core_widgets/src/cores/div/element/element.dart'
+    show DivElementTestAccess, DivInput, DivElementBinding, DivInheritance;
 export 'package:core_widgets/src/cores/div/index.dart';
 export 'package:core_widgets/src/cores/div/render/box_painter.dart';
 export 'package:core_widgets/src/cores/div/render/content_sizes.dart';
@@ -12,7 +13,6 @@ export 'package:core_widgets/src/cores/div/style/internal/animation/driver.dart'
 export 'package:core_widgets/src/cores/div/style/internal/animation/field_animation.dart';
 export 'package:core_widgets/src/cores/div/style/engin/engin.dart' show StyleSpec;
 export 'package:core_widgets/src/cores/div/style/internal/cascade/tick.dart';
-export 'package:core_widgets/src/cores/div/style/internal/damage.dart';
 export 'package:core_widgets/src/cores/div/style/engin/field_spec.dart';
 export 'package:core_widgets/src/styles/style/resolved.dart';
 export 'package:core_widgets/src/cores/div/style/internal/state/state.dart';

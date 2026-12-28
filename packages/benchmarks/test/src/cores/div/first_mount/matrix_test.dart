@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/cores.dart' show Div, DivElement, EventEngin, RenderDiv;
 import 'package:core_widgets/style.dart' show ResolvedStyle;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/widgets.dart';
@@ -96,6 +96,20 @@ void main() {
           expect(rects, official, reason: name);
           final rows = tester.widgetList<Div>(find.byType(Div));
           expect(rows, hasLength(n));
+          // 只在结构测试中核对对象图，避免检查或快照读数进入计时区间。
+          final nodes = elements.cast<DivElement>();
+          final boxes = <RenderDiv>{};
+          for (final node in nodes) {
+            final box = node.renderObject;
+            expect(boxes.add(box), isTrue);
+            expect(DivElement.from(box), same(node));
+            expect(node.targetStyle, same(box.committedResolvedStyle));
+            expect(EventEngin.of(box), isNull);
+            expect(node.focusNode, isNull);
+            final resources = node.resourcesForTest;
+            expect(resources.timeline || resources.ticker || resources.input || resources.state, isFalse);
+          }
+          expect(boxes, hasLength(n));
           expect(BenchmarkProbe.performLayoutCount, n);
           if (scene == .size || scene == .color) {
             expect((Set<Object>.identity()..addAll(rows.map((row) => row.style!))).length, mode == 'shared' ? 1 : n);
@@ -156,6 +170,7 @@ void main() {
           .toSet();
       expect(boxes, hasLength(n));
       for (final box in boxes) {
+        expect(DivElement.from(box), isNull);
         expect(box.size, const Size(48, 8));
         expect(box.committedResolvedStyle.box.bgColor, scene == .color ? MountCase.ink : null);
       }

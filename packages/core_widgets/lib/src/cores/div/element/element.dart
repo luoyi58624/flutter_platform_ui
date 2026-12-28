@@ -1,37 +1,152 @@
-import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
-import 'package:flutter/rendering.dart' show RenderErrorBox;
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, internal, protected, visibleForTesting;
+import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
+import 'package:flutter/rendering.dart'
+    show BoxHitTestEntry, BoxHitTestResult, HitTestEntry, RenderErrorBox, PipelineOwner;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:flutter/services.dart' show PointerEnterEventListener, PointerExitEventListener;
+import 'package:flutter/widgets.dart' hide Animation, Semantics;
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 
-import '../../../foundation/focus/focus.dart';
-import '../event/engin.dart' show EventDetails, GestureDetails, EventFocusTarget;
-import '../focus/keep_focus.dart' show KeepFocusScope;
-import '../render/element_host.dart';
-import '../render/div.dart';
-import '../semantics/frame.dart';
-import '../semantics/semantics.dart' show declaresSiblingBlocking;
-import '../style/internal/dependency_scope.dart';
+import '../../../events/event.dart' show Event;
 import '../../../foundation/benchmark_probe.dart' show BenchmarkProbe;
-import '../style/internal/content.dart';
-import '../../../styles/style/style.dart' show DivState, Style, StyleVariants;
+import '../../../foundation/focus/focus.dart';
+import '../../../styles/style/resolved.dart';
+import '../../../styles/style/style.dart' show DivState, Style, StyleVariants, Transition, TransitionField;
+import '../../selection/core/core.dart' show OnSelectionPaint, selectionParticipantOf;
 import '../div.dart' show Div, DivContentAccess;
-import 'content_binding.dart';
+import '../event/drag_pointer_lock.dart';
+import '../event/engin.dart';
+import '../event/pointer/path.dart';
+import '../focus/keep_focus.dart' show KeepFocusScope;
+import '../render/div.dart';
+import '../render/scroll_cursor_freeze.dart';
+import '../semantics/frame.dart';
+import '../semantics/semantics.dart' show Semantics, declaresSiblingBlocking;
+import '../style/engin/bit_mask.dart';
+import '../style/engin/engin.dart';
+import '../style/engin/field_spec.dart';
+import '../style/engin/inherited_vars.dart';
+import '../style/internal/animation/driver.dart';
+import '../style/internal/animation/field_animation.dart';
+import '../style/internal/animation/keyframe_runner.dart';
+import '../style/internal/cascade/tick.dart';
+import '../render/content.dart';
+import '../style/internal/dependency_scope.dart';
+import '../style/internal/state/build_dependency_phase.dart';
+import '../style/internal/state/state.dart';
+import '../style/internal/state/vars_dependents.dart';
+import '../style/theme_mode.dart';
+import '../text/engine.dart' show TextEngine, defaultTextAccessibility;
+import '../icon/engine.dart' show IconEngine;
 
 part '../focus/binding.dart';
+part '../text/binding.dart';
+part 'box.dart';
+part 'content.dart';
+part 'inheritance.dart';
+part 'input.dart';
+part 'style.dart';
+part 'test_access.dart';
+part 'timeline.dart';
 
-/// Div 的 Element：负责渲染树挂载、样式/事件推送与最小焦点集成。
+/// 一个已挂载的 [Div]。从 Div.of(context).element 或自身 GlobalKey.currentContext 取得。
 ///
-/// 焦点只做三件事：把节点挂到最近的 Flutter [Focus]（无则根 scope）、把
-/// 三态（focus / focusWithin / focusVisible）同步给渲染层、转发指针聚焦与
-/// 键盘回调。Tab/方向键遍历、焦点恢复、区域归属一律交给 Flutter。
-@internal
-class DivElement extends RenderObjectElement implements ContentElementHost, RenderElementHost {
-  /// 为 [Div] 创建元素，并按声明管理内容、样式依赖与焦点。
+/// 直接读取节点不登记构建依赖。需要随变量、正文或状态变化重建时，
+/// 在 build 中使用 Div.of(context) 的对应属性。不要跨卸载保存节点。
+class DivElement extends RenderObjectElement {
+  /// 由 [Div.createElement] 创建。应用通常直接访问树上的实例。
   DivElement(Div super.widget);
+
+  /// 从命中对象取得对应节点。手工 RenderDiv、非 Div 目标和已释放的盒子返回 null。
+  static DivElement? from(Object? target) => target is _DivBox ? target._element : null;
+
+  @override
+  Div get widget => super.widget as Div;
+
+  /// 读取尺寸、坐标和渲染几何。该盒子的帧写入由本节点负责。
+  @override
+  RenderDiv get renderObject => super.renderObject as RenderDiv;
+
+  /// 当前帧，也是后代实际继承的快照，不是布局后的尺寸。
+  ResolvedStyle get currentStyle => renderObject.committedResolvedStyle;
+
+  /// 过渡、关键帧之前的级联目标。普通静态节点只保留一份快照。
+  ResolvedStyle get targetStyle => _timeline?.target ?? currentStyle;
+
+  /// 在样式帧改变后通知，适合自绘或编辑器。仅读取 [currentStyle] 不创建监听器。
+  Listenable get styleChanges {
+    _checkAlive();
+    return _styleChanges ??= ValueNotifier(currentStyle);
+  }
+
+  /// 当前节点实际挂接的焦点；读取不会创建焦点。
+  FocusNode? get focusNode => _focus?.node;
+
+  /// 视图受控状态。禁用不会取消选中。
+  bool get selected => _has(.selected);
+
+  /// 是否阻止指针与焦点输入。
+  bool get disabled => _has(.disabled);
+
+  /// 已跟踪的指针是否位于盒内。读取本身不启动悬停跟踪。
+  bool get hovered => _has(.hovered);
+
+  /// 是否正在显示按压反馈，含键盘激活和视觉保持期。
+  bool get pressed => _has(.pressed);
+
+  /// 当前节点是否为主焦点。
+  bool get focused => _has(.focused);
+
+  /// 当前节点或后代是否拥有焦点。
+  bool get focusWithin => _has(.focusWithin);
+
+  /// 是否显示键盘焦点指示。
+  bool get focusVisible => _has(.focusVisible);
+
+  /// 订阅节点的交互状态变化。只在需要时接入悬停、按压等反馈。
+  void addInteractionListener(VoidCallback listener) {
+    stateSource.addListener(
+      listener,
+      states: const {.disabled, .selected, .pressed, .hovered, .focused, .focusVisible, .focusWithin},
+    );
+  }
+
+  /// 可以晚于节点释放调用，退订不会创建状态源。
+  void removeInteractionListener(VoidCallback listener) => _stateSource?.removeListener(listener);
+
+  /// 派生内容可在构建阶段合并环境与声明，例如 Icon 的尺寸和方向。
+  @protected
+  Style? get widgetStyle => widget.style;
+
+  /// 派生内容在顶层监听值解包后转换内容；普通标量的原地更新不经过这里。
+  @protected
+  Object? resolveContent(Object? child) => widget.resolveChild(child);
+
+  // 声明、交互和样式关系；首帧直接传给 RenderDiv，并非每节点常驻一个引擎。
+  Style? _style;
+  int _stateBits = 0;
+  DivElement? _styleParent;
+  Object? _styleChildren; // 单子直接存节点，分支才升级为 Set。
+  FieldMask? _explicitMask;
+  _Timeline? _timeline;
+  EventEngin? _input;
+
+  // 有读者时才分配对应通道。
+  DivStateSource? _stateSource;
+  VarsBuildDependents? _varsBuildDeps;
+  VarsBuildDependents? _textStyleBuildDeps;
+  VarsBuildDependents? _selectionBuildDeps;
+  ValueNotifier<ResolvedStyle>? _styleChanges;
+
+  // null 空闲；批内写入合并。取消回调替换配置时旧批次必须停止。
+  static const _notifyInput = 1, _resolveInput = 2;
+  int? _pendingInputs;
+  int _revision = 0;
+  bool _disposed = false;
 
   Element? _child;
   // 只为实际的 Widget 子树分配。动态增减 Focus 时复用样式宿主，避免销毁输入状态或 OverlayPortal。
   late final _contentKey = GlobalKey();
-  ContentElementBinding? _contentBinding;
   ValueListenable<Object?>? _childListenable;
   bool _childNeedsUpdate = false;
   bool _updatingContent = false;
@@ -43,79 +158,32 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
   bool _didAutofocus = false;
 
   bool _deactivated = false;
+  bool _remount = false;
 
   /// 元素是否处于活动树；失活后不能再做祖先查找，延迟回调须先检查。挂载过程中视为活动。
   bool get _isActiveInTree => !_deactivated;
 
-  Div get _div => widget as Div;
-
-  /// 提交给渲染节点的样式。派生组件可在挂载和更新时合并自身声明与环境值。
-  Style? get widgetStyle => _div.style;
-
-  @override
-  BuildContext get context => this;
-
-  @override
-  RenderDiv get renderDiv => renderObject as RenderDiv;
-
-  /// 焦点节点已挂在 DivElement 上，不能再次 attach。通过不参与遍历和语义的
-  /// Flutter Focus 向后代提供挂点，让原生 FocusScope / ExcludeFocus 保持原有顺序。
-  @override
-  Widget wrapFocusChild(Widget child) {
-    final focus = _focus;
-    if (focus == null) return child;
-    return Focus(
-      parentNode: focus.node,
-      canRequestFocus: false,
-      skipTraversal: true,
-      descendantsAreFocusable: !renderDiv.disabled,
-      descendantsAreTraversable: !renderDiv.disabled,
-      includeSemantics: false,
-      child: child,
-    );
+  void _checkAlive() {
+    if (_disposed) throw StateError('DivElement 已卸载。');
   }
 
-  @override
-  void markContentNeedsBuild() {
-    if (_updatingContent) return;
-    _childNeedsUpdate = true;
-    if (!_deactivated) markNeedsBuild();
-  }
-
-  @override
-  Element? updateContentChild(Element? child, Widget? widget, Object? slot) => updateChild(child, widget, slot);
-
-  @override
-  List<Element> updateContentChildren(List<Element> children, List<Widget> widgets, Set<Element>? forgottenChildren) =>
-      updateChildren(children, widgets, forgottenChildren: forgottenChildren);
-
-  // --- RenderElementHost ---------------------------------------------------
-
-  @override
-  ValueListenable<TickerModeData> get tickerModeNotifier => TickerMode.getValuesNotifier(this);
-
-  @override
-  bool get acceptsPointerFocus => _focus?.acceptsPointer ?? false;
-
-  @override
-  void requestPointerFocus(PointerDownEvent event, Offset localPosition) =>
-      _focus?.requestFromPointer(event, localPosition);
-
-  @override
-  bool? get hasPrimaryFocus => _focus?.node.hasPrimaryFocus;
-
-  @internal
-  @override
-  EventFocusTarget? get eventFocus => _focus;
-
-  // --- Element lifecycle -------------------------------------------------
-
+  // super.mount 在创建渲染对象时调用 createBox，返回时首帧已经可读。
   @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);
-    // 焦点宿主先于子树建立：子节点 reparent 时才能找到本节点作为父。
-    _syncFocus();
-    _updateContent(_syncChildListenable(_div.child));
+    final config = widget;
+    final declaration = _style;
+    // 普通声明没有交互、焦点或时钟需求。派生视图仍可在没有 child 时生成内容。
+    if (config.event != null ||
+        config.autofocus ||
+        config.focusNode != null ||
+        declaration != null && !StyleVariants.isPlain(declaration)) {
+      _connectInput();
+      _syncFocus();
+      if (declaration?.starting != null) _ensureTimeline().startEntrance();
+    }
+    if (config.child == null && config.semantics == null && config.runtimeType == Div) return;
+    _updateContent(_syncChildListenable(config.child));
   }
 
   @override
@@ -129,36 +197,36 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
   @override
   void performRebuild() {
     super.performRebuild();
-    if (_childNeedsUpdate) {
-      _updateContent(_syncChildListenable(_div.child));
-    }
+    if (_childNeedsUpdate) _updateContent(_syncChildListenable(widget.child));
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    renderDiv.setStyleParent(StyleDependencyScope.maybeHostOf(this));
     _focus?.reparent();
     _syncAutofocus();
   }
 
   @override
   void deactivate() {
+    _deactivated = true;
+    _revision++;
+    _unlinkParent();
+    _timeline?.stop();
     _unsubscribeChildListenable();
     _childNeedsUpdate = false;
-    _deactivated = true;
     _didAutofocus = false;
-    renderDiv.refreshTickerMode(active: false);
     super.deactivate();
   }
 
   @override
   void activate() {
     _deactivated = false;
+    _remount = true;
     super.activate();
-    renderDiv.refreshTickerMode();
-    renderDiv.setStyleParent(StyleDependencyScope.maybeHostOf(this));
-    _syncChildListenable(_div.child);
+    // 换父时先恢复继承源；在随后的构建里与声明、环境一起提交。
+    _linkParent(StyleDependencyScope.maybeHostOf(this));
+    _syncChildListenable(widget.child);
     _childNeedsUpdate = _childNeedsUpdate || _childListenable != null;
     markNeedsBuild();
     _focus?.reparent(activated: true);
@@ -167,86 +235,33 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
 
   @override
   void unmount() {
+    _disposed = true;
+    _revision++;
     _unsubscribeChildListenable();
     _childNeedsUpdate = false;
-    // 元素已失活，摘除焦点挂点与全局登记，不再回写渲染层。
     _focus?.dispose();
+    _disposeStyle();
     super.unmount();
-    // 外部保留旧 Element 时也应释放内容模块持有的子树引用。
     _child = null;
-    _contentBinding?.dispose(unmounting: true);
-    _contentBinding = null;
   }
 
-  @override
-  void insertRenderObjectChild(RenderObject child, Object? slot) {
-    assert(renderDiv.debugValidateChild(child));
-    if (slot is IndexedSlot) {
-      final after = slot.value?.renderObject;
-      renderDiv.insert(child as RenderBox, after: after as RenderBox?);
-      return;
-    }
-    assert(slot == null);
-    // 后代构建失败时，Flutter 会在原子树尚未摘除时插入错误占位。
-    if (child is RenderErrorBox) renderDiv.removeAll();
-    assert(renderDiv.childCount == 0);
-    renderDiv.insert(child as RenderBox);
+  /// 让派生内容在下一次构建时重新同步载荷，例如图片就绪或缩放改变。
+  @protected
+  void markContentNeedsBuild() {
+    if (_updatingContent) return;
+    _childNeedsUpdate = true;
+    if (!_deactivated) markNeedsBuild();
   }
 
-  @override
-  void moveRenderObjectChild(RenderObject child, Object? oldSlot, Object? newSlot) {
-    assert(newSlot is IndexedSlot<Element?>);
-    final after = (newSlot! as IndexedSlot<Element?>).value?.renderObject;
-    renderDiv.move(child as RenderBox, after: after as RenderBox?);
-  }
-
-  @override
-  void removeRenderObjectChild(RenderObject child, Object? slot) {
-    renderDiv.remove(child as RenderBox);
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    final child = _child;
-    if (child != null) visitor(child);
-    _contentBinding?.visitChildren(visitor);
-  }
-
-  @override
-  void forgetChild(Element child) {
-    if (child == _child) {
-      _child = null;
-    } else {
-      final forgotten = _contentBinding?.forgetChild(child) ?? false;
-      assert(forgotten);
-    }
-    super.forgetChild(child);
-  }
-
-  Object? _syncChildListenable(Object? child) {
-    final listenable = child is ValueListenable<Object?> ? child : null;
-    if (!identical(_childListenable, listenable)) {
-      _unsubscribeChildListenable();
-      _childListenable = listenable;
-      listenable?.addListener(_handleChildChanged);
-    }
-    return listenable == null ? child : listenable.value;
-  }
-
-  void _unsubscribeChildListenable() {
-    _childListenable?.removeListener(_handleChildChanged);
-    _childListenable = null;
-  }
-
+  /// 订阅与退订需要相等的实例方法引用；扩展方法的 tear-off 不保证相等。
   void _handleChildChanged() {
     final listenable = _childListenable;
     if (listenable == null) return;
     final value = listenable.value;
     // 内容模块自行判断能否原地更新，结构变化统一交回构建阶段。
-    final content = renderDiv.content;
+    final content = renderObject.content;
     if (!_updatingContent &&
         !_childNeedsUpdate &&
-        _child == null &&
         content != null &&
         DivContent.canUpdate(content, value) &&
         content.tryUpdatePayload(value)) {
@@ -256,90 +271,46 @@ class DivElement extends RenderObjectElement implements ContentElementHost, Rend
     markNeedsBuild();
   }
 
-  /// 子类在顶层监听值解包后转换混排结构。普通标量的原地更新不经过这里。
-  @protected
-  Object? resolveContent(Object? child) => _div.resolveChild(child);
+  /// Widget、矢量图标占位与文本环境互斥，共用同一个 Element 插槽。
+  void _replaceChild(Widget? next) => _child = updateChild(_child, next, null);
 
-  void _updateContent(Object? child) {
-    _childNeedsUpdate = false;
-    _updatingContent = true;
-    try {
-      // 子类仍可把 null 转为内容；真正的空盒不必进子树替换和载荷清理流程。
-      final next = resolveContent(child);
-      if (next != null ||
-          _div.semantics != null ||
-          _child != null ||
-          _contentBinding != null ||
-          renderDiv.content != null) {
-        _rebuildChildrenAndPayload(next);
-      }
-      // 已持焦的子树换父时主焦点没变，Flutter 不会另发焦点通知。
-      _focus?.syncWithin();
-    } finally {
-      _updatingContent = false;
-    }
-  }
-
-  void _rebuildChildrenAndPayload(Object? child) {
-    if (child is Widget) assert(_debugAssertNoFlutterParentDataWidget(child));
-    final semantics = _div.semantics;
-    // 只有声明兄弟阻断的视图需要独立外层宿主；普通语义继续沿用原结构。
-    if (semantics != null && declaresSiblingBlocking(semantics)) {
-      Widget? boundaryChild;
-      var mergeScalarSemantics = false;
-      if (child is Widget) {
-        boundaryChild = child;
-      } else if (child != null) {
-        boundaryChild = DivContent.semanticsChild(child, _div.style);
-        if (boundaryChild == null) {
-          mergeScalarSemantics = true;
-          boundaryChild = Div(
-            style: Style(textOptions: _div.style?.textOptions),
-            child: child,
-          );
-          // 原先标量内容与显式名称共用节点；保留显式名称覆盖内容名称的行为。
-          final properties = semantics.properties;
-          if (properties.label != null || properties.attributedLabel != null) {
-            boundaryChild = ExcludeSemantics(child: boundaryChild);
-          }
-        }
-      }
-      child = DivSemanticsFrame(host: renderDiv, mergeScalarSemantics: mergeScalarSemantics, child: boundaryChild);
-    } else if (semantics?.container == true && child != null) {
-      final boundaryChild = child is Widget ? child : DivContent.semanticsChild(child, _div.style);
-      if (boundaryChild != null) child = DivSemanticsFrame(host: renderDiv, child: boundaryChild);
-    }
-    if (child == null || child is Widget) {
-      _contentBinding?.dispose();
-      _contentBinding = null;
-      renderDiv.updateContent(null);
-      _child = updateChild(
-        _child,
-        child == null
-            ? null
-            : wrapFocusChild(StyleDependencyScope(key: _contentKey, host: renderDiv, child: child as Widget)),
-        null,
-      );
+  @override
+  void insertRenderObjectChild(RenderObject child, Object? slot) {
+    assert(renderObject.debugValidateChild(child));
+    if (slot is IndexedSlot) {
+      final after = slot.value?.renderObject;
+      renderObject.insert(child as RenderBox, after: after as RenderBox?);
       return;
     }
-    if (_child != null) _child = updateChild(_child, null, null);
-    final current = renderDiv.content;
-    if (current != null && !DivContent.canUpdate(current, child)) {
-      // 先按旧模块的插槽协议撤下子树，再由渲染宿主切换内容。
-      _contentBinding?.dispose();
-      _contentBinding = null;
-    }
-    renderDiv.updateContent(child);
-    _contentBinding ??= renderDiv.content!.createElementBinding(this);
-    _contentBinding!.update();
+    assert(slot == null);
+    // 后代构建失败时，Flutter 会在原子树尚未摘除时插入错误占位。
+    if (child is RenderErrorBox) renderObject.removeAll();
+    assert(renderObject.childCount == 0);
+    renderObject.insert(child as RenderBox);
   }
 
-  static bool _debugAssertNoFlutterParentDataWidget(Object child) {
-    if (child is! ParentDataWidget) return true;
-    throw FlutterError(
-      'Div.child 不接受 Flutter ParentDataWidget (${child.runtimeType})。\n'
-      'Positioned 应直接放在配套的 Stack 中，Expanded、Flexible、Spacer 应直接放在 Flex 中；\n'
-      'Div 只保留单 child 盒布局；多子布局请直接使用 Flutter 官方布局组件。',
-    );
+  @override
+  void moveRenderObjectChild(RenderObject child, Object? oldSlot, Object? newSlot) {
+    assert(newSlot is IndexedSlot<Element?>);
+    final after = (newSlot! as IndexedSlot<Element?>).value?.renderObject;
+    renderObject.move(child as RenderBox, after: after as RenderBox?);
+  }
+
+  @override
+  void removeRenderObjectChild(RenderObject child, Object? slot) {
+    renderObject.remove(child as RenderBox);
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    final child = _child;
+    if (child != null) visitor(child);
+  }
+
+  @override
+  void forgetChild(Element child) {
+    assert(identical(child, _child));
+    _child = null;
+    super.forgetChild(child);
   }
 }

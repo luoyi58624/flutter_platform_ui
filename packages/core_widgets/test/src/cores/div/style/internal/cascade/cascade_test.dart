@@ -28,9 +28,6 @@ Widget _directionalHost(Widget child) => Directionality(
   child: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
-/// 暴露 RenderDiv 类型断言用（committedResolvedStyle / setHover 等已 public）。
-typedef ElRenderBox = dynamic;
-
 FieldMask _maskOf(List<TransitionField> fields) {
   var mask = FieldMask.empty;
   for (final field in fields) {
@@ -132,14 +129,14 @@ void main() {
       );
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(value, isNull);
-      render.style = Style(vars: {'other': 1});
+      DivElement.from(render)!.replaceStyleForTest(.new(vars: {'other': 1}));
       await tester.pump();
       expect(readerBuilds, 1);
-      render.style = Style(vars: {variableKey: 7});
+      DivElement.from(render)!.replaceStyleForTest(.new(vars: {variableKey: 7}));
       await tester.pump();
       expect(value, 7);
       expect(readerBuilds, 2);
-      render.style = Style();
+      DivElement.from(render)!.replaceStyleForTest(.new());
       await tester.pump();
       expect(value, isNull);
       expect(readerBuilds, 3);
@@ -453,20 +450,20 @@ void main() {
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(seen, (Color(0xFFF44336), 8));
 
-      render.setHover(true);
+      DivElement.from(render)!.setHover(true);
       await tester.pump();
       expect(seen, (Color(0xFF2196F3), 8));
-      render.setDark(true);
+      DivElement.from(render)!.setDarkForTest(true);
       await tester.pump();
       expect(seen, (Color(0xFF9C27B0), 8));
-      render.setHover(false);
+      DivElement.from(render)!.setHover(false);
       await tester.pump();
       expect(seen, (Color(0xFFFF9800), 8));
-      render.disabled = true;
+      DivElement.from(render)!.setDisabledForTest(true);
       await tester.pump();
       expect(seen, (Color(0xFF9E9E9E), 8));
-      render.disabled = false;
-      render.setDark(false);
+      DivElement.from(render)!.setDisabledForTest(false);
+      DivElement.from(render)!.setDarkForTest(false);
       await tester.pump();
       expect(seen, (Color(0xFFF44336), 8));
     });
@@ -524,10 +521,10 @@ void main() {
         expect(readerKey.currentContext, same(readerElement));
         expect(primary, Color(0xFF2196F3));
         final buildsAfterMove = builds;
-        first.style = Style(vars: {'primary': Color(0xFFFF9800)});
+        DivElement.from(first)!.replaceStyleForTest(.new(vars: {'primary': Color(0xFFFF9800)}));
         await tester.pump();
         expect(builds, buildsAfterMove, reason: '旧祖先的变化不会影响已经迁走的读者');
-        second.style = Style(vars: {'primary': Color(0xFF4CAF50)});
+        DivElement.from(second)!.replaceStyleForTest(.new(vars: {'primary': Color(0xFF4CAF50)}));
         await tester.pump();
         expect(primary, Color(0xFF4CAF50));
         expect(builds, buildsAfterMove + 1);
@@ -535,7 +532,7 @@ void main() {
         rebuild(() => visible = false);
         await tester.pump();
         final buildsAfterUnmount = builds;
-        second.style = Style(vars: {'primary': Color(0xFF9C27B0)});
+        DivElement.from(second)!.replaceStyleForTest(.new(vars: {'primary': Color(0xFF9C27B0)}));
         await tester.pump();
         expect(builds, buildsAfterUnmount);
         expect(tester.takeException(), isNull);
@@ -585,7 +582,7 @@ void main() {
       await tester.pump();
       final source = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(source.firstChild, isNull);
-      source.style = Style(vars: {'primary': Color(0xFF2196F3)});
+      DivElement.from(source)!.replaceStyleForTest(.new(vars: {'primary': Color(0xFF2196F3)}));
       await tester.pump();
       expect(primary, Color(0xFF2196F3));
       entry.remove();
@@ -808,7 +805,7 @@ void main() {
         );
 
         final outer = allRenderDivs(tester).first;
-        outer.setHover(true);
+        DivElement.from(outer)!.setHover(true);
         await tester.pump();
 
         final inner = allRenderDivs(tester).last;
@@ -818,7 +815,7 @@ void main() {
           reason: '父 hover 切 color → propagator 通知子拿父最新 color',
         );
 
-        outer.setHover(false);
+        DivElement.from(outer)!.setHover(false);
         await tester.pump();
         expect(inner.committedResolvedStyle.textStyle.color, const Color(0xFFFF0000));
       });
@@ -1138,11 +1135,11 @@ void main() {
 
       await tester.pumpWidget(wrap(build(const Color(0xff000000))));
       final rv = tester.renderObject<RenderDiv>(find.byType(Div));
-      expect(rv.hasActiveAnimationsForTest, isFalse, reason: '首挂载不启动动画');
+      expect(DivElement.from(rv)!.hasActiveAnimationsForTest, isFalse, reason: '首挂载不启动动画');
 
       // 首次 rebuild — style 改（新 Style 实例），transition 应生效。
       await tester.pumpWidget(wrap(build(const Color(0xffffffff))));
-      expect(rv.hasActiveAnimationsForTest, isTrue, reason: '首挂后 setStyle 触发 transition');
+      expect(DivElement.from(rv)!.hasActiveAnimationsForTest, isTrue, reason: '首挂后 setStyle 触发 transition');
     });
 
     testWidgets('reparent（GlobalKey）：detach + re-attach 后 committed 与首挂等价', (tester) async {
@@ -1243,7 +1240,7 @@ void main() {
         for (final brightness in [Brightness.light, Brightness.dark, Brightness.light]) {
           await tester.pumpWidget(page(brightness: brightness, child: child));
           final render = tester.renderObject<RenderDiv>(find.byKey(targetKey));
-          expect(render.targetStyleForTest.box.bgColor, brightness == .dark ? activeDark : base);
+          expect(DivElement.from(render)!.targetStyle.box.bgColor, brightness == .dark ? activeDark : base);
           await tester.pumpAndSettle();
           expect(find.byKey(targetKey), paints..rect(color: brightness == .dark ? activeDark : base));
         }
@@ -1264,7 +1261,7 @@ void main() {
           ),
         );
         final render = tester.renderObject<RenderDiv>(find.byKey(targetKey));
-        expect(render.targetStyleForTest.box.bgColor, base);
+        expect(DivElement.from(render)!.targetStyle.box.bgColor, base);
         await tester.pumpAndSettle();
         expect(find.byKey(targetKey), paints..rect(color: base));
       });
@@ -1304,7 +1301,7 @@ void main() {
       expect(render.committedResolvedStyle.box.bgColor, selected);
       expect(render.committedResolvedStyle.box.opacity, 0.6);
 
-      render.setFocus(true, focusVisible: true);
+      DivElement.from(render)!.setFocus(true, focusVisible: true);
       expect(render.committedResolvedStyle.box.bgColor, selected);
 
       await tester.pumpWidget(build(selected: true, brightness: .dark));
@@ -1337,17 +1334,17 @@ void main() {
       expect(render.committedResolvedStyle.box.bgColor, base);
 
       // dark on, no hover：base（dark 本身未声明 bgColor，嵌套 hover 未激活）
-      render.setDark(true);
+      DivElement.from(render)!.setDarkForTest(true);
       await tester.pump();
       expect(render.committedResolvedStyle.box.bgColor, base, reason: 'dark on 但 hover 未激活 → 嵌套链剪枝');
 
       // dark + hover：嵌套链激活
-      render.setHover(true);
+      DivElement.from(render)!.setHover(true);
       await tester.pump();
       expect(render.committedResolvedStyle.box.bgColor, darkHover, reason: 'dark+hover 齐活，嵌套链 bgColor 生效');
 
       // hover 退出 → 回到 base
-      render.setHover(false);
+      DivElement.from(render)!.setHover(false);
       await tester.pump();
       expect(render.committedResolvedStyle.box.bgColor, base);
     });
@@ -1367,8 +1364,8 @@ void main() {
       );
       await tester.pumpWidget(build(true));
       final render = renderOf(tester);
-      render.setDark(true);
-      render.setHover(true);
+      DivElement.from(render)!.setDarkForTest(true);
+      DivElement.from(render)!.setHover(true);
       await tester.pump();
       expect(render.committedResolvedStyle.box.bgColor, nested);
 
@@ -1397,7 +1394,7 @@ void main() {
       );
       await tester.pumpWidget(build(baseA));
       final render = renderOf(tester);
-      render.setHover(true);
+      DivElement.from(render)!.setHover(true);
       await tester.pump();
       expect(render.committedResolvedStyle.box.bgColor, nested);
 
@@ -1408,7 +1405,7 @@ void main() {
       expect(render.committedResolvedStyle.box.bgColor, nested, reason: '嵌套激活时改 base，结果仍是嵌套值');
 
       // 关掉 hover → base 换成新的 baseB 生效
-      render.setHover(false);
+      DivElement.from(render)!.setHover(false);
       await tester.pump();
       expect(render.committedResolvedStyle.box.bgColor, baseB, reason: '嵌套退出后新 base 生效');
     });
@@ -2106,15 +2103,17 @@ void main() {
         expect(on.textStyle.color, const Color(0xFFFF0000));
       });
 
-      test('首提交显式区分无旧值和默认值，后续增删字段均能产生相同差异', () {
+      test('首帧直接接收快照，后续增删字段均能产生相同差异', () {
         const value = ResolvedStyle(
           box: .new(width: .pixels(24), bgColor: .new(0xff112233)),
         );
-        expect(CascadeTick.diff(null, value, hasConsumers: false).isEmpty, isTrue);
-        final add = CascadeTick.diff(.initial, value, hasConsumers: false);
+        final box = RenderDiv.resolved(value);
+        addTearDown(box.dispose);
+        expect(box.committedResolvedStyle, same(value));
+        final add = FieldSpecs.diff(.initial, value);
         expect(add.fields, unorderedEquals([TransitionField.width, TransitionField.bgColor]));
-        expect(CascadeTick.diff(value, .initial, hasConsumers: false), add);
-        expect(CascadeTick.diff(value, value.copyWith()).isEmpty, isTrue);
+        expect(FieldSpecs.diff(value, .initial), add);
+        expect(FieldSpecs.diff(value, value.copyWith()).isEmpty, isTrue);
       });
 
       test('transition 采样只写 committed，target 始终保留声明值', () {
@@ -2349,8 +2348,6 @@ void main() {
     });
 
     testWidgets('hover 命中时更新基色：变体值保持，退出 hover 回到新基色', (tester) async {
-      late ElRenderBox hoverableRender;
-
       Widget build({required Color baseColor}) => ElTestApp(
         home: ElTestScaffold(
           body: TestFrame(
@@ -2367,30 +2364,21 @@ void main() {
       );
 
       await tester.pumpWidget(build(baseColor: Color(0xFFF44336)));
-      final renderDiv = tester.renderObject<RenderBox>(find.byType(Div));
-      hoverableRender = renderDiv as ElRenderBox;
+      final element = tester.element<DivElement>(find.byType(Div));
       // 触发 hover state
-      hoverableRender.setHover(true);
+      element.setHover(true);
       await tester.pump();
       // 此时 resolved.bgColor 应该来自 onHover（0xFF111111）
-      expect(
-        (hoverableRender as dynamic).committedResolvedStyle.box.bgColor,
-        const Color(0xFF111111),
-        reason: 'hover 命中 → variant 值',
-      );
+      expect(element.currentStyle.box.bgColor, const Color(0xFF111111), reason: 'hover 命中 → variant 值');
 
       // 改变 baseColor，但 hover 仍命中：变体值不变
       await tester.pumpWidget(build(baseColor: Color(0xFF2196F3)));
-      expect(
-        (hoverableRender as dynamic).committedResolvedStyle.box.bgColor,
-        const Color(0xFF111111),
-        reason: 'hover 仍命中 → variant 值（不被 base 变化覆盖）',
-      );
+      expect(element.currentStyle.box.bgColor, const Color(0xFF111111), reason: 'hover 仍命中 → variant 值（不被 base 变化覆盖）');
 
       // 退出 hover：基色应回到 newStyle.bgColor = blue
-      hoverableRender.setHover(false);
+      element.setHover(false);
       await tester.pump();
-      expect((hoverableRender as dynamic).committedResolvedStyle.box.bgColor, Color(0xFF2196F3));
+      expect(element.currentStyle.box.bgColor, Color(0xFF2196F3));
     });
   });
 

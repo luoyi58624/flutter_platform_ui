@@ -3,7 +3,6 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../../../../flutter_widgets.dart' show Element;
 import '../../../../../styles/style/style.dart' show DivState;
-import '../../../render/div.dart' show RenderDivStateAccess;
 import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';
 
@@ -11,7 +10,7 @@ typedef _StateListenerEntry = ({VoidCallback listener, int mask});
 
 /// 引擎内部的按位订阅，仅保存状态位和失效通知，不创建快照或变更对象。
 @internal
-final class DivStateSource {
+final class DivStateSource implements BuildDependencySource {
   int _bits = 0;
   final List<_StateListenerEntry> _listeners = [];
 
@@ -33,7 +32,7 @@ final class DivStateSource {
   static int _frame = 0;
   static bool _framePending = false;
 
-  /// 监听者集合变化回调。供 Div render 层按需开启高频状态跟踪。
+  /// 监听者集合变化回调。供 DivElement 按需开启高频状态跟踪。
   @internal
   void Function(int changed)? onListenerPresenceChanged;
 
@@ -72,7 +71,7 @@ final class DivStateSource {
 
   /// **读取即订阅** — 登记 [element] 对 [bitMask] 位的 build 依赖。
   ///
-  /// 由 `Div.of` 返回的 StyleContext 状态 getter 调用；render 层经
+  /// 由 `Div.of` 返回的 StyleContext 状态 getter 调用；Element 经
   /// [onListenerPresenceChanged] 感知 0↔1 临界，按需开启高频状态跟踪
   /// （hover/tap 等 dispatcher 门禁）。
   @internal
@@ -87,10 +86,7 @@ final class DivStateSource {
     }
     final frame = _frame;
     final existing = map[element];
-    if (existing == null) {
-      final scope = element.dependOnInheritedWidgetOfExactType<StyleDependencyScope>();
-      assert(scope == null || identical(scope.host.stateSource, this), '状态依赖必须登记到最近视图自己的状态源。');
-    }
+    if (existing == null) StyleDependencyScope.dependOnBuildSource(element, this, null);
     if (existing == null || existing.$2 != frame) {
       // 跨帧首读：重置 mask（旧订阅位随本帧真实读取面重建）。
       map[element] = (bitMask, frame);
@@ -106,7 +102,7 @@ final class DivStateSource {
   }
 
   /// 读者离树时释放 build 订阅，并关闭无人消费的状态跟踪。
-  @internal
+  @override
   void removeBuildDependent(Element dependent) {
     if (_buildDependents?.remove(dependent) == null) return;
     _pendingBuildDependents?.remove(dependent);
@@ -130,7 +126,7 @@ final class DivStateSource {
     if (count != _listeners.length && !_shrinkPending) _refreshInterest();
   }
 
-  /// 使用 render 层 [DivState] bit 值同步状态。
+  /// 按 Element 本轮提交的状态位通知对应读者。
   void updateNodeStateBits(int nextBits) {
     if (nextBits == _bits) return;
 
@@ -176,7 +172,7 @@ final class DivStateSource {
     return pending;
   }
 
-  /// 随渲染宿主销毁；已登记的帧末回调不再保留读者或通知旧宿主。
+  /// 随 Element 销毁；已登记的帧末回调不再保留读者或通知旧宿主。
   void dispose() {
     onListenerPresenceChanged = null;
     _listeners.clear();

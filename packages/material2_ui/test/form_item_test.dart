@@ -111,7 +111,7 @@ void main() {
       ),
     );
     final form = tester.state<M2FormState>(find.byType(M2Form));
-    bool visible() => DivRenderObserver.from(kind.context?.findRenderObject())!.interaction.focusVisible;
+    bool visible() => DivElement.from(kind.context?.findRenderObject())!.focusVisible;
     await tester.tap(find.byType(M2Button));
     await tester.pumpAndSettle();
     expect(kind.hasPrimaryFocus, isTrue);

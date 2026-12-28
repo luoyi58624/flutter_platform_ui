@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show RenderDiv;
+import 'package:core_widgets/cores.dart' show DivElement, EventEngin, RenderDiv;
 import 'package:core_widgets/style.dart' show Dimension, ResolvedStyle;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -35,17 +35,18 @@ class _AncestorProbe extends RenderProxyBox {
 class _Clip extends CustomClipper<Path> {
   final changes = ChangeNotifier();
   double right = 20;
-  int listeners = 0;
+  final _active = <VoidCallback>{};
+  int get listeners => _active.length;
 
   @override
   void addListener(VoidCallback listener) {
-    listeners++;
+    expect(_active.add(listener), isTrue);
     changes.addListener(listener);
   }
 
   @override
   void removeListener(VoidCallback listener) {
-    listeners--;
+    expect(_active.remove(listener), isTrue);
     changes.removeListener(listener);
   }
 
@@ -117,27 +118,27 @@ void main() {
     expect(box.contentOrigin, Offset.zero);
   });
 
-  test('同一容器的 100 个盒子只查一次空父链，换父后重新取得继承值', () {
+  test('100 个独立盒子不重复查找命中祖先，换父后仍保留自己的快照', () {
     final column = RenderFlex(direction: .vertical);
     final proxy = _AncestorProbe(column);
     final owner = PipelineOwner();
-    final rows = List.generate(100, (_) => RenderDiv(style: const .new(width: 48, height: 8)));
+    final rows = List.generate(100, (_) => RenderDiv.resolved(initial));
     // 先插入再统计 attach，排除 adoptChild 的防环检查；以一个孩子为对照，扣除框架本身的访问。
     column.add(rows.first);
     proxy.reads = 0;
     owner.rootNode = proxy;
     final firstReads = proxy.reads;
-    expect(firstReads, greaterThanOrEqualTo(2));
+    expect(firstReads, greaterThan(0));
     owner.rootNode = null;
     column.addAll(rows.sublist(1));
     proxy.reads = 0;
     owner.rootNode = proxy;
-    expect(proxy.reads, firstReads, reason: '另外 99 个孩子不再穿过代理查找样式与命中祖先');
+    expect(proxy.reads, firstReads, reason: '另外 99 个孩子不再穿过代理查找命中祖先');
     owner.rootNode = null;
-    final outer = RenderDiv(style: const .new(color: red))..add(proxy);
+    final outer = RenderDiv.resolved(const .new(textStyle: .new(color: red)))..add(proxy);
     owner.rootNode = outer;
     for (final row in rows) {
-      expect(row.committedResolvedStyle.textStyle.color, red);
+      expect(row.committedResolvedStyle, same(initial));
     }
     owner.rootNode = null;
     outer.remove(proxy);
@@ -449,19 +450,11 @@ void main() {
     clip.changes.dispose();
   });
 
-  test('两种输入模式不能混用；非法载荷不能替换旧内容', () {
-    final composed = RenderDiv();
+  test('手工盒子没有节点或事件；非法载荷不能替换旧内容', () {
     final box = RenderDiv.resolved(initial, child: 'old');
     final child = RenderProxyBox();
-    expect(() => composed.applyStyle(.initial), throwsStateError);
-    expect(() => box.style = null, throwsStateError);
-    expect(() => box.event = null, throwsStateError);
-    expect(() => box.disabled = false, throwsStateError);
-    expect(() => box.setHover(true), throwsStateError);
-    expect(() => box.setTap(true), throwsStateError);
-    expect(() => box.setDark(true), throwsStateError);
-    expect(() => box.setFocus(true), throwsStateError);
-    expect(() => box.setFocusWithin(true), throwsStateError);
+    expect(DivElement.from(box), isNull);
+    expect(EventEngin.of(box), isNull);
     expect(() => box.updateContent(child), throwsFlutterError);
     expect(() => box.updateContent(const SizedBox()), throwsFlutterError);
     expect(() => box.updateContent(const ['a', SizedBox()]), throwsFlutterError);
@@ -477,6 +470,5 @@ void main() {
     box.dispose();
     expect(() => box.add(child), throwsStateError);
     child.dispose();
-    composed.dispose();
   });
 }

@@ -1,16 +1,14 @@
 import 'package:flutter/rendering.dart';
 
-import '../../../../../flutter_widgets.dart' show Widget;
-import '../../../../styles/style/resolved.dart';
-import '../../../../styles/style/style.dart';
-import '../../element/content_binding.dart';
-import '../../icon/engine.dart';
-import '../../render/div.dart';
-import '../../semantics/semantics.dart';
-import '../../text/engine.dart';
-import '../engin/bit_mask.dart';
+import '../../../../flutter_widgets.dart' show Widget;
+import '../../../styles/style/resolved.dart';
+import '../icon/engine.dart';
+import '../semantics/semantics.dart';
+import '../style/engin/bit_mask.dart';
+import '../text/engine.dart';
+import 'div.dart';
 
-/// 按需内容模块与盒模型宿主之间的渲染、子树和生命周期边界。
+/// 按需创建的自绘内容。仅描述布局、绘制和载荷，不接收声明或管理 Element。
 abstract interface class DivContent {
   /// 手工盒子不创建 Element，拒绝需要额外插槽或语义子树的输入。
   static void validateManual(Object? payload, Semantics? semantics) {
@@ -33,14 +31,8 @@ abstract interface class DivContent {
   /// 字体图标仍为文本字形，只有显式矢量载荷切换内容模块。普通字符串始终是文本。
   static bool canUpdate(DivContent current, Object? payload) => (current is IconEngine) == (payload is VectorIconData);
 
-  /// 为需要独立语义坐标的复合载荷创建等价子视图。
-  static Widget? semanticsChild(Object payload, Style? style) => TextEngine.semanticsChild(payload, style);
-
   /// 当前内容载荷。
   Object? get payload;
-
-  /// 创建当前内容所需的 Element 子树绑定。
-  ContentElementBinding createElementBinding(ContentElementHost host);
 
   /// 更新载荷并失效需要重算的内容。
   void setPayload(Object? value);

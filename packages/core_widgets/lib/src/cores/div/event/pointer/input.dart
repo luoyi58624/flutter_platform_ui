@@ -192,7 +192,7 @@ abstract final class EventInput {
         previous = host._dispatchRaw(event, previous);
         if (!down) host._matrix = old;
       }
-      if (press && previous?.focusPreserved != true) target?.focusOnDown(event);
+      if (press && previous?.focusPreserved != true) target?.focusOnDown(event, entry);
     }
     if (route != null && !route._closed) route._begin();
     return previous != null &&
@@ -205,5 +205,5 @@ abstract final class EventInput {
 @internal
 abstract interface class EventInputHost {
   EventEngin? get eventInput;
-  void focusOnDown(PointerDownEvent input);
+  void focusOnDown(PointerDownEvent input, HitTestEntry entry);
 }

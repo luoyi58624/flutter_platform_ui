@@ -26,13 +26,13 @@ void main() {
     await tester.pumpWidget(tree(true));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
-    expect(render.internalStateHas(DivState.selected), isTrue);
+    expect(DivElement.from(render)!.selected, isTrue);
     expect(EventEngin.of(render), isNull);
 
     await tester.pumpWidget(tree(false));
     expect(tester.renderObject(find.byKey(key)), same(render));
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF000000));
-    expect(render.internalStateHas(DivState.selected), isTrue);
+    expect(DivElement.from(render)!.selected, isTrue);
     expect(EventEngin.of(render), isNull);
   });
 
@@ -55,13 +55,13 @@ void main() {
       ),
     );
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
-    expect(render.disabled, isTrue);
+    expect(DivElement.from(render)!.disabled, isTrue);
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
 
     // 监听配置的生命周期不应改变调用方声明的视图状态。
-    render.event = null;
+    DivElement.from(render)!.setEventForTest(null);
     await tester.pump();
-    expect(render.disabled, isTrue);
+    expect(DivElement.from(render)!.disabled, isTrue);
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFFFFFF));
     expect(EventEngin.of(render), isNull);
   });
@@ -116,7 +116,7 @@ void main() {
     await gesture.up();
     expect((oldCancels, newCancels), (1, 0));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
-    expect(render.event, same(newEvent));
+    expect(EventEngin.of(render)?.event, same(newEvent));
     expect(EventEngin.of(render)!.disabled, isTrue);
   });
 }

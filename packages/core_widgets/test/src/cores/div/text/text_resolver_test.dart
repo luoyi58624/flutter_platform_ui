@@ -357,7 +357,7 @@ void main() {
     TextResolver.instance = resolver;
     await tester.pump();
     final owner = PipelineOwner();
-    final host = RenderDiv(child: 'A');
+    final host = RenderDiv.resolved(.initial, child: 'A');
     final result = resolver['A'];
     expect(result.count, 0);
     owner.rootNode = host;

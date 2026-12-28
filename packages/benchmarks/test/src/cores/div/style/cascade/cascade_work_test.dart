@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../../support/core.dart' show BenchmarkProbe, ElTestApp, TestFrame;
+import '../../../../../support/core.dart' show BenchmarkProbe, DivElementTestAccess, ElTestApp, TestFrame;
 
 enum _VariableKey { primary }
 
@@ -113,7 +113,7 @@ void main() {
       await tester.pump();
 
       BenchmarkProbe.reset();
-      tester.renderObject<RenderDiv>(find.byKey(rootKey)).setDark(true);
+      tester.element<DivElement>(find.byKey(rootKey)).setDarkForTest(true);
       await tester.pump();
       final s = BenchmarkProbe.snapshot();
       final work = (s['cascadeTickCount'] ?? 0) + (s['builderBuildCount'] ?? 0);

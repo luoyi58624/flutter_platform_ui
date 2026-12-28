@@ -49,7 +49,7 @@ void main() {
       if (stage == 'resolve') calls.add(node);
     };
     await tester.pumpWidget(tree(blue, green));
-    expect(calls, [tester.renderObject<RenderDiv>(find.byType(Div).first)]);
+    expect(calls, [tester.element<DivElement>(find.byType(Div).first)]);
     expect(child.debugLayoutCount, layouts);
     expect(child.committedResolvedStyle.textStyle.color, green);
     await tester.pumpWidget(tree(blue, null));
@@ -102,12 +102,12 @@ void main() {
         ),
       ),
     );
-    final box = tester.renderObject<RenderDiv>(find.byType(Div));
+    final box = tester.element<DivElement>(find.byType(Div));
     for (final track in [true, false, true]) {
       tap.value = track;
       await tester.pump(frame);
       expect(box.stateSource.hasListenerFor(.pressed), track);
-      expect(box.eventInput != null, track);
+      expect(EventEngin.of(box.renderObject) != null, track);
       changes.clear();
       final mouse = await tester.startGesture(const .new(30, 30), kind: .mouse);
       await tester.pump(frame);
@@ -136,26 +136,26 @@ void main() {
         ),
       ),
     );
-    final box = tester.renderObject<RenderDiv>(find.byType(Div));
-    final input = box.eventInput!;
+    final box = tester.element<DivElement>(find.byType(Div));
+    final input = EventEngin.of(box.renderObject)!;
     final mouse = await tester.startGesture(const .new(30, 30), kind: .mouse);
     reads.value = 1;
     await tester.pump(frame);
-    expect(box.eventInput, same(input));
+    expect(EventEngin.of(box.renderObject), same(input));
     expect(input.pressVisible, isTrue);
     void listen() {}
     box.stateSource.addListener(listen, states: {.pressed});
     reads.value = 2;
     await tester.pump(frame);
-    expect(box.eventInput, same(input));
+    expect(EventEngin.of(box.renderObject), same(input));
     box.stateSource.removeListener(listen);
-    expect(box.eventInput, isNull);
-    expect(box.internalStateHas(.pressed), isFalse);
+    expect(EventEngin.of(box.renderObject), isNull);
+    expect(box.pressed, isFalse);
     await mouse.up();
     box.stateSource.addListener(listen, states: {.pressed});
-    expect(box.eventInput, isNotNull);
+    expect(EventEngin.of(box.renderObject), isNotNull);
     box.stateSource.removeListener(listen);
-    expect(box.eventInput, isNull);
+    expect(EventEngin.of(box.renderObject), isNull);
   });
 
   testWidgets('多个读者先后离树只撤反馈，不取消进行中的业务点击', (tester) async {
@@ -185,18 +185,18 @@ void main() {
         ),
       ),
     );
-    final box = tester.renderObject<RenderDiv>(find.byType(Div));
-    final input = box.eventInput!;
+    final box = tester.element<DivElement>(find.byType(Div));
+    final input = EventEngin.of(box.renderObject)!;
     final mouse = await tester.startGesture(const .new(30, 30), kind: .mouse);
     count.value = 1;
     await tester.pump(frame);
     expect(input.onTapChanged, isNotNull);
-    expect(box.internalStateHas(.pressed), isTrue);
+    expect(box.pressed, isTrue);
     count.value = 0;
     await tester.pump(frame);
-    expect(box.eventInput, same(input));
+    expect(EventEngin.of(box.renderObject), same(input));
     expect(input.onTapChanged, isNull);
-    expect(box.internalStateHas(.pressed), isFalse);
+    expect(box.pressed, isFalse);
     await mouse.up();
     await tester.pump(frame);
     expect(taps, 1);
@@ -213,20 +213,20 @@ void main() {
         child: Column(children: [branch, branch]),
       ),
     );
-    RenderDiv box(int i) => tester.renderObject<RenderDiv>(find.byType(Div).at(i));
+    DivElement box(int i) => tester.element<DivElement>(find.byType(Div).at(i));
     final first = box(0), other = box(3);
-    final changes = box(1).ensureCascadeBridgeChanges();
+    final changes = box(1).styleChanges;
     void replace() {
       changes.removeListener(replace);
-      other.style = const .new(color: blue);
-      first.style = const .new(color: green);
+      other.replaceStyleForTest(const .new(color: blue));
+      first.replaceStyleForTest(const .new(color: green));
     }
 
     changes.addListener(replace);
-    first.style = const .new(color: blue);
+    first.replaceStyleForTest(const .new(color: blue));
     await tester.pump(frame);
     for (var i = 0; i < 6; i++) {
-      expect(box(i).committedResolvedStyle.textStyle.color, i < 3 ? green : blue);
+      expect(box(i).currentStyle.textStyle.color, i < 3 ? green : blue);
     }
   });
 
@@ -245,25 +245,25 @@ void main() {
         ),
       ),
     );
-    final root = tester.renderObject<RenderDiv>(find.byType(Div).first);
-    final middle = tester.renderObject<RenderDiv>(find.byType(Div).at(1));
-    final leaf = tester.renderObject<RenderDiv>(find.byType(Div).last);
+    final root = tester.element<DivElement>(find.byType(Div).first);
+    final middle = tester.element<DivElement>(find.byType(Div).at(1));
+    final leaf = tester.element<DivElement>(find.byType(Div).last);
     final calls = <Object>[];
     BenchmarkProbe.onCascade = (node, stage, _) {
       if (stage == 'resolve') calls.add(node);
     };
-    root.style = const .new(color: red, vars: {#x: 4});
+    root.replaceStyleForTest(const .new(color: red, vars: {#x: 4}));
     expect(calls, [root, middle]);
-    expect(leaf.committedResolvedStyle.vars[#x], 4);
+    expect(leaf.currentStyle.vars[#x], 4);
     middle.setHover(true);
     calls.clear();
-    root.style = const .new(color: blue, vars: {#x: 2});
+    root.replaceStyleForTest(const .new(color: blue, vars: {#x: 2}));
     expect(calls, [root, middle]);
-    expect(leaf.committedResolvedStyle.vars[#x], 3);
-    expect(leaf.committedResolvedStyle.textStyle.color, green);
+    expect(leaf.currentStyle.vars[#x], 3);
+    expect(leaf.currentStyle.textStyle.color, green);
     middle.setHover(false);
-    expect(leaf.committedResolvedStyle.vars[#x], 2);
-    expect(leaf.committedResolvedStyle.textStyle.color, blue);
+    expect(leaf.currentStyle.vars[#x], 2);
+    expect(leaf.currentStyle.textStyle.color, blue);
   });
 
   testWidgets('父同批更新颜色和变量：每个直接子级求值一次，变量按键派发且主题过渡不重播', (tester) async {
@@ -308,14 +308,14 @@ void main() {
       ),
     );
     await tester.pumpWidget(theme(.light));
-    final child = tester.renderObject<RenderDiv>(find.byType(Div).last);
+    final child = tester.element<DivElement>(find.byType(Div).last);
     BenchmarkProbe.onCascade = (node, stage, mask) {
       if (identical(node, child)) path.add((stage, FieldMask.has(mask as FieldMask, TransitionField.color.index)));
     };
     await tester.pumpWidget(theme(.dark));
     await tester.pump(frame);
     expect(path, [('resolve', true), ('commit', true), ('vars', true)]);
-    expect(child.committedResolvedStyle.textStyle.color, blue);
+    expect(child.currentStyle.textStyle.color, blue);
     expect(child.hasActiveAnimationsForTest, isFalse);
     child.setHover(true);
     await tester.pump(frame);

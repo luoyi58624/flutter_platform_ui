@@ -64,7 +64,7 @@ class Text extends Div {
       StyleVariants.variantStatesMaskOf(style) == 0;
 
   @override
-  RenderObjectElement createElement() => _TextElement(this);
+  DivElement createElement() => _TextElement(this);
 }
 
 /// 复用 Div 的挂载、监听和原地更新，只在内容结构变化时展开嵌套文字。

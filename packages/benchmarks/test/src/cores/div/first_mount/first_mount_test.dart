@@ -227,7 +227,9 @@ class _Mount {
         expect(report['beforeGC'], greaterThan(0), reason: '未观测到基线 GC，不能确认空树口径');
         expect(report['afterGC'], greaterThan(0), reason: '未观测到采样后的 GC，不能确认存活口径');
         final classes = report['classes'] as Map;
-        for (final type in ['DivElement', 'RenderDiv']) {
+        // 用实际 VM 类名核对，不把手工盒、基类或额外的第二只盒子算成组件节点。
+        expect(classes['RenderDiv']?[0] ?? 0, 0);
+        for (final type in ['DivElement', '_DivBox']) {
           final count = name == 'div' ? n : 0;
           expect(classes[type]?[0] ?? 0, count);
           expect(classes[type]?[2] ?? 0, count);

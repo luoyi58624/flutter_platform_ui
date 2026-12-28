@@ -364,7 +364,7 @@ abstract class SelectionParticipant {
   bool _detachPending = false;
   bool _orderStale = true;
   bool _disposed = false;
-  List<({RenderDiv source, CascadeBridgeChanges changes, VoidCallback listener})>? _divStyleSources;
+  Set<RenderDiv>? _geometrySources;
 
   /// 所属文档负责分发样式和交互。
   SelectionParticipantRegistrar? get registrar => _registrar;
@@ -418,56 +418,36 @@ abstract class SelectionParticipant {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    _unbindDivStyleSources();
+    _unbindGeometry();
     _drop();
   }
 
-  void _unbindDivStyleSources() {
-    for (final binding in _divStyleSources ?? const []) {
-      binding.changes.removeListener(binding.listener);
+  void _unbindGeometry() {
+    final sources = _geometrySources;
+    if (sources == null) return;
+    for (final box in sources) {
+      box.removeGeometryListener(_geometryChanged);
     }
-    _divStyleSources = null;
+    _geometrySources = null;
   }
 
-  // 由真实参与者订阅祖先，纯容器只发布通用变化，不保存或遍历选区状态。
-  void _syncDivStyleSources(bool bound) {
-    if (!bound) {
-      _unbindDivStyleSources();
-      return;
-    }
+  void _geometryChanged() {
+    if (!_disposed && box.attached) notifySelectionGeometryChanged();
+  }
+
+  /// 变换和裁剪只属于实际渲染祖先。选区颜色由逻辑样式父链处理，不混用两棵树。
+  void _syncGeometry(bool bound) {
+    if (!bound) return _unbindGeometry();
     final sources = <RenderDiv>{};
     for (RenderObject? node = box; node != null; node = node.parent) {
       if (node is RenderDiv) sources.add(node);
     }
-    if (box is RenderDiv) {
-      for (RenderDiv? node = box as RenderDiv; node != null; node = node.internalStyleParent) {
-        sources.add(node);
-      }
-    }
-    final current = _divStyleSources;
-    if (current != null &&
-        current.length == sources.length &&
-        current.every((binding) => sources.contains(binding.source))) {
-      return;
-    }
-    _unbindDivStyleSources();
-    final bindings = _divStyleSources = [];
+    final current = _geometrySources;
+    if (current != null && current.length == sources.length && current.containsAll(sources)) return;
+    _unbindGeometry();
+    _geometrySources = sources;
     for (final source in sources) {
-      final changes = source.ensureCascadeBridgeChanges();
-      var geometryRevision = changes.geometryRevision;
-      void listener() {
-        if (_disposed || !box.attached) return;
-        if (geometryRevision != changes.geometryRevision) {
-          geometryRevision = changes.geometryRevision;
-          notifySelectionGeometryChanged();
-        } else {
-          reattachSelectionRoot();
-          box.markNeedsPaint();
-        }
-      }
-
-      changes.addListener(listener);
-      bindings.add((source: source, changes: changes, listener: listener));
+      source.addGeometryListener(_geometryChanged);
     }
   }
 
@@ -552,7 +532,7 @@ abstract class SelectionParticipant {
     if (_disposed || !box.attached) return;
     _detachPending = false;
     final (:root, :eligible) = _resolveRoot();
-    _syncDivStyleSources(root != null);
+    _syncGeometry(root != null);
     final next = eligible ? root : null;
     final previous = _registrar;
     if (!identical(previous, next)) {
@@ -565,7 +545,7 @@ abstract class SelectionParticipant {
 
   /// 卸载时撤下登记；整个文档同帧重挂（例如预测返回）时保留，帧尾仍未挂回再撤下。
   void detachFromSelectionRoot() {
-    _unbindDivStyleSources();
+    _unbindGeometry();
     final registrar = _registrar;
     if (registrar == null) return;
     _orderStale = true;

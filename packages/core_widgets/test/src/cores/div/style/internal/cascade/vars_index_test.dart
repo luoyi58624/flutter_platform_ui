@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess;
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -105,11 +106,11 @@ void main() {
         child: Div(child: child),
       ),
     );
-    final source = tester.renderObject<RenderDiv>(find.byType(Div));
+    final source = tester.element<DivElement>(find.byType(Div));
     Future<void> check(Map<Object, Object> vars, Iterable<int> expected) async {
       marks.clear();
       builds.clear();
-      source.style = Style(vars: vars);
+      source.replaceStyleForTest(.new(vars: vars));
       expect(marks, unorderedEquals(expected));
       await tester.pump();
       expect(builds, unorderedEquals(expected));
@@ -164,20 +165,20 @@ void main() {
     );
 
     await tester.pumpWidget(tree());
-    final source = tester.renderObject<RenderDiv>(find.byType(Div));
+    final source = tester.element<DivElement>(find.byType(Div));
     await tester.pumpWidget(
       tree(() {
         if (joined) return;
         joined = true;
-        source.style = const Style(vars: {#a: 2});
+        source.replaceStyleForTest(const .new(vars: {#a: 2}));
         expect(Div.of(lateReader).getVar<int>(#a), 2);
-        source.style = const Style(vars: {#a: 1});
+        source.replaceStyleForTest(const .new(vars: {#a: 1}));
       }),
     );
     expect(seen, [('early', 1)]);
     await tester.pump();
     expect(seen, [('early', 1), ('late', 1)]);
-    source.style = const Style(vars: {#a: 1}, fontSize: 24);
+    source.replaceStyleForTest(const .new(vars: {#a: 1}, fontSize: 24));
     await tester.pump();
     expect(seen, [('early', 1), ('late', 1), ('late', 1)]);
   });

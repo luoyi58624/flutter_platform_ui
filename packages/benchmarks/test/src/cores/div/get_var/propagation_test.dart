@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/cores.dart' show Div, DivElement;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/core.dart' show BenchmarkProbe;
+import '../../../../support/core.dart' show BenchmarkProbe, DivElementTestAccess;
 import 'heap.dart';
 
 void main() {
@@ -108,7 +108,7 @@ class _Propagation {
         : allLocal;
     await tester.pumpWidget(_root(low, child));
     _check(count, local + hits - (shape == _Shape.shield ? count : 0));
-    final root = tester.renderObject<RenderDiv>(find.byType(Div).first);
+    final root = tester.element<DivElement>(find.byType(Div).first);
     final visits = shape == _Shape.shared ? 0 : count;
     final setter = <int>[], frame = <int>[];
     final watch = Stopwatch();
@@ -123,7 +123,7 @@ class _Propagation {
         if (inFrame) {
           await tester.pumpWidget(tree);
         } else {
-          root.style = style;
+          root.replaceStyleForTest(style);
         }
         watch.stop();
         if (!inFrame) await tester.pump();
@@ -160,11 +160,11 @@ class _Propagation {
     final child = _child(_Shape.pass);
     await tester.pumpWidget(_root(_rootStyle(1), child));
     _check(count, 0);
-    final hosts = tester.renderObjectList<RenderDiv>(find.byType(Div)).skip(1).toList();
+    final hosts = tester.elementList<DivElement>(find.byType(Div)).skip(1).toList();
     expect(hosts, hasLength(count));
     Future<void> update(bool patch) async {
       for (var i = 0; i < count; i++) {
-        hosts[i].style = patch ? styles[i] : null;
+        hosts[i].replaceStyleForTest(patch ? styles[i] : null);
       }
       await tester.pump();
       _check(count, patch ? count * (count + 1) ~/ 2 : 0);
@@ -176,7 +176,7 @@ class _Propagation {
     // 预热的父表可能已经持有共享副本。换成未合并过的新表，避免把这部分成本扣掉。
     await tester.pumpWidget(_root(_rootStyle(2), child));
     _check(0, 0);
-    expect(tester.renderObjectList<RenderDiv>(find.byType(Div)).skip(1), orderedEquals(hosts));
+    expect(tester.elementList<DivElement>(find.byType(Div)).skip(1), orderedEquals(hosts));
     await sample();
     final control = await sample();
     await update(true);

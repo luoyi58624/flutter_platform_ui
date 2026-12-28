@@ -11,7 +11,7 @@ import '../../../../../../core_widgets/test/testing.dart' show FieldMask;
 @JS('mountResult')
 external set _result(JSString value);
 
-/// 用发布版 dart2js 验证位运算、真实尺寸和生产模式的输入互斥。单独构建，不预热计时进程。
+/// 用发布版 dart2js 验证位运算、真实尺寸和生产模式的内容互斥与释放。单独构建，不预热计时进程。
 void main() {
   void check(bool ok, String reason) {
     if (!ok) throw StateError(reason);
@@ -23,7 +23,7 @@ void main() {
     } on StateError {
       return;
     }
-    throw StateError('发布模式没有阻止混用输入');
+    throw StateError('发布模式未阻止非法写入');
   }
 
   try {
@@ -50,7 +50,6 @@ void main() {
       onDisabled: .new(vars: {#disabled: true}),
     );
     final box = RenderDiv.resolved(.initial);
-    final composed = RenderDiv();
     for (var flags = 0; flags < 32; flags++) {
       final narrow = flags & 1 != 0;
       final dark = flags & 2 != 0;
@@ -73,9 +72,13 @@ void main() {
       box.layout(const BoxConstraints(maxWidth: 160, maxHeight: 40));
       check(box.size == Size(selected ? 0 : 80, hover && !disabled ? 16 : 8), '实际尺寸 $flags: ${box.size}');
     }
-    rejects(() => box.style = null);
-    rejects(() => composed.applyStyle(.initial));
-    composed.dispose();
+    final child = RenderProxyBox();
+    box.add(child);
+    rejects(() => box.updateContent('mixed'));
+    box.remove(child);
+    box.updateContent('text');
+    rejects(() => box.add(child));
+    child.dispose();
     box.dispose();
     rejects(() => box.applyStyle(.initial));
     _result = jsonEncode({'check': 'ok', 'bits': 60, 'combinations': 32, 'guards': 3}).toJS;

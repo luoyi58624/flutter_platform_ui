@@ -2,14 +2,12 @@ import 'package:flutter/foundation.dart' show ValueListenable, internal, protect
 import 'package:flutter/widgets.dart' hide Semantics;
 
 import '../../events/event.dart' show Event;
-import '../../styles/style/style.dart' show Style, StyleVariants;
-import 'element/element.dart' show DivElement;
-import 'render/div.dart' show RenderDiv, RenderDivStateAccess;
+import '../../styles/style/style.dart' show Style;
+import 'element/element.dart' show DivElement, DivElementBinding;
+import 'render/div.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
 import 'style/context.dart' show StyleContext;
 import 'style/internal/dependency_scope.dart' show StyleDependencyScope;
-import 'style/internal/state/build_dependency_phase.dart' show BuildDependencyPhase;
-import 'style/theme_mode.dart' show ThemeModeProvider;
 
 /// Div：盒模型 + 样式 + 事件节点。
 ///
@@ -89,49 +87,13 @@ class Div extends RenderObjectWidget {
       StyleDependencyScope.maybeHostOf(context) == null ? null : StyleContext(context);
 
   @override
-  RenderObjectElement createElement() => DivElement(this);
-
-  // 只为使用物理单位的盒子订阅缩放变化，跨屏时即使样式是 const 也能重绘。
-  void _syncPhysicalPixels(BuildContext context, RenderDiv render, Style? style) {
-    if (style?.options?.physicalPixels == true) {
-      render.syncDecorationPixelRatio(MediaQuery.maybeDevicePixelRatioOf(context));
-    }
-  }
+  DivElement createElement() => DivElement(this);
 
   @override
-  RenderDiv createRenderObject(BuildContext context) {
-    final element = context as DivElement;
-    final style = element.widgetStyle;
-    final environment = StyleVariants.readEnvironmentStates(element, style);
-    final render = RenderDiv(style: style, event: event, semantics: semantics, disabled: disabled, selected: selected);
-    _syncPhysicalPixels(context, render, style);
-    render.bindElementHost(
-      element,
-      styleParent: StyleDependencyScope.maybeHostOf(context),
-      environmentStates: environment,
-    );
-    return render;
-  }
+  RenderDiv createRenderObject(BuildContext context) => (context as DivElement).createBox();
 
   @override
-  void updateRenderObject(BuildContext context, RenderDiv renderObject) {
-    final element = context as DivElement;
-    BuildDependencyPhase.withOrigin(element, () {
-      final style = element.widgetStyle;
-      final environment = StyleVariants.readEnvironmentStates(element, style);
-      _syncPhysicalPixels(context, renderObject, style);
-      renderObject.updateWidgetConfiguration(
-        styleParent: StyleDependencyScope.maybeHostOf(element),
-        style: style,
-        event: event,
-        semantics: semantics,
-        disabled: disabled,
-        selected: selected,
-        environmentStates: environment,
-        themeSwitch: ThemeModeProvider.switchingOf(element),
-      );
-    });
-  }
+  void updateRenderObject(BuildContext context, RenderDiv renderObject) => (context as DivElement).syncWidget();
 }
 
 /// 仅供内核在内容解包后调用子类的受保护方法，不随 [Div] 对外导出。

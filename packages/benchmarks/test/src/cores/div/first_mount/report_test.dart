@@ -146,7 +146,7 @@ void main() {
           'afterGC': 1,
           'layouts': div ? 2 : 0,
           'classes': {
-            if (div) 'RenderDiv': [2, 10, 2, 10],
+            if (div) '_DivBox': [2, 10, 2, 10],
             if (div) 'DivElement': [2, 6, 2, 6],
             'Other': [1, bytes, 0, offset],
           },
@@ -179,6 +179,7 @@ void main() {
       raw.replaceFirst('"gc":0', '"gc":1'),
       raw.replaceFirst('"afterGC":1', '"afterGC":0'),
       raw.replaceFirst('"DivElement"', '"OtherNode"'),
+      raw.replaceFirst('"_DivBox"', '"RenderDiv"'),
       raw.replaceFirst('"total":[1,', '"total":[2,'),
       '$raw\n$raw',
       process('L', 0),

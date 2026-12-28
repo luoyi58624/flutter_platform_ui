@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../flutter_widgets.dart';
 import '../../../styles/style/style.dart' show DivState, Style;
-import '../render/div.dart' show RenderDivStateAccess;
+import '../element/element.dart' show DivElement, DivInheritance, DivInput;
 import 'internal/dependency_scope.dart' show StyleDependencyScope;
 import 'theme_mode.dart' show ThemeModeProvider;
 
@@ -12,6 +12,10 @@ import 'theme_mode.dart' show ThemeModeProvider;
 /// 运行时仍是原 [BuildContext]，不分配包装对象，也不缓存可能随换父改变的宿主。
 /// 请通过 [StyleContext] 静态类型访问成员，而不是通过 `dynamic` 调用。
 extension type StyleContext(BuildContext _context) {
+  /// 最近的逻辑 Div 节点，不订阅变化。不要在异步操作后沿用已卸载的节点。
+  /// 需要容许没有祖先的情况时使用 Div.maybeOf(context)?.element。
+  DivElement get element => StyleDependencyScope.maybeHostOf(_context) ?? (throw StateError('当前上下文没有 Div 祖先。'));
+
   /// 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。
   bool get isDark => ThemeModeProvider.isDark(_context);
 
@@ -28,9 +32,6 @@ extension type StyleContext(BuildContext _context) {
 
   /// 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。
   ///
-  /// 性能对比：
-  /// * `InheritedWidget` 约 70–81 ns/次；
-  /// * `getVar` 约 91–99 ns/次；
   T? getVar<T extends Object>(Object key) {
     final value = StyleDependencyScope.readVariable(_context, key);
     if (value == null) return null;
@@ -65,9 +66,7 @@ extension type StyleContext(BuildContext _context) {
   bool _has(DivState state) {
     final access = StyleDependencyScope.maybeHostOf(_context);
     if (access == null) return false;
-    final mask = 1 << state.index;
-    access.stateSource.dependOnBits(_context as Element, mask);
-    return (access.internalStateBits & mask) != 0;
+    return access.readStateForBuild(_context as Element, state);
   }
 }
 

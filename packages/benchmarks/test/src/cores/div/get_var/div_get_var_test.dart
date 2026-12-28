@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/cores.dart' show Div, DivElement, RenderDiv;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/core.dart' show DivElementTestAccess;
 import 'heap.dart';
 import 'injection_fixture.dart';
 
@@ -212,11 +213,11 @@ class _Benchmark {
     final unit = load == _Load.repeat ? 8 : changed;
     await tester.pumpWidget(_Tree.root(low, child));
     _check(count, hits * unit);
-    final host = tester.renderObject<RenderDiv>(find.byType(Div).first);
+    final host = tester.element<DivElement>(find.byType(Div).first);
     final setter = <int>[], frame = <int>[];
     final watch = Stopwatch();
     for (final inFrame in [false, true]) {
-      // 偶数次切换保证帧外测完后 RenderDiv 与 Widget 声明重新一致。
+      // 偶数次切换保证帧外测完后 DivElement 与 Widget 声明重新一致。
       for (var i = 0; i < 28; i++) {
         final next = i.isEven ? high : low;
         final root = _Tree.root(next, child);
@@ -226,7 +227,7 @@ class _Benchmark {
         if (inFrame) {
           await tester.pumpWidget(root);
         } else {
-          host.style = next;
+          host.replaceStyleForTest(next);
         }
         watch.stop();
         if (i >= 7) (inFrame ? frame : setter).add(watch.elapsedMicroseconds);
@@ -328,7 +329,10 @@ class _Benchmark {
         if (i >= 7) frame.add(watch.elapsedMicroseconds);
         _check(hits, 0);
       }
-      final colors = tester.renderObjectList<RenderDiv>(find.byType(Div)).skip(1).map((r) => r.style?.bgColor);
+      final colors = tester
+          .renderObjectList<RenderDiv>(find.byType(Div))
+          .skip(1)
+          .map((r) => r.committedResolvedStyle.box.bgColor);
       expect(colors, hasLength(count));
       expect(colors, everyElement(mode == 'static' ? light : dark));
       if (!warmUp) _emit({'theme': mode, 'builds': hits, 'frameUs': _stats(frame)});

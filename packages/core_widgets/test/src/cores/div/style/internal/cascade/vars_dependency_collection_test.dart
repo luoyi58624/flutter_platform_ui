@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/style/engin/inherited_vars.dart';
+import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess;
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,8 +20,8 @@ Widget _host(GlobalKey key, Widget child) => Directionality(
   ),
 );
 
-void _setVars(RenderDiv source, {num a = 1, int b = 1}) {
-  source.style = Style(vars: {'a': a, 'b': b});
+void _setVars(DivElement source, {num a = 1, int b = 1}) {
+  source.replaceStyleForTest(.new(vars: {'a': a, 'b': b}));
 }
 
 void main() {
@@ -83,7 +84,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<RenderDiv>(find.byKey(key));
+    final source = tester.element<DivElement>(find.byKey(key));
     _setVars(source, a: 1.0);
     await tester.pump();
     expect(seen, [isA<int>(), isA<double>()]);
@@ -115,13 +116,13 @@ void main() {
         ),
       ),
     );
-    final parent = tester.renderObject<RenderDiv>(find.byKey(key));
-    final child = tester.renderObject<RenderDiv>(find.byKey(childKey));
-    child.style = Style(vars: {'a': 1});
+    final parent = tester.element<DivElement>(find.byKey(key));
+    final child = tester.element<DivElement>(find.byKey(childKey));
+    child.replaceStyleForTest(.new(vars: {'a': 1}));
     _setVars(parent, a: 1.0);
     await tester.pump();
     expect(seen, [isA<int>()]);
-    child.style = null;
+    child.replaceStyleForTest(null);
     await tester.pump();
     expect(seen, [isA<int>(), isA<double>()]);
     _setVars(parent);
@@ -169,7 +170,7 @@ void main() {
       },
     );
     await tester.pumpWidget(_host(key, reader));
-    final source = tester.renderObject<RenderDiv>(find.byKey(key));
+    final source = tester.element<DivElement>(find.byKey(key));
     final baseline = builds;
 
     final timestamp = tester.binding.currentSystemFrameTimeStamp;
@@ -203,7 +204,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<RenderDiv>(find.byKey(key));
+    final source = tester.element<DivElement>(find.byKey(key));
     final timestamp = tester.binding.currentSystemFrameTimeStamp;
     final baseline = builds;
 
@@ -240,7 +241,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<RenderDiv>(find.byKey(key));
+    final source = tester.element<DivElement>(find.byKey(key));
 
     rebuild(() => readsVariables = false);
     await tester.pump(const Duration(milliseconds: 16));
@@ -278,7 +279,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<RenderDiv>(find.byKey(key));
+    final source = tester.element<DivElement>(find.byKey(key));
     final baseline = builds;
 
     rebuild(() => readB = false);
@@ -311,7 +312,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<RenderDiv>(find.byKey(key));
+    final source = tester.element<DivElement>(find.byKey(key));
     final baseline = builds;
 
     _setVars(source, a: 2);
@@ -348,7 +349,7 @@ void main() {
         ),
       ),
     );
-    final source = tester.renderObject<RenderDiv>(find.byKey(key));
+    final source = tester.element<DivElement>(find.byKey(key));
     final baseline = builds;
 
     readB = false;
@@ -402,7 +403,7 @@ void main() {
           ),
         ),
       );
-      final source = tester.renderObject<RenderDiv>(find.byKey(key));
+      final source = tester.element<DivElement>(find.byKey(key));
       final baseline = builds;
       var ran = false;
       layoutWork.value = () {
@@ -465,11 +466,11 @@ void main() {
     );
 
     await tester.pumpWidget(tree(true));
-    final left = tester.renderObject<RenderDiv>(find.byKey(leftKey));
+    final left = tester.element<DivElement>(find.byKey(leftKey));
     _setVars(left, a: 2);
     await tester.pump();
     await tester.pumpWidget(tree(false));
-    final right = tester.renderObject<RenderDiv>(find.byKey(rightKey));
+    final right = tester.element<DivElement>(find.byKey(rightKey));
     expect(value, 10);
     final afterMove = builds;
 

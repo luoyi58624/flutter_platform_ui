@@ -15,6 +15,7 @@ import '../../../../flutter_widgets.dart';
 import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../../styles/style/style.dart' show Style;
 import '../../div/index.dart';
+import '../../div/element/element.dart' show DivElementBinding;
 import '../../scroll/position.dart';
 import '../core/auto_scroll.dart';
 import '../core/boundary.dart';

@@ -349,7 +349,14 @@ final class _TextSelectionAdapter extends SelectionContent {
       _engine._host!.committedResolvedStyle.userSelect != UserSelect.none &&
       selectionTextLength > 0;
 
-  OnSelectionPaint _resolveSelectionPaint() => _engine._host?.resolveSelectionPaint() ?? OnSelectionPaint.empty;
+  OnSelectionPaint _resolveSelectionPaint() {
+    final box = _engine._host;
+    if (box == null) return .empty;
+    final element = DivElement.from(box);
+    if (element != null) return element.resolveSelectionPaint();
+    final style = box.committedResolvedStyle;
+    return .new(bgColor: style.selectionBackgroundColor, color: style.selectionColor);
+  }
 
   /// 测试读取选中文字前景色覆盖后的文本树。
   InlineSpan? selectedTextOverlaySpanForTest() {

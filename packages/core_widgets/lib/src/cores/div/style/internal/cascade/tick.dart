@@ -24,58 +24,6 @@ typedef CascadeTickResult = ({
 class CascadeTick {
   const CascadeTick._();
 
-  /// mount 首 commit 时 box 组内仍需 diff 的位：backdropFilter / filter——
-  /// 它们从 null 变非 null 需要 `markNeedsCompositingBitsUpdate`（层结构变化，
-  /// 与 layout/paint 脏位不同，新建 render 不天然携带）。
-  static final FieldMask _mountFilters = FieldMask.or(
-    FieldMask.bit(TransitionField.backdropFilter.index),
-    FieldMask.bit(TransitionField.filter.index),
-  );
-
-  /// 无动画的提交共用同一差异计算。null 明确表示从未提交过，而非某个默认样式。
-  static FieldMask diff(ResolvedStyle? previous, ResolvedStyle target, {bool hasConsumers = true}) {
-    if (identical(previous, target)) return .empty;
-    final first = previous == null;
-    // 新盒子已有布局和绘制脏位；无后代、无滤镜时无需扫描任何字段。
-    if (first && !hasConsumers && target.box.filter == null && target.box.backdropFilter == null) return .empty;
-    final old = previous ?? ResolvedStyle.initial;
-    final groups = _groups(old, target, mounting: first, hasConsumers: hasConsumers);
-    if (groups.isEmpty) return .empty;
-    var changed = FieldMask.empty;
-    for (final field in groups.fields) {
-      if (!_valuesEqual(field.read(old), field.read(target))) changed = .setBit(changed, field.index);
-    }
-    return changed;
-  }
-
-  /// 只比较发生变化的组。旧值被清除也算变化，不能只查看新声明的位图。
-  static FieldMask _groups(
-    ResolvedStyle oldCommitted,
-    ResolvedStyle newTarget, {
-    bool mounting = false,
-    bool hasConsumers = true,
-  }) {
-    var iterMask = FieldMask.empty;
-    if (!mounting || hasConsumers) {
-      if (!identical(oldCommitted.textStyle, newTarget.textStyle) ||
-          oldCommitted.textAlign != newTarget.textAlign ||
-          oldCommitted.softWrap != newTarget.softWrap ||
-          oldCommitted.textOverflow != newTarget.textOverflow ||
-          oldCommitted.maxLines != newTarget.maxLines ||
-          oldCommitted.textDecorationLine != newTarget.textDecorationLine ||
-          oldCommitted.textBackgroundColor != newTarget.textBackgroundColor) {
-        iterMask = textGroupMask;
-      }
-      if (!identical(oldCommitted.inheritedBox, newTarget.inheritedBox)) {
-        iterMask = FieldMask.or(iterMask, inheritedBoxGroupMask);
-      }
-    }
-    if (!identical(oldCommitted.box, newTarget.box)) {
-      iterMask = FieldMask.or(iterMask, mounting ? _mountFilters : boxGroupMask);
-    }
-    return iterMask;
-  }
-
   /// 仅对已有时间输入的节点同步动画。声明只用于取得有效时序，不再计算目标。
   static CascadeTickResult tick({
     required ResolvedStyle newTarget,
@@ -89,7 +37,7 @@ class CascadeTick {
     FieldMask inheritedThemeAnimationMask = FieldMask.empty,
     FieldMask keyframeAnimationMask = FieldMask.empty,
   }) {
-    final iterMask = _groups(oldCommitted, newTarget);
+    final iterMask = FieldSpecs.changedGroups(oldCommitted, newTarget);
     var changedMask = FieldMask.empty;
     ResolvedStyleBuilder? builder;
 

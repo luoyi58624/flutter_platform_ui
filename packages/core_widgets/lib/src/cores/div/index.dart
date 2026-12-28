@@ -3,6 +3,7 @@ library;
 
 // 视图、样式引擎与环境
 export 'div.dart' show Div;
+export 'element/element.dart' show DivElement;
 export 'style/index.dart'
     show
         StyleEngin,
@@ -39,7 +40,6 @@ export 'semantics/semantics.dart' show Semantics, SemanticsExt;
 export 'text/engine.dart' show TextResolver;
 export 'text/painter.dart' show TextPainter;
 
-// 渲染对象和观察接口
+// 渲染对象与边框绘制
 export 'render/div.dart' show RenderDiv;
-export 'render/observer.dart' show DivRenderObserver, DivStyleBinding;
 export 'render/box_painter.dart' show DivBorderPainter;

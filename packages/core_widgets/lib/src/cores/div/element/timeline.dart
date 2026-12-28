@@ -1,30 +1,39 @@
-part of 'div.dart';
+part of 'element.dart';
 
-/// 只有声明输入经过这条时间线：算目标、叠加关键帧和过渡，再提交当前帧。
-/// RenderDiv.resolved 的调用方直接提供当前帧，不需要时钟，也不走这里。
-extension _StyleFrames on RenderDiv {
-  /// 首挂和输入变化时各求一次目标。挂载不为普通字段启动过渡。
-  InheritedDelta? _reresolve({
-    FieldMask inheritedThemeAnimationMask = FieldMask.empty,
-    bool inWalk = false,
-    bool mounting = false,
-  }) {
-    if (_isDisposing) return null;
-    // 零时长主题切换不新建动画驱动，已有驱动仍参与本轮级联以处理在途动画。
-    final theme = _pendingThemeTransition;
+/// 每个实际使用动画的节点才有一份时间线。两种动画共用时钟环境，
+/// 采样只写入发生变化的字段，不重新构建 Widget，也不重复解析 Style。
+final class _Timeline {
+  _Timeline(this._node, this.target);
+
+  final DivElement _node;
+  ResolvedStyle target;
+  StyleAnimationDriver? _animDriver;
+  KeyframeRunner? _keyframeRunner;
+  ValueListenable<TickerModeData>? _tickerModeNotifier;
+  ThemeModeData? _pendingThemeTransition;
+  bool _pendingThemeClearScheduled = false;
+  FieldMask _pendingAuto = .empty;
+
+  Style? get _style => _node._style;
+  int get _stateBits => _node._stateBits;
+
+  /// 关键帧的首个取样发生在建盒之前。普通过渡不参与首挂。
+  ResolvedStyle initial() {
+    final values = _syncKeyframes(target);
+    return values == null ? target : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: values).$1;
+  }
+
+  /// 先叠加关键帧，再由未被占用的字段参与过渡。
+  void resolve(ResolvedStyle next, {required bool mounting, required FieldMask theme, required bool inherited}) {
+    target = next;
+    final previous = _node.currentStyle;
+    final parameters = _pendingThemeTransition;
     final needsDriver =
         !mounting &&
         (_hasActiveAnimations ||
-            (theme == null ? StyleVariants.mayDeclareTransitionsOf(_style) : theme.duration != Duration.zero));
-    final previous = _committedResolved;
-    assert(BenchmarkProbe.trace(this, 'resolve', inheritedThemeAnimationMask));
-    final target = StyleEngin.evaluate(
-      style: _style,
-      parent: _parentResolved,
-      state: _stateBits,
-      previousVars: previous.vars,
-    );
-    _targetResolved = target;
+            (parameters == null
+                ? StyleVariants.mayDeclareTransitionsOf(_style)
+                : parameters.duration != Duration.zero));
     final keyframes = _syncKeyframes(target);
     final frame = keyframes == null
         ? target
@@ -37,25 +46,24 @@ extension _StyleFrames on RenderDiv {
             state: _stateBits,
             driver: _animDriver,
             createDriver: _animDriver == null ? _ensureAnimDriver : null,
-            forceTransitionDuration: theme?.duration,
-            forceTransitionCurve: theme?.curve,
-            inheritedThemeAnimationMask: inheritedThemeAnimationMask,
+            forceTransitionDuration: parameters?.duration,
+            forceTransitionCurve: parameters?.curve,
+            inheritedThemeAnimationMask: theme,
             keyframeAnimationMask: keyframes == null ? .empty : FieldSpecs.maskOf(keyframes.keys),
           )
         : null;
-    // 瞬时切换没有后续动画帧，直接把本帧变化作为主题终值传下去，避免子节点再启动自己的过渡。
-    return _commitResolved(
+    _scheduleMeasurement();
+    _node._commit(
       sample?.newCommitted ?? frame,
-      sample?.changedMask,
-      checkedVars: previous.vars,
-      inWalk: inWalk,
-      instantTheme: theme?.duration == Duration.zero,
-      themeAnimationMask: inheritedThemeAnimationMask,
+      changes: sample?.changedMask,
+      inherited: inherited,
+      instantTheme: parameters?.duration == Duration.zero,
+      theme: theme,
     );
   }
 
   void _onAnimTick() {
-    if (_isDisposing || !attached) return;
+    if (!_node._isActiveInTree || !_node.renderObject.attached) return;
     final driver = _animDriver!;
     final fieldValues = <TransitionField, Object?>{};
     var themeAnimationMask = FieldMask.empty;
@@ -72,13 +80,12 @@ extension _StyleFrames on RenderDiv {
 
   /// 过渡、关键帧和入场都从当前帧只写入变化字段，不重新解析声明。
   void _commitSample(Map<TransitionField, Object?> values, [FieldMask theme = FieldMask.empty]) {
-    final (next, changes) = CascadeTick.writeFieldsFromAnimation(oldCommitted: _committedResolved, fieldValues: values);
-    if (changes.isNotEmpty) _commitResolved(next, changes, themeAnimationMask: theme);
+    final (next, changes) = CascadeTick.writeFieldsFromAnimation(oldCommitted: _node.currentStyle, fieldValues: values);
+    if (changes.isNotEmpty) _node._commit(next, changes: changes, theme: theme);
   }
 
   // 同帧 Widget 重建也使用主题过渡，帧末清理。
-  void _markThemeTransition(ThemeModeData value) {
-    if (!_styleAttached) return;
+  void markTheme(ThemeModeData value) {
     _pendingThemeTransition = value;
     if (_pendingThemeClearScheduled) return;
     _pendingThemeClearScheduled = true;
@@ -88,14 +95,16 @@ extension _StyleFrames on RenderDiv {
     });
   }
 
-  TickerModeData get _effectiveTickerMode => _tickerModeActive
-      ? (_tickerModeNotifier?.value ?? TickerModeData.fallback)
-      : const TickerModeData(enabled: false, forceFrames: false);
+  void _updateTickerMode() {
+    final value = _tickerModeNotifier?.value ?? TickerModeData.fallback;
+    _animDriver?.tickerMode = value;
+    _keyframeRunner?.tickerMode = value;
+  }
 
   /// 两条时间线共用一份订阅。时钟开始前取得当前模式，最后一个停表后立即解绑。
   void _syncTickerSource() {
     final running = (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false);
-    final source = _tickerModeActive && attached && running ? _host?.tickerModeNotifier : null;
+    final source = running && _node._isActiveInTree ? TickerMode.getValuesNotifier(_node) : null;
     if (!identical(source, _tickerModeNotifier)) {
       _tickerModeNotifier?.removeListener(_updateTickerMode);
       _tickerModeNotifier = source;
@@ -140,8 +149,8 @@ extension _StyleFrames on RenderDiv {
   /// 时间推进只采样，不重新解析声明。
   void _onKeyframeTick() {
     final runner = _keyframeRunner;
-    if (runner == null || _isDisposing || !attached) return;
-    final values = runner.sample(_targetResolved);
+    if (runner == null || !_node._isActiveInTree || !_node.renderObject.attached) return;
+    final values = runner.sample(target);
     if (values.isEmpty) return;
     if (_hasActiveAnimations) {
       for (final field in values.keys) {
@@ -156,7 +165,7 @@ extension _StyleFrames on RenderDiv {
   ///
   /// 规则见 [Style.starting] 文档：仅 effective transitions 覆盖的非离散
   /// 字段生效；保留节点重挂不重播。
-  void _maybeStartEnterTransitions() {
+  void startEntrance() {
     final starting = _style?.starting;
     if (starting == null) return;
     final startingValues = StyleSpec.of(starting).declarations;
@@ -170,7 +179,7 @@ extension _StyleFrames on RenderDiv {
       if (transition == null || (transition.duration == Duration.zero && transition.delay == Duration.zero)) {
         continue;
       }
-      final targetValue = field.read(_committedResolved);
+      final targetValue = field.read(_node.currentStyle);
       if (startValue == targetValue) continue;
       final animation = FieldAnimation(
         field: field,
@@ -183,48 +192,63 @@ extension _StyleFrames on RenderDiv {
       _ensureAnimDriver().startAnimation(animation);
       (pinValues ??= <TransitionField, Object?>{})[field] = startValue;
     }
-    // 首帧使用起始值；后续过渡按时钟采样。
+
+    _scheduleMeasurement();
     if (pinValues != null) _commitSample(pinValues);
   }
 
-  /// 将 width / height 的 auto 端点冻结为真实 used-size，供 transition 连续插值。
+  /// 离开 auto 时读取上次真实盒尺寸，进入 auto 必须等新内容参与布局。
   double? _resolveLengthSnapshot(TransitionField field, bool fromAuto) {
-    if (!attached) return null;
+    final box = _node.renderObject;
+    if (!box.attached) return null;
     if (fromAuto) {
-      if (!hasSize) return null;
-      return field == .width ? _boxSize.width : _boxSize.height;
+      if (!box.hasSize) return null;
+      return field == .width ? box.boxSize.width : box.boxSize.height;
     }
-    // explicit → auto 的终点依赖更新后的 child、目标样式与父约束。style setter
-    // 发生在 child update 之前，此处只登记；同帧真实 layout 会一次性测出终点。
-    _pendingAutoLengthSnapshotMask = FieldMask.setBit(_pendingAutoLengthSnapshotMask, field.index);
-    markNeedsLayout();
+    _pendingAuto = .setBit(_pendingAuto, field.index);
     return null;
   }
 
-  /// 在真实 layout 中用最终 target 样式和已更新 child 补齐 `to:auto` 快照。
-  void _resolvePendingAutoLengthSnapshots(_BoxLayout committed) {
-    final pending = _pendingAutoLengthSnapshotMask;
-    if (pending.isEmpty) return;
-    _pendingAutoLengthSnapshotMask = FieldMask.empty;
-
-    final driver = _animDriver;
-    if (driver == null) return;
-    final widthAnimation = FieldMask.has(pending, TransitionField.width.index) ? driver.animationOf(.width) : null;
-    final heightAnimation = FieldMask.has(pending, TransitionField.height.index) ? driver.animationOf(.height) : null;
-    final needsWidth = widthAnimation != null && widthAnimation.to == null && _targetResolved.box.width == null;
-    final needsHeight = heightAnimation != null && heightAnimation.to == null && _targetResolved.box.height == null;
-    if (!needsWidth && !needsHeight) return;
-
-    // 两轴同时 auto 只做一次真实子树测量；随后正式 layout 会按动画当前值再排
-    // 一次，故目标测量产生的 child offset/size 不会泄漏到本帧输出。
-    final autoSize = _layoutBoxSizeForResolved(_targetResolved, committed);
-    // 子树布局可同步更换目标或销毁节点。只允许将结果写回开始测量的那一代。
-    if (_isDisposing || !attached) return;
-    if (needsWidth && identical(driver.animationOf(.width), widthAnimation)) {
-      widthAnimation.replaceNullLerpEndpoint(.pixels(autoSize.width));
+  /// 同一轮的两轴共用真实布局。期间换向或销毁时，旧结果不能写入新动画。
+  void _scheduleMeasurement() {
+    final fields = _pendingAuto;
+    if (fields.isEmpty) return;
+    final driver = _animDriver!;
+    final width = FieldMask.has(fields, TransitionField.width.index) ? driver.animationOf(.width) : null;
+    final height = FieldMask.has(fields, TransitionField.height.index) ? driver.animationOf(.height) : null;
+    final w = width != null && width.to == null && target.box.width == null;
+    final h = height != null && height.to == null && target.box.height == null;
+    if (!w && !h) {
+      _pendingAuto = .empty;
+      _node.renderObject.cancelMeasurement();
+      return;
     }
-    if (needsHeight && identical(driver.animationOf(.height), heightAnimation)) {
-      heightAnimation.replaceNullLerpEndpoint(.pixels(autoSize.height));
-    }
+    final expected = target;
+    _node.renderObject.measureOnLayout(expected, (size) {
+      if (!_node._isActiveInTree || !identical(target, expected)) return;
+      _pendingAuto = .empty;
+      if (w && identical(width, driver.animationOf(.width))) {
+        width.replaceNullLerpEndpoint(.pixels(size.width));
+      }
+      if (h && identical(height, driver.animationOf(.height))) {
+        height.replaceNullLerpEndpoint(.pixels(size.height));
+      }
+    });
+  }
+
+  void stop() {
+    _pendingAuto = .empty;
+    _pendingThemeTransition = null;
+    _animDriver?.cancelAll();
+    _keyframeRunner?.reset();
+    _tickerModeNotifier?.removeListener(_updateTickerMode);
+    _tickerModeNotifier = null;
+  }
+
+  void dispose() {
+    _tickerModeNotifier?.removeListener(_updateTickerMode);
+    _tickerModeNotifier = null;
+    _animDriver?.dispose();
+    _keyframeRunner?.dispose();
   }
 }

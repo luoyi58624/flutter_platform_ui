@@ -12,16 +12,15 @@ import 'package:flutter/services.dart' show CharacterBoundary;
 import '../../../../flutter_widgets.dart' show IconData, Widget, WidgetSpan;
 import '../../selection/core/core.dart';
 import '../div.dart' show Div;
-import '../element/content_binding.dart';
+import '../element/element.dart';
 import '../render/content_sizes.dart';
-import '../render/div.dart' show RenderDiv, RenderDivStateAccess;
+import '../render/div.dart' show RenderDiv, RenderDivBinding;
 import '../../../foundation/benchmark_probe.dart';
 import '../style/engin/bit_mask.dart';
-import '../style/internal/content.dart';
+import '../render/content.dart';
 import '../style/engin/field_spec.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';
-import 'binding.dart';
 import 'icon_span.dart' show FontIconSpan;
 import 'inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
 import 'painter.dart';
@@ -131,7 +130,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   static TextEngine? create(RenderDiv host, Object? payload) {
     if (payload == null) return null;
     if (payload is Widget) {
-      if (host.ownerNode == null) throw FlutterError('RenderDiv 无 Element，不能直接接收 Widget 内容。');
+      if (DivElement.from(host) == null) throw FlutterError('RenderDiv 无 Element，不能直接接收 Widget 内容。');
       return null;
     }
     assert(() {
@@ -155,14 +154,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       rethrow;
     }
   }
-
-  /// 复合文本的语义边界使用等价子视图，段落参数仍来自本地声明。
-  static Widget? semanticsChild(Object payload, Style? style) => payload is Iterable || payload is InlineSpan
-      ? Div(
-          style: Style(textOptions: style?.textOptions),
-          child: payload,
-        )
-      : null;
 
   /// 富文本按值比较：Text 等每次构建都新建 TextSpan，等值重建不能当成换内容而重新排版、打断拖选。
   /// TextSpan.== 未比较 locale 和 spellOut，后者还影响外部解析资格。
@@ -247,14 +238,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 绑定宿主；选区参与者在挂载到文档根下时才创建。
   void bindHost({required RenderDiv host}) {
     _host = host;
-    _elementManaged = host.ownerNode != null;
+    _elementManaged = DivElement.from(host) != null;
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-  }
-
-  @override
-  ContentElementBinding createElementBinding(ContentElementHost host) {
-    _elementManaged = true;
-    return TextElementBinding(host, this);
   }
 
   /// 推送文本专属环境，普通视图不持有这些依赖与状态。

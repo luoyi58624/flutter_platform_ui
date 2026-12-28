@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivTestAccess;
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,7 +91,7 @@ void main() {
         final render = tester.renderObject<RenderDiv>(find.byKey(key));
         void expectOpacity(double value) {
           expect(render.committedResolvedStyle.box.opacity, closeTo(value, 1e-9));
-          expect(render.targetStyleForTest.box.opacity, 0.6);
+          expect(DivElement.from(render)!.targetStyle.box.opacity, 0.6);
         }
 
         final startReversed =

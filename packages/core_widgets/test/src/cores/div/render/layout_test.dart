@@ -57,7 +57,7 @@ void main() {
     }
 
     Future<void> hover(WidgetTester tester, Key key) async {
-      renderDivOf(tester, key).setHover(true);
+      tester.element<DivElement>(find.byKey(key)).setHover(true);
       await tester.pump();
     }
 
@@ -98,7 +98,7 @@ void main() {
         expect(render.size, const Size(200, 48));
         expect(render.committedResolvedStyle.box.bgColor, Color(0xFF4CAF50));
 
-        render.setDark(true);
+        DivElement.from(render)!.setDarkForTest(true);
         await tester.pump();
         expect(render.committedResolvedStyle.textStyle.color, _darkText);
       });
@@ -703,7 +703,7 @@ void main() {
         final r = outer(tester);
         final layoutsBefore = r.debugLayoutCount;
 
-        r.setHover(true);
+        DivElement.from(r)!.setHover(true);
         await tester.pump();
 
         expect(r.debugLayoutCount, greaterThan(layoutsBefore), reason: 'aspectRatio layout-affecting，hover 应重 layout');

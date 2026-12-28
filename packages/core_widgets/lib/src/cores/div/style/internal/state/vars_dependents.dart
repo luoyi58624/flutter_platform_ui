@@ -12,7 +12,7 @@ import 'var_bucket.dart';
 
 part 'var_index.dart';
 
-/// build 侧变量依赖的注册与派发，由 render 在首次读取时懒建。
+/// build 侧变量依赖的注册与派发，由 DivElement 在首次读取时懒建。
 @internal
 class VarsBuildDependents implements BuildDependencySource {
   /// 以当前已提交变量表为初始派发基准创建。
@@ -131,7 +131,7 @@ class VarsBuildDependents implements BuildDependencySource {
     reader.markNeedsBuild();
   }
 
-  /// render 销毁时释放读者与待派发内容，之后所有入口不再生效。
+  /// Element 销毁时释放读者与待派发内容，之后所有入口不再生效。
   void dispose() {
     _disposed = true;
     _vars = const {};

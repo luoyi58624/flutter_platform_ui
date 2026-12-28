@@ -9,6 +9,7 @@ import '../foundation/haptics.dart';
 import '../events/event.dart';
 import 'div/event/index.dart';
 import 'div/index.dart' show Div;
+import 'div/element/element.dart' show DivElement, DivInput;
 import 'scroll/position.dart';
 import 'div/render/div.dart';
 
@@ -66,26 +67,25 @@ class _RenderTouchAction extends RenderProxyBox {
   bool enabled;
 
   // 读取实际宿主而不是构造时的配置，保留波纹等包装附加的事件。
-  RenderDiv? get _renderDiv {
+  DivElement? get _item {
     RenderBox? node = child;
     while (node is RenderProxyBox && node is! RenderDiv) {
       node = node.child;
     }
-    return node is RenderDiv ? node : null;
+    return DivElement.from(node);
   }
 
   EventHandler<TapEventDetails>? get onTap {
-    final renderDiv = _renderDiv;
-    return !enabled || renderDiv == null || renderDiv.disabled ? null : renderDiv.event?.onTap;
+    final item = _item;
+    return !enabled || item == null || item.disabled ? null : item.widget.event?.onTap;
   }
 
   void press(bool value) {
-    final renderDiv = _renderDiv;
-    if (attached && renderDiv != null) renderDiv.setTap(value);
+    if (attached) _item?.setPressed(value);
   }
 
   void activate(PointerUpEvent event) {
-    final renderDiv = _renderDiv;
+    final renderDiv = _item?.renderObject;
     if (!attached || renderDiv == null) return;
     onTap?.call(
       TapEventDetails(

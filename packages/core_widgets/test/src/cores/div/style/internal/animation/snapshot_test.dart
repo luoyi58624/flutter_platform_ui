@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/cores.dart' show Div, DivElement, RenderDiv;
+import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess, DivInput;
 import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivTestAccess;
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/style.dart' show Style, Transition;
@@ -32,6 +33,7 @@ void main() {
     BenchmarkProbe.reset();
     await tester.pumpWidget(wrap(const .new(width: 20, transition: motion)));
     final box = rendered(tester);
+    final element = DivElement.from(box)!;
     await tester.pumpWidget(wrap(const .new(width: 20, height: 5, transition: [.field(.width)])));
     await tester.pumpWidget(wrap(const .new(width: 30, transition: [.all(.zero)])));
     await tester.pumpWidget(
@@ -44,17 +46,17 @@ void main() {
       ),
     );
     expect(BenchmarkProbe.animDriverInstantiateCount, 0);
-    expect(box.resourcesForTest.ticker, isFalse);
-    expect(box.resourcesForTest.ticking, isFalse);
+    expect(element.resourcesForTest.ticker, isFalse);
+    expect(element.resourcesForTest.ticking, isFalse);
     expect(tester.binding.transientCallbackCount, 0);
-    box.setHover(true);
+    element.setHover(true);
     expect(BenchmarkProbe.animDriverInstantiateCount, 1);
-    expect(box.resourcesForTest.ticker, isTrue);
+    expect(element.resourcesForTest.ticker, isTrue);
     await tester.pump();
     await tester.pump(duration);
     expect(box.size.width, 48);
-    expect(box.resourcesForTest.ticker, isFalse);
-    expect(box.resourcesForTest.ticking, isFalse);
+    expect(element.resourcesForTest.ticker, isFalse);
+    expect(element.resourcesForTest.ticking, isFalse);
     expect(tester.binding.transientCallbackCount, 0);
   });
 
@@ -65,20 +67,21 @@ void main() {
     );
     await tester.pumpWidget(tree(false, 220, 50));
     final box = rendered(tester);
-    expect(box.targetStyleForTest, same(box.committedResolvedStyle));
+    final element = DivElement.from(box)!;
+    expect(element.targetStyle, same(box.committedResolvedStyle));
     await tester.pumpWidget(tree(true, 335, 90));
-    expect(box.targetStyleForTest.box.width, isNull);
-    expect(box.targetStyleForTest.box.height, isNull);
+    expect(element.targetStyle.box.width, isNull);
+    expect(element.targetStyle.box.height, isNull);
     expect(box.committedResolvedStyle.box.width?.pxPart, 100);
     expect(box.boxSize, const Size(100, 30));
-    expect(box.resourcesForTest.measuring, isFalse);
+    expect(box.measuringForTest, isFalse);
     await tester.pump();
     BenchmarkProbe.reset();
     await tester.pump(half);
     expect(box.committedResolvedStyle.box.width?.pxPart, 217.5);
     expect(box.boxSize, const Size(217.5, 60));
     expect(box.size, const Size(227.5, 70));
-    expect(box.targetStyleForTest.box.width, isNull);
+    expect(element.targetStyle.box.width, isNull);
     await tester.pump(half);
     expect(BenchmarkProbe.cascadeTickCount, 0);
     expect(box.committedResolvedStyle.box.width, isNull);
@@ -86,7 +89,7 @@ void main() {
     expect(box.boxSize, const Size(335, 90));
     await tester.pumpWidget(tree(true, 410, 110));
     expect(box.boxSize, const Size(410, 110));
-    expect(box.resourcesForTest.ticker, isFalse);
+    expect(element.resourcesForTest.ticker, isFalse);
     await tester.pumpWidget(tree(false, 250, 44));
     expect(box.boxSize, const Size(410, 110), reason: '从 auto 出发，冻结的是上次布局的盒，不含 margin');
     await tester.pump();
@@ -109,6 +112,7 @@ void main() {
     );
     await tester.pumpWidget(tree(true));
     final box = rendered(tester);
+    final element = DivElement.from(box)!;
     expect(box.size.width, 100);
     await tester.pump();
     await tester.pump(half);
@@ -118,7 +122,7 @@ void main() {
     await tester.pumpWidget(tree(false));
     expect(rendered(tester), same(box));
     expect(box.size.width, 240);
-    expect(box.resourcesForTest.ticking, isFalse);
+    expect(element.resourcesForTest.ticking, isFalse);
   });
 
   testWidgets('dry/intrinsic 不消费测量；改向和摘树不让前一代 auto 回写', (tester) async {
@@ -126,22 +130,23 @@ void main() {
       wrap(const .new(width: 100, height: 24, transition: motion), child: const SizedBox(width: 360, height: 40)),
     );
     final box = rendered(tester);
-    box.style = const .new(width: 'auto', height: 'auto', transition: motion);
-    expect(box.resourcesForTest.measuring, isTrue);
+    final element = DivElement.from(box)!;
+    element.replaceStyleForTest(const .new(width: 'auto', height: 'auto', transition: motion));
+    expect(box.measuringForTest, isTrue);
     box.getDryLayout(const .new(maxWidth: 420));
     box.getMaxIntrinsicWidth(300);
-    expect(box.resourcesForTest.measuring, isTrue);
-    box.style = const .new(width: 160, height: 48, transition: motion);
+    expect(box.measuringForTest, isTrue);
+    element.replaceStyleForTest(const .new(width: 160, height: 48, transition: motion));
     await tester.pump();
-    expect(box.resourcesForTest.measuring, isFalse);
+    expect(box.measuringForTest, isFalse);
     await tester.pump(half);
     expect(box.boxSize, const Size(130, 36));
-    box.style = const .new(width: 'auto', height: 'auto', transition: motion);
-    expect(box.resourcesForTest.measuring, isTrue);
+    element.replaceStyleForTest(const .new(width: 'auto', height: 'auto', transition: motion));
+    expect(box.measuringForTest, isTrue);
     await tester.pumpWidget(const SizedBox());
-    expect(box.resourcesForTest.measuring, isFalse);
-    expect(box.resourcesForTest.ticker, isFalse);
-    expect(box.resourcesForTest.ticking, isFalse);
+    expect(box.measuringForTest, isFalse);
+    expect(element.resourcesForTest.ticker, isFalse);
+    expect(element.resourcesForTest.ticking, isFalse);
     expect(tester.binding.transientCallbackCount, 0);
   });
 
@@ -153,6 +158,7 @@ void main() {
     );
     await tester.pumpWidget(frame(100, 400));
     final box = rendered(tester);
+    final element = DivElement.from(box)!;
     await tester.pumpWidget(frame('50%', 400));
     await tester.pump();
     await tester.pump(half);
@@ -163,7 +169,7 @@ void main() {
     expect(box.size.width, 125);
     await tester.pump(half);
     expect(box.size.width, 150);
-    expect(box.targetStyleForTest.box.width?.percentPart, 50);
+    expect(element.targetStyle.box.width?.percentPart, 50);
   });
 
   testWidgets('关键帧的首帧只提交一次；结束及摘除按基础声明恢复', (tester) async {
@@ -186,8 +192,9 @@ void main() {
     BenchmarkProbe.onCascade = (node, stage, _) => stages.add(stage);
     await tester.pumpWidget(wrap(animation));
     final box = rendered(tester);
+    final element = DivElement.from(box)!;
     expect(stages, ['resolve', 'commit']);
-    expect(box.targetStyleForTest.box.opacity, .7);
+    expect(element.targetStyle.box.opacity, .7);
     expect(box.committedResolvedStyle.box.opacity, closeTo(.2, .0001));
     expect(BenchmarkProbe.animDriverInstantiateCount, 0);
     await tester.pump();
@@ -195,8 +202,8 @@ void main() {
     expect(box.committedResolvedStyle.box.opacity, closeTo(.5, .0001));
     await tester.pump(half);
     expect(box.committedResolvedStyle.box.opacity, .7);
-    expect(box.resourcesForTest.ticker, isFalse);
-    expect(box.resourcesForTest.ticking, isFalse);
+    expect(element.resourcesForTest.ticker, isFalse);
+    expect(element.resourcesForTest.ticking, isFalse);
     expect(BenchmarkProbe.cascadeTickCount, 1);
   });
 
@@ -216,13 +223,14 @@ void main() {
       ),
     );
     final box = rendered(tester);
+    final element = DivElement.from(box)!;
     expect(box.committedResolvedStyle.box.opacity, .6);
     await tester.pump();
     await tester.pump(half);
     expect(box.committedResolvedStyle.box.opacity, closeTo(.2, .0001));
-    box.style = const .new(opacity: .4, transition: [.field(.opacity)]);
+    element.replaceStyleForTest(const .new(opacity: .4, transition: [.field(.opacity)]));
     expect(box.committedResolvedStyle.box.opacity, .4);
-    expect(box.resourcesForTest.ticker, isFalse);
-    expect(box.hasActiveAnimationsForTest, isFalse);
+    expect(element.resourcesForTest.ticker, isFalse);
+    expect(element.hasActiveAnimationsForTest, isFalse);
   });
 }

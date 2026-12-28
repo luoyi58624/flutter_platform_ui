@@ -12,9 +12,9 @@ extension _FocusSources on DivElement {
   /// 需要焦点对象的来源：自动聚焦、显式节点、样式焦点变体（含嵌套在 onDark 等变体内的
   /// 声明，用 mask 判定）、可点且可键盘激活的控件。都没有时不创建。
   bool get _needsFocus =>
-      _div.autofocus ||
-      _div.focusNode != null ||
-      (StyleVariants.variantStatesMaskOf(_div.style) & _focusVariantMask) != 0 ||
+      widget.autofocus ||
+      widget.focusNode != null ||
+      (StyleVariants.variantStatesMaskOf(_style) & _focusVariantMask) != 0 ||
       _isKeyboardControl;
 
   /// 该节点是否要被用户聚焦（可点击认领、暴露语义）。
@@ -22,14 +22,14 @@ extension _FocusSources on DivElement {
   /// 只看自动聚焦、显式节点、onFocus / onFocusVisible 变体和键盘控件：只有 onFocusWithin
   /// 变体的壳节点只做“后代持焦”的高亮，不制造聚焦落点。
   bool get _interactiveFocus =>
-      _div.autofocus ||
-      _div.focusNode != null ||
-      (StyleVariants.variantStatesMaskOf(_div.style) & _focusableVariantMask) != 0 ||
+      widget.autofocus ||
+      widget.focusNode != null ||
+      (StyleVariants.variantStatesMaskOf(_style) & _focusableVariantMask) != 0 ||
       _isKeyboardControl;
 
   /// 可点击且启用键盘激活的控件参与焦点遍历。监听冒泡的按键不创建额外焦点。
   bool get _isKeyboardControl {
-    final event = _div.event;
+    final event = widget.event;
     return event != null && event.onTap != null && event.keyboardActivation != .none;
   }
 
@@ -39,10 +39,10 @@ extension _FocusSources on DivElement {
     if (!_needsFocus) {
       if (focus == null) return;
       focus.dispose();
-      renderDiv.setFocusSemantics(includeSemantics: false, focusable: false);
+      renderObject.setFocusSemantics(includeSemantics: false, focusable: false);
       return;
     }
-    final desired = _div.focusNode;
+    final desired = widget.focusNode;
     // 三种替换场景：首次创建、调用方换节点、调用方摘掉节点回落到内部节点。
     if (focus == null || (desired != null && !identical(desired, focus.node)) || (desired == null && !focus.ownsNode)) {
       focus?.dispose();
@@ -58,10 +58,10 @@ extension _FocusSources on DivElement {
   void _syncAutofocus() {
     final focus = _focus;
     if (_didAutofocus ||
-        !_div.autofocus ||
+        !widget.autofocus ||
         focus == null ||
         !_isActiveInTree ||
-        renderDiv.disabled ||
+        disabled ||
         !focus.node.canRequestFocus) {
       return;
     }
@@ -122,12 +122,12 @@ final class _DivFocus implements EventFocusTarget {
   static Duration? _pointerDownTime;
   static bool _pointerDownClaimed = false;
 
-  RenderDiv get _render => element.renderDiv;
+  RenderDiv get _render => element.renderObject;
 
   /// 把视图当前的声明同步到节点与渲染层；[nodeChanged] 表示节点刚换过身份。
   void sync({required bool nodeChanged}) {
     final interactive = element._interactiveFocus;
-    final disabled = _render.disabled;
+    final disabled = element.disabled;
     _applyNodeState(interactive: interactive, disabled: disabled);
     if (disabled && node.hasFocus) {
       FocusUtil.unfocus(node, reason: .lifecycle);
@@ -141,7 +141,7 @@ final class _DivFocus implements EventFocusTarget {
     _syncKeyEventHandler();
     // 后代由 Focus 的继承关系自动重挂，不再越过原生焦点边界扫描整棵子树。
     if (nodeChanged) reparent();
-    syncRender(force: true);
+    syncFocusState(force: true);
   }
 
   /// 同步节点上的可聚焦开关。
@@ -208,14 +208,14 @@ final class _DivFocus implements EventFocusTarget {
     if (previousResult != null && previousResult != KeyEventResult.ignored) return previousResult;
 
     if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
-    return _render.dispatchKeyEvent(event)?.keyResult ?? .ignored;
+    return element._ensureInput().notifyKeyEvent(event)?.keyResult ?? .ignored;
   }
 
   // --- 指针聚焦 ---------------------------------------------------------
 
   /// 指针按下时认领焦点：同一次按下里最深的可聚焦视图先认领，外壳让位。
   void requestFromPointer(PointerDownEvent event, Offset localPosition) {
-    if (!acceptsPointer || _render.disabled) return;
+    if (!acceptsPointer || element.disabled) return;
     // 每次命中项拿到的是按自身坐标变换后的新事件对象，不能用身份做 down
     // 标识；pointer + timeStamp 在同一次 down 的所有命中项间稳定。
     if (_pointerDownPointer != event.pointer || _pointerDownTime != event.timeStamp) {
@@ -257,9 +257,9 @@ final class _DivFocus implements EventFocusTarget {
     final alreadyPrimary = node.hasPrimaryFocus;
     _pendingGlobalPosition = globalPosition;
     _pendingLocalPosition = localPosition;
-    _render.rememberFocusEventPosition(globalPosition, localPosition);
+    element._ensureInput().rememberFocusPosition(globalPosition, localPosition);
     FocusUtil.requestFocus(node, reason: .pointer);
-    if (alreadyPrimary) syncRender(force: true);
+    if (alreadyPrimary) syncFocusState(force: true);
   }
 
   // --- 挂接 -------------------------------------------------------------
@@ -290,12 +290,12 @@ final class _DivFocus implements EventFocusTarget {
   void _retractRing() {
     if (_ring == null) return;
     _setRing(false);
-    if (node.hasPrimaryFocus) syncRender(force: true);
+    if (node.hasPrimaryFocus) syncFocusState(force: true);
   }
 
-  // --- 渲染层三态同步 ---------------------------------------------------
+  // --- 节点三态同步 ---------------------------------------------------
 
-  void _handleFocusChange() => syncRender();
+  void _handleFocusChange() => syncFocusState();
 
   bool get _canSyncRender {
     if (!element.mounted || !element._isActiveInTree || !_render.attached) return false;
@@ -307,14 +307,14 @@ final class _DivFocus implements EventFocusTarget {
     return !disposed;
   }
 
-  /// 把节点的 focus / focusWithin / focusVisible 同步给渲染层；[force] 时即使未变化也重发。
-  void syncRender({bool force = false}) {
+  /// 把节点的 focus / focusWithin / focusVisible 同步给 Element；[force] 时即使未变化也重发。
+  void syncFocusState({bool force = false}) {
     if (!_canSyncRender) return;
     final interactive = element._interactiveFocus;
     final primary = node.hasPrimaryFocus;
     _render.setFocusSemantics(
       includeSemantics: interactive,
-      focusable: interactive && node.canRequestFocus && !_render.disabled,
+      focusable: interactive && node.canRequestFocus && !element.disabled,
       focused: primary,
     );
     final primaryChanged = primary != _hadPrimaryFocus;
@@ -334,7 +334,7 @@ final class _DivFocus implements EventFocusTarget {
       } else if (markedReason != null || primaryChanged) {
         _setRing(reason == FocusReason.keyboard);
       }
-      _render.setFocus(
+      element.setFocus(
         primary,
         reason: reason,
         focusVisible: primary && _ring != null,
@@ -351,7 +351,7 @@ final class _DivFocus implements EventFocusTarget {
     final within = node.hasFocus;
     if (force || within != _hadFocusWithin) {
       _hadFocusWithin = within;
-      _render.setFocusWithin(within);
+      element.setFocusWithin(within);
     }
   }
 
@@ -366,15 +366,15 @@ final class _DivFocus implements EventFocusTarget {
       FocusUtil.unfocus(node, reason: .lifecycle, disposition: .previouslyFocusedChild);
     }
     acceptsPointer = false;
-    _render.releaseEventDispatcherIfUnused();
+    element._releaseInputIfUnused();
     // 环位与全局登记与「当前能否同步渲染状态」无关，必须无条件清掉。
     _setRing(false);
     if (_canSyncRender) {
       // 先撤语义再清视觉状态：includeFocusSemantics 关掉后 setFocus 不会再
       // 额外标脏语义，避免同一帧重复提交语义更新。
       _render.setFocusSemantics(includeSemantics: false, focusable: false);
-      if (_hadPrimaryFocus) _render.setFocus(false, reason: FocusReason.lifecycle);
-      if (_hadFocusWithin) _render.setFocusWithin(false);
+      if (_hadPrimaryFocus) element.setFocus(false, reason: FocusReason.lifecycle);
+      if (_hadFocusWithin) element.setFocusWithin(false);
     }
     _restoreKeyEventHandler();
     node.removeListener(_handleFocusChange);

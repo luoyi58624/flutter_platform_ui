@@ -263,11 +263,12 @@ class _MenuState extends State<Menu> {
 
   /// 两端都从真实行取得锚点。展开成功后，触屏交互可将原行交给子面板。
   void _show(int index, {FocusReason? enter, void Function(_Branch, Animation<double>)? onOpen}) {
-    final render = _interaction._anchor(index);
-    if (render == null || Popup.maybeOf(context)?.isOpen == false) return;
+    final item = _interaction._anchor(index);
+    if (item == null || Popup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
       // 语义点击时该行可能还没有焦点，不能从当前主焦点反推锚点。
-      final anchor = render.eventFocusNode!;
+      final render = item.renderObject;
+      final anchor = item.focusNode!;
       // 使用面板内坐标，保留列表滚动距离，不把外层的进场缩放重复计入锚点。
       final panel = anchor.nearestScope!.context!.findRenderObject()!;
       final rect = render.localToGlobal(Offset.zero, ancestor: panel) & render.size;
