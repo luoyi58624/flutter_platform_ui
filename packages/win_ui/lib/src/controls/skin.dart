@@ -80,6 +80,9 @@ class ControlSkin {
   late final Color downEdge = _systemBlue ? const .new(0xff005499) : Color.lerp(stroke, ink, .28)!;
   late final Color hotFill = _systemBlue ? const .new(0xffe5f1fb) : Color.lerp(paper, stroke, .11)!;
   late final Color downFill = _systemBlue ? const .new(0xffcce4f7) : Color.lerp(paper, stroke, .20)!;
+
+  /// Fluent 已选项的指针悬停底色。自定义强调色不强制使用系统蓝。
+  late final Color selectedHover = _systemBlue ? const .new(0xff76b9ed) : Color.lerp(accent, paper, dark ? .3 : .46)!;
   late final Color controlInk = classic && !dark ? const .new(0xff000000) : ink;
   late final Color disabledInk = classic && !dark ? const .new(0xff6d6d6d) : muted;
 

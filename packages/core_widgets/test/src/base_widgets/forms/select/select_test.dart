@@ -28,8 +28,11 @@ class _Probe {
 }
 
 class _DenseSelect extends Select<int> {
-  const _DenseSelect({super.key, required super.options, super.value, super.onChanged})
+  const _DenseSelect({super.key, required super.options, super.value, super.onChanged, super.panelStyle})
     : super(optionExtent: 32, menuMaxHeight: 96);
+  @override
+  EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => panelStyle?.padding;
+
   @override
   Object? selectedMark(BuildContext context) => null;
   @override
@@ -73,6 +76,37 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await t.pumpAndSettle();
     expect(changes, [79]);
+  });
+
+  testWidgets('原位展开按业务值定位虚拟列表，非对称留白与禁用选项不造成首帧跳动', (t) async {
+    final key = GlobalKey<SelectState<int>>();
+    final options = [for (var i = 0; i < 10000; i++) SelectOption(value: i, label: 'Row $i', disabled: i == 7315)];
+    await t.pumpWidget(
+      host(
+        _DenseSelect(
+          key: key,
+          options: options,
+          value: 7315,
+          panelStyle: const .new(padding: .only(top: 3, bottom: 7)),
+        ),
+      ),
+    );
+    final target = t.getCenter(find.byKey(key));
+    final selected = find.byKey(const ValueKey(7315));
+    key.currentState!.open();
+    await t.pump();
+    expect(t.getCenter(selected), target);
+    expect(find.byKey(const ValueKey(0)), findsNothing);
+    await t.pumpAndSettle();
+    expect(t.getCenter(selected), target);
+    final popup = Popup.of(t.element(selected));
+    final panel = popup.geometry!.panelRect;
+    expect(panel.height, 96);
+    await t.sendKeyEvent(.end);
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey(9999)).hitTestable(), findsOne);
+    expect(selected, findsNothing);
+    expect(popup.geometry!.panelRect, panel);
   });
 
   testWidgets('面板不足一行时高亮文字稳定居中；增高后显露整行，收窄后仍可点击', (tester) async {

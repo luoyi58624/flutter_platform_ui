@@ -45,7 +45,7 @@ extension _DisplaySettings on _Page {
       select<double>(
         '更改文本、应用等项目的大小',
         mode.scale,
-        {1: '100% (推荐)', 1.25: '125%', 1.5: '150%', 1.75: '175%', 2: '200%'},
+        {1: '100% (推荐)', 1.25: '125%', 1.5: '150%', 1.75: '175%', 2: '200%', 2.25: '225%', 2.5: '250%'},
         (scale) => change(() => prefs.display = (resolution: mode.resolution, portrait: mode.portrait, scale: scale)),
         id: 'display-scale',
         bottom: 6,

@@ -183,6 +183,7 @@ class Popup extends StatefulWidget {
     this.anchorPolicy,
     this.crossOffset = 0,
     this.offset = Offset.zero,
+    this.heightLimitBuilder,
     this.positionBuilder,
     this.preventBack = false,
     this.onOpening,
@@ -215,6 +216,7 @@ class Popup extends StatefulWidget {
        matchMinWidth = false,
        anchorPolicy = null,
        crossOffset = 0,
+       heightLimitBuilder = null,
        positionBuilder = null;
 
   final bool _pointer;
@@ -258,6 +260,11 @@ class Popup extends StatefulWidget {
   /// 元素模式仅主轴随展开方向翻转，交叉轴和居中定位按屏幕坐标偏移。
   /// 自定义定位时传给 [positionBuilder] 的目标矩形按此值平移。
   final Offset offset;
+
+  /// 自定义定位在测量前按目标和安全视口限高。与 [positionBuilder] 使用同一坐标系，
+  /// 例如选择器需要先给虚拟列表分配选中行上下的空间，再在同一帧定位面板。
+  @internal
+  final double Function(Rect target, Rect viewport)? heightLimitBuilder;
 
   /// 元素模式在面板测量后计算左上角，结果受可用视口约束。
   final Offset Function(Rect target, Size panel)? positionBuilder;
@@ -631,7 +638,9 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
         offset = placement.spacingOffset(offset.dx);
       }
     }
-    if (config.anchorPolicy?.minPanelHeight case final minimum?
+    if (config.heightLimitBuilder case final limit?) {
+      heightLimit = limit(anchor.shift(offset), bounds).clamp(0.0, bounds.height);
+    } else if (config.anchorPolicy?.minPanelHeight case final minimum?
         when placement != PopupPlacement.center && config.positionBuilder == null && !config.overlapTarget) {
       final gap = placement.side.isVertical ? offset.dy : offset.dx;
       final space = math.max(anchor.top - bounds.top, bounds.bottom - anchor.bottom) - gap;

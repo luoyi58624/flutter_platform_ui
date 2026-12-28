@@ -7,6 +7,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
   final _ownFocus = FocusNode(debugLabel: 'Select');
   final _revision = ValueNotifier(0);
   final _scroll = ScrollDriver();
+  _SelectAnchor? _anchor;
+  bool _alignSelection = false;
 
   /// 当前搜索编辑器，用于识别输入法组字；由自定义搜索触发器原样使用。
   final searchInputKey = GlobalKey<InputState>();
@@ -276,7 +278,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
       _selectLabel();
     }
     _refresh();
-    if (open) _reveal();
+    if (open) _reveal(opening: true);
     widget.onOpenChanged?.call(open);
   }
 
@@ -360,7 +362,13 @@ class SelectState<T extends Object> extends State<Select<T>> {
     return extent;
   }
 
-  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) => _revealActive());
+  /// 首次布局对齐业务值（包括禁用值）；用户开始键盘导航后，限高变化应跟随高亮行。
+  void _reveal({bool opening = false}) {
+    _alignSelection = opening;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!opening || _anchor == null) _revealActive();
+    });
+  }
 
   /// 键盘弹起和字号变化都可能在定位后再次改变视口。只在高亮移出可视范围时滚动。
   void _revealActive() {
@@ -531,6 +539,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
       if (!_open || activeOption == null || isOptionDisabled(activeOption!)) _resetActive();
       _queuePanel();
     }
+    final anchor = _anchor = _selectionAnchor(context, next.firstOrNull);
     return KeepFocusScope(
       child: Builder(
         // 编辑器把选区手柄和工具栏放在 Overlay 中。触发器和浮层都沿用同一保持焦点区域，
@@ -543,10 +552,12 @@ class SelectState<T extends Object> extends State<Select<T>> {
             triggers: const {},
             preventBack: true,
             placement: widget.placement ?? PopupPlacement.bottomLeading(context),
+            heightLimitBuilder: anchor?.measure,
+            positionBuilder: anchor?.position,
             matchMinWidth: widget.menuWidth == null,
             // 键盘压缩视口后，优先缩小可滚动列表，不能覆盖搜索正文或把清空操作误点成选项。
             anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
-            viewportPadding: const EdgeInsets.all(8),
+            viewportPadding: anchor == null ? const .all(8) : .zero,
             dismissOn: const {},
             transition: widget.transition,
             onOpening: (_) => enabled,

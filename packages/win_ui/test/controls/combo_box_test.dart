@@ -16,7 +16,7 @@ void main() {
   Finder option(int i) => find.byKey(ValueKey(i));
   Finder caption(String title) => find.byWidgetPredicate((w) => w is Div && w.child == title);
 
-  testWidgets('Fluent 组合框默认紧贴下沿等宽展开，指针选项与清除各提交一次', (t) async {
+  testWidgets('Fluent 组合框首项原位展开，指针选项与清除各提交一次', (t) async {
     final updates = <int?>[];
     final opens = <bool>[];
     final model = ValueNotifier<int?>(5);
@@ -40,13 +40,17 @@ void main() {
     final rect = t.getRect(button);
     expect(rect.size, const Size(180, 32));
     expect(caption('5 分钟'), findsOne);
+    final label = t.getTopLeft(caption('5 分钟'));
     await t.tap(button);
+    await t.pump();
+    expect(t.getRect(option(5)), rect);
+    expect(t.getTopLeft(find.descendant(of: option(5), matching: caption('5 分钟'))), label);
     await t.pumpAndSettle();
     expect(opens, [true]);
     final panel = Popup.of(t.element(option(5))).geometry!.panelRect;
-    expect(panel.topLeft, rect.bottomLeft);
-    expect(panel.width, rect.width);
-    expect(button.hitTestable(), findsOne);
+    expect(panel, Rect.fromLTWH(rect.left, rect.top - 5, rect.width, 4 * 32 + 10));
+    expect(t.getRect(option(5)), rect);
+    expect(option(5).hitTestable(), findsOne);
     expect(t.getRect(option(10)).top - t.getRect(option(5)).top, closeTo(32, .1));
     expect(t.getRect(caption('15 分钟')).left - rect.left, closeTo(12, 1));
     await t.tap(option(10));
@@ -64,6 +68,92 @@ void main() {
     expect(updates, [15, null]);
     expect(opens, [true, false]);
     expect(caption('选择时间'), findsOne);
+  });
+
+  testWidgets('Fluent 175% 缩放列表逐项原位展开，悬停和键盘高亮不拖动面板', (t) async {
+    t.view.devicePixelRatio = 1.75;
+    t.view.physicalSize = const .new(1400, 1050);
+    addTearDown(t.view.reset);
+    final scales = [for (int i = 100; i <= 250; i += 25) SelectOption(value: i, label: '$i%')];
+    final field = find.byType(WinComboBox<int>);
+    final mouse = await t.createGesture(kind: .mouse);
+    await mouse.addPointer();
+    addTearDown(mouse.removePointer);
+    for (final value in [175, 250, 125, 100]) {
+      await t.pumpWidget(WinStage.build(WinComboBox(options: scales, value: value), fluent: true, width: 280));
+      await t.pumpAndSettle();
+      final rect = t.getRect(field);
+      final text = t.getTopLeft(caption('$value%'));
+      await t.tap(field);
+      await t.pump();
+      final row = option(value);
+      expect(t.getRect(row), rect);
+      expect(t.getTopLeft(find.descendant(of: row, matching: caption('$value%'))), text);
+      final popup = Popup.of(t.element(row));
+      final panel = popup.geometry!.panelRect;
+      expect(panel.width * t.view.devicePixelRatio, 490);
+      expect(panel.height * t.view.devicePixelRatio, closeTo(410, .001));
+      await mouse.moveTo(t.getCenter(option(150)));
+      await t.pumpAndSettle();
+      await t.sendKeyEvent(.arrowDown);
+      await t.pumpAndSettle();
+      expect(popup.geometry!.panelRect, panel);
+      expect(t.getRect(row), rect);
+      await t.sendKeyEvent(.escape);
+      await t.pumpAndSettle();
+    }
+  });
+
+  testWidgets('Fluent 靠边只裁剪列表，放大文字和 RTL 窄框仍按选中行首帧对齐', (t) async {
+    t.view.devicePixelRatio = 1.25;
+    t.view.physicalSize = const .new(500, 250);
+    addTearDown(t.view.reset);
+    final entries = List.generate(1000, (i) => SelectOption(value: i, label: '$i'));
+    final field = find.byType(WinComboBox<int>);
+    for (final top in [true, false]) {
+      await t.pumpWidget(
+        WinStage.build(
+          Column(
+            mainAxisAlignment: top ? .start : .end,
+            crossAxisAlignment: .stretch,
+            children: [
+              if (top) const SizedBox(height: 12),
+              WinComboBox(options: entries, value: 742, menuWidth: top ? null : 190),
+              if (!top) const SizedBox(height: 12),
+            ],
+          ),
+          fluent: true,
+          rtl: true,
+          width: 104,
+          scale: 1.8,
+        ),
+      );
+      await t.pumpAndSettle();
+      final rect = t.getRect(field);
+      await t.tap(field);
+      await t.pump();
+      final row = option(742);
+      expect(t.getRect(row).right, rect.right);
+      expect(t.getRect(row).width, top ? rect.width : 190);
+      expect(t.getRect(row).height, closeTo(rect.height, .001));
+      expect(t.getCenter(row).dy, closeTo(rect.center.dy, .001));
+      expect(option(0), findsNothing);
+      final popup = Popup.of(t.element(row));
+      final panel = popup.geometry!.panelRect;
+      expect(panel.top, 0);
+      expect(panel.bottom, 200);
+      await t.sendKeyEvent(top ? .end : .home);
+      await t.pumpAndSettle();
+      expect(option(top ? 999 : 0).hitTestable(), findsOne);
+      expect(popup.geometry!.panelRect, panel);
+      // 已经用键盘滚动后，尺寸变化不应把列表吸回最初的业务值。
+      t.view.physicalSize = const .new(500, 225);
+      await t.pumpAndSettle();
+      expect(option(top ? 999 : 0).hitTestable(), findsOne);
+      await t.sendKeyEvent(.escape);
+      await t.pumpAndSettle();
+      t.view.physicalSize = const .new(500, 250);
+    }
   });
 
   testWidgets('底部空间不足时向上限高，RTL 宽面板沿右侧对齐且键盘能到达首尾', (t) async {
@@ -97,7 +187,9 @@ void main() {
   });
 
   testWidgets('显式指定居中时保留覆盖式面板', (t) async {
-    await t.pumpWidget(WinStage.build(const WinComboBox<int>(options: choices, placement: .center, value: 5)));
+    await t.pumpWidget(
+      WinStage.build(const WinComboBox<int>(options: choices, placement: .center, value: 5), fluent: true),
+    );
     final field = find.byType(WinComboBox<int>);
     await t.tap(field);
     await t.pumpAndSettle();

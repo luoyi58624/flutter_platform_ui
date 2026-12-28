@@ -13,8 +13,8 @@ import 'skin.dart';
 import 'symbol.dart';
 
 /// Windows 组合框。经典窗口使用 24 像素高度和细边，`WinFluent` 区域使用 32 像素高度和粗边。
-/// 用 [options] 传入有独立业务值的候选。不指定 [placement] 时沿用 [Select] 的定位：
-/// 默认贴下沿展开，空间不足时自动向上翻转或限高滚动。需要覆盖原控件时显式传入 `.center`。
+/// 用 [options] 传入有独立业务值的候选。Fluent 非编辑单选框展开时，选中行原位覆盖触发器；
+/// 经典窗口、搜索和多选沿边下拉，空间不足时自动翻转。显式 [placement] 优先。
 ///
 /// [searchable] 为真时，编辑器一直保持焦点，输入只过滤候选，Enter 才提交。
 /// F4 或 Alt+↓ 展开；上下键移动候选，Esc 取消。列表滚动、输入法及表单状态由基础选择器管理。
@@ -87,12 +87,30 @@ class WinComboBox<T extends Object> extends Select<T> {
   @override
   SelectState<T> createState() => _ComboState<T>();
 
+  // 只对齐直角装饰，不能让触发框和候选各自取整后带着文字错开。
+  static const _fluentEdges = StyleOptions(snapDecoration: true, isAntiAlias: false);
+
+  /// 上下各留同样多的物理像素，定位和实际内边距必须共用这一结果。
+  static EdgeInsets _fluentInsets(BuildContext context) {
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return .symmetric(vertical: (5 * ratio).round() / ratio);
+  }
+
+  @override
+  EdgeInsetsGeometry? selectedItemInsets(BuildContext context) {
+    if (!ControlSkin.of(context).fluent) return null;
+    final padding = panelStyle?.padding ?? _fluentInsets(context);
+    return panelStyle?.margin?.add(padding) ?? padding;
+  }
+
   @override
   double resolveOptionExtent(BuildContext context) {
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final skin = ControlSkin.of(context);
     // 标题采用经典 12 号字体，放大后的选择热区仍保留原来的 13 号行高预算。
-    final size = scaler.scale(optionStyle?.fontSize ?? (skin.fluent ? 14 : 13)) * (optionStyle?.lineHeight ?? 1.3);
+    final size =
+        scaler.scale(optionStyle?.fontSize ?? (skin.fluent ? 14 : 13)) *
+        (optionStyle?.lineHeight ?? (skin.fluent ? 1.35 : 1.3));
     return math.max(skin.fluent ? math.max(32.0, optionExtent) : optionExtent, size + (skin.fluent ? 10 : 7));
   }
 
@@ -103,15 +121,22 @@ class WinComboBox<T extends Object> extends Select<T> {
   @override
   Widget buildPanel(BuildContext context, Widget child) {
     final skin = ControlSkin.of(context);
+    final edge = skin.dark
+        ? 0xff636363
+        : skin.fluent
+        ? 0xffd1d1d1
+        : 0xffbfbfbf;
     return Div(
       style: Style(
-        options: skin.classic ? ControlSkin.nativeEdges : null,
+        options: skin.fluent
+            ? _fluentEdges
+            : skin.classic
+            ? ControlSkin.nativeEdges
+            : null,
         bgColor: skin.fluent && !skin.contrast ? Color(skin.dark ? 0xff303030 : 0xfff2f2f2) : skin.paper,
         color: skin.controlInk,
-        border: .all(
-          borderColor: skin.classic || skin.contrast ? skin.editEdge : .new(skin.dark ? 0xff636363 : 0xffbfbfbf),
-        ),
-        padding: skin.fluent ? const .symmetric(horizontal: 2, vertical: 4) : const .all(1),
+        border: .all(borderColor: skin.classic || skin.contrast ? skin.editEdge : .new(edge)),
+        padding: skin.fluent ? _fluentInsets(context) : const .all(1),
         fontFamily: skin.controlFamily,
         fontSize: skin.controlFontSize,
         lineHeight: 1.3,
@@ -141,17 +166,23 @@ class WinComboBox<T extends Object> extends Select<T> {
         : skin.classic
         ? skin.onHot
         : skin.onAccent;
+    // 左右留白按同一个物理宽度取整，再从内边距扣回差值。175% 下两边都是 4 px，
+    // 同时文字起点仍与收起时的 12 个逻辑像素完全一致。
+    final ratio = skin.fluent ? MediaQuery.devicePixelRatioOf(context) : 1.0;
+    final inset = skin.fluent ? (2 * ratio).round() / ratio : 0.0;
     return Style(
+      options: skin.fluent ? _fluentEdges : null,
       direction: Directionality.of(context),
       alignment: AlignmentDirectional.centerStart,
-      padding: .symmetric(horizontal: multiple || !skin.fluent ? 4 : 10),
-      margin: skin.fluent ? const .symmetric(vertical: 1) : EdgeInsets.zero,
+      padding: .symmetric(horizontal: skin.fluent ? (multiple ? 6 : 12) - inset : 4),
+      margin: skin.fluent ? .symmetric(horizontal: inset, vertical: ratio.round() / ratio) : EdgeInsets.zero,
       fontFamily: skin.controlFamily,
       fontSize: skin.controlFontSize,
       lineHeight: 1.3,
       userSelect: .none,
       bgColor: classicHighlight ? highlight : shade,
       color: classicHighlight ? foreground : skin.controlInk,
+      onHover: selected && skin.fluent && !skin.contrast ? .new(bgColor: skin.selectedHover) : null,
       cursor: SystemMouseCursors.basic,
       onTap: classicHighlight
           ? .new(bgColor: highlight, color: foreground)
@@ -242,6 +273,7 @@ class WinComboBox<T extends Object> extends Select<T> {
       final line = Border.all(borderWidth: weight, borderColor: skin.stroke);
       final active = Style(border: line);
       surface = .new(
+        options: skin.fluent ? _fluentEdges : null,
         color: skin.ink,
         bgColor: skin.paper,
         border: open

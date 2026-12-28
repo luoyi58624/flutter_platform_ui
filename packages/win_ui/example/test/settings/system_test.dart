@@ -105,7 +105,27 @@ void main() {
     expect(DeskLabels.text('STUDIO-07'), findsOne);
   });
 
-  testWidgets('体验共享在 175% 缩放下从接收目录框下方展开，增高任务栏后翻到上方', (t) async {
+  testWidgets('显示设置的 175% 选项原位展开，虚拟桌面缩放也计入物理留白', (t) async {
+    final d = SettingsDesk(t);
+    await d.setup(page: .display, size: const .new(2240, 1526), maximized: true);
+    d.session.prefs.update((p) => p.display = (resolution: null, portrait: false, scale: 1.75));
+    await d.settle();
+    final field = d.key('display-scale');
+    final rect = t.getRect(field);
+    expect(rect.size, const Size(490, 56));
+    await d.click(field);
+    final row = d.choice(1.75);
+    expect(t.getRect(row), rect);
+    final ratio = MediaQuery.devicePixelRatioOf(t.element(row));
+    expect(ratio, 1.75);
+    final margin = t.widget<Div>(row).style!.margin!.resolve(.ltr);
+    expect(margin * ratio, const EdgeInsets.symmetric(horizontal: 4, vertical: 2));
+    expect(t.getCenter(d.choice(1.0)).dy, rect.center.dy - 3 * rect.height);
+    expect(t.getCenter(d.choice(2.5)).dy, rect.center.dy + 3 * rect.height);
+    await d.press(.escape);
+  });
+
+  testWidgets('体验共享在 175% 缩放下对齐第 5 项「下载」，任务栏改变或重选目录都不偏移', (t) async {
     final d = SettingsDesk(t);
     await d.setup(page: .share, size: const .new(1160, 744));
     t.view.physicalSize = t.view.physicalSize * 1.75;
@@ -114,20 +134,24 @@ void main() {
     final files = d.session.files;
     final field = d.key('receive-folder');
     final rect = t.getRect(field);
+    final caption = find.byWidgetPredicate((w) => w is Div && w.child == '下载');
+    final label = t.getTopLeft(find.descendant(of: field, matching: caption));
     await d.click(field);
-    expect(t.getTopLeft(d.choice(files.objects)).dy, greaterThanOrEqualTo(rect.bottom));
-    expect(field.hitTestable(), findsOne);
-    expect(d.key('我可以从以下设备共享或接收内容').hitTestable(), findsOne);
+    expect(t.getRect(d.choice(files.downloads)), rect);
+    expect(t.getTopLeft(find.descendant(of: d.choice(files.downloads), matching: caption)), label);
+    expect(t.getTopLeft(d.choice(files.objects)).dy, rect.top - 4 * rect.height);
+    expect(t.getBottomRight(d.choice(files.desktop)).dy, rect.bottom + 2 * rect.height);
     expect(d.choice(files.downloads).hitTestable(), findsOne);
     await d.save('settings-receive-folder');
-    // 两行任务栏仍能放下当前窗口，但不再能在组合框下方容纳完整候选列表。
     d.session.prefs.update((p) => p.taskbarLanes = 2);
     await d.settle();
-    expect(t.getBottomRight(d.choice(files.desktop)).dy, lessThanOrEqualTo(t.getTopLeft(field).dy));
-    expect(field.hitTestable(), findsOne);
+    expect(t.getRect(d.choice(files.downloads)), t.getRect(field));
     await d.click(d.choice(files.pictures));
     expect(d.session.device.receiveFolder, same(files.pictures));
     expect(d.choice(files.downloads), findsNothing);
+    await d.click(field);
+    expect(t.getRect(d.choice(files.pictures)), t.getRect(field));
+    await d.press(.escape);
   });
 
   testWidgets('开启文件剪贴板历史、清理和存储感知，回收站数据与新窗口都即时响应', (t) async {

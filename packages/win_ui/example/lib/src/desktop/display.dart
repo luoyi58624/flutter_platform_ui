@@ -148,6 +148,11 @@ class _DisplayState extends State<DesktopDisplay> {
           prefs.display,
           minimumWidth: edge.vertical ? 320 + edge.thickness(compact: prefs.compactTaskbar) : 320,
         );
+        // FittedBox 同时缩放窗口和菜单。单个逻辑像素对应的实际像素数也必须包含这层缩放。
+        final media = MediaQuery.of(context);
+        final scale = size.isEmpty || logical.isEmpty
+            ? 1.0
+            : math.min(size.width / logical.width, size.height / logical.height);
         return Div(
           style: .new(bgColor: const .new(0xff050505)),
           child: FittedBox(
@@ -156,7 +161,10 @@ class _DisplayState extends State<DesktopDisplay> {
               width: logical.width,
               height: logical.height,
               child: MediaQuery(
-                data: DockLayout(logical, prefs).overlayMedia(MediaQuery.of(context)),
+                data: DockLayout(
+                  logical,
+                  prefs,
+                ).overlayMedia(scale == 1 ? media : media.copyWith(devicePixelRatio: media.devicePixelRatio * scale)),
                 child: ValueListenableBuilder(
                   valueListenable: session.screen,
                   child: widget.child,

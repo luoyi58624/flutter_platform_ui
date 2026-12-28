@@ -1,11 +1,54 @@
 part of 'select.dart';
 
+/// 把整列候选按选中行放在目标上，再从中截取可见窗口。窗口上沿相对整列的位移
+/// 就是虚拟列表的初始滚动量，不需要先构建选中行或在下一帧跳转。
+class _SelectAnchor {
+  _SelectAnchor(this.index, this.count, this.extent, this.insets, this.maxHeight, this.rtl);
+
+  final int index, count;
+  final double extent, maxHeight;
+  final EdgeInsets insets;
+  final bool rtl;
+  late double _top, scrollOffset;
+
+  /// 视口、任务栏和键盘只裁剪可见窗口，不平移整列。长列表尽量在选中行两侧均分空间。
+  double measure(Rect target, Rect viewport) {
+    final origin = target.center.dy - (index + .5) * extent - insets.top;
+    final start = math.max(origin, viewport.top);
+    final end = math.min(origin + count * extent + insets.vertical, viewport.bottom);
+    final height = (end - start).clamp(0.0, maxHeight);
+    _top = (target.center.dy - height / 2).clamp(start, math.max(start, end - height));
+    scrollOffset = _top - origin;
+    return height;
+  }
+
+  Offset position(Rect target, Size panel) => .new(rtl ? target.right - panel.width : target.left, _top);
+}
+
 /// 弹层保留自己的重建入口，查询或值更新不依赖触发器重建。
 extension _SelectPanel<T extends Object> on SelectState<T> {
+  /// 仅使用业务选中值。悬停和键盘改变的是高亮，不能拖动整个面板。
+  _SelectAnchor? _selectionAnchor(BuildContext context, T? value) {
+    if (!_open || value == null || widget.multiple || widget.searchable || widget.placement != null) return null;
+    final index = _indices[value];
+    if (index == null) return null;
+    final insets = widget.selectedItemInsets(context);
+    if (insets == null) return null;
+    final direction = Directionality.of(context);
+    return _SelectAnchor(
+      index,
+      _options.length,
+      _extent(context),
+      insets.resolve(direction),
+      widget.menuMaxHeight,
+      direction == .rtl,
+    );
+  }
+
   Widget _panel(BuildContext context) => ValueListenableBuilder(
     valueListenable: _revision,
     builder: (context, _, _) {
-      final extent = _extent(context);
+      final extent = _anchor?.extent ?? _extent(context);
       final options = _visible;
       final selected = values.toSet();
       final showLeading =
@@ -13,10 +56,8 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
       final height = math.max(1, options.length) * extent;
       return LayoutBuilder(
         builder: (context, constraints) {
-          final width = (widget.menuWidth ?? math.max(120.0, constraints.minWidth)).clamp(
-            constraints.minWidth,
-            constraints.maxWidth,
-          );
+          final minimum = _anchor == null ? math.max(120.0, constraints.minWidth) : constraints.minWidth;
+          final width = (widget.menuWidth ?? minimum).clamp(constraints.minWidth, constraints.maxWidth);
           final content = options.isEmpty
               ? Div(
                   style: const Style(alignment: .center),
@@ -27,9 +68,13 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                   child: Scroll.virtual(
                     primary: false,
                     controller: _scroll,
-                    adjust: (p, offset) => p.isScrollingNotifier.value || !mounted || !isOpen || _active < 0
-                        ? offset
-                        : _offsetFor(p, offset),
+                    adjust: (p, offset) {
+                      if (p.isScrollingNotifier.value || !mounted || !isOpen) return offset;
+                      if (_anchor case final anchor? when _alignSelection || _active == anchor.index) {
+                        return anchor.scrollOffset;
+                      }
+                      return _active < 0 ? offset : _offsetFor(p, offset);
+                    },
                     segments: [
                       VirtualList.builder(
                         itemExtent: extent,
