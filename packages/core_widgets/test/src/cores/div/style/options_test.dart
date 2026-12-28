@@ -10,6 +10,7 @@ void main() {
   test('局部渲染和文本配置独立合并、复制与清空', () {
     final options = StyleOptions(
       pixelSnap: true,
+      snapDecoration: true,
       physicalPixels: true,
       repaintBoundary: true,
       isAntiAlias: true,
@@ -27,6 +28,9 @@ void main() {
     );
     expect(merged.options, options.copyWith(pixelSnap: false));
     expect(merged.options!.physicalPixels, isTrue);
+    expect(merged.options!.snapDecoration, isTrue);
+    expect(options.merge(const .new(snapDecoration: false)), options.copyWith(snapDecoration: false));
+    expect(options.copyWith(snapDecoration: null), isNot(options));
     expect(options.merge(StyleOptions(physicalPixels: false)), options.copyWith(physicalPixels: false));
     expect(options.copyWith(physicalPixels: null), isNot(options));
     expect(merged.textOptions, text.copyWith(textScaler: TextScaler.noScaling));

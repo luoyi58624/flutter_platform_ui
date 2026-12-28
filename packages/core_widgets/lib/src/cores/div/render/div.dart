@@ -613,6 +613,7 @@ class RenderDiv extends RenderBox
     if (_pixelSnap != null && value.options?.pixelSnap != true) _setPixelSnap(null);
     if (!initial &&
         ((previous.options?.pixelSnap == true) != (value.options?.pixelSnap == true) ||
+            (previous.options?.snapDecoration == true) != (value.options?.snapDecoration == true) ||
             (previous.options?.isAntiAlias == false) != (value.options?.isAntiAlias == false) ||
             (previous.options?.physicalPixels == true) != (value.options?.physicalPixels == true))) {
       markNeedsPaint();
@@ -1040,7 +1041,7 @@ class RenderDiv extends RenderBox
     if (background != null) {
       final origin = _boxOrigin == Offset.zero ? offset : offset + _boxOrigin;
       context.canvas.drawRect(
-        origin & _paintBoxSize,
+        _decorationRect(origin),
         _PaintController._fill(background, _committedResolved.options?.isAntiAlias != false),
       );
     }
@@ -1051,6 +1052,16 @@ class RenderDiv extends RenderBox
   ({Offset shift, Size size})? _pixelSnap;
   Offset get _pixelShift => _pixelSnap?.shift ?? Offset.zero;
   Size get _paintBoxSize => _pixelSnap?.size ?? _boxSize;
+
+  /// 只计算本次绘制的直角装饰矩形；不写入 _pixelSnap，保持事件、子内容和语义坐标不变。
+  Rect _decorationRect(Offset origin) {
+    final options = _committedResolved.options;
+    if (options?.snapDecoration == true && options?.pixelSnap != true) {
+      final snap = _snapToPixel();
+      if (snap != null) return (origin + snap.shift) & snap.size;
+    }
+    return origin & _paintBoxSize;
+  }
 
   // 同一条边由相邻两盒分别计算时，浮点误差可能使半像素向两侧取整。保留负数向外舍入的规则。
   static double _roundPixel(double value) => (value + (value < 0 ? -1e-10 : 1e-10)).roundToDouble();

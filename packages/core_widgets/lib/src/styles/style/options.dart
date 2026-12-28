@@ -7,6 +7,7 @@ class StyleOptions with _$StyleOptions {
   /// 合并时未声明的字段保留原值。
   const StyleOptions({
     this.pixelSnap,
+    this.snapDecoration,
     this.physicalPixels,
     this.repaintBoundary,
     this.isAntiAlias,
@@ -24,6 +25,13 @@ class StyleOptions with _$StyleOptions {
   /// 每次重绘都要沿祖先链换算坐标。避免给长列表逐项开启、给填满父盒的子盒重复开启，
   /// 或用于需要连续平移的动画。旋转、斜切或透视时跳过，复用图层移动时要到下次重绘才重新对齐。
   final bool? pixelSnap;
+
+  /// 仅在重绘时对齐直角底色、边框和轮廓，不平移子内容、命中区或语义。默认关闭。
+  ///
+  /// 用于列表的悬停与选中面；在多重采样下，即使关闭抗锯齿，分数边界仍可能混色。
+  /// 没有绘制装饰的空行不会遍历祖先。带裁剪、变换、圆角或其他复合效果的盒子跳过；
+  /// 需要整盒对齐时用 [pixelSnap]，两者同时开启时以 [pixelSnap] 为准。
+  final bool? snapDecoration;
 
   /// 按物理像素声明边框宽度、轮廓宽度与偏移、阴影偏移及扩散和模糊半径，默认关闭。
   ///

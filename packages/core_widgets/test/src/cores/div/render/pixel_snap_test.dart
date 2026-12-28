@@ -63,6 +63,75 @@ void main() {
     });
   }
 
+  testWidgets('仅对齐底色与边框：切换后不平移子内容、语义和相邻槽的命中边界', (tester) async {
+    const ratio = 1.25;
+    tester.view.devicePixelRatio = ratio;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const origin = Offset(.25, .25);
+    const size = Size(23, 17);
+    final taps = <Offset>[];
+    for (final border in [false, true]) {
+      int? layouts;
+      for (final snap in [false, true, false]) {
+        await tester.pumpWidget(
+          host(
+            Div(
+              style: .new(
+                width: size.width,
+                height: size.height,
+                bgColor: color,
+                border: border ? const .all() : null,
+                options: .new(snapDecoration: snap),
+              ),
+              event: .new(onTap: (e) => taps.add(e.localPosition)),
+              semantics: const .new(container: true, label: '行'),
+              child: CustomPaint(key: childKey, size: .infinite),
+            ),
+            origin: origin,
+          ),
+        );
+        final render = tester.renderObject<RenderDiv>(box);
+        layouts ??= render.debugLayoutCount;
+        expect(render.debugLayoutCount, layouts);
+        expect(tester.getRect(content), origin & size);
+        expect(tester.getSemantics(box).rect.size, size);
+        // 左上角对齐后位于原点，右下角取整到 29×22；命中仍从原来的 .25 开始。
+        final extent = snap ? const Size(29 / ratio, 22 / ratio) : size;
+        expect(box, paints..rect(rect: (snap ? -origin : Offset.zero) & extent));
+        taps.clear();
+        await tester.tapAt(const .new(.125, 8));
+        await tester.tapAt(const .new(.375, 8));
+        expect(taps, [const Offset(.125, 7.75)]);
+      }
+    }
+  });
+
+  testWidgets('装饰单独对齐不拆开裁剪，整盒对齐优先且不会叠加位移', (tester) async {
+    tester.view.devicePixelRatio = 1.25;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const origin = Offset(.25, .25);
+    for (final (snap, clip) in [(false, true), (true, true), (true, false), (false, false)]) {
+      await tester.pumpWidget(
+        host(
+          Div(
+            style: .new(
+              width: 23,
+              height: 17,
+              bgColor: color,
+              options: .new(snapDecoration: true, pixelSnap: snap),
+              clipBehavior: clip ? .hardEdge : null,
+            ),
+            child: CustomPaint(key: childKey, size: .infinite),
+          ),
+          origin: origin,
+        ),
+      );
+      expect(tester.getTopLeft(content), snap ? Offset.zero : origin);
+      final expected = snap || !clip ? -origin & const Size(23.2, 17.6) : Offset.zero & const Size(23, 17);
+      expect(box, paints..rect(rect: expected));
+    }
+  });
+
   testWidgets('原点已对齐时仍对齐右边和底边，切换不改变内容尺寸', (tester) async {
     tester.view.devicePixelRatio = 1.25;
     addTearDown(tester.view.resetDevicePixelRatio);

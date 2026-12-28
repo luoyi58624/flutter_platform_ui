@@ -169,7 +169,10 @@ class _PaintController {
     }
 
     final boxOffset = offset + _host.boxOrigin;
-    final outerRect = boxOffset & _host._paintBoxSize;
+    // 带裁剪或复合效果时，装饰与内容共用几何，不能单独移动外缘。
+    final outerRect = (bits & ~(_opBg | _opBorder | _opOutline)) == 0
+        ? _host._decorationRect(boxOffset)
+        : boxOffset & _host._paintBoxSize;
     final radius = DivBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,

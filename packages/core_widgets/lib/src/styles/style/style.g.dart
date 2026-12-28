@@ -473,6 +473,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
     }
     final $self = this as StyleOptions;
     return $self.pixelSnap == other.pixelSnap &&
+        $self.snapDecoration == other.snapDecoration &&
         $self.physicalPixels == other.physicalPixels &&
         $self.repaintBoundary == other.repaintBoundary &&
         $self.isAntiAlias == other.isAntiAlias &&
@@ -487,6 +488,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
     return Object.hash(
       runtimeType,
       $self.pixelSnap.hashCode,
+      $self.snapDecoration.hashCode,
       $self.physicalPixels.hashCode,
       $self.repaintBoundary.hashCode,
       $self.isAntiAlias.hashCode,
@@ -498,6 +500,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
 
   StyleOptions copyWith({
     Object? pixelSnap = $absent,
+    Object? snapDecoration = $absent,
     Object? physicalPixels = $absent,
     Object? repaintBoundary = $absent,
     Object? isAntiAlias = $absent,
@@ -508,6 +511,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
     final $self = this as StyleOptions;
     return StyleOptions(
       pixelSnap: identical(pixelSnap, $absent) ? $self.pixelSnap : pixelSnap as bool?,
+      snapDecoration: identical(snapDecoration, $absent) ? $self.snapDecoration : snapDecoration as bool?,
       physicalPixels: identical(physicalPixels, $absent) ? $self.physicalPixels : physicalPixels as bool?,
       repaintBoundary: identical(repaintBoundary, $absent) ? $self.repaintBoundary : repaintBoundary as bool?,
       isAntiAlias: identical(isAntiAlias, $absent) ? $self.isAntiAlias : isAntiAlias as bool?,
@@ -524,6 +528,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
 
     return StyleOptions(
       pixelSnap: other.pixelSnap ?? $self.pixelSnap,
+      snapDecoration: other.snapDecoration ?? $self.snapDecoration,
       physicalPixels: other.physicalPixels ?? $self.physicalPixels,
       repaintBoundary: other.repaintBoundary ?? $self.repaintBoundary,
       isAntiAlias: other.isAntiAlias ?? $self.isAntiAlias,
