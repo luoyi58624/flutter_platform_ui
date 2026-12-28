@@ -1,9 +1,9 @@
 import '../../../../flutter_widgets.dart' show BuildContext, Color, Curve, Curves;
 import '../../div/style/theme_mode.dart' show ThemeModeProvider;
-import 'themed.dart';
+import 'scrollbar.dart';
 
 /// 桌面悬浮条。6 像素滑块居中放在 10 像素轨道中，鼠标按下轨道可直接定位并继续拖动。
-class DesktopScrollbar extends ThemedScrollbar {
+class DesktopScrollbar extends Scrollbar {
   const DesktopScrollbar({
     super.alwaysVisible,
     super.interactive,

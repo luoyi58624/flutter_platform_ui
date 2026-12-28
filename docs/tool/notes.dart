@@ -68,7 +68,6 @@ const memberNotes = {
   'IosRefresher.hapticOnTrigger': '越过触发距离时提供一次触感反馈。',
   'DesktopScrollbar.fadeCurve': '桌面滚动条的显隐曲线，采用 fastOutSlowIn。',
   'DesktopScrollbar.resolveThumbColor': '依次按拖动、悬停、静止状态取滑块色；没有指定时按亮暗主题选择。',
-  'ThemedScrollbar.resolveThumbColor': '按照主题、悬停和拖动状态选择滑块颜色。',
   '==': '比较是否相等。',
   'Event.==': '比较配置、命中行为、光标和回调是否存在；替换闭包不改变等值结果。',
   'hashCode': '与等值规则一致的哈希值。',

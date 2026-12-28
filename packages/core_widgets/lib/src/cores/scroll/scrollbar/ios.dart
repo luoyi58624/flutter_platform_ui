@@ -1,7 +1,7 @@
-import 'themed.dart';
+import 'scrollbar.dart';
 
 /// iOS 悬浮条，手指长按滑块后加宽并开始拖动。
-class IosScrollbar extends ThemedScrollbar {
+class IosScrollbar extends Scrollbar {
   const IosScrollbar({
     super.alwaysVisible,
     super.interactive,

@@ -118,7 +118,7 @@ Widget reader(Widget child) => ComponentProvider(
 );
 ```
 
-这样只关闭该子树的放大镜和默认滚动条，其他实现不变。原有的 `M2Scrollbar` 是核心 `ThemedScrollbar` 的别名。
+这样只关闭该子树的放大镜和默认滚动条，其他实现不变。`M2Scrollbar` 是核心 `Scrollbar` 的别名，默认跟随子树明暗主题。
 
 ## 滚动条与下拉刷新
 

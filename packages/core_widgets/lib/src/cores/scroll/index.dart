@@ -3,7 +3,6 @@ library;
 export 'scroll.dart' show Scroll, Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
 
 export 'scrollbar/scrollbar.dart' show Scrollbar, ScrollbarBuilder, NoScrollbar;
-export 'scrollbar/themed.dart' show ThemedScrollbar;
 export 'scrollbar/android.dart' show AndroidScrollbar;
 export 'scrollbar/ios.dart' show IosScrollbar;
 export 'scrollbar/desktop.dart' show DesktopScrollbar;

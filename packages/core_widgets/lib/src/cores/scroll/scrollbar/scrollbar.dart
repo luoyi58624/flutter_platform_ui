@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../events/event.dart' show Event;
 import '../../../foundation/haptics.dart' show TouchHaptics;
-import '../../div/index.dart' show Div;
+import '../../div/index.dart' show Div, ThemeModeProvider;
 import '../../div/event/index.dart' show PointerEventDetails;
 import '../position.dart' show ScrollHostPosition, ScrollDriver;
 
@@ -55,7 +55,7 @@ class Scrollbar {
   /// 是否允许鼠标直接操作和触摸长按拖动。关闭时只显示进度，不拦截正文。
   final bool interactive;
 
-  /// 常态滑块颜色。
+  /// 常态滑块颜色。未指定时按子树的明暗主题选择默认颜色。
   final Color? thumbColor;
 
   /// 悬停颜色，未指定时沿用显式指定的 [thumbColor]。
@@ -101,11 +101,15 @@ class Scrollbar {
   /// 滑块显隐曲线，平台样式可按需覆写。
   Curve get fadeCurve => Curves.linear;
 
-  /// 根据子树主题及交互状态决定滑块颜色。
+  /// 显式颜色按拖动、悬停、常态依次回退，未指定时使用当前状态的主题色。
   Color resolveThumbColor(BuildContext context, {required bool hovered, required bool dragging}) {
-    if (dragging) return dragColor ?? hoverColor ?? thumbColor ?? const .new(0xaa777777);
-    if (hovered) return hoverColor ?? thumbColor ?? const .new(0x99777777);
-    return thumbColor ?? const .new(0x77777777);
+    if (dragging && dragColor != null) return dragColor!;
+    if ((hovered || dragging) && hoverColor != null) return hoverColor!;
+    if (thumbColor != null) return thumbColor!;
+    final dark = ThemeModeProvider.isDark(context);
+    if (dragging) return dark ? const .new(0xd1ffffff) : const .new(0xb3000000);
+    if (hovered) return dark ? const .new(0xa8ffffff) : const .new(0x8a000000);
+    return dark ? const .new(0x80ffffff) : const .new(0x66000000);
   }
 
   /// 按 [direction] 读取 [controller] 的位置来装饰 [child]，不要另建滚动位置。

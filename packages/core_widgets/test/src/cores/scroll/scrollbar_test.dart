@@ -215,6 +215,40 @@ void main() {
     expect(bar.radius, const Radius.circular(4));
   });
 
+  testWidgets('基础滚动条的常态、悬停和拖动配色跟随子树明暗主题', (tester) async {
+    final list = Scroll.single(scrollbar: visible, child: const SizedBox(height: 1000));
+    final mouse = await tester.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    for (final (brightness, normal, hover, drag) in const <(Brightness, int, int, int)>[
+      (.light, 0x66000000, 0x8a000000, 0xb3000000),
+      (.dark, 0x80ffffff, 0xa8ffffff, 0xd1ffffff),
+    ]) {
+      await mount(
+        tester,
+        ThemeModeProvider(
+          data: .new(brightness: brightness),
+          child: list,
+        ),
+      );
+      final bar = painter(tester);
+      expect(bar.color, Color(normal));
+      final thumb = tester.getTopRight(bars) + const Offset(-3, 10);
+      await mouse.moveTo(thumb);
+      await tester.pump();
+      expect(bar.color, Color(hover));
+      await mouse.down(thumb);
+      await tester.pump();
+      expect(bar.color, Color(drag));
+      await mouse.up();
+      await tester.pump(); // 拖动解锁后，帧尾恢复指针所在位置的悬停。
+      expect(bar.color, Color(hover));
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(bar.color, Color(normal));
+    }
+  });
+
   testWidgets('可选的轨道悬停色与滑块悬停色相互独立，离开回到常态', (tester) async {
     const bar = Scrollbar(
       alwaysVisible: true,
@@ -308,7 +342,6 @@ void main() {
 
   for (final bar in const <Scrollbar>[
     visible,
-    ThemedScrollbar(alwaysVisible: true),
     DesktopScrollbar(alwaysVisible: true),
     IosScrollbar(alwaysVisible: true),
     AndroidScrollbar(alwaysVisible: true),

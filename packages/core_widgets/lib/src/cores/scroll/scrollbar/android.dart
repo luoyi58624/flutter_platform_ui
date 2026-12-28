@@ -1,7 +1,7 @@
-import 'themed.dart';
+import 'scrollbar.dart';
 
 /// Android / Fuchsia 的窄边滚动条，触摸时长按滑块后可拖动。
-class AndroidScrollbar extends ThemedScrollbar {
+class AndroidScrollbar extends Scrollbar {
   const AndroidScrollbar({
     super.alwaysVisible,
     super.interactive,

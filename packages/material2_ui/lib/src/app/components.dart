@@ -72,5 +72,5 @@ class M2SelectionStyle extends SelectionStyle {
   }
 }
 
-/// 保留原有的 Material 2 构造入口，外观和交互由核心的 [ThemedScrollbar] 实现。
-typedef M2Scrollbar = ThemedScrollbar;
+/// Material 2 的滚动条入口，直接复用核心 [Scrollbar] 的主题配色和交互。
+typedef M2Scrollbar = Scrollbar;
