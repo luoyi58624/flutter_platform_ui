@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div;
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
-import 'package:docs/preview.dart';
+import 'package:docs/examples/div/performance.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,16 +17,23 @@ void main() {
         data: const .new(textScaler: .linear(1.1)),
         child: Directionality(
           textDirection: .ltr,
-          child: Center(child: SizedBox(width: 280, height: 176, child: divPerformance())),
+          child: const Center(child: SizedBox(width: 280, height: 176, child: PerformanceExample())),
         ),
       ),
     );
   }
 
-  testWidgets('打开即依次挂载六项，相邻两项之间必须有一帧空占位', (tester) async {
+  testWidgets('打开和重建时不测量，点击后依次挂载六项，项间留一帧空占位', (tester) async {
     await open(tester);
-    expect(find.byType(Switch), findsNothing);
-    expect(find.byType(FilledButton), findsNothing);
+    tester.element(find.byType(PerformanceExample)).markNeedsBuild();
+    await tester.pumpAndSettle();
+    expect(find.text('开始测试'), findsOneWidget);
+    expect(find.text('正在测量挂载耗时…'), findsNothing);
+    expect(result, findsNothing);
+    await tester.tap(find.text('开始测试'));
+    await tester.pump();
+    expect(find.text('正在测量挂载耗时…'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     for (final scene in ['宽高', '背景色', '文字']) {
       expect(empty, findsOneWidget);
       expect(find.byType(Div), findsNothing);
@@ -56,25 +63,34 @@ void main() {
     }
     expect(find.byType(Div), findsNothing);
     expect(find.byType(Table), findsOneWidget);
-    expect(find.byType(TextButton), findsNothing);
+    expect(find.text('开始测试'), findsOneWidget);
     expect(result, findsNWidgets(6));
     expect(find.textContaining(RegExp(r'^[+-]?\d+\.\d%$')), findsNWidgets(3));
   });
 
-  testWidgets('重建示例只展示原有结果，不会再跑一轮', (tester) async {
+  testWidgets('重建保留原有结果，再点同一个按钮才开始下一轮', (tester) async {
     await open(tester);
+    await tester.tap(find.text('开始测试'));
     await tester.pumpAndSettle();
     final before = tester.widgetList<Text>(result).map((text) => text.data).toList();
     expect(before, hasLength(6));
 
-    tester.element(find.byWidget(divPerformance())).markNeedsBuild();
+    tester.element(find.byType(PerformanceExample)).markNeedsBuild();
     await tester.pump();
     expect(tester.widgetList<Text>(result).map((text) => text.data), orderedEquals(before));
     expect(tester.binding.hasScheduledFrame, isFalse);
+
+    await tester.tap(find.text('开始测试'));
+    await tester.pump();
+    expect(empty, findsOneWidget);
+    expect(result, findsNothing);
+    await tester.pumpAndSettle();
+    expect(result, findsNWidgets(6));
   });
 
   testWidgets('运行中关闭预览会停止后续挂载', (tester) async {
     await open(tester);
+    await tester.tap(find.text('开始测试'));
     await tester.pump();
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();

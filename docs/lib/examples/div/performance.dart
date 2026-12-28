@@ -5,7 +5,7 @@ import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
 import 'package:core_widgets/style.dart' show ResolvedStyle;
 import 'package:material_ui/material_ui.dart';
 
-/// 打开示例即测量三组挂载耗时，重建界面不会重复测试。
+/// 仅在点击按钮后测量三组挂载耗时，完成后可手动复测。
 class PerformanceExample extends StatefulWidget {
   const PerformanceExample({super.key});
 
@@ -32,6 +32,7 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   // #endregion rows
 
   final _content = ValueNotifier<Widget>(EmptyWidget.instance);
+  bool _running = false;
   Map<Widget, int>? _times;
 
   @override
@@ -41,14 +42,10 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   }
 
   // #region measure
-  @override
-  void initState() {
-    super.initState();
-    _run();
-  }
-
-  /// 第一次等待的是空占位的首帧，之后每项都等上一项实际卸载再计时。
+  /// 点击后先显示一帧空占位，之后每项都等上一项实际卸载再计时。
   Future<void> _run() async {
+    if (_running) return;
+    setState(() => _running = true);
     final binding = WidgetsBinding.instance;
     final times = <Widget, int>{};
     final targets = [
@@ -74,7 +71,10 @@ class _PerformanceExampleState extends State<PerformanceExample> {
     }
 
     _content.value = EmptyWidget.instance;
-    setState(() => _times = times);
+    setState(() {
+      _times = times;
+      _running = false;
+    });
   }
   // #endregion measure
 
@@ -86,7 +86,17 @@ class _PerformanceExampleState extends State<PerformanceExample> {
       child: Center(
         child: ConstrainedBox(
           constraints: const .new(maxWidth: 480),
-          child: times == null ? _samples() : _results(times),
+          child: Column(
+            spacing: 6,
+            children: [
+              FilledButton(onPressed: _running ? null : _run, child: const Text('开始测试')),
+              if (_running)
+                Flexible(child: _samples())
+              else if (times != null)
+                Flexible(child: SingleChildScrollView(child: _results(times))),
+            ],
+          ),
+                ),
         ),
       ),
     );
@@ -143,7 +153,7 @@ class _PerformanceExampleState extends State<PerformanceExample> {
             children: [
               for (final value in row)
                 Padding(
-                  padding: const .symmetric(horizontal: 4, vertical: 8),
+                  padding: const .all(4),
                   child: FittedBox(
                     fit: .scaleDown,
                     child: Text(value, style: .new(fontWeight: index == 0 ? .w600 : .normal)),

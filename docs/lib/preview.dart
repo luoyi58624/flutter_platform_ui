@@ -138,7 +138,7 @@ Widget divTransform() => const TransformExample();
 @Preview(name: '独立解析和渲染', group: 'Div', size: .new(640, 156))
 Widget divEngines() => const EnginesExample();
 
-/// 打开后自动对照 Flutter 与 Div 的 100 行挂载耗时。
+/// 点击按钮，对照 Flutter 与 Div 的 100 行挂载耗时。
 @Preview(name: '挂载性能：100 行', group: 'Div', size: .new(640, 224))
 Widget divPerformance() => const PerformanceExample();
 
