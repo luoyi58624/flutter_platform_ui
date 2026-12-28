@@ -18,15 +18,19 @@ const pageNotes = {
   'event/details':
       '回调参数包含哪些信息，取决于动作。点击位置看 [TapEventDetails](#tapeventdetails)，'
       '拖动距离看 [DragEventDetails](#drageventdetails)，多指缩放看 [ScaleEventDetails](#scaleeventdetails)。',
-  'div/api': '先看 [Div 用法](./)。`key` 是 Flutter 的节点标识，其他参数按下表配置。`Style` 见[样式声明](./style)，`event` 见[事件引擎](../event/)。',
+  'div/api':
+      '组件配置看 [Div](#div)，读取挂载节点看 [DivElement](#divelement)，'
+      '按状态或变量重建看 [StyleContext](#stylecontext)。[当前帧与目标示例](./engines#element)。',
   'div/environment': '参见[主题与宽度示例](./usage)和[读屏设置](./usage#semantics)。`Semantics` 的简写参数不能和 `properties` 同时使用。',
-  'div/render': '已有每一帧的样式时，使用 `RenderDiv.resolved` 和 `applyStyle`。[独立接入示例](./engines#render)。需要自动订阅和动画时用 [Div](./)。',
+  'div/render':
+      '手工渲染只接收快照：[创建与更新](./engines#render)。'
+      '读取组件的当前帧、目标、焦点或按压状态请用 [DivElement](./api#divelement)。',
   'div/style': '示例：[文字与间距](./) · [点击与禁用](./interaction) · [外观与动画](./usage)。调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。',
   'div/paint': '以下是 `Style` 使用的装饰类型。和 Flutter 同名时为导入加前缀。尺寸默认使用逻辑像素，部分描边与阴影可由 [StyleOptions](./style#styleoptions) 改用物理像素。',
   'div/motion':
       '用 `transition` 描述字段从旧值过渡到新值，用 `animation` 指定关键帧。[查看示例](./usage#motion)。',
   'div/resolved':
-      '[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`RenderDiv.committedResolvedStyle` 是当前帧，'
+      '[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`DivElement.currentStyle` 是当前帧，'
       '真实尺寸在布局后读取。完整快照比较包括本地配置；仅比较继承部分时用 `inheritedValuesDiffer`。`\$absent` 表示省略参数。',
 };
 
@@ -41,6 +45,9 @@ const sections = {
   'Event.onScaleStart': '缩放与旋转',
   'Event.onKeyDown': '键盘与焦点',
   'Event.defaultConfig': '默认配置、能力判断与复制',
+  'DivElement.currentStyle': '当前帧与目标',
+  'DivElement.focusNode': '焦点与交互',
+  'DivElement.widgetStyle': '派生内容与框架生命周期',
   'Style.color': '文字与段落',
   'Style.cursor': '光标、命中与图标',
   'Style.width': '盒模型与绘制',
@@ -78,8 +85,6 @@ const memberNotes = {
   'createRenderObject': '创建渲染盒并绑定当前 Element。',
   'updateRenderObject': '把新的声明同步到现有渲染盒。',
   'debugValidateChild': '调试模式下检查子节点类型。',
-  'visitInheritableChildren': '遍历参与样式继承的子节点。',
-  'reresolveFromInheritance': '按变更字段重新解析继承样式，返回需要继续传递的字段。',
   'setupParentData': '为子盒准备布局和兄弟链信息。',
   'computeMinIntrinsicWidth': '给定高度下的最小固有宽度。',
   'computeMinIntrinsicHeight': '给定宽度下的最小固有高度。',
@@ -97,21 +102,16 @@ const memberNotes = {
   'hitTestSelf': '判断盒子自身是否阻挡后方命中。',
   'hitTestChildren': '在子内容中测试局部点。',
   'applyPaintTransform': '向矩阵追加从子节点到当前节点的绘制变换。',
-  'focusOnDown': '处理指针按下时的焦点请求。',
   'describeSemanticsConfiguration': '向 Flutter 提交语义配置。',
   'visitChildrenForSemantics': '枚举参与语义树的子节点。',
   'markNeedsSemanticsUpdate': '使现有语义失效，等待更新。',
   'attach': '挂入渲染管线，恢复关联资源。',
   'detach': '离开渲染管线，解除当前挂接。',
   'dispose': '释放本实例持有的资源。',
-  'eventFocus': '用于处理事件焦点操作的内部目标。',
-  'committedResolvedStyle': '当前已提交的样式快照，可能是动画中间值。',
-  'explicitlySetMask': '本地显式赋值的字段集合。',
   'isRepaintBoundary': '当前是否独立重绘。',
   'selfHitRect': '变换前的自身命中矩形。',
   'clipsHitBounds': '是否裁掉超出盒子的命中区域。',
   'hitBoundsTransform': '将命中范围变换到绘制空间的矩阵。',
-  'eventInput': '此盒子持有的事件引擎，未启用时为空。',
   'onEnter': '鼠标进入宿主时的回调。',
   'onExit': '鼠标离开宿主时的回调。',
   'cursor': '当前命中区域的有效光标。',

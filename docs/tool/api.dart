@@ -45,14 +45,14 @@ const _pages = {
     'EventDetails PositionedEventDetails GestureDetails MotionEventDetails PointerEventDetails PanZoomEventDetails '
         'TapEventDetails LongPressEventDetails DragEventDetails ScaleEventDetails KeyEventDetails FocusEventDetails',
   ),
-  'div/api': ('Div API', 'Div StyleContext'),
+  'div/api': ('Div API', 'Div DivElement StyleContext'),
   'div/environment': (
     '环境、焦点与语义',
     'BreakpointProvider BreakpointData BreakpointContextExt ThemeModeProvider ThemeModeData KeepFocusScope Semantics SemanticsExt',
   ),
   'div/render': (
     '渲染与文本',
-    'RenderDiv DivRenderObserver DivStyleBinding DivBorderPainter TextResolver TextPainter',
+    'RenderDiv DivBorderPainter TextResolver TextPainter',
   ),
   'div/style': (
     'Style API',

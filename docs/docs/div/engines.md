@@ -2,6 +2,38 @@
 
 如果只算一次，用 `StyleEngin.resolve(context, style, selected: true)`。要持续改变选中、禁用或按压状态，就保留一个 [StyleEngin](./resolved#styleengin) 实例。两种方式得到的都是 [ResolvedStyle](./resolved#resolvedstyle)，不要求创建 `Div`。
 
+| 已有的输入 | 用什么 | 得到什么 |
+| --- | --- | --- |
+| 正在使用 `Div` | [`Div.of(context).element`](#element) | 本节点的目标、当前帧、交互与实际盒子 |
+| 一份 `Style` | `StyleEngin.resolve` / `resolveWith`，或一个可更新的 [StyleEngin](./resolved#styleengin) | 目标快照，不做布局 |
+| 一份 `ResolvedStyle` | [`RenderDiv.resolved`](#render) | 可以独立挂入渲染树的盒子 |
+| 一只需要交互的 `RenderBox` | [EventEngin](../event/) | 输入事件和反馈，不解析样式 |
+
+## 在 Div 里读当前帧与目标 {#element}
+
+点一下色带。箭头左边是正在显示的宽度，右边是这次点击要到达的宽度。再次点击可以在中途反向。例子中的宽度都是固定逻辑像素，动画过程中复用同一节点和同一只盒子。
+
+<flutter-preview name="divElement">
+
+::: code-group
+
+<<< @/../lib/examples/div/element.dart#read [读取节点]
+
+<<< @/../lib/examples/div/element.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+**拿到哪个节点？** `Div.of(context).element` 是这个 context **上方**最近的逻辑 Div，因此例子在 `child` 中使用 `Builder`。没有祖先时可用 `Div.maybeOf(context)?.element`。如果手里已经有某个 Div 的 `GlobalKey`，从 `key.currentContext` 判断是否为 `DivElement` 就能取自身；不要对它再调用 `Div.of`。命中测试返回的是渲染对象，可用 `DivElement.from(entry.target)` 反查，手工盒子返回 `null`。
+
+**读取还是订阅？**
+
+- 事件回调里直接读 `node.pressed`、`node.focused`、`node.currentStyle`，不会因此登记构建依赖。不要跨卸载保留节点。
+- `build` 中希望跟随状态或某个变量刷新，用 `Div.of(context).hasTap`、`isSelected` 或 `getVar<int>(#gap)`。只想跟踪当前帧用 `node.styleChanges`。只关心交互时配对使用 `addInteractionListener` 和 `removeInteractionListener`。
+- `targetStyle` 是应用变体后的目标，`currentStyle` 是交给渲染和后代继承的当前帧。布局完成后，`node.renderObject.boxSize` 才是真实盒尺寸，不包含 margin。样式回调发生在布局之前，不要把此时的旧尺寸当成新尺寸。
+- 用 `Div(style: …, event: …, selected: …, disabled: …)` 更新组件。不要对组件持有的盒子调用 `applyStyle` 或 `updateContent`；这两个入口属于手工渲染。
+
 ## 一个实例，两种画法
 
 点击下方任意一条色条。两条都会从 64 × 10 变成 128 × 14，再点一次恢复。上面用 Flutter 的 `SizedBox` 和 `ColoredBox`，下面用一个 `RenderDiv`。这个示例没有创建 `Div`，也没有把手势交给样式引擎。
@@ -88,11 +120,22 @@ assert(child.vars[#gap] == 12 && child.vars[#size] == 16);
 
 ## 把结果交给 RenderDiv {#render}
 
-已有渲染树时，可以直接把 `RenderDiv.resolved(value)` 挂到普通 `RenderProxyBox` 下。上面的 `_Bar` 只是让 Flutter 的 Widget 生命周期代管这个节点。
+已有渲染树时，可以直接把 `RenderDiv.resolved(value)` 挂到普通 `RenderProxyBox` 下。色条示例中的 `_Bar` 只是让 Flutter 的 Widget 生命周期代管这个节点。
 
 - 下一帧对原节点调用 `applyStyle(next)`。等值重送不要求重新布局或绘制；只切换纯色背景只重绘。`committedResolvedStyle` 是已提交的快照，`size` 要等布局完成再读。
-- 这是固定的输入模式。不要再设置 `style`、`event` 或自动继承源；反过来，声明模式的 `RenderDiv(style: ...)` 也不接收 `applyStyle`。手工节点需要调用方提供每一帧，不自动补间。
-- 字符串可作为 `child`。手工管理一个 `RenderBox` 子树用 `add` / `remove`，不要和自绘内容混用。手工持有节点时，先从父树摘下再 `dispose`。
+- 盒子不接收 `Style` 和 `Event`，也不因挂到另一个盒子下而自动继承。需要继承时，在求值阶段显式传入 `parent`。过渡和关键帧由调用方提供每一帧。
+- 字符串可作为 `child`，换字用 `updateContent`。手工管理一个 `RenderBox` 子树用 `add` / `remove`，不要和自绘内容混用。需要 `WidgetSpan` 或子组件时请用 `Div`。
+
+```dart
+final engine = StyleEngin(context, style);
+final box = RenderDiv.resolved(engine.value, child: '离线');
+engine.onChanged = box.applyStyle; // 绑定不回放初值，因此先传 engine.value。
+engine.selected = true;
+box.updateContent('在线');
+// 手工管理的盒子：先解绑，若已挂入树则先由父级移除，最后自行释放。
+engine.onChanged = null;
+box.dispose();
+```
 
 只想处理指针或键盘？看 [EventEngin 的独立 RenderBox 示例](../event/)。样式入口中的 `disabled` 会抑制悬停和按压外观，**不会替你取消真实手势**。需要自动联动事件、焦点、继承、动画或 Widget 子树时，直接使用 [Div](./)。
 

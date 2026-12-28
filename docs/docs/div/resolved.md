@@ -7,7 +7,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/style.dart';
 ```
 
-[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`RenderDiv.committedResolvedStyle` 是当前帧，真实尺寸在布局后读取。完整快照比较包括本地配置；仅比较继承部分时用 `inheritedValuesDiffer`。`$absent` 表示省略参数。
+[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`DivElement.currentStyle` 是当前帧，真实尺寸在布局后读取。完整快照比较包括本地配置；仅比较继承部分时用 `inheritedValuesDiffer`。`$absent` 表示省略参数。
 
 ## StyleEngin {#styleengin}
 

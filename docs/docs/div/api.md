@@ -6,7 +6,7 @@
 import 'package:core_widgets/cores.dart';
 ```
 
-先看 [Div 用法](./)。`key` 是 Flutter 的节点标识，其他参数按下表配置。`Style` 见[样式声明](./style)，`event` 见[事件引擎](../event/)。
+组件配置看 [Div](#div)，读取挂载节点看 [DivElement](#divelement)，按状态或变量重建看 [StyleContext](#stylecontext)。[当前帧与目标示例](./engines#element)。
 
 ## Div {#div}
 
@@ -44,9 +44,65 @@ const Div({
 | `Object? resolveContent(Object? child)` | **仅子类** · 子类可在顶层 `ValueListenable` 解包后，为内容添加语义或焦点边界。 默认保留原内容。此方法只参与子树构建，不处理普通文本的原地更新。 |
 | `static StyleContext of(BuildContext context)` | 将 `context` 视为只读样式上下文，调用本身不订阅、不创建包装对象。 仅调试模式检查祖先是否存在 `Div`。读取状态或变量时才订阅对应变化。 |
 | `static StyleContext? maybeOf(BuildContext context)` | `of` 的可空版本：context 之上没有 `Div` 时返回 null。 |
-| `RenderObjectElement createElement()` | 为此声明创建管理内容和依赖的 Element。 |
-| `RenderDiv createRenderObject(BuildContext context)` | 创建渲染盒并绑定当前 Element。 |
-| `void updateRenderObject(BuildContext context, RenderDiv renderObject)` | 把新的声明同步到现有渲染盒。 |
+| `DivElement createElement()` | 创建负责求值、输入和订阅的节点；应用从已挂载的子树用 `Div.of(context).element` 访问。 |
+| `RenderDiv createRenderObject(BuildContext context)` | 在节点中解析首帧，直接构造一个渲染盒，不在 attach 后补交声明。 |
+| `void updateRenderObject(BuildContext context, RenderDiv renderObject)` | 在同一节点合并新的声明、环境和受控状态，再按需提交当前帧。 |
+
+## DivElement {#divelement}
+
+一个已挂载的 `Div`。从 `Div.of(context).element` 或自身 `GlobalKey.currentContext` 取得。 直接读取节点不登记构建依赖。需要随变量、正文或状态变化重建时， 在 build 中使用 `Div.of(context)` 的对应属性。不要跨卸载保存节点。
+
+继承 `flutter.RenderObjectElement` 的成员；下列为本类型声明或覆写的接口。
+
+| 声明 | 说明 |
+| --- | --- |
+| `DivElement(Div widget)` | 由 `Div.createElement` 创建。应用通常直接访问树上的实例。 |
+| `Div get widget` | 当前生效的视图声明，包含外部传入的 style、event 和受控状态。 |
+| `RenderDiv get renderObject` | 读取尺寸、坐标和渲染几何。该盒子的帧写入由本节点负责。 |
+
+### 当前帧与目标
+
+| 声明 | 说明 |
+| --- | --- |
+| `ResolvedStyle get currentStyle` | 当前帧，也是后代实际继承的快照，不是布局后的尺寸。 |
+| `ResolvedStyle get targetStyle` | 过渡、关键帧之前的级联目标。普通静态节点只保留一份快照。 |
+| `Listenable get styleChanges` | 在样式帧改变后通知，适合自绘或编辑器。仅读取 `currentStyle` 不创建监听器。 |
+
+### 焦点与交互
+
+| 声明 | 说明 |
+| --- | --- |
+| `FocusNode? get focusNode` | 当前节点实际挂接的焦点；读取不会创建焦点。 |
+| `bool get selected` | 视图受控状态。禁用不会取消选中。 |
+| `bool get disabled` | 是否阻止指针与焦点输入。 |
+| `bool get hovered` | 已跟踪的指针是否位于盒内。读取本身不启动悬停跟踪。 |
+| `bool get pressed` | 是否正在显示按压反馈，含键盘激活和视觉保持期。 |
+| `bool get focused` | 当前节点是否为主焦点。 |
+| `bool get focusWithin` | 当前节点或后代是否拥有焦点。 |
+| `bool get focusVisible` | 是否显示键盘焦点指示。 |
+
+### 派生内容与框架生命周期
+
+| 声明 | 说明 |
+| --- | --- |
+| `Style? get widgetStyle` | **仅子类** · 派生内容可在构建阶段合并环境与声明，例如 Icon 的尺寸和方向。 |
+| `static DivElement? from(Object? target)` | 从命中对象取得对应节点。手工 RenderDiv、非 Div 目标和已释放的盒子返回 null。 |
+| `void addInteractionListener(VoidCallback listener)` | 订阅节点的交互状态变化。只在需要时接入悬停、按压等反馈。 |
+| `void removeInteractionListener(VoidCallback listener)` | 可以晚于节点释放调用，退订不会创建状态源。 |
+| `Object? resolveContent(Object? child)` | **仅子类** · 派生内容在顶层监听值解包后转换内容；普通标量的原地更新不经过这里。 |
+| `void mount(Element? parent, Object? newSlot)` | 先在创建渲染对象时计算首帧，再按声明接入输入、焦点和子内容。 |
+| `void update(Div newWidget)` | 复用节点和渲染盒，合并声明变化后同步子内容与焦点。 |
+| `void performRebuild()` | 环境或内容来源变化时刷新，能原地更新的文本不会进入这里。 |
+| `void didChangeDependencies()` | 环境依赖变化后重新确认焦点所属的作用域。 |
+| `void deactivate()` | 离树时断开逻辑继承、停表并撤下内容监听，可通过 GlobalKey 再挂载。 |
+| `void activate()` | 重新进入树时读取新父级和环境，不重播入场动画。 |
+| `void unmount()` | 永久释放输入、时间线、焦点与订阅。外部提供的焦点和内容来源仍归调用方。 |
+| `void markContentNeedsBuild()` | **仅子类** · 让派生内容在下一次构建时重新同步载荷，例如图片就绪或缩放改变。 |
+| `void insertRenderObjectChild(RenderObject child, Object? slot)` | 由 Flutter 插入普通子盒，或按行内占位的顺序插入子项。 |
+| `void moveRenderObjectChild(RenderObject child, Object? oldSlot, Object? newSlot)` | 行内子项重排时移动已有的盒子，不重复挂载。 |
+| `void removeRenderObjectChild(RenderObject child, Object? slot)` | 移除框架管理的渲染子项。 |
+| `void visitChildren(ElementVisitor visitor)` | 访问当前内容所用的组件子树；空盒没有子节点。 |
+| `void forgetChild(Element child)` | 当 Flutter 将子树移交给新父级时清空本节点的插槽。 |
 
 ## StyleContext {#stylecontext}
 
@@ -55,6 +111,7 @@ const Div({
 | 声明 | 说明 |
 | --- | --- |
 | `StyleContext(BuildContext _context)` | 创建 `StyleContext`。 |
+| `DivElement get element` | 最近的逻辑 Div 节点，不订阅变化。不要在异步操作后沿用已卸载的节点。 需要容许没有祖先的情况时使用 Div.maybeOf(context)?.element。 |
 | `bool get isDark` | 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。 |
 | `TextStyle get textStyle` | 读取级联后的正文样式，并订阅文字样式的变化。 |
 | `TextStyle get selectionStyle` | 选区颜色沿祖先逐项继承，未声明的颜色为 null。 |
@@ -65,4 +122,4 @@ const Div({
 | `bool get hasFocusVisible` | 是否显示键盘导航焦点，读取时订阅 `Style.onFocusVisible` 对应的状态。 |
 | `bool get isSelected` | 是否选中，读取并订阅 `Style.onSelected` 对应的状态位。 |
 | `bool get isDisabled` | 是否禁用，读取时订阅 `Style.onDisabled` 对应的状态。 |
-| `T? getVar<T extends Object>(Object key)` | 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。 性能对比： * `InheritedWidget` 约 70–81 ns/次； * `getVar` 约 91–99 ns/次； |
+| `T? getVar<T extends Object>(Object key)` | 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。 |

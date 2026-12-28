@@ -3,36 +3,32 @@
 **读引擎，从 [index.dart](index.dart) 的第一条导出进入 [StyleEngin.evaluate](engin/engin.dart)。** 如果只想知道一份 `Style` 最终算出了什么，读到 `ResolvedStyle` 就够了，不必跟进 Div。
 
 - **`engin/`：计算目标样式。** [StyleSpec._read](engin/spec.dart) 读取声明 → [write](engin/field_spec.dart) 写入命中字段 → [ResolvedStyleBuilder.build](engin/builder.dart) 生成结果。[字段掩码](engin/bit_mask.dart)和[继承变量快照](engin/inherited_vars.dart)也在这里。可直接看[独立使用示例](engin/README.md)。
-- **`internal/`：Div 如何使用结果。** [CascadeTick](internal/cascade/tick.dart) 在目标已经算出后才负责动画采样和帧间比较，[DamageRouter](internal/damage.dart) 决定如何刷新并向后代传播变化。引擎不依赖这一层。
+- **`internal/`：按需使用的动画算法与订阅。** [CascadeTick](internal/cascade/tick.dart) 根据目标与当前帧决定哪些字段过渡，[状态源](internal/state/state.dart)和[依赖作用域](internal/dependency_scope.dart)管理读者。引擎不依赖这一层。
+- **组合路径在 [element/](../element/README.md)**。这里的代码不会自己监听手势、走渲染树或为每个盒子启动计时器。
 - **根目录：公开入口和环境。** [StyleContext](context.dart) 供 `Div.of(context)` 读取视图状态；[明暗主题](theme_mode.dart)和[断点](breakpoint.dart)提供环境输入。哪些名字对外可用，由 [index.dart](index.dart) 的 `show` 列表决定。
 
 ## 从一行声明开始下断点
 
 ```dart
-const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
+const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 ```
 
-第一次只看这个没有子节点、没有变体的盒子。把它放在空间足够的 `Center` 下，从空树切入：
+1. [`DivElement.createBox`](../element/style.dart)（包内扩展）已经有上下文，还没有 RenderBox。在 `_evaluate` 看输入：本层声明、状态位、父级当前帧。
+2. [`StyleEngin.evaluate`](engin/engin.dart) 判定是否能复用默认结果。这里没有交互、环境或动画，不创建常驻引擎。独立求值也会到这里。
+3. 第一次看 [`StyleSpec._readDefaults`](engin/spec.dart)：在默认继承下只写宽高和底色，直接创建不可变盒，不建稀疏表或可变缓冲。换成 `onSelected: .new(width: 'auto')`，再看 [`field.write`](engin/field_spec.dart) 怎样覆盖基础宽度。
+4. [`RenderDiv.resolved` → `performLayout`](../render/div.dart)：首帧直接传给构造器。`_layoutSimpleLeaf` 在约束允许时得到 48 × 8。若父级只允许 40，真实宽度变为 40，样式目标仍是 48。
 
-1. [Div.createRenderObject](../div.dart) → [bindElementHost](../render/binding.dart)：取声明和环境，登记逻辑父级。这里还不知道完整父链，不先算一遍。
-2. [RenderDiv.attach](../render/div.dart) → [`_attachStyle`](../render/binding.dart)：找到父级这一帧的结果。预装子树若比父级先挂上，等父级提交后才继续。
-3. [`_reresolve`](../render/timeline.dart) → [StyleEngin.evaluate](engin/engin.dart)：第一次在默认继承下用这份声明，跟进 [`StyleSpec._read`](engin/spec.dart)。它对 `width`、`height`、`bgColor` 各调用一次 [`write`](engin/field_spec.dart)，把前两项转成尺寸，把最后一项写到 `box.bgColor`。这里不建字段表。再用同一份声明和默认输入，可以直接取得缓存结果。
-4. [`_commitResolved` → `performLayout`](../render/div.dart)：没有动画，直接提交目标。`_layoutSimpleLeaf` 在父约束下得到 48 × 8。把父级换成更小的紧约束，布局尺寸会变，样式目标不必变。
-
-第二遍只改背景色。看 [`CascadeTick.diff`](internal/cascade/tick.dart) 和 [`DamageRouter.route`](internal/damage.dart)：`bgColor` 只要求重绘，改 `width` 则要求布局。可用[红色换蓝色、再改成 50% 宽](../../../../../test/src/cores/div/render/resolved_test.dart)验证。这个用例直接传入快照，从第 4 步开始，前 3 步都不走。
+再只换背景色，看 [`_commit`](../element/style.dart) → [`FieldSpecs.diff`](engin/field_spec.dart) → [`commitFrame`](../render/frame.dart)。背景色只触发重绘；宽度变化才要求布局。手工 `applyStyle` 直接从快照差异进入同一条渲染路径，不做前 3 步。
 
 ## 什么时候看哪一层
 
-[Style](../../../styles/style/style.dart) 是声明，`_targetResolved` 是目标，`_committedResolved` 是[渲染](../render/README.md)和后代继承实际使用的当前帧。过渡刚启动时，目标可能已经变了，但这一帧的像素还没变。
-
-| 阶段 | 代码 | 输入输出 |
+| 想问的问题 | 代码 | 观察值 |
 | --- | --- | --- |
-| 1. 收集 | [DivElement](../element/element.dart)、[Div](../div.dart) → [绑定](../render/binding.dart) / [交互反馈](../render/input.dart) | 声明、逻辑父级、受控位、环境和交互事实。`_flushInputs` 先完成一次提交，再通知读者。 |
-| 2. 目标 | [`_reresolve`](../render/timeline.dart) → [StyleEngin.evaluate](engin/engin.dart) → [ResolvedStyleBuilder](engin/builder.dart) | 直接用已采集的状态，与独立入口共用同一份级联，不创建第二个状态持有者。只读父级的 committed，不读取父级的动画终点。 |
-| 3. 当前帧 | `_syncKeyframes`、[CascadeTick.tick](internal/cascade/tick.dart) | 先叠加关键帧，再对需要的属性过渡。无时间输入时直接使用目标。 |
-| 4. 提交 | [`_commitResolved`](../render/div.dart) → [DamageRouter.route](internal/damage.dart) | 在这里汇合手工 `applyStyle`、静态目标和动画。已有可信差异则复用，否则用 `CascadeTick.diff` 比较。 |
-| 5. 时间推进 | `_onAnimTick` / `_onKeyframeTick` → [`_commitSample`](../render/timeline.dart) | 只按采样差异提交，不再解析 Style。 |
-| 6. 使用值 | [RenderDiv.performLayout](../render/div.dart) | 用真实约束和内容算盒子。`'auto'` 不是引擎提前猜出的像素值。 |
+| 为什么选择了这个变体？ | [输入](../element/input.dart) → [`_flushInputs`](../element/style.dart) | 状态改变但匹配路径不变时，可以只通知读者。 |
+| 最终目标是什么？ | [`StyleEngin.evaluate`](engin/engin.dart) | `DivElement.targetStyle`，不是实际像素尺寸。 |
+| 现在画什么？ | [`_Timeline.initial / resolve`](../element/timeline.dart) | `currentStyle`。静态节点与目标共享对象；入场和关键帧先采样，再创建盒子。 |
+| 下一个采样点如何生成？ | [时间线](../element/timeline.dart) → [`writeFieldsFromAnimation`](internal/cascade/tick.dart) | 时钟只写变化的字段，不重新解析声明。 |
+| 改动传给谁？ | [`_commit`](../element/style.dart) → [`_inherit`](../element/inheritance.dart) | 渲染盒只标记本地失效；逻辑边把实际变化传给后代。 |
 
 ## 多条声明同时命中，哪条生效？
 
@@ -59,16 +55,16 @@ const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)))
 ## 目标变了，哪一帧开始显示？
 
 - **过渡**：[StyleAnimationDriver](internal/animation/driver.dart) 为每个活动字段跟踪一份 [FieldAnimation](internal/animation/field_animation.dart)。当前值等于目标则取消残留过渡。终点不变时沿用原进度，改终点时从已提交值重新开始。离散字段立即生效。普通过渡时长和延时都为零时同步提交；时长为零仍要遵守非零延时。
-- **入场与自动尺寸**：第一次挂载先求目标，`_maybeStartEnterTransitions` 再把符合条件的 `starting` 值用于首帧。重挂不重新入场。宽高涉及 `auto` 时，由渲染侧保留起始盒尺寸或在真实布局中测量终点。参见[几何与布局](../render/README.md#geometry-and-layout)。
+- **入场与自动尺寸**：[initial](../element/timeline.dart) 将合格的 `starting` 声明与关键帧合成第一帧，保留节点换父不重播。离开 auto 使用上一次布局的真实盒尺寸；如果是首挂，则取第一帧实际尺寸。向 auto 过渡时才请求[新的内容测量](../render/README.md#geometry-and-layout)，不会把测量值写回声明或目标。
 - **主题**：强制主题过渡使用指定时长、曲线和零延时。`inheritedThemeAnimationMask` 中的字段已经是父级这一帧的采样，直接提交并取消本地对应过渡，否则越深的后代越滞后。
 - **关键帧**：[KeyframeRunner](internal/animation/keyframe_runner.dart) 按列表位置匹配轨道。帧相同但计时变化时保留进度，帧变化时重建。缺失端点取目标值，重叠字段以后面的轨道为准。首次提交前就要采样，包括撤下轨道后恢复原值。只有本帧实际贡献的字段才抑制本地过渡；延时期间没有向后填充时仍显示基础值。
 - **时钟**：过渡和关键帧各有 [AnimationClock](internal/animation/frame_clock.dart)，共用一份 TickerMode 订阅。第一个时钟启动时订阅，最后一个停止时释放。
 
 ## 哪些变化要重新布局或传给后代？
 
-1. [TransitionField](../../../styles/style/transition.dart) 标明继承、布局和绘制；[StyleSpec](engin/spec.dart) 读取非空声明，[FieldSpecs](engin/field_spec.dart) 负责快照读写和插值。`DamageRouter` 分别检查布局与绘制位图。变换、变换原点和裁剪变化还会重算语义与溢出命中边界。合成、光标、裁剪监听和内容刷新由渲染宿主处理。
-2. [DamageRouter](internal/damage.dart) 把父快照、改变的继承字段、变量和主题采样合成一份 [InheritedDelta](internal/inheritance/inheritable_node.dart)。[SubtreeWalker.walkWithState](internal/inheritance/subtree_walker.dart) 只访问最近一层继承节点，也会沿跨渲染树的逻辑父子关系查找。
-3. `reresolveFromInheritance` **先保存新父值，再排除被本层覆盖的字段**。例如父红、子绿，父改蓝时子不必重画，但撤下绿色时必须能恢复蓝色。固定快照节点不接收上游变化。
+1. [TransitionField](../../../styles/style/transition.dart) 标明继承、布局和绘制；[FieldSpecs](engin/field_spec.dart) 计算差异，动画已有的字段差异直接复用。
+2. [commitFrame](../render/frame.dart) 安装当前帧并处理布局、绘制、语义、命中与合成。`local` 的变化不一定有过渡字段，不能一看到空掩码就返回。
+3. [`_inherit`](../element/inheritance.dart) 排除被本层遮挡的字段，不缓存旧的父快照。父红、子绿，父改蓝时子不必重画；撤下绿色时直接读到父亲最新的蓝色。单独插入的 RenderDiv 不加入逻辑树。
 4. 只变变量且没有变体变量时，仅替换变量组。字段、变量和主题一起变时，每个直接子节点至多完整求值一次，只继续传递实际变化。回调发起的新提交单独处理，不用全局位图或帧内去重把它挡住。
 
 [InheritedVars](engin/inherited_vars.dart) 假定键、值和声明都不可变。大表只覆盖少数键时，复用规范化的基础表，已合并值存在单层只读覆盖表中；覆盖较多则转成平表。比较兄弟节点时可以复用基础表的差异，仍须检查各自的覆盖表。提交时只有同一输入快照才可复用先前的相等性判断，不能因此改变订阅和重建时机。
@@ -79,6 +75,7 @@ const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)))
 
 | 读取 | 订阅行为 |
 | --- | --- |
+| `element` | 返回逻辑节点，不订阅。`node.styleChanges` 监听当前帧，交互监听单独注册。 |
 | 状态属性 | [DivStateSource](internal/state/state.dart) 为每个读者合并同一帧读取的位。后续帧第一次读取时重置，只有变化位与订阅位相交才通知。 |
 | `getVar<T>(key)` | [VarsBuildDependents](internal/state/vars_dependents.dart) 也记录缺失或类型不匹配的键。单个读者直接保存；多个读者通过[共享索引](internal/state/var_index.dart)按提交合并变化的[键桶](internal/state/var_bucket.dart)。延后通知的读者保留原始基准值，只在因来源变化而重建前清除键。 |
 | `textStyle` | `effectiveTextStyle` 把继承文字与本层装饰线、背景色和 `textOptions` 合并。段落对齐独立处理。 |
@@ -89,6 +86,6 @@ const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)))
 ## 要加字段或排查问题，先看哪些测试？
 
 - 新增字段：核对公开声明及生成方法、枚举容量（0–59）、[声明提取](engin/spec.dart)、[读写与插值](engin/field_spec.dart)、快照分组、构建器和继承重置规则。接上真正的使用方并验证刷新标记。调试计数见 [BenchmarkProbe](../../../foundation/benchmark_probe.dart)。
-- 字段和单位：[style_test.dart](../../../../../test/src/cores/div/style/style_test.dart)、[长度](../../../../../test/src/styles/style/dimension_test.dart)、[刷新](../../../../../test/src/cores/div/style/internal/damage_test.dart)、[公开入口](../../../../../test/src/cores/div/style/public_api_test.dart)。
-- 状态与传播：[优先级](../../../../../test/src/cores/div/style/internal/cascade/cascade_test.dart)、[同批提交](../../../../../test/src/cores/div/style/internal/cascade/commit_test.dart)、[子树遍历](../../../../../test/src/cores/div/style/internal/inheritance/subtree_walker_test.dart)、[变量收集](../../../../../test/src/cores/div/style/internal/cascade/vars_dependency_collection_test.dart)、[清理读者](../../../../../test/src/cores/div/style/internal/cascade/reader_cleanup_test.dart)。
+- 字段和单位：[style_test.dart](../../../../../test/src/cores/div/style/style_test.dart)、[长度](../../../../../test/src/styles/style/dimension_test.dart)、[刷新](../../../../../test/src/cores/div/render/frame_test.dart)、[公开入口](../../../../../test/src/cores/div/style/public_api_test.dart)。
+- 状态与传播：[优先级](../../../../../test/src/cores/div/style/internal/cascade/cascade_test.dart)、[同批提交](../../../../../test/src/cores/div/style/internal/cascade/commit_test.dart)、[子树遍历](../../../../../test/src/cores/div/element/inheritance_test.dart)、[变量收集](../../../../../test/src/cores/div/style/internal/cascade/vars_dependency_collection_test.dart)、[清理读者](../../../../../test/src/cores/div/style/internal/cascade/reader_cleanup_test.dart)。
 - 动画：[关键帧填充](../../../../../test/src/cores/div/style/internal/animation/keyframe_fill_test.dart)、[时钟开关](../../../../../test/src/cores/div/style/internal/animation/ticker_mode_test.dart)。

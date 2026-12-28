@@ -74,7 +74,7 @@ engine.onChanged = null; // 移除连接。手工创建的盒子由所有者离�
 
 ### 只跟一条字段看
 
-1. [engin.dart](engin.dart)：`StyleEngin.evaluate` 读父级继承值，写入基础声明及命中的变体，稳定变量表后返回目标。它不依赖某个实例：单次解析直接给出输入，持续更新由 `_commit` 提供输入，Div 由 [`_reresolve`](../../render/timeline.dart) 提供输入。[StyleSpec](spec.dart) 只负责单层声明的读取、掩码和缓存。
+1. [engin.dart](engin.dart)：`StyleEngin.evaluate` 读父级继承值，写入基础声明及命中的变体，稳定变量表后返回目标。它不依赖某个实例：单次解析直接给出输入，持续更新由 `_commit` 提供输入，Div 由 [`DivElement._evaluate`](../../element/style.dart) 提供输入。[StyleSpec](spec.dart) 只负责单层声明的读取、掩码和缓存。
 2. [variants.dart](../../../../styles/style/variants.dart)：`StyleVariants` 记录声明树中可能命中的状态。先应用基础声明，再按层应用整条路径均成立的变体。同层从低到高：xs、sm、md、lg、xl、hover、tap、focusWithin、focus、focusVisible、selected、dark、disabled。断点是上界，能同时命中。选区颜色另按深度优先逐槽覆盖。
 3. [spec.dart](spec.dart)：从 `_readDefaults` 跟进 `Style(width: 48, height: 8)`。首次在默认继承下求静态声明时，`_read` 仍检查其他字段；仅宽高和底色可直接构造不可变盒，不分配字段表或可变盒缓冲区。若还有其他属性，宽高和底色写入同一个构建器。声明用作变体时，跟进 [field_spec.dart](field_spec.dart) 的 `.width =>`，`write` 逐字段覆盖，`read` 从结果取值。`null` 表示没有声明；`'auto'` 是写入操作，把之前的宽度清空。[Dimension](../../../../styles/style/dimension.dart) 保留比例，断点宽度不是它的布局参照。继承和刷新看[字段定义](../../../../styles/style/transition.dart)上的标记。
 4. [builder.dart](builder.dart) → [ResolvedStyle](../../../../styles/style/resolved.dart)：子级只借用可继承的文字、对齐、继承盒和变量。普通盒、文本段落局部字段、渲染选项、文本选项与选区贡献不能直接从父快照复制。完整相等与继承差异是两个问题。
@@ -117,4 +117,4 @@ void main() {
 
 `applyStyle` 也可以直接接收 `StyleEngin` 的返回值。快照就是调用方决定的这一帧；盒子只比较差异、执行布局和绘制，不找上游声明、不自动订阅输入或补间。等值不刷新；只换背景不重新布局。支持字符串和无需 Widget 的混排；装一个手工 RenderBox 子树请用 `add/remove`，不是 `child:`。Widget、WidgetSpan 和需要拆语义子树的场景用 Div。
 
-在手工模式下，局部 MediaQuery、主题、FocusScope 不会自动生效。物理像素读取所属视图；文字优先使用显式 textOptions。环境变化时由宿主重新给值、请求相应刷新。离树可继续赋值，重挂使用最后的快照。声明模式 `RenderDiv(style: ...)` 与快照模式终身互斥，发布构建同样拒绝混用。
+在手工模式下，局部 MediaQuery、主题、FocusScope 不会自动生效。物理像素读取所属视图；文字优先使用显式 textOptions。环境变化时由宿主重新给值、请求相应刷新。离树可继续赋值，重挂使用最后的快照。渲染对象只有快照入口。需要自动继承和补间时把声明交给 [DivElement](../../element/README.md)，组件持有的盒子不能被外部改写帧或内容。

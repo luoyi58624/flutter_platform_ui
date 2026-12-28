@@ -9,7 +9,7 @@
 | [icon_span.dart](icon_span.dart) | 字体图标的字形、样式继承与复制偏移 |
 | `resolver.dart` | 可选的显示策略、结果订阅、帧前合并和运行时切换 |
 | `selection.dart` | 文档选区参与者、范围与边界查询、文本快照、端点几何、选中绘制和缓存 |
-| `binding.dart` | 文本环境监听与行内 Widget 的 Element 绑定 |
+| `binding.dart` | 作为 DivElement 的 part 管理可撤销的文本环境依赖和行内 Widget 插槽 |
 | `painter.dart` | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
 | `style_adapter.dart` | Span 样式合并及与编辑器共用的选中覆盖层样式 |
 

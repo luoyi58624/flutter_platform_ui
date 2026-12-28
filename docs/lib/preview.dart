@@ -8,6 +8,7 @@ import 'examples/div/button.dart';
 import 'examples/div/choice.dart';
 import 'examples/div/content.dart';
 import 'examples/div/disabled.dart';
+import 'examples/div/element.dart';
 import 'examples/div/engines.dart';
 import 'examples/div/live.dart';
 import 'examples/div/overflow.dart';
@@ -133,6 +134,10 @@ Widget divProgress() => const ProgressExample();
 /// 对比绕中心和绕左边旋转。
 @Preview(name: '旋转票根', group: 'Div', size: .new(640, 196))
 Widget divTransform() => const TransformExample();
+
+/// 在同一个节点上比较当前帧和过渡目标。
+@Preview(name: '读取当前帧与目标', group: 'Div', size: .new(640, 120))
+Widget divElement() => const ElementExample();
 
 /// 同一个目标值分别交给 Flutter 和独立渲染节点。
 @Preview(name: '独立解析和渲染', group: 'Div', size: .new(640, 156))

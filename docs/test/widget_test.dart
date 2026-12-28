@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, EventEngin, RenderDiv;
+import 'package:core_widgets/cores.dart' show Div, DivElement, EventEngin, RenderDiv;
 import 'package:docs/examples/div/basic.dart' show rectangles;
 import 'package:docs/examples/host.dart';
 import 'package:docs/gallery.dart';
@@ -135,11 +135,36 @@ void main() {
     });
   }
 
+  testWidgets('节点示例复用同一只盒子，标签分别显示当前宽度和终点', (tester) async {
+    await webPreview(tester, 'divElement');
+    final host = find.byType(Div);
+    final node = tester.element<DivElement>(host);
+    final box = node.renderObject;
+    expect(find.text('144 → 144'), findsOneWidget);
+    await tester.tap(host);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 300));
+    expect(node.selected, isTrue);
+    expect(find.text('180 → 216'), findsOneWidget);
+    expect(box.boxSize.width, 180);
+    await tester.pumpAndSettle();
+    expect(find.text('216 → 216'), findsOneWidget);
+    expect(tester.element(host), same(node));
+    expect(tester.renderObject(host), same(box));
+    await tester.tap(host);
+    await tester.pumpAndSettle();
+    expect(find.text('144 → 144'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(node.mounted, isFalse);
+    expect(DivElement.from(box), isNull);
+  });
+
   testWidgets('独立解析示例同步推送到原 RenderDiv，下一帧 Flutter 读取同一份结果', (tester) async {
     await webPreview(tester, 'divEngines');
     expect(find.byType(Div), findsNothing);
     final host = find.byElementPredicate((e) => e is RenderObjectElement && e.renderObject is RenderDiv);
     final box = tester.renderObject<RenderDiv>(host);
+    expect(DivElement.from(box), isNull);
     void check(Size size, Color color) {
       expect(tester.renderObject(host), same(box));
       expect(box.size, size);

@@ -6,91 +6,45 @@
 import 'package:core_widgets/cores.dart';
 ```
 
-已有每一帧的样式时，使用 `RenderDiv.resolved` 和 `applyStyle`。[独立接入示例](./engines#render)。需要自动订阅和动画时用 [Div](./)。
+手工渲染只接收快照：[创建与更新](./engines#render)。读取组件的当前帧、目标、焦点或按压状态请用 [DivElement](./api#divelement)。
 
 ## RenderDiv {#renderdiv}
 
-Div 的盒布局和绘制。使用 `RenderDiv.resolved` 独立渲染，或使用 `RenderDiv.new` 组合声明与事件。
+只消费当前帧的盒模型。不会查找样式祖先、解析声明或驱动动画。 独立使用时通过 `RenderDiv.resolved` 提供首帧，用 `applyStyle` 提交后续帧。 百分比和自然尺寸由真实约束、子内容决定；渲染树父子关系不构成样式继承。
 
 继承 `flutter.RenderBox` 的成员；下列为本类型声明或覆写的接口。
 
-::: details 展开 RenderDiv 的完整长签名与默认参数
-```dart
-RenderDiv({
-  Style? style,
-  Event? event,
-  Semantics? semantics,
-  Object? child,
-  bool disabled = false,
-  bool selected = false,
-})
-
-void setFocusSemantics({
-  required bool includeSemantics,
-  required bool focusable,
-  bool focused = false,
-})
-
-void setFocus(
-  bool v, {
-  FocusReason reason = FocusReason.programmatic,
-  Offset? globalPosition,
-  Offset? localPosition,
-  bool focusVisible = false,
-  bool focusWithin = false,
-})
-```
-:::
-
 | 声明 | 说明 |
 | --- | --- |
-| `RenderDiv(…)` | 组合模式：调用方提供原始声明，节点在挂载后自动处理继承、交互与动画。 只想画一份现成结果时使用 `RenderDiv.resolved`。 |
-| `RenderDiv.resolved(ResolvedStyle value, {Semantics? semantics, Object? child})` | 独立渲染宿主。构造后立即可读 `committedResolvedStyle`，后续只接收 `applyStyle`。 不查找样式父级，不解析声明，不接入事件或动画。调用方负责提供每一帧的样式和环境变化。 `child` 可传字符串、纯文本混排等自绘载荷；Widget 和 WidgetSpan 请交给 Div。 手动管理的 RenderBox 子树使用 `add` 与 `remove`，不能当作内容载荷传入。 |
-| `FocusNode? get eventFocusNode` | 获取当前节点实际持有的焦点。菜单可据此恢复焦点，无需访问内部事件宿主。 |
-| `EventFocusTarget? get eventFocus` | **内部协作** · 用于处理事件焦点操作的内部目标。 |
-| `DivContent? get content` | 当前按需内容模块；空盒与普通 Widget 子树不创建模块。 |
-| `Object? get ownerNode` | 当前 Element 声明，供内容和事件模块关联来源节点。 |
+| `RenderDiv.resolved(ResolvedStyle value, {Semantics? semantics, Object? child})` | 初值在插入渲染树之前即生效，不需要先提交一份默认样式。 `child` 可以是字符串或不含 WidgetSpan 的自绘内容。手工子树使用 `add`、 `remove` 操作一个 RenderBox；Widget 子树和行内 Widget 请交给 Div。 |
+| `bool get managesSlots` | **内部协作** · 由内容宿主管理插槽、内容与帧写入的盒子，不受手工单子树规则限制。 |
+| `OnSelectionPaint get selectionPaint` | **内部协作** · 手工盒子只画快照给出的两种选区颜色；组件的逻辑继承由所属节点提供。 |
+| `ResolvedStyle get committedResolvedStyle` | 本帧的渲染输入。物理尺寸请在布局完成后读取 `boxSize`。 |
+| `bool get isContentClipped` | 自绘正文是否因溢出被裁切，不包括外部盒子的圆角、遮罩和子组件。 可在布局后判断是否需要显示完整内容提示。 |
 | `Offset get contentOrigin` | 内容区原点 = margin + padding 内缩，节点局部坐标（文本与单子摆位基准）。 |
 | `Offset get boxOrigin` | margin 内侧真实视觉盒的起点。背景、边框、子内容命中都从这里开始。 |
 | `Size get boxSize` | margin 内侧真实视觉盒尺寸，不含 margin。 |
-| `Style? get style` | 当前样式。 |
 | `int get debugLayoutCount` | layout 次数（测试用：锁定 paint-only 字段不触发 layout）。 |
-| `Event? get event` | 当前事件配置。 |
 | `Semantics? get semantics` | 当前语义配置。 |
-| `bool get disabled` | 是否禁用，直接读取视图状态位。 |
-| `ResolvedStyle get committedResolvedStyle` | 当前已提交的样式快照，可能是动画中间值。 |
-| `FieldMask get explicitlySetMask` | 本地显式赋值的字段集合。 |
 | `EdgeInsets get resolvedPadding` | 已按方向解析的 padding；移交与否都返回样式声明的值。 组件实现层可据此计算调整尺寸时的内容边界。 |
 | `bool get alwaysNeedsCompositing` | 当前节点是否需要合成层。 `backdropFilter` 必须进入 `BackdropFilterLayer`（默认裁剪也要以 clip layer 包住该合成层）、`filter` 必须进入 `ImageFilterLayer`；这里把合成 需求暴露给 Flutter pipeline，避免祖先裁剪或本节点裁剪在 layer / canvas 路径之间出现不一致。 |
 | `bool get isRepaintBoundary` | 当前是否独立重绘。 |
 | `Rect get selfHitRect` | 变换前的自身命中矩形。 |
 | `bool get clipsHitBounds` | 是否裁掉超出盒子的命中区域。 |
 | `Matrix4? get hitBoundsTransform` | 将命中范围变换到绘制空间的矩阵。 |
-| `EventEngin? get eventInput` | 此盒子持有的事件引擎，未启用时为空。 |
+| `HitTestBehavior? get hitBehavior` | **仅子类** · 有独立交互需要时由子类指定。不指定则按背景和子内容命中。 |
+| `Rect? get hoverEntryBounds` | **仅子类** · 悬停引起位移时保留原入口区域，避免静止指针在相邻帧反复进出。 |
 | `PointerEnterEventListener? get onEnter` | 鼠标进入宿主时的回调。 |
 | `PointerExitEventListener? get onExit` | 鼠标离开宿主时的回调。 |
 | `MouseCursor get cursor` | 当前命中区域的有效光标。 |
 | `bool get validForMouseTracker` | 此节点是否仍能接收鼠标跟踪事件。 |
 | `Rect get semanticBounds` | 容器捕获可见盒；外边距用于排布，不能扩大该区域的语义窗口。 |
 | `SemanticsNode? get debugSemantics` | 用于调试的语义节点。 |
-| `set style(Style? value)` | 声明变化和旧反馈释放属于同一批，挂载前只记住最新声明。 |
-| `set event(Event? value)` | 事件配置推送（element / 宿主共用）：非 null 懒建 dispatcher 并绑定； 置 null 后由内部焦点宿主按需回收派发器。 |
 | `set semantics(Semantics? value)` | 语义配置推送，变更标 semantics 脏。 |
-| `set disabled(bool value)` | 同步禁用状态，同时结束子树输入并刷新禁用样式。 |
-| `void applyStyle(ResolvedStyle value)` | 提交已决定的当前帧。差异由渲染对象计算，离树时也能更新；不会自动插值。 输入模式在构造时确定，混用声明与快照或向已销毁的节点写值会抛出 `StateError`。 |
+| `void applyStyle(ResolvedStyle value)` | 独立盒子的唯一帧写入口。离树也可提交；等值输入不触发布局或重绘。 |
 | `bool debugValidateChild(RenderObject child)` | 调试模式下检查子节点类型。 |
-| `void updateContent(Object? payload)` | 更新独立内容载荷，结构切换前由 Element 撤下旧子树。 |
-| `KeyEventDetails? dispatchKeyEvent(KeyEvent event)` | 从 Element 层转发聚焦节点收到的键盘事件。 |
-| `void rememberFocusEventPosition(Offset globalPosition, Offset localPosition)` | Element 层请求点击聚焦前写入本次 pointer 全局坐标。 |
-| `Offset eventLocalPositionFromGlobal(Offset globalPosition)` | Event 使用内容盒坐标作为 localPosition，和样式声明的 width/height 对齐。 |
-| `setFocusSemantics(…)` | 同步焦点语义配置。 |
-| `void setHover(bool v)` | 设置 hover 状态。 |
-| `void setTap(bool v)` | 设置 tap 按压状态。 |
-| `void setDark(bool v)` | 设置自身明暗状态，供直接持有节点的宿主使用；`Div` 由主题作用域驱动。 |
-| `setFocus(…)` | 设置自身主焦点状态。由 Element 层 FocusNode listener 驱动。 `focusVisible`：本次聚焦是否为"应显示焦点指示"的形态（CSS `:focus-visible`）——Element 按所属 View 的导航输入状态同步；输入方式 改变时可在同一持焦节点上更新，失焦随 focus 位一起清零。 |
-| `void setFocusWithin(bool v)` | 自身拥有主焦点时必然也在焦点路径上。 |
-| `void visitInheritableChildren(void Function(InheritableNode child) visitor)` | 遍历参与样式继承的子节点。 |
-| `InheritedDelta? reresolveFromInheritance(InheritedDelta change)` | **内部协作** · 一次接收父级本帧的所有变化。遮挡只剪掉计算，不能丢掉最新父快照。 |
+| `void updateContent(Object? payload)` | 更新独立盒子的自绘内容。组件盒子的内容与插槽由 DivElement 统一更新。 |
+| `Offset globalToContent(Offset point)` | 从全局坐标转换到当前帧的内容区，包含自身绘制变换和像素对齐偏移。 |
 | `void insert(RenderBox child, {RenderBox? after})` | 插入由宿主管理的子树。`RenderDiv.resolved` 只能接收一个 RenderBox，不能和自绘内容并存。 |
 | `void setupParentData(RenderObject child)` | 为子盒准备布局和兄弟链信息。 |
 | `double computeMinIntrinsicWidth(double height)` | 给定高度下的最小固有宽度。 |
@@ -108,11 +62,12 @@ void setFocus(
 | `void paint(PaintingContext context, Offset offset)` | 按给定偏移绘制盒子及内容。 |
 | `Rect? describeApproximatePaintClip(RenderObject child)` | 返回子节点的近似绘制裁剪区域。 |
 | `void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor)` | 遍历参与命中范围计算的子盒与偏移。 |
+| `void recordHit(BoxHitTestResult result, Offset position)` | **仅子类** · 记录已经过变换与裁剪的落点。 |
 | `bool hitTest(BoxHitTestResult result, {required Offset position})` | 测试局部点并按命中顺序写入结果。 |
 | `bool hitTestSelf(Offset position)` | 判断盒子自身是否阻挡后方命中。 |
 | `bool hitTestChildren(BoxHitTestResult result, {required Offset position})` | 在子内容中测试局部点。 |
 | `void applyPaintTransform(RenderBox child, Matrix4 transform)` | 向矩阵追加从子节点到当前节点的绘制变换。 |
-| `void focusOnDown(PointerDownEvent event)` | 处理指针按下时的焦点请求。 |
+| `MouseCursor resolveCursor(MouseCursor? value)` | **仅子类** · 前景、内容和滚动时冻结的光标遵循同一优先级。 |
 | `void describeSemanticsConfiguration(SemanticsConfiguration config)` | 向 Flutter 提交语义配置。 |
 | `void describeContainerSemantics(SemanticsConfiguration config)` | **内部协作** · 内部容器坐标宿主复用本视图的语义、动作与焦点配置。 |
 | `void visitChildrenForSemantics(RenderObjectVisitor visitor)` | 枚举参与语义树的子节点。 |
@@ -124,36 +79,9 @@ void setFocus(
 | `Rect get hitTestBounds` | 暴露给父级聚合的命中边界（父寻址空间）。矩阵不可逆时贡献退化为 pre 边界原样（与 paint 画不出来一致，宁大勿漏由 AABB 保证）。 |
 | `bool get hasHitBoundsOverflow` | 是否存在溢出（聚合边界 ⊋ 自身盒）。测试探针 / 快路径判定用。 |
 | `bool hitBoundsContains(Offset position)` | 剪枝辅助：位置是否落在聚合边界内（含自身盒）。 |
-| `void markHitBoundsDirty()` | 标脏并向父链上溯（早停于已脏节点）。布局入口与 paint-only transform 写入路径调用；非协议中间节点（官方 render）穿透继续上溯。 |
+| `void markHitBoundsDirty()` | 标脏并向父链上溯，穿透普通 Render 节点。当前挂载周期若没有上游 命中边界，首次布局和后续几何变化都只需让自己的缓存失效。 |
 | `static double? ancestorReferenceWidth(RenderObject? node)` | 沿 parent 链爬到最近提供**宽度参照**的祖先——按轴独立（width 与 height 参照可来自不同提供者）。到根仍无提供者则返回 null（后代退回 auto， 兜底不变）。 |
 | `static double? ancestorReferenceHeight(RenderObject? node)` | 沿 parent 链爬到最近提供**高度参照**的祖先。 |
-
-## DivRenderObserver {#divrenderobserver}
-
-自绘 Widget 在渲染阶段读取相邻 Div 的外观，或订阅交互变化。
-
-| 声明 | 说明 |
-| --- | --- |
-| `Border? get border` | 当前帧绘制的边框，包括状态过渡的中间值。 |
-| `SemanticsProperties? get semantics` | 节点声明的辅助技术属性。 |
-| `({Color? color, double? size, double? weight}) get iconStyle` | 自绘图标使用的有效字号、颜色与字重。 |
-| `Listenable get styleChanges` | 样式提交后的通知，适用于依赖继承图标外观的渲染对象。 |
-| `({bool disabled, bool focusVisible, bool hovered, bool pressed}) get interaction` | 影响相邻交互控件绘制的状态。 |
-| `static RenderDiv? maybeHostOf(BuildContext context)` | 查找最近的级联宿主，不订阅变化。跨渲染边界时也遵循样式继承关系。 |
-| `static DivRenderObserver? from(Object? target)` | 目标是 Div 的渲染节点时返回只读观察入口。 |
-| `void addInteractionListener(VoidCallback listener)` | 订阅 interaction 中任一状态位的变化。 |
-| `void removeInteractionListener(VoidCallback listener)` | 停止监听此渲染节点的交互状态。 |
-
-## DivStyleBinding {#divstylebinding}
-
-将渲染阶段提交的单项样式安全地同步给 Widget，避免在布局过程中直接触发构建。 在 `DivRenderObserver.styleChanges` 回调中调用 `update`，由持有者在销毁时调用 `dispose`。
-
-| 声明 | 说明 |
-| --- | --- |
-| `DivStyleBinding<T>()` | 创建 `DivStyleBinding`。 |
-| `void dependOn(BuildContext context)` | 在 build 中登记依赖，仅当提交值发生变化时通知读者。 |
-| `void update(T value)` | 提交最新的样式值，同一帧内的延迟通知会合并。 |
-| `void dispose()` | 解除全部订阅。 |
 
 ## DivBorderPainter {#divborderpainter}
 

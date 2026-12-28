@@ -63,6 +63,8 @@ final rectangle = Div(
 
 右边的矩形在悬停（`onHover`）或按住（`onTap`）时使用 `active` 样式。`transition: [.all()]` 让颜色和圆角一起平滑变化。
 
+想知道变化中哪一帧在显示？看[读取 DivElement](./engines#element)。不需要组件树时，也可以[独立解析样式](./engines)或[只画快照](./engines#render)。
+
 ## 按钮 {#button}
 
 给圆角矩形加上文字和点击事件，就能做成按钮。从左到右，分别用 `bgColor` 填色、用 `border` 描边，最后只用 `color` 设置字色。
