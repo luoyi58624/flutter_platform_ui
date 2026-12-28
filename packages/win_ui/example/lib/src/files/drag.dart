@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderMetaData;
 import 'package:flutter/services.dart';
 import 'package:win_example/src/ui.dart';
@@ -23,8 +22,7 @@ class const FileSite({
   Entry? get destination => item?.folder == true ? item : directory;
 
   static FileSite? at(PointerEvent event) {
-    final result = HitTestResult();
-    WidgetsBinding.instance.hitTestInView(result, event.position, event.viewId);
+    final result = EventEngin.hitTestDragTarget(event);
     for (final hit in result.path) {
       final target = hit.target;
       if (target is RenderMetaData && target.metaData is WinScrollFrame) return null;

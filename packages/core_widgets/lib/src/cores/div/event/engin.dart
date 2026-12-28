@@ -113,6 +113,30 @@ final class EventEngin {
   /// 显式接管当前 view 的输入，其他 view 仍由其原有入口处理。
   static Widget root({required Widget child}) => _EventRoot(child);
 
+  /// 文件拖放等需要按当前指针查找实际落点。只返回几何，不派发事件或解除悬停锁。
+  static HitTestResult hitTestDragTarget(PointerEvent event) => DragPointerLock.query(() {
+    final result = HitTestResult();
+    RendererBinding.instance.hitTestInView(result, event.position, event.viewId);
+    return result;
+  });
+
+  /// 为 Flutter 拖放识别器已接受的 [Drag] 保持鼠标光标，仍允许其更新 DragTarget。
+  /// 返回值应直接交给识别器，结束或取消时自动释放；非鼠标输入原样返回。
+  static Drag bindMouseDrag(PointerDownEvent down, Drag drag) {
+    if (down.kind != .mouse) return drag;
+    final view = down.viewId, device = down.device;
+    for (final root in RendererBinding.instance.renderViews) {
+      if (root.flutterView.viewId != view) continue;
+      // 源项可能随滚动被回收，实际控制反馈浮层的是 Flutter 的 Drag。
+      final lock = DragPointerLock.claim(root, viewId: view, route: drag);
+      lock.stopObserving = observe((event) {
+        if (event is PointerRemovedEvent && event.device == device) lock.unlock();
+      }, viewId: view);
+      return TargetDrag(drag, lock);
+    }
+    return drag;
+  }
+
   /// 物理取消发生时供滚动活动结算，失权或程序触发的取消不携带速度。
   @internal
   static Offset interruptedVelocity(PointerEvent event) {

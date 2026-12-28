@@ -225,6 +225,56 @@ void main() {
     expect(title('项目0'), findsOne);
   });
 
+  testWidgets('分隔条拖到限幅之外仍保持调宽光标，松手再激活指针下的正文', (t) async {
+    var width = 200.0, enters = 0;
+    await t.pumpWidget(
+      host(
+        SizedBox(
+          width: 600,
+          height: 300,
+          child: StatefulBuilder(
+            builder: (context, setState) => WinSplitView(
+              extent: width,
+              onChanged: (value) => setState(() => width = value),
+              pane: const SizedBox.expand(),
+              child: Column(
+                children: [
+                  for (var i = 0; i < 30; i++)
+                    MouseRegion(
+                      cursor: SystemMouseCursors.text,
+                      onEnter: (_) => enters++,
+                      child: const SizedBox(width: double.infinity, height: 10),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final point = t.getCenter(find.byType(WinSplitter));
+    final mouse = await t.createGesture(kind: .mouse, pointer: 1);
+    addTearDown(mouse.removePointer);
+    final tracker = t.binding.mouseTracker;
+    await mouse.addPointer(location: point);
+    await t.pump();
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.resizeLeftRight);
+    await mouse.down(point);
+    // 超过可拖宽度后，指针与手柄分离，依次穿过正文的 30 行。
+    for (var row = 0; row < 30; row++) {
+      await mouse.moveTo(point + Offset(330, row * 10.0 - 145));
+      await t.pump();
+    }
+    expect(width, 459);
+    expect(enters, 0);
+    expect(tracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
+    await mouse.up();
+    await t.pump();
+    expect(enters, 1);
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
+  });
+
   testWidgets('独立调整手柄垂直反向拖动、限幅、撤销和键盘微调；不同位置不误认成双击', (t) async {
     var height = 130.0;
     await t.pumpWidget(

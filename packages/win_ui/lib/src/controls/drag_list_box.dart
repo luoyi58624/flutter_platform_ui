@@ -37,6 +37,7 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
   Offset _origin = .zero, _position = .zero;
   Size _viewport = .zero;
   bool _moving = false;
+  VoidCallback? _unlock;
 
   WinDragListBox<T> get _box => widget as WinDragListBox<T>;
   bool get _canMove => _enabled && _box.onReorder != null && _items.length > 1;
@@ -124,6 +125,7 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
     if (!_moving) {
       if ((_position - _origin).distanceSquared < 16) return;
       if (!_valid) return _cancel();
+      _unlock = e.lockMouseDrag();
       _moving = true;
       _focus.requestFocus();
       _select(_from);
@@ -190,6 +192,8 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
   }
 
   void _cancel() {
+    _unlock?.call();
+    _unlock = null;
     if (_moving) _scroll.removeListener(_track);
     _auto(0);
     _moving = false;

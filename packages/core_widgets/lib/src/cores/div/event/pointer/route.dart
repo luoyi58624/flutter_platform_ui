@@ -49,6 +49,20 @@ final class _Route {
 
   _RouteDrags _ensureDrags() => _drags ??= _RouteDrags(this);
 
+  /// 锁的寿命跟随按下路线，而不是某次回调或某个手势的 eager 认领。
+  DragPointerLock? lockMouseDrag(EventEngin host) {
+    if (_closed || _ended || down.kind != .mouse || down.buttons != kPrimaryButton || !host._live) return null;
+    final view = down.viewId, device = down.device;
+    final lock = DragPointerLock.claim(host._render, viewId: view, route: this);
+    // 普通绑定的设备移除只经过 PointerRouter；独立根已统一处理。
+    if (!EventEngin.ownsView(view)) {
+      lock.stopObserving ??= EventEngin.observe((event) {
+        if (event is PointerRemovedEvent && event.device == device) EventInput.cancelDevices(view, event);
+      }, viewId: view);
+    }
+    return lock;
+  }
+
   bool _inScale(EventEngin host) => _scales?.contains(host) ?? false;
 
   /// 一次输入只进入一次。物理终态先配对 raw，再交棒，最后结清其余手势。
@@ -295,6 +309,7 @@ final class _Route {
   /// 统一退出本次交互。原始输入也中断时，只通知实际参与过的宿主一次。
   void drop(EventEngin host, {bool notify = true, bool cancelRaw = false}) {
     final revision = host._revision;
+    if (cancelRaw && down.kind == .mouse) DragPointerLock.release(host._render, route: this);
     if (notify && cancelRaw && (_owner == null || (_inactive ??= {}).add(host))) {
       if (down is PointerPanZoomStartEvent) {
         if (!_ended) {
@@ -358,6 +373,7 @@ final class _Route {
   void close() {
     if (_closed) return;
     _closed = true;
+    if (down.kind == .mouse) DragPointerLock.endRoute(this);
     _taps?.stopLongPress();
     for (final host in hosts) {
       host._matrix = null;

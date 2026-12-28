@@ -54,6 +54,8 @@ void notifyFocusChanged(
 | --- | --- |
 | `static WidgetsBinding ensureInitialized()` | 在 runApp 或其他 binding 初始化之前调用。 |
 | `static Widget root({required Widget child})` | 显式接管当前 view 的输入，其他 view 仍由其原有入口处理。 |
+| `static HitTestResult hitTestDragTarget(PointerEvent event)` | 文件拖放等需要按当前指针查找实际落点。只返回几何，不派发事件或解除悬停锁。 |
+| `static Drag bindMouseDrag(PointerDownEvent down, Drag drag)` | 为 Flutter 拖放识别器已接受的 `Drag` 保持鼠标光标，仍允许其更新 DragTarget。 返回值应直接交给识别器，结束或取消时自动释放；非鼠标输入原样返回。 |
 | `static Offset interruptedVelocity(PointerEvent event)` | **内部协作** · 物理取消发生时供滚动活动结算，失权或程序触发的取消不携带速度。 |
 | `static bool ownsView(int viewId)` | 判断当前视图的输入是否由独立事件根处理。 |
 | `static VoidCallback observe(PointerRoute callback, {int? viewId, int? pointer})` | **内部协作** · 观察命中派发后的真实指针，不参与手势认领。返回可重复调用的注销函数。 省略 `viewId` 仅用于自行分桶的跨视图观察者；注册期间的当前输入不会补发。 |

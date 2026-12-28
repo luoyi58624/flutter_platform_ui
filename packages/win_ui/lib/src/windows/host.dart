@@ -432,8 +432,12 @@ class _SlotState extends State<_Slot> {
     }
   }
 
+  VoidCallback? _unlockDrag;
+
   void _cancel() {
     if (_drag == null) return;
+    _unlockDrag?.call();
+    _unlockDrag = null;
     widget.host._preview.clear(window);
     _drag = null;
     _motion.value = null;
@@ -480,14 +484,19 @@ class _SlotState extends State<_Slot> {
     _systemMenu.currentState?.open(position: box.localToGlobal(Offset(4, window.titleBar.height)));
   }
 
-  Widget _handle(_Grip grip, {Widget? child}) => Listener(
-    behavior: .opaque,
-    onPointerDown: (e) => _begin(e, grip),
-    onPointerMove: _move,
-    onPointerUp: _end,
-    onPointerCancel: (e) {
-      if (e.pointer == _drag?.pointer) _cancel();
-    },
+  Widget _handle(_Grip grip, {Widget? child}) => Div(
+    event: .new(
+      behavior: .opaque,
+      onPointerDown: (e) {
+        _begin(e.pointerEvent as PointerDownEvent, grip);
+        if (_drag?.pointer == e.pointer) _unlockDrag = e.lockMouseDrag();
+      },
+      onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+      onPointerUp: (e) => _end(e.pointerEvent as PointerUpEvent),
+      onPointerCancel: (e) {
+        if (e.pointer == _drag?.pointer) _cancel();
+      },
+    ),
     child: child,
   );
 

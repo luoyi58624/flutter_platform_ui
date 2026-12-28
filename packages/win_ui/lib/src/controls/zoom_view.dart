@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
@@ -30,7 +31,6 @@ class WinZoomViewState extends State<WinZoomView> {
   Size _view = Size.zero, _fit = Size.zero;
   double _zoom = 1, _gestureScale = 1;
   Offset _offset = .zero, _focal = .zero;
-  bool _dragging = false;
 
   /// 当前倍数，1 表示适应可用空间。
   double get zoom => _zoom;
@@ -103,12 +103,14 @@ class WinZoomViewState extends State<WinZoomView> {
         decreasedValue: _zoom > 1 ? '${(math.max(_zoom / 1.25, 1) * 100).round()}%' : null,
         onIncrease: _zoom < widget.maxZoom ? () => zoomTo(_zoom * 1.25) : null,
         onDecrease: _zoom > 1 ? () => zoomTo(_zoom / 1.25) : null,
-        child: MouseRegion(
-          cursor: _zoom <= 1
-              ? SystemMouseCursors.basic
-              : _dragging
-              ? SystemMouseCursors.grabbing
-              : SystemMouseCursors.grab,
+        child: Div(
+          event: .new(
+            cursor: _zoom <= 1 ? SystemMouseCursors.basic : SystemMouseCursors.grab,
+            onPointerDown: (e) {
+              // 放大后按住画布即抓取，几何平移和双指缩放仍由 Scale 识别器负责。
+              if (_zoom > 1 && e.buttons == kPrimaryButton) e.lockMouseDrag();
+            },
+          ),
           child: Listener(
             onPointerSignal: _wheel,
             child: GestureDetector(
@@ -124,7 +126,6 @@ class WinZoomViewState extends State<WinZoomView> {
               onScaleStart: (e) {
                 _focal = e.localFocalPoint;
                 _gestureScale = 1;
-                setState(() => _dragging = true);
               },
               onScaleUpdate: (e) {
                 if (e.scale <= 0 || !e.scale.isFinite) return;
@@ -132,7 +133,6 @@ class WinZoomViewState extends State<WinZoomView> {
                 _gestureScale = e.scale;
                 _focal = e.localFocalPoint;
               },
-              onScaleEnd: (_) => setState(() => _dragging = false),
               child: ClipRect(
                 child: Center(
                   child: Transform.translate(

@@ -118,6 +118,34 @@ void main() {
     expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
   });
 
+  testWidgets('独立根拖选时滚轮只投递一次，滚动后的正文不激活悬停', (tester) async {
+    var signals = 0, enters = 0;
+    final (_, y) = await mount(
+      tester,
+      body: .new(
+        onDragStart: (e) => e.eagerGesture(),
+        onPointerSignal: (_) => signals++,
+        onPointerEnter: (_) => enters++,
+      ),
+    );
+    final point = tester.getCenter(view);
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: point);
+    await mouse.down(point);
+    await mouse.moveBy(const .new(40, 0));
+    await tester.pump();
+    await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const .new(0, 80)));
+    await tester.pumpAndSettle();
+    expect(signals, 1);
+    expect(y.offset, greaterThan(0));
+    expect(enters, 1);
+    expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
+    await mouse.up();
+    await tester.pump();
+    expect(enters, 2);
+  }, variant: TargetPlatformVariant.only(.windows));
+
   testWidgets('平滑横滚只合并帧尾悬停，真实移鼠和按下仍然命中正文', (tester) async {
     var enters = 0, exits = 0, downs = 0;
     final (x, y) = await mount(

@@ -334,14 +334,22 @@ class _WinDialogState extends State<WinDialog> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Listener(
-                            behavior: HitTestBehavior.opaque,
-                            onPointerDown: (e) {
-                              if (e.buttons == kPrimaryButton) _pointer = e.pointer;
-                            },
-                            onPointerMove: _move,
-                            onPointerCancel: (_) => _pointer = null,
-                            onPointerUp: (_) => _pointer = null,
+                          child: Div(
+                            event: .new(
+                              behavior: .opaque,
+                              onPointerDown: (e) {
+                                if (_pointer != null || e.buttons != kPrimaryButton) return;
+                                _pointer = e.pointer;
+                                e.lockMouseDrag();
+                              },
+                              onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+                              onPointerCancel: (e) {
+                                if (_pointer == e.pointer) _pointer = null;
+                              },
+                              onPointerUp: (e) {
+                                if (_pointer == e.pointer) _pointer = null;
+                              },
+                            ),
                             child: Row(
                               children: [
                                 SizedBox(width: skin.fluent ? 22 : 10),

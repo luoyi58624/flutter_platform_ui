@@ -918,6 +918,8 @@ class _TableViewState extends State<Table> {
     style: style.resize,
     semantics: Semantics(),
     event: Event(
+      // 行列边界都很窄，第一次移动就可能离开手柄，不能等到越过拖动阈值。
+      onPointerDown: (e) => e.lockMouseDrag(),
       onTapDown: (event) {
         _resizePointer = event.globalPosition.dx;
         event.stopPropagation();
@@ -965,6 +967,7 @@ class _TableViewState extends State<Table> {
       style: style.rowResize,
       semantics: Semantics(),
       event: Event(
+        onPointerDown: (e) => e.lockMouseDrag(),
         onTapDown: (event) => event.stopPropagation(),
         onTap: (event) => event.stopPropagation(),
         onVerticalDragStart: (event) {

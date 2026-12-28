@@ -17,12 +17,5 @@ final class InputPath._(final Iterable<HitTestEntry> path) implements HitTestTar
   }
 
   @override
-  void handleEvent(PointerEvent event, HitTestEntry entry) {
-    if (EventInput.dispatch(event, path) && event is PointerSignalEvent) {
-      GestureBinding.instance.pointerSignalResolver.register(
-        event,
-        (input) => input.respond(allowPlatformDefault: false),
-      );
-    }
-  }
+  void handleEvent(PointerEvent event, HitTestEntry entry) => EventInput.dispatchPath(event, path);
 }

@@ -98,15 +98,16 @@ extension _SliderInteraction on SliderState {
     if (previous != hovered()) _refresh();
   }
 
-  void _down(GestureDetails event) {
+  void _down(PointerEventDetails event) {
     if (disabled || changing || _pointerDown || event.buttons != kPrimaryButton) return;
-    final down = event.originalEvent as PointerDownEvent;
+    final down = event.pointerEvent;
     _pointer = down.pointer;
     _pointerDown = true;
     final x = _axisPoint(_box.globalToLocal(event.globalPosition));
     _downIndex = _nearest(x);
     final center = _physical(_position(_displayValues[_downIndex]));
     _downOnThumb = (x - center).abs() <= _skin.thumbSize / 2;
+    if (_downOnThumb || !widget.relativeDrag) event.lockMouseDrag();
     if (down.kind == PointerDeviceKind.touch) {
       // 第二指即使落在滑块外也要终止预览，但不能跨窗口取消。
       _stopObserving ??= EventEngin.observe(_observePointer, viewId: down.viewId);

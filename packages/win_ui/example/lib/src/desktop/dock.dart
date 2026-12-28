@@ -144,7 +144,11 @@ class _DockState extends State<TaskbarDock> {
     }
   }
 
+  VoidCallback? _unlock;
+
   void _reset() {
+    _unlock?.call();
+    _unlock = null;
     if (_pointer != null) FocusManager.instance.removeEarlyKeyEventHandler(_escape);
     _target = null;
     _pointer = null;
@@ -156,10 +160,12 @@ class _DockState extends State<TaskbarDock> {
     return .handled;
   }
 
-  void _down(PointerDownEvent e, bool resize) {
+  void _down(PointerEventDetails details, bool resize) {
+    final e = details.pointerEvent;
     if (e.buttons != kPrimaryButton) return;
     session.dismiss();
     if (prefs.lockTaskbar || _pointer != null) return;
+    _unlock = details.lockMouseDrag();
     _pointer = e.pointer;
     _origin = e.position;
     _resize = resize;
@@ -200,7 +206,7 @@ class _DockState extends State<TaskbarDock> {
       style: .new(width: '100%', height: '100%'),
       event: .new(
         behavior: .opaque,
-        onPointerDown: (e) => _down(e.pointerEvent as PointerDownEvent, resize),
+        onPointerDown: (e) => _down(e, resize),
         onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
         onPointerUp: (e) => _end(e.pointerEvent),
         onPointerCancel: _end,

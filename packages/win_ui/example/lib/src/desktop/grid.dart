@@ -212,10 +212,12 @@ class _DesktopGridState extends State<DesktopGrid> {
     });
   }
 
-  void _move(PointerMoveEvent e) {
+  void _move(PointerEventDetails details) {
+    final e = details.pointerEvent as PointerMoveEvent;
     if (e.pointer != _pointer) return;
     final delta = e.localPosition - _origin;
     if (!_moving && delta.distanceSquared < 16) return;
+    if (!_moving) details.lockMouseDrag();
     setState(() {
       _moving = true;
       if (_down == null) {
@@ -536,7 +538,7 @@ class _DesktopGridState extends State<DesktopGrid> {
                         event: .new(
                           behavior: .opaque,
                           onPointerDown: (e) => _downAt(e.pointerEvent as PointerDownEvent),
-                          onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+                          onPointerMove: _move,
                           onPointerUp: (e) => _finish(e.pointerEvent),
                           onPointerCancel: (e) => _finish(e, cancelled: true),
                           onPointerSignal: (e) => _wheel(e.pointerEvent as PointerSignalEvent),

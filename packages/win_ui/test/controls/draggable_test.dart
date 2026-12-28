@@ -7,6 +7,7 @@ void main() {
   for (final overflow in [false, true]) {
     testWidgets('鼠标实际移动才触发拖放，不误吞按钮点击，滚动容器溢出=$overflow', (t) async {
       final events = <String>[];
+      var enters = 0;
       const button = ValueKey('source');
       const target = ValueKey('target');
       await t.pumpWidget(
@@ -41,7 +42,11 @@ void main() {
                       DragTarget<String>(
                         key: target,
                         onAcceptWithDetails: (data) => events.add(data.data),
-                        builder: (context, _, _) => const SizedBox(width: 152, height: 54),
+                        builder: (context, _, _) => MouseRegion(
+                          cursor: SystemMouseCursors.text,
+                          onEnter: (_) => enters++,
+                          child: const SizedBox(width: 152, height: 54),
+                        ),
                       ),
                       if (overflow) const SizedBox(width: 900),
                     ],
@@ -70,9 +75,11 @@ void main() {
       expect(find.text('拖放预览'), findsOne);
       await mouse.moveTo(t.getCenter(find.byKey(target)));
       await t.pump();
+      expect(enters, 0, reason: '查找放置目标不能触发普通悬停');
       await mouse.up();
       await t.pumpAndSettle();
       expect(events, ['开始', '文件', '完成']);
+      expect(enters, 1, reason: '松手时重新命中指针下的内容');
       expect(find.text('拖放预览'), findsNothing);
       events.clear();
       final right = await t.startGesture(from, kind: PointerDeviceKind.mouse, buttons: kSecondaryButton);

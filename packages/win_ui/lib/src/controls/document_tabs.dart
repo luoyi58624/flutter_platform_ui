@@ -214,10 +214,10 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
       decoration: BoxDecoration(
         border: moves.isEmpty ? null : Border(bottom: BorderSide(color: skin.accent, width: 3)),
       ),
-      child: Draggable<_TabMove<T>>(
+      child: WinDraggable<_TabMove<T>>(
         data: (owner: this, value: value),
-        maxSimultaneousDrags: 1,
-        axis: Axis.horizontal,
+        supportedDevices: null,
+        axis: .horizontal,
         childWhenDragging: Opacity(opacity: .35, child: row),
         feedback: Container(
           width: 164,

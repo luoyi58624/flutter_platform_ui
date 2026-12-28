@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../components.dart' show FrameScope;
 import 'command.dart';
+import 'draggable.dart';
 import 'menu_button.dart';
 import 'skin.dart';
 import 'symbol.dart';

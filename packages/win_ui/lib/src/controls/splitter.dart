@@ -134,13 +134,14 @@ class _SplitState extends State<WinSplitter> {
             }
             return .handled;
           },
-          child: MouseRegion(
-            cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
-            onEnter: (_) => setState(() => _hover = true),
-            onExit: (_) => setState(() => _hover = false),
-            child: Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: (e) {
+          child: Div(
+            event: .new(
+              behavior: .opaque,
+              cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
+              onPointerEnter: (_) => setState(() => _hover = true),
+              onPointerExit: (_) => setState(() => _hover = false),
+              onPointerDown: (details) {
+                final e = details.pointerEvent;
                 if (_pointer != null) return;
                 final last = _lastTap;
                 _lastTap = null;
@@ -155,14 +156,18 @@ class _SplitState extends State<WinSplitter> {
                   change(reset);
                   return;
                 }
+                // 手柄只有 5 像素，第一次 Move 就可能越过它。双击复位不进入拖动。
+                if (!details.eagerGesture()) return;
+                details.lockMouseDrag();
                 _origin = e.position;
                 _initial = width;
                 setState(() => _pointer = e.pointer);
               },
               onPointerMove: (e) {
-                if (e.pointer == _pointer) change(_initial + sign * _axis(e.position - _origin));
+                if (e.pointer == _pointer) change(_initial + sign * _axis(e.globalPosition - _origin));
               },
-              onPointerUp: (e) {
+              onPointerUp: (details) {
+                final e = details.pointerEvent as PointerUpEvent;
                 if (e.pointer != _pointer) return;
                 if (widget.resetExtent != null && (e.position - _origin).distanceSquared < 9) _lastTap = e;
                 setState(() => _pointer = null);
@@ -172,19 +177,19 @@ class _SplitState extends State<WinSplitter> {
                 setState(() => _pointer = null);
                 change(_initial);
               },
-              child: Center(
-                child: SizedBox(
-                  width: horizontal ? line : double.infinity,
-                  height: horizontal ? double.infinity : line,
-                  child: Div(
-                    style: .new(
-                      options: skin.lines,
-                      bgColor: _focus || _pointer != null
-                          ? skin.accent
-                          : _hover
-                          ? skin.edge
-                          : .new(skin.dark ? 0xff454545 : 0xffe1e1e1),
-                    ),
+            ),
+            child: Center(
+              child: SizedBox(
+                width: horizontal ? line : double.infinity,
+                height: horizontal ? double.infinity : line,
+                child: Div(
+                  style: .new(
+                    options: skin.lines,
+                    bgColor: _focus || _pointer != null
+                        ? skin.accent
+                        : _hover
+                        ? skin.edge
+                        : .new(skin.dark ? 0xff454545 : 0xffe1e1e1),
                   ),
                 ),
               ),

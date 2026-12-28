@@ -62,6 +62,7 @@ class _IntervalState extends _CalendarState {
   Offset _origin = .zero;
   DateTime? _anchor;
   WinDateRange? _draft;
+  VoidCallback? _unlock;
 
   @override
   WinDateRange get _selection => _draft ?? _field.selection;
@@ -81,6 +82,8 @@ class _IntervalState extends _CalendarState {
   }
 
   void _reset() {
+    _unlock?.call();
+    _unlock = null;
     _pointer = null;
     _anchor = null;
     _draft = null;
@@ -149,6 +152,7 @@ class _IntervalState extends _CalendarState {
         if (_draft == null && (e.localPosition - _origin).distanceSquared < 16) return;
         final target = hit(e.localPosition);
         if (target == null || target == _draft?.extent) return;
+        if (_draft == null) _unlock = e.lockMouseDrag();
         final range = _range(_anchor!, target);
         if (range != _draft) setState(() => _draft = range);
       }
