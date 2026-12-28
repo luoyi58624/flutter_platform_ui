@@ -25,13 +25,11 @@ final class StyleSpec {
     if (style.fontFamily case final v?) put(.fontFamily, v);
     if (style.lineHeight case final v?) put(.lineHeight, v);
     if (style.letterSpacing case final v?) put(.letterSpacing, v);
-    if (style.wordSpacing case final v?) put(.wordSpacing, v);
     if (style.textAlign case final v?) put(.textAlign, v);
     if (style.textShadow case final v?) put(.textShadow, v);
     if (style.textDecorationLine case final v?) put(.textDecorationLine, v);
     if (style.textDecorationColor case final v?) put(.textDecorationColor, v);
     if (style.textDecorationStyle case final v?) put(.textDecorationStyle, v);
-    if (style.textDecorationThickness case final v?) put(.textDecorationThickness, v);
     if (style.fontFamilyFallback case final v?) put(.fontFamilyFallback, v);
     if (style.fontFeatureSettings case final v?) put(.fontFeatureSettings, v);
     if (style.textBackgroundColor case final v?) put(.textBackgroundColor, v);

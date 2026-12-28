@@ -46,14 +46,12 @@ class Style with _$Style {
     this.fontFamilyFallback,
     this.lineHeight,
     this.letterSpacing,
-    this.wordSpacing,
     this.fontFeatureSettings,
     this.textAlign,
     this.textShadow,
     this.textDecorationLine,
     this.textDecorationColor,
     this.textDecorationStyle,
-    this.textDecorationThickness,
     this.textBackgroundColor,
     this.fontVariationSettings,
     this.softWrap,
@@ -169,14 +167,12 @@ class Style with _$Style {
     height: style?.lineHeight,
     leadingDistribution: style?.textOptions?.leadingDistribution,
     letterSpacing: style?.letterSpacing,
-    wordSpacing: style?.wordSpacing,
     fontFeatures: style?.fontFeatureSettings,
     fontVariations: style?.fontVariationSettings,
     textBaseline: style?.textOptions?.textBaseline,
     decoration: style?.textDecorationLine,
     decorationColor: style?.textDecorationColor,
     decorationStyle: style?.textDecorationStyle,
-    decorationThickness: style?.textDecorationThickness,
     backgroundColor: style?.textBackgroundColor,
     shadows: style?.textShadow,
   );
@@ -225,9 +221,6 @@ class Style with _$Style {
   /// 装饰线样式（CSS `text-decoration-style`，实线/虚线/波浪线等）。继承字段。
   final TextDecorationStyle? textDecorationStyle;
 
-  /// 装饰线粗细（CSS `text-decoration-thickness`）。继承字段。
-  final double? textDecorationThickness;
-
   /// 可变字体轴设置（CSS `font-variation-settings`，如 `wght` / `wdth` / `slnt`）。继承字段。
   /// 按 Flutter 规则原样传递，显式 wght 覆盖 fontWeight；空列表清除继承轴。
   final List<FontVariation>? fontVariationSettings;
@@ -237,9 +230,6 @@ class Style with _$Style {
 
   /// 字符间距。继承字段。
   final double? letterSpacing;
-
-  /// 单词间距。继承字段。
-  final double? wordSpacing;
 
   /// 文本对齐。继承字段。
   final TextAlign? textAlign;

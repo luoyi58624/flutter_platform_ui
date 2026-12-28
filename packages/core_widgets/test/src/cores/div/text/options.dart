@@ -48,17 +48,17 @@ void main() {
     expect(_resolve(null, parent: parent), _resolve(null));
   });
 
-  test('项目全局字体的四个常用字段保持继承与变体', () {
+  test('字体回退、特性、可变轴和字距保持继承与变体', () {
     final base = Style(
       fontFamilyFallback: ['Ahem'],
       fontFeatureSettings: [FontFeature.tabularFigures()],
       fontVariationSettings: [FontVariation('wght', 590)],
-      wordSpacing: 2,
+      letterSpacing: 2,
       onHover: Style(
         fontFamilyFallback: ['Roboto'],
         fontFeatureSettings: [FontFeature.disable('liga')],
         fontVariationSettings: [FontVariation('wght', 350)],
-        wordSpacing: 4,
+        letterSpacing: 4,
       ),
     );
     for (final active in [false, true]) {
@@ -68,7 +68,27 @@ void main() {
       expect(child.fontFamilyFallback, expected.fontFamilyFallback);
       expect(child.fontFeatures, expected.fontFeatureSettings);
       expect(child.fontVariations, expected.fontVariationSettings);
-      expect(child.wordSpacing, expected.wordSpacing);
+      expect(child.letterSpacing, expected.letterSpacing);
+    }
+  });
+
+  testWidgets('系统词间距只影响文本排版，撤销后恢复默认值', (tester) async {
+    const child = Div(style: .new(letterSpacing: 1), child: 'one two');
+    for (final spacing in <double?>[null, 4, null]) {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: MediaQuery(
+            data: .new(wordSpacingOverride: spacing),
+            child: child,
+          ),
+        ),
+      );
+      final render = tester.renderObject<RenderDiv>(find.byWidget(child));
+      final style = (render.content as TextEngine).painterForTest.text!.style!;
+      expect(style.wordSpacing, spacing);
+      expect(style.letterSpacing, 1);
+      expect(render.committedResolvedStyle.textStyle.wordSpacing, isNull);
     }
   });
 

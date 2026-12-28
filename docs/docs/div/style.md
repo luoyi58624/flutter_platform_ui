@@ -26,14 +26,12 @@ const Style({
   List<String>? fontFamilyFallback,
   double? lineHeight,
   double? letterSpacing,
-  double? wordSpacing,
   List<FontFeature>? fontFeatureSettings,
   TextAlign? textAlign,
   List<Shadow>? textShadow,
   TextDecoration? textDecorationLine,
   Color? textDecorationColor,
   TextDecorationStyle? textDecorationStyle,
-  double? textDecorationThickness,
   Color? textBackgroundColor,
   List<FontVariation>? fontVariationSettings,
   bool? softWrap,
@@ -101,14 +99,12 @@ Style copyWith({
   Object? fontFamilyFallback = $absent,
   Object? lineHeight = $absent,
   Object? letterSpacing = $absent,
-  Object? wordSpacing = $absent,
   Object? fontFeatureSettings = $absent,
   Object? textAlign = $absent,
   Object? textShadow = $absent,
   Object? textDecorationLine = $absent,
   Object? textDecorationColor = $absent,
   Object? textDecorationStyle = $absent,
-  Object? textDecorationThickness = $absent,
   Object? textBackgroundColor = $absent,
   Object? fontVariationSettings = $absent,
   Object? softWrap = $absent,
@@ -186,11 +182,9 @@ Style copyWith({
 | `final List<FontFeature>? fontFeatureSettings` | OpenType 字体特性（CSS `font-feature-settings`，如 `tnum` / `liga` / `smcp`）。 继承字段。 |
 | `final Color? textDecorationColor` | 装饰线颜色（CSS `text-decoration-color`，独立于文字色）。继承字段。 |
 | `final TextDecorationStyle? textDecorationStyle` | 装饰线样式（CSS `text-decoration-style`，实线/虚线/波浪线等）。继承字段。 |
-| `final double? textDecorationThickness` | 装饰线粗细（CSS `text-decoration-thickness`）。继承字段。 |
 | `final List<FontVariation>? fontVariationSettings` | 可变字体轴设置（CSS `font-variation-settings`，如 `wght` / `wdth` / `slnt`）。继承字段。 按 Flutter 规则原样传递，显式 wght 覆盖 fontWeight；空列表清除继承轴。 |
 | `final double? lineHeight` | 行高倍数。继承字段。 |
 | `final double? letterSpacing` | 字符间距。继承字段。 |
-| `final double? wordSpacing` | 单词间距。继承字段。 |
 | `final TextAlign? textAlign` | 文本对齐。继承字段。 |
 | `final List<Shadow>? textShadow` | 文本阴影。继承字段。 |
 | `final TextDecoration? textDecorationLine` | 文本装饰线类型（CSS `text-decoration-line`）。非继承字段。 |

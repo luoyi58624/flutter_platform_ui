@@ -25,9 +25,6 @@ enum TransitionField {
   /// 字符间距。
   letterSpacing(isInherited: true, affectsLayout: true),
 
-  /// 单词间距。
-  wordSpacing(isInherited: true, affectsLayout: true),
-
   /// 文本对齐。
   textAlign(isInherited: true, affectsLayout: true),
 
@@ -42,9 +39,6 @@ enum TransitionField {
 
   /// 装饰线样式（实线/虚线/波浪线等）。
   textDecorationStyle(isInherited: true, affectsPaint: true),
-
-  /// 装饰线粗细（相对 fontSize 的倍数）。
-  textDecorationThickness(isInherited: true, affectsPaint: true),
 
   /// 字体回退族列表（fontFamily 失败时按序尝试）。
   fontFamilyFallback(isInherited: true, affectsLayout: true),

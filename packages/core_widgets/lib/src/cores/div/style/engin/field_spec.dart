@@ -43,11 +43,10 @@ abstract final class FieldLerp {
   /// 颜色字段插值（color / textDecorationColor / textBackgroundColor / bgColor）。
   static Object? color(Object? from, Object? to, double t) => _typed(PremulColor.lerp, from, to, t);
 
-  /// 通用 double 插值（fontSize / lineHeight / textDecorationThickness / aspectRatio）。
+  /// 通用 double 插值（fontSize / lineHeight / iconSize / aspectRatio）。
   static Object? doubleValue(Object? from, Object? to, double t) => _numeric(from, to, t, null);
 
-  /// double 字段插值（initial value 为 0 的字段）：letterSpacing / wordSpacing /
-  /// outlineOffset。
+  /// 字距未声明时从 0 开始插值。
   static Object? doubleZero(Object? from, Object? to, double t) => _numeric(from, to, t, 0);
 
   /// 不透明度默认 1；自然尺寸轴的 factor 缺省也表示 1 倍。
@@ -143,13 +142,11 @@ extension FieldSpecs on TransitionField {
     .fontFamily => s.textStyle.fontFamily,
     .lineHeight => s.textStyle.height,
     .letterSpacing => s.textStyle.letterSpacing,
-    .wordSpacing => s.textStyle.wordSpacing,
     .textAlign => s.textAlign,
     .textShadow => s.textStyle.shadows,
     .textDecorationLine => s.textDecorationLine,
     .textDecorationColor => s.textStyle.decorationColor,
     .textDecorationStyle => s.textStyle.decorationStyle,
-    .textDecorationThickness => s.textStyle.decorationThickness,
     .fontFamilyFallback => s.textStyle.fontFamilyFallback,
     .fontFeatureSettings => s.textStyle.fontFeatures,
     .textBackgroundColor => s.textBackgroundColor,
@@ -198,13 +195,11 @@ extension FieldSpecs on TransitionField {
     .fontFamily => b.text.fontFamily = v as String?,
     .lineHeight => b.text.height = _parseDouble(v),
     .letterSpacing => b.text.letterSpacing = _parseDouble(v),
-    .wordSpacing => b.text.wordSpacing = _parseDouble(v),
     .textAlign => b.textAlign = v as TextAlign?,
     .textShadow => b.text.shadows = v as List<Shadow>?,
     .textDecorationLine => b.textDecorationLine = v as TextDecoration?,
     .textDecorationColor => b.text.decorationColor = v as Color?,
     .textDecorationStyle => b.text.decorationStyle = v as TextDecorationStyle?,
-    .textDecorationThickness => b.text.decorationThickness = _parseDouble(v),
     .fontFamilyFallback => b.text.fontFamilyFallback = v as List<String>?,
     .fontFeatureSettings => b.text.fontFeatures = v as List<FontFeature>?,
     .textBackgroundColor => b.textBackgroundColor = v as Color?,
@@ -261,7 +256,7 @@ extension FieldSpecs on TransitionField {
   /// 只有动画路径需要取得插值函数。离散性直接由 step 决定。
   FieldLerper get lerp => switch (this) {
     .color || .textDecorationColor || .textBackgroundColor || .iconColor || .bgColor => FieldLerp.color,
-    .fontSize || .lineHeight || .textDecorationThickness || .iconSize || .aspectRatio => FieldLerp.doubleValue,
+    .fontSize || .lineHeight || .iconSize || .aspectRatio => FieldLerp.doubleValue,
     .fontWeight => FieldLerp.fontWeight,
     .fontStyle ||
     .fontFamily ||
@@ -279,7 +274,7 @@ extension FieldSpecs on TransitionField {
     .clipPath ||
     .clipBehavior ||
     .backgroundImage => FieldLerp.step,
-    .letterSpacing || .wordSpacing => FieldLerp.doubleZero,
+    .letterSpacing => FieldLerp.doubleZero,
     .textShadow => FieldLerp.shadows,
     .width || .height || .minWidth || .maxWidth || .minHeight || .maxHeight => FieldLerp.length,
     .widthFactor || .heightFactor || .opacity => FieldLerp.doubleOne,

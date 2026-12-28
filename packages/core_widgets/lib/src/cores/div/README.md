@@ -138,7 +138,7 @@ Div(
 
 `TextOptions` 收纳 `locale`、`textScaler`、`strutStyle`、`textWidthBasis`、`textHeightBehavior`、
 `leadingDistribution`、`textBaseline`。所有属性只影响当前文本，不向后代继承；未声明的值由文本引擎
-在消费时补齐。字体轴、字体回退、字体特性和单词间距保留在 Style，沿用原来的继承和变体规则。
+在消费时补齐。字体轴、字体回退、字体特性和字距支持继承和变体。系统词间距由文本引擎从 `MediaQuery` 读取。
 
 这组配置只允许放在基础样式。状态、断点、`onSelection`、`starting` 和关键帧中的 `textOptions`
 会被拒绝，也不属于 `TransitionField`。常用的颜色、字号、字重、行高、字距等仍支持变体和过渡。

@@ -160,7 +160,7 @@ ResolvedStyle copyWith({
 | `final bool? softWrap` | 仅当前节点是否允许自动换行。 |
 | `final TextOverflow? textOverflow` | 当前段落的溢出处理方式。 |
 | `final int? maxLines` | 当前段落的最大行数，null 表示不限行数。 |
-| `final TextDecoration? textDecorationLine` | 仅当前节点的装饰线。线条颜色、样式和粗细仍由 `textStyle` 继承。 |
+| `final TextDecoration? textDecorationLine` | 仅当前节点的装饰线。线条颜色和样式仍由 `textStyle` 继承。 |
 | `final Color? textBackgroundColor` | 当前文字的背景色，不向子节点传递。 |
 | `final InheritedBox inheritedBox` | 光标、方向与图标等继承字段。 |
 | `final ResolvedBox box` | 当前节点的盒模型与装饰字段。 |

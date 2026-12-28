@@ -259,7 +259,7 @@ void main() {
     final div = _ObservedDiv(
       key: key,
       counts: counts,
-      style: Style(width: 80, height: 40, textOptions: TextOptions(locale: Locale('ja')), wordSpacing: 2),
+      style: const .new(width: 80, height: 40, textOptions: .new(locale: .new('ja')), letterSpacing: 2),
       child: TestBox(width: 20, height: 20),
     );
     await tester.pumpWidget(_scene(div));

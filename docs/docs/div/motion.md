@@ -63,13 +63,11 @@ const Transition.all([
 | `static const TransitionField fontFamily` | 字体族。 |
 | `static const TransitionField lineHeight` | 行高（`TextStyle.height` 倍数）。 |
 | `static const TransitionField letterSpacing` | 字符间距。 |
-| `static const TransitionField wordSpacing` | 单词间距。 |
 | `static const TransitionField textAlign` | 文本对齐。 |
 | `static const TransitionField textShadow` | 文本阴影列表。 |
 | `static const TransitionField textDecorationLine` | 文本装饰（下划线 / 中划线 等）。 |
 | `static const TransitionField textDecorationColor` | 装饰线颜色（独立于文字色）。 |
 | `static const TransitionField textDecorationStyle` | 装饰线样式（实线/虚线/波浪线等）。 |
-| `static const TransitionField textDecorationThickness` | 装饰线粗细（相对 fontSize 的倍数）。 |
 | `static const TransitionField fontFamilyFallback` | 字体回退族列表（fontFamily 失败时按序尝试）。 |
 | `static const TransitionField fontFeatureSettings` | OpenType 字体特性（`tnum`/`liga`/`smcp` 等）。 |
 | `static const TransitionField textBackgroundColor` | 文本背景色（vs `bgColor` 是节点背景）。 |

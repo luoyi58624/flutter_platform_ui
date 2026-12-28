@@ -109,13 +109,11 @@ class TextStyleBuffer {
       fontFamilyFallback = _base.fontFamilyFallback,
       height = _base.height,
       letterSpacing = _base.letterSpacing,
-      wordSpacing = _base.wordSpacing,
       fontFeatures = _base.fontFeatures,
       fontVariations = _base.fontVariations,
       shadows = _base.shadows,
       decorationColor = _base.decorationColor,
-      decorationStyle = _base.decorationStyle,
-      decorationThickness = _base.decorationThickness;
+      decorationStyle = _base.decorationStyle;
 
   final TextStyle _base;
   Color? color;
@@ -126,13 +124,11 @@ class TextStyleBuffer {
   List<String>? fontFamilyFallback;
   double? height;
   double? letterSpacing;
-  double? wordSpacing;
   List<FontFeature>? fontFeatures;
   List<FontVariation>? fontVariations;
   List<Shadow>? shadows;
   Color? decorationColor;
   TextDecorationStyle? decorationStyle;
-  double? decorationThickness;
 
   /// 只在值实际变化时构造快照，撤销覆盖或写入同值都保留原引用。
   TextStyle build() {
@@ -145,13 +141,11 @@ class TextStyleBuffer {
         fontFamilyFallback == _base.fontFamilyFallback &&
         height == _base.height &&
         letterSpacing == _base.letterSpacing &&
-        wordSpacing == _base.wordSpacing &&
         fontFeatures == _base.fontFeatures &&
         fontVariations == _base.fontVariations &&
         shadows == _base.shadows &&
         decorationColor == _base.decorationColor &&
-        decorationStyle == _base.decorationStyle &&
-        decorationThickness == _base.decorationThickness) {
+        decorationStyle == _base.decorationStyle) {
       return _base;
     }
     return TextStyle(
@@ -163,13 +157,11 @@ class TextStyleBuffer {
       fontFamilyFallback: fontFamilyFallback,
       height: height,
       letterSpacing: letterSpacing,
-      wordSpacing: wordSpacing,
       fontFeatures: fontFeatures,
       fontVariations: fontVariations,
       shadows: shadows,
       decorationColor: decorationColor,
       decorationStyle: decorationStyle,
-      decorationThickness: decorationThickness,
       leadingDistribution: _base.leadingDistribution,
     );
   }

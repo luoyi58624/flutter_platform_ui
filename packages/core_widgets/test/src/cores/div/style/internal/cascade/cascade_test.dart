@@ -2194,7 +2194,6 @@ void main() {
           textShadow: const <Shadow>[Shadow(blurRadius: 1)],
           textDecorationColor: const Color(0xFF020202),
           textDecorationStyle: TextDecorationStyle.dashed,
-          textDecorationThickness: 2,
           // --- InheritedBox 继承字段---
           direction: TextDirection.rtl,
           cursor: SystemMouseCursors.click,
@@ -2205,7 +2204,6 @@ void main() {
             leadingDistribution: TextLeadingDistribution.even,
           ),
           fontFamilyFallback: const <String>['Arial'],
-          wordSpacing: 1,
           fontFeatureSettings: <FontFeature>[const FontFeature.enable('smcp')],
           fontVariationSettings: const <FontVariation>[FontVariation('wght', 700)],
         );
@@ -2222,7 +2220,6 @@ void main() {
         final style = Style(
           textDecorationColor: const Color(0xFF112233),
           textDecorationStyle: TextDecorationStyle.dashed,
-          textDecorationThickness: 2,
           textOptions: TextOptions(
             textBaseline: TextBaseline.ideographic,
             leadingDistribution: TextLeadingDistribution.even,
@@ -2239,7 +2236,6 @@ void main() {
             TransitionField.fontVariationSettings,
             TransitionField.textDecorationColor,
             TransitionField.textDecorationStyle,
-            TransitionField.textDecorationThickness,
           }),
         );
       });
@@ -3141,15 +3137,15 @@ void main() {
   group('声明掩码', () {
     group('StyleSpec.declaredMask', () {
       test('按字段索引编译，低段第 29 位和高段第 0 位可同时置位', () {
-        const style = Style(bgColor: .new(0xff112233), padding: .all(4), onHover: .new(width: 100));
+        const style = Style(margin: .all(4), alignment: .center, onHover: .new(width: 100));
         final spec = StyleSpec.of(style);
         final result = StyleEngin.evaluate(style: style, parent: null, state: 0);
-        expect(result.box.padding, const EdgeInsets.all(4));
-        expect(result.box.bgColor, const Color(0xff112233));
-        expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.bgColor, .padding]);
+        expect(result.box.margin, const EdgeInsets.all(4));
+        expect(result.box.alignment, Alignment.center);
+        expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.margin, .alignment]);
         final mask = spec.declaredMask;
         expect((mask.low, mask.high), (1 << 29, 1));
-        expect(mask.fields, <TransitionField>[.bgColor, .padding]);
+        expect(mask.fields, <TransitionField>[.margin, .alignment]);
         expect(StyleSpec.of(style).declaredMask, same(mask));
         expect(StyleSpec.explicitInheritedMask(style).isEmpty, isTrue);
       });

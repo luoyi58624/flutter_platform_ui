@@ -1513,13 +1513,11 @@ void main() {
           .fontFamily,
           .lineHeight,
           .letterSpacing,
-          .wordSpacing,
           .textAlign,
           .textShadow,
           .textDecorationLine,
           .textDecorationColor,
           .textDecorationStyle,
-          .textDecorationThickness,
           .fontFamilyFallback,
           .fontFeatureSettings,
           .textBackgroundColor,
@@ -1569,7 +1567,6 @@ void main() {
           fontFamilyFallback: const ['Roboto'],
           lineHeight: 1.6,
           letterSpacing: 1,
-          wordSpacing: 2,
           fontFeatureSettings: const [.tabularFigures()],
           fontVariationSettings: const [.new('wght', 550)],
           textAlign: .right,
@@ -1577,7 +1574,6 @@ void main() {
           textDecorationLine: .underline,
           textDecorationColor: const .new(0xff223344),
           textDecorationStyle: .dotted,
-          textDecorationThickness: 3,
           textBackgroundColor: const .new(0xff445566),
           softWrap: false,
           textOverflow: .ellipsis,
@@ -1633,13 +1629,11 @@ void main() {
             .fontFamily => style.fontFamily,
             .lineHeight => style.lineHeight,
             .letterSpacing => style.letterSpacing,
-            .wordSpacing => style.wordSpacing,
             .textAlign => style.textAlign,
             .textShadow => style.textShadow,
             .textDecorationLine => style.textDecorationLine,
             .textDecorationColor => style.textDecorationColor,
             .textDecorationStyle => style.textDecorationStyle,
-            .textDecorationThickness => style.textDecorationThickness,
             .fontFamilyFallback => style.fontFamilyFallback,
             .fontFeatureSettings => style.fontFeatureSettings,
             .textBackgroundColor => style.textBackgroundColor,
@@ -1686,19 +1680,13 @@ void main() {
           // 固定 7b31313 的 (继承、布局、绘制) 合同，不用待测字段表反推预期。
           // 新增字段必须先决定刷新范围，不能默认为“不处理”。
           final expected = switch (field) {
-            .color ||
-            .textShadow ||
-            .textDecorationColor ||
-            .textDecorationStyle ||
-            .textDecorationThickness ||
-            .iconColor => (true, false, true),
+            .color || .textShadow || .textDecorationColor || .textDecorationStyle || .iconColor => (true, false, true),
             .fontSize ||
             .fontWeight ||
             .fontStyle ||
             .fontFamily ||
             .lineHeight ||
             .letterSpacing ||
-            .wordSpacing ||
             .textAlign ||
             .fontFamilyFallback ||
             .fontFeatureSettings ||
@@ -1793,7 +1781,6 @@ void main() {
           TransitionField.fontFamily,
           TransitionField.lineHeight,
           TransitionField.letterSpacing,
-          TransitionField.wordSpacing,
           TransitionField.textAlign,
         ];
         for (final f in metricFields) {
@@ -2374,7 +2361,7 @@ void main() {
           color: Color(0xFFFF0000),
           fontSize: 20,
           decorationColor: Color(0xFF0000FF),
-          decorationThickness: 2,
+          decorationStyle: .dashed,
           letterSpacing: 0.5,
         ),
         textAlign: TextAlign.right,
@@ -2387,7 +2374,7 @@ void main() {
       final child = ResolvedStyleBuilder.fromParent(parent).build();
       expect(child.textStyle, same(parent.textStyle));
       expect(child.textStyle.decorationColor, const Color(0xFF0000FF));
-      expect(child.textStyle.decorationThickness, 2);
+      expect(child.textStyle.decorationStyle, TextDecorationStyle.dashed);
       expect(child.textAlign, TextAlign.right);
       expect(child.textDecorationLine, isNull);
       expect(child.textBackgroundColor, isNull);
@@ -2435,7 +2422,6 @@ void main() {
         ..text.fontFamily = 'Roboto'
         ..text.height = 1.5
         ..text.letterSpacing = 0.5
-        ..text.wordSpacing = 1.0
         ..textAlign = TextAlign.center
         ..text.shadows = const [Shadow(blurRadius: 2)]
         ..textDecorationLine = TextDecoration.underline
@@ -2452,7 +2438,6 @@ void main() {
       expect(text.fontFamily, 'Roboto');
       expect(text.height, 1.5);
       expect(text.letterSpacing, 0.5);
-      expect(text.wordSpacing, 1.0);
       expect(text.shadows, hasLength(1));
       expect(result.textAlign, TextAlign.center);
       expect(result.textDecorationLine, TextDecoration.underline);

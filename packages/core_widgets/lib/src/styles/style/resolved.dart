@@ -107,7 +107,7 @@ class ResolvedStyle with _$ResolvedStyle {
   /// 当前段落的最大行数，null 表示不限行数。
   final int? maxLines;
 
-  /// 仅当前节点的装饰线。线条颜色、样式和粗细仍由 [textStyle] 继承。
+  /// 仅当前节点的装饰线。线条颜色和样式仍由 [textStyle] 继承。
   final TextDecoration? textDecorationLine;
 
   /// 当前文字的背景色，不向子节点传递。
