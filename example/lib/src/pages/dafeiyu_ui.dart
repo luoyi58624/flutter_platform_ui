@@ -5,10 +5,11 @@ import 'package:core_widgets/style.dart';
 
 import 'example_page.dart';
 
-/// 大肥鱼 UI：一套完全用 [Div] 搭出来的暖色基础组件示例。
+/// 大肥鱼 UI：一套以 [Div] 为视觉底座、复用 core_widgets 交互组件的暖色基础组件示例。
 ///
-/// 页面自己声明按钮、输入框、开关、复选框、滑块、标签、徽章、进度与浮层的外观，
-/// 组件只负责布局、交互和无障碍语义。这样既能看到样式能力，也能直接上手操作。
+/// 视觉层由页面用 [Style] 声明；按钮、输入、开关、复选框、滑块、标签、徽章、进度与浮层
+/// 复用 core_widgets 的组件，外观通过 Style 和 builder 交回页面。这样既能看到样式能力，
+/// 也能直接上手操作。
 class DafeiyuUiPage extends StatefulWidget {
   const DafeiyuUiPage({super.key});
 
@@ -310,7 +311,7 @@ class _HeroIntro extends StatelessWidget {
             ),
             Div(
               style: Style(fontSize: 14, lineHeight: 1.75, color: Color(0xe6ffffff)),
-              child: '一套完全用 Div 拼出来的基础组件练习：圆润的按钮、会呼吸的开关、刚刚好的反馈——克制，但不无聊。',
+              child: '一套以 Div 为视觉底座、复用 core_widgets 交互组件的基础组件练习：圆润的按钮、会呼吸的开关、刚刚好的反馈——克制，但不无聊。',
             ),
           ],
         ),
@@ -342,7 +343,7 @@ class _HeroIntro extends StatelessWidget {
           runSpacing: 14,
           children: [
             _Stat(value: '12+', label: '基础组件'),
-            _Stat(value: '100%', label: 'Div 驱动'),
+            _Stat(value: 'Style', label: '统一外观'),
             _Stat(value: '1 条', label: '爱你的鱼'),
           ],
         ),
@@ -1369,7 +1370,7 @@ class _Footer extends StatelessWidget {
           ),
           Div(
             style: Style(fontSize: 12, color: _Palette.muted, textAlign: TextAlign.center, lineHeight: 1.6),
-            child: '用 Div 拼出来的温柔 · 所有组件都可以再可爱一点',
+            child: '用 Div 与 Style 拼出来的温柔 · 所有组件都可以再可爱一点',
           ),
         ],
       ),
