@@ -357,13 +357,8 @@ final FieldMask layoutAffectingMask = FieldSpecs._maskWhere((s) => s.affectsLayo
 /// 所有影响绘制的字段位图。
 final FieldMask paintAffectingMask = FieldSpecs._maskWhere((s) => s.affectsPaint);
 
-/// 影响溢出命中边界（OverflowHitBounds）的 **paint-only** 字段位图。
-///
-/// transform / transformOrigin 变化不触发 relayout（paintOnlyDamage），但
-/// 会改变节点暴露给父级的命中边界映射；clipBehavior / clipPath 决定子树溢出
-/// 是否外传，切换后缓存的聚合边界同样失效——渲染对象命中此 mask 时
-/// 额外走 `markHitBoundsDirty`（layout 字段无需入位：performLayout 入口已标脏）。
-final FieldMask hitBoundsAffectingPaintOnlyMask = FieldMask.or(
+/// 不触发布局但会改变语义、选区等可见几何的变换和裁剪字段。
+final FieldMask paintGeometryMask = FieldMask.or(
   FieldMask.or(FieldMask.bit(TransitionField.transform.index), FieldMask.bit(TransitionField.transformOrigin.index)),
   FieldMask.or(FieldMask.bit(TransitionField.clipBehavior.index), FieldMask.bit(TransitionField.clipPath.index)),
 );

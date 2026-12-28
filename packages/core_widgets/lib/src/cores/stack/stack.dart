@@ -1,7 +1,6 @@
 import 'package:flutter/rendering.dart';
 
 import '../../../flutter_widgets.dart';
-import '../div/render/hit_bounds.dart';
 import '../../styles/style/dimension.dart';
 import '../selection/core/core.dart' show SelectionPaintOrderChildren;
 
@@ -10,7 +9,7 @@ part 'render/parent_data.dart';
 part 'render/stack.dart';
 part 'render/layer_order.dart';
 
-/// 将子组件叠放在同一盒子中，支持百分比定位、独立层级和溢出命中。
+/// 将子组件叠放在同一盒子中，支持百分比定位和独立层级。
 ///
 /// 普通子项和 [Positioned.relative] 一起决定自然尺寸，再按 [alignment] 对齐。
 /// [Positioned] 声明任一边或宽高时，按已确定的盒子尺寸定位，不参与定尺。
@@ -48,8 +47,8 @@ class Stack extends MultiChildRenderObjectWidget {
   /// 非定位子的约束口径（loose / expand / passthrough），同官方 `StackFit`。
   final StackFit fit;
 
-  /// 默认 [Clip.hardEdge]：直接子项越出布局边界时，裁剪绘制和命中范围。
-  /// 要让越界的角标、提示等内容仍可见、可点击，请显式传入 [Clip.none]。
+  /// 默认 [Clip.hardEdge]：直接子项越出布局边界时裁剪绘制。
+  /// [Clip.none] 允许画出边界，但只有 Stack 盒内的部分可命中。
   final Clip clipBehavior;
 
   @override

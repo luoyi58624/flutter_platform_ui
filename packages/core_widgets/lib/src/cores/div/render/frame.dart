@@ -44,9 +44,8 @@ extension RenderDivBinding on RenderDiv {
         FieldMask.has(changed, TransitionField.filter.index)) {
       markNeedsCompositingBitsUpdate();
     }
-    if (FieldMask.and(changed, hitBoundsAffectingPaintOnlyMask).isNotEmpty) {
+    if (FieldMask.and(changed, paintGeometryMask).isNotEmpty) {
       markNeedsSemanticsUpdate();
-      markHitBoundsDirty();
       _publishGeometry();
     }
   }

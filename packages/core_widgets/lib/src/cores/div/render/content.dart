@@ -94,11 +94,8 @@ abstract interface class DivContent {
   /// 内容是否需要合成层。
   bool get needsCompositing;
 
-  /// 内容是否裁剪其溢出命中范围。
-  bool get clipsHitBounds;
-
-  /// 按实际内容坐标访问可命中的子项。
-  void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor);
+  /// 自绘内容是否因排版溢出而被裁切。
+  bool get isClipped;
 
   /// 将内容子项的局部坐标接入宿主变换。
   void applyPaintTransform(RenderBox child, Matrix4 transform);

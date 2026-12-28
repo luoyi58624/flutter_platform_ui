@@ -18,7 +18,6 @@ import '../../foundation/viewport_bounds.dart' show ViewportBounds;
 import '../../events/event.dart' show Event, EventConfig;
 import '../div/event/index.dart' show EventEngin, GestureDetails, KeyEventDetails, PointerEventDetails;
 import '../div/index.dart' show Div, Semantics;
-import '../div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import '../selection/index.dart' show SelectionBarrier;
 import '../stack/index.dart' show Stack;
 import 'geometry.dart' show PopupGeometry;

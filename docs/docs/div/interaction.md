@@ -117,4 +117,6 @@ Stack(
 
 用 `IgnorePointer(ignoring: isClosing, child: panel)` 可以让退场中的面板穿透。它不改变布局和绘制，整个子树都不能接收新的指针命中。若装饰上还有可点击的按钮，把按钮放在同一个 `Stack` 中，作为穿透层之外的兄弟节点。键盘焦点另用 `ExcludeFocus` 控制。
 
+`Div` 和 `Stack` 只在自己的盒内测试子项。`Clip.none` 允许画出边界，不会让越界部分可点。比如面板接缝不占布局空间，但要有 4px 的拖动热区，可以把透明 `Div` 放进两个面板共用的 `Stack`，盖住接缝两侧各 2px。
+
 [让按钮支持键盘操作](../event/input#keyboard) · [设置按钮的读屏提示](./usage#semantics)

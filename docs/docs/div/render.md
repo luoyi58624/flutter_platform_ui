@@ -28,9 +28,7 @@ import 'package:core_widgets/cores.dart';
 | `EdgeInsets get resolvedPadding` | 已按方向解析的 padding；移交与否都返回样式声明的值。 组件实现层可据此计算调整尺寸时的内容边界。 |
 | `bool get alwaysNeedsCompositing` | 当前节点是否需要合成层。 `backdropFilter` 必须进入 `BackdropFilterLayer`（默认裁剪也要以 clip layer 包住该合成层）、`filter` 必须进入 `ImageFilterLayer`；这里把合成 需求暴露给 Flutter pipeline，避免祖先裁剪或本节点裁剪在 layer / canvas 路径之间出现不一致。 |
 | `bool get isRepaintBoundary` | 当前是否独立重绘。 |
-| `Rect get selfHitRect` | 变换前的自身命中矩形。 |
-| `bool get clipsHitBounds` | 是否裁掉超出盒子的命中区域。 |
-| `Matrix4? get hitBoundsTransform` | 将命中范围变换到绘制空间的矩阵。 |
+| `Rect get selfHitRect` | 变换前的自身命中矩形，不包含外边距和子项越界绘制的部分。 |
 | `HitTestBehavior? get hitBehavior` | **仅子类** · 有独立交互需要时由子类指定。不指定则按背景和子内容命中。 |
 | `Rect? get hoverEntryBounds` | **仅子类** · 悬停引起位移时保留原入口区域，避免静止指针在相邻帧反复进出。 |
 | `PointerEnterEventListener? get onEnter` | 鼠标进入宿主时的回调。 |
@@ -57,7 +55,6 @@ import 'package:core_widgets/cores.dart';
 | `OffsetLayer updateCompositedLayer({required OpacityLayer? oldLayer})` | 更新合成层，允许复用旧图层。 |
 | `void paint(PaintingContext context, Offset offset)` | 按给定偏移绘制盒子及内容。 |
 | `Rect? describeApproximatePaintClip(RenderObject child)` | 返回子节点的近似绘制裁剪区域。 |
-| `void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor)` | 遍历参与命中范围计算的子盒与偏移。 |
 | `void recordHit(BoxHitTestResult result, Offset position)` | **仅子类** · 记录已经过变换与裁剪的落点。 |
 | `bool hitTest(BoxHitTestResult result, {required Offset position})` | 测试局部点并按命中顺序写入结果。 |
 | `bool hitTestSelf(Offset position)` | 判断盒子自身是否阻挡后方命中。 |
@@ -71,11 +68,6 @@ import 'package:core_widgets/cores.dart';
 | `void attach(PipelineOwner owner)` | 挂入渲染管线，恢复关联资源。 |
 | `void detach()` | 离开渲染管线，解除当前挂接。 |
 | `void dispose()` | 释放本实例持有的资源。 |
-| `Rect get hitBoundsPre` | pre-transform 本地系聚合命中边界（剪枝口径）。懒计算 + 缓存；无溢出时 缓存存 null 并直接返回 `selfHitRect`（常规树零额外分配）。 |
-| `Rect get hitTestBounds` | 暴露给父级聚合的命中边界（父寻址空间）。矩阵不可逆时贡献退化为 pre 边界原样（与 paint 画不出来一致，宁大勿漏由 AABB 保证）。 |
-| `bool get hasHitBoundsOverflow` | 是否存在溢出（聚合边界 ⊋ 自身盒）。测试探针 / 快路径判定用。 |
-| `bool hitBoundsContains(Offset position)` | 剪枝辅助：位置是否落在聚合边界内（含自身盒）。 |
-| `void markHitBoundsDirty()` | 标脏并向父链上溯，穿透普通 Render 节点。当前挂载周期若没有上游 命中边界，首次布局和后续几何变化都只需让自己的缓存失效。 |
 | `static double? ancestorReferenceWidth(RenderObject? node)` | 沿 parent 链爬到最近提供**宽度参照**的祖先——按轴独立（width 与 height 参照可来自不同提供者）。到根仍无提供者则返回 null（后代退回 auto， 兜底不变）。 |
 | `static double? ancestorReferenceHeight(RenderObject? node)` | 沿 parent 链爬到最近提供**高度参照**的祖先。 |
 

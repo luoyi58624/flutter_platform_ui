@@ -119,22 +119,20 @@ void main() {
     expect(box.contentOrigin, Offset.zero);
   });
 
-  test('100 个独立盒子不重复查找命中祖先，换父后仍保留自己的快照', () {
+  test('挂载 100 个独立盒子不增加外层父链访问，换父后保留自己的快照', () {
     final column = RenderFlex(direction: .vertical);
     final proxy = _AncestorProbe(column);
     final owner = PipelineOwner();
     final rows = List.generate(100, (_) => RenderDiv.resolved(initial));
-    // 先插入再统计 attach，排除 adoptChild 的防环检查；以一个孩子为对照，扣除框架本身的访问。
-    column.add(rows.first);
+    // 空列提供框架自身的访问次数，插入后再计数，排除 adoptChild 的防环检查。
     proxy.reads = 0;
     owner.rootNode = proxy;
-    final firstReads = proxy.reads;
-    expect(firstReads, greaterThan(0));
+    final emptyReads = proxy.reads;
     owner.rootNode = null;
-    column.addAll(rows.sublist(1));
+    column.addAll(rows);
     proxy.reads = 0;
     owner.rootNode = proxy;
-    expect(proxy.reads, firstReads, reason: '另外 99 个孩子不再穿过代理查找命中祖先');
+    expect(proxy.reads, emptyReads);
     owner.rootNode = null;
     final outer = RenderDiv.resolved(const .new(textStyle: .new(color: red)))..add(proxy);
     owner.rootNode = outer;
@@ -154,23 +152,30 @@ void main() {
     owner.dispose();
   });
 
-  testWidgets('没有命中祖先的叶子换父后，纯绘制位移仍能刷新父级命中边界', (tester) async {
+  testWidgets('换父后位移只改变盒内子项命中，不触发布局或扩大父级范围', (tester) async {
     final child = RenderDiv.resolved(initial);
     await tester.pumpWidget(Center(child: _Slot(child)));
-    expect(child.hasHitBoundsOverflow, isFalse);
     await tester.pumpWidget(const SizedBox());
     final parent = RenderDiv.resolved(initial)..add(child);
     await tester.pumpWidget(Center(child: _Slot(parent)));
-    expect(parent.hitBoundsPre.right, 48);
+    bool hitsChild(double x) {
+      final result = BoxHitTestResult();
+      parent.hitTest(result, position: .new(x, 4));
+      return result.path.any((entry) => identical(entry.target, child));
+    }
+
+    expect(hitsChild(4), isTrue);
     final layouts = parent.debugLayoutCount;
     child.applyStyle(
       const .new(
-        box: .new(width: .pixels(48), height: .pixels(8), transform: .translateX(12)),
+        box: .new(width: .pixels(48), height: .pixels(8), bgColor: red, transform: .translateX(12)),
       ),
     );
     await tester.pump();
     expect(parent.debugLayoutCount, layouts);
-    expect(parent.hitBoundsPre.right, 60);
+    expect(hitsChild(4), isFalse);
+    expect(hitsChild(16), isTrue);
+    expect(hitsChild(55), isFalse);
     await tester.pumpWidget(const SizedBox());
     parent.remove(child);
     parent.dispose();

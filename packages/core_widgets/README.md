@@ -19,7 +19,7 @@
   - [getVar 订阅基准与优化报告](../benchmarks/test/src/cores/div/get_var/INDEX.md)：重建范围、变量表规模、GC 后堆增量与 Flutter 官方注入对照。
 - [焦点](lib/src/foundation/focus/focus.dart)：`FocusUtil` 负责带来源的聚焦、失焦、恢复检查和按需滚动。`FocusVisibility` 让原生 Focus 控件使用与 Div 相同的键盘焦点指示。
 - [快捷键](lib/src/foundation/shortcut/shortcut.dart)：`Shortcut` 提供跨平台命令键、精确匹配及按键文案，不注册全局监听。菜单、编辑器和选区各自决定命令作用域。
-- [Stack](lib/src/cores/stack/stack.dart) 与 [Positioned](lib/src/cores/stack/positioned.dart)：内核层叠布局，支持百分比定位和 `zIndex`。`Positioned.relative` 保留自然占位，`Positioned.fill` 贴住四边。默认 `Clip.hardEdge`，需要越界绘制和命中时显式设置 `clipBehavior: Clip.none`。
+- [Stack](lib/src/cores/stack/stack.dart) 与 [Positioned](lib/src/cores/stack/positioned.dart)：内核层叠布局，支持百分比定位和 `zIndex`。`Positioned.relative` 保留自然占位，`Positioned.fill` 贴住四边。默认 `Clip.hardEdge`，`Clip.none` 允许越界绘制，但不会扩大命中范围。需要跨面板拖动的热区可放在共同父级中，见 [IDE 面板](../../example/lib/src/examples/ide/split.dart)。
 - [Scroll](lib/src/cores/scroll/README.md)：列表、双轴滚动、嵌套滚动、平台滚动条、下拉刷新器和控制器。
 - [Progress](lib/src/cores/progress/README.md)：条形与环形进度、缓冲层和加载动画。默认刷新器使用 `Progress.circle`。
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。

@@ -281,12 +281,6 @@ final class IconEngine implements DivContent {
       (_picture != null && (_offset & _size).contains(position));
 
   @override
-  void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
-    final child = _host.firstChild;
-    if (child != null) visitor(child, _offset);
-  }
-
-  @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) =>
       transform.translateByDouble(_offset.dx, _offset.dy, 0, 1);
 
@@ -297,7 +291,7 @@ final class IconEngine implements DivContent {
   bool get needsCompositing => false;
 
   @override
-  bool get clipsHitBounds => false;
+  bool get isClipped => false;
 
   @override
   void beginHitTest() {}
