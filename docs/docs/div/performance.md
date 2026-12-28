@@ -1,9 +1,8 @@
 # Div 性能
 
-这个页面用于衡量官方 Widget 组合对比 Div 的性能，Div 整个模块有 20000 行左右源码，
-如果只是跟 SizedBox、ColordBox、Padding 这样的简单 Widget 进行比较，那么毫无疑问性能肯定是不如的，
-因为二者的调用链路天差地别，但如果上升到的多层 Widget 组合，那么情况将反过来，官方的组件随着嵌套层级的增加，
-成本会不断上升，而 Div 却保持一层 Element + RenderObject 平铺结构，所以你会发现 Button 性能基准会大幅度超过官方。
+这个页面用于衡量官方 Widget 组合对比 Div 的性能，虽然 Div 是一个基础组件，但它依然是一个具有 20000 行左右源码的巨型组件，
+它的性能肯定无法跟 SizedBox、ColordBox、Padding、Text 这样简单的原子 Widget 相比，
+不过如果面对多层嵌套，Div 的性能可能会反超，例如 Button 这样的综合性组件。
 
 <flutter-preview name="divPerformance">
 
