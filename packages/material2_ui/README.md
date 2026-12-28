@@ -128,13 +128,15 @@ Widget reader(Widget child) => ComponentProvider(
 Scroll(onRefresh: reload, children: rows)
 ```
 
-Windows、macOS 和 Linux 悬停轨道显示滑块，悬停滑块时颜色加深。按下轨道直接定位，保持按下可继续拖动。Android 和 Fuchsia 只显示滚动进度；iOS 可拖动滑块，点击轨道仍交给正文。Web 跟随浏览器对应的平台。停止滚动且鼠标离开后滑块会淡出。
+Windows、macOS 和 Linux 悬停轨道显示滑块，悬停滑块时颜色加深。iOS 拖动时加宽滑块。Android 和 Fuchsia 使用窄边滚动条，Web 跟随浏览器对应的平台。停止滚动且鼠标离开后滑块会淡出。
 
-单个列表可以独立定制，例如常驻显示、点击轨道翻页，或用 `const NoScrollbar()` 关闭：
+交互按本次输入区分，不按平台区分。鼠标按下空白轨道立即定位，保持按下可继续拖动。手指或触控笔需要长按可见滑块，长按成功时触发一次系统默认反馈；短按不跳转。
+
+单个列表可以独立定制，例如常驻显示，或用 `const NoScrollbar()` 关闭：
 
 ```dart
 Scroll.virtual(
-  scrollbar: const DesktopScrollbar(alwaysVisible: true, trackTap: .page),
+  scrollbar: const DesktopScrollbar(alwaysVisible: true),
   segments: segments,
 )
 ```

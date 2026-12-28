@@ -1,11 +1,10 @@
 import 'themed.dart';
 
-/// Android / Fuchsia 的窄边进度条，默认不拦截正文的触控。
+/// Android / Fuchsia 的窄边滚动条，触摸时长按滑块后可拖动。
 class AndroidScrollbar extends ThemedScrollbar {
   const AndroidScrollbar({
     super.alwaysVisible,
-    super.interactive = false,
-    super.trackTap,
+    super.interactive,
     super.thickness = 4,
     super.activeThickness,
     super.radius = 0,

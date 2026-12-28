@@ -21,13 +21,13 @@ void main() {
     (widget) => widget is CustomPaint && widget.foregroundPainter is ScrollbarPainter,
   );
 
-  for (final (platform, width, passive) in [
-    (TargetPlatform.windows, 6.0, false),
-    (TargetPlatform.macOS, 6.0, false),
-    (TargetPlatform.linux, 6.0, false),
-    (TargetPlatform.android, 4.0, true),
-    (TargetPlatform.fuchsia, 4.0, true),
-    (TargetPlatform.iOS, 3.0, false),
+  for (final (platform, width) in [
+    (TargetPlatform.windows, 6.0),
+    (TargetPlatform.macOS, 6.0),
+    (TargetPlatform.linux, 6.0),
+    (TargetPlatform.android, 4.0),
+    (TargetPlatform.fuchsia, 4.0),
+    (TargetPlatform.iOS, 3.0),
   ]) {
     testWidgets('滚动条按平台选择尺寸和交互，切换明暗不丢失偏移', (tester) async {
       final scroll = ScrollDriver();
@@ -45,14 +45,14 @@ void main() {
       await mount(.light);
       final bar = tester.widget<CustomPaint>(bars).foregroundPainter! as ScrollbarPainter;
       expect(bar.thickness, width);
-      expect(bar.ignorePointer, passive);
+      expect(bar.ignorePointer, isFalse);
       final desktop = platform == .windows || platform == .macOS || platform == .linux;
       expect(bar.color, desktop ? const Color(0x72000000) : const Color(0x66000000));
       scroll.jumpTo(100);
       await tester.pumpAndSettle();
       expect(bar.fadeoutOpacityAnimation.value, 1);
       final end = tester.getSize(bars).bottomRight(Offset.zero) - Offset(width / 2 + bar.crossAxisMargin, 15);
-      expect(bar.hitTest(end), !passive && platform != .iOS);
+      expect(bar.hitTest(end), isTrue);
       await mount(.dark);
       expect(bar.color, desktop ? const Color(0x8bffffff) : const Color(0x80ffffff));
       expect(scroll.offset, 100);
@@ -79,7 +79,7 @@ void main() {
       ),
     );
     final painters = tester.widgetList<CustomPaint>(bars).map((w) => w.foregroundPainter! as ScrollbarPainter);
-    expect(painters.map((p) => (p.thickness, p.ignorePointer)), [(4.0, true), (6.0, false)]);
+    expect(painters.map((p) => (p.thickness, p.ignorePointer)), [(4.0, false), (6.0, false)]);
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('切换预设保留滚动位置，关闭滚动条不影响下拉刷新', (tester) async {

@@ -18,6 +18,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   final _fade = CurveTween(curve: Curves.linear);
   late final _painter = _TrackPainter(fadeoutOpacityAnimation: _opacity.drive(_fade));
   Timer? _timer;
+  ({PointerEvent down, Timer timer})? _hold;
   _ThumbDrag? _drag;
   bool _hovered = false;
   bool _thumbHovered = false;
@@ -65,6 +66,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
 
   /// 在重挂、停用期间不能同步向正在构建的祖先派发滚动结束通知。
   void _endAfterLayout() {
+    _cancelHold();
     final drag = _drag;
     if (drag == null) return;
     _drag = null;
@@ -121,7 +123,9 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
 
   void _hideLater() {
     _timer?.cancel();
-    if (_config.alwaysVisible || _drag != null || _hovered || _scrolling || _opacity.isDismissed) return;
+    if (_config.alwaysVisible || _hold != null || _drag != null || _hovered || _scrolling || _opacity.isDismissed) {
+      return;
+    }
     _timer = Timer(_config.fadeDelay, _opacity.reverse);
   }
 
@@ -138,9 +142,6 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
           : _normalColor;
   }
 
-  /// 悬停轨道可唤出滑块；直接定位模式或独立轨道配色仅在进入滑块后高亮。
-  bool get _hoverTogether => _config.trackTap != .jump && _config.trackHoverThumbColor == null;
-
   void _hover(bool value, {bool thumb = false}) {
     if (value == _hovered && thumb == _thumbHovered) return;
     _hovered = value;
@@ -156,6 +157,12 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     onPointerExit: (_) => _hover(false),
     onPointerDown: _onDown,
     onPointerMove: (event) {
+      final down = _hold?.down;
+      if (down != null && down.pointer == event.pointer) {
+        final slop = Event.defaultConfig.longPressCancelDistance ?? kTouchSlop;
+        if ((event.globalPosition - down.position).distance > slop) _cancelHold();
+        return;
+      }
       if (event.pointer == _drag?.pointer) _drag?.move(_main(event.localPosition), _painter);
     },
     onPointerUp: (event) => _onUp(event.pointerEvent),
@@ -167,30 +174,64 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     final point = event.localPosition;
     final kind = event.pointerEvent.kind;
     final over = _painter.hitTestInteractive(point, kind, forHover: true);
-    _hover(over, thumb: over && (_hoverTogether || _painter.hitTestOnlyThumbInteractive(point, kind)));
+    _hover(over, thumb: over && _painter.overThumb(point));
   }
 
   void _onDown(PointerEventDetails event) {
-    if (event.buttons != kPrimaryButton || _drag != null || !_painter.hitTest(event.localPosition)) return;
+    if (event.buttons != kPrimaryButton || _drag != null || _hold != null) return;
+    final point = event.localPosition;
+    if (!_painter.hitTest(point)) return;
     final position = _position;
     if (position == null || !position.acceptsInput) return;
     if (_painter.travel <= 0 || _painter.thumbLength <= 0) return;
-    final main = _main(event.localPosition);
-    final start = _painter.thumbStart(position);
-    final onThumb = _painter.hitTestOnlyThumbInteractive(event.localPosition, event.pointerEvent.kind);
-    // 只有可操作的轨道才立即独占本次按下，不让外层 Scroll 同时开始拖动。
+    final down = event.pointerEvent;
+    final onThumb = _painter.hitTestOnlyThumbInteractive(point, down.kind);
+    // 同一台设备可以同时有触屏和鼠标。皮肤只决定外观，输入按本次指针判断。
+    if (down.kind != .mouse && (!onThumb || !TouchHaptics.accepts(down))) return;
     if (!event.eagerGesture()) return;
-    if (!onThumb && _config.trackTap == .page) {
-      final forward = (main > start) != axisDirectionIsReversed(position.axisDirection);
-      final distance = position.viewportDimension * (forward ? .8 : -.8);
-      final target = (position.pixels + distance).clamp(position.minScrollExtent, position.maxScrollExtent);
-      position.animateTo(target, duration: const .new(milliseconds: 120), curve: Curves.easeOut);
+    if (down.kind == .mouse) {
+      _beginDrag(position, down.pointer, _main(point), onThumb: onThumb, unlock: event.lockMouseDrag());
       return;
     }
-    final grab = onThumb ? ((main - start) / _painter.thumbLength).clamp(0.0, 1.0) : .5;
-    final unlock = event.lockMouseDrag();
+    // 本节点还包着整个正文，仅命中滑块才等待长按，不能给每个正文触点注册长按。
+    _show();
+    _hold = (
+      down: down,
+      timer: Timer(Event.defaultConfig.longPressDelay ?? kLongPressTimeout, () {
+        _hold = null;
+        if (position != _position ||
+            !position.acceptsInput ||
+            !_painter.hitTestOnlyThumbInteractive(point, down.kind)) {
+          _hideLater();
+          return;
+        }
+        _beginDrag(position, down.pointer, _main(point), onThumb: true);
+        if (mounted && _drag?.pointer == down.pointer && TouchHaptics.enabled) {
+          unawaited(Feedback.forLongPress(context));
+        }
+      }),
+    );
+  }
+
+  /// 未到长按门槛就移动、抬起、取消或卸载，不创建滚动活动，也不发送系统反馈。
+  void _cancelHold() {
+    if (_hold == null) return;
+    _hold!.timer.cancel();
+    _hold = null;
+    _hideLater();
+  }
+
+  void _beginDrag(
+    ScrollHostPosition position,
+    int pointer,
+    double main, {
+    required bool onThumb,
+    VoidCallback? unlock,
+  }) {
+    // 抓住滑块保留原抓点；按下空轨立即把中心移到指针下，后续沿用同一次拖动。
+    final grab = onThumb ? ((main - _painter.thumbStart) / _painter.thumbLength).clamp(0.0, 1.0) : .5;
     late final _ThumbDrag drag;
-    drag = _ThumbDrag(position, event.pointer, grab, () {
+    drag = _ThumbDrag(position, pointer, grab, () {
       // 卸载或禁用时 _drag 会先被清空，活动收尾仍须解锁。
       unlock?.call();
       if (_drag != drag) return;
@@ -206,13 +247,11 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   }
 
   void _onUp(PointerEvent event) {
+    if (event.pointer == _hold?.down.pointer) return _cancelHold();
     if (event.pointer != _drag?.pointer) return;
     // 按住期间没有 Hover 事件，拖出轨道但仍停在视口内时也要恢复常态。
     final over = event is PointerUpEvent && event.kind == .mouse && _painter.hitTest(event.localPosition);
-    _hover(
-      over,
-      thumb: over && (_hoverTogether || _painter.hitTestOnlyThumbInteractive(event.localPosition, event.kind)),
-    );
+    _hover(over, thumb: over && _painter.overThumb(event.localPosition));
     _drag?.finish();
   }
 
@@ -243,7 +282,6 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _painter
       ..textDirection = Directionality.maybeOf(context) ?? .ltr
       ..ignorePointer = !_config.interactive
-      ..thumbOnly = _config.trackTap == .none
       ..trackColor = _config.trackColor ?? const .new(0x00000000)
       ..mainAxisMargin = _config.mainAxisMargin
       ..crossAxisMargin = _config.crossAxisMargin;

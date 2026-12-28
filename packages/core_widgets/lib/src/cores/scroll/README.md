@@ -37,7 +37,7 @@ Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静
 
 ## 拖动接力
 
-鼠标抓住滑块（包括 `.jump` 轨道定位）时立即申请[拖动指针锁](../div/event/drag_pointer_lock.dart)。允许鼠标拖动的正文由事件引擎在起拖时自动加锁，滚动活动复用同一把锁。已按下的指针沿原路线继续拖动，途经元素不亮起、不改写光标。松手、取消、设备移除或活动被接管时解锁，按当前位置恢复悬停。普通 `eagerGesture()` 只独占当前指针；翻页点击、触摸和触控板也不锁鼠标。
+鼠标按下滑块或轨道时立即申请[拖动指针锁](../div/event/drag_pointer_lock.dart)。允许鼠标拖动的正文由事件引擎在起拖时自动加锁，滚动活动复用同一把锁。已按下的指针沿原路线继续拖动，途经元素不亮起、不改写光标。松手、取消、设备移除或活动被接管时解锁，按当前位置恢复悬停。普通 `eagerGesture()` 只独占当前指针；触摸和触控板不锁鼠标。
 
 同轴列表只在起手已贴边时把拖动交给仍有行程的外层。一旦某层开始滚动，反向移动和松手惯性仍归它。连续滚轮在同一输入区域保持接收权，移出区域或停顿约 500 毫秒后重新选择。
 
@@ -62,14 +62,18 @@ Scroll(
     alwaysVisible: true,
     thickness: 6,
     activeThickness: 9,
-    trackTap: .jump,
   ),
   onRefresh: reload,
   children: rows,
 )
 ```
 
-默认滚动或悬停时出现，离开后延迟淡出。`alwaysVisible` 只在有可滚动范围时常驻；`interactive: false` 只显示进度。桌面预设为 `.jump`，按下轨道定位后可以继续拖动。`.page` 每次翻动 80% 视口，`.none` 只允许拖动滑块。单轴显式传入 `const NoScrollbar()`、双轴设置 `scrollbars: false` 可关闭装饰。
+默认滚动或悬停时出现，离开后延迟淡出。`alwaysVisible` 只在有可滚动范围时常驻；`interactive: false` 只显示进度。单轴显式传入 `const NoScrollbar()`、双轴设置 `scrollbars: false` 可关闭装饰。
+
+平台决定外观，交互看本次按下的指针类型：
+
+- 鼠标主键按下空白轨道，滑块中心立即对齐指针，按住可继续拖动。直接按下滑块则保留原抓点。
+- 手指或触控笔长按可见滑块，收到一次系统默认长按反馈后即可拖动。短按、提前滑动或长按空白轨道都不定位。
 
 ## 刷新距离
 

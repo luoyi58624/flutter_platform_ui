@@ -33,7 +33,7 @@ const _pages = {
   ),
   'scroll/bars': (
     '滚动条',
-    'Scrollbar ScrollbarBuilder ScrollbarTrackTap NoScrollbar ThemedScrollbar AndroidScrollbar IosScrollbar DesktopScrollbar',
+    'Scrollbar ScrollbarBuilder NoScrollbar ThemedScrollbar AndroidScrollbar IosScrollbar DesktopScrollbar',
   ),
   'event/engine': ('EventEngin API', 'EventEngin'),
   'event/config': (

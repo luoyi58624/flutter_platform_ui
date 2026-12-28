@@ -10,9 +10,9 @@ import 'skin.dart';
 
 /// 经典桌面滚动框。包住一个列表或双轴视口即可，内容可完整显示时自动让出轨道。
 ///
-/// 只装饰最近一层滚动位置。滑块、翻页和滚动活动仍由内核管理，不新建第二个视口。
+/// 只装饰最近一层滚动位置。滑块、轨道定位和滚动活动仍由内核管理，不新建第二个视口。
 /// [top]、[left] 可避开固定表头、行号等不参与滚动的区域。
-/// [fixedTracks] 指定常驻的轨道。内容未溢出时保留灰色箭头，不响应翻页和拖动。
+/// [fixedTracks] 指定常驻的轨道。内容未溢出时保留灰色箭头，不响应定位和拖动。
 /// 轨道元素的 [MetaData.metaData] 是当前滚动框，外部框选和拖放可以排除轨道。
 class const WinScrollFrame({
   super.key,
@@ -323,7 +323,7 @@ class _StepState extends State<_StepButton> {
   }
 }
 
-/// 只收窄可见表面。抓取、滚轮、翻页和反向拖动仍由原轨道的整个矩形处理。
+/// 只收窄可见表面。抓取、滚轮、定位和反向拖动仍由原轨道的整个矩形处理。
 /// 长度和行程分别取整，避免中点处缩短一个像素或拖到底时留下缺口。
 class _ThumbFace extends RoundedRectangleBorder {
   const _ThumbFace(this.vertical, this.ratio, this.cap, this.length);

@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/drag_pointer_lock.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -68,18 +69,13 @@ void main() {
     }
   });
 
-  testWidgets('触摸滑块不锁鼠标，鼠标按轨道跳转后设备移除也要结束拖动', (tester) async {
+  testWidgets('触屏长按滑块不锁鼠标，鼠标按轨道跳转后设备移除也要结束拖动', (tester) async {
     final controller = ScrollDriver();
     addTearDown(controller.dispose);
-    await mount(
-      tester,
-      Scroll.single(
-        controller: controller,
-        scrollbar: const .new(alwaysVisible: true, trackTap: .jump),
-        child: const SizedBox(height: 1000),
-      ),
-    );
+    await mount(tester, Scroll.single(controller: controller, scrollbar: visible, child: const SizedBox(height: 1000)));
     final touch = await tester.startGesture(tester.getTopRight(bars) + const Offset(-3, 10));
+    expect(controller.position.motion, ScrollMotion.idle);
+    await tester.pump(kLongPressTimeout);
     expect(controller.position.motion, ScrollMotion.thumb);
     expect(DragPointerLock.isActive, isFalse);
     await touch.up();
@@ -92,7 +88,104 @@ void main() {
     await tester.pump();
     expect(DragPointerLock.isActive, isFalse);
     expect(controller.position.motion, ScrollMotion.idle);
-  });
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('触控笔长按才抓取滑块，取消或禁用后不再启动，重新按下仍可拖动', (tester) async {
+    final controller = ScrollDriver();
+    addTearDown(controller.dispose);
+    Future<void> show(bool interactive) => mount(
+      tester,
+      Scroll.single(
+        controller: controller,
+        scrollbar: DesktopScrollbar(alwaysVisible: true, interactive: interactive),
+        child: const SizedBox(height: 1000),
+      ),
+    );
+    await show(true);
+    final thumb = tester.getTopRight(bars) + const Offset(-5, 12);
+    final canceled = await tester.startGesture(thumb, kind: .stylus);
+    expect(controller.position.motion, ScrollMotion.idle);
+    await canceled.cancel();
+    await tester.pump(kLongPressTimeout);
+    expect(controller.position.motion, ScrollMotion.idle);
+    final disabled = await tester.startGesture(thumb, kind: .stylus);
+    await show(false);
+    await show(true);
+    await tester.pump(kLongPressTimeout);
+    expect(controller.position.motion, ScrollMotion.idle);
+    await disabled.up();
+    final pen = await tester.startGesture(thumb, kind: .stylus);
+    await tester.pump(kLongPressTimeout);
+    expect(controller.position.motion, ScrollMotion.thumb);
+    expect(DragPointerLock.isActive, isFalse);
+    await pen.moveBy(const .new(0, 30));
+    expect(controller.offset, greaterThan(0));
+    await pen.cancel();
+    expect(controller.position.motion, ScrollMotion.idle);
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('触摸仅长按滑块启动拖动，系统反馈一次；同一滚动条外接鼠标立即定位', (tester) async {
+      final feedback = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate' || call.method == 'SystemSound.play') feedback.add(call.method);
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final controller = ScrollDriver();
+      addTearDown(controller.dispose);
+      await mount(
+        tester,
+        Scroll.single(
+          controller: controller,
+          scrollbar: platform == .iOS
+              ? const IosScrollbar(alwaysVisible: true)
+              : const AndroidScrollbar(alwaysVisible: true),
+          child: const SizedBox(height: 1000),
+        ),
+      );
+      final edge = tester.getTopRight(bars);
+      final thumb = edge + const Offset(-2, 12);
+      final track = edge + const Offset(-2, 100);
+      await tester.tapAt(track);
+      await tester.tapAt(thumb);
+      final blank = await tester.startGesture(track);
+      await tester.pump(kLongPressTimeout);
+      expect(controller.position.motion, ScrollMotion.idle);
+      await blank.up();
+      final early = await tester.startGesture(thumb);
+      await early.moveBy(const .new(0, 40));
+      await tester.pump(kLongPressTimeout);
+      await early.up();
+      expect(controller.offset, 0);
+      expect(feedback, isEmpty);
+
+      final finger = await tester.startGesture(thumb);
+      await tester.pump(kLongPressTimeout - const Duration(milliseconds: 1));
+      expect(controller.position.motion, ScrollMotion.idle);
+      expect(feedback, isEmpty);
+      await tester.pump(const .new(milliseconds: 1));
+      expect(controller.position.motion, ScrollMotion.thumb);
+      expect(controller.offset, 0);
+      expect(DragPointerLock.isActive, isFalse);
+      if (platform == .iOS) expect(painter(tester).thickness, 8);
+      await finger.moveBy(const .new(0, 50));
+      expect(controller.offset, greaterThan(0));
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(controller.position.motion, ScrollMotion.idle);
+      expect(feedback, [if (platform == .iOS) 'SystemSound.play', 'HapticFeedback.vibrate']);
+      feedback.clear();
+      controller.jumpTo(0);
+      await tester.pump();
+      final mouse = await tester.startGesture(track, kind: .mouse);
+      expect(controller.offset, closeTo(400, .01));
+      expect(DragPointerLock.isActive, isTrue);
+      await mouse.up();
+      expect(feedback, isEmpty);
+    }, variant: TargetPlatformVariant.only(platform));
+  }
 
   testWidgets('原地切换滑块形状和默认圆角不影响命中、位置和拖动', (tester) async {
     final controller = ScrollDriver();
@@ -213,23 +306,30 @@ void main() {
     await tester.pumpAndSettle();
   }, variant: TargetPlatformVariant.desktop());
 
-  testWidgets('桌面显式指定翻页时，轨道点击仍滚动八成视口', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
-    await mount(
-      tester,
-      Scroll.single(
-        controller: controller,
-        scrollbar: const DesktopScrollbar(alwaysVisible: true, trackTap: .page),
-        child: const SizedBox(height: 3000),
-      ),
-    );
-    final mouse = await tester.startGesture(tester.getRect(bars).centerRight - const Offset(5, 0), kind: .mouse);
-    expect(DragPointerLock.isActive, isFalse);
-    await mouse.up();
-    await tester.pumpAndSettle();
-    expect(controller.offset, closeTo(160, .01));
-  });
+  for (final bar in const <Scrollbar>[
+    visible,
+    ThemedScrollbar(alwaysVisible: true),
+    DesktopScrollbar(alwaysVisible: true),
+    IosScrollbar(alwaysVisible: true),
+    AndroidScrollbar(alwaysVisible: true),
+  ]) {
+    testWidgets('${bar.runtimeType} 鼠标按下轨道立即定位到滑块中心，保持按下可继续拖动', (tester) async {
+      final controller = ScrollDriver();
+      addTearDown(controller.dispose);
+      await mount(tester, Scroll.single(controller: controller, scrollbar: bar, child: const SizedBox(height: 3000)));
+      final center = tester.getRect(bars).centerRight - Offset(bar.crossAxisMargin + bar.thickness / 2, 0);
+      final drag = await tester.startGesture(center, kind: .mouse);
+      expect(controller.offset, closeTo(1400, .01), reason: '按下时已定位，不等抬起或动画');
+      expect(controller.position.motion, ScrollMotion.thumb);
+      expect(DragPointerLock.isActive, isTrue);
+      await drag.moveBy(const .new(0, 120));
+      expect(controller.offset, 2800);
+      await drag.up();
+      expect(DragPointerLock.isActive, isFalse);
+      await tester.pumpAndSettle();
+      expect(controller.offset, 2800);
+    });
+  }
 
   testWidgets('不注入 Provider 也按当前列表的平台安装滚动条', (tester) async {
     for (final platform in TargetPlatform.values) {
@@ -303,7 +403,7 @@ void main() {
           controller: controller,
           scrollDirection: .horizontal,
           reverse: reverse,
-          scrollbar: const .new(alwaysVisible: true, trackTap: .jump),
+          scrollbar: visible,
           children: const [SizedBox(width: 1200)],
         ),
         textDirection: .rtl,
@@ -383,7 +483,7 @@ void main() {
     expect(painter(tester).hitTestOnlyThumbInteractive(const .new(237, 10), .mouse), isTrue);
   });
 
-  testWidgets('可单独关闭默认滚动条；禁用交互和仅拖动模式不吞掉正文点击', (tester) async {
+  testWidgets('可单独关闭默认滚动条；禁用交互时滑块和轨道均不吞掉正文点击', (tester) async {
     var clicks = 0;
     Future<void> show(Scrollbar? bar) => mount(
       tester,
@@ -407,11 +507,11 @@ void main() {
     await tester.tapAt(thumb, kind: .mouse);
     await tester.pump();
     expect(clicks, 1);
-    await show(const .new(alwaysVisible: true, trackTap: .none));
     await tester.tapAt(thumb + const Offset(0, 100), kind: .mouse);
     await tester.pump();
     expect(clicks, 2);
-    await tester.tapAt(thumb, kind: .mouse);
+    await show(visible);
+    await tester.tapAt(thumb + const Offset(0, 100), kind: .mouse);
     await tester.pump();
     expect(clicks, 2);
   });

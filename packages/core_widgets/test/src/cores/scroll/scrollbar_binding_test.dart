@@ -70,7 +70,7 @@ void main() {
     expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
   });
 
-  testWidgets('独立根下的条带按下即独占，拖出条带及取消都不带动外层 Scroll', (tester) async {
+  testWidgets('独立根下长按滑块后拖出条带及取消都不带动外层 Scroll', (tester) async {
     final inner = ScrollDriver(), outer = ScrollDriver();
     addTearDown(inner.dispose);
     addTearDown(outer.dispose);
@@ -100,6 +100,7 @@ void main() {
     await tester.pump();
     final drag = await tester.startGesture(tester.getRect(bar).centerRight - const Offset(3, 0));
     expect(downs, 0);
+    await tester.pump(kLongPressTimeout);
     await drag.moveBy(const .new(-90, -40));
     expect(inner.offset, closeTo(200, .01));
     expect(outer.offset, 0);

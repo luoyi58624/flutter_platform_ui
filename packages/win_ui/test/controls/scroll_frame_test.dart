@@ -164,7 +164,7 @@ void main() {
     expect(value('少量'), findsOne);
   });
 
-  testWidgets('滚动框不创建多余的滚动位置，长按连发、换向、轨道翻页与取消', (t) async {
+  testWidgets('滚动框不创建多余的滚动位置，长按连发、换向、轨道直接定位与取消', (t) async {
     final controller = core.ScrollDriver();
     addTearDown(controller.dispose);
     Widget frame(bool reverse, {int count = 60}) => stage(
@@ -189,9 +189,12 @@ void main() {
     final stop = controller.offset;
     await t.pump(const Duration(milliseconds: 350));
     expect(controller.offset, stop);
-    await t.tapAt(down - const Offset(0, 22), kind: PointerDeviceKind.mouse);
+    final middle = (t.getCenter(step('上')) + down) / 2;
+    final track = await t.startGesture(middle, kind: .mouse);
+    expect(controller.offset, closeTo(controller.position.maxScrollExtent / 2, .01));
+    await track.up();
     await t.pumpAndSettle();
-    expect(controller.offset, greaterThan(stop + 100));
+    expect(controller.offset, closeTo(controller.position.maxScrollExtent / 2, .01));
     await t.pumpWidget(frame(true));
     await t.pumpAndSettle();
     final current = controller.offset;

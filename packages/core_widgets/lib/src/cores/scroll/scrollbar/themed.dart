@@ -7,7 +7,6 @@ class ThemedScrollbar extends Scrollbar {
   const ThemedScrollbar({
     super.alwaysVisible,
     super.interactive,
-    super.trackTap,
     super.thumbColor,
     super.hoverColor,
     super.dragColor,
