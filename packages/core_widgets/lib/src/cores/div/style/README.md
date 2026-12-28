@@ -35,7 +35,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 - [DivState](../../../styles/style/variants.dart) 的位表示条件，[FieldMask](engin/bit_mask.dart) 的两段 30 位按 `TransitionField` 下标表示属性。不要把两套下标混用。`StyleSpec.of` 通过 `Expando` 按声明身份复用字段表，`declaredMask` 在首次读取时生成；不要原地修改声明和嵌套集合。
 - `StyleVariants._scan` 按层展开变体。先应用基础声明，再应用路径上所有条件都满足的分支，即 `(stateBits & conditions) == conditions`。同一字段后写覆盖先写，深层晚于浅层。同层先看父分支顺序，再看 `_priority`。
 - **同级从低到高**：`xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`。例如同时命中时，二级的 `onSelected.onDark` 可以盖掉一级的 `onDisabled`。禁用会抑制悬停和按压。只有声明树引用了明暗或[断点](breakpoint.dart)才订阅对应环境，嵌套引用也算；多个断点可以一起命中。
-- **不能按普通字段覆盖的声明**：`transition` 和 `animation` 各取最后一个不为 null 的列表，`[]` 表示清除。一个字段被多个过渡覆盖时取最后一个。`vars` 按键合并。`onSelection`、`starting` 各有独立处理。`validateConfiguration` 禁止在变体、断点、选区、入场或关键帧中配置 `options` 和 `textOptions`，包括未激活的嵌套层。
+- **不能按普通字段覆盖的声明**：`transition` 和 `animation` 各取最后一个不为 null 的列表，`[]` 表示清除。一个字段被多个过渡覆盖时取最后一个。`vars` 按键合并。`onSelection`、`starting` 各有独立处理。`StyleVariants` 扫描路径时同时校验变体、断点、选区、入场和关键帧中不能配置 `options` 和 `textOptions`，包括未激活的嵌套层。
 
 ## 什么可以继承，什么只在本层生效？
 

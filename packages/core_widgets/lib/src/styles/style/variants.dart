@@ -104,32 +104,37 @@ final class StyleVariants {
   static bool hasFocusableVariantOf(Style? style) =>
       (variantStatesMaskOf(style) & ((1 << DivState.focused.index) | (1 << DivState.focusVisible.index))) != 0;
 
-  // 作为变体时仍先检查本层选项。子树的校验规则与本层身份无关，可共享结果。
-  static final _validated = Expando<bool>('styleConfiguration');
-
-  /// 校验高级配置只出现在基础声明，所有变体分支在使用前统一检查。
-  static void validateConfiguration(Style style, {bool variant = false}) {
-    if (variant && style.options != null) {
+  /// 同一声明可以先作为根使用，再作为变体出现；根的扫描结果不能豁免当前层。
+  static void _checkVariantOptions(Style style) {
+    if (style.options != null) {
       throw ArgumentError('Style.options 只能配置在基础样式，不能用于状态、断点、选区、starting 或关键帧变体。');
     }
-    if (variant && style.textOptions != null) {
+    if (style.textOptions != null) {
       throw ArgumentError('Style.textOptions 只能配置在基础样式，不能用于状态、断点、选区、starting 或关键帧变体。');
     }
-    if (isPlain(style) || _validated[style] == true) return;
+  }
+
+  /// 不参与状态匹配的分支只校验，不为它们额外建立路径表。
+  static void validateVariant(Style style) {
+    _checkVariantOptions(style);
+    if (isPlain(style) || _scans[style] != null) return;
     for (final (read, _) in _priority) {
       final nested = read(style);
-      if (nested != null) validateConfiguration(nested, variant: true);
+      if (nested != null) validateVariant(nested);
     }
+    _checkAuxiliaryBranches(style);
+  }
+
+  static void _checkAuxiliaryBranches(Style style) {
     final selection = style.onSelection;
-    if (selection != null) validateConfiguration(selection, variant: true);
+    if (selection != null) validateVariant(selection);
     final starting = style.starting;
-    if (starting != null) validateConfiguration(starting, variant: true);
+    if (starting != null) validateVariant(starting);
     for (final animation in style.animation ?? const <Animation>[]) {
       for (final frame in animation.keyframes.values) {
-        validateConfiguration(frame, variant: true);
+        validateVariant(frame);
       }
     }
-    _validated[style] = true;
   }
 
   static final Expando<StyleVariants> _scans = Expando<StyleVariants>('elStyleVariants');
@@ -144,7 +149,6 @@ final class StyleVariants {
     if (isPlain(style)) return _empty;
     final cached = _scans[style];
     if (cached != null) return cached;
-    validateConfiguration(style);
     final result = StyleVariants._()
       .._selection = style.onSelection != null
       .._transitions = style.transition != null
@@ -153,6 +157,10 @@ final class StyleVariants {
     for (var index = -1; index < result._variants.length; index++) {
       final (current, conditions, depth) = index < 0 ? (style, 0, 0) : result._variants[index];
       if (depth >= 8) throw ArgumentError('Style 嵌套变体不能超过八层（包括基础声明）。');
+      // 未命中的分支也在本次扫描中校验。全部成功后才能发布路径表。
+      if (index >= 0) _checkVariantOptions(current);
+      if (isPlain(current)) continue;
+      _checkAuxiliaryBranches(current);
       for (final (read, state) in _priority) {
         final variant = read(current);
         if (variant == null) continue;

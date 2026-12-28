@@ -94,7 +94,7 @@ class _KeyframeClock {
     for (final percent in percents) {
       assert(percent >= 0 && percent <= 100, 'keyframe offset 百分比必须在 0..100：$percent');
       final frame = keyframes[percent]!;
-      StyleVariants.validateConfiguration(frame, variant: true);
+      StyleVariants.validateVariant(frame);
       for (final (field, value) in StyleSpec.of(frame).declarations) {
         (tracks[field] ??= <_TrackStop>[]).add((percent / 100, value));
       }

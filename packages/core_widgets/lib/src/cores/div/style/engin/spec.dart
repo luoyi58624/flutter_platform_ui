@@ -3,9 +3,8 @@ part of 'engin.dart';
 /// 单层声明的稀疏字段表与位图，挂载和后续级联共用。
 @internal
 final class StyleSpec {
-  /// 校验整棵声明，未激活的非法分支也必须在第一次解析时报错。
+  /// 只提取当前层的字段，变体树由 [StyleVariants] 在扫描路径时统一校验。
   StyleSpec(this._style) {
-    StyleVariants.validateConfiguration(_style);
     assert(++BenchmarkProbe.declarationListCount > 0);
     _read(_style, (field, value) => declarations.add((field, value)));
   }
