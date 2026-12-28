@@ -10,7 +10,7 @@ const tile = Div(style: .new(width: 100, height: 100));
 
 1. [DivElement.mount](element.dart) 先连接最近的父 Div。直接嵌套时复用传入的 parent，否则沿 Element 树查一次。`super.mount` 调用 `Div.createRenderObject`，由这个节点执行 `createBox`。
 2. [style.dart](style.dart) 收集有效声明和状态位。普通声明不订阅明暗或断点。`_evaluate` 把父级**当前帧**和本级输入交给 [StyleEngin.evaluate](../style/engin/engin.dart)。普通更新复用父级引用，不重新查找。
-3. 没有父级覆盖、局部选项或变量的固定宽高、底色，在 [StyleSpec._readDefaults](../style/engin/spec.dart) 第一次直接构造结果。再用同一份声明可复用结果。与是否用 `const` 无关的是**功能正确性**；身份缓存只影响工作量。
+3. 默认继承下，只有固定宽高、底色的声明在 [StyleSpec._readDefaults](../style/engin/spec.dart) 直接构造结果。无论共享 `const Style` 还是逐行新建声明，都不建字段表，也不按声明保存结果。
 4. 没有入场或关键帧就把目标原样交给 [`_DivBox`](box.dart)。它是唯一的 `RenderDiv` 子类实例，不是外面再包一层。首帧不走旧帧差异比较。`mount` 返回后才按需要接入事件、焦点与内容，普通空盒到此结束。
 5. [performLayout](../render/render.dart) 在实际约束下确定尺寸。把父约束改成最大 80，目标宽度仍是 100，盒子可以只有 80。`auto` 也只在布局中得到使用值。
 

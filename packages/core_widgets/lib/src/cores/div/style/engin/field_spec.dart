@@ -131,7 +131,7 @@ abstract final class FieldLerp {
 /// 字段本身就是规则的入口。读写、插值使用穷尽匹配，继承与刷新属性随枚举值声明。
 /// 直接访问声明和结果，不在首挂创建三组映射、索引表和每个字段的读写闭包。
 extension FieldSpecs on TransitionField {
-  /// 局部盒是字段表的最后一组，重用静态盒时可在这一组开头停止写入。
+  /// 局部盒是字段表的最后一组，供差异比较和刷新标记分组。
   bool get isBoxField => index >= TransitionField.width.index;
 
   /// 比较当前帧、动画取端点和继承传播都读取同一处结果。

@@ -212,10 +212,6 @@ final class StyleEngin {
         ResolvedStyleBuilder.inheritsDefaults(parent);
     if (style == null && defaults) return .initial;
 
-    final spec = style == null ? null : StyleSpec.of(style);
-    final cached = defaults ? spec?._defaults : null;
-    if (cached != null) return cached;
-
     final plain = style == null || StyleVariants.isPlain(style);
     final selection = plain ? null : StyleVariants.selectionOf(style, state);
     final local = ResolvedStyle.localValues(
@@ -225,30 +221,19 @@ final class StyleEngin {
       selectionColor: selection?.color,
       selectionBackgroundColor: selection?.bgColor,
     );
-    final cacheable = plain && style != null && style.vars == null;
-    final box = spec?._staticBox;
-    final direct = defaults && cacheable && local == null;
-    if (direct && spec!._declarations?.isEmpty == true) return spec._defaults = .initial;
-    if (direct && spec!._declarations == null && box == null) {
-      // 没有父值、变量或局部选项需要合并，静态输入可直接产出快照。
-      final value = spec._readDefaults();
-      spec._staticBox = value.box;
-      return spec._defaults = value;
+    if (defaults && plain && style != null && style.vars == null && local == null) {
+      // 直接读取静态声明，不必为单次求值登记 StyleSpec。
+      return StyleSpec._readDefaults(style);
     }
-    final builder = ResolvedStyleBuilder.fromParent(parent, local: local, localBox: box);
-    spec?._apply(builder, skipBox: box != null);
+    final builder = ResolvedStyleBuilder.fromParent(parent, local: local);
+    if (style != null) StyleSpec.of(style)._apply(builder);
     if (!plain) {
       for (final variant in StyleVariants.activeVariantsOf(style, state)) {
         StyleSpec.of(variant)._apply(builder);
       }
     }
     if (previousVars != null) builder.stabilizeVars(previousVars);
-    final value = builder.build();
-    if (cacheable) {
-      spec!._staticBox ??= value.box;
-      if (defaults) spec._defaults = value;
-    }
-    return value;
+    return builder.build();
   }
 
   _Inputs _current = (style: null, parent: null, states: 0);

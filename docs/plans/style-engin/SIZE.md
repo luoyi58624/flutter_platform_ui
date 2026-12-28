@@ -84,7 +84,7 @@
 
 `a4139e25` 改成在第一次需要字段表时才分配。`engin.dart` 决定何时可以直接写入（+7 / +7），`spec.dart` 让两条路径共用一次字段定义（+16 / +12），`benchmark_probe.dart` 增加断言计数（+4 / +2）。计入接线前：103 个手写文件、19,107 行、14,221 辅助行。没有增加类，也没有把运行时工作藏进测试代码。
 
-- [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 现在持有持续更新的输入和结果，直接实现 `evaluate`。删掉 `StyleSpec.resolve`，没有给普通 Div 增加实例。[StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 只管稀疏声明、位图和复用：每份已编译声明增加一个可空盒子引用，不复制父快照。
+- [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 现在持有持续更新的输入和结果，直接实现 `evaluate`。删掉 `StyleSpec.resolve`，没有给普通 Div 增加实例。[StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 复用稀疏声明和位图，不再持有整份结果或本地盒引用。
 - 删除 `FieldSpec` 类、运行时元数据表和每字段的读写闭包。现有 `TransitionField` 自带继承和刷新标记，[字段读写](../../../packages/core_widgets/lib/src/cores/div/style/engin/field_spec.dart)用穷尽匹配。没有用生成代码补回被删掉的表。
 - [绑定](../../../packages/core_widgets/lib/src/cores/div/element/style.dart)沿用包内扩展，普通调用方不再看见组件的配置、时钟、父级和环境位入口。输入与时间线是两个库内私有扩展，不产生节点对象。测试扩展也算入行数。该绑定现已移入 DivElement。`aec8fbfc` 单次提交主文件少 807 行，所有 Dart 实现合计只少 33 行。
 

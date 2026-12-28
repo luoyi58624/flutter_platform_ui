@@ -11,7 +11,7 @@ import 'inherited_vars.dart';
 /// 合并样式声明或动画采样值。继承字段默认借用父级，局部字段从空值开始。
 class ResolvedStyleBuilder {
   /// 和 [ResolvedStyleBuilder.fromParent] 的继承入口保持一致。
-  /// 只接受四组默认引用，不把“等值但属于其他树”的对象写进声明缓存。
+  /// 只接受默认引用，避免直接求值时丢掉等值但独立的继承对象。
   static bool inheritsDefaults(ResolvedStyle? parent) =>
       parent == null ||
       (identical(parent.textStyle, ResolvedStyle.initialTextStyle) &&
@@ -19,12 +19,12 @@ class ResolvedStyleBuilder {
           identical(parent.inheritedBox, InheritedBox.initial) &&
           identical(parent.vars, InheritedVars.empty));
 
-  /// [localBox] 只来自当前节点自己的静态声明，不从父快照复制。
-  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local, ResolvedBox? localBox})
+  /// 只继承父级的文字、对齐、继承盒和变量，本地盒从初值开始。
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local})
     : _textStyle = parent?.textStyle ?? ResolvedStyle.initialTextStyle,
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
-      _baseBox = localBox ?? ResolvedBox.initial,
+      _baseBox = ResolvedBox.initial,
       _vars = parent == null ? .empty : .of(parent.vars);
 
   /// 创建空白根。
