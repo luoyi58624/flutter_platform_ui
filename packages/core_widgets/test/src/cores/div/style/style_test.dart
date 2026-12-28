@@ -1834,6 +1834,15 @@ void main() {
             .textOverflow => (false, true, true),
           };
           expect((field.isInherited, field.affectsLayout, field.affectsPaint), expected, reason: field.name);
+          // 每次仅写一个属性，防止其他非空字段遮蔽缺失的结构标志。
+          if (field.isBoxField) {
+            final builder = ResolvedStyleBuilder.empty();
+            field.write(builder, entry.$2);
+            final box = builder.build().box;
+            final sizing = expected.$2 && field != .width && field != .height && field != .alignment;
+            final effects = expected.$3 && field != .bgColor && field != .transformOrigin;
+            expect((box.hasSizingModifiers, box.hasEffects), (sizing, effects), reason: field.name);
+          }
           final variant = Style(onHover: style);
           final active = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640, hovered: true);
           final idle = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640);

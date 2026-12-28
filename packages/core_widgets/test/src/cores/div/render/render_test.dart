@@ -2760,51 +2760,65 @@ void main() {
   });
 
   group('绘制形状分类', () {
+    setUp(BenchmarkProbe.reset);
+    tearDown(BenchmarkProbe.reset);
+
+    testWidgets('纯色、空盒与文字共享同一个几何规则，首绘和重绘均不扫描效果组', (tester) async {
+      await tester.pumpWidget(
+        _viewport(
+          const Column(
+            children: [
+              Div(style: .new(width: 48, height: 8)),
+              Div(style: .new(width: 48, height: 8, bgColor: .new(0xff123456))),
+              Div(child: 'Ag'),
+            ],
+          ),
+        ),
+      );
+      for (final box in tester.renderObjectList<RenderDiv>(find.byType(Div))) {
+        box.markNeedsPaint();
+      }
+      await tester.pump();
+      expect(BenchmarkProbe.paintClassifyCount, 0);
+      expect(BenchmarkProbe.paintControllerInstantiateCount, 0);
+    });
+
     testWidgets('稳态重绘：box identity 不变 → 分类零重算', (tester) async {
       await tester.pumpWidget(
         _viewport(
           const Div(
-            style: Style(width: 100, height: 60, bgColor: Color(0xFF2196F3), borderRadius: .all(Radius.circular(8))),
+            style: .new(width: 100, height: 60, bgColor: .new(0xFF2196F3), borderRadius: .all(.circular(8))),
           ),
         ),
       );
       final render = tester.renderObject<RenderDiv>(find.byType(Div));
-      final afterFirstPaint = ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0);
-      expect(afterFirstPaint, greaterThanOrEqualTo(1));
+      final afterFirstPaint = BenchmarkProbe.paintClassifyCount;
+      expect(afterFirstPaint, 1);
 
       render.markNeedsPaint();
       await tester.pump();
       render.markNeedsPaint();
       await tester.pump();
-      expect(
-        ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0),
-        afterFirstPaint,
-        reason: '纯重绘（box identity 不变）不得重扫字段分类',
-      );
+      expect(BenchmarkProbe.paintClassifyCount, afterFirstPaint, reason: '纯重绘（box identity 不变）不得重扫字段分类');
     });
 
     testWidgets('值真变：bgColor 翻转 → 分类恰好 +1，rrect 颜色更新', (tester) async {
       Widget build(Color color) => _viewport(
         Div(
-          style: Style(width: 100, height: 60, bgColor: color, borderRadius: const .all(Radius.circular(8))),
+          style: .new(width: 100, height: 60, bgColor: color, borderRadius: const .all(.circular(8))),
         ),
       );
 
-      await tester.pumpWidget(build(const Color(0xFF2196F3)));
-      final render = tester.renderObject<RenderDiv>(find.byType(Div));
-      final before = ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0);
+      await tester.pumpWidget(build(const .new(0xFF2196F3)));
+      final before = BenchmarkProbe.paintClassifyCount;
 
-      await tester.pumpWidget(build(const Color(0xFFFF5722)));
-      expect(
-        ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0),
-        before + 1,
-        reason: 'box 换新 identity → 重分类一次（且只一次）',
-      );
+      await tester.pumpWidget(build(const .new(0xFFFF5722)));
+      expect(BenchmarkProbe.paintClassifyCount, before + 1, reason: 'box 换新 identity → 重分类一次（且只一次）');
       expect(
         find.byType(Div),
         paints..rrect(
-          rrect: RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 60), const Radius.circular(8)),
-          color: const Color(0xFFFF5722),
+          rrect: .fromRectAndRadius(const .fromLTWH(0, 0, 100, 60), const .circular(8)),
+          color: const .new(0xFFFF5722),
         ),
       );
     });
@@ -2812,23 +2826,22 @@ void main() {
     testWidgets('形态迁移：L2R → +border 慢路径 → 撤 border 回 L2R，分类逐次更新', (tester) async {
       Widget build({required bool withBorder}) => _viewport(
         Div(
-          style: Style(
+          style: .new(
             width: 100,
             height: 60,
-            bgColor: const Color(0xFF2196F3),
-            borderRadius: const .all(Radius.circular(8)),
-            border: withBorder ? .all(borderColor: const Color(0xFF000000), borderWidth: 2) : null,
+            bgColor: const .new(0xFF2196F3),
+            borderRadius: const .all(.circular(8)),
+            border: withBorder ? .all(borderColor: const .new(0xFF000000), borderWidth: 2) : null,
           ),
         ),
       );
 
       await tester.pumpWidget(build(withBorder: false));
-      final render = tester.renderObject<RenderDiv>(find.byType(Div));
-      final base = ((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0);
+      final base = BenchmarkProbe.paintClassifyCount;
 
       // 加 border → 慢路径：bg rrect + border rrect 两笔都在。
       await tester.pumpWidget(build(withBorder: true));
-      expect(((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0), base + 1);
+      expect(BenchmarkProbe.paintClassifyCount, base + 1);
       expect(
         find.byType(Div),
         paints
@@ -2838,12 +2851,12 @@ void main() {
 
       // 撤 border → 回 L2R 快路径：几何与颜色正确。
       await tester.pumpWidget(build(withBorder: false));
-      expect(((render.paintControllerForTest?.paintShapeClassifyCountForTest) ?? 0), base + 2);
+      expect(BenchmarkProbe.paintClassifyCount, base + 2);
       expect(
         find.byType(Div),
         paints..rrect(
-          rrect: RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 60), const Radius.circular(8)),
-          color: const Color(0xFF2196F3),
+          rrect: .fromRectAndRadius(const .fromLTWH(0, 0, 100, 60), const .circular(8)),
+          color: const .new(0xFF2196F3),
         ),
       );
     });

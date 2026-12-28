@@ -116,10 +116,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 只为自绘载荷创建文本内核，Widget 子树始终交给 Element。
   static TextEngine? create(RenderDiv host, Object? payload) {
     if (payload == null) return null;
-    assert(() {
-      BenchmarkProbe.textLayerInstantiateCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.textLayerInstantiateCount > 0);
     final engine = TextEngine()..bindHost(host: host);
     try {
       // 首次安装普通字符串没有旧正文、占位或缓存需要作废。布局和语义由

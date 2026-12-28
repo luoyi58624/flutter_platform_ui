@@ -4,10 +4,7 @@ part of 'div.dart';
 class _PaintController {
   /// 创建。
   _PaintController(this._host) {
-    assert(() {
-      BenchmarkProbe.paintControllerInstantiateCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.paintControllerInstantiateCount > 0);
   }
 
   final RenderDiv _host;
@@ -101,16 +98,10 @@ class _PaintController {
 
   ResolvedBox? _paintOpBitsFor;
 
-  /// 测试观察：op 位分类真正重扫字段的次数（identity 缓存命中不计入）。
-  /// 仅 debug（assert 开）模式下有效。
-  int _paintShapeClassifyCount = 0;
-
-  /// 最终解析 box → 绘制 op 位。纯结构函数，宿主的空盒和纯色直通路径也用它
-  /// 判定「该不该为 paint 编排分配控制器」。
+  /// 按实际效果分类，例如空阴影列表和恒等滤镜都不需要图层。
   static int classifyPaintOps(ResolvedBox box) {
+    assert(++BenchmarkProbe.paintClassifyCount > 0);
     var bits = 0;
-    // bg：paint 期已是字面色（var 未定义解析为 null → 无 op，与旧
-    // `bg is Color` 门一致）。
     if (box.bgColor != null) bits |= _opBg;
     if (box.borderRadius != null) bits |= _opRadius;
     if (box.border != null) bits |= _opBorder;
@@ -156,10 +147,6 @@ class _PaintController {
       }
       // 虚线几何缓存随边框形态走：同样只在 box 换代时判定，稳态绘制不付成本。
       _borderDash = _usesDashedUniformBorder(box.border) ? (_borderDash ?? DashPathCache()) : null;
-      assert(() {
-        _paintShapeClassifyCount++;
-        return true;
-      }());
     }
 
     // 有资源的盒子必须先执行上面的清理，再走矩形/无装饰通道。

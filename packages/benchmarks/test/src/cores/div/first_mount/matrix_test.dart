@@ -42,6 +42,7 @@ void main() {
       'text': BenchmarkProbe.textLayerInstantiateCount,
       'textInputs': BenchmarkProbe.textInputCount,
       'paint': BenchmarkProbe.paintControllerInstantiateCount,
+      'classify': BenchmarkProbe.paintClassifyCount,
       'events': BenchmarkProbe.eventDispatcherInstantiateCount,
     };
     stdout.writeln('MOUNT_COUNTS ${jsonEncode(data)}');
@@ -143,6 +144,7 @@ void main() {
         expect(BenchmarkProbe.textInputCount, useDiv && text ? n : 0, reason: '静态首绘不重复组装文字输入');
         expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
         expect(BenchmarkProbe.paintControllerInstantiateCount, 0, reason: name);
+        expect(BenchmarkProbe.paintClassifyCount, 0, reason: name);
         expect(BenchmarkProbe.stateSourceInstantiateCount, 0);
         expect(BenchmarkProbe.focusStateInstantiateCount, 0);
         expect(BenchmarkProbe.varSources, 0);

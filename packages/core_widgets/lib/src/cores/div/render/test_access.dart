@@ -3,13 +3,8 @@ part of 'div.dart';
 /// 仅供渲染测试显式导入。不要通过模块入口导出测试探针或可变的绘制控制器。
 @visibleForTesting
 extension RenderDivTestAccess on RenderDiv {
-  /// 仅读取当前缓存的标识和计数，不触发控制器创建。
-  ({
-    Object? bgImagePainter,
-    DecorationImage? bgImagePainterFor,
-    Object? borderDashCacheForTest,
-    int paintShapeClassifyCountForTest,
-  })?
+  /// 仅读取当前缓存的标识，不触发控制器创建。
+  ({Object? bgImagePainter, DecorationImage? bgImagePainterFor, Object? borderDashCacheForTest})?
   get paintControllerForTest {
     final controller = _paintControllerOrNull;
     if (controller == null) return null;
@@ -17,7 +12,6 @@ extension RenderDivTestAccess on RenderDiv {
       bgImagePainter: controller._bgImagePainter,
       bgImagePainterFor: controller._bgImagePainterFor,
       borderDashCacheForTest: controller._borderDash,
-      paintShapeClassifyCountForTest: controller._paintShapeClassifyCount,
     );
   }
 

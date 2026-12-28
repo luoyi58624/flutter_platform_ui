@@ -58,10 +58,7 @@ class _TextEnvironmentElement extends Element {
     assert(_children.contains(child));
     var forgotten = _forgottenChildren;
     if (forgotten == null) {
-      assert(() {
-        BenchmarkProbe.forgottenChildrenAllocCount++;
-        return true;
-      }());
+      assert(++BenchmarkProbe.forgottenChildrenAllocCount > 0);
       forgotten = _forgottenChildren = <Element>{};
     }
     forgotten.add(child);

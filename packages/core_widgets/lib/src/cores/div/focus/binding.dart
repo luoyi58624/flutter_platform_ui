@@ -78,10 +78,7 @@ final class _DivFocus implements EventFocusTarget {
   _DivFocus(this.element, FocusNode? external)
     : node = external ?? FocusNode(debugLabel: 'Div'),
       ownsNode = external == null {
-    assert(() {
-      BenchmarkProbe.focusStateInstantiateCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.focusStateInstantiateCount > 0);
     node.addListener(_handleFocusChange);
     _attachment = node.attach(element);
   }

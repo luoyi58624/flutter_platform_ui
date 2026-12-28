@@ -1,9 +1,9 @@
 part of 'resolved.dart';
 
-/// 非继承字段组（27 个字段）：盒模型 + 装饰 + 约束几何 + transform + 视觉补全。
+/// 不向后代继承的盒模型、几何约束与装饰。
 @ElModelGenerator(generateEquality: true)
 @immutable
-class ResolvedBox with _$ResolvedBox {
+final class ResolvedBox with _$ResolvedBox {
   /// 创建实例。
   const ResolvedBox({
     this.width,
@@ -32,7 +32,32 @@ class ResolvedBox with _$ResolvedBox {
     this.aspectRatio,
     this.filter,
     this.backdropFilter,
-  });
+  }) : _hasSizingModifiers =
+           margin != null ||
+           padding != null ||
+           widthFactor != null ||
+           heightFactor != null ||
+           aspectRatio != null ||
+           minWidth != null ||
+           maxWidth != null ||
+           minHeight != null ||
+           maxHeight != null,
+       _hasEffects =
+           border != null ||
+           borderRadius != null ||
+           boxShadow != null ||
+           gradient != null ||
+           backgroundImage != null ||
+           outline != null ||
+           clipBehavior != null ||
+           clipPath != null ||
+           transform != null ||
+           opacity != null ||
+           filter != null ||
+           backdropFilter != null;
+
+  // 只记录字段组是否存在，既不解释尺寸，也不选择画法。共享快照只检查一次。
+  final bool _hasSizingModifiers, _hasEffects;
 
   /// 全 null 初值。
   static const ResolvedBox initial = ResolvedBox();
@@ -122,4 +147,11 @@ class ResolvedBox with _$ResolvedBox {
   /// paint 阶段默认按节点视觉边界裁剪滤镜区域；该裁剪独立于 [clipBehavior]，
   /// 不会裁掉 shadow / border / outline。lerp 同 [filter]。
   final Filter? backdropFilter;
+}
+
+/// 内部读取结构信息。自动尺寸、有效透明度及资源释放仍由使用快照的渲染层决定。
+@internal
+extension ResolvedBoxFields on ResolvedBox {
+  bool get hasSizingModifiers => _hasSizingModifiers;
+  bool get hasEffects => _hasEffects;
 }

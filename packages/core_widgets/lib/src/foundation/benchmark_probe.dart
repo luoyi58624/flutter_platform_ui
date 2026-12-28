@@ -84,9 +84,12 @@ class BenchmarkProbe {
 
   /// 每节点 `PaintController` 实例化累计。
   ///
-  /// 无装饰与纯色矩形通过 `_directPaintFor` 直接绘制；
+  /// 无装饰与纯色矩形直接绘制；
   /// 无盒装饰的裸行稳态该值应恒为 0。
   static int paintControllerInstantiateCount = 0;
+
+  /// 扫描完整装饰字段组的次数。首挂无装饰与纯色盒无需逐节点分类。
+  static int paintClassifyCount = 0;
 
   /// 视图焦点对象的实际分配次数；没有焦点来源的节点不分配。
   static int focusStateInstantiateCount = 0;
@@ -175,6 +178,7 @@ class BenchmarkProbe {
     plainSourceSpanCount = 0;
     intrinsicsCacheInstantiateCount = 0;
     paintControllerInstantiateCount = 0;
+    paintClassifyCount = 0;
     focusStateInstantiateCount = 0;
     focusHighlightListenerAddCount = 0;
     focusHighlightListenerRemoveCount = 0;
@@ -220,6 +224,7 @@ class BenchmarkProbe {
       'plainSourceSpanCount': plainSourceSpanCount,
       'intrinsicsCacheInstantiateCount': intrinsicsCacheInstantiateCount,
       'paintControllerInstantiateCount': paintControllerInstantiateCount,
+      'paintClassifyCount': paintClassifyCount,
       'focusStateInstantiateCount': focusStateInstantiateCount,
       'focusHighlightListenerAddCount': focusHighlightListenerAddCount,
       'focusHighlightListenerRemoveCount': focusHighlightListenerRemoveCount,

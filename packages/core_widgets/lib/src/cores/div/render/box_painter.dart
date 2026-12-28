@@ -515,16 +515,10 @@ final class DashPathCache {
   Path resolve(Object shape, double on, double off) {
     final cached = _path;
     if (cached != null && on == _on && off == _off && shape == _shape) {
-      assert(() {
-        BenchmarkProbe.dashGeometryCacheHitCount++;
-        return true;
-      }());
+      assert(++BenchmarkProbe.dashGeometryCacheHitCount > 0);
       return cached;
     }
-    assert(() {
-      BenchmarkProbe.dashGeometryBuildCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.dashGeometryBuildCount > 0);
     _shape = shape;
     _on = on;
     _off = off;

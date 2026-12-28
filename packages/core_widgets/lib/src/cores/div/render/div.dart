@@ -421,15 +421,7 @@ class RenderDiv extends RenderBox
     final box = _committedResolved.box;
     final w = box.width, h = box.height;
     final content = _content;
-    if (box.margin != null ||
-        box.padding != null ||
-        box.widthFactor != null ||
-        box.heightFactor != null ||
-        box.aspectRatio != null ||
-        box.minWidth != null ||
-        box.maxWidth != null ||
-        box.minHeight != null ||
-        box.maxHeight != null ||
+    if (box.hasSizingModifiers ||
         (content != null && (w != null || h != null)) ||
         (w != null && (w.kind != .pixels || !w.pxPart.isFinite)) ||
         (h != null && (h.kind != .pixels || !h.pxPart.isFinite))) {
@@ -609,9 +601,6 @@ class RenderDiv extends RenderBox
     return layer;
   }
 
-  /// 只有空盒或一个矩形底色，不需要持有图片、图层或路径资源。
-  ResolvedBox? _directPaintFor;
-
   /// 首次绘制和复杂形态退回简单形态都从这里画底色，再画内容。
   void _paintDirect(PaintingContext context, Offset offset, Color? background) {
     if (background != null) {
@@ -699,15 +688,13 @@ class RenderDiv extends RenderBox
       pc.paint(context, offset);
       return;
     }
-    final box = committedResolvedStyle.box;
-    if (!identical(box, _directPaintFor)) {
+    final box = _committedResolved.box;
+    if (box.hasEffects) {
       final bits = _PaintController.classifyPaintOps(box);
       if (bits != 0 && bits != _PaintController._opBg) {
-        _directPaintFor = null;
         _paintController.paint(context, offset, initialOps: bits);
         return;
       }
-      _directPaintFor = box;
     }
     _paintDirect(context, offset, box.bgColor);
   }
@@ -950,7 +937,6 @@ class RenderDiv extends RenderBox
     _content = null;
     _paintControllerOrNull?.dispose();
     _paintControllerOrNull = null;
-    _directPaintFor = null;
     _semantics = null;
     _committedResolved = .initial;
     super.dispose();
