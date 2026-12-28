@@ -3,6 +3,9 @@ part of 'div.dart';
 /// 同一份差异只比较一次。调用方负责继承和通知读者，这里只处理本地视觉变化。
 @internal
 extension RenderDivBinding on RenderDiv {
+  /// 组件与选区按需识别已安装模块，不向应用暴露可变的文字、图标内核。
+  DivContent? get content => _content;
+
   /// 自绘内容的新旧模块只能有一个存活。占位的子树由 Element 在调用前移除。
   void commitContent(Object? payload) {
     _checkAlive();

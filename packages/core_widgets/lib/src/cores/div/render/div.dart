@@ -102,8 +102,9 @@ class RenderDiv extends RenderBox
 
   DivContent? _content;
 
-  /// 当前按需内容模块；空盒与普通 Widget 子树不创建模块。
-  DivContent? get content => _content;
+  /// 自绘正文是否因溢出被裁切，不包括外部盒子的圆角、遮罩和子组件。
+  /// 可在布局后判断是否需要显示完整内容提示。
+  bool get isContentClipped => _content?.clipsHitBounds ?? false;
 
   /// 更新独立盒子的自绘内容。组件盒子的内容与插槽由 DivElement 统一更新。
   void updateContent(Object? payload) {
@@ -735,7 +736,7 @@ class RenderDiv extends RenderBox
 
   @override
   bool get clipsHitBounds {
-    if (_content?.clipsHitBounds ?? false) return true;
+    if (isContentClipped) return true;
     final box = _committedResolved.box;
     if (box.clipPath != null) return true;
     final clip = box.clipBehavior;

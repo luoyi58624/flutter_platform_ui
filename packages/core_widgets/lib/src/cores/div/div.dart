@@ -88,12 +88,15 @@ class Div extends RenderObjectWidget {
   static StyleContext? maybeOf(BuildContext context) =>
       StyleDependencyScope.maybeHostOf(context) == null ? null : StyleContext(context);
 
+  /// 创建负责求值、输入和订阅的节点；应用从已挂载的子树用 `Div.of(context).element` 访问。
   @override
   DivElement createElement() => DivElement(this);
 
+  /// 在节点中解析首帧，直接构造一个渲染盒，不在 attach 后补交声明。
   @override
   RenderDiv createRenderObject(BuildContext context) => (context as DivElement).createBox();
 
+  /// 在同一节点合并新的声明、环境和受控状态，再按需提交当前帧。
   @override
   void updateRenderObject(BuildContext context, RenderDiv renderObject) => (context as DivElement).syncWidget();
 }

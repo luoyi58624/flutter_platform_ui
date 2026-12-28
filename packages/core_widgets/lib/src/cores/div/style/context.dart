@@ -31,7 +31,6 @@ extension type StyleContext(BuildContext _context) {
   }
 
   /// 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。
-  ///
   T? getVar<T extends Object>(Object key) {
     final value = StyleDependencyScope.readVariable(_context, key);
     if (value == null) return null;

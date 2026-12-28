@@ -3,10 +3,16 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../../../../support/layout.dart';
-import 'div_test_api.dart' show TextEngine, TextPaintInput, defaultTextAccessibility;
+import 'div_test_api.dart' show RenderDivBinding, TextEngine, TextPaintInput, defaultTextAccessibility;
 
 /// 文本功能测试与性能基准共用相同的测量输入、媒体环境和宿主尺寸。
 abstract final class TextWork {
+  /// 跨包基准只需识别文字参与者，不转导渲染层的帧写入能力。
+  static TextEngine? engineOf(RenderDiv box) => switch (box.content) {
+    TextEngine engine => engine,
+    _ => null,
+  };
+
   /// 按宿主已提交的样式构造无额外缩放的排版输入。
   static TextPaintInput input(RenderDiv host) => (
     style: host.committedResolvedStyle,

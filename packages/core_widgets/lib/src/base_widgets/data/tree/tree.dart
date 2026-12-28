@@ -195,7 +195,7 @@ class _TreeViewState extends State<Tree> {
   void _syncPreview(Duration _) {
     if (!mounted || _preview == null) return;
     final label = _labelKey.currentContext?.findRenderObject();
-    if (label is RenderDiv && label.content?.clipsHitBounds == true) {
+    if (label is RenderDiv && label.isContentClipped) {
       final popup = _popupKey.currentState;
       if (popup == null || popup.isOpen) return;
       popup.open();

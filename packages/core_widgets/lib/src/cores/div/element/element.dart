@@ -48,10 +48,10 @@ part 'style.dart';
 part 'test_access.dart';
 part 'timeline.dart';
 
-/// 一个已挂载的 [Div]。从 Div.of(context).element 或自身 GlobalKey.currentContext 取得。
+/// 一个已挂载的 [Div]。从 `Div.of(context).element` 或自身 `GlobalKey.currentContext` 取得。
 ///
 /// 直接读取节点不登记构建依赖。需要随变量、正文或状态变化重建时，
-/// 在 build 中使用 Div.of(context) 的对应属性。不要跨卸载保存节点。
+/// 在 build 中使用 `Div.of(context)` 的对应属性。不要跨卸载保存节点。
 class DivElement extends RenderObjectElement {
   /// 由 [Div.createElement] 创建。应用通常直接访问树上的实例。
   DivElement(Div super.widget);
@@ -59,6 +59,7 @@ class DivElement extends RenderObjectElement {
   /// 从命中对象取得对应节点。手工 RenderDiv、非 Div 目标和已释放的盒子返回 null。
   static DivElement? from(Object? target) => target is _DivBox ? target._element : null;
 
+  /// 当前生效的视图声明，包含外部传入的 style、event 和受控状态。
   @override
   Div get widget => super.widget as Div;
 
@@ -166,7 +167,7 @@ class DivElement extends RenderObjectElement {
     if (_disposed) throw StateError('DivElement 已卸载。');
   }
 
-  // super.mount 在创建渲染对象时调用 createBox，返回时首帧已经可读。
+  /// 先在创建渲染对象时计算首帧，再按声明接入输入、焦点和子内容。
   @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);
@@ -184,6 +185,7 @@ class DivElement extends RenderObjectElement {
     _updateContent(_syncChildListenable(config.child));
   }
 
+  /// 复用节点和渲染盒，合并声明变化后同步子内容与焦点。
   @override
   void update(covariant Div newWidget) {
     _childNeedsUpdate = false;
@@ -192,12 +194,14 @@ class DivElement extends RenderObjectElement {
     _updateContent(_syncChildListenable(newWidget.child));
   }
 
+  /// 环境或内容来源变化时刷新，能原地更新的文本不会进入这里。
   @override
   void performRebuild() {
     super.performRebuild();
     if (_childNeedsUpdate) _updateContent(_syncChildListenable(widget.child));
   }
 
+  /// 环境依赖变化后重新确认焦点所属的作用域。
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -205,6 +209,7 @@ class DivElement extends RenderObjectElement {
     _syncAutofocus();
   }
 
+  /// 离树时断开逻辑继承、停表并撤下内容监听，可通过 GlobalKey 再挂载。
   @override
   void deactivate() {
     _deactivated = true;
@@ -217,6 +222,7 @@ class DivElement extends RenderObjectElement {
     super.deactivate();
   }
 
+  /// 重新进入树时读取新父级和环境，不重播入场动画。
   @override
   void activate() {
     _deactivated = false;
@@ -231,6 +237,7 @@ class DivElement extends RenderObjectElement {
     _syncAutofocus();
   }
 
+  /// 永久释放输入、时间线、焦点与订阅。外部提供的焦点和内容来源仍归调用方。
   @override
   void unmount() {
     _disposed = true;
@@ -272,6 +279,7 @@ class DivElement extends RenderObjectElement {
   /// Widget、矢量图标占位与文本环境互斥，共用同一个 Element 插槽。
   void _replaceChild(Widget? next) => _child = updateChild(_child, next, null);
 
+  /// 由 Flutter 插入普通子盒，或按行内占位的顺序插入子项。
   @override
   void insertRenderObjectChild(RenderObject child, Object? slot) {
     assert(renderObject.debugValidateChild(child));
@@ -287,6 +295,7 @@ class DivElement extends RenderObjectElement {
     renderObject.insert(child as RenderBox);
   }
 
+  /// 行内子项重排时移动已有的盒子，不重复挂载。
   @override
   void moveRenderObjectChild(RenderObject child, Object? oldSlot, Object? newSlot) {
     assert(newSlot is IndexedSlot<Element?>);
@@ -294,17 +303,20 @@ class DivElement extends RenderObjectElement {
     renderObject.move(child as RenderBox, after: after as RenderBox?);
   }
 
+  /// 移除框架管理的渲染子项。
   @override
   void removeRenderObjectChild(RenderObject child, Object? slot) {
     renderObject.remove(child as RenderBox);
   }
 
+  /// 访问当前内容所用的组件子树；空盒没有子节点。
   @override
   void visitChildren(ElementVisitor visitor) {
     final child = _child;
     if (child != null) visitor(child);
   }
 
+  /// 当 Flutter 将子树移交给新父级时清空本节点的插槽。
   @override
   void forgetChild(Element child) {
     assert(identical(child, _child));

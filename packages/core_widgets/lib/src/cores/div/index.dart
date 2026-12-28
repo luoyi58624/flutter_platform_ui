@@ -1,4 +1,7 @@
 /// Div 的视图、交互与渲染接口。
+///
+/// 读普通节点从 [DivElement 的首挂和更新](element/README.md) 开始。
+/// 单独使用：[样式求值](style/engin/README.md) · [输入](event/README.md) · [快照渲染](render/README.md)。
 library;
 
 // 视图、样式引擎与环境

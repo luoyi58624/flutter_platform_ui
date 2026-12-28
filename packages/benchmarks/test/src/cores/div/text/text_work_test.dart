@@ -81,11 +81,11 @@ void main() {
       expect(sel, isNotNull, reason: '拖选后必须有选区');
 
       // 计一帧：重绘时逐 rect 裁剪的次数 vs overlay 真 shape 次数。
-      final clipBefore = (((render.content as TextEngine?)?.debugSelectionClipRectOverlayCount) ?? 0);
+      final clipBefore = (TextWork.engineOf(render)?.debugSelectionClipRectOverlayCount ?? 0);
       BenchmarkProbe.reset();
       render.markNeedsPaint();
       await tester.pump();
-      final clips = (((render.content as TextEngine?)?.debugSelectionClipRectOverlayCount) ?? 0) - clipBefore;
+      final clips = (TextWork.engineOf(render)?.debugSelectionClipRectOverlayCount ?? 0) - clipBefore;
       final shapes = BenchmarkProbe.selectionOverlayLayoutCount;
 
       // ignore: avoid_print

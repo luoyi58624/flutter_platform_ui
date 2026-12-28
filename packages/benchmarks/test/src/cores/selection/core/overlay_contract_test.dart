@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/core.dart' show ElTestApp, TextEngine, selectionParticipantOf;
+import '../../../../support/core.dart' show ElTestApp, TextWork, selectionParticipantOf;
 
 /// 选中文字换色 overlay 的绘制契约（连续大文本选中性能，2026-08-01 用户报告）：
 ///
@@ -60,8 +60,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final textRender = tester.allRenderObjects.whereType<RenderDiv>().firstWhere((r) => r.content is TextEngine);
-      final painter = textRender.content as TextEngine;
+      final textRender = tester.allRenderObjects.whereType<RenderDiv>().firstWhere((r) => TextWork.engineOf(r) != null);
+      final painter = TextWork.engineOf(textRender)!;
 
       // 斜向拖选跨约 16 行（与性能 probe 同路径），逐 move 采样 partial 绘制增量。
       final gesture = await tester.startGesture(const Offset(30, 40), kind: PointerDeviceKind.mouse);
