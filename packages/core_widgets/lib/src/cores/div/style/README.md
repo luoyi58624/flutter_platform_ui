@@ -12,7 +12,7 @@ const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)))
 
 1. [Div.createRenderObject](../div.dart) → [bindElementHost](../render/binding.dart)：取声明和环境，登记逻辑父级。这里还不知道完整父链，不先算一遍。
 2. [RenderDiv.attach](../render/div.dart) → [`_attachStyle`](../render/binding.dart)：找到父级这一帧的结果。预装子树若比父级先挂上，等父级提交后才继续。
-3. [`_reresolve`](../render/timeline.dart) → [StyleEngin.evaluate](../../style/engin.dart)：以第一次遇到这份声明为例，[StyleSpec](../../style/spec.dart) 只记录 `width`、`height`、`bgColor` 三项。[`write`](../../style/field_spec.dart) 把前两项转换为尺寸，把最后一项写到 `box.bgColor`。再用同一个静态声明时可能直接得到缓存结果。
+3. [`_reresolve`](../render/timeline.dart) → [StyleEngin.evaluate](../../style/engin.dart)：第一次在默认继承下用这份声明，跟进 [`StyleSpec._read`](../../style/spec.dart)。它对 `width`、`height`、`bgColor` 各调用一次 [`write`](../../style/field_spec.dart)，把前两项转成尺寸，把最后一项写到 `box.bgColor`。这里不建字段表。再用同一份声明和默认输入，可以直接取得缓存结果。
 4. [`_commitResolved` → `performLayout`](../render/div.dart)：没有动画，直接提交目标。`_layoutSizedLeaf` 在父约束下得到 48 × 8。把父级换成更小的紧约束，布局尺寸会变，样式目标不必变。
 
 第二遍只改背景色。看 [`CascadeTick.diff`](cascade/tick.dart) 和 [`DamageRouter.route`](damage.dart)：`bgColor` 只要求重绘，改 `width` 则要求布局。可用[红色换蓝色、再改成 50% 宽](../../../../../test/src/cores/div/render/resolved_test.dart)验证。这个用例直接传入快照，从第 4 步开始，前 3 步都不走。
@@ -32,7 +32,7 @@ const sample = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)))
 
 ## 多条声明同时命中，哪条生效？
 
-- [DivState](../../../styles/style/variants.dart) 的位表示条件，[FieldMask](../../style/bit_mask.dart) 的两段 30 位按 `TransitionField` 下标表示属性。不要把两套下标混用。`StyleSpec.of` 通过 `Expando` 按声明身份缓存非空字段，按需算 `declaredMask`；不要原地修改声明和嵌套集合。
+- [DivState](../../../styles/style/variants.dart) 的位表示条件，[FieldMask](../../style/bit_mask.dart) 的两段 30 位按 `TransitionField` 下标表示属性。不要把两套下标混用。`StyleSpec.of` 通过 `Expando` 按声明身份取缓存，`declarations` 和 `declaredMask` 分别按需生成；不要原地修改声明和嵌套集合。
 - `StyleVariants._scan` 按层展开变体。先应用基础声明，再应用路径上所有条件都满足的分支，即 `(stateBits & conditions) == conditions`。同一字段后写覆盖先写，深层晚于浅层。同层先看父分支顺序，再看 `_priority`。
 - **同级从低到高**：`xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`。例如同时命中时，二级的 `onSelected.onDark` 可以盖掉一级的 `onDisabled`。禁用会抑制悬停和按压。只有声明树引用了明暗或[断点](../../style/breakpoint.dart)才订阅对应环境，嵌套引用也算；多个断点可以一起命中。
 - **不能按普通字段覆盖的声明**：`transition` 和 `animation` 各取最后一个不为 null 的列表，`[]` 表示清除。一个字段被多个过渡覆盖时取最后一个。`vars` 按键合并。`onSelection`、`starting` 各有独立处理。`validateConfiguration` 禁止在变体、断点、选区、入场或关键帧中配置 `options` 和 `textOptions`，包括未激活的嵌套层。

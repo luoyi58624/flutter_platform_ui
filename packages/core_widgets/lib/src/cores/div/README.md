@@ -646,17 +646,17 @@ flowchart TD
 
 ### 3.1 稀疏样式编译与身份缓存
 
-首次解析时，`StyleSpec` 按字段索引把非空声明保存为 `(TransitionField, Object)` 列表。级联、入场过渡和关键帧直接遍历这份列表，不必重新扫描整个字段表。继承剪枝或动画需要显式声明位图时才从列表推导一次。
+[StyleEngin.evaluate](../style/engin.dart) 决定要不要建表。[StyleSpec._read](../style/spec.dart) 只把非空属性交给写入方。默认继承下首次解析 `Style(width: 48, height: 8)`，两项直接写进结果，不预建列表。需要逐字段覆盖、入场过渡或关键帧时，`declarations` 才将非空项保存为 `(TransitionField, Object)` 列表。继承剪枝或动画需要显式声明位图时再从列表推导一次。
 
-编译结果通过 `Expando<StyleSpec>` 按声明对象身份缓存，使用同一个 `const Style` 的节点可以共享。默认继承输入下的纯静态声明，[还可以复用整份结果](../style/README.md#什么时候能复用整份结果)。没有变量、时序或状态的声明也不持有任何宿主。
+`Expando<StyleSpec>` 按声明对象身份缓存，使用同一个 `const Style` 的节点可以共享。默认继承输入下的纯静态声明，[还可以复用整份结果](../style/README.md#什么时候能复用整份结果)。缓存不持有宿主。
 
-**边界：** 首次遇到新身份样式仍要编译；值相等但身份不同的动态声明不会自动共享这份缓存。已解析字段组也不等同于稀疏声明本身，不能据此认定所有级联与差异比较都只扫描非空字段。
+**边界：** 首次遇到新身份样式仍要检查属性；值相等但身份不同的动态声明不会自动共享这份缓存。已解析字段组也不等同于稀疏声明本身，不能据此认定所有级联与差异比较都只扫描非空字段。
 
 ### 3.2 变体预扫描与状态门控
 
 `StyleVariants._scan()` 缓存嵌套变体、触发条件位图、过渡/动画声明存在性以及变体变量信息。状态变体按规则优先级和嵌套具体程度应用。
 
-`activeVariantsOf()` 在当前状态与变体状态位无交集时直接退出。`render/div.dart` 的状态更新路径也根据 `variantStatesMaskOf` 判断是否需要重新解析。
+`activeVariantsOf()` 在当前状态与变体状态位无交集时直接退出。[组合输入](render/binding.dart)和 [StyleEngin 实例](../style/engin.dart) 通过 `StyleVariants.matchesDiffer` 判断命中的分支是否真的改变。只有 `onSelected.onHover` 时，未选中先悬停不触发求值，之后选中才应用这条规则。
 
 因此，不声明 Hover 样式的节点并不会仅因为 Hover 状态变化就必然执行完整 cascade；没有动画、主题或断点相关声明的节点也不必承担相应的全部订阅工作。
 
@@ -838,13 +838,14 @@ renderDiv.content?.tryUpdatePayload(value) ?? false
 
 **源码：** [BenchmarkProbe](../../foundation/benchmark_probe.dart)。
 
-当前共有 26 项计数，覆盖 cascade、Builder、布局、继承、各类按需实例化、焦点监听、事件路径及文本排版。核心探针的增量调用采用断言路径，适合在启用断言的测试环境中检查结构性不变量。
+计数覆盖样式求值、结果构建、布局、继承、各类按需实例化、焦点监听、事件路径及文本排版。核心探针的增量调用采用断言路径，适合在启用断言的测试环境中检查结构性不变量。
 
 代表性指标：
 
 | 指标 | 用途 |
 | --- | --- |
-| `cascadeTickCount` | 统计完整 cascade 次数 |
+| `cascadeTickCount` | 进入目标求值的次数，含命中缓存 |
+| `declarationListCount` | 真正分配字段表的次数，直接读静态计数，不在 `snapshot()` 中 |
 | `builderBuildCount` | 统计解析快照构建次数 |
 | `performLayoutCount` | 统计 RenderDiv 布局次数 |
 | `propagateCount` | 统计继承传播入口次数 |
