@@ -75,7 +75,7 @@ extension DivInput on DivElement {
   /// 在树上退订时，业务手势优先。先让出本节点的引用，不在取消后覆盖新输入。
   void _releaseInputIfUnused() {
     final dispatcher = _input;
-    if (dispatcher == null || dispatcher.event != null || _needsInput) return;
+    if (_disposed || dispatcher == null || dispatcher.event != null || _needsInput) return;
     _input = null;
     dispatcher.dispose();
     renderObject.markNeedsPaint();
@@ -86,7 +86,8 @@ extension DivInput on DivElement {
     final input = _input;
     if (next != null) {
       (input ?? _ensureInput()).event = next;
-    } else if (input != null) {
+    } else if (input != null && input.event != null) {
+      // 只有实际撤掉声明才检查释放；焦点按需创建的输入本来就没有 Event。
       input.event = null;
       if (identical(_input, input)) _releaseInputIfUnused();
     }
