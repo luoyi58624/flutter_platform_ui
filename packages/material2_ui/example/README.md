@@ -1,6 +1,8 @@
 # Material 2 组件画廊
 
-本目录是独立的 `m2_example` 应用，不是另一个组件库。依赖 [material2_ui](../README.md) 的公开入口，不需要原独立仓库。执行 `flutter pub get` 后运行 `flutter run -d windows` 或 `flutter run -d chrome`。
+本目录是独立的 `m2_example` 应用，不是另一个组件库。依赖 [material2_ui](../README.md) 的公开入口，不需要原独立仓库。
+
+包含 Android、iOS、Windows、macOS、Linux 和 Web 工程。在本目录执行 `flutter pub get`，用 `flutter devices` 查看设备，再运行 `flutter run -d <设备 ID>`。例如连接 Android 手机后指定其设备 ID，或使用 `flutter run -d windows`、`flutter run -d chrome`。仅构建 Android 调试安装包可执行 `flutter build apk --debug`。
 
 - [应用入口](lib/main.dart)：ComponentProvider、M2Components、局部配色、暗色和 RTL。
 - [组件索引](lib/src/catalog.dart)：33 个示例。宽屏显示侧栏，窄屏从顶栏的菜单按钮打开目录。按中文名、类型或目录 ID 搜索；按回车或软键盘搜索键只打开唯一命中或精确同名的示例，多个模糊结果不自动跳页。
