@@ -96,7 +96,6 @@ class _PerformanceExampleState extends State<PerformanceExample> {
                 Flexible(child: SingleChildScrollView(child: _results(times))),
             ],
           ),
-                ),
         ),
       ),
     );
