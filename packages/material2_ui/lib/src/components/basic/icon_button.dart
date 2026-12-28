@@ -65,33 +65,36 @@ class const M2IconButton({
     final surface =
         const Style(
               cursor: SystemMouseCursors.click,
+              clipBehavior: .none,
               userSelect: .none,
               onDisabled: Style(opacity: .38, cursor: SystemMouseCursors.forbidden),
             )
             .merge(color == null ? null : Style(color: color, iconColor: color, vars: {Tokens.currentColor: color}))
             .merge(custom);
-    final button =
-        Button(
-          // 加载态只降低圆环自身的透明度，避免根节点再叠一次普通禁用态的 .38。
-          style: loading
-              ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))
-              : surface,
-          disabled: disabled || loading,
-          event: event,
-          expanded: expanded,
-          onTap: onTap,
-          semanticLabel: semanticLabel,
-          child: M2RippleFace(
-            waveColor: busy?.wave,
-            child: Builder(builder: (context) => _buildFace(context, ink, busy?.ring)),
-          ),
-        ).withRipple(
-          center: true,
-          radius: 32,
-          clipBehavior: .none,
-          color: ink,
-          opacity: fill == null || disabled || loading ? .25 : _pressOpacity(ink ?? state.currentColor, fill),
-        );
+    final button = M2Ripple(
+      event: event,
+      disabled: disabled || loading,
+      center: true,
+      radius: 32,
+      color: ink,
+      opacity: fill == null || disabled || loading ? .25 : _pressOpacity(ink ?? state.currentColor, fill),
+      builder: (input, face) => Button(
+        // 加载态只降低圆环自身的透明度，避免根节点再叠一次普通禁用态的 .38。
+        style: loading
+            ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))
+            : surface,
+        disabled: disabled || loading,
+        event: input,
+        expanded: expanded,
+        onTap: onTap,
+        semanticLabel: semanticLabel,
+        child: face,
+      ),
+      child: M2RippleFace(
+        waveColor: busy?.wave,
+        child: Builder(builder: (context) => _buildFace(context, ink, busy?.ring)),
+      ),
+    );
     final message = tooltip;
     if (message == null || message.isEmpty) return button;
     // 基础按钮有独立的语义边界，提示和点击动作应落在同一个节点上。

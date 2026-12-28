@@ -83,21 +83,15 @@ class M2Button extends StatelessWidget {
       Widget widget => widget,
       _ => Div(child: child),
     };
-    return Button(
+    return M2Ripple(
       event: event,
-      onTap: onTap,
-      style: surface,
       disabled: disabled || loading,
-      block: block,
-      autofocus: autofocus,
-      focusNode: focusNode,
-      semanticLabel: semanticLabel,
+      builder: (input, face) => _host(surface, input, face),
       child: M2RippleFace(
         waveColor: busy?.wave ?? feedback,
-        minTapHeight: minTapHeight,
         child: Stack(
-          alignment: Alignment.center,
-          clipBehavior: Clip.none,
+          alignment: .center,
+          clipBehavior: .none,
           children: [
             Div(style: loading ? const .new(opacity: 0) : null, child: content),
             if (busy != null)
@@ -115,7 +109,47 @@ class M2Button extends StatelessWidget {
           ],
         ),
       ),
-    ).withRipple(clipBehavior: .antiAlias);
+    );
+  }
+
+  /// 只有这个 Button 接收输入并生成键盘与读屏动作。加高热区时内层只绘制按钮外观。
+  Widget _host(Style surface, Event? input, Widget face) {
+    final height = minTapHeight;
+    return Button(
+      event: input,
+      onTap: onTap,
+      disabled: disabled || loading,
+      block: height == null && block,
+      autofocus: autofocus,
+      focusNode: focusNode,
+      semanticLabel: semanticLabel,
+      style: height == null
+          ? surface
+          : .new(
+              minHeight: height,
+              cursor: surface.cursor,
+              userSelect: surface.userSelect,
+              onDisabled: .new(cursor: surface.onDisabled?.cursor),
+            ),
+      child: height == null
+          ? face
+          : Builder(
+              builder: (context) {
+                final host = Div.of(context);
+                // 只跟随热区的状态，避免内层 onFocusVisible 多出一个 Tab 停靠点。
+                return Div(
+                  disabled: disabled || loading,
+                  style: surface
+                      .copyWith(onHover: null, onFocus: null, onFocusVisible: null, onTap: null)
+                      .merge(host.hasHover ? surface.onHover : null)
+                      .merge(host.hasFocus ? surface.onFocus : null)
+                      .merge(host.hasFocusVisible ? surface.onFocusVisible : null)
+                      .merge(host.hasTap ? surface.onTap : null),
+                  child: face,
+                );
+              },
+            ),
+    );
   }
 
   /// 加载中仍需识别进度。只调整圆环，不改变禁用文字、图标或普通按钮的热路径。
@@ -207,6 +241,12 @@ class M2Button extends StatelessWidget {
       border: outlined ? Border.all(borderWidth: theme.borderWidth, borderColor: disabledBackground) : null,
     );
     final defaults = Style(
+      // 分离热区时由内层外观决定宽度；显式尺寸仍由调用方覆盖。
+      width: minTapHeight != null && block ? '100%' : null,
+      alignment: minTapHeight == null ? null : .center,
+      widthFactor: minTapHeight != null && !block ? 1 : null,
+      heightFactor: minTapHeight == null ? null : 1,
+      clipBehavior: .antiAlias,
       minHeight: style?.height != null
           ? null
           : block

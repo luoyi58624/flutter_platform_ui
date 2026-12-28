@@ -152,21 +152,29 @@ class const M2Message({
             ),
           ),
           if (showClose)
-            Button(
-              semanticLabel: closeLabel,
+            M2Ripple(
+              center: true,
+              radius: 20,
               disabled: onClose == null,
-              style: Style(
-                width: 48,
-                height: 48,
-                borderRadius: .circular(24),
-                iconSize: 20,
-                cursor: onClose == null ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-                onHover: Style(bgColor: ink.withValues(alpha: .04)),
-                onFocusVisible: Style(bgColor: ink.withValues(alpha: .12)),
+              builder: (input, face) => Button(
+                semanticLabel: closeLabel,
+                disabled: onClose == null,
+                event: input,
+                style: .new(
+                  width: 48,
+                  height: 48,
+                  borderRadius: .circular(24),
+                  clipBehavior: .hardEdge,
+                  iconSize: 20,
+                  cursor: onClose == null ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
+                  onHover: .new(bgColor: ink.withValues(alpha: .04)),
+                  onFocusVisible: .new(bgColor: ink.withValues(alpha: .12)),
+                ),
+                onTap: (_) => onClose?.call(),
+                child: face,
               ),
-              onTap: (_) => onClose?.call(),
               child: Icons.close,
-            ).withRipple(center: true, radius: 20),
+            ),
         ],
       ),
     );

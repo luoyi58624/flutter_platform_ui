@@ -180,16 +180,17 @@ class DivElement extends RenderObjectElement {
     if (parent != null) _connectParent(parent);
     super.mount(parent, newSlot);
     final config = widget;
+    final event = config.event;
     final declaration = _style;
     // 普通声明没有交互、焦点或时钟需求。派生视图仍可在没有 child 时生成内容。
-    if (config.event != null ||
+    if (event != null ||
         config.autofocus ||
         config.focusNode != null ||
         declaration != null && !StyleVariants.isPlain(declaration)) {
-      _connectInput();
+      if (event != null || _needsInput) _ensureInput().event = event;
       _syncFocus();
     }
-    if (config.child == null && config.semantics == null && config.runtimeType == Div) return;
+    if (config.child == null && renderObject.semantics == null && config.runtimeType == Div) return;
     _updateContent(_syncChildListenable(config.child));
   }
 

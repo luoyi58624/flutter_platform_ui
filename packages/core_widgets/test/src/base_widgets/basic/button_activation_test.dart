@@ -16,6 +16,31 @@ class _Actions {
   static void explicit(TapEventDetails _) => calls.add('event');
 }
 
+/// 统计框架读取声明的次数，不依赖 getter 是否返回同一对象。
+class _MeasuredButton extends Button {
+  const _MeasuredButton(this.reads) : super(onTap: _Actions.tap, style: const .new(width: 96), child: '保存');
+
+  final List<String> reads;
+
+  @override
+  Style get style {
+    reads.add('style');
+    return super.style;
+  }
+
+  @override
+  Event? get event {
+    reads.add('event');
+    return super.event;
+  }
+
+  @override
+  Semantics get semantics {
+    reads.add('semantics');
+    return super.semantics;
+  }
+}
+
 void main() {
   final buttonSurface = find.byType(Button);
   Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
@@ -35,7 +60,16 @@ void main() {
     expect(block.semantics.properties.onTap, isNull);
   });
 
-  testWidgets('常量按钮复用派生配置，静态回调和显式事件分别响应点击、键盘和读屏', (tester) async {
+  testWidgets('按钮首挂与换配置各派生一次样式、事件和语义', (tester) async {
+    final reads = <String>[];
+    for (var i = 0; i < 2; i++) {
+      reads.clear();
+      await tester.pumpWidget(buttons(_MeasuredButton(reads)));
+      expect(reads, unorderedEquals(['style', 'event', 'semantics']));
+    }
+  });
+
+  testWidgets('常量按钮的静态回调和显式事件分别响应点击、键盘和读屏', (tester) async {
     addTearDown(_Actions.calls.clear);
     const button = Button(
       autofocus: true,
@@ -45,11 +79,8 @@ void main() {
       onTap: _Actions.tap,
       child: '保存',
     );
-    expect(button.style, same(button.style));
     expect(button.style.width, 96);
-    expect(button.event, same(button.event));
     expect(button.event!.config!.keyboardActivation, KeyboardActivation.button);
-    expect(button.semantics, same(button.semantics));
     expect(button.semantics.properties.label, '保存');
     await tester.pumpWidget(buttons(button));
     await tester.pump();

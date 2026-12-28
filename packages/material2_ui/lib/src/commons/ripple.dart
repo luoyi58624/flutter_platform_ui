@@ -12,16 +12,13 @@ typedef M2WaveOpacity = ({double idle, double hover, double focus});
 
 /// 需要保护前景时，指定底层波纹的颜色。仅修改绘制层级，不替换内容或重启按压波纹。
 class M2RippleFace extends Positioned {
-  const M2RippleFace({super.key, this.waveColor, this.waveOpacity, this.minTapHeight, required super.child})
+  const M2RippleFace({super.key, this.waveColor, this.waveOpacity, required super.child})
     : super.relative(zIndex: waveColor == null ? 0 : 1);
 
   final Color? waveColor;
 
   /// 按下时只取一次，移出、松开及淡出期间不因当前状态变化而重启动画。
   final M2WaveOpacity? waveOpacity;
-
-  /// 非空时，由同一个基础按钮接收完整操作，内层只负责绘制。
-  final double? minTapHeight;
 }
 
 /// 将热区收到的按压事件转发给独立视觉盒，不创建第二个点击或键盘动作。
@@ -82,32 +79,68 @@ extension M2RippleExt on Div {
     LayerLink? follow,
     double? followSpread,
     M2RippleController? controller,
-  }) => _Ripple(
-    key: key == null ? null : ValueKey(key),
-    view: this,
-    color: color,
-    followColor: followColor,
-    center: center,
-    radius: radius,
-    opacity: opacity,
-    style: style?.clipBehavior != null ? style! : Style(clipBehavior: clipBehavior).merge(style),
-    indicator: indicator,
-    follow: follow,
-    followSpread: followSpread,
-    controller: controller,
-  );
+  }) {
+    final base = style;
+    final surface = base?.clipBehavior != null ? base! : Style(clipBehavior: clipBehavior).merge(base);
+    final declaration = semantics;
+    return M2Ripple(
+      key: key == null ? null : ValueKey(key),
+      event: event,
+      disabled: disabled || declaration?.properties.enabled == false,
+      color: color,
+      followColor: followColor,
+      center: center,
+      radius: radius,
+      opacity: opacity,
+      indicator: indicator,
+      follow: follow,
+      followSpread: followSpread,
+      controller: controller,
+      child: child,
+      builder: (input, content) {
+        // Card 额外负责内容焦点边界。Button 的布局、键盘事件与语义在读取声明时已经生成。
+        if (this case final Card card) {
+          return Card(
+            key: key,
+            style: surface,
+            event: input,
+            autofocus: autofocus,
+            focusNode: focusNode,
+            semanticLabel: card.semanticLabel,
+            disabled: declaration?.properties.enabled == null ? null : disabled,
+            selected: declaration?.properties.selected,
+            child: content,
+          );
+        }
+        return Div(
+          key: key,
+          disabled: disabled,
+          selected: selected,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          semantics: declaration,
+          style: surface,
+          event: input,
+          child: content,
+        );
+      },
+    );
+  }
 }
 
-class _Ripple extends StatefulWidget {
-  const _Ripple({
+/// 包内波纹宿主。先装饰按压事件和内容，再由 [builder] 创建实际控件，无需预构造按钮。
+class M2Ripple extends StatefulWidget {
+  const M2Ripple({
     super.key,
-    required this.view,
+    this.event,
+    required this.disabled,
+    required this.child,
+    required this.builder,
     this.color,
-    required this.followColor,
-    required this.center,
+    this.followColor = false,
+    this.center = false,
     this.radius,
-    required this.opacity,
-    required this.style,
+    this.opacity = .25,
     this.indicator,
     this.follow,
     this.followSpread,
@@ -116,7 +149,10 @@ class _Ripple extends StatefulWidget {
        assert(radius == null || (radius > 0 && radius < double.infinity)),
        assert(followSpread == null || (follow != null && followSpread >= 0 && followSpread < double.infinity));
 
-  final Div view;
+  final Event? event;
+  final bool disabled;
+  final Object? child;
+  final Widget Function(Event? event, Widget content) builder;
   final GlobalKey? indicator;
   final LayerLink? follow;
   final double? followSpread;
@@ -126,19 +162,19 @@ class _Ripple extends StatefulWidget {
   final bool center;
   final double? radius;
   final double opacity;
-  final Style style;
 
   @override
-  State<_Ripple> createState() => _RippleState();
+  State<M2Ripple> createState() => _RippleState();
 }
 
-class _RippleState extends State<_Ripple> {
+class _RippleState extends State<M2Ripple> {
   final _surfaceKey = GlobalKey();
   final _waves = <_RippleWave>[];
   // 多指或键盘与触摸同时按下时，每次释放只结束对应的波纹。
   final _presses = <Object, _RippleWave>{};
 
-  bool get _inactive => widget.view.disabled || widget.view.semantics?.properties.enabled == false;
+  /// 波纹起止只更新内容层。这个 Builder 的首个渲染对象仍是测量波纹范围的 Stack。
+  void _refreshWaves() => (_surfaceKey.currentContext as Element?)?.markNeedsBuild();
 
   @override
   void initState() {
@@ -147,14 +183,14 @@ class _RippleState extends State<_Ripple> {
   }
 
   @override
-  void didUpdateWidget(_Ripple oldWidget) {
+  void didUpdateWidget(M2Ripple oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.controller, widget.controller)) {
       oldWidget.controller?._detach(this);
       widget.controller?._attach(this);
     }
     // 停用后可能收不到抬起事件，按正常释放处理，不截断已启动的波纹。
-    if (_inactive) {
+    if (widget.disabled) {
       for (final wave in _presses.values) {
         _finish(wave);
       }
@@ -163,7 +199,7 @@ class _RippleState extends State<_Ripple> {
   }
 
   _RippleWave? _start(Offset? globalPosition) {
-    if (_inactive) return null;
+    if (widget.disabled) return null;
     if (widget.follow case final link?) {
       final size = link.leaderSize;
       final spread = widget.followSpread;
@@ -188,11 +224,12 @@ class _RippleState extends State<_Ripple> {
     late final host = Div.of(_surfaceKey.currentContext!);
     final color = widget.followColor ? null : widget.color ?? host.currentColor;
     var opacity = widget.opacity;
-    if (widget.view.child case M2RippleFace(waveOpacity: final levels?)) {
+    if (widget.child case M2RippleFace(waveOpacity: final levels?)) {
       opacity = host.hasFocusVisible ? levels.focus : (host.hasHover ? levels.hover : levels.idle);
     }
     final wave = _RippleWave(position, target, radius, opacity, color);
-    setState(() => _waves.add(wave));
+    _waves.add(wave);
+    _refreshWaves();
     // 短按也保留完整扩散；长按到期后继续保持，直到释放才淡出。
     wave.hold = Timer(const Duration(milliseconds: 250), () {
       wave.ready = true;
@@ -211,14 +248,15 @@ class _RippleState extends State<_Ripple> {
     if (!mounted || wave.fading || !_waves.contains(wave)) return;
     wave.hold?.cancel();
     wave.fadeDuration = Duration(milliseconds: canceled ? 75 : 300);
-    setState(() => wave.fading = true);
+    wave.fading = true;
+    _refreshWaves();
     wave.removal = Timer(wave.fadeDuration, () {
-      if (mounted) setState(() => _waves.remove(wave));
+      if (mounted && _waves.remove(wave)) _refreshWaves();
     });
   }
 
   void _down(TapEventDetails event) {
-    widget.view.event?.onTapDown?.call(event);
+    widget.event?.onTapDown?.call(event);
     if (event.defaultPrevented) return;
     final source = event.keyEvent?.physicalKey ?? event.pointer;
     _finish(_presses.remove(source), canceled: true);
@@ -227,12 +265,12 @@ class _RippleState extends State<_Ripple> {
   }
 
   void _up(TapEventDetails event) {
-    widget.view.event?.onTapUp?.call(event);
+    widget.event?.onTapUp?.call(event);
     _finish(_presses.remove(event.keyEvent?.physicalKey ?? event.pointer));
   }
 
   void _cancel(PointerEvent? event) {
-    widget.view.event?.onTapCancel?.call(event);
+    widget.event?.onTapCancel?.call(event);
     if (event != null) {
       _finish(_presses.remove(event.pointer), canceled: true);
       return;
@@ -274,21 +312,20 @@ class _RippleState extends State<_Ripple> {
 
   @override
   Widget build(BuildContext context) {
-    // 子类在构造时已配置好事件和语义。只装饰按压阶段，点击、按键和读屏动作原样保留。
-    final view = widget.view;
+    final child = widget.child;
     final event = widget.controller == null
-        ? (view.event ?? const Event()).copyWith(onTapDown: _down, onTapUp: _up, onTapCancel: _cancel)
-        : view.event;
+        ? (widget.event ?? const Event()).copyWith(onTapDown: _down, onTapUp: _up, onTapCancel: _cancel)
+        : widget.event;
     final content = Builder(
+      key: _surfaceKey,
       builder: (context) {
         return Stack(
-          key: _surfaceKey,
           fit: .passthrough,
           // 这里是内容盒，不是波纹的裁剪边界。否则大于图标的圆会被截成矩形，
           // 跟随开关滑块的波纹也会被裁掉。仅由外层宿主按自身圆角或路径裁剪。
           clipBehavior: .none,
           children: [
-            view.child is Widget ? view.child as Widget : Div(child: view.child),
+            child is Widget ? child : Div(child: child),
             if (_waves.isNotEmpty && widget.indicator == null && widget.follow == null && widget.radius == null)
               Positioned.fill(
                 child: Flow(
@@ -309,79 +346,11 @@ class _RippleState extends State<_Ripple> {
         );
       },
     );
-    // 波纹只装饰内容和按压事件；按钮仍由基础 Button 布局并生成键盘和读屏动作。
-    if (view is Button) {
-      final height = switch (view.child) {
-        M2RippleFace(:final minTapHeight) => minTapHeight,
-        _ => null,
-      };
-      return Button(
-        key: view.key,
-        style: height == null
-            ? widget.style
-            : .new(
-                minHeight: height,
-                cursor: widget.style.cursor,
-                userSelect: widget.style.userSelect,
-                onDisabled: .new(cursor: widget.style.onDisabled?.cursor),
-              ),
-        event: event,
-        disabled: view.disabled,
-        // 分离热区时内层已有 block 的默认宽度，外层再次铺满会吃掉显式宽度以外的点击。
-        block: height == null && view.block,
-        expanded: view.expanded,
-        autofocus: view.autofocus,
-        focusNode: view.focusNode,
-        semanticLabel: view.semanticLabel,
-        child: height == null
-            ? content
-            : Builder(
-                builder: (context) {
-                  final host = Div.of(context);
-                  final style = widget.style;
-                  // 交互只由外层 Button 接收。保留内层 onFocusVisible 会凭空多出一个 Tab 停靠点。
-                  return Div(
-                    disabled: view.disabled,
-                    style: style
-                        .copyWith(onHover: null, onFocus: null, onFocusVisible: null, onTap: null)
-                        .merge(host.hasHover ? style.onHover : null)
-                        .merge(host.hasFocus ? style.onFocus : null)
-                        .merge(host.hasFocusVisible ? style.onFocusVisible : null)
-                        .merge(host.hasTap ? style.onTap : null),
-                    child: content,
-                  );
-                },
-              ),
-      );
-    }
-    if (view is Card) {
-      return Card(
-        key: view.key,
-        style: widget.style,
-        event: event,
-        autofocus: view.autofocus,
-        focusNode: view.focusNode,
-        semanticLabel: view.semanticLabel,
-        disabled: view.semantics.properties.enabled == null ? null : view.disabled,
-        selected: view.semantics.properties.selected,
-        child: content,
-      );
-    }
-    return Div(
-      key: view.key,
-      disabled: view.disabled,
-      selected: view.selected,
-      focusNode: view.focusNode,
-      autofocus: view.autofocus,
-      semantics: view.semantics,
-      style: widget.style,
-      event: event,
-      child: content,
-    );
+    return widget.builder(event, content);
   }
 
   Widget _buildWave(BuildContext context, _RippleWave wave) {
-    final face = widget.view.child;
+    final face = widget.child;
     final tint = face is M2RippleFace ? face.waveColor : null;
     final view = IgnorePointer(
       key: ObjectKey(wave),

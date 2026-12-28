@@ -104,6 +104,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(taps, 1);
   });
+  testWidgets('已有 Button 附加波纹后保留布局、键盘、展开状态和读屏动作', (tester) async {
+    var taps = 0;
+    final button = Button(
+      key: _buttonKey,
+      style: _style,
+      block: true,
+      expanded: true,
+      autofocus: true,
+      semanticLabel: '更多',
+      onTap: (_) => taps++,
+      child: '更多',
+    );
+    await tester.pumpWidget(_host(button.withRipple()));
+    await tester.pump();
+    final target = find.byKey(_buttonKey);
+    expect(tester.getSize(target), const Size(120, 64));
+    expect(_button, findsOneWidget);
+    final properties = tester.widget<Div>(target).semantics!.properties;
+    expect(properties.label, '更多');
+    expect(properties.expanded, isTrue);
+    await tester.tap(target);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    properties.onTap!();
+    expect(taps, 3);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('波纹出现、淡出和移除只更新内容，不重新构造基础按钮', (tester) async {
+    for (final button in <Widget>[
+      M2Button(onTap: (_) {}, child: '保存'),
+      M2Button(minTapHeight: 48, onTap: (_) {}, child: '确认'),
+      M2IconButton(onTap: (_) {}, icon: const SizedBox.square(dimension: 20)),
+    ]) {
+      await tester.pumpWidget(_host(button));
+      final host = find.byType(Button);
+      final original = tester.widget<Button>(host);
+      final press = await tester.startGesture(tester.getCenter(host));
+      await tester.pump();
+      expect(_waves, findsOneWidget);
+      expect(tester.widget<Button>(host), same(original));
+      await press.up();
+      await tester.pump(const .new(milliseconds: 280));
+      expect(tester.widget<Button>(host), same(original));
+      await tester.pumpAndSettle();
+      expect(_waves, findsNothing);
+      expect(tester.widget<Button>(host), same(original));
+    }
+  });
+
   testWidgets('直接组合 Button，沿用事件优先级、键盘激活和读屏语义', (tester) async {
     final calls = <String>[];
     await tester.pumpWidget(

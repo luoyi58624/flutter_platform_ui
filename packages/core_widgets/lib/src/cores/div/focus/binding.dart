@@ -43,7 +43,7 @@ extension _FocusSources on DivElement {
 
   /// 可点击且启用键盘激活的控件参与焦点遍历。监听冒泡的按键不创建额外焦点。
   bool get _isKeyboardControl {
-    final event = widget.event;
+    final event = _input?.event;
     return event != null && event.onTap != null && event.keyboardActivation != .none;
   }
 

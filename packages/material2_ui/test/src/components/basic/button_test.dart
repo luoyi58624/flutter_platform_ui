@@ -41,7 +41,7 @@ void main() {
     }
   });
 
-  testWidgets('常量按钮保留 Material 外观和基础布局，局部样式优先且只合并一次', (tester) async {
+  testWidgets('常量按钮保留 Material 外观和基础布局，局部样式优先并决定实际尺寸', (tester) async {
     const inlineButton = M2Button(child: '默认');
     const blockButton = M2Button(block: true, child: '整行');
     const customButton = M2Button(
@@ -58,18 +58,19 @@ void main() {
         ),
       ),
     );
-    final [plain, block, custom] = tester.widgetList<Button>(find.byType(Button)).toList();
-    expect(plain.style, same(plain.style));
-    expect(plain.style.widthFactor, 1);
-    expect(plain.style.minHeight, 36);
-    expect(plain.style.padding, const EdgeInsets.symmetric(horizontal: 16));
-    expect(block.style.width, '100%');
-    expect(custom.style, same(custom.style));
-    expect(custom.style.width, 120);
-    expect(custom.style.minHeight, 44);
-    expect(custom.style.onHover?.color, const Color(0xff123456));
-    expect(custom.style.onHover?.bgColor, isNotNull);
-    expect(custom.style.onDisabled?.opacity, 1);
+    final hosts = find.byType(Button);
+    final [plain, block, custom] = tester.widgetList<Button>(hosts).map((button) => button.style).toList();
+    expect(plain.widthFactor, 1);
+    expect(plain.minHeight, 36);
+    expect(plain.padding, const EdgeInsets.symmetric(horizontal: 16));
+    expect(tester.getSize(hosts.first).height, 36);
+    expect(block.width, '100%');
+    expect(custom.width, 120);
+    expect(custom.minHeight, 44);
+    expect(tester.getSize(hosts.last), const Size(120, 44));
+    expect(custom.onHover?.color, const Color(0xff123456));
+    expect(custom.onHover?.bgColor, isNotNull);
+    expect(custom.onDisabled?.opacity, 1);
   });
 
   testWidgets('Tab 显示焦点边框而不改底色，指针点击收起边框但保留焦点', (tester) async {

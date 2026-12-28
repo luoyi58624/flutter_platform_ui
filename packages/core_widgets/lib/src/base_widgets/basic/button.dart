@@ -41,10 +41,6 @@ class Button extends Div {
   static final _enabledSemantics = wrapSemantics();
   static final _disabledSemantics = wrapSemantics(disabled: true);
 
-  // const 声明只保存原始参数。按实例复用派生结果，避免重复合并样式或创建读屏回调。
-  static final _caches = Expando<_ButtonCache>('Button');
-  _ButtonCache get _cache => _caches[this] ??= _ButtonCache();
-
   /// 子类提供的默认外观。优先级低于调用方的 [style]，高于按钮的基础布局。
   @protected
   Style? get defaultStyle => null;
@@ -55,15 +51,11 @@ class Button extends Div {
     final defaults = defaultStyle;
     final custom = super.style;
     if (defaults == null && custom == null) return layout;
-    return _cache.style ??= layout.merge(defaults?.merge(custom) ?? custom);
+    return layout.merge(defaults?.merge(custom) ?? custom);
   }
 
   @override
-  Event? get event {
-    final original = super.event;
-    if (original?.onTap == null && _onTap == null) return original;
-    return _cache.event ??= wrapEvent(event: original, onTap: _onTap);
-  }
+  Event? get event => wrapEvent(event: super.event, onTap: _onTap);
 
   @override
   Semantics get semantics {
@@ -71,7 +63,7 @@ class Button extends Div {
     if (semanticLabel == null && expanded == null && (disabled || tap == null)) {
       return disabled ? _disabledSemantics : _enabledSemantics;
     }
-    return _cache.semantics ??= wrapSemantics(disabled: disabled, label: semanticLabel, expanded: expanded, onTap: tap);
+    return wrapSemantics(disabled: disabled, label: semanticLabel, expanded: expanded, onTap: tap);
   }
 
   /// 优先使用 [event] 中的点击回调。默认 Enter 首按、空格松开时激活，
@@ -100,11 +92,4 @@ class Button extends Div {
         ? null
         : () => onTap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
   );
-}
-
-/// 只缓存不可变声明的派生值，不保存挂载状态或构建上下文。
-class _ButtonCache {
-  Style? style;
-  Event? event;
-  Semantics? semantics;
 }

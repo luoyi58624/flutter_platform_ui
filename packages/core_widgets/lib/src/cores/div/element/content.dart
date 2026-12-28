@@ -55,7 +55,7 @@ extension _DivContent on DivElement {
     try {
       // 子类仍可把 null 转为内容；真正的空盒不必进子树替换和载荷清理流程。
       final next = resolveContent(child);
-      if (next != null || widget.semantics != null || _child != null || renderObject.content != null) {
+      if (next != null || renderObject.semantics != null || _child != null || renderObject.content != null) {
         _rebuildChildrenAndPayload(next);
       }
       // 已持焦的子树换父时主焦点没变，Flutter 不会另发焦点通知。
@@ -67,7 +67,8 @@ extension _DivContent on DivElement {
 
   void _rebuildChildrenAndPayload(Object? child) {
     if (child is Widget) assert(_debugAssertNoFlutterParentDataWidget(child));
-    final semantics = widget.semantics;
+    // 使用本轮已提交的声明，不再次触发 Button 等子类的派生 getter。
+    final semantics = renderObject.semantics;
     // 只有声明兄弟阻断的视图需要独立外层宿主；普通语义继续沿用原结构。
     if (semantics != null && declaresSiblingBlocking(semantics)) {
       Widget? boundaryChild;
@@ -79,7 +80,7 @@ extension _DivContent on DivElement {
         if (boundaryChild == null) {
           mergeScalarSemantics = true;
           boundaryChild = Div(
-            style: Style(textOptions: widget.style?.textOptions),
+            style: Style(textOptions: _style?.textOptions),
             child: child,
           );
           // 原先标量内容与显式名称共用节点；保留显式名称覆盖内容名称的行为。
@@ -126,7 +127,7 @@ extension _DivContent on DivElement {
   /// 需要独立语义边界时，复合文本仍使用本节点的段落参数。
   Widget? _semanticsChild(Object value) => value is Iterable || value is InlineSpan
       ? Div(
-          style: .new(textOptions: widget.style?.textOptions),
+          style: .new(textOptions: _style?.textOptions),
           child: value,
         )
       : null;
