@@ -1706,6 +1706,10 @@ void main() {
           filter: const .new(blur: 2),
           backdropFilter: const .new(blur: 5),
         );
+        // 先直接求目标，再取完整字段表。反过来会让测试跳过首次直接写入。
+        final direct = StyleEngin.evaluate(style: declarations, parent: null, state: 0);
+        final clip = Style(clipPath: const _OvalClipper());
+        final clipped = StyleEngin.evaluate(style: clip, parent: null, state: 0);
         // 整盒复用依赖字段顺序。每一项的值再用旧的逐字段读法独立核对。
         expect(
           StyleSpec.of(declarations).declarations.map((e) => e.$1),
@@ -1713,8 +1717,8 @@ void main() {
         );
         for (final field in TransitionField.values) {
           // clipPath 与 borderRadius 不能出现在同一份声明中。
-          final style = field == .clipPath ? const Style(clipPath: _OvalClipper()) : declarations;
-          final resolved = StyleEngin.evaluate(style: style, parent: null, state: 0);
+          final style = field == .clipPath ? clip : declarations;
+          final resolved = field == .clipPath ? clipped : direct;
           final value = switch (field) {
             .color => style.color,
             .fontSize => style.fontSize,
@@ -1834,6 +1838,7 @@ void main() {
           final active = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640, hovered: true);
           final idle = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640);
           final child = StyleEngin.resolveWith(null, brightness: .light, breakpointWidth: 640, parent: active);
+          expect(active, resolved, reason: '直接写入和变体覆盖的完整结果应相等');
           expect(field.read(active), value, reason: '状态覆盖 ${field.name}');
           expect(field.read(idle), field.read(.initial), reason: '状态退出 ${field.name}');
           expect(field.read(child), expected.$1 ? value : field.read(.initial), reason: '继承 ${field.name}');

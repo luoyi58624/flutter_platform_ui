@@ -105,6 +105,8 @@ void main() {
           expect(BenchmarkProbe.performLayoutCount, 0);
         }
         expect(BenchmarkProbe.cascadeTickCount, useDiv ? n : 0);
+        // 这批静态声明只需目标。即使逐行新建，也不该为以后可能发生的覆盖分配稀疏表。
+        expect(BenchmarkProbe.declarationListCount, 0, reason: '$name · $mode · $arm');
         final builds = BenchmarkProbe.builderBuildCount;
         if (!useDiv || scene == .empty || scene == .emptyStyle) {
           expect(builds, 0);

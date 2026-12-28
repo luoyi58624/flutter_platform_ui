@@ -127,6 +127,49 @@ void main() {
     expect(resolve(null), same(ResolvedStyle.initial));
   });
 
+  test('100 份静态声明首次解析不分配稀疏表，成为变体时才按声明身份保留字段', () {
+    final styles = List<Style>.generate(
+      100,
+      (i) => .new(width: 48 + i, height: 8, bgColor: i.isOdd ? ink : other, maxLines: 1),
+    );
+    for (final (i, style) in styles.indexed) {
+      final value = resolve(style);
+      expect(value.box.width?.pxPart, 48 + i);
+      expect(value.box.height?.pxPart, 8);
+      expect(value.box.bgColor, i.isOdd ? ink : other);
+      expect(value.maxLines, 1);
+      expect(resolve(style), same(value));
+    }
+    expect(BenchmarkProbe.builderBuildCount, 100);
+    expect(BenchmarkProbe.declarationListCount, 0);
+
+    final rule = Style(width: 4, height: 9, opacity: 0.5, onHover: styles.first);
+    expect(resolve(rule).box.width?.pxPart, 4);
+    expect(BenchmarkProbe.declarationListCount, 1);
+    final sample = resolve(rule, active: true);
+    expect(sample.box.width?.pxPart, 48);
+    expect(sample.box.opacity, 0.5);
+    expect(sample.box.bgColor, other);
+    expect(BenchmarkProbe.declarationListCount, 2);
+    final child = resolve(styles.first, parent: const .new(textAlign: .center));
+    expect(child.textAlign, TextAlign.center);
+    expect(child.box, same(resolve(styles.first).box));
+    expect(resolve(rule, active: true), sample);
+    expect(BenchmarkProbe.declarationListCount, 2);
+  });
+
+  test('空声明先被当成变体或继承父值，再单独解析仍复用初始快照', () {
+    final usedByParent = Style();
+    final child = resolve(usedByParent, parent: const .new(textAlign: .right));
+    expect(child.textAlign, TextAlign.right);
+    final variant = Style();
+    expect(resolve(Style(width: 3, onHover: variant), active: true).box.width?.pxPart, 3);
+    final builds = BenchmarkProbe.builderBuildCount;
+    expect(resolve(usedByParent), same(ResolvedStyle.initial));
+    expect(resolve(variant), same(ResolvedStyle.initial));
+    expect(BenchmarkProbe.builderBuildCount, builds);
+  });
+
   test('同一静态声明挂载 100 次，只构建一次。等值不同身份不全局驻留', () {
     Style fresh() => .new(width: 48, height: 8, bgColor: ink, options: const .new(pixelSnap: true));
     final style = fresh();

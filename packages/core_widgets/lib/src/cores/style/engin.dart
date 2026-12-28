@@ -224,16 +224,23 @@ final class StyleEngin {
       selectionColor: selection?.color,
       selectionBackgroundColor: selection?.bgColor,
     );
-    // 空声明也要完成首次提交，但不需要为每个节点构建一份默认快照。
     final cacheable = plain && style != null && style.vars == null;
-    if (defaults && cacheable && local == null && spec!.declarations.isEmpty) return spec._defaults = .initial;
     final box = spec?._staticBox;
-    final builder = ResolvedStyleBuilder.fromParent(parent, local: local, localBox: box);
-    if (style != null) {
-      spec!._apply(style, builder, skipBox: box != null);
+    final ResolvedStyleBuilder? builder;
+    final direct = defaults && cacheable && local == null;
+    if (direct && spec!._declarations?.isEmpty == true) return spec._defaults = .initial;
+    if (direct && spec!._declarations == null && box == null) {
+      // 结果本身即可复用，无需先分配字段表再遍历。空声明连构建器都不创建。
+      ResolvedStyleBuilder? first;
+      spec._read((field, value) => field.write(first ??= .empty(), value));
+      builder = first;
+      if (builder == null) return spec._defaults = .initial;
+    } else {
+      builder = ResolvedStyleBuilder.fromParent(parent, local: local, localBox: box);
+      spec?._apply(builder, skipBox: box != null);
       if (!plain) {
         for (final variant in StyleVariants.activeVariantsOf(style, state)) {
-          StyleSpec.of(variant)._apply(variant, builder);
+          StyleSpec.of(variant)._apply(builder);
         }
       }
     }

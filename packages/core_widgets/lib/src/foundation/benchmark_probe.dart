@@ -31,6 +31,9 @@ class BenchmarkProbe {
   /// [ResolvedStyleBuilder.build] 入口计数。
   static int builderBuildCount = 0;
 
+  /// 真正为后续覆盖保留稀疏字段表的次数；直接读取声明不计入。
+  static int declarationListCount = 0;
+
   /// [RenderDiv.performLayout] 入口计数。
   static int performLayoutCount = 0;
 
@@ -142,6 +145,7 @@ class BenchmarkProbe {
     onCascade = null;
     cascadeTickCount = 0;
     builderBuildCount = 0;
+    declarationListCount = 0;
     performLayoutCount = 0;
     propagateCount = 0;
     varHostVisits = 0;
