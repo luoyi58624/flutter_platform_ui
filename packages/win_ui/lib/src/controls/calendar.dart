@@ -32,12 +32,21 @@ class const WinCalendar({
 
 enum _Level { day, month, year }
 
+/// 只缓存当前月的 42 个格。日期、语义名称按日历页分配，焦点和标记按实际变化更新。
+class _DayCell(final DateTime date) {
+  late final label = '${date.year}年${date.month}月${date.day}日';
+  Record? state;
+  late Widget tile;
+}
+
 class _CalendarState extends State<WinCalendar> {
   static const _dayNames = ['一', '二', '三', '四', '五', '六', '日'];
   final _focus = FocusNode(debugLabel: '日历网格');
   FocusNode get focus => widget.focusNode ?? _focus;
   _Level _level = .day;
   late DateTime _cursor = _limit(widget.value);
+  Record? _pageKey;
+  late List<_DayCell> _days;
   DateTime get _month => DateTime(_cursor.year, _cursor.month);
   int get _decade => _cursor.year - _cursor.year % 10;
   static int _id(DateTime d) => (d.year * 13 + d.month) * 32 + d.day;
@@ -176,24 +185,40 @@ class _CalendarState extends State<WinCalendar> {
     final tint = widget.accent ?? skin.accent;
     final today = widget.today ?? DateTime.now();
     final month = _month;
-    final start = (_month.weekday - widget.firstWeekday) % 7;
+    final start = (month.weekday - widget.firstWeekday) % 7;
     final height = widget.rowHeight;
     final fill = ink.withValues(alpha: .13);
+    final page = (month, start, height, ink, tint);
+    if (page != _pageKey && _level == .day) {
+      _pageKey = page;
+      _days = List.generate(42, (i) => _DayCell(.new(month.year, month.month, i - start + 1)), growable: false);
+    }
+    final first = widget.min == null ? null : _id(widget.min!);
+    final last = widget.max == null ? null : _id(widget.max!);
+    final todayId = _id(today);
+    final selectedId = _id(widget.value);
+    final focusedId = focus.hasFocus ? _id(_cursor) : null;
     Widget day(int i) {
-      final date = DateTime(month.year, month.month, i - start + 1);
+      final cell = _days[i];
+      final date = cell.date;
+      final id = _id(date);
       final current = date.month == month.month;
-      final enabled = date == _limit(date);
-      final now = _same(date, today);
-      final selected = _same(date, widget.value);
+      final enabled = (first == null || id >= first) && (last == null || id <= last);
+      final now = id == todayId;
+      final selected = id == selectedId;
+      final focused = id == focusedId;
       final marked = widget.hasEvent?.call(date) ?? false;
+      final state = (enabled, now, selected, focused, marked);
+      if (cell.state == state) return cell.tile;
+      cell.state = state;
       final compact = height < 34;
       final face = now
           ? Color(tint.computeLuminance() > .38 ? 0xff111111 : 0xffffffff)
           : current
           ? ink
           : ink.withValues(alpha: .43);
-      final label = '${date.year}年${date.month}月${date.day}日';
-      return Expanded(
+      final label = cell.label;
+      return cell.tile = Expanded(
         child: Padding(
           padding: const EdgeInsets.all(1.5),
           child: WinCommandButton(
@@ -213,7 +238,7 @@ class _CalendarState extends State<WinCalendar> {
                 decoration: BoxDecoration(
                   border: selected
                       ? Border.all(color: now ? face : tint, width: 2)
-                      : focus.hasFocus && date == _cursor
+                      : focused
                       ? Border.all(color: ink)
                       : null,
                 ),
