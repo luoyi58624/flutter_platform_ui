@@ -357,7 +357,8 @@ class const _TaskCell({
         alignment: alignment,
         bgColor: highlighted ? null : heat,
         border: highlighted || border == null ? null : .only(borderRight: .new(borderColor: border)),
-        options: const .new(physicalPixels: true, isAntiAlias: false),
+        // 相邻行的热力底色也要共用物理边界，否则下一行会在当前行的末像素上混入黄色。
+        options: const .new(physicalPixels: true, snapDecoration: true, isAntiAlias: false),
       ),
       child: child,
     );

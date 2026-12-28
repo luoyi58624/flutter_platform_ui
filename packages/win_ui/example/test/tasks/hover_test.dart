@@ -1,6 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart' show Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
+import 'package:win_ui/win_ui.dart' show WinDetailsView;
 
 import '../../../test/support/pixels.dart';
 import '../support/evidence.dart';
@@ -9,11 +10,10 @@ import 'fixture.dart';
 void main() {
   setUpAll(Evidence.loadFonts);
 
-  for (final dark in [false, true]) {
-    testWidgets('进程整行悬停盖住所有资源底色，移出恢复、选中后不漏色（深色 $dark）', (t) async {
+  for (final (ratio, dark) in [(1.0, false), (1.25, false), (1.5, false), (1.75, false), (2.0, false), (1.75, true)]) {
+    testWidgets('进程整行悬停盖住所有资源底色，移出恢复、选中后不漏色（${(ratio * 100).round()}% 深色 $dark）', (t) async {
       final d = TaskFixture(t, dark: dark);
       await d.setup(running: true);
-      const ratio = 1.75;
       t.view.physicalSize = t.view.physicalSize * ratio;
       t.view.devicePixelRatio = ratio;
       await d.settle();
@@ -35,9 +35,22 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(rect.center);
       await d.settle();
-      if (!dark) await d.save('task-row-hover');
+      if (!dark && ratio == 1.75) await d.save('task-row-hover');
       final hover = dark ? 0x34414b : 0xe5f3ff;
       expect(await colors(), everyElement(hover));
+      // 行底的最后一个物理像素也属于本行，下一行的热力底色不能渗进来。
+      final half = t.widget<WinDetailsView>(d.table).rowHeight / 2;
+      final top = ((rect.center.dy - half) * ratio + 1e-10).round();
+      final bottom = ((rect.center.dy + half) * ratio + 1e-10).round();
+      final edges = await Pixels.read(
+        t,
+        d.root,
+        region: .fromLTWH(0, top / ratio, strip.width, (bottom - top) / ratio),
+      );
+      for (final x in xs) {
+        edges.check(x, 0, hover);
+        edges.check(x, bottom - top - 1, hover);
+      }
       final resource = Offset(xs.last / ratio, rect.center.dy);
       await mouse.moveTo(resource);
       await d.settle();

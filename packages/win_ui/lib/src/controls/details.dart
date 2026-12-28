@@ -76,6 +76,8 @@ class const WinDetailsView({
         onHover: core.Style(bgColor: Color(skin.dark ? 0xff353b42 : 0xffd9ebf9)),
       ),
       row: core.Style(
+        // 单独对齐当前行底色，不移动行内文字或表格按逻辑行高分配的命中槽。
+        options: const .new(snapDecoration: true, isAntiAlias: false),
         onHover: core.Style(bgColor: Color(skin.dark ? 0xff34414b : 0xffe5f3ff)),
         onSelected: selected,
       ),

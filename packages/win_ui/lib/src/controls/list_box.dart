@@ -408,7 +408,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         height: _height,
         alignment: grid == null ? AlignmentDirectional.centerStart : Alignment.center,
         padding: grid == null ? .symmetric(horizontal: _simple ? 1 : 5) : .zero,
-        options: const .new(isAntiAlias: false, physicalPixels: true),
+        options: const .new(snapDecoration: true, isAntiAlias: false, physicalPixels: true),
         userSelect: .none,
         cursor: SystemMouseCursors.basic,
         bgColor: highlighted ? (filled ? s.accent : s.downFill) : null,

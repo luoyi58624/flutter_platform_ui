@@ -25,7 +25,6 @@ class const WinSelectionItem({
   Style _defaults(ControlSkin skin, bool outlined) {
     final fill = Color(skin.dark ? (active ? 0xff214865 : 0xff444444) : (active ? 0xffcce8ff : 0xffe5e5e5));
     final border = Color(skin.dark ? 0xff429ce3 : 0xff99d1ff);
-    final outline = outlined ? skin.muted : const Color(0x00000000);
     return Style(
       width: '100%',
       height: '100%',
@@ -35,8 +34,8 @@ class const WinSelectionItem({
       cursor: SystemMouseCursors.basic,
       userSelect: .none,
       // 网格按未取整的槽位分发事件，不能平移单项的命中边界。
-      options: .new(physicalPixels: true, isAntiAlias: skin.aero),
-      border: Border.all(borderColor: outline),
+      options: .new(physicalPixels: true, snapDecoration: !skin.aero, isAntiAlias: skin.aero),
+      border: outlined ? .all(borderColor: skin.muted) : null,
       borderRadius: skin.aero ? BorderRadius.circular(3) : null,
       onHover: Style(
         bgColor: Color(skin.dark ? 0xff34414b : 0xffe5f3ff),
