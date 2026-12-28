@@ -3,6 +3,21 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('控件目录能按公开的 Win 类型定位到相关窗口，包括关联的枚举和结果类型', () {
+    final show = RegExp(r'\bshow\s+([^;]+);');
+    final name = RegExp(r'\bWin[A-Z]\w+\b');
+    final exported = <String>{};
+    for (final path in ['lib/win_ui.dart', 'lib/src/controls/index.dart', 'lib/src/menus/index.dart']) {
+      final source = File(path).readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
+      for (final list in show.allMatches(source)) {
+        exported.addAll(name.allMatches(list[1]!).map((m) => m[0]!));
+      }
+    }
+    final catalog = File('example/lib/src/controls/catalog.dart').readAsStringSync();
+    final indexed = RegExp(r"'(Win[A-Z]\w+)'").allMatches(catalog).map((m) => m[1]!).toSet();
+    expect(indexed, unorderedEquals(exported));
+  });
+
   test('桌面示例和示例测试只使用内核过滤后的组件入口', () {
     // 直接读取内核声明，新增 hide 项时同步生效。Text 等合法同名组件不能靠源码字符匹配判断。
     final barrel = File('../core_widgets/lib/flutter_widgets.dart').readAsStringSync();

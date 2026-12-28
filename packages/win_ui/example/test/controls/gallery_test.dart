@@ -16,6 +16,13 @@ void main() {
     final samples = ControlSample.all;
     expect(samples.map((s) => s.id).toSet(), hasLength(samples.length));
     expect(samples.map((s) => s.title).toSet(), hasLength(samples.length));
+    for (final sample in samples) {
+      expect(sample.classes, isNotEmpty);
+      for (final name in sample.classes) {
+        final query = name.toLowerCase();
+        expect(sample.matches(query), isTrue, reason: name);
+      }
+    }
     for (final name in ['WinControls.exe', '控件', 'win_ui']) {
       expect(DeskApp.search(name), contains(DeskApp.controls));
     }
@@ -549,6 +556,47 @@ void main() {
     await d.press(.arrowUp, shift: true);
     expect(DeskLabels.text('8 天（含首尾）'), findsOne);
     expect(DeskLabels.text('2027 年 1 月 5 日'), findsOne);
+  });
+
+  testWidgets('替换演示：两处命中一起撤销，查找取用选中的词', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'find');
+    await d.settle();
+    final edit = t.state<InputState>(find.byType(WinTextEditor));
+    final original = edit.text;
+    await d.click(d.key('replace-open'));
+    await d.click(d.key('note-all'));
+    expect(DeskLabels.text('已替换 2 处。'), findsOne);
+    await d.press(.escape);
+    expect(edit.text, original.replaceAll('湖畔', '海边'));
+    await d.click(d.key('replace-undo'));
+    expect(edit.text, original);
+    edit.setSelection(const .new(baseOffset: 0, extentOffset: 2));
+    await d.click(d.key('find-open'));
+    expect(t.widget<WinInput>(find.byType(WinInput)).value, '周六');
+  });
+
+  testWidgets('外观对照的数值联动，皮肤和高对比度只作用于预览区', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'appearance');
+    await d.settle();
+    final left = d.key('aero-mute');
+    final right = d.key('ten-mute');
+    expect(WinComponents.of(t.element(left)).win7, isTrue);
+    expect(WinComponents.of(t.element(right)).win7, isFalse);
+    await d.click(left);
+    expect(t.widget<WinCheckbox>(right).value, isTrue);
+    expect(t.widget<WinSlider>(d.key('ten-volume')).onChanged, isNull);
+    await d.click(d.key('ten-default'));
+    expect(t.widget<WinCheckbox>(left).value, isFalse);
+    await d.click(d.key('sample-style'));
+    expect(WinFluent.of(t.element(right)), isTrue);
+    expect(WinFluent.of(t.element(left)), isFalse);
+    await d.click(d.key('appearance-high'));
+    expect(MediaQuery.highContrastOf(t.element(left)), isTrue);
+    expect(MediaQuery.highContrastOf(t.element(d.key('sample-reset'))), isFalse);
   });
 
   for (final sample in ControlSample.all) {
