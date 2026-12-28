@@ -56,7 +56,7 @@ void main() {
     expect(inner.text, isNull);
   });
 
-  testWidgets('桌面双击选词、三击选段并在抬手后保留范围', (tester) async {
+  testWidgets('桌面第二次按下即选词、第三次按下即选段并在抬手后保留范围', (tester) async {
     final controller = SelectionController();
     addTearDown(controller.dispose);
     final key = GlobalKey();
@@ -73,11 +73,13 @@ void main() {
     );
     final point = tester.getTopLeft(find.byKey(key)) + Offset(30, 10);
     for (var count = 0; count < 3; count++) {
-      final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      final pointer = await tester.createGesture(kind: .mouse);
       await pointer.down(point);
-      await tester.pump(Duration(milliseconds: 20));
+      if (count == 1) expect(controller.text, 'first');
+      if (count == 2) expect(controller.text, 'first last');
+      await tester.pump(const .new(milliseconds: 20));
       await pointer.up();
-      await tester.pump(Duration(milliseconds: 40));
+      await tester.pump(const .new(milliseconds: 40));
       await pointer.removePointer();
       if (count == 1) expect(controller.text, 'first');
       if (count == 2) expect(controller.text, 'first last');

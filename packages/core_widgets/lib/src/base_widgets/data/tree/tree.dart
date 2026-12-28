@@ -54,7 +54,7 @@ class Tree extends StatefulWidget {
   /// 激活分支时切换展开；启用后不再等待或处理行双击，适合移动端。
   final bool expandOnTap;
 
-  /// 分支同时支持单击和双击时，首击立即选中，第二击只展开或收起。
+  /// 分支同时支持单击和双击时，首击确认即选中，第二次按下即展开或收起，不再等待抬起。
   /// 默认等待双击判定结束，适用于单击和双击必须互斥的场景。
   final bool immediateTap;
 
@@ -504,7 +504,8 @@ class _TreeViewState extends State<Tree> {
     final node = row.node;
     final key = node.value;
     final branch = node.children.isNotEmpty;
-    final immediate = branch && !widget.expandOnTap && widget.immediateTap;
+    final doubleTap = branch && !widget.expandOnTap;
+    final immediate = doubleTap && widget.immediateTap;
     final tapConfig = immediate ? const EventConfig(ignoreDoubleTapDelay: true) : null;
     final expanded = _controller.isExpanded(key);
     final selected = InheritedModel.inheritFrom<_TreeSelection>(context, aspect: key)!.selected == key;
@@ -530,7 +531,8 @@ class _TreeViewState extends State<Tree> {
         onTap: (e) {
           if (!immediate || e.tapCount <= 1) _activate(node);
         },
-        onDoubleTap: branch && !widget.expandOnTap ? (_) => toggle() : null,
+        onDoubleTapDown: immediate ? (_) => toggle() : null,
+        onDoubleTap: doubleTap && !immediate ? (_) => toggle() : null,
         onSecondaryTap: widget.event.onNodeSecondaryTap == null
             ? null
             : (event) {
@@ -589,7 +591,7 @@ class _TreeViewState extends State<Tree> {
                           if (!event.defaultPrevented && (!immediate || event.tapCount <= 1)) toggle();
                         },
                         // 行本身不识别双击时，箭头也要立即响应单击。
-                        onDoubleTap: widget.expandOnTap ? null : (event) => event.stopPropagation(),
+                        onDoubleTapDown: widget.expandOnTap ? null : (event) => event.stopPropagation(),
                       ),
                       style: expandStyle,
                       // 同一个箭头转向阅读方向的下方，展开与收起之间连续过渡。
