@@ -10,7 +10,14 @@ export 'scrollbar/desktop.dart' show DesktopScrollbar;
 
 export 'internal/two_axis_scroll.dart' show TwoAxisScroll, TwoAxisScrollbar, TwoAxisViewportBuilder;
 export 'position.dart'
-    show ScrollDriver, ScrollHostPosition, ScrollMotion, ScrollScope, ScrollObserver, OverscrollBuilder;
+    show
+        ScrollDriver,
+        ScrollHostPosition,
+        ScrollMotion,
+        ScrollScope,
+        ScrollObserver,
+        OverscrollBuilder,
+        WheelHoverRegion;
 export 'physics/physics.dart' show ScrollPhysics, AndroidScrollPhysics, IosScrollPhysics;
 export 'viewport.dart' show VirtualPaintOrder, VirtualPadding;
 

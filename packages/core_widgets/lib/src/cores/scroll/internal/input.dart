@@ -1,6 +1,9 @@
 part of '../position.dart';
 
-/// 有固定区域的双轴视口自行指出随本轴移动的部分，固定表头、列等仍正常跟踪鼠标。
+/// 自定义双轴视口的根渲染对象可实现此协议，标出随各轴移动的区域。
+///
+/// 平滑滚轮只在移动区延迟悬停，固定表头、列等仍正常跟踪鼠标。
+/// 未实现此协议的视口默认整个区域都会移动。
 abstract interface class WheelHoverRegion implements RenderBox {
   /// 本地坐标 [position] 所在的内容是否会随 [axis] 滚动。
   bool movesWithAxis(Axis axis, Offset position);
