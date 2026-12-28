@@ -21,7 +21,7 @@ const _pages = {
   ),
   'scroll/axes': (
     '双轴视口',
-    'TwoAxisScroll TwoAxisViewportBuilder TwoAxisScrollbar',
+    'TwoAxisScroll TwoAxisViewportBuilder TwoAxisScrollbar WheelHoverRegion',
   ),
   'scroll/nested': (
     '滚动接力与分页',

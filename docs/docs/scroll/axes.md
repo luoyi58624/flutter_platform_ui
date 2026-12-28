@@ -84,3 +84,12 @@ const TwoAxisScroll.virtual({
 | `const TwoAxisScrollbar({Key? key, required Axis axis})` | 创建 `TwoAxisScrollbar`。 |
 | `final Axis axis` | 滚动条负责的轴。默认不从手势方向推断。 |
 | `Widget build(BuildContext context)` | 由 Flutter 构建作用域及其子树。 |
+
+## WheelHoverRegion {#wheelhoverregion}
+
+自定义双轴视口的根渲染对象可实现此协议，标出随各轴移动的区域。 平滑滚轮只在移动区延迟悬停，固定表头、列等仍正常跟踪鼠标。 未实现此协议的视口默认整个区域都会移动。
+
+| 声明 | 说明 |
+| --- | --- |
+| `WheelHoverRegion()` | 供子类初始化。 |
+| `bool movesWithAxis(Axis axis, Offset position)` | 本地坐标 `position` 所在的内容是否会随 `axis` 滚动。 |
