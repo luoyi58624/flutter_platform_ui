@@ -13,6 +13,7 @@ import 'menus.dart';
 import 'navigation.dart';
 import 'ordering.dart';
 import 'paging.dart';
+import 'paper.dart';
 import 'rebar.dart';
 import 'selection.dart';
 import 'spectrum.dart';
@@ -331,5 +332,23 @@ class const ControlSample(
       size: .new(570, 422),
     ),
     .new('ordering', '拖动排序', .list, '按鼠标、键盘或按钮调整目录顺序', ['WinDragListBox'], OrderingSample(), size: .new(484, 446)),
+    .new(
+      'paper',
+      '页面设置',
+      .document,
+      '纸张、方向与毫米页边距',
+      ['WinPageSetupDialog', 'WinPagePreview', 'WinPageSettings', 'WinPaperSize'],
+      PaperSample(),
+      size: .new(566, 438),
+    ),
+    .new(
+      'print',
+      '打印',
+      .print,
+      '打印范围、逐份顺序和页面属性',
+      ['WinPrintDialog', 'WinPrinter', 'WinPrintRequest'],
+      PrintSample(),
+      size: .new(546, 432),
+    ),
   ];
 }

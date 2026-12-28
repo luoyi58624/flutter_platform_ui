@@ -483,6 +483,41 @@ void main() {
     expect(t.widget<WinDragListBox<String>>(box).onReorder, isNull);
   });
 
+  testWidgets('页面设置仅在确认时切换方向，恢复默认值还原毫米边距', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'paper');
+    await d.settle();
+    await d.click(d.key('page-open'));
+    await d.press(.keyA, alt: true);
+    await d.press(.keyL, alt: true);
+    await d.type('14.5', enter: true);
+    final page = find.byType(WinPagePreview);
+    expect(t.widget<WinPagePreview>(page).settings.landscape, isTrue);
+    expect(t.widget<WinPagePreview>(page).settings.margins.left, 14.5);
+    await d.click(d.key('page-default'));
+    expect(t.widget<WinPagePreview>(page).settings, const WinPageSettings());
+  });
+
+  testWidgets('打印展示桌面虚拟设备和选区副本顺序，再打开取消不清空预览', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'print');
+    await d.settle();
+    final before = d.session.device.printer;
+    await d.click(d.key('print-open'));
+    await d.press(.keyS, alt: true);
+    await d.press(.keyC, alt: true);
+    await d.type('2');
+    await d.press(.keyO, alt: true);
+    await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '确定'));
+    expect(DeskLabels.text('3, 4, 5, 3, 4, 5'), findsOne);
+    await d.click(d.key('print-open'));
+    await d.press(.escape);
+    expect(DeskLabels.text('3 页，2 份，共 6 页'), findsOne);
+    expect(d.session.device.printer, before);
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);

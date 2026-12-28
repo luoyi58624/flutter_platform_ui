@@ -86,12 +86,19 @@ class _NumberState extends InputNumberState {
 
   @override
   Widget buildContent(BuildContext context, Widget editable) {
-    if (!field.showButtons || _width < 56) return editable;
+    if (!field.showButtons || _width < 38) return editable;
     final skin = ControlSkin.of(context);
-    final vertical = !skin.fluent || _width < 106;
-    final width = vertical ? math.min(skin.classic ? 16.0 : 18.0, _width * .25) : 28.0;
+    // PrintDlgW 的经典份数框只有 38–48 逻辑像素；保留双位数字和完整的窄箭头。
     final font = skin.controlFontSize;
-    final height = MediaQuery.textScalerOf(context).scale(font) * (20 / font) + (skin.fluent ? 6 : 2);
+    final scaled = MediaQuery.textScalerOf(context).scale(font);
+    if (_width < 56 && (!skin.classic || scaled > font * 1.01)) return editable;
+    final vertical = !skin.fluent || _width < 106;
+    final width = skin.classic
+        ? 16.0
+        : vertical
+        ? math.min(18.0, _width * .25)
+        : 28.0;
+    final height = scaled * (20 / font) + (skin.fluent ? 6 : 2);
     final ratio = skin.classic ? MediaQuery.devicePixelRatioOf(context) : 1.0;
     return Row(
       children: [
