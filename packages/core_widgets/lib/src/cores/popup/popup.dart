@@ -7,7 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
-import 'package:flutter/widgets.dart' as flutter show Listener;
 
 import '../../../flutter_widgets.dart';
 import '../../extensions/axis.dart' show AxisDirectionExt;
@@ -327,7 +326,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
   HoverIntentMachine? _hover;
   Timer? _showTimer;
   int? _releasePointer;
-  int? _readingPointer;
+  VoidCallback? _stopReading;
   int? _hoverDragPointer;
   int? _outsidePointer;
   PopupTrigger? _openedBy;
@@ -706,16 +705,19 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
 
   /// 滚动接管手势会取消父级 Div 的指针序列。只在限高面板上观察原始松手，
   /// 否则开始拖动就会提前结束长按提示。悬停已接管或手动打开时没有计时器。
-  void _pauseReading(PointerDownEvent event) {
+  void _pauseReading(PointerEvent event) {
     if (_openedBy != PopupTrigger.longPress || _showTimer?.isActive != true) return;
     _cancelAutoClose();
-    _readingPointer = event.pointer;
-  }
-
-  void _finishReading(PointerEvent event) {
-    if (event.pointer != _readingPointer) return;
-    _readingPointer = null;
-    _autoCloseAfter(widget.longPressIntent.showDuration);
+    _stopReading = EventEngin.observe(
+      (input) {
+        if (input is! PointerUpEvent && input is! PointerCancelEvent) return;
+        _stopReading?.call();
+        _stopReading = null;
+        _autoCloseAfter(widget.longPressIntent.showDuration);
+      },
+      viewId: event.viewId,
+      pointer: event.pointer,
+    );
   }
 
   Widget _content(_Panel panel, bool atHeightLimit) {
@@ -723,14 +725,6 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     final interactive = active && _open;
     final config = panel.configuration;
     Widget content = panel.content ??= _buildPanel(panel);
-    if ((atHeightLimit || _readingPointer != null) && !config.longPressIntent.keepOpenOnPress) {
-      content = flutter.Listener(
-        onPointerDown: _pauseReading,
-        onPointerUp: _finishReading,
-        onPointerCancel: _finishReading,
-        child: content,
-      );
-    }
     if (config._pointer) {
       content = _pointer!.panel(panel, interactive, content);
     } else {
@@ -760,7 +754,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
         child: Div(
           key: panel.key,
           semantics: Semantics(exclude: !interactive),
-          event: interactive ? _panelEvent(_pointerDismiss) : null,
+          event: interactive ? _panelEvent(_pointerDismiss, atHeightLimit) : null,
           child: content,
         ),
       ),

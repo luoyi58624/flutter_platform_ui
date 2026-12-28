@@ -94,7 +94,7 @@ const Div({
 | `void update(Div newWidget)` | 复用节点和渲染盒，合并声明变化后同步子内容与焦点。 |
 | `void performRebuild()` | 环境或内容来源变化时刷新，能原地更新的文本不会进入这里。 |
 | `void didChangeDependencies()` | 环境依赖变化后重新确认焦点所属的作用域。 |
-| `void deactivate()` | 离树时断开逻辑继承、停表并撤下内容监听，可通过 GlobalKey 再挂载。 |
+| `void deactivate()` | 离树时断开父边、停表并撤下订阅，可通过 GlobalKey 再挂载。 |
 | `void activate()` | 重新进入树时读取新父级和环境，不重播入场动画。 |
 | `void unmount()` | 永久释放输入、时间线、焦点与订阅。外部提供的焦点和内容来源仍归调用方。 |
 | `void markContentNeedsBuild()` | **仅子类** · 让派生内容在下一次构建时重新同步载荷，例如图片就绪或缩放改变。 |

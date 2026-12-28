@@ -3,7 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+
+import '../../../../flutter_widgets.dart';
 
 import '../../../events/event.dart' show Event;
 import '../../../foundation/haptics.dart' show TouchHaptics;

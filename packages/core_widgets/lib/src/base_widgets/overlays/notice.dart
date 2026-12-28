@@ -1,8 +1,8 @@
 import 'dart:async' show Completer, Timer, scheduleMicrotask;
 
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderRepaintBoundary, SemanticsConfiguration;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
-import 'package:flutter/widgets.dart' as flutter show IgnorePointer;
 
 import 'overlay_transition.dart' show OverlayTransitions;
 
@@ -40,17 +40,15 @@ abstract final class Notice {
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
     final direction = Directionality.of(context);
     // 退场时只更新交互边界；不要再次调用可能依赖已卸载页面的业务 builder。
-    final content = RepaintBoundary(
-      child: themes.wrap(
-        Directionality(
-          textDirection: direction,
-          child: _NoticeHost(notice: notice, builder: builder),
-        ),
+    final content = themes.wrap(
+      Directionality(
+        textDirection: direction,
+        child: _NoticeHost(notice: notice, builder: builder),
       ),
     );
     final entry = OverlayEntry(
-      builder: (_) => flutter.IgnorePointer(
-        ignoring: ignorePointer || notice.isClosing,
+      builder: (_) => _NoticeBoundary(
+        passThrough: ignorePointer || notice.isClosing,
         child: ExcludeFocus(
           excluding: notice.isClosing,
           child: ExcludeSemantics(excluding: notice.isClosing, child: content),
@@ -153,6 +151,38 @@ final class NoticeController {
   void _hostDisposed() {
     _finish();
     if (_entry != null) scheduleMicrotask(_remove);
+  }
+}
+
+/// 直接在通知的重绘边界截断命中，不给根浮层额外插入一个 Div 样式祖先。
+class const _NoticeBoundary({required final bool passThrough, required super.child}) extends RepaintBoundary {
+  @override
+  _RenderNoticeBoundary createRenderObject(BuildContext context) => .new(passThrough);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderNoticeBoundary renderObject) =>
+      renderObject.passThrough = passThrough;
+}
+
+final class _RenderNoticeBoundary extends RenderRepaintBoundary {
+  _RenderNoticeBoundary(this._passThrough);
+
+  bool _passThrough;
+  set passThrough(bool value) {
+    if (value == _passThrough) return;
+    _passThrough = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      !_passThrough && super.hitTest(result, position: position);
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    // 允许读屏播报穿透提示，但不接受被遮住的交互动作。
+    if (_passThrough) config.isBlockingUserActions = true;
   }
 }
 

@@ -12,7 +12,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyRepeatEvent, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' as flutter show IgnorePointer, Semantics, Transform;
 
 import '../form/index.dart' show FormModelValueMixin;
 

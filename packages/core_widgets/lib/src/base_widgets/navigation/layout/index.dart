@@ -4,7 +4,6 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
-import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme, IconThemeData;
 
 import '../../basic/button.dart' show Button;
 import '../../basic/card.dart' show Card;

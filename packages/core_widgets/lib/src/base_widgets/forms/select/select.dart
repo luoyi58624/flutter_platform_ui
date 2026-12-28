@@ -8,7 +8,6 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, TextPainter;
 
 import '../../basic/button.dart' show Button;
 import '../checkbox/index.dart';

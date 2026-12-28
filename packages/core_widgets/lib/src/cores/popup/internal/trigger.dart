@@ -23,7 +23,8 @@ extension _PopupTriggers on PopupState {
   /// 一次打开只持有一个显示计时器。松手计时也只接受最初的指针。
   void _cancelAutoClose() {
     _releasePointer = null;
-    _readingPointer = null;
+    _stopReading?.call();
+    _stopReading = null;
     _showTimer?.cancel();
     _showTimer = null;
   }
@@ -182,23 +183,25 @@ extension _PopupTriggers on PopupState {
     );
   }
 
-  Event? _panelEvent(_PointerDismiss? dismiss) {
+  Event? _panelEvent(_PointerDismiss? dismiss, bool atHeightLimit) {
     final hover = widget.triggers.contains(PopupTrigger.hover) && widget.hoverIntent.enterable;
     final escape = widget.dismissOn.contains(PopupDismiss.escape);
     final timed = _openedBy == .longPress && widget.longPressIntent.showDuration != null;
     final keepOnHover = timed && widget.longPressIntent.keepOpenOnHover;
     final keepOnPress = timed && widget.longPressIntent.keepOpenOnPress;
+    final pauseOnPress = timed && atHeightLimit && !keepOnPress;
     final trackRelease = hover && _pointer == null && widget.hoverIntent.closeOnExit;
-    if (!hover && !keepOnHover && !keepOnPress && !escape && dismiss == null) return null;
+    if (!hover && !keepOnHover && !keepOnPress && !pauseOnPress && !escape && dismiss == null) return null;
     return Event(
       onKeyDown: escape ? _onKeyDown : null,
       onPointerUp: trackRelease ? (event) => _onRelease(event.pointerEvent) : null,
       onPointerCancel: trackRelease ? _onRelease : null,
       // 指针弹窗与所有子层共享命中记录，滚动仍由面板内的滚动组件处理。
-      onPointerDown: dismiss == null && !keepOnPress
+      onPointerDown: dismiss == null && !keepOnPress && !pauseOnPress
           ? null
           : (event) {
               if (keepOnPress) _cancelAutoClose();
+              if (pauseOnPress) _pauseReading(event.pointerEvent);
               dismiss?.markInside(event.pointerEvent);
             },
       onPointerSignal: dismiss == null

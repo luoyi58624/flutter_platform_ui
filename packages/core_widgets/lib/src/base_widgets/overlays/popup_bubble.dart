@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show BoxShadow;
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/painting.dart' show BoxShadow;
 
 /// 气泡面板：圆角面板与指向目标的箭头合成同一条轮廓后一次填充，衔接处没有拼接缝；阴影沿同一轮廓绘制。
 ///

@@ -207,7 +207,7 @@ Style copyWith({
 | 声明 | 说明 |
 | --- | --- |
 | `final MouseCursor? cursor` | 鼠标光标。继承字段。 |
-| `final PointerEvents? pointerEvents` | 指针命中行为（CSS `pointer-events` 子集，见 `PointerEvents`）。继承字段： `PointerEvents.none` 使节点自身与非 Div 内容对指针透明（命中穿透到下层）， Div 后代显式声明 `PointerEvents.auto` 可局部重新启用。 |
+| `final PointerEvents? pointerEvents` | 指针命中行为（CSS `pointer-events` 子集，见 `PointerEvents`）。继承字段： `PointerEvents.none` 使节点自身与非 Div 内容对指针透明（命中穿透到下层）， Div 后代显式声明 `PointerEvents.auto` 可局部重新启用。整棵子树穿透用 `PointerEvents.ignore`。 |
 | `final double? iconSize` | 图标字号。继承字段。 |
 | `final Color? iconColor` | 图标颜色。继承字段。 |
 | `final UserSelect? userSelect` | 选中文本行为（CSS `user-select` 子集，见 `UserSelect`）。只由 `DocsSelection` / 参与者的选区注册逻辑读取，不进入 cascade； 自下而上**最近显式声明**生效（auto / 未声明继续向上，text / all 抵消祖先 none，all 原子整选）。 |
@@ -407,4 +407,5 @@ CSS `pointer-events` 的盒模型子集（SVG 专属值不支持）。
 | --- | --- |
 | `static const PointerEvents auto` | 正常参与命中。显式声明可抵消祖先的 `none`（局部重新启用）。 |
 | `static const PointerEvents none` | 节点及其后代对指针透明（命中穿透），后代显式 `auto` 除外。 |
+| `static const PointerEvents ignore` | 整棵子树不参加指针命中。适合退场面板和纯绘制层，不允许后代用 `auto` 恢复。 |
 | `static const List<PointerEvents> values` | 按声明顺序列出全部枚举值。 |

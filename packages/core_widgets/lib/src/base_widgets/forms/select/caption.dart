@@ -53,7 +53,7 @@ abstract final class _OptionCaption {
     ({String first, int total, String Function(double) crop})? group,
   }) {
     final style = Div.of(context).textStyle.merge(field == null ? null : Style.toTextStyle(field));
-    final painter = flutter.TextPainter(
+    final painter = TextPainter(
       textDirection: direction,
       textScaler: MediaQuery.textScalerOf(context),
       locale: Localizations.maybeLocaleOf(context),

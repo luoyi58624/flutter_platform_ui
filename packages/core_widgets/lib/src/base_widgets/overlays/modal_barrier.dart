@@ -1,9 +1,8 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' hide Animation;
-import 'package:flutter/animation.dart' show Animation;
-import 'package:flutter/foundation.dart' show internal;
+import 'package:core_widgets/style.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, internal;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent, KeyRepeatEvent, LogicalKeyboardKey;
 
@@ -26,7 +25,7 @@ class ModalFocusScope extends FocusScope {
 @internal
 class const ModalScrim({
   super.key,
-  required final Animation<double> animation,
+  required final ValueListenable<double> animation,
   required final Color color,
   final Curve curve = Curves.decelerate,
   final double blur = 0,

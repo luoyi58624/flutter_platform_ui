@@ -3,7 +3,6 @@ import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/widgets.dart' as flutter show Animation, Semantics;
 
 import 'popup_bubble.dart' show PopupBubble;
 
@@ -60,7 +59,12 @@ class const Tooltip({
     transition: transition,
     popupBuilder: popupBuilder ?? _buildBubble,
     builder: _message,
-    child: message is String ? flutter.Semantics(tooltip: message as String, child: child) : child,
+    child: message is String
+        ? Div(
+            semantics: .new(properties: .new(tooltip: message as String)),
+            child: child,
+          )
+        : child,
   );
 
   Style _panelStyle(BuildContext context) =>
@@ -139,6 +143,5 @@ class _TooltipTransition extends PopupTransition {
   const _TooltipTransition();
 
   @override
-  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) =>
-      FadeTransition(opacity: animation, child: child);
+  Widget build(BuildContext context, animation, Widget child) => FadeTransition(opacity: animation, child: child);
 }

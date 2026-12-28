@@ -53,16 +53,12 @@ class _DrawerRoute<T> extends PopupRoute<T> with _DrawerInteraction<T> {
   );
 
   @override
-  Widget buildPage(
-    BuildContext context,
-    flutter.Animation<double> animation,
-    flutter.Animation<double> secondaryAnimation,
-  ) {
+  Widget buildPage(BuildContext context, animation, secondaryAnimation) {
     // 遮罩穿透时只能监听面板内拖动，底层页面仍能滚动。
     final page = Padding(
       padding: MediaQuery.viewInsetsOf(context),
-      child: flutter.Align(
-        alignment: _edge,
+      child: Div(
+        style: .new(alignment: _edge),
         child: SlideTransition(
           key: _key,
           position: Tween(begin: Offset(_edge.x, _edge.y), end: Offset.zero).animate(animation),

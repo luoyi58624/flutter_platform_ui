@@ -103,11 +103,15 @@ extension _SliderLayout on SliderState {
         ],
       ),
     );
-    final visual = _vertical
-        ? RotatedBox(quarterTurns: -1, child: rail)
-        : flutter.Transform.flip(flipX: _rtl, child: rail);
     return Positioned.fill(
-      child: flutter.IgnorePointer(child: Center(child: visual)),
+      child: Div(
+        style: .new(
+          pointerEvents: .ignore,
+          alignment: .center,
+          transform: !_vertical && _rtl ? const .scaleX(-1) : null,
+        ),
+        child: _vertical ? RotatedBox(quarterTurns: -1, child: rail) : rail,
+      ),
     );
   }
 
@@ -118,7 +122,10 @@ extension _SliderLayout on SliderState {
       top: _vertical ? _physical(position) : crossPosition,
       child: FractionalTranslation(
         translation: const Offset(-.5, -.5),
-        child: flutter.IgnorePointer(child: child),
+        child: Div(
+          style: const .new(pointerEvents: .ignore),
+          child: child,
+        ),
       ),
     );
   }
@@ -128,9 +135,8 @@ extension _SliderLayout on SliderState {
     final size = _skin.thumbSize;
     Widget child = _skin.thumbBuilder?.call(context, index) ?? const SizedBox.expand();
     if (widget.isRange) {
-      child = flutter.Semantics.fromProperties(
-        container: true,
-        properties: _semantics(index),
+      child = Div(
+        semantics: .new(container: true, properties: _semantics(index)),
         child: Focus(
           focusNode: _focusFor(index),
           canRequestFocus: !disabled,

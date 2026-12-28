@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
-import 'package:flutter/widgets.dart' hide Semantics;
+
+import '../../../flutter_widgets.dart';
 
 import '../../events/event.dart' show Event;
 import '../../styles/style/style.dart' show Style;

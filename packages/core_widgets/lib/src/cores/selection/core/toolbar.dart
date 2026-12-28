@@ -296,8 +296,8 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
       );
     }
 
-    return flutter.IgnorePointer(
-      ignoring: !visible,
+    return Div(
+      style: visible ? null : const .new(pointerEvents: .ignore),
       child: _MenuLayout(state: commands, above: above, position: position, child: commands.content),
     );
   }

@@ -77,8 +77,8 @@ class _OverlayState extends State<_Overlay> {
                 dy.clamp(viewport.top, math.max(viewport.top, viewport.bottom - size.height)),
               );
             },
-            child: flutter.ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: viewport.width, maxHeight: viewport.height),
+            child: Div(
+              style: .new(maxWidth: viewport.width, maxHeight: viewport.height),
               child: child,
             ),
           ),

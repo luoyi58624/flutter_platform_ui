@@ -85,9 +85,9 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                     ],
                   ),
                 );
-          return flutter.ConstrainedBox(
+          return Div(
             // 先约束整张面板，再让品牌外壳扣除内边距；内部滚动视口获得真实的剩余高度。
-            constraints: BoxConstraints(minWidth: width, maxWidth: width, maxHeight: widget.menuMaxHeight),
+            style: .new(minWidth: width, maxWidth: width, maxHeight: widget.menuMaxHeight),
             child: ExcludeFocus(
               child: widget.buildPanel(
                 context,

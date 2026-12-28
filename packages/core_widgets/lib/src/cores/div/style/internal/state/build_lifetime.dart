@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show internal;
-import 'package:flutter/widgets.dart';
+
+import '../../../../../../flutter_widgets.dart';
 
 import '../../../element/element.dart' show DivElement, DivInheritance;
 

@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
-import 'package:flutter/painting.dart' show BoxShadow;
 
+import '../style/box_shadow.dart' show BoxShadow;
 import '../style/style.dart';
 
 part 'table.g.dart';

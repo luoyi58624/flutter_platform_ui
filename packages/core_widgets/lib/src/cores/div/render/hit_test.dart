@@ -23,15 +23,19 @@ extension DivHitGeometry on RenderDiv {
     return hitTarget;
   }
 
-  /// 本节点解析后的 `pointer-events` 是否为 [PointerEvents.none]。
+  /// 自身是否不参与命中。只有 [PointerEvents.none] 仍允许后代恢复命中。
   ///
   /// 继承值经 cascade 落进 committed（未声明跟随最近 Div 祖先），hitTest 期
   /// 实时读取——无需任何 damage 通道，变化帧结束后 MouseTracker 重命中即生效。
-  bool get _pointerEventsNone => _committedResolved.inheritedBox.pointerEvents == PointerEvents.none;
+  bool get _pointerEventsNone => switch (_committedResolved.inheritedBox.pointerEvents) {
+    .none || .ignore => true,
+    _ => false,
+  };
 
   /// 子树命中入口（`pointer-events` 闸门）。
   bool _hitTestChildrenGated(BoxHitTestResult result, Offset position) {
     if (!_pointerEventsNone) return hitTestChildren(result, position: position);
+    if (_committedResolved.inheritedBox.pointerEvents == .ignore) return false;
     final probe = BoxHitTestResult();
     if (!hitTestChildren(probe, position: position)) return false;
     var reEnabled = false;

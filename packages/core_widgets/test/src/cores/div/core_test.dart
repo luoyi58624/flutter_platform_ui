@@ -1587,6 +1587,25 @@ void main() {
         expect(bottomTapped, isTrue);
       });
 
+      testWidgets('整棵子树穿透时后代不能恢复命中，移除后恢复普通规则', (tester) async {
+        final hits = <String>[];
+        for (final mode in [PointerEvents.ignore, PointerEvents.none]) {
+          await tester.pumpWidget(
+            buildStack(
+              topStyle: .new(pointerEvents: mode, width: 100, height: 100),
+              onTopTap: () => hits.add('top'),
+              onBottomTap: () => hits.add('bottom'),
+              topChild: Div(
+                style: const .new(pointerEvents: .auto, width: 50, height: 50),
+                event: .new(onTap: (_) => hits.add('child')),
+              ),
+            ),
+          );
+          await tester.tapAt(tester.getTopLeft(find.byKey(topKey)) + const .new(25, 25));
+        }
+        expect(hits, ['bottom', 'child', 'top']);
+      });
+
       testWidgets('El 后代显式 auto 重新启用，事件冒泡回 none 祖先', (tester) async {
         var ancestorTapped = false, childTapped = false;
         await tester.pumpWidget(
