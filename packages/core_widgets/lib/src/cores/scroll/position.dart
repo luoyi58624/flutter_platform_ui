@@ -299,6 +299,7 @@ final class ScrollHostPosition extends ChangeNotifier {
           _edgeParticipants.isNotEmpty ||
           _nested != null);
   ScrollMotion _motion = .idle;
+  bool _dragBlocksHits = false;
 
   /// 当前控制本轴的动作。
   ScrollMotion get motion => _motion;
@@ -383,6 +384,8 @@ final class ScrollHostPosition extends ChangeNotifier {
     _completion = null;
     velocity = 0;
     if (isDirectDrag) _stretch?.release();
+    // 程序定位结束也可能进入分页吸附，不能沿用上次手势的命中策略。
+    if (motion == .driven) _dragBlocksHits = false;
     final endWheel = _motion == .wheel && motion != .wheel;
     _motion = motion;
     if (endWheel) _WheelScrollChain.finish(this);
@@ -478,7 +481,8 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 新序列持有唯一代号；回调里发出的同步跳转可使该代号立即失效。
-  int _startDrag() {
+  int _startDrag(PointerDeviceKind kind) {
+    _dragBlocksHits = kind != .trackpad;
     final id = begin(.drag);
     if (id != _generation) return id;
     _chain = _buildChain();

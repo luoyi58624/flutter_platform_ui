@@ -1,5 +1,10 @@
 part of '../position.dart';
 
+/// 按下时直接读当前活动，不等下一帧。只有直接拖动及其惯性、回弹、吸附屏蔽正文。
+extension ScrollHitTest on ScrollHostPosition {
+  bool get blocksContentHits => _dragBlocksHits && (_motion == .drag || _motion == .fling);
+}
+
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。
 final class _ScrollInput {
   /// 单轴用主控制器；双轴主控制器固定为纵向，另传入横向控制器。
@@ -121,8 +126,11 @@ final class _ScrollInput {
     }
   }
 
+  /// 内层贴边起拖时，指针仍由内层持有，但实际移动的是外层。第二指不能重启这次拖动。
+  bool get _dragging => _drag != null || _main.isDirectDrag || _horizontal?.isDirectDrag == true;
+
   void _holdDrag(DragEventDetails e, DragStartBehavior behavior, DeviceGestureSettings? settings) {
-    if (_drag != null) {
+    if (_dragging) {
       e.eagerGesture();
       return;
     }
@@ -143,7 +151,7 @@ final class _ScrollInput {
 
   void _startDrag(DragEventDetails e) {
     final p = _horizontal != null && e.dragAxis == .horizontal ? _horizontal : _main;
-    if (!p.acceptsInput || !e.eagerGesture()) return;
+    if (_dragging || !p.acceptsInput || !e.eagerGesture()) return;
     final down = _down;
     _down = null;
     _axis = e.dragAxis!;
@@ -154,7 +162,7 @@ final class _ScrollInput {
     _drag = target;
     _cancelled = false;
     _lastMotion = e.timeStamp;
-    _id = target._startDrag();
+    _id = target._startDrag(e.pointerEvent.kind);
     if (_includeStart && down?.pointer == e.pointer && delta != 0 && _id == target._generation) target._dragBy(delta);
   }
 

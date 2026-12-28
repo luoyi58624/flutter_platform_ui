@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
+import 'package:flutter/widgets.dart' show Listener;
 import 'package:flutter_test/flutter_test.dart';
 
 class _Preset extends Components {
@@ -24,6 +26,7 @@ void main() {
     bool reverse = false,
     bool short = false,
     bool virtual = false,
+    Widget? row,
     Future<void> Function()? refresh,
   }) async {
     final driver = ScrollDriver();
@@ -40,7 +43,11 @@ void main() {
                   physics: physics,
                   scrollBehavior: behavior,
                   segments: [
-                    VirtualList.builder(itemCount: 10000, itemExtent: 40, itemBuilder: (_, _) => const SizedBox()),
+                    VirtualList.builder(
+                      itemCount: 10000,
+                      itemExtent: 40,
+                      itemBuilder: (_, _) => row ?? const SizedBox(),
+                    ),
                   ],
                 )
               : Scroll(
@@ -50,7 +57,7 @@ void main() {
                   scrollBehavior: behavior,
                   reverse: reverse,
                   onRefresh: refresh,
-                  children: [SizedBox(height: short ? 40 : 10000)],
+                  children: [SizedBox(height: short ? 40 : 10000, child: row)],
                 ),
         ),
       ),
@@ -59,6 +66,107 @@ void main() {
   }
 
   double stretch(WidgetTester tester) => tester.widget<StretchEffect>(find.byType(StretchEffect)).stretchStrength;
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('${platform.name} 惯性快段和慢速尾段按下只停滚动，下一次点击才命中正文', (tester) async {
+      final log = <String>[];
+      final driver = await mount(
+        tester,
+        platform: platform,
+        virtual: platform == .iOS,
+        row: Listener(
+          onPointerDown: (_) => log.add('raw'),
+          child: Div(
+            event: .new(onPointerDown: (_) => log.add('down'), onTap: (_) => log.add('tap')),
+          ),
+        ),
+      );
+      final view = find.byType(Scroll);
+      final center = tester.getCenter(view);
+      for (final ms in [32, platform == .android ? 780 : 1900]) {
+        await tester.fling(view, const .new(0, -120), 2000);
+        await tester.pump();
+        await tester.pump(.new(milliseconds: ms));
+        expect(driver.position.motion, ScrollMotion.fling);
+        expect(driver.position.velocity, ms == 32 ? greaterThan(1000) : inExclusiveRange(0, 60));
+        final offset = driver.offset;
+        log.clear();
+        await tester.tapAt(center);
+        await tester.pump(const .new(milliseconds: 50));
+        expect(driver.position.motion, ScrollMotion.idle);
+        expect(driver.offset, offset);
+        expect(log, isEmpty);
+        await tester.tapAt(center);
+        expect(log, unorderedEquals(['down', 'raw', 'tap']));
+      }
+    });
+  }
+
+  testWidgets('回弹中按住可直接反向拖动，正文等手指松开、滚动停止后才响应', (tester) async {
+    var downs = 0;
+    final driver = await mount(
+      tester,
+      platform: .iOS,
+      row: Div(event: .new(onPointerDown: (_) => downs++)),
+    );
+    final center = tester.getCenter(find.byType(Scroll));
+    final pull = await tester.startGesture(center);
+    await pull.moveBy(const .new(0, 80));
+    await pull.up();
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 70));
+    expect(driver.offset, isNegative);
+    await tester.tapAt(center);
+    expect(driver.position.motion, ScrollMotion.fling);
+    final catchDrag = await tester.startGesture(center);
+    await catchDrag.moveBy(const .new(0, -120));
+    expect(driver.offset, isPositive);
+    await catchDrag.up();
+    await tester.pumpAndSettle();
+    expect(downs, 1);
+    await tester.tapAt(center);
+    expect(downs, 2);
+  });
+
+  testWidgets('手指还没抬起就移除滚动区，取消拖动后不再访问已离树的宿主', (tester) async {
+    final driver = await mount(tester);
+    final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
+    await drag.moveBy(const .new(0, -80));
+    expect(driver.position.motion, ScrollMotion.drag);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await drag.up();
+    expect(driver.attached, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('程序滚动、触控板惯性和鼠标滚轮不挡正文点击', (tester) async {
+    var taps = 0;
+    final driver = await mount(
+      tester,
+      platform: .windows,
+      row: Div(event: .new(onTap: (_) => taps++)),
+    );
+    final view = find.byType(Scroll);
+    final center = tester.getCenter(view);
+    await tester.fling(view, const .new(0, -120), 2000);
+    final done = driver.animateTo(500, duration: const .new(milliseconds: 300));
+    await tester.pump();
+    expect(driver.position.motion, ScrollMotion.driven);
+    await tester.tapAt(center);
+    expect(taps, 1);
+    await done;
+
+    await tester.trackpadFling(view, const .new(0, -120), 2000);
+    expect(driver.position.motion, ScrollMotion.fling);
+    await tester.tapAt(center, kind: .mouse);
+    expect(taps, 2);
+    await tester.sendEventToBinding(PointerScrollEvent(position: center, kind: .mouse, scrollDelta: const .new(0, 80)));
+    expect(driver.position.motion, ScrollMotion.wheel);
+    await tester.tapAt(center, kind: .mouse);
+    expect(taps, 3);
+    await tester.pumpAndSettle();
+    await tester.pump(const .new(milliseconds: 500));
+  }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('默认平台、子树、单个列表依次覆盖；短内容可拖不改变回弹算法', (tester) async {
     for (final platform in TargetPlatform.values) {

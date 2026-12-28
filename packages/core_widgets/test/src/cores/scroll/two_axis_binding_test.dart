@@ -160,12 +160,15 @@ void main() {
   });
 
   testWidgets('双轴拖动换指不跳变，第二指取消后原指沿同一轴接回且不继承速度', (tester) async {
-    final (x, y) = await mount(tester);
+    var downs = 0;
+    final (x, y) = await mount(tester, body: .new(onPointerDown: (_) => downs++));
     final point = tester.getCenter(view);
     final first = await tester.startGesture(point);
+    expect(downs, 1);
     await first.moveBy(const .new(-35, 0));
     expect(x.offset, closeTo(35, .01));
     final second = await tester.startGesture(point + const Offset(80, -30));
+    expect(downs, 1, reason: '横轴拖动中第二指只接管视口，不应按到正文');
     await second.moveBy(const .new(-20, -70), timeStamp: const .new(milliseconds: 10));
     await second.moveBy(const .new(-20, 0), timeStamp: const .new(milliseconds: 20));
     expect(x.offset, closeTo(75, .01));
@@ -179,6 +182,8 @@ void main() {
     expect(x.offset, closeTo(85, .01));
     expect(y.offset, 0);
     expect(x.position.isScrollingNotifier.value, isFalse);
+    await tester.tapAt(point);
+    expect(downs, 2);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

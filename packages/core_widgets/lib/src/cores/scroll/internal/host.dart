@@ -156,6 +156,8 @@ class _HostState extends State<ScrollHost> with TickerProviderStateMixin, Restor
   void _save() {
     final cross = _cross;
     if (!mounted || _main.isScrollingNotifier.value || cross?.isScrollingNotifier.value == true) return;
+    // 卸载正文时会取消尚未抬起的指针。宿主此时仍 mounted，但已不能再查找 PageStorage。
+    if (_viewKey.currentContext == null) return;
     final value = _main.pixels / _unit;
     if (_driver.keepOffset || cross?.driver.keepOffset == true) {
       PageStorage.maybeOf(context)?.writeState(

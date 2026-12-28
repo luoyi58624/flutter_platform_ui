@@ -1,10 +1,15 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver, VirtualList, VirtualGrid, VirtualMasonry;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  for (final reverse in [false, true]) {
-    testWidgets('快速换向时两端都有内容，命中行和像素偏移一致 reverse=$reverse', (tester) async {
+  final inputs = [
+    for (final reverse in [false, true])
+      for (final kind in <PointerDeviceKind>[.touch, .trackpad]) (reverse, kind),
+  ];
+  for (final (reverse, kind) in inputs) {
+    testWidgets('${kind.name} 快速换向时两端都有内容，行位置和像素偏移一致 reverse=$reverse', (tester) async {
       final driver = ScrollDriver(initialPixels: 8000);
       addTearDown(driver.dispose);
       final builds = <int, int>{};
@@ -40,7 +45,7 @@ void main() {
         ),
       );
       final box = tester.getRect(find.byType(Scroll));
-      final drag = await tester.startGesture(box.center);
+      final drag = await tester.startGesture(box.center, kind: kind);
       for (final dy in [-24, -7, -61, -95, 38, 59, -362, -55, 548, 84, 20, -48, 48, -12, 12]) {
         await drag.moveBy(.new(0, dy.toDouble()));
         await tester.pump(const .new(milliseconds: 16));
@@ -51,7 +56,8 @@ void main() {
           final rect = tester.getRect(item);
           expect(rect.contains(point), isTrue, reason: '$row @ $point, offset=${driver.offset}');
           final path = tester.hitTestOnBinding(point).path;
-          expect(path.any((e) => e.target == tester.renderObject(item)), isTrue, reason: '$row @ $point');
+          final target = tester.renderObject(item);
+          expect(path.any((e) => e.target == target), kind == .trackpad, reason: '$row @ $point');
         }
       }
       await drag.up();
@@ -129,8 +135,8 @@ void main() {
     expect(reads, lessThan(130));
   });
 
-  for (final reverse in [false, true]) {
-    testWidgets('混排色块、列表、网格和瀑布流换向，缓存命中和穿透时均无空白 reverse=$reverse', (tester) async {
+  for (final (reverse, kind) in inputs) {
+    testWidgets('${kind.name} 混排色块、列表、网格和瀑布流换向，缓存命中和穿透时均无空白 reverse=$reverse', (tester) async {
       final driver = ScrollDriver();
       addTearDown(driver.dispose);
       Widget tile(double extent) => SizedBox(
@@ -171,7 +177,7 @@ void main() {
         ),
       );
       final rect = tester.getRect(find.byType(Scroll));
-      final drag = await tester.startGesture(rect.center);
+      final drag = await tester.startGesture(rect.center, kind: kind);
       final steps = [
         36,
         11,
@@ -201,18 +207,22 @@ void main() {
       for (final distance in [...steps, ...steps.reversed.map((d) => -d)]) {
         await drag.moveBy(.new(0, (reverse ? distance : -distance).toDouble()));
         await tester.pump(const .new(milliseconds: 16));
-        final boxes = tester.renderObjectList<RenderBox>(find.byType(ColoredBox)).toSet();
+        // 拖动时手指不能点到色块，是否填满窗口要独立核对实际几何。
+        final boxes = {
+          for (final box in tester.renderObjectList<RenderBox>(find.byType(ColoredBox)))
+            box: box.localToGlobal(.zero) & box.size,
+        };
         for (final x in [36.25, 260.25]) {
           for (final y in [.25, 76.25, 138.25, 219.75]) {
             final point = rect.topLeft + Offset(x, y);
-            final hit = tester.hitTestOnBinding(point).path.where((e) => boxes.contains(e.target));
-            expect(hit.length, 1, reason: 'offset=${driver.offset}, point=$point');
-            final child = hit.single.target as RenderBox;
-            expect((child.localToGlobal(.zero) & child.size).contains(point), isTrue);
+            final visible = boxes.entries.where((e) => e.value.contains(point));
+            expect(visible.length, 1, reason: 'offset=${driver.offset}, point=$point');
+            final hits = tester.hitTestOnBinding(point).path.map((e) => e.target).where(boxes.containsKey);
+            expect(hits, kind == .touch ? isEmpty : equals([visible.single.key]));
           }
         }
       }
-      await drag.cancel();
+      await drag.up();
       await tester.pumpAndSettle();
     });
   }
