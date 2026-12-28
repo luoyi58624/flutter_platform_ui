@@ -2,7 +2,7 @@
 
 **实现与结构回归已完成，性能不能据此放行。** 计时、样本置信区间和帧预算单独判定，未通过稳定性校准的项标为未验收。
 
-**[100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/RESULTS.md)**：复用同一份声明时，完整 UI 帧 P50 相对 Flutter 的差值依次为宽高 +71 µs、宽高加背景 −18 µs、文字 +195.5 µs。逐行新建等值或异值宽高声明仍是 SizedBox 的 2.18 或 2.28 倍。列表首屏和滚入的 UI P50 比官方高 2.5% 和 1.8%，不能据此忽略尾部。13 项 UI 都未通过同版自比校准。
+**[100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIRECT.md)**（`965e3b78`）：复用声明时，完整 UI 帧 P50 比 Flutter 分别多 66 µs（宽高）、少 18 µs（宽高加背景）、多 179.5 µs（文字）。逐行新建等值或异值宽高声明都约为 SizedBox 的 2.15 倍。列表首屏和滚入 P50 仅比官方高 1.1% 和 0.1%，但 P95 分别比旧版高 102、110 µs。13 项 UI 都未通过同版自比校准。[直接取值前的记录](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/RESULTS.md)单独保留。
 
 > 审核基线 `7b31313`，本轮从 `dbe89d36` 开始。[REVIEW](REVIEW.md) 第 1 节建议先只交付两个静态入口，这和 [PLAN 第 2 节](PLAN.md#2-持续更新状态从外面送进来) 不同。当前按原计划交付持续更新和两种一次解析方式，不要求调用者实现 Host，也不为普通 Div 常驻一份 StyleEngin。
 
@@ -70,6 +70,6 @@ Div 组合：目标   → 有动画才采样                    → 提交 → �
 以上为隔离工作区按包串行运行的完整套件，运行时代码取自 `0d76aedf`，含独立开关 `dd64dafe` 和空声明矩阵 `e6d677c8`。不把附加的定向复跑重复计数，也不包含其他会话后来新增的用例。根目录 `dart analyze .`、文档 API 核对（10 页、62 个导出、867 个成员）和文档站构建通过。构建后核对独立开关代码片段和完整源码。Chrome 159.0.8154.112 无头 Release 复测返回 `check: ok`。
 
 - [代码体积](SIZE.md)：`965e3b78` 计入全部移出实现与目录外接线，19,046 手写行、14,169 辅助行、1,259 生成行，合计增加 255 行。引擎入口 290 行，RenderDiv 主文件 1,473 行。手写类比基线少 2 个，公开类只新增 StyleEngin。满足原稿的规模上限，不据此推断性能。
-- [每节点内存](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/HEAP.md)：按 100 个新节点单独采集 Debug 堆，不是 AOT 的驻留内存。固定宽高、宽高加背景、文字的 GC 后每行存活增量相对旧版分别少 399、480、147 B。固定宽高仍比 SizedBox 多约 606 B。另存历史版的 32 / 64 / 128 节点敏感性检查。
+- [每节点内存](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/HEAP.md)：`0d76aedf` 按 100 个新节点单独采集 Debug 堆，不是 AOT 的驻留内存。固定宽高、宽高加背景、文字的 GC 后每行存活增量相对旧版分别少 399、480、147 B。固定宽高仍比 SizedBox 多约 606 B。另存历史版的 32 / 64 / 128 节点敏感性检查。
 - [首次挂载基准](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/README.md)以 100 个节点为主。文档页打开即测，没有开关、启动按钮或预热；正式自动化用独立进程做统计，二者不混在一起。提前给出已算目标只绕过求值的实验见[解析成本](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIAGNOSTICS.md)，没有在正式实现中留下测试分支。
 - [实际节点和文字排版](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/STRUCTURE.md)：`0d76aedf` 的 110 组结构记录与 `0f58621c` 只有显式空声明的三格结果构建次数不同。`0f58621c` 额外对框架做了插桩核对：100 个纯文本节点两侧各构建 100 个正文段落，执行 100 次段落布局。这个附加检查不是当前版本的耗时证据。
