@@ -65,6 +65,7 @@ export 'src/windows/window.dart'
 export 'src/windows/taskbar.dart' show WinTaskbar, WinTaskbarEdge, WinTaskButton, WinFlyoutSurface;
 export 'src/windows/dialog.dart' show WinDialog;
 export 'src/windows/file_dialog.dart' show WinFileDialog, WinFileDialogMode;
+export 'src/windows/find_replace.dart' show WinFindReplaceDialog;
 export 'src/windows/font_dialog.dart' show WinFontDialog;
 export 'src/windows/page_setup.dart' show WinPageSetupDialog;
 export 'src/windows/print_dialog.dart' show WinPrintDialog, WinPrinter, WinPrintRequest;

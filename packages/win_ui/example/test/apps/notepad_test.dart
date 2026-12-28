@@ -21,7 +21,7 @@ void main() {
     expect(source.lineStart(source.text, 3), source.text.length);
     expect(source.encode('行一\n二'), '行一\r\n二');
     expect(PlainText('Unix\n').encode('a\n'), 'a\n');
-    final search = PadSearch()
+    final search = WinTextSearch()
       ..term = 'a.'
       ..replacement = r'$1';
     const body = 'a. af A.';

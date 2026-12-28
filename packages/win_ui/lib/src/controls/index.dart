@@ -52,6 +52,7 @@ export 'tabs.dart' show WinTabs, WinDocumentTabs, WinScrollStrip;
 export 'text_block.dart' show WinTextBlock;
 export 'text_editor.dart' show WinTextEditor, WinRichEditBox, WinRichEditBoxState;
 export 'text_format.dart' show WinTextFormat, WinTextRun, WinTextEffect;
+export 'text_search.dart' show WinTextSearch;
 export 'tile_grid.dart' show WinTileButton, WinTileGrid, WinTileItem, WinTileSize;
 export 'toggle.dart' show WinCheckbox, WinRadio, WinRadioButtons, WinSelectorBar, WinSwitch;
 export 'uniform_grid.dart' show WinUniformGrid;

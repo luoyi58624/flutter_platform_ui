@@ -38,12 +38,10 @@ class _PadState extends State<NotepadApp> {
   final editor = GlobalKey<InputState>();
   ValueNotifier<String>? _model;
   final _focus = FocusNode(debugLabel: '记事本正文');
-  final search = PadSearch();
+  final search = WinTextSearch();
   bool wordWrap = false, status = true, busy = false;
   int zoom = 100;
-  String family = 'Consolas';
-  double fontSize = 16;
-  bool bold = false, italic = false;
+  WinTextFormat font = const .new(family: 'Consolas', size: 16);
   final location = ValueNotifier<(int, int)>((1, 1));
   final menu = ValueNotifier((undo: false, redo: false, selected: false, empty: true));
   String get content => editor.currentState?.text ?? source.text;
@@ -280,12 +278,7 @@ class _PadState extends State<NotepadApp> {
                 modelValue: _model,
                 readOnly: preview,
                 wordWrap: wordWrap,
-                style: Style(
-                  fontFamily: family,
-                  fontSize: fontSize * zoom / 100,
-                  fontWeight: bold ? .w700 : .w400,
-                  fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-                ),
+                style: font.style.copyWith(fontSize: font.size! * zoom / 100),
               ),
             ),
             if (status && height >= 120)
