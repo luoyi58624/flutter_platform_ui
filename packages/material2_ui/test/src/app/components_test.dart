@@ -3,14 +3,16 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-class _WithoutScrollChrome extends M2Components {
-  const _WithoutScrollChrome();
+class _ReaderComponents extends M2Components {
+  const _ReaderComponents();
 
   @override
-  ScrollbarBuilder? get scrollbarBuilder => null;
+  ScrollbarBuilder get scrollbarBuilder =>
+      (_) => const NoScrollbar();
 
   @override
-  RefresherBuilder? get refresherBuilder => null;
+  RefresherBuilder get refresherBuilder =>
+      (_) => .new();
 }
 
 void main() {
@@ -80,18 +82,17 @@ void main() {
     expect(painters.map((p) => (p.thickness, p.ignorePointer)), [(4.0, true), (6.0, false)]);
   }, variant: TargetPlatformVariant.only(.windows));
 
-  testWidgets('切换子树预设保留滚动位置，空实现不会回退到 M2 或系统滚动条', (tester) async {
+  testWidgets('切换预设保留滚动位置，关闭滚动条不影响下拉刷新', (tester) async {
     final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
-    final refresh = RefreshController();
     var count = 0;
+    const row = ValueKey('content');
     final list = Scroll(
       controller: scroll,
-      refreshController: refresh,
       onRefresh: () async {
         count++;
       },
-      children: const [SizedBox(height: 1800)],
+      children: const [SizedBox(key: row, height: 1800)],
     );
     Future<void> mount(Components components) => tester.pumpWidget(
       Directionality(
@@ -102,10 +103,20 @@ void main() {
       ),
     );
 
-    await mount(const _WithoutScrollChrome());
+    Future<void> pull({required bool movesContent}) async {
+      final gesture = await tester.startGesture(const .new(200, 100));
+      await gesture.moveBy(const .new(0, 30));
+      await gesture.moveBy(const .new(0, 180));
+      await tester.pump();
+      expect(tester.getTopLeft(find.byKey(row)).dy, movesContent ? greaterThan(0) : isZero);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    await mount(const _ReaderComponents());
     expect(bars, findsNothing);
-    await refresh.show();
-    expect(count, 0);
+    await pull(movesContent: false);
+    expect(count, 1);
     scroll.jumpTo(120);
     // 依赖变化时 Flutter 可替换 ScrollHostPosition；列表 State 和真实偏移应保留。
     final state = scroll.position;
@@ -114,20 +125,16 @@ void main() {
     expect(scroll.position, same(state));
     expect(scroll.offset, 120);
     scroll.jumpTo(0);
-    final task = refresh.show();
-    await tester.pumpAndSettle();
-    await task;
-    expect(count, 1);
+    await pull(movesContent: true);
+    expect(count, 2);
     await mount(const Components());
     expect(bars, findsOneWidget);
-    final coreTask = refresh.show();
-    await tester.pumpAndSettle();
-    await coreTask;
-    expect(count, 2);
-    await mount(const _WithoutScrollChrome());
-    await refresh.show();
+    await pull(movesContent: true);
+    expect(count, 3);
+    await mount(const _ReaderComponents());
     expect(bars, findsNothing);
-    expect(count, 2);
+    await pull(movesContent: false);
+    expect(count, 4);
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('单个容器可覆盖滚动条；编辑器只在外层安装一次，关闭时双轴均不安装', (tester) async {
@@ -141,7 +148,7 @@ void main() {
     expect(bars, findsNothing);
     await mount(
       const ComponentProvider(
-        components: _WithoutScrollChrome(),
+        components: _ReaderComponents(),
         child: Scroll.virtual(scrollbar: M2Scrollbar(), segments: []),
       ),
     );

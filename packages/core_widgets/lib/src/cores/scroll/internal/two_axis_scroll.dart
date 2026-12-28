@@ -109,7 +109,7 @@ class TwoAxisScroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final components = ComponentProvider.of(context);
-    final bar = scrollbars ? scrollbar ?? components.scrollbarBuilder?.call(context) : null;
+    final bar = scrollbars ? scrollbar ?? components.scrollbarBuilder(context) : null;
     final behavior = ScrollConfiguration.of(context);
     return ScrollHost(
       driver: verticalController,

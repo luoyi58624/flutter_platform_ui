@@ -23,12 +23,6 @@ class _Preset extends M2Components {
   PlatformIcons get icons => const _Icons();
 }
 
-class _NoIcons extends Components {
-  const _NoIcons();
-  @override
-  PlatformIcons? get icons => null;
-}
-
 void main() {
   const target = Div(
     key: ValueKey('target'),
@@ -176,12 +170,13 @@ void main() {
     expect(menus, findsNothing);
   }, variant: TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
 
-  testWidgets('显式关闭图标时不回退为字符；面板局部主题和显式命令图标仍可覆盖', (tester) async {
+  testWidgets('核心图标预设覆盖外层品牌字形，面板局部主题和显式命令图标仍优先', (tester) async {
     final popup = GlobalKey<PopupState>();
+    const preset = Components();
     await tester.pumpWidget(
       M2TestHost.build(
         ComponentProvider(
-          components: const _NoIcons(),
+          components: preset,
           child: M2ContextMenu(
             popupKey: popup,
             menus: commands,
@@ -196,8 +191,9 @@ void main() {
     await tester.pumpAndSettle();
     final panel = tester.widget<Menu>(menus);
     expect(panel.style.style!.borderRadius, BorderRadius.circular(13));
-    expect(panel.backIcon, isNull);
+    expect(panel.backIcon, preset.icons.back);
     expect(icon(Icons.star), findsOneWidget);
+    expect(icon(preset.icons.submenu), findsOneWidget);
     expect(icon('›'), findsNothing);
     expect(icon(Icons.chevron_right), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));

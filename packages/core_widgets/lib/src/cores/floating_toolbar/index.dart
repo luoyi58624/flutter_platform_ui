@@ -127,7 +127,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
           ? Div(
               key: const ValueKey('floating-toolbar-more'),
               style: Style(width: 18, height: 18, iconSize: 18, iconColor: ink, alignment: .center),
-              child: widget.moreIcon ?? ComponentProvider.of(context).icons?.more,
+              child: widget.moreIcon ?? ComponentProvider.of(context).icons.more,
             )
           : Row(
               mainAxisSize: .min,

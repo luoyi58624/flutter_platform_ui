@@ -88,15 +88,13 @@ class const M2Table({
       ),
       sortHeaderBuilder: (header) =>
           header.withRipple(color: style.sortActive.iconColor ?? style.sortActive.color, opacity: .12),
-      icons: icons == null
-          ? null
-          : (
-              check: icons.check,
-              remove: icons.remove,
-              expand: icons.tableExpand,
-              ascending: icons.sortAscending,
-              descending: icons.sortDescending,
-            ),
+      icons: (
+        check: icons.check,
+        remove: icons.remove,
+        expand: icons.tableExpand,
+        ascending: icons.sortAscending,
+        descending: icons.sortDescending,
+      ),
       unsortedIcon: icons is M2PlatformIcons ? Icons.unfold_more : null,
       labels: const (selectAll: '选择所有可选行', select: '选择行', details: '行详情', ascending: '升序', descending: '降序'),
     );

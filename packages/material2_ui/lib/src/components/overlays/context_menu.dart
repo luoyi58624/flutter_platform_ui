@@ -66,7 +66,7 @@ class const M2ContextMenu({
       hoverIntent: hoverIntent,
       itemBuilder: itemBuilder ?? (material ? M2MenuItem.decorate : null),
       itemStyleBuilder: itemStyleBuilder ?? (material ? M2MenuItem.styleFor : MaterialMenuStyle.itemStyle),
-      backIcon: backIcon ?? M2PlatformIcons.resolve(context)?.back,
+      backIcon: backIcon ?? M2PlatformIcons.resolve(context).back,
       style: material ? M2Menu.styleFor(context, style: style, themeData: themeData) : MaterialMenuStyle.resolve(style),
       transition: transition ?? MaterialMenuTransitions.contextMenu,
       child: child,

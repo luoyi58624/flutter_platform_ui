@@ -46,7 +46,7 @@
 - [IosScrollPhysics](physics/ios.dart) 在 iOS、Windows、Linux 上使用普通减速率，macOS 使用 `fast: true`。向外拉有阻力，向内甩得足够快时会穿过边界继续滑行。短内容需要回弹时使用 `alwaysScrollable: true`。
 - [运动调度](physics/motion.dart) 只维护当前轴的时钟与实际位移。双轴可共用同一个不可变物理对象，但不能共用一条正在运行的惯性曲线。
 
-`ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现。每个视口可以单独覆盖；全局设置返回 null 表示不安装该项。直接传入 `onRefresh` 即可启用平台刷新器，`RefreshController.show()` 主动刷新，`close()` 只收起指示器。
+`ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器，`RefreshController.show()` 主动刷新，`close()` 只收起指示器。
 
 ## 滚动条
 

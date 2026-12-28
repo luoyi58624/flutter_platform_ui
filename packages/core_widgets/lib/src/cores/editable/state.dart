@@ -1363,10 +1363,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Widget _buildInteractionHost(Widget editorRoot, SelectionSessionPolicy policy, Color handleColor) {
     // 多行滚动条固定覆盖整个根视图；正文、附属槽位和 padding 都在它里面。
     // 外层普通指针供默认滚动条继承，正文命中时仍由内部文本光标接管。
-    final bar = !_buffer.singleLine && scrollbars
-        ? ComponentProvider.of(context).scrollbarBuilder?.call(context)
-        : null;
-    if (bar != null) {
+    if (!_buffer.singleLine && scrollbars) {
+      final bar = ComponentProvider.of(context).scrollbarBuilder(context);
       final vertical = bar.build(context, editorRoot, _vertical, .down);
       Widget bars = identical(vertical, editorRoot)
           ? editorRoot

@@ -88,7 +88,7 @@ class const M2Menu({
   }) {
     final vars = Div.of(context);
     final icons = M2PlatformIcons.resolve(context);
-    final check = icons?.check;
+    final check = icons.check;
     final config = (vars.getVar<MenuStyle>(M2Menu) ?? const MenuStyle()).merge(style);
     final local = config.style?.resolveEnvironment(context);
     final limit = availableWidth ?? MediaQuery.maybeSizeOf(context)?.width ?? double.infinity;
@@ -151,8 +151,8 @@ class const M2Menu({
       // 保留自定义预设的前缀勾选；默认样式只在行尾画一份状态标记。
       selectedIcon: check == Icons.check ? null : check,
       checkIndicator: check == Icons.check ? M2MenuInk.check(compact: compact) : null,
-      // 预设图标自行处理 RTL。显式关闭图标时不要落回核心的文本箭头。
-      submenuIcon: icons?.submenu ?? const SizedBox.shrink(),
+      // 预设图标自行处理 RTL。
+      submenuIcon: icons.submenu,
     ).merge(config);
     // 仅当某一条快捷键与勾选列共用一行时，才额外为该列留出 60。
     if (config.shortcutPolicy == null &&
@@ -174,7 +174,7 @@ class const M2Menu({
         style: _resolve(context, style, themeData, availableWidth: box.maxWidth, items: items),
         itemStyleBuilder: M2MenuItem.styleFor,
         itemBuilder: M2MenuItem.decorate,
-        backIcon: M2PlatformIcons.resolve(context)?.back,
+        backIcon: M2PlatformIcons.resolve(context).back,
         hoverIntent: hoverIntent,
         onClose: onClose,
         viewportPadding: viewportPadding,

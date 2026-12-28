@@ -28,13 +28,18 @@ class _NoControls extends SelectionStyle {
 void main() {
   testWidgets('Components 默认提供平台滚动和选区反馈', (tester) async {
     const components = Components();
-    expect(components.scrollbarBuilder, isNotNull);
-    expect(components.refresherBuilder, isNotNull);
+    const child = SizedBox.shrink();
+    await tester.pumpWidget(child);
+    final context = tester.element(find.byWidget(child));
+    final android = defaultTargetPlatform == .android || defaultTargetPlatform == .fuchsia;
+    final ios = defaultTargetPlatform == .iOS;
+    final bar = components.scrollbarBuilder(context);
+    expect(bar, android ? isA<AndroidScrollbar>() : (ios ? isA<IosScrollbar>() : isA<DesktopScrollbar>()));
+    expect(components.refresherBuilder(context), android ? isA<AndroidRefresher>() : isA<IosRefresher>());
     final style = components.selectionStyle;
     expect(style, same(const SelectionStyle()));
     expect(style.contextMenuBuilder, SelectionMenus.contextMenu);
     expect(style.floatingToolbarBuilder, SelectionMenus.toolbar);
-    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     expect(style.handleBuilder, ios ? buildIosHandle : buildAndroidHandle);
     expect(style.magnifierBuilder, ios ? buildIosMagnifier : buildAndroidMagnifier);
     expect(style.magnifierSize, ios ? const Size(80, 47.5) : const Size(100, 48));

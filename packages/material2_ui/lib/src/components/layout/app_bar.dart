@@ -42,7 +42,6 @@ class const M2AppBar({
   /// 仅在 M2 顶栏中使用品牌按钮，路由判断和退出仍由基础顶栏负责。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
     final icons = M2PlatformIcons.resolve(context);
-    if (icons == null) return const SizedBox.shrink();
     final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
     return M2IconButton(
       icon: close ? icons.close : icons.back,

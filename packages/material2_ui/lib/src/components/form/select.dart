@@ -204,22 +204,18 @@ class M2Select<T extends Object> extends Select<T> {
     final clear = state.canClear;
     final arrow = identical(icons, const M2PlatformIcons())
         ? (state.isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down)
-        : (state.isOpen ? icons?.collapse : icons?.expand);
+        : (state.isOpen ? icons.collapse : icons.expand);
     final width = searchable
         ? _searchActionWidth(available, clear, compact)
-        : InputAppearance.actionWidth(available, count: (clear ? 1 : 0) + (arrow != null ? 1 : 0), compact: compact);
+        : InputAppearance.actionWidth(available, count: clear ? 2 : 1, compact: compact);
     Style action(double size) => Style(width: size, height: size, iconSize: compact ? 20 : 24);
-    Widget label(String text) => FittedBox(
-      fit: .scaleDown,
-      child: Div(child: text),
-    );
     return Row(
       mainAxisSize: .min,
       children: [
         if (clear)
           StopPropagation(
             child: M2IconButton(
-              icon: icons?.close ?? label('清除'),
+              icon: icons.close,
               tooltip: clearLabel,
               style: action(math.min(width, 40)),
               onTap: (event) {
@@ -232,7 +228,7 @@ class M2Select<T extends Object> extends Select<T> {
           M2IconButton(
             key: const ValueKey('select-toggle'),
             style: action(width),
-            icon: arrow ?? label(state.isOpen ? '收起' : '展开'),
+            icon: arrow,
             tooltip: state.isOpen ? '收起选项' : '展开选项',
             disabled: !state.enabled,
             onTap: (event) {
@@ -240,7 +236,7 @@ class M2Select<T extends Object> extends Select<T> {
               state.toggle();
             },
           )
-        else if (arrow != null)
+        else
           ExcludeSemantics(
             child: Div(
               style: Style(width: width, alignment: .center),
@@ -292,7 +288,7 @@ class M2Select<T extends Object> extends Select<T> {
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => M2RowInk.ripple(row);
 
   @override
-  Object? selectedMark(BuildContext context) => M2PlatformIcons.resolve(context)?.check;
+  Object? selectedMark(BuildContext context) => M2PlatformIcons.resolve(context).check;
 }
 
 /// 默认配色安装在整个选择器外，触发器和根 Overlay 的候选使用同一份环境。

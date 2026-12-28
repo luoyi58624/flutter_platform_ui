@@ -20,7 +20,7 @@ class _SelectIcons extends M2PlatformIcons {
 class _Preset extends Components {
   const _Preset(this.icons);
   @override
-  final PlatformIcons? icons;
+  final PlatformIcons icons;
 }
 
 void main() {
@@ -479,9 +479,9 @@ void main() {
     }
   });
 
-  testWidgets('选择器遵守最近图标预设，显式关闭图标时文本操作仍然可用', (tester) async {
+  testWidgets('切换最近的图标预设后，展开、选中和清除操作使用新图标', (tester) async {
     final key = GlobalKey<SelectState<String>>();
-    Widget scene(PlatformIcons? icons) => M2TestHost.build(
+    Widget scene(PlatformIcons icons) => M2TestHost.build(
       ComponentProvider(
         components: _Preset(icons),
         child: SizedBox(
@@ -503,14 +503,15 @@ void main() {
     expect(mark, findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    await tester.pumpWidget(scene(null));
+    await tester.pumpWidget(scene(const M2PlatformIcons()));
     await tester.pumpAndSettle();
-    expect(tester.widget<M2IconButton>(toggle).icon, isNot(isA<IconData>()));
+    expect(tester.widget<M2IconButton>(toggle).icon, Icons.arrow_drop_down);
+    expect(tester.widget<M2IconButton>(clear).icon, Icons.close);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(key.currentState!.isOpen, isTrue);
     expect(mark, findsNothing);
-    expect(find.byWidgetPredicate((w) => w is Div && w.child == Icons.check), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == Icons.check), findsOneWidget);
     await tester.tap(clear);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, isNull);

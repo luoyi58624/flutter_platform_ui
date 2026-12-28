@@ -5,11 +5,9 @@ import 'package:material_ui/material_ui.dart' show Icons;
 class M2PlatformIcons extends PlatformIcons {
   const M2PlatformIcons();
 
-  /// 独立控件使用 M2 图标；安装预设后只使用最近一层，尊重显式关闭图标的请求。
-  static PlatformIcons? resolve(BuildContext context) {
-    final preset = ComponentProvider.maybeOf(context);
-    return preset == null ? const M2PlatformIcons() : preset.icons;
-  }
+  /// 独立控件使用 M2 图标；安装预设后使用最近一层的图标集。
+  static PlatformIcons resolve(BuildContext context) =>
+      ComponentProvider.maybeOf(context)?.icons ?? const M2PlatformIcons();
 
   @override
   IconData get back => Icons.arrow_back;

@@ -14,7 +14,7 @@ abstract final class SelectionMenus {
       items: items(context, state),
       style: PlatformMenuStyle.resolve(),
       itemStyleBuilder: PlatformMenuStyle.itemStyle,
-      backIcon: ComponentProvider.of(context).icons?.back,
+      backIcon: ComponentProvider.of(context).icons.back,
       onClose: state.close,
     ),
   );

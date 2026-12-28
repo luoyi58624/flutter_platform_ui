@@ -55,7 +55,7 @@ class const M2Tree({
     final defaults = styleFor(context, height: height, themeData: themeData);
     return Tree(
       controller: controller,
-      expandIcon: M2PlatformIcons.resolve(context)?.treeExpand,
+      expandIcon: M2PlatformIcons.resolve(context).treeExpand,
       event: event,
       builder: builder,
       labelTooltip: _labelTooltip,

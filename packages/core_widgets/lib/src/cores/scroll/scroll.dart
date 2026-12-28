@@ -250,7 +250,7 @@ class Scroll extends StatelessWidget {
   Widget build(BuildContext context) {
     final direction = getAxisDirectionFromAxisReverseAndDirectionality(context, scrollDirection, reverse);
     final components = ComponentProvider.of(context);
-    final bar = scrollbar ?? components.scrollbarBuilder?.call(context);
+    final bar = scrollbar ?? components.scrollbarBuilder(context);
     final behavior = scrollBehavior ?? ScrollConfiguration.of(context);
     return ScrollHost(
       driver: controller,
@@ -267,13 +267,12 @@ class Scroll extends StatelessWidget {
       semanticChildCount: semanticChildCount ?? children?.length,
       builder: (context, position, _, devices, key) {
         final explicit = refresher;
-        final builder = onRefresh == null || explicit != null ? null : components.refresherBuilder;
-        final refresh = onRefresh == null || (explicit == null && builder == null)
+        final refresh = onRefresh == null
             ? null
             : _ScrollRefresh(
                 onRefresh: onRefresh!,
                 controller: refreshController,
-                refresherBuilder: explicit == null ? builder! : (_) => explicit,
+                refresherBuilder: explicit == null ? components.refresherBuilder : (_) => explicit,
               );
         final inset = padding.resolve(Directionality.maybeOf(context));
         final Widget body;
@@ -319,7 +318,7 @@ class Scroll extends StatelessWidget {
           overscrollBuilder ?? components.overscrollBuilder,
           KeyedSubtree(key: key, child: viewportDecorator?.call(context, body) ?? body),
         );
-        return bar?.build(context, content, position.driver, direction) ?? content;
+        return bar.build(context, content, position.driver, direction);
       },
     );
   }

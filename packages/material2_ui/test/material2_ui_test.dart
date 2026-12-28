@@ -47,8 +47,8 @@ void main() {
     expect(m2.floatingToolbarBuilder, MaterialSelectionMenus.toolbar);
     final context = tester.element(find.byType(Column));
     for (final components in seen) {
-      expect(components.scrollbarBuilder?.call(context), isA<AndroidScrollbar>());
-      expect(components.refresherBuilder?.call(context), isA<AndroidRefresher>());
+      expect(components.scrollbarBuilder(context), isA<AndroidScrollbar>());
+      expect(components.refresherBuilder(context), isA<AndroidRefresher>());
     }
     expect(seen[2].selectionStyle.floatingToolbarBuilder, isNull);
     expect(seen[2].selectionStyle.contextMenuBuilder, m2.contextMenuBuilder);

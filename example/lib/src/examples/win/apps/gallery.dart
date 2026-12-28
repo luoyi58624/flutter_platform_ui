@@ -58,7 +58,7 @@ class _GalleryState extends State<_Gallery> {
         ContextMenu(
           style: PlatformMenuStyle.resolve(),
           itemStyleBuilder: PlatformMenuStyle.itemStyle,
-          backIcon: ComponentProvider.of(context).icons?.back,
+          backIcon: ComponentProvider.of(context).icons.back,
           menus: [
             MenuItem(
               title: '主题色',

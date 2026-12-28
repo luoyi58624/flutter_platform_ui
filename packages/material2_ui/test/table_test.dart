@@ -8,12 +8,6 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/host.dart';
 import 'support/ripple_frame.dart';
 
-class _NoIcons extends Components {
-  const _NoIcons();
-  @override
-  PlatformIcons? get icons => null;
-}
-
 void main() {
   Finder text(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
   Finder mark(IconData icon) => find.byWidgetPredicate((w) => w is Div && w.child == icon);
@@ -346,13 +340,13 @@ void main() {
     expect(text('关于成员'), findsOneWidget);
   });
 
-  testWidgets('读取最近的图标预设，显式关闭图标后不强行注入品牌字形', (tester) async {
+  testWidgets('切换核心和 M2 预设时排序标记跟随最近的图标集', (tester) async {
     final data = controller()..sort('name');
     addTearDown(() async {
       await tester.pumpWidget(Div());
       data.dispose();
     });
-    for (final preset in [const Components(), const _NoIcons()]) {
+    for (final preset in [const Components(), const M2Components()]) {
       await tester.pumpWidget(
         M2TestHost.build(
           ComponentProvider(
@@ -362,8 +356,8 @@ void main() {
         ),
       );
       final table = tester.widget<Table>(find.byType(Table));
-      expect(table.icons?.ascending, preset.icons?.sortAscending);
-      expect(mark(Icons.arrow_upward), findsNothing);
+      expect(table.icons?.ascending, preset.icons.sortAscending);
+      expect(mark(Icons.arrow_upward), preset is M2Components ? findsOneWidget : findsNothing);
     }
   });
 

@@ -109,7 +109,7 @@ class ReaderComponents extends M2Components {
   SelectionStyle get selectionStyle => const ReaderStyle();
 
   @override
-  ScrollbarBuilder? get scrollbarBuilder => null;
+  ScrollbarBuilder get scrollbarBuilder => (_) => const NoScrollbar();
 }
 
 Widget reader(Widget child) => ComponentProvider(
