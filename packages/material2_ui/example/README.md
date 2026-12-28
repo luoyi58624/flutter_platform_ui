@@ -22,7 +22,7 @@
 
 ## 查看与复制示例代码
 
-在每个演示下方点「查看代码」，或按 Tab 聚焦后用回车、空格展开。总览的四张卡片和 33 个详情页都能操作；[按钮](screenshots/m2-code-two-demos.png)、列表行和开关各有两段演示，分别展开。可以[同时对照](screenshots/m2-code-overview.png)，收起不重置演示状态。源码默认折行；[窄屏](screenshots/m2-code-narrow.png)下可关闭换行横向阅读。[复制](screenshots/m2-code-copy.png)取整段代码，不只取当前可见的行。
+在每个演示下方点「查看代码」，或按 Tab 聚焦后用回车、空格展开。源码在按钮下方展开，加载完成不会自动滚动页面。总览的四张卡片和 33 个详情页都能操作；[按钮](screenshots/m2-code-two-demos.png)、列表行和开关各有两段演示，分别展开。可以[同时对照](screenshots/m2-code-overview.png)，收起不重置演示状态。源码默认折行；[窄屏](screenshots/m2-code-narrow.png)下可关闭换行横向阅读。[复制](screenshots/m2-code-copy.png)取整段代码，不只取当前可见的行。
 
 每段都是一个 Dart 库，不是带 `main()` 的完整应用。放到已按[应用入口](lib/main.dart)注册 `ComponentProvider(components: const M2Components(), …)` 和本地化的工程中，使用对应的示例组件即可。复制时会把示例私有导入换成公开导入，并在末尾补齐用到的卡片或加载辅助组件。不同示例请分文件保存。
 

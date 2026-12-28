@@ -55,6 +55,34 @@ void main() {
     }
   });
 
+  testWidgets('图标按钮页展开、收起和再次展开源码时，原来的演示与按钮保持原位', (tester) async {
+    final entry = Exhibit.named('icon_button');
+    await Evidence.mount(
+      tester,
+      DefaultAssetBundle(
+        bundle: _Files(),
+        child: GalleryApp(initialPage: entry),
+      ),
+      const .new(1268, 684),
+    );
+    final handle = toggle(entry.path);
+    final page = ScrollScope.maybeOf(tester.element(handle), axis: .vertical)!;
+    final offset = page.pixels;
+    final extent = page.maxScrollExtent;
+    final origin = tester.getTopLeft(handle);
+    for (final open in [true, false, true]) {
+      await tester.tap(handle);
+      await tester.pump();
+      expect(page.pixels, offset);
+      await tester.pumpAndSettle();
+      expect(panel, open ? findsOneWidget : findsNothing);
+      // 面板可以延伸到屏幕下方，增长的应是可滚动范围，而不是当前偏移。
+      expect(page.maxScrollExtent, open ? greaterThan(extent) : equals(extent));
+      expect(page.pixels, offset);
+      expect(tester.getTopLeft(handle), origin);
+    }
+  });
+
   testWidgets('未展开不读取；总览预览独立展开，换肤和折叠不清空保存记录', (tester) async {
     final files = _Files();
     final key = await Evidence.mount(
@@ -70,8 +98,10 @@ void main() {
     await tester.pumpAndSettle();
     final first = toggle('lib/src/previews/button.dart');
     final second = toggle('lib/src/previews/input.dart');
+    final origin = tester.getTopLeft(first);
     await tester.tap(first);
     await tester.pumpAndSettle();
+    expect(tester.getTopLeft(first), origin);
     expect(files.reads, ['lib/src/previews/button.dart']);
     expect(find.text('button.dart'), findsOneWidget);
     expect(panel, findsOneWidget);
@@ -92,8 +122,10 @@ void main() {
       final handle = toggle('lib/src/previews/$name.dart');
       await ScrollScope.reveal(tester.element(handle));
       await tester.pumpAndSettle();
+      final anchor = tester.getTopLeft(handle);
       await tester.tap(handle);
       await tester.pumpAndSettle();
+      expect(tester.getTopLeft(handle), anchor);
       expect(find.text('$name.dart'), findsOneWidget);
       expect(copy.hitTestable(), findsOneWidget);
       await tester.tap(handle);

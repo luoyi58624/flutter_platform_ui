@@ -8,6 +8,7 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/evidence.dart';
 
 void main() {
+  Evidence.enableShadows();
   setUpAll(Evidence.loadFonts);
   final field = find.byWidgetPredicate((w) => w is M2Input && w.placeholder == '搜索开发技术');
   final clear = find.byWidgetPredicate((w) => w is M2IconButton && w.tooltip == '清除');
@@ -49,6 +50,21 @@ void main() {
       ),
     );
   }
+
+  testWidgets('亮色搜索面板有投影无外框，与输入框等宽并保留首尾间距', (tester) async {
+    await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('dropdown')), const .new(1268, 684));
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    final surface = find.byWidgetPredicate((w) => w is Div && w.style?.boxShadow == M2Shadow.menu);
+    expect(tester.widget<Div>(surface).style!.border, isNull);
+    final panel = tester.getRect(surface);
+    final input = tester.getRect(field);
+    expect(panel.left, input.left);
+    expect(panel.right, input.right);
+    expect(tester.getTopLeft(item('Flutter')).dy, panel.top + 8);
+    expect(tester.getSize(item('Dart')).height, 48);
+    expect(tester.getBottomRight(item('iOS')).dy, panel.bottom - 8);
+  });
 
   testWidgets('自由检索：唯一匹配回车补全，多匹配须显式选择，Escape 和无结果不改原文', (tester) async {
     await mount(tester);

@@ -63,7 +63,7 @@ abstract final class DemoSource {
   }
 }
 
-/// 只管理演示下方的源码。初次展开才读取资源，收起时卸载正文，不重建正在操作的示例。
+/// 初次展开才读取资源，收起时卸载正文。源码只向下展开，加载完成也不移动外层页面。
 class DemoCode extends StatefulWidget {
   const DemoCode({super.key, required this.path, required this.title});
 
@@ -164,15 +164,6 @@ class _SourcePanelState extends State<_SourcePanel> {
   bool _wrap = true;
 
   @override
-  void initState() {
-    super.initState();
-    // 按钮位于长演示底部时只滚动必要的距离，保留上面的收起入口。
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.findRenderObject()?.showOnScreen();
-    });
-  }
-
-  @override
   void dispose() {
     _feedback?.cancel();
     super.dispose();
@@ -200,7 +191,6 @@ class _SourcePanelState extends State<_SourcePanel> {
     final dark = theme.isDark;
     final hairline = theme.textColor.withValues(alpha: dark ? .22 : .14);
     return Padding(
-      // 自动滚动后仍能看到完整下边框，避免最后一行紧贴窗口边缘。
       padding: const EdgeInsets.only(top: 4, bottom: 12),
       child: DecoratedBox(
         decoration: BoxDecoration(

@@ -44,6 +44,7 @@ void main() {
 - 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `M2IconButton` 或 `M2Switch`，不会再次激活整行；整行控制同一个开关用 `M2Switch.tile`。
 - `M2Tree` 默认文本过长时，鼠标[停在文件名上](example/screenshots/m2-tree-preview-hover.png)或用键盘定位（[浅色](example/screenshots/m2-tree-preview-wide.png)、[暗色 RTL](example/screenshots/m2-tree-preview-end.png)），停留半秒即可查看全名。鼠标移出或树持焦时按 Escape 收起，点击相邻文件仍然有效。自定义内容不自动添加提示。
 - 命令：M2Menu 和 M2MenuBar 用 `items`；M2PopupMenu 和 M2ContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
+- 亮色下，已有投影的卡片和浮层不再叠加装饰性外框。暗色下可用细边区分相近的底色。参见[搜索下拉面板](example/lib/src/examples/dropdown.dart)，输入框的焦点线与候选面板的外框分别处理。
 - [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 196，长标题、快捷键和大字可撑宽，最终受视口限制。可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。窄屏先隐藏快捷键提示，再收紧图标槽；组合键仍可用。默认暗色面板随海拔提亮，显式指定底色不再叠加。自定义菜单中的 `M2ListTile` 最小高度为 48，副标题和大字仍可撑高。
 - 浮层与反馈：M2Dropdown、M2FloatingToolbar、M2Dialog、M2Drawer、M2Tooltip、M2Toast、M2Message。完整名称以[公开入口](lib/material2_ui.dart)为准。
 - `M2DialogConfirm` 在[横屏键盘上方](example/screenshots/m2-dialog-compact-landscape.png)优先保留输入与按钮热区。两行操作放不下时，可以在操作区滚动，也可用 Tab 或 Shift+Tab [显露当前操作](example/screenshots/m2-dialog-scroll-confirm.png)。

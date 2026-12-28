@@ -122,23 +122,16 @@ class _DropdownExampleState extends State<DropdownExample> {
           builder: (context, constraints) => M2Dropdown(
             popupKey: _popup,
             triggers: {},
-            // Dropdown 只保证最小宽度。卡片默认填满可用空间，须显式收束到搜索框两边。
+            // 候选跟随输入框宽度和菜单外观。亮色靠投影分层，暗色在同色卡片上保留细边。
             popupBuilder: (context, child) {
-              final theme = Div.of(context);
-              return SizedBox(
+              final panel = Style(
                 width: constraints.maxWidth,
-                child: M2Card(
-                  variant: .outline,
-                  // 翻转后面板可能叠在同色卡片上；沿用菜单的浮起层次，暗色再轻微提亮。
-                  style: Style(
-                    bgColor: theme.isDark
-                        ? Color.alphaBlend(theme.textColor.withValues(alpha: .06), theme.cardColor)
-                        : null,
-                    borderRadius: .circular(4),
-                    boxShadow: M2Shadow.menu,
-                  ),
-                  child: child,
-                ),
+                vars: const {M2ListTile: Style(minHeight: 48, fontWeight: .w500)},
+              );
+              return M2Card(
+                variant: Div.of(context).isDark ? .outline : .flat,
+                style: M2Menu.styleFor(context, style: .new(style: panel)).style,
+                child: child,
               );
             },
             builder: (_) => ValueListenableBuilder(
