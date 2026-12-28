@@ -203,6 +203,34 @@ void main() {
     expect(taps, 3);
   });
 
+  for (final reuse in [true, false]) {
+    testWidgets('撤掉事件时取消回调重新指定${reuse ? '原' : '新'}声明，按压结束后仍接收下一次点击', (tester) async {
+      final calls = <String>[];
+      late DivElement node;
+      late Event original;
+      final replacement = Event(onTap: (_) => calls.add('new'));
+      original = Event(
+        onTap: (_) => calls.add('old'),
+        onTapCancel: (_) {
+          calls.add('cancel');
+          node.setEventForTest(reuse ? original : replacement);
+        },
+      );
+      await tester.pumpWidget(Div(style: plain, event: original));
+      node = tester.element<DivElement>(find.byType(Div));
+      final input = EventEngin.of(node.renderObject)!;
+      final gesture = await tester.startGesture(const .new(20, 10), kind: .mouse);
+      node.setEventForTest(null);
+      await gesture.up();
+      expect(calls, ['cancel']);
+      expect(EventEngin.of(node.renderObject), same(input));
+      expect(input.event, same(reuse ? original : replacement));
+      expect(input.pressVisible, isFalse);
+      await tester.tapAt(const .new(20, 10));
+      expect(calls, ['cancel', reuse ? 'old' : 'new']);
+    });
+  }
+
   testWidgets('禁用由旧事件取消，取消回调的更新胜过被打断的外层配置', (tester) async {
     final calls = <String>[];
     late DivElement element;

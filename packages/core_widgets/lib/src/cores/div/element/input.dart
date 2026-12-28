@@ -73,13 +73,14 @@ extension DivInput on DivElement {
     renderObject.markNeedsPaint();
   }
 
+  /// 同一份声明也可能是取消回调对在途写入的覆盖，交给事件引擎判断。
   void _updateEvent(Event? next) {
-    if (identical(_input?.event, next)) return;
-    if (next == null) {
-      _input?.event = null;
-      _releaseInputIfUnused();
-    } else {
-      _ensureInput().event = next;
+    final input = _input;
+    if (next != null) {
+      (input ?? _ensureInput()).event = next;
+    } else if (input != null) {
+      input.event = null;
+      if (identical(_input, input)) _releaseInputIfUnused();
     }
   }
 
