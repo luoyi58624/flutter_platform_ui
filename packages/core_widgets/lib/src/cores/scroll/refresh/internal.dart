@@ -201,34 +201,27 @@ final class _RefreshMotion extends NestedScrollParent {
   }
 }
 
-/// 两种视口共用的刷新指示器，只在启用下拉刷新时挂载。
+/// 三种视口共用的刷新指示器，只在启用下拉刷新时挂载。
 final class _ScrollRefresh extends RenderObjectWidget {
-  const _ScrollRefresh({required this.onRefresh, required this.refresherBuilder, this.controller});
+  const _ScrollRefresh({required this.position, required this.refresher, required this.onRefresh});
+
+  final ScrollHostPosition position;
+  final Refresher refresher;
 
   /// 松手达到阈值或主动刷新时执行的任务。
   final Future<void> Function() onRefresh;
-
-  /// 在视口内解析刷新策略，嵌套时 ScrollScope.maybeOf(context) 指向当前列表。
-  final RefresherBuilder refresherBuilder;
-
-  /// 仅在当前刷新器挂载期间绑定。
-  final RefreshController? controller;
 
   @override
   RenderObjectElement createElement() => _RefreshElement(this);
 
   @override
-  _RenderBoxRefresh createRenderObject(BuildContext context) {
-    final position = ScrollScope.maybeOf(context)!;
-    return .new(.new(position, refresherBuilder(context), onRefresh), controller);
-  }
+  _RenderBoxRefresh createRenderObject(BuildContext context) => .new(.new(position, refresher, onRefresh));
 
   @override
   void updateRenderObject(BuildContext context, _RenderBoxRefresh renderObject) {
     renderObject
-      ..position = ScrollScope.maybeOf(context)!
-      ..controller = controller
-      ..refresher = refresherBuilder(context)
+      ..position = position
+      ..refresher = refresher
       .._motion.onRefresh = onRefresh;
   }
 }
@@ -289,13 +282,12 @@ final class _RefreshElement extends RenderObjectElement {
   }
 }
 
-/// 负责刷新状态和指示器绘制，间隙由父视口 计入滚动范围。
+/// 负责刷新状态和指示器绘制，间隙由父视口计入滚动范围。
 final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh {
-  _RenderBoxRefresh(this._motion, this._controller);
+  _RenderBoxRefresh(this._motion);
 
   final _RefreshMotion _motion;
   final _clip = LayerHandle<ClipRectLayer>();
-  RefreshController? _controller;
 
   @override
   bool get movesContent => _motion.refresher.movesContent;
@@ -306,8 +298,15 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
   @override
   bool get active => _motion.active;
 
+  /// 换绑时只转交操作入口，保留同一份请求、动画和快照。
   set refresher(Refresher value) {
-    if (value.movesContent != movesContent) parent?.markNeedsLayout();
+    final old = _motion.refresher;
+    if (identical(old, value)) return;
+    if (attached) {
+      value._attach(_motion);
+      old._detach(_motion);
+    }
+    if (value.movesContent != old.movesContent) parent?.markNeedsLayout();
     _motion.refresher = value;
   }
 
@@ -318,13 +317,6 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
     if (attached) old.removeEdgeParticipant(_motion);
     _motion.replacePosition(value);
     if (attached) value.addEdgeParticipant(_motion);
-  }
-
-  set controller(RefreshController? value) {
-    if (identical(_controller, value)) return;
-    if (attached) _controller?._detach(_motion);
-    _controller = value;
-    if (attached) value?._attach(_motion);
   }
 
   // 指示器铺满视口，约束是紧的。间隙变化需要直接通知使用它的父布局。
@@ -347,14 +339,14 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _motion.position.addEdgeParticipant(_motion);
-    _controller?._attach(_motion);
+    _motion.refresher._attach(_motion);
     _motion.snapshot.addListener(_handleMotion);
   }
 
   @override
   void detach() {
     // 同一帧替换列表时，新列表会在旧对象 dispose 前挂载。
-    _controller?._detach(_motion);
+    _motion.refresher._detach(_motion);
     _motion.position.removeEdgeParticipant(_motion);
     _motion.snapshot.removeListener(_handleMotion);
     super.detach();

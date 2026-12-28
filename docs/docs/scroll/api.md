@@ -23,7 +23,6 @@ const Scroll({
   Scrollbar? scrollbar,
   Future<void> Function()? onRefresh,
   Refresher? refresher,
-  RefreshController? refreshController,
   ScrollPhysics? physics,
   OverscrollBuilder? overscrollBuilder,
   double Function(ScrollHostPosition position, double pixels)? adjust,
@@ -50,7 +49,6 @@ const Scroll.single({
   Scrollbar? scrollbar,
   Future<void> Function()? onRefresh,
   Refresher? refresher,
-  RefreshController? refreshController,
   ScrollPhysics? physics,
   OverscrollBuilder? overscrollBuilder,
   double Function(ScrollHostPosition position, double pixels)? adjust,
@@ -76,7 +74,6 @@ const Scroll.virtual({
   Scrollbar? scrollbar,
   Future<void> Function()? onRefresh,
   Refresher? refresher,
-  RefreshController? refreshController,
   ScrollPhysics? physics,
   OverscrollBuilder? overscrollBuilder,
   double Function(ScrollHostPosition position, double pixels)? adjust,
@@ -111,8 +108,7 @@ const Scroll.virtual({
 | `final ScrollDriver? controller` | 观察与驱动滚动位置的控制器。 每个位置由独立控制器驱动；未传入时由宿主自行创建和释放。 |
 | `final Scrollbar? scrollbar` | 当前列表的滚动条。默认按平台选择，可通过 `ComponentProvider` 替换或用 `NoScrollbar` 关闭。 |
 | `final Future<void> Function()? onRefresh` | 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。 |
-| `final Refresher? refresher` | 传入 `onRefresh` 后默认使用平台刷新器。显式指定的刷新器优先于组件预设。 |
-| `final RefreshController? refreshController` | 用于程序化触发刷新或收起刷新指示器。 |
+| `final Refresher? refresher` | 传入 `onRefresh` 后默认使用平台刷新器。要主动刷新，传入独立实例并调用它的 `Refresher.show`。 不传 `onRefresh` 时不绑定刷新器，也不读取刷新器预设。 |
 | `final ScrollPhysics? physics` | 覆盖 Components.scrollPhysics。默认 Android、Fuchsia 触边拉伸，其他平台回弹，macOS 减速更快。 |
 | `final OverscrollBuilder? overscrollBuilder` | 覆盖 Components.overscrollBuilder 的硬边界效果，默认使用 Flutter 的 StretchEffect。 |
 | `final double Function(ScrollHostPosition position, double pixels)? adjust` | 尺寸变化时重新计算定位，例如使选项保持居中。返回目标像素值。 |

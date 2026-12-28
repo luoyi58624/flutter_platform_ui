@@ -8,34 +8,26 @@ import 'package:core_widgets/cores.dart';
 
 给 `Scroll` 设置 `onRefresh`，返回的 Future 决定刷新何时完成。[下拉试一试](./more#refresh)。
 
-## RefreshController {#refreshcontroller}
-
-程序化控制一个已挂载的刷新器。
-
-| 声明 | 说明 |
-| --- | --- |
-| `RefreshController()` | 创建可绑定到一个刷新器的控制器。 |
-| `Future<void> show()` | 触发刷新并等待本次任务结束，不等待完成提示和收起动画。 刷新中重复调用返回同一 Future，回调异常原样传递给调用方。 未挂载或当前无法触发时立即完成。`close` 不会取消已发出的请求。 |
-| `void close()` | 提前收起指示器，已开始的请求继续由调用方管理。 |
-
 ## Refresher {#refresher}
 
-一份不可变的下拉刷新配置：声明距离策略并构建指示器。 默认悬浮显示箭头，达到阈值后翻转，松手刷新时显示旋转圆弧。 配置可以复用，每个启用刷新的 Scroll 持有自己的状态与指示器子树。
+下拉刷新器的抽象基类。子类定义触发距离并实现 `buildIndicator`。 默认由 `Components.refresherBuilder` 根据平台创建具体实现。 一个实例同时只能绑定一个启用了 `Scroll.onRefresh` 的列表。 请求和动画由视口管理，更换实例不会重启请求，卸载后自动解绑，无需手动释放。
 
 | 声明 | 说明 |
 | --- | --- |
-| `const Refresher({bool movesContent = false})` | 创建刷新配置。需要为指示器让出空间时，设置 `movesContent` 为 true。 |
+| `Refresher({bool movesContent = false})` | 供子类初始化。需要为指示器让出空间时，设置 `movesContent` 为 true。 |
 | `final bool movesContent` | 下拉时内容是否让出刷新间隙。 true 时指示器画在间隙里、位于内容之下，回位由弹簧驱动；false 时指示器悬浮在内容之上，内容不动。 |
-| `double get triggerExtent` | 松手触发刷新的拉出阈值，默认 72 逻辑像素，不大于 0 时不响应下拉。 |
+| `double get triggerExtent` | 松手触发刷新的拉出阈值，单位为逻辑像素。不大于 0 时不响应下拉或主动刷新。 |
 | `double get refreshingExtent` | 刷新进行期间保留的拉出距离。 |
 | `double? get maxPullExtent` | 内容让位时的拉出上限，null 表示不限制；必须大于 `triggerExtent`，否则拉不到待释放状态。 |
 | `bool get hapticOnTrigger` | 松手触发刷新时是否给一次触觉反馈。 刷新只在松手时触发：拉到阈值只代表松手会刷新，回拉后再松手不触发，因此反馈也放在松手这一刻。 |
 | `Duration get finishDelay` | 刷新完成后在停靠位停留多久再收起，用来展示完成态的文案或图标。 |
-| `Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot)` | 构建指示器。箭头方向跟随当前状态，回拉到阈值以内时恢复原方向。 返回的节点铺满视口且不参与命中，需要自行对齐到滚动起点一侧。 |
+| `Future<void> show()` | 触发 `Scroll.onRefresh`，等待本次刷新结束，不等待完成提示和收起动画。 刷新中重复调用返回同一 Future，回调异常原样传递给调用方。 未绑定或当前无法触发时立即完成。 |
+| `void close()` | 提前收起指示器，不取消已发出的请求。未绑定时无操作。 |
+| `Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot)` | 根据 `snapshot` 构建刷新指示器。返回的节点铺满视口且不参与命中， 由子类自行对齐到滚动起点一侧。 |
 
 ## RefresherBuilder {#refresherbuilder}
 
-在当前列表的视口内选择刷新器，可通过 ScrollScope.of(context) 读取本层滚动位置。
+为每个列表创建独立刷新器。由 `Scroll` 调用时，可通过 `ScrollScope.maybeOf` 读取本层滚动位置。
 
 `typedef RefresherBuilder = Refresher Function(BuildContext context)`
 
@@ -84,7 +76,7 @@ Android 风格下拉刷新，对齐官方 androidx SwipeRefreshLayout。 内容�
 
 | 声明 | 说明 |
 | --- | --- |
-| `const AndroidRefresher({double distanceToTrigger = 64.0, Color? color, Color? bgColor})` | 创建 `AndroidRefresher`。 |
+| `AndroidRefresher({double distanceToTrigger = 64.0, Color? color, Color? bgColor})` | 创建独立的悬浮圆环刷新器，可通过 `show` 主动刷新。 |
 | `final double distanceToTrigger` | 阻尼后的触发行程，官方默认 64；同时是弹弓张力段的基准距离。 |
 | `final Color? color` | 箭头与圆环的颜色，默认使用主题色。 |
 | `final Color? bgColor` | 卡片背景色，null 使用官方浅色背景。 |
@@ -99,7 +91,7 @@ iOS 风格下拉刷新，视觉对齐官方 CupertinoSliverRefreshControl。 内
 
 | 声明 | 说明 |
 | --- | --- |
-| `const IosRefresher({double? triggerExtent, Color? color})` | 创建 `IosRefresher`。 |
+| `IosRefresher({double? triggerExtent, Color? color})` | 创建独立的内容让位式刷新器，可通过 `show` 主动刷新。 |
 | `final Color? color` | 刷新指示器的刻度颜色。 |
 | `double get triggerExtent` | 允许松手刷新的拖动距离，默认 60 逻辑像素。 |
 | `double get refreshingExtent` | 刷新过程中为指示器留出的高度，默认 60 逻辑像素。 |

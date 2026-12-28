@@ -248,13 +248,13 @@ void main() {
     expect(controller.position.motion, ScrollMotion.idle);
   });
 
-  testWidgets('显式箭头刷新器到 72 时翻转，回拉恢复，松手才开始旋转且正文不让位', (tester) async {
+  testWidgets('Android 悬浮刷新器回拉可取消，达标松手才刷新且正文不让位', (tester) async {
     var calls = 0;
     final task = Completer<void>();
     await tester.pumpWidget(
       host(
         Scroll.single(
-          refresher: const .new(),
+          refresher: AndroidRefresher(),
           onRefresh: () {
             calls++;
             return task.future;
@@ -263,52 +263,37 @@ void main() {
         ),
       ),
     );
-    final icon = find.descendant(of: viewport, matching: find.byType(CustomPaint));
-    // 同一个向下箭头由外层变换翻转，直接检查绘制坐标而不是读取内部状态。
-    Offset direction() {
-      final box = tester.renderObject<RenderBox>(icon);
-      final center = box.size.center(.zero);
-      return box.localToGlobal(center + const Offset(0, 1)) - box.localToGlobal(center);
-    }
-
-    expect(icon, findsNothing);
-    final gesture = await tester.startGesture(tester.getCenter(body));
-    await gesture.moveBy(const .new(0, 60));
+    final ring = find.descendant(of: viewport, matching: find.byType(Progress));
+    final canceled = await tester.startGesture(tester.getCenter(body));
+    await canceled.moveBy(const .new(0, 160));
+    await tester.pump();
+    expect(ring, findsOneWidget);
+    await canceled.moveBy(const .new(0, -90));
+    await canceled.up();
     await tester.pumpAndSettle();
-    expect(direction().dy, closeTo(1, .01));
-    await gesture.moveBy(const .new(0, 12));
-    await tester.pumpAndSettle();
-    expect(direction().dy, closeTo(-1, .01));
-    expect(tester.getSize(icon), const Size.square(32));
-    expect(tester.getCenter(icon), const Offset(80, 36));
-    await gesture.moveBy(const .new(0, -12));
-    await tester.pumpAndSettle();
-    expect(direction().dy, closeTo(1, .01));
-    await gesture.moveBy(const .new(0, 12));
-    await tester.pumpAndSettle();
-    expect(direction().dy, closeTo(-1, .01));
+    expect(ring, findsNothing);
     expect(calls, 0);
-    expect(find.byType(Progress), findsNothing);
+
+    final gesture = await tester.startGesture(tester.getCenter(body));
+    await gesture.moveBy(const .new(0, 160));
+    await tester.pump();
+    expect(tester.widget<Progress>(ring).value, isNotNull);
+    expect(calls, 0);
     expect(tester.getTopLeft(body).dy, 0);
     await gesture.up();
     await tester.pump();
-    await tester.pump(const .new(milliseconds: 250));
+    await tester.pump(const .new(seconds: 1));
     expect(calls, 1);
     expect(tester.getTopLeft(body).dy, 0);
-    final ring = tester.widget<Progress>(find.byType(Progress));
-    expect(ring.shape, ProgressShape.circle);
-    expect(ring.value, isNull);
-    expect(tester.getSize(icon), const Size.square(18));
-    expect(tester.getCenter(icon), const Offset(80, 36));
+    expect(tester.widget<Progress>(ring).value, isNull);
     task.complete();
     await tester.pumpAndSettle();
-    expect(find.byType(Progress), findsNothing);
-    expect(icon, findsNothing);
+    expect(ring, findsNothing);
     expect(calls, 1);
   });
 
-  testWidgets('单正文刷新独立占位，收起后恢复滚动范围', (tester) async {
-    final refresh = RefreshController();
+  testWidgets('iOS 单正文刷新独立占位，收起后恢复滚动范围', (tester) async {
+    final refresh = IosRefresher();
     final task = Completer<void>();
     await tester.pumpWidget(
       host(
@@ -318,8 +303,7 @@ void main() {
           child: Scroll.single(
             controller: controller,
             onRefresh: () => task.future,
-            refreshController: refresh,
-            refresher: const .new(movesContent: true),
+            refresher: refresh,
             child: const SizedBox(key: key, height: 300),
           ),
         ),
@@ -328,8 +312,8 @@ void main() {
     final result = refresh.show();
     await tester.pump();
     await tester.pump(const .new(seconds: 1));
-    expect(tester.getTopLeft(body).dy, closeTo(72, .01));
-    expect(controller.position.maxScrollExtent, closeTo(272, .01));
+    expect(tester.getTopLeft(body).dy, closeTo(refresh.refreshingExtent, .01));
+    expect(controller.position.maxScrollExtent, closeTo(200 + refresh.refreshingExtent, .01));
     task.complete();
     await tester.pumpAndSettle();
     await result;

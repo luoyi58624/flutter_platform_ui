@@ -6,7 +6,7 @@ import '../../../../flutter_widgets.dart';
 import '../../../styles/style/style.dart' show Style;
 import '../../div/index.dart' show Div;
 import '../../div/style/theme_mode.dart' show ThemeModeProvider;
-import 'refresher.dart';
+import '../scroll.dart' show Refresher, RefreshIndicatorStatus, RefreshSnapshot;
 
 // ---- 官方 CupertinoSliverRefreshControl / CupertinoActivityIndicator 常量 ----
 
@@ -39,7 +39,8 @@ const Color _kTickColor = Color(0xFF3C3C44);
 ///
 /// 触发时机不跟随官方：官方拉到距离即刷新并震动，这里只在松手时触发，回拉到阈值内再松手不触发。
 class IosRefresher extends Refresher {
-  const IosRefresher({this._triggerExtent, this.color})
+  /// 创建独立的内容让位式刷新器，可通过 [show] 主动刷新。
+  IosRefresher({this._triggerExtent, this.color})
     : assert(_triggerExtent == null || _triggerExtent > 0),
       super(movesContent: true);
 

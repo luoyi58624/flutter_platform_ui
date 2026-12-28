@@ -149,9 +149,11 @@ void main() {
     await show(t, 'scrollRefresh');
     await t.tap(label('刷新'));
     await t.pump();
+    await t.tap(label('刷新'));
     await t.pump(const .new(seconds: 1));
     await t.pumpAndSettle();
     expect(label('新消息 1'), findsOneWidget);
+    expect(label('新消息 2'), findsNothing);
     await show(t, 'scrollPages');
     await tap(t, '下一页');
     expect(label('第 2 页').hitTestable(), findsOneWidget);

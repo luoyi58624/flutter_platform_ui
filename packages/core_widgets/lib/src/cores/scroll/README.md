@@ -46,7 +46,9 @@
 - [IosScrollPhysics](physics/ios.dart) 在 iOS、Windows、Linux 上使用普通减速率，macOS 使用 `fast: true`。向外拉有阻力，向内甩得足够快时会穿过边界继续滑行。短内容需要回弹时使用 `alwaysScrollable: true`。
 - [运动调度](physics/motion.dart) 只维护当前轴的时钟与实际位移。双轴可共用同一个不可变物理对象，但不能共用一条正在运行的惯性曲线。
 
-`ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器，`RefreshController.show()` 主动刷新，`close()` 只收起指示器。
+`ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器。
+
+需要主动刷新时，用 `ComponentProvider.of(context).refresherBuilder(context)` 获取预设或自行创建刷新器，传给 `Scroll.refresher`。在同一个实例上调用 `show()` 开始刷新，`close()` 只收起指示器。一个刷新器同时只能绑定一个列表，切勿在多个列表中复用。见[按钮与下拉刷新示例](../../../../../../docs/lib/examples/scroll/refresh.dart)。
 
 ## 滚动条
 
@@ -67,6 +69,6 @@ Scroll(
 
 ## 刷新距离
 
-`triggerExtent` 是松手触发距离，不从指示器的实际尺寸推断。选择 `movesContent: true` 后指示器占用顶部间隙，否则悬浮在正文上。`refreshingExtent` 控制任务进行中的停靠距离，`finishDelay` 控制完成提示。iOS 默认触发和停靠距离均为 60 逻辑像素，最大拉距为 250。自定义指示器覆写 `buildIndicator`，读取 `snapshot.progress` 和 `snapshot.status`。
+`triggerExtent` 是松手触发距离，不从指示器的实际尺寸推断。选择 `movesContent: true` 后指示器占用顶部间隙，否则悬浮在正文上。`refreshingExtent` 控制任务进行中的停靠距离，`finishDelay` 控制完成提示。iOS 默认触发和停靠距离均为 60 逻辑像素，最大拉距为 250。自定义刷新器继承抽象类 `Refresher`，实现 `triggerExtent` 和 `buildIndicator`，在指示器中读取 `snapshot.progress` 和 `snapshot.status`。
 
 [滚动回归](../../../../test/src/cores/scroll/) · [仅测滑动的 Windows Profile 基线](../../../../../benchmarks/test/src/cores/scroll/virtual/README.md)

@@ -12,7 +12,7 @@ class _ReaderComponents extends M2Components {
 
   @override
   RefresherBuilder get refresherBuilder =>
-      (_) => .new();
+      (_) => AndroidRefresher();
 }
 
 void main() {

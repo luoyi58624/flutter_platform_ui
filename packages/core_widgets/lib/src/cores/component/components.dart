@@ -47,12 +47,12 @@ class Components {
     };
   };
 
-  /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
+  /// 按平台为每个列表创建独立刷新器。主动刷新时，将返回的实例传给 [Scroll.refresher]。
   RefresherBuilder get refresherBuilder => (context) {
     final behavior = ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
-      .android || .fuchsia => const AndroidRefresher(),
-      _ => const IosRefresher(),
+      .android || .fuchsia => AndroidRefresher(),
+      _ => IosRefresher(),
     };
   };
 }

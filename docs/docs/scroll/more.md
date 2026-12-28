@@ -18,9 +18,13 @@
 
 `onRefresh` 返回的 `Future` 代表这次刷新。示例用 600 毫秒模拟请求，真实项目把它替换成读取数据的操作。异步结束后更新界面前，先检查 `mounted`。
 
-- `RefreshController.show()` 可以主动触发刷新。任务尚未结束时重复调用，不会再启动一份相同的请求。
-- `close()` 提前收起指示器，不负责取消已经发出的网络请求。
-- 默认指示器由 `ComponentProvider` 提供，也可以显式设置 `refresher`。反向列表不支持下拉刷新。
+只需要下拉刷新时，传入 `onRefresh` 即可，列表会使用平台预设。反向列表不支持下拉刷新。
+
+如果还要用按钮刷新，像示例一样通过 `ComponentProvider.of(context).refresherBuilder(context)` 获取刷新器，或直接创建 `AndroidRefresher()`、`IosRefresher()`。把**同一个实例**传给列表的 `refresher` 和按钮，别在点击时重新创建。
+
+- `refresher.show()` 主动刷新。任务进行中重复调用会返回同一个 Future，包括手势触发的刷新。
+- `refresher.close()` 提前收起指示器，不取消已经发出的网络请求。
+- 每个列表使用独立的刷新器。卸载时自动解绑，无需手动释放。
 
 ## 两个滚动区怎样交接？ {#nested}
 

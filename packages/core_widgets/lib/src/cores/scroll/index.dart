@@ -1,6 +1,6 @@
 library;
 
-export 'scroll.dart' show Scroll, RefreshController;
+export 'scroll.dart' show Scroll, Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
 
 export 'scrollbar/scrollbar.dart' show Scrollbar, ScrollbarBuilder, ScrollbarTrackTap, NoScrollbar;
 export 'scrollbar/themed.dart' show ThemedScrollbar;
@@ -18,7 +18,6 @@ export 'nested/chain.dart' show NestedScrollParent;
 export 'nested/delta_source.dart' show ScrollDeltaSource;
 export 'nested/scroll.dart' show NestedScroll;
 
-export 'refresh/refresher.dart' show Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
 export 'refresh/android.dart' show AndroidRefresher;
 export 'refresh/ios.dart' show IosRefresher;
 

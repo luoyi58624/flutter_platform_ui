@@ -31,7 +31,7 @@ void main() {
               return false;
             },
             child: Scroll.virtual(
-              refresher: const AndroidRefresher(),
+              refresher: AndroidRefresher(),
               controller: controller,
               onRefresh: onRefresh,
               segments: [

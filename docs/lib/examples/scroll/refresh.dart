@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, RefreshController, Scroll;
+import 'package:core_widgets/cores.dart'
+    show ComponentProvider, Div, Refresher, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import 'action.dart';
@@ -9,8 +10,15 @@ class const ScrollRefresh({super.key}) extends StatefulWidget {
 }
 
 class _RefreshState extends State<ScrollRefresh> {
-  final refresh = RefreshController();
+  late Refresher refresher;
   int count = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 预设变化时重新取一次，按钮和列表始终使用同一实例。
+    refresher = ComponentProvider.of(context).refresherBuilder(context);
+  }
 
   Future<void> update() async {
     await Future<void>.delayed(const .new(milliseconds: 600));
@@ -22,11 +30,11 @@ class _RefreshState extends State<ScrollRefresh> {
     mainAxisSize: .min,
     spacing: 12,
     children: [
-      Jump(label: '刷新', run: refresh.show),
+      Jump(label: '刷新', run: refresher.show),
       SizedBox(
         height: 176,
         child: Scroll(
-          refreshController: refresh,
+          refresher: refresher,
           onRefresh: update,
           spacing: 6,
           children: [

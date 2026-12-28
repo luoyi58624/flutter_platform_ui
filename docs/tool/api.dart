@@ -29,7 +29,7 @@ const _pages = {
   ),
   'scroll/refresh': (
     '下拉刷新',
-    'RefreshController Refresher RefresherBuilder RefreshSnapshot RefreshIndicatorStatus AndroidRefresher IosRefresher',
+    'Refresher RefresherBuilder RefreshSnapshot RefreshIndicatorStatus AndroidRefresher IosRefresher',
   ),
   'scroll/bars': (
     '滚动条',

@@ -190,7 +190,6 @@ void main() {
         controller: controller,
         physics: .bounce,
         scrollbar: visible,
-        refresher: const .new(),
         onRefresh: () async {
           refreshes++;
         },

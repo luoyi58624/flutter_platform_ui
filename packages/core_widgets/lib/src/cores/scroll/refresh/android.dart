@@ -8,7 +8,7 @@ import '../../../styles/style/style.dart' show Style, Transform;
 import '../../component/theme.dart' show ThemeType;
 import '../../div/index.dart' show Div;
 import '../../progress/index.dart' show Progress;
-import 'refresher.dart';
+import '../scroll.dart' show Refresher, RefreshIndicatorStatus, RefreshSnapshot;
 
 /// 将手指拉距换算为卡片行程。
 const double _kDragRate = 0.5;
@@ -27,7 +27,8 @@ const double _kStrokeWidth = 2.5;
 /// 内容不动，圆形卡片从视口外滑入：手指行程经 0.5 阻尼，到达触发距离前线性推进，
 /// 之后进入弹弓张力段；松手达标后停靠并播放不定进度动画，完成后原地缩小消失，未达标滑回视口外。
 class AndroidRefresher extends Refresher {
-  const AndroidRefresher({this.distanceToTrigger = 64.0, this.color, this.bgColor}) : super(movesContent: false);
+  /// 创建独立的悬浮圆环刷新器，可通过 [show] 主动刷新。
+  AndroidRefresher({this.distanceToTrigger = 64.0, this.color, this.bgColor});
 
   /// 阻尼后的触发行程，官方默认 64；同时是弹弓张力段的基准距离。
   final double distanceToTrigger;
