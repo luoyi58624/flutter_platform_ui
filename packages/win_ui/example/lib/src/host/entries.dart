@@ -178,32 +178,22 @@ class _EntriesState extends State<_Entries> {
                 child: Image.memory(image, fit: .contain, filterQuality: .medium),
               );
       }
-      final fallback = entry.folder
-          ? '文件夹'
-          : suffix.isEmpty
-          ? '文件'
-          : '${suffix.substring(1).toUpperCase()} 文件';
-      return _text(type == null || type.name.isEmpty ? fallback : type.name);
+      var label = type?.name ?? '';
+      if (label.isEmpty) label = suffix.isEmpty ? '文件' : '${suffix.substring(1).toUpperCase()} 文件';
+      return Text(label, style: const .new(maxLines: 1, textOverflow: .ellipsis));
     }
 
     if (suffix.isEmpty || entry.reparse) return content(null);
-    return FutureBuilder<HostFileType?>(
-      key: ValueKey(suffix),
-      future: model.typeOf(suffix),
-      builder: (_, snapshot) => content(snapshot.data),
-    );
+    final type = model.typeOf(suffix);
+    if (type is Future<HostFileType?>) {
+      return FutureBuilder<HostFileType?>(
+        key: ValueKey(suffix),
+        future: type,
+        builder: (_, snapshot) => content(snapshot.data),
+      );
+    }
+    return content(type);
   }
-
-  Widget _text(String text, {bool name = false}) => Text(
-    text,
-    style: .new(
-      fontSize: 13,
-      lineHeight: 1.25,
-      color: name ? owner.ink : owner.muted,
-      maxLines: 1,
-      textOverflow: .ellipsis,
-    ),
-  );
 
   TableColumn _column(HostOrder field) {
     final (label, width) = switch (field) {
@@ -225,20 +215,19 @@ class _EntriesState extends State<_Entries> {
           .name => Row(
             key: ValueKey('host-file-${item.name}'),
             children: [
-              Div(
-                style: .new(opacity: item.hidden ? .55 : 1),
-                child: _type(item, true),
-              ),
+              if (item.hidden) Div(style: const .new(opacity: .55), child: _type(item, true)) else _type(item, true),
               const SizedBox(width: 7),
-              Expanded(child: _text(item.name, name: true)),
+              Expanded(
+                child: Text(
+                  item.name,
+                  style: .new(color: owner.ink, maxLines: 1, textOverflow: .ellipsis),
+                ),
+              ),
             ],
           ),
-          .type => _type(item, false),
-          .modified => _text(HostFormat.modified(item.modifiedMs)),
-          .size => Div(
-            style: const .new(alignment: .centerRight, width: '100%'),
-            child: _text(item.folder ? '' : '${(item.bytes + 1023) ~/ 1024} KB'),
-          ),
+          .type => item.folder ? '文件夹' : _type(item, false),
+          .modified => HostFormat.modified(item.modifiedMs),
+          .size => item.folder ? null : '${(item.bytes + 1023) ~/ 1024} KB',
         };
       },
     );
@@ -281,6 +270,9 @@ class _EntriesState extends State<_Entries> {
           rowHeight: 24,
           headerHeight: 32,
           highlightCurrent: false,
+          // 让单元格直接绘制普通字段，大小列沿用列定义的右对齐。
+          styleBuilder: (style) =>
+              style.copyWith(cell: style.cell.copyWith(fontSize: 13, lineHeight: 1.25, color: owner.muted)),
           event: .new(
             onSort: (sort) => model.sort(sort.columnKey as HostOrder, sort.ascending),
             onCurrentChanged: _keyboard,

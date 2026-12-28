@@ -7,6 +7,16 @@ import 'package:win_example/src/host/monitor.dart';
 
 import 'source.dart';
 
+class _DelayedTypeSource extends TestMachine {
+  final first = Completer<HostFileType?>();
+
+  @override
+  Future<HostFileType?> fileType(String extension) {
+    icons++;
+    return icons == 1 ? first.future : .value(null);
+  }
+}
+
 void main() {
   late TestMachine source;
 
@@ -179,10 +189,30 @@ void main() {
     expect(folder.rows, hasLength(2));
     folder.sort(.size, false);
     expect(folder.rows.first.name, '使用说明.txt');
-    expect(folder.typeOf('.txt'), same(folder.typeOf('.txt')));
+    final pending = folder.typeOf('.txt');
+    expect(pending, isA<Future<HostFileType?>>());
+    expect(folder.typeOf('.txt'), same(pending));
     await t.pump();
+    // 虚拟行离开后重新挂载，首帧就有类型，不再订阅已经完成的 Future。
+    expect(folder.typeOf('.txt'), isA<HostFileType>().having((type) => type.name, '类型', '文本文档'));
     expect(source.icons, 1);
     expect(source.reads, 1);
+  });
+
+  test('文件类型的空结果也可同步复用，被淘汰的请求晚到不能覆盖新结果', () async {
+    final delayed = _DelayedTypeSource();
+    addTearDown(delayed.updates.close);
+    final folder = HostFolder(delayed);
+    addTearDown(folder.dispose);
+    final old = folder.typeOf('.txt');
+    for (var i = 0; i < 128; i++) {
+      await folder.typeOf('.ext$i');
+    }
+    expect(await folder.typeOf('.txt'), isNull);
+    delayed.first.complete(const .new('旧结果', null));
+    await old;
+    expect(folder.typeOf('.txt'), isNull);
+    expect(delayed.icons, 130);
   });
 
   testWidgets('万条分页只发布首屏与最终结果，连续筛选不重读目录或预取图标', (t) async {

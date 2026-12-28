@@ -15,6 +15,15 @@ class _IndexedEntry(final HostEntry entry) {
   late final String extension = entry.extension;
 }
 
+/// 请求只回填自己的缓存项。即便等待期间被淘汰，也不会覆盖同一后缀的新请求。
+class _FileTypeEntry {
+  _FileTypeEntry(Future<HostFileType?> request) : value = request {
+    unawaited(request.then<void>((type) => value = type, onError: (Object _) => value = null));
+  }
+
+  FutureOr<HostFileType?> value;
+}
+
 /// 单个本机窗口的导航、分页以及当前目录订阅。null 表示“此电脑”。
 /// 这里从不构造模拟文件，也不把路径传给 DesktopSession 的运行、历史或剪贴板。
 class HostFolder(final MachineSource source, {String? reveal}) extends ChangeNotifier {
@@ -28,7 +37,7 @@ class HostFolder(final MachineSource source, {String? reveal}) extends ChangeNot
   StreamSubscription<List<HostEntry>>? _scan;
   StreamSubscription<void>? _watch;
   Timer? _debounce;
-  final _types = <String, Future<HostFileType?>>{};
+  final _types = <String, _FileTypeEntry>{};
   final _branches = <HostBranch, List<HostEntry>?>{};
   final _branchReads = <HostBranch, StreamSubscription<List<HostEntry>>>{};
   final _unavailable = <HostBranch>{};
@@ -188,11 +197,12 @@ class HostFolder(final MachineSource source, {String? reveal}) extends ChangeNot
   List<_IndexedEntry> _entries = const [];
   List<HostEntry> rows = const [];
 
-  /// 仅对可见行请求系统小图标。相同扩展名共享在途请求和结果。
-  Future<HostFileType?> typeOf(String suffix) {
+  /// 仅可见行请求系统小图标。相同扩展名共享在途请求，完成后同步返回结果（含无图标的空结果）。
+  FutureOr<HostFileType?> typeOf(String suffix) {
     final hit = _types.remove(suffix);
     if (_types.length >= 128) _types.remove(_types.keys.first);
-    return _types[suffix] = hit ?? source.fileType(suffix);
+    final entry = _types[suffix] = hit ?? .new(source.fileType(suffix));
+    return entry.value;
   }
 
   void setVisible(bool visible) {

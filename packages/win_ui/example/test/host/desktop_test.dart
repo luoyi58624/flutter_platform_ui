@@ -5,6 +5,7 @@ import 'package:win_example/src/apps/registry.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/host/explorer.dart';
+import 'package:win_example/src/host/folder.dart' show HostOrder;
 import 'package:win_example/src/host/tasks.dart';
 import 'package:win_example/src/tasks/app.dart';
 import 'package:win_example/src/ui.dart';
@@ -63,6 +64,29 @@ void main() {
     tasks.close();
     virtual.close();
     await d.settle();
+  });
+
+  testWidgets('本机文件滚到末页的首帧就有系统类型，窄列不换行', (t) async {
+    source = .new()..onDirectory = (_) => .value([for (var i = 100; i < 150; i++) .new('$i.xlsx', 0, 1024, 0)]);
+    addTearDown(() => unawaited(source.updates.close()));
+    d = .new(t, Applications.build, machine: source, useHost: true);
+    d.session.openPlace(.downloads);
+    d.window.setBounds(const .fromLTWH(12, 12, 1000, 350));
+    await d.mount();
+    final table = t.widget<WinDetailsView>(find.byType(WinDetailsView)).controller;
+    table.setColumnWidth(HostOrder.type, 76);
+    await d.settle();
+    expect(d.key('host-file-149.xlsx'), findsNothing);
+    expect(await table.scrollTo('149.xlsx'), isTrue);
+    await t.pump();
+    expect(d.key('host-file-149.xlsx'), findsOne);
+    expect(DeskLabels.text('XLSX 文件'), findsNothing);
+    final name = t.getRect(DeskLabels.text('149.xlsx'));
+    final type = t.getRect(DeskLabels.text('Microsoft Excel 工作表').last);
+    expect(type.height, closeTo(name.height, .01));
+    expect(type.center.dy, closeTo(name.center.dy, .01));
+    expect(source.icons, 1);
+    expect(source.reads, 1);
   });
 
   testWidgets('路径：此电脑、已知目录、文件属性、返回和隐藏，不能经由命令行或粘贴执行', (t) async {
