@@ -116,8 +116,6 @@ const Div(
 
 多重采样下，两个还未对齐的直角面即使关闭抗锯齿也可能混色。悬停和选中行可启用 `snapDecoration: true`，只将纯色矩形、边框和轮廓的四边取整，子内容、命中区和语义仍遵循原始布局。没有底色、边框或轮廓的普通行不会为此换算坐标。带裁剪、圆角、变换或复合效果时跳过；同时启用 `pixelSnap` 时以整盒对齐为准。
 
-`repaintBoundary`、`filterQuality`、`transformHitTests`、`ignoreSemantics` 是预留字段，目前只支持声明、复制与合并。
-
 ### 高级文本配置
 
 `TextOptions` 与 `StyleOptions` 放在[选项声明](../../styles/style/options.dart)中。[内部排版与绘制](text)

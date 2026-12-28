@@ -475,11 +475,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
     return $self.pixelSnap == other.pixelSnap &&
         $self.snapDecoration == other.snapDecoration &&
         $self.physicalPixels == other.physicalPixels &&
-        $self.repaintBoundary == other.repaintBoundary &&
-        $self.isAntiAlias == other.isAntiAlias &&
-        $self.filterQuality == other.filterQuality &&
-        $self.transformHitTests == other.transformHitTests &&
-        $self.ignoreSemantics == other.ignoreSemantics;
+        $self.isAntiAlias == other.isAntiAlias;
   }
 
   @override
@@ -490,11 +486,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
       $self.pixelSnap.hashCode,
       $self.snapDecoration.hashCode,
       $self.physicalPixels.hashCode,
-      $self.repaintBoundary.hashCode,
       $self.isAntiAlias.hashCode,
-      $self.filterQuality.hashCode,
-      $self.transformHitTests.hashCode,
-      $self.ignoreSemantics.hashCode,
     );
   }
 
@@ -502,22 +494,14 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
     Object? pixelSnap = $absent,
     Object? snapDecoration = $absent,
     Object? physicalPixels = $absent,
-    Object? repaintBoundary = $absent,
     Object? isAntiAlias = $absent,
-    Object? filterQuality = $absent,
-    Object? transformHitTests = $absent,
-    Object? ignoreSemantics = $absent,
   }) {
     final $self = this as StyleOptions;
     return StyleOptions(
       pixelSnap: identical(pixelSnap, $absent) ? $self.pixelSnap : pixelSnap as bool?,
       snapDecoration: identical(snapDecoration, $absent) ? $self.snapDecoration : snapDecoration as bool?,
       physicalPixels: identical(physicalPixels, $absent) ? $self.physicalPixels : physicalPixels as bool?,
-      repaintBoundary: identical(repaintBoundary, $absent) ? $self.repaintBoundary : repaintBoundary as bool?,
       isAntiAlias: identical(isAntiAlias, $absent) ? $self.isAntiAlias : isAntiAlias as bool?,
-      filterQuality: identical(filterQuality, $absent) ? $self.filterQuality : filterQuality as FilterQuality?,
-      transformHitTests: identical(transformHitTests, $absent) ? $self.transformHitTests : transformHitTests as bool?,
-      ignoreSemantics: identical(ignoreSemantics, $absent) ? $self.ignoreSemantics : ignoreSemantics as bool?,
     );
   }
 
@@ -530,11 +514,7 @@ mixin _$StyleOptions implements ElMergeModel<StyleOptions> {
       pixelSnap: other.pixelSnap ?? $self.pixelSnap,
       snapDecoration: other.snapDecoration ?? $self.snapDecoration,
       physicalPixels: other.physicalPixels ?? $self.physicalPixels,
-      repaintBoundary: other.repaintBoundary ?? $self.repaintBoundary,
       isAntiAlias: other.isAntiAlias ?? $self.isAntiAlias,
-      filterQuality: other.filterQuality ?? $self.filterQuality,
-      transformHitTests: other.transformHitTests ?? $self.transformHitTests,
-      ignoreSemantics: other.ignoreSemantics ?? $self.ignoreSemantics,
     );
   }
 }

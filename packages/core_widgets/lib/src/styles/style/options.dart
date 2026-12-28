@@ -5,16 +5,7 @@ part of 'style.dart';
 @immutable
 class StyleOptions with _$StyleOptions {
   /// 合并时未声明的字段保留原值。
-  const StyleOptions({
-    this.pixelSnap,
-    this.snapDecoration,
-    this.physicalPixels,
-    this.repaintBoundary,
-    this.isAntiAlias,
-    this.filterQuality,
-    this.transformHitTests,
-    this.ignoreSemantics,
-  });
+  const StyleOptions({this.pixelSnap, this.snapDecoration, this.physicalPixels, this.isAntiAlias});
 
   /// 重绘时将盒子四边对齐到物理像素，默认关闭。
   ///
@@ -42,23 +33,11 @@ class StyleOptions with _$StyleOptions {
   /// 此选项不对齐盒子位置。若边缘落在两个像素之间，可同时开启 [pixelSnap]。
   final bool? physicalPixels;
 
-  /// 预留独立重绘边界开关，暂未生效。
-  final bool? repaintBoundary;
-
   /// 本盒的纯色/渐变背景、边框与轮廓是否抗锯齿。默认开启，不改变子内容、阴影或裁剪。
   ///
   /// 直角的密集列表可配合 [physicalPixels] 关闭抗锯齿，让相邻色块在光栅化时
   /// 直接分界，不需要逐项 [pixelSnap]，也不移动命中区域。圆角和斜线宜保留默认值。
   final bool? isAntiAlias;
-
-  /// 预留图像采样质量，暂未生效。
-  final FilterQuality? filterQuality;
-
-  /// 预留变换命中测试开关，暂未生效。
-  final bool? transformHitTests;
-
-  /// 预留忽略语义开关，暂未生效。
-  final bool? ignoreSemantics;
 }
 
 /// 仅作用于当前文本的高级配置，不继承且不参与状态、断点、入场与关键帧变体。
