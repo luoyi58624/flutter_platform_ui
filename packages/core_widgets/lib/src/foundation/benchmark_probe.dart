@@ -138,6 +138,9 @@ class BenchmarkProbe {
   /// 主 TextPainter 的实际配置次数，不包含独立 dry 或选区覆盖层 painter。
   static int textPainterConfigureCount = 0;
 
+  /// 组装排版输入的次数。布局后状态不变的首绘应复用刚用过的输入。
+  static int textInputCount = 0;
+
   /// `DivElement._forgottenChildren` 集合分配累计。
   ///
   /// 仅富文本多子路径需要；单 child / 纯文本 / 裸行稳态该值应恒为 0。
@@ -189,6 +192,7 @@ class BenchmarkProbe {
     eventDragVisitCount = 0;
     selectionOverlayLayoutCount = 0;
     textPainterConfigureCount = 0;
+    textInputCount = 0;
     forgottenChildrenAllocCount = 0;
     dashGeometryBuildCount = 0;
     dashGeometryCacheHitCount = 0;
@@ -233,6 +237,7 @@ class BenchmarkProbe {
       'eventDragVisitCount': eventDragVisitCount,
       'selectionOverlayLayoutCount': selectionOverlayLayoutCount,
       'textPainterConfigureCount': textPainterConfigureCount,
+      'textInputCount': textInputCount,
       'forgottenChildrenAllocCount': forgottenChildrenAllocCount,
       'dashGeometryBuildCount': dashGeometryBuildCount,
       'dashGeometryCacheHitCount': dashGeometryCacheHitCount,

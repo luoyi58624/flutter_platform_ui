@@ -15,8 +15,8 @@ void main() {
   final env = Platform.environment;
   final mode = env['MOUNT_MODE'] ?? 'shared';
   const n = 100;
-  // 在默认结构回归也守住缺省和显式空样式。计时场景仍由独立入口选择。
-  final group = env['MOUNT_MATRIX'] ?? 'size,color,text,empty,emptyStyle';
+  // 默认核对全部静态场景。列表单独检查滚动和按压；计时场景由独立入口选择。
+  final group = env['MOUNT_MATRIX'] ?? MountCase.values.where((scene) => scene != .list).map((e) => e.name).join(',');
   // 只在结构核对时遍历，绝不进入 Profile 的计时帧。
   void count(WidgetTester tester, Widget root, String scenario, String arm, {String phase = 'mount'}) {
     if (env['MOUNT_COUNTS'] != '1') return;
@@ -40,6 +40,7 @@ void main() {
       'builders': BenchmarkProbe.builderBuildCount,
       'layouts': BenchmarkProbe.performLayoutCount,
       'text': BenchmarkProbe.textLayerInstantiateCount,
+      'textInputs': BenchmarkProbe.textInputCount,
       'paint': BenchmarkProbe.paintControllerInstantiateCount,
       'events': BenchmarkProbe.eventDispatcherInstantiateCount,
     };
@@ -94,14 +95,15 @@ void main() {
         ];
         if (useDiv) {
           expect(rects, official, reason: name);
-          final rows = tester.widgetList<Div>(find.byType(Div));
-          expect(rows, hasLength(n));
           // 只在结构测试中核对对象图，避免检查或快照读数进入计时区间。
-          final nodes = elements.cast<DivElement>();
+          final nodes = tester.elementList<DivElement>(find.byType(Div));
           final boxes = <RenderDiv>{};
           for (final node in nodes) {
             final box = node.renderObject;
             expect(boxes.add(box), isTrue);
+            if (scene == .empty || scene == .emptyStyle) {
+              expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
+            }
             expect(DivElement.from(box), same(node));
             expect(node.targetStyle, same(box.committedResolvedStyle));
             expect(EventEngin.of(box), isNull);
@@ -112,7 +114,10 @@ void main() {
           expect(boxes, hasLength(n));
           expect(BenchmarkProbe.performLayoutCount, n);
           if (scene == .size || scene == .color) {
-            expect((Set<Object>.identity()..addAll(rows.map((row) => row.style!))).length, mode == 'shared' ? 1 : n);
+            expect(
+              (Set<Object>.identity()..addAll(nodes.map((node) => node.widget.style!))).length,
+              mode == 'shared' ? 1 : n,
+            );
           }
         } else {
           official = rects;
@@ -124,12 +129,6 @@ void main() {
         final builds = BenchmarkProbe.builderBuildCount;
         if (!useDiv || scene == .empty || scene == .emptyStyle) {
           expect(builds, 0);
-          if (useDiv) {
-            for (final element in elements) {
-              final box = element.findRenderObject()! as RenderDiv;
-              expect(box.committedResolvedStyle, same(ResolvedStyle.initial));
-            }
-          }
         } else if (!text) {
           // 矩阵中的非文字盒只有尺寸和底色，逐行新建声明也无需可变中间结果。
           expect(builds, 0, reason: name);
@@ -141,6 +140,7 @@ void main() {
         }
         expect(BenchmarkProbe.textLayerInstantiateCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.textPainterConfigureCount, useDiv && text ? n : 0);
+        expect(BenchmarkProbe.textInputCount, useDiv && text ? n : 0, reason: '静态首绘不重复组装文字输入');
         expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
         expect(BenchmarkProbe.paintControllerInstantiateCount, 0, reason: name);
         expect(BenchmarkProbe.stateSourceInstantiateCount, 0);

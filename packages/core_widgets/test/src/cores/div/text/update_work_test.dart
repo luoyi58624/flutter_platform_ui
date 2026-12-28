@@ -10,7 +10,7 @@ import '../support/text_work.dart';
 void main() {
   testWidgets('100 行文字首挂不分配选区适配器，移入可选文档后才登记', (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.physicalSize = const .new(800, 4000);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(BenchmarkProbe.reset);
@@ -30,6 +30,7 @@ void main() {
     );
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(BenchmarkProbe.textLayerInstantiateCount, 100);
+    expect(BenchmarkProbe.textInputCount, 100, reason: '同一帧的绘制复用布局输入');
     expect(BenchmarkProbe.textSelectionAdapterCount, 0);
     expect(BenchmarkProbe.plainSourceSpanCount, 0, reason: '文字已排版并绘制，无需预建另一份原始片段');
     final engine = render.content as TextEngine;
@@ -200,7 +201,7 @@ void main() {
     });
   }
 
-  testWidgets('换字保留旧键后，下一次布局仍按新输入重新配置', (tester) async {
+  testWidgets('换字保留旧配置后，下一次布局仍按新输入重新配置', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(TextWork.scene(key));
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
@@ -401,7 +402,7 @@ void main() {
     expect(painter.text, same(span));
     expect(painter.size, size);
     final count = _count('textPainterConfigureCount');
-    if (count != null) expect(count, 0, reason: '只统计主 painter，dry 测量不能清空或覆盖主配置键');
+    if (count != null) expect(count, 0, reason: '只统计主 painter，dry 测量不能清空或覆盖主配置');
   });
 
   testWidgets('选择覆盖层与同宽换字、缩短范围继续通知并保持正确主配置', (tester) async {
