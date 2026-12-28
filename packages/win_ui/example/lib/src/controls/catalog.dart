@@ -8,6 +8,7 @@ import 'data.dart';
 import 'dialogs.dart';
 import 'documents.dart';
 import 'fields.dart';
+import 'files.dart';
 import 'flyouts.dart';
 import 'menus.dart';
 import 'navigation.dart';
@@ -349,6 +350,15 @@ class const ControlSample(
       ['WinPrintDialog', 'WinPrinter', 'WinPrintRequest'],
       PrintSample(),
       size: .new(546, 432),
+    ),
+    .new(
+      'files',
+      '文件对话框',
+      .folder,
+      '打开、另存为和选择文件夹',
+      ['WinFileDialog', 'WinFileDialogMode'],
+      FileSample(),
+      size: .new(610, 462),
     ),
   ];
 }

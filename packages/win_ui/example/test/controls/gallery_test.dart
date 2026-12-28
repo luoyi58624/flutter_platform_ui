@@ -518,6 +518,26 @@ void main() {
     expect(d.session.device.printer, before);
   });
 
+  testWidgets('文件演示的另存为只写入虚拟文档，另开窗口也能打开，取消不改草稿', (t) async {
+    final d = DeskHarness(t, Applications.build);
+    await d.mount();
+    d.session.launch(.controls, page: 'files');
+    await d.settle();
+    await d.click(d.key('demo-draft'));
+    await d.type('示例中的文档');
+    await d.click(d.key('file-save-demo'));
+    expect(t.widget<WinFileDialog>(find.byType(WinFileDialog)).mode, WinFileDialogMode.save);
+    await d.type('样本副本', enter: true);
+    expect(d.session.files.resolve(r'文档\样本副本.txt')!.text, '示例中的文档');
+    await d.click(d.key('file-folder-demo'));
+    expect(t.widget<WinFileDialog>(find.byType(WinFileDialog)).mode, WinFileDialogMode.folder);
+    await d.press(.escape);
+    await d.click(d.key('sample-copy'));
+    await d.click(d.key('file-open-demo').last);
+    await d.type('样本副本.txt', enter: true);
+    expect(t.widget<WinInput>(d.key('demo-draft').last).modelValue!.value, '示例中的文档');
+  });
+
   for (final sample in ControlSample.all) {
     testWidgets('窗口 ${sample.id}：启动、换肤、窄窗大字和关闭', (t) async {
       final d = DeskHarness(t, Applications.build);
