@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter/services.dart' show AssetManifest, FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/ui.dart';
@@ -58,24 +58,30 @@ abstract final class Evidence {
     return key;
   }
 
-  static Future<void> save(WidgetTester tester, GlobalKey key, String name) async {
+  /// 传入 [region] 时直接在视图像素比下绘制局部，避免二次缩放造成边线失真。
+  static Future<void> save(WidgetTester tester, GlobalKey key, String name, {Rect? region}) async {
     if (_dir == null) return;
     final node = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     // flutter_test 默认把阴影画成实色块。截图时显式恢复真实投影并重绘缓存层，
     // 退出后保持测试绑定的原值，不改变普通回归测试的渲染开销。
     final old = debugDisableShadows;
     try {
-      debugDisableShadows = false;
       void repaint(RenderObject object) {
         if (object.isRepaintBoundary) object.markNeedsPaint();
         object.visitChildren(repaint);
       }
 
-      repaint(node);
-      await tester.pump();
+      // 局部像素取证要读取刚刚呈现的那一帧，不重绘整个桌面，也不额外推进动画。
+      if (region == null) {
+        debugDisableShadows = false;
+        repaint(node);
+        await tester.pump();
+      }
       await tester.runAsync(() async {
         final ratio = double.tryParse(Platform.environment['UI_CAPTURE_RATIO'] ?? '') ?? 1;
-        final image = await node.toImage(pixelRatio: ratio);
+        final image = region == null
+            ? await node.toImage(pixelRatio: ratio)
+            : await (node.debugLayer! as OffsetLayer).toImage(region, pixelRatio: tester.view.devicePixelRatio);
         try {
           final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
           await File('$_dir/$name.png').writeAsBytes(bytes.buffer.asUint8List());

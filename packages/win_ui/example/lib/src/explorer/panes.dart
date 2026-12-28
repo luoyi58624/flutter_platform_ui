@@ -228,6 +228,7 @@ class const _Status({required final _ExplorerState owner}) extends StatelessWidg
         height: math.max(24, MediaQuery.textScalerOf(context).scale(12) * 1.4 + 5),
         padding: const .only(left: 13, right: 2),
         bgColor: .new(owner.dark ? 0xff252525 : 0xffffffff),
+        options: WinComponents.nativeLines,
         border: .only(borderTop: .new(borderColor: owner.edge)),
       ),
       child: Row(

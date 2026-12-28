@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/style.dart' as core show BorderSide;
 import 'package:flutter/widgets.dart';
 
 import 'skin.dart';
@@ -20,11 +22,14 @@ class const WinStatusBar({super.key, final Widget? message, final List<WinStatus
     final skin = ControlSkin.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
     final line = skin.contrast ? skin.ink : Color(skin.dark ? 0xff494949 : 0xffd7d7d7);
-    return Container(
-      height: math.max(23, 16 * scale + 6),
-      decoration: BoxDecoration(
-        color: skin.contrast ? skin.paper : Color(skin.dark ? 0xff252525 : 0xfff0f0f0),
-        border: Border(top: BorderSide(color: line)),
+    final side = core.BorderSide(borderColor: line);
+    final rtl = Directionality.of(context) == .rtl;
+    return Div(
+      style: .new(
+        options: skin.lines,
+        height: math.max(23.0, 16 * scale + 6),
+        bgColor: skin.contrast ? skin.paper : .new(skin.dark ? 0xff252525 : 0xfff0f0f0),
+        border: .only(borderTop: side),
       ),
       child: DefaultTextStyle.merge(
         maxLines: 1,
@@ -38,12 +43,13 @@ class const WinStatusBar({super.key, final Widget? message, final List<WinStatus
               final width = part.width * math.max(1.0, scale);
               if (fields.isNotEmpty && free < width) break;
               fields.add(
-                Container(
-                  width: math.min(free, width),
-                  padding: const EdgeInsetsDirectional.only(start: 7, end: 4),
-                  alignment: AlignmentDirectional.centerStart,
-                  decoration: BoxDecoration(
-                    border: BorderDirectional(start: BorderSide(color: line)),
+                Div(
+                  style: .new(
+                    options: skin.lines,
+                    width: math.min(free, width),
+                    padding: const EdgeInsetsDirectional.only(start: 8, end: 4),
+                    alignment: AlignmentDirectional.centerStart,
+                    border: rtl ? .only(borderRight: side) : .only(borderLeft: side),
                   ),
                   child: part.child,
                 ),
@@ -51,11 +57,15 @@ class const WinStatusBar({super.key, final Widget? message, final List<WinStatus
               free -= width;
             }
             return Row(
+              crossAxisAlignment: .stretch,
               children: [
                 Expanded(
                   child: message == null
                       ? const SizedBox.shrink()
-                      : Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: message),
+                      : Padding(
+                          padding: const .symmetric(horizontal: 8),
+                          child: Align(alignment: AlignmentDirectional.centerStart, child: message),
+                        ),
                 ),
                 ...fields,
               ],

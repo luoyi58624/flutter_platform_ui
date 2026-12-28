@@ -1,11 +1,10 @@
 import 'package:core_widgets/cores.dart' show Div, Semantics;
-import 'package:core_widgets/event.dart' show Event, EventConfig;
 import 'package:core_widgets/style.dart' show Style, Border;
 import 'package:flutter/widgets.dart' hide Border, Semantics;
 
 import 'skin.dart';
 
-/// 由列表或网格统一管理焦点的选择面。首击立即 [onSelect]，双击只追加一次 [onOpen]。
+/// 由列表或网格统一管理焦点的选择面。首击确认即 [onSelect]，第二次按下即 [onOpen]，松手不重复选择。
 /// 不给每个项目创建 Tab 落点，键盘漫游由容器完成。读屏激活优先使用 [onOpen]。
 class const WinSelectionItem({
   super.key,
@@ -58,17 +57,18 @@ class const WinSelectionItem({
     return Div(
       selected: selected,
       style: defaults.merge(style),
-      event: Event(
-        config: onOpen != null ? const EventConfig(ignoreDoubleTapDelay: true) : null,
+      event: .new(
+        config: onOpen != null ? const .new(ignoreDoubleTapDelay: true) : null,
         onTap: (e) {
           e.stopPropagation();
-          if (onOpen == null || e.tapCount <= 1) onSelect();
+          onSelect();
         },
-        onDoubleTap: onOpen == null
+        onDoubleTapDown: onOpen == null
             ? null
             : (e) {
                 e.stopPropagation();
-                onOpen!();
+                // 打开后视口可能已切换目录，不能再从旧项目起拖或补发单击。
+                if (e.eagerGesture(cancelSelfTap: true)) onOpen!();
               },
         onSecondaryTap: onContextMenu == null
             ? null

@@ -7,6 +7,34 @@ import '../support/stage.dart';
 void main() {
   Finder tracks() => find.byWidgetPredicate((w) => w is MetaData && w.metaData is WinScrollFrame);
 
+  testWidgets('鼠标第二次按下即选词，按住拖动按整词扩选，松手保留范围', (t) async {
+    final key = GlobalKey<InputState>();
+    await t.pumpWidget(
+      WinStage.build(
+        SizedBox(
+          height: 120,
+          child: WinTextEditor(key: key, value: 'alpha beta gamma'),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final editor = key.currentState!;
+    Offset at(int i) => editor.rectsForRange(.new(start: i, end: i + 1), global: true).single.center;
+    String selected() => editor.selection.textInside(editor.text);
+    final point = at(2);
+    await t.tapAt(point, kind: .mouse);
+    await t.pump(const .new(milliseconds: 70));
+    expect(selected(), isEmpty);
+    final second = await t.startGesture(point, kind: .mouse);
+    expect(selected(), 'alpha');
+    await second.moveTo(at(7));
+    await t.pump();
+    expect(selected(), 'alpha beta');
+    await second.up();
+    await t.pump();
+    expect(selected(), 'alpha beta');
+  });
+
   testWidgets('短文档固定滚动槽，折行和换肤保留焦点、选区与撤销记录', (t) async {
     final key = GlobalKey<InputState>();
     final value = ValueNotifier('第一行\nabc');

@@ -105,7 +105,7 @@ void main() {
     expect(results, ['工作', null]);
   });
 
-  testWidgets('目录树单击选中、键盘展开，过长目录只创建可见行', (t) async {
+  testWidgets('目录树单击选中、第二次按下即展开，键盘可收放，过长目录只创建可见行', (t) async {
     final focus = FocusNode();
     final controller = TreeController(
       focusNode: focus,
@@ -133,12 +133,21 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tapAt(t.getCenter(title('此电脑')), kind: PointerDeviceKind.mouse);
-    await t.pump();
+    final root = t.getCenter(title('此电脑'));
+    await t.tapAt(root, kind: .mouse);
+    await t.pump(const .new(milliseconds: 70));
     expect(picked, 'root');
     expect(controller.expandedKeys, isEmpty);
+    final second = await t.startGesture(root, kind: .mouse);
+    expect(controller.expandedKeys, contains('root'));
+    await second.up();
+    await t.pumpAndSettle();
+    expect(controller.expandedKeys, contains('root'));
     focus.requestFocus();
     await t.pump();
+    await t.sendKeyEvent(.arrowLeft);
+    await t.pumpAndSettle();
+    expect(controller.expandedKeys, isEmpty);
     await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await t.pumpAndSettle();
     expect(controller.expandedKeys, contains('root'));
@@ -149,7 +158,7 @@ void main() {
     expect(picked, 0);
   });
 
-  testWidgets('可排序表头、拖动列宽、键盘定位及 500 行虚拟视口', (t) async {
+  testWidgets('可排序表头、第二次按下即打开、拖动列宽、键盘定位及 500 行虚拟视口', (t) async {
     final focus = FocusNode();
     final table = TableController(
       rowKey: 'id',
@@ -167,6 +176,7 @@ void main() {
     addTearDown(focus.dispose);
     addTearDown(table.dispose);
     final taps = <int>[];
+    final opened = <Object?>[];
     await t.pumpWidget(
       host(
         SizedBox(
@@ -174,7 +184,10 @@ void main() {
           height: 290,
           child: WinDetailsView(
             controller: table,
-            event: TableEvent(onRowTap: (row) => taps.add(row.rowKey as int)),
+            event: TableEvent(
+              onRowTap: (row) => taps.add(row.rowKey as int),
+              onRowDoubleTap: (row) => opened.add(row.rowKey),
+            ),
           ),
         ),
       ),
@@ -186,8 +199,16 @@ void main() {
     await t.pumpAndSettle();
     expect(table.sortState?.ascending, true);
     expect(title('项目499'), findsOne);
-    await t.tapAt(t.getCenter(title('项目499')), kind: PointerDeviceKind.mouse);
+    final row = t.getCenter(title('项目499'));
+    await t.tapAt(row, kind: .mouse);
+    await t.pump(const .new(milliseconds: 70));
+    expect(taps, [499]);
+    expect(opened, isEmpty);
+    final second = await t.startGesture(row, kind: .mouse);
+    expect(opened, [499]);
+    await second.up();
     await t.pumpAndSettle();
+    expect(opened, [499]);
     expect(taps, [499]);
     focus.requestFocus();
     await t.pump();
@@ -281,10 +302,15 @@ void main() {
     expect(width, 266);
     await t.pumpWidget(stage(600));
     await t.pumpAndSettle();
-    for (var i = 0; i < 2; i++) {
-      await t.tapAt(t.getRect(pane).centerRight);
-      await t.pump(const Duration(milliseconds: 90));
-    }
+    final edge = t.getRect(pane).centerRight;
+    await t.tapAt(edge, kind: .mouse);
+    await t.pump(const .new(milliseconds: 90));
+    expect(width, 266);
+    final reset = await t.startGesture(edge, kind: .mouse);
+    expect(width, 200);
+    await t.pump();
+    await reset.moveBy(const .new(20, 0));
+    await reset.up();
     expect(width, 200);
   });
 
@@ -543,8 +569,10 @@ void main() {
     await t.tapAt(point, kind: PointerDeviceKind.mouse);
     await t.pump(const Duration(milliseconds: 70));
     expect(log, ['选中']);
-    await t.tapAt(point, kind: PointerDeviceKind.mouse);
-    await t.pump(const Duration(milliseconds: 380));
+    final second = await t.startGesture(point, kind: .mouse);
+    expect(log, ['选中', '打开']);
+    await t.pump(const .new(milliseconds: 380));
+    await second.up();
     expect(log, ['选中', '打开']);
     await t.tapAt(point, kind: PointerDeviceKind.mouse, buttons: kSecondaryButton);
     await t.pumpAndSettle();

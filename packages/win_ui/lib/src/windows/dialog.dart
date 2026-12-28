@@ -311,20 +311,20 @@ class _WinDialogState extends State<WinDialog> {
           style: TextStyle(color: skin.ink, fontSize: skin.fluent ? 14 : 13),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: skin.paper,
-              border: .all(
-                color: skin.fluent ? skin.accent : skin.edge,
-                width: skin.fluent
-                    ? 2
-                    : skin.classic
-                    ? 1 / MediaQuery.devicePixelRatioOf(context)
-                    : 1,
-              ),
+              color: skin.classic ? null : skin.paper,
+              border: skin.classic
+                  ? null
+                  : .all(color: skin.fluent ? skin.accent : skin.edge, width: skin.fluent ? 2 : 1),
               borderRadius: BorderRadius.circular(skin.aero ? 5 : 0),
               boxShadow: const [BoxShadow(color: Color(0x51000000), blurRadius: 28, offset: Offset(0, 9))],
             ),
-            child: Padding(
-              padding: EdgeInsets.all(skin.fluent ? 2 : 1),
+            child: Div(
+              style: .new(
+                options: skin.lines,
+                bgColor: skin.classic ? skin.paper : null,
+                border: skin.classic ? .all(borderColor: skin.edge) : null,
+                padding: .all(skin.fluent ? 2 : 1),
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -7,9 +7,17 @@ import 'workspace.dart';
 
 /// 桌面的导航器、主题和平台控件预设。会话由外层持有，可以在测试中传入独立的磁盘和时钟。
 class const DesktopApp({super.key, required final DesktopSession session}) extends StatelessWidget {
+  // 内核文本与窗口标题、面包屑、表头、对话框共用同一字体和中文回退顺序。
+  static const _typography = Style(
+    fontFamily: 'Segoe UI',
+    fontFamilyFallback: WinComponents.fontFallback,
+    fontSize: 13,
+  );
+
   @override
   Widget build(BuildContext context) => WidgetsApp(
     title: 'Windows 桌面 · win_ui',
+    textStyle: Style.toTextStyle(_typography),
     debugShowCheckedModeBanner: false,
     supportedLocales: const [.new('zh', 'CN')],
     localizationsDelegates: const [_DesktopLabelsDelegate()],
@@ -44,14 +52,7 @@ class const DesktopApp({super.key, required final DesktopSession session}) exten
                   ),
                 ),
                 child: Div(
-                  style: .new(
-                    fontFamily: 'Segoe UI',
-                    fontFamilyFallback: WinComponents.fontFallback,
-                    fontSize: 13,
-                    color: prefs.foreground,
-                    iconColor: prefs.foreground,
-                    iconSize: 16,
-                  ),
+                  style: _typography.merge(.new(color: prefs.foreground, iconColor: prefs.foreground, iconSize: 16)),
                   child: DesktopDisplay(child: child!),
                 ),
               ),

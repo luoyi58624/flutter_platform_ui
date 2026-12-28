@@ -11,6 +11,7 @@ import '../desktop/session.dart';
 import '../files/commands.dart';
 import '../files/store.dart';
 import 'catalog.dart';
+import 'metric_cell.dart';
 import 'model.dart';
 import 'system.dart';
 

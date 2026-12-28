@@ -34,7 +34,28 @@ Widget windowContent(bool useAero, Widget child) => ComponentProvider(
 | 窗口命令 | `WinDialog` 和 `WinPropertySheet` 提供确认、输入和多页属性窗口；`WinTabs` 与 `WinDocumentTabs` 区分属性页和文档页。 |
 | 常用对话框 | `WinMessageBox`、`WinTaskDialog`、`WinWizard`、`WinFindReplaceDialog`、`WinFontDialog`、`WinFileDialog`、`WinPageSetupDialog`、`WinPrintDialog`。 |
 
-完整用法见[桌面示例](example/README.md)。示例内的虚拟磁盘、应用注册表、模拟进程和设备状态不属于库的公开 API。
+完整用法见[桌面示例](example/README.md)。Windows 示例默认启用本机文件和进程操作，纯演示请加 `--demo`。本机通道和模拟桌面都不是组件库的公开 API。
+
+### 自定义 Win10 直角边线
+
+内置经典控件已设置像素对齐。自己用 `Div` 拼接表头、工具栏或列表时，把配置写在**实际画线的盒子**上：
+
+```dart
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:win_ui/win_ui.dart';
+
+const frame = Div(
+  style: .new(
+    options: WinComponents.nativeLines,
+    height: 26,
+    border: .all(borderColor: .new(0xffa0a0a0)),
+  ),
+);
+```
+
+`nativeLines` 只对齐直角装饰，线宽 1 表示一个物理像素；不要再手动除以设备像素比。需要内容和命中区域一起跟随外框时，使用 `options: WinComponents.nativeEdges`。边框不参与布局，填满框内的悬停按钮不必自行减去两倍线宽。圆角和斜线保留抗锯齿。
+
+地址栏切换编辑时，两态不能混用这两种吸附方式。只读外框用 `WinComponents.nativeEdges`，与经典 `WinInput` 一致；输入框使用 `WinBreadcrumb.editorStyle(height: height, fontSize: 13)`，与路径标签共用行高和文字留白。两态使用相同高度、字号和 16 逻辑像素的前缀。
 
 ### 在工作区内开窗
 

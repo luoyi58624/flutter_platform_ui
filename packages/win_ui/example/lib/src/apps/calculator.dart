@@ -339,6 +339,7 @@ class _CalcState extends State<CalculatorApp> {
   Widget _functionBar() => Div(
     style: .new(
       height: 40,
+      options: WinComponents.nativeLines,
       border: .only(borderTop: .new(borderColor: divider)),
     ),
     child: Row(

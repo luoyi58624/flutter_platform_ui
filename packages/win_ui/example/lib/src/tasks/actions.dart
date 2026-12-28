@@ -590,6 +590,7 @@ extension _TaskCommands on _TaskState {
         height: height,
         padding: const .only(left: 5, right: 9),
         bgColor: paper,
+        options: WinComponents.nativeLines,
         border: .only(borderTop: .new(borderColor: .new(dark ? 0xff606060 : 0xffaaaaaa))),
       ),
       child: Row(

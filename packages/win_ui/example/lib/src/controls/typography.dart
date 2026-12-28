@@ -52,6 +52,7 @@ class _RichSample extends State<RichSample> {
     child: Div(
       style: .new(
         height: 250,
+        options: WinComponents.nativeLines,
         border: .all(borderColor: .new(ThemeModeProvider.isDark(context) ? 0xff666666 : 0xffadadad)),
       ),
       child: SizedBox.expand(
@@ -212,6 +213,7 @@ class _FontSample extends State<FontSample> {
               style: .new(
                 height: 125,
                 bgColor: .new(ThemeModeProvider.isDark(context) ? 0xff161616 : 0xffffffff),
+                options: WinComponents.nativeLines,
                 border: .all(borderColor: const .new(0xff999999)),
                 padding: const .all(10),
                 alignment: .center,

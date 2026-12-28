@@ -166,6 +166,7 @@ class _SurfaceState extends State<_Surface> {
                 child: Div(
                   style: .new(
                     bgColor: const .new(0x334893df),
+                    options: WinComponents.nativeLines,
                     border: .all(borderColor: const .new(0xff0078d7)),
                   ),
                 ),

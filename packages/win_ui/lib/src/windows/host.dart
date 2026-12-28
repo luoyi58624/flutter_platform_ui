@@ -39,6 +39,18 @@ class _HostState extends State<WinWindowHost> {
   Offset _local(Offset position) =>
       (_stackKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(position);
 
+  /// 子控件先收到按下，双击可能已经打开或唤回另一个窗口。
+  /// 只有激活目标仍与命中时的画面一致，外层监听器才能把焦点交给原窗口或桌面。
+  void Function(PointerDownEvent)? _activateOnDown(WinWindow? target) {
+    final manager = widget.manager;
+    final active = manager.active;
+    if (active == target) return null;
+    return (_) {
+      if (manager.active != active) return;
+      target == null ? manager.deactivate() : target.activate();
+    };
+  }
+
   @override
   void dispose() {
     _preview.dispose();
@@ -47,18 +59,24 @@ class _HostState extends State<WinWindowHost> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = ControlSkin.of(context).accent;
+    final skin = ControlSkin.of(context);
+    final ratio = skin.classic ? MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0 : null;
+    // 工作区本身也可能在带小数偏移的父布局中。只在这里统一一次坐标原点，
+    // 让整窗平移时复用的客户区图层和其中各控件新绘的边线使用同一张像素网格。
+    return Div(
+      style: skin.classic ? const .new(options: .new(pixelSnap: true)) : null,
+      child: _workspace(skin.accent, ratio),
+    );
+  }
+
+  Widget _workspace(Color accent, double? ratio) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final area = constraints.biggest;
         assert(area.isFinite, 'WinWindowHost 需要有界的工作区。');
         return ListenableBuilder(
           listenable: widget.manager,
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: (_) => widget.manager.deactivate(),
-            child: widget.background,
-          ),
+          child: widget.background,
           builder: (context, background) {
             final target = widget.peek?.target;
             final peek = target != null && (target.closed || target.manager != widget.manager) ? null : widget.peek;
@@ -66,17 +84,17 @@ class _HostState extends State<WinWindowHost> {
               key: _stackKey,
               fit: StackFit.expand,
               children: [
-                background!,
+                Listener(behavior: .opaque, onPointerDown: _activateOnDown(null), child: background),
                 if (peek != null)
                   for (final w in widget.manager._stack)
                     if (w.visible && w != peek.target)
                       Positioned.fromRect(
-                        rect: w.boundsFor(area),
+                        rect: _Surface.from(w, area, ratio).rect,
                         child: IgnorePointer(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: const Color(0x0fffffff),
-                              border: Border.all(color: const Color(0x88ffffff)),
+                              border: .all(color: const .new(0x88ffffff), width: ratio == null ? 1 : 1 / ratio),
                               boxShadow: const [
                                 BoxShadow(color: Color(0x20000000), blurRadius: 7, blurStyle: BlurStyle.outer),
                               ],
@@ -90,6 +108,7 @@ class _HostState extends State<WinWindowHost> {
                     host: this,
                     window: w,
                     area: area,
+                    ratio: ratio,
                     active: w.active,
                     offstage: !w.visible,
                     peek: peek,
@@ -100,7 +119,7 @@ class _HostState extends State<WinWindowHost> {
                   builder: (context, rect, _) => rect == null
                       ? const IgnorePointer(child: SizedBox.shrink())
                       : Positioned.fromRect(
-                          rect: rect,
+                          rect: _Surface(rect, area, ratio, tiled: true).rect,
                           child: IgnorePointer(
                             child: DecoratedBox(
                               decoration: BoxDecoration(
@@ -118,6 +137,35 @@ class _HostState extends State<WinWindowHost> {
       },
     );
   }
+}
+
+/// 模型保留逻辑坐标。普通窗口保持物理宽高，避免平移一像素却触发整个客户区重排；
+/// 平铺或贴靠时改为对齐共享的右、下边界，奇数尺寸的工作区不会漏出背景。
+class _Surface {
+  _Surface(Rect rect, Size area, double? ratio, {required bool tiled}) {
+    if (ratio == null) {
+      origin = rect.topLeft;
+      size = rect.size;
+      return;
+    }
+    double snap(double v) => (v * ratio + 1e-10).roundToDouble();
+    final x = snap(rect.left), y = snap(rect.top);
+    final width = tiled ? snap(rect.right) - x : snap(rect.width);
+    final height = tiled ? snap(rect.bottom) - y : snap(rect.height);
+    origin = Offset(math.min(x, snap(area.width) - width) / ratio, math.min(y, snap(area.height) - height) / ratio);
+    size = Size(width / ratio, height / ratio);
+  }
+
+  factory _Surface.from(WinWindow window, Size area, double? ratio, {Rect? drag}) => _Surface(
+    drag ?? window.boundsFor(area),
+    area,
+    ratio,
+    tiled: drag == null && (window.mode != .normal || window.manager.currentWorkspace._undo.containsKey(window)),
+  );
+
+  late final Offset origin;
+  late final Size size;
+  Rect get rect => origin & size;
 }
 
 /// 仅当窗口切换、贴靠或标题变化时重建依赖者，不把每帧坐标变化传给客户区。
@@ -229,6 +277,7 @@ class const _Slot({
   required final _HostState host,
   required final WinWindow window,
   required final Size area,
+  required final double? ratio,
   required final bool active,
   required final bool offstage,
   required final WinWindowPeek? peek,
@@ -242,8 +291,7 @@ class _SlotState extends State<_Slot> {
   final _focus = FocusScopeNode(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
   final _systemMenu = GlobalKey<PopupState>();
   _Drag? _drag;
-  Duration? _lastUp;
-  Offset? _lastPosition;
+  PointerUpEvent? _lastTitleTap;
   WinWindow get window => widget.window;
   Rect get _bounds => _drag?.rect ?? window.boundsFor(widget.area);
 
@@ -289,8 +337,21 @@ class _SlotState extends State<_Slot> {
     super.dispose();
   }
 
+  /// 首击松手只记录候选。第二次按下命中就切换窗口，不再为这根指针建立移动会话。
   void _begin(PointerDownEvent e, _Grip grip) {
-    if (e.buttons != kPrimaryButton || _drag != null) return;
+    if (_drag != null) return;
+    final last = _lastTitleTap;
+    _lastTitleTap = null;
+    if (e.buttons != kPrimaryButton) return;
+    if (grip == .move &&
+        window.resizable &&
+        last != null &&
+        last.kind == e.kind &&
+        e.timeStamp - last.timeStamp < const .new(milliseconds: 480) &&
+        (e.position - last.position).distanceSquared <= 25) {
+      window.maximized ? window.restore() : window.maximize();
+      return;
+    }
     _drag = _Drag(grip, e.pointer, widget.host._local(e.position), _bounds);
   }
 
@@ -299,7 +360,6 @@ class _SlotState extends State<_Slot> {
     if (drag == null || e.pointer != drag.pointer) return;
     final pos = widget.host._local(e.position);
     if (drag.rect == null && (pos - drag.start).distanceSquared < 9) return;
-    _lastUp = null;
     setState(() => drag.rect = drag.move(window, pos, widget.area));
     if (drag.grip == .move && window.resizable && widget.host.widget.snap) {
       drag.snap = drag.target(pos, widget.area, window.minimumSize);
@@ -323,15 +383,7 @@ class _SlotState extends State<_Slot> {
     } else if (drag.rect case final rect?) {
       window.setBounds(rect);
     } else if (drag.grip == .move && window.resizable) {
-      if (_lastUp != null &&
-          e.timeStamp - _lastUp! < const Duration(milliseconds: 480) &&
-          (e.position - _lastPosition!).distanceSquared <= 25) {
-        _lastUp = null;
-        window.maximized ? window.restore() : window.maximize();
-      } else {
-        _lastUp = e.timeStamp;
-        _lastPosition = e.position;
-      }
+      _lastTitleTap = e;
     }
   }
 
@@ -402,10 +454,13 @@ class _SlotState extends State<_Slot> {
 
   @override
   Widget build(BuildContext context) {
-    final rect = _bounds;
+    final surface = _Surface.from(window, widget.area, widget.ratio, drag: _drag?.rect);
     final floating = !window.maximized || _drag?.rect != null;
-    return Positioned.fromRect(
-      rect: rect.inflate(4),
+    return Positioned(
+      left: surface.origin.dx - 4,
+      top: surface.origin.dy - 4,
+      width: surface.size.width + 8,
+      height: surface.size.height + 8,
       child: IgnorePointer(
         ignoring: widget.peek != null,
         child: Offstage(
@@ -431,7 +486,7 @@ class _SlotState extends State<_Slot> {
               },
               onKeyEvent: _keys,
               child: Listener(
-                onPointerDown: (_) => window.activate(),
+                onPointerDown: widget.host._activateOnDown(window),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [

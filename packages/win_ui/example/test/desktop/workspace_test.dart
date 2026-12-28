@@ -145,11 +145,18 @@ void main() {
     await Evidence.save(t, root, 'shell-context');
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
-    await t.tapAt(computer);
-    await t.pump(const Duration(milliseconds: 100));
-    await t.tapAt(computer);
+    await mouse.down(computer);
+    await mouse.up();
+    await t.pump(const .new(milliseconds: 100));
+    expect(session.instances, isEmpty);
+    await mouse.down(computer);
+    final window = session.running(.explorer).single.window;
+    expect(window.active, isTrue);
+    await t.pump();
+    await mouse.up();
     await t.pumpAndSettle();
     expect(session.running(.explorer).single.file, session.files.computer);
+    expect(window.active, isTrue);
   });
 
   testWidgets('桌面右键查看：单选圆点和独立勾选同时可见，切换大小不影响对齐', (t) async {

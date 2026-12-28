@@ -99,7 +99,7 @@ class _Rebar extends State<RebarSample> {
             padding: const .all(14),
             bgColor: .new(dark ? 0xff161616 : 0xffffffff),
             border: .all(borderColor: .new(dark ? 0xff646464 : 0xffc7c7c7)),
-            options: const .new(physicalPixels: true, isAntiAlias: false),
+            options: WinComponents.nativeLines,
           ),
           child: Div(
             style: .new(

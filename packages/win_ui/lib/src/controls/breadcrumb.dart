@@ -31,28 +31,52 @@ class const WinBreadcrumb({
 }) extends StatelessWidget {
   this : assert(height > 0 && fontSize > 0 && maxItemWidth > 0);
 
+  static const _inset = 4.0;
+  static const _lineHeight = 1.35;
+
+  /// 地址栏切换为 WinInput 时复用路径标签的行框和文字留白。
+  /// 两种状态传入同样的高度、字号和 16 像素前缀，外框使用 WinComponents.nativeEdges。
+  static Style editorStyle({required double height, required double fontSize}) => .new(
+    height: height,
+    fontSize: fontSize,
+    lineHeight: _lineHeight,
+    padding: const .symmetric(horizontal: _inset),
+  );
+
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final direction = Directionality.of(context);
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-    final style = DefaultTextStyle.of(context).style.copyWith(color: skin.ink, fontSize: fontSize, height: 1.2);
-    final rowHeight = math.max(height, scaler.scale(fontSize) * 1.2 + 4);
+    final leadingWidth = ControlSkin.prefixPadding.horizontal + 16;
+    // 按同一行框度量和排版，避免含盘符的混排段与纯中文段分别按回退字体居中。
+    final style = DefaultTextStyle.of(context).style.copyWith(
+      color: skin.controlInk,
+      fontFamily: skin.controlFamily,
+      fontSize: fontSize,
+      height: _lineHeight,
+      leadingDistribution: .even,
+    );
+    final strut = StrutStyle.fromTextStyle(style, forceStrutHeight: true);
+    final rowHeight = math.max(height, scaler.scale(fontSize) * _lineHeight + 4);
     final buttonStyle = Style(
       onHover: Style(bgColor: Color(skin.dark ? 0xff354755 : 0xffd9ebf9)),
       onTap: Style(bgColor: Color(skin.dark ? 0xff2e556f : 0xffbcdcf5)),
     );
+    // 量宽向上取整多出的部分留在末尾，不能平分到文字两侧，否则切换编辑时会跳动。
+    final labelStyle = buttonStyle.copyWith(alignment: AlignmentDirectional.centerStart);
     const arrow = 16.0;
     Widget chevron() => WinIcon(direction == TextDirection.ltr ? .right : .left, size: 10, color: skin.ink);
 
     double measure(String label) {
       final text = TextPainter(
         text: TextSpan(text: label, style: style),
+        strutStyle: strut,
         maxLines: 1,
         textDirection: direction,
         textScaler: scaler,
       )..layout();
-      final width = text.width.ceilToDouble() + 10;
+      final width = text.width.ceilToDouble() + _inset * 2;
       text.dispose();
       return width;
     }
@@ -65,7 +89,7 @@ class const WinBreadcrumb({
       child: LayoutBuilder(
         builder: (context, bounds) {
           final space = bounds.maxWidth;
-          final lead = leading != null && space >= 76 ? 26.0 : 0.0;
+          final lead = leading != null && space >= 76 ? leadingWidth : 0.0;
           final reserve = onEdit == null || !space.isFinite ? 0.0 : math.min(22.0, space * .14);
           final available = math.max(0.0, space - lead - reserve);
           var remaining = available;
@@ -90,11 +114,11 @@ class const WinBreadcrumb({
                     width: labelWidth,
                     height: rowHeight,
                     tooltip: labelWidth < textWidth ? item.label : null,
-                    style: buttonStyle,
+                    style: labelStyle,
                     onPressed: item.onPressed,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: Text(item.label, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      padding: const .symmetric(horizontal: _inset),
+                      child: Text(item.label, style: style, strutStyle: strut, maxLines: 1, overflow: .ellipsis),
                     ),
                   ),
                   if (hasChildren)
@@ -123,7 +147,10 @@ class const WinBreadcrumb({
                   SizedBox(
                     width: lead,
                     height: rowHeight,
-                    child: Center(child: leading),
+                    child: Padding(
+                      padding: ControlSkin.prefixPadding,
+                      child: Center(child: leading),
+                    ),
                   ),
                 ),
               if (first > 0 && remaining > 0)

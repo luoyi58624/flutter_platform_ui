@@ -1,9 +1,13 @@
 import 'dart:ui' as ui;
 
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
+
+import '../support/pixels.dart';
+import '../support/stage.dart';
 
 void main() {
   final key = GlobalKey();
@@ -42,6 +46,57 @@ void main() {
       ),
     );
   }
+
+  testWidgets('小数原点和跨屏缩放下，性能图四边和移动网格均为单物理像素', (t) async {
+    const size = Size(240, 136);
+    final samples = List<double>.filled(21, .nan);
+    addTearDown(t.view.reset);
+    for (final ratio in [1.0, 1.25, 1.5, 1.75, 2.0]) {
+      t.view.physicalSize = size * ratio;
+      t.view.devicePixelRatio = ratio;
+      for (final phase in [4, 5]) {
+        await t.pumpWidget(
+          WinStage.build(
+            RepaintBoundary(
+              key: key,
+              child: Div(
+                style: const .new(height: 136, bgColor: .new(0xffffffff)),
+                child: Padding(
+                  padding: const .fromLTRB(13.3, 11.7, 10.45, 15.15),
+                  child: WinHistoryChart(samples: samples, darkGrid: true, divisions: 5, phase: phase),
+                ),
+              ),
+            ),
+            width: size.width,
+          ),
+        );
+        await t.pumpAndSettle();
+        final image = await Pixels.read(t, key);
+        final bounds = t.getRect(find.byType(WinHistoryChart));
+        int px(double v) => (v * ratio + 1e-10).round();
+        int rgb(int x, int y) => image.rgba.getUint32(4 * (y * image.width + x)) >> 8;
+        void check(int start, int end, int Function(int) color, int count) {
+          expect(color(start - 1), 0xffffff);
+          expect(color(start), 0x888888);
+          expect(color(end - 1), 0x888888);
+          expect(color(end), 0xffffff);
+          var lines = 0;
+          for (var i = start + 1; i < end - 1; i++) {
+            if (color(i) == 0) continue;
+            expect(color(i), 0x006600);
+            expect(color(i - 1), 0);
+            expect(color(i + 1), 0);
+            lines++;
+          }
+          expect(lines, count, reason: '${ratio}x phase=$phase');
+        }
+
+        final x = px(bounds.left), y = px(bounds.top);
+        check(x, px(bounds.right), (i) => rgb(i, y + 5), phase == 4 ? 4 : 5);
+        check(y, px(bounds.bottom), (i) => rgb(x + 5, i), 4);
+      }
+    }
+  });
 
   testWidgets('图表断点不插值，面积停在采样边缘，换数据重绘且不留后台时钟', (t) async {
     await t.pumpWidget(stage([65, 65, double.nan, 85, 85]));

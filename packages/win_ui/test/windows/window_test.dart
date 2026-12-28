@@ -202,9 +202,14 @@ void main() {
       await tester.pumpWidget(host(aero: aero));
       await tester.pumpAndSettle();
       expect(tester.getSize(button('关闭')), const Size(46, 30));
-      await tester.tap(find.text('标题'));
-      await tester.pump(const Duration(milliseconds: 80));
-      await tester.tap(find.text('标题'));
+      final title = tester.getCenter(find.text('标题'));
+      await tester.tapAt(title, kind: .mouse);
+      await tester.pump(const .new(milliseconds: 80));
+      expect(w.maximized, isFalse);
+      final second = await tester.startGesture(title, kind: .mouse);
+      expect(w.maximized, isTrue);
+      await second.moveBy(const .new(28, 16));
+      await second.up();
       await tester.pumpAndSettle();
       expect(w.maximized, isTrue);
       await tester.tap(button('还原'));
@@ -222,6 +227,25 @@ void main() {
       expect(manager.windows, isEmpty);
     });
   }
+
+  testWidgets('客户区双击按下新开窗口，原窗口不抢回激活状态', (t) async {
+    open(
+      '目录',
+      child: WinSelectionItem(onSelect: () {}, onOpen: () => open('文档'), child: const Text('项目')),
+    );
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    final point = t.getCenter(find.byType(WinSelectionItem));
+    await t.tapAt(point, kind: .mouse);
+    await t.pump(const .new(milliseconds: 70));
+    expect(manager.active?.id, '目录');
+    final second = await t.startGesture(point, kind: .mouse);
+    expect(manager.active?.id, '文档');
+    await t.pump();
+    await second.up();
+    await t.pumpAndSettle();
+    expect(manager.active?.id, '文档');
+  });
 
   test('切换顺序是最近使用的快照，跨置顶分组与虚拟桌面，最小化不丢历史', () {
     final a = open('A', pinned: true);

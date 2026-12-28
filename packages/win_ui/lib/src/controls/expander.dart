@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -136,10 +137,13 @@ class WinExpander extends StatelessWidget {
     final shade = Color(skin.dark ? 0xff2d2d2d : 0xffb6b6b6);
     final size = MediaQuery.textScalerOf(context).scale(15);
     final extent = math.max(27.0, size * 1.35 + 6);
-    return Container(
-      decoration: BoxDecoration(
-        color: skin.paper,
-        border: Border.all(color: edge),
+    final line = skin.lineExtent(context);
+    return Div(
+      style: .new(
+        options: skin.lines,
+        padding: .all(line),
+        bgColor: skin.paper,
+        border: .all(borderColor: edge),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -226,7 +230,12 @@ class WinExpander extends StatelessWidget {
               },
             ),
           ),
-          if (expanded) ...[ColoredBox(color: edge, child: const SizedBox(height: 1)), child],
+          if (expanded) ...[
+            Div(
+              style: .new(options: skin.lines, height: line, bgColor: edge),
+            ),
+            child,
+          ],
         ],
       ),
     );

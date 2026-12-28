@@ -116,6 +116,7 @@ class _FileDialogState extends State<WinFileDialog> {
     );
     return Div(
       style: .new(
+        options: skin.lines,
         bgColor: skin.contrast ? skin.paper : .new(skin.dark ? 0xff282828 : 0xfff0f0f0),
         color: skin.controlInk,
         border: .only(

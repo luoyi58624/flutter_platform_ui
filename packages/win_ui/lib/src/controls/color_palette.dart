@@ -172,6 +172,7 @@ class _PaletteState extends State<WinColorPalette> {
         message: label,
         child: core.Div(
           style: skin.Style(
+            options: theme.lines,
             width: '100%',
             height: '100%',
             bgColor: color,

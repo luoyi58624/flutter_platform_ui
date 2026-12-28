@@ -14,7 +14,7 @@ void main() {
   late bool locked;
   late List<(int, int)> moves;
 
-  Future<void> mount(WidgetTester t, {int length = 15}) async {
+  Future<void> mount(WidgetTester t, {int length = 15, ValueChanged<int>? onActivate}) async {
     order = List.generate(length, (i) => i);
     locked = false;
     selected = {0};
@@ -31,6 +31,7 @@ void main() {
                 options: [for (final i in order) .new(value: i, label: '文件$i', disabled: i == 4)],
                 selected: selected,
                 onChanged: (v) => set(() => selected = v),
+                onActivate: onActivate,
                 onReorder: locked
                     ? null
                     : (value, index) => set(() {
@@ -53,6 +54,24 @@ void main() {
     await t.pump();
     return g;
   }
+
+  testWidgets('第二次按下就激活，继续移动不把已打开的行重新排序', (t) async {
+    final opened = <int>[];
+    await mount(t, onActivate: opened.add);
+    final point = t.getCenter(row(1));
+    await t.tapAt(point, kind: .mouse);
+    await t.pump(const .new(milliseconds: 70));
+    expect(selected, {1});
+    expect(opened, isEmpty);
+    final second = await t.startGesture(point, kind: .mouse);
+    expect(opened, [1]);
+    await second.moveTo(t.getCenter(row(3)));
+    await second.up();
+    await t.pump();
+    expect(opened, [1]);
+    expect(moves, isEmpty);
+    expect(selected, {1});
+  });
 
   testWidgets('拖动以行中点区分前后，释放时提交一次最终下标，与方向键和辅助操作共享当前行', (t) async {
     await mount(t);

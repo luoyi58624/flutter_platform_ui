@@ -22,6 +22,7 @@ class const WinTooltip({
       spacing: 5,
       arrow: false,
       style: core.Style(
+        options: skin.classic ? ControlSkin.nativeEdges : null,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
         bgColor: Color(
           skin.dark
@@ -64,6 +65,7 @@ class const WinCommandButton({
     // 日历、任务栏会接管整个背景（包括透明背景），不能用工具栏默认选中色再盖一层。
     final ownFill = style?.bgColor != null || style?.onSelected?.bgColor != null;
     final appearance = core.Style(
+      options: style?.borderRadius == null && style?.boxShadow == null ? skin.lines : null,
       alignment: .center,
       widthFactor: 1,
       heightFactor: 1,

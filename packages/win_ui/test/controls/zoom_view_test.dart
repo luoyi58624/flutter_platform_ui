@@ -78,20 +78,26 @@ void main() {
     await t.pumpWidget(host());
     final image = find.byKey(picture);
     final state = key.currentState!;
-    Future<void> twice() async {
-      await t.tapAt(const Offset(400, 300));
-      await t.pump(const Duration(milliseconds: 70));
-      await t.tapAt(const Offset(400, 300));
+    Future<void> twice(double expected, PointerDeviceKind kind) async {
+      final count = changes.length;
+      await t.tapAt(const .new(400, 300), kind: kind);
+      await t.pump(const .new(milliseconds: 70));
+      expect(changes, hasLength(count));
+      final second = await t.startGesture(const .new(400, 300), kind: kind);
+      expect(state.zoom, expected);
+      expect(changes, hasLength(count + 1));
+      await second.up();
       await t.pumpAndSettle();
+      expect(changes, hasLength(count + 1));
     }
 
-    await twice();
+    await twice(4, .mouse);
     expect(state.zoom, 4);
     await t.pumpWidget(host(width: 200, height: 200, max: 3));
     expect(state.zoom, 3);
     expect(t.getCenter(image), const Offset(400, 300));
     await t.pump(const Duration(milliseconds: 400));
-    await twice();
+    await twice(1, .touch);
     expect(state.zoom, 1);
     await t.pumpWidget(host(content: const Size(80, 90)));
     expect(t.getSize(image), const Size(80, 90));

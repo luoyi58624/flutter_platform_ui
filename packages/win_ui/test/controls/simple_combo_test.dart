@@ -52,8 +52,11 @@ void main() {
     await t.pumpAndSettle();
     expect(done, ['Consolas']);
     await t.tap(row('Arial'), kind: .mouse);
-    await t.pump(const Duration(milliseconds: 80));
-    await t.tap(row('Arial'), kind: .mouse);
+    await t.pump(const .new(milliseconds: 80));
+    expect(done, ['Consolas']);
+    final second = await t.startGesture(t.getCenter(row('Arial')), kind: .mouse);
+    expect(done, ['Consolas', 'Arial']);
+    await second.up();
     await t.pumpAndSettle();
     expect(done, ['Consolas', 'Arial']);
   });

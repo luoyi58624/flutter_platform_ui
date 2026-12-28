@@ -206,6 +206,7 @@ extension _ResourceCharts on _ResourcesState {
       style: .new(
         margin: const .directional(start: 4),
         bgColor: paper,
+        options: WinComponents.nativeLines,
         border: .all(borderColor: edge),
       ),
       child: Column(
@@ -219,6 +220,7 @@ extension _ResourceCharts on _ResourcesState {
                       angle: 180,
                       colors: [Color(dark ? 0xff525252 : 0xffffffff), Color(dark ? 0xff2d2d2d : 0xffb6b6b6)],
                     ),
+              options: WinComponents.nativeLines,
               border: .only(borderBottom: .new(borderColor: edge)),
             ),
             child: Row(
@@ -278,7 +280,11 @@ extension _ResourceCharts on _ResourcesState {
           ),
           const SizedBox(height: 6),
           Div(
-            style: .new(height: 31, border: .all(borderColor: edge)),
+            style: .new(
+              options: WinComponents.nativeLines,
+              height: 31,
+              border: .all(borderColor: edge),
+            ),
             child: Row(
               children: [
                 for (final (name, mb, color) in regions)

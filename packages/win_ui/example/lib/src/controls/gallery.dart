@@ -195,7 +195,7 @@ class _SampleState extends State<_SampleWindow> {
           Div(
             style: .new(
               padding: const .symmetric(horizontal: 5, vertical: 3),
-              options: const .new(physicalPixels: true, isAntiAlias: false),
+              options: WinComponents.nativeLines,
               border: .only(borderBottom: .new(borderColor: .new(dark ? 0xff555555 : 0xffd9d9d9))),
             ),
             child: Row(

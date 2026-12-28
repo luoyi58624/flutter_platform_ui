@@ -291,6 +291,7 @@ class const _PickCommands({required final _ExplorerState owner}) extends Statele
   Widget build(BuildContext context) => Div(
     style: .new(
       bgColor: .new(owner.dark ? 0xff292929 : 0xfff5f6f7),
+      options: WinComponents.nativeLines,
       border: .only(
         borderTop: .new(borderColor: owner.edge),
         borderBottom: .new(borderColor: owner.edge),

@@ -4,6 +4,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:win_example/src/ui.dart';
 
+import '../host/control.dart';
+import '../host/machine.dart';
 import 'app_drag.dart';
 import 'catalog.dart';
 import 'clock.dart';
@@ -82,7 +84,16 @@ class _BarState extends State<DesktopTaskbar> {
       final pinned = prefs.pinnedTasks.contains(app);
       final windows = session.taskGroup(app).toList();
       return [
-        if (app == .explorer) ...[
+        if (app == .explorer && session.useHost) ...[
+          const MenuItem.group(title: '本机位置'),
+          for (final place in HostPlace.values)
+            MenuItem(
+              title: place.title,
+              leading: ShellIcon(place.name, size: 16),
+              onPressed: () => session.openPlace(place),
+            ),
+          const MenuItem.divider(),
+        ] else if (app == .explorer) ...[
           const MenuItem.group(title: '已固定'),
           for (final folder in session.files.pinned)
             MenuItem(title: folder.name, leading: ShellIcon.entry(folder), onPressed: () => session.openEntry(folder)),
@@ -160,6 +171,12 @@ class _BarState extends State<DesktopTaskbar> {
       ),
       const MenuItem.divider(),
       MenuItem(title: '任务管理器(K)', onPressed: () => session.launch(.tasks)),
+      if (session.machine != null)
+        MenuItem(
+          title: session.machine is MachineControl ? '本机资源管理器和任务管理器' : '本机数据（只读）',
+          selected: session.useHost,
+          onPressed: session.toggleHost,
+        ),
       const MenuItem.divider(),
       MenuItem(
         title: '锁定任务栏(L)',

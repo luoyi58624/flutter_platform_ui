@@ -218,6 +218,7 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
           Div(
             style: .new(
               height: math.max(130, math.min(311, MediaQuery.sizeOf(context).height * .52)),
+              options: WinComponents.nativeLines,
               border: .all(borderColor: .new(dark ? 0xff8b8b8b : 0xff828790)),
             ),
             child: WinScrollFrame(

@@ -149,8 +149,8 @@ class _WinInputState extends InputState {
     Widget content(Widget editor, bool clear) {
       final action = clear ? math.min(22.0, free) : 0.0;
       final limit = (free - action) / math.max(slots, 1);
-      final edge = math.min(6.0, limit / 5);
-      final gap = math.min(1.0, limit / 12);
+      final edge = math.min(ControlSkin.prefixPadding.start, limit / 5);
+      final gap = math.min(ControlSkin.prefixPadding.end, limit / 12);
       Widget slot(Widget child, bool prefix) => ConstrainedBox(
         constraints: .new(maxWidth: limit),
         child: Padding(

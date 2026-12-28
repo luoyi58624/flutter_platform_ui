@@ -21,6 +21,8 @@ class const _Frame({
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final bar = window.titleBar;
+    final line = skin.lineExtent(context);
+    final barHeight = skin.classic ? math.max(1, (bar.height / line + 1e-10).round()) * line : bar.height;
     final aero = skin.aero && floating;
     final accent = WinComponents.of(context).accentTitleBar && window.active;
     final border = window.active
@@ -41,7 +43,7 @@ class const _Frame({
         decoration: BoxDecoration(
           color: paper,
           borderRadius: radius,
-          border: floating ? Border.all(color: border) : null,
+          border: floating ? .all(color: border, width: line) : null,
           boxShadow: !floating
               ? null
               : [
@@ -53,8 +55,9 @@ class const _Frame({
                 ],
         ),
         child: Padding(
-          padding: EdgeInsets.all(floating ? 1 : 0),
+          padding: .all(floating ? line : 0),
           child: ClipRRect(
+            clipBehavior: aero ? .antiAlias : .hardEdge,
             borderRadius: BorderRadius.circular(aero ? 5 : 0),
             child: Column(
               children: [
@@ -81,7 +84,7 @@ class const _Frame({
                     popupKey: menu,
                     getItems: _commands,
                     child: SizedBox(
-                      height: bar.height,
+                      height: barHeight,
                       child: LayoutBuilder(
                         builder: (context, box) {
                           final width = math.min(bar.buttonWidth, box.maxWidth / 4);
@@ -92,7 +95,7 @@ class const _Frame({
                               if (icon)
                                 WinCommandButton(
                                   width: 30,
-                                  height: bar.height,
+                                  height: barHeight,
                                   semanticLabel: '窗口菜单',
                                   onPressed: openMenu,
                                   child: SizedBox.square(dimension: 16, child: window.icon),
@@ -123,7 +126,7 @@ class const _Frame({
                                 ),
                               ),
                               if (bar.showMinMax) ...[
-                                _button(_Caption.minimize, window.minimize, ink, width, aero),
+                                _button(_Caption.minimize, window.minimize, ink, width, barHeight, aero),
                                 _button(
                                   window.maximized ? _Caption.restore : _Caption.maximize,
                                   !window.resizable
@@ -133,10 +136,11 @@ class const _Frame({
                                       : window.maximize,
                                   ink,
                                   width,
+                                  barHeight,
                                   aero,
                                 ),
                               ],
-                              _button(_Caption.close, window.close, ink, width, aero),
+                              _button(_Caption.close, window.close, ink, width, barHeight, aero),
                             ],
                           );
                           if (accent || bar.background == null) return row;
@@ -174,14 +178,14 @@ class const _Frame({
     );
   }
 
-  Widget _button(_Caption type, VoidCallback? onPressed, Color ink, double width, bool aero) {
+  Widget _button(_Caption type, VoidCallback? onPressed, Color ink, double width, double height, bool aero) {
     final close = type == _Caption.close;
     final light = ink.computeLuminance() > .45;
     const white = Color(0xffffffff);
     return WinCommandButton(
       tooltip: type.label,
       width: aero && !close ? width * .68 : width,
-      height: window.titleBar.height,
+      height: height,
       onPressed: onPressed,
       style: core.Style(
         bgColor: aero && close ? const Color(0xffc34631) : null,

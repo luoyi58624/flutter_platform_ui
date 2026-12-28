@@ -254,6 +254,7 @@ class _RibbonState extends State<_Ribbon> {
     style: .new(
       height: 89,
       padding: const .symmetric(horizontal: 5),
+      options: WinComponents.nativeLines,
       border: .only(borderRight: .new(borderColor: owner.edge)),
     ),
     child: Column(
@@ -621,6 +622,7 @@ class _RibbonState extends State<_Ribbon> {
             Div(
               style: .new(
                 height: 24,
+                options: WinComponents.nativeLines,
                 border: .only(borderBottom: .new(borderColor: owner.edge)),
               ),
               child: Row(
@@ -667,6 +669,7 @@ class _RibbonState extends State<_Ribbon> {
                   height: extent,
                   width: '100%',
                   bgColor: _surface,
+                  options: WinComponents.nativeLines,
                   border: .only(borderBottom: .new(borderColor: owner.edge)),
                   boxShadow: _pinned
                       ? null

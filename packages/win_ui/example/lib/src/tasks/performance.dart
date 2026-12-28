@@ -317,7 +317,11 @@ class _PerformanceState extends State<_Performance> {
         _text('内存组成', color: muted),
         const SizedBox(height: 3),
         Div(
-          style: .new(height: 36, border: .all(borderColor: shade)),
+          style: .new(
+            options: WinComponents.nativeLines,
+            height: 36,
+            border: .all(borderColor: shade),
+          ),
           child: Row(
             children: [
               Expanded(

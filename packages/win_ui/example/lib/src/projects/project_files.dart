@@ -449,6 +449,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
               colors: [Color(0xfffbfdff), Color(0xffe8f2fc), Color(0xffe1edf9), Color(0xffeff6fd)],
               stops: [0, .49, .5, 1],
             ),
+      options: _aero ? null : WinComponents.nativeLines,
       border: .only(
         borderTop: .new(borderColor: _line),
         borderBottom: .new(borderColor: _line),
@@ -510,6 +511,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
       style: .new(
         width: width,
         padding: const .symmetric(vertical: 14, horizontal: 6),
+        options: _aero ? null : WinComponents.nativeLines,
         border: .only(borderRight: .new(borderColor: _line)),
       ),
       child: Scroll(
@@ -605,6 +607,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
           Div(
             style: .new(
               padding: const EdgeInsets.fromLTRB(43, 10, 15, 10),
+              options: _aero ? null : WinComponents.nativeLines,
               border: .only(borderBottom: .new(borderColor: _line)),
             ),
             child: columns('名称', '修改日期', '类型', '大小', header: true),
@@ -684,6 +687,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
     style: .new(
       width: 224,
       padding: const .symmetric(horizontal: 20, vertical: 14),
+      options: _aero ? null : WinComponents.nativeLines,
       border: .only(borderLeft: .new(borderColor: _line)),
     ),
     child: entry == null
@@ -744,6 +748,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
             ? 0xffeaf4fd
             : 0xfff5f5f5,
       ),
+      options: _aero ? null : WinComponents.nativeLines,
       border: .only(borderTop: .new(borderColor: _line)),
     ),
     child: Row(

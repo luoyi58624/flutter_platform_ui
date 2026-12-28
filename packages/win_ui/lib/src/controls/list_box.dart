@@ -68,6 +68,8 @@ class const WinListBox<T extends Object>({
   required final Set<T> selected,
   required final ValueChanged<Set<T>>? onChanged,
   final WinListMode mode = .single,
+
+  /// 按 Enter 或双击时激活当前项。双击在第二次按下时触发，不重复选择或起拖。
   final ValueChanged<T>? onActivate,
   final String? semanticLabel,
   final FocusNode? focusNode,
@@ -395,13 +397,14 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
               config: open == null ? null : const .new(ignoreDoubleTapDelay: true),
               onTap: (e) {
                 e.stopPropagation();
-                if (open == null || e.tapCount <= 1) _click(index);
+                _click(index);
               },
-              onDoubleTap: open == null
+              onDoubleTapDown: open == null
                   ? null
                   : (e) {
                       e.stopPropagation();
-                      open(item.value);
+                      // 拖动列表的视口已收到原始按下，激活时一并取消它的排序候选。
+                      if (e.eagerGesture(cancelSelfTap: true)) open(item.value);
                     },
             ),
       style: .new(

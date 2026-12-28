@@ -152,7 +152,9 @@ void main() {
     expect(win.icon, same(icon));
     expect(find.byKey(const Key('icon')), findsNothing);
     final rect = t.getRect(find.byKey(const Key('top')));
-    expect(rect.size, const Size(388, 32));
+    expect(rect.height, 32);
+    // 390 是逻辑宽度，左右窗框合计占两个物理像素。100% 缩放时客户区仍宽 388。
+    expect((390 - rect.width) * t.view.devicePixelRatio, closeTo(2, .0001));
     expect(t.getTopLeft(find.byKey(const Key('content'))).dy, rect.bottom);
     await t.tap(find.byKey(const Key('previous')));
     await t.pumpAndSettle();

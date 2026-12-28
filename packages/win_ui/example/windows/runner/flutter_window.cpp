@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "host/bridge.h"
 
 namespace {
 constexpr UINT kFullscreenCommand = 0x1020;
@@ -29,6 +30,7 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  host_bridge_ = std::make_unique<host::Bridge>(flutter_controller_->engine(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   if (auto menu = GetSystemMenu(GetHandle(), FALSE)) {
@@ -50,6 +52,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  host_bridge_.reset();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

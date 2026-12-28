@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 /// 可缩放的照片、图纸和文档视口。在有界区域中等比居中，不会把小图强行放大。
 ///
-/// 滚轮或双指以指针为中心缩放，双击在适应与原大之间切换；放大后可拖动。
+/// 滚轮或双指以指针为中心缩放，双击在第二次按下时以落点为中心切换适应与原大；放大后可拖动。
 /// [contentSize] 描述原始逻辑尺寸。[child] 会按适应视口的尺寸布局，缩放仅改变绘制与命中。
 /// 换文档时可用不同的 key 重建，或通过 [WinZoomViewState.reset] 回到居中状态。
 class const WinZoomView({
@@ -29,7 +29,7 @@ class const WinZoomView({
 class WinZoomViewState extends State<WinZoomView> {
   Size _view = Size.zero, _fit = Size.zero;
   double _zoom = 1, _gestureScale = 1;
-  Offset _offset = Offset.zero, _focal = Offset.zero, _doubleTap = Offset.zero;
+  Offset _offset = .zero, _focal = .zero;
   bool _dragging = false;
 
   /// 当前倍数，1 表示适应可用空间。
@@ -113,14 +113,13 @@ class WinZoomViewState extends State<WinZoomView> {
             onPointerSignal: _wheel,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onDoubleTapDown: (e) => _doubleTap = e.localPosition,
-              onDoubleTap: () => zoomTo(
+              onDoubleTapDown: (e) => zoomTo(
                 _zoom > 1
                     ? 1
                     : actualZoom == 1
                     ? 2
                     : actualZoom,
-                focalPoint: _doubleTap,
+                focalPoint: e.localPosition,
               ),
               onScaleStart: (e) {
                 _focal = e.localFocalPoint;

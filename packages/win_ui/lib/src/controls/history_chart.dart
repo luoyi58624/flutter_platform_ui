@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/widgets.dart';
 
 import 'skin.dart';
@@ -29,30 +30,41 @@ class const WinHistoryChart({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final contrast = skin.contrast;
     final monitor = darkGrid && !contrast;
     final ink = contrast ? skin.ink : color ?? (monitor ? const Color(0xff00ff00) : skin.accent);
+    final paper = monitor ? const Color(0xff000000) : skin.paper;
     return Semantics(
       label: semanticLabel,
       value: semanticValue ?? (samples.isNotEmpty && samples.last.isFinite ? samples.last.toStringAsFixed(1) : '—'),
-      child: RepaintBoundary(
-        child: CustomPaint(
-          size: const Size(160, 80),
-          painter: _HistoryPainter(
-            primary: samples,
-            secondary: secondary,
-            maximum: maximum,
-            ink: ink,
-            second: contrast
-                ? skin.ink
-                : secondaryColor ?? (monitor ? const Color(0xff3091ff) : Color.lerp(ink, skin.ink, .24)!),
-            paper: monitor ? const Color(0xff000000) : skin.paper,
-            monitor: monitor,
-            dark: skin.dark,
-            showGrid: showGrid,
-            phase: phase,
-            divisions: divisions,
-            contrast: contrast,
+      // 外框和网格以同一物理原点绘制。位置变化时只移动缓存的绘图区，不重画曲线。
+      child: Div(
+        style: .new(
+          options: skin.classic ? const .new(pixelSnap: true, physicalPixels: true, isAntiAlias: false) : null,
+          bgColor: paper,
+          clipBehavior: .hardEdge,
+          border: .all(borderColor: monitor ? const .new(0xff888888) : ink),
+        ),
+        child: RepaintBoundary(
+          child: CustomPaint(
+            size: const .new(160, 80),
+            painter: _HistoryPainter(
+              pixel: skin.lineExtent(context),
+              primary: samples,
+              secondary: secondary,
+              maximum: maximum,
+              ink: ink,
+              second: contrast
+                  ? skin.ink
+                  : secondaryColor ?? (monitor ? const Color(0xff3091ff) : Color.lerp(ink, skin.ink, .24)!),
+              paper: paper,
+              monitor: monitor,
+              dark: skin.dark,
+              showGrid: showGrid,
+              phase: phase,
+              divisions: divisions,
+              contrast: contrast,
+            ),
           ),
         ),
       ),
@@ -62,6 +74,7 @@ class const WinHistoryChart({
 
 class _HistoryPainter extends CustomPainter {
   _HistoryPainter({
+    required this.pixel,
     required this.primary,
     required this.secondary,
     required this.maximum,
@@ -75,6 +88,9 @@ class _HistoryPainter extends CustomPainter {
     required this.divisions,
     required this.contrast,
   });
+
+  /// 画布内的直线和外框使用同一物理线宽，数据曲线仍按原有逻辑线宽抗锯齿绘制。
+  final double pixel;
   final List<double> primary;
   final List<double>? secondary;
   final double maximum;
@@ -84,41 +100,32 @@ class _HistoryPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    canvas.drawColor(paper, BlendMode.srcOver);
-    final rect = (Offset.zero & size).deflate(.5);
-    if (!rect.isEmpty) {
-      final steps = math.max(1, math.max(primary.length, secondary?.length ?? 0) - 1);
-      if (showGrid) {
-        final lines = Paint()
-          ..color = monitor ? const Color(0xff006600) : Color.lerp(paper, ink, dark ? .31 : .20)!
-          ..strokeWidth = 1
-          ..isAntiAlias = false;
-        final dx = rect.width / divisions;
-        for (var i = 1; i <= divisions; i++) {
-          final x = (rect.left + i * dx - (phase % steps) * rect.width / steps % dx).floor() + .5;
-          canvas.drawLine(Offset(x, rect.top), Offset(x, rect.bottom), lines);
-        }
-        final count = math.min(divisions, math.max(1, (rect.height / 10).floor()));
-        for (var i = 1; i < count; i++) {
-          final y = (rect.top + rect.height * i / count).floor() + .5;
-          canvas.drawLine(Offset(rect.left, y), Offset(rect.right, y), lines);
-        }
+    final rect = (Offset.zero & size).deflate(pixel / 2);
+    if (rect.isEmpty) return;
+    final steps = math.max(1, math.max(primary.length, secondary?.length ?? 0) - 1);
+    if (showGrid) {
+      final lines = Paint()
+        ..color = monitor ? const Color(0xff006600) : Color.lerp(paper, ink, dark ? .31 : .20)!
+        ..isAntiAlias = false;
+      // 仅关闭抗锯齿不能保证 Windows 合成时不分摊到相邻像素。按物理列/行填满一格。
+      double start(double center) => (center / pixel).floorToDouble() * pixel;
+      final dx = rect.width / divisions;
+      // 按采样步数取余，整格时右侧只画边框。不要先把网格线取整到逻辑像素。
+      final phaseStep = phase % steps * divisions % steps;
+      final shift = phaseStep * dx / steps;
+      final columns = phaseStep == 0 ? divisions - 1 : divisions;
+      for (var i = 1; i <= columns; i++) {
+        final x = start(rect.left + i * dx - shift);
+        canvas.drawRect(.fromLTWH(x, 0, pixel, size.height), lines);
       }
-      _plot(canvas, rect, primary, steps, ink, filled: true);
-      if (secondary case final values?) _plot(canvas, rect, values, steps, second, filled: false);
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..color = monitor ? const Color(0xff888888) : ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..isAntiAlias = false,
-      );
+      final count = math.min(divisions, math.max(1, (rect.height / 10).floor()));
+      for (var i = 1; i < count; i++) {
+        final y = start(rect.top + rect.height * i / count);
+        canvas.drawRect(.fromLTWH(0, y, size.width, pixel), lines);
+      }
     }
-    canvas.restore();
+    _plot(canvas, rect, primary, steps, ink, filled: true);
+    if (secondary case final values?) _plot(canvas, rect, values, steps, second, filled: false);
   }
 
   void _plot(Canvas canvas, Rect rect, List<double> values, int steps, Color color, {required bool filled}) {
@@ -189,6 +196,7 @@ class _HistoryPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HistoryPainter oldDelegate) =>
+      pixel != oldDelegate.pixel ||
       primary != oldDelegate.primary ||
       secondary != oldDelegate.secondary ||
       maximum != oldDelegate.maximum ||

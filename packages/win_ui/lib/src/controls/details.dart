@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Table, TableController, TableHeaderCellScope;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/event.dart' show TableEvent;
 import 'package:core_widgets/style.dart' as core show Border, BorderSide, Style, TableStyle;
 import 'package:flutter/widgets.dart';
@@ -59,6 +60,7 @@ class const WinDetailsView({
         cursor: SystemMouseCursors.basic,
       ),
       header: core.Style(
+        options: skin.lines,
         color: headerInk,
         fontSize: 12,
         lineHeight: 1.3,
@@ -72,6 +74,7 @@ class const WinDetailsView({
         ),
       ),
       headerCell: core.Style(
+        options: skin.lines,
         border: core.Border.only(borderRight: line),
         onHover: core.Style(bgColor: Color(skin.dark ? 0xff353b42 : 0xffd9ebf9)),
       ),
@@ -88,7 +91,7 @@ class const WinDetailsView({
       sortActive: core.Style(color: headerInk),
       empty: core.Style(alignment: .center, color: skin.muted, fontSize: 13),
       fixedDividerColor: line.borderColor,
-      fixedDividerWidth: 1,
+      fixedDividerWidth: skin.lineExtent(context),
       fixedColumnShadow: const [],
     );
     final style = styleBuilder?.call(config) ?? config;
@@ -141,46 +144,34 @@ class const WinDetailsHeader({
                 style: TextStyle(fontSize: 13, height: 1.25, color: secondary),
               )
             : scope.content);
-    Widget content = SizedBox.expand(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(right: BorderSide(color: Color(skin.dark ? 0xff454545 : 0xffe6e6e6))),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              left: 8,
-              right: 7,
-              top: 2,
-              child: Align(alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft, child: body),
-            ),
-            if (scope.sorted)
-              Positioned.fill(
-                left: 6,
-                right: 6,
-                child: Align(
-                  alignment: indicatorAlignment,
-                  child: WinIcon(scope.ascending == true ? .up : .down, size: 9, color: secondary),
-                ),
-              ),
-          ],
-        ),
-      ),
+    // 自定义表头会替代基础表格的 headerCell，分隔线也必须在此处与热区共用外框。
+    final frame = core.Style(
+      options: skin.lines,
+      width: '100%',
+      height: '100%',
+      padding: .zero,
+      bgColor: background,
+      border: .only(borderRight: .new(borderColor: .new(skin.dark ? 0xff454545 : 0xffe6e6e6))),
     );
-    if (scope.toggleSort != null) {
-      content = WinCommandButton(
-        style: core.Style(
-          width: '100%',
-          height: '100%',
-          padding: EdgeInsets.zero,
-          bgColor: background,
-          onHover: core.Style(bgColor: Color(skin.dark ? 0xff354755 : 0xffd9ebf9)),
-          onTap: core.Style(bgColor: Color(skin.dark ? 0xff2e556f : 0xffbcdcf5)),
+    final content = Stack(
+      children: [
+        Positioned.fill(
+          left: 8,
+          right: 7,
+          top: 2,
+          child: Align(alignment: alignEnd ? .centerRight : .centerLeft, child: body),
         ),
-        onPressed: scope.toggleSort,
-        child: content,
-      );
-    }
+        if (scope.sorted)
+          Positioned.fill(
+            left: 6,
+            right: 6,
+            child: Align(
+              alignment: indicatorAlignment,
+              child: WinIcon(scope.ascending == true ? .up : .down, size: 9, color: secondary),
+            ),
+          ),
+      ],
+    );
     return Semantics(
       header: true,
       value: scope.sorted
@@ -188,7 +179,16 @@ class const WinDetailsHeader({
                 ? '升序'
                 : '降序'
           : null,
-      child: content,
+      child: scope.toggleSort == null
+          ? Div(style: frame, child: content)
+          : WinCommandButton(
+              style: frame.copyWith(
+                onHover: core.Style(bgColor: .new(skin.dark ? 0xff354755 : 0xffd9ebf9)),
+                onTap: core.Style(bgColor: .new(skin.dark ? 0xff2e556f : 0xffbcdcf5)),
+              ),
+              onPressed: scope.toggleSort,
+              child: content,
+            ),
     );
   }
 }

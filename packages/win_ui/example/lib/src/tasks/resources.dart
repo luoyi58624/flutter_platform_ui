@@ -366,6 +366,7 @@ class _ResourcesState extends State<ResourcesApp> {
                       margin: const EdgeInsets.fromLTRB(5, 0, 5, 5),
                       padding: const .all(6),
                       bgColor: paper,
+                      options: WinComponents.nativeLines,
                       border: .only(
                         borderLeft: .new(borderColor: edge),
                         borderRight: .new(borderColor: edge),

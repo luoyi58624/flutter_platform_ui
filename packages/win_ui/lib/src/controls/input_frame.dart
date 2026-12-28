@@ -90,7 +90,8 @@ class InputFrame {
         : readable(skin.editHover, minimum: 3);
     final inset = skin.classic ? 3.0 : 5.0;
     frame = Style(
-      options: skin.classic && style?.border == null ? ControlSkin.nativeEdges : const .new(pixelSnap: true),
+      // 单独覆盖边框色不应把经典输入框恢复成逻辑像素。显式 options 仍由下方 merge 优先。
+      options: skin.classic ? ControlSkin.nativeEdges : const .new(pixelSnap: true),
       width: '100%',
       height: height,
       minHeight: 24,

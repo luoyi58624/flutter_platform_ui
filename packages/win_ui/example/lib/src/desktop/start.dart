@@ -425,8 +425,8 @@ class _StartMenuState extends State<StartMenu> {
                 const Spacer(),
                 if (box.maxHeight >= 250) user,
                 if (!short) ...[
-                  _railButton(.document, '文档', () => session.openEntry(session.files.documents), key: 'documents'),
-                  _railButton(.picture, '图片', () => session.openEntry(session.files.pictures), key: 'pictures'),
+                  _railButton(.document, '文档', () => session.openPlace(.documents), key: 'documents'),
+                  _railButton(.picture, '图片', () => session.openPlace(.pictures), key: 'pictures'),
                 ],
                 if (box.maxHeight >= 155)
                   _railButton(.settings, '设置', () => session.launch(.settings), key: 'settings'),

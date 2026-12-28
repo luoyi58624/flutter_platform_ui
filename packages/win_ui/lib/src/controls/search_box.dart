@@ -200,19 +200,23 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
     builder: (context, _, _) {
       final skin = ControlSkin.of(context);
       final extent = _extent(context);
+      final line = skin.lineExtent(context);
       final options = _items;
       return LayoutBuilder(
         builder: (context, box) => SizedBox(
           width: box.minWidth,
-          height: math.min(widget.maxHeight, extent * options.length + 2),
+          height: math.min(widget.maxHeight, extent * options.length + 2 * line),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: skin.paper,
-              border: Border.all(color: skin.edge),
               boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 10, offset: Offset(0, 4))],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(1),
+            child: Div(
+              style: .new(
+                options: skin.lines,
+                border: .all(borderColor: skin.edge),
+                padding: .all(line),
+              ),
               child: ExcludeFocus(
                 child: Scroll.virtual(
                   controller: _scroll,

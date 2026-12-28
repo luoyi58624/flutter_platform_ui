@@ -61,6 +61,7 @@ class const WinTabs<T extends Object>({
       },
       contentStyle: body
           ? core.Style(
+              options: skin.lines,
               bgColor: paper,
               padding: const EdgeInsets.all(10),
               border: core.Border.only(borderLeft: side, borderRight: side, borderBottom: side),
@@ -70,6 +71,7 @@ class const WinTabs<T extends Object>({
         final active = tab.selected;
         final start = tab.index == 0 ? side : core.BorderSide.none;
         return core.Style(
+          options: skin.lines,
           height: active ? h : h - 2,
           padding: const EdgeInsets.symmetric(horizontal: 3.5),
           color: skin.ink,
@@ -96,11 +98,20 @@ class const WinTabs<T extends Object>({
         child: row,
       ),
     );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: edge)),
-      ),
-      child: group,
+    // 底线只铺在页签背后，已选页签的白色下沿必须能覆盖它。
+    return Stack(
+      fit: .passthrough,
+      children: [
+        Positioned.fill(
+          child: Div(
+            style: .new(
+              options: skin.lines,
+              border: .only(borderBottom: side),
+            ),
+          ),
+        ),
+        group,
+      ],
     );
   }
 }

@@ -43,6 +43,14 @@ class WinComponents extends Components {
   /// 让原生 Text、菜单和基础控件使用一致的中文后备字体，避免同一列表中混入不同字面高度。
   static const fontFallback = ['Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC'];
 
+  /// Win32 直角边线和相邻色块。四边按视图的物理像素取整，线宽 1 即一个物理像素。
+  /// 不移动文字或命中区域，适合工具栏、表头和分隔线；圆角、斜线不要关闭抗锯齿。
+  static const nativeLines = StyleOptions(snapDecoration: true, physicalPixels: true, isAntiAlias: false);
+
+  /// 与经典输入框共用的单像素外框。内容、命中区域跟随左上角一起吸附，
+  /// 适合在只读视图和编辑控件之间切换；只对齐装饰、不移动内容时使用 [nativeLines]。
+  static const nativeEdges = StyleOptions(pixelSnap: true, physicalPixels: true);
+
   /// 使用 Aero 表面、经典菜单图标栏和圆角控件。
   final bool win7;
 

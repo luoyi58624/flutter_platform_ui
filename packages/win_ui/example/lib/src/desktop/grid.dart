@@ -27,9 +27,8 @@ class _DesktopGridState extends State<DesktopGrid> {
   late DesktopSession session;
   DesktopPreferences get prefs => session.prefs;
   FileStore get files => session.files;
-  Entry? _hover, _previous, _down, _anchor, _edit, _drop;
-  Duration? _upTime;
-  Offset? _upPosition;
+  Entry? _hover, _down, _anchor, _edit, _drop;
+  ({Entry item, PointerEvent up})? _lastTap;
   int? _pointer;
   Rect? _lasso;
   Offset _origin = Offset.zero, _drag = Offset.zero;
@@ -162,17 +161,34 @@ class _DesktopGridState extends State<DesktopGrid> {
     if (_pointer != null || _edit != null) return;
     session.desktopFocus.requestFocus();
     final target = _hit(e.localPosition);
+    final last = _lastTap;
+    _lastTap = null;
     if (e.buttons == kSecondaryButton) {
       if (target == null || !_selection.contains(target)) _select([?target]);
       return;
     }
     if (e.buttons != kPrimaryButton) return;
+    _extend = HardwareKeyboard.instance.isShiftPressed;
+    _toggle = HardwareKeyboard.instance.isControlPressed;
+    // 第二次按下只负责打开同一图标，不再启动框选、拖放或松手单击。
+    if (target != null &&
+        !_extend &&
+        !_toggle &&
+        !prefs.singleClick &&
+        !prefs.tabletMode &&
+        last != null &&
+        last.item == target &&
+        last.up.kind == e.kind &&
+        e.timeStamp - last.up.timeStamp < const .new(milliseconds: 480) &&
+        (e.position - last.up.position).distanceSquared < 36) {
+      _select([target]);
+      session.openEntry(target);
+      return;
+    }
     _pointer = e.pointer;
     _origin = e.localPosition;
     _down = target;
     _originalSelection = {..._selection};
-    _extend = HardwareKeyboard.instance.isShiftPressed;
-    _toggle = HardwareKeyboard.instance.isControlPressed;
     if (_extend && target != null && _rects.containsKey(_anchor)) {
       _range(target);
     } else if (_toggle && target != null) {
@@ -259,21 +275,10 @@ class _DesktopGridState extends State<DesktopGrid> {
         }
         if (prefs.iconOrder != .manual) prefs.update((p) => p.iconOrder = .manual);
       }
-      _previous = null;
     } else if (item != null && !_toggle && !_extend) {
       _select([item]);
-      launch =
-          prefs.singleClick ||
-          prefs.tabletMode ||
-          item == _previous &&
-              _upTime != null &&
-              e.timeStamp - _upTime! < const Duration(milliseconds: 480) &&
-              (e.position - _upPosition!).distanceSquared < 36;
-      _previous = launch ? null : item;
-      _upTime = e.timeStamp;
-      _upPosition = e.position;
-    } else {
-      _previous = null;
+      launch = prefs.singleClick || prefs.tabletMode;
+      if (!launch) _lastTap = (item: item, up: e);
     }
     setState(() {
       _pointer = null;
@@ -416,6 +421,7 @@ class _DesktopGridState extends State<DesktopGrid> {
       child: Div(
         style: .new(
           bgColor: .new(fill),
+          options: WinComponents.nativeLines,
           border: .all(borderColor: .new(line)),
         ),
         child: Column(
@@ -545,6 +551,7 @@ class _DesktopGridState extends State<DesktopGrid> {
                                 child: Div(
                                   style: .new(
                                     bgColor: const .new(0x332478d6),
+                                    options: WinComponents.nativeLines,
                                     border: .all(borderColor: const .new(0xff2074c5)),
                                   ),
                                 ),

@@ -698,6 +698,7 @@ class _Schedule extends State<CalendarApp> {
                           Div(
                             style: .new(
                               height: hour,
+                              options: WinComponents.nativeLines,
                               border: .only(borderTop: .new(borderColor: line)),
                               width: '100%',
                             ),

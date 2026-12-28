@@ -105,6 +105,7 @@ class _Keypad extends State<KeypadSample> {
           style: .new(
             bgColor: .new(dark ? 0xff171717 : 0xffffffff),
             padding: const .symmetric(horizontal: 9, vertical: 6),
+            options: WinComponents.nativeLines,
             border: .all(borderColor: .new(dark ? 0xff808080 : 0xffadadad)),
             alignment: .centerRight,
           ),

@@ -202,6 +202,7 @@ extension _Pages on _Edge {
 
   Widget _tile(String id, Widget icon, String title, String text, VoidCallback onTap, {Widget? trailing}) => Div(
     style: .new(
+      options: WinComponents.nativeLines,
       border: .only(borderBottom: .new(borderColor: edge)),
     ),
     child: Row(

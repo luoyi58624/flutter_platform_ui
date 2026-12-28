@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -7,7 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'skin.dart';
 
 /// 两栏区域的像素分隔条。[extent] 始终指 [pane] 的尺寸，收窄宿主不会篡改首选尺寸。
-/// 按方向键微调，按住 Shift 加速，双击时回到 [resetExtent]。
+/// 按方向键微调，按住 Shift 加速，双击在第二次按下时回到 [resetExtent]。
 class const WinSplitView({
   super.key,
   required final Widget pane,
@@ -26,13 +27,17 @@ class const WinSplitView({
   @override
   Widget build(BuildContext context) {
     final horizontal = axis == .horizontal;
+    final line = ControlSkin.of(context).lineExtent(context);
     return LayoutBuilder(
       builder: (context, box) {
         final size = horizontal ? box.maxWidth : box.maxHeight;
-        final max = math.max(0.0, size - minimumRemaining - 1);
+        final gapSize = math.min(line, size);
+        // 拖动上限沿用一个逻辑单位的保留量；跨显示器时不能改变用户的首选宽度。
+        final max = math.max(0.0, size - minimumRemaining - math.max(1.0, gapSize));
         final min = math.min(max, minimum);
         final width = extent.clamp(min, max);
-        final edge = trailing ? size - width - 1 : width;
+        // 分隔线只占一个物理像素，拖动热区仍为 5 个逻辑像素并以线为中心。
+        final edge = (trailing ? size - width - gapSize : width) - (5 - gapSize) / 2;
         final handle = WinSplitter(
           extent: width,
           minimum: min,
@@ -45,7 +50,7 @@ class const WinSplitView({
         );
         final side = SizedBox(width: horizontal ? width : null, height: horizontal ? null : width, child: pane);
         final body = Expanded(child: child);
-        final gap = SizedBox(width: horizontal ? 1 : null, height: horizontal ? null : 1);
+        final gap = SizedBox(width: horizontal ? gapSize : null, height: horizontal ? null : gapSize);
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -56,9 +61,9 @@ class const WinSplitView({
               children: trailing ? [body, gap, side] : [side, gap, body],
             ),
             if (horizontal)
-              Positioned(left: edge - 2, top: 0, bottom: 0, width: 5, child: handle)
+              Positioned(left: edge, top: 0, bottom: 0, width: 5, child: handle)
             else
-              Positioned(top: edge - 2, left: 0, right: 0, height: 5, child: handle),
+              Positioned(top: edge, left: 0, right: 0, height: 5, child: handle),
           ],
         );
       },
@@ -90,8 +95,8 @@ class const WinSplitter({
 class _SplitState extends State<WinSplitter> {
   bool _hover = false, _focus = false;
   int? _pointer;
-  Duration? _last;
-  Offset _origin = Offset.zero, _lastPoint = Offset.zero;
+  PointerUpEvent? _lastTap;
+  Offset _origin = .zero;
   double _initial = 0;
   bool get horizontal => widget.axis == .horizontal;
   double _axis(Offset point) => horizontal ? point.dx : point.dy;
@@ -99,6 +104,7 @@ class _SplitState extends State<WinSplitter> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
+    final line = skin.lineExtent(context);
     final min = widget.minimum, max = widget.maximum;
     final width = widget.extent.clamp(min, max);
     final sign = widget.trailing ? -1 : 1;
@@ -135,7 +141,20 @@ class _SplitState extends State<WinSplitter> {
             child: Listener(
               behavior: HitTestBehavior.opaque,
               onPointerDown: (e) {
-                if (_pointer != null || e.buttons != kPrimaryButton) return;
+                if (_pointer != null) return;
+                final last = _lastTap;
+                _lastTap = null;
+                if (e.buttons != kPrimaryButton) return;
+                final reset = widget.resetExtent;
+                if (reset != null &&
+                    last != null &&
+                    last.kind == e.kind &&
+                    (e.position - last.position).distanceSquared < 25 &&
+                    e.timeStamp - last.timeStamp < const .new(milliseconds: 420)) {
+                  // 复位会移动手柄，后续移动或取消不能再写回原尺寸。
+                  change(reset);
+                  return;
+                }
                 _origin = e.position;
                 _initial = width;
                 setState(() => _pointer = e.pointer);
@@ -145,35 +164,28 @@ class _SplitState extends State<WinSplitter> {
               },
               onPointerUp: (e) {
                 if (e.pointer != _pointer) return;
-                final tap = (e.position - _origin).distance < 3;
-                if (tap &&
-                    _last != null &&
-                    (e.position - _lastPoint).distance < 5 &&
-                    e.timeStamp - _last! < const Duration(milliseconds: 420) &&
-                    widget.resetExtent != null) {
-                  change(widget.resetExtent!);
-                  _last = null;
-                } else {
-                  _last = tap ? e.timeStamp : null;
-                  _lastPoint = e.position;
-                }
+                if (widget.resetExtent != null && (e.position - _origin).distanceSquared < 9) _lastTap = e;
                 setState(() => _pointer = null);
               },
               onPointerCancel: (e) {
                 if (e.pointer != _pointer) return;
-                _last = null;
                 setState(() => _pointer = null);
                 change(_initial);
               },
               child: Center(
-                child: Container(
-                  width: horizontal ? 1 : double.infinity,
-                  height: horizontal ? double.infinity : 1,
-                  color: _focus || _pointer != null
-                      ? skin.accent
-                      : _hover
-                      ? skin.edge
-                      : Color(skin.dark ? 0xff454545 : 0xffe1e1e1),
+                child: SizedBox(
+                  width: horizontal ? line : double.infinity,
+                  height: horizontal ? double.infinity : line,
+                  child: Div(
+                    style: .new(
+                      options: skin.lines,
+                      bgColor: _focus || _pointer != null
+                          ? skin.accent
+                          : _hover
+                          ? skin.edge
+                          : .new(skin.dark ? 0xff454545 : 0xffe1e1e1),
+                    ),
+                  ),
                 ),
               ),
             ),

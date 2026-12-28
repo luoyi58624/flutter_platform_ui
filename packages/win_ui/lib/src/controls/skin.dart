@@ -87,7 +87,16 @@ class ControlSkin {
   late final Color disabledInk = classic && !dark ? const .new(0xff6d6d6d) : muted;
 
   /// 仅用于外框，保证 125% 和 175% 缩放的单像素轮廓仍然锐利。
-  static const nativeEdges = StyleOptions(pixelSnap: true, physicalPixels: true);
+  static const nativeEdges = WinComponents.nativeEdges;
+
+  /// 对齐连续色块的公共边，不挪动内部文字。其他预设保留各自的描边单位。
+  StyleOptions? get lines => classic ? WinComponents.nativeLines : null;
+
+  /// 需要为边线实际预留布局空间时才换算，不能再把此值传给使用物理单位的 border。
+  double lineExtent(BuildContext context) => classic ? 1 / (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1) : 1;
+
+  /// 地址路径与可编辑文本共用前缀槽，不能在两种状态下分别居中估算文字起点。
+  static const prefixPadding = EdgeInsetsDirectional.only(start: 6, end: 1);
 
   /// 不可编辑的组合框与对话框按钮同属 Win32 按钮表面。两者的焦点和禁用文字另行处理。
   late final Style pushSurface = .new(

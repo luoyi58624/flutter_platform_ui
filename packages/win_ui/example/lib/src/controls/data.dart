@@ -103,7 +103,7 @@ class _Data extends State<DataSample> {
               style: .new(
                 height: stacked ? 468 : 281,
                 border: .all(borderColor: .new(dark ? 0xff555555 : 0xffadadad)),
-                options: const .new(physicalPixels: true, isAntiAlias: false),
+                options: WinComponents.nativeLines,
                 bgColor: paper,
               ),
               child: WinSplitView(
