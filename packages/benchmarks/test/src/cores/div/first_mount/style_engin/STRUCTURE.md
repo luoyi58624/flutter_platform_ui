@@ -2,7 +2,7 @@
 
 计数和计时分开。下表来自 [matrix_test](../matrix_test.dart) 开启断言的 Flutter 测试，不从 Profile 帧时长倒推操作数。[逐组归档](structure_instance.jsonl.gz) 使用运行时代码 `0d76aedf`，同时保留 Flutter 和 Div 的数据。表里 E/R 是本次子树的 Element / RenderObject 数，包含共有 Wrap 或列表，**不是只数业务 Widget**。其他列是 Div 的计数，构建指 `ResolvedStyleBuilder.build`；取缓存仍算进入了一次求值。
 
-**`a4139e25` 复核：** 重新跑完三种声明模式，110 个键及已有计数与上面的归档逐项相同。另在测试中直接断言 `declarationListCount`：17 种静态场景 × 3 种模式的首挂均为 0。此断言不包括带按压反馈的列表，也不是从旧归档推算出来的。[正向用例](../../../../../../../../packages/core_widgets/test/src/cores/style/spec_test.dart)再把同一声明用作变体，确认字段表确实会在需要时分配。
+**`a4139e25` 复核：** 重新跑完三种声明模式，110 个键及已有计数与上面的归档逐项相同。另在测试中直接断言 `declarationListCount`：17 种静态场景 × 3 种模式的首挂均为 0。此断言不包括带按压反馈的列表，也不是从旧归档推算出来的。[正向用例](../../../../../../../core_widgets/test/src/cores/div/style/engin/spec_test.dart)再把同一声明用作变体，确认字段表确实会在需要时分配。
 
 三轮各有 34 条批量记录和 8 条列表记录。列表记录逐项相同，合并后共 110 个不同键。与 [`0f58621c` 原始记录](structure.jsonl.gz) 对比，共有列只变了三格：显式空声明的结果构建次数从 1 / 100 / 100 降为 0 / 0 / 0。没有减少挂载或跳过布局。默认结构测试也检查空声明，不用设置环境变量。
 

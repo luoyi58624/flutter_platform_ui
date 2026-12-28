@@ -104,7 +104,7 @@ Future<void> main(List<String> args) async {
     final session = contexts.contexts.first.currentSession;
     final exports = <String, (String, Element)>{};
     for (final entry in const {
-      'cores': ['src/cores/div/', 'src/cores/style/', 'src/cores/scroll/'],
+      'cores': ['src/cores/div/', 'src/cores/scroll/'],
       'widgets': ['src/widgets/page_view.dart'],
       'foundation': ['src/foundation/extent_index.dart'],
       'event': ['src/events/event.dart'],

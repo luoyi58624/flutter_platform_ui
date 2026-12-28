@@ -1,6 +1,6 @@
 # StyleEngin 拆分：实施与验收
 
-**[原计划](PLAN.md#2-持续更新状态从外面送进来)要求引擎能持续更新，[审核稿](REVIEW.md)第 1 节建议首版只交付两个静态入口。** `0f58621c` 只实现了后者；`ca3ee238` 补齐实例，把原来在 `StyleSpec.resolve` 里的求值移回 [StyleEngin](../../../packages/core_widgets/lib/src/cores/style/engin.dart)。审核基线 `7b31313`，本轮从 `dbe89d36` 开始。
+**[原计划](PLAN.md#2-持续更新状态从外面送进来)要求引擎能持续更新，[审核稿](REVIEW.md)第 1 节建议首版只交付两个静态入口。** `0f58621c` 只实现了后者；`ca3ee238` 补齐实例，把原来在 `StyleSpec.resolve` 里的求值移回 [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)。审核基线 `7b31313`，本轮从 `dbe89d36` 开始。
 
 只改输入、读取结果不需要 RenderBox、事件根或代替 RenderBox 的 Host 接口。下面四行放在能读取环境依赖的阶段：
 
@@ -13,20 +13,20 @@ assert(engine.value.box.width == null); // 清除固定宽度，哪一帧多宽�
 
 只算一次用 `resolve` 或 `resolveWith`。普通 Div 本身就有输入，不为每个节点另存一份实例。结构验证和[性能实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/CURRENT.md)分别报告：功能可用，UI 回归尚未通过校准。
 
-沿计划里的旧文件名查源码？看[旧路径 → 当前实现](migration.md#按旧计划找当前源码)。从一行 Div 出发？看[48 × 8 的四个断点](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。
+读引擎从 [div/style/index.dart](../../../packages/core_widgets/lib/src/cores/div/style/index.dart) 第一条导出进入 [engin/](../../../packages/core_widgets/lib/src/cores/div/style/engin/README.md)。沿计划里的旧文件名查源码？看[旧路径 → 当前实现](migration.md#按旧计划找当前源码)。从一行 Div 出发？看[48 × 8 的四个断点](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。
 
 ## 先选使用方式
 
 | 你手上已经有什么 | 入口 | 可运行证据 |
 |---|---|---|
-| 一份 Style，希望自己画 | [StyleEngin.resolve](../../../packages/core_widgets/lib/src/cores/style/engin.dart) 读 context，或 `resolveWith` 显式给亮度和断点宽度 | [自绘 Slider](../../../packages/core_widgets/test/src/cores/style/slider_test.dart)：轨道、进度、滑块各自复用，按住连续移动 100 次不求值 |
-| 持续更新状态或父级快照 | `StyleEngin(context, style)`、`value`、`setStates`、`update`、`onChanged` | [独立使用](../../../packages/core_widgets/test/src/cores/style/instance_test.dart)、[直连手工盒子](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
+| 一份 Style，希望自己画 | [StyleEngin.resolve](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 读 context，或 `resolveWith` 显式给亮度和断点宽度 | [自绘 Slider](../../../packages/core_widgets/test/src/cores/div/style/engin/slider_test.dart)：轨道、进度、滑块各自复用，按住连续移动 100 次不求值 |
+| 持续更新状态或父级快照 | `StyleEngin(context, style)`、`value`、`setStates`、`update`、`onChanged` | [独立使用](../../../packages/core_widgets/test/src/cores/div/style/engin/instance_test.dart)、[直连手工盒子](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
 | 一只需要接收事件的 RenderBox | [EventEngin](../../../packages/core_widgets/lib/src/cores/div/event/README.md)，宿主负责命中、焦点和生命周期 | [独立按压、键盘和取消](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)，不创建 Div |
 | 当前帧的完整样式 | [RenderDiv.resolved → applyStyle](../../../packages/core_widgets/lib/src/cores/div/render/div.dart)，直接作为子 RenderBox | [普通代理盒](../../../packages/core_widgets/test/src/cores/div/render/resolved_test.dart) 只传字面量快照；[离树、换父和释放](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
 | 想自己把三者串起来 | [手工开关](../../../example/lib/main_engines.dart)：父盒接输入，子盒消费帧 | [按压、取消、选中和拆除](../../../example/test/src/pages/event_test.dart)，不用 Div |
-| 需要事件、父级、主题、过渡一起工作 | 沿用 [Div](../../../packages/core_widgets/lib/src/cores/div/div.dart) 和原有构造器 | [组合输入](../../../packages/core_widgets/test/src/cores/div/style/state/inputs_test.dart)、[时序](../../../packages/core_widgets/test/src/cores/div/style/animation/snapshot_test.dart) |
+| 需要事件、父级、主题、过渡一起工作 | 沿用 [Div](../../../packages/core_widgets/lib/src/cores/div/div.dart) 和原有构造器 | [组合输入](../../../packages/core_widgets/test/src/cores/div/style/internal/state/inputs_test.dart)、[时序](../../../packages/core_widgets/test/src/cores/div/style/internal/animation/snapshot_test.dart) |
 
-**从一行声明读源码**：在 [engin.dart](../../../packages/core_widgets/lib/src/cores/style/engin.dart) 找 `evaluate`。一次性解析、实例更新和 Div 都从这里继承父值，按[声明优先级](../../../packages/core_widgets/lib/src/styles/style/variants.dart)把[非空字段](../../../packages/core_widgets/lib/src/cores/style/spec.dart)写入 [ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart)。要跟踪 `width`，看[声明读取、覆盖和结果缓存](../../../packages/core_widgets/lib/src/cores/style/README.md)；要跟踪什么时候布局或重绘，看[组合层](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。[文档示例](../../lib/examples/div/engines.dart)让 Flutter 和 RenderDiv 使用同一份结果，不需要 Div。
+**从一行声明读源码**：在 [engin.dart](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 找 `evaluate`。一次性解析、实例更新和 Div 都从这里继承父值，按[声明优先级](../../../packages/core_widgets/lib/src/styles/style/variants.dart)把[非空字段](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart)写入 [ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart)。要跟踪 `width`，看[声明读取、覆盖和结果缓存](../../../packages/core_widgets/lib/src/cores/div/style/engin/README.md)；要跟踪什么时候布局或重绘，看[组合层](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。[文档示例](../../lib/examples/div/engines.dart)让 Flutter 和 RenderDiv 使用同一份结果，不需要 Div。
 
 - **环境和交互都是输入。** 不保存 context，不自动找父盒。`resolve`、实例构造和 `update` 按声明读取明暗和断点；`resolveWith` 的两个环境参数都必传。实例保留七种交互事实，按需重新求值。`e8193921` 修复嵌套声明的空算：只有 `onSelected.onHover` 时，未选中先悬停，组合与实例合计求值次数由 2 降到 0；选中后两边各算一次。
 - **结果不是布局。** `'auto'` 清除已声明宽度，百分比保留比例。目标、当前帧、布局尺寸分开；无动画时前两个共用同一对象。过渡用的 auto 测量只在渲染侧，取消或换代会撤销。`RenderDiv.resolved` 不读取组合层输入、不建动画时钟，不会把两帧自动补间。
@@ -44,24 +44,24 @@ Div 组合：声明、父级当前帧、环境和交互 → _reresolve ───
 Div 组合：目标   → 有动画才采样                    → 提交 → 布局或重绘
 ```
 
-- **只算样式**：`ca3ee238` 将级联主体从 `StyleSpec.resolve` 搬回 [StyleEngin.evaluate](../../../packages/core_widgets/lib/src/cores/style/engin.dart)，不是再加一次转发。实例通过 `_commit` 合批、验证输入、按命中变化求值、按结果变化通知。`2607e819` 覆盖七项布尔输入全部 128 种组合，并验证互斥规则，不只对比两个入口是否相等。
+- **只算样式**：`ca3ee238` 将级联主体从 `StyleSpec.resolve` 搬回 [StyleEngin.evaluate](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)，不是再加一次转发。实例通过 `_commit` 合批、验证输入、按命中变化求值、按结果变化通知。`2607e819` 覆盖七项布尔输入全部 128 种组合，并验证互斥规则，不只对比两个入口是否相等。
 - **只画样式**：`aec8fbfc` 将组件配置、环境和父级更新收进[包内绑定](../../../packages/core_widgets/lib/src/cores/div/render/binding.dart)。手工盒直接从 `applyStyle` 到 `_commitResolved`。只有声明组合模式才从[时间线](../../../packages/core_widgets/lib/src/cores/div/render/timeline.dart)向引擎要目标，逐帧采样不重新求值。两种路径不会争抢输出。
 - **按需接入事件**：在[组合方](../../../packages/core_widgets/lib/src/cores/div/render/input.dart)根据声明与读者决定是否需要事件派发器。独立事件入口不依赖样式；独立样式不要求注册输入根。[独立开关](../../../example/lib/main_engines.dart)中 `input.onTapChanged` 传按压事实，`style.onChanged` 传当前结果。两条线可以分别断开。
 
 ## 复现、修复与验证
 
-[首个提交](../../../packages/core_widgets/test/src/cores/div/style/cascade/commit_test.dart) `09148d04` 只做复现和计数，表中前三例在修复前都失败。后三例是实现实例入口后补的百节点回归。
+[首个提交](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/commit_test.dart) `09148d04` 只做复现和计数，表中前三例在修复前都失败。后三例是实现实例入口后补的百节点回归。
 
 | 反例 | 原结果 | 现在 |
 |---|---|---|
 | 父红 → 子绿遮挡 → 父蓝 → 撤下绿 | 子级回到旧红 | `292c17c1` 遮挡时刷新父快照，不因被遮挡的颜色而布局；撤下后为蓝 |
 | 同一读者依次只读 hasTap、isSelected、hasTap | 最后缺按压通知 | `5425f5e4` 读者集合按本次依赖更新，派发器 1 → 0 → 1；按下、释放各通知一次 |
 | 一次父提交同时改变量和颜色，子有变体变量 | 同一子两次求值、两次提交，第二次才带主题信息 | `3cd9e90f` 合并字段、变量和主题掩码，一次访问、至多一次完整求值。无关读者不重建；新提交和其他根不被挡住 |
-| 逐行新建 100 个显式空样式 | 100 次结果构建 | `269c0a6a` 共享初始快照，0 次构建，仍有 100 个真实挂载、100 次布局。[空和非空来回切换](../../../packages/core_widgets/test/src/cores/div/style/cascade/commit_test.dart)四次都重新布局 |
+| 逐行新建 100 个显式空样式 | 100 次结果构建 | `269c0a6a` 共享初始快照，0 次构建，仍有 100 个真实挂载、100 次布局。[空和非空来回切换](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/commit_test.dart)四次都重新布局 |
 | 一份静态声明放到 100 个非默认父级下 | 100 份本地盒 | `0d76aedf` 只保留 1 份本地盒，宽高各 1 份尺寸，逐个父级核对文字、图标、变量。作为变体仍逐字段覆盖，不能拿整盒替换基础层 |
-| 逐行新建 100 个静态宽高声明 | 每份声明先建一张字段表 | `a4139e25` 默认继承下直接写入，0 张表。缓存仍按声明身份区分，再用作变体时首次建表。[核对表的创建时机](../../../packages/core_widgets/test/src/cores/style/spec_test.dart)和[全部 52 个字段的结果](../../../packages/core_widgets/test/src/cores/div/style/style_test.dart) |
+| 逐行新建 100 个静态宽高声明 | 每份声明先建一张字段表 | `a4139e25` 默认继承下直接写入，0 张表。缓存仍按声明身份区分，再用作变体时首次建表。[核对表的创建时机](../../../packages/core_widgets/test/src/cores/div/style/engin/spec_test.dart)和[全部 52 个字段的结果](../../../packages/core_widgets/test/src/cores/div/style/style_test.dart) |
 
-[状态排序](../../../packages/core_widgets/test/src/cores/style/spec_test.dart) 枚举 8,192 种原始掩码；[52 个字段](../../../packages/core_widgets/test/src/cores/div/style/internal/bit_mask_test.dart) 单独校验声明、删除、覆盖、继承、损伤及分段边界。[Web 核验](../../../packages/benchmarks/test/src/cores/div/first_mount/verify_web.dart) 在 Chrome Release 检查 60 个位置、32 组环境和交互、3 个发布模式保护。核心库、基准包、文档、根示例、两套品牌及各自示例的回归记录见下文。
+[状态排序](../../../packages/core_widgets/test/src/cores/div/style/engin/spec_test.dart) 枚举 8,192 种原始掩码；[52 个字段](../../../packages/core_widgets/test/src/cores/div/style/engin/bit_mask_test.dart) 单独校验声明、删除、覆盖、继承、损伤及分段边界。[Web 核验](../../../packages/benchmarks/test/src/cores/div/first_mount/verify_web.dart) 在 Chrome Release 检查 60 个位置、32 组环境和交互、3 个发布模式保护。核心库、基准包、文档、根示例、两套品牌及各自示例的回归记录见下文。
 
 ## 首次挂载性能
 

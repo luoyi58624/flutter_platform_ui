@@ -1,4 +1,4 @@
-/// @docImport 'src/cores/style/engin.dart';
+/// @docImport 'src/cores/div/style/engin/engin.dart';
 ///
 /// 样式入口。只导出样式、配置及其构建接口，不转导组件或 Flutter 的同名类型。
 /// 引擎 [StyleEngin] 从 `cores.dart` 导入。计算逻辑见 [StyleEngin.evaluate]。

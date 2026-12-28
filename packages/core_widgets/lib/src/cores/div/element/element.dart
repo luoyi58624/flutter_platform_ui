@@ -9,7 +9,7 @@ import '../render/element_host.dart';
 import '../render/div.dart';
 import '../semantics/frame.dart';
 import '../semantics/semantics.dart' show declaresSiblingBlocking;
-import '../style/dependency_scope.dart';
+import '../style/internal/dependency_scope.dart';
 import '../../../foundation/benchmark_probe.dart' show BenchmarkProbe;
 import '../style/internal/content.dart';
 import '../../../styles/style/style.dart' show DivState, Style, StyleVariants;

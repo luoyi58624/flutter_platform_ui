@@ -2,7 +2,7 @@
 
 盒模型、文本、样式、事件和语义的基础宿主。`Div`、`Text`、`Icon` 从 `package:core_widgets/cores.dart` 导入，`Event` 等事件声明从 `package:core_widgets/event.dart` 导入，`Style` 等样式声明从 `package:core_widgets/style.dart` 导入。
 
-**想单独算样式、接事件或渲染盒子？** 先看 [三个独立入口](../style/README.md)。普通 Div 如何把它们接在一起，见[组合层导读](style/README.md)。
+**想单独算样式、接事件或渲染盒子？** 先看 [三个独立入口](style/engin/README.md)。普通 Div 如何把它们接在一起，见[组合层导读](style/README.md)。
 
 ## 公开入口与内部实现
 
@@ -11,7 +11,7 @@
 从包入口导入时，`Animation`、`Border`、`BorderSide`、`BorderStyle`、`BoxShadow`、`LinearGradient`、`Semantics`、`TextPainter` 和 `Transform` 都是本模块的类型。需要 Flutter 同名类型时，请为 Flutter 库指定前缀，例如 `import 'package:flutter/painting.dart' as flutter;`。
 
 - [视图](div.dart) 声明 Widget，业务侧用 `Div.of(context)` 读取[样式上下文](style/context.dart)，不直接管理样式依赖。
-- [样式](../../styles/style/style.dart)、[主题](../style/theme_mode.dart)、[断点](../style/breakpoint.dart)、[事件引擎](event/README.md)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
+- [样式](../../styles/style/style.dart)、[主题](style/theme_mode.dart)、[断点](style/breakpoint.dart)、[事件引擎](event/README.md)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
 - 自绘组件通过 [DivRenderObserver](render/observer.dart) 观察样式和交互。需要读取渲染结果时使用 `RenderDiv.committedResolvedStyle`。
 - Element、布局参照、变量订阅、绘制控制器和测试探针属于实现细节。同库使用的实现以 `_` 开头；跨库协作直接导入定义文件，不通过公开入口转发。测试专用的渲染扩展只在测试中导入。
 
@@ -317,7 +317,7 @@ Div(
 
 ## 主题与断点作用域
 
-[theme_mode.dart](../style/theme_mode.dart) · [breakpoint.dart](../style/breakpoint.dart)
+[theme_mode.dart](style/theme_mode.dart) · [breakpoint.dart](style/breakpoint.dart)
 
 ```dart
 ThemeModeProvider(
@@ -361,7 +361,7 @@ ThemeModeProvider(
 
 ## 样式工具与解析结果
 
-解析完整结果使用 [StyleEngin](../style/README.md)，而以下 `Style` 静态方法只回答局部问题：
+解析完整结果使用 [StyleEngin](style/engin/README.md)，而以下 `Style` 静态方法只回答局部问题：
 
 ```dart
 Style.hasFocusStyle(style);         // 样式或嵌套变体声明了 onFocus / onFocusVisible
@@ -646,13 +646,13 @@ flowchart TD
 
 ## 3. 样式声明与级联优化
 
-**从哪里断点？** 独立计算直接看 [StyleEngin.evaluate](../style/engin.dart)。普通 Div 首挂看 [`_attachStyle`](render/binding.dart) → [`_reresolve`](render/timeline.dart) → 同一个 `evaluate`。只画结果时从 [`applyStyle`](render/div.dart) 开始，前面三步都不走。
+**从哪里断点？** 独立计算直接看 [StyleEngin.evaluate](style/engin/engin.dart)。普通 Div 首挂看 [`_attachStyle`](render/binding.dart) → [`_reresolve`](render/timeline.dart) → 同一个 `evaluate`。只画结果时从 [`applyStyle`](render/div.dart) 开始，前面三步都不走。
 
 ### 3.1 稀疏样式编译与身份缓存
 
-[StyleEngin.evaluate](../style/engin.dart) 决定要不要建表。[StyleSpec._read](../style/spec.dart) 只把非空属性交给写入方。默认继承下首次解析 `Style(width: 48, height: 8)`，两项直接写进结果，不预建列表。需要逐字段覆盖、入场过渡或关键帧时，`declarations` 才将非空项保存为 `(TransitionField, Object)` 列表。继承剪枝或动画需要显式声明位图时再从列表推导一次。
+[StyleEngin.evaluate](style/engin/engin.dart) 决定要不要建表。[StyleSpec._read](style/engin/spec.dart) 只把非空属性交给写入方。默认继承下首次解析 `Style(width: 48, height: 8)`，两项直接写进结果，不预建列表。需要逐字段覆盖、入场过渡或关键帧时，`declarations` 才将非空项保存为 `(TransitionField, Object)` 列表。继承剪枝或动画需要显式声明位图时再从列表推导一次。
 
-`Expando<StyleSpec>` 按声明对象身份缓存，使用同一个 `const Style` 的节点可以共享。默认继承输入下的纯静态声明，[还可以复用整份结果](../style/README.md#什么时候能复用整份结果)。缓存不持有宿主。
+`Expando<StyleSpec>` 按声明对象身份缓存，使用同一个 `const Style` 的节点可以共享。默认继承输入下的纯静态声明，[还可以复用整份结果](style/engin/README.md#什么时候能复用整份结果)。缓存不持有宿主。
 
 **边界：** 首次遇到新身份样式仍要检查属性；值相等但身份不同的动态声明不会自动共享这份缓存。已解析字段组也不等同于稀疏声明本身，不能据此认定所有级联与差异比较都只扫描非空字段。
 
@@ -660,7 +660,7 @@ flowchart TD
 
 `StyleVariants._scan()` 缓存嵌套变体、触发条件位图、过渡/动画声明存在性以及变体变量信息。状态变体按规则优先级和嵌套具体程度应用。
 
-`activeVariantsOf()` 在当前状态与变体状态位无交集时直接退出。[组合输入](render/binding.dart)和 [StyleEngin 实例](../style/engin.dart) 通过 `StyleVariants.matchesDiffer` 判断命中的分支是否真的改变。只有 `onSelected.onHover` 时，未选中先悬停不触发求值，之后选中才应用这条规则。
+`activeVariantsOf()` 在当前状态与变体状态位无交集时直接退出。[组合输入](render/binding.dart)和 [StyleEngin 实例](style/engin/engin.dart) 通过 `StyleVariants.matchesDiffer` 判断命中的分支是否真的改变。只有 `onSelected.onHover` 时，未选中先悬停不触发求值，之后选中才应用这条规则。
 
 因此，不声明 Hover 样式的节点并不会仅因为 Hover 状态变化就必然执行完整 cascade；没有动画、主题或断点相关声明的节点也不必承担相应的全部订阅工作。
 
@@ -674,7 +674,7 @@ flowchart TD
 
 ## 4. 结构共享与继承传播
 
-**源码：** `../style/builder.dart`、`../../styles/style/resolved.dart`、`../style/inherited_vars.dart`、`style/damage.dart`、`style/state/vars_dependents.dart`、`render/div.dart`。
+**源码：** `style/engin/builder.dart`、`../../styles/style/resolved.dart`、`style/engin/inherited_vars.dart`、`style/internal/damage.dart`、`style/internal/state/vars_dependents.dart`、`render/div.dart`。
 
 ### 4.1 不可变解析快照与懒写缓冲
 
@@ -684,13 +684,13 @@ flowchart TD
 
 ### 4.2 按字段截断继承传播
 
-[DamageRouter.route](style/damage.dart) 在一次提交中收齐可继承字段、变量变化和主题动画掩码。它把这次提交的元组交给 [SubtreeWalker.walkWithState](style/inheritance/subtree_walker.dart)，同一条继承边只访问一次。
+[DamageRouter.route](style/internal/damage.dart) 在一次提交中收齐可继承字段、变量变化和主题动画掩码。它把这次提交的元组交给 [SubtreeWalker.walkWithState](style/internal/inheritance/subtree_walker.dart)，同一条继承边只访问一次。
 
 子级 `reresolveFromInheritance()` **先**换上最新父快照，**再**剔除本地显式覆盖的字段。例如父红 → 蓝而子显式为绿，子无需为这次颜色更新重排，日后移除绿仍能恢复蓝。变量和未被遮挡的字段一起变化时最多完整求值一次。下一层只接收该子级实际提交的差异；回调产生的新提交和其他根互不屏蔽。
 
 ### 4.3 变量依赖按实际键追踪
 
-`VarsBuildDependents` 只为实际读取的键登记依赖。单读者、单键直接保存引用；多读者使用宿主局部的 [键 → 读者索引](style/state/var_index.dart)。[每个桶](style/state/var_bucket.dart) 随成员数量和槽号跨度在单槽、短数组、稀疏块与连续位图之间切换。同一次提交只比较活跃键，多个变化键共同命中同一读者也只请求一次 build。
+`VarsBuildDependents` 只为实际读取的键登记依赖。单读者、单键直接保存引用；多读者使用宿主局部的 [键 → 读者索引](style/internal/state/var_index.dart)。[每个桶](style/internal/state/var_bucket.dart) 随成员数量和槽号跨度在单槽、短数组、稀疏块与连续位图之间切换。同一次提交只比较活跃键，多个变化键共同命中同一读者也只请求一次 build。
 
 变量源实际通知前才清掉该读者在本源的读取记录，下一次构建按新分支收集。普通回调只能补读，外部原因触发的构建不主动清理旧键，停读后仍允许一次校准。跨构建域的延期通知按 Element 保存首次已见值，回到基线则不重建。离树先退订再复用槽号。见[对照基准与边界](../../../../../benchmarks/test/src/cores/div/get_var/INDEX.md)。
 
@@ -698,7 +698,7 @@ flowchart TD
 
 ## 5. 动画运行时
 
-**源码：** [`_onAnimTick` 与 `_commitSample`](render/timeline.dart)、[字段采样](style/cascade/tick.dart)、[提交](render/div.dart)、[过渡驱动](style/animation/driver.dart)、[帧时钟](style/animation/frame_clock.dart)、[关键帧](style/animation/keyframe_runner.dart)。
+**源码：** [`_onAnimTick` 与 `_commitSample`](render/timeline.dart)、[字段采样](style/internal/cascade/tick.dart)、[提交](render/div.dart)、[过渡驱动](style/internal/animation/driver.dart)、[帧时钟](style/internal/animation/frame_clock.dart)、[关键帧](style/internal/animation/keyframe_runner.dart)。
 
 ### 5.1 target / committed 双快照
 
@@ -732,7 +732,7 @@ changed = FieldMask.setBit(changed, entry.key.index);
 
 ## 6. 精细失效与布局优化
 
-**源码：** `style/damage.dart`、`../style/field_spec.dart`、`render/div.dart`、`render/layout_reference.dart`、`render/_intrinsics.dart`。
+**源码：** `style/internal/damage.dart`、`style/engin/field_spec.dart`、`render/div.dart`、`render/layout_reference.dart`、`render/_intrinsics.dart`。
 
 `DamageRouter.route()` 根据变化字段位图选择失效路径，空变化直接返回：
 

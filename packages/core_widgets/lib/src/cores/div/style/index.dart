@@ -1,11 +1,16 @@
-/// @docImport '../../style/engin.dart';
+/// @docImport 'engin/engin.dart';
 ///
-/// 样式引擎：[StyleEngin]。直接跳到 [StyleEngin.evaluate] 看样式如何计算。
-/// 一次解析看 [StyleEngin.resolve]，交互更新看 [StyleEngin.setStates]。
-/// Div 首挂：[接收父值](../render/binding.dart) `_attachStyle` →
-/// [求目标、按需采样](../render/timeline.dart) `_reresolve` →
-/// [提交当前帧](../render/div.dart) `_commitResolved`，布局时再确定实际宽高。
-/// 下方的 `StyleContext` 只负责读取和订阅，不是引擎。[断点示例](README.md)
+/// Style → [StyleEngin] → ResolvedStyle。第一个断点放在 [StyleEngin.evaluate]。
+/// 一次解析用 [StyleEngin.resolve]，没有 Widget 树时用 [StyleEngin.resolveWith]；
+/// 持续更新看 [StyleEngin.setStates] → `_commit`。
+/// 首次解析 `Style(width: 48)`：[读取声明](engin/spec.dart) → [写入字段](engin/field_spec.dart)
+/// → [构建结果](engin/builder.dart)。实际宽度由布局决定。
+///
+/// [独立求值](engin/README.md) · [Div 如何提交和渲染](README.md)
 library;
 
+export 'engin/engin.dart' show StyleEngin;
+export 'engin/inherited_vars.dart' show InheritedVars;
 export 'context.dart' show StyleContext;
+export 'theme_mode.dart' show ThemeModeProvider, ThemeModeData;
+export 'breakpoint.dart' show BreakpointProvider, BreakpointContextExt, BreakpointData;

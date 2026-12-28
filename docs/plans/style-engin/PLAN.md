@@ -133,10 +133,10 @@ input.onTapChanged = (visible) => engine.setStates(pressed: visible);
 
 ## 先认清旧入口
 
-**第一次断点只跟 `Style(width: 48, height: 8, bgColor: c)`**。沿 [createRenderObject](../../../packages/core_widgets/lib/src/cores/div/div.dart#L103) → [attach](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L1883) → [_reresolve](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L889) → [tick](../../../packages/core_widgets/lib/src/cores/div/style/cascade/tick.dart#L43) → [resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart#L34) → [_commitResolved](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L952) 看一遍。第二遍只改颜色，核对宽高没变、没有二次布局。最后才加 onTap 或 transition。行号对应计划基线。
+**第一次断点只跟 `Style(width: 48, height: 8, bgColor: c)`**。沿 [createRenderObject](../../../packages/core_widgets/lib/src/cores/div/div.dart#L103) → [attach](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L1883) → [_reresolve](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L889) → [tick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart#L43) → [resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart#L34) → [_commitResolved](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L952) 看一遍。第二遍只改颜色，核对宽高没变、没有二次布局。最后才加 onTap 或 transition。行号对应计划基线。
 
 1. [Div.createRenderObject / updateRenderObject](../../../packages/core_widgets/lib/src/cores/div/div.dart) 读环境与逻辑父节点。[RenderDiv.attach](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 补物理父节点后首次计算。
-2. [StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/cascade/spec.dart) 编译声明、排列变体 → [StyleResolver.resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart) 得到目标 → [CascadeTick](../../../packages/core_widgets/lib/src/cores/div/style/cascade/tick.dart) 处理差异和动画 → RenderDiv 提交、传播和标脏。读源码不要从 700 行的字段表开始。
+2. [StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/cascade/spec.dart) 编译声明、排列变体 → [StyleResolver.resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart) 得到目标 → [CascadeTick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) 处理差异和动画 → RenderDiv 提交、传播和标脏。读源码不要从 700 行的字段表开始。
 3. [EventEngin](../../../packages/core_widgets/lib/src/cores/event/engin.dart) 已有独立入口；当前还从 Div 样式目录引入调试计数器。[RenderDiv](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 在样式需要按压或焦点跟踪时也会建派发器。把 `event` 留空，不代表切断了这条联系。
 4. [Style.resolveEnvironment](../../../packages/core_widgets/lib/src/styles/style/style.dart) 只返回合并后的声明，不能当最终样式。反过来，[ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart) 也还不是完整渲染输入：只改变本地 `textOptions.textBaseline` 就能让两个相等的旧快照画出不同的文字。
 
@@ -164,7 +164,7 @@ input.onTapChanged = (visible) => engine.setStates(pressed: visible);
 | `Style → StyleResolver / StyleSpec → state.dart → RenderDiv → EventEngin` | 把纯位序、变体顺序和环境判定与 Element 订阅分开。沿用现有枚举，内部可改名 StyleState，不公开第二套状态类型；DivStateSource 仍只在有读者时创建。 |
 | `ResolvedStyle → InheritedVars → BenchmarkProbe → FocusRing 所在库 → EventEngin`；EventEngin 也反向引入该探针 | 把 [BenchmarkProbe](../../../packages/core_widgets/lib/src/cores/div/style/internal/benchmark_probe.dart) 下沉为无业务 import 的断言计数器，焦点模块在操作点写计数，不能让计数器反查焦点。只移动文件名解决不了这个环。 |
 | [StyleResolver](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart) 同时提供环境读和计算；[Style](../../../packages/core_widgets/lib/src/styles/style/style.dart) 的旧帮助方法也依赖它 | 环境选择、变体扫描放到 Style 与引擎共享的声明侧；旧帮助方法复用同一处规则。把现有 resolve 的算法并入 StyleEngin，不留同义 Resolver 外壳。 |
-| 当前 [CascadeTick.tick](../../../packages/core_widgets/lib/src/cores/div/style/cascade/tick.dart) 内部再次决定如何求目标 | 改为直接接收目标，旧结果中的 newTarget 不再由 tick 计算。共享差异比较；只有存在动画才进入时间处理。 |
+| 当前 [CascadeTick.tick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) 内部再次决定如何求目标 | 改为直接接收目标，旧结果中的 newTarget 不再由 tick 计算。共享差异比较；只有存在动画才进入时间处理。 |
 | `RenderDiv → DivContent → ContentElementBinding`，`RenderDiv → selection/core → Div` | 内容渲染只读 committed 和环境；Widget 解包、绑定、读者与选择策略留在 Div 一侧。不能只查 render/div.dart 的直接 import 就宣布所有源码环消失。 |
 
 ### Div 的调用顺序

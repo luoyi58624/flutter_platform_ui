@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' show Div, RenderDiv, StyleEngin;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/cascade/tick.dart';
+import 'package:core_widgets/src/cores/div/style/internal/cascade/tick.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter;

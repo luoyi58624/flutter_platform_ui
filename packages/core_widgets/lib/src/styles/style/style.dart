@@ -10,8 +10,8 @@ import 'package:flutter/painting.dart' as flutter show Border, BorderSide, Borde
 import 'package:flutter/rendering.dart';
 
 import '../../../flutter_widgets.dart' show BuildContext;
-import '../../cores/style/breakpoint.dart' show BreakpointProvider;
-import '../../cores/style/theme_mode.dart' show ThemeModeProvider;
+import '../../cores/div/style/breakpoint.dart' show BreakpointProvider;
+import '../../cores/div/style/theme_mode.dart' show ThemeModeProvider;
 import 'dimension.dart' show Dimension;
 
 part 'animation.dart';

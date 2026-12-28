@@ -37,7 +37,7 @@
 
 ### 2.1 抽出解析器能减少多少工作
 
-沿 [RenderDiv._reresolve](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L889) → [CascadeTick.tick](../../../packages/core_widgets/lib/src/cores/div/style/cascade/tick.dart#L59) → [StyleResolver.resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart#L34) 跟一次固定宽高首挂，当前每个节点已经只求一次目标。将调用移出 tick 可以明确职责，单凭这项改动没有减少求值次数。
+沿 [RenderDiv._reresolve](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L889) → [CascadeTick.tick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart#L59) → [StyleResolver.resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart#L34) 跟一次固定宽高首挂，当前每个节点已经只求一次目标。将调用移出 tick 可以明确职责，单凭这项改动没有减少求值次数。
 
 本次审阅用现有 [first_mount_test.dart](../../../packages/benchmarks/test/src/cores/div/first_mount/first_mount_test.dart) 做了一次 Windows Debug/JIT 正序诊断。设置 `MOUNT_PAIR=sized`、`MOUNT_N=64`，固定 48 × 8，复用预建的常量 Widget，每轮新挂节点，取 15 次整批 pump 的中位数。
 
@@ -51,7 +51,7 @@
 
 ### 2.2 “同批一次”还缺少跨通道的合并规则
 
-[父级提交](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L974)先传播变量，再由 [DamageRouter](../../../packages/core_widgets/lib/src/cores/div/style/damage.dart) 传播可继承字段。存在以下静态可见的重复求值风险，需要新增持久测试确认。
+[父级提交](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L974)先传播变量，再由 [DamageRouter](../../../packages/core_widgets/lib/src/cores/div/style/internal/damage.dart) 传播可继承字段。存在以下静态可见的重复求值风险，需要新增持久测试确认。
 
 1. 父级同一次提交把 `vars[#x]` 从 1 改为 2，正文颜色从红改为蓝。
 2. 子级继承颜色，声明 `onHover: Style(vars: {#x: 3})`，当前未悬停。变量路径的 [hasVariantVarsOf](../../../packages/core_widgets/lib/src/cores/div/style/cascade/spec.dart#L96) 会命中，触发一次完整求值。

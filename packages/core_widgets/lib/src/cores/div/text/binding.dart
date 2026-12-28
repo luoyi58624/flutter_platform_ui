@@ -1,6 +1,6 @@
 import '../../../../flutter_widgets.dart';
 import '../element/content_binding.dart';
-import '../style/dependency_scope.dart';
+import '../style/internal/dependency_scope.dart';
 import '../../../foundation/benchmark_probe.dart';
 import 'engine.dart';
 

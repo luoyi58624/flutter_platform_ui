@@ -6,9 +6,9 @@ import 'dart:ui' show Codec;
 
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/inheritance/inheritable_node.dart';
+import 'package:core_widgets/src/cores/div/style/internal/inheritance/inheritable_node.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
-import 'package:core_widgets/src/cores/style/bit_mask.dart';
+import 'package:core_widgets/src/cores/div/style/engin/bit_mask.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show BoxShadow, LinearGradient;

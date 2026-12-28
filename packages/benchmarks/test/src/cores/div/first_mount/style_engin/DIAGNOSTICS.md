@@ -64,7 +64,7 @@
 
 ### 1. 直接读非空字段（已合入）
 
-[原始帧](sparse_pilot.jsonl.gz)：32 个进程共 5,280 帧，含准备轮。左侧 `0d76aedf` 原先对每个新声明遍历 52 个字段，再用 `switch` 分派取值。右侧标记 `0d76aedfSparse2`，在同一基线上只改了 [spec.dart](../../../../../../../../packages/core_widgets/lib/src/cores/style/spec.dart) 与 [field_spec.dart](../../../../../../../../packages/core_widgets/lib/src/cores/style/field_spec.dart)，两份运行时代码与 `965e3b78` 一致。
+[原始帧](sparse_pilot.jsonl.gz)：32 个进程共 5,280 帧，含准备轮。左侧 `0d76aedf` 原先对每个新声明遍历 52 个字段，再用 `switch` 分派取值。右侧标记 `0d76aedfSparse2`，在同一基线上只改了 [spec.dart](../../../../../../../core_widgets/lib/src/cores/div/style/engin/spec.dart) 与 [field_spec.dart](../../../../../../../core_widgets/lib/src/cores/div/style/engin/field_spec.dart)，两份运行时代码与 `965e3b78` 一致。
 
 | 输入 | 枚举取值 | 直接读字段 | Flutter |
 |---|---:|---:|---:|

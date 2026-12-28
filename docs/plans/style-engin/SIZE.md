@@ -30,12 +30,12 @@
 
 这六组和未变化的其他组共 103 个手写文件、19,088 行、14,207 辅助行。按原稿加入下列目录外接线（−34 / −31）得到表头数字。复核：`git diff --numstat 0f58621c 0d76aedf -- packages/core_widgets/lib`。
 
-再到 `965e3b78`，[spec.dart](../../../packages/core_widgets/lib/src/cores/style/spec.dart) 直接读取非空属性（手写 +48、辅助 +47），[field_spec.dart](../../../packages/core_widgets/lib/src/cores/style/field_spec.dart) 删除逐字段取声明的分派（−56、−54），净变化为 −8、−7。计入接线前为 103 个手写文件、19,080 行、14,200 辅助行。两次均从 Git 对象统计，不按工作区文件大小估算。该改动的[耗时对照](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIAGNOSTICS.md)不作为通过依据。
+再到 `965e3b78`，[spec.dart](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 直接读取非空属性（手写 +48、辅助 +47），[field_spec.dart](../../../packages/core_widgets/lib/src/cores/div/style/engin/field_spec.dart) 删除逐字段取声明的分派（−56、−54），净变化为 −8、−7。计入接线前为 103 个手写文件、19,080 行、14,200 辅助行。两次均从 Git 对象统计，不按工作区文件大小估算。该改动的[耗时对照](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIAGNOSTICS.md)不作为通过依据。
 
 `a4139e25` 改成在第一次需要字段表时才分配。`engin.dart` 决定何时可以直接写入（+7 / +7），`spec.dart` 让两条路径共用一次字段定义（+16 / +12），`benchmark_probe.dart` 增加断言计数（+4 / +2）。计入接线前：103 个手写文件、19,107 行、14,221 辅助行。没有增加类，也没有把运行时工作藏进测试代码。
 
-- [StyleEngin](../../../packages/core_widgets/lib/src/cores/style/engin.dart) 现在持有持续更新的输入和结果，直接实现 `evaluate`。删掉 `StyleSpec.resolve`，没有给普通 Div 增加实例。[StyleSpec](../../../packages/core_widgets/lib/src/cores/style/spec.dart) 只管稀疏声明、位图和复用：每份已编译声明增加一个可空盒子引用，不复制父快照。
-- 删除 `FieldSpec` 类、运行时元数据表和每字段的读写闭包。现有 `TransitionField` 自带继承和刷新标记，[字段读写](../../../packages/core_widgets/lib/src/cores/style/field_spec.dart)用穷尽匹配。没有用生成代码补回被删掉的表。
+- [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 现在持有持续更新的输入和结果，直接实现 `evaluate`。删掉 `StyleSpec.resolve`，没有给普通 Div 增加实例。[StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 只管稀疏声明、位图和复用：每份已编译声明增加一个可空盒子引用，不复制父快照。
+- 删除 `FieldSpec` 类、运行时元数据表和每字段的读写闭包。现有 `TransitionField` 自带继承和刷新标记，[字段读写](../../../packages/core_widgets/lib/src/cores/div/style/engin/field_spec.dart)用穷尽匹配。没有用生成代码补回被删掉的表。
 - [绑定](../../../packages/core_widgets/lib/src/cores/div/render/binding.dart)沿用包内扩展，普通调用方不再看见组件的配置、时钟、父级和环境位入口。输入与时间线是两个库内私有扩展，不产生节点对象。测试扩展也算入行数。`aec8fbfc` 单次提交主文件少 807 行，所有 Dart 实现合计只少 33 行。
 
 ### 本轮新增的验证代码（不计入运行时上限）
@@ -54,7 +54,7 @@
 
 其后 `965e3b78` 在已有的 [style_test.dart](../../../packages/core_widgets/test/src/cores/div/style/style_test.dart) 增加逐字段对照及顺序断言（+92 / −32），并等行更新两份源码导读。没有把中间其他提交的事件用例算进来。
 
-`a4139e25` 另增 [spec_test.dart](../../../packages/core_widgets/test/src/cores/style/spec_test.dart) +43 行、`style_test.dart` +7 / −2 行和 [matrix_test.dart](../../../packages/benchmarks/test/src/cores/div/first_mount/matrix_test.dart) +2 行，锁定完整结果和字段表首次分配时机。
+`a4139e25` 另增 [spec_test.dart](../../../packages/core_widgets/test/src/cores/div/style/engin/spec_test.dart) +43 行、`style_test.dart` +7 / −2 行和 [matrix_test.dart](../../../packages/benchmarks/test/src/cores/div/first_mount/matrix_test.dart) +2 行，锁定完整结果和字段表首次分配时机。
 
 ## 第一版历史记录：只有一次解析
 

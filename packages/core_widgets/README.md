@@ -13,7 +13,7 @@
 
 ## 模块
 
-- **[样式计算入口](lib/src/cores/style/index.dart)**：先看 [StyleEngin.evaluate](lib/src/cores/style/engin.dart) 怎样把 `Style` 算成 `ResolvedStyle`，再看 [Div 如何提交这一帧](lib/src/cores/div/style/index.dart)。引擎从 `cores.dart` 导入。
+- **[样式计算入口](lib/src/cores/div/style/index.dart)**：先看 [StyleEngin.evaluate](lib/src/cores/div/style/engin/engin.dart) 怎样把 `Style` 算成 `ResolvedStyle`，再看 [Div 如何提交这一帧](lib/src/cores/div/style/README.md)。引擎从 `cores.dart` 导入。
 - [样式声明](lib/src/styles/)：[Style 与 ResolvedStyle](lib/src/styles/style/index.dart)、[选区和句柄](lib/src/styles/selection/)、菜单、光标和[基础组件样式](lib/src/styles/base/)统一从 `style.dart` 导入。
 - [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
   - [getVar 订阅基准与优化报告](../benchmarks/test/src/cores/div/get_var/INDEX.md)：重建范围、变量表规模、GC 后堆增量与 Flutter 官方注入对照。

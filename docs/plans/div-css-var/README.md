@@ -106,19 +106,19 @@ Div 存的是已提供的 Dart 对象，没有 CSS 令牌替换语义。缺失�
 
 ### 读取与订阅
 
-[StyleContext](../../../packages/core_widgets/lib/src/cores/div/style/context.dart#L34) 每次 `getVar` 都通过 [StyleDependencyScope](../../../packages/core_widgets/lib/src/cores/div/style/dependency_scope.dart#L22) 查最近宿主，不是每次遍历祖先。复用 `Div.of(context)` 返回对象也不会缓存宿主。每个新读者首次接到这个源时，另外登记 Flutter 生命周期关系，用于离树清理。[VarsBuildDependents](../../../packages/core_widgets/lib/src/cores/div/style/state/vars_dependents.dart#L32) 单人直存，第二人出现才升级索引。
+[StyleContext](../../../packages/core_widgets/lib/src/cores/div/style/context.dart#L34) 每次 `getVar` 都通过 [StyleDependencyScope](../../../packages/core_widgets/lib/src/cores/div/style/internal/dependency_scope.dart#L22) 查最近宿主，不是每次遍历祖先。复用 `Div.of(context)` 返回对象也不会缓存宿主。每个新读者首次接到这个源时，另外登记 Flutter 生命周期关系，用于离树清理。[VarsBuildDependents](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/vars_dependents.dart#L32) 单人直存，第二人出现才升级索引。
 
-在一个共享宿主里，首轮 1,000 次读取仍有 1,000 个逻辑关系，但只需 100 个读者槽、10 个[键桶](../../../packages/core_widgets/lib/src/cores/div/style/state/var_bucket.dart)、一个[索引](../../../packages/core_widgets/lib/src/cores/div/style/state/var_index.dart#L36)。连续 100 槽的稠密位图有效数据是 `10 × ceil(100/32) × 4 = 160 B`；**不含**对象、Map、反向掩码、生命周期登记等。既有 [heapMatrix](../../../packages/benchmarks/test/src/cores/div/get_var/INDEX.md) 的 100 × 10 组 GC 后 Dart 堆差约 **40.2 KiB**，不是 160 B，也不是浏览器内存数据。
+在一个共享宿主里，首轮 1,000 次读取仍有 1,000 个逻辑关系，但只需 100 个读者槽、10 个[键桶](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/var_bucket.dart)、一个[索引](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/var_index.dart#L36)。连续 100 槽的稠密位图有效数据是 `10 × ceil(100/32) × 4 = 160 B`；**不含**对象、Map、反向掩码、生命周期登记等。既有 [heapMatrix](../../../packages/benchmarks/test/src/cores/div/get_var/INDEX.md) 的 100 × 10 组 GC 后 Dart 堆差约 **40.2 KiB**，不是 160 B，也不是浏览器内存数据。
 
 ### 提交与派发
 
 1. **先传给子宿主。** [RenderDiv._commitResolved](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L907) 先提交新样式。表非同一对象且内容不等，才向最近可继承子宿主传播；之后才通知本地变量读者。即使本地没有读者，也可能需要更新子宿主，供后代或稍后首次读取。
 2. **有效值相同才能停。** [reresolveVarsFromInheritance](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L1010) 先更新父引用，无变量变体时合并后比较；有变体则回完整解析。[InheritedVars.merge](../../../packages/core_widgets/lib/src/cores/div/style/resolved/inherited_vars.dart#L16) 对空声明和已包含的等值声明借用原表；真正合并时可能复制基表，并通过 `ElMergeModel.mergeValue` 合并对象。不能把所有本地同名键当成完全覆盖，也不能因当前等值而丢掉将来可能生效的本地声明。
-3. **再按键筛人。** [notify](../../../packages/core_widgets/lib/src/cores/div/style/state/var_index.dart#L146) 比较该宿主的活跃键，最多扫一轮，遇到变化键覆盖全员可早停。单桶直接收集，多桶按位并集合并，命中快照与派发分离。无人读 k0、大家都读 k1…10 时是至多 10 次键比较，而不是 1,000 次；混合两套键时并集是 11。它仍然不是只读一个变化键，更没有免除上游合并。
-4. **决定何时通知。** [BuildDependencyPhase](../../../packages/core_widgets/lib/src/cores/div/style/state/build_dependency_phase.dart#L24) 只在 `persistentCallbacks` 期间检查来源和深度，必要时沿**物理 Element 祖先**验证后代关系。Portal 的逻辑继承路径不能代替该检查。全员命中、无挂起且都安全可整批清桶后标脏；否则逐人处理，已通过整批预检的前缀可能再检查一次。
-5. **延期只付给不安全的读者。** [派发与刷新](../../../packages/core_widgets/lib/src/cores/div/style/state/vars_dependents.dart#L102) 对每个源的同一批挂起请求只安排一次帧后回调，并请求一帧；不是每个键一个回调，也不是每个源多出一个显示帧。按 Element 保存首次旧值，补读只加缺失的基线，真正通知前才清本源足迹。多个来源仍可能分别派发，不能用最终 build 数替代标脏次数。
+3. **再按键筛人。** [notify](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/var_index.dart#L146) 比较该宿主的活跃键，最多扫一轮，遇到变化键覆盖全员可早停。单桶直接收集，多桶按位并集合并，命中快照与派发分离。无人读 k0、大家都读 k1…10 时是至多 10 次键比较，而不是 1,000 次；混合两套键时并集是 11。它仍然不是只读一个变化键，更没有免除上游合并。
+4. **决定何时通知。** [BuildDependencyPhase](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/build_dependency_phase.dart#L24) 只在 `persistentCallbacks` 期间检查来源和深度，必要时沿**物理 Element 祖先**验证后代关系。Portal 的逻辑继承路径不能代替该检查。全员命中、无挂起且都安全可整批清桶后标脏；否则逐人处理，已通过整批预检的前缀可能再检查一次。
+5. **延期只付给不安全的读者。** [派发与刷新](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/vars_dependents.dart#L102) 对每个源的同一批挂起请求只安排一次帧后回调，并请求一帧；不是每个键一个回调，也不是每个源多出一个显示帧。按 Element 保存首次旧值，补读只加缺失的基线，真正通知前才清本源足迹。多个来源仍可能分别派发，不能用最终 build 数替代标脏次数。
 
-**为什么不能只保留每帧首尾两张表？** 甲读 A，A → B 时需要延期；乙在 B 时首次读，再发生 B → A。刷新时，甲无需重建且要保留订阅，乙必须收到更新。只比较整批首尾会漏掉乙。立即路径已经发出的标脏也不能靠末值自动撤销。[派发回归测试](../../../packages/core_widgets/test/src/cores/div/style/state/vars_dispatch_test.dart) · [树上回归测试](../../../packages/core_widgets/test/src/cores/div/style/cascade/vars_index_test.dart)
+**为什么不能只保留每帧首尾两张表？** 甲读 A，A → B 时需要延期；乙在 B 时首次读，再发生 B → A。刷新时，甲无需重建且要保留订阅，乙必须收到更新。只比较整批首尾会漏掉乙。立即路径已经发出的标脏也不能靠末值自动撤销。[派发回归测试](../../../packages/core_widgets/test/src/cores/div/style/internal/state/vars_dispatch_test.dart) · [树上回归测试](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/vars_index_test.dart)
 
 如果 100 个读者分布在 100 个子宿主，通常走 100 份单读者逻辑，不共享那 10 个桶。总成本要把**访问宿主、合并和比较有效表、各宿主活跃键比较、命中者调度、最终重建**分开累加。仅看 build 为 0 无法确定瓶颈在哪。
 
@@ -134,7 +134,7 @@ Div 存的是已提供的 Dart 对象，没有 CSS 令牌替换语义。缺失�
 | P2 | 若活跃键扫描占主导，只在上游**已有完整变化信息**时传递候选键，经本层合并后再按类型比较有效值；未知则回退全量 | 不能先扫描整表生成差量再宣称只花变化键成本。处理新增、删除、缺失、`int` / `double`、变体切换和中途新增读者 |
 | P3 | 只有很多源同时延期且调度开销可观，才评估共享帧后队列 | 保留每源每读者的基线、顺序、离树校验与重入隔离；不强制延后安全的同帧更新，不拿少一次回调换一帧延迟 |
 
-验证放在 `packages/benchmarks`。先用[现有按键派发测试](../../../packages/core_widgets/test/src/cores/div/style/state/vars_dispatch_test.dart)对照逐次命中和标脏，再分开跑同步提交、实际测试帧、临时分配及 GC 后堆差。加入 1,000 / 5,000 人和 10 / 100 / 1,000 键组，区分挂载、稳定更新、换父和移除。除均值外看 P50 / P95 与最坏延迟帧；正确性不变且主要负载有可复现收益才考虑替换现有路径。
+验证放在 `packages/benchmarks`。先用[现有按键派发测试](../../../packages/core_widgets/test/src/cores/div/style/internal/state/vars_dispatch_test.dart)对照逐次命中和标脏，再分开跑同步提交、实际测试帧、临时分配及 GC 后堆差。加入 1,000 / 5,000 人和 10 / 100 / 1,000 键组，区分挂载、稳定更新、换父和移除。除均值外看 P50 / P95 与最坏延迟帧；正确性不变且主要负载有可复现收益才考虑替换现有路径。
 
 **暂不建议**改成一张全局 DOM 式读者表、把所有变化都积到帧尾、用单个“用过变量”标志替代按键索引，或直接移植 Blink 的树结构。浏览器最有价值的启示是：分别优化“更新了哪些继承环境”和“谁真的要重新执行”，而不是让这两件事共用一个粗粒度开关。
 

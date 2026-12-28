@@ -1,6 +1,6 @@
 # const Div() 首次挂载：从构建到存活堆
 
-> 这是旧版空盒的历史调查，不是 StyleEngin 重构后的 Profile 数据。当前路径见[解析入口](../../../../../../core_widgets/lib/src/cores/style/README.md)、[100 节点首挂基准](style_engin/README.md)和[堆对账](style_engin/HEAP.md)。
+> 这是旧版空盒的历史调查，不是 StyleEngin 重构后的 Profile 数据。当前路径见[解析入口](../../../../../../core_widgets/lib/src/cores/div/style/engin/README.md)、[100 节点首挂基准](style_engin/README.md)和[堆对账](style_engin/HEAP.md)。
 
 [基准入口](first_mount_test.dart) · [堆观察进程](observer.dart) · [进程摘要](samples.jsonl) · [按类直方图](classes.jsonl) · [虚拟列表复测方法](../get_var/VIRTUAL_MOUNT.md)
 
@@ -21,7 +21,7 @@
 |---|---|---|
 | 创建 | [Div.createElement / createRenderObject](../../../../../../core_widgets/lib/src/cores/div/div.dart) 各一次。构造 DivElement、RenderDiv，绑定宿主，读取最近 StyleDependencyScope 一次，记录样式父级。 | 没有独立 State、样式包装、变量订阅；无样式不订阅明暗、断点或物理像素。 |
 | 插入、attach | [RenderDiv.attach](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 经 super.attach，初始化部分 Flutter 语义状态；检查逻辑与物理父链、取父快照。无逻辑宿主也会向上查找物理继承者。 | 普通首挂初始变量表无变化，不会遍历子树传播变量。 |
-| 首次级联 | [_reresolve → CascadeTick.tick](../../../../../../core_widgets/lib/src/cores/div/style/cascade/tick.dart) → 旧 StyleResolver（现 [StyleEngin.evaluate](../../../../../../core_widgets/lib/src/cores/style/engin.dart)） → [ResolvedStyleBuilder](../../../../../../core_widgets/lib/src/cores/style/builder.dart)。每行 1 次 tick、1 次 build，4 组字段借用已有常量，仍生成新快照。空掩码仍经过位运算、空字段迭代和结果 record；提交还会检查透明度、继承、裁剪和损伤。 | 不分配三个字段缓冲、动画驱动、关键帧播放器；不扫描一份不存在的 Style。 |
+| 首次级联 | [_reresolve → CascadeTick.tick](../../../../../../core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) → 旧 StyleResolver（现 [StyleEngin.evaluate](../../../../../../core_widgets/lib/src/cores/div/style/engin/engin.dart)） → [ResolvedStyleBuilder](../../../../../../core_widgets/lib/src/cores/div/style/engin/builder.dart)。每行 1 次 tick、1 次 build，4 组字段借用已有常量，仍生成新快照。空掩码仍经过位运算、空字段迭代和结果 record；提交还会检查透明度、继承、裁剪和损伤。 | 不分配三个字段缓冲、动画驱动、关键帧播放器；不扫描一份不存在的 Style。 |
 | Element 收尾 | [DivElement.mount](../../../../../../core_widgets/lib/src/cores/div/element/element.dart) 在 super.mount 之后同步焦点、解析并同步 child。null → null 也经过内容分支。 | 无 GlobalKey、StyleDependencyScope、焦点状态、文本引擎、内容绑定。Widget 子节点不是此路径。 |
 | 首次布局 | [performLayout](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 1 次。[盒模型](../../../../../../core_widgets/lib/src/cores/div/render/box_insets.dart) 计算边距、两轴约束、参考尺寸、内容及最终尺寸。无界高度也会尝试向上查找参照。[溢出命中](../../../../../../core_widgets/lib/src/cores/div/render/hit_bounds.dart) 在 attach 和布局各标记一次。 | 无文本排版和真实子节点布局。 |
 | 首帧绘制 | paint 入口首次检查像素对齐、控制器及空绘制分类，空盒只需走内容分支。 | 无背景、阴影、滤镜资源或 PaintController。语义开关关闭不代表 Flutter 不会创建语义配置。 |
@@ -41,7 +41,7 @@
 | TransitionField | 53 / 53 | 不再按行生成 | 字段枚举初始化 |
 | DivState | 11 / 11 | 不再按行生成 | 枚举不是 11 个状态订阅 |
 
-[组掩码构建](../../../../../../core_widgets/lib/src/cores/style/field_spec.dart) 用 fold 逐字段 setBit；三组共 53 个字段。加上 [首挂合成位](../../../../../../core_widgets/lib/src/cores/div/style/cascade/tick.dart) 的两个 bit、一个 or、空掩码和常规五次计算，与 62 个观测值吻合。C 原型的 `coldBothA / coldBothB` 中 FieldMask 为 **1 / 1**，没有本轮 TransitionField、builder、_BoxLayout 增量；两个 ResolvedStyle 仍出现，但改为一次性初始与已提交默认快照，后续无需每行分配。**这是延迟初始化，不是永远消灭字段元数据。**
+[组掩码构建](../../../../../../core_widgets/lib/src/cores/div/style/engin/field_spec.dart) 用 fold 逐字段 setBit；三组共 53 个字段。加上 [首挂合成位](../../../../../../core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) 的两个 bit、一个 or、空掩码和常规五次计算，与 62 个观测值吻合。C 原型的 `coldBothA / coldBothB` 中 FieldMask 为 **1 / 1**，没有本轮 TransitionField、builder、_BoxLayout 增量；两个 ResolvedStyle 仍出现，但改为一次性初始与已提交默认快照，后续无需每行分配。**这是延迟初始化，不是永远消灭字段元数据。**
 
 N=1 首次调用还会引入大量 JIT 代码、类型和字段元数据；反序甚至出现官方控件净变化为负的情况，因此单次只解读可识别的具体类，绝不将该次进程总差当作一个节点的大小。
 
@@ -128,7 +128,7 @@ N=1 首次调用还会引入大量 JIT 代码、类型和字段元数据；反�
 
 ### P0a：先去掉空级联的临时工作
 
-1. 在 [tick](../../../../../../core_widgets/lib/src/cores/div/style/cascade/tick.dart) 清理已有动画后，若无需动画且 iterMask 已空，直接返回当前目标与空掩码，不再算五次位运算或创建空迭代器。**仍要提交变量变化**，字段掩码为空不代表变量不变。
+1. 在 [tick](../../../../../../core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) 清理已有动画后，若无需动画且 iterMask 已空，直接返回当前目标与空掩码，不再算五次位运算或创建空迭代器。**仍要提交变量变化**，字段掩码为空不代表变量不变。
 2. 无声明时先投影继承值。无父、无预提交/强制过渡/动画、无特殊内容时可复用独立的默认已提交快照；有父时只继承允许的字段，从 initial 开始普通盒。只在继承文字、继承盒、普通盒、变量四组都能借用时才复用完整快照，否则直接构造所需快照，无须分配 builder。
 3. **不能直接复用 ResolvedStyle.initial**。当前 tick 用它的身份表示初次提交，错误复用会让后续设置宽高或背景时仍走初挂过滤。应明确区分“尚未提交”与“已提交默认值”，或如原型用不与 const 合并的 static final 实例。保留文字五项重置（装饰线、文字背景、软换行、溢出、最大行数）、变量稳定化、Portal 和换父传播。
 4. 验收：根裸叶的 builder、独立 ResolvedStyle、FieldMask、空迭代增量降至 0。覆盖从空到宽高/背景/动画再回空、插入 Widget、预装子树、初挂前手工提交、GlobalKey 换父、二次 attach、主题和变量单独更新。届时同步修正 [cascade_work_test](../style/cascade/cascade_work_test.dart) 的固定 builder 次数，改为结构预算 + 结果断言。

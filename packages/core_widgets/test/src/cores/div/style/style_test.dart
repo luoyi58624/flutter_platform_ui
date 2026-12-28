@@ -5,8 +5,8 @@ import 'dart:ui' show Codec, ImageFilter;
 
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/style/bit_mask.dart';
-import 'package:core_widgets/src/cores/style/builder.dart';
+import 'package:core_widgets/src/cores/div/style/engin/bit_mask.dart';
+import 'package:core_widgets/src/cores/div/style/engin/builder.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;

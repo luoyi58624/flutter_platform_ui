@@ -1,9 +1,18 @@
 /// Div 的视图、交互与渲染接口。
 library;
 
-// 视图与环境
+// 视图、样式引擎与环境
 export 'div.dart' show Div;
-export 'style/index.dart' show StyleContext;
+export 'style/index.dart'
+    show
+        StyleEngin,
+        StyleContext,
+        InheritedVars,
+        ThemeModeProvider,
+        ThemeModeData,
+        BreakpointProvider,
+        BreakpointContextExt,
+        BreakpointData;
 
 // 事件（声明从 event.dart 导入）
 export 'stop_propagation.dart' show StopPropagation;

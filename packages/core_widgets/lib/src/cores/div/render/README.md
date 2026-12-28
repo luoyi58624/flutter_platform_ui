@@ -12,7 +12,7 @@
 | [div.dart](div.dart) | 两种构造器、当前帧提交、布局、绘制、命中、语义与生命周期。保留原声明构造器和手工子类。 |
 | [binding.dart](binding.dart) | `RenderDivStateAccess` 只给包内组件用。首挂绑定、批量更新、跨树父级、状态与变量读者、释放。 |
 | [input.dart](input.dart) | 根据声明和读者按需创建 EventEngin，处理坐标、悬停和按压反馈。 |
-| [timeline.dart](timeline.dart) | `_reresolve` 只在输入变化时向 [StyleEngin](../../style/engin.dart) 要目标，`_commitSample` 只提交动画采样。过渡的 auto 端点由真实布局提供。 |
+| [timeline.dart](timeline.dart) | `_reresolve` 只在输入变化时向 [StyleEngin](../style/engin/engin.dart) 要目标，`_commitSample` 只提交动画采样。过渡的 auto 端点由真实布局提供。 |
 | [test_access.dart](test_access.dart) | 仅内部测试可见的只读资源与目标检查，不从公共入口导出。 |
 | [../style/internal/content.dart](../style/internal/content.dart) | `DivContent` routes text and font glyphs to the [text engine](../text/README.md) and explicit vector icon payloads to [IconEngine](../icon/engine.dart). Switching modules releases the old element binding before replacing its render content. |
 | [box_insets.dart](box_insets.dart), [layout_reference.dart](layout_reference.dart) | `_BoxLayout` solves the box model. `_LayoutReferenceBox` tracks per-axis percentage references and their consumers. |
@@ -29,7 +29,7 @@
 4. **Commit.** `_reresolve` runs the [style cascade](../style/README.md) and stores the target. `_commitResolved` installs the current snapshot, synchronizes opacity and cursor updates, notifies inherited, text and variable readers, calls `DivContent.styleCommit` and updates clipper listening. Filter changes refresh compositing bits. `DamageRouter.route` handles field-based invalidation. A variables-only commit can have an empty field mask.
 5. **Detach.** Unlink cross-tree ancestry, suspend the engine with `detach()`, detach content, cancel transitions, clear pending auto measurements, reset keyframes and unlisten from the clipper. Reattach resolves again without replaying entry transitions. `dispose` releases retained resources and registrations.
 
-**Fixed snapshots.** [RenderDiv.resolved](../../style/README.md) starts directly at commit and accepts `applyStyle` for subsequent frames. It never registers an upstream style parent, automatic input, or a clock. Both modes use the same layout and painting.
+**Fixed snapshots.** [RenderDiv.resolved](../style/engin/README.md) starts directly at commit and accepts `applyStyle` for subsequent frames. It never registers an upstream style parent, automatic input, or a clock. Both modes use the same layout and painting.
 
 ## Geometry and layout
 

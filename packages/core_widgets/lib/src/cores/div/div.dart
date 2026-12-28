@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
 import 'package:flutter/widgets.dart' hide Semantics;
 
-import 'element/element.dart' show DivElement;
 import '../../events/event.dart' show Event;
+import '../../styles/style/style.dart' show Style, StyleVariants;
+import 'element/element.dart' show DivElement;
 import 'render/div.dart' show RenderDiv, RenderDivStateAccess;
 import 'semantics/semantics.dart' show Semantics;
 import 'style/context.dart' show StyleContext;
-import 'style/dependency_scope.dart' show StyleDependencyScope;
-import 'style/state/build_dependency_phase.dart' show BuildDependencyPhase;
-import '../style/theme_mode.dart' show ThemeModeProvider;
-import '../../styles/style/style.dart' show Style, StyleVariants;
+import 'style/internal/dependency_scope.dart' show StyleDependencyScope;
+import 'style/internal/state/build_dependency_phase.dart' show BuildDependencyPhase;
+import 'style/theme_mode.dart' show ThemeModeProvider;
 
 /// Div：盒模型 + 样式 + 事件节点。
 ///

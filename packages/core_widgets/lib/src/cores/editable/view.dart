@@ -16,7 +16,7 @@ import '../../styles/style/style.dart' show Style, Transition, TransitionField;
 import '../component/index.dart';
 import '../div/index.dart';
 import '../div/render/div.dart' show RenderDiv, RenderDivStateAccess;
-import '../div/style/dependency_scope.dart' show StyleDependencyScope;
+import '../div/style/internal/dependency_scope.dart' show StyleDependencyScope;
 import '../scroll/index.dart'
     show
         NoScrollbar,

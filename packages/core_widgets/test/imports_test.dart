@@ -199,9 +199,36 @@ void main() {
     return visited;
   }
 
+  test('样式索引直接列出引擎与公开配置，不转导内部实现', () {
+    final index = sources[coreLib.resolve('src/cores/div/style/index.dart')]!;
+    final exports = RegExp(r"^export '([^']+)'\s+show\s+([\w\s,]+);", multiLine: true).allMatches(index);
+    final names = <String>[];
+    for (final entry in exports) {
+      expect(entry[1], isNot(startsWith('internal/')));
+      names.addAll(entry[2]!.split(',').map((name) => name.trim()));
+    }
+    expect(exports.length, RegExp(r'^export\s', multiLine: true).allMatches(index).length);
+    expect(
+      names,
+      unorderedEquals(const [
+        'StyleEngin',
+        'StyleContext',
+        'InheritedVars',
+        'ThemeModeProvider',
+        'ThemeModeData',
+        'BreakpointProvider',
+        'BreakpointContextExt',
+        'BreakpointData',
+      ]),
+    );
+  });
+
   test('StyleEngin 与 EventEngin 的传递依赖不能借助探针、状态源或聚合导出绕回宿主', () {
-    const styleRoot = 'src/cores/style/';
+    const styleDir = 'src/cores/div/style/';
+    const styleRoot = '${styleDir}engin/';
     const eventRoot = 'src/cores/div/event/';
+    // engin 只从上层读取环境。Div 通过 internal 使用引擎，不能反过来。
+    const environment = {'${styleDir}breakpoint.dart', '${styleDir}theme_mode.dart'};
     final shared = {'flutter_widgets.dart', 'src/foundation/benchmark_probe.dart'};
     for (final root in [styleRoot, eventRoot]) {
       final graph = reachable('${root}engin.dart');
@@ -211,7 +238,7 @@ void main() {
       expect(paths, contains(engine ? 'src/styles/style/resolved.g.dart' : 'src/events/event.dart'));
       final unexpected = paths.where((path) {
         if (shared.contains(path) || path.startsWith(root)) return false;
-        if (engine) return !path.startsWith('src/styles/style/');
+        if (engine) return !environment.contains(path) && !path.startsWith('src/styles/style/');
         return !path.startsWith('src/events/') && path != 'src/foundation/focus/reason.dart';
       });
       expect(unexpected, isEmpty, reason: root);

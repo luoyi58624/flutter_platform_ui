@@ -1,10 +1,10 @@
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import '../../../../flutter_widgets.dart';
-import '../render/div.dart' show RenderDivStateAccess;
-import '../../style/theme_mode.dart' show ThemeModeProvider;
-import 'dependency_scope.dart' show StyleDependencyScope;
 import '../../../styles/style/style.dart' show DivState, Style;
+import '../render/div.dart' show RenderDivStateAccess;
+import 'internal/dependency_scope.dart' show StyleDependencyScope;
+import 'theme_mode.dart' show ThemeModeProvider;
 
 /// 只读样式视图，按读取的状态与变量订阅变化。
 ///
