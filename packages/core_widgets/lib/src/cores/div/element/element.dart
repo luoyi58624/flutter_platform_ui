@@ -27,7 +27,6 @@ import '../style/engin/engin.dart';
 import '../style/engin/field_spec.dart';
 import '../style/engin/inherited_vars.dart';
 import '../style/internal/animation/driver.dart';
-import '../style/internal/animation/field_animation.dart';
 import '../style/internal/animation/keyframe_runner.dart';
 import '../style/internal/cascade/tick.dart';
 import '../render/content.dart';
@@ -180,7 +179,6 @@ class DivElement extends RenderObjectElement {
         declaration != null && !StyleVariants.isPlain(declaration)) {
       _connectInput();
       _syncFocus();
-      if (declaration?.starting != null) _ensureTimeline().startEntrance();
     }
     if (config.child == null && config.semantics == null && config.runtimeType == Div) return;
     _updateContent(_syncChildListenable(config.child));

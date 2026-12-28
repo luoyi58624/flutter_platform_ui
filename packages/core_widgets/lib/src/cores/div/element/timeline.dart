@@ -12,20 +12,52 @@ final class _Timeline {
   ValueListenable<TickerModeData>? _tickerModeNotifier;
   ThemeModeData? _pendingThemeTransition;
   bool _pendingThemeClearScheduled = false;
-  FieldMask _pendingAuto = .empty;
 
   Style? get _style => _node._style;
   int get _stateBits => _node._stateBits;
 
-  /// 关键帧的首个取样发生在建盒之前。普通过渡不参与首挂。
+  /// 一次性准备首帧：关键帧优先，只有被有效过渡覆盖的 starting 字段才参与。
+  /// 先按字段规则归一化，再让驱动使用真实端点；不会先提交目标又回写起点。
   ResolvedStyle initial() {
-    final values = _syncKeyframes(target);
-    return values == null ? target : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: values).$1;
+    var values = _syncKeyframes(target);
+    Map<TransitionField, Transition>? transitions;
+    final starting = _style?.starting;
+    if (starting != null) {
+      for (final (field, value) in StyleSpec.of(starting).declarations) {
+        if (field.isDiscrete || (_keyframeRunner?.applies(field) ?? false)) continue;
+        final transition = CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
+        if (transition == null || (transition.duration == .zero && transition.delay == .zero)) continue;
+        (values ??= {})[field] = value;
+        (transitions ??= {})[field] = transition;
+      }
+    }
+    final frame = values == null
+        ? target
+        : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: values).$1;
+    if (transitions != null) {
+      for (final MapEntry(key: field, value: transition) in transitions.entries) {
+        final from = field.read(frame), to = field.read(target);
+        if (from == to) continue;
+        _ensureAnimDriver().startAnimation(
+          .new(
+            field: field,
+            from: from,
+            to: to,
+            duration: transition.duration,
+            curve: transition.curve,
+            delay: transition.delay,
+          ),
+        );
+      }
+    }
+    _releaseIfIdle();
+    return frame;
   }
 
   /// 先叠加关键帧，再由未被占用的字段参与过渡。
   void resolve(ResolvedStyle next, {required bool mounting, required FieldMask theme, required bool inherited}) {
     target = next;
+    final box = _node.renderObject;
     final previous = _node.currentStyle;
     final parameters = _pendingThemeTransition;
     final needsDriver =
@@ -42,6 +74,7 @@ final class _Timeline {
         ? CascadeTick.tick(
             newTarget: frame,
             oldCommitted: previous,
+            previousBox: box.hasSize ? box.boxSize : null,
             style: _style,
             state: _stateBits,
             driver: _animDriver,
@@ -52,7 +85,7 @@ final class _Timeline {
             keyframeAnimationMask: keyframes == null ? .empty : FieldSpecs.maskOf(keyframes.keys),
           )
         : null;
-    _scheduleMeasurement();
+    _scheduleMeasurement(box);
     _node._commit(
       sample?.newCommitted ?? frame,
       changes: sample?.changedMask,
@@ -60,6 +93,16 @@ final class _Timeline {
       instantTheme: parameters?.duration == Duration.zero,
       theme: theme,
     );
+    _releaseIfIdle();
+  }
+
+  /// 空轨道、未命中变体和撤掉动效的节点不保留目标副本或时钟。
+  /// 仍声明过渡时复用实际启动过的驱动；关键帧填充期即使停表也要保留采样。
+  void _releaseIfIdle() {
+    if (!identical(_node._timeline, this) || _keyframeRunner != null || _pendingThemeTransition != null) return;
+    if (_animDriver != null && (_hasActiveAnimations || StyleVariants.mayDeclareTransitionsOf(_style))) return;
+    _node._timeline = null;
+    dispose();
   }
 
   void _onAnimTick() {
@@ -92,6 +135,7 @@ final class _Timeline {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _pendingThemeClearScheduled = false;
       _pendingThemeTransition = null;
+      _releaseIfIdle();
     });
   }
 
@@ -118,11 +162,7 @@ final class _Timeline {
     final existing = _animDriver;
     if (existing != null) return existing;
     assert(++BenchmarkProbe.animDriverInstantiateCount > 0);
-    return _animDriver = StyleAnimationDriver(
-      onTick: _onAnimTick,
-      lengthSnapshotResolver: _resolveLengthSnapshot,
-      onActivity: _syncTickerSource,
-    );
+    return _animDriver = StyleAnimationDriver(onTick: _onAnimTick, onActivity: _syncTickerSource);
   }
 
   /// 读取时不创建驱动。
@@ -160,84 +200,32 @@ final class _Timeline {
     _commitSample(values);
   }
 
-  /// `Style.starting`（CSS `@starting-style` 等价）：首次挂载帧以
-  /// starting 声明值为起点、向 committed 基值启动 transition。
-  ///
-  /// 规则见 [Style.starting] 文档：仅 effective transitions 覆盖的非离散
-  /// 字段生效；保留节点重挂不重播。
-  void startEntrance() {
-    final starting = _style?.starting;
-    if (starting == null) return;
-    final startingValues = StyleSpec.of(starting).declarations;
-    if (startingValues.isEmpty) return;
-
-    final state = _stateBits;
-    Map<TransitionField, Object?>? pinValues;
-    for (final (field, startValue) in startingValues) {
-      if (field.isDiscrete || (_keyframeRunner?.applies(field) ?? false)) continue;
-      final transition = CascadeTick.firstCoveringTransition(style: _style, state: state, field: field);
-      if (transition == null || (transition.duration == Duration.zero && transition.delay == Duration.zero)) {
-        continue;
-      }
-      final targetValue = field.read(_node.currentStyle);
-      if (startValue == targetValue) continue;
-      final animation = FieldAnimation(
-        field: field,
-        from: startValue,
-        to: targetValue,
-        duration: transition.duration,
-        curve: transition.curve,
-        delay: transition.delay,
-      );
-      _ensureAnimDriver().startAnimation(animation);
-      (pinValues ??= <TransitionField, Object?>{})[field] = startValue;
-    }
-
-    _scheduleMeasurement();
-    if (pinValues != null) _commitSample(pinValues);
-  }
-
-  /// 离开 auto 时读取上次真实盒尺寸，进入 auto 必须等新内容参与布局。
-  double? _resolveLengthSnapshot(TransitionField field, bool fromAuto) {
-    final box = _node.renderObject;
-    if (!box.attached) return null;
-    if (fromAuto) {
-      if (!box.hasSize) return null;
-      return field == .width ? box.boxSize.width : box.boxSize.height;
-    }
-    _pendingAuto = .setBit(_pendingAuto, field.index);
-    return null;
-  }
-
-  /// 同一轮的两轴共用真实布局。期间换向或销毁时，旧结果不能写入新动画。
-  void _scheduleMeasurement() {
-    final fields = _pendingAuto;
-    if (fields.isEmpty) return;
-    final driver = _animDriver!;
-    final width = FieldMask.has(fields, TransitionField.width.index) ? driver.animationOf(.width) : null;
-    final height = FieldMask.has(fields, TransitionField.height.index) ? driver.animationOf(.height) : null;
-    final w = width != null && width.to == null && target.box.width == null;
-    final h = height != null && height.to == null && target.box.height == null;
+  /// 起点是 auto 就读当前布局，终点是 auto 才额外测量目标约束。两轴共用一次回报。
+  /// 只认仍然有效的动画实例与目标，防止换向、重挂或撤销后旧尺寸回写。
+  void _scheduleMeasurement(RenderDiv box) {
+    final driver = _animDriver;
+    if (driver == null) return;
+    final width = driver.animationOf(.width), height = driver.animationOf(.height);
+    final w = width != null && width.needsLengthSnapshot;
+    final h = height != null && height.needsLengthSnapshot;
     if (!w && !h) {
-      _pendingAuto = .empty;
-      _node.renderObject.cancelMeasurement();
+      box.cancelMeasurement();
       return;
     }
     final expected = target;
-    _node.renderObject.measureOnLayout(expected, (size) {
+    final measureTarget = (w && width.to == null) || (h && height.to == null);
+    box.measureOnLayout(measureTarget ? expected : null, (current, natural) {
       if (!_node._isActiveInTree || !identical(target, expected)) return;
-      _pendingAuto = .empty;
       if (w && identical(width, driver.animationOf(.width))) {
-        width.replaceNullLerpEndpoint(.pixels(size.width));
+        width.replaceNullLerpEndpoint(.pixels(width.from == null ? current.width : natural.width));
       }
       if (h && identical(height, driver.animationOf(.height))) {
-        height.replaceNullLerpEndpoint(.pixels(size.height));
+        height.replaceNullLerpEndpoint(.pixels(height.from == null ? current.height : natural.height));
       }
     });
   }
 
   void stop() {
-    _pendingAuto = .empty;
     _pendingThemeTransition = null;
     _animDriver?.cancelAll();
     _keyframeRunner?.reset();

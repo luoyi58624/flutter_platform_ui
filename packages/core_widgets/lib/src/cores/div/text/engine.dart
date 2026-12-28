@@ -10,9 +10,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
 
 import '../../../../flutter_widgets.dart' show IconData, Widget, WidgetSpan;
-import '../../selection/core/core.dart';
-import '../div.dart' show Div;
-import '../element/element.dart';
+import '../../selection/core/participant.dart';
 import '../render/content_sizes.dart';
 import '../render/div.dart' show RenderDiv, RenderDivBinding;
 import '../../../foundation/benchmark_probe.dart';
@@ -79,31 +77,20 @@ class TextContent {
   final InlineSpan span;
   final List<WidgetSpan> spans;
 
-  /// 混排内容共用相同的占位、基线和空值规则。
-  static List<InlineSpan> inlineChildren(Iterable items) => items.where((item) => item != null).map(_convert).toList();
+  /// 渲染层不构造组件。混排中的方向图标和组件由 Element 提供相应占位。
+  static List<InlineSpan> inlineChildren(Iterable items, {WidgetSpan Function(Object item)? widgetSpan}) => [
+    for (final item in items)
+      if (item != null) _convert(item, widgetSpan),
+  ];
 
-  /// 方向字形需要独立画布做 RTL 镜像。保留图标尺寸和颜色继承，隔离正文的字重与可变轴。
-  static const _directionalGlyphStyle = Style(
-    alignment: .center,
-    fontWeight: .normal,
-    fontVariationSettings: [],
-    textOptions: TextOptions(textScaler: TextScaler.noScaling),
-  );
-
-  static InlineSpan _convert(Object? item) => switch (item) {
+  static InlineSpan _convert(Object? item, [WidgetSpan Function(Object item)? widgetSpan]) => switch (item) {
     InlineSpan span => span,
     InlineSpanProvider provider => provider.toInlineSpan(),
-    IconData icon when icon.matchTextDirection => SelfScaledWidgetSpan.baseline(
-      Div(style: _directionalGlyphStyle, child: icon),
-    ),
+    IconData icon when icon.matchTextDirection =>
+      widgetSpan?.call(icon) ?? (throw FlutterError('方向图标需要 WidgetSpan，请交由 Div 挂载。')),
     IconData icon => FontIconSpan(icon),
-    // 内联文本按真实基线对齐，bottom 会把子行盒再叠加一次父行 descent。
-    Widget widget => WidgetSpan(
-      alignment: widget is Div ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
-      baseline: widget is Div ? TextBaseline.alphabetic : null,
-      child: widget,
-    ),
-    Iterable items => TextSpan(children: inlineChildren(items)),
+    Widget widget => widgetSpan?.call(widget) ?? WidgetSpan(child: widget),
+    Iterable items => TextSpan(children: inlineChildren(items, widgetSpan: widgetSpan)),
     RenderObject _ => throw FlutterError('不能将 RenderObject 用作文本混排载荷。'),
     _ => TextSpan(text: item?.toString() ?? ''),
   };
@@ -129,10 +116,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 只为自绘载荷创建文本内核，Widget 子树始终交给 Element。
   static TextEngine? create(RenderDiv host, Object? payload) {
     if (payload == null) return null;
-    if (payload is Widget) {
-      if (DivElement.from(host) == null) throw FlutterError('RenderDiv 无 Element，不能直接接收 Widget 内容。');
-      return null;
-    }
     assert(() {
       BenchmarkProbe.textLayerInstantiateCount++;
       return true;
@@ -177,7 +160,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   TextContent? _content;
   _TextBinding? _binding;
   Object? rawChild;
-  bool _elementManaged = false;
   TextEnvironment? _environment;
   bool _lastHitIncludedTextContent = false;
   RenderDiv? _host;
@@ -238,7 +220,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 绑定宿主；选区参与者在挂载到文档根下时才创建。
   void bindHost({required RenderDiv host}) {
     _host = host;
-    _elementManaged = DivElement.from(host) != null;
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
   }
 
@@ -265,7 +246,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   TextPaintInput _paintInput({ResolvedStyle? style, Offset? origin}) {
     final resolved = style ?? _host!.committedResolvedStyle;
     final options = resolved.textOptions;
-    final view = _elementManaged ? null : _attachedView();
+    final view = _environment == null ? _attachedView() : null;
     final factor = view?.platformDispatcher.textScaleFactor ?? 1;
     return (
       style: resolved,
@@ -311,7 +292,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     if (value is Iterable) value = value.where((item) => item != null).toList(growable: false);
     if (identical(rawChild, value)) return;
     contentEquivalent = contentEquivalent || _samePayload(rawChild, value);
-    if (!_elementManaged && (value is! String || content != null)) {
+    if (_host?.managesSlots != true && (value is! String || content != null)) {
       // 只解析一次：校验和显示使用同一批占位，发布模式同样不能静默丢掉 Widget。
       content ??= TextContent.parse(value);
       if (content.spans.isNotEmpty) {

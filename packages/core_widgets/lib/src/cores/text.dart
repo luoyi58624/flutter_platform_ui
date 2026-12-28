@@ -6,7 +6,7 @@ import '../styles/style/style.dart' show Style, StyleVariants, TextOptions;
 import 'div/element/element.dart' show DivElement;
 import '../events/event.dart' show Event;
 import 'div/index.dart' show Div, Semantics;
-import 'div/text/engine.dart' show TextContent;
+import 'div/div.dart' show DivContentAccess;
 import 'div/text/inline.dart' show InlineSpanProvider;
 
 /// 使用 [Div] 直接排版的文字。段落设置写在 [Style]，高级排版参数写在 [TextOptions]。
@@ -89,7 +89,7 @@ class _TextElement extends DivElement {
     final style = nested?.style;
     return TextSpan(
       text: items == null ? value?.toString() : null,
-      children: items == null ? null : TextContent.inlineChildren(items.map(_inline)),
+      children: items == null ? null : DivContentAccess.inlineChildren(items.map(_inline)),
       style: style == null ? null : Style.toTextStyle(style),
       locale: style?.textOptions?.locale,
       semanticsIdentifier: nested?.semanticsIdentifier,

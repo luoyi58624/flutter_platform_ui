@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 验证首帧时序：构造返回时已经解析完成，不依赖 attach 后补写。
 class _FirstFrame extends Div {
-  const _FirstFrame({required this.inspect, super.key, super.style, super.disabled, super.selected});
+  const _FirstFrame({required this.inspect, super.key, super.style, super.disabled, super.selected, super.child});
 
   final void Function(DivElement node, RenderDiv box) inspect;
 
@@ -65,6 +65,32 @@ void main() {
     expect(() => node.renderObject.applyStyle(.initial), throwsStateError);
     expect(() => node.renderObject.updateContent('illegal'), throwsStateError);
     expect(node.currentStyle, same(initial));
+  });
+
+  testWidgets('入场起点在构造盒子时已就位，后代继承第一帧而非终点', (tester) async {
+    late ResolvedStyle first;
+    await tester.pumpWidget(
+      Center(
+        child: _FirstFrame(
+          style: const .new(
+            color: green,
+            starting: .new(color: blue),
+            transition: [.field(.color, .new(milliseconds: 100), Curves.linear)],
+          ),
+          inspect: (_, box) => first = box.committedResolvedStyle,
+          child: const Div(),
+        ),
+      ),
+    );
+    final node = tester.element<DivElement>(find.byType(_FirstFrame));
+    final child = tester.element<DivElement>(find.byType(Div));
+    expect(first.textStyle.color, blue);
+    expect(node.currentStyle, same(first));
+    expect(child.currentStyle.textStyle.color, blue);
+    expect(node.targetStyle.textStyle.color, green);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 100));
+    expect(child.currentStyle.textStyle.color, green);
   });
 
   testWidgets('直接读节点不订阅，按键读取变量才重建；晚到退订安全', (tester) async {

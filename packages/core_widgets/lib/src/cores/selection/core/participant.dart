@@ -1,4 +1,16 @@
-part of 'core.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show immutable, internal;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show CharacterBoundary;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
+
+import '../../../styles/style/style.dart' show UserSelect;
+import '../../div/render/div.dart';
+import 'boundary.dart';
+
+/// 文档参与者的内容种类，供内部命中与诊断使用。
+enum SelectionContentKind { text, image }
 
 /// 为 selection 树下降提供与 paint/hitTest 一致的子节点访问序。
 @internal
@@ -643,7 +655,7 @@ final class BoundSelectionParticipant({
   double get selectionFallbackWidth => fallbackWidthOf?.call() ?? size.width;
 }
 
-/// 从 [Style.onSelection] 提取的选区颜色。
+/// 渲染选区需要的两种颜色。
 ///
 /// 只读取背景色和文字色，忽略布局等其他字段。
 class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
@@ -653,63 +665,3 @@ class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
   /// 两槽均未声明。
   bool get isEmpty => bgColor == null && color == null;
 }
-
-/// 按级联优先级合并已激活变体的 onSelection，范围变化只触发绘制。
-OnSelectionPaint extractOnSelectionPaint(Style? style, {int stateBits = 0}) {
-  final paint = StyleVariants.selectionOf(style, stateBits);
-  return paint == null ? .empty : .new(bgColor: paint.bgColor, color: paint.color);
-}
-
-/// [extractOnSelectionPaint] 的宿主侧 memo：输入 identity / 值不变时零重算。
-///
-/// 样式对象或状态位变化才重新提取；拖选重绘复用缓存。
-final class OnSelectionPaintMemo {
-  Style? _style;
-  int _stateBits = 0;
-  OnSelectionPaint? _result;
-
-  /// 此前读到的颜色，首次读取前为空。
-  OnSelectionPaint? get cached => _result;
-
-  /// 取（必要时重算并缓存）提取结果。
-  OnSelectionPaint resolve(Style? style, {int stateBits = 0}) {
-    final cached = _result;
-    if (cached != null && identical(style, _style) && stateBits == _stateBits) {
-      return cached;
-    }
-    final result = extractOnSelectionPaint(style, stateBits: stateBits);
-    _style = style;
-    _stateBits = stateBits;
-    _result = result;
-    return result;
-  }
-}
-
-enum SelectionHandleSide { start, end }
-
-enum SelectionDragKind { longPress, caret, handle }
-
-/// 交互与几何用值快照。换边只改变会话里的物理句柄映射。
-typedef SelectionDragInfo = ({SelectionDragKind kind, SelectionHandleSide? side, Offset globalPosition});
-typedef SelectionHandleEndpoint = ({
-  SelectionHandleSide side,
-  Offset globalPosition,
-  double lineHeight,
-  bool visible,
-  TextDirection textDirection,
-  Color? handleColor,
-});
-
-extension SelectionHandleGeometry on SelectionHandleEndpoint {
-  Offset get globalBottom => globalPosition.translate(0, lineHeight);
-}
-
-/// 双端离屏时停靠 dockViewport，编辑器可单独指定可见内容的工具条锚点。
-typedef SelectionEndpointsInfo = ({
-  SelectionHandleEndpoint start,
-  SelectionHandleEndpoint end,
-  bool isCollapsed,
-  Rect? dockViewport,
-  Rect? toolbarAnchor,
-  Rect? fieldBounds,
-});

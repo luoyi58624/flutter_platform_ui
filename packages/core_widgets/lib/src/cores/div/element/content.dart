@@ -95,7 +95,7 @@ extension _DivContent on DivElement {
 
     // 旧插槽先退出，再切换模块。保留同种文本的环境与内联元素。
     if (_child != null && (current == null || !DivContent.canUpdate(current, child))) _replaceChild(null);
-    box.commitContent(child);
+    box.commitContent(child is Iterable ? TextSpan(children: DivContentAccess.inlineChildren(child)) : child);
     final content = box.content!;
     if (content is TextEngine) {
       final old = _child?.widget as _TextEnvironment?;

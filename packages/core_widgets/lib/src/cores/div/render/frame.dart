@@ -61,9 +61,9 @@ extension RenderDivBinding on RenderDiv {
     if (changes != null) changes.value++;
   }
 
-  /// 以更新后的子树和约束测量一次目标尺寸，两轴共用同一次测量。
-  void measureOnLayout(ResolvedStyle style, void Function(Size) complete) {
-    _measurement = (style: style, complete: complete);
+  /// 用新子树测量两轴。只读取本轮实际尺寸时不需要额外布局。
+  void measureOnLayout(ResolvedStyle? target, void Function(Size current, Size target) complete) {
+    _measurement = (target: target, complete: complete);
     markNeedsLayout();
   }
 

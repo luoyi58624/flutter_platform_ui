@@ -8,6 +8,8 @@ import 'render/div.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
 import 'style/context.dart' show StyleContext;
 import 'style/internal/dependency_scope.dart' show StyleDependencyScope;
+import 'text/engine.dart' show TextContent;
+import 'text/inline.dart' show SelfScaledWidgetSpan;
 
 /// Div：盒模型 + 样式 + 事件节点。
 ///
@@ -100,4 +102,26 @@ class Div extends RenderObjectWidget {
 @internal
 extension DivContentAccess on Div {
   Object? resolveChild(Object? value) => resolveContent(value);
+
+  /// 只有组件层能创建行内子树。普通文字和图标直接使用文本引擎的片段。
+  static List<InlineSpan> inlineChildren(Iterable items) => TextContent.inlineChildren(items, widgetSpan: _widgetSpan);
+
+  /// 方向字形需要独立画布做 RTL 镜像；内联 Div 按真实基线对齐，避免重复计算 descent。
+  static WidgetSpan _widgetSpan(Object child) {
+    if (child is IconData) {
+      return SelfScaledWidgetSpan.baseline(Div(style: _directionalGlyphStyle, child: child));
+    }
+    return WidgetSpan(
+      alignment: child is Div ? .baseline : .bottom,
+      baseline: child is Div ? .alphabetic : null,
+      child: child as Widget,
+    );
+  }
+
+  static const _directionalGlyphStyle = Style(
+    alignment: .center,
+    fontWeight: .normal,
+    fontVariationSettings: [],
+    textOptions: .new(textScaler: TextScaler.noScaling),
+  );
 }

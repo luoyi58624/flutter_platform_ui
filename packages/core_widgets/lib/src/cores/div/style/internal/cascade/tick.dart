@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:flutter/animation.dart' show Curve;
 
 import '../../../../../styles/style/resolved.dart';
@@ -32,6 +34,7 @@ class CascadeTick {
     required int state,
     required StyleAnimationDriver? driver,
     StyleAnimationDriver Function()? createDriver,
+    Size? previousBox,
     Duration? forceTransitionDuration,
     Curve? forceTransitionCurve,
     FieldMask inheritedThemeAnimationMask = FieldMask.empty,
@@ -93,12 +96,15 @@ class CascadeTick {
           delay: hasForce ? Duration.zero : transition!.delay,
           isThemeMode: hasForce,
         );
+        // 离开 auto 时冻结上次真实布局值，不让新内容改变起点。首挂还没有布局时等本帧回报。
+        final freeze = currentVal == null && previousBox != null && animation.needsLengthSnapshot;
+        if (freeze) {
+          animation.replaceNullLerpEndpoint(.pixels(field == .width ? previousBox.width : previousBox.height));
+        }
         active.startAnimation(animation);
-        final pinsAutoLengthSnapshot =
-            currentVal == null && (field == TransitionField.width || field == TransitionField.height);
         field.write(
           builder ??= ResolvedStyleBuilder.fromExisting(newTarget),
-          pinsAutoLengthSnapshot ? animation.currentValue() : currentVal,
+          freeze ? animation.currentValue() : currentVal,
         );
       } else {
         // 立即写新值

@@ -11,6 +11,9 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
   bool get managesSlots => true;
 
   @override
+  OnSelectionPaint get selectionPaint => _element?.resolveSelectionPaint() ?? super.selectionPaint;
+
+  @override
   bool get disabled => _element?.disabled ?? false;
 
   @override

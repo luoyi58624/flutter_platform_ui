@@ -1,21 +1,12 @@
 import '../../../../../../flutter_widgets.dart' show TickerModeData;
-import '../../../../../styles/style/dimension.dart';
 import '../../../../../styles/style/style.dart';
 import 'field_animation.dart';
 import 'frame_clock.dart';
 
-/// auto 长度端点的真实布局快照；返回 null 时等待宿主在 layout 后补齐。
-typedef LengthSnapshotResolver = double? Function(TransitionField field, bool fromAuto);
-
 /// 单个节点的字段过渡，仅保存正在运行的动画。
 class StyleAnimationDriver {
   /// 创建驱动器，动画实际开始后才创建帧时钟。
-  StyleAnimationDriver({
-    required this.onTick,
-    this.onActivity,
-    this.lengthSnapshotResolver,
-    this._tickerMode = TickerModeData.fallback,
-  });
+  StyleAnimationDriver({required this.onTick, this.onActivity, this._tickerMode = TickerModeData.fallback});
 
   /// 字段推进后通知宿主提交当前采样。
   final void Function() onTick;
@@ -24,8 +15,6 @@ class StyleAnimationDriver {
   final void Function()? onActivity;
   bool get ticking => _clock?.active ?? false;
 
-  /// 仅 width/height 的 auto 端点使用真实 used-size 快照，min/max 保持离散切换。
-  final LengthSnapshotResolver? lengthSnapshotResolver;
   final _activeAnimations = <TransitionField, FieldAnimation>{};
   List<TransitionField>? _fieldsSnapshot;
   AnimationClock? _clock;
@@ -55,12 +44,6 @@ class StyleAnimationDriver {
   void startAnimation(FieldAnimation animation) {
     assert(!_disposed, 'startAnimation after dispose');
     final field = animation.field;
-    if ((field == TransitionField.width || field == TransitionField.height) &&
-        ((animation.from == null) != (animation.to == null))) {
-      final pixels = lengthSnapshotResolver?.call(field, animation.from == null);
-      if (pixels != null) animation.replaceNullLerpEndpoint(Dimension.pixels(pixels));
-    }
-    assert(!_disposed, 'startAnimation after dispose');
     if (!_activeAnimations.containsKey(field)) _fieldsSnapshot = null;
     _activeAnimations[field] = animation;
     (_clock ??= AnimationClock(_tick, onActivity: onActivity, tickerMode: _tickerMode)).start();

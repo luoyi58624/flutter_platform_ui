@@ -48,6 +48,10 @@ class FieldAnimation {
   /// auto 长度的一次真实 used-size，等价 CSS calc-size 的 null↔px 连续过渡。
   Dimension? _autoLengthSnapshot;
 
+  /// 自动长度只在布局中取样一次。非尺寸字段的空值不参与此逻辑。
+  bool get needsLengthSnapshot =>
+      (field == .width || field == .height) && _autoLengthSnapshot == null && ((from == null) != (to == null));
+
   /// 只把声明为 null（auto）的 lerp 端点替换为一次性布局快照。
   ///
   /// 真实 layout 可延后补入；显式端点与原始声明不变，完成态仍返回原始 [to]。

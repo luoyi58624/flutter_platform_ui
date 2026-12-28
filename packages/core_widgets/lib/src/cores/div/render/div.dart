@@ -8,7 +8,8 @@ import '../../../foundation/benchmark_probe.dart';
 import '../../../styles/style/dimension.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';
-import '../../selection/core/core.dart' show reattachSelectionParticipantsInSubtree, selectionParticipantOf;
+import '../../selection/core/participant.dart'
+    show OnSelectionPaint, reattachSelectionParticipantsInSubtree, selectionParticipantOf;
 import '../semantics/frame.dart';
 import '../semantics/render_semantics.dart';
 import '../semantics/semantics.dart';
@@ -60,12 +61,17 @@ class RenderDiv extends RenderBox
   CustomClipper<Path>? _listenedClipper;
   ValueNotifier<int>? _geometryChanges;
 
-  /// 下一次真实布局时测量另一份快照。只在确实需要自然尺寸的节点登记。
-  ({ResolvedStyle style, void Function(Size) complete})? _measurement;
+  /// 下一次布局完成后回报盒尺寸。需要测量另一份约束时才附带目标快照。
+  ({ResolvedStyle? target, void Function(Size current, Size target) complete})? _measurement;
 
   /// 由内容宿主管理插槽、内容与帧写入的盒子，不受手工单子树规则限制。
-  @protected
+  @internal
   bool get managesSlots => false;
+
+  /// 手工盒子只画快照给出的两种选区颜色；组件的逻辑继承由所属节点提供。
+  @internal
+  OnSelectionPaint get selectionPaint =>
+      .new(bgColor: _committedResolved.selectionBackgroundColor, color: _committedResolved.selectionColor);
 
   /// 本帧的渲染输入。物理尺寸请在布局完成后读取 [boxSize]。
   ResolvedStyle get committedResolvedStyle {
@@ -449,7 +455,7 @@ class RenderDiv extends RenderBox
 
   @override
   void performLayout() {
-    _debugLayoutCount++;
+    assert(++_debugLayoutCount > 0);
     assert(++BenchmarkProbe.performLayoutCount > 0);
     markHitBoundsDirty();
     if (firstChild == null &&
@@ -462,10 +468,11 @@ class RenderDiv extends RenderBox
     _syncConsumedPadding();
     final metrics = _prepareLayout(_committedResolved, constraints);
     final measurement = _measurement;
+    Size? natural;
     if (measurement != null) {
       _measurement = null;
-      final natural = _layoutBoxSizeForResolved(measurement.style, metrics);
-      if (!_disposed && attached) measurement.complete(natural);
+      final target = measurement.target;
+      if (target != null) natural = _layoutBoxSizeForResolved(target, metrics);
     }
     final oldOrigin = _boxOrigin;
     _boxOrigin = metrics.margin.topLeft;
@@ -489,6 +496,7 @@ class RenderDiv extends RenderBox
     }
     size = constraints.constrain(metrics.addMargin(_boxSize));
     _content?.finishLayout(Size(contentWidth, contentHeight));
+    if (measurement != null && !_disposed && attached) measurement.complete(boxSize, natural ?? boxSize);
     final frame = firstChild;
     if (frame is RenderDivSemanticsFrame) {
       final data = frame.parentData! as BoxParentData;

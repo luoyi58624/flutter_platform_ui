@@ -79,6 +79,8 @@ extension DivInheritance on DivElement {
     final timeline = _timeline;
     if (timeline != null) {
       timeline.target = identical(timeline.target, current) ? next : timeline.target.copyWith(vars: nextVars);
+      // 换了目标快照，尚未完成的 auto 测量也要由新一代接收。已启动的时钟不重置。
+      timeline._scheduleMeasurement(renderObject);
     }
     _commit(next, changes: .empty, inherited: true);
   }

@@ -244,6 +244,34 @@ void main() {
     }
   });
 
+  test('RenderDiv 的完整依赖图不经文本、选区或聚合入口绕回声明与交互', () {
+    final paths = reachable('src/cores/div/render/div.dart')
+        .map((uri) => uri.path.substring(coreLib.path.length))
+        .toSet();
+    expect(paths, containsAll(['src/cores/div/text/engine.dart', 'src/styles/style/resolved.dart']));
+    final outside = paths.where((path) {
+      if (path == 'flutter_widgets.dart' || path == 'src/foundation/benchmark_probe.dart') return false;
+      if (path.startsWith('src/styles/style/')) return false;
+      if (path.startsWith('src/cores/div/')) {
+        final relative = path.substring('src/cores/div/'.length);
+        return !relative.startsWith('render/') &&
+            !relative.startsWith('text/') &&
+            !relative.startsWith('icon/') &&
+            !relative.startsWith('semantics/') &&
+            !const {
+              'style/breakpoint.dart',
+              'style/theme_mode.dart',
+              'style/engin/bit_mask.dart',
+              'style/engin/field_spec.dart',
+              'style/engin/builder.dart',
+              'style/engin/inherited_vars.dart',
+            }.contains(relative);
+      }
+      return path != 'src/cores/selection/core/participant.dart' && path != 'src/cores/selection/core/boundary.dart';
+    });
+    expect(outside, isEmpty);
+  });
+
   test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
     final iconWidget = coreLib.resolve('src/cores/icon/icon.dart');
     final visited = reachable('cores.dart');

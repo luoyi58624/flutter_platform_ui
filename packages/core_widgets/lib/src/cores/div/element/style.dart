@@ -13,9 +13,12 @@ extension DivElementBinding on DivElement {
     final parent = StyleDependencyScope.maybeHostOf(this, inherit: true);
     if (parent != null) _linkParent(parent);
     final target = _evaluate();
-    final frame = !plain && StyleVariants.mayDeclareAnimationsOf(style) ? _ensureTimeline(target).initial() : target;
+    final frame = !plain && (style.starting != null || StyleVariants.mayDeclareAnimationsOf(style))
+        ? _ensureTimeline(target).initial()
+        : target;
     assert(BenchmarkProbe.trace(this, 'commit', FieldMask.empty));
     final box = _DivBox(this, frame, widget.semantics);
+    _timeline?._scheduleMeasurement(box);
     if (style?.options?.physicalPixels == true) {
       box.syncDecorationPixelRatio(MediaQuery.maybeDevicePixelRatioOf(this));
     }
@@ -62,7 +65,6 @@ extension DivElementBinding on DivElement {
     final outer = _pendingInputs == null;
     _pendingInputs ??= 0;
     try {
-      if (themeSwitch != null) _ensureTimeline().markTheme(themeSwitch);
       final old = _stateBits;
       _set(.selected, selected);
       _stateBits = (_stateBits & ~StyleVariants.environmentMask) | environmentStates;
@@ -74,6 +76,9 @@ extension DivElementBinding on DivElement {
       if (_disposed || revision != _revision) return;
       renderObject.semantics = semantics;
       _updateEvent(event);
+      if (themeSwitch != null && !_disposed && revision == _revision && _pendingInputs == DivElement._resolveInput) {
+        _ensureTimeline().markTheme(themeSwitch);
+      }
     } finally {
       if (outer) _flushInputs();
     }

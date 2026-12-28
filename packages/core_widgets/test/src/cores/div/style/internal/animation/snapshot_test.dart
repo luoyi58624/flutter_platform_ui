@@ -99,6 +99,33 @@ void main() {
     expect(box.boxSize, const Size(100, 30));
   });
 
+  testWidgets('auto 布局前收到纯变量传播，保留两轴待测终点，撤掉动效后归还时间线', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        const .new(vars: {#tag: 1}),
+        child: const Div(
+          style: .new(width: 100, height: 30, transition: motion),
+          child: SizedBox(width: 320, height: 90),
+        ),
+      ),
+    );
+    final nodes = tester.elementList<DivElement>(find.byType(Div));
+    final child = nodes.last;
+    child.replaceStyleForTest(const .new(width: 'auto', height: 'auto', transition: motion));
+    expect(child.renderObject.measuringForTest, isTrue);
+    nodes.first.replaceStyleForTest(const .new(vars: {#tag: 2}));
+    expect(child.targetStyle.vars[#tag], 2);
+    expect(child.currentStyle.vars[#tag], 2);
+    await tester.pump();
+    await tester.pump(half);
+    expect(child.renderObject.boxSize, const Size(210, 60));
+    expect(child.renderObject.measuringForTest, isFalse);
+    child.replaceStyleForTest(const .new(width: 175, height: 60));
+    expect(child.resourcesForTest.ticking, isFalse);
+    expect(child.resourcesForTest.timeline, isFalse);
+    expect(child.currentStyle, same(child.targetStyle));
+  });
+
   testWidgets('入场也可以从显式尺寸过渡到 auto，重挂不重播', (tester) async {
     final key = GlobalKey();
     final view = Div(
@@ -123,6 +150,35 @@ void main() {
     expect(rendered(tester), same(box));
     expect(box.size.width, 240);
     expect(element.resourcesForTest.ticking, isFalse);
+  });
+
+  testWidgets('入场两轴反向：宽从 auto 起步，高向 auto 收尾，首次只提交起点', (tester) async {
+    final stages = <String>[];
+    BenchmarkProbe.reset();
+    BenchmarkProbe.onCascade = (node, stage, _) => stages.add(stage);
+    await tester.pumpWidget(
+      wrap(
+        const .new(
+          width: 120,
+          height: 'auto',
+          starting: .new(width: 'auto', height: 20),
+          transition: motion,
+        ),
+        child: const SizedBox(width: 300, height: 80),
+      ),
+    );
+    final box = rendered(tester);
+    final node = DivElement.from(box)!;
+    expect(stages, ['resolve', 'commit']);
+    expect(node.currentStyle.box.width, isNull);
+    expect(node.targetStyle.box.height, isNull);
+    expect(box.boxSize, const Size(300, 20));
+    await tester.pump();
+    await tester.pump(half);
+    expect(box.boxSize, const Size(210, 50));
+    await tester.pump(half);
+    expect(box.boxSize, const Size(120, 80));
+    expect(node.currentStyle, node.targetStyle);
   });
 
   testWidgets('dry/intrinsic 不消费测量；改向和摘树不让前一代 auto 回写', (tester) async {

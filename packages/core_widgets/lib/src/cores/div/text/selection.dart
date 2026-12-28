@@ -29,7 +29,7 @@ final class _TextSelectionAdapter extends SelectionContent {
       lastHitCursorOf: () => _showsSelectableTextCursor && _engine._lastHitIncludedTextContent,
       textDirectionOf: () => _engine._direction(host.committedResolvedStyle),
       fallbackWidthOf: () => host.boxSize.width,
-      selectionPaintOf: _resolveSelectionPaint,
+      selectionPaintOf: () => host.selectionPaint,
     );
   }
 
@@ -348,15 +348,6 @@ final class _TextSelectionAdapter extends SelectionContent {
       (_participant?.hasEnabledSelectionRoot ?? false) &&
       _engine._host!.committedResolvedStyle.userSelect != UserSelect.none &&
       selectionTextLength > 0;
-
-  OnSelectionPaint _resolveSelectionPaint() {
-    final box = _engine._host;
-    if (box == null) return .empty;
-    final element = DivElement.from(box);
-    if (element != null) return element.resolveSelectionPaint();
-    final style = box.committedResolvedStyle;
-    return .new(bgColor: style.selectionBackgroundColor, color: style.selectionColor);
-  }
 
   /// 测试读取选中文字前景色覆盖后的文本树。
   InlineSpan? selectedTextOverlaySpanForTest() {
