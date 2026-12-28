@@ -1,6 +1,5 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PopupBubble, Tooltip;
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
@@ -26,7 +25,8 @@ void main() {
       host(M2Slider<double>(modelValue: model, valueLabelFormat: (value, _) => '${value.toInt()}%')),
     );
     final card = tester.getRect(find.byType(M2Card));
-    final drag = await tester.startGesture(tester.getCenter(first), kind: PointerDeviceKind.mouse);
+    final drag = await tester.startGesture(tester.getCenter(first), kind: .mouse);
+    addTearDown(drag.removePointer);
     await drag.moveBy(Offset(25, 0));
     await drag.moveBy(Offset(50, 0));
     await tester.pumpAndSettle();
@@ -43,6 +43,18 @@ void main() {
     }
     final label = tester.widget<Tooltip>(find.byType(Tooltip));
     expect(label.message, '${model.value.toInt()}%');
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(bubble, findsOneWidget, reason: '解锁后鼠标仍在端点上，自动提示由悬停接续');
+    await drag.moveTo(card.bottomRight + const Offset(30, 30));
+    await tester.pumpAndSettle();
+    expect(bubble, findsNothing);
+
+    await drag.down(tester.getCenter(first));
+    await drag.moveBy(const .new(-30, 0));
+    await drag.moveBy(const .new(-20, 90));
+    await tester.pumpAndSettle();
+    expect(bubble, findsOneWidget, reason: '拖出卡片时按压仍有效');
     await drag.up();
     await tester.pumpAndSettle();
     expect(bubble, findsNothing);

@@ -239,13 +239,13 @@ class M2Switch extends HookWidget {
     );
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 250);
-    final halo = disabled || loading || thumbFill.style.boxShadow != null
-        ? 0.0
-        : focus
-        ? .16
-        : theme.hasHover
-        ? .08
-        : 0.0;
+    // 只让光晕所在的动画层订阅悬停。鼠标起拖上锁时退出悬停，不重建轨道和滑块。
+    double halo(BuildContext context) {
+      if (disabled || loading || thumbFill.style.boxShadow != null) return 0;
+      if (focus) return .16;
+      return Div.of(context).hasHover ? .08 : 0;
+    }
+
     final rail = Div(selected: selected, disabled: disabled, style: trackFill.style);
     final face = Div(
       selected: selected,
@@ -270,9 +270,9 @@ class M2Switch extends HookWidget {
           duration: position == null ? duration : .zero,
           curve: Curves.easeInOutSine,
           tween: Tween(end: position ?? (selected ? 1.0 : 0.0)),
-          builder: (_, progress, _) {
+          builder: (context, progress, _) {
             // 拖动取代悬停，不叠两层光晕，同一位置正拖和回拖的颜色一致。
-            final opacity = position == null ? halo : .16;
+            final opacity = position == null ? halo(context) : .16;
             final feedback = opacity == 0
                 ? const BoxDecoration()
                 : BoxDecoration(
