@@ -162,6 +162,9 @@ final class OverflowHitProxyRegistry {
     for (var i = _snapshots.length - 1; i >= 0; i--) {
       final snapshot = _snapshots[i];
       if (!identical(snapshot.directChild, directChild) || !snapshot.bounds.contains(position)) continue;
+      // 透传鼠标区域可能先把子树写入路径，再返回 false 让下层继续命中。
+      // 已经投递的节点不能按溢出分支再走一次，否则拖放识别器会收到两次同一指针。
+      if (result.path.any((entry) => identical(entry.target, snapshot.candidate))) continue;
       final candidateTransform = transforms.resolve(snapshot.route, snapshot.candidate);
       if (candidateTransform == null || !snapshot.allowsHit(position, transforms)) continue;
       final hit = result.addWithPaintTransform(

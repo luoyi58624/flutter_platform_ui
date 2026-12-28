@@ -1,6 +1,4 @@
-import 'package:core_widgets/base_widgets.dart'
-    as base
-    show ContextMenu, MenuBar, MenuBarItemState, MenuBarState, PopupMenu;
+import 'package:core_widgets/base_widgets.dart' as base show MenuBar, MenuBarItemState, MenuBarState, PopupMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -8,7 +6,7 @@ import 'package:core_widgets/foundation.dart' show FocusUtil, Shortcut;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' show IconTheme, IconThemeData;
+import 'package:flutter/widgets.dart' show IconTheme;
 
 import '../components.dart';
 
@@ -46,6 +44,39 @@ class const WinMenu({
     return title is String ? _suffix.firstMatch(title.trimRight())?.group(1) : null;
   }
 
+  /// 沿用原段落排版，只给命中的一个字符加线。不重测标题，不改变语义或快捷键匹配。
+  /// 有全局换字器时保留完整的原始字符串，避免分段导致翻译失效。
+  static Object? _cue(MenuItem item, {bool heading = false, String? Function(MenuItem)? custom}) {
+    final title = item.title;
+    if (title is! String || title.isEmpty || TextResolver.instance != null) return title;
+    final suffix = _suffix.firstMatch(title.trimRight());
+    int index;
+    if (custom != null) {
+      final key = custom(item);
+      if (key == null || !_WinMenuBarState._letter.hasMatch(key)) return title;
+      index = suffix != null && suffix.group(1)!.toUpperCase() == key.toUpperCase()
+          ? suffix.start + 1
+          : title.indexOf(RegExp(key, caseSensitive: false));
+      if (index < 0) return title;
+    } else if (suffix != null) {
+      index = suffix.start + 1;
+    } else {
+      if (!heading) return title;
+      index = title.length - title.trimLeft().length;
+      if (index == title.length || !_WinMenuBarState._letter.hasMatch(title[index])) return title;
+    }
+    return TextSpan(
+      text: title.substring(0, index),
+      children: [
+        TextSpan(
+          text: title[index],
+          style: const .new(decoration: .underline),
+        ),
+        if (index + 1 < title.length) TextSpan(text: title.substring(index + 1)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final skin = _MenuSkin(context, viewportPadding: viewportPadding);
@@ -54,6 +85,7 @@ class const WinMenu({
       style: skin.panel.merge(style),
       itemBuilder: skin.decorateRow,
       itemStyleBuilder: skin.branchStyle,
+      itemTitleBuilder: _MenuCues.visible(context) ? _cue : null,
       desktop: !skin.inline,
       backIcon: _MenuSkin.backIcon,
       autofocus: autofocus,

@@ -2,8 +2,10 @@
 
 以同一套公开控件切换 Windows 10 平面风格和 Windows 7 Aero 风格。**这是外观预设，不是系统检测，也不意味着 Flutter 支持在 Windows 7 上运行。**
 
+想直接上手：运行[桌面示例](example/README.md)，双击 **Windows 控件**，按 Ctrl+F 搜索中文标题或 `Win*` 类型名。目录中的示例各自开窗，能并排对照经典、设置和 Aero 样式。
+
 ```dart
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
 Widget windowContent(bool useAero, Widget child) => ComponentProvider(
@@ -20,12 +22,16 @@ Widget windowContent(bool useAero, Widget child) => ComponentProvider(
 | `WinMenu` | 内嵌命令面板。支持选中、禁用、分组、分隔线、图标列、快捷键与多级子菜单。 |
 | `WinPopupMenu` | 从按钮旁展开。用 `items` 声明静态菜单，或用 `getItems` 在打开时读取最新选择，空列表不弹出。 |
 | `WinContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
-| 常规控件 | WinButton、WinInput、WinInput.textarea、WinCheckbox、WinRadio、WinSwitch、WinListItem。 |
+| 按钮与选择 | `WinButton`、`WinSplitButton`、`WinToggleSplitButton`、`WinRepeatButton`、`WinCheckbox`、`WinRadioButtons`、`WinSwitch`、`WinSelectorBar`。 |
+| 输入与编辑 | `WinInput`、`WinPasswordBox`、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
+| 列表与导航 | `WinListBox`、`WinGridView` 和 `WinDragListBox` 支持按需读取；`WinNavigationView`、`WinFlipView`、`WinPagerControl` 管理导航和翻页。 |
+| 数值、日期和颜色 | `WinRangeSlider`、`WinRatingControl`、`WinProgressBar`、`WinRangeCalendar`、`WinDatePicker`、`WinTimePicker`、`WinColorSpectrum`。 |
 | 命令 | `WinCommandButton` 提供平面工具栏按钮。无回调即禁用；纯图标可提供 `tooltip` 和读屏标签。`WinTooltip` 可单独用于其他目标。 |
 | 工作区 | `WinWindowHost`、`WinWindowManager` 管理应用内窗口。`WinWindowThumbnail` 从现有图层生成预览，避免二次构建客户区。 |
 | 桌面外壳 | `WinTaskbar`、`WinTaskButton`、`WinFlyoutSurface`、`WinQuickAction` 与 `WinTileGrid`。 |
 | 文件与数据 | `WinTree`、`WinDetailsView`、`WinDetailsHeader`、`WinBreadcrumb`、`WinSplitView`、`WinSelectionItem`、`WinHistoryChart`。 |
 | 窗口命令 | `WinDialog` 和 `WinPropertySheet` 提供确认、输入和多页属性窗口；`WinTabs` 与 `WinDocumentTabs` 区分属性页和文档页。 |
+| 常用对话框 | `WinMessageBox`、`WinTaskDialog`、`WinWizard`、`WinFindReplaceDialog`、`WinFontDialog`、`WinFileDialog`、`WinPageSetupDialog`、`WinPrintDialog`。 |
 
 完整用法见[桌面示例](example/README.md)。示例内的虚拟磁盘、应用注册表、模拟进程和设备状态不属于库的公开 API。
 
@@ -37,7 +43,7 @@ Widget windowContent(bool useAero, Widget child) => ComponentProvider(
 WinWindow openNotes(WinWindowManager manager) => manager.open(
   id: 'notes',
   title: '记事本',
-  size: const Size(720, 480),
+  size: const .new(720, 480),
   child: const WinInput.textarea(placeholder: '键入笔记'),
 );
 ```
@@ -47,14 +53,38 @@ WinWindow openNotes(WinWindowManager manager) => manager.open(
 ```dart
 Widget fileRow(String name, VoidCallback remove) => WinContextMenu(
   items: [
-    MenuItem(title: '删除', onPressed: remove),
-    const MenuItem.divider(),
-    const MenuItem(title: '共享', disabled: true),
+    .new(title: '删除', onPressed: remove),
+    const .divider(),
+    const .new(title: '共享', disabled: true),
   ],
   child: WinListItem(title: name, onTap: (_) {}),
 );
 ```
 
 菜单的 `Shortcut` 在菜单持焦时生效，不会在整个窗口抢走输入框的复制、撤销等命令。Web 需要自定义右键菜单时，由宿主明确关闭浏览器菜单；本库不修改全局设置。
+
+### 按需读取列表
+
+在有界区域内使用 `WinListBox`。示例中的选区由调用方保存；保留数据源实例，改变排序或过滤时再替换。不要在 `itemAt` 中发起 I/O。
+
+```dart
+final reports = WinListSource<int>(
+  itemCount: 10000,
+  itemAt: (i) => .new(value: i, label: '报告 ${i + 1}'),
+  indexOfValue: (value) => value >= 0 && value < 10000 ? value : null,
+);
+
+Widget reportList(Set<int> selected, ValueChanged<Set<int>> update) => SizedBox(
+  height: 220,
+  child: WinListBox<int>(
+    options: reports,
+    selected: selected,
+    mode: .extended,
+    onChanged: update,
+  ),
+);
+```
+
+虚拟化只减少可见范围以外的创建工作，不会把全选变成常数时间。要做大列表的按键定位，可另外提供 `findPrefix`，避免逐项读取。参见[列表选择](example/lib/src/controls/choices.dart)和[拖动排序](example/lib/src/controls/ordering.dart)。
 
 [运行示例与验收说明](example/README.md) · [菜单回归](test/menus/menu_test.dart) · [控件回归](test/controls/controls_test.dart)

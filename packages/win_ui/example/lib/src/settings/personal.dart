@@ -6,8 +6,8 @@ extension _PersonalSettings on _Page {
   Widget _preview({bool locked = false, bool showMenu = false}) => block(
     SizedBox(
       width: 420,
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
+      child: Div(
+        style: .new(aspectRatio: 16 / 9, width: '100%'),
         child: _AppearancePreview(prefs: prefs, locked: locked, showMenu: showMenu, now: session.localNow),
       ),
     ),
@@ -57,8 +57,8 @@ extension _PersonalSettings on _Page {
             Positioned(
               right: 0,
               top: 0,
-              child: ColoredBox(
-                color: accent,
+              child: Div(
+                style: .new(bgColor: accent),
                 child: const Padding(
                   padding: EdgeInsets.all(3),
                   child: WinIcon(.check, size: 12, color: Color(0xffffffff)),
@@ -264,13 +264,19 @@ extension _PersonalSettings on _Page {
                       fit: StackFit.expand,
                       children: [
                         WallpaperPicture(theme.wallpaper, fit: BoxFit.cover),
-                        Positioned(bottom: 0, right: 0, width: 38, height: 38, child: ColoredBox(color: theme.accent)),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          width: 38,
+                          height: 38,
+                          child: Div(style: .new(bgColor: theme.accent)),
+                        ),
                       ],
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(6, 8, 4, 0),
-                    child: Text(theme.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(theme.title, style: .new(maxLines: 1, textOverflow: .ellipsis)),
                   ),
                 ],
               ),
@@ -377,8 +383,8 @@ extension _PersonalSettings on _Page {
         Row(
           children: [
             Expanded(child: Text(title)),
-            Semantics(
-              label: title,
+            Div(
+              semantics: .new(label: title),
               child: WinSwitch(
                 key: ValueKey('tray-$title'),
                 label: value ? '开' : '关',
@@ -408,7 +414,8 @@ class const _AppearancePreview({
     final frame = Color(dark ? 0xff222222 : 0xffffffff);
     final ink = prefs.foreground;
     return RepaintBoundary(
-      child: ClipRect(
+      child: Div(
+        style: .new(clipBehavior: .hardEdge),
         child: FittedBox(
           child: MediaQuery.withNoTextScaling(
             child: SizedBox(
@@ -419,7 +426,7 @@ class const _AppearancePreview({
                 children: [
                   DesktopWallpaper(preferences: prefs, wallpaper: locked ? prefs.lockWallpaper : null),
                   if (locked) ...[
-                    const ColoredBox(color: Color(0x44000000)),
+                    const Div(style: .new(bgColor: .new(0x44000000))),
                     Positioned(
                       left: 28,
                       bottom: 36,
@@ -428,12 +435,9 @@ class const _AppearancePreview({
                         children: [
                           Text(
                             ShellClock.time(now, hour24: prefs.hour24),
-                            style: const TextStyle(color: Color(0xffffffff), fontSize: 52, fontWeight: FontWeight.w300),
+                            style: .new(color: const .new(0xffffffff), fontSize: 52, fontWeight: .w300),
                           ),
-                          Text(
-                            ShellClock.longDate(now),
-                            style: const TextStyle(color: Color(0xffffffff), fontSize: 19),
-                          ),
+                          Text(ShellClock.longDate(now), style: .new(color: const .new(0xffffffff), fontSize: 19)),
                         ],
                       ),
                     ),
@@ -444,10 +448,10 @@ class const _AppearancePreview({
                         top: 34,
                         width: 350,
                         height: 232,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: frame,
-                            border: Border.all(color: prefs.accent),
+                        child: Div(
+                          style: .new(
+                            bgColor: frame,
+                            border: .all(borderColor: prefs.accent),
                             boxShadow: const [
                               BoxShadow(color: Color(0x50000000), blurRadius: 16, offset: Offset(4, 5)),
                             ],
@@ -455,15 +459,15 @@ class const _AppearancePreview({
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              ColoredBox(
-                                color: prefs.accentOnWindows ? prefs.accent : frame,
+                              Div(
+                                style: .new(bgColor: prefs.accentOnWindows ? prefs.accent : frame),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                   child: Row(
                                     children: [
                                       Text(
                                         '设置',
-                                        style: TextStyle(
+                                        style: .new(
                                           color: prefs.accentOnWindows ? const Color(0xffffffff) : ink,
                                           fontSize: 10,
                                         ),
@@ -490,20 +494,22 @@ class const _AppearancePreview({
                                     children: [
                                       Text(
                                         'Windows',
-                                        style: TextStyle(color: ink, fontWeight: FontWeight.w300, fontSize: 18),
+                                        style: .new(color: ink, fontWeight: .w300, fontSize: 18),
                                       ),
                                       for (final length in [225.0, 164.0, 207.0])
                                         Padding(
                                           padding: const EdgeInsets.only(top: 12),
-                                          child: Container(width: length, height: 6, color: ink.withValues(alpha: .19)),
+                                          child: Div(
+                                            style: .new(width: length, height: 6, bgColor: ink.withValues(alpha: .19)),
+                                          ),
                                         ),
                                       const Spacer(),
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.end,
                                         children: [
-                                          Container(width: 72, height: 22, color: prefs.accent),
+                                          Div(style: .new(width: 72, height: 22, bgColor: prefs.accent)),
                                           const SizedBox(width: 8),
-                                          Container(width: 72, height: 22, color: ink.withValues(alpha: .16)),
+                                          Div(style: .new(width: 72, height: 22, bgColor: ink.withValues(alpha: .16))),
                                         ],
                                       ),
                                     ],
@@ -516,8 +522,8 @@ class const _AppearancePreview({
                       ),
                     _ShellPreview(prefs: prefs, now: now, showMenu: showMenu),
                   ],
-                  DecoratedBox(
-                    decoration: BoxDecoration(border: Border.all(color: ink.withValues(alpha: .17))),
+                  Div(
+                    style: .new(border: .all(borderColor: ink.withValues(alpha: .17))),
                   ),
                 ],
               ),

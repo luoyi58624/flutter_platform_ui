@@ -10,7 +10,7 @@ class const _Tiles({required final StartLayout layout, required final List<MenuI
 class _TilesState extends State<_Tiles> {
   late DesktopSession session;
   DesktopPreferences get prefs => session.prefs;
-  final _scroll = ScrollController();
+  final _scroll = ScrollDriver();
 
   @override
   void dispose() {
@@ -26,8 +26,8 @@ class _TilesState extends State<_Tiles> {
         final today = Column(
           mainAxisSize: .min,
           children: [
-            Text(ShellClock.days[time.weekday - 1], style: const TextStyle(fontSize: 13)),
-            Text('${time.day}', style: const TextStyle(fontWeight: FontWeight.w300, fontSize: 39, height: 1.1)),
+            Text(ShellClock.days[time.weekday - 1], style: .new(fontSize: 13)),
+            Text('${time.day}', style: .new(fontWeight: .w300, fontSize: 39, lineHeight: 1.1)),
           ],
         );
         if (!roomy || events.isEmpty) return FittedBox(fit: BoxFit.scaleDown, child: today);
@@ -45,20 +45,18 @@ class _TilesState extends State<_Tiles> {
                 flex: 3,
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    const style = TextStyle(fontSize: 12, height: 1.25);
+                    const style = Style(fontSize: 12, lineHeight: 1.25, maxLines: 1, textOverflow: .ellipsis);
                     final line = MediaQuery.textScalerOf(context).scale(12) * 1.25;
                     final lines = (box.maxHeight / line).floor();
                     return Column(
                       mainAxisSize: .min,
                       crossAxisAlignment: .start,
                       children: [
-                        if (lines >= 2) Text(next.clock, maxLines: 1, overflow: .ellipsis, style: style),
+                        if (lines >= 2) Text(next.clock, style: style),
                         Flexible(
                           child: Text(
                             next.title,
-                            maxLines: lines >= 3 ? 2 : 1,
-                            overflow: .ellipsis,
-                            style: style.copyWith(fontWeight: .w600),
+                            style: style.copyWith(fontWeight: FontWeight.w600, maxLines: lines >= 3 ? 2 : 1),
                           ),
                         ),
                       ],
@@ -83,7 +81,7 @@ class _TilesState extends State<_Tiles> {
             .search(fs.computer, '', showHidden: false)
             .where((e) => e.kind == .image && favorites.contains(e.id))
             .firstOrNull;
-        if (item != null) return WallpaperPicture.entry(item, fit: BoxFit.cover, cacheWidth: 432);
+        if (item != null) return WallpaperPicture.entry(item, fit: BoxFit.cover);
       }
       return const WallpaperPicture(.windows, fit: BoxFit.cover);
     },
@@ -119,7 +117,7 @@ class _TilesState extends State<_Tiles> {
   }
 
   void _edgeScroll(DragTargetDetails<AppLink> d) {
-    if (!_scroll.hasClients) return;
+    if (!_scroll.attached) return;
     final box = context.findRenderObject()! as RenderBox;
     final dy = box.globalToLocal(d.offset + const Offset(28, 28)).dy;
     final step = dy < 30
@@ -139,13 +137,21 @@ class _TilesState extends State<_Tiles> {
       if (session.draggingApp.value != d.data.app || !prefs.installed(d.data.app)) return;
       prefs.update((p) => p.start.move(d.data.app, to: group, target: target));
     },
-    builder: (context, items, _) => DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        border: items.isNotEmpty ? Border.all(color: prefs.shellInk, width: 2) : null,
-        color: items.isNotEmpty ? prefs.shellInk.withValues(alpha: .12) : null,
-      ),
-      child: child,
+    builder: (context, items, _) => Stack(
+      fit: .passthrough,
+      children: [
+        child,
+        if (items.isNotEmpty)
+          Positioned.fill(
+            child: Div(
+              style: .new(
+                pointerEvents: .none,
+                border: .all(borderColor: prefs.shellInk, borderWidth: 2),
+                bgColor: prefs.shellInk.withValues(alpha: .12),
+              ),
+            ),
+          ),
+      ],
     ),
   );
 
@@ -191,7 +197,7 @@ class _TilesState extends State<_Tiles> {
       builder: (context, box) {
         final width = math.min(StartLayout.groupWidth, math.max(100.0, box.maxWidth - 24));
         final full = prefs.fullStart;
-        return SingleChildScrollView(
+        return Scroll.single(
           controller: _scroll,
           padding: EdgeInsets.fromLTRB(9, full && box.maxHeight > 460 ? 60 : 4, 10, 20),
           child: ValueListenableBuilder(
@@ -206,8 +212,8 @@ class _TilesState extends State<_Tiles> {
                 if (!full || app != null)
                   SizedBox(
                     width: full ? box.maxWidth - 19 : width,
-                    child: Align(
-                      alignment: Alignment.topCenter,
+                    child: Div(
+                      style: .new(alignment: .topCenter, width: '100%'),
                       child: _destination(
                         null,
                         SizedBox(
@@ -216,8 +222,8 @@ class _TilesState extends State<_Tiles> {
                           height: 52,
                           child: app == null
                               ? null
-                              : ColoredBox(
-                                  color: prefs.shellInk.withValues(alpha: .08),
+                              : Div(
+                                  style: .new(bgColor: prefs.shellInk.withValues(alpha: .08)),
                                   child: const Center(child: Text('拖到此处创建新组')),
                                 ),
                         ),
@@ -318,9 +324,11 @@ class _GroupHeadingState extends State<_GroupHeading> {
       height: 38,
       child: _editing
           ? Center(child: _editor())
-          : MouseRegion(
-              onEnter: (_) => setState(() => _hover = true),
-              onExit: (_) => setState(() => _hover = false),
+          : Div(
+              event: .new(
+                onPointerEnter: (_) => setState(() => _hover = true),
+                onPointerExit: (_) => setState(() => _hover = false),
+              ),
               child: WinContextMenu(
                 getItems: _actions,
                 child: ShellButton(
@@ -333,11 +341,11 @@ class _GroupHeadingState extends State<_GroupHeading> {
                       Expanded(
                         child: Text(
                           title,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: TextStyle(
+                          style: .new(
                             fontSize: 13,
                             color: group.name.isEmpty ? prefs.shellInk.withValues(alpha: .7) : prefs.shellInk,
+                            maxLines: 1,
+                            textOverflow: .ellipsis,
                           ),
                         ),
                       ),

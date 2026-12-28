@@ -6,12 +6,35 @@
 
 | 从这里开始 | 建议验证 |
 | --- | --- |
+| [Windows 控件](screenshots/desktop-controls.png) | 双击桌面快捷方式，按 Ctrl+F 输入类名或中文名，回车启动对应演示。 |
 | 开始菜单与任务栏 | 打开开始菜单，搜索应用，固定或拖动磁贴。打开两个窗口并贴靠，再通过任务栏还原。 |
 | [文件资源管理器](screenshots/desktop-explorer.png) | 打开“此电脑”或从开始菜单搜索“文件资源管理器”。在快速访问、地址栏和目录树间导航；用两个窗口验证复制、重名处理、撤销与回收。 |
 | [任务管理器](screenshots/desktop-task-manager.png) | 右击任务栏打开，展开进程组、按资源列排序、切换到“性能”或“详细信息”，再结束一个示例窗口。 |
 | 设置 | 从开始菜单打开设置，修改个性化和文字大小。通过“系统 → 通知和操作”编辑快速操作，通过“系统 → 剪贴板”启用文件复制历史。 |
 
 系统可能拦截 Win 组合键。开始菜单可用 Ctrl+Esc，文件剪贴板可用 Ctrl+Alt+V，也可以直接用鼠标点对应入口。
+
+## Windows 控件
+
+桌面快捷方式、开始菜单的“控件”和 `WinControls.exe` 都能打开[演示目录](lib/src/controls/catalog.dart)。40 个示例分别开窗，目录按中文标题、用途或类名筛选。输入完整的 `WinMenu` 再按 Enter，会优先打开菜单示例，而不是名称相近的菜单按钮。Esc 清空筛选。
+
+每个窗口右上方的三个工具按钮依次用于**切换样式、在新窗口打开、重置此示例**。换肤保留状态；再次从目录打开会激活原窗口。想同时比较不同状态，请打开副本。
+
+| 搜索 | 可以试试 |
+| --- | --- |
+| [菜单和右键菜单](lib/src/controls/menus.dart) | 右击文件，展开排序子菜单。按 Alt+F 转到菜单栏，按 Esc 逐级退出。 |
+| [列表框](lib/src/controls/choices.dart)、[拖动排序](lib/src/controls/ordering.dart) | 在一万条记录中用 Ctrl 和 Shift 选择；在文件夹列表拖动或用 Alt+↑ / ↓ 排序。 |
+| [日期范围](lib/src/controls/dates.dart)、[颜色光谱](lib/src/controls/spectrum.dart) | 跨月拖选后按 Shift+方向键调整结束日期；切换光谱形状，观察色值同步。 |
+| [写字板、字体和字形](lib/src/controls/typography.dart)、[查找与替换](lib/src/controls/editing.dart) | 对选区应用字形并撤销；将文中的两处“湖畔”全部替换为“海边”，一次撤销恢复。 |
+| [文件对话框](lib/src/controls/files.dart)、[页面设置和打印](lib/src/controls/paper.dart) | 另存到虚拟文档，在另一窗口打开。切换纸张方向、调整页边距、比较逐份打印顺序。 |
+| [外观对照](lib/src/controls/editing.dart) | 拖动任意一侧的音量滑块，比较两种样式的跟随、禁用和高对比度。 |
+
+这些是应用内控件。字体候选由调用方提供，文件浏览器使用本次桌面会话的虚拟磁盘，打印仅展示设备和页码预览，不访问本机文档、枚举系统字体或发送打印作业。
+
+### 两个行高亮用例
+
+1. 资源管理器 → 快速访问 → 最近使用的文件：单击“使用说明”，再将鼠标移至“待办事项”上边缘，选中和悬停行应当相接。检查[交界处的颜色与命中](test/explorer/alignment_test.dart)。
+2. 任务管理器 → 进程：从“CTF 加载程序”的名称移到最右侧“电源使用情况趋势”。整行保持同一底色，移出后恢复热力色；选中时上下边缘也不能漏出相邻行的黄色。检查[各列首尾像素](test/tasks/hover_test.dart)。
 
 ## 原文件列表与菜单示例
 
@@ -53,7 +76,9 @@
 
 ## 验收
 
-`flutter test` 覆盖[桌面](test/desktop)、[资源管理器](test/explorer)、[任务管理器](test/tasks)、[设置](test/settings)和辅助应用。上面的两张图使用同一组虚拟数据，从 Flutter 渲染树按 1.75 倍导出，不是对电脑桌面的截屏。
+`flutter test` 覆盖[演示目录和各个窗口](test/controls/gallery_test.dart)、[桌面](test/desktop)、[资源管理器](test/explorer)、[任务管理器](test/tasks)、[设置](test/settings)和辅助应用。上表中的桌面图来自 Windows 175% 缩放下的 Release 渲染树，不是用户电脑的桌面。
+
+新增演示时，从 [ui.dart](lib/src/ui.dart) 导入基础布局和内核控件，不从 Flutter 整包绕回 `core_widgets` 的 `hide` 列表。到 [catalog.dart](lib/src/controls/catalog.dart) 登记入口和可检索的公开类型；在 `packages/win_ui` 运行 `flutter test test/example_imports_test.dart` 检查目录和导入规则。
 
 重点复核[快速访问行对齐](test/explorer/alignment_test.dart)和[进程名称、图标、末列边界](test/tasks/process_test.dart)。离屏导出时将 `UI_CAPTURE_DIR` 指向已有输出目录，`UI_FONT` 指向可读取的中文字体，`UI_LATIN` 和 `UI_MONO` 分别指定西文和等宽字体。`UI_CAPTURE_RATIO` 控制导出倍率，不改变逻辑布局。
 

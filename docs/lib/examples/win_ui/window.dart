@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
 /// 在任务栏恢复便笺窗口。
@@ -34,7 +35,7 @@ class _WinWindowExampleState extends State<WinWindowExample> {
       Expanded(
         child: WinWindowHost(
           manager: manager,
-          background: const ColoredBox(color: .new(0xffdeebf8)),
+          background: const Div(style: .new(bgColor: .new(0xffdeebf8))),
         ),
       ),
       ListenableBuilder(

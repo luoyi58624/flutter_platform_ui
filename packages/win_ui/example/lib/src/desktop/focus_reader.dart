@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'session.dart';
 
@@ -59,8 +58,9 @@ class _ReaderState extends State<FocusReader> {
               summary = '${w.semanticLabel ?? ''} 组合框';
             case WinNavigationTile():
               summary = '${w.title} 导航';
-            case Semantics():
-              if (role != null && name(w.properties.label) != null) summary = '${w.properties.label} $role';
+            case Div():
+              final label = name(w.semantics?.properties.label);
+              if (role != null && label != null) summary = '$label $role';
           }
           return summary == null;
         });
@@ -92,35 +92,39 @@ class _ReaderState extends State<FocusReader> {
   Widget build(BuildContext context) {
     final s = DesktopSession.of(context);
     final label = _summary ?? s.windows.active?.title ?? '桌面';
-    return IgnorePointer(
-      child: Semantics(
-        label: label,
-        liveRegion: s.prefs.announceFocus,
-        excludeSemantics: true,
-        child: Align(
-          alignment: _top ? Alignment.topCenter : Alignment.bottomCenter,
-          child: !s.prefs.showFocusLabel
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xf20b0b0b),
-                      border: Border.all(color: const Color(0xff79ddff), width: 2),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      child: Text(
-                        label,
-                        key: const ValueKey('focus-description'),
+    return Div(
+      style: .new(pointerEvents: .none),
+      semantics: .new(
+        properties: SemanticsProperties(label: label, liveRegion: s.prefs.announceFocus),
+      ),
+      child: Div(
+        semantics: const .new(exclude: true),
+        style: .new(alignment: _top ? Alignment.topCenter : Alignment.bottomCenter, width: '100%', height: '100%'),
+        child: !s.prefs.showFocusLabel
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.all(12),
+                child: Div(
+                  style: .new(
+                    bgColor: const .new(0xf20b0b0b),
+                    border: .all(borderColor: const .new(0xff79ddff), borderWidth: 2),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Text(
+                      label,
+                      key: const ValueKey('focus-description'),
+                      style: .new(
+                        color: const .new(0xffffffff),
+                        fontSize: 17,
+                        lineHeight: 1.4,
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xffffffff), fontSize: 17, height: 1.4),
+                        textOverflow: .ellipsis,
                       ),
                     ),
                   ),
                 ),
-        ),
+              ),
       ),
     );
   }

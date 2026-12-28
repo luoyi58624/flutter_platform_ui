@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
+import '../desktop/menu.dart';
 import '../desktop/session.dart';
 import '../desktop/wallpaper.dart';
 import '../explorer/app.dart';
@@ -50,7 +50,7 @@ class _Photos extends State<PhotosApp> {
   final focus = FocusNode(debugLabel: '照片');
   final query = ValueNotifier('');
   final search = FocusNode(debugLabel: '搜索照片');
-  final scroll = ScrollController();
+  final scroll = ScrollDriver();
   GlobalKey<WinZoomViewState> viewport = GlobalKey();
   Entry? get file => instance.file;
   _Section section = .collection;
@@ -386,23 +386,23 @@ class _Photos extends State<PhotosApp> {
         focusNode: focus,
         autofocus: true,
         onKeyEvent: _keys,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: ink, fontSize: 14, height: 1.35),
-          child: ColoredBox(
-            color: surface,
+        child: Div(
+          style: .new(color: ink, fontSize: 14, lineHeight: 1.35),
+          child: Div(
+            style: .new(bgColor: surface),
             child: LayoutBuilder(
               builder: (context, box) => Column(
                 children: [
                   if (deleted != null && !presentation)
-                    ColoredBox(
-                      color: chrome,
+                    Div(
+                      style: .new(bgColor: chrome),
                       child: SizedBox(
                         height: 42,
                         child: Row(
                           children: [
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text('已移至回收站：${deleted!.name}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                              child: Text('已移至回收站：${deleted!.name}', style: .new(maxLines: 1, textOverflow: .ellipsis)),
                             ),
                             WinHyperlink('撤销', key: const ValueKey('photo-undo'), onPressed: _restore),
                             _tool('dismiss', '关闭消息', .close, () => update(() => deleted = null)),

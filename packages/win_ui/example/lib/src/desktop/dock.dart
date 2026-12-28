@@ -3,8 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'preferences.dart';
 import 'session.dart';
@@ -168,21 +167,26 @@ class _DockState extends State<TaskbarDock> {
     });
   }
 
-  Widget _handle({bool resize = false}) => MouseRegion(
-    cursor: prefs.lockTaskbar
-        ? MouseCursor.defer
-        : !resize
-        ? SystemMouseCursors.move
-        : layout.edge.vertical
-        ? SystemMouseCursors.resizeLeftRight
-        : SystemMouseCursors.resizeUpDown,
-    child: Listener(
+  Widget _handle({bool resize = false}) => Div(
+    event: .new(
+      cursor: prefs.lockTaskbar
+          ? MouseCursor.defer
+          : !resize
+          ? SystemMouseCursors.move
+          : layout.edge.vertical
+          ? SystemMouseCursors.resizeLeftRight
+          : SystemMouseCursors.resizeUpDown,
+    ),
+    child: Div(
       key: ValueKey(resize ? 'resize-taskbar' : 'taskbar-space'),
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: (e) => _down(e, resize),
-      onPointerMove: _move,
-      onPointerUp: _end,
-      onPointerCancel: _end,
+      style: .new(width: '100%', height: '100%'),
+      event: .new(
+        behavior: .opaque,
+        onPointerDown: (e) => _down(e.pointerEvent as PointerDownEvent, resize),
+        onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+        onPointerUp: (e) => _end(e.pointerEvent),
+        onPointerCancel: _end,
+      ),
     ),
   );
 
@@ -190,19 +194,31 @@ class _DockState extends State<TaskbarDock> {
     final edge = layout.edge;
     return Positioned.fromRect(
       rect: layout.bar,
-      child: AnimatedSlide(
-        offset: visible ? Offset.zero : layout.hidden,
-        duration: prefs.animations && layout.autoHide ? const Duration(milliseconds: 125) : Duration.zero,
-        curve: Curves.easeOutCubic,
-        child: MouseRegion(
+      child: Div(
+        style: .new(
+          transform: .translate(
+            visible ? 0 : layout.hidden.dx * layout.bar.width,
+            visible ? 0 : layout.hidden.dy * layout.bar.height,
+          ),
+          transition: [
+            .field(
+              .transform,
+              prefs.animations && layout.autoHide ? const Duration(milliseconds: 125) : Duration.zero,
+              Curves.easeOutCubic,
+            ),
+          ],
+        ),
+        child: Div(
           key: widget.barKey,
-          onEnter: (_) => _enter(),
-          onExit: (_) => _exit(),
-          child: Listener(
-            onPointerDown: (_) => _enter(),
-            onPointerUp: (e) {
-              if (e.kind != PointerDeviceKind.mouse) _exit();
-            },
+          event: .new(onPointerEnter: (_) => _enter(), onPointerExit: (_) => _exit()),
+          child: Div(
+            event: .new(
+              behavior: .deferToChild,
+              onPointerDown: (_) => _enter(),
+              onPointerUp: (e) {
+                if (e.pointerEvent.kind != PointerDeviceKind.mouse) _exit();
+              },
+            ),
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -255,12 +271,13 @@ class _DockState extends State<TaskbarDock> {
             if (_target case (final side, final count))
               Positioned.fromRect(
                 rect: layout.bounds(side, count),
-                child: IgnorePointer(
-                  child: DecoratedBox(
+                child: Div(
+                  style: .new(pointerEvents: .none),
+                  child: Div(
                     key: const ValueKey('taskbar-outline'),
-                    decoration: BoxDecoration(
-                      color: prefs.accent.withValues(alpha: .24),
-                      border: Border.all(color: prefs.accent, width: 2),
+                    style: .new(
+                      bgColor: prefs.accent.withValues(alpha: .24),
+                      border: .all(borderColor: prefs.accent, borderWidth: 2),
                     ),
                   ),
                 ),

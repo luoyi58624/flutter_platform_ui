@@ -25,6 +25,10 @@ class _PaintController {
   /// 共享 solid 色画笔：唯一写字段 color 且每次使用前必写；canvas.draw* 调用
   /// 瞬间即完成序列化，不持画笔引用，跨节点共享安全。
   static final Paint _solidColorPaint = Paint();
+  static final Paint _hardColorPaint = Paint()..isAntiAlias = false;
+
+  // 两种画笔分别复用，避免同一帧交错绘制的节点互相污染抗锯齿开关。
+  static Paint _fill(Color color, bool smooth) => (smooth ? _solidColorPaint : _hardColorPaint)..color = color;
 
   /// backdropFilter layer 句柄（filter 非 null 时挂载，filter == null 时清空）。
   ///
@@ -165,7 +169,10 @@ class _PaintController {
     }
 
     final boxOffset = offset + _host.boxOrigin;
-    final outerRect = boxOffset & _host._paintBoxSize;
+    // 带裁剪或复合效果时，装饰与内容共用几何，不能单独移动外缘。
+    final outerRect = (bits & ~(_opBg | _opBorder | _opOutline)) == 0
+        ? _host._decorationRect(boxOffset)
+        : boxOffset & _host._paintBoxSize;
     final radius = DivBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
@@ -284,6 +291,7 @@ class _PaintController {
   void _emitBoxOps(PaintingContext context, Offset childOffset, int bits, ResolvedBox box, _BoxGeometry geometry) {
     if ((bits & _opBackdrop) != 0) _paintBackdrop(context, box, geometry);
     final scale = (bits & (_opShadow | _opBorder | _opOutline)) == 0 ? 1.0 : _decorationScale;
+    final smooth = _host.committedResolvedStyle.options?.isAntiAlias != false;
     if ((bits & _opShadow) != 0) {
       DivBoxPainter.paintShadows(
         context.canvas,
@@ -295,10 +303,11 @@ class _PaintController {
       );
     }
     if ((bits & _opBg) != 0) {
+      final fill = _fill(box.bgColor!, smooth);
       if ((bits & _opRadius) != 0) {
-        context.canvas.drawRRect(geometry.contentRRect, _solidColorPaint..color = box.bgColor!);
+        context.canvas.drawRRect(geometry.contentRRect, fill);
       } else {
-        context.canvas.drawRect(geometry.outer, _solidColorPaint..color = box.bgColor!);
+        context.canvas.drawRect(geometry.outer, fill);
       }
     }
     if ((bits & _opBgImage) != 0) {
@@ -318,7 +327,9 @@ class _PaintController {
     if ((bits & _opGradient) != 0) {
       context.canvas.drawRRect(
         geometry.contentRRect,
-        Paint()..shader = box.gradient!.createShader(geometry.contentRRect.outerRect),
+        Paint()
+          ..isAntiAlias = smooth
+          ..shader = box.gradient!.createShader(geometry.contentRRect.outerRect),
       );
     }
     // 内阴影在背景之后、子内容之前绘制。
@@ -353,6 +364,7 @@ class _PaintController {
         border: box.border!,
         borderRadius: geometry.radius,
         dashCache: _borderDash,
+        isAntiAlias: smooth,
         scale: scale,
       );
     }
@@ -362,6 +374,7 @@ class _PaintController {
         outerRect: geometry.contentRRect.outerRect,
         outline: box.outline!,
         borderRadius: geometry.radius,
+        isAntiAlias: smooth,
         scale: scale,
       );
     }

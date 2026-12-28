@@ -2,8 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'app_drag.dart';
 import 'catalog.dart';
@@ -184,11 +183,10 @@ class _BarState extends State<DesktopTaskbar> {
       crossAxisAlignment: .stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        MouseRegion(
-          onEnter: (_) => _start = true,
-          onExit: (_) => _start = false,
-          child: Listener(
-            onPointerDown: (_) => _start = true,
+        Div(
+          event: .new(onPointerEnter: (_) => _start = true, onPointerExit: (_) => _start = false),
+          child: Div(
+            event: .new(behavior: .deferToChild, onPointerDown: (_) => _start = true),
             child: WinTaskButton(
               key: const ValueKey('start'),
               label: '开始',
@@ -215,8 +213,8 @@ class _BarState extends State<DesktopTaskbar> {
                 : SizedBox(
                     height: prefs.barHeight,
                     width: 288,
-                    child: ColoredBox(
-                      color: const Color(0xfff7f7f7),
+                    child: Div(
+                      style: .new(bgColor: const .new(0xfff7f7f7)),
                       child: Row(
                         children: [
                           const SizedBox(width: 14),
@@ -225,9 +223,7 @@ class _BarState extends State<DesktopTaskbar> {
                           const Expanded(
                             child: Text(
                               '在这里输入你要搜索的内容',
-                              maxLines: 1,
-                              overflow: .ellipsis,
-                              style: TextStyle(fontSize: 14, color: Color(0xff535353)),
+                              style: .new(fontSize: 14, color: .new(0xff535353), maxLines: 1, textOverflow: .ellipsis),
                             ),
                           ),
                         ],
@@ -272,13 +268,21 @@ class _BarState extends State<DesktopTaskbar> {
         session.reorderTask(d.data.app, target: target, pin: !d.data.fromTaskbar);
       }
     },
-    builder: (context, items, _) => DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        color: items.isEmpty ? null : prefs.accent.withValues(alpha: .28),
-        border: items.isEmpty ? null : Border.all(color: prefs.shellInk, width: 1),
-      ),
-      child: child,
+    builder: (context, items, _) => Stack(
+      fit: .passthrough,
+      children: [
+        child,
+        if (items.isNotEmpty)
+          Positioned.fill(
+            child: Div(
+              style: .new(
+                pointerEvents: .none,
+                bgColor: prefs.accent.withValues(alpha: .28),
+                border: .all(borderColor: prefs.shellInk),
+              ),
+            ),
+          ),
+      ],
     ),
   );
 
@@ -303,20 +307,25 @@ class _BarState extends State<DesktopTaskbar> {
           );
         }
 
-        return MouseRegion(
-          onEnter: (_) {
-            _pointed = app;
-            if (running.isNotEmpty) session.hoverTask(app, center());
-          },
-          onExit: (_) {
-            _pointed = null;
-            session.leaveTask();
-          },
-          child: Listener(
-            onPointerDown: (event) {
+        return Div(
+          event: .new(
+            onPointerEnter: (_) {
               _pointed = app;
-              if (event.buttons == kMiddleMouseButton) session.launch(app, newWindow: true);
+              if (running.isNotEmpty) session.hoverTask(app, center());
             },
+            onPointerExit: (_) {
+              _pointed = null;
+              session.leaveTask();
+            },
+          ),
+          child: Div(
+            event: .new(
+              behavior: .deferToChild,
+              onPointerDown: (event) {
+                _pointed = app;
+                if (event.buttons == kMiddleMouseButton) session.launch(app, newWindow: true);
+              },
+            ),
             child: _drop(
               app,
               AppDrag(
@@ -389,25 +398,28 @@ class _BarState extends State<DesktopTaskbar> {
         ),
       if (!tiny && prefs.showBattery) action(.battery, '电量 86%', const WinIcon(.battery, size: 17)),
       if (!tiny && prefs.showVolume)
-        Listener(
-          onPointerSignal: (event) {
-            if (event is PointerScrollEvent) {
-              prefs.update((p) {
-                p.muted = false;
-                p.volume = (p.volume - event.scrollDelta.dy.sign * 2).clamp(0, 100);
-              });
-            }
-          },
+        Div(
+          event: .new(
+            behavior: .deferToChild,
+            onPointerSignal: (e) {
+              final event = e.pointerEvent;
+              if (event is PointerScrollEvent) {
+                prefs.update((p) {
+                  p.muted = false;
+                  p.volume = (p.volume - event.scrollDelta.dy.sign * 2).clamp(0, 100);
+                });
+              }
+            },
+          ),
           child: action(
             .volume,
             sound ? '扬声器: 已静音' : '扬声器: ${prefs.volume.round()}%',
             WinIcon(sound ? .mute : .volume, size: 16),
           ),
         ),
-      if (!small)
-        action(.language, '输入法', Text(prefs.englishInput ? '英' : '中', style: const TextStyle(fontSize: 14)), width: 30),
+      if (!small) action(.language, '输入法', Text(prefs.englishInput ? '英' : '中', style: .new(fontSize: 14)), width: 30),
     ];
-    final divider = BorderSide(color: prefs.shellInk.withValues(alpha: .3));
+    final divider = BorderSide(borderColor: prefs.shellInk.withValues(alpha: .3));
     return Flex(
       direction: edge.axis,
       mainAxisSize: MainAxisSize.min,
@@ -424,7 +436,7 @@ class _BarState extends State<DesktopTaskbar> {
           ShellClock(
             seconds: prefs.seconds,
             builder: (time) {
-              final style = const TextStyle(fontSize: 12, height: 1.35);
+              final style = const Style(fontSize: 12, lineHeight: 1.35);
               final tall = !vertical && widget.lanes > 1;
               return action(
                 .clock,
@@ -479,20 +491,25 @@ class _BarState extends State<DesktopTaskbar> {
         SizedBox(
           height: vertical ? 6 : null,
           width: vertical ? null : 6,
-          child: MouseRegion(
-            onEnter: (_) {
-              _corner = true;
-              session.beginPeek();
-            },
-            onExit: (_) {
-              _corner = false;
-              session.endPeek();
-            },
-            child: Listener(
-              onPointerDown: (_) {
+          child: Div(
+            event: .new(
+              onPointerEnter: (_) {
                 _corner = true;
+                session.beginPeek();
+              },
+              onPointerExit: (_) {
+                _corner = false;
                 session.endPeek();
               },
+            ),
+            child: Div(
+              event: .new(
+                behavior: .deferToChild,
+                onPointerDown: (_) {
+                  _corner = true;
+                  session.endPeek();
+                },
+              ),
               child: WinTaskButton(
                 key: const ValueKey('show-desktop'),
                 label: '显示桌面',
@@ -501,9 +518,9 @@ class _BarState extends State<DesktopTaskbar> {
                   session.dismiss();
                   session.windows.toggleDesktop();
                 },
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: vertical ? Border(top: divider) : Border(left: divider),
+                child: Div(
+                  style: .new(
+                    border: vertical ? .only(borderTop: divider) : .only(borderLeft: divider),
                   ),
                   child: SizedBox(width: vertical ? breadth : 6, height: vertical ? 6 : breadth),
                 ),
@@ -588,9 +605,8 @@ class const TaskPreviews({super.key, required final DeskApp app, required final 
           right: edge == .right ? 0 : null,
           width: width,
           height: height,
-          child: MouseRegion(
-            onEnter: (_) => session.retainPreview(),
-            onExit: (_) => session.leaveTask(),
+          child: Div(
+            event: .new(onPointerEnter: (_) => session.retainPreview(), onPointerExit: (_) => session.leaveTask()),
             child: WinFlyoutSurface(
               dark: p.useDarkShell,
               translucent: p.transparency,
@@ -606,10 +622,12 @@ class const TaskPreviews({super.key, required final DeskApp app, required final 
                     for (final task in group)
                       SizedBox.fromSize(
                         size: card,
-                        child: MouseRegion(
+                        child: Div(
                           key: ValueKey('peek-${task.pid}'),
-                          onEnter: (_) => session.beginPeek(window: task.window),
-                          onExit: (_) => session.endPeek(),
+                          event: .new(
+                            onPointerEnter: (_) => session.beginPeek(window: task.window),
+                            onPointerExit: (_) => session.endPeek(),
+                          ),
                           child: WinWindowPreview(
                             key: ObjectKey(task),
                             window: task.window,

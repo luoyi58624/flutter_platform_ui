@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'clock.dart';
 import 'focus_reader.dart';
@@ -129,11 +128,14 @@ class _DisplayState extends State<DesktopDisplay> {
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
-    onPointerHover: _activity,
-    onPointerDown: _activity,
-    onPointerMove: _activity,
-    onPointerSignal: _activity,
+  Widget build(BuildContext context) => Div(
+    event: .new(
+      behavior: .deferToChild,
+      onPointerHover: (e) => _activity(e.pointerEvent),
+      onPointerDown: (e) => _activity(e.pointerEvent),
+      onPointerMove: (e) => _activity(e.pointerEvent),
+      onPointerSignal: (e) => _activity(e.pointerEvent),
+    ),
     child: LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
@@ -145,8 +147,8 @@ class _DisplayState extends State<DesktopDisplay> {
           prefs.display,
           minimumWidth: edge.vertical ? 320 + edge.thickness(compact: prefs.compactTaskbar) : 320,
         );
-        return ColoredBox(
-          color: const Color(0xff050505),
+        return Div(
+          style: .new(bgColor: const .new(0xff050505)),
           child: FittedBox(
             fit: BoxFit.contain,
             child: SizedBox(
@@ -183,14 +185,17 @@ class _DisplayState extends State<DesktopDisplay> {
                         ),
                         if (covered) _SessionCover(screen: screen),
                         if (prefs.brightness < 100 || prefs.nightLight || prefs.saver && prefs.dimOnSaver)
-                          IgnorePointer(
-                            child: ColoredBox(
-                              color: Color.alphaBlend(
-                                const Color(0xffff9500)
-                                    .withValues(alpha: prefs.nightLight ? prefs.nightStrength * .0027 : 0),
-                                const Color(0xff000000).withValues(
-                                  alpha:
-                                      (100 - prefs.brightness) * .006 + (prefs.saver && prefs.dimOnSaver ? .12 : 0.0),
+                          Div(
+                            style: .new(pointerEvents: .none),
+                            child: Div(
+                              style: .new(
+                                bgColor: .alphaBlend(
+                                  const Color(0xffff9500)
+                                      .withValues(alpha: prefs.nightLight ? prefs.nightStrength * .0027 : 0),
+                                  const Color(0xff000000).withValues(
+                                    alpha:
+                                        (100 - prefs.brightness) * .006 + (prefs.saver && prefs.dimOnSaver ? .12 : 0.0),
+                                  ),
                                 ),
                               ),
                             ),
@@ -216,19 +221,18 @@ class const _SessionCover({required final SessionScreen screen}) extends Statele
     void resume() => s.resume();
     return FocusScope(
       autofocus: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: resume,
+      child: Div(
+        event: .new(behavior: .opaque, onTap: (_) => resume()),
         child: Stack(
           fit: StackFit.expand,
           children: [
             if (screen == .locked) DesktopWallpaper(preferences: s.prefs, wallpaper: s.prefs.lockWallpaper),
-            ColoredBox(color: Color(screen == .locked ? 0x66000000 : 0xff060606)),
+            Div(style: .new(bgColor: .new(screen == .locked ? 0x66000000 : 0xff060606))),
             if (screen != .blank)
-              DefaultTextStyle(
-                style: const TextStyle(color: Color(0xffffffff), fontSize: 16, fontFamily: 'Segoe UI'),
-                child: Align(
-                  alignment: const Alignment(-.85, .68),
+              Div(
+                style: .new(color: const .new(0xffffffff), fontSize: 16, fontFamily: 'Segoe UI'),
+                child: Div(
+                  style: .new(alignment: const Alignment(-.85, .68), width: '100%', height: '100%'),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Column(
@@ -242,20 +246,20 @@ class const _SessionCover({required final SessionScreen screen}) extends Statele
                               children: [
                                 Text(
                                   ShellClock.time(now, hour24: s.prefs.hour24),
-                                  style: const TextStyle(fontSize: 78, fontWeight: FontWeight.w300),
+                                  style: .new(fontSize: 78, fontWeight: .w300),
                                 ),
-                                Text(ShellClock.longDate(now), style: const TextStyle(fontSize: 24)),
+                                Text(ShellClock.longDate(now), style: .new(fontSize: 24)),
                                 if (s.prefs.lockAgenda)
                                   for (final entry in s.calendar.on(now).take(2))
                                     SizedBox(
                                       width: 360,
-                                      child: Text(entry.summary, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                      child: Text(entry.summary, style: .new(maxLines: 1, textOverflow: .ellipsis)),
                                     ),
                               ],
                             ),
                           )
                         else
-                          Text(screen == .off ? '已关闭示例桌面' : '桌面正在睡眠', style: const TextStyle(fontSize: 24)),
+                          Text(screen == .off ? '已关闭示例桌面' : '桌面正在睡眠', style: .new(fontSize: 24)),
                         const SizedBox(height: 18),
                         const Text('单击或按任意键继续'),
                       ],

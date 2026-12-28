@@ -1,13 +1,13 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/workspace.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/explorer/model.dart';
 import 'package:win_example/src/files/store.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -89,7 +89,7 @@ void main() {
     }
     await d.click(item(original));
     await d.click(d.key('picker-submit'));
-    expect(find.text('确认另存为'), findsOne);
+    expect(DeskLabels.text('确认另存为'), findsOne);
     await d.save('picker-replace');
     await d.press(.escape);
     expect(original.text, saved);
@@ -97,7 +97,7 @@ void main() {
     fs.save(original, '更高版本');
     await d.settle();
     await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '是(Y)'));
-    expect(find.textContaining('目标已发生更改'), findsOne);
+    expect(DeskLabels.containing('目标已发生更改'), findsOne);
     await d.press(.escape);
     expect(original.text, '更高版本');
     await d.click(d.key('picker-submit'));

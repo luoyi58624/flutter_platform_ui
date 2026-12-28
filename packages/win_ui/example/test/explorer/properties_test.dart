@@ -9,6 +9,7 @@ import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -49,13 +50,13 @@ void main() {
     await d.type('CON');
     await d.click(d.key('properties-readonly'));
     await d.click(button('应用(A)'));
-    expect(find.textContaining('系统保留'), findsOneWidget);
+    expect(DeskLabels.containing('系统保留'), findsOneWidget);
     expect(item.readOnly, isFalse);
     await d.click(d.key('properties-name'));
     await d.type('今日待办.txt');
-    await d.click(find.text('详细信息'));
+    await d.click(DeskLabels.text('详细信息'));
     await d.save('explorer-file-details');
-    await d.click(find.text('常规'));
+    await d.click(DeskLabels.text('常规'));
     expect(t.widget<WinCheckbox>(d.key('properties-readonly')).value, isTrue);
     await d.click(button('应用(A)'));
     expect(item.name, '今日待办.txt');
@@ -92,7 +93,7 @@ void main() {
     fs.rename(items.last, '重命名.md');
     await d.settle();
     await d.click(button('确定'));
-    expect(find.text('项目已更改，请重新打开属性。'), findsOneWidget);
+    expect(DeskLabels.text('项目已更改，请重新打开属性。'), findsOneWidget);
     expect(items.last.name, '重命名.md');
     expect(items.last.hidden, isFalse);
     await d.press(LogicalKeyboardKey.escape);
@@ -140,14 +141,14 @@ void main() {
     await d.click(d.key('properties-storage'));
     expect(find.byType(WinDialog), findsNothing);
     expect(d.session.running(.settings), hasLength(1));
-    expect(find.text('存储'), findsWidgets);
+    expect(DeskLabels.text('存储'), findsWidgets);
   });
 
   testWidgets('快捷方式属性页打开映像所在目录，而非执行目标', (t) async {
     await mount(t, desktop: true);
     final shortcut = model.rows.firstWhere((e) => e.kind == .shortcut);
     await show(shortcut);
-    await d.click(find.descendant(of: find.byType(WinDialog), matching: find.text('快捷方式')));
+    await d.click(find.descendant(of: find.byType(WinDialog), matching: DeskLabels.text('快捷方式')));
     await d.save('explorer-shortcut');
     await d.click(button('打开文件所在的位置'));
     expect(d.session.running(.explorer), hasLength(2));
@@ -161,7 +162,7 @@ void main() {
     await mount(t, compact: true);
     await show(model.rows.first);
     await d.save('explorer-properties-compact');
-    await d.click(find.text('详细信息'));
+    await d.click(DeskLabels.text('详细信息'));
     await d.press(LogicalKeyboardKey.escape);
     expect(find.byType(WinDialog), findsNothing);
   });

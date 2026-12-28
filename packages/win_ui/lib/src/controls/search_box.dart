@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, ScrollDriver, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
-import 'package:core_widgets/style.dart' as core show Border, Style;
+import 'package:core_widgets/style.dart' as core show Style;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -271,7 +271,6 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                           semanticLabel: option.text,
                           selected: i == _index,
                           onSelect: () => _choose(option),
-                          style: const core.Style(border: core.Border.all(borderColor: Color(0x00000000))),
                           child: content,
                         );
                       },

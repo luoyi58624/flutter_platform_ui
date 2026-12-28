@@ -1,12 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/device.dart';
 import 'package:win_example/src/explorer/model.dart';
 import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
@@ -40,7 +40,7 @@ void main() {
     expect(device.paired, isNot(contains(Peripheral.headset)));
     expect(device.output, device.outputs.first);
     await d.go(.sound);
-    expect(find.text(name), findsNothing);
+    expect(DeskLabels.text(name), findsNothing);
   });
 
   testWidgets('发现打印机、变更默认、输出本地测试页和删除后回退', (t) async {
@@ -125,12 +125,12 @@ void main() {
     for (final page in SettingPage.values.where((p) => p.group == .devices || p.group == .phone)) {
       await d.go(page);
       if (page == .bluetooth) {
-        await d.hit(find.text(Peripheral.keyboard.nameOnDevice));
+        await d.hit(DeskLabels.text(Peripheral.keyboard.nameOnDevice));
         await d.reveal(d.command('断开连接'));
         await d.save('settings-narrow-device');
       }
       if (page == .printers) {
-        await d.hit(find.text(Peripheral.printer.nameOnDevice));
+        await d.hit(DeskLabels.text(Peripheral.printer.nameOnDevice));
         await d.reveal(d.command('设为默认值'));
       }
       await d.reveal(d.link('提供反馈'));

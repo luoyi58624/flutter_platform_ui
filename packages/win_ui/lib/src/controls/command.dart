@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' as base show Button, Tooltip;
-import 'package:core_widgets/cores.dart' show PopupPlacement;
+import 'package:core_widgets/cores.dart' show Div, PopupPlacement;
 import 'package:core_widgets/style.dart' as core show Border, Style;
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +43,8 @@ class const WinTooltip({
 
 /// 工具栏、标题栏与导航栏使用的平面命令按钮。未提供 [onPressed] 时禁用。
 ///
-/// [child] 接受文字、IconData 或自定义组件。事件和键盘按压由基础按钮统一处理。
+/// [child] 接受文字、IconData 或自定义组件。事件和键盘按压沿用基础按钮的事件配置。
+/// [selected] 是持久选中态，不替换按钮或其焦点。可通过 [style] 的 onSelected 覆盖。
 class const WinCommandButton({
   super.key,
   required final Object child,
@@ -59,11 +60,16 @@ class const WinCommandButton({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
+    final activate = onPressed;
+    // 日历、任务栏会接管整个背景（包括透明背景），不能用工具栏默认选中色再盖一层。
+    final ownFill = style?.bgColor != null || style?.onSelected?.bgColor != null;
     final appearance = core.Style(
+      alignment: .center,
+      widthFactor: 1,
+      heightFactor: 1,
       width: width,
       height: height,
-      padding: width == null ? const EdgeInsets.symmetric(horizontal: 8) : EdgeInsets.zero,
-      bgColor: selected ? Color(skin.dark ? 0xff284965 : 0xffcce8ff) : null,
+      padding: width == null ? const .symmetric(horizontal: 8) : .zero,
       color: skin.ink,
       iconColor: skin.ink,
       iconSize: 16,
@@ -71,20 +77,36 @@ class const WinCommandButton({
       lineHeight: 1.25,
       userSelect: .none,
       cursor: SystemMouseCursors.basic,
-      onHover: core.Style(bgColor: Color(skin.dark ? 0x22ffffff : 0x18000000)),
-      onTap: core.Style(bgColor: Color(skin.dark ? 0x3dffffff : 0x30000000)),
-      onDisabled: const core.Style(opacity: .42),
-      onFocusVisible: core.Style(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
+      onHover: .new(bgColor: .new(skin.dark ? 0x22ffffff : 0x18000000)),
+      onTap: .new(bgColor: .new(skin.dark ? 0x3dffffff : 0x30000000)),
+      onSelected: ownFill
+          ? null
+          : .new(
+              bgColor: .new(skin.dark ? 0xff214865 : 0xffcce8ff),
+              onHover: .new(bgColor: style?.onHover?.bgColor ?? .new(skin.dark ? 0xff2d567a : 0xffb9dcfa)),
+              onTap: .new(bgColor: style?.onTap?.bgColor ?? .new(skin.dark ? 0xff355f81 : 0xffa6d2f5)),
+            ),
+      onDisabled: const .new(opacity: .42),
+      onFocusVisible: .new(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
     ).merge(style);
-    Widget button = base.Button(
-      disabled: onPressed == null,
-      onTap: onPressed == null ? null : (_) => onPressed!(),
-      semanticLabel: semanticLabel ?? (child is! String ? tooltip : null),
+    // 与普通按钮共用 Enter / Space 约定，把选中位和语义放在同一个稳定的渲染节点上。
+    Widget button = Div(
+      selected: selected,
+      disabled: activate == null,
+      event: base.Button.wrapEvent(onTap: activate == null ? null : (_) => activate()),
+      semantics: .new(
+        container: true,
+        mergeDescendants: true,
+        button: true,
+        enabled: activate != null,
+        label: semanticLabel ?? (child is! String ? tooltip : null),
+        selected: selected ? true : null,
+        onTap: activate,
+      ),
       focusNode: focusNode,
       style: appearance,
       child: child,
     );
-    if (selected) button = Semantics(selected: true, child: button);
     if (tooltip != null) button = WinTooltip(message: tooltip!, child: button);
     return button;
   }
@@ -93,7 +115,7 @@ class const WinCommandButton({
 /// Windows 任务对话框中带说明的命令链接。标题、图标、说明共用一个焦点与点击区域。
 ///
 /// 与工具栏的 [WinCommandButton] 不同，它铺满可用宽度、随文本换行增高，
-/// 未提供 [leading] 时使用经典绿色箭头。未提供 [onPressed] 则禁用。
+/// 未提供 [leading] 时使用系统箭头。未提供 [onPressed] 则禁用。
 class const WinCommandLink({
   super.key,
   required final String title,
@@ -106,8 +128,17 @@ class const WinCommandLink({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final titleColor = skin.contrast ? skin.ink : Color(skin.dark ? 0xff8fd2ff : 0xff003399);
-    final frame = core.Border.all(borderColor: skin.contrast ? skin.ink : Color(skin.dark ? 0xff607a8c : 0xffa4c9e6));
+    final classic = skin.classic;
+    final normal = classic && !skin.dark ? const Color(0xff0078d7) : skin.link;
+    final titleColor = skin.contrast
+        ? skin.ink
+        : classic
+        ? normal
+        : Color(skin.dark ? 0xff8fd2ff : 0xff003399);
+    final frame = core.Border.all(borderColor: skin.contrast ? skin.ink : Color(skin.dark ? 0xff607a8c : 0xffb9d7fc));
+    // 原生命令链接的边框按物理像素绘制；高分屏使用小号箭头，正文跟随系统字号。
+    final dense = classic && MediaQuery.devicePixelRatioOf(context) >= 1.5;
+    final arrowSize = dense ? 15.0 : 20.0;
     return base.Button(
       block: true,
       autofocus: autofocus,
@@ -118,13 +149,23 @@ class const WinCommandLink({
       style: core.Style(
         alignment: .centerLeft,
         minHeight: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        options: classic ? ControlSkin.nativeEdges : null,
+        padding: classic
+            ? .symmetric(horizontal: dense ? 5 : 6, vertical: dense ? 5 : 10)
+            : const .symmetric(horizontal: 10, vertical: 8),
         border: core.Border.all(borderColor: const Color(0x00000000)),
-        borderRadius: BorderRadius.circular(skin.aero ? 4 : 1),
+        borderRadius: .circular(
+          skin.aero
+              ? 4
+              : classic
+              ? 0
+              : 1,
+        ),
         cursor: SystemMouseCursors.basic,
         userSelect: .none,
         onHover: core.Style(border: frame, bgColor: Color(skin.dark ? 0xff354857 : 0xffedf7ff)),
         onTap: core.Style(border: frame, bgColor: Color(skin.dark ? 0xff25435b : 0xffcce8ff)),
+        onFocus: classic ? .new(border: frame) : null,
         onFocusVisible: skin.focus,
         onDisabled: const core.Style(opacity: .5),
       ),
@@ -134,13 +175,20 @@ class const WinCommandLink({
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.only(top: 2, end: 10),
+              padding: EdgeInsetsDirectional.only(
+                top: dense ? 3 : 1,
+                end: classic
+                    ? dense
+                          ? 4
+                          : 6
+                    : 10,
+              ),
               child:
                   leading ??
                   WinIcon(
-                    .forward,
-                    size: 18,
-                    color: skin.contrast ? skin.ink : Color(skin.dark ? 0xff8fdf91 : 0xff378432),
+                    Directionality.of(context) == .rtl ? .back : .forward,
+                    size: classic ? arrowSize : 18,
+                    color: classic || skin.contrast ? titleColor : .new(skin.dark ? 0xff8fdf91 : 0xff378432),
                   ),
             ),
             Flexible(
@@ -148,10 +196,10 @@ class const WinCommandLink({
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(color: titleColor, fontSize: 16, height: 1.35)),
+                  Text(title, style: .new(color: titleColor, fontSize: 16, height: 1.35)),
                   if (note != null) ...[
-                    const SizedBox(height: 3),
-                    Text(note!, style: TextStyle(color: skin.ink, fontSize: 12, height: 1.4)),
+                    if (!classic) const SizedBox(height: 3),
+                    Text(note!, style: .new(color: classic ? titleColor : skin.ink, fontSize: 12, height: 1.4)),
                   ],
                 ],
               ),

@@ -13,7 +13,7 @@ extension _Account on _Page {
 
   List<Widget> account() => [
     block(AccountPortrait(picture: prefs.accountPicture, size: 154)),
-    block(Text(prefs.user, style: const TextStyle(fontSize: 24, height: 1.2)), bottom: 8),
+    block(Text(prefs.user, style: .new(fontSize: 24, lineHeight: 1.2)), bottom: 8),
     note('本地帐户', bottom: 2),
     note('管理员', bottom: 12),
     link('更改帐户名称', _name),

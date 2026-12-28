@@ -141,8 +141,8 @@ extension _Privacy on _Page {
         .camera => '打开后，可以为每个应用控制相机访问权限。仅提供虚拟相机的示例画面。',
         .microphone => '打开后，可以为每个应用控制麦克风访问权限。仅提供虚拟麦克风的示例信号。',
       }, weak: true),
-      Semantics(
-        label: '允许应用访问你的$title',
+      Div(
+        semantics: .new(label: '允许应用访问你的$title'),
         child: toggle(
           '',
           allowed,
@@ -185,8 +185,8 @@ extension _Privacy on _Page {
                 }),
               );
               final caption = group([
-                Text(app.title, style: const TextStyle(fontSize: 14)),
-                if (last(app).isNotEmpty) Text(last(app), style: TextStyle(fontSize: 12, color: muted)),
+                Text(app.title, style: .new(fontSize: 14)),
+                if (last(app).isNotEmpty) Text(last(app), style: .new(fontSize: 12, color: muted)),
               ]);
               final narrow = box.maxWidth < scale * 280;
               return Row(
@@ -194,7 +194,13 @@ extension _Privacy on _Page {
                   app.icon(32),
                   const SizedBox(width: 12),
                   Expanded(child: narrow ? group([caption, const SizedBox(height: 10), control]) : caption),
-                  if (!narrow) ...[const SizedBox(width: 8), Semantics(label: app.title, child: control)],
+                  if (!narrow) ...[
+                    const SizedBox(width: 8),
+                    Div(
+                      semantics: .new(label: app.title),
+                      child: control,
+                    ),
+                  ],
                 ],
               );
             },
@@ -211,8 +217,8 @@ extension _Privacy on _Page {
               block(
                 const SizedBox(
                   width: 340,
-                  child: AspectRatio(
-                    aspectRatio: 16 / 9,
+                  child: Div(
+                    style: .new(aspectRatio: 16 / 9, width: '100%'),
                     child: WallpaperPicture(.ocean, fit: BoxFit.cover),
                   ),
                 ),

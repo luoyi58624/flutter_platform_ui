@@ -25,6 +25,34 @@ void main() {
     return tester.renderObject<RenderDiv>(label).committedResolvedStyle;
   }
 
+  testWidgets('像素对齐的快捷键按物理像素向上取整，跨屏后重新测量，普通菜单沿用逻辑像素', (tester) async {
+    addTearDown(tester.view.reset);
+    final key = find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label);
+    for (final snap in [true, false]) {
+      await tester.pumpWidget(
+        host(
+          Menu(
+            desktop: true,
+            style: .new(
+              style: .new(options: .new(pixelSnap: snap)),
+              shortcutGap: .37,
+            ),
+            items: const [.new(title: '复制', shortcut: .copy)],
+          ),
+        ),
+      );
+      for (final ratio in [1.0, 1.25, 1.5, 1.75, 2.0]) {
+        tester.view.devicePixelRatio = ratio;
+        tester.view.physicalSize = const Size(640, 480) * ratio;
+        await tester.pumpAndSettle();
+        final cell = tester.renderObject<RenderDiv>(key);
+        final width = cell.getMaxIntrinsicWidth(double.infinity);
+        final scale = snap ? ratio : 1.0;
+        expect(cell.size.width, closeTo((width * scale).ceil() / scale, .001));
+      }
+    }
+  });
+
   for (final desktop in [true, false]) {
     testWidgets('助记键只在持焦层生效，分支使用同一激活入口，禁用项占位，显式快捷键优先 desktop=$desktop', (tester) async {
       final events = <String>[];

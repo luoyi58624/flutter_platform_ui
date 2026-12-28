@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/device.dart';
+import '../desktop/menu.dart';
 import '../desktop/session.dart';
 import '../files/commands.dart';
 import '../files/store.dart';
@@ -72,6 +72,8 @@ class _TaskState extends State<TasksApp> {
   WinWindowMode? _oldMode;
   Timer? _sampler;
   bool _visible = false;
+  Record? _menuState;
+  late WinMenuBar _menuBar;
 
   @override
   void initState() {
@@ -284,7 +286,7 @@ class _TaskState extends State<TasksApp> {
                     sheet: _sheet!,
                     active: active,
                     dense: short,
-                    viewportWidth: bounds.maxWidth,
+                    viewportWidth: bounds.maxWidth - WinScrollFrame.thicknessOf(context),
                     scale: math.max(1, scaler.scale(12) / 12),
                   ),
                 ),
@@ -294,15 +296,19 @@ class _TaskState extends State<TasksApp> {
         ),
       );
     }
-    return DefaultTextStyle(
-      style: DefaultTextStyle.of(context).style
-          .copyWith(fontSize: 13, height: 1.3, color: ink, leadingDistribution: TextLeadingDistribution.even),
+    return Div(
+      style: .new(
+        fontSize: 13,
+        lineHeight: 1.3,
+        color: ink,
+        textOptions: .new(leadingDistribution: .even),
+      ),
       child: Focus(
         focusNode: _root,
         canRequestFocus: false,
         onKeyEvent: _keys,
-        child: ColoredBox(
-          color: paper,
+        child: Div(
+          style: .new(bgColor: paper),
           child: LayoutBuilder(
             builder: (context, box) {
               final short = box.maxHeight < 210 * scaler.scale(12) / 12;
@@ -311,11 +317,7 @@ class _TaskState extends State<TasksApp> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (bar) ...[
-                    if (!short || box.maxHeight >= 148 + scaler.scale(51))
-                      SizedBox(
-                        height: math.max(22, scaler.scale(13) * 1.3 + 4),
-                        child: WinMenuBar(globalShortcuts: active, compact: true, items: _menus()),
-                      ),
+                    if (!short || box.maxHeight >= 148 + scaler.scale(51)) _commands(active),
                     WinTabs<TaskPage>(
                       value: page,
                       onChanged: _show,
@@ -328,7 +330,7 @@ class _TaskState extends State<TasksApp> {
                               child: Text(
                                 tab.title,
                                 key: ValueKey('tab-${tab.name}'),
-                                style: TextStyle(color: ink, fontSize: 13, height: 1.25),
+                                style: .new(color: ink, fontSize: 13, lineHeight: 1.25),
                               ),
                             ),
                           ),

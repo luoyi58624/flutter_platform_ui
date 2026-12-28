@@ -4,7 +4,7 @@ part of 'menu.dart';
 class _MenuRows {
   /// 只在移交给前景的返回首行中声明，不影响同一面板的子命令。
   static const backIconKey = #baseWidgetsMenuBackIcon;
-  _MenuRows(this.style, List<MenuItem> items, {required bool mobile})
+  _MenuRows(this.style, List<MenuItem> items, {required this.mobile})
     : fallbackItemStyle = mobile ? _touchItem : _defaultItem,
       showLeading = _showSlot(
         items,
@@ -30,6 +30,7 @@ class _MenuRows {
       ).merge(style.shortcutStyle);
 
   final MenuStyle style;
+  final bool mobile;
 
   /// 仅当面板和品牌都未提供行样式时使用，不能覆盖波纹等品牌反馈。
   final Style fallbackItemStyle;
@@ -76,7 +77,7 @@ class _MenuRows {
   }
 
   Widget _slot(Object? icon, Style? style, double width) => Div(
-    style: Style(width: width),
+    style: .new(width: width),
     child: icon == null
         ? null
         : ExcludeSemantics(
@@ -105,85 +106,97 @@ class _MenuRows {
     );
   }
 
+  static const _prefix = ValueKey('menu-leading');
+  static const _shortcut = ValueKey('menu-shortcut');
+  static const _suffix = ValueKey('menu-trailing');
+  late final _emptyLeading = SizedBox(key: _prefix, width: leadingWidth + leadingGap);
+  late final _emptyTrailing = SizedBox(key: mobile ? null : _suffix, width: trailingWidth + trailingGap);
+
+  /// 桌面行不会移交为返回首行。空槽和间距合成一个固定宽度，不创建样式节点。
+  Widget _leading(Object? icon, Object? back) {
+    if (!mobile && icon == null) return _emptyLeading;
+    final original = _slot(icon, style.leadingStyle, leadingWidth);
+    return Padding(
+      key: _prefix,
+      padding: EdgeInsetsDirectional.only(end: leadingGap),
+      child: mobile
+          ? IndexedStack(
+              index: back == null ? 0 : 1,
+              alignment: .center,
+              children: [original, _slot(back, style.leadingStyle, leadingWidth)],
+            )
+          : original,
+    );
+  }
+
   /// 只有内置箭头使用默认尺寸，业务提供的后缀和子菜单图标仍按原样式排版。
   Widget _trailing(BuildContext context, MenuItem item, MenuCheckIndicator? mark, double width) {
     if (mark != null) {
-      return SizedBox(
-        width: width,
-        child: ExcludeSemantics(
-          child: Center(heightFactor: 1, child: mark.build(context, item.selected, item.disabled)),
+      return Padding(
+        key: mobile ? null : _suffix,
+        padding: EdgeInsetsDirectional.only(start: trailingGap),
+        child: SizedBox(
+          width: width,
+          child: ExcludeSemantics(
+            child: Center(heightFactor: 1, child: mark.build(context, item.selected, item.disabled)),
+          ),
         ),
       );
     }
-    if (item.trailing != null || item.children.isEmpty) return _slot(item.trailing, style.trailingStyle, trailingWidth);
-    final icon = style.submenuIcon ?? (Directionality.of(context) == .rtl ? '‹' : '›');
-    return _slot(icon, _submenuStyle, trailingWidth);
+    final arrow = item.trailing == null;
+    if (arrow && item.children.isEmpty) return _emptyTrailing;
+    final icon = item.trailing ?? style.submenuIcon ?? (Directionality.of(context) == .rtl ? '‹' : '›');
+    return Padding(
+      key: mobile ? null : _suffix,
+      padding: EdgeInsetsDirectional.only(start: trailingGap),
+      child: _slot(icon, arrow ? _submenuStyle : style.trailingStyle, trailingWidth),
+    );
   }
 
-  Widget build(BuildContext context, MenuItem item, Style rowStyle) => Builder(
-    builder: (context) {
-      final back = Div.of(context).getVar<Object>(backIconKey);
-      final normalLeading = showLeading(item);
-      final normalTrailing = showTrailing(item);
-      final normalShortcut = showShortcut(item);
-      final hasLeading = back != null || normalLeading;
-      final hasTrailing = back == null && normalTrailing;
-      final hasShortcut = back == null && normalShortcut;
-      final mark = normalTrailing && item.showsCheck(style) ? style.checkIndicator : null;
-      final endWidth = mark != null && style.trailingPolicy == .none ? mark.width : trailingWidth;
-      final insets = (rowStyle.padding?.horizontal ?? 0) + (rowStyle.margin?.horizontal ?? 0);
-      return Row(
-        children: [
-          if (hasLeading) ...[
-            IndexedStack(
-              key: const ValueKey('menu-leading'),
-              index: back == null ? 0 : 1,
-              alignment: Alignment.center,
-              children: [
-                _slot(
-                  normalLeading ? item.leading ?? (item.selected ? style.selectedIcon : null) : null,
-                  style.leadingStyle,
-                  leadingWidth,
-                ),
-                _slot(back, style.leadingStyle, leadingWidth),
-              ],
-            ),
-            Div(
-              key: const ValueKey('menu-leading-gap'),
-              style: Style(width: leadingGap),
-            ),
-          ],
-          Expanded(
-            key: const ValueKey('menu-title'),
-            child: _MenuCell(
-              column: hasShortcut ? .pairedTitle : .title,
-              fixed: insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? endWidth + trailingGap : 0),
-              child: Text(item.title, style: const Style(maxLines: 1, textOverflow: .ellipsis)),
+  /// 触屏移交时才订阅返回图标变量；桌面级联没有返回行，避免每个命令订阅父级样式。
+  Widget build(BuildContext context, MenuItem item, Style rowStyle, Object? title) {
+    if (!mobile) return _row(context, item, rowStyle, title, null);
+    return Builder(
+      builder: (context) => _row(context, item, rowStyle, title, Div.of(context).getVar<Object>(backIconKey)),
+    );
+  }
+
+  Widget _row(BuildContext context, MenuItem item, Style rowStyle, Object? title, Object? back) {
+    final normalLeading = showLeading(item);
+    final normalTrailing = showTrailing(item);
+    final normalShortcut = showShortcut(item);
+    final mark = normalTrailing && item.showsCheck(style) ? style.checkIndicator : null;
+    final endWidth = mark != null && style.trailingPolicy == .none ? mark.width : trailingWidth;
+    final hasLeading = back != null || normalLeading;
+    final hasTrailing = back == null && normalTrailing;
+    final hasShortcut = back == null && normalShortcut;
+    final insets = (rowStyle.padding?.horizontal ?? 0) + (rowStyle.margin?.horizontal ?? 0);
+    // 返回首行要隐藏后两列并保留业务 State；桌面只挂载可见内容。
+    Widget keep(Key key, Widget child) => mobile ? Offstage(key: key, offstage: back != null, child: child) : child;
+
+    return Row(
+      children: [
+        if (hasLeading)
+          _leading(normalLeading ? item.leading ?? (item.selected ? style.selectedIcon : null) : null, back),
+        Expanded(
+          key: const ValueKey('menu-title'),
+          child: _MenuCell(
+            column: hasShortcut ? .pairedTitle : .title,
+            fixed: insets + (hasLeading ? leadingWidth + leadingGap : 0) + (hasTrailing ? endWidth + trailingGap : 0),
+            child: Text(title, style: const .new(maxLines: 1, textOverflow: .ellipsis)),
+          ),
+        ),
+        if (normalShortcut)
+          keep(
+            _shortcut,
+            _MenuCell(
+              key: mobile ? null : _shortcut,
+              column: hasShortcut ? .shortcut : .hiddenShortcut,
+              child: item.shortcut == null ? null : shortcutText(item.shortcut!.label),
             ),
           ),
-          if (normalShortcut)
-            Offstage(
-              key: const ValueKey('menu-shortcut'),
-              offstage: !hasShortcut,
-              child: _MenuCell(
-                column: hasShortcut ? .shortcut : .hiddenShortcut,
-                child: item.shortcut == null ? null : shortcutText(item.shortcut!.label),
-              ),
-            ),
-          if (normalTrailing)
-            Offstage(
-              key: const ValueKey('menu-trailing'),
-              offstage: !hasTrailing,
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  Div(style: Style(width: trailingGap)),
-                  _trailing(context, item, mark, endWidth),
-                ],
-              ),
-            ),
-        ],
-      );
-    },
-  );
+        if (normalTrailing) keep(_suffix, _trailing(context, item, mark, endWidth)),
+      ],
+    );
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' as base;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/style.dart' as core show Style;
 import 'package:flutter/widgets.dart';
 
@@ -127,28 +128,31 @@ mixin _WindowsPicker<T extends Object> on base.PickerField<T> {
 
   @override
   Widget buildTrigger(BuildContext context, base.PickerFieldState<T> state) {
-    final frame = InputFrame(context, style, error: state.validationError != null);
+    final frame = InputFrame(context, style, error: state.validationError != null, readOnly: readOnly);
     return state.buildTrigger(
       context,
       style: frame.frame.merge(core.Style(cursor: SystemMouseCursors.basic, userSelect: .none)),
       child: ExcludeSemantics(
         child: LayoutBuilder(
-          builder: (context, box) => Row(
-            children: [
-              Expanded(
-                child: Text(
-                  state.displayText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: state.value == null ? frame.hint : frame.frame.color,
-                    fontSize: frame.frame.fontSize,
+          builder: (context, box) {
+            // 禁用也可能来自无可选日期。读取触发器已经解析的文字色，不再求一次候选范围。
+            final face = Div.of(context);
+            final text = face.textStyle;
+            final hint = state.value == null && !face.isDisabled;
+            return Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    state.displayText,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: hint ? text.copyWith(color: frame.hint) : text,
                   ),
                 ),
-              ),
-              if (box.maxWidth >= 44) ...[const SizedBox(width: 6), WinIcon(_icon, size: 15, color: frame.frame.color)],
-            ],
-          ),
+                if (box.maxWidth >= 44) ...[const SizedBox(width: 6), WinIcon(_icon, size: 15, color: text.color)],
+              ],
+            );
+          },
         ),
       ),
     );

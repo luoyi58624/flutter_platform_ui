@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'capture.dart';
 import 'clipboard.dart';
@@ -254,9 +253,12 @@ class _WorkspaceState extends State<DesktopWorkspace> {
           duration: duration,
           tween: Tween(begin: 0, end: 1),
           curve: Curves.easeOutCubic,
-          builder: (context, t, child) => Transform.translate(
-            offset: origin * (1 - t),
-            child: Opacity(opacity: t, child: child),
+          builder: (context, t, child) => Div(
+            style: .new(transform: .translate(origin.dx * (1 - t), origin.dy * (1 - t))),
+            child: Div(
+              style: .new(opacity: t),
+              child: child,
+            ),
           ),
           child: FocusScope(
             autofocus: true,
@@ -267,8 +269,8 @@ class _WorkspaceState extends State<DesktopWorkspace> {
                 .search => const DesktopSearch(),
                 .clipboard => const DesktopClipboard(),
                 .taskView => const DesktopTaskView(),
-                .volume => ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: area.height, minHeight: target.height),
+                .volume => Div(
+                  style: .new(maxHeight: area.height, minHeight: target.height),
                   child: const TrayPanel(type: .volume),
                 ),
                 _ => TrayPanel(type: panel),
@@ -350,9 +352,12 @@ class _WorkspaceState extends State<DesktopWorkspace> {
   Widget _body() => Stack(
     fit: StackFit.expand,
     children: [
-      Listener(
-        onPointerHover: (event) => _capture.pointer = event.localPosition,
-        onPointerDown: (event) => _capture.pointer = event.localPosition,
+      Div(
+        event: .new(
+          behavior: .deferToChild,
+          onPointerHover: (event) => _capture.pointer = event.localPosition,
+          onPointerDown: (event) => _capture.pointer = event.localPosition,
+        ),
         child: RepaintBoundary(key: _capture.boundary, child: _workspace()),
       ),
       ValueListenableBuilder(
@@ -372,12 +377,17 @@ class _WorkspaceState extends State<DesktopWorkspace> {
           builder: (context, box) {
             final dock = DockLayout(box.biggest, prefs);
             session.workBounds = dock.work;
-            return Listener(
-              onPointerDown: (event) {
-                if (panel != .none && !_contains(_panel, event.position) && !_contains(_bar, event.position)) {
-                  session.dismiss();
-                }
-              },
+            return Div(
+              event: .new(
+                behavior: .deferToChild,
+                onPointerDown: (event) {
+                  if (panel != .none &&
+                      !_contains(_panel, event.globalPosition) &&
+                      !_contains(_bar, event.globalPosition)) {
+                    session.dismiss();
+                  }
+                },
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -435,9 +445,7 @@ class _NotificationState extends State<_Notification> {
                 Expanded(
                   child: Text(
                     notice.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: .new(fontWeight: .w600, maxLines: 1, textOverflow: .ellipsis),
                   ),
                 ),
                 WinCommandButton(
@@ -449,7 +457,7 @@ class _NotificationState extends State<_Notification> {
                 ),
               ],
             ),
-            Text(notice.text, maxLines: 4, overflow: TextOverflow.ellipsis),
+            Text(notice.text, style: .new(maxLines: 4, textOverflow: .ellipsis)),
           ],
         ),
       ),

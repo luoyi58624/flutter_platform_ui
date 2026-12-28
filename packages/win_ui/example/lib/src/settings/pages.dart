@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/clock.dart';
@@ -67,9 +66,9 @@ class _Page extends State<SettingsBody> {
     child: child,
   );
   Widget heading(String title, {bool first = false}) => block(
-    Semantics(
-      header: true,
-      child: Text(title, style: const TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w400)),
+    Div(
+      semantics: .new(header: true),
+      child: Text(title, style: .new(fontSize: 20, lineHeight: 1.4, fontWeight: .w400)),
     ),
     top: first ? 0 : 13,
     bottom: 14,
@@ -77,14 +76,16 @@ class _Page extends State<SettingsBody> {
   Widget note(String label, {bool weak = false, double bottom = 15, bool emphasis = false}) => block(
     Text(
       label,
-      style: TextStyle(
-        color: weak ? muted : prefs.foreground,
-        fontWeight: emphasis ? FontWeight.w600 : FontWeight.w400,
-      ),
+      style: .new(color: weak ? muted : prefs.foreground, fontWeight: emphasis ? FontWeight.w600 : FontWeight.w400),
     ),
     bottom: bottom,
   );
-  Widget divider() => block(Container(height: 1, color: edge), top: 4);
+  Widget divider() => block(
+    Div(
+      style: .new(height: 1, bgColor: edge, width: '100%'),
+    ),
+    top: 4,
+  );
   Widget link(String text, VoidCallback? onPressed, {WinSymbol? icon, double bottom = 12}) => block(
     WinHyperlink(
       text,
@@ -122,8 +123,8 @@ class _Page extends State<SettingsBody> {
     return block(
       group([
         if (title.isNotEmpty) note(title, bottom: 8),
-        Semantics(
-          label: title,
+        Div(
+          semantics: .new(label: title),
           child: WinSwitch(
             key: ValueKey(id ?? title),
             value: value,
@@ -163,7 +164,7 @@ class _Page extends State<SettingsBody> {
         if (subtitle != null)
           Padding(
             padding: const EdgeInsets.only(left: 32, top: 2),
-            child: Text(subtitle, style: TextStyle(color: muted)),
+            child: Text(subtitle, style: .new(color: muted)),
           ),
       ]),
       bottom: bottom,
@@ -244,12 +245,12 @@ class _Page extends State<SettingsBody> {
                         children: [
                           SizedBox(
                             width: math.min(box.maxWidth * .4, 158 * scale),
-                            child: Text(item.key, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            child: Text(item.key, style: .new(fontWeight: .w600)),
                           ),
                           Expanded(child: Text(item.value)),
                         ],
                       )
-                    : group([Text(item.key, style: const TextStyle(fontWeight: FontWeight.w600)), Text(item.value)]),
+                    : group([Text(item.key, style: .new(fontWeight: .w600)), Text(item.value)]),
                 bottom: 8,
               ),
           ]);
@@ -280,8 +281,8 @@ class _Page extends State<SettingsBody> {
           const SizedBox(width: 12),
           Expanded(
             child: group([
-              Text(title, style: const TextStyle(fontSize: 14, height: 1.4)),
-              if (subtitle != null) Text(subtitle, style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
+              Text(title, style: .new(fontSize: 14, lineHeight: 1.4)),
+              if (subtitle != null) Text(subtitle, style: .new(color: muted, fontSize: 12, lineHeight: 1.5)),
             ]),
           ),
           if (trailing != null) ...[const SizedBox(width: 8), trailing],
@@ -299,12 +300,12 @@ class _Page extends State<SettingsBody> {
       style: const Style(width: '100%', padding: EdgeInsets.zero),
       child: Row(
         children: [
-          ColoredBox(
-            color: Color(dark ? 0xff494949 : 0xffcccccc),
+          Div(
+            style: .new(bgColor: .new(dark ? 0xff494949 : 0xffcccccc)),
             child: const SizedBox.square(dimension: 40, child: Center(child: WinIcon(.add, size: 17))),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
+          Expanded(child: Text(label, style: .new(fontSize: 14))),
         ],
       ),
     ),
@@ -329,8 +330,8 @@ class _Page extends State<SettingsBody> {
     child: expanded == value ? group(content()) : const SizedBox.shrink(),
   );
 
-  Widget commands(Map<String, VoidCallback?> buttons) => Align(
-    alignment: AlignmentDirectional.centerEnd,
+  Widget commands(Map<String, VoidCallback?> buttons) => Div(
+    style: .new(alignment: AlignmentDirectional.centerEnd, width: '100%'),
     child: Wrap(
       alignment: WrapAlignment.end,
       spacing: 8,
@@ -466,14 +467,14 @@ class _Page extends State<SettingsBody> {
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= 860 * math.max(1, scale * .85);
-          final main = SingleChildScrollView(
+          final main = Scroll.single(
             key: PageStorageKey(page),
             primary: false,
             padding: const EdgeInsets.fromLTRB(24, 4, 24, 40),
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: page == .apps || page == .startup ? 680 : 490),
+            child: Div(
+              style: .new(alignment: .topLeft, width: '100%'),
+              child: Div(
+                style: .new(maxWidth: page == .apps || page == .startup ? 680 : 490),
                 child: group([
                   ..._contents(),
                   if (!wide) ...[const SizedBox(height: 32), _rail()],
@@ -488,7 +489,7 @@ class _Page extends State<SettingsBody> {
               if (wide)
                 SizedBox(
                   width: 266,
-                  child: SingleChildScrollView(
+                  child: Scroll.single(
                     primary: false,
                     padding: const EdgeInsets.fromLTRB(0, 0, 20, 32),
                     child: _rail(),

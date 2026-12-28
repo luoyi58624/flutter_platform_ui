@@ -43,7 +43,8 @@ class const WinPopupMenu({
   );
 }
 
-/// Windows 上下文菜单。右键或长按按指针定位；后代持焦时还支持菜单键和 Shift+F10。
+/// Windows 上下文菜单。Win10 使用资源管理器的右键外观，不沿用菜单栏下拉框的蓝色命令行。
+/// 右键或长按按指针定位；后代持焦时还支持菜单键和 Shift+F10。
 /// 持焦编辑器的输入法正在组字时不接管键盘，不影响显式的右键或长按。
 class const WinContextMenu({
   super.key,
@@ -61,12 +62,34 @@ class const WinContextMenu({
   final MenuStyle? style,
   final PopupTransition? transition,
 }) extends StatefulWidget {
+  List<MenuItem> get _items => getItems?.call() ?? items;
+
+  /// 只让打开的面板订阅主题和视口。列表中即使有几百个触发器，换肤时也无需为每行合并样式。
+  /// 用这一版配置构建，不能让上一个正在退场的面板读到下一次打开的命令。
+  Widget _buildMenu(BuildContext context, {required bool cues}) {
+    final skin = _MenuSkin(context, viewportPadding: viewportPadding, shell: true);
+    return Menu.popup(
+      context,
+      items: _items,
+      hoverIntent: hoverIntent,
+      viewportPadding: viewportPadding,
+      desktop: skin.inline ? false : null,
+      backIcon: _MenuSkin.backIcon,
+      style: skin.panel.merge(style),
+      itemBuilder: skin.decorateRow,
+      itemStyleBuilder: skin.branchStyle,
+      itemTitleBuilder: cues ? WinMenu._cue : null,
+      accessKey: WinMenu._accessKey,
+    );
+  }
+
   @override
   State<WinContextMenu> createState() => _WinContextMenuState();
 }
 
 class _WinContextMenuState extends State<WinContextMenu> {
-  final _fallback = GlobalKey<PopupState>();
+  late final _fallback = GlobalKey<PopupState>();
+  bool _cues = false;
 
   GlobalKey<PopupState> get _key => widget.popupKey ?? _fallback;
 
@@ -86,29 +109,31 @@ class _WinContextMenuState extends State<WinContextMenu> {
         ? render.size.bottomRight(Offset.zero)
         : render.size.bottomLeft(Offset.zero);
     popup.open(position: render.localToGlobal(anchor));
-    return popup.isOpen ? .handled : .ignored;
+    if (!popup.isOpen) return .ignored;
+    // onOpening 同步清掉了上一轮的标记，首帧构建前只为这次键盘展示打开助记线。
+    _cues = true;
+    return .handled;
   }
 
   @override
   Widget build(BuildContext context) {
-    final skin = _MenuSkin(context, viewportPadding: widget.viewportPadding);
-    final target = base.ContextMenu(
-      popupKey: _key,
+    // 直接沿用核心指针弹窗，保留空列表否决与键盘打开逻辑，不在每个触发器上创建菜单。
+    final source = widget;
+    final target = Popup.pointer(
+      key: _key,
       offset: widget.offset,
       viewportPadding: widget.viewportPadding,
       triggers: widget.triggers,
+      preventBack: true,
+      onOpening: (_) {
+        if (widget._items.isEmpty) return false;
+        _cues = false;
+        return true;
+      },
       onOpenChanged: widget.onOpenChanged,
       transition: widget.transition,
       popupBuilder: _WinCommandPanel.wrap,
-      menus: widget.items,
-      getMenus: widget.getItems,
-      hoverIntent: widget.hoverIntent,
-      desktop: skin.inline ? false : null,
-      backIcon: _MenuSkin.backIcon,
-      style: skin.panel.merge(widget.style),
-      itemBuilder: skin.decorateRow,
-      itemStyleBuilder: skin.branchStyle,
-      accessKey: WinMenu._accessKey,
+      builder: (context) => source._buildMenu(context, cues: _cues),
       child: widget.child,
     );
     if (widget.triggers.isEmpty) return target;
@@ -116,8 +141,32 @@ class _WinContextMenuState extends State<WinContextMenu> {
   }
 }
 
+/// 文档、表单和只读文字块共用 Win32 右键菜单。沿用本轮命令的权限、语言和失效检查，
+/// 不额外创建弹层或剪贴板监听；几何变化只重新定位，不重新生成命令。
+class WinSelectionStyle extends SelectionStyle {
+  const WinSelectionStyle();
+
+  @override
+  SelectionMenuBuilder get contextMenuBuilder => _contextMenu;
+
+  static Widget _contextMenu(BuildContext context, SelectionMenuState state) {
+    final menu = WinMenu(
+      style: _MenuSkin(context, viewportPadding: const .all(4)).selection,
+      items: [
+        for (final item in SelectionMenus.items(context, state)) ...[
+          if (item.shortcut == Shortcut.selectAll) const .divider(),
+          item,
+        ],
+      ],
+      onClose: state.close,
+    );
+    final panel = _WinCommandPanel(onDismiss: state.close, child: menu);
+    return SelectionMenuPositioned(state: state, builder: (_, _) => panel);
+  }
+}
+
 /// 仅在 Windows 下拉/右键面板打开时记录归还位置，不给每个触发器注册全局监听。
-class const _WinCommandPanel({required final Widget child}) extends StatefulWidget {
+class const _WinCommandPanel({required final Widget child, final VoidCallback? onDismiss}) extends StatefulWidget {
   static Widget wrap(BuildContext context, Widget? child) => _WinCommandPanel(child: child!);
 
   /// 组字阶段，菜单快捷键不能抢走输入连接。只在命中菜单键时读取持焦编辑器，
@@ -135,10 +184,18 @@ class const _WinCommandPanel({required final Widget child}) extends StatefulWidg
   static FocusNode? takeOver({bool dismiss = true}) {
     final focus = FocusManager.instance.primaryFocus;
     final context = focus?.context;
-    if (context == null || !context.mounted || Popup.maybeOf(context) == null) return focus;
+    if (context == null || !context.mounted) return focus;
     final panel = context.findAncestorStateOfType<_WinCommandPanelState>();
     if (panel == null) return focus;
-    if (dismiss) Popup.of(panel.context).close(immediate: true);
+    if (dismiss) {
+      // 选区面板挂在自己的 OverlayPortal 下，不能误关编辑器所在的弹窗。
+      final close = panel.widget.onDismiss;
+      if (close != null) {
+        close();
+      } else {
+        Popup.of(panel.context).close(immediate: true);
+      }
+    }
     return panel.previous;
   }
 

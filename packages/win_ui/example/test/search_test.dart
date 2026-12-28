@@ -1,11 +1,10 @@
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'support/projects.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'support/evidence.dart';
+import 'support/labels.dart';
+import 'support/projects.dart';
 
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
@@ -14,7 +13,7 @@ void main() {
   setUpAll(Evidence.loadFonts);
   for (final aero in [true, false]) {
     testWidgets('Win${aero ? 7 : 10} 搜索跨断点保留组字；文件菜单随窗口重排，退出还原选区和输入连接', (t) async {
-      await Evidence.mount(t, ProjectExample(win7: aero, dark: aero), const Size(1190, 710));
+      final screen = await Evidence.mount(t, ProjectExample(win7: aero, dark: aero), const .new(1190, 710));
       await t.tap(search);
       await t.pumpAndSettle();
       final editor = t.state<InputState>(search);
@@ -44,6 +43,7 @@ void main() {
         expect(focus.hasPrimaryFocus, isTrue);
         expect(t.testTextInput.hasAnyClients, isTrue);
         expect(t.widget<Text>(count).data, '2 个项目', reason: '未提交的组字不能参与筛选');
+        if (!aero && size.width == 320) await Evidence.save(t, screen, 'win10-ime-narrow');
       }
       t.testTextInput.enterText('项目计划');
       await t.pumpAndSettle();
@@ -71,6 +71,17 @@ void main() {
       expect(editor.undo(), isTrue);
       await t.pumpAndSettle();
       expect(t.widget<Text>(count).data, '2 个项目');
+      if (aero) {
+        // 菜单退出且撤销后，在窄窗口放大系统字号也不能丢失编辑焦点或已确认内容。
+        t.view.physicalSize = const .new(320, 710);
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        await t.pumpAndSettle();
+        expect(t.state<InputState>(search), same(editor));
+        expect(editor.text, '项目');
+        expect(focus.hasPrimaryFocus, isTrue);
+        expect(t.widget<Text>(count).data, '2 个项目');
+        await Evidence.save(t, screen, 'win7-big-search');
+      }
     }, variant: windows);
 
     testWidgets('Win${aero ? 7 : 10} 清除拼音后撤销只恢复已确认搜索，重做再次清空', (t) async {
@@ -114,7 +125,7 @@ void main() {
     await Evidence.mount(t, const ProjectExample(), const Size(320, 710), scale: 2);
     final swap = find.byKey(const Key('swap'));
     for (final aero in [false, true]) {
-      expect(t.renderObject<RenderParagraph>(find.text('文档')).didExceedMaxLines, isFalse);
+      DeskLabels.expectFits(t, DeskLabels.text('文档'));
       expect(t.widget<WinButton>(swap).semanticLabel, aero ? '切到 Windows 10' : '切到 Windows 7');
       await t.tap(swap);
       await t.pumpAndSettle();

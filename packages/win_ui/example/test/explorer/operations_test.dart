@@ -1,15 +1,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/explorer/model.dart';
 import 'package:win_example/src/files/commands.dart';
 import 'package:win_example/src/files/store.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -42,10 +42,8 @@ void main() {
     final selected = model.rows.take(2).toList();
     model.select(selected);
     await d.settle();
-    Finder arrow(String label) => find.descendant(
-      of: find.byType(WinDetailsView),
-      matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label),
-    );
+    Finder arrow(String label) =>
+        find.descendant(of: find.byType(WinDetailsView), matching: find.bySemanticsLabel(label));
     await d.click(arrow('向右滚动'));
     await d.click(arrow('向下滚动'));
     expect(model.selected, selected);
@@ -213,7 +211,7 @@ void main() {
 
     final move = await drag(txt, to);
     expect(txt.parent, fs.documents);
-    expect(find.textContaining('移动到'), findsOne);
+    expect(DeskLabels.containing('移动到'), findsOne);
     await d.save('explorer-drag');
     await move.up();
     await d.settle();
@@ -228,7 +226,7 @@ void main() {
     await d.settle();
     final entry = model.rows.last;
     final gesture = await drag(entry, to);
-    expect(find.textContaining('复制到'), findsOne);
+    expect(DeskLabels.containing('复制到'), findsOne);
     await gesture.cancel();
     await d.settle();
     expect(entry.parent, fs.documents);
@@ -340,6 +338,25 @@ void main() {
     expect(editor(), findsOne);
     await d.type('由功能区创建', enter: true);
     expect(model.selected.single.name, '由功能区创建');
+  });
+
+  testWidgets('文件右键不显示剪贴板组合键文字，Ctrl+C 仍执行该行一次并关闭面板', (t) async {
+    await setup(t);
+    final doc = model.rows.firstWhere((e) => e.name == '待办事项.txt');
+    await d.click(file(doc), right: true);
+    final menu = openMenu();
+    expect(menu.style?.shortcutPolicy?.name, 'hidden');
+    expect(menu.getItems!().singleWhere((i) => i.title == '复制(C)').shortcut, Shortcut.copy);
+    expect(fs.clipboard, isEmpty);
+    var writes = 0;
+    fs.addListener(() {
+      if (fs.clipboard.isNotEmpty) writes++;
+    });
+    await d.press(.keyC, ctrl: true);
+    expect(fs.clipboard, [doc]);
+    expect(writes, 1);
+    expect(menu.popupKey!.currentState!.isOpen, isFalse);
+    expect(model.selected, [doc]);
   });
 
   testWidgets('八种视图、深浅色、项目复选框与功能区各页在窗口缩放下均不溢出', (t) async {

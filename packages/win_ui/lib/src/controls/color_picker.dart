@@ -1,14 +1,11 @@
-import 'dart:math' as math;
-
-import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/event.dart' show Event;
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../components.dart';
 import '../windows/dialog.dart';
 import 'button.dart';
 import 'color_palette.dart';
+import 'color_spectrum.dart';
 import 'input.dart';
 import 'number_box.dart';
 import 'skin.dart';
@@ -69,7 +66,7 @@ class const WinColorPicker({
 class _ColorState extends State<WinColorPicker> {
   late HSVColor _hsv;
   final _hex = ValueNotifier('');
-  final _spectrum = FocusNode(debugLabel: '色相与饱和度');
+  static final _hexDigits = RegExp(r'^[a-fA-F0-9]+$');
   final _channels = List.generate(3, (_) => ValueNotifier<num?>(null));
   bool _updating = false;
   bool _valid = true;
@@ -103,7 +100,6 @@ class _ColorState extends State<WinColorPicker> {
 
   @override
   void dispose() {
-    _spectrum.dispose();
     _hex.dispose();
     for (final channel in _channels) {
       channel.dispose();
@@ -132,7 +128,7 @@ class _ColorState extends State<WinColorPicker> {
   }
 
   void _select(HSVColor value, {bool fromHex = false, int? fromChannel}) {
-    if (_updating) return;
+    if (_updating || value == _hsv && _valid && !fromHex && fromChannel == null) return;
     final previous = color.toARGB32();
     setState(() => _hsv = value);
     _sync(fromHex: fromHex, fromChannel: fromChannel);
@@ -142,8 +138,9 @@ class _ColorState extends State<WinColorPicker> {
 
   void _parseHex(String text) {
     if (_updating) return;
-    final raw = text.trim().replaceFirst(RegExp('^#'), '');
-    if (raw.length != (widget.alpha ? 8 : 6) || !RegExp(r'^[a-fA-F0-9]+$').hasMatch(raw)) {
+    final trimmed = text.trim();
+    final raw = trimmed.startsWith('#') ? trimmed.substring(1) : trimmed;
+    if (raw.length != (widget.alpha ? 8 : 6) || !_hexDigits.hasMatch(raw)) {
       _validation(false);
       return;
     }
@@ -162,121 +159,17 @@ class _ColorState extends State<WinColorPicker> {
     _select(HSVColor.fromColor(Color(argb)), fromChannel: index);
   }
 
-  KeyEventResult _arrows(FocusNode _, KeyEvent event) {
-    if (event is KeyUpEvent) return .ignored;
-    final step = HardwareKeyboard.instance.isShiftPressed ? 10.0 : 1.0;
-    final next = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowRight => _hsv.withHue((_hsv.hue + step) % 360),
-      LogicalKeyboardKey.arrowLeft => _hsv.withHue((_hsv.hue - step) % 360),
-      LogicalKeyboardKey.arrowUp => _hsv.withSaturation((_hsv.saturation + step / 100).clamp(0, 1)),
-      LogicalKeyboardKey.arrowDown => _hsv.withSaturation((_hsv.saturation - step / 100).clamp(0, 1)),
-      _ => null,
-    };
-    if (next == null) return .ignored;
-    _select(next);
-    return .handled;
-  }
-
-  Widget _plane(ControlSkin skin) => LayoutBuilder(
-    builder: (context, box) {
-      final width = box.maxWidth.isFinite ? box.maxWidth : 340.0;
-      final height = (width * .49).clamp(115.0, 190.0);
-      void pick(Offset at) {
-        if (width <= 0) return;
-        _spectrum.requestFocus();
-        _select(_hsv.withHue((at.dx / width).clamp(0.0, 1.0) * 360).withSaturation((1 - at.dy / height).clamp(0, 1)));
-      }
-
-      return Semantics(
-        label: '色相与饱和度',
-        value: '${_hsv.hue.round()}°，${(_hsv.saturation * 100).round()}%',
-        hint: '左右键调整色相，上下键调整饱和度',
-        child: Focus(
-          focusNode: _spectrum,
-          onKeyEvent: _arrows,
-          onFocusChange: (_) {
-            if (mounted) setState(() {});
-          },
-          child: MouseRegion(
-            cursor: SystemMouseCursors.precise,
-            child: Div(
-              event: Event(
-                onTap: (e) => pick(e.localPosition),
-                onDragStart: (e) => pick(e.localPosition),
-                onDragUpdate: (e) => pick(e.localPosition),
-              ),
-              child: SizedBox(
-                width: width,
-                height: height,
-                child: Stack(
-                  clipBehavior: Clip.hardEdge,
-                  fit: StackFit.expand,
-                  children: [
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Color(0xffff0000),
-                            Color(0xffffff00),
-                            Color(0xff00ff00),
-                            Color(0xff00ffff),
-                            Color(0xff0000ff),
-                            Color(0xffff00ff),
-                            Color(0xffff0000),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x00ffffff), Color(0xffffffff)],
-                        ),
-                      ),
-                    ),
-                    ColoredBox(color: const Color(0xff000000).withValues(alpha: 1 - _hsv.value)),
-                    if (_spectrum.hasFocus)
-                      DecoratedBox(
-                        decoration: BoxDecoration(border: Border.all(color: skin.ink, width: 2)),
-                      ),
-                    Positioned(
-                      left: (_hsv.hue / 360 * width - 7).clamp(0.0, math.max(0.0, width - 14)),
-                      top: ((1 - _hsv.saturation) * height - 7).clamp(0.0, math.max(0.0, height - 14)),
-                      width: 14,
-                      height: 14,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(width: 2, color: const Color(0xffffffff)),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x88000000), blurRadius: 3, blurStyle: BlurStyle.outer),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
       children: [
-        _plane(skin),
+        WinColorSpectrum(value: _hsv, onChanged: _select),
         const SizedBox(height: 8),
-        Semantics(
-          label: '亮度',
+        Div(
+          semantics: const .new(label: '亮度'),
           child: WinSlider(
             value: _hsv.value * 100,
             step: 1,
@@ -285,8 +178,8 @@ class _ColorState extends State<WinColorPicker> {
           ),
         ),
         if (widget.alpha)
-          Semantics(
-            label: '不透明度',
+          Div(
+            semantics: const .new(label: '不透明度'),
             child: WinSlider(value: _hsv.alpha * 100, step: 1, onChanged: (v) => _select(_hsv.withAlpha(v / 100))),
           ),
         const SizedBox(height: 10),
@@ -295,8 +188,8 @@ class _ColorState extends State<WinColorPicker> {
             SizedBox(width: 56, height: 34, child: CustomPaint(painter: _Sample(color, skin.edge))),
             const SizedBox(width: 12),
             Expanded(
-              child: Semantics(
-                label: '十六进制',
+              child: Div(
+                semantics: const .new(label: '十六进制'),
                 child: WinInput(
                   modelValue: _hex,
                   placeholder: widget.alpha ? '#AARRGGBB' : '#RRGGBB',
@@ -322,8 +215,8 @@ class _ColorState extends State<WinColorPicker> {
                   SizedBox(
                     width: width,
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .start,
                       children: [
                         Text(const ['红', '绿', '蓝'][i]),
                         const SizedBox(height: 5),
@@ -343,10 +236,10 @@ class _ColorState extends State<WinColorPicker> {
         ),
         if (!_valid)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const .only(top: 8),
             child: Text(
               '请输入 ${widget.alpha ? 8 : 6} 位十六进制颜色，或 0 到 255 的 RGB 值。',
-              style: TextStyle(color: Color(skin.dark ? 0xffff9999 : 0xffb91e12)),
+              style: .new(color: .new(skin.dark ? 0xffff9999 : 0xffb91e12)),
             ),
           ),
       ],
@@ -376,7 +269,7 @@ class _Sample extends CustomPainter {
     canvas.drawRect(
       rect.deflate(.5),
       paint
-        ..style = PaintingStyle.stroke
+        ..style = .stroke
         ..strokeWidth = 1
         ..color = edge,
     );

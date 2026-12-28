@@ -188,12 +188,12 @@ extension _Software on _Page {
               Expanded(
                 child: group([
                   Text(app.title),
-                  Text(prefs.startup.contains(app) ? '已启用' : '已禁用', style: TextStyle(color: muted, fontSize: 12)),
+                  Text(prefs.startup.contains(app) ? '已启用' : '已禁用', style: .new(color: muted, fontSize: 12)),
                 ]),
               ),
               const SizedBox(width: 12),
-              Semantics(
-                label: app.title,
+              Div(
+                semantics: .new(label: app.title),
                 child: WinSwitch(
                   key: ValueKey('startup-${app.name}'),
                   value: prefs.startup.contains(app),

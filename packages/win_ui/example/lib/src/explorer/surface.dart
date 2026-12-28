@@ -136,14 +136,17 @@ class _SurfaceState extends State<_Surface> {
   @override
   Widget build(BuildContext context) {
     final active = widget.active && !owner.treeFocus.hasFocus;
-    return Listener(
-      onPointerDown: _down,
-      onPointerMove: _move,
-      onPointerUp: _up,
-      onPointerCancel: (e) {
-        if (e.pointer == _pointer) cancel();
-      },
-      onPointerSignal: _zoom,
+    return Div(
+      event: .new(
+        behavior: .deferToChild,
+        onPointerDown: (e) => _down(e.pointerEvent as PointerDownEvent),
+        onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+        onPointerUp: (e) => _up(e.pointerEvent as PointerUpEvent),
+        onPointerCancel: (e) {
+          if (e.pointer == _pointer) cancel();
+        },
+        onPointerSignal: (e) => _zoom(e.pointerEvent as PointerSignalEvent),
+      ),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -158,11 +161,12 @@ class _SurfaceState extends State<_Surface> {
           if (_marquee case final rect? when !rect.isEmpty)
             Positioned.fromRect(
               rect: rect,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0x334893df),
-                    border: Border.all(color: const Color(0xff0078d7)),
+              child: Div(
+                style: .new(pointerEvents: .none),
+                child: Div(
+                  style: .new(
+                    bgColor: const .new(0x334893df),
+                    border: .all(borderColor: const .new(0xff0078d7)),
                   ),
                 ),
               ),

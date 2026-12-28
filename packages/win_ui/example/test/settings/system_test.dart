@@ -1,12 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
@@ -87,7 +87,7 @@ void main() {
     await d.save('settings-about');
     await d.click(d.key('rename-device'));
     await d.type('1-2-3', enter: true);
-    expect(find.text('请输入有效的电脑名称。'), findsOne);
+    expect(DeskLabels.text('请输入有效的电脑名称。'), findsOne);
     expect(s.device.name, 'DESKTOP-WIN10');
     await d.click(find.descendant(of: find.byType(WinDialog), matching: find.byType(WinInput)));
     await d.type('Studio-07', enter: true);
@@ -98,11 +98,11 @@ void main() {
     expect(d.model.page, SettingPage.power);
     expect(s.instances.length, 1);
     await d.go(.about);
-    expect(find.text('STUDIO-07'), findsOne);
+    expect(DeskLabels.text('STUDIO-07'), findsOne);
     d.settings.close();
     await d.settle();
     await d.go(.about);
-    expect(find.text('STUDIO-07'), findsOne);
+    expect(DeskLabels.text('STUDIO-07'), findsOne);
   });
 
   testWidgets('开启文件剪贴板历史、清理和存储感知，回收站数据与新窗口都即时响应', (t) async {
@@ -113,7 +113,7 @@ void main() {
     final a = f.create(f.desktop, kind: .text, name: '剪贴板测试内容.txt');
     f.copy([a]);
     await d.settle();
-    expect(find.text(a.name), findsWidgets);
+    expect(DeskLabels.text(a.name), findsWidgets);
     final id = f.clips.visible.single.id;
     f.clips.togglePin(id);
     await d.hit(d.command('打开剪贴板'));
@@ -132,7 +132,7 @@ void main() {
     expect(d.session.device.savingStorage, isTrue);
     await d.click(d.link('配置存储感知或立即运行'));
     await d.click(d.command('立即清理'));
-    expect(find.text('没有可清理的旧文件。'), findsOne);
+    expect(DeskLabels.text('没有可清理的旧文件。'), findsOne);
   });
 
   for (final compact in [false, true]) {

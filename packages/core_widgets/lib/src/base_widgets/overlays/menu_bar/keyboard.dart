@@ -58,7 +58,7 @@ extension _MenuBarKeyboard on MenuBarState {
     if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.arrowRight) {
       final direction = (key == LogicalKeyboardKey.arrowRight ? 1 : -1) * (Directionality.of(context) == .rtl ? -1 : 1);
       final next = enabled[(enabled.indexOf(_active ?? _entry ?? enabled.first) + direction) % enabled.length];
-      if (_active != null && _item(next)!.children.isNotEmpty) {
+      if (_active != null && _items[next]!.children.isNotEmpty) {
         open(next, reason: .keyboard);
       } else {
         close(restoreFocus: false);

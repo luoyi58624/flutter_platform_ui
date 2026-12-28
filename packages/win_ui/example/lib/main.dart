@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show BrowserContextMenu;
-import 'package:flutter/widgets.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'src/apps/registry.dart';
-import 'src/desktop/session.dart';
 import 'src/desktop/app.dart';
+import 'src/desktop/session.dart';
 
 Future<void> main() async {
   // 由示例宿主选择显示自定义右键菜单，组件库不改动全局浏览器设置。

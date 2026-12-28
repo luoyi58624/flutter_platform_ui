@@ -80,10 +80,10 @@ title.value = '更新后的标题';
 
 ```dart
 const Div(
-  style: Style(
-    options: StyleOptions(pixelSnap: true, physicalPixels: true),
-    border: Border.all(borderWidth: 1, borderColor: Color(0xffa0a0a0)),
-    boxShadow: [BoxShadow(offset: Offset(4, 4), spreadRadius: -2, blurRadius: 1.5)],
+  style: .new(
+    options: .new(pixelSnap: true, physicalPixels: true),
+    border: .all(borderWidth: 1, borderColor: .new(0xffa0a0a0)),
+    boxShadow: [.new(offset: .new(4, 4), spreadRadius: -2, blurRadius: 1.5)],
   ),
   child: '菜单',
 )
@@ -105,7 +105,11 @@ const Div(
 避免对长列表逐项对齐。父盒只会平移内容，填满父盒的子盒若也独立取整，右边或底边可能相差一个物理像素。
 如果已经手动将装饰参数除以设备像素比，请保留手动换算或改用 `physicalPixels`，二者只能选一个。
 
-`repaintBoundary`、`isAntiAlias`、`filterQuality`、`transformHitTests`、`ignoreSemantics` 是预留字段，目前只支持声明、复制与合并。
+密集直角列表或表格可以使用 `options: const .new(physicalPixels: true, isAntiAlias: false)`。只对本盒的纯色/渐变背景、边框与轮廓使用硬边绘制，不改变文字、图片、裁剪、阴影或子节点。圆角、斜线仍建议使用默认的抗锯齿。
+
+多重采样下，两个还未对齐的直角面即使关闭抗锯齿也可能混色。悬停和选中行可启用 `snapDecoration: true`，只将纯色矩形、边框和轮廓的四边取整，子内容、命中区和语义仍遵循原始布局。没有底色、边框或轮廓的普通行不会为此换算坐标。带裁剪、圆角、变换或复合效果时跳过；同时启用 `pixelSnap` 时以整盒对齐为准。
+
+`repaintBoundary`、`filterQuality`、`transformHitTests`、`ignoreSemantics` 是预留字段，目前只支持声明、复制与合并。
 
 ### 高级文本配置
 

@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/device.dart';
@@ -41,7 +40,7 @@ class _TabSurface extends StatelessWidget {
   const _TabSurface();
   @override
   Widget build(BuildContext context) =>
-      ColoredBox(color: Color(DesktopSession.of(context).prefs.dark ? 0xff202020 : 0xffdee1e6));
+      Div(style: .new(bgColor: .new(DesktopSession.of(context).prefs.dark ? 0xff202020 : 0xffdee1e6)));
 }
 
 class const _TabRow({required final LocalBrowser model}) extends StatelessWidget {
@@ -62,9 +61,8 @@ class const _TabRow({required final LocalBrowser model}) extends StatelessWidget
     final prefs = DesktopSession.of(context).prefs;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.28,
-      child: Align(
-        alignment: Alignment.bottomLeft,
-        widthFactor: 1,
+      child: Div(
+        style: .new(alignment: .bottomLeft, widthFactor: 1),
         child: ListenableBuilder(
           listenable: model,
           builder: (context, _) => WinDocumentTabs<BrowserTab>(
@@ -86,9 +84,7 @@ class const _TabRow({required final LocalBrowser model}) extends StatelessWidget
                       Expanded(
                         child: Text(
                           model.label(tab.route),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13, color: prefs.foreground),
+                          style: .new(fontSize: 13, color: prefs.foreground, maxLines: 1, textOverflow: .ellipsis),
                         ),
                       ),
                     ],
@@ -279,8 +275,8 @@ class _Edge extends State<EdgeApp> {
         child: WinIcon(glyph, size: 17, color: selected ? s.prefs.accent : ink),
       );
 
-  Widget _chrome(double width) => ColoredBox(
-    color: panel,
+  Widget _chrome(double width) => Div(
+    style: .new(bgColor: panel),
     child: MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: SizedBox(
@@ -358,16 +354,16 @@ class _Edge extends State<EdgeApp> {
         autofocus: true,
         focusNode: focus,
         onKeyEvent: _keys,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: ink, fontSize: 15, height: 1.45),
-          child: ColoredBox(
-            color: paper,
+        child: Div(
+          style: .new(color: ink, fontSize: 15, lineHeight: 1.45),
+          child: Div(
+            style: .new(bgColor: paper),
             child: LayoutBuilder(
               builder: (context, box) => Column(
                 children: [
                   _chrome(box.maxWidth),
-                  ColoredBox(
-                    color: edge,
+                  Div(
+                    style: .new(bgColor: edge),
                     child: const SizedBox(width: double.infinity, height: 1),
                   ),
                   Expanded(

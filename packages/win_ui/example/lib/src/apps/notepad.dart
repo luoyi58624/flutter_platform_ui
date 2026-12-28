@@ -1,9 +1,7 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/clock.dart';
 import '../desktop/session.dart';
@@ -40,12 +38,10 @@ class _PadState extends State<NotepadApp> {
   final editor = GlobalKey<InputState>();
   ValueNotifier<String>? _model;
   final _focus = FocusNode(debugLabel: '记事本正文');
-  final search = PadSearch();
+  final search = WinTextSearch();
   bool wordWrap = false, status = true, busy = false;
   int zoom = 100;
-  String family = 'Consolas';
-  double fontSize = 16;
-  bool bold = false, italic = false;
+  WinTextFormat font = const .new(family: 'Consolas', size: 16);
   final location = ValueNotifier<(int, int)>((1, 1));
   final menu = ValueNotifier((undo: false, redo: false, selected: false, empty: true));
   String get content => editor.currentState?.text ?? source.text;
@@ -165,7 +161,7 @@ class _PadState extends State<NotepadApp> {
         ],
         child: Text(
           '你想将更改保存到 ${file?.name ?? '无标题'} 吗？',
-          style: TextStyle(fontSize: 16, height: 1.45, color: Color(dark ? 0xff86cbff : 0xff003399)),
+          style: .new(fontSize: 16, lineHeight: 1.45, color: .new(dark ? 0xff86cbff : 0xff003399)),
         ),
       ),
     );
@@ -250,7 +246,6 @@ class _PadState extends State<NotepadApp> {
   Widget build(BuildContext context) {
     DesktopSession.of(context);
     final active = WinWindow.of(context).active;
-    final scale = MediaQuery.textScalerOf(context);
     final height = MediaQuery.sizeOf(context).height;
     final message = preview
         ? '只读 · ${file!.type}'
@@ -266,18 +261,15 @@ class _PadState extends State<NotepadApp> {
     return Focus(
       skipTraversal: true,
       onKeyEvent: _key,
-      child: ColoredBox(
-        color: Color(dark ? 0xff292929 : 0xffffffff),
+      child: Div(
+        style: .new(bgColor: .new(dark ? 0xff292929 : 0xffffffff)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (height >= 90)
-              SizedBox(
-                height: math.max(20, scale.scale(12) * 1.3 + 4),
-                child: ValueListenableBuilder(
-                  valueListenable: menu,
-                  builder: (context, _, _) => WinMenuBar(compact: true, globalShortcuts: active, items: _menus()),
-                ),
+              ValueListenableBuilder(
+                valueListenable: menu,
+                builder: (context, _, _) => WinMenuBar(globalShortcuts: active, items: _menus()),
               ),
             Expanded(
               child: WinTextEditor(
@@ -286,12 +278,7 @@ class _PadState extends State<NotepadApp> {
                 modelValue: _model,
                 readOnly: preview,
                 wordWrap: wordWrap,
-                style: Style(
-                  fontFamily: family,
-                  fontSize: fontSize * zoom / 100,
-                  fontWeight: bold ? .w700 : .w400,
-                  fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-                ),
+                style: font.style.copyWith(fontSize: font.size! * zoom / 100),
               ),
             ),
             if (status && height >= 120)

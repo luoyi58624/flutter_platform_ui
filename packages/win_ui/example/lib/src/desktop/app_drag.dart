@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'catalog.dart';
 import 'session.dart';
@@ -39,8 +38,8 @@ class const AppDrag({
           ),
         ),
       ),
-      childWhenDragging: Opacity(opacity: .25, child: child),
-      child: Opacity(opacity: 1, child: child),
+      childWhenDragging: Div(style: .new(opacity: .25), child: child),
+      child: Div(style: .new(opacity: 1), child: child),
     );
   }
 }

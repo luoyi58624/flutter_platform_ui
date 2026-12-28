@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
+import '../desktop/menu.dart';
 import '../desktop/session.dart';
 import 'catalog.dart';
 import 'model.dart';
@@ -51,6 +51,8 @@ class _ResourcesState extends State<ResourcesApp> {
   bool _graphs = true, _narrowGraphs = false, _visible = false;
   double _width = 219;
   Timer? _timer;
+  Record? _menuState;
+  late WinMenuBar _menuBar;
   MonitorLine? _contextLine;
   MonitorSection? _contextSection;
 
@@ -201,6 +203,16 @@ class _ResourcesState extends State<ResourcesApp> {
     if (yes && mounted && !window.closed) monitor.end(TaskRow.single(p));
   }
 
+  /// 采样值不属于命令状态；切换更新速度、过滤状态或布局时再刷新勾选和禁用项。
+  WinMenuBar _commands(bool narrow) {
+    final state = (window, window.active, rate, report.checked.isEmpty, narrow, narrow ? _narrowGraphs : _graphs);
+    if (_menuState != state) {
+      _menuBar = WinMenuBar(globalShortcuts: window.active, items: _menus(narrow));
+      _menuState = state;
+    }
+    return _menuBar;
+  }
+
   List<MenuItem> _menus(bool narrow) => [
     MenuItem(
       title: '文件(F)',
@@ -219,7 +231,7 @@ class _ResourcesState extends State<ResourcesApp> {
           title: '更新速度(U)',
           children: [
             for (final choice in Rate.values)
-              MenuItem(title: choice.label, selected: rate == choice, onPressed: () => _setRate(choice)),
+              ShellMenu.choice(title: choice.label, selected: rate == choice, onPressed: () => _setRate(choice)),
           ],
         ),
         MenuItem(title: '立即刷新(R)', shortcut: const Shortcut(.f5), onPressed: _sample),
@@ -285,14 +297,14 @@ class _ResourcesState extends State<ResourcesApp> {
   }
 
   @override
-  Widget build(BuildContext context) => DefaultTextStyle(
-    style: DefaultTextStyle.of(context).style.copyWith(fontSize: 12, height: 1.3, color: ink),
+  Widget build(BuildContext context) => Div(
+    style: .new(fontSize: 12, lineHeight: 1.3, color: ink),
     child: Focus(
       autofocus: true,
       skipTraversal: true,
       onKeyEvent: _keys,
-      child: ColoredBox(
-        color: chrome,
+      child: Div(
+        style: .new(bgColor: chrome),
         child: LayoutBuilder(
           builder: (_, box) {
             final narrow = box.maxWidth < 545;
@@ -323,17 +335,12 @@ class _ResourcesState extends State<ResourcesApp> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (box.maxHeight > 122)
-                  SizedBox(
-                    height: math.max(20, font * 1.3 + 4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: WinMenuBar(globalShortcuts: window.active, compact: true, items: _menus(narrow)),
-                        ),
-                        if (rate == .paused && box.maxWidth > 400)
-                          const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Text('已停止监视')),
-                      ],
-                    ),
+                  Row(
+                    children: [
+                      Expanded(child: _commands(narrow)),
+                      if (rate == .paused && box.maxWidth > 400)
+                        const Padding(padding: .symmetric(horizontal: 6), child: Text('已停止监视')),
+                    ],
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(5, 3, 5, 0),
@@ -347,22 +354,22 @@ class _ResourcesState extends State<ResourcesApp> {
                           label: Text(
                             p.title,
                             key: ValueKey('res-tab-${p.name}'),
-                            style: TextStyle(color: ink, fontSize: 12, height: 1.25),
+                            style: .new(color: ink, fontSize: 12, lineHeight: 1.25),
                           ),
                         ),
                     ],
                   ),
                 ),
                 Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.fromLTRB(5, 0, 5, 5),
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: paper,
-                      border: Border(
-                        left: BorderSide(color: edge),
-                        right: BorderSide(color: edge),
-                        bottom: BorderSide(color: edge),
+                  child: Div(
+                    style: .new(
+                      margin: const EdgeInsets.fromLTRB(5, 0, 5, 5),
+                      padding: const .all(6),
+                      bgColor: paper,
+                      border: .only(
+                        borderLeft: .new(borderColor: edge),
+                        borderRight: .new(borderColor: edge),
+                        borderBottom: .new(borderColor: edge),
                       ),
                     ),
                     child: charts
@@ -382,7 +389,10 @@ class _ResourcesState extends State<ResourcesApp> {
                         : Row(
                             children: [
                               Expanded(child: content),
-                              Align(alignment: Alignment.topCenter, child: _graphToggle(narrow, false)),
+                              Div(
+                                style: .new(alignment: .topCenter),
+                                child: _graphToggle(narrow, false),
+                              ),
                             ],
                           ),
                   ),

@@ -37,8 +37,9 @@ class const WinTree({
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final selected = Color(skin.dark ? (active ? 0xff274c69 : 0xff414141) : (active ? 0xffcce8ff : 0xffe5e5e5));
     final hover = Color(skin.dark ? 0xff343e47 : 0xffe5f3ff);
+    final line = math.max(rowHeight, scaler.scale(13) * 1.38 + 4);
     return WinScrollFrame(
-      verticalStep: math.max(rowHeight, scaler.scale(13) * 1.38 + 4),
+      verticalStep: line,
       child: base.Tree(
         controller: controller,
         immediateTap: true,
@@ -47,12 +48,13 @@ class const WinTree({
         expandOnTap: expandOnTap,
         labelTooltip: _tooltip,
         style: core.TreeStyle(
-          rowHeight: math.max(rowHeight, scaler.scale(13) * 1.38 + 4),
+          rowHeight: line,
           indent: indent,
           labelReserve: scaler.scale(12) * 5,
           rowPadding: const EdgeInsetsDirectional.only(start: 4, end: 6),
           tree: core.Style(fontSize: 12, lineHeight: 1.38, color: skin.ink, iconColor: skin.ink, iconSize: 16),
           row: core.Style(
+            options: skin.aero ? null : const .new(snapDecoration: true, isAntiAlias: false),
             textOverflow: .ellipsis,
             color: skin.ink,
             iconSize: 16,

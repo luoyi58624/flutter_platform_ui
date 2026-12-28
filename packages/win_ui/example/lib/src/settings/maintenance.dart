@@ -22,8 +22,8 @@ extension _Maintenance on _Page {
               Positioned(
                 right: 0,
                 bottom: 0,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: prefs.surface),
+                child: Div(
+                  style: .new(borderRadius: const BorderRadius.all(.circular(999)), bgColor: prefs.surface),
                   child: Padding(
                     padding: const EdgeInsets.all(2),
                     child: WinIcon(severity.symbol, size: 19, color: tint),
@@ -34,8 +34,8 @@ extension _Maintenance on _Page {
         ),
       ),
       group([
-        Text(text, style: const TextStyle(fontSize: 20, height: 1.36)),
-        if (detail.isNotEmpty) Text(detail, style: TextStyle(color: muted, fontSize: 13, height: 1.55)),
+        Text(text, style: .new(fontSize: 20, lineHeight: 1.36)),
+        if (detail.isNotEmpty) Text(detail, style: .new(color: muted, fontSize: 13, lineHeight: 1.55)),
       ]),
     );
   }
@@ -240,10 +240,7 @@ extension _Maintenance on _Page {
       note('保存“文档”文件夹中的当前文件。你可以浏览不同版本，或将备份还原到新的文件夹。'),
       row(
         ShellIcon.entry(target, size: 34),
-        group([
-          Text(target.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text(target.path, style: TextStyle(color: muted)),
-        ]),
+        group([Text(target.name, style: .new(fontWeight: .w600)), Text(target.path, style: .new(color: muted))]),
       ),
       link('更改备份位置', _destination),
       if (!valid) block(const WinInfoBar('备份位置已不可用，请选择其他文件夹。', severity: .warning)),

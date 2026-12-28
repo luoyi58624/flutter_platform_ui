@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show AssetManifest, FontLoader, rootBundle;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:win_example/src/ui.dart';
 
 /// Optional real-font evidence. Without the environment variables these are ordinary widget tests.
 abstract final class Evidence {
@@ -27,20 +27,24 @@ abstract final class Evidence {
   /// 在真实异步区预热桌面素材，避免首次截图早于图标解码完成。
   static Future<void> desktopAssets(WidgetTester tester) async {
     if (_dir == null) return;
-    const anchor = SizedBox.shrink(key: ValueKey('assets'));
-    await tester.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: anchor));
-    final context = tester.element(find.byKey(anchor.key!));
     await tester.runAsync(() async {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
       final paths = manifest.listAssets().where((p) => p.startsWith('assets/'));
       expect(paths, contains('assets/desktop.jpg'));
-      if (!context.mounted) return;
-      await Future.wait([for (final path in paths) precacheImage(AssetImage(path), context)]);
+      // Image 按视口物理尺寸分桶，预解裸 AssetImage 不会命中缩略图的缓存。
+      await Future.wait([
+        for (final path in paths.where((e) => e.startsWith('assets/icons/')))
+          for (final side in [32.0, 64.0, 96.0])
+            Image.preload(path, size: .square(side), devicePixelRatio: 1, fit: .contain),
+      ]);
     });
     await tester.pump();
   }
 
   static Future<GlobalKey> mount(WidgetTester tester, Widget child, Size size, {double scale = 1}) async {
+    if (_dir != null) {
+      await tester.runAsync(() => Image.preload('assets/desktop.jpg', size: size, devicePixelRatio: 1));
+    }
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     tester.platformDispatcher.textScaleFactorTestValue = scale;

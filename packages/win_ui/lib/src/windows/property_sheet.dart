@@ -6,6 +6,7 @@ import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../components.dart';
 import '../controls/button.dart';
 import '../controls/scroll_frame.dart';
 import '../controls/skin.dart';
@@ -28,16 +29,25 @@ class const WinPropertyRow(
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
     final width = labelWidth * scale.clamp(1, 1.5);
-    final style = heading ? const TextStyle(fontWeight: FontWeight.w600) : null;
+    // 属性行也可直接放在桌面或普通分组框内，不能依赖对话框设置的默认字色。
+    final skin = ControlSkin.of(context);
+    final style = TextStyle(
+      color: skin.controlInk,
+      fontFamily: skin.controlFamily,
+      fontFamilyFallback: WinComponents.fontFallback,
+      fontSize: skin.controlFontSize,
+      fontWeight: heading ? .w600 : .w400,
+      height: 1.4,
+    );
     final title = Text(label, style: style);
     final content = value is Widget ? value as Widget : Text(value.toString(), style: style);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3.5),
+      padding: const .symmetric(vertical: 3.5),
       child: LayoutBuilder(
         builder: (context, box) {
           final stacked = box.maxWidth < width + (leading == null ? 0 : 24) + 105 * scale;
           return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               if (leading != null)
                 Padding(
@@ -47,8 +57,8 @@ class const WinPropertyRow(
               if (stacked)
                 Expanded(
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .stretch,
                     children: [title, const SizedBox(height: 3), content],
                   ),
                 )

@@ -24,20 +24,25 @@ class const WinDialog({
   final Widget? icon,
   final VoidCallback? onClose,
 
+  /// 禁用标题栏关闭和 Esc。仅用于必须从明确命令中选择结果的对话框。
+  final bool closeEnabled = true,
+
   /// 正文默认自动纵向滚动。含表格、文件视图等自带滚动的正文可关闭它，以获得有限的视口高度。
   final bool scrollable = true,
   final EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(22, 16, 22, 22),
 }) extends StatefulWidget {
   /// 弹出可拖动的对话框，使用 [Navigator.pop] 传回结果。默认点击外部不丢失草稿。
+  /// 依赖窗口 DPI 的布局可以提供 [widthBuilder] 代替固定 [width]，跨屏时保留当前输入。
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
     double width = 420,
+    double Function(BuildContext context)? widthBuilder,
     bool dismissible = false,
   }) => base.Dialog.show<T>(
     context,
     builder: (context) => _DialogArea(
-      width: width,
+      width: widthBuilder?.call(context) ?? width,
       dismissible: dismissible,
       child: Builder(builder: builder),
     ),
@@ -292,7 +297,7 @@ class _WinDialogState extends State<WinDialog> {
       autofocus: true,
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
-          _close();
+          if (widget.closeEnabled) _close();
           return .handled;
         }
         return .ignored;
@@ -307,7 +312,14 @@ class _WinDialogState extends State<WinDialog> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: skin.paper,
-              border: Border.all(color: skin.fluent ? skin.accent : skin.edge, width: skin.fluent ? 2 : 1),
+              border: .all(
+                color: skin.fluent ? skin.accent : skin.edge,
+                width: skin.fluent
+                    ? 2
+                    : skin.classic
+                    ? 1 / MediaQuery.devicePixelRatioOf(context)
+                    : 1,
+              ),
               borderRadius: BorderRadius.circular(skin.aero ? 5 : 0),
               boxShadow: const [BoxShadow(color: Color(0x51000000), blurRadius: 28, offset: Offset(0, 9))],
             ),
@@ -352,7 +364,7 @@ class _WinDialogState extends State<WinDialog> {
                         WinCommandButton(
                           width: 46,
                           height: 30,
-                          onPressed: _close,
+                          onPressed: widget.closeEnabled ? _close : null,
                           tooltip: '关闭',
                           style: const Style(
                             onHover: Style(bgColor: Color(0xffe81123), color: Color(0xffffffff)),

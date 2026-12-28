@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 
@@ -16,12 +15,13 @@ enum DeskApp {
   terminal('命令提示符', 'terminal', 'cmd.exe', 'M', '终端 命令行 mingling cmd terminal'),
   projects('项目资料库', 'docs', 'ProjectFiles.exe', 'X', '收藏 项目 文档 xiangmu'),
   run('运行', 'run', 'Run.exe', 'Y', '运行 打开 yunxing run'),
-  resources('资源监视器', 'resmon', 'resmon.exe', 'Z', '性能 进程 系统监视 CPU 内存 磁盘 网络 资源 ziyuan resource monitor');
+  resources('资源监视器', 'resmon', 'resmon.exe', 'Z', '性能 进程 系统监视 CPU 内存 磁盘 网络 资源 ziyuan resource monitor'),
+  controls('Windows 控件', 'controls', 'WinControls.exe', 'W', '控件 示例 按钮 表单 组件 kongjian gallery controls win_ui');
 
   const DeskApp(this.title, this.asset, this.process, this.group, this.keywords);
   final String title, asset, process, group, keywords;
 
-  bool get multiple => this == explorer || this == notepad || this == photos || this == terminal;
+  bool get multiple => this == explorer || this == notepad || this == photos || this == terminal || this == controls;
   bool get shownInStart => this != run;
 
   Size get initialSize => switch (this) {
@@ -29,6 +29,7 @@ enum DeskApp {
     settings => const Size(1040, 720),
     tasks => const Size(889, 617),
     resources => const Size(790, 594),
+    controls => const .new(924, 626),
     notepad => const Size(760, 530),
     calculator => const Size(344, 540),
     calendar => const Size(900, 620),
@@ -124,14 +125,9 @@ class const ShellIcon(
             'pdf' => WinStockIcon(.pdf, size: size),
             'run' => WinStockIcon(.run, size: size),
             'resmon' => WinStockIcon(.resourceMonitor, size: size),
+            'controls' => CustomPaint(size: .square(size), painter: const _ControlsIcon()),
             null => const SizedBox.shrink(),
-            _ => Image.asset(
-              'assets/icons/$asset.png',
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
-              excludeFromSemantics: true,
-              gaplessPlayback: true,
-            ),
+            _ => Image('assets/icons/$asset.png', fit: .contain, filterQuality: .medium),
           };
     return SizedBox.square(
       dimension: size,
@@ -145,14 +141,14 @@ class const ShellIcon(
               bottom: 0,
               width: size * .42,
               height: size * .42,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xfffafafa),
-                  border: Border.all(color: const Color(0xff888888), width: .6),
+              child: Div(
+                style: .new(
+                  bgColor: const .new(0xfffafafa),
+                  border: .all(borderColor: const .new(0xff888888), borderWidth: .6),
                 ),
                 child: Center(
-                  child: Transform.rotate(
-                    angle: -.785398,
+                  child: Div(
+                    style: .new(transform: .rotate(-.785398)),
                     child: WinIcon(.forward, size: size * .34, color: const Color(0xff356cb4)),
                   ),
                 ),
@@ -162,4 +158,36 @@ class const ShellIcon(
       ),
     );
   }
+}
+
+/// 桌面、开始菜单和标题栏共用控制面板图形，直接在目标像素尺寸绘制。
+class _ControlsIcon extends CustomPainter {
+  const _ControlsIcon();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..isAntiAlias = false;
+    canvas.save();
+    canvas.scale(size.width / 32, size.height / 32);
+    void box(double x, double y, double w, double h, int color) =>
+        canvas.drawRect(.fromLTWH(x, y, w, h), paint..color = .new(color));
+
+    box(1, 5, 30, 23, 0x46000000);
+    box(0, 4, 31, 23, 0xff40627b);
+    box(1, 5, 29, 21, 0xffd7edfc);
+    box(2, 6, 27, 19, 0xff147bb9);
+    box(2, 6, 27, 8, 0xff2399d4);
+    box(2, 6, 27, 1, 0xff6ac9ed);
+    for (final (x, y) in const [(7.0, 10.0), (15.0, 17.0), (23.0, 12.0)]) {
+      box(x, 8, 2, 15, 0xff084c88);
+      box(x + 1, 8, 1, 15, 0xff9cddf7);
+      box(x - 2, y + 1, 6, 5, 0xff125579);
+      box(x - 2, y, 6, 4, 0xfff6feff);
+      box(x - 2, y + 3, 6, 1, 0xffb0cddf);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ControlsIcon oldDelegate) => false;
 }

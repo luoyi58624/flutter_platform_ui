@@ -28,7 +28,7 @@ class _GridState extends State<_TaskGrid> {
     focusNode: _focus,
     headerCellBuilder: _header,
     emptyBuilder: (_, _) => Center(
-      child: Text('没有可显示的项目。', style: TextStyle(color: owner.muted)),
+      child: Text('没有可显示的项目。', style: .new(color: owner.muted)),
     ),
   );
   TaskPage? _page;
@@ -127,9 +127,7 @@ class _GridState extends State<_TaskGrid> {
     final face = Color(owner.dark ? 0xfff0f0f0 : 0xff111111);
     Widget text(String label, double size, Color color) => Text(
       label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: size, height: 1.14, color: color),
+      style: .new(fontSize: size, lineHeight: 1.14, color: color, maxLines: 1, textOverflow: .ellipsis),
     );
     final content = WinDetailsHeader(
       key: ValueKey('task-field-${field.name}'),
@@ -174,7 +172,7 @@ class _GridState extends State<_TaskGrid> {
     if (page != .processes) return width;
     final used = _fields
         .where((f) => f != .name)
-        .fold<double>(WinScrollFrame.thickness, (sum, f) => sum + owner._width(f) * widget.scale);
+        .fold<double>(0, (sum, f) => sum + owner._width(f) * widget.scale);
     return (widget.viewportWidth - used).clamp(246.0, 370.0);
   }
 
@@ -199,7 +197,6 @@ class _GridState extends State<_TaskGrid> {
     final heat = owner._heat(line, field);
     final edge = Color(owner.dark ? 0xff404040 : 0xffefefef);
     final border = heat != null ? Color(owner.dark ? 0xff595139 : 0xfff3e5aa) : edge;
-    final selected = view.selected == line.id;
     final detail = page == .details || page == .services;
     final padding = detail ? 6.0 : 8.0;
     final fg = owner.ink;
@@ -208,34 +205,26 @@ class _GridState extends State<_TaskGrid> {
       child = _name(line, detail);
     } else if (!line.heading) {
       final suspended = field == .status && value == '已挂起' && totals;
-      child = Align(
-        alignment: field.number ? Alignment.centerRight : Alignment.centerLeft,
-        child: suspended
-            ? const WinTooltip(message: '此进程处于挂起状态，以提高系统性能。', child: _Leaf())
-            : Text(
-                value,
+      child = suspended
+          ? const WinTooltip(message: '此进程处于挂起状态，以提高系统性能。', child: _Leaf())
+          : Text(
+              value,
+              style: .new(
+                color: fg,
+                fontSize: 13,
+                lineHeight: 1.25,
+                fontFeatureSettings: field.number ? const [FontFeature.tabularFigures()] : null,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 13,
-                  height: 1.25,
-                  fontFeatures: field.number ? const [FontFeature.tabularFigures()] : null,
-                ),
+                textOverflow: .ellipsis,
               ),
-      );
+            );
     }
-    return SizedBox.expand(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: heat,
-          border: selected || detail ? null : Border(right: BorderSide(color: border)),
-        ),
-        child: Padding(
-          padding: name ? EdgeInsets.zero : EdgeInsets.symmetric(horizontal: padding),
-          child: child,
-        ),
-      ),
+    return _TaskCell(
+      heat: heat,
+      border: detail ? null : border,
+      padding: name ? .zero : .symmetric(horizontal: padding),
+      alignment: field.number ? .centerRight : .centerLeft,
+      child: child,
     );
   }
 
@@ -280,9 +269,13 @@ class _GridState extends State<_TaskGrid> {
           Expanded(
             child: Text(
               line.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: heading ? 16 : 13, height: 1.25, color: heading ? owner.link : owner.ink),
+              style: .new(
+                fontSize: heading ? 16 : 13,
+                lineHeight: 1.25,
+                color: heading ? owner.link : owner.ink,
+                maxLines: 1,
+                textOverflow: .ellipsis,
+              ),
             ),
           ),
         ],
@@ -301,7 +294,13 @@ class _GridState extends State<_TaskGrid> {
       highlightCurrent: false,
       cellPadding: EdgeInsets.zero,
       headerHeight: header,
-      headerDivider: BorderSide(color: Color(owner.dark ? 0xff606060 : 0xffa8a8a8), width: totals ? 1.5 : 1),
+      styleBuilder: (defaults) => _TaskCell.rowHighlights(defaults).copyWith(
+        header: defaults.header.copyWith(
+          border: Border.only(
+            borderBottom: .new(borderColor: .new(owner.dark ? 0xff606060 : 0xffa8a8a8), borderWidth: totals ? 1.5 : 1),
+          ),
+        ),
+      ),
       rowHeight: rowHeight,
       event: TableEvent(
         onCurrentChanged: (row) {
@@ -328,6 +327,40 @@ class _GridState extends State<_TaskGrid> {
             ..addEntries(map.entries.map((e) => MapEntry(e.key as _Field, e.value)));
         },
       ),
+    );
+  }
+}
+
+/// 热力图在行背景之上，行高亮时只让出单元格的底色和分隔线。
+/// 订阅行的变量而非单元格的悬停位；同一行内横移不刷新表格或重建文字。
+class const _TaskCell({
+  required final Color? heat,
+  required final Color? border,
+  required final EdgeInsets padding,
+  required final Alignment alignment,
+  required final Widget? child,
+}) extends StatelessWidget {
+  static const _highlight = Style(vars: {#_taskRowHighlight: true});
+
+  static TableStyle rowHighlights(TableStyle defaults) => defaults.copyWith(
+    row: defaults.row.merge(const Style(onHover: _highlight, onSelected: _highlight)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final highlighted = (heat != null || border != null) && Div.of(context).getVar<bool>(#_taskRowHighlight) == true;
+    return Div(
+      style: .new(
+        width: '100%',
+        height: '100%',
+        padding: padding,
+        alignment: alignment,
+        bgColor: highlighted ? null : heat,
+        border: highlighted || border == null ? null : .only(borderRight: .new(borderColor: border)),
+        // 相邻行的热力底色也要共用物理边界，否则下一行会在当前行的末像素上混入黄色。
+        options: const .new(physicalPixels: true, snapDecoration: true, isAntiAlias: false),
+      ),
+      child: child,
     );
   }
 }

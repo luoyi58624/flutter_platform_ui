@@ -67,15 +67,18 @@ class _StartFrameState extends State<_StartFrame> {
     if (height != null && height != _beginHeight) prefs.update((p) => p.startHeight = height);
   }
 
-  Widget _handle({required bool horizontal}) => MouseRegion(
-    cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
-    child: Listener(
+  Widget _handle({required bool horizontal}) => Div(
+    event: .new(cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown),
+    child: Div(
       key: ValueKey(horizontal ? 'start-width' : 'start-height'),
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: _start,
-      onPointerMove: (e) => _move(e, horizontal),
-      onPointerUp: _finish,
-      onPointerCancel: _finish,
+      style: .new(width: '100%', height: '100%'),
+      event: .new(
+        behavior: .opaque,
+        onPointerDown: (e) => _start(e.pointerEvent as PointerDownEvent),
+        onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent, horizontal),
+        onPointerUp: (e) => _finish(e.pointerEvent),
+        onPointerCancel: _finish,
+      ),
     ),
   );
 

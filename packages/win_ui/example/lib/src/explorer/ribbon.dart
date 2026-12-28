@@ -6,7 +6,10 @@ class const _QuickCommands({required final ExplorerModel model, required final G
   Widget build(BuildContext context) {
     final fs = model.files;
     final tint = model.prefs.accentOnWindows ? const Color(0xffffffff) : model.prefs.foreground;
-    Widget divider() => ColoredBox(color: tint.withValues(alpha: .26), child: const SizedBox(width: 1, height: 16));
+    Widget divider() => Div(
+      style: .new(bgColor: tint.withValues(alpha: .26)),
+      child: const SizedBox(width: 1, height: 16),
+    );
     final tools = model.searching
         ? _Tab.search
         : model.trash
@@ -64,7 +67,7 @@ class const _QuickCommands({required final ExplorerModel model, required final G
                     .archive => '压缩的文件夹工具',
                     .trash => '回收站工具',
                     _ => '搜索工具',
-                  }, style: TextStyle(fontSize: 12, color: model.prefs.foreground)),
+                  }, style: .new(fontSize: 12, color: model.prefs.foreground)),
                 ),
               ),
             ),
@@ -247,11 +250,11 @@ class _RibbonState extends State<_Ribbon> {
       ),
   ];
 
-  Widget _group(String label, List<Widget> children) => Container(
-    height: 89,
-    padding: const EdgeInsets.symmetric(horizontal: 5),
-    decoration: BoxDecoration(
-      border: Border(right: BorderSide(color: owner.edge)),
+  Widget _group(String label, List<Widget> children) => Div(
+    style: .new(
+      height: 89,
+      padding: const .symmetric(horizontal: 5),
+      border: .only(borderRight: .new(borderColor: owner.edge)),
     ),
     child: Column(
       children: [
@@ -260,7 +263,7 @@ class _RibbonState extends State<_Ribbon> {
           child: Row(mainAxisSize: MainAxisSize.min, children: children),
         ),
         const Spacer(),
-        Text(label, maxLines: 1, style: TextStyle(color: owner.muted, fontSize: 11, height: 1.15)),
+        Text(label, style: .new(color: owner.muted, fontSize: 11, lineHeight: 1.15, maxLines: 1)),
         const SizedBox(height: 2),
       ],
     ),
@@ -297,10 +300,14 @@ class _RibbonState extends State<_Ribbon> {
         SizedBox(height: items != null && label.contains('\n') ? 2 : 4),
         Text(
           label,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11.5, height: 1.2, color: ink),
+          style: .new(
+            fontSize: 11.5,
+            lineHeight: 1.2,
+            color: ink,
+            textAlign: .center,
+            maxLines: 2,
+            textOverflow: .ellipsis,
+          ),
         ),
         if (items != null) WinIcon(.down, size: 9, color: ink),
       ],
@@ -344,9 +351,7 @@ class _RibbonState extends State<_Ribbon> {
             Expanded(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: ink),
+                style: .new(fontSize: 12, color: ink, maxLines: 1, textOverflow: .ellipsis),
               ),
             ),
           ],
@@ -594,7 +599,7 @@ class _RibbonState extends State<_Ribbon> {
         onHover: Style(bgColor: Color(owner.dark ? 0xff354755 : 0xffe5f3ff)),
       ),
       onPressed: () => setState(() => _tab = selected && !_pinned ? null : item),
-      child: Text(item.text, style: TextStyle(fontSize: 12, color: ink)),
+      child: Text(item.text, style: .new(fontSize: 12, color: ink)),
     );
   }
 
@@ -613,10 +618,10 @@ class _RibbonState extends State<_Ribbon> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              height: 24,
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: owner.edge)),
+            Div(
+              style: .new(
+                height: 24,
+                border: .only(borderBottom: .new(borderColor: owner.edge)),
               ),
               child: Row(
                 children: [
@@ -630,10 +635,10 @@ class _RibbonState extends State<_Ribbon> {
                       onHover: Style(bgColor: Color(0xff1878cc)),
                       onTap: Style(bgColor: Color(0xff005a9f)),
                     ),
-                    child: const Text('文件', style: TextStyle(fontSize: 12, color: Color(0xffffffff))),
+                    child: const Text('文件', style: .new(fontSize: 12, color: .new(0xffffffff))),
                   ),
                   Expanded(
-                    child: SingleChildScrollView(
+                    child: Scroll.single(
                       scrollDirection: Axis.horizontal,
                       child: Row(children: [for (final t in tabs) _label(t)]),
                     ),
@@ -657,19 +662,19 @@ class _RibbonState extends State<_Ribbon> {
               ),
             ),
             if (_tab != null)
-              Container(
-                height: extent,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: _surface,
-                  border: Border(bottom: BorderSide(color: owner.edge)),
+              Div(
+                style: .new(
+                  height: extent,
+                  width: '100%',
+                  bgColor: _surface,
+                  border: .only(borderBottom: .new(borderColor: owner.edge)),
                   boxShadow: _pinned
                       ? null
                       : const [BoxShadow(color: Color(0x30000000), blurRadius: 5, offset: Offset(0, 3))],
                 ),
-                child: SingleChildScrollView(
+                child: Scroll.single(
                   scrollDirection: Axis.horizontal,
-                  child: SingleChildScrollView(
+                  child: Scroll.single(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Row(mainAxisSize: MainAxisSize.min, children: _groups(_tab!)),
                   ),
@@ -688,7 +693,10 @@ class _RibbonState extends State<_Ribbon> {
           padding: EdgeInsets.only(top: 24 + (_pinned ? extent : 0)),
           child: widget.child,
         ),
-        Align(alignment: Alignment.topCenter, child: ribbon),
+        Div(
+          style: .new(alignment: .topCenter, width: '100%', height: '100%'),
+          child: ribbon,
+        ),
       ],
     );
   }

@@ -64,4 +64,12 @@ export 'src/windows/window.dart'
         WinWindowPreview;
 export 'src/windows/taskbar.dart' show WinTaskbar, WinTaskbarEdge, WinTaskButton, WinFlyoutSurface;
 export 'src/windows/dialog.dart' show WinDialog;
+export 'src/windows/file_dialog.dart' show WinFileDialog, WinFileDialogMode;
+export 'src/windows/find_replace.dart' show WinFindReplaceDialog;
+export 'src/windows/font_dialog.dart' show WinFontDialog;
+export 'src/windows/page_setup.dart' show WinPageSetupDialog;
+export 'src/windows/print_dialog.dart' show WinPrintDialog, WinPrinter, WinPrintRequest;
+export 'src/windows/message_box.dart' show WinMessageBox, WinMessageButtons, WinMessageResult;
+export 'src/windows/task_dialog.dart' show WinTaskDialog, WinTaskCommand, WinTaskResult;
 export 'src/windows/property_sheet.dart' show WinPropertySheet, WinPropertyRow;
+export 'src/windows/wizard.dart' show WinWizard, WinWizardPage;

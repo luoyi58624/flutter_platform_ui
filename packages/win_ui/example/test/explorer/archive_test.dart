@@ -8,6 +8,7 @@ import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -54,7 +55,7 @@ void main() {
     await d.click(d.key('ribbon-全部提取'));
     await d.save('explorer-extract');
     await d.type(r'Q:\missing\dir', enter: true);
-    expect(find.textContaining('找不到上级目录'), findsOneWidget);
+    expect(DeskLabels.containing('找不到上级目录'), findsOneWidget);
     await d.click(d.key('extract-path'));
     await d.type(r'%USERPROFILE%\Documents\提取内容');
     await d.click(d.key('extract-ok'));

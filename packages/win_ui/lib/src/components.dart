@@ -2,6 +2,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import 'menus/menu.dart' show WinSelectionStyle;
+
 /// 只关闭框内直接子视口的浮动条；滚动行中的编辑器仍按自己的样式工作。
 class FrameScope extends InheritedWidget {
   const FrameScope({super.key, required this.outer, required super.child});
@@ -33,7 +35,7 @@ class WinFluent extends InheritedTheme {
   bool updateShouldNotify(WinFluent oldWidget) => oldWidget.enabled != enabled;
 }
 
-/// Windows appearance for a subtree. The default flat style is Windows 10.
+/// 子树的 Windows 外观预设，默认使用 Windows 10 桌面样式。
 @immutable
 class WinComponents extends Components {
   const WinComponents({this.win7 = false, this.accent, this.accentTitleBar = false, this.caretStyle});
@@ -41,7 +43,7 @@ class WinComponents extends Components {
   /// 让原生 Text、菜单和基础控件使用一致的中文后备字体，避免同一列表中混入不同字面高度。
   static const fontFallback = ['Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC'];
 
-  /// Opt into Aero surfaces, classic menu gutters and rounded controls.
+  /// 使用 Aero 表面、经典菜单图标栏和圆角控件。
   final bool win7;
 
   /// 可选的个性化强调色，未设置时仍按亮度与版本选择预设。
@@ -53,6 +55,26 @@ class WinComponents extends Components {
   /// 当前作用域内的插入光标预设。单个文本框指定的颜色、宽度或闪烁配置优先。
   final CaretStyle? caretStyle;
 
+  /// 桌面偏好包含大量与外观无关的开关。等值预设不必让所有依赖控件重建。
+  /// 子类可增加自己的预设，不能只比较这里的四个字段，否则会吞掉子类的变化。
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      runtimeType == WinComponents &&
+          other is WinComponents &&
+          other.runtimeType == WinComponents &&
+          win7 == other.win7 &&
+          accent == other.accent &&
+          accentTitleBar == other.accentTitleBar &&
+          caretStyle == other.caretStyle;
+
+  @override
+  int get hashCode => Object.hash(runtimeType, win7, accent, accentTitleBar, caretStyle);
+
+  /// 右键编辑命令使用桌面面板。触摸菜单、选区手柄与放大镜仍由选区宿主决定。
+  @override
+  SelectionStyle get selectionStyle => const WinSelectionStyle();
+
   /// 经典列表使用独立的滚动框；普通滚动区域仍保留浮动条，不遮挡固定列。
   @override
   ScrollbarBuilder get scrollbarBuilder =>
@@ -62,7 +84,7 @@ class WinComponents extends Components {
       ? const DesktopScrollbar(radius: 0, crossAxisMargin: 2, thickness: 2, activeThickness: 8)
       : const DesktopScrollbar(radius: 0, crossAxisMargin: 1, thickness: 7, activeThickness: 10);
 
-  /// Subscribe to the nearest preset. Standalone controls use Windows 10.
+  /// 读取并订阅最近的预设；独立控件默认使用 Windows 10 样式。
   static WinComponents of(BuildContext context) => switch (ComponentProvider.of(context)) {
     WinComponents preset => preset,
     _ => const WinComponents(),
@@ -74,6 +96,8 @@ class WinComponents extends Components {
       fontFamily: 'Segoe UI',
       fontFamilyFallback: fontFallback,
       fontSize: win7 ? 12 : 14,
+      // Win32 的选中文字使用系统高亮色和白字，独立于应用标题栏的个性化颜色。
+      onSelection: win7 ? null : const .new(bgColor: .new(0xff0078d7), color: .new(0xffffffff)),
       vars: {
         Tokens.bgColor: const Color(0xfff0f0f0),
         Tokens.cardColor: const Color(0xffffffff),

@@ -2,8 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 import 'preferences.dart';
@@ -18,15 +17,20 @@ class const DesktopWallpaper({
   @override
   Widget build(BuildContext context) {
     final p = preferences;
-    if (p.highContrast && wallpaper == null) return ColoredBox(color: p.surface, child: const SizedBox.expand());
+    if (p.highContrast && wallpaper == null) {
+      return Div(
+        style: .new(bgColor: p.surface),
+        child: const SizedBox.expand(),
+      );
+    }
     final picture = wallpaper ?? (p.showWallpaper ? p.wallpaper : Wallpaper.solid);
     final png = wallpaper == null ? p.desktopPng : p.lockPng;
-    return ColoredBox(
-      color: p.background,
+    return Div(
+      style: .new(bgColor: p.background),
       child: picture == .solid
           ? const SizedBox.expand()
           : picture == .custom && png != null
-          ? Image.memory(png, fit: fit ?? p.fit, gaplessPlayback: true, excludeFromSemantics: true)
+          ? Image.memory(png, fit: fit ?? p.fit)
           : WallpaperPicture(picture, fit: fit ?? p.fit),
     );
   }
@@ -68,14 +72,14 @@ class const WallpaperPicture(final Wallpaper? image, {super.key, final BoxFit fi
     }
   }
 
-  /// 缩略图可按物理宽度解码，避免图标视图同时保留多张全尺寸截图。
-  static Widget entry(Entry item, {BoxFit fit = BoxFit.contain, int? cacheWidth}) => item.png == null
-      ? WallpaperPicture.file(item.target, fit: fit)
-      : Image.memory(item.png!, fit: fit, cacheWidth: cacheWidth, excludeFromSemantics: true, gaplessPlayback: true);
+  /// 内核图片根据实际布局框与缩放比解码，缩略图无需预估缓存宽度。
+  static Widget entry(Entry item, {BoxFit fit = BoxFit.contain}) =>
+      item.png == null ? WallpaperPicture.file(item.target, fit: fit) : Image.memory(item.png!, fit: fit);
   @override
   Widget build(BuildContext context) => switch (image) {
-    .windows => Image.asset('assets/desktop.jpg', fit: fit, gaplessPlayback: true, excludeFromSemantics: true),
-    .dusk || .ocean || .aurora || .fjord || .dunes || .glacier || .silk || .indigo => ClipRect(
+    .windows => Image('assets/desktop.jpg', fit: fit),
+    .dusk || .ocean || .aurora || .fjord || .dunes || .glacier || .silk || .indigo => Div(
+      style: .new(clipBehavior: .hardEdge),
       child: FittedBox(
         fit: fit,
         child: CustomPaint(size: const Size(1600, 900), painter: _Landscape(image!)),
@@ -87,6 +91,15 @@ class const WallpaperPicture(final Wallpaper? image, {super.key, final BoxFit fi
 
 /// 示例图在逻辑画布上绘制，不需要文件 I/O，也不为资源管理器的每个缩略图创建大位图。
 class _Landscape extends CustomPainter {
+  /// 保留壁纸画布的任意渐变端点，避免转换为固定 CSS 角度时改变明暗分界。
+  static ui.Shader _linear(Rect bounds, Alignment begin, Alignment end, List<Color> colors, [List<double>? stops]) =>
+      ui.Gradient.linear(
+        begin.withinRect(bounds),
+        end.withinRect(bounds),
+        colors,
+        stops ?? (colors.length == 2 ? null : [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)]),
+      );
+
   const _Landscape(this.image);
   final Wallpaper image;
   static const _area = Rect.fromLTWH(0, 0, 1600, 900);
@@ -116,15 +129,8 @@ class _Landscape extends CustomPainter {
     final sky = night
         ? const [Color(0xff080c2c), Color(0xff133069), Color(0xff3f8da2), Color(0xff5ee2c6)]
         : const [Color(0xff077bb6), Color(0xff84d4f6), Color(0xfffdf5d6), Color(0xffff9c5d)];
-    void fill(Rect rect, List<Color> colors) => canvas.drawRect(
-      rect,
-      paint
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: colors,
-        ).createShader(rect),
-    );
+    void fill(Rect rect, List<Color> colors) =>
+        canvas.drawRect(rect, paint..shader = _linear(rect, Alignment.topCenter, Alignment.bottomCenter, colors));
     fill(const Rect.fromLTWH(0, 0, 1600, 620), sky);
     fill(const Rect.fromLTWH(0, 620, 1600, 280), sky.reversed.toList());
     final rng = math.Random(75);
@@ -152,11 +158,12 @@ class _Landscape extends CustomPainter {
         canvas.drawPath(
           band,
           paint
-            ..shader = LinearGradient(
-              begin: const Alignment(-.2, -1),
-              end: Alignment.bottomCenter,
-              colors: [const Color(0x0038ffdf), i == 1 ? const Color(0x819780ff) : const Color(0x862efdb4)],
-            ).createShader(const Rect.fromLTWH(0, 35, 1600, 340)),
+            ..shader = _linear(
+              const Rect.fromLTWH(0, 35, 1600, 340),
+              const Alignment(-.2, -1),
+              Alignment.bottomCenter,
+              [const Color(0x0038ffdf), i == 1 ? const Color(0x819780ff) : const Color(0x862efdb4)],
+            ),
         );
       }
     } else {
@@ -240,15 +247,7 @@ class _Landscape extends CustomPainter {
         : const [0xff963851, 0xffffd979, 0xffffdf8b, 0xffff9754, 0xffe04b30, 0xff992b37, 0xff391936];
     Color c(int index) => Color(swatches[index]);
     final paint = Paint();
-    canvas.drawRect(
-      _area,
-      paint
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: const Alignment(0, .18),
-          colors: [c(0), c(1)],
-        ).createShader(_area),
-    );
+    canvas.drawRect(_area, paint..shader = _linear(_area, Alignment.topCenter, const Alignment(0, .18), [c(0), c(1)]));
     canvas.drawCircle(
       Offset(ice ? 1240 : 570, 343),
       91,
@@ -272,11 +271,11 @@ class _Landscape extends CustomPainter {
       canvas.drawPath(
         bank,
         paint
-          ..shader = LinearGradient(
-            begin: Alignment(i.isOdd ? -1 : 1, -.45),
-            end: Alignment(i.isOdd ? 1 : -1, 1),
-            colors: [bright, c(i < 3 ? 3 : 5), shade],
-          ).createShader(bank.getBounds()),
+          ..shader = _linear(bank.getBounds(), Alignment(i.isOdd ? -1 : 1, -.45), Alignment(i.isOdd ? 1 : -1, 1), [
+            bright,
+            c(i < 3 ? 3 : 5),
+            shade,
+          ]),
       );
       final shadow = Path()
         ..moveTo(center, top)
@@ -288,11 +287,10 @@ class _Landscape extends CustomPainter {
       canvas.drawPath(
         shadow,
         paint
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomRight,
-            colors: [shade, Color.lerp(shade, c(6), .8)!],
-          ).createShader(shadow.getBounds()),
+          ..shader = _linear(shadow.getBounds(), Alignment.topCenter, Alignment.bottomRight, [
+            shade,
+            Color.lerp(shade, c(6), .8)!,
+          ]),
       );
     }
   }
@@ -312,12 +310,13 @@ class _Landscape extends CustomPainter {
         ..cubicTo(length * .62, -length * .60, length * .89, -length * .17, length, 0)
         ..cubicTo(length * .62, -length * .05, length * .29, length * .65, -45, 0)
         ..close();
-      paint.shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        stops: const [0, .24, .38, .6, .83, 1],
-        colors: [colors[0], colors[1], colors[3], colors[2], colors[1], colors[0]],
-      ).createShader(petal.getBounds());
+      paint.shader = _linear(
+        petal.getBounds(),
+        Alignment.topLeft,
+        Alignment.bottomRight,
+        [colors[0], colors[1], colors[3], colors[2], colors[1], colors[0]],
+        const [0, .24, .38, .6, .83, 1],
+      );
       canvas.drawPath(petal, paint);
       canvas.rotate(cool ? .46 : .61);
     }
@@ -328,10 +327,9 @@ class _Landscape extends CustomPainter {
     void paintSky(Gradient gradient) => canvas.drawRect(_area, paint..shader = gradient.createShader(_area));
     paintSky(
       const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: [0, .32, .55, .74, 1],
+        angle: 180,
         colors: [Color(0xff181937), Color(0xff724e8a), Color(0xfff6967d), Color(0xffffd78e), Color(0xff664175)],
+        stops: [0, .32, .55, .74, 1],
       ),
     );
     paintSky(
@@ -395,11 +393,11 @@ class _Landscape extends CustomPainter {
         wave,
         paint
           ..style = PaintingStyle.fill
-          ..shader = LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [tone, depth, Color.lerp(tone, const Color(0xff007d90), .65)!],
-          ).createShader(_area),
+          ..shader = _linear(_area, Alignment.topRight, Alignment.bottomLeft, [
+            tone,
+            depth,
+            Color.lerp(tone, const Color(0xff007d90), .65)!,
+          ]),
       );
       canvas.drawPath(
         wave,

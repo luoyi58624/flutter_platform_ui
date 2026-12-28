@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
-import 'package:flutter/widgets.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 import 'session.dart';

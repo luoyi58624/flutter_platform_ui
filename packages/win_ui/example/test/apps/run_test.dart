@@ -1,10 +1,9 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/notepad.dart';
 import 'package:win_example/src/apps/run.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/explorer/app.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';

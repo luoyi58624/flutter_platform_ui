@@ -49,6 +49,7 @@ class Menu extends StatefulWidget {
     this.desktop,
     this.itemStyleBuilder,
     this.itemBuilder,
+    this.itemTitleBuilder,
     this.backIcon,
     this.touchSelection = true,
     this.accessKey,
@@ -66,6 +67,7 @@ class Menu extends StatefulWidget {
     EdgeInsets viewportPadding = EdgeInsets.zero,
     MenuItemStyleBuilder? itemStyleBuilder,
     MenuItemBuilder? itemBuilder,
+    Object? Function(MenuItem)? itemTitleBuilder,
     Object? backIcon,
     bool? desktop,
     bool touchSelection = true,
@@ -78,6 +80,7 @@ class Menu extends StatefulWidget {
     onClose: Popup.of(context).close,
     itemStyleBuilder: itemStyleBuilder,
     itemBuilder: itemBuilder,
+    itemTitleBuilder: itemTitleBuilder,
     backIcon: backIcon,
     desktop: desktop,
     touchSelection: touchSelection,
@@ -95,6 +98,7 @@ class Menu extends StatefulWidget {
       desktop = parent.widget.desktop,
       itemStyleBuilder = parent.widget.itemStyleBuilder,
       itemBuilder = parent.widget.itemBuilder,
+      itemTitleBuilder = parent.widget.itemTitleBuilder,
       backIcon = parent.widget.backIcon,
       touchSelection = parent.widget.touchSelection,
       accessKey = parent.widget.accessKey,
@@ -138,6 +142,10 @@ class Menu extends StatefulWidget {
 
   /// 在事件和语义完成后装饰普通行。
   final MenuItemBuilder? itemBuilder;
+
+  /// 命令标题的显示内容，返回 null 时沿用 [MenuItem.title]。只在可见面板内解析。
+  /// 可在文字里标注助记字符，不替换菜单数据、测量规则或键盘匹配时的原始标题。
+  final Object? Function(MenuItem)? itemTitleBuilder;
 
   /// 触屏返回首行的前缀。均为空则保留父行原有图标。
   /// 替换可见图标时仍保留原槽位的元素与状态，不复制父行内容。

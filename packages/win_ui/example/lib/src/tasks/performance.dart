@@ -128,15 +128,15 @@ class _PerformanceState extends State<_Performance> {
   Widget _text(String text, {double size = 13, Color? color, FontWeight? weight, TextAlign? align}) {
     return Text(
       text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: align,
-      style: TextStyle(
+      style: .new(
         color: color ?? ink,
         fontSize: size,
-        height: 1.25,
+        lineHeight: 1.25,
         fontWeight: weight,
-        fontFeatures: const [FontFeature.tabularFigures()],
+        fontFeatureSettings: const [FontFeature.tabularFigures()],
+        maxLines: 1,
+        textOverflow: .ellipsis,
+        textAlign: align,
       ),
     );
   }
@@ -222,7 +222,10 @@ class _PerformanceState extends State<_Performance> {
     children: [
       Expanded(
         child: narrow
-            ? Align(alignment: Alignment.centerLeft, child: _picker())
+            ? Div(
+                style: .new(alignment: .centerLeft, width: '100%'),
+                child: _picker(),
+              )
             : _text(resource.label, size: 28, weight: FontWeight.w300),
       ),
       const SizedBox(width: 14),
@@ -313,20 +316,22 @@ class _PerformanceState extends State<_Performance> {
       children: [
         _text('内存组成', color: muted),
         const SizedBox(height: 3),
-        Container(
-          height: 36,
-          decoration: BoxDecoration(border: Border.all(color: shade)),
+        Div(
+          style: .new(height: 36, border: .all(borderColor: shade)),
           child: Row(
             children: [
               Expanded(
                 flex: math.max(1, (1000 * ratio).round()),
                 child: WinTooltip(
                   message: '使用中: ${_gb(data.memory)}',
-                  child: ColoredBox(color: used, child: const SizedBox.expand()),
+                  child: Div(
+                    style: .new(bgColor: used),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
-              ColoredBox(
-                color: shade,
+              Div(
+                style: .new(bgColor: shade),
                 child: const SizedBox(width: 1, height: double.infinity),
               ),
               SizedBox(
@@ -340,8 +345,8 @@ class _PerformanceState extends State<_Performance> {
                   child: const SizedBox.expand(),
                 ),
               ),
-              ColoredBox(
-                color: shade,
+              Div(
+                style: .new(bgColor: shade),
                 child: const SizedBox(width: 1, height: double.infinity),
               ),
               Expanded(
@@ -594,8 +599,8 @@ class _PerformanceState extends State<_Performance> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _sidebar(left),
-                ColoredBox(
-                  color: owner.edge,
+                Div(
+                  style: .new(bgColor: owner.edge),
                   child: const SizedBox(width: 1, height: double.infinity),
                 ),
                 Expanded(child: _details(false)),

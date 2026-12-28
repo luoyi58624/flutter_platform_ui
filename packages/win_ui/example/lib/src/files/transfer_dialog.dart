@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/session.dart';
@@ -63,7 +62,7 @@ class _ConflictsState extends State<_Conflicts> {
       children: [
         Text('正在将 ${plan.sources.length} 个项目从 $from ${plan.move ? "移动" : "复制"}到 ${plan.destination.name}'),
         const SizedBox(height: 14),
-        Text(title, style: TextStyle(fontSize: 18, height: 1.35, color: _blue)),
+        Text(title, style: .new(fontSize: 18, lineHeight: 1.35, color: _blue)),
         const SizedBox(height: 13),
         WinCommandLink(
           key: const ValueKey('conflict-replace'),
@@ -111,12 +110,14 @@ class _ConflictsState extends State<_Conflicts> {
             children: [
               ShellIcon.entry(item, size: 28),
               const SizedBox(width: 8),
-              Expanded(child: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis)),
+              Expanded(
+                child: Text(item.name, style: .new(maxLines: 2, textOverflow: .ellipsis)),
+              ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(item.parent?.path ?? '位置已更改', maxLines: 2, overflow: TextOverflow.ellipsis),
-          Text('${FileStore.formatBytes(item.bytes)}  ·  ${item.timeText}', style: const TextStyle(fontSize: 12)),
+          Text(item.parent?.path ?? '位置已更改', style: .new(maxLines: 2, textOverflow: .ellipsis)),
+          Text('${FileStore.formatBytes(item.bytes)}  ·  ${item.timeText}', style: .new(fontSize: 12)),
           if (!enabled) const Text('此项目不能替换。'),
         ],
       ),
@@ -144,12 +145,15 @@ class _ConflictsState extends State<_Conflicts> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text('选择要保留的文件', style: TextStyle(fontSize: 18, color: _blue)),
+      Text('选择要保留的文件', style: .new(fontSize: 18, color: _blue)),
       const SizedBox(height: 6),
       const Text('如果两个文件都选中，复制或移动的文件将在名称后添加编号。'),
       const SizedBox(height: 12),
       for (final pair in collisions) ...[
-        const ColoredBox(color: Color(0x55888888), child: SizedBox(height: 1)),
+        const Div(
+          style: .new(bgColor: .new(0x55888888)),
+          child: SizedBox(height: 1),
+        ),
         _pair(pair),
       ],
     ],

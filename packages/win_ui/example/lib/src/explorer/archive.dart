@@ -92,10 +92,10 @@ class _ExtractState extends State<_Extract> {
       children: [
         Text(
           '选择一个目标并提取文件',
-          style: TextStyle(
+          style: .new(
             fontSize: 18,
-            height: 1.3,
-            color: Color(ThemeModeProvider.isDark(context) ? 0xff92d4ff : 0xff003399),
+            lineHeight: 1.3,
+            color: .new(ThemeModeProvider.isDark(context) ? 0xff92d4ff : 0xff003399),
           ),
         ),
         const SizedBox(height: 22),
@@ -120,11 +120,11 @@ class _ExtractState extends State<_Extract> {
         ),
         if (error != null) ...[
           const SizedBox(height: 7),
-          Text(error!, style: TextStyle(color: Color(ThemeModeProvider.isDark(context) ? 0xffffa4a4 : 0xffb00000))),
+          Text(error!, style: .new(color: .new(ThemeModeProvider.isDark(context) ? 0xffffa4a4 : 0xffb00000))),
         ],
         const SizedBox(height: 18),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
+        Div(
+          style: .new(alignment: AlignmentDirectional.centerStart, width: '100%'),
           child: WinCheckbox(
             key: const ValueKey('extract-reveal'),
             label: '完成时显示提取的文件(F)',

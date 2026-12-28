@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart' show WinSymbol, WinTaskbarEdge;
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 import 'catalog.dart';

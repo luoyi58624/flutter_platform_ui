@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/pixels.dart';
+
 void main() {
   Widget stage(Widget child, {double width = 310, double height = 240}) => WidgetsApp(
     color: const Color(0xff0078d4),
@@ -27,6 +29,88 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   }
+
+  testWidgets('原生滚动条：折线箭头、单像素留边、最短滑块与停用状态', (t) async {
+    addTearDown(t.view.reset);
+    final boundary = GlobalKey();
+    for (final (ratio, side, tip) in const [
+      (1.0, 17, 6),
+      (1.25, 21, 7),
+      (1.5, 26, 10),
+      (1.75, 30, 12),
+      (2.0, 34, 14),
+    ]) {
+      t.view.devicePixelRatio = ratio;
+      t.view.physicalSize = const Size(600, 380) * ratio;
+      await t.pumpWidget(
+        stage(
+          RepaintBoundary(
+            key: boundary,
+            child: const WinScrollFrame(
+              fixedTracks: {.vertical, .horizontal},
+              child: core.Scroll.single(child: SizedBox(height: 180000)),
+            ),
+          ),
+          width: 240,
+          height: 200,
+        ),
+      );
+      await t.pumpAndSettle();
+      final image = await Pixels.read(t, boundary);
+      final x = image.width - side;
+      final mid = x + side ~/ 2;
+      image.check(mid, tip, 0x606060);
+      image.check(mid, tip + 4, 0xf0f0f0);
+      image.check(mid, side - 1, 0xf0f0f0);
+      image.check(mid, side, 0xcdcdcd);
+      image.check(mid, 2 * side - 1, 0xcdcdcd);
+      image.check(mid, 2 * side, 0xf0f0f0);
+      image.check(x, side + 2, 0xffffff);
+      image.check(x + 1, side + 2, 0xcdcdcd);
+      image.check(image.width - 2, side + 2, 0xcdcdcd);
+      image.check(image.width - 1, side + 2, 0xf0f0f0);
+      final y = (200 * ratio).round() - side + side ~/ 2;
+      image.check(
+        side ~/ 2 -
+            (ratio >= 1.5
+                ? 5
+                : ratio >= 1.25
+                ? 4
+                : 3),
+        y,
+        0xbfbfbf,
+      );
+      expect(step('左'), findsNothing);
+    }
+  });
+
+  testWidgets('在反向滚动条、端点和轨道上滚轮只派发一次', (t) async {
+    final controller = core.ScrollDriver(initialPixels: 600);
+    addTearDown(controller.dispose);
+    await t.pumpWidget(
+      stage(
+        WinScrollFrame(
+          child: core.Scroll.single(
+            controller: controller,
+            reverse: true,
+            scrollDirection: .horizontal,
+            child: const SizedBox(width: 2200),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final end = t.getCenter(step('右'));
+    Future<void> wheel(Offset position, Offset delta) async {
+      await t.sendEventToBinding(PointerScrollEvent(kind: .mouse, position: position, scrollDelta: delta));
+      await t.pumpAndSettle();
+    }
+
+    await wheel(end, const .new(0, 35));
+    expect(controller.offset, 565);
+    await wheel(end - const Offset(72, 0), const .new(-15, 0));
+    expect(controller.offset, 580);
+  });
 
   testWidgets('两个方向的常驻轨道避开表头和底行，箭头与拖动命中真实表格', (t) async {
     final table = TableController(

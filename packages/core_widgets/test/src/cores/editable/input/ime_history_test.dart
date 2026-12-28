@@ -9,6 +9,103 @@ void main() {
     return buffer;
   }
 
+  test('连续输入和独立样式共用历史；快照在正文通知前还原，不改字的操作不发文字通知', () {
+    final buffer = create('a');
+    var style = 0;
+    var captures = 0;
+    final updates = <(String, int)>[];
+    final textUpdates = <(String, int)>[];
+    buffer.captureHistoryState = () {
+      final copy = style;
+      captures++;
+      return () => style = copy;
+    };
+    buffer.onReplaced = (_) => style++;
+    buffer.addListener(() => updates.add((buffer.text, style)));
+    buffer.textChanges.addListener(() => textUpdates.add((buffer.text, style)));
+    buffer.insertText('b');
+    buffer.insertText('c');
+    expect(captures, 1);
+    expect(buffer.changeHistoryState(() => style = 42), isTrue);
+    expect(buffer.docRevision, 2);
+    buffer.insertText('d');
+    expect(buffer.undoDepth, 3);
+    expect(captures, 3);
+    for (var i = 0; i < 3; i++) {
+      expect(buffer.undo(), isTrue);
+    }
+    for (var i = 0; i < 3; i++) {
+      expect(buffer.redo(), isTrue);
+    }
+    expect(updates, [
+      ('ab', 1),
+      ('abc', 2),
+      ('abc', 42),
+      ('abcd', 43),
+      ('abc', 42),
+      ('abc', 2),
+      ('a', 0),
+      ('abc', 2),
+      ('abc', 42),
+      ('abcd', 43),
+    ]);
+    expect(textUpdates, [('ab', 1), ('abc', 2), ('abcd', 43), ('abc', 42), ('a', 0), ('abc', 2), ('abcd', 43)]);
+    buffer.undo();
+    buffer.changeHistoryState(() => style = 99);
+    expect(buffer.canRedo, isFalse);
+    buffer.reset(FlatDocument('新正文'));
+    expect(buffer.canUndo, isFalse);
+  });
+
+  test('取消、确认和原文抵消都按最初的组字边界恢复样式，不能在组字中插入样式操作', () {
+    final buffer = create('原文');
+    var style = '黑体';
+    expect(buffer.changeHistoryState(() => style = '误改'), isFalse);
+    buffer.captureHistoryState = () {
+      final before = style;
+      return () => style = before;
+    };
+    buffer.onReplaced = (_) => style = '新字';
+    for (final action in ['cancel', 'same', 'commit']) {
+      buffer.applyInput(0, 2, 'p', composing: const .new(start: 0, end: 1));
+      buffer.applyInput(1, 1, 'in', composing: const .new(start: 0, end: 3));
+      expect(buffer.changeHistoryState(() => style = '误改'), isFalse);
+      expect(style, '新字');
+      if (action == 'cancel') {
+        buffer.finishImeComposition(commit: false);
+      } else if (action == 'same') {
+        buffer.applyInput(0, 3, '原文');
+      } else {
+        buffer.applyInput(0, 3, '拼');
+        expect(style, '新字');
+        expect(buffer.undo(), isTrue);
+      }
+      expect(buffer.text, '原文');
+      expect(style, '黑体');
+      expect(buffer.canUndo, isFalse);
+    }
+    expect(buffer.redo(), isTrue);
+    expect((buffer.text, style), ('拼', '新字'));
+  });
+
+  test('同组插入后立即删除，撤销记录抵消也恢复样式；外部覆盖丢弃旧快照', () {
+    final buffer = create();
+    var n = 0;
+    buffer.captureHistoryState = () {
+      final before = n;
+      return () => n = before;
+    };
+    buffer.onReplaced = (_) => n++;
+    buffer.insertText('a');
+    buffer.applyInput(0, 1, '');
+    expect(n, 0);
+    expect(buffer.undoDepth, 0);
+    buffer.insertText('b');
+    buffer.replaceRange(0, 1, 'c', addToHistory: false);
+    expect(n, 2);
+    expect(buffer.canUndo, isFalse);
+  });
+
   test('拼音与前后两次普通输入各为一步，不依靠宿主手动切断历史', () {
     final buffer = create();
     buffer.insertText('I');

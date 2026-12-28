@@ -8,14 +8,14 @@ class const _FileImage({required final Entry item, required final double size}) 
       return SizedBox.square(
         dimension: size,
         child: Center(
-          child: Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: const Color(0xffffffff),
-              border: Border.all(color: const Color(0xffb3b3b3)),
+          child: Div(
+            style: .new(
+              padding: const .all(2),
+              bgColor: const .new(0xffffffff),
+              border: .all(borderColor: const .new(0xffb3b3b3)),
               boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 3, offset: Offset(1, 1))],
             ),
-            child: WallpaperPicture.entry(item, cacheWidth: (MediaQuery.devicePixelRatioOf(context) * size).ceil()),
+            child: WallpaperPicture.entry(item),
           ),
         ),
       );
@@ -137,19 +137,17 @@ class _IconsState extends State<_Icons> {
               const SizedBox(width: 3),
               WinIcon(collapsed ? .right : .down, size: 12, color: owner.muted),
               const SizedBox(width: 4),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: math.max(0, constraints.maxWidth - 44)),
+              Div(
+                style: .new(maxWidth: math.max(0, constraints.maxWidth - 44)),
                 child: Text(
                   '$text ($count)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: color, fontSize: 16, height: 1.25),
+                  style: .new(color: color, fontSize: 16, lineHeight: 1.25, maxLines: 1, textOverflow: .ellipsis),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: ColoredBox(
-                  color: owner.edge,
+                child: Div(
+                  style: .new(bgColor: owner.edge),
                   child: const SizedBox(height: 1, width: double.infinity),
                 ),
               ),
@@ -165,23 +163,21 @@ class _IconsState extends State<_Icons> {
     if (owner.editing == e) return FileNameEditor(key: ObjectKey(e), entry: e, onEnd: owner.endRename);
     return Text(
       model.display(e),
-      maxLines: center ? 2 : 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: center ? TextAlign.center : TextAlign.left,
-      style: TextStyle(
+      style: .new(
         fontSize: 13,
         color: owner.ink,
-        height: 1.3,
-        decoration: owner.prefs.singleClick ? TextDecoration.underline : null,
+        lineHeight: 1.3,
+        textDecorationLine: owner.prefs.singleClick ? TextDecoration.underline : null,
+        maxLines: center ? 2 : 1,
+        textOverflow: .ellipsis,
+        textAlign: center ? TextAlign.center : TextAlign.left,
       ),
     );
   }
 
   Widget _info(String label) => Text(
     label,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: TextStyle(color: owner.muted, fontSize: 13, height: 1.3),
+    style: .new(color: owner.muted, fontSize: 13, lineHeight: 1.3, maxLines: 1, textOverflow: .ellipsis),
   );
 
   Widget _drive(Entry e) {
@@ -211,8 +207,8 @@ class _IconsState extends State<_Icons> {
     final layout = model.layout;
     final vertical = !model.grouped && layout.index <= ExplorerLayout.medium.index;
     final size = recent ? 16.0 : layout.iconSize;
-    final icon = Opacity(
-      opacity: model.files.isCut(e) || e.hidden ? .55 : 1,
+    final icon = Div(
+      style: .new(opacity: model.files.isCut(e) || e.hidden ? .55 : 1),
       child: _FileImage(item: e, size: size),
     );
     Widget child;
@@ -280,42 +276,40 @@ class _IconsState extends State<_Icons> {
       );
     }
     final selected = model.contains(e);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 2),
-      child: FileSite(
-        item: e,
-        directory: model.folder,
-        onReceived: owner.select,
-        child: WinSelectionItem(
-          key: ValueKey('file-${e.id}'),
-          selected: selected,
-          current: model.current == e,
-          active: widget.active,
-          semanticLabel: owner.editing == e ? null : e.name,
-          onSelect: () => owner.point(e),
-          onOpen: owner.single
-              ? null
-              : () {
-                  if (owner.editing == null) owner.open(e);
-                },
-          onContextMenu: (offset) => owner.contextMenu(e, offset),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: recent ? 7 : 5),
-            child: owner.checks
-                ? Row(
-                    children: [
-                      SizedBox.square(
-                        dimension: 18,
-                        child: Center(
-                          child: WinCheckbox(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
-                        ),
+    // 命中、拖放与高亮共用完整网格槽，留白只放到整组外侧和内容内侧。
+    return FileSite(
+      item: e,
+      directory: model.folder,
+      onReceived: owner.select,
+      child: WinSelectionItem(
+        key: ValueKey('file-${e.id}'),
+        selected: selected,
+        current: model.current == e,
+        active: widget.active,
+        semanticLabel: owner.editing == e ? null : e.name,
+        onSelect: () => owner.point(e),
+        onOpen: owner.single
+            ? null
+            : () {
+                if (owner.editing == null) owner.open(e);
+              },
+        onContextMenu: (offset) => owner.contextMenu(e, offset),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: recent ? 7 : 5),
+          child: owner.checks
+              ? Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: 18,
+                      child: Center(
+                        child: WinCheckbox(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
                       ),
-                      const SizedBox(width: 3),
-                      Expanded(child: child),
-                    ],
-                  )
-                : child,
-          ),
+                    ),
+                    const SizedBox(width: 3),
+                    Expanded(child: child),
+                  ],
+                )
+              : child,
         ),
       ),
     );
@@ -331,7 +325,8 @@ class _IconsState extends State<_Icons> {
       child: WinScrollFrame(
         child: LayoutBuilder(
           builder: (context, box) {
-            final width = math.max(1.0, box.maxWidth - 30);
+            const insets = EdgeInsets.fromLTRB(19, 0, 15, 6);
+            final width = math.max(1.0, box.maxWidth - insets.horizontal);
             final layout = model.layout;
             final segments = <Widget>[];
             _groups.clear();
@@ -369,10 +364,10 @@ class _IconsState extends State<_Icons> {
                     };
               _groups.add((items: items, columns: count, top: top, height: h));
               final rows = (items.length / count).ceil();
-              top += rows * h + 6;
+              top += rows * h + insets.vertical;
               segments.add(
                 VirtualPadding(
-                  padding: EdgeInsets.fromLTRB(17, 0, 13 + width - available, 6),
+                  padding: insets.copyWith(right: insets.right + width - available),
                   child: VirtualGrid.builder(
                     itemCount: items.length,
                     crossAxisCount: count,

@@ -7,12 +7,7 @@ extension _Picture on _Photos {
     const MenuItem.divider(),
     MenuItem(title: '在文件夹中显示', onPressed: () => _reveal(item)),
     MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => fs.copy([item])),
-    MenuItem(
-      title: '删除',
-      disabled: !_removable(item),
-      shortcut: const Shortcut(.delete),
-      onPressed: () => _delete(item),
-    ),
+    MenuItem(title: '删除', disabled: !_removable(item), shortcut: ShellMenu.delete, onPressed: () => _delete(item)),
   ];
 
   List<MenuItem> _more(Entry item) => [
@@ -27,8 +22,8 @@ extension _Picture on _Photos {
   Widget _commands(Entry item, double width) {
     final full = width > 640 && MediaQuery.textScalerOf(context).scale(14) < 20;
     final favorite = _star(item);
-    return ColoredBox(
-      color: chrome,
+    return Div(
+      style: .new(bgColor: chrome),
       child: SizedBox(
         height: 48,
         child: Row(
@@ -44,7 +39,7 @@ extension _Picture on _Photos {
                   children: [
                     WinIcon(.back, color: ink),
                     const SizedBox(width: 12),
-                    Text('查看所有照片', style: TextStyle(color: ink, fontSize: 14)),
+                    Text('查看所有照片', style: .new(color: ink, fontSize: 14)),
                   ],
                 ),
               )
@@ -89,8 +84,8 @@ extension _Picture on _Photos {
       ('文件类型', item.type),
       ('文件路径', item.path),
     ];
-    return ColoredBox(
-      color: surface,
+    return Div(
+      style: .new(bgColor: surface),
       child: Column(
         children: [
           Row(
@@ -99,27 +94,25 @@ extension _Picture on _Photos {
               const Expanded(
                 child: Text(
                   '照片信息',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  style: .new(fontSize: 20, fontWeight: .w600, maxLines: 1, textOverflow: .ellipsis),
                 ),
               ),
               _tool('end-info', '关闭照片信息', .close, _toggleInfo),
             ],
           ),
           Expanded(
-            child: ListView(
+            child: Scroll(
               primary: false,
               padding: const EdgeInsets.fromLTRB(18, 8, 14, 22),
               children: [
                 for (final (label, value) in properties) ...[
-                  Text(label, style: TextStyle(color: muted, fontSize: 13)),
+                  Text(label, style: .new(color: muted, fontSize: 13)),
                   const SizedBox(height: 3),
-                  Text(value, style: TextStyle(color: ink, fontSize: 15)),
+                  Text(value, style: .new(color: ink, fontSize: 15)),
                   const SizedBox(height: 17),
                 ],
-                Align(
-                  alignment: Alignment.centerLeft,
+                Div(
+                  style: .new(alignment: .centerLeft, width: '100%'),
                   child: WinHyperlink('在文件夹中显示', key: const ValueKey('photo-locate'), onPressed: () => _reveal(item)),
                 ),
               ],
@@ -140,22 +133,25 @@ extension _Picture on _Photos {
       onZoomChanged: (z) => update(() => zoom = z),
       child: RotatedBox(quarterTurns: rotation, child: WallpaperPicture.entry(item)),
     );
-    return ColoredBox(
-      color: Color(presentation || s.prefs.dark ? 0xff000000 : 0xffeeeeee),
+    return Div(
+      style: .new(bgColor: .new(presentation || s.prefs.dark ? 0xff000000 : 0xffeeeeee)),
       child: Stack(
         fit: StackFit.expand,
         children: [
           if (presentation) picture else WinContextMenu(getItems: () => _more(item), child: picture),
           if (zoom == 1 && values.length > 1) ...[
-            Align(alignment: Alignment.centerLeft, child: _tool('prev', '上一张', .left, () => _advance(-1), white: true)),
-            Align(
-              alignment: Alignment.centerRight,
+            Div(
+              style: .new(alignment: .centerLeft, width: '100%', height: '100%'),
+              child: _tool('prev', '上一张', .left, () => _advance(-1), white: true),
+            ),
+            Div(
+              style: .new(alignment: .centerRight, width: '100%', height: '100%'),
               child: _tool('next', '下一张', .right, () => _advance(1), white: true),
             ),
           ],
           if (presentation)
-            Align(
-              alignment: Alignment.bottomCenter,
+            Div(
+              style: .new(alignment: .bottomCenter, width: '100%', height: '100%'),
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
@@ -171,13 +167,13 @@ extension _Picture on _Photos {
             Positioned(
               bottom: 12,
               left: 12,
-              child: IgnorePointer(
-                child: Container(
-                  color: const Color(0x8f000000),
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              child: Div(
+                style: .new(pointerEvents: .none),
+                child: Div(
+                  style: .new(bgColor: const .new(0x8f000000), padding: const .symmetric(horizontal: 9, vertical: 5)),
                   child: Text(
                     zoom > 1 ? '${(zoom * 100).round()}%' : '${index + 1} / ${values.length}',
-                    style: const TextStyle(color: Color(0xffffffff), fontSize: 13),
+                    style: .new(color: const .new(0xffffffff), fontSize: 13),
                   ),
                 ),
               ),

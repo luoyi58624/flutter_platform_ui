@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'preferences.dart';
 import 'session.dart';
@@ -288,19 +287,23 @@ class _ActionsState extends State<DesktopQuickActions> {
               feedback: SizedBox(
                 width: 82,
                 height: 66,
-                child: ColoredBox(
-                  color: prefs.accent,
+                child: Div(
+                  style: .new(bgColor: prefs.accent),
                   child: Center(child: WinIcon(item.symbol, size: 22, color: const Color(0xffffffff))),
                 ),
               ),
-              childWhenDragging: Opacity(opacity: .3, child: tile),
-              child: Opacity(opacity: 1, child: tile),
+              childWhenDragging: Div(style: .new(opacity: .3), child: tile),
+              child: Div(style: .new(opacity: 1), child: tile),
             ),
             if (selected || candidates.isNotEmpty)
-              IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: candidates.isEmpty ? ink : link, width: candidates.isEmpty ? 1.5 : 3),
+              Div(
+                style: .new(pointerEvents: .none),
+                child: Div(
+                  style: .new(
+                    border: .all(
+                      borderColor: candidates.isEmpty ? ink : link,
+                      borderWidth: candidates.isEmpty ? 1.5 : 3,
+                    ),
                   ),
                 ),
               ),
@@ -330,7 +333,7 @@ class _ActionsState extends State<DesktopQuickActions> {
     if (visible.isEmpty) {
       return SizedBox(
         height: 52,
-        child: Center(child: Text(editing ? '选择“添加”以固定快速操作' : '尚未固定快速操作', style: const TextStyle(fontSize: 12))),
+        child: Center(child: Text(editing ? '选择“添加”以固定快速操作' : '尚未固定快速操作', style: .new(fontSize: 12))),
       );
     }
     final height = ((visible.length + _columns - 1) ~/ _columns) * _row - 4;
@@ -371,7 +374,7 @@ class _ActionsState extends State<DesktopQuickActions> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (symbol != null) ...[WinIcon(symbol, size: 13, color: link), const SizedBox(width: 5)],
-        Text(title, style: TextStyle(fontSize: 13, color: link)),
+        Text(title, style: .new(fontSize: 13, color: link)),
       ],
     ),
   );
@@ -406,7 +409,7 @@ class _ActionsState extends State<DesktopQuickActions> {
               children: [
                 WinIcon(.add, size: 13),
                 SizedBox(width: 6),
-                Text('添加', style: TextStyle(fontSize: 13)),
+                Text('添加', style: .new(fontSize: 13)),
               ],
             ),
           ),
@@ -442,12 +445,7 @@ class _ActionsState extends State<DesktopQuickActions> {
             if (editing)
               const Padding(
                 padding: EdgeInsets.fromLTRB(4, 4, 4, 9),
-                child: Text(
-                  '拖动或按 Ctrl + 方向键排列快速操作',
-                  style: TextStyle(fontSize: 13),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text('拖动或按 Ctrl + 方向键排列快速操作', style: .new(fontSize: 13, maxLines: 1, textOverflow: .ellipsis)),
               )
             else
               Row(

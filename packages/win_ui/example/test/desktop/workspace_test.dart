@@ -1,12 +1,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/app.dart';
+import 'package:win_example/src/desktop/catalog.dart' show ShellIcon;
 import 'package:win_example/src/desktop/session.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
   setUpAll(Evidence.loadFonts);
@@ -52,8 +53,8 @@ void main() {
     final root = await mount(t);
     expect(t.getRect(key('start')), const Rect.fromLTWH(0, 728, 48, 40));
     expect(t.getSize(key('desktop-grid')), const Size(1280, 728));
-    expect(find.text('此电脑'), findsOne);
-    expect(find.text('回收站'), findsOne);
+    expect(DeskLabels.text('此电脑'), findsOne);
+    expect(DeskLabels.text('回收站'), findsOne);
     await Evidence.save(t, root, 'shell-desktop');
     await click(t, 'start');
     expect(session.panel.value, ShellPanel.start);
@@ -151,6 +152,44 @@ void main() {
     expect(session.running(.explorer).single.file, session.files.computer);
   });
 
+  testWidgets('桌面右键查看：单选圆点和独立勾选同时可见，切换大小不影响对齐', (t) async {
+    final root = await mount(t);
+    final mouse = await t.createGesture(kind: .mouse);
+    await mouse.addPointer(location: const Offset(400, 120));
+    addTearDown(mouse.removePointer);
+    await t.tapAt(const Offset(420, 170), kind: .mouse, buttons: kSecondaryMouseButton);
+    await t.pumpAndSettle();
+    for (final icon in ['display', 'personalize']) {
+      final glyph = find.byWidgetPredicate((w) => w is ShellIcon && w.asset == icon);
+      expect(t.getSize(glyph), const Size.square(16));
+    }
+    final menu = t.widget<WinContextMenu>(
+      find.ancestor(of: key('desktop-grid'), matching: find.byType(WinContextMenu)).first,
+    );
+    final view = menu.getItems!().firstWhere((item) => item.title == '查看(V)').children;
+    await mouse.moveTo(t.getCenter(find.bySemanticsLabel('查看(V)').first));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 410));
+    await t.pumpAndSettle();
+    final sizes = view.take(3);
+    expect(sizes.where((entry) => entry.selected).single.title, '中等图标(M)');
+    final radio = sizes.where((entry) => entry.leading != null).single;
+    expect(radio.selected, isTrue);
+    final dot = find.byWidget(radio.leading! as Widget);
+    expect(t.getSize(dot), const Size.square(6));
+    expect(view.last.leading, isNull);
+    expect(view.last.selected, session.prefs.showIcons);
+    await Evidence.save(t, root, 'shell-context-view');
+    final aligned = session.prefs.alignToGrid;
+    await t.tap(find.bySemanticsLabel('小图标(N)').first, kind: .mouse);
+    await t.pumpAndSettle();
+    expect(dot, findsNothing);
+    expect(menu.popupKey!.currentState!.isOpen, isFalse);
+    expect(session.prefs.iconSize, 24);
+    expect(session.prefs.alignToGrid, aligned);
+    expect(session.instances, isEmpty);
+  }, variant: TargetPlatformVariant({.windows}));
+
   testWidgets('通知区域：音量、网络、时钟和快捷操作在同一会话同步', (t) async {
     final root = await mount(t);
     for (final type in ['volume', 'network', 'clock', 'language', 'tray', 'notifications']) {
@@ -164,7 +203,7 @@ void main() {
         expect(session.prefs.muted, isFalse);
       }
     }
-    await t.tap(find.text('夜间模式'));
+    await t.tap(DeskLabels.text('夜间模式'));
     await t.pumpAndSettle();
     expect(session.prefs.nightLight, isTrue);
   });
@@ -202,9 +241,9 @@ void main() {
     await click(t, 'tray-clock');
     expect(key('panel-clock'), findsOne);
     await Evidence.save(t, root, 'shell-clock-compact');
-    await t.tap(find.text('2026 年 12 月'));
+    await t.tap(DeskLabels.text('2026 年 12 月'));
     await t.pumpAndSettle();
-    expect(find.text('2026 年'), findsOne);
+    expect(DeskLabels.text('2026 年'), findsOne);
     expect(t.takeException(), isNull);
   });
 }

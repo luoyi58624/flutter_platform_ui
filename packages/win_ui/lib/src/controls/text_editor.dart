@@ -1,10 +1,19 @@
+import 'dart:math' as math;
+
 import 'package:core_widgets/base_widgets.dart' show Input, InputState;
+import 'package:core_widgets/cores.dart' show EditableDocument, EditableEdit, EditableSpanBuilder;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/painting.dart' as painting show TextStyle;
+import 'package:flutter/services.dart';
 
 import '../components.dart';
 import 'scroll_frame.dart';
 import 'skin.dart';
+import 'text_format.dart';
+
+part 'rich_edit.dart';
 
 /// 无边框文档编辑区。放在有确定高度的客户区内，正文、选区、输入法与历史始终属于同一编辑状态。
 ///
@@ -47,6 +56,7 @@ class WinTextEditor extends Input {
 
 class _DocumentState extends InputState {
   WinTextEditor get field => widget as WinTextEditor;
+  String get _defaultFamily => 'Consolas';
   Style? _paper;
   CaretStyle? _caret;
 
@@ -66,12 +76,12 @@ class _DocumentState extends InputState {
     final skin = ControlSkin.of(context);
     _caret = WinComponents.of(context).caretStyle;
     _paper = Style(
-      fontFamily: 'Consolas',
+      fontFamily: _defaultFamily,
       fontSize: 16,
       lineHeight: 1.25,
       color: skin.ink,
       bgColor: skin.paper,
-      padding: const EdgeInsets.symmetric(horizontal: 2),
+      padding: const .symmetric(horizontal: 2),
     ).merge(field.style);
     final line =
         (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(_paper!.fontSize ?? 16) *
