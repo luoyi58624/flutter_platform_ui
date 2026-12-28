@@ -208,7 +208,7 @@ const InheritedBox({
 
 ## ResolvedBox {#resolvedbox}
 
-非继承字段组（27 个字段）：盒模型 + 装饰 + 约束几何 + transform + 视觉补全。
+不向后代继承的盒模型、几何约束与装饰。
 
 ::: details 展开 ResolvedBox 的完整长签名与默认参数
 ```dart

@@ -1,6 +1,8 @@
 # 100 个节点的首挂基准
 
-**[`a4139e25` 实测结果](CURRENT.md)**：完整 UI 帧、没有提前使用同类节点的首轮、同版自比、空树开销和 raster 分列。当前 UI 校准未通过，不能据点估计判定没有退化。[直接读取声明版](DIRECT.md)与[先前的实例版](RESULTS.md)分别保留，不混算多批样本。
+**当前组件路径**：[建盒前求值](../../../../../../../core_widgets/lib/src/cores/div/element/style.dart) → 单个 `_DivBox`（`RenderDiv` 的组件子类）→ 布局与绘制。看本版结构请读[操作次数和断言](STRUCTURE.md)。[文档页](../../../../../../../../docs/lib/examples/div/performance.dart)的一次点击是 100 行六项单轮切换；下面的独立 Profile、堆诊断和历史数据不能替代该表。
+
+**[`a4139e25` 版实测结果](CURRENT.md)**：完整 UI 帧、没有提前使用同类节点的首轮、同版自比、空树开销和 raster 分列。这批 UI 校准未通过，不能据点估计判定没有退化。[直接读取声明版](DIRECT.md)与[先前的实例版](RESULTS.md)分别保留，不混算多批样本。
 
 **看代码只跟一次切入。** [cases.dart](../cases.dart) 生成相同约束下两端的内容。[frames.dart](../frames.dart) 每次先卸载上一批，确认常驻父级下已是 `EmptyWidget`，下一帧换成空对照 C、Flutter F 或 Div D。计时范围从这一帧的引擎 buildStart 开始，包含构造、首次挂载、布局、绘制记录；不混进上一批节点的退场。raster 是同一帧的另一条线程，不能与 UI 相加再对比刷新率。
 
@@ -10,7 +12,7 @@
 
 | 入口 | 它能回答什么 | 不用来回答什么 |
 |---|---|---|
-| [文档示例](../../../../../../../../docs/lib/examples/div/performance.dart) | 打开就能看到本机 100 个节点的切入差异 | 不能用一次样本给版本放行 |
+| [文档示例](../../../../../../../../docs/lib/examples/div/performance.dart) | 点击一次“开始测试”依次测六项，比较各组 100 个新节点的相对耗时 | 不能用一次样本给版本放行 |
 | `flutter test` 中的结构用例 | 新挂多少 Element / RenderObject，两侧尺寸、像素、命中和语义是否等价 | Debug/JIT pump 不是 Profile UI 帧 |
 | `profile.dart` | 旧版、新版、官方三者分别要花多长时间 | 不用扣掉解析再报完整 Div |
 | [manual.dart](../manual.dart) | 手工宿主用已知快照挂盒子，和完整 Div 的同轮差异 | 同时改变了宿主和接线，不能当纯解析成本 |

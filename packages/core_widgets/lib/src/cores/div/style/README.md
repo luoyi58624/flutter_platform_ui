@@ -2,7 +2,7 @@
 
 **读引擎，从 [index.dart](index.dart) 的第一条导出进入 [StyleEngin.evaluate](engin/engin.dart)。** 如果只想知道一份 `Style` 最终算出了什么，读到 `ResolvedStyle` 就够了，不必跟进 Div。
 
-- **`engin/`：计算目标样式。** [StyleSpec._read](engin/spec.dart) 读取声明 → [write](engin/field_spec.dart) 写入命中字段 → [ResolvedStyleBuilder.build](engin/builder.dart) 生成结果。[字段掩码](engin/bit_mask.dart)和[继承变量快照](engin/inherited_vars.dart)也在这里。可直接看[独立使用示例](engin/README.md)。
+- **`engin/`：计算目标样式。** 简单宽高和底色看下方第 3 步。需要合并的声明走 [StyleSpec._read](engin/spec.dart) 读取声明 → [write](engin/field_spec.dart) 写入命中字段 → [ResolvedStyleBuilder.build](engin/builder.dart) 生成结果。[字段掩码](engin/bit_mask.dart)和[继承变量快照](engin/inherited_vars.dart)也在这里。可直接看[独立使用示例](engin/README.md)。
 - **`internal/`：按需使用的动画算法与订阅。** [CascadeTick](internal/cascade/tick.dart) 根据目标与当前帧决定哪些字段过渡，[状态源](internal/state/state.dart)和[依赖作用域](internal/dependency_scope.dart)管理读者。引擎不依赖这一层。
 - **组合路径在 [element/](../element/README.md)**。这里的代码不会自己监听手势、走渲染树或为每个盒子启动计时器。
 - **根目录：公开入口和环境。** [StyleContext](context.dart) 供 `Div.of(context)` 读取视图状态；[明暗主题](theme_mode.dart)和[断点](breakpoint.dart)提供环境输入。哪些名字对外可用，由 [index.dart](index.dart) 的 `show` 列表决定。

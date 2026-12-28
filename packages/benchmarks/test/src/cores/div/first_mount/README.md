@@ -1,6 +1,6 @@
 # const Div() 首次挂载：从构建到存活堆
 
-> 这是旧版空盒的历史调查，不是 StyleEngin 重构后的 Profile 数据。当前路径见[解析入口](../../../../../../core_widgets/lib/src/cores/div/style/engin/README.md)、[100 节点首挂基准](style_engin/README.md)和[堆对账](style_engin/HEAP.md)。
+> 这是旧版空盒的历史调查，不是 StyleEngin 重构后的 Profile 数据。当前组件从[建盒前求值](../../../../../../core_widgets/lib/src/cores/div/element/style.dart)开始，另见[解析入口](../../../../../../core_widgets/lib/src/cores/div/style/engin/README.md)、[100 节点首挂基准](style_engin/README.md)和[堆对账](style_engin/HEAP.md)。
 
 [基准入口](first_mount_test.dart) · [堆观察进程](observer.dart) · [进程摘要](samples.jsonl) · [按类直方图](classes.jsonl) · [虚拟列表复测方法](../get_var/VIRTUAL_MOUNT.md)
 

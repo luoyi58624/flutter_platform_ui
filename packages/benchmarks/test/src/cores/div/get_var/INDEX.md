@@ -1,5 +1,7 @@
 # Div.getVar：按键索引、内存与 Flutter 注入对照
 
+> **历史版本的实验记录。** 表中的 `setter` 对应当时的写入入口；现在从 [DivElement](../../../../../../core_widgets/lib/src/cores/div/element/style.dart) 提交，帧外基准走[测试扩展](../../../../../../core_widgets/lib/src/cores/div/element/test_access.dart)，不写 RenderDiv。帧内检查仍更新 Widget。
+
 2026-12-25 · 旧实现 `9b8efbd` · Windows x64，Ryzen 7 5800H，Flutter 3.50.3 / Dart 3.14.3。
 
 [同树注入基准](injection_test.dart) · [Div 分项基准](div_get_var_test.dart) · [GC 采样](heap.dart) · [54 次独立运行的 212 条分组记录](index_results.jsonl)

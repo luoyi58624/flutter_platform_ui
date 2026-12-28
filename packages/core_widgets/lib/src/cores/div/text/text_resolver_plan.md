@@ -1,6 +1,6 @@
 # Div 外部文本解析与自动翻译实施计划
 
-**状态**　引擎和[独立示例](../../../../../../../../element_plus/examples/translation_example/README.md)已落地。原方案基于 `f87de3d8`；当前契约见 [README](README.md#eltextresolver)。显示替换按浏览器的端点规则处理，区别于业务内容换绑。第 7.3 节为真机 Profile 验收方案，并非实测数据。
+**状态**　引擎和[独立示例](../../../../../../../../element_plus/examples/translation_example/README.md)已落地。原方案基于 `f87de3d8`；当前契约见 [README](README.md#textresolver)。显示替换按浏览器的端点规则处理，区别于业务内容换绑。第 7.3 节为真机 Profile 验收方案，并非实测数据。
 
 ## 1. 决策摘要
 

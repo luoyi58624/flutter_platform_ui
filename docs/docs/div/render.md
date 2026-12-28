@@ -24,7 +24,6 @@ import 'package:core_widgets/cores.dart';
 | `Offset get contentOrigin` | 内容区原点 = margin + padding 内缩，节点局部坐标（文本与单子摆位基准）。 |
 | `Offset get boxOrigin` | margin 内侧真实视觉盒的起点。背景、边框、子内容命中都从这里开始。 |
 | `Size get boxSize` | margin 内侧真实视觉盒尺寸，不含 margin。 |
-| `int get debugLayoutCount` | layout 次数（测试用：锁定 paint-only 字段不触发 layout）。 |
 | `Semantics? get semantics` | 当前语义配置。 |
 | `EdgeInsets get resolvedPadding` | 已按方向解析的 padding；移交与否都返回样式声明的值。 组件实现层可据此计算调整尺寸时的内容边界。 |
 | `bool get alwaysNeedsCompositing` | 当前节点是否需要合成层。 `backdropFilter` 必须进入 `BackdropFilterLayer`（默认裁剪也要以 clip layer 包住该合成层）、`filter` 必须进入 `ImageFilterLayer`；这里把合成 需求暴露给 Flutter pipeline，避免祖先裁剪或本节点裁剪在 layer / canvas 路径之间出现不一致。 |
@@ -40,7 +39,7 @@ import 'package:core_widgets/cores.dart';
 | `bool get validForMouseTracker` | 此节点是否仍能接收鼠标跟踪事件。 |
 | `Rect get semanticBounds` | 容器捕获可见盒；外边距用于排布，不能扩大该区域的语义窗口。 |
 | `SemanticsNode? get debugSemantics` | 用于调试的语义节点。 |
-| `set semantics(Semantics? value)` | 语义配置推送，变更标 semantics 脏。 |
+| `set semantics(Semantics? value)` | 更新手工盒子的语义。组件的语义及其容器结构归 DivElement 管理。 |
 | `void applyStyle(ResolvedStyle value)` | 独立盒子的唯一帧写入口。离树也可提交；等值输入不触发布局或重绘。 |
 | `bool debugValidateChild(RenderObject child)` | 调试模式下检查子节点类型。 |
 | `void updateContent(Object? payload)` | 更新独立盒子的自绘内容。组件盒子的内容与插槽由 DivElement 统一更新。 |
@@ -51,13 +50,10 @@ import 'package:core_widgets/cores.dart';
 | `double computeMaxIntrinsicWidth(double height)` | 给定高度下的最大固有宽度。 |
 | `double computeMinIntrinsicHeight(double width)` | 给定宽度下的最小固有高度。 |
 | `double computeMaxIntrinsicHeight(double width)` | 给定宽度下的最大固有高度。 |
-| `void delegatePadding(RenderObject? consumer)` | **内部协作** · 把本节点的 padding 交给后代 `consumer` 施加，例如编辑器把它作为滚动视口内的内容内边距。 移交后本节点的布局与 intrinsic 不再按 padding 内缩，子内容铺满视觉盒；背景、边框与 margin 不变。 `consumer` 通过 `resolvedPadding` 读取已解析的值（含主题、状态变体与过渡），padding 变化时 本节点在自己的布局中标记后代重新布局。同一时刻只能移交给一个后代，传 null 收回。 |
-| `void releasePadding(RenderObject consumer)` | **内部协作** · `consumer` 不再施加本节点的 padding 时调用；已移交给其他后代时不受影响。 |
 | `Size computeDryLayout(BoxConstraints constraints)` | 按约束预估尺寸，不提交正式布局。 |
 | `double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)` | 预估给定约束下的基线。 |
 | `void performLayout()` | 执行盒子与内容的正式布局。 |
 | `double? computeDistanceToActualBaseline(TextBaseline baseline)` | 返回已布局内容到指定基线的距离。 |
-| `bool hasDefiniteHeight(BoxConstraints outer)` | 布局时判断外框高度是否由父约束、显式高度或宽高比确定，而非由内容撑开。 自定义内容可据此决定是否填满外框给予的宽松高度。 |
 | `OffsetLayer updateCompositedLayer({required OpacityLayer? oldLayer})` | 更新合成层，允许复用旧图层。 |
 | `void paint(PaintingContext context, Offset offset)` | 按给定偏移绘制盒子及内容。 |
 | `Rect? describeApproximatePaintClip(RenderObject child)` | 返回子节点的近似绘制裁剪区域。 |
@@ -69,7 +65,7 @@ import 'package:core_widgets/cores.dart';
 | `void applyPaintTransform(RenderBox child, Matrix4 transform)` | 向矩阵追加从子节点到当前节点的绘制变换。 |
 | `MouseCursor resolveCursor(MouseCursor? value)` | **仅子类** · 前景、内容和滚动时冻结的光标遵循同一优先级。 |
 | `void describeSemanticsConfiguration(SemanticsConfiguration config)` | 向 Flutter 提交语义配置。 |
-| `void describeContainerSemantics(SemanticsConfiguration config)` | **内部协作** · 内部容器坐标宿主复用本视图的语义、动作与焦点配置。 |
+| `void describeContainerSemantics(SemanticsConfiguration config)` | **内部协作** · 外框与容器共用同一组内容和显式语义；组件盒另外补齐焦点。 |
 | `void visitChildrenForSemantics(RenderObjectVisitor visitor)` | 枚举参与语义树的子节点。 |
 | `void markNeedsSemanticsUpdate()` | 使现有语义失效，等待更新。 |
 | `void attach(PipelineOwner owner)` | 挂入渲染管线，恢复关联资源。 |

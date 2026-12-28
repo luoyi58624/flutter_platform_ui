@@ -20,12 +20,16 @@ const tile = Div(style: .new(width: 100, height: 100));
 | --- | --- | --- |
 | 新 Widget、明暗、断点、换父 | [syncWidget → updateInputs](style.dart) | 合并受控位、声明、环境。禁用先用旧回调取消输入；回调重入时新批次优先。 |
 | 指针、键盘、焦点 | [box.dart](box.dart) → [input.dart](input.dart)、[focus/binding.dart](../focus/binding.dart) | 只需要悬停时用 MouseTracker；只有匹配路径变化才重新求值。隐式焦点语义只在有焦点来源的节点上记录，组件盒补齐声明未指定的项。 |
-| 父样式 | [inheritance.dart](inheritance.dart) | 只连最近的逻辑父级；单子不建集合。显式覆盖截断传播，解除覆盖读父级最新帧。只变变量就合并当前帧，不额外求值；仅已有时间线时调用 `inheritVars`。 |
+| 父样式 | [inheritance.dart](inheritance.dart) | 只连最近的逻辑父级；单子不建集合。显式覆盖截断传播，解除覆盖读父级最新帧。只变变量且没有变体变量时，在当前帧合并，不重新求值；仅已有时间线时调用 `inheritVars`。 |
 | 过渡、入场、关键帧 | [timeline.dart](timeline.dart) | 目标与当前帧分开。目标变化时由时间线同步尚未完成的 `auto` 测量；时钟回调只写采样字段，不重新解析声明。 |
 | 内容 | [content.dart](content.dart)、[text/binding.dart](../text/binding.dart) | 标量换字可以原地更新；组件、行内占位和文本环境由 Element 管理。 |
 | 提交 | [`_commit`](style.dart) → [commitFrame](../render/frame.dart) | 同一份字段差异传给渲染层处理本地刷新。节点向读者和未遮挡的后代传播当前帧。 |
 
-[deactivate、activate、unmount](element.dart) 分别处理暂时离树、换父重挂、永久销毁。换父通过盒子的 `detach` / `attach` 保留同一视图的在途输入；退订最后一个按压读者不会中断业务点击。永久卸载先释放焦点、断开继承边，再由 [input.dart](input.dart) 解绑反馈并同步取消，最后清理时间线和订阅。捕获的主题作用域可以原位更换宿主，[依赖登记](../style/internal/dependency_scope.dart) 在换宿主时撤掉旧订阅。物理 RenderObject 父链用于布局参照、命中和选区几何，不用于样式级联。
+### 换父和卸载
+
+- [暂时离树再挂载](element.dart)：同一帧、同一视图换父时，盒子的 `detach` / `attach` 保留在途输入。退订最后一个按压读者不会中断业务点击。
+- [逻辑继承](inheritance.dart)：捕获的主题作用域可以原位更换宿主，[依赖登记](../style/internal/dependency_scope.dart) 在换宿主时撤掉旧订阅。物理 RenderObject 父链用于布局参照、命中和选区几何，不用于样式级联。
+- [永久卸载](element.dart)：先释放焦点、断开继承边，再由 [input.dart](input.dart) 解绑反馈并同步取消，最后清理时间线和订阅。
 
 ## 3. 应用应该拿哪个入口？
 
