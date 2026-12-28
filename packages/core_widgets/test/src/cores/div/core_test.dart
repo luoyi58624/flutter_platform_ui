@@ -1749,18 +1749,11 @@ void main() {
         );
         BenchmarkProbe.reset();
         await tester.pumpWidget(build(Color(0xffff0000)));
-        // T28 语义：mount 期 `_transitionsEnabled=false`（CSS 首次出现不过渡），
-        // `_reresolve` 传 driver=null，不 alloc；只在真正触发动画（style 变化 +
-        // 已启闸门）时才 ensure。
-        expect(BenchmarkProbe.animDriverInstantiateCount, 0, reason: 'mount 期不应 alloc driver');
-        // 触发 style 变化：闸门已开、有 transitions → ensure driver。
+        // 首挂没有入场起点，也就没有过渡。更新时才为实际改变的字段创建驱动。
+        expect(BenchmarkProbe.animDriverInstantiateCount, 0, reason: '首挂不应分配过渡驱动');
         await tester.pumpWidget(build(Color(0xff0000ff)));
         await tester.pump();
-        expect(
-          BenchmarkProbe.animDriverInstantiateCount,
-          greaterThanOrEqualTo(1),
-          reason: 'style 变化触发的 _reresolve 应 ensure driver',
-        );
+        expect(BenchmarkProbe.animDriverInstantiateCount, greaterThanOrEqualTo(1), reason: '样式变化命中过渡时应创建驱动');
       });
 
       testWidgets('变体声明 transitions（base 为 null）：hover 过渡仍动画、driver 按需 alloc', (tester) async {

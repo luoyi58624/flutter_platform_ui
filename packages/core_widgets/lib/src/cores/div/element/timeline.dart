@@ -155,6 +155,8 @@ final class _Timeline {
       source?.addListener(_updateTickerMode);
     }
     _updateTickerMode();
+    // 主题覆盖在帧末清除时，过渡可能仍在播放。最后一个字段停表后再检查一次。
+    if (!running && _node._isActiveInTree) _releaseIfIdle();
   }
 
   /// 第一个有效过渡才创建驱动。
